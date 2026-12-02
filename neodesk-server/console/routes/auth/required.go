@@ -206,5 +206,5 @@ func (h *handlers) requiredEnable(w http.ResponseWriter, r *http.Request) {
 		h.sessionFailure(w, r, "TOTP post-auth bookkeeping error:", err)
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, requiredEnabled{signedIn: h.signedInAnswer(who, replaced, kit.Body(r)), RecoveryCodes: codes})
+	kit.JSON(w, r, http.StatusOK, requiredEnabled{signedIn: h.signedInAnswer(r, who, replaced, kit.Body(r)), RecoveryCodes: codes})
 }

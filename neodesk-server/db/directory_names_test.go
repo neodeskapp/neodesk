@@ -31,7 +31,10 @@ func TestDirectoryAccountsGetTheDirectorysName(t *testing.T) {
 			{"Olga", AuthProviderOIDC},
 		} {
 			u := &User{Username: a.name, PasswordHash: "x", Role: "viewer", AuthProvider: a.provider}
-			if err := store.CreateUser(u); err != nil {
+			if a.name == "carol" || a.name == "FRANK" {
+				// Pairs an older server made; CreateUser refuses them now
+				createLegacyUser(t, store, u)
+			} else if err := store.CreateUser(u); err != nil {
 				t.Fatalf("create %q: %v", a.name, err)
 			}
 			ids[a.name] = u.ID

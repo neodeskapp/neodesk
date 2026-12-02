@@ -1,7 +1,8 @@
 /**
  * Your account › Passkeys and security keys: the list, adding one with the
  * password (the browser makes it, the server stores it), the recovery
- * codes of a first second factor, and removing one after a confirmation.
+ * codes of a first second factor, and removing one with the password or,
+ * for an account without one, a passkey.
  */
 import { cleanup, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
@@ -111,7 +112,7 @@ test('adds a passkey with the password and shows the recovery codes of a first s
 	});
 });
 
-test('removes a passkey only after the confirmation', async () => {
+test('removes a passkey only with the password', async () => {
 	reply('GET /api/auth/passkeys', list([laptop]), list([]));
 	reply('DELETE /api/auth/passkeys/7', { body: { success: true } });
 	render(DialogHost);
@@ -121,9 +122,47 @@ test('removes a passkey only after the confirmation', async () => {
 	expect(sent.filter((s) => s.method === 'DELETE')).toEqual([]);
 	await user.click(screen.getByRole('button', { name: 'account.passkey_remove' }));
 	const dialog = await screen.findByRole('dialog');
+	await user.type(within(dialog).getByLabelText('settings.current_password'), 'secret');
 	await user.click(within(dialog).getByRole('button', { name: 'account.passkey_remove' }));
 	await screen.findByText('account.passkeys_none');
-	expect(sent.filter((s) => s.method === 'DELETE').map((s) => s.url)).toEqual(['/api/auth/passkeys/7']);
+	expect(sent.filter((s) => s.method === 'DELETE')).toEqual([
+		{ method: 'DELETE', url: '/api/auth/passkeys/7', body: { password: 'secret' } }
+	]);
+});
+
+test('an account without a password confirms the removal with a passkey', async () => {
+	reply('GET /api/auth/passkeys', list([laptop], { needs_password: false }), list([]));
+	reply('POST /api/auth/passkeys/confirm/options', {
+		body: { success: true, options: { publicKey: { challenge: 'AAEC', allowCredentials: [] } } }
+	});
+	reply('POST /api/auth/passkeys/confirm', { body: { success: true, data: { proof: 'passkey:PROOF' } } });
+	reply('DELETE /api/auth/passkeys/7', { body: { success: true } });
+	const bytes = (s: string) => new TextEncoder().encode(s).buffer;
+	vi.mocked(navigator.credentials.get).mockResolvedValue({
+		id: 'a2V5',
+		rawId: bytes('key'),
+		type: 'public-key',
+		authenticatorAttachment: 'platform',
+		response: {
+			clientDataJSON: bytes('{}'),
+			authenticatorData: bytes('a'),
+			signature: bytes('s'),
+			userHandle: null
+		},
+		getClientExtensionResults: () => ({})
+	} as unknown as PublicKeyCredential);
+	render(DialogHost);
+	render(Passkeys);
+	const user = userEvent.setup();
+	await screen.findByText('Laptop');
+	await user.click(screen.getByRole('button', { name: 'account.passkey_remove' }));
+	const dialog = await screen.findByRole('dialog');
+	expect(within(dialog).queryByLabelText('settings.current_password')).toBeNull();
+	await user.click(within(dialog).getByRole('button', { name: 'account.passkey_remove' }));
+	await screen.findByText('account.passkeys_none');
+	expect(sent.filter((s) => s.method === 'DELETE')).toEqual([
+		{ method: 'DELETE', url: '/api/auth/passkeys/7', body: { code: 'passkey:PROOF' } }
+	]);
 });
 
 test('a page without HTTPS and a host name says so and offers no Add', async () => {

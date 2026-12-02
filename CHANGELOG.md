@@ -5,6 +5,34 @@
 
 ---
 
+## [3.7.134] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.133] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.132] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.131] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
 ## [3.7.130] — 2026-12-02
 
 ### Changed
@@ -1674,3 +1702,7 @@ Second release candidate, and the first as NeoDesk.
 [3.7.128]: https://github.com/neodeskapp/neodesk/compare/v3.7.127...v3.7.128
 [3.7.129]: https://github.com/neodeskapp/neodesk/compare/v3.7.128...v3.7.129
 [3.7.130]: https://github.com/neodeskapp/neodesk/compare/v3.7.129...v3.7.130
+[3.7.131]: https://github.com/neodeskapp/neodesk/compare/v3.7.130...v3.7.131
+[3.7.132]: https://github.com/neodeskapp/neodesk/compare/v3.7.131...v3.7.132
+[3.7.133]: https://github.com/neodeskapp/neodesk/compare/v3.7.132...v3.7.133
+[3.7.134]: https://github.com/neodeskapp/neodesk/compare/v3.7.133...v3.7.134

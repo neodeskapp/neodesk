@@ -85,6 +85,7 @@ export function panelStatus(d: PanelDevice): PanelStatus {
 		if (tier === 'critical') return { tone: 'danger', key: 'device_detail.availability_status_critical' };
 		return { tone: 'good', key: 'status.online' };
 	}
+	if (state === 'paused') return { tone: 'neutral', key: 'network.status_paused' };
 	if (state === 'no_signal')
 		return { tone: 'warning', key: 'status.no_signal', titleKey: 'devices.no_signal_tooltip' };
 	return { tone: 'neutral', key: 'status.offline' };

@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -119,7 +120,7 @@ func TestUploadLogo(t *testing.T) {
 			t.Errorf("logoUrl after the upload: %q", got)
 		}
 		admin.Do("POST", "/api/settings/branding", `{"logoUrl":"/uploads/`+first+`"}`)
-		res = upload(t, admin, "/api/settings/branding/upload-logo", part{field: "logo", name: "second.gif", contentType: "image/gif", content: pngBytes})
+		res = upload(t, admin, "/api/settings/branding/upload-logo", part{field: "logo", name: "second.gif", contentType: "image/gif", content: pictures["image/gif"]})
 		if res.Status != http.StatusOK || !strings.HasSuffix(decode(t, res.Body)["url"].(string), ".gif") {
 			t.Fatalf("second upload: %d %s", res.Status, res.Body)
 		}
@@ -159,7 +160,8 @@ func TestUploadLogo(t *testing.T) {
 			t.Errorf("refused uploads were audited: %v", rows[auditBefore:])
 		}
 		// exactly the limit is taken
-		res = upload(t, admin, "/api/settings/branding/upload-logo", part{field: "logo", name: "noext", contentType: "image/webp", content: bytes.Repeat([]byte("a"), branding.LogoMaxBytes)})
+		exact, _ := asPicture("image/webp", bytes.Repeat([]byte("a"), branding.LogoMaxBytes))
+		res = upload(t, admin, "/api/settings/branding/upload-logo", part{field: "logo", name: "noext", contentType: "image/webp", content: exact})
 		if res.Status != http.StatusOK || !strings.HasSuffix(decode(t, res.Body)["url"].(string), ".webp") {
 			t.Errorf("exact size: %d %s", res.Status, res.Body)
 		}
@@ -186,14 +188,14 @@ func TestUploadsTakeTheExtensionOfTheirType(t *testing.T) {
 			{"upload-background", "background", "wall.php", "image/webp", ".webp"},
 			{"upload-background", "background", "wall", "image/png", ".png"},
 		} {
-			res := upload(t, admin, "/api/settings/branding/"+c.path, part{field: c.field, name: c.name, contentType: c.contentType, content: pngBytes})
+			res := upload(t, admin, "/api/settings/branding/"+c.path, part{field: c.field, name: c.name, contentType: c.contentType, content: pictures[c.contentType]})
 			url, _ := decode(t, res.Body)["url"].(string)
 			stored := strings.TrimPrefix(url, "/uploads/")
 			if res.Status != http.StatusOK || !regexp.MustCompile(`^(logo|bg)-[0-9a-f]{16}\`+c.ext+`$`).MatchString(stored) {
 				t.Errorf("%s %q as %s: %d %s, want a name ending in %s", c.path, c.name, c.contentType, res.Status, res.Body, c.ext)
 				continue
 			}
-			if data, err := os.ReadFile(filepath.Join(uploads, stored)); err != nil || !bytes.Equal(data, pngBytes) {
+			if data, err := os.ReadFile(filepath.Join(uploads, stored)); err != nil || !bytes.Equal(data, pictures[c.contentType]) {
 				t.Errorf("%s %q: the stored file %s: %v", c.path, c.name, stored, err)
 			}
 		}
@@ -210,7 +212,7 @@ func TestUploadBackground(t *testing.T) {
 		w := world(t, db)
 		admin := w.As("admin")
 		res := upload(t, admin, "/api/settings/branding/upload-background",
-			part{field: "background", name: "wall.JPEG", contentType: "image/jpeg", content: pngBytes}, part{field: "target", content: []byte(" loginBgImageUrl ")})
+			part{field: "background", name: "wall.JPEG", contentType: "image/jpeg", content: pictures["image/jpeg"]}, part{field: "target", content: []byte(" loginBgImageUrl ")})
 		answer := decode(t, res.Body)
 		url, _ := answer["url"].(string)
 		if res.Status != http.StatusOK || keyOrder(t, res.Body) != "success,url,applied,data,revision" || answer["applied"] != true ||
@@ -380,7 +382,20 @@ func TestUploadsLikeNode(t *testing.T) {
 		}
 		last := ""
 		renames, inheritedTargets, fontsByBytes, fontsByUTF8Name := 0, 0, 0, 0
+		// Node stored any bytes as a logo or background; the console only a
+		// picture of the type named (#397). An upload whose bytes are none
+		// goes out as a picture of that type of the same length, and the
+		// folder shows the file with the bytes Node stored (standIns, by
+		// the file's name). One that cannot become one (an empty file) is
+		// refused, and its file is left out of the folders Node recorded
+		// after it (phantoms).
+		standIns := map[string]string{}
+		var phantoms []string
+		refusedPictures := 0
 		defer func() {
+			if len(standIns) < 20 || refusedPictures < 1 {
+				t.Errorf("%d uploads replayed as the picture they claim and %d refused as none, the recording has more (#397)", len(standIns), refusedPictures)
+			}
 			if fontsByUTF8Name < len(utf8NamedFonts) {
 				t.Errorf("%d font uploads named outside ASCII, the recording has %d (BUGS M5)", fontsByUTF8Name, len(utf8NamedFonts))
 			}
@@ -402,6 +417,7 @@ func TestUploadsLikeNode(t *testing.T) {
 			status, body := 0, ""
 			var renamed []string
 			var byBytes *fontByBytes
+			notAPicture := false
 			utf8Named := ""
 			switch get("op") {
 			case "upload":
@@ -433,6 +449,18 @@ func TestUploadsLikeNode(t *testing.T) {
 					name, _ = branding.ToString(branding.Field(probe, "originalname"))
 					mimeType, _ = branding.ToString(branding.Field(probe, "mimetype"))
 				}
+				original := content
+				if field != "font" && !branding.PictureMatches(mimeType, content) {
+					if picture, ok := asPicture(mimeType, content); ok {
+						content = picture
+					} else if recordedStatus, _ := branding.Field(entry, "status").(float64); recordedStatus == 200 {
+						notAPicture = true
+						recordedBody, _ := branding.Field(entry, "body").(string)
+						if url := reRecordedURL.FindStringSubmatch(recordedBody); url != nil {
+							phantoms = append(phantoms, uploadPrefix[field]+"<HEX>"+url[1]+" = "+fileText(original))
+						}
+					}
+				}
 				parts = append(parts, part{field: field, name: name, contentType: mimeType, content: content})
 				res := upload(t, admin, route, parts...)
 				status, body = res.Status, res.Body
@@ -454,6 +482,9 @@ func TestUploadsLikeNode(t *testing.T) {
 						t.Fatal(err)
 					}
 					body = strings.ReplaceAll(body, from, to)
+				}
+				if stored := reStoredURL.FindStringSubmatch(body); stored != nil && !bytes.Equal(content, original) {
+					standIns[stored[1]+stored[2]] = fileText(original)
 				}
 				if url := regexp.MustCompile(`"url":"([^"]*)"`).FindStringSubmatch(body); url != nil {
 					last = url[1]
@@ -503,6 +534,10 @@ func TestUploadsLikeNode(t *testing.T) {
 				wantStatus, wantBody, wantAudit = 400, utf8NamedFonts[utf8Named], nil
 				fontsByUTF8Name++
 			}
+			if notAPicture {
+				wantStatus, wantBody, wantAudit = 400, `{"success":false,"error":"Invalid file type"}`, nil
+				refusedPictures++
+			}
 			if ok && int(wantStatus) != status {
 				t.Errorf("%s: status %d, want %d (%s)", what, status, int(wantStatus), clipText(body))
 			}
@@ -520,7 +555,7 @@ func TestUploadsLikeNode(t *testing.T) {
 			if strings.Join(audit, ",") != strings.Join(wantAudit, ",") {
 				t.Errorf("%s: audit %v, want %v", what, audit, wantAudit)
 			}
-			if got, want := strings.Join(tree(t, uploads), "\n"), strings.Join(lines(branding.Field(entry, "uploads")), "\n"); got != want {
+			if got, want := strings.Join(treeWith(t, uploads, standIns), "\n"), strings.Join(without(lines(branding.Field(entry, "uploads")), phantoms), "\n"); got != want {
 				t.Errorf("%s: uploads folder\n got  %s\n want %s", what, clipText(got), clipText(want))
 			}
 			if got, want := maskUploadNames(w.Server.Deps().Branding.GetBranding().Text("logoUrl")), branding.Field(entry, "logoUrl"); got != want {
@@ -550,6 +585,60 @@ func TestUploadsLikeNode(t *testing.T) {
 			}
 		}
 	})
+}
+
+// fileText is how tree shows a file's bytes: short text as a JSON
+// string, anything else as its length and SHA-256.
+func fileText(data []byte) string {
+	if len(data) <= 300 && !bytes.Contains(data, []byte{0}) {
+		return branding.Stringify(string(data))
+	}
+	sum := sha256.Sum256(data)
+	return strconv.Itoa(len(data)) + " bytes " + hex.EncodeToString(sum[:])
+}
+
+// without is list without one occurrence of each line of drop.
+func without(list, drop []string) []string {
+	out := slices.Clone(list)
+	for _, line := range drop {
+		if i := slices.Index(out, line); i >= 0 {
+			out = slices.Delete(out, i, i+1)
+		}
+	}
+	return out
+}
+
+// uploadPrefix is the start of a stored logo's or background's name.
+var uploadPrefix = map[string]string{"logo": "logo-", "background": "bg-"}
+
+// pictureHeads are the first bytes of a picture of each type that
+// branding.PictureMatches checks by its first bytes.
+var pictureHeads = map[string]string{
+	"image/png":  "\x89PNG\r\n\x1a\n",
+	"image/jpeg": "\xff\xd8\xff",
+	"image/gif":  "GIF89a",
+	"image/webp": "RIFF\x00\x00\x00\x00WEBP",
+}
+
+// asPicture is content made a picture of the type mimeType without
+// changing its length: the first bytes of that type over its start, or
+// for SVG an empty <svg/> filled up with spaces. ok is false for another
+// type and for content too short to hold the start.
+func asPicture(mimeType string, content []byte) (picture []byte, ok bool) {
+	if mimeType == "image/svg+xml" {
+		if len(content) < len("<svg/>") {
+			return nil, false
+		}
+		picture = []byte("<svg/>" + strings.Repeat(" ", len(content)-len("<svg/>")))
+	} else {
+		head, known := pictureHeads[mimeType]
+		if !known || len(content) < len(head) {
+			return nil, false
+		}
+		picture = bytes.Clone(content)
+		copy(picture, head)
+	}
+	return picture, branding.PictureMatches(mimeType, picture)
 }
 
 var (
@@ -735,6 +824,13 @@ func clipText(s string) string {
 // <sha256>" otherwise, "<dir>" and "<link>", sorted by UTF-16 code units.
 func tree(t *testing.T, dir string) []string {
 	t.Helper()
+	return treeWith(t, dir, nil)
+}
+
+// treeWith is tree with the files named in standIns shown as the text
+// given there instead of their bytes.
+func treeWith(t *testing.T, dir string, standIns map[string]string) []string {
+	t.Helper()
 	var out []string
 	var walk func(string)
 	walk = func(current string) {
@@ -756,17 +852,14 @@ func tree(t *testing.T, dir string) []string {
 			case info.IsDir():
 				out = append(out, rel+"/ = <dir>")
 				walk(full)
+			case standIns[entry.Name()] != "":
+				out = append(out, rel+" = "+standIns[entry.Name()])
 			default:
 				data, err := os.ReadFile(full)
 				if err != nil {
 					t.Fatal(err)
 				}
-				if len(data) <= 300 && !bytes.Contains(data, []byte{0}) {
-					out = append(out, rel+" = "+branding.Stringify(string(data)))
-				} else {
-					sum := sha256.Sum256(data)
-					out = append(out, rel+" = "+strconv.Itoa(len(data))+" bytes "+hex.EncodeToString(sum[:]))
-				}
+				out = append(out, rel+" = "+fileText(data))
 			}
 		}
 	}

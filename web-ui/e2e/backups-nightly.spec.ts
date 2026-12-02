@@ -73,9 +73,12 @@ async function expectNightly(page: Page): Promise<void> {
 	expect(at.getTime()).toBeGreaterThan(now);
 	expect(at.getTime() - now).toBeLessThanOrEqual(24 * 3600 * 1000 + 60 * 1000);
 	if (saved.next.timeZone === 'UTC') expect([at.getUTCHours(), at.getUTCMinutes()]).toEqual([2, 0]);
-	// The page says when, once, and not "within a minute"
+	// The page says when, once, and not "within a minute", unless the run
+	// is that close (a test that runs just before 02:00 UTC)
 	await expect(page.getByText(/^The next backup runs on this schedule: /)).toBeVisible();
-	await expect(page.locator('#main-content')).not.toContainText('Within a minute');
+	if (at.getTime() - Date.now() > 2 * 60 * 1000) {
+		await expect(page.locator('#main-content')).not.toContainText('Within a minute');
+	}
 }
 
 test.describe('back up the server every night and keep 14 copies', () => {
