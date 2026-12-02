@@ -2884,3 +2884,31 @@ func TestTCPRequestRelayFollowsTheOrgsAllowedRelays(t *testing.T) {
 		t.Errorf("relay %q, want the org's allowed relay.example.com:21117", rr.RelayServer)
 	}
 }
+
+// TestPunchHoleToAPausedComputerSaysPaused: a computer whose person chose
+// Stop accepting connections is not on the signal server but sends paused
+// heartbeats. A punch to it says so in other_failure, which the apps show
+// before the failure, and stays OFFLINE for clients that read only that.
+// A computer that is just gone stays plain offline (#512).
+func TestPunchHoleToAPausedComputerSaysPaused(t *testing.T) {
+	srv, database := newTestSignalServer(t, config.EnrollmentModeOpen)
+	for i, ip := range []string{"198.51.100.103", "198.51.100.104"} {
+		id := []string{"PAUSEINIT0", "PAUSEINIT1"}[i]
+		srv.peers.Put(&peer.Entry{ID: id, IP: ip + ":51000", ConnType: peer.ConnUDP, LastReg: time.Now(), StatusTier: peer.StatusOnline})
+	}
+	for _, id := range []string{"PAUSED1", "GONE001"} {
+		if err := database.UpsertPeer(&db.Peer{ID: id}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := database.UpdatePeerStatus("PAUSED1", "PAUSED", "203.0.113.70", "heartbeat"); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ id, from, want string }{{"PAUSED1", "198.51.100.103", refuseTargetPaused}, {"GONE001", "198.51.100.104", ""}} {
+		id, want := c.id, c.want
+		phr := srv.handlePunchHoleRequestTCP(&pb.PunchHoleRequest{Id: id}, udpAddr(c.from, 51000)).GetPunchHoleResponse()
+		if phr == nil || phr.Failure != pb.PunchHoleResponse_OFFLINE || phr.OtherFailure != want {
+			t.Errorf("%s: %+v, want OFFLINE with other_failure %q", id, phr, want)
+		}
+	}
+}

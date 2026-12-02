@@ -41,6 +41,41 @@ const refuseInitiatorNotAuthorized = "Not authorized"
 // (web-ui/src/lib/remote/server-refusals.json).
 const refuseTargetOffline = "Target offline"
 
+// refuseTargetPaused answers a punch-hole request for a computer whose
+// person chose Stop accepting connections: it left the signal server but
+// still sends paused heartbeats (api/peer_paused.go). It goes out as
+// other_failure beside the failure OFFLINE: the apps show other_failure
+// first, older ones as this text, and clients that read only the failure
+// still say offline (#512).
+const refuseTargetPaused = "The computer doesn't accept connections right now"
+
+// pausedWindow is how long after its last paused heartbeat a computer is
+// paused, as api.pausedWindow has it.
+const pausedWindow = 2 * config.RegTimeout
+
+// targetPaused reports whether the computer's last word was a paused
+// heartbeat within pausedWindow (api.peerPaused).
+func (s *Server) targetPaused(id string) bool {
+	if s.db == nil {
+		return false
+	}
+	p, err := s.db.GetPeer(id)
+	if err != nil || p == nil {
+		return false
+	}
+	return p.Status == "PAUSED" && !p.LastOnline.IsZero() && time.Since(p.LastOnline) <= pausedWindow
+}
+
+// punchHoleOfflineOrPaused answers a punch to a target that is not on the
+// signal server: paused when its person paused connections, else offline.
+func (s *Server) punchHoleOfflineOrPaused(targetID string) *pb.RendezvousMessage {
+	phr := &pb.PunchHoleResponse{Failure: pb.PunchHoleResponse_OFFLINE, RelayServer: s.getRelayServer()}
+	if s.targetPaused(targetID) {
+		phr.OtherFailure = refuseTargetPaused
+	}
+	return &pb.RendezvousMessage{Union: &pb.RendezvousMessage_PunchHoleResponse{PunchHoleResponse: phr}}
+}
+
 // panelWebRemoteInitiatorID is the synthetic initiator id logged when PunchHole/
 // RequestRelay arrives from the console's web client bridge, on a connection
 // that sent the panel proof (Web Remote).
@@ -1147,15 +1182,7 @@ func (s *Server) handlePunchHoleRequest(msg *pb.PunchHoleRequest, raddr *net.UDP
 		} else {
 			log.Printf("[signal] PunchHole: target %s expired (last heartbeat: %v ago)", targetID, time.Since(target.LastReg))
 		}
-		resp := &pb.RendezvousMessage{
-			Union: &pb.RendezvousMessage_PunchHoleResponse{
-				PunchHoleResponse: &pb.PunchHoleResponse{
-					Failure:     pb.PunchHoleResponse_OFFLINE,
-					RelayServer: s.getRelayServer(),
-				},
-			},
-		}
-		s.sendUDP(resp, raddr)
+		s.sendUDP(s.punchHoleOfflineOrPaused(targetID), raddr)
 		return
 	}
 
@@ -1385,14 +1412,7 @@ func (s *Server) punchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.UDPAdd
 		} else {
 			log.Printf("[signal] PunchHole (TCP): target %s expired (last heartbeat: %v ago)", targetID, time.Since(target.LastReg))
 		}
-		return &pb.RendezvousMessage{
-			Union: &pb.RendezvousMessage_PunchHoleResponse{
-				PunchHoleResponse: &pb.PunchHoleResponse{
-					Failure:     pb.PunchHoleResponse_OFFLINE,
-					RelayServer: s.getRelayServer(),
-				},
-			},
-		}
+		return s.punchHoleOfflineOrPaused(targetID)
 	}
 
 	// Reject disabled, banned, or soft-deleted targets as offline.
