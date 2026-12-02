@@ -134,9 +134,11 @@
      },
      "compliance_rate": 0,
      "compliant": 0,
+     "devices": {},
      "no_policy": 30,
      "non_compliant": 0,
      "total_devices": 30,
+     "unreported": 0,
      "with_policy": 0
     }
    }
