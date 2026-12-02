@@ -22,7 +22,7 @@ func TestComputersChatWhileTheConsoleStarts(t *testing.T) {
 		h.ServeHTTP(rec, httptest.NewRequest("GET", path, nil))
 		return rec
 	}
-	for _, path := range []string{"/ws/chat/900100001?v=2", "/api/chat/device/files/0123456789abcdef0123456789abcdef", "/api/chat/device/helper/picture"} {
+	for _, path := range []string{"/ws/chat/900100001?v=3", "/api/chat/device/files/0123456789abcdef0123456789abcdef", "/api/chat/device/helper/picture"} {
 		rec := ask(path)
 		if rec.Code != http.StatusServiceUnavailable || rec.Header().Get("Retry-After") != "5" || rec.Header().Get("X-NeoDesk-Chat") != "starting" {
 			t.Errorf("%s before the console: %d %v", path, rec.Code, rec.Header())
@@ -30,7 +30,7 @@ func TestComputersChatWhileTheConsoleStarts(t *testing.T) {
 	}
 
 	srv.SetDeviceChat(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusTeapot) }))
-	for _, path := range []string{"/ws/chat/900100001?v=2", "/api/chat/device/helper/picture"} {
+	for _, path := range []string{"/ws/chat/900100001?v=3", "/api/chat/device/helper/picture"} {
 		if rec := ask(path); rec.Code != http.StatusTeapot {
 			t.Errorf("%s with the console: %d", path, rec.Code)
 		}
@@ -38,13 +38,13 @@ func TestComputersChatWhileTheConsoleStarts(t *testing.T) {
 
 	// A console that stops (the server shuts down or restarts) comes back
 	srv.SetDeviceChat(nil)
-	if rec := ask("/ws/chat/900100001?v=2"); rec.Code != http.StatusServiceUnavailable {
+	if rec := ask("/ws/chat/900100001?v=3"); rec.Code != http.StatusServiceUnavailable {
 		t.Errorf("while the console stops: %d, want 503", rec.Code)
 	}
 
 	// No console at all (CONSOLE_PORT=0, or one that could not start)
 	srv.NoDeviceChat()
-	if rec := ask("/ws/chat/900100001?v=2"); rec.Code != http.StatusNotFound {
+	if rec := ask("/ws/chat/900100001?v=3"); rec.Code != http.StatusNotFound {
 		t.Errorf("without a console: %d, want 404", rec.Code)
 	}
 	// The chat of version 1 never was on this port

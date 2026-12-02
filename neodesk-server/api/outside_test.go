@@ -62,7 +62,7 @@ func TestOutsideCallersGetTheClientAPI(t *testing.T) {
 		{"an address of API_ALLOW_FROM", "GET", "/api/keys", "192.0.2.7:40000", "api"},
 		{"a network of API_ALLOW_FROM", "GET", "/metrics", "198.51.100.200:40000", "api"},
 		{"next to an address of API_ALLOW_FROM", "GET", "/api/keys", "192.0.2.8:40000", "client"},
-		{"a computer's chat socket", "GET", "/ws/chat/123456789?v=2", "203.0.113.9:40000", "api"},
+		{"a computer's chat socket", "GET", "/ws/chat/123456789?v=3", "203.0.113.9:40000", "api"},
 		{"a computer's chat files", "POST", "/api/chat/device/files", "203.0.113.9:40000", "api"},
 	} {
 		if got := gateResult(t, s, c.method, c.target, c.remote, nil); got != c.want {

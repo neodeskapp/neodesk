@@ -151,7 +151,7 @@
 						<a class="chat-file" href={f.url} download={f.name}>
 							<Icon name="description" />
 							<span class="chat-file-name">{f.name}</span>
-							<span class="chat-file-size">{formatBytes(f.size)}</span>
+							<span class="chat-file-size">{formatBytes(f.size_bytes)}</span>
 						</a>
 					{/each}
 					{#if msg.text}

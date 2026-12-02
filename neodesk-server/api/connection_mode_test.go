@@ -9,8 +9,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
@@ -244,6 +246,13 @@ func TestConnectionModeRoundTripAndPlaintextHold(t *testing.T) {
 	wire := payload["connection_mode_command"].(map[string]any)
 	if wire["command_id"] != command["command_id"] || wire["revision"].(float64) != 1 || wire["target_uuid"] != deviceUUID || wire["target_id"] != deviceID || wire["mode"] != "incoming-only" {
 		t.Fatalf("wire command: %#v", wire)
+	}
+	// The command's times are RFC 3339 in UTC with milliseconds
+	for _, key := range []string{"issued_at", "expires_at"} {
+		at, _ := wire[key].(string)
+		if _, err := time.Parse(time.RFC3339, at); err != nil || len(at) != 24 || !strings.HasSuffix(at, ".000Z") {
+			t.Errorf("%s = %#v, want RFC 3339 in UTC with milliseconds", key, wire[key])
+		}
 	}
 
 	retryBody := desktopIdentity(deviceID, deviceUUID, "normal")

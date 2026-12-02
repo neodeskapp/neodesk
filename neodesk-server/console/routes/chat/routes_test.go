@@ -278,13 +278,13 @@ func TestUpload(t *testing.T) {
 		t.Fatalf("the files folder exists before the first upload: %v", err)
 	}
 	rec := w.upload("viewer", part{"note", "", []byte("a field before the file")}, part{"file", "Meeting Notes.TXT", []byte("contract chat file\n")})
-	expect(t, "upload", rec, 200, `{"success":true,"file_id":"`+firstID+`","filename":"`+firstID+`.TXT","size":19,"url":"/api/chat/files/`+firstID+`"}`)
+	expect(t, "upload", rec, 200, `{"success":true,"file_id":"`+firstID+`","filename":"`+firstID+`.TXT","size_bytes":19,"url":"/api/chat/files/`+firstID+`"}`)
 	if got, err := os.ReadFile(filepath.Join(w.dir, firstID+".TXT")); err != nil || string(got) != "contract chat file\n" {
 		t.Errorf("the stored file: %q, %v", got, err)
 	}
 
 	rec = w.upload("operator", part{"file", "README", nil})
-	expect(t, "a name without an extension, no bytes", rec, 200, `{"success":true,"file_id":"`+secondID+`","filename":"`+secondID+`","size":0,"url":"/api/chat/files/`+secondID+`"}`)
+	expect(t, "a name without an extension, no bytes", rec, 200, `{"success":true,"file_id":"`+secondID+`","filename":"`+secondID+`","size_bytes":0,"url":"/api/chat/files/`+secondID+`"}`)
 
 	names := []struct{ name, ext string }{
 		{"archive.tar.verylongextension", ".verylonge"},
@@ -355,7 +355,7 @@ func TestUploadSizeLimit(t *testing.T) {
 	w := newWorld(t)
 	atLimit := make([]byte, maxFileSize)
 	rec := w.upload("admin", part{"file", "big.bin", atLimit})
-	expect(t, "50 MB", rec, 200, `{"success":true,"file_id":"`+firstID+`","filename":"`+firstID+`.bin","size":52428800,"url":"/api/chat/files/`+firstID+`"}`)
+	expect(t, "50 MB", rec, 200, `{"success":true,"file_id":"`+firstID+`","filename":"`+firstID+`.bin","size_bytes":52428800,"url":"/api/chat/files/`+firstID+`"}`)
 	if err := os.Remove(filepath.Join(w.dir, firstID+".bin")); err != nil {
 		t.Fatal(err)
 	}
@@ -380,7 +380,7 @@ func TestUploadWhenTheFolderCannotBeMade(t *testing.T) {
 func TestUploadGoesThroughTheUploadLimiter(t *testing.T) {
 	w := newWorldWith(t, filepath.Join(t.TempDir(), "chat-files"), map[string]string{"UPLOAD_RATE_LIMIT_MAX": "2"})
 	file := part{"file", "a.txt", []byte("x")}
-	expect(t, "first", w.upload("viewer", file), 200, `{"success":true,"file_id":"`+firstID+`","filename":"`+firstID+`.txt","size":1,"url":"/api/chat/files/`+firstID+`"}`)
+	expect(t, "first", w.upload("viewer", file), 200, `{"success":true,"file_id":"`+firstID+`","filename":"`+firstID+`.txt","size_bytes":1,"url":"/api/chat/files/`+firstID+`"}`)
 	expect(t, "second, signed out", w.upload("", file), 401, signedOut)
 	rec := w.upload("viewer", file)
 	expect(t, "third", rec, 429, `{"success":false,"error":"Too many upload requests. Please try again later."}`)
@@ -406,7 +406,7 @@ func TestUploadRefusedWhenTheFolderIsFull(t *testing.T) {
 		t.Errorf("stored %q, want the file that was there", got)
 	}
 	expect(t, "up to the limit", w.upload("admin", part{"file", "b.txt", []byte("1234")}), 200,
-		`{"success":true,"file_id":"`+secondID+`","filename":"`+secondID+`.txt","size":4,"url":"/api/chat/files/`+secondID+`"}`)
+		`{"success":true,"file_id":"`+secondID+`","filename":"`+secondID+`.txt","size_bytes":4,"url":"/api/chat/files/`+secondID+`"}`)
 	r := w.uploadRequest(part{"file", "c.txt", nil})
 	r.Body = io.NopCloser(readerFunc(func([]byte) (int, error) {
 		t.Error("the body of an upload into a full folder was read")
@@ -426,7 +426,7 @@ func TestDownload(t *testing.T) {
 	w := newWorld(t)
 	expect(t, "before the folder exists", w.get("viewer", "GET", "/api/chat/files/"+firstID), 404, `{"success":false,"error":"File not found"}`)
 	expect(t, "upload", w.upload("viewer", part{"file", "note.txt", []byte("contract chat file\n")}),
-		200, `{"success":true,"file_id":"`+firstID+`","filename":"`+firstID+`.txt","size":19,"url":"/api/chat/files/`+firstID+`"}`)
+		200, `{"success":true,"file_id":"`+firstID+`","filename":"`+firstID+`.txt","size_bytes":19,"url":"/api/chat/files/`+firstID+`"}`)
 
 	rec := w.get("operator", "GET", "/api/chat/files/"+firstID)
 	expect(t, "download", rec, 200, "contract chat file\n")
@@ -538,6 +538,6 @@ func TestDownloadFromAHiddenFolder(t *testing.T) {
 	expect(t, "download", w.get("viewer", "GET", "/api/chat/files/"+secondID), 200, "secret")
 	expect(t, "an unknown id", w.get("viewer", "GET", "/api/chat/files/ffffffffffffffffffffffffffffffff"), 404, `{"success":false,"error":"File not found"}`)
 	expect(t, "upload", w.upload("viewer", part{"file", "a.txt", []byte("x")}), 200,
-		`{"success":true,"file_id":"`+firstID+`","filename":"`+firstID+`.txt","size":1,"url":"/api/chat/files/`+firstID+`"}`)
+		`{"success":true,"file_id":"`+firstID+`","filename":"`+firstID+`.txt","size_bytes":1,"url":"/api/chat/files/`+firstID+`"}`)
 	expect(t, "download of the upload", w.get("viewer", "GET", "/api/chat/files/"+firstID), 200, "x")
 }

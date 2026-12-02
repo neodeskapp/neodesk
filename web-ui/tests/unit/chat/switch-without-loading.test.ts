@@ -45,7 +45,7 @@ const conversation = (id: string, state: 'open' | 'closed' = 'open') => ({
 	kind: 'support',
 	state,
 	last_message_id: '0',
-	last_message_at: 0
+	last_message_at: null
 });
 
 /** loadConversation's calls per conversation, and a way to answer them later */
@@ -138,7 +138,7 @@ describe('switching conversations', () => {
 					text: 'The printer is gone',
 					reply_to: null,
 					attachments: [],
-					created_at: Date.now(),
+					created_at: new Date().toISOString(),
 					edited_at: null,
 					deleted: false,
 					reactions: {}

@@ -35,7 +35,7 @@ func TestChatWithComputersOff(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		relay, st := hubRelay(t, db)
 		ctx := context.Background()
-		open := relay.v2(t, "dev1")
+		open := relay.v3(t, "dev1")
 		open.take()
 
 		if err := st.SetSetting(ctx, settingComputers, "0"); err != nil {
@@ -45,7 +45,7 @@ func TestChatWithComputersOff(t *testing.T) {
 		if !open.closedWithin(3 * time.Second) {
 			t.Error("the computer's open socket stayed open")
 		}
-		conn, resp := dialRaw(t, relay.addr, "/ws/chat/dev2?v=2&token=tok-dev2")
+		conn, resp := dialRaw(t, relay.addr, "/ws/chat/dev2?v=3&token=tok-dev2")
 		if conn != nil || resp == nil || resp.StatusCode != http.StatusServiceUnavailable ||
 			resp.Header.Get("X-NeoDesk-Chat") != "chat_off" || resp.Header.Get("Retry-After") != "600" {
 			status, header := 0, http.Header{}
@@ -59,7 +59,7 @@ func TestChatWithComputersOff(t *testing.T) {
 		if _, err := st.Direct(ctx, 5, 6); err != nil {
 			t.Fatal(err)
 		}
-		anna, ben := relay.v2(t, "anna"), relay.v2(t, "ben")
+		anna, ben := relay.v3(t, "anna"), relay.v3(t, "ben")
 		anna.take()
 		ben.take()
 		anna.send(t, `{"type":"send","conversation_id":"dm:5:6","text":"lunch?"}`)
@@ -70,7 +70,7 @@ func TestChatWithComputersOff(t *testing.T) {
 		if err := st.SetSetting(ctx, settingComputers, "1"); err != nil {
 			t.Fatal(err)
 		}
-		if conn, resp := dialRaw(t, relay.addr, "/ws/chat/dev2?v=2&token=tok-dev2"); conn == nil {
+		if conn, resp := dialRaw(t, relay.addr, "/ws/chat/dev2?v=3&token=tok-dev2"); conn == nil {
 			status := 0
 			if resp != nil {
 				status = resp.StatusCode

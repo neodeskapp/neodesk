@@ -5,15 +5,40 @@ import (
 	"encoding/json"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/chatstore"
 )
 
-// The chat of version 2 (A242) speaks plain JSON on both sockets:
-// /ws/chat-operator/panel?v=2 for the console and /ws/chat/<device>?v=2
+// The chat of version 3 speaks plain JSON on both sockets:
+// /ws/chat-operator/panel?v=3 for the console and /ws/chat/<device>?v=3
 // for a device's chat window. neodesk-server/console/routes/chat/PROTOCOL.md describes every frame.
-// A socket without v=2 keeps the frames of version 1 (relay.go,
-// frames.go).
+// Times are RFC 3339 in UTC with milliseconds, sizes in bytes. A socket
+// without v keeps the frames of version 1 (relay.go, frames.go); one with
+// v=2 is refused (refuseOldVersion).
+
+// wireTime is a time of the chat store (milliseconds) as the wire writes
+// it: "2026-12-02T14:03:05.123Z".
+func wireTime(ms int64) string {
+	return time.UnixMilli(ms).UTC().Format("2006-01-02T15:04:05.000Z")
+}
+
+// wireTimeOrNull is wireTime, nil for an unset time (0).
+func wireTimeOrNull(ms int64) *string {
+	if ms == 0 {
+		return nil
+	}
+	t := wireTime(ms)
+	return &t
+}
+
+// wireTimeOrEmpty is wireTime, "" (left out) for an unset time (0).
+func wireTimeOrEmpty(ms int64) string {
+	if ms == 0 {
+		return ""
+	}
+	return wireTime(ms)
+}
 
 // wireParty is a sender, reader or reactor on the wire.
 type wireParty struct {
@@ -37,7 +62,7 @@ type wireAttachment struct {
 	ID     string `json:"id"`
 	Name   string `json:"name"`
 	Type   string `json:"type"`
-	Size   int64  `json:"size"`
+	Size   int64  `json:"size_bytes"`
 	Width  int    `json:"width,omitempty"`
 	Height int    `json:"height,omitempty"`
 	URL    string `json:"url"`
@@ -51,8 +76,8 @@ type wireMessage struct {
 	Text           string                 `json:"text"`
 	ReplyTo        *wireReply             `json:"reply_to"`
 	Attachments    []wireAttachment       `json:"attachments"`
-	CreatedAt      int64                  `json:"created_at"`
-	EditedAt       *int64                 `json:"edited_at"`
+	CreatedAt      string                 `json:"created_at"`
+	EditedAt       *string                `json:"edited_at"`
 	Deleted        bool                   `json:"deleted"`
 	Reactions      map[string][]wireParty `json:"reactions"`
 	ClientID       string                 `json:"client_id,omitempty"`
@@ -74,15 +99,12 @@ func messageOut(ctx context.Context, store *chatstore.Store, m chatstore.Message
 		From:           partyOut(m.From),
 		Text:           m.Text,
 		Attachments:    []wireAttachment{},
-		CreatedAt:      m.CreatedMs,
+		CreatedAt:      wireTime(m.CreatedMs),
 		Deleted:        m.Deleted(),
 		Reactions:      map[string][]wireParty{},
 		ClientID:       m.ClientID,
 	}
-	if m.EditedMs != 0 {
-		edited := m.EditedMs
-		out.EditedAt = &edited
-	}
+	out.EditedAt = wireTimeOrNull(m.EditedMs)
 	for _, a := range m.Attachments {
 		out.Attachments = append(out.Attachments, wireAttachment{ID: a.ID, Name: a.Name, Type: a.Type, Size: a.Size,
 			Width: a.Width, Height: a.Height, URL: "/api/chat/files/" + a.ID})

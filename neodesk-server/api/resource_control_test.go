@@ -119,8 +119,14 @@ func TestDeviceResourceRulesRefuse(t *testing.T) {
 		{"/api/devices/PEERAAA1/resources/monitors", `{"resolution":"800x600"}`, 400, "monitors: resolution must be one of any, 1920x1080, 2560x1440, 3840x2160"},
 		{"/api/devices/PEERAAA1/resources/monitors", `{"power_schedule":"at night"}`, 400, "monitors: power_schedule must be empty or off:HH:MM-HH:MM"},
 		{"/api/devices/PEERAAA1/resources/disks", `{"hidden_partitions":["D:\u0007"]}`, 400, "disks: hidden_partitions: \"D:\\a\" is not a valid entry"},
-		{"/api/devices/PEERAAA1/resources/quotas", `{"cpu_limit":150}`, 400, "quotas: cpu_limit must be from 1 to 100"},
-		{"/api/devices/PEERAAA1/resources/quotas", `{"bandwidth_limit":-1}`, 400, "quotas: bandwidth_limit must be from 0 to 100000"},
+		{"/api/devices/PEERAAA1/resources/quotas", `{"cpu_limit_percent":150}`, 400, "quotas: cpu_limit_percent must be from 1 to 100"},
+		{"/api/devices/PEERAAA1/resources/quotas", `{"bandwidth_limit_bps":-1}`, 400, "quotas: bandwidth_limit_bps must be from 0 to 100000000000"},
+		{"/api/devices/PEERAAA1/resources/quotas", `{"disk_quota_bytes":2000000000000000}`, 400, "quotas: disk_quota_bytes must be from 0 to 1000000000000000"},
+		{"/api/devices/PEERAAA1/resources/monitors", `{"brightness_percent":101}`, 400, "monitors: brightness_percent must be from 1 to 100"},
+		// The names before the units were in them are gone.
+		{"/api/devices/PEERAAA1/resources/quotas", `{"cpu_limit":50}`, 400, "quotas: unknown field \"cpu_limit\""},
+		{"/api/devices/PEERAAA1/resources/quotas", `{"bandwidth_limit":10}`, 400, "quotas: unknown field \"bandwidth_limit\""},
+		{"/api/devices/PEERAAA1/resources/monitors", `{"brightness":50}`, 400, "monitors: unknown field \"brightness\""},
 		{"/api/devices/PEERAAA1/resources/printers", `{}`, 404, "Unknown kind of rule"},
 		{"/api/devices/NOSUCH01/resources/usb", `{}`, 404, "Device not found"},
 	} {
@@ -355,5 +361,26 @@ func TestResourceReportRefused(t *testing.T) {
 	asConsole(t, srv, http.MethodPost, "/api/devices/PEERAAA1/resources/report", `{"updated_at":"","kinds":{"usb":{"state":"compliant"}}}`)
 	if status, body := asConsole(t, srv, http.MethodGet, "/api/devices/PEERAAA1/resources", ""); body != `{"device_id":"PEERAAA1","policy":null,"sources":{},"updated_at":""}` {
 		t.Errorf("rules after a report: %d %s", status, body)
+	}
+}
+
+// The usage limits name their unit: percent, bits per second and bytes,
+// and the device reads them under those names.
+func TestResourceQuotasNameTheirUnits(t *testing.T) {
+	srv, _ := newInternalServer(t, nil)
+	status, body := asConsole(t, srv, http.MethodPost, "/api/devices/PEERAAA1/resources/quotas",
+		`{"cpu_limit_percent":50,"bandwidth_limit_bps":20000000,"disk_quota_bytes":10000000000}`)
+	if status != http.StatusOK {
+		t.Fatalf("save: %d %s", status, body)
+	}
+	asConsole(t, srv, http.MethodPost, "/api/devices/PEERAAA1/resources/monitors", `{"brightness_percent":80}`)
+	_, body = asConsole(t, srv, http.MethodGet, "/api/devices/PEERAAA1/resources", "")
+	for _, want := range []string{
+		`"quotas":{"cpu_limit_percent":50,"ram_limit_percent":100,"bandwidth_limit_bps":20000000,"disk_quota_bytes":10000000000,"process_whitelist":[]}`,
+		`"monitors":{"max_count":0,"resolution":"any","brightness_percent":80,"power_schedule":""}`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the rules are %s, want %s in them", body, want)
+		}
 	}
 }

@@ -32,7 +32,7 @@ describe('current load', () => {
 					cpu_window_seconds: 75,
 					memory_percent: 29.2,
 					disk_percent: 22.7,
-					network: { received_per_second: 2048, transmitted_per_second: 512, window_seconds: 75 }
+					network: { received_bps: 16384, transmitted_bps: 4096, window_seconds: 75 }
 				})
 			)
 		);

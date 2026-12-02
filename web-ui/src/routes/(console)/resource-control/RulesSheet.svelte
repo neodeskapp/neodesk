@@ -413,8 +413,8 @@
 								`${uid}-brightness`,
 								t('resource_control.monitors_brightness_label'),
 								t('resource_control.monitors_brightness_hint'),
-								() => values.monitors.brightness,
-								(n) => (values.monitors.brightness = n)
+								() => values.monitors.brightness_percent,
+								(n) => (values.monitors.brightness_percent = n)
 							)}
 							<Field
 								label={t('resource_control.monitors_power_label')}
@@ -462,27 +462,27 @@
 								`${uid}-cpu`,
 								t('resource_control.quotas_cpu_label'),
 								t('resource_control.quotas_cpu_hint'),
-								() => values.quotas.cpu_limit,
-								(n) => (values.quotas.cpu_limit = n)
+								() => values.quotas.cpu_limit_percent,
+								(n) => (values.quotas.cpu_limit_percent = n)
 							)}
 							{@render range(
 								`${uid}-ram`,
 								t('resource_control.quotas_ram_label'),
 								t('resource_control.quotas_ram_hint'),
-								() => values.quotas.ram_limit,
-								(n) => (values.quotas.ram_limit = n)
+								() => values.quotas.ram_limit_percent,
+								(n) => (values.quotas.ram_limit_percent = n)
 							)}
 							{@render limitField(
 								t('resource_control.quotas_bandwidth_label'),
 								undefined,
-								() => values.quotas.bandwidth_limit,
-								(n) => (values.quotas.bandwidth_limit = n)
+								() => values.quotas.bandwidth_limit_mbit,
+								(n) => (values.quotas.bandwidth_limit_mbit = n)
 							)}
 							{@render limitField(
 								t('resource_control.quotas_disk_label'),
 								undefined,
-								() => values.quotas.disk_quota,
-								(n) => (values.quotas.disk_quota = n)
+								() => values.quotas.disk_quota_gb,
+								(n) => (values.quotas.disk_quota_gb = n)
 							)}
 							{@render listField(
 								`${uid}-programs`,

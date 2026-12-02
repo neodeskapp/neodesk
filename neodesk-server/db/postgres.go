@@ -916,6 +916,9 @@ func (pg *PostgresDB) Migrate() error {
 	if err := pg.dropDevelopmentUpdateChannel(); err != nil {
 		return err
 	}
+	if err := migrateResourcePolicyUnits(pg); err != nil {
+		return err
+	}
 	// Directory accounts get the name their directory signs them in under
 	return pg.lowerCaseDirectoryAccounts()
 }

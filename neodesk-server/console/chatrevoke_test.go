@@ -57,7 +57,7 @@ func revokeWorld(t *testing.T) (*world, *wstest.Client, int64) {
 	go chat.HubOf(d).WatchDeviceCredentials(watch, d.GoAPI.Events)
 	time.Sleep(100 * time.Millisecond)
 
-	computer, status := dialChat(t, strings.TrimPrefix(front.URL, "http://"), "/ws/chat/"+chatDevice+"?v=2&token="+enrolledToken, nil)
+	computer, status := dialChat(t, strings.TrimPrefix(front.URL, "http://"), "/ws/chat/"+chatDevice+"?v=3&token="+enrolledToken, nil)
 	if computer == nil || !waitText(computer, `"type":"welcome"`) {
 		t.Fatalf("the computer's socket: %d", status)
 	}

@@ -55,10 +55,10 @@ type opticalRule struct {
 }
 
 type monitorsRule struct {
-	MaxCount      int    `json:"max_count"`
-	Resolution    string `json:"resolution"`
-	Brightness    int    `json:"brightness"`
-	PowerSchedule string `json:"power_schedule"`
+	MaxCount          int    `json:"max_count"`
+	Resolution        string `json:"resolution"`
+	BrightnessPercent int    `json:"brightness_percent"`
+	PowerSchedule     string `json:"power_schedule"`
 }
 
 type disksRule struct {
@@ -69,12 +69,18 @@ type disksRule struct {
 }
 
 type quotasRule struct {
-	CPULimit         int      `json:"cpu_limit"`
-	RAMLimit         int      `json:"ram_limit"`
-	BandwidthLimit   int      `json:"bandwidth_limit"`
-	DiskQuota        int      `json:"disk_quota"`
-	ProcessWhitelist []string `json:"process_whitelist"`
+	CPULimitPercent   int      `json:"cpu_limit_percent"`
+	RAMLimitPercent   int      `json:"ram_limit_percent"`
+	BandwidthLimitBps int64    `json:"bandwidth_limit_bps"`
+	DiskQuotaBytes    int64    `json:"disk_quota_bytes"`
+	ProcessWhitelist  []string `json:"process_whitelist"`
 }
+
+// The highest usage limits: 100 Gbit/s and 1 PB.
+const (
+	maxBandwidthLimitBps = 100_000_000_000
+	maxDiskQuotaBytes    = 1_000_000_000_000_000
+)
 
 // defaultResourceRule is the rule of a kind that allows everything.
 func defaultResourceRule(kind string) any {
@@ -84,11 +90,11 @@ func defaultResourceRule(kind string) any {
 	case "optical":
 		return &opticalRule{Policy: "allowed", AuditLog: true}
 	case "monitors":
-		return &monitorsRule{Resolution: "any", Brightness: 100}
+		return &monitorsRule{Resolution: "any", BrightnessPercent: 100}
 	case "disks":
 		return &disksRule{HiddenPartitions: []string{}}
 	case "quotas":
-		return &quotasRule{CPULimit: 100, RAMLimit: 100, ProcessWhitelist: []string{}}
+		return &quotasRule{CPULimitPercent: 100, RAMLimitPercent: 100, ProcessWhitelist: []string{}}
 	}
 	return nil
 }
@@ -124,7 +130,7 @@ func resourceList(field string, list []string, maxLen int, check func(string) bo
 	return out, nil
 }
 
-func inRange(field string, n, lo, hi int) error {
+func inRange[N int | int64](field string, n, lo, hi N) error {
 	if n < lo || n > hi {
 		return fmt.Errorf("%s must be from %d to %d", field, lo, hi)
 	}
@@ -152,14 +158,14 @@ func checkResourceRule(rule any) error {
 			return errors.New("resolution must be one of " + strings.Join(monitorSizes, ", "))
 		}
 		// 0 is no limit, as the console shows it
-		if r.Brightness == 0 {
-			r.Brightness = 100
+		if r.BrightnessPercent == 0 {
+			r.BrightnessPercent = 100
 		}
 		r.PowerSchedule = strings.TrimSpace(r.PowerSchedule)
 		if err := inRange("max_count", r.MaxCount, 0, 16); err != nil {
 			return err
 		}
-		if err := inRange("brightness", r.Brightness, 1, 100); err != nil {
+		if err := inRange("brightness_percent", r.BrightnessPercent, 1, 100); err != nil {
 			return err
 		}
 		if r.PowerSchedule != "" && !powerScheduleRun.MatchString(r.PowerSchedule) {
@@ -168,7 +174,7 @@ func checkResourceRule(rule any) error {
 	case *disksRule:
 		r.HiddenPartitions, err = resourceList("hidden_partitions", r.HiddenPartitions, 255, nil)
 	case *quotasRule:
-		for _, limit := range []*int{&r.CPULimit, &r.RAMLimit} {
+		for _, limit := range []*int{&r.CPULimitPercent, &r.RAMLimitPercent} {
 			if *limit == 0 {
 				*limit = 100
 			}
@@ -176,14 +182,18 @@ func checkResourceRule(rule any) error {
 		for _, c := range []struct {
 			field  string
 			n, max int
-			lo     int
 		}{
-			{"cpu_limit", r.CPULimit, 100, 1}, {"ram_limit", r.RAMLimit, 100, 1},
-			{"bandwidth_limit", r.BandwidthLimit, 100000, 0}, {"disk_quota", r.DiskQuota, 1 << 20, 0},
+			{"cpu_limit_percent", r.CPULimitPercent, 100}, {"ram_limit_percent", r.RAMLimitPercent, 100},
 		} {
-			if err := inRange(c.field, c.n, c.lo, c.max); err != nil {
+			if err := inRange(c.field, c.n, 1, c.max); err != nil {
 				return err
 			}
+		}
+		if err := inRange[int64]("bandwidth_limit_bps", r.BandwidthLimitBps, 0, maxBandwidthLimitBps); err != nil {
+			return err
+		}
+		if err := inRange[int64]("disk_quota_bytes", r.DiskQuotaBytes, 0, maxDiskQuotaBytes); err != nil {
+			return err
 		}
 		r.ProcessWhitelist, err = resourceList("process_whitelist", r.ProcessWhitelist, 260, nil)
 	}

@@ -293,7 +293,7 @@ func ticketsDeviceCases() []contract.Case {
 		// telemetry the instance holds.
 		{
 			Name: "device-token-read", Path: "/api/tickets/nd/{agentTicket}", Headers: device,
-			Volatile: []string{"attachments[0].size"}, Roles: contract.Roles("signed-out", "admin"),
+			Volatile: []string{"attachments[0].size_bytes"}, Roles: contract.Roles("signed-out", "admin"),
 		},
 		{Name: "device-token-read-other-device", Path: "/api/tickets/nd/{agentTicket}", Headers: other, Roles: contract.Roles("admin")},
 		{
@@ -308,7 +308,7 @@ func ticketsDeviceCases() []contract.Case {
 		{
 			Name: "device-token-read-after-reply", Path: "/api/tickets/nd/{agentTicket}", Headers: device,
 			Capture:  map[string]string{"agentFile": "attachments[1].id"},
-			Volatile: []string{"attachments[0].size"}, Roles: contract.Roles("admin"),
+			Volatile: []string{"attachments[0].size_bytes"}, Roles: contract.Roles("admin"),
 		},
 		{Name: "device-token-download", Path: "/api/tickets/nd/{agentTicket}/attachments/{agentFile}", Headers: device, Roles: contract.Roles("signed-out", "admin")},
 		{Name: "device-token-download-other-device", Path: "/api/tickets/nd/{agentTicket}/attachments/{agentFile}", Headers: other, Roles: contract.Roles("admin")},

@@ -31,7 +31,7 @@ const detail = (id: string) =>
 			state: 'open',
 			title: 'Service desk',
 			last_message_id: '0',
-			last_message_at: 0
+			last_message_at: null
 		}
 	}) as never;
 

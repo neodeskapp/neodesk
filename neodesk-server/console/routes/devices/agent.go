@@ -202,13 +202,14 @@ func (h *handlers) filesBrowse(w http.ResponseWriter, r *http.Request) {
 }
 
 // filesRead answers POST /api/devices/{id}/files/read with {path, offset,
-// length}: offset from 0, length from 0 to 1 MiB (64 KiB by default).
+// length}: offset from 0, length from 0 to 1 MiB (64 KiB by default). The
+// device takes them as offset_bytes and length_bytes.
 func (h *handlers) filesRead(w http.ResponseWriter, r *http.Request) {
 	body := plainBodyValue(r)
 	path := slice(body("path").Text(""), 4096)
 	offset := body("offset").IntBetween(0, 0, maxSafeInteger)
 	length := body("length").IntBetween(65536, 0, 1024*1024)
-	h.agentRequest(w, r, "files.read", goapi.NewObject("path", path, "offset", float64(offset), "length", float64(length)), 30*second)
+	h.agentRequest(w, r, "files.read", goapi.NewObject("path", path, "offset_bytes", float64(offset), "length_bytes", float64(length)), 30*second)
 }
 
 const maxSafeInteger = 1<<53 - 1

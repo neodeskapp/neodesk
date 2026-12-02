@@ -5,6 +5,7 @@
  * the components use these; tests/unit/chat cover them.
  */
 
+import { parseDate } from '#lib/i18n/format.ts';
 import { shownName } from '#lib/people/erased.ts';
 import type { LastMessage, Message, Party, ReadMark, SystemEvent } from './types.ts';
 
@@ -32,7 +33,7 @@ const num = (id: string): number => {
 /** Messages in the order they were stored: by id, pending ones last */
 export function byOrder(a: Message, b: Message): number {
 	if (!!a.pending !== !!b.pending) return a.pending ? 1 : -1;
-	if (a.pending) return a.created_at - b.created_at;
+	if (a.pending) return msOf(a.created_at) - msOf(b.created_at);
 	return num(a.id) - num(b.id);
 }
 
@@ -135,8 +136,13 @@ export function startsRun(prev: Message | undefined, m: Message): boolean {
 	if (prev.from.kind === 'system' || m.from.kind === 'system') return true;
 	if (prev.from.kind !== m.from.kind || prev.from.id !== m.from.id || prev.from.name !== m.from.name)
 		return true;
-	if (dayKey(prev.created_at) !== dayKey(m.created_at)) return true;
-	return m.created_at - prev.created_at > RUN_GAP;
+	if (dayKey(msOf(prev.created_at)) !== dayKey(msOf(m.created_at))) return true;
+	return msOf(m.created_at) - msOf(prev.created_at) > RUN_GAP;
+}
+
+/** A time of the chat (RFC 3339) in milliseconds, 0 when it has none */
+export function msOf(at: string | null | undefined): number {
+	return parseDate(at)?.getTime() ?? 0;
 }
 
 export function dayKey(ts: number): string {
@@ -231,7 +237,7 @@ export function pendingMessage(
 		text,
 		reply_to: null,
 		attachments: [],
-		created_at: Date.now(),
+		created_at: new Date().toISOString(),
 		edited_at: null,
 		deleted: false,
 		reactions: {},
@@ -243,7 +249,7 @@ export function pendingMessage(
 /** Whether a message may still be edited by its sender (24 hours, A242 g) */
 export const EDIT_WINDOW = 24 * 60 * 60 * 1000;
 export function mayEdit(m: Message, me: { id: number } | null, now = Date.now()): boolean {
-	return isMine(m, me) && !m.deleted && !m.pending && now - m.created_at < EDIT_WINDOW;
+	return isMine(m, me) && !m.deleted && !m.pending && now - msOf(m.created_at) < EDIT_WINDOW;
 }
 
 /** A picture the page may show inline */

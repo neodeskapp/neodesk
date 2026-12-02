@@ -359,7 +359,8 @@ func TestFleetTaskRunsOnDevices(t *testing.T) {
 		commands[device] = list[0]
 		var args fleetRunArgs
 		if err := json.Unmarshal([]byte(list[0].Args), &args); err != nil || args.TaskID != taskID || args.RunID == 0 ||
-			args.Type != "script" || args.Script != "df -h" || args.Shell != "auto" || args.Timeout != 120 {
+			args.Type != "script" || args.Script != "df -h" || args.Shell != "auto" || args.Timeout != 120 ||
+			!strings.Contains(list[0].Args, `"timeout_seconds":120`) {
 			t.Errorf("args of %s: %s", device, list[0].Args)
 		}
 	}

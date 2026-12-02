@@ -61,6 +61,9 @@ func (s *SQLiteDB) Migrate() error {
 	if err := s.dropDevelopmentUpdateChannel(); err != nil {
 		return err
 	}
+	if err := migrateResourcePolicyUnits(s); err != nil {
+		return err
+	}
 	return s.lowerCaseDirectoryAccounts()
 }
 
