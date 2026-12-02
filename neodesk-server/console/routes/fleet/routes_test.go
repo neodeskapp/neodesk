@@ -75,6 +75,8 @@ func TestRegisteredRoutes(t *testing.T) {
 		"DELETE /api/panel/fleet/tasks/{taskId}",
 		"GET /api/panel/fleet/tasks/{taskId}/output",
 		"POST /api/panel/fleet/tasks/{taskId}/retry",
+		"POST /api/panel/fleet/tasks/{taskId}/run",
+		"POST /api/panel/fleet/tasks/{taskId}/cancel",
 		"GET /api/panel/fleet/workflows",
 		"GET /api/panel/fleet/workflows/{workflowId}",
 		"POST /api/panel/fleet/workflows",
