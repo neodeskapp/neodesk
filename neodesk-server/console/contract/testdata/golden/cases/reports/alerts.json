@@ -80,6 +80,8 @@
      "data": {
       "active_rules": 0,
       "alerts_per_rule": {},
+      "held_alerts": 0,
+      "quiet_alerts": 0,
       "recent_alerts": [],
       "total_alerts": 0,
       "total_rules": 0
