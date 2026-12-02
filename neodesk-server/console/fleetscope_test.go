@@ -43,6 +43,16 @@ func TestFleetScopeOfAnAccount(t *testing.T) {
 	if allowed, err := w.s.FleetScope(ctx, "e2e_admin"); err != nil || allowed != nil {
 		t.Errorf("admin: %v, limited %v; want every device", err, allowed != nil)
 	}
+	// A disabled account, and one whose role lacks Fleet, reach nothing (#522)
+	if _, err := db.Exec(ctx, `UPDATE users SET disabled = 1 WHERE username = 'e2e_super_admin'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.s.FleetScope(ctx, "e2e_super_admin"); !errors.Is(err, api.ErrFleetAccountDisabled) {
+		t.Errorf("a disabled account: %v, want ErrFleetAccountDisabled", err)
+	}
+	if _, err := w.s.FleetScope(ctx, "e2e_viewer"); !errors.Is(err, api.ErrFleetAccountNoFleet) {
+		t.Errorf("a viewer: %v, want ErrFleetAccountNoFleet", err)
+	}
 	for _, name := range []string{"nobody", ""} {
 		if _, err := w.s.FleetScope(ctx, name); !errors.Is(err, api.ErrFleetAccountGone) {
 			t.Errorf("%q: %v, want ErrFleetAccountGone", name, err)
