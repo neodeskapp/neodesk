@@ -6492,6 +6492,7 @@
     "load_failed": "Não foi possível carregar as solicitações de ajuda.",
     "accept_failed": "Não foi possível aceitar a solicitação. Tente novamente.",
     "resolve_failed": "Não foi possível marcar a solicitação como resolvida. Tente novamente.",
+    "closed_meanwhile": "Este pedido foi fechado entretanto.",
     "accepted_live": "Solicitação aceite.",
     "resolved_live": "Solicitação marcada como resolvida.",
     "app_opening": "A abrir o {app}. Se nada acontecer, o {app} não está instalado aqui; ligue-se antes pelo navegador.",

@@ -6858,6 +6858,7 @@
     "load_failed": "Nie udało się wczytać próśb o pomoc.",
     "accept_failed": "Nie udało się zaakceptować prośby. Spróbuj ponownie.",
     "resolve_failed": "Nie udało się oznaczyć prośby jako rozwiązanej. Spróbuj ponownie.",
+    "closed_meanwhile": "To zgłoszenie zostało w międzyczasie zamknięte.",
     "accepted_live": "Prośba zaakceptowana.",
     "resolved_live": "Prośba oznaczona jako rozwiązana.",
     "app_opening": "Otwieranie {app}. Jeśli nic się nie dzieje, {app} nie jest tu zainstalowany; połącz się w przeglądarce.",

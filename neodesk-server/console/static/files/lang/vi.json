@@ -6498,6 +6498,7 @@
     "load_failed": "Không thể tải yêu cầu trợ giúp.",
     "accept_failed": "Không thể nhận yêu cầu. Hãy thử lại.",
     "resolve_failed": "Không thể đánh dấu yêu cầu là đã giải quyết. Hãy thử lại.",
+    "closed_meanwhile": "Yêu cầu này đã được đóng trong lúc đó.",
     "accepted_live": "Đã nhận yêu cầu.",
     "resolved_live": "Đã đánh dấu yêu cầu là đã giải quyết.",
     "app_opening": "Đang mở {app}. Nếu không có gì xảy ra, {app} chưa được cài trên máy này; hãy kết nối trong trình duyệt.",

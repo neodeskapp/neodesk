@@ -6492,6 +6492,7 @@
     "load_failed": "Hulpverzoeken konden niet worden geladen.",
     "accept_failed": "Het verzoek kon niet worden geaccepteerd. Probeer het opnieuw.",
     "resolve_failed": "Het verzoek kon niet als opgelost worden gemarkeerd. Probeer het opnieuw.",
+    "closed_meanwhile": "Dit verzoek is inmiddels gesloten.",
     "accepted_live": "Verzoek geaccepteerd.",
     "resolved_live": "Verzoek als opgelost gemarkeerd.",
     "app_opening": "{app} wordt geopend. Gebeurt er niets, dan is {app} hier niet geïnstalleerd; maak dan verbinding in de browser.",

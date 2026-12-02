@@ -6498,6 +6498,7 @@
     "load_failed": "Permintaan bantuan tidak dapat dimuat.",
     "accept_failed": "Permintaan tidak dapat diterima. Coba lagi.",
     "resolve_failed": "Permintaan tidak dapat ditandai selesai. Coba lagi.",
+    "closed_meanwhile": "Permintaan ini sudah ditutup sementara itu.",
     "accepted_live": "Permintaan diterima.",
     "resolved_live": "Permintaan ditandai selesai.",
     "app_opening": "Membuka {app}. Jika tidak terjadi apa-apa, {app} tidak terpasang di sini; hubungkan melalui browser saja.",

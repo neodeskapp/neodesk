@@ -6841,6 +6841,7 @@
     "load_failed": "无法加载帮助请求。",
     "accept_failed": "无法接受该请求。请重试。",
     "resolve_failed": "无法将该请求标记为已解决。请重试。",
+    "closed_meanwhile": "此请求在此期间已被关闭。",
     "accepted_live": "已接受请求。",
     "resolved_live": "已将请求标记为已解决。",
     "app_opening": "正在打开 {app}。如果没有任何反应，说明此处未安装 {app}；请改用浏览器连接。",

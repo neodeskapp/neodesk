@@ -6862,6 +6862,7 @@
     "load_failed": "無法載入幫助請求。",
     "accept_failed": "無法接受此請求。請再試一次。",
     "resolve_failed": "無法將此請求標記為已解決。請再試一次。",
+    "closed_meanwhile": "此請求在此期間已被關閉。",
     "accepted_live": "已接受請求。",
     "resolved_live": "已將請求標記為已解決。",
     "app_opening": "正在開啟 {app}。如果沒有任何反應，表示這裡未安裝 {app}；請改用瀏覽器連線。",

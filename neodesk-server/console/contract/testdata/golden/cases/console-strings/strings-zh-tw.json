@@ -5540,6 +5540,7 @@
       "accepted_live": "已接受請求。",
       "app_opening": "正在開啟 {app}。如果沒有任何反應，表示這裡未安裝 {app}；請改用瀏覽器連線。",
       "by_name": "{name}",
+      "closed_meanwhile": "此請求在此期間已被關閉。",
       "col_asked": "請求時間",
       "connect": "連線",
       "connect_app": "在 {app} 中",

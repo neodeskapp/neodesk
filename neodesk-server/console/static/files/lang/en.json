@@ -6919,6 +6919,7 @@
         "load_failed": "Could not load help requests.",
         "accept_failed": "Could not accept the request. Try again.",
         "resolve_failed": "Could not mark the request resolved. Try again.",
+        "closed_meanwhile": "This request was closed in the meantime.",
         "accepted_live": "Request accepted.",
         "resolved_live": "Request marked resolved.",
         "app_opening": "Opening {app}. If nothing happens, {app} is not installed here; connect in the browser instead.",

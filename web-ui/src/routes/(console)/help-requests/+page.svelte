@@ -191,6 +191,13 @@
 			if (action === 'accept') await acceptHelpRequest(r.id);
 			else await resolveHelpRequest(r.id);
 		} catch (err) {
+			// Resolved or cancelled since the list was loaded: say so and show the row as it is now
+			if (action === 'accept' && err instanceof ApiError && err.status === 409) {
+				toast.error(t('help_request.closed_meanwhile'));
+				touched = new Set([...touched, r.id]);
+				void load().catch(() => undefined);
+				return;
+			}
 			toast.error(
 				failure(err, action === 'accept' ? 'help_request.accept_failed' : 'help_request.resolve_failed')
 			);
