@@ -67,6 +67,11 @@ const importTimeout = 30 * time.Minute
 func (h *handlers) syncRelease(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), importTimeout)
 	defer cancel()
+	// A server with a release key of its own also takes the newest
+	// official release, which generic Companions update to
+	if official, err := h.releases.ImportOfficial(ctx, false); err == nil && official != nil {
+		_ = h.d.LogAction(r, "generic_agent_release_imported", "Imported official NeoDesk Companion release "+official.Tag+", for the updates of generic Companions")
+	}
 	imported, err := h.releases.ImportLatest(ctx)
 	if err != nil {
 		status := http.StatusBadGateway
@@ -94,8 +99,9 @@ type autoImportAnswer struct {
 	// Off is true when NEODESK_COMPANION_AUTO_IMPORT=off keeps the
 	// automatic import from running on this server, paused or not.
 	Off bool `json:"off"`
-	// Offered is the release installed Companions update to: the newest
-	// one imported with its signed manifest, null for none.
+	// Offered is the release installed generic Companions update to: the
+	// newest one imported with its signed manifest, an official one on a
+	// server with a release key of its own; null for none.
 	Offered any `json:"offered"`
 	// Versions counts the Companions seen in the last 90 days by kind and
 	// version.
@@ -106,7 +112,7 @@ func (h *handlers) autoImportAnswer(state companionreleases.AutoImportState) aut
 	answer := autoImportAnswer{Success: true, AutoImportState: state,
 		IntervalHours: int(companionreleases.AutoImportInterval.Hours()), Versions: []companionupdates.VersionCount{},
 		Off: h.autoImportOff()}
-	if signed, ok := h.releases.LatestSigned(); ok {
+	if signed, ok := h.releases.Updates().LatestSigned(); ok {
 		answer.Offered = signed.Tag
 	}
 	if h.d.CompanionUpdates != nil {

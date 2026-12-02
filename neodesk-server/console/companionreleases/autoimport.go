@@ -51,7 +51,13 @@ const (
 
 var stateMu sync.Mutex
 
-func (s *Service) statePath() string { return filepath.Join(filepath.Dir(s.root), autoImportFile) }
+func (s *Service) statePath() string {
+	name := s.stateFile
+	if name == "" {
+		name = autoImportFile
+	}
+	return filepath.Join(filepath.Dir(s.root), name)
+}
 
 // AutoImport reads the automatic import's state; a missing or unreadable
 // file is the default state (running, never looked).

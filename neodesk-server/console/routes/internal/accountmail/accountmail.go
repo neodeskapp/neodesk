@@ -14,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 )
 
 // Translate gives the text of a key in the mail's language.
@@ -32,12 +33,13 @@ func DefaultLang(d *kit.Deps) string {
 	return "en"
 }
 
-// LangOf is the language of the account's mails: its preferred language
+// LangOf is the language of the account's mails: its preferred language,
+// else the one its browser asked for at sign-in (people.MailLanguage),
 // when the console has that language, else the default.
 func LangOf(ctx context.Context, d *kit.Deps, userID int64) string {
 	var lang sql.NullString
 	if err := d.Store.QueryRow(ctx, `SELECT preferred_language FROM users WHERE id = ?`, userID).Scan(&lang); err == nil {
-		if code := strings.TrimSpace(lang.String); code != "" && d.I18n != nil && d.I18n.Bundle != nil && d.I18n.Bundle.Has(code) {
+		if code := people.MailLanguage(ctx, d.Store, userID, lang.String); code != "" && d.I18n != nil && d.I18n.Bundle != nil && d.I18n.Bundle.Has(code) {
 			return code
 		}
 	}

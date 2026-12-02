@@ -58,6 +58,9 @@ func (s *SQLiteDB) Migrate() error {
 	if err := s.renameLegacyPermissions(); err != nil {
 		return err
 	}
+	if err := s.dropDevelopmentUpdateChannel(); err != nil {
+		return err
+	}
 	return s.lowerCaseDirectoryAccounts()
 }
 
