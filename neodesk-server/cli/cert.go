@@ -9,6 +9,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"math/big"
 	"net"
 	"os"
@@ -78,7 +79,7 @@ func Cert(args []string, env Env) int {
 		fmt.Fprintf(env.Stderr, "neodesk-server cert: %v\n", err)
 		return 1
 	}
-	fmt.Fprintf(env.Stdout, "wrote %s and %s, valid until %s\n", crt, key, notAfter.Format("2006-01-02"))
+	fmt.Fprintf(env.Stdout, "wrote %s and %s, valid until %s\n", crt, key, humanize.System(time.UTC).DateTimeZone(notAfter))
 	return 0
 }
 

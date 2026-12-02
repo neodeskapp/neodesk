@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -256,7 +257,10 @@ func (c *conn) do(ctx context.Context, req request) (*response, error) {
 		return nil, &connError{ExitNetwork, fmt.Sprintf("reading the answer: %v", err)}
 	}
 	if c.verbose != nil {
-		fmt.Fprintf(c.verbose, "> %s %s\n< %d %s (%d bytes, %s)\n", req.method, redactQuery(target), res.StatusCode, res.Header.Get("Content-Type"), len(data), time.Since(start).Round(time.Millisecond))
+		// the time in milliseconds with the fixed label, as the rates have theirs
+		system := humanize.System(time.UTC)
+		fmt.Fprintf(c.verbose, "> %s %s\n< %d %s (%s, %s ms)\n", req.method, redactQuery(target), res.StatusCode, res.Header.Get("Content-Type"),
+			system.Bytes(int64(len(data))), system.Int(time.Since(start).Milliseconds()))
 	}
 	c.noteServerVersion(res.Header.Get(versionHeader))
 	return &response{status: res.StatusCode, contentType: res.Header.Get("Content-Type"), body: data, header: res.Header}, nil

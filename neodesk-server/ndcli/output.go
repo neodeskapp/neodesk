@@ -1,9 +1,13 @@
 package ndcli
 
 import (
+	"math"
+	"time"
+
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"io"
 	"os"
 	"regexp"
@@ -37,7 +41,7 @@ func show(env *Env, cmd *Command, o *options, res *response) int {
 			fmt.Fprintln(env.Stderr, "neodesk:", err)
 			return ExitFailed
 		}
-		fmt.Fprintf(env.Stderr, "Saved %d bytes to %s\n", len(res.body), o.output)
+		fmt.Fprintf(env.Stderr, "Saved %s to %s\n", printerOf(env).r.Bytes(int64(len(res.body))), o.output)
 		return ExitOK
 	}
 	if !res.isJSON() {
@@ -70,7 +74,7 @@ func show(env *Env, cmd *Command, o *options, res *response) int {
 	if cmd != nil {
 		rows, columns = cmd.Rows, cmd.Columns
 	}
-	render(env.Stdout, body, rows, columns)
+	printerOf(env).render(env.Stdout, body, rows, columns)
 	return ExitOK
 }
 
@@ -164,7 +168,7 @@ func at(v any, path string) (any, bool) {
 
 // render writes a value for people: a list of objects as a table, an
 // object as name: value lines, anything else as it is.
-func render(w io.Writer, body any, rowsPath string, columns []string) {
+func (p printer) render(w io.Writer, body any, rowsPath string, columns []string) {
 	if obj, ok := body.(map[string]any); ok && len(obj) == 1 {
 		if s, ok := obj["success"].(bool); ok && s {
 			fmt.Fprintln(w, "Done.")
@@ -174,7 +178,7 @@ func render(w io.Writer, body any, rowsPath string, columns []string) {
 	if rowsPath != "" {
 		if v, ok := at(body, rowsPath); ok {
 			if list, ok := v.([]any); ok {
-				table(w, list, columns)
+				p.table(w, list, columns)
 				return
 			}
 		}
@@ -182,7 +186,7 @@ func render(w io.Writer, body any, rowsPath string, columns []string) {
 	v := unwrap(body)
 	switch x := v.(type) {
 	case []any:
-		table(w, x, columns)
+		p.table(w, x, columns)
 		return
 	case map[string]any:
 		// A record (it has an id) with a list field is no list
@@ -190,19 +194,19 @@ func render(w io.Writer, body any, rowsPath string, columns []string) {
 		if key, list := onlyList(x); key != "" && !record {
 			for _, k := range sortedKeys(x) {
 				if k != key {
-					fmt.Fprintf(w, "%s: %s\n", visible(k), cell(x[k], 200))
+					fmt.Fprintf(w, "%s: %s\n", visible(k), p.cell(k, x[k], 200))
 				}
 			}
-			table(w, list, columns)
+			p.table(w, list, columns)
 			return
 		}
-		lines(w, x, "")
+		p.lines(w, x, "")
 		return
 	case nil:
 		fmt.Fprintln(w, "Done.")
 		return
 	}
-	fmt.Fprintln(w, cell(v, 0))
+	fmt.Fprintln(w, p.cell("", v, 0))
 }
 
 // onlyList finds the one list of objects in an object whose other values
@@ -231,14 +235,14 @@ func onlyList(obj map[string]any) (string, []any) {
 
 // lines writes an object as "name: value", nested objects with dotted
 // names.
-func lines(w io.Writer, obj map[string]any, prefix string) {
+func (p printer) lines(w io.Writer, obj map[string]any, prefix string) {
 	for _, k := range sortedKeys(obj) {
 		v := obj[k]
 		if inner, ok := v.(map[string]any); ok && len(inner) > 0 {
-			lines(w, inner, prefix+k+".")
+			p.lines(w, inner, prefix+k+".")
 			continue
 		}
-		fmt.Fprintf(w, "%s: %s\n", visible(prefix+k), cell(v, 0))
+		fmt.Fprintf(w, "%s: %s\n", visible(prefix+k), p.cell(k, v, 0))
 	}
 }
 
@@ -256,14 +260,14 @@ func sortedKeys(obj map[string]any) []string {
 var preferred = []string{"id", "name", "username", "hostname", "title", "role", "status", "state", "online", "type", "action", "created_at", "last_online", "expires_at"}
 
 // table writes rows of objects with aligned columns.
-func table(w io.Writer, rows []any, columns []string) {
+func (p printer) table(w io.Writer, rows []any, columns []string) {
 	if len(rows) == 0 {
 		fmt.Fprintln(w, "No results.")
 		return
 	}
 	if _, ok := rows[0].(map[string]any); !ok {
 		for _, r := range rows {
-			fmt.Fprintln(w, cell(r, 0))
+			fmt.Fprintln(w, p.cell("", r, 0))
 		}
 		return
 	}
@@ -281,7 +285,7 @@ func table(w io.Writer, rows []any, columns []string) {
 		line := make([]string, len(columns))
 		for i, c := range columns {
 			v, _ := at(obj, c)
-			line[i] = cell(v, 48)
+			line[i] = p.cell(c, v, 48)
 		}
 		cells = append(cells, line)
 	}
@@ -302,7 +306,7 @@ func table(w io.Writer, rows []any, columns []string) {
 		fmt.Fprintln(w, strings.TrimRight(b.String(), " "))
 	}
 	if len(rows) > 1 {
-		fmt.Fprintf(w, "(%d rows)\n", len(rows))
+		fmt.Fprintf(w, "(%s rows)\n", p.r.Int(int64(len(rows))))
 	}
 }
 
@@ -345,20 +349,42 @@ func pickColumns(rows []any) []string {
 // a zone.
 var naiveTime = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$`)
 
-// cell is a value as text, cut to limit runes (0: no limit). A time
-// without a zone says UTC after it (L431).
-func cell(v any, limit int) string {
+// isoTime is a time with its zone, as RFC 3339 writes it.
+var isoTime = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$`)
+
+// printer writes values for people: times, sizes, rates, durations and
+// percentages the way the server's text without a reader does (en-GB,
+// 24 hours), times in the zone of the machine with the zone named.
+// --json writes the server's values as they are.
+type printer struct{ r humanize.Reader }
+
+func printerOf(env *Env) printer {
+	zone := env.Zone
+	if zone == nil {
+		zone = time.UTC
+	}
+	return printer{humanize.System(zone)}
+}
+
+// cell is a value as text, cut to limit runes (0: no limit). key is the
+// value's field name: its unit suffix (_bytes, _bps, _seconds, _ms,
+// _minutes, _hours, _days, _percent) says how a number reads. A time
+// reads as a date and time with the zone: one without a zone is in UTC
+// (L431).
+func cell(v any, limit int) string { return printer{humanize.System(time.UTC)}.cell("", v, limit) }
+
+func (p printer) cell(key string, v any, limit int) string {
 	var s string
 	switch x := v.(type) {
 	case nil:
 		s = "-"
 	case string:
 		s = x
-		if naiveTime.MatchString(x) {
-			s += " UTC"
+		if t, ok := timeOf(x); ok {
+			s = p.r.DateTimeZone(t)
 		}
 	case json.Number:
-		s = x.String()
+		s = p.number(key, x)
 	case bool:
 		s = strconv.FormatBool(x)
 	case []any:
@@ -368,7 +394,7 @@ func cell(v any, limit int) string {
 			case map[string]any, []any:
 				parts = nil
 			default:
-				parts = append(parts, cell(item, 0))
+				parts = append(parts, p.cell("", item, 0))
 				continue
 			}
 			break
@@ -389,4 +415,55 @@ func cell(v any, limit int) string {
 		s = string(r[:limit-1]) + "…"
 	}
 	return s
+}
+
+// timeOf reads a time the server wrote: RFC 3339, or its naive UTC text.
+func timeOf(s string) (time.Time, bool) {
+	switch {
+	case isoTime.MatchString(s):
+		t, err := time.Parse(time.RFC3339Nano, s)
+		return t, err == nil
+	case naiveTime.MatchString(s):
+		for _, layout := range []string{"2006-01-02 15:04:05.999999999", "2006-01-02T15:04:05.999999999", "2006-01-02 15:04", "2006-01-02T15:04"} {
+			if t, err := time.ParseInLocation(layout, s, time.UTC); err == nil {
+				return t, true
+			}
+		}
+	}
+	return time.Time{}, false
+}
+
+// number is a number of the field key: by its unit suffix as a size, a
+// rate, a duration or a percentage, any other number as the server sent
+// it (IDs, counts and codes are never grouped).
+func (p printer) number(key string, n json.Number) string {
+	f, err := n.Float64()
+	if err != nil {
+		return n.String()
+	}
+	duration := func(unit time.Duration) string {
+		if f < 0 || f > float64(math.MaxInt64)/float64(unit) {
+			return n.String()
+		}
+		return p.r.Duration(time.Duration(f * float64(unit)))
+	}
+	switch {
+	case strings.HasSuffix(key, "_bytes"):
+		return p.r.Bytes(int64(f))
+	case strings.HasSuffix(key, "_bps"):
+		return p.r.BitRate(f)
+	case strings.HasSuffix(key, "_percent"):
+		return p.r.Percent(f, 1)
+	case strings.HasSuffix(key, "_ms"):
+		return duration(time.Millisecond)
+	case strings.HasSuffix(key, "_seconds"):
+		return duration(time.Second)
+	case strings.HasSuffix(key, "_minutes"):
+		return duration(time.Minute)
+	case strings.HasSuffix(key, "_hours"):
+		return duration(time.Hour)
+	case strings.HasSuffix(key, "_days"):
+		return duration(24 * time.Hour)
+	}
+	return n.String()
 }

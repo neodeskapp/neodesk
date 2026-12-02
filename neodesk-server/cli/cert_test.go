@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -69,6 +70,10 @@ func TestCertMakesASelfSignedPair(t *testing.T) {
 	}
 	if days := cert.NotAfter.Sub(time.Date(2026, 11, 22, 10, 0, 0, 0, time.UTC)).Hours() / 24; days < 3649 || days > 3651 {
 		t.Errorf("valid for %.0f days", days)
+	}
+	// the end as people read it, with its zone
+	if !strings.Contains(out, ", valid until 19 Nov 2036, 10:00 UTC\n") {
+		t.Errorf("output %q", out)
 	}
 	if !slices.Contains(cert.ExtKeyUsage, x509.ExtKeyUsageServerAuth) || cert.IsCA {
 		t.Errorf("key usage %v, CA %v", cert.ExtKeyUsage, cert.IsCA)
