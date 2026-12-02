@@ -920,7 +920,8 @@
     "device_password_org_title": "Apparaatwachtwoorden",
     "device_password_org_desc": "Hoe de server de vaste wachtwoorden van de computers van deze organisatie bijhoudt. Het eigen beleid van een map of computer gaat voor.",
     "strategy_perm_privacy_mode": "Privacymodus (lokaal scherm zwart maken)",
-    "os_details": "Volledige OS-gegevens"
+    "os_details": "Volledige OS-gegevens",
+    "group_name_used_by_folder": "Er is al een map met deze naam. Mappen en groepen met dezelfde naam zijn moeilijk uit elkaar te houden."
   },
   "keys": {
     "title": "Serversleutels",
@@ -3930,7 +3931,8 @@
     "all_devices": "Alle apparaten",
     "drag_hint": "Sleep apparaten naar mappen om ze te ordenen",
     "move_to": "Verplaatsen naar",
-    "toggle_sidebar": "Zijbalk in-/uitschakelen"
+    "toggle_sidebar": "Zijbalk in-/uitschakelen",
+    "name_used_by_group": "Er is al een apparaatgroep met deze naam. Mappen en groepen met dezelfde naam zijn moeilijk uit elkaar te houden."
   },
   "errors": {
     "forbidden_title": "U hebt geen toegang tot deze pagina",

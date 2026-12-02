@@ -928,7 +928,8 @@
         "device_password_org_title": "Device passwords",
         "device_password_org_desc": "How the server keeps the permanent passwords of this organization's computers. A folder's or computer's own policy wins over this one.",
         "strategy_perm_privacy_mode": "Privacy mode (black out the local screen)",
-        "os_details": "Full OS details"
+        "os_details": "Full OS details",
+        "group_name_used_by_folder": "A folder already has this name. Folders and groups with the same name are hard to tell apart."
     },
     "keys": {
         "title": "Server Keys",
@@ -3955,7 +3956,8 @@
         "all_devices": "All devices",
         "drag_hint": "Drag devices to folders to organize them",
         "move_to": "Move to",
-        "toggle_sidebar": "Toggle sidebar"
+        "toggle_sidebar": "Toggle sidebar",
+        "name_used_by_group": "A device group already has this name. Folders and groups with the same name are hard to tell apart."
     },
     "errors": {
         "forbidden_title": "You don't have access to this page",

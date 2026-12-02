@@ -250,12 +250,13 @@ func TestTheSixthViewerIsClosed(t *testing.T) {
 	for i := 0; i < MaxViewers; i++ {
 		five = append(five, dial(t, addr, "/ws/remote-viewer/dev1", operator))
 	}
-	// The sixth comes only once the five are registered: under load the
-	// last of them can still be on its way in
+	// The sixth comes only once the five and the agent are registered and
+	// streaming: under load the last of them, or the agent, can still be
+	// on its way in (CI run 46808149983 saw the five without the agent)
 	deadline := time.Now().Add(5 * time.Second)
-	for state := svc.SessionState("dev1"); state == nil || state.ViewerCount != MaxViewers; state = svc.SessionState("dev1") {
+	for state := svc.SessionState("dev1"); state == nil || state.ViewerCount != MaxViewers || !state.AgentConnected || !state.Streaming; state = svc.SessionState("dev1") {
 		if time.Now().After(deadline) {
-			t.Fatalf("the five viewers are not registered: %+v", state)
+			t.Fatalf("the five viewers and the agent are not registered: %+v", state)
 		}
 		time.Sleep(10 * time.Millisecond)
 	}

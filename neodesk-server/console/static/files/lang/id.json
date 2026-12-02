@@ -926,7 +926,8 @@
     "device_password_org_title": "Kata sandi perangkat",
     "device_password_org_desc": "Cara server mengelola kata sandi permanen komputer organisasi ini. Kebijakan milik folder atau komputer lebih diutamakan.",
     "strategy_perm_privacy_mode": "Modus Privasi (gelapkan layar lokal)",
-    "os_details": "Detail OS lengkap"
+    "os_details": "Detail OS lengkap",
+    "group_name_used_by_folder": "Folder dengan nama ini sudah ada. Folder dan grup dengan nama yang sama sulit dibedakan."
   },
   "keys": {
     "title": "Kunci Server",
@@ -3936,7 +3937,8 @@
     "all_devices": "Semua Perangkat",
     "drag_hint": "Seret perangkat ke folder untuk mengaturnya",
     "move_to": "Pindah ke",
-    "toggle_sidebar": "Alihkan bilah sisi"
+    "toggle_sidebar": "Alihkan bilah sisi",
+    "name_used_by_group": "Grup perangkat dengan nama ini sudah ada. Folder dan grup dengan nama yang sama sulit dibedakan."
   },
   "errors": {
     "forbidden_title": "Anda tidak memiliki akses ke halaman ini",

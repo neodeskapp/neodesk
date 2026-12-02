@@ -1166,6 +1166,7 @@
 	{#await folderDialogCode.open(() => (folderDialog = null)) then { default: FolderDialog }}
 		<FolderDialog
 			folder={folderDialog.folder}
+			groupNames={groups.map((g) => g.name ?? '')}
 			onclose={() => (folderDialog = null)}
 			onsaved={() => {
 				folderDialog = null;
@@ -1180,6 +1181,7 @@
 		<GroupSheet
 			group={groupSheet.group}
 			tags={knownTags}
+			folderNames={folders.map((f) => f.name)}
 			onclose={() => (groupSheet = null)}
 			onsaved={() => {
 				groupSheet = null;

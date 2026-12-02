@@ -924,7 +924,8 @@
     "device_password_org_title": "裝置密碼",
     "device_password_org_desc": "伺服器如何維護此組織中電腦的永久密碼。資料夾或電腦自己的原則優先。",
     "strategy_perm_privacy_mode": "隱私模式 (遮蔽本機螢幕)",
-    "os_details": "完整系統資訊"
+    "os_details": "完整系統資訊",
+    "group_name_used_by_folder": "已有文件夾使用此名稱。名稱相同的文件夾和分組很難區分。"
   },
   "keys": {
     "title": "服務器密鑰",
@@ -3951,7 +3952,8 @@
     "all_devices": "所有設備",
     "drag_hint": "將設備拖拽到文件夾中進行分組",
     "move_to": "移動到",
-    "toggle_sidebar": "切換側邊欄"
+    "toggle_sidebar": "切換側邊欄",
+    "name_used_by_group": "已有設備分組使用此名稱。名稱相同的文件夾和分組很難區分。"
   },
   "errors": {
     "forbidden_title": "您沒有存取此頁面的權限",

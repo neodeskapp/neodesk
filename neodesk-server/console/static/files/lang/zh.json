@@ -920,7 +920,8 @@
     "device_password_org_title": "设备密码",
     "device_password_org_desc": "服务器如何维护此组织中计算机的永久密码。文件夹或计算机自己的策略优先。",
     "strategy_perm_privacy_mode": "隐私模式 (遮蔽本地屏幕)",
-    "os_details": "完整系统信息"
+    "os_details": "完整系统信息",
+    "group_name_used_by_folder": "已有文件夹使用此名称。名称相同的文件夹和分组很难区分。"
   },
   "keys": {
     "title": "服务器密钥",
@@ -3930,7 +3931,8 @@
     "all_devices": "所有设备",
     "drag_hint": "将设备拖拽到文件夹中进行分组",
     "move_to": "移动到",
-    "toggle_sidebar": "切换侧边栏"
+    "toggle_sidebar": "切换侧边栏",
+    "name_used_by_group": "已有设备分组使用此名称。名称相同的文件夹和分组很难区分。"
   },
   "errors": {
     "forbidden_title": "您没有访问此页面的权限",
