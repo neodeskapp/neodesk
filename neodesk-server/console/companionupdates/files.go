@@ -20,7 +20,8 @@ const (
 	signatureName = "manifest.sig"
 )
 
-// ServeGeneric answers GET /api/companion-update/generic/{tag}/{name}:
+// ServeGeneric answers GET /api/companion-update/generic/{tag}/{name}
+// from the releases generic Companions update from (Releases().Updates()):
 // manifest.json is the release's manifest as it was signed, manifest.sig
 // its signature, and any other name a package the signed manifest lists.
 // Everything else, and a release imported before the import kept the
@@ -31,12 +32,13 @@ const (
 // manifest: the root service of a macOS Companion, which doesn't see the
 // heartbeat's answer, loads its updates from there.
 func (s *Service) ServeGeneric(w http.ResponseWriter, r *http.Request, tag, name string) {
+	releases := s.opts.Releases.Updates()
 	var signed companionreleases.Signed
 	var ok bool
 	if tag == LatestAlias {
-		signed, ok = s.opts.Releases.LatestSigned()
+		signed, ok = releases.LatestSigned()
 	} else {
-		signed, ok = s.opts.Releases.SignedRelease(tag)
+		signed, ok = releases.SignedRelease(tag)
 	}
 	if !ok {
 		http.NotFound(w, r)
@@ -55,7 +57,7 @@ func (s *Service) ServeGeneric(w http.ResponseWriter, r *http.Request, tag, name
 		http.NotFound(w, r)
 		return
 	}
-	path := s.opts.Releases.ResolveAsset(tag, name)
+	path := releases.ResolveAsset(tag, name)
 	if path == "" {
 		http.NotFound(w, r)
 		return

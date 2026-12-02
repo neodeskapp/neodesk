@@ -1,0 +1,113 @@
+package limits
+
+import (
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+// deviceRequest is a request from ip with a JSON body and, when token is
+// set, a bearer token.
+func deviceRequest(method, target, ip, body, token string) *http.Request {
+	var reader io.Reader
+	if method == http.MethodPost {
+		reader = strings.NewReader(body)
+	}
+	r := httptest.NewRequest(method, target, reader)
+	r.RemoteAddr = ip + ":40000"
+	if method == http.MethodPost {
+		r.Header.Set("Content-Type", "application/json")
+	}
+	if token != "" {
+		r.Header.Set("Authorization", "Bearer "+token)
+	}
+	return r
+}
+
+// The computers of an office behind one address each get their own 60 a
+// minute: a heartbeat or sysinfo call counts against the device its body
+// names, a call with a bearer token against that token. Sign-in and
+// enrollment still count per address (#406).
+func TestClientAPICountsPerDevice(t *testing.T) {
+	c := &clock{}
+	var reached []string
+	h := wanHandler(WANOptions{Now: c.now}, func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		reached = append(reached, string(body))
+	})
+	const office = "203.0.113.10"
+	heartbeat := func(id string) func() *http.Request {
+		return func() *http.Request {
+			return deviceRequest("POST", "/api/heartbeat", office, `{"id":"`+id+`","cpu":1}`, "")
+		}
+	}
+	// Ten computers, 30 heartbeats each: 300 from one address
+	for i := range 10 {
+		if s := statuses(h, 30, heartbeat(fmt.Sprint("12345678", i))); count(s, 200) != 30 {
+			t.Fatalf("computer %d: %v", i, s)
+		}
+	}
+	// The handler gets the body that was read for the key
+	if reached[0] != `{"id":"123456780","cpu":1}` {
+		t.Errorf("body handed on: %q", reached[0])
+	}
+	// One computer still has its own 60
+	if s := statuses(h, 32, heartbeat("123456780")); indexOf(s, 429) != 30 {
+		t.Errorf("one computer: first 429 at %d, want 30", indexOf(s, 429))
+	}
+	rec := hit(h, heartbeat("123456780")())
+	if rec.Code != 429 || rec.Header().Get("RateLimit-Limit") != "60" || rec.Body.String() != `{"error":"Too many requests"}` {
+		t.Errorf("refusal: %d %s %v", rec.Code, rec.Body.String(), rec.Header())
+	}
+	// The same ID from another address has a budget of its own
+	if rec := hit(h, deviceRequest("POST", "/api/heartbeat", "198.51.100.20", `{"id":"123456780"}`, "")); rec.Code != 200 {
+		t.Errorf("same ID elsewhere: %d", rec.Code)
+	}
+	// sysinfo and sysinfo_ver count per device too, by uuid without an id
+	if s := statuses(h, 61, func() *http.Request {
+		return deviceRequest("POST", "/api/sysinfo", office, `{"uuid":"dXVpZA=="}`, "")
+	}); indexOf(s, 429) != 60 {
+		t.Errorf("sysinfo by uuid: first 429 at %d", indexOf(s, 429))
+	}
+	// The address has its own 60 for calls that name no device
+	if s := statuses(h, 61, func() *http.Request { return deviceRequest("GET", "/api/peers", office, "", "") }); indexOf(s, 429) != 60 {
+		t.Errorf("no device: first 429 at %d, want 60", indexOf(s, 429))
+	}
+	// A heartbeat without an ID, or with one that is no ID, is the address's
+	for _, body := range []string{`{}`, `{"id":"a b"}`, `{"id":7}`, `not json`} {
+		if rec := hit(h, deviceRequest("POST", "/api/heartbeat", office, body, "")); rec.Code != 429 {
+			t.Errorf("heartbeat %s: %d, want the address's 429", body, rec.Code)
+		}
+	}
+	// Each signed-in app has its own 60 by its token
+	for _, token := range []string{"token-a", "token-b", "token-c"} {
+		if s := statuses(h, 40, func() *http.Request { return deviceRequest("GET", "/api/peers", office, "", token) }); count(s, 200) != 40 {
+			t.Errorf("token %s: %v", token, s)
+		}
+	}
+	// Enrollment counts per address, also with a token
+	if rec := hit(h, deviceRequest("POST", "/api/devices/register", office, `{"id":"123456789"}`, "token-a")); rec.Code != 429 {
+		t.Errorf("enrollment with a token: %d, want the address's 429", rec.Code)
+	}
+}
+
+// A request that names a device still counts against a ceiling of its
+// address, so that made-up IDs don't lift every limit.
+func TestClientAPIAddressCeiling(t *testing.T) {
+	c := &clock{}
+	h := wanHandler(WANOptions{Now: c.now}, func(http.ResponseWriter, *http.Request) {})
+	i := 0
+	s := statuses(h, wanAddressCeiling+1, func() *http.Request {
+		i++
+		return deviceRequest("POST", "/api/heartbeat", "203.0.113.11", fmt.Sprintf(`{"id":"made-up-%d"}`, i), "")
+	})
+	if indexOf(s, 429) != wanAddressCeiling {
+		t.Errorf("first 429 at %d, want %d", indexOf(s, 429), wanAddressCeiling)
+	}
+	if rec := hit(h, deviceRequest("POST", "/api/heartbeat", "198.51.100.11", `{"id":"made-up-1"}`, "")); rec.Code != 200 {
+		t.Errorf("another address: %d", rec.Code)
+	}
+}

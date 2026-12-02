@@ -632,7 +632,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=239d25fdaff95e7f"
+      "stringsUrl": "/api/console/strings/en?v=b77209b47c12bce3"
      },
      "nav": [
       {
@@ -1433,7 +1433,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=239d25fdaff95e7f"
+      "stringsUrl": "/api/console/strings/en?v=b77209b47c12bce3"
      },
      "nav": [
       {
@@ -2306,7 +2306,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=239d25fdaff95e7f"
+      "stringsUrl": "/api/console/strings/en?v=b77209b47c12bce3"
      },
      "nav": [
       {
@@ -3280,7 +3280,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=239d25fdaff95e7f"
+      "stringsUrl": "/api/console/strings/en?v=b77209b47c12bce3"
      },
      "nav": [
       {
@@ -3728,8 +3728,7 @@
       "recording.delete",
       "recording.manage",
       "device.fields_edit",
-      "device.fields_restricted",
-      "audit.verify"
+      "device.fields_restricted"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
@@ -4341,7 +4340,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=239d25fdaff95e7f"
+      "stringsUrl": "/api/console/strings/en?v=b77209b47c12bce3"
      },
      "nav": [
       {
@@ -4836,8 +4835,7 @@
       "audit.view",
       "user.view",
       "metrics.view",
-      "remote_target.view",
-      "audit.verify"
+      "remote_target.view"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
@@ -5449,7 +5447,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=239d25fdaff95e7f"
+      "stringsUrl": "/api/console/strings/en?v=b77209b47c12bce3"
      },
      "nav": [
       {
@@ -6126,8 +6124,7 @@
       "device.password_view",
       "recording.hold",
       "device.fields_edit",
-      "device.fields_restricted",
-      "audit.verify"
+      "device.fields_restricted"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
@@ -6739,7 +6736,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=239d25fdaff95e7f"
+      "stringsUrl": "/api/console/strings/en?v=b77209b47c12bce3"
      },
      "nav": [
       {
@@ -7416,8 +7413,7 @@
       "device.password_view",
       "recording.hold",
       "device.fields_edit",
-      "device.fields_restricted",
-      "audit.verify"
+      "device.fields_restricted"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,

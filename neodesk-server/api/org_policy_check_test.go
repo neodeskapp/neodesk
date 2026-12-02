@@ -53,6 +53,7 @@ func TestOrgPolicyIsCheckedBeforeItIsStored(t *testing.T) {
 		{"network", `{"ip_allowlist":["not-a-cidr"]}`, "ip_allowlist"},
 		{"network", `{"ip_allowlist":["999.1.1.1/77"]}`, "ip_allowlist"},
 		{"update", `{"channel":"nightly"}`, "channel"},
+		{"update", `{"channel":"dev"}`, "channel"},
 	} {
 		status, answer := asConsole(t, srv, http.MethodPut, "/api/org/org-a/policy/"+c.category, c.body)
 		if status != http.StatusBadRequest || !strings.Contains(answer, c.reason) {

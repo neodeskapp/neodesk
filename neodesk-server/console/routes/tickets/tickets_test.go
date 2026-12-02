@@ -182,6 +182,7 @@ func TestTheDeviceRoutesComeLast(t *testing.T) {
 func TestIDsBeyondTheColumnNameNoTicket(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		g := newGroup(t, db)
+		withUsers(t, db)
 		g.want(g.do("operator", "POST", "/api/tickets", `{"title":"Printer","assigned_to":"e2e_viewer"}`), 201, `{"success":true,"ticket":{"id":1,"title":"Printer"}}`)
 		notFound := `{"error":"Ticket not found"}`
 		for _, id := range []string{"2147483648", "4294967297", "99999999999999999999", "99999999999999999999999", "1" + strings.Repeat("0", 400)} {
@@ -208,6 +209,7 @@ func TestIDsBeyondTheColumnNameNoTicket(t *testing.T) {
 func TestWhoMayReadCommentAndWrite(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		g := newGroup(t, db)
+		withUsers(t, db)
 		g.want(g.do("", "GET", "/api/tickets", ""), 401, `{"error":"Authentication required"}`)
 		g.want(g.do("", "POST", "/api/tickets", `{"title":"x"}`), 401, `{"error":"Authentication required"}`)
 		g.want(g.do("", "POST", "/api/tickets/1/attachments", `{"filename":"a","data":"aGk="}`), 401, `{"error":"Authentication required"}`)
@@ -477,6 +479,7 @@ func TestTitleAndCommentThatAreNoText(t *testing.T) {
 func TestTicketMembersOfTheWrongType(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		g := newGroup(t, db)
+		withUsers(t, db)
 		for body, want := range map[string]string{
 			`{"title":"x","description":5}`:                        `{"error":"Invalid description"}`,
 			`{"title":"x","description":true}`:                     `{"error":"Invalid description"}`,
@@ -564,6 +567,7 @@ func TestUpdateChecksStatusWhenPresent(t *testing.T) {
 func TestListFiltersTakeOneTextEach(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		g := newGroup(t, db)
+		withUsers(t, db)
 		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"Listed","assigned_to":"e2e_viewer"}`), 201, "")
 		for query, want := range map[string]string{
 			"status=open&status=closed":         `{"error":"Invalid status"}`,
@@ -860,5 +864,43 @@ func TestATitleOver200CharactersIsRefused(t *testing.T) {
 		g.want(g.do("admin", "POST", "/api/tickets", `{"title":" `+strings.Repeat("t", 200)+` "}`), 201, "")
 		g.want(g.do("admin", "PATCH", "/api/tickets/1", `{"title":"`+strings.Repeat("u", 201)+`"}`), 400, tooLong)
 		g.want(g.do("admin", "PATCH", "/api/tickets/1", `{"title":"`+strings.Repeat("u", 200)+`"}`), 200, `{"success":true}`)
+	})
+}
+
+// A ticket is assigned to an account or to nobody: a name no account has
+// is refused on create and on a change, and the ticket keeps its assignee
+// (#396).
+func TestTheAssigneeIsAnAccount(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		g := newGroup(t, db)
+		withUsers(t, db)
+		unknown := `{"error":"Invalid assigned_to"}`
+		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"Ghost","assigned_to":"nobody_here"}`), 400, unknown)
+		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"Padded","assigned_to":" e2e_viewer"}`), 400, unknown)
+		var n int
+		if err := db.QueryRow(context.Background(), "SELECT COUNT(*) FROM tickets").Scan(&n); err != nil || n != 0 {
+			t.Fatalf("tickets stored: %d, %v", n, err)
+		}
+		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"Printer","assigned_to":"e2e_viewer"}`), 201, "")
+		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"Nobody's","assigned_to":""}`), 201, "")
+		g.want(g.do("admin", "PATCH", "/api/tickets/1", `{"assigned_to":"nobody_here","title":"Renamed"}`), 400, unknown)
+		assignee := func() store.NullString {
+			var v store.NullString
+			if err := db.QueryRow(context.Background(), "SELECT assigned_to FROM tickets WHERE id = 1").Scan(&v); err != nil {
+				t.Fatal(err)
+			}
+			return v
+		}
+		if got := assignee(); got.String != "e2e_viewer" {
+			t.Errorf("assignee after a refused change: %+v", got)
+		}
+		g.want(g.do("admin", "PATCH", "/api/tickets/1", `{"assigned_to":"e2e_operator"}`), 200, `{"success":true}`)
+		if got := assignee(); got.String != "e2e_operator" {
+			t.Errorf("assignee after a change: %+v", got)
+		}
+		g.want(g.do("admin", "PATCH", "/api/tickets/1", `{"assigned_to":null}`), 200, `{"success":true}`)
+		if got := assignee(); got.Valid {
+			t.Errorf("assignee after null: %+v", got)
+		}
 	})
 }
