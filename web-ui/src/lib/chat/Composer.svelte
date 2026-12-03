@@ -92,7 +92,7 @@
 	function addFiles(list: File[]) {
 		for (const file of list) {
 			if (file.size > MAX_FILE) {
-				toast.error(t('chat.file_too_large', { name: file.name }));
+				toast.error(t('chat.file_too_large', { name: file.name, size: formatBytes(MAX_FILE) }));
 				continue;
 			}
 			const entry: Pending = {

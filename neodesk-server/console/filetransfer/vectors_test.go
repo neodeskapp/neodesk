@@ -212,6 +212,12 @@ func (w *oracleWorld) run(step vectorStep) (out *string, err error) {
 			Size: member(params, "size"), MimeType: member(params, "mimeType"), CreatedBy: member(params, "createdBy"),
 		})
 		if err != nil {
+			if size, ok := member(params, "size").(float64); ok && size > MaxFileSize && size <= 1<<32 {
+				// Node took a transfer of up to 4 GiB and drew its ID;
+				// the 4 GB limit refuses it first, so the next IDs stay
+				// Node's (decimalSizeLimit)
+				_, _ = w.Read(make([]byte, 16))
+			}
 			return nil, err
 		}
 		return w.text(record), nil

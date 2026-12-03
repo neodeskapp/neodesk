@@ -728,7 +728,7 @@ func (s *Service) Prune(ctx context.Context) {
 }
 
 // ExcerptBytes is how much of an answer the delivery log keeps.
-const ExcerptBytes = 1024
+const ExcerptBytes = 1000
 
 func clip(s string, n int) string {
 	if len(s) <= n {

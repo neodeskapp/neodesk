@@ -99,10 +99,20 @@ func TestNodeTextVectors(t *testing.T) {
 			continue
 		}
 		status, body := post(v.Route, v.Body)
-		if status != v.Status || body != v.Answer {
+		wantStatus, wantAnswer := v.Status, v.Answer
+		var input struct {
+			Text string `json:"text"`
+		}
+		if json.Unmarshal([]byte(v.Body), &input) == nil && utf16Len(input.Text) > maxText && wantStatus == 200 {
+			// formats: the limit is 1 MB, 1,000,000 units, where Node's
+			// was 1,048,576
+			wantStatus, wantAnswer = 400, `{"success":false,"error":"Input too large (max 1 MB)"}`
+			changed++
+		}
+		if status != wantStatus || body != wantAnswer {
 			failures++
 			if failures <= 15 {
-				t.Errorf("vector %d: %s %s\n got  %d %s\n node %d %s", n, v.Route, clip(v.Body), status, clip(body), v.Status, clip(v.Answer))
+				t.Errorf("vector %d: %s %s\n got  %d %s\n want %d %s", n, v.Route, clip(v.Body), status, clip(body), wantStatus, clip(wantAnswer))
 			}
 		}
 		if v.Route == "password" && random.buf.Len() != 0 {

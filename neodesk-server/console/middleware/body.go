@@ -19,16 +19,19 @@ import (
 
 const (
 	// DefaultBodyLimit is the largest JSON or form body the console reads,
-	// counted after decompression: 2 MB.
+	// counted after decompression: 2,097,152 bytes. It is a cap of the
+	// parser no text names, so it stays binary.
 	DefaultBodyLimit = 2 << 20
 	// AttachmentBodyLimit is the limit of the ticket attachment route:
-	// 35 MB, which is a 25 MB file as base64 with its JSON around it.
+	// 36,700,160 bytes, room for a 25 MB file as base64 with its JSON
+	// around it.
 	AttachmentBodyLimit = 35 << 20
 	// GeneratorBodyLimit is the limit of the generator's bundle and
-	// preview routes: 16 MB, a logo of 10 MB as base64 in the branding.
+	// preview routes: 16,777,216 bytes, room for a logo of 10 MB as base64
+	// in the branding.
 	GeneratorBodyLimit = 16 << 20
 	// PairingBodyLimit is the limit of POST /api/panel/pairing/codes.
-	PairingBodyLimit = 4 << 10
+	PairingBodyLimit = 4_000
 	// UIShellBodyLimit is the limit of POST /api/ui-shell.
 	UIShellBodyLimit = 2 << 10
 )
@@ -195,7 +198,7 @@ func RouteJSON(opts BodyOptions) func(http.Handler) http.Handler {
 }
 
 // AttachmentBody is the parser of POST /api/tickets/{id}/attachments: JSON
-// up to 35 MB. It goes after the route's sign-in and permission checks.
+// up to AttachmentBodyLimit. It goes after the route's sign-in and permission checks.
 func AttachmentBody(onError ErrorHandler) func(http.Handler) http.Handler {
 	return RouteJSON(BodyOptions{Limit: AttachmentBodyLimit, OnError: onError})
 }

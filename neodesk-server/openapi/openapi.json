@@ -11514,7 +11514,7 @@
   "/api/devices/{id}/files/read": {
    "post": {
     "operationId": "deviceFilesRead",
-    "summary": "Read a file on a device (up to 1 MiB per call)",
+    "summary": "Read a file on a device (up to 1 MB per call)",
     "description": "Asks the NeoDesk agent over its connection. Needs the file transfer client feature. When the agent is offline, a read is queued and the route answers 202.",
     "tags": [
      "device-files"
@@ -18977,7 +18977,7 @@
    "post": {
     "operationId": "languagesUpload",
     "summary": "Upload a language file (give it as --data @xx.json)",
-    "description": "Takes a multipart form with one JSON file of at most 1 MiB in the field file. The language code comes from the file's _meta.code, else the form's code field, else the file name without .json, and must be a language the console knows. The file replaces the language's file and the language is loaded again. On installs where the languages ship with the server, uploads answer 400.",
+    "description": "Takes a multipart form with one JSON file of at most 1 MB in the field file. The language code comes from the file's _meta.code, else the form's code field, else the file name without .json, and must be a language the console knows. The file replaces the language's file and the language is loaded again. On installs where the languages ship with the server, uploads answer 400.",
     "tags": [
      "languages"
     ],
@@ -19064,7 +19064,7 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "413": {
-      "description": "The file or a form field is over 1 MiB, or the form has too many parts",
+      "description": "The file or a form field is over 1 MB, or the form has too many parts",
       "content": {
        "application/json": {
         "schema": {
@@ -30625,7 +30625,7 @@
          },
          "script": {
           "type": "string",
-          "description": "What the task runs, at most 32 KiB: the script for script and registry, a package name or https installer address for install, {\"url\": \"https://...\", \"path\": \"<absolute path>\", \"sha256\": \"<optional>\"} for file_deploy. payload is read when not given"
+          "description": "What the task runs, at most 32 kB: the script for script and registry, a package name or https installer address for install, {\"url\": \"https://...\", \"path\": \"<absolute path>\", \"sha256\": \"<optional>\"} for file_deploy. payload is read when not given"
          },
          "retries": {
           "type": [
@@ -30949,7 +30949,7 @@
          },
          "script": {
           "type": "string",
-          "description": "What the task runs, at most 32 KiB: the script for script and registry, a package name or https installer address for install, {\"url\": \"https://...\", \"path\": \"<absolute path>\", \"sha256\": \"<optional>\"} for file_deploy. payload is read when not given"
+          "description": "What the task runs, at most 32 kB: the script for script and registry, a package name or https installer address for install, {\"url\": \"https://...\", \"path\": \"<absolute path>\", \"sha256\": \"<optional>\"} for file_deploy. payload is read when not given"
          },
          "retries": {
           "type": [
@@ -32851,7 +32851,7 @@
            "object",
            "string"
           ],
-          "description": "The address book, as an object or as JSON text. The password and hash of every peer are removed before it is stored; at most 512 KiB. Left out or null keeps the stored one"
+          "description": "The address book, as an object or as JSON text. The password and hash of every peer are removed before it is stored; at most 512 kB. Left out or null keeps the stored one"
          },
          "enabled": {
           "type": "boolean",
@@ -32890,7 +32890,7 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "413": {
-      "description": "The address book is larger than 512 KiB",
+      "description": "The address book is larger than 512 kB",
       "content": {
        "application/json": {
         "schema": {
@@ -34598,7 +34598,7 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "413": {
-      "description": "The body is larger than 4 KB",
+      "description": "The body is larger than 4 kB",
       "content": {
        "application/json": {
         "schema": {
@@ -46928,7 +46928,7 @@
    "get": {
     "operationId": "serverFile",
     "summary": "Read a file on the server (read only)",
-    "description": "Only a super admin may open files, since the folders hold the server's keys and secrets; a refusal goes into the audit log. Reads the first 256 KiB of a regular file of at most 8 MB below the file roots. A file with a NUL byte there is binary and its content is empty.",
+    "description": "Only a super admin may open files, since the folders hold the server's keys and secrets; a refusal goes into the audit log. Reads the first 256 kB of a regular file of at most 8 MB below the file roots. A file with a NUL byte there is binary and its content is empty.",
     "tags": [
      "server"
     ],
@@ -47994,7 +47994,7 @@
         "properties": {
          "content": {
           "type": "string",
-          "description": "The whole new content, at most 512 KiB of text"
+          "description": "The whole new content, at most 512 kB of text"
          }
         },
         "required": [
@@ -59954,7 +59954,7 @@
      {
       "name": "size",
       "in": "query",
-      "description": "How many bytes. Below 1, or not a number, gives 1 MiB",
+      "description": "How many bytes. Below 1, or not a number, gives 1 MB",
       "schema": {
        "type": "integer",
        "default": 1048576,
@@ -69964,7 +69964,7 @@
            "string",
            "object"
           ],
-          "description": "The address book, as JSON text or as the object; at most 512 KB"
+          "description": "The address book, as JSON text or as the object; at most 512 kB"
          }
         }
        }
@@ -70004,7 +70004,7 @@
       }
      },
      "413": {
-      "description": "The address book is larger than 512 KB",
+      "description": "The address book is larger than 512 kB",
       "content": {
        "application/json": {
         "schema": {
@@ -70100,7 +70100,7 @@
            "string",
            "object"
           ],
-          "description": "The address book, as JSON text or as the object; at most 512 KB"
+          "description": "The address book, as JSON text or as the object; at most 512 kB"
          }
         }
        }
@@ -70145,7 +70145,7 @@
       }
      },
      "413": {
-      "description": "The address book is larger than 512 KB",
+      "description": "The address book is larger than 512 kB",
       "content": {
        "application/json": {
         "schema": {
@@ -70254,7 +70254,7 @@
    "post": {
     "operationId": "serverPostAbSettings",
     "summary": "Read the address book limits",
-    "description": "The most entries of one book; 0 is no limit besides the size of 512 KB.",
+    "description": "The most entries of one book; 0 is no limit besides the size of 512 kB.",
     "tags": [
      "server client api"
     ],
@@ -70797,7 +70797,7 @@
       }
      },
      "413": {
-      "description": "The book would be larger than 512 KB",
+      "description": "The book would be larger than 512 kB",
       "content": {
        "application/json": {
         "schema": {
@@ -70960,7 +70960,7 @@
       }
      },
      "413": {
-      "description": "The book would be larger than 512 KB",
+      "description": "The book would be larger than 512 kB",
       "content": {
        "application/json": {
         "schema": {
@@ -75535,7 +75535,7 @@
    "post": {
     "operationId": "serverPostBranding",
     "summary": "Change the client branding",
-    "description": "The body may be up to 1 MiB. Every save sets a new revision, the time in Unix milliseconds, and goes to the audit log. The answer is the branding as it is stored now.",
+    "description": "The body may be up to 2 MB. Every save sets a new revision, the time in Unix milliseconds, and goes to the audit log. The answer is the branding as it is stored now.",
     "tags": [
      "server branding"
     ],
@@ -79371,7 +79371,7 @@
       }
      },
      "413": {
-      "description": "The body is larger than 64 KiB",
+      "description": "The body is larger than 65,536 bytes",
       "content": {
        "application/json": {
         "schema": {
@@ -79655,7 +79655,7 @@
       }
      },
      "413": {
-      "description": "The body is larger than 64 KiB",
+      "description": "The body is larger than 65,536 bytes",
       "content": {
        "application/json": {
         "schema": {
@@ -81531,7 +81531,7 @@
          },
          "script": {
           "type": "string",
-          "description": "What the task runs, at most 32 KiB: the script for script and registry, a package name or https installer address for install, {\"url\": \"https://...\", \"path\": \"<absolute path>\", \"sha256\": \"<optional>\"} for file_deploy. payload is read when not given"
+          "description": "What the task runs, at most 32 kB: the script for script and registry, a package name or https installer address for install, {\"url\": \"https://...\", \"path\": \"<absolute path>\", \"sha256\": \"<optional>\"} for file_deploy. payload is read when not given"
          },
          "retries": {
           "type": [
@@ -81866,7 +81866,7 @@
          },
          "script": {
           "type": "string",
-          "description": "What the task runs, at most 32 KiB: the script for script and registry, a package name or https installer address for install, {\"url\": \"https://...\", \"path\": \"<absolute path>\", \"sha256\": \"<optional>\"} for file_deploy. payload is read when not given"
+          "description": "What the task runs, at most 32 kB: the script for script and registry, a package name or https installer address for install, {\"url\": \"https://...\", \"path\": \"<absolute path>\", \"sha256\": \"<optional>\"} for file_deploy. payload is read when not given"
          },
          "retries": {
           "type": [
@@ -87409,7 +87409,7 @@
       "$ref": "#/components/responses/ServerForbidden"
      },
      "413": {
-      "description": "The body is larger than 64 KiB",
+      "description": "The body is larger than 65,536 bytes",
       "content": {
        "application/json": {
         "schema": {
@@ -88084,7 +88084,7 @@
            "object",
            "string"
           ],
-          "description": "The address book, as an object or as JSON text. The password and hash of every peer are removed before it is stored; at most 512 KiB. Left out or null keeps the stored one"
+          "description": "The address book, as an object or as JSON text. The password and hash of every peer are removed before it is stored; at most 512 kB. Left out or null keeps the stored one"
          },
          "enabled": {
           "type": "boolean",
@@ -88123,7 +88123,7 @@
       }
      },
      "413": {
-      "description": "The address book is larger than 512 KiB",
+      "description": "The address book is larger than 512 kB",
       "content": {
        "application/json": {
         "schema": {
@@ -92390,7 +92390,7 @@
    "post": {
     "operationId": "serverPostPeersList",
     "summary": "List the devices a RustDesk client shows",
-    "description": "The device list of the RustDesk client: the devices the signed-in account may see, filtered by folder, device group or tag. An account without device.view gets an empty list. The body's fields count as query parameters (at most 4 KiB).",
+    "description": "The device list of the RustDesk client: the devices the signed-in account may see, filtered by folder, device group or tag. An account without device.view gets an empty list. The body's fields count as query parameters (at most 4,096 bytes).",
     "tags": [
      "server devices"
     ],
@@ -95354,7 +95354,7 @@
           ]
          },
          "args": {
-          "description": "The command's arguments, at most 32 KiB of JSON"
+          "description": "The command's arguments, at most 32 kB of JSON"
          }
         },
         "required": [
@@ -95833,7 +95833,7 @@
    "post": {
     "operationId": "serverPostRemoteTargets",
     "summary": "Add an RDP or VNC target",
-    "description": "Takes a body of at most 32 KB. created_at and updated_at in the answer are 0001-01-01T00:00:00Z; read the target again for the real times.",
+    "description": "Takes a body of at most 32 kB. created_at and updated_at in the answer are 0001-01-01T00:00:00Z; read the target again for the real times.",
     "tags": [
      "server remote targets"
     ],
@@ -96722,7 +96722,7 @@
    "put": {
     "operationId": "serverPutRemoteTargetsIdCredentials",
     "summary": "Save a remote target's sign-in, encrypted",
-    "description": "credential_mode becomes saved. Takes a body of at most 16 KB.",
+    "description": "credential_mode becomes saved. Takes a body of at most 16 kB.",
     "tags": [
      "server remote targets"
     ],
@@ -106721,7 +106721,7 @@
      },
      "data_base64": {
       "type": "string",
-      "description": "The picture in base64, 1 byte to 512 KiB. With it, url is dropped"
+      "description": "The picture in base64, 1 byte to 512 kB. With it, url is dropped"
      },
      "url": {
       "type": "string",
@@ -108832,7 +108832,7 @@
      },
      "totalChunks": {
       "type": "integer",
-      "description": "Chunks of up to 256 KiB"
+      "description": "Chunks of up to 262,144 bytes"
      },
      "chunksReceived": {
       "type": "integer"

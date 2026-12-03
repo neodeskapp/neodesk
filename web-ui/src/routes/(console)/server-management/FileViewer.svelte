@@ -4,6 +4,7 @@
   here; files over 256 KB show their start.
 -->
 <script lang="ts">
+	import { LIMITS } from '#lib/limits.ts';
 	import type { FileContent } from '#lib/api/serverManagement.ts';
 	import { formatBytes } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
@@ -27,7 +28,10 @@
 	const meta = $derived(
 		t(binary ? 'server_mgmt.file_meta_binary' : 'server_mgmt.file_meta_text', {
 			size: formatBytes(file.size ?? 0) || '0 B'
-		}) + (!binary && file.truncated ? ' ' + t('server_mgmt.file_meta_truncated') : '')
+		}) +
+			(!binary && file.truncated
+				? ' ' + t('server_mgmt.file_meta_truncated', { size: formatBytes(LIMITS.serverFilePreviewBytes) })
+				: '')
 	);
 </script>
 

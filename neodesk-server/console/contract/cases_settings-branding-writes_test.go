@@ -228,7 +228,7 @@ func init() {
 			Multipart: []contract.Part{file("logo", "one.png", "image/png", png), file("logo", "two.png", "image/png", png)},
 		},
 		contract.Case{Name: "upload-logo-dots", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "..", "image/png", png)}, Roles: admin},
-		contract.Case{Name: "upload-logo-exact-size", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "exact.png", "image/png", append(png[:8:8], bytes.Repeat([]byte("a"), 2<<20-8)...))}, Roles: admin},
+		contract.Case{Name: "upload-logo-exact-size", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "exact.png", "image/png", append(png[:8:8], bytes.Repeat([]byte("a"), 2_000_000-8)...))}, Roles: admin},
 		contract.Case{Name: "upload-logo-too-large", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "over.png", "image/png", bytes.Repeat([]byte("a"), 2<<20+1))}, Roles: admin},
 		contract.Case{Name: "upload-logo-json", Method: "POST", Path: logo, Body: map[string]any{}, Roles: admin},
 

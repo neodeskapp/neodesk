@@ -151,14 +151,14 @@ spec:
             (
               process_resident_memory_bytes{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"}
                 > (1 + 0.5) * (process_resident_memory_bytes{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"} offset 6h)
-              and process_resident_memory_bytes{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"} > 1073741824
+              and process_resident_memory_bytes{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"} > 1000000000
             )
           for: 30m
           labels:
             severity: warning
           annotations:
             summary: "NeoDesk memory on {{ $labels.instance }} keeps growing"
-            description: "{{ $labels.instance }} uses {{ $value | humanize1024 }}B of memory, 50% more than 6 hours before."
+            description: "{{ $labels.instance }} uses {{ $value | humanize }}B of memory, 50% more than 6 hours before."
         - alert: NeoDeskJobFailing
           expr: |
             neodesk_job_last_run_success{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"} == 0

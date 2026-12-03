@@ -25,7 +25,7 @@ const (
 	// the app on a computer sends with one.
 	MaxFiles = 10
 	// MaxFileSize is the largest file a ticket takes: 25 MB.
-	MaxFileSize = 25 * 1024 * 1024
+	MaxFileSize = 25_000_000
 	// MaxText is the longest text of a ticket's description or a comment
 	// made from a mail, in characters; the rest is cut.
 	MaxText = 20000

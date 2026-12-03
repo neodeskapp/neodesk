@@ -3,8 +3,10 @@ package settings
 import (
 	"bytes"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -125,7 +127,7 @@ func (h *handlers) uploadLogo(w http.ResponseWriter, r *http.Request) {
 		}
 		return nil
 	}
-	up, ok := readUpload(w, r, "logo", branding.LogoMaxBytes, "File too large (max 2 MB)", accept)
+	up, ok := readUpload(w, r, "logo", branding.LogoMaxBytes, "File too large (max "+humanize.System(time.UTC).Bytes(branding.LogoMaxBytes)+")", accept)
 	if !ok || !isPicture(w, r, up) {
 		return
 	}
@@ -162,7 +164,7 @@ type backgroundAnswer struct {
 // target is refused before anything is stored, with 400 "Invalid upload
 // target". Old pictures stay, as one may serve several backgrounds.
 func (h *handlers) uploadBackground(w http.ResponseWriter, r *http.Request) {
-	up, ok := readUpload(w, r, "background", branding.BackgroundMaxBytes, "File too large (max 8 MB)", acceptImage)
+	up, ok := readUpload(w, r, "background", branding.BackgroundMaxBytes, "File too large (max "+humanize.System(time.UTC).Bytes(branding.BackgroundMaxBytes)+")", acceptImage)
 	if !ok || !isPicture(w, r, up) {
 		return
 	}

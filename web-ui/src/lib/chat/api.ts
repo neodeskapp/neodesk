@@ -5,6 +5,7 @@
  * the rest either. Messages travel on the socket (client.svelte.ts).
  */
 
+import { LIMITS } from '#lib/limits.ts';
 import { request } from '#lib/api/client.ts';
 import type {
 	AccountSettings,
@@ -269,7 +270,7 @@ export async function loadTrail(messageId: string): Promise<TrailStep[]> {
 }
 
 /** The largest file the server takes */
-export const MAX_FILE = 50 * 1024 * 1024;
+export const MAX_FILE = LIMITS.chatFileBytes;
 
 export interface Uploaded {
 	file_id: string;

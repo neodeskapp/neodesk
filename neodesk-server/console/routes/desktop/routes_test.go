@@ -198,6 +198,7 @@ func TestSaveRefuses(t *testing.T) {
 	}
 }
 
+// The limit is 512 kB: 512,000 units.
 func TestSaveRefusesALayoutOverHalfAMegabyte(t *testing.T) {
 	admin := routetest.New(t, routetest.Options{}).As("admin")
 	// The stored text is [{"id":"w","type":"clock","x":0,"y":0,"w":1,"h":1,"blob":"…"}]
@@ -205,15 +206,15 @@ func TestSaveRefusesALayoutOverHalfAMegabyte(t *testing.T) {
 	save := func(blob string) routetest.Answer {
 		return admin.Do("POST", "/api/desktop/layout", `{"widgets":[{"id":"w","type":"clock","x":0,"y":0,"w":1,"h":1,"blob":"`+blob+`"}]}`)
 	}
-	if got := save(strings.Repeat("a", 512*1024-frame)); got.Status != 200 {
+	if got := save(strings.Repeat("a", 512_000-frame)); got.Status != 200 {
 		t.Errorf("exactly half a megabyte: %d %s", got.Status, got.Body)
 	}
-	if got := save(strings.Repeat("a", 512*1024-frame+1)); got.Status != 413 || got.Body != `{"success":false,"error":"Layout too large"}` {
+	if got := save(strings.Repeat("a", 512_000-frame+1)); got.Status != 413 || got.Body != `{"success":false,"error":"Layout too large"}` {
 		t.Errorf("one more: %d %s", got.Status, got.Body)
 	}
 	// The size is counted in the units JavaScript counts text in: a letter
 	// of three bytes is one
-	if got := save(strings.Repeat("€", 512*1024-frame)); got.Status != 200 {
+	if got := save(strings.Repeat("€", 512_000-frame)); got.Status != 200 {
 		t.Errorf("half a megabyte of letters of three bytes: %d %s", got.Status, got.Body)
 	}
 }

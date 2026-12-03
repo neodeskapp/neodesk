@@ -8,6 +8,7 @@
   tool at all, one sentence.
 -->
 <script lang="ts">
+	import { LIMITS } from '#lib/limits.ts';
 	import { onMount, tick } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
@@ -712,7 +713,7 @@
 								id="speed"
 								bind:open={opened['speed']}
 								title={t('toolkit.speed_title')}
-								desc={t('toolkit.speed_desc')}
+								desc={t('toolkit.speed_desc', { size: formatBytes(LIMITS.speedTestBytes) })}
 							>
 								<form onsubmit={submit(doSpeed)} novalidate>
 									{@render actions(speedRun, t('toolkit.run_speed_test'))}

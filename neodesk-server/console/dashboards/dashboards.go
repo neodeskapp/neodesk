@@ -56,7 +56,7 @@ const (
 	// MaxRoleLength is the longest role name, in characters.
 	MaxRoleLength = 40
 	// MaxBodyBytes is the largest layout a browser may send.
-	MaxBodyBytes = 256 << 10
+	MaxBodyBytes = 256_000
 )
 
 // SharedKey is the settings key of the shared boards.

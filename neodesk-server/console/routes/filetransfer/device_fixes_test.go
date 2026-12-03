@@ -2,9 +2,49 @@ package filetransfer_test
 
 import (
 	"encoding/base64"
+	"fmt"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
+
+	service "github.com/neodeskapp/neodesk/neodesk-server/console/filetransfer"
 )
+
+// atDecimalLimit moves the sizes of the Node run's vectors at its limit
+// to the console's: the largest transfer is 4 GB, 4,000,000,000 bytes
+// (formats standard), where Node's was 4 GiB. A request for the old limit
+// asks for the new one and one a byte above it asks for a byte above the
+// new one, in the request and in Node's answer, so the vectors keep
+// testing the limit. A record of the moved size has the chunk count of
+// the new size.
+var (
+	atDecimalLimit = strings.NewReplacer(
+		"4294967296", strconv.FormatInt(service.MaxFileSize, 10),
+		"4294967297", strconv.FormatInt(service.MaxFileSize+1, 10),
+	)
+	chunksAtLimit = regexp.MustCompile(fmt.Sprintf(`("size":%d,[^{}]*"totalChunks":)%d\b`, int64(service.MaxFileSize), 4<<30/service.MaxChunkSize))
+	movedChunks   = fmt.Sprintf("${1}%d", (service.MaxFileSize+service.MaxChunkSize-1)/service.MaxChunkSize)
+)
+
+// moveToDecimalLimit applies atDecimalLimit to a request's body and to the
+// base64 answer and reports whether either changed.
+func moveToDecimalLimit(request **string, answer *string) bool {
+	changed := false
+	if *request != nil {
+		if moved := atDecimalLimit.Replace(**request); moved != **request {
+			*request, changed = &moved, true
+		}
+	}
+	if raw, err := base64.StdEncoding.DecodeString(*answer); err == nil {
+		moved := atDecimalLimit.Replace(string(raw))
+		moved = chunksAtLimit.ReplaceAllString(moved, movedChunks)
+		if moved != string(raw) {
+			*answer, changed = base64.StdEncoding.EncodeToString([]byte(moved)), true
+		}
+	}
+	return changed
+}
 
 // deviceFix is a vector of testdata/device_vectors.json whose answer a
 // bug fix of BUGS.md changed on purpose: the console's status and body,
@@ -39,8 +79,11 @@ var deviceFixes = []deviceFix{
 // that answer stops the test: the list must name changes only.
 func fixDeviceVectors(t *testing.T, vectors []deviceVector) {
 	t.Helper()
-	paths := 0
+	paths, atLimit := 0, 0
 	for i := range vectors {
+		if moveToDecimalLimit(&vectors[i].Request.Body, &vectors[i].Body) {
+			atLimit++
+		}
 		raw, err := base64.StdEncoding.DecodeString(vectors[i].Body)
 		if err != nil || !strings.HasPrefix(vectors[i].Headers["content-type"], "application/json") {
 			continue
@@ -49,6 +92,9 @@ func fixDeviceVectors(t *testing.T, vectors []deviceVector) {
 			vectors[i].Body = base64.StdEncoding.EncodeToString([]byte(kept))
 			paths++
 		}
+	}
+	if atLimit == 0 {
+		t.Fatal("no vector is at Node's limit of 4 GiB: atDecimalLimit changes no vector")
 	}
 	if paths == 0 {
 		t.Fatal("no answer names the path of a file: the fix of FT6 changes no vector")

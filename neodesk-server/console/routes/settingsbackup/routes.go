@@ -24,7 +24,7 @@ import (
 
 // maxUpload is the largest backup a restore takes, 200 MB (a variable
 // so tests can lower it).
-var maxUpload int64 = 200 * 1024 * 1024
+var maxUpload int64 = 200_000_000
 
 type handlers struct {
 	d         *kit.Deps

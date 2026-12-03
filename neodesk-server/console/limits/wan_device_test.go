@@ -214,7 +214,7 @@ func TestClientAPITakesTheAppsDeviceRoutes(t *testing.T) {
 }
 
 // The apps upload their recordings at the client API port as the API port
-// takes them: parts of up to 16 MiB of application/octet-stream, with
+// takes them: parts of up to 16 MB of application/octet-stream, with
 // five minutes for the request (#564).
 func TestClientAPITakesRecordingUploads(t *testing.T) {
 	slow := func(w http.ResponseWriter, r *http.Request) {
@@ -232,18 +232,18 @@ func TestClientAPITakesRecordingUploads(t *testing.T) {
 		r.Header.Set("Authorization", "Bearer "+token)
 		return r
 	}
-	const piece = 16 << 20
+	const piece = recordings.MaxPiece
 	if wanRecordUploadLimit != recordings.MaxPiece {
 		t.Fatalf("the port takes parts of %d bytes, the console of %d", wanRecordUploadLimit, recordings.MaxPiece)
 	}
-	if rec := hit(h, upload("/api/record?type=part&file=a.webm&offset=0&length=16777216", piece)); rec.Code != 200 || rec.Body.String() != fmt.Sprintf("reached %d application/octet-stream", piece) {
-		t.Errorf("a part of 16 MiB: %d %.80s", rec.Code, rec.Body.String())
+	if rec := hit(h, upload("/api/record?type=part&file=a.webm&offset=0&length=16000000", piece)); rec.Code != 200 || rec.Body.String() != fmt.Sprintf("reached %d application/octet-stream", piece) {
+		t.Errorf("a part of 16 MB: %d %.80s", rec.Code, rec.Body.String())
 	}
 	if rec := hit(h, upload("/api/record?type=new&file=a.webm", 0)); rec.Code != 200 {
 		t.Errorf("a new recording: %d %s", rec.Code, rec.Body.String())
 	}
-	if rec := hit(h, upload("/api/record?type=part&file=a.webm&offset=0&length=16777217", piece+1)); rec.Code != 413 {
-		t.Errorf("a part of 16 MiB and one byte: %d, want 413", rec.Code)
+	if rec := hit(h, upload("/api/record?type=part&file=a.webm&offset=0&length=16000001", piece+1)); rec.Code != 413 {
+		t.Errorf("a part of 16 MB and one byte: %d, want 413", rec.Code)
 	}
 	if rec := hit(h, deviceRequest("GET", "/api/record", ip, "", token)); rec.Code != 405 {
 		t.Errorf("GET /api/record: %d, want 405", rec.Code)

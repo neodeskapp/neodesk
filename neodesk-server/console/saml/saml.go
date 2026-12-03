@@ -35,6 +35,7 @@ import (
 	"encoding/pem"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"math/big"
 	"net/url"
 	"strconv"
@@ -66,7 +67,7 @@ const (
 )
 
 // MaxMetadataBytes is the largest metadata document the console reads.
-const MaxMetadataBytes = 1 << 20
+const MaxMetadataBytes = 1_000_000
 
 // RequestLifetime is how long a sign-in may take at the identity provider.
 const RequestLifetime = 10 * time.Minute
@@ -220,7 +221,7 @@ type Certificate struct {
 // sign-in address and at least one signing certificate.
 func ParseMetadata(data []byte) (*crewjam.EntityDescriptor, IdP, error) {
 	if len(data) == 0 || len(data) > MaxMetadataBytes {
-		return nil, IdP{}, fmt.Errorf("%w: empty or larger than 1 MB", ErrBadMetadata)
+		return nil, IdP{}, fmt.Errorf("%w: empty or larger than %s", ErrBadMetadata, humanize.System(time.UTC).Bytes(MaxMetadataBytes))
 	}
 	ed, err := samlsp.ParseMetadata(data)
 	if err != nil {

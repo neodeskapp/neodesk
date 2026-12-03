@@ -12,7 +12,7 @@
 
 import { tick } from 'svelte';
 import { sessionChat, type SessionBridge } from '#lib/chat/session-bridge.ts';
-import { formatDate } from '#lib/i18n/format.ts';
+import { formatBytes, formatDate } from '#lib/i18n/format.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 import { toast } from '#lib/ui/toasts.svelte.ts';
 import { confirm } from '#lib/ui/dialogs.svelte.ts';
@@ -2690,7 +2690,6 @@ export class Viewer {
 	}
 
 	private clipboardNotice(n: ClipboardNotice): void {
-		const mb = (bytes: number) => `${Math.round(bytes / (1024 * 1024))} MB`;
 		switch (n.kind) {
 			case 'too_large':
 				toast.warning(
@@ -2699,14 +2698,14 @@ export class Viewer {
 								'remote.clipboard_text_too_large',
 								'The copied text is larger than {limit} and was not sent.',
 								{
-									limit: mb(n.limit)
+									limit: formatBytes(n.limit)
 								}
 							)
 						: tf(
 								'remote.clipboard_image_too_large',
 								'The copied image is larger than {limit} and was not sent.',
 								{
-									limit: mb(n.limit)
+									limit: formatBytes(n.limit)
 								}
 							)
 				);
@@ -2716,7 +2715,7 @@ export class Viewer {
 					tf(
 						'remote.clipboard_remote_too_large',
 						'The remote computer copied more than {limit}. It was not copied to this computer.',
-						{ limit: mb(CLIPBOARD_LIMITS.fromRemote) }
+						{ limit: formatBytes(CLIPBOARD_LIMITS.fromRemote) }
 					)
 				);
 				break;

@@ -1230,7 +1230,8 @@ func TestUploads(t *testing.T) {
 	} else if info, _ := os.Stat(filepath.Join(s.opts.UploadsDir, name)); info.Size() != LogoMaxBytes {
 		t.Errorf("stored %d bytes of %d", info.Size(), LogoMaxBytes)
 	}
-	if LogoMaxBytes != 2<<20 || BackgroundMaxBytes != 8<<20 || FontMaxBytes != 5<<20 {
+	// decimal: 2 MB is 2,000,000 bytes
+	if LogoMaxBytes != 2_000_000 || BackgroundMaxBytes != 8_000_000 || FontMaxBytes != 5_000_000 {
 		t.Errorf("limits: %d, %d, %d", LogoMaxBytes, BackgroundMaxBytes, FontMaxBytes)
 	}
 }

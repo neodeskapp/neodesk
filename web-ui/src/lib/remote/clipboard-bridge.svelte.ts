@@ -26,11 +26,11 @@
  * with the copy command inside a gesture, images can't be written there.
  */
 
-/** Size caps (bytes): text and images sent from here, and what the remote may send */
+/** Size caps in bytes, decimal (1 MB = 1,000,000 bytes): text and images sent from here, and what the remote may send */
 export const CLIPBOARD_LIMITS = Object.freeze({
-	text: 4 * 1024 * 1024,
-	image: 8 * 1024 * 1024,
-	fromRemote: 40 * 1024 * 1024
+	text: 4_000_000,
+	image: 8_000_000,
+	fromRemote: 40_000_000
 });
 
 /** How long a copy key in the viewer waits for the remote's clipboard (and Firefox's user activation lasts) */

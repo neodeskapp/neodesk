@@ -613,7 +613,7 @@ func (s *mcpServer) run(cmd *Command, args map[string]any) map[string]any {
 // answerText is an answer as text for the agent: JSON indented, other
 // text as it is, a binary answer as its size.
 func answerText(res *response) string {
-	const limit = 200 << 10
+	const limit = 200_000
 	body := res.body
 	if res.isJSON() {
 		var v any

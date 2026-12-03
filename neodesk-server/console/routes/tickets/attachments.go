@@ -7,11 +7,13 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"mime"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
@@ -20,7 +22,7 @@ import (
 )
 
 // maxAttachmentSize is the largest file a ticket takes: 25 MB.
-const maxAttachmentSize = 25 * 1024 * 1024
+const maxAttachmentSize = 25_000_000
 
 func randomBytes(b []byte) (int, error) { return rand.Read(b) }
 
@@ -150,7 +152,7 @@ func (h *handlers) attach(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(file) > maxAttachmentSize {
-		fail(w, r, http.StatusRequestEntityTooLarge, "Attachment too large. Max 25 MB")
+		fail(w, r, http.StatusRequestEntityTooLarge, "Attachment too large. Max "+humanize.System(time.UTC).Bytes(maxAttachmentSize))
 		return
 	}
 	if err == nil && !filename.IsString() {

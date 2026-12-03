@@ -24,6 +24,8 @@
   holds, and a save would store the defaults over the branding.
 -->
 <script lang="ts">
+	import { formatBytes } from '#lib/i18n/format.ts';
+	import { LIMITS } from '#lib/limits.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import { theme } from '#lib/state/theme.svelte.ts';
@@ -502,7 +504,9 @@
 						<SettingRow
 							id="logo-image-file"
 							label={t('branding.logo_image_upload')}
-							help="{t('branding.logo_image_hint')} {t('settings.appearance.logo_upload_effect')}"
+							help="{t('branding.logo_image_hint', { size: formatBytes(LOGO_MAX) })} {t(
+								'settings.appearance.logo_upload_effect'
+							)}"
 							error={logoProblem || undefined}
 							{...edit('logoUpload')}
 						>
@@ -519,7 +523,7 @@
 										{t('settings.appearance.logo_pending', { name: form.pendingLogo.name })}
 									</p>{/if}
 								{#if form.logoUnfitForClient}<p class="row-line" id="logo-client-unfit">
-										{t('branding.client_logo_unfit')}
+										{t('branding.client_logo_unfit', { size: formatBytes(LIMITS.clientLogoBytes) })}
 									</p>{/if}
 							{/snippet}
 						</SettingRow>
@@ -555,9 +559,11 @@
 						field="iconUrl"
 						id="brand-icon"
 						label={t('branding.icon')}
-						help={t('branding.icon_hint')}
+						help={t('branding.icon_hint', { size: formatBytes(LIMITS.clientLogoBytes) })}
 						disabled={!canEdit}
-						note={form.iconUnfitForClient ? t('branding.client_icon_unfit') : ''}
+						note={form.iconUnfitForClient
+							? t('branding.client_icon_unfit', { size: formatBytes(LIMITS.clientLogoBytes) })
+							: ''}
 					/>
 					<PictureRow
 						{form}

@@ -7,6 +7,7 @@
  * are ISO; parseDate reads both.
  */
 
+import { LIMITS } from '#lib/limits.ts';
 import * as v from 'valibot';
 import { api, BoolLike, NumLike, Ok, Text } from './client.ts';
 
@@ -17,7 +18,7 @@ export type TicketStatus = (typeof TICKET_STATUSES)[number];
 export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
 
 /** The largest attachment the server keeps (MAX_ATTACHMENT_SIZE) */
-export const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
+export const MAX_ATTACHMENT_BYTES = LIMITS.ticketAttachmentBytes;
 
 export interface Ticket {
 	id: number;

@@ -110,7 +110,7 @@ func (s *Server) handleGetRemoteTarget(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleCreateRemoteTarget(w http.ResponseWriter, r *http.Request) {
 	var body remoteTargetRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32<<10)).Decode(&body); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32_000)).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
 		return
 	}
@@ -150,7 +150,7 @@ func (s *Server) handleCreateRemoteTarget(w http.ResponseWriter, r *http.Request
 
 func (s *Server) handleTestRemoteTarget(w http.ResponseWriter, r *http.Request) {
 	var body remoteTargetRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32<<10)).Decode(&body); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32_000)).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
 		return
 	}
@@ -189,7 +189,7 @@ func (s *Server) handleUpdateRemoteTarget(w http.ResponseWriter, r *http.Request
 		return
 	}
 	var body remoteTargetRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32<<10)).Decode(&body); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32_000)).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
 		return
 	}
@@ -288,7 +288,7 @@ func (s *Server) handleSetRemoteTargetCredentials(w http.ResponseWriter, r *http
 		return
 	}
 	var body remoteTargetCredentialRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&body); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16_000)).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
 		return
 	}

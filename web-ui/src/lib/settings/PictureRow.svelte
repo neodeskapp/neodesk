@@ -7,6 +7,7 @@
   with the types the server takes for this picture.
 -->
 <script lang="ts">
+	import { formatBytes } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import FilePicker from '#lib/ui/FilePicker.svelte';
@@ -62,7 +63,7 @@
 		if (wrong) {
 			problem =
 				wrong === 'size'
-					? t('branding.logo_image_too_large')
+					? t('branding.logo_image_too_large', { size: formatBytes(LOGO_MAX) })
 					: tf('settings.brand.picture_type', 'Pick a file of one of these types: {types}.', {
 							types: types.map((x) => NAMES[x] ?? x).join(', ')
 						});

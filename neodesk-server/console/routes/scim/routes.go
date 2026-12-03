@@ -18,10 +18,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"io"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
@@ -34,7 +36,7 @@ import (
 )
 
 // maxBody is the largest request body read.
-const maxBody = 1 << 20
+const maxBody = 1_000_000
 
 type handlers struct {
 	d     *kit.Deps
@@ -170,7 +172,7 @@ func readBody(r *http.Request) ([]byte, error) {
 		return nil, &scim.Error{Status: 400, ScimType: "invalidSyntax", Detail: "The body could not be read"}
 	}
 	if len(raw) > maxBody {
-		return nil, &scim.Error{Status: 413, Detail: "The body is larger than 1 MB"}
+		return nil, &scim.Error{Status: 413, Detail: "The body is larger than " + humanize.System(time.UTC).Bytes(maxBody)}
 	}
 	return raw, nil
 }

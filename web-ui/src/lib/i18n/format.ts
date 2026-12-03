@@ -142,15 +142,26 @@ export function formatNumber(value: unknown, options: Intl.NumberFormatOptions =
 export function formatBytes(bytes: unknown): string {
 	const n = Number(bytes);
 	if (isBlank(bytes) || !Number.isFinite(n) || n < 0) return '';
+	// decimal units, as the server's humanize.Bytes: 1 kB = 1000 B, no
+	// decimals for B and kB, one from MB up; 999,999 bytes are "1 MB"
 	const units = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte', 'petabyte'];
 	let i = 0;
-	let val = n;
-	while (val >= 1024 && i < units.length - 1) {
-		val /= 1024;
-		i++;
+	while (i < units.length - 1 && n >= 1000 ** (i + 1)) i++;
+	for (;;) {
+		const digits = i <= 1 ? 0 : 1;
+		const val = n / 1000 ** i;
+		if (Math.round(val * 10 ** digits) / 10 ** digits >= 1000 && i < units.length - 1) {
+			i++;
+			continue;
+		}
+		if (i === 0) return `${formatNumber(val, { maximumFractionDigits: 0 })} B`;
+		return formatNumber(val, {
+			style: 'unit',
+			unit: units[i],
+			unitDisplay: 'short',
+			maximumFractionDigits: digits
+		});
 	}
-	if (i === 0) return `${formatNumber(val, { maximumFractionDigits: 0 })} B`;
-	return formatNumber(val, { style: 'unit', unit: units[i], unitDisplay: 'short', maximumFractionDigits: 1 });
 }
 
 /** Seconds as the two largest units: "2d 3h", "5m 40s". largest: 'hour' counts hours, not days. */

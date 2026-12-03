@@ -12,6 +12,8 @@
   only when the box says so.
 -->
 <script lang="ts">
+	import { formatBytes } from '#lib/i18n/format.ts';
+	import { LIMITS } from '#lib/limits.ts';
 	import { untrack } from 'svelte';
 	import {
 		exportValues,
@@ -43,7 +45,7 @@
 	let { onclose }: Props = $props();
 
 	/** The server's limit, checked here first so a large file isn't sent */
-	const MAX_BYTES = 2 << 20;
+	const MAX_BYTES = LIMITS.deviceFieldsImportBytes;
 
 	const canImport = $derived(can('device.fields_edit'));
 
@@ -93,7 +95,7 @@
 		error = '';
 		plan = null;
 		if (chosen.size > MAX_BYTES) {
-			error = t('customfields.err_import_too_large', { count: 2 });
+			error = t('customfields.err_import_too_large', { size: formatBytes(MAX_BYTES) });
 			return;
 		}
 		file = chosen;
@@ -213,7 +215,7 @@
 		{#if canImport}
 			<section class="transfer-step" aria-labelledby="field-import-title">
 				<h3 id="field-import-title">{t('customfields.import_title')}</h3>
-				<p>{t('customfields.import_hint')}</p>
+				<p>{t('customfields.import_hint', { size: formatBytes(MAX_BYTES) })}</p>
 				<Field label={t('customfields.import_file')} error={error || undefined}>
 					{#snippet children(f)}<FilePicker
 							{...f}

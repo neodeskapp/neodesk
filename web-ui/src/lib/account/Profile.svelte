@@ -7,6 +7,7 @@
   single sign-on provider).
 -->
 <script lang="ts">
+	import { formatBytes } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import { MAX_AVATAR_BYTES, removeMyAvatar, uploadMyAvatar } from '#lib/api/users.ts';
@@ -49,7 +50,8 @@
 
 	function refusal(err: unknown): string {
 		if (err instanceof ApiError) {
-			if (err.code === 'too_large') return t('account.picture_too_large');
+			if (err.code === 'too_large')
+				return t('account.picture_too_large', { size: formatBytes(MAX_AVATAR_BYTES) });
 			if (err.code === 'not_an_image' || err.code === 'type_mismatch' || err.code === 'empty')
 				return t('account.picture_not_image');
 			if (err.isPermission || err.isNetwork) return err.message;

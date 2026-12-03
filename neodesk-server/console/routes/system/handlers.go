@@ -344,12 +344,12 @@ func (h *handlers) exec(w http.ResponseWriter, r *http.Request) {
 }
 
 const (
-	speedTestDefault = 1048576
-	speedTestMax     = 10485760
+	speedTestDefault = 1_000_000
+	speedTestMax     = 10_000_000
 	speedTestChunk   = 65536
 )
 
-// speedTest answers GET /api/speed-test?size=1048576 with that many
+// speedTest answers GET /api/speed-test?size=1000000 with that many
 // bytes "B", at most 10 MB, for the client to time the download. A size
 // below 1 is the default of 1 MB.
 func (h *handlers) speedTest(w http.ResponseWriter, r *http.Request) {

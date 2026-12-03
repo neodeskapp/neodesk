@@ -96,7 +96,7 @@ func (h *handlers) restore(w http.ResponseWriter, r *http.Request) {
 		case "":
 			h.d.WebUI.ServerError(w, r, err, 0)
 		case middleware.UploadFileTooLarge:
-			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "customfields.err_import_too_large", kit.Vars("count", maxUpload/(1024*1024))))
+			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "customfields.err_import_too_large", kit.Vars("size", humanize.System(time.UTC).Bytes(maxUpload))))
 		case middleware.UploadUnexpectedFile:
 			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "backup.no_file", nil))
 		default:

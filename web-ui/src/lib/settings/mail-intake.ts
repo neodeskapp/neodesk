@@ -5,6 +5,8 @@
  * these.
  */
 
+import { formatBytes } from '#lib/i18n/format.ts';
+import { LIMITS } from '#lib/limits.ts';
 import {
 	IMAP_PORTS,
 	type MailboxCheck,
@@ -77,6 +79,8 @@ export function reasonText(m: Pick<MailLogEntry, 'direction' | 'outcome' | 'reas
 		return error ? t('mailintake.sent_failed', { kind: what, error }) : what;
 	}
 	if (reason === 'unreadable') return t('mailintake.reason_unreadable');
+	if (reason === 'too_large')
+		return t('mailintake.reason_too_large', { size: formatBytes(LIMITS.mailIntakeMailBytes) });
 	if ((IGNORED as readonly string[]).includes(reason)) return t(`mailintake.reason_${safe(reason)}`);
 	return reason;
 }

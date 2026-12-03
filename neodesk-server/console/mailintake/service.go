@@ -101,7 +101,7 @@ const (
 	// loop with another system that none of the checks caught.
 	MaxPerSenderHour = 20
 	// MaxMailSize is the largest mail that is fetched.
-	MaxMailSize = 40 * 1024 * 1024
+	MaxMailSize = 40_000_000
 	// batch is how many mails one poll takes.
 	batch = 50
 	// ignoredKept is how long the log keeps mails that did not reach a

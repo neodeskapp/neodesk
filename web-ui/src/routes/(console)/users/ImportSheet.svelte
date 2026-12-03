@@ -9,6 +9,8 @@
   or none yet. Closing after an import reloads the list.
 -->
 <script lang="ts">
+	import { formatBytes } from '#lib/i18n/format.ts';
+	import { LIMITS } from '#lib/limits.ts';
 	import { untrack } from 'svelte';
 	import {
 		importUsers,
@@ -42,7 +44,7 @@
 
 	let { mailReady, onclose, ondone }: Props = $props();
 
-	const MAX_BYTES = 1 << 20;
+	const MAX_BYTES = LIMITS.usersImportBytes;
 
 	let mode = $state<ImportMode>(untrack(() => (mailReady ? 'invite' : 'temporary')));
 	let files = $state<FileList | null>(null);
@@ -260,7 +262,11 @@
 
 		<ChoiceList choices={modes} label={t('users.import_mode')} bind:value={mode} />
 
-		<Field label={t('users.import_file')} hint={t('users.import_file_hint')} error={error || undefined}>
+		<Field
+			label={t('users.import_file')}
+			hint={t('users.import_file_hint', { size: formatBytes(MAX_BYTES) })}
+			error={error || undefined}
+		>
 			{#snippet children(f)}<FilePicker
 					{...f}
 					class="import-file"

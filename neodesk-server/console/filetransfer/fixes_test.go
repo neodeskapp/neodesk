@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -52,7 +53,44 @@ type rewrite struct {
 }
 
 // globalRewrites are the fixes that change every step alike.
-var globalRewrites = []func() rewrite{leftoversGoAtBoot, noTempPath}
+var globalRewrites = []func() rewrite{leftoversGoAtBoot, noTempPath, decimalSizeLimit}
+
+// decimalSizeLimit: the largest transfer is 4 GB, 4,000,000,000 bytes
+// (formats standard), where Node's was 4 GiB. A transfer Node made above
+// it is refused and is in none of the later steps' records, and Node's
+// refusal names the limit of today.
+func decimalSizeLimit() rewrite {
+	refused := map[string]bool{}
+	return rewrite{bug: "formats 4 GB", change: func(step vectorStep, want *answer) bool {
+		changed := false
+		if step.Op == "create" && want.err == nil && want.out != nil {
+			var params struct {
+				Size json.Number `json:"size"`
+			}
+			var made struct {
+				ID string `json:"id"`
+			}
+			if json.Unmarshal(step.Params, &params) == nil && json.Unmarshal([]byte(*want.out), &made) == nil {
+				if size, err := params.Size.Int64(); err == nil && size > MaxFileSize {
+					text := fmt.Sprintf("File too large: %d bytes (max %d)", size, int64(MaxFileSize))
+					want.out, want.err, changed = nil, &text, true
+					refused[made.ID] = true
+				}
+			}
+		}
+		if want.err != nil && strings.Contains(*want.err, "(max 4294967296)") {
+			text := strings.Replace(*want.err, "(max 4294967296)", fmt.Sprintf("(max %d)", int64(MaxFileSize)), 1)
+			want.err, changed = &text, true
+		}
+		for id := range refused {
+			record := regexp.MustCompile(`\{"id":"` + id + `"[^{}]*\},?|,?\{"id":"` + id + `"[^{}]*\}`)
+			if all := record.ReplaceAllString(want.all, ""); all != want.all {
+				want.all, changed = all, true
+			}
+		}
+		return changed
+	}}
+}
 
 // tempPathMember is the tempPath of a record in Node's answers.
 var tempPathMember = regexp.MustCompile(`,"tempPath":"(?:[^"\\]|\\.)*"`)

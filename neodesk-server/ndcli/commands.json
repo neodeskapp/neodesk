@@ -2591,7 +2591,7 @@
   },
   {
    "name": "device-files read",
-   "summary": "Read a file on a device (up to 1 MiB per call).",
+   "summary": "Read a file on a device (up to 1 MB per call).",
    "route": "POST /api/devices/{id}/files/read",
    "args": [
     {
@@ -2617,7 +2617,7 @@
      "name": "length",
      "in": "body",
      "type": "int",
-     "help": "how many bytes (default 64 KiB)"
+     "help": "how many bytes (default 64 kB)"
     }
    ],
    "permission": "agent.files",
@@ -9961,7 +9961,7 @@
      "name": "size",
      "in": "body",
      "type": "int",
-     "help": "file size in bytes, at most 4 GiB (left out: unknown)"
+     "help": "file size in bytes, at most 4 GB (left out: unknown)"
     },
     {
      "name": "mime-type",

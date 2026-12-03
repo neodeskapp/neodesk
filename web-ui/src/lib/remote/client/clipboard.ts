@@ -50,7 +50,7 @@ export const RDClipboard = {
 	 * Largest clipboard entry taken from the device, after decompression:
 	 * a 4K screenshot as RGBA (33 MB) fits, more is left out
 	 */
-	MAX_BYTES: 40 * 1024 * 1024,
+	MAX_BYTES: 40_000_000,
 
 	FORMAT: {
 		Text: 0,

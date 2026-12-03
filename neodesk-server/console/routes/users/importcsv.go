@@ -3,8 +3,10 @@ package users
 import (
 	"encoding/csv"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"io"
 	"strings"
+	"time"
 	"unicode"
 )
 
@@ -17,7 +19,7 @@ import (
 
 // The most an import takes.
 const (
-	maxImportBytes = 1 << 20
+	maxImportBytes = 1_000_000
 	maxImportRows  = 1000
 	// maxImportName is the most characters of a first or last name.
 	maxImportName = 100
@@ -129,7 +131,7 @@ func separatorOf(text string) rune {
 // import doesn't know.
 func parseImport(text string) (rows []importRow, ignored []string, err error) {
 	if len(text) > maxImportBytes {
-		return nil, nil, &csvProblem{key: "users.import_too_large", vars: []any{"size", "1 MB"}}
+		return nil, nil, &csvProblem{key: "users.import_too_large", vars: []any{"size", humanize.System(time.UTC).Bytes(maxImportBytes)}}
 	}
 	text = strings.TrimPrefix(text, "\uFEFF")
 	reader := csv.NewReader(strings.NewReader(text))

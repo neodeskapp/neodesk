@@ -16,6 +16,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -489,7 +490,7 @@ func (r *filesReplay) uploadSteps() {
 			} else {
 				size, _ := property(described, "size").(float64)
 				fill, _ := property(described, "fill").(float64)
-				content = bytes.Repeat([]byte{byte(fill)}, int(size))
+				content = bytes.Repeat([]byte{byte(fill)}, atDecimalLimit(get("kind"), int(size)))
 			}
 			probe := property(entry, "probe")
 			if probe == Undefined {
@@ -589,21 +590,21 @@ func (r *filesReplay) uploadSteps() {
 		}
 		if recorded, ok := wantBody.(string); ok {
 			// the settings newer than the recording are left out (recordedOnly)
-			if got := maskNames(maskRevision(recordedJSON(body))); got != recorded {
+			if got := maskNames(maskRevision(recordedJSON(body))); got != decimalListing(recorded) {
 				t.Errorf("%s: body\n got  %s\n want %s", what, clip(got), clip(recorded))
 			}
 		}
 		if got, want := maskNames(Stringify(or(audit, []any{}))), Stringify(or(wantAudit, []any{})); got != want {
 			t.Errorf("%s: audit entries\n got  %s\n want %s", what, got, want)
 		}
-		if got, want := Stringify(tree(t, r.uploadsDir())), Stringify(property(entry, "uploads")); got != want {
+		if got, want := Stringify(tree(t, r.uploadsDir())), decimalListing(Stringify(property(entry, "uploads"))); got != want {
 			t.Errorf("%s: the uploads folder\n got  %s\n want %s", what, clip(got), clip(want))
 		}
 		if got, want := maskNames(s.GetBranding().Text("logoUrl")), toString(property(entry, "logoUrl")); got != want {
 			t.Errorf("%s: logoUrl %q, want %q", what, got, want)
 		}
 		if recorded := property(entry, "fonts"); recorded != Undefined {
-			if got, want := Stringify(tree(t, r.fontsDir())), Stringify(recorded); got != want {
+			if got, want := Stringify(tree(t, r.fontsDir())), decimalListing(Stringify(recorded)); got != want {
 				t.Errorf("%s: the fonts folder\n got  %s\n want %s", what, clip(got), clip(want))
 			}
 			seen := map[string]bool{}
@@ -707,3 +708,31 @@ func TestOracleFiles(t *testing.T) {
 	})
 	t.Run("themes", func(t *testing.T) { r.t = t; r.themes() })
 }
+
+// atDecimalLimit moves a recorded upload size next to Node's binary limit
+// (2 MiB for a logo, 8 MiB for a background, 5 MiB for a font) to the
+// same distance from the decimal limit of today (2 MB, 8 MB, 5 MB), so
+// the steps at the limit and one byte over it keep testing the limit.
+func atDecimalLimit(kind string, size int) int {
+	limits := map[string][2]int{"logo": {2 << 20, LogoMaxBytes}, "background": {8 << 20, BackgroundMaxBytes}, "font": {5 << 20, FontMaxBytes}}
+	if l, ok := limits[kind]; ok && size >= l[0]-16 && size <= l[0]+16 {
+		return size - l[0] + l[1]
+	}
+	return size
+}
+
+// decimalListing is a recorded listing of the uploads folder with a file
+// of the letter a at Node's binary limit (the steps at the limit) written
+// as the file the decimal limit makes: its size and its SHA-256.
+func decimalListing(listing string) string { return decimalSizes().Replace(listing) }
+
+var decimalSizes = sync.OnceValue(func() *strings.Replacer {
+	var pairs []string
+	for _, l := range [][2]int{{2 << 20, LogoMaxBytes}, {8 << 20, BackgroundMaxBytes}, {5 << 20, FontMaxBytes}} {
+		for _, d := range []int{0, 1, -1} {
+			oldSum, nowSum := sha256.Sum256(bytes.Repeat([]byte("a"), l[0]+d)), sha256.Sum256(bytes.Repeat([]byte("a"), l[1]+d))
+			pairs = append(pairs, hex.EncodeToString(oldSum[:]), hex.EncodeToString(nowSum[:]), strconv.Itoa(l[0]+d), strconv.Itoa(l[1]+d))
+		}
+	}
+	return strings.NewReplacer(pairs...)
+})

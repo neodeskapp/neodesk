@@ -120,7 +120,7 @@
       ],
       "dry_run": true,
       "limits": {
-       "bytes": 2097152,
+       "bytes": 2000000,
        "rows": 10000
       },
       "lines": 3,

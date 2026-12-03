@@ -45,13 +45,13 @@
     "json": {
      "message": "Branding reset to defaults",
      "removed": [
-      "<volatile>",
-      "<volatile>",
-      "<volatile>",
-      "<volatile>",
-      "<volatile>",
-      "<volatile>",
-      "<volatile>"
+      "bg-c17be600480bd4d6.png",
+      "bg-d54e78e889a0321a.jpg",
+      "logo-1603845105713f36.webp",
+      "logo-7b6d5450551a5b53.svg",
+      "logo-cb57940cab7e6f7c.png",
+      "logo-e186c080eae20805.png",
+      "logo-fa668cb64f6db7f5.gif"
      ],
      "success": true
     }

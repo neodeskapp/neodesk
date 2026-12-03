@@ -171,7 +171,7 @@ JSON files.
 | NeoDeskAPILatencyHigh | p95 request time above 1 second for 10 minutes | warning |
 | NeoDeskClientAPIRateLimited | the client API drops more than 1 request per second for 10 minutes | warning |
 | NeoDeskRelaySaturated | bandwidth throttle hits above 1 per second for 10 minutes | warning |
-| NeoDeskMemoryGrowth | resident memory above 1 GiB and over 50% higher than 6 hours ago, for 30 minutes | warning |
+| NeoDeskMemoryGrowth | resident memory above 1 GB and over 50% higher than 6 hours ago, for 30 minutes | warning |
 | NeoDeskJobFailing | a background job's last run failed and it stays that way for 30 minutes | warning |
 | NeoDeskSignInFailures | more than 30 console sign-ins failed in 15 minutes, for 5 minutes | warning |
 

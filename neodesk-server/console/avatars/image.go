@@ -8,7 +8,7 @@ import (
 )
 
 // MaxAvatarBytes is the largest picture the console stores: 512 KB.
-const MaxAvatarBytes = 512 * 1024
+const MaxAvatarBytes = 512_000
 
 // The picture types the console stores and serves.
 const (

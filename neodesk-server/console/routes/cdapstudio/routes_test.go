@@ -469,15 +469,16 @@ func TestExportFile(t *testing.T) {
 // digits: n of them in a list are 22n+1 bytes.
 func TestFlowTooLarge(t *testing.T) {
 	w := newWorld(t, storetest.Migrated(t))
-	tooLarge := `{"success":false,"error":"Flow data too large (max 2MB)"}`
+	tooLarge := `{"success":false,"error":"Flow data too large (max 2 MB)"}`
 	numbers := func(n int) string { return "[" + strings.Repeat("1e20,", n-1) + "1e20]" }
-	expect(t, "2097151 bytes", w.do("alice", "POST", "/api/cdap-studio/flows", `{"name":"Fits","flow_json":`+numbers(95325)+`}`, ""), 200, `{"success":true,"id":"a0a1a2a3a4a50000"}`)
-	expect(t, "2097173 bytes", w.do("alice", "POST", "/api/cdap-studio/flows", `{"name":"Big","flow_json":`+numbers(95326)+`}`, ""), 400, tooLarge)
-	expect(t, "an import of 2097173 bytes", w.do("alice", "POST", "/api/cdap-studio/flows/import", `{"flow":`+numbers(95326)+`}`, ""), 400, tooLarge)
-	expect(t, "an update to 2097173 bytes", w.do("alice", "PUT", "/api/cdap-studio/flows/a0a1a2a3a4a50000", `{"flow_json":`+numbers(95326)+`}`, ""), 400, tooLarge)
+	// the limit is 2 MB, 2,000,000 bytes of stored text (22 per number)
+	expect(t, "1999999 bytes", w.do("alice", "POST", "/api/cdap-studio/flows", `{"name":"Fits","flow_json":`+numbers(90909)+`}`, ""), 200, `{"success":true,"id":"a0a1a2a3a4a50000"}`)
+	expect(t, "2000021 bytes", w.do("alice", "POST", "/api/cdap-studio/flows", `{"name":"Big","flow_json":`+numbers(90910)+`}`, ""), 400, tooLarge)
+	expect(t, "an import of 2000021 bytes", w.do("alice", "POST", "/api/cdap-studio/flows/import", `{"flow":`+numbers(90910)+`}`, ""), 400, tooLarge)
+	expect(t, "an update to 2000021 bytes", w.do("alice", "PUT", "/api/cdap-studio/flows/a0a1a2a3a4a50000", `{"flow_json":`+numbers(90910)+`}`, ""), 400, tooLarge)
 	// Bytes count, not characters: 100000 euro signs are 300000 bytes
-	euros := `["` + strings.Repeat("€", 100000) + `",` + strings.TrimPrefix(numbers(81689), "[")
-	expect(t, "2097162 bytes in 1897162 characters", w.do("alice", "POST", "/api/cdap-studio/flows", `{"name":"Euro","flow_json":`+euros+`}`, ""), 400, tooLarge)
+	euros := `["` + strings.Repeat("€", 100000) + `",` + strings.TrimPrefix(numbers(77273), "[")
+	expect(t, "2000010 bytes in 1800010 characters", w.do("alice", "POST", "/api/cdap-studio/flows", `{"name":"Euro","flow_json":`+euros+`}`, ""), 400, tooLarge)
 }
 
 func TestDatabaseFailureAnswers500(t *testing.T) {
@@ -574,7 +575,7 @@ func TestDryRunOfOddFlows(t *testing.T) {
 // levels deep are 60 KB stored and 12 MB exported (BUGS RV165).
 func TestFlowWhoseExportIsTooLargeIsRefused(t *testing.T) {
 	w := newWorld(t, storetest.Migrated(t))
-	tooLarge := `{"success":false,"error":"Flow data too large (max 2MB)"}`
+	tooLarge := `{"success":false,"error":"Flow data too large (max 2 MB)"}`
 	deep := strings.Repeat("[", 199) + strings.Repeat("0,", 29999) + "0" + strings.Repeat("]", 199)
 	shallow := "[" + strings.Repeat("0,", 29999) + "0]"
 	expect(t, "a shallow flow", w.do("alice", "POST", "/api/cdap-studio/flows", `{"name":"Wide","flow_json":"`+shallow+`"}`, ""), 200, `{"success":true,"id":"a0a1a2a3a4a50000"}`)

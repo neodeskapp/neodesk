@@ -2,8 +2,10 @@ package settings
 
 import (
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -85,7 +87,7 @@ func acceptFont(file *middleware.UploadedFile) error {
 // field "font" (5 MB at most) and the name in the text field "family"
 // (the file name without its extension when that is empty).
 func (h *handlers) uploadFont(w http.ResponseWriter, r *http.Request) {
-	up, ok := readUpload(w, r, "font", branding.FontMaxBytes, "File too large (max 5 MB)", acceptFont)
+	up, ok := readUpload(w, r, "font", branding.FontMaxBytes, "File too large (max "+humanize.System(time.UTC).Bytes(branding.FontMaxBytes)+")", acceptFont)
 	if !ok {
 		return
 	}

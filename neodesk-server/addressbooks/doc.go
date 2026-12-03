@@ -20,7 +20,7 @@ import (
 // Limits of a book's data.
 const (
 	// MaxBytes is the largest book, as for the whole-book API.
-	MaxBytes = 512 * 1024
+	MaxBytes = 512_000
 	// MaxTagLen is the longest tag in characters.
 	MaxTagLen = 50
 	// MaxTags is the most tags on one entry.

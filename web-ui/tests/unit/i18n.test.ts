@@ -162,7 +162,15 @@ describe('numbers', () => {
 		expect(formatNumber(12345)).toBe('12,345');
 		expect(formatNumber('')).toBe('');
 		expect(formatBytes(152)).toBe('152 B');
-		expect(formatBytes(1610612736)).toBe('1.5 GB');
+		// decimal units: 1 kB is 1000 bytes, so limits read as round figures
+		expect(formatBytes(1610612736)).toBe('1.6 GB');
+		expect(formatBytes(1_500_000_000)).toBe('1.5 GB');
+		expect(formatBytes(25_000_000)).toBe('25 MB');
+		expect(formatBytes(512_000)).toBe('512 kB');
+		expect(formatBytes(742_400)).toBe('742 kB');
+		expect(formatBytes(999_999)).toBe('1 MB');
+		expect(formatBytes(1_000)).toBe('1 kB');
+		expect(formatBytes(999)).toBe('999 B');
 		expect(formatBytes(-1)).toBe('');
 		expect(formatDuration(183600)).toBe('2d 3h');
 		expect(formatDuration(340)).toBe('5m 40s');

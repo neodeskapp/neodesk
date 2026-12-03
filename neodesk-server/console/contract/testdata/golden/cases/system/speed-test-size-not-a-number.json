@@ -36,8 +36,8 @@
    "body": {
     "kind": "bytes",
     "type": "application/octet-stream",
-    "length": 1048576,
-    "sha256": "5ae9782017a68037004b2bf806c77d324db4d915ed3725d84eb3121b2ad16061"
+    "length": 1000000,
+    "sha256": "b9193853f7798e92e2f6b82eda336fa7d6fc0fa90fdefe665f372b0bad8cdf8c"
    }
   }
  ]

@@ -3,6 +3,7 @@
  * pages need so far; the users page adds the rest when it is ported.
  */
 
+import { LIMITS } from '#lib/limits.ts';
 import * as v from 'valibot';
 import { api, request, wrapped, Ok, Text } from './client.ts';
 
@@ -613,7 +614,7 @@ const OwnPicture = wrapped(
 );
 
 /** The largest picture the server takes: 512 KB */
-export const MAX_AVATAR_BYTES = 512 * 1024;
+export const MAX_AVATAR_BYTES = LIMITS.avatarBytes;
 
 /**
  * Upload a picture (PNG, JPEG, WebP or GIF, at most 512 KB) as the signed-in

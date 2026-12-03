@@ -569,8 +569,9 @@ func TestSpeedTest(t *testing.T) {
 	s := linuxSite(t, &shell{}, nil)
 	viewer := s.signIn("viewer")
 	for query, size := range map[string]int{
-		"": 1048576, "?size=10": 10, "?size=65536": 65536, "?size=65537": 65537, "?size=0": 1048576, "?size=abc": 1048576, "?size=2048kb": 2048,
-		"?size=99999999": 10485760, "?size=5.9": 5, "?size=7&size=9": 7, "?size[]=11": 11, "?size[a]=1": 1048576, "?size=-5": 1048576, "?size=-0": 1048576,
+		// 1 MB by default, at most 10 MB: decimal
+		"": 1_000_000, "?size=10": 10, "?size=65536": 65536, "?size=65537": 65537, "?size=0": 1_000_000, "?size=abc": 1_000_000, "?size=2048kb": 2048,
+		"?size=99999999": 10_000_000, "?size=5.9": 5, "?size=7&size=9": 7, "?size[]=11": 11, "?size[a]=1": 1_000_000, "?size=-5": 1_000_000, "?size=-0": 1_000_000,
 	} {
 		rec := s.call(viewer, "GET", "/api/speed-test"+query, "")
 		h := rec.Header()

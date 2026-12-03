@@ -79,7 +79,7 @@ func stepValue(v any, root string) any {
 			return undefinedValue{}
 		}
 		if r, ok := m["repeat"].(string); ok {
-			return strings.Repeat(r, int(m["n"].(float64)))
+			return strings.Repeat(r, decimalN(r, int(m["n"].(float64))))
 		}
 		if r, ok := m["root"].(string); ok {
 			return root + r
@@ -133,7 +133,7 @@ func contentOf(spec any) []byte {
 		return []byte(v)
 	case map[string]any:
 		if r, ok := v["repeat"].(string); ok {
-			return []byte(strings.Repeat(r, int(v["n"].(float64))))
+			return []byte(strings.Repeat(r, decimalN(r, int(v["n"].(float64)))))
 		}
 		var out []byte
 		for _, b := range v["bytes"].([]any) {
@@ -354,7 +354,7 @@ func TestNodeVectors(t *testing.T) {
 					t.Errorf("%s: error %v", name, err)
 				case op != "restore":
 					got := cleanJSON(t, asJSON(t, result), root)
-					want := step.Result
+					want := decimalResult(t, step.Result)
 					if op == "list" && runtime.GOOS != "windows" && os.Geteuid() != 0 {
 						want = listAsNonRoot(want, step.Tree)
 					}
@@ -368,7 +368,9 @@ func TestNodeVectors(t *testing.T) {
 				if fewer {
 					pruned++
 				}
-				if got := treeOf(t, root); !reflect.DeepEqual(got, want) {
+				got := treeOf(t, root)
+				want = decimalTree(want, got)
+				if !reflect.DeepEqual(got, want) {
 					t.Errorf("%s: files\n got  %+v\n want %+v", name, got, want)
 				}
 			}
@@ -515,4 +517,76 @@ func copyTree(t *testing.T, from, to string) {
 	if err != nil {
 		t.Fatal(err)
 	}
+}
+
+// decimalN moves a recorded text of n times r that ends next to Node's
+// limit of 512 KiB (524,288 bytes) to the same distance from the decimal
+// limit of today, 512 kB (MaxBytes), so the steps at the limit keep
+// testing it.
+func decimalN(r string, n int) int {
+	if size := n * len(r); size >= 512<<10-16 && size <= 512<<10+16 {
+		return n - (512<<10-MaxBytes)/len(r)
+	}
+	return n
+}
+
+// nodeLimit is Node's size limit of an editable file, 512 KiB.
+const nodeLimit = 512 << 10
+
+var sizeMember = regexp.MustCompile(`"size":[0-9]+`)
+
+// decimalResult is a recorded result with every run of one letter that
+// ends next to Node's limit cut by as much as the limit shrank (decimalN),
+// and the sizes there with it.
+func decimalResult(t *testing.T, v any) any {
+	t.Helper()
+	raw, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := []rune(string(raw))
+	var out []rune
+	for i := 0; i < len(text); {
+		j := i
+		for j < len(text) && text[j] == text[i] {
+			j++
+		}
+		run := text[i:j]
+		if n := decimalN(string(run[0]), len(run)); n != len(run) {
+			run = run[:n]
+		}
+		out = append(out, run...)
+		i = j
+	}
+	fixed := sizeMember.ReplaceAllStringFunc(string(out), func(m string) string {
+		n, _ := strconv.Atoi(strings.TrimPrefix(m, `"size":`))
+		if n >= nodeLimit-16 && n <= nodeLimit+16 {
+			n -= nodeLimit - MaxBytes
+		}
+		return `"size":` + strconv.Itoa(n)
+	})
+	var back any
+	if err := json.Unmarshal([]byte(fixed), &back); err != nil {
+		t.Fatal(err)
+	}
+	return back
+}
+
+// decimalTree is a recorded folder with a file next to Node's limit
+// written as decimalN made it: its size moved to the decimal limit and
+// its digest the one of the file written here.
+func decimalTree(want, got []vectorFile) []vectorFile {
+	gotOf := map[string]vectorFile{}
+	for _, f := range got {
+		gotOf[f.Path] = f
+	}
+	out := append([]vectorFile(nil), want...)
+	for i, f := range out {
+		if f.Type == "file" && f.Size >= nodeLimit-16 && f.Size <= nodeLimit+16 {
+			if g, ok := gotOf[f.Path]; ok && g.Size == f.Size-(nodeLimit-MaxBytes) {
+				out[i].Size, out[i].SHA256 = g.Size, g.SHA256
+			}
+		}
+	}
+	return out
 }
