@@ -187,7 +187,7 @@ const wanDefaultBodyLimit = 1024
 // may take five minutes.
 const (
 	wanRecordUpload      = "/api/record"
-	wanRecordUploadLimit = 16 << 20
+	wanRecordUploadLimit = 16_000_000
 	wanRecordUploadTime  = 5 * time.Minute
 )
 
