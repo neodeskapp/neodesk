@@ -99,9 +99,9 @@ type Recording struct {
 	LastMS     httpx.MilliTime  `json:"last_data_at"`
 	DurationMS int64            `json:"duration_ms"`
 	// Size is the bytes of the file a player gets.
-	Size int64 `json:"size"`
+	Size int64 `json:"size_bytes"`
 	// Stored is the bytes on the storage, sealing included.
-	Stored    int64  `json:"stored"`
+	Stored    int64  `json:"stored_bytes"`
 	Encrypted bool   `json:"encrypted"`
 	Storage   string `json:"storage"`
 	EndReason string `json:"end_reason"`

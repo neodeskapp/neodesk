@@ -267,7 +267,7 @@
 	/>{/snippet}
 {#snippet lengthCell(r: Recording)}<span class="mono">{clock(r.duration_ms)}</span>{/snippet}
 {#snippet kindCell(r: Recording)}{kindLabel(r.kind)}{/snippet}
-{#snippet sizeCell(r: Recording)}{formatBytes(r.size)}{/snippet}
+{#snippet sizeCell(r: Recording)}{formatBytes(r.size_bytes)}{/snippet}
 {#snippet stateCell(r: Recording)}{stateLabel(r.state)}{/snippet}
 {#snippet holdCell(r: Recording)}{#if r.held}<Tag
 			label={tf('recordings.held', 'Legal hold')}
@@ -417,7 +417,7 @@
 				<dt>{tf('recordings.col_length', 'Length')}</dt>
 				<dd class="mono">{clock(r.duration_ms)}</dd>
 				<dt>{tf('recordings.col_size', 'Size')}</dt>
-				<dd>{formatBytes(r.size)}</dd>
+				<dd>{formatBytes(r.size_bytes)}</dd>
 				<dt>{tf('recordings.col_state', 'State')}</dt>
 				<dd>{stateLabel(r.state)}</dd>
 				<dt>{tf('recordings.held', 'Legal hold')}</dt>

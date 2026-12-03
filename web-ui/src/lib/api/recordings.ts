@@ -62,8 +62,8 @@ export const Recording = v.looseObject({
 	ended_at: TimeMs,
 	last_data_at: TimeMsOr0,
 	duration_ms: Num,
-	size: Num,
-	stored: Num,
+	size_bytes: Num,
+	stored_bytes: Num,
 	encrypted: Bool,
 	storage: Str,
 	end_reason: Str,
@@ -167,11 +167,15 @@ export interface StartInput {
 
 export async function startRecording(
 	body: StartInput
-): Promise<{ recording: Recording; mode: string; piece_max: number }> {
-	return api(wrapped(v.looseObject({ recording: Recording, mode: Str, piece_max: Num })), '/api/recordings', {
-		method: 'POST',
-		body
-	});
+): Promise<{ recording: Recording; mode: string; piece_max_bytes: number }> {
+	return api(
+		wrapped(v.looseObject({ recording: Recording, mode: Str, piece_max_bytes: Num })),
+		'/api/recordings',
+		{
+			method: 'POST',
+			body
+		}
+	);
 }
 
 /** Uploads the piece of the file that starts at pos; mediaMs is the length up to its end */
@@ -194,9 +198,9 @@ export function getGuestRule(deviceId: string, signal?: AbortSignal): Promise<Ru
  */
 export async function startGuestRecording(
 	body: StartInput
-): Promise<{ recording: Recording; mode: string; piece_max: number; upload_token: string }> {
+): Promise<{ recording: Recording; mode: string; piece_max_bytes: number; upload_token: string }> {
 	return api(
-		wrapped(v.looseObject({ recording: Recording, mode: Str, piece_max: Num, upload_token: Str })),
+		wrapped(v.looseObject({ recording: Recording, mode: Str, piece_max_bytes: Num, upload_token: Str })),
 		'/api/recordings/guest',
 		{ method: 'POST', body, allowAnonymous: true }
 	);
@@ -212,9 +216,9 @@ export async function uploadPiece(
 	piece: Blob,
 	mediaMs: number,
 	token?: string
-): Promise<{ size: number }> {
+): Promise<{ size_bytes: number }> {
 	return api(
-		wrapped(v.looseObject({ size: Num, duration_ms: Num })),
+		wrapped(v.looseObject({ size_bytes: Num, duration_ms: Num })),
 		`/api/recordings/${enc(id)}/upload/${pos}`,
 		{
 			method: 'PUT',

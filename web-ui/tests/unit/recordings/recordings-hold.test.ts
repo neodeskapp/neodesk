@@ -45,8 +45,8 @@ const base = {
 	ended_at: new Date(Date.UTC(2026, 10, 20, 10)).toISOString(),
 	last_data_at: new Date(Date.UTC(2026, 10, 20, 10)).toISOString(),
 	duration_ms: 60_000,
-	size: 2048,
-	stored: 2100,
+	size_bytes: 2048,
+	stored_bytes: 2100,
 	encrypted: true,
 	storage: 'folder',
 	end_reason: 'closed'

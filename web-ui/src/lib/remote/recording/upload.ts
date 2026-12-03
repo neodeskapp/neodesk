@@ -160,7 +160,7 @@ export class RecordingUpload {
 			const piece: Piece = current;
 			try {
 				const out = await uploadPiece(this.id, this.sent, piece.blob, piece.ms, this.token || undefined);
-				this.sent = out.size;
+				this.sent = out.size_bytes;
 				current = null;
 				pause = 500;
 				this.failingSince = 0;
@@ -168,7 +168,7 @@ export class RecordingUpload {
 			} catch (err) {
 				const e = err instanceof Error ? err : new Error(String(err));
 				if (err instanceof ApiError && err.code === 'recording_piece_order') {
-					const have = Number((err.data as { size?: unknown } | null)?.size);
+					const have = Number((err.data as { size_bytes?: unknown } | null)?.size_bytes);
 					if (Number.isFinite(have) && have >= this.sent && have <= this.sent + piece.blob.size) {
 						// The server took part of it already: go on from its size
 						current =
