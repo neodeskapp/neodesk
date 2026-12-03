@@ -1,6 +1,7 @@
 package renamed
 
 import (
+	"encoding/json"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -26,6 +27,16 @@ var answerNames = []string{
 	"bytesTransferred", "net_rx_bps", "net_tx_bps", "avg_ram_mb", "conn_timeout_sec", "idle_lock_timeout",
 	"max_session_duration", "heartbeat_interval", "bandwidth_kb", "max_kbps", "frame_loss", "artifact_size",
 	"total_bytes_transferred", "tz_offset",
+	// the times of part 1 (#580): Unix milliseconds under a _ms name
+	"start_ms", "end_ms", "run_start_ms", "run_end_ms", "created_ms", "updated_ms", "until_ms",
+	"paused_until_ms", "started_ms", "ended_ms", "last_ms", "hold_ms", "failing_since_ms",
+	"last_success_ms", "last_failure_ms", "next_ms",
+}
+
+// oldTexts are texts of the API that changed with the formats standard:
+// the old text and what it is now.
+var oldTexts = map[string]string{
+	"neodesk_<type>_<YYYY-MM-DD>.csv": "<type>-report-<YYYY-MM-DD>.csv",
 }
 
 // stillUsed are old names that stay in a file on purpose, by file (or
@@ -128,6 +139,7 @@ func TestOldNamesAreGone(t *testing.T) {
 		}
 	}
 	check("neodesk-server/openapi/openapi.json", jsonMember)
+	problems = append(problems, proseProblems(t, filepath.Join(root, "neodesk-server/openapi/openapi.json"), names)...)
 	check("neodesk-server/ndcli/commands.json", jsonMember)
 	walk("neodesk-server/console/contract/testdata/golden", []string{".json"}, jsonMember)
 	walk("web-ui/src", []string{".ts", ".svelte"}, codeMember)
@@ -148,4 +160,68 @@ func TestOldNamesAreGone(t *testing.T) {
 	if len(lines) > 0 {
 		t.Errorf("%d places still use a renamed name:\n  %s", len(lines), strings.Join(lines, "\n  "))
 	}
+}
+
+// proseProblems lists the old names and texts in the descriptions,
+// summaries and examples of openapi.json: what a reader of the API is
+// told, besides the names of its members.
+func proseProblems(t *testing.T, path string, names map[string]bool) []string {
+	t.Helper()
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var spec any
+	if err := json.Unmarshal(raw, &spec); err != nil {
+		t.Fatal(err)
+	}
+	alternatives := make([]string, 0, len(names))
+	for n := range names {
+		alternatives = append(alternatives, regexp.QuoteMeta(n))
+	}
+	sort.Strings(alternatives)
+	word := regexp.MustCompile(`(?:^|[^A-Za-z0-9_])(` + strings.Join(alternatives, "|") + `)(?:[^A-Za-z0-9_]|$)`)
+	var problems []string
+	var text func(v any, where string)
+	text = func(v any, where string) {
+		switch x := v.(type) {
+		case string:
+			for _, m := range word.FindAllStringSubmatch(x, -1) {
+				problems = append(problems, "neodesk-server/openapi/openapi.json "+where+": "+m[1])
+			}
+			for old, now := range oldTexts {
+				if strings.Contains(x, old) {
+					problems = append(problems, "neodesk-server/openapi/openapi.json "+where+": "+old+" (now "+now+")")
+				}
+			}
+		case map[string]any:
+			for k, e := range x {
+				text(e, where+"."+k)
+			}
+		case []any:
+			for i, e := range x {
+				text(e, where+"["+strconv.Itoa(i)+"]")
+			}
+		}
+	}
+	var walk func(v any, where string)
+	walk = func(v any, where string) {
+		switch x := v.(type) {
+		case map[string]any:
+			for k, e := range x {
+				switch k {
+				case "description", "summary", "example", "examples":
+					text(e, where+"."+k)
+				default:
+					walk(e, where+"."+k)
+				}
+			}
+		case []any:
+			for i, e := range x {
+				walk(e, where+"["+strconv.Itoa(i)+"]")
+			}
+		}
+	}
+	walk(spec, "")
+	return problems
 }
