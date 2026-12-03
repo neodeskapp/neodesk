@@ -390,7 +390,11 @@ func (h *handlers) clearTwoFactor(r *http.Request, user *account, again bool) er
 		return err
 	}
 	if removed > 0 {
-		if err := h.d.LogAccountAction(r, user.ID.V, "passkey_removed_by_admin", fmt.Sprintf("Removed %d passkeys of user: %s", removed, user.username())); err != nil {
+		details := fmt.Sprintf("Removed %d passkeys of user: %s", removed, user.username())
+		if removed == 1 {
+			details = "Removed 1 passkey of user: " + user.username()
+		}
+		if err := h.d.LogAccountAction(r, user.ID.V, "passkey_removed_by_admin", details); err != nil {
 			return err
 		}
 	}
@@ -418,11 +422,17 @@ func (h *handlers) invalidateRecoveryCodes(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
-	if !totpOn(user.TOTPEnabled) {
+	// Recovery codes come with an authenticator app or a passkey
+	has, err := h.d.Authn.HasTwoFactor(r.Context(), user.ID.V)
+	if err != nil {
+		h.serverError(w, r, "Recovery codes error:", err)
+		return
+	}
+	if !has {
 		failKey(w, r, http.StatusBadRequest, "users.two_factor_none")
 		return
 	}
-	err := h.d.Authn.InvalidateRecoveryCodes(r.Context(), user.ID.V)
+	err = h.d.Authn.InvalidateRecoveryCodes(r.Context(), user.ID.V)
 	if err == nil {
 		err = h.endSessions(r, user.ID.V, false)
 	}
@@ -456,8 +466,9 @@ type signInState struct {
 	// MustChangePassword: the next sign-in asks for a new password.
 	MustChangePassword bool `json:"must_change_password"`
 	// TwoFactorRequired is the account's own rule; TwoFactorState is
-	// "on", "off" or "required" (required, by the account's rule or the
-	// server's switch, and not set up yet).
+	// "on" (an authenticator app or a passkey), "off" or "required"
+	// (required, by the account's rule or the server's switch, and not
+	// set up yet).
 	TwoFactorRequired bool   `json:"two_factor_required"`
 	TwoFactorState    string `json:"two_factor_state"`
 	// TwoFactorDue says a policy requires two-factor sign-in of the
@@ -473,6 +484,8 @@ type signInFacts struct {
 	locks    map[string][]authn.Lock
 	policies map[int64]authn.AccountPolicy
 	resets   map[int64]time.Time
+	// passkeys counts the passkeys of each account that has one
+	passkeys map[int64]int
 	// everyone says the server-wide switch requires two-factor sign-in
 	// of local accounts
 	everyone bool
@@ -489,6 +502,9 @@ func (h *handlers) readSignInFacts(r *http.Request) (signInFacts, error) {
 		return f, err
 	}
 	if f.resets, err = h.links.Resets(ctx); err != nil {
+		return f, err
+	}
+	if f.passkeys, err = passkeys.New(h.d.Store, nil).Counts(ctx); err != nil {
 		return f, err
 	}
 	f.everyone, err = h.d.Authn.TwoFactorRequired(ctx)
@@ -510,7 +526,9 @@ func (f signInFacts) of(a *account) signInState {
 	out.TwoFactorRequired = local && policy.TwoFactorRequired
 	out.TwoFactorDue = local && (policy.TwoFactorRequired || f.everyone)
 	switch {
-	case totpOn(a.TOTPEnabled):
+	case totpOn(a.TOTPEnabled) || f.passkeys[a.ID.V] > 0:
+		// a passkey is a second factor too: the account's menu offers
+		// Reset and Turn off for it (#669)
 		out.TwoFactorState = "on"
 	case local && (policy.TwoFactorRequired || f.everyone):
 		out.TwoFactorState = "required"
