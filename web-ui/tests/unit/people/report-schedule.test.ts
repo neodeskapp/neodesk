@@ -47,6 +47,7 @@ import {
 	weekdayOptions
 } from '../../../src/lib/people/reports.ts';
 import { i18n } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
 import { session } from '../../../src/lib/state/session.svelte.ts';
 import ReportSchedule from '../../../src/routes/(console)/reports/ReportSchedule.svelte';
 
@@ -170,11 +171,14 @@ describe('schedule values', () => {
 	});
 
 	test('the days of the week start on Monday and keep the numbers the server reads', () => {
-		const days = weekdayOptions('en');
+		setFormatPrefs({ formats: 'en-GB' });
+		const days = weekdayOptions();
 		expect(days.map((d) => d.value)).toEqual([1, 2, 3, 4, 5, 6, 0]);
 		expect(days[0]?.label).toBe('Monday');
 		expect(days[6]?.label).toBe('Sunday');
-		expect(weekdayOptions('de')[2]?.label).toBe('Mittwoch');
+		setFormatPrefs({ formats: 'de-DE' });
+		expect(weekdayOptions()[2]?.label).toBe('Mittwoch');
+		setFormatPrefs({ formats: 'auto' });
 	});
 
 	test('only the reasons the server gives make a stopped sentence', () => {

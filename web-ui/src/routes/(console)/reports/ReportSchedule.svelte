@@ -24,7 +24,7 @@
 		type ScheduleInfo
 	} from '#lib/api/reports.ts';
 	import { formatDateTime } from '#lib/i18n/format.ts';
-	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import {
 		SCHEDULE_FREQUENCIES,
@@ -121,7 +121,7 @@
 	const frequencyOptions = $derived(
 		SCHEDULE_FREQUENCIES.map((value) => ({ value: value as string, label: t(`reports.schedule_${value}`) }))
 	);
-	const weekdays = $derived(weekdayOptions(i18n.locale));
+	const weekdays = $derived(weekdayOptions());
 	const days = Array.from({ length: 31 }, (_, i) => ({ value: i + 1, label: String(i + 1) }));
 	const formatOptions = $derived(
 		(info?.formats ?? ['csv']).map((value) => ({

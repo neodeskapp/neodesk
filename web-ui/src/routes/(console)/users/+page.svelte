@@ -60,7 +60,7 @@
 	import type { AccessSubject } from '#lib/api/access.ts';
 	import { listOrgs, type Organization } from '#lib/api/orgs.ts';
 	import type { BulkKind } from '#lib/api/users.ts';
-	import { formatDate, formatDateTime } from '#lib/i18n/format.ts';
+	import { dayKey, formatDate, formatDateTime } from '#lib/i18n/format.ts';
 	import { t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import SessionsSheet from '#lib/people/SessionsSheet.svelte';
@@ -412,7 +412,8 @@
 
 	/** The accounts shown, with the columns of the table as plain text */
 	function exportShown() {
-		const date = new Date().toISOString().slice(0, 10);
+		// Export file names carry the day in the server's time zone
+		const date = dayKey(new Date(), { zone: 'server' });
 		const states = (u: ConsoleUser) =>
 			accountStates(u, invites.get(String(u.id)))
 				.map((s) => t(`users.filter_state_${s}`))
