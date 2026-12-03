@@ -324,7 +324,8 @@ function Test-MigrationMenusPassOverwrite {
     function Get-MigrateBin { return 'fake-migrate' }
     function fake-migrate { $script:migrateCalls += ($args -join ' '); $global:LASTEXITCODE = 0 }
     function Invoke-MenuChoose { param($Title, $Subtitle, $Items, $Returns) $script:MENU_CHOICE = $script:testChoice; $script:menuItems = $Items }
-    function Read-Host { param($Prompt) if ($script:answers.Count -gt 0) { $script:answers.Dequeue() } else { '' } }
+    # The password of an address without one (Add-PostgresPassword): none
+    function Read-Host { param($Prompt, [switch]$AsSecureString) if ($AsSecureString) { return [System.Security.SecureString]::new() }; if ($script:answers.Count -gt 0) { $script:answers.Dequeue() } else { '' } }
     function Press-Enter { }
     function Clear-Host { }
     function Invoke-TestMenu([string]$Choice, [string[]]$Answers) {
@@ -401,7 +402,8 @@ function Test-PostgreSQLSwitchMovesTheWholeInstall {
         $script:migrateCalls += ($args -join ' ')
         $global:LASTEXITCODE = if ($args[1] -eq 'sqlite2pg') { $script:migrateExit } else { 0 }
     }
-    function Read-Host { param($Prompt) if ($script:answers.Count -gt 0) { $script:answers.Dequeue() } else { '' } }
+    # The password of an address without one (Add-PostgresPassword): none
+    function Read-Host { param($Prompt, [switch]$AsSecureString) if ($AsSecureString) { return [System.Security.SecureString]::new() }; if ($script:answers.Count -gt 0) { $script:answers.Dequeue() } else { '' } }
     $src = Join-Path $script:RUSTDESK_PATH 'db_v2.sqlite3'
     $envFile = Join-Path $script:CONSOLE_PATH '.env'
     $uri = 'postgres://u:p@h/db?sslmode=disable'
@@ -1900,6 +1902,43 @@ function Test-InstallerNamesTheVersionItInstalls {
     Remove-Item -Recurse -Force $dir
 }
 
+# #753: a PostgreSQL address is asked for without its password, and the
+# password with hidden input (Read-Host -AsSecureString), put in
+# URL-encoded; it never shows in the output or the log. An address typed
+# with its password, or without a user, stays.
+function Test-PostgresPasswordIsNotShown {
+    $dir = New-TestInstall
+    $script:prompts = @()
+    $script:answers = [System.Collections.Queue]::new()
+    function Read-Host {
+        param($Prompt, [switch]$AsSecureString)
+        $script:prompts += "$Prompt$(if ($AsSecureString) { ' [hidden]' })"
+        $answer = if ($script:answers.Count -gt 0) { $script:answers.Dequeue() } else { '' }
+        if ($AsSecureString) { $secure = [System.Security.SecureString]::new(); foreach ($c in "$answer".ToCharArray()) { $secure.AppendChar($c) }; return $secure }
+        return $answer
+    }
+    foreach ($a in @('postgres://nd@db.example.org:5432/desk?sslmode=disable', 'P@ss w:rd/1')) { $script:answers.Enqueue($a) }
+    $out = (Read-PostgresAddress 6>&1 | Out-String -Width 4096).Trim()
+    if ($out -ne 'postgres://nd:P%40ss%20w%3Ard%2F1@db.example.org:5432/desk?sslmode=disable') { Fail "the address with the password: $out" }
+    if (@($script:prompts | Where-Object { $_ -match '^Password of the PostgreSQL user nd .*\[hidden\]$' }).Count -ne 1) { Fail "the password is not asked for hidden: $($script:prompts -join ' | ')" }
+    if ($script:prompts[0] -notmatch 'without the password') { Fail "the address prompt asks for the password: $($script:prompts[0])" }
+    if ((Get-Content $script:LOG_FILE -Raw -ErrorAction SilentlyContinue) -match 'P@ss') { Fail 'the log has the password' }
+    $script:prompts = @()
+    $script:answers.Enqueue('postgresql://nd:Given@db:5432/desk')
+    $out = (Read-PostgresAddress 6>&1 | Out-String -Width 4096).Trim()
+    if ($out -ne 'postgresql://nd:Given@db:5432/desk' -or $script:prompts.Count -ne 1) { Fail "an address with its password: $out, asked: $($script:prompts -join ' | ')" }
+    foreach ($a in @('postgres://db:5432/desk', 'C:\data\neodesk.sqlite3')) {
+        $script:prompts = @()
+        if ((Add-PostgresPassword -Address $a) -ne $a -or $script:prompts.Count -ne 0) { Fail "$a changed or asked: $($script:prompts -join ' | ')" }
+    }
+    $script:answers.Enqueue('')
+    if ((Add-PostgresPassword -Address 'postgres://nd@db/desk') -ne 'postgres://nd@db/desk') { Fail 'an empty password changed the address' }
+    $text = Get-Content $installer -Raw
+    if ($text -match 'Read-Host "PostgreSQL connection URI \(postgres://user:pass@') { Fail 'a prompt still asks for the URI with its password' }
+    Remove-Item function:Read-Host -ErrorAction SilentlyContinue
+    Remove-Item -Recurse -Force $dir
+}
+
 # WD-5: Get-Help finds the help (a #Requires line right above it hides
 # it); WD-15: downloads run without the progress bar, which slows
 # Windows PowerShell 5.1 down; WD-13: no leftover "Enterprise" or C=PL.
@@ -1958,6 +1997,7 @@ Test-FirewallRulesAndUninstall
 Test-FirewallCheckReadsTheRulesOnce
 Test-BinaryFileIsChecked
 Test-InstallerNamesTheVersionItInstalls
+Test-PostgresPasswordIsNotShown
 Test-HelpDownloadsAndWording
 if ($script:failures -gt 0) { exit 1 }
 Write-Host 'Windows installer checks passed'

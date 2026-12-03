@@ -406,7 +406,7 @@ FAKE_SERVER
     # RV81: sqlite2pg and pg2sqlite move the whole install, and the menu
     # says so. sqlite2pg replaces a PostgreSQL database with data in it
     # only after the user agreed.
-    run_menu 2 $'\npostgres://u@h/db\ny'
+    run_menu 2 $'\npostgres://u@h/db\n\ny'
     [ "$(cut -f1 "$temp_dir/items" | paste -sd '|')" = "Rust -> Go|SQLite -> PostgreSQL|PostgreSQL -> SQLite|Backup|Back" ] \
         || fail "the migration menu offers: $(cut -f1 "$temp_dir/items" | paste -sd '|')"
     grep -q $'^SQLite -> PostgreSQL\tMove the whole install' "$temp_dir/items" \
@@ -415,7 +415,7 @@ FAKE_SERVER
         || fail "the menu does not say PostgreSQL -> SQLite moves the whole install: $(cat "$temp_dir/items")"
     [ "$(migrations)" = "-mode sqlite2pg -src $src -dst postgres://u@h/db -overwrite" ] \
         || fail "sqlite2pg after an agreed replace ran as: $(migrations)"
-    run_menu 2 $'\npostgres://u@h/db\nn'
+    run_menu 2 $'\npostgres://u@h/db\n\nn'
     [ "$(migrations)" = "-mode sqlite2pg -src $src -dst postgres://u@h/db" ] \
         || fail "sqlite2pg after a declined replace ran as: $(migrations)"
 
@@ -424,23 +424,23 @@ FAKE_SERVER
     mkdir -p "$CONSOLE_PATH"
     printf 'SESSION_SECRET=kept\nDB_TYPE=sqlite\nDATABASE_URL=\nDB_URL=%s\n' "$src" > "$CONSOLE_PATH/.env"
     systemctl() { printf 'systemctl %s\n' "$*" >> "$calls"; }
-    run_menu 2 $'\npostgres://u@h/db\nn'
+    run_menu 2 $'\npostgres://u@h/db\n\nn'
     grep -qx 'DB_TYPE=postgres' "$CONSOLE_PATH/.env" && grep -qx 'DATABASE_URL=postgres://u@h/db' "$CONSOLE_PATH/.env" \
         && grep -qx 'DB_URL=postgres://u@h/db' "$CONSOLE_PATH/.env" || fail "after the menu's move .env does not point at PostgreSQL: $(cat "$CONSOLE_PATH/.env")"
     grep -qx 'SESSION_SECRET=kept' "$CONSOLE_PATH/.env" || fail "the menu's move lost a line of .env"
     grep -q 'systemctl restart neodesk-server' "$calls" || fail "the server was not restarted after the move"
-    run_menu 3 $'postgres://u@h/db\n\ny'
+    run_menu 3 $'postgres://u@h/db\n\n\ny'
     grep -qx 'DB_TYPE=sqlite' "$CONSOLE_PATH/.env" && grep -qxF "DB_URL=$src" "$CONSOLE_PATH/.env" \
         || fail "after the menu's move back .env does not point at SQLite: $(cat "$CONSOLE_PATH/.env")"
     rm -f "$CONSOLE_PATH/.env"
     unset -f systemctl
 
     # pg2sqlite into the existing default file: agreed, then declined
-    run_menu 3 $'postgres://u@h/db\n\ny'
+    run_menu 3 $'postgres://u@h/db\n\n\ny'
     [[ "$(migrations)" == *"-mode pg2sqlite -src postgres://u@h/db -dst $src -overwrite"* ]] \
         || fail "pg2sqlite after an agreed overwrite ran as: $(migrations)"
     grep -qx "$src" "$owned" || fail "pg2sqlite's new file was not handed to the service account"
-    run_menu 3 $'postgres://u@h/db\n\nn'
+    run_menu 3 $'postgres://u@h/db\n\n\nn'
     [ -z "$(migrations)" ] || fail "pg2sqlite ran although the overwrite was declined: $(migrations)"
 
     # rust2go into the existing file next to the source
@@ -456,7 +456,7 @@ FAKE_SERVER
     run_menu 1 $'\n\n'
     [[ "$(migrations)" == *"-mode rust2go -src $src -dst $dst" ]] \
         || fail "rust2go into a new file ran as: $(migrations)"
-    run_menu 1 $'\npostgres://u@h/db\n'
+    run_menu 1 $'\npostgres://u@h/db\n\n'
     [[ "$(migrations)" == *"-dst postgres://u@h/db" ]] || fail "rust2go to PostgreSQL ran as: $(migrations)"
     [ ! -s "$owned" ] || fail "a PostgreSQL destination was chowned: $(cat "$owned")"
 

@@ -3998,7 +3998,7 @@ choose_database_type() {
             if [ "${MENU_CHOICE:-1}" = 2 ]; then
                 local pg_uri=""
                 while [ -z "$pg_uri" ]; do
-                    read -rp "Connection URI (postgres://user:password@host:5432/database): " pg_uri || return 1
+                    pg_uri=$(read_postgres_address "Connection URI without the password (postgres://user@host:5432/database): ") || return 1
                     if ! is_postgres_url "$pg_uri"; then
                         print_warning "The URI starts with postgres:// or postgresql://"
                         pg_uri=""
@@ -4811,6 +4811,54 @@ generate_ssl_certificates() {
 env_file_value() {
     [ -f "$1" ] || return 0
     { grep -m1 "^$2=" "$1" 2>/dev/null || true; } | cut -d= -f2- | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'
+}
+
+# url_encode TEXT: TEXT with every byte other than letters, digits and
+# -._~ as %XX, for a password in a postgres:// address.
+url_encode() {
+    local LC_ALL=C text="$1" out="" c i
+    for ((i = 0; i < ${#text}; i++)); do
+        c="${text:i:1}"
+        case "$c" in
+            [A-Za-z0-9.~_-]) out+="$c" ;;
+            *) out+=$(printf '%%%02X' "'$c") ;;
+        esac
+    done
+    printf '%s\n' "$out"
+}
+
+# add_postgres_password ADDRESS: a postgres:// ADDRESS that names a user
+# but no password gets the password, asked for with hidden input and put
+# in URL-encoded; an empty answer leaves it without one (trust or peer
+# sign-in). An address that has a password, or names no user, stays.
+add_postgres_password() {
+    local address="$1" scheme rest userinfo password
+    is_postgres_url "$address" || { printf '%s\n' "$address"; return 0; }
+    scheme="${address%%://*}://"
+    rest="${address#*://}"
+    case "$rest" in
+        *@*) ;;
+        *) printf '%s\n' "$address"; return 0 ;;
+    esac
+    userinfo="${rest%%@*}"
+    case "$userinfo" in
+        */*|"") printf '%s\n' "$address"; return 0 ;;
+        *:*) printf '%s\n' "$address"; return 0 ;;
+    esac
+    read -rsp "Password of the PostgreSQL user $userinfo (not shown): " password >&2 || password=""
+    echo >&2
+    [ -n "$password" ] || { printf '%s\n' "$address"; return 0; }
+    printf '%s%s:%s@%s\n' "$scheme" "$userinfo" "$(url_encode "$password")" "${rest#*@}"
+}
+
+# read_postgres_address PROMPT: a postgres:// address asked for without
+# its password, which add_postgres_password then asks for hidden, so the
+# password never shows on the screen.
+read_postgres_address() {
+    local address=""
+    read -rp "$1" address >&2 || return 1
+    [ -n "$address" ] || { printf '\n'; return 0; }
+    add_postgres_password "$address"
 }
 
 # is_postgres_url ADDRESS: true for a postgres:// or postgresql:// address.
@@ -8213,7 +8261,8 @@ do_migrate_database() {
                 return
             fi
 
-            read -p "Destination (SQLite path or postgres:// URI) [new file next to source]: " dst_db
+            read -p "Destination (SQLite path, or postgres:// URI without the password) [new file next to source]: " dst_db
+            dst_db=$(add_postgres_password "$dst_db")
             dst_db="${dst_db:-$(dirname "$src_db")/neodesk.sqlite3}"
             if ! migrate_dst_overwrite "$dst_db"; then
                 press_enter
@@ -8247,7 +8296,7 @@ do_migrate_database() {
                 return
             fi
 
-            read -p "PostgreSQL connection URI (postgres://user:pass@host:5432/dbname): " pg_uri
+            pg_uri=$(read_postgres_address "PostgreSQL connection URI without the password (postgres://user@host:5432/dbname): ")
             if [ -z "$pg_uri" ]; then
                 print_error "PostgreSQL URI is required"
                 press_enter
@@ -8285,7 +8334,7 @@ do_migrate_database() {
         3)
             # PostgreSQL → SQLite
             echo ""
-            read -p "PostgreSQL connection URI (postgres://user:pass@host:5432/dbname): " pg_uri
+            pg_uri=$(read_postgres_address "PostgreSQL connection URI without the password (postgres://user@host:5432/dbname): ")
             if [ -z "$pg_uri" ]; then
                 print_error "PostgreSQL URI is required"
                 press_enter
