@@ -10,6 +10,7 @@
  *   Cancel:   FileAction.cancel
  */
 import { formatBytes } from '#lib/i18n/format.ts';
+import { tf } from '#lib/i18n/i18n.svelte.ts';
 import { RDCompress } from './compress.ts';
 import { LocalFiles } from './local-files.ts';
 import { debugLog } from './log.ts';
@@ -1016,7 +1017,11 @@ export class RDFileTransfer {
 		if (size > REMOTE_TO_REMOTE_MAX_BYTES) {
 			return Promise.reject(
 				new Error(
-					`Remote-to-remote browser transfer is limited to ${formatBytes(REMOTE_TO_REMOTE_MAX_BYTES)} per file`
+					tf(
+						'remote.file_remote_to_remote_too_large',
+						'A transfer from one remote computer to another passes files up to {size} through the browser.',
+						{ size: formatBytes(REMOTE_TO_REMOTE_MAX_BYTES) }
+					)
 				)
 			);
 		}

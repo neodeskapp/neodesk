@@ -9,6 +9,7 @@
  */
 
 import { formatBytes } from '#lib/i18n/format.ts';
+import { tf } from '#lib/i18n/i18n.svelte.ts';
 
 export interface ZipEntry {
 	/** Path inside the archive with / between parts; a folder ends with / */
@@ -21,6 +22,12 @@ export interface ZipEntry {
 
 const MAX_SIZE = 0xffffffff;
 const MAX_ENTRIES = 0xffff;
+
+/** The refusal of an archive over the ZIP format's limit, with the limit from MAX_SIZE */
+const tooLarge = () =>
+	tf('remote.zip_too_large', 'The folder is too large for one ZIP archive (at most {size}).', {
+		size: formatBytes(MAX_SIZE)
+	});
 
 let crcTable: Uint32Array | null = null;
 
@@ -113,12 +120,10 @@ export async function buildZip(entries: ZipEntry[]): Promise<Blob> {
 		parts.push(local, data);
 		central.push(dir);
 		offset += local.length + size;
-		if (offset > MAX_SIZE)
-			throw new Error(`The folder is too large for one ZIP archive (${formatBytes(MAX_SIZE)})`);
+		if (offset > MAX_SIZE) throw new Error(tooLarge());
 	}
 	const centralSize = central.reduce((n, c) => n + c.length, 0);
-	if (offset + centralSize > MAX_SIZE)
-		throw new Error(`The folder is too large for one ZIP archive (${formatBytes(MAX_SIZE)})`);
+	if (offset + centralSize > MAX_SIZE) throw new Error(tooLarge());
 	const end = new Uint8Array(22);
 	const ev = new DataView(end.buffer);
 	ev.setUint32(0, 0x06054b50, true);

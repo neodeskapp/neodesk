@@ -331,3 +331,20 @@ describe('a folder the device refuses', () => {
 		expect(t.named('file_transfer_error')).toEqual([expect.objectContaining({ id: 7, error: 'Disk full' })]);
 	});
 });
+
+describe('the remote-to-remote limit', () => {
+	test("is refused in the console language, with the limit in the reader's format", async () => {
+		const { setStrings } = await import('../../../src/lib/i18n/i18n.svelte.ts');
+		const { setFormatPrefs } = await import('../../../src/lib/i18n/prefs.svelte.ts');
+		setStrings('de', 'ltr', {
+			remote: { file_remote_to_remote_too_large: 'Höchstens {size} je Datei.' }
+		});
+		setFormatPrefs({ formats: 'de-DE' });
+		const ft = new RDFileTransfer({ proto: new RDProtocol(), sendMessage: () => {}, emit: () => {} });
+		await expect(ft.downloadFileToBlob('/big.iso', { size: 300_000_000 } as never)).rejects.toThrow(
+			'Höchstens 256 MB je Datei.'
+		);
+		setFormatPrefs({ formats: 'auto' });
+		setStrings('en', 'ltr', {});
+	});
+});
