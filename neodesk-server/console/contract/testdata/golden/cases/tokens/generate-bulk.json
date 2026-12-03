@@ -5,7 +5,7 @@
   "path": "/api/panel/tokens/generate-bulk",
   "body": {
    "count": 2,
-   "expires_in": 600,
+   "expires_in_seconds": 600,
    "max_uses": 1,
    "name_prefix": "contract-bulk"
   }

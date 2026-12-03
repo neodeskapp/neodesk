@@ -47,7 +47,7 @@
     "kind": "json",
     "json": {
      "device_id": "900100001",
-     "expires_in": 60,
+     "expires_in_seconds": 60,
      "success": true,
      "token": "<volatile>"
     }

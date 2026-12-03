@@ -40,7 +40,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "A rollout token needs expires_in, in seconds, from 1 to 31536000 (a year)",
+     "error": "A rollout token needs expires_in_seconds from 1 to 31536000 (a year)",
      "success": false
     }
    }
