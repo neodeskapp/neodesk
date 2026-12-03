@@ -7955,9 +7955,12 @@
             ]
            }
           },
-          "size": {
-           "type": "string",
-           "description": "The size as text, like 12.3 MB, or - when unknown"
+          "size_bytes": {
+           "type": [
+            "integer",
+            "null"
+           ],
+           "description": "The size of the database in bytes, null when unknown"
           },
           "last_backup": {
            "type": "string",
@@ -7968,7 +7971,7 @@
          "required": [
           "type",
           "tables",
-          "size"
+          "size_bytes"
          ]
         }
        }
@@ -94441,13 +94444,13 @@
                "null"
               ]
              },
-             "net_rx_bps": {
+             "received_bps": {
               "type": "number",
-              "description": "Only when the device sent it"
+              "description": "Bits per second the device received, left out when it sent none"
              },
-             "net_tx_bps": {
+             "transmitted_bps": {
               "type": "number",
-              "description": "Only when the device sent it"
+              "description": "Bits per second the device sent, left out when it sent none"
              },
              "created_at": {
               "type": "string",
