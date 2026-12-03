@@ -7682,7 +7682,8 @@
     "files_roots_loading": "Memuat folder…",
     "files_roots_none": "Konsol tidak melaporkan folder apa pun. Konsol mulai di /.",
     "files_roots_error": "Daftar folder tidak dapat dimuat. Daftar file mulai di /.",
-    "files_super_admin_only": "Hanya super admin yang dapat membuka file di sini, karena folder ini berisi kunci dan rahasia server."
+    "files_super_admin_only": "Hanya super admin yang dapat membuka file di sini, karena folder ini berisi kunci dan rahasia server.",
+    "term_clipboard": "Ctrl+C menyalin teks yang dipilih dan jika tidak ada, menghentikan perintah yang berjalan; Ctrl+Shift+C selalu menyalin, Ctrl+V menempel."
   },
   "download": {
     "title": "Unduh NeoDesk",

@@ -7682,7 +7682,8 @@
     "files_roots_loading": "Ladataan kansioita…",
     "files_roots_none": "Konsoli ei ilmoittanut kansioita. Se aloittaa kansiosta /.",
     "files_roots_error": "Kansioluetteloa ei voitu ladata. Tiedostoluettelo alkaa kansiosta /.",
-    "files_super_admin_only": "Vain pääkäyttäjä voi avata tiedostoja täällä, koska nämä kansiot sisältävät palvelimen avaimet ja salaisuudet."
+    "files_super_admin_only": "Vain pääkäyttäjä voi avata tiedostoja täällä, koska nämä kansiot sisältävät palvelimen avaimet ja salaisuudet.",
+    "term_clipboard": "Ctrl+C kopioi valitun tekstin ja muuten pysäyttää käynnissä olevan komennon; Ctrl+Vaihto+C kopioi aina, Ctrl+V liittää."
   },
   "download": {
     "title": "Lataa NeoDesk",

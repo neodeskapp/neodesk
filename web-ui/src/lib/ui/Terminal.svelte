@@ -16,6 +16,10 @@
   doesn't leave the box, so a sheet stays open while an editor in the shell
   uses it.
 
+  Copy and paste: Ctrl+C copies when text is selected and sends the
+  interrupt otherwise, Ctrl+Shift+C always copies, Ctrl+V and Ctrl+Shift+V
+  paste; the hint says so.
+
   Exported: reconnect(), disconnect(), clear(), focus().
 -->
 <script lang="ts">
@@ -172,6 +176,28 @@
 		term?.focus();
 	}
 
+	/**
+	 * Ctrl+C copies when text is selected and is the interrupt otherwise;
+	 * Ctrl+Shift+C always copies; Ctrl+V and Ctrl+Shift+V paste. The letter
+	 * comes from the key's place (code) when the layout types another one.
+	 */
+	function clipboardKey(e: KeyboardEvent, selected: boolean): 'copy' | 'paste' | null {
+		if (!e.ctrlKey || e.altKey || e.metaKey) return null;
+		const letter = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.replace(/^Key/, '').toLowerCase();
+		if (letter === 'c' && (e.shiftKey || selected)) return 'copy';
+		if (letter === 'v') return 'paste';
+		return null;
+	}
+
+	/** Without the clipboard API (plain HTTP) the browser's copy event, which
+	 * xterm fills with the selection, does it */
+	function copy(e: KeyboardEvent, text: string) {
+		const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+		if (!clipboard?.writeText) return;
+		e.preventDefault();
+		if (text) void clipboard.writeText(text).catch(() => {});
+	}
+
 	onMount(() => {
 		const el = host;
 		if (!el) return;
@@ -217,6 +243,15 @@
 			let escape = false;
 			t.attachCustomKeyEventHandler((e) => {
 				if (e.type !== 'keydown') return true;
+				const clip = clipboardKey(e, t.hasSelection());
+				if (clip === 'copy') {
+					copy(e, t.getSelection());
+					// The next Ctrl+C is the interrupt again
+					if (!e.shiftKey) t.clearSelection();
+					return false;
+				}
+				// The browser's paste event, which xterm reads, instead of ^V
+				if (clip === 'paste') return false;
 				if (e.key === 'Escape' && e.shiftKey) return false;
 				if (e.key === 'Tab' && escape) {
 					escape = false;
@@ -285,6 +320,10 @@
 				'server_mgmt.term_keyboard',
 				'Inside the terminal, Tab goes to the shell; press Esc and then Tab to move on.'
 			)}
+		{tf(
+			'server_mgmt.term_clipboard',
+			'Ctrl+C copies selected text and otherwise stops the running command; Ctrl+Shift+C always copies, Ctrl+V pastes.'
+		)}
 	</p>
 </div>
 

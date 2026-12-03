@@ -7676,7 +7676,8 @@
     "files_roots_loading": "Ordner werden geladen…",
     "files_roots_none": "Die Konsole hat keine Ordner gemeldet. Sie beginnt in /.",
     "files_roots_error": "Die Liste der Ordner konnte nicht geladen werden. Die Dateiliste beginnt in /.",
-    "files_super_admin_only": "Nur ein Super-Admin kann hier Dateien öffnen, weil diese Ordner die Schlüssel und Geheimnisse des Servers enthalten."
+    "files_super_admin_only": "Nur ein Super-Admin kann hier Dateien öffnen, weil diese Ordner die Schlüssel und Geheimnisse des Servers enthalten.",
+    "term_clipboard": "Strg+C kopiert markierten Text und hält sonst den laufenden Befehl an; Strg+Umschalt+C kopiert immer, Strg+V fügt ein."
   },
   "download": {
     "title": "NeoDesk herunterladen",

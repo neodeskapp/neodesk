@@ -7676,7 +7676,8 @@
     "files_roots_loading": "Mappen laden…",
     "files_roots_none": "De console heeft geen mappen doorgegeven. Hij begint in /.",
     "files_roots_error": "De lijst met mappen kon niet worden geladen. De bestandslijst begint in /.",
-    "files_super_admin_only": "Alleen een superbeheerder kan hier bestanden openen, omdat deze mappen de sleutels en geheimen van de server bevatten."
+    "files_super_admin_only": "Alleen een superbeheerder kan hier bestanden openen, omdat deze mappen de sleutels en geheimen van de server bevatten.",
+    "term_clipboard": "Ctrl+C kopieert geselecteerde tekst en stopt anders de lopende opdracht; Ctrl+Shift+C kopieert altijd, Ctrl+V plakt."
   },
   "download": {
     "title": "NeoDesk downloaden",

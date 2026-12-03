@@ -7682,7 +7682,8 @@
     "files_roots_loading": "Indlæser mapper…",
     "files_roots_none": "Konsollen har ikke angivet nogen mapper. Den starter i /.",
     "files_roots_error": "Listen over mapper kunne ikke indlæses. Fillisten starter i /.",
-    "files_super_admin_only": "Kun en superadministrator kan åbne filer her, fordi disse mapper indeholder serverens nøgler og hemmeligheder."
+    "files_super_admin_only": "Kun en superadministrator kan åbne filer her, fordi disse mapper indeholder serverens nøgler og hemmeligheder.",
+    "term_clipboard": "Ctrl+C kopierer markeret tekst og stopper ellers den kørende kommando; Ctrl+Shift+C kopierer altid, Ctrl+V indsætter."
   },
   "download": {
     "title": "Hent NeoDesk",

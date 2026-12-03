@@ -7676,7 +7676,8 @@
     "files_roots_loading": "正在加载文件夹…",
     "files_roots_none": "控制台没有报告任何文件夹，将从 / 开始。",
     "files_roots_error": "无法加载文件夹列表。文件列表从 / 开始。",
-    "files_super_admin_only": "只有超级管理员可以在此打开文件，因为这些文件夹存放着服务器的密钥和机密。"
+    "files_super_admin_only": "只有超级管理员可以在此打开文件，因为这些文件夹存放着服务器的密钥和机密。",
+    "term_clipboard": "Ctrl+C 复制选中的文本，未选中时中止正在运行的命令；Ctrl+Shift+C 总是复制，Ctrl+V 粘贴。"
   },
   "download": {
     "title": "下载 NeoDesk",

@@ -14,6 +14,7 @@ const xt = vi.hoisted(() => ({
 		emitData: (d: string) => void;
 		emitResize: (cols: number, rows: number) => void;
 		keyHandler: KeyHandler | null;
+		selection: string;
 		textarea: HTMLTextAreaElement;
 		disposed: boolean;
 	}[],
@@ -28,6 +29,7 @@ vi.mock('@xterm/xterm', () => {
 		options: Record<string, unknown>;
 		written: string[] = [];
 		keyHandler: KeyHandler | null = null;
+		selection = '';
 		textarea = document.createElement('textarea');
 		disposed = false;
 		private dataCb: ((d: string) => void) | null = null;
@@ -71,6 +73,15 @@ vi.mock('@xterm/xterm', () => {
 		}
 		attachCustomKeyEventHandler(h: KeyHandler) {
 			this.keyHandler = h;
+		}
+		hasSelection() {
+			return this.selection !== '';
+		}
+		getSelection() {
+			return this.selection;
+		}
+		clearSelection() {
+			this.selection = '';
 		}
 		dispose() {
 			this.disposed = true;
@@ -279,6 +290,59 @@ describe('Terminal', () => {
 			'id',
 			screen.getByRole('region', { name: 'Shell' }).getAttribute('aria-describedby')
 		);
+	});
+
+	test('copy and paste: Ctrl+C copies a selection and interrupts without one, Ctrl+Shift+C copies, Ctrl+V pastes', async () => {
+		const { socket } = await openShell();
+		socket.accept();
+		// After openShell: user-event puts its own clipboard in place
+		const writeText = vi.fn((_text: string) => Promise.resolve());
+		vi.spyOn(navigator.clipboard, 'writeText').mockImplementation(writeText);
+		const handler = term().keyHandler!;
+		const key = (k: string, mods: KeyboardEventInit = {}) =>
+			new KeyboardEvent('keydown', { key: k, code: `Key${k.toUpperCase()}`, cancelable: true, ...mods });
+
+		// Nothing selected: Ctrl+C is the interrupt and goes to the shell
+		expect(handler(key('c', { ctrlKey: true }))).toBe(true);
+		expect(writeText).not.toHaveBeenCalled();
+
+		// Selected: Ctrl+C copies, keeps ^C from the shell and drops the selection
+		term().selection = 'CLIP-42';
+		const copy = key('c', { ctrlKey: true });
+		expect(handler(copy)).toBe(false);
+		expect(copy.defaultPrevented).toBe(true);
+		expect(writeText).toHaveBeenLastCalledWith('CLIP-42');
+		expect(term().selection).toBe('');
+		// So the next Ctrl+C interrupts again
+		expect(handler(key('c', { ctrlKey: true }))).toBe(true);
+
+		// Ctrl+Shift+C copies and never reaches the shell
+		term().selection = 'two';
+		expect(handler(key('C', { ctrlKey: true, shiftKey: true }))).toBe(false);
+		expect(writeText).toHaveBeenLastCalledWith('two');
+		expect(term().selection).toBe('two');
+		// Also with nothing selected: no ^C, nothing copied
+		term().selection = '';
+		expect(handler(key('C', { ctrlKey: true, shiftKey: true }))).toBe(false);
+		expect(writeText).toHaveBeenCalledTimes(2);
+
+		// Ctrl+V and Ctrl+Shift+V leave the key to the browser, whose paste
+		// event xterm reads, instead of sending ^V
+		const paste = key('v', { ctrlKey: true });
+		expect(handler(paste)).toBe(false);
+		expect(paste.defaultPrevented).toBe(false);
+		expect(handler(key('V', { ctrlKey: true, shiftKey: true }))).toBe(false);
+
+		// A layout whose C key types another letter still copies
+		term().selection = 'kyrillisch';
+		expect(handler(new KeyboardEvent('keydown', { key: 'с', code: 'KeyC', ctrlKey: true }))).toBe(false);
+		expect(writeText).toHaveBeenLastCalledWith('kyrillisch');
+
+		// Other Ctrl keys and keyups are the shell's
+		expect(handler(key('d', { ctrlKey: true }))).toBe(true);
+		term().selection = 'x';
+		expect(handler(new KeyboardEvent('keyup', { key: 'c', code: 'KeyC', ctrlKey: true }))).toBe(true);
+		expect(screen.getByText(/Ctrl\+Shift\+C always copies/)).toBeInTheDocument();
 	});
 });
 
