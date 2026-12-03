@@ -1,6 +1,7 @@
 /**
  * RustDesk-style centered file transfer modal for Web Remote.
  */
+import { formatBytes, formatPercent } from '#lib/i18n/format.ts';
 import { RDDesktopDnd } from './desktop-dnd.ts';
 import { RDFileTransfer } from './filetransfer.ts';
 import { LocalFiles, type LocalEntry, type LocalWalk, type NativeUploadFile } from './local-files.ts';
@@ -124,7 +125,7 @@ function escapeHtml(s: unknown): string {
 }
 
 function formatSize(bytes: number): string {
-	return RDFileTransfer.formatSize(bytes);
+	return formatBytes(bytes);
 }
 
 /** A field of a caught value (undefined when it has none) */
@@ -1280,7 +1281,7 @@ export class FileTransferModal {
 		}
 		let progress: string;
 		if (meta.total > 0) {
-			progress = (meta.percent || 0) + '% · ' + formatSize(meta.transferred) + ' / ' + formatSize(meta.total);
+			progress = `${formatPercent(meta.percent || 0)}, ${formatSize(meta.transferred)} / ${formatSize(meta.total)}`;
 		} else {
 			progress = t('remote.file_status_transferring', 'Transferring…');
 		}
