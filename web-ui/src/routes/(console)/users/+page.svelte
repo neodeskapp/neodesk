@@ -81,6 +81,7 @@
 		DESCRIBED_ROLES,
 		eachLimited,
 		groupNote,
+		providerLabelKey,
 		providerOf,
 		roleLabel as labelOfRole,
 		roleOrder,
@@ -178,7 +179,7 @@
 
 	const roleLabel = (role: string): string => labelOfRole(role, t);
 	function providerLabel(provider: string): string {
-		const key = `users.provider_${provider}`;
+		const key = providerLabelKey(provider);
 		const text = t(key);
 		return text === key ? provider : text;
 	}
