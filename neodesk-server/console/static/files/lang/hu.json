@@ -8411,8 +8411,6 @@
     "sync_importing": "A legújabb kiadás letöltése és ellenőrzése…",
     "sync_imported": "{{tag}} importálva.",
     "sync_empty": "Még nincs. A letöltési oldal üres marad, amíg nem importál egy kiadást.",
-    "sync_verified": "aláírás ellenőrizve",
-    "sync_artifacts": "{{count}} telepítő",
     "steps_title": "A Companion beállítása",
     "step1": "Importálja a legújabb kiadást ezen az oldalon, vagy töltse le a Companiont a GitHubról.",
     "step2": "Telepítse a Companiont a másik személy számítógépére, és adja meg ennek a szervernek a címét.",
@@ -8422,7 +8420,6 @@
     "branding_body": "A Companion induláskor a kliensalkalmazás arculatából tölti be ezeket, így egy változtatáshoz nem kell új telepítő.",
     "page_description": "A NeoDesk Companion a kis alkalmazás azoknak, akiknek Ön segít. Távoli segítséget fogad, más eszközökhöz nem tud csatlakozni.",
     "release_label": "Importált kiadás",
-    "imported_on": "importálva: {{date}}",
     "sync_no_permission": "Az importáláshoz a regisztrációk kezelésére vonatkozó jogosultság kell. Kérje egy rendszergazdától.",
     "portal_hint": "A nyilvános oldal, ahonnan a felhasználók letöltik a Companiont. Ossza meg velük a címét.",
     "branding_title": "Név, logó és színek",
@@ -8490,7 +8487,11 @@
     "rollout_result_pending": "Frissítés függőben",
     "rollout_result_rollback_pending": "Visszaállítás függőben",
     "rollout_result_ahead": "Újabb a rögzítettnél",
-    "rollout_result_failed": "A frissítés sikertelen"
+    "rollout_result_failed": "A frissítés sikertelen",
+    "release_facts": "importálva: {date}, {count} telepítő, aláírás ellenőrizve",
+    "release_facts_undated": "{count} telepítő, aláírás ellenőrizve",
+    "auto_check_line": "{date}, {result}",
+    "auto_import_line": "{version}, {date}"
   },
   "pairing": {
     "title": "Párosítási kód",

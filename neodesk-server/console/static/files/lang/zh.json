@@ -8405,8 +8405,6 @@
     "sync_importing": "正在下载并检查最新发行版…",
     "sync_imported": "已导入 {{tag}}。",
     "sync_empty": "还没有。导入发行版之前，下载页面是空的。",
-    "sync_verified": "签名已检查",
-    "sync_artifacts": "{{count}} 个安装程序",
     "steps_title": "设置 Companion",
     "step1": "在此页面导入最新发行版，或从 GitHub 下载 Companion。",
     "step2": "在对方的电脑上安装 Companion，并输入本服务器的地址。",
@@ -8416,7 +8414,6 @@
     "branding_body": "Companion 在启动时从客户端应用品牌中加载这些内容，因此修改后不需要新的安装程序。",
     "page_description": "NeoDesk Companion 是给受您帮助的人使用的小型应用。它只接受远程协助，无法连接其他设备。",
     "release_label": "已导入的发行版",
-    "imported_on": "导入于 {{date}}",
     "sync_no_permission": "导入需要管理注册的权限。请联系管理员。",
     "portal_hint": "用户下载 Companion 的公开页面。把它的地址分享给他们。",
     "branding_title": "名称、徽标和颜色",
@@ -8484,7 +8481,11 @@
     "rollout_result_pending": "更新待处理",
     "rollout_result_rollback_pending": "回滚待处理",
     "rollout_result_ahead": "比固定版本新",
-    "rollout_result_failed": "更新失败"
+    "rollout_result_failed": "更新失败",
+    "release_facts": "导入于 {date}，{count} 个安装程序，签名已检查",
+    "release_facts_undated": "{count} 个安装程序，签名已检查",
+    "auto_check_line": "{date}，{result}",
+    "auto_import_line": "{version}，{date}"
   },
   "pairing": {
     "title": "配对码",

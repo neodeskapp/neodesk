@@ -8411,8 +8411,6 @@
     "sync_importing": "Laster ned og sjekker den nyeste utgivelsen…",
     "sync_imported": "{{tag}} er importert.",
     "sync_empty": "Ingen ennå. Nedlastingssiden er tom til du importerer en utgivelse.",
-    "sync_verified": "signatur sjekket",
-    "sync_artifacts": "{{count}} installasjonsprogrammer",
     "steps_title": "Sett opp Companion",
     "step1": "Importer den nyeste utgivelsen på denne siden, eller last ned Companion fra GitHub.",
     "step2": "Installer Companion på den andres datamaskin og skriv inn adressen til denne serveren.",
@@ -8422,7 +8420,6 @@
     "branding_body": "Companion henter dem fra merkevaren for klientappen når den starter, så en endring krever ikke et nytt installasjonsprogram.",
     "page_description": "NeoDesk Companion er den lille appen for dem du hjelper. Den tar imot fjernhjelp og kan ikke koble til andre enheter.",
     "release_label": "Importert utgivelse",
-    "imported_on": "importert {{date}}",
     "sync_no_permission": "For å importere trenger du tillatelse til å administrere registreringer. Spør en administrator.",
     "portal_hint": "Den offentlige siden der brukerne dine laster ned Companion. Del adressen med dem.",
     "branding_title": "Navn, logo og farger",
@@ -8490,7 +8487,11 @@
     "rollout_result_pending": "Oppdatering venter",
     "rollout_result_rollback_pending": "Tilbakerulling venter",
     "rollout_result_ahead": "Nyere enn låst",
-    "rollout_result_failed": "Oppdateringen mislyktes"
+    "rollout_result_failed": "Oppdateringen mislyktes",
+    "release_facts": "importert {date}, {count} installasjonsprogrammer, signatur sjekket",
+    "release_facts_undated": "{count} installasjonsprogrammer, signatur sjekket",
+    "auto_check_line": "{date}, {result}",
+    "auto_import_line": "{version}, {date}"
   },
   "pairing": {
     "title": "Sammenkoblingskode",

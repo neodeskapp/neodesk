@@ -8453,8 +8453,6 @@
     "sync_importing": "Stahuje se a kontroluje nejnovější vydání…",
     "sync_imported": "{{tag}} importováno.",
     "sync_empty": "Zatím žádné. Stránka pro stažení zůstane prázdná, dokud neimportujete vydání.",
-    "sync_verified": "podpis zkontrolován",
-    "sync_artifacts": "instalátory: {{count}}",
     "steps_title": "Nastavení aplikace Companion",
     "step1": "Importujte nejnovější vydání na této stránce, nebo stáhněte aplikaci Companion z GitHubu.",
     "step2": "Nainstalujte aplikaci Companion na počítač druhé osoby a zadejte adresu tohoto serveru.",
@@ -8464,7 +8462,6 @@
     "branding_body": "Aplikace Companion je při spuštění načte ze vzhledu klientské aplikace, takže změna nevyžaduje nový instalátor.",
     "page_description": "NeoDesk Companion je malá aplikace pro lidi, kterým pomáháte. Přijímá vzdálenou podporu a nemůže se připojit k jiným zařízením.",
     "release_label": "Importované vydání",
-    "imported_on": "importováno {{date}}",
     "sync_no_permission": "K importu potřebujete oprávnění ke správě registrací. Požádejte administrátora.",
     "portal_hint": "Veřejná stránka, ze které si uživatelé stahují aplikaci Companion. Pošlete jim její adresu.",
     "branding_title": "Název, logo a barvy",
@@ -8532,7 +8529,11 @@
     "rollout_result_pending": "Aktualizace čeká",
     "rollout_result_rollback_pending": "Návrat čeká",
     "rollout_result_ahead": "Novější než připnutá",
-    "rollout_result_failed": "Aktualizace selhala"
+    "rollout_result_failed": "Aktualizace selhala",
+    "release_facts": "importováno {date}, instalátory: {count}, podpis zkontrolován",
+    "release_facts_undated": "instalátory: {count}, podpis zkontrolován",
+    "auto_check_line": "{date}, {result}",
+    "auto_import_line": "{version}, {date}"
   },
   "pairing": {
     "title": "Párovací kód",

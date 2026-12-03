@@ -8409,8 +8409,6 @@
     "sync_importing": "正在下載並檢查最新發行版…",
     "sync_imported": "已匯入 {{tag}}。",
     "sync_empty": "還沒有。匯入發行版之前，下載頁面會是空的。",
-    "sync_verified": "簽章已檢查",
-    "sync_artifacts": "{{count}} 個安裝程式",
     "steps_title": "設定 Companion",
     "step1": "在此頁面匯入最新發行版，或從 GitHub 下載 Companion。",
     "step2": "在對方的電腦上安裝 Companion，並輸入本伺服器的位址。",
@@ -8420,7 +8418,6 @@
     "branding_body": "Companion 在啟動時會從用戶端 App 品牌載入這些內容，因此修改後不需要新的安裝程式。",
     "page_description": "NeoDesk Companion 是給受您協助的人使用的小型 App。它只接受遠端協助，無法連線到其他裝置。",
     "release_label": "已匯入的發行版",
-    "imported_on": "匯入於 {{date}}",
     "sync_no_permission": "匯入需要管理註冊的權限。請洽詢管理員。",
     "portal_hint": "使用者下載 Companion 的公開頁面。把它的位址分享給他們。",
     "branding_title": "名稱、標誌和顏色",
@@ -8488,7 +8485,11 @@
     "rollout_result_pending": "更新待處理",
     "rollout_result_rollback_pending": "回復待處理",
     "rollout_result_ahead": "比固定版本新",
-    "rollout_result_failed": "更新失敗"
+    "rollout_result_failed": "更新失敗",
+    "release_facts": "匯入於 {date}，{count} 個安裝程式，簽章已檢查",
+    "release_facts_undated": "{count} 個安裝程式，簽章已檢查",
+    "auto_check_line": "{date}，{result}",
+    "auto_import_line": "{version}，{date}"
   },
   "pairing": {
     "title": "配對碼",

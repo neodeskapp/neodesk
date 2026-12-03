@@ -8411,8 +8411,6 @@
     "sync_importing": "กำลังดาวน์โหลดและตรวจสอบรุ่นล่าสุด…",
     "sync_imported": "นำเข้า {{tag}} แล้ว",
     "sync_empty": "ยังไม่มี หน้าดาวน์โหลดจะว่างจนกว่าคุณจะนำเข้ารุ่น",
-    "sync_verified": "ตรวจสอบลายเซ็นแล้ว",
-    "sync_artifacts": "ตัวติดตั้ง {{count}} รายการ",
     "steps_title": "ตั้งค่า Companion",
     "step1": "นำเข้ารุ่นล่าสุดในหน้านี้ หรือดาวน์โหลด Companion จาก GitHub",
     "step2": "ติดตั้ง Companion บนคอมพิวเตอร์ของอีกฝ่าย แล้วกรอกที่อยู่ของเซิร์ฟเวอร์นี้",
@@ -8422,7 +8420,6 @@
     "branding_body": "Companion โหลดข้อมูลเหล่านี้จากแบรนด์ของแอปไคลเอนต์ตอนเริ่มทำงาน จึงไม่ต้องใช้ตัวติดตั้งใหม่เมื่อมีการเปลี่ยนแปลง",
     "page_description": "NeoDesk Companion คือแอปขนาดเล็กสำหรับคนที่คุณให้ความช่วยเหลือ รับการช่วยเหลือระยะไกลได้ แต่เชื่อมต่อไปยังอุปกรณ์อื่นไม่ได้",
     "release_label": "รุ่นที่นำเข้าแล้ว",
-    "imported_on": "นำเข้าเมื่อ {{date}}",
     "sync_no_permission": "การนำเข้าต้องใช้สิทธิ์จัดการการลงทะเบียน โปรดติดต่อผู้ดูแลระบบ",
     "portal_hint": "หน้าสาธารณะที่ผู้ใช้ดาวน์โหลด Companion แชร์ที่อยู่ของหน้านี้ให้พวกเขา",
     "branding_title": "ชื่อ โลโก้ และสี",
@@ -8490,7 +8487,11 @@
     "rollout_result_pending": "รอการอัปเดต",
     "rollout_result_rollback_pending": "รอการย้อนกลับ",
     "rollout_result_ahead": "ใหม่กว่ารุ่นที่ตรึงไว้",
-    "rollout_result_failed": "อัปเดตไม่สำเร็จ"
+    "rollout_result_failed": "อัปเดตไม่สำเร็จ",
+    "release_facts": "นำเข้าเมื่อ {date}, ตัวติดตั้ง {count} รายการ, ตรวจสอบลายเซ็นแล้ว",
+    "release_facts_undated": "ตัวติดตั้ง {count} รายการ, ตรวจสอบลายเซ็นแล้ว",
+    "auto_check_line": "{date}, {result}",
+    "auto_import_line": "{version}, {date}"
   },
   "pairing": {
     "title": "รหัสจับคู่",

@@ -8411,8 +8411,6 @@
     "sync_importing": "Đang tải và kiểm tra bản phát hành mới nhất…",
     "sync_imported": "Đã nhập {{tag}}.",
     "sync_empty": "Chưa có. Trang tải xuống sẽ trống cho đến khi bạn nhập một bản phát hành.",
-    "sync_verified": "đã kiểm tra chữ ký",
-    "sync_artifacts": "{{count}} bộ cài đặt",
     "steps_title": "Thiết lập Companion",
     "step1": "Nhập bản phát hành mới nhất trên trang này, hoặc tải Companion từ GitHub.",
     "step2": "Cài Companion trên máy tính của người kia và nhập địa chỉ của máy chủ này.",
@@ -8422,7 +8420,6 @@
     "branding_body": "Companion tải các thông tin này từ Thương hiệu ứng dụng khách khi khởi động, nên khi thay đổi không cần bộ cài đặt mới.",
     "page_description": "NeoDesk Companion là ứng dụng nhỏ cho những người bạn hỗ trợ. Ứng dụng nhận hỗ trợ từ xa và không thể kết nối tới thiết bị khác.",
     "release_label": "Bản phát hành đã nhập",
-    "imported_on": "đã nhập {{date}}",
     "sync_no_permission": "Cần quyền quản lý đăng ký để nhập. Hãy hỏi quản trị viên.",
     "portal_hint": "Trang công khai nơi người dùng tải Companion. Hãy chia sẻ địa chỉ này cho họ.",
     "branding_title": "Tên, logo và màu sắc",
@@ -8490,7 +8487,11 @@
     "rollout_result_pending": "Đang chờ cập nhật",
     "rollout_result_rollback_pending": "Đang chờ hạ cấp",
     "rollout_result_ahead": "Mới hơn bản đã ghim",
-    "rollout_result_failed": "Cập nhật thất bại"
+    "rollout_result_failed": "Cập nhật thất bại",
+    "release_facts": "đã nhập {date}, {count} bộ cài đặt, đã kiểm tra chữ ký",
+    "release_facts_undated": "{count} bộ cài đặt, đã kiểm tra chữ ký",
+    "auto_check_line": "{date}, {result}",
+    "auto_import_line": "{version}, {date}"
   },
   "pairing": {
     "title": "Mã ghép nối",

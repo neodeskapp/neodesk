@@ -8411,8 +8411,6 @@
     "sync_importing": "Ladataan ja tarkistetaan uusinta julkaisua…",
     "sync_imported": "{{tag}} tuotu.",
     "sync_empty": "Ei vielä yhtään. Lataussivu on tyhjä, kunnes tuot julkaisun.",
-    "sync_verified": "allekirjoitus tarkistettu",
-    "sync_artifacts": "asennusohjelmia: {{count}}",
     "steps_title": "Ota Companion käyttöön",
     "step1": "Tuo uusin julkaisu tällä sivulla tai lataa Companion GitHubista.",
     "step2": "Asenna Companion toisen henkilön tietokoneeseen ja syötä tämän palvelimen osoite.",
@@ -8422,7 +8420,6 @@
     "branding_body": "Companion hakee ne käynnistyessään asiakassovelluksen brändäyksestä, joten muutos ei vaadi uutta asennusohjelmaa.",
     "page_description": "NeoDesk Companion on pieni sovellus ihmisille, joita autat. Se ottaa vastaan etätukea eikä voi muodostaa yhteyttä muihin laitteisiin.",
     "release_label": "Tuotu julkaisu",
-    "imported_on": "tuotu {{date}}",
     "sync_no_permission": "Tuontiin tarvitaan oikeus hallita rekisteröintejä. Pyydä sitä järjestelmänvalvojalta.",
     "portal_hint": "Julkinen sivu, jolta käyttäjät lataavat Companion-sovelluksen. Jaa sen osoite heille.",
     "branding_title": "Nimi, logo ja värit",
@@ -8490,7 +8487,11 @@
     "rollout_result_pending": "Päivitys odottaa",
     "rollout_result_rollback_pending": "Palautus odottaa",
     "rollout_result_ahead": "Uudempi kuin kiinnitetty",
-    "rollout_result_failed": "Päivitys epäonnistui"
+    "rollout_result_failed": "Päivitys epäonnistui",
+    "release_facts": "tuotu {date}, asennusohjelmia: {count}, allekirjoitus tarkistettu",
+    "release_facts_undated": "asennusohjelmia: {count}, allekirjoitus tarkistettu",
+    "auto_check_line": "{date}, {result}",
+    "auto_import_line": "{version}, {date}"
   },
   "pairing": {
     "title": "Pariliitoskoodi",

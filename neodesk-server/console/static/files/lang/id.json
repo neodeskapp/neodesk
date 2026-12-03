@@ -8411,8 +8411,6 @@
     "sync_importing": "Mengunduh dan memeriksa rilis terbaru…",
     "sync_imported": "{{tag}} diimpor.",
     "sync_empty": "Belum ada. Halaman unduhan tetap kosong sampai Anda mengimpor rilis.",
-    "sync_verified": "tanda tangan diperiksa",
-    "sync_artifacts": "{{count}} penginstal",
     "steps_title": "Siapkan Companion",
     "step1": "Impor rilis terbaru di halaman ini, atau unduh Companion dari GitHub.",
     "step2": "Instal Companion di komputer orang tersebut dan masukkan alamat server ini.",
@@ -8422,7 +8420,6 @@
     "branding_body": "Companion memuatnya dari branding aplikasi klien saat dimulai, jadi perubahan tidak memerlukan penginstal baru.",
     "page_description": "NeoDesk Companion adalah aplikasi kecil untuk orang yang Anda bantu. Aplikasi ini menerima bantuan jarak jauh dan tidak bisa terhubung ke perangkat lain.",
     "release_label": "Rilis yang diimpor",
-    "imported_on": "diimpor {{date}}",
     "sync_no_permission": "Untuk mengimpor, Anda perlu izin mengelola pendaftaran. Minta kepada administrator.",
     "portal_hint": "Halaman publik tempat pengguna Anda mengunduh Companion. Bagikan alamatnya kepada mereka.",
     "branding_title": "Nama, logo, dan warna",
@@ -8490,7 +8487,11 @@
     "rollout_result_pending": "Pembaruan tertunda",
     "rollout_result_rollback_pending": "Pengembalian tertunda",
     "rollout_result_ahead": "Lebih baru dari yang disematkan",
-    "rollout_result_failed": "Pembaruan gagal"
+    "rollout_result_failed": "Pembaruan gagal",
+    "release_facts": "diimpor {date}, {count} penginstal, tanda tangan diperiksa",
+    "release_facts_undated": "{count} penginstal, tanda tangan diperiksa",
+    "auto_check_line": "{date}, {result}",
+    "auto_import_line": "{version}, {date}"
   },
   "pairing": {
     "title": "Kode pemasangan",

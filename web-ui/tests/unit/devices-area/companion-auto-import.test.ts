@@ -37,6 +37,11 @@ const STRINGS = {
 		auto_last_import: 'Last import',
 		auto_offered: 'Update for installed Companions',
 		auto_offered_none: 'None yet.',
+		auto_check_line: '{date}, {result}',
+		auto_import_line: '{version}, {date}',
+		release_label: 'Imported release',
+		release_facts: 'imported on {date}, {count} installers, signature checked',
+		release_facts_undated: '{count} installers, signature checked',
 		versions_title: 'Installed Companions',
 		versions_hint: 'Companions that checked in during the last 90 days.',
 		versions_kind: 'Kind',
@@ -62,6 +67,7 @@ interface Call {
 let calls: Call[] = [];
 let state: State;
 let putFails = false;
+let releases: unknown[] = [];
 
 const json = (status: number, data: unknown) =>
 	new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
@@ -85,6 +91,7 @@ const running: State = {
 beforeEach(() => {
 	calls = [];
 	putFails = false;
+	releases = [];
 	state = { ...running };
 	setStrings('en', 'ltr', STRINGS as unknown as Parameters<typeof setStrings>[2]);
 	session.isSuperAdmin = false;
@@ -107,7 +114,7 @@ beforeEach(() => {
 		}
 		if (url.pathname === '/api/companion-releases/sync')
 			return json(201, { success: true, tag: 'companion-v0.0.16' });
-		if (url.pathname === '/api/companion-releases') return json(200, { success: true, releases: [] });
+		if (url.pathname === '/api/companion-releases') return json(200, { success: true, releases });
 		if (url.pathname === '/api/companion-releases/rollout')
 			return json(200, {
 				groups: [{ name: 'pilot', tag: '', version: '', rollback_from: '', rollback_tags: [], results: {} }],
@@ -127,6 +134,13 @@ afterEach(() => {
 const fact = (label: string) => {
 	const dt = screen.getAllByText(label).find((el) => el.tagName === 'DT');
 	return (dt?.nextElementSibling?.textContent ?? '').replace(/\s+/g, ' ').trim();
+};
+/** What a fact shows on screen: its text without the screen reader's copy of a date, spaces as they are */
+const shown = (label: string) => {
+	const dt = screen.getAllByText(label).find((el) => el.tagName === 'DT');
+	const dd = dt?.nextElementSibling?.cloneNode(true) as HTMLElement | undefined;
+	dd?.querySelectorAll('.sr-only').forEach((el) => el.remove());
+	return (dd?.textContent ?? '').replace(/\s+/g, (ws) => (ws.includes('\n') ? ' ' : ws)).trim();
 };
 const puts = () => calls.filter((c) => c.method === 'PUT').map((c) => c.body);
 
@@ -151,6 +165,26 @@ describe('Automatic updates on the NeoDesk Companion tab', () => {
 		expect(fact('Last import')).toMatch(/^companion-v0\.0\.15, \S/);
 		expect(fact('Update for installed Companions')).toContain('0.0.15');
 		expect(screen.getByText('Every 6 hours the console looks for a new signed release.')).toBeInTheDocument();
+	});
+
+	test('the release, last check and last import read as one line each, a comma and one space between the parts', async () => {
+		releases = [
+			{
+				tag: 'companion-v0.0.15',
+				imported_at: '2026-11-29T12:00:00.000Z',
+				manifest: { assets: Array.from({ length: 12 }, () => ({})) }
+			}
+		];
+		render(Page);
+		await screen.findByRole('checkbox', { name: 'Import new releases automatically' });
+		await waitFor(() => expect(shown('Imported release')).toContain('installers'));
+		const parts = /^[^\s,](?:[^,\s]| (?=\S))*(?:, [^,\s](?:[^,\s]| (?=\S))*)*$/;
+		expect(shown('Imported release')).toMatch(/, 12 installers, signature checked$/);
+		expect(shown('Imported release')).toMatch(/^companion-v0\.0\.15\s*imported on /);
+		expect(shown('Last check')).toMatch(/, no new release$/);
+		expect(shown('Last check')).toMatch(parts);
+		expect(shown('Last import')).toMatch(/^companion-v0\.0\.15, /);
+		expect(shown('Last import')).toMatch(parts);
 	});
 
 	test('a paused import shows who paused it and the switch is off', async () => {

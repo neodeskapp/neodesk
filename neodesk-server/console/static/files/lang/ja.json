@@ -8405,8 +8405,6 @@
     "sync_importing": "最新リリースをダウンロードして確認しています…",
     "sync_imported": "{{tag}} をインポートしました。",
     "sync_empty": "まだありません。リリースをインポートするまで、ダウンロードページは空のままです。",
-    "sync_verified": "署名確認済み",
-    "sync_artifacts": "インストーラー {{count}} 件",
     "steps_title": "Companion の設定",
     "step1": "このページで最新リリースをインポートするか、GitHub から Companion をダウンロードします。",
     "step2": "相手のコンピューターに Companion をインストールし、このサーバーのアドレスを入力します。",
@@ -8416,7 +8414,6 @@
     "branding_body": "Companion は起動時にクライアントアプリのブランドからこれらを読み込みます。そのため、変更しても新しいインストーラーは必要ありません。",
     "page_description": "NeoDesk Companion は、サポートする相手のための小さなアプリです。リモートサポートを受け付けるだけで、ほかのデバイスには接続できません。",
     "release_label": "インポート済みのリリース",
-    "imported_on": "{{date}} にインポート",
     "sync_no_permission": "インポートするには、登録を管理する権限が必要です。管理者に依頼してください。",
     "portal_hint": "ユーザーが Companion をダウンロードする公開ページです。このアドレスを共有してください。",
     "branding_title": "名前、ロゴ、色",
@@ -8484,7 +8481,11 @@
     "rollout_result_pending": "更新待ち",
     "rollout_result_rollback_pending": "ロールバック待ち",
     "rollout_result_ahead": "固定より新しい",
-    "rollout_result_failed": "更新に失敗しました"
+    "rollout_result_failed": "更新に失敗しました",
+    "release_facts": "{date} にインポート、インストーラー {count} 件、署名確認済み",
+    "release_facts_undated": "インストーラー {count} 件、署名確認済み",
+    "auto_check_line": "{date}、{result}",
+    "auto_import_line": "{version}、{date}"
   },
   "pairing": {
     "title": "ペアリングコード",

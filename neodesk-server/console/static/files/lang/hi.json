@@ -8411,8 +8411,6 @@
     "sync_importing": "नवीनतम रिलीज़ डाउनलोड और जाँची जा रही है…",
     "sync_imported": "{{tag}} इम्पोर्ट हो गई।",
     "sync_empty": "अभी कोई नहीं। जब तक आप कोई रिलीज़ इम्पोर्ट नहीं करते, डाउनलोड पेज खाली रहेगा।",
-    "sync_verified": "हस्ताक्षर जाँचा गया",
-    "sync_artifacts": "{{count}} इंस्टॉलर",
     "steps_title": "Companion सेट करें",
     "step1": "इस पेज पर नवीनतम रिलीज़ इम्पोर्ट करें, या GitHub से Companion डाउनलोड करें।",
     "step2": "दूसरे व्यक्ति के कंप्यूटर पर Companion इंस्टॉल करें और इस सर्वर का पता दर्ज करें।",
@@ -8422,7 +8420,6 @@
     "branding_body": "Companion शुरू होते समय इन्हें क्लाइंट ऐप ब्रांडिंग से लोड करता है, इसलिए बदलाव के लिए नए इंस्टॉलर की ज़रूरत नहीं होती।",
     "page_description": "NeoDesk Companion उन लोगों के लिए छोटा ऐप है जिनकी आप मदद करते हैं। यह रिमोट सहायता स्वीकार करता है और दूसरे डिवाइस से कनेक्ट नहीं हो सकता।",
     "release_label": "इम्पोर्ट की गई रिलीज़",
-    "imported_on": "{{date}} को इम्पोर्ट की गई",
     "sync_no_permission": "इम्पोर्ट करने के लिए पंजीकरण प्रबंधित करने की अनुमति चाहिए। किसी व्यवस्थापक से पूछें।",
     "portal_hint": "वह सार्वजनिक पेज जहाँ से आपके उपयोगकर्ता Companion डाउनलोड करते हैं। इसका पता उनके साथ साझा करें।",
     "branding_title": "नाम, लोगो और रंग",
@@ -8490,7 +8487,11 @@
     "rollout_result_pending": "अपडेट बाकी है",
     "rollout_result_rollback_pending": "वापसी बाकी है",
     "rollout_result_ahead": "तय रिलीज़ से नई",
-    "rollout_result_failed": "अपडेट विफल रहा"
+    "rollout_result_failed": "अपडेट विफल रहा",
+    "release_facts": "{date} को इम्पोर्ट की गई, {count} इंस्टॉलर, हस्ताक्षर जाँचा गया",
+    "release_facts_undated": "{count} इंस्टॉलर, हस्ताक्षर जाँचा गया",
+    "auto_check_line": "{date}, {result}",
+    "auto_import_line": "{version}, {date}"
   },
   "pairing": {
     "title": "पेयरिंग कोड",

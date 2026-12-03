@@ -8405,8 +8405,6 @@
     "sync_importing": "Nieuwste release downloaden en controleren…",
     "sync_imported": "{{tag}} geïmporteerd.",
     "sync_empty": "Nog geen. De downloadpagina blijft leeg tot u een release importeert.",
-    "sync_verified": "handtekening gecontroleerd",
-    "sync_artifacts": "{{count}} installatieprogramma's",
     "steps_title": "De Companion instellen",
     "step1": "Importeer de nieuwste release op deze pagina of download de Companion van GitHub.",
     "step2": "Installeer de Companion op de computer van de ander en voer het adres van deze server in.",
@@ -8416,7 +8414,6 @@
     "branding_body": "De Companion laadt deze bij het starten uit de huisstijl van de client-app. Voor een wijziging is dus geen nieuw installatieprogramma nodig.",
     "page_description": "NeoDesk Companion is de kleine app voor de mensen die u ondersteunt. De app accepteert hulp op afstand en kan geen verbinding maken met andere apparaten.",
     "release_label": "Geïmporteerde release",
-    "imported_on": "geïmporteerd op {{date}}",
     "sync_no_permission": "Voor importeren hebt u de rechten nodig om inschrijvingen te beheren. Vraag het aan een beheerder.",
     "portal_hint": "De openbare pagina waar uw gebruikers de Companion downloaden. Deel het adres met hen.",
     "branding_title": "Naam, logo en kleuren",
@@ -8484,7 +8481,11 @@
     "rollout_result_pending": "Update in afwachting",
     "rollout_result_rollback_pending": "Terugdraaien in afwachting",
     "rollout_result_ahead": "Nieuwer dan vastgezet",
-    "rollout_result_failed": "Update mislukt"
+    "rollout_result_failed": "Update mislukt",
+    "release_facts": "geïmporteerd op {date}, {count} installatieprogramma's, handtekening gecontroleerd",
+    "release_facts_undated": "{count} installatieprogramma's, handtekening gecontroleerd",
+    "auto_check_line": "{date}, {result}",
+    "auto_import_line": "{version}, {date}"
   },
   "pairing": {
     "title": "Koppelcode",

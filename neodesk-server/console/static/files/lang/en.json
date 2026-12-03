@@ -8405,8 +8405,6 @@
         "sync_importing": "Downloading and checking the latest release…",
         "sync_imported": "Imported {{tag}}.",
         "sync_empty": "None yet. The download page stays empty until you import a release.",
-        "sync_verified": "signature checked",
-        "sync_artifacts": "{{count}} installers",
         "steps_title": "Set up the Companion",
         "step1": "Import the latest release on this page, or download the Companion from GitHub.",
         "step2": "Install the Companion on the other person's computer and enter this server's address.",
@@ -8416,7 +8414,6 @@
         "branding_body": "The Companion loads these from Client app branding when it starts, so a change doesn't need a new installer.",
         "page_description": "NeoDesk Companion is the small app for the people you support. It accepts remote support and can't connect to other devices.",
         "release_label": "Imported release",
-        "imported_on": "imported {{date}}",
         "sync_no_permission": "Importing needs the permission to manage joining. Ask an administrator.",
         "portal_hint": "The public page where your users download the Companion. Share its address with them.",
         "branding_title": "Name, logo and colors",
@@ -8484,7 +8481,11 @@
         "rollout_result_pending": "Update pending",
         "rollout_result_rollback_pending": "Rollback pending",
         "rollout_result_ahead": "Ahead of pin",
-        "rollout_result_failed": "Update failed"
+        "rollout_result_failed": "Update failed",
+        "release_facts": "imported on {date}, {count} installers, signature checked",
+        "release_facts_undated": "{count} installers, signature checked",
+        "auto_check_line": "{date}, {result}",
+        "auto_import_line": "{version}, {date}"
     },
     "pairing": {
         "title": "Pairing code",

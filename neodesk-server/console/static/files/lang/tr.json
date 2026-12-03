@@ -8411,8 +8411,6 @@
     "sync_importing": "En son sürüm indiriliyor ve kontrol ediliyor…",
     "sync_imported": "{{tag}} içe aktarıldı.",
     "sync_empty": "Henüz yok. Siz bir sürüm içe aktarana kadar indirme sayfası boş kalır.",
-    "sync_verified": "imza kontrol edildi",
-    "sync_artifacts": "{{count}} yükleyici",
     "steps_title": "Companion'ı kurma",
     "step1": "En son sürümü bu sayfada içe aktarın veya Companion'ı GitHub'dan indirin.",
     "step2": "Companion'ı diğer kişinin bilgisayarına kurun ve bu sunucunun adresini girin.",
@@ -8422,7 +8420,6 @@
     "branding_body": "Companion bunları başlarken istemci uygulaması markasından yükler. Bu yüzden bir değişiklik için yeni yükleyici gerekmez.",
     "page_description": "NeoDesk Companion, destek verdiğiniz kişiler için küçük uygulamadır. Uzaktan desteği kabul eder ve başka cihazlara bağlanamaz.",
     "release_label": "İçe aktarılan sürüm",
-    "imported_on": "{{date}} tarihinde içe aktarıldı",
     "sync_no_permission": "İçe aktarmak için kayıtları yönetme izni gerekir. Bir yöneticiye sorun.",
     "portal_hint": "Kullanıcılarınızın Companion'ı indirdiği herkese açık sayfa. Adresini onlarla paylaşın.",
     "branding_title": "Ad, logo ve renkler",
@@ -8490,7 +8487,11 @@
     "rollout_result_pending": "Güncelleme bekliyor",
     "rollout_result_rollback_pending": "Geri dönüş bekliyor",
     "rollout_result_ahead": "Sabitlenenden daha yeni",
-    "rollout_result_failed": "Güncelleme başarısız oldu"
+    "rollout_result_failed": "Güncelleme başarısız oldu",
+    "release_facts": "{date} tarihinde içe aktarıldı, {count} yükleyici, imza kontrol edildi",
+    "release_facts_undated": "{count} yükleyici, imza kontrol edildi",
+    "auto_check_line": "{date}, {result}",
+    "auto_import_line": "{version}, {date}"
   },
   "pairing": {
     "title": "Eşleştirme kodu",

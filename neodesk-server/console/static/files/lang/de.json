@@ -8405,8 +8405,6 @@
     "sync_importing": "Neueste Version wird geladen und geprüft …",
     "sync_imported": "{{tag}} importiert.",
     "sync_empty": "Noch keine. Die Downloadseite bleibt leer, bis du eine Version importierst.",
-    "sync_verified": "Signatur geprüft",
-    "sync_artifacts": "{{count}} Installationsprogramme",
     "steps_title": "Companion einrichten",
     "step1": "Importiere auf dieser Seite die neueste Version oder lade den Companion von GitHub.",
     "step2": "Installiere den Companion auf dem Computer der anderen Person und gib die Adresse dieses Servers ein.",
@@ -8416,7 +8414,6 @@
     "branding_body": "Der Companion lädt sie beim Start aus dem Branding der Client-App, eine Änderung braucht also kein neues Installationsprogramm.",
     "page_description": "NeoDesk Companion ist die kleine App für die Menschen, die du betreust. Der Companion nimmt Fernhilfe an und kann sich nicht mit anderen Geräten verbinden.",
     "release_label": "Importierte Version",
-    "imported_on": "importiert am {{date}}",
     "sync_no_permission": "Zum Importieren brauchst du die Berechtigung, den Beitritt zu verwalten. Frag einen Administrator.",
     "portal_hint": "Die öffentliche Seite, auf der deine Nutzer den Companion herunterladen. Teile ihnen ihre Adresse mit.",
     "branding_title": "Name, Logo und Farben",
@@ -8484,7 +8481,11 @@
     "rollout_result_pending": "Update ausstehend",
     "rollout_result_rollback_pending": "Rollback ausstehend",
     "rollout_result_ahead": "Neuere Version installiert",
-    "rollout_result_failed": "Update fehlgeschlagen"
+    "rollout_result_failed": "Update fehlgeschlagen",
+    "release_facts": "importiert am {date}, {count} Installationsprogramme, Signatur geprüft",
+    "release_facts_undated": "{count} Installationsprogramme, Signatur geprüft",
+    "auto_check_line": "{date}, {result}",
+    "auto_import_line": "{version}, {date}"
   },
   "pairing": {
     "title": "Kopplungscode",
