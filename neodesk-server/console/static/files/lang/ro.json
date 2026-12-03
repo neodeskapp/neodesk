@@ -6982,7 +6982,15 @@
     "default_discard_message": "Modificările nesalvate ale regulilor implicite se vor pierde.",
     "from_default": "Din regulile implicite. Dacă salvezi o modificare aici, acest dispozitiv primește propria regulă de acest tip.",
     "use_default": "Folosește regulile implicite",
-    "own_rule": "Acest dispozitiv are propria regulă de acest tip."
+    "own_rule": "Acest dispozitiv are propria regulă de acest tip.",
+    "support_usb": "Se respectă pe Windows, Linux și macOS când aplicația NeoDesk este instalată. Doar dispozitivele din listă necesită Windows 10 21H2 sau mai nou. Un computer care rulează de pe o unitate USB își păstrează stocarea USB.",
+    "support_optical": "Se respectă pe Windows, Linux și macOS când aplicația NeoDesk este instalată.",
+    "support_log": "Niciun sistem nu raportează asta încă.",
+    "support_monitors": "Niciun sistem nu respectă încă regulile pentru monitoare. Dispozitivele le raportează ca neacceptate.",
+    "support_disks": "Criptarea discului este verificată pe Windows (BitLocker), Linux (LUKS) și macOS (FileVault): dispozitivul raportează dacă este activă, dar NeoDesk nu o activează. Niciun sistem nu respectă încă celelalte reguli pentru discuri.",
+    "support_quotas": "Limitele de procesor și memorie se respectă pe Linux pentru fiecare utilizator conectat, de la 10 la sută procesor și 25 la sută memorie. Windows și macOS nu respectă limitele de utilizare, iar niciun sistem nu respectă încă limitele de lățime de bandă, spațiu pe disc și programe.",
+    "support_https": "NeoDesk Desktop respectă aceste reguli doar de la un server pe care îl accesează prin HTTPS. NeoDesk Companion și NeoDesk Headless le respectă și prin HTTP.",
+    "device_report": "Ultimul raport al acestui dispozitiv: {state}."
   },
   "sdk_studio": {
     "title": "SDK Studio",

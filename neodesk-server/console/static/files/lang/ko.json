@@ -6928,7 +6928,15 @@
     "default_discard_message": "기본 규칙에서 저장하지 않은 변경 사항은 사라집니다.",
     "from_default": "기본 규칙에서 가져온 것입니다. 여기서 변경을 저장하면 이 기기에 이 종류의 자체 규칙이 생깁니다.",
     "use_default": "기본 규칙 사용",
-    "own_rule": "이 기기에는 이 종류의 자체 규칙이 있습니다."
+    "own_rule": "이 기기에는 이 종류의 자체 규칙이 있습니다.",
+    "support_usb": "NeoDesk 앱이 설치되어 있으면 Windows, Linux, macOS에서 적용됩니다. 목록의 장치만은 Windows 10 21H2 이상이 필요합니다. USB 드라이브로 실행되는 컴퓨터는 USB 저장 장치를 그대로 씁니다.",
+    "support_optical": "NeoDesk 앱이 설치되어 있으면 Windows, Linux, macOS에서 적용됩니다.",
+    "support_log": "아직 이것을 보고하는 시스템이 없습니다.",
+    "support_monitors": "아직 모니터 규칙을 적용하는 시스템이 없습니다. 장치는 지원되지 않음으로 보고합니다.",
+    "support_disks": "디스크 암호화는 Windows(BitLocker), Linux(LUKS), macOS(FileVault)에서 확인됩니다. 장치가 켜져 있는지 보고하지만 NeoDesk가 켜지는 않습니다. 다른 디스크 규칙을 적용하는 시스템은 아직 없습니다.",
+    "support_quotas": "CPU와 메모리 제한은 Linux에서 로그인한 각 사용자에게 적용되며, CPU 10퍼센트와 메모리 25퍼센트부터 가능합니다. Windows와 macOS는 사용 제한을 적용하지 않으며, 대역폭, 디스크 공간, 프로그램 제한을 적용하는 시스템은 아직 없습니다.",
+    "support_https": "NeoDesk Desktop은 HTTPS로 연결하는 서버에서만 이 규칙을 적용합니다. NeoDesk Companion과 NeoDesk Headless는 HTTP로도 적용합니다.",
+    "device_report": "이 장치의 마지막 보고: {state}."
   },
   "sdk_studio": {
     "title": "SDK 스튜디오",

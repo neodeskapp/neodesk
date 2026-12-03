@@ -69,19 +69,39 @@ export interface RulesRead {
 	rules: Record<string, unknown> | null;
 	/** Per kind: "device" for the device's own rule, "default" for the server's default */
 	sources: Record<string, string>;
+	/** Per kind: what the device last reported on the rules it follows now, and why */
+	reports: Record<string, { state: string; detail: string }>;
+}
+
+/** The device's reports by kind; entries without a state are left out */
+function reportsOf(raw: unknown): RulesRead['reports'] {
+	if (!raw || typeof raw !== 'object') return {};
+	const out: RulesRead['reports'] = {};
+	for (const [kind, rep] of Object.entries(raw as Record<string, unknown>)) {
+		if (!rep || typeof rep !== 'object') continue;
+		const { state, detail } = rep as Record<string, unknown>;
+		if (typeof state !== 'string' || !state) continue;
+		out[kind] = { state, detail: typeof detail === 'string' ? detail : '' };
+	}
+	return out;
 }
 
 const RulesAnswer = v.pipe(
 	v.unknown(),
 	v.transform((o): RulesRead => {
-		if (!o || typeof o !== 'object') return { rules: {}, sources: {} };
+		if (!o || typeof o !== 'object') return { rules: {}, sources: {}, reports: {} };
 		const r = o as Record<string, unknown>;
 		const src = r.sources && typeof r.sources === 'object' ? (r.sources as Record<string, unknown>) : {};
 		const sources = Object.fromEntries(Object.entries(src).map(([k, x]) => [k, String(x)]));
+		const reports = reportsOf(r.reports);
 		// {"policy": null}: no rules
-		if ('policy' in r && r.policy === null) return { rules: null, sources };
+		if ('policy' in r && r.policy === null) return { rules: null, sources, reports };
 		const inner = r.data ?? r.policy;
-		return { rules: inner && typeof inner === 'object' ? (inner as Record<string, unknown>) : r, sources };
+		return {
+			rules: inner && typeof inner === 'object' ? (inner as Record<string, unknown>) : r,
+			sources,
+			reports
+		};
 	})
 );
 
@@ -90,7 +110,7 @@ export async function getDeviceRules(id: string, signal?: AbortSignal): Promise<
 	try {
 		return await api(RulesAnswer, `/api/panel/resource-control/policies/${enc(id)}`, { signal });
 	} catch (err) {
-		if (err instanceof ApiError && err.status === 404) return { rules: null, sources: {} };
+		if (err instanceof ApiError && err.status === 404) return { rules: null, sources: {}, reports: {} };
 		throw err;
 	}
 }

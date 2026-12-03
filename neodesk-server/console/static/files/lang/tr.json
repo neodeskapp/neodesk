@@ -6934,7 +6934,15 @@
     "default_discard_message": "Varsayılan kurallarda kaydedilmemiş değişiklikler kaybolacak.",
     "from_default": "Varsayılan kurallardan. Burada bir değişikliği kaydetmek bu cihaza bu türden kendi kuralını verir.",
     "use_default": "Varsayılan kuralları kullan",
-    "own_rule": "Bu cihazın bu türden kendi kuralı var."
+    "own_rule": "Bu cihazın bu türden kendi kuralı var.",
+    "support_usb": "NeoDesk uygulaması kuruluysa Windows, Linux ve macOS'ta uygulanır. Yalnızca listelenen cihazlar için Windows 10 21H2 veya daha yenisi gerekir. USB sürücüden çalışan bir bilgisayar USB depolamasını korur.",
+    "support_optical": "NeoDesk uygulaması kuruluysa Windows, Linux ve macOS'ta uygulanır.",
+    "support_log": "Henüz hiçbir sistem bunu bildirmiyor.",
+    "support_monitors": "Henüz hiçbir sistem monitör kurallarını uygulamıyor. Cihazlar bunları desteklenmiyor olarak bildirir.",
+    "support_disks": "Disk şifrelemesi Windows (BitLocker), Linux (LUKS) ve macOS'ta (FileVault) denetlenir: cihaz açık olup olmadığını bildirir, ancak NeoDesk onu açmaz. Diğer disk kurallarını henüz hiçbir sistem uygulamıyor.",
+    "support_quotas": "CPU ve bellek sınırları Linux'ta oturum açmış her kullanıcı için uygulanır, yüzde 10 CPU ve yüzde 25 bellekten başlayarak. Windows ve macOS kullanım sınırlarını uygulamaz; bant genişliği, disk alanı ve program sınırlarını henüz hiçbir sistem uygulamıyor.",
+    "support_https": "NeoDesk Desktop bu kuralları yalnızca HTTPS ile ulaştığı bir sunucudan uygular. NeoDesk Companion ve NeoDesk Headless bunları HTTP ile de uygular.",
+    "device_report": "Bu cihazın son raporu: {state}."
   },
   "sdk_studio": {
     "title": "SDK Studio",

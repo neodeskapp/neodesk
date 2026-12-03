@@ -6934,7 +6934,15 @@
     "default_discard_message": "Endringer i standardreglene som du ikke har lagret, går tapt.",
     "from_default": "Fra standardreglene. Lagrer du en endring her, får denne enheten en egen regel av denne typen.",
     "use_default": "Bruk standardreglene",
-    "own_rule": "Denne enheten har en egen regel av denne typen."
+    "own_rule": "Denne enheten har en egen regel av denne typen.",
+    "support_usb": "Følges på Windows, Linux og macOS når NeoDesk-appen er installert. Bare oppførte enheter krever Windows 10 21H2 eller nyere. En datamaskin som kjører fra en USB-stasjon, beholder USB-lagringen sin.",
+    "support_optical": "Følges på Windows, Linux og macOS når NeoDesk-appen er installert.",
+    "support_log": "Ingen systemer rapporterer dette ennå.",
+    "support_monitors": "Ingen systemer følger regler for skjermer ennå. Enheter rapporterer dem som ikke støttet.",
+    "support_disks": "Diskkryptering kontrolleres på Windows (BitLocker), Linux (LUKS) og macOS (FileVault): enheten rapporterer om den er på, men NeoDesk slår den ikke på. Ingen systemer følger de andre diskreglene ennå.",
+    "support_quotas": "CPU- og minnegrenser følges på Linux for hver pålogget bruker, fra 10 prosent CPU og 25 prosent minne. Windows og macOS følger ikke bruksgrenser, og ingen systemer følger grensene for båndbredde, diskplass og programmer ennå.",
+    "support_https": "NeoDesk Desktop følger bare disse reglene fra en server den når over HTTPS. NeoDesk Companion og NeoDesk Headless følger dem også over HTTP.",
+    "device_report": "Siste rapport fra denne enheten: {state}."
   },
   "sdk_studio": {
     "title": "SDK Studio",

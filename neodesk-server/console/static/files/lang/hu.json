@@ -6934,7 +6934,15 @@
     "default_discard_message": "Az alapértelmezett szabályok nem mentett módosításai elvesznek.",
     "from_default": "Az alapértelmezett szabályokból. Ha itt mentesz egy módosítást, az eszköz saját ilyen fajta szabályt kap.",
     "use_default": "Alapértelmezett szabályok használata",
-    "own_rule": "Ennek az eszköznek saját ilyen fajta szabálya van."
+    "own_rule": "Ennek az eszköznek saját ilyen fajta szabálya van.",
+    "support_usb": "Windowson, Linuxon és macOS-en érvényesül, ha a NeoDesk alkalmazás telepítve van. A Csak a felsorolt eszközök beállításhoz Windows 10 21H2 vagy újabb kell. Az USB-meghajtóról futó számítógép megtartja az USB-tárolóját.",
+    "support_optical": "Windowson, Linuxon és macOS-en érvényesül, ha a NeoDesk alkalmazás telepítve van.",
+    "support_log": "Ezt még egyik rendszer sem jelenti.",
+    "support_monitors": "A monitorszabályokat még egyik rendszer sem érvényesíti. Az eszközök nem támogatottként jelentik őket.",
+    "support_disks": "A lemeztitkosítást Windowson (BitLocker), Linuxon (LUKS) és macOS-en (FileVault) ellenőrzi: az eszköz jelenti, hogy be van-e kapcsolva, de a NeoDesk nem kapcsolja be. A többi lemezszabályt még egyik rendszer sem érvényesíti.",
+    "support_quotas": "A processzor- és memóriakorlátok Linuxon minden bejelentkezett felhasználóra érvényesülnek, 10 százalék processzortól és 25 százalék memóriától kezdve. A Windows és a macOS nem érvényesít használati korlátokat, és a sávszélesség, a lemezterület és a programok korlátait még egyik rendszer sem érvényesíti.",
+    "support_https": "A NeoDesk Desktop csak olyan szerverről érvényesíti ezeket a szabályokat, amelyet HTTPS-en ér el. A NeoDesk Companion és a NeoDesk Headless HTTP-n is érvényesíti őket.",
+    "device_report": "Az eszköz utolsó jelentése: {state}."
   },
   "sdk_studio": {
     "title": "SDK Studio",

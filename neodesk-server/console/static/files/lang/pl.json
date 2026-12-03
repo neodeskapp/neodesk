@@ -7384,7 +7384,15 @@
     "default_discard_message": "Niezapisane zmiany w regułach domyślnych zostaną utracone.",
     "from_default": "Z reguł domyślnych. Zapisanie tu zmiany daje temu urządzeniu własną regułę tego rodzaju.",
     "use_default": "Użyj reguł domyślnych",
-    "own_rule": "To urządzenie ma własną regułę tego rodzaju."
+    "own_rule": "To urządzenie ma własną regułę tego rodzaju.",
+    "support_usb": "Stosowane w systemach Windows, Linux i macOS, gdy aplikacja NeoDesk jest zainstalowana. Tylko urządzenia z listy wymagają Windows 10 21H2 lub nowszego. Komputer uruchomiony z dysku USB zachowuje swoją pamięć USB.",
+    "support_optical": "Stosowane w systemach Windows, Linux i macOS, gdy aplikacja NeoDesk jest zainstalowana.",
+    "support_log": "Żaden system jeszcze tego nie zgłasza.",
+    "support_monitors": "Żaden system nie stosuje jeszcze reguł dla monitorów. Urządzenia zgłaszają je jako nieobsługiwane.",
+    "support_disks": "Szyfrowanie dysku jest sprawdzane w systemach Windows (BitLocker), Linux (LUKS) i macOS (FileVault): urządzenie zgłasza, czy jest włączone, ale NeoDesk go nie włącza. Żaden system nie stosuje jeszcze pozostałych reguł dla dysków.",
+    "support_quotas": "Limity procesora i pamięci są stosowane w Linuksie dla każdego zalogowanego użytkownika, od 10 procent procesora i 25 procent pamięci. Windows i macOS nie stosują limitów użycia, a żaden system nie stosuje jeszcze limitów przepustowości, miejsca na dysku i programów.",
+    "support_https": "NeoDesk Desktop stosuje te reguły tylko z serwera, z którym łączy się przez HTTPS. NeoDesk Companion i NeoDesk Headless stosują je także przez HTTP.",
+    "device_report": "Ostatni raport tego urządzenia: {state}."
   },
   "sdk_studio": {
     "title": "SDK Studio",

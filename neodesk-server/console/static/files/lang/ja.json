@@ -6928,7 +6928,15 @@
     "default_discard_message": "既定のルールの保存していない変更は失われます。",
     "from_default": "既定のルールから適用されています。ここで変更を保存すると、このデバイスにこの種類の独自ルールが作られます。",
     "use_default": "既定のルールを使用",
-    "own_rule": "このデバイスには、この種類の独自ルールがあります。"
+    "own_rule": "このデバイスには、この種類の独自ルールがあります。",
+    "support_usb": "NeoDesk アプリがインストールされていれば、Windows、Linux、macOS で適用されます。一覧のデバイスのみには Windows 10 21H2 以降が必要です。USB ドライブから起動しているコンピューターでは USB ストレージはそのまま使えます。",
+    "support_optical": "NeoDesk アプリがインストールされていれば、Windows、Linux、macOS で適用されます。",
+    "support_log": "これを報告するシステムはまだありません。",
+    "support_monitors": "モニターのルールを適用するシステムはまだありません。デバイスは非対応と報告します。",
+    "support_disks": "ディスクの暗号化は Windows (BitLocker)、Linux (LUKS)、macOS (FileVault) で確認されます。デバイスは暗号化がオンかどうかを報告しますが、NeoDesk がオンにすることはありません。ほかのディスクのルールを適用するシステムはまだありません。",
+    "support_quotas": "CPU とメモリの上限は Linux でサインイン中の各ユーザーに適用されます (CPU 10% 以上、メモリ 25% 以上)。Windows と macOS は使用制限を適用せず、帯域幅、ディスク容量、プログラムの制限を適用するシステムはまだありません。",
+    "support_https": "NeoDesk Desktop は HTTPS で接続するサーバーからのみこれらのルールを適用します。NeoDesk Companion と NeoDesk Headless は HTTP でも適用します。",
+    "device_report": "このデバイスの最新の報告: {state}。"
   },
   "sdk_studio": {
     "title": "SDK スタジオ",

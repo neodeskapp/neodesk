@@ -6928,7 +6928,15 @@
     "default_discard_message": "Nicht gespeicherte Änderungen an den Standardregeln gehen verloren.",
     "from_default": "Aus den Standardregeln. Wenn du hier eine Änderung speicherst, bekommt dieses Gerät eine eigene Regel dieser Art.",
     "use_default": "Standardregeln verwenden",
-    "own_rule": "Dieses Gerät hat eine eigene Regel dieser Art."
+    "own_rule": "Dieses Gerät hat eine eigene Regel dieser Art.",
+    "support_usb": "Wird unter Windows, Linux und macOS eingehalten, wenn NeoDesk auf dem Gerät installiert ist. Nur aufgeführte Geräte braucht Windows 10 21H2 oder neuer. Ein Computer, der von einem USB-Laufwerk läuft, behält seinen USB-Speicher.",
+    "support_optical": "Wird unter Windows, Linux und macOS eingehalten, wenn NeoDesk auf dem Gerät installiert ist.",
+    "support_log": "Das meldet noch kein System.",
+    "support_monitors": "Noch kein System hält Regeln für Monitore ein. Geräte melden sie als nicht unterstützt.",
+    "support_disks": "Die Festplattenverschlüsselung wird unter Windows (BitLocker), Linux (LUKS) und macOS (FileVault) geprüft: Das Gerät meldet, ob sie an ist, NeoDesk schaltet sie aber nicht ein. Die anderen Regeln für Festplatten hält noch kein System ein.",
+    "support_quotas": "CPU- und Speichergrenzen werden unter Linux für jeden angemeldeten Benutzer eingehalten, ab 10 Prozent CPU und 25 Prozent Speicher. Windows und macOS halten keine Nutzungsgrenzen ein, und die Grenzen für Bandbreite, Speicherplatz und Programme hält noch kein System ein.",
+    "support_https": "NeoDesk Desktop hält diese Regeln nur von einem Server ein, den es über HTTPS erreicht. NeoDesk Companion und NeoDesk Headless halten sie auch über HTTP ein.",
+    "device_report": "Letzte Meldung dieses Geräts: {state}."
   },
   "sdk_studio": {
     "title": "Dashboard",

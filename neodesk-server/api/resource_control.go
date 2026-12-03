@@ -350,12 +350,50 @@ func (s *Server) handleGetDeviceResources(w http.ResponseWriter, r *http.Request
 		writeInternalError(w, err, "load resource rules")
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
+	reports, err := s.currentReports(p.ID, rules, updated)
+	if err != nil {
+		writeInternalError(w, err, "load resource reports")
+		return
+	}
+	answer := map[string]any{
 		"device_id":  p.ID,
 		"policy":     policyOrNull(rules),
 		"sources":    sources,
 		"updated_at": httpx.StoredTime(updated),
-	})
+	}
+	if len(reports) > 0 {
+		answer["reports"] = reports
+	}
+	writeJSON(w, http.StatusOK, answer)
+}
+
+// deviceReport is what a device last said about one kind of its rules:
+// its state and, where it gave one, why (a rule this system can't
+// follow, or one the device refuses because it would lock people out).
+type deviceReport struct {
+	State  string `json:"state"`
+	Detail string `json:"detail,omitempty"`
+}
+
+// currentReports gives the device's reports on the kinds of rules it
+// follows now, those it sent for the rules of updated; a report on older
+// rules says nothing about these, as in the compliance summary.
+func (s *Server) currentReports(deviceID string, rules map[string]json.RawMessage, updated string) (map[string]deviceReport, error) {
+	list, err := s.db.ResourcePolicies(db.ResourceScopeReport, deviceID)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]deviceReport{}
+	for _, row := range list {
+		var rep resourceReport
+		if _, ok := rules[row.Kind]; !ok || json.Unmarshal([]byte(row.Settings), &rep) != nil {
+			continue
+		}
+		if samePolicyVersion(rep.PolicyUpdatedAt, updated) {
+			out[row.Kind] = deviceReport{State: rep.State, Detail: rep.Detail}
+		}
+	}
+	return out, nil
 }
 
 // readResourceBody reads a request body of at most maxResourceBody bytes.

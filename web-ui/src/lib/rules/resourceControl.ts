@@ -172,7 +172,7 @@ export function filterRcDevices(list: readonly RcDevice[], query: string): RcDev
 }
 
 /** What a device reports about a kind of rule: it follows it, in part, not, or it isn't supported on its system */
-const RULE_STATES = ['compliant', 'partial', 'noncompliant', 'unsupported'];
+export const RULE_STATES = ['compliant', 'partial', 'noncompliant', 'unsupported'];
 
 /** ["USB drives: followed", "Disks: not supported on this system"], or null when the device reports nothing */
 export function rulesSummary(resources: Raw | null, t: (key: string) => string): string[] | null {

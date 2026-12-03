@@ -6934,7 +6934,15 @@
     "default_discard_message": "Các thay đổi chưa lưu trên quy tắc mặc định sẽ bị mất.",
     "from_default": "Lấy từ quy tắc mặc định. Lưu thay đổi ở đây sẽ cho thiết bị này quy tắc riêng thuộc loại này.",
     "use_default": "Dùng quy tắc mặc định",
-    "own_rule": "Thiết bị này có quy tắc riêng thuộc loại này."
+    "own_rule": "Thiết bị này có quy tắc riêng thuộc loại này.",
+    "support_usb": "Được áp dụng trên Windows, Linux và macOS khi ứng dụng NeoDesk đã được cài đặt. Chỉ thiết bị trong danh sách cần Windows 10 21H2 trở lên. Máy tính chạy từ ổ USB vẫn giữ bộ nhớ USB của nó.",
+    "support_optical": "Được áp dụng trên Windows, Linux và macOS khi ứng dụng NeoDesk đã được cài đặt.",
+    "support_log": "Chưa có hệ thống nào báo cáo điều này.",
+    "support_monitors": "Chưa có hệ thống nào áp dụng quy tắc màn hình. Thiết bị báo cáo chúng là không được hỗ trợ.",
+    "support_disks": "Mã hóa ổ đĩa được kiểm tra trên Windows (BitLocker), Linux (LUKS) và macOS (FileVault): thiết bị báo cáo mã hóa có bật hay không, nhưng NeoDesk không bật nó. Chưa có hệ thống nào áp dụng các quy tắc ổ đĩa khác.",
+    "support_quotas": "Giới hạn CPU và bộ nhớ được áp dụng trên Linux cho từng người dùng đã đăng nhập, từ 10 phần trăm CPU và 25 phần trăm bộ nhớ trở lên. Windows và macOS không áp dụng giới hạn sử dụng, và chưa có hệ thống nào áp dụng giới hạn băng thông, dung lượng ổ đĩa và chương trình.",
+    "support_https": "NeoDesk Desktop chỉ áp dụng các quy tắc này từ máy chủ mà nó kết nối qua HTTPS. NeoDesk Companion và NeoDesk Headless áp dụng chúng cả qua HTTP.",
+    "device_report": "Báo cáo gần nhất của thiết bị này: {state}."
   },
   "sdk_studio": {
     "title": "SDK Studio",
