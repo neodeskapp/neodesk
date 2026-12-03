@@ -144,8 +144,8 @@ describe('tasks', () => {
 	});
 
 	test('retries and time limit: empty or invalid become 0 and 300', () => {
-		expect(taskNumbers('2', '600')).toEqual({ retries: 2, timeout: 600 });
-		expect(taskNumbers('', 'x')).toEqual({ retries: 0, timeout: 300 });
+		expect(taskNumbers('2', '600')).toEqual({ retries: 2, timeout_seconds: 600 });
+		expect(taskNumbers('', 'x')).toEqual({ retries: 0, timeout_seconds: 300 });
 	});
 });
 

@@ -118,7 +118,7 @@ type FleetTask struct {
 	ScheduleValue string     `json:"schedule_value"`
 	Script        string     `json:"script"`
 	Retries       int        `json:"retries"`
-	Timeout       int        `json:"timeout"`
+	Timeout       int        `json:"timeout_seconds"`
 	Status        string     `json:"status"`
 	CreatedBy     string     `json:"created_by"`
 	CreatedAt     httpx.Time `json:"created_at"`

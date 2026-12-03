@@ -62,7 +62,7 @@
 					: editing?.schedule_value || editing?.cron || '',
 			script: editing?.script || editing?.payload || '',
 			retries: String(editing?.retries ?? 0),
-			timeout: String(editing?.timeout ?? 300)
+			timeout: String(editing?.timeout_seconds ?? 300)
 		},
 		validate: (v) => {
 			const problem = taskProblem({

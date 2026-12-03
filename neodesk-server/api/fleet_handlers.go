@@ -456,7 +456,7 @@ func (s *Server) fleetTaskFrom(w http.ResponseWriter, r *http.Request, body flee
 	if timeout == 0 {
 		timeout = 300
 	}
-	timeout, okT := body.number("timeout", timeout)
+	timeout, okT := body.number("timeout_seconds", timeout)
 
 	problem := ""
 	switch {
