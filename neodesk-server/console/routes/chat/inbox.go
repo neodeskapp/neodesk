@@ -424,7 +424,7 @@ func (h *inboxRoutes) supportConversation(w http.ResponseWriter, r *http.Request
 // systemLine adds a line of the system to a conversation and hands it on.
 func (h *inboxRoutes) systemLine(ctx context.Context, conv string, event map[string]any) {
 	b, _ := json.Marshal(event)
-	msg, err := h.store().Post(ctx, chatstore.Message{ConversationID: conv, From: chatstore.System(), Text: string(b)}, nil)
+	msg, err := posted(conv)(h.store().Post(ctx, chatstore.Message{ConversationID: conv, From: chatstore.System(), Text: string(b)}, nil))
 	if err == nil {
 		h.hub.Published(ctx, msg)
 	}

@@ -319,6 +319,51 @@ func TestPostThroughTheAPIServer(t *testing.T) {
 	})
 }
 
+// failUpdates makes every UPDATE of chat_messages fail from now on, as a
+// busy database would after the row went in.
+func failUpdates(t *testing.T, db *store.DB) {
+	t.Helper()
+	ctx := context.Background()
+	queries := []string{`CREATE TRIGGER chat_updates_fail BEFORE UPDATE ON chat_messages BEGIN SELECT RAISE(ABORT, 'database is locked'); END`}
+	if db.IsPostgres() {
+		queries = []string{
+			`CREATE FUNCTION chat_updates_fail() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'database is busy'; END $$ LANGUAGE plpgsql`,
+			`CREATE TRIGGER chat_updates_fail BEFORE UPDATE ON chat_messages FOR EACH ROW EXECUTE FUNCTION chat_updates_fail()`,
+		}
+	}
+	for _, q := range queries {
+		if _, err := db.Exec(ctx, q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+}
+
+// TestAPostWhoseDetailsFailKeepsItsID: when the API server took the row
+// and storing the details fails after that, Post says so with
+// ErrPartlyStored and gives the message with the row's id, so the hub can
+// hand it on once instead of failing a send that is already stored (#599).
+func TestAPostWhoseDetailsFailKeepsItsID(t *testing.T) {
+	each(t, func(t *testing.T, s *Store, _ *clock) {
+		ctx := context.Background()
+		insert := func(ctx context.Context, conv, fromID, fromName, toID, text string) (int64, error) {
+			id, err := s.db.Insert(ctx, `INSERT INTO chat_messages (conversation_id, from_id, from_name, to_id, text) VALUES (?, ?, ?, ?, ?)`, conv, fromID, fromName, toID, text)
+			failUpdates(t, s.db)
+			return id, err
+		}
+		m, err := s.Post(ctx, Message{ConversationID: "dev1", From: anna, Text: "hi", ClientID: "c1"}, insert)
+		if !errors.Is(err, ErrPartlyStored) {
+			t.Fatalf("error %v, want ErrPartlyStored", err)
+		}
+		var rowID int64
+		if err := s.db.QueryRow(ctx, `SELECT id FROM chat_messages WHERE text = 'hi'`).Scan(&rowID); err != nil {
+			t.Fatal(err)
+		}
+		if m.ID != rowID || m.Text != "hi" || m.ClientID != "c1" || m.From != anna {
+			t.Errorf("message %+v, want the row's id %d with what was posted", m, rowID)
+		}
+	})
+}
+
 // TestCanned: an account sees the shared replies and its own, not other
 // accounts' own.
 func TestCanned(t *testing.T) {
