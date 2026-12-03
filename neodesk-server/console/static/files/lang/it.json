@@ -2542,7 +2542,14 @@
     "action_tenant_device_removed": "Dispositivo rimosso dal tenant",
     "action_tenant_user_assigned": "Account assegnato al tenant",
     "action_tenant_user_removed": "Account rimosso dal tenant",
-    "action_template_deleted": "Modello eliminato"
+    "action_template_deleted": "Modello eliminato",
+    "detail_device_moved": "Dispositivo {device} spostato nella cartella {name}",
+    "detail_device_moved_out": "Dispositivo {device} tolto dalla sua cartella",
+    "detail_devices_moved": "Dispositivi spostati nella cartella {name}",
+    "detail_devices_moved_out": "Dispositivi tolti dalla loro cartella",
+    "detail_branding_reset": "Aspetto ripristinato ai valori predefiniti",
+    "field_devices": "Dispositivi",
+    "field_pictures_deleted": "Immagini eliminate"
   },
   "generator": {
     "errors": {
@@ -4390,7 +4397,8 @@
     "reading_date_today": "{field}: {date} (oggi)",
     "reading_date_past": "{field}: {date} ({days} di ritardo)",
     "reading_date_restricted": "{field}: in scadenza entro {days} (la data è riservata)",
-    "reading_date_restricted_today": "{field}: in scadenza oggi o prima (la data è riservata)"
+    "reading_date_restricted_today": "{field}: in scadenza oggi o prima (la data è riservata)",
+    "rule_effect_date": "Le regole sulle date vengono controllate al salvataggio e poi una volta al giorno."
   },
   "file_transfer": {
     "download": "Scarica",
@@ -11128,7 +11136,8 @@
     "rule_quiet_same_time": "La fine deve essere diversa dall'inizio.",
     "rule_quiet_failed": "La regola è stata salvata, ma le sue ore di silenzio no.",
     "rule_quiet_summary": "Silenzio {days} {from}–{to}",
-    "rule_quiet_every_day": "ogni giorno"
+    "rule_quiet_every_day": "ogni giorno",
+    "already_running": "Già in manutenzione: prolunga o termina la sua finestra."
   },
   "customfields": {
     "err_not_found": "Questo campo dispositivo non esiste.",

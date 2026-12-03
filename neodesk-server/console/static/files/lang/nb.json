@@ -2548,7 +2548,14 @@
     "action_tenant_device_removed": "Enhet fjernet fra leietaker",
     "action_tenant_user_assigned": "Konto tildelt leietaker",
     "action_tenant_user_removed": "Konto fjernet fra leietaker",
-    "action_template_deleted": "Mal slettet"
+    "action_template_deleted": "Mal slettet",
+    "detail_device_moved": "Flyttet enheten {device} til mappen {name}",
+    "detail_device_moved_out": "Tok enheten {device} ut av mappen sin",
+    "detail_devices_moved": "Flyttet enheter til mappen {name}",
+    "detail_devices_moved_out": "Tok enheter ut av mappen sin",
+    "detail_branding_reset": "Tilbakestilte utseendet til standard",
+    "field_devices": "Enheter",
+    "field_pictures_deleted": "Slettede bilder"
   },
   "generator": {
     "errors": {
@@ -4396,7 +4403,8 @@
     "reading_date_today": "{field}: {date} (i dag)",
     "reading_date_past": "{field}: {date} ({days} på overtid)",
     "reading_date_restricted": "{field}: forfaller innen {days} (datoen er begrenset)",
-    "reading_date_restricted_today": "{field}: forfaller i dag eller tidligere (datoen er begrenset)"
+    "reading_date_restricted_today": "{field}: forfaller i dag eller tidligere (datoen er begrenset)",
+    "rule_effect_date": "Datoregler sjekkes når du lagrer, og deretter én gang om dagen."
   },
   "file_transfer": {
     "download": "Last ned",
@@ -11134,7 +11142,8 @@
     "rule_quiet_same_time": "Slutten må være forskjellig fra starten.",
     "rule_quiet_failed": "Regelen ble lagret, men ikke de stille timene.",
     "rule_quiet_summary": "Stille {days} {from}–{to}",
-    "rule_quiet_every_day": "hver dag"
+    "rule_quiet_every_day": "hver dag",
+    "already_running": "Allerede i vedlikehold: forleng eller avslutt vinduet i stedet."
   },
   "customfields": {
     "err_not_found": "Dette enhetsfeltet finnes ikke.",

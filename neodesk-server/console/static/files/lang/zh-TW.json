@@ -2546,7 +2546,14 @@
     "action_tenant_device_removed": "裝置已移出租戶",
     "action_tenant_user_assigned": "帳戶已指派給租戶",
     "action_tenant_user_removed": "帳戶已移出租戶",
-    "action_template_deleted": "範本已刪除"
+    "action_template_deleted": "範本已刪除",
+    "detail_device_moved": "已將裝置 {device} 移至資料夾 {name}",
+    "detail_device_moved_out": "已將裝置 {device} 移出其資料夾",
+    "detail_devices_moved": "已將裝置移至資料夾 {name}",
+    "detail_devices_moved_out": "已將裝置移出其資料夾",
+    "detail_branding_reset": "已將外觀重設為預設值",
+    "field_devices": "裝置",
+    "field_pictures_deleted": "已刪除的圖片"
   },
   "generator": {
     "errors": {
@@ -4411,7 +4418,8 @@
     "reading_date_today": "{field}：{date}（今天）",
     "reading_date_past": "{field}：{date}（已逾期 {days}）",
     "reading_date_restricted": "{field}：{days} 內到期（日期受限）",
-    "reading_date_restricted_today": "{field}：今天或更早到期（日期受限）"
+    "reading_date_restricted_today": "{field}：今天或更早到期（日期受限）",
+    "rule_effect_date": "日期規則會在儲存時檢查，之後每天檢查一次。"
   },
   "file_transfer": {
     "download": "下載",
@@ -11132,7 +11140,8 @@
     "rule_quiet_same_time": "結束時間必須與開始時間不同。",
     "rule_quiet_failed": "規則已儲存，但勿擾時段未儲存。",
     "rule_quiet_summary": "勿擾 {days} {from}–{to}",
-    "rule_quiet_every_day": "每天"
+    "rule_quiet_every_day": "每天",
+    "already_running": "已在維護中：請改為延長或結束其維護時段。"
   },
   "customfields": {
     "err_not_found": "沒有這個裝置欄位。",

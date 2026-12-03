@@ -94,6 +94,16 @@ describe('in German', () => {
 		).toBe(
 			'Angemeldet; Adresse: 10.0.0.5; Browser: Mozilla/5.0 (X11; Linux x86_64) Chrome/156.0; Fingerabdruck: none'
 		);
+		// Folder moves name the folder, and the branding reset counts its pictures (#635)
+		expect(detailsText('Moved device 900100031 to folder Office', t)).toBe(
+			'Gerät 900100031 in den Ordner Office verschoben'
+		);
+		expect(detailsText('Moved devices out of their folder; devices=2', t)).toBe(
+			'Geräte aus ihrem Ordner genommen; Geräte: 2'
+		);
+		expect(detailsText('Reset branding to defaults; pictures_deleted=1', t)).toBe(
+			'Erscheinungsbild auf die Standardwerte zurückgesetzt; Gelöschte Bilder: 1'
+		);
 		expect(detailsText('Approved enrollment for device 900200005 (mode: standard)', t)).toBe(
 			'Registrierung von Gerät 900200005 freigegeben (Modus: standard)'
 		);

@@ -2546,7 +2546,14 @@
     "action_tenant_device_removed": "Usunięto urządzenie z dzierżawcy",
     "action_tenant_user_assigned": "Przypisano konto do dzierżawcy",
     "action_tenant_user_removed": "Usunięto konto z dzierżawcy",
-    "action_template_deleted": "Usunięto szablon"
+    "action_template_deleted": "Usunięto szablon",
+    "detail_device_moved": "Przeniesiono urządzenie {device} do folderu {name}",
+    "detail_device_moved_out": "Usunięto urządzenie {device} z jego folderu",
+    "detail_devices_moved": "Przeniesiono urządzenia do folderu {name}",
+    "detail_devices_moved_out": "Usunięto urządzenia z ich folderu",
+    "detail_branding_reset": "Przywrócono domyślny wygląd",
+    "field_devices": "Urządzenia",
+    "field_pictures_deleted": "Usunięte obrazy"
   },
   "generator": {
     "errors": {
@@ -4463,7 +4470,8 @@
     "reading_date_today": "{field}: {date} (dzisiaj)",
     "reading_date_past": "{field}: {date} (po terminie: {days})",
     "reading_date_restricted": "{field}: termin w ciągu {days} (data jest zastrzeżona)",
-    "reading_date_restricted_today": "{field}: termin dzisiaj lub wcześniej (data jest zastrzeżona)"
+    "reading_date_restricted_today": "{field}: termin dzisiaj lub wcześniej (data jest zastrzeżona)",
+    "rule_effect_date": "Reguły dat są sprawdzane przy zapisie, a potem raz dziennie."
   },
   "file_transfer": {
     "download": "Pobierz",
@@ -11246,7 +11254,8 @@
     "rule_quiet_same_time": "Koniec musi być inny niż początek.",
     "rule_quiet_failed": "Reguła została zapisana, ale jej godziny ciszy nie.",
     "rule_quiet_summary": "Cisza {days} {from}–{to}",
-    "rule_quiet_every_day": "codziennie"
+    "rule_quiet_every_day": "codziennie",
+    "already_running": "Już w trakcie konserwacji: przedłuż lub zakończ jej okno."
   },
   "customfields": {
     "err_not_found": "To pole urządzenia nie istnieje.",

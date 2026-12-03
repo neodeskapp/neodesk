@@ -2548,7 +2548,14 @@
     "action_tenant_device_removed": "डिवाइस टेनेंट से हटाया गया",
     "action_tenant_user_assigned": "खाता टेनेंट को सौंपा गया",
     "action_tenant_user_removed": "खाता टेनेंट से हटाया गया",
-    "action_template_deleted": "टेम्पलेट हटाया गया"
+    "action_template_deleted": "टेम्पलेट हटाया गया",
+    "detail_device_moved": "डिवाइस {device} को फ़ोल्डर {name} में ले जाया गया",
+    "detail_device_moved_out": "डिवाइस {device} को उसके फ़ोल्डर से निकाला गया",
+    "detail_devices_moved": "डिवाइस फ़ोल्डर {name} में ले जाए गए",
+    "detail_devices_moved_out": "डिवाइस उनके फ़ोल्डर से निकाले गए",
+    "detail_branding_reset": "रूप-रंग डिफ़ॉल्ट पर रीसेट किया गया",
+    "field_devices": "डिवाइस",
+    "field_pictures_deleted": "हटाई गई तस्वीरें"
   },
   "generator": {
     "errors": {
@@ -4396,7 +4403,8 @@
     "reading_date_today": "{field}: {date} (आज)",
     "reading_date_past": "{field}: {date} ({days} की देरी)",
     "reading_date_restricted": "{field}: {days} के भीतर देय (तारीख प्रतिबंधित है)",
-    "reading_date_restricted_today": "{field}: आज या पहले देय (तारीख प्रतिबंधित है)"
+    "reading_date_restricted_today": "{field}: आज या पहले देय (तारीख प्रतिबंधित है)",
+    "rule_effect_date": "तारीख वाले नियम सहेजते समय और फिर दिन में एक बार जाँचे जाते हैं।"
   },
   "file_transfer": {
     "download": "डाउनलोड करें",
@@ -11134,7 +11142,8 @@
     "rule_quiet_same_time": "अंत शुरुआत से अलग होना चाहिए।",
     "rule_quiet_failed": "नियम सहेजा गया, पर उसके शांत घंटे नहीं।",
     "rule_quiet_summary": "शांत {days} {from}–{to}",
-    "rule_quiet_every_day": "हर दिन"
+    "rule_quiet_every_day": "हर दिन",
+    "already_running": "पहले से रखरखाव में है: इसके बजाय उसकी विंडो बढ़ाएँ या खत्म करें।"
   },
   "customfields": {
     "err_not_found": "यह डिवाइस फ़ील्ड मौजूद नहीं है।",

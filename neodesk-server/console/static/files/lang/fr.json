@@ -2546,7 +2546,14 @@
     "action_tenant_device_removed": "Appareil retiré du locataire",
     "action_tenant_user_assigned": "Compte attribué au locataire",
     "action_tenant_user_removed": "Compte retiré du locataire",
-    "action_template_deleted": "Modèle supprimé"
+    "action_template_deleted": "Modèle supprimé",
+    "detail_device_moved": "Appareil {device} déplacé dans le dossier {name}",
+    "detail_device_moved_out": "Appareil {device} retiré de son dossier",
+    "detail_devices_moved": "Appareils déplacés dans le dossier {name}",
+    "detail_devices_moved_out": "Appareils retirés de leur dossier",
+    "detail_branding_reset": "Apparence réinitialisée aux valeurs par défaut",
+    "field_devices": "Appareils",
+    "field_pictures_deleted": "Images supprimées"
   },
   "generator": {
     "errors": {
@@ -4411,7 +4418,8 @@
     "reading_date_today": "{field} : {date} (aujourd'hui)",
     "reading_date_past": "{field} : {date} ({days} de retard)",
     "reading_date_restricted": "{field} : échéance dans {days} (la date est restreinte)",
-    "reading_date_restricted_today": "{field} : échéance aujourd'hui ou avant (la date est restreinte)"
+    "reading_date_restricted_today": "{field} : échéance aujourd'hui ou avant (la date est restreinte)",
+    "rule_effect_date": "Les règles de date sont vérifiées à l’enregistrement, puis une fois par jour."
   },
   "file_transfer": {
     "download": "Télécharger la clé",
@@ -11132,7 +11140,8 @@
     "rule_quiet_same_time": "La fin doit être différente du début.",
     "rule_quiet_failed": "La règle a été enregistrée, mais pas ses heures calmes.",
     "rule_quiet_summary": "Calme {days} {from}–{to}",
-    "rule_quiet_every_day": "tous les jours"
+    "rule_quiet_every_day": "tous les jours",
+    "already_running": "Déjà en maintenance : prolongez ou terminez plutôt sa fenêtre."
   },
   "customfields": {
     "err_not_found": "Ce champ d'appareil n'existe pas.",

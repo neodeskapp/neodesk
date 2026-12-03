@@ -2548,7 +2548,14 @@
     "action_tenant_device_removed": "Laite poistettu vuokralaiselta",
     "action_tenant_user_assigned": "Tili määritetty vuokralaiselle",
     "action_tenant_user_removed": "Tili poistettu vuokralaiselta",
-    "action_template_deleted": "Mallipohja poistettu"
+    "action_template_deleted": "Mallipohja poistettu",
+    "detail_device_moved": "Laite {device} siirretty kansioon {name}",
+    "detail_device_moved_out": "Laite {device} poistettu kansiostaan",
+    "detail_devices_moved": "Laitteet siirretty kansioon {name}",
+    "detail_devices_moved_out": "Laitteet poistettu kansiostaan",
+    "detail_branding_reset": "Ulkoasu palautettu oletuksiin",
+    "field_devices": "Laitteet",
+    "field_pictures_deleted": "Poistetut kuvat"
   },
   "generator": {
     "errors": {
@@ -4396,7 +4403,8 @@
     "reading_date_today": "{field}: {date} (tänään)",
     "reading_date_past": "{field}: {date} ({days} myöhässä)",
     "reading_date_restricted": "{field}: erääntyy {days} kuluessa (päivämäärä on rajattu)",
-    "reading_date_restricted_today": "{field}: erääntyy tänään tai aiemmin (päivämäärä on rajattu)"
+    "reading_date_restricted_today": "{field}: erääntyy tänään tai aiemmin (päivämäärä on rajattu)",
+    "rule_effect_date": "Päivämääräsäännöt tarkistetaan tallennettaessa ja sen jälkeen kerran päivässä."
   },
   "file_transfer": {
     "download": "Lataa",
@@ -11134,7 +11142,8 @@
     "rule_quiet_same_time": "Lopun on oltava eri kuin alun.",
     "rule_quiet_failed": "Sääntö tallennettiin, mutta sen hiljaiset tunnit eivät.",
     "rule_quiet_summary": "Hiljaista {days} {from}–{to}",
-    "rule_quiet_every_day": "joka päivä"
+    "rule_quiet_every_day": "joka päivä",
+    "already_running": "Jo huollossa: jatka tai lopeta sen ikkuna."
   },
   "customfields": {
     "err_not_found": "Tätä laitekenttää ei ole.",

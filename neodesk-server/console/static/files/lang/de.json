@@ -2542,7 +2542,14 @@
     "action_tenant_device_removed": "Gerät vom Mandanten entfernt",
     "action_tenant_user_assigned": "Konto dem Mandanten zugewiesen",
     "action_tenant_user_removed": "Konto vom Mandanten entfernt",
-    "action_template_deleted": "Vorlage gelöscht"
+    "action_template_deleted": "Vorlage gelöscht",
+    "detail_device_moved": "Gerät {device} in den Ordner {name} verschoben",
+    "detail_device_moved_out": "Gerät {device} aus seinem Ordner genommen",
+    "detail_devices_moved": "Geräte in den Ordner {name} verschoben",
+    "detail_devices_moved_out": "Geräte aus ihrem Ordner genommen",
+    "detail_branding_reset": "Erscheinungsbild auf die Standardwerte zurückgesetzt",
+    "field_devices": "Geräte",
+    "field_pictures_deleted": "Gelöschte Bilder"
   },
   "generator": {
     "errors": {
@@ -4390,7 +4397,8 @@
     "reading_date_today": "{field}: {date} (heute)",
     "reading_date_past": "{field}: {date} ({days} überfällig)",
     "reading_date_restricted": "{field}: fällig innerhalb von {days} (das Datum ist geschützt)",
-    "reading_date_restricted_today": "{field}: heute oder früher fällig (das Datum ist geschützt)"
+    "reading_date_restricted_today": "{field}: heute oder früher fällig (das Datum ist geschützt)",
+    "rule_effect_date": "Datumsregeln werden beim Speichern und danach einmal am Tag geprüft."
   },
   "file_transfer": {
     "download": "Schlüssel herunterladen",
@@ -11128,7 +11136,8 @@
     "rule_quiet_same_time": "Das Ende muss sich vom Beginn unterscheiden.",
     "rule_quiet_failed": "Die Regel wurde gespeichert, ihre Ruhezeiten aber nicht.",
     "rule_quiet_summary": "Ruhezeit {days} {from}–{to}",
-    "rule_quiet_every_day": "täglich"
+    "rule_quiet_every_day": "täglich",
+    "already_running": "Schon in Wartung: verlängere oder beende stattdessen das Wartungsfenster."
   },
   "customfields": {
     "err_not_found": "Dieses Gerätefeld gibt es nicht.",

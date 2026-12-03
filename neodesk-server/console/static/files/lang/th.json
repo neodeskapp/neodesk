@@ -2548,7 +2548,14 @@
     "action_tenant_device_removed": "นำอุปกรณ์ออกจากผู้เช่าแล้ว",
     "action_tenant_user_assigned": "กำหนดบัญชีให้ผู้เช่าแล้ว",
     "action_tenant_user_removed": "นำบัญชีออกจากผู้เช่าแล้ว",
-    "action_template_deleted": "ลบเทมเพลตแล้ว"
+    "action_template_deleted": "ลบเทมเพลตแล้ว",
+    "detail_device_moved": "ย้ายอุปกรณ์ {device} ไปยังโฟลเดอร์ {name} แล้ว",
+    "detail_device_moved_out": "นำอุปกรณ์ {device} ออกจากโฟลเดอร์แล้ว",
+    "detail_devices_moved": "ย้ายอุปกรณ์ไปยังโฟลเดอร์ {name} แล้ว",
+    "detail_devices_moved_out": "นำอุปกรณ์ออกจากโฟลเดอร์แล้ว",
+    "detail_branding_reset": "รีเซ็ตลักษณะที่ปรากฏเป็นค่าเริ่มต้นแล้ว",
+    "field_devices": "อุปกรณ์",
+    "field_pictures_deleted": "รูปภาพที่ลบ"
   },
   "generator": {
     "errors": {
@@ -4396,7 +4403,8 @@
     "reading_date_today": "{field}: {date} (วันนี้)",
     "reading_date_past": "{field}: {date} (เลยกำหนด {days})",
     "reading_date_restricted": "{field}: ครบกำหนดภายใน {days} (วันที่ถูกจำกัด)",
-    "reading_date_restricted_today": "{field}: ครบกำหนดวันนี้หรือก่อนหน้า (วันที่ถูกจำกัด)"
+    "reading_date_restricted_today": "{field}: ครบกำหนดวันนี้หรือก่อนหน้า (วันที่ถูกจำกัด)",
+    "rule_effect_date": "กฎวันที่จะตรวจเมื่อบันทึก และหลังจากนั้นวันละครั้ง"
   },
   "file_transfer": {
     "download": "ดาวน์โหลด",
@@ -11134,7 +11142,8 @@
     "rule_quiet_same_time": "เวลาสิ้นสุดต้องต่างจากเวลาเริ่ม",
     "rule_quiet_failed": "บันทึกกฎแล้ว แต่ไม่ได้บันทึกช่วงเวลาเงียบ",
     "rule_quiet_summary": "เงียบ {days} {from}–{to}",
-    "rule_quiet_every_day": "ทุกวัน"
+    "rule_quiet_every_day": "ทุกวัน",
+    "already_running": "อยู่ระหว่างบำรุงรักษาแล้ว: ให้ขยายหรือสิ้นสุดช่วงเวลาบำรุงรักษาเดิมแทน"
   },
   "customfields": {
     "err_not_found": "ไม่มีฟิลด์อุปกรณ์นี้",

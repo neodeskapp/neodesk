@@ -197,7 +197,8 @@ func (h *handlers) resetBranding(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	removed, err := b.RemoveUnusedPictures(r.Context())
-	_ = h.d.LogAction(r, "branding_reset", "Reset branding to defaults and deleted "+strconv.Itoa(len(removed))+" uploaded pictures")
+	// The count as a field: the console names it in its language (#635)
+	_ = h.d.LogAction(r, "branding_reset", "Reset branding to defaults; pictures_deleted="+strconv.Itoa(len(removed)))
 	if err != nil {
 		h.serverError(w, r, "Reset branding", err)
 		return

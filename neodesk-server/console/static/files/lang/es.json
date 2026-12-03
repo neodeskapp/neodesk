@@ -2542,7 +2542,14 @@
     "action_tenant_device_removed": "Dispositivo quitado del inquilino",
     "action_tenant_user_assigned": "Cuenta asignada al inquilino",
     "action_tenant_user_removed": "Cuenta quitada del inquilino",
-    "action_template_deleted": "Plantilla eliminada"
+    "action_template_deleted": "Plantilla eliminada",
+    "detail_device_moved": "Dispositivo {device} movido a la carpeta {name}",
+    "detail_device_moved_out": "Dispositivo {device} sacado de su carpeta",
+    "detail_devices_moved": "Dispositivos movidos a la carpeta {name}",
+    "detail_devices_moved_out": "Dispositivos sacados de su carpeta",
+    "detail_branding_reset": "Apariencia restablecida a los valores predeterminados",
+    "field_devices": "Dispositivos",
+    "field_pictures_deleted": "Imágenes eliminadas"
   },
   "generator": {
     "errors": {
@@ -4390,7 +4397,8 @@
     "reading_date_today": "{field}: {date} (hoy)",
     "reading_date_past": "{field}: {date} ({days} de retraso)",
     "reading_date_restricted": "{field}: vence dentro de {days} (la fecha está restringida)",
-    "reading_date_restricted_today": "{field}: vence hoy o antes (la fecha está restringida)"
+    "reading_date_restricted_today": "{field}: vence hoy o antes (la fecha está restringida)",
+    "rule_effect_date": "Las reglas de fecha se comprueban al guardar y después una vez al día."
   },
   "file_transfer": {
     "download": "Descargar clave",
@@ -11128,7 +11136,8 @@
     "rule_quiet_same_time": "El final tiene que ser distinto del inicio.",
     "rule_quiet_failed": "La regla se guardó, pero sus horas de silencio no.",
     "rule_quiet_summary": "Silencio {days} {from}–{to}",
-    "rule_quiet_every_day": "todos los días"
+    "rule_quiet_every_day": "todos los días",
+    "already_running": "Ya está en mantenimiento: amplía o termina su ventana."
   },
   "customfields": {
     "err_not_found": "Este campo de dispositivo no existe.",

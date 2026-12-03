@@ -2544,7 +2544,14 @@
     "action_tenant_device_removed": "Zařízení odebráno tenantovi",
     "action_tenant_user_assigned": "Účet přiřazen tenantovi",
     "action_tenant_user_removed": "Účet odebrán tenantovi",
-    "action_template_deleted": "Šablona odstraněna"
+    "action_template_deleted": "Šablona odstraněna",
+    "detail_device_moved": "Zařízení {device} přesunuto do složky {name}",
+    "detail_device_moved_out": "Zařízení {device} vyjmuto ze své složky",
+    "detail_devices_moved": "Zařízení přesunuta do složky {name}",
+    "detail_devices_moved_out": "Zařízení vyjmuta ze svých složek",
+    "detail_branding_reset": "Vzhled obnoven na výchozí",
+    "field_devices": "Zařízení",
+    "field_pictures_deleted": "Smazané obrázky"
   },
   "generator": {
     "errors": {
@@ -4418,7 +4425,8 @@
     "reading_date_today": "{field}: {date} (dnes)",
     "reading_date_past": "{field}: {date} (po termínu {days})",
     "reading_date_restricted": "{field}: splatné do {days} (datum je chráněné)",
-    "reading_date_restricted_today": "{field}: splatné dnes nebo dříve (datum je chráněné)"
+    "reading_date_restricted_today": "{field}: splatné dnes nebo dříve (datum je chráněné)",
+    "rule_effect_date": "Pravidla pro data se kontrolují při uložení a pak jednou denně."
   },
   "file_transfer": {
     "download": "Stáhnout",
@@ -11187,7 +11195,8 @@
     "rule_quiet_same_time": "Konec se musí lišit od začátku.",
     "rule_quiet_failed": "Pravidlo bylo uloženo, ale jeho tichý režim ne.",
     "rule_quiet_summary": "Ticho {days} {from}–{to}",
-    "rule_quiet_every_day": "každý den"
+    "rule_quiet_every_day": "každý den",
+    "already_running": "Už je v údržbě: místo toho prodlužte nebo ukončete její okno."
   },
   "customfields": {
     "err_not_found": "Toto pole zařízení neexistuje.",

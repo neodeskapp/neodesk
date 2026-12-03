@@ -154,7 +154,7 @@ func TestResetCanRemoveUploadedPictures(t *testing.T) {
 		if res.Status != http.StatusOK || res.Body != `{"success":true,"message":"Branding reset to defaults","removed":["`+strings.Join(removed, `","`)+`"]}` {
 			t.Fatalf("reset with pictures: %d %s", res.Status, res.Body)
 		}
-		if got := lastAudit(t, w); got != "branding_reset|Reset branding to defaults and deleted 3 uploaded pictures|127.0.0.1|1" {
+		if got := lastAudit(t, w); got != "branding_reset|Reset branding to defaults; pictures_deleted=3|127.0.0.1|1" {
 			t.Errorf("audit: %s", got)
 		}
 		left := files(t, uploads)

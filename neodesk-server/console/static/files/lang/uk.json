@@ -2554,7 +2554,14 @@
     "action_tenant_device_removed": "Пристрій вилучено в орендаря",
     "action_tenant_user_assigned": "Обліковий запис призначено орендарю",
     "action_tenant_user_removed": "Обліковий запис вилучено в орендаря",
-    "action_template_deleted": "Шаблон видалено"
+    "action_template_deleted": "Шаблон видалено",
+    "detail_device_moved": "Пристрій {device} переміщено в папку {name}",
+    "detail_device_moved_out": "Пристрій {device} вилучено з його папки",
+    "detail_devices_moved": "Пристрої переміщено в папку {name}",
+    "detail_devices_moved_out": "Пристрої вилучено з їхньої папки",
+    "detail_branding_reset": "Вигляд скинуто до типових значень",
+    "field_devices": "Пристрої",
+    "field_pictures_deleted": "Видалені зображення"
   },
   "generator": {
     "errors": {
@@ -4473,7 +4480,8 @@
     "reading_date_today": "{field}: {date} (сьогодні)",
     "reading_date_past": "{field}: {date} (прострочено на {days})",
     "reading_date_restricted": "{field}: термін протягом {days} (дату обмежено)",
-    "reading_date_restricted_today": "{field}: термін сьогодні або раніше (дату обмежено)"
+    "reading_date_restricted_today": "{field}: термін сьогодні або раніше (дату обмежено)",
+    "rule_effect_date": "Правила дат перевіряються під час збереження, а потім раз на день."
   },
   "file_transfer": {
     "download": "Завантажити",
@@ -11280,7 +11288,8 @@
     "rule_quiet_same_time": "Кінець має відрізнятися від початку.",
     "rule_quiet_failed": "Правило збережено, а його тихі години ні.",
     "rule_quiet_summary": "Тихо {days} {from}–{to}",
-    "rule_quiet_every_day": "щодня"
+    "rule_quiet_every_day": "щодня",
+    "already_running": "Уже на обслуговуванні: натомість подовжте або завершіть його вікно."
   },
   "customfields": {
     "err_not_found": "Такого поля пристрою немає.",

@@ -2542,7 +2542,14 @@
     "action_tenant_device_removed": "Apparaat verwijderd van tenant",
     "action_tenant_user_assigned": "Account toegewezen aan tenant",
     "action_tenant_user_removed": "Account verwijderd van tenant",
-    "action_template_deleted": "Sjabloon verwijderd"
+    "action_template_deleted": "Sjabloon verwijderd",
+    "detail_device_moved": "Apparaat {device} verplaatst naar map {name}",
+    "detail_device_moved_out": "Apparaat {device} uit zijn map gehaald",
+    "detail_devices_moved": "Apparaten verplaatst naar map {name}",
+    "detail_devices_moved_out": "Apparaten uit hun map gehaald",
+    "detail_branding_reset": "Weergave teruggezet naar de standaardwaarden",
+    "field_devices": "Apparaten",
+    "field_pictures_deleted": "Verwijderde afbeeldingen"
   },
   "generator": {
     "errors": {
@@ -4390,7 +4397,8 @@
     "reading_date_today": "{field}: {date} (vandaag)",
     "reading_date_past": "{field}: {date} ({days} te laat)",
     "reading_date_restricted": "{field}: vervalt binnen {days} (de datum is afgeschermd)",
-    "reading_date_restricted_today": "{field}: vervalt vandaag of eerder (de datum is afgeschermd)"
+    "reading_date_restricted_today": "{field}: vervalt vandaag of eerder (de datum is afgeschermd)",
+    "rule_effect_date": "Datumregels worden gecontroleerd bij opslaan en daarna één keer per dag."
   },
   "file_transfer": {
     "download": "Downloaden",
@@ -11128,7 +11136,8 @@
     "rule_quiet_same_time": "Het einde moet verschillen van het begin.",
     "rule_quiet_failed": "De regel is opgeslagen, maar de stille uren niet.",
     "rule_quiet_summary": "Stil {days} {from}–{to}",
-    "rule_quiet_every_day": "elke dag"
+    "rule_quiet_every_day": "elke dag",
+    "already_running": "Al in onderhoud: verleng of beëindig liever het venster."
   },
   "customfields": {
     "err_not_found": "Dit apparaatveld bestaat niet.",

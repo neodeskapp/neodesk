@@ -2548,7 +2548,14 @@
     "action_tenant_device_removed": "Cihaz kiracıdan çıkarıldı",
     "action_tenant_user_assigned": "Hesap kiracıya atandı",
     "action_tenant_user_removed": "Hesap kiracıdan çıkarıldı",
-    "action_template_deleted": "Şablon silindi"
+    "action_template_deleted": "Şablon silindi",
+    "detail_device_moved": "{device} cihazı {name} klasörüne taşındı",
+    "detail_device_moved_out": "{device} cihazı klasöründen çıkarıldı",
+    "detail_devices_moved": "Cihazlar {name} klasörüne taşındı",
+    "detail_devices_moved_out": "Cihazlar klasörlerinden çıkarıldı",
+    "detail_branding_reset": "Görünüm varsayılanlara sıfırlandı",
+    "field_devices": "Cihazlar",
+    "field_pictures_deleted": "Silinen resimler"
   },
   "generator": {
     "errors": {
@@ -4396,7 +4403,8 @@
     "reading_date_today": "{field}: {date} (bugün)",
     "reading_date_past": "{field}: {date} ({days} gecikmiş)",
     "reading_date_restricted": "{field}: {days} içinde sona eriyor (tarih kısıtlı)",
-    "reading_date_restricted_today": "{field}: bugün veya daha önce sona eriyor (tarih kısıtlı)"
+    "reading_date_restricted_today": "{field}: bugün veya daha önce sona eriyor (tarih kısıtlı)",
+    "rule_effect_date": "Tarih kuralları kaydettiğinizde ve sonra günde bir kez denetlenir."
   },
   "file_transfer": {
     "download": "İndir",
@@ -11134,7 +11142,8 @@
     "rule_quiet_same_time": "Bitiş başlangıçtan farklı olmalı.",
     "rule_quiet_failed": "Kural kaydedildi ama sessiz saatleri kaydedilmedi.",
     "rule_quiet_summary": "Sessiz {days} {from}–{to}",
-    "rule_quiet_every_day": "her gün"
+    "rule_quiet_every_day": "her gün",
+    "already_running": "Zaten bakımda: bunun yerine bakım penceresini uzatın veya bitirin."
   },
   "customfields": {
     "err_not_found": "Böyle bir cihaz alanı yok.",

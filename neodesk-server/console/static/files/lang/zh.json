@@ -2542,7 +2542,14 @@
     "action_tenant_device_removed": "设备已移出租户",
     "action_tenant_user_assigned": "账号已分配给租户",
     "action_tenant_user_removed": "账号已移出租户",
-    "action_template_deleted": "模板已删除"
+    "action_template_deleted": "模板已删除",
+    "detail_device_moved": "已将设备 {device} 移至文件夹 {name}",
+    "detail_device_moved_out": "已将设备 {device} 移出其文件夹",
+    "detail_devices_moved": "已将设备移至文件夹 {name}",
+    "detail_devices_moved_out": "已将设备移出其文件夹",
+    "detail_branding_reset": "已将外观重置为默认值",
+    "field_devices": "设备",
+    "field_pictures_deleted": "已删除的图片"
   },
   "generator": {
     "errors": {
@@ -4390,7 +4397,8 @@
     "reading_date_today": "{field}：{date}（今天）",
     "reading_date_past": "{field}：{date}（已逾期 {days}）",
     "reading_date_restricted": "{field}：{days} 内到期（日期受限）",
-    "reading_date_restricted_today": "{field}：今天或更早到期（日期受限）"
+    "reading_date_restricted_today": "{field}：今天或更早到期（日期受限）",
+    "rule_effect_date": "日期规则在保存时检查，之后每天检查一次。"
   },
   "file_transfer": {
     "download": "下载",
@@ -11128,7 +11136,8 @@
     "rule_quiet_same_time": "结束时间必须与开始时间不同。",
     "rule_quiet_failed": "规则已保存，但免打扰时段未保存。",
     "rule_quiet_summary": "免打扰 {days} {from}–{to}",
-    "rule_quiet_every_day": "每天"
+    "rule_quiet_every_day": "每天",
+    "already_running": "已在维护中：请改为延长或结束其维护窗口。"
   },
   "customfields": {
     "err_not_found": "没有这个设备字段。",
