@@ -15,6 +15,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsjson"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/ws"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
 )
 
@@ -163,7 +164,14 @@ func (r *Relay) deliverV1(ctx context.Context, msg chatstore.Message) {
 	rm := r.rooms[msg.ConversationID]
 	if rm != nil {
 		rm.appendLocked([]byte(out))
-		rm.broadcastLocked(out, nil)
+		// The device's own message (the device API, CDAP, a session's
+		// line) doesn't go back to its agent, as one it sent on its socket
+		// doesn't (agentFrame)
+		var except *ws.Conn
+		if msg.From.Kind == chatstore.KindDevice && msg.From.ID == msg.ConversationID {
+			except = rm.agent
+		}
+		rm.broadcastLocked(out, except)
 	}
 	r.mu.Unlock()
 	r.toPanel(ctx, msg.ConversationID, nil, rm, out)

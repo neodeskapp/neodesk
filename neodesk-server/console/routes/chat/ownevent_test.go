@@ -77,3 +77,50 @@ func TestAnAgentDoesNotGetItsOwnMessageBack(t *testing.T) {
 		}
 	})
 }
+
+// TestADeviceDoesNotGetItsOwnMessageBack: a message the device stored
+// through the API server itself (POST /api/nd/chat/send, CDAP) reaches the
+// operators of version 1 in its room when its event comes, and not the
+// device's own socket of version 1, also when that socket opened before
+// the event was handed on (the contract case ws-chat/agent-message as
+// signed-out got the device API's message, #579).
+func TestADeviceDoesNotGetItsOwnMessageBack(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		relay, _ := hubRelay(t, db)
+		events := make(chan *goapi.Object, 4)
+		ctx, cancel := context.WithCancel(context.Background())
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			relay.relay.opts.Hub.WatchEvents(ctx, func(context.Context, string) (<-chan *goapi.Object, error) { return events, nil })
+		}()
+		defer func() { cancel(); close(events); <-done }()
+
+		agent := relay.agent(t, "dev1")
+		anna := relay.open(t, "anna", "dev1")
+		anna.takeType("history")
+		agent.sync(t)
+		agent.take()
+
+		// The API server stores the device's message and tells the bus
+		id, err := db.Insert(ctx, `INSERT INTO chat_messages (conversation_id, from_id, from_name, to_id, text) VALUES (?, ?, ?, ?, ?)`,
+			"dev1", "dev1", "Front desk", "", "from the device api")
+		if err != nil {
+			t.Fatal(err)
+		}
+		events <- goapi.NewObject("type", "chat_message", "data", goapi.NewObject("id", fmt.Sprint(id)))
+
+		got := anna.takeType("message")
+		if len(got) != 1 || !strings.Contains(got[0], `"from":"dev1","from_name":"Front desk"`) || !strings.Contains(got[0], `"text":"from the device api"`) {
+			t.Fatalf("the operator in the room got %q", got)
+		}
+		// The room's sockets get the message in one go, the agent first:
+		// whatever it got comes before the answer to its hello
+		agent.sync(t)
+		for _, f := range agent.take() {
+			if strings.Contains(f, "from the device api") {
+				t.Errorf("the device got its own message back: %s", f)
+			}
+		}
+	})
+}

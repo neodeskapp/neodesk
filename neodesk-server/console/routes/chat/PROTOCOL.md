@@ -574,7 +574,9 @@ see lines of the system and never see the console's other conversations.
   `/ws/chat/<id>` without `v=3`) get messages of version 3 as frames of
   version 1 (`{"type":"message","from":"operator","from_name":...,"text":...}`),
   text only; files arrive as their name. Replies, edits, deletions and
-  reactions don't reach them.
+  reactions don't reach them. An agent of version 1 never gets its own
+  device's messages back, also not those the device sent through
+  `/api/nd/chat/send`, CDAP or a remote session.
 - **CDAP agents** get a console user's message to their device as
   `chat_message` over CDAP, as before; their own `chat_message` lands in
   their device's conversation and reaches the console at once.
