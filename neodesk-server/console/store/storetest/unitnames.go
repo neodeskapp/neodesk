@@ -3,10 +3,8 @@ package storetest
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 )
 
@@ -64,93 +62,104 @@ func renamed(body string, only map[string]bool) string {
 // jsonb: jsonb orders an object's members by the length of their names,
 // then by their bytes, so a member that got a longer name moves. An object
 // with a renamed member whose other members are in that order is ordered
-// again; every other object keeps its order.
+// again; everything else keeps its text byte for byte.
 func UnitNamesJSONB(body string) string {
 	renamed := UnitNames(body)
 	if renamed == body {
 		return body
 	}
-	dec := json.NewDecoder(strings.NewReader(renamed))
-	dec.UseNumber()
-	v, err := orderedValue(dec)
+	out, err := jsonbOrdered([]byte(renamed))
 	if err != nil {
 		return renamed
 	}
-	var b strings.Builder
-	if writeOrdered(&b, v) != nil {
-		return renamed
-	}
-	return b.String()
+	return string(out)
 }
 
 type member struct {
 	name  string
-	value any
+	value []byte
 }
 
-type object []member
-
-func orderedValue(dec *json.Decoder) (any, error) {
-	tok, err := dec.Token()
-	if err != nil {
+// jsonbOrdered is raw JSON with its objects ordered as UnitNamesJSONB
+// says; names and values are written as they came.
+func jsonbOrdered(raw []byte) ([]byte, error) {
+	raw = bytes.TrimSpace(raw)
+	if len(raw) == 0 || (raw[0] != '{' && raw[0] != '[') {
+		return raw, nil
+	}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	if _, err := dec.Token(); err != nil {
 		return nil, err
 	}
-	switch t := tok.(type) {
-	case json.Delim:
-		if t == '[' {
-			list := []any{}
-			for dec.More() {
-				v, err := orderedValue(dec)
-				if err != nil {
-					return nil, err
-				}
-				list = append(list, v)
+	var out bytes.Buffer
+	if raw[0] == '[' {
+		out.WriteByte('[')
+		for i := 0; dec.More(); i++ {
+			var elem json.RawMessage
+			if err := dec.Decode(&elem); err != nil {
+				return nil, err
 			}
-			_, err := dec.Token()
-			return list, err
-		}
-		obj := object{}
-		for dec.More() {
-			key, err := dec.Token()
+			ordered, err := jsonbOrdered(elem)
 			if err != nil {
 				return nil, err
 			}
-			v, err := orderedValue(dec)
-			if err != nil {
-				return nil, err
+			if i > 0 {
+				out.WriteByte(',')
 			}
-			obj = append(obj, member{key.(string), v})
+			out.Write(ordered)
 		}
-		if _, err := dec.Token(); err != nil {
+		out.WriteByte(']')
+		return out.Bytes(), nil
+	}
+	var members []member
+	for dec.More() {
+		start := dec.InputOffset()
+		key, err := dec.Token()
+		if err != nil {
 			return nil, err
 		}
-		return jsonbOrdered(obj), nil
+		name := bytes.TrimLeft(raw[start:dec.InputOffset()], ", \t\n\r")
+		var value json.RawMessage
+		if err := dec.Decode(&value); err != nil {
+			return nil, err
+		}
+		ordered, err := jsonbOrdered(value)
+		if err != nil {
+			return nil, err
+		}
+		members = append(members, member{name: key.(string), value: append(append([]byte{}, name...), append([]byte{':'}, ordered...)...)})
 	}
-	return tok, nil
+	if renamedOutOfOrder(members) {
+		slices.SortStableFunc(members, jsonbCompare)
+	}
+	out.WriteByte('{')
+	for i, m := range members {
+		if i > 0 {
+			out.WriteByte(',')
+		}
+		out.Write(m.value)
+	}
+	out.WriteByte('}')
+	return out.Bytes(), nil
 }
 
-// jsonbOrdered orders obj as jsonb does when it has a renamed member and
-// its other members are in jsonb order already.
-func jsonbOrdered(obj object) object {
+// renamedOutOfOrder says whether members has a renamed member and its
+// other members are in jsonb order.
+func renamedOutOfOrder(members []member) bool {
 	newNames := map[string]bool{}
 	for _, name := range unitNames {
 		newNames[name] = true
 	}
-	var others object
+	var others []member
 	hasRenamed := false
-	for _, m := range obj {
+	for _, m := range members {
 		if newNames[m.name] {
 			hasRenamed = true
 		} else {
 			others = append(others, m)
 		}
 	}
-	if !hasRenamed || len(others) < 2 || !slices.IsSortedFunc(others, jsonbCompare) {
-		return obj
-	}
-	sorted := slices.Clone(obj)
-	slices.SortStableFunc(sorted, jsonbCompare)
-	return sorted
+	return hasRenamed && len(others) >= 2 && slices.IsSortedFunc(others, jsonbCompare)
 }
 
 func jsonbCompare(a, b member) int {
@@ -158,61 +167,4 @@ func jsonbCompare(a, b member) int {
 		return len(a.name) - len(b.name)
 	}
 	return strings.Compare(a.name, b.name)
-}
-
-func writeOrdered(b *strings.Builder, v any) error {
-	switch t := v.(type) {
-	case object:
-		b.WriteByte('{')
-		for i, m := range t {
-			if i > 0 {
-				b.WriteByte(',')
-			}
-			if err := writeString(b, m.name); err != nil {
-				return err
-			}
-			b.WriteByte(':')
-			if err := writeOrdered(b, m.value); err != nil {
-				return err
-			}
-		}
-		b.WriteByte('}')
-	case []any:
-		b.WriteByte('[')
-		for i, e := range t {
-			if i > 0 {
-				b.WriteByte(',')
-			}
-			if err := writeOrdered(b, e); err != nil {
-				return err
-			}
-		}
-		b.WriteByte(']')
-	case string:
-		return writeString(b, t)
-	case json.Number:
-		b.WriteString(t.String())
-	case bool:
-		b.WriteString(strconv.FormatBool(t))
-	case nil:
-		b.WriteString("null")
-	default:
-		return fmt.Errorf("storetest: %T in JSON", v)
-	}
-	return nil
-}
-
-// writeString writes s as JSON.stringify does: only quotes, backslashes
-// and control characters escaped.
-func writeString(b *strings.Builder, s string) error {
-	var buf bytes.Buffer
-	enc := json.NewEncoder(&buf)
-	enc.SetEscapeHTML(false)
-	if err := enc.Encode(s); err != nil {
-		return err
-	}
-	out := strings.TrimSuffix(buf.String(), "\n")
-	out = strings.NewReplacer(`\u2028`, "\u2028", `\u2029`, "\u2029").Replace(out)
-	b.WriteString(out)
-	return nil
 }

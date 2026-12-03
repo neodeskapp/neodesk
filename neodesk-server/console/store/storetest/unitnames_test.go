@@ -9,8 +9,8 @@ func TestUnitNamesJSONBMovesRenamedMembers(t *testing.T) {
 	for _, c := range []struct{ in, want string }{
 		{`{"a":1,"total_secs":3,"daily_reports":1,"total_idle_secs":100}`,
 			`{"a":1,"daily_reports":1,"total_seconds":3,"total_idle_seconds":100}`},
-		{`[{"payload":{"x":"é ","total_secs":1.50,"zzzzzzzzzzzz":null}}]`,
-			`[{"payload":{"x":"é` + " " + `","zzzzzzzzzzzz":null,"total_seconds":1.50}}]`},
+		{`[{"payload":{"x":"é\u2028\ud83d","total_secs":1.50,"zzzzzzzzzzzz":null}}]`,
+			`[{"payload":{"x":"é\u2028\ud83d","zzzzzzzzzzzz":null,"total_seconds":1.50}}]`},
 		{`{"zz":1,"total_secs":3,"a":2}`, `{"zz":1,"total_seconds":3,"a":2}`},
 		{`{"b":1,"a":2}`, `{"b":1,"a":2}`},
 	} {
