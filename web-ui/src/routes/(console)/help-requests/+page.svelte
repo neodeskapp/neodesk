@@ -28,8 +28,8 @@
 	import FieldValues from '#lib/devicefields/FieldValues.svelte';
 	import { DeviceFieldValues } from '#lib/devicefields/values.svelte.ts';
 	import * as act from '#lib/devices/actions.svelte.ts';
-	import { formatNumber, formatRelative, parseDate } from '#lib/i18n/format.ts';
-	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { formatAxisDay, formatNumber, formatRelative, parseDate } from '#lib/i18n/format.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { openChat } from '#lib/chat/panel.svelte.ts';
 	import { onPanelEvents } from '#lib/shell/live-events.svelte.ts';
@@ -310,7 +310,6 @@
 	const trendData = $derived(trend(requests, HELP_LIST_LIMIT));
 	const chart = $derived.by(() => {
 		const d = trendData;
-		const dayFmt = new Intl.DateTimeFormat(i18n.locale, { day: 'numeric', month: 'short' });
 		const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 		const series = [{ name: t('help_request.trend_opened'), values: d.opened }];
 		if (d.hasUpdated) series.push({ name: t('help_request.trend_resolved'), values: d.resolved });
@@ -321,7 +320,7 @@
 				})
 			: t('help_request.trend_summary_opened', { opened: formatNumber(sum(d.opened)) });
 		if (d.capped) summary += ' ' + t('help_request.trend_capped', { count: formatNumber(HELP_LIST_LIMIT) });
-		return { labels: d.days.map((x) => dayFmt.format(x)), series, summary };
+		return { labels: d.days.map((x) => formatAxisDay(x)), series, summary };
 	});
 
 	const countText = $derived(

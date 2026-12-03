@@ -14,6 +14,7 @@ import {
 	compareText,
 	dayKey,
 	dayStart,
+	formatAxisDay,
 	formatAxisTime,
 	formatFrameRate,
 	formatMilliseconds,
@@ -33,6 +34,7 @@ import {
 	formatRelative,
 	formatsChoices,
 	formatTime,
+	formatWeekday,
 	LANGUAGE_FORMATS,
 	moneyInput,
 	parseDate,
@@ -485,5 +487,27 @@ describe('days, axes and small units', () => {
 		setStrings('sv', 'ltr', STRINGS);
 		// Swedish sorts Ä after Z
 		expect(['Ärzte', 'zentrale'].sort(collatorFor().compare)).toEqual(['zentrale', 'Ärzte']);
+	});
+});
+
+describe('day charts and weekdays', () => {
+	test('a day on a chart, short and for its tooltip', () => {
+		as('en-GB');
+		expect(formatAxisDay('2026-12-02')).toBe('2 Dec');
+		expect(formatAxisDay('2026-12-02', { long: true })).toBe('Wednesday 2 December');
+		as('en-US');
+		expect(formatAxisDay('2026-12-02')).toBe('Dec 2');
+		as('ja-JP');
+		expect(formatAxisDay('2026-12-02')).toBe('12月2日');
+		// An instant is the reader's day: 03:00 UTC is still 1 Dec in New York
+		as('en-GB');
+		expect(formatAxisDay('2026-12-02T03:00:00Z')).toBe('1 Dec');
+	});
+	test('weekday names, Sunday as 0', () => {
+		as('en-GB');
+		expect(formatWeekday(1)).toBe('Monday');
+		expect(formatWeekday(0, { short: true })).toBe('Sun');
+		as('de-DE');
+		expect(formatWeekday(3)).toBe('Mittwoch');
 	});
 });

@@ -6,6 +6,7 @@
  */
 
 import type { HelpRequest } from '#lib/api/helpRequests.ts';
+import { dayKey, dayStart, shiftDay } from '#lib/i18n/format.ts';
 
 /** '' is All; 'open' is waiting or accepted */
 export type HelpFilter = 'open' | 'pending' | 'accepted' | 'resolved' | '';
@@ -96,10 +97,6 @@ export function statusTone(status: string): 'waiting' | 'good' | 'neutral' {
 	return status === 'pending' ? 'waiting' : status === 'accepted' ? 'good' : 'neutral';
 }
 
-function dayKey(d: Date): string {
-	return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-}
-
 export interface Trend {
 	days: Date[];
 	opened: number[];
@@ -121,13 +118,12 @@ export function trend(
 	now = new Date(),
 	days = TREND_DAYS
 ): Trend {
-	const today = new Date(now);
-	today.setHours(0, 0, 0, 0);
+	// Days start at midnight in the reader's time zone
+	const today = dayKey(now);
 	const dayList: Date[] = [];
 	for (let i = days - 1; i >= 0; i--) {
-		const d = new Date(today);
-		d.setDate(today.getDate() - i);
-		dayList.push(d);
+		const d = dayStart(shiftDay(today, -i));
+		if (d) dayList.push(d);
 	}
 	const index = new Map(dayList.map((d, i) => [dayKey(d), i]));
 	const opened = dayList.map(() => 0);
@@ -137,11 +133,11 @@ export function trend(
 	for (const r of list) {
 		if (r.created_at !== null) {
 			oldest = Math.min(oldest, r.created_at);
-			const i = index.get(dayKey(new Date(r.created_at)));
+			const i = index.get(dayKey(r.created_at));
 			if (i !== undefined) opened[i] = (opened[i] ?? 0) + 1;
 		}
 		if (r.status === 'resolved' && r.updated_at) {
-			const i = index.get(dayKey(new Date(r.updated_at)));
+			const i = index.get(dayKey(r.updated_at));
 			if (i !== undefined) resolved[i] = (resolved[i] ?? 0) + 1;
 		}
 	}

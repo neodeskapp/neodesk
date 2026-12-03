@@ -10,7 +10,8 @@ import {
 	sessionState,
 	toAuditEntries
 } from '../../../src/lib/people/audit.ts';
-import { countPerDay, coversDays, dayKey, lastDays } from '../../../src/lib/people/dates.ts';
+import { dayKey } from '../../../src/lib/i18n/format.ts';
+import { countPerDay, coversDays, lastDays } from '../../../src/lib/people/dates.ts';
 
 const t = (key: string) => ({ 'audit.action_login': 'Signed in' })[key] ?? key;
 

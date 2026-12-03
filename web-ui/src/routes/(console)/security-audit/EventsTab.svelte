@@ -8,8 +8,8 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { listServerEvents, type ServerEvent } from '#lib/api/audit.ts';
-	import { formatDateTime, formatNumber, parseDate } from '#lib/i18n/format.ts';
-	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { formatAxisDay, formatDateTime, formatNumber, parseDate } from '#lib/i18n/format.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import DetailsText from '#lib/people/DetailsText.svelte';
 	import { actionLabel, EVENT_FILTERS, formatDetails } from '#lib/people/audit.ts';
 	import { countPerDay, coversDays, lastDays } from '#lib/people/dates.ts';
@@ -100,15 +100,13 @@
 		const perDay = countPerDay(times, days);
 		const sum = perDay.reduce((a, b) => a + b, 0);
 		const peak = perDay.indexOf(Math.max(...perDay));
-		const short = new Intl.DateTimeFormat(i18n.locale, { month: 'short', day: 'numeric' });
-		const long = new Intl.DateTimeFormat(i18n.locale, { weekday: 'long', month: 'long', day: 'numeric' });
 		chart = {
-			labels: days.map((d) => short.format(d)),
+			labels: days.map((d) => formatAxisDay(d)),
 			values: perDay,
 			summary: t('security_audit.events_chart_summary', {
 				total: formatNumber(sum),
 				days: CHART_DAYS,
-				peakDay: days[peak] ? long.format(days[peak]) : '',
+				peakDay: days[peak] ? formatAxisDay(days[peak], { long: true }) : '',
 				peak: formatNumber(perDay[peak] ?? 0)
 			})
 		};

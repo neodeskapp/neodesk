@@ -1,23 +1,18 @@
 /**
- * Calendar days in the browser's time zone: the range fields of the
- * activity and reports pages, and counts per day for their charts.
+ * Calendar days in the reader's time zone (account, else browser): the
+ * range fields of the activity and reports pages, and counts per day for
+ * their charts. Day keys come from the format module (dayKey).
  */
 
-import { parseDate } from '#lib/i18n/format.ts';
+import { dayKey, dayStart, parseDate, shiftDay } from '#lib/i18n/format.ts';
 
-/** Local calendar day of a time, "2026-11-09" */
-export function dayKey(d: Date): string {
-	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-/** The last `n` days up to today, each at noon */
-export function lastDays(n: number, now = new Date()): Date[] {
+/** The last `n` days up to today, each at noon in the reader's zone */
+export function lastDays(n: number, now: Date = new Date()): Date[] {
+	const today = dayKey(now);
 	const out: Date[] = [];
 	for (let i = n - 1; i >= 0; i--) {
-		const d = new Date(now);
-		d.setHours(12, 0, 0, 0);
-		d.setDate(d.getDate() - i);
-		out.push(d);
+		const noon = dayStart(shiftDay(today, -i), { hour: 12 });
+		if (noon) out.push(noon);
 	}
 	return out;
 }
@@ -27,7 +22,7 @@ export function countPerDay(
 	times: readonly (Date | number | string | null | undefined)[],
 	days: readonly Date[]
 ): number[] {
-	const keys = days.map(dayKey);
+	const keys = days.map((d) => dayKey(d));
 	const counts = keys.map(() => 0);
 	for (const t of times) {
 		const d = parseDate(t);
@@ -43,10 +38,9 @@ export function countPerDay(
  * back to the first of them (the server keeps events since it started).
  */
 export function coversDays(oldest: Date, days: readonly Date[]): boolean {
-	const first = new Date(days[0] ?? new Date());
-	first.setHours(0, 0, 0, 0);
-	return oldest.getTime() <= first.getTime();
+	const first = days[0] ? dayStart(dayKey(days[0])) : null;
+	return !!first && oldest.getTime() <= first.getTime();
 }
 
 /** A date field's value for a day ("2026-11-09") */
-export const isoDay = dayKey;
+export const isoDay = (d: Date) => dayKey(d);
