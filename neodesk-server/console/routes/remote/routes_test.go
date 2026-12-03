@@ -585,8 +585,9 @@ func compare(w *world, v *vector, rec *httptest.ResponseRecorder) []string {
 	if got, want := groupCookies(rec.Header().Values("Set-Cookie")), groupCookies(v.Cookies); got != want {
 		problems = append(problems, "Set-Cookie "+strconv.Quote(got)+"\n      want "+strconv.Quote(want))
 	}
-	if got := rec.Body.String(); got != v.Body {
-		problems = append(problems, "body "+strconv.Quote(got)+"\n      want "+strconv.Quote(v.Body))
+	// Node's answers with the names of the formats standard (expires_in_seconds)
+	if got, want := rec.Body.String(), storetest.UnitNames(v.Body); got != want {
+		problems = append(problems, "body "+strconv.Quote(got)+"\n      want "+strconv.Quote(want))
 	}
 	w.mu.Lock()
 	calls, relayCalls, deviceCalls := w.calls, w.relayCalls, w.deviceCalls

@@ -20,7 +20,7 @@ func init() {
 		contract.Case{Name: "list-head", Method: "HEAD", Path: "/api/panel/tokens", Roles: some},
 		contract.Case{
 			Name: "create", Method: "POST", Path: "/api/panel/tokens",
-			Body:    map[string]any{"name": "contract token", "max_uses": 3, "expires_in": 3600, "note": "made by the contract cases"},
+			Body:    map[string]any{"name": "contract token", "max_uses": 3, "expires_in_seconds": 3600, "note": "made by the contract cases"},
 			Capture: map[string]string{"token": "data.id"},
 		},
 		contract.Case{
@@ -141,7 +141,7 @@ func init() {
 
 		contract.Case{
 			Name: "generate-bulk", Method: "POST", Path: "/api/panel/tokens/generate-bulk",
-			Body:    map[string]any{"count": 2, "name_prefix": "contract-bulk", "max_uses": 1, "expires_in": 600},
+			Body:    map[string]any{"count": 2, "name_prefix": "contract-bulk", "max_uses": 1, "expires_in_seconds": 600},
 			Capture: map[string]string{"bulk1": "data.tokens[0].id", "bulk2": "data.tokens[1].id"},
 		},
 		contract.Case{Name: "revoke-bulk-1", Method: "DELETE", Path: "/api/panel/tokens/{bulk1}"},

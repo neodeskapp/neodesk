@@ -78,7 +78,7 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 }
 
 // create answers POST /api/panel/tokens. The body goes to the API server
-// as it is: name, max_uses, expires_in, note, folder_id, org_id, kind.
+// as it is: name, max_uses, expires_in_seconds, note, folder_id, org_id, kind.
 // field_presets are checked before and stored after (presets.go).
 func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	body := jsreq.Body(r)
@@ -105,7 +105,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 }
 
 // generateBulk answers POST /api/panel/tokens/generate-bulk with the body
-// count, name_prefix, max_uses, expires_in.
+// count, name_prefix, max_uses, expires_in_seconds.
 func (h *handlers) generateBulk(w http.ResponseWriter, r *http.Request) {
 	answer(w, r, h.api.BulkGenerateTokens(r.Context(), jsreq.Body(r)))
 }

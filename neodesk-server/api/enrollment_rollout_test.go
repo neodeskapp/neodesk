@@ -22,7 +22,7 @@ import (
 func (f *placementFixture) rolloutToken(t *testing.T, limit int, folder int64, org string) (int64, string) {
 	t.Helper()
 	f.createdTokens++
-	body := fmt.Sprintf(`{"name":"rollout %d","kind":"rollout","max_uses":%d,"expires_in":2592000,"folder_id":%d,"org_id":%q}`,
+	body := fmt.Sprintf(`{"name":"rollout %d","kind":"rollout","max_uses":%d,"expires_in_seconds":2592000,"folder_id":%d,"org_id":%q}`,
 		f.createdTokens, limit, folder, org)
 	status, raw := asConsole(t, f.srv, http.MethodPost, "/api/tokens", body)
 	if status != http.StatusCreated {
@@ -243,13 +243,13 @@ func TestRolloutTokenIsNoDeviceCredential(t *testing.T) {
 func TestRolloutTokenNeedsALimitAndAnExpiry(t *testing.T) {
 	placementStores(t, config.EnrollmentModeManaged, func(t *testing.T, f *placementFixture) {
 		for name, body := range map[string]string{
-			"no limit":         `{"name":"x","kind":"rollout","expires_in":3600}`,
-			"limit 0":          `{"name":"x","kind":"rollout","max_uses":0,"expires_in":3600}`,
-			"limit too high":   `{"name":"x","kind":"rollout","max_uses":100001,"expires_in":3600}`,
+			"no limit":         `{"name":"x","kind":"rollout","expires_in_seconds":3600}`,
+			"limit 0":          `{"name":"x","kind":"rollout","max_uses":0,"expires_in_seconds":3600}`,
+			"limit too high":   `{"name":"x","kind":"rollout","max_uses":100001,"expires_in_seconds":3600}`,
 			"no expiry":        `{"name":"x","kind":"rollout","max_uses":10}`,
-			"expiry too long":  `{"name":"x","kind":"rollout","max_uses":10,"expires_in":31536001}`,
-			"unknown kind":     `{"name":"x","kind":"many","max_uses":10,"expires_in":3600}`,
-			"negative expires": `{"name":"x","kind":"rollout","max_uses":10,"expires_in":-5}`,
+			"expiry too long":  `{"name":"x","kind":"rollout","max_uses":10,"expires_in_seconds":31536001}`,
+			"unknown kind":     `{"name":"x","kind":"many","max_uses":10,"expires_in_seconds":3600}`,
+			"negative expires": `{"name":"x","kind":"rollout","max_uses":10,"expires_in_seconds":-5}`,
 		} {
 			if status, raw := asConsole(t, f.srv, http.MethodPost, "/api/tokens", body); status != http.StatusBadRequest {
 				t.Errorf("%s: %d %s, want 400", name, status, raw)

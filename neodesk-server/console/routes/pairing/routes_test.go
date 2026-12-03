@@ -15,7 +15,7 @@ const (
 	denied    = `{"success":false,"error":"Permission denied: enrollment.approve"}`
 	codeID    = "0123456789abcdef"
 	// made is what the API server answers for a new code.
-	made = `{"code":"K7M2QX","id":"` + codeID + `","host":"desk.example.org","expires_at":"2026-11-10T08:10:00Z","expires_in":600}`
+	made = `{"code":"K7M2QX","id":"` + codeID + `","host":"desk.example.org","expires_at":"2026-11-10T08:10:00Z","expires_in_seconds":600}`
 )
 
 // answers makes the fake API server answer every call with one status
@@ -123,7 +123,7 @@ func TestCreate(t *testing.T) {
 		w.api.answer = answers(201, made)
 		rec := w.do("global_admin", "POST", "/api/panel/pairing/codes", `{"label":"  Front desk \n"}`)
 		want(t, "create", rec, 201,
-			`{"success":true,"code":"K7M2QX","id":"`+codeID+`","host":"desk.example.org","label":"Front desk","expires_at":"2026-11-10T08:10:00Z","expires_in":600}`)
+			`{"success":true,"code":"K7M2QX","id":"`+codeID+`","host":"desk.example.org","label":"Front desk","expires_at":"2026-11-10T08:10:00Z","expires_in_seconds":600}`)
 		calls := w.api.seen()
 		if len(calls) != 1 || calls[0].method != "POST" || calls[0].path != "/api/pairing/codes" || calls[0].body != `{"label":"Front desk"}` {
 			t.Errorf("calls = %v", calls)
@@ -136,7 +136,7 @@ func TestCreate(t *testing.T) {
 
 		// No label: the entry names the code only
 		want(t, "create without label", w.do("admin", "POST", "/api/panel/pairing/codes", `{}`), 201,
-			`{"success":true,"code":"K7M2QX","id":"`+codeID+`","host":"desk.example.org","label":"","expires_at":"2026-11-10T08:10:00Z","expires_in":600}`)
+			`{"success":true,"code":"K7M2QX","id":"`+codeID+`","host":"desk.example.org","label":"","expires_at":"2026-11-10T08:10:00Z","expires_in_seconds":600}`)
 		if calls := w.api.seen(); len(calls) != 1 || calls[0].body != `{"label":""}` {
 			t.Errorf("calls = %v", calls)
 		}
@@ -226,10 +226,10 @@ func TestCreateAnswerFollowsTheServer(t *testing.T) {
 	w := newWorld(t, nil)
 	for _, c := range []struct{ server, want string }{
 		{`{}`, `{"success":true,"host":"","label":"x"}`},
-		{`{"code":null,"id":null,"host":null,"expires_at":null,"expires_in":null}`,
-			`{"success":true,"code":null,"id":null,"host":"","label":"x","expires_at":null,"expires_in":null}`},
-		{`{"expires_in":600,"id":"` + codeID + `","code":"K7M2QX","host":"","extra":1}`,
-			`{"success":true,"code":"K7M2QX","id":"` + codeID + `","host":"","label":"x","expires_in":600}`},
+		{`{"code":null,"id":null,"host":null,"expires_at":null,"expires_in_seconds":null}`,
+			`{"success":true,"code":null,"id":null,"host":"","label":"x","expires_at":null,"expires_in_seconds":null}`},
+		{`{"expires_in_seconds":600,"id":"` + codeID + `","code":"K7M2QX","host":"","extra":1}`,
+			`{"success":true,"code":"K7M2QX","id":"` + codeID + `","host":"","label":"x","expires_in_seconds":600}`},
 		{`[1,2]`, `{"success":true,"host":"","label":"x"}`},
 		{`"text"`, `{"success":true,"host":"","label":"x"}`},
 	} {

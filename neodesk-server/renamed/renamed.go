@@ -27,6 +27,7 @@ const (
 	Availability      = "availability query"
 	CDAPManifest      = "CDAP manifest"
 	QualityReport     = "CDAP quality report"
+	DeviceToken       = "device token"
 )
 
 // Field is a request field under its old name and its name now.
@@ -55,6 +56,7 @@ var Fields = []Field{
 	{CDAPManifest, "heartbeat_interval", "heartbeat_interval_seconds", ""},
 	{QualityReport, "bandwidth_kb", "bandwidth_bps", "bits per second, not kilobytes"},
 	{QualityReport, "frame_loss", "frame_loss_percent", "0 to 100, not a fraction"},
+	{DeviceToken, "expires_in", "expires_in_seconds", ""},
 }
 
 // Refusal says which old field of place a request still sends, "" when it

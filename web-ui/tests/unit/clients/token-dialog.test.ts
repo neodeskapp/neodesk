@@ -112,7 +112,7 @@ describe('token dialog', () => {
 		await user.click(screen.getByRole('button', { name: 'tokens.create' }));
 		await vi.waitFor(() => expect(onsaved).toHaveBeenCalled());
 		expect(posted).toEqual([
-			{ name: 'Fleet', max_uses: 100, note: '', kind: 'rollout', expires_in: 2592000 }
+			{ name: 'Fleet', max_uses: 100, note: '', kind: 'rollout', expires_in_seconds: 2592000 }
 		]);
 	});
 
@@ -176,7 +176,7 @@ describe('token dialog', () => {
 		await user.click(screen.getByRole('button', { name: 'tokens.create' }));
 		await vi.waitFor(() => expect(onsaved).toHaveBeenCalled());
 		expect(posted).toEqual([
-			{ name: 'Lab PCs', max_uses: 1, note: '', folder_id: 4, org_id: 'org-9', expires_in: 0 }
+			{ name: 'Lab PCs', max_uses: 1, note: '', folder_id: 4, org_id: 'org-9', expires_in_seconds: 0 }
 		]);
 	});
 	test('the form is busy until the folder and policy pickers are in', async () => {

@@ -98,7 +98,7 @@
 		status = { message: t('pairing.creating'), tone: 'neutral' };
 		try {
 			const out = await createCode(label.trim());
-			code = { value: out.code, host: host.trim() || out.host, endsAt: endsAt(out.expires_in) };
+			code = { value: out.code, host: host.trim() || out.host, endsAt: endsAt(out.expires_in_seconds) };
 			now = Date.now();
 			status = { message: t('pairing.created'), tone: 'ok' };
 			// On narrow screens the code sits under the form: bring it into view

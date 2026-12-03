@@ -20,7 +20,7 @@ func (c *Client) ListDeviceTokens(ctx context.Context, includeRevoked bool) *Obj
 }
 
 // CreateDeviceToken calls POST /api/tokens with body (name, max_uses,
-// expires_in, note). W or F3; the answer holds the token itself once.
+// expires_in_seconds, note). W or F3; the answer holds the token itself once.
 func (c *Client) CreateDeviceToken(ctx context.Context, body any) *Object {
 	return c.wrapped(ctx, f3, http.MethodPost, "/tokens", Body(body))
 }
@@ -54,7 +54,7 @@ func (c *Client) RevokeDeviceToken(ctx context.Context, id string) *Object {
 }
 
 // BulkGenerateTokens calls POST /api/tokens/generate-bulk with body (count,
-// name_prefix, max_uses, expires_in). W or F3.
+// name_prefix, max_uses, expires_in_seconds). W or F3.
 func (c *Client) BulkGenerateTokens(ctx context.Context, body any) *Object {
 	return c.wrapped(ctx, f3, http.MethodPost, "/tokens/generate-bulk", Body(body))
 }

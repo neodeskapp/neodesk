@@ -40589,7 +40589,7 @@
           "description": "How many enrollments it allows; 0 for no limit. A rollout token needs 1 to 100000",
           "minimum": 0
          },
-         "expires_in": {
+         "expires_in_seconds": {
           "type": "integer",
           "description": "Seconds until it expires; 0 for never. A rollout token needs 1 to 31536000 (a year)",
           "minimum": 0
@@ -40712,7 +40712,7 @@
           "minimum": 0,
           "default": 1
          },
-         "expires_in": {
+         "expires_in_seconds": {
           "type": "integer",
           "description": "Seconds until they expire; 0 for never",
           "minimum": 0
@@ -99388,7 +99388,7 @@
    "post": {
     "operationId": "serverPostTokens",
     "summary": "Make an enrollment token",
-    "description": "The answer holds the token itself, the only time it is shown. A rollout token lets many computers join and needs max_uses and expires_in.",
+    "description": "The answer holds the token itself, the only time it is shown. A rollout token lets many computers join and needs max_uses and expires_in_seconds.",
     "tags": [
      "server enrollment tokens"
     ],
@@ -99415,7 +99415,7 @@
           "minimum": 0,
           "default": 0
          },
-         "expires_in": {
+         "expires_in_seconds": {
           "type": "integer",
           "description": "Seconds until it expires, 0 for never; a rollout token needs 1 to 31536000",
           "minimum": 0,
@@ -99551,7 +99551,7 @@
           "minimum": 0,
           "default": 1
          },
-         "expires_in": {
+         "expires_in_seconds": {
           "type": "integer",
           "description": "Seconds until they expire, 0 for never",
           "minimum": 0,
@@ -110761,7 +110761,7 @@
       "type": "string",
       "format": "date-time"
      },
-     "expires_in": {
+     "expires_in_seconds": {
       "type": "integer",
       "description": "Seconds until it expires: 600"
      }

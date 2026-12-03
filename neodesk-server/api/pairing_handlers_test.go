@@ -51,7 +51,7 @@ func mintCode(t *testing.T, srv *Server, label string) string {
 	}
 	var out struct {
 		Code      string `json:"code"`
-		ExpiresIn int    `json:"expires_in"`
+		ExpiresIn int    `json:"expires_in_seconds"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
 		t.Fatal(err)
@@ -60,7 +60,7 @@ func mintCode(t *testing.T, srv *Server, label string) string {
 		t.Fatalf("code %q is not %d characters", out.Code, pairingCodeLen)
 	}
 	if out.ExpiresIn != int(pairingCodeTTL.Seconds()) {
-		t.Fatalf("expires_in=%d", out.ExpiresIn)
+		t.Fatalf("expires_in_seconds=%d", out.ExpiresIn)
 	}
 	return out.Code
 }

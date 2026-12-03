@@ -33,6 +33,11 @@ var answerNames = []string{
 	"last_success_ms", "last_failure_ms", "next_ms",
 }
 
+// jsonOnly are old names that code uses for other things too (a
+// translation key, a form's own field), so they are looked for only as
+// members of JSON: openapi.json, the goldens and ndcli's commands.
+var jsonOnly = map[string]bool{"expires_in": true}
+
 // oldTexts are texts of the API that changed with the formats standard:
 // the old text and what it is now.
 var oldTexts = map[string]string{
@@ -83,10 +88,17 @@ func TestOldNamesAreGone(t *testing.T) {
 	}
 	sort.Strings(alternatives)
 	list := strings.Join(alternatives, "|")
+	var inCode []string
+	for _, n := range alternatives {
+		if !jsonOnly[n] {
+			inCode = append(inCode, n)
+		}
+	}
+	codeList := strings.Join(inCode, "|")
 	// a member of JSON: "name": (also inside JSON held as text, \"name\":)
 	jsonMember := regexp.MustCompile(`\\?"(` + list + `)\\?"\s*:`)
 	// a key or a property in code: name: name?: .name ['name'] "name":
-	codeMember := regexp.MustCompile(`(?:^|[^A-Za-z0-9_.])(` + list + `)\??\s*:|\.(` + list + `)\b|\[['"](` + list + `)['"]\]|["'](` + list + `)["']\s*:`)
+	codeMember := regexp.MustCompile(`(?:^|[^A-Za-z0-9_.])(` + codeList + `)\??\s*:|\.(` + codeList + `)\b|\[['"](` + codeList + `)['"]\]|["'](` + codeList + `)["']\s*:`)
 
 	var problems []string
 	check := func(rel string, re *regexp.Regexp) {

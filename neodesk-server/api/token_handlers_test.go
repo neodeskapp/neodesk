@@ -36,14 +36,14 @@ func TestCreateDeviceTokenAnswersPrefixAndTime(t *testing.T) {
 		}
 	}
 
-	status, body := asConsole(t, srv, http.MethodPost, "/api/tokens", `{"name":"one","max_uses":1,"expires_in":3600}`)
+	status, body := asConsole(t, srv, http.MethodPost, "/api/tokens", `{"name":"one","max_uses":1,"expires_in_seconds":3600}`)
 	var one token
 	if err := json.Unmarshal([]byte(body), &one); status != http.StatusCreated || err != nil {
 		t.Fatalf("create: %d %s", status, body)
 	}
 	check("create", one)
 
-	status, body = asConsole(t, srv, http.MethodPost, "/api/tokens/generate-bulk", `{"count":2,"expires_in":600}`)
+	status, body = asConsole(t, srv, http.MethodPost, "/api/tokens/generate-bulk", `{"count":2,"expires_in_seconds":600}`)
 	var bulk struct{ Tokens []token }
 	if err := json.Unmarshal([]byte(body), &bulk); status != http.StatusCreated || err != nil || len(bulk.Tokens) != 2 {
 		t.Fatalf("generate-bulk: %d %s", status, body)

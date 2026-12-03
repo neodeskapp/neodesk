@@ -119,7 +119,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	}
 	answer.Set("label", name)
 	copyField(answer, data, "expires_at")
-	copyField(answer, data, "expires_in")
+	copyField(answer, data, "expires_in_seconds")
 	kit.JSON(w, r, http.StatusCreated, answer)
 }
 

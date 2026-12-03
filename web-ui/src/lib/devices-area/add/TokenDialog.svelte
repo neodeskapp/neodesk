@@ -118,9 +118,11 @@
 					await updateToken(token.id, body);
 					onsaved(null);
 				} else if (many) {
-					onsaved(await createToken({ ...body, kind: 'rollout', expires_in: Number(v.rollout_expires_in) }));
+					onsaved(
+						await createToken({ ...body, kind: 'rollout', expires_in_seconds: Number(v.rollout_expires_in) })
+					);
 				} else {
-					onsaved(await createToken({ ...body, expires_in: Number(v.expires_in) || 0 }));
+					onsaved(await createToken({ ...body, expires_in_seconds: Number(v.expires_in) || 0 }));
 				}
 			} catch (err) {
 				throw new FormError(`${t('tokens.save_failed')} ${err instanceof Error ? err.message : ''}`.trim());

@@ -29,7 +29,7 @@
 						count: parseInt(v.count, 10),
 						name_prefix: v.prefix.trim() || 'Device',
 						max_uses: usesValue(v.max_uses),
-						expires_in: Number(v.expires_in) || 0
+						expires_in_seconds: Number(v.expires_in) || 0
 					})
 				);
 			} catch (err) {

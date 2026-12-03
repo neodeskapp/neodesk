@@ -309,11 +309,16 @@ func TestPasskeyProof(t *testing.T) {
 			res := passkeyStep(t, a, key, "/api/auth/passkeys/confirm/options", "/api/auth/passkeys/confirm", "")
 			var out struct {
 				Data struct {
-					Proof string `json:"proof"`
+					Proof     string `json:"proof"`
+					ExpiresIn int    `json:"expires_in_seconds"`
 				} `json:"data"`
 			}
 			if err := json.Unmarshal([]byte(res.body), &out); res.status != http.StatusOK || err != nil || !strings.HasPrefix(out.Data.Proof, "passkey:") {
 				t.Fatalf("confirm: %d %s", res.status, res.body)
+			}
+			// the proof's lifetime names its unit (the formats standard)
+			if out.Data.ExpiresIn <= 0 {
+				t.Fatalf("confirm: %s, want the proof's expires_in_seconds", res.body)
 			}
 			return out.Data.Proof
 		}

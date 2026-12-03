@@ -354,13 +354,13 @@ func (s *Server) handleCreatePairingCode(w http.ResponseWriter, r *http.Request)
 		})
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{
-		"success":    true,
-		"code":       code,
-		"id":         record.ID,
-		"label":      label,
-		"host":       s.publicHost(r),
-		"expires_at": httpx.StoredTime(record.ExpiresAt),
-		"expires_in": int(pairingCodeTTL.Seconds()),
+		"success":            true,
+		"code":               code,
+		"id":                 record.ID,
+		"label":              label,
+		"host":               s.publicHost(r),
+		"expires_at":         httpx.StoredTime(record.ExpiresAt),
+		"expires_in_seconds": int(pairingCodeTTL.Seconds()),
 	})
 }
 
