@@ -89,8 +89,14 @@ RUN addgroup -g 10001 -S neodesk && \
     chown -R neodesk:neodesk /opt/neodesk/data /app/data
 
 COPY --from=go-builder /neodesk-server /usr/local/bin/neodesk-server
-# The same binary is the command line when called neodesk
-RUN ln -s neodesk-server /usr/local/bin/neodesk
+# The same binary is the command line when called neodesk. `neodesk login`
+# as root (docker exec's default user) saves its sign-in in
+# /root/.config/neodesk, which the compose files mount as a volume of its
+# own (neodesk-cli). A new volume takes this folder's owner and mode: root
+# only. NEODESK_CLI_VOLUME tells the command line where that volume is.
+RUN ln -s neodesk-server /usr/local/bin/neodesk && \
+    mkdir -p /root/.config/neodesk && \
+    chmod 700 /root/.config /root/.config/neodesk
 
 ARG NEODESK_IMAGE_VERSION=unknown
 ENV NEODESK_IMAGE_VERSION=${NEODESK_IMAGE_VERSION}
@@ -134,7 +140,8 @@ ENV NODE_ENV=production \
     BILLING_TRUST_OS_NTP=Y \
     SERVER_TIMEZONE=UTC \
     NEODESK_UPDATE_MODE=image \
-    NEODESK_SUPERVISOR=docker
+    NEODESK_SUPERVISOR=docker \
+    NEODESK_CLI_VOLUME=/root/.config/neodesk
 
 EXPOSE 3375 5443 21114 21115 21116/tcp 21116/udp 21117 21118 21119 21121 21122 21123
 

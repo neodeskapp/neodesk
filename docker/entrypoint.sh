@@ -47,6 +47,13 @@ done
 mkdir -p "$DATA_PATH" /app/data 2>/dev/null || true
 chown -R neodesk:neodesk "$DATA_PATH" /app/data 2>/dev/null || true
 
+# The command line's sign-in (the volume neodesk-cli): root's alone. A
+# volume Docker made empty for an image without the folder, or a host
+# folder (Unraid), comes as 755.
+if [ -d "${NEODESK_CLI_VOLUME:-/root/.config/neodesk}" ]; then
+    chmod 700 "${NEODESK_CLI_VOLUME:-/root/.config/neodesk}" 2>/dev/null || true
+fi
+
 # Shared bootstrap password of the admin account.
 # shellcheck source=/docker/bootstrap-admin-credentials.sh
 . /docker/bootstrap-admin-credentials.sh

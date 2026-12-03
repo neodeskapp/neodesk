@@ -45,6 +45,9 @@ services:
     volumes:
       - neodesk-data:${NEODESK_DATA_PATH:-/opt/neodesk/data}
       - console-data:/app/data
+      # The command line's sign-in (docker compose exec neodesk neodesk
+      # login, as root), so it survives an update
+      - cli-signin:/root/.config/neodesk
     # Every KEY=value of .env next to this file reaches the server; the
     # entries under environment below win over it.
     env_file:
@@ -135,3 +138,9 @@ volumes:
     name: neodesk-data
   console-data:
     name: neodesk-console-data
+  # The command line's sign-in: an admin's API token and the console's
+  # address. A volume of its own, so the token is in no backup:
+  # neodesk-docker.sh backup, the console's backups and the off-site
+  # backup leave it out. A lost sign-in is made again with neodesk login.
+  cli-signin:
+    name: neodesk-cli
