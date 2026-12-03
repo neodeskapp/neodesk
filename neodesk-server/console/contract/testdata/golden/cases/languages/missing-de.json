@@ -114,12 +114,7 @@
      "extra": [],
      "missing": [],
      "total": 11102,
-     "untranslated": [
-      {
-       "en_value": "Pilot",
-       "key": "companion.rollout_pilot"
-      }
-     ]
+     "untranslated": []
     }
    }
   }
