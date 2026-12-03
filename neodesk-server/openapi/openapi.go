@@ -57,6 +57,10 @@ type Operation struct {
 	Permission string
 	// Command is x-command, the neodesk command for a console route.
 	Command string
+	// SessionOnly is an operation whose security names no API token: only
+	// the console in a browser calls it (an account's own profile), so no
+	// command has it.
+	SessionOnly bool
 }
 
 // LeftOut is a server API route the description leaves out.
@@ -73,6 +77,8 @@ type operationJSON struct {
 	OperationID string `json:"operationId"`
 	Permission  string `json:"x-permission"`
 	Command     string `json:"x-command"`
+	// Security is the operation's own, nil when it takes the document's
+	Security []map[string][]string `json:"security"`
 }
 
 type docJSON struct {
@@ -96,6 +102,26 @@ func serverOf(u string) (Server, string, error) {
 		return ServerAPI, strings.TrimSuffix(parsed.Path, "/"), nil
 	}
 	return "", "", fmt.Errorf("a server the package doesn't know: %s", u)
+}
+
+// sessionOnly says whether an operation's own security asks for a
+// console session and takes no API token: a requirement names
+// consoleSession, none names apiToken, and none is empty (an empty one
+// lets anyone in).
+func sessionOnly(security []map[string][]string) bool {
+	session := false
+	for _, req := range security {
+		if len(req) == 0 {
+			return false
+		}
+		if _, ok := req["apiToken"]; ok {
+			return false
+		}
+		if _, ok := req["consoleSession"]; ok {
+			session = true
+		}
+	}
+	return session
 }
 
 // Operations lists the operations of the description, sorted by server,
@@ -129,6 +155,7 @@ func Operations() ([]Operation, error) {
 			out = append(out, Operation{
 				Server: server, Method: strings.ToUpper(m), Path: prefix + key, Key: key,
 				OperationID: op.OperationID, Permission: op.Permission, Command: op.Command,
+				SessionOnly: sessionOnly(op.Security),
 			})
 		}
 	}

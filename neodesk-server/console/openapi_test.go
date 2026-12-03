@@ -119,6 +119,10 @@ func TestTheOpenAPIOperationsMatchTheirCommands(t *testing.T) {
 	for _, c := range tab.Commands {
 		commands[ndcli.RouteKey(c.Route)] = append(commands[ndcli.RouteKey(c.Route)], c)
 	}
+	excluded := map[string]bool{}
+	for _, e := range tab.Excluded {
+		excluded[ndcli.RouteKey(e.Route)] = true
+	}
 	var routes []kit.Route
 	for _, table := range []*kit.Router{w.s.Early(), w.s.Router()} {
 		routes = append(routes, table.Routes()...)
@@ -130,6 +134,13 @@ func TestTheOpenAPIOperationsMatchTheirCommands(t *testing.T) {
 		}
 		route := op.Method + " " + op.Path
 		cs := commands[ndcli.RouteKey(route)]
+		if op.SessionOnly {
+			// Only a console session calls it: the command line leaves it out
+			if len(cs) > 0 || !excluded[ndcli.RouteKey(route)] {
+				wrong = append(wrong, route+": an operation without apiToken in its security has no command and is in commands.json excluded")
+			}
+			continue
+		}
 		if len(cs) == 0 {
 			wrong = append(wrong, route+": no command has this route")
 			continue
