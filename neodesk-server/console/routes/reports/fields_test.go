@@ -195,7 +195,9 @@ func TestRestrictedFieldsStayOutOfReports(t *testing.T) {
 			}
 		}
 		got := viewer.Do("POST", "/api/reports/generate", `{"type":"devices","fields":["customer"]}`)
-		if got.Status != 200 || strings.Contains(got.Body, "price") || strings.Contains(got.Body, "120") || !strings.Contains(got.Body, `"field_customer":"Acme"`) {
+		// ":120" is the price as a value; a bare "120" also matches a
+		// generated_at that ends in .120Z
+		if got.Status != 200 || strings.Contains(got.Body, "price") || strings.Contains(got.Body, ":120") || !strings.Contains(got.Body, `"field_customer":"Acme"`) {
 			t.Errorf("devices as viewer: %d %s", got.Status, got.Body)
 		}
 		list := viewer.Do("GET", "/api/reports/device-fields", "")
