@@ -589,6 +589,49 @@ test_reinstall_keeps_the_relay_address() (
     rm -rf "$TEST_DIR"
 )
 
+# #686: the image tag latest takes the files of the release GitHub marks
+# as latest (the newest stable one, the release the latest image is built
+# from), not those of a newer pre-release; while the repository has no
+# stable release, those of the newest release. install.sh's --version
+# latest the same.
+test_latest_takes_the_stable_release() (
+    load
+    cat > "$TEST_DIR/github.sh" <<'GH'
+curl() {
+    local url="${!#}"
+    case "$url" in
+        */releases/latest)
+            [ -z "${NO_STABLE:-}" ] || return 22
+            printf '{\n  "tag_name": "v3.6.0",\n  "prerelease": false\n}\n' ;;
+        */releases\?per_page=*)
+            printf '[{"tag_name": "dev", "draft": false}, {"tag_name": "v4.0.0-rc.1", "draft": false}, {"tag_name": "v3.6.0", "draft": false}]' ;;
+        *) return 22 ;;
+    esac
+}
+GH
+    local out
+    out=$(mgr "source $TEST_DIR/github.sh
+        NEODESK_IMAGE_TAG_SET=latest; release_tag; release_base
+        NEODESK_IMAGE_TAG_SET=4.0.0-rc.1; release_tag
+        NO_STABLE=1; NEODESK_IMAGE_TAG_SET=latest; release_tag" 2>&1)
+    [ "$out" = "v3.6.0
+https://github.com/neodeskapp/neodesk/releases/download/v3.6.0
+v4.0.0-rc.1
+v4.0.0-rc.1" ] || fail "the releases of the image tags: $out"
+    out=$( (
+        set --
+        # shellcheck disable=SC1091
+        source "$SCRIPT_ROOT/install/install.sh"
+        # shellcheck disable=SC1091
+        source "$TEST_DIR/github.sh"
+        unset RELEASE_BASE_URL
+        NEODESK_VERSION=latest
+        release_base
+    ) 2>&1)
+    [ "$out" = https://github.com/neodeskapp/neodesk/releases/download/v3.6.0 ] || fail "install.sh --version latest takes: $out"
+    rm -rf "$TEST_DIR"
+)
+
 # #604: the command line's sign-in has a volume of its own, neodesk-cli,
 # in the compose file. No backup takes it (its token is no data to
 # restore); uninstall keeps it like the data, --purge deletes it.
@@ -1539,6 +1582,7 @@ test_domain_change_remakes_traefik
 test_dns_check_knows_ipv6
 test_new_install_gets_ipv6
 test_files_come_from_the_release
+test_latest_takes_the_stable_release
 test_install_sh_takes_the_release_files
 test_update_moves_the_default_console_port
 echo "Docker installer checks passed"

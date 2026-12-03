@@ -1885,6 +1885,21 @@ function Test-BinaryFileIsChecked {
     Remove-Item -Recurse -Force $dir
 }
 
+# #735: the installer names the version it installs (the binary's), also
+# when it is not the installer's own.
+function Test-InstallerNamesTheVersionItInstalls {
+    $dir = New-TestInstall
+    $saved = $script:VERSION
+    $script:VERSION = '4.0.0-rc.1'
+    $out = (Write-ServerVersionNote -Line 'neodesk-server 3.6.0 (built 2026-11-29T00:10:07Z, commit x)' 6>&1 | Out-String -Width 4096)
+    if ($out -notmatch 'Installing NeoDesk 3\.6\.0 \(this installer is the one of 4\.0\.0-rc\.1\)') { Fail "the installed version is not named: $out" }
+    $out = (Write-ServerVersionNote -Line 'neodesk-server 4.0.0-rc.1 (built 2026-12-03T03:53:07Z, commit x)' 6>&1 | Out-String -Width 4096)
+    if ($out.Trim()) { Fail "the installer's own version is named twice: $out" }
+    if ((Get-Content $installer -Raw) -match 'Starting NeoDesk v\$script:VERSION') { Fail "the install still starts with the installer's version as NeoDesk's" }
+    $script:VERSION = $saved
+    Remove-Item -Recurse -Force $dir
+}
+
 # WD-5: Get-Help finds the help (a #Requires line right above it hides
 # it); WD-15: downloads run without the progress bar, which slows
 # Windows PowerShell 5.1 down; WD-13: no leftover "Enterprise" or C=PL.
@@ -1942,6 +1957,7 @@ Test-ResetPasswordWithoutQuestions
 Test-FirewallRulesAndUninstall
 Test-FirewallCheckReadsTheRulesOnce
 Test-BinaryFileIsChecked
+Test-InstallerNamesTheVersionItInstalls
 Test-HelpDownloadsAndWording
 if ($script:failures -gt 0) { exit 1 }
 Write-Host 'Windows installer checks passed'

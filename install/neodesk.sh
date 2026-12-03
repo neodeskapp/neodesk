@@ -4506,6 +4506,18 @@ obtain_server_binary() {
     fi
     STAGED_SERVER_VERSION="$line"
     print_success "New binary: $line"
+    note_server_version "$line"
+}
+
+# note_server_version LINE: the version this run installs (from the new
+# binary's -version LINE), said once more when it is not this installer's
+# own: the installer of a newer release (neode.sk serves the newest one,
+# pre-releases too) installs the newest release of the channel.
+note_server_version() {
+    local version
+    version=$(printf '%s\n' "$1" | awk 'NR == 1 { print $2 }')
+    [ -n "$version" ] && [ "$version" != "$VERSION" ] || return 0
+    print_info "Installing NeoDesk $version (this installer is the one of $VERSION)"
 }
 
 # install_staged_binary [SUFFIX]: puts STAGED_SERVER_BINARY in place of the
@@ -5570,7 +5582,7 @@ do_install() {
     fi
 
     echo ""
-    print_info "Starting NeoDesk v$VERSION installation..."
+    print_info "Starting the installation with the installer of $VERSION..."
     echo ""
 
     # Every question comes before the install: the database, the address

@@ -227,8 +227,8 @@ Commands:
 Options:
   --dir PATH             Install folder (NEODESK_DIR, /opt/neodesk/docker)
   --tag TAG              Image tag (NEODESK_IMAGE_TAG); latest, the default,
-                         is the newest release, a version such as 3.5.270
-                         pins one
+                         is the newest stable release, a version such as
+                         3.5.270 pins one
   --relay ADDRESS        The address clients reach this server at, public IP
                          or DNS name (RELAY_SERVERS); found by itself when empty
   --relay-mode MODE      How to find it: auto, public or local (RELAY_MODE)
@@ -651,14 +651,33 @@ newest_release_tag() {
     printf '%s\n' "$tag"
 }
 
-# release_tag: the release of the image tag: the newest release for
-# latest, the rolling "dev" one for dev, v<version> for a version; fails
-# for a tag no release has (local, a tag of one's own)
+# latest_release_tag: the release the image tag latest is built from: the
+# one GitHub marks as latest (the newest stable release, never a
+# pre-release), else, while the repository has none, the newest release
+# (scripts/docker-latest.sh moves the image's latest tag the same way)
+latest_release_tag() {
+    local tag
+    tag=$(curl -fsSL --connect-timeout 15 --max-time 30 --proto '=https' --tlsv1.2 -H 'Accept: application/vnd.github+json' \
+        "https://api.github.com/repos/${NEODESK_REPO}/releases/latest" 2>/dev/null \
+        | tr -d '\r\n' \
+        | grep -oE '"tag_name"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n 1 \
+        | sed -E 's/^.*"([^"]*)"$/\1/') || true
+    if [[ "$tag" =~ ^v[0-9][A-Za-z0-9._-]*$ ]]; then
+        printf '%s\n' "$tag"
+        return 0
+    fi
+    newest_release_tag
+}
+
+# release_tag: the release of the image tag: for latest the release that
+# image is built from (latest_release_tag), the rolling "dev" one for dev,
+# v<version> for a version; fails for a tag no release has (local, a tag
+# of one's own)
 release_tag() {
     local tag
     tag=$(image_tag)
     case "$tag" in
-        latest) newest_release_tag ;;
+        latest) latest_release_tag ;;
         dev) printf 'dev\n' ;;
         v[0-9]*) printf '%s\n' "$tag" ;;
         [0-9]*.[0-9]*.[0-9]*) printf 'v%s\n' "$tag" ;;
@@ -1964,9 +1983,9 @@ print_summary() {
     say ""
     say "${BOLD}NeoDesk on Docker${NC}: $(server_version)"
     if [ "$tag" = latest ]; then
-        say "Image:           $(image_ref), the newest release (pin one: --tag <version>)"
+        say "Image:           $(image_ref), the newest stable release (pin one: --tag <version>)"
     else
-        say "Image:           $(image_ref) (pinned; the newest release: --tag latest)"
+        say "Image:           $(image_ref) (pinned; the newest stable release: --tag latest)"
     fi
     say ""
     if [ -n "$domain" ]; then
