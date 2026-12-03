@@ -495,7 +495,7 @@
                "null"
               ]
              },
-             "total_active_secs": {
+             "total_active_seconds": {
               "type": [
                "integer",
                "null"
@@ -634,7 +634,7 @@
              "device_id": {
               "type": "string"
              },
-             "duration_secs": {
+             "duration_seconds": {
               "type": "integer"
              },
              "ended_at": {
@@ -674,7 +674,7 @@
                "null"
               ]
              },
-             "total_active_secs": {
+             "total_active_seconds": {
               "type": [
                "integer",
                "null"
@@ -805,7 +805,7 @@
              "session_count": {
               "type": "integer"
              },
-             "total_secs": {
+             "total_seconds": {
               "type": "integer"
              }
             }
@@ -2145,7 +2145,7 @@
           ],
           "description": "The one device the rule watches; null or missing for every device"
          },
-         "cooldown_secs": {
+         "cooldown_seconds": {
           "type": [
            "integer",
            "null"
@@ -2419,7 +2419,7 @@
           ],
           "description": "The one device the rule watches; null or missing for every device"
          },
-         "cooldown_secs": {
+         "cooldown_seconds": {
           "type": [
            "integer",
            "null"
@@ -9712,13 +9712,13 @@
                "type": "object",
                "description": "The latest metrics, when there are any",
                "properties": {
-                "cpu_usage": {
+                "cpu_percent": {
                  "type": "number"
                 },
-                "memory_usage": {
+                "memory_percent": {
                  "type": "number"
                 },
-                "disk_usage": {
+                "disk_percent": {
                  "type": "number"
                 },
                 "updated_at": {
@@ -9732,26 +9732,26 @@
                "items": {
                 "type": "object",
                 "properties": {
-                 "cpu": {
+                 "cpu_percent": {
                   "type": "number"
                  },
-                 "memory": {
+                 "memory_percent": {
                   "type": "number"
                  },
-                 "disk": {
+                 "disk_percent": {
                   "type": "number"
                  },
-                 "time": {
+                 "at": {
                   "type": "string",
                   "format": "date-time"
                  },
-                 "net_rx": {
+                 "received_bps": {
                   "type": [
                    "number",
                    "null"
                   ]
                  },
-                 "net_tx": {
+                 "transmitted_bps": {
                   "type": [
                    "number",
                    "null"
@@ -10315,7 +10315,7 @@
       }
      },
      {
-      "name": "tz_offset",
+      "name": "tz_offset_minutes",
       "in": "query",
       "description": "Minutes from local time to UTC, as JavaScript's getTimezoneOffset gives them (default the server's own)",
       "schema": {
@@ -15105,7 +15105,7 @@
           "type": "string",
           "minLength": 1
          },
-         "size": {
+         "sizeBytes": {
           "type": "integer",
           "description": "In bytes",
           "minimum": 0,
@@ -15284,7 +15284,7 @@
         "schema": {
          "type": "object",
          "properties": {
-          "bytesTransferred": {
+          "transferredBytes": {
            "type": "integer"
           },
           "chunksReceived": {
@@ -21615,7 +21615,7 @@
              "cpu_cores": {
               "type": "integer"
              },
-             "cpu_usage": {
+             "cpu_percent": {
               "type": [
                "number",
                "null"
@@ -21650,10 +21650,10 @@
               "format": "date-time",
               "description": "When the server received the report"
              },
-             "memory_total_mb": {
+             "memory_total_bytes": {
               "type": "integer"
              },
-             "memory_used_mb": {
+             "memory_used_bytes": {
               "type": "integer"
              },
              "os": {
@@ -21910,7 +21910,7 @@
              ],
              "format": "date-time"
             },
-            "uptime_secs": {
+            "uptime_seconds": {
              "type": "integer"
             }
            },
@@ -23696,7 +23696,7 @@
          "url": {
           "type": "string"
          },
-         "timeout": {
+         "timeout_ms": {
           "type": [
            "integer",
            "string",
@@ -23986,7 +23986,7 @@
          "host": {
           "type": "string"
          },
-         "timeout": {
+         "timeout_ms": {
           "type": [
            "integer",
            "string",
@@ -24194,7 +24194,7 @@
            "type": "integer",
            "description": "Targets not checked yet"
           },
-          "avg_latency": {
+          "avg_latency_ms": {
            "type": [
             "number",
             "null"
@@ -24207,7 +24207,7 @@
           "up",
           "down",
           "unknown",
-          "avg_latency"
+          "avg_latency_ms"
          ]
         }
        }
@@ -24964,7 +24964,7 @@
           "minimum": 1,
           "maximum": 65535
          },
-         "timeout": {
+         "timeout_ms": {
           "type": [
            "integer",
            "string",
@@ -30730,7 +30730,7 @@
           "maximum": 3,
           "default": 0
          },
-         "timeout": {
+         "timeout_seconds": {
           "type": [
            "integer",
            "string"
@@ -30744,7 +30744,7 @@
           "type": "boolean",
           "description": "Types update, install, restart and script: every run of the task, whatever started it (made to run now, Run now or its schedule), holds the alerts of the devices it reaches with a maintenance window from its start until its last device reports, plus the grace time. A task that runs at once answers with its window as maintenance_window."
          },
-         "hold_grace_min": {
+         "hold_grace_minutes": {
           "type": "integer",
           "minimum": 0,
           "maximum": 1440,
@@ -31053,7 +31053,7 @@
           "minimum": 0,
           "maximum": 3
          },
-         "timeout": {
+         "timeout_seconds": {
           "type": [
            "integer",
            "string"
@@ -36398,7 +36398,7 @@
           "no_policy": {
            "type": "integer"
           },
-          "compliance_rate": {
+          "compliance_percent": {
            "type": "integer",
            "description": "Percent"
           },
@@ -36512,7 +36512,7 @@
           "compliant",
           "non_compliant",
           "no_policy",
-          "compliance_rate",
+          "compliance_percent",
           "categories"
          ]
         }
@@ -38405,7 +38405,7 @@
    "get": {
     "operationId": "scalingCapacity",
     "summary": "Sum up what the relay inventory is set up for",
-    "description": "max_sessions and max_bandwidth_mbps are the sums over the entries, 50 and 100 when they sum to nothing. max_devices is 500 plus 200 for each entry.",
+    "description": "max_sessions and max_bandwidth_bps are the sums over the entries, 50 and 100000000 (100 Mbit/s) when they sum to nothing. max_devices is 500 plus 200 for each entry.",
     "tags": [
      "scaling"
     ],
@@ -38429,7 +38429,7 @@
             "max_sessions": {
              "type": "number"
             },
-            "max_bandwidth_mbps": {
+            "max_bandwidth_bps": {
              "type": "number"
             }
            },
@@ -38437,7 +38437,7 @@
             "relay_count",
             "max_devices",
             "max_sessions",
-            "max_bandwidth_mbps"
+            "max_bandwidth_bps"
            ]
           }
          },
@@ -38534,7 +38534,7 @@
           "minimum": 1,
           "maximum": 100000
          },
-         "max_bandwidth_mbps": {
+         "max_bandwidth_bps": {
           "type": [
            "integer",
            "string"
@@ -38782,7 +38782,7 @@
           "minimum": 1,
           "maximum": 100000
          },
-         "max_bandwidth_mbps": {
+         "max_bandwidth_bps": {
           "type": [
            "integer",
            "string"
@@ -46789,16 +46789,16 @@
                "relaySessions": {
                 "type": "integer"
                },
-               "cpu": {
+               "cpuPercent": {
                 "type": "number"
                },
-               "mem": {
+               "memPercent": {
                 "type": "number"
                },
-               "disk": {
+               "diskPercent": {
                 "type": "number"
                },
-               "errorRate": {
+               "errorPercent": {
                 "type": "number"
                }
               }
@@ -46902,7 +46902,7 @@
              "isSymlink": {
               "type": "boolean"
              },
-             "size": {
+             "sizeBytes": {
               "type": "integer"
              },
              "mtime": {
@@ -46956,7 +46956,7 @@
              "isSymlink": {
               "type": "boolean"
              },
-             "size": {
+             "sizeBytes": {
               "type": "integer"
              },
              "mtime": {
@@ -47054,7 +47054,7 @@
           "path": {
            "type": "string"
           },
-          "size": {
+          "sizeBytes": {
            "type": "integer"
           },
           "mtime": {
@@ -47078,7 +47078,7 @@
          "required": [
           "success",
           "path",
-          "size",
+          "sizeBytes",
           "mtime",
           "mode",
           "isBinary",
@@ -47237,7 +47237,7 @@
              "type": "string",
              "format": "date-time"
             },
-            "cpu": {
+            "cpuPercent": {
              "type": "number",
              "description": "CPU use in percent"
             },
@@ -47245,13 +47245,13 @@
              "type": "object",
              "description": "Memory in bytes",
              "properties": {
-              "total": {
+              "totalBytes": {
                "type": "integer"
               },
-              "free": {
+              "freeBytes": {
                "type": "integer"
               },
-              "used": {
+              "usedBytes": {
                "type": "integer"
               },
               "percent": {
@@ -47263,13 +47263,13 @@
              "type": "object",
              "description": "Swap in bytes, zero outside Linux",
              "properties": {
-              "total": {
+              "totalBytes": {
                "type": "integer"
               },
-              "used": {
+              "usedBytes": {
                "type": "integer"
               },
-              "free": {
+              "freeBytes": {
                "type": "integer"
               }
              }
@@ -47281,11 +47281,11 @@
              },
              "description": "The load averages over 1, 5 and 15 minutes"
             },
-            "uptime": {
+            "uptimeSeconds": {
              "type": "number",
              "description": "Seconds since the machine started"
             },
-            "nodeUptime": {
+            "nodeUptimeSeconds": {
              "type": "number",
              "description": "Seconds since the console started"
             },
@@ -47322,13 +47322,13 @@
                "fstype": {
                 "type": "string"
                },
-               "size": {
+               "sizeBytes": {
                 "type": "integer"
                },
-               "used": {
+               "usedBytes": {
                 "type": "integer"
                },
-               "avail": {
+               "availBytes": {
                 "type": "integer"
                }
               }
@@ -47367,10 +47367,10 @@
                 "type": "string",
                 "format": "date-time"
                },
-               "cpu": {
+               "cpuPercent": {
                 "type": "number"
                },
-               "mem": {
+               "memPercent": {
                 "type": "number"
                }
               }
@@ -47623,11 +47623,11 @@
              "type": "integer",
              "description": "Relay sessions running now"
             },
-            "total_relayed": {
+            "relayed_sessions": {
              "type": "integer",
              "description": "Relay sessions since the server started"
             },
-            "bytes_transferred": {
+            "transferred_bytes": {
              "type": "integer"
             },
             "active_sessions": {
@@ -47679,7 +47679,7 @@
             "backend": {
              "const": "neodesk"
             },
-            "uptime": {
+            "uptime_seconds": {
              "type": "integer",
              "description": "Seconds since the console started"
             },
@@ -47885,7 +47885,7 @@
               "type": "boolean",
               "description": "Whether saving creates the file when it is missing"
              },
-             "size": {
+             "size_bytes": {
               "type": "integer"
              },
              "mtime": {
@@ -47979,7 +47979,7 @@
             "path": {
              "type": "string"
             },
-            "size": {
+            "size_bytes": {
              "type": "integer"
             },
             "mtime": {
@@ -48122,7 +48122,7 @@
             "path": {
              "type": "string"
             },
-            "size": {
+            "size_bytes": {
              "type": "integer"
             },
             "mtime": {
@@ -50267,7 +50267,7 @@
               "type": "string",
               "description": "The address on the console, such as /uploads/bg-<16 hex>.png"
              },
-             "size": {
+             "size_bytes": {
               "type": "integer",
               "description": "In bytes"
              },
@@ -50283,7 +50283,7 @@
             "required": [
              "name",
              "url",
-             "size",
+             "size_bytes",
              "updatedAt",
              "inUse"
             ]
@@ -53795,11 +53795,11 @@
               "arch": {
                "type": "string"
               },
-              "uptime": {
+              "uptimeSeconds": {
                "type": "integer",
                "description": "Seconds since the console started"
               },
-              "memoryUsage": {
+              "heapUsedBytes": {
                "type": "integer",
                "description": "Heap in use, in bytes"
               }
@@ -53879,9 +53879,9 @@
               "tls": {
                "type": "boolean"
               },
-              "uptime": {
-               "type": "string",
-               "description": "Time since the server started, like 3h2m1.5s"
+              "uptime_seconds": {
+               "type": "integer",
+               "description": "Seconds since the server started"
               },
               "version": {
                "type": "string"
@@ -54042,7 +54042,7 @@
            "type": "string",
            "description": "Like uid={{username}},ou=users,dc=example,dc=com"
           },
-          "conn_timeout_sec": {
+          "conn_timeout_seconds": {
            "type": "integer",
            "description": "Default 10",
            "minimum": 0,
@@ -54182,7 +54182,7 @@
           "type": "string",
           "description": "Like uid={{username}},ou=users,dc=example,dc=com"
          },
-         "conn_timeout_sec": {
+         "conn_timeout_seconds": {
           "type": "integer",
           "description": "Default 10",
           "minimum": 0,
@@ -54344,7 +54344,7 @@
           "type": "string",
           "description": "Like uid={{username}},ou=users,dc=example,dc=com"
          },
-         "conn_timeout_sec": {
+         "conn_timeout_seconds": {
           "type": "integer",
           "description": "Default 10",
           "minimum": 0,
@@ -55839,7 +55839,7 @@
                "type": "string",
                "description": "The version of the web app's files"
               },
-              "uptime": {
+              "uptimeSeconds": {
                "type": "integer",
                "description": "Seconds since the console started"
               }
@@ -55847,7 +55847,7 @@
              "required": [
               "status",
               "cacheVersion",
-              "uptime"
+              "uptimeSeconds"
              ]
             },
             {
@@ -60168,9 +60168,9 @@
               "version": {
                "type": "string"
               },
-              "uptime": {
-               "type": "string",
-               "description": "How long the server has run, as Go writes a duration (3h2m1s)"
+              "uptime_seconds": {
+               "type": "integer",
+               "description": "Seconds since the server started"
               },
               "tls": {
                "type": "boolean"
@@ -61531,19 +61531,22 @@
               "type": "string",
               "description": "The command line, cut at 64 characters"
              },
-             "cpu": {
-              "type": "number",
-              "description": "CPU share in percent"
+             "cpu_percent": {
+              "type": [
+               "number",
+               "null"
+              ],
+              "description": "CPU share in percent, null where the system doesn't tell (Windows)"
              },
-             "mem": {
+             "memory_bytes": {
               "type": "number",
-              "description": "Memory in megabytes"
+              "description": "Memory in bytes"
              }
             },
             "required": [
              "name",
-             "cpu",
-             "mem"
+             "cpu_percent",
+             "memory_bytes"
             ]
            }
           },
@@ -61559,24 +61562,24 @@
               "type": "string",
               "description": "The drive letter, on Windows only"
              },
-             "total": {
+             "total_bytes": {
               "type": "integer",
               "description": "Bytes"
              },
-             "used": {
+             "used_bytes": {
               "type": "integer",
               "description": "Bytes"
              },
-             "free": {
+             "free_bytes": {
               "type": "integer",
               "description": "Bytes"
              }
             },
             "required": [
              "mount",
-             "total",
-             "used",
-             "free"
+             "total_bytes",
+             "used_bytes",
+             "free_bytes"
             ]
            }
           },
@@ -61586,29 +61589,29 @@
             "pid": {
              "type": "integer"
             },
-            "uptime": {
+            "uptimeSeconds": {
              "type": "integer",
              "description": "Seconds"
             },
-            "heapUsed": {
+            "heapUsedBytes": {
              "type": "integer",
-             "description": "Megabytes"
+             "description": "Bytes"
             },
-            "heapTotal": {
+            "heapTotalBytes": {
              "type": "integer",
-             "description": "Megabytes"
+             "description": "Bytes"
             },
-            "rss": {
+            "rssBytes": {
              "type": "integer",
-             "description": "Megabytes"
+             "description": "Bytes"
             }
            },
            "required": [
             "pid",
-            "uptime",
-            "heapUsed",
-            "heapTotal",
-            "rss"
+            "uptimeSeconds",
+            "heapUsedBytes",
+            "heapTotalBytes",
+            "rssBytes"
            ]
           }
          },
@@ -64576,7 +64579,7 @@
               "expired": {
                "type": "boolean"
               },
-              "secondsLeft": {
+              "remainingSeconds": {
                "type": "integer"
               }
              }
@@ -64851,7 +64854,7 @@
                "type": "string",
                "format": "date-time"
               },
-              "daysLeft": {
+              "remainingDays": {
                "type": "integer"
               },
               "serial": {
@@ -72419,7 +72422,7 @@
            "type": "string",
            "description": "Like uid={{username}},ou=users,dc=example,dc=com"
           },
-          "conn_timeout_sec": {
+          "conn_timeout_seconds": {
            "type": "integer",
            "description": "0 gives 10"
           },
@@ -72536,7 +72539,7 @@
           "type": "string",
           "description": "Like uid={{username}},ou=users,dc=example,dc=com"
          },
-         "conn_timeout_sec": {
+         "conn_timeout_seconds": {
           "type": "integer",
           "description": "0 gives 10"
          },
@@ -72700,7 +72703,7 @@
           "type": "string",
           "description": "Like uid={{username}},ou=users,dc=example,dc=com"
          },
-         "conn_timeout_sec": {
+         "conn_timeout_seconds": {
           "type": "integer",
           "description": "0 gives 10"
          },
@@ -75955,7 +75958,7 @@
            "admin"
           ]
          },
-         "duration": {
+         "duration_seconds": {
           "type": "integer",
           "description": "How long it lasts, in seconds",
           "minimum": 1,
@@ -75969,7 +75972,7 @@
          "grantee",
          "device_id",
          "role",
-         "duration"
+         "duration_seconds"
         ]
        }
       }
@@ -81718,7 +81721,7 @@
           "maximum": 3,
           "default": 0
          },
-         "timeout": {
+         "timeout_seconds": {
           "type": [
            "integer",
            "string"
@@ -82062,7 +82065,7 @@
           "minimum": 0,
           "maximum": 3
          },
-         "timeout": {
+         "timeout_seconds": {
           "type": [
            "integer",
            "string"
@@ -84205,9 +84208,9 @@
            "type": "integer",
            "description": "Devices the database marks online"
           },
-          "uptime": {
-           "type": "string",
-           "description": "Time since the server started, like 3h2m1.5s"
+          "uptime_seconds": {
+           "type": "integer",
+           "description": "Seconds since the server started"
           },
           "tls": {
            "type": "boolean",
@@ -84280,7 +84283,7 @@
           "version",
           "peers_total",
           "peers_online",
-          "uptime",
+          "uptime_seconds",
           "tls"
          ]
         }
@@ -87715,7 +87718,7 @@
            "type": "integer",
            "description": "Devices with rules that have not reported on the rules they follow now"
           },
-          "compliance_rate": {
+          "compliance_percent": {
            "type": "integer",
            "description": "compliant in percent of with_policy"
           },
@@ -87828,7 +87831,7 @@
           "compliant",
           "non_compliant",
           "unreported",
-          "compliance_rate",
+          "compliance_percent",
           "categories",
           "devices"
          ]
@@ -92874,10 +92877,10 @@
           "disabled": {
            "type": "integer"
           },
-          "avg_uptime_secs": {
+          "avg_uptime_seconds": {
            "type": "number"
           },
-          "avg_beat_age_secs": {
+          "avg_beat_age_seconds": {
            "type": "number",
            "description": "Average seconds since the last heartbeat"
           }
@@ -93467,7 +93470,7 @@
       }
      },
      {
-      "name": "tz_offset",
+      "name": "tz_offset_minutes",
       "in": "query",
       "description": "Minutes from local time to UTC, as JavaScript's getTimezoneOffset gives them",
       "schema": {
@@ -94420,19 +94423,19 @@
              "peer_id": {
               "type": "string"
              },
-             "cpu_usage": {
+             "cpu_percent": {
               "type": [
                "number",
                "null"
               ]
              },
-             "memory_usage": {
+             "memory_percent": {
               "type": [
                "number",
                "null"
               ]
              },
-             "disk_usage": {
+             "disk_percent": {
               "type": [
                "number",
                "null"
@@ -98032,10 +98035,10 @@
           "goroutines": {
            "type": "integer"
           },
-          "memory_alloc_mb": {
+          "memory_alloc_bytes": {
            "type": "number"
           },
-          "memory_sys_mb": {
+          "memory_sys_bytes": {
            "type": "number"
           },
           "peers_total": {
@@ -98047,9 +98050,9 @@
           "peers_in_memory": {
            "type": "integer"
           },
-          "uptime": {
-           "type": "string",
-           "description": "Time since the server started, like 3h2m1.5s"
+          "uptime_seconds": {
+           "type": "integer",
+           "description": "Seconds since the server started"
           },
           "uptime_seconds": {
            "type": "integer"
@@ -98078,10 +98081,10 @@
           "peers_disabled": {
            "type": "integer"
           },
-          "avg_uptime_secs": {
+          "avg_uptime_seconds": {
            "type": "number"
           },
-          "avg_beat_age_secs": {
+          "avg_beat_age_seconds": {
            "type": "number"
           },
           "total_registrations": {
@@ -98093,10 +98096,10 @@
           "relay_active_sessions": {
            "type": "integer"
           },
-          "relay_total_relayed": {
+          "relay_relayed_sessions": {
            "type": "integer"
           },
-          "bandwidth_bytes_transferred": {
+          "bandwidth_transferred_bytes": {
            "type": "integer"
           },
           "bandwidth_active_sessions": {
@@ -101955,7 +101958,7 @@
                "grace": {
                 "type": "boolean"
                },
-               "grace_min": {
+               "grace_minutes": {
                 "type": "integer"
                },
                "can_end": {
@@ -104768,7 +104771,7 @@
       ],
       "description": "The one device the rule watches, null for every device"
      },
-     "cooldown_secs": {
+     "cooldown_seconds": {
       "type": "integer",
       "description": "Seconds between two alerts of the rule for one device"
      },
@@ -105060,7 +105063,7 @@
      "relaySessions": {
       "type": "integer"
      },
-     "threshold": {
+     "thresholdPercent": {
       "type": "integer",
       "description": "The load in percent of processor, memory or disk at which the test stops adding connections (80)"
      },
@@ -105085,13 +105088,13 @@
      "finalMetrics": {
       "type": "object",
       "properties": {
-       "cpu": {
+       "cpuPercent": {
         "type": "number"
        },
-       "mem": {
+       "memPercent": {
         "type": "number"
        },
-       "disk": {
+       "diskPercent": {
         "type": "number"
        }
       }
@@ -105118,16 +105121,16 @@
         "relaySessions": {
          "type": "integer"
         },
-        "cpu": {
+        "cpuPercent": {
          "type": "number"
         },
-        "mem": {
+        "memPercent": {
          "type": "number"
         },
-        "disk": {
+        "diskPercent": {
          "type": "number"
         },
-        "errorRate": {
+        "errorPercent": {
          "type": "number"
         }
        }
@@ -105141,7 +105144,7 @@
       "type": "array",
       "items": {}
      },
-     "errorRate": {
+     "errorPercent": {
       "type": "number"
      },
      "diskBaselineHigh": {
@@ -106159,7 +106162,7 @@
      "command_count": {
       "type": "integer"
      },
-     "heartbeat_interval": {
+     "heartbeat_interval_seconds": {
       "type": "integer"
      },
      "username": {
@@ -106326,7 +106329,7 @@
       },
       "description": "Such as telemetry, commands, alerts, logs"
      },
-     "heartbeat_interval": {
+     "heartbeat_interval_seconds": {
       "type": "integer",
       "description": "Seconds between heartbeats"
      },
@@ -109104,7 +109107,7 @@
       "type": "string",
       "description": "The file name without folders; characters other than letters, digits, dot, underscore and dash become underscores"
      },
-     "size": {
+     "sizeBytes": {
       "type": "integer",
       "description": "The bytes the transfer announced"
      },
@@ -109124,7 +109127,7 @@
        "cancelled"
       ]
      },
-     "bytesTransferred": {
+     "transferredBytes": {
       "type": "integer"
      },
      "totalChunks": {
@@ -109330,7 +109333,7 @@
      "retries": {
       "type": "integer"
      },
-     "timeout": {
+     "timeout_seconds": {
       "type": "integer",
       "description": "Seconds"
      },
@@ -109606,7 +109609,7 @@
        "null"
       ]
      },
-     "artifact_size": {
+     "artifact_size_bytes": {
       "type": "integer",
       "description": "Bytes"
      },
@@ -110577,7 +110580,7 @@
      "session_type": {
       "type": "string"
      },
-     "size": {
+     "size_bytes": {
       "type": "integer",
       "description": "Bytes"
      },
@@ -110893,12 +110896,12 @@
        "ask_always"
       ]
      },
-     "max_session_duration": {
+     "max_session_duration_minutes": {
       "type": "integer",
       "minimum": 0,
       "maximum": 1440
      },
-     "idle_lock_timeout": {
+     "idle_lock_timeout_minutes": {
       "type": "integer",
       "minimum": 0,
       "maximum": 120
@@ -111518,7 +111521,7 @@
       "type": "string",
       "description": "YYYY-MM-DD"
      },
-     "tz_offset": {
+     "tz_offset_minutes": {
       "type": "integer"
      },
      "from": {
@@ -111613,14 +111616,6 @@
      "missed_beats": {
       "type": "integer"
      },
-     "uptime": {
-      "type": "string",
-      "description": "Like 1h2m3s"
-     },
-     "time_since_last_beat": {
-      "type": "string",
-      "description": "Like 4.5s"
-     },
      "ip_history": {
       "type": "array",
       "items": {
@@ -111630,7 +111625,7 @@
      "uptime_seconds": {
       "type": "number"
      },
-     "time_since_last_beat_secs": {
+     "time_since_last_beat_seconds": {
       "type": "number"
      },
      "has_pk": {
@@ -111941,10 +111936,10 @@
      "active_sessions": {
       "type": "integer"
      },
-     "bytes_up": {
+     "up_bytes": {
       "type": "integer"
      },
-     "bytes_down": {
+     "down_bytes": {
       "type": "integer"
      },
      "forwarded_devices": {
@@ -112470,7 +112465,7 @@
      "max_sessions": {
       "type": "number"
      },
-     "max_bandwidth_mbps": {
+     "max_bandwidth_bps": {
       "type": "number"
      },
      "connected_devices": {
@@ -112481,15 +112476,15 @@
       "type": "number",
       "description": "Always 0"
      },
-     "bandwidth_mbps": {
+     "bandwidth_bps": {
       "type": "number",
       "description": "Always 0"
      },
-     "cpu": {
+     "cpu_percent": {
       "type": "number",
       "description": "Always 0"
      },
-     "memory": {
+     "memory_percent": {
       "type": "number",
       "description": "Always 0"
      },
@@ -114687,7 +114682,7 @@
      "duration_ms": {
       "type": "integer"
      },
-     "size": {
+     "size_bytes": {
       "type": "integer",
       "description": "Bytes of the file a player gets"
      },
@@ -114743,7 +114738,7 @@
      "format",
      "state",
      "started_at",
-     "size",
+     "size_bytes",
      "held"
     ]
    },
@@ -115955,7 +115950,7 @@
       "pattern": "^\\d{2}:\\d{2}$",
       "description": "A wall clock time, HH:MM in 24 hours"
      },
-     "duration_min": {
+     "duration_minutes": {
       "type": "integer"
      },
      "cron": {
@@ -115965,7 +115960,7 @@
       "type": "string",
       "description": "Its own time zone; empty for the server's"
      },
-     "grace_min": {
+     "grace_minutes": {
       "type": "integer"
      },
      "source": {
@@ -116088,7 +116083,7 @@
       "description": "HH:MM of a weekly window",
       "pattern": "^\\d{2}:\\d{2}$"
      },
-     "duration_min": {
+     "duration_minutes": {
       "type": "integer",
       "minimum": 1,
       "maximum": 10080,
@@ -116102,7 +116097,7 @@
       "type": "string",
       "description": "IANA zone; empty for the server's"
      },
-     "grace_min": {
+     "grace_minutes": {
       "type": "integer",
       "minimum": 0,
       "maximum": 1440,
