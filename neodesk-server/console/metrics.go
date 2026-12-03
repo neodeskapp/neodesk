@@ -1,6 +1,7 @@
 package console
 
 import (
+	"io"
 	"net"
 	"net/http"
 	"strconv"
@@ -38,7 +39,25 @@ func (s *Server) registerMetrics(c *metrics.Collector, access metrics.Access) {
 		c.Registry().MustRegister(s.deps.Maintenance.Collector())
 	}
 	d := s.deps
-	s.router.NoSection().Get(metricsPath, s.serveMetrics, d.RequireAuth, d.RequirePermission("metrics.view"))
+	s.router.NoSection().Get(metricsPath, s.serveMetrics, metricsSignIn, d.RequireAuth, d.RequirePermission("metrics.view"))
+}
+
+// metricsSignIn answers a scraper without a session or API token with 401
+// and how to sign in, where the console's pages would send it to the
+// sign-in page: Prometheus then reports an authentication error instead
+// of a parse error of the sign-in page (#635).
+func metricsSignIn(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if kit.Access(r).UserID != 0 {
+			next.ServeHTTP(w, r)
+			return
+		}
+		w.Header().Set("WWW-Authenticate", `Bearer realm="NeoDesk metrics"`)
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = io.WriteString(w, "Sign-in required: send an API token with metrics.view as a bearer token\n")
+	})
 }
 
 func (s *Server) serveMetrics(w http.ResponseWriter, r *http.Request) {
