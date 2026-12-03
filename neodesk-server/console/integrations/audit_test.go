@@ -3,6 +3,7 @@ package integrations
 import (
 	"context"
 	"encoding/json"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -209,6 +210,74 @@ func TestScopedTargetsGetNoAuditEntries(t *testing.T) {
 		_ = db.QueryRow(context.Background(), `SELECT COUNT(*) FROM integration_events`).Scan(&n)
 		if n != 0 {
 			t.Fatalf("%d events queued that nobody wants", n)
+		}
+	})
+}
+
+// The events of audit entries queue in the chain's order whichever
+// instance queued which entry: two instances that forward the same entries
+// at once each win some of them, and the ordered sinks deliver by event
+// id. Here the second instance queues the even entries first, then the
+// first instance all of them (its copies of the even ones are dropped);
+// the queue still holds them in the order of the chain, with the same id
+// for an entry from either instance.
+func TestAuditEventsQueueInTheChainsOrderFromEveryInstance(t *testing.T) {
+	eachAudited(t, func(t *testing.T, db *store.DB, log *auditlog.Log) {
+		ctx := context.Background()
+		c := &clock{t: time.Unix(1_800_000_000, 0)}
+		a, b := newService(t, db, c, &audit{}), newService(t, db, c, &audit{})
+		for i := 0; i < 20; i++ {
+			if err := log.Write(ctx, 0, "test_action", "entry "+strconv.Itoa(i), ""); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if _, err := auditlog.Seal(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+		entries, err := auditlog.Entries(ctx, db, 0, 100)
+		if err != nil || len(entries) != 20 {
+			t.Fatalf("%d entries, %v", len(entries), err)
+		}
+		for i, e := range entries {
+			if i%2 == 0 {
+				if _, err := b.emit(ctx, b.AuditEvent(ctx, e)); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+		for _, e := range entries {
+			if a.AuditEvent(ctx, e).ID != b.AuditEvent(ctx, e).ID {
+				t.Fatalf("entry %d has two ids", e.Seq)
+			}
+			if _, err := a.emit(ctx, a.AuditEvent(ctx, e)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		rows, err := db.Query(ctx, `SELECT body FROM integration_events ORDER BY id`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer rows.Close()
+		var got []string
+		for rows.Next() {
+			var body string
+			if err := rows.Scan(&body); err != nil {
+				t.Fatal(err)
+			}
+			ev, err := unmarshalEvent([]byte(body))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if d := auditOf(t, ev).Details; d != nil {
+				got = append(got, *d)
+			}
+		}
+		want := make([]string, 20)
+		for i := range want {
+			want[i] = "entry " + strconv.Itoa(i)
+		}
+		if strings.Join(got, ",") != strings.Join(want, ",") {
+			t.Errorf("queued in the order\n%s\nwant\n%s", strings.Join(got, ","), strings.Join(want, ","))
 		}
 	})
 }
