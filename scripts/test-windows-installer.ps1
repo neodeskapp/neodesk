@@ -1799,6 +1799,92 @@ function Test-FirewallRulesAndUninstall {
     Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
 }
 
+# #742: a binary given with -Binary is checked like a download when its
+# version names a release: its SHA-256 must be in the release's SHA256SUMS
+# and the installed neodesk-server must verify the list's signature. A
+# version without a release, or no answer, installs it unchecked with a
+# line that says so and how to check it; -SkipVerify checks nothing.
+function Test-BinaryFileIsChecked {
+    $dir = New-TestInstall
+    $rel = Join-Path $dir 'release'
+    New-Item -ItemType Directory -Path $rel -Force | Out-Null
+    $given = Join-Path $dir 'neodesk-server-windows-amd64.exe'
+    Set-Content -Path $given -Value 'the given server'
+    $sum = (Get-FileHash -Path $given -Algorithm SHA256).Hash.ToLower()
+    Set-Content -Path (Join-Path $rel 'SHA256SUMS') -Value "$sum  neodesk-server-windows-amd64.exe"
+    Set-Content -Path (Join-Path $rel 'SHA256SUMS.sig') -Value 'c2lnbmF0dXJl'
+    $script:offline = $false
+    function Invoke-WebRequest {
+        param($Uri, $OutFile, [switch]$UseBasicParsing, $TimeoutSec, $ErrorAction)
+        $script:downloads += "$Uri"
+        if ($script:offline) { throw [System.Net.WebException]::new('The remote name could not be resolved: github.com') }
+        $prefix = 'https://github.com/neodeskapp/neodesk/releases/download/v4.0.0-rc.1/'
+        $from = Join-Path $rel ("$Uri".Substring([Math]::Min($prefix.Length, "$Uri".Length)))
+        if (-not "$Uri".StartsWith($prefix) -or -not (Test-Path $from)) { throw [System.Net.WebException]::new('The remote server returned an error: (404) Not Found.') }
+        Copy-Item -Path $from -Destination $OutFile -Force
+    }
+    function Get-ServerBinaryPath { 'fake-verify' }
+    function Test-BinaryChecksFileLists { param($Path) $Path -eq 'fake-verify' }
+    function fake-verify {
+        $script:verifyArgs = @($args | ForEach-Object { "$_" })
+        if ($script:refuse) { Write-Output 'neodesk-server verify-release: the signature of SHA256SUMS does not verify against the release key'; $global:LASTEXITCODE = 1; return }
+        Write-Output 'verified'
+        $global:LASTEXITCODE = 0
+    }
+    $script:UPDATE_GITHUB_OWNER = 'neodeskapp'
+    $script:UPDATE_GITHUB_REPO = 'neodesk'
+    $script:SKIP_VERIFY = $false
+    $script:refuse = $false
+
+    $script:downloads = @()
+    $out = (Test-BinaryFileOfRelease -Path $given -Version '4.0.0-rc.1' 6>&1 | Out-String -Width 4096)
+    if ($out -notmatch '(?m)True\s*$') { Fail "a binary of the release was refused: $out" }
+    if ($script:downloads -notcontains 'https://github.com/neodeskapp/neodesk/releases/download/v4.0.0-rc.1/SHA256SUMS') { Fail "the release's SHA256SUMS was not read: $($script:downloads -join ' ')" }
+    if ($script:verifyArgs[0] -ne 'verify-release' -or $script:verifyArgs[1] -ne '--sums' -or $script:verifyArgs -notcontains '--name' -or $script:verifyArgs -notcontains 'neodesk-server-windows-amd64.exe') { Fail "verify-release ran as: $($script:verifyArgs -join ' ')" }
+    if ($out -notmatch 'matches neodesk-server-windows-amd64\.exe of the release v4\.0\.0-rc\.1' -or $out -notmatch 'checked by the installed neodesk-server') { Fail "the check is not named: $out" }
+
+    $script:refuse = $true
+    $out = (Test-BinaryFileOfRelease -Path $given -Version '4.0.0-rc.1' 6>&1 | Out-String -Width 4096)
+    if ($out -notmatch '(?m)False\s*$' -or $out -notmatch 'does not verify') { Fail "a release whose signature does not verify was taken: $out" }
+    $script:refuse = $false
+
+    # A first install has no binary that checks signatures: SHA-256 only
+    function Test-BinaryChecksFileLists { param($Path) $false }
+    $out = (Test-BinaryFileOfRelease -Path $given -Version '4.0.0-rc.1' 6>&1 | Out-String -Width 4096)
+    if ($out -notmatch '(?m)True\s*$' -or $out -notmatch 'SHA-256 over HTTPS only') { Fail "a first install of a release's binary: $out" }
+
+    Set-Content -Path (Join-Path $rel 'SHA256SUMS') -Value "ffff  neodesk-server-windows-amd64.exe"
+    $out = (Test-BinaryFileOfRelease -Path $given -Version '4.0.0-rc.1' 6>&1 | Out-String -Width 4096)
+    if ($out -notmatch '(?m)False\s*$' -or $out -notmatch 'not a file of the release v4\.0\.0-rc\.1') { Fail "a binary not in the release's SHA256SUMS was taken: $out" }
+
+    $script:SKIP_VERIFY = $true
+    $script:downloads = @()
+    $out = (Test-BinaryFileOfRelease -Path $given -Version '4.0.0-rc.1' 6>&1 | Out-String -Width 4096)
+    if ($out -notmatch '(?m)True\s*$' -or $script:downloads.Count -gt 0) { Fail "-SkipVerify still checked: $out" }
+    $script:SKIP_VERIFY = $false
+
+    $out = (Test-BinaryFileOfRelease -Path $given -Version '4.0.24' 6>&1 | Out-String -Width 4096)
+    if ($out -notmatch '(?m)True\s*$' -or $out -notmatch 'not checked against a release: 4\.0\.24 is not a release of neodeskapp/neodesk' -or $out -notmatch 'Get-FileHash') { Fail "a build without a release: $out" }
+    $script:offline = $true
+    $out = (Test-BinaryFileOfRelease -Path $given -Version '4.0.0-rc.1' 6>&1 | Out-String -Width 4096)
+    if ($out -notmatch '(?m)True\s*$' -or $out -notmatch 'could not be read') { Fail "offline: $out" }
+    $script:offline = $false
+
+    # Get-StagedServerBinary refuses a -Binary the release refuses
+    if ($IsLinux -or $IsMacOS) {
+        $script:BINARY_FILE = Join-Path $dir 'given.exe'
+        Set-Content -Path $script:BINARY_FILE -Value "#!/bin/sh`necho 'neodesk-server 4.0.0-rc.1 (built 2026-12-03T03:53:07Z, commit x)'"
+        chmod +x $script:BINARY_FILE
+        function Test-BinaryHasSubcommands { param($Path) $true }
+        $env:TEMP = [IO.Path]::GetTempPath()
+        $out = (Get-StagedServerBinary 6>&1 | Out-String -Width 4096)
+        if ($out -notmatch '(?m)False\s*$' -or $out -notmatch 'not a file of the release') { Fail "a -Binary the release refuses was staged: $out" }
+        Remove-Item -Recurse -Force $script:STAGED_SERVER_DIR -ErrorAction SilentlyContinue
+        $script:BINARY_FILE = ''
+    }
+    Remove-Item -Recurse -Force $dir
+}
+
 # WD-5: Get-Help finds the help (a #Requires line right above it hides
 # it); WD-15: downloads run without the progress bar, which slows
 # Windows PowerShell 5.1 down; WD-13: no leftover "Enterprise" or C=PL.
@@ -1855,6 +1941,7 @@ Test-SummaryNamesTheLanAddress
 Test-ResetPasswordWithoutQuestions
 Test-FirewallRulesAndUninstall
 Test-FirewallCheckReadsTheRulesOnce
+Test-BinaryFileIsChecked
 Test-HelpDownloadsAndWording
 if ($script:failures -gt 0) { exit 1 }
 Write-Host 'Windows installer checks passed'

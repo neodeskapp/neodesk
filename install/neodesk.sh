@@ -366,7 +366,7 @@ while [[ $# -gt 0 ]]; do
             echo "  --check-permissions  Report panel/update/config/restart capabilities"
             echo "  --repair-permissions Repair NeoDesk ownership and service access"
             echo "  --set-config K=V Apply an allowlisted .env setting (repeatable)"
-            echo "  --skip-verify    Skip the SHA-256 and signature checks of a downloaded binary"
+            echo "  --skip-verify    Skip the SHA-256 and signature checks of a downloaded binary or one given with --binary"
             echo "  --minimal        Install the server with its web console off"
             echo "  --postgresql     Use PostgreSQL instead of SQLite"
             echo "  --pg-uri URI     PostgreSQL connection URI (implies --postgresql)"
@@ -4394,6 +4394,77 @@ verify_release_files() {
     return "$rc"
 }
 
+# binary_not_checked REASON: says that a binary given with --binary goes
+# in unchecked, why, and how to check it by hand.
+binary_not_checked() {
+    print_warning "The binary is not checked against a release: $1."
+    print_info "To check it yourself, put it next to the SHA256SUMS of the release you took it from and run: sha256sum -c --ignore-missing SHA256SUMS"
+}
+
+# verify_binary_file FILE VERSION: FILE, a binary given with --binary, is
+# checked the way a download is when VERSION names a release of
+# UPDATE_GITHUB_OWNER/UPDATE_GITHUB_REPO: its SHA-256 is one the release's
+# SHA256SUMS lists, and the list's signature verifies (verify_release_list,
+# by the installed neodesk-server when it can). A version without a
+# release (a build of main, a fork's) or no answer (offline) leaves the
+# file unchecked and says so (binary_not_checked); --skip-verify checks
+# nothing. Returns 1 when the release refuses the file.
+verify_binary_file() {
+    local file="$1" version="$2" base work code sum name rc=0
+    if [ "$SKIP_VERIFY" = true ]; then
+        print_warning "SHA-256 and signature checks skipped (--skip-verify)"
+        return 0
+    fi
+    if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+        binary_not_checked "its version ($version) names no release"
+        return 0
+    fi
+    [ -n "${UPDATE_GITHUB_OWNER_GIVEN:-}" ] || UPDATE_GITHUB_OWNER=$(env_file_value "${CONSOLE_PATH:-}/.env" UPDATE_GITHUB_OWNER | grep . || printf '%s\n' "$UPDATE_GITHUB_OWNER")
+    [ -n "${UPDATE_GITHUB_REPO_GIVEN:-}" ] || UPDATE_GITHUB_REPO=$(env_file_value "${CONSOLE_PATH:-}/.env" UPDATE_GITHUB_REPO | grep . || printf '%s\n' "$UPDATE_GITHUB_REPO")
+    base="https://github.com/${UPDATE_GITHUB_OWNER}/${UPDATE_GITHUB_REPO}/releases/download/v$version"
+    work=$(mktemp -d) || return 1
+    code=$(curl -L --connect-timeout 10 --max-time 60 -sS -o "$work/SHA256SUMS" -w '%{http_code}' "$base/SHA256SUMS" 2>/dev/null) || true
+    case "${code:-000}" in
+        200) ;;
+        404)
+            rm -rf -- "${work:?}"
+            binary_not_checked "$version is not a release of ${UPDATE_GITHUB_OWNER}/${UPDATE_GITHUB_REPO}"
+            return 0
+            ;;
+        *)
+            rm -rf -- "${work:?}"
+            binary_not_checked "$base/SHA256SUMS could not be read (HTTP ${code:-000})"
+            return 0
+            ;;
+    esac
+    sum=$(sha256sum "$file" | awk '{ print $1 }')
+    name=$(awk -v sum="$sum" 'tolower($1) == sum { n = $2; sub(/^\*/, "", n); print n; exit }' "$work/SHA256SUMS")
+    if [ -z "$name" ] || ! [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]]; then
+        rm -rf -- "${work:?}"
+        print_error "The binary is not a file of the release v$version: its SHA-256 is not in the release's SHA256SUMS"
+        print_info "Nothing was installed. Download it again from $base, or install a binary you built yourself with --skip-verify"
+        return 1
+    fi
+    print_success "SHA-256 of the binary matches $name of the release v$version"
+    [ "$(curl -L --connect-timeout 10 --max-time 60 -sS -o "$work/SHA256SUMS.sig" -w '%{http_code}' "$base/SHA256SUMS.sig" 2>/dev/null || true)" = 200 ] \
+        || rm -f -- "$work/SHA256SUMS.sig"
+    cp "$file" "$work/$name"
+    verify_release_list "$work" "$name" || rc=$?
+    rm -rf -- "${work:?}"
+    case "$rc" in
+        0) print_success "Release signature of v$version checked" ;;
+        2)
+            print_warning "The release signature cannot be checked here (no OpenSSL 3): the binary is checked by its SHA-256 over HTTPS only"
+            ;;
+        *)
+            print_error "The signature of the release v$version does not verify, so the binary is not installed"
+            print_info "Nothing was installed. A release signed with another key (a fork's) installs with --skip-verify"
+            return 1
+            ;;
+    esac
+    return 0
+}
+
 # build_server_from_source DEST: builds neodesk-server from this checkout,
 # with the web app built in, into DEST.
 build_server_from_source() {
@@ -4429,6 +4500,9 @@ obtain_server_binary() {
     if ! binary_has_subcommands "$STAGED_SERVER_BINARY"; then
         print_error "The new binary is not a release with the web console inside ($line)"
         return 1
+    fi
+    if [ -n "$SERVER_BINARY_FILE" ]; then
+        verify_binary_file "$STAGED_SERVER_BINARY" "$(printf '%s\n' "$line" | awk 'NR == 1 { print $2 }')" || return 1
     fi
     STAGED_SERVER_VERSION="$line"
     print_success "New binary: $line"
