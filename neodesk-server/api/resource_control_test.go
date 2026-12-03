@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
@@ -389,5 +390,41 @@ func TestResourceQuotasNameTheirUnits(t *testing.T) {
 		if !strings.Contains(body, want) {
 			t.Errorf("the rules are %s, want %s in them", body, want)
 		}
+	}
+}
+
+// The device's rules come with what it last reported on them, and why
+// where it said so (#546), but only reports on the rules it follows now.
+func TestDeviceResourceRulesCarryTheReports(t *testing.T) {
+	srv, _ := newInternalServer(t, nil)
+	rules := func() map[string]any {
+		t.Helper()
+		status, body := asConsole(t, srv, http.MethodGet, "/api/devices/PEERAAA1/resources", "")
+		if status != http.StatusOK {
+			t.Fatalf("rules: %d %s", status, body)
+		}
+		return decode(t, body)
+	}
+	if status, body := asConsole(t, srv, http.MethodPost, "/api/devices/PEERAAA1/resources/usb", `{"storage_policy":"blocked"}`); status != http.StatusOK {
+		t.Fatalf("save: %d %s", status, body)
+	}
+	if _, ok := rules()["reports"]; ok {
+		t.Fatal("reports before the device reported")
+	}
+	updated, _ := rules()["updated_at"].(string)
+	report := `{"updated_at":"` + updated + `","kinds":{"usb":{"state":"unsupported","detail":"The system runs from a USB drive"},"optical":{"state":"compliant"}}}`
+	if status, body := asConsole(t, srv, http.MethodPost, "/api/devices/PEERAAA1/resources/report", report); status != http.StatusOK {
+		t.Fatalf("report: %d %s", status, body)
+	}
+	got, _ := json.Marshal(rules()["reports"])
+	// optical has no rule, so its report says nothing
+	if want := `{"usb":{"detail":"The system runs from a USB drive","state":"unsupported"}}`; string(got) != want {
+		t.Errorf("reports %s, want %s", got, want)
+	}
+	// New rules: the report was on the old ones
+	time.Sleep(1100 * time.Millisecond)
+	asConsole(t, srv, http.MethodPost, "/api/devices/PEERAAA1/resources/usb", `{"storage_policy":"whitelist","whitelist":["0781:5583"]}`)
+	if r, ok := rules()["reports"]; ok {
+		t.Errorf("reports on older rules: %v", r)
 	}
 }

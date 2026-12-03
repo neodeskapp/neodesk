@@ -6976,7 +6976,15 @@
     "default_discard_message": "Neuložené změny výchozích pravidel budou ztraceny.",
     "from_default": "Z výchozích pravidel. Uložením změny zde dostane toto zařízení vlastní pravidlo tohoto druhu.",
     "use_default": "Použít výchozí pravidla",
-    "own_rule": "Toto zařízení má vlastní pravidlo tohoto druhu."
+    "own_rule": "Toto zařízení má vlastní pravidlo tohoto druhu.",
+    "support_usb": "Dodržuje se ve Windows, Linuxu a macOS, když je aplikace NeoDesk nainstalovaná. Jen uvedená zařízení potřebují Windows 10 21H2 nebo novější. Počítač, který běží z USB disku, si své USB úložiště ponechá.",
+    "support_optical": "Dodržuje se ve Windows, Linuxu a macOS, když je aplikace NeoDesk nainstalovaná.",
+    "support_log": "Zatím to nehlásí žádný systém.",
+    "support_monitors": "Pravidla pro monitory zatím žádný systém nedodržuje. Zařízení je hlásí jako nepodporovaná.",
+    "support_disks": "Šifrování disku se kontroluje ve Windows (BitLocker), Linuxu (LUKS) a macOS (FileVault): zařízení hlásí, zda je zapnuté, ale NeoDesk ho nezapíná. Ostatní pravidla pro disky zatím žádný systém nedodržuje.",
+    "support_quotas": "Limity procesoru a paměti se v Linuxu dodržují pro každého přihlášeného uživatele, od 10 procent procesoru a 25 procent paměti. Windows a macOS limity využití nedodržují a limity šířky pásma, místa na disku a programů zatím nedodržuje žádný systém.",
+    "support_https": "NeoDesk Desktop dodržuje tato pravidla jen ze serveru, na který se připojuje přes HTTPS. NeoDesk Companion a NeoDesk Headless je dodržují i přes HTTP.",
+    "device_report": "Poslední hlášení tohoto zařízení: {state}."
   },
   "sdk_studio": {
     "title": "SDK Studio",

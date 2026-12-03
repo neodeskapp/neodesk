@@ -8,6 +8,10 @@
   endpoint, and names the ones that failed; closing with unsaved changes
   asks first.
 
+  Each kind says on which systems the apps follow it, and for a device
+  what the device last reported on it, with the reason it gave (a rule
+  its system can't follow, or one it refuses so nobody is locked out).
+
   The rules shown are the ones the device follows: its own, else the
   server's default, and each kind that comes from the default says so. A
   kind with the device's own rule can be handed back to the default.
@@ -36,6 +40,7 @@
 		RC_CATEGORIES,
 		rcBody,
 		rcValuesFrom,
+		RULE_STATES,
 		type RcCategory,
 		type RcValues
 	} from '#lib/rules/resourceControl.ts';
@@ -72,6 +77,15 @@
 	let stored = $state.raw<Record<string, unknown> | null>(null);
 	/** Per kind of a device's rules: "default" when the default's rule applies */
 	let sources = $state.raw<Record<string, string>>({});
+	/** Per kind: what the device last reported on the rules it follows now */
+	let reports = $state.raw<RulesRead['reports']>({});
+	const reportText = (c: RcCategory) => {
+		const rep = reports[c];
+		if (!rep) return '';
+		const state = RULE_STATES.includes(rep.state) ? rep.state : 'noncompliant';
+		const said = t('resource_control.device_report', { state: t(`resource_control.rule_state_${state}`) });
+		return rep.detail ? `${said} ${rep.detail}` : said;
+	};
 
 	function take(read: RulesRead) {
 		const v = rcValuesFrom(read.rules);
@@ -79,6 +93,7 @@
 		loaded = $state.snapshot(v) as RcValues;
 		stored = read.rules;
 		sources = read.sources;
+		reports = read.reports;
 		phase = read.rules ? 'ready' : 'none';
 	}
 
@@ -171,6 +186,7 @@
 			loaded = { ...loaded, [c]: $state.snapshot(v[c]) };
 			stored = read.rules;
 			sources = read.sources;
+			reports = read.reports;
 			status = t('ui_form.saved');
 			statusTone = 'ok';
 		} catch (err) {
@@ -321,6 +337,7 @@
 			{#if phase === 'none'}<p class="note">
 					{t(device ? 'resource_control.editor_none' : 'resource_control.default_none')}
 				</p>{/if}
+			<p class="note">{t('resource_control.support_https')}</p>
 			<form id="{uid}-form" onsubmit={save} novalidate>
 				<!-- Every kind of rule in one form, each under its own heading -->
 				{#each RC_CATEGORIES as id (id)}
@@ -339,6 +356,7 @@
 									>{/if}
 							</div>
 						{/if}
+						{#if device && reports[id]}<p class="note device-report">{reportText(id)}</p>{/if}
 						{#if id === 'usb'}
 							<p class="note">{t('resource_control.usb_note')}</p>
 							<Field
@@ -369,7 +387,7 @@
 							</ShowWhen>
 							<Checkbox
 								label={t('resource_control.usb_log_label')}
-								hint={t('resource_control.usb_log_hint')}
+								hint="{t('resource_control.usb_log_hint')} {t('resource_control.support_log')}"
 								bind:checked={values.usb.audit_log}
 							/>
 						{:else if id === 'optical'}
@@ -387,7 +405,7 @@
 							</Field>
 							<Checkbox
 								label={t('resource_control.optical_log_label')}
-								hint={t('resource_control.optical_log_hint')}
+								hint="{t('resource_control.optical_log_hint')} {t('resource_control.support_log')}"
 								bind:checked={values.optical.audit_log}
 							/>
 						{:else if id === 'monitors'}
@@ -497,6 +515,7 @@
 								(list) => (values.quotas.process_whitelist = list)
 							)}
 						{/if}
+						<p class="note support">{t(`resource_control.support_${id}`)}</p>
 					</FormSection>
 				{/each}
 				{#if device}<p class="field-effect">{t('resource_control.effect_next_fetch')}</p>{/if}

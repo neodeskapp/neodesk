@@ -6934,7 +6934,15 @@
     "default_discard_message": "Oletussääntöihin tehdyt tallentamattomat muutokset menetetään.",
     "from_default": "Oletussäännöistä. Kun tallennat muutoksen tässä, laite saa oman tämän lajin säännön.",
     "use_default": "Käytä oletussääntöjä",
-    "own_rule": "Tällä laitteella on oma tämän lajin sääntö."
+    "own_rule": "Tällä laitteella on oma tämän lajin sääntö.",
+    "support_usb": "Noudatetaan Windowsissa, Linuxissa ja macOS:ssä, kun NeoDesk-sovellus on asennettu. Vain luetellut laitteet vaatii Windows 10 21H2:n tai uudemman. USB-asemalta toimiva tietokone pitää USB-tallennuksensa.",
+    "support_optical": "Noudatetaan Windowsissa, Linuxissa ja macOS:ssä, kun NeoDesk-sovellus on asennettu.",
+    "support_log": "Mikään järjestelmä ei vielä ilmoita tätä.",
+    "support_monitors": "Mikään järjestelmä ei vielä noudata näyttöjen sääntöjä. Laitteet ilmoittavat ne ei-tuetuiksi.",
+    "support_disks": "Levyn salaus tarkistetaan Windowsissa (BitLocker), Linuxissa (LUKS) ja macOS:ssä (FileVault): laite ilmoittaa, onko se käytössä, mutta NeoDesk ei ota sitä käyttöön. Mikään järjestelmä ei vielä noudata muita levyjen sääntöjä.",
+    "support_quotas": "Suoritin- ja muistirajoja noudatetaan Linuxissa jokaiselle kirjautuneelle käyttäjälle, alkaen 10 prosentista suoritinta ja 25 prosentista muistia. Windows ja macOS eivät noudata käyttörajoja, eikä mikään järjestelmä vielä noudata kaistan, levytilan ja ohjelmien rajoja.",
+    "support_https": "NeoDesk Desktop noudattaa näitä sääntöjä vain palvelimelta, johon se yhdistää HTTPS:llä. NeoDesk Companion ja NeoDesk Headless noudattavat niitä myös HTTP:llä.",
+    "device_report": "Tämän laitteen viimeisin ilmoitus: {state}."
   },
   "sdk_studio": {
     "title": "SDK Studio",

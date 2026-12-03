@@ -6928,7 +6928,15 @@
     "default_discard_message": "As alterações não guardadas nas regras padrão serão perdidas.",
     "from_default": "Das regras padrão. Guardar uma alteração aqui dá a este dispositivo a sua própria regra deste tipo.",
     "use_default": "Usar as regras padrão",
-    "own_rule": "Este dispositivo tem a sua própria regra deste tipo."
+    "own_rule": "Este dispositivo tem a sua própria regra deste tipo.",
+    "support_usb": "Cumprido no Windows, Linux e macOS quando o app NeoDesk está instalado. Só dispositivos da lista precisa do Windows 10 21H2 ou mais recente. Um computador que roda a partir de uma unidade USB mantém o armazenamento USB.",
+    "support_optical": "Cumprido no Windows, Linux e macOS quando o app NeoDesk está instalado.",
+    "support_log": "Nenhum sistema informa isso ainda.",
+    "support_monitors": "Nenhum sistema cumpre ainda as regras de monitores. Os dispositivos as informam como não suportadas.",
+    "support_disks": "A criptografia de disco é verificada no Windows (BitLocker), Linux (LUKS) e macOS (FileVault): o dispositivo informa se ela está ativada, mas o NeoDesk não a ativa. Nenhum sistema cumpre ainda as outras regras de discos.",
+    "support_quotas": "Os limites de CPU e memória são cumpridos no Linux para cada usuário conectado, a partir de 10 por cento de CPU e 25 por cento de memória. Windows e macOS não cumprem limites de uso, e nenhum sistema cumpre ainda os limites de largura de banda, espaço em disco e programas.",
+    "support_https": "O NeoDesk Desktop cumpre essas regras só de um servidor que alcança por HTTPS. O NeoDesk Companion e o NeoDesk Headless as cumprem também por HTTP.",
+    "device_report": "Último relatório deste dispositivo: {state}."
   },
   "sdk_studio": {
     "title": "SDK Studio",

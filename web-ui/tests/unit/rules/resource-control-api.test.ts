@@ -40,6 +40,31 @@ describe('a device rules answer (#384)', () => {
 		expect(rcValuesFrom(rules).usb).toEqual({ storage_policy: 'blocked', whitelist: [], audit_log: false });
 	});
 
+	test("the device's reports come along by kind, with the reason it gave (#546)", async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () =>
+				reply(200, {
+					device_id: 'PC1',
+					policy: { usb: { storage_policy: 'blocked' }, disks: { encryption_required: true } },
+					sources: { usb: 'device', disks: 'device' },
+					updated_at: '2026-12-03T10:00:00Z',
+					reports: {
+						usb: { state: 'unsupported', detail: 'The system runs from a USB drive' },
+						disks: { state: 'noncompliant' },
+						optical: { detail: 'no state' },
+						quotas: 'compliant'
+					}
+				})
+			)
+		);
+		const { reports } = await getDeviceRules('PC1');
+		expect(reports).toEqual({
+			usb: { state: 'unsupported', detail: 'The system runs from a USB drive' },
+			disks: { state: 'noncompliant', detail: '' }
+		});
+	});
+
 	test('a device the server does not know is no rules too', async () => {
 		vi.stubGlobal(
 			'fetch',

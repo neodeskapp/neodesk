@@ -6934,7 +6934,15 @@
     "default_discard_message": "Perubahan pada aturan bawaan yang belum disimpan akan hilang.",
     "from_default": "Dari aturan bawaan. Menyimpan perubahan di sini memberi perangkat ini aturan sendiri untuk jenis ini.",
     "use_default": "Gunakan aturan bawaan",
-    "own_rule": "Perangkat ini memiliki aturan sendiri untuk jenis ini."
+    "own_rule": "Perangkat ini memiliki aturan sendiri untuk jenis ini.",
+    "support_usb": "Diterapkan di Windows, Linux, dan macOS saat aplikasi NeoDesk terpasang. Hanya perangkat yang terdaftar memerlukan Windows 10 21H2 atau yang lebih baru. Komputer yang berjalan dari drive USB tetap memakai penyimpanan USB-nya.",
+    "support_optical": "Diterapkan di Windows, Linux, dan macOS saat aplikasi NeoDesk terpasang.",
+    "support_log": "Belum ada sistem yang melaporkan ini.",
+    "support_monitors": "Belum ada sistem yang menerapkan aturan monitor. Perangkat melaporkannya sebagai tidak didukung.",
+    "support_disks": "Enkripsi disk diperiksa di Windows (BitLocker), Linux (LUKS), dan macOS (FileVault): perangkat melaporkan apakah enkripsi aktif, tetapi NeoDesk tidak mengaktifkannya. Belum ada sistem yang menerapkan aturan disk lainnya.",
+    "support_quotas": "Batas CPU dan memori diterapkan di Linux untuk setiap pengguna yang masuk, mulai dari 10 persen CPU dan 25 persen memori. Windows dan macOS tidak menerapkan batas penggunaan, dan belum ada sistem yang menerapkan batas bandwidth, ruang disk, dan program.",
+    "support_https": "NeoDesk Desktop menerapkan aturan ini hanya dari server yang dijangkaunya lewat HTTPS. NeoDesk Companion dan NeoDesk Headless juga menerapkannya lewat HTTP.",
+    "device_report": "Laporan terakhir perangkat ini: {state}."
   },
   "sdk_studio": {
     "title": "SDK Studio",
