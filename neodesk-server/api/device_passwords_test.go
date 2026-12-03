@@ -317,7 +317,20 @@ func TestDevicePasswordRoutes(t *testing.T) {
 		if !strings.Contains(body, `"client":"stock"`) {
 			t.Fatalf("stock client: %d %s", status, body)
 		}
-		callAs(t, srv, pwAdmin, http.MethodPut, "/api/peers/SIGNPEER2/device-password", `{"password":"`+devicePasswordTestPassword+`"}`)
+		// It can't take one, so a set or a generate is refused instead of
+		// waiting for it forever (#615)
+		for _, set := range []string{`{"password":"` + devicePasswordTestPassword + `"}`, `{"generate":true}`} {
+			if status, body := callAs(t, srv, pwAdmin, http.MethodPut, "/api/peers/SIGNPEER2/device-password", set); status != http.StatusConflict || !strings.Contains(body, `"error":"stock_client"`) {
+				t.Fatalf("set for a stock client: %d %s", status, body)
+			}
+		}
+		if row, _ := database.GetDevicePassword("SIGNPEER2"); row != nil {
+			t.Fatalf("a stock client's password was stored: %+v", row)
+		}
+		// One stored before (by an older server) is forgotten on removal
+		if _, err := srv.storeDevicePassword("SIGNPEER2", devicePasswordTestPassword, devicePasswordTyped, devicePasswordManual, "t"); err != nil {
+			t.Fatal(err)
+		}
 		if status, body := callAs(t, srv, pwAdmin, http.MethodDelete, "/api/peers/SIGNPEER2/device-password", ""); status != http.StatusOK || !strings.Contains(body, `"set":false`) {
 			t.Fatalf("remove for a stock client: %d %s", status, body)
 		}

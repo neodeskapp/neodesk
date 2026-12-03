@@ -31,6 +31,16 @@ const accountPassword = "correct horse 42"
 // stepupSecret is a two-factor secret for the tests.
 const stepupSecret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
 
+// neodeskClient makes the test device a NeoDesk client that needs an
+// update: it takes a password from the console once updated, where the
+// server refuses one for a stock RustDesk client (#615).
+func neodeskClient(t *testing.T, gdb db.Database, id string) {
+	t.Helper()
+	if err := gdb.UpsertPeer(&db.Peer{ID: id, UUID: "u-" + id, OS: "Windows", DeviceType: "neodesk"}); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // stepupCode is the current code of stepupSecret, from the next step when
 // less than 15 seconds of this one are left.
 func stepupCode(t *testing.T) string {
@@ -64,10 +74,18 @@ func TestDevicePasswordThroughTheConsole(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, sdb *store.DB) {
 		w, gdb := signinWorld(t, sdb, nil)
 		admin := w.As("super_admin")
-
 		got := admin.Do(http.MethodGet, "/api/devices/SIGNC1/password", "")
+		if !strings.Contains(got.Body, `"client":"stock"`) {
+			t.Fatalf("a stock client before: %d %s", got.Status, got.Body)
+		}
+		if got = admin.Do(http.MethodPut, "/api/devices/SIGNC1/password", `{"generate":true}`); got.Status != http.StatusConflict || !strings.Contains(got.Body, "stock_client") {
+			t.Fatalf("a stock client takes no password: %d %s", got.Status, got.Body)
+		}
+		neodeskClient(t, gdb, "SIGNC1")
+
+		got = admin.Do(http.MethodGet, "/api/devices/SIGNC1/password", "")
 		if got.Status != http.StatusOK || !strings.Contains(got.Body, `"set":false`) || !strings.Contains(got.Body, `"may_show":true`) ||
-			!strings.Contains(got.Body, `"show_needs":{"password":true,"code":false,"passkey":false,"app":false}`) || !strings.Contains(got.Body, `"client":"stock"`) {
+			!strings.Contains(got.Body, `"show_needs":{"password":true,"code":false,"passkey":false,"app":false}`) || !strings.Contains(got.Body, `"client":"needs_update"`) {
 			t.Fatalf("status before: %d %s", got.Status, got.Body)
 		}
 		if got = admin.Do(http.MethodPut, "/api/devices/SIGNC1/password", `{"password":"short"}`); got.Status != http.StatusBadRequest || !strings.Contains(got.Body, "password_too_short") {
@@ -157,7 +175,8 @@ func TestDevicePasswordThroughTheConsole(t *testing.T) {
 // may set a password but never show one; both refusals are audited.
 func TestDevicePasswordRefusesTokensAndAccountsWithoutIt(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, sdb *store.DB) {
-		w, _ := signinWorld(t, sdb, nil)
+		w, gdb := signinWorld(t, sdb, nil)
+		neodeskClient(t, gdb, "SIGNC1")
 		operator := w.As("operator")
 		for _, c := range []struct{ method, path, body string }{
 			{http.MethodGet, "/api/devices/SIGNC1/password", ""},

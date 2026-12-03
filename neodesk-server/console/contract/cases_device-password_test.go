@@ -11,11 +11,11 @@ import "github.com/neodeskapp/neodesk/neodesk-server/console/contract"
 // were recorded from Go (CONTRACT_RECORD_NEW).
 //
 // Only the super admin roles hold the three device password permissions,
-// so every other role gets the refusal. Each role that may sets a typed
-// and a generated password on device 900100018 (a client the suite never
-// marked as taking them, so the server keeps them for it and a removal
-// forgets them), is refused Show without two-factor sign-in, sets and
-// clears a policy and removes the password again, so the instance is left
+// so every other role gets the refusal. Device 900100018 runs a stock
+// RustDesk client (the suite never marks it as taking passwords), so each
+// role that may set one is refused a typed and a generated password with
+// stock_client (#615), is refused Show without two-factor sign-in, sets
+// and clears a policy and finds nothing to remove, so the instance is left
 // without one. The passwords are made up and open nothing.
 func init() {
 	contract.Group("device-password",

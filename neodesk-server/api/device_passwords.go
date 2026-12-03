@@ -342,7 +342,8 @@ func (s *Server) storeDevicePassword(deviceID, password, source, reason, by stri
 
 // PUT /api/peers/{id}/device-password with {password} or {generate: true}:
 // sets the device's password. A generated password is not in the answer;
-// Show device passwords reads it.
+// Show device passwords reads it. A device with a stock RustDesk client is
+// refused with 409 stock_client.
 func (s *Server) handleSetDevicePassword(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimSpace(r.PathValue("id"))
 	var body struct {
@@ -372,6 +373,14 @@ func (s *Server) handleSetDevicePassword(w http.ResponseWriter, r *http.Request)
 		source, password = devicePasswordGenerated, generated
 	} else if problem := devicePasswordProblem(password); problem != "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": problem})
+		return
+	}
+	// A stock RustDesk client never takes a password from the server: a
+	// stored one would wait for it forever (#615). The bulk set and the
+	// policies leave these devices out as well.
+	if s.devicePasswordClient(id) == devicePasswordClientStock {
+		password = ""
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "stock_client"})
 		return
 	}
 	row, err := s.storeDevicePassword(id, password, source, devicePasswordManual, actorFromCtx(r))

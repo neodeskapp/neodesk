@@ -140,7 +140,7 @@ test.describe('saved sign-in', () => {
 test.describe('device password', () => {
 	test.use({ role: 'super_admin' });
 
-	test('set from the panel, waits for the computer, never shown in the page, then removed', async ({
+	test('a stock RustDesk client: the sheet says it takes no password and the server refuses one', async ({
 		page
 	}) => {
 		await page.goto(`${UI}/devices`);
@@ -153,18 +153,21 @@ test.describe('device password', () => {
 		const sheet = page.getByRole('dialog', { name: /^Device password of / });
 		await expect(sheet).toBeVisible();
 		await expect(sheet.getByText('Not set from the console')).toBeVisible();
+		await expect(sheet.getByText(/^This is a RustDesk client/)).toBeVisible();
 		await expectNoAxeViolations(page);
-		if (process.env.DEVPASS_SHOTS) await sheet.screenshot({ path: 'test-results/devpass-sheet-empty.png' });
-
-		await sheet.getByLabel('New password', { exact: true }).fill('E2e-Made-Up-Device-1');
-		await sheet.getByRole('button', { name: 'Set password' }).click();
-		await expect(sheet.getByText(/^Waiting for the computer/)).toBeVisible();
-		expect(await sheet.innerHTML()).not.toContain('E2e-Made-Up-Device-1');
-		if (process.env.DEVPASS_SHOTS) await sheet.screenshot({ path: 'test-results/devpass-sheet-waiting.png' });
-
-		await sheet.getByRole('button', { name: 'Remove password' }).click();
-		await page.getByRole('dialog').last().getByRole('button', { name: 'Remove password' }).click();
-		await expect(sheet.getByText('Not set from the console')).toBeVisible();
+		if (process.env.DEVPASS_SHOTS) await sheet.screenshot({ path: 'test-results/devpass-sheet-stock.png' });
+		// The seeded devices run stock RustDesk: nothing to set or generate (#615)
+		await expect(sheet.getByRole('button', { name: 'Set password' })).toHaveCount(0);
+		await expect(sheet.getByRole('button', { name: 'Generate a password' })).toHaveCount(0);
+		// Asked outside the page: the refusal is expected, not a failed request of the console
+		const boot = await (await page.request.get(`${UI}/api/console/bootstrap`)).json();
+		const answer = await page.request.put(`${UI}/api/devices/${encodeURIComponent(deviceId)}/password`, {
+			headers: { 'X-CSRF-Token': boot.csrfToken },
+			data: { generate: true }
+		});
+		const refused = { status: answer.status(), body: await answer.json() };
+		expect(refused.status).toBe(409);
+		expect(refused.body.error).toBe('stock_client');
 		await page.keyboard.press('Escape');
 	});
 });

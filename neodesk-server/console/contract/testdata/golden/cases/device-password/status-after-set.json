@@ -83,69 +83,7 @@
   },
   {
    "roles": [
-    "super_admin"
-   ],
-   "status": 200,
-   "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
-    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
-    "content-type": "application/json; charset=utf-8",
-    "cross-origin-resource-policy": "same-origin",
-    "etag": "<present>",
-    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
-    "ratelimit-limit": "1000000",
-    "ratelimit-policy": "1000000;w=60",
-    "ratelimit-remaining": "<n>",
-    "ratelimit-reset": "<n>",
-    "referrer-policy": "strict-origin-when-cross-origin",
-    "set-cookie": [
-     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
-     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
-    ],
-    "x-content-type-options": "nosniff",
-    "x-dns-prefetch-control": "off",
-    "x-download-options": "noopen",
-    "x-frame-options": "DENY",
-    "x-permitted-cross-domain-policies": "none",
-    "x-xss-protection": "0"
-   },
-   "volatile": [
-    {
-     "path": "set_at",
-     "format": "9999-99-99A99:99:99.999A"
-    }
-   ],
-   "body": {
-    "kind": "json",
-    "json": {
-     "applied_at": null,
-     "available": true,
-     "changed_at": null,
-     "client": "stock",
-     "delivered_at": null,
-     "may_set": true,
-     "may_show": true,
-     "may_use": true,
-     "op": "set",
-     "policy": null,
-     "reason": "manual",
-     "set": true,
-     "set_at": "<volatile>",
-     "set_by": "e2e_super_admin",
-     "show_needs": {
-      "app": false,
-      "code": false,
-      "passkey": false,
-      "password": true
-     },
-     "source": "typed",
-     "state": "pending",
-     "state_reason": ""
-    }
-   }
-  },
-  {
-   "roles": [
+    "super_admin",
     "admin"
    ],
    "status": 200,
@@ -172,12 +110,6 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
-   "volatile": [
-    {
-     "path": "set_at",
-     "format": "9999-99-99A99:99:99.999A"
-    }
-   ],
    "body": {
     "kind": "json",
     "json": {
@@ -189,20 +121,20 @@
      "may_set": true,
      "may_show": true,
      "may_use": true,
-     "op": "set",
+     "op": "",
      "policy": null,
-     "reason": "manual",
-     "set": true,
-     "set_at": "<volatile>",
-     "set_by": "e2e_admin",
+     "reason": "",
+     "set": false,
+     "set_at": null,
+     "set_by": "",
      "show_needs": {
       "app": false,
       "code": false,
       "passkey": false,
       "password": true
      },
-     "source": "typed",
-     "state": "pending",
+     "source": "",
+     "state": "",
      "state_reason": ""
     }
    }
