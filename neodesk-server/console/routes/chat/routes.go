@@ -33,7 +33,7 @@ import (
 // maxFileSize is the largest file an upload may carry, 50 MB.
 const maxFileSize = 50_000_000
 
-// maxFolderSize is how much the chat files may hold together, 2 GiB.
+// maxFolderSize is how much the chat files may hold together, 2 GB.
 const maxFolderSize = 2_000_000_000
 
 type handlers struct {

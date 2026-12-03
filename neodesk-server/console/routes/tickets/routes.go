@@ -79,13 +79,13 @@ func register(d *kit.Deps, h *handlers) {
 	r.Patch("/{id}/comments/{cid}", h.editComment, id, cid, upload, requireAuth, canWrite)
 	r.Delete("/{id}/comments/{cid}", h.deleteComment, id, cid, upload, requireAuth, canWrite)
 	// The body of an upload is read by this route, after the checks: up
-	// to 35 MB of JSON for a file of 25 MB
+	// to AttachmentBodyLimit of JSON for a file of 25 MB
 	r.Post("/{id}/attachments", h.attach, id, upload, requireAuth, canWrite, attachmentBody)
 	r.Get("/{id}/attachments", h.attachments, id, files, requireAuth, canRead)
 	r.Get("/attachments/{aid}", h.download, aid, files, requireAuth, canRead)
 
 	// The computer's routes. Opening a ticket and replying read their body
-	// after the token check, up to 35 MB for 25 MB of files
+	// after the token check, up to AttachmentBodyLimit for 25 MB of files
 	device := d.RequireDeviceToken
 	r.Post("/nd", h.createFromAgent, upload, device, attachmentBody)
 	r.Get("/nd", h.listForAgent, device)
