@@ -80,6 +80,7 @@
  * action calls after a change; the list reloads on it).
  */
 
+import { formatNumber } from '#lib/i18n/format.ts';
 import * as devicesApi from '#lib/api/devices.ts';
 import * as targetsApi from '#lib/api/remoteTargets.ts';
 import * as meshApi from '#lib/api/mesh.ts';
@@ -512,7 +513,9 @@ export async function tagDevices(
 	toast.success(
 		changes.length === 1
 			? t('common.saved')
-			: tf('devices.bulk_tags_saved', 'Tags changed on {count} devices.', { count: changes.length })
+			: tf('devices.bulk_tags_saved', 'Tags changed on {count} devices.', {
+					count: formatNumber(changes.length)
+				})
 	);
 	return true;
 }

@@ -111,7 +111,7 @@
 				{:else if !sessions.length}
 					<States message={t('activity.no_sessions')} />
 				{:else}
-					<p class="note">{t('activity.recent_sessions_note', { count: sessions.length })}</p>
+					<p class="note">{t('activity.recent_sessions_note', { count: formatNumber(sessions.length) })}</p>
 					<div class="sessions">
 						<Table
 							rows={sessions}

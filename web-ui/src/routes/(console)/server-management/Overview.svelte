@@ -145,8 +145,8 @@
 		!chart
 			? ''
 			: chart.spanSeconds >= 120
-				? t('server_mgmt.span_minutes', { n: Math.round(chart.spanSeconds / 60) })
-				: t('server_mgmt.span_seconds', { n: chart.spanSeconds })
+				? t('server_mgmt.span_minutes', { n: formatNumber(Math.round(chart.spanSeconds / 60)) })
+				: t('server_mgmt.span_seconds', { n: formatNumber(chart.spanSeconds) })
 	);
 
 	/* ── Values ── */
@@ -300,7 +300,7 @@
 					<dt>{tf('recordings.usage', 'In use')}</dt>
 					<dd>
 						{tf('recordings.usage_line', '{count} recordings, {size}', {
-							count: recUsage.count,
+							count: formatNumber(recUsage.count),
 							size: formatBytes(recUsage.bytes)
 						})}
 						{#if recUsage.cap_bytes > 0}
