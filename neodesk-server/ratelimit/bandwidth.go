@@ -97,8 +97,18 @@ func (bl *BandwidthLimiter) consumeGlobal(n int64) int64 {
 		}
 	}
 	bl.tokens -= n
-	bl.totalBytes.Add(n)
 	return n
+}
+
+// settle counts the n bytes that went through and gives back the part of
+// the granted global budget that a short read or write left unused.
+func (bl *BandwidthLimiter) settle(granted, n int64) {
+	bl.totalBytes.Add(n)
+	if unused := granted - n; unused > 0 {
+		bl.mu.Lock()
+		bl.tokens = min(bl.tokens+unused, bl.totalLimit)
+		bl.mu.Unlock()
+	}
 }
 
 // Stats returns bandwidth limiter statistics.
@@ -184,7 +194,14 @@ func (lr *limitedReader) Read(p []byte) (int, error) {
 	lr.tokens -= globalAllowed
 	lr.mu.Unlock()
 
-	return lr.inner.Read(p[:globalAllowed])
+	n, err := lr.inner.Read(p[:globalAllowed])
+	lr.limiter.settle(globalAllowed, int64(n))
+	if unused := globalAllowed - int64(n); unused > 0 {
+		lr.mu.Lock()
+		lr.tokens = min(lr.tokens+unused, lr.limit)
+		lr.mu.Unlock()
+	}
+	return n, err
 }
 
 // limitedWriter wraps an io.Writer with per-session token bucket limiting.
@@ -253,6 +270,7 @@ func (lw *limitedWriter) Write(p []byte) (int, error) {
 		lw.mu.Unlock()
 
 		n, err := lw.inner.Write(remaining[:globalAllowed])
+		lw.limiter.settle(globalAllowed, int64(n))
 		written += n
 		if err != nil {
 			return written, err
