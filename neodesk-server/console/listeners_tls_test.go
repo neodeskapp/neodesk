@@ -76,9 +76,18 @@ func probeTLS(addr string, c oracleCipher) bool {
 	return true
 }
 
+// droppedSuites are the suites Node's listener accepted and Go's refuses
+// on purpose, because Go counts them as insecure: RSA key exchange and CBC
+// with SHA-256.
+var droppedSuites = map[string]bool{
+	"ECDHE-RSA-AES128-SHA256": true, "ECDHE-ECDSA-AES128-SHA256": true,
+	"AES128-GCM-SHA256": true, "AES256-GCM-SHA384": true, "AES128-SHA256": true, "AES128-SHA": true, "AES256-SHA": true,
+}
+
 // checkCiphers probes what Node's TLS listener accepted and refused. A
 // suite the recording's client could not even offer (no 3DES, no RC4 in
-// its OpenSSL, nor in Node's default list) has to be refused by Go.
+// its OpenSSL, nor in Node's default list) has to be refused by Go, and so
+// do the droppedSuites.
 func checkCiphers(t *testing.T, addr string, ciphers []oracleCipher, cert string) int {
 	t.Helper()
 	n := 0
@@ -86,8 +95,12 @@ func checkCiphers(t *testing.T, addr string, ciphers []oracleCipher, cert string
 		if c.Cert != cert {
 			continue
 		}
-		if got := probeTLS(addr, c); got != c.OK {
-			t.Errorf("%s %s %s: handshake %v, Node %v (%s)", cert, c.Version, c.Suite, got, c.OK, c.Error)
+		want := c.OK
+		if c.Version == "TLSv1.2" && droppedSuites[c.Suite] {
+			want = false
+		}
+		if got := probeTLS(addr, c); got != want {
+			t.Errorf("%s %s %s: handshake %v, want %v (Node %v, %s)", cert, c.Version, c.Suite, got, want, c.OK, c.Error)
 		}
 		n++
 	}

@@ -133,27 +133,23 @@ func issuerOf(c *x509.Certificate, pool []*x509.Certificate) *x509.Certificate {
 	return nil
 }
 
-// cipherSuites are the TLS 1.2 suites the old console's TLS listeners
-// accepted that Go implements (its OpenSSL default list, checked by
-// testdata/node_listeners.json). TLS 1.3 has its three suites on both.
+// cipherSuites are the TLS 1.2 suites the console's TLS listeners accept:
+// the ECDHE suites of the old console's OpenSSL default list
+// (testdata/node_listeners.json). The suites Go counts as insecure are left
+// out: RSA key exchange, which has no forward secrecy, and CBC with
+// SHA-256, whose Go implementation is not constant-time. TLS 1.3 has its
+// three suites on both.
 var cipherSuites = []uint16{
 	tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
 	tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
 	tls.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,
-	tls.TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256,
 	tls.TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA,
 	tls.TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA,
 	tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
 	tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
 	tls.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256,
-	tls.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256,
 	tls.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA,
 	tls.TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA,
-	tls.TLS_RSA_WITH_AES_128_GCM_SHA256,
-	tls.TLS_RSA_WITH_AES_256_GCM_SHA384,
-	tls.TLS_RSA_WITH_AES_128_CBC_SHA256,
-	tls.TLS_RSA_WITH_AES_128_CBC_SHA,
-	tls.TLS_RSA_WITH_AES_256_CBC_SHA,
 }
 
 // ServerTLS is the TLS setup of the console's listeners: TLS 1.2 and 1.3,

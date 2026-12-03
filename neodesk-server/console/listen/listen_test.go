@@ -211,12 +211,14 @@ func TestServerTLSFloor(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg := ServerTLS(cert)
-	if cfg.MinVersion != tls.VersionTLS12 || len(cfg.NextProtos) != 0 || len(cfg.CipherSuites) != 17 {
+	if cfg.MinVersion != tls.VersionTLS12 || len(cfg.NextProtos) != 0 || len(cfg.CipherSuites) != 10 {
 		t.Errorf("config: min %x, protocols %v, %d suites", cfg.MinVersion, cfg.NextProtos, len(cfg.CipherSuites))
 	}
+	// No suite Go counts as insecure: RC4, 3DES, RSA key exchange and CBC
+	// with SHA-256
 	for _, id := range cfg.CipherSuites {
 		for _, insecure := range tls.InsecureCipherSuites() {
-			if insecure.ID == id && (strings.Contains(insecure.Name, "RC4") || strings.Contains(insecure.Name, "3DES")) {
+			if insecure.ID == id {
 				t.Errorf("%s is on", insecure.Name)
 			}
 		}
