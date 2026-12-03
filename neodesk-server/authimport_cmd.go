@@ -12,6 +12,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authimport"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 )
 
 // authImportOutcome is what -migrate-sqlite-auth prints: the import's
@@ -73,7 +74,7 @@ func migrateSQLiteAuth(ctx context.Context, dbPath, authDBPath, backupDir string
 
 // copySQLite writes a consistent copy of a SQLite file to a new path.
 func copySQLite(ctx context.Context, from, to string) error {
-	handle, err := sql.Open("sqlite", "file:"+from+"?mode=ro")
+	handle, err := sql.Open("sqlite", sqliteuri.File(from, "mode=ro"))
 	if err != nil {
 		return err
 	}

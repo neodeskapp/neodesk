@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 	_ "modernc.org/sqlite"
 )
 
@@ -128,7 +129,7 @@ func sqliteSnapshot(sourcePath, destinationPath string) error {
 }
 
 func openSQLiteReadOnly(path string) (*sql.DB, error) {
-	db, err := sql.Open("sqlite", fmt.Sprintf("file:%s?mode=ro&_busy_timeout=5000&_foreign_keys=ON", path))
+	db, err := sql.Open("sqlite", sqliteuri.File(path, "mode=ro&_busy_timeout=5000&_foreign_keys=ON"))
 	if err != nil {
 		return nil, err
 	}
@@ -138,7 +139,7 @@ func openSQLiteReadOnly(path string) (*sql.DB, error) {
 }
 
 func openSQLiteReadWrite(path string) (*sql.DB, error) {
-	db, err := sql.Open("sqlite", fmt.Sprintf("file:%s?_journal_mode=WAL&_busy_timeout=5000&_foreign_keys=ON", path))
+	db, err := sql.Open("sqlite", sqliteuri.File(path, "_journal_mode=WAL&_busy_timeout=5000&_foreign_keys=ON"))
 	if err != nil {
 		return nil, err
 	}

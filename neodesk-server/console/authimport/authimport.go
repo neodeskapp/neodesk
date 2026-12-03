@@ -32,6 +32,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
 )
 
@@ -216,7 +217,7 @@ func vacuumInto(ctx context.Context, from, to string) error {
 	if _, err := os.Stat(to); err == nil {
 		return fmt.Errorf("%s exists already", to)
 	}
-	handle, err := sql.Open("sqlite", "file:"+from+"?mode=ro&_pragma=busy_timeout(5000)")
+	handle, err := sql.Open("sqlite", sqliteuri.File(from, "mode=ro&_pragma=busy_timeout(5000)"))
 	if err != nil {
 		return err
 	}
@@ -225,7 +226,7 @@ func vacuumInto(ctx context.Context, from, to string) error {
 		return err
 	}
 	var result string
-	check, err := sql.Open("sqlite", "file:"+to+"?mode=ro")
+	check, err := sql.Open("sqlite", sqliteuri.File(to, "mode=ro"))
 	if err != nil {
 		return err
 	}
