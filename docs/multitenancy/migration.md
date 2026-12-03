@@ -55,3 +55,35 @@ How the preview decides:
 - On an installation with explicit ownership, unstamped history is held until there is evidence from the time of the event. Billing ledger entries and work reports follow their billing session.
 - Every administrator and every account with the server admin flag needs a review of its platform authority. Accounts named like a shared login (admin, root, support and similar) are marked `shared_admin_account_suspected`, disabled ones `account_disabled`.
 - Recording assets are counted from the database metadata: stored piece bytes, orphaned pieces and logical header bytes. Check recording files and object-store bytes against the cutover snapshot separately.
+
+## Backfill
+
+```sh
+neodesk-server migrate -mode ownership-backfill -src /path/to/neodesk.db -ownership-mappings review.json
+```
+
+The backfill writes the ownership tables next to the legacy ones and changes no legacy row. The server creates the empty tables at start. Nothing reads them for authorization until cutover sets the checkpoint to `active`; until then the authorizer answers that ownership is unavailable, except in an explicitly enabled pilot.
+
+Each run takes a fresh snapshot, plans the result and compares the plan's digest with the one stored in `tenant_ownership_migration`. When the snapshot changed since the last run (devices enrolled, accounts added, a reviewed mapping supplied), the staged rows are rebuilt from the new plan. The work then runs in four stages, each in its own transaction and each ending at a checkpoint: organizations, principals with their memberships and roles, device owners, and the per-record findings with the history rules. A run that stops resumes at the next stage. The last stage checks that the tables hold what the plan says: one row per principal, device owner, record and history rule, every owned device in the server's registry, every membership in a known organization. Principal and default organization IDs derive from an installation ID stored at the first run, so a rebuild gives the same IDs.
+
+The mappings file holds the decisions a person reviewed:
+
+```json
+{
+  "legacy_tenants": [
+    {"legacy_tenant_id": "7", "organization_id": "org-a", "evidence_id": "ticket-1234", "reviewed_by": "1"}
+  ],
+  "platform_grants": [
+    {"user_id": "1", "operation": "server.config", "evidence_id": "ticket-1235", "reviewed_by": "1"}
+  ]
+}
+```
+
+`reviewed_by` is the ID of an enabled super admin. A legacy tenant mapping is kept in `tenant_legacy_tenants` once written, so later runs don't need the file again. Platform operations are the permissions that act on the whole installation: server configuration, API keys, attestation, creating and deleting organizations, metrics, the blocklist, audit chain verification, sign in as, and branding. No tenant role holds one.
+
+What the backfill writes:
+
+- A principal per installation account and per standalone organization account. A linked organization account uses its installation account's principal. Disabled accounts get a disabled principal.
+- Memberships from explicit organization accounts, reviewed legacy tenant assignments, and on a single-tenant installation the default organization. Each membership gets `org.view`, the tenant permissions of the account's installation role (the built-in set or the stored overrides, as the permission check decides them today), and for organization accounts what the organization role adds: member management for owners and admins, the member list for operators. Every role assignment records the legacy table and record it came from.
+- One owner per device for the devices the plan resolved. Held devices get no owner, so no organization reaches them.
+- A history rule per event table: on a single-tenant installation the default organization owns unstamped records; otherwise they stay held. A record with an organization belongs to that organization.

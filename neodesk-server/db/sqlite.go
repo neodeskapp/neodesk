@@ -65,6 +65,12 @@ func (s *SQLiteDB) Migrate() error {
 	if err := migrateResourcePolicyUnits(s); err != nil {
 		return err
 	}
+	if err := EnsureTenantSchema(func(stmt string) error {
+		_, err := s.db.Exec(stmt)
+		return err
+	}); err != nil {
+		return err
+	}
 	return s.lowerCaseDirectoryAccounts()
 }
 

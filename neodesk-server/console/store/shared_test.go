@@ -46,16 +46,16 @@ func TestSharedDatabaseStartOrders(t *testing.T) {
 				// their relay nodes, the two of device passwords,
 				// headless_devices (A283), custom_roles,
 				// resource_policies (#384) and the two of shared address
-				// books; and without billing_currencies, which the
-				// signal server drops
+				// books, and the sixteen of tenant ownership; and without
+				// billing_currencies, which the signal server drops
 				storetest.GoServerMigrate(t, reference)
 				createGoTables(t, reference)
 				// On PostgreSQL alert_rules.condition_value is double
 				// precision (BUGS AE4); access_tokens has token_kind (BUGS
 				// RV1)
 				want := readCatalog(t, reference).without(sessionTable).wideConditionValue().withTokenKind(db.IsPostgres()).withLater(db.IsPostgres())
-				if n := len(want.tables()); n != 111+len(goTables) {
-					t.Fatalf("the shared dump and the Go tables are %d tables besides %s, want %d", n, sessionTable, 111+len(goTables))
+				if n := len(want.tables()); n != 127+len(goTables) {
+					t.Fatalf("the shared dump and the Go tables are %d tables besides %s, want %d", n, sessionTable, 127+len(goTables))
 				}
 				requireSameCatalog(t, "shared database against the dump", want, got)
 
