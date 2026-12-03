@@ -82,7 +82,9 @@ var unitless = map[string]bool{
 // API passes on.
 var unitExceptions = []timeException{
 	{`.*`, "expires_in", "OAuth (RFC 6749) and the pairing codes name the seconds so"},
-	{`(?i)(GET|openapi) /api/(nd/)?inventory/.*`, "*", "the hardware report as the device sends it (DEVICE-PROTOCOL.md)"},
+	{`(?i)(GET|openapi) /api/(nd/|inventory/)?inventory/.*`, "total_gb", "a disk of the hardware report as the device sends it (DEVICE-PROTOCOL.md, part 6)"},
+	{`(?i)(GET|openapi) /api/(nd/|inventory/)?inventory/.*`, "used_gb", "a disk of the hardware report as the device sends it (DEVICE-PROTOCOL.md, part 6)"},
+	{`(?i)GET /api/nd/inventory/.*`, "toString", "a member the case's device report sends, given back as it came"},
 	{`(?i).*companion.*`, "size", "the signed Companion release manifest (DEVICE-PROTOCOL.md, must not change)"},
 	{`(POST|openapi) /api/toolkit/jwt-decode`, "*", "the claims of any token as it holds them (exp, iat: RFC 7519)"},
 	{`(GET|openapi) /api/cdap-studio/templates.*`, "*", "a flow's node settings, the flow's own data"},
