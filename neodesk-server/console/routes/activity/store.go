@@ -28,13 +28,24 @@ type record struct {
 	values  []any // each a json.Marshaler and an sql.Scanner
 }
 
-// MarshalJSON writes the row as an object.
+// apiNames are the names the API gives columns whose own name has no
+// unit of the formats standard: seconds are _seconds.
+var apiNames = map[string]string{
+	"duration_secs":     "duration_seconds",
+	"total_active_secs": "total_active_seconds",
+	"total_secs":        "total_seconds",
+}
+
+// MarshalJSON writes the row as an object, a column under its API name.
 func (r record) MarshalJSON() ([]byte, error) {
 	var b bytes.Buffer
 	b.WriteByte('{')
 	for i, column := range r.columns {
 		if i > 0 {
 			b.WriteByte(',')
+		}
+		if name, ok := apiNames[column]; ok {
+			column = name
 		}
 		b.Write(jsjson.AppendQuoted(nil, column))
 		b.WriteByte(':')

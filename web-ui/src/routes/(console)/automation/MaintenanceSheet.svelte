@@ -236,7 +236,7 @@
 						<Field
 							label={t('maintenance.length')}
 							hint={t('maintenance.length_hint')}
-							error={form.errors.duration_min}
+							error={form.errors.duration_minutes}
 						>
 							{#snippet children(f)}
 								<span class="value-row">
@@ -247,7 +247,7 @@
 										min={1}
 										max={MAX_MINUTES}
 										inputmode="numeric"
-										bind:value={form.values.duration_min}
+										bind:value={form.values.duration_minutes}
 									/>
 									<span class="unit">{t('maintenance.minutes_unit')}</span>
 								</span>
@@ -277,7 +277,11 @@
 					</Field>
 				{/if}
 			{/if}
-			<Field label={t('maintenance.grace')} hint={t('maintenance.grace_hint')} error={form.errors.grace_min}>
+			<Field
+				label={t('maintenance.grace')}
+				hint={t('maintenance.grace_hint')}
+				error={form.errors.grace_minutes}
+			>
 				{#snippet children(f)}
 					<span class="value-row">
 						<Input
@@ -287,7 +291,7 @@
 							min={0}
 							max={MAX_GRACE}
 							inputmode="numeric"
-							bind:value={form.values.grace_min}
+							bind:value={form.values.grace_minutes}
 						/>
 						<span class="unit">{t('maintenance.minutes_unit')}</span>
 					</span>

@@ -348,7 +348,7 @@ export async function endMaintenance(d: DeviceLike, held: maintenanceApi.HeldDev
 	if (!held.can_end) return false;
 	const ok = await confirm({
 		title: t('maintenance.end_confirm_title'),
-		message: t('maintenance.end_confirm', { name: held.window_name, grace: lengthText(held.grace_min) }),
+		message: t('maintenance.end_confirm', { name: held.window_name, grace: lengthText(held.grace_minutes) }),
 		confirmLabel: t('maintenance.end_now'),
 		confirmIcon: ICONS.stop
 	});

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
 
 // Fix is a recorded request whose answer a bug fix changed on purpose: the
@@ -103,7 +104,7 @@ func (l *Fixes) Check(w *World, next Check) Check {
 				t.Errorf("%s (%s): %s: the answer holds %s: %s", step.Name, f.Bug, key, part, got.Body)
 			}
 		}
-		if got.Status != f.Status || (f.Answer != "" || f.Has == nil) && have != Normalize(APITimes(f.Answer)) {
+		if got.Status != f.Status || (f.Answer != "" || f.Has == nil) && have != Normalize(storetest.UnitNames(APITimes(f.Answer))) {
 			t.Errorf("%s (%s): %s\n   fix: %d %s\n    go: %d %s", step.Name, f.Bug, key, f.Status, f.Answer, got.Status, got.Body)
 		}
 		for name, value := range f.Headers {

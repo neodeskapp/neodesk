@@ -297,7 +297,7 @@ describe('maintenance banner', () => {
 					window_name: 'Patch night',
 					ends_at: new Date(Date.now() + 3_600_000).toISOString(),
 					grace: false,
-					grace_min: 15,
+					grace_minutes: 15,
 					can_end: true,
 					can_extend: true,
 					...over

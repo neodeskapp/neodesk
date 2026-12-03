@@ -70,7 +70,7 @@ const rule: AlertRule = {
 	condition_value: 600,
 	severity: 'warning',
 	scope_device_id: null,
-	cooldown_secs: 300,
+	cooldown_seconds: 300,
 	notify_emails: 'ops@x.de',
 	condition_field: null,
 	created_by: '',

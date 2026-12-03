@@ -24,11 +24,11 @@ func TestRuleFieldsHaveTheirTypes(t *testing.T) {
 		texts := []string{`5`, `0`, `true`, `false`, `[]`, `["a"]`, `["a","b"]`, `{}`, `{"to":"x"}`}
 		numbers := []string{`"12.5"`, `""`, `"high"`, `true`, `false`, `[]`, `[5]`, `{}`, `1e400`, `-1e400`}
 		refused := map[string][]string{
-			"description":     texts,
-			"scope_device_id": texts,
-			"notify_emails":   texts,
-			"condition_value": numbers,
-			"cooldown_secs":   append(numbers, `1.5`, `-1`, `-0.5`, `2147483648`, `1e21`),
+			"description":      texts,
+			"scope_device_id":  texts,
+			"notify_emails":    texts,
+			"condition_value":  numbers,
+			"cooldown_seconds": append(numbers, `1.5`, `-1`, `-0.5`, `2147483648`, `1e21`),
 		}
 		for field, values := range refused {
 			want := `{"error":"Invalid ` + field + `"}`
@@ -52,12 +52,12 @@ func TestRuleFieldsHaveTheirTypes(t *testing.T) {
 		// Values of the type are stored as they are, the same on both
 		// databases; a cooldown of 0 is the default of 300 (BUGS AE3)
 		got := w.Do(replay.Request{Role: "admin", Method: "POST", Path: "/api/automation/rules",
-			Body: replay.Text(`{"name":"Typed","condition_type":"custom","description":"text","condition_value":-12.25,"scope_device_id":"D7","cooldown_secs":2147483647,"notify_emails":"ops@example.com"}`)})
+			Body: replay.Text(`{"name":"Typed","condition_type":"custom","description":"text","condition_value":-12.25,"scope_device_id":"D7","cooldown_seconds":2147483647,"notify_emails":"ops@example.com"}`)})
 		if got.Status != 201 {
 			t.Fatalf("a new rule with every type right: %d %s", got.Status, got.Body)
 		}
 		got = w.Do(replay.Request{Role: "admin", Method: "PATCH", Path: "/api/automation/rules/2",
-			Body: replay.Text(`{"description":null,"condition_value":7,"scope_device_id":null,"cooldown_secs":0,"notify_emails":null}`)})
+			Body: replay.Text(`{"description":null,"condition_value":7,"scope_device_id":null,"cooldown_seconds":0,"notify_emails":null}`)})
 		if got.Status != 200 {
 			t.Fatalf("rule 2 changed with every type right: %d %s", got.Status, got.Body)
 		}

@@ -250,10 +250,10 @@ type body struct {
 	Minutes     *int     `json:"minutes"`
 	Days        []string `json:"days"`
 	StartTime   *string  `json:"start_time"`
-	DurationMin *int     `json:"duration_min"`
+	DurationMin *int     `json:"duration_minutes"`
 	Cron        *string  `json:"cron"`
 	TimeZone    *string  `json:"time_zone"`
-	GraceMin    *int     `json:"grace_min"`
+	GraceMin    *int     `json:"grace_minutes"`
 	Source      *string  `json:"source"`
 }
 
@@ -679,7 +679,7 @@ type heldDevice struct {
 	// Grace says the run is over and the grace time runs.
 	Grace bool `json:"grace"`
 	// GraceMin is the window's grace time in minutes.
-	GraceMin int `json:"grace_min"`
+	GraceMin int `json:"grace_minutes"`
 	// CanEnd and CanExtend say the account may end the run now or extend
 	// it, so the device list and the device page offer End and Extend to
 	// accounts that can't open the Automation page.

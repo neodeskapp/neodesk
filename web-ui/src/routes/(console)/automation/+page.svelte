@@ -560,7 +560,7 @@
 	async function endNow(w: MaintenanceWindow) {
 		const ok = await confirm({
 			title: t('maintenance.end_confirm_title'),
-			message: t('maintenance.end_confirm', { name: w.name, grace: lengthText(w.grace_min) }),
+			message: t('maintenance.end_confirm', { name: w.name, grace: lengthText(w.grace_minutes) }),
 			confirmLabel: t('maintenance.end_now'),
 			confirmIcon: ICONS.stop
 		});

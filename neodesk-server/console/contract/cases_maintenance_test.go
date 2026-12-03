@@ -32,7 +32,7 @@ func init() {
 		contract.Case{Name: "create-whole-server", Method: "POST", Path: "/api/maintenance/windows", Body: map[string]any{"name": "Everything", "scope": "all", "minutes": 5},
 			Volatile: append(window, "~data.window.created_by"), Capture: map[string]string{"mwall": "data.window.id"}},
 		contract.Case{Name: "create-weekly-bad-time", Method: "POST", Path: "/api/maintenance/windows",
-			Body: map[string]any{"name": "Weekly", "scope": "900100001", "schedule": "weekly", "days": []string{"sat"}, "start_time": "25:00", "duration_min": 60}},
+			Body: map[string]any{"name": "Weekly", "scope": "900100001", "schedule": "weekly", "days": []string{"sat"}, "start_time": "25:00", "duration_minutes": 60}},
 		contract.Case{Name: "get", Path: "/api/maintenance/windows/{mw}", Volatile: append(window, "~data.window.created_by", "~data.window.can_edit")},
 		contract.Case{Name: "list", Path: "/api/maintenance/windows", Query: map[string][]string{"state": {"running"}}, Volatile: list},
 		contract.Case{Name: "devices", Path: "/api/maintenance/devices", Query: map[string][]string{"device_id": {"900100001"}},

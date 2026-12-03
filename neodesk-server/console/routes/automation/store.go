@@ -29,6 +29,28 @@ import (
 // ISO text with milliseconds, a flag true or false, and condition_value
 // the number its column holds: eight bytes since store.Migrate widened
 // the Node console's four-byte real (BUGS AE4).
+// apiNames are the API names of columns named without the unit of the
+// formats standard: a rule's cooldown is cooldown_seconds.
+var apiNames = map[string]string{"cooldown_secs": "cooldown_seconds"}
+
+// apiNameOf is the API name of a column.
+func apiNameOf(column string) string {
+	if name, ok := apiNames[column]; ok {
+		return name
+	}
+	return column
+}
+
+// columnOf is the column of a field of a rule's body.
+func columnOf(field string) string {
+	for column, name := range apiNames {
+		if name == field {
+			return column
+		}
+	}
+	return field
+}
+
 type record struct {
 	columns []string
 	values  []any // each a json.Marshaler and an sql.Scanner
@@ -41,6 +63,9 @@ func (r record) MarshalJSON() ([]byte, error) {
 	for i, column := range r.columns {
 		if i > 0 {
 			b.WriteByte(',')
+		}
+		if name, ok := apiNames[column]; ok {
+			column = name
 		}
 		b.Write(jsjson.AppendQuoted(nil, column))
 		b.WriteByte(':')

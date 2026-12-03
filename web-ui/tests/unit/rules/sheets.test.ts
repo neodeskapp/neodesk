@@ -180,7 +180,7 @@ describe('rule sheet', () => {
 			condition_value: 3600,
 			severity: 'warning',
 			scope_device_id: '900100001',
-			cooldown_secs: 300,
+			cooldown_seconds: 300,
 			notify_emails: '',
 			condition_field: null,
 			created_by: '',

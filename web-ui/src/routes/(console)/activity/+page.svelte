@@ -177,7 +177,7 @@
 			label: t('activity.active_time'),
 			cell: activeCell,
 			align: 'num',
-			sortValue: (r) => r.total_active_secs
+			sortValue: (r) => r.total_active_seconds
 		},
 		{
 			id: 'idle',
@@ -201,7 +201,7 @@
 			class="cell-sub mono">{r.device_id}</span
 		>{:else}<span class="mono">{r.device_id}</span>{/if}{/snippet}
 {#snippet reportedCell(r: Row)}<Time value={r.reported_at} relative={false} />{/snippet}
-{#snippet activeCell(r: Row)}{#if r.total_active_secs > 0}{duration(r.total_active_secs)}{:else}<Empty
+{#snippet activeCell(r: Row)}{#if r.total_active_seconds > 0}{duration(r.total_active_seconds)}{:else}<Empty
 		/>{/if}{/snippet}
 {#snippet idleCell(r: Row)}{#if r.idle_seconds > 0}{duration(r.idle_seconds)}{:else}<Empty />{/if}{/snippet}
 {#snippet sessionsCell(r: Row)}{formatNumber(r.session_count)}{/snippet}

@@ -172,7 +172,7 @@ type listed struct {
 	Hostname        jsjson.Quoted `json:"hostname"`
 	IdleSeconds     any           `json:"idle_seconds"`
 	SessionCount    any           `json:"session_count"`
-	TotalActiveSecs any           `json:"total_active_secs"`
+	TotalActiveSecs any           `json:"total_active_seconds"`
 	DetailCount     any           `json:"detail_count"`
 	ReportedAt      any           `json:"reported_at"`
 	ReceivedAt      any           `json:"received_at"`

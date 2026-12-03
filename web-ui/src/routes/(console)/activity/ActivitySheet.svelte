@@ -80,9 +80,9 @@
 			class="cell-sub"><Tag label={categoryLabel(s.category)} /></span
 		>{/if}{/snippet}
 {#snippet windowTitle(s: Row)}{#if s.window_title}{s.window_title}{:else}<Empty />{/if}{/snippet}
-{#snippet sessionDuration(s: Row)}{@const secs =
-		Number(s.duration_secs ?? s.duration_seconds) || 0}{#if secs > 0}{duration(secs)}{:else}<Empty
-		/>{/if}{/snippet}
+{#snippet sessionDuration(s: Row)}{@const secs = Number(s.duration_seconds) || 0}{#if secs > 0}{duration(
+			secs
+		)}{:else}<Empty />{/if}{/snippet}
 
 <Sheet wide title={t('activity.detail_title', { name })} subtitle={t('activity.detail_desc')} {onclose}>
 	<div class="detail">

@@ -96,7 +96,7 @@ func nodeRule(t *testing.T, w *replay.World, step replay.Step) {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		jsbind.String(jsbind.Trim(get("name").Str())), get("description").Or(jsbind.String("")), nodeFlag(w.DB, !nodeTurnedOff(get("enabled"))),
 		get("condition_type"), get("condition_op").Or(jsbind.String("gt")), value.Or(jsbind.Number(0)),
-		severity, get("scope_device_id").Or(jsbind.Null), get("cooldown_secs").Or(jsbind.Number(300)),
+		severity, get("scope_device_id").Or(jsbind.Null), get("cooldown_seconds").Or(jsbind.Number(300)),
 		get("notify_emails").Or(jsbind.String("")), jsbind.String(replay.Users[step.Role].Username))
 	nodeAudit(t, w, step, "alert_rule_created", "Rule: "+get("name").Str())
 }
@@ -120,10 +120,15 @@ func nodeRuleUpdate(t *testing.T, w *replay.World, step replay.Step) {
 	var sets []string
 	var values []jsbind.Value
 	for _, column := range []string{"name", "description", "condition_type", "condition_op", "condition_value", "severity", "scope_device_id", "cooldown_secs", "notify_emails", "enabled"} {
-		if !body.Has(column) {
+		// The step's body names the fields as the API does now
+		field := column
+		if column == "cooldown_secs" {
+			field = "cooldown_seconds"
+		}
+		if !body.Has(field) {
 			continue
 		}
-		v := jsbind.Of(body.Get(column))
+		v := jsbind.Of(body.Get(field))
 		switch column {
 		case "name":
 			v = jsbind.String(jsbind.Trim(v.Str()))

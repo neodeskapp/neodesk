@@ -42,10 +42,10 @@ const win = (over: Partial<MaintenanceWindow> = {}): MaintenanceWindow => ({
 	ends_at: NOW + HOUR,
 	days: [],
 	start_time: '',
-	duration_min: 0,
+	duration_minutes: 0,
 	cron: '',
 	time_zone: '',
-	grace_min: 15,
+	grace_minutes: 15,
 	source: '',
 	created_by: 'admin',
 	zone: 'Europe/Berlin',
@@ -73,7 +73,7 @@ describe('the run of a window in the list', () => {
 	});
 
 	test('in the grace time it counts the grace minutes after the end', () => {
-		const w = win({ state: 'grace', run_ends_at: NOW - 5 * 60_000, grace_min: 15 });
+		const w = win({ state: 'grace', run_ends_at: NOW - 5 * 60_000, grace_minutes: 15 });
 		expect(runText(w, t, NOW, fmt)).toBe(`maintenance.run_grace_until {"time":"t${NOW + 10 * 60_000}"}`);
 	});
 
@@ -96,12 +96,17 @@ describe('the run of a window in the list', () => {
 	});
 
 	test('repeating windows say how they repeat, in the console language', () => {
-		const weekly = win({ schedule: 'weekly', days: ['mon', 'sat'], start_time: '22:00', duration_min: 90 });
+		const weekly = win({
+			schedule: 'weekly',
+			days: ['mon', 'sat'],
+			start_time: '22:00',
+			duration_minutes: 90
+		});
 		expect(scheduleText(weekly, t, 'en', 'Europe/Berlin')).toBe(
 			'maintenance.schedule_weekly {"days":"Mon, Sat","time":"22:00","length":"1 hr 30 min"}'
 		);
 		expect(scheduleText(weekly, t, 'de', 'Europe/Berlin')).toMatch(/"days":"Mo\.?, Sa\.?"/);
-		const cron = win({ schedule: 'cron', cron: '0 22 * * 6', duration_min: 120 });
+		const cron = win({ schedule: 'cron', cron: '0 22 * * 6', duration_minutes: 120 });
 		expect(scheduleText(cron, t, 'en', 'Europe/Berlin')).toBe(
 			'maintenance.schedule_cron {"cron":"0 22 * * 6","length":"2 hr"}'
 		);
@@ -113,7 +118,7 @@ describe('the run of a window in the list', () => {
 			schedule: 'weekly',
 			days: ['sat'],
 			start_time: '22:00',
-			duration_min: 60,
+			duration_minutes: 60,
 			zone: 'Europe/Berlin'
 		});
 		expect(scheduleText(weekly, t, 'en', 'UTC')).toBe(
@@ -122,7 +127,12 @@ describe('the run of a window in the list', () => {
 		expect(scheduleText(weekly, t, 'en', 'Europe/Berlin')).toBe(
 			'maintenance.schedule_weekly {"days":"Sat","time":"22:00","length":"1 hr"}'
 		);
-		const cron = win({ schedule: 'cron', cron: '30 2 * * *', duration_min: 30, zone: 'America/New_York' });
+		const cron = win({
+			schedule: 'cron',
+			cron: '30 2 * * *',
+			duration_minutes: 30,
+			zone: 'America/New_York'
+		});
 		expect(scheduleText(cron, t, 'en', 'Europe/Berlin')).toBe(
 			'maintenance.schedule_cron {"cron":"30 2 * * * (America/New_York)","length":"30 min"}'
 		);
@@ -187,7 +197,7 @@ describe('the body of the window sheet', () => {
 				name: 'Patch night',
 				note: 'kernel',
 				scope: 'dev-1\ndev-2',
-				grace_min: 15,
+				grace_minutes: 15,
 				time_zone: '',
 				minutes: 45
 			}
@@ -215,22 +225,26 @@ describe('the body of the window sheet', () => {
 
 	test('weekly sends the days in week order with the time and length', () => {
 		const check = windowBody(
-			values({ kind: 'weekly', days: ['sun', 'mon'], start_time: '22:30', duration_min: 240 }),
+			values({ kind: 'weekly', days: ['sun', 'mon'], start_time: '22:30', duration_minutes: 240 }),
 			{ serverZone: 'Europe/Berlin' }
 		);
 		expect(check.ok && check.body).toMatchObject({
 			schedule: 'weekly',
 			days: ['mon', 'sun'],
 			start_time: '22:30',
-			duration_min: 240
+			duration_minutes: 240
 		});
 	});
 
 	test('cron sends its expression and length', () => {
-		const check = windowBody(values({ kind: 'cron', cron: ' 0 3 * * 0 ', duration_min: 60 }), {
+		const check = windowBody(values({ kind: 'cron', cron: ' 0 3 * * 0 ', duration_minutes: 60 }), {
 			serverZone: 'UTC'
 		});
-		expect(check.ok && check.body).toMatchObject({ schedule: 'cron', cron: '0 3 * * 0', duration_min: 60 });
+		expect(check.ok && check.body).toMatchObject({
+			schedule: 'cron',
+			cron: '0 3 * * 0',
+			duration_minutes: 60
+		});
 	});
 
 	test.each([
@@ -238,14 +252,14 @@ describe('the body of the window sheet', () => {
 		[{ scope: ' , ' }, 'scope', 'required'],
 		[{ minutes: 0 }, 'minutes', 'range'],
 		[{ minutes: 10081 }, 'minutes', 'range'],
-		[{ grace_min: 1441 }, 'grace_min', 'range'],
+		[{ grace_minutes: 1441 }, 'grace_minutes', 'range'],
 		[{ kind: 'once', end: '' }, 'end', 'required'],
 		[{ kind: 'once', start: '2026-12-05T22:00', end: '2026-12-05T21:00' }, 'end', 'order'],
 		[{ kind: 'once', start: '2026-12-01T00:00', end: '2027-01-05T00:00' }, 'end', 'range'],
 		[{ kind: 'weekly', days: [] }, 'days', 'required'],
 		[{ kind: 'weekly', start_time: '25:00' }, 'start_time', 'invalid'],
 		[{ kind: 'cron', cron: '0 22 * *' }, 'cron', 'invalid'],
-		[{ kind: 'cron', duration_min: null }, 'duration_min', 'range'],
+		[{ kind: 'cron', duration_minutes: null }, 'duration_minutes', 'range'],
 		[{ time_zone: 'Mars/Olympus' }, 'time_zone', 'invalid']
 	] as [Partial<WindowValues>, string, string][])('%o is refused on %s', (over, field, reason) => {
 		expect(windowBody(values(over), { serverZone: 'Europe/Berlin' })).toEqual({ ok: false, field, reason });
@@ -255,13 +269,13 @@ describe('the body of the window sheet', () => {
 		const check = windowBody(values({ kind: 'once', end: '' }), { serverZone: 'UTC', keepTimes: true });
 		expect(check).toEqual({
 			ok: true,
-			body: { name: 'Patch night', note: '', scope: 'dev-1\ndev-2', grace_min: 15 }
+			body: { name: 'Patch night', note: '', scope: 'dev-1\ndev-2', grace_minutes: 15 }
 		});
 	});
 
 	test('editing a weekly window fills its schedule and zone', () => {
 		const v = windowValues(
-			win({ schedule: 'weekly', days: ['tue'], start_time: '01:00', duration_min: 30, time_zone: 'UTC' }),
+			win({ schedule: 'weekly', days: ['tue'], start_time: '01:00', duration_minutes: 30, time_zone: 'UTC' }),
 			'Europe/Berlin',
 			NOW
 		);
@@ -269,7 +283,7 @@ describe('the body of the window sheet', () => {
 			kind: 'weekly',
 			days: ['tue'],
 			start_time: '01:00',
-			duration_min: 30,
+			duration_minutes: 30,
 			time_zone: 'UTC'
 		});
 		expect(windowValues(win({ time_zone: '' }), 'Europe/Berlin', NOW).time_zone).toBe('Europe/Berlin');
@@ -284,7 +298,7 @@ describe('the device list', () => {
 				window_name: 'Patch night',
 				ends_at: NOW + HOUR,
 				grace: false,
-				grace_min: 15,
+				grace_minutes: 15,
 				can_end: false,
 				can_extend: false
 			}
@@ -304,7 +318,7 @@ describe('the device list', () => {
 			window_name: 'Datacenter move',
 			ends_at: NOW,
 			grace: true,
-			grace_min: 15,
+			grace_minutes: 15,
 			can_end: false,
 			can_extend: false
 		};

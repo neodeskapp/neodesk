@@ -162,7 +162,7 @@ type ruleCreated struct {
 
 // createRule answers POST rules with the body {name, condition_type,
 // description?, condition_op?, condition_value?, severity?,
-// scope_device_id?, cooldown_secs?, notify_emails?, enabled?} and the
+// scope_device_id?, cooldown_seconds?, notify_emails?, enabled?} and the
 // rule as it is stored.
 //
 // The name has to be a text that is not blank, the type one of seven and
@@ -231,7 +231,7 @@ func (h *handlers) createRule(w http.ResponseWriter, r *http.Request) {
 		ConditionValue: value,
 		Severity:       severity,
 		ScopeDeviceID:  get("scope_device_id").Or(jsbind.Null),
-		CooldownSecs:   get("cooldown_secs").Or(jsbind.Number(alerts.DefaultCooldownSecs)),
+		CooldownSecs:   get("cooldown_seconds").Or(jsbind.Number(alerts.DefaultCooldownSecs)),
 		NotifyEmails:   get("notify_emails").Or(jsbind.String("")),
 		Enabled:        !turnedOff(get("enabled")),
 		CreatedBy:      kit.User(r).Username,
@@ -285,7 +285,7 @@ func (h *handlers) rule(w http.ResponseWriter, r *http.Request) {
 
 // updateRule answers PATCH rules/{id}: every member of the body that
 // names a field of a rule is written, null included, with the checks of
-// the create. A cooldown_secs of 0 or null is stored as the default of
+// the create. A cooldown_seconds of 0 or null is stored as the default of
 // 300 seconds, as on a new rule. The name has to be a text that is not blank, the type, the
 // comparison and the severity one of theirs, the fields of wrongType have
 // their type, and condition_value is not null. enabled is read as on a
@@ -362,9 +362,10 @@ func (h *handlers) updateRule(w http.ResponseWriter, r *http.Request) {
 		}
 		changes = append(kept, change{"condition_op", jsbind.String("lte")})
 	}
-	for _, column := range []string{"condition_value", "severity", "scope_device_id", "cooldown_secs", "notify_emails"} {
-		if body.Has(column) {
-			value := jsbind.Of(body.Get(column))
+	for _, field := range []string{"condition_value", "severity", "scope_device_id", "cooldown_seconds", "notify_emails"} {
+		if body.Has(field) {
+			column := columnOf(field)
+			value := jsbind.Of(body.Get(field))
 			if column == "cooldown_secs" {
 				// 0 and null are the default, as on a new rule
 				value = value.Or(jsbind.Number(alerts.DefaultCooldownSecs))
@@ -405,7 +406,7 @@ func (h *handlers) auditChange(r *http.Request, rule *record, changes []change, 
 		if was := rule.number(c.column); was.IsNull() == c.value.IsNull() && was.ToString() == c.value.ToString() {
 			continue
 		}
-		columns = append(columns, c.column)
+		columns = append(columns, apiNameOf(c.column))
 	}
 	if field {
 		columns = append(columns, "condition_field")

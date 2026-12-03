@@ -59,7 +59,7 @@ export const AlertRule = v.looseObject({
 	condition_value: Num,
 	severity: Str,
 	scope_device_id: NullableText,
-	cooldown_secs: Num,
+	cooldown_seconds: Num,
 	/** Mail addresses separated by commas; '' for none */
 	notify_emails: Str,
 	/** The key of the date field a date_field_within rule watches; null for other rules */

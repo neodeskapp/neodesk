@@ -411,14 +411,14 @@ func (e *Engine) activity(ctx context.Context, f Filters) (*goapi.Object, error)
 	for i, entry := range entries {
 		top[i] = goapi.NewObject(
 			"name", entry.name, "category", entry.category,
-			"total_secs", entry.totalSecs, "sessions", entry.sessions, "devices", entry.devices,
+			"total_seconds", entry.totalSecs, "sessions", entry.sessions, "devices", entry.devices,
 		)
 	}
 	return goapi.NewObject(
 		"devices_with_activity", float64(len(devices)),
 		"daily_reports", reports,
-		"total_active_secs", active,
-		"total_idle_secs", idle,
+		"total_active_seconds", active,
+		"total_idle_seconds", idle,
 		"top_applications", top,
 	), nil
 }

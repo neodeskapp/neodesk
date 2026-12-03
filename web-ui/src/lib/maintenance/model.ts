@@ -63,7 +63,7 @@ function sameDay(a: number, b: number): boolean {
  * the same day) before it, "Over" when no run is left.
  */
 export function runText(
-	w: Pick<MaintenanceWindow, 'state' | 'run_starts_at' | 'run_ends_at' | 'grace_min'>,
+	w: Pick<MaintenanceWindow, 'state' | 'run_starts_at' | 'run_ends_at' | 'grace_minutes'>,
 	t: T,
 	now = Date.now(),
 	fmt: Fmt = fmtTime
@@ -73,7 +73,7 @@ export function runText(
 			if (!w.run_ends_at) return t('maintenance.run_open');
 			return t('maintenance.run_until', { time: fmt(w.run_ends_at, sameDay(now, w.run_ends_at)) });
 		case 'grace': {
-			const end = w.run_ends_at + w.grace_min * 60_000;
+			const end = w.run_ends_at + w.grace_minutes * 60_000;
 			return t('maintenance.run_grace_until', { time: fmt(end, sameDay(now, end)) });
 		}
 		case 'upcoming':
@@ -117,7 +117,7 @@ export function browserZone(): string {
  * a run shown as 21:00 doesn't read as a mistake.
  */
 export function scheduleText(
-	w: Pick<MaintenanceWindow, 'schedule' | 'days' | 'start_time' | 'duration_min' | 'cron'> &
+	w: Pick<MaintenanceWindow, 'schedule' | 'days' | 'start_time' | 'duration_minutes' | 'cron'> &
 		Partial<Pick<MaintenanceWindow, 'zone'>>,
 	t: T,
 	locale = i18n.locale,
@@ -129,10 +129,10 @@ export function scheduleText(
 		return t('maintenance.schedule_weekly', {
 			days: (w.days ?? []).map((d) => dayName(d, locale)).join(', '),
 			time: inZone(w.start_time),
-			length: lengthText(w.duration_min)
+			length: lengthText(w.duration_minutes)
 		});
 	if (w.schedule === 'cron')
-		return t('maintenance.schedule_cron', { cron: inZone(w.cron), length: lengthText(w.duration_min) });
+		return t('maintenance.schedule_cron', { cron: inZone(w.cron), length: lengthText(w.duration_minutes) });
 	return '';
 }
 
@@ -263,10 +263,10 @@ export interface WindowValues {
 	days: string[];
 	/** HH:MM */
 	start_time: string;
-	duration_min: number | null;
+	duration_minutes: number | null;
 	cron: string;
 	time_zone: string;
-	grace_min: number | null;
+	grace_minutes: number | null;
 }
 
 /** The form for a new window (starts now for an hour) or for one to change */
@@ -295,10 +295,10 @@ export function windowValues(
 		end: zonedLocal(w?.schedule === 'once' && w.ends_at ? w.ends_at : nextHour + 2 * hour, zone),
 		days: w?.schedule === 'weekly' ? [...(w.days ?? [])] : ['sat'],
 		start_time: w?.schedule === 'weekly' && w.start_time ? w.start_time : '22:00',
-		duration_min: w && w.schedule !== 'once' && w.duration_min ? w.duration_min : 120,
+		duration_minutes: w && w.schedule !== 'once' && w.duration_minutes ? w.duration_minutes : 120,
 		cron: w?.schedule === 'cron' ? w.cron : '0 22 * * 6',
 		time_zone: zone,
-		grace_min: w ? w.grace_min : DEFAULT_GRACE
+		grace_minutes: w ? w.grace_minutes : DEFAULT_GRACE
 	};
 }
 
@@ -311,10 +311,10 @@ export type WindowField =
 	| 'end'
 	| 'days'
 	| 'start_time'
-	| 'duration_min'
+	| 'duration_minutes'
 	| 'cron'
 	| 'time_zone'
-	| 'grace_min';
+	| 'grace_minutes';
 
 export type WindowCheck = { ok: true; body: WindowBody } | { ok: false; field: WindowField; reason: string };
 
@@ -336,11 +336,11 @@ export function windowBody(v: WindowValues, opts: { serverZone: string; keepTime
 	if (!targets.length) return fail('scope', 'required');
 	const note = v.note.trim();
 	if ([...note].length > MAX_NOTE) return fail('note', 'too_long');
-	const grace = v.grace_min ?? DEFAULT_GRACE;
-	if (!whole(grace) || grace < 0 || grace > MAX_GRACE) return fail('grace_min', 'range');
+	const grace = v.grace_minutes ?? DEFAULT_GRACE;
+	if (!whole(grace) || grace < 0 || grace > MAX_GRACE) return fail('grace_minutes', 'range');
 	const zone = v.time_zone.trim();
 	if (!knownZone(zone)) return fail('time_zone', 'invalid');
-	const body: WindowBody = { name, note, scope: targets.join('\n'), grace_min: grace };
+	const body: WindowBody = { name, note, scope: targets.join('\n'), grace_minutes: grace };
 	if (opts.keepTimes) return { ok: true, body };
 	body.time_zone = zone === opts.serverZone ? '' : zone;
 	const zoneOf = zone || opts.serverZone;
@@ -367,18 +367,18 @@ export function windowBody(v: WindowValues, opts: { serverZone: string; keepTime
 		case 'weekly':
 			if (!v.days.length) return fail('days', 'required');
 			if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(v.start_time.trim())) return fail('start_time', 'invalid');
-			if (!length(v.duration_min)) return fail('duration_min', 'range');
+			if (!length(v.duration_minutes)) return fail('duration_minutes', 'range');
 			Object.assign(body, {
 				schedule: 'weekly',
 				days: DAYS.filter((d) => v.days.includes(d)),
 				start_time: v.start_time.trim(),
-				duration_min: v.duration_min
+				duration_minutes: v.duration_minutes
 			});
 			break;
 		case 'cron':
 			if (v.cron.trim().split(/\s+/).length !== 5) return fail('cron', 'invalid');
-			if (!length(v.duration_min)) return fail('duration_min', 'range');
-			Object.assign(body, { schedule: 'cron', cron: v.cron.trim(), duration_min: v.duration_min });
+			if (!length(v.duration_minutes)) return fail('duration_minutes', 'range');
+			Object.assign(body, { schedule: 'cron', cron: v.cron.trim(), duration_minutes: v.duration_minutes });
 			break;
 	}
 	return { ok: true, body };

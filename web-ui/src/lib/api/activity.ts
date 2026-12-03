@@ -27,7 +27,7 @@ export const ActivitySummary = v.looseObject({
 	hostname: Str,
 	idle_seconds: Num,
 	session_count: Num,
-	total_active_secs: Num,
+	total_active_seconds: Num,
 	reported_at: Str
 });
 export type ActivitySummary = v.InferOutput<typeof ActivitySummary>;
@@ -51,14 +51,13 @@ export const TopApp = v.looseObject({
 	app_name: Str,
 	name: Str,
 	category: Str,
-	total_secs: v.optional(v.nullable(v.number())),
 	total_seconds: v.optional(v.nullable(v.number())),
 	session_count: Num
 });
 export type TopApp = v.InferOutput<typeof TopApp>;
 
-/** Seconds an app was used (older servers send total_seconds) */
-export const appSeconds = (a: TopApp) => Number(a.total_secs ?? a.total_seconds) || 0;
+/** Seconds an app was used */
+export const appSeconds = (a: TopApp) => Number(a.total_seconds) || 0;
 
 export async function topApps(
 	id: string,
@@ -85,7 +84,6 @@ export const AppSession = v.looseObject({
 	category: Str,
 	started_at: Str,
 	session_start: Str,
-	duration_secs: v.optional(v.nullable(v.number())),
 	duration_seconds: v.optional(v.nullable(v.number()))
 });
 export type AppSession = v.InferOutput<typeof AppSession>;

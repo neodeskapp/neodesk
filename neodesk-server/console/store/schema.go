@@ -292,6 +292,7 @@ func sqliteSteps() []step {
 	s = append(s, createTable("device_field_presets"))
 	s = append(s, createTables("alert_rule_fields", "device_field_alerts")...)
 	s = append(s, createTable("companion_update_devices"))
+	s = append(s, unitNamesInStoredJSON()...)
 	return s
 }
 
@@ -386,6 +387,7 @@ func postgresSteps() []step {
 	s = append(s, createTable("device_field_presets"))
 	s = append(s, createTables("alert_rule_fields", "device_field_alerts")...)
 	s = append(s, createTable("companion_update_devices"))
+	s = append(s, unitNamesInStoredJSON()...)
 	return s
 }
 
@@ -1155,4 +1157,67 @@ func sliceUTF16(s string, n int) string {
 		return s
 	}
 	return string(utf16.Decode(units[:n]))
+}
+
+// storedUnitNames are the JSON members stored by older versions under a
+// name without the unit of the formats standard, and their names now,
+// for each table and column that keeps them. The value stays as it was.
+var storedUnitNames = []struct {
+	table, column string
+	jsonb         bool // the PostgreSQL column is jsonb, not text
+	names         []string
+}{
+	{"saved_reports", "payload", true, []string{
+		"total_active_secs", "total_active_seconds",
+		"total_idle_secs", "total_idle_seconds",
+		"total_secs", "total_seconds",
+	}},
+}
+
+// unitNamesInStoredJSON renames the members of storedUnitNames in the
+// stored JSON, so the console reads only the names of now. A member name
+// is matched with its quotes, as a key of an object is written.
+func unitNamesInStoredJSON() []step {
+	var steps []step
+	for _, stored := range storedUnitNames {
+		steps = append(steps, step{
+			name: "name the units in " + stored.table + "." + stored.column,
+			run: func(ctx context.Context, tx *Tx, m *migration) error {
+				expr := stored.column
+				if m.dialect == Postgres && stored.jsonb {
+					expr += "::text"
+				}
+				var like []string
+				var args []any
+				for i := 0; i < len(stored.names); i += 2 {
+					expr = "REPLACE(" + expr + ", ?, ?)"
+					args = append(args, `"`+stored.names[i]+`"`, `"`+stored.names[i+1]+`"`)
+					like = append(like, stored.column+likeText(m.dialect, stored.jsonb)+" LIKE ?")
+				}
+				for i := 0; i < len(stored.names); i += 2 {
+					args = append(args, `%"`+stored.names[i]+`"%`)
+				}
+				if m.dialect == Postgres && stored.jsonb {
+					expr = "(" + expr + ")::jsonb"
+				}
+				res, err := tx.Exec(ctx, "UPDATE "+stored.table+" SET "+stored.column+" = "+expr+" WHERE "+strings.Join(like, " OR "), args...)
+				if err != nil {
+					return err
+				}
+				if n, err := res.RowsAffected(); err == nil && n > 0 {
+					m.note("Migration: named the units in %d rows of %s", n, stored.table)
+				}
+				return nil
+			},
+		})
+	}
+	return steps
+}
+
+// likeText is what makes a column text for LIKE: jsonb needs a cast.
+func likeText(d Dialect, jsonb bool) string {
+	if d == Postgres && jsonb {
+		return "::text"
+	}
+	return ""
 }

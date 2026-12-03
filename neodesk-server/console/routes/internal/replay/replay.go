@@ -402,10 +402,14 @@ func Load(t *testing.T, db *store.DB, name string) Recording {
 		}
 		rec.Seed = append(rec.Seed, Seed{SQL: "UPDATE access_tokens SET token_kind = 'device'"})
 	}
-	// The formats standard: Node's answers with their times as the API
-	// writes them now
+	// The formats standard: Node's answers with their times and the names
+	// of their units as the API writes them now
 	for i := range rec.Steps {
-		rec.Steps[i].Answer = APITimes(rec.Steps[i].Answer)
+		rec.Steps[i].Answer = storetest.UnitNames(APITimes(rec.Steps[i].Answer))
+		if body := rec.Steps[i].Body; body != nil {
+			renamed := storetest.UnitNames(*body)
+			rec.Steps[i].Body = &renamed
+		}
 	}
 	return rec
 }

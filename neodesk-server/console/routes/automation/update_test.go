@@ -72,8 +72,8 @@ func TestCooldownZeroIsTheDefault(t *testing.T) {
 			return w.Rows("SELECT cooldown_secs FROM alert_rules WHERE id = "+id, nil)
 		}
 		for _, body := range []string{
-			`{"name":"zero","condition_type":"custom","cooldown_secs":0}`,
-			`{"name":"null","condition_type":"custom","cooldown_secs":null}`,
+			`{"name":"zero","condition_type":"custom","cooldown_seconds":0}`,
+			`{"name":"null","condition_type":"custom","cooldown_seconds":null}`,
 			`{"name":"none","condition_type":"custom"}`,
 		} {
 			got := w.Do(replay.Request{Role: "admin", Method: "POST", Path: "/api/automation/rules", Body: replay.Text(body)})
@@ -87,10 +87,10 @@ func TestCooldownZeroIsTheDefault(t *testing.T) {
 			}
 		}
 		for _, tt := range []struct{ body, stored string }{
-			{`{"cooldown_secs":60}`, "60"},
-			{`{"cooldown_secs":0}`, "300"},
-			{`{"cooldown_secs":45}`, "45"},
-			{`{"cooldown_secs":null}`, "300"},
+			{`{"cooldown_seconds":60}`, "60"},
+			{`{"cooldown_seconds":0}`, "300"},
+			{`{"cooldown_seconds":45}`, "45"},
+			{`{"cooldown_seconds":null}`, "300"},
 			{`{"name":"renamed"}`, "300"},
 		} {
 			got := w.Do(replay.Request{Role: "admin", Method: "PATCH", Path: "/api/automation/rules/1", Body: replay.Text(tt.body)})
