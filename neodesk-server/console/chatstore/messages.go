@@ -43,6 +43,13 @@ var (
 	ErrTooLate    = errors.New("chat: the time to edit has passed")
 	ErrDeleted    = errors.New("chat: the message was deleted")
 	ErrEmpty      = errors.New("chat: a message needs text or a file")
+	// ErrPartlyStored is a message whose row exists but whose details
+	// (sender kind, reply, files, client id) or catch-up failed. Post
+	// returns the message with its id along with it: the row is there,
+	// through the API server also on its event bus, so the caller hands
+	// the message on rather than reporting a failure the sender would
+	// retry into a second copy.
+	ErrPartlyStored = errors.New("chat: the message was stored without all its details")
 )
 
 // Party is who wrote, read or reacted: a device by its id, a console
@@ -144,7 +151,8 @@ type InsertFunc func(ctx context.Context, conversation, fromID, fromName, toID, 
 
 // Post stores a message and returns it as stored. The text is cut to
 // MaxText characters; a message without text and files is refused.
-// insert nil writes the row directly.
+// insert nil writes the row directly. When the row went in and what
+// follows failed, the error is ErrPartlyStored and the message has its id.
 func (s *Store) Post(ctx context.Context, m Message, insert InsertFunc) (Message, error) {
 	m.Text = cutRunes(strings.TrimRight(m.Text, " \t\r\n"), MaxText)
 	if len(m.Attachments) > MaxAttachments {
@@ -188,11 +196,12 @@ func (s *Store) Post(ctx context.Context, m Message, insert InsertFunc) (Message
 	}
 	if _, err := s.db.Exec(ctx, `UPDATE chat_messages SET text = ?, from_kind = ?, from_user_id = ?, reply_to = ?, attachments = ?, created_ms = ?, client_id = ? WHERE id = ?`,
 		m.Text, m.From.Kind, nullInt(m.From.UserID()), nullInt(m.ReplyTo), attachments, m.CreatedMs, cutRunes(m.ClientID, 64), id); err != nil {
-		return Message{}, fmt.Errorf("chat: store a message's details: %w", err)
+		m.ID = id
+		return m, fmt.Errorf("%w: %w", ErrPartlyStored, err)
 	}
 	m.ID = id
 	if err := s.CatchUp(ctx); err != nil {
-		return Message{}, err
+		return m, fmt.Errorf("%w: catch up: %w", ErrPartlyStored, err)
 	}
 	return m, nil
 }

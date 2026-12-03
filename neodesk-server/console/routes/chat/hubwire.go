@@ -3,6 +3,7 @@ package chat
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"strconv"
 	"strings"
 	"sync"
@@ -196,7 +197,7 @@ func (c *client) persistV2(store func(func(context.Context)), conversation jsjso
 	insert := APIInsert(c.relay.opts.API)
 	store(func(ctx context.Context) {
 		defer hub.ownPost()()
-		msg, err := hub.opts.Store.Post(ctx, chatstore.Message{ConversationID: conv, From: from, Text: msgText}, insert)
+		msg, err := posted(conv)(hub.opts.Store.Post(ctx, chatstore.Message{ConversationID: conv, From: from, Text: msgText}, insert))
 		if err != nil {
 			logging.Logf("console", "WARN: [Chat] Failed to persist chat message: %v", err)
 			return
@@ -281,6 +282,22 @@ func (h *Hub) ownPostsDone(ctx context.Context, wait time.Duration) bool {
 		}
 	}
 	return true
+}
+
+// posted reads what Post gave: a message whose row went in counts as
+// posted, also when storing its details failed after that (logged). Its
+// row is there, and through the API server its event is on the way, so
+// the hub hands it on once as written instead of failing a send the
+// sender would retry into a second copy.
+// Use it around the call: posted(conv)(store.Post(...)).
+func posted(conv string) func(chatstore.Message, error) (chatstore.Message, error) {
+	return func(msg chatstore.Message, err error) (chatstore.Message, error) {
+		if msg.ID > 0 && errors.Is(err, chatstore.ErrPartlyStored) {
+			logging.Logf("console", "WARN: [Chat] message %d in %s stored without all its details: %v", msg.ID, conv, err)
+			return msg, nil
+		}
+		return msg, err
+	}
 }
 
 // remember notes a message the hub handed on, so the event of its

@@ -151,7 +151,7 @@ func (h *Hub) send(ctx context.Context, m *member, f map[string]json.RawMessage)
 	if m.user != nil && chatstore.KindOf(conv) == chatstore.ConvSupport {
 		insert = h.opts.Insert
 	}
-	stored, err := h.opts.Store.Post(ctx, msg, insert)
+	stored, err := posted(conv)(h.opts.Store.Post(ctx, msg, insert))
 	if errors.Is(err, chatstore.ErrEmpty) {
 		fail(m, "empty", f)
 		return
@@ -192,7 +192,7 @@ func (h *Hub) sessionLine(ctx context.Context, m *member, f map[string]json.RawM
 			}
 		}
 	}
-	msg, err := h.opts.Store.Post(ctx, chatstore.Message{ConversationID: conv, From: chatstore.Device(conv, name), Text: text, ClientID: "session"}, nil)
+	msg, err := posted(conv)(h.opts.Store.Post(ctx, chatstore.Message{ConversationID: conv, From: chatstore.Device(conv, name), Text: text, ClientID: "session"}, nil))
 	if err != nil {
 		fail(m, "failed", f)
 		return

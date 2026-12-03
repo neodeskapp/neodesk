@@ -124,3 +124,69 @@ func TestADeviceDoesNotGetItsOwnMessageBack(t *testing.T) {
 		}
 	})
 }
+
+// failChatUpdates makes every UPDATE of chat_messages fail from now on,
+// as a busy database would after the row went in.
+func failChatUpdates(t *testing.T, db *store.DB) {
+	t.Helper()
+	ctx := context.Background()
+	queries := []string{`CREATE TRIGGER chat_updates_fail BEFORE UPDATE ON chat_messages BEGIN SELECT RAISE(ABORT, 'database is locked'); END`}
+	if db.IsPostgres() {
+		queries = []string{
+			`CREATE FUNCTION chat_updates_fail() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'database is busy'; END $$ LANGUAGE plpgsql`,
+			`CREATE TRIGGER chat_updates_fail BEFORE UPDATE ON chat_messages FOR EACH ROW EXECUTE FUNCTION chat_updates_fail()`,
+		}
+	}
+	for _, q := range queries {
+		if _, err := db.Exec(ctx, q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+}
+
+// TestAMessageWhoseDetailsFailGoesOutOnce: the API server stored a console
+// user's message and told the event bus, then storing its details failed.
+// The sender gets the message as sent, not "failed" (which it would
+// retry into a second copy), and every socket gets it once: the event
+// that comes after is skipped (#599).
+func TestAMessageWhoseDetailsFailGoesOutOnce(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		relay, _ := hubRelay(t, db)
+		hub := relay.relay.opts.Hub
+		events := make(chan *goapi.Object, 4)
+		hub.opts.Insert = func(ctx context.Context, conv, fromID, fromName, toID, text string) (int64, error) {
+			id, err := db.Insert(ctx, `INSERT INTO chat_messages (conversation_id, from_id, from_name, to_id, text) VALUES (?, ?, ?, ?, ?)`, conv, fromID, fromName, toID, text)
+			if err != nil {
+				return 0, err
+			}
+			events <- goapi.NewObject("type", "chat_message", "data", goapi.NewObject("id", fmt.Sprint(id)))
+			failChatUpdates(t, db)
+			return id, nil
+		}
+		ctx, cancel := context.WithCancel(context.Background())
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			hub.WatchEvents(ctx, func(context.Context, string) (<-chan *goapi.Object, error) { return events, nil })
+		}()
+		defer func() { cancel(); close(events); <-done }()
+
+		anna, dev1 := relay.v3(t, "anna"), relay.v3(t, "dev1")
+		dev1.takeAtLeast(2)
+		anna.take()
+		anna.send(t, `{"type":"send","conversation_id":"dev1","text":"looking at it","client_id":"c7"}`)
+		// The event's hand-on waits 750 ms: give it time to come
+		time.Sleep(2 * time.Second)
+		annaGot := anna.take()
+		if got := frames(annaGot, "error"); len(got) != 0 {
+			t.Errorf("anna got an error for a message that is stored: %v", got)
+		}
+		got := frames(annaGot, "message.new")
+		if len(got) != 1 || textOf(got[0]) != "looking at it" || got[0]["message"].(map[string]any)["client_id"] != "c7" {
+			t.Errorf("anna got %v, want her message once with its client id", got)
+		}
+		if got := frames(dev1.take(), "message.new"); len(got) != 1 || textOf(got[0]) != "looking at it" {
+			t.Errorf("dev1 got %v, want the message once", got)
+		}
+	})
+}
