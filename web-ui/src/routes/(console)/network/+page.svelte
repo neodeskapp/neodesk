@@ -209,7 +209,7 @@
 
 	/* ── Table ── */
 
-	const said = (s: { key: string; params?: Record<string, number> } | { text: string }) =>
+	const said = (s: { key: string; params?: Record<string, number | string> } | { text: string }) =>
 		'text' in s ? s.text : t(s.key, s.params);
 
 	const columns = $derived<Column<Target>[]>([
