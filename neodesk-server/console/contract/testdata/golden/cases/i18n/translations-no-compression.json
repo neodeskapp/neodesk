@@ -2702,7 +2702,7 @@
        "rollout_group_for": "Update-Gruppe für {device}",
        "rollout_hint": "Du kannst Companions einer Gruppe zuweisen, sobald sie Unterstützung dafür melden. Lege eine signierte Version für die Pilotgruppe fest, teste sie und übernimm dieselbe Version für die Produktion.",
        "rollout_no_devices": "Keine Companions vorhanden.",
-       "rollout_pilot": "Pilot",
+       "rollout_pilot": "Pilotgruppe",
        "rollout_pin": "Version festlegen",
        "rollout_production": "Produktion",
        "rollout_promote": "Pilotversion für Produktion übernehmen",
