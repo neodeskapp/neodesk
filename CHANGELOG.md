@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+### Changed
+- _(none yet)_
+
+---
+
+## [4.0.0-rc.1] — 2026-12-03
+
 First release candidate of 4.0.0, a new major version. Many entries
 under Changed and Removed need action after the update; the release
 notes list them under "Updating from 3.6.0 or 3.7.0-rc.1".
@@ -117,11 +124,11 @@ notes list them under "Updating from 3.6.0 or 3.7.0-rc.1".
   ram_limit_percent, brightness_percent, bandwidth_limit_bps,
   disk_quota_bytes); stored rules are converted.
 - Every API time is RFC 3339 UTC with milliseconds, unset times are
-  null, and fields that were Unix numbers (*_ms) are *_at. (#580)
+  null, and fields that were Unix numbers (*_ms) are *_at.
 - Product limits are decimal and a little lower (a logo 2,000,000
   bytes, ticket attachments 25,000,000, chat files 50,000,000);
   UPDATE_MIN_FREE_MB and NEODESK_CLIENT_BUILD_MIN_FREE_MB count decimal
-  MB. (#586)
+  MB.
 - Branded Companions are built in embedded mode only; without
   NEODESK_CLIENT_GENERATOR_MODE=embedded bundle changes answer 409
   embedded_builds_required.
@@ -140,6 +147,16 @@ notes list them under "Updating from 3.6.0 or 3.7.0-rc.1".
   the address the link comes from.
 - Your own row on Users no longer changes your e-mail or password.
 - /api/database/stats gives size in decimal units on both databases.
+- Network tools: for accounts without Server settings (of the built-in roles: operator and global admin), the SSL check, DNS records, ping, port check, HTTP check and resolve refuse loopback, link-local, private and cloud metadata addresses, also for a name that resolves to one. Admins and super admins keep the tools as they were. Wake-on-LAN is unchanged.
+- `neodesk mcp` without a client that can ask you: tools that delete or end something, run something or change who may do what are no longer offered, and a call to one is refused, also with `confirm: true`. `--allow-agent-confirm` (needs `--allow-writes`) brings the old way back.
+- Installers check the release's signature. `neodesk-docker.sh` and `install.sh` refuse a release whose `SHA256SUMS` isn't signed with the release key, as `neodesk.sh` does. `--skip-verify` takes a fork's release on its SHA-256 sums.
+- Off-site backups need restic 0.18 or newer. With an older restic (Ubuntu and Debian package 0.17) the backup is refused before anything is written, where it wrote the snapshots and then failed.
+- `neodesk billing clock-set` and `mail-settings-set` change only the settings you name. Before, every setting you left out went back to its default.
+- The agent's files and a server's shell show for every role that holds `agent.files` or `device.shell`. Before, only super admins saw them in the console, whatever the role held. Global admins hold both.
+- SQLite backups hold the database once. Older archives, which hold it twice, still restore.
+- The audit chain check after an erase: entries rewritten by Erase account are marked, keep their place in the chain and are counted as `redacted` in the check's answer.
+- The client API port answers `POST /api/devices/{id}/assign` for the app's `--assign`, also with `RUSTDESK_API_PROXY=false`, and the server API finds strategies and computers by their whole GUID.
+- Clients that use the console's address as their API server follow Extend session on activity and Maximum session lifetime.
 
 ### Removed
 - The generator's download mode, its template install and installer
@@ -170,6 +187,18 @@ notes list them under "Updating from 3.6.0 or 3.7.0-rc.1".
   the console acted for.
 - Translations, plural forms and API errors in the request's language
   across all console languages.
+- Moving an install from SQLite to PostgreSQL carries every table of the console's features. Before, the move stopped with leftovers on any install whose console had started, in 3.6.0 and 3.7.0-rc.1 too.
+- Installed Companions get the newest imported release when no rollout is set up, and Companions registered through the console show on the Rollout page.
+- A computer no longer gets its own message back in its chat window when it sent the message through the device API, CDAP or a remote session.
+- A chat message whose details fail to store is handed on once, not twice.
+- `neodesk enrollment approve <id> --tags a,b` and `registrations approve` set the tags.
+- A SQLite database opens at its own path when the path holds a `#` or `?`.
+- Adding a passkey ticks the setup guide's two-factor step.
+- The work reports PDF names the device and the organization instead of their IDs.
+- The helper's picture is sent at the apps' limit of 48,000 bytes.
+- The OpenAPI description covers custom roles in role lists, the printing and shell policy settings and the new mail kinds.
+- The Companion update group texts are translated in every language.
+- Audit entries reach syslog in the chain's order when two instances forward at once.
 
 ### Security
 - The console's TLS listeners no longer offer RSA key exchange or
@@ -186,6 +215,12 @@ notes list them under "Updating from 3.6.0 or 3.7.0-rc.1".
   refused.
 - An API token can't act on its own account through another spelling
   of its ID.
+- Erasing an account no longer makes the audit log's hash chain check report tampering.
+- The Docker manager and install.sh check the signature of a release's SHA256SUMS.
+- Accounts without Server settings can't use the network tools to reach private networks from the server.
+- `neodesk mcp` no longer lets an agent confirm its own destructive calls when the client can't ask the person.
+- Relay UUIDs, device UUIDs and the query string of proxied sign-in requests no longer reach the server log in full.
+- A SCIM token can't change the profile of an account its own account may not change.
 
 ---
 
@@ -804,3 +839,4 @@ Second release candidate, and the first as NeoDesk.
 [3.6.0-rc.7]: https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.6...v3.6.0-rc.7
 [3.6.0]: https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.7...v3.6.0
 [3.7.0-rc.1]: https://github.com/neodeskapp/neodesk/compare/v3.6.0...v3.7.0-rc.1
+[4.0.0-rc.1]: https://github.com/neodeskapp/neodesk/compare/v3.7.0-rc.1...v4.0.0-rc.1
