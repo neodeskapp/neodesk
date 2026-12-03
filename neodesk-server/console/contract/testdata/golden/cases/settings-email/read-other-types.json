@@ -76,7 +76,7 @@
      "configured": true,
      "from": "console@example.com",
      "host": "127.0.0.1",
-     "pass": "********",
+     "pass": "",
      "port": 1,
      "secure": false,
      "tlsVerify": false,

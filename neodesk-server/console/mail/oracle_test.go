@@ -430,6 +430,65 @@ func keptForAnotherAccount(before, after string) bool {
 		(saved.member("host").json() != old.member("host").json() || saved.member("port").json() != old.member("port").json() || saved.member("user").json() != old.member("user").json())
 }
 
+// leavesOutStored reports whether a save names some of the SMTP members
+// but leaves out one the stored row has, other than the password (#667).
+func leavesOutStored(request, before string) bool {
+	var members map[string]json.RawMessage
+	if json.Unmarshal([]byte(request), &members) != nil {
+		return false
+	}
+	old, err := parseJSON(before)
+	if err != nil {
+		return false
+	}
+	named, left := false, false
+	for _, name := range smtpMembers {
+		_, sent := members[name]
+		named = named || sent
+		if !sent && name != "pass" && !old.member(name).isUndefined() {
+			left = true
+		}
+	}
+	return named && left
+}
+
+// keptLeftOut reports whether the row the Go console stored has, for
+// each member a save left out, the value of the row before (#667).
+func keptLeftOut(request, before, after string) bool {
+	var members map[string]json.RawMessage
+	if json.Unmarshal([]byte(request), &members) != nil {
+		return false
+	}
+	old, err1 := parseJSON(before)
+	saved, err2 := parseJSON(after)
+	if err1 != nil || err2 != nil {
+		return false
+	}
+	for _, name := range smtpMembers {
+		if _, sent := members[name]; sent || name == "pass" {
+			continue
+		}
+		was, is := old.member(name), saved.member(name)
+		switch {
+		case was.isUndefined():
+		case name == "port":
+			if p, _ := savedPort(was); is.num != p {
+				return false
+			}
+		case was.kind == kindString:
+			if is.kind != kindString || is.str != jsbind.Trim(was.str) && is.str != was.str {
+				return false
+			}
+		case was.kind == kindNull:
+		default:
+			if is.json() != was.json() {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 // clearedForEmpty reports whether a save sent an empty password, Node
 // stored the password of the row before, and the Go console stored the
 // same row with no password (BUGS RV40).
@@ -936,6 +995,28 @@ func (r *replay) run(i int, step oracleStep) {
 			t.Fatal(err)
 		}
 		answer := r.service.PutSMTPSettings(ctx, body)
+		if step.Request != nil && hadRow && leavesOutStored(*step.Request, before) {
+			// #667: a save keeps the stored value of a member it leaves
+			// out, where Node took the default. The replay goes on from the
+			// row Node stored.
+			if answer.Status == 200 {
+				after, _, err := getSetting(ctx, r.db, settingKey)
+				if err != nil || !keptLeftOut(*step.Request, before, after) {
+					t.Fatalf("step %d put %s over %s: stored %s (%v)", i, *step.Request, before, after, err)
+				}
+			}
+			r.counts["#667: a save keeps what it leaves out"]++
+			if step.StoredAfter != nil {
+				err = setSetting(ctx, r.db, settingKey, *step.StoredAfter)
+			} else {
+				_, err = r.db.Exec(ctx, "DELETE FROM settings WHERE key = ?", settingKey)
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			r.service.ResetTransporter()
+			return
+		}
 		if refused := marshal(t, answer.Body); answer.Status == 400 && refused == `{"error":"`+passwordRequired+`"}` && step.Status == 200 {
 			// BUGS RV33: Node kept the stored password for another host,
 			// port or user. The replay goes on from the row Node stored.
@@ -1123,7 +1204,8 @@ func TestNodeRecording(t *testing.T) {
 			"EM5: a save with a member of the wrong type", "EM5: a read after a refused save",
 			"EM8: no address without a public URL", "EM9: a save without a sender",
 			"mail rework: an alert or help request mail to each recipient, laid out by brandmail",
-			"RV33: the stored password kept for another account", "RV40: an empty password removes the stored one"} {
+			"RV33: the stored password kept for another account", "RV40: an empty password removes the stored one",
+			"#667: a save keeps what it leaves out"} {
 			if r.counts[name] == 0 {
 				t.Errorf("the recording has no %q", name)
 			}

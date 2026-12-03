@@ -55,7 +55,7 @@ func TestDirectorySettingsRefusedOnTheField(t *testing.T) {
 			t.Errorf("%s %s %s:\n got %d %s\nwant %d %s", c.method, c.path, c.body, res.Status, res.Body, c.status, c.want)
 		}
 	}
-	if calls := s.API.Calls(); len(calls) != 0 {
+	if calls := saves(s.API.Calls()); len(calls) != 0 {
 		t.Errorf("refused settings reached the server: %v", calls)
 	}
 	// What works goes on to the server
@@ -69,8 +69,50 @@ func TestDirectorySettingsRefusedOnTheField(t *testing.T) {
 			t.Errorf("%s %s %s: %d %s", c.method, c.path, c.body, res.Status, res.Body)
 		}
 	}
-	if calls := s.API.Calls(); len(calls) != 4 {
+	if calls := saves(s.API.Calls()); len(calls) != 4 {
 		t.Errorf("calls of the good settings: %v", calls)
+	}
+}
+
+// saves are the calls of the API server that are no reads.
+func saves(calls []string) []string {
+	var out []string
+	for _, c := range calls {
+		if !strings.HasPrefix(c, "GET ") {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// A save that names some settings is checked with the stored ones for the
+// rest: switching a stored directory or single sign-on on, or changing
+// one field of it, passes and goes to the server as it was sent, which
+// keeps what the body leaves out (#667).
+func TestPartialDirectorySaveCheckedWithStoredSettings(t *testing.T) {
+	s := newSite(t, nil, nil, nil)
+	admin := s.As("admin")
+	s.API.On("GET /api/auth/ldap/config", http.StatusOK,
+		`{"enabled":false,"host":"ldap.example.org","port":389,"base_dn":"dc=example,dc=org","bind_password":"••••••••","user_filter":"(uid={{username}})","group_filter":"(member={{dn}})","conn_timeout_sec":10}`)
+	s.API.On("GET /api/auth/oidc/config", http.StatusOK,
+		`{"enabled":true,"auto_discovery":true,"issuer_url":"https://10.1.2.3","allowed_private_cidrs":"10.1.0.0/16","client_id":"c","client_secret":"••••••••","redirect_url":"https://console.example.org/api/auth/oidc/callback"}`)
+	s.API.On("PUT /api/auth/ldap/config", http.StatusOK, `{"status":"ok"}`)
+	s.API.On("PUT /api/auth/oidc/config", http.StatusOK, `{"status":"ok"}`)
+	for _, c := range []struct{ path, body string }{
+		{"/api/settings/ldap", `{"enabled":true}`},
+		{"/api/settings/oidc", `{"panel_url":"https://console.example.org"}`},
+	} {
+		s.API.Calls()
+		if res := admin.Do("PUT", c.path, c.body); res.Status != http.StatusOK {
+			t.Errorf("PUT %s %s: %d %s", c.path, c.body, res.Status, res.Body)
+		}
+		if calls := saves(s.API.Calls()); len(calls) != 1 || !strings.HasSuffix(calls[0], " "+c.body) {
+			t.Errorf("PUT %s %s reached the server as %v", c.path, c.body, calls)
+		}
+	}
+	// A field the body changes is still checked
+	if res := admin.Do("PUT", "/api/settings/oidc", `{"redirect_url":"https://console.example.org/login"}`); res.Status != http.StatusBadRequest {
+		t.Errorf("wrong redirect with the stored switch on: %d %s", res.Status, res.Body)
 	}
 }
 

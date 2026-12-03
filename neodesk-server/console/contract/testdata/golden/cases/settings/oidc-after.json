@@ -39,10 +39,10 @@
    "body": {
     "kind": "json",
     "json": {
-     "allow_signup": false,
+     "allow_signup": true,
      "allowed_private_cidrs": "",
      "authorization_url": "",
-     "auto_discovery": false,
+     "auto_discovery": true,
      "claim_email": "email",
      "claim_groups": "groups",
      "claim_name": "name",
@@ -59,7 +59,7 @@
      "redirect_url": "not checked while off",
      "scopes": "openid profile email",
      "token_url": "",
-     "use_pkce": false,
+     "use_pkce": true,
      "userinfo_url": ""
     }
    }

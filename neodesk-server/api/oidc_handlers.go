@@ -233,16 +233,20 @@ func (s *Server) handleGetOIDCConfig(w http.ResponseWriter, r *http.Request) {
 
 // handleSaveOIDCConfig saves the OIDC configuration.
 // PUT /api/auth/oidc/config
+//
+// A save changes the fields the body names and keeps the others as they
+// are stored: a body with only panel_url leaves the issuer, the client
+// and its secret alone. The masked secret, a missing one or null keep the
+// stored secret; an empty one clears it.
 func (s *Server) handleSaveOIDCConfig(w http.ResponseWriter, r *http.Request) {
-	var cfg auth.OIDCConfig
+	existing := s.loadOIDCConfigFromDB()
+	cfg := *existing
 	if err := json.NewDecoder(r.Body).Decode(&cfg); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON"})
 		return
 	}
 
-	// If secret is masked, preserve the existing one
 	if cfg.ClientSecret == "••••••••" {
-		existing := s.loadOIDCConfigFromDB()
 		cfg.ClientSecret = existing.ClientSecret
 	}
 

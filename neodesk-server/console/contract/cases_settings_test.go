@@ -247,7 +247,7 @@ func init() {
 		contract.Case{Name: "ldap-after", Path: "/api/settings/ldap", Roles: writers},
 		contract.Case{
 			Name: "ldap-enable-without-host", Method: "PUT", Path: "/api/settings/ldap",
-			Body: map[string]any{"enabled": true}, Roles: admin,
+			Body: map[string]any{"enabled": true, "host": ""}, Roles: admin,
 		},
 		contract.Case{
 			Name: "ldap-test-empty", Method: "POST", Path: "/api/settings/ldap/test",
@@ -290,7 +290,9 @@ func init() {
 			Body: map[string]any{"expiry_days": 7, "sliding": true, "max_days": 30}, Roles: writers,
 		},
 
-		// Single sign-on (OIDC): the server masks the client secret
+		// Single sign-on (OIDC): the server masks the client secret. A
+		// save keeps what it does not name, so the restore names what
+		// oidc-save set
 		contract.Case{Name: "oidc", Path: "/api/settings/oidc", Roles: readers},
 		contract.Case{
 			Name: "oidc-wrong-redirect-path", Method: "PUT", Path: "/api/settings/oidc",
@@ -335,7 +337,8 @@ func init() {
 		contract.Case{
 			Name: "oidc-restore", Method: "PUT", Path: "/api/settings/oidc",
 			Body: map[string]any{
-				"enabled": false, "scopes": "openid profile email", "claim_username": "preferred_username",
+				"enabled": false, "client_id": "", "client_secret": "", "issuer_url": "", "redirect_url": "",
+				"scopes": "openid profile email", "claim_username": "preferred_username",
 				"claim_email": "email", "claim_name": "name", "claim_groups": "groups", "default_role": "viewer",
 				"allow_signup": true, "auto_discovery": true, "use_pkce": true,
 			},

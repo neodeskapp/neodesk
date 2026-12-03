@@ -63,11 +63,17 @@ func TestSaveAsksForThePasswordWhenTheCertificateCheckGoesOff(t *testing.T) {
 		taken(checking, `{`+account+`,"pass":"********"}`, "second-secret")
 
 		// Where the console checks no certificate by default, settings
-		// that say true lose the check when a save leaves tlsVerify out
+		// that say true keep the check when a save leaves tlsVerify out
+		// (#667); a row without the member loses it to the default
 		lax, _, _ := newTestService(db, nil, Options{TLSVerify: false})
 		taken(lax, `{`+account+`,"pass":"********","tlsVerify":true}`, "second-secret")
-		refused(lax, `{`+account+`,"pass":"********"}`)
-		taken(lax, `{`+account+`,"pass":"********","tlsVerify":true}`, "second-secret")
+		taken(lax, `{`+account+`,"pass":"********"}`, "second-secret")
+		if got := stored(t, db); !strings.Contains(got, `"tlsVerify":true`) {
+			t.Fatalf("a save without tlsVerify stored %s", got)
+		}
+		storeConfig(t, db, `{`+account+`,"pass":"second-secret"}`)
+		refused(checking, `{`+account+`,"pass":"********","tlsVerify":false}`)
+		taken(lax, `{`+account+`,"pass":"********"}`, "second-secret")
 
 		// Nothing stored, nothing to keep
 		storeConfig(t, db, `{"host":"mail.example.org","port":465,"user":"alerts","pass":"","from":"f@example.org"}`)

@@ -31,8 +31,9 @@ func init() {
 		contract.Case{Name: "read-other-spelling", Path: "/API/Settings/Email/SMTP/", Roles: few},
 		contract.Case{Name: "read-not-modified", Path: smtp, Headers: map[string]string{"If-None-Match": "*"}, Roles: few},
 
-		// Saves that are refused
-		contract.Case{Name: "save-without-host", Method: "PUT", Path: smtp, Body: map[string]any{"port": 1, "user": "contract"}},
+		// Saves that are refused. A member left out keeps its stored
+		// value, so a host of null stands for none
+		contract.Case{Name: "save-without-host", Method: "PUT", Path: smtp, Body: map[string]any{"host": nil, "port": 1, "user": "contract"}},
 		contract.Case{Name: "save-empty-host", Method: "PUT", Path: smtp, Body: map[string]any{"host": "", "port": 1}, Roles: writers},
 		contract.Case{Name: "save-host-zero", Method: "PUT", Path: smtp, Body: map[string]any{"host": 0}, Roles: writers},
 		contract.Case{Name: "save-host-false", Method: "PUT", Path: smtp, Body: map[string]any{"host": false}, Roles: writers},

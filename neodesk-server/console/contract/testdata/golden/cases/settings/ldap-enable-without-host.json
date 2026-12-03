@@ -4,7 +4,8 @@
   "method": "PUT",
   "path": "/api/settings/ldap",
   "body": {
-   "enabled": true
+   "enabled": true,
+   "host": ""
   }
  },
  "recordings": 2,

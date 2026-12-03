@@ -121,22 +121,25 @@ func bodyValue(body middleware.JSONObject, name string) value {
 // PutSMTPSettings saves the configuration a request sends and answers
 // {"success":true} with the audit entry "smtp_config_updated".
 //
-// body is req.body. Each member has to have its type, and the first one
+// body is req.body. A member the body leaves out keeps the value stored
+// so far, so a save changes only what it names; null and "" are values
+// and clear a member. Each member has to have its type, and the first one
 // that has not is answered with 400 {"error":"..."}: "SMTP host is
-// required" for a host that is missing, blank or another empty value,
-// else "Invalid <member>"; then a save without a sender is answered "SMTP
-// sender is required" and one of more than 998 characters "SMTP sender is
-// too long", a save that would keep the stored password for another
-// host, port or user is answered "SMTP password is required when the
-// host, port or user changes", and one that would keep it while it turns
-// the certificate check off "SMTP password is required when tlsVerify is
-// turned off". What is stored:
+// required" for a host that is missing (with none stored), blank or
+// another empty value, else "Invalid <member>"; then a save without a
+// sender is answered "SMTP sender is required" and one of more than 998
+// characters "SMTP sender is too long", a save that would keep the stored
+// password for another host, port or user is answered "SMTP password is
+// required when the host, port or user changes", and one that would keep
+// it while it turns the certificate check off "SMTP password is required
+// when tlsVerify is turned off". What is stored:
 //
 //	host         text, without the white space around it
 //	port         a whole number from 1 to 65535, or text of its digits,
-//	             stored as the number; 587 when missing or null
-//	secure       true or false; false when missing
-//	user         text; "" when missing or null
+//	             stored as the number; 587 when null or missing with
+//	             none stored
+//	secure       true or false; false when missing with none stored
+//	user         text; "" when null or missing with none stored
 //	pass         text, "" for none; when missing, null or "********",
 //	             the password stored so far when host, port and user
 //	             are the stored ones and the certificate check stays on
@@ -145,10 +148,10 @@ func bodyValue(body middleware.JSONObject, name string) value {
 //	             <neodesk@example.org>"), of at most 998 characters;
 //	             else "Invalid from"
 //	alert_email  plain addresses separated by commas (PlainAddressList),
-//	             without the white space around them; "" when missing or
-//	             null
-//	tlsVerify    true or false when the request has the member, left out
-//	             when it has not
+//	             without the white space around them; "" when null or
+//	             missing with none stored
+//	tlsVerify    true or false when the request or the stored row has
+//	             the member, left out when neither has
 //
 // A failing database answers 500 {"error":"Internal server error"}.
 func (s *Service) PutSMTPSettings(ctx context.Context, body middleware.JSONObject) Answer {
@@ -180,7 +183,24 @@ func (s *Service) PutSMTPSettings(ctx context.Context, body middleware.JSONObjec
 // checks the certificate of settings that do not say (Options.TLSVerify),
 // or the reason the request is refused.
 func nextConfig(body middleware.JSONObject, existing value, defaultVerify bool) (config value, refused string) {
-	host := bodyValue(body, "host")
+	// sent is a member of the body, or the stored one when the body leaves
+	// it out (#667); the password has its own rule below. A body that
+	// names none of the members (a list, a form without them) takes
+	// nothing from the stored row and is refused as before.
+	stored := undefined
+	for _, name := range smtpMembers {
+		if body.Raw(name) != nil {
+			stored = existing
+			break
+		}
+	}
+	sent := func(name string) value {
+		if v := bodyValue(body, name); v.kind != kindUndefined {
+			return v
+		}
+		return stored.member(name)
+	}
+	host := sent("host")
 	switch {
 	case host.kind == kindString && jsbind.Trim(host.str) != "":
 	case host.kind == kindString || !host.truthy():
@@ -188,18 +208,22 @@ func nextConfig(body middleware.JSONObject, existing value, defaultVerify bool) 
 	default:
 		return undefined, "Invalid host"
 	}
-	port, ok := savedPort(bodyValue(body, "port"))
+	port, ok := savedPort(sent("port"))
 	if !ok {
 		return undefined, "Invalid port"
 	}
-	secure := bodyValue(body, "secure")
+	secure := sent("secure")
 	if secure.kind != kindUndefined && secure.kind != kindBool {
 		return undefined, "Invalid secure"
 	}
 	// The members that are text, "" when missing or null
 	texts := map[string]string{}
 	for _, name := range []string{"user", "pass", "from", "alert_email"} {
-		switch v := bodyValue(body, name); v.kind {
+		v := sent(name)
+		if name == "pass" {
+			v = bodyValue(body, name)
+		}
+		switch v.kind {
 		case kindUndefined, kindNull:
 		case kindString:
 			texts[name] = v.str
@@ -211,7 +235,7 @@ func nextConfig(body middleware.JSONObject, existing value, defaultVerify bool) 
 	if !PlainAddressList(alertEmail) {
 		return undefined, "Invalid alert_email"
 	}
-	tlsVerify := bodyValue(body, "tlsVerify")
+	tlsVerify := sent("tlsVerify")
 	if tlsVerify.kind != kindUndefined && tlsVerify.kind != kindBool {
 		return undefined, "Invalid tlsVerify"
 	}
@@ -232,7 +256,7 @@ func nextConfig(body middleware.JSONObject, existing value, defaultVerify bool) 
 	// another host, port or user, or to a server whose certificate is no
 	// longer checked. An empty password removes it.
 	pass := stringValue(texts["pass"])
-	if sent := bodyValue(body, "pass"); sent.kind != kindString || sent.str == MaskedPass {
+	if given := bodyValue(body, "pass"); given.kind != kindString || given.str == MaskedPass {
 		pass = stringValue("")
 		if kept := existing.member("pass"); kept.truthy() {
 			if !sameAccount(existing, jsbind.Trim(host.str), port, texts["user"]) {
@@ -258,6 +282,9 @@ func nextConfig(body middleware.JSONObject, existing value, defaultVerify bool) 
 	}
 	return config, ""
 }
+
+// smtpMembers are the members of the SMTP settings a save takes.
+var smtpMembers = []string{"host", "port", "secure", "user", "pass", "from", "alert_email", "tlsVerify"}
 
 // maxFromLength is the longest sender a save takes, in characters: the
 // longest line a mail header may have.
