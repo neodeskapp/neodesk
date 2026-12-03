@@ -9,8 +9,10 @@
  * against it where they fit.
  *
  *   companionSentence('attended', [], { unattended_enabled: true, ... }, t)
- *     // "Staff can connect without asking, Mon to Fri 8:00 to 18:00."
+ *     // "Staff can connect without asking, Mon to Fri 08:00 to 18:00."
  */
+
+import { formatList, formatTime, knownZone as zoneKnown, readerTimeZone } from '#lib/i18n/format.ts';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
 
@@ -106,21 +108,14 @@ export function allowedOperators(
 
 const CLOCK = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
-/** "08:00" as "8:00"; null for anything that is not a time of day */
+/** A stored "HH:MM" on the reader's clock ("8:00 AM", "08:00"); null for anything that is not a time of day */
 function clock(text: string): string | null {
-	const m = CLOCK.exec(text.trim());
-	return m ? `${Number(m[1])}:${m[2]}` : null;
+	return CLOCK.test(text.trim()) ? formatTime(text.trim()) : null;
 }
 
 /** Whether the zone database of this browser knows the IANA zone */
 function knownZone(zone: string): boolean {
-	if (!zone || zone === 'Local') return false;
-	try {
-		new Intl.DateTimeFormat('en', { timeZone: zone });
-		return true;
-	} catch {
-		return false;
-	}
+	return !!zone && zone !== 'Local' && zoneKnown(zone);
 }
 
 /** "Mon to Fri", "Mon, Wed and Fri", "every day": the listed days in week order */
@@ -142,13 +137,7 @@ export function daysText(days: readonly string[], t: T): string {
 		}
 		i = j + 1;
 	}
-	return joinAnd(parts, t);
-}
-
-/** "anna", "anna and ben", "anna, ben and carl" */
-export function joinAnd(items: readonly string[], t: T): string {
-	if (items.length <= 1) return items[0] ?? '';
-	return t('devices.unattended_and', { list: items.slice(0, -1).join(', '), last: items.at(-1) ?? '' });
+	return formatList(parts);
 }
 
 /**
@@ -166,7 +155,7 @@ export function scheduleText(access: UnattendedAccess, t: T, viewerZone?: string
 		start === end
 			? t('devices.unattended_when_all_day', { days: dayWords })
 			: t('devices.unattended_when', { days: dayWords, start, end });
-	const here = viewerZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+	const here = viewerZone ?? readerTimeZone();
 	return access.schedule_timezone === here
 		? when
 		: t('devices.unattended_when_zone', { when, zone: access.schedule_timezone });
@@ -192,7 +181,7 @@ export function companionSentence(
 	}
 	const who = allowedOperators(orgOperators, access?.allowed_operators ?? []);
 	if (who && !who.length) return ask;
-	const whoText = who ? joinAnd(who, t) : null;
+	const whoText = who ? formatList(who) : null;
 	if (when && whoText) return t('devices.unattended_line_when_who', { when, who: whoText });
 	if (when) return t('devices.unattended_line_when', { when });
 	if (whoText) return t('devices.unattended_line_who', { who: whoText });

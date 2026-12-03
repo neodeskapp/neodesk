@@ -10,7 +10,13 @@ import path from 'node:path';
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
+	collatorFor,
+	compareText,
 	dayKey,
+	dayStart,
+	formatAxisTime,
+	formatFrameRate,
+	formatMilliseconds,
 	formatBitRate,
 	formatByteRate,
 	formatBytes,
@@ -32,6 +38,7 @@ import {
 	parseDate,
 	parseMoney,
 	resolveFormats,
+	shiftDay,
 	timeZones,
 	zoneOffset
 } from '../../src/lib/i18n/format.ts';
@@ -429,5 +436,54 @@ describe('formatter reuse (a long list formats thousands of values)', () => {
 		}
 		expect(dates).not.toHaveBeenCalled();
 		expect(numbers).not.toHaveBeenCalled();
+	});
+});
+
+describe('days, axes and small units', () => {
+	test('a day starts at midnight in the zone it is shown in, also across a clock change', () => {
+		setFormatPrefs({ timeZone: 'Europe/Berlin' });
+		expect(dayStart('2026-12-02')?.toISOString()).toBe('2026-12-01T23:00:00.000Z');
+		// 29 March 2026: Berlin goes from +01:00 to +02:00 at 02:00
+		expect(dayStart('2026-03-29', { hour: 1 })?.toISOString()).toBe('2026-03-29T00:00:00.000Z');
+		expect(dayStart('2026-03-29', { hour: 3 })?.toISOString()).toBe('2026-03-29T01:00:00.000Z');
+		expect(dayStart('2026-12-02', { zone: 'server' })?.toISOString()).toBe('2026-12-01T15:00:00.000Z');
+		expect(dayStart('no day')).toBeNull();
+		expect(dayKey(dayStart('2026-12-02'))).toBe('2026-12-02');
+	});
+	test('shifting a day is calendar arithmetic', () => {
+		expect(shiftDay('2026-12-31', 1)).toBe('2027-01-01');
+		expect(shiftDay('2026-03-01', -1)).toBe('2026-02-28');
+		expect(shiftDay('2026-03-29', 1)).toBe('2026-03-30');
+	});
+	test('axis labels: the time, with the weekday when the chart spans days', () => {
+		as('en-GB');
+		expect(formatAxisTime(AT)).toBe('09:03');
+		expect(formatAxisTime(AT, { acrossDays: true })).toBe('Wed 09:03');
+		as('en-US', '12h');
+		expect(formatAxisTime(AT)).toBe('9:03 AM');
+		as('de-DE');
+		expect(formatAxisTime(AT, { acrossDays: true })).toBe('Mi., 09:03');
+	});
+	test('a full date names the weekday', () => {
+		as('en-GB');
+		expect(formatDate('2026-12-02', { style: 'full' })).toBe('Wednesday, 2 December 2026');
+		as('de-DE');
+		expect(formatDate('2026-12-02', { style: 'full' })).toBe('Mittwoch, 2. Dezember 2026');
+	});
+	test('milliseconds and frame rates', () => {
+		as('en-GB');
+		expect(formatMilliseconds(41.6)).toBe('42 ms');
+		expect(formatFrameRate(29.97)).toBe('30 fps');
+		as('de-DE');
+		expect(formatMilliseconds(1234)).toBe('1.234 ms');
+		expect(formatMilliseconds(null)).toBe('');
+	});
+	test('text sorts in the console language, numbers inside in order', () => {
+		expect(['PC10', 'PC2', 'Ärzte', 'zentrale'].sort((a, b) => compareText(a, b, { numeric: true }))).toEqual(
+			['Ärzte', 'PC2', 'PC10', 'zentrale']
+		);
+		setStrings('sv', 'ltr', STRINGS);
+		// Swedish sorts Ä after Z
+		expect(['Ärzte', 'zentrale'].sort(collatorFor().compare)).toEqual(['zentrale', 'Ärzte']);
 	});
 });

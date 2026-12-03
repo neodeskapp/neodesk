@@ -4,7 +4,7 @@
  * customfields.).
  */
 
-import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
+import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 import type { DraftProblem, FieldType, Limits, ValueWords } from './model.ts';
 
 export function typeName(type: FieldType): string {
@@ -50,8 +50,7 @@ export function typeHint(type: FieldType, limits: Pick<Limits, 'text' | 'value'>
 export function yesNoWords(): ValueWords {
 	return {
 		yes: t('common.yes'),
-		no: t('common.no'),
-		locale: i18n.locale ?? 'en'
+		no: t('common.no')
 	};
 }
 

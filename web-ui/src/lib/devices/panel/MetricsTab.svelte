@@ -7,13 +7,17 @@
 	import { untrack } from 'svelte';
 	import type { AvailabilityEvent, ConnectionSession } from '#lib/api/device-agent.ts';
 	import {
-		formatBytes,
+		formatAxisTime,
+		formatByteRate,
+		formatDate,
 		formatDateTime,
 		formatDuration,
 		formatNumber,
-		formatPercent
+		formatPercent,
+		formatTime,
+		parseDate
 	} from '#lib/i18n/format.ts';
-	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { relayLabel } from '#lib/serverarea/sites.ts';
 	import { listRecordings, type Recording } from '#lib/api/recordings.ts';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
@@ -34,7 +38,6 @@
 	import {
 		currentAvailState,
 		currentLoad,
-		dayDate,
 		effectiveMode,
 		localDay,
 		panelStatus,
@@ -102,15 +105,9 @@
 	const samples = $derived(usageSamples(device.metrics_history));
 	const chart = $derived(usageChart(samples));
 	const pctText = (v: number | null | undefined) => (v === null || v === undefined ? '–' : formatPercent(v));
-	const timeFormat = $derived(
-		new Intl.DateTimeFormat(
-			i18n.locale,
-			chart.crossesDay
-				? { weekday: 'short', hour: '2-digit', minute: '2-digit' }
-				: { hour: '2-digit', minute: '2-digit' }
-		)
+	const chartLabels = $derived(
+		chart.times.map((x) => (x === null ? '…' : formatAxisTime(x, { acrossDays: chart.crossesDay })))
 	);
-	const chartLabels = $derived(chart.times.map((x) => (x === null ? '…' : timeFormat.format(new Date(x)))));
 	const summary = $derived.by(() => {
 		const first = samples[0];
 		const last = samples.at(-1);
@@ -131,7 +128,7 @@
 	const source = $derived(usageSource(device));
 	/** The client sends CPU values that measure nothing (up to 1.5.0-rc.7) */
 	const cpuUnmeasured = $derived(currentLoad(device)?.cpuUnmeasured ?? false);
-	const perSecond = (v: number) => `${formatBytes(v)}/s`;
+	const perSecond = (v: number) => formatByteRate(v);
 	const rateText = (v: number | null | undefined) => (v === null || v === undefined ? '–' : perSecond(v));
 	const networkSummary = $derived.by(() => {
 		const r = chart.range;
@@ -158,14 +155,7 @@
 
 	const day = $derived(data.availabilityDay);
 	const isToday = $derived(day === localDay());
-	const dayLabel = $derived(
-		dayDate(day).toLocaleDateString(i18n.locale, {
-			weekday: 'long',
-			year: 'numeric',
-			month: 'long',
-			day: 'numeric'
-		})
-	);
+	const dayLabel = $derived(formatDate(day, { style: 'full' }));
 	const events = $derived(avail.value?.events ?? []);
 
 	function statusLabel(status: string) {
@@ -184,29 +174,19 @@
 		({ online: 'good', degraded: 'warning', critical: 'danger', offline: 'neutral' })[status.toLowerCase()] ??
 		'neutral';
 
-	function span(ms: number) {
-		const min = Math.round(ms / 60000);
-		if (min < 1) return t('device_detail.duration_under_min');
-		const h = Math.floor(min / 60);
-		const m = min % 60;
-		if (!h) return t('device_detail.duration_min', { m });
-		if (!m) return t('device_detail.duration_h', { h });
-		return t('device_detail.duration_h_min', { h, m });
-	}
-
-	const clockTime = (iso: string) => {
-		const d = new Date(iso);
-		return Number.isNaN(d.getTime())
-			? iso
-			: d.toLocaleTimeString(i18n.locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-	};
+	/** A span of the day in whole minutes as hours and minutes ("2 hr 5 min") */
+	const span = (ms: number) =>
+		ms < 30000
+			? t('device_detail.duration_under_min')
+			: formatDuration(Math.round(ms / 60000) * 60, { largest: 'hour' });
+	const clockTime = (iso: string) => formatTime(iso, { seconds: true, empty: iso });
 
 	const availColumns = $derived<Column<AvailabilityEvent>[]>([
 		{
 			id: 'time',
 			label: t('device_detail.availability_col_time'),
 			cell: evTime,
-			sortValue: (e) => new Date(e.created_at ?? '')
+			sortValue: (e) => parseDate(e.created_at)
 		},
 		{ id: 'from', label: t('device_detail.availability_col_from'), cell: evFrom },
 		{ id: 'to', label: t('device_detail.availability_col_to'), cell: evTo },
@@ -234,7 +214,7 @@
 			cell: sWhen,
 			/* The date may take two lines, so the table fits the panel */
 			class: 'dp-when',
-			sortValue: (s) => new Date(s.started_at ?? '')
+			sortValue: (s) => parseDate(s.started_at)
 		},
 		{
 			id: 'who',

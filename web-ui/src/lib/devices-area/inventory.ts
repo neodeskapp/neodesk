@@ -5,7 +5,7 @@
  */
 
 import type { InventoryRow } from '#lib/api/inventory.ts';
-import { parseDate } from '#lib/i18n/format.ts';
+import { collatorFor, parseDate } from '#lib/i18n/format.ts';
 import { platformId } from '#lib/util/display.ts';
 import type { Sentence } from './sentences.ts';
 import { pluralKey } from '#lib/i18n/i18n.svelte.ts';
@@ -105,7 +105,7 @@ export interface OsSummary {
 	more: number;
 }
 
-export function osSummary(rows: InventoryRow[], collator: Intl.Collator = new Intl.Collator()): OsSummary {
+export function osSummary(rows: InventoryRow[], collator: Intl.Collator = collatorFor()): OsSummary {
 	const withOs = rows.filter((r) => osName(r));
 	const order: OsFamily[] = ['windows', 'linux', 'apple', 'other'];
 	const families = order

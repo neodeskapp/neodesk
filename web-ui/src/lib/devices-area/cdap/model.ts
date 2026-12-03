@@ -11,6 +11,8 @@
  * value from a device is text to the page; nothing here builds markup.
  */
 
+import { collatorFor } from '#lib/i18n/format.ts';
+
 export const DEVICE_TYPES = ['iot', 'scada', 'os_agent', 'network', 'camera', 'custom'] as const;
 export type DeviceType = (typeof DEVICE_TYPES)[number];
 
@@ -333,7 +335,7 @@ export function filterRows(rows: readonly Row[], columns: readonly TableColumn[]
 
 /** Ascending order of one column: numbers as numbers, text in the console language's order */
 export function compareCells(col: TableColumn, locale?: string): (a: Row, b: Row) => number {
-	const collator = new Intl.Collator(locale, { numeric: true });
+	const collator = collatorFor(locale);
 	return (a, b) => {
 		const x = cellValue(a, col);
 		const y = cellValue(b, col);
@@ -517,7 +519,7 @@ export interface FileEntry {
 /** Entries from a file list (live: is_dir; from the widget state: type 'dir'), folders first */
 export function readEntries(list: unknown, locale?: string): FileEntry[] {
 	if (!Array.isArray(list)) return [];
-	const collator = new Intl.Collator(locale, { numeric: true });
+	const collator = collatorFor(locale);
 	return list
 		.filter(isObj)
 		.map((e) => ({

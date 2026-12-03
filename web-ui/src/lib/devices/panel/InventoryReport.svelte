@@ -107,7 +107,8 @@
 			id: 'installed',
 			label: t('inventory.installed'),
 			cell: appInstalled,
-			sortValue: (a) => (a.installed ? new Date(a.installed) : null),
+			/* The device writes install dates year first (20240115, 2024-01-15): text order is their order */
+			sortValue: (a) => a.installed || null,
 			class: 'dp-col-wide'
 		}
 	]);

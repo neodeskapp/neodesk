@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
-	import { formatDuration, formatNumber } from '#lib/i18n/format.ts';
+	import { formatBitRate, formatDuration, formatFrameRate, formatMilliseconds } from '#lib/i18n/format.ts';
 	import { tabStatus } from '#lib/remote/states.ts';
 	import type { Viewer } from '#lib/remote/viewer.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -80,11 +80,8 @@
 		}
 	});
 
-	function bitrate(kbps: number): string {
-		return kbps >= 1000
-			? `${formatNumber(kbps / 1000, { maximumFractionDigits: 1 })} Mbit/s`
-			: `${formatNumber(kbps)} kbit/s`;
-	}
+	/** The client counts kbit/s */
+	const bitrate = (kbps: number) => formatBitRate(kbps * 1000);
 
 	function displayFacts(t: {
 		idx: number;
@@ -99,7 +96,7 @@
 			return t.shown === 'none'
 				? tf('remote_viewer.display_not_shown', 'Not shown')
 				: tf('remote_viewer.display_paused', 'Paused');
-		const parts = [`${formatNumber(t.fps)} fps`, bitrate(t.kbps)];
+		const parts = [formatFrameRate(t.fps), bitrate(t.kbps)];
 		if (s.popouts.includes(t.idx)) parts.push(tf('remote_viewer.in_own_window', 'in its own window'));
 		return parts.join(', ');
 	}
@@ -155,11 +152,11 @@
 					{/if}
 					{#if s.latency}
 						<dt>{tf('remote_viewer.info_latency', 'Round trip')}</dt>
-						<dd class="tabular">{`${formatNumber(Math.round(s.latency))} ms`}</dd>
+						<dd class="tabular">{formatMilliseconds(s.latency)}</dd>
 					{/if}
 					{#if stats?.renderer?.fps !== undefined && !traffic.length}
 						<dt>{tf('remote_viewer.info_fps', 'Frame rate')}</dt>
-						<dd class="tabular">{`${stats.renderer.fps} fps`}</dd>
+						<dd class="tabular">{formatFrameRate(stats.renderer.fps)}</dd>
 					{/if}
 					{#each traffic as t (t.idx)}
 						<dt>{tf('remote_viewer.display_n', 'Display {n}', { n: t.idx + 1 })}</dt>

@@ -167,3 +167,26 @@ describe('the actions the sheet offers', () => {
 		});
 	});
 });
+
+describe('sizes in the file list', () => {
+	test("decimal units in the reader's format: 1,500,000 bytes are 1.5 MB", async () => {
+		const { setFormatPrefs } = await import('../../../src/lib/i18n/prefs.svelte.ts');
+		setFormatPrefs({ formats: 'en-GB' });
+		const a = session('900100001');
+		const sheet = new FileTransferModal();
+		sheet.open(a);
+		a.emit('file_dir', {
+			path: '/a',
+			entries: [
+				{ name: 'report.pdf', size: 1_500_000, isDir: false },
+				{ name: 'note.txt', size: 742_400, isDir: false }
+			]
+		});
+		const sizes = [...(sheet._el?.querySelectorAll('.ft-row-size') ?? [])]
+			.map((e) => e.textContent)
+			.filter(Boolean);
+		expect(sizes).toEqual(expect.arrayContaining(['1.5 MB', '742 kB']));
+		sheet.close();
+		setFormatPrefs({ formats: 'auto' });
+	});
+});

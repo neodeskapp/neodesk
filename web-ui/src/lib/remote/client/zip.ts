@@ -3,9 +3,12 @@
  * one file. Entries are stored without compression (the remote files are
  * often compressed already, and storing keeps memory flat: the archive is a
  * Blob made of the file Blobs and small headers). UTF-8 names, folders as
- * their own entries so empty ones survive. No ZIP64: an archive of 4 GiB or
- * more, or with more than 65,535 entries, is refused.
+ * their own entries so empty ones survive. No ZIP64: an archive of
+ * 4,294,967,295 bytes or more, or with more than 65,535 entries, is
+ * refused.
  */
+
+import { formatBytes } from '#lib/i18n/format.ts';
 
 export interface ZipEntry {
 	/** Path inside the archive with / between parts; a folder ends with / */
@@ -110,10 +113,12 @@ export async function buildZip(entries: ZipEntry[]): Promise<Blob> {
 		parts.push(local, data);
 		central.push(dir);
 		offset += local.length + size;
-		if (offset > MAX_SIZE) throw new Error('The folder is too large for one ZIP archive (4 GB)');
+		if (offset > MAX_SIZE)
+			throw new Error(`The folder is too large for one ZIP archive (${formatBytes(MAX_SIZE)})`);
 	}
 	const centralSize = central.reduce((n, c) => n + c.length, 0);
-	if (offset + centralSize > MAX_SIZE) throw new Error('The folder is too large for one ZIP archive (4 GB)');
+	if (offset + centralSize > MAX_SIZE)
+		throw new Error(`The folder is too large for one ZIP archive (${formatBytes(MAX_SIZE)})`);
 	const end = new Uint8Array(22);
 	const ev = new DataView(end.buffer);
 	ev.setUint32(0, 0x06054b50, true);

@@ -9,6 +9,7 @@
  *             (overwrite: peer may reply with FileResponse.digest is_upload=true → FileAction.send_confirm → blocks)
  *   Cancel:   FileAction.cancel
  */
+import { formatBytes } from '#lib/i18n/format.ts';
 import { RDCompress } from './compress.ts';
 import { LocalFiles } from './local-files.ts';
 import { debugLog } from './log.ts';
@@ -25,6 +26,9 @@ import type {
 	FileTransferSendConfirmRequest,
 	MessageInit
 } from './generated/protos.ts';
+
+/** The largest file a remote-to-remote transfer passes through the browser's memory */
+const REMOTE_TO_REMOTE_MAX_BYTES = 256_000_000;
 
 export interface RDFileTransferOptions {
 	/** Protocol handler */
@@ -1009,9 +1013,12 @@ export class RDFileTransfer {
 	 */
 	downloadFileToBlob(remotePath: string, fileEntry: RDRemoteFileRef): Promise<Blob> {
 		const size = Number((fileEntry && fileEntry.size) || 0);
-		const maxSize = 256 * 1024 * 1024;
-		if (size > maxSize) {
-			return Promise.reject(new Error('Remote-to-remote browser transfer is limited to 256 MB per file'));
+		if (size > REMOTE_TO_REMOTE_MAX_BYTES) {
+			return Promise.reject(
+				new Error(
+					`Remote-to-remote browser transfer is limited to ${formatBytes(REMOTE_TO_REMOTE_MAX_BYTES)} per file`
+				)
+			);
 		}
 		return new Promise((resolve, reject) => {
 			const id = this.downloadFile(remotePath, fileEntry, {
@@ -2572,25 +2579,6 @@ export class RDFileTransfer {
 	}
 
 	// ---- Utility ----
-
-	/**
-	 * Format file size for display
-	 */
-	static formatSize(bytes: number): string {
-		if (bytes === 0) return '0 B';
-		const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-		const i = Math.floor(Math.log(bytes) / Math.log(1024));
-		return (bytes / Math.pow(1024, i)).toFixed(i > 0 ? 1 : 0) + ' ' + units[i];
-	}
-
-	/**
-	 * Format timestamp to locale string
-	 * @param ts - Unix timestamp in seconds
-	 */
-	static formatTime(ts: number | null | undefined): string {
-		if (!ts) return '';
-		return new Date(ts * 1000).toLocaleString();
-	}
 
 	/**
 	 * Get icon name for file entry type

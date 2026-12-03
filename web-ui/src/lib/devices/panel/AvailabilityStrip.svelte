@@ -5,7 +5,8 @@
   runs left to right in every language.
 -->
 <script lang="ts">
-	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
+	import { formatTime } from '#lib/i18n/format.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import type { AvailabilityEvent } from '#lib/api/device-agent.ts';
 	import { AVAIL_STATES, availabilityStrip, dayDate, type AvailState } from '../panel-logic.ts';
 
@@ -30,12 +31,12 @@
 	};
 
 	const strip = $derived(availabilityStrip(day, events, now, current));
-	const clock = (ms: number) =>
-		new Date(ms).toLocaleTimeString(i18n.locale, { hour: '2-digit', minute: '2-digit' });
-	const pct = (v: number) =>
-		strip ? `${(((v - strip.start) / (strip.end - strip.start)) * 100).toFixed(3)}%` : '0';
-	const width = (a: number, b: number) =>
-		strip ? `${(((b - a) / (strip.end - strip.start)) * 100).toFixed(3)}%` : '0';
+	const clock = (ms: number) => formatTime(ms);
+	/** A share of the day as a CSS length (thousandths of a percent are enough) */
+	const share = (part: number) =>
+		`${Math.round((part / ((strip?.end ?? 1) - (strip?.start ?? 0))) * 100000) / 1000}%`;
+	const pct = (v: number) => (strip ? share(v - strip.start) : '0');
+	const width = (a: number, b: number) => (strip ? share(b - a) : '0');
 	const ticks = $derived(
 		[0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => ({
 			h,

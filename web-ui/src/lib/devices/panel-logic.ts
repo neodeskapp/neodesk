@@ -8,7 +8,7 @@
 
 import type { DeviceDetail } from '#lib/api/devices.ts';
 import type { AvailabilityEvent } from '#lib/api/device-agent.ts';
-import { parseDate } from '#lib/i18n/format.ts';
+import { dayKey, dayStart, parseDate, shiftDay } from '#lib/i18n/format.ts';
 import { OFFER_ACCESS_POLICY, deviceState, isHeadless, isMesh, type DeviceLike } from './model.ts';
 
 type Can = (permission: string) => boolean;
@@ -711,24 +711,17 @@ export function baseName(path: string): string {
 
 /* ── Availability history ── */
 
-/** YYYY-MM-DD in the browser's time zone */
+/** Today, YYYY-MM-DD in the reader's time zone */
 export function localDay(date: Date = new Date()): string {
-	const y = date.getFullYear();
-	const m = String(date.getMonth() + 1).padStart(2, '0');
-	const d = String(date.getDate()).padStart(2, '0');
-	return `${y}-${m}-${d}`;
+	return dayKey(date);
 }
 
+/** When hour of the day starts in the reader's time zone */
 export function dayDate(day: string, hour = 0): Date {
-	const [y = 1970, m = 1, d = 1] = day.split('-').map(Number);
-	return new Date(y, m - 1, d, hour);
+	return dayStart(day, { hour }) ?? new Date(NaN);
 }
 
-export function shiftDay(day: string, delta: number): string {
-	const d = dayDate(day);
-	d.setDate(d.getDate() + delta);
-	return localDay(d);
-}
+export { shiftDay };
 
 export const AVAIL_STATES = ['ONLINE', 'DEGRADED', 'CRITICAL', 'OFFLINE'] as const;
 export type AvailState = (typeof AVAIL_STATES)[number];

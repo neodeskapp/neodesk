@@ -6,6 +6,8 @@
  * in words.ts; the checks return problem codes.
  */
 
+import { formatDate, formatNumber } from '#lib/i18n/format.ts';
+
 export type FieldType = 'text' | 'longtext' | 'number' | 'date' | 'yesno' | 'link' | 'choice';
 
 export const FIELD_TYPES: readonly FieldType[] = [
@@ -156,31 +158,17 @@ export function valueProblem(
 export interface ValueWords {
 	yes: string;
 	no: string;
-	locale: string;
 }
 
-/** A value as text for reading: numbers and dates as the language writes them, several choices joined */
+/** A value as text for reading: numbers and dates in the reader's Formats, several choices joined */
 export function formatValue(f: Pick<FieldLike, 'type'>, value: Value, words: ValueWords): string {
 	if (value === null || value === undefined || value === '') return '';
 	if (Array.isArray(value)) return value.join(', ');
 	if (typeof value === 'boolean') return value ? words.yes : words.no;
-	if (f.type === 'number' && typeof value === 'number') {
-		try {
-			return new Intl.NumberFormat(words.locale, { maximumFractionDigits: 20 }).format(value);
-		} catch {
-			return String(value);
-		}
-	}
-	if (f.type === 'date' && typeof value === 'string' && isDate(value)) {
-		const [y, m, d] = value.split('-').map(Number);
-		try {
-			return new Intl.DateTimeFormat(words.locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-				new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1))
-			);
-		} catch {
-			return value;
-		}
-	}
+	if (f.type === 'number' && typeof value === 'number')
+		return formatNumber(value, { maximumFractionDigits: 20 });
+	if (f.type === 'date' && typeof value === 'string' && isDate(value))
+		return formatDate(value, { empty: value });
 	return String(value);
 }
 

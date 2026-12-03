@@ -32,7 +32,7 @@
 	import { DeviceFieldValues } from '#lib/devicefields/values.svelte.ts';
 	import { openDeviceAt } from '#lib/devices/panel.svelte.ts';
 	import { formatBytes, formatNumber } from '#lib/i18n/format.ts';
-	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { onRefresh } from '#lib/shell/page.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
@@ -45,7 +45,7 @@
 	import Table from '#lib/ui/Table.svelte';
 	import Time from '#lib/ui/Time.svelte';
 	import Toolbar from '#lib/ui/Toolbar.svelte';
-	import { collatorFor, type Column } from '#lib/ui/table.ts';
+	import type { Column } from '#lib/ui/table.ts';
 	import { ICONS } from '#lib/util/display.ts';
 
 	/* ── Data ── */
@@ -178,7 +178,7 @@
 
 	/* ── Side column ── */
 
-	const summary = $derived(osSummary(rows, collatorFor(i18n.locale)));
+	const summary = $derived(osSummary(rows));
 	const familyLabel = (id: OsFamily) =>
 		id === 'windows'
 			? t('cross_platform.platform_windows')
