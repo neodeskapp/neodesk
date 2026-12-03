@@ -37,11 +37,23 @@
    },
    "volatile": [
     "data.recording.duration_ms",
-    "data.recording.ended_ms",
+    {
+     "path": "data.recording.ended_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.recording.id",
-    "data.recording.last_ms",
+    {
+     "path": "data.recording.last_data_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.recording.session_id",
-    "data.recording.started_ms"
+    {
+     "path": "data.recording.started_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -81,11 +93,23 @@
    },
    "volatile": [
     "data.recording.duration_ms",
-    "data.recording.ended_ms",
+    {
+     "path": "data.recording.ended_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.recording.id",
-    "data.recording.last_ms",
+    {
+     "path": "data.recording.last_data_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.recording.session_id",
-    "data.recording.started_ms"
+    {
+     "path": "data.recording.started_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -122,19 +146,27 @@
    },
    "volatile": [
     "data.recording.duration_ms",
-    "data.recording.ended_ms",
+    {
+     "path": "data.recording.ended_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.recording.id",
     {
      "path": "data.recording.last_data_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
-    "data.recording.last_ms",
+    {
+     "path": "data.recording.org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
     "data.recording.session_id",
     {
      "path": "data.recording.started_at",
-     "format": "9999-99-99A99:99:99.999A"
-    },
-    "data.recording.started_ms"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -161,7 +193,7 @@
        "last_data_at": "<volatile>",
        "mime": "",
        "mode": "on_request",
-       "org_id": "",
+       "org_id": "<volatile>",
        "session_id": null,
        "size": 0,
        "source": "browser",
@@ -204,19 +236,27 @@
    },
    "volatile": [
     "data.recording.duration_ms",
-    "data.recording.ended_ms",
+    {
+     "path": "data.recording.ended_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.recording.id",
     {
      "path": "data.recording.last_data_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
-    "data.recording.last_ms",
+    {
+     "path": "data.recording.org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
     "data.recording.session_id",
     {
      "path": "data.recording.started_at",
-     "format": "9999-99-99A99:99:99.999A"
-    },
-    "data.recording.started_ms"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -243,7 +283,7 @@
        "last_data_at": "<volatile>",
        "mime": "",
        "mode": "on_request",
-       "org_id": "",
+       "org_id": "<volatile>",
        "session_id": null,
        "size": 0,
        "source": "browser",
@@ -286,19 +326,27 @@
    },
    "volatile": [
     "data.recording.duration_ms",
-    "data.recording.ended_ms",
+    {
+     "path": "data.recording.ended_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.recording.id",
     {
      "path": "data.recording.last_data_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
-    "data.recording.last_ms",
+    {
+     "path": "data.recording.org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
     "data.recording.session_id",
     {
      "path": "data.recording.started_at",
-     "format": "9999-99-99A99:99:99.999A"
-    },
-    "data.recording.started_ms"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -325,7 +373,7 @@
        "last_data_at": "<volatile>",
        "mime": "",
        "mode": "on_request",
-       "org_id": "",
+       "org_id": "<volatile>",
        "session_id": null,
        "size": 0,
        "source": "browser",
@@ -368,19 +416,27 @@
    },
    "volatile": [
     "data.recording.duration_ms",
-    "data.recording.ended_ms",
+    {
+     "path": "data.recording.ended_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.recording.id",
     {
      "path": "data.recording.last_data_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
-    "data.recording.last_ms",
+    {
+     "path": "data.recording.org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
     "data.recording.session_id",
     {
      "path": "data.recording.started_at",
-     "format": "9999-99-99A99:99:99.999A"
-    },
-    "data.recording.started_ms"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -407,7 +463,7 @@
        "last_data_at": "<volatile>",
        "mime": "",
        "mode": "on_request",
-       "org_id": "",
+       "org_id": "<volatile>",
        "session_id": null,
        "size": 0,
        "source": "browser",

@@ -83,6 +83,10 @@
     {
      "path": "last_online",
      "format": "9999-99-99A99:99:99.999A"
+    },
+    {
+     "path": "org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
     }
    ],
    "body": {
@@ -102,6 +106,7 @@
      "live_status": "ONLINE",
      "mesh_connected": false,
      "nat_type": 0,
+     "org_id": "<volatile>",
      "os": "Windows 11 Pro",
      "pk": null,
      "platform": "Windows 11 Pro",
