@@ -139,6 +139,17 @@ func TestAuditSearchCoversTheWholeLog(t *testing.T) {
 				t.Errorf("%s: %d %s", bad, res.Status, res.Body)
 			}
 		}
+		// A range that ends before it starts says so instead of finding
+		// nothing (#635); the same day as both ends is a range
+		for _, path := range []string{"search", "export"} {
+			res := s.As("admin").Do(http.MethodGet, "/api/settings/audit/"+path+"?from=2026-10-02&to=2026-10-01", "")
+			if res.Status != http.StatusBadRequest || !strings.Contains(res.Body, "audit_range_reversed") {
+				t.Errorf("%s with a reversed range: %d %s", path, res.Status, res.Body)
+			}
+		}
+		if res := s.As("admin").Do(http.MethodGet, "/api/settings/audit/search?from=2026-10-01&to=2026-10-01", ""); res.Status != http.StatusOK {
+			t.Errorf("one day: %d %s", res.Status, res.Body)
+		}
 	})
 }
 

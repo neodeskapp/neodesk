@@ -222,13 +222,21 @@ func searchAudit(ctx context.Context, db *store.DB, f auditFilter, limit, offset
 	return page, nil
 }
 
-// readAuditFilterOr400 reads the filters, or answers 400 and returns false.
+// readAuditFilterOr400 reads the filters, or answers 400 and returns false:
+// for a from or to that is no time, and for a from after the to.
 func readAuditFilterOr400(w http.ResponseWriter, r *http.Request) (auditFilter, bool) {
 	f, ok := readAuditFilter(r)
 	if !ok {
 		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "recordings.err_bad_date", nil), "audit_bad_date")
+		return f, false
 	}
-	return f, ok
+	// A range that ends before it starts finds nothing; say so instead of
+	// answering an empty list (#635)
+	if !f.from.IsZero() && !f.to.IsZero() && f.from.After(f.to) {
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "commercialization.ui.dates_order", nil), "audit_range_reversed")
+		return f, false
+	}
+	return f, true
 }
 
 // auditSearch answers GET /api/settings/audit/search: {entries, total,
