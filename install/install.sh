@@ -455,6 +455,24 @@ newest_release_tag() {
     printf '%s\n' "$tag"
 }
 
+# latest_release_tag: the release the image tag latest is built from: the
+# one GitHub marks as latest (the newest stable release, never a
+# pre-release), else, while the repository has none, the newest release
+# (scripts/docker-latest.sh moves the image's latest tag the same way)
+latest_release_tag() {
+    local tag
+    tag=$(curl -fsSL --connect-timeout 15 --max-time 30 --proto '=https' --tlsv1.2 -H 'Accept: application/vnd.github+json' \
+        "https://api.github.com/repos/${NEODESK_REPO}/releases/latest" 2>/dev/null \
+        | tr -d '\r\n' \
+        | grep -oE '"tag_name"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n 1 \
+        | sed -E 's/^.*"([^"]*)"$/\1/') || true
+    if [[ "$tag" =~ ^v[0-9][A-Za-z0-9._-]*$ ]]; then
+        printf '%s\n' "$tag"
+        return 0
+    fi
+    newest_release_tag
+}
+
 # release_base: the folder of the release whose managers this installer
 # runs: RELEASE_BASE_URL, else the release of NEODESK_VERSION (this
 # installer's own, or --version): the newest for latest, the rolling one
@@ -466,7 +484,7 @@ release_base() {
     fi
     local tag
     case "$NEODESK_VERSION" in
-        latest) tag=$(newest_release_tag) || return 1 ;;
+        latest) tag=$(latest_release_tag) || return 1 ;;
         dev) tag=dev ;;
         v[0-9]*) tag="$NEODESK_VERSION" ;;
         [0-9]*.[0-9]*.[0-9]*) tag="v$NEODESK_VERSION" ;;

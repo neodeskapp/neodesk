@@ -1669,7 +1669,19 @@ function Get-StagedServerBinary {
     $script:STAGED_SERVER_BINARY = $staged
     $script:STAGED_SERVER_VERSION = "$line"
     Print-Success "New binary: $line"
+    Write-ServerVersionNote -Line "$line"
     return $true
+}
+
+# The version this run installs (from the new binary's -version line),
+# said once more when it is not this installer's own: the installer of a
+# newer release (neode.sk serves the newest one, pre-releases too)
+# installs the newest release of the channel.
+function Write-ServerVersionNote {
+    param([string]$Line)
+    $version = ("$Line" -split '\s+')[1]
+    if (-not $version -or $version -eq $script:VERSION) { return }
+    Print-Info "Installing NeoDesk $version (this installer is the one of $($script:VERSION))"
 }
 
 # Puts the staged binary in place of the installed one and keeps the old
@@ -3602,7 +3614,7 @@ function Do-Install {
     }
 
     Write-Host ""
-    Print-Info "Starting NeoDesk v$script:VERSION installation..."
+    Print-Info "Starting the installation with the installer of $($script:VERSION)..."
     Write-Host ""
 
     # Choose database type (SQLite or PostgreSQL)

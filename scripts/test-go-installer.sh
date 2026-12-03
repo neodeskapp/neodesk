@@ -1576,6 +1576,29 @@ test_binary_file_is_checked() (
     rm -rf "$TEST_DIR" "${STAGED_SERVER_DIR:-}"
 )
 
+# #735: the installer names the version it installs (the binary's), also
+# when it is not the installer's own (neode.sk serves the newest release's
+# installer, which installs the newest release of the channel).
+test_installer_names_the_version_it_installs() (
+    load
+    print_success() { echo "$1"; }
+    print_info() { echo "$1"; }
+    local bin="$TEST_DIR/given/neodesk-server" out
+    mkdir -p "$TEST_DIR/given"
+    printf '#!/bin/sh\n# upgrade-env --from FILE\necho "neodesk-server 3.6.0 (built 2026-11-29T00:10:07Z, commit x)"\n' > "$bin"
+    chmod +x "$bin"
+    SERVER_BINARY_FILE="$bin"
+    SKIP_VERIFY=true
+    VERSION=4.0.0-rc.1
+    out=$(obtain_server_binary 2>&1) || fail "the binary was refused: $out"
+    case "$out" in *"Installing NeoDesk 3.6.0 (this installer is the one of 4.0.0-rc.1)"*) ;; *) fail "the installed version is not named: $out" ;; esac
+    VERSION=3.6.0
+    out=$(obtain_server_binary 2>&1) || fail "the binary was refused: $out"
+    case "$out" in *"this installer is the one of"*) fail "the installer's own version is named twice: $out" ;; esac
+    grep -q 'Starting NeoDesk v\$VERSION' "$SCRIPT_ROOT/install/neodesk.sh" && fail "the install still starts with the installer's version as NeoDesk's"
+    rm -rf "$TEST_DIR" "${STAGED_SERVER_DIR:-}"
+)
+
 # LINUX-NATIVE-6: the PostgreSQL question offers this machine or an
 # existing database by URI; a URI skips setting PostgreSQL up here, and a
 # database host elsewhere without a URI stops instead of making the
@@ -2224,6 +2247,7 @@ test_certificate_names_the_relay_address
 test_fixed_relay_mode_is_said
 test_reinstall_keeps_the_relay_address
 test_binary_file_is_checked
+test_installer_names_the_version_it_installs
 test_postgresql_question
 test_uninstall_says_what_stays
 test_purge_handles_backups_and_the_database
