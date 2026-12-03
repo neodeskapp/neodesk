@@ -20,7 +20,7 @@
 	import { onMount } from 'svelte';
 	import { ApiError } from '#lib/api/client.ts';
 	import { getPublicCode, getPublicState, type PublicCode, type PublicState } from '#lib/api/onboard.ts';
-	import { formatBytes, formatDate } from '#lib/i18n/format.ts';
+	import { formatBytes, formatDateTime } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import BrandLogo from '#lib/shell/BrandLogo.svelte';
 	import Button from '#lib/ui/Button.svelte';
@@ -169,7 +169,7 @@
 	});
 	const footer = $derived.by(() => {
 		if (!data) return '';
-		const date = formatDate(data.expires_at);
+		const date = formatDateTime(data.expires_at);
 		if (data.kind === 'support') return t('onboard.public.footer_support', { date });
 		return data.supporter
 			? t('onboard.public.footer_join_sender', { date, sender: data.supporter, server })

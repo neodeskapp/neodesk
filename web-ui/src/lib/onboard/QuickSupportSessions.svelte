@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
 	import { endSession, listSessions, type SupportSession } from '#lib/api/onboard.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatTime } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { poll } from '#lib/state/live.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -56,7 +56,7 @@
 						<Status
 							tone={stateTone(s.status)}
 							label={t(stateKey(s), {
-								time: formatDate(s.expires_at, { year: undefined, month: undefined, day: undefined }),
+								time: formatTime(s.expires_at),
 								computer: s.hostname || s.device_id
 							})}
 						/>

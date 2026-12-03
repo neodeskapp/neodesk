@@ -30,7 +30,7 @@
 		type Redeemed
 	} from '#lib/api/invitations.ts';
 	import { getLoginPage } from '#lib/api/signin.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDateTime } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { invitationCode } from '#lib/people/orgs.ts';
 	import { dropEarlySession } from '#lib/public/boot.svelte.ts';
@@ -150,7 +150,9 @@
 		}
 	});
 
-	const expires = $derived(invitation?.expires_at ? formatDate(invitation.expires_at, {}, '') : '');
+	const expires = $derived(
+		invitation?.expires_at ? formatDateTime(invitation.expires_at, { empty: '' }) : ''
+	);
 </script>
 
 <svelte:head>

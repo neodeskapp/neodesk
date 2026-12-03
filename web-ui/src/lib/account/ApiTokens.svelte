@@ -48,7 +48,6 @@
 
 	const allowed = $derived(mayMakeTokens(session.user?.role));
 	const superAdmin = $derived(session.isSuperAdmin);
-	const DATE_ONLY: Intl.DateTimeFormatOptions = { hour: undefined, minute: undefined };
 
 	let tokens = $state.raw<ApiToken[]>([]);
 	let loaded = $state(false);
@@ -151,11 +150,7 @@
 
 {#snippet ownerCell(tok: ApiToken)}{tok.username || t('api_tokens.owner_gone')}{/snippet}
 
-{#snippet expiresCell(tok: ApiToken)}<Time
-		value={tok.expires_at}
-		relative={false}
-		format={DATE_ONLY}
-	/>{/snippet}
+{#snippet expiresCell(tok: ApiToken)}<Time value={tok.expires_at} relative={false} kind="date" />{/snippet}
 
 {#snippet usedCell(tok: ApiToken)}<Time
 		value={tok.last_used_at}

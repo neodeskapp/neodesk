@@ -60,7 +60,7 @@
 	import type { AccessSubject } from '#lib/api/access.ts';
 	import { listOrgs, type Organization } from '#lib/api/orgs.ts';
 	import type { BulkKind } from '#lib/api/users.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDate, formatDateTime } from '#lib/i18n/format.ts';
 	import { t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import SessionsSheet from '#lib/people/SessionsSheet.svelte';
@@ -639,16 +639,18 @@
 			><Status
 				tone={state.tone}
 				label={t(state.key)}
-				title={state.titleKey ? t(state.titleKey, { date: formatDate(state.date, {}, '') }) : undefined}
+				title={state.titleKey
+					? t(state.titleKey, { date: formatDateTime(state.date, { empty: '' }) })
+					: undefined}
 			/></span
 		>{/each}
 	{#if u.expires_at}<span class="cell-sub"
 			>{#if u.expired}<Status
 					tone="warning"
 					label={t('users.expired_status')}
-					title={t('users.expired_on', { date: formatDate(u.expires_at, {}, '') })}
+					title={t('users.expired_on', { date: formatDateTime(u.expires_at, { empty: '' }) })}
 				/>{:else}{t('users.expires_on', {
-					date: formatDate(u.expires_at, { hour: undefined, minute: undefined }, '')
+					date: formatDate(u.expires_at, { empty: '' })
 				})}{/if}</span
 		>{/if}
 	{@const invite = invites.get(String(u.id))}
@@ -659,7 +661,7 @@
 			/></span
 		><span class="cell-sub invite-until"
 			>{t(invite.expired ? 'users.invite_expired_on' : 'users.invite_open_until', {
-				date: formatDate(invite.expires_at, {}, '')
+				date: formatDateTime(invite.expires_at, { empty: '' })
 			})}</span
 		>{/if}
 {/snippet}
@@ -705,11 +707,7 @@
 
 {#snippet lastCell(u: ConsoleUser)}<Time value={u.last_login} empty={t('users.never')} />{/snippet}
 
-{#snippet createdCell(u: ConsoleUser)}<Time
-		value={u.created_at}
-		relative={false}
-		format={{ hour: undefined, minute: undefined }}
-	/>{/snippet}
+{#snippet createdCell(u: ConsoleUser)}<Time value={u.created_at} relative={false} kind="date" />{/snippet}
 
 {#snippet actionsCell(u: ConsoleUser)}
 	{@const groups = userActionGroups(u, rights, {

@@ -135,18 +135,7 @@
 				{#if s.connectedAt && s.view === 'streaming'}
 					<dt>{tf('remote_viewer.info_since', 'Connected since')}</dt>
 					<dd>
-						<Time
-							value={new Date(s.connectedAt)}
-							relative={false}
-							format={{
-								year: undefined,
-								month: undefined,
-								day: undefined,
-								hour: '2-digit',
-								minute: '2-digit',
-								second: '2-digit'
-							}}
-						/>
+						<Time value={new Date(s.connectedAt)} relative={false} kind="time" seconds />
 					</dd>
 					<dt>{tf('remote_viewer.info_duration', 'Connected for')}</dt>
 					<dd>{formatDuration(Math.max(0, now - s.connectedAt) / 1000)}</dd>

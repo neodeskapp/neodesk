@@ -230,7 +230,7 @@
 		if (!waiting.length) text = t('registrations.count_none');
 		else {
 			const first = oldest(waiting);
-			const age = formatRelative(first?.asked_at, t('common.not_available'));
+			const age = formatRelative(first?.asked_at, { empty: t('common.not_available') });
 			text = tn('registrations.count_one', 'registrations.count_many', waiting.length, { age });
 		}
 		if (search || filter !== 'pending')

@@ -16,7 +16,7 @@
 		type ServerInfo,
 		type Snapshot
 	} from '#lib/api/serverManagement.ts';
-	import { formatBytes, formatDate, formatDuration, formatNumber, formatPercent } from '#lib/i18n/format.ts';
+	import { formatBytes, formatDuration, formatNumber, formatPercent, formatTime } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { poll } from '#lib/state/live.ts';
@@ -137,8 +137,7 @@
 		});
 	});
 
-	const clock = (ts: number) =>
-		formatDate(ts, { year: undefined, month: undefined, day: undefined, second: '2-digit' });
+	const clock = (ts: number) => formatTime(ts, { seconds: true });
 
 	const pct = (v: number) => formatPercent(Math.round(v));
 

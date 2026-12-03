@@ -5,7 +5,7 @@
   Sign out. Then the notes: nothing else signed in, and the limit.
 -->
 <script lang="ts">
-	import { formatDate, formatRelative } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatRelative } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
@@ -34,10 +34,10 @@
 				{#snippet sub()}
 					<span class="session-facts">
 						<span>{t('sessions.address')}: {d.ipAddress || '-'}</span>
-						<span title={formatDate(d.createdAt)}
+						<span title={formatDateTime(d.createdAt)}
 							>{t('sessions.signed_in')}: {formatRelative(d.createdAt)}</span
 						>
-						<span title={formatDate(d.lastActivityAt)}
+						<span title={formatDateTime(d.lastActivityAt)}
 							>{t('sessions.last_used')}: {formatRelative(d.lastActivityAt)}</span
 						>
 					</span>

@@ -24,7 +24,7 @@
 		type ReportFilters,
 		type SavedReport
 	} from '#lib/api/reports.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDateTime } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
@@ -224,7 +224,7 @@
 		const title = await prompt({
 			title: t('reports.save_title'),
 			label: t('reports.report_name'),
-			value: `${typeLabel(r.type, t)}, ${formatDate(r.generatedAt)}`,
+			value: `${typeLabel(r.type, t)}, ${formatDateTime(r.generatedAt)}`,
 			hint: t('reports.save_hint'),
 			required: true,
 			confirmLabel: t('reports.save')
@@ -269,7 +269,7 @@
 	);
 	const meta = $derived.by(() => {
 		if (!current) return '';
-		const date = formatDate(current.generatedAt);
+		const date = formatDateTime(current.generatedAt);
 		const period = periodText(current.filters, t);
 		return current.savedId && current.title !== typeLabel(current.type, t)
 			? t('reports.saved_meta', { type: typeLabel(current.type, t), date, period })

@@ -115,11 +115,7 @@
 		{#snippet meta()}
 			<span class="chat-meta">
 				{#if msg.edited_at && !msg.deleted}<span>{t('chat.edited')}</span>{/if}
-				<Time
-					value={msg.created_at}
-					relative={false}
-					format={{ year: undefined, month: undefined, day: undefined, hour: '2-digit', minute: '2-digit' }}
-				/>
+				<Time value={msg.created_at} relative={false} kind="time" />
 			</span>
 		{/snippet}
 		<div class="chat-msg-row">

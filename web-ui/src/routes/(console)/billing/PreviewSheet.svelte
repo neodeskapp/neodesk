@@ -6,9 +6,9 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { packagePreview, type BillingPackage, type Preview } from '#lib/api/billing.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
-	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
-	import { formatMinutes, formatMoney, formatMonth } from '#lib/serverarea/billing.ts';
+	import { formatMoney, formatMonth, formatNumber } from '#lib/i18n/format.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { formatMinutes } from '#lib/serverarea/billing.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Facts from '#lib/ui/Facts.svelte';
 	import Select from '#lib/ui/Select.svelte';
@@ -43,7 +43,7 @@
 		data?.available_periods.length ? data.available_periods : data ? [data.period_ym] : []
 	);
 	const index = $derived(periods.indexOf(period));
-	const options = $derived(periods.map((p) => ({ value: p, label: formatMonth(p, i18n.locale) })));
+	const options = $derived(periods.map((p) => ({ value: p, label: formatMonth(p) })));
 
 	function shift(delta: number) {
 		const next = periods[Math.max(0, Math.min(periods.length - 1, index + delta))];

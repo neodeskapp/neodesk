@@ -580,7 +580,7 @@ export function csvSection(data: Record<string, unknown>): string | undefined {
 
 function formatDay(v: unknown): string {
 	const d = parseDate(`${String(v).slice(0, 10)}T12:00:00Z`);
-	return d ? formatDate(d, { hour: undefined, minute: undefined }) : String(v);
+	return d ? formatDate(d) : String(v);
 }
 
 /** "Period: 1 Nov 2026 to 9 Nov 2026", "Period: all dates" */

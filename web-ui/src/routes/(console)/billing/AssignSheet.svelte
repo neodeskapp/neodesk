@@ -10,13 +10,13 @@
 	import { createContract, updateContract, type BillingPackage, type Contract } from '#lib/api/billing.ts';
 	import { listDeviceGroups } from '#lib/api/devices.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { moneyExample } from '#lib/i18n/format.ts';
 	import {
 		contractPatch,
 		contractValues,
 		datesInOrder,
 		DEFAULT_CURRENCY,
 		formatMinutes,
-		moneyExample,
 		newContractBody,
 		rateValid,
 		type AssignValues

@@ -56,7 +56,6 @@
 
 	const allowed = can('enrollment.manage');
 	/** Dates without the clock time; the full date and time are in the tooltip */
-	const DATE_ONLY: Intl.DateTimeFormatOptions = { hour: undefined, minute: undefined };
 
 	/* ── Tokens ── */
 
@@ -254,14 +253,14 @@
 {#snippet expiresCell(tok: DeviceToken)}<Time
 		value={tok.expires_at}
 		relative={false}
-		format={DATE_ONLY}
+		kind="date"
 		empty={t('tokens.never')}
 	/>{/snippet}
 
 {#snippet createdCell(tok: DeviceToken)}<Time
 		value={tok.created_at}
 		relative={false}
-		format={DATE_ONLY}
+		kind="date"
 	/>{#if tok.created_by}<span class="cell-sub"><User user={tok.created_by} /></span>{/if}{/snippet}
 
 {#snippet actionsCell(tok: DeviceToken)}{#if tokenMenu(tok)}<MenuButton

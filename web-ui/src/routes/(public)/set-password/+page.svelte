@@ -34,7 +34,7 @@
 		type PasswordLink
 	} from '#lib/api/passwordlinks.ts';
 	import { getLoginPage } from '#lib/api/signin.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDateTime } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import PasswordField from '#lib/people/PasswordField.svelte';
@@ -249,7 +249,7 @@
 			</p>
 			{#if found.expires_at}
 				<p class="link-expires">
-					{t('password_link.page_expires', { date: formatDate(found.expires_at, {}, '') })}
+					{t('password_link.page_expires', { date: formatDateTime(found.expires_at, { empty: '' }) })}
 				</p>
 			{/if}
 			<form id={form.id} class="link-form" onsubmit={form.onsubmit} novalidate>

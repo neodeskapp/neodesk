@@ -40,7 +40,7 @@
 		type UserGroupRow
 	} from '#lib/api/users.ts';
 	import { EMAIL_NEEDS_MAIL, emailRefusal, type EmailRefusal } from '#lib/account/email-refusal.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDateTime } from '#lib/i18n/format.ts';
 	import PasswordField from '#lib/people/PasswordField.svelte';
 	import {
 		deviceIdsOk,
@@ -330,7 +330,7 @@
 								{t('users.lock_detail', {
 									failures: lock.failures,
 									ip: lock.ip,
-									date: formatDate(lock.until, {}, '')
+									date: formatDateTime(lock.until, { empty: '' })
 								})}
 							</li>
 						{/each}
@@ -444,7 +444,7 @@
 					<p class="note">
 						{p.expired
 							? t('users.email_pending_expired')
-							: t('users.email_pending_until', { date: formatDate(p.expires_at, {}, '') })}
+							: t('users.email_pending_until', { date: formatDateTime(p.expires_at, { empty: '' }) })}
 					</p>
 					<div class="pending-actions">
 						{#if mailReady}

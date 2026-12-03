@@ -30,7 +30,7 @@
 		type OnboardStatus,
 		type SupportSession
 	} from '#lib/api/onboard.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatTime } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { isPhone } from '#lib/remote/capabilities.ts';
 	import { sessionPath } from '#lib/remote/console-sessions.svelte.ts';
@@ -186,7 +186,7 @@
 	const line = $derived(
 		current
 			? t(stateKey(current), {
-					time: formatDate(current.expires_at, { year: undefined, month: undefined, day: undefined }),
+					time: formatTime(current.expires_at),
 					computer,
 					name: computer
 				})

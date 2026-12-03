@@ -15,7 +15,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatTime } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -48,7 +48,7 @@
 			: tf(
 					'auth.session_end_warning_body',
 					'Your session ends at {time}. Save your work now, then sign in again.',
-					{ time: formatDate(guard.ending, { year: undefined, month: undefined, day: undefined }) }
+					{ time: formatTime(guard.ending) }
 				)
 	);
 

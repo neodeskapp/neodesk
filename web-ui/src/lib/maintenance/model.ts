@@ -13,7 +13,7 @@ import type {
 	WindowBody,
 	WindowState
 } from '#lib/api/maintenance.ts';
-import { formatDate, formatDuration } from '#lib/i18n/format.ts';
+import { formatDateTime, formatDuration, formatTime } from '#lib/i18n/format.ts';
 import { i18n, pluralKey } from '#lib/i18n/i18n.svelte.ts';
 import type { Tone } from '#lib/util/display.ts';
 
@@ -51,8 +51,7 @@ export function stateKey(state: WindowState): string {
 /** Formats a time: in full, or only the time of day */
 export type Fmt = (ms: number, timeOnly?: boolean) => string;
 
-export const fmtTime: Fmt = (ms, timeOnly) =>
-	formatDate(ms, timeOnly ? { year: undefined, month: undefined, day: undefined } : {});
+export const fmtTime: Fmt = (ms, timeOnly) => (timeOnly ? formatTime(ms) : formatDateTime(ms));
 
 function sameDay(a: number, b: number): boolean {
 	return new Date(a).toDateString() === new Date(b).toDateString();

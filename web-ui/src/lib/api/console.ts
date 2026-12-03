@@ -61,7 +61,11 @@ export const Bootstrap = v.object({
 		/** First and last name, else the username (older servers send none) */
 		displayName: v.optional(v.string()),
 		/** A custom role's name in the console (older servers and built-in roles send none) */
-		roleLabel: v.optional(v.string())
+		roleLabel: v.optional(v.string()),
+		/** How the person reads dates and numbers: IANA zone ('' for the browser's), Formats, Clock */
+		time_zone: v.optional(v.string()),
+		formats: v.optional(v.string()),
+		clock: v.optional(v.string())
 	}),
 	permissions: v.array(v.string()),
 	/* Older servers send none */
@@ -101,6 +105,8 @@ export const Bootstrap = v.object({
 	appVersion: v.string(),
 	/** The server's time zone (SERVER_TIMEZONE): schedules, backups and reports count their days in it */
 	server_time_zone: v.string(),
+	/** The Formats locales Your account › Preferences offers (humanize/locales.json) */
+	formats_locales: v.optional(v.array(v.string())),
 	/* Only while an admin views the console as this account (Sign in as) */
 	impersonation: v.optional(
 		v.nullable(

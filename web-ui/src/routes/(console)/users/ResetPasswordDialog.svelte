@@ -19,7 +19,7 @@
 		setTemporaryPassword,
 		type ConsoleUser
 	} from '#lib/api/users.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDateTime } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import PasswordField from '#lib/people/PasswordField.svelte';
 	import { passwordProblem, providerOf } from '#lib/people/users.ts';
@@ -84,7 +84,7 @@
 					expires_at
 						? t('users.reset_link_sent_until', {
 								username: user.username,
-								date: formatDate(expires_at, {}, '')
+								date: formatDateTime(expires_at, { empty: '' })
 							})
 						: t('users.reset_link_sent_named', { username: user.username })
 				);
@@ -172,7 +172,7 @@
 					tone="info"
 					message={t('users.reset_pending', {
 						username: user.username,
-						date: formatDate(pendingUntil, {}, '')
+						date: formatDateTime(pendingUntil, { empty: '' })
 					})}
 				/>
 				<div>

@@ -28,7 +28,7 @@
 		type OnboardStatus
 	} from '#lib/api/onboard.ts';
 	import { approveNewKey } from '#lib/devices/actions.svelte.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDateTime } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
@@ -206,14 +206,14 @@
 	});
 	const waitingLine = $derived.by(() => {
 		if (!made || detail?.devices.length) return '';
-		const date = formatDate(made.invite.expires_at);
+		const date = formatDateTime(made.invite.expires_at);
 		return made.invite.name
 			? t('onboard.guide.waiting_named', { name: made.invite.name, date })
 			: t('onboard.guide.waiting', { date });
 	});
 	const resultText = $derived.by(() => {
 		if (!made) return '';
-		const date = formatDate(made.invite.expires_at);
+		const date = formatDateTime(made.invite.expires_at);
 		if (made.invite.max_uses === 1) return t('onboard.invite.result_once', { date });
 		if (made.invite.max_uses >= UNLIMITED_USES) return t('onboard.invite.result_unlimited', { date });
 		return t('onboard.invite.result_many', { count: made.invite.max_uses, date });
@@ -331,7 +331,7 @@
 							title={inv.name || inv.email || t('onboard.invite.unnamed')}
 							sub={[
 								inv.folder_name,
-								t('onboard.invite.until', { date: formatDate(inv.expires_at) }),
+								t('onboard.invite.until', { date: formatDateTime(inv.expires_at) }),
 								usesLine(inv)
 							]
 								.filter(Boolean)

@@ -198,11 +198,7 @@
 	]);
 </script>
 
-{#snippet timeCell(e: AuditEntry)}<Time
-		value={e.time}
-		relative={false}
-		format={{ second: '2-digit' }}
-	/>{/snippet}
+{#snippet timeCell(e: AuditEntry)}<Time value={e.time} relative={false} seconds />{/snippet}
 {#snippet whoCell(e: AuditEntry)}<User user={person(e)} avatar />{/snippet}
 {#snippet actionCell(e: AuditEntry)}{#if e.label}<Tag label={e.label} />{/if}{/snippet}
 {#snippet deviceCell(e: AuditEntry)}<ValueCopy value={e.device} />{/snippet}

@@ -10,6 +10,7 @@ import * as v from 'valibot';
 import { Bootstrap, saveLanguage, type NavSection, type PanelAccess } from '#lib/api/console.ts';
 import { ApiError, clientMessages, setCsrfToken, setViewingAs } from '#lib/api/client.ts';
 import { setStrings, savedLanguage, switchLanguage } from '#lib/i18n/i18n.svelte.ts';
+import { setFormatPrefs } from '#lib/i18n/prefs.svelte.ts';
 import { applyAccountA11y, leaveAccountA11y } from '#lib/shell/a11y.svelte.ts';
 import { PREF, writePref } from '#lib/util/storage.ts';
 
@@ -125,6 +126,13 @@ export function applyBootstrap(boot: Bootstrap): void {
 	session.appName = boot.branding.appName;
 	session.appVersion = boot.appVersion;
 	session.serverTimeZone = boot.server_time_zone;
+	setFormatPrefs({
+		formats: boot.user.formats,
+		clock: boot.user.clock,
+		timeZone: boot.user.time_zone,
+		serverTimeZone: boot.server_time_zone,
+		offered: boot.formats_locales
+	});
 	session.emergencyMode = boot.emergencyMode;
 	session.impersonation = boot.impersonation ?? null;
 	setViewingAs(!!session.impersonation);

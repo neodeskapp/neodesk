@@ -12,7 +12,7 @@
 
 import { tick } from 'svelte';
 import { sessionChat, type SessionBridge } from '#lib/chat/session-bridge.ts';
-import { formatBytes, formatDate } from '#lib/i18n/format.ts';
+import { formatBytes, formatDateTime } from '#lib/i18n/format.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 import { toast } from '#lib/ui/toasts.svelte.ts';
 import { confirm } from '#lib/ui/dialogs.svelte.ts';
@@ -1611,7 +1611,7 @@ export class Viewer {
 			name: s.label,
 			transport: this.transport,
 			lastError: s.lastError,
-			formatTime: (d) => formatDate(d, { second: '2-digit' })
+			formatTime: (d) => formatDateTime(d, { seconds: true })
 		});
 	}
 

@@ -8,7 +8,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { getGuestInfo, type GuestDevice, type GuestInfo } from '#lib/api/remote.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDateTime } from '#lib/i18n/format.ts';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { guestTokenFromSearch } from '#lib/remote/access.ts';
@@ -28,7 +28,7 @@
 		const at = ok?.guest.expires_at;
 		if (!at) return '';
 		const d = new Date(at);
-		return Number.isNaN(d.getTime()) ? at : formatDate(d, { dateStyle: 'medium', timeStyle: 'short' });
+		return Number.isNaN(d.getTime()) ? at : formatDateTime(d);
 	});
 
 	const name = (d: GuestDevice) => d.display_name || d.hostname || d.id;

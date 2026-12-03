@@ -10,13 +10,9 @@ import {
 	filterContracts,
 	filterPackages,
 	formatMinutes,
-	formatMoney,
-	formatMonth,
 	mergeEnded,
 	minutesFromAmount,
-	moneyInput,
 	newContractBody,
-	parseMoney,
 	rateValid,
 	opensSettings,
 	roundingChoice,
@@ -25,11 +21,16 @@ import {
 	serverMonth,
 	thisMonth,
 	usageRows,
-	type AssignValues,
-	VALIDITY_DAY
+	type AssignValues
 } from '../../../src/lib/serverarea/billing.ts';
-import { formatDate } from '../../../src/lib/i18n/format.ts';
-import { i18n } from '../../../src/lib/i18n/i18n.svelte.ts';
+import {
+	formatDate,
+	formatMoney,
+	formatMonth,
+	moneyInput,
+	parseMoney
+} from '../../../src/lib/i18n/format.ts';
+import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
 import { CURRENCY_CODES, MINOR_DIGITS } from '../../../src/lib/serverarea/currencies.ts';
 
 const contract = (over: Partial<Contract> = {}): Contract => ({
@@ -52,7 +53,7 @@ const contract = (over: Partial<Contract> = {}): Contract => ({
 
 describe('money in minor units', () => {
 	afterEach(() => {
-		i18n.lang = 'en';
+		setFormatPrefs({ formats: 'en-US' });
 	});
 	const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ');
 	test("amounts take the currency's minor digits from the ISO 4217 table", () => {
@@ -63,22 +64,22 @@ describe('money in minor units', () => {
 		expect(CURRENCY_CODES).not.toContain('XAU');
 	});
 	test("formatMoney shows minor units in the reader's format", () => {
-		i18n.lang = 'en';
+		setFormatPrefs({ formats: 'en-US' });
 		expect(formatMoney(123450, 'EUR')).toBe('€1,234.50');
 		expect(formatMoney(1235, 'JPY')).toBe('¥1,235');
 		expect(plain(formatMoney(1234, 'BHD'))).toBe('BHD 1.234');
 		expect(formatMoney(5, 'EUR')).toBe('€0.05');
 		expect(formatMoney(null, 'EUR')).toBe('€0.00');
-		i18n.lang = 'de';
+		setFormatPrefs({ formats: 'de-DE' });
 		expect(plain(formatMoney(123450, 'EUR'))).toBe('1.234,50 €');
 		expect(plain(formatMoney(1235, 'JPY'))).toBe('1.235 ¥');
 	});
 	test("a code Intl refuses shows the number with the table's digits", () => {
-		i18n.lang = 'en';
+		setFormatPrefs({ formats: 'en-US' });
 		expect(formatMoney(150, 'NOT-A-CODE')).toBe('1.50 NOT-A-CODE');
 	});
 	test("parseMoney reads the reader's format into minor units", () => {
-		i18n.lang = 'en';
+		setFormatPrefs({ formats: 'en-US' });
 		expect(parseMoney('1,234.50', 'EUR')).toBe(123450);
 		expect(parseMoney('12.5', 'EUR')).toBe(1250);
 		expect(parseMoney('12', 'EUR')).toBe(1200);
@@ -96,7 +97,7 @@ describe('money in minor units', () => {
 		expect(parseMoney('', 'EUR')).toBeNull();
 		// A comma that can't be grouping is the decimal sign
 		expect(parseMoney('12,50', 'EUR')).toBe(1250);
-		i18n.lang = 'de';
+		setFormatPrefs({ formats: 'de-DE' });
 		expect(parseMoney('1.234,50', 'EUR')).toBe(123450);
 		expect(parseMoney('12,5', 'EUR')).toBe(1250);
 		expect(parseMoney('12.50', 'EUR')).toBe(1250);
@@ -104,11 +105,11 @@ describe('money in minor units', () => {
 		expect(parseMoney('12,505', 'EUR')).toBeNull();
 	});
 	test('moneyInput gives the field its text back', () => {
-		i18n.lang = 'en';
+		setFormatPrefs({ formats: 'en-US' });
 		expect(moneyInput(123450, 'EUR')).toBe('1234.50');
 		expect(moneyInput(1235, 'JPY')).toBe('1235');
 		expect(moneyInput(null, 'EUR')).toBe('');
-		i18n.lang = 'de';
+		setFormatPrefs({ formats: 'de-DE' });
 		expect(moneyInput(123450, 'EUR')).toBe('1234,50');
 		expect(parseMoney(moneyInput(123450, 'EUR'), 'EUR')).toBe(123450);
 		expect(rateValid('', 'EUR')).toBe(true);
@@ -134,14 +135,14 @@ describe('billing URL', () => {
 
 describe('values', () => {
 	test('minutes as hours and minutes', () => {
-		expect(formatMinutes(260)).toMatch(/4\s?h 20\s?m/);
-		expect(formatMinutes(1680)).toMatch(/^28\s?h$/);
-		expect(formatMinutes(0)).toMatch(/^0\s?m/);
-		expect(formatMinutes(null)).toMatch(/^0\s?m/);
+		expect(formatMinutes(260)).toBe('4 hr 20 min');
+		expect(formatMinutes(1680)).toBe('28 hr');
+		expect(formatMinutes(0)).toBe('0 min');
+		expect(formatMinutes(null)).toBe('0 min');
 	});
 	test('months', () => {
-		expect(formatMonth('2026-11', 'en-US')).toBe('November 2026');
-		expect(formatMonth('garbage', 'en-US')).toBe('garbage');
+		expect(formatMonth('2026-11')).toBe('November 2026');
+		expect(formatMonth('garbage')).toBe('-');
 		expect(thisMonth(new Date(2026, 0, 5))).toBe('2026-01');
 	});
 	test('an end on the start day', () => {
@@ -320,16 +321,14 @@ describe('sessions', () => {
 });
 
 describe('validity dates', () => {
-	const tz = process.env.TZ;
-	afterEach(() => {
-		process.env.TZ = tz;
-	});
+	afterEach(() => setFormatPrefs({ timeZone: '' }));
 
 	test('an assignment from 1 to 30 Nov reads so east and west of UTC', () => {
+		// The list shows them as <Time kind="date" timeZone="UTC" label={false}>
 		for (const zone of ['Europe/Berlin', 'America/New_York']) {
-			process.env.TZ = zone;
-			expect(formatDate('2026-11-01T00:00:00Z', VALIDITY_DAY)).toBe('Nov 1, 2026');
-			expect(formatDate('2026-11-30T23:59:59Z', VALIDITY_DAY)).toBe('Nov 30, 2026');
+			setFormatPrefs({ timeZone: zone });
+			expect(formatDate('2026-11-01T00:00:00Z', { timeZone: 'UTC', label: false })).toBe('Nov 1, 2026');
+			expect(formatDate('2026-11-30T23:59:59Z', { timeZone: 'UTC', label: false })).toBe('Nov 30, 2026');
 		}
 	});
 });

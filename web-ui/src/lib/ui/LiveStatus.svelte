@@ -10,7 +10,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatTime } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { liveUpdates, refreshNow } from '#lib/state/live-updates.svelte.ts';
 	import { announce } from './announce.svelte.ts';
@@ -31,24 +31,16 @@
 		return () => untrack(() => liveUpdates.lines--);
 	});
 
-	const TIME: Intl.DateTimeFormatOptions = {
-		year: undefined,
-		month: undefined,
-		day: undefined,
-		hour: 'numeric',
-		minute: '2-digit',
-		second: '2-digit'
-	};
 	const updated = $derived(
 		liveUpdates.lastUpdated === null
 			? ''
-			: t('live.last_updated', { time: formatDate(liveUpdates.lastUpdated, TIME) })
+			: t('live.last_updated', { time: formatTime(liveUpdates.lastUpdated, { seconds: true }) })
 	);
 
 	async function refresh() {
 		await refreshNow();
 		const at = liveUpdates.lastUpdated;
-		if (at !== null) announce(t('live.last_updated', { time: formatDate(at, TIME) }));
+		if (at !== null) announce(t('live.last_updated', { time: formatTime(at, { seconds: true }) }));
 	}
 </script>
 

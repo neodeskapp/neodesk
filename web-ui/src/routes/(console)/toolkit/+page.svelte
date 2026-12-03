@@ -13,7 +13,7 @@
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import * as tk from '#lib/api/toolkit.ts';
-	import { formatBytes, formatDate, formatNumber } from '#lib/i18n/format.ts';
+	import { formatBytes, formatDateTime, formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { can, sectionWritable } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -882,8 +882,8 @@
 												<Status
 													tone={d.expiry.expired ? 'error' : 'ok'}
 													label={d.expiry.expired
-														? t('toolkit.expired_on', { date: formatDate(d.expiry.date) })
-														: t('toolkit.valid_until', { date: formatDate(d.expiry.date) })}
+														? t('toolkit.expired_on', { date: formatDateTime(d.expiry.date) })
+														: t('toolkit.valid_until', { date: formatDateTime(d.expiry.date) })}
 												/>
 											</dd>
 										</dl>

@@ -34,7 +34,7 @@
 		taskType,
 		withoutTaskFor
 	} from '#lib/canvas/fleet.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDateTime } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -233,7 +233,7 @@
 
 {#snippet scheduleCell(x: Task)}{@const s = taskSchedule(x)}{#if s.kind === 'cron'}{t('fleet.schedule_cron')}:
 		<span class="mono">{s.value}</span>{:else if s.kind === 'once'}{s.date
-			? formatDate(s.date)
+			? formatDateTime(s.date)
 			: s.value || t('fleet.schedule_once')}{:else}{t('fleet.schedule_immediate')}{/if}{/snippet}
 
 {#snippet statusCell(x: Task)}{@const st = x.status || 'pending'}{@const key = statusKey(st)}<Status

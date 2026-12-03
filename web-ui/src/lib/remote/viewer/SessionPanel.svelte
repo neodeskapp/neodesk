@@ -17,7 +17,8 @@
 	import { onMount, tick } from 'svelte';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
-	import { formatMinutes, formatMoney } from '#lib/serverarea/billing.ts';
+	import { formatMoney } from '#lib/i18n/format.ts';
+	import { formatMinutes } from '#lib/serverarea/billing.ts';
 	import { showDetails, stepRows, type View } from '#lib/remote/states.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
