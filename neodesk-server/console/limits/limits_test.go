@@ -816,6 +816,12 @@ func TestClientAPIPathList(t *testing.T) {
 		{"POST", "/api/peer-key/abc", 405},
 		{"GET", "/api/peer-key/" + strings.Repeat("a", 33), 404},
 		{"GET", "/api/strategies/01234567-89AB-cdef-0123-456789abcdef/status", 200},
+		// a device's assign route takes a POST with the device's ID or GUID
+		{"POST", "/api/devices/123456789/assign", 200},
+		{"POST", "/api/devices/01234567-89ab-cdef-0123-456789abcdef/assign", 200},
+		{"GET", "/api/devices/123456789/assign", 405},
+		{"POST", "/api/devices/" + strings.Repeat("1", 37) + "/assign", 404},
+		{"POST", "/api/devices/12.34/assign", 404},
 		// the files installed Companions update from
 		{"GET", "/api/companion-update/generic/companion-v0.0.15/manifest.json", 200},
 		{"GET", "/api/companion-update/embedded/AbC123_x/neodesk-companion-0123456789ab-windows-x64.zip", 200},

@@ -100,9 +100,18 @@ var wanPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`^/api/peer-key/[a-zA-Z0-9_-]{1,32}$`),
 	regexp.MustCompile(`(?i)^/api/strategies/[0-9a-f-]{36}$`),
 	regexp.MustCompile(`(?i)^/api/strategies/[0-9a-f-]{36}/status$`),
-	regexp.MustCompile(`(?i)^/api/devices/[0-9a-f-]{36}/assign$`),
 	// the files installed Companions update from (companionupdates)
 	regexp.MustCompile(`^/api/companion-update/(generic|embedded)/[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}/[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$`),
+}
+
+// wanWritePatterns are the paths with a parameter that take a write, with
+// the method each takes: the app's --assign and RustDesk Pro scripts post
+// to a device's assign route with its ID or its GUID.
+var wanWritePatterns = []struct {
+	pattern *regexp.Regexp
+	method  string
+}{
+	{regexp.MustCompile(`^/api/devices/[A-Za-z0-9_-]{1,36}/assign$`), http.MethodPost},
 }
 
 // wanAddressBookPatterns are the paths of the address book API that name
@@ -554,6 +563,14 @@ func wanPathStatus(p, method string) int {
 				return http.StatusMethodNotAllowed
 			}
 			return 0
+		}
+		for _, write := range wanWritePatterns {
+			if write.pattern.MatchString(p) {
+				if method != write.method && method != http.MethodOptions {
+					return http.StatusMethodNotAllowed
+				}
+				return 0
+			}
 		}
 		for _, pattern := range wanPatterns {
 			if pattern.MatchString(p) {

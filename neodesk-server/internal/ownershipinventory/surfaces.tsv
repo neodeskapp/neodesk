@@ -72,6 +72,7 @@ client-http	POST /api/audit/file	console/routes/rustdeskapi/routes.go	history
 client-http	POST /api/billing/activity	console/routes/rustdeskapi/routes.go	tenant-resource
 client-http	POST /api/device-group	console/routes/rustdeskapi/routes.go	device
 client-http	POST /api/device-password/answer	console/routes/rustdeskapi/routes.go	device
+client-http	POST /api/devices/{guid}/assign	console/routes/rustdeskapi/routes.go	device
 client-http	POST /api/group/get	console/routes/rustdeskapi/routes.go	device
 client-http	POST /api/heartbeat	console/routes/rustdeskapi/routes.go	device
 client-http	POST /api/login	console/routes/rustdeskapi/routes.go	identity
@@ -149,6 +150,7 @@ console-early	POST /api/billing/activity	console/routes/rustdeskapi/routes.go	te
 console-early	POST /api/chat/device/files	console/routes/chat/routes.go	tenant-resource
 console-early	POST /api/device-group	console/routes/rustdeskapi/routes.go	device
 console-early	POST /api/device-password/answer	console/routes/rustdeskapi/routes.go	device
+console-early	POST /api/devices/{guid}/assign	console/routes/rustdeskapi/routes.go	device
 console-early	POST /api/group/get	console/routes/rustdeskapi/routes.go	device
 console-early	POST /api/heartbeat	console/routes/rustdeskapi/routes.go	device
 console-early	POST /api/login	console/routes/rustdeskapi/routes.go	identity

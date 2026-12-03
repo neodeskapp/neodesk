@@ -313,8 +313,11 @@ func TestConsoleLimitersAgainstNode(t *testing.T) {
 // reads the media type of a POST in any letter case, and application/json
 // elsewhere in the header counts for nothing (BUGS M7); the sign-in poll
 // counts against a limiter of its own, so its RateLimit headers differ.
+// A device's assign route takes a POST, which the apps send, and no GET.
 var intendedWAN = map[string]int{
 	"wan-35":  http.StatusOK,                   // GET /api/oidc/auth-query
+	"wan-280": http.StatusMethodNotAllowed,     // GET /api/devices/{guid}/assign
+	"wan-281": http.StatusOK,                   // POST /api/devices/{guid}/assign
 	"wan-412": http.StatusOK,                   // APPLICATION/JSON
 	"wan-414": http.StatusUnsupportedMediaType, // text/plain; x=application/json
 	"wan-416": http.StatusUnsupportedMediaType, // application/jsonx

@@ -79101,7 +79101,7 @@
    "post": {
     "operationId": "serverPostDevicesGuidAssign",
     "summary": "Give a device a strategy or a note, for RustDesk Pro scripts",
-    "description": "Super admins and global admins only. type strategy_name assigns the strategy named in value (by name or GUID; empty takes the device's strategy away); type note sets the note, cut to 1024 characters.",
+    "description": "Super admins and global admins only. type strategy_name assigns the strategy named in value (by name or GUID; empty takes the device's strategy away); type note sets the note, cut to 1024 characters. The client API port (21121) answers it the same way in both modes of RUSTDESK_API_PROXY; the app's --assign posts here with the device's ID.",
     "tags": [
      "server devices"
     ],
