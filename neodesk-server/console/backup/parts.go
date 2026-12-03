@@ -6,7 +6,7 @@ import "os"
 const (
 	PartDatabase        = "database"         // console/data.json: every table
 	PartServerData      = "server_data"      // goserver/data.json: what the API server says
-	PartDatabaseFile    = "database_file"    // the SQLite file, as the console's and the server's
+	PartDatabaseFile    = "database_file"    // the SQLite file the console and the server share, once
 	PartEnv             = "env"              // the console's .env
 	PartSessionSecret   = "session_secret"   // DATA_DIR/.session_secret
 	PartServerKeys      = "server_keys"      // the key pair and the API key
@@ -86,7 +86,6 @@ func (s *Service) plan(p paths) []planEntry {
 	entries := []planEntry{
 		{part: PartEnv, name: "console/.env", path: env},
 		{part: PartSessionSecret, name: "console/.session_secret", path: p.sessionSecret},
-		{part: PartDatabaseFile, name: "console/auth.db", path: p.consoleDB},
 		{part: PartUploads, name: uploadsPrefix, path: p.uploadsDir, folder: true},
 		{part: PartChatFiles, name: chatFilesPrefix, path: p.chatFilesDir, folder: true},
 		{part: PartAttachments, name: attachmentsPrefix, path: p.attachmentsDir, folder: true},

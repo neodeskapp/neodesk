@@ -155,7 +155,7 @@
         "secret": false
        },
        {
-        "files": 2,
+        "files": 1,
         "id": "database_file",
         "included": true,
         "secret": true

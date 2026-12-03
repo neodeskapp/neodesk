@@ -16,8 +16,8 @@ import (
 )
 
 // BK6: the SQLite file in a full backup is one consistent copy with what
-// the WAL still holds, and the console's and the server's entry are that
-// same copy.
+// the WAL still holds. The console and the server share the file, so the
+// archive holds it once, as the server's database (#624).
 func TestFullBackupCopiesTheWAL(t *testing.T) {
 	ctx := context.Background()
 	in := newInstall(t, "sqlite")
@@ -35,9 +35,20 @@ func TestFullBackupCopiesTheWAL(t *testing.T) {
 		t.Fatal(err)
 	}
 	server, ok := files.Get("goserver/db_v2.sqlite3")
-	console, ok2 := files.Get("console/auth.db")
-	if !ok || !ok2 || !bytes.Equal(server, console) {
-		t.Fatalf("database entries: %v %v, the same bytes: %v", ok, ok2, bytes.Equal(server, console))
+	if !ok {
+		t.Fatal("the archive has no goserver/db_v2.sqlite3")
+	}
+	if _, twice := files.Get("console/auth.db"); twice {
+		t.Error("the archive holds the database file a second time as console/auth.db")
+	}
+	copies := 0
+	for _, name := range files.Names() {
+		if data, _ := files.Get(name); bytes.Equal(data, server) {
+			copies++
+		}
+	}
+	if copies != 1 {
+		t.Errorf("the archive holds the database file %d times", copies)
 	}
 	copyPath := filepath.Join(t.TempDir(), "copy.sqlite3")
 	if err := os.WriteFile(copyPath, server, 0o600); err != nil {
@@ -404,4 +415,43 @@ func TestRestoreFollowsTheServersDatabase(t *testing.T) {
 			t.Error("a file next to the stale one")
 		}
 	})
+}
+
+// #624: archives made before the database file went in once hold it as
+// console/auth.db too. Their restore takes goserver/db_v2.sqlite3, as
+// before, and says nothing about the other copy.
+func TestRestoreOfAnArchiveWithTheFileTwice(t *testing.T) {
+	ctx := context.Background()
+	src := newInstall(t, "sqlite")
+	mustExec(t, src.db, `INSERT INTO folders (name) VALUES ('from the archive')`)
+	archive, _, err := src.service(t, "x").CreateFullBackup(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := ExtractTarGz(olderArchive(t, archive), Limits{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fromArchive, _ := files.Get("goserver/db_v2.sqlite3")
+	var entries []Entry
+	for _, name := range files.Names() {
+		data, _ := files.Get(name)
+		entries = append(entries, Entry{Name: name, Data: data, Mode: 0o600})
+		if name == "console/.session_secret" {
+			entries = append(entries, Entry{Name: "console/auth.db", Data: fromArchive, Mode: 0o600})
+		}
+	}
+	twice, err := CreateTarGz(entries, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	dst := newInstall(t, "sqlite")
+	res, err := dst.service(t, "x").RestoreFullBackup(ctx, twice, RestoreOptions{Database: true, GoDB: true, Secrets: true})
+	if err != nil || len(res.Warnings) != 0 || !slices.Contains(res.Restored, "goserver-db") {
+		t.Fatalf("restore: %+v %v", res, err)
+	}
+	if data, err := os.ReadFile(dst.dbPath + RestoredSuffix); err != nil || !bytes.Equal(data, fromArchive) {
+		t.Fatalf("the file for the start: %d bytes %v", len(data), err)
+	}
 }

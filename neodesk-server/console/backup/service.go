@@ -353,7 +353,6 @@ type Manifest struct {
 //	goserver/data.json               devices, blocklist, the last 500 audit events and the health of the API server
 //	console/.env                     the console's .env, none on Docker
 //	console/.session_secret          DATA_DIR/.session_secret
-//	console/auth.db                  a copy of the SQLite file (DB_PATH), on SQLite only
 //	console/uploads/...              every file below DATA_DIR/uploads
 //	console/chat-files/...           the chat files and their .links
 //	console/attachments/...          the ticket attachments
@@ -364,7 +363,7 @@ type Manifest struct {
 //	console/tls/ca.pem               its CA (SSL_CA_PATH)
 //	goserver/id_ed25519(.pub)        the server's key pair
 //	goserver/.api_key                the API key
-//	goserver/db_v2.sqlite3           the same copy as the server's database
+//	goserver/db_v2.sqlite3           a copy of the SQLite file (DB_PATH) the console and the server share, on SQLite only
 //	goserver/mesh_agent_server.pem   the mesh agent certificate
 //	goserver/node_control.crt/.key   the certificate relay nodes pin
 //	README.txt                       how to restore by hand
@@ -393,8 +392,10 @@ func (s *Service) CreateFullBackup(ctx context.Context) ([]byte, string, error) 
 		present = append(present, "goserver/data.json")
 	}
 
-	// sqliteCopy is the open SQLite file (DB_PATH) on SQLite, copied once
-	// for both its entries; nil when the copy failed, which leaves both out.
+	// sqliteCopy is the open SQLite file (DB_PATH) on SQLite, one
+	// consistent copy for its entry; nil when the copy failed, which leaves
+	// it out. Older archives hold it a second time as console/auth.db,
+	// which no restore reads.
 	var sqliteCopy []byte
 	if p.consoleDB != "" {
 		sqliteCopy, _ = copySQLite(ctx, s.o.Store)
@@ -531,7 +532,6 @@ func recoveryReadme(m Manifest) string {
 		"and copy each part back:",
 		"     console/.env            -> the console's .env (none on Docker)",
 		"     console/.session_secret -> <dataDir>/.session_secret",
-		"     console/auth.db         -> <dataDir>/auth.db   (SQLite only)",
 		"     console/uploads/*       -> <dataDir>/uploads/",
 		"     console/chat-files/*    -> <consoleDir>/data/chat-files/",
 		"     console/attachments/*   -> <consoleDir>/data/attachments/",

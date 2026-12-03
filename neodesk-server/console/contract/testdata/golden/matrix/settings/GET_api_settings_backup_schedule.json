@@ -214,7 +214,6 @@
         "components": [
          "console/data.json",
          "goserver/data.json",
-         "console/auth.db",
          "goserver/id_ed25519",
          "goserver/id_ed25519.pub",
          "goserver/.api_key",
