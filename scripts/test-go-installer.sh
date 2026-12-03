@@ -1599,6 +1599,36 @@ test_installer_names_the_version_it_installs() (
     rm -rf "$TEST_DIR" "${STAGED_SERVER_DIR:-}"
 )
 
+# #753: a PostgreSQL address is asked for without its password, and the
+# password with hidden input, put in URL-encoded; it never shows in the
+# output. An address typed with its password, or without a user, stays.
+test_postgres_password_is_not_shown() (
+    load
+    local out
+    out=$(printf 'postgres://nd@db.example.org:5432/desk?sslmode=disable\nP@ss w:rd/1\n' | read_postgres_address "URI: " 2> "$TEST_DIR/screen")
+    [ "$out" = 'postgres://nd:P%40ss%20w%3Ard%2F1@db.example.org:5432/desk?sslmode=disable' ] || fail "the address with the password: $out"
+    if grep -q 'P@ss' "$TEST_DIR/screen"; then fail "the password shows: $(cat "$TEST_DIR/screen")"; fi
+    out=$(printf 'postgresql://nd:Given@db:5432/desk\n' | read_postgres_address "URI: " 2> "$TEST_DIR/screen")
+    [ "$out" = postgresql://nd:Given@db:5432/desk ] || fail "an address with its password: $out"
+    [ "$(printf 'postgresql://nd:Given@db:5432/desk\nnot-read\n' | { read_postgres_address "URI: " >/dev/null 2>&1; cat; })" = not-read ] || fail "a password was asked for an address that has one"
+    out=$(printf 'postgres://db:5432/desk\n' | read_postgres_address "URI: " 2>/dev/null)
+    [ "$out" = postgres://db:5432/desk ] || fail "an address without a user: $out"
+    out=$(printf 'postgres://nd@db/desk\n\n' | read_postgres_address "URI: " 2>/dev/null)
+    [ "$out" = postgres://nd@db/desk ] || fail "an empty password: $out"
+    out=$(add_postgres_password /var/lib/neodesk/x.sqlite3 < /dev/null)
+    [ "$out" = /var/lib/neodesk/x.sqlite3 ] || fail "a file path: $out"
+    # The install's question for an existing database
+    AUTO_MODE=false
+    USE_POSTGRESQL=false
+    POSTGRESQL_URI=""
+    menu_choose() { MENU_CHOICE=2; }
+    printf 'postgres://nd@db.example.org/desk\nSecret-1\n' > "$TEST_DIR/in"
+    choose_database_type > "$TEST_DIR/screen" 2>&1 < "$TEST_DIR/in"
+    [ "$POSTGRESQL_URI" = postgres://nd:Secret-1@db.example.org/desk ] || fail "the install's question took: $POSTGRESQL_URI"
+    if grep -q 'Secret-1' "$TEST_DIR/screen"; then fail "the install's question shows the password: $(cat "$TEST_DIR/screen")"; fi
+    rm -rf "$TEST_DIR"
+)
+
 # LINUX-NATIVE-6: the PostgreSQL question offers this machine or an
 # existing database by URI; a URI skips setting PostgreSQL up here, and a
 # database host elsewhere without a URI stops instead of making the
@@ -2249,6 +2279,7 @@ test_reinstall_keeps_the_relay_address
 test_binary_file_is_checked
 test_installer_names_the_version_it_installs
 test_postgresql_question
+test_postgres_password_is_not_shown
 test_uninstall_says_what_stays
 test_purge_handles_backups_and_the_database
 test_update_without_a_new_release_changes_nothing

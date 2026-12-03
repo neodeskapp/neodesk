@@ -5494,6 +5494,34 @@ function Get-MigrateBin {
 # "-overwrite" when the file (or a -wal, -shm or -journal of one) exists
 # and the user agreed, to "" when there is nothing to replace, and returns
 # $false when the user declined. A postgres:// destination needs nothing.
+# A postgres:// address that names a user but no password gets the
+# password, asked for with hidden input and put in URL-encoded; an empty
+# answer leaves it without one (trust sign-in). An address that has a
+# password, names no user, or is no postgres:// address stays.
+function Add-PostgresPassword {
+    param([string]$Address)
+    if ($Address -notmatch '^(postgres(?:ql)?://)([^@/?#]+)@(.+)$') { return $Address }
+    $scheme = $Matches[1]
+    $user = $Matches[2]
+    $rest = $Matches[3]
+    if ($user.Contains(':')) { return $Address }
+    $secure = Read-Host "Password of the PostgreSQL user $user (not shown)" -AsSecureString
+    if (-not $secure -or $secure.Length -eq 0) { return $Address }
+    $bstr = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+    try { $plain = [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) }
+    finally { [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+    return "$scheme${user}:$([uri]::EscapeDataString($plain))@$rest"
+}
+
+# A postgres:// address asked for without its password, which
+# Add-PostgresPassword then asks for hidden, so the password never shows
+# on the screen. "" when nothing was typed.
+function Read-PostgresAddress {
+    $address = Read-Host "PostgreSQL connection URI without the password (postgres://user@host:5432/dbname)"
+    if ([string]::IsNullOrEmpty($address)) { return "" }
+    return (Add-PostgresPassword -Address $address)
+}
+
 function Confirm-MigrateOverwrite {
     param([string]$Destination)
     $script:MIGRATE_OVERWRITE = ""
@@ -5547,7 +5575,7 @@ function Do-MigrateDatabase {
                 return
             }
 
-            $dstDb = Read-Host "Destination (SQLite path or postgres:// URI) [new file next to source]"
+            $dstDb = Add-PostgresPassword -Address (Read-Host "Destination (SQLite path, or postgres:// URI without the password) [new file next to source]")
             if ([string]::IsNullOrEmpty($dstDb)) { $dstDb = Join-Path (Split-Path -Parent $srcDb) "neodesk.sqlite3" }
             if (-not (Confirm-MigrateOverwrite $dstDb)) {
                 Press-Enter
@@ -5584,7 +5612,7 @@ function Do-MigrateDatabase {
                 return
             }
 
-            $pgUri = Read-Host "PostgreSQL connection URI (postgres://user:pass@host:5432/dbname)"
+            $pgUri = Read-PostgresAddress
             if ([string]::IsNullOrEmpty($pgUri)) {
                 Print-Error "PostgreSQL URI is required"
                 Press-Enter
@@ -5621,7 +5649,7 @@ function Do-MigrateDatabase {
         "3" {
             # PostgreSQL -> SQLite
             Write-Host ""
-            $pgUri = Read-Host "PostgreSQL connection URI (postgres://user:pass@host:5432/dbname)"
+            $pgUri = Read-PostgresAddress
             if ([string]::IsNullOrEmpty($pgUri)) {
                 Print-Error "PostgreSQL URI is required"
                 Press-Enter
