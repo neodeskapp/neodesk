@@ -175,9 +175,9 @@ export function qualityReport(
 	return {
 		type: 'quality_report',
 		session_id: sessionId,
-		bandwidth_kb: Math.round(((now.bytes - prev.bytes) / 1024 / elapsed) * 10) / 10,
+		bandwidth_bps: Math.round(((now.bytes - prev.bytes) * 8) / elapsed),
 		latency_ms: lastFrameAt > 0 ? Math.max(0, now.time - lastFrameAt) : 0,
-		frame_loss: frames > 0 ? Math.round((dropped / (frames + dropped)) * 1000) / 1000 : 0,
+		frame_loss_percent: frames > 0 ? Math.round((dropped / (frames + dropped)) * 1000) / 10 : 0,
 		fps: Math.round(frames / elapsed)
 	};
 }

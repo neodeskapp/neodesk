@@ -47,7 +47,7 @@ func init() {
 			Name: "rule-create", Method: "POST", Path: "/api/automation/rules",
 			Body: map[string]any{
 				"name": "  CPU high ", "description": "CPU over 90 percent", "condition_type": "cpu_usage", "condition_op": "gte",
-				"condition_value": 90, "severity": "critical", "scope_device_id": "900100001", "cooldown_secs": 600,
+				"condition_value": 90, "severity": "critical", "scope_device_id": "900100001", "cooldown_seconds": 600,
 				"notify_emails": "ops@example.com", "enabled": false,
 			},
 			Capture: map[string]string{"rule": "rule.id"},
@@ -71,14 +71,14 @@ func init() {
 			Name: "rule-create-other-types", Method: "POST", Path: "/api/automation/rules",
 			Body: map[string]any{
 				"name": "Types", "description": 5, "condition_type": "disk_usage", "condition_op": "", "condition_value": "12.5",
-				"severity": "fatal", "scope_device_id": 7, "cooldown_secs": "900", "notify_emails": 0, "enabled": "false",
+				"severity": "fatal", "scope_device_id": 7, "cooldown_seconds": "900", "notify_emails": 0, "enabled": "false",
 			},
 			Capture: map[string]string{"third": "rule.id"},
 		},
 		contract.Case{Name: "rule-read-other-types", Path: "/api/automation/rules/{third}"},
 		contract.Case{
 			Name: "rule-create-value-not-a-number", Method: "POST", Path: "/api/automation/rules",
-			Body:    map[string]any{"name": "Text value", "condition_type": "memory_usage", "condition_value": "high", "cooldown_secs": 1.5, "enabled": 0},
+			Body:    map[string]any{"name": "Text value", "condition_type": "memory_usage", "condition_value": "high", "cooldown_seconds": 1.5, "enabled": 0},
 			Capture: map[string]string{"fourth": "rule.id"},
 		},
 		contract.Case{Name: "rule-read-value-not-a-number", Path: "/api/automation/rules/{fourth}"},
@@ -149,7 +149,7 @@ func init() {
 			Name: "rule-update", Method: "PATCH", Path: "/api/automation/rules/{rule}",
 			Body: map[string]any{
 				"name": "  CPU very high ", "description": "", "enabled": true, "condition_type": "memory_usage", "condition_op": "lt",
-				"condition_value": 12.5, "severity": "info", "scope_device_id": nil, "cooldown_secs": 60, "notify_emails": "a@example.com,b@example.com",
+				"condition_value": 12.5, "severity": "info", "scope_device_id": nil, "cooldown_seconds": 60, "notify_emails": "a@example.com,b@example.com",
 			},
 		},
 		contract.Case{Name: "rule-read-after-update", Path: "/api/automation/rules/{rule}"},
@@ -159,7 +159,7 @@ func init() {
 		},
 		contract.Case{
 			Name: "rule-update-enabled-by-truth", Method: "PATCH", Path: "/api/automation/rules/{second}",
-			Body: map[string]any{"enabled": "false", "severity": "anything goes", "cooldown_secs": "120", "condition_value": "7"},
+			Body: map[string]any{"enabled": "false", "severity": "anything goes", "cooldown_seconds": "120", "condition_value": "7"},
 		},
 		contract.Case{Name: "rule-read-enabled-by-truth", Path: "/api/automation/rules/{second}"},
 		contract.Case{

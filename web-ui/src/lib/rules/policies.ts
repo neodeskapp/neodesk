@@ -38,8 +38,8 @@ export type FieldKind =
 export const FIELDS: Readonly<Record<Section, Readonly<Record<string, FieldKind>>>> = {
 	connection: {
 		mode: { kind: 'choice', options: ['attended', 'unattended', 'ask_always'] },
-		max_session_duration: { kind: 'whole', min: 0, max: 1440 },
-		idle_lock_timeout: { kind: 'whole', min: 0, max: 120 },
+		max_session_duration_minutes: { kind: 'whole', min: 0, max: 1440 },
+		idle_lock_timeout_minutes: { kind: 'whole', min: 0, max: 120 },
 		wallpaper: { kind: 'choice', options: ['show', 'hide_during_session', 'hide_always'] }
 	},
 	features: {
@@ -92,7 +92,7 @@ export function kindOf(field: string): FieldKind | undefined {
 	return FIELDS[group]?.[name];
 }
 
-/** The element id of a setting's row: "pol-connection-max-session-duration" */
+/** The element id of a setting's row: "pol-connection-max-session-duration-minutes" */
 export function rowId(field: string): string {
 	return 'pol-' + field.replace(/[._]/g, '-');
 }

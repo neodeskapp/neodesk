@@ -284,7 +284,7 @@ export const PublicDownload = v.object({
 	arch: Text,
 	format: Text,
 	version: Text,
-	size: Num,
+	size_bytes: Num,
 	file: Text,
 	url: Text
 });

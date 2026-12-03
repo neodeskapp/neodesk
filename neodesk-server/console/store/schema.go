@@ -21,6 +21,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
+	"github.com/neodeskapp/neodesk/neodesk-server/storedjson"
 )
 
 // The console's tables, one file per table and database. schema.md lists
@@ -292,6 +293,9 @@ func sqliteSteps() []step {
 	s = append(s, createTable("device_field_presets"))
 	s = append(s, createTables("alert_rule_fields", "device_field_alerts")...)
 	s = append(s, createTable("companion_update_devices"))
+	s = append(s, unitNamesInStoredJSON()...)
+	s = append(s, unitNamesInSettings()...)
+	s = append(s, savedReportMemory())
 	return s
 }
 
@@ -386,6 +390,9 @@ func postgresSteps() []step {
 	s = append(s, createTable("device_field_presets"))
 	s = append(s, createTables("alert_rule_fields", "device_field_alerts")...)
 	s = append(s, createTable("companion_update_devices"))
+	s = append(s, unitNamesInStoredJSON()...)
+	s = append(s, unitNamesInSettings()...)
+	s = append(s, savedReportMemory())
 	return s
 }
 
@@ -1155,4 +1162,147 @@ func sliceUTF16(s string, n int) string {
 		return s
 	}
 	return string(utf16.Decode(units[:n]))
+}
+
+// savedReportUnits are the members of saved reports' payloads stored by
+// older versions without the unit of the formats standard, and their names
+// now; the average memory of an inventory report was megabytes and is
+// bytes.
+var savedReportUnits = map[string]storedjson.Change{
+	"total_active_secs": {Name: "total_active_seconds"},
+	"total_idle_secs":   {Name: "total_idle_seconds"},
+	"total_secs":        {Name: "total_seconds"},
+}
+
+// unitNamesInStoredJSON renames the members of savedReportUnits in the
+// saved reports, so the console reads only the names of now.
+func unitNamesInStoredJSON() []step {
+	return []step{{
+		name: "name the units in saved_reports.payload",
+		run: func(ctx context.Context, tx *Tx, m *migration) error {
+			n, err := renameSavedReports(ctx, tx, m, savedReportUnits)
+			if n > 0 {
+				m.note("Migration: named the units in %d rows of saved_reports", n)
+			}
+			return err
+		},
+	}}
+}
+
+// renameSavedReports renames members of every saved report's payload by
+// changes, the JSON parsed; it says how many reports changed.
+func renameSavedReports(ctx context.Context, tx *Tx, m *migration, changes map[string]storedjson.Change) (int, error) {
+	payload, set := "payload", "?"
+	if m.dialect == Postgres {
+		payload, set = "payload::text", "CAST(? AS jsonb)"
+	}
+	rows, err := tx.Query(ctx, "SELECT id, "+payload+" FROM saved_reports WHERE "+payload+" IS NOT NULL")
+	if err != nil {
+		return 0, err
+	}
+	type row struct {
+		id   int64
+		text string
+	}
+	var found []row
+	for rows.Next() {
+		var r row
+		var text sql.NullString
+		if err := rows.Scan(&r.id, &text); err != nil {
+			rows.Close()
+			return 0, err
+		}
+		r.text = text.String
+		found = append(found, r)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return 0, err
+	}
+	changed := 0
+	for _, r := range found {
+		renamed, c, err := storedjson.Rename(r.text, changes)
+		if err != nil || !c {
+			// a payload that is no JSON stays; nothing reads a member of it
+			continue
+		}
+		if _, err := tx.Exec(ctx, "UPDATE saved_reports SET payload = "+set+" WHERE id = ?", renamed, r.id); err != nil {
+			return changed, err
+		}
+		changed++
+	}
+	return changed, nil
+}
+
+// settingUnits are the JSON settings whose members get the names and
+// units of now: the scaling relays' bandwidths in bits per second (from
+// megabits) and their load in percent, and the server attestation's last
+// result with its loads in percent and its error share in percent (from
+// a fraction).
+var settingUnits = []struct {
+	key, step string
+	changes   map[string]storedjson.Change
+}{
+	{"scaling_relay_nodes", "name the units of the scaling relays", map[string]storedjson.Change{
+		"max_bandwidth_mbps": {Name: "max_bandwidth_bps", Factor: 1e6},
+		"bandwidth_mbps":     {Name: "bandwidth_bps", Factor: 1e6},
+		"cpu":                {Name: "cpu_percent"},
+		"memory":             {Name: "memory_percent"},
+	}},
+	{"server_attestation_result", "name the units of the attestation result", map[string]storedjson.Change{
+		"errorRate": {Name: "errorPercent", Factor: 100},
+		"threshold": {Name: "thresholdPercent"},
+		"cpu":       {Name: "cpuPercent"},
+		"mem":       {Name: "memPercent"},
+		"disk":      {Name: "diskPercent"},
+		"memTotal":  {Name: "memTotalBytes"},
+	}},
+}
+
+// unitNamesInSettings renames the members of settingUnits in the stored
+// settings, a number scaled by its factor; the JSON is parsed.
+func unitNamesInSettings() []step {
+	var steps []step
+	for _, setting := range settingUnits {
+		steps = append(steps, step{
+			name: setting.step,
+			run: func(ctx context.Context, tx *Tx, m *migration) error {
+				var text sql.NullString
+				err := tx.QueryRow(ctx, "SELECT value FROM settings WHERE key = ?", setting.key).Scan(&text)
+				if errors.Is(err, sql.ErrNoRows) || err == nil && !text.Valid {
+					return nil
+				}
+				if err != nil {
+					return err
+				}
+				renamed, changed, err := storedjson.Rename(text.String, setting.changes)
+				if err != nil || !changed {
+					return nil
+				}
+				if _, err := tx.Exec(ctx, "UPDATE settings SET value = ? WHERE key = ?", renamed, setting.key); err != nil {
+					return err
+				}
+				m.note("Migration: named the units in the setting %s", setting.key)
+				return nil
+			},
+		})
+	}
+	return steps
+}
+
+// savedReportMemory gives the average memory of saved inventory reports in
+// bytes: Node and older versions stored avg_ram_mb in megabytes.
+func savedReportMemory() step {
+	return step{
+		name: "name the unit of the saved reports' memory",
+		run: func(ctx context.Context, tx *Tx, m *migration) error {
+			n, err := renameSavedReports(ctx, tx, m, map[string]storedjson.Change{
+				"avg_ram_mb": {Name: "avg_ram_bytes", Factor: 1048576},
+			})
+			if n > 0 {
+				m.note("Migration: gave the memory of %d saved reports in bytes", n)
+			}
+			return err
+		},
+	}
 }

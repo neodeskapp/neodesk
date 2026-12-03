@@ -338,7 +338,7 @@ class CDAPBridge:
             "manifest_version": "1.0",
             "device": device,
             "capabilities": self.capabilities,
-            "heartbeat_interval": self.heartbeat_sec,
+            "heartbeat_interval_seconds": self.heartbeat_sec,
             "widgets": [w.to_dict() for w in self._widgets],
         }
         if self._alerts:

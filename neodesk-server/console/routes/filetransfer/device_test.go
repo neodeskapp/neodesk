@@ -114,6 +114,10 @@ func TestDeviceVectors(t *testing.T) {
 			req := replay.Request{Role: v.Request.Role, Method: v.Request.Method, Path: ids.local(v.Request.Path), Headers: headers}
 			if v.Request.Body != nil {
 				body := ids.local(*v.Request.Body)
+				if strings.HasSuffix(strings.ToLower(strings.TrimSuffix(v.Request.Path, "/")), "/transfer") {
+					// The route reads the size as sizeBytes now
+					body = strings.Replace(body, `"size":`, `"sizeBytes":`, 1)
+				}
 				req.Body = &body
 			}
 			got := w.Do(req)
@@ -151,6 +155,9 @@ func TestDeviceVectors(t *testing.T) {
 			if strings.HasPrefix(v.Headers["content-type"], "application/json") {
 				gotText = ids.normalize(gotText)
 				wantText = tempPath.ReplaceAllString(stamps.ReplaceAllString(wantText, `"$1":0`), `"tempPath":"<DIR>/$1"`)
+				// A record names its sizes with their unit now (the formats
+				// standard), where Node wrote size and bytesTransferred
+				wantText = strings.NewReplacer(`"size":`, `"sizeBytes":`, `"bytesTransferred":`, `"transferredBytes":`).Replace(wantText)
 			}
 			if gotText != wantText {
 				problems = append(problems, "body "+around(gotText, wantText)+"\n      want "+around(wantText, gotText))
@@ -180,7 +187,7 @@ func TestPeopleAndDevicesShareTheTransfers(t *testing.T) {
 		w := deviceWorld(t, db)
 		device := map[string]string{"Authorization": "Bearer tok-device-a"}
 		started := w.Do(replay.Request{Role: "operator", Method: "POST", Path: "/api/files/transfer",
-			Body: replay.Text(`{"direction":"download","device_id":"device-a","filename":"log.txt","size":11}`)})
+			Body: replay.Text(`{"direction":"download","device_id":"device-a","filename":"log.txt","sizeBytes":11}`)})
 		m := createdID.FindStringSubmatch(started.Body)
 		if started.Status != 201 || m == nil {
 			t.Fatalf("start: %d %s", started.Status, started.Body)
@@ -225,7 +232,7 @@ func TestADeviceReachesOnlyItsOwnTransfers(t *testing.T) {
 		if got := post("tok-device-b", `{"action":"cancel","transfer_id":"`+id+`"}`); got.Status != 200 || got.Body != notFound {
 			t.Errorf("device-b cancels it: %d %s", got.Status, got.Body)
 		}
-		if got := w.Do(replay.Request{Path: "/api/nd/file-transfer/" + id, Headers: map[string]string{"Authorization": "Bearer tok-device-a"}}); !strings.Contains(got.Body, `"status":"pending","bytesTransferred":0`) {
+		if got := w.Do(replay.Request{Path: "/api/nd/file-transfer/" + id, Headers: map[string]string{"Authorization": "Bearer tok-device-a"}}); !strings.Contains(got.Body, `"status":"pending","transferredBytes":0`) {
 			t.Errorf("device-a's transfer after that: %d %s", got.Status, got.Body)
 		}
 		if got := post("tok-device-a", `{"action":"chunk","transfer_id":"`+id+`","chunk_index":0,"data":"YWJjZA=="}`); !strings.Contains(got.Body, `"status":"completed"`) {
@@ -270,7 +277,7 @@ func TestAStartBeyondTheCapIsTooManyRequests(t *testing.T) {
 		w := deviceWorld(t, db)
 		start := func() replay.Answer {
 			return w.Do(replay.Request{Role: "operator", Method: "POST", Path: "/api/files/transfer",
-				Body: replay.Text(`{"direction":"download","device_id":"device-a","filename":"log.txt","size":11}`)})
+				Body: replay.Text(`{"direction":"download","device_id":"device-a","filename":"log.txt","sizeBytes":11}`)})
 		}
 		initMessage := func(path string) replay.Answer {
 			body := `{"action":"init","filename":"a.txt","size":4}`
@@ -300,6 +307,19 @@ func TestAStartBeyondTheCapIsTooManyRequests(t *testing.T) {
 		body := `{"action":"init","filename":"a.txt","size":-1}`
 		if got := w.Do(replay.Request{Method: "POST", Path: "/api/nd/file-transfer", Body: &body, Headers: map[string]string{"Authorization": "Bearer tok-device-b"}, NoCSRF: true}); got.Status != 200 || !strings.Contains(got.Body, `"action":"error"`) {
 			t.Errorf("an init with a negative size: %d %s", got.Status, got.Body)
+		}
+	})
+}
+
+// TestAStartRefusesTheOldSizeName: a start that sends the size as size is
+// refused with a message that names sizeBytes, instead of a size of 0.
+func TestAStartRefusesTheOldSizeName(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := deviceWorld(t, db)
+		got := w.Do(replay.Request{Role: "operator", Method: "POST", Path: "/api/files/transfer",
+			Body: replay.Text(`{"direction":"download","device_id":"device-a","filename":"log.txt","size":11}`)})
+		if got.Status != 400 || !strings.Contains(got.Body, "sizeBytes") {
+			t.Errorf("a start with size: %d %s, want 400 naming sizeBytes", got.Status, got.Body)
 		}
 	})
 }

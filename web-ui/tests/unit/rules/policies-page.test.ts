@@ -38,7 +38,7 @@ type Fields = Record<
 >;
 
 const GROUP_FIELDS: Record<string, string[]> = {
-	connection: ['idle_lock_timeout', 'max_session_duration', 'mode', 'wallpaper'],
+	connection: ['idle_lock_timeout_minutes', 'max_session_duration_minutes', 'mode', 'wallpaper'],
 	features: ['allow_audio', 'allow_clipboard', 'allow_file_transfer', 'allow_printing', 'allow_recording'],
 	security: [
 		'allow_uninstall',
@@ -444,7 +444,7 @@ describe('policies page', () => {
 
 	test('picking "Not set" again is no change; a number field emptied is no rule', async () => {
 		signIn('global_admin', EDITOR);
-		stored = { connection: { idle_lock_timeout: 30 } };
+		stored = { connection: { idle_lock_timeout_minutes: 30 } };
 		const user = userEvent.setup();
 		await openPage();
 		const audio = choice('policies.allow_audio');
@@ -453,7 +453,7 @@ describe('policies page', () => {
 		expect(screen.queryByText('1 unsaved change')).toBeNull();
 		await user.clear(screen.getByLabelText('policies.idle_lock'));
 		expect(
-			within(document.getElementById('pol-connection-idle-lock-timeout')!).getByText(
+			within(document.getElementById('pol-connection-idle-lock-timeout-minutes')!).getByText(
 				'Not set (each device decides)'
 			)
 		).toBeInTheDocument();

@@ -314,7 +314,7 @@ describe('device data', () => {
 		expect(s?.displays[0]).toEqual({ name: 'A', width: null, height: 1080 });
 	});
 
-	test('total memory: bytes from the hardware snapshot, GiB from the console', () => {
+	test('total memory: bytes from the hardware snapshot and from the console', () => {
 		const fromSnapshot = sysinfoOf(
 			device({
 				telemetry: {
@@ -323,7 +323,9 @@ describe('device data', () => {
 			} as Partial<PanelDevice>)
 		);
 		expect(fromSnapshot?.memoryBytes).toBe(17_179_869_184);
-		const fromConsole = sysinfoOf(device({ sysinfo: { memory_gb: 16 } } as Partial<PanelDevice>));
+		const fromConsole = sysinfoOf(
+			device({ sysinfo: { memory_bytes: 16 * 1024 ** 3, memory_gb: 99 } } as Partial<PanelDevice>)
+		);
 		expect(fromConsole?.memoryBytes).toBe(16 * 1024 ** 3);
 	});
 

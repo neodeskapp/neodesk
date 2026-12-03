@@ -31,7 +31,7 @@ type publicDownload struct {
 	Arch    string `json:"arch"`
 	Format  string `json:"format"`
 	Version string `json:"version"`
-	Size    int64  `json:"size"`
+	Size    int64  `json:"size_bytes"`
 	File    string `json:"file"`
 	URL     string `json:"url"`
 }

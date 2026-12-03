@@ -22,6 +22,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/reqquery"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 type handlers struct {
@@ -137,6 +138,10 @@ func bodyValue(r *http.Request, key string) any {
 // beyond the open transfers the device or the console may have answers
 // 429 with the service's error.
 func (h *handlers) start(w http.ResponseWriter, r *http.Request) {
+	if refused := renamed.Refusal(renamed.FileTransfer, kit.Body(r).Has); refused != "" {
+		fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	device, filename, direction := bodyValue(r, "device_id"), bodyValue(r, "filename"), bodyValue(r, "direction")
 	if !goapi.Truthy(device) || !goapi.Truthy(filename) {
 		fail(w, r, http.StatusBadRequest, "device_id and filename are required")
@@ -161,7 +166,7 @@ func (h *handlers) start(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	size, err := filetransfer.ParseSize(bodyValue(r, "size"))
+	size, err := filetransfer.ParseSize(bodyValue(r, "sizeBytes"))
 	if err != nil {
 		fail(w, r, http.StatusBadRequest, err.Error())
 		return

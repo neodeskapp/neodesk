@@ -6394,7 +6394,6 @@
     "encoded": "Zakodowane",
     "no_processes": "Serwer nie zwrócił listy procesów.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Pamięć (MB)",
     "no_disks": "Serwer nie zwrócił żadnych dysków.",
     "mount": "Dysk",
     "used": "Zajęte",
@@ -6406,7 +6405,8 @@
     "container": "Kontener",
     "ports": "Porty",
     "no_log_lines": "Nie znaleziono wierszy dziennika. Serwer nie ma pliku dziennika, który to narzędzie może odczytać.",
-    "log_title": "{source}, ostatnie wiersze: {count}"
+    "log_title": "{source}, ostatnie wiersze: {count}",
+    "memory": "Pamięć"
   },
   "policies": {
     "select_org": "Organizacja",

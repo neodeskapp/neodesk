@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"regexp"
@@ -16,6 +17,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/cdap"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // commandCounter generates unique command IDs for CDAP commands.
@@ -402,12 +404,21 @@ func (s *Server) handleCDAPDelegateCreate(w http.ResponseWriter, r *http.Request
 	var body struct {
 		Grantee   string   `json:"grantee"`
 		DeviceID  string   `json:"device_id"`
-		WidgetIDs []string `json:"widget_ids"` // empty = all widgets
-		Role      string   `json:"role"`       // operator or admin
-		Duration  int      `json:"duration"`   // seconds, max 86400 (24h)
+		WidgetIDs []string `json:"widget_ids"`       // empty = all widgets
+		Role      string   `json:"role"`             // operator or admin
+		Duration  int      `json:"duration_seconds"` // max 86400 (24h)
 		Reason    string   `json:"reason"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	raw, err := io.ReadAll(r.Body)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
+		return
+	}
+	if refused := renamed.InJSON(renamed.CDAPDelegation, raw); refused != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": refused})
+		return
+	}
+	if err := json.Unmarshal(raw, &body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
 		return
 	}
@@ -423,7 +434,7 @@ func (s *Server) handleCDAPDelegateCreate(w http.ResponseWriter, r *http.Request
 	}
 
 	if body.Duration <= 0 || body.Duration > 86400 {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "duration must be 1-86400 seconds"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "duration_seconds must be 1-86400"})
 		return
 	}
 

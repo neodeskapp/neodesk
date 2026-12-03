@@ -4,7 +4,7 @@
   "method": "POST",
   "path": "/api/network/http",
   "body": {
-   "timeout": -1,
+   "timeout_ms": -1,
    "url": "http://{console_host}:5000/health"
   }
  },
@@ -100,7 +100,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "timeout must be at least 1"
+     "error": "timeout_ms must be at least 1"
     }
    }
   }

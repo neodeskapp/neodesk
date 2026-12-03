@@ -21,6 +21,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
@@ -1143,12 +1144,12 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleHealthDetail(w http.ResponseWriter, r *http.Request) {
 	total, online, _ := s.db.GetPeerCount()
 	payload := map[string]any{
-		"status":       "ok",
-		"version":      s.version,
-		"peers_total":  total,
-		"peers_online": online,
-		"uptime":       time.Since(startTime).String(),
-		"tls":          s.cfg.TLSCertFile != "" && s.cfg.TLSKeyFile != "",
+		"status":         "ok",
+		"version":        s.version,
+		"peers_total":    total,
+		"peers_online":   online,
+		"uptime_seconds": int(time.Since(startTime).Seconds()),
+		"tls":            s.cfg.TLSCertFile != "" && s.cfg.TLSKeyFile != "",
 	}
 	if s.peers != nil {
 		peerStats := s.peers.GetStats(config.DegradedThreshold, config.CriticalThreshold)
@@ -1208,18 +1209,17 @@ func (s *Server) handleServerStats(w http.ResponseWriter, r *http.Request) {
 	peerStats := s.peers.GetStats(config.DegradedThreshold, config.CriticalThreshold)
 
 	stats := map[string]any{
-		"version":         s.version,
-		"go_version":      runtime.Version(),
-		"os":              runtime.GOOS,
-		"arch":            runtime.GOARCH,
-		"goroutines":      runtime.NumGoroutine(),
-		"memory_alloc_mb": float64(memStats.Alloc) / 1024 / 1024,
-		"memory_sys_mb":   float64(memStats.Sys) / 1024 / 1024,
-		"peers_total":     total,
-		"peers_online":    online,
-		"peers_in_memory": s.peers.Count(),
-		"uptime":          time.Since(startTime).String(),
-		"uptime_seconds":  int(time.Since(startTime).Seconds()),
+		"version":            s.version,
+		"go_version":         runtime.Version(),
+		"os":                 runtime.GOOS,
+		"arch":               runtime.GOARCH,
+		"goroutines":         runtime.NumGoroutine(),
+		"memory_alloc_bytes": memStats.Alloc,
+		"memory_sys_bytes":   memStats.Sys,
+		"peers_total":        total,
+		"peers_online":       online,
+		"peers_in_memory":    s.peers.Count(),
+		"uptime_seconds":     int(time.Since(startTime).Seconds()),
 		// Enhanced status stats from peer map
 		"peers_online_live": peerStats.Online,
 		"peers_degraded":    peerStats.Degraded,
@@ -1233,21 +1233,21 @@ func (s *Server) handleServerStats(w http.ResponseWriter, r *http.Request) {
 			}
 			return peerStats.Banned
 		}(),
-		"peers_disabled":      peerStats.Disabled,
-		"avg_uptime_secs":     peerStats.AvgUptimeSecs,
-		"avg_beat_age_secs":   peerStats.AvgBeatAge,
-		"total_registrations": s.peers.TotalRegistrations(),
-		"total_expired":       s.peers.TotalExpired(),
+		"peers_disabled":       peerStats.Disabled,
+		"avg_uptime_seconds":   peerStats.AvgUptimeSeconds,
+		"avg_beat_age_seconds": peerStats.AvgBeatAgeSeconds,
+		"total_registrations":  s.peers.TotalRegistrations(),
+		"total_expired":        s.peers.TotalExpired(),
 	}
 
 	if s.relay != nil {
 		stats["relay_active_sessions"] = s.relay.ActiveSessions.Load()
-		stats["relay_total_relayed"] = s.relay.TotalRelayed.Load()
+		stats["relay_relayed_sessions"] = s.relay.TotalRelayed.Load()
 	}
 
 	if s.bwLimiter != nil {
 		bwStats := s.bwLimiter.Stats()
-		stats["bandwidth_bytes_transferred"] = bwStats.TotalBytesTransferred
+		stats["bandwidth_transferred_bytes"] = bwStats.TransferredBytes
 		stats["bandwidth_active_sessions"] = bwStats.ActiveSessions
 		stats["bandwidth_throttle_hits"] = bwStats.ThrottleHits
 	}
@@ -2160,8 +2160,12 @@ func (s *Server) handlePeerStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 // handlePeerAvailability returns server-observed status transitions for one local day.
-// GET /api/peers/{id}/availability?day=YYYY-MM-DD&tz_offset=<js getTimezoneOffset()>
+// GET /api/peers/{id}/availability?day=YYYY-MM-DD&tz_offset_minutes=<js getTimezoneOffset()>
 func (s *Server) handlePeerAvailability(w http.ResponseWriter, r *http.Request) {
+	if refused := renamed.InQuery(renamed.Availability, r.URL.Query()); refused != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": refused})
+		return
+	}
 	id := r.PathValue("id")
 	if id == "" || !peerIDRegexp.MatchString(id) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid peer ID"})
@@ -2178,7 +2182,7 @@ func (s *Server) handlePeerAvailability(w http.ResponseWriter, r *http.Request) 
 		day = time.Now().UTC().Format("2006-01-02")
 	}
 	tzOffset := 0
-	if raw := r.URL.Query().Get("tz_offset"); raw != "" {
+	if raw := r.URL.Query().Get("tz_offset_minutes"); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil {
 			tzOffset = parsed
 		}
@@ -2200,15 +2204,15 @@ func (s *Server) handlePeerAvailability(w http.ResponseWriter, r *http.Request) 
 	}
 
 	writeJSON(w, http.StatusOK, map[string]any{
-		"peer_id":        id,
-		"enabled":        enabled,
-		"retention_days": retention,
-		"day":            day,
-		"tz_offset":      tzOffset,
-		"from":           httpx.ISOTime(from),
-		"to":             httpx.ISOTime(to),
-		"count":          len(events),
-		"events":         events,
+		"peer_id":           id,
+		"enabled":           enabled,
+		"retention_days":    retention,
+		"day":               day,
+		"tz_offset_minutes": tzOffset,
+		"from":              httpx.ISOTime(from),
+		"to":                httpx.ISOTime(to),
+		"count":             len(events),
+		"events":            events,
 	})
 }
 

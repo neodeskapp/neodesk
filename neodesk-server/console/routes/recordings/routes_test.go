@@ -69,7 +69,7 @@ type envelope struct {
 	Data    json.RawMessage `json:"data"`
 	Error   string          `json:"error"`
 	Code    string          `json:"code"`
-	Size    int64           `json:"size"`
+	Size    int64           `json:"size_bytes"`
 }
 
 func read(t *testing.T, a routetest.Answer) envelope {
@@ -85,7 +85,7 @@ type recording struct {
 	ID        string `json:"id"`
 	DeviceID  string `json:"device_id"`
 	State     string `json:"state"`
-	Size      int64  `json:"size"`
+	Size      int64  `json:"size_bytes"`
 	Username  string `json:"username"`
 	Encrypted bool   `json:"encrypted"`
 	Source    string `json:"source"`

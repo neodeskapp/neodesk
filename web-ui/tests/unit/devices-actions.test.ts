@@ -525,7 +525,7 @@ describe('row menu', () => {
 			window_name: 'Patch night',
 			ends_at: 0,
 			grace: false,
-			grace_min: 15,
+			grace_minutes: 15,
 			can_end: true,
 			can_extend: true
 		};
@@ -560,7 +560,7 @@ describe('row menu', () => {
 			window_name: 'Patch night',
 			ends_at: 0,
 			grace: false,
-			grace_min: 15,
+			grace_minutes: 15,
 			can_end: true,
 			can_extend: true,
 			...over

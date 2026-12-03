@@ -125,7 +125,7 @@
 			open = {
 				id,
 				path: data.path ?? f?.path ?? '',
-				size: data.size ?? 0,
+				size: data.size_bytes ?? 0,
 				mtime: data.mtime,
 				requiresRestart: data.requiresRestart,
 				created: false
@@ -225,7 +225,7 @@
 	{:else if !f.writable}
 		{t('settings.advanced_tab.status_readonly')}
 	{:else}
-		{@const [before, after] = statusParts({ size: f.size ?? 0 })}
+		{@const [before, after] = statusParts({ size: f.size_bytes ?? 0 })}
 		{before}<Time value={f.mtime} />{after}
 	{/if}
 {/snippet}

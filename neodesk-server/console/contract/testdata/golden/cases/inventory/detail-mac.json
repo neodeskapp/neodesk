@@ -214,7 +214,7 @@
       "memory_used_bytes": 12068111742,
       "received_at": "<volatile>",
       "timestamp": "<volatile>",
-      "uptime_secs": 26400
+      "uptime_seconds": 26400
      }
     }
    }

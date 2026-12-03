@@ -165,7 +165,7 @@
 {/snippet}
 
 {#snippet sizeCell(e: FileEntry)}
-	{#if entryType(e) !== 'dir'}{formatBytes(e.size ?? 0) || '0 B'}{/if}
+	{#if entryType(e) !== 'dir'}{formatBytes(e.sizeBytes ?? 0) || '0 B'}{/if}
 {/snippet}
 
 {#snippet timeCell(e: FileEntry)}<Time value={e.mtime} />{/snippet}

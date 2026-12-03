@@ -6308,7 +6308,6 @@
     "encoded": "Encodé",
     "no_processes": "Le serveur n'a pas renvoyé de liste de processus.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Mémoire (MB)",
     "no_disks": "Le serveur n'a renvoyé aucun lecteur.",
     "mount": "Lecteur",
     "used": "Utilisé",
@@ -6320,7 +6319,8 @@
     "container": "Conteneur",
     "ports": "Ports",
     "no_log_lines": "Aucune ligne de journal trouvée. Le serveur n'a aucun fichier journal que cet outil peut lire.",
-    "log_title": "{source}, {count} dernières lignes"
+    "log_title": "{source}, {count} dernières lignes",
+    "memory": "Mémoire"
   },
   "policies": {
     "select_org": "Organisation",

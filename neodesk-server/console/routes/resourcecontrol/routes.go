@@ -215,7 +215,7 @@ type noCompliance struct {
 	Compliant      int `json:"compliant"`
 	NonCompliant   int `json:"non_compliant"`
 	NoPolicy       int `json:"no_policy"`
-	ComplianceRate int `json:"compliance_rate"`
+	ComplianceRate int `json:"compliance_percent"`
 	Categories     struct {
 		USB      enforced `json:"usb"`
 		Optical  enforced `json:"optical"`

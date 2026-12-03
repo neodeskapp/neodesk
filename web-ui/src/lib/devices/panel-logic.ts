@@ -410,10 +410,9 @@ export function sysinfoOf(d: PanelDevice): SysInfo | null {
 	const hw = snapshot(d, 'hardware');
 	const raw = d.sysinfo ? obj(d.sysinfo) : hw ? hw.data : null;
 	if (!raw) return null;
-	// The console keeps the memory of the client's "16GB" text, in GiB; the
-	// client's hardware snapshot sends memory_bytes
-	const gib = num(raw.memory_gb);
-	const memoryBytes = d.sysinfo ? (gib === null ? null : gib * 1024 ** 3) : num(raw.memory_bytes);
+	// The console's system info and the client's hardware snapshot both
+	// give the total memory in bytes
+	const memoryBytes = num(raw.memory_bytes);
 	const displays = parseJsonList(raw.displays_json ?? raw.displays).map((x, i) => {
 		const o = obj(x);
 		// Width and height come from the remote client: numbers only
@@ -513,13 +512,10 @@ export function inventoryView(data: Obj): InventoryView {
 				? cpu.usage_percent
 				: null;
 	const telTotal = Number(tel.memory_total_bytes) || 0;
-	const memoryTotal =
-		telTotal ||
-		Number(mem.total_bytes) ||
-		(data.memory_total_mb ? Number(data.memory_total_mb) * 1048576 : 0);
+	const memoryTotal = telTotal || Number(mem.total_bytes) || Number(data.memory_total_bytes) || 0;
 	const memoryUsed = telTotal
 		? Number(tel.memory_used_bytes) || 0
-		: Number(mem.used_bytes) || (data.memory_used_mb ? Number(data.memory_used_mb) * 1048576 : 0);
+		: Number(mem.used_bytes) || Number(data.memory_used_bytes) || 0;
 
 	const disks = arr(hw.disks).map((x) => {
 		const disk = obj(x);
@@ -567,7 +563,7 @@ export function inventoryView(data: Obj): InventoryView {
 		osName: str(hw.os_name) || str(data.os),
 		osVersion: str(hw.os_version),
 		kernel: str(hw.kernel),
-		uptimeSeconds: num(tel.uptime_secs ?? hw.uptime_secs ?? hw.uptime ?? data.uptime),
+		uptimeSeconds: num(tel.uptime_seconds ?? hw.uptime_secs ?? hw.uptime ?? data.uptime),
 		collectedAt: str(data.collected_at),
 		receivedAt: str(data.received_at),
 		apps
@@ -822,15 +818,16 @@ export function usageSamples(history: unknown): UsageSample[] {
 	return arr(history)
 		.map((x) => {
 			const s = obj(x);
-			const at = parseDate(s.time);
+			const at = parseDate(s.at);
+			// The server sends bits per second; the panel shows bytes per second
 			return at
 				? {
 						t: at.getTime(),
-						cpu: num(s.cpu),
-						memory: num(s.memory),
-						disk: num(s.disk),
-						netRx: num(s.net_rx),
-						netTx: num(s.net_tx)
+						cpu: num(s.cpu_percent),
+						memory: num(s.memory_percent),
+						disk: num(s.disk_percent),
+						netRx: bytesPerSecond(s.received_bps),
+						netTx: bytesPerSecond(s.transmitted_bps)
 					}
 				: null;
 		})
@@ -951,9 +948,9 @@ export function currentLoad(d: PanelDevice): Load | null {
 	const heartbeat: Load | null =
 		d.metrics && Object.keys(m).length
 			? {
-					cpu: num(m.cpu_usage),
-					memory: num(m.memory_usage),
-					disk: num(m.disk_usage),
+					cpu: num(m.cpu_percent),
+					memory: num(m.memory_percent),
+					disk: num(m.disk_percent),
 					netRx: null,
 					netTx: null,
 					cpuUnmeasured: false,

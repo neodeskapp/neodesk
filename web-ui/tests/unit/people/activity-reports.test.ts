@@ -79,14 +79,14 @@ describe('app usage', () => {
 		expect(activeIdle([])).toBeNull();
 		expect(
 			activeIdle([
-				report({ device_id: '1', total_active_secs: 300, idle_seconds: 100 }),
-				report({ device_id: '2', total_active_secs: '300', idle_seconds: null })
+				report({ device_id: '1', total_active_seconds: 300, idle_seconds: 100 }),
+				report({ device_id: '2', total_active_seconds: '300', idle_seconds: null })
 			])
 		).toEqual({ active: 600, idle: 100, pct: 86 });
 	});
 
 	test('apps of several devices add up per name, longest first, at most n', () => {
-		const a = (name: string, secs: number) => v.parse(TopApp, { app_name: name, total_secs: secs });
+		const a = (name: string, secs: number) => v.parse(TopApp, { app_name: name, total_seconds: secs });
 		const merged = mergeTopApps(
 			[
 				[a('Edge', 100), a('Outlook', 50)],

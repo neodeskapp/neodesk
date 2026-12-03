@@ -33,13 +33,19 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "disks[#]",
-    "node.heapTotal",
-    "node.heapUsed",
+    {
+     "path": "disks[#]",
+     "elements": true
+    },
+    "node.heapTotalBytes",
+    "node.heapUsedBytes",
     "node.pid",
-    "node.rss",
-    "node.uptime",
-    "processes[#]"
+    "node.rssBytes",
+    "node.uptimeSeconds",
+    {
+     "path": "processes[#]",
+     "elements": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -79,13 +85,19 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "disks[#]",
-    "node.heapTotal",
-    "node.heapUsed",
+    {
+     "path": "disks[#]",
+     "elements": true
+    },
+    "node.heapTotalBytes",
+    "node.heapUsedBytes",
     "node.pid",
-    "node.rss",
-    "node.uptime",
-    "processes[#]"
+    "node.rssBytes",
+    "node.uptimeSeconds",
+    {
+     "path": "processes[#]",
+     "elements": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -129,13 +141,32 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "disks[#]",
     {
-     "path": "node.heapTotal",
+     "path": "disks[#]",
+     "elements": true
+    },
+    {
+     "path": "disks[*].free_bytes",
      "integer": true
     },
     {
-     "path": "node.heapUsed",
+     "path": "disks[*].mount",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "disks[*].total_bytes",
+     "integer": true
+    },
+    {
+     "path": "disks[*].used_bytes",
+     "integer": true
+    },
+    {
+     "path": "node.heapTotalBytes",
+     "integer": true
+    },
+    {
+     "path": "node.heapUsedBytes",
      "integer": true
     },
     {
@@ -143,31 +174,37 @@
      "integer": true
     },
     {
-     "path": "node.rss",
+     "path": "node.rssBytes",
      "integer": true
     },
     {
-     "path": "node.uptime",
+     "path": "node.uptimeSeconds",
      "integer": true
     },
-    "processes[#]"
+    {
+     "path": "processes[#]",
+     "elements": true
+    }
    ],
    "body": {
     "kind": "json",
     "json": {
      "disks": [
-      {}
+      {
+       "free_bytes": 0,
+       "mount": "<volatile>",
+       "total_bytes": 0,
+       "used_bytes": 0
+      }
      ],
      "node": {
-      "heapTotal": 0,
-      "heapUsed": 0,
+      "heapTotalBytes": 0,
+      "heapUsedBytes": 0,
       "pid": 0,
-      "rss": 0,
-      "uptime": 0
+      "rssBytes": 0,
+      "uptimeSeconds": 0
      },
-     "processes": [
-      {}
-     ]
+     "processes": []
     }
    }
   }

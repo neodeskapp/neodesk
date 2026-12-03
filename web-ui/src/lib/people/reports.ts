@@ -268,8 +268,8 @@ const RENDERERS: Record<string, Renderer> = {
 	activity: (d, t) => {
 		// Reports saved before a field fix carry *_ms fields
 		const ms = (k: string) => (Number(d[k]) ? Number(d[k]) / 1000 : 0);
-		const active = d.total_active_secs ?? ms('total_active_ms');
-		const idle = d.total_idle_secs ?? ms('total_idle_ms');
+		const active = d.total_active_seconds ?? ms('total_active_ms');
+		const idle = d.total_idle_seconds ?? ms('total_idle_ms');
 		const facts: [string, string][] = [];
 		if (d.devices_with_activity !== undefined)
 			facts.push([t('reports.field_devices_with_activity'), num(d.devices_with_activity)]);
@@ -297,7 +297,7 @@ const RENDERERS: Record<string, Renderer> = {
 								a.category ? { kind: 'tag', text: category(String(a.category)) } : { kind: 'empty' },
 								{
 									kind: 'text',
-									text: duration(a.total_secs ?? (Number(a.total_ms) ? Number(a.total_ms) / 1000 : 0), t)
+									text: duration(a.total_seconds ?? (Number(a.total_ms) ? Number(a.total_ms) / 1000 : 0), t)
 								},
 								text(num(a.sessions)),
 								text(num(a.devices))
@@ -466,7 +466,7 @@ const RENDERERS: Record<string, Renderer> = {
 		];
 	},
 	inventory: (d, t) => {
-		const avg = Number(d.avg_ram_mb) || 0;
+		const avg = Number(d.avg_ram_bytes) || 0;
 		return [
 			{
 				kind: 'facts',
@@ -474,7 +474,7 @@ const RENDERERS: Record<string, Renderer> = {
 					[t('reports.field_total_inventoried'), num(d.total_inventoried)],
 					[
 						t('reports.avg_ram'),
-						avg ? t('reports.gb', { gb: formatNumber(avg / 1024, { maximumFractionDigits: 1 }) }) : ''
+						avg ? t('reports.gb', { gb: formatNumber(avg / 1024 ** 3, { maximumFractionDigits: 1 }) }) : ''
 					]
 				]
 			},

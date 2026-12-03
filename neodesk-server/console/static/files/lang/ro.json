@@ -5995,7 +5995,6 @@
     "encoded": "Codat",
     "no_processes": "Serverul nu a returnat o listă de procese.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Memorie (MB)",
     "no_disks": "Serverul nu a returnat nicio unitate.",
     "mount": "Unitate",
     "used": "Utilizat",
@@ -6007,7 +6006,8 @@
     "container": "Container",
     "ports": "Porturi",
     "no_log_lines": "Nu s-au găsit linii de jurnal. Serverul nu are niciun fișier jurnal pe care acest instrument să îl poată citi.",
-    "log_title": "{source}, ultimele {count} rânduri"
+    "log_title": "{source}, ultimele {count} rânduri",
+    "memory": "Memorie"
   },
   "policies": {
     "select_org": "Organizare",

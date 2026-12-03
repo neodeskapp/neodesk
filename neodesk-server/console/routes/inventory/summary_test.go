@@ -163,7 +163,7 @@ func TestTheListFallsBackToThePeerList(t *testing.T) {
 		return rec.Code, rec.Body.String()
 	}
 	peer := func(id, hostname, os, lastSeen string) string {
-		return `{"device_id":"` + id + `","hostname":"` + hostname + `","os":"` + os + `","cpu":"","cpu_cores":0,"cpu_usage":null,"memory_total_mb":0,"memory_used_mb":0,` +
+		return `{"device_id":"` + id + `","hostname":"` + hostname + `","os":"` + os + `","cpu":"","cpu_cores":0,"cpu_percent":null,"memory_total_bytes":0,"memory_used_bytes":0,` +
 			`"disk_count":0,"software_count":0,"last_seen":` + lastSeen + `,"collected_at":null,"source":"peer_list"}`
 	}
 	a1, a2 := peer("A1", "host-a", "Windows 11", `"2026-01-02T03:04:05Z"`), peer("A2", "A2", "", "null")

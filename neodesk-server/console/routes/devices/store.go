@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"math"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
@@ -57,7 +58,7 @@ func sysinfo(ctx context.Context, db *store.DB, peerID string) (*goapi.Object, e
 		"cpu_name", get("cpu_name"),
 		"cpu_cores", get("cpu_cores"),
 		"cpu_freq_ghz", number("cpu_freq_ghz"),
-		"memory_gb", number("memory_gb"),
+		"memory_bytes", gibibytes(number("memory_gb")),
 		"os_full", get("os_full"),
 		"displays", safeJSONParse(db, get("displays"), []any{}),
 		"encoding", safeJSONParse(db, get("encoding"), []any{}),
@@ -65,6 +66,23 @@ func sysinfo(ctx context.Context, db *store.DB, peerID string) (*goapi.Object, e
 		"platform_additions", safeJSONParse(db, get("platform_additions"), goapi.NewObject()),
 		"updated_at", row.Get("updated_at"),
 	), nil
+}
+
+// gibibytes is a memory size the client gave in GiB (its "16GB" text),
+// in whole bytes; a value that is no number stays as it is.
+func gibibytes(v any) any {
+	var gib float64
+	switch t := v.(type) {
+	case float64:
+		gib = t
+	case int64:
+		gib = float64(t)
+	case int:
+		gib = float64(t)
+	default:
+		return v
+	}
+	return int64(math.Round(gib * (1 << 30)))
 }
 
 // jsNumber is +text.
@@ -104,7 +122,7 @@ func safeJSONParse(db *store.DB, v any, fallback any) any {
 }
 
 // metric is one row of peer_metrics. NetRx and NetTx are the network
-// rates (bytes per second) of a NeoDesk client's telemetry, which the
+// rates (bits per second) of a NeoDesk client's telemetry, which the
 // server writes into the same table (L480); a row without them, or a
 // table without their columns, leaves them invalid.
 type metric struct {
@@ -116,10 +134,10 @@ type metric struct {
 // hasRateColumns is true when peer_metrics has the server's network rate
 // columns: the server adds them, the console's own schema does not.
 func hasRateColumns(ctx context.Context, db *store.DB) bool {
-	query := `SELECT COUNT(*) FROM pragma_table_info('peer_metrics') WHERE name IN ('net_rx_bps', 'net_tx_bps')`
+	query := `SELECT COUNT(*) FROM pragma_table_info('peer_metrics') WHERE name IN ('received_bps', 'transmitted_bps')`
 	if db.Dialect() != store.SQLite {
 		query = `SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = current_schema()
-			AND table_name = 'peer_metrics' AND column_name IN ('net_rx_bps', 'net_tx_bps')`
+			AND table_name = 'peer_metrics' AND column_name IN ('received_bps', 'transmitted_bps')`
 	}
 	var n int64
 	if err := db.QueryRow(ctx, query).Scan(&n); err != nil {
@@ -134,7 +152,7 @@ func metrics(ctx context.Context, db *store.DB, peerID string, limit int) ([]met
 	rates := hasRateColumns(ctx, db)
 	columns := `cpu_usage, memory_usage, disk_usage, created_at`
 	if rates {
-		columns += `, net_rx_bps, net_tx_bps`
+		columns += `, received_bps, transmitted_bps`
 	}
 	rows, err := store.Select(ctx, db, `SELECT `+columns+` FROM peer_metrics WHERE peer_id = ? ORDER BY created_at DESC LIMIT ?`, peerID, limit)
 	if err != nil {

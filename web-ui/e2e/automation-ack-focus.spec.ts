@@ -31,7 +31,7 @@ test.describe('acknowledging alerts with the keyboard', () => {
 				condition_type: 'offline_duration',
 				condition_op: 'gte',
 				condition_value: 1,
-				cooldown_secs: 86400
+				cooldown_seconds: 86400
 			}
 		});
 		expect(made.status()).toBe(201);

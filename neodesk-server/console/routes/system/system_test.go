@@ -54,7 +54,7 @@ func opener(read func(string) ([]byte, error)) func(string) (io.ReadSeekCloser, 
 }
 
 func fixedProcess() ProcessInfo {
-	return ProcessInfo{PID: 4711, Uptime: 90, HeapUsed: 12, HeapTotal: 20, RSS: 64}
+	return ProcessInfo{PID: 4711, UptimeSeconds: 90, HeapUsedBytes: 12, HeapTotalBytes: 20, RSSBytes: 64}
 }
 
 func linuxSite(t *testing.T, sh *shell, read func(string) ([]byte, error)) *site {
@@ -174,16 +174,16 @@ func TestInfoOnLinux(t *testing.T) {
 	s := linuxSite(t, sh, nil)
 	rec := s.call(s.signIn("server_admin"), "GET", "/api/system/info", "")
 	want := `{"processes":[` +
-		`{"name":"/usr/bin/node /app/server.js --flag","cpu":12.5,"mem":245.76},` +
-		`{"name":"nginx: worker process","cpu":0,"mem":40.96},` +
-		`{"name":"weird name ` + strings.Repeat("n", 53) + `","cpu":0,"mem":81.92}],` +
-		`"disks":[{"mount":"/","total":107374182400,"used":53687091200,"free":53687091200},` +
-		`{"mount":"/data/big","total":2000000000000,"used":1500000000000,"free":500000000000},` +
-		`{"mount":"/mnt/odd","total":0,"used":1048576,"free":-1048576}],` +
-		`"node":{"pid":4711,"uptime":90,"heapUsed":12,"heapTotal":20,"rss":64}}`
+		`{"name":"/usr/bin/node /app/server.js --flag","cpu_percent":12.5,"memory_bytes":257698038},` +
+		`{"name":"nginx: worker process","cpu_percent":0,"memory_bytes":42949673},` +
+		`{"name":"weird name ` + strings.Repeat("n", 53) + `","cpu_percent":0,"memory_bytes":85899346}],` +
+		`"disks":[{"mount":"/","total_bytes":107374182400,"used_bytes":53687091200,"free_bytes":53687091200},` +
+		`{"mount":"/data/big","total_bytes":2000000000000,"used_bytes":1500000000000,"free_bytes":500000000000},` +
+		`{"mount":"/mnt/odd","total_bytes":0,"used_bytes":1048576,"free_bytes":-1048576}],` +
+		`"node":{"pid":4711,"uptimeSeconds":90,"heapUsedBytes":12,"heapTotalBytes":20,"rssBytes":64}}`
 	// The mount with a space in its name shifts its fields: the old code
 	// read them that way, and so the entry is dropped for its size of 0
-	want = strings.Replace(want, `,{"mount":"/mnt/odd","total":0,"used":1048576,"free":-1048576}`, "", 1)
+	want = strings.Replace(want, `,{"mount":"/mnt/odd","total_bytes":0,"used_bytes":1048576,"free_bytes":-1048576}`, "", 1)
 	if rec.Code != 200 || rec.Body.String() != want {
 		t.Errorf("info:\n got  %d %s\n want 200 %s", rec.Code, rec.Body.String(), want)
 	}
@@ -199,21 +199,21 @@ func TestInfoWithoutTheCommands(t *testing.T) {
 	sh := &shell{}
 	s := linuxSite(t, sh, nil)
 	rec := s.call(s.signIn("server_admin"), "GET", "/api/system/info", "")
-	if want := `{"processes":[],"disks":[],"node":{"pid":4711,"uptime":90,"heapUsed":12,"heapTotal":20,"rss":64}}`; rec.Code != 200 || rec.Body.String() != want {
+	if want := `{"processes":[],"disks":[],"node":{"pid":4711,"uptimeSeconds":90,"heapUsedBytes":12,"heapTotalBytes":20,"rssBytes":64}}`; rec.Code != 200 || rec.Body.String() != want {
 		t.Errorf("got %d %s", rec.Code, rec.Body.String())
 	}
 }
 
 func TestInfoOnWindowsAndElsewhere(t *testing.T) {
 	sh := &shell{outputs: map[string]string{
-		processCommand: "chrome|120.5|512.3\r\nSystem||0.1\r\nbroken|1\r\n",
+		processCommand: "chrome|536870912\r\nSystem|102400\r\nbroken\r\n",
 		diskCommand:    "\r\nNode,DeviceID,FreeSpace,Size\r\nPC,C:,1000,5000\r\nPC,D:,,\r\nPC,,5,5\r\n",
 	}}
 	s := newSite(t, Options{Run: sh.run, Platform: "win32", OpenFile: opener(noFiles), Process: fixedProcess})
 	rec := s.call(s.signIn("server_admin"), "GET", "/api/system/info", "")
-	want := `{"processes":[{"name":"chrome","cpu":120.5,"mem":512.3},{"name":"System","cpu":0,"mem":0.1}],` +
-		`"disks":[{"mount":"C:","name":"C:","total":5000,"used":4000,"free":1000}],` +
-		`"node":{"pid":4711,"uptime":90,"heapUsed":12,"heapTotal":20,"rss":64}}`
+	want := `{"processes":[{"name":"chrome","cpu_percent":null,"memory_bytes":536870912},{"name":"System","cpu_percent":null,"memory_bytes":102400}],` +
+		`"disks":[{"mount":"C:","name":"C:","total_bytes":5000,"used_bytes":4000,"free_bytes":1000}],` +
+		`"node":{"pid":4711,"uptimeSeconds":90,"heapUsedBytes":12,"heapTotalBytes":20,"rssBytes":64}}`
 	if rec.Code != 200 || rec.Body.String() != want {
 		t.Errorf("windows:\n got  %d %s\n want 200 %s", rec.Code, rec.Body.String(), want)
 	}
@@ -231,7 +231,7 @@ func TestInfoOnWindowsAndElsewhere(t *testing.T) {
 
 func TestOwnProcess(t *testing.T) {
 	info := ownProcess(time.Now().Add(-90 * time.Second))
-	if info.PID != os.Getpid() || info.Uptime < 90 || info.Uptime > 95 || info.HeapUsed <= 0 || info.HeapTotal < info.HeapUsed || info.RSS <= 0 {
+	if info.PID != os.Getpid() || info.UptimeSeconds < 90 || info.UptimeSeconds > 95 || info.HeapUsedBytes < 1<<20 || info.HeapTotalBytes < info.HeapUsedBytes || info.RSSBytes < 1<<20 {
 		t.Errorf("own process: %+v", info)
 	}
 }
@@ -404,7 +404,7 @@ func TestDatabaseStatsAnswersTheTables(t *testing.T) {
 			Name  string `json:"name"`
 			Count any    `json:"count"`
 		} `json:"tables"`
-		Size string `json:"size"`
+		SizeBytes *int64 `json:"size_bytes"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || rec.Code != 200 {
 		t.Fatalf("%d %s: %v", rec.Code, rec.Body.String(), err)
@@ -413,7 +413,7 @@ func TestDatabaseStatsAnswersTheTables(t *testing.T) {
 	for _, table := range got.Tables {
 		counts[table.Name] = table.Count
 	}
-	if got.Type != "SQLite" || got.Size != "-" || counts["panel_sessions"] != 1.0 {
+	if got.Type != "SQLite" || got.SizeBytes != nil || counts["panel_sessions"] != 1.0 {
 		t.Errorf("stats: %s", rec.Body.String())
 	}
 }
@@ -484,22 +484,21 @@ func TestCollectStats(t *testing.T) {
 		if db.IsPostgres() {
 			// The tests have a schema of their own, and the list is that
 			// of the schema "public": only the kind of answer is checked
-			if stats.Type != "PostgreSQL" || plain.Count != "3" || !strings.Contains(stats.Size, "B") {
-				t.Errorf("type %q, count %#v, size %q", stats.Type, plain.Count, stats.Size)
+			if stats.Type != "PostgreSQL" || plain.Count != "3" || stats.SizeBytes == nil || *stats.SizeBytes <= 0 {
+				t.Errorf("type %q, count %#v, size %v", stats.Type, plain.Count, stats.SizeBytes)
 			}
-		} else if stats.Type != "SQLite" || plain.Count != int64(3) || listed["stats_plain"] != int64(3) || stats.Size != "1.6 MB" {
-			t.Errorf("type %q, count %#v, listed %v, size %q", stats.Type, plain.Count, listed, stats.Size)
+		} else if stats.Type != "SQLite" || plain.Count != int64(3) || listed["stats_plain"] != int64(3) || stats.SizeBytes == nil || *stats.SizeBytes != 1572864 {
+			t.Errorf("type %q, count %#v, listed %v, size %v", stats.Type, plain.Count, listed, stats.SizeBytes)
 		}
 		if stats.LastBackup != "2026-03-01T04:05:06.789Z" {
 			t.Errorf("last backup %q", stats.LastBackup)
 		}
 
-		// Sizes are decimal: 1.5 MiB reads 1.6 MB, 2,560 bytes 3 kB; no
-		// backup folder means no time
+		// The size is the file's in bytes, and no backup folder means no time
 		_ = os.WriteFile(file, make([]byte, 2560), 0o600)
 		h = newHandlers(kit.NewLogger("error", true), db, Options{DatabaseFile: file, BackupDir: filepath.Join(dir, "none")})
-		if stats, _ = h.collectStats(ctx); stats.LastBackup != "" || (!db.IsPostgres() && stats.Size != "3 kB") {
-			t.Errorf("small file: size %q, last backup %q", stats.Size, stats.LastBackup)
+		if stats, _ = h.collectStats(ctx); stats.LastBackup != "" || (!db.IsPostgres() && (stats.SizeBytes == nil || *stats.SizeBytes != 2560)) {
+			t.Errorf("small file: size %v, last backup %q", stats.SizeBytes, stats.LastBackup)
 		}
 	})
 }
@@ -658,13 +657,13 @@ func FuzzCommandOutput(f *testing.F) {
 			}
 		}
 		for _, d := range parseDF(text) {
-			if d.Total < megabyte || d.Free != d.Total-d.Used {
+			if d.TotalBytes < megabyte || d.FreeBytes != d.TotalBytes-d.UsedBytes {
 				t.Fatalf("disk %+v", d)
 			}
 		}
 		parseGetProcess(text)
 		for _, d := range parseWMIC(text) {
-			if d.Total <= 0 || d.Mount == "" {
+			if d.TotalBytes <= 0 || d.Mount == "" {
 				t.Fatalf("disk %+v", d)
 			}
 		}

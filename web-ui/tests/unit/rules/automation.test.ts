@@ -24,7 +24,7 @@ const rule = (over: Partial<AlertRule> = {}): AlertRule => ({
 	condition_value: 90,
 	severity: 'critical',
 	scope_device_id: null,
-	cooldown_secs: 300,
+	cooldown_seconds: 300,
 	notify_emails: '',
 	condition_field: null,
 	created_by: 'admin',

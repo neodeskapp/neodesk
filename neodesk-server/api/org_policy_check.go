@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // The settings of an organization's policy groups, as the Policies page
@@ -107,10 +109,10 @@ func policyAnyName(text string) bool { return text != "" }
 
 var policySettings = map[string]map[string]policyRule{
 	"connection": {
-		"mode":                 policyChoice("attended", "unattended", "ask_always"),
-		"max_session_duration": policyWhole(0, 1440),
-		"idle_lock_timeout":    policyWhole(0, 120),
-		"wallpaper":            policyChoice("show", "hide_during_session", "hide_always"),
+		"mode":                         policyChoice("attended", "unattended", "ask_always"),
+		"max_session_duration_minutes": policyWhole(0, 1440),
+		"idle_lock_timeout_minutes":    policyWhole(0, 120),
+		"wallpaper":                    policyChoice("show", "hide_during_session", "hide_always"),
 	},
 	"features": {
 		"allow_file_transfer": policySwitch,
@@ -166,6 +168,11 @@ func checkOrgPolicy(category string, body any) string {
 	for _, key := range keys {
 		rule, known := rules[key]
 		if !known {
+			if category == "connection" {
+				if refused := renamed.Refusal(renamed.ConnectionPolicy, func(name string) bool { return name == key }); refused != "" {
+					return refused
+				}
+			}
 			return key + " is not a setting of the " + category + " policy"
 		}
 		if problem := rule(group[key]); problem != "" {

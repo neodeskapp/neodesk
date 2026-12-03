@@ -7,7 +7,7 @@
    "condition_op": "",
    "condition_type": "disk_usage",
    "condition_value": "12.5",
-   "cooldown_secs": "900",
+   "cooldown_seconds": "900",
    "description": 5,
    "enabled": "false",
    "name": "Types",

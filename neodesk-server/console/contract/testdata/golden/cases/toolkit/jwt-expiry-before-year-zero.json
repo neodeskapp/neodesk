@@ -34,7 +34,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.expiry.secondsLeft"
+    "data.expiry.remainingSeconds"
    ],
    "body": {
     "kind": "json",
@@ -67,7 +67,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.expiry.secondsLeft"
+    "data.expiry.remainingSeconds"
    ],
    "body": {
     "kind": "json",
@@ -105,7 +105,7 @@
    },
    "volatile": [
     {
-     "path": "data.expiry.secondsLeft",
+     "path": "data.expiry.remainingSeconds",
      "integer": true
     }
    ],
@@ -116,7 +116,7 @@
       "expiry": {
        "date": "-001199-02-15T14:13:21.000Z",
        "expired": true,
-       "secondsLeft": 0
+       "remainingSeconds": 0
       },
       "hasSig": false,
       "header": {

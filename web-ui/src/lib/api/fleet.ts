@@ -141,7 +141,7 @@ export const Task = v.looseObject({
 	script: Str,
 	payload: Str,
 	retries: OptNum,
-	timeout: OptNum,
+	timeout_seconds: OptNum,
 	next_run: Str,
 	/** How many devices of the last run are in each state (list reads) */
 	counts: v.optional(v.nullable(v.record(v.string(), v.number())), null),
@@ -172,7 +172,7 @@ export interface TaskInput {
 	schedule_value: string;
 	script: string;
 	retries: number;
-	timeout: number;
+	timeout_seconds: number;
 	/** Each run, whatever started it, opens a maintenance window for its devices */
 	hold_alerts?: boolean;
 }

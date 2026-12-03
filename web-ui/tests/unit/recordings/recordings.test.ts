@@ -34,9 +34,9 @@ vi.mock('../../../src/lib/api/recordings.ts', async (orig) => ({
 	startRecording: vi.fn(async (body: unknown) => {
 		if (startError) throw startError;
 		started.push(body);
-		return { recording: { id: '0123456789abcdef' }, mode: 'always', piece_max: 1 };
+		return { recording: { id: '0123456789abcdef' }, mode: 'always', piece_max_bytes: 1 };
 	}),
-	uploadPiece: vi.fn(async (_id: string, pos: number, blob: Blob) => ({ size: pos + blob.size })),
+	uploadPiece: vi.fn(async (_id: string, pos: number, blob: Blob) => ({ size_bytes: pos + blob.size })),
 	endRecording: vi.fn(async () => ({ success: true }))
 }));
 

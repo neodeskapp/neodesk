@@ -634,12 +634,12 @@ type EnrollmentResponse struct {
 	DeviceID          string          `json:"device_id"`
 	DeviceToken       string          `json:"device_token,omitempty"`
 	ServerTime        int64           `json:"server_time"`
-	SyncMode          string          `json:"sync_mode,omitempty"`    // silent, standard, turbo
-	DisplayName       string          `json:"display_name,omitempty"` // Operator-assigned name
-	Branding          *BrandingConfig `json:"branding,omitempty"`     // Inline branding
-	ServerKey         string          `json:"server_key,omitempty"`   // Ed25519 public key (base64)
-	HeartbeatSec      int             `json:"heartbeat_interval"`     // Heartbeat interval
-	Message           string          `json:"message,omitempty"`      // Human-readable message
+	SyncMode          string          `json:"sync_mode,omitempty"`        // silent, standard, turbo
+	DisplayName       string          `json:"display_name,omitempty"`     // Operator-assigned name
+	Branding          *BrandingConfig `json:"branding,omitempty"`         // Inline branding
+	ServerKey         string          `json:"server_key,omitempty"`       // Ed25519 public key (base64)
+	HeartbeatSec      int             `json:"heartbeat_interval_seconds"` // Heartbeat interval
+	Message           string          `json:"message,omitempty"`          // Human-readable message
 	Error             string          `json:"error,omitempty"`
 	SuggestedDeviceID string          `json:"suggested_device_id,omitempty"`
 }

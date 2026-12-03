@@ -57,15 +57,15 @@ describe('values from the policies in force', () => {
 	test('only what the organization stored becomes a value; 0, off and empty lists stay', () => {
 		const v = valuesFromResolved(
 			resolved({
-				connection: { mode: 'unattended', idle_lock_timeout: 0 },
+				connection: { mode: 'unattended', idle_lock_timeout_minutes: 0 },
 				features: { allow_audio: false },
 				security: { allowed_operators: ['remote_operator', 'demo_operator'] },
 				network: { allowed_relay_servers: [] }
 			})
 		);
 		expect(v['connection.mode']).toBe('unattended');
-		expect(v['connection.idle_lock_timeout']).toBe(0);
-		expect(v['connection.max_session_duration']).toBeNull();
+		expect(v['connection.idle_lock_timeout_minutes']).toBe(0);
+		expect(v['connection.max_session_duration_minutes']).toBeNull();
 		expect(v['features.allow_audio']).toBe(false);
 		expect(v['features.allow_clipboard']).toBeNull();
 		expect(v['security.allowed_operators']).toEqual(['remote_operator', 'demo_operator']);
@@ -142,22 +142,22 @@ describe('saving', () => {
 	test('wrong numbers and wrong list entries are named per field, only where a rule is set', () => {
 		const v = valuesFromResolved(resolved());
 		expect(fieldProblems(v)).toEqual([]);
-		v['connection.max_session_duration'] = 1441;
-		v['connection.idle_lock_timeout'] = 1.5;
+		v['connection.max_session_duration_minutes'] = 1441;
+		v['connection.idle_lock_timeout_minutes'] = 1.5;
 		v['security.password_min_length'] = 5;
 		v['network.ip_allowlist'] = ['10.0.0.0/8', 'not-a-cidr'];
 		v['network.allowed_relay_servers'] = ['relay one.example.com'];
 		expect(fieldProblems(v)).toEqual([
-			{ field: 'connection.max_session_duration', entry: '' },
-			{ field: 'connection.idle_lock_timeout', entry: '' },
+			{ field: 'connection.max_session_duration_minutes', entry: '' },
+			{ field: 'connection.idle_lock_timeout_minutes', entry: '' },
 			{ field: 'security.password_min_length', entry: '' },
 			{ field: 'network.allowed_relay_servers', entry: 'relay one.example.com' },
 			{ field: 'network.ip_allowlist', entry: 'not-a-cidr' }
 		]);
-		v['connection.max_session_duration'] = 1440;
-		v['connection.idle_lock_timeout'] = null;
-		expect(fieldProblems(v).map((p) => p.field)).not.toContain('connection.max_session_duration');
-		expect(fieldProblems(v).map((p) => p.field)).not.toContain('connection.idle_lock_timeout');
+		v['connection.max_session_duration_minutes'] = 1440;
+		v['connection.idle_lock_timeout_minutes'] = null;
+		expect(fieldProblems(v).map((p) => p.field)).not.toContain('connection.max_session_duration_minutes');
+		expect(fieldProblems(v).map((p) => p.field)).not.toContain('connection.idle_lock_timeout_minutes');
 	});
 });
 
@@ -258,7 +258,11 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 			desktop: [],
 			companion: [],
 			headless: [],
-			none: ['connection.max_session_duration', 'connection.idle_lock_timeout', 'connection.wallpaper'],
+			none: [
+				'connection.max_session_duration_minutes',
+				'connection.idle_lock_timeout_minutes',
+				'connection.wallpaper'
+			],
 			server: []
 		});
 		expect(whoApplies('security', r)).toEqual({

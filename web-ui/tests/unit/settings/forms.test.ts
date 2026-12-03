@@ -130,19 +130,19 @@ describe('Sign-in', () => {
 	test('LDAP: defaults in, trimmed text out, numbers as typed', () => {
 		const v0 = ldapFromServer({});
 		expect(v0.port).toBe(389);
-		expect(v0.conn_timeout_sec).toBe(10);
+		expect(v0.conn_timeout_seconds).toBe(10);
 		expect(v0.default_role).toBe('viewer');
 		const out = ldapPayload({
 			...v0,
 			host: '  ldap.example.com ',
 			port: null,
-			conn_timeout_sec: 0,
+			conn_timeout_seconds: 0,
 			enabled: true
 		});
 		expect(out.host).toBe('ldap.example.com');
 		// Numbers go out as typed: an empty one is no value, a 0 is refused by the form (L418)
 		expect(out.port).toBe(null);
-		expect(out.conn_timeout_sec).toBe(0);
+		expect(out.conn_timeout_seconds).toBe(0);
 		expect(out.enabled).toBe(true);
 		expect(ldapFromServer({ port: '636', enabled: 1 })).toMatchObject({ port: 636, enabled: true });
 	});

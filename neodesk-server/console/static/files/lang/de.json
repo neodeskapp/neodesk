@@ -5944,7 +5944,6 @@
     "encoded": "Kodiert",
     "no_processes": "Der Server hat keine Prozessliste geliefert.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Speicher (MB)",
     "no_disks": "Der Server hat keine Laufwerke geliefert.",
     "mount": "Laufwerk",
     "used": "Belegt",
@@ -5956,7 +5955,8 @@
     "container": "Container",
     "ports": "Ports",
     "no_log_lines": "Keine Protokollzeilen gefunden. Der Server hat keine Protokolldatei, die dieses Werkzeug lesen kann.",
-    "log_title": "{source}, letzte {count} Zeilen"
+    "log_title": "{source}, letzte {count} Zeilen",
+    "memory": "Speicher"
   },
   "policies": {
     "select_org": "Organisation",

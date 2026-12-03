@@ -55,7 +55,6 @@
     "kind": "json",
     "json": [
      {
-      "bytesTransferred": 5,
       "chunksReceived": 2,
       "createdAt": "<volatile>",
       "createdBy": "e2e_admin",
@@ -64,13 +63,13 @@
       "filename": "log.txt",
       "id": "<volatile>",
       "mimeType": "application/octet-stream",
-      "size": 5,
+      "sizeBytes": 5,
       "status": "completed",
       "totalChunks": 1,
+      "transferredBytes": 5,
       "updatedAt": "<volatile>"
      },
      {
-      "bytesTransferred": 11,
       "chunksReceived": 2,
       "createdAt": "<volatile>",
       "createdBy": "agent:900100001",
@@ -79,9 +78,10 @@
       "filename": "contract_report.txt",
       "id": "<volatile>",
       "mimeType": "text/plain",
-      "size": 11,
+      "sizeBytes": 11,
       "status": "completed",
       "totalChunks": 1,
+      "transferredBytes": 11,
       "updatedAt": "<volatile>"
      }
     ]

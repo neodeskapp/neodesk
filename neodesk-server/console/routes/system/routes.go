@@ -46,13 +46,13 @@ type Options struct {
 }
 
 // ProcessInfo is the console's process as the system information shows
-// it. The sizes are in megabytes.
+// it.
 type ProcessInfo struct {
-	PID       int   `json:"pid"`
-	Uptime    int64 `json:"uptime"`
-	HeapUsed  int64 `json:"heapUsed"`
-	HeapTotal int64 `json:"heapTotal"`
-	RSS       int64 `json:"rss"`
+	PID            int    `json:"pid"`
+	UptimeSeconds  int64  `json:"uptimeSeconds"`
+	HeapUsedBytes  uint64 `json:"heapUsedBytes"`
+	HeapTotalBytes uint64 `json:"heapTotalBytes"`
+	RSSBytes       uint64 `json:"rssBytes"`
 }
 
 type handlers struct {
@@ -142,12 +142,11 @@ func ownProcess(started time.Time) ProcessInfo {
 	if rss == 0 {
 		rss = mem.Sys
 	}
-	round := func(bytes uint64) int64 { return int64((bytes + megabyte/2) / megabyte) }
 	return ProcessInfo{
-		PID:       os.Getpid(),
-		Uptime:    int64(time.Since(started) / time.Second),
-		HeapUsed:  round(mem.HeapAlloc),
-		HeapTotal: round(mem.HeapSys),
-		RSS:       round(rss),
+		PID:            os.Getpid(),
+		UptimeSeconds:  int64(time.Since(started) / time.Second),
+		HeapUsedBytes:  mem.HeapAlloc,
+		HeapTotalBytes: mem.HeapSys,
+		RSSBytes:       rss,
 	}
 }

@@ -141,10 +141,10 @@ func TestRelays(t *testing.T) {
 				t.Errorf("%s\n got  %d %s\n want %d %s", name, got, answer, status, want)
 			}
 		}
-		const first = `{"id":"r-0000000000000001","created_at":"2026-11-10T12:00:00.001Z","name":"Edge 1","address":"relay.example.com:21117","location":"Lab","max_sessions":10,"max_bandwidth_mbps":20,"updated_at":"2026-11-10T12:00:00.002Z","connected_devices":0,"active_sessions":0,"bandwidth_mbps":0,"cpu":0,"memory":0,"status":"unknown"}`
+		const first = `{"id":"r-0000000000000001","created_at":"2026-11-10T12:00:00.001Z","name":"Edge 1","address":"relay.example.com:21117","location":"Lab","max_sessions":10,"max_bandwidth_bps":20000000,"updated_at":"2026-11-10T12:00:00.002Z","connected_devices":0,"active_sessions":0,"bandwidth_bps":0,"cpu_percent":0,"memory_percent":0,"status":"unknown"}`
 		check("empty list", "GET", relays, "", 200, `{"data":[]}`)
-		check("empty capacity", "GET", "/api/panel/scaling/capacity", "", 200, `{"data":{"relay_count":0,"max_devices":500,"max_sessions":50,"max_bandwidth_mbps":100}}`)
-		check("create", "POST", relays, `{"name":" Edge 1 ","address":" relay.example.com:21117 ","location":" Lab ","max_sessions":"10 seats","max_bandwidth_mbps":20.9,"status":"online","cpu":99}`, 201, `{"data":`+first+`}`)
+		check("empty capacity", "GET", "/api/panel/scaling/capacity", "", 200, `{"data":{"relay_count":0,"max_devices":500,"max_sessions":50,"max_bandwidth_bps":100000000}}`)
+		check("create", "POST", relays, `{"name":" Edge 1 ","address":" relay.example.com:21117 ","location":" Lab ","max_sessions":"10 seats","max_bandwidth_bps":20000000.9,"status":"online","cpu":99}`, 201, `{"data":`+first+`}`)
 		if got := stored(t, db, keyRelays); got != "["+first+"]" {
 			t.Errorf("stored: %s", got)
 		}
@@ -160,12 +160,12 @@ func TestRelays(t *testing.T) {
 		check("metrics of an unknown relay", "GET", "/api/nd"+relays+"/nope/metrics", "", 404, `{"error":"not found"}`)
 
 		// Defaults: 50 sessions and 100 Mbit/s when the body gives no number
-		const second = `{"id":"r-0000000000000002","created_at":"2026-11-10T12:00:00.003Z","name":"Edge 2","address":"[2001:db8::7]:443","location":"","max_sessions":50,"max_bandwidth_mbps":100,"updated_at":"2026-11-10T12:00:00.004Z","connected_devices":0,"active_sessions":0,"bandwidth_mbps":0,"cpu":0,"memory":0,"status":"unknown"}`
-		check("create with defaults", "POST", "/api/nd"+relays, `{"name":"Edge 2","address":"[2001:db8::7]:443","max_sessions":"many","max_bandwidth_mbps":null}`, 201, `{"data":`+second+`}`)
-		check("capacity", "GET", "/api/panel/scaling/capacity", "", 200, `{"data":{"relay_count":2,"max_devices":900,"max_sessions":60,"max_bandwidth_mbps":120}}`)
+		const second = `{"id":"r-0000000000000002","created_at":"2026-11-10T12:00:00.003Z","name":"Edge 2","address":"[2001:db8::7]:443","location":"","max_sessions":50,"max_bandwidth_bps":100000000,"updated_at":"2026-11-10T12:00:00.004Z","connected_devices":0,"active_sessions":0,"bandwidth_bps":0,"cpu_percent":0,"memory_percent":0,"status":"unknown"}`
+		check("create with defaults", "POST", "/api/nd"+relays, `{"name":"Edge 2","address":"[2001:db8::7]:443","max_sessions":"many","max_bandwidth_bps":null}`, 201, `{"data":`+second+`}`)
+		check("capacity", "GET", "/api/panel/scaling/capacity", "", 200, `{"data":{"relay_count":2,"max_devices":900,"max_sessions":60,"max_bandwidth_bps":120000000}}`)
 
 		// An update keeps id and time of creation and replaces the rest
-		const updated = `{"id":"r-0000000000000001","created_at":"2026-11-10T12:00:00.001Z","name":"Edge (EU) #1","address":"10.0.0.5:21118","location":"","max_sessions":250,"max_bandwidth_mbps":100,"updated_at":"2026-11-10T12:00:00.005Z","connected_devices":0,"active_sessions":0,"bandwidth_mbps":0,"cpu":0,"memory":0,"status":"unknown"}`
+		const updated = `{"id":"r-0000000000000001","created_at":"2026-11-10T12:00:00.001Z","name":"Edge (EU) #1","address":"10.0.0.5:21118","location":"","max_sessions":250,"max_bandwidth_bps":100000000,"updated_at":"2026-11-10T12:00:00.005Z","connected_devices":0,"active_sessions":0,"bandwidth_bps":0,"cpu_percent":0,"memory_percent":0,"status":"unknown"}`
 		check("update", "PUT", relays+"/r-0000000000000001", `{"name":"Edge (EU) #1","address":"10.0.0.5:21118","max_sessions":250}`, 200, `{"data":`+updated+`}`)
 		check("update to a taken address", "PUT", relays+"/r-0000000000000002", `{"name":"Edge 2","address":"10.0.0.5:21118"}`, 409, `{"error":"another relay already uses this address"}`)
 		check("update keeping its own address", "PUT", relays+"/r-0000000000000002", `{"name":"Edge 2b","address":"[2001:db8::7]:443"}`, 200, `{"data":`+strings.NewReplacer(`"Edge 2"`, `"Edge 2b"`, "00.004Z", "00.006Z").Replace(second)+`}`)
@@ -248,8 +248,10 @@ func TestRelayValidation(t *testing.T) {
 			{`{"name":"x","address":"a:1","max_sessions":0}`, "max_sessions out of range"},
 			{`{"name":"x","address":"a:1","max_sessions":"-4"}`, "max_sessions out of range"},
 			{`{"name":"x","address":"a:1","max_sessions":100001}`, "max_sessions out of range"},
-			{`{"name":"x","address":"a:1","max_bandwidth_mbps":0.5}`, "max_bandwidth_mbps out of range"},
-			{`{"name":"x","address":"a:1","max_bandwidth_mbps":"1000001"}`, "max_bandwidth_mbps out of range"},
+			{`{"name":"x","address":"a:1","max_bandwidth_bps":500000}`, "max_bandwidth_bps out of range"},
+			{`{"name":"x","address":"a:1","max_bandwidth_bps":"1000001000000"}`, "max_bandwidth_bps out of range"},
+			// the old name is refused, not dropped for the default
+			{`{"name":"x","address":"a:1","max_bandwidth_mbps":500}`, "max_bandwidth_mbps is now named max_bandwidth_bps (bits per second, not megabits); send max_bandwidth_bps"},
 		}
 		for _, c := range cases {
 			for _, target := range []struct{ method, path string }{{"POST", relays}, {"PUT", relays + "/r-1"}} {
@@ -264,8 +266,8 @@ func TestRelayValidation(t *testing.T) {
 		// What passes: the limits themselves, names in any script, and
 		// values of other types as JavaScript writes them
 		accepted := []string{
-			`{"name":"` + strings.Repeat("n", 80) + `","address":"a:1","location":"` + strings.Repeat("l", 80) + `","max_sessions":1,"max_bandwidth_mbps":1}`,
-			`{"name":"中继 Rélais ١ (a/b) #2_x-y.z","address":"A-b_c.d:65535","max_sessions":100000,"max_bandwidth_mbps":1000000}`,
+			`{"name":"` + strings.Repeat("n", 80) + `","address":"a:1","location":"` + strings.Repeat("l", 80) + `","max_sessions":1,"max_bandwidth_bps":1000000}`,
+			`{"name":"中继 Rélais ١ (a/b) #2_x-y.z","address":"A-b_c.d:65535","max_sessions":100000,"max_bandwidth_bps":1000000000000}`,
 			`{"name":7,"address":"[::1]:1"}`,
 			`{"name":true,"address":"x:2","location":["a","b"]}`,
 		}
@@ -296,7 +298,7 @@ func TestRelayLimitAndStoredOddities(t *testing.T) {
 		admin := s.signIn("admin")
 		var full []string
 		for i := 0; i < maxRelays; i++ {
-			full = append(full, fmt.Sprintf(`{"id":"old-%d","address":"h:%d","max_sessions":1,"max_bandwidth_mbps":2}`, i, i+1))
+			full = append(full, fmt.Sprintf(`{"id":"old-%d","address":"h:%d","max_sessions":1,"max_bandwidth_bps":2000000}`, i, i+1))
 		}
 		if err := setSetting(ctx, db, keyRelays, "["+strings.Join(full, ",")+"]"); err != nil {
 			t.Fatal(err)
@@ -304,7 +306,7 @@ func TestRelayLimitAndStoredOddities(t *testing.T) {
 		if status, answer := s.send(admin, "POST", relays, `{"name":"x","address":"new:1"}`); status != 400 || answer != `{"error":"too many relay entries (max 100)"}` {
 			t.Errorf("101st relay: %d %s", status, answer)
 		}
-		if status, answer := s.send(admin, "GET", "/api/panel/scaling/capacity", ""); status != 200 || answer != `{"data":{"relay_count":100,"max_devices":20500,"max_sessions":100,"max_bandwidth_mbps":200}}` {
+		if status, answer := s.send(admin, "GET", "/api/panel/scaling/capacity", ""); status != 200 || answer != `{"data":{"relay_count":100,"max_devices":20500,"max_sessions":100,"max_bandwidth_bps":200000000}}` {
 			t.Errorf("capacity of 100: %d %s", status, answer)
 		}
 
@@ -313,7 +315,7 @@ func TestRelayLimitAndStoredOddities(t *testing.T) {
 			t.Fatal(err)
 		}
 		status, answer := s.send(admin, "PUT", relays+"/r-a", `{"name":"New","address":"old:1"}`)
-		want := `{"data":{"region":"eu","id":"r-a","name":"New","address":"old:1","notes":{"b":1,"a":[1.5,null]},"max_sessions":50,"location":"","max_bandwidth_mbps":100,"updated_at":"2026-11-10T12:00:00.001Z","connected_devices":0,"active_sessions":0,"bandwidth_mbps":0,"cpu":0,"memory":0,"status":"unknown"}}`
+		want := `{"data":{"region":"eu","id":"r-a","name":"New","address":"old:1","notes":{"b":1,"a":[1.5,null]},"max_sessions":50,"location":"","max_bandwidth_bps":100000000,"updated_at":"2026-11-10T12:00:00.001Z","connected_devices":0,"active_sessions":0,"bandwidth_bps":0,"cpu_percent":0,"memory_percent":0,"status":"unknown"}}`
 		if status != 200 || answer != want {
 			t.Errorf("update of an old entry:\n got  %d %s\n want 200 %s", status, answer, want)
 		}
@@ -353,7 +355,7 @@ func TestRelayLimitAndStoredOddities(t *testing.T) {
 			{"create at a taken address", "POST", relays, `{"name":"x","address":"b:1"}`, `409 {"error":"a relay with this address already exists"}`, withNull},
 			{"update", "PUT", relays + "/r-b", `{"name":"x","address":"c:1"}`, `200 {"data":{"id":"r-b","address":"c:1","max_sessions":50,`, `[null,{"id":"r-b","address":"c:1",`},
 			{"delete", "DELETE", relays + "/r-b", "", `200 {"ok":true}`, `[null]`},
-			{"capacity", "GET", "/api/panel/scaling/capacity", "", `200 {"data":{"relay_count":1,"max_devices":700,"max_sessions":7,"max_bandwidth_mbps":100}}`, withNull},
+			{"capacity", "GET", "/api/panel/scaling/capacity", "", `200 {"data":{"relay_count":1,"max_devices":700,"max_sessions":7,"max_bandwidth_bps":100000000}}`, withNull},
 		} {
 			if err := setSetting(ctx, db, keyRelays, withNull); err != nil {
 				t.Fatal(err)

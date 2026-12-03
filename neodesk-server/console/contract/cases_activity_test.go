@@ -28,7 +28,7 @@ func init() {
 	session := func(list string) []string {
 		return []string{
 			list + "[*].id", "~" + list + "[*].app_name", "~" + list + "[*].window_title", "~" + list + "[*].category",
-			"%" + list + "[*].started_at", "%" + list + "[*].ended_at", list + "[*].duration_secs", "%" + list + "[*].created_at",
+			"%" + list + "[*].started_at", "%" + list + "[*].ended_at", list + "[*].duration_seconds", "%" + list + "[*].created_at",
 		}
 	}
 	// Every session and every summary of a device: how many there are
@@ -36,7 +36,7 @@ func init() {
 	whole := []string{"~sessions", "~summaries", "session_count"}
 	// A list cut to its first rows, with all summaries
 	cut := append(session("sessions"), "~summaries")
-	app := []string{"~top_apps[*].app_name", "~top_apps[*].category", "top_apps[*].total_secs", "top_apps[*].session_count"}
+	app := []string{"~top_apps[*].app_name", "~top_apps[*].category", "top_apps[*].total_seconds", "top_apps[*].session_count"}
 	few := contract.Roles("signed-out", "guest_issuer", "viewer", "admin")
 	const device = "/api/activity/900100001"
 

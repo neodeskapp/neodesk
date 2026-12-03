@@ -57,7 +57,7 @@ describe('server management answers', () => {
 			isDirectory: true,
 			isSymlink: false,
 			mode: 493,
-			size: null
+			sizeBytes: null
 		});
 		expect(String(vi.mocked(fetch).mock.calls[0]?.[0])).toBe('/api/server-management/files?path=%2Fapp');
 	});
@@ -67,14 +67,14 @@ describe('relay server answers', () => {
 	test('a list in { data } or bare, numbers from strings', async () => {
 		answer({ data: [{ id: 'r-1', name: 'A', address: 'a:1', max_sessions: '20', status: null }] });
 		const list = await listRelays();
-		expect(list[0]).toMatchObject({ id: 'r-1', max_sessions: 20, status: '', cpu: 0 });
+		expect(list[0]).toMatchObject({ id: 'r-1', max_sessions: 20, status: '', cpu_percent: 0 });
 		vi.restoreAllMocks();
 		answer([{ id: 7, name: 'B' }]);
 		expect((await listRelays())[0]?.id).toBe('7');
 	});
 
 	test('capacity is unwrapped from { data }', async () => {
-		answer({ data: { relay_count: 0, max_devices: 500, max_sessions: 50, max_bandwidth_mbps: 100 } });
+		answer({ data: { relay_count: 0, max_devices: 500, max_sessions: 50, max_bandwidth_bps: 100e6 } });
 		expect(await getCapacity()).toMatchObject({ max_devices: 500 });
 	});
 });
@@ -102,7 +102,7 @@ describe('capacity test answers', () => {
 				tier: 'iron',
 				maxConnections: 60,
 				rampSteps: [1, 2],
-				finalMetrics: { cpu: 80, mem: 40, disk: 10 }
+				finalMetrics: { cpuPercent: 80, memPercent: 40, diskPercent: 10 }
 			}
 		});
 		expect(s.lastResult).toMatchObject({ tier: 'iron', rampSteps: [1, 2], valid: false, aborted: false });

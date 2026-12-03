@@ -44,10 +44,12 @@ func init() {
 			Name: "resources", Path: "/api/server-management/resources",
 			Volatile: []string{
 				"~snapshot.arch", "snapshot.cpuCount", "~snapshot.cpuModel", "~snapshot.release", "~snapshot.platform",
-				"snapshot.mem.total", "snapshot.mem.free", "snapshot.mem.used", "snapshot.mem.percent",
-				"snapshot.swap.free", "snapshot.swap.total", "snapshot.swap.used",
-				"snapshot.cpu", "snapshot.load", "snapshot.uptime", "snapshot.nodeUptime", "snapshot.ts",
+				"snapshot.mem.totalBytes", "snapshot.mem.freeBytes", "snapshot.mem.usedBytes", "snapshot.mem.usedPercent",
+				"snapshot.swap.freeBytes", "snapshot.swap.totalBytes", "snapshot.swap.usedBytes",
+				"snapshot.cpuPercent", "snapshot.load", "snapshot.uptimeSeconds", "snapshot.nodeUptimeSeconds", "%snapshot.at",
 				"snapshot.disks[#]", "snapshot.network[#]", "snapshot.history[#]", "~snapshot.nodeVersion",
+				// the size and file system of the machine's disks
+				"snapshot.disks[*].sizeBytes", "~snapshot.disks[*].mount", "~snapshot.disks[*].fstype",
 			},
 		},
 		get("services", "services", nil),

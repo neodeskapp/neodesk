@@ -178,7 +178,9 @@
 	const fileLine = $derived.by(() => {
 		if (!data || main.kind !== 'download') return '';
 		const d = main.download;
-		const file = d.size ? t('onboard.public.file_line', { file: d.file, size: formatBytes(d.size) }) : d.file;
+		const file = d.size_bytes
+			? t('onboard.public.file_line', { file: d.file, size: formatBytes(d.size_bytes) })
+			: d.file;
 		return mine?.platform === 'windows' && data.publisher
 			? `${file}. ${t('onboard.public.publisher', { publisher: data.publisher })}`
 			: file;

@@ -36,7 +36,7 @@
     "top_apps[*].app_name",
     "top_apps[*].category",
     "top_apps[*].session_count",
-    "top_apps[*].total_secs"
+    "top_apps[*].total_seconds"
    ],
    "body": {
     "kind": "json",
@@ -75,7 +75,7 @@
     "top_apps[*].app_name",
     "top_apps[*].category",
     "top_apps[*].session_count",
-    "top_apps[*].total_secs"
+    "top_apps[*].total_seconds"
    ],
    "body": {
     "kind": "json",
@@ -123,7 +123,7 @@
     "top_apps[*].app_name",
     "top_apps[*].category",
     "top_apps[*].session_count",
-    "top_apps[*].total_secs"
+    "top_apps[*].total_seconds"
    ],
    "body": {
     "kind": "json",

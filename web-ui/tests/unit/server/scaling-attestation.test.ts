@@ -30,12 +30,12 @@ const relay = (over: Partial<Relay> = {}): Relay => ({
 	address: 'relay.example.com:21117',
 	location: 'Office',
 	max_sessions: 50,
-	max_bandwidth_mbps: 100,
+	max_bandwidth_bps: 100e6,
 	connected_devices: 0,
 	active_sessions: 0,
-	bandwidth_mbps: 0,
-	cpu: 0,
-	memory: 0,
+	bandwidth_bps: 0,
+	cpu_percent: 0,
+	memory_percent: 0,
 	status: 'unknown',
 	...over
 });
@@ -98,7 +98,7 @@ describe('relay servers: values', () => {
 		expect(relayName([relay()], 'gone')).toBe('gone');
 	});
 	test('capacity: totals against the limits, with the old defaults', () => {
-		const list = [relay({ connected_devices: 100, active_sessions: 10, bandwidth_mbps: 12.34 })];
+		const list = [relay({ connected_devices: 100, active_sessions: 10, bandwidth_bps: 12.34e6 })];
 		expect(totals(list)).toEqual({ devices: 100, sessions: 10, bandwidth: 12.3 });
 		const tiers = capacityTiers(list, null);
 		expect(tiers.map((x) => [x.current, x.max])).toEqual([
@@ -107,13 +107,13 @@ describe('relay servers: values', () => {
 			[12.3, 100]
 		]);
 		expect(
-			capacityTiers(list, { relay_count: 1, max_devices: 700, max_sessions: 60, max_bandwidth_mbps: 200 })[0]
+			capacityTiers(list, { relay_count: 1, max_devices: 700, max_sessions: 60, max_bandwidth_bps: 200e6 })[0]
 				?.max
 		).toBe(700);
 	});
 	test('advice: no relays, high device and session use, hot relay servers', () => {
 		expect(recommendations([], null).map((r) => r.key)).toEqual(['scaling.rec_no_relays']);
-		const busy = [relay({ connected_devices: 450, active_sessions: 45, cpu: 90, name: 'Hot' })];
+		const busy = [relay({ connected_devices: 450, active_sessions: 45, cpu_percent: 90, name: 'Hot' })];
 		const recs = recommendations(busy, null);
 		expect(recs.map((r) => r.key)).toEqual([
 			'scaling.rec_devices_high',

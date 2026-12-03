@@ -5950,7 +5950,6 @@
     "encoded": "Đã mã hóa",
     "no_processes": "Máy chủ không trả về danh sách tiến trình.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Bộ nhớ (MB)",
     "no_disks": "Máy chủ không trả về ổ đĩa nào.",
     "mount": "Ổ đĩa",
     "used": "Đã dùng",
@@ -5962,7 +5961,8 @@
     "container": "Vùng chứa",
     "ports": "Cổng",
     "no_log_lines": "Không tìm thấy dòng nhật ký nào. Máy chủ không có tệp nhật ký mà công cụ này có thể đọc.",
-    "log_title": "{source}, {count} dòng cuối"
+    "log_title": "{source}, {count} dòng cuối",
+    "memory": "Bộ nhớ"
   },
   "policies": {
     "select_org": "Tổ chức",

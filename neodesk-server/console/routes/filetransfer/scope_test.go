@@ -130,7 +130,7 @@ func TestTransfersKeepToTheScope(t *testing.T) {
 	}
 
 	start := func(who *proxytest.Account, device string) (int, string) {
-		body := `{"direction":"upload","device_id":"` + device + `","filename":"a.txt","size":2}`
+		body := `{"direction":"upload","device_id":"` + device + `","filename":"a.txt","sizeBytes":2}`
 		return do(who, "POST", "/api/files/transfer", &body)
 	}
 	before := len(transfers.ListTransfers(service.Filter{}))

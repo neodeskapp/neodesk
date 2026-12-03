@@ -48,7 +48,7 @@ export type Availability = v.InferOutput<typeof Availability>;
 export function getAvailability(id: string, day: string, signal?: AbortSignal): Promise<Availability> {
 	return api(wrapped(Availability), `/api/devices/${enc(id)}/availability`, {
 		signal,
-		query: { day, tz_offset: new Date().getTimezoneOffset() }
+		query: { day, tz_offset_minutes: new Date().getTimezoneOffset() }
 	});
 }
 

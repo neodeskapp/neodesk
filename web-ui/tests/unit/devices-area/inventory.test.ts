@@ -73,7 +73,11 @@ describe('updated', () => {
 });
 
 describe('count line', () => {
-	const rows = [row({ cpu_usage: 10 }), row({ device_id: '2', cpu_usage: '31' }), row({ device_id: '3' })];
+	const rows = [
+		row({ cpu_percent: 10 }),
+		row({ device_id: '2', cpu_percent: '31' }),
+		row({ device_id: '3' })
+	];
 
 	test('devices, average load and what the search shows', () => {
 		expect(countLine(rows, false, false, 3)).toEqual([
@@ -139,9 +143,9 @@ describe('side column', () => {
 		const rows = [
 			row({ device_id: 'a', disk_max_used_percent: 93.6 }),
 			row({ device_id: 'b', disk_max_used_percent: 90 }),
-			row({ device_id: 'c', disk_max_used_percent: 99, memory_total_mb: 1000, memory_used_mb: 950 }),
-			row({ device_id: 'd', memory_total_mb: 1000, memory_used_mb: 920 }),
-			row({ device_id: 'e', memory_total_mb: 1000, memory_used_mb: 900 })
+			row({ device_id: 'c', disk_max_used_percent: 99, memory_total_bytes: 1000, memory_used_bytes: 950 }),
+			row({ device_id: 'd', memory_total_bytes: 1000, memory_used_bytes: 920 }),
+			row({ device_id: 'e', memory_total_bytes: 1000, memory_used_bytes: 900 })
 		];
 		expect(fullDisks(rows).map((r) => r.device_id)).toEqual(['c', 'a']);
 		expect(fullMemory(rows).map((m) => [m.row.device_id, m.pct])).toEqual([

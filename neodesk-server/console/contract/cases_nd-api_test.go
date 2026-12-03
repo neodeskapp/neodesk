@@ -191,7 +191,7 @@ func init() {
 		dev(contract.Case{Name: "operator-session-record-bad-device", Method: "POST", Path: "/api/nd/operator/sessions", Headers: operator, Body: map[string]any{"action": "start", "device_id": "9 0"}}),
 		dev(contract.Case{
 			Name: "operator-sessions", Path: "/api/nd/operator/sessions", Query: map[string][]string{"limit": {"5"}}, Headers: operator,
-			Volatile: []string{"~sessions[*].duration_secs"},
+			Volatile: []string{"~sessions[*].duration_seconds"},
 		}),
 
 		// The notification bell of the web app

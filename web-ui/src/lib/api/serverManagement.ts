@@ -57,18 +57,18 @@ export function getServerInfo(signal?: AbortSignal) {
 	return api(ServerInfo, '/api/server-management/info', { signal });
 }
 
-const Sample = v.looseObject({ at: TimeMsOr0, cpu: Num, mem: Num });
+const Sample = v.looseObject({ at: TimeMsOr0, cpuPercent: Num, memPercent: Num });
 export type Sample = v.InferOutput<typeof Sample>;
 
-const Disk = v.looseObject({ mount: Str, fs: Str, size: Num, total: Num, used: Num });
+const Disk = v.looseObject({ mount: Str, fs: Str, sizeBytes: Num, usedBytes: Num });
 export type Disk = v.InferOutput<typeof Disk>;
 
 export const Snapshot = v.looseObject({
-	cpu: Num,
-	mem: v.optional(v.looseObject({ total: Num, used: Num, percent: Num }), {}),
+	cpuPercent: Num,
+	mem: v.optional(v.looseObject({ totalBytes: Num, usedBytes: Num, usedPercent: Num }), {}),
 	load: v.optional(v.array(v.union([v.number(), v.string()])), []),
-	uptime: Num,
-	nodeUptime: Num,
+	uptimeSeconds: Num,
+	nodeUptimeSeconds: Num,
 	cpuCount: Num,
 	cpuModel: Str,
 	platform: Str,
@@ -118,7 +118,7 @@ export const FileEntry = v.looseObject({
 	type: v.optional(v.picklist(['dir', 'file', 'symlink'])),
 	isDirectory: Bool,
 	isSymlink: Bool,
-	size: Num,
+	sizeBytes: Num,
 	mtime: v.optional(v.unknown()),
 	mode: Num
 });
@@ -143,7 +143,7 @@ export function listFiles(path: string, signal?: AbortSignal) {
 
 export const FileContent = v.looseObject({
 	path: Str,
-	size: Num,
+	sizeBytes: Num,
 	isBinary: Bool,
 	binary: Bool,
 	truncated: Bool,

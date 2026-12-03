@@ -32,7 +32,7 @@ type sslData struct {
 	Organization any         `json:"organization"`
 	ValidFrom    string      `json:"validFrom"`
 	ValidTo      string      `json:"validTo"`
-	DaysLeft     int64       `json:"daysLeft"`
+	DaysLeft     int64       `json:"remainingDays"`
 	Serial       string      `json:"serial"`
 	Fingerprint  string      `json:"fingerprint"`
 	AltNames     []string    `json:"altNames"`

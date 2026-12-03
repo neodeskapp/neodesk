@@ -121,7 +121,7 @@ func TestServerStatus(t *testing.T) {
 	}
 	w.h.now = func() time.Time { return w.h.started.Add(125*time.Second + 900*time.Millisecond) }
 	want(t, "running", w.get("viewer", "/api/server/status"), 200,
-		`{"success":true,"data":{"backend":"neodesk","uptime":125,"hbbs":{"status":"running"},"hbbr":{"status":"running"},"signal":{"status":"running"},`+
+		`{"success":true,"data":{"backend":"neodesk","uptime_seconds":125,"hbbs":{"status":"running"},"hbbr":{"status":"running"},"signal":{"status":"running"},`+
 			`"api_port":21114,"signal_port":21116,"relay_port":21117,"nat_port":21115,"ws_signal_port":21118,"ws_relay_port":21119,"client_api_port":21121,"console_port":5000}}`)
 
 	// The ports follow the configuration
@@ -129,7 +129,7 @@ func TestServerStatus(t *testing.T) {
 	w.cfg.SignalPort, w.cfg.RelayPort = 31116, 41117
 	w.h.now = func() time.Time { return w.h.started }
 	want(t, "other ports", w.get("viewer", "/api/server/status"), 200,
-		`{"success":true,"data":{"backend":"neodesk","uptime":0,"hbbs":{"status":"running"},"hbbr":{"status":"running"},"signal":{"status":"running"},`+
+		`{"success":true,"data":{"backend":"neodesk","uptime_seconds":0,"hbbs":{"status":"running"},"hbbr":{"status":"running"},"signal":{"status":"running"},`+
 			`"api_port":21121,"signal_port":31116,"relay_port":41117,"nat_port":31115,"ws_signal_port":31118,"ws_relay_port":41119,"client_api_port":21121,"console_port":8443}}`)
 }
 
@@ -268,19 +268,19 @@ func TestClientConfig(t *testing.T) {
 
 func TestBandwidth(t *testing.T) {
 	w := newWorld(t, nil, nil)
-	zeros := `{"success":true,"data":{"relay_active":0,"total_relayed":0,"bytes_transferred":0,"active_sessions":0,"throttle_hits":0}}`
+	zeros := `{"success":true,"data":{"relay_active":0,"relayed_sessions":0,"transferred_bytes":0,"active_sessions":0,"throttle_hits":0}}`
 
-	w.api.set("/api/server/stats", `{"relay_active_sessions":2,"relay_total_relayed":17,"bandwidth_bytes_transferred":123456789012,"bandwidth_active_sessions":1,"bandwidth_throttle_hits":4,"peers_total":9}`)
+	w.api.set("/api/server/stats", `{"relay_active_sessions":2,"relay_relayed_sessions":17,"bandwidth_transferred_bytes":123456789012,"bandwidth_active_sessions":1,"bandwidth_throttle_hits":4,"peers_total":9}`)
 	want(t, "counters", w.get("viewer", "/api/server/bandwidth"), 200,
-		`{"success":true,"data":{"relay_active":2,"total_relayed":17,"bytes_transferred":123456789012,"active_sessions":1,"throttle_hits":4}}`)
+		`{"success":true,"data":{"relay_active":2,"relayed_sessions":17,"transferred_bytes":123456789012,"active_sessions":1,"throttle_hits":4}}`)
 	if calls := w.api.seen(); len(calls) != 1 || calls[0] != "GET /api/server/stats" {
 		t.Errorf("calls = %v", calls)
 	}
 
 	// What the server sends is handed on unless it counts as nothing
-	w.api.set("/api/server/stats", `{"relay_active_sessions":"3","relay_total_relayed":null,"bandwidth_bytes_transferred":false,"bandwidth_active_sessions":"","bandwidth_throttle_hits":[1]}`)
+	w.api.set("/api/server/stats", `{"relay_active_sessions":"3","relay_relayed_sessions":null,"bandwidth_transferred_bytes":false,"bandwidth_active_sessions":"","bandwidth_throttle_hits":[1]}`)
 	want(t, "other types", w.get("viewer", "/api/server/bandwidth"), 200,
-		`{"success":true,"data":{"relay_active":"3","total_relayed":0,"bytes_transferred":0,"active_sessions":0,"throttle_hits":[1]}}`)
+		`{"success":true,"data":{"relay_active":"3","relayed_sessions":0,"transferred_bytes":0,"active_sessions":0,"throttle_hits":[1]}}`)
 
 	for _, body := range []string{`{}`, `[]`, `"text"`, `null`, `7`, `{"error":"no statistics"}`} {
 		w.api.set("/api/server/stats", body)

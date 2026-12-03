@@ -178,9 +178,14 @@ func normalize(v any, base, sys string, uid, gid float64) any {
 		if m, ok := out["mtime"].(string); ok && isoFormat.MatchString(m) {
 			out["mtime"] = "<time>"
 		}
+		// Node named the size without its unit (the formats standard)
+		if size, ok := out["size"]; ok {
+			out["sizeBytes"] = size
+			delete(out, "size")
+		}
 		if dir, _ := out["isDirectory"].(bool); dir {
-			if _, ok := out["size"].(float64); ok {
-				out["size"] = "<size>"
+			if _, ok := out["sizeBytes"].(float64); ok {
+				out["sizeBytes"] = "<size>"
 			}
 		}
 		for _, key := range []string{"uid", "gid"} {
@@ -436,7 +441,7 @@ func withMovedFiles(want, got any) any {
 			}
 			if path, ok := x["path"].(string); ok && movedFiles[path] {
 				if g, ok := gotOf[path]; ok {
-					for _, k := range []string{"size", "content", "truncated"} {
+					for _, k := range []string{"sizeBytes", "size", "content", "truncated"} {
 						if _, has := x[k]; has {
 							out[k] = g[k]
 						}

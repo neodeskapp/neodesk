@@ -841,8 +841,18 @@ func (pg *PostgresDB) Migrate() error {
 		`ALTER TABLE device_tokens ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'device'`,
 		// peer_metrics: network rates of NeoDesk telemetry, and a value
 		// the device did not measure stays NULL (L480)
-		`ALTER TABLE peer_metrics ADD COLUMN IF NOT EXISTS net_rx_bps REAL`,
-		`ALTER TABLE peer_metrics ADD COLUMN IF NOT EXISTS net_tx_bps REAL`,
+		`ALTER TABLE peer_metrics ADD COLUMN IF NOT EXISTS received_bps REAL`,
+		`ALTER TABLE peer_metrics ADD COLUMN IF NOT EXISTS transmitted_bps REAL`,
+		// peer_metrics held the rates in bytes per second as net_rx_bps and
+		// net_tx_bps: they move into the columns of bits per second once
+		`DO $$ BEGIN
+			IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+				AND table_name = 'peer_metrics' AND column_name = 'net_rx_bps') THEN
+				UPDATE peer_metrics SET received_bps = net_rx_bps * 8, transmitted_bps = net_tx_bps * 8;
+				ALTER TABLE peer_metrics DROP COLUMN net_rx_bps;
+				ALTER TABLE peer_metrics DROP COLUMN net_tx_bps;
+			END IF;
+		END $$`,
 		// peer_connection_sessions: how a session was relayed (sites and relay nodes)
 		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS relay_via TEXT NOT NULL DEFAULT ''`,
 		// peer_connection_sessions: "terminal" or "files" for a session a
@@ -918,6 +928,9 @@ func (pg *PostgresDB) Migrate() error {
 		return err
 	}
 	if err := pg.dropDevelopmentUpdateChannel(); err != nil {
+		return err
+	}
+	if err := pg.nameStoredUnits(); err != nil {
 		return err
 	}
 	if err := migrateResourcePolicyUnits(pg); err != nil {
@@ -2616,7 +2629,7 @@ func (pg *PostgresDB) SavePeerMetric(peerID string, cpu, memory, disk float64) e
 // the device did not send stays NULL.
 func (pg *PostgresDB) SavePeerUsage(peerID string, u PeerUsage) error {
 	_, err := pg.pool.Exec(pg.ctx,
-		`INSERT INTO peer_metrics (peer_id, cpu_usage, memory_usage, disk_usage, net_rx_bps, net_tx_bps)
+		`INSERT INTO peer_metrics (peer_id, cpu_usage, memory_usage, disk_usage, received_bps, transmitted_bps)
 		 VALUES ($1, $2, $3, $4, $5, $6)`,
 		peerID, u.CPU, u.Memory, u.Disk, u.NetRx, u.NetTx)
 	return err
@@ -2628,7 +2641,7 @@ func (pg *PostgresDB) GetPeerMetrics(peerID string, limit int) ([]*PeerMetric, e
 		limit = 100
 	}
 	rows, err := pg.pool.Query(pg.ctx,
-		`SELECT id, peer_id, cpu_usage, memory_usage, disk_usage, net_rx_bps, net_tx_bps, created_at
+		`SELECT id, peer_id, cpu_usage, memory_usage, disk_usage, received_bps, transmitted_bps, created_at
 		 FROM peer_metrics WHERE peer_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2`,
 		peerID, limit)
 	if err != nil {

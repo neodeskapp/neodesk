@@ -194,15 +194,15 @@ func percent(v *float64) *float64 {
 	return &p
 }
 
-// rate is a non-negative rate in bytes per second, as peer_metrics holds
-// it, from one in bits per second, or nil.
+// rate is a non-negative rate in bits per second, as peer_metrics holds
+// it, or nil.
 func rate(bitsPerSecond *float64) *float64 {
 	v := bitsPerSecond
 	if v == nil || math.IsNaN(*v) || math.IsInf(*v, 0) || *v < 0 {
 		return nil
 	}
-	bytes := *v / 8
-	return &bytes
+	bits := *v
+	return &bits
 }
 
 // savePeerUsage adds the metrics of a telemetry heartbeat to the device's

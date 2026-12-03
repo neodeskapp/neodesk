@@ -6287,7 +6287,6 @@
     "encoded": "已编码",
     "no_processes": "服务器未返回进程列表。",
     "cpu_percent": "CPU %",
-    "memory_mb": "内存 (MB)",
     "no_disks": "服务器未返回任何驱动器。",
     "mount": "驱动器",
     "used": "已用",
@@ -6299,7 +6298,8 @@
     "container": "容器",
     "ports": "端口",
     "no_log_lines": "未找到日志行。服务器上没有此工具可读取的日志文件。",
-    "log_title": "{source}，最后 {count} 行"
+    "log_title": "{source}，最后 {count} 行",
+    "memory": "内存"
   },
   "policies": {
     "select_org": "组织",

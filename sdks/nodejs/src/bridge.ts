@@ -337,7 +337,7 @@ export class CDAPBridge extends EventEmitter {
       device: { name: this.deviceName, type: this.deviceType },
       capabilities: ['telemetry', 'commands', 'alerts', 'logs'],
       widgets,
-      heartbeat_interval: this.heartbeatSec,
+      heartbeat_interval_seconds: this.heartbeatSec,
     };
     if (this._alerts.size > 0) manifest.alerts = [...this._alerts.values()];
     if (this.bridgeName) {

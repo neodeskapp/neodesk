@@ -116,12 +116,12 @@ func init() {
 		contract.Case{
 			Name: "jwt-expired", Method: "POST", Path: "/api/toolkit/jwt-decode",
 			Body:     map[string]any{"token": jwt(header, `{"sub":"1234567890","name":"Jo","exp":1000000000,"iat":999999000}`) + ".c2ln"},
-			Volatile: []string{"data.expiry.secondsLeft"},
+			Volatile: []string{"data.expiry.remainingSeconds"},
 		},
 		contract.Case{
 			Name: "jwt-valid-for-long", Method: "POST", Path: "/api/toolkit/jwt-decode",
 			Body:     map[string]any{"token": jwt(header, `{"exp":9999999999.5,"roles":["a","b"],"n":{"10":1,"b":2,"2":3},"big":1e21,"small":1.0,"neg":-0}`) + ".sig"},
-			Volatile: []string{"data.expiry.secondsLeft"}, Roles: few,
+			Volatile: []string{"data.expiry.remainingSeconds"}, Roles: few,
 		},
 		post("jwt-no-expiry", "/api/toolkit/jwt-decode", map[string]any{"token": jwt(header, `{"sub":"x","exp":0}`) + ".sig"}, few...),
 		post("jwt-two-parts", "/api/toolkit/jwt-decode", map[string]any{"token": jwt(`{"alg":"none"}`, `{"sub":"x"}`)}, few...),
@@ -140,27 +140,27 @@ func init() {
 		contract.Case{
 			Name: "jwt-expiry-as-text", Method: "POST", Path: "/api/toolkit/jwt-decode",
 			Body:     map[string]any{"token": jwt(header, `{"exp":" 0x10 "}`)},
-			Volatile: []string{"data.expiry.secondsLeft"}, Roles: few,
+			Volatile: []string{"data.expiry.remainingSeconds"}, Roles: few,
 		},
 		contract.Case{
 			Name: "jwt-expiry-true", Method: "POST", Path: "/api/toolkit/jwt-decode",
 			Body:     map[string]any{"token": jwt(header, `{"exp":true}`)},
-			Volatile: []string{"data.expiry.secondsLeft"}, Roles: few,
+			Volatile: []string{"data.expiry.remainingSeconds"}, Roles: few,
 		},
 		contract.Case{
 			Name: "jwt-expiry-list", Method: "POST", Path: "/api/toolkit/jwt-decode",
 			Body:     map[string]any{"token": jwt(header, `{"exp":[[1700000000.9]]}`)},
-			Volatile: []string{"data.expiry.secondsLeft"}, Roles: few,
+			Volatile: []string{"data.expiry.remainingSeconds"}, Roles: few,
 		},
 		contract.Case{
 			Name: "jwt-expiry-before-year-zero", Method: "POST", Path: "/api/toolkit/jwt-decode",
 			Body:     map[string]any{"token": jwt(header, `{"exp":-99999999999}`)},
-			Volatile: []string{"data.expiry.secondsLeft"}, Roles: few,
+			Volatile: []string{"data.expiry.remainingSeconds"}, Roles: few,
 		},
 		contract.Case{
 			Name: "jwt-expiry-far-future", Method: "POST", Path: "/api/toolkit/jwt-decode",
 			Body:     map[string]any{"token": jwt(header, `{"exp":8640000000000}`)},
-			Volatile: []string{"data.expiry.secondsLeft"}, Roles: few,
+			Volatile: []string{"data.expiry.remainingSeconds"}, Roles: few,
 		},
 		post("jwt-expiry-out-of-range", "/api/toolkit/jwt-decode", map[string]any{"token": jwt(header, `{"exp":8640000000001}`)}, few...),
 		post("jwt-expiry-not-a-number", "/api/toolkit/jwt-decode", map[string]any{"token": jwt(header, `{"exp":"soon"}`)}, few...),

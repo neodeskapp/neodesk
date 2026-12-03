@@ -197,12 +197,12 @@
        "mode": "on_request",
        "org_id": "<volatile>",
        "session_id": null,
-       "size": 37,
+       "size_bytes": 37,
        "source": "browser",
        "started_at": "<volatile>",
        "state": "finished",
        "storage": "folder",
-       "stored": 70,
+       "stored_bytes": 70,
        "user_id": 8,
        "username": "e2e_global_admin"
       }
@@ -288,12 +288,12 @@
        "mode": "on_request",
        "org_id": "<volatile>",
        "session_id": null,
-       "size": 37,
+       "size_bytes": 37,
        "source": "browser",
        "started_at": "<volatile>",
        "state": "finished",
        "storage": "folder",
-       "stored": 70,
+       "stored_bytes": 70,
        "user_id": 6,
        "username": "e2e_super_admin"
       }
@@ -379,12 +379,12 @@
        "mode": "on_request",
        "org_id": "<volatile>",
        "session_id": null,
-       "size": 37,
+       "size_bytes": 37,
        "source": "browser",
        "started_at": "<volatile>",
        "state": "finished",
        "storage": "folder",
-       "stored": 70,
+       "stored_bytes": 70,
        "user_id": 5,
        "username": "e2e_admin"
       }

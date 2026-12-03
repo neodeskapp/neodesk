@@ -388,12 +388,12 @@ var stepDifferences = map[string]struct {
 	// SC3: 0.0.1.0 is in 0.0.0.0/8, which the guard refuses
 	"resolve: 256": {status: 500, text: `{"error":"Hostname 256 resolves to blocked address 0.0.1.0"}`},
 	// NM7: a timeout below 1 is refused before anything leaves the server
-	"ping: timeout below zero":               {status: 400, text: `{"error":"timeout must be at least 1"}`},
-	"ping: timeout far below zero":           {status: 400, text: `{"error":"timeout must be at least 1"}`},
-	"tcp: timeout below zero":                {status: 400, text: `{"error":"timeout must be at least 1"}`},
-	"tcp: timeout below zero and a bad port": {status: 400, text: `{"error":"timeout must be at least 1"}`},
-	"http: timeout below zero":               {status: 400, text: `{"error":"timeout must be at least 1"}`},
-	"http: timeout checked after the url":    {status: 400, text: `{"error":"timeout must be at least 1"}`},
+	"ping: timeout below zero":               {status: 400, text: `{"error":"timeout_ms must be at least 1"}`},
+	"ping: timeout far below zero":           {status: 400, text: `{"error":"timeout_ms must be at least 1"}`},
+	"tcp: timeout below zero":                {status: 400, text: `{"error":"timeout_ms must be at least 1"}`},
+	"tcp: timeout below zero and a bad port": {status: 400, text: `{"error":"timeout_ms must be at least 1"}`},
+	"http: timeout below zero":               {status: 400, text: `{"error":"timeout_ms must be at least 1"}`},
+	"http: timeout checked after the url":    {status: 400, text: `{"error":"timeout_ms must be at least 1"}`},
 	// NM5: the check connects to an IPv6 address the guard passed, where
 	// nothing listens on this test's machine; Node looked it up as a name
 	"http: a v6 address": {status: 200, text: `{"url":"http://[2001:db8::1]:9/","success":false,"rtt_ms":null,"status_code":null,"error":"connect ECONNREFUSED 2001:db8::1:9"}`},
@@ -544,11 +544,12 @@ func TestNodeSteps(t *testing.T) {
 			if s.As != nil {
 				as = *s.As
 			}
+			s.Body = toolBody(s.Path, s.Body)
 			if readAsSQLite && db.IsPostgres() && idStep.writes {
 				restore := keepTargets(t, db)
 				rec := w.do(as, s.Method, s.Path, s.Body, s.BodyType)
 				restore()
-				if rec.Code != s.Status || maskTimes(rec.Body.String()) != maskTimes(storetest.APITimes(s.Text)) {
+				if rec.Code != s.Status || maskTimes(rec.Body.String()) != maskTimes(storetest.UnitNames(storetest.APITimes(s.Text))) {
 					t.Errorf("%s (C7): %d %s, want %d %s", s.Name, rec.Code, rec.Body.String(), s.Status, s.Text)
 				}
 				continue
@@ -584,7 +585,7 @@ func TestNodeSteps(t *testing.T) {
 			}
 			if enabledByZero[s.Name] {
 				want := strings.NewReplacer(`"enabled":1`, `"enabled":0`, `"enabled":true`, `"enabled":false`).Replace(s.Text)
-				if rec.Code != http.StatusCreated || maskTimes(rec.Body.String()) != maskTimes(storetest.APITimes(want)) {
+				if rec.Code != http.StatusCreated || maskTimes(rec.Body.String()) != maskTimes(storetest.UnitNames(storetest.APITimes(want))) {
 					t.Errorf("%s: %d %s, want 201 %s", s.Name, rec.Code, rec.Body.String(), want)
 				}
 				storeAsNode(t, db, step{Name: s.Name, Method: "PATCH", Text: s.Text})
@@ -613,7 +614,7 @@ func TestNodeSteps(t *testing.T) {
 			if s.Method == "HEAD" {
 				continue
 			}
-			if got, want := maskTimes(rec.Body.String()), orderSameNames(maskTimes(storetest.APITimes(s.Text))); got != want {
+			if got, want := maskTimes(rec.Body.String()), orderSameNames(maskTimes(storetest.UnitNames(storetest.APITimes(s.Text)))); got != want {
 				t.Errorf("%s: %s", s.Name, firstDifference(got, want))
 			}
 		}
@@ -868,11 +869,11 @@ func firstDifference(got, want string) string {
 func TestPingToolArguments(t *testing.T) {
 	w := newWorld(t, storetest.Migrated(t), names{"internal.corp": json.RawMessage(`["10.1.2.3"]`)})
 	for body, want := range map[string]string{
-		`{"host":"10.1.2.3"}`:                       "-c 1 -W 5 10.1.2.3",
-		`{"host":"10.1.2.3","timeout":"2500ms"}`:    "-c 1 -W 3 10.1.2.3",
-		`{"host":"10.1.2.3","timeout":0}`:           "-c 1 -W 5 10.1.2.3",
-		`{"host":"Internal.Corp","timeout":[1000]}`: "-c 1 -W 1 10.1.2.3",
-		`{"host":"10.1.2.3","timeout":"soon"}`:      "-c 1 -W 5 10.1.2.3",
+		`{"host":"10.1.2.3"}`:                          "-c 1 -W 5 10.1.2.3",
+		`{"host":"10.1.2.3","timeout_ms":"2500ms"}`:    "-c 1 -W 3 10.1.2.3",
+		`{"host":"10.1.2.3","timeout_ms":0}`:           "-c 1 -W 5 10.1.2.3",
+		`{"host":"Internal.Corp","timeout_ms":[1000]}`: "-c 1 -W 1 10.1.2.3",
+		`{"host":"10.1.2.3","timeout_ms":"soon"}`:      "-c 1 -W 5 10.1.2.3",
 	} {
 		w.pinged = nil
 		rec := w.do("adm", "POST", "/api/network/ping", &body, "")
@@ -925,10 +926,10 @@ func TestTCPToolTimeout(t *testing.T) {
 		return dialer.limit[0]
 	}
 	for body, want := range map[string]time.Duration{
-		`{"host":"192.0.2.10","port":80}`:                  5 * time.Second,
-		`{"host":"192.0.2.10","port":80,"timeout":"1500"}`: 1500 * time.Millisecond,
-		`{"host":"192.0.2.10","port":80,"timeout":0}`:      5 * time.Second,
-		`{"host":"192.0.2.10","port":80,"timeout":"x"}`:    5 * time.Second,
+		`{"host":"192.0.2.10","port":80}`:                     5 * time.Second,
+		`{"host":"192.0.2.10","port":80,"timeout_ms":"1500"}`: 1500 * time.Millisecond,
+		`{"host":"192.0.2.10","port":80,"timeout_ms":0}`:      5 * time.Second,
+		`{"host":"192.0.2.10","port":80,"timeout_ms":"x"}`:    5 * time.Second,
 	} {
 		if got := call(body); got > want || got < want-time.Second {
 			t.Errorf("%s: the connection may take %s, want %s", body, got, want)
@@ -941,12 +942,12 @@ func TestTCPToolTimeout(t *testing.T) {
 // to the same bound (BUGS RV44).
 func TestToolsAndTargetsBoundTheTimeout(t *testing.T) {
 	w := newWorld(t, storetest.Migrated(t), names{})
-	tooLong := `{"error":"timeout must be at most 60000"}`
+	tooLong := `{"error":"timeout_ms must be at most 60000"}`
 	for _, c := range []struct{ path, body string }{
-		{"/api/network/ping", `{"host":"10.1.2.3","timeout":60001}`},
-		{"/api/network/ping", `{"host":"10.1.2.3","timeout":2147480000}`},
-		{"/api/network/tcp", `{"host":"10.1.2.3","port":80,"timeout":"60001"}`},
-		{"/api/network/http", `{"url":"http://10.1.2.3/","timeout":1e9}`},
+		{"/api/network/ping", `{"host":"10.1.2.3","timeout_ms":60001}`},
+		{"/api/network/ping", `{"host":"10.1.2.3","timeout_ms":2147480000}`},
+		{"/api/network/tcp", `{"host":"10.1.2.3","port":80,"timeout_ms":"60001"}`},
+		{"/api/network/http", `{"url":"http://10.1.2.3/","timeout_ms":1e9}`},
 	} {
 		w.pinged = nil
 		if rec := w.do("olga", "POST", c.path, &c.body, ""); rec.Code != http.StatusBadRequest || rec.Body.String() != tooLong || len(w.pinged) != 0 {
@@ -954,7 +955,7 @@ func TestToolsAndTargetsBoundTheTimeout(t *testing.T) {
 		}
 	}
 	w.pinged = nil
-	body := `{"host":"192.0.2.10","timeout":60000}`
+	body := `{"host":"192.0.2.10","timeout_ms":60000}`
 	if rec := w.do("olga", "POST", "/api/network/ping", &body, ""); rec.Code != http.StatusOK || len(w.pinged) != 1 || w.pinged[0] != "-c 1 -W 60 192.0.2.10" {
 		t.Errorf("a timeout of 60000: %d %s, ping got %q", rec.Code, rec.Body.String(), w.pinged)
 	}
@@ -1043,4 +1044,35 @@ func (d *countingDialer) DialContext(ctx context.Context, network, address strin
 	d.dialed = append(d.dialed, address)
 	d.mu.Unlock()
 	return nothingListens{}.DialContext(ctx, network, address)
+}
+
+// toolBody is the body of a step of Node for the API of now: the tools'
+// timeout is timeout_ms (the formats standard), where Node read timeout.
+func toolBody(path string, body *string) *string {
+	if body == nil || !strings.HasPrefix(path, "/api/network/") {
+		return body
+	}
+	switch strings.TrimPrefix(path, "/api/network/") {
+	case "ping", "tcp", "http":
+		renamed := strings.ReplaceAll(*body, `"timeout":`, `"timeout_ms":`)
+		return &renamed
+	}
+	return body
+}
+
+// TestToolsRefuseTheOldTimeoutName: a tool that sends its timeout as
+// timeout is refused with a message that names timeout_ms, before anything
+// leaves the server, instead of running with the default.
+func TestToolsRefuseTheOldTimeoutName(t *testing.T) {
+	w := newWorld(t, storetest.Migrated(t), names{})
+	for _, c := range []struct{ path, body string }{
+		{"/api/network/ping", `{"host":"10.1.2.3","timeout":500}`},
+		{"/api/network/tcp", `{"host":"10.1.2.3","port":80,"timeout":500}`},
+		{"/api/network/http", `{"url":"http://10.1.2.3/","timeout":500}`},
+	} {
+		w.pinged = nil
+		if rec := w.do("olga", "POST", c.path, &c.body, ""); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "timeout_ms") || len(w.pinged) != 0 {
+			t.Errorf("%s %s: %d %s, ping got %q; want 400 naming timeout_ms", c.path, c.body, rec.Code, rec.Body.String(), w.pinged)
+		}
+	}
 }

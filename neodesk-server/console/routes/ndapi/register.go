@@ -46,7 +46,7 @@ type registered struct {
 	Success           bool       `json:"success"`
 	DeviceID          string     `json:"device_id"`
 	ServerTime        httpx.Time `json:"server_time"`
-	HeartbeatInterval int        `json:"heartbeat_interval"`
+	HeartbeatInterval int        `json:"heartbeat_interval_seconds"`
 	DeviceToken       string     `json:"device_token,omitempty"`
 }
 

@@ -165,7 +165,7 @@ func TestProfilesThemesFontsBackgrounds(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(uploads, "logo-0123456789abcdef.png"), []byte("png"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if res := admin.Do("GET", "/api/settings/branding/backgrounds", ""); !strings.Contains(res.Body, `"name":"bg-0123456789abcdef.png","url":"/uploads/bg-0123456789abcdef.png","size":3`) || strings.Contains(res.Body, "logo-") {
+		if res := admin.Do("GET", "/api/settings/branding/backgrounds", ""); !strings.Contains(res.Body, `"name":"bg-0123456789abcdef.png","url":"/uploads/bg-0123456789abcdef.png","size_bytes":3`) || strings.Contains(res.Body, "logo-") {
 			t.Errorf("backgrounds: %s", res.Body)
 		}
 		if res := admin.Do("GET", "/api/settings/fonts/local", ""); res.Body != `{"success":true,"data":[]}` {

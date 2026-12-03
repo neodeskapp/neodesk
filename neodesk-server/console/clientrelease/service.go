@@ -99,7 +99,7 @@ type Options struct {
 type Offer struct {
 	Package
 	Version string `json:"version"`
-	Size    int64  `json:"size"`
+	Size    int64  `json:"size_bytes"`
 }
 
 // Status is what an admin sees of the cache.

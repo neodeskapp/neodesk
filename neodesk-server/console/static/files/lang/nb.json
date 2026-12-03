@@ -5950,7 +5950,6 @@
     "encoded": "Kodet",
     "no_processes": "Serveren returnerte ingen prosessliste.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Minne (MB)",
     "no_disks": "Serveren returnerte ingen stasjoner.",
     "mount": "Stasjon",
     "used": "Brukt",
@@ -5962,7 +5961,8 @@
     "container": "Container",
     "ports": "Porter",
     "no_log_lines": "Fant ingen logglinjer. Serveren har ingen loggfil som dette verktøyet kan lese.",
-    "log_title": "{source}, siste {count} linjer"
+    "log_title": "{source}, siste {count} linjer",
+    "memory": "Minne"
   },
   "policies": {
     "select_org": "Organisasjon",

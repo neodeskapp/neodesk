@@ -5,10 +5,12 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"math"
 	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -66,6 +68,40 @@ type fakeAPI struct {
 	calls    []string
 }
 
+// metricNames names a device's usage as the API does now (the formats
+// standard): the latest sample's *_usage are *_percent, a sample of the
+// history has cpu_percent, memory_percent, disk_percent and at, and the
+// system information's memory_gb is memory_bytes.
+func metricNames(body string) string {
+	body = storetest.UnitNames(body)
+	body = memoryGB.ReplaceAllStringFunc(body, func(m string) string {
+		gib, err := strconv.ParseFloat(memoryGB.FindStringSubmatch(m)[1], 64)
+		if err != nil {
+			return m
+		}
+		return `"memory_bytes":` + strconv.FormatInt(int64(math.Round(gib*(1<<30))), 10)
+	})
+	return metricsHistory.ReplaceAllStringFunc(body, func(history string) string {
+		return historyNames.Replace(history)
+	})
+}
+
+var (
+	// memoryGB is the system information's memory in GiB, which the API
+	// answers as memory_bytes
+	memoryGB       = regexp.MustCompile(`"memory_gb":(-?[0-9.]+)`)
+	metricsHistory = regexp.MustCompile(`"metrics_history":\[[^\]]*\]`)
+	historyNames   = strings.NewReplacer(`{"cpu":`, `{"cpu_percent":`, `,"memory":`, `,"memory_percent":`,
+		`,"disk":`, `,"disk_percent":`, `,"time":`, `,"at":`)
+)
+
+// unitQuery names the query parameter of a day's availability with its
+// unit as the API reads it now; nodeQuery is the name Node sent.
+var (
+	unitQuery = strings.NewReplacer("tz_offset=", "tz_offset_minutes=", "tz_offset[", "tz_offset_minutes[", "tz_offset%5B", "tz_offset_minutes%5B")
+	nodeQuery = strings.NewReplacer("tz_offset_minutes=", "tz_offset=", "tz_offset_minutes[", "tz_offset[", "tz_offset_minutes%5B", "tz_offset%5B")
+)
+
 // unsetDeviceTimes are a device's times Node answered as "" when unset.
 var unsetDeviceTimes = regexp.MustCompile(`"(created_at|last_online)":""`)
 
@@ -90,6 +126,8 @@ func (a *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		call += " " + string(raw)
 	}
 	a.calls = append(a.calls, call)
+	// the API server's answers are keyed by Node's query (tz_offset)
+	key = nodeQuery.Replace(key)
 	answer, ok := a.override[key]
 	if !ok {
 		answer, ok = a.table[key]
@@ -236,7 +274,7 @@ func TestNodeAnswers(t *testing.T) {
 			if step.Body != nil {
 				body = *step.Body
 			}
-			got := a.Do(step.Method, step.Path, body, "Accept", "application/json")
+			got := a.Do(step.Method, unitQuery.Replace(step.Path), body, "Accept", "application/json")
 			calls := api.taken()
 			if isFixed && recordFixed {
 				answers[key] = fixedAnswer{Status: got.Status, Answer: normalize(got.Body), Calls: normalizeAll(calls)}
@@ -246,10 +284,10 @@ func TestNodeAnswers(t *testing.T) {
 			// tables has the API's times; what it passes on from the
 			// stand-in API server is as that sent it, but a device's unset
 			// created_at and last_online, which are null
-			nodeAnswer := unsetDeviceTimes.ReplaceAllString(sincePrivacyRule(sinceFO1(step.Answer)), `"$1":null`)
+			nodeAnswer := metricNames(unsetDeviceTimes.ReplaceAllString(sincePrivacyRule(sinceFO1(step.Answer)), `"$1":null`))
 			same := got.Status == step.Status && (step.StatusOnly || normalize(got.Body) == normalize(nodeAnswer) ||
 				normalize(got.Body) == normalize(storetest.SQLiteTimes(nodeAnswer))) &&
-				normalize(strings.Join(calls, "\n")) == normalize(strings.Join(step.Extra.Calls, "\n"))
+				normalize(strings.Join(calls, "\n")) == normalize(unitQuery.Replace(strings.Join(step.Extra.Calls, "\n")))
 			if same {
 				continue
 			}

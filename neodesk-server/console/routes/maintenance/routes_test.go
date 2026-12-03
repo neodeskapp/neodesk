@@ -227,7 +227,7 @@ func TestHeldDevicesSayWhoMayEndAndExtend(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := newWorld(t, db)
 		create := func(role, name, scope string) string {
-			got := send(w, role, "POST", "/api/maintenance/windows", `{"name":"`+name+`","scope":"`+scope+`","minutes":60,"grace_min":15}`)
+			got := send(w, role, "POST", "/api/maintenance/windows", `{"name":"`+name+`","scope":"`+scope+`","minutes":60,"grace_minutes":15}`)
 			if got.Status != 201 {
 				t.Fatalf("create %s: %d %s", name, got.Status, got.Body)
 			}
@@ -237,7 +237,7 @@ func TestHeldDevicesSayWhoMayEndAndExtend(t *testing.T) {
 		type held struct {
 			WindowID  string `json:"window_id"`
 			Grace     bool   `json:"grace"`
-			GraceMin  int    `json:"grace_min"`
+			GraceMin  int    `json:"grace_minutes"`
 			CanEnd    bool   `json:"can_end"`
 			CanExtend bool   `json:"can_extend"`
 		}
@@ -298,7 +298,7 @@ func TestHeldDevicesSayWhoMayEndAndExtend(t *testing.T) {
 func TestEndAndExtend(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := newWorld(t, db)
-		got := send(w, "admin", "POST", "/api/maintenance/windows", `{"name":"Reboots","scope":"D1","minutes":30,"grace_min":5}`)
+		got := send(w, "admin", "POST", "/api/maintenance/windows", `{"name":"Reboots","scope":"D1","minutes":30,"grace_minutes":5}`)
 		if got.Status != 201 {
 			t.Fatalf("create: %d %s", got.Status, got.Body)
 		}
@@ -422,7 +422,7 @@ func TestRefusalsNameWhatIsWrong(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := newWorld(t, db)
 		for _, c := range []struct{ body, want string }{
-			{`{"name":"x","scope":"D1","schedule":"weekly","days":["mon","xyz"],"start_time":"22:00","duration_min":60}`,
+			{`{"name":"x","scope":"D1","schedule":"weekly","days":["mon","xyz"],"start_time":"22:00","duration_minutes":60}`,
 				`{"success":false,"error":"\"xyz\" is no day of the week","code":"maintenance_schedule"}`},
 			{`{"name":"x","scope":"D1","minutes":1.5}`,
 				`{"success":false,"error":"The member minutes has the wrong type","code":"maintenance_body"}`},
@@ -432,6 +432,21 @@ func TestRefusalsNameWhatIsWrong(t *testing.T) {
 		} {
 			if got := send(w, "admin", "POST", "/api/maintenance/windows", c.body); got.Status != 400 || got.Body != c.want {
 				t.Errorf("%s: %d %s, want 400 %s", c.body, got.Status, got.Body, c.want)
+			}
+		}
+	})
+}
+
+// TestWindowRefusesTheOldMinuteNames: a window that sends its length or
+// grace time as duration_min or grace_min is refused with a message that
+// names the new member, instead of getting the defaults.
+func TestWindowRefusesTheOldMinuteNames(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		for old, now := range map[string]string{"duration_min": "duration_minutes", "grace_min": "grace_minutes"} {
+			body := `{"name":"Old","scope":"D1","schedule":"weekly","days":["sat"],"start_time":"22:00","duration_minutes":60,"` + old + `":30}`
+			if got := send(w, "admin", "POST", "/api/maintenance/windows", body); got.Status != 400 || !strings.Contains(got.Body, now) {
+				t.Errorf("%s: %d %s, want 400 naming %s", old, got.Status, got.Body, now)
 			}
 		}
 	})

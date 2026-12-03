@@ -168,8 +168,8 @@
     "kind": "json",
     "json": {
      "connection": {
-      "idle_lock_timeout": 10,
-      "max_session_duration": 240,
+      "idle_lock_timeout_minutes": 10,
+      "max_session_duration_minutes": 240,
       "mode": "attended",
       "wallpaper": "hide_during_session"
      },

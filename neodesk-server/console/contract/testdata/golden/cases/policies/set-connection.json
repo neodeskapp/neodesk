@@ -4,8 +4,8 @@
   "method": "PUT",
   "path": "/api/panel/policies/{org}/connection",
   "body": {
-   "idle_lock_timeout": 5,
-   "max_session_duration": 60,
+   "idle_lock_timeout_minutes": 5,
+   "max_session_duration_minutes": 60,
    "mode": "unattended",
    "require_approval": true
   }

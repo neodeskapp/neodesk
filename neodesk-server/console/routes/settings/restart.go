@@ -17,9 +17,9 @@ import (
 // restarts.
 
 type liveness struct {
-	Status       string `json:"status"`
-	CacheVersion string `json:"cacheVersion"`
-	Uptime       int64  `json:"uptime"`
+	Status        string `json:"status"`
+	CacheVersion  string `json:"cacheVersion"`
+	UptimeSeconds int64  `json:"uptimeSeconds"`
 }
 
 type starting struct {
@@ -50,9 +50,9 @@ func (g *general) restartStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: liveness{
-		Status:       "ok",
-		CacheVersion: g.cacheVersion,
-		Uptime:       int64(time.Since(g.started) / time.Second),
+		Status:        "ok",
+		CacheVersion:  g.cacheVersion,
+		UptimeSeconds: int64(time.Since(g.started) / time.Second),
 	}})
 }
 

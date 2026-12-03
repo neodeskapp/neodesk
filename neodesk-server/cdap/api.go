@@ -21,7 +21,7 @@ type DeviceInfo struct {
 	SessionID         string          `json:"session_id,omitempty"`
 	HeartbeatCount    int64           `json:"heartbeat_count"`
 	CommandCount      int64           `json:"command_count"`
-	HeartbeatInterval int             `json:"heartbeat_interval"`
+	HeartbeatInterval int             `json:"heartbeat_interval_seconds"`
 	Username          string          `json:"username,omitempty"`
 	Role              string          `json:"role,omitempty"`
 	ClientIP          string          `json:"client_ip,omitempty"`

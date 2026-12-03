@@ -46,7 +46,6 @@
    "body": {
     "kind": "json",
     "json": {
-     "bytesTransferred": 0,
      "chunksReceived": 0,
      "direction": "download",
      "filename": "q3_report.pdf",
@@ -54,7 +53,8 @@
      "status": "pending",
      "totalBytes": 12,
      "totalChunks": 1,
-     "transferId": "<volatile>"
+     "transferId": "<volatile>",
+     "transferredBytes": 0
     }
    }
   }

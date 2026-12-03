@@ -172,7 +172,7 @@ func (h *handlers) updatePeerInfo(ctx context.Context, id string, hardware jsjso
 		if err != nil {
 			return err
 		}
-		info.set("memory_mb", jsjson.OfNumber(round(bytes/megabyte)))
+		info.set("memory_mb", jsjson.OfNumber(round(bytes/1048576)))
 		changed = true
 	}
 	if !changed {

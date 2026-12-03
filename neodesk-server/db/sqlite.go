@@ -63,6 +63,9 @@ func (s *SQLiteDB) Migrate() error {
 	if err := s.dropDevelopmentUpdateChannel(); err != nil {
 		return err
 	}
+	if err := s.nameStoredUnits(); err != nil {
+		return err
+	}
 	if err := migrateResourcePolicyUnits(s); err != nil {
 		return err
 	}
@@ -758,9 +761,10 @@ func (s *SQLiteDB) migrateSchema() error {
 		// device_tokens: "device" admits one computer, "rollout" many
 		// (A278), each with its own device token
 		{"device_tokens", "kind", `ALTER TABLE device_tokens ADD COLUMN kind TEXT NOT NULL DEFAULT 'device'`},
-		// peer_metrics: network rates of NeoDesk telemetry (L480)
-		{"peer_metrics", "net_rx_bps", `ALTER TABLE peer_metrics ADD COLUMN net_rx_bps REAL DEFAULT NULL`},
-		{"peer_metrics", "net_tx_bps", `ALTER TABLE peer_metrics ADD COLUMN net_tx_bps REAL DEFAULT NULL`},
+		// peer_metrics: network rates of NeoDesk telemetry in bits per
+		// second (L480, the formats standard)
+		{"peer_metrics", "received_bps", `ALTER TABLE peer_metrics ADD COLUMN received_bps REAL DEFAULT NULL`},
+		{"peer_metrics", "transmitted_bps", `ALTER TABLE peer_metrics ADD COLUMN transmitted_bps REAL DEFAULT NULL`},
 		// peer_connection_sessions: how a session was relayed (sites and relay nodes)
 		{"peer_connection_sessions", "relay_via", `ALTER TABLE peer_connection_sessions ADD COLUMN relay_via TEXT NOT NULL DEFAULT ''`},
 		// peer_connection_sessions: "terminal" or "files" for a session a
@@ -784,6 +788,21 @@ func (s *SQLiteDB) migrateSchema() error {
 				if !strings.Contains(err.Error(), "duplicate column") {
 					return fmt.Errorf("db: column migration failed (%s.%s): %w", m.table, m.column, err)
 				}
+			}
+		}
+	}
+
+	// peer_metrics held the network rates in bytes per second, under the
+	// names net_rx_bps and net_tx_bps: they move into the columns of bits
+	// per second once, and the old columns go
+	if s.hasColumn("peer_metrics", "net_rx_bps") {
+		for _, stmt := range []string{
+			`UPDATE peer_metrics SET received_bps = net_rx_bps * 8, transmitted_bps = net_tx_bps * 8`,
+			`ALTER TABLE peer_metrics DROP COLUMN net_rx_bps`,
+			`ALTER TABLE peer_metrics DROP COLUMN net_tx_bps`,
+		} {
+			if _, err := s.db.Exec(stmt); err != nil {
+				return fmt.Errorf("db: peer_metrics rates in bits per second: %w", err)
 			}
 		}
 	}
@@ -2963,7 +2982,7 @@ func (s *SQLiteDB) SavePeerUsage(peerID string, u PeerUsage) error {
 	defer s.mu.Unlock()
 
 	_, err := s.db.Exec(
-		`INSERT INTO peer_metrics (peer_id, cpu_usage, memory_usage, disk_usage, net_rx_bps, net_tx_bps, created_at)
+		`INSERT INTO peer_metrics (peer_id, cpu_usage, memory_usage, disk_usage, received_bps, transmitted_bps, created_at)
 		 VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`,
 		peerID, u.CPU, u.Memory, u.Disk, u.NetRx, u.NetTx)
 	return err
@@ -2975,7 +2994,7 @@ func (s *SQLiteDB) GetPeerMetrics(peerID string, limit int) ([]*PeerMetric, erro
 	defer s.mu.RUnlock()
 
 	rows, err := s.db.Query(
-		`SELECT id, peer_id, cpu_usage, memory_usage, disk_usage, net_rx_bps, net_tx_bps, created_at
+		`SELECT id, peer_id, cpu_usage, memory_usage, disk_usage, received_bps, transmitted_bps, created_at
 		 FROM peer_metrics WHERE peer_id = ? ORDER BY created_at DESC, id DESC LIMIT ?`,
 		peerID, limit)
 	if err != nil {

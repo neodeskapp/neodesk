@@ -30,7 +30,7 @@ const window1 = {
 	starts_at: new Date(NOW - 3_600_000).toISOString(),
 	ends_at: new Date(NOW + 3_600_000).toISOString(),
 	days: [],
-	grace_min: 15,
+	grace_minutes: 15,
 	source: 'devices',
 	created_by: 'alice',
 	zone: 'Europe/Berlin',

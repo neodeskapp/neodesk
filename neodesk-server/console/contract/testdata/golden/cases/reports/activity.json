@@ -37,8 +37,8 @@
     "data.daily_reports",
     "data.devices_with_activity",
     "data.top_applications",
-    "data.total_active_secs",
-    "data.total_idle_secs"
+    "data.total_active_seconds",
+    "data.total_idle_seconds"
    ],
    "body": {
     "kind": "json",
@@ -79,8 +79,8 @@
     "data.daily_reports",
     "data.devices_with_activity",
     "data.top_applications",
-    "data.total_active_secs",
-    "data.total_idle_secs",
+    "data.total_active_seconds",
+    "data.total_idle_seconds",
     {
      "path": "generated_at",
      "format": "9999-99-99A99:99:99.999A"
@@ -93,8 +93,8 @@
       "daily_reports": 0,
       "devices_with_activity": 0,
       "top_applications": [],
-      "total_active_secs": 0,
-      "total_idle_secs": 0
+      "total_active_seconds": 0,
+      "total_idle_seconds": 0
      },
      "filters": {},
      "generated_at": "<volatile>",

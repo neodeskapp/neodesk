@@ -38,7 +38,7 @@
      "format": "9.9.9.9999999999999"
     },
     {
-     "path": "data.uptime",
+     "path": "data.uptimeSeconds",
      "integer": true
     }
    ],
@@ -48,7 +48,7 @@
      "data": {
       "cacheVersion": "<volatile>",
       "status": "ok",
-      "uptime": 0
+      "uptimeSeconds": 0
      },
      "success": true
     }
@@ -94,7 +94,7 @@
      "format": "9.9.9.9999999999999"
     },
     {
-     "path": "data.uptime",
+     "path": "data.uptimeSeconds",
      "integer": true
     }
    ],
@@ -104,7 +104,7 @@
      "data": {
       "cacheVersion": "<volatile>",
       "status": "ok",
-      "uptime": 0
+      "uptimeSeconds": 0
      },
      "success": true
     }

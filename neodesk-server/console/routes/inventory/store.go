@@ -151,7 +151,7 @@ type telemetry struct {
 	CPUUsagePercent  any         `json:"cpu_usage_percent"`
 	MemoryUsedBytes  any         `json:"memory_used_bytes"`
 	MemoryTotalBytes any         `json:"memory_total_bytes"`
-	UptimeSecs       any         `json:"uptime_secs"`
+	UptimeSecs       any         `json:"uptime_seconds"`
 	Timestamp        any         `json:"timestamp"`
 	ReceivedAt       any         `json:"received_at"`
 }

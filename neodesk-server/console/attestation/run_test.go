@@ -635,8 +635,38 @@ var nodeTS = regexp.MustCompile(`"ts":(\d+)`)
 // times now (the formats standard): "at" in RFC 3339 UTC with
 // milliseconds.
 func apiTimes(node string) string {
-	return nodeTS.ReplaceAllStringFunc(node, func(m string) string {
+	node = nodeTS.ReplaceAllStringFunc(node, func(m string) string {
 		ms, _ := strconv.ParseInt(nodeTS.FindStringSubmatch(m)[1], 10, 64)
 		return `"at":"` + httpx.ISOTime(time.UnixMilli(ms)) + `"`
 	})
+	return unitNames(node)
+}
+
+// nodeUnits are the members Node wrote without their unit, their names
+// now and the factor to the unit now (the formats standard).
+var nodeUnits = []struct {
+	member *regexp.Regexp
+	name   string
+	factor float64
+}{
+	{regexp.MustCompile(`"errorRate":(-?[0-9][0-9.eE+-]*)`), "errorPercent", 100},
+	{regexp.MustCompile(`"threshold":(-?[0-9][0-9.eE+-]*)`), "thresholdPercent", 1},
+	{regexp.MustCompile(`"cpu":(-?[0-9][0-9.eE+-]*|null)`), "cpuPercent", 1},
+	{regexp.MustCompile(`"mem":(-?[0-9][0-9.eE+-]*|null)`), "memPercent", 1},
+	{regexp.MustCompile(`"disk":(-?[0-9][0-9.eE+-]*|null)`), "diskPercent", 1},
+	{regexp.MustCompile(`"memTotal":(-?[0-9][0-9.eE+-]*|null)`), "memTotalBytes", 1},
+}
+
+// unitNames is Node's text with its members named and in the units of now.
+func unitNames(node string) string {
+	for _, u := range nodeUnits {
+		node = u.member.ReplaceAllStringFunc(node, func(m string) string {
+			value := u.member.FindStringSubmatch(m)[1]
+			if n, err := strconv.ParseFloat(value, 64); err == nil && u.factor != 1 {
+				value = strconv.FormatFloat(n*u.factor, 'f', -1, 64)
+			}
+			return `"` + u.name + `":` + value
+		})
+	}
+	return node
 }

@@ -5989,7 +5989,6 @@
     "encoded": "Kódováno",
     "no_processes": "Server nevrátil seznam procesů.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Paměť (MB)",
     "no_disks": "Server nevrátil žádné jednotky.",
     "mount": "Jednotka",
     "used": "Využito",
@@ -6001,7 +6000,8 @@
     "container": "Kontejner",
     "ports": "Porty",
     "no_log_lines": "Nebyly nalezeny žádné řádky protokolu. Server nemá soubor protokolu, který by tento nástroj mohl přečíst.",
-    "log_title": "{source}, posledních {count} řádků"
+    "log_title": "{source}, posledních {count} řádků",
+    "memory": "Paměť"
   },
   "policies": {
     "select_org": "Organizace",

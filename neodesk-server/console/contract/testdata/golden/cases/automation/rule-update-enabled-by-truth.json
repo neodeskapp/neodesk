@@ -5,7 +5,7 @@
   "path": "/api/automation/rules/{second}",
   "body": {
    "condition_value": "7",
-   "cooldown_secs": "120",
+   "cooldown_seconds": "120",
    "enabled": "false",
    "severity": "anything goes"
   }

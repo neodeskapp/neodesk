@@ -371,7 +371,7 @@ func TestStatsAverageTheLastRoundTrip(t *testing.T) {
 			}
 			return rec.Body.String()
 		}
-		if got := stats(); got != `{"total":0,"up":0,"down":0,"unknown":0,"avg_latency":null}` {
+		if got := stats(); got != `{"total":0,"up":0,"down":0,"unknown":0,"avg_latency_ms":null}` {
 			t.Errorf("no targets: %s", got)
 		}
 		ctx := context.Background()
@@ -383,13 +383,13 @@ func TestStatsAverageTheLastRoundTrip(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if got := stats(); got != `{"total":4,"up":2,"down":1,"unknown":1,"avg_latency":15.25}` {
+		if got := stats(); got != `{"total":4,"up":2,"down":1,"unknown":1,"avg_latency_ms":15.25}` {
 			t.Errorf("two round trips: %s", got)
 		}
 		if _, err := db.Exec(ctx, "UPDATE network_targets SET last_rtt_ms = NULL"); err != nil {
 			t.Fatal(err)
 		}
-		if got := stats(); got != `{"total":4,"up":2,"down":1,"unknown":1,"avg_latency":null}` {
+		if got := stats(); got != `{"total":4,"up":2,"down":1,"unknown":1,"avg_latency_ms":null}` {
 			t.Errorf("no round trip: %s", got)
 		}
 	})
@@ -439,15 +439,15 @@ func TestMonitorRefusesAnIntervalBelowASecond(t *testing.T) {
 // the default.
 func TestToolsRefuseATimeoutBelowOne(t *testing.T) {
 	w := newWorld(t, storetest.Migrated(t), names{})
-	const refused = `{"error":"timeout must be at least 1"}`
+	const refused = `{"error":"timeout_ms must be at least 1"}`
 	for _, c := range []struct{ path, body string }{
-		{"/api/network/ping", `{"host":"10.1.2.3","timeout":-1}`},
-		{"/api/network/ping", `{"host":"10.1.2.3","timeout":"-5000"}`},
-		{"/api/network/ping", `{"host":"10.1.2.3","timeout":-5000000000}`},
-		{"/api/network/tcp", `{"host":"10.1.2.3","port":80,"timeout":-1}`},
-		{"/api/network/tcp", `{"host":"10.1.2.3","port":80,"timeout":"-2000ms"}`},
-		{"/api/network/http", `{"url":"http://10.1.2.3/","timeout":-1}`},
-		{"/api/network/http", `{"url":"http://10.1.2.3/","timeout":-1e23}`},
+		{"/api/network/ping", `{"host":"10.1.2.3","timeout_ms":-1}`},
+		{"/api/network/ping", `{"host":"10.1.2.3","timeout_ms":"-5000"}`},
+		{"/api/network/ping", `{"host":"10.1.2.3","timeout_ms":-5000000000}`},
+		{"/api/network/tcp", `{"host":"10.1.2.3","port":80,"timeout_ms":-1}`},
+		{"/api/network/tcp", `{"host":"10.1.2.3","port":80,"timeout_ms":"-2000ms"}`},
+		{"/api/network/http", `{"url":"http://10.1.2.3/","timeout_ms":-1}`},
+		{"/api/network/http", `{"url":"http://10.1.2.3/","timeout_ms":-1e23}`},
 	} {
 		w.pinged = nil
 		rec := w.do("olga", "POST", c.path, &c.body, "")
@@ -459,10 +459,10 @@ func TestToolsRefuseATimeoutBelowOne(t *testing.T) {
 		}
 	}
 	for _, c := range []struct{ path, body string }{
-		{"/api/network/ping", `{"host":"10.1.2.3","timeout":0}`},
-		{"/api/network/ping", `{"host":"10.1.2.3","timeout":"soon"}`},
-		{"/api/network/tcp", `{"host":"10.1.2.3","port":80,"timeout":1}`},
-		{"/api/network/http", `{"url":"http://10.1.2.3/","timeout":-0.5}`},
+		{"/api/network/ping", `{"host":"10.1.2.3","timeout_ms":0}`},
+		{"/api/network/ping", `{"host":"10.1.2.3","timeout_ms":"soon"}`},
+		{"/api/network/tcp", `{"host":"10.1.2.3","port":80,"timeout_ms":1}`},
+		{"/api/network/http", `{"url":"http://10.1.2.3/","timeout_ms":-0.5}`},
 	} {
 		if rec := w.do("olga", "POST", c.path, &c.body, ""); rec.Code != 200 {
 			t.Errorf("%s %s: %d %s, want the check", c.path, c.body, rec.Code, rec.Body.String())

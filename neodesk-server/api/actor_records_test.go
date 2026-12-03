@@ -48,7 +48,7 @@ func TestShellCDAPAndChatRecordThePerson(t *testing.T) {
 	t.Run("CDAP delegation", func(t *testing.T) {
 		srv, database := newInternalServer(t, nil)
 		srv.SetCDAPGateway(cdap.New(config.DefaultConfig(), database, peer.NewMap(), eventsModule.NewBus()))
-		status, body := callAs(t, srv, bridge, http.MethodPost, "/api/cdap/delegate", `{"grantee":"bob","device_id":"CDAP-0A0B0C","role":"operator","duration":600}`)
+		status, body := callAs(t, srv, bridge, http.MethodPost, "/api/cdap/delegate", `{"grantee":"bob","device_id":"CDAP-0A0B0C","role":"operator","duration_seconds":600}`)
 		var d cdap.Delegation
 		if err := json.Unmarshal([]byte(body), &d); status != http.StatusCreated || err != nil {
 			t.Fatalf("delegate: %d %s", status, body)

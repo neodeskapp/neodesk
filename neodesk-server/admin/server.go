@@ -304,7 +304,7 @@ func (s *Server) cmdPeers(conn net.Conn, args []string) {
 	fmt.Fprintf(conn, "%s\r\n", strings.Repeat("-", 70))
 	for _, snap := range snapshots {
 		fmt.Fprintf(conn, "%-12s %-8s %-22s %-10s %s\r\n",
-			snap.ID, snap.Status, snap.IP, snap.ConnType, snap.Uptime)
+			snap.ID, snap.Status, snap.IP, snap.ConnType, secondsText(snap.UptimeSeconds))
 	}
 	fmt.Fprintf(conn, "\nTotal: %d peers\r\n", len(snapshots))
 }
@@ -336,7 +336,7 @@ func (s *Server) cmdPeerInfo(conn net.Conn, id string) {
 	// Live status if in memory
 	if snap, ok := s.peers.GetSnapshot(id, config.DegradedThreshold, config.CriticalThreshold); ok {
 		fmt.Fprintf(conn, "Live Status: %s (uptime %s, %d heartbeats)\r\n",
-			snap.Status, snap.Uptime, snap.HeartbeatCount)
+			snap.Status, secondsText(snap.UptimeSeconds), snap.HeartbeatCount)
 	} else {
 		fmt.Fprintln(conn, "Live Status: not in memory (offline)")
 	}
@@ -491,3 +491,9 @@ func (s *Server) cmdReload(conn net.Conn) {
 }
 
 var startTime = time.Now()
+
+// secondsText is a number of seconds as the admin console prints a
+// duration, like 1h2m3s.
+func secondsText(seconds float64) string {
+	return (time.Duration(seconds) * time.Second).String()
+}

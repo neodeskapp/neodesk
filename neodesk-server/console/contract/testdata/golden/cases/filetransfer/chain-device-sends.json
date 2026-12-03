@@ -51,13 +51,13 @@
     "kind": "json",
     "json": {
      "action": "chunk_ack",
-     "bytesTransferred": 3,
      "chunksReceived": 1,
      "percent": 60,
      "status": "active",
      "totalBytes": 5,
      "totalChunks": 1,
-     "transferId": "<volatile>"
+     "transferId": "<volatile>",
+     "transferredBytes": 3
     }
    }
   }

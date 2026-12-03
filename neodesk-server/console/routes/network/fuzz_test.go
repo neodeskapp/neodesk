@@ -46,9 +46,9 @@ func FuzzQuery(f *testing.F) {
 // them, and what goes back to the client is JSON again.
 func FuzzBodyValues(f *testing.F) {
 	for _, seed := range []string{
-		`{"host":"0.0.0.0","port":5000,"timeout":"1000ms"}`, `{"host":["a",[1,null,{"b":true}]],"port":1e400,"timeout":-0}`,
-		`{"host":{"b":1.50,"a":"xé","10":true,"2":null},"port":"0x50","timeout":[]}`, `{"host":"\ud83d","port":1E-7,"timeout":{}}`,
-		`{"host":null,"port":false,"timeout":"  7  "}`, `[]`, `{}`, `{"host":"a","host":"b"}`, `{"host":123456789012345678901234567890}`,
+		`{"host":"0.0.0.0","port":5000,"timeout_ms":"1000ms"}`, `{"host":["a",[1,null,{"b":true}]],"port":1e400,"timeout_ms":-0}`,
+		`{"host":{"b":1.50,"a":"xé","10":true,"2":null},"port":"0x50","timeout_ms":[]}`, `{"host":"\ud83d","port":1E-7,"timeout_ms":{}}`,
+		`{"host":null,"port":false,"timeout_ms":"  7  "}`, `[]`, `{}`, `{"host":"a","host":"b"}`, `{"host":123456789012345678901234567890}`,
 	} {
 		f.Add(seed)
 	}
@@ -57,7 +57,7 @@ func FuzzBodyValues(f *testing.F) {
 		handler := middleware.Bodies(middleware.BodyOptions{})(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 			seen = true
 			body := kit.Body(r)
-			for _, key := range []string{"host", "port", "timeout"} {
+			for _, key := range []string{"host", "port", "timeout_ms"} {
 				v := body.Get(key)
 				_ = text(v)
 				// A target takes only a whole number in range

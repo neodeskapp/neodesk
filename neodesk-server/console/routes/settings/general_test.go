@@ -164,9 +164,9 @@ func TestRestartStatus(t *testing.T) {
 	res := s.SignedOut().Do("GET", "/api/settings/restart-status", "")
 	got := decode(t, res.Body)
 	data := got["data"].(map[string]any)
-	// uptime is whole seconds since the start, which on a busy machine
+	// uptimeSeconds is whole seconds since the start, which on a busy machine
 	// can be past the first second when the request arrives
-	uptime, isNumber := data["uptime"].(float64)
+	uptime, isNumber := data["uptimeSeconds"].(float64)
 	if data["status"] != "ok" || !strings.HasPrefix(data["cacheVersion"].(string), "4.5.6.") || !isNumber || uptime < 0 || uptime > 30 || uptime != float64(int(uptime)) {
 		t.Errorf("liveness: %s", res.Body)
 	}
@@ -408,7 +408,7 @@ func TestAdvancedFileRefusals(t *testing.T) {
 		}
 	}
 	res := admin.Do("GET", "/api/settings/advanced/files", "")
-	if res.Status != http.StatusOK || !strings.Contains(res.Body, `{"id":"console-env","path":"`+filepath.Join(s.Console, ".env")+`","category":"console","requiresRestart":"console","canCreate":false,"exists":false,"size":0,"mtime":null,"readable":false,"writable":false}`) {
+	if res.Status != http.StatusOK || !strings.Contains(res.Body, `{"id":"console-env","path":"`+filepath.Join(s.Console, ".env")+`","category":"console","requiresRestart":"console","canCreate":false,"exists":false,"size_bytes":0,"mtime":null,"readable":false,"writable":false}`) {
 		t.Errorf("list: %s", res.Body)
 	}
 }

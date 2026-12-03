@@ -32,7 +32,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.hbbs.uptime"
+    "data.hbbs.uptime_seconds"
    ],
    "body": {
     "kind": "empty"
@@ -68,7 +68,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.hbbs.uptime"
+    "data.hbbs.uptime_seconds"
    ],
    "body": {
     "kind": "json",
@@ -107,7 +107,7 @@
        "relay_active_sessions": 0,
        "status": "running",
        "tls": false,
-       "uptime": "<volatile>",
+       "uptime_seconds": 0,
        "version": "<version>"
       },
       "publicKey": true

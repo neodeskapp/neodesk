@@ -30,12 +30,14 @@ export const Relay = v.looseObject({
 	address: Str,
 	location: Str,
 	max_sessions: Num,
-	max_bandwidth_mbps: Num,
+	/** Bits per second */
+	max_bandwidth_bps: Num,
 	connected_devices: Num,
 	active_sessions: Num,
-	bandwidth_mbps: Num,
-	cpu: Num,
-	memory: Num,
+	/** Bits per second */
+	bandwidth_bps: Num,
+	cpu_percent: Num,
+	memory_percent: Num,
 	status: Str
 });
 export type Relay = v.InferOutput<typeof Relay>;
@@ -57,7 +59,8 @@ export const Capacity = v.looseObject({
 	relay_count: Num,
 	max_devices: Num,
 	max_sessions: Num,
-	max_bandwidth_mbps: Num
+	/** Bits per second */
+	max_bandwidth_bps: Num
 });
 export type Capacity = v.InferOutput<typeof Capacity>;
 
@@ -85,7 +88,8 @@ export interface RelayInput {
 	address: string;
 	location: string;
 	max_sessions: number;
-	max_bandwidth_mbps: number;
+	/** Bits per second */
+	max_bandwidth_bps: number;
 }
 
 export function saveRelay(id: string | null, body: RelayInput) {

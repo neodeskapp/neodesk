@@ -139,9 +139,9 @@ describe('desktop protocol', () => {
 		expect(r).toEqual({
 			type: 'quality_report',
 			session_id: 's1',
-			bandwidth_kb: 2,
+			bandwidth_bps: 16384,
 			latency_ms: 100,
-			frame_loss: 0.091,
+			frame_loss_percent: 9.1,
 			fps: 10
 		});
 		expect(

@@ -103,7 +103,7 @@ func TestNodeDisksAndSwap(t *testing.T) {
 				got = parseWMIC(text)
 			}
 		}
-		if want := v.Disks; !reflect.DeepEqual(asJSON(t, nonNil(got)), want) {
+		if want := withUnitNames(v.Disks); !reflect.DeepEqual(asJSON(t, nonNil(got)), want) {
 			t.Errorf("disks %d (%s %q): got %v, want %v", i, v.Platform, v.Stdout, asJSON(t, got), want)
 		}
 		wantCmd := "df"
@@ -120,7 +120,7 @@ func TestNodeDisksAndSwap(t *testing.T) {
 		if v.Meminfo != nil {
 			_, _, swap = parseMeminfo(*v.Meminfo)
 		}
-		if got := asJSON(t, swap); !reflect.DeepEqual(got, v.Swap) {
+		if got := asJSON(t, swap); !reflect.DeepEqual(got, withUnitNames(v.Swap)) {
 			t.Errorf("swap %d (%q): got %v, want %v", i, deref(v.Meminfo), got, v.Swap)
 		}
 	}
@@ -260,4 +260,33 @@ func TestNodeServiceControl(t *testing.T) {
 	if n < 1000 {
 		t.Errorf("only %d control vectors", n)
 	}
+}
+
+// nodeUnitNames are the names of the members Node wrote without their unit
+// (the formats standard), and their names now.
+var nodeUnitNames = map[string]string{
+	"size": "sizeBytes", "used": "usedBytes", "avail": "availBytes", "free": "freeBytes", "total": "totalBytes",
+}
+
+// withUnitNames is a value of Node's recording with its members named as
+// the API names them now.
+func withUnitNames(v any) any {
+	switch x := v.(type) {
+	case map[string]any:
+		out := map[string]any{}
+		for k, val := range x {
+			if name, ok := nodeUnitNames[k]; ok {
+				k = name
+			}
+			out[k] = withUnitNames(val)
+		}
+		return out
+	case []any:
+		out := make([]any, len(x))
+		for i, val := range x {
+			out[i] = withUnitNames(val)
+		}
+		return out
+	}
+	return v
 }

@@ -11,6 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/netmonitor"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // checkTarget answers POST /targets/{id}/check: it runs the target's
@@ -145,7 +146,10 @@ func historyBound(db *store.DB, rawQuery, name string, isEnd bool) (*netmonitor.
 // when it is no number or 0. problem is the refusal of a number below 1 or
 // above netmonitor.MaxTimeoutMs, "" for a timeout the tools take.
 func toolTimeout(body middleware.JSONObject) (timeout netmonitor.Number, problem string) {
-	timeout = parseInt(body.Get("timeout"))
+	if refused := renamed.Refusal(renamed.NetworkTool, body.Has); refused != "" {
+		return 0, refused
+	}
+	timeout = parseInt(body.Get("timeout_ms"))
 	switch {
 	case timeout.Truthy() && timeout < 1:
 		return 0, timeoutBelowOne
@@ -156,11 +160,11 @@ func toolTimeout(body middleware.JSONObject) (timeout netmonitor.Number, problem
 }
 
 const (
-	timeoutBelowOne = "timeout must be at least 1"
-	timeoutAboveMax = "timeout must be at most 60000"
+	timeoutBelowOne = "timeout_ms must be at least 1"
+	timeoutAboveMax = "timeout_ms must be at most 60000"
 )
 
-// ping answers POST /ping with the body {host, timeout}.
+// ping answers POST /ping with the body {host, timeout_ms}.
 func (h *handlers) ping(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
 	host := body.Get("host")
@@ -180,7 +184,7 @@ func (h *handlers) ping(w http.ResponseWriter, r *http.Request) {
 	kit.JSON(w, r, http.StatusOK, object{{"host", stringify(host)}}.result(result))
 }
 
-// tcp answers POST /tcp with the body {host, port, timeout}.
+// tcp answers POST /tcp with the body {host, port, timeout_ms}.
 func (h *handlers) tcp(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
 	host := body.Get("host")
@@ -201,7 +205,7 @@ func (h *handlers) tcp(w http.ResponseWriter, r *http.Request) {
 	kit.JSON(w, r, http.StatusOK, object{{"host", stringify(host)}, {"port", port}}.result(result))
 }
 
-// httpCheck answers POST /http with the body {url, timeout}.
+// httpCheck answers POST /http with the body {url, timeout_ms}.
 func (h *handlers) httpCheck(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
 	target := body.Get("url")

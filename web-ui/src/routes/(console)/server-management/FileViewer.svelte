@@ -27,7 +27,7 @@
 	const binary = $derived(file.isBinary || file.binary);
 	const meta = $derived(
 		t(binary ? 'server_mgmt.file_meta_binary' : 'server_mgmt.file_meta_text', {
-			size: formatBytes(file.size ?? 0) || '0 B'
+			size: formatBytes(file.sizeBytes ?? 0) || '0 B'
 		}) +
 			(!binary && file.truncated
 				? ' ' + t('server_mgmt.file_meta_truncated', { size: formatBytes(LIMITS.serverFilePreviewBytes) })

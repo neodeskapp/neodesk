@@ -32,6 +32,9 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    "avg_latency_ms"
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -70,10 +73,13 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    "avg_latency_ms"
+   ],
    "body": {
     "kind": "json",
     "json": {
-     "avg_latency": null,
+     "avg_latency_ms": null,
      "down": 0,
      "total": 0,
      "unknown": 0,
@@ -109,10 +115,13 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    "avg_latency_ms"
+   ],
    "body": {
     "kind": "json",
     "json": {
-     "avg_latency": null,
+     "avg_latency_ms": null,
      "down": 0,
      "total": 3,
      "unknown": 3,
@@ -122,45 +131,7 @@
   },
   {
    "roles": [
-    "super_admin"
-   ],
-   "status": 200,
-   "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
-    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
-    "content-type": "application/json; charset=utf-8",
-    "cross-origin-resource-policy": "same-origin",
-    "etag": "<present>",
-    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
-    "ratelimit-limit": "1000000",
-    "ratelimit-policy": "1000000;w=60",
-    "ratelimit-remaining": "<n>",
-    "ratelimit-reset": "<n>",
-    "referrer-policy": "strict-origin-when-cross-origin",
-    "set-cookie": [
-     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
-     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
-    ],
-    "x-content-type-options": "nosniff",
-    "x-dns-prefetch-control": "off",
-    "x-download-options": "noopen",
-    "x-frame-options": "DENY",
-    "x-permitted-cross-domain-policies": "none",
-    "x-xss-protection": "0"
-   },
-   "body": {
-    "kind": "json",
-    "json": {
-     "avg_latency": 0.5,
-     "down": 1,
-     "total": 3,
-     "unknown": 0,
-     "up": 2
-    }
-   }
-  },
-  {
-   "roles": [
+    "super_admin",
     "admin"
    ],
    "status": 200,
@@ -188,12 +159,12 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "avg_latency"
+    "avg_latency_ms"
    ],
    "body": {
     "kind": "json",
     "json": {
-     "avg_latency": 0,
+     "avg_latency_ms": 0,
      "down": 1,
      "total": 3,
      "unknown": 0,

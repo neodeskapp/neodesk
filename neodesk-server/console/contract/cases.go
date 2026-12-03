@@ -91,7 +91,7 @@ type Case struct {
 	// value: "data.sessions" for a whole object, "data.items[#]" for the
 	// number of elements. A string or number marked here still keeps the
 	// format the recordings share; start the path with "~" to free it of
-	// that too ("~data.uptime").
+	// that too ("~data.uptime_seconds").
 	Volatile []string
 	// VolatileHeaders lists headers that only have to be present.
 	VolatileHeaders []string

@@ -127,13 +127,13 @@ func recount(node any) bool {
 // was used the longest in, with numbers, as SQLite did.
 var _ = activityFixes.Add("AI10", map[string]replay.Fix{
 	"admin GET /api/activity/TWO-CATEGORIES/top ": {Dialect: "postgres", Status: 200,
-		Answer: `{"device_id":"TWO-CATEGORIES","top_apps":[{"app_name":"Mail","category":"communication","total_secs":900,"session_count":2},{"app_name":"Notes","category":"other","total_secs":10,"session_count":1}]}`},
+		Answer: `{"device_id":"TWO-CATEGORIES","top_apps":[{"app_name":"Mail","category":"communication","total_seconds":900,"session_count":2},{"app_name":"Notes","category":"other","total_seconds":10,"session_count":1}]}`},
 	"admin GET /api/activity/TWO-CATEGORIES/top?limit=1 ": {Dialect: "postgres", Status: 200,
-		Answer: `{"device_id":"TWO-CATEGORIES","top_apps":[{"app_name":"Mail","category":"communication","total_secs":900,"session_count":2}]}`},
+		Answer: `{"device_id":"TWO-CATEGORIES","top_apps":[{"app_name":"Mail","category":"communication","total_seconds":900,"session_count":2}]}`},
 	"admin GET /api/activity/TWO-CATEGORIES/top?limit=2 ": {Dialect: "postgres", Status: 200,
-		Answer: `{"device_id":"TWO-CATEGORIES","top_apps":[{"app_name":"Mail","category":"communication","total_secs":900,"session_count":2},{"app_name":"Notes","category":"other","total_secs":10,"session_count":1}]}`},
+		Answer: `{"device_id":"TWO-CATEGORIES","top_apps":[{"app_name":"Mail","category":"communication","total_seconds":900,"session_count":2},{"app_name":"Notes","category":"other","total_seconds":10,"session_count":1}]}`},
 	"admin GET /api/activity/TWO-CATEGORIES/top?to=2019-03-03T09:10:00.000Z ": {Dialect: "postgres", Status: 200,
-		Answer: `{"device_id":"TWO-CATEGORIES","top_apps":[{"app_name":"Mail","category":"communication","total_secs":900,"session_count":2},{"app_name":"Notes","category":"other","total_secs":10,"session_count":1}]}`},
+		Answer: `{"device_id":"TWO-CATEGORIES","top_apps":[{"app_name":"Mail","category":"communication","total_seconds":900,"session_count":2},{"app_name":"Notes","category":"other","total_seconds":10,"session_count":1}]}`},
 })
 
 // digits is a whole number as PostgreSQL's driver gave a bigint: text.
@@ -145,7 +145,7 @@ var digits = regexp.MustCompile(`^-?[0-9]+$`)
 func number(node any) bool {
 	answer, _ := node.(map[string]any)
 	changed := false
-	for list, keys := range map[string][]string{"summaries": {"detail_count"}, "top_apps": {"total_secs", "session_count"}} {
+	for list, keys := range map[string][]string{"summaries": {"detail_count"}, "top_apps": {"total_seconds", "session_count"}} {
 		rows, _ := answer[list].([]any)
 		for _, row := range rows {
 			o, _ := row.(map[string]any)
@@ -501,11 +501,11 @@ func TestTopAppsAreTheSameOnBothDatabases(t *testing.T) {
 				[]any{s.app, s.category, fmt.Sprintf("2019-03-04T08:%02d:00.000Z", s.minute), fmt.Sprintf("2019-03-04T08:%02d:30.000Z", s.minute), s.secs})
 		}
 		w.Exec("INSERT INTO activity_summaries (device_id, reported_at) VALUES ('T', '2019-03-04T08:00:00.000Z')", nil)
-		want := `{"device_id":"T","top_apps":[{"app_name":"Mail","category":"communication","total_secs":1100,"session_count":5},{"app_name":"Notes","category":"other","total_secs":10,"session_count":1}]}`
+		want := `{"device_id":"T","top_apps":[{"app_name":"Mail","category":"communication","total_seconds":1100,"session_count":5},{"app_name":"Notes","category":"other","total_seconds":10,"session_count":1}]}`
 		if got := w.Do(replay.Request{Role: "admin", Path: "/api/activity/T/top"}); got.Status != 200 || got.Body != want {
 			t.Errorf("the top apps: %d %s\nwant %s", got.Status, got.Body, want)
 		}
-		want = `{"device_id":"T","top_apps":[{"app_name":"Mail","category":"communication","total_secs":1100,"session_count":5}]}`
+		want = `{"device_id":"T","top_apps":[{"app_name":"Mail","category":"communication","total_seconds":1100,"session_count":5}]}`
 		if got := w.Do(replay.Request{Role: "admin", Path: "/api/activity/T/top?limit=1"}); got.Status != 200 || got.Body != want {
 			t.Errorf("the top app: %d %s\nwant %s", got.Status, got.Body, want)
 		}

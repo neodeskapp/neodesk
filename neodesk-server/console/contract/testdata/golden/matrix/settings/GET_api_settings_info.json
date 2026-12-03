@@ -34,9 +34,9 @@
    },
    "volatile": [
     "data.app.nodeVersion",
-    "data.goServer.uptime",
-    "data.server.memoryUsage",
-    "data.server.uptime"
+    "data.goServer.uptime_seconds",
+    "data.server.heapUsedBytes",
+    "data.server.uptimeSeconds"
    ],
    "body": {
     "kind": "json",
@@ -80,13 +80,13 @@
    },
    "volatile": [
     "data.app.nodeVersion",
-    "data.goServer.uptime",
+    "data.goServer.uptime_seconds",
     {
-     "path": "data.server.memoryUsage",
+     "path": "data.server.heapUsedBytes",
      "integer": true
     },
     {
-     "path": "data.server.uptime",
+     "path": "data.server.uptimeSeconds",
      "integer": true
     }
    ],
@@ -139,13 +139,13 @@
    },
    "volatile": [
     "data.app.nodeVersion",
-    "data.goServer.uptime",
+    "data.goServer.uptime_seconds",
     {
-     "path": "data.server.memoryUsage",
+     "path": "data.server.heapUsedBytes",
      "integer": true
     },
     {
-     "path": "data.server.uptime",
+     "path": "data.server.uptimeSeconds",
      "integer": true
     }
    ],
@@ -185,7 +185,7 @@
        "relay_active_sessions": 0,
        "status": "running",
        "tls": false,
-       "uptime": "<volatile>",
+       "uptime_seconds": 0,
        "version": "<version>"
       },
       "paths": {
@@ -195,10 +195,10 @@
       },
       "server": {
        "arch": "x64",
+       "heapUsedBytes": 0,
        "hostname": "<hostname>",
-       "memoryUsage": 0,
        "platform": "linux",
-       "uptime": 0
+       "uptimeSeconds": 0
       },
       "stats": {
        "banned": 2,

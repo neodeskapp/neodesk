@@ -6,7 +6,7 @@
   "body": {
    "address": "relay.contract.example:21117",
    "location": "Lab 2",
-   "max_bandwidth_mbps": -1,
+   "max_bandwidth_bps": -1000000,
    "max_sessions": 10,
    "name": "Contract relay"
   }
@@ -105,7 +105,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "max_bandwidth_mbps out of range"
+     "error": "max_bandwidth_bps out of range"
     }
    }
   }

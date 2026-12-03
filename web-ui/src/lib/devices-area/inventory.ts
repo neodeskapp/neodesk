@@ -21,7 +21,7 @@ export function percent(used: number | null, total: number | null): number | nul
 	return Math.max(0, Math.min(100, Math.round((used / total) * 100)));
 }
 
-export const memoryPercent = (r: InventoryRow) => percent(r.memory_used_mb, r.memory_total_mb);
+export const memoryPercent = (r: InventoryRow) => percent(r.memory_used_bytes, r.memory_total_bytes);
 
 /** The host name, unless it is only the ID again */
 export function rowName(r: InventoryRow): string {
@@ -88,7 +88,7 @@ export function countLine(
 			params: { count: rows.length }
 		}
 	];
-	const loads = rows.map((r) => r.cpu_usage).filter((v): v is number => v !== null);
+	const loads = rows.map((r) => r.cpu_percent).filter((v): v is number => v !== null);
 	if (loads.length) {
 		const avg = loads.reduce((s, v) => s + v, 0) / loads.length;
 		out.push({ key: 'inventory.count_cpu', params: { cpu: Math.round(avg) } });

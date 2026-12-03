@@ -1,0 +1,100 @@
+// Package renamed lists the request fields the formats standard renamed
+// (their names now carry the unit). A request that still sends a field
+// under its old name is refused with a message that names the new one, so
+// a caller's value is never dropped for a default without an error. It is
+// a refusal, not a compatibility shim: the old name is never read.
+package renamed
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"net/url"
+	"strings"
+)
+
+// The places that take a renamed field: a group of routes or a message.
+const (
+	ScalingRelay      = "scaling relay"
+	FleetTask         = "fleet task"
+	AlertRule         = "alert rule"
+	MaintenanceWindow = "maintenance window"
+	FileTransfer      = "file transfer"
+	NetworkTool       = "network tool"
+	LDAP              = "LDAP settings"
+	CDAPDelegation    = "CDAP delegation"
+	ConnectionPolicy  = "connection policy"
+	Availability      = "availability query"
+	CDAPManifest      = "CDAP manifest"
+	QualityReport     = "CDAP quality report"
+)
+
+// Field is a request field under its old name and its name now.
+type Field struct {
+	Place, Old, New string
+	// Unit says what the value is now, where the old name had another
+	// unit or none
+	Unit string
+}
+
+// Fields are all the request fields the formats standard renamed.
+var Fields = []Field{
+	{ScalingRelay, "max_bandwidth_mbps", "max_bandwidth_bps", "bits per second, not megabits"},
+	{FleetTask, "timeout", "timeout_seconds", ""},
+	{FleetTask, "hold_grace_min", "hold_grace_minutes", ""},
+	{AlertRule, "cooldown_secs", "cooldown_seconds", ""},
+	{MaintenanceWindow, "duration_min", "duration_minutes", ""},
+	{MaintenanceWindow, "grace_min", "grace_minutes", ""},
+	{FileTransfer, "size", "sizeBytes", ""},
+	{NetworkTool, "timeout", "timeout_ms", "milliseconds"},
+	{LDAP, "conn_timeout_sec", "conn_timeout_seconds", ""},
+	{CDAPDelegation, "duration", "duration_seconds", ""},
+	{ConnectionPolicy, "max_session_duration", "max_session_duration_minutes", ""},
+	{ConnectionPolicy, "idle_lock_timeout", "idle_lock_timeout_minutes", ""},
+	{Availability, "tz_offset", "tz_offset_minutes", ""},
+	{CDAPManifest, "heartbeat_interval", "heartbeat_interval_seconds", ""},
+	{QualityReport, "bandwidth_kb", "bandwidth_bps", "bits per second, not kilobytes"},
+	{QualityReport, "frame_loss", "frame_loss_percent", "0 to 100, not a fraction"},
+}
+
+// Refusal says which old field of place a request still sends, "" when it
+// sends none; has reports whether the request has a member.
+func Refusal(place string, has func(name string) bool) string {
+	for _, f := range Fields {
+		if f.Place == place && has(f.Old) {
+			return Message(f)
+		}
+	}
+	return ""
+}
+
+// Message is the refusal of a request that sends f under its old name.
+func Message(f Field) string {
+	if f.Unit != "" {
+		return fmt.Sprintf("%s is now named %s (%s); send %s", f.Old, f.New, f.Unit, f.New)
+	}
+	return fmt.Sprintf("%s is now named %s; send %s", f.Old, f.New, f.New)
+}
+
+// InJSON is Refusal for a JSON object's members; text that is no object
+// has none.
+func InJSON(place string, raw []byte) string {
+	var members map[string]json.RawMessage
+	if json.Unmarshal(bytes.TrimSpace(raw), &members) != nil {
+		return ""
+	}
+	return Refusal(place, func(name string) bool { _, ok := members[name]; return ok })
+}
+
+// InQuery is Refusal for the parameters of a query.
+// A parameter counts in its bracket forms too (tz_offset[]).
+func InQuery(place string, q url.Values) string {
+	return Refusal(place, func(name string) bool {
+		for key := range q {
+			if key == name || strings.HasPrefix(key, name+"[") {
+				return true
+			}
+		}
+		return false
+	})
+}

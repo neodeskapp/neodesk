@@ -34,7 +34,7 @@
    },
    "volatile": [
     "data.console_port",
-    "data.uptime"
+    "data.uptime_seconds"
    ],
    "body": {
     "kind": "json",
@@ -81,7 +81,7 @@
    },
    "volatile": [
     "data.console_port",
-    "data.uptime"
+    "data.uptime_seconds"
    ],
    "body": {
     "kind": "json",
@@ -103,7 +103,7 @@
        "status": "running"
       },
       "signal_port": 21116,
-      "uptime": 0,
+      "uptime_seconds": 0,
       "ws_relay_port": 21119,
       "ws_signal_port": 21118
      },

@@ -311,6 +311,9 @@ func (b *Build) MarshalJSON() ([]byte, error) {
 		if i > 0 {
 			buf.WriteByte(',')
 		}
+		if api, ok := buildAPINames[column]; ok {
+			column = api
+		}
 		name, _ := json.Marshal(column)
 		buf.Write(name)
 		buf.WriteByte(':')
@@ -319,6 +322,10 @@ func (b *Build) MarshalJSON() ([]byte, error) {
 	buf.WriteByte('}')
 	return buf.Bytes(), nil
 }
+
+// buildAPINames are the columns the API names otherwise: with the unit
+// (the formats standard).
+var buildAPINames = map[string]string{"artifact_size": "artifact_size_bytes"}
 
 var buildTimeColumns = map[string]bool{"created_at": true, "updated_at": true, "started_at": true, "finished_at": true}
 var buildIntColumns = map[string]bool{"id": true, "artifact_size": true, "progress_percent": true}

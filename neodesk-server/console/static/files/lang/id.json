@@ -5950,7 +5950,6 @@
     "encoded": "Dienkode",
     "no_processes": "Server tidak mengembalikan daftar proses.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Memori (MB)",
     "no_disks": "Server tidak mengembalikan drive apa pun.",
     "mount": "Kandar",
     "used": "Terpakai",
@@ -5962,7 +5961,8 @@
     "container": "Kontainer",
     "ports": "Port",
     "no_log_lines": "Tidak ada baris log. Server tidak memiliki file log yang dapat dibaca alat ini.",
-    "log_title": "{source}, {count} baris terakhir"
+    "log_title": "{source}, {count} baris terakhir",
+    "memory": "Memori"
   },
   "policies": {
     "select_org": "Organisasi",

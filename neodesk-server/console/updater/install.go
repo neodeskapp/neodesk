@@ -28,7 +28,7 @@ type Deploy struct {
 // here the download and check of the release binary.
 type Step struct {
 	Success  bool   `json:"success"`
-	Duration int64  `json:"duration"`
+	Duration int64  `json:"duration_ms"`
 	Version  string `json:"version"`
 	Method   string `json:"method"`
 }

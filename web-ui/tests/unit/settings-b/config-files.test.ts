@@ -28,14 +28,14 @@ vi.mock('#lib/api/settings-system.ts', async (orig) => ({
 			writable: true,
 			canCreate: true,
 			requiresRestart: 'console',
-			size: 12,
+			size_bytes: 12,
 			mtime: '2026-11-20T10:00:00Z'
 		}
 	]),
 	readConfigFile: vi.fn(async () => ({
 		path: '/opt/neodesk/.env.local',
 		content: 'A=1\n',
-		size: 4,
+		size_bytes: 4,
 		mtime: '2026-11-20T10:00:00Z',
 		requiresRestart: 'console'
 	}))

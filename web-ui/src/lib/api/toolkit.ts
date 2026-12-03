@@ -98,7 +98,7 @@ export const SslInfo = v.looseObject({
 	organization: OptStr,
 	validFrom: OptStr,
 	validTo: OptStr,
-	daysLeft: v.optional(v.nullable(v.union([v.number(), v.string()]))),
+	remainingDays: v.optional(v.nullable(v.union([v.number(), v.string()]))),
 	serial: OptStr,
 	fingerprint: OptStr,
 	altNames: v.optional(v.nullable(v.array(v.string()))),
@@ -182,10 +182,12 @@ export function urlEncode(text: string, mode: CodecMode) {
 const NumLikeOpt = v.optional(v.nullable(v.union([v.number(), v.string()])));
 export const SystemInfo = v.looseObject({
 	processes: v.optional(
-		v.array(v.looseObject({ name: OptStr, command: OptStr, cpu: NumLikeOpt, mem: NumLikeOpt }))
+		v.array(
+			v.looseObject({ name: OptStr, command: OptStr, cpu_percent: NumLikeOpt, memory_bytes: NumLikeOpt })
+		)
 	),
 	disks: v.optional(
-		v.array(v.looseObject({ mount: OptStr, name: OptStr, total: NumLikeOpt, used: NumLikeOpt }))
+		v.array(v.looseObject({ mount: OptStr, name: OptStr, total_bytes: NumLikeOpt, used_bytes: NumLikeOpt }))
 	)
 });
 export type SystemInfo = v.InferOutput<typeof SystemInfo>;
@@ -196,7 +198,7 @@ export function systemInfo() {
 export const DbStats = v.pipe(
 	v.looseObject({
 		type: OptStr,
-		size: v.optional(v.nullable(v.union([v.string(), v.number()]))),
+		size_bytes: v.optional(v.nullable(v.number())),
 		last_backup: OptStr,
 		tables: v.optional(
 			v.nullable(
@@ -209,7 +211,8 @@ export const DbStats = v.pipe(
 	}),
 	v.transform((o) => ({
 		type: o.type ?? '',
-		size: o.size === null || o.size === undefined ? '' : String(o.size),
+		/** null when the server does not know it */
+		size_bytes: o.size_bytes ?? null,
 		last_backup: o.last_backup ?? '',
 		tables: Array.isArray(o.tables)
 			? o.tables.map((x) => ({ name: x.name, count: Number(x.count) || 0 }))

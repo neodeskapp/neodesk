@@ -129,7 +129,7 @@
      "filters": "{}",
      "id": 0,
      "payload": {
-      "avg_ram_mb": 37595,
+      "avg_ram_bytes": 39421664110,
       "os_distribution": {
        "Debian 12": 1,
        "Linux 6.6 (Raspberry Pi)": 1,

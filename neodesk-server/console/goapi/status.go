@@ -74,7 +74,7 @@ func (c *Client) GetPeerAvailability(ctx context.Context, id string, day, tzOffs
 		opts = append(opts, Query("day", day))
 	}
 	if tzOffset != nil && tzOffset != "" {
-		opts = append(opts, Query("tz_offset", tzOffset))
+		opts = append(opts, Query("tz_offset_minutes", tzOffset))
 	}
 	return c.wrapped(ctx, f2, http.MethodGet, "/peers/"+seg(id)+"/availability", opts...)
 }

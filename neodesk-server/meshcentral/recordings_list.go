@@ -14,7 +14,7 @@ type MeshRecording struct {
 	Filename    string `json:"filename"`
 	PeerID      string `json:"peer_id,omitempty"`
 	SessionType string `json:"session_type,omitempty"`
-	Size        int64  `json:"size"`
+	Size        int64  `json:"size_bytes"`
 	Modified    string `json:"modified"`
 	Transport   string `json:"transport"`
 }
@@ -79,7 +79,7 @@ type SessionRecording struct {
 	Filename    string `json:"filename,omitempty"`
 	PeerID      string `json:"peer_id,omitempty"`
 	SessionType string `json:"session_type,omitempty"`
-	Size        int64  `json:"size,omitempty"`
+	Size        int64  `json:"size_bytes,omitempty"`
 	Modified    string `json:"modified,omitempty"`
 	Transport   string `json:"transport"`
 	Note        string `json:"note,omitempty"`

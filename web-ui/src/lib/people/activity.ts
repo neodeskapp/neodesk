@@ -47,7 +47,7 @@ export function activeIdle(
 	let active = 0;
 	let idle = 0;
 	for (const r of list) {
-		active += r.total_active_secs;
+		active += r.total_active_seconds;
 		idle += r.idle_seconds;
 	}
 	if (active + idle <= 0) return null;

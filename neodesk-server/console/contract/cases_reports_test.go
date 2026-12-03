@@ -34,7 +34,7 @@ func init() {
 	few := contract.Roles("signed-out", "guest_issuer", "viewer", "super_admin", "admin")
 	writers := contract.Roles("signed-out", "viewer", "super_admin", "admin")
 	activity := []string{
-		"~data.devices_with_activity", "~data.daily_reports", "~data.total_active_secs", "~data.total_idle_secs", "data.top_applications",
+		"~data.devices_with_activity", "~data.daily_reports", "~data.total_active_seconds", "~data.total_idle_seconds", "data.top_applications",
 	}
 	devices := []string{"~data.total_devices", "~data.online", "~data.offline", "~data.banned", "data.platform_distribution", "data.stats"}
 	security := []string{"~data.audit_log_count", "data.recent_audit[#]", "data.banned_devices[#]"}

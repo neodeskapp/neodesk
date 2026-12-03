@@ -119,19 +119,18 @@
 
 	/* ── Table ── */
 
-	const mb = (n: number | null) => (n === null ? null : n * 1048576);
 	const used = (r: InventoryRow) =>
-		r.memory_total_mb
+		r.memory_total_bytes
 			? t('inventory.used_of', {
-					used: formatBytes(mb(r.memory_used_mb)),
-					total: formatBytes(mb(r.memory_total_mb))
+					used: formatBytes(r.memory_used_bytes),
+					total: formatBytes(r.memory_total_bytes)
 				})
 			: '';
 	const cpuSub = (r: InventoryRow) => {
 		const out: string[] = [];
 		if (r.cpu_cores) out.push(t('inventory.cores_count', { count: formatNumber(r.cpu_cores) }));
-		if (r.cpu_usage !== null)
-			out.push(t('inventory.load_percent', { value: formatNumber(Math.round(r.cpu_usage)) }));
+		if (r.cpu_percent !== null)
+			out.push(t('inventory.load_percent', { value: formatNumber(Math.round(r.cpu_percent)) }));
 		return out.join(', ');
 	};
 	const hasCpu = (r: InventoryRow) => !!r.cpu && r.cpu !== 'Unknown';
@@ -339,8 +338,8 @@
 										title={label(m.row)}
 										sub={t('inventory.memory_full_row', {
 											pct: formatNumber(m.pct),
-											used: formatBytes(mb(m.row.memory_used_mb)),
-											total: formatBytes(mb(m.row.memory_total_mb))
+											used: formatBytes(m.row.memory_used_bytes),
+											total: formatBytes(m.row.memory_total_bytes)
 										})}
 										chevron
 										onclick={() => open(m.row)}

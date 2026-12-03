@@ -114,7 +114,7 @@
      "condition_op": "gte",
      "condition_type": "cpu_usage",
      "condition_value": 90,
-     "cooldown_secs": 600,
+     "cooldown_seconds": 600,
      "created_at": "<volatile>",
      "created_by": "e2e_admin",
      "description": "CPU over 90 percent",

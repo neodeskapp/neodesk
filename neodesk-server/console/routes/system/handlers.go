@@ -19,7 +19,7 @@ import (
 const (
 	psCommand      = "ps aux --sort=-%cpu | head -16"
 	dfCommand      = "df -B1 --output=target,size,used,avail 2>/dev/null | tail -n +2"
-	processCommand = `powershell -NoProfile -Command "Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 | ForEach-Object { $_.ProcessName + '|' + [math]::Round($_.CPU,1) + '|' + [math]::Round($_.WorkingSet64/1MB,1) }"`
+	processCommand = `powershell -NoProfile -Command "Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 | ForEach-Object { $_.ProcessName + '|' + $_.WorkingSet64 }"`
 	diskCommand    = `wmic logicaldisk where "DriveType=3" get DeviceID,FreeSpace,Size /format:csv`
 	dockerCommand  = `docker ps -a --format "{{.Names}}|{{.Image}}|{{.State}}|{{.Status}}|{{.Ports}}" 2>/dev/null`
 )
@@ -35,18 +35,21 @@ type plainError struct {
 	Error string `json:"error"`
 }
 
+// process is one process of the list. CPUPercent is its share of one
+// core as ps reports it, null on Windows, whose Get-Process gives CPU
+// seconds instead.
 type process struct {
-	Name jsText  `json:"name"`
-	CPU  float64 `json:"cpu"`
-	Mem  float64 `json:"mem"`
+	Name        jsText   `json:"name"`
+	CPUPercent  *float64 `json:"cpu_percent"`
+	MemoryBytes float64  `json:"memory_bytes"`
 }
 
 type disk struct {
-	Mount jsText  `json:"mount"`
-	Name  jsText  `json:"name,omitempty"`
-	Total float64 `json:"total"`
-	Used  float64 `json:"used"`
-	Free  float64 `json:"free"`
+	Mount      jsText  `json:"mount"`
+	Name       jsText  `json:"name,omitempty"`
+	TotalBytes float64 `json:"total_bytes"`
+	UsedBytes  float64 `json:"used_bytes"`
+	FreeBytes  float64 `json:"free_bytes"`
 }
 
 type systemInfo struct {
@@ -81,7 +84,7 @@ func (h *handlers) info(w http.ResponseWriter, r *http.Request) {
 
 // parsePS reads the output of ps aux: after the header line, every line
 // with at least eleven fields is a process. Field 3 is its CPU share,
-// field 4 its share of the memory, which becomes megabytes; the command
+// field 4 its share of the memory, which becomes bytes; the command
 // line from field 11 on is its name, cut at 64 characters.
 func parsePS(raw string, totalMemory uint64) []process {
 	out := []process{}
@@ -91,10 +94,11 @@ func parsePS(raw string, totalMemory uint64) []process {
 		if len(parts) < 11 {
 			continue
 		}
+		cpu := parseFloat(parts[2])
 		out = append(out, process{
-			Name: jsText(substring(strings.Join(parts[10:], " "), 64)),
-			CPU:  parseFloat(parts[2]),
-			Mem:  parseFloat(parts[3]) / 100 * (float64(totalMemory) / megabyte),
+			Name:        jsText(substring(strings.Join(parts[10:], " "), 64)),
+			CPUPercent:  &cpu,
+			MemoryBytes: math.Round(parseFloat(parts[3]) / 100 * float64(totalMemory)),
 		})
 	}
 	return out
@@ -118,18 +122,18 @@ func parseDF(raw string) []disk {
 		if skip || total < megabyte {
 			continue
 		}
-		out = append(out, disk{Mount: jsText(mount), Total: total, Used: used, Free: total - used})
+		out = append(out, disk{Mount: jsText(mount), TotalBytes: total, UsedBytes: used, FreeBytes: total - used})
 	}
 	return out
 }
 
-// parseGetProcess reads name|cpu|megabytes lines.
+// parseGetProcess reads name|bytes lines: the working set of each.
 func parseGetProcess(raw string) []process {
 	out := []process{}
 	for _, line := range strings.Split(raw, "\n") {
 		parts := strings.Split(trim(line), "|")
-		if len(parts) >= 3 {
-			out = append(out, process{Name: jsText(parts[0]), CPU: parseFloat(parts[1]), Mem: parseFloat(parts[2])})
+		if len(parts) >= 2 {
+			out = append(out, process{Name: jsText(parts[0]), MemoryBytes: parseFloat(parts[1])})
 		}
 	}
 	return out
@@ -145,7 +149,7 @@ func parseWMIC(raw string) []disk {
 		}
 		free, total := parseIntOr(parts[2], 0), parseIntOr(parts[3], 0)
 		if total > 0 {
-			out = append(out, disk{Mount: jsText(parts[1]), Name: jsText(parts[1]), Total: total, Used: total - free, Free: free})
+			out = append(out, disk{Mount: jsText(parts[1]), Name: jsText(parts[1]), TotalBytes: total, UsedBytes: total - free, FreeBytes: free})
 		}
 	}
 	return out

@@ -169,8 +169,14 @@ export function onceToInput(value: string): string {
 }
 
 /** Retries 0-3 and a time limit of 30-3600 s as the server gets them (empty or invalid: 0 and 300, as before) */
-export function taskNumbers(retries: unknown, timeout: unknown): { retries: number; timeout: number } {
-	return { retries: parseInt(String(retries), 10) || 0, timeout: parseInt(String(timeout), 10) || 300 };
+export function taskNumbers(
+	retries: unknown,
+	timeout: unknown
+): { retries: number; timeout_seconds: number } {
+	return {
+		retries: parseInt(String(retries), 10) || 0,
+		timeout_seconds: parseInt(String(timeout), 10) || 300
+	};
 }
 
 const RUN_STATES = ['running', 'success', 'failed', 'timeout', 'unsupported', 'cancelled'];

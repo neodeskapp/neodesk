@@ -56,7 +56,7 @@ func init() {
 		contract.Case{
 			Name: "restart-status", Path: "/api/settings/restart-status", Roles: few,
 			// The seconds since the start can agree in two recordings
-			Volatile: []string{"data.uptime"},
+			Volatile: []string{"data.uptimeSeconds"},
 		},
 		contract.Case{
 			Name: "restart-status-unknown-job", Path: "/api/settings/restart-status",
@@ -65,7 +65,7 @@ func init() {
 		contract.Case{
 			Name: "restart-status-job-without-token", Path: "/api/settings/restart-status",
 			Query: url.Values{"job": {"no-such-job"}}, Roles: ends,
-			Volatile: []string{"data.uptime"},
+			Volatile: []string{"data.uptimeSeconds"},
 		},
 		contract.Case{
 			Name: "restart-status-two-jobs", Path: "/api/settings/restart-status",
@@ -74,7 +74,7 @@ func init() {
 		contract.Case{
 			Name: "restart-status-empty-token", Path: "/api/settings/restart-status",
 			Query: url.Values{"job": {"a"}, "token": {""}}, Roles: admin,
-			Volatile: []string{"data.uptime"},
+			Volatile: []string{"data.uptimeSeconds"},
 		},
 
 		// The restart transaction, with ids nobody owns
@@ -117,7 +117,7 @@ func init() {
 			// device of an earlier group reported, so it changes within a
 			// full run.
 			Volatile: []string{
-				"~data.app.nodeVersion", "~data.goServer.uptime", "data.server.uptime", "data.server.memoryUsage",
+				"~data.app.nodeVersion", "~data.goServer.uptime_seconds", "data.server.uptimeSeconds", "data.server.heapUsedBytes",
 				"data.stats.online", "data.stats.offline",
 			},
 		},
@@ -255,7 +255,7 @@ func init() {
 		},
 		contract.Case{
 			Name: "ldap-test-nothing-listens", Method: "POST", Path: "/api/settings/ldap/test",
-			Body: map[string]any{"host": "127.0.0.1", "port": 1, "conn_timeout_sec": 2}, Roles: admin,
+			Body: map[string]any{"host": "127.0.0.1", "port": 1, "conn_timeout_seconds": 2}, Roles: admin,
 		},
 		contract.Case{
 			Name: "ldap-empty", Method: "PUT", Path: "/api/settings/ldap",
@@ -360,7 +360,7 @@ func init() {
 			// A file the editor lists in the checkout that the one image of
 			// A32 removed: a listed file that is missing and cannot be made
 			// answers 404
-			Volatile: []string{"data.content", "data.size", "%data.mtime"},
+			Volatile: []string{"data.content", "data.size_bytes", "%data.mtime"},
 		},
 		contract.Case{
 			Name: "advanced-write-unknown", Method: "PUT", Path: "/api/settings/advanced/files/no-such-file",

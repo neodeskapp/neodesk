@@ -113,7 +113,7 @@
        "status": "pending",
        "updatedAt": "<volatile>"
       },
-      "size": 45
+      "size_bytes": 45
      },
      "message": "Configuration file saved",
      "restartRequired": {

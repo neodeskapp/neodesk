@@ -344,7 +344,7 @@ func TestFleetTaskRunsOnlyWhereItsCreatorSees(t *testing.T) {
 func TestFleetTaskRunsOnDevices(t *testing.T) {
 	srv, database := fleetServer(t)
 	status, out := createTask(t, srv, map[string]any{
-		"name": "Disk", "type": "script", "targets": "PEERAAA1, PEERBBB2", "script": "df -h", "retries": 1, "timeout": "120",
+		"name": "Disk", "type": "script", "targets": "PEERAAA1, PEERBBB2", "script": "df -h", "retries": 1, "timeout_seconds": "120",
 		"created_by": "alice",
 	})
 	if status != http.StatusCreated || out["queued"].(float64) != 2 {

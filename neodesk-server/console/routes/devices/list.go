@@ -14,6 +14,7 @@ import (
 	fieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/sitedata"
+	renamedfields "github.com/neodeskapp/neodesk/neodesk-server/renamed"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
@@ -318,7 +319,7 @@ func (h *handlers) device(w http.ResponseWriter, r *http.Request) {
 	if latest, err := metrics(ctx, h.d.Store, id, 1); err == nil && len(latest) > 0 {
 		m := latest[0]
 		device.Set("metrics", goapi.NewObject(
-			"cpu_usage", m.CPU, "memory_usage", m.Memory, "disk_usage", m.Disk, "updated_at", m.CreatedAt,
+			"cpu_percent", m.CPU, "memory_percent", m.Memory, "disk_percent", m.Disk, "updated_at", m.CreatedAt,
 		))
 	}
 	// 48 samples: a day of console heartbeats at one every 30 minutes, or
@@ -326,9 +327,9 @@ func (h *handlers) device(w http.ResponseWriter, r *http.Request) {
 	if history, err := metrics(ctx, h.d.Store, id, 48); err == nil && len(history) > 0 {
 		list := make([]any, len(history))
 		for i, m := range history {
-			sample := goapi.NewObject("cpu", m.CPU, "memory", m.Memory, "disk", m.Disk, "time", m.CreatedAt)
+			sample := goapi.NewObject("cpu_percent", m.CPU, "memory_percent", m.Memory, "disk_percent", m.Disk, "at", m.CreatedAt)
 			if m.NetRx.Valid || m.NetTx.Valid {
-				sample.Set("net_rx", m.NetRx).Set("net_tx", m.NetTx)
+				sample.Set("received_bps", m.NetRx).Set("transmitted_bps", m.NetTx)
 			}
 			list[i] = sample
 		}
@@ -402,6 +403,10 @@ func viaAPI(w http.ResponseWriter, r *http.Request, result *goapi.Object) {
 // tz_offset the offset of the server's time zone from UTC is sent, as
 // Date.getTimezoneOffset gives it.
 func (h *handlers) availability(w http.ResponseWriter, r *http.Request) {
+	if refused := renamedfields.InQuery(renamedfields.Availability, r.URL.Query()); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	if _, ok := h.found(w, r, "Get device availability error:"); !ok {
 		return
 	}
@@ -409,7 +414,7 @@ func (h *handlers) availability(w http.ResponseWriter, r *http.Request) {
 	if s, ok := jsreq.Query(r, "day").(string); ok && s != "" {
 		day = s
 	}
-	tzOffset := jsreq.Query(r, "tz_offset")
+	tzOffset := jsreq.Query(r, "tz_offset_minutes")
 	if tzOffset == nil {
 		_, seconds := time.Now().In(serverzone.Location()).Zone()
 		tzOffset = float64(-seconds / 60)

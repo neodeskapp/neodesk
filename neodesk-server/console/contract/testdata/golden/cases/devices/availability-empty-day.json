@@ -2,7 +2,7 @@
  "id": "devices/availability-empty-day",
  "request": {
   "method": "GET",
-  "path": "/api/devices/900100001/availability?day=2000-01-01&tz_offset=-60"
+  "path": "/api/devices/900100001/availability?day=2000-01-01&tz_offset_minutes=-60"
  },
  "recordings": 2,
  "answers": [
@@ -87,7 +87,7 @@
       "peer_id": "900100001",
       "retention_days": 30,
       "to": "2000-01-01T23:00:00.000Z",
-      "tz_offset": -60
+      "tz_offset_minutes": -60
      },
      "success": true
     }

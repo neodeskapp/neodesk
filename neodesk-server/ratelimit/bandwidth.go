@@ -97,28 +97,40 @@ func (bl *BandwidthLimiter) consumeGlobal(n int64) int64 {
 		}
 	}
 	bl.tokens -= n
-	bl.totalBytes.Add(n)
 	return n
+}
+
+// settle counts the n bytes that went through and gives back the part of
+// the granted global budget that a short read or write left unused.
+func (bl *BandwidthLimiter) settle(granted, n int64) {
+	bl.totalBytes.Add(n)
+	if unused := granted - n; unused > 0 {
+		bl.mu.Lock()
+		bl.tokens = min(bl.tokens+unused, bl.totalLimit)
+		bl.mu.Unlock()
+	}
 }
 
 // Stats returns bandwidth limiter statistics.
 func (bl *BandwidthLimiter) Stats() BandwidthStats {
 	return BandwidthStats{
-		TotalBytesTransferred: bl.totalBytes.Load(),
-		ActiveSessions:        int(bl.activeSess.Load()),
-		ThrottleHits:          bl.throttleHits.Load(),
-		TotalLimitBPS:         bl.totalLimit,
-		SessionLimitBPS:       bl.sessionLimit,
+		TransferredBytes: bl.totalBytes.Load(),
+		ActiveSessions:   int(bl.activeSess.Load()),
+		ThrottleHits:     bl.throttleHits.Load(),
+		// the limiter counts bytes; the limits go out in bits per second
+		TotalLimitBps:   bl.totalLimit * 8,
+		SessionLimitBps: bl.sessionLimit * 8,
 	}
 }
 
-// BandwidthStats holds bandwidth usage statistics.
+// BandwidthStats holds bandwidth usage statistics: the bytes that went
+// through and the limits in bits per second.
 type BandwidthStats struct {
-	TotalBytesTransferred int64 `json:"total_bytes_transferred"`
-	ActiveSessions        int   `json:"active_sessions"`
-	ThrottleHits          int64 `json:"throttle_hits"`
-	TotalLimitBPS         int64 `json:"total_limit_bps"`
-	SessionLimitBPS       int64 `json:"session_limit_bps"`
+	TransferredBytes int64 `json:"transferred_bytes"`
+	ActiveSessions   int   `json:"active_sessions"`
+	ThrottleHits     int64 `json:"throttle_hits"`
+	TotalLimitBps    int64 `json:"total_limit_bps"`
+	SessionLimitBps  int64 `json:"session_limit_bps"`
 }
 
 // limitedReader wraps an io.Reader with per-session token bucket limiting.
@@ -184,7 +196,14 @@ func (lr *limitedReader) Read(p []byte) (int, error) {
 	lr.tokens -= globalAllowed
 	lr.mu.Unlock()
 
-	return lr.inner.Read(p[:globalAllowed])
+	n, err := lr.inner.Read(p[:globalAllowed])
+	lr.limiter.settle(globalAllowed, int64(n))
+	if unused := globalAllowed - int64(n); unused > 0 {
+		lr.mu.Lock()
+		lr.tokens = min(lr.tokens+unused, lr.limit)
+		lr.mu.Unlock()
+	}
+	return n, err
 }
 
 // limitedWriter wraps an io.Writer with per-session token bucket limiting.
@@ -253,6 +272,7 @@ func (lw *limitedWriter) Write(p []byte) (int, error) {
 		lw.mu.Unlock()
 
 		n, err := lw.inner.Write(remaining[:globalAllowed])
+		lw.limiter.settle(globalAllowed, int64(n))
 		written += n
 		if err != nil {
 			return written, err

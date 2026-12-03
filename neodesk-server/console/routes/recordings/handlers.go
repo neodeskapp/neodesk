@@ -156,7 +156,7 @@ func (h *handlers) start(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = h.d.LogAction(r, "recording_started", fmt.Sprintf("Recording %s of device %s started (%s)", rec.ID, t.id, rec.Kind))
-	kit.OK(w, r, map[string]any{"recording": rec, "mode": res.Mode, "piece_max": recordings.MaxPiece})
+	kit.OK(w, r, map[string]any{"recording": rec, "mode": res.Mode, "piece_max_bytes": recordings.MaxPiece})
 }
 
 // own loads a recording the request's account started in the browser and
@@ -188,7 +188,7 @@ type pieceRefusal struct {
 	Success bool   `json:"success"`
 	Error   string `json:"error"`
 	Code    string `json:"code"`
-	Size    int64  `json:"size"`
+	Size    int64  `json:"size_bytes"`
 }
 
 // piece answers PUT /api/recordings/{id}/upload/{pos}: the body is the
@@ -224,7 +224,7 @@ func (h *handlers) piece(w http.ResponseWriter, r *http.Request) {
 		h.refuse(w, r, err)
 		return
 	}
-	kit.OK(w, r, map[string]any{"size": cur.Size, "duration_ms": cur.DurationMS})
+	kit.OK(w, r, map[string]any{"size_bytes": cur.Size, "duration_ms": cur.DurationMS})
 }
 
 type endBody struct {

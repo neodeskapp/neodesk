@@ -241,7 +241,7 @@
 {#snippet addressCell(r: Relay)}<ValueCopy value={r.address} label={r.name || r.address} />{/snippet}
 
 {#snippet limitsCell(r: Relay)}
-	{t('scaling.relay_limits', { sessions: r.max_sessions || 0, bandwidth: r.max_bandwidth_mbps || 0 })}
+	{t('scaling.relay_limits', { sessions: r.max_sessions || 0, bandwidth: (r.max_bandwidth_bps || 0) / 1e6 })}
 {/snippet}
 
 {#snippet relayStatusCell(r: Relay)}
@@ -250,9 +250,9 @@
 			>{t('scaling.relay_usage', {
 				devices: r.connected_devices || 0,
 				sessions: r.active_sessions || 0,
-				bandwidth: (r.bandwidth_mbps || 0).toFixed(1),
-				cpu: r.cpu || 0,
-				memory: r.memory || 0
+				bandwidth: ((r.bandwidth_bps || 0) / 1e6).toFixed(1),
+				cpu: r.cpu_percent || 0,
+				memory: r.memory_percent || 0
 			})}</span
 		>{/if}
 {/snippet}

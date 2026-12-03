@@ -67,7 +67,7 @@ func (h *handlers) now() time.Time { return time.Now() }
 
 func whenText(t time.Time) string { return t.UTC().Format(time.RFC3339) }
 
-// pauseRule answers POST rules/{id}/pause {until_ms | minutes}: the rule
+// pauseRule answers POST rules/{id}/pause {ends_at | minutes}: the rule
 // raises no alert until then, and turns itself back on at that time with
 // an audit entry. A rule paused already gets the new end. Audit entry
 // "alert_rule_paused".
@@ -121,7 +121,7 @@ func (h *handlers) resumeRule(w http.ResponseWriter, r *http.Request) {
 	kit.JSON(w, r, http.StatusOK, done{Success: true})
 }
 
-// muteRule answers POST rules/{id}/mute {device_id, until_ms | minutes}:
+// muteRule answers POST rules/{id}/mute {device_id, ends_at | minutes}:
 // the rule raises no alert for that device until then. A device the API
 // server doesn't know is refused with 400. Audit entry
 // "alert_rule_muted_for_device".

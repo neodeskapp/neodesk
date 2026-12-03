@@ -319,7 +319,7 @@
 
 {#snippet nodeTrafficCell(n: RelayNode)}
 	{#if n.online}
-		{t('sites.traffic', { up: formatBytes(n.bytes_up) || '0 B', down: formatBytes(n.bytes_down) || '0 B' })}
+		{t('sites.traffic', { up: formatBytes(n.up_bytes) || '0 B', down: formatBytes(n.down_bytes) || '0 B' })}
 	{:else}
 		<span class="muted">–</span>
 	{/if}

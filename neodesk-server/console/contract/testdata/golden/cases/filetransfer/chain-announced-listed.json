@@ -55,7 +55,6 @@
     "kind": "json",
     "json": [
      {
-      "bytesTransferred": 0,
       "chunksReceived": 0,
       "createdAt": "<volatile>",
       "createdBy": "agent:900100001",
@@ -64,9 +63,10 @@
       "filename": "q3_report.pdf",
       "id": "<volatile>",
       "mimeType": "application/pdf",
-      "size": 12,
+      "sizeBytes": 12,
       "status": "pending",
       "totalChunks": 1,
+      "transferredBytes": 0,
       "updatedAt": "<volatile>"
      }
     ]

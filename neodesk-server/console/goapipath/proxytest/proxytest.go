@@ -317,9 +317,16 @@ func Replay(t *testing.T, file string, register func(d *kit.Deps), fixes ...Fix)
 	w := NewWorld(t, register)
 	failures := 0
 	for i, v := range vectors {
-		rec, calls := w.Do(v.Request, v.API)
+		// the API server answers with the unit names too
+		api := v.API
+		if api != nil {
+			renamed := *api
+			renamed.Body = storetest.UnitNames(renamed.Body)
+			api = &renamed
+		}
+		rec, calls := w.Do(v.Request, api)
 		got := answerOf(rec, calls, v.Base64 != nil)
-		want := fixedVector{Status: v.Status, Type: v.Type, Body: v.Body, Base64: v.Base64, Disposition: v.Disposition, Calls: v.Calls}
+		want := fixedVector{Status: v.Status, Type: v.Type, Body: storetest.UnitNames(v.Body), Base64: v.Base64, Disposition: v.Disposition, Calls: v.Calls}
 		if entry, ok := fixed[i]; ok {
 			if recording {
 				if len(compare(got, want)) == 0 {

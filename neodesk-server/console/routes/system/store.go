@@ -3,7 +3,6 @@ package system
 import (
 	"context"
 	"fmt"
-	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -11,7 +10,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -42,10 +40,11 @@ type tableCount struct {
 }
 
 type databaseStats struct {
-	Type       string       `json:"type"`
-	Tables     []tableCount `json:"tables"`
-	Size       string       `json:"size"`
-	LastBackup string       `json:"last_backup,omitempty"`
+	Type   string       `json:"type"`
+	Tables []tableCount `json:"tables"`
+	// SizeBytes is the size of the database, null when it is not known.
+	SizeBytes  *int64 `json:"size_bytes"`
+	LastBackup string `json:"last_backup,omitempty"`
 }
 
 // databaseStats answers GET /api/database/stats: the type of the
@@ -64,7 +63,7 @@ func (h *handlers) databaseStats(w http.ResponseWriter, r *http.Request) {
 // collectStats counts the rows of every table with a safe name and reads
 // the size of the database and the time of the newest backup file.
 func (h *handlers) collectStats(ctx context.Context) (databaseStats, error) {
-	stats := databaseStats{Type: h.db.Pick("SQLite", "PostgreSQL"), Tables: []tableCount{}, Size: "-"}
+	stats := databaseStats{Type: h.db.Pick("SQLite", "PostgreSQL"), Tables: []tableCount{}}
 	names, err := tableNames(ctx, h.db)
 	if err != nil {
 		return stats, err
@@ -76,15 +75,14 @@ func (h *handlers) collectStats(ctx context.Context) (databaseStats, error) {
 			stats.Tables = append(stats.Tables, table)
 		}
 	}
-	// the size as people read it ("742 kB", "1.5 GB"), from the bytes on
-	// both databases
 	if h.db.IsPostgres() {
 		var size int64
-		if err := h.db.QueryRow(ctx, "SELECT pg_database_size(current_database())").Scan(&size); err == nil {
-			stats.Size = humanize.System(time.UTC).Bytes(size)
+		if err := h.db.QueryRow(ctx, "SELECT pg_database_size(current_database()) AS size").Scan(&size); err == nil {
+			stats.SizeBytes = &size
 		}
 	} else if info, err := os.Stat(h.o.DatabaseFile); err == nil {
-		stats.Size = humanize.System(time.UTC).Bytes(info.Size())
+		size := info.Size()
+		stats.SizeBytes = &size
 	}
 	if entries, err := os.ReadDir(h.o.BackupDir); err == nil {
 		var files []string

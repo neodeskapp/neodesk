@@ -150,25 +150,23 @@ func (e *Entry) TimeSinceLastHeartbeat() time.Duration {
 // Snapshot is a read-only copy of peer state for API responses.
 // Thread-safe — created under lock, can be passed to other goroutines.
 type Snapshot struct {
-	ID                    string     `json:"id"`
-	IP                    string     `json:"ip"`
-	NATType               int32      `json:"nat_type"`
-	ConnType              string     `json:"conn_type"`
-	Status                Status     `json:"status"`
-	Version               string     `json:"version,omitempty"`
-	LocalAddr             string     `json:"local_addr,omitempty"`
-	Banned                bool       `json:"banned"`
-	Disabled              bool       `json:"disabled"`
-	FirstSeen             httpx.Time `json:"first_seen"`
-	LastHeartbeat         httpx.Time `json:"last_heartbeat"`
-	HeartbeatCount        int64      `json:"heartbeat_count"`
-	MissedBeats           int32      `json:"missed_beats"`
-	Uptime                string     `json:"uptime"`
-	TimeSinceLastBeat     string     `json:"time_since_last_beat"`
-	IPHistory             []string   `json:"ip_history,omitempty"`
-	UptimeSeconds         float64    `json:"uptime_seconds"`
-	TimeSinceLastBeatSecs float64    `json:"time_since_last_beat_secs"`
-	HasPK                 bool       `json:"has_pk"`
+	ID                       string     `json:"id"`
+	IP                       string     `json:"ip"`
+	NATType                  int32      `json:"nat_type"`
+	ConnType                 string     `json:"conn_type"`
+	Status                   Status     `json:"status"`
+	Version                  string     `json:"version,omitempty"`
+	LocalAddr                string     `json:"local_addr,omitempty"`
+	Banned                   bool       `json:"banned"`
+	Disabled                 bool       `json:"disabled"`
+	FirstSeen                httpx.Time `json:"first_seen"`
+	LastHeartbeat            httpx.Time `json:"last_heartbeat"`
+	HeartbeatCount           int64      `json:"heartbeat_count"`
+	MissedBeats              int32      `json:"missed_beats"`
+	IPHistory                []string   `json:"ip_history,omitempty"`
+	UptimeSeconds            float64    `json:"uptime_seconds"`
+	TimeSinceLastBeatSeconds float64    `json:"time_since_last_beat_seconds"`
+	HasPK                    bool       `json:"has_pk"`
 }
 
 // Snapshot creates a thread-safe read-only copy of this entry.
@@ -178,24 +176,22 @@ func (e *Entry) Snapshot(degradedThreshold, criticalThreshold int32) Snapshot {
 	sinceBeat := e.TimeSinceLastHeartbeat()
 
 	s := Snapshot{
-		ID:                    e.ID,
-		IP:                    e.IP,
-		NATType:               e.NATType,
-		ConnType:              e.ConnType.String(),
-		Status:                status,
-		Version:               e.Version,
-		LocalAddr:             e.LocalAddr,
-		Banned:                e.Banned,
-		Disabled:              e.Disabled,
-		FirstSeen:             httpx.TimeOf(e.FirstSeen),
-		LastHeartbeat:         httpx.TimeOf(e.LastReg),
-		HeartbeatCount:        e.HeartbeatCount,
-		MissedBeats:           e.MissedBeats,
-		Uptime:                uptime.String(),
-		TimeSinceLastBeat:     sinceBeat.String(),
-		UptimeSeconds:         uptime.Seconds(),
-		TimeSinceLastBeatSecs: sinceBeat.Seconds(),
-		HasPK:                 len(e.PK) > 0,
+		ID:                       e.ID,
+		IP:                       e.IP,
+		NATType:                  e.NATType,
+		ConnType:                 e.ConnType.String(),
+		Status:                   status,
+		Version:                  e.Version,
+		LocalAddr:                e.LocalAddr,
+		Banned:                   e.Banned,
+		Disabled:                 e.Disabled,
+		FirstSeen:                httpx.TimeOf(e.FirstSeen),
+		LastHeartbeat:            httpx.TimeOf(e.LastReg),
+		HeartbeatCount:           e.HeartbeatCount,
+		MissedBeats:              e.MissedBeats,
+		UptimeSeconds:            uptime.Seconds(),
+		TimeSinceLastBeatSeconds: sinceBeat.Seconds(),
+		HasPK:                    len(e.PK) > 0,
 	}
 
 	// Copy IP history
@@ -209,17 +205,17 @@ func (e *Entry) Snapshot(degradedThreshold, criticalThreshold int32) Snapshot {
 
 // Stats holds aggregate status statistics for the peer map.
 type Stats struct {
-	Total         int     `json:"total"`
-	Online        int     `json:"online"`
-	Degraded      int     `json:"degraded"`
-	Critical      int     `json:"critical"`
-	UDP           int     `json:"udp"`
-	TCP           int     `json:"tcp"`
-	WS            int     `json:"ws"`
-	Banned        int     `json:"banned"`
-	Disabled      int     `json:"disabled"`
-	AvgUptimeSecs float64 `json:"avg_uptime_secs"`
-	AvgBeatAge    float64 `json:"avg_beat_age_secs"`
+	Total             int     `json:"total"`
+	Online            int     `json:"online"`
+	Degraded          int     `json:"degraded"`
+	Critical          int     `json:"critical"`
+	UDP               int     `json:"udp"`
+	TCP               int     `json:"tcp"`
+	WS                int     `json:"ws"`
+	Banned            int     `json:"banned"`
+	Disabled          int     `json:"disabled"`
+	AvgUptimeSeconds  float64 `json:"avg_uptime_seconds"`
+	AvgBeatAgeSeconds float64 `json:"avg_beat_age_seconds"`
 }
 
 // Map is a concurrent in-memory map of all peers currently registered.
@@ -966,8 +962,8 @@ func (m *Map) GetStats(degradedThreshold, criticalThreshold int32) Stats {
 	}
 
 	if s.Total > 0 {
-		s.AvgUptimeSecs = totalUptime / float64(s.Total)
-		s.AvgBeatAge = totalBeatAge / float64(s.Total)
+		s.AvgUptimeSeconds = totalUptime / float64(s.Total)
+		s.AvgBeatAgeSeconds = totalBeatAge / float64(s.Total)
 	}
 
 	return s

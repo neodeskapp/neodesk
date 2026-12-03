@@ -43,11 +43,11 @@ export const Window = v.looseObject({
 	ends_at: TimeMsOr0,
 	days: v.optional(v.nullable(v.array(v.string())), []),
 	start_time: Str,
-	duration_min: Int,
+	duration_minutes: Int,
 	cron: Str,
 	/** The window's own zone; '' for the server's */
 	time_zone: Str,
-	grace_min: Int,
+	grace_minutes: Int,
 	/** '' (made on the Automation page), devices (device list) or fleet_task */
 	source: Str,
 	created_by: Str,
@@ -101,11 +101,11 @@ export interface WindowBody {
 	ends_at?: string;
 	days?: string[];
 	start_time?: string;
-	duration_min?: number;
+	duration_minutes?: number;
 	cron?: string;
 	/** '' for the server's zone */
 	time_zone?: string;
-	grace_min?: number;
+	grace_minutes?: number;
 	/** "devices" when started from the device list */
 	source?: 'devices';
 }
@@ -144,7 +144,7 @@ export const HeldDevice = v.looseObject({
 	/** The run is over and the grace time runs */
 	grace: v.optional(v.boolean(), false),
 	/** The window's grace time in minutes */
-	grace_min: Int,
+	grace_minutes: Int,
 	/** The account may end the run now (Manage devices, sees every device of the window) */
 	can_end: v.optional(v.boolean(), false),
 	/** The account may extend the run (not a fleet task's open window) */

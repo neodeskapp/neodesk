@@ -28,11 +28,11 @@ type Window struct {
 	EndMS       httpx.MilliTime `json:"ends_at"`
 	Days        []string        `json:"days"`
 	StartTime   string          `json:"start_time"`
-	DurationMin int             `json:"duration_min"`
+	DurationMin int             `json:"duration_minutes"`
 	Cron        string          `json:"cron"`
 	// TimeZone is the window's own zone, "" for the server's.
 	TimeZone    string `json:"time_zone"`
-	GraceMin    int    `json:"grace_min"`
+	GraceMin    int    `json:"grace_minutes"`
 	Source      string `json:"source"`
 	FleetTaskID string `json:"fleet_task_id"`
 	// CutFromMS and CutToMS end the run that started at CutFromMS at

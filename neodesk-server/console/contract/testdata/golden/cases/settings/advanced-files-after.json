@@ -51,7 +51,7 @@
        "path": "/repo/web-nodejs/.env",
        "readable": false,
        "requiresRestart": "console",
-       "size": 0,
+       "size_bytes": 0,
        "writable": false
       },
       {
@@ -63,7 +63,7 @@
        "path": "/repo/web-nodejs/.env.local",
        "readable": false,
        "requiresRestart": "console",
-       "size": 0,
+       "size_bytes": 0,
        "writable": true
       },
       {
@@ -75,7 +75,7 @@
        "path": "/app/data/.session_secret",
        "readable": false,
        "requiresRestart": "console",
-       "size": 0,
+       "size_bytes": 0,
        "writable": true
       },
       {
@@ -87,7 +87,7 @@
        "path": "/opt/rustdesk/blocklist.txt",
        "readable": false,
        "requiresRestart": "goserver",
-       "size": 0,
+       "size_bytes": 0,
        "writable": true
       },
       {
@@ -99,7 +99,7 @@
        "path": "/var/log/neodesk/audit.jsonl",
        "readable": false,
        "requiresRestart": "goserver",
-       "size": 0,
+       "size_bytes": 0,
        "writable": false
       },
       {
@@ -111,7 +111,7 @@
        "path": "/etc/systemd/system/neodesk-console.service",
        "readable": false,
        "requiresRestart": "systemd",
-       "size": 0,
+       "size_bytes": 0,
        "writable": false
       },
       {
@@ -123,7 +123,7 @@
        "path": "/etc/systemd/system/neodesk-server.service",
        "readable": false,
        "requiresRestart": "systemd",
-       "size": 0,
+       "size_bytes": 0,
        "writable": false
       },
       {
@@ -135,7 +135,7 @@
        "path": "/etc/neodesk/build.env",
        "readable": false,
        "requiresRestart": "none",
-       "size": 0,
+       "size_bytes": 0,
        "writable": true
       },
       {
@@ -147,7 +147,7 @@
        "path": "/repo/docker/supervisord.conf",
        "readable": false,
        "requiresRestart": "console",
-       "size": 0,
+       "size_bytes": 0,
        "writable": false
       },
       {
@@ -159,7 +159,7 @@
        "path": "/repo/docker-compose.yml",
        "readable": false,
        "requiresRestart": "console",
-       "size": 0,
+       "size_bytes": 0,
        "writable": false
       }
      ],

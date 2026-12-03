@@ -230,16 +230,16 @@
 					<dl class="facts sm-facts">
 						<dt>{t('server_mgmt.cpu')}</dt>
 						<dd>
-							<span class="meter-box"><Meter value={share(snap.cpu)} high={80} /></span>
+							<span class="meter-box"><Meter value={share(snap.cpuPercent)} high={80} /></span>
 							<span class="sub">{t('server_mgmt.cpu_meta', { cores, model: snap.cpuModel || '–' })}</span>
 						</dd>
 						<dt>{t('server_mgmt.memory')}</dt>
 						<dd>
-							<span class="meter-box"><Meter value={share(snap.mem.percent)} high={80} /></span>
+							<span class="meter-box"><Meter value={share(snap.mem.usedPercent)} high={80} /></span>
 							<span class="sub"
 								>{t('server_mgmt.mem_meta', {
-									used: formatBytes(snap.mem.used) || '–',
-									total: formatBytes(snap.mem.total) || '–'
+									used: formatBytes(snap.mem.usedBytes) || '–',
+									total: formatBytes(snap.mem.totalBytes) || '–'
 								})}</span
 							>
 						</dd>
@@ -249,13 +249,13 @@
 							<span class="sub">{t('server_mgmt.load_meta', { cores })}</span>
 						</dd>
 						{#each snap.disks as d, i (i)}
-							{@const total = Number(d.size || d.total) || 0}
+							{@const total = Number(d.sizeBytes) || 0}
 							<dt>{t('server_mgmt.disk_label', { mount: d.mount || d.fs || '?' })}</dt>
 							<dd>
 								<span class="meter-box"><Meter value={share(diskShare(d))} high={80} /></span>
 								<span class="sub"
 									>{t('server_mgmt.disk_meta', {
-										used: formatBytes(Number(d.used) || 0),
+										used: formatBytes(Number(d.usedBytes) || 0),
 										total: formatBytes(total)
 									})}</span
 								>
@@ -353,11 +353,11 @@
 					{/if}
 					<dt>{t('server_mgmt.console_uptime')}</dt>
 					<dd>
-						{#if snap}{formatDuration(snap.nodeUptime)}{:else}<Empty />{/if}
+						{#if snap}{formatDuration(snap.nodeUptimeSeconds)}{:else}<Empty />{/if}
 					</dd>
 					<dt>{t('server_mgmt.host_uptime')}</dt>
 					<dd>
-						{#if snap}{formatDuration(snap.uptime)}{:else}<Empty />{/if}
+						{#if snap}{formatDuration(snap.uptimeSeconds)}{:else}<Empty />{/if}
 						<span class="sub">{t('server_mgmt.host_uptime_hint')}</span>
 					</dd>
 				</dl>

@@ -16,12 +16,12 @@ vi.mock('../../../src/lib/api/recordings.ts', () => ({
 	startRecording: vi.fn(async () => ({
 		recording: { id: 'abcdef0123456789' },
 		mode: 'always',
-		piece_max: 1 << 24
+		piece_max_bytes: 1 << 24
 	})),
 	startGuestRecording: vi.fn(async () => ({
 		recording: { id: 'feedface01234567' },
 		mode: 'always',
-		piece_max: 1 << 24,
+		piece_max_bytes: 1 << 24,
 		upload_token: 'guest-token'
 	})),
 	uploadPiece: vi.fn(async (_id: string, pos: number, blob: Blob, ms: number, token?: string) => {
@@ -29,7 +29,7 @@ vi.mock('../../../src/lib/api/recordings.ts', () => ({
 		calls.push({ pos, text, ms, ...(token ? { token } : {}) });
 		const step = script.shift();
 		if (step) return step(pos, text);
-		return { size: pos + text.length };
+		return { size_bytes: pos + text.length };
 	}),
 	endRecording: vi.fn(
 		async (id: string, ms: number, reason: string, _keepalive?: boolean, token?: string) => {
@@ -51,7 +51,7 @@ afterEach(() => {
 const conflict = (size: number) =>
 	new ApiError('order', 409, {
 		code: 'recording_piece_order',
-		data: { code: 'recording_piece_order', size }
+		data: { code: 'recording_piece_order', size_bytes: size }
 	});
 
 describe('RecordingUpload', () => {

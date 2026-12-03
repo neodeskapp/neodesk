@@ -34,7 +34,7 @@ func TestEveryRunOfAHoldingTaskHoldsItsDevices(t *testing.T) {
 	}
 
 	status, out := createTask(t, srv, map[string]any{"name": "Nightly restart", "type": "restart", "targets": "PEERAAA1, PEERBBB2",
-		"schedule_type": "cron", "schedule_value": "0 3 * * *", "hold_alerts": true, "hold_grace_min": 30})
+		"schedule_type": "cron", "schedule_value": "0 3 * * *", "hold_alerts": true, "hold_grace_minutes": 30})
 	if status != http.StatusCreated {
 		t.Fatalf("create: %d %v", status, out)
 	}
@@ -47,7 +47,7 @@ func TestEveryRunOfAHoldingTaskHoldsItsDevices(t *testing.T) {
 		t.Fatalf("stored task: %+v", task)
 	}
 	if status, text := asConsole(t, srv, http.MethodGet, "/api/fleet/tasks/"+id, ""); status != http.StatusOK ||
-		!strings.Contains(text, `"hold_alerts":true`) || !strings.Contains(text, `"hold_grace_min":30`) {
+		!strings.Contains(text, `"hold_alerts":true`) || !strings.Contains(text, `"hold_grace_minutes":30`) {
 		t.Errorf("read: %d %s", status, text)
 	}
 
@@ -100,7 +100,20 @@ func TestEveryRunOfAHoldingTaskHoldsItsDevices(t *testing.T) {
 	}
 
 	if status, out := createTask(t, srv, map[string]any{"name": "Long", "type": "restart", "targets": "PEERAAA1",
-		"hold_alerts": true, "hold_grace_min": 2000}); status != http.StatusBadRequest {
+		"hold_alerts": true, "hold_grace_minutes": 2000}); status != http.StatusBadRequest {
 		t.Errorf("a grace time over a day: %d %v", status, out)
+	}
+}
+
+// TestFleetTaskRefusesRenamedFields: a task that sends its time limit or
+// its grace time under the old names is refused with a message that names
+// the new one, instead of getting the defaults.
+func TestFleetTaskRefusesRenamedFields(t *testing.T) {
+	srv, _ := fleetServer(t)
+	for old, now := range map[string]string{"timeout": "timeout_seconds", "hold_grace_min": "hold_grace_minutes"} {
+		status, out := createTask(t, srv, map[string]any{"name": "Old names", "type": "restart", "targets": "PEERAAA1", "hold_alerts": true, old: 30})
+		if msg, _ := out["error"].(string); status != http.StatusBadRequest || !strings.Contains(msg, now) {
+			t.Errorf("%s: %d %v, want 400 naming %s", old, status, out, now)
+		}
 	}
 }

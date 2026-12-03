@@ -19,6 +19,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
 
 // oracleNow is the clock the Node recording was made with.
@@ -99,7 +100,7 @@ func TestNodeTextVectors(t *testing.T) {
 			continue
 		}
 		status, body := post(v.Route, v.Body)
-		wantStatus, wantAnswer := v.Status, v.Answer
+		wantStatus, wantAnswer := v.Status, storetest.UnitNames(v.Answer)
 		var input struct {
 			Text string `json:"text"`
 		}
@@ -209,7 +210,7 @@ func TestNodeSSLVectors(t *testing.T) {
 				// Node asked about 0.0.0.0, which the guard refuses since BUGS.md
 				// SC3. The certificates name 10.1.2.3 as well, so the answers stay
 				status, body := s.post(s.signIn("admin"), "/api/toolkit/ssl", `{"host":"10.1.2.3","port":8443}`)
-				if status != v.Status || body != v.Answer && !longerChain(t, body, v.Answer) {
+				if want := storetest.UnitNames(v.Answer); status != v.Status || body != want && !longerChain(t, body, want) {
 					t.Errorf("\n got  %d %s\n node %d %s", status, body, v.Status, v.Answer)
 				}
 				if asked != "10.1.2.3:8443" {

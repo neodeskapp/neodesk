@@ -119,7 +119,6 @@
    "body": {
     "kind": "json",
     "json": {
-     "bytesTransferred": 0,
      "chunksReceived": 0,
      "direction": "download",
      "filename": "pass_wd_.txt",
@@ -127,7 +126,8 @@
      "status": "pending",
      "totalBytes": 600000,
      "totalChunks": 3,
-     "transferId": "<volatile>"
+     "transferId": "<volatile>",
+     "transferredBytes": 0
     }
    }
   }

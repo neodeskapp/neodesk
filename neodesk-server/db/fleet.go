@@ -118,7 +118,7 @@ type FleetTask struct {
 	ScheduleValue string     `json:"schedule_value"`
 	Script        string     `json:"script"`
 	Retries       int        `json:"retries"`
-	Timeout       int        `json:"timeout"`
+	Timeout       int        `json:"timeout_seconds"`
 	Status        string     `json:"status"`
 	CreatedBy     string     `json:"created_by"`
 	CreatedAt     httpx.Time `json:"created_at"`
@@ -138,7 +138,7 @@ type FleetTask struct {
 	// (#618). HoldGraceMin is the window's grace time in minutes, nil for
 	// the console's default.
 	HoldAlerts   bool `json:"hold_alerts,omitempty"`
-	HoldGraceMin *int `json:"hold_grace_min,omitempty"`
+	HoldGraceMin *int `json:"hold_grace_minutes,omitempty"`
 	// Counts are the states of the devices in the last run (list reads).
 	Counts map[string]int `json:"counts,omitempty"`
 }

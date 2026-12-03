@@ -22,7 +22,7 @@ func init() {
 	}
 	few := contract.Roles("signed-out", "guest_issuer", "viewer", "admin")
 	// What one process uses changes while two recordings can agree on it
-	process := []string{"processes", "disks", "node.pid", "node.uptime", "node.heapUsed", "node.heapTotal", "node.rss"}
+	process := []string{"processes", "disks", "node.pid", "node.uptimeSeconds", "node.heapUsedBytes", "node.heapTotalBytes", "node.rssBytes"}
 
 	contract.Group("system",
 		contract.Case{Name: "info", Path: "/api/system/info", Volatile: process},
@@ -41,7 +41,7 @@ func init() {
 
 		// The rows of a table and the size of the file grow with what the
 		// suite did before
-		contract.Case{Name: "database-stats", Path: "/api/database/stats", Volatile: []string{"tables[*].count", "~size"}},
+		contract.Case{Name: "database-stats", Path: "/api/database/stats", Volatile: []string{"tables[*].count", "~size_bytes"}},
 		get("containers", "/api/docker/containers", nil),
 
 		exec("exec-no-command", map[string]any{}),

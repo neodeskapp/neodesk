@@ -112,7 +112,7 @@ export function getMetricsSettings(signal?: AbortSignal): Promise<MetricsSetting
 
 export const ServerInfo = v.looseObject({
 	app: v.optional(v.looseObject({ version: Text })),
-	server: v.optional(v.looseObject({ uptime: OptNum })),
+	server: v.optional(v.looseObject({ uptimeSeconds: OptNum })),
 	goServer: v.optional(v.nullable(v.looseObject({ version: Text }))),
 	paths: v.optional(v.looseObject({ database: Text }))
 });
@@ -270,7 +270,7 @@ export const Recording = v.looseObject({
 	transport: Text,
 	session_type: Text,
 	modified: v.optional(v.nullable(v.union([v.string(), v.number()]))),
-	size: OptNum
+	size_bytes: OptNum
 });
 export type Recording = v.InferOutput<typeof Recording>;
 

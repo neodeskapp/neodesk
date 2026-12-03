@@ -36,8 +36,8 @@ export const RelayNode = v.looseObject({
 	lan_addr: Text,
 	public_addr: Text,
 	active_sessions: Num,
-	bytes_up: Num,
-	bytes_down: Num,
+	up_bytes: Num,
+	down_bytes: Num,
 	/** How many devices reach the server through the node now (a site without internet access) */
 	forwarded_devices: Num,
 	revoked: BoolLike,

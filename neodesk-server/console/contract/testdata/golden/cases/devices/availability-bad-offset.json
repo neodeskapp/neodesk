@@ -2,7 +2,7 @@
  "id": "devices/availability-bad-offset",
  "request": {
   "method": "GET",
-  "path": "/api/devices/900100018/availability?day=2000-01-01&tz_offset=abc"
+  "path": "/api/devices/900100018/availability?day=2000-01-01&tz_offset_minutes=abc"
  },
  "recordings": 2,
  "answers": [
@@ -87,7 +87,7 @@
       "peer_id": "900100018",
       "retention_days": 30,
       "to": "2000-01-02T00:00:00.000Z",
-      "tz_offset": 0
+      "tz_offset_minutes": 0
      },
      "success": true
     }

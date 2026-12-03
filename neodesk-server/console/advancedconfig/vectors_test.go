@@ -563,7 +563,8 @@ func decimalResult(t *testing.T, v any) any {
 		if n >= nodeLimit-16 && n <= nodeLimit+16 {
 			n -= nodeLimit - MaxBytes
 		}
-		return `"size":` + strconv.Itoa(n)
+		// the API names the size with its unit (the formats standard)
+		return `"size_bytes":` + strconv.Itoa(n)
 	})
 	var back any
 	if err := json.Unmarshal([]byte(fixed), &back); err != nil {

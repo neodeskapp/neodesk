@@ -149,5 +149,5 @@ func (h *handlers) guestStart(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = h.d.Audit.Write(ctx, 0, "recording_started", fmt.Sprintf("Recording %s of device %s started (guest link %s)", rec.ID, t.id, linkID), kit.ClientIP(r))
-	kit.OK(w, r, map[string]any{"recording": rec, "mode": res.Mode, "piece_max": recordings.MaxPiece, "upload_token": token})
+	kit.OK(w, r, map[string]any{"recording": rec, "mode": res.Mode, "piece_max_bytes": recordings.MaxPiece, "upload_token": token})
 }

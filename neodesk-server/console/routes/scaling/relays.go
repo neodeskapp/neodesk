@@ -8,6 +8,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 var (
@@ -24,6 +25,9 @@ const (
 // validateRelay returns what is wrong with the body of a relay, "" when
 // it can be stored.
 func validateRelay(body middleware.JSONObject) string {
+	if refused := renamed.Refusal(renamed.ScalingRelay, body.Has); refused != "" {
+		return refused
+	}
 	name := text(body.Get("name"), "")
 	address := text(body.Get("address"), "")
 	if n := utf16Len(name); n < 1 || n > 80 {
@@ -45,8 +49,8 @@ func validateRelay(body middleware.JSONObject) string {
 	if n, ok := parseInt(body.Get("max_sessions")); ok && (n < 1 || n > 100000) {
 		return "max_sessions out of range"
 	}
-	if n, ok := parseInt(body.Get("max_bandwidth_mbps")); ok && (n < 1 || n > 1000000) {
-		return "max_bandwidth_mbps out of range"
+	if n, ok := parseInt(body.Get("max_bandwidth_bps")); ok && (n < 1000000 || n > 1000000000000) {
+		return "max_bandwidth_bps out of range"
 	}
 	return ""
 }
@@ -63,9 +67,9 @@ func (h *handlers) relayFrom(body middleware.JSONObject, existing *object) (*obj
 	out.set("address", text(body.Get("address"), ""))
 	out.set("location", text(body.Get("location"), ""))
 	out.set("max_sessions", numberOr(body.Get("max_sessions"), 50))
-	out.set("max_bandwidth_mbps", numberOr(body.Get("max_bandwidth_mbps"), 100))
+	out.set("max_bandwidth_bps", numberOr(body.Get("max_bandwidth_bps"), 100000000))
 	out.set("updated_at", h.isoNow())
-	for _, key := range []string{"connected_devices", "active_sessions", "bandwidth_mbps", "cpu", "memory"} {
+	for _, key := range []string{"connected_devices", "active_sessions", "bandwidth_bps", "cpu_percent", "memory_percent"} {
 		out.set(key, float64(0))
 	}
 	out.set("status", "unknown")
@@ -147,7 +151,7 @@ func (h *handlers) getRelay(w http.ResponseWriter, r *http.Request) {
 }
 
 // createRelay answers POST /api/panel/scaling/relays with the body
-// {"name","address","location","max_sessions","max_bandwidth_mbps"}:
+// {"name","address","location","max_sessions","max_bandwidth_bps"}:
 // 201 and the stored relay. An address can be in the list once, and the
 // list holds 100 relays.
 func (h *handlers) createRelay(w http.ResponseWriter, r *http.Request) {
@@ -292,14 +296,15 @@ func (h *handlers) relayMetrics(w http.ResponseWriter, r *http.Request) {
 }
 
 type capacityData struct {
-	RelayCount       int     `json:"relay_count"`
-	MaxDevices       int     `json:"max_devices"`
-	MaxSessions      float64 `json:"max_sessions"`
-	MaxBandwidthMbps float64 `json:"max_bandwidth_mbps"`
+	RelayCount      int     `json:"relay_count"`
+	MaxDevices      int     `json:"max_devices"`
+	MaxSessions     float64 `json:"max_sessions"`
+	MaxBandwidthBps float64 `json:"max_bandwidth_bps"`
 }
 
 // capacity answers GET /api/panel/scaling/capacity: the sums of what the
-// relays are configured for, 50 sessions and 100 Mbit/s when they sum to
+// relays are configured for, 50 sessions and 100 Mbit/s (in bits per
+// second) when they sum to
 // nothing, and 500 devices plus 200 for each relay. Entries of the list
 // that are no objects are no relays.
 func (h *handlers) capacity(w http.ResponseWriter, r *http.Request) {
@@ -316,14 +321,14 @@ func (h *handlers) capacity(w http.ResponseWriter, r *http.Request) {
 		}
 		data.RelayCount++
 		data.MaxSessions += number(member(relay, "max_sessions"))
-		data.MaxBandwidthMbps += number(member(relay, "max_bandwidth_mbps"))
+		data.MaxBandwidthBps += number(member(relay, "max_bandwidth_bps"))
 	}
 	data.MaxDevices = 500 + data.RelayCount*200
 	if data.MaxSessions == 0 {
 		data.MaxSessions = 50
 	}
-	if data.MaxBandwidthMbps == 0 {
-		data.MaxBandwidthMbps = 100
+	if data.MaxBandwidthBps == 0 {
+		data.MaxBandwidthBps = 100000000
 	}
 	kit.JSON(w, r, http.StatusOK, dataAnswer{data})
 }

@@ -195,7 +195,7 @@ export class InstallRun {
 			}
 			if (result.serverBuild) {
 				if (result.serverBuild.success && !deployFailed) {
-					const secs = result.serverBuild.duration ? Math.round(result.serverBuild.duration / 1000) : 0;
+					const secs = result.serverBuild.duration_ms ? Math.round(result.serverBuild.duration_ms / 1000) : 0;
 					const built = say('updates.server_built', 'Server binary compiled');
 					const detail = secs ? `${built}, ${secs} s` : built;
 					this.setPhase('server', 'done', detail);

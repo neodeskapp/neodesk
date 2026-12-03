@@ -33,7 +33,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "size",
+    "size_bytes",
     "tables[*].count"
    ],
    "body": {
@@ -77,7 +77,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "size",
+    "size_bytes",
     "tables[*].count"
    ],
    "body": {
@@ -121,7 +121,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "size",
+    "size_bytes",
     {
      "path": "tables[*].count",
      "integer": true
@@ -130,7 +130,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "size": "<volatile>",
+     "size_bytes": 0,
      "tables": [
       {
        "count": 0,

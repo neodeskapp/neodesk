@@ -156,7 +156,7 @@
       {
        "key": "policy_connection",
        "org_id": "<volatile>",
-       "value": "{\"idle_lock_timeout\":10,\"max_session_duration\":240,\"mode\":\"attended\",\"wallpaper\":\"hide_during_session\"}"
+       "value": "{\"idle_lock_timeout_minutes\":10,\"max_session_duration_minutes\":240,\"mode\":\"attended\",\"wallpaper\":\"hide_during_session\"}"
       },
       {
        "key": "policy_features",

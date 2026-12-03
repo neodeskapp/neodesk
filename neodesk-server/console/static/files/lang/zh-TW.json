@@ -6308,7 +6308,6 @@
     "encoded": "已編碼",
     "no_processes": "伺服器未傳回處理程序清單。",
     "cpu_percent": "CPU %",
-    "memory_mb": "記憶體 (MB)",
     "no_disks": "伺服器未傳回任何磁碟機。",
     "mount": "磁碟機",
     "used": "已使用",
@@ -6320,7 +6319,8 @@
     "container": "容器",
     "ports": "連接埠",
     "no_log_lines": "找不到記錄行。伺服器上沒有此工具可讀取的記錄檔。",
-    "log_title": "{source}，最後 {count} 行"
+    "log_title": "{source}，最後 {count} 行",
+    "memory": "內存"
   },
   "policies": {
     "select_org": "組織",

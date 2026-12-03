@@ -411,14 +411,14 @@ func (e *Engine) activity(ctx context.Context, f Filters) (*goapi.Object, error)
 	for i, entry := range entries {
 		top[i] = goapi.NewObject(
 			"name", entry.name, "category", entry.category,
-			"total_secs", entry.totalSecs, "sessions", entry.sessions, "devices", entry.devices,
+			"total_seconds", entry.totalSecs, "sessions", entry.sessions, "devices", entry.devices,
 		)
 	}
 	return goapi.NewObject(
 		"devices_with_activity", float64(len(devices)),
 		"daily_reports", reports,
-		"total_active_secs", active,
-		"total_idle_secs", idle,
+		"total_active_seconds", active,
+		"total_idle_seconds", idle,
 		"top_applications", top,
 	), nil
 }
@@ -628,7 +628,7 @@ func (e *Engine) inventory(ctx context.Context, f Filters) (*goapi.Object, error
 		inventories = nil
 	}
 	systems := newTally()
-	var ramMB float64
+	var ramBytes float64
 	for _, inv := range inventories {
 		var hw any = goapi.NewObject()
 		if isObject(inv.hardware) {
@@ -643,19 +643,16 @@ func (e *Engine) inventory(ctx context.Context, f Filters) (*goapi.Object, error
 		if memoryFound && Truthy(memory) {
 			bytes, bytesFound = prop(memory, "total_bytes")
 		}
-		ramBytes := e.numberOrZero(bytes, bytesFound)
-		if ramBytes != 0 {
-			ramMB += jsRound(ramBytes / 1048576)
-		}
+		ramBytes += e.numberOrZero(bytes, bytesFound)
 	}
 	avg := 0.0
 	if n := float64(len(inventories)); n > 0 {
-		avg = jsRound(ramMB / n)
+		avg = jsRound(ramBytes / n)
 	}
 	return goapi.NewObject(
 		"total_inventoried", float64(len(inventories)),
 		"os_distribution", systems.counts,
-		"avg_ram_mb", avg,
+		"avg_ram_bytes", avg,
 	), nil
 }
 

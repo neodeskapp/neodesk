@@ -14,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // deviceIDPattern is the form of a device id the REST routes of a CDAP
@@ -30,6 +31,20 @@ func (g *Gateway) handleRegister(ctx context.Context, dc *DeviceConn) error {
 	}
 	if msg.Type != "register" {
 		return fmt.Errorf("expected 'register' message, got '%s'", msg.Type)
+	}
+
+	// A manifest that sends a field under its old name (the formats
+	// standard) is refused with the new name, not run with a default
+	var peek struct {
+		Manifest json.RawMessage `json:"manifest"`
+	}
+	if json.Unmarshal(msg.Payload, &peek) == nil {
+		if refused := renamed.InJSON(renamed.CDAPManifest, peek.Manifest); refused != "" {
+			if _, seen := g.renamedLogged.LoadOrStore(dc.ID, true); !seen {
+				log.Printf("[cdap] %s: manifest refused: %s", dc.ID, refused)
+			}
+			return fmt.Errorf("invalid manifest: %s", refused)
+		}
 	}
 
 	var rp RegisterPayload

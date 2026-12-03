@@ -53,17 +53,19 @@ var (
 		// processes, disks, processor, memory and network.
 		"GET /api/system/info": {
 			"disks[#]", "processes[#]",
-			"node.heapTotal", "node.heapUsed", "node.rss", "node.uptime", "node.pid",
+			"node.heapTotalBytes", "node.heapUsedBytes", "node.rssBytes", "node.uptimeSeconds", "node.pid",
 		},
 		// The rows of each table and the size of the database grow with
 		// what the matrix did before.
-		"GET /api/database/stats": {"tables[*].count", "~size"},
+		"GET /api/database/stats": {"tables[*].count", "~size_bytes"},
 		"GET /api/server-management/resources": {
 			"~snapshot.arch", "snapshot.cpuCount", "~snapshot.cpuModel", "~snapshot.release", "~snapshot.platform",
-			"snapshot.mem.total", "snapshot.mem.free", "snapshot.mem.used", "snapshot.mem.percent",
-			"snapshot.swap.free", "snapshot.swap.total", "snapshot.swap.used",
-			"snapshot.cpu", "snapshot.load", "snapshot.uptime", "snapshot.nodeUptime", "snapshot.ts",
+			"snapshot.mem.totalBytes", "snapshot.mem.freeBytes", "snapshot.mem.usedBytes", "snapshot.mem.usedPercent",
+			"snapshot.swap.freeBytes", "snapshot.swap.totalBytes", "snapshot.swap.usedBytes",
+			"snapshot.cpuPercent", "snapshot.load", "snapshot.uptimeSeconds", "snapshot.nodeUptimeSeconds", "%snapshot.at",
 			"snapshot.disks[#]", "snapshot.network[#]", "snapshot.history[#]",
+			// The size and file system of the machine's disks
+			"snapshot.disks[*].sizeBytes", "~snapshot.disks[*].mount", "~snapshot.disks[*].fstype",
 			// The runtime of the console that answers: Node's version, Go's
 			// in the Go console (spec updater-installers 4.6).
 			"~snapshot.nodeVersion",
@@ -71,8 +73,8 @@ var (
 		// Process numbers and how long the servers have been up. Two
 		// recordings can agree on these by chance. nodeVersion as above.
 		"GET /api/server-management/info":  {"pid", "server.uptimeSeconds", "~nodeVersion"},
-		"GET /api/settings/restart-status": {"data.uptime"},
-		"GET /api/server/status":           {"data.uptime"},
+		"GET /api/settings/restart-status": {"data.uptimeSeconds"},
+		"GET /api/server/status":           {"data.uptime_seconds"},
 		// What the last look at a public time server found.
 		"GET /api/panel/billing/timesync/status": {"stratum", "offset_ms", "%last_check_at"},
 		// The month the contracts bill now, as the cases mark it
@@ -92,8 +94,8 @@ var (
 		// How long the Go server has been up, as Go prints a duration:
 		// "51.3s", "1m3.2s", "1h0m5s". nodeVersion names the runtime of
 		// the console that answers: Node's version, Go's in the Go console.
-		"GET /api/stats":         {"~data.hbbs.uptime"},
-		"GET /api/settings/info": {"~data.goServer.uptime", "data.server.uptime", "data.server.memoryUsage", "~data.app.nodeVersion"},
+		"GET /api/stats":         {"~data.hbbs.uptime_seconds"},
+		"GET /api/settings/info": {"~data.goServer.uptime_seconds", "data.server.uptimeSeconds", "data.server.heapUsedBytes", "~data.app.nodeVersion"},
 		// DECISIONS A29: updates install release binaries, so the Go toolchain
 		// facts describe no toolchain; the install has one service, a
 		// restart is the exit under a supervisor, and an update needs the

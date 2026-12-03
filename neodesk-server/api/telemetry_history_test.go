@@ -49,7 +49,7 @@ func TestTelemetryMetricsKeepAHistory(t *testing.T) {
 	if len(rows) != 1 {
 		t.Fatalf("after one heartbeat with metrics the history has %d samples, want 1", len(rows))
 	}
-	if want := `"cpu_usage":37.5,"memory_usage":41.25,"disk_usage":22.5,"net_rx_bps":1100,"net_tx_bps":30`; !strings.Contains(rows[0], want) {
+	if want := `"cpu_percent":37.5,"memory_percent":41.25,"disk_percent":22.5,"received_bps":8800,"transmitted_bps":240`; !strings.Contains(rows[0], want) {
 		t.Errorf("sample %s, want it to hold %s", rows[0], want)
 	}
 
@@ -62,7 +62,7 @@ func TestTelemetryMetricsKeepAHistory(t *testing.T) {
 	if len(rows) != 2 {
 		t.Fatalf("after two heartbeats the history has %d samples, want 2", len(rows))
 	}
-	if want := `"cpu_usage":null,"memory_usage":30,"disk_usage":22.5,"created_at"`; !strings.Contains(rows[0], want) {
+	if want := `"cpu_percent":null,"memory_percent":30,"disk_percent":22.5,"created_at"`; !strings.Contains(rows[0], want) {
 		t.Errorf("an old client's sample %s, want it to hold %s", rows[0], want)
 	}
 

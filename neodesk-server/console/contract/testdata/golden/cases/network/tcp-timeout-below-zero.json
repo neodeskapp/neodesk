@@ -6,7 +6,7 @@
   "body": {
    "host": "{console_host}",
    "port": 5000,
-   "timeout": -1
+   "timeout_ms": -1
   }
  },
  "recordings": 2,
@@ -101,7 +101,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "timeout must be at least 1"
+     "error": "timeout_ms must be at least 1"
     }
    }
   }

@@ -50,7 +50,7 @@ func TestLDAPTestSendsStoredPasswordOnlyToStoredHost(t *testing.T) {
 
 	try := func(host, bindDN string) string {
 		t.Helper()
-		body := fmt.Sprintf(`{"host":%q,"port":%d,"bind_dn":%q,"bind_password":"••••••••","conn_timeout_sec":2}`, host, port, bindDN)
+		body := fmt.Sprintf(`{"host":%q,"port":%d,"bind_dn":%q,"bind_password":"••••••••","conn_timeout_seconds":2}`, host, port, bindDN)
 		if status, answer := asConsole(t, srv, http.MethodPost, "/api/auth/ldap/test", body); status != http.StatusOK {
 			t.Fatalf("POST /api/auth/ldap/test: %d %s", status, answer)
 		}
