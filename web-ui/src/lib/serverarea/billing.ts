@@ -6,7 +6,7 @@
  */
 
 import type { BillingPackage, BillingSession, Contract, ContractBody } from '#lib/api/billing.ts';
-import { formatDuration, formatNumber, moneyInput, parseDate, parseMoney } from '#lib/i18n/format.ts';
+import { dayKey, formatDuration, formatNumber, moneyInput, parseDate, parseMoney } from '#lib/i18n/format.ts';
 
 /* ── URL ── */
 
@@ -36,15 +36,16 @@ export function formatMinutes(m: unknown): string {
 /** The server's currency until the billing settings name another (money.DefaultCurrency) */
 export const DEFAULT_CURRENCY = 'EUR';
 
+/** The month on the server's clock (SERVER_TIMEZONE): "2026-12" */
 export function thisMonth(now = new Date()): string {
-	return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+	return dayKey(now, { zone: 'server' }).slice(0, 7);
 }
 
 /**
- * The billing month the server is in: it writes periods in its billing
- * time zone, so around the turn of a month the browser's month can be
- * another. A package's preview names it; without a package, or when the
- * preview fails, the browser's month.
+ * The billing month the server is in: it counts periods in the server time
+ * zone, so around the turn of a month the reader's month can be another. A
+ * package's preview names it; without a package, or when the preview fails,
+ * the month on the server's clock.
  */
 export async function serverMonth(
 	packages: readonly Pick<BillingPackage, 'id'>[],
