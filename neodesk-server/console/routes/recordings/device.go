@@ -119,6 +119,10 @@ func (h *handlers) clientUpload(w http.ResponseWriter, r *http.Request) {
 		h.clientUnrecorded(w, r, device.DeviceID)
 		return
 	}
+	if q.Get("type") == "refused" {
+		h.clientRefused(w, r, device.DeviceID)
+		return
+	}
 	format, ok := clientFile(q.Get("file"))
 	if !ok {
 		httpx.WriteJSON(w, r, http.StatusBadRequest, clientError{Error: "file must be the name of a .webm or .mp4 recording", Code: "recording_bad_file"})
@@ -233,8 +237,52 @@ func (h *handlers) clientUpload(w http.ResponseWriter, r *http.Request) {
 		}
 		httpx.WriteJSON(w, r, http.StatusOK, map[string]any{})
 	default:
-		httpx.WriteJSON(w, r, http.StatusBadRequest, clientError{Error: "type must be new, part, tail or remove", Code: "recording_bad_type"})
+		httpx.WriteJSON(w, r, http.StatusBadRequest, clientError{Error: "type must be new, part, tail, remove, unrecorded or refused", Code: "recording_bad_type"})
 	}
+}
+
+// clientRefused answers POST /api/record?type=refused: the NeoDesk app
+// refused a session because the rule says "always" and its recording
+// can't start (the rule's can_record was false). The browser's refusal
+// writes "recording_unavailable", the app's did not (#672); this writes
+// it with the reason the server sees now, or the code the app names
+// (reason=, from reason in its rule answer) when the storage works again.
+// A device whose rule isn't "always" gets 200 and no entry.
+func (h *handlers) clientRefused(w http.ResponseWriter, r *http.Request, deviceID string) {
+	ctx := r.Context()
+	t := h.targetOf(ctx, deviceID, h.d.Backend.GetDeviceByID(ctx, deviceID, false))
+	res, _, err := h.ruleFor(ctx, t)
+	if err != nil {
+		h.clientRefuse(w, r, err)
+		return
+	}
+	if res.Mode != recordings.ModeAlways {
+		httpx.WriteJSON(w, r, http.StatusOK, map[string]any{})
+		return
+	}
+	code := "recording_failed"
+	if ref := recordings.IsRefusal(h.rec.Ready(ctx)); ref != nil {
+		code = ref.Code
+	} else if given := r.URL.Query().Get("reason"); refusalCode(given) {
+		code = given
+	}
+	_ = h.d.Audit.Write(ctx, 0, "recording_unavailable",
+		fmt.Sprintf("Session to device %s refused on the computer: it must be recorded and the recording can't start (%s)", t.id, code), kit.ClientIP(r))
+	httpx.WriteJSON(w, r, http.StatusOK, map[string]any{})
+}
+
+// refusalCode reports whether s looks like a refusal code
+// (recording_storage_full): recording_ and lower-case letters or _.
+func refusalCode(s string) bool {
+	if !strings.HasPrefix(s, "recording_") || len(s) > 64 {
+		return false
+	}
+	for _, c := range s {
+		if !(c >= 'a' && c <= 'z' || c == '_') {
+			return false
+		}
+	}
+	return true
 }
 
 // clientUnrecorded answers POST /api/record?type=unrecorded: the NeoDesk
