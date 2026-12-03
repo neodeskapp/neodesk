@@ -16,6 +16,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	consoleconfig "github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/updater"
+	"github.com/neodeskapp/neodesk/neodesk-server/logging"
 	"github.com/neodeskapp/neodesk/neodesk-server/migrate"
 	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/agent"
 )
@@ -133,6 +134,9 @@ func runSubcommand(args []string) (code int, handled bool) {
 		}
 		return 2, true
 	}
+	// A command's log lines start with the UTC time with milliseconds, as
+	// the server's do, not with the standard logger's local time
+	logging.Setup("text", "info")
 	return cmd.run(args[1:], os.Stdin, os.Stdout, os.Stderr), true
 }
 
@@ -202,6 +206,7 @@ func runNodeCommand(args []string, _ io.Reader, _, stderr io.Writer) int {
 	cfg := config.DefaultConfig()
 	cfg.LoadEnv()
 	cfg.Mode = "node"
+	logging.Setup(cfg.LogFormat, cfg.LogLevel)
 	return runRelayNode(cfg, os.Getenv, f, nil, nil)
 }
 
