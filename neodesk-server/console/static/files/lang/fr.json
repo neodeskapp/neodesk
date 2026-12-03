@@ -5642,7 +5642,7 @@
     "rules_title": "Ce qu’un jeton peut faire",
     "rule_permissions": "Un jeton ne peut jamais faire plus que vous.",
     "rule_lose": "Si vous perdez une autorisation ou si votre compte est désactivé, vos jetons la perdent aussi.",
-    "rule_accounts": "Seul un jeton qui a toutes vos autorisations peut modifier les comptes et les rôles.",
+    "rule_accounts": "Seul un jeton avec accès complet peut modifier les comptes, les rôles et les paramètres du serveur et lire les secrets du serveur.",
     "rule_once": "Un jeton n’est affiché qu’une fois. Révoquez-le s’il est divulgué.",
     "scim_kind": "Utilisation",
     "scim_kind_api": "Scripts et ligne de commande",
@@ -5654,7 +5654,14 @@
     "scim_title": "Provisionnement SCIM",
     "scim_side_note": "Entra ID, Okta et d’autres fournisseurs d’identité tiennent ici à jour les comptes d’authentification unique et les groupes. Créez un jeton de provisionnement SCIM et donnez cette adresse au fournisseur.",
     "scim_url": "Adresse SCIM",
-    "accounts_stay": "Les comptes créés avec lui restent : {list}. Vérifiez-les sur la page Utilisateurs."
+    "accounts_stay": "Les comptes créés avec lui restent : {list}. Vérifiez-les sur la page Utilisateurs.",
+    "full_access": "Accès complet",
+    "full_access_sub": "Tout ce que ce compte peut faire",
+    "kind_full_hint": "Tout ce que votre compte peut faire, maintenant et plus tard : quand votre compte reçoit une autorisation, le jeton l'a aussi. Seul un jeton avec accès complet peut modifier les comptes et les paramètres du serveur et lire les secrets du serveur.",
+    "kind_pick": "Autorisations choisies",
+    "kind_pick_hint": "Uniquement les autorisations choisies ci-dessous. Le jeton n'en reçoit jamais d'autre, même quand votre compte en reçoit.",
+    "all_picked_full": "Vous avez choisi toutes vos autorisations, le jeton reçoit donc l'accès complet : il suit votre compte, y compris les autorisations que votre compte recevra plus tard.",
+    "rule_full": "Un jeton avec accès complet suit votre compte et reçoit aussi les autorisations que votre compte recevra plus tard. Un jeton aux autorisations choisies n'en reçoit jamais d'autre."
   },
   "help_request": {
     "device": "Appareil",

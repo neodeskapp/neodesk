@@ -5284,7 +5284,7 @@
     "rules_title": "Hvad et token må",
     "rule_permissions": "Et token kan aldrig mere end dig.",
     "rule_lose": "Mister du en tilladelse, eller bliver din konto deaktiveret, mister dine tokens den også.",
-    "rule_accounts": "Kun et token med alle dine tilladelser kan ændre konti og roller.",
+    "rule_accounts": "Kun et token med fuld adgang kan ændre konti, roller og serverindstillinger og læse serverens hemmeligheder.",
     "rule_once": "Et token vises én gang. Tilbagekald det, hvis det slipper ud.",
     "scim_kind": "Bruges til",
     "scim_kind_api": "Scripts og kommandolinjen",
@@ -5296,7 +5296,14 @@
     "scim_title": "SCIM-klargøring",
     "scim_side_note": "Entra ID, Okta og andre identitetsudbydere holder her single sign-on-konti og grupper opdaterede. Opret et token til SCIM-klargøring, og giv udbyderen denne adresse.",
     "scim_url": "SCIM-adresse",
-    "accounts_stay": "Konti, der blev oprettet med det, bliver: {list}. Tjek dem på siden Brugere."
+    "accounts_stay": "Konti, der blev oprettet med det, bliver: {list}. Tjek dem på siden Brugere.",
+    "full_access": "Fuld adgang",
+    "full_access_sub": "Alt, hvad denne konto må",
+    "kind_full_hint": "Alt, hvad din konto må, nu og senere: når din konto får en tilladelse, får tokenet den også. Kun et token med fuld adgang kan ændre konti og serverindstillinger og læse serverens hemmeligheder.",
+    "kind_pick": "Valgte tilladelser",
+    "kind_pick_hint": "Kun de tilladelser, du vælger nedenfor. Tokenet får aldrig flere, heller ikke når din konto gør.",
+    "all_picked_full": "Du har valgt alle dine tilladelser, så tokenet får fuld adgang: det følger din konto, også tilladelser din konto får senere.",
+    "rule_full": "Et token med fuld adgang følger din konto og får også tilladelser, din konto får senere. Et token med valgte tilladelser får aldrig flere."
   },
   "help_request": {
     "device": "Enhed",

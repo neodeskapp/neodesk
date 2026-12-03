@@ -5326,7 +5326,7 @@
     "rules_title": "Ce poate face un token",
     "rule_permissions": "Un token nu poate face niciodată mai mult decât dvs.",
     "rule_lose": "Dacă pierdeți o permisiune sau contul vă este dezactivat, tokenurile dvs. o pierd și ele.",
-    "rule_accounts": "Doar un token cu toate permisiunile dvs. poate schimba conturi și roluri.",
+    "rule_accounts": "Doar un token cu acces complet poate schimba conturi, roluri și setările serverului și poate citi secretele serverului.",
     "rule_once": "Un token este afișat o singură dată. Revocați-l dacă ajunge la alții.",
     "scim_kind": "Utilizare",
     "scim_kind_api": "Scripturi și linia de comandă",
@@ -5338,7 +5338,14 @@
     "scim_title": "Provizionare SCIM",
     "scim_side_note": "Entra ID, Okta și alți furnizori de identitate țin aici la zi conturile de autentificare unică și grupurile. Creează un token pentru provizionare SCIM și dă furnizorului această adresă.",
     "scim_url": "Adresa SCIM",
-    "accounts_stay": "Conturile create cu el rămân: {list}. Verificați-le pe pagina Utilizatori."
+    "accounts_stay": "Conturile create cu el rămân: {list}. Verificați-le pe pagina Utilizatori.",
+    "full_access": "Acces complet",
+    "full_access_sub": "Tot ce poate face acest cont",
+    "kind_full_hint": "Tot ce poate face contul dvs., acum și mai târziu: când contul primește o permisiune, o primește și tokenul. Doar un token cu acces complet poate schimba conturi și setările serverului și poate citi secretele serverului.",
+    "kind_pick": "Permisiuni alese",
+    "kind_pick_hint": "Doar permisiunile alese mai jos. Tokenul nu primește niciodată altele, nici când le primește contul dvs.",
+    "all_picked_full": "Ați ales toate permisiunile dvs., deci tokenul primește acces complet: urmează contul dvs., inclusiv permisiunile pe care contul le primește mai târziu.",
+    "rule_full": "Un token cu acces complet urmează contul dvs. și primește și permisiunile pe care contul le primește mai târziu. Un token cu permisiuni alese nu primește niciodată altele."
   },
   "help_request": {
     "device": "Dispozitiv",

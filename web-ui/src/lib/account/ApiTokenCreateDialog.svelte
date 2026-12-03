@@ -1,7 +1,10 @@
 <!--
-  Make an API token: a name, read only or read and write, the permissions
-  (only the ones the person holds can be picked), the expiry and the
-  addresses it may be used from. The token is shown once after this
+  Make an API token: a name, read only or read and write, full access or
+  chosen permissions (only the ones the person holds can be picked), the
+  expiry and the addresses it may be used from. A token with full access
+  follows the account, also permissions it gains later; one with chosen
+  permissions never gains one. Picking every permission makes a token
+  with full access too, and the form says so. The token is shown once after this
   (ShownOnceDialog).
 
   A token for SCIM provisioning (Entra ID, Okta) has no choice of access
@@ -55,12 +58,15 @@
 	const groups = $derived(permissionGroups(held));
 	let picked = $state<Record<string, boolean>>({});
 	const pickedList = $derived(held.filter((p) => picked[p]));
+	/** Every permission picked: the server makes the token full */
+	const allPicked = $derived(held.length > 0 && pickedList.length === held.length);
 
 	const form = createForm({
 		initial: {
 			name: '',
 			kind: 'api' as 'api' | 'scim',
 			access: 'read' as 'read' | 'write',
+			grant: 'pick' as 'full' | 'pick',
 			expiry: '30' as string,
 			date: '',
 			allow: ''
@@ -75,11 +81,13 @@
 		},
 		submit: async (v) => {
 			const scim = v.kind === 'scim';
-			if (!scim && !pickedList.length) throw new FormError(t('api_tokens.pick_one'));
+			const full = !scim && v.grant === 'full';
+			if (!scim && !full && !pickedList.length) throw new FormError(t('api_tokens.pick_one'));
 			try {
 				const made = await createApiToken({
 					name: v.name.trim(),
-					permissions: scim ? [] : pickedList,
+					...(full ? { full: true } : {}),
+					permissions: scim || full ? [] : pickedList,
 					read_only: !scim && v.access === 'read',
 					...(scim ? { scope: 'scim' as const } : {}),
 					expires_at: v.expiry === 'date' ? v.date : expiryDate(Number(v.expiry)),
@@ -169,24 +177,45 @@
 
 				<fieldset class="group perms">
 					<legend>{t('api_tokens.permissions')}</legend>
-					<p class="form-hint">{t('api_tokens.permissions_hint')}</p>
-					<div class="perm-actions">
-						<Button size="sm" onclick={() => pickAll(true)}>{t('api_tokens.pick_all')}</Button>
-						<Button size="sm" onclick={() => pickAll(false)}>{t('api_tokens.pick_none')}</Button>
+					<div class="perm-scope">
+						<Radio
+							name="grant"
+							value="pick"
+							label={t('api_tokens.kind_pick')}
+							hint={t('api_tokens.kind_pick_hint')}
+							bind:group={form.values.grant}
+						/>
+						<Radio
+							name="grant"
+							value="full"
+							label={t('api_tokens.full_access')}
+							hint={t('api_tokens.kind_full_hint')}
+							bind:group={form.values.grant}
+						/>
 					</div>
-					{#each groups as group (group.id)}
-						<div class="perm-group">
-							<h3>{groupTitle(group.id, t)}</h3>
-							{#each group.permissions as perm (perm)}
-								<Checkbox
-									inline
-									label={permLabel(perm, t)}
-									checked={!!picked[perm]}
-									onchange={(e) => (picked = { ...picked, [perm]: e.currentTarget.checked })}
-								/>
-							{/each}
+					{#if form.values.grant === 'pick'}
+						<p class="form-hint">{t('api_tokens.permissions_hint')}</p>
+						<div class="perm-actions">
+							<Button size="sm" onclick={() => pickAll(true)}>{t('api_tokens.pick_all')}</Button>
+							<Button size="sm" onclick={() => pickAll(false)}>{t('api_tokens.pick_none')}</Button>
 						</div>
-					{/each}
+						{#if allPicked}
+							<p class="form-hint all-picked" role="status">{t('api_tokens.all_picked_full')}</p>
+						{/if}
+						{#each groups as group (group.id)}
+							<div class="perm-group">
+								<h3>{groupTitle(group.id, t)}</h3>
+								{#each group.permissions as perm (perm)}
+									<Checkbox
+										inline
+										label={permLabel(perm, t)}
+										checked={!!picked[perm]}
+										onchange={(e) => (picked = { ...picked, [perm]: e.currentTarget.checked })}
+									/>
+								{/each}
+							</div>
+						{/each}
+					{/if}
 				</fieldset>
 			{/if}
 
@@ -244,6 +273,12 @@
 	.perms .form-hint {
 		margin: 0 0 var(--space-2);
 		max-width: var(--measure);
+	}
+	.perm-scope {
+		margin-bottom: var(--space-3);
+	}
+	.all-picked {
+		font-weight: 600;
 	}
 	.perm-actions {
 		display: flex;

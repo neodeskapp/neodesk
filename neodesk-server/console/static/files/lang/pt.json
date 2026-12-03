@@ -5278,7 +5278,7 @@
     "rules_title": "O que um token pode fazer",
     "rule_permissions": "Um token nunca pode fazer mais do que o utilizador.",
     "rule_lose": "Se perder uma permissão ou a sua conta for desativada, os seus tokens também a perdem.",
-    "rule_accounts": "Só um token com todas as suas permissões pode alterar contas e funções.",
+    "rule_accounts": "Só um token com acesso total pode alterar contas, funções e definições do servidor e ler os segredos do servidor.",
     "rule_once": "Um token é mostrado uma única vez. Revogue-o se for divulgado.",
     "scim_kind": "Utilização",
     "scim_kind_api": "Scripts e linha de comandos",
@@ -5290,7 +5290,14 @@
     "scim_title": "Aprovisionamento SCIM",
     "scim_side_note": "O Entra ID, o Okta e outros fornecedores de identidade mantêm aqui atualizadas as contas de início de sessão único e os grupos. Cria um token de aprovisionamento SCIM e dá ao fornecedor este endereço.",
     "scim_url": "Endereço SCIM",
-    "accounts_stay": "As contas criadas com ele ficam: {list}. Verifique-as na página Utilizadores."
+    "accounts_stay": "As contas criadas com ele ficam: {list}. Verifique-as na página Utilizadores.",
+    "full_access": "Acesso total",
+    "full_access_sub": "Tudo o que esta conta pode fazer",
+    "kind_full_hint": "Tudo o que a tua conta pode fazer, agora e mais tarde: quando a tua conta recebe uma permissão, o token também a tem. Só um token com acesso total pode alterar contas e definições do servidor e ler os segredos do servidor.",
+    "kind_pick": "Permissões escolhidas",
+    "kind_pick_hint": "Só as permissões que escolheres abaixo. O token nunca recebe outra, nem quando a tua conta recebe.",
+    "all_picked_full": "Escolheste todas as tuas permissões, por isso o token tem acesso total: segue a tua conta, também nas permissões que a tua conta receber mais tarde.",
+    "rule_full": "Um token com acesso total segue a tua conta e recebe também as permissões que a tua conta receber mais tarde. Um token com permissões escolhidas nunca recebe outra."
   },
   "help_request": {
     "device": "Dispositivo",

@@ -5284,7 +5284,7 @@
     "rules_title": "Bir belirteç neler yapabilir",
     "rule_permissions": "Bir belirteç asla sizden fazlasını yapamaz.",
     "rule_lose": "Bir izni kaybederseniz veya hesabınız devre dışı kalırsa belirteçleriniz de onu kaybeder.",
-    "rule_accounts": "Hesapları ve rolleri yalnızca tüm izinlerinize sahip bir belirteç değiştirebilir.",
+    "rule_accounts": "Hesapları, rolleri ve sunucu ayarlarını yalnızca tam erişimli bir belirteç değiştirebilir ve sunucunun gizli bilgilerini okuyabilir.",
     "rule_once": "Bir belirteç bir kez gösterilir. Sızarsa iptal edin.",
     "scim_kind": "Kullanım",
     "scim_kind_api": "Betikler ve komut satırı",
@@ -5296,7 +5296,14 @@
     "scim_title": "SCIM hazırlama",
     "scim_side_note": "Entra ID, Okta ve diğer kimlik sağlayıcılar çoklu oturum açma hesaplarını ve grupları burada güncel tutar. SCIM hazırlama için bir belirteç oluşturun ve sağlayıcıya bu adresi verin.",
     "scim_url": "SCIM adresi",
-    "accounts_stay": "Onunla oluşturulan hesaplar kalır: {list}. Bunları Kullanıcılar sayfasında kontrol edin."
+    "accounts_stay": "Onunla oluşturulan hesaplar kalır: {list}. Bunları Kullanıcılar sayfasında kontrol edin.",
+    "full_access": "Tam erişim",
+    "full_access_sub": "Bu hesabın yapabildiği her şey",
+    "kind_full_hint": "Hesabınızın şimdi ve ileride yapabildiği her şey: hesabınız yeni bir izin aldığında belirteç de alır. Hesapları ve sunucu ayarlarını yalnızca tam erişimli bir belirteç değiştirebilir ve sunucunun gizli bilgilerini okuyabilir.",
+    "kind_pick": "Seçilen izinler",
+    "kind_pick_hint": "Yalnızca aşağıda seçtiğiniz izinler. Hesabınız yeni bir izin alsa bile belirteç hiçbir zaman yeni izin almaz.",
+    "all_picked_full": "Tüm izinlerinizi seçtiniz, bu yüzden belirteç tam erişim alır: hesabınızı izler, hesabınızın sonradan aldığı izinler dahil.",
+    "rule_full": "Tam erişimli bir belirteç hesabınızı izler ve hesabınızın sonradan aldığı izinleri de alır. Seçilen izinlere sahip bir belirteç hiçbir zaman yeni izin almaz."
   },
   "help_request": {
     "device": "Cihaz",

@@ -74,6 +74,8 @@ export const ApiToken = v.object({
 	allow_list: List,
 	/** "scim" for a SCIM provisioning token; servers before it send none */
 	scope: v.optional(v.string(), ''),
+	/** Full access: made with every permission of its account, it may do what the account may do, also later */
+	full: v.optional(v.boolean(), false),
 	state: v.optional(v.picklist(['active', 'expired', 'revoked']), 'active'),
 	created_at: Text,
 	expires_at: Text,
@@ -127,6 +129,8 @@ export async function tokenPermissions(signal?: AbortSignal): Promise<{ held: st
 
 export interface ApiTokenInput {
 	name: string;
+	/** Full access: every permission the account holds, also the ones it gains later */
+	full?: boolean;
 	permissions: string[];
 	read_only: boolean;
 	/** "scim" makes a SCIM provisioning token (the server sets its permissions) */

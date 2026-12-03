@@ -1,7 +1,8 @@
 <!--
   Your account › API tokens (#api-tokens): tokens that scripts, the
   neodesk command line and its MCP server sign in with. A token acts as the
-  person who made it, with only the permissions they gave it, and is shown
+  person who made it: a token with full access may do what that person
+  may do, also later, any other only what they gave it. It is shown
   once. Admins make and revoke their own tokens; super admins can list and
   revoke every account's. The account page shows this part only to the
   roles that may make tokens. /api-tokens before (it leads here).
@@ -144,9 +145,12 @@
 			>{t('api_tokens.from_addresses', { list: tok.allow_list.join(', ') })}</span
 		>{/if}{/snippet}
 
-{#snippet permissionsCell(tok: ApiToken)}<span title={tok.permissions.map((p) => permLabel(p, t)).join('\n')}
-		>{t('api_tokens.permission_count', { count: formatNumber(tok.permissions.length) })}</span
-	>{/snippet}
+{#snippet permissionsCell(tok: ApiToken)}{#if tok.full}<span class="token-full"
+			>{t('api_tokens.full_access')}</span
+		><span class="cell-sub">{t('api_tokens.full_access_sub')}</span>{:else}<span
+			title={tok.permissions.map((p) => permLabel(p, t)).join('\n')}
+			>{t('api_tokens.permission_count', { count: formatNumber(tok.permissions.length) })}</span
+		>{/if}{/snippet}
 
 {#snippet ownerCell(tok: ApiToken)}{tok.username || t('api_tokens.owner_gone')}{/snippet}
 
@@ -231,6 +235,7 @@
 					<ul class="rules">
 						<li>{t('api_tokens.rule_permissions')}</li>
 						<li>{t('api_tokens.rule_lose')}</li>
+						<li>{t('api_tokens.rule_full')}</li>
 						<li>{t('api_tokens.rule_accounts')}</li>
 						<li>{t('api_tokens.rule_once')}</li>
 					</ul>
@@ -260,7 +265,8 @@
 		margin: 0;
 		color: var(--text-muted);
 	}
-	.token-name {
+	.token-name,
+	.token-full {
 		font-weight: 600;
 	}
 	.cell-sub {

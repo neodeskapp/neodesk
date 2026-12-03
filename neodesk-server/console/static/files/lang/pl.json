@@ -5722,7 +5722,7 @@
     "rules_title": "Co może token",
     "rule_permissions": "Token nigdy nie może więcej niż Ty.",
     "rule_lose": "Jeśli stracisz uprawnienie albo Twoje konto zostanie wyłączone, Twoje tokeny też je tracą.",
-    "rule_accounts": "Tylko token ze wszystkimi Twoimi uprawnieniami może zmieniać konta i role.",
+    "rule_accounts": "Tylko token z pełnym dostępem może zmieniać konta, role i ustawienia serwera oraz odczytywać sekrety serwera.",
     "rule_once": "Token jest pokazywany raz. Unieważnij go, jeśli wycieknie.",
     "scim_kind": "Zastosowanie",
     "scim_kind_api": "Skrypty i wiersz poleceń",
@@ -5734,7 +5734,14 @@
     "scim_title": "Aprowizacja SCIM",
     "scim_side_note": "Entra ID, Okta i inni dostawcy tożsamości aktualizują tu konta logowania jednokrotnego i grupy. Utwórz token aprowizacji SCIM i podaj dostawcy ten adres.",
     "scim_url": "Adres SCIM",
-    "accounts_stay": "Konta utworzone za jego pomocą zostają: {list}. Sprawdź je na stronie Użytkownicy."
+    "accounts_stay": "Konta utworzone za jego pomocą zostają: {list}. Sprawdź je na stronie Użytkownicy.",
+    "full_access": "Pełny dostęp",
+    "full_access_sub": "Wszystko, co może to konto",
+    "kind_full_hint": "Wszystko, co może Twoje konto, teraz i później: gdy konto dostanie nowe uprawnienie, token też je dostanie. Tylko token z pełnym dostępem może zmieniać konta i ustawienia serwera oraz odczytywać sekrety serwera.",
+    "kind_pick": "Wybrane uprawnienia",
+    "kind_pick_hint": "Tylko uprawnienia wybrane poniżej. Token nigdy nie dostaje nowych, nawet gdy dostaje je Twoje konto.",
+    "all_picked_full": "Wybrano wszystkie Twoje uprawnienia, więc token dostaje pełny dostęp: podąża za Twoim kontem, także za uprawnieniami, które konto dostanie później.",
+    "rule_full": "Token z pełnym dostępem podąża za Twoim kontem i dostaje też uprawnienia, które konto dostanie później. Token z wybranymi uprawnieniami nigdy nie dostaje nowych."
   },
   "help_request": {
     "device": "Urządzenie",

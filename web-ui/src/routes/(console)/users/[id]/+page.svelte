@@ -582,6 +582,7 @@
 									{#snippet sub()}
 										<span class="facts-line">
 											<Status tone={stateTone(tok.state)} label={t(`api_tokens.state_${tok.state}`)} />
+											{#if tok.full}<span>{t('api_tokens.full_access')}</span>{/if}
 											{#if tok.expires_at}<span
 													>{t('users.page_token_expires', {
 														date: formatDate(tok.expires_at, { empty: '' })

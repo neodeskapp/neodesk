@@ -5284,7 +5284,7 @@
     "rules_title": "Token được làm gì",
     "rule_permissions": "Token không bao giờ làm được nhiều hơn bạn.",
     "rule_lose": "Nếu bạn mất một quyền hoặc tài khoản bị vô hiệu hóa, token của bạn cũng mất quyền đó.",
-    "rule_accounts": "Chỉ token có đủ mọi quyền của bạn mới thay đổi được tài khoản và vai trò.",
+    "rule_accounts": "Chỉ token toàn quyền mới thay đổi được tài khoản, vai trò, cài đặt máy chủ và đọc được bí mật của máy chủ.",
     "rule_once": "Token chỉ hiện một lần. Thu hồi nếu nó bị lộ.",
     "scim_kind": "Dùng cho",
     "scim_kind_api": "Script và dòng lệnh",
@@ -5296,7 +5296,14 @@
     "scim_title": "Cấp phát SCIM",
     "scim_side_note": "Entra ID, Okta và các nhà cung cấp danh tính khác cập nhật tài khoản đăng nhập một lần và nhóm tại đây. Hãy tạo token cấp phát SCIM và đưa địa chỉ này cho nhà cung cấp.",
     "scim_url": "Địa chỉ SCIM",
-    "accounts_stay": "Các tài khoản được tạo bằng nó vẫn ở lại: {list}. Hãy kiểm tra chúng trên trang Người dùng."
+    "accounts_stay": "Các tài khoản được tạo bằng nó vẫn ở lại: {list}. Hãy kiểm tra chúng trên trang Người dùng.",
+    "full_access": "Toàn quyền",
+    "full_access_sub": "Mọi việc tài khoản này được làm",
+    "kind_full_hint": "Mọi việc tài khoản của bạn được làm, bây giờ và sau này: khi tài khoản được thêm một quyền, token cũng có quyền đó. Chỉ token toàn quyền mới thay đổi được tài khoản, cài đặt máy chủ và đọc được bí mật của máy chủ.",
+    "kind_pick": "Quyền được chọn",
+    "kind_pick_hint": "Chỉ các quyền bạn chọn bên dưới. Token không bao giờ được thêm quyền, kể cả khi tài khoản của bạn được thêm.",
+    "all_picked_full": "Bạn đã chọn mọi quyền của mình, nên token được toàn quyền: token theo tài khoản của bạn, kể cả các quyền tài khoản được thêm sau này.",
+    "rule_full": "Token toàn quyền theo tài khoản của bạn và cũng có các quyền tài khoản được thêm sau này. Token có quyền được chọn không bao giờ được thêm quyền."
   },
   "help_request": {
     "device": "Thiết bị",
