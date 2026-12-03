@@ -3,11 +3,11 @@ package ndcli
 import (
 	"math"
 	"time"
+	"unicode"
 
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"io"
 	"os"
 	"regexp"
@@ -15,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 )
 
 // show writes an answer: the error with its exit status, the body to a
@@ -435,8 +437,10 @@ func timeOf(s string) (time.Time, bool) {
 
 // number is a number of the field key: by its unit suffix as a size, a
 // rate, a duration or a percentage, any other number as the server sent
-// it (IDs, counts and codes are never grouped).
+// it (IDs, counts and codes are never grouped). A camelCase key
+// (heapUsedBytes) has its unit as a snake_case one has.
 func (p printer) number(key string, n json.Number) string {
+	key = snakeCase(key)
 	f, err := n.Float64()
 	if err != nil {
 		return n.String()
@@ -466,4 +470,20 @@ func (p printer) number(key string, n json.Number) string {
 		return duration(24 * time.Hour)
 	}
 	return n.String()
+}
+
+// snakeCase is a camelCase key in snake case: heapUsedBytes is
+// heap_used_bytes.
+func snakeCase(key string) string {
+	var b strings.Builder
+	for i, r := range key {
+		if unicode.IsUpper(r) {
+			if i > 0 {
+				b.WriteByte('_')
+			}
+			r = unicode.ToLower(r)
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
 }

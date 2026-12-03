@@ -7575,11 +7575,11 @@
      "help": "most sessions at once, 1 to 100000 (left out: 50)"
     },
     {
-     "name": "max-bandwidth-mbps",
+     "name": "max-bandwidth-bps",
      "in": "body",
      "type": "int",
-     "field": "max_bandwidth_mbps",
-     "help": "most bandwidth, in Mbit/s, 1 to 1000000 (left out: 100)"
+     "field": "max_bandwidth_bps",
+     "help": "most bandwidth in bits per second, 1000000 to 1000000000000 (left out: 100000000, 100 Mbit/s)"
     }
    ],
    "permission": "server.config"
@@ -11507,7 +11507,7 @@
    "name": "maintenance window-create",
    "summary": "Create a maintenance window. While it runs, no alert rule sends an alert for its devices; the alerts are written as held.",
    "route": "POST /api/maintenance/windows",
-   "description": "The devices are named as a fleet task's targets: device IDs, group names, org:<id>, group:<name>, tag:<tag>, site:<id>, or all for the whole server (needs server.config). --minutes starts the window now. A window that runs once takes start_ms and end_ms; a repeating one takes schedule weekly with days, start_time and duration_min, or schedule cron with cron and duration_min. Times are read in the server's time zone unless time_zone is set. grace_min (15 unless set) is how long after the end a device may still be offline before it alerts. Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
+   "description": "The devices are named as a fleet task's targets: device IDs, group names, org:<id>, group:<name>, tag:<tag>, site:<id>, or all for the whole server (needs server.config). --minutes starts the window now. A window that runs once takes starts_at and ends_at (RFC 3339 times with their offset); a repeating one takes schedule weekly with days, start_time and duration_minutes, or schedule cron with cron and duration_minutes. Wall clock times are read in the server's time zone unless time_zone is set. grace_minutes (15 unless set) is how long after the end a device may still be offline before it alerts. Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
    "flags": [
     {
      "name": "name",
@@ -11539,13 +11539,13 @@
      "in": "body",
      "type": "int",
      "help": "the grace time in minutes",
-     "field": "grace_min"
+     "field": "grace_minutes"
     }
    ],
    "permission": "org.manage_devices",
    "examples": [
     "neodesk maintenance window-create --name \"Patch night\" --scope \"group:Berlin office\" --minutes 120",
-    "neodesk maintenance window-create --data '{\"name\":\"Weekly updates\",\"scope\":\"tag:servers\",\"schedule\":\"weekly\",\"days\":[\"sat\"],\"start_time\":\"22:00\",\"duration_min\":480}'"
+    "neodesk maintenance window-create --data '{\"name\":\"Weekly updates\",\"scope\":\"tag:servers\",\"schedule\":\"weekly\",\"days\":[\"sat\"],\"start_time\":\"22:00\",\"duration_minutes\":480}'"
    ]
   },
   {
@@ -12032,9 +12032,9 @@
     {
      "name": "until",
      "in": "body",
-     "type": "int",
-     "help": "until when, in milliseconds since 1970",
-     "field": "until_ms"
+     "type": "string",
+     "help": "until when, an RFC 3339 time with its offset (2026-12-03T18:00:00Z)",
+     "field": "ends_at"
     }
    ],
    "permission": "server.config",
@@ -12082,9 +12082,9 @@
     {
      "name": "until",
      "in": "body",
-     "type": "int",
-     "help": "until when, in milliseconds since 1970",
-     "field": "until_ms"
+     "type": "string",
+     "help": "until when, an RFC 3339 time with its offset (2026-12-03T18:00:00Z)",
+     "field": "ends_at"
     }
    ],
    "permission": "server.config",
