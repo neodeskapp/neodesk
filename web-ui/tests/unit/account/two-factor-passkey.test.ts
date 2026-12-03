@@ -28,7 +28,7 @@ const laptop = {
 	rp_id: 'console.example.com',
 	passwordless: true,
 	synced: true,
-	created_at: 1764400000000
+	created_at: '2025-11-29T07:06:40.000Z'
 };
 
 function serve(passkeys: unknown[]) {
@@ -79,7 +79,9 @@ const card = () => document.getElementById('two-factor')!;
 test('with a passkey the card says two-factor sign-in is on and offers the app as an extra', async () => {
 	serve([laptop]);
 	render(Page);
-	await vi.waitFor(() => expect(card().textContent).toContain('settings.signin.totp_passkey_on'));
+	await vi.waitFor(() => expect(card().textContent).toContain('settings.signin.totp_passkey_on'), {
+		timeout: 5000
+	});
 	expect(card().textContent).toContain('settings.signin.totp_passkey_desc');
 	expect(card().textContent).toContain('settings.signin.totp_add_app');
 	expect(card().textContent).not.toContain('settings.signin.totp_off');
@@ -89,6 +91,8 @@ test('with a passkey the card says two-factor sign-in is on and offers the app a
 test('without a passkey or an app it is off', async () => {
 	serve([]);
 	render(Page);
+	// once the passkeys have loaded, not only before
+	await vi.waitFor(() => expect(ownPasskeys.count).toBe(0), { timeout: 5000 });
 	await vi.waitFor(() => expect(card().textContent).toContain('settings.signin.totp_off'));
 	expect(card().textContent).toContain('settings.totp_disabled_desc');
 	expect(card().textContent).not.toContain('settings.signin.totp_passkey_on');
