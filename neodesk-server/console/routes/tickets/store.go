@@ -301,15 +301,19 @@ func closedStatus(status string) bool { return status == "resolved" || status ==
 
 // reopenTicket opens a resolved or closed ticket again: it sets the
 // status (open or in_progress), clears the times it was resolved and
-// closed, and moves its time of change. reopened is false when the ticket
+// closed, gives a ticket with a due date the new one due, and moves its
+// time of change. reopened is false when the ticket
 // is not resolved or closed (any more), and nothing changed then.
-func reopenTicket(ctx context.Context, db *store.DB, id jsbind.Value, status string) (reopened bool, err error) {
+func reopenTicket(ctx context.Context, db *store.DB, id jsbind.Value, status, due string) (reopened bool, err error) {
 	now := store.NowSQL(db.Dialect())
-	args, err := jsbind.Args(db.Dialect(), 2, jsbind.String(status), id)
+	args, err := jsbind.Args(db.Dialect(), 3, jsbind.String(status), jsbind.String(due), id)
 	if err != nil {
 		return false, fmt.Errorf("reopen ticket %s: %w", id.ToString(), err)
 	}
-	res, err := db.Exec(ctx, "UPDATE tickets SET status = ?, resolved_at = NULL, closed_at = NULL, updated_at = "+now+
+	// A ticket with a due date gets a new one from now: the old one has
+	// passed, and the reopened ticket would be overdue at once (#635)
+	res, err := db.Exec(ctx, "UPDATE tickets SET status = ?, resolved_at = NULL, closed_at = NULL, "+
+		"sla_due_at = CASE WHEN sla_due_at IS NULL THEN sla_due_at ELSE ? END, updated_at = "+now+
 		" WHERE id = ? AND status IN ('resolved', 'closed')", args...)
 	if err != nil {
 		return false, fmt.Errorf("reopen ticket %s: %w", id.ToString(), err)
