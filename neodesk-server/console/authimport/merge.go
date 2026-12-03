@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 	"sort"
 	"strings"
 	"unicode"
@@ -29,7 +30,7 @@ func (c *conn) exec(ctx context.Context, query string, args ...any) (int64, erro
 // merge runs the import in one transaction on its own connection, with
 // foreign keys off while rows move and checked before the commit.
 func merge(ctx context.Context, opts Options, report *Report) error {
-	handle, err := sql.Open("sqlite", "file:"+report.Target+"?_pragma=busy_timeout(5000)&_pragma=foreign_keys(0)&_txlock=immediate")
+	handle, err := sql.Open("sqlite", sqliteuri.File(report.Target, "_pragma=busy_timeout(5000)&_pragma=foreign_keys(0)&_txlock=immediate"))
 	if err != nil {
 		return err
 	}
@@ -40,7 +41,7 @@ func merge(ctx context.Context, opts Options, report *Report) error {
 		return err
 	}
 	defer raw.Close()
-	if _, err := raw.ExecContext(ctx, `ATTACH DATABASE ? AS legacy`, "file:"+report.Source+"?mode=ro"); err != nil {
+	if _, err := raw.ExecContext(ctx, `ATTACH DATABASE ? AS legacy`, sqliteuri.File(report.Source, "mode=ro")); err != nil {
 		return fmt.Errorf("attach auth.db: %w", err)
 	}
 	defer func() { _, _ = raw.ExecContext(context.Background(), `DETACH DATABASE legacy`) }()
