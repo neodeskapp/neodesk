@@ -16,6 +16,19 @@ fail() {
     exit 1
 }
 
+# has_ed25519_openssl: openssl here signs and checks ed25519 (OpenSSL 3)
+has_ed25519_openssl() {
+    command -v openssl >/dev/null && openssl pkeyutl -help 2>&1 | grep -q -- -rawin
+}
+
+# sign_release_list DIR KEY: DIR/SHA256SUMS.sig, KEY's signature of
+# DIR/SHA256SUMS as the release workflow makes it
+sign_release_list() {
+    { printf 'neodesk-release-files-v1\n'; cat "$1/SHA256SUMS"; } > "$1/.payload"
+    openssl pkeyutl -sign -inkey "$2" -rawin -in "$1/.payload" | base64 -w0 > "$1/SHA256SUMS.sig"
+    rm -f "$1/.payload"
+}
+
 # load: a temporary folder with the install folder in it, and prelude.sh,
 # which loads the manager's functions with Docker, the network and the
 # clock replaced. The test's shell loads it too (for env_get, env_set).
@@ -1050,21 +1063,31 @@ test_dns_check_knows_ipv6() (
 # rolling dev one), the dev release for dev. A release from before the
 # files were attached (3.6.0-rc.4 and older) has the compose file at its
 # tag, at the root. Nothing comes from a branch's raw files, and a file
-# that does not match stops the run before anything changes.
+# that does not match stops the run before anything changes. The list
+# must carry the release key's signature (SHA256SUMS.sig): a list that is
+# changed, unsigned or signed with another key is refused (--skip-verify
+# takes it), as neodesk.sh refuses it.
 test_files_come_from_the_release() (
     local dir rel
     dir=$(mktemp -d)
     rel="$dir/release"
     mkdir -p "$rel" "$dir/install"
+    has_ed25519_openssl || fail "the test needs OpenSSL 3 to sign a release"
+    openssl genpkey -algorithm ed25519 -out "$dir/key.pem" 2>/dev/null
+    openssl genpkey -algorithm ed25519 -out "$dir/other.pem" 2>/dev/null
+    openssl pkey -in "$dir/key.pem" -pubout -out "$dir/pub.pem" 2>/dev/null
     # The install's copy of the manager, without a compose file next to it
     cp "$SCRIPT_ROOT/install/neodesk-docker.sh" "$dir/install/neodesk-docker.sh"
     { cat "$SCRIPT_ROOT/install/docker-compose.quick.single.yml"; printf "# the release's copy\n"; } > "$rel/docker-compose.quick.single.yml"
     { cat "$SCRIPT_ROOT/install/neodesk-docker.sh"; printf "# the release's copy\n"; } > "$rel/neodesk-docker.sh"
     (cd "$rel" && sha256sum docker-compose.quick.single.yml neodesk-docker.sh > SHA256SUMS)
+    sign_release_list "$rel" "$dir/key.pem"
     cat > "$dir/run.sh" <<'RUN'
 NEODESK_DOCKER_SOURCED=1
 source "$DIR/install/neodesk-docker.sh"
 NEODESK_DIR="$DIR/install"
+RELEASE_PUBLIC_KEY_PEM=$(cat "$DIR/pub.pem")
+[ -z "${SKIP:-}" ] || SKIP_VERIFY=true
 curl() {
     local a prev="" dest="" url=""
     for a in "$@"; do [ "$prev" = -o ] && dest="$a"; prev="$a"; url="$a"; done
@@ -1116,6 +1139,33 @@ RUN
     [ ! -e "$dir/compose.yml" ] || fail "a changed compose file was left in place"
     run 3.6.0-rc.5 update_manager_copy
     cmp -s "$dir/install/neodesk-docker.sh" "$SCRIPT_ROOT/install/neodesk-docker.sh" || fail "a changed manager replaced the install's copy"
+
+    # A SHA256SUMS that names the changed files, but is not the one the
+    # release key signed; then one with no signature, and one signed with
+    # another key: each is refused, and nothing changes
+    (cd "$rel" && sha256sum docker-compose.quick.single.yml neodesk-docker.sh > SHA256SUMS)
+    local why
+    for why in changed unsigned other-key; do
+        case "$why" in
+            unsigned) rm -f "$rel/SHA256SUMS.sig" ;;
+            other-key) sign_release_list "$rel" "$dir/other.pem" ;;
+        esac
+        rm -f "$dir/compose.yml"
+        if run 3.6.0-rc.5 'fetch_compose_file "$DIR/compose.yml"'; then fail "a compose file under a $why SHA256SUMS was taken"; fi
+        grep -q "is not signed with the release key" "$dir/out" || fail "a $why SHA256SUMS says: $(cat "$dir/out")"
+        [ ! -e "$dir/compose.yml" ] || fail "a compose file under a $why SHA256SUMS was left in place"
+        grep -qxF "$releases/v3.6.0-rc.5/SHA256SUMS.sig" "$dir/fetched" || fail "the list's signature was not fetched: $(tr '\n' ' ' < "$dir/fetched")"
+        if grep -qxF "$releases/v3.6.0-rc.5/docker-compose.quick.single.yml" "$dir/fetched"; then
+            fail "the compose file was downloaded under a $why SHA256SUMS"
+        fi
+        run 3.6.0-rc.5 update_manager_copy
+        cmp -s "$dir/install/neodesk-docker.sh" "$SCRIPT_ROOT/install/neodesk-docker.sh" || fail "a manager under a $why SHA256SUMS replaced the install's copy"
+        grep -q "is not signed with the release key, so .* stays as it is" "$dir/out" || fail "the manager's update under a $why SHA256SUMS says: $(cat "$dir/out")"
+    done
+    # --skip-verify takes a list signed with another key, checking the SHA-256
+    SKIP=1 run 3.6.0-rc.5 'fetch_compose_file "$DIR/compose.yml"' || fail "--skip-verify refused the compose file: $(cat "$dir/out")"
+    cmp -s "$dir/compose.yml" "$rel/docker-compose.quick.single.yml" || fail "--skip-verify did not take the release's compose file"
+    grep -q "not checked (--skip-verify)" "$dir/out" || fail "--skip-verify does not say the signature was not checked: $(cat "$dir/out")"
     rm -rf "$dir"
 )
 
@@ -1124,16 +1174,22 @@ RUN
 # neode.sk serves is the newest release's, so it takes that release's.
 # While its own release is not out (a checkout ahead of the releases) it
 # takes the newest release's. A version given that has no release, or a
-# file that does not match, stops it before anything is installed. The
-# test sets install.sh's own version (OWN), so the checkout's version, a
-# release's or a development one, does not decide the outcome.
+# file that does not match, or a SHA256SUMS without the release key's
+# signature, stops it before anything is installed. The test sets
+# install.sh's own version (OWN), so the checkout's version, a release's
+# or a development one, does not decide the outcome.
 test_install_sh_takes_the_release_files() (
     local dir rel
     dir=$(mktemp -d)
     rel="$dir/release"
     mkdir -p "$rel"
+    has_ed25519_openssl || fail "the test needs OpenSSL 3 to sign a release"
+    openssl genpkey -algorithm ed25519 -out "$dir/key.pem" 2>/dev/null
+    openssl genpkey -algorithm ed25519 -out "$dir/other.pem" 2>/dev/null
+    openssl pkey -in "$dir/key.pem" -pubout -out "$dir/pub.pem" 2>/dev/null
     { printf '#!/bin/sh\n# NEODESK_DOCKER_SOURCED stand-in\n'; head -c 5000 /dev/zero | tr '\0' '#'; printf '\n'; } > "$rel/neodesk-docker.sh"
     (cd "$rel" && sha256sum neodesk-docker.sh > SHA256SUMS)
+    sign_release_list "$rel" "$dir/key.pem"
     # fetch ARGS...: install.sh with ARGS, of the version OWN when set,
     # fetches the Docker manager
     fetch() {
@@ -1144,6 +1200,7 @@ test_install_sh_takes_the_release_files() (
             unset NEODESK_RAW_BASE NEODESK_BRANCH RELEASE_BASE_URL NEODESK_VERSION
             # shellcheck disable=SC1091
             source "$SCRIPT_ROOT/install/install.sh" "$@"
+            RELEASE_PUBLIC_KEY_PEM=$(cat "$dir/pub.pem")
             [ -z "${OWN:-}" ] || NEODESK_VERSION="$OWN"
             # As piped from curl: no files next to it
             INSTALLER_FOLDER=""
@@ -1180,6 +1237,23 @@ test_install_sh_takes_the_release_files() (
     if fetch --version 3.6.0-rc.5; then fail "a manager that does not match the release's SHA256SUMS was taken"; fi
     grep -q 'does not match its SHA256SUMS' "$dir/out" || fail "a changed manager says: $(cat "$dir/out")"
     [ ! -e "$dir/manager.sh" ] || fail "a changed manager was left in place"
+    # A SHA256SUMS that names the changed manager but is not the one the
+    # release key signed, one without a signature, one signed with another
+    # key: refused; --skip-verify takes it on its SHA-256
+    (cd "$rel" && sha256sum neodesk-docker.sh > SHA256SUMS)
+    local why
+    for why in changed unsigned other-key; do
+        case "$why" in
+            unsigned) rm -f "$rel/SHA256SUMS.sig" ;;
+            other-key) sign_release_list "$rel" "$dir/other.pem" ;;
+        esac
+        if fetch --version 3.6.0-rc.5; then fail "a manager under a $why SHA256SUMS was taken"; fi
+        grep -q 'is not signed with the release key' "$dir/out" || fail "a manager under a $why SHA256SUMS says: $(cat "$dir/out")"
+        [ ! -e "$dir/manager.sh" ] || fail "a manager under a $why SHA256SUMS was left in place"
+    done
+    fetch --version 3.6.0-rc.5 --skip-verify || fail "--skip-verify refused the manager: $(cat "$dir/out")"
+    cmp -s "$dir/manager.sh" "$rel/neodesk-docker.sh" || fail "--skip-verify did not take the release's manager"
+    grep -q 'not checked (--skip-verify)' "$dir/out" || fail "--skip-verify does not say the signature was not checked: $(cat "$dir/out")"
     rm -rf "$dir"
 )
 
