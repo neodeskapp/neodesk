@@ -770,6 +770,9 @@ func (s *SQLiteDB) migrateSchema() error {
 		// scope their runs keep to (#382)
 		{"fleet_tasks", "updated_by", `ALTER TABLE fleet_tasks ADD COLUMN updated_by TEXT NOT NULL DEFAULT ''`},
 		{"fleet_workflows", "updated_by", `ALTER TABLE fleet_workflows ADD COLUMN updated_by TEXT NOT NULL DEFAULT ''`},
+		// fleet tasks: every run holds the alerts of its devices (#618)
+		{"fleet_tasks", "hold_alerts", `ALTER TABLE fleet_tasks ADD COLUMN hold_alerts INTEGER NOT NULL DEFAULT 0`},
+		{"fleet_tasks", "hold_grace_min", `ALTER TABLE fleet_tasks ADD COLUMN hold_grace_min INTEGER NOT NULL DEFAULT -1`},
 		// shared address books: devices may add themselves (#487)
 		{"shared_address_books", "self_join", `ALTER TABLE shared_address_books ADD COLUMN self_join INTEGER NOT NULL DEFAULT 0`},
 	}

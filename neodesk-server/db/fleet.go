@@ -133,6 +133,12 @@ type FleetTask struct {
 	// number of the run they belong to.
 	Batch      int   `json:"batch"`
 	WorkflowID int64 `json:"workflow_id,omitempty"`
+	// HoldAlerts: every run of the task, whatever started it, holds the
+	// alerts of its devices with a maintenance window the console opens
+	// (#618). HoldGraceMin is the window's grace time in minutes, nil for
+	// the console's default.
+	HoldAlerts   bool `json:"hold_alerts,omitempty"`
+	HoldGraceMin *int `json:"hold_grace_min,omitempty"`
 	// Counts are the states of the devices in the last run (list reads).
 	Counts map[string]int `json:"counts,omitempty"`
 }
@@ -326,7 +332,9 @@ func fleetSchema(serial, bigint string) []string {
 			last_run TEXT NOT NULL DEFAULT '',
 			next_run TEXT NOT NULL DEFAULT '',
 			batch ` + bigint + ` NOT NULL DEFAULT 0,
-			workflow_id ` + bigint + ` NOT NULL DEFAULT 0
+			workflow_id ` + bigint + ` NOT NULL DEFAULT 0,
+			hold_alerts ` + bigint + ` NOT NULL DEFAULT 0,
+			hold_grace_min ` + bigint + ` NOT NULL DEFAULT -1
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_fleet_tasks_next_run ON fleet_tasks(next_run)`,
 		`CREATE TABLE IF NOT EXISTS fleet_task_runs (
@@ -647,15 +655,32 @@ func (f *fleetStore) SaveFleetResourcesResult(deviceID string, commandID int64, 
 // ── Tasks ──────────────────────────────────────────────────────────────
 
 const fleetTaskColumns = `id, org_id, name, type, targets, schedule_type, schedule_value, script, retries, timeout,
-	status, created_by, updated_by, created_at, updated_at, last_run, next_run, batch, workflow_id`
+	status, created_by, updated_by, created_at, updated_at, last_run, next_run, batch, workflow_id, hold_alerts, hold_grace_min`
 
 func scanFleetTask(scan func(dest ...any) error) (*FleetTask, error) {
 	t := &FleetTask{}
-	var retries, timeout, batch int64
+	var retries, timeout, batch, hold, grace int64
 	err := scan(&t.ID, &t.OrgID, &t.Name, &t.Type, &t.Targets, &t.ScheduleType, &t.ScheduleValue, &t.Script,
-		&retries, &timeout, &t.Status, &t.CreatedBy, &t.UpdatedBy, &t.CreatedAt, &t.UpdatedAt, &t.LastRun, &t.NextRun, &batch, &t.WorkflowID)
-	t.Retries, t.Timeout, t.Batch = int(retries), int(timeout), int(batch)
+		&retries, &timeout, &t.Status, &t.CreatedBy, &t.UpdatedBy, &t.CreatedAt, &t.UpdatedAt, &t.LastRun, &t.NextRun, &batch, &t.WorkflowID,
+		&hold, &grace)
+	t.Retries, t.Timeout, t.Batch, t.HoldAlerts = int(retries), int(timeout), int(batch), hold != 0
+	if t.HoldAlerts && grace >= 0 {
+		g := int(grace)
+		t.HoldGraceMin = &g
+	}
 	return t, err
+}
+
+// holdColumns are the hold_alerts and hold_grace_min values of a task.
+func (t *FleetTask) holdColumns() (hold, grace int64) {
+	grace = -1
+	if !t.HoldAlerts {
+		return 0, grace
+	}
+	if t.HoldGraceMin != nil {
+		grace = int64(*t.HoldGraceMin)
+	}
+	return 1, grace
 }
 
 func (f *fleetStore) CreateFleetTask(t *FleetTask) error {
@@ -664,21 +689,23 @@ func (f *fleetStore) CreateFleetTask(t *FleetTask) error {
 	if t.Status == "" {
 		t.Status = FleetRunPending
 	}
+	hold, grace := t.holdColumns()
 	id, err := f.b.insert(`INSERT INTO fleet_tasks (org_id, name, type, targets, schedule_type, schedule_value, script, retries, timeout,
-			status, created_by, updated_by, created_at, updated_at, last_run, next_run, batch, workflow_id)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, 0, ?) RETURNING id`,
+			status, created_by, updated_by, created_at, updated_at, last_run, next_run, batch, workflow_id, hold_alerts, hold_grace_min)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, 0, ?, ?, ?) RETURNING id`,
 		t.OrgID, t.Name, t.Type, t.Targets, t.ScheduleType, t.ScheduleValue, t.Script, int64(t.Retries), int64(t.Timeout),
-		t.Status, t.CreatedBy, t.UpdatedBy, now, now, t.NextRun, t.WorkflowID)
+		t.Status, t.CreatedBy, t.UpdatedBy, now, now, t.NextRun, t.WorkflowID, hold, grace)
 	t.ID = id
 	return err
 }
 
 func (f *fleetStore) UpdateFleetTask(t *FleetTask) error {
 	t.UpdatedAt = httpx.StoredTime(f.stamp())
+	hold, grace := t.holdColumns()
 	n, err := f.b.exec(`UPDATE fleet_tasks SET org_id = ?, name = ?, type = ?, targets = ?, schedule_type = ?, schedule_value = ?, script = ?,
-			retries = ?, timeout = ?, next_run = ?, updated_by = ?, updated_at = ? WHERE id = ?`,
+			retries = ?, timeout = ?, next_run = ?, updated_by = ?, updated_at = ?, hold_alerts = ?, hold_grace_min = ? WHERE id = ?`,
 		t.OrgID, t.Name, t.Type, t.Targets, t.ScheduleType, t.ScheduleValue, t.Script, int64(t.Retries), int64(t.Timeout),
-		t.NextRun, t.UpdatedBy, rfc3339Text(t.UpdatedAt), t.ID)
+		t.NextRun, t.UpdatedBy, rfc3339Text(t.UpdatedAt), hold, grace, t.ID)
 	if err == nil && n == 0 {
 		err = ErrFleetNotFound
 	}

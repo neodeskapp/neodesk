@@ -89,7 +89,7 @@
 							: v.schedule_value.trim(),
 				script: v.script,
 				...taskNumbers(v.retries, v.timeout),
-				...(editing ? {} : { hold_alerts: holdChosen(v.type, v.schedule_type, holdPick) })
+				hold_alerts: holdChosen(v.type, holdPick)
 			};
 			try {
 				await saveTask(editing?.id ?? null, body);
@@ -111,9 +111,9 @@
 		}))
 	);
 	const cron = $derived(form.values.schedule_type === 'cron');
-	/** "Hold alerts" as the person ticked it; null keeps the type's default */
-	let holdPick = $state<boolean | null>(null);
-	const holdOffered = $derived(!editing && canHold(form.values.type, form.values.schedule_type));
+	/** "Hold alerts" as the person ticked it, or as the task keeps it; null keeps the type's default */
+	let holdPick = $state<boolean | null>(editing ? (editing.hold_alerts ?? false) : null);
+	const holdOffered = $derived(canHold(form.values.type));
 </script>
 
 <Sheet
@@ -189,7 +189,7 @@
 				<Checkbox
 					label={t('maintenance.fleet_hold')}
 					hint={t('maintenance.fleet_hold_hint')}
-					checked={holdChosen(form.values.type, form.values.schedule_type, holdPick)}
+					checked={holdChosen(form.values.type, holdPick)}
 					onchange={(e) => (holdPick = e.currentTarget.checked)}
 				/>
 			{/if}

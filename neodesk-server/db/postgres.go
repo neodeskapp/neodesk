@@ -852,6 +852,9 @@ func (pg *PostgresDB) Migrate() error {
 		// scope their runs keep to (#382)
 		`ALTER TABLE fleet_tasks ADD COLUMN IF NOT EXISTS updated_by TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE fleet_workflows ADD COLUMN IF NOT EXISTS updated_by TEXT NOT NULL DEFAULT ''`,
+		// fleet tasks: every run holds the alerts of its devices (#618)
+		`ALTER TABLE fleet_tasks ADD COLUMN IF NOT EXISTS hold_alerts BIGINT NOT NULL DEFAULT 0`,
+		`ALTER TABLE fleet_tasks ADD COLUMN IF NOT EXISTS hold_grace_min BIGINT NOT NULL DEFAULT -1`,
 		// shared address books: devices may add themselves (#487)
 		`ALTER TABLE shared_address_books ADD COLUMN IF NOT EXISTS self_join BOOLEAN NOT NULL DEFAULT FALSE`,
 		`ALTER TABLE peer_metrics ALTER COLUMN cpu_usage DROP NOT NULL`,

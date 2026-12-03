@@ -62,6 +62,9 @@ type fleetState struct {
 	// scope gives the device scope a run keeps to (fleet_scope.go); nil
 	// for a server without a console
 	scope atomic.Pointer[fleetScopeState]
+	// holds is told of each run of a task that holds the alerts of its
+	// devices (SetFleetHolds); nil for a server without a console
+	holds atomic.Pointer[func(FleetHold)]
 
 	stop     chan struct{}
 	stopOnce sync.Once
@@ -198,6 +201,10 @@ func parseFleetTime(value string) (time.Time, error) {
 // and no command.
 func (s *Server) runFleetTask(actor string, task *db.FleetTask, nextRun string, targets *fleetTargets) (queued int, skipped []string, err error) {
 	fleet := s.db.Fleet()
+	var holding []string
+	// After the lock below: the console holds the alerts of the devices
+	// the run queued, whatever started it (#618)
+	defer func() { s.holdFleetRun(task, holding) }()
 	account := fleetAccount(task.CreatedBy, task.UpdatedBy)
 	allowed, reason, serr := s.fleetOutsideScope(account)
 	if serr != nil {
@@ -248,6 +255,7 @@ func (s *Server) runFleetTask(actor string, task *db.FleetTask, nextRun string, 
 		}
 		if err := s.queueFleetRun(actor, task, run); err == nil {
 			queued++
+			holding = append(holding, device)
 		}
 	}
 	_, err = fleet.RefreshFleetTaskStatus(task.ID)
@@ -750,4 +758,39 @@ func (s *Server) runDueFleetTasks(now time.Time) {
 			log.Printf("[fleet] scheduled task %d: %v", task.ID, err)
 		}
 	}
+}
+
+// FleetHold is a run of a fleet task that holds the alerts of its devices
+// (#618): the console opens a maintenance window for them that ends when
+// the last one reported. GraceMin is the window's grace time, -1 for the
+// console's default.
+type FleetHold struct {
+	TaskID    int64
+	Name      string
+	CreatedBy string
+	Devices   []string
+	GraceMin  int
+}
+
+// SetFleetHolds names who opens the maintenance windows of fleet runs
+// that hold alerts (the console); nil for nobody.
+func (s *Server) SetFleetHolds(fn func(FleetHold)) {
+	if fn == nil {
+		s.fleet.holds.Store(nil)
+		return
+	}
+	s.fleet.holds.Store(&fn)
+}
+
+// holdFleetRun tells the console of a run of a task that holds alerts.
+func (s *Server) holdFleetRun(task *db.FleetTask, devices []string) {
+	fn := s.fleet.holds.Load()
+	if fn == nil || !task.HoldAlerts || len(devices) == 0 {
+		return
+	}
+	grace := -1
+	if task.HoldGraceMin != nil {
+		grace = *task.HoldGraceMin
+	}
+	(*fn)(FleetHold{TaskID: task.ID, Name: task.Name, CreatedBy: task.CreatedBy, Devices: devices, GraceMin: grace})
 }
