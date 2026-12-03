@@ -49,3 +49,19 @@ func TestLogLinesCannotBeForged(t *testing.T) {
 		t.Errorf("a device message of 1 MiB logs as %d bytes, newline kept: %v", len(excerpt), strings.Contains(excerpt, "\n"))
 	}
 }
+
+// TestLoginLogNamesTheDeviceUUIDByItsStart: the uuid binds a device's id
+// together with its key, so the sign-in log keeps only its start.
+func TestLoginLogNamesTheDeviceUUIDByItsStart(t *testing.T) {
+	srv, _ := newInternalServer(t, nil)
+	const uuid = "ZGV2aWNlLXV1aWQtb2YtYWxpY2UtbGFwdG9w"
+	out := captureLog(t, func() {
+		listenerCall(t, srv, http.MethodPost, "/api/login", `{"username":"alice","password":"wrong-pass-1","id":"123456789","uuid":"`+uuid+`"}`, nil)
+	})
+	if !strings.Contains(out, `uuid="`+uuid[:8]+`…"`) {
+		t.Errorf("the sign-in log does not name the device's uuid by its start:\n%s", out)
+	}
+	if strings.Contains(out, uuid) {
+		t.Errorf("the sign-in log holds the whole device uuid:\n%s", out)
+	}
+}

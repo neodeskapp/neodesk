@@ -894,7 +894,7 @@ func (s *Server) logAndCheckKeepAlive(msg *pb.RendezvousMessage, addrKey string,
 		log.Printf("[signal] TCP msg from %s%s: PunchHoleRequest (target=%q)", addrKey, tag, msg.GetPunchHoleRequest().Id)
 		return true
 	case msg.GetRequestRelay() != nil:
-		log.Printf("[signal] TCP msg from %s%s: RequestRelay (target=%q, uuid=%q)", addrKey, tag, msg.GetRequestRelay().Id, msg.GetRequestRelay().Uuid)
+		log.Printf("[signal] TCP msg from %s%s: RequestRelay (target=%q, uuid=%q)", addrKey, tag, msg.GetRequestRelay().Id, relayUUIDShort(msg.GetRequestRelay().Uuid))
 		return true
 	case msg.GetRegisterPk() != nil:
 		log.Printf("[signal] TCP msg from %s%s: RegisterPk (id=%q)", addrKey, tag, msg.GetRegisterPk().Id)
@@ -906,7 +906,7 @@ func (s *Server) logAndCheckKeepAlive(msg *pb.RendezvousMessage, addrKey string,
 	case msg.GetLocalAddr() != nil:
 		log.Printf("[signal] TCP msg from %s%s: LocalAddr (id=%q)", addrKey, tag, msg.GetLocalAddr().Id)
 	case msg.GetRelayResponse() != nil:
-		log.Printf("[signal] TCP msg from %s%s: RelayResponse (uuid=%q, id=%q)", addrKey, tag, msg.GetRelayResponse().Uuid, msg.GetRelayResponse().GetId())
+		log.Printf("[signal] TCP msg from %s%s: RelayResponse (uuid=%q, id=%q)", addrKey, tag, relayUUIDShort(msg.GetRelayResponse().Uuid), msg.GetRelayResponse().GetId())
 		return true
 	case msg.GetPunchHoleSent() != nil:
 		log.Printf("[signal] TCP msg from %s%s: PunchHoleSent (id=%q)", addrKey, tag, msg.GetPunchHoleSent().Id)
@@ -919,7 +919,7 @@ func (s *Server) logAndCheckKeepAlive(msg *pb.RendezvousMessage, addrKey string,
 		// don't log health checks
 	case msg.GetHttpProxyRequest() != nil:
 		req := msg.GetHttpProxyRequest()
-		log.Printf("[signal] TCP msg from %s%s: HttpProxyRequest (method=%q path=%q)", addrKey, tag, req.GetMethod(), req.GetPath())
+		log.Printf("[signal] TCP msg from %s%s: HttpProxyRequest (method=%q path=%q)", addrKey, tag, req.GetMethod(), proxyPathForLog(req.GetPath()))
 	case msg.GetIceCandidate() != nil:
 		log.Printf("[signal] TCP msg from %s%s: IceCandidate (target=%q)", addrKey, tag, msg.GetIceCandidate().GetId())
 	case msg.GetPunchHoleRequest() != nil:

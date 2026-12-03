@@ -3,6 +3,7 @@ package signal
 import (
 	"bytes"
 	"encoding/hex"
+	"strings"
 )
 
 // peerUUIDFromDB converts the UUID string stored in the peers table into the
@@ -49,4 +50,23 @@ func normalizePeerUUIDBytes(raw []byte) []byte {
 		}
 	}
 	return raw
+}
+
+// peerUUIDLogID returns the first four bytes of a device's uuid as hex for
+// log lines. The uuid binds a device id together with its key, so a line
+// names the device without it.
+func peerUUIDLogID(id []byte) string {
+	if len(id) > 4 {
+		id = id[:4]
+	}
+	return hex.EncodeToString(id)
+}
+
+// proxyPathForLog is the path of a proxied API request for log lines,
+// without its query: a query can carry a sign-in code (/api/oidc/auth-query).
+func proxyPathForLog(path string) string {
+	if i := strings.IndexByte(path, '?'); i >= 0 {
+		return path[:i] + "?…"
+	}
+	return path
 }
