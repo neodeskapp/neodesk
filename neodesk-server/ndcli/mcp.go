@@ -595,7 +595,14 @@ func (s *mcpServer) run(cmd *Command, args map[string]any) map[string]any {
 	if err != nil {
 		return toolResult(err.Error(), true)
 	}
-	res, err := s.conn.do(context.Background(), req)
+	failed, err := s.conn.mergeCurrent(context.Background(), cmd, &req)
+	if err != nil {
+		return toolResult(err.Error(), true)
+	}
+	res := failed
+	if res == nil {
+		res, err = s.conn.do(context.Background(), req)
+	}
 	if err != nil {
 		return toolResult(err.Error(), true)
 	}

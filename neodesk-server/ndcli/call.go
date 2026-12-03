@@ -225,11 +225,59 @@ func callCommand(cmd *Command, o *options, env *Env) int {
 			return ExitUsage
 		}
 	}
+	if failed, err := c.mergeCurrent(context.Background(), cmd, &req); err != nil {
+		return reportConnError(env, err)
+	} else if failed != nil {
+		return show(env, cmd, o, failed)
+	}
 	res, err := c.do(context.Background(), req)
 	if err != nil {
 		return reportConnError(env, err)
 	}
 	return show(env, cmd, o, res)
+}
+
+// mergeCurrent fills the body of a command that merges (Command.Merge)
+// with the current value of each of its body flags that was not given,
+// read with GET on the same path. A request with no body is left as it
+// is, so the console still refuses a change of nothing. When the read
+// fails, its answer comes back and nothing is changed.
+func (c *conn) mergeCurrent(ctx context.Context, cmd *Command, req *request) (*response, error) {
+	body, ok := req.body.(map[string]any)
+	if cmd.Merge == "" || !ok || len(body) == 0 {
+		return nil, nil
+	}
+	res, err := c.do(ctx, request{method: "GET", path: req.path, query: url.Values{}})
+	if err != nil {
+		return nil, err
+	}
+	if !res.ok() {
+		return res, nil
+	}
+	var answer any
+	if err := json.Unmarshal(res.body, &answer); err != nil {
+		return nil, fmt.Errorf("reading the current settings of %s: %w", cmd.Name, err)
+	}
+	for _, key := range strings.Split(cmd.Merge, ".") {
+		obj, _ := answer.(map[string]any)
+		answer = obj[key]
+	}
+	current, ok := answer.(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("reading the current settings of %s: the answer has no %s", cmd.Name, cmd.Merge)
+	}
+	for _, f := range cmd.Flags {
+		if f.In != "body" {
+			continue
+		}
+		if _, given := body[f.Key()]; given {
+			continue
+		}
+		if v, has := current[f.Key()]; has {
+			body[f.Key()] = v
+		}
+	}
+	return nil, nil
 }
 
 // confirm asks before a destructive command: on a terminal it asks for

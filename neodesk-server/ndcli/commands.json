@@ -1092,42 +1092,44 @@
   {
    "name": "billing clock-set",
    "summary": "Change the billing clock settings (they apply after a restart).",
+   "description": "Changes only the settings you name; the others stay as they are.",
    "route": "PUT /api/panel/billing/clock/settings",
+   "merge": "settings",
    "flags": [
     {
      "name": "ntp-servers",
      "in": "body",
      "type": "string",
      "field": "ntp_servers",
-     "help": "NTP servers to check the clock against, comma separated (left out: pool.ntp.org, time.google.com and time.cloudflare.com)"
+     "help": "NTP servers to check the clock against, comma separated"
     },
     {
      "name": "max-skew-ms",
      "in": "body",
      "type": "int",
      "field": "max_skew_ms",
-     "help": "largest clock offset that still counts as synced, in milliseconds, 1 to 600000 (left out: 2000)"
+     "help": "largest clock offset that still counts as synced, in milliseconds, 1 to 600000"
     },
     {
      "name": "require-synced-clock",
      "in": "body",
      "type": "bool",
      "field": "require_synced_clock",
-     "help": "block billable sessions while the clock is not synced (left out: on)"
+     "help": "block billable sessions while the clock is not synced"
     },
     {
      "name": "trust-os-ntp",
      "in": "body",
      "type": "bool",
      "field": "trust_os_ntp",
-     "help": "count the clock as synced when no NTP server answers but the system says it is synced (left out: on for Linux, off elsewhere)"
+     "help": "count the clock as synced when no NTP server answers but the system says it is synced"
     },
     {
      "name": "server-timezone",
      "in": "body",
      "type": "string",
      "field": "server_timezone",
-     "help": "the server's time zone, a name like Europe/Berlin (left out: UTC)"
+     "help": "the server's time zone, a name like Europe/Berlin"
     }
    ],
    "permission": "server.config"
@@ -1180,35 +1182,37 @@
   {
    "name": "billing mail-settings-set",
    "summary": "Change the mail settings of help requests.",
+   "description": "Changes only the switches you name; the others stay as they are.",
    "route": "PUT /api/panel/commercialization/email-config",
+   "merge": "config",
    "flags": [
     {
      "name": "help-requests-enabled",
      "in": "body",
      "type": "bool",
      "field": "help_requests_enabled",
-     "help": "send a mail for each help request a device raises (left out: on)"
+     "help": "send a mail for each help request a device raises"
     },
     {
      "name": "notify-assigned-operators",
      "in": "body",
      "type": "bool",
      "field": "notify_assigned_operators",
-     "help": "mail the operators on the access lists of the device's folder and groups (left out: on)"
+     "help": "mail the operators on the access lists of the device's folder and groups"
     },
     {
      "name": "fallback-alert-email",
      "in": "body",
      "type": "bool",
      "field": "fallback_alert_email",
-     "help": "mail the alert address of the mail settings when no operator gets the mail (left out: on)"
+     "help": "mail the alert address of the mail settings when no operator gets the mail"
     },
     {
      "name": "include-folder-in-subject",
      "in": "body",
      "type": "bool",
      "field": "include_folder_in_subject",
-     "help": "put the device's folder name in the mail subject (left out: on)"
+     "help": "put the device's folder name in the mail subject"
     }
    ],
    "permission": "billing.manage"
