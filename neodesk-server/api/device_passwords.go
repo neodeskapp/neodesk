@@ -358,14 +358,6 @@ func (s *Server) handleSetDevicePassword(w http.ResponseWriter, r *http.Request)
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "vault_unavailable"})
 		return
 	}
-	// A stock RustDesk client never takes a password from the server: a
-	// stored one would wait for it forever (#615). The bulk set and the
-	// policies leave these devices out as well.
-	if s.devicePasswordClient(id) == devicePasswordClientStock {
-		body.Password = ""
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "stock_client"})
-		return
-	}
 	source, password := devicePasswordTyped, body.Password
 	body.Password = ""
 	if body.Generate {
@@ -381,6 +373,14 @@ func (s *Server) handleSetDevicePassword(w http.ResponseWriter, r *http.Request)
 		source, password = devicePasswordGenerated, generated
 	} else if problem := devicePasswordProblem(password); problem != "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": problem})
+		return
+	}
+	// A stock RustDesk client never takes a password from the server: a
+	// stored one would wait for it forever (#615). The bulk set and the
+	// policies leave these devices out as well.
+	if s.devicePasswordClient(id) == devicePasswordClientStock {
+		password = ""
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "stock_client"})
 		return
 	}
 	row, err := s.storeDevicePassword(id, password, source, devicePasswordManual, actorFromCtx(r))
