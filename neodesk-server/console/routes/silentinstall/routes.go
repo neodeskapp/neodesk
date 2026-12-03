@@ -56,7 +56,7 @@ func Register(d *kit.Deps) {
 		getenv = func(string) string { return "" }
 	}
 	h := &handlers{
-		d: d,
+		d:        d,
 		releases: companionreleases.New(companionreleases.OptionsFrom(d.Config.DataDir, getenv)),
 		log:      d.Log.Child("SilentInstall"),
 	}

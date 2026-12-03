@@ -80,7 +80,7 @@ func TestSilentInstallSetupNamesTheServerAndTheMSI(t *testing.T) {
 	silentInstallWorld(t, true, func(t *testing.T, w *routetest.World) {
 		got := w.As("admin").Do(http.MethodGet, "/api/panel/companion/setup", "")
 		var answer struct {
-			Success bool               `json:"success"`
+			Success bool                 `json:"success"`
 			Server  silentinstall.Server `json:"server"`
 			Release *silentinstall.Release
 		}
