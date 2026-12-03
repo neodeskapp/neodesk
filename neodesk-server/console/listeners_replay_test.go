@@ -670,6 +670,18 @@ var knownClientAPI = map[string]func(t *testing.T, got []reply, closed bool) str
 	// proxy mode (200, its echo) or to the console's own route in local
 	// mode, which asks for a sign-in (401, #486)
 	"other GET /api/ab/tags/x": statusIs(http.StatusMethodNotAllowed),
+	// A device's assign route takes the apps' POST (--assign) with the
+	// device's ID or GUID, where Node's path list let only GET through
+	// (#601): GET is 405, a POST passes to the API server in proxy mode
+	// (200, its echo) or the console's own route in local mode (401
+	// without a sign-in)
+	"pattern GET /api/devices/0123abcd-0123-4567-89ab-0123456789ab/assign": statusIs(http.StatusMethodNotAllowed),
+	"pattern POST /api/devices/0123abcd-0123-4567-89ab-0123456789ab/assign": func(_ *testing.T, got []reply, _ bool) string {
+		if len(got) != 1 || (got[0].status != http.StatusOK && got[0].status != http.StatusUnauthorized) {
+			return fmt.Sprintf("want one answer 200 (proxy) or 401 (local), got %v", statuses(got))
+		}
+		return ""
+	},
 	"other POST /api/ab/tags/x": func(_ *testing.T, got []reply, _ bool) string {
 		if len(got) != 1 || (got[0].status != http.StatusOK && got[0].status != http.StatusUnauthorized) {
 			return fmt.Sprintf("want one answer 200 (proxy) or 401 (local), got %v", statuses(got))
