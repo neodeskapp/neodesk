@@ -185,6 +185,7 @@ func RegisterWith(d *kit.Deps, opts Options) {
 	// (A279); the device token's routes are on the main table, as the
 	// device policy's
 	r.Post("/api/nd/unattended/caller", h.unattendedCaller, d.RequireDeviceToken, d.RequireTokenDeviceMatch)
+	r.Post("/api/nd/session/caller", h.sessionCaller, d.RequireDeviceToken, d.RequireTokenDeviceMatch)
 	// A device without a desktop asks the same about a terminal or file
 	// caller, under the shell's rules (A282)
 	r.Post("/api/nd/shell/caller", h.shellCaller, d.RequireDeviceToken, d.RequireTokenDeviceMatch)
