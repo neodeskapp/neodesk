@@ -51,7 +51,10 @@ function Get-ServerProcessId {
 function Get-LogText { if (Test-Path $log) { Get-Content $log -Raw } else { '' } }
 
 Step 'Install with -Auto'
-$code = Invoke-Installer @('-Auto', '-Binary', $Binary)
+# The binary is built from this checkout. On a release commit it carries the
+# release's version without being the release's file, which the installer
+# refuses unless -SkipVerify is given.
+$code = Invoke-Installer @('-Auto', '-Binary', $Binary, '-SkipVerify')
 if ($code -ne 0) { Fail "the install ended with $code" }
 
 Step 'The service as the service manager has it'
@@ -109,7 +112,7 @@ $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero)
 Register-ScheduledTask -TaskName $name -Action $action -Trigger (New-ScheduledTaskTrigger -AtStartup) -Principal $principal -Settings $settings | Out-Null
 Start-ScheduledTask -TaskName $name
 if (-not (Wait-Until { Test-ServerAnswers } 90)) { Fail 'the old-style task install does not answer' }
-$code = Invoke-Installer @('-Update', '-Binary', $Binary)
+$code = Invoke-Installer @('-Update', '-Binary', $Binary, '-SkipVerify')
 if ($code -ne 0) { Fail "the update ended with $code" }
 if (Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue) { Fail 'the task stays after the update' }
 if (Test-Path $launcher) { Fail 'the launcher stays after the update' }
