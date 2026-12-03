@@ -43,6 +43,7 @@ const token = (over: Partial<ApiToken>): ApiToken => ({
 	read_only: true,
 	allow_list: [],
 	scope: '',
+	full: false,
 	state: 'active',
 	created_at: '2026-11-23T10:00:00Z',
 	expires_at: '2026-12-23T10:00:00Z',
