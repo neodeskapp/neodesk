@@ -2,8 +2,10 @@ package companionupdates
 
 import (
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
 	"database/sql"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -246,12 +248,11 @@ func (s *Service) checkDevice(ctx context.Context, pin releasePin, device Rollou
 func (s *Service) rolloutDevices(ctx context.Context, db rolloutReader, filter string, args ...any) ([]RolloutDevice, error) {
 	// Match the enrolled key as well as the device ID. Deleted devices and
 	// a new enrollment reusing an ID cannot inherit a rollout assignment.
-	key := s.opts.Store.Pick("lower(hex(p.pk))", "encode(p.pk, 'hex')")
 	live := s.opts.Store.Pick("COALESCE(p.is_deleted, 0) = 0 AND COALESCE(p.is_banned, 0) = 0",
 		"NOT COALESCE(p.is_deleted, FALSE) AND NOT COALESCE(p.is_banned, FALSE)")
 	rows, err := db.Query(ctx, `SELECT d.device_id, d.cohort, d.kind, d.version, d.platform, d.bundle, d.arch,
-		d.format, d.rollout_protocol, d.failed_manifest, d.seen_at FROM companion_update_devices d
-		JOIN peer p ON p.id = d.device_id AND d.identity = `+key+` WHERE `+live+" "+filter+" ORDER BY d.device_id", args...)
+		d.format, d.rollout_protocol, d.failed_manifest, d.seen_at, d.identity, p.pk FROM companion_update_devices d
+		JOIN peer p ON p.id = d.device_id WHERE `+live+" "+filter+" ORDER BY d.device_id", args...)
 	if err != nil {
 		return nil, err
 	}
@@ -260,15 +261,33 @@ func (s *Service) rolloutDevices(ctx context.Context, db rolloutReader, filter s
 	for rows.Next() {
 		var d RolloutDevice
 		var at int64
+		var identity string
+		var pk []byte
 		if err := rows.Scan(&d.DeviceID, &d.Group, &d.Kind, &d.Version, &d.Platform,
-			&d.bundle, &d.arch, &d.format, &d.protocol, &d.failedManifest, &at); err != nil {
+			&d.bundle, &d.arch, &d.format, &d.protocol, &d.failedManifest, &at, &identity, &pk); err != nil {
 			return nil, err
+		}
+		if identity == "" || peerKey(pk) != identity {
+			continue
 		}
 		d.SeenAt = time.UnixMilli(at).UTC()
 		d.Assignable = d.protocol == 1
 		devices = append(devices, d)
 	}
 	return devices, rows.Err()
+}
+
+// peerKey is the hex of the device key in the console's peer table, which
+// holds the signal server's key bytes or, from the console's own
+// registration, the base64 text the client sent.
+func peerKey(pk []byte) string {
+	if len(pk) == ed25519.PublicKeySize {
+		return hex.EncodeToString(pk)
+	}
+	if raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(pk))); err == nil && len(raw) == ed25519.PublicKeySize {
+		return hex.EncodeToString(raw)
+	}
+	return ""
 }
 
 func (s *Service) Rollout(ctx context.Context) (Rollout, error) {
@@ -499,7 +518,7 @@ func (s *Service) result(ctx context.Context, pin releasePin, d RolloutDevice) s
 }
 
 func (s *Service) rolloutAnswer(ctx context.Context, q Query) (*Update, bool) {
-	if s.opts.Store == nil || q.DeviceID == "" || q.Identity == "" {
+	if s.opts.Store == nil || q.DeviceID == "" || len(q.Identity) != 2*ed25519.PublicKeySize {
 		return nil, false
 	}
 	d, err := s.observe(ctx, q)
@@ -557,16 +576,18 @@ func (s *Service) observe(ctx context.Context, q Query) (RolloutDevice, error) {
 		if !errors.Is(err, sql.ErrNoRows) {
 			return d, err
 		}
-		key := s.opts.Store.Pick("lower(hex(p.pk))", "encode(p.pk, 'hex')")
+		// The API opened the heartbeat with the key of the signal server's
+		// device, so the identity is current even when the console's copy
+		// of the device is missing or older. A new key clears the group.
 		_, err = s.opts.Store.Exec(ctx, `INSERT INTO companion_update_devices
 			(device_id, identity, kind, bundle, version, platform, arch, format, rollout_protocol, failed_manifest, seen_at)
-			SELECT ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ? FROM peer p WHERE p.id = ? AND `+key+` = ?
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
 			ON CONFLICT (device_id) DO UPDATE SET
 			cohort = CASE WHEN companion_update_devices.identity = excluded.identity THEN companion_update_devices.cohort ELSE '' END,
 			identity = excluded.identity, kind = excluded.kind, bundle = excluded.bundle, version = excluded.version,
 			platform = excluded.platform, arch = excluded.arch, format = excluded.format, rollout_protocol = 1,
 			failed_manifest = excluded.failed_manifest, seen_at = excluded.seen_at`,
-			d.DeviceID, q.Identity, d.Kind, d.bundle, d.Version, d.Platform, d.arch, d.format, failure, now, d.DeviceID, q.Identity)
+			d.DeviceID, q.Identity, d.Kind, d.bundle, d.Version, d.Platform, d.arch, d.format, failure, now)
 		if err != nil {
 			return d, err
 		}

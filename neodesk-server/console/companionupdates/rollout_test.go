@@ -155,3 +155,100 @@ func TestCompanionRolloutPinsPromotesAndRollsBack(t *testing.T) {
 		}
 	})
 }
+
+// A server that imported Companion releases but has no rollout set up,
+// which is every upgraded and every fresh one, gives a Companion that
+// reports the rollout protocol the newest release (#640). The signal
+// server verified the heartbeat's key, so a device the console has not
+// copied into its own table yet is recorded too and can be assigned once
+// the console lists it.
+func TestCompanionRolloutFirstRun(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		artifacts := t.TempDir()
+		gen := generator.New(generator.Options{DB: db, DataDir: t.TempDir(), ArtifactDir: artifacts, Embedded: true})
+		embeddedProfile(t, gen, artifacts, "prof1", "0.0.91")
+		data := t.TempDir()
+		c := &clock{now: time.Date(2026, 12, 3, 3, 0, 0, 0, time.UTC)}
+		s := New(Options{Store: db, Generator: gen, Releases: companionreleases.New(companionreleases.Options{DataDir: data}),
+			DataDir: data, Now: c.Now})
+		release(t, s.Releases(), "companion-v0.0.91", true)
+		key := func() string {
+			t.Helper()
+			pub, _, err := ed25519.GenerateKey(nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return hex.EncodeToString(pub)
+		}
+		queries := map[string]Query{
+			"windows msi": {DeviceID: "win-msi", Kind: KindGeneric, Platform: "windows", Arch: "x86_64", Format: "msi"},
+			"windows exe": {DeviceID: "win-exe", Kind: KindGeneric, Platform: "windows", Arch: "x86_64", Format: "exe"},
+			"macos":       {DeviceID: "mac", Kind: KindGeneric, Platform: "macos", Arch: "aarch64", Format: "dmg"},
+			"embedded":    {DeviceID: "emb", Kind: KindEmbedded, Bundle: "prof1", Platform: "windows", Arch: "x86_64", Format: "portable"},
+		}
+		for name, q := range queries {
+			q.Identity, q.Version, q.Protocol = key(), "0.0.15", 1
+			// Twice: the second heartbeat takes the recorded row.
+			for range 2 {
+				got := s.Answer(ctx, q)
+				if got == nil || got.Version != "0.0.91" || got.Kind != q.Kind || got.Digest != "" || got.Rollback {
+					t.Fatalf("%s: first-run answer = %+v", name, got)
+				}
+			}
+			old := q
+			old.Protocol, old.DeviceID = 0, q.DeviceID+"-old"
+			if got := s.Answer(ctx, old); got == nil || got.Version != "0.0.91" {
+				t.Fatalf("%s before the rollout protocol: %+v", name, got)
+			}
+			queries[name] = q
+		}
+
+		// Once the console lists the device it can join a group, and a
+		// group nobody pinned holds its Companions.
+		q := queries["windows exe"]
+		state, err := s.Rollout(ctx)
+		if err != nil || len(state.Devices) != 0 {
+			t.Fatalf("devices the console has not copied are listed: %+v, %v", state.Devices, err)
+		}
+		pk, _ := hex.DecodeString(q.Identity)
+		if _, err := db.Exec(ctx, "INSERT INTO peer (id, pk) VALUES (?, ?)", q.DeviceID, pk); err != nil {
+			t.Fatal(err)
+		}
+		// The console's own registration keeps the key as the client's
+		// base64 text.
+		mac := queries["macos"]
+		pk, _ = hex.DecodeString(mac.Identity)
+		if _, err := db.Exec(ctx, "INSERT INTO peer (id, pk) VALUES (?, ?)", mac.DeviceID, base64.StdEncoding.EncodeToString(pk)); err != nil {
+			t.Fatal(err)
+		}
+		// Another key under the device's ID is a new enrollment.
+		emb := queries["embedded"]
+		if _, err := db.Exec(ctx, "INSERT INTO peer (id, pk) VALUES (?, ?)", emb.DeviceID, []byte(strings.Repeat("k", 32))); err != nil {
+			t.Fatal(err)
+		}
+		state, err = s.Rollout(ctx)
+		if err != nil || len(state.Devices) != 2 || state.Devices[0].DeviceID != mac.DeviceID ||
+			state.Devices[1].DeviceID != q.DeviceID || !state.Devices[0].Assignable || !state.Devices[1].Assignable {
+			t.Fatalf("copied devices: %+v, %v", state.Devices, err)
+		}
+		if err := s.Assign(ctx, emb.DeviceID, Pilot); !errors.Is(err, ErrRollout) {
+			t.Fatalf("a device under another key was assigned: %v", err)
+		}
+		if err := s.Assign(ctx, mac.DeviceID, Pilot); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.Assign(ctx, q.DeviceID, Pilot); err != nil {
+			t.Fatal(err)
+		}
+		if got := s.Answer(ctx, q); got != nil {
+			t.Fatalf("unpinned Pilot: %+v", got)
+		}
+		if err := s.Assign(ctx, q.DeviceID, ""); err != nil {
+			t.Fatal(err)
+		}
+		if got := s.Answer(ctx, q); got == nil || got.Version != "0.0.91" {
+			t.Fatalf("unassigned again: %+v", got)
+		}
+	})
+}
