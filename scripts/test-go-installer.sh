@@ -1476,6 +1476,47 @@ test_fixed_relay_mode_is_said() (
     rm -rf "$TEST_DIR"
 )
 
+# #737: an install over an install, or on the .env an uninstall kept,
+# keeps the relay address the install had (the unit's, else RELAY_SERVERS
+# in .env, else the PANEL_PUBLIC_HOST an older install set from it) instead
+# of the detected public IP; a mode or address given in the run wins.
+test_reinstall_keeps_the_relay_address() (
+    load
+    systemctl() { :; }
+    print_success() { :; }
+    print_info() { echo "$1"; }
+    remove_retired_units() { :; }
+    get_public_ip() { echo 203.0.113.7; }
+    get_local_ip() { echo 192.168.1.5; }
+    AUTO_MODE=true
+    relay_of_unit() { unit_exec_flag_value "$SERVER_UNIT" -relay-servers; }
+    local out
+    # The .env an uninstall of an older install kept: PANEL_PUBLIC_HOST only
+    printf 'SESSION_SECRET=kept\nPANEL_PUBLIC_HOST=192.168.1.5\n' > "$CONSOLE_PATH/.env"
+    out=$(RELAY_SERVERS="" RELAY_MODE=auto RELAY_MODE_SET="" FRESH_CONSOLE_ENV=false; setup_services 2>&1)
+    [ "$(relay_of_unit)" = 192.168.1.5 ] || fail "the reinstall on kept data took $(relay_of_unit): $out"
+    case "$out" in *"Relay server IP: 192.168.1.5 (mode: kept)"*) ;; *) fail "the relay mode line: $out" ;; esac
+    [ "$(env_file_value "$CONSOLE_PATH/.env" RELAY_SERVERS)" = 192.168.1.5 ] || fail ".env does not keep the relay address: $(cat "$CONSOLE_PATH/.env")"
+    # Over an install: the unit's address, before RELAY_SERVERS in .env
+    printf 'ExecStart=%s -mode all -relay-servers 10.0.0.9:21117 -api-port 21114\n' "$RUSTDESK_PATH/neodesk-server" > "$SERVER_UNIT"
+    out=$(RELAY_SERVERS="" RELAY_MODE=auto RELAY_MODE_SET="" FRESH_CONSOLE_ENV=false; setup_services 2>&1)
+    [ "$(relay_of_unit)" = 10.0.0.9:21117 ] || fail "the install over an install took $(relay_of_unit): $out"
+    # Without a unit: RELAY_SERVERS of .env
+    rm -f "$SERVER_UNIT"
+    out=$(RELAY_SERVERS="" RELAY_MODE=auto RELAY_MODE_SET="" FRESH_CONSOLE_ENV=false; setup_services 2>&1)
+    [ "$(relay_of_unit)" = 10.0.0.9:21117 ] || fail "the reinstall did not take RELAY_SERVERS of .env: $(relay_of_unit)"
+    # A mode given in the run wins
+    rm -f "$SERVER_UNIT"
+    out=$(RELAY_SERVERS="" RELAY_MODE=public RELAY_MODE_SET=true FRESH_CONSOLE_ENV=false; setup_services 2>&1)
+    [ "$(relay_of_unit)" = 203.0.113.7 ] || fail "--relay-mode public on kept data took $(relay_of_unit)"
+    # A fresh install detects it
+    rm -f "$SERVER_UNIT"
+    printf 'SESSION_SECRET=new\n' > "$CONSOLE_PATH/.env"
+    out=$(RELAY_SERVERS="" RELAY_MODE=auto RELAY_MODE_SET="" FRESH_CONSOLE_ENV=true; setup_services 2>&1)
+    [ "$(relay_of_unit)" = 203.0.113.7 ] || fail "a fresh install took $(relay_of_unit): $out"
+    rm -rf "$TEST_DIR"
+)
+
 # LINUX-NATIVE-6: the PostgreSQL question offers this machine or an
 # existing database by URI; a URI skips setting PostgreSQL up here, and a
 # database host elsewhere without a URI stops instead of making the
@@ -1524,8 +1565,12 @@ test_uninstall_says_what_stays() (
     fake_handing_binary
     cp "$RUSTDESK_PATH/neodesk-server" "$CLI_COMMAND"
     printf 'DB_TYPE=sqlite\n' > "$CONSOLE_PATH/.env"
+    printf 'ExecStart=%s -mode all -relay-servers 192.168.1.5 -api-port 21114\n' "$RUSTDESK_PATH/neodesk-server" > "$SERVER_UNIT"
     local out
     out=$(do_uninstall 2>&1)
+    # #737: the relay address stays with the data
+    grep -qx 'RELAY_SERVERS=192.168.1.5' "$CONSOLE_PATH/.env" || fail "the uninstall did not keep the relay address in .env: $(cat "$CONSOLE_PATH/.env")"
+    [ ! -e "$SERVER_UNIT" ] || fail "the uninstall left the unit"
     for want in "Left on this machine" "$RUSTDESK_PATH" "$CONSOLE_PATH" "--purge" "$MANAGER_COMMAND" "$CLI_COMMAND" \
         "neodesk-setup --uninstall --purge"; do
         case "$out" in *"$want"*) ;; *) fail "the uninstall does not name $want: $out" ;; esac
@@ -2118,6 +2163,7 @@ test_password_box
 test_interactive_install_asks_first
 test_certificate_names_the_relay_address
 test_fixed_relay_mode_is_said
+test_reinstall_keeps_the_relay_address
 test_postgresql_question
 test_uninstall_says_what_stays
 test_purge_handles_backups_and_the_database

@@ -207,6 +207,9 @@ MCowBQYDK2VwAyEAiwissiXvSjeFFsG8SdKEZq11uAtRLWCrD7Ky1vfY2n4=
 #   local  - use the server's LAN IP (best for LAN-only deployments)
 #   public - force public IP detection
 # RELAY_SERVERS env var (or --relay-servers) always overrides this with a fixed value.
+# Set when the run names a mode (RELAY_MODE or --relay-mode): then an
+# install over an install or on kept data does not keep the address it had
+RELAY_MODE_SET="${RELAY_MODE:+true}"
 RELAY_MODE="${RELAY_MODE:-auto}"
 
 # Parse command line arguments
@@ -316,6 +319,7 @@ while [[ $# -gt 0 ]]; do
             ;;
         --relay-mode)
             RELAY_MODE="$2"
+            RELAY_MODE_SET=true
             if [ "$RELAY_MODE" != "auto" ] && [ "$RELAY_MODE" != "local" ] && [ "$RELAY_MODE" != "lan" ] && [ "$RELAY_MODE" != "public" ] && [ "$RELAY_MODE" != "wan" ]; then
                 echo "ERROR: --relay-mode must be 'auto', 'local' (lan) or 'public' (wan)"
                 exit 1
@@ -4954,6 +4958,21 @@ ask_relay_address() {
     echo ""
 }
 
+# kept_relay_address: the relay address the install had, for an install
+# over an install or on the data an uninstall kept: the unit's
+# -relay-servers, else RELAY_SERVERS in .env (every install writes it
+# there), else PANEL_PUBLIC_HOST of a kept .env, which an older install set
+# from the relay address and which the summary and the console show.
+kept_relay_address() {
+    local env_file="$CONSOLE_PATH/.env" value=""
+    [ -f "$SERVER_UNIT" ] && value=$(unit_exec_flag_value "$SERVER_UNIT" -relay-servers)
+    [ -n "$value" ] || value=$(env_file_value "$env_file" RELAY_SERVERS)
+    if [ -z "$value" ] && [ "${FRESH_CONSOLE_ENV:-}" = false ]; then
+        value=$(env_file_value "$env_file" PANEL_PUBLIC_HOST)
+    fi
+    printf '%s' "$value"
+}
+
 setup_services() {
     print_step "Configuring the systemd service..."
 
@@ -4965,16 +4984,26 @@ setup_services() {
         print_info "Recovered PostgreSQL config from existing .env"
     fi
 
-    # Relay address: RELAY_SERVERS, else the mode (auto = public IP, local =
-    # LAN IP), asked for in an interactive run
+    # Relay address: RELAY_SERVERS, else the address the install had, else
+    # the mode (auto = public IP, local = LAN IP), asked for in an
+    # interactive run
+    local server_ip relay_mode="$RELAY_MODE" kept_relay=""
+    if [ -z "${RELAY_SERVERS:-}" ] && [ "${RELAY_MODE_SET:-}" != true ]; then
+        kept_relay=$(kept_relay_address)
+        if [ -n "$kept_relay" ]; then
+            RELAY_SERVERS="$kept_relay"
+            print_info "Keeping the relay address the install had: $kept_relay (another: --relay-servers ADDRESS or --relay-mode)"
+        fi
+    fi
     ask_relay_address
 
-    local server_ip relay_mode="$RELAY_MODE"
     server_ip=$(resolve_relay_ip)
     resolve_connection_mode_env
     [ -n "${RELAY_SERVERS:-}" ] && relay_mode=fixed
+    [ -n "$kept_relay" ] && relay_mode=kept
     print_info "Relay server IP: $server_ip (mode: $relay_mode)"
     set_panel_public_host "${SSL_DOMAIN:-$server_ip}"
+    [ -f "$CONSOLE_PATH/.env" ] && _upsert_env_line "$CONSOLE_PATH/.env" RELAY_SERVERS "$server_ip"
 
     local signal_rate_limit="${SIGNAL_RATE_LIMIT_PER_IP:-20}"
     if ! [[ "$signal_rate_limit" =~ ^[0-9]+$ ]]; then
@@ -7139,6 +7168,13 @@ do_uninstall() {
     # The database, read before the settings that name it go
     local database_url
     database_url=$(env_database_url "$CONSOLE_PATH/.env")
+    # The relay address goes from the unit into .env, so an install on the
+    # data kept here gives clients the same relay
+    local unit_relay
+    unit_relay=$(unit_exec_flag_value "$SERVER_UNIT" -relay-servers 2>/dev/null || true)
+    if [ -n "$unit_relay" ] && [ -f "$CONSOLE_PATH/.env" ]; then
+        _upsert_env_line "$CONSOLE_PATH/.env" RELAY_SERVERS "$unit_relay"
+    fi
 
     print_step "Stopping services..."
     # Stop Go server (primary)
@@ -7150,7 +7186,7 @@ do_uninstall() {
     
     print_step "Removing service files..."
     # Remove Go services
-    rm -f /etc/systemd/system/neodesk-server.service
+    rm -f "$SERVER_UNIT"
     rm -f /etc/systemd/system/neodesk-console.service
     # Remove legacy services
     rm -f /etc/systemd/system/rustdesksignal.service
