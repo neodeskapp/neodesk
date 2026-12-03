@@ -313,7 +313,7 @@ func TestBootstrap(t *testing.T) {
 		}
 
 		admin := decode(t, w.As("admin").Do("GET", "/api/console/bootstrap", "").Body)
-		if admin["isSuperAdmin"] != true || len(admin["permissions"].([]any)) != 63 {
+		if admin["isSuperAdmin"] != true || len(admin["permissions"].([]any)) != 65 {
 			t.Errorf("admin: isSuperAdmin %v, %d permissions", admin["isSuperAdmin"], len(admin["permissions"].([]any)))
 		}
 	})
@@ -524,14 +524,16 @@ func withoutFixed(part string, raw json.RawMessage) json.RawMessage {
 		// no user.security, user.impersonate and user.personal_data either
 		// (user management of 26 Nov 2026) and no recording permissions (recordings kept on the
 		// server, 29 Nov 2026), nor audit.verify (the hash chain check, 2 Dec
-		// 2026); TestBootstrap counts them
+		// 2026), and never sent agent.files and device.shell (the agent's
+		// Files view and a headless server's shell, #620); TestBootstrap
+		// counts them
 		var list []string
 		if json.Unmarshal(raw, &list) != nil {
 			return raw
 		}
 		kept := []string{}
 		for _, p := range list {
-			if !strings.HasPrefix(p, "chat.") && !strings.HasPrefix(p, "recording.") && p != "user.security" && p != "user.impersonate" && p != "user.personal_data" && !strings.HasPrefix(p, "device.fields_") && p != "audit.verify" {
+			if !strings.HasPrefix(p, "chat.") && !strings.HasPrefix(p, "recording.") && p != "user.security" && p != "user.impersonate" && p != "user.personal_data" && !strings.HasPrefix(p, "device.fields_") && p != "audit.verify" && p != "agent.files" && p != "device.shell" {
 				kept = append(kept, p)
 			}
 		}
