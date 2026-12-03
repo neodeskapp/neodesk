@@ -155,6 +155,9 @@ type Options struct {
 	// DeviceVault is the key file of the device secrets, which seals the
 	// passwords of shared address books' entries; nil stores none.
 	DeviceVault addressbooks.Vault
+	// ClientSession reads a sign-in token of the server's API
+	// (kit.Deps.ClientSession); nil knows none.
+	ClientSession func(token string) (username, role string, ok bool)
 	// updaterOptions changes the updater's options before it is built:
 	// tests give it a GitHub and a binary of their own.
 	updaterOptions func(*updater.Options)
@@ -391,11 +394,12 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Log:        kit.NewLogger(cfg.LogLevel, cfg.Production),
 		Jobs:       s.jobs,
 
-		Leases:       opts.Leases,
-		Clustered:    opts.Clustered,
-		KV:           kvOrMemory(opts.KV),
-		Sites:        sitedata.New(opts.Data),
-		AddressBooks: addressbooks.New(opts.Data).WithVault(opts.DeviceVault),
+		Leases:        opts.Leases,
+		Clustered:     opts.Clustered,
+		KV:            kvOrMemory(opts.KV),
+		ClientSession: opts.ClientSession,
+		Sites:         sitedata.New(opts.Data),
+		AddressBooks:  addressbooks.New(opts.Data).WithVault(opts.DeviceVault),
 	}
 	s.deps.ServerInfo = serverinfo.New(serverinfo.Options{
 		PubKeyPath: cfg.PubKeyPath,
@@ -686,6 +690,10 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	})
 	s.deps.Integrations.AddSink(s.deps.MailIntake.Sink())
 	s.jobs.Add("mail intake", s.deps.MailIntake.Run)
+	// Whoever restarts a device from a remote session hears when it is
+	// back online
+	s.deps.RestartNotices = newRestartNotices(s.deps)
+	s.jobs.Add("restart notices", func(ctx context.Context) { s.deps.RestartNotices.Run(ctx, opts.Events) })
 	// The security alerts: new devices, join requests and repeated failed
 	// sign-ins, as digests on the Alerts tab and in the admins' mail
 	security := securityalerts.New(securityalerts.Options{

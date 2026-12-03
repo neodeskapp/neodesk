@@ -14,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passwordlinks"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/restartnotices"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/chat"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/impersonate"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/emailchange"
@@ -30,7 +31,7 @@ var Kinds = []string{
 	"invite", "support", "account-invite", "reset", "reset-self", "email-confirm", "email-notice",
 	"expiry", "inactive", "scheduled-report", "security-signin", "security-password", "security-two-factor", "security-email",
 	"security-alert-new-device", "security-alert-join-request", "security-alert-failed-signin",
-	"impersonation", "chat", "alert", "help", "test",
+	"impersonation", "chat", "alert", "help", "restart-back", "test",
 }
 
 // Notifications are the kinds a reader can turn off from the mail.
@@ -116,6 +117,8 @@ func (s Source) Build(ctx context.Context, kind, lang string) (brandmail.Mail, e
 			mail.AlertRule{Name: jsbind.String("Disk almost full"), ConditionType: jsbind.String("disk_usage"), ConditionOp: jsbind.String("gt"), ConditionValue: jsbind.Number(90)})
 	case "help":
 		return s.Mail.HelpRequestMail(code, mail.HelpRequest{Hostname: jsbind.String("Reception PC"), DeviceID: jsbind.String("123456789"), Message: jsbind.String("My printer stopped working after the update")}, jsbind.String("Front office"))
+	case "restart-back":
+		return restartnotices.PreviewMail(t, code, s.Base, brandmail.In(zone), s.Now), nil
 	case "test":
 		return s.Mail.TestMail(ctx, code), nil
 	}

@@ -1115,7 +1115,8 @@
       "empty_uses": "Vacío: se usa {value}.",
       "preview_kind_security_alert_new_device": "Alerta de seguridad: dispositivos nuevos",
       "preview_kind_security_alert_join_request": "Alerta de seguridad: solicitudes de unión",
-      "preview_kind_security_alert_failed_signin": "Alerta de seguridad: inicios de sesión fallidos"
+      "preview_kind_security_alert_failed_signin": "Alerta de seguridad: inicios de sesión fallidos",
+      "preview_kind_restart_back": "El dispositivo reiniciado vuelve a estar en línea"
     },
     "ui": {
       "search_placeholder": "Buscar ajustes…"
@@ -3630,7 +3631,13 @@
     "cmd_as_ctrl": "Enviar Cmd como Ctrl en los atajos habituales",
     "file_folder_refused": "El equipo remoto no abrió esta carpeta: {error}",
     "zip_too_large": "La carpeta es demasiado grande para un archivo ZIP (como máximo {size}).",
-    "file_remote_to_remote_too_large": "Una transferencia de un equipo remoto a otro pasa por el navegador archivos de hasta {size}."
+    "file_remote_to_remote_too_large": "Una transferencia de un equipo remoto a otro pasa por el navegador archivos de hasta {size}.",
+    "restart_notify_hint": "Recibirá una notificación cuando el dispositivo vuelva a estar en línea.",
+    "restart_mail": "Enviarme también un correo",
+    "restart_back": "{device} vuelve a estar en línea.",
+    "restart_mail_no_address": "No llegará ningún correo: su cuenta no tiene dirección de correo.",
+    "restart_mail_off": "No llegará ningún correo: este servidor no puede enviar correo.",
+    "restart_notice_failed": "No se pudo preparar la notificación de que el dispositivo ha vuelto."
   },
   "branding": {
     "identity_desc": "Personalice el nombre y la descripción de la aplicación que se muestran en la consola",
@@ -7566,7 +7573,8 @@
     "loading": "Cargando notificaciones…",
     "load_failed": "No se pudieron cargar las notificaciones.",
     "kind_ticket": "Nuevo ticket desde un equipo",
-    "kind_ticket_reply": "Respuesta desde un equipo"
+    "kind_ticket_reply": "Respuesta desde un equipo",
+    "kind_restart_back": "De nuevo en línea tras su reinicio"
   },
   "accessibility": {
     "title": "Accesibilidad",
@@ -9837,6 +9845,15 @@
       "period_range": "{from} a {to}",
       "button": "Abrir el informe",
       "why": "Recibe este correo porque {owner} configuró una programación para este informe."
+    },
+    "restart_back": {
+      "subject": "{device} vuelve a estar en línea",
+      "preheader": "El dispositivo que reinició vuelve a estar conectado.",
+      "lead": "Reinició {device} desde una sesión remota. Vuelve a estar conectado al servidor.",
+      "label_restarted": "Reiniciado",
+      "label_back": "De nuevo en línea",
+      "why": "Recibe este correo porque lo pidió al reiniciar el dispositivo.",
+      "heading": "{device} vuelve a estar en línea"
     }
   },
   "device_authorize": {

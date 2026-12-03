@@ -2,6 +2,7 @@ package ndapi
 
 import (
 	"net/http"
+	"net/url"
 	"sort"
 	"strconv"
 	"time"
@@ -10,6 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/restartnotices"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/tickets"
 )
@@ -17,10 +19,11 @@ import (
 // The notification bell of the web app: the help requests of the API
 // server, for accounts that may answer the support chat and only those of
 // the devices in their scope, for accounts that may approve them the
-// registrations waiting for approval, and for accounts that may read them the tickets the
-// computers opened and their replies (tickets.Notices), with a read mark
-// per account (notification_reads). These routes take the session, not a
-// token.
+// registrations waiting for approval, for accounts that may read them the tickets the
+// computers opened and their replies (tickets.Notices), and for every
+// account the devices it restarted from a remote session that are back
+// online (restartnotices), with a read mark per account
+// (notification_reads). These routes take the session, not a token.
 
 // isoTime is new Date(ms).toISOString().
 func isoTime(ms float64) string {
@@ -113,6 +116,28 @@ func ticketNotification(n tickets.Notice, read map[string]bool) *goapi.Object {
 	)
 }
 
+// restartNotification is a device the account restarted that is back
+// online. The link opens the device.
+func restartNotification(n restartnotices.Notice, read map[string]bool) *goapi.Object {
+	hostname := n.Device
+	if hostname == n.DeviceID {
+		hostname = ""
+	}
+	return goapi.NewObject(
+		"id", n.ID,
+		"title", n.Device,
+		"message", "",
+		"icon", "restart_alt",
+		"link", "/devices?open="+url.QueryEscape(n.DeviceID),
+		"read", read[n.ID],
+		"created_at", isoTime(float64(n.BackAt.UnixMilli())),
+		"kind", restartnotices.KindBack,
+		"device_id", n.DeviceID,
+		"hostname", hostname,
+		"restarted_at", isoTime(float64(n.RestartedAt.UnixMilli())),
+	)
+}
+
 type notificationList struct {
 	Success     bool            `json:"success"`
 	Items       []*goapi.Object `json:"items"`
@@ -171,6 +196,14 @@ func (h *handlers) notifications(w http.ResponseWriter, r *http.Request) {
 		at, _ := n.CreatedAt.Instant()
 		all = append(all, entry{obj: ticketNotification(n, read), at: float64(at.UnixMilli())})
 	}
+	restarts, err := h.d.RestartNotices.Notices(r.Context(), userID)
+	if err != nil {
+		h.serverError(w, r, "List notifications error:", err, "Failed to list notifications")
+		return
+	}
+	for _, n := range restarts {
+		all = append(all, entry{obj: restartNotification(n, read), at: float64(n.BackAt.UnixMilli())})
+	}
 	sort.SliceStable(all, func(i, j int) bool { return all[i].at > all[j].at })
 	items := []*goapi.Object{}
 	unreadCount := 0
@@ -198,8 +231,8 @@ func (h *handlers) markRead(w http.ResponseWriter, r *http.Request) {
 }
 
 // markAllRead answers POST /api/nd/notifications/read-all: every help
-// request, registration and ticket notice the account's bell shows is
-// read for it.
+// request, registration, ticket notice and restarted device the
+// account's bell shows is read for it.
 func (h *handlers) markAllRead(w http.ResponseWriter, r *http.Request) {
 	help, err := h.bellHelp(r)
 	if err != nil {
@@ -219,6 +252,14 @@ func (h *handlers) markAllRead(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for _, n := range ticketNotices {
+		ids = append(ids, n.ID)
+	}
+	restarts, err := h.d.RestartNotices.Notices(r.Context(), kit.UserID(r))
+	if err != nil {
+		h.serverError(w, r, "Mark all read error:", err, "Failed to mark all notifications read")
+		return
+	}
+	for _, n := range restarts {
 		ids = append(ids, n.ID)
 	}
 	if err := markRead(r.Context(), h.d.Store, kit.UserID(r), ids); err != nil {

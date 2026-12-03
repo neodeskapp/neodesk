@@ -52250,6 +52250,7 @@
                "chat",
                "alert",
                "help",
+               "restart-back",
                "test"
               ]
              },

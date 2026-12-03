@@ -1115,7 +1115,8 @@
       "empty_uses": "Vazio: é usado {value}.",
       "preview_kind_security_alert_new_device": "Alerta de segurança: dispositivos novos",
       "preview_kind_security_alert_join_request": "Alerta de segurança: pedidos de adesão",
-      "preview_kind_security_alert_failed_signin": "Alerta de segurança: inícios de sessão falhados"
+      "preview_kind_security_alert_failed_signin": "Alerta de segurança: inícios de sessão falhados",
+      "preview_kind_restart_back": "O dispositivo reiniciado está novamente online"
     },
     "ui": {
       "search_placeholder": "Pesquisar configurações…"
@@ -3630,7 +3631,13 @@
     "cmd_as_ctrl": "Enviar Cmd como Ctrl nos atalhos comuns",
     "file_folder_refused": "O computador remoto não abriu esta pasta: {error}",
     "zip_too_large": "A pasta é demasiado grande para um arquivo ZIP (no máximo {size}).",
-    "file_remote_to_remote_too_large": "Uma transferência de um computador remoto para outro passa pelo navegador ficheiros até {size}."
+    "file_remote_to_remote_too_large": "Uma transferência de um computador remoto para outro passa pelo navegador ficheiros até {size}.",
+    "restart_notify_hint": "Recebe uma notificação quando o dispositivo voltar a estar online.",
+    "restart_mail": "Enviar-me também um e-mail",
+    "restart_back": "{device} está novamente online.",
+    "restart_mail_no_address": "Não chegará nenhum e-mail: a sua conta não tem endereço de e-mail.",
+    "restart_mail_off": "Não chegará nenhum e-mail: este servidor não consegue enviar e-mails.",
+    "restart_notice_failed": "Não foi possível preparar a notificação do regresso do dispositivo."
   },
   "branding": {
     "identity_desc": "Personalize o nome e a descrição da aplicação mostrados na consola",
@@ -7566,7 +7573,8 @@
     "loading": "Carregando notificações…",
     "load_failed": "Não foi possível carregar as notificações.",
     "kind_ticket": "Novo ticket de um computador",
-    "kind_ticket_reply": "Resposta de um computador"
+    "kind_ticket_reply": "Resposta de um computador",
+    "kind_restart_back": "Novamente online após o seu reinício"
   },
   "accessibility": {
     "title": "Acessibilidade",
@@ -9837,6 +9845,15 @@
       "period_range": "{from} a {to}",
       "button": "Abrir o relatório",
       "why": "Recebe este e-mail porque {owner} criou um agendamento para este relatório."
+    },
+    "restart_back": {
+      "subject": "{device} está novamente online",
+      "preheader": "O dispositivo que reiniciou está novamente ligado.",
+      "lead": "Reiniciou {device} a partir de uma sessão remota. Está novamente ligado ao servidor.",
+      "label_restarted": "Reiniciado",
+      "label_back": "Novamente online",
+      "why": "Recebe este e-mail porque o pediu ao reiniciar o dispositivo.",
+      "heading": "{device} está novamente online"
     }
   },
   "device_authorize": {

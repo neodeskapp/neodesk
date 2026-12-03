@@ -1117,7 +1117,8 @@
       "empty_uses": "Prázdné použije {value}.",
       "preview_kind_security_alert_new_device": "Bezpečnostní upozornění: nová zařízení",
       "preview_kind_security_alert_join_request": "Bezpečnostní upozornění: žádosti o připojení",
-      "preview_kind_security_alert_failed_signin": "Bezpečnostní upozornění: neúspěšná přihlášení"
+      "preview_kind_security_alert_failed_signin": "Bezpečnostní upozornění: neúspěšná přihlášení",
+      "preview_kind_restart_back": "Restartované zařízení je znovu online"
     },
     "ui": {
       "search_placeholder": "Hledat v nastavení…"
@@ -3653,7 +3654,13 @@
     "cmd_as_ctrl": "Posílat Cmd jako Ctrl u běžných zkratek",
     "file_folder_refused": "Vzdálený počítač tuto složku neotevřel: {error}",
     "zip_too_large": "Složka je pro jeden archiv ZIP příliš velká (nejvýše {size}).",
-    "file_remote_to_remote_too_large": "Přenos z jednoho vzdáleného počítače na druhý předává přes prohlížeč soubory do {size}."
+    "file_remote_to_remote_too_large": "Přenos z jednoho vzdáleného počítače na druhý předává přes prohlížeč soubory do {size}.",
+    "restart_notify_hint": "Až bude zařízení znovu online, dostanete oznámení.",
+    "restart_mail": "Poslat mi také e-mail",
+    "restart_back": "{device} je znovu online.",
+    "restart_mail_no_address": "E-mail nepřijde: váš účet nemá e-mailovou adresu.",
+    "restart_mail_off": "E-mail nepřijde: tento server neumí odesílat e-maily.",
+    "restart_notice_failed": "Oznámení o návratu zařízení se nepodařilo nastavit."
   },
   "branding": {
     "identity_desc": "Přizpůsobte název a popis aplikace zobrazovaný v celé konzoli",
@@ -7614,7 +7621,8 @@
     "loading": "Načítání oznámení…",
     "load_failed": "Oznámení se nepodařilo načíst.",
     "kind_ticket": "Nový tiket z počítače",
-    "kind_ticket_reply": "Odpověď z počítače"
+    "kind_ticket_reply": "Odpověď z počítače",
+    "kind_restart_back": "Po vašem restartu znovu online"
   },
   "accessibility": {
     "title": "Usnadnění",
@@ -9888,6 +9896,15 @@
       "period_range": "{from} až {to}",
       "button": "Otevřít report",
       "why": "Tento e-mail dostáváte, protože {owner} nastavil pro tento report plán."
+    },
+    "restart_back": {
+      "subject": "{device} je znovu online",
+      "preheader": "Zařízení, které jste restartovali, je znovu připojené.",
+      "lead": "Zařízení {device} jste restartovali ze vzdálené relace. Je znovu připojené k serveru.",
+      "label_restarted": "Restartováno",
+      "label_back": "Znovu online",
+      "why": "Tento e-mail dostáváte, protože jste o něj požádali při restartu zařízení.",
+      "heading": "{device} je znovu online"
     }
   },
   "device_authorize": {

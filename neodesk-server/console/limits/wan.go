@@ -81,6 +81,7 @@ var wanMethods = map[string][]string{
 	"/api/nd/register-request":           {"POST"},
 	"/api/nd/register-status":            {"GET"},
 	"/api/device-password/answer":        {"POST"},
+	"/api/restart-notice":                {"POST"},
 	// The apps' device policy, recording rule and resource rules, with
 	// their device token; the server's API hands them to the console
 	"/api/nd/device-policy":          {"GET"},

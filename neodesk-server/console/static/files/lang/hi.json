@@ -1121,7 +1121,8 @@
       "empty_uses": "खाली छोड़ने पर {value} उपयोग होता है।",
       "preview_kind_security_alert_new_device": "सुरक्षा अलर्ट: नए उपकरण",
       "preview_kind_security_alert_join_request": "सुरक्षा अलर्ट: जुड़ने के अनुरोध",
-      "preview_kind_security_alert_failed_signin": "सुरक्षा अलर्ट: विफल साइन इन"
+      "preview_kind_security_alert_failed_signin": "सुरक्षा अलर्ट: विफल साइन इन",
+      "preview_kind_restart_back": "रीस्टार्ट किया गया डिवाइस वापस ऑनलाइन है"
     },
     "ui": {
       "search_placeholder": "सेटिंग्स खोजें…"
@@ -3636,7 +3637,13 @@
     "cmd_as_ctrl": "आम शॉर्टकट में Cmd को Ctrl के रूप में भेजें",
     "file_folder_refused": "रिमोट कंप्यूटर ने यह फ़ोल्डर नहीं खोला: {error}",
     "zip_too_large": "फ़ोल्डर एक ZIP संग्रह के लिए बहुत बड़ा है (अधिकतम {size})।",
-    "file_remote_to_remote_too_large": "एक रिमोट कंप्यूटर से दूसरे पर ट्रांसफ़र ब्राउज़र से होकर {size} तक की फ़ाइलें भेजता है।"
+    "file_remote_to_remote_too_large": "एक रिमोट कंप्यूटर से दूसरे पर ट्रांसफ़र ब्राउज़र से होकर {size} तक की फ़ाइलें भेजता है।",
+    "restart_notify_hint": "डिवाइस के वापस ऑनलाइन आने पर आपको सूचना मिलेगी।",
+    "restart_mail": "मुझे मेल भी भेजें",
+    "restart_back": "{device} वापस ऑनलाइन है।",
+    "restart_mail_no_address": "कोई मेल नहीं आएगा: आपके खाते में ईमेल पता नहीं है।",
+    "restart_mail_off": "कोई मेल नहीं आएगा: यह सर्वर मेल नहीं भेज सकता।",
+    "restart_notice_failed": "डिवाइस के वापस आने की सूचना सेट नहीं हो सकी।"
   },
   "branding": {
     "identity_desc": "कंसोल पर दिखाए गए एप्लिकेशन नाम और विवरण को कस्टमाइज़ करें",
@@ -7572,7 +7579,8 @@
     "loading": "सूचनाएं लोड हो रही हैं…",
     "load_failed": "सूचनाएं लोड नहीं हो सकीं।",
     "kind_ticket": "कंप्यूटर से नया टिकट",
-    "kind_ticket_reply": "कंप्यूटर से जवाब"
+    "kind_ticket_reply": "कंप्यूटर से जवाब",
+    "kind_restart_back": "आपके रीस्टार्ट के बाद वापस ऑनलाइन"
   },
   "accessibility": {
     "title": "पहुंच योग्यता",
@@ -9843,6 +9851,15 @@
       "period_range": "{from} से {to} तक",
       "button": "रिपोर्ट खोलें",
       "why": "आपको यह मेल इसलिए मिला क्योंकि {owner} ने इस रिपोर्ट के लिए शेड्यूल सेट किया है।"
+    },
+    "restart_back": {
+      "subject": "{device} वापस ऑनलाइन है",
+      "preheader": "आपने जो डिवाइस रीस्टार्ट किया था, वह फिर से जुड़ गया है।",
+      "lead": "आपने रिमोट सत्र से {device} को रीस्टार्ट किया था। वह फिर से सर्वर से जुड़ गया है।",
+      "label_restarted": "रीस्टार्ट किया गया",
+      "label_back": "वापस ऑनलाइन",
+      "why": "आपको यह मेल इसलिए मिला क्योंकि डिवाइस रीस्टार्ट करते समय आपने इसे माँगा था।",
+      "heading": "{device} वापस ऑनलाइन है"
     }
   },
   "device_authorize": {

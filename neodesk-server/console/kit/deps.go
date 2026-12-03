@@ -37,6 +37,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/remoterelay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/restart"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/restartnotices"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/servermgmt"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
@@ -219,6 +220,15 @@ type Deps struct {
 	// Emit queues an event for webhooks, notification channels and the
 	// other connectors. A nil service drops events.
 	Integrations *integrations.Service
+	// RestartNotices tells the person who restarted a device from a
+	// remote session when it is back online.
+	RestartNotices *restartnotices.Service
+	// ClientSession reads a sign-in token of the server's API, which a
+	// desktop app holds that signed in on the client API port in proxy
+	// mode: the account's name and role, ok false for a token that is not
+	// a live one. nil for a console without the server's API in its
+	// process.
+	ClientSession func(token string) (username, role string, ok bool)
 	// MailIntake reads mailboxes into tickets and mails the people who
 	// wrote in (package mailintake); nil for a console without it.
 	MailIntake *mailintake.Service

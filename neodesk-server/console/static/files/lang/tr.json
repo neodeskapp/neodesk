@@ -1121,7 +1121,8 @@
       "empty_uses": "Boş bırakılırsa {value} kullanılır.",
       "preview_kind_security_alert_new_device": "Güvenlik uyarısı: yeni cihazlar",
       "preview_kind_security_alert_join_request": "Güvenlik uyarısı: katılma istekleri",
-      "preview_kind_security_alert_failed_signin": "Güvenlik uyarısı: başarısız oturum açmalar"
+      "preview_kind_security_alert_failed_signin": "Güvenlik uyarısı: başarısız oturum açmalar",
+      "preview_kind_restart_back": "Yeniden başlatılan cihaz yeniden çevrimiçi"
     },
     "ui": {
       "search_placeholder": "Ayarlarda ara…"
@@ -3636,7 +3637,13 @@
     "cmd_as_ctrl": "Yaygın kısayollarda Cmd'yi Ctrl olarak gönder",
     "file_folder_refused": "Uzak bilgisayar bu klasörü açmadı: {error}",
     "zip_too_large": "Klasör tek bir ZIP arşivi için fazla büyük (en fazla {size}).",
-    "file_remote_to_remote_too_large": "Bir uzak bilgisayardan diğerine aktarım, tarayıcı üzerinden en fazla {size} boyutunda dosya geçirir."
+    "file_remote_to_remote_too_large": "Bir uzak bilgisayardan diğerine aktarım, tarayıcı üzerinden en fazla {size} boyutunda dosya geçirir.",
+    "restart_notify_hint": "Cihaz yeniden çevrimiçi olduğunda bildirim alırsınız.",
+    "restart_mail": "Bana e-posta da gönder",
+    "restart_back": "{device} yeniden çevrimiçi.",
+    "restart_mail_no_address": "E-posta gelmeyecek: hesabınızın e-posta adresi yok.",
+    "restart_mail_off": "E-posta gelmeyecek: bu sunucu e-posta gönderemiyor.",
+    "restart_notice_failed": "Cihaz geri geldiğinde gönderilecek bildirim ayarlanamadı."
   },
   "branding": {
     "identity_desc": "Konsolda gösterilen uygulama adını ve açıklamasını özelleştirin",
@@ -7572,7 +7579,8 @@
     "loading": "Bildirimler yükleniyor…",
     "load_failed": "Bildirimler yüklenemedi.",
     "kind_ticket": "Bir bilgisayardan yeni talep",
-    "kind_ticket_reply": "Bir bilgisayardan yanıt"
+    "kind_ticket_reply": "Bir bilgisayardan yanıt",
+    "kind_restart_back": "Yeniden başlatmanızın ardından yeniden çevrimiçi"
   },
   "accessibility": {
     "title": "Erişilebilirlik",
@@ -9843,6 +9851,15 @@
       "period_range": "{from} ile {to} arası",
       "button": "Raporu aç",
       "why": "Bu e-postayı, {owner} bu rapor için bir zamanlama kurduğu için alıyorsunuz."
+    },
+    "restart_back": {
+      "subject": "{device} yeniden çevrimiçi",
+      "preheader": "Yeniden başlattığınız cihaz yeniden bağlandı.",
+      "lead": "{device} cihazını uzak oturumdan yeniden başlattınız. Cihaz yeniden sunucuya bağlandı.",
+      "label_restarted": "Yeniden başlatıldı",
+      "label_back": "Yeniden çevrimiçi",
+      "why": "Bu e-postayı, cihazı yeniden başlatırken istediğiniz için alıyorsunuz.",
+      "heading": "{device} yeniden çevrimiçi"
     }
   },
   "device_authorize": {

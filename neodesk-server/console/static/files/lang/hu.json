@@ -1121,7 +1121,8 @@
       "empty_uses": "Üresen ezt használja: {value}.",
       "preview_kind_security_alert_new_device": "Biztonsági riasztás: új eszközök",
       "preview_kind_security_alert_join_request": "Biztonsági riasztás: csatlakozási kérelmek",
-      "preview_kind_security_alert_failed_signin": "Biztonsági riasztás: sikertelen bejelentkezések"
+      "preview_kind_security_alert_failed_signin": "Biztonsági riasztás: sikertelen bejelentkezések",
+      "preview_kind_restart_back": "Az újraindított eszköz újra online"
     },
     "ui": {
       "search_placeholder": "Keresés a beállításokban…"
@@ -3636,7 +3637,13 @@
     "cmd_as_ctrl": "A Cmd küldése Ctrl-ként a gyakori billentyűparancsoknál",
     "file_folder_refused": "A távoli számítógép nem nyitotta meg ezt a mappát: {error}",
     "zip_too_large": "A mappa túl nagy egy ZIP-archívumhoz (legfeljebb {size}).",
-    "file_remote_to_remote_too_large": "Az egyik távoli számítógépről a másikra történő átvitel legfeljebb {size} méretű fájlokat továbbít a böngészőn keresztül."
+    "file_remote_to_remote_too_large": "Az egyik távoli számítógépről a másikra történő átvitel legfeljebb {size} méretű fájlokat továbbít a böngészőn keresztül.",
+    "restart_notify_hint": "Értesítést kap, amikor az eszköz újra online lesz.",
+    "restart_mail": "Levelet is kérek",
+    "restart_back": "{device} újra online.",
+    "restart_mail_no_address": "Nem érkezik levél: a fiókjához nincs e-mail-cím megadva.",
+    "restart_mail_off": "Nem érkezik levél: ez a szerver nem tud levelet küldeni.",
+    "restart_notice_failed": "Az eszköz visszatéréséről szóló értesítést nem sikerült beállítani."
   },
   "branding": {
     "identity_desc": "Testreszabhatja a konzolon megjelenő alkalmazás nevét és leírását",
@@ -7572,7 +7579,8 @@
     "loading": "Értesítések betöltése…",
     "load_failed": "Az értesítéseket nem sikerült betölteni.",
     "kind_ticket": "Új jegy egy számítógépről",
-    "kind_ticket_reply": "Válasz egy számítógépről"
+    "kind_ticket_reply": "Válasz egy számítógépről",
+    "kind_restart_back": "Újra online az újraindítása után"
   },
   "accessibility": {
     "title": "Akadálymentesség",
@@ -9843,6 +9851,15 @@
       "period_range": "{from} – {to}",
       "button": "Jelentés megnyitása",
       "why": "Azért kapja ezt a levelet, mert {owner} ütemezést állított be ehhez a jelentéshez."
+    },
+    "restart_back": {
+      "subject": "{device} újra online",
+      "preheader": "Az újraindított eszköz ismét csatlakozik.",
+      "lead": "Távoli munkamenetből újraindította ezt az eszközt: {device}. Ismét csatlakozik a szerverhez.",
+      "label_restarted": "Újraindítva",
+      "label_back": "Újra online",
+      "why": "Azért kapja ezt a levelet, mert az eszköz újraindításakor kérte.",
+      "heading": "{device} újra online"
     }
   },
   "device_authorize": {

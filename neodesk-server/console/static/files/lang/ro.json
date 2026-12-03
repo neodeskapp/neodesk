@@ -1123,7 +1123,8 @@
       "empty_uses": "Gol înseamnă {value}.",
       "preview_kind_security_alert_new_device": "Alertă de securitate: dispozitive noi",
       "preview_kind_security_alert_join_request": "Alertă de securitate: cereri de alăturare",
-      "preview_kind_security_alert_failed_signin": "Alertă de securitate: autentificări eșuate"
+      "preview_kind_security_alert_failed_signin": "Alertă de securitate: autentificări eșuate",
+      "preview_kind_restart_back": "Dispozitivul repornit este din nou online"
     },
     "ui": {
       "search_placeholder": "Căutați în setări…"
@@ -3659,7 +3660,13 @@
     "cmd_as_ctrl": "Trimite Cmd ca Ctrl la comenzile rapide obișnuite",
     "file_folder_refused": "Computerul la distanță nu a deschis acest dosar: {error}",
     "zip_too_large": "Folderul este prea mare pentru o singură arhivă ZIP (cel mult {size}).",
-    "file_remote_to_remote_too_large": "Un transfer de la un computer la distanță la altul trece prin browser fișiere de până la {size}."
+    "file_remote_to_remote_too_large": "Un transfer de la un computer la distanță la altul trece prin browser fișiere de până la {size}.",
+    "restart_notify_hint": "Primiți o notificare când dispozitivul este din nou online.",
+    "restart_mail": "Trimiteți-mi și un e-mail",
+    "restart_back": "{device} este din nou online.",
+    "restart_mail_no_address": "Nu va sosi niciun e-mail: contul dvs. nu are adresă de e-mail.",
+    "restart_mail_off": "Nu va sosi niciun e-mail: acest server nu poate trimite e-mailuri.",
+    "restart_notice_failed": "Notificarea despre revenirea dispozitivului nu a putut fi pregătită."
   },
   "branding": {
     "identity_desc": "Personalizați numele și descrierea aplicației afișate pe consolă",
@@ -7620,7 +7627,8 @@
     "loading": "Se încarcă notificările…",
     "load_failed": "Notificările nu au putut fi încărcate.",
     "kind_ticket": "Tichet nou de pe un calculator",
-    "kind_ticket_reply": "Răspuns de pe un calculator"
+    "kind_ticket_reply": "Răspuns de pe un calculator",
+    "kind_restart_back": "Din nou online după repornirea dvs."
   },
   "accessibility": {
     "title": "Accesibilitate",
@@ -9894,6 +9902,15 @@
       "period_range": "{from} - {to}",
       "button": "Deschideți raportul",
       "why": "Primiți acest e-mail pentru că {owner} a creat o programare pentru acest raport."
+    },
+    "restart_back": {
+      "subject": "{device} este din nou online",
+      "preheader": "Dispozitivul pe care l-ați repornit este din nou conectat.",
+      "lead": "Ați repornit {device} dintr-o sesiune la distanță. Este din nou conectat la server.",
+      "label_restarted": "Repornit",
+      "label_back": "Din nou online",
+      "why": "Primiți acest e-mail pentru că l-ați cerut când ați repornit dispozitivul.",
+      "heading": "{device} este din nou online"
     }
   },
   "device_authorize": {

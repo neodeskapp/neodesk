@@ -1115,7 +1115,8 @@
       "empty_uses": "Vuoto: si usa {value}.",
       "preview_kind_security_alert_new_device": "Avviso di sicurezza: nuovi dispositivi",
       "preview_kind_security_alert_join_request": "Avviso di sicurezza: richieste di adesione",
-      "preview_kind_security_alert_failed_signin": "Avviso di sicurezza: accessi non riusciti"
+      "preview_kind_security_alert_failed_signin": "Avviso di sicurezza: accessi non riusciti",
+      "preview_kind_restart_back": "Il dispositivo riavviato è di nuovo online"
     },
     "ui": {
       "search_placeholder": "Cerca nelle impostazioni…"
@@ -3630,7 +3631,13 @@
     "cmd_as_ctrl": "Invia Cmd come Ctrl per le scorciatoie comuni",
     "file_folder_refused": "Il computer remoto non ha aperto questa cartella: {error}",
     "zip_too_large": "La cartella è troppo grande per un archivio ZIP (al massimo {size}).",
-    "file_remote_to_remote_too_large": "Un trasferimento da un computer remoto a un altro passa attraverso il browser file fino a {size}."
+    "file_remote_to_remote_too_large": "Un trasferimento da un computer remoto a un altro passa attraverso il browser file fino a {size}.",
+    "restart_notify_hint": "Ricevi una notifica quando il dispositivo è di nuovo online.",
+    "restart_mail": "Inviami anche una email",
+    "restart_back": "{device} è di nuovo online.",
+    "restart_mail_no_address": "Non arriverà nessuna email: il tuo account non ha un indirizzo email.",
+    "restart_mail_off": "Non arriverà nessuna email: questo server non può inviare email.",
+    "restart_notice_failed": "Non è stato possibile preparare la notifica del ritorno del dispositivo."
   },
   "branding": {
     "identity_desc": "Personalizza il nome e la descrizione dell'applicazione mostrati nella console",
@@ -7566,7 +7573,8 @@
     "loading": "Caricamento delle notifiche…",
     "load_failed": "Impossibile caricare le notifiche.",
     "kind_ticket": "Nuovo ticket da un computer",
-    "kind_ticket_reply": "Risposta da un computer"
+    "kind_ticket_reply": "Risposta da un computer",
+    "kind_restart_back": "Di nuovo online dopo il tuo riavvio"
   },
   "accessibility": {
     "title": "Accessibilità",
@@ -9837,6 +9845,15 @@
       "period_range": "dal {from} al {to}",
       "button": "Apri il report",
       "why": "Ricevi questa email perché {owner} ha impostato una pianificazione per questo report."
+    },
+    "restart_back": {
+      "subject": "{device} è di nuovo online",
+      "preheader": "Il dispositivo che hai riavviato è di nuovo connesso.",
+      "lead": "Hai riavviato {device} da una sessione remota. È di nuovo connesso al server.",
+      "label_restarted": "Riavviato",
+      "label_back": "Di nuovo online",
+      "why": "Ricevi questa email perché l'hai chiesta quando hai riavviato il dispositivo.",
+      "heading": "{device} è di nuovo online"
     }
   },
   "device_authorize": {

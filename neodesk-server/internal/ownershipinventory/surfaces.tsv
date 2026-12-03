@@ -24,6 +24,8 @@ cache	console-login:decide:{request}	api/console_device_login	tenant-cache
 cache	console-login:req:{request}	api/console_device_login	tenant-cache
 cache	nonce:enroll:{nonce}	api/shared_kv	tenant-cache
 cache	nonce:mgmt:{nonce}	api/shared_kv	tenant-cache
+cache	restart-notice:back:{user}	console/restartnotices	tenant-cache
+cache	restart-notice:watch:{device}	console/restartnotices	tenant-cache
 cache	tfa:{challenge}	api/client_api_handlers	tenant-cache
 client-http	ALL /api/currentUser	console/routes/rustdeskapi/routes.go	identity
 client-http	ALL /api/peers/list	console/routes/rustdeskapi/routes.go	device
@@ -78,6 +80,7 @@ client-http	POST /api/heartbeat	console/routes/rustdeskapi/routes.go	device
 client-http	POST /api/login	console/routes/rustdeskapi/routes.go	identity
 client-http	POST /api/logout	console/routes/rustdeskapi/routes.go	identity
 client-http	POST /api/nd/register-request	console/routes/registration/routes.go	credential
+client-http	POST /api/restart-notice	console/routes/restartnotice/routes.go	device
 client-http	POST /api/strategies	console/routes/rustdeskapi/routes.go	tenant-resource
 client-http	POST /api/strategies/assign	console/routes/rustdeskapi/routes.go	tenant-resource
 client-http	POST /api/sysinfo	console/routes/rustdeskapi/routes.go	device
@@ -169,6 +172,7 @@ console-early	POST /api/nd/register	console/routes/ndapi/routes.go	tenant-resour
 console-early	POST /api/nd/remote-agent-token	console/routes/remote/routes.go	transport
 console-early	POST /api/onboard/join	console/routes/onboard/routes.go	credential
 console-early	POST /api/record	console/routes/recordings/routes.go	tenant-resource
+console-early	POST /api/restart-notice	console/routes/restartnotice/routes.go	device
 console-early	POST /api/strategies	console/routes/rustdeskapi/routes.go	tenant-resource
 console-early	POST /api/strategies/assign	console/routes/rustdeskapi/routes.go	tenant-resource
 console-early	POST /api/support/redeem	console/routes/onboard/routes.go	tenant-resource
@@ -885,6 +889,7 @@ console-http	POST /api/devices/{id}/input/mouse	console/routes/devices/routes.go
 console-http	POST /api/devices/{id}/input/text	console/routes/devices/routes.go	device
 console-http	POST /api/devices/{id}/password/reveal	console/routes/devices/routes.go	device
 console-http	POST /api/devices/{id}/rename	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/restart-notice	console/routes/restartnotice/routes.go	device
 console-http	POST /api/devices/{id}/restore	console/routes/devices/routes.go	device
 console-http	POST /api/devices/{id}/screenshot	console/routes/devices/routes.go	device
 console-http	POST /api/devices/{id}/signin/use	console/routes/devices/routes.go	device
@@ -1724,6 +1729,7 @@ job	online status sync	console/server	tenant-job
 job	password sign-in notice	console/routes/settings/routes	platform-job
 job	recordings sweep	console/routes/recordings/routes	tenant-job
 job	report schedules	console/routes/reports/routes	tenant-job
+job	restart notices	console/server	tenant-job
 job	scheduled backups	console/routes/settingsbackup/routes	platform-job
 job	security alerts	console/server	tenant-job
 job	server attestation runs	console/routes/serverattestation/routes	platform-job

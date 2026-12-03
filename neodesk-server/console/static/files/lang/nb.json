@@ -1121,7 +1121,8 @@
       "empty_uses": "Tomt bruker {value}.",
       "preview_kind_security_alert_new_device": "Sikkerhetsvarsel: nye enheter",
       "preview_kind_security_alert_join_request": "Sikkerhetsvarsel: forespørsler om å bli med",
-      "preview_kind_security_alert_failed_signin": "Sikkerhetsvarsel: mislykkede pålogginger"
+      "preview_kind_security_alert_failed_signin": "Sikkerhetsvarsel: mislykkede pålogginger",
+      "preview_kind_restart_back": "Omstartet enhet er på nett igjen"
     },
     "ui": {
       "search_placeholder": "Søk i innstillinger…"
@@ -3636,7 +3637,13 @@
     "cmd_as_ctrl": "Send Cmd som Ctrl for vanlige snarveier",
     "file_folder_refused": "Den eksterne datamaskinen åpnet ikke denne mappen: {error}",
     "zip_too_large": "Mappen er for stor for ett ZIP-arkiv (høyst {size}).",
-    "file_remote_to_remote_too_large": "En overføring fra én ekstern datamaskin til en annen sender filer opptil {size} gjennom nettleseren."
+    "file_remote_to_remote_too_large": "En overføring fra én ekstern datamaskin til en annen sender filer opptil {size} gjennom nettleseren.",
+    "restart_notify_hint": "Du får et varsel når enheten er på nett igjen.",
+    "restart_mail": "Send meg også en e-post",
+    "restart_back": "{device} er på nett igjen.",
+    "restart_mail_no_address": "Det kommer ingen e-post: kontoen din har ingen e-postadresse.",
+    "restart_mail_off": "Det kommer ingen e-post: denne serveren kan ikke sende e-post.",
+    "restart_notice_failed": "Varselet om at enheten er tilbake, kunne ikke settes opp."
   },
   "branding": {
     "identity_desc": "Tilpass applikasjonsnavnet og beskrivelsen som vises på konsollen",
@@ -7572,7 +7579,8 @@
     "loading": "Laster inn varsler…",
     "load_failed": "Kunne ikke laste inn varsler.",
     "kind_ticket": "Ny sak fra en datamaskin",
-    "kind_ticket_reply": "Svar fra en datamaskin"
+    "kind_ticket_reply": "Svar fra en datamaskin",
+    "kind_restart_back": "På nett igjen etter omstarten din"
   },
   "accessibility": {
     "title": "Tilgjengelighet",
@@ -9843,6 +9851,15 @@
       "period_range": "{from} til {to}",
       "button": "Åpne rapporten",
       "why": "Du får denne e-posten fordi {owner} har satt opp en tidsplan for denne rapporten."
+    },
+    "restart_back": {
+      "subject": "{device} er på nett igjen",
+      "preheader": "Enheten du startet på nytt, er tilkoblet igjen.",
+      "lead": "Du startet {device} på nytt fra en fjernøkt. Den er tilkoblet serveren igjen.",
+      "label_restarted": "Startet på nytt",
+      "label_back": "På nett igjen",
+      "why": "Du får denne e-posten fordi du ba om den da du startet enheten på nytt.",
+      "heading": "{device} er på nett igjen"
     }
   },
   "device_authorize": {

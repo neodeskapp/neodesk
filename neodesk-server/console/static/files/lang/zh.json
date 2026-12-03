@@ -1115,7 +1115,8 @@
       "empty_uses": "留空则使用 {value}。",
       "preview_kind_security_alert_new_device": "安全警报：新设备",
       "preview_kind_security_alert_join_request": "安全警报：加入请求",
-      "preview_kind_security_alert_failed_signin": "安全警报：登录失败"
+      "preview_kind_security_alert_failed_signin": "安全警报：登录失败",
+      "preview_kind_restart_back": "重启的设备已重新上线"
     },
     "ui": {
       "search_placeholder": "搜索设置…"
@@ -3630,7 +3631,13 @@
     "cmd_as_ctrl": "常用快捷键中将 Cmd 作为 Ctrl 发送",
     "file_folder_refused": "远程计算机未打开此文件夹：{error}",
     "zip_too_large": "文件夹太大，无法放入一个 ZIP 压缩包（最多 {size}）。",
-    "file_remote_to_remote_too_large": "在两台远程计算机之间传输时，通过浏览器传递的文件最大为 {size}。"
+    "file_remote_to_remote_too_large": "在两台远程计算机之间传输时，通过浏览器传递的文件最大为 {size}。",
+    "restart_notify_hint": "设备重新上线时，您会收到通知。",
+    "restart_mail": "同时给我发邮件",
+    "restart_back": "{device} 已重新上线。",
+    "restart_mail_no_address": "不会发送邮件：您的帐户没有电子邮件地址。",
+    "restart_mail_off": "不会发送邮件：此服务器无法发送邮件。",
+    "restart_notice_failed": "无法设置设备恢复时的通知。"
   },
   "branding": {
     "identity_desc": "自定义控制台中显示的应用名称和描述",
@@ -5083,7 +5090,8 @@
     "loading": "正在加载通知…",
     "load_failed": "无法加载通知。",
     "kind_ticket": "来自电脑的新工单",
-    "kind_ticket_reply": "来自电脑的回复"
+    "kind_ticket_reply": "来自电脑的回复",
+    "kind_restart_back": "您重启后已重新上线"
   },
   "desktop": {
     "wp_images": "图片",
@@ -9837,6 +9845,15 @@
       "period_range": "{from} 至 {to}",
       "button": "打开报表",
       "why": "您收到这封邮件，是因为 {owner} 为此报表设置了发送计划。"
+    },
+    "restart_back": {
+      "subject": "{device} 已重新上线",
+      "preheader": "您重启的设备已再次连接。",
+      "lead": "您从远程会话重启了 {device}。设备已再次连接到服务器。",
+      "label_restarted": "重启时间",
+      "label_back": "重新上线时间",
+      "why": "您收到这封邮件，是因为您在重启设备时要求发送。",
+      "heading": "{device} 已重新上线"
     }
   },
   "device_authorize": {
