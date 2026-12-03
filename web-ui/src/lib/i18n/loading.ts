@@ -37,17 +37,17 @@ export const LOADING_CONSOLE: Readonly<Record<string, string>> = {
 /** The text in the saved language, else the first of the browser's languages the console has, else English */
 export function loadingConsoleText(saved: string | null, browser: readonly string[]): string {
 	for (const tag of [saved ?? '', ...browser]) {
-		const code = shippedCode(tag);
-		if (code) return LOADING_CONSOLE[code]!;
+		const text = textFor(tag);
+		if (text) return text;
 	}
-	return LOADING_CONSOLE.en!;
+	return LOADING_CONSOLE.en ?? 'Loading the console';
 }
 
-/** The shipped language of a language tag: zh-TW for traditional Chinese, else the tag or its first part */
-function shippedCode(tag: string): string | null {
+/** The text of a language tag: zh-TW for traditional Chinese, else the tag or its first part */
+function textFor(tag: string): string | null {
 	const t = tag.trim().toLowerCase().replace('_', '-');
 	if (!t) return null;
-	if (/^zh-(tw|hk|mo|hant)/.test(t)) return 'zh-TW';
-	for (const code of [t, t.split('-')[0]!]) if (Object.hasOwn(LOADING_CONSOLE, code)) return code;
+	const codes = /^zh-(tw|hk|mo|hant)/.test(t) ? ['zh-TW'] : [t, t.split('-')[0] ?? t];
+	for (const code of codes) if (Object.hasOwn(LOADING_CONSOLE, code)) return LOADING_CONSOLE[code] ?? null;
 	return null;
 }
