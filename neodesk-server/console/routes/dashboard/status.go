@@ -23,10 +23,10 @@ type service struct {
 type statusData struct {
 	Backend string `json:"backend"`
 	// Uptime is the console's own, in whole seconds.
-	Uptime int64   `json:"uptime"`
-	Hbbs   service `json:"hbbs"`
-	Hbbr   service `json:"hbbr"`
-	Signal service `json:"signal"`
+	UptimeSeconds int64   `json:"uptime_seconds"`
+	Hbbs          service `json:"hbbs"`
+	Hbbr          service `json:"hbbr"`
+	Signal        service `json:"signal"`
 
 	APIPort       int `json:"api_port"`
 	SignalPort    int `json:"signal_port"`
@@ -78,7 +78,7 @@ func (h *handlers) serverStatus(w http.ResponseWriter, r *http.Request) {
 
 	kit.OK(w, r, statusData{
 		Backend:       "neodesk",
-		Uptime:        int64(h.now().Sub(h.started) / time.Second),
+		UptimeSeconds: int64(h.now().Sub(h.started) / time.Second),
 		Hbbs:          api,
 		Hbbr:          relay,
 		Signal:        signal,

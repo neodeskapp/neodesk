@@ -5944,7 +5944,6 @@
     "encoded": "인코딩됨",
     "no_processes": "서버가 프로세스 목록을 반환하지 않았습니다.",
     "cpu_percent": "CPU %",
-    "memory_mb": "메모리(MB)",
     "no_disks": "서버가 드라이브를 반환하지 않았습니다.",
     "mount": "드라이브",
     "used": "사용됨",
@@ -5956,7 +5955,8 @@
     "container": "컨테이너",
     "ports": "포트",
     "no_log_lines": "로그 줄을 찾을 수 없습니다. 서버에 이 도구가 읽을 수 있는 로그 파일이 없습니다.",
-    "log_title": "{source}, 최근 {count}줄"
+    "log_title": "{source}, 최근 {count}줄",
+    "memory": "메모리"
   },
   "policies": {
     "select_org": "조직",

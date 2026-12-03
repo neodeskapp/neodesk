@@ -5,7 +5,6 @@ import (
 	"math"
 	"net/http"
 	"os"
-	"regexp"
 	"runtime"
 	"strconv"
 	"unicode/utf8"
@@ -47,8 +46,8 @@ func (h *handlers) info(w http.ResponseWriter, r *http.Request) {
 }
 
 // serverFromHealth reads the API server's health: running when its status
-// is "running", the uptime from its Go duration, the version when it has
-// a truthy one.
+// is "running", its uptime_seconds in whole seconds, the version when it
+// has a truthy one.
 func serverFromHealth(health *goapi.Object) *serverStatus {
 	s := &serverStatus{UptimeSeconds: nil, Version: nil}
 	if health == nil {
@@ -56,62 +55,13 @@ func serverFromHealth(health *goapi.Object) *serverStatus {
 	}
 	status, _ := health.Get("status").(string)
 	s.Running = status == "running"
-	if uptime, ok := health.Get("uptime").(string); ok {
-		s.UptimeSeconds = goDurationSeconds(uptime)
+	if seconds, ok := health.Get("uptime_seconds").(float64); ok {
+		s.UptimeSeconds = servermgmt.Num(math.Floor(seconds))
 	}
 	if v := health.Get("version"); goapi.Truthy(v) {
 		s.Version = v
 	}
 	return s
-}
-
-// durationPart is one number and unit of a Go duration ("26h3m4.5s").
-var durationPart = regexp.MustCompile(`([0-9.]+)(ms|µs|us|ns|h|m|s)`)
-
-var durationUnits = map[string]float64{"h": 3600, "m": 60, "s": 1, "ms": 0.001, "µs": 0.000001, "us": 0.000001, "ns": 1e-9}
-
-// goDurationSeconds turns a Go duration into whole seconds: the parts
-// found anywhere in the text added up and rounded down. nil when the text
-// is empty or has no part; a part like ".." makes the result null in JSON
-// (NaN), as it did.
-func goDurationSeconds(text string) any {
-	if text == "" {
-		return nil
-	}
-	matches := durationPart.FindAllStringSubmatch(text, -1)
-	if matches == nil {
-		return nil
-	}
-	total := 0.0
-	for _, m := range matches {
-		total += parseFloatJS(m[1]) * durationUnits[m[2]]
-	}
-	return servermgmt.Num(math.Floor(total))
-}
-
-// parseFloatJS is parseFloat for digits and dots: the longest start that
-// is a number, NaN when there is none.
-func parseFloatJS(text string) float64 {
-	end, dot, digits := 0, false, false
-	for end < len(text) {
-		c := text[end]
-		if c == '.' && !dot {
-			dot = true
-		} else if c >= '0' && c <= '9' {
-			digits = true
-		} else {
-			break
-		}
-		end++
-	}
-	if !digits {
-		return math.NaN()
-	}
-	f, err := strconv.ParseFloat(text[:end], 64)
-	if err != nil && !errors.Is(err, strconv.ErrRange) {
-		return math.NaN()
-	}
-	return f
 }
 
 func (h *handlers) resources(w http.ResponseWriter, r *http.Request) {

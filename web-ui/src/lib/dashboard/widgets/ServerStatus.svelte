@@ -45,7 +45,7 @@
 		<dt>{t('dashboard.web_console')}</dt>
 		<dd><Status tone="good" label={t('status.running')} /></dd>
 		<dt>{t('dashboard.server_uptime')}</dt>
-		<dd class="num">{data.status?.uptime ? formatDuration(data.status.uptime) : '–'}</dd>
+		<dd class="num">{data.status?.uptime_seconds ? formatDuration(data.status.uptime_seconds) : '–'}</dd>
 	</dl>
 	<Disclosure title={t('dashboard.ports_title')} level={3}>
 		<dl class="facts">

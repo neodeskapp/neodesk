@@ -5950,7 +5950,6 @@
     "encoded": "Koodattu",
     "no_processes": "Palvelin ei palauttanut prosessiluetteloa.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Muisti (MB)",
     "no_disks": "Palvelin ei palauttanut yhtään asemaa.",
     "mount": "Asema",
     "used": "Käytetty",
@@ -5962,7 +5961,8 @@
     "container": "Kontti",
     "ports": "Portit",
     "no_log_lines": "Lokirivejä ei löytynyt. Palvelimella ei ole lokitiedostoa, jota tämä työkalu voisi lukea.",
-    "log_title": "{source}, viimeiset {count} riviä"
+    "log_title": "{source}, viimeiset {count} riviä",
+    "memory": "Muisti"
   },
   "policies": {
     "select_org": "Organisaatio",

@@ -5950,7 +5950,6 @@
     "encoded": "Kódolva",
     "no_processes": "A kiszolgáló nem adott vissza folyamatlistát.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Memória (MB)",
     "no_disks": "A kiszolgáló nem adott vissza meghajtót.",
     "mount": "Meghajtó",
     "used": "Foglalt",
@@ -5962,7 +5961,8 @@
     "container": "Konténer",
     "ports": "Portok",
     "no_log_lines": "Nem található naplósor. A kiszolgálón nincs olyan naplófájl, amelyet ez az eszköz el tud olvasni.",
-    "log_title": "{source}, utolsó {count} sor"
+    "log_title": "{source}, utolsó {count} sor",
+    "memory": "Memória"
   },
   "policies": {
     "select_org": "Szervezet",

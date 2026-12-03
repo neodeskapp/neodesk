@@ -180,8 +180,8 @@ func (f *internalFixture) inProcess(method, path, body string, id *Identity) ans
 // volatileKeys are the fields whose values change from one call to the
 // next: clocks and counters of the runtime.
 var volatileKeys = map[string]bool{
-	"uptime": true, "uptime_seconds": true, "goroutines": true,
-	"memory_alloc_mb": true, "memory_sys_mb": true,
+	"uptime_seconds": true, "goroutines": true,
+	"memory_alloc_bytes": true, "memory_sys_bytes": true,
 }
 
 // maskVolatile hides the masked fields and sorts the permission lists,

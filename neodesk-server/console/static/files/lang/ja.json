@@ -5944,7 +5944,6 @@
     "encoded": "エンコード結果",
     "no_processes": "サーバーからプロセス一覧が返されませんでした。",
     "cpu_percent": "CPU %",
-    "memory_mb": "メモリ (MB)",
     "no_disks": "サーバーからドライブ情報が返されませんでした。",
     "mount": "ドライブ",
     "used": "使用済み",
@@ -5956,7 +5955,8 @@
     "container": "コンテナー",
     "ports": "ポート",
     "no_log_lines": "ログの行が見つかりません。このツールで読み取れるログファイルがサーバーにありません。",
-    "log_title": "{source}、最新 {count} 行"
+    "log_title": "{source}、最新 {count} 行",
+    "memory": "メモリ"
   },
   "policies": {
     "select_org": "組織",

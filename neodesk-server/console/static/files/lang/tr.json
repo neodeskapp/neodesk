@@ -5950,7 +5950,6 @@
     "encoded": "Kodlanmış",
     "no_processes": "Sunucu bir işlem listesi döndürmedi.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Bellek (MB)",
     "no_disks": "Sunucu hiçbir sürücü döndürmedi.",
     "mount": "Sürücü",
     "used": "Kullanılan",
@@ -5962,7 +5961,8 @@
     "container": "Kapsayıcı",
     "ports": "Portlar",
     "no_log_lines": "Günlük satırı bulunamadı. Sunucuda bu aracın okuyabileceği bir günlük dosyası yok.",
-    "log_title": "{source}, son {count} satır"
+    "log_title": "{source}, son {count} satır",
+    "memory": "Bellek"
   },
   "policies": {
     "select_org": "Organizasyon",

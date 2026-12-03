@@ -33,11 +33,11 @@ type appInfo struct {
 }
 
 type processInfo struct {
-	Hostname    string `json:"hostname"`
-	Platform    string `json:"platform"`
-	Arch        string `json:"arch"`
-	Uptime      int64  `json:"uptime"`
-	MemoryUsage uint64 `json:"memoryUsage"`
+	Hostname      string `json:"hostname"`
+	Platform      string `json:"platform"`
+	Arch          string `json:"arch"`
+	UptimeSeconds int64  `json:"uptimeSeconds"`
+	HeapUsedBytes uint64 `json:"heapUsedBytes"`
 }
 
 type pathsInfo struct {
@@ -88,7 +88,7 @@ func (g *general) info(w http.ResponseWriter, r *http.Request) {
 		App: appInfo{Name: "NeoDesk Console", Version: g.version, NodeVersion: runtime.Version(), Env: cfg.NodeEnv},
 		Server: processInfo{
 			Hostname: hostname(), Platform: nodePlatform(), Arch: nodeArch(),
-			Uptime: int64(time.Since(g.started) / time.Second), MemoryUsage: heapUsed(),
+			UptimeSeconds: int64(time.Since(g.started) / time.Second), HeapUsedBytes: heapUsed(),
 		},
 		GoServer: health,
 		Backend:  g.d.Backend.GetActiveBackend(),

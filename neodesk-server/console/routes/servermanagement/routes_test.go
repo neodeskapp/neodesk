@@ -80,7 +80,7 @@ func newSite(t *testing.T, db *store.DB) *site {
 	run := &fakeRun{}
 	health := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"uptime":"1h2m3s","version":"3.5.264"}`))
+		_, _ = w.Write([]byte(`{"uptime_seconds":3723.5,"version":"3.5.264"}`))
 	})
 	api := goapi.New(health)
 	d := &kit.Deps{
@@ -509,6 +509,17 @@ func TestNodeHealthVectors(t *testing.T) {
 		}
 		var health *goapi.Object
 		if o, ok := v.Health.(map[string]any); ok {
+			// The API server answers its uptime as uptime_seconds now, where
+			// Node read a Go duration: the vector's uptime becomes the
+			// seconds Node made of it
+			if _, isText := o["uptime"].(string); isText {
+				delete(o, "uptime")
+				if server, ok := v.Server.(map[string]any); ok {
+					if seconds, ok := server["uptimeSeconds"].(float64); ok {
+						o["uptime_seconds"] = seconds
+					}
+				}
+			}
 			b, _ := json.Marshal(o)
 			health = &goapi.Object{}
 			if err := json.Unmarshal(b, health); err != nil {

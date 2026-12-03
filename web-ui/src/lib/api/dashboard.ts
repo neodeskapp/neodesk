@@ -93,7 +93,7 @@ const Seconds = v.optional(
 );
 
 export const ServerStatus = v.looseObject({
-	uptime: Seconds,
+	uptime_seconds: Seconds,
 	hbbs: Part,
 	hbbr: Part,
 	api_port: Port,

@@ -5944,7 +5944,6 @@
     "encoded": "Codificado",
     "no_processes": "El servidor no devolvió una lista de procesos.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Memoria (MB)",
     "no_disks": "El servidor no devolvió ninguna unidad.",
     "mount": "Unidad",
     "used": "Usado",
@@ -5956,7 +5955,8 @@
     "container": "Contenedor",
     "ports": "Puertos",
     "no_log_lines": "No se encontraron líneas de registro. El servidor no tiene ningún archivo de registro que esta herramienta pueda leer.",
-    "log_title": "{source}, últimas {count} líneas"
+    "log_title": "{source}, últimas {count} líneas",
+    "memory": "Memoria"
   },
   "policies": {
     "select_org": "Organización",

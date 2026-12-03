@@ -6359,7 +6359,6 @@
         "encoded": "Encoded",
         "no_processes": "The server did not return a process list.",
         "cpu_percent": "CPU %",
-        "memory_mb": "Memory (MB)",
         "no_disks": "The server did not return any drives.",
         "mount": "Drive",
         "used": "Used",
@@ -6371,7 +6370,8 @@
         "container": "Container",
         "ports": "Ports",
         "no_log_lines": "No log lines found. The server has no log file this tool can read.",
-        "log_title": "{source}, last {count} lines"
+        "log_title": "{source}, last {count} lines",
+        "memory": "Memory"
     },
     "policies": {
         "select_org": "Organization",

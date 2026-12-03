@@ -707,8 +707,8 @@ func TestServerStatsWithBandwidthAndBlocklist(t *testing.T) {
 	if body["peers_online_live"].(float64) != 1 {
 		t.Errorf("peers_online_live: %v", body["peers_online_live"])
 	}
-	if _, ok := body["bandwidth_bytes_transferred"]; !ok {
-		t.Error("bandwidth_bytes_transferred should be present")
+	if _, ok := body["bandwidth_transferred_bytes"]; !ok {
+		t.Error("bandwidth_transferred_bytes should be present")
 	}
 	if _, ok := body["total_registrations"]; !ok {
 		t.Error("total_registrations should be present")

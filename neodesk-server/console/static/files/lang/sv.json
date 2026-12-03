@@ -5950,7 +5950,6 @@
     "encoded": "Kodat",
     "no_processes": "Servern returnerade ingen processlista.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Minne (MB)",
     "no_disks": "Servern returnerade inga enheter.",
     "mount": "Enhet",
     "used": "Använt",
@@ -5962,7 +5961,8 @@
     "container": "Container",
     "ports": "Portar",
     "no_log_lines": "Inga loggrader hittades. Servern har ingen loggfil som det här verktyget kan läsa.",
-    "log_title": "{source}, senaste {count} raderna"
+    "log_title": "{source}, senaste {count} raderna",
+    "memory": "Minne"
   },
   "policies": {
     "select_org": "Organisation",

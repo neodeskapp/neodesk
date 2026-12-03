@@ -1147,7 +1147,7 @@ func (s *Server) handleHealthDetail(w http.ResponseWriter, r *http.Request) {
 		"version":      s.version,
 		"peers_total":  total,
 		"peers_online": online,
-		"uptime":       time.Since(startTime).String(),
+		"uptime_seconds": int(time.Since(startTime).Seconds()),
 		"tls":          s.cfg.TLSCertFile != "" && s.cfg.TLSKeyFile != "",
 	}
 	if s.peers != nil {
@@ -1213,12 +1213,11 @@ func (s *Server) handleServerStats(w http.ResponseWriter, r *http.Request) {
 		"os":              runtime.GOOS,
 		"arch":            runtime.GOARCH,
 		"goroutines":      runtime.NumGoroutine(),
-		"memory_alloc_mb": float64(memStats.Alloc) / 1024 / 1024,
-		"memory_sys_mb":   float64(memStats.Sys) / 1024 / 1024,
+		"memory_alloc_bytes": memStats.Alloc,
+		"memory_sys_bytes":   memStats.Sys,
 		"peers_total":     total,
 		"peers_online":    online,
 		"peers_in_memory": s.peers.Count(),
-		"uptime":          time.Since(startTime).String(),
 		"uptime_seconds":  int(time.Since(startTime).Seconds()),
 		// Enhanced status stats from peer map
 		"peers_online_live": peerStats.Online,
@@ -1234,20 +1233,20 @@ func (s *Server) handleServerStats(w http.ResponseWriter, r *http.Request) {
 			return peerStats.Banned
 		}(),
 		"peers_disabled":      peerStats.Disabled,
-		"avg_uptime_secs":     peerStats.AvgUptimeSecs,
-		"avg_beat_age_secs":   peerStats.AvgBeatAge,
+		"avg_uptime_seconds":   peerStats.AvgUptimeSeconds,
+		"avg_beat_age_seconds": peerStats.AvgBeatAgeSeconds,
 		"total_registrations": s.peers.TotalRegistrations(),
 		"total_expired":       s.peers.TotalExpired(),
 	}
 
 	if s.relay != nil {
 		stats["relay_active_sessions"] = s.relay.ActiveSessions.Load()
-		stats["relay_total_relayed"] = s.relay.TotalRelayed.Load()
+		stats["relay_relayed_sessions"] = s.relay.TotalRelayed.Load()
 	}
 
 	if s.bwLimiter != nil {
 		bwStats := s.bwLimiter.Stats()
-		stats["bandwidth_bytes_transferred"] = bwStats.TotalBytesTransferred
+		stats["bandwidth_transferred_bytes"] = bwStats.TotalBytesTransferred
 		stats["bandwidth_active_sessions"] = bwStats.ActiveSessions
 		stats["bandwidth_throttle_hits"] = bwStats.ThrottleHits
 	}

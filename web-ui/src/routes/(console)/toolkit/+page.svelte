@@ -306,7 +306,7 @@
 	const procColumns = $derived<Column<Proc>[]>([
 		{ id: 'name', label: t('toolkit.process_name'), cell: procNameCell },
 		{ id: 'cpu', label: t('toolkit.cpu_percent'), cell: procCpuCell, align: 'num' },
-		{ id: 'mem', label: t('toolkit.memory_mb'), cell: procMemCell, align: 'num' }
+		{ id: 'mem', label: t('toolkit.memory'), cell: procMemCell, align: 'num' }
 	]);
 	const diskColumns = $derived<Column<Disk>[]>([
 		{ id: 'mount', label: t('toolkit.mount'), cell: diskMountCell },
@@ -336,16 +336,16 @@
 {#snippet dnsTypeCell(r: { type: string })}{r.type}{/snippet}
 {#snippet dnsValueCell(r: { value: string })}<span class="mono wrap">{r.value}</span>{/snippet}
 {#snippet procNameCell(p: Proc)}<span class="mono wrap">{p.name || p.command || ''}</span>{/snippet}
-{#snippet procCpuCell(p: Proc)}{formatNumber(Number(p.cpu) || 0, { maximumFractionDigits: 1 })}{/snippet}
-{#snippet procMemCell(p: Proc)}{formatNumber(Number(p.mem) || 0, { maximumFractionDigits: 0 })}{/snippet}
+{#snippet procCpuCell(p: Proc)}{#if p.cpu_percent === null || p.cpu_percent === undefined}–{:else}{formatNumber(Number(p.cpu_percent) || 0, { maximumFractionDigits: 1 })}{/if}{/snippet}
+{#snippet procMemCell(p: Proc)}{formatBytes(Number(p.memory_bytes) || 0)}{/snippet}
 {#snippet diskMountCell(d: Disk)}<span class="mono">{d.mount || d.name || ''}</span>{/snippet}
-{#snippet diskUsedCell(d: Disk)}{@const pct = diskPercent(d.used, d.total)}<Meter
+{#snippet diskUsedCell(d: Disk)}{@const pct = diskPercent(d.used_bytes, d.total_bytes)}<Meter
 		value={pct}
 		high={85}
 		full={95}
 		text={t('toolkit.used_of', {
-			used: formatBytes(Number(d.used) || 0),
-			total: formatBytes(Number(d.total) || 0),
+			used: formatBytes(Number(d.used_bytes) || 0),
+			total: formatBytes(Number(d.total_bytes) || 0),
 			percent: pct
 		})}
 	/>{/snippet}
@@ -1028,8 +1028,8 @@
 									<dl class="facts tool-facts">
 										{#if d.type}<dt>{t('toolkit.db_type')}</dt>
 											<dd>{d.type}</dd>{/if}
-										{#if d.size}<dt>{t('toolkit.db_size')}</dt>
-											<dd>{d.size}</dd>{/if}
+										{#if d.size_bytes !== null}<dt>{t('toolkit.db_size')}</dt>
+											<dd>{formatBytes(d.size_bytes)}</dd>{/if}
 										<dt>{t('toolkit.last_backup')}</dt>
 										<dd><Time value={d.last_backup} empty={t('toolkit.no_backup')} /></dd>
 									</dl>

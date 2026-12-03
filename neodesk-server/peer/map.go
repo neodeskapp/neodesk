@@ -163,11 +163,9 @@ type Snapshot struct {
 	LastHeartbeat         httpx.Time `json:"last_heartbeat"`
 	HeartbeatCount        int64      `json:"heartbeat_count"`
 	MissedBeats           int32      `json:"missed_beats"`
-	Uptime                string     `json:"uptime"`
-	TimeSinceLastBeat     string     `json:"time_since_last_beat"`
 	IPHistory             []string   `json:"ip_history,omitempty"`
 	UptimeSeconds         float64    `json:"uptime_seconds"`
-	TimeSinceLastBeatSecs float64    `json:"time_since_last_beat_secs"`
+	TimeSinceLastBeatSeconds float64 `json:"time_since_last_beat_seconds"`
 	HasPK                 bool       `json:"has_pk"`
 }
 
@@ -191,10 +189,8 @@ func (e *Entry) Snapshot(degradedThreshold, criticalThreshold int32) Snapshot {
 		LastHeartbeat:         httpx.TimeOf(e.LastReg),
 		HeartbeatCount:        e.HeartbeatCount,
 		MissedBeats:           e.MissedBeats,
-		Uptime:                uptime.String(),
-		TimeSinceLastBeat:     sinceBeat.String(),
 		UptimeSeconds:         uptime.Seconds(),
-		TimeSinceLastBeatSecs: sinceBeat.Seconds(),
+		TimeSinceLastBeatSeconds: sinceBeat.Seconds(),
 		HasPK:                 len(e.PK) > 0,
 	}
 
@@ -218,8 +214,8 @@ type Stats struct {
 	WS            int     `json:"ws"`
 	Banned        int     `json:"banned"`
 	Disabled      int     `json:"disabled"`
-	AvgUptimeSecs float64 `json:"avg_uptime_secs"`
-	AvgBeatAge    float64 `json:"avg_beat_age_secs"`
+	AvgUptimeSeconds  float64 `json:"avg_uptime_seconds"`
+	AvgBeatAgeSeconds float64 `json:"avg_beat_age_seconds"`
 }
 
 // Map is a concurrent in-memory map of all peers currently registered.
@@ -966,8 +962,8 @@ func (m *Map) GetStats(degradedThreshold, criticalThreshold int32) Stats {
 	}
 
 	if s.Total > 0 {
-		s.AvgUptimeSecs = totalUptime / float64(s.Total)
-		s.AvgBeatAge = totalBeatAge / float64(s.Total)
+		s.AvgUptimeSeconds = totalUptime / float64(s.Total)
+		s.AvgBeatAgeSeconds = totalBeatAge / float64(s.Total)
 	}
 
 	return s

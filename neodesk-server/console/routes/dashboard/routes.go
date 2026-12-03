@@ -143,8 +143,8 @@ func (h *handlers) clientConfig(w http.ResponseWriter, r *http.Request) {
 
 type bandwidthData struct {
 	RelayActive      any `json:"relay_active"`
-	TotalRelayed     any `json:"total_relayed"`
-	BytesTransferred any `json:"bytes_transferred"`
+	RelayedSessions  any `json:"relayed_sessions"`
+	TransferredBytes any `json:"transferred_bytes"`
 	ActiveSessions   any `json:"active_sessions"`
 	ThrottleHits     any `json:"throttle_hits"`
 }
@@ -162,8 +162,8 @@ func (h *handlers) bandwidth(w http.ResponseWriter, r *http.Request) {
 	}
 	kit.OK(w, r, bandwidthData{
 		RelayActive:      counter("relay_active_sessions"),
-		TotalRelayed:     counter("relay_total_relayed"),
-		BytesTransferred: counter("bandwidth_bytes_transferred"),
+		RelayedSessions:  counter("relay_relayed_sessions"),
+		TransferredBytes: counter("bandwidth_transferred_bytes"),
 		ActiveSessions:   counter("bandwidth_active_sessions"),
 		ThrottleHits:     counter("bandwidth_throttle_hits"),
 	})

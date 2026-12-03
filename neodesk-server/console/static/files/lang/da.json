@@ -5950,7 +5950,6 @@
     "encoded": "Kodet",
     "no_processes": "Serveren returnerede ingen procesliste.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Hukommelse (MB)",
     "no_disks": "Serveren returnerede ingen drev.",
     "mount": "Drev",
     "used": "Brugt",
@@ -5962,7 +5961,8 @@
     "container": "Container",
     "ports": "Porte",
     "no_log_lines": "Ingen loglinjer fundet. Serveren har ingen logfil, som dette værktøj kan læse.",
-    "log_title": "{source}, seneste {count} linjer"
+    "log_title": "{source}, seneste {count} linjer",
+    "memory": "Hukommelse"
   },
   "policies": {
     "select_org": "Organisation",

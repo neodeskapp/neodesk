@@ -5944,7 +5944,6 @@
     "encoded": "Gecodeerd",
     "no_processes": "De server heeft geen proceslijst teruggegeven.",
     "cpu_percent": "CPU %",
-    "memory_mb": "Geheugen (MB)",
     "no_disks": "De server heeft geen stations teruggegeven.",
     "mount": "Station",
     "used": "Gebruikt",
@@ -5956,7 +5955,8 @@
     "container": "Container",
     "ports": "Poorten",
     "no_log_lines": "Geen logregels gevonden. De server heeft geen logbestand dat dit hulpmiddel kan lezen.",
-    "log_title": "{source}, laatste {count} regels"
+    "log_title": "{source}, laatste {count} regels",
+    "memory": "Geheugen"
   },
   "policies": {
     "select_org": "Organisatie",
