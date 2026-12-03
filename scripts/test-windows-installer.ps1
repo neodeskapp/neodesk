@@ -388,6 +388,119 @@ function Test-MigrationMenusPassOverwrite {
     Remove-Item -Recurse -Force $dir
 }
 
+# #768: the migration menu never replaces the database the install runs
+# on unless the user typed REPLACE for it. An install on PostgreSQL gets
+# no SQLite file as the default source, and every message after a copy
+# that did not happen names the database the install runs on, read from
+# .env. The other way round the same holds for an install on SQLite.
+function Test-MigrationMenuKeepsTheLiveDatabase {
+    $dir = New-TestInstall
+    $script:AUTO_MODE = $false
+    function Get-MigrateBin { return 'fake-migrate' }
+    function fake-migrate {
+        $script:migrateCalls += ($args -join ' ')
+        if ($args[1] -eq 'backup') { Write-Output "2026/12/04 10:00:00 Backup created: $($args[3])_backup_20261204_100000.sqlite3"; $global:LASTEXITCODE = 0; return }
+        $global:LASTEXITCODE = $script:migrateExit
+    }
+    function Invoke-MenuChoose { param($Title, $Subtitle, $Items, $Returns) $script:MENU_CHOICE = $script:testChoice }
+    function Read-Host { param($Prompt, [switch]$AsSecureString) if ($AsSecureString) { return [System.Security.SecureString]::new() }; if ($script:answers.Count -gt 0) { $script:answers.Dequeue() } else { '' } }
+    function Press-Enter { }
+    function Clear-Host { }
+    function Stop-ServerService { $script:stopped++ }
+    function Start-ServerService { }
+    function Do-BackupSilent { $script:fullBackups++ }
+    function Invoke-TestMenu([string]$Choice, [string[]]$Answers, [int]$Exit = 0) {
+        $script:migrateCalls = @()
+        $script:migrateExit = $Exit
+        $script:stopped = 0
+        $script:fullBackups = 0
+        $script:testChoice = $Choice
+        $script:answers = New-Object System.Collections.Queue
+        foreach ($a in $Answers) { $script:answers.Enqueue($a) }
+        $script:menuOut = (Do-MigrateDatabase *>&1 | Out-String)
+        return @($script:migrateCalls | Where-Object { $_ -match '-mode (rust2go|pg2sqlite|sqlite2pg)' })
+    }
+
+    $old = Join-Path $script:RUSTDESK_PATH 'db_v2.sqlite3'
+    Set-Content -Path $old -Value 'left from before the move'
+    $envFile = Join-Path $script:CONSOLE_PATH '.env'
+    $live = 'postgres://neodesk:s3cret@pg.example:5432/neodesk?sslmode=disable'
+    $envLines = @('SESSION_SECRET=kept', "DATABASE_URL=$live")
+    Set-Content -Path $envFile -Value $envLines
+    $where = 'The install runs on PostgreSQL (pg.example:5432/neodesk)'
+
+    # The SQLite file left in the folder is no default source
+    $runs = Invoke-TestMenu '2' @('', 'postgres://neodesk@pg.example/neodesk', 'y')
+    if ($runs.Count -ne 0) { Fail "Enter on an install on PostgreSQL copied: $runs" }
+    if ($script:menuOut -notmatch [regex]::Escape($where)) { Fail "the menu does not say the install runs on PostgreSQL: $($script:menuOut)" }
+    if ($script:menuOut -match [regex]::Escape("[$old]")) { Fail "the menu offers the old SQLite file as the source: $($script:menuOut)" }
+
+    # One y does not replace the live database
+    $runs = Invoke-TestMenu '2' @($old, 'postgres://neodesk@pg.example/neodesk', 'y')
+    if ($runs.Count -ne 0) { Fail "y replaced the live PostgreSQL database: $runs" }
+    if ($script:stopped -ne 0) { Fail 'the server stopped for a copy that did not happen' }
+    if ($script:menuOut -notmatch [regex]::Escape($where)) { Fail "after the refused copy the menu does not say where the install runs: $($script:menuOut)" }
+    if ($script:menuOut -match [regex]::Escape("stays on $old")) { Fail "after the refused copy the menu says the install stays on SQLite: $($script:menuOut)" }
+    if ($script:menuOut -match 's3cret') { Fail 'the menu showed the PostgreSQL password' }
+    if ((Get-Content $envFile) -join '|' -ne ($envLines -join '|')) { Fail "the refused copy changed .env: $(Get-Content $envFile)" }
+
+    # REPLACE does, after a full backup, with the server stopped, and the
+    # install stays on its database
+    $runs = Invoke-TestMenu '2' @($old, 'postgres://neodesk@pg.example/neodesk', 'REPLACE')
+    if ("$runs" -ne "-mode sqlite2pg -src $old -dst postgres://neodesk@pg.example/neodesk -overwrite") { Fail "the copy after REPLACE ran as: $runs" }
+    if ($script:fullBackups -ne 1) { Fail 'the live database was replaced without a backup of it' }
+    if ($script:stopped -ne 1) { Fail 'the server ran while its database was replaced' }
+    if ((Get-Content $envFile) -join '|' -ne ($envLines -join '|')) { Fail "the copy into the live database changed .env: $(Get-Content $envFile)" }
+
+    # Another PostgreSQL database: the usual question, the install stays
+    $runs = Invoke-TestMenu '2' @($old, 'postgres://neodesk@pg.example/other', 'n') 1
+    if ("$runs" -ne "-mode sqlite2pg -src $old -dst postgres://neodesk@pg.example/other") { Fail "the copy into another database ran as: $runs" }
+    if ($script:stopped -ne 0) { Fail 'the server stopped for a copy into another database' }
+    if ($script:menuOut -notmatch [regex]::Escape($where)) { Fail "after the failed copy the menu does not say where the install runs: $($script:menuOut)" }
+    if ($script:menuOut -match [regex]::Escape("stays on $old")) { Fail "after the failed copy the menu says the install stays on SQLite: $($script:menuOut)" }
+
+    # The backup before the copy says where it is and what it leaves out
+    if ($script:menuOut -notmatch [regex]::Escape("Backup of ${old}: ${old}_backup_20261204_100000.sqlite3")) { Fail "the backup step does not say where the backup is: $($script:menuOut)" }
+    if ($script:menuOut -notmatch '\.device_vault_key, \.integrations_key and recordings\.key') { Fail "the backup step does not say it holds no keys: $($script:menuOut)" }
+
+    # Rust -> Go never writes into the live database
+    $runs = Invoke-TestMenu '1' @($old, 'postgres://neodesk@pg.example/neodesk')
+    if ($runs.Count -ne 0) { Fail "Rust -> Go wrote into the live database: $runs" }
+
+    # An install on SQLite: PostgreSQL -> SQLite gets no default
+    # destination, and its own file is replaced only after REPLACE
+    Set-Content -Path $envFile -Value @('SESSION_SECRET=kept', "DATABASE_URL=$old")
+    $runs = Invoke-TestMenu '3' @('postgres://neodesk@pg.example/neodesk', '', 'y')
+    if ($runs.Count -ne 0) { Fail "Enter on an install on SQLite copied over its file: $runs" }
+    $runs = Invoke-TestMenu '3' @('postgres://neodesk@pg.example/neodesk', $old, 'y')
+    if ($runs.Count -ne 0) { Fail "y replaced the live SQLite file: $runs" }
+    if ($script:menuOut -notmatch [regex]::Escape("The install runs on SQLite ($old)")) { Fail "after the refused copy the menu does not say where the install runs: $($script:menuOut)" }
+    $runs = Invoke-TestMenu '3' @('postgres://neodesk@pg.example/neodesk', $old, 'REPLACE')
+    if ("$runs" -ne "-mode pg2sqlite -src postgres://neodesk@pg.example/neodesk -dst $old -overwrite") { Fail "the copy after REPLACE ran as: $runs" }
+    if ($script:fullBackups -ne 1 -or $script:stopped -ne 1) { Fail "the live SQLite file was replaced without a backup ($($script:fullBackups)) or with the server running ($($script:stopped))" }
+
+    # A failed move of the install's own file says where it runs
+    $runs = Invoke-TestMenu '2' @('', 'postgres://neodesk@pg.example/neodesk', 'n') 1
+    if ("$runs" -ne "-mode sqlite2pg -src $old -dst postgres://neodesk@pg.example/neodesk") { Fail "the move of the install's file ran as: $runs" }
+    if ($script:menuOut -notmatch [regex]::Escape("The install runs on SQLite ($old)")) { Fail "after the failed move the menu does not say where the install runs: $($script:menuOut)" }
+
+    # A reinstall on PostgreSQL does not copy the old SQLite file over
+    # its database, nor fall back to it
+    Set-Content -Path $envFile -Value $envLines
+    $script:INSTALL_DATABASE_BEFORE = $live
+    $script:USE_POSTGRESQL = $true
+    $script:POSTGRESQL_URI = $live
+    $script:migrateCalls = @()
+    $script:migrateExit = 1
+    $script:answers = New-Object System.Collections.Queue
+    'y', 'y' | ForEach-Object { $script:answers.Enqueue($_) }
+    Migrate-SQLiteToPostgreSQL *> $null
+    if (@($script:migrateCalls | Where-Object { $_ -match 'sqlite2pg' }).Count -ne 0) { Fail "the reinstall copied the old SQLite file into the live database: $($script:migrateCalls)" }
+    if ((Get-Content $envFile) -join '|' -ne ($envLines -join '|')) { Fail "the reinstall pointed .env at the old SQLite file: $(Get-Content $envFile)" }
+    $script:INSTALL_DATABASE_BEFORE = ''
+    Remove-Item -Recurse -Force $dir
+}
+
 # RV81: the install's switch to PostgreSQL moves the whole SQLite install
 # with sqlite2pg, passes -overwrite only after the user agreed (the
 # installer does not create the database on Windows), and points .env at
@@ -1966,6 +2079,7 @@ Test-TlsOnTheServiceCommandLine
 Test-ConsoleHomeCopiesNoConsoleFiles
 Test-MigrationMenusPassOverwrite
 Test-PostgreSQLSwitchMovesTheWholeInstall
+Test-MigrationMenuKeepsTheLiveDatabase
 Test-ReleasesComeFromTheFork
 Test-PostgreSQLAddressIsKept
 Test-PgUriMeansPostgreSQL
