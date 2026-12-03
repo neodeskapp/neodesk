@@ -1179,7 +1179,6 @@
       "timezone_desc": "Sunucunun planladığı veya gün olarak saydığı her şeyin saat dilimi: fatura dönemleri, bakım pencereleri, raporlar, uyarılar ve yedeklemeler.",
       "billing_month_hint": "Bu saat diliminde gece yarısı yeni bir gün, ayın 1'inde gece yarısı yeni bir fatura dönemi başlar. Açık oturumlar kesilmez.",
       "billing_timezone": "Saat dilimi",
-      "billing_timezone_hint": "Örn. Europe/Warsaw. Aylık kullanımı ve aşımı etkiler.",
       "detected": "Algılanan dilim: {tz}",
       "ntp_desc": "Faturalanabilir oturum sürelerinin doğruluğu için NeoDesk sunucu saatini senkron tutun.",
       "save": "Saat ayarlarını kaydet",
@@ -1228,7 +1227,7 @@
       "backup_desc": "Bu sunucunun ihtiyaç duyduğu her şeyin bir kopyasını indirin, zamanlanmış kopyalar oluşturun veya bir kopyadan geri yükleyin.",
       "updates_desc": "Daha yeni bir NeoDesk sürümü olup olmadığını denetleyin ve yükleyin.",
       "email_desc": "Konsolun uyarı ve bildirim göndermek için kullandığı posta sunucusu.",
-      "time_desc": "Faturalandırma dönemlerinin saat dilimi ve sunucunun saatini nasıl doğru tuttuğu.",
+      "time_desc": "Sunucunun saat dilimi ve sunucunun saatini nasıl doğru tuttuğu.",
       "advanced_desc": "Sunucunun yapılandırma dosyalarını doğrudan düzenleyin.",
       "admin_only": "Bu ayarları yalnızca süper yöneticiler ve sunucu yöneticileri görebilir ve değiştirebilir.",
       "on_this_page": "Bu sayfada",
@@ -7806,7 +7805,7 @@
       "os_yes": "Evet",
       "os_no": "Hayır",
       "checked": "Saat denetimi tamamlandı",
-      "open_time_settings": "Open Settings → Time / timezones (NTP & billing timezone)"
+      "open_time_settings": "Sunucu saat dilimi ve saat ayarları"
     },
     "packages": {
       "new": "Yeni paket",
@@ -7940,7 +7939,7 @@
       "remaining": "Kalan",
       "overage": "Aşım",
       "month_total": "Ay toplamı",
-      "timezone": "Billing timezone",
+      "timezone": "Sunucu saat dilimi",
       "prev_month": "Daha eski ay",
       "next_month": "Daha yeni ay",
       "hint": "Right-click a package row for preview. Month history is kept when usage resets."

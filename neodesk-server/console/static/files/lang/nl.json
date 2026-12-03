@@ -1173,7 +1173,6 @@
       "timezone_desc": "De tijdzone van alles wat de server plant of per dag telt: factuurperiodes, onderhoudsvensters, rapporten, meldingen en back-ups.",
       "billing_month_hint": "Om middernacht in deze tijdzone begint een nieuwe dag, en om middernacht op de 1e een nieuwe factuurperiode. Open sessies worden niet onderbroken.",
       "billing_timezone": "Tijdzone",
-      "billing_timezone_hint": "Bijv. Europe/Warsaw. Beïnvloedt maandelijks gebruik en overschrijding.",
       "detected": "Gedetecteerde zone: {tz}",
       "ntp_desc": "Houd de NeoDesk-serverklok gesynchroniseerd voor nauwkeurige factureerbare sessietijden.",
       "save": "Tijdinstellingen opslaan",
@@ -1222,7 +1221,7 @@
       "backup_desc": "Download een kopie van alles wat deze server nodig heeft, maak kopieën volgens een schema of zet een kopie terug.",
       "updates_desc": "Controleren op een nieuwere NeoDesk-versie en deze installeren.",
       "email_desc": "De mailserver die de console gebruikt om waarschuwingen en meldingen te versturen.",
-      "time_desc": "De tijdzone voor factuurperioden en hoe de server zijn klok gelijk houdt.",
+      "time_desc": "De tijdzone van de server en hoe de server zijn klok gelijk houdt.",
       "advanced_desc": "De configuratiebestanden van de server rechtstreeks bewerken.",
       "admin_only": "Alleen superbeheerders en serverbeheerders kunnen deze instellingen zien en wijzigen.",
       "on_this_page": "Op deze pagina",
@@ -7800,7 +7799,7 @@
       "os_yes": "Ja",
       "os_no": "Nee",
       "checked": "Klokcontrole voltooid",
-      "open_time_settings": "Open Settings → Time / timezones (NTP & billing timezone)"
+      "open_time_settings": "Instellingen voor de tijdzone en klok van de server"
     },
     "packages": {
       "new": "Nieuw pakket",
@@ -7934,7 +7933,7 @@
       "remaining": "Resterend",
       "overage": "Overschrijding",
       "month_total": "Totaal van de maand",
-      "timezone": "Billing timezone",
+      "timezone": "Tijdzone van de server",
       "prev_month": "Oudere maand",
       "next_month": "Nieuwere maand",
       "hint": "Right-click a package row for preview. Month history is kept when usage resets."

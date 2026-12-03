@@ -1177,7 +1177,6 @@
       "timezone_desc": "Strefa czasowa wszystkiego, co serwer planuje lub liczy w dniach: okresów rozliczeniowych, okien serwisowych, raportów, alertów i kopii zapasowych.",
       "billing_month_hint": "Nowy dzień zaczyna się o północy w tej strefie czasowej, a nowy okres rozliczeniowy o północy pierwszego dnia miesiąca. Otwarte sesje nie są przerywane.",
       "billing_timezone": "Strefa czasowa",
-      "billing_timezone_hint": "Np. Europe/Warsaw. Wpływa na miesięczne zużycie i nadgodziny pakietów.",
       "detected": "Wykryta strefa: {tz}",
       "ntp_desc": "Utrzymuj zsynchronizowany zegar serwera NeoDesk, aby czasy sesji rozliczeniowych były dokładne.",
       "save": "Zapisz ustawienia czasu",
@@ -1226,7 +1225,7 @@
       "backup_desc": "Pobieranie kopii wszystkiego, czego potrzebuje ten serwer, tworzenie kopii według harmonogramu i przywracanie z kopii.",
       "updates_desc": "Sprawdzanie nowszej wersji NeoDesk i jej instalacja.",
       "email_desc": "Serwer poczty, przez który konsola wysyła alerty i powiadomienia.",
-      "time_desc": "Strefa czasowa okresów rozliczeniowych i sposób, w jaki serwer utrzymuje dokładny czas.",
+      "time_desc": "Strefa czasowa serwera i sposób, w jaki serwer utrzymuje dokładny czas.",
       "advanced_desc": "Bezpośrednia edycja plików konfiguracyjnych serwera.",
       "admin_only": "Tylko superadministratorzy i administratorzy serwera mogą wyświetlać i zmieniać te ustawienia.",
       "on_this_page": "Na tej stronie",
@@ -7896,7 +7895,7 @@
       "os_yes": "Tak",
       "os_no": "Nie",
       "checked": "Sprawdzenie zegara zakończone",
-      "open_time_settings": "Otwórz Ustawienia → Czas / strefy czasowe (NTP i strefa rozliczeń)"
+      "open_time_settings": "Ustawienia strefy czasowej i zegara serwera"
     },
     "packages": {
       "new": "Nowy pakiet",
@@ -8030,7 +8029,7 @@
       "remaining": "Pozostało",
       "overage": "Nadwyżka",
       "month_total": "Suma za miesiąc",
-      "timezone": "Billing timezone",
+      "timezone": "Strefa czasowa serwera",
       "prev_month": "Starszy miesiąc",
       "next_month": "Nowszy miesiąc",
       "hint": "Right-click a package row for preview. Month history is kept when usage resets."

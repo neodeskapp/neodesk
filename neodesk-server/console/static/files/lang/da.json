@@ -1179,7 +1179,6 @@
       "timezone_desc": "Tidszonen for alt, hvad serveren planlægger eller tæller i dage: afregningsperioder, vedligeholdelsesvinduer, rapporter, advarsler og sikkerhedskopier.",
       "billing_month_hint": "En ny dag begynder ved midnat i denne tidszone, og en ny afregningsperiode ved midnat den 1. Åbne sessioner afbrydes ikke.",
       "billing_timezone": "Tidszone",
-      "billing_timezone_hint": "F.eks. Europe/Warsaw. Påvirker månedligt forbrug og overage.",
       "detected": "Registreret zone: {tz}",
       "ntp_desc": "Hold NeoDesk-serveruret synkroniseret for nøjagtige fakturerbare sessionstider.",
       "save": "Gem tidsindstillinger",
@@ -1228,7 +1227,7 @@
       "backup_desc": "Download en kopi af alt, hvad denne server har brug for, lav kopier efter en tidsplan, eller gendan fra en kopi.",
       "updates_desc": "Søg efter en nyere version af NeoDesk, og installer den.",
       "email_desc": "Den mailserver, konsollen bruger til at sende advarsler og notifikationer.",
-      "time_desc": "Tidszonen for faktureringsperioder, og hvordan serveren holder sit ur korrekt.",
+      "time_desc": "Serverens tidszone, og hvordan serveren holder sit ur korrekt.",
       "advanced_desc": "Rediger serverens konfigurationsfiler direkte.",
       "admin_only": "Kun superadministratorer og serveradministratorer kan se og ændre disse indstillinger.",
       "on_this_page": "På denne side",
@@ -7806,7 +7805,7 @@
       "os_yes": "Ja",
       "os_no": "Nej",
       "checked": "Urkontrol gennemført",
-      "open_time_settings": "Open Settings → Time / timezones (NTP & billing timezone)"
+      "open_time_settings": "Indstillinger for serverens tidszone og ur"
     },
     "packages": {
       "new": "Ny pakke",
@@ -7940,7 +7939,7 @@
       "remaining": "Tilbage",
       "overage": "Overforbrug",
       "month_total": "I alt for måneden",
-      "timezone": "Billing timezone",
+      "timezone": "Serverens tidszone",
       "prev_month": "Ældre måned",
       "next_month": "Nyere måned",
       "hint": "Right-click a package row for preview. Month history is kept when usage resets."

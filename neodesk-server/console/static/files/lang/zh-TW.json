@@ -1177,7 +1177,6 @@
       "timezone_desc": "伺服器排程或按天計算的所有項目所用的時區：計費週期、維護時段、報表、警示與備份。",
       "billing_month_hint": "此時區的午夜開始新的一天，每月 1 日午夜開始新的計費週期。已開啟的工作階段不會中斷。",
       "billing_timezone": "時區",
-      "billing_timezone_hint": "例如 Europe/Warsaw。影響月度用量與超額。",
       "detected": "偵測到的時區：{tz}",
       "ntp_desc": "保持 NeoDesk 伺服器時鐘同步，以確保可計費工作階段時間準確。",
       "save": "儲存時間設定",
@@ -1226,7 +1225,7 @@
       "backup_desc": "下載此伺服器所需全部內容的副本、依排程建立副本，或從副本還原。",
       "updates_desc": "檢查是否有較新的 NeoDesk 版本並安裝。",
       "email_desc": "主控台用來傳送警示和通知的郵件伺服器。",
-      "time_desc": "計費週期使用的時區，以及伺服器保持時鐘準確的方式。",
+      "time_desc": "伺服器的時區，以及伺服器保持時鐘準確的方式。",
       "advanced_desc": "直接編輯伺服器的設定檔。",
       "admin_only": "只有超級管理員和伺服器管理員可以查看及變更這些設定。",
       "on_this_page": "本頁內容",
@@ -7804,7 +7803,7 @@
       "os_yes": "是",
       "os_no": "否",
       "checked": "時鐘檢查已完成",
-      "open_time_settings": "Open Settings → Time / timezones (NTP & billing timezone)"
+      "open_time_settings": "伺服器時區與時鐘設定"
     },
     "packages": {
       "new": "新增套件",
@@ -7938,7 +7937,7 @@
       "remaining": "剩餘",
       "overage": "超額",
       "month_total": "月合計",
-      "timezone": "Billing timezone",
+      "timezone": "伺服器時區",
       "prev_month": "較舊月份",
       "next_month": "較新月份",
       "hint": "Right-click a package row for preview. Month history is kept when usage resets."

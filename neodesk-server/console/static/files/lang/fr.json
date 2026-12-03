@@ -1177,7 +1177,6 @@
       "timezone_desc": "Le fuseau horaire de tout ce que le serveur planifie ou compte par jour : périodes de facturation, fenêtres de maintenance, rapports, alertes et sauvegardes.",
       "billing_month_hint": "Un nouveau jour commence à minuit dans ce fuseau horaire, et une nouvelle période de facturation à minuit le 1er. Les sessions ouvertes ne sont pas interrompues.",
       "billing_timezone": "Fuseau horaire",
-      "billing_timezone_hint": "Ex. : Europe/Warsaw. Affecte l’usage mensuel et le dépassement.",
       "detected": "Fuseau détecté : {tz}",
       "ntp_desc": "Gardez l’horloge du serveur NeoDesk synchronisée pour des durées de session facturables exactes.",
       "save": "Enregistrer les réglages horaire",
@@ -1226,7 +1225,7 @@
       "backup_desc": "Téléchargez une copie de tout ce dont ce serveur a besoin, faites des copies selon un planning ou restaurez à partir d'une copie.",
       "updates_desc": "Rechercher une version plus récente de NeoDesk et l'installer.",
       "email_desc": "Le serveur de messagerie utilisé par la console pour envoyer les alertes et les notifications.",
-      "time_desc": "Le fuseau horaire des périodes de facturation et la façon dont le serveur garde son horloge à l'heure.",
+      "time_desc": "Le fuseau horaire du serveur et la façon dont le serveur garde son horloge à l'heure.",
       "advanced_desc": "Modifier directement les fichiers de configuration du serveur.",
       "admin_only": "Seuls les super administrateurs et les administrateurs du serveur peuvent voir et modifier ces paramètres.",
       "on_this_page": "Sur cette page",
@@ -7804,7 +7803,7 @@
       "os_yes": "Oui",
       "os_no": "Non",
       "checked": "Vérification de l'horloge terminée",
-      "open_time_settings": "Open Settings → Time / timezones (NTP & billing timezone)"
+      "open_time_settings": "Réglages du fuseau horaire et de l'horloge du serveur"
     },
     "packages": {
       "new": "Nouveau forfait",
@@ -7938,7 +7937,7 @@
       "remaining": "Restant",
       "overage": "Dépassement",
       "month_total": "Total du mois",
-      "timezone": "Billing timezone",
+      "timezone": "Fuseau horaire du serveur",
       "prev_month": "Mois plus ancien",
       "next_month": "Mois plus récent",
       "hint": "Right-click a package row for preview. Month history is kept when usage resets."

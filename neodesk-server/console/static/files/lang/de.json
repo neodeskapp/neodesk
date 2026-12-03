@@ -1173,7 +1173,6 @@
       "timezone_desc": "Die Zeitzone für alles, was der Server plant oder nach Tagen zählt: Abrechnungszeiträume, Wartungsfenster, Berichte, Warnungen und Sicherungen.",
       "billing_month_hint": "Um Mitternacht in dieser Zeitzone beginnt ein neuer Tag, um Mitternacht am 1. ein neuer Abrechnungszeitraum. Offene Sitzungen werden nicht unterbrochen.",
       "billing_timezone": "Zeitzone",
-      "billing_timezone_hint": "z. B. Europe/Warsaw. Beeinflusst monatlichen Verbrauch und Überziehung.",
       "detected": "Erkannte Zone: {tz}",
       "ntp_desc": "Halte die NeoDesk-Serveruhr synchron für genaue abrechenbare Sitzungszeiten.",
       "save": "Zeiteinstellungen speichern",
@@ -1222,7 +1221,7 @@
       "backup_desc": "Lade eine Kopie von allem herunter, was dieser Server braucht, erstelle Kopien nach Zeitplan oder stelle aus einer Kopie wieder her.",
       "updates_desc": "Nach einer neueren NeoDesk-Version suchen und sie installieren.",
       "email_desc": "Der Mailserver, über den die Konsole Warnungen und Benachrichtigungen sendet.",
-      "time_desc": "Die Zeitzone für Abrechnungszeiträume und wie der Server seine Uhr genau hält.",
+      "time_desc": "Die Zeitzone des Servers und wie der Server seine Uhr genau hält.",
       "advanced_desc": "Die Konfigurationsdateien des Servers direkt bearbeiten.",
       "admin_only": "Nur Super-Admins und Serveradministratoren können diese Einstellungen sehen und ändern.",
       "on_this_page": "Auf dieser Seite",
@@ -7800,7 +7799,7 @@
       "os_yes": "Ja",
       "os_no": "Nein",
       "checked": "Uhrzeitprüfung abgeschlossen",
-      "open_time_settings": "Einstellungen für Serverzeit und Abrechnungszeitzone"
+      "open_time_settings": "Einstellungen für die Zeitzone und die Uhr des Servers"
     },
     "packages": {
       "new": "Neues Paket",
@@ -7934,7 +7933,7 @@
       "remaining": "Verbleibend",
       "overage": "Mehrverbrauch",
       "month_total": "Monat gesamt",
-      "timezone": "Abrechnungszeitzone",
+      "timezone": "Zeitzone des Servers",
       "prev_month": "Älterer Monat",
       "next_month": "Neuerer Monat",
       "hint": "Die Nutzung bleibt für jeden Monat erhalten, auch nachdem die enthaltene Zeit zurückgesetzt wurde."

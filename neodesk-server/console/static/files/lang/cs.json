@@ -1175,7 +1175,6 @@
       "timezone_desc": "Časové pásmo všeho, co server plánuje nebo počítá po dnech: zúčtovacích období, oken údržby, sestav, upozornění a záloh.",
       "billing_month_hint": "Nový den začíná o půlnoci v tomto časovém pásmu a nové zúčtovací období o půlnoci prvního dne v měsíci. Otevřené relace se nepřeruší.",
       "billing_timezone": "Časové pásmo",
-      "billing_timezone_hint": "Např. Europe/Warsaw. Ovlivňuje měsíční spotřebu a překročení.",
       "detected": "Detekované pásmo: {tz}",
       "ntp_desc": "Udržujte hodiny serveru NeoDesk synchronizované kvůli přesnosti fakturovatelných relací.",
       "save": "Uložit nastavení času",
@@ -1224,7 +1223,7 @@
       "backup_desc": "Stáhněte si kopii všeho, co tento server potřebuje, vytvářejte kopie podle plánu nebo z některé obnovte data.",
       "updates_desc": "Vyhledat novější verzi NeoDesk a nainstalovat ji.",
       "email_desc": "Poštovní server, přes který konzole odesílá upozornění a oznámení.",
-      "time_desc": "Časové pásmo pro zúčtovací období a způsob, jakým server udržuje přesný čas.",
+      "time_desc": "Časové pásmo serveru a způsob, jakým server udržuje přesný čas.",
       "advanced_desc": "Přímo upravit konfigurační soubory serveru.",
       "admin_only": "Tato nastavení mohou zobrazit a měnit pouze super administrátoři a administrátoři serveru.",
       "on_this_page": "Na této stránce",
@@ -7848,7 +7847,7 @@
       "os_yes": "Ano",
       "os_no": "Ne",
       "checked": "Kontrola hodin dokončena",
-      "open_time_settings": "Open Settings → Time / timezones (NTP & billing timezone)"
+      "open_time_settings": "Nastavení časového pásma serveru a hodin"
     },
     "packages": {
       "new": "Nový balíček",
@@ -7982,7 +7981,7 @@
       "remaining": "Zbývá",
       "overage": "Překročení",
       "month_total": "Celkem za měsíc",
-      "timezone": "Billing timezone",
+      "timezone": "Časové pásmo serveru",
       "prev_month": "Starší měsíc",
       "next_month": "Novější měsíc",
       "hint": "Right-click a package row for preview. Month history is kept when usage resets."

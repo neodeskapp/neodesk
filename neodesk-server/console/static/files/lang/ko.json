@@ -1173,7 +1173,6 @@
       "timezone_desc": "서버가 예약하거나 일 단위로 세는 모든 것의 시간대: 청구 기간, 유지 관리 기간, 보고서, 알림, 백업.",
       "billing_month_hint": "이 시간대의 자정에 새 날이 시작되고, 매월 1일 자정에 새 청구 기간이 시작됩니다. 열려 있는 세션은 중단되지 않습니다.",
       "billing_timezone": "시간대",
-      "billing_timezone_hint": "예: Europe/Warsaw. 월간 사용량과 초과에 영향을 줍니다.",
       "detected": "감지된 시간대: {tz}",
       "ntp_desc": "청구 가능 세션 시간의 정확성을 위해 NeoDesk 서버 시계를 동기화하세요.",
       "save": "시간 설정 저장",
@@ -1222,7 +1221,7 @@
       "backup_desc": "이 서버에 필요한 모든 것의 사본을 다운로드하거나, 일정에 따라 사본을 만들거나, 사본에서 복원합니다.",
       "updates_desc": "NeoDesk의 새 버전을 확인하고 설치합니다.",
       "email_desc": "콘솔이 경고와 알림을 보낼 때 사용하는 메일 서버입니다.",
-      "time_desc": "청구 기간의 시간대와 서버가 시계를 정확하게 유지하는 방식입니다.",
+      "time_desc": "서버 시간대와 서버가 시계를 정확하게 유지하는 방식입니다.",
       "advanced_desc": "서버의 구성 파일을 직접 편집합니다.",
       "admin_only": "최고 관리자와 서버 관리자만 이 설정을 보고 변경할 수 있습니다.",
       "on_this_page": "이 페이지에서",
@@ -7800,7 +7799,7 @@
       "os_yes": "예",
       "os_no": "아니오",
       "checked": "시계 확인 완료",
-      "open_time_settings": "Open Settings → Time / timezones (NTP & billing timezone)"
+      "open_time_settings": "서버 시간대 및 시계 설정"
     },
     "packages": {
       "new": "새 패키지",
@@ -7934,7 +7933,7 @@
       "remaining": "남은 시간",
       "overage": "초과",
       "month_total": "월 합계",
-      "timezone": "Billing timezone",
+      "timezone": "서버 시간대",
       "prev_month": "이전 달",
       "next_month": "다음 달",
       "hint": "Right-click a package row for preview. Month history is kept when usage resets."

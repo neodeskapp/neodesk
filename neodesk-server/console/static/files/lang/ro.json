@@ -1181,7 +1181,6 @@
       "timezone_desc": "Fusul orar pentru tot ce serverul programează sau numără pe zile: perioade de facturare, ferestre de mentenanță, rapoarte, alerte și copii de rezervă.",
       "billing_month_hint": "O zi nouă începe la miezul nopții în acest fus orar, iar o nouă perioadă de facturare la miezul nopții pe 1. Sesiunile deschise nu sunt întrerupte.",
       "billing_timezone": "Fus orar",
-      "billing_timezone_hint": "Ex.: Europe/Warsaw. Afectează utilizarea lunară și depășirea.",
       "detected": "Fus detectat: {tz}",
       "ntp_desc": "Păstrați ceasul serverului NeoDesk sincronizat pentru durate de sesiune facturabile precise.",
       "save": "Salvează setările de timp",
@@ -1230,7 +1229,7 @@
       "backup_desc": "Descărcați o copie a tot ce are nevoie acest server, faceți copii programate sau restaurați dintr-o copie.",
       "updates_desc": "Căutați o versiune mai nouă de NeoDesk și instalați-o.",
       "email_desc": "Serverul de e-mail prin care consola trimite alerte și notificări.",
-      "time_desc": "Fusul orar pentru perioadele de facturare și modul în care serverul își menține ceasul exact.",
+      "time_desc": "Fusul orar al serverului și modul în care serverul își menține ceasul exact.",
       "advanced_desc": "Editați direct fișierele de configurare ale serverului.",
       "admin_only": "Doar super administratorii și administratorii de server pot vedea și modifica aceste setări.",
       "on_this_page": "Pe această pagină",
@@ -7854,7 +7853,7 @@
       "os_yes": "Da",
       "os_no": "Nu",
       "checked": "Verificarea ceasului s-a încheiat",
-      "open_time_settings": "Open Settings → Time / timezones (NTP & billing timezone)"
+      "open_time_settings": "Setările fusului orar și ale ceasului serverului"
     },
     "packages": {
       "new": "Pachet nou",
@@ -7988,7 +7987,7 @@
       "remaining": "Rămas",
       "overage": "Depășire",
       "month_total": "Total lunar",
-      "timezone": "Billing timezone",
+      "timezone": "Fusul orar al serverului",
       "prev_month": "Lună mai veche",
       "next_month": "Lună mai recentă",
       "hint": "Right-click a package row for preview. Month history is kept when usage resets."

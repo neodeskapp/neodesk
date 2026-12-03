@@ -1179,7 +1179,6 @@
       "timezone_desc": "Múi giờ cho mọi thứ máy chủ lên lịch hoặc tính theo ngày: kỳ thanh toán, khung bảo trì, báo cáo, cảnh báo và bản sao lưu.",
       "billing_month_hint": "Ngày mới bắt đầu lúc nửa đêm theo múi giờ này, và kỳ thanh toán mới bắt đầu lúc nửa đêm ngày 1. Các phiên đang mở không bị gián đoạn.",
       "billing_timezone": "Múi giờ",
-      "billing_timezone_hint": "VD: Europe/Warsaw. Ảnh hưởng mức dùng tháng và vượt hạn.",
       "detected": "Múi đã phát hiện: {tz}",
       "ntp_desc": "Giữ đồng hồ máy chủ NeoDesk đồng bộ để thời gian phiên tính phí chính xác.",
       "save": "Lưu cài đặt thời gian",
@@ -1228,7 +1227,7 @@
       "backup_desc": "Tải xuống bản sao của mọi thứ máy chủ này cần, tạo bản sao theo lịch hoặc khôi phục từ một bản sao.",
       "updates_desc": "Kiểm tra phiên bản NeoDesk mới hơn và cài đặt.",
       "email_desc": "Máy chủ thư mà bảng điều khiển dùng để gửi cảnh báo và thông báo.",
-      "time_desc": "Múi giờ cho các kỳ thanh toán và cách máy chủ giữ đồng hồ chính xác.",
+      "time_desc": "Múi giờ của máy chủ và cách máy chủ giữ đồng hồ chính xác.",
       "advanced_desc": "Chỉnh sửa trực tiếp các tệp cấu hình của máy chủ.",
       "admin_only": "Chỉ quản trị viên cấp cao và quản trị viên máy chủ mới có thể xem và thay đổi các cài đặt này.",
       "on_this_page": "Trên trang này",
@@ -7806,7 +7805,7 @@
       "os_yes": "Có",
       "os_no": "Không",
       "checked": "Đã kiểm tra đồng hồ xong",
-      "open_time_settings": "Open Settings → Time / timezones (NTP & billing timezone)"
+      "open_time_settings": "Cài đặt múi giờ và đồng hồ của máy chủ"
     },
     "packages": {
       "new": "Gói mới",
@@ -7940,7 +7939,7 @@
       "remaining": "Còn lại",
       "overage": "Vượt mức",
       "month_total": "Tổng trong tháng",
-      "timezone": "Billing timezone",
+      "timezone": "Múi giờ của máy chủ",
       "prev_month": "Tháng cũ hơn",
       "next_month": "Tháng mới hơn",
       "hint": "Right-click a package row for preview. Month history is kept when usage resets."

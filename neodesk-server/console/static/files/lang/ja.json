@@ -1173,7 +1173,6 @@
       "timezone_desc": "サーバーがスケジュールする、または日単位で数えるすべてのもののタイムゾーン: 請求期間、メンテナンス期間、レポート、アラート、バックアップ。",
       "billing_month_hint": "このタイムゾーンの午前0時に新しい日が始まり、毎月1日の午前0時に新しい請求期間が始まります。開いているセッションは中断されません。",
       "billing_timezone": "タイムゾーン",
-      "billing_timezone_hint": "例: Europe/Warsaw。月次使用量と超過に影響します。",
       "detected": "検出されたゾーン: {tz}",
       "ntp_desc": "課金可能なセッション時間の精度のため NeoDesk サーバー時計を同期してください。",
       "save": "時刻設定を保存",
@@ -1222,7 +1221,7 @@
       "backup_desc": "このサーバーに必要なものすべてのコピーをダウンロードしたり、スケジュールに沿ってコピーを作成したり、コピーから復元したりできます。",
       "updates_desc": "NeoDesk の新しいバージョンを確認してインストールします。",
       "email_desc": "コンソールがアラートや通知の送信に使うメールサーバーです。",
-      "time_desc": "請求期間のタイムゾーンと、サーバーが時計を正確に保つ方法です。",
+      "time_desc": "サーバーのタイムゾーンと、サーバーが時計を正確に保つ方法です。",
       "advanced_desc": "サーバーの設定ファイルを直接編集します。",
       "admin_only": "これらの設定を表示・変更できるのはスーパー管理者とサーバー管理者だけです。",
       "on_this_page": "このページの内容",
@@ -7800,7 +7799,7 @@
       "os_yes": "はい",
       "os_no": "いいえ",
       "checked": "時計の確認が完了しました",
-      "open_time_settings": "Open Settings → Time / timezones (NTP & billing timezone)"
+      "open_time_settings": "サーバーのタイムゾーンと時計の設定"
     },
     "packages": {
       "new": "新規パッケージ",
@@ -7934,7 +7933,7 @@
       "remaining": "残り",
       "overage": "超過",
       "month_total": "月の合計",
-      "timezone": "Billing timezone",
+      "timezone": "サーバーのタイムゾーン",
       "prev_month": "古い月",
       "next_month": "新しい月",
       "hint": "Right-click a package row for preview. Month history is kept when usage resets."

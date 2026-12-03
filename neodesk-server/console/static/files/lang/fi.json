@@ -1179,7 +1179,6 @@
       "timezone_desc": "Aikavyöhyke kaikelle, minkä palvelin ajoittaa tai laskee päivinä: laskutuskaudet, huoltoikkunat, raportit, hälytykset ja varmuuskopiot.",
       "billing_month_hint": "Uusi päivä alkaa keskiyöllä tällä aikavyöhykkeellä ja uusi laskutuskausi kuukauden 1. päivän keskiyöllä. Avoimia istuntoja ei keskeytetä.",
       "billing_timezone": "Aikavyöhyke",
-      "billing_timezone_hint": "Esim. Europe/Warsaw. Vaikuttaa kuukausittaiseen käyttöön ja ylitykseen.",
       "detected": "Tunnistettu vyöhyke: {tz}",
       "ntp_desc": "Pidä NeoDesk-palvelimen kello synkronoituna laskutettavien istuntoaikojen tarkkuuden vuoksi.",
       "save": "Tallenna aika-asetukset",
@@ -1228,7 +1227,7 @@
       "backup_desc": "Lataa kopio kaikesta, mitä tämä palvelin tarvitsee, tee kopioita aikataulun mukaan tai palauta kopiosta.",
       "updates_desc": "Tarkista, onko NeoDeskistä uudempaa versiota, ja asenna se.",
       "email_desc": "Sähköpostipalvelin, jonka kautta konsoli lähettää hälytykset ja ilmoitukset.",
-      "time_desc": "Laskutuskausien aikavyöhyke ja se, miten palvelin pitää kellonsa oikeassa ajassa.",
+      "time_desc": "Palvelimen aikavyöhyke ja se, miten palvelin pitää kellonsa oikeassa ajassa.",
       "advanced_desc": "Muokkaa palvelimen määritystiedostoja suoraan.",
       "admin_only": "Vain pääkäyttäjät ja palvelimen järjestelmänvalvojat voivat nähdä ja muuttaa näitä asetuksia.",
       "on_this_page": "Tällä sivulla",
@@ -7806,7 +7805,7 @@
       "os_yes": "Kyllä",
       "os_no": "Ei",
       "checked": "Kellon tarkistus valmis",
-      "open_time_settings": "Open Settings → Time / timezones (NTP & billing timezone)"
+      "open_time_settings": "Palvelimen aikavyöhykkeen ja kellon asetukset"
     },
     "packages": {
       "new": "Uusi paketti",
@@ -7940,7 +7939,7 @@
       "remaining": "Jäljellä",
       "overage": "Ylitys",
       "month_total": "Kuukausi yhteensä",
-      "timezone": "Billing timezone",
+      "timezone": "Palvelimen aikavyöhyke",
       "prev_month": "Vanhempi kuukausi",
       "next_month": "Uudempi kuukausi",
       "hint": "Right-click a package row for preview. Month history is kept when usage resets."

@@ -1173,7 +1173,6 @@
       "timezone_desc": "O fuso horário de tudo o que o servidor agenda ou conta por dias: períodos de faturação, janelas de manutenção, relatórios, alertas e cópias de segurança.",
       "billing_month_hint": "Um novo dia começa à meia-noite neste fuso horário, e um novo período de faturação à meia-noite do dia 1. As sessões abertas não são interrompidas.",
       "billing_timezone": "Fuso horário",
-      "billing_timezone_hint": "Ex.: Europe/Warsaw. Afeta o uso mensal e o excesso.",
       "detected": "Fuso detetado: {tz}",
       "ntp_desc": "Mantenha o relógio do servidor NeoDesk sincronizado para tempos de sessão faturáveis precisos.",
       "save": "Guardar definições de hora",
@@ -1222,7 +1221,7 @@
       "backup_desc": "Transfira uma cópia de tudo o que este servidor precisa, crie cópias de forma agendada ou restaure a partir de uma.",
       "updates_desc": "Procurar uma versão mais recente do NeoDesk e instalá-la.",
       "email_desc": "O servidor de correio que a consola utiliza para enviar alertas e notificações.",
-      "time_desc": "O fuso horário dos períodos de faturação e a forma como o servidor mantém o relógio certo.",
+      "time_desc": "O fuso horário do servidor e a forma como o servidor mantém o relógio certo.",
       "advanced_desc": "Editar diretamente os ficheiros de configuração do servidor.",
       "admin_only": "Apenas os superadministradores e os administradores do servidor podem ver e alterar estas definições.",
       "on_this_page": "Nesta página",
@@ -7800,7 +7799,7 @@
       "os_yes": "Sim",
       "os_no": "Não",
       "checked": "Verificação do relógio concluída",
-      "open_time_settings": "Open Settings → Time / timezones (NTP & billing timezone)"
+      "open_time_settings": "Definições do fuso horário e do relógio do servidor"
     },
     "packages": {
       "new": "Novo pacote",
@@ -7934,7 +7933,7 @@
       "remaining": "Restante",
       "overage": "Excedente",
       "month_total": "Total do mês",
-      "timezone": "Billing timezone",
+      "timezone": "Fuso horário do servidor",
       "prev_month": "Mês mais antigo",
       "next_month": "Mês mais recente",
       "hint": "Right-click a package row for preview. Month history is kept when usage resets."

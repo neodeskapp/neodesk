@@ -1179,7 +1179,6 @@
       "timezone_desc": "Minden olyan dolog időzónája, amit a szerver ütemez vagy napokban számol: számlázási időszakok, karbantartási ablakok, jelentések, riasztások és biztonsági mentések.",
       "billing_month_hint": "Ebben az időzónában éjfélkor kezdődik az új nap, és a hónap 1. napján éjfélkor az új számlázási időszak. A nyitott munkamenetek nem szakadnak meg.",
       "billing_timezone": "Időzóna",
-      "billing_timezone_hint": "Pl. Europe/Warsaw. Hatással van a havi használatra és túllépésre.",
       "detected": "Észlelt zóna: {tz}",
       "ntp_desc": "Tartsa szinkronban a NeoDesk szerverórát a számlázható munkamenet-idők pontosságához.",
       "save": "Időbeállítások mentése",
@@ -1228,7 +1227,7 @@
       "backup_desc": "Töltsön le egy másolatot mindarról, amire ennek a szervernek szüksége van, készítsen másolatokat ütemezetten, vagy állítson vissza egy másolatból.",
       "updates_desc": "Újabb NeoDesk-verzió keresése és telepítése.",
       "email_desc": "A levelezőszerver, amelyen keresztül a konzol a riasztásokat és értesítéseket küldi.",
-      "time_desc": "A számlázási időszakok időzónája, és hogy a szerver hogyan tartja pontosan az óráját.",
+      "time_desc": "A szerver időzónája, és hogy a szerver hogyan tartja pontosan az óráját.",
       "advanced_desc": "A szerver konfigurációs fájljainak közvetlen szerkesztése.",
       "admin_only": "Ezeket a beállításokat csak a szuper rendszergazdák és a szerver-rendszergazdák láthatják és módosíthatják.",
       "on_this_page": "Ezen az oldalon",
@@ -7806,7 +7805,7 @@
       "os_yes": "Igen",
       "os_no": "Nem",
       "checked": "Óraellenőrzés kész",
-      "open_time_settings": "Open Settings → Time / timezones (NTP & billing timezone)"
+      "open_time_settings": "A szerver időzónájának és órájának beállításai"
     },
     "packages": {
       "new": "Új csomag",
@@ -7940,7 +7939,7 @@
       "remaining": "Hátralévő",
       "overage": "Túllépés",
       "month_total": "Havi összesen",
-      "timezone": "Billing timezone",
+      "timezone": "A szerver időzónája",
       "prev_month": "Korábbi hónap",
       "next_month": "Újabb hónap",
       "hint": "Right-click a package row for preview. Month history is kept when usage resets."

@@ -864,7 +864,6 @@
             "timezone_desc": "The time zone of everything the server schedules or counts by day: billing periods, maintenance windows, reports, alerts and backups.",
             "billing_month_hint": "A new day starts at midnight in this time zone, and a new billing period at midnight on the 1st. Open sessions are not interrupted.",
             "billing_timezone": "Time zone",
-            "billing_timezone_hint": "Example: Europe/Warsaw. Affects package monthly usage and overage totals.",
             "detected": "Detected timezone: {tz}",
             "ntp_desc": "Keep the NeoDesk server clock synchronized so billable session times are accurate.",
             "save": "Save time settings",
@@ -1230,7 +1229,7 @@
             "backup_desc": "Download a copy of everything this server needs, make copies on a schedule, or restore from one.",
             "updates_desc": "Check for a newer NeoDesk version and install it.",
             "email_desc": "The mail server the console uses to send alerts and notifications.",
-            "time_desc": "The time zone for billing periods and how the server keeps its clock correct.",
+            "time_desc": "The server's time zone and how the server keeps its clock correct.",
             "advanced_desc": "Edit the server's configuration files directly.",
             "admin_only": "Only super admins and server admins can see and change these settings.",
             "on_this_page": "On this page",
@@ -7855,7 +7854,7 @@
             "status_error": "Last error",
             "os_yes": "Yes",
             "os_no": "No",
-            "open_time_settings": "Server time and billing time zone settings"
+            "open_time_settings": "Server time zone and clock settings"
         },
         "packages": {
             "new": "New package",
@@ -7899,7 +7898,7 @@
             "remaining": "Remaining",
             "overage": "Overage",
             "month_total": "Month total",
-            "timezone": "Billing time zone",
+            "timezone": "Server time zone",
             "prev_month": "Older month",
             "next_month": "Newer month",
             "hint": "Usage is kept for each month, also after the included time resets."
