@@ -57,7 +57,7 @@ describe('server management answers', () => {
 			isDirectory: true,
 			isSymlink: false,
 			mode: 493,
-			size: null
+			sizeBytes: null
 		});
 		expect(String(vi.mocked(fetch).mock.calls[0]?.[0])).toBe('/api/server-management/files?path=%2Fapp');
 	});

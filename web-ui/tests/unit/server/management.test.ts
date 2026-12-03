@@ -60,14 +60,13 @@ describe('server states', () => {
 		expect(share(-4)).toBe(0);
 		expect(share(140)).toBe(100);
 		expect(share('x')).toBe(0);
-		expect(diskShare({ size: 200, used: 50 })).toBe(25);
-		expect(diskShare({ total: 400, used: 100 })).toBe(25);
-		expect(diskShare({ used: 5 })).toBe(0);
+		expect(diskShare({ sizeBytes: 200, usedBytes: 50 })).toBe(25);
+		expect(diskShare({ usedBytes: 5 })).toBe(0);
 	});
 });
 
 describe('history chart', () => {
-	const at = (s: number, cpu = 10, mem = 20) => ({ at: s * 1000, cpu, mem });
+	const at = (s: number, cpu = 10, mem = 20) => ({ at: s * 1000, cpuPercent: cpu, memPercent: mem });
 
 	test('only the samples without a break up to now', () => {
 		const run = recentRun([at(0), at(2), at(40), at(42), at(44)]);

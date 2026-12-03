@@ -77,17 +77,17 @@ func (n Num) MarshalJSON() ([]byte, error) {
 // Memory is the machine's memory in bytes and the share in use in percent
 // with one decimal.
 type Memory struct {
-	Total   Num `json:"total"`
-	Free    Num `json:"free"`
-	Used    Num `json:"used"`
-	Percent Num `json:"percent"`
+	Total   Num `json:"totalBytes"`
+	Free    Num `json:"freeBytes"`
+	Used    Num `json:"usedBytes"`
+	Percent Num `json:"usedPercent"`
 }
 
 // Swap is the swap space in bytes (Linux only; zero elsewhere).
 type Swap struct {
-	Total Num `json:"total"`
-	Used  Num `json:"used"`
-	Free  Num `json:"free"`
+	Total Num `json:"totalBytes"`
+	Used  Num `json:"usedBytes"`
+	Free  Num `json:"freeBytes"`
 }
 
 // Disk is a mounted file system: where, its type, its size, the bytes in
@@ -95,9 +95,9 @@ type Swap struct {
 type Disk struct {
 	Mount  string `json:"mount"`
 	FSType string `json:"fstype"`
-	Size   Num    `json:"size"`
-	Used   Num    `json:"used"`
-	Avail  Num    `json:"avail"`
+	Size   Num    `json:"sizeBytes"`
+	Used   Num    `json:"usedBytes"`
+	Avail  Num    `json:"availBytes"`
 }
 
 // NetAddress is an address of a network interface that is not a loopback
@@ -114,20 +114,20 @@ type NetAddress struct {
 // in percent.
 type Sample struct {
 	TS  httpx.MilliTime `json:"at"`
-	CPU Num             `json:"cpu"`
-	Mem Num             `json:"mem"`
+	CPU Num             `json:"cpuPercent"`
+	Mem Num             `json:"memPercent"`
 }
 
 // Snapshot is what GET /api/server-management/resources answers, in the
 // order of its keys.
 type Snapshot struct {
 	TS          httpx.MilliTime `json:"at"`
-	CPU         Num             `json:"cpu"`
+	CPU         Num             `json:"cpuPercent"`
 	Mem         Memory          `json:"mem"`
 	Swap        Swap            `json:"swap"`
 	Load        []Num           `json:"load"`
-	Uptime      Num             `json:"uptime"`
-	NodeUptime  Num             `json:"nodeUptime"`
+	Uptime      Num             `json:"uptimeSeconds"`
+	NodeUptime  Num             `json:"nodeUptimeSeconds"`
 	CPUCount    int             `json:"cpuCount"`
 	CPUModel    string          `json:"cpuModel"`
 	Platform    string          `json:"platform"`

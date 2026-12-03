@@ -57,7 +57,7 @@ type Entry struct {
 	IsDirectory bool    `json:"isDirectory"`
 	IsFile      bool    `json:"isFile"`
 	IsSymlink   bool    `json:"isSymlink"`
-	Size        int64   `json:"size"`
+	Size        int64   `json:"sizeBytes"`
 	Mtime       *string `json:"mtime"`
 	Mode        *uint32 `json:"mode"`
 	UID         *int64  `json:"uid"`
@@ -129,7 +129,7 @@ func (s *Service) ListDirectory(p string) (*Listing, error) {
 // Preview is the start of a file (readFilePreview).
 type Preview struct {
 	Path      string `json:"path"`
-	Size      int64  `json:"size"`
+	Size      int64  `json:"sizeBytes"`
 	Mtime     string `json:"mtime"`
 	Mode      uint32 `json:"mode"`
 	IsBinary  bool   `json:"isBinary"`
