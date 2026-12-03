@@ -7697,7 +7697,8 @@
     "files_roots_loading": "Chargement des dossiers…",
     "files_roots_none": "La console n'a indiqué aucun dossier. Elle commence dans /.",
     "files_roots_error": "Impossible de charger la liste des dossiers. La liste des fichiers commence dans /.",
-    "files_super_admin_only": "Seul un super administrateur peut ouvrir des fichiers ici, car ces dossiers contiennent les clés et les secrets du serveur."
+    "files_super_admin_only": "Seul un super administrateur peut ouvrir des fichiers ici, car ces dossiers contiennent les clés et les secrets du serveur.",
+    "term_clipboard": "Ctrl+C copie le texte sélectionné et sinon arrête la commande en cours ; Ctrl+Maj+C copie toujours, Ctrl+V colle."
   },
   "server_attestation": {
     "warning_body": "Le test ouvre jusqu'à 500 connexions simulées vers le serveur d'ID et relais et dure jusqu'à 10 minutes. Il charge le serveur de production : lancez-le en heures creuses.",

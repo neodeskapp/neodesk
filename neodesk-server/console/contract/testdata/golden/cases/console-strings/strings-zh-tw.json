@@ -447,6 +447,7 @@
      },
      "api_tokens": {
       "access": "存取",
+      "accounts_stay": "用它建立的帳戶會保留：{list}。請在「用戶」頁面檢查它們。",
       "actions_for": "{name} 的動作",
       "allow_bad": "以下不是位址或網路：{list}",
       "allow_list": "允許的位址",
@@ -537,8 +538,7 @@
       "state_expired": "已過期",
       "state_revoked": "已撤銷",
       "status": "狀態",
-      "title": "API 權杖",
-      "accounts_stay": "用它建立的帳戶會保留：{list}。請在「用戶」頁面檢查它們。"
+      "title": "API 權杖"
      },
      "attestation": {
       "actions_for": "{device} 的操作",
@@ -1003,6 +1003,7 @@
       "action_telemetry_command_result": "遙測命令結果",
       "action_telemetry_snapshot_error": "遙測錯誤",
       "action_template_created": "範本已建立",
+      "action_template_deleted": "範本已刪除",
       "action_temporary_password_set": "已設定臨時密碼",
       "action_tenant_changed": "租戶已儲存",
       "action_tenant_created": "已建立租戶",
@@ -1132,8 +1133,7 @@
       "value_support": "支援",
       "value_too_late": "詢問太晚",
       "value_via_console": "網頁主控台",
-      "value_via_desktop": "NeoDesk Desktop",
-      "action_template_deleted": "範本已刪除"
+      "value_via_desktop": "NeoDesk Desktop"
      },
      "auditforward": {
       "action_failed": "操作失敗：{reason}",
@@ -8709,6 +8709,7 @@
       "tab_overview": "概覽",
       "tab_services": "服務",
       "tab_terminal": "終端",
+      "term_clipboard": "Ctrl+C 複製選取的文字，未選取時中止執行中的命令；Ctrl+Shift+C 一律複製，Ctrl+V 貼上。",
       "term_connected": "已連接",
       "term_connected_as": "已在 {platform} 以 {user} 身分連線。",
       "term_connecting": "連接中…",

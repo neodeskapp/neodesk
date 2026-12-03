@@ -7676,7 +7676,8 @@
     "files_roots_loading": "Cargando carpetas…",
     "files_roots_none": "La consola no indicó ninguna carpeta. Empieza en /.",
     "files_roots_error": "No se pudo cargar la lista de carpetas. La lista de archivos empieza en /.",
-    "files_super_admin_only": "Solo un superadministrador puede abrir archivos aquí, porque estas carpetas contienen las claves y los secretos del servidor."
+    "files_super_admin_only": "Solo un superadministrador puede abrir archivos aquí, porque estas carpetas contienen las claves y los secretos del servidor.",
+    "term_clipboard": "Ctrl+C copia el texto seleccionado y, si no hay selección, detiene el comando en curso; Ctrl+Mayús+C siempre copia, Ctrl+V pega."
   },
   "download": {
     "title": "Descargar NeoDesk",

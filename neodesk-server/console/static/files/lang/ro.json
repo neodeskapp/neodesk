@@ -7730,7 +7730,8 @@
     "files_roots_loading": "Se încarcă folderele…",
     "files_roots_none": "Consola nu a raportat niciun folder. Pornește din /.",
     "files_roots_error": "Lista de foldere nu a putut fi încărcată. Lista de fișiere pornește din /.",
-    "files_super_admin_only": "Doar un super administrator poate deschide fișiere aici, deoarece aceste foldere conțin cheile și secretele serverului."
+    "files_super_admin_only": "Doar un super administrator poate deschide fișiere aici, deoarece aceste foldere conțin cheile și secretele serverului.",
+    "term_clipboard": "Ctrl+C copiază textul selectat, altfel oprește comanda în curs; Ctrl+Shift+C copiază mereu, Ctrl+V lipește."
   },
   "download": {
     "title": "Descărcați NeoDesk",

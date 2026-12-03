@@ -7676,7 +7676,8 @@
     "files_roots_loading": "Caricamento delle cartelle…",
     "files_roots_none": "La console non ha indicato cartelle. Parte da /.",
     "files_roots_error": "Impossibile caricare l'elenco delle cartelle. L'elenco dei file parte da /.",
-    "files_super_admin_only": "Solo un super amministratore può aprire i file qui, perché queste cartelle contengono le chiavi e i segreti del server."
+    "files_super_admin_only": "Solo un super amministratore può aprire i file qui, perché queste cartelle contengono le chiavi e i segreti del server.",
+    "term_clipboard": "Ctrl+C copia il testo selezionato, altrimenti interrompe il comando in corso; Ctrl+Maiusc+C copia sempre, Ctrl+V incolla."
   },
   "download": {
     "title": "Scarica NeoDesk",

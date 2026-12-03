@@ -7697,7 +7697,8 @@
     "files_roots_loading": "正在載入資料夾…",
     "files_roots_none": "主控台沒有回報任何資料夾，將從 / 開始。",
     "files_roots_error": "無法載入資料夾清單。檔案清單從 / 開始。",
-    "files_super_admin_only": "只有超級管理員可以在此開啟檔案，因為這些資料夾存放著伺服器的金鑰與機密。"
+    "files_super_admin_only": "只有超級管理員可以在此開啟檔案，因為這些資料夾存放著伺服器的金鑰與機密。",
+    "term_clipboard": "Ctrl+C 複製選取的文字，未選取時中止執行中的命令；Ctrl+Shift+C 一律複製，Ctrl+V 貼上。"
   },
   "server_attestation": {
     "warning_body": "測試會對 ID 與中繼伺服器開啟最多 500 個模擬連線，最長 10 分鐘。它會加重正式伺服器的負載，請在離峰時段執行。",

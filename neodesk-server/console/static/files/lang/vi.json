@@ -7682,7 +7682,8 @@
     "files_roots_loading": "Đang tải thư mục…",
     "files_roots_none": "Bảng điều khiển không báo thư mục nào. Bắt đầu ở /.",
     "files_roots_error": "Không tải được danh sách thư mục. Danh sách tệp bắt đầu ở /.",
-    "files_super_admin_only": "Chỉ quản trị viên cấp cao mới mở được tệp ở đây, vì các thư mục này chứa khóa và bí mật của máy chủ."
+    "files_super_admin_only": "Chỉ quản trị viên cấp cao mới mở được tệp ở đây, vì các thư mục này chứa khóa và bí mật của máy chủ.",
+    "term_clipboard": "Ctrl+C sao chép văn bản đã chọn, nếu không có thì dừng lệnh đang chạy; Ctrl+Shift+C luôn sao chép, Ctrl+V dán."
   },
   "download": {
     "title": "Tải xuống NeoDesk",

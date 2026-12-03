@@ -7682,7 +7682,8 @@
     "files_roots_loading": "Klasörler yükleniyor…",
     "files_roots_none": "Konsol hiçbir klasör bildirmedi. / konumunda başlar.",
     "files_roots_error": "Klasör listesi yüklenemedi. Dosya listesi / konumunda başlar.",
-    "files_super_admin_only": "Burada yalnızca süper yönetici dosya açabilir, çünkü bu klasörler sunucunun anahtarlarını ve gizli bilgilerini içerir."
+    "files_super_admin_only": "Burada yalnızca süper yönetici dosya açabilir, çünkü bu klasörler sunucunun anahtarlarını ve gizli bilgilerini içerir.",
+    "term_clipboard": "Ctrl+C seçili metni kopyalar, seçim yoksa çalışan komutu durdurur; Ctrl+Shift+C her zaman kopyalar, Ctrl+V yapıştırır."
   },
   "download": {
     "title": "NeoDesk'i indirin",

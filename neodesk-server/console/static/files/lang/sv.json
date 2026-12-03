@@ -7682,7 +7682,8 @@
     "files_roots_loading": "Läser in mappar…",
     "files_roots_none": "Konsolen angav inga mappar. Den börjar i /.",
     "files_roots_error": "Det gick inte att läsa in listan över mappar. Fillistan börjar i /.",
-    "files_super_admin_only": "Bara en superadministratör kan öppna filer här, eftersom de här mapparna innehåller serverns nycklar och hemligheter."
+    "files_super_admin_only": "Bara en superadministratör kan öppna filer här, eftersom de här mapparna innehåller serverns nycklar och hemligheter.",
+    "term_clipboard": "Ctrl+C kopierar markerad text och stoppar annars kommandot som körs; Ctrl+Skift+C kopierar alltid, Ctrl+V klistrar in."
   },
   "download": {
     "title": "Ladda ner NeoDesk",

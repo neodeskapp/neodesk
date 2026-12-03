@@ -7789,7 +7789,8 @@
     "files_roots_loading": "Wczytywanie folderów…",
     "files_roots_none": "Konsola nie zgłosiła żadnych folderów. Zaczyna w /.",
     "files_roots_error": "Nie udało się wczytać listy folderów. Lista plików zaczyna się w /.",
-    "files_super_admin_only": "Tylko superadministrator może tu otwierać pliki, ponieważ te foldery zawierają klucze i sekrety serwera."
+    "files_super_admin_only": "Tylko superadministrator może tu otwierać pliki, ponieważ te foldery zawierają klucze i sekrety serwera.",
+    "term_clipboard": "Ctrl+C kopiuje zaznaczony tekst, a bez zaznaczenia przerywa bieżące polecenie; Ctrl+Shift+C zawsze kopiuje, Ctrl+V wkleja."
   },
   "server_attestation": {
     "warning_body": "Test otwiera do 500 symulowanych połączeń z serwerem ID i przekaźnikowym i trwa do 10 minut. Obciąża serwer produkcyjny, więc uruchamiaj go poza godzinami szczytu.",

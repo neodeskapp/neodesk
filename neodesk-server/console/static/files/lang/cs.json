@@ -7724,7 +7724,8 @@
     "files_roots_loading": "Načítání složek…",
     "files_roots_none": "Konzole neohlásila žádné složky. Začíná v /.",
     "files_roots_error": "Seznam složek se nepodařilo načíst. Seznam souborů začíná v /.",
-    "files_super_admin_only": "Soubory zde může otevřít jen super administrátor, protože tyto složky obsahují klíče a tajné údaje serveru."
+    "files_super_admin_only": "Soubory zde může otevřít jen super administrátor, protože tyto složky obsahují klíče a tajné údaje serveru.",
+    "term_clipboard": "Ctrl+C zkopíruje vybraný text, jinak zastaví běžící příkaz; Ctrl+Shift+C kopíruje vždy, Ctrl+V vkládá."
   },
   "download": {
     "title": "Stáhnout NeoDesk",

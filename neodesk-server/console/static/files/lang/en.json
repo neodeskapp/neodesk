@@ -7748,7 +7748,8 @@
         "files_roots_loading": "Loading folders…",
         "files_roots_none": "The console did not report any folders. It starts in /.",
         "files_roots_error": "Could not load the list of folders. The file list starts in /.",
-        "files_super_admin_only": "Only a super admin can open files here, because these folders hold the server's keys and secrets."
+        "files_super_admin_only": "Only a super admin can open files here, because these folders hold the server's keys and secrets.",
+        "term_clipboard": "Ctrl+C copies selected text and otherwise stops the running command; Ctrl+Shift+C always copies, Ctrl+V pastes."
     },
     "server_attestation": {
         "warning_body": "The test opens up to 500 simulated connections to the ID and relay server and takes up to 10 minutes. It loads the production server, so run it off-peak.",

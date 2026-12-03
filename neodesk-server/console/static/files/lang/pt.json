@@ -7676,7 +7676,8 @@
     "files_roots_loading": "A carregar pastas…",
     "files_roots_none": "A consola não indicou nenhuma pasta. Começa em /.",
     "files_roots_error": "Não foi possível carregar a lista de pastas. A lista de ficheiros começa em /.",
-    "files_super_admin_only": "Só um superadministrador pode abrir ficheiros aqui, porque estas pastas contêm as chaves e os segredos do servidor."
+    "files_super_admin_only": "Só um superadministrador pode abrir ficheiros aqui, porque estas pastas contêm as chaves e os segredos do servidor.",
+    "term_clipboard": "Ctrl+C copia o texto selecionado e, sem seleção, para o comando em execução; Ctrl+Shift+C copia sempre, Ctrl+V cola."
   },
   "download": {
     "title": "Transferir o NeoDesk",

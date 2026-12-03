@@ -7682,7 +7682,8 @@
     "files_roots_loading": "Mappák betöltése…",
     "files_roots_none": "A konzol nem jelzett mappát. A / mappában indul.",
     "files_roots_error": "A mappák listája nem tölthető be. A fájllista a / mappában indul.",
-    "files_super_admin_only": "Itt csak szuper rendszergazda nyithat meg fájlokat, mert ezek a mappák a szerver kulcsait és titkait tartalmazzák."
+    "files_super_admin_only": "Itt csak szuper rendszergazda nyithat meg fájlokat, mert ezek a mappák a szerver kulcsait és titkait tartalmazzák.",
+    "term_clipboard": "A Ctrl+C a kijelölt szöveget másolja, egyébként leállítja a futó parancsot; a Ctrl+Shift+C mindig másol, a Ctrl+V beilleszt."
   },
   "download": {
     "title": "A NeoDesk letöltése",

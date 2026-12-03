@@ -7676,7 +7676,8 @@
     "files_roots_loading": "폴더를 불러오는 중…",
     "files_roots_none": "콘솔이 알려준 폴더가 없습니다. / 에서 시작합니다.",
     "files_roots_error": "폴더 목록을 불러오지 못했습니다. 파일 목록은 / 에서 시작합니다.",
-    "files_super_admin_only": "이 폴더에는 서버의 키와 비밀 정보가 있으므로 최고 관리자만 여기서 파일을 열 수 있습니다."
+    "files_super_admin_only": "이 폴더에는 서버의 키와 비밀 정보가 있으므로 최고 관리자만 여기서 파일을 열 수 있습니다.",
+    "term_clipboard": "Ctrl+C는 선택한 텍스트를 복사하고, 선택이 없으면 실행 중인 명령을 멈춥니다. Ctrl+Shift+C는 항상 복사하고 Ctrl+V는 붙여넣습니다."
   },
   "download": {
     "title": "NeoDesk 다운로드",
