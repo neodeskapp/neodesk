@@ -483,6 +483,7 @@ LEGACY_CONSOLE_UNIT="/etc/systemd/system/neodesk-console.service"
 USE_POSTGRESQL="${USE_POSTGRESQL:-false}"  # true = PostgreSQL, false = SQLite
 POSTGRESQL_URI="${POSTGRESQL_URI:-}"       # postgres://user:pass@host:5432/dbname
 POSTGRESQL_DB_CREATED=false                # this run created the (empty) database
+INSTALL_DATABASE_BEFORE=""                 # the database the install ran on before this run (install_database)
 POSTGRESQL_USER="${POSTGRESQL_USER:-neodesk}"
 POSTGRESQL_PASS="${POSTGRESQL_PASS:-}"
 POSTGRESQL_DB="${POSTGRESQL_DB:-neodesk}"
@@ -4027,9 +4028,19 @@ choose_database_type() {
 }
 
 migrate_sqlite_to_postgresql() {
-    print_step "Migrating existing SQLite data to PostgreSQL..."
-    
     local sqlite_db="$RUSTDESK_PATH/db_v2.sqlite3"
+
+    # An install on PostgreSQL keeps its data there: the SQLite file is
+    # left from before its move and never copied over it
+    if is_postgres_url "$INSTALL_DATABASE_BEFORE"; then
+        print_info "The install runs on $(describe_database "$INSTALL_DATABASE_BEFORE") already; $sqlite_db is left from before and is not copied"
+        if ! same_database "$INSTALL_DATABASE_BEFORE" "$POSTGRESQL_URI"; then
+            print_warning "Its data stays in $(describe_database "$INSTALL_DATABASE_BEFORE"); the server uses $(describe_database "$POSTGRESQL_URI") from now on, and nothing is copied into it"
+        fi
+        return 0
+    fi
+
+    print_step "Migrating existing SQLite data to PostgreSQL..."
     
     if [ ! -f "$sqlite_db" ]; then
         print_info "No existing SQLite database found, skipping migration"
@@ -4060,16 +4071,16 @@ migrate_sqlite_to_postgresql() {
         overwrite="-overwrite"
     fi
 
-    print_step "Creating backup before migration..."
-    "$migrate_bin" -mode backup -src "$sqlite_db" 2>&1 || true
+    backup_migration_source "$migrate_bin" "$sqlite_db"
 
     print_step "Moving the SQLite install to PostgreSQL..."
     if "$migrate_bin" -mode sqlite2pg -src "$sqlite_db" -dst "$POSTGRESQL_URI" ${overwrite:+"$overwrite"} 2>&1; then
         use_database_in_env postgres "$POSTGRESQL_URI"
-        print_success "The install now runs on PostgreSQL"
+        print_success "The install now runs on $(describe_database "$(install_database)")"
     else
-        print_warning "The move to PostgreSQL failed (output above): the server keeps using $sqlite_db"
+        print_warning "The move to PostgreSQL failed (output above)"
         keep_sqlite_install "$sqlite_db"
+        say_install_database
     fi
 }
 
@@ -4904,6 +4915,89 @@ env_database_type() {
     fi
 }
 
+# install_database: the database the install runs on, read from the
+# console's .env: a postgres:// address, or the SQLite file (db_v2.sqlite3
+# in the server's folder when .env names none). Empty without .env.
+install_database() {
+    [ -f "$CONSOLE_PATH/.env" ] || return 0
+    local url
+    url=$(env_database_url "$CONSOLE_PATH/.env")
+    printf '%s\n' "${url:-$RUSTDESK_PATH/db_v2.sqlite3}"
+}
+
+# postgres_target ADDRESS: host:port/database of a postgres:// address,
+# without user and password; the port is 5432 when it names none.
+postgres_target() {
+    local rest="${1#*://}" host_port db=""
+    rest="${rest%%\?*}"
+    rest="${rest%%#*}"
+    host_port="${rest%%/*}"
+    host_port="${host_port##*@}"
+    case "$rest" in
+        */*) db="${rest#*/}" ;;
+    esac
+    host_port="${host_port,,}"
+    [[ "$host_port" =~ :[0-9]+$ ]] || host_port="$host_port:5432"
+    printf '%s/%s\n' "$host_port" "$db"
+}
+
+# describe_database DB: a database as messages name it: PostgreSQL
+# (host:port/database), never with its password, or SQLite (path).
+describe_database() {
+    if is_postgres_url "$1"; then
+        printf 'PostgreSQL (%s)\n' "$(postgres_target "$1")"
+    else
+        printf 'SQLite (%s)\n' "$1"
+    fi
+}
+
+# same_database A B: true when both name the same database: the same
+# PostgreSQL host, port and database whatever the user and password, or
+# the same SQLite file.
+same_database() {
+    [ -n "$1" ] && [ -n "$2" ] || return 1
+    if is_postgres_url "$1"; then
+        is_postgres_url "$2" && [ "$(postgres_target "$1")" = "$(postgres_target "$2")" ]
+        return
+    fi
+    is_postgres_url "$2" && return 1
+    [ "$(realpath -m -- "$1" 2>/dev/null || printf '%s' "$1")" = "$(realpath -m -- "$2" 2>/dev/null || printf '%s' "$2")" ]
+}
+
+# say_install_database [PREFIX]: where the install runs now, read from .env.
+say_install_database() {
+    local db
+    db=$(install_database)
+    [ -z "$db" ] || print_info "${1:-The install runs on} $(describe_database "$db")"
+}
+
+# confirm_replace_live_database DB SOURCE: asks before a copy replaces the
+# database the install runs on. True only when the user types REPLACE; a
+# run without questions never replaces it.
+confirm_replace_live_database() {
+    local answer=""
+    print_warning "$(describe_database "$1") is the live database of this install."
+    print_warning "Copying $2 into it replaces everything in it, also every change made since $2 was written."
+    [ "$AUTO_MODE" != true ] || return 1
+    read -rp "Type REPLACE to replace the live database of this install (anything else keeps it): " answer || return 1
+    [ "$answer" = REPLACE ]
+}
+
+# backup_migration_source BIN SRC: the migration tool's copy of a SQLite
+# file before a move, and where it is. It holds the database only, not
+# the key files next to it.
+backup_migration_source() {
+    local out made
+    print_step "Creating backup before migration..."
+    if out=$("$1" -mode backup -src "$2" 2>&1) && made=$(printf '%s\n' "$out" | sed -n 's/.*Backup created: //p' | head -n1) && [ -n "$made" ]; then
+        print_info "Backup of $2: $made"
+        print_info "It holds the database only, not the key files .device_vault_key, .integrations_key and recordings.key; those stay where they are"
+    else
+        [ -z "$out" ] || printf '%s\n' "$out"
+        print_warning "No backup of $2 was made (output above)"
+    fi
+}
+
 # binary_migrates [BIN]: true when the binary carries the migrate command
 # (sqlite2pg, pg2sqlite, rust2go and backup of a SQLite file).
 binary_migrates() {
@@ -5618,6 +5712,8 @@ do_install() {
         [ "$AUTO_MODE" = true ] || press_enter
         return 1
     fi
+    # Before the install writes .env anew
+    INSTALL_DATABASE_BEFORE=$(install_database)
 
     if [ "$INSTALL_STATUS" = "complete" ]; then
         print_warning "NeoDesk is already installed!"
@@ -8264,6 +8360,12 @@ do_migrate_database() {
             read -p "Destination (SQLite path, or postgres:// URI without the password) [new file next to source]: " dst_db
             dst_db=$(add_postgres_password "$dst_db")
             dst_db="${dst_db:-$(dirname "$src_db")/neodesk.sqlite3}"
+            if same_database "$(install_database)" "$dst_db"; then
+                print_error "$(describe_database "$dst_db") is the live database of this install: Rust → Go writes into a new database"
+                say_install_database
+                press_enter
+                return
+            fi
             if ! migrate_dst_overwrite "$dst_db"; then
                 press_enter
                 return
@@ -8286,9 +8388,26 @@ do_migrate_database() {
         2)
             # SQLite → PostgreSQL
             echo ""
-            local default_src="$RUSTDESK_PATH/db_v2.sqlite3"
-            read -p "Source SQLite database [$default_src]: " src_db
-            src_db="${src_db:-$default_src}"
+            # An install on PostgreSQL gets no SQLite file as the default
+            # source: the one in its folder is left from before its move
+            local live on_postgres=false
+            live=$(install_database)
+            is_postgres_url "$live" && on_postgres=true
+            if [ "$on_postgres" = true ]; then
+                print_info "This install runs on $(describe_database "$live") already; the SQLite file in its folder is left from before."
+                print_info "This copies a SQLite file into a PostgreSQL database; the install stays on its database."
+                read -p "Source SQLite database (no default): " src_db
+                if [ -z "$src_db" ]; then
+                    print_info "Nothing was copied."
+                    say_install_database
+                    press_enter
+                    return
+                fi
+            else
+                local default_src="${live:-$RUSTDESK_PATH/db_v2.sqlite3}"
+                read -p "Source SQLite database [$default_src]: " src_db
+                src_db="${src_db:-$default_src}"
+            fi
 
             if [ ! -f "$src_db" ]; then
                 print_error "Source database not found: $src_db"
@@ -8304,32 +8423,49 @@ do_migrate_database() {
             fi
 
             print_info "Every table of the server and the console moves: devices, users, settings, tickets, groups, audit log and the rest."
-            local pg_overwrite=""
-            if confirm "If the PostgreSQL database already holds data, replace all of it?"; then
+            # The database the install runs on is replaced only after the
+            # user typed REPLACE for it, and is backed up first
+            local pg_overwrite="" into_live=false
+            [ "$on_postgres" = true ] && same_database "$live" "$pg_uri" && into_live=true
+            if [ "$into_live" = true ]; then
+                if ! confirm_replace_live_database "$live" "$src_db"; then
+                    print_info "Nothing was copied."
+                    say_install_database
+                    press_enter
+                    return
+                fi
+                pg_overwrite="-overwrite"
+                do_backup_silent
+            elif confirm "If the PostgreSQL database already holds data, replace all of it?"; then
                 pg_overwrite="-overwrite"
             fi
 
-            print_step "Creating backup before migration..."
-            "$migrate_bin" -mode backup -src "$src_db" 2>&1 || true
+            backup_migration_source "$migrate_bin" "$src_db"
 
             # The install's own database: the server stops for the copy and
             # starts again on the new database
             local own_db=false
-            [ "$src_db" = "$RUSTDESK_PATH/db_v2.sqlite3" ] && [ -f "$CONSOLE_PATH/.env" ] && own_db=true
-            [ "$own_db" = true ] && systemctl stop "$SERVER_SERVICE" 2>/dev/null
+            [ "$on_postgres" = false ] && same_database "$live" "$src_db" && own_db=true
+            if [ "$own_db" = true ] || [ "$into_live" = true ]; then
+                systemctl stop "$SERVER_SERVICE" 2>/dev/null
+            fi
 
             print_step "Running SQLite → PostgreSQL migration..."
             if "$migrate_bin" -mode sqlite2pg -src "$src_db" -dst "$pg_uri" ${pg_overwrite:+"$pg_overwrite"} 2>&1; then
                 print_success "SQLite → PostgreSQL migration completed successfully!"
                 if [ "$own_db" = true ]; then
                     use_database_in_env postgres "$pg_uri"
-                    print_success "The install now runs on PostgreSQL"
+                    print_success "The install now runs on $(describe_database "$(install_database)")"
+                else
+                    say_install_database
                 fi
             else
                 print_error "Migration failed. Check the output above for details."
-                [ "$own_db" = true ] && print_info "The install stays on $src_db"
+                say_install_database
             fi
-            [ "$own_db" = true ] && systemctl restart "$SERVER_SERVICE" 2>/dev/null
+            if [ "$own_db" = true ] || [ "$into_live" = true ]; then
+                systemctl restart "$SERVER_SERVICE" 2>/dev/null
+            fi
             ;;
         3)
             # PostgreSQL → SQLite
@@ -8341,25 +8477,58 @@ do_migrate_database() {
                 return
             fi
 
-            local default_dst="$RUSTDESK_PATH/db_v2.sqlite3"
-            read -p "Destination SQLite file [$default_dst]: " dst_db
-            dst_db="${dst_db:-$default_dst}"
+            # An install on SQLite gets no default destination: the file in
+            # its folder is the database it runs on
+            local live on_sqlite=false
+            live=$(install_database)
+            [ -n "$live" ] && ! is_postgres_url "$live" && on_sqlite=true
+            if [ "$on_sqlite" = true ]; then
+                print_info "This install runs on $(describe_database "$live")."
+                read -p "Destination SQLite file (no default): " dst_db
+                if [ -z "$dst_db" ]; then
+                    print_info "Nothing was copied."
+                    say_install_database
+                    press_enter
+                    return
+                fi
+            else
+                local default_dst="$RUSTDESK_PATH/db_v2.sqlite3"
+                read -p "Destination SQLite file [$default_dst]: " dst_db
+                dst_db="${dst_db:-$default_dst}"
+            fi
 
             print_info "Every table of the server and the console moves: devices, users, settings, tickets, groups, audit log and the rest."
-            if ! migrate_dst_overwrite "$dst_db"; then
+            # The database the install runs on is replaced only after the
+            # user typed REPLACE for it, and is backed up first
+            local into_live=false
+            [ "$on_sqlite" = true ] && same_database "$live" "$dst_db" && into_live=true
+            if [ "$into_live" = true ]; then
+                if ! confirm_replace_live_database "$live" "$(describe_database "$pg_uri")"; then
+                    print_info "Nothing was copied."
+                    say_install_database
+                    press_enter
+                    return
+                fi
+                MIGRATE_OVERWRITE="-overwrite"
+                do_backup_silent
+            elif ! migrate_dst_overwrite "$dst_db"; then
+                print_info "Nothing was copied."
+                say_install_database
                 press_enter
                 return
             fi
             if [ -n "$MIGRATE_OVERWRITE" ] && [ -f "$dst_db" ]; then
-                "$migrate_bin" -mode backup -src "$dst_db" 2>&1 || true
+                backup_migration_source "$migrate_bin" "$dst_db"
             fi
 
             # The install's own database: the server stops for the copy and
             # starts again on the new database
             local own_pg=false
-            [ -f "$CONSOLE_PATH/.env" ] && [ "$(env_database_url "$CONSOLE_PATH/.env")" = "$pg_uri" ] \
-                && [ "$dst_db" = "$RUSTDESK_PATH/db_v2.sqlite3" ] && own_pg=true
-            [ "$own_pg" = true ] && systemctl stop "$SERVER_SERVICE" 2>/dev/null
+            is_postgres_url "$live" && same_database "$live" "$pg_uri" \
+                && same_database "$dst_db" "$RUSTDESK_PATH/db_v2.sqlite3" && own_pg=true
+            if [ "$own_pg" = true ] || [ "$into_live" = true ]; then
+                systemctl stop "$SERVER_SERVICE" 2>/dev/null
+            fi
 
             print_step "Running PostgreSQL → SQLite migration..."
             if "$migrate_bin" -mode pg2sqlite -src "$pg_uri" -dst "$dst_db" ${MIGRATE_OVERWRITE:+"$MIGRATE_OVERWRITE"} 2>&1; then
@@ -8367,12 +8536,17 @@ do_migrate_database() {
                 print_success "PostgreSQL → SQLite migration completed successfully!"
                 if [ "$own_pg" = true ]; then
                     use_database_in_env sqlite "$dst_db"
-                    print_success "The install now runs on SQLite ($dst_db)"
+                    print_success "The install now runs on $(describe_database "$(install_database)")"
+                else
+                    say_install_database
                 fi
             else
                 print_error "Migration failed. Check the output above for details."
+                say_install_database
             fi
-            [ "$own_pg" = true ] && systemctl restart "$SERVER_SERVICE" 2>/dev/null
+            if [ "$own_pg" = true ] || [ "$into_live" = true ]; then
+                systemctl restart "$SERVER_SERVICE" 2>/dev/null
+            fi
             ;;
         4)
             # Backup

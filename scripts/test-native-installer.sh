@@ -467,6 +467,136 @@ FAKE_SERVER
     [ ! -s "$calls" ] || fail "a binary without the migrate command ran: $(cat "$calls")"
 )
 
+# #768: the migration menu never replaces the database the install runs
+# on unless the user typed REPLACE for it. An install on PostgreSQL gets
+# no SQLite file as the default source, and every message after a copy
+# that did not happen names the database the install runs on, read from
+# .env. The other way round the same holds for an install on SQLite.
+test_migration_menu_keeps_the_live_database() (
+    local temp_dir calls
+    temp_dir=$(mktemp -d)
+    trap 'rm -rf "$temp_dir"' EXIT
+    calls="$temp_dir/calls"
+    mkdir -p "$temp_dir/rustdesk" "$temp_dir/console"
+    printf '0' > "$temp_dir/exit"
+    cat > "$temp_dir/rustdesk/neodesk-server" <<FAKE_SERVER
+#!/usr/bin/env bash
+# Stands in for the binary: migrate -mode sqlite2pg|pg2sqlite (its commands)
+[ "\${1:-}" = migrate ] && shift
+printf '%s\n' "\$*" >> "$calls"
+if [ "\${2:-}" = backup ]; then
+    echo "2026/12/04 10:00:00 Backup created: \${4}_backup_20261204_100000.sqlite3" >&2
+    exit 0
+fi
+exit "\$(cat "$temp_dir/exit")"
+FAKE_SERVER
+    chmod +x "$temp_dir/rustdesk/neodesk-server"
+
+    set --
+    # shellcheck disable=SC1091
+    source "$SCRIPT_ROOT/install/neodesk.sh"
+    SCRIPT_DIR="$temp_dir"
+    RUSTDESK_PATH="$temp_dir/rustdesk"
+    CONSOLE_PATH="$temp_dir/console"
+    LOG_FILE="$temp_dir/log"
+    AUTO_MODE=false
+    print_header() { :; }
+    press_enter() { :; }
+    menu_choose() { MENU_CHOICE="$TEST_MENU_CHOICE"; }
+    own_by_service_user() { :; }
+    systemctl() { printf 'systemctl %s\n' "$*" >> "$calls"; }
+    do_backup_silent() { printf 'full backup\n' >> "$calls"; }
+
+    local old="$RUSTDESK_PATH/db_v2.sqlite3" env="$CONSOLE_PATH/.env" out
+    local live="postgres://neodesk:s3cret@pg.example:5432/neodesk?sslmode=disable"
+    local where="The install runs on PostgreSQL (pg.example:5432/neodesk)"
+    printf 'left from before the move' > "$old"
+    printf 'SESSION_SECRET=kept\nDATABASE_URL=%s\n' "$live" > "$env"
+    local env_before
+    env_before=$(cat "$env")
+
+    # run_menu CHOICE INPUT [EXIT]: the migration menu with the answers
+    # given and the tool exiting EXIT; its output is in $out.
+    run_menu() {
+        : > "$calls"
+        printf '%s' "${3:-0}" > "$temp_dir/exit"
+        out=$(TEST_MENU_CHOICE="$1" do_migrate_database <<< "$2" 2>&1)
+    }
+    migrations() { grep -E -- '-mode (rust2go|pg2sqlite|sqlite2pg)' "$calls" || true; }
+
+    # The SQLite file left in the folder is no default source
+    run_menu 2 $'\npostgres://neodesk@pg.example/neodesk\n\ny'
+    [ -z "$(migrations)" ] || fail "Enter on an install on PostgreSQL copied: $(migrations)"
+    [[ "$out" == *"$where"* ]] || fail "the menu does not say the install runs on PostgreSQL: $out"
+    [[ "$out" != *"[$old]"* ]] || fail "the menu offers the old SQLite file as the source: $out"
+
+    # One y does not replace the live database
+    run_menu 2 "$old"$'\npostgres://neodesk@pg.example/neodesk\n\ny'
+    [ -z "$(migrations)" ] || fail "y replaced the live PostgreSQL database: $(migrations)"
+    ! grep -q 'systemctl' "$calls" || fail "the server stopped for a copy that did not happen: $(cat "$calls")"
+    [[ "$out" == *"$where"* ]] || fail "after the refused copy the menu does not say where the install runs: $out"
+    [[ "$out" != *"stays on $old"* ]] || fail "after the refused copy the menu says the install stays on SQLite: $out"
+    [[ "$out" != *s3cret* ]] || fail "the menu showed the PostgreSQL password"
+    [ "$(cat "$env")" = "$env_before" ] || fail "the refused copy changed .env: $(cat "$env")"
+
+    # REPLACE does, after a full backup, with the server stopped, and the
+    # install stays on its database
+    run_menu 2 "$old"$'\npostgres://neodesk@pg.example/neodesk\n\nREPLACE'
+    [ "$(migrations)" = "-mode sqlite2pg -src $old -dst postgres://neodesk@pg.example/neodesk -overwrite" ] \
+        || fail "the copy after REPLACE ran as: $(migrations)"
+    grep -qx 'full backup' "$calls" || fail "the live database was replaced without a backup of it"
+    grep -q 'systemctl stop' "$calls" || fail "the server ran while its database was replaced"
+    [ "$(cat "$env")" = "$env_before" ] || fail "the copy into the live database changed .env: $(cat "$env")"
+
+    # Another PostgreSQL database: the usual question, the install stays
+    run_menu 2 "$old"$'\npostgres://neodesk@pg.example/other\n\nn' 1
+    [ "$(migrations)" = "-mode sqlite2pg -src $old -dst postgres://neodesk@pg.example/other" ] \
+        || fail "the copy into another database ran as: $(migrations)"
+    ! grep -q 'systemctl' "$calls" || fail "the server stopped for a copy into another database"
+    [[ "$out" == *"$where"* ]] || fail "after the failed copy the menu does not say where the install runs: $out"
+    [[ "$out" != *"stays on $old"* ]] || fail "after the failed copy the menu says the install stays on SQLite: $out"
+
+    # The backup before the copy says where it is and what it leaves out
+    [[ "$out" == *"Backup of $old: ${old}_backup_20261204_100000.sqlite3"* ]] \
+        || fail "the backup step does not say where the backup is: $out"
+    [[ "$out" == *".device_vault_key, .integrations_key and recordings.key"* ]] \
+        || fail "the backup step does not say it holds no keys: $out"
+
+    # Rust -> Go never writes into the live database
+    run_menu 1 "$old"$'\npostgres://neodesk@pg.example/neodesk\n\n'
+    [ -z "$(migrations)" ] || fail "Rust -> Go wrote into the live database: $(migrations)"
+
+    # An install on SQLite: PostgreSQL -> SQLite gets no default
+    # destination, and its own file is replaced only after REPLACE
+    printf 'SESSION_SECRET=kept\nDATABASE_URL=%s\n' "$old" > "$env"
+    run_menu 3 $'postgres://neodesk@pg.example/neodesk\n\n\ny'
+    [ -z "$(migrations)" ] || fail "Enter on an install on SQLite copied over its file: $(migrations)"
+    run_menu 3 $'postgres://neodesk@pg.example/neodesk\n\n'"$old"$'\ny'
+    [ -z "$(migrations)" ] || fail "y replaced the live SQLite file: $(migrations)"
+    [[ "$out" == *"The install runs on SQLite ($old)"* ]] || fail "after the refused copy the menu does not say where the install runs: $out"
+    run_menu 3 $'postgres://neodesk@pg.example/neodesk\n\n'"$old"$'\nREPLACE'
+    [ "$(migrations)" = "-mode pg2sqlite -src postgres://neodesk@pg.example/neodesk -dst $old -overwrite" ] \
+        || fail "the copy after REPLACE ran as: $(migrations)"
+    grep -qx 'full backup' "$calls" && grep -q 'systemctl stop' "$calls" \
+        || fail "the live SQLite file was replaced without a backup or with the server running: $(cat "$calls")"
+
+    # A failed move of the install's own file says where it runs
+    run_menu 2 $'\npostgres://neodesk@pg.example/neodesk\n\nn' 1
+    [ "$(migrations)" = "-mode sqlite2pg -src $old -dst postgres://neodesk@pg.example/neodesk" ] \
+        || fail "the move of the install's file ran as: $(migrations)"
+    [[ "$out" == *"The install runs on SQLite ($old)"* ]] || fail "after the failed move the menu does not say where the install runs: $out"
+
+    # A reinstall on PostgreSQL does not copy the old SQLite file over its
+    # database, nor fall back to it
+    printf 'SESSION_SECRET=kept\nDATABASE_URL=%s\n' "$live" > "$env"
+    : > "$calls"
+    printf '1' > "$temp_dir/exit"
+    INSTALL_DATABASE_BEFORE="$live" USE_POSTGRESQL=true POSTGRESQL_URI="$live" POSTGRESQL_DB_CREATED=false
+    migrate_sqlite_to_postgresql <<< $'y\ny' > /dev/null 2>&1
+    ! grep -q -- '-mode sqlite2pg' "$calls" || fail "the reinstall copied the old SQLite file into the live database: $(cat "$calls")"
+    [ "$(cat "$env")" = "$env_before" ] || fail "the reinstall pointed .env at the old SQLite file: $(cat "$env")"
+)
+
 # RV81: the install's switch to PostgreSQL moves the whole SQLite install
 # with sqlite2pg, passes -overwrite only for a database it created itself
 # or after the user agreed, and points .env at PostgreSQL only after the
@@ -630,6 +760,7 @@ test_dirty_native_clone
 test_native_update_channel
 test_migration_menus
 test_postgresql_switch
+test_migration_menu_keeps_the_live_database
 test_install_sh_uses_the_fork
 test_public_addresses
 test_headers_and_colours
