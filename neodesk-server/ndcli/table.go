@@ -73,7 +73,14 @@ type Command struct {
 	// server offers it only with --allow-secrets.
 	Secrets bool `json:"secrets,omitempty"`
 	// Upload is the form field a file goes in (--file); empty for JSON.
-	Upload   string   `json:"upload,omitempty"`
+	Upload string `json:"upload,omitempty"`
+	// Merge marks a command that sets a whole group of settings, where the
+	// route takes a field left out as its default: before the change the
+	// command reads the settings with GET on the same path, finds them at
+	// this place in the answer ("settings", "config"), and sends the ones
+	// of its body flags that were not given as they are, so a change of
+	// one setting leaves the others alone.
+	Merge    string   `json:"merge,omitempty"`
 	Examples []string `json:"examples,omitempty"`
 }
 
@@ -196,6 +203,8 @@ func Parse(data []byte) (*Table, error) {
 			return nil, fmt.Errorf("command table: %s has no summary", c.Name)
 		case c.Exec && c.ReadOnly():
 			return nil, fmt.Errorf("command table: %s only reads, so it runs nothing", c.Name)
+		case c.Merge != "" && (c.ReadOnly() || c.Upload != ""):
+			return nil, fmt.Errorf("command table: %s merges the current settings, so it must change them with JSON", c.Name)
 		}
 		names[c.Name] = true
 		params := pathParams(c.Path())
