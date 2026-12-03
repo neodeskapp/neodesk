@@ -48,7 +48,8 @@ var skipped = []string{
 
 // TestOldNamesAreGone: no old name of the release notes is a member of
 // openapi.json, an answer of the contract goldens or ndcli's commands, or
-// a key or property of the web console, the SDKs and the bridges.
+// a key or property of the web console, its unit and e2e tests, the SDKs
+// and the bridges.
 func TestOldNamesAreGone(t *testing.T) {
 	root, err := filepath.Abs("../..")
 	if err != nil {
@@ -130,6 +131,8 @@ func TestOldNamesAreGone(t *testing.T) {
 	check("neodesk-server/ndcli/commands.json", jsonMember)
 	walk("neodesk-server/console/contract/testdata/golden", []string{".json"}, jsonMember)
 	walk("web-ui/src", []string{".ts", ".svelte"}, codeMember)
+	walk("web-ui/e2e", []string{".ts"}, codeMember)
+	walk("web-ui/tests", []string{".ts"}, codeMember)
 	walk("sdks", []string{".ts", ".py", ".mts", ".js"}, codeMember)
 	walk("bridges", []string{".ts", ".py", ".go", ".js"}, codeMember)
 
