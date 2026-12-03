@@ -13,7 +13,9 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { formatFrameRate } from '#lib/i18n/format.ts';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
+	import { formatMinutes } from '#lib/serverarea/billing.ts';
 	import { FPS_MODES, KEYBOARD_MODES, QUALITIES, SCALES } from '#lib/remote/prefs.ts';
 	import { SHEET_BUTTONS, type Viewer } from '#lib/remote/viewer.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -60,7 +62,7 @@
 	);
 	const packageText = $derived(
 		check && hasPackage
-			? [check.package_name, check.remaining_minutes != null ? `${check.remaining_minutes} min` : '']
+			? [check.package_name, check.remaining_minutes != null ? formatMinutes(check.remaining_minutes) : '']
 					.filter(Boolean)
 					.join(', ')
 			: ''
@@ -71,7 +73,7 @@
 					check.org_name || check.company || '',
 					check.device_name || s?.deviceId || '',
 					check.package_name || '',
-					check.remaining_minutes != null ? `${check.remaining_minutes} min` : ''
+					check.remaining_minutes != null ? formatMinutes(check.remaining_minutes) : ''
 				]
 					.filter(Boolean)
 					.join('\n')
@@ -513,7 +515,7 @@
 									checked={(s?.prefs.fpsMode ?? 'adaptive') === m}
 									onselect={() => viewer.setPref('fpsMode', m)}
 									>{#if m === 'adaptive'}{tf('remote_viewer.fps_adaptive', 'Adaptive')}{:else}<span
-											translate="no">{m} fps</span
+											translate="no">{formatFrameRate(m)}</span
 										>{/if}</MenuChoice
 								>
 							{/each}
