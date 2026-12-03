@@ -644,6 +644,46 @@ function Test-PanelPublicHost {
     Remove-Item -Recurse -Force $dir
 }
 
+# #737: an install over an install, or on the .env an uninstall kept, keeps
+# the relay address the install had (the service's, else RELAY_SERVERS in
+# .env, else the PANEL_PUBLIC_HOST an older install set from it) instead of
+# the detected public IP; a mode or address given in the run wins.
+function Test-ReinstallKeepsTheRelayAddress {
+    $dir = New-TestInstall
+    Use-RealServerBinaryPath
+    function script:Get-PublicIP { '203.0.113.7' }
+    function script:Get-LocalIP { '192.168.1.5' }
+    $envFile = Join-Path $script:CONSOLE_PATH '.env'
+    $relayOfService = { if ($script:fakeService -and $script:fakeService.PathName -match '-relay-servers\s+(\S+)') { $Matches[1] } else { 'none' } }
+    # The .env an uninstall of an older install kept: PANEL_PUBLIC_HOST only
+    Set-Content -Path $envFile -Value @('SESSION_SECRET=kept', 'PANEL_PUBLIC_HOST=192.168.1.5')
+    $script:RELAY_SERVERS = ''; $script:RELAY_MODE = 'auto'; $script:RELAY_MODE_SET = $false; $script:FRESH_CONSOLE_ENV = $false
+    $out = (Setup-Services 6>&1 | Out-String -Width 4096)
+    if ((& $relayOfService) -ne '192.168.1.5') { Fail "the reinstall on kept data took $(& $relayOfService): $out" }
+    if ($out -notmatch 'Relay server IP: 192\.168\.1\.5 \(mode: kept\)') { Fail "the relay mode line: $out" }
+    if ((Get-ConsoleEnvValue -Key 'RELAY_SERVERS') -ne '192.168.1.5') { Fail ".env does not keep the relay address: $(Get-Content $envFile)" }
+    # Over an install: the service's address, before RELAY_SERVERS in .env
+    $script:fakeService.PathName = $script:fakeService.PathName -replace '-relay-servers\s+\S+', '-relay-servers 10.0.0.9:21117'
+    $script:RELAY_SERVERS = ''
+    Setup-Services 6> $null | Out-Null
+    if ((& $relayOfService) -ne '10.0.0.9:21117') { Fail "the install over an install took $(& $relayOfService)" }
+    # Without a service: RELAY_SERVERS of .env
+    $script:fakeService = $null; $script:RELAY_SERVERS = ''
+    Setup-Services 6> $null | Out-Null
+    if ((& $relayOfService) -ne '10.0.0.9:21117') { Fail "the reinstall did not take RELAY_SERVERS of .env: $(& $relayOfService)" }
+    # A mode given in the run wins
+    $script:fakeService = $null; $script:RELAY_SERVERS = ''; $script:RELAY_MODE = 'public'; $script:RELAY_MODE_SET = $true
+    Setup-Services 6> $null | Out-Null
+    if ((& $relayOfService) -ne '203.0.113.7') { Fail "-RelayMode public on kept data took $(& $relayOfService)" }
+    # A fresh install detects it
+    Set-Content -Path $envFile -Value @('SESSION_SECRET=new')
+    $script:fakeService = $null; $script:RELAY_SERVERS = ''; $script:RELAY_MODE = 'auto'; $script:RELAY_MODE_SET = $false; $script:FRESH_CONSOLE_ENV = $true
+    Setup-Services 6> $null | Out-Null
+    if ((& $relayOfService) -ne '203.0.113.7') { Fail "a fresh install took $(& $relayOfService)" }
+    $script:RELAY_MODE_SET = $false; $script:FRESH_CONSOLE_ENV = $null
+    Remove-Item -Recurse -Force $dir
+}
+
 # L151: -Help documents every parameter; a second -Auto run updates; the
 # password shows only when the install made it and leaves .env after the
 # first start; the install keeps a copy of the script for updates; the
@@ -1739,8 +1779,10 @@ function Test-FirewallRulesAndUninstall {
     $script:AUTO_MODE = $true
     $script:UNINSTALL_MODE = $true
     $script:PURGE_MODE = $false
-    $script:fakeService = [pscustomobject]@{ PathName = 'x'; StartName = 'NT SERVICE\NeoDeskServer'; DisplayName = 'NeoDesk Server'; StartupType = 'Automatic'; Environment = @() }
+    $script:fakeService = [pscustomobject]@{ PathName = "`"$(Join-Path $script:RUSTDESK_PATH 'neodesk-server.exe')`" -mode all -relay-servers 192.168.1.5 -api-port 21114"; StartName = 'NT SERVICE\NeoDeskServer'; DisplayName = 'NeoDesk Server'; StartupType = 'Automatic'; Environment = @() }
     $out = (Do-Uninstall 6>&1 | Out-String -Width 4096)
+    # #737: the relay address stays with the data
+    if ((Get-ConsoleEnvValue -Key 'RELAY_SERVERS') -ne '192.168.1.5') { Fail "the uninstall did not keep the relay address in .env: $(Get-Content $envFile)" }
     if ($script:fakeService) { Fail "the uninstall leaves the service: $(($script:scCalls | ForEach-Object { $_ -join ' ' }) -join ' | ')" }
     $names = @($script:fwRules | ForEach-Object { $_.DisplayName })
     if (@($names | Where-Object { $_ -like 'NeoDesk - *' }).Count -gt 0) { Fail "the uninstall leaves firewall rules: $($names -join ', ')" }
@@ -1790,6 +1832,7 @@ Test-PgUriMeansPostgreSQL
 Test-UpdateKeepsTheAdminsPorts
 Test-ChannelAndDownloadErrors
 Test-PanelPublicHost
+Test-ReinstallKeepsTheRelayAddress
 Test-WindowsFirstHour
 Test-CommandLineOnThePath
 Test-NoUpgradeFromTheNodeConsole

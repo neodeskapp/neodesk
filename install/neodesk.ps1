@@ -297,6 +297,9 @@ $script:POSTGRESQL_PORT = if ($env:POSTGRESQL_PORT) { $env:POSTGRESQL_PORT } els
 #   public - force public IP detection
 # RELAY_SERVERS env var (or -RelayServers) always overrides this with a fixed value.
 $script:RELAY_MODE = if ($RelayMode) { $RelayMode } elseif ($env:RELAY_MODE) { $env:RELAY_MODE } else { "auto" }
+# Set when the run names a mode: then an install over an install or on kept
+# data does not keep the relay address it had
+$script:RELAY_MODE_SET = [bool]($RelayMode -or $env:RELAY_MODE)
 if ($script:RELAY_MODE -eq "lan") { $script:RELAY_MODE = "local" }
 if ($script:RELAY_MODE -eq "wan") { $script:RELAY_MODE = "public" }
 $script:RELAY_SERVERS = if ($RelayServers) { $RelayServers } elseif ($env:RELAY_SERVERS) { $env:RELAY_SERVERS } else { "" }
@@ -2145,6 +2148,20 @@ function Compile-GoServer {
     }
 }
 
+# The relay address the install had, for an install over an install or on
+# the data an uninstall kept: the service's -relay-servers, else
+# RELAY_SERVERS in .env (every install writes it there), else
+# PANEL_PUBLIC_HOST of a kept .env, which an older install set from the
+# relay address and which the summary and the console show. "" when none.
+function Get-KeptRelayAddress {
+    $serverArgs = Get-ServerServiceArguments
+    if ($serverArgs -match '-relay-servers\s+"?([^"\s]+)') { return $Matches[1] }
+    $value = Get-ConsoleEnvValue -Key "RELAY_SERVERS"
+    if ($value) { return $value }
+    if ($script:FRESH_CONSOLE_ENV -eq $false) { return "$(Get-ConsoleEnvValue -Key 'PANEL_PUBLIC_HOST')" }
+    return ""
+}
+
 function Setup-Services {
     Print-Step "Configuring the Windows service..."
 
@@ -2156,8 +2173,17 @@ function Setup-Services {
         Print-Info "Recovered PostgreSQL config from existing .env"
     }
 
-    # Relay address: RELAY_SERVERS, else the mode (auto = public IP, local =
-    # LAN IP), asked for in an interactive run
+    # Relay address: RELAY_SERVERS, else the address the install had, else
+    # the mode (auto = public IP, local = LAN IP), asked for in an
+    # interactive run
+    $keptRelay = ""
+    if (-not $script:RELAY_SERVERS -and -not $script:RELAY_MODE_SET) {
+        $keptRelay = Get-KeptRelayAddress
+        if ($keptRelay) {
+            $script:RELAY_SERVERS = $keptRelay
+            Print-Info "Keeping the relay address the install had: $keptRelay (another: -RelayServers <address> or -RelayMode)"
+        }
+    }
     if (-not $script:AUTO_MODE -and -not $script:RELAY_SERVERS -and $script:RELAY_MODE -eq "auto") {
         $localIp = Get-LocalIP
         Write-Host ""
@@ -2176,8 +2202,9 @@ function Setup-Services {
 
     $serverIP = Resolve-RelayIp
     $connModeEnv = Resolve-ConnectionModeEnv
-    Print-Info "Relay server IP: $serverIP (mode: $(if ($script:RELAY_SERVERS) { 'fixed' } else { $script:RELAY_MODE }))"
+    Print-Info "Relay server IP: $serverIP (mode: $(if ($keptRelay) { 'kept' } elseif ($script:RELAY_SERVERS) { 'fixed' } else { $script:RELAY_MODE }))"
     Set-PanelPublicHost -Address $(if ($env:SSL_DOMAIN) { $env:SSL_DOMAIN } else { $serverIP })
+    if ($serverIP -and (Test-Path (Join-Path $script:CONSOLE_PATH ".env"))) { Set-ConsoleEnvValue -Key "RELAY_SERVERS" -Value $serverIP }
 
     $apiKeyPath = Join-Path $script:RUSTDESK_PATH ".api_key"
     if (-not (Test-Path $apiKeyPath)) {
@@ -4393,6 +4420,13 @@ function Do-Uninstall {
         Do-BackupSilent
     }
     
+    # The relay address goes from the service into .env, so an install on
+    # the data kept here gives clients the same relay
+    $serviceArgs = Get-ServerServiceArguments
+    if ($serviceArgs -match '-relay-servers\s+"?([^"\s]+)' -and (Test-Path (Join-Path $script:CONSOLE_PATH ".env"))) {
+        Set-ConsoleEnvValue -Key "RELAY_SERVERS" -Value $Matches[1]
+    }
+
     Print-Step "Stopping services..."
     Stop-AllServices
     

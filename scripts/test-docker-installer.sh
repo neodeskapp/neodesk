@@ -573,6 +573,22 @@ test_uninstall_says_what_it_leaves() (
     rm -rf "$TEST_DIR"
 )
 
+# #737: an install on the folder an uninstall kept takes the relay address
+# of its .env, not a newly detected one; --relay still wins.
+test_reinstall_keeps_the_relay_address() (
+    load
+    mgr 'COMMAND=install; do_install' > /dev/null 2>&1 || fail "the install failed"
+    mgr 'do_uninstall' > /dev/null 2>&1 || fail "the uninstall failed"
+    sed -i 's/^RELAY_SERVERS=.*/RELAY_SERVERS=192.168.1.5/' "$NEODESK_DIR/.env"
+    local out
+    out=$(mgr 'COMMAND=install; do_install' 2>&1) || fail "the install on kept data failed: $out"
+    grep -qx 'RELAY_SERVERS=192.168.1.5' "$NEODESK_DIR/.env" || fail "the reinstall replaced the relay address: $(grep RELAY_SERVERS "$NEODESK_DIR/.env")"
+    printf '%s' "$out" | grep -q 'Relay server: *192.168.1.5:21117$' || fail "the summary names another relay: $out"
+    mgr 'COMMAND=install; RELAY_SERVERS_SET=198.51.100.9; do_install' > /dev/null 2>&1 || fail "the install with --relay failed"
+    grep -qx 'RELAY_SERVERS=198.51.100.9' "$NEODESK_DIR/.env" || fail "--relay did not win over the kept address"
+    rm -rf "$TEST_DIR"
+)
+
 # #604: the command line's sign-in has a volume of its own, neodesk-cli,
 # in the compose file. No backup takes it (its token is no data to
 # restore); uninstall keeps it like the data, --purge deletes it.
@@ -1497,6 +1513,7 @@ test_fresh_install_on_postgres
 test_foreign_install_is_left_alone
 test_errors_say_what_to_do
 test_uninstall_says_what_it_leaves
+test_reinstall_keeps_the_relay_address
 test_purge_dumps_postgres_first
 test_cli_signin_volume
 test_help_lists_every_option
