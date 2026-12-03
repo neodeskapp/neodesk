@@ -119,8 +119,8 @@ function hourCycle(): 'h12' | 'h23' | undefined {
 
 const zoneOk = new Map<string, boolean>();
 
-/** Whether the browser knows the zone */
-function knownZone(zone: string): boolean {
+/** Whether the browser knows the zone (an IANA name such as Europe/Berlin) */
+export function knownZone(zone: string): boolean {
 	let ok = zoneOk.get(zone);
 	if (ok === undefined) {
 		try {
@@ -228,6 +228,12 @@ function calendarDay(value: unknown): Date | null {
 export interface DateOptions extends ZoneOptions {
 	/** What no date shows; '-' unless given */
 	empty?: string;
+	/**
+	 * formatDate only: 'long' is the long date of mails and PDF heads ("2
+	 * December 2026"), 'full' adds the weekday ("Wednesday, 2 December
+	 * 2026") for a heading that names one day
+	 */
+	style?: 'medium' | 'long' | 'full';
 	/** A Formats locale for this value alone (the Formats picker's examples) */
 	locale?: string;
 }
@@ -242,16 +248,27 @@ export interface TimeOptions extends DateOptions {
  * "2 Dec 2026" (en-GB), "Dec 2, 2026" (en-US), "02.12.2026" (de).
  */
 export function formatDate(value: unknown, o: DateOptions = {}): string {
+	const dateStyle = o.style ?? 'medium';
 	const day = calendarDay(value);
-	if (day)
-		return dateFormat(o.locale ?? formatLocale(), { dateStyle: 'medium', timeZone: 'UTC' }).format(day);
+	if (day) return dateFormat(o.locale ?? formatLocale(), { dateStyle, timeZone: 'UTC' }).format(day);
 	const date = parseDate(value);
 	if (!date) return o.empty ?? '-';
 	const { zone, name } = zoneOf(o);
-	return withZone(
-		dateFormat(o.locale ?? formatLocale(), { dateStyle: 'medium', timeZone: zone }).format(date),
-		name
-	);
+	return withZone(dateFormat(o.locale ?? formatLocale(), { dateStyle, timeZone: zone }).format(date), name);
+}
+
+/**
+ * The label of a point on a chart's time axis: the time ("14:03",
+ * "2:03 PM"), and the short weekday before it when the chart covers more
+ * than one day ("Wed 14:03"). In the reader's zone and on their clock.
+ */
+export function formatAxisTime(value: unknown, o: { acrossDays?: boolean } = {}): string {
+	const date = parseDate(value);
+	if (!date) return '';
+	const options: Intl.DateTimeFormatOptions = o.acrossDays
+		? { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: readerTimeZone() }
+		: { timeStyle: 'short', timeZone: readerTimeZone() };
+	return dateFormat(formatLocale(), clockOptions(options)).format(date);
 }
 
 /** Date and time: "2 Dec 2026, 14:03", "Dec 2, 2026, 2:03 PM" */
@@ -328,6 +345,51 @@ export function dayKey(value: unknown, o: ZoneOptions = {}): string {
 	}).formatToParts(date);
 	const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
 	return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+/** How far the zone's wall clock is ahead of UTC at an instant, in ms */
+function zoneOffsetMs(at: number, zone: string): number {
+	const parts = dateFormat('en-US', {
+		timeZone: zone,
+		hourCycle: 'h23',
+		year: 'numeric',
+		month: 'numeric',
+		day: 'numeric',
+		hour: 'numeric',
+		minute: 'numeric',
+		second: 'numeric'
+	}).formatToParts(at);
+	const n = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+	return (
+		Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'), n('second')) -
+		Math.floor(at / 1000) * 1000
+	);
+}
+
+/**
+ * The instant a calendar day "YYYY-MM-DD" starts (or the given hour of it
+ * starts) in the zone it is shown in: the reader's unless timeZone or
+ * zone: 'server' say another. null for text that is no day.
+ */
+export function dayStart(day: string, o: ZoneOptions & { hour?: number } = {}): Date | null {
+	const m = DAY.exec(String(day).trim());
+	if (!m) return null;
+	const zone = zoneOf(o).zone;
+	const wall = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), o.hour ?? 0);
+	let at = wall - zoneOffsetMs(wall, zone);
+	// Across a change of the clock the offset at the result can differ
+	const again = wall - zoneOffsetMs(at, zone);
+	if (again !== at) at = again;
+	return new Date(at);
+}
+
+/** The calendar day delta days after day ("2026-12-31", 1 is "2027-01-01") */
+export function shiftDay(day: string, delta: number): string {
+	const m = DAY.exec(String(day).trim());
+	if (!m) return day;
+	const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + delta));
+	const pad = (n: number) => String(n).padStart(2, '0');
+	return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 }
 
 const relativeFormats = new Map<string, Intl.RelativeTimeFormat>();
@@ -523,6 +585,20 @@ export function formatByteRate(bytesPerSecond: unknown): string {
 	return scale(bytesPerSecond, BYTE_RATES);
 }
 
+/** A short time in milliseconds, as a latency or a round trip: "42 ms" */
+export function formatMilliseconds(ms: unknown): string {
+	const n = Number(ms);
+	if (isBlank(ms) || !Number.isFinite(n)) return '';
+	return formatNumber(Math.round(n), { style: 'unit', unit: 'millisecond', unitDisplay: 'short' });
+}
+
+/** Frames per second: "30 fps" (a fixed label, Intl has no unit for it) */
+export function formatFrameRate(fps: unknown): string {
+	const n = Number(fps);
+	if (isBlank(fps) || !Number.isFinite(n)) return '';
+	return `${formatNumber(n, { maximumFractionDigits: 0 })} fps`;
+}
+
 /* ── Durations ─────────────────────────────────────────────────────── */
 
 const unit = (n: number, name: string) =>
@@ -668,6 +744,35 @@ export function currencyOptions(): { value: string; label: string }[] {
 }
 
 /* ── Lists and names ───────────────────────────────────────────────── */
+
+const collators = new Map<string, Intl.Collator>();
+
+/**
+ * The collator that sorts text for people: in the console language (words
+ * are text, so the language decides, not Formats) unless a language is
+ * given, with numbers inside text in order ("PC2" before "PC10").
+ */
+export function collatorFor(
+	language: string = i18n.lang,
+	o: { numeric?: boolean } = { numeric: true }
+): Intl.Collator {
+	const key = `${language}|${o.numeric ? 1 : 0}`;
+	let c = collators.get(key);
+	if (!c) {
+		try {
+			c = new Intl.Collator(language || undefined, { numeric: !!o.numeric });
+		} catch {
+			c = new Intl.Collator(undefined, { numeric: !!o.numeric });
+		}
+		collators.set(key, c);
+	}
+	return c;
+}
+
+/** Compares text for sorting in the console language (collatorFor) */
+export function compareText(a: string, b: string, o: { numeric?: boolean } = {}): number {
+	return collatorFor(i18n.lang, { numeric: !!o.numeric }).compare(a, b);
+}
 
 const listFormats = new Map<string, Intl.ListFormat>();
 
