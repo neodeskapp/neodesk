@@ -62,3 +62,29 @@ func TestMigrationNamesTheUnitsOfTheScalingRelays(t *testing.T) {
 		}
 	})
 }
+
+// The attestation's last result held its error share as a fraction: the
+// migration gives it in percent and names the units.
+func TestMigrationNamesTheUnitsOfTheAttestationResult(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		old := `{"valid":true,"threshold":80,"errorRate":0.25,"finalMetrics":{"cpu":12.5,"mem":40,"disk":null},"baseline":{"cpu":3,"memTotal":8589934592}}`
+		if _, err := db.Exec(ctx, "DELETE FROM settings WHERE key = 'server_attestation_result'"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(ctx, "INSERT INTO settings (key, value) VALUES ('server_attestation_result', ?)", old); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.Migrate(ctx); err != nil {
+			t.Fatal(err)
+		}
+		var value string
+		if err := db.QueryRow(ctx, "SELECT value FROM settings WHERE key = 'server_attestation_result'").Scan(&value); err != nil {
+			t.Fatal(err)
+		}
+		want := `{"valid":true,"thresholdPercent":80,"errorPercent":25,"finalMetrics":{"cpuPercent":12.5,"memPercent":40,"diskPercent":null},"baseline":{"cpuPercent":3,"memTotalBytes":8589934592}}`
+		if value != want {
+			t.Errorf("result after the migration:\n got  %s\n want %s", value, want)
+		}
+	})
+}

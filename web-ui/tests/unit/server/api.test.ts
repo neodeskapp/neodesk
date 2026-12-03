@@ -102,7 +102,7 @@ describe('capacity test answers', () => {
 				tier: 'iron',
 				maxConnections: 60,
 				rampSteps: [1, 2],
-				finalMetrics: { cpu: 80, mem: 40, disk: 10 }
+				finalMetrics: { cpuPercent: 80, memPercent: 40, diskPercent: 10 }
 			}
 		});
 		expect(s.lastResult).toMatchObject({ tier: 'iron', rampSteps: [1, 2], valid: false, aborted: false });

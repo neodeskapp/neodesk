@@ -293,7 +293,7 @@ func sqliteSteps() []step {
 	s = append(s, createTables("alert_rule_fields", "device_field_alerts")...)
 	s = append(s, createTable("companion_update_devices"))
 	s = append(s, unitNamesInStoredJSON()...)
-	s = append(s, scalingRelayUnitNames())
+	s = append(s, unitNamesInSettings()...)
 	return s
 }
 
@@ -389,7 +389,7 @@ func postgresSteps() []step {
 	s = append(s, createTables("alert_rule_fields", "device_field_alerts")...)
 	s = append(s, createTable("companion_update_devices"))
 	s = append(s, unitNamesInStoredJSON()...)
-	s = append(s, scalingRelayUnitNames())
+	s = append(s, unitNamesInSettings()...)
 	return s
 }
 
@@ -1216,54 +1216,78 @@ func unitNamesInStoredJSON() []step {
 	return steps
 }
 
-// scalingRelayUnits are the members of the scaling relays (the setting
-// scaling_relay_nodes) named without the unit of the formats standard:
-// the name now, and the factor to the unit now (megabits to bits).
-var scalingRelayUnits = []struct {
+// unitSetting is a member of a JSON setting stored by older versions
+// without the unit of the formats standard: its name now, and the factor
+// to the unit now.
+type unitSetting struct {
 	old, name string
 	factor    float64
-}{
-	{"max_bandwidth_mbps", "max_bandwidth_bps", 1e6},
-	{"bandwidth_mbps", "bandwidth_bps", 1e6},
-	{"cpu", "cpu_percent", 1},
-	{"memory", "memory_percent", 1},
 }
 
-// scalingRelayUnitNames gives the stored scaling relays the names and
-// units of now: their bandwidths in bits per second, their load in percent.
-func scalingRelayUnitNames() step {
-	return step{
-		name: "name the units of the scaling relays",
-		run: func(ctx context.Context, tx *Tx, m *migration) error {
-			var text sql.NullString
-			err := tx.QueryRow(ctx, "SELECT value FROM settings WHERE key = 'scaling_relay_nodes'").Scan(&text)
-			if errors.Is(err, sql.ErrNoRows) || !text.Valid {
+// settingUnits are the JSON settings whose members get the names and
+// units of now: the scaling relays' bandwidths in bits per second (from
+// megabits) and their load in percent, and the server attestation's last
+// result with its loads in percent and its error share in percent (from
+// a fraction).
+var settingUnits = []struct {
+	key, step string
+	members   []unitSetting
+}{
+	{"scaling_relay_nodes", "name the units of the scaling relays", []unitSetting{
+		{"max_bandwidth_mbps", "max_bandwidth_bps", 1e6},
+		{"bandwidth_mbps", "bandwidth_bps", 1e6},
+		{"cpu", "cpu_percent", 1},
+		{"memory", "memory_percent", 1},
+	}},
+	{"server_attestation_result", "name the units of the attestation result", []unitSetting{
+		{"errorRate", "errorPercent", 100},
+		{"threshold", "thresholdPercent", 1},
+		{"cpu", "cpuPercent", 1},
+		{"mem", "memPercent", 1},
+		{"disk", "diskPercent", 1},
+		{"memTotal", "memTotalBytes", 1},
+	}},
+}
+
+// unitNamesInSettings renames the members of settingUnits in the stored
+// settings, a number scaled by its factor.
+func unitNamesInSettings() []step {
+	var steps []step
+	for _, setting := range settingUnits {
+		steps = append(steps, step{
+			name: setting.step,
+			run: func(ctx context.Context, tx *Tx, m *migration) error {
+				var text sql.NullString
+				err := tx.QueryRow(ctx, "SELECT value FROM settings WHERE key = ?", setting.key).Scan(&text)
+				if errors.Is(err, sql.ErrNoRows) || err == nil && !text.Valid {
+					return nil
+				}
+				if err != nil {
+					return err
+				}
+				changed := text.String
+				for _, u := range setting.members {
+					member := regexp.MustCompile(`"` + regexp.QuoteMeta(u.old) + `":(-?[0-9][0-9.eE+-]*|null)`)
+					changed = member.ReplaceAllStringFunc(changed, func(found string) string {
+						value := member.FindStringSubmatch(found)[1]
+						if n, err := strconv.ParseFloat(value, 64); err == nil {
+							value = strconv.FormatFloat(n*u.factor, 'f', -1, 64)
+						}
+						return `"` + u.name + `":` + value
+					})
+				}
+				if changed == text.String {
+					return nil
+				}
+				if _, err := tx.Exec(ctx, "UPDATE settings SET value = ? WHERE key = ?", changed, setting.key); err != nil {
+					return err
+				}
+				m.note("Migration: named the units in the setting %s", setting.key)
 				return nil
-			}
-			if err != nil {
-				return err
-			}
-			changed := text.String
-			for _, u := range scalingRelayUnits {
-				member := regexp.MustCompile(`"` + regexp.QuoteMeta(u.old) + `":(-?[0-9][0-9.eE+-]*)`)
-				changed = member.ReplaceAllStringFunc(changed, func(found string) string {
-					n, err := strconv.ParseFloat(member.FindStringSubmatch(found)[1], 64)
-					if err != nil {
-						return found
-					}
-					return `"` + u.name + `":` + strconv.FormatFloat(n*u.factor, 'f', -1, 64)
-				})
-			}
-			if changed == text.String {
-				return nil
-			}
-			if _, err := tx.Exec(ctx, "UPDATE settings SET value = ? WHERE key = 'scaling_relay_nodes'", changed); err != nil {
-				return err
-			}
-			m.note("Migration: named the units of the scaling relays")
-			return nil
-		},
+			},
+		})
 	}
+	return steps
 }
 
 // likeText is what makes a column text for LIKE: jsonb needs a cast.

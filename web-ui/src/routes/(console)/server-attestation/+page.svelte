@@ -290,11 +290,11 @@
 							<dt>{t('server_attestation.tier_label')}</dt>
 							<dd>{resultTier}</dd>
 							<dt>{t('server_attestation.cpu_at_end')}</dt>
-							<dd>{metric(result.finalMetrics?.cpu) || '–'}</dd>
+							<dd>{metric(result.finalMetrics?.cpuPercent) || '–'}</dd>
 							<dt>{t('server_attestation.mem_at_end')}</dt>
-							<dd>{metric(result.finalMetrics?.mem) || '–'}</dd>
+							<dd>{metric(result.finalMetrics?.memPercent) || '–'}</dd>
 							<dt>{t('server_attestation.disk_at_end')}</dt>
-							<dd>{metric(result.finalMetrics?.disk) || '–'}</dd>
+							<dd>{metric(result.finalMetrics?.diskPercent) || '–'}</dd>
 						</dl>
 						<p class="section-note">{t('server_attestation.docker_note')}</p>
 					</section>

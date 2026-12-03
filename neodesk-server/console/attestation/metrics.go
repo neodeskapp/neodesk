@@ -108,12 +108,12 @@ type metrics struct {
 func (m *metrics) object() *branding.Object {
 	o := branding.NewObject()
 	o.Set("at", httpx.ISOTime(time.UnixMilli(m.ts)))
-	o.Set("cpu", m.cpu)
+	o.Set("cpuPercent", m.cpu)
 	o.Set("memPercent", m.memPercent)
 	o.Set("diskPercent", m.diskPercent)
 	o.Set("hostname", m.hostname)
 	o.Set("cpuCount", float64(m.cpuCount))
-	o.Set("memTotal", m.memTotal)
+	o.Set("memTotalBytes", m.memTotal)
 	o.Set("goStats", m.goStats)
 	return o
 }

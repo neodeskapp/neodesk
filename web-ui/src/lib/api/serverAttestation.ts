@@ -32,7 +32,10 @@ export const Result = v.looseObject({
 	relaySessions: Num,
 	testedAt: v.optional(v.nullable(v.string()), null),
 	aborted: Bool,
-	finalMetrics: v.optional(v.nullable(v.looseObject({ cpu: Num, mem: Num, disk: Num })), null)
+	finalMetrics: v.optional(
+		v.nullable(v.looseObject({ cpuPercent: Num, memPercent: Num, diskPercent: Num })),
+		null
+	)
 });
 export type Result = v.InferOutput<typeof Result>;
 

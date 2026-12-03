@@ -74,7 +74,7 @@ func TestTheBaselineMeasuresTheProcessor(t *testing.T) {
 	if _, err := s.execute(context.Background(), <-s.starts); err != nil {
 		t.Fatal(err)
 	}
-	if cpu := branding.Field(baseline, "cpu"); cpu != float64(40) {
+	if cpu := branding.Field(baseline, "cpuPercent"); cpu != float64(40) {
 		t.Errorf("the baseline's processor load is %v, want 40", cpu)
 	}
 }
