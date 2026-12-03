@@ -4,6 +4,7 @@
  * unit tested on their own (tests/unit/table-logic.test.ts).
  */
 
+import { collatorFor } from '#lib/i18n/format.ts';
 import type { Snippet } from 'svelte';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 
@@ -78,23 +79,6 @@ export function sortMessage(column: string, dir: SortDir): string {
 }
 
 /* ── Sorting ───────────────────────────────────────────────────────── */
-
-const collators = new Map<string, Intl.Collator>();
-
-/** One collator per language: numbers inside text in order ("PC2" before "PC10") */
-export function collatorFor(locale?: string): Intl.Collator {
-	const key = locale ?? '';
-	let c = collators.get(key);
-	if (!c) {
-		try {
-			c = new Intl.Collator(locale, { numeric: true });
-		} catch {
-			c = new Intl.Collator(undefined, { numeric: true });
-		}
-		collators.set(key, c);
-	}
-	return c;
-}
 
 /** Normalised sort key: null for empty, a number for numbers/dates/booleans, or text */
 function normalise(value: SortValue): number | string | null {

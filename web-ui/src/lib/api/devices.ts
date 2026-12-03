@@ -5,7 +5,7 @@
  */
 
 import * as v from 'valibot';
-import { i18n } from '#lib/i18n/i18n.svelte.ts';
+import { collatorFor } from '#lib/i18n/format.ts';
 import { api, request, wrapped, BoolLike, Text, Ok, ApiError, clientMessages } from './client.ts';
 import { SiteRef } from './sites.ts';
 
@@ -283,7 +283,7 @@ export type Folder = v.InferOutput<typeof Folder>;
  * "Ärzte" after "zentrale"
  */
 function byName(): (a: { name?: string }, b: { name?: string }) => number {
-	const collator = new Intl.Collator(i18n.locale, { numeric: true });
+	const collator = collatorFor();
 	return (a, b) => collator.compare(a.name ?? '', b.name ?? '');
 }
 
