@@ -88,13 +88,15 @@ func (s *Service) Accounts(ctx context.Context, ids []string) (map[string][]Acco
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
+	// An account deleted since is no longer listed
+	names, err := s.usernames(ctx, found)
+	if err != nil {
+		return nil, err
+	}
 	for _, n := range found {
-		// An account deleted since is no longer listed
-		var name string
-		if err := s.db.QueryRow(ctx, `SELECT username FROM users WHERE id = ?`, n.UserID).Scan(&name); err != nil {
-			continue
+		if name, ok := names[n.UserID]; ok {
+			out[n.Token] = append(out[n.Token], Account{ID: n.UserID, Username: name, At: n.At})
 		}
-		out[n.Token] = append(out[n.Token], Account{ID: n.UserID, Username: name, At: n.At})
 	}
 	for _, list := range out {
 		sort.Slice(list, func(i, j int) bool {
@@ -105,6 +107,59 @@ func (s *Service) Accounts(ctx context.Context, ids []string) (map[string][]Acco
 		})
 	}
 	return out, nil
+}
+
+// usernames looks up the names of the noted accounts the console still
+// has, a few hundred ids per query.
+func (s *Service) usernames(ctx context.Context, notes []notedAccount) (map[int64]string, error) {
+	out := map[int64]string{}
+	seen := map[int64]bool{}
+	var ids []any
+	for _, n := range notes {
+		if !seen[n.UserID] {
+			seen[n.UserID] = true
+			ids = append(ids, n.UserID)
+		}
+	}
+	for len(ids) > 0 {
+		part := ids[:min(len(ids), 500)]
+		ids = ids[len(part):]
+		rows, err := s.db.Query(ctx, `SELECT id, username FROM users WHERE id IN (?`+strings.Repeat(", ?", len(part)-1)+`)`, part...)
+		if err != nil {
+			return nil, fmt.Errorf("read the accounts made with tokens: %w", err)
+		}
+		for rows.Next() {
+			var id int64
+			var name string
+			if err := rows.Scan(&id, &name); err != nil {
+				rows.Close()
+				return nil, err
+			}
+			out[id] = name
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// ForgetAccount removes the notes of the account userID, which is being
+// deleted: the notes don't pile up, and an id handed out again doesn't
+// inherit them.
+func (s *Service) ForgetAccount(ctx context.Context, userID int64) error {
+	if userID <= 0 {
+		return nil
+	}
+	if ok, err := hasTable(ctx, s.db, "server_config"); err != nil || !ok {
+		return err
+	}
+	if _, err := s.db.Exec(ctx, `DELETE FROM server_config WHERE key LIKE ? ESCAPE '\'`,
+		`token\_account\_%\_`+strconv.FormatInt(userID, 10)); err != nil {
+		return fmt.Errorf("forget the token of a deleted account: %w", err)
+	}
+	return nil
 }
 
 // accountNames is the accounts' names for the audit log: "alice, bob".

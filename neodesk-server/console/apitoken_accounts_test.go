@@ -4,7 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"regexp"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -86,5 +89,104 @@ func testRevokingATokenNamesTheAccountsItCreated(t *testing.T, w *world) {
 		if err := w.db.QueryRow(ctx, `SELECT COUNT(*) FROM users WHERE username = ?`, name).Scan(&n); err != nil || n != 1 {
 			t.Errorf("account %s left with the token: %d %v", name, n, err)
 		}
+	}
+}
+
+// The notes of the accounts a token created (#621): accounts created at
+// the same time are all noted, each with the time in the API's shape, and
+// deleting an account takes its note with it, so the notes don't pile up
+// and an id handed out again doesn't inherit one.
+func TestTokenAccountNotes(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) { testTokenAccountNotes(t, madeWorld(t, db)) })
+}
+
+func testTokenAccountNotes(t *testing.T, w *world) {
+	ctx := context.Background()
+	value, id := w.makeToken("super_admin", `{"name":"provisioning","permissions":`+allAdmin+`,"read_only":false,"expires_in_days":1}`)
+	browser := w.agent().signIn("super_admin")
+	names := []string{"amy", "ben", "cid", "dot"}
+	statuses := make([]int, len(names))
+	var wg sync.WaitGroup
+	for i, name := range names {
+		wg.Add(1)
+		go func(tok *agent) {
+			defer wg.Done()
+			statuses[i] = tok.postJSON("/api/users", `{"username":"`+name+`","password":"Long-enough-pw-42!","role":"viewer"}`).status
+		}(w.bearer(value))
+	}
+	wg.Wait()
+	for i, status := range statuses {
+		if status != http.StatusOK && status != http.StatusCreated {
+			t.Fatalf("create %s with the token: %d", names[i], status)
+		}
+	}
+
+	type account struct {
+		ID       int64  `json:"id"`
+		Username string `json:"username"`
+		At       string `json:"at"`
+	}
+	listed := func() []account {
+		t.Helper()
+		var list struct {
+			Data struct {
+				Tokens []struct {
+					ID       string    `json:"id"`
+					Accounts []account `json:"accounts"`
+				} `json:"tokens"`
+			} `json:"data"`
+		}
+		res := browser.get("/api/panel/api-tokens")
+		if err := json.Unmarshal([]byte(res.body), &list); err != nil {
+			t.Fatalf("%v: %s", err, res.body)
+		}
+		for _, tk := range list.Data.Tokens {
+			if tk.ID == id {
+				return tk.Accounts
+			}
+		}
+		return nil
+	}
+	got := listed()
+	var gotNames []string
+	shape := regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$`)
+	for _, a := range got {
+		gotNames = append(gotNames, a.Username)
+		if !shape.MatchString(a.At) {
+			t.Errorf("%s: at %q, want 2026-12-02T14:03:05.123Z's shape", a.Username, a.At)
+		}
+	}
+	if strings.Join(gotNames, ",") != "amy,ben,cid,dot" {
+		t.Fatalf("the accounts created at the same time: %q, want amy,ben,cid,dot", gotNames)
+	}
+
+	notes := func() int {
+		t.Helper()
+		var n int
+		if err := w.db.QueryRow(ctx, `SELECT COUNT(*) FROM server_config WHERE key LIKE 'token\_account\_%' ESCAPE '\'`).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	if n := notes(); n != 4 {
+		t.Fatalf("%d notes, want 4", n)
+	}
+	gone := got[1]
+	if res := browser.do("DELETE", "/api/users/"+strconv.FormatInt(gone.ID, 10), "", "X-CSRF-Token", browser.csrf()); res.status != http.StatusOK {
+		t.Fatalf("delete %s: %d %s", gone.Username, res.status, res.body)
+	}
+	if n := notes(); n != 3 {
+		t.Errorf("%d notes after deleting %s, want 3: its note stays", n, gone.Username)
+	}
+	// An account made later with the deleted one's id isn't the token's
+	if _, err := w.db.Exec(ctx, `INSERT INTO users (id, username, password_hash) VALUES (?, 'later', 'x')`, gone.ID); err != nil {
+		t.Fatal(err)
+	}
+	gotNames = nil
+	for _, a := range listed() {
+		gotNames = append(gotNames, a.Username)
+	}
+	if strings.Join(gotNames, ",") != "amy,cid,dot" {
+		t.Errorf("after the delete: %q, want amy,cid,dot", gotNames)
 	}
 }

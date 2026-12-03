@@ -329,11 +329,11 @@ func (h *handlers) handOver(r *http.Request, from, to *account) (handedOver, err
 }
 
 // leftovers removes what still points at a deleted account and is not
-// handed over: its API tokens (revoked, which ends what they made), its
-// organization memberships, its rules on shared address books (the books
-// it owned stay, without owner), the failed sign-ins and lockout of its
-// name, an address book keyed by its name, and open tickets assigned to
-// it.
+// handed over: its API tokens (revoked, which ends what they made), the
+// note that a token created it, its organization memberships, its rules
+// on shared address books (the books it owned stay, without owner), the
+// failed sign-ins and lockout of its name, an address book keyed by its
+// name, and open tickets assigned to it.
 func (h *handlers) leftovers(r *http.Request, user *account) error {
 	ctx := r.Context()
 	if h.d.AdminTokens != nil {
@@ -347,6 +347,10 @@ func (h *handlers) leftovers(r *http.Request, user *account) error {
 					return err
 				}
 			}
+		}
+		// The note that a token created the account (#621)
+		if err := h.d.AdminTokens.ForgetAccount(ctx, user.ID.V); err != nil {
+			return err
 		}
 	}
 	name := user.username()
