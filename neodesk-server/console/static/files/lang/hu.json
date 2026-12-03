@@ -2547,7 +2547,8 @@
     "action_tenant_devices_assigned": "Eszközök hozzárendelve a bérlőhöz",
     "action_tenant_device_removed": "Eszköz eltávolítva a bérlőtől",
     "action_tenant_user_assigned": "Fiók hozzárendelve a bérlőhöz",
-    "action_tenant_user_removed": "Fiók eltávolítva a bérlőtől"
+    "action_tenant_user_removed": "Fiók eltávolítva a bérlőtől",
+    "action_template_deleted": "Sablon törölve"
   },
   "generator": {
     "errors": {
@@ -5285,7 +5286,8 @@
     "scim_access": "SCIM-kiépítés",
     "scim_title": "SCIM-kiépítés",
     "scim_side_note": "Az Entra ID, az Okta és más identitásszolgáltatók itt tartják naprakészen az egyszeri bejelentkezéses fiókokat és csoportokat. Hozz létre SCIM-kiépítési tokent, és add meg a szolgáltatónak ezt a címet.",
-    "scim_url": "SCIM-cím"
+    "scim_url": "SCIM-cím",
+    "accounts_stay": "A vele létrehozott fiókok maradnak: {list}. Ellenőrizze őket a Felhasználók oldalon."
   },
   "help_request": {
     "device": "Eszköz",

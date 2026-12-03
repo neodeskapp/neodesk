@@ -55,6 +55,14 @@ export const LetIn = v.object({
 });
 export type LetIn = v.InferOutput<typeof LetIn>;
 
+/** An account the token created, which its end leaves */
+export const TokenAccount = v.object({
+	id: v.number(),
+	username: v.string(),
+	at: Text
+});
+export type TokenAccount = v.InferOutput<typeof TokenAccount>;
+
 export const ApiToken = v.object({
 	id: v.string(),
 	name: Text,
@@ -79,6 +87,14 @@ export const ApiToken = v.object({
 	let_in: v.optional(
 		v.pipe(
 			v.nullable(v.array(LetIn)),
+			v.transform((l) => l ?? [])
+		),
+		[]
+	),
+	/** The accounts the token created, which its end leaves (the list only) */
+	accounts: v.optional(
+		v.pipe(
+			v.nullable(v.array(TokenAccount)),
 			v.transform((l) => l ?? [])
 		),
 		[]

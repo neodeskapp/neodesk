@@ -2541,7 +2541,8 @@
     "action_tenant_devices_assigned": "设备已分配给租户",
     "action_tenant_device_removed": "设备已移出租户",
     "action_tenant_user_assigned": "账号已分配给租户",
-    "action_tenant_user_removed": "账号已移出租户"
+    "action_tenant_user_removed": "账号已移出租户",
+    "action_template_deleted": "模板已删除"
   },
   "generator": {
     "errors": {
@@ -5622,7 +5623,8 @@
     "scim_access": "SCIM 预配",
     "scim_title": "SCIM 预配",
     "scim_side_note": "Entra ID、Okta 等身份提供方会在此保持单点登录账户和组的最新状态。请创建 SCIM 预配令牌，并将此地址提供给提供方。",
-    "scim_url": "SCIM 地址"
+    "scim_url": "SCIM 地址",
+    "accounts_stay": "用它创建的账户会保留：{list}。请在“用户”页面检查它们。"
   },
   "help_request": {
     "device": "设备",

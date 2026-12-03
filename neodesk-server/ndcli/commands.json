@@ -399,7 +399,7 @@
   },
   {
    "name": "companion template-delete",
-   "summary": "Delete a Companion template.",
+   "summary": "Delete a Companion template; its enrollment token stops working.",
    "route": "DELETE /api/companion-templates/{id}",
    "args": [
     {

@@ -13,6 +13,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
@@ -497,6 +498,13 @@ func (h *handlers) createAccount(r *http.Request, inviting bool, extra func(ctx 
 	}
 	if err := h.d.LogAccountAction(r, id.V, "user_created", "Created user: "+name+" ("+assigned+")"); err != nil {
 		return nil, err
+	}
+	// An account an API token made is noted on the token: revoking the
+	// token names it (#621)
+	if use := admintoken.FromRequest(r); use != nil && use.Token != nil && h.d.AdminTokens != nil {
+		if err := h.d.AdminTokens.NoteAccount(ctx, use.Token.ID, id.V); err != nil {
+			return nil, err
+		}
 	}
 	out := &createdAccount{ID: id, Username: name, Role: assigned, Email: textOf(saved)}
 	if out.UserGroups, err = h.groupGUIDsOfAccount(ctx, id.V); err != nil {

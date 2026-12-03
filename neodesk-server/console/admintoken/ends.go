@@ -99,6 +99,9 @@ type Ending struct {
 	// SupportSessions are the ids of the quick support sessions that
 	// ended.
 	SupportSessions []string
+	// Accounts are the accounts the token created (accounts.go), which
+	// stay.
+	Accounts []Account
 }
 
 // AuditAction is the audit log's action for the ending.
@@ -116,10 +119,14 @@ func (e *Ending) AuditText() string {
 	default:
 		head = "API token " + e.Token.Name + " (" + e.Token.Hint() + ") of " + e.Token.Username + " " + e.Why
 	}
+	text := head + ". Ended with it: " + e.Ended.Text()
 	if e.Ended.Total() == 0 {
-		return head + ". Nothing made with it was still open"
+		text = head + ". Nothing made with it was still open"
 	}
-	return head + ". Ended with it: " + e.Ended.Text()
+	if len(e.Accounts) > 0 {
+		text += ". Accounts created with it stay: " + accountNames(e.Accounts)
+	}
+	return text
 }
 
 // OnEnd adds a function that is called after a token's end is committed,
@@ -132,6 +139,11 @@ func (s *Service) OnEnd(fn func(ctx context.Context, e *Ending)) {
 }
 
 func (s *Service) ended(ctx context.Context, e *Ending) {
+	// The accounts it created stay; the ending names them. A failed read
+	// names none and ends nothing less.
+	if accounts, err := s.Accounts(ctx, []string{e.TokenID}); err == nil {
+		e.Accounts = accounts[e.TokenID]
+	}
 	s.mu.Lock()
 	listeners := make([]func(context.Context, *Ending), len(s.onEnd))
 	copy(listeners, s.onEnd)

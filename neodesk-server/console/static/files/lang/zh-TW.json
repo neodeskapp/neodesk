@@ -2545,7 +2545,8 @@
     "action_tenant_devices_assigned": "裝置已指派給租戶",
     "action_tenant_device_removed": "裝置已移出租戶",
     "action_tenant_user_assigned": "帳戶已指派給租戶",
-    "action_tenant_user_removed": "帳戶已移出租戶"
+    "action_tenant_user_removed": "帳戶已移出租戶",
+    "action_template_deleted": "範本已刪除"
   },
   "generator": {
     "errors": {
@@ -5643,7 +5644,8 @@
     "scim_access": "SCIM 佈建",
     "scim_title": "SCIM 佈建",
     "scim_side_note": "Entra ID、Okta 等身分識別提供者會在此保持單一登入帳戶與群組的最新狀態。請建立 SCIM 佈建權杖，並將此位址提供給提供者。",
-    "scim_url": "SCIM 位址"
+    "scim_url": "SCIM 位址",
+    "accounts_stay": "用它建立的帳戶會保留：{list}。請在「用戶」頁面檢查它們。"
   },
   "help_request": {
     "device": "設備",

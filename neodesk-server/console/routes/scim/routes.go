@@ -347,6 +347,12 @@ func (h *handlers) createUser(w http.ResponseWriter, r *http.Request) {
 		h.failErr(w, r, err)
 		return
 	}
+	if use := admintoken.FromRequest(r); use != nil && use.Token != nil && h.d.AdminTokens != nil {
+		if err := h.d.AdminTokens.NoteAccount(ctx, use.Token.ID, id); err != nil {
+			h.failErr(w, r, err)
+			return
+		}
+	}
 	if change.Active != nil && !*change.Active {
 		if err := h.prov.SetActive(r, id, false); err != nil {
 			h.failErr(w, r, err)

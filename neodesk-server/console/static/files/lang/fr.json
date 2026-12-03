@@ -2545,7 +2545,8 @@
     "action_tenant_devices_assigned": "Appareils attribués au locataire",
     "action_tenant_device_removed": "Appareil retiré du locataire",
     "action_tenant_user_assigned": "Compte attribué au locataire",
-    "action_tenant_user_removed": "Compte retiré du locataire"
+    "action_tenant_user_removed": "Compte retiré du locataire",
+    "action_template_deleted": "Modèle supprimé"
   },
   "generator": {
     "errors": {
@@ -5643,7 +5644,8 @@
     "scim_access": "Provisionnement SCIM",
     "scim_title": "Provisionnement SCIM",
     "scim_side_note": "Entra ID, Okta et d’autres fournisseurs d’identité tiennent ici à jour les comptes d’authentification unique et les groupes. Créez un jeton de provisionnement SCIM et donnez cette adresse au fournisseur.",
-    "scim_url": "Adresse SCIM"
+    "scim_url": "Adresse SCIM",
+    "accounts_stay": "Les comptes créés avec lui restent : {list}. Vérifiez-les sur la page Utilisateurs."
   },
   "help_request": {
     "device": "Appareil",

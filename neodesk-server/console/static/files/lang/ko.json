@@ -2541,7 +2541,8 @@
     "action_tenant_devices_assigned": "테넌트에 장치 할당됨",
     "action_tenant_device_removed": "테넌트에서 장치 제거됨",
     "action_tenant_user_assigned": "테넌트에 계정 할당됨",
-    "action_tenant_user_removed": "테넌트에서 계정 제거됨"
+    "action_tenant_user_removed": "테넌트에서 계정 제거됨",
+    "action_template_deleted": "템플릿 삭제됨"
   },
   "generator": {
     "errors": {
@@ -5279,7 +5280,8 @@
     "scim_access": "SCIM 프로비저닝",
     "scim_title": "SCIM 프로비저닝",
     "scim_side_note": "Entra ID, Okta 등 ID 공급자가 여기서 통합 로그인 계정과 그룹을 최신으로 유지합니다. SCIM 프로비저닝용 토큰을 만들고 공급자에게 이 주소를 알려 주세요.",
-    "scim_url": "SCIM 주소"
+    "scim_url": "SCIM 주소",
+    "accounts_stay": "이 토큰으로 만든 계정은 그대로 남습니다: {list}. 사용자 페이지에서 확인하세요."
   },
   "help_request": {
     "device": "장치",

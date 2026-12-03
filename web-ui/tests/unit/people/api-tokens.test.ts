@@ -51,6 +51,7 @@ const token = (over: Partial<ApiToken>): ApiToken => ({
 	revoked_by: '',
 	ends_with_it: none,
 	let_in: [],
+	accounts: [],
 	...over
 });
 
@@ -85,6 +86,17 @@ describe('what ends with a token', () => {
 		expect(revokeMessage(token({ let_in: letIn }), t)).toBe(
 			"Revoke Backup? Scripts that use it stop working right away. This can't be undone. " +
 				'Computers let in with it stay: reception (123456781), 123456783. Check them on the Devices page.'
+		);
+	});
+
+	test('the revoke dialog lists the accounts the token created, which stay (#621)', () => {
+		const accounts = [
+			{ id: 7, username: 'anna', at: '2026-12-03T02:00:00.000Z' },
+			{ id: 9, username: 'zoe', at: '2026-12-03T02:01:00.000Z' }
+		];
+		expect(revokeMessage(token({ accounts }), t)).toBe(
+			"Revoke Backup? Scripts that use it stop working right away. This can't be undone. " +
+				'Accounts created with it stay: anna, zoe. Check them on the Users page.'
 		);
 	});
 

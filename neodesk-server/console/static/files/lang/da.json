@@ -2547,7 +2547,8 @@
     "action_tenant_devices_assigned": "Enheder tildelt lejer",
     "action_tenant_device_removed": "Enhed fjernet fra lejer",
     "action_tenant_user_assigned": "Konto tildelt lejer",
-    "action_tenant_user_removed": "Konto fjernet fra lejer"
+    "action_tenant_user_removed": "Konto fjernet fra lejer",
+    "action_template_deleted": "Skabelon slettet"
   },
   "generator": {
     "errors": {
@@ -5285,7 +5286,8 @@
     "scim_access": "SCIM-klargøring",
     "scim_title": "SCIM-klargøring",
     "scim_side_note": "Entra ID, Okta og andre identitetsudbydere holder her single sign-on-konti og grupper opdaterede. Opret et token til SCIM-klargøring, og giv udbyderen denne adresse.",
-    "scim_url": "SCIM-adresse"
+    "scim_url": "SCIM-adresse",
+    "accounts_stay": "Konti, der blev oprettet med det, bliver: {list}. Tjek dem på siden Brugere."
   },
   "help_request": {
     "device": "Enhed",

@@ -2547,7 +2547,8 @@
     "action_tenant_devices_assigned": "Đã gán thiết bị cho đối tượng thuê",
     "action_tenant_device_removed": "Đã gỡ thiết bị khỏi đối tượng thuê",
     "action_tenant_user_assigned": "Đã gán tài khoản cho đối tượng thuê",
-    "action_tenant_user_removed": "Đã gỡ tài khoản khỏi đối tượng thuê"
+    "action_tenant_user_removed": "Đã gỡ tài khoản khỏi đối tượng thuê",
+    "action_template_deleted": "Đã xóa mẫu"
   },
   "generator": {
     "errors": {
@@ -5285,7 +5286,8 @@
     "scim_access": "Cấp phát SCIM",
     "scim_title": "Cấp phát SCIM",
     "scim_side_note": "Entra ID, Okta và các nhà cung cấp danh tính khác cập nhật tài khoản đăng nhập một lần và nhóm tại đây. Hãy tạo token cấp phát SCIM và đưa địa chỉ này cho nhà cung cấp.",
-    "scim_url": "Địa chỉ SCIM"
+    "scim_url": "Địa chỉ SCIM",
+    "accounts_stay": "Các tài khoản được tạo bằng nó vẫn ở lại: {list}. Hãy kiểm tra chúng trên trang Người dùng."
   },
   "help_request": {
     "device": "Thiết bị",

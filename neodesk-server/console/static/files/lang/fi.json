@@ -2547,7 +2547,8 @@
     "action_tenant_devices_assigned": "Laitteet määritetty vuokralaiselle",
     "action_tenant_device_removed": "Laite poistettu vuokralaiselta",
     "action_tenant_user_assigned": "Tili määritetty vuokralaiselle",
-    "action_tenant_user_removed": "Tili poistettu vuokralaiselta"
+    "action_tenant_user_removed": "Tili poistettu vuokralaiselta",
+    "action_template_deleted": "Mallipohja poistettu"
   },
   "generator": {
     "errors": {
@@ -5285,7 +5286,8 @@
     "scim_access": "SCIM-käyttäjähallinta",
     "scim_title": "SCIM-käyttäjähallinta",
     "scim_side_note": "Entra ID, Okta ja muut identiteetintarjoajat pitävät täällä kertakirjautumistilit ja ryhmät ajan tasalla. Luo tunnus SCIM-käyttäjähallintaa varten ja anna tarjoajalle tämä osoite.",
-    "scim_url": "SCIM-osoite"
+    "scim_url": "SCIM-osoite",
+    "accounts_stay": "Sillä luodut tilit jäävät: {list}. Tarkista ne Käyttäjät-sivulla."
   },
   "help_request": {
     "device": "Laite",

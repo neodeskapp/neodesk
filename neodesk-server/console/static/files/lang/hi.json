@@ -2547,7 +2547,8 @@
     "action_tenant_devices_assigned": "डिवाइस टेनेंट को सौंपे गए",
     "action_tenant_device_removed": "डिवाइस टेनेंट से हटाया गया",
     "action_tenant_user_assigned": "खाता टेनेंट को सौंपा गया",
-    "action_tenant_user_removed": "खाता टेनेंट से हटाया गया"
+    "action_tenant_user_removed": "खाता टेनेंट से हटाया गया",
+    "action_template_deleted": "टेम्पलेट हटाया गया"
   },
   "generator": {
     "errors": {
@@ -5285,7 +5286,8 @@
     "scim_access": "SCIM प्रोविज़निंग",
     "scim_title": "SCIM प्रोविज़निंग",
     "scim_side_note": "Entra ID, Okta और दूसरे पहचान प्रदाता यहाँ सिंगल साइन-ऑन खाते और समूह अपडेट रखते हैं। SCIM प्रोविज़निंग के लिए टोकन बनाएँ और प्रदाता को यह पता दें।",
-    "scim_url": "SCIM पता"
+    "scim_url": "SCIM पता",
+    "accounts_stay": "इससे बनाए गए खाते बने रहेंगे: {list}। उन्हें उपयोगकर्ता पेज पर जाँचें।"
   },
   "help_request": {
     "device": "उपकरण",

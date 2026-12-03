@@ -2547,7 +2547,8 @@
     "action_tenant_devices_assigned": "Enheter tilldelade klient",
     "action_tenant_device_removed": "Enhet borttagen från klient",
     "action_tenant_user_assigned": "Konto tilldelat klient",
-    "action_tenant_user_removed": "Konto borttaget från klient"
+    "action_tenant_user_removed": "Konto borttaget från klient",
+    "action_template_deleted": "Mall borttagen"
   },
   "generator": {
     "errors": {
@@ -5285,7 +5286,8 @@
     "scim_access": "SCIM-etablering",
     "scim_title": "SCIM-etablering",
     "scim_side_note": "Entra ID, Okta och andra identitetsleverantörer håller här konton för enkel inloggning och grupper aktuella. Skapa en token för SCIM-etablering och ge leverantören den här adressen.",
-    "scim_url": "SCIM-adress"
+    "scim_url": "SCIM-adress",
+    "accounts_stay": "Konton som skapades med det finns kvar: {list}. Kontrollera dem på sidan Användare."
   },
   "help_request": {
     "device": "Enhet",

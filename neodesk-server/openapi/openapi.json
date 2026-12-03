@@ -7662,7 +7662,7 @@
    "delete": {
     "operationId": "companionTemplateDelete",
     "summary": "Delete a Companion template",
-    "description": "Templates can't be deleted yet: after checking the ID the route always answers 501 db_backend_missing_run.",
+    "description": "Deletes the template, and with it its enrollment token: enrollment and registration no longer take it. A device already enrolled keeps its own token.",
     "tags": [
      "companion"
     ],
@@ -7680,7 +7680,7 @@
     ],
     "responses": {
      "200": {
-      "description": "Not answered yet: the route answers 501 until deleting is built",
+      "description": "Deleted",
       "content": {
        "application/json": {
         "schema": {
@@ -7705,8 +7705,8 @@
      "403": {
       "$ref": "#/components/responses/ConsoleForbidden"
      },
-     "501": {
-      "description": "db_backend_missing_run",
+     "404": {
+      "description": "template_not_found",
       "content": {
        "application/json": {
         "schema": {
@@ -26470,6 +26470,25 @@
                    }
                   },
                   "description": "Computers it let in, which stay when it ends"
+                 },
+                 "accounts": {
+                  "type": "array",
+                  "items": {
+                   "type": "object",
+                   "properties": {
+                    "id": {
+                     "type": "integer"
+                    },
+                    "username": {
+                     "type": "string"
+                    },
+                    "at": {
+                     "type": "string",
+                     "format": "date-time"
+                    }
+                   }
+                  },
+                  "description": "Accounts it created, which stay when it ends"
                  }
                 }
                }
@@ -26673,6 +26692,25 @@
                 }
                ],
                "description": "What ended with it; 0 each for a token revoked before"
+              },
+              "accounts": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "id": {
+                  "type": "integer"
+                 },
+                 "username": {
+                  "type": "string"
+                 },
+                 "at": {
+                  "type": "string",
+                  "format": "date-time"
+                 }
+                }
+               },
+               "description": "Accounts it created, which stay"
               }
              }
             }
@@ -67614,6 +67652,25 @@
                 }
                ],
                "description": "What ended with it; 0 each for a token revoked before"
+              },
+              "accounts": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "id": {
+                  "type": "integer"
+                 },
+                 "username": {
+                  "type": "string"
+                 },
+                 "at": {
+                  "type": "string",
+                  "format": "date-time"
+                 }
+                }
+               },
+               "description": "Accounts it created, which stay"
               }
              }
             }

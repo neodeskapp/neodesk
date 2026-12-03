@@ -2547,7 +2547,8 @@
     "action_tenant_devices_assigned": "Perangkat ditetapkan ke tenant",
     "action_tenant_device_removed": "Perangkat dikeluarkan dari tenant",
     "action_tenant_user_assigned": "Akun ditetapkan ke tenant",
-    "action_tenant_user_removed": "Akun dikeluarkan dari tenant"
+    "action_tenant_user_removed": "Akun dikeluarkan dari tenant",
+    "action_template_deleted": "Templat dihapus"
   },
   "generator": {
     "errors": {
@@ -5285,7 +5286,8 @@
     "scim_access": "Provisioning SCIM",
     "scim_title": "Provisioning SCIM",
     "scim_side_note": "Entra ID, Okta, dan penyedia identitas lain menjaga akun single sign-on dan grup tetap terbaru di sini. Buat token untuk provisioning SCIM dan berikan alamat ini ke penyedia.",
-    "scim_url": "Alamat SCIM"
+    "scim_url": "Alamat SCIM",
+    "accounts_stay": "Akun yang dibuat dengannya tetap ada: {list}. Periksa di halaman Pengguna."
   },
   "help_request": {
     "device": "Perangkat",

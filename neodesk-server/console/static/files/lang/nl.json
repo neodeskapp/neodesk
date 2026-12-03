@@ -2541,7 +2541,8 @@
     "action_tenant_devices_assigned": "Apparaten toegewezen aan tenant",
     "action_tenant_device_removed": "Apparaat verwijderd van tenant",
     "action_tenant_user_assigned": "Account toegewezen aan tenant",
-    "action_tenant_user_removed": "Account verwijderd van tenant"
+    "action_tenant_user_removed": "Account verwijderd van tenant",
+    "action_template_deleted": "Sjabloon verwijderd"
   },
   "generator": {
     "errors": {
@@ -5279,7 +5280,8 @@
     "scim_access": "SCIM-provisioning",
     "scim_title": "SCIM-provisioning",
     "scim_side_note": "Entra ID, Okta en andere identiteitsproviders houden hier single-sign-on-accounts en groepen bij. Maak een token voor SCIM-provisioning en geef de provider dit adres.",
-    "scim_url": "SCIM-adres"
+    "scim_url": "SCIM-adres",
+    "accounts_stay": "Accounts die ermee zijn aangemaakt, blijven: {list}. Controleer ze op de pagina Gebruikers."
   },
   "help_request": {
     "device": "Apparaat",
