@@ -92,6 +92,10 @@ DATA_VOLUME="neodesk-data"
 CONSOLE_VOLUME="neodesk-console-data"
 PG_VOLUME="neodesk-postgres-data"
 TRAEFIK_VOLUME="neodesk-traefik-letsencrypt"
+# The command line's sign-in (neodesk login as root in the container): an
+# API token, so no backup takes it; uninstall keeps it like the data,
+# --purge deletes it
+CLI_VOLUME="neodesk-cli"
 OLD_CONTAINERS=(neodesk neodesk-server neodesk-console)
 HEALTH_TIMEOUT="${NEODESK_HEALTH_TIMEOUT:-180}"
 KEEP_BACKUPS=5
@@ -1345,7 +1349,8 @@ backup_dir() { printf '%s\n' "$NEODESK_DIR/backups"; }
 # neodesk (the data volume) and console (and a dump of PostgreSQL), taken
 # while the container is stopped, with .env, docker-compose.yml and
 # docker-compose.override.yml from FOLDER (an update's copies from before
-# it) or the install folder. Prints the file.
+# it) or the install folder. Prints the file. The command line's sign-in
+# ($CLI_VOLUME) stays out: its token is no data to restore.
 backup_volumes() {
     local dir name image old from="${1:-$NEODESK_DIR}"
     dir=$(backup_dir)
@@ -2139,7 +2144,7 @@ do_uninstall() {
         file=$(backup_volumes)
         ok "Backup: $file"
         compose_quiet --profile postgres --profile guacd --profile traefik down -v --remove-orphans
-        docker volume rm "$DATA_VOLUME" "$CONSOLE_VOLUME" "$PG_VOLUME" "$TRAEFIK_VOLUME" >/dev/null 2>&1 || true
+        docker volume rm "$DATA_VOLUME" "$CONSOLE_VOLUME" "$PG_VOLUME" "$TRAEFIK_VOLUME" "$CLI_VOLUME" >/dev/null 2>&1 || true
         ok "NeoDesk's containers and volumes are removed."
         sync_firewall none
     else
@@ -2148,9 +2153,9 @@ do_uninstall() {
         sync_firewall none
         say "Left on this machine:"
         local listed="" removable="" v
-        for v in "$PG_VOLUME" "$TRAEFIK_VOLUME"; do
+        for v in "$PG_VOLUME" "$TRAEFIK_VOLUME" "$CLI_VOLUME"; do
             docker volume inspect "$v" >/dev/null 2>&1 || continue
-            listed+=", $v"
+            if [ "$v" = "$CLI_VOLUME" ]; then listed+=", $v (the command line's sign-in)"; else listed+=", $v"; fi
             removable+=" $v"
         done
         say "  volumes:  $DATA_VOLUME (database, server key), $CONSOLE_VOLUME$listed"

@@ -137,7 +137,10 @@ docker() {
             [ -z "$out" ] || [ -z "$file" ] || : > "$out/$file"
             return 0 ;;
         tag) cut -d' ' -f1 <<< "$2" > "$TEST_DIR/pulled"; return 0 ;;
-        volume) return 1 ;;
+        volume)
+            # volume-<name>: that volume is there
+            [ "$2" = inspect ] && [ -f "$TEST_DIR/volume-${!#}" ] && return 0
+            return 1 ;;
         logs) printf 'the log\n'; return 0 ;;
     esac
     return 0
@@ -567,6 +570,32 @@ test_uninstall_says_what_it_leaves() (
     if grep -q 'down -v' "$CALLS"; then fail "uninstall without --purge deleted the volumes"; fi
     if out=$(mgr 'PURGE=true; do_uninstall' 2>&1 < /dev/null); then fail "--purge without --yes went on"; fi
     if grep -q 'down -v' "$CALLS"; then fail "--purge without --yes deleted the volumes"; fi
+    rm -rf "$TEST_DIR"
+)
+
+# #604: the command line's sign-in has a volume of its own, neodesk-cli,
+# in the compose file. No backup takes it (its token is no data to
+# restore); uninstall keeps it like the data, --purge deletes it.
+test_cli_signin_volume() (
+    load
+    local compose="$SCRIPT_ROOT/install/docker-compose.quick.single.yml" out
+    grep -qE '^ +- cli-signin:/root/\.config/neodesk$' "$compose" || fail "the compose file mounts no volume at /root/.config/neodesk"
+    sed -n '/^volumes:/,$p' "$compose" | grep -qE '^ +name: neodesk-cli$' || fail "the compose file names no volume neodesk-cli"
+    mgr 'COMMAND=install; do_install' > /dev/null 2>&1 || fail "the install failed"
+    : > "$CALLS"
+    mgr 'do_backup' > /dev/null 2>&1 || fail "the backup failed"
+    grep -q '^run .*/backup/neodesk' "$CALLS" || fail "the backup ran no archive: $(cat "$CALLS")"
+    if grep '^run ' "$CALLS" | grep -q 'neodesk-cli'; then fail "the backup takes the sign-in volume: $(grep '^run ' "$CALLS")"; fi
+    touch "$TEST_DIR/volume-neodesk-cli"
+    : > "$CALLS"
+    out=$(mgr 'do_uninstall' 2>&1) || fail "uninstall failed: $out"
+    printf '%s' "$out" | grep -q "neodesk-cli (the command line's sign-in)" || fail "uninstall does not say it keeps the sign-in: $out"
+    if grep -q '^volume rm' "$CALLS"; then fail "uninstall without --purge deleted a volume: $(cat "$CALLS")"; fi
+    mgr 'COMMAND=install; do_install' > /dev/null 2>&1 || fail "the second install failed"
+    : > "$CALLS"
+    out=$(mgr 'PURGE=true; ASSUME_YES=true; do_uninstall' 2>&1) || fail "--purge --yes failed: $out"
+    grep -q '^volume rm .*neodesk-cli' "$CALLS" || fail "--purge left the sign-in volume: $(cat "$CALLS")"
+    if grep '^run ' "$CALLS" | grep -q 'neodesk-cli'; then fail "the backup before --purge takes the sign-in volume"; fi
     rm -rf "$TEST_DIR"
 )
 
@@ -1469,6 +1498,7 @@ test_foreign_install_is_left_alone
 test_errors_say_what_to_do
 test_uninstall_says_what_it_leaves
 test_purge_dumps_postgres_first
+test_cli_signin_volume
 test_help_lists_every_option
 test_postgres_switch_moves_the_data
 test_postgres_declined_keeps_sqlite

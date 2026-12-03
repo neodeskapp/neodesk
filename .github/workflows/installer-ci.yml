@@ -30,6 +30,8 @@ on:
       - 'scripts/test-docker-hardening.sh'
       - 'scripts/docker-latest.sh'
       - 'scripts/test-docker-latest.sh'
+      - 'scripts/test-docker-cli-signin.sh'
+      - 'neodesk-server/ndcli/**'
       - 'neodesk-server/cli/**'
       - 'neodesk-server/console/safepath/**'
       - 'neodesk-server/console/updater/**'
@@ -65,6 +67,8 @@ on:
       - 'scripts/test-docker-hardening.sh'
       - 'scripts/docker-latest.sh'
       - 'scripts/test-docker-latest.sh'
+      - 'scripts/test-docker-cli-signin.sh'
+      - 'neodesk-server/ndcli/**'
       - 'neodesk-server/cli/**'
       - 'neodesk-server/console/safepath/**'
       - 'neodesk-server/console/updater/**'
@@ -123,7 +127,8 @@ jobs:
             scripts/test-postgresql-hba.sh \
             scripts/test-docker-hardening.sh \
             scripts/docker-latest.sh \
-            scripts/test-docker-latest.sh)
+            scripts/test-docker-latest.sh \
+            scripts/test-docker-cli-signin.sh)
       - name: Run ShellCheck
         run: |
           shellcheck --severity=error \
@@ -141,7 +146,8 @@ jobs:
             scripts/test-postgresql-hba.sh \
             scripts/test-docker-hardening.sh \
             scripts/docker-latest.sh \
-            scripts/test-docker-latest.sh
+            scripts/test-docker-latest.sh \
+            scripts/test-docker-cli-signin.sh
       - name: Test the native installer's functions (update, the way back, the commands)
         run: bash scripts/test-go-installer.sh
       - name: Check the Go pins of the installers against go.mod
@@ -488,6 +494,27 @@ jobs:
           git checkout --detach FETCH_HEAD
       - name: Verify hardened bind mounts and restart behavior
         run: bash scripts/test-docker-hardening.sh
+
+  docker-cli-signin:
+    name: Docker command line sign-in across updates
+    # The image and the compose file of this checkout; a published image
+    # of an older release has no volume for the sign-in
+    if: ${{ !inputs.image_tag }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: neodesk-server/go.mod
+          cache-dependency-path: neodesk-server/go.sum
+      - name: Build the image of this checkout
+        run: |
+          set -euo pipefail
+          (cd neodesk-server && CGO_ENABLED=0 go build -o "$RUNNER_TEMP/neodesk-server" .)
+          NEODESK_TEST_BINARY="$RUNNER_TEMP/neodesk-server" bash scripts/build-test-image.sh local
+      - name: Sign in, make the container new, still signed in; no token in the backup
+        run: NEODESK_IMAGE_TAG=local bash scripts/test-docker-cli-signin.sh
 
   docker-runtime-smoke:
     name: Docker runtime smoke
