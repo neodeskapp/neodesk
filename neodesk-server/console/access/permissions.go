@@ -267,6 +267,11 @@ var LaterUIPermissions = []string{
 	"device.fields_edit", "device.fields_restricted",
 	// The check of the audit log's hash chain on Forwarding
 	"audit.verify",
+	// The NeoDesk agent's Files view in the device panel
+	"agent.files",
+	// The terminal and files of a server without a desktop, and its
+	// sign-in account
+	"device.shell",
 }
 
 // GrantedConsolePermissions returns GrantedUIPermissions and then the

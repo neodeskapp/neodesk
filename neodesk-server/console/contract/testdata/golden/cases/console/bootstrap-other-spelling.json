@@ -2198,7 +2198,9 @@
       "recording.hold",
       "device.fields_edit",
       "device.fields_restricted",
-      "audit.verify"
+      "audit.verify",
+      "agent.files",
+      "device.shell"
      ],
      "server_time_zone": "UTC",
      "sessionPolicy": {
