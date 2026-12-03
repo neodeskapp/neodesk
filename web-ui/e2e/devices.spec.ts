@@ -159,16 +159,13 @@ test.describe('device password', () => {
 		// The seeded devices run stock RustDesk: nothing to set or generate (#615)
 		await expect(sheet.getByRole('button', { name: 'Set password' })).toHaveCount(0);
 		await expect(sheet.getByRole('button', { name: 'Generate a password' })).toHaveCount(0);
-		const refused = await page.evaluate(async (id) => {
-			const boot = await (await fetch('/api/console/bootstrap', { credentials: 'same-origin' })).json();
-			const r = await fetch(`/api/devices/${encodeURIComponent(id)}/password`, {
-				method: 'PUT',
-				credentials: 'same-origin',
-				headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': boot.csrfToken },
-				body: JSON.stringify({ generate: true })
-			});
-			return { status: r.status, body: await r.json() };
-		}, deviceId);
+		// Asked outside the page: the refusal is expected, not a failed request of the console
+		const boot = await (await page.request.get(`${UI}/api/console/bootstrap`)).json();
+		const answer = await page.request.put(`${UI}/api/devices/${encodeURIComponent(deviceId)}/password`, {
+			headers: { 'X-CSRF-Token': boot.csrfToken },
+			data: { generate: true }
+		});
+		const refused = { status: answer.status(), body: await answer.json() };
 		expect(refused.status).toBe(409);
 		expect(refused.body.error).toBe('stock_client');
 		await page.keyboard.press('Escape');
