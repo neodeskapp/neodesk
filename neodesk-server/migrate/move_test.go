@@ -18,6 +18,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/schema"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
@@ -737,6 +738,12 @@ func TestSQLiteToPostgresAndBackKeepsEveryRow(t *testing.T) {
 			// PostgreSQL's peer table has no tags (BUGS D4): peer.tags
 			// comes back as its default.
 			requireSameRows(t, src, back, "peer.tags")
+			// The move creates the tables of the console's features
+			// too: the file that comes back has the tables the source
+			// gets at the console's next start.
+			if err := schema.Ensure(testCtx(t), src); err != nil {
+				t.Fatal(err)
+			}
 			if a, b := schemaText(t, srcPath), schemaText(t, backPath); a != b {
 				t.Errorf("the tables differ after the round trip:\nbefore: %s\nafter:  %s", a, b)
 			}
