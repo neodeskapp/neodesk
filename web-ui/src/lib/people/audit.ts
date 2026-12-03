@@ -10,6 +10,7 @@
  */
 
 import type { AuditQuery, AuditRow } from '#lib/api/audit.ts';
+import { dayStart, shiftDay } from '#lib/i18n/format.ts';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
 
@@ -230,14 +231,9 @@ export interface AuditSearch {
 	to: string;
 }
 
-const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-/** Midnight at the start of a YYYY-MM-DD day in the browser's time zone, days later; null for no date */
+/** Midnight at the start of a YYYY-MM-DD day in the reader's time zone, days later; null for no date */
 function localDay(date: string, days = 0): Date | null {
-	const m = DATE.exec(date);
-	if (!m) return null;
-	const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + days);
-	return Number.isNaN(d.getTime()) ? null : d;
+	return dayStart(shiftDay(date, days));
 }
 
 /**
@@ -259,7 +255,7 @@ export function labelledActions(q: string, labels: unknown): string[] {
 
 /**
  * The audit log page's filters as the server reads them: the dates are
- * whole days in the browser's time zone, from the first moment of from to
+ * whole days in the reader's time zone, from the first moment of from to
  * the last of to.
  */
 export function auditQuery(s: AuditSearch, labels: unknown): AuditQuery {
