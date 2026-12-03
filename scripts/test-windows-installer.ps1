@@ -67,14 +67,30 @@ function Get-ScheduledTask { param($TaskName, $ErrorAction) if ($script:register
 function Get-Service { param($Name, $ErrorAction) if ($script:fakeService -and $Name -eq 'NeoDeskServer') { [pscustomobject]@{ Name = $Name; Status = 'Stopped' } } }
 # Windows Firewall: the rules in a list
 $script:fwRules = @()
+# A rule's Name is its ID (the port filter's InstanceID); rules a test adds
+# by hand without one go by their display name. Every call of
+# Get-NetFirewallPortFilter is counted: on Windows each is a query.
+$script:fwFilterCalls = 0
+function Get-FirewallRuleId($Rule) { if ($Rule.PSObject.Properties['Name'] -and $Rule.Name) { $Rule.Name } else { $Rule.DisplayName } }
 function Get-NetFirewallRule {
-    param($DisplayName, $Direction, $Enabled, $ErrorAction)
-    @($script:fwRules | Where-Object { -not $DisplayName -or $_.DisplayName -like $DisplayName })
+    param($DisplayName, $Direction, $Enabled, $Action, $ErrorAction)
+    @($script:fwRules | Where-Object {
+            (-not $DisplayName -or $_.DisplayName -like $DisplayName) -and
+            (-not $Action -or $_.Action -eq $Action) -and
+            (-not $Enabled -or -not $_.PSObject.Properties['Enabled'] -or $_.Enabled -eq $Enabled)
+        } | ForEach-Object { $_ | Add-Member -NotePropertyName Name -NotePropertyValue (Get-FirewallRuleId $_) -Force -PassThru })
 }
-function Get-NetFirewallPortFilter { param([Parameter(ValueFromPipeline = $true)]$InputObject) process { [pscustomobject]@{ LocalPort = $InputObject.Port; Protocol = $InputObject.Proto } } }
+function Get-NetFirewallPortFilter {
+    param([Parameter(ValueFromPipeline = $true)]$InputObject, [switch]$All)
+    begin { $script:fwFilterCalls++ }
+    process {
+        $rules = if ($All) { $script:fwRules } else { @($InputObject) }
+        foreach ($r in $rules) { if ($r) { [pscustomobject]@{ InstanceID = (Get-FirewallRuleId $r); LocalPort = $r.Port; Protocol = $r.Proto } } }
+    }
+}
 function New-NetFirewallRule {
     param($DisplayName, $Direction, $Action, $Protocol, $LocalPort, $Profile, $ErrorAction)
-    $script:fwRules += [pscustomobject]@{ DisplayName = $DisplayName; Action = $Action; Port = $LocalPort; Proto = $Protocol; Profile = $Profile }
+    $script:fwRules += [pscustomobject]@{ Name = '{' + [guid]::NewGuid().ToString() + '}'; DisplayName = $DisplayName; Action = $Action; Port = $LocalPort; Proto = $Protocol; Profile = $Profile }
 }
 function Remove-NetFirewallRule {
     param([Parameter(ValueFromPipeline = $true)]$InputObject)
@@ -1663,6 +1679,37 @@ function Test-ResetPasswordWithoutQuestions {
     Remove-Item -Recurse -Force $dir
 }
 
+# #736: the firewall check reads the port filters once, not once per port
+# (each pass took 15 to 45 seconds on Windows), and counts a rule of
+# another program that opens a range or a list of ports, but not one for
+# any port (mostly a rule for one program).
+function Test-FirewallCheckReadsTheRulesOnce {
+    $dir = New-TestInstall
+    $envFile = Join-Path $script:CONSOLE_PATH '.env'
+    Set-Content -Path $envFile -Value @('API_PORT=21121', 'CONSOLE_PORT=3375', 'HTTPS_ENABLED=true', 'HTTPS_PORT=5443', 'CDAP_ENABLED=N')
+    $script:fwRules = @(
+        [pscustomobject]@{ Name = 'range'; DisplayName = 'Other app range'; Action = 'Allow'; Port = '21110-21115'; Proto = 'TCP' },
+        [pscustomobject]@{ Name = 'list'; DisplayName = 'Other app list'; Action = 'Allow'; Port = @('554', '21116', '8554-8558'); Proto = 'TCP' },
+        [pscustomobject]@{ Name = 'udp'; DisplayName = 'Other app UDP'; Action = 'Allow'; Port = '21116'; Proto = 'UDP' },
+        [pscustomobject]@{ Name = 'any'; DisplayName = 'One program, any port'; Action = 'Allow'; Port = 'Any'; Proto = 'TCP' },
+        [pscustomobject]@{ Name = 'blocked'; DisplayName = 'Blocked relay'; Action = 'Block'; Port = '21117'; Proto = 'TCP' },
+        [pscustomobject]@{ Name = 'off'; DisplayName = 'Disabled relay'; Action = 'Allow'; Enabled = 'False'; Port = '21117'; Proto = 'TCP' }
+    )
+    $script:fwFilterCalls = 0
+    Configure-Firewall *> $null
+    if ($script:fwFilterCalls -gt 1) { Fail "the firewall check queried the port filters $($script:fwFilterCalls) times" }
+    $made = @($script:fwRules | Where-Object { $_.DisplayName -like 'NeoDesk - *' } | ForEach-Object { "$($_.Port)/$($_.Proto)" }) -join ' '
+    if ($made -ne '21117/TCP 21121/TCP 21123/TCP 3375/TCP 5443/TCP') { Fail "rules made next to a range, a list, a UDP rule and a rule for any port: $made" }
+    $script:fwFilterCalls = 0
+    function script:Get-NetFirewallProfile { [pscustomobject]@{ Name = 'Domain'; Enabled = $true } }
+    $missing = @(Check-FirewallRules 6> $null)
+    Remove-Item function:Get-NetFirewallProfile -ErrorAction SilentlyContinue
+    if ($missing.Count -ne 0) { Fail "the diagnostics miss rules after the install: $(($missing | ForEach-Object { $_.Port }) -join ' ')" }
+    if ($script:fwFilterCalls -gt 1) { Fail "the diagnostics queried the port filters $($script:fwFilterCalls) times" }
+    $script:fwRules = @()
+    Remove-Item -Recurse -Force $dir
+}
+
 # WD-9 and WD-10: behind a reverse proxy (TRUST_PROXY) the console's
 # firewall rules go again, the others stay. The uninstall takes every
 # NeoDesk rule and the command line's Path entry, also when the data
@@ -1764,6 +1811,7 @@ Test-PasswordIsTheLastThingShown
 Test-SummaryNamesTheLanAddress
 Test-ResetPasswordWithoutQuestions
 Test-FirewallRulesAndUninstall
+Test-FirewallCheckReadsTheRulesOnce
 Test-HelpDownloadsAndWording
 if ($script:failures -gt 0) { exit 1 }
 Write-Host 'Windows installer checks passed'

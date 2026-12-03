@@ -3841,12 +3841,10 @@ function Do-Validate {
         # See https://neode.sk/docs/operations/ports.
         $fwPorts = @(21116, 21117, [int]$script:GO_API_PORT)
         $fwMissing = 0
+        $filters = Get-AllowedInboundPortFilters
         foreach ($fwPort in $fwPorts) {
-            $rules = Get-NetFirewallRule -Direction Inbound -Enabled True -ErrorAction SilentlyContinue | 
-                Where-Object { $_.Action -eq 'Allow' } |
-                Get-NetFirewallPortFilter -ErrorAction SilentlyContinue | 
-                Where-Object { $_.LocalPort -eq $fwPort }
-            if (-not $rules) { $fwMissing++ }
+            if (-not (Test-PortAllowed -Filters $filters -Port $fwPort -Proto 'TCP')) { $fwMissing++ }
+            if ($fwPort -eq 21116 -and -not (Test-PortAllowed -Filters $filters -Port $fwPort -Proto 'UDP')) { $fwMissing++ }
         }
         if ($fwMissing -gt 0) {
             Write-Host "  Firewall: $fwMissing rule(s) missing" -ForegroundColor Yellow
@@ -4037,6 +4035,38 @@ function Get-FirewallPorts {
     return $ports
 }
 
+# The ports and protocols the enabled inbound allow rules open, read in
+# one pass: the rules once and every port filter once, matched by the
+# rule's name. Piping each rule into Get-NetFirewallPortFilter makes one
+# query per rule, which takes 15 to 45 seconds a pass on a stock Windows.
+function Get-AllowedInboundPortFilters {
+    $rules = @(Get-NetFirewallRule -Direction Inbound -Enabled True -Action Allow -ErrorAction SilentlyContinue)
+    if ($rules.Count -eq 0) { return @() }
+    $names = @{}
+    foreach ($r in $rules) { $names[[string]$r.Name] = $true }
+    return @(Get-NetFirewallPortFilter -All -ErrorAction SilentlyContinue |
+        Where-Object { $names.ContainsKey([string]$_.InstanceID) })
+}
+
+# True when one of the filters opens the port for the protocol. A rule's
+# LocalPort is a port, a range ("5000-5020") or a list of those, or "Any":
+# that is mostly a rule for one program, so it does not count.
+function Test-PortAllowed {
+    param([array]$Filters, [int]$Port, [string]$Proto)
+    foreach ($f in $Filters) {
+        if ($f.Protocol -ne $Proto -and $f.Protocol -ne 'Any') { continue }
+        foreach ($lp in @($f.LocalPort)) {
+            $lp = "$lp".Trim()
+            if ($lp -match '^(\d+)-(\d+)$') {
+                if ($Port -ge [int]$Matches[1] -and $Port -le [int]$Matches[2]) { return $true }
+            } elseif ($lp -match '^\d+$' -and [int]$lp -eq $Port) {
+                return $true
+            }
+        }
+    }
+    return $false
+}
+
 function Check-FirewallRules {
     Write-Host ""
     Write-Host "=== Windows Firewall ===" -ForegroundColor White
@@ -4059,14 +4089,10 @@ function Check-FirewallRules {
 
     $requiredPorts = Get-FirewallPorts
     $missingRules = @()
-    
+    $filters = Get-AllowedInboundPortFilters
+
     foreach ($p in $requiredPorts) {
-        $rules = Get-NetFirewallRule -Direction Inbound -Enabled True -ErrorAction SilentlyContinue | 
-            Where-Object { $_.Action -eq 'Allow' } |
-            Get-NetFirewallPortFilter -ErrorAction SilentlyContinue | 
-            Where-Object { $_.LocalPort -eq $p.Port -and ($_.Protocol -eq $p.Proto -or $_.Protocol -eq 'Any') }
-        
-        if ($rules) {
+        if (Test-PortAllowed -Filters $filters -Port $p.Port -Proto $p.Proto) {
             Write-Host "  Port $($p.Port)/$($p.Proto) ($($p.Name)): " -NoNewline
             Write-Host "ALLOWED" -ForegroundColor Green
         } else {
@@ -4109,13 +4135,9 @@ function Configure-Firewall {
 
     if ($MissingRules.Count -eq 0) {
         $requiredPorts = Get-FirewallPorts
+        $filters = Get-AllowedInboundPortFilters
         foreach ($p in $requiredPorts) {
-            $rules = Get-NetFirewallRule -Direction Inbound -Enabled True -ErrorAction SilentlyContinue | 
-                Where-Object { $_.Action -eq 'Allow' } |
-                Get-NetFirewallPortFilter -ErrorAction SilentlyContinue | 
-                Where-Object { $_.LocalPort -eq $p.Port -and ($_.Protocol -eq $p.Proto -or $_.Protocol -eq 'Any') }
-            
-            if (-not $rules) {
+            if (-not (Test-PortAllowed -Filters $filters -Port $p.Port -Proto $p.Proto)) {
                 $MissingRules += $p
             }
         }
