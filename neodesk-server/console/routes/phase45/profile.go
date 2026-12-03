@@ -50,6 +50,10 @@ type profileData struct {
 	AvatarURL   any               `json:"avatar_url"`
 	// TimeZone is the person's time zone (an IANA name), "" for none.
 	TimeZone string `json:"time_zone"`
+	// Formats is "auto" or a Formats locale ("en-GB"); Clock is "auto",
+	// "12h" or "24h".
+	Formats string `json:"formats"`
+	Clock   string `json:"clock"`
 }
 
 // profile answers GET /api/users/me/profile: the signed-in operator's
@@ -64,11 +68,12 @@ func (h *handlers) profile(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusNotFound, "not_found")
 		return
 	}
+	prefs := people.PrefsOf(r.Context(), h.d.Store, kit.UserID(r))
 	kit.JSON(w, r, http.StatusOK, profileAnswer{Success: true, Profile: profileData{
 		ID: user.ID, Username: user.Username, Role: user.Role,
 		FirstName: orEmpty(user.FirstName), LastName: orEmpty(user.LastName), Email: orEmpty(user.Email),
 		Phone: orEmpty(user.Phone), RoleDisplay: orEmpty(user.RoleDisplay), AvatarURL: orEmpty(user.AvatarURL),
-		TimeZone: people.TimeZone(r.Context(), h.d.Store, kit.UserID(r)),
+		TimeZone: prefs.TimeZone, Formats: prefs.Formats, Clock: prefs.Clock,
 	}})
 }
 
@@ -101,7 +106,9 @@ type partlySaved struct {
 // missing, is fetched and stored like a picture from the identity
 // provider; a failed fetch does not fail the save. time_zone is an IANA
 // name the server knows, or "" or null for none; any other is refused
-// with time_zone_invalid before anything is written. Another email
+// with time_zone_invalid before anything is written. formats is "auto" or
+// a Formats locale, clock "auto", "12h" or "24h"; others are refused with
+// formats_invalid and clock_invalid the same way. Another email
 // address asks for the person's "password" (or "code") and then waits for
 // its confirmation (package emailchange); when that is
 // refused (no email settings, a mail server that doesn't take the mail)
@@ -141,6 +148,15 @@ func (h *handlers) saveProfile(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		zone, zoneGiven = checked, true
+	}
+	// Formats and Clock: one of the offered values each
+	formats, formatsGiven, ok := choice(w, r, "formats", people.CheckFormats)
+	if !ok {
+		return
+	}
+	clock, clockGiven, ok := choice(w, r, "clock", people.CheckClock)
+	if !ok {
+		return
 	}
 	before, err := getUserByID(ctx, h.d.Store, userID)
 	if err != nil {
@@ -182,13 +198,25 @@ func (h *handlers) saveProfile(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if formatsGiven {
+		if err := people.SetFormats(ctx, h.d.Store, userID, formats); err != nil {
+			serverError(err)
+			return
+		}
+	}
+	if clockGiven {
+		if err := people.SetClock(ctx, h.d.Store, userID, clock); err != nil {
+			serverError(err)
+			return
+		}
+	}
 	// The other fields are saved: a refused address below leaves them so
 	_ = h.d.LogAction(r, "profile_updated", "Updated operator profile")
 	var refused *partlySaved
 	refusedStatus := 0
 	if emailGiven && before != nil {
 		if status, code, message := h.changeEmail(r, before, current, newEmail); status != 0 {
-			names := savedNames(values, zoneGiven)
+			names := savedNames(values, zoneGiven, formatsGiven, clockGiven)
 			if len(names) == 0 || code == "" {
 				kit.JSON(w, r, status, failure{Error: message, Code: code})
 				return
@@ -223,18 +251,44 @@ func (h *handlers) saveProfile(w http.ResponseWriter, r *http.Request) {
 }
 
 // savedNames are the fields a save wrote besides the address, in the
-// order of profileFields, and time_zone last when it was given.
-func savedNames(values map[string]string, zone bool) []string {
+// order of profileFields, then time_zone, formats and clock when given.
+func savedNames(values map[string]string, zone, formats, clock bool) []string {
 	names := []string{}
 	for _, name := range profileFields {
 		if _, ok := values[name]; ok {
 			names = append(names, name)
 		}
 	}
-	if zone {
-		names = append(names, "time_zone")
+	for _, f := range []struct {
+		name  string
+		given bool
+	}{{"time_zone", zone}, {"formats", formats}, {"clock", clock}} {
+		if f.given {
+			names = append(names, f.name)
+		}
 	}
 	return names
+}
+
+// choice reads a body field that takes one of a few texts: given is false
+// when the body leaves it out. Anything check refuses, or no text, is
+// answered with <name>_invalid and ok is false.
+func choice(w http.ResponseWriter, r *http.Request, name string, check func(string) (string, error)) (value string, given, ok bool) {
+	v := field(r, name)
+	if v == branding.Undefined {
+		return "", false, true
+	}
+	text, isText := v.(string)
+	if !isText {
+		fail(w, r, http.StatusBadRequest, name+"_invalid")
+		return "", false, false
+	}
+	checked, err := check(text)
+	if err != nil {
+		fail(w, r, http.StatusBadRequest, name+"_invalid")
+		return "", false, false
+	}
+	return checked, true, true
 }
 
 // nullishText is String(v == null ? ” : v).

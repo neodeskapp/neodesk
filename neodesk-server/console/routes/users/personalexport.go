@@ -201,7 +201,7 @@ func (h *handlers) exportAccount(ctx context.Context, c *columns, p person) (any
 		out["account"] = accounts[0]
 	}
 	for _, t := range []struct{ key, table string }{
-		{"time_zone", "account_profile"},
+		{"profile", "account_profile"},
 		{"end_date_and_inactivity", "account_lifecycle"},
 		{"sign_in_rules", "account_security"},
 		{"preferences", "user_preferences"},

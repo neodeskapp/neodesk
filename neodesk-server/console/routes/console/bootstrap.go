@@ -16,6 +16,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
@@ -38,6 +39,10 @@ type bootstrapAnswer struct {
 	// ServerTimeZone is the server's time zone (SERVER_TIMEZONE), the
 	// zone of the times the server schedules: "UTC", "Europe/Berlin".
 	ServerTimeZone string `json:"server_time_zone"`
+	// FormatsLocales are the Formats locales the account preferences
+	// offer, as humanize/locales.json lists them, so the console and the
+	// server's text offer the same ones.
+	FormatsLocales []string `json:"formats_locales"`
 	// Impersonation is there only while an admin views the console as the
 	// user: the web app shows the banner, and every write is refused.
 	Impersonation *bootstrapImpersonation `json:"impersonation,omitempty"`
@@ -74,6 +79,12 @@ type bootstrapUser struct {
 	// RoleLabel is a custom role's name in the console, left out for a
 	// built-in role: accounts that may not list the roles show it.
 	RoleLabel string `json:"roleLabel,omitempty"`
+	// TimeZone, Formats and Clock are how the account reads dates, times
+	// and numbers (account profile): an IANA name or "" for the browser's
+	// zone, "auto" or a Formats locale, "auto", "12h" or "24h".
+	TimeZone string `json:"time_zone"`
+	Formats  string `json:"formats"`
+	Clock    string `json:"clock"`
 }
 
 type bootstrapLang struct {
@@ -136,6 +147,13 @@ func (h *handlers) bootstrap(w http.ResponseWriter, r *http.Request) {
 	}
 	if user.PreferredLanguage != "" {
 		answer.User.PreferredLanguage = &user.PreferredLanguage
+	}
+	// The dates and numbers are read by whoever looks at the screen: while
+	// an admin views the console as another account, the admin's own
+	prefs := people.PrefsOf(ctx, h.d.Store, kit.ActorID(r))
+	answer.User.TimeZone, answer.User.Formats, answer.User.Clock = prefs.TimeZone, prefs.Formats, prefs.Clock
+	for _, l := range humanize.Locales() {
+		answer.FormatsLocales = append(answer.FormatsLocales, l.Tag)
 	}
 	// The settings only change how the app looks: a failed read leaves the
 	// browser's copy and must not keep the account out

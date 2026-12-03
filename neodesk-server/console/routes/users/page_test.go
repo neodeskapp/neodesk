@@ -27,6 +27,8 @@ type pageUser struct {
 	FirstName      string      `json:"first_name"`
 	LastName       string      `json:"last_name"`
 	TimeZone       string      `json:"time_zone"`
+	Formats        string      `json:"formats"`
+	Clock          string      `json:"clock"`
 	Language       string      `json:"preferred_language"`
 	Permissions    []string    `json:"permissions"`
 	TeamChat       bool        `json:"team_chat"`
@@ -144,6 +146,24 @@ func TestTheUsersPageChangesTheProfile(t *testing.T) {
 			t.Errorf("zone left: %q", u.TimeZone)
 		}
 
+		// Formats and Clock: automatic until set, one of the offered values
+		if u := readPageUser(t, admin.Do("GET", "/api/users/"+viewer, "")); u.Formats != "auto" || u.Clock != "auto" {
+			t.Errorf("new account: formats %q, clock %q", u.Formats, u.Clock)
+		}
+		expect(t, "unknown formats", admin.Do("PUT", path, `{"formats":"xx-YY"}`), http.StatusBadRequest, "")
+		expect(t, "an alias is no choice", admin.Do("PUT", path, `{"formats":"en-IE"}`), http.StatusBadRequest, "")
+		expect(t, "formats as a number", admin.Do("PUT", path, `{"formats":7}`), http.StatusBadRequest, "")
+		expect(t, "unknown clock", admin.Do("PUT", path, `{"clock":"36h"}`), http.StatusBadRequest, "")
+		if u := readPageUser(t, admin.Do("PUT", path, `{"formats":"de-ch","clock":"12h"}`)); u.Formats != "de-CH" || u.Clock != "12h" || u.TimeZone != "" {
+			t.Errorf("after setting formats and clock: %+v", u)
+		}
+		if err := w.DB.QueryRow(context.Background(), `SELECT details FROM audit_log WHERE action = 'user_profile_changed' ORDER BY id DESC LIMIT 1`).Scan(&details); err != nil {
+			t.Fatal(err)
+		}
+		if details != "Changed the profile of e2e_viewer: formats from auto to de-CH; clock from auto to 12h" {
+			t.Errorf("audit: %q", details)
+		}
+
 		// global_admin may not change a super admin, operator has no user.edit
 		expect(t, "global admin on a super admin", w.As("global_admin").Do("PUT", "/api/users/2/profile", `{"first_name":"X"}`), http.StatusForbidden, "")
 		expect(t, "operator", w.As("operator").Do("PUT", path, `{"first_name":"X"}`), http.StatusForbidden, "")
@@ -154,6 +174,12 @@ func TestTheUsersPageChangesTheProfile(t *testing.T) {
 		expectHas(t, "own zone", own.Do("PUT", "/api/users/me/profile", `{"time_zone":"America/New_York"}`), 200, `"success":true`)
 		expectHas(t, "own zone read", own.Do("GET", "/api/users/me/profile", ""), 200, `"time_zone":"America/New_York"`)
 		expect(t, "own bad zone", own.Do("PUT", "/api/users/me/profile", `{"time_zone":"Local"}`), http.StatusBadRequest, `{"success":false,"error":"time_zone_invalid"}`)
+		expectHas(t, "own formats read", own.Do("GET", "/api/users/me/profile", ""), 200, `"time_zone":"America/New_York","formats":"auto","clock":"auto"`)
+		expectHas(t, "own formats", own.Do("PUT", "/api/users/me/profile", `{"formats":"ja-JP","clock":"24h"}`), 200, `"success":true`)
+		expectHas(t, "own formats read back", own.Do("GET", "/api/users/me/profile", ""), 200, `"time_zone":"America/New_York","formats":"ja-JP","clock":"24h"`)
+		expect(t, "own bad formats", own.Do("PUT", "/api/users/me/profile", `{"formats":"Klingon"}`), http.StatusBadRequest, `{"success":false,"error":"formats_invalid"}`)
+		expect(t, "own bad clock", own.Do("PUT", "/api/users/me/profile", `{"clock":null}`), http.StatusBadRequest, `{"success":false,"error":"clock_invalid"}`)
+		expectHas(t, "own bootstrap", own.Do("GET", "/api/console/bootstrap", ""), 200, `"time_zone":"America/New_York","formats":"ja-JP","clock":"24h"`)
 
 		// Deleting the account takes its row along
 		expect(t, "delete", admin.Do("DELETE", "/api/users/"+viewer, ""), http.StatusOK, "")
