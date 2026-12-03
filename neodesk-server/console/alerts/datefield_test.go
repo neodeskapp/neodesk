@@ -2,6 +2,7 @@ package alerts
 
 import (
 	"context"
+	"fmt"
 	"reflect"
 	"sort"
 	"strings"
@@ -254,10 +255,20 @@ func TestDateFieldRuleHidesARestrictedDate(t *testing.T) {
 		if len(w.mailer.sent) != 2 {
 			t.Fatalf("%d mails, want 2", len(w.mailer.sent))
 		}
+		// The mails get what the rule saw, to say it in the reader's
+		// language, the restricted field's without its date (#646)
+		var readings []string
 		for _, m := range w.mailer.sent {
 			if text := m.alert.Message.ToString(); strings.Contains(text, "2026-12-19") || strings.Contains(text, "18 days") {
 				t.Errorf("a mail shows the restricted date: %q", text)
 			}
+			if r := m.alert.DateReading; r != nil {
+				readings = append(readings, fmt.Sprintf("%s|%s|%d|%d", r.Field, r.Date, r.Left, r.Days))
+			}
+		}
+		sort.Strings(readings)
+		if want := []string{"Lease end||0|30", "Warranty end|2026-12-20|19|30"}; !reflect.DeepEqual(readings, want) {
+			t.Errorf("readings %q, want %q", readings, want)
 		}
 	})
 }

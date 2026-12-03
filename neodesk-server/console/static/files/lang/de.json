@@ -4378,7 +4378,18 @@
     "checked_disk": "Geprüft, wenn ein Gerät sein Inventar schickt.",
     "checked_idle": "Geprüft bei jeder Aktivitätsmeldung eines Geräts.",
     "checked_offline": "Einmal pro Minute geprüft. Ein pausierter Computer zählt nicht als offline: Er ist an und nimmt nur keine Verbindungen an.",
-    "type_date_field_within": "Datumsfeld"
+    "type_date_field_within": "Datumsfeld",
+    "reading_gt": "{metric}: {value}, über {threshold}",
+    "reading_gte": "{metric}: {value}, mindestens {threshold}",
+    "reading_lt": "{metric}: {value}, unter {threshold}",
+    "reading_lte": "{metric}: {value}, höchstens {threshold}",
+    "reading_eq": "{metric}: {value}, gleich {threshold}",
+    "reading_neq": "{metric}: {value}, ungleich {threshold}",
+    "reading_date_ahead": "{field}: {date} (noch {days})",
+    "reading_date_today": "{field}: {date} (heute)",
+    "reading_date_past": "{field}: {date} ({days} überfällig)",
+    "reading_date_restricted": "{field}: fällig innerhalb von {days} (das Datum ist geschützt)",
+    "reading_date_restricted_today": "{field}: heute oder früher fällig (das Datum ist geschützt)"
   },
   "file_transfer": {
     "download": "Schlüssel herunterladen",

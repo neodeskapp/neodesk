@@ -4378,7 +4378,18 @@
     "checked_disk": "장치가 인벤토리를 보낼 때 확인합니다.",
     "checked_idle": "장치에서 활동 보고서가 올 때마다 확인합니다.",
     "checked_offline": "1분에 한 번 확인합니다. 일시 중지된 컴퓨터는 오프라인으로 보지 않습니다. 켜져 있으며 연결만 받지 않는 상태입니다.",
-    "type_date_field_within": "날짜 필드"
+    "type_date_field_within": "날짜 필드",
+    "reading_gt": "{metric}: {value}, {threshold} 초과",
+    "reading_gte": "{metric}: {value}, {threshold} 이상",
+    "reading_lt": "{metric}: {value}, {threshold} 미만",
+    "reading_lte": "{metric}: {value}, {threshold} 이하",
+    "reading_eq": "{metric}: {value}, {threshold}와(과) 같음",
+    "reading_neq": "{metric}: {value}, {threshold}와(과) 다름",
+    "reading_date_ahead": "{field}: {date} ({days} 남음)",
+    "reading_date_today": "{field}: {date} (오늘)",
+    "reading_date_past": "{field}: {date} ({days} 지남)",
+    "reading_date_restricted": "{field}: {days} 이내 만료 (날짜는 제한됨)",
+    "reading_date_restricted_today": "{field}: 오늘 또는 그 이전 만료 (날짜는 제한됨)"
   },
   "file_transfer": {
     "download": "다운로드",

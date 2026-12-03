@@ -4384,7 +4384,18 @@
     "checked_disk": "Kontrolleres, når en enhed sender sit inventar.",
     "checked_idle": "Kontrolleres ved hver aktivitetsrapport fra en enhed.",
     "checked_offline": "Kontrolleres én gang i minuttet. En sat på pause computer tæller ikke som offline: den er tændt og tager bare ikke imod forbindelser.",
-    "type_date_field_within": "Datofelt"
+    "type_date_field_within": "Datofelt",
+    "reading_gt": "{metric}: {value}, over {threshold}",
+    "reading_gte": "{metric}: {value}, mindst {threshold}",
+    "reading_lt": "{metric}: {value}, under {threshold}",
+    "reading_lte": "{metric}: {value}, højst {threshold}",
+    "reading_eq": "{metric}: {value}, lig med {threshold}",
+    "reading_neq": "{metric}: {value}, forskellig fra {threshold}",
+    "reading_date_ahead": "{field}: {date} ({days} tilbage)",
+    "reading_date_today": "{field}: {date} (i dag)",
+    "reading_date_past": "{field}: {date} ({days} over tid)",
+    "reading_date_restricted": "{field}: forfalder inden for {days} (datoen er begrænset)",
+    "reading_date_restricted_today": "{field}: forfalder i dag eller tidligere (datoen er begrænset)"
   },
   "file_transfer": {
     "download": "Hent",

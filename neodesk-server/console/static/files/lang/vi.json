@@ -4384,7 +4384,18 @@
     "checked_disk": "Kiểm tra khi thiết bị gửi dữ liệu kiểm kê.",
     "checked_idle": "Kiểm tra mỗi khi thiết bị gửi báo cáo hoạt động.",
     "checked_offline": "Kiểm tra mỗi phút một lần. Máy tính đang tạm dừng không tính là ngoại tuyến: nó vẫn bật, chỉ không nhận kết nối.",
-    "type_date_field_within": "Trường ngày"
+    "type_date_field_within": "Trường ngày",
+    "reading_gt": "{metric}: {value}, trên {threshold}",
+    "reading_gte": "{metric}: {value}, từ {threshold} trở lên",
+    "reading_lt": "{metric}: {value}, dưới {threshold}",
+    "reading_lte": "{metric}: {value}, từ {threshold} trở xuống",
+    "reading_eq": "{metric}: {value}, bằng {threshold}",
+    "reading_neq": "{metric}: {value}, khác {threshold}",
+    "reading_date_ahead": "{field}: {date} (còn {days})",
+    "reading_date_today": "{field}: {date} (hôm nay)",
+    "reading_date_past": "{field}: {date} (quá hạn {days})",
+    "reading_date_restricted": "{field}: đến hạn trong {days} (ngày bị giới hạn)",
+    "reading_date_restricted_today": "{field}: đến hạn hôm nay hoặc trước đó (ngày bị giới hạn)"
   },
   "file_transfer": {
     "download": "Tải xuống",

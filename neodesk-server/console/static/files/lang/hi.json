@@ -4384,7 +4384,18 @@
     "checked_disk": "जब कोई उपकरण अपनी इन्वेंटरी भेजता है, तब जाँचा जाता है।",
     "checked_idle": "हर उपकरण की गतिविधि रिपोर्ट के साथ जाँचा जाता है।",
     "checked_offline": "हर मिनट एक बार जाँचा जाता है। रोका गया कंप्यूटर ऑफ़लाइन नहीं गिना जाता: वह चालू है और बस कनेक्शन नहीं लेता।",
-    "type_date_field_within": "तारीख फ़ील्ड"
+    "type_date_field_within": "तारीख फ़ील्ड",
+    "reading_gt": "{metric}: {value}, {threshold} से अधिक",
+    "reading_gte": "{metric}: {value}, {threshold} या अधिक",
+    "reading_lt": "{metric}: {value}, {threshold} से कम",
+    "reading_lte": "{metric}: {value}, {threshold} या कम",
+    "reading_eq": "{metric}: {value}, {threshold} के बराबर",
+    "reading_neq": "{metric}: {value}, {threshold} के बराबर नहीं",
+    "reading_date_ahead": "{field}: {date} ({days} बाकी)",
+    "reading_date_today": "{field}: {date} (आज)",
+    "reading_date_past": "{field}: {date} ({days} की देरी)",
+    "reading_date_restricted": "{field}: {days} के भीतर देय (तारीख प्रतिबंधित है)",
+    "reading_date_restricted_today": "{field}: आज या पहले देय (तारीख प्रतिबंधित है)"
   },
   "file_transfer": {
     "download": "डाउनलोड करें",

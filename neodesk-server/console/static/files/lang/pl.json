@@ -4451,7 +4451,18 @@
     "checked_disk": "Sprawdzane, gdy urządzenie wysyła swój spis.",
     "checked_idle": "Sprawdzane przy każdym raporcie aktywności z urządzenia.",
     "checked_offline": "Sprawdzane raz na minutę. Wstrzymany komputer nie liczy się jako offline: jest włączony, tylko nie przyjmuje połączeń.",
-    "type_date_field_within": "Pole daty"
+    "type_date_field_within": "Pole daty",
+    "reading_gt": "{metric}: {value}, powyżej {threshold}",
+    "reading_gte": "{metric}: {value}, co najmniej {threshold}",
+    "reading_lt": "{metric}: {value}, poniżej {threshold}",
+    "reading_lte": "{metric}: {value}, co najwyżej {threshold}",
+    "reading_eq": "{metric}: {value}, równe {threshold}",
+    "reading_neq": "{metric}: {value}, różne od {threshold}",
+    "reading_date_ahead": "{field}: {date} (pozostało {days})",
+    "reading_date_today": "{field}: {date} (dzisiaj)",
+    "reading_date_past": "{field}: {date} (po terminie: {days})",
+    "reading_date_restricted": "{field}: termin w ciągu {days} (data jest zastrzeżona)",
+    "reading_date_restricted_today": "{field}: termin dzisiaj lub wcześniej (data jest zastrzeżona)"
   },
   "file_transfer": {
     "download": "Pobierz",

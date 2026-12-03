@@ -4384,7 +4384,18 @@
     "checked_disk": "Akkor ellenőrizve, amikor egy eszköz elküldi a leltárát.",
     "checked_idle": "Az eszköz minden tevékenységi jelentésénél ellenőrizve.",
     "checked_offline": "Percenként egyszer ellenőrizve. A szüneteltetett számítógép nem számít offline-nak: be van kapcsolva, csak nem fogad kapcsolatokat.",
-    "type_date_field_within": "Dátummező"
+    "type_date_field_within": "Dátummező",
+    "reading_gt": "{metric}: {value}, {threshold} fölött",
+    "reading_gte": "{metric}: {value}, legalább {threshold}",
+    "reading_lt": "{metric}: {value}, {threshold} alatt",
+    "reading_lte": "{metric}: {value}, legfeljebb {threshold}",
+    "reading_eq": "{metric}: {value}, egyenlő ezzel: {threshold}",
+    "reading_neq": "{metric}: {value}, nem egyenlő ezzel: {threshold}",
+    "reading_date_ahead": "{field}: {date} (még {days})",
+    "reading_date_today": "{field}: {date} (ma)",
+    "reading_date_past": "{field}: {date} ({days} késés)",
+    "reading_date_restricted": "{field}: {days} belül esedékes (a dátum korlátozott)",
+    "reading_date_restricted_today": "{field}: ma vagy korábban esedékes (a dátum korlátozott)"
   },
   "file_transfer": {
     "download": "Letöltés",

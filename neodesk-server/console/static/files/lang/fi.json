@@ -4384,7 +4384,18 @@
     "checked_disk": "Tarkistetaan, kun laite lähettää inventaarionsa.",
     "checked_idle": "Tarkistetaan jokaisen laitteen toimintaraportin yhteydessä.",
     "checked_offline": "Tarkistetaan kerran minuutissa. Keskeytetty tietokone ei ole offline-tilassa: se on päällä, se ei vain ota vastaan yhteyksiä.",
-    "type_date_field_within": "Päivämääräkenttä"
+    "type_date_field_within": "Päivämääräkenttä",
+    "reading_gt": "{metric}: {value}, yli {threshold}",
+    "reading_gte": "{metric}: {value}, vähintään {threshold}",
+    "reading_lt": "{metric}: {value}, alle {threshold}",
+    "reading_lte": "{metric}: {value}, enintään {threshold}",
+    "reading_eq": "{metric}: {value}, yhtä suuri kuin {threshold}",
+    "reading_neq": "{metric}: {value}, eri kuin {threshold}",
+    "reading_date_ahead": "{field}: {date} ({days} jäljellä)",
+    "reading_date_today": "{field}: {date} (tänään)",
+    "reading_date_past": "{field}: {date} ({days} myöhässä)",
+    "reading_date_restricted": "{field}: erääntyy {days} kuluessa (päivämäärä on rajattu)",
+    "reading_date_restricted_today": "{field}: erääntyy tänään tai aiemmin (päivämäärä on rajattu)"
   },
   "file_transfer": {
     "download": "Lataa",

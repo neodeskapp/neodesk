@@ -4406,7 +4406,18 @@
     "checked_disk": "Kontroluje se, když zařízení pošle svůj inventář.",
     "checked_idle": "Kontroluje se s každým hlášením o aktivitě ze zařízení.",
     "checked_offline": "Kontroluje se jednou za minutu. Pozastavený počítač se nepočítá jako offline: je zapnutý a jen nepřijímá připojení.",
-    "type_date_field_within": "Pole s datem"
+    "type_date_field_within": "Pole s datem",
+    "reading_gt": "{metric}: {value}, nad {threshold}",
+    "reading_gte": "{metric}: {value}, alespoň {threshold}",
+    "reading_lt": "{metric}: {value}, pod {threshold}",
+    "reading_lte": "{metric}: {value}, nejvýše {threshold}",
+    "reading_eq": "{metric}: {value}, rovno {threshold}",
+    "reading_neq": "{metric}: {value}, jiné než {threshold}",
+    "reading_date_ahead": "{field}: {date} (zbývá {days})",
+    "reading_date_today": "{field}: {date} (dnes)",
+    "reading_date_past": "{field}: {date} (po termínu {days})",
+    "reading_date_restricted": "{field}: splatné do {days} (datum je chráněné)",
+    "reading_date_restricted_today": "{field}: splatné dnes nebo dříve (datum je chráněné)"
   },
   "file_transfer": {
     "download": "Stáhnout",

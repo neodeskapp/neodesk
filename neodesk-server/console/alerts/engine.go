@@ -48,6 +48,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/alertreading"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
@@ -314,9 +315,13 @@ func (e *Engine) evaluateAgainst(ctx context.Context, rules []Rule, deviceID jsb
 		}
 		// A limit that is no finite number (text on SQLite, an infinity on
 		// PostgreSQL) holds for nothing; EvalCondition has read it already
-		if limit, _ := jsNumber(rule.ConditionValue); math.IsNaN(limit) || math.IsInf(limit, 0) {
+		limit, _ := jsNumber(rule.ConditionValue)
+		if math.IsNaN(limit) || math.IsInf(limit, 0) {
 			continue
 		}
+		// The mails and channel messages write what the rule saw in their
+		// reader's language; the stored message stays English (#583)
+		reading := &alertreading.Reading{Metric: metricType, Op: op, Value: metric, Threshold: limit}
 
 		cooldown, err := ruleCooldown(rule.CooldownSecs)
 		if err != nil {
@@ -409,14 +414,14 @@ func (e *Engine) evaluateAgainst(ctx context.Context, rules []Rule, deviceID jsb
 				Link: integrations.DeviceLink(device),
 				Data: map[string]any{
 					"rule_id": ruleID, "rule_name": ruleName, "severity": sev, "message": message,
-					"metric": metricType, "value": metric, "triggered_at": triggeredAt,
+					"metric": metricType, "value": metric, "op": op, "threshold": limit, "triggered_at": triggeredAt,
 				},
 			})
 		}
 
 		if rule.NotifyEmails.Truthy() && e.opts.Mail != nil {
 			e.mailAlert(
-				mail.Alert{Severity: severity, DeviceID: deviceID, Message: jsbind.String(message), TriggeredAt: jsbind.String(triggeredAt)},
+				mail.Alert{Severity: severity, DeviceID: deviceID, Message: jsbind.String(message), TriggeredAt: jsbind.String(triggeredAt), Reading: reading},
 				mail.AlertRule{
 					Name: rule.Name, Description: rule.Description, ConditionType: rule.ConditionType,
 					ConditionOp: rule.ConditionOp, ConditionValue: rule.ConditionValue, NotifyEmails: rule.NotifyEmails,

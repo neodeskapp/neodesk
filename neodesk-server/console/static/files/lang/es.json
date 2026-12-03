@@ -4378,7 +4378,18 @@
     "checked_disk": "Se comprueba cuando un dispositivo envía su inventario.",
     "checked_idle": "Se comprueba con cada informe de actividad de un dispositivo.",
     "checked_offline": "Se comprueba una vez por minuto. Un equipo en pausa no cuenta como desconectado: está encendido y solo no acepta conexiones.",
-    "type_date_field_within": "Campo de fecha"
+    "type_date_field_within": "Campo de fecha",
+    "reading_gt": "{metric}: {value}, por encima de {threshold}",
+    "reading_gte": "{metric}: {value}, igual o superior a {threshold}",
+    "reading_lt": "{metric}: {value}, por debajo de {threshold}",
+    "reading_lte": "{metric}: {value}, igual o inferior a {threshold}",
+    "reading_eq": "{metric}: {value}, igual a {threshold}",
+    "reading_neq": "{metric}: {value}, distinto de {threshold}",
+    "reading_date_ahead": "{field}: {date} (quedan {days})",
+    "reading_date_today": "{field}: {date} (hoy)",
+    "reading_date_past": "{field}: {date} ({days} de retraso)",
+    "reading_date_restricted": "{field}: vence dentro de {days} (la fecha está restringida)",
+    "reading_date_restricted_today": "{field}: vence hoy o antes (la fecha está restringida)"
   },
   "file_transfer": {
     "download": "Descargar clave",

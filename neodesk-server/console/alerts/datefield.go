@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/alertreading"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jobs"
@@ -17,6 +18,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
+	"strings"
 )
 
 // A rule of the type date_field_within watches a date field of the
@@ -314,6 +316,16 @@ func (e *Engine) raiseDateAlert(ctx context.Context, rule Rule, f *devicefields.
 		return false, t.err
 	}
 	message := DateFieldMessage(name, f, date, left, days)
+	// The mails and channel messages say it in their reader's language;
+	// the stored message stays English (#646)
+	label := f.Label
+	if strings.TrimSpace(label) == "" {
+		label = f.Key
+	}
+	reading := &alertreading.DateReading{Field: label, Days: days}
+	if !f.Restricted {
+		reading.Date, reading.Left = date, left
+	}
 	severity := rule.Severity.Or(jsbind.String("warning"))
 	ruleID := int64(rule.ID.ToNumber())
 
@@ -374,7 +386,7 @@ func (e *Engine) raiseDateAlert(ctx context.Context, rule Rule, f *devicefields.
 		sev, _ := jsString(severity)
 		data := map[string]any{
 			"rule_id": rule.ID.ToString(), "rule_name": name, "severity": sev, "message": message,
-			"metric": RuleTypeDateField, "field": f.Key, "days": days, "triggered_at": triggeredAt,
+			"metric": RuleTypeDateField, "field": f.Key, "field_label": label, "days": days, "triggered_at": triggeredAt,
 		}
 		if !f.Restricted {
 			data["date"], data["days_left"] = date, left
@@ -386,7 +398,7 @@ func (e *Engine) raiseDateAlert(ctx context.Context, rule Rule, f *devicefields.
 	}
 	if rule.NotifyEmails.Truthy() && e.opts.Mail != nil {
 		e.mailAlert(
-			mail.Alert{Severity: severity, DeviceID: jsbind.String(device), Message: jsbind.String(message), TriggeredAt: jsbind.String(triggeredAt)},
+			mail.Alert{Severity: severity, DeviceID: jsbind.String(device), Message: jsbind.String(message), TriggeredAt: jsbind.String(triggeredAt), DateReading: reading},
 			mail.AlertRule{
 				Name: rule.Name, Description: rule.Description, ConditionType: rule.ConditionType,
 				ConditionOp: rule.ConditionOp, ConditionValue: rule.ConditionValue, NotifyEmails: rule.NotifyEmails,

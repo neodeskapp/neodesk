@@ -4384,7 +4384,18 @@
     "checked_disk": "Diperiksa saat perangkat mengirim inventarisnya.",
     "checked_idle": "Diperiksa setiap kali perangkat mengirim laporan aktivitas.",
     "checked_offline": "Diperiksa sekali per menit. Komputer yang dijeda tidak dihitung offline: komputer menyala dan hanya tidak menerima koneksi.",
-    "type_date_field_within": "Kolom tanggal"
+    "type_date_field_within": "Kolom tanggal",
+    "reading_gt": "{metric}: {value}, di atas {threshold}",
+    "reading_gte": "{metric}: {value}, sama dengan atau di atas {threshold}",
+    "reading_lt": "{metric}: {value}, di bawah {threshold}",
+    "reading_lte": "{metric}: {value}, sama dengan atau di bawah {threshold}",
+    "reading_eq": "{metric}: {value}, sama dengan {threshold}",
+    "reading_neq": "{metric}: {value}, tidak sama dengan {threshold}",
+    "reading_date_ahead": "{field}: {date} ({days} lagi)",
+    "reading_date_today": "{field}: {date} (hari ini)",
+    "reading_date_past": "{field}: {date} (terlambat {days})",
+    "reading_date_restricted": "{field}: jatuh tempo dalam {days} (tanggal dibatasi)",
+    "reading_date_restricted_today": "{field}: jatuh tempo hari ini atau sebelumnya (tanggal dibatasi)"
   },
   "file_transfer": {
     "download": "Unduh",
