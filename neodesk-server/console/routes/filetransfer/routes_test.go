@@ -121,6 +121,22 @@ func TestVectors(t *testing.T) {
 	if len(vectors) < 500 {
 		t.Fatalf("%d vectors, the file should hold more than 500", len(vectors))
 	}
+	atLimit := 0
+	for i := range vectors {
+		var body *string
+		if vectors[i].Request != nil {
+			body = vectors[i].Request.Body
+		}
+		if moveToDecimalLimit(&body, &vectors[i].Body) {
+			atLimit++
+		}
+		if vectors[i].Request != nil {
+			vectors[i].Request.Body = body
+		}
+	}
+	if atLimit == 0 {
+		t.Fatal("no vector is at Node's limit of 4 GiB: atDecimalLimit changes no vector")
+	}
 	w := newWorld(t)
 	etags := map[string]string{}
 	failures, unstored, noPath, refusedDownloads, deviceRefusals, sizeRefusals, capped := 0, 0, 0, 0, 0, 0, 0

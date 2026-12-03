@@ -15,6 +15,7 @@ import (
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/advancedconfig"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -390,7 +391,7 @@ func TestAdvancedFileRefusals(t *testing.T) {
 		{"PUT", "console-env-local", `{"content":"x"}`, `400 {"success":false,"error":"settings.advanced_error_not_file"}`},
 		{"PUT", "go-blocklist", `{"content":5}`, `400 {"success":false,"error":"settings.advanced_error_invalid"}`},
 		{"PUT", "go-blocklist", `["content"]`, `400 {"success":false,"error":"settings.advanced_error_invalid"}`},
-		{"PUT", "go-blocklist", `{"content":"` + strings.Repeat("é", 512*1024/2+1) + `"}`, `400 {"success":false,"error":"settings.advanced_error_too_large"}`},
+		{"PUT", "go-blocklist", `{"content":"` + strings.Repeat("é", advancedconfig.MaxBytes/2+1) + `"}`, `400 {"success":false,"error":"settings.advanced_error_too_large"}`},
 	} {
 		res := admin.Do(c.method, "/api/settings/advanced/files/"+c.id, c.body)
 		if strconv.Itoa(res.Status)+" "+res.Body != c.want {
