@@ -29,7 +29,7 @@
 		type Recording,
 		type Usage
 	} from '#lib/api/recordings.ts';
-	import { formatBytes, formatClock, formatDateTime } from '#lib/i18n/format.ts';
+	import { formatBytes, formatClock, formatDateTime, formatPercent } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import CastPlayer from '#lib/recordings/CastPlayer.svelte';
@@ -301,8 +301,8 @@
 		{:else if usage?.warning}
 			<Notice
 				tone="warning"
-				message={tf('recordings.warning_notice', 'The recording storage is {percent}% full.', {
-					percent: usage.percent
+				message={tf('recordings.warning_notice', 'The recording storage is {percent} full.', {
+					percent: formatPercent(usage.percent)
 				})}
 			/>
 		{/if}

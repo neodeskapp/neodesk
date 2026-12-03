@@ -323,8 +323,8 @@
 							<span class="sub"
 								><Status
 									tone="warning"
-									label={tf('recordings.warning_notice', 'The recording storage is {percent}% full.', {
-										percent: recUsage.percent
+									label={tf('recordings.warning_notice', 'The recording storage is {percent} full.', {
+										percent: formatPercent(recUsage.percent)
 									})}
 								/></span
 							>

@@ -16,6 +16,7 @@ import {
 	updatedAt
 } from '../../../src/lib/devices-area/inventory.ts';
 import { joinSentences } from '../../../src/lib/devices-area/sentences.ts';
+import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
 
 const row = (o: Record<string, unknown>) => v.parse(InventoryRow, { device_id: '1', ...o });
 
@@ -80,10 +81,13 @@ describe('count line', () => {
 	];
 
 	test('devices, average load and what the search shows', () => {
+		// The load comes as a percent in the reader's format, the text holds no % sign
+		setFormatPrefs({ formats: 'de-DE' });
 		expect(countLine(rows, false, false, 3)).toEqual([
 			{ key: 'inventory.count_many', params: { count: 3 } },
-			{ key: 'inventory.count_cpu', params: { cpu: 21 } }
+			{ key: 'inventory.count_cpu', params: { cpu: '21\u00a0%' } }
 		]);
+		setFormatPrefs({ formats: 'auto' });
 		expect(countLine(rows.slice(2), false, true, 0)).toEqual([
 			{ key: 'inventory.count_one', params: { count: 1 } },
 			{ key: 'inventory.count_shown', params: { count: 0 } }

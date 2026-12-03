@@ -43,7 +43,7 @@
 	import ChannelPicker from '#lib/channels/ChannelPicker.svelte';
 	import { sameIds } from '#lib/channels/model.ts';
 	import { link } from '#lib/nav.ts';
-	import { formatDateTime, timeZones } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatNumber, formatPercent, timeZones } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		BYPASS_CHOICES,
@@ -418,7 +418,7 @@
 						? tf('customfields.alert_days_hint', '0 alerts on the day itself, at most {max}.', {
 								max: MAX_DATE_FIELD_DAYS
 							})
-						: t('automation.threshold_hint')}
+						: t('automation.threshold_hint', { value: formatNumber(90), percent: formatPercent(90) })}
 					error={form.errors.condition_value}
 				>
 					{#snippet children(f)}
