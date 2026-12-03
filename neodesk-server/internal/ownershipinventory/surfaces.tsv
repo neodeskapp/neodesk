@@ -986,6 +986,7 @@ console-http	POST /api/nd/rules	console/routes/automation/routes.go	tenant-resou
 console-http	POST /api/nd/rules/{id}/mute	console/routes/automation/routes.go	tenant-resource
 console-http	POST /api/nd/rules/{id}/pause	console/routes/automation/routes.go	tenant-resource
 console-http	POST /api/nd/scaling/relay-heartbeat	console/routes/scaling/routes.go	platform
+console-http	POST /api/nd/session/caller	console/routes/onboard/routes.go	tenant-resource
 console-http	POST /api/nd/shell/caller	console/routes/onboard/routes.go	tenant-resource
 console-http	POST /api/nd/smtp/test	console/routes/automation/routes.go	tenant-resource
 console-http	POST /api/nd/telemetry	console/routes/inventory/routes.go	device
