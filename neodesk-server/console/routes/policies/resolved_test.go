@@ -53,7 +53,7 @@ func TestResolvedPoliciesSayWhatIsInForce(t *testing.T) {
 		answer := decode(t, got.Body)
 		want := decode(t, `{
 			"connection":{"set":true,"applied_by":"device","device_app_applies":false,"desktop_app_applies":["mode"],"receiver_applies":["mode"],"headless_applies":[],"server_applies":[],"timing":"device_next_check","fields":{
-				"idle_lock_timeout":`+none+`,"max_session_duration":`+none+`,"mode":{"value":"attended","source":"organization"},"wallpaper":`+none+`}},
+				"idle_lock_timeout_minutes":`+none+`,"max_session_duration_minutes":`+none+`,"mode":{"value":"attended","source":"organization"},"wallpaper":`+none+`}},
 			"features":{"set":false,"applied_by":"device","device_app_applies":true,"desktop_app_applies":`+features+`,"receiver_applies":`+features+`,"headless_applies":["allow_file_transfer"],"server_applies":[],"timing":"device_next_check","fields":{
 				"allow_audio":`+none+`,"allow_clipboard":`+none+`,"allow_file_transfer":`+none+`,"allow_printing":`+none+`,"allow_recording":`+none+`}},
 			"security":{"set":false,"applied_by":"device","device_app_applies":false,"desktop_app_applies":["allowed_operators"],"receiver_applies":["allow_uninstall","allowed_operators"],"headless_applies":["allow_shell","shell_login"],"server_applies":[],"timing":"device_next_check","fields":{

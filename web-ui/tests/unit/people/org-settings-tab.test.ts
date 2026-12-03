@@ -40,7 +40,7 @@ beforeEach(() => {
 	stored.rows = [
 		{
 			key: 'policy_connection',
-			value: '{"idle_lock_timeout":30,"max_session_duration":480,"mode":"unattended","wallpaper":"show"}'
+			value: '{"idle_lock_timeout_minutes":30,"max_session_duration_minutes":480,"mode":"unattended","wallpaper":"show"}'
 		},
 		{ key: 'timezone', value: 'Europe/Hamburg' }
 	];

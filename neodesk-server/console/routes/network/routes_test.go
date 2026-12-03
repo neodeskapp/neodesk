@@ -549,7 +549,7 @@ func TestNodeSteps(t *testing.T) {
 				restore := keepTargets(t, db)
 				rec := w.do(as, s.Method, s.Path, s.Body, s.BodyType)
 				restore()
-				if rec.Code != s.Status || maskTimes(rec.Body.String()) != maskTimes(storetest.APITimes(s.Text)) {
+				if rec.Code != s.Status || maskTimes(rec.Body.String()) != maskTimes(storetest.UnitNames(storetest.APITimes(s.Text))) {
 					t.Errorf("%s (C7): %d %s, want %d %s", s.Name, rec.Code, rec.Body.String(), s.Status, s.Text)
 				}
 				continue
@@ -585,7 +585,7 @@ func TestNodeSteps(t *testing.T) {
 			}
 			if enabledByZero[s.Name] {
 				want := strings.NewReplacer(`"enabled":1`, `"enabled":0`, `"enabled":true`, `"enabled":false`).Replace(s.Text)
-				if rec.Code != http.StatusCreated || maskTimes(rec.Body.String()) != maskTimes(storetest.APITimes(want)) {
+				if rec.Code != http.StatusCreated || maskTimes(rec.Body.String()) != maskTimes(storetest.UnitNames(storetest.APITimes(want))) {
 					t.Errorf("%s: %d %s, want 201 %s", s.Name, rec.Code, rec.Body.String(), want)
 				}
 				storeAsNode(t, db, step{Name: s.Name, Method: "PATCH", Text: s.Text})
@@ -614,7 +614,7 @@ func TestNodeSteps(t *testing.T) {
 			if s.Method == "HEAD" {
 				continue
 			}
-			if got, want := maskTimes(rec.Body.String()), orderSameNames(maskTimes(storetest.APITimes(s.Text))); got != want {
+			if got, want := maskTimes(rec.Body.String()), orderSameNames(maskTimes(storetest.UnitNames(storetest.APITimes(s.Text)))); got != want {
 				t.Errorf("%s: %s", s.Name, firstDifference(got, want))
 			}
 		}

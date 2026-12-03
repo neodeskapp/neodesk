@@ -292,10 +292,10 @@ func (h *handlers) relayMetrics(w http.ResponseWriter, r *http.Request) {
 }
 
 type capacityData struct {
-	RelayCount       int     `json:"relay_count"`
-	MaxDevices       int     `json:"max_devices"`
-	MaxSessions      float64 `json:"max_sessions"`
-	MaxBandwidthBps  float64 `json:"max_bandwidth_bps"`
+	RelayCount      int     `json:"relay_count"`
+	MaxDevices      int     `json:"max_devices"`
+	MaxSessions     float64 `json:"max_sessions"`
+	MaxBandwidthBps float64 `json:"max_bandwidth_bps"`
 }
 
 // capacity answers GET /api/panel/scaling/capacity: the sums of what the

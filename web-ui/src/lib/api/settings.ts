@@ -270,7 +270,7 @@ export const Recording = v.looseObject({
 	transport: Text,
 	session_type: Text,
 	modified: v.optional(v.nullable(v.union([v.string(), v.number()]))),
-	size: OptNum
+	size_bytes: OptNum
 });
 export type Recording = v.InferOutput<typeof Recording>;
 

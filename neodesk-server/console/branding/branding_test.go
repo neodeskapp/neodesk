@@ -1292,9 +1292,9 @@ func TestListBackgrounds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `[{"name":"bg-0123456789ABCDEF.JPEG","url":"/uploads/bg-0123456789ABCDEF.JPEG","size":24,"updatedAt":"2026-01-02T02:04:05.679Z"},` +
-		`{"name":"bg-00000000000000aa.webp","url":"/uploads/bg-00000000000000aa.webp","size":24,"updatedAt":"2026-01-02T01:04:05.679Z"},` +
-		`{"name":"bg-0123456789abcdef.png","url":"/uploads/bg-0123456789abcdef.png","size":23,"updatedAt":"2026-01-02T00:04:05.679Z"}]`
+	want := `[{"name":"bg-0123456789ABCDEF.JPEG","url":"/uploads/bg-0123456789ABCDEF.JPEG","size_bytes":24,"updatedAt":"2026-01-02T02:04:05.679Z"},` +
+		`{"name":"bg-00000000000000aa.webp","url":"/uploads/bg-00000000000000aa.webp","size_bytes":24,"updatedAt":"2026-01-02T01:04:05.679Z"},` +
+		`{"name":"bg-0123456789abcdef.png","url":"/uploads/bg-0123456789abcdef.png","size_bytes":23,"updatedAt":"2026-01-02T00:04:05.679Z"}]`
 	if Stringify(list) != want {
 		t.Errorf("backgrounds\n got  %s\n want %s", Stringify(list), want)
 	}

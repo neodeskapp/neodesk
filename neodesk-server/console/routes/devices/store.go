@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"math"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
@@ -57,7 +58,7 @@ func sysinfo(ctx context.Context, db *store.DB, peerID string) (*goapi.Object, e
 		"cpu_name", get("cpu_name"),
 		"cpu_cores", get("cpu_cores"),
 		"cpu_freq_ghz", number("cpu_freq_ghz"),
-		"memory_gb", number("memory_gb"),
+		"memory_bytes", gibibytes(number("memory_gb")),
 		"os_full", get("os_full"),
 		"displays", safeJSONParse(db, get("displays"), []any{}),
 		"encoding", safeJSONParse(db, get("encoding"), []any{}),
@@ -65,6 +66,23 @@ func sysinfo(ctx context.Context, db *store.DB, peerID string) (*goapi.Object, e
 		"platform_additions", safeJSONParse(db, get("platform_additions"), goapi.NewObject()),
 		"updated_at", row.Get("updated_at"),
 	), nil
+}
+
+// gibibytes is a memory size the client gave in GiB (its "16GB" text),
+// in whole bytes; a value that is no number stays as it is.
+func gibibytes(v any) any {
+	var gib float64
+	switch t := v.(type) {
+	case float64:
+		gib = t
+	case int64:
+		gib = float64(t)
+	case int:
+		gib = float64(t)
+	default:
+		return v
+	}
+	return int64(math.Round(gib * (1 << 30)))
 }
 
 // jsNumber is +text.

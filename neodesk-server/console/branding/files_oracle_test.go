@@ -724,7 +724,13 @@ func atDecimalLimit(kind string, size int) int {
 // decimalListing is a recorded listing of the uploads folder with a file
 // of the letter a at Node's binary limit (the steps at the limit) written
 // as the file the decimal limit makes: its size and its SHA-256.
-func decimalListing(listing string) string { return decimalSizes().Replace(listing) }
+func decimalListing(listing string) string {
+	return nodeSize.ReplaceAllString(decimalSizes().Replace(listing), `"size_bytes":$1`)
+}
+
+// nodeSize is a picture's size as Node named it; the API names it with
+// its unit (the formats standard).
+var nodeSize = regexp.MustCompile(`"size":([0-9])`)
 
 var decimalSizes = sync.OnceValue(func() *strings.Replacer {
 	var pairs []string

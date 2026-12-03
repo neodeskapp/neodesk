@@ -13,8 +13,8 @@ import { kindOf, type WhoApplies } from './policies.ts';
 /** The string key of each setting's name, by field id ("connection.mode") */
 export const FIELD_LABEL: Readonly<Record<string, string>> = {
 	'connection.mode': 'policies.connection_mode',
-	'connection.max_session_duration': 'policies.max_session',
-	'connection.idle_lock_timeout': 'policies.idle_lock',
+	'connection.max_session_duration_minutes': 'policies.max_session',
+	'connection.idle_lock_timeout_minutes': 'policies.idle_lock',
 	'connection.wallpaper': 'policies.wallpaper_policy',
 	'features.allow_file_transfer': 'policies.allow_file_transfer',
 	'features.allow_clipboard': 'policies.allow_clipboard',

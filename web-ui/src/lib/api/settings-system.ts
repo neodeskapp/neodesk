@@ -322,7 +322,7 @@ export function getServerBuildInfo() {
 }
 
 const BuildStep = v.optional(
-	v.nullable(v.looseObject({ success: v.optional(v.boolean()), error: Text, duration: Num, version: Text }))
+	v.nullable(v.looseObject({ success: v.optional(v.boolean()), error: Text, duration_ms: Num, version: Text }))
 );
 
 export const InstallResult = v.looseObject({
@@ -624,7 +624,7 @@ export const ConfigFile = v.looseObject({
 	canCreate: BoolLike,
 	exists: BoolLike,
 	writable: BoolLike,
-	size: Num,
+	size_bytes: Num,
 	mtime: NullableText
 });
 export type ConfigFile = v.InferOutput<typeof ConfigFile>;
@@ -636,7 +636,7 @@ export function listConfigFiles(signal?: AbortSignal) {
 export const ConfigFileContent = v.looseObject({
 	content: Text,
 	path: Text,
-	size: Num,
+	size_bytes: Num,
 	mtime: NullableText,
 	requiresRestart: v.optional(v.string(), 'none')
 });

@@ -1143,12 +1143,12 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleHealthDetail(w http.ResponseWriter, r *http.Request) {
 	total, online, _ := s.db.GetPeerCount()
 	payload := map[string]any{
-		"status":       "ok",
-		"version":      s.version,
-		"peers_total":  total,
-		"peers_online": online,
+		"status":         "ok",
+		"version":        s.version,
+		"peers_total":    total,
+		"peers_online":   online,
 		"uptime_seconds": int(time.Since(startTime).Seconds()),
-		"tls":          s.cfg.TLSCertFile != "" && s.cfg.TLSKeyFile != "",
+		"tls":            s.cfg.TLSCertFile != "" && s.cfg.TLSKeyFile != "",
 	}
 	if s.peers != nil {
 		peerStats := s.peers.GetStats(config.DegradedThreshold, config.CriticalThreshold)
@@ -1208,17 +1208,17 @@ func (s *Server) handleServerStats(w http.ResponseWriter, r *http.Request) {
 	peerStats := s.peers.GetStats(config.DegradedThreshold, config.CriticalThreshold)
 
 	stats := map[string]any{
-		"version":         s.version,
-		"go_version":      runtime.Version(),
-		"os":              runtime.GOOS,
-		"arch":            runtime.GOARCH,
-		"goroutines":      runtime.NumGoroutine(),
+		"version":            s.version,
+		"go_version":         runtime.Version(),
+		"os":                 runtime.GOOS,
+		"arch":               runtime.GOARCH,
+		"goroutines":         runtime.NumGoroutine(),
 		"memory_alloc_bytes": memStats.Alloc,
 		"memory_sys_bytes":   memStats.Sys,
-		"peers_total":     total,
-		"peers_online":    online,
-		"peers_in_memory": s.peers.Count(),
-		"uptime_seconds":  int(time.Since(startTime).Seconds()),
+		"peers_total":        total,
+		"peers_online":       online,
+		"peers_in_memory":    s.peers.Count(),
+		"uptime_seconds":     int(time.Since(startTime).Seconds()),
 		// Enhanced status stats from peer map
 		"peers_online_live": peerStats.Online,
 		"peers_degraded":    peerStats.Degraded,
@@ -1232,11 +1232,11 @@ func (s *Server) handleServerStats(w http.ResponseWriter, r *http.Request) {
 			}
 			return peerStats.Banned
 		}(),
-		"peers_disabled":      peerStats.Disabled,
+		"peers_disabled":       peerStats.Disabled,
 		"avg_uptime_seconds":   peerStats.AvgUptimeSeconds,
 		"avg_beat_age_seconds": peerStats.AvgBeatAgeSeconds,
-		"total_registrations": s.peers.TotalRegistrations(),
-		"total_expired":       s.peers.TotalExpired(),
+		"total_registrations":  s.peers.TotalRegistrations(),
+		"total_expired":        s.peers.TotalExpired(),
 	}
 
 	if s.relay != nil {
@@ -2199,15 +2199,15 @@ func (s *Server) handlePeerAvailability(w http.ResponseWriter, r *http.Request) 
 	}
 
 	writeJSON(w, http.StatusOK, map[string]any{
-		"peer_id":        id,
-		"enabled":        enabled,
-		"retention_days": retention,
-		"day":            day,
+		"peer_id":           id,
+		"enabled":           enabled,
+		"retention_days":    retention,
+		"day":               day,
 		"tz_offset_minutes": tzOffset,
-		"from":           httpx.ISOTime(from),
-		"to":             httpx.ISOTime(to),
-		"count":          len(events),
-		"events":         events,
+		"from":              httpx.ISOTime(from),
+		"to":                httpx.ISOTime(to),
+		"count":             len(events),
+		"events":            events,
 	})
 }
 

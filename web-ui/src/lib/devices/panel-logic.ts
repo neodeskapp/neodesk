@@ -410,10 +410,9 @@ export function sysinfoOf(d: PanelDevice): SysInfo | null {
 	const hw = snapshot(d, 'hardware');
 	const raw = d.sysinfo ? obj(d.sysinfo) : hw ? hw.data : null;
 	if (!raw) return null;
-	// The console keeps the memory of the client's "16GB" text, in GiB; the
-	// client's hardware snapshot sends memory_bytes
-	const gib = num(raw.memory_gb);
-	const memoryBytes = d.sysinfo ? (gib === null ? null : gib * 1024 ** 3) : num(raw.memory_bytes);
+	// The console's system info and the client's hardware snapshot both
+	// give the total memory in bytes
+	const memoryBytes = num(raw.memory_bytes);
 	const displays = parseJsonList(raw.displays_json ?? raw.displays).map((x, i) => {
 		const o = obj(x);
 		// Width and height come from the remote client: numbers only

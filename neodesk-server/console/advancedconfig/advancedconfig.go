@@ -336,7 +336,7 @@ type File struct {
 	RequiresRestart string  `json:"requiresRestart"`
 	CanCreate       bool    `json:"canCreate"`
 	Exists          bool    `json:"exists"`
-	Size            int64   `json:"size"`
+	Size            int64   `json:"size_bytes"`
 	Mtime           *string `json:"mtime"`
 	Readable        bool    `json:"readable"`
 	Writable        bool    `json:"writable"`
@@ -421,7 +421,7 @@ func (s *Service) ListFiles() []File {
 type Content struct {
 	ID              string `json:"id"`
 	Path            string `json:"path"`
-	Size            int64  `json:"size"`
+	Size            int64  `json:"size_bytes"`
 	Mtime           string `json:"mtime"`
 	RequiresRestart string `json:"requiresRestart"`
 	Content         Text   `json:"content"`
@@ -469,7 +469,7 @@ func (s *Service) ReadFile(id string) (*Content, error) {
 type Written struct {
 	ID              string  `json:"id"`
 	Path            string  `json:"path"`
-	Size            int64   `json:"size"`
+	Size            int64   `json:"size_bytes"`
 	Mtime           string  `json:"mtime"`
 	BackupPath      *string `json:"backupPath"`
 	RequiresRestart string  `json:"requiresRestart"`

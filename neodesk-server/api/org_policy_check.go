@@ -107,10 +107,10 @@ func policyAnyName(text string) bool { return text != "" }
 
 var policySettings = map[string]map[string]policyRule{
 	"connection": {
-		"mode":                 policyChoice("attended", "unattended", "ask_always"),
-		"max_session_duration": policyWhole(0, 1440),
-		"idle_lock_timeout":    policyWhole(0, 120),
-		"wallpaper":            policyChoice("show", "hide_during_session", "hide_always"),
+		"mode":                         policyChoice("attended", "unattended", "ask_always"),
+		"max_session_duration_minutes": policyWhole(0, 1440),
+		"idle_lock_timeout_minutes":    policyWhole(0, 120),
+		"wallpaper":                    policyChoice("show", "hide_during_session", "hide_always"),
 	},
 	"features": {
 		"allow_file_transfer": policySwitch,

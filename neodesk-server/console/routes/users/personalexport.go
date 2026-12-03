@@ -13,6 +13,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/chatstore"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
 )
 
@@ -406,19 +407,19 @@ func (h *handlers) exportSessions(ctx context.Context, c *columns, p person) (an
 
 // exportedRecording is a recording as the export lists it.
 type exportedRecording struct {
-	ID         string `json:"id"`
-	DeviceID   string `json:"device_id"`
-	DeviceName string `json:"device_name"`
-	SessionID  *int64 `json:"session_id"`
-	Kind       string `json:"kind"`
-	Source     string `json:"source"`
-	Mode       string `json:"mode"`
-	State      string `json:"state"`
-	StartedMS  int64  `json:"started_ms"`
-	EndedMS    *int64 `json:"ended_ms"`
-	DurationMS int64  `json:"duration_ms"`
-	Size       int64  `json:"size"`
-	EndReason  string `json:"end_reason"`
+	ID         string           `json:"id"`
+	DeviceID   string           `json:"device_id"`
+	DeviceName string           `json:"device_name"`
+	SessionID  *int64           `json:"session_id"`
+	Kind       string           `json:"kind"`
+	Source     string           `json:"source"`
+	Mode       string           `json:"mode"`
+	State      string           `json:"state"`
+	StartedAt  httpx.MilliTime  `json:"started_at"`
+	EndedAt    *httpx.MilliTime `json:"ended_at"`
+	DurationMS int64            `json:"duration_ms"`
+	Size       int64            `json:"size_bytes"`
+	EndReason  string           `json:"end_reason"`
 	// Held says the recording is under legal hold, HoldReason why
 	Held       bool   `json:"held"`
 	HoldReason string `json:"hold_reason,omitempty"`
@@ -435,7 +436,7 @@ func (h *handlers) exportRecordings(ctx context.Context, p person) (any, error) 
 	}
 	for _, r := range list {
 		out = append(out, exportedRecording{ID: r.ID, DeviceID: r.DeviceID, DeviceName: r.DeviceName, SessionID: r.SessionID,
-			Kind: r.Kind, Source: r.Source, Mode: r.Mode, State: r.State, StartedMS: int64(r.StartedMS), EndedMS: (*int64)(r.EndedMS),
+			Kind: r.Kind, Source: r.Source, Mode: r.Mode, State: r.State, StartedAt: r.StartedMS, EndedAt: r.EndedMS,
 			DurationMS: r.DurationMS, Size: r.Size, EndReason: r.EndReason, Held: r.Held, HoldReason: r.HoldReason})
 	}
 	return out, nil

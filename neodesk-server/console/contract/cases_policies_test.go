@@ -15,7 +15,7 @@ import (
 // server has no attestation, so those routes answer their fallbacks.
 func init() {
 	const org = "/api/panel/policies/{org}"
-	connection := map[string]any{"mode": "unattended", "max_session_duration": 60, "idle_lock_timeout": 5, "require_approval": true}
+	connection := map[string]any{"mode": "unattended", "max_session_duration_minutes": 60, "idle_lock_timeout_minutes": 5, "require_approval": true}
 	contract.Group("policies", append([]contract.Case{
 		// Setup, as admin in every role's turn
 		contract.Case{

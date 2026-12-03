@@ -730,14 +730,14 @@ func (s *Server) handleResourceCompliance(w http.ResponseWriter, r *http.Request
 		rate = (compliant*100 + withPolicy/2) / withPolicy
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"total_devices":   len(peers),
-		"with_policy":     withPolicy,
-		"no_policy":       len(peers) - withPolicy,
-		"compliant":       compliant,
-		"non_compliant":   nonCompliant,
-		"unreported":      withPolicy - compliant - nonCompliant,
+		"total_devices":      len(peers),
+		"with_policy":        withPolicy,
+		"no_policy":          len(peers) - withPolicy,
+		"compliant":          compliant,
+		"non_compliant":      nonCompliant,
+		"unreported":         withPolicy - compliant - nonCompliant,
 		"compliance_percent": rate,
-		"categories":      categories,
-		"devices":         devices,
+		"categories":         categories,
+		"devices":            devices,
 	})
 }

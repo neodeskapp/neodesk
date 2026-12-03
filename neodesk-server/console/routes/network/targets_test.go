@@ -371,7 +371,7 @@ func TestStatsAverageTheLastRoundTrip(t *testing.T) {
 			}
 			return rec.Body.String()
 		}
-		if got := stats(); got != `{"total":0,"up":0,"down":0,"unknown":0,"avg_latency":null}` {
+		if got := stats(); got != `{"total":0,"up":0,"down":0,"unknown":0,"avg_latency_ms":null}` {
 			t.Errorf("no targets: %s", got)
 		}
 		ctx := context.Background()
@@ -383,13 +383,13 @@ func TestStatsAverageTheLastRoundTrip(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if got := stats(); got != `{"total":4,"up":2,"down":1,"unknown":1,"avg_latency":15.25}` {
+		if got := stats(); got != `{"total":4,"up":2,"down":1,"unknown":1,"avg_latency_ms":15.25}` {
 			t.Errorf("two round trips: %s", got)
 		}
 		if _, err := db.Exec(ctx, "UPDATE network_targets SET last_rtt_ms = NULL"); err != nil {
 			t.Fatal(err)
 		}
-		if got := stats(); got != `{"total":4,"up":2,"down":1,"unknown":1,"avg_latency":null}` {
+		if got := stats(); got != `{"total":4,"up":2,"down":1,"unknown":1,"avg_latency_ms":null}` {
 			t.Errorf("no round trip: %s", got)
 		}
 	})

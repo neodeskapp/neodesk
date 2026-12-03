@@ -408,7 +408,7 @@ func TestAdvancedFileRefusals(t *testing.T) {
 		}
 	}
 	res := admin.Do("GET", "/api/settings/advanced/files", "")
-	if res.Status != http.StatusOK || !strings.Contains(res.Body, `{"id":"console-env","path":"`+filepath.Join(s.Console, ".env")+`","category":"console","requiresRestart":"console","canCreate":false,"exists":false,"size":0,"mtime":null,"readable":false,"writable":false}`) {
+	if res.Status != http.StatusOK || !strings.Contains(res.Body, `{"id":"console-env","path":"`+filepath.Join(s.Console, ".env")+`","category":"console","requiresRestart":"console","canCreate":false,"exists":false,"size_bytes":0,"mtime":null,"readable":false,"writable":false}`) {
 		t.Errorf("list: %s", res.Body)
 	}
 }

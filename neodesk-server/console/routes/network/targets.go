@@ -431,8 +431,8 @@ type statsAnswer struct {
 	Down    int `json:"down"`
 	Unknown int `json:"unknown"`
 	// AvgLatency is the mean of the last round trip of the targets that
-	// have one, null when none has.
-	AvgLatency *netmonitor.Number `json:"avg_latency"`
+	// have one, in milliseconds; null when none has.
+	AvgLatency *netmonitor.Number `json:"avg_latency_ms"`
 }
 
 // stats answers GET /stats: how many targets are up, down and unknown, and

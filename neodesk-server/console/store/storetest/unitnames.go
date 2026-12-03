@@ -5,18 +5,23 @@ import "regexp"
 // unitNames are the members Node named without the unit of the formats
 // standard, and their API names now, where the value stayed the same.
 var unitNames = map[string]string{
-	"duration_secs":     "duration_seconds",
-	"total_active_secs": "total_active_seconds",
-	"total_secs":        "total_seconds",
-	"total_idle_secs":   "total_idle_seconds",
-	"cooldown_secs":     "cooldown_seconds",
-	"duration_min":      "duration_minutes",
-	"grace_min":         "grace_minutes",
-	"uptime_secs":       "uptime_seconds",
-	"cpu_usage":         "cpu_percent",
-	"memory_usage":      "memory_percent",
-	"disk_usage":        "disk_percent",
-	"compliance_rate":   "compliance_percent",
+	"duration_secs":      "duration_seconds",
+	"total_active_secs":  "total_active_seconds",
+	"total_secs":         "total_seconds",
+	"total_idle_secs":    "total_idle_seconds",
+	"cooldown_secs":      "cooldown_seconds",
+	"duration_min":       "duration_minutes",
+	"grace_min":          "grace_minutes",
+	"uptime_secs":        "uptime_seconds",
+	"cpu_usage":          "cpu_percent",
+	"memory_usage":       "memory_percent",
+	"disk_usage":         "disk_percent",
+	"compliance_rate":    "compliance_percent",
+	"avg_latency":        "avg_latency_ms",
+	"heartbeat_interval": "heartbeat_interval_seconds",
+	"secondsLeft":        "remainingSeconds",
+	"daysLeft":           "remainingDays",
+	"artifact_size":      "artifact_size_bytes",
 }
 
 // requestUnitNames are the members of unitNames that a request of the

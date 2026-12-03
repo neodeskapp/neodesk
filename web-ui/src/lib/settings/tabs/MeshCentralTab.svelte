@@ -250,7 +250,7 @@
 {/snippet}
 {#snippet recType(r: Recording)}{#if r.session_type}{r.session_type}{:else}<Empty />{/if}{/snippet}
 {#snippet recWhen(r: Recording)}<Time value={r.modified} />{/snippet}
-{#snippet recSize(r: Recording)}{formatBytes(Number(r.size) || 0)}{/snippet}
+{#snippet recSize(r: Recording)}{formatBytes(Number(r.size_bytes) || 0)}{/snippet}
 {#snippet recActions(r: Recording)}
 	{#if canDownloadRecordings && r.transport === 'mesh' && r.id}
 		<Button size="sm" icon="download" href={recordingHref(r.id)} download

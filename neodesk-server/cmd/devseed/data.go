@@ -162,7 +162,7 @@ var organizations = []organization{
 		},
 		Settings: []field{{"timezone", "Europe/Berlin"}, {"support_email", "it@northwind.example.invalid"}},
 		Policies: []policy{
-			{"connection", object{{"mode", "attended"}, {"max_session_duration", 240.0}, {"idle_lock_timeout", 10.0}, {"wallpaper", "hide_during_session"}}},
+			{"connection", object{{"mode", "attended"}, {"max_session_duration_minutes", 240.0}, {"idle_lock_timeout_minutes", 10.0}, {"wallpaper", "hide_during_session"}}},
 			{"features", object{{"allow_file_transfer", true}, {"allow_clipboard", true}, {"allow_audio", false}, {"allow_recording", true}}},
 			{"security", object{{"require_2fa", true}, {"password_min_length", 14.0}, {"password_require_special", true}, {"password_max_age_days", 90.0}, {"allowed_operators", []any{"admin", "demo_operator"}}}},
 			{"network", object{{"block_direct_p2p", false}, {"allowed_relay_servers", []any{"relay.example.invalid"}}, {"ip_allowlist", []any{"10.0.1.0/24", "10.0.2.0/24"}}}},
@@ -182,7 +182,7 @@ var organizations = []organization{
 		},
 		Settings: []field{{"timezone", "Europe/Hamburg"}},
 		Policies: []policy{
-			{"connection", object{{"mode", "unattended"}, {"max_session_duration", 480.0}, {"idle_lock_timeout", 30.0}, {"wallpaper", "show"}}},
+			{"connection", object{{"mode", "unattended"}, {"max_session_duration_minutes", 480.0}, {"idle_lock_timeout_minutes", 30.0}, {"wallpaper", "show"}}},
 			{"update", object{{"auto_update", false}, {"channel", "beta"}}},
 		},
 	},

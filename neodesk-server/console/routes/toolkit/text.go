@@ -345,7 +345,7 @@ type jwtData struct {
 type jwtExpiry struct {
 	Date        string `json:"date"`
 	Expired     bool   `json:"expired"`
-	SecondsLeft int64  `json:"secondsLeft"`
+	SecondsLeft int64  `json:"remainingSeconds"`
 }
 
 type jwtAnswer struct {

@@ -158,12 +158,12 @@
 					'policies.help_mode',
 					"What NeoDesk does when staff connect. Attended: someone at the computer clicks Allow, unless the computer's access policy turns on unattended access. Unattended: staff signed in to NeoDesk who may connect to the computer get in without asking, with no password. Always ask: someone at the computer always has to click Allow, and NeoDesk Desktop refuses its own permanent password too. NeoDesk Desktop keeps its own password in the other two modes; NeoDesk Companion has none."
 				);
-			case 'connection.max_session_duration':
+			case 'connection.max_session_duration_minutes':
 				return tf(
 					'policies.help_max_session',
 					'A remote session ends after this many minutes, from 0 to 1440.'
 				);
-			case 'connection.idle_lock_timeout':
+			case 'connection.idle_lock_timeout_minutes':
 				return tf(
 					'policies.help_idle_lock',
 					'The device locks after this many minutes without input, from 0 to 120.'

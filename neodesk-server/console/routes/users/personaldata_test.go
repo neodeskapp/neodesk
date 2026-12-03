@@ -165,7 +165,7 @@ func personalDataExport(t *testing.T, w *pdWorld) {
 		"sign-in.json":       {`"password_set": true`, `"authenticator_app"`, `"Olga laptop"`, `"nightly script"`, `"198.51.100.7"`},
 		"audit-log.json":     {"Olga Operova renamed device 900100001", "Changed e2e_operator: email"},
 		"sessions.json":      {`"console_sessions"`},
-		"recordings.json":    {`"aa11aa11aa11aa11"`, `"Front desk"`},
+		"recordings.json":    {`"aa11aa11aa11aa11"`, `"Front desk"`, `"started_at": "2023-11-14T22:13:20.000Z"`, `"size_bytes": 0`},
 		"tickets.json":       {"Printer jams", "VPN slow", "Rebooted the router"},
 		"chat.json":          {"lunch at noon?", "sure", "Your printer is fixed", "team meeting moved", "My canned reply", "👍"},
 		"other-records.json": {`"saved_reports"`},

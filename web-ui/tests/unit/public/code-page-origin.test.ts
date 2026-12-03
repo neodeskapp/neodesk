@@ -52,7 +52,7 @@ function code(over: Partial<PublicCode> = {}): PublicCode {
 				arch: 'x64',
 				format: 'exe',
 				version: '1.4.6',
-				size: 1000,
+				size_bytes: 1000,
 				file: 'NeoDesk-QuickSupport.exe',
 				url: '/api/onboard/public/ABCD2345/download?os=windows&arch=x64&format=exe'
 			}

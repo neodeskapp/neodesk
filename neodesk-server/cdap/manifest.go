@@ -13,8 +13,8 @@ type Manifest struct {
 	ManifestVersion   string         `json:"manifest_version"` // "1.0"
 	Device            ManifestDevice `json:"device"`
 	Bridge            ManifestBridge `json:"bridge,omitempty"`
-	Capabilities      []string       `json:"capabilities"`       // telemetry, commands, alerts, logs, ...
-	HeartbeatInterval int            `json:"heartbeat_interval"` // seconds (default 15, max 300)
+	Capabilities      []string       `json:"capabilities"`               // telemetry, commands, alerts, logs, ...
+	HeartbeatInterval int            `json:"heartbeat_interval_seconds"` // seconds (default 15, max 300)
 	Widgets           []Widget       `json:"widgets,omitempty"`
 	Alerts            []AlertDef     `json:"alerts,omitempty"`
 }

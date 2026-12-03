@@ -68,7 +68,7 @@ func (h *handlers) manifest(w http.ResponseWriter, r *http.Request) {
 				sum = b.ArtifactSHA256
 			}
 			entry.Set("status", statusValue(b))
-			entry.Set("size", b.Size())
+			entry.Set("size_bytes", b.Size())
 			entry.Set("sha256", sum)
 		} else {
 			entry.Set("status", "pending")

@@ -35,7 +35,7 @@ function dl(os: 'windows' | 'macos' | 'linux', arch: string, format: string) {
 		arch,
 		format,
 		version: '1.4.6',
-		size: 1000,
+		size_bytes: 1000,
 		file: `NeoDesk-Setup-desk.example.com-ABCD2345.${format}`,
 		url: `/api/onboard/public/ABCD2345/download?os=${os}&arch=${arch}&format=${format}`
 	};

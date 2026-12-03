@@ -85,7 +85,7 @@ func (h *handlers) serverOf(r *http.Request) Server {
 type Package struct {
 	Arch string `json:"arch"`
 	Name string `json:"name"`
-	Size int64  `json:"size"`
+	Size int64  `json:"size_bytes"`
 }
 
 // Release is the release the MSI comes from.

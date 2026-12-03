@@ -258,7 +258,7 @@ func (s *Service) ListBackgrounds() ([]any, error) {
 			object: object(
 				"name", name,
 				"url", "/uploads/"+name,
-				"size", float64(info.Size()),
+				"size_bytes", float64(info.Size()),
 				"updatedAt", time.UnixMilli(modified).UTC().Format("2006-01-02T15:04:05.000Z"),
 			),
 			modified: modified,
