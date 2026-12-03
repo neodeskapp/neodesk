@@ -14,7 +14,11 @@ beforeEach(() => {
 	sent = [];
 	vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
 		const url = new URL(input, location.origin);
-		sent.push({ method: init?.method ?? 'GET', url: url.pathname, body: JSON.parse(String(init?.body ?? '{}')) });
+		sent.push({
+			method: init?.method ?? 'GET',
+			url: url.pathname,
+			body: JSON.parse(String(init?.body ?? '{}'))
+		});
 		const data = { success: true, id: 5 };
 		return {
 			ok: true,
