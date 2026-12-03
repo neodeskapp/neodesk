@@ -217,6 +217,9 @@ func TestLoggerLinesAgainstNode(t *testing.T) {
 			logger = logger.Child(*v.Prefix)
 			component = *v.Prefix
 			want = strings.TrimPrefix(strings.TrimPrefix(want, "["+*v.Prefix+"]"), " ")
+			// Node doubled the prefix of a line that named it itself; it
+			// goes out once here (#635)
+			want = strings.TrimPrefix(want, "["+*v.Prefix+"] ")
 		} else if v.Prefix != nil {
 			logger = logger.Child("")
 		}
@@ -369,5 +372,25 @@ func TestLoggerWritesThroughLogging(t *testing.T) {
 	}
 	if fmt.Sprint(got) != fmt.Sprint(want) {
 		t.Errorf("logged\n%v\nwant\n%v", got, want)
+	}
+}
+
+// A child logger's line that starts with its own prefix, as the sign-in
+// code writes "[AUTH] ..." on the AUTH logger, goes out with it once
+// (#635). Another prefix, or one later in the line, stays.
+func TestChildLoggerPrintsItsPrefixOnce(t *testing.T) {
+	logger := NewLogger("debug", false).Child("AUTH")
+	lines := captureLog(logger)
+	logger.Info("[AUTH] Default admin user created")
+	logger.Info("[MAIL] queued")
+	logger.Info("seen [AUTH] later")
+	want := []logLine{{"info", "Default admin user created"}, {"info", "[MAIL] queued"}, {"info", "seen [AUTH] later"}}
+	if len(*lines) != len(want) {
+		t.Fatalf("lines %q", *lines)
+	}
+	for i := range want {
+		if (*lines)[i] != want[i] {
+			t.Errorf("line %d: %q, want %q", i, (*lines)[i], want[i])
+		}
 	}
 }
