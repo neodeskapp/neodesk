@@ -6,7 +6,7 @@
   "body": {
    "address": "relay.contract.example:21117",
    "location": "Lab 2",
-   "max_bandwidth_mbps": 20,
+   "max_bandwidth_bps": 20000000,
    "max_sessions": 10
   }
  },

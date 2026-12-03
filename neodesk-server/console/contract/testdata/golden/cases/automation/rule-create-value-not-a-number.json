@@ -6,7 +6,7 @@
   "body": {
    "condition_type": "memory_usage",
    "condition_value": "high",
-   "cooldown_secs": 1.5,
+   "cooldown_seconds": 1.5,
    "enabled": 0,
    "name": "Text value"
   }

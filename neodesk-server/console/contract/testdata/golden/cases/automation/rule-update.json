@@ -7,7 +7,7 @@
    "condition_op": "lt",
    "condition_type": "memory_usage",
    "condition_value": 12.5,
-   "cooldown_secs": 60,
+   "cooldown_seconds": 60,
    "description": "",
    "enabled": true,
    "name": "  CPU very high ",

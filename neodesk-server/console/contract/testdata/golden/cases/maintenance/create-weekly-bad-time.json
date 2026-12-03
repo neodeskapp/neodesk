@@ -7,7 +7,7 @@
    "days": [
     "sat"
    ],
-   "duration_min": 60,
+   "duration_minutes": 60,
    "name": "Weekly",
    "schedule": "weekly",
    "scope": "900100001",
