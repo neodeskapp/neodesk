@@ -8,17 +8,18 @@ describe('hold alerts while a fleet task runs', () => {
 		expect(holdByDefault('install')).toBe(false);
 		expect(holdByDefault('script')).toBe(false);
 	});
-	test('only the four types, and no repeating task, offer it', () => {
-		expect(canHold('script', 'immediate')).toBe(true);
-		expect(canHold('install', 'once')).toBe(true);
-		expect(canHold('file_deploy', 'immediate')).toBe(false);
-		expect(canHold('update', 'cron')).toBe(false);
+	test('only the four types offer it, repeating tasks too (#618)', () => {
+		expect(canHold('script')).toBe(true);
+		expect(canHold('install')).toBe(true);
+		expect(canHold('update')).toBe(true);
+		expect(canHold('file_deploy')).toBe(false);
+		expect(canHold('registry')).toBe(false);
 	});
 	test("what the person chose wins over the type's default", () => {
-		expect(holdChosen('update', 'immediate', null)).toBe(true);
-		expect(holdChosen('update', 'immediate', false)).toBe(false);
-		expect(holdChosen('script', 'immediate', true)).toBe(true);
-		expect(holdChosen('registry', 'immediate', true)).toBe(false);
+		expect(holdChosen('update', null)).toBe(true);
+		expect(holdChosen('update', false)).toBe(false);
+		expect(holdChosen('script', true)).toBe(true);
+		expect(holdChosen('registry', true)).toBe(false);
 	});
 });
 

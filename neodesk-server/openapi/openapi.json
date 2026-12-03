@@ -30694,7 +30694,7 @@
          },
          "hold_alerts": {
           "type": "boolean",
-          "description": "Types update, install, restart and script, run now or once: open a maintenance window for the task's devices from its start until its last device reports, plus the grace time. The answer then carries it as maintenance_window. The API server never sees this field."
+          "description": "Types update, install, restart and script: every run of the task, whatever started it (made to run now, Run now or its schedule), holds the alerts of the devices it reaches with a maintenance window from its start until its last device reports, plus the grace time. A task that runs at once answers with its window as maintenance_window."
          },
          "hold_grace_min": {
           "type": "integer",
@@ -31013,6 +31013,16 @@
           "description": "Seconds",
           "minimum": 10,
           "maximum": 3600
+         },
+         "hold_alerts": {
+          "type": "boolean",
+          "description": "Types update, install, restart and script: every run of the task, whatever started it (made to run now, Run now or its schedule), holds the alerts of the devices it reaches with a maintenance window from its start until its last device reports, plus the grace time. Left as it is when not given."
+         },
+         "hold_grace_min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440,
+          "description": "The grace time of that window in minutes, 15 unless set"
          }
         }
        }
@@ -81624,6 +81634,16 @@
           "minimum": 10,
           "maximum": 3600,
           "default": 300
+         },
+         "hold_alerts": {
+          "type": "boolean",
+          "description": "Types update, install, restart and script: the console holds the alerts of the devices each run reaches, whatever started the run"
+         },
+         "hold_grace_min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440,
+          "description": "The grace time of the window in minutes; the console's default (15) unless set"
          }
         },
         "required": [
@@ -81957,6 +81977,16 @@
           "description": "Seconds",
           "minimum": 10,
           "maximum": 3600
+         },
+         "hold_alerts": {
+          "type": "boolean",
+          "description": "Types update, install, restart and script: the console holds the alerts of the devices each run reaches, whatever started the run"
+         },
+         "hold_grace_min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440,
+          "description": "The grace time of the window in minutes; the console's default (15) unless set"
          }
         }
        }
@@ -109229,6 +109259,14 @@
      "workflow_id": {
       "type": "integer",
       "description": "The workflow that made the task; left out for none"
+     },
+     "hold_alerts": {
+      "type": "boolean",
+      "description": "Each run holds the alerts of its devices (only present when true)"
+     },
+     "hold_grace_min": {
+      "type": "integer",
+      "description": "The grace time of the window of each run in minutes (only present when set)"
      },
      "counts": {
       "type": "object",

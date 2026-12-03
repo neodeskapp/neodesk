@@ -1,7 +1,9 @@
 package fleet
 
 import (
+	"context"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -17,11 +19,12 @@ import (
 // while they run.
 var holdTypes = map[string]bool{"update": true, "install": true, "restart": true, "script": true}
 
-// createTask is POST /api/panel/fleet/tasks: the create route, and with
-// hold_alerts: true (types update, install, restart and script, run now
-// or once) a maintenance window for the task's devices that runs from the
-// task's start until its last device reported, plus the grace time. The
-// answer carries the window as maintenance_window.
+// createTask is POST /api/panel/fleet/tasks: the create route. The API
+// server keeps hold_alerts with a task of the types update, install,
+// restart and script, and each run of it, whatever started it, has the
+// console open a maintenance window for its devices (OpenHold). A task
+// that runs at once has its window open when the API server answers: the
+// answer carries it as maintenance_window.
 func (h *handlers) createTask(d *kit.Deps) http.HandlerFunc {
 	// the API server's task route
 	path := "/fleet/tasks"
@@ -35,7 +38,6 @@ func (h *handlers) createTask(d *kit.Deps) http.HandlerFunc {
 			plain(w, r)
 			return
 		}
-		body.Delete("hold_alerts")
 		creator := "admin"
 		if user := kit.User(r); user != nil && user.Username != "" {
 			creator = user.Username
@@ -49,7 +51,7 @@ func (h *handlers) createTask(d *kit.Deps) http.HandlerFunc {
 		}
 		data := resp.Data()
 		if obj, ok := data.(*goapi.Object); ok && resp.Status == http.StatusCreated {
-			if win := h.openWindow(r, d, obj, body, creator); win != nil {
+			if win := openWindowOf(r.Context(), d, textOf(obj.Get("id"))); win != nil {
 				obj.Set("maintenance_window", win)
 			}
 		}
@@ -57,62 +59,93 @@ func (h *handlers) createTask(d *kit.Deps) http.HandlerFunc {
 	}
 }
 
-// openWindow makes the window of a task the API server created.
-func (h *handlers) openWindow(r *http.Request, d *kit.Deps, created, body *goapi.Object, creator string) *maintenance.Window {
-	var devices []string
-	if list, ok := created.Get("devices").([]any); ok {
-		for _, v := range list {
-			if id, ok := v.(string); ok {
-				devices = append(devices, id)
-			}
+// openWindowOf is the open window of a fleet task, nil for none.
+func openWindowOf(ctx context.Context, d *kit.Deps, taskID string) *maintenance.Window {
+	if taskID == "" {
+		return nil
+	}
+	windows, err := maintenance.ListWindows(ctx, d.Store)
+	if err != nil {
+		return nil
+	}
+	for _, win := range windows {
+		if win.Source == maintenance.SourceFleetTask && win.FleetTaskID == taskID && win.Schedule == maintenance.Once && win.EndMS == 0 {
+			return win
 		}
 	}
-	id := textOf(created.Get("id"))
-	if len(devices) == 0 || id == "" {
+	return nil
+}
+
+// OpenHold holds the alerts of the devices of a fleet task's run (#618):
+// a maintenance window for them from now until the task's last device
+// reported, plus graceMin minutes (-1 for the default). The API server
+// calls it for each run of a task that holds alerts, whatever started
+// it. A window of the task that is still open takes the run's devices
+// instead of a second one.
+func OpenHold(ctx context.Context, d *kit.Deps, taskID, taskName, creator string, devices []string, graceMin int) *maintenance.Window {
+	if d == nil || d.Maintenance == nil || d.Store == nil || len(devices) == 0 || taskID == "" {
 		return nil
 	}
 	now := time.Now()
-	start := now
-	switch textOf(body.Get("schedule_type")) {
-	case "", "immediate":
-	case "once":
-		at, err := time.ParseInLocation("2006-01-02T15:04", textOf(body.Get("schedule_value")), d.Maintenance.ServerZone(r.Context()))
-		if err != nil {
+	if win := openWindowOf(ctx, d, taskID); win != nil {
+		scope := strings.Split(win.Scope, "\n")
+		added := 0
+		for _, id := range devices {
+			if !slices.Contains(scope, id) {
+				scope = append(scope, id)
+				added++
+			}
+		}
+		if added == 0 {
+			return win
+		}
+		win.Scope, win.UpdatedMS = strings.Join(scope, "\n"), httpx.MilliTime(now.UnixMilli())
+		if err := maintenance.UpdateWindow(ctx, d.Store, win); err != nil {
+			holdFailed(d, taskID, err)
 			return nil
 		}
-		start = at
-	default:
-		// a repeating task: hold its runs with a repeating window instead
-		return nil
+		d.Maintenance.Invalidate()
+		d.Maintenance.Sweep(ctx)
+		return win
 	}
-	name := strings.TrimSpace(textOf(body.Get("name")))
+	name := strings.TrimSpace(taskName)
 	if name == "" {
-		name = "#" + id
+		name = "#" + taskID
 	}
 	// A window's name has up to 120 characters, also after "Fleet task "
 	name = "Fleet task " + name
 	if r := []rune(name); len(r) > 120 {
 		name = string(r[:119]) + "…"
 	}
+	if strings.TrimSpace(creator) == "" {
+		creator = "admin"
+	}
 	win := &maintenance.Window{
 		Name: name, Scope: strings.Join(devices, "\n"), Schedule: maintenance.Once,
-		StartMS: httpx.MilliTime(start.UnixMilli()), GraceMin: maintenance.DefaultGraceMin, Days: []string{},
-		Source: maintenance.SourceFleetTask, FleetTaskID: id,
-		CreatedBy: creator, CreatedByID: kit.UserID(r), CreatedMS: httpx.MilliTime(now.UnixMilli()), UpdatedMS: httpx.MilliTime(now.UnixMilli()),
+		StartMS: httpx.MilliTime(now.UnixMilli()), GraceMin: maintenance.DefaultGraceMin, Days: []string{},
+		Source: maintenance.SourceFleetTask, FleetTaskID: taskID,
+		CreatedBy: creator, CreatedMS: httpx.MilliTime(now.UnixMilli()), UpdatedMS: httpx.MilliTime(now.UnixMilli()),
 	}
-	if g, ok := body.Get("hold_grace_min").(float64); ok && g >= 0 && g <= maintenance.MaxGraceMin {
-		win.GraceMin = int(g)
+	if graceMin >= 0 && graceMin <= maintenance.MaxGraceMin {
+		win.GraceMin = graceMin
 	}
-	if err := maintenance.InsertWindow(r.Context(), d.Store, win); err != nil {
-		if d.Log != nil {
-			d.Log.Child("Maintenance").Error("Window of fleet task "+id+" not made:", err)
-		}
+	if err := maintenance.InsertWindow(ctx, d.Store, win); err != nil {
+		holdFailed(d, taskID, err)
 		return nil
 	}
 	d.Maintenance.Invalidate()
-	_ = d.LogAction(r, "maintenance_window_created", "Window "+win.ID+": "+win.Name+", fleet task "+id+", "+strconv.Itoa(len(devices))+" devices")
-	d.Maintenance.Sweep(r.Context())
+	if d.Audit != nil {
+		_ = d.Audit.Write(ctx, 0, "maintenance_window_created",
+			"Window "+win.ID+": "+win.Name+", fleet task "+taskID+", "+strconv.Itoa(len(devices))+" devices, for "+creator, "")
+	}
+	d.Maintenance.Sweep(ctx)
 	return win
+}
+
+func holdFailed(d *kit.Deps, taskID string, err error) {
+	if d.Log != nil {
+		d.Log.Child("Maintenance").Error("Window of fleet task "+taskID+" not made:", err)
+	}
 }
 
 // textOf is a JSON value as text: a text as it is, a number in digits.

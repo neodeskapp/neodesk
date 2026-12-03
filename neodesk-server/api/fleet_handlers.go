@@ -387,6 +387,14 @@ func fleetTaskDetails(task *db.FleetTask, extra map[string]string) map[string]st
 
 var fleetTaskTypes = map[string]bool{"script": true, "restart": true, "update": true, "install": true, "file_deploy": true, "registry": true}
 
+// fleetHoldTypes are the task types whose runs can hold the alerts of
+// their devices (hold_alerts).
+var fleetHoldTypes = map[string]bool{"update": true, "install": true, "restart": true, "script": true}
+
+// fleetMaxHoldGraceMin is the longest grace time of a hold: one day, as
+// a maintenance window's.
+const fleetMaxHoldGraceMin = 24 * 60
+
 // fleetTaskFrom checks a task's fields from body onto task. It returns
 // the resolved targets, or writes the refusal and returns nil.
 func (s *Server) fleetTaskFrom(w http.ResponseWriter, r *http.Request, body fleetBody, task *db.FleetTask) *fleetTargets {
@@ -431,6 +439,18 @@ func (s *Server) fleetTaskFrom(w http.ResponseWriter, r *http.Request, body flee
 	if task.ScheduleType == "" {
 		task.ScheduleType = "immediate"
 	}
+	if body.has("hold_alerts") || fresh {
+		task.HoldAlerts = body.flag("hold_alerts", false)
+	}
+	okG := true
+	if body.has("hold_grace_min") {
+		var grace int
+		if grace, okG = body.number("hold_grace_min", -1); okG && grace >= 0 {
+			task.HoldGraceMin = &grace
+		} else if okG {
+			task.HoldGraceMin = nil
+		}
+	}
 	retries, okR := body.number("retries", task.Retries)
 	timeout := task.Timeout
 	if timeout == 0 {
@@ -454,6 +474,8 @@ func (s *Server) fleetTaskFrom(w http.ResponseWriter, r *http.Request, body flee
 		problem = "Retries are 0 to 3"
 	case !okT || timeout < 10 || timeout > 3600:
 		problem = "The time limit is 10 to 3600 seconds"
+	case !okG || (task.HoldGraceMin != nil && *task.HoldGraceMin > fleetMaxHoldGraceMin):
+		problem = "The grace time is 0 to 1440 minutes"
 	case len(task.Script) > maxScriptBytes:
 		problem = "The script is longer than " + humanize.System(time.UTC).Bytes(maxScriptBytes)
 	case task.ScheduleType != "immediate" && task.ScheduleType != "once" && task.ScheduleType != "cron":
@@ -477,6 +499,13 @@ func (s *Server) fleetTaskFrom(w http.ResponseWriter, r *http.Request, body flee
 	}
 	if task.ScheduleType == "immediate" {
 		task.ScheduleValue, task.NextRun = "", ""
+	}
+	// Only the types that restart or change a device hold its alerts
+	if !fleetHoldTypes[task.Type] {
+		task.HoldAlerts = false
+	}
+	if !task.HoldAlerts {
+		task.HoldGraceMin = nil
 	}
 	if problem != "" {
 		badFleetRequest(w, problem)

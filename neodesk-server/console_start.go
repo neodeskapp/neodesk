@@ -18,6 +18,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/companionupdates"
 	consoleconfig "github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/fleet"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
@@ -156,10 +157,16 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	// Fleet tasks and workflows run within the device scope of their
 	// account (#382); the scheduler waited for this
 	apiSrv.SetFleetScope(srv.FleetScope)
+	// Each run of a fleet task that holds alerts, whatever started it,
+	// gets a maintenance window for its devices (#618)
+	apiSrv.SetFleetHolds(func(h api.FleetHold) {
+		fleet.OpenHold(context.Background(), srv.Deps(), strconv.FormatInt(h.TaskID, 10), h.Name, h.CreatedBy, h.Devices, h.GraceMin)
+	})
 	running = true
 	return func() {
 		// A stopped console gives no scopes: nothing scheduled runs
 		apiSrv.HoldFleetSchedules()
+		apiSrv.SetFleetHolds(nil)
 		apiSrv.SetConsoleAddress(nil)
 		apiSrv.SetRelayEnded(nil)
 		apiSrv.SetDevicePasswordEvents(nil)
