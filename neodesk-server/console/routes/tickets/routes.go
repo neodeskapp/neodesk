@@ -576,7 +576,7 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 	// opens it again, as POST /reopen does
 	reopening := body.Has("status") && closedStatus(t.Status.String) && !closedStatus(status.Str())
 	if reopening {
-		if reopening, err = reopenTicket(r.Context(), h.db, t.id(), status.Str(), h.slaDue(t.Priority.String)); err != nil {
+		if reopening, err = reopenTicket(r.Context(), h.db, t.id(), status.Str(), h.slaDue(t.Priority.String), httpx.ISOTime(h.now())); err != nil {
 			h.serverError(w, r, "Update error", err)
 			return
 		}
@@ -652,7 +652,7 @@ func (h *handlers) reopen(w http.ResponseWriter, r *http.Request) {
 	}
 	reopened := false
 	if closedStatus(t.Status.String) {
-		if reopened, err = reopenTicket(r.Context(), h.db, t.id(), "open", h.slaDue(t.Priority.String)); err != nil {
+		if reopened, err = reopenTicket(r.Context(), h.db, t.id(), "open", h.slaDue(t.Priority.String), httpx.ISOTime(h.now())); err != nil {
 			h.serverError(w, r, "Reopen error", err)
 			return
 		}
