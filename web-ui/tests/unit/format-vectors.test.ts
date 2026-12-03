@@ -3,9 +3,12 @@
  * format.ts against neodesk-server/humanize/testdata/intl-vectors.json,
  * the vectors the Go package humanize is tested with (every Formats
  * locale, its aliases, and every formatter, on each clock and in several
- * zones). Intl's data changes between ICU releases, so the vectors only
- * hold for the CLDR release they were written with; on another one the
- * test says so and skips.
+ * zones). Intl's data changes between ICU releases, even between patch
+ * releases (ICU 78.2 writes Korean AM/PM and Swiss French grouping unlike
+ * 78.3), so the vectors hold only for the ICU release they were written
+ * with. Elsewhere the test skips with a note on a developer's machine and
+ * fails in CI (CI is set), so a Node update in CI can't silence it: CI's
+ * Node version (.github/workflows/ci.yml) goes with the vectors' ICU.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,11 +41,10 @@ interface Vector {
 
 const file = path.resolve(__dirname, '../../../neodesk-server/humanize/testdata/intl-vectors.json');
 const { meta, vectors } = JSON.parse(fs.readFileSync(file, 'utf8')) as {
-	meta: { cldr: string };
+	meta: { icu: string };
 	vectors: Vector[];
 };
-const major = (v: string | undefined) => (v ?? '').split('.')[0];
-const sameData = major(process.versions.cldr) === major(meta.cldr);
+const sameData = process.versions.icu === meta.icu;
 
 /** The module's function for each formatter of the vectors */
 const formatters: Record<string, (a: unknown[]) => string> = {
@@ -69,7 +71,7 @@ const formatters: Record<string, (a: unknown[]) => string> = {
 
 afterAll(() => setFormatPrefs({ formats: 'auto', clock: 'auto', timeZone: '' }));
 
-describe.skipIf(!sameData)(`intl-vectors.json (CLDR ${meta.cldr})`, () => {
+describe.skipIf(!sameData)(`intl-vectors.json (ICU ${meta.icu})`, () => {
 	// The long date is for mails and PDF heads only; the console has none
 	const kinds = [...new Set(vectors.map((v) => v.f))].filter((f) => f !== 'longDate');
 
@@ -92,8 +94,10 @@ describe.skipIf(!sameData)(`intl-vectors.json (CLDR ${meta.cldr})`, () => {
 	});
 });
 
-test.runIf(!sameData)('the vectors are for another CLDR release', () => {
-	console.warn(
-		`intl-vectors.json is from CLDR ${meta.cldr}, this Node has ${process.versions.cldr}: not compared`
-	);
+test.runIf(!sameData)('the vectors are for another ICU release', () => {
+	const note = `intl-vectors.json is from ICU ${meta.icu}, this Node (${process.version}) has ICU ${process.versions.icu}`;
+	// In CI that is an error: the Node of .github/workflows/ci.yml must carry the vectors' ICU
+	if (process.env.CI)
+		expect.fail(`${note}. Set CI's Node to one with ICU ${meta.icu}, or write the vectors anew.`);
+	console.warn(`${note}: not compared`);
 });
