@@ -84,6 +84,13 @@ func TestFullBackupHoldsEveryPart(t *testing.T) {
 		if !strings.Contains(readme, "Created:          2026-11-10T08:09:10.123Z\n") || !strings.Contains(readme, "Database engine:  "+dialect+"\n") {
 			t.Errorf("README:\n%s", readme)
 		}
+		// #740: the key files a backup leaves out are named, with what is
+		// lost without them
+		for _, key := range []string{".device_vault_key        -> <keysPath>/.device_vault_key", ".integrations_key        -> <keysPath>/.integrations_key", "integrations' secrets"} {
+			if !strings.Contains(readme, key) {
+				t.Errorf("README names no %q:\n%s", key, readme)
+			}
+		}
 	})
 }
 
