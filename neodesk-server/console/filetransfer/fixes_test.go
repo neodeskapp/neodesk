@@ -56,7 +56,7 @@ type rewrite struct {
 }
 
 // globalRewrites are the fixes that change every step alike.
-var globalRewrites = []func() rewrite{leftoversGoAtBoot, noTempPath, decimalSizeLimit, apiTimes}
+var globalRewrites = []func() rewrite{leftoversGoAtBoot, noTempPath, decimalSizeLimit, apiTimes, unitNames}
 
 // recordTime is a time of a record in Node's answers, Unix milliseconds.
 var recordTime = regexp.MustCompile(`"(createdAt|updatedAt)":(\d+)`)
@@ -79,6 +79,27 @@ func apiTimes() rewrite {
 			want.out, changed = &out, true
 		}
 		if all := to(want.all); all != want.all {
+			want.all, changed = all, true
+		}
+		return changed
+	}}
+}
+
+// nodeUnitNames are the members Node named without their unit, and their
+// names now (the formats standard).
+var nodeUnitNames = strings.NewReplacer(`"size":`, `"sizeBytes":`, `"bytesTransferred":`, `"transferredBytes":`)
+
+// unitNames: a record's size is sizeBytes and what it moved
+// transferredBytes, where Node wrote size and bytesTransferred.
+func unitNames() rewrite {
+	return rewrite{bug: "formats", change: func(_ vectorStep, want *answer) bool {
+		changed := false
+		if want.out != nil {
+			if out := nodeUnitNames.Replace(*want.out); out != *want.out {
+				want.out, changed = &out, true
+			}
+		}
+		if all := nodeUnitNames.Replace(want.all); all != want.all {
 			want.all, changed = all, true
 		}
 		return changed

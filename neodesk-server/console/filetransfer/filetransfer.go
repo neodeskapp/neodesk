@@ -193,8 +193,8 @@ type Transfer struct {
 }
 
 // MarshalJSON writes the record with the keys the routes send: id,
-// direction, deviceId, filename, size, mimeType, status,
-// bytesTransferred, totalChunks, chunksReceived, createdBy, createdAt,
+// direction, deviceId, filename, sizeBytes, mimeType, status,
+// transferredBytes, totalChunks, chunksReceived, createdBy, createdAt,
 // updatedAt. The path of the file on the server is not among them.
 func (t *Transfer) MarshalJSON() ([]byte, error) {
 	o := goapi.NewObject("id", t.ID, "direction", t.Direction)
@@ -202,10 +202,10 @@ func (t *Transfer) MarshalJSON() ([]byte, error) {
 		o.Set("deviceId", t.DeviceID)
 	}
 	o.Set("filename", t.Filename)
-	o.Set("size", t.Size)
+	o.Set("sizeBytes", t.Size)
 	o.Set("mimeType", t.MimeType)
 	o.Set("status", t.Status)
-	o.Set("bytesTransferred", float64(t.BytesTransferred))
+	o.Set("transferredBytes", float64(t.BytesTransferred))
 	o.Set("totalChunks", t.TotalChunks)
 	o.Set("chunksReceived", float64(t.ChunksReceived))
 	o.Set("createdBy", t.CreatedBy)
@@ -230,13 +230,13 @@ type Progress struct {
 	Direction any
 }
 
-// MarshalJSON writes {transferId, status, bytesTransferred, totalBytes,
+// MarshalJSON writes {transferId, status, transferredBytes, totalBytes,
 // chunksReceived, totalChunks, percent, filename, direction}.
 func (p *Progress) MarshalJSON() ([]byte, error) {
 	return marshal(goapi.NewObject(
 		"transferId", p.TransferID,
 		"status", p.Status,
-		"bytesTransferred", float64(p.BytesTransferred),
+		"transferredBytes", float64(p.BytesTransferred),
 		"totalBytes", p.TotalBytes,
 		"chunksReceived", float64(p.ChunksReceived),
 		"totalChunks", p.TotalChunks,
@@ -586,7 +586,7 @@ func (p *ChunkProgress) fields() []any {
 		"transferId", p.TransferID,
 		"chunksReceived", float64(p.ChunksReceived),
 		"totalChunks", p.TotalChunks,
-		"bytesTransferred", float64(p.BytesTransferred),
+		"transferredBytes", float64(p.BytesTransferred),
 		"totalBytes", p.TotalBytes,
 		"percent", p.Percent,
 		"status", p.Status,
@@ -594,7 +594,7 @@ func (p *ChunkProgress) fields() []any {
 }
 
 // MarshalJSON writes {transferId, chunksReceived, totalChunks,
-// bytesTransferred, totalBytes, percent, status}.
+// transferredBytes, totalBytes, percent, status}.
 func (p *ChunkProgress) MarshalJSON() ([]byte, error) {
 	return marshal(goapi.NewObject(p.fields()...))
 }

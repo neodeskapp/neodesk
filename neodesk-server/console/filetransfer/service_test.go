@@ -197,7 +197,7 @@ func TestMarshalledShapes(t *testing.T) {
 	s, _ := newService(t)
 	record, _ := s.CreateTransfer(Params{Filename: "a.txt", DeviceID: Undefined, Size: "12"})
 	raw, _ := json.Marshal(record)
-	if strings.Contains(string(raw), "deviceId") || !strings.HasPrefix(string(raw), `{"id":"`+record.ID+`","direction":"download","filename":"a.txt","size":"12"`) {
+	if strings.Contains(string(raw), "deviceId") || !strings.HasPrefix(string(raw), `{"id":"`+record.ID+`","direction":"download","filename":"a.txt","sizeBytes":"12"`) {
 		t.Errorf("record: %s", raw)
 	}
 	// The record names no path on the server (BUGS FT6)
@@ -205,7 +205,7 @@ func TestMarshalledShapes(t *testing.T) {
 		t.Errorf("record with the path of its file: %s", raw)
 	}
 	progress, _ := json.Marshal(s.GetProgress(record.ID))
-	want := `{"transferId":"` + record.ID + `","status":"pending","bytesTransferred":0,"totalBytes":"12","chunksReceived":0,"totalChunks":1,"percent":0,"filename":"a.txt","direction":"download"}`
+	want := `{"transferId":"` + record.ID + `","status":"pending","transferredBytes":0,"totalBytes":"12","chunksReceived":0,"totalChunks":1,"percent":0,"filename":"a.txt","direction":"download"}`
 	if string(progress) != want {
 		t.Errorf("progress:\n  %s\nwant:\n  %s", progress, want)
 	}
@@ -444,7 +444,7 @@ func TestAMessageReachesOnlyTheDevicesOwnTransfers(t *testing.T) {
 	if record := s.GetTransfer(id); record.Status != StatusPending || record.BytesTransferred != 0 {
 		t.Errorf("the transfer after the other device: %s, %d bytes", record.Status, record.BytesTransferred)
 	}
-	if got := answer("dev-B", goapi.NewObject("action", "chunk", "transfer_id", id, "chunk_index", float64(0), "data", "QUJDRA==")); !strings.Contains(got, `"bytesTransferred":4`) {
+	if got := answer("dev-B", goapi.NewObject("action", "chunk", "transfer_id", id, "chunk_index", float64(0), "data", "QUJDRA==")); !strings.Contains(got, `"transferredBytes":4`) {
 		t.Errorf("the device's own chunk: %s", got)
 	}
 	if got := answer("dev-B", goapi.NewObject("action", "cancel", "transfer_id", id)); got != `{"action":"cancel_ack","transfer_id":"`+id+`"}` {

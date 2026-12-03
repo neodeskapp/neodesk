@@ -164,6 +164,11 @@ func TestVectors(t *testing.T) {
 		if req.Body != nil && req.Type == "" {
 			req.Type = "application/json"
 		}
+		if req.Body != nil && strings.HasSuffix(strings.ToLower(strings.TrimSuffix(req.Path, "/")), "/transfer") {
+			// The route reads the size as sizeBytes now (the formats standard)
+			body := strings.Replace(*req.Body, `"size":`, `"sizeBytes":`, 1)
+			req.Body = &body
+		}
 		// A condition on the file's tag uses the tag this run gave the file
 		if tag, ok := req.Headers["If-None-Match"]; ok && strings.HasPrefix(tag, "W/") {
 			headers := map[string]string{}
@@ -251,6 +256,9 @@ func TestVectors(t *testing.T) {
 				noPath++
 			}
 			wantText = stamps.ReplaceAllString(wantText, `"$1":0`)
+			// A record names its sizes with their unit now, where Node wrote
+			// size and bytesTransferred
+			wantText = strings.NewReplacer(`"size":`, `"sizeBytes":`, `"bytesTransferred":`, `"transferredBytes":`).Replace(wantText)
 		}
 		if gotText != wantText {
 			problems = append(problems, "body "+around(gotText, wantText)+"\n      want "+around(wantText, gotText))

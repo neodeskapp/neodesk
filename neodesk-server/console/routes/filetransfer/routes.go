@@ -161,7 +161,7 @@ func (h *handlers) start(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	size, err := filetransfer.ParseSize(bodyValue(r, "size"))
+	size, err := filetransfer.ParseSize(bodyValue(r, "sizeBytes"))
 	if err != nil {
 		fail(w, r, http.StatusBadRequest, err.Error())
 		return
