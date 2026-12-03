@@ -146,3 +146,22 @@ func TestClientSessionNumbersRefused(t *testing.T) {
 		t.Errorf("a maximum below the duration without renewal: %d %s", res.Status, res.Body)
 	}
 }
+
+// TestLDAPRefusesTheOldTimeoutName: the console refuses settings that send
+// the connection timeout as conn_timeout_sec with a message that names
+// conn_timeout_seconds, before they reach the server.
+func TestLDAPRefusesTheOldTimeoutName(t *testing.T) {
+	s := newSite(t, nil, nil, nil)
+	admin := s.As("admin")
+	s.API.On("PUT /api/auth/ldap/config", http.StatusOK, `{"status":"ok"}`)
+	s.API.On("POST /api/auth/ldap/test", http.StatusOK, `{"success":true,"message":"Connection successful"}`)
+	body := `{"enabled":true,"host":"ldap.example.org","base_dn":"dc=example,dc=org","conn_timeout_sec":5}`
+	for _, c := range []struct{ method, path string }{{"PUT", "/api/settings/ldap"}, {"POST", "/api/settings/ldap/test"}} {
+		if res := admin.Do(c.method, c.path, body); res.Status != 400 || !strings.Contains(res.Body, "conn_timeout_seconds") {
+			t.Errorf("%s %s: %d %s, want 400 naming conn_timeout_seconds", c.method, c.path, res.Status, res.Body)
+		}
+	}
+	if calls := s.API.Calls(); len(calls) != 0 {
+		t.Errorf("the server was asked: %v", calls)
+	}
+}

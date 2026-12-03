@@ -30,6 +30,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/maintenance"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 type handlers struct {
@@ -261,6 +262,10 @@ type body struct {
 // itself: a member of the wrong type is named ("minutes" for 1.5), anything
 // else is no JSON object.
 func bind(w http.ResponseWriter, r *http.Request, b *body) bool {
+	if refused := renamed.Refusal(renamed.MaintenanceWindow, kit.Body(r).Has); refused != "" {
+		kit.FailCode(w, r, http.StatusBadRequest, refused, "maintenance_body")
+		return false
+	}
 	err := kit.Bind(r, b)
 	if err == nil {
 		return true

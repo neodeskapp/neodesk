@@ -165,8 +165,9 @@ func TestVectors(t *testing.T) {
 			req.Type = "application/json"
 		}
 		if req.Body != nil && strings.HasSuffix(strings.ToLower(strings.TrimSuffix(req.Path, "/")), "/transfer") {
-			// The route reads the size as sizeBytes now (the formats standard)
-			body := strings.Replace(*req.Body, `"size":`, `"sizeBytes":`, 1)
+			// The route reads the size as sizeBytes now and refuses size
+			// (the formats standard): every size of the body, JSON or form
+			body := formSize.ReplaceAllString(strings.ReplaceAll(*req.Body, `"size":`, `"sizeBytes":`), "${1}sizeBytes=")
 			req.Body = &body
 		}
 		// A condition on the file's tag uses the tag this run gave the file
@@ -568,3 +569,6 @@ func negativeSize(v *vector) bool {
 	v.Body = base64.StdEncoding.EncodeToString([]byte(`{"error":"Invalid file size: ` + strconv.FormatFloat(size, 'f', -1, 64) + `"}`))
 	return true
 }
+
+// formSize is the size member of a form body.
+var formSize = regexp.MustCompile(`(^|&)size=`)

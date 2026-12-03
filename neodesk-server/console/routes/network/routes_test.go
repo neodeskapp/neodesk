@@ -1059,3 +1059,20 @@ func toolBody(path string, body *string) *string {
 	}
 	return body
 }
+
+// TestToolsRefuseTheOldTimeoutName: a tool that sends its timeout as
+// timeout is refused with a message that names timeout_ms, before anything
+// leaves the server, instead of running with the default.
+func TestToolsRefuseTheOldTimeoutName(t *testing.T) {
+	w := newWorld(t, storetest.Migrated(t), names{})
+	for _, c := range []struct{ path, body string }{
+		{"/api/network/ping", `{"host":"10.1.2.3","timeout":500}`},
+		{"/api/network/tcp", `{"host":"10.1.2.3","port":80,"timeout":500}`},
+		{"/api/network/http", `{"url":"http://10.1.2.3/","timeout":500}`},
+	} {
+		w.pinged = nil
+		if rec := w.do("olga", "POST", c.path, &c.body, ""); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "timeout_ms") || len(w.pinged) != 0 {
+			t.Errorf("%s %s: %d %s, ping got %q; want 400 naming timeout_ms", c.path, c.body, rec.Code, rec.Body.String(), w.pinged)
+		}
+	}
+}

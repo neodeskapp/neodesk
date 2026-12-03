@@ -4,12 +4,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"net/http"
 	"regexp"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
@@ -460,6 +462,8 @@ func (s *Server) fleetTaskFrom(w http.ResponseWriter, r *http.Request, body flee
 
 	problem := ""
 	switch {
+	case renamed.Refusal(renamed.FleetTask, body.has) != "":
+		problem = renamed.Refusal(renamed.FleetTask, body.has)
 	case task.Name == "":
 		problem = "Enter a name"
 	case len(task.Name) > 120:

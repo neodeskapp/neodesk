@@ -14,6 +14,7 @@ import (
 	fieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/sitedata"
+	renamedfields "github.com/neodeskapp/neodesk/neodesk-server/renamed"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
@@ -402,6 +403,10 @@ func viaAPI(w http.ResponseWriter, r *http.Request, result *goapi.Object) {
 // tz_offset the offset of the server's time zone from UTC is sent, as
 // Date.getTimezoneOffset gives it.
 func (h *handlers) availability(w http.ResponseWriter, r *http.Request) {
+	if refused := renamedfields.InQuery(renamedfields.Availability, r.URL.Query()); refused != "" {
+		kit.Fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	if _, ok := h.found(w, r, "Get device availability error:"); !ok {
 		return
 	}

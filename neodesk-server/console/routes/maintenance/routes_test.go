@@ -436,3 +436,18 @@ func TestRefusalsNameWhatIsWrong(t *testing.T) {
 		}
 	})
 }
+
+// TestWindowRefusesTheOldMinuteNames: a window that sends its length or
+// grace time as duration_min or grace_min is refused with a message that
+// names the new member, instead of getting the defaults.
+func TestWindowRefusesTheOldMinuteNames(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		for old, now := range map[string]string{"duration_min": "duration_minutes", "grace_min": "grace_minutes"} {
+			body := `{"name":"Old","scope":"D1","schedule":"weekly","days":["sat"],"start_time":"22:00","duration_minutes":60,"` + old + `":30}`
+			if got := send(w, "admin", "POST", "/api/maintenance/windows", body); got.Status != 400 || !strings.Contains(got.Body, now) {
+				t.Errorf("%s: %d %s, want 400 naming %s", old, got.Status, got.Body, now)
+			}
+		}
+	})
+}

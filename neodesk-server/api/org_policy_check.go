@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // The settings of an organization's policy groups, as the Policies page
@@ -166,6 +168,11 @@ func checkOrgPolicy(category string, body any) string {
 	for _, key := range keys {
 		rule, known := rules[key]
 		if !known {
+			if category == "connection" {
+				if refused := renamed.Refusal(renamed.ConnectionPolicy, func(name string) bool { return name == key }); refused != "" {
+					return refused
+				}
+			}
 			return key + " is not a setting of the " + category + " policy"
 		}
 		if problem := rule(group[key]); problem != "" {

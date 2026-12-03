@@ -120,3 +120,14 @@ func TestPolicyFieldsAreTheCheckedSettings(t *testing.T) {
 		t.Error("the list handed out is shared")
 	}
 }
+
+// TestConnectionPolicyNamesTheRenamedSettings: a connection policy that
+// sends the session length or idle lock under the old names is refused
+// with a message that names the new setting.
+func TestConnectionPolicyNamesTheRenamedSettings(t *testing.T) {
+	for old, now := range map[string]string{"max_session_duration": "max_session_duration_minutes", "idle_lock_timeout": "idle_lock_timeout_minutes"} {
+		if problem := checkOrgPolicy("connection", map[string]any{old: float64(30)}); !strings.Contains(problem, now) {
+			t.Errorf("%s: %q, want it to name %s", old, problem, now)
+		}
+	}
+}

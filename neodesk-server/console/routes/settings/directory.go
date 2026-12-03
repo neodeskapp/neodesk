@@ -12,6 +12,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // The directory (LDAP) and single sign-on (OIDC) settings live in the
@@ -106,6 +107,18 @@ func decodeSettings(body any, into any) bool {
 	return err == nil && json.Unmarshal(raw, into) == nil
 }
 
+// refuseRenamedLDAP refuses a body that sends a member of the LDAP
+// settings under its old name (the formats standard), with a message that
+// names the new one; true when it did.
+func refuseRenamedLDAP(w http.ResponseWriter, r *http.Request) bool {
+	refused := renamed.Refusal(renamed.LDAP, kit.Body(r).Has)
+	if refused == "" {
+		return false
+	}
+	kit.Fail(w, r, http.StatusBadRequest, refused)
+	return true
+}
+
 // checkLDAP refuses LDAP settings a sign-in or the connection test can't
 // use, before they reach the server. Switched off, a save is not checked.
 func checkLDAP(body any, forTest bool) *auth.SettingError {
@@ -183,6 +196,9 @@ func withStored(stored *goapi.Object, body any) any {
 // saveLDAP answers PUT /api/settings/ldap with any of the settings; the
 // others stay as they are. A body with none of them is refused.
 func (g *general) saveLDAP(w http.ResponseWriter, r *http.Request) {
+	if refuseRenamedLDAP(w, r) {
+		return
+	}
 	if refuseNothingToSave(w, r, jsreq.Body(r), ldapFields...) {
 		return
 	}
@@ -197,6 +213,9 @@ func (g *general) saveLDAP(w http.ResponseWriter, r *http.Request) {
 // testLDAP answers POST /api/settings/ldap/test: the server tries to
 // connect with the settings of the body.
 func (g *general) testLDAP(w http.ResponseWriter, r *http.Request) {
+	if refuseRenamedLDAP(w, r) {
+		return
+	}
 	if err := checkLDAP(jsreq.Body(r), true); err != nil {
 		kit.JSON(w, r, http.StatusOK, settingRefusal(r, err))
 		return

@@ -11,6 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/netmonitor"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // checkTarget answers POST /targets/{id}/check: it runs the target's
@@ -145,6 +146,9 @@ func historyBound(db *store.DB, rawQuery, name string, isEnd bool) (*netmonitor.
 // when it is no number or 0. problem is the refusal of a number below 1 or
 // above netmonitor.MaxTimeoutMs, "" for a timeout the tools take.
 func toolTimeout(body middleware.JSONObject) (timeout netmonitor.Number, problem string) {
+	if refused := renamed.Refusal(renamed.NetworkTool, body.Has); refused != "" {
+		return 0, refused
+	}
 	timeout = parseInt(body.Get("timeout_ms"))
 	switch {
 	case timeout.Truthy() && timeout < 1:

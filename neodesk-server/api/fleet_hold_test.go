@@ -104,3 +104,16 @@ func TestEveryRunOfAHoldingTaskHoldsItsDevices(t *testing.T) {
 		t.Errorf("a grace time over a day: %d %v", status, out)
 	}
 }
+
+// TestFleetTaskRefusesRenamedFields: a task that sends its time limit or
+// its grace time under the old names is refused with a message that names
+// the new one, instead of getting the defaults.
+func TestFleetTaskRefusesRenamedFields(t *testing.T) {
+	srv, _ := fleetServer(t)
+	for old, now := range map[string]string{"timeout": "timeout_seconds", "hold_grace_min": "hold_grace_minutes"} {
+		status, out := createTask(t, srv, map[string]any{"name": "Old names", "type": "restart", "targets": "PEERAAA1", "hold_alerts": true, old: 30})
+		if msg, _ := out["error"].(string); status != http.StatusBadRequest || !strings.Contains(msg, now) {
+			t.Errorf("%s: %d %v, want 400 naming %s", old, status, out, now)
+		}
+	}
+}

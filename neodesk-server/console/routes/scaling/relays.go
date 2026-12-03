@@ -8,6 +8,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 var (
@@ -24,6 +25,9 @@ const (
 // validateRelay returns what is wrong with the body of a relay, "" when
 // it can be stored.
 func validateRelay(body middleware.JSONObject) string {
+	if refused := renamed.Refusal(renamed.ScalingRelay, body.Has); refused != "" {
+		return refused
+	}
 	name := text(body.Get("name"), "")
 	address := text(body.Get("address"), "")
 	if n := utf16Len(name); n < 1 || n > 80 {

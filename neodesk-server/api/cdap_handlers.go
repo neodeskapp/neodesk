@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"regexp"
@@ -16,6 +17,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/cdap"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // commandCounter generates unique command IDs for CDAP commands.
@@ -407,7 +409,16 @@ func (s *Server) handleCDAPDelegateCreate(w http.ResponseWriter, r *http.Request
 		Duration  int      `json:"duration_seconds"` // max 86400 (24h)
 		Reason    string   `json:"reason"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	raw, err := io.ReadAll(r.Body)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
+		return
+	}
+	if refused := renamed.InJSON(renamed.CDAPDelegation, raw); refused != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": refused})
+		return
+	}
+	if err := json.Unmarshal(raw, &body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
 		return
 	}

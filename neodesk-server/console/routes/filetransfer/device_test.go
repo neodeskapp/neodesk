@@ -310,3 +310,16 @@ func TestAStartBeyondTheCapIsTooManyRequests(t *testing.T) {
 		}
 	})
 }
+
+// TestAStartRefusesTheOldSizeName: a start that sends the size as size is
+// refused with a message that names sizeBytes, instead of a size of 0.
+func TestAStartRefusesTheOldSizeName(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := deviceWorld(t, db)
+		got := w.Do(replay.Request{Role: "operator", Method: "POST", Path: "/api/files/transfer",
+			Body: replay.Text(`{"direction":"download","device_id":"device-a","filename":"log.txt","size":11}`)})
+		if got.Status != 400 || !strings.Contains(got.Body, "sizeBytes") {
+			t.Errorf("a start with size: %d %s, want 400 naming sizeBytes", got.Status, got.Body)
+		}
+	})
+}

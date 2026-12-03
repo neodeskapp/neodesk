@@ -66,3 +66,17 @@ func TestDirectorySettingsThatCannotWorkAreRefused(t *testing.T) {
 		t.Errorf("test with a broken filter: %d %s", status, body)
 	}
 }
+
+// TestLDAPRefusesTheOldTimeoutName: settings that send the connection
+// timeout as conn_timeout_sec are refused, saved or tested, with a message
+// that names conn_timeout_seconds, instead of getting the default.
+func TestLDAPRefusesTheOldTimeoutName(t *testing.T) {
+	srv, _ := newInternalServer(t, nil)
+	srv.InitLDAP()
+	body := `{"enabled":true,"host":"ldap.invalid","base_dn":"dc=corp,dc=example","conn_timeout_sec":5}`
+	for _, c := range []struct{ method, path string }{{http.MethodPut, "/api/auth/ldap/config"}, {http.MethodPost, "/api/auth/ldap/test"}} {
+		if status, out := asConsole(t, srv, c.method, c.path, body); status != http.StatusBadRequest || !strings.Contains(out, "conn_timeout_seconds") {
+			t.Errorf("%s %s: %d %s, want 400 naming conn_timeout_seconds", c.method, c.path, status, out)
+		}
+	}
+}

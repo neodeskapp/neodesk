@@ -33,6 +33,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/devicemount"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 var (
@@ -172,6 +173,10 @@ type ruleCreated struct {
 // type date_field_within also takes condition_field (datefield.go).
 func (h *handlers) createRule(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
+	if refused := renamed.Refusal(renamed.AlertRule, body.Has); refused != "" {
+		fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	get := func(key string) jsbind.Value { return jsbind.Of(body.Get(key)) }
 	name := get("name")
 	if !name.IsString() || jsbind.Trim(name.Str()) == "" {
@@ -307,6 +312,10 @@ func (h *handlers) updateRule(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	body := kit.Body(r)
+	if refused := renamed.Refusal(renamed.AlertRule, body.Has); refused != "" {
+		fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
 	var changes []change
 	if body.Has("name") {
 		name := jsbind.Of(body.Get("name"))

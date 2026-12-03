@@ -250,6 +250,8 @@ func TestRelayValidation(t *testing.T) {
 			{`{"name":"x","address":"a:1","max_sessions":100001}`, "max_sessions out of range"},
 			{`{"name":"x","address":"a:1","max_bandwidth_bps":500000}`, "max_bandwidth_bps out of range"},
 			{`{"name":"x","address":"a:1","max_bandwidth_bps":"1000001000000"}`, "max_bandwidth_bps out of range"},
+			// the old name is refused, not dropped for the default
+			{`{"name":"x","address":"a:1","max_bandwidth_mbps":500}`, "max_bandwidth_mbps is now named max_bandwidth_bps (bits per second, not megabits); send max_bandwidth_bps"},
 		}
 		for _, c := range cases {
 			for _, target := range []struct{ method, path string }{{"POST", relays}, {"PUT", relays + "/r-1"}} {

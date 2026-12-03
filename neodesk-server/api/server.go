@@ -21,6 +21,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
@@ -2159,8 +2160,12 @@ func (s *Server) handlePeerStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 // handlePeerAvailability returns server-observed status transitions for one local day.
-// GET /api/peers/{id}/availability?day=YYYY-MM-DD&tz_offset=<js getTimezoneOffset()>
+// GET /api/peers/{id}/availability?day=YYYY-MM-DD&tz_offset_minutes=<js getTimezoneOffset()>
 func (s *Server) handlePeerAvailability(w http.ResponseWriter, r *http.Request) {
+	if refused := renamed.InQuery(renamed.Availability, r.URL.Query()); refused != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": refused})
+		return
+	}
 	id := r.PathValue("id")
 	if id == "" || !peerIDRegexp.MatchString(id) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid peer ID"})

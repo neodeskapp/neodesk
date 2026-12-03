@@ -5,12 +5,14 @@ package api
 import (
 	"encoding/json"
 	"errors"
+	"io"
 	"log"
 	"net/http"
 	"strconv"
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // ldapConfigKeys are the server_config keys used to store LDAP settings.
@@ -241,7 +243,16 @@ func (s *Server) handleGetLDAPConfig(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleSaveLDAPConfig(w http.ResponseWriter, r *http.Request) {
 	current := s.loadLDAPConfigFromDB()
 	cfg := *current
-	if err := json.NewDecoder(r.Body).Decode(&cfg); err != nil {
+	raw, err := io.ReadAll(r.Body)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON"})
+		return
+	}
+	if refused := renamed.InJSON(renamed.LDAP, raw); refused != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": refused})
+		return
+	}
+	if err := json.Unmarshal(raw, &cfg); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON"})
 		return
 	}
@@ -369,7 +380,16 @@ func (s *Server) handleLDAPVerifyCredentials(w http.ResponseWriter, r *http.Requ
 // POST /api/auth/ldap/test
 func (s *Server) handleTestLDAPConnection(w http.ResponseWriter, r *http.Request) {
 	var cfg auth.LDAPConfig
-	if err := json.NewDecoder(r.Body).Decode(&cfg); err != nil {
+	raw, err := io.ReadAll(r.Body)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON"})
+		return
+	}
+	if refused := renamed.InJSON(renamed.LDAP, raw); refused != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": refused})
+		return
+	}
+	if err := json.Unmarshal(raw, &cfg); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON"})
 		return
 	}
