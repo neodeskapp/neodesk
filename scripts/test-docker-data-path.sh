@@ -166,7 +166,9 @@ echo "== the update with this release's manager, from its release"
 # The manager as install.sh leaves it in the install folder, with
 # RELEASE_BASE_URL naming a stand-in for the release on GitHub: the
 # compose file comes from the release, checked against its SHA256SUMS,
-# and the manager replaces itself with the release's
+# and the manager replaces itself with the release's. The stand-in is not
+# signed with the release key, so the update runs with --skip-verify
+# (test-docker-installer.sh checks the signature)
 REL="$WORK/release"
 mkdir -p "$REL"
 { cat "$SCRIPT_ROOT/install/docker-compose.quick.single.yml"; printf "# the release's copy\n"; } > "$REL/docker-compose.quick.single.yml"
@@ -177,7 +179,7 @@ RELEASE_SERVER=$!
 trap 'kill "$RELEASE_SERVER" 2>/dev/null || true; cleanup' EXIT
 for _ in $(seq 1 50); do curl -fs -o /dev/null http://127.0.0.1:8444/SHA256SUMS && break; sleep 0.2; done
 install -m 0755 "$SCRIPT_ROOT/install/neodesk-docker.sh" "$DIR/neodesk-docker.sh"
-RELEASE_BASE_URL=http://127.0.0.1:8444 bash "$DIR/neodesk-docker.sh" update --dir "$DIR" --tag local --no-pull --yes \
+RELEASE_BASE_URL=http://127.0.0.1:8444 bash "$DIR/neodesk-docker.sh" update --dir "$DIR" --tag local --no-pull --yes --skip-verify \
     > "$WORK/update.log" 2>&1 || fail "the update failed: $(tail -n 40 "$WORK/update.log")"
 grep -q "^# the release's copy$" "$DIR/docker-compose.yml" || fail "the compose file is not the release's"
 cmp -s "$DIR/neodesk-docker.sh" "$REL/neodesk-docker.sh" || fail "the manager did not update itself from the release"

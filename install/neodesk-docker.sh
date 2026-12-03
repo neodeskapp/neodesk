@@ -38,6 +38,12 @@ NEODESK_IMAGE_TAG_SET="${NEODESK_IMAGE_TAG:-}"
 # from. RELEASE_BASE_URL names a release folder instead; NEODESK_BRANCH or
 # NEODESK_RAW_BASE take a branch's files (for development).
 NEODESK_REPO="${NEODESK_REPO:-neodeskapp/neodesk}"
+# The release key (DECISIONS A152): the public half of the ed25519 key
+# that signs each release's SHA256SUMS (SHA256SUMS.sig) and manifest; the
+# same key as in neodesk.sh and install.sh.
+RELEASE_PUBLIC_KEY_PEM='-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAiwissiXvSjeFFsG8SdKEZq11uAtRLWCrD7Ky1vfY2n4=
+-----END PUBLIC KEY-----'
 NEODESK_RAW_BASE="${NEODESK_RAW_BASE:-${NEODESK_BRANCH:+https://raw.githubusercontent.com/${NEODESK_REPO}/${NEODESK_BRANCH}/install}}"
 RELAY_SERVERS_SET="${RELAY_SERVERS:-}"
 RELAY_MODE="${RELAY_MODE:-auto}"
@@ -68,6 +74,9 @@ ASSUME_YES=false
 PURGE=false
 NO_PULL=false
 BUILD_LOCAL=false
+# --skip-verify: release files are checked against SHA256SUMS only, not
+# against its signature
+SKIP_VERIFY=false
 INSTALL_DOCKER=true
 ADOPT=false
 RESET_USER="admin"
@@ -268,6 +277,8 @@ Options:
   --no-pull              Use the image that is on this machine (air-gapped,
                          docker load)
   --build                Build the image from this checkout instead of pulling
+  --skip-verify          Take release files whose SHA256SUMS is not signed
+                         with the release key (their SHA-256 is still checked)
   --no-install-docker    Stop with an error when Docker is missing instead of
                          installing it
   --help                 This text
@@ -288,8 +299,10 @@ Files: <folder>/docker-compose.yml (replaced on update; put your own changes
 into docker-compose.override.yml next to it), <folder>/.env (the settings,
 every KEY=value reaches the server), <folder>/backups.
 The compose file and this script come from the release the image tag names
-(the newest for latest), checked against the release's SHA256SUMS; an
-update replaces <folder>/neodesk-docker.sh with the release's.
+(the newest for latest), checked against the release's SHA256SUMS and
+its signature (SHA256SUMS.sig, the release key); an update replaces
+<folder>/neodesk-docker.sh with the release's. --skip-verify takes a
+release signed with another key (its SHA-256 is still checked).
 RELEASE_BASE_URL names another release folder.
 HTTPS for the console: --domain and --email (Traefik with Let's Encrypt), a
 reverse proxy of your own with TLS in front (TRUST_PROXY=1 in .env), or
@@ -337,6 +350,7 @@ parse_args() {
             --adopt) ADOPT=true ;;
             --no-pull) NO_PULL=true ;;
             --build) BUILD_LOCAL=true ;;
+            --skip-verify) SKIP_VERIFY=true ;;
             --no-install-docker|--skip-docker-install) INSTALL_DOCKER=false ;;
             --rescue) COMMAND="rescue" ;;
             --diagnose|--diagnostics) COMMAND="diagnose" ;;
@@ -671,20 +685,68 @@ tag_has_root_layout() {
     return 1
 }
 
+# verify_sums_signature SUMS SIG: SIG is the release key's signature
+# (RELEASE_PUBLIC_KEY_PEM) of the release's list SUMS, as neodesk.sh
+# checks it. Returns 0 when it verifies, 1 when it does not or there is
+# none, 2 when this machine cannot check an ed25519 signature (no
+# OpenSSL 3).
+verify_sums_signature() {
+    local sums="$1" sig="$2" work rc=0
+    [ -s "$sig" ] || return 1
+    command -v openssl >/dev/null 2>&1 || return 2
+    openssl pkeyutl -help 2>&1 | grep -q -- '-rawin' || return 2
+    work=$(mktemp -d) || return 1
+    printf '%s\n' "$RELEASE_PUBLIC_KEY_PEM" > "$work/key.pem"
+    { printf 'neodesk-release-files-v1\n'; cat "$sums"; } > "$work/payload"
+    if ! tr -d '[:space:]' < "$sig" | base64 -d > "$work/sig" 2>/dev/null \
+        || ! openssl pkeyutl -verify -pubin -inkey "$work/key.pem" -rawin -in "$work/payload" -sigfile "$work/sig" >/dev/null 2>&1; then
+        rc=1
+    fi
+    rm -rf -- "${work:?}"
+    return "$rc"
+}
+
 # fetch_from_release NAME DEST: the release's file NAME into DEST, checked
-# against the release's SHA256SUMS. Returns 1 when the release has no
-# such file or cannot be reached, 2 when the file does not match.
+# against the release's SHA256SUMS, whose signature (SHA256SUMS.sig) must
+# verify against the release key. Returns 1 when the release has no such
+# file or cannot be reached, 2 when the file does not match, 3 when the
+# list's signature is missing or does not verify. A machine without
+# OpenSSL 3 checks the SHA-256 only, and says so.
 fetch_from_release() {
-    local name="$1" dest="$2" base sums expected
+    local name="$1" dest="$2" base work expected rc=0
     base=$(release_base) || return 1
-    sums=$(mktemp) || return 1
-    if ! curl -fsSL --connect-timeout 15 --max-time 60 -o "$sums" "$base/SHA256SUMS" 2>/dev/null; then
-        rm -f "$sums"
+    work=$(mktemp -d) || return 1
+    if ! curl -fsSL --connect-timeout 15 --max-time 60 -o "$work/SHA256SUMS" "$base/SHA256SUMS" 2>/dev/null; then
+        rm -rf -- "${work:?}"
         return 1
     fi
-    expected=$(awk -v n="$name" '$2 == n || $2 == "*" n { print tolower($1); exit }' "$sums")
-    rm -f "$sums"
-    [ -n "$expected" ] || return 1
+    expected=$(awk -v n="$name" '$2 == n || $2 == "*" n { print tolower($1); exit }' "$work/SHA256SUMS")
+    if [ -z "$expected" ]; then
+        rm -rf -- "${work:?}"
+        return 1
+    fi
+    curl -fsSL --connect-timeout 15 --max-time 60 -o "$work/SHA256SUMS.sig" "$base/SHA256SUMS.sig" 2>/dev/null \
+        || rm -f -- "$work/SHA256SUMS.sig"
+    if [ "$SKIP_VERIFY" = true ]; then
+        rc=4
+    else
+        verify_sums_signature "$work/SHA256SUMS" "$work/SHA256SUMS.sig" || rc=$?
+    fi
+    rm -rf -- "${work:?}"
+    case "$rc" in
+        0) ;;
+        4)
+            [ -n "${RELEASE_SIGNATURE_WARNED:-}" ] \
+                || warn "The signature of the release's files is not checked (--skip-verify), only their SHA-256"
+            RELEASE_SIGNATURE_WARNED=1
+            ;;
+        2)
+            [ -n "${RELEASE_SIGNATURE_WARNED:-}" ] \
+                || warn "The signature of the release's files cannot be checked here (no OpenSSL 3), only their SHA-256"
+            RELEASE_SIGNATURE_WARNED=1
+            ;;
+        *) return 3 ;;
+    esac
     curl -fsSL --connect-timeout 15 --max-time 120 -o "$dest" "$base/$name" 2>/dev/null || return 1
     if [ "$(sha_of "$dest")" != "$expected" ]; then
         rm -f "$dest"
@@ -722,6 +784,7 @@ fetch_compose_file() {
         case "$rc" in
             0) ;;
             2) die "The compose file of $from does not match the release's SHA256SUMS." "Try again later; nothing was changed." ;;
+            3) die "The SHA256SUMS of $from is not signed with the release key, so its compose file is not used." "Nothing was changed." ;;
             *) die "Could not download the compose file of $from" \
                 "Check the internet connection, or run the script from a checkout of the repository." ;;
         esac
@@ -765,6 +828,10 @@ update_manager_copy() {
         2)
             rm -f "$new"
             warn "The release's neodesk-docker.sh does not match its SHA256SUMS, so $dest stays as it is"
+            ;;
+        3)
+            rm -f "$new"
+            warn "The release's SHA256SUMS is not signed with the release key, so $dest stays as it is"
             ;;
         *) rm -f "$new" ;;
     esac

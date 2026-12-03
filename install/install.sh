@@ -20,9 +20,16 @@ NEODESK_REPO="${NEODESK_REPO:-neodeskapp/neodesk}"
 # a file that has them (a checkout's install/ folder, a downloaded
 # release); else the release of this installer's version (the default of
 # NEODESK_VERSION), or of --version, checked against the release's
-# SHA256SUMS. The branch names no release channel; that is --channel.
+# SHA256SUMS and its signature. The branch names no release channel;
+# that is --channel.
 NEODESK_BRANCH="${NEODESK_BRANCH:-}"
 SKIP_VERIFY=false
+# The release key (DECISIONS A152): the public half of the ed25519 key
+# that signs each release's SHA256SUMS (SHA256SUMS.sig); the same key as
+# in neodesk.sh and neodesk-docker.sh.
+RELEASE_PUBLIC_KEY_PEM='-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAiwissiXvSjeFFsG8SdKEZq11uAtRLWCrD7Ky1vfY2n4=
+-----END PUBLIC KEY-----'
 # The release channel of a native install: stable or dev; empty leaves it
 # to neodesk.sh (stable, or dev while there is no stable release)
 RELEASE_CHANNEL=""
@@ -214,8 +221,8 @@ Options (pass them after "bash -s --"):
   --branch BRANCH                Take the installer files of a git branch instead
                                  of the release's (development; native installs
                                  clone it)
-  --skip-verify                  Native: install a release signed with another
-                                 key (a fork's)
+  --skip-verify                  Install a release signed with another key (a
+                                 fork's); its SHA-256 sums are still checked
   --channel stable|dev           Native: release channel (default: stable)
   --relay-mode auto|local|public How to find the address clients reach this
                                  server at
@@ -468,13 +475,34 @@ release_base() {
     printf 'https://github.com/%s/releases/download/%s\n' "$NEODESK_REPO" "$tag"
 }
 
+# sums_signature_verifies SUMS SIG: SIG is the release key's signature
+# (RELEASE_PUBLIC_KEY_PEM) of the release's list SUMS. Returns 0 when it
+# verifies, 1 when it does not or there is none, 2 when this machine
+# cannot check an ed25519 signature (no OpenSSL 3).
+sums_signature_verifies() {
+    local sums="$1" sig="$2" work rc=0
+    [ -s "$sig" ] || return 1
+    command -v openssl >/dev/null 2>&1 || return 2
+    openssl pkeyutl -help 2>&1 | grep -q -- '-rawin' || return 2
+    work=$(mktemp -d) || return 1
+    printf '%s\n' "$RELEASE_PUBLIC_KEY_PEM" > "$work/key.pem"
+    { printf 'neodesk-release-files-v1\n'; cat "$sums"; } > "$work/payload"
+    if ! tr -d '[:space:]' < "$sig" | base64 -d > "$work/sig" 2>/dev/null \
+        || ! openssl pkeyutl -verify -pubin -inkey "$work/key.pem" -rawin -in "$work/payload" -sigfile "$work/sig" >/dev/null 2>&1; then
+        rc=1
+    fi
+    rm -rf -- "${work:?}"
+    return "$rc"
+}
+
 # fetch_manager NAME DEST: the manager NAME (neodesk.sh, neodesk-docker.sh)
 # as DEST, from where this installer takes its files (see NEODESK_BRANCH
-# above). A release's file is checked against the release's SHA256SUMS;
-# while this installer's own release is not out (a checkout ahead of the
+# above). A release's file is checked against the release's SHA256SUMS,
+# whose signature (SHA256SUMS.sig) must verify against the release key
+# (with --skip-verify, or without OpenSSL 3, the SHA-256 only); while this installer's own release is not out (a checkout ahead of the
 # releases), the newest release's is taken.
 fetch_manager() {
-    local name="$1" dest="$2" base sums expected newest
+    local name="$1" dest="$2" base sums expected newest rc=0
     mkdir -p "$(dirname "$dest")"
     if [ -z "${RELEASE_BASE_URL:-}" ] && [ -n "$NEODESK_RAW_BASE" ]; then
         fetch_url_to_file "${NEODESK_RAW_BASE}/$name" "$dest.tmp" 4096 1048576
@@ -496,6 +524,20 @@ fetch_manager() {
                 || { rm -f "$sums"; die "Failed to download: $base/SHA256SUMS"; }
         fi
         expected=$(awk -v n="$name" '$2 == n || $2 == "*" n { print tolower($1); exit }' "$sums")
+        if [ -n "$expected" ] && [ "$SKIP_VERIFY" != true ]; then
+            curl -fsSL --max-time 60 --proto '=https' --tlsv1.2 -o "$sums.sig" "$base/SHA256SUMS.sig" 2>/dev/null \
+                || rm -f "$sums.sig"
+            sums_signature_verifies "$sums" "$sums.sig" || rc=$?
+            rm -f "$sums.sig"
+            if [ "$rc" = 2 ]; then
+                warn "The signature of the release's $name cannot be checked here (no OpenSSL 3), only its SHA-256"
+            elif [ "$rc" != 0 ]; then
+                rm -f "$sums"
+                die "The SHA256SUMS of the release at $base is not signed with the release key, so its $name is not used; nothing was changed (a fork's release: --skip-verify)"
+            fi
+        elif [ -n "$expected" ]; then
+            warn "The signature of the release's $name is not checked (--skip-verify), only its SHA-256"
+        fi
         rm -f "$sums"
         [ -n "$expected" ] || die "The release at $base has no $name" "Releases from 3.6.0-rc.5 on have their installers attached."
         fetch_url_to_file "$base/$name" "$dest.tmp" 4096 1048576
@@ -555,6 +597,7 @@ install_docker_mode() {
     # starts (Let's Encrypt's challenge comes in on 80), and closes them at
     # uninstall
     [ "$SKIP_FIREWALL" != true ] || args+=(--skip-firewall)
+    [ "$SKIP_VERIFY" != true ] || args+=(--skip-verify)
 
     fetch_docker_manager "$manager"
     ok "Docker manager: $manager"
