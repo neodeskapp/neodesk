@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -46,7 +47,7 @@ func checkAnswers(used map[string]int) replay.Check {
 		t.Helper()
 		answer := apiFilters(storetest.APITimes(step.Answer))
 		if strings.HasSuffix(step.Path, "/csv") {
-			answer = csvTimes(answer)
+			answer = csvUnitNames.Replace(csvTimes(answer))
 		}
 		for _, f := range answerFixes {
 			if rewritten := f.rewrite(answer); rewritten != answer {
@@ -57,9 +58,49 @@ func checkAnswers(used map[string]int) replay.Check {
 		if step.Path == "/api/reports/generate/csv" && step.Status == 200 && answer != "" {
 			answer = asExportFile(answer)
 		}
+		// The average memory is in bytes now: Node rounded each device to
+		// whole megabytes first, so only the name is compared
+		answer = nodeAvgRAM.ReplaceAllString(answer, `${1}"avg_ram_bytes${1}":"<avg>"`)
+		got.Body = avgRAM.ReplaceAllString(got.Body, `${1}"avg_ram_bytes${1}":"<avg>"`)
+		if strings.HasSuffix(step.Path, "/csv") {
+			answer, got.Body = maskCSVColumn(answer, "avg_ram_bytes"), maskCSVColumn(got.Body, "avg_ram_bytes")
+		}
 		return checkAnswer(t, step, answer, got)
 	}
 }
+
+// csvUnitNames names the columns of Node's CSV texts as the API does now
+// (the formats standard).
+var csvUnitNames = strings.NewReplacer("total_active_secs", "total_active_seconds",
+	"total_idle_secs", "total_idle_seconds", "total_secs", "total_seconds", "avg_ram_mb", "avg_ram_bytes")
+
+// maskCSVColumn writes <avg> in every row of a CSV text's column name.
+func maskCSVColumn(csv, name string) string {
+	lines := strings.Split(csv, "\n")
+	at := slices.IndexFunc(strings.Split(lines[0], ","), func(f string) bool {
+		return strings.TrimSpace(strings.Trim(f, "\ufeff")) == name
+	})
+	if at < 0 {
+		return csv
+	}
+	for i := 1; i < len(lines); i++ {
+		fields := strings.Split(lines[i], ",")
+		if at < len(fields) {
+			end := ""
+			if strings.HasSuffix(fields[at], "\r") {
+				end = "\r"
+			}
+			fields[at] = "<avg>" + end
+			lines[i] = strings.Join(fields, ",")
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
+var (
+	nodeAvgRAM = regexp.MustCompile(`(\\?)"avg_ram_mb\\?":(-?[0-9.eE+-]+|null)`)
+	avgRAM     = regexp.MustCompile(`(\\?)"avg_ram_bytes\\?":(-?[0-9.eE+-]+|null)`)
+)
 
 // checkAnswer is checkAnswers with Node's answer to compare with.
 func checkAnswer(t *testing.T, step replay.Step, answer string, got replay.Answer) bool {
@@ -186,7 +227,7 @@ var _ = reportFixes.Add("RP5", rangeFixes("sqlite"))
 var _ = reportFixes.Add("RP5", rangeFixes("postgres"))
 
 func rangeFixes(dialect string) map[string]replay.Fix {
-	const chrome = `{"name":"Chrome","category":"browser","total_secs":3600,"sessions":1,"devices":1}`
+	const chrome = `{"name":"Chrome","category":"browser","total_seconds":3600,"sessions":1,"devices":1}`
 	saves := map[string]map[string][]string{
 		`{"type":"tickets","title":"Contract tickets","from":"2019-11-01","limit":5}`: {
 			"sqlite":   {`"filters":"{\"from\":\"2019-11-01\"}"`},
@@ -267,7 +308,7 @@ func yearFixes(dialect string) map[string]replay.Fix {
 				fix = replay.Fix{Status: 200, Lacks: []string{"name", "Chrome"}}
 			} else {
 				header, _, _ := strings.Cut(step.Answer, "\n")
-				fix = replay.Fix{Status: 200, Answer: asExportFile(header + "\n0,0,0,0")}
+				fix = replay.Fix{Status: 200, Answer: asExportFile(csvUnitNames.Replace(header) + "\n0,0,0,0")}
 			}
 		default:
 			continue
@@ -363,7 +404,8 @@ func restoreAsNode(t *testing.T, w *replay.World, step replay.Step) {
 		if err := json.Unmarshal(raw, &text); err != nil {
 			t.Fatal(err)
 		}
-		return text
+		// Node's stored text with the names the migration gives it
+		return storetest.UnitNames(text)
 	}
 	value := w.DB.Pick("?", "CAST(? AS jsonb)")
 	w.Exec("UPDATE saved_reports SET filters = "+value+", payload = "+value+" WHERE id = ?", []any{stored(row.Filters), stored(row.Payload), row.ID})

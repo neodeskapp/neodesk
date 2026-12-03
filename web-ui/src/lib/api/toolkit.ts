@@ -98,7 +98,7 @@ export const SslInfo = v.looseObject({
 	organization: OptStr,
 	validFrom: OptStr,
 	validTo: OptStr,
-	daysLeft: v.optional(v.nullable(v.union([v.number(), v.string()]))),
+	remainingDays: v.optional(v.nullable(v.union([v.number(), v.string()]))),
 	serial: OptStr,
 	fingerprint: OptStr,
 	altNames: v.optional(v.nullable(v.array(v.string()))),

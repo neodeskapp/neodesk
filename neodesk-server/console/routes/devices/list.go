@@ -409,7 +409,7 @@ func (h *handlers) availability(w http.ResponseWriter, r *http.Request) {
 	if s, ok := jsreq.Query(r, "day").(string); ok && s != "" {
 		day = s
 	}
-	tzOffset := jsreq.Query(r, "tz_offset")
+	tzOffset := jsreq.Query(r, "tz_offset_minutes")
 	if tzOffset == nil {
 		_, seconds := time.Now().In(serverzone.Location()).Zone()
 		tzOffset = float64(-seconds / 60)

@@ -2177,7 +2177,7 @@ func (s *Server) handlePeerAvailability(w http.ResponseWriter, r *http.Request) 
 		day = time.Now().UTC().Format("2006-01-02")
 	}
 	tzOffset := 0
-	if raw := r.URL.Query().Get("tz_offset"); raw != "" {
+	if raw := r.URL.Query().Get("tz_offset_minutes"); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil {
 			tzOffset = parsed
 		}
@@ -2203,7 +2203,7 @@ func (s *Server) handlePeerAvailability(w http.ResponseWriter, r *http.Request) 
 		"enabled":        enabled,
 		"retention_days": retention,
 		"day":            day,
-		"tz_offset":      tzOffset,
+		"tz_offset_minutes": tzOffset,
 		"from":           httpx.ISOTime(from),
 		"to":             httpx.ISOTime(to),
 		"count":          len(events),

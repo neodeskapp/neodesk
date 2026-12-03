@@ -294,6 +294,7 @@ func sqliteSteps() []step {
 	s = append(s, createTable("companion_update_devices"))
 	s = append(s, unitNamesInStoredJSON()...)
 	s = append(s, unitNamesInSettings()...)
+	s = append(s, savedReportMemory())
 	return s
 }
 
@@ -390,6 +391,7 @@ func postgresSteps() []step {
 	s = append(s, createTable("companion_update_devices"))
 	s = append(s, unitNamesInStoredJSON()...)
 	s = append(s, unitNamesInSettings()...)
+	s = append(s, savedReportMemory())
 	return s
 }
 
@@ -1288,6 +1290,63 @@ func unitNamesInSettings() []step {
 		})
 	}
 	return steps
+}
+
+// savedReportMemory gives the average memory of saved inventory reports in
+// bytes: Node and older versions stored avg_ram_mb in megabytes.
+func savedReportMemory() step {
+	return step{
+		name: "name the unit of the saved reports' memory",
+		run: func(ctx context.Context, tx *Tx, m *migration) error {
+			payload := "payload"
+			if m.dialect == Postgres {
+				payload = "payload::text"
+			}
+			rows, err := tx.Query(ctx, "SELECT id, "+payload+" FROM saved_reports WHERE "+payload+" LIKE '%\"avg_ram_mb\"%'")
+			if err != nil {
+				return err
+			}
+			type row struct {
+				id   int64
+				text string
+			}
+			var found []row
+			for rows.Next() {
+				var r row
+				if err := rows.Scan(&r.id, &r.text); err != nil {
+					rows.Close()
+					return err
+				}
+				found = append(found, r)
+			}
+			rows.Close()
+			if err := rows.Err(); err != nil {
+				return err
+			}
+			member := regexp.MustCompile(`"avg_ram_mb":( ?)(-?[0-9][0-9.eE+-]*|null)`)
+			for _, r := range found {
+				changed := member.ReplaceAllStringFunc(r.text, func(found string) string {
+					parts := member.FindStringSubmatch(found)
+					value := parts[2]
+					if n, err := strconv.ParseFloat(value, 64); err == nil {
+						value = strconv.FormatFloat(n*1048576, 'f', -1, 64)
+					}
+					return `"avg_ram_bytes":` + parts[1] + value
+				})
+				set := "?"
+				if m.dialect == Postgres {
+					set = "CAST(? AS jsonb)"
+				}
+				if _, err := tx.Exec(ctx, "UPDATE saved_reports SET payload = "+set+" WHERE id = ?", changed, r.id); err != nil {
+					return err
+				}
+			}
+			if len(found) > 0 {
+				m.note("Migration: gave the memory of %d saved reports in bytes", len(found))
+			}
+			return nil
+		},
+	}
 }
 
 // likeText is what makes a column text for LIKE: jsonb needs a cast.

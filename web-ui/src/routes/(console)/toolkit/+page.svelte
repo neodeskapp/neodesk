@@ -540,7 +540,7 @@
 									{@render failed(sslRun)}
 									{#if sslRun.data}
 										{@const d = sslRun.data}
-										{@const days = Number(d.daysLeft)}
+										{@const days = Number(d.remainingDays)}
 										<dl class="facts tool-facts">
 											<dt>{t('toolkit.subject')}</dt>
 											<dd>{d.subject ?? ''}</dd>

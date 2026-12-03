@@ -213,12 +213,12 @@ func TestActivityRangeMustBeTimes(t *testing.T) {
 		}
 		admin := w.As("admin")
 		for body, want := range map[string]string{
-			`{"type":"activity","from":"2019-11-30","to":"2019-11-30"}`:                                        `"daily_reports":1,"total_active_secs":100,`,
-			`{"type":"activity","to":"2019-11-30T23:59:59.999Z"}`:                                              `"daily_reports":1,"total_active_secs":100,`,
-			`{"type":"activity","from":"2019-11-30T11:00:00+01:00","to":"2019-12-31"}`:                         `"daily_reports":2,"total_active_secs":150,`,
-			`{"type":"activity","from":"2019-11-30T11:00:01+01:00","to":"2019-12-31"}`:                         `"daily_reports":1,"total_active_secs":50,`,
-			`{"type":"activity","from":"2019-12-01T10:00:00Z","to":"2019-12-01"}`:                              `"daily_reports":1,"total_active_secs":50,`,
-			`{"type":"activity","from":0,"to":""}`:                                                             `"daily_reports":1,"total_active_secs":7,`,
+			`{"type":"activity","from":"2019-11-30","to":"2019-11-30"}`:                                        `"daily_reports":1,"total_active_seconds":100,`,
+			`{"type":"activity","to":"2019-11-30T23:59:59.999Z"}`:                                              `"daily_reports":1,"total_active_seconds":100,`,
+			`{"type":"activity","from":"2019-11-30T11:00:00+01:00","to":"2019-12-31"}`:                         `"daily_reports":2,"total_active_seconds":150,`,
+			`{"type":"activity","from":"2019-11-30T11:00:01+01:00","to":"2019-12-31"}`:                         `"daily_reports":1,"total_active_seconds":50,`,
+			`{"type":"activity","from":"2019-12-01T10:00:00Z","to":"2019-12-01"}`:                              `"daily_reports":1,"total_active_seconds":50,`,
+			`{"type":"activity","from":0,"to":""}`:                                                             `"daily_reports":1,"total_active_seconds":7,`,
 			`{"type":"tickets","from":"2019-11-01","to":"2019-11-30T23:59:59.999Z","device_id":"x","limit":5}`: `"filters":{"from":"2019-11-01","to":"2019-11-30T23:59:59.999Z"},`,
 			`{"type":"devices","device_id":{"a":1},"limit":[1]}`:                                               `"filters":{},`,
 		} {
@@ -430,7 +430,7 @@ func TestReportsKeepToTheDeviceScope(t *testing.T) {
 		check("viewer", `{"type":"security"}`, []string{`"stats":{"total":1,`, `"banned_devices":[]`, `beta.txt`}, closed)
 		check("viewer", `{"type":"activity","section":"top_applications"}`, []string{"BetaApp"}, closed)
 		check("viewer", `{"type":"activity"}`, []string{
-			`"devices_with_activity":1,"daily_reports":1,"total_active_secs":200,"total_idle_secs":2,"top_applications":[{"name":"BetaApp"`,
+			`"devices_with_activity":1,"daily_reports":1,"total_active_seconds":200,"total_idle_seconds":2,"top_applications":[{"name":"BetaApp"`,
 		}, closed)
 		check("viewer", `{"type":"inventory"}`, []string{`"total_inventoried":1,"os_distribution":{"Ubuntu":1}`}, nil)
 		check("viewer", `{"type":"alerts"}`, []string{`"total_alerts":2,`, "beta offline", "server check"}, closed)
@@ -555,7 +555,7 @@ func TestTheExportIsNamedAfterTheDay(t *testing.T) {
 	got := w.As("admin").Do("POST", "/api/reports/generate/csv", `{"type":"inventory"}`)
 	after := time.Now().In(zone).Format("2006-01-02")
 	disposition := got.Header.Get("Content-Disposition")
-	if got.Status != 200 || got.Header.Get("Content-Type") != "text/csv; charset=utf-8" || got.Body != "\xef\xbb\xbftotal_inventoried,avg_ram_mb\r\n0,0\r\n" {
+	if got.Status != 200 || got.Header.Get("Content-Type") != "text/csv; charset=utf-8" || got.Body != "\xef\xbb\xbftotal_inventoried,avg_ram_bytes\r\n0,0\r\n" {
 		t.Fatalf("export: %d %q %q", got.Status, got.Header.Get("Content-Type"), got.Body)
 	}
 	if disposition != `attachment; filename="inventory-report-`+before+`.csv"` && disposition != `attachment; filename="inventory-report-`+after+`.csv"` {

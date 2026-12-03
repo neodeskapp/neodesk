@@ -628,7 +628,7 @@ type resourceCategory struct {
 // compliant follow every one of them by their last report, non_compliant
 // break at least one (they follow it in part, not at all, or can't on
 // their system), and unreported have not reported on the rules they
-// follow now; compliance_rate is compliant in percent of with_policy.
+// follow now; compliance_percent is compliant in percent of with_policy.
 // devices holds, per device with a report on the rules it follows now,
 // the state of each kind that limits something.
 func (s *Server) handleResourceCompliance(w http.ResponseWriter, r *http.Request) {
@@ -736,7 +736,7 @@ func (s *Server) handleResourceCompliance(w http.ResponseWriter, r *http.Request
 		"compliant":       compliant,
 		"non_compliant":   nonCompliant,
 		"unreported":      withPolicy - compliant - nonCompliant,
-		"compliance_rate": rate,
+		"compliance_percent": rate,
 		"categories":      categories,
 		"devices":         devices,
 	})

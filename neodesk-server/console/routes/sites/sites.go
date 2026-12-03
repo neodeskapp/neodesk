@@ -47,8 +47,8 @@ type nodeJSON struct {
 	LANAddr        string      `json:"lan_addr"`
 	PublicAddr     string      `json:"public_addr"`
 	ActiveSessions int         `json:"active_sessions"`
-	BytesUp        int64       `json:"bytes_up"`
-	BytesDown      int64       `json:"bytes_down"`
+	BytesUp        int64       `json:"up_bytes"`
+	BytesDown      int64       `json:"down_bytes"`
 	// ForwardedDevices is how many devices reach the server through the
 	// node now (sites without internet access)
 	ForwardedDevices int         `json:"forwarded_devices"`

@@ -88,3 +88,24 @@ func TestMigrationNamesTheUnitsOfTheAttestationResult(t *testing.T) {
 		}
 	})
 }
+
+// A saved inventory report holds its average memory in megabytes as
+// avg_ram_mb: the migration gives it in bytes.
+func TestMigrationGivesSavedReportMemoryInBytes(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		if _, err := db.Exec(ctx, "INSERT INTO saved_reports (title, report_type, payload) VALUES ('memory', 'inventory', ?)", `{"total_inventoried":2,"avg_ram_mb":8194}`); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.Migrate(ctx); err != nil {
+			t.Fatal(err)
+		}
+		var payload string
+		if err := db.QueryRow(ctx, "SELECT "+map[bool]string{true: "payload::text", false: "payload"}[db.IsPostgres()]+" FROM saved_reports WHERE title = 'memory'").Scan(&payload); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(strings.ReplaceAll(payload, " ", ""), `"avg_ram_bytes":8592031744`) || strings.Contains(payload, "avg_ram_mb") {
+			t.Errorf("payload after the migration: %s", payload)
+		}
+	})
+}

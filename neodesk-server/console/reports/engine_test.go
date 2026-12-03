@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -328,7 +330,7 @@ var _ = fixEngine("RP7", map[string]engineFix{
 	`inventory that is no JSON {"type":"inventory"}`: {dialect: "sqlite", has: []string{
 		`"total_inventoried":17,"os_distribution":{"5":1,"12":1,"Unknown":7,"__proto__":1,"A,B":1,"Half":1,"constructor":1,"Windows 11 Pro":2,"macOS 15.1":1,"Ubuntu 24.04":1}`,
 	}},
-	`inventory hardware that is no JSON {"type":"inventory"}`: {has: []string{`"total_inventoried":1,"os_distribution":{"Fine":1},"avg_ram_mb":0`}},
+	`inventory hardware that is no JSON {"type":"inventory"}`: {has: []string{`"total_inventoried":1,"os_distribution":{"Fine":1},"avg_ram_bytes":0`}},
 })
 
 var _ = fixEngine("RP7", map[string]engineFix{
@@ -377,6 +379,66 @@ var _ = rewriteEngine("#392", func(report string) string {
 func rewriteEngineOn(dialect, bug string, rewrite func(report string) string) bool {
 	engineRewrites = append(engineRewrites, engineRewrite{bug: bug, rewrite: rewrite, dialect: dialect})
 	return true
+}
+
+// nodeUnitNames names the members of Node's reports as the API does now
+// (the formats standard): seconds are _seconds, and the average memory is
+// in bytes (unitReport scales it).
+var nodeUnitNames = strings.NewReplacer(`"total_active_secs"`, `"total_active_seconds"`,
+	`"total_idle_secs"`, `"total_idle_seconds"`, `"total_secs"`, `"total_seconds"`)
+
+var avgRAMMB = regexp.MustCompile(`"avg_ram_mb":(-?[0-9.eE+-]+|null)`)
+
+// unitReport is a report of Node with the names and units of now.
+func unitReport(report string) string {
+	report = avgRAMMB.ReplaceAllStringFunc(report, func(m string) string {
+		value := avgRAMMB.FindStringSubmatch(m)[1]
+		if mb, err := strconv.ParseFloat(value, 64); err == nil {
+			value = strconv.FormatFloat(mb*1048576, 'f', -1, 64)
+		}
+		return `"avg_ram_bytes":` + value
+	})
+	return nodeUnitNames.Replace(report)
+}
+
+// unitCSVNames names the columns of Node's CSV texts as the API does now.
+var unitCSVNames = strings.NewReplacer("total_active_secs", "total_active_seconds",
+	"total_idle_secs", "total_idle_seconds", "total_secs", "total_seconds", "avg_ram_mb", "avg_ram_bytes")
+
+var _ = rewriteEngine("formats units", unitReport)
+
+// avgRAM is the average memory of an inventory report. Node rounded each
+// device to whole megabytes first, so the average in bytes is not Node's
+// times 1048576: the replay masks it, and TestOneUnreadableRowLeavesTheOthers
+// checks it.
+var avgRAM = regexp.MustCompile(`"avg_ram_bytes":-?[0-9.eE+-]+`)
+
+func maskAvgRAM(report string) string {
+	return avgRAM.ReplaceAllString(report, `"avg_ram_bytes":"<avg>"`)
+}
+
+// maskCSVColumn writes <avg> in every row of a CSV text's column name.
+func maskCSVColumn(csv, name string) string {
+	lines := strings.Split(csv, "\n")
+	if len(lines) == 0 {
+		return csv
+	}
+	at := slices.IndexFunc(strings.Split(lines[0], ","), func(f string) bool { return strings.TrimSpace(strings.Trim(f, "\ufeff")) == name })
+	if at < 0 {
+		return csv
+	}
+	for i := 1; i < len(lines); i++ {
+		fields := strings.Split(lines[i], ",")
+		if at < len(fields) {
+			end := ""
+			if strings.HasSuffix(fields[at], "\r") {
+				end = "\r"
+			}
+			fields[at] = "<avg>" + end
+			lines[i] = strings.Join(fields, ",")
+		}
+	}
+	return strings.Join(lines, "\n")
 }
 
 func rewriteEngine(bug string, rewrite func(report string) string) bool {
@@ -499,8 +561,8 @@ func TestNamesEveryObjectHasCount(t *testing.T) {
 		for typ, want := range map[string]string{
 			"devices": `"platform_distribution":{"constructor":2,"__proto__":1}`,
 			"tickets": `"category_distribution":{"__proto__":1,"toString":1},"priority_distribution":{"valueOf":1,"low":1}`,
-			"activity": `"top_applications":[{"name":"constructor","category":"x","total_secs":30,"sessions":1,"devices":1},` +
-				`{"name":"__proto__","category":"y","total_secs":20,"sessions":1,"devices":1},{"name":"Chrome","category":"browser","total_secs":10,"sessions":1,"devices":1}]`,
+			"activity": `"top_applications":[{"name":"constructor","category":"x","total_seconds":30,"sessions":1,"devices":1},` +
+				`{"name":"__proto__","category":"y","total_seconds":20,"sessions":1,"devices":1},{"name":"Chrome","category":"browser","total_seconds":10,"sessions":1,"devices":1}]`,
 		} {
 			report, err := e.Generate(ctx, jsbind.String(typ), Filters{})
 			if err != nil {
@@ -569,7 +631,7 @@ func TestOneUnreadableRowLeavesTheOthers(t *testing.T) {
 		e := New(Options{DB: db})
 		for typ, want := range map[string][]string{
 			"security":  {`"device_id":"D1"`, `"details":{"a":1}`, `"device_id":"D2"`, `"details":{}`},
-			"inventory": {`"total_inventoried":1,"os_distribution":{"Linux":1},"avg_ram_mb":1`},
+			"inventory": {`"total_inventoried":1,"os_distribution":{"Linux":1},"avg_ram_bytes":1048576`},
 		} {
 			report, err := e.Generate(ctx, jsbind.String(typ), Filters{})
 			if err != nil {
@@ -635,8 +697,8 @@ func TestReportsReadBoundedRows(t *testing.T) {
 		e := New(Options{DB: db, Now: func() time.Time { return now }, Location: time.UTC})
 		read := &statements{Querier: db}
 		e.query = read
-		recent := `"devices_with_activity":30,"daily_reports":30,"total_active_secs":300,"total_idle_secs":30,` +
-			`"top_applications":[{"name":"App","category":"work","total_secs":150,"sessions":30,"devices":30}]`
+		recent := `"devices_with_activity":30,"daily_reports":30,"total_active_seconds":300,"total_idle_seconds":30,` +
+			`"top_applications":[{"name":"App","category":"work","total_seconds":150,"sessions":30,"devices":30}]`
 		for _, c := range []struct {
 			typ      string
 			from, to jsbind.Value
@@ -645,8 +707,8 @@ func TestReportsReadBoundedRows(t *testing.T) {
 			{"activity", jsbind.Undefined, jsbind.Undefined, recent},
 			{"activity", jsbind.String("2020-01-01"), jsbind.Undefined, recent},
 			{"activity", jsbind.String("2020-01-01"), jsbind.String("2026-11-05"), recent},
-			{"activity", jsbind.Undefined, jsbind.String("2024-06-01"), `"devices_with_activity":1,"daily_reports":1,"total_active_secs":1000,"total_idle_secs":100,` +
-				`"top_applications":[{"name":"Old app","category":"work","total_secs":500,"sessions":1,"devices":1}]`},
+			{"activity", jsbind.Undefined, jsbind.String("2024-06-01"), `"devices_with_activity":1,"daily_reports":1,"total_active_seconds":1000,"total_idle_seconds":100,` +
+				`"top_applications":[{"name":"Old app","category":"work","total_seconds":500,"sessions":1,"devices":1}]`},
 			{"tickets", jsbind.Undefined, jsbind.Undefined, `"total_tickets":3,"category_distribution":{"network":2,"uncategorized":1},"priority_distribution":{"high":1,"low":1,"normal":1}`},
 			{"inventory", jsbind.Undefined, jsbind.Undefined, `"total_inventoried":1,"os_distribution":{"Linux":1}`},
 			{"alerts", jsbind.Undefined, jsbind.Undefined, `"total_rules":1,"active_rules":1,"total_alerts":200,"alerts_per_rule":{"1":200},"recent_alerts":[{"id":250,`},
@@ -907,6 +969,11 @@ func replayRecording(t *testing.T, db *store.DB, file string, used map[string]bo
 				continue
 			}
 			got, _ := report.MarshalJSON()
+			if nodeReport != nil {
+				masked := maskAvgRAM(*nodeReport)
+				nodeReport = &masked
+				got = []byte(maskAvgRAM(string(got)))
+			}
 			if rule, ruled := ruleOf(world.Name); ruled && string(got) != *nodeReport {
 				used["rule "+rule.bug+" "+world.Name] = true
 				if err := rule.same(*nodeReport, string(got)); err != nil {
@@ -918,7 +985,9 @@ func replayRecording(t *testing.T, db *store.DB, file string, used map[string]bo
 				fail("%s %s:\n node: %s\n   go: %s", world.Name, c.Body, *nodeReport, got)
 			}
 			for _, s := range c.CSV {
-				if csv := e.ToCSV(report.CSVRows(valueOf(t, s.Section))); csv != s.CSV {
+				// Node's sections and columns with the names of now
+				s.Section, s.CSV = unitCSVNames.Replace(s.Section), maskCSVColumn(unitCSVNames.Replace(s.CSV), "avg_ram_bytes")
+				if csv := maskCSVColumn(e.ToCSV(report.CSVRows(valueOf(t, s.Section))), "avg_ram_bytes"); csv != s.CSV {
 					used["csv RP6"] = true
 					if err := sameCSV(s.CSV, csv); err != nil {
 						fail("%s %s, csv of %s (RP6): %v:\n node: %q\n   go: %q", world.Name, c.Body, s.Section, err, s.CSV, csv)

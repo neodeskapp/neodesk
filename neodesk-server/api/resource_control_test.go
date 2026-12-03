@@ -295,7 +295,7 @@ func TestResourceComplianceReports(t *testing.T) {
 		return c, string(devices)
 	}
 	counts := func(c map[string]any) [5]any {
-		return [5]any{c["with_policy"], c["compliant"], c["non_compliant"], c["unreported"], c["compliance_rate"]}
+		return [5]any{c["with_policy"], c["compliant"], c["non_compliant"], c["unreported"], c["compliance_percent"]}
 	}
 
 	save(db.ResourceScopeDefault, "", "usb", `{"storage_policy":"blocked","whitelist":[],"audit_log":true}`, "2026-12-01T10:00:00Z")

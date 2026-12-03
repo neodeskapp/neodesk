@@ -466,7 +466,7 @@ const RENDERERS: Record<string, Renderer> = {
 		];
 	},
 	inventory: (d, t) => {
-		const avg = Number(d.avg_ram_mb) || 0;
+		const avg = Number(d.avg_ram_bytes) || 0;
 		return [
 			{
 				kind: 'facts',
@@ -474,7 +474,7 @@ const RENDERERS: Record<string, Renderer> = {
 					[t('reports.field_total_inventoried'), num(d.total_inventoried)],
 					[
 						t('reports.avg_ram'),
-						avg ? t('reports.gb', { gb: formatNumber(avg / 1024, { maximumFractionDigits: 1 }) }) : ''
+						avg ? t('reports.gb', { gb: formatNumber(avg / 1024 ** 3, { maximumFractionDigits: 1 }) }) : ''
 					]
 				]
 			},
