@@ -2550,7 +2550,14 @@
     "action_tenant_device_removed": "Dispozitiv eliminat de la chiriaș",
     "action_tenant_user_assigned": "Cont atribuit chiriașului",
     "action_tenant_user_removed": "Cont eliminat de la chiriaș",
-    "action_template_deleted": "Șablon șters"
+    "action_template_deleted": "Șablon șters",
+    "detail_device_moved": "Dispozitivul {device} a fost mutat în folderul {name}",
+    "detail_device_moved_out": "Dispozitivul {device} a fost scos din folderul său",
+    "detail_devices_moved": "Dispozitive mutate în folderul {name}",
+    "detail_devices_moved_out": "Dispozitive scoase din folderul lor",
+    "detail_branding_reset": "Aspect resetat la valorile implicite",
+    "field_devices": "Dispozitive",
+    "field_pictures_deleted": "Imagini șterse"
   },
   "generator": {
     "errors": {
@@ -4424,7 +4431,8 @@
     "reading_date_today": "{field}: {date} (azi)",
     "reading_date_past": "{field}: {date} (depășit cu {days})",
     "reading_date_restricted": "{field}: scadent în {days} (data este restricționată)",
-    "reading_date_restricted_today": "{field}: scadent azi sau mai devreme (data este restricționată)"
+    "reading_date_restricted_today": "{field}: scadent azi sau mai devreme (data este restricționată)",
+    "rule_effect_date": "Regulile de dată sunt verificate la salvare și apoi o dată pe zi."
   },
   "file_transfer": {
     "download": "Descărcați",
@@ -11193,7 +11201,8 @@
     "rule_quiet_same_time": "Sfârșitul trebuie să difere de început.",
     "rule_quiet_failed": "Regula a fost salvată, dar orele ei de liniște nu.",
     "rule_quiet_summary": "Liniște {days} {from}–{to}",
-    "rule_quiet_every_day": "în fiecare zi"
+    "rule_quiet_every_day": "în fiecare zi",
+    "already_running": "Deja în mentenanță: prelungiți sau încheiați fereastra existentă."
   },
   "customfields": {
     "err_not_found": "Acest câmp de dispozitiv nu există.",

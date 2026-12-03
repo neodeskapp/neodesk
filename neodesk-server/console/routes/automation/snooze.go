@@ -122,7 +122,8 @@ func (h *handlers) resumeRule(w http.ResponseWriter, r *http.Request) {
 }
 
 // muteRule answers POST rules/{id}/mute {device_id, until_ms | minutes}:
-// the rule raises no alert for that device until then. Audit entry
+// the rule raises no alert for that device until then. A device the API
+// server doesn't know is refused with 400. Audit entry
 // "alert_rule_muted_for_device".
 func (h *handlers) muteRule(w http.ResponseWriter, r *http.Request) {
 	rule, id, ok := h.snoozeRule(w, r)
@@ -137,6 +138,12 @@ func (h *handlers) muteRule(w http.ResponseWriter, r *http.Request) {
 	device := strings.TrimSpace(b.DeviceID)
 	if device == "" || len(device) > 200 {
 		fail(w, r, http.StatusBadRequest, "device_id is required")
+		return
+	}
+	// A mute for a device the server doesn't know would count in "Muted
+	// for N devices" and hold nothing (#635)
+	if h.d.GoAPI.GetPeer(r.Context(), device) == nil {
+		fail(w, r, http.StatusBadRequest, "Unknown device")
 		return
 	}
 	scope, err := h.deviceScope(r)

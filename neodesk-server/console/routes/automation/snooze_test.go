@@ -44,6 +44,10 @@ func TestPauseResumeAndMute(t *testing.T) {
 		if got := do("GET", "/api/automation/rules", ""); strings.Contains(got.Body, `pause_ends_at`) {
 			t.Errorf("rules after the resume: %s", got.Body)
 		}
+		// A device the server doesn't know is no device to mute (#635)
+		if got := do("POST", "/api/automation/rules/7/mute", `{"device_id":"999999999","minutes":240}`); got.Status != 400 || !strings.Contains(got.Body, "Unknown device") {
+			t.Errorf("mute an unknown device: %d %s", got.Status, got.Body)
+		}
 		if got := do("POST", "/api/automation/rules/7/mute", `{"device_id":"D1","minutes":240}`); got.Status != 200 {
 			t.Fatalf("mute: %d %s", got.Status, got.Body)
 		}

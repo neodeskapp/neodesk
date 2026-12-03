@@ -2548,7 +2548,14 @@
     "action_tenant_device_removed": "Enhet borttagen från klient",
     "action_tenant_user_assigned": "Konto tilldelat klient",
     "action_tenant_user_removed": "Konto borttaget från klient",
-    "action_template_deleted": "Mall borttagen"
+    "action_template_deleted": "Mall borttagen",
+    "detail_device_moved": "Flyttade enheten {device} till mappen {name}",
+    "detail_device_moved_out": "Tog enheten {device} ur sin mapp",
+    "detail_devices_moved": "Flyttade enheter till mappen {name}",
+    "detail_devices_moved_out": "Tog enheter ur sin mapp",
+    "detail_branding_reset": "Återställde utseendet till standard",
+    "field_devices": "Enheter",
+    "field_pictures_deleted": "Raderade bilder"
   },
   "generator": {
     "errors": {
@@ -4396,7 +4403,8 @@
     "reading_date_today": "{field}: {date} (i dag)",
     "reading_date_past": "{field}: {date} ({days} försenad)",
     "reading_date_restricted": "{field}: förfaller inom {days} (datumet är begränsat)",
-    "reading_date_restricted_today": "{field}: förfaller i dag eller tidigare (datumet är begränsat)"
+    "reading_date_restricted_today": "{field}: förfaller i dag eller tidigare (datumet är begränsat)",
+    "rule_effect_date": "Datumregler kontrolleras när du sparar och sedan en gång om dagen."
   },
   "file_transfer": {
     "download": "Ladda ned",
@@ -11134,7 +11142,8 @@
     "rule_quiet_same_time": "Slutet måste skilja sig från starten.",
     "rule_quiet_failed": "Regeln sparades, men inte dess tysta timmar.",
     "rule_quiet_summary": "Tyst {days} {from}–{to}",
-    "rule_quiet_every_day": "varje dag"
+    "rule_quiet_every_day": "varje dag",
+    "already_running": "Redan i underhåll: förläng eller avsluta fönstret i stället."
   },
   "customfields": {
     "err_not_found": "Det här enhetsfältet finns inte.",

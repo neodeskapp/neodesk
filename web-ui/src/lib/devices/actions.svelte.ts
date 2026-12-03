@@ -101,7 +101,7 @@ import { ask } from './ask.svelte.ts';
 import * as signinApi from '#lib/api/savedSignin.ts';
 import { OFFER_ACCESS_POLICY, deviceLabel, isHeadless, isMesh, watchable, type DeviceLike } from './model.ts';
 import { newTaskUrl } from '#lib/canvas/fleet.ts';
-import { EXTEND_MINUTES, lengthText, refusalText } from '#lib/maintenance/model.ts';
+import { EXTEND_MINUTES, heldFor, lengthText, refusalText } from '#lib/maintenance/model.ts';
 
 export type { DeviceLike } from './model.ts';
 
@@ -303,11 +303,27 @@ export async function runTask(d: DeviceLike): Promise<boolean> {
 /**
  * A maintenance window from now for these devices: their alerts are held
  * until it ends and its grace time is over. The dialog asks for the name,
- * the length and a note.
+ * the length and a note. A device a window holds now stays out: it would
+ * get a second, overlapping window, where its own can be extended or
+ * ended (#635).
  */
 export async function startMaintenance(devices: readonly DeviceLike[]): Promise<boolean> {
-	const list = devices.filter(may.maintenance);
-	if (!list.length) return false;
+	const candidates = devices.filter(may.maintenance);
+	if (!candidates.length) return false;
+	let held: maintenanceApi.HeldDevices | null = null;
+	try {
+		held = await maintenanceApi.heldDevices(candidates.length === 1 ? (candidates[0]?.id ?? '') : '');
+	} catch {
+		// Without the list the window opens for every device, as before
+	}
+	const list = candidates.filter((d) => {
+		const h = heldFor(d.id, held);
+		return !h || h.grace;
+	});
+	if (!list.length) {
+		toast.info(t('maintenance.already_running'));
+		return false;
+	}
 	const done = await ask('maintenance', {
 		devices: [...list],
 		start: async (body) => {
@@ -1234,9 +1250,10 @@ export function deviceMenu(
 			);
 	}
 	if (may.runTask(d)) manage.push(item('run-task', t('fleet.create_task'), ICONS.run, () => runTask(d)));
-	if (may.maintenance(d))
-		manage.push(item('maintenance', t('maintenance.start_action'), 'build', () => startMaintenance([d])));
 	const held = opts.held;
+	// A device a window holds now offers End and Extend instead (#635)
+	if (may.maintenance(d) && (!held || held.grace))
+		manage.push(item('maintenance', t('maintenance.start_action'), 'build', () => startMaintenance([d])));
 	if (held?.can_end)
 		manage.push(
 			item('maintenance-end', `${t('maintenance.end_now')}…`, ICONS.stop, () => endMaintenance(d, held))

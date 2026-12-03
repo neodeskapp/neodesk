@@ -2548,7 +2548,14 @@
     "action_tenant_device_removed": "Perangkat dikeluarkan dari tenant",
     "action_tenant_user_assigned": "Akun ditetapkan ke tenant",
     "action_tenant_user_removed": "Akun dikeluarkan dari tenant",
-    "action_template_deleted": "Templat dihapus"
+    "action_template_deleted": "Templat dihapus",
+    "detail_device_moved": "Perangkat {device} dipindahkan ke folder {name}",
+    "detail_device_moved_out": "Perangkat {device} dikeluarkan dari foldernya",
+    "detail_devices_moved": "Perangkat dipindahkan ke folder {name}",
+    "detail_devices_moved_out": "Perangkat dikeluarkan dari foldernya",
+    "detail_branding_reset": "Tampilan dikembalikan ke bawaan",
+    "field_devices": "Perangkat",
+    "field_pictures_deleted": "Gambar dihapus"
   },
   "generator": {
     "errors": {
@@ -4396,7 +4403,8 @@
     "reading_date_today": "{field}: {date} (hari ini)",
     "reading_date_past": "{field}: {date} (terlambat {days})",
     "reading_date_restricted": "{field}: jatuh tempo dalam {days} (tanggal dibatasi)",
-    "reading_date_restricted_today": "{field}: jatuh tempo hari ini atau sebelumnya (tanggal dibatasi)"
+    "reading_date_restricted_today": "{field}: jatuh tempo hari ini atau sebelumnya (tanggal dibatasi)",
+    "rule_effect_date": "Aturan tanggal diperiksa saat Anda menyimpan, lalu sekali sehari."
   },
   "file_transfer": {
     "download": "Unduh",
@@ -11134,7 +11142,8 @@
     "rule_quiet_same_time": "Akhir harus berbeda dari awal.",
     "rule_quiet_failed": "Aturan disimpan, tetapi jam tenangnya tidak.",
     "rule_quiet_summary": "Tenang {days} {from}–{to}",
-    "rule_quiet_every_day": "setiap hari"
+    "rule_quiet_every_day": "setiap hari",
+    "already_running": "Sudah dalam pemeliharaan: perpanjang atau akhiri jendelanya saja."
   },
   "customfields": {
     "err_not_found": "Kolom perangkat ini tidak ada.",

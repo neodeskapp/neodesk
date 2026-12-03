@@ -2550,7 +2550,14 @@
         "action_tenant_device_removed": "Device removed from tenant",
         "action_tenant_user_assigned": "Account assigned to tenant",
         "action_tenant_user_removed": "Account removed from tenant",
-        "action_template_deleted": "Template deleted"
+        "action_template_deleted": "Template deleted",
+        "detail_device_moved": "Moved device {device} to folder {name}",
+        "detail_device_moved_out": "Moved device {device} out of its folder",
+        "detail_devices_moved": "Moved devices to folder {name}",
+        "detail_devices_moved_out": "Moved devices out of their folder",
+        "detail_branding_reset": "Reset the appearance to its defaults",
+        "field_devices": "Devices",
+        "field_pictures_deleted": "Pictures deleted"
     },
     "generator": {
         "errors": {
@@ -4457,7 +4464,8 @@
         "reading_date_today": "{field}: {date} (today)",
         "reading_date_past": "{field}: {date} ({days} overdue)",
         "reading_date_restricted": "{field}: due within {days} (the date is restricted)",
-        "reading_date_restricted_today": "{field}: due today or earlier (the date is restricted)"
+        "reading_date_restricted_today": "{field}: due today or earlier (the date is restricted)",
+        "rule_effect_date": "Date rules are checked when you save and then once a day."
     },
     "file_transfer": {
         "download": "Download",
@@ -11128,7 +11136,8 @@
         "rule_quiet_same_time": "The end has to differ from the start.",
         "rule_quiet_failed": "The rule was saved, but its quiet hours weren't.",
         "rule_quiet_summary": "Quiet {days} {from}–{to}",
-        "rule_quiet_every_day": "every day"
+        "rule_quiet_every_day": "every day",
+        "already_running": "Already in maintenance: extend or end its window instead."
     },
     "customfields": {
         "err_not_found": "No such device field.",

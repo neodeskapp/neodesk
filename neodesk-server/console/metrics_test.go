@@ -28,6 +28,11 @@ func TestConsoleMetricsNeedMetricsView(t *testing.T) {
 	if anon.status == http.StatusOK || strings.Contains(anon.body, "neodesk_") {
 		t.Fatalf("anonymous /metrics: %d %s", anon.status, anon.body)
 	}
+	// A scraper without credentials learns it needs them, instead of being
+	// sent to the sign-in page (#635)
+	if anon.status != http.StatusUnauthorized || !strings.HasPrefix(anon.header.Get("WWW-Authenticate"), "Bearer ") {
+		t.Errorf("anonymous /metrics: %d %v, want 401 with WWW-Authenticate", anon.status, anon.header)
+	}
 	if res := w.agent().signIn("guest_issuer").get("/metrics", "Accept", "text/plain"); res.status != http.StatusForbidden {
 		t.Errorf("guest issuer /metrics: %d, want 403", res.status)
 	}

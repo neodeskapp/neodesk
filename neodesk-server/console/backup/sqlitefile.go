@@ -52,9 +52,10 @@ func copySQLite(ctx context.Context, db *store.DB) ([]byte, error) {
 	return data, nil
 }
 
-// CopySQLiteTo writes a consistent SQLite snapshot to a new file.
+// CopySQLiteTo writes a consistent SQLite snapshot to a new file, beside
+// the console's writes (store.DB.CopySQLiteTo).
 func CopySQLiteTo(ctx context.Context, db *store.DB, path string) error {
-	if _, err := db.Exec(ctx, `VACUUM INTO ?`, path); err != nil {
+	if err := db.CopySQLiteTo(ctx, path); err != nil {
 		return fmt.Errorf("copy the database: %w", err)
 	}
 	return nil

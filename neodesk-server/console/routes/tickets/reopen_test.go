@@ -3,6 +3,7 @@ package tickets
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -211,6 +212,44 @@ func TestTheComputerHearsOfAReopening(t *testing.T) {
 		}
 		if got := rows(t, db, "SELECT CASE WHEN device_read_at IS NULL THEN 'unread' ELSE 'read' END FROM tickets WHERE id = "+id); got != "unread" {
 			t.Errorf("the ticket for the computer: %s", got)
+		}
+	})
+}
+
+// A reopened ticket whose due date has passed gets a new one from the
+// time it was reopened, as a new ticket of its priority would; else it
+// would be overdue the moment it's open again (#635). A due date still
+// ahead stays, and a ticket without one keeps none.
+func TestAReopenedTicketIsDueAgainFromNow(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		g := newGroup(t, db)
+		withUsers(t, db)
+		g.want(g.do("operator", "POST", "/api/tickets", `{"title":"Printer","priority":"high"}`), 201, "")
+		g.want(g.do("operator", "POST", "/api/tickets", `{"title":"Scanner"}`), 201, "")
+		g.want(g.do("operator", "POST", "/api/tickets", `{"title":"Plotter"}`), 201, "")
+		if _, err := db.Exec(context.Background(), "UPDATE tickets SET sla_due_at = ? WHERE id = 3", "2031-05-06T07:08:09.000Z"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(context.Background(), "UPDATE tickets SET sla_due_at = ? WHERE id = 1", "2026-01-01T00:00:00.000Z"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(context.Background(), "UPDATE tickets SET sla_due_at = NULL WHERE id = 2"); err != nil {
+			t.Fatal(err)
+		}
+		for _, id := range []string{"1", "2", "3"} {
+			g.want(g.do("operator", "PATCH", "/api/tickets/"+id, `{"status":"resolved"}`), 200, "")
+			g.want(g.do("operator", "POST", "/api/tickets/"+id+"/reopen", ""), 200, `{"success":true}`)
+		}
+		stored := rows(t, db, "SELECT sla_due_at FROM tickets WHERE id = 1")
+		due, err := time.Parse(time.RFC3339Nano, stored)
+		if err != nil || !due.After(time.Now()) || due.After(time.Now().Add(9*time.Hour)) {
+			t.Errorf("due date of the reopened high priority ticket: %q, want within the next hours", stored)
+		}
+		if got := rows(t, db, "SELECT COUNT(*) FROM tickets WHERE id = 2 AND sla_due_at IS NULL"); got != "1" {
+			t.Errorf("the ticket without a due date has one now")
+		}
+		if got := rows(t, db, "SELECT sla_due_at FROM tickets WHERE id = 3"); !strings.HasPrefix(got, "2031-05-06T07:08:09") {
+			t.Errorf("a due date still ahead changed to %q", got)
 		}
 	})
 }

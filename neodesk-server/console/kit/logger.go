@@ -111,6 +111,11 @@ func (l *Logger) log(level string, args []any) {
 		}
 	}
 	line := strings.Join(parts, " ")
+	if l.prefix != "" {
+		// A line that names its component itself, as the sign-in code's
+		// "[AUTH] ..." lines on the AUTH logger do, carries it once (#635)
+		line = strings.TrimPrefix(line, "["+l.prefix+"] ")
+	}
 	if l.out != nil {
 		l.out(level, line)
 		return

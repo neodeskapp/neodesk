@@ -2548,7 +2548,14 @@
     "action_tenant_device_removed": "Đã gỡ thiết bị khỏi đối tượng thuê",
     "action_tenant_user_assigned": "Đã gán tài khoản cho đối tượng thuê",
     "action_tenant_user_removed": "Đã gỡ tài khoản khỏi đối tượng thuê",
-    "action_template_deleted": "Đã xóa mẫu"
+    "action_template_deleted": "Đã xóa mẫu",
+    "detail_device_moved": "Đã chuyển thiết bị {device} vào thư mục {name}",
+    "detail_device_moved_out": "Đã đưa thiết bị {device} ra khỏi thư mục",
+    "detail_devices_moved": "Đã chuyển các thiết bị vào thư mục {name}",
+    "detail_devices_moved_out": "Đã đưa các thiết bị ra khỏi thư mục",
+    "detail_branding_reset": "Đã đặt lại giao diện về mặc định",
+    "field_devices": "Thiết bị",
+    "field_pictures_deleted": "Ảnh đã xóa"
   },
   "generator": {
     "errors": {
@@ -4396,7 +4403,8 @@
     "reading_date_today": "{field}: {date} (hôm nay)",
     "reading_date_past": "{field}: {date} (quá hạn {days})",
     "reading_date_restricted": "{field}: đến hạn trong {days} (ngày bị giới hạn)",
-    "reading_date_restricted_today": "{field}: đến hạn hôm nay hoặc trước đó (ngày bị giới hạn)"
+    "reading_date_restricted_today": "{field}: đến hạn hôm nay hoặc trước đó (ngày bị giới hạn)",
+    "rule_effect_date": "Quy tắc ngày được kiểm tra khi bạn lưu, sau đó mỗi ngày một lần."
   },
   "file_transfer": {
     "download": "Tải xuống",
@@ -11134,7 +11142,8 @@
     "rule_quiet_same_time": "Giờ kết thúc phải khác giờ bắt đầu.",
     "rule_quiet_failed": "Đã lưu quy tắc, nhưng chưa lưu giờ yên lặng.",
     "rule_quiet_summary": "Yên lặng {days} {from}–{to}",
-    "rule_quiet_every_day": "mỗi ngày"
+    "rule_quiet_every_day": "mỗi ngày",
+    "already_running": "Đã đang bảo trì: hãy gia hạn hoặc kết thúc cửa sổ bảo trì hiện có."
   },
   "customfields": {
     "err_not_found": "Trường thiết bị này không tồn tại.",

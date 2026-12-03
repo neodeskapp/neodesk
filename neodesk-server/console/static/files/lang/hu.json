@@ -2548,7 +2548,14 @@
     "action_tenant_device_removed": "Eszköz eltávolítva a bérlőtől",
     "action_tenant_user_assigned": "Fiók hozzárendelve a bérlőhöz",
     "action_tenant_user_removed": "Fiók eltávolítva a bérlőtől",
-    "action_template_deleted": "Sablon törölve"
+    "action_template_deleted": "Sablon törölve",
+    "detail_device_moved": "{device} eszköz áthelyezve a(z) {name} mappába",
+    "detail_device_moved_out": "{device} eszköz kivéve a mappájából",
+    "detail_devices_moved": "Eszközök áthelyezve a(z) {name} mappába",
+    "detail_devices_moved_out": "Eszközök kivéve a mappájukból",
+    "detail_branding_reset": "Megjelenés visszaállítva az alapértékekre",
+    "field_devices": "Eszközök",
+    "field_pictures_deleted": "Törölt képek"
   },
   "generator": {
     "errors": {
@@ -4396,7 +4403,8 @@
     "reading_date_today": "{field}: {date} (ma)",
     "reading_date_past": "{field}: {date} ({days} késés)",
     "reading_date_restricted": "{field}: {days} belül esedékes (a dátum korlátozott)",
-    "reading_date_restricted_today": "{field}: ma vagy korábban esedékes (a dátum korlátozott)"
+    "reading_date_restricted_today": "{field}: ma vagy korábban esedékes (a dátum korlátozott)",
+    "rule_effect_date": "A dátumszabályokat mentéskor, majd naponta egyszer ellenőrizzük."
   },
   "file_transfer": {
     "download": "Letöltés",
@@ -11134,7 +11142,8 @@
     "rule_quiet_same_time": "A végnek el kell térnie a kezdéstől.",
     "rule_quiet_failed": "A szabály mentve, de a csendes órái nem.",
     "rule_quiet_summary": "Csend {days} {from}–{to}",
-    "rule_quiet_every_day": "minden nap"
+    "rule_quiet_every_day": "minden nap",
+    "already_running": "Már karbantartás alatt áll: inkább hosszabbítsd meg vagy fejezd be az ablakát."
   },
   "customfields": {
     "err_not_found": "Ez az eszközmező nem létezik.",

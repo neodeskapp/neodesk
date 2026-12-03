@@ -2,7 +2,10 @@ package folders
 
 import (
 	"net/http"
+	"strconv"
+	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -45,6 +48,7 @@ func (h *handlers) assignDevices(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	unassign := id.ToNumber() == 0
+	folderName := ""
 	if !unassign {
 		folder, err := h.groups.FolderByID(ctx, id)
 		if err != nil {
@@ -58,6 +62,7 @@ func (h *handlers) assignDevices(w http.ResponseWriter, r *http.Request) {
 		if !h.mayFill(w, r, id, "Assign devices error:") {
 			return
 		}
+		folderName = folderNameOf(folder)
 	}
 	ids := make([]jsbind.Value, len(list))
 	devices := make([]*goapi.Object, 0, len(list))
@@ -92,7 +97,7 @@ func (h *handlers) assignDevices(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "Assign devices error:", err)
 		return
 	}
-	details := "Moved " + jsbind.NumberString(float64(len(list))) + " device(s) to folder ID: " + id.ToString()
+	details := movedDetails("devices", folderName, unassign) + "; devices=" + strconv.Itoa(len(list))
 	if err := h.d.LogAction(r, "devices_moved", details); err != nil {
 		h.serverError(w, r, "Assign devices error:", err)
 		return
@@ -123,6 +128,7 @@ func (h *handlers) assignDevice(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusForbidden, "errors.forbidden")
 		return
 	}
+	var row *goapi.Object
 	if !folder.IsNull() && !folder.IsUndefined() {
 		id, ok := bodyFolderID(kit.Body(r).Get("folderId"))
 		if !ok {
@@ -130,7 +136,7 @@ func (h *handlers) assignDevice(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		folder = id
-		row, err := h.groups.FolderByID(ctx, folder)
+		row, err = h.groups.FolderByID(ctx, folder)
 		if err != nil {
 			h.serverError(w, r, "Assign device folder error:", err)
 			return
@@ -147,12 +153,12 @@ func (h *handlers) assignDevice(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "Assign device folder error:", err)
 		return
 	}
-	// Written like a move of several devices: folder ID 0 is out of its folder
-	target := "0"
-	if !folder.IsNull() && !folder.IsUndefined() {
-		target = folder.ToString()
+	out := folder.IsNull() || folder.IsUndefined()
+	name := ""
+	if !out {
+		name = folderNameOf(row)
 	}
-	if err := h.d.LogAction(r, "devices_moved", "Moved device "+deviceID+" to folder ID: "+target); err != nil {
+	if err := h.d.LogAction(r, "devices_moved", movedDetails("device "+deviceID, name, out)); err != nil {
 		h.serverError(w, r, "Assign device folder error:", err)
 		return
 	}
@@ -172,4 +178,27 @@ func (h *handlers) mayFill(w http.ResponseWriter, r *http.Request, id jsbind.Val
 		fail(w, r, http.StatusForbidden, "errors.no_permission")
 	}
 	return rights.Change
+}
+
+// movedDetails is the audit detail of a move into a folder by its name,
+// or out of the folder (#635): "Moved device 900100031 to folder Office",
+// "Moved devices out of their folder". The console shows them in its
+// language (audit.detail_device_moved and the others).
+func movedDetails(what, folder string, out bool) string {
+	switch {
+	case out && what == "devices":
+		return "Moved devices out of their folder"
+	case out:
+		return "Moved " + what + " out of its folder"
+	}
+	return "Moved " + what + " to folder " + folder
+}
+
+// folderNameOf is a folder row's name on one line.
+func folderNameOf(row *goapi.Object) string {
+	if row == nil {
+		return ""
+	}
+	name, _ := devicegroups.Plain(row.Get("name")).(string)
+	return strings.Join(strings.Fields(name), " ")
 }

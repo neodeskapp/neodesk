@@ -2542,7 +2542,14 @@
     "action_tenant_device_removed": "デバイスをテナントから削除",
     "action_tenant_user_assigned": "アカウントをテナントに割り当て",
     "action_tenant_user_removed": "アカウントをテナントから削除",
-    "action_template_deleted": "テンプレートを削除"
+    "action_template_deleted": "テンプレートを削除",
+    "detail_device_moved": "デバイス {device} をフォルダー {name} に移動",
+    "detail_device_moved_out": "デバイス {device} をフォルダーから外しました",
+    "detail_devices_moved": "デバイスをフォルダー {name} に移動",
+    "detail_devices_moved_out": "デバイスをフォルダーから外しました",
+    "detail_branding_reset": "外観を既定値にリセット",
+    "field_devices": "デバイス",
+    "field_pictures_deleted": "削除した画像"
   },
   "generator": {
     "errors": {
@@ -4390,7 +4397,8 @@
     "reading_date_today": "{field}: {date}（今日）",
     "reading_date_past": "{field}: {date}（{days} 超過）",
     "reading_date_restricted": "{field}: {days} 以内に期限（日付は制限されています）",
-    "reading_date_restricted_today": "{field}: 今日またはそれ以前が期限（日付は制限されています）"
+    "reading_date_restricted_today": "{field}: 今日またはそれ以前が期限（日付は制限されています）",
+    "rule_effect_date": "日付ルールは保存時と、その後 1 日 1 回チェックされます。"
   },
   "file_transfer": {
     "download": "ダウンロード",
@@ -11128,7 +11136,8 @@
     "rule_quiet_same_time": "終了は開始と異なる時刻にしてください。",
     "rule_quiet_failed": "ルールは保存されましたが、静音時間は保存されませんでした。",
     "rule_quiet_summary": "静音 {days} {from}–{to}",
-    "rule_quiet_every_day": "毎日"
+    "rule_quiet_every_day": "毎日",
+    "already_running": "すでにメンテナンス中です。代わりにそのウィンドウを延長するか終了してください。"
   },
   "customfields": {
     "err_not_found": "このデバイスフィールドはありません。",

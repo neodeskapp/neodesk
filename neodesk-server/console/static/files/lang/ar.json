@@ -2555,7 +2555,14 @@
     "action_tenant_device_removed": "تمت إزالة جهاز من المستأجر",
     "action_tenant_user_assigned": "تم تعيين حساب للمستأجر",
     "action_tenant_user_removed": "تمت إزالة حساب من المستأجر",
-    "action_template_deleted": "تم حذف قالب"
+    "action_template_deleted": "تم حذف قالب",
+    "detail_device_moved": "تم نقل الجهاز {device} إلى المجلد {name}",
+    "detail_device_moved_out": "تم إخراج الجهاز {device} من مجلده",
+    "detail_devices_moved": "تم نقل الأجهزة إلى المجلد {name}",
+    "detail_devices_moved_out": "تم إخراج الأجهزة من مجلدها",
+    "detail_branding_reset": "تمت إعادة المظهر إلى الإعدادات الافتراضية",
+    "field_devices": "الأجهزة",
+    "field_pictures_deleted": "الصور المحذوفة"
   },
   "generator": {
     "errors": {
@@ -4498,7 +4505,8 @@
     "reading_date_today": "{field}: {date} (اليوم)",
     "reading_date_past": "{field}: {date} (متأخر {days})",
     "reading_date_restricted": "{field}: يستحق خلال {days} (التاريخ مقيّد)",
-    "reading_date_restricted_today": "{field}: يستحق اليوم أو قبله (التاريخ مقيّد)"
+    "reading_date_restricted_today": "{field}: يستحق اليوم أو قبله (التاريخ مقيّد)",
+    "rule_effect_date": "تُفحص قواعد التاريخ عند الحفظ ثم مرة واحدة يوميًا."
   },
   "file_transfer": {
     "download": "تنزيل",
@@ -11330,7 +11338,8 @@
     "rule_quiet_same_time": "يجب أن تختلف النهاية عن البداية.",
     "rule_quiet_failed": "تم حفظ القاعدة، لكن ساعات الهدوء لم تُحفظ.",
     "rule_quiet_summary": "هدوء {days} {from}–{to}",
-    "rule_quiet_every_day": "كل يوم"
+    "rule_quiet_every_day": "كل يوم",
+    "already_running": "قيد الصيانة بالفعل: مدّد نافذتها أو أنهِها بدلًا من ذلك."
   },
   "customfields": {
     "err_not_found": "حقل الجهاز هذا غير موجود.",

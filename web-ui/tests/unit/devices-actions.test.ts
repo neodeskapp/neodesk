@@ -52,7 +52,8 @@ vi.mock('#lib/api/guest.ts', () => ({
 vi.mock('#lib/api/maintenance.ts', () => ({
 	createWindow: vi.fn(async () => ({ id: 'w1' })),
 	endWindow: vi.fn(async () => ({ id: 'w1' })),
-	extendWindow: vi.fn(async () => ({ id: 'w1' }))
+	extendWindow: vi.fn(async () => ({ id: 'w1' })),
+	heldDevices: vi.fn(async () => ({ devices: {}, all: null }))
 }));
 vi.mock('#lib/ui/dialogs.svelte.ts', () => ({
 	confirm: vi.fn(async () => true),
@@ -515,6 +516,41 @@ describe('row menu', () => {
 		).resolves.toBe(true);
 		const props = vi.mocked(ask).mock.lastCall?.[1] as { devices: act.DeviceLike[] };
 		expect(props.devices.map((d) => d.id)).toEqual(['a']);
+	});
+
+	test('a device a window holds now gets no second window (#635)', async () => {
+		as('device.view', 'org.manage_devices');
+		const running: maintenanceApi.HeldDevice = {
+			window_id: 'mw_1',
+			window_name: 'Patch night',
+			ends_at: 0,
+			grace: false,
+			grace_min: 15,
+			can_end: true,
+			can_extend: true
+		};
+		const starts = (h: maintenanceApi.HeldDevice | null) =>
+			act
+				.deviceMenu(dev(), { held: h })
+				.flat()
+				.some((i) => i.id === 'maintenance');
+		expect(starts(running)).toBe(false);
+		expect(starts({ ...running, grace: true })).toBe(true);
+		expect(starts(null)).toBe(true);
+
+		// From the selection: the held device stays out of the new window
+		vi.mocked(maintenanceApi.heldDevices).mockResolvedValueOnce({ devices: { b: running }, all: null });
+		await expect(act.startMaintenance([dev({ id: 'a' }), dev({ id: 'b' })])).resolves.toBe(true);
+		const props = vi.mocked(ask).mock.lastCall?.[1] as { devices: act.DeviceLike[] };
+		expect(props.devices.map((d) => d.id)).toEqual(['a']);
+
+		// Only held devices: no dialog and no window, but a note
+		vi.mocked(ask).mockClear();
+		vi.mocked(maintenanceApi.createWindow).mockClear();
+		vi.mocked(maintenanceApi.heldDevices).mockResolvedValueOnce({ devices: {}, all: running });
+		await expect(act.startMaintenance([dev({ id: 'a' })])).resolves.toBe(false);
+		expect(ask).not.toHaveBeenCalled();
+		expect(maintenanceApi.createWindow).not.toHaveBeenCalled();
 	});
 
 	test('a held device offers End now and Extend as the server allows them', async () => {

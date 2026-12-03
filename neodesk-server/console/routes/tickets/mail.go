@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -126,7 +127,7 @@ func (m *Mail) Reply(ctx context.Context, r mailintake.Reply) (int64, bool, erro
 	previous := t.Status.String
 	reopened := closedStatus(previous)
 	if reopened {
-		reopened, err = reopenTicket(ctx, h.db, t.id(), "open")
+		reopened, err = reopenTicket(ctx, h.db, t.id(), "open", h.slaDue(t.Priority.String), httpx.ISOTime(h.now()))
 		if err != nil {
 			// the comment stands; staff see it on the closed ticket
 			h.log.Error("Reopen #"+number(t.ID)+" after a mail:", err)

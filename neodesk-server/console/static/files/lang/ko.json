@@ -2542,7 +2542,14 @@
     "action_tenant_device_removed": "테넌트에서 장치 제거됨",
     "action_tenant_user_assigned": "테넌트에 계정 할당됨",
     "action_tenant_user_removed": "테넌트에서 계정 제거됨",
-    "action_template_deleted": "템플릿 삭제됨"
+    "action_template_deleted": "템플릿 삭제됨",
+    "detail_device_moved": "장치 {device}을(를) 폴더 {name}(으)로 이동함",
+    "detail_device_moved_out": "장치 {device}을(를) 폴더에서 뺌",
+    "detail_devices_moved": "장치를 폴더 {name}(으)로 이동함",
+    "detail_devices_moved_out": "장치를 폴더에서 뺌",
+    "detail_branding_reset": "모양을 기본값으로 초기화함",
+    "field_devices": "장치",
+    "field_pictures_deleted": "삭제된 이미지"
   },
   "generator": {
     "errors": {
@@ -4390,7 +4397,8 @@
     "reading_date_today": "{field}: {date} (오늘)",
     "reading_date_past": "{field}: {date} ({days} 지남)",
     "reading_date_restricted": "{field}: {days} 이내 만료 (날짜는 제한됨)",
-    "reading_date_restricted_today": "{field}: 오늘 또는 그 이전 만료 (날짜는 제한됨)"
+    "reading_date_restricted_today": "{field}: 오늘 또는 그 이전 만료 (날짜는 제한됨)",
+    "rule_effect_date": "날짜 규칙은 저장할 때와 그 후 하루에 한 번 확인합니다."
   },
   "file_transfer": {
     "download": "다운로드",
@@ -11128,7 +11136,8 @@
     "rule_quiet_same_time": "종료는 시작과 달라야 합니다.",
     "rule_quiet_failed": "규칙은 저장되었지만 방해 금지 시간은 저장되지 않았습니다.",
     "rule_quiet_summary": "방해 금지 {days} {from}–{to}",
-    "rule_quiet_every_day": "매일"
+    "rule_quiet_every_day": "매일",
+    "already_running": "이미 유지 관리 중입니다. 대신 해당 창을 연장하거나 종료하세요."
   },
   "customfields": {
     "err_not_found": "이 장치 필드는 없습니다.",

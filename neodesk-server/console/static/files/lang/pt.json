@@ -2542,7 +2542,14 @@
     "action_tenant_device_removed": "Dispositivo removido do inquilino",
     "action_tenant_user_assigned": "Conta atribuída ao inquilino",
     "action_tenant_user_removed": "Conta removida do inquilino",
-    "action_template_deleted": "Modelo eliminado"
+    "action_template_deleted": "Modelo eliminado",
+    "detail_device_moved": "Dispositivo {device} movido para a pasta {name}",
+    "detail_device_moved_out": "Dispositivo {device} retirado da sua pasta",
+    "detail_devices_moved": "Dispositivos movidos para a pasta {name}",
+    "detail_devices_moved_out": "Dispositivos retirados da sua pasta",
+    "detail_branding_reset": "Aparência reposta nos valores predefinidos",
+    "field_devices": "Dispositivos",
+    "field_pictures_deleted": "Imagens eliminadas"
   },
   "generator": {
     "errors": {
@@ -4390,7 +4397,8 @@
     "reading_date_today": "{field}: {date} (hoje)",
     "reading_date_past": "{field}: {date} ({days} de atraso)",
     "reading_date_restricted": "{field}: vence dentro de {days} (a data é restrita)",
-    "reading_date_restricted_today": "{field}: vence hoje ou antes (a data é restrita)"
+    "reading_date_restricted_today": "{field}: vence hoje ou antes (a data é restrita)",
+    "rule_effect_date": "As regras de data são verificadas ao guardar e depois uma vez por dia."
   },
   "file_transfer": {
     "download": "Transferir",
@@ -11128,7 +11136,8 @@
     "rule_quiet_same_time": "O fim precisa ser diferente do início.",
     "rule_quiet_failed": "A regra foi salva, mas as horas de silêncio não.",
     "rule_quiet_summary": "Silêncio {days} {from}–{to}",
-    "rule_quiet_every_day": "todos os dias"
+    "rule_quiet_every_day": "todos os dias",
+    "already_running": "Já em manutenção: prolongue ou termine a sua janela."
   },
   "customfields": {
     "err_not_found": "Este campo de dispositivo não existe.",

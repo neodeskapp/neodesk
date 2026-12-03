@@ -10,7 +10,8 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { ApiError } from '#lib/api/client.ts';
-	import { tf } from '#lib/i18n/i18n.svelte.ts';
+	import { savedLanguage, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { loadingConsoleText } from '#lib/i18n/loading.ts';
 	import { appPath } from '#lib/nav.ts';
 	import { session, sectionDenied, startSession } from '#lib/state/session.svelte.ts';
 	import { initPresence } from '#lib/state/presence.svelte.ts';
@@ -48,8 +49,11 @@
 		}
 	}
 
-	// The start frame is only shapes: screen readers hear that the console loads
-	const loadingText = $derived(tf('shell.loading_console', 'Loading the console'));
+	// The start frame is only shapes: screen readers hear that the console
+	// loads, in the browser's language before the strings are there (#635)
+	const loadingText = $derived(
+		tf('shell.loading_console', loadingConsoleText(savedLanguage(), globalThis.navigator?.languages ?? []))
+	);
 	onMount(() => {
 		announce(loadingText);
 		void start();
