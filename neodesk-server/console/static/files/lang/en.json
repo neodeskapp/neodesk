@@ -1561,7 +1561,10 @@
             "allow_from_not_text": "Send the addresses and ranges as text, one per line.",
             "allow_from_too_many": "The list can have at most {max} entries.",
             "allow_from_lockout": "Your own address {address} is not in the list, so you would be signed out at once. Add it first.",
-            "allow_from_env_locked": "{name} in the environment file sets the allowed networks. Change it there."
+            "allow_from_env_locked": "{name} in the environment file sets the allowed networks. Change it there.",
+            "totp_passkey_on": "Two-factor sign-in is on with a passkey",
+            "totp_passkey_desc": "Password sign-in asks for your passkey. You can add an authenticator app as well, for when the passkey isn't at hand.",
+            "totp_add_app": "Add an authenticator app"
         },
         "backup_tab": {
             "create_title": "Create a backup",

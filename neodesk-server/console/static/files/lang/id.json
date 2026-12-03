@@ -1559,7 +1559,10 @@
       "allow_from_not_text": "Kirim alamat dan rentang sebagai teks, satu per baris.",
       "allow_from_too_many": "Daftar dapat berisi paling banyak {max} entri.",
       "allow_from_lockout": "Alamat Anda sendiri {address} tidak ada dalam daftar, jadi Anda akan langsung dikeluarkan. Tambahkan dulu.",
-      "allow_from_env_locked": "{name} di file lingkungan menetapkan jaringan yang diizinkan. Ubah di sana."
+      "allow_from_env_locked": "{name} di file lingkungan menetapkan jaringan yang diizinkan. Ubah di sana.",
+      "totp_passkey_on": "Masuk dua langkah aktif dengan passkey",
+      "totp_passkey_desc": "Masuk dengan kata sandi akan meminta passkey Anda. Anda juga bisa menambahkan aplikasi autentikator untuk saat passkey tidak ada di dekat Anda.",
+      "totp_add_app": "Tambahkan aplikasi autentikator"
     },
     "backup_tab": {
       "create_title": "Buat cadangan",

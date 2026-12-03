@@ -1553,7 +1553,10 @@
       "allow_from_not_text": "Sende die Adressen und Bereiche als Text, einen pro Zeile.",
       "allow_from_too_many": "Die Liste kann höchstens {max} Einträge haben.",
       "allow_from_lockout": "Deine eigene Adresse {address} steht nicht in der Liste, du würdest sofort abgemeldet. Füge sie zuerst hinzu.",
-      "allow_from_env_locked": "{name} in der Umgebungsdatei legt die erlaubten Netzwerke fest. Ändere es dort."
+      "allow_from_env_locked": "{name} in der Umgebungsdatei legt die erlaubten Netzwerke fest. Ändere es dort.",
+      "totp_passkey_on": "Zwei-Faktor-Anmeldung ist mit einem Passkey aktiv",
+      "totp_passkey_desc": "Bei der Anmeldung mit Passwort fragt die Konsole nach deinem Passkey. Du kannst zusätzlich eine Authenticator-App einrichten, falls du den Passkey mal nicht zur Hand hast.",
+      "totp_add_app": "Authenticator-App hinzufügen"
     },
     "backup_tab": {
       "create_title": "Sicherung erstellen",

@@ -1553,7 +1553,10 @@
       "allow_from_not_text": "Stuur de adressen en bereiken als tekst, één per regel.",
       "allow_from_too_many": "De lijst kan hoogstens {max} items bevatten.",
       "allow_from_lockout": "Je eigen adres {address} staat niet in de lijst, dus je zou meteen worden uitgelogd. Voeg het eerst toe.",
-      "allow_from_env_locked": "{name} in het omgevingsbestand bepaalt de toegestane netwerken. Wijzig het daar."
+      "allow_from_env_locked": "{name} in het omgevingsbestand bepaalt de toegestane netwerken. Wijzig het daar.",
+      "totp_passkey_on": "Tweestapsaanmelding staat aan met een passkey",
+      "totp_passkey_desc": "Bij aanmelden met een wachtwoord wordt om je passkey gevraagd. Je kunt ook een authenticator-app toevoegen, voor als je de passkey niet bij de hand hebt.",
+      "totp_add_app": "Authenticator-app toevoegen"
     },
     "backup_tab": {
       "create_title": "Een back-up maken",

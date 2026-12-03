@@ -1561,7 +1561,10 @@
       "allow_from_not_text": "Trimite adresele și intervalele ca text, câte unul pe rând.",
       "allow_from_too_many": "Lista poate avea cel mult {max} intrări.",
       "allow_from_lockout": "Adresa ta {address} nu este în listă, așa că ai fi deconectat imediat. Adaug-o mai întâi.",
-      "allow_from_env_locked": "{name} din fișierul de mediu stabilește rețelele permise. Modifică-l acolo."
+      "allow_from_env_locked": "{name} din fișierul de mediu stabilește rețelele permise. Modifică-l acolo.",
+      "totp_passkey_on": "Conectarea în doi pași este activată cu o cheie de acces",
+      "totp_passkey_desc": "Conectarea cu parolă cere cheia ta de acces. Poți adăuga și o aplicație de autentificare, pentru când nu ai cheia la îndemână.",
+      "totp_add_app": "Adaugă o aplicație de autentificare"
     },
     "backup_tab": {
       "create_title": "Creați o copie de rezervă",

@@ -1559,7 +1559,10 @@
       "allow_from_not_text": "Küldd el a címeket és tartományokat szövegként, soronként egyet.",
       "allow_from_too_many": "A lista legfeljebb {max} bejegyzést tartalmazhat.",
       "allow_from_lockout": "A saját címed ({address}) nincs a listán, így azonnal kijelentkeznél. Előbb add hozzá.",
-      "allow_from_env_locked": "Az engedélyezett hálózatokat a környezeti fájlban a(z) {name} adja meg. Ott módosítsd."
+      "allow_from_env_locked": "Az engedélyezett hálózatokat a környezeti fájlban a(z) {name} adja meg. Ott módosítsd.",
+      "totp_passkey_on": "A kétlépcsős bejelentkezés be van kapcsolva jelkulccsal",
+      "totp_passkey_desc": "Jelszavas bejelentkezéskor a konzol a jelkulcsodat kéri. Hozzáadhatsz hitelesítő alkalmazást is arra az esetre, ha a jelkulcs nincs kéznél.",
+      "totp_add_app": "Hitelesítő alkalmazás hozzáadása"
     },
     "backup_tab": {
       "create_title": "Biztonsági mentés készítése",

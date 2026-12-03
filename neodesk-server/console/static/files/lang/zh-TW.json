@@ -1557,7 +1557,10 @@
       "allow_from_not_text": "請以文字形式傳送位址和範圍，每行一個。",
       "allow_from_too_many": "清單最多可有 {max} 個項目。",
       "allow_from_lockout": "您自己的位址 {address} 不在清單中，儲存後會立即被登出。請先加入它。",
-      "allow_from_env_locked": "允許的網路由環境檔案中的 {name} 設定，請在那裡修改。"
+      "allow_from_env_locked": "允許的網路由環境檔案中的 {name} 設定，請在那裡修改。",
+      "totp_passkey_on": "兩步驟登入已透過通行金鑰開啟",
+      "totp_passkey_desc": "使用密碼登入時會要求你的通行金鑰。你也可以新增驗證器應用程式，以便在通行金鑰不在身邊時使用。",
+      "totp_add_app": "新增驗證器應用程式"
     },
     "backup_tab": {
       "create_title": "建立備份",

@@ -1557,7 +1557,10 @@
       "allow_from_not_text": "Wyślij adresy i zakresy jako tekst, po jednym w wierszu.",
       "allow_from_too_many": "Lista może mieć najwyżej {max} pozycji.",
       "allow_from_lockout": "Twojego adresu {address} nie ma na liście, więc od razu nastąpiłoby wylogowanie. Najpierw go dodaj.",
-      "allow_from_env_locked": "Dozwolone sieci ustawia {name} w pliku środowiska. Zmień to tam."
+      "allow_from_env_locked": "Dozwolone sieci ustawia {name} w pliku środowiska. Zmień to tam.",
+      "totp_passkey_on": "Logowanie dwuetapowe jest włączone z kluczem dostępu",
+      "totp_passkey_desc": "Przy logowaniu hasłem konsola prosi o klucz dostępu. Możesz też dodać aplikację uwierzytelniającą na wypadek, gdy klucza nie ma pod ręką.",
+      "totp_add_app": "Dodaj aplikację uwierzytelniającą"
     },
     "backup_tab": {
       "create_title": "Utwórz kopię zapasową",

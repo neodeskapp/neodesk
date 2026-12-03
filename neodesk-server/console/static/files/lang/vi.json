@@ -1559,7 +1559,10 @@
       "allow_from_not_text": "Gửi các địa chỉ và dải địa chỉ dưới dạng văn bản, mỗi dòng một mục.",
       "allow_from_too_many": "Danh sách có tối đa {max} mục.",
       "allow_from_lockout": "Địa chỉ của chính bạn {address} không có trong danh sách, nên bạn sẽ bị đăng xuất ngay. Hãy thêm nó trước.",
-      "allow_from_env_locked": "{name} trong tệp môi trường đặt các mạng được phép. Hãy đổi ở đó."
+      "allow_from_env_locked": "{name} trong tệp môi trường đặt các mạng được phép. Hãy đổi ở đó.",
+      "totp_passkey_on": "Đăng nhập hai bước đang bật bằng khóa truy cập",
+      "totp_passkey_desc": "Khi đăng nhập bằng mật khẩu, bảng điều khiển sẽ hỏi khóa truy cập của bạn. Bạn cũng có thể thêm ứng dụng xác thực để dùng khi không có khóa bên mình.",
+      "totp_add_app": "Thêm ứng dụng xác thực"
     },
     "backup_tab": {
       "create_title": "Tạo bản sao lưu",

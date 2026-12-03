@@ -1559,7 +1559,10 @@
       "allow_from_not_text": "Send adressene og områdene som tekst, én per linje.",
       "allow_from_too_many": "Listen kan ha høyst {max} oppføringer.",
       "allow_from_lockout": "Din egen adresse {address} står ikke i listen, så du ville blitt logget av med en gang. Legg den til først.",
-      "allow_from_env_locked": "{name} i miljøfilen angir de tillatte nettverkene. Endre det der."
+      "allow_from_env_locked": "{name} i miljøfilen angir de tillatte nettverkene. Endre det der.",
+      "totp_passkey_on": "Totrinnspålogging er på med en passnøkkel",
+      "totp_passkey_desc": "Pålogging med passord ber om passnøkkelen din. Du kan også legge til en autentiseringsapp for når du ikke har passnøkkelen for hånden.",
+      "totp_add_app": "Legg til en autentiseringsapp"
     },
     "backup_tab": {
       "create_title": "Lag en sikkerhetskopi",
