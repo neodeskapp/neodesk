@@ -10,6 +10,9 @@ import JMuxer from 'jmuxer';
 import { debugLog } from './log.ts';
 import { page } from './page.ts';
 
+/** Seconds with two decimals for the debug log (a machine value, no locale) */
+const hundredths = (s: number) => String(Math.round(s * 100) / 100);
+
 /** An encoded frame for decode() */
 export interface RDVideoChunk {
 	data: Uint8Array;
@@ -636,7 +639,7 @@ export class RDVideo {
 						' paused=' +
 						v.paused +
 						' currentTime=' +
-						v.currentTime.toFixed(2)
+						hundredths(v.currentTime)
 				);
 				loggedState = true;
 			}
@@ -686,7 +689,8 @@ export class RDVideo {
 					this._lastDiagTime = now;
 					let bufInfo = 'none';
 					if (v.buffered && v.buffered.length > 0) {
-						bufInfo = v.buffered.start(0).toFixed(2) + '-' + v.buffered.end(v.buffered.length - 1).toFixed(2);
+						bufInfo =
+							hundredths(v.buffered.start(0)) + '-' + hundredths(v.buffered.end(v.buffered.length - 1));
 					}
 					while (this._feedTimestamps.length > 0 && (this._feedTimestamps[0] ?? now) < now - 1000) {
 						this._feedTimestamps.shift();
@@ -699,7 +703,7 @@ export class RDVideo {
 							' readyState=' +
 							v.readyState +
 							' currentTime=' +
-							v.currentTime.toFixed(2) +
+							hundredths(v.currentTime) +
 							' buffered=' +
 							bufInfo +
 							' paused=' +

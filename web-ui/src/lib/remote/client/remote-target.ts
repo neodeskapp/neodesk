@@ -6,6 +6,7 @@
  * keyboard and clipboard sessions; optional Guacamole capabilities are exposed
  * through capability flags instead of being silently emulated.
  */
+import { browserTimeZone } from '#lib/i18n/format.ts';
 import { page } from './page.ts';
 
 export interface RemoteTargetOptions {
@@ -252,7 +253,7 @@ export class RemoteTargetSession {
 				case 'ignore-cert':
 					return 'false';
 				case 'timezone':
-					return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+					return browserTimeZone() || 'UTC';
 				default:
 					return '';
 			}

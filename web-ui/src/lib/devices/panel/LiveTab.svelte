@@ -266,7 +266,7 @@
 						<span class="dp-activity-name">{a.name || '-'}</span>
 						<span class="dp-activity-time">{formatDuration(a.seconds, { largest: 'hour' })}</span>
 						<span class="dp-activity-bar" aria-hidden="true"
-							><span class="dp-activity-fill" style:width="{a.share.toFixed(1)}%"></span></span
+							><span class="dp-activity-fill" style:width="{Math.round(a.share * 10) / 10}%"></span></span
 						>
 					</li>
 				{/each}
