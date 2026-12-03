@@ -32,7 +32,7 @@
 		type StorageSettings,
 		type Usage
 	} from '#lib/api/recordings.ts';
-	import { formatBytes } from '#lib/i18n/format.ts';
+	import { formatBytes, formatPercent } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { modeLabel, scopeLabel, watermarkLabel } from '#lib/recordings/words.ts';
 	import { can } from '#lib/state/session.svelte.ts';
@@ -519,7 +519,7 @@
 								<Meter
 									value={usage.bytes}
 									max={usage.cap_bytes}
-									text={`${usage.percent}%`}
+									text={formatPercent(usage.percent)}
 									high={usage.warn_percent}
 									full={100}
 								/>

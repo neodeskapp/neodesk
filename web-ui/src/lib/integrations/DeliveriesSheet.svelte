@@ -114,7 +114,7 @@
 {#snippet attemptsCell(d: Delivery)}{formatNumber(d.attempts)}{/snippet}
 {#snippet httpCell(d: Delivery)}{d.last_status ? String(d.last_status) : '–'}{/snippet}
 {#snippet whenCell(d: Delivery)}<Time value={d.updated_at || d.created_at} />{/snippet}
-{#snippet durationCell(d: Delivery)}{d.attempts ? durationText(d.duration_ms, formatNumber) : '–'}{/snippet}
+{#snippet durationCell(d: Delivery)}{d.attempts ? durationText(d.duration_ms) : '–'}{/snippet}
 
 <Sheet
 	title={tf('webhooks.log_title', 'Delivery log of {name}', { name: target.name })}

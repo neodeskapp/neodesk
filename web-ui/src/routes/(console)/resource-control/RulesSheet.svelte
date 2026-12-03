@@ -21,6 +21,7 @@
   same fields, saved together in one call that replaces the default.
 -->
 <script lang="ts">
+	import { formatPercent } from '#lib/i18n/format.ts';
 	import { untrack } from 'svelte';
 	import {
 		getDefaultRules,
@@ -251,11 +252,11 @@
 				min="0"
 				max="100"
 				value={get()}
-				aria-valuetext={get() >= 100 ? noLimit : `${get()}%`}
+				aria-valuetext={get() >= 100 ? noLimit : formatPercent(get())}
 				oninput={(e) => set(Number(e.currentTarget.value))}
 				aria-describedby="{id}-hint"
 			/>
-			<output for={id}>{get() >= 100 ? noLimit : `${get()}%`}</output>
+			<output for={id}>{get() >= 100 ? noLimit : formatPercent(get())}</output>
 		</div>
 		<p class="form-hint" id="{id}-hint">{hint}</p>
 	</div>

@@ -24,6 +24,7 @@
  * too (`refusedAt`).
  */
 
+import { formatPercent } from '#lib/i18n/format.ts';
 import {
 	getBranding,
 	saveBranding,
@@ -210,7 +211,7 @@ export function appearanceSpecs(): Record<string, FieldSpec> {
 		['rdclientBg', t('settings.appearance.viewer')]
 	];
 	const px = (v: unknown) => `${String(v)} px`;
-	const pct = (v: unknown) => `${String(v)} %`;
+	const pct = (v: unknown) => formatPercent(v);
 	for (const [p, where] of backgrounds) {
 		const of = (what: string) => `${where}: ${what}`;
 		specs[`${p}Type`] = { label: of(t('settings.appearance.background_type')), format: word(BG_KIND) };

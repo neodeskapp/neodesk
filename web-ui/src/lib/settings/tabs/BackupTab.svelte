@@ -37,7 +37,7 @@
 		type UpdateBackup
 	} from '#lib/api/settings-system.ts';
 	import { formatDateTime, formatNumber } from '#lib/i18n/format.ts';
-	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		INTERVALS,
 		JSON_RESTORE_ITEMS,
@@ -537,7 +537,7 @@
 	>
 		{#snippet note()}
 			{#if fullBackups && stats}
-				<Notice id="backup-secrets-warning" tone="warning" message={securityWarning(stats, t, i18n.locale)} />
+				<Notice id="backup-secrets-warning" tone="warning" message={securityWarning(stats, t)} />
 			{/if}
 		{/snippet}
 		{#if !fullBackups}

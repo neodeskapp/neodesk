@@ -307,7 +307,7 @@
 							<Meter
 								value={recUsage.bytes}
 								max={recUsage.cap_bytes}
-								text={`${recUsage.percent}%`}
+								text={formatPercent(recUsage.percent)}
 								high={recUsage.warn_percent}
 								full={100}
 							/>

@@ -35,17 +35,6 @@ export function clampCoverage(coverage: number | null | undefined): number {
 	return Math.max(0, Math.min(100, Number(coverage) || 0));
 }
 
-/** The language's name in the console language ("Deutsch" is "German" for an English console) */
-export function languageName(code: string, fallback: string, uiLang: string): string {
-	try {
-		const n = new Intl.DisplayNames([uiLang || 'en'], { type: 'language' }).of(code);
-		if (n && n !== code) return n.charAt(0).toLocaleUpperCase(uiLang || 'en') + n.slice(1);
-	} catch {
-		/* unknown code or no DisplayNames */
-	}
-	return fallback || code;
-}
-
 /** #de, #zh-TW: a language code in the address opens that language */
 export function codeFromHash(hash: string): string | null {
 	let code = hash.replace(/^#/, '');

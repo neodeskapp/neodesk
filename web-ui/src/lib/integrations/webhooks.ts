@@ -8,6 +8,7 @@
  * is a new header and needs a value of its own.
  */
 
+import { formatMilliseconds, formatNumber } from '#lib/i18n/format.ts';
 import { MASK, type Delivery, type Target, type TargetInput } from '#lib/api/integrations.ts';
 
 export const KIND_WEBHOOK = 'webhook';
@@ -301,13 +302,15 @@ export function mayRedeliver(d: Pick<Delivery, 'status'>): boolean {
 	);
 }
 
-/** "1.2 s", "340 ms" */
-export function durationText(
-	ms: number,
-	format: (n: number, o?: Intl.NumberFormatOptions) => string
-): string {
-	if (ms < 1000) return `${format(Math.max(0, Math.round(ms)))} ms`;
-	return `${format(ms / 1000, { maximumFractionDigits: 1 })} s`;
+/** "340 ms", "1.2 sec": how long a delivery took, in the reader's format */
+export function durationText(ms: number): string {
+	if (ms < 1000) return formatMilliseconds(Math.max(0, ms));
+	return formatNumber(ms / 1000, {
+		style: 'unit',
+		unit: 'second',
+		unitDisplay: 'short',
+		maximumFractionDigits: 1
+	});
 }
 
 /** JSON for the code block: indented, or the text as it came */

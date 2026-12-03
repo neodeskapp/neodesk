@@ -11,7 +11,7 @@
   so the choices point at them.
 -->
 <script lang="ts">
-	import { formatBytes } from '#lib/i18n/format.ts';
+	import { formatBytes, formatPercent } from '#lib/i18n/format.ts';
 	import type { Snippet } from 'svelte';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import ColorField from '#lib/ui/ColorField.svelte';
@@ -113,7 +113,7 @@
 		progress = { state: 'uploading', message: `${file.name}: ${t('branding.status_saving')}`, percent: 1 };
 		try {
 			await form.uploadBackground(file, k.imageUrl, k.type, (percent) => {
-				progress = { state: 'uploading', message: `${file.name}: ${percent} %`, percent };
+				progress = { state: 'uploading', message: `${file.name}: ${formatPercent(percent)}`, percent };
 			});
 			progress = {
 				state: 'ok',

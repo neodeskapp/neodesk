@@ -6,6 +6,7 @@
  * settings-b"). Shapes are the server's, unchanged.
  */
 
+import { dayKey } from '#lib/i18n/format.ts';
 import * as v from 'valibot';
 import { ApiError, BoolLike, NumLike, Text, api, clientMessages, wrapped } from './client.ts';
 import { RestartItem } from './restart.ts';
@@ -175,7 +176,7 @@ export async function downloadBackup(): Promise<{ blob: Blob; filename: string }
 	}
 	const blob = await res.blob();
 	const match = (res.headers.get('Content-Disposition') ?? '').match(/filename="?([^";]+)"?/i);
-	const filename = match?.[1] || `neodesk-backup-${new Date().toISOString().slice(0, 10)}.tar.gz`;
+	const filename = match?.[1] || `neodesk-backup-${dayKey(new Date(), { zone: 'server' })}.tar.gz`;
 	return { blob, filename };
 }
 

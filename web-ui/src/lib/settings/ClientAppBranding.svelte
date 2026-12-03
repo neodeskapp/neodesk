@@ -32,6 +32,7 @@
 </script>
 
 <script lang="ts">
+	import { formatBytes } from '#lib/i18n/format.ts';
 	import { getClientBranding, saveClientBranding, type ClientBranding } from '#lib/api/clientBranding.ts';
 	import { DEFAULT_ACCENT, brandingPayload, isHex, savedAt } from '#lib/clients/branding.ts';
 	import { around } from '#lib/clients/text.ts';
@@ -79,9 +80,9 @@
 	const pictureWords = (v: unknown) => {
 		const logo = v as Partial<BrandingLogo> | null;
 		if (!logo) return inWords(null);
-		const kb = Math.max(1, Math.round(((logo.data_base64?.length ?? 0) * 3) / 4 / 1024));
+		const bytes = Math.round(((logo.data_base64?.length ?? 0) * 3) / 4);
 		return logo.data_base64
-			? tf('settings.brand.picture_kb', 'Picture, {kb} KB', { kb })
+			? tf('settings.brand.picture_size', 'Picture, {size}', { size: formatBytes(bytes) })
 			: (logo.url ?? inWords(null));
 	};
 
