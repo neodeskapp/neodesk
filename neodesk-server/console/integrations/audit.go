@@ -3,11 +3,13 @@ package integrations
 import (
 	"context"
 	"database/sql"
+	"encoding/binary"
 	"errors"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
@@ -147,6 +149,7 @@ func (s *Service) AuditEvent(ctx context.Context, e auditlog.Stored) Event {
 		Data: map[string]any{"audit": data}, Key: "audit:" + chainKey(e)}
 	if at, err := time.Parse("2006-01-02T15:04:05.000000Z", e.CreatedAt); err == nil {
 		ev.OccurredAt = httpx.TimeOf(at)
+		ev.ID = "evt_" + auditEventID(at, e.Seq)
 	}
 	if ty != AuditEntry {
 		details := ""
@@ -156,6 +159,28 @@ func (s *Service) AuditEvent(ctx context.Context, e auditlog.Stored) Event {
 		ev.Data["signin"] = signInOf(e.Action, details, provider)
 	}
 	return ev
+}
+
+// auditEventID is the id of the event of the audit entry at seq written
+// at at: a UUIDv7 with the entry's time and, where the random bits go,
+// its place in the chain. Every instance that forwards the entry makes
+// the same id, and the ordered sinks, which deliver by id, send the
+// entries in the chain's order. With ids of their own clocks, two
+// instances forwarding at once could each win some entries of a batch and
+// a syslog server got entry 58 before 57.
+func auditEventID(at time.Time, seq int64) string {
+	var u uuid.UUID
+	ms := at.UnixMilli()
+	if ms < 0 {
+		ms = 0
+	}
+	for i := 0; i < 6; i++ {
+		u[i] = byte(uint64(ms) >> (40 - 8*i))
+	}
+	u[6] = 0x70 // version 7, rand_a 0
+	binary.BigEndian.PutUint64(u[8:], uint64(seq)&(1<<62-1))
+	u[8] |= 0x80 // RFC 4122 variant
+	return u.String()
 }
 
 func chainKey(e auditlog.Stored) string {
