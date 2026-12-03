@@ -7,6 +7,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -191,44 +192,102 @@ func idpName(c saml.Config) string {
 // http or https, never this machine or a cloud metadata address
 // (ssrfguard; private networks are allowed, where identity providers
 // often are), at most saml.MaxMetadataBytes, in ten seconds. The
-// connection goes to the address that was checked.
+// connection goes to the address that was checked. Redirects are
+// followed, up to five (authentik's metadata address answers 302 to its
+// download address, #668), each target checked again; one from https to
+// http is refused.
 func (g *general) fetchMetadata(ctx context.Context, raw string) ([]byte, error) {
-	guard := &ssrfguard.Guard{}
-	u, host, err := guard.CheckHTTPURL(ctx, raw, ssrfguard.Options{AllowPrivate: true})
-	if err != nil {
-		return nil, err
+	return metadataFetcher{guard: &ssrfguard.Guard{}}.fetch(ctx, raw)
+}
+
+// maxMetadataRedirects is how many redirects a metadata fetch follows.
+const maxMetadataRedirects = 5
+
+// metadataFetcher fetches identity provider metadata through guard; dial
+// opens the connections (a net.Dialer when nil).
+type metadataFetcher struct {
+	guard *ssrfguard.Guard
+	dial  func(ctx context.Context, network, addr string) (net.Conn, error)
+}
+
+func (f metadataFetcher) fetch(ctx context.Context, raw string) ([]byte, error) {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	target := raw
+	for hop := 0; ; hop++ {
+		u, host, err := f.guard.CheckHTTPURL(ctx, target, ssrfguard.Options{AllowPrivate: true})
+		if err != nil {
+			if hop > 0 {
+				return nil, fmt.Errorf("the redirect to %s: %w", target, err)
+			}
+			return nil, err
+		}
+		if len(host.Addresses) == 0 {
+			return nil, errors.New("the host has no address")
+		}
+		res, err := f.get(ctx, u.Href, host.Addresses[0])
+		if err != nil {
+			return nil, err
+		}
+		switch res.StatusCode {
+		case http.StatusMovedPermanently, http.StatusFound, http.StatusSeeOther, http.StatusTemporaryRedirect, http.StatusPermanentRedirect:
+			location := res.Header.Get("Location")
+			res.Body.Close()
+			if location == "" {
+				return nil, fmt.Errorf("%s answered %d without an address to go to", u.Href, res.StatusCode)
+			}
+			if hop == maxMetadataRedirects {
+				return nil, fmt.Errorf("%s redirects more than %d times", raw, maxMetadataRedirects)
+			}
+			from, err := url.Parse(u.Href)
+			if err != nil {
+				return nil, err
+			}
+			next, err := from.Parse(location)
+			if err != nil {
+				return nil, fmt.Errorf("%s redirects to an address that can't be read: %w", u.Href, err)
+			}
+			if from.Scheme == "https" && next.Scheme != "https" {
+				return nil, fmt.Errorf("%s redirects from https to %s", u.Href, next.String())
+			}
+			target = next.String()
+			continue
+		case http.StatusOK:
+		default:
+			res.Body.Close()
+			return nil, fmt.Errorf("%s answered %d", u.Href, res.StatusCode)
+		}
+		defer res.Body.Close()
+		return io.ReadAll(io.LimitReader(res.Body, saml.MaxMetadataBytes+1))
 	}
-	if len(host.Addresses) == 0 {
-		return nil, errors.New("the host has no address")
+}
+
+// get sends one GET to href over a connection to address, the checked
+// address of its host, without following a redirect.
+func (f metadataFetcher) get(ctx context.Context, href, address string) (*http.Response, error) {
+	dial := f.dial
+	if dial == nil {
+		dialer := &net.Dialer{Timeout: 5 * time.Second}
+		dial = dialer.DialContext
 	}
-	dialer := &net.Dialer{Timeout: 5 * time.Second}
 	client := &http.Client{
-		Timeout: 10 * time.Second,
 		Transport: &http.Transport{
 			DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
 				_, port, err := net.SplitHostPort(addr)
 				if err != nil {
 					return nil, err
 				}
-				return dialer.DialContext(ctx, network, net.JoinHostPort(host.Addresses[0], port))
+				return dial(ctx, network, net.JoinHostPort(address, port))
 			},
 			TLSHandshakeTimeout: 5 * time.Second,
 		},
-		CheckRedirect: func(*http.Request, []*http.Request) error { return errors.New("redirects are not followed") },
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.Href, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, href, nil)
 	if err != nil {
 		return nil, err
 	}
-	res, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer res.Body.Close()
-	if res.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("the address answered %d", res.StatusCode)
-	}
-	return io.ReadAll(io.LimitReader(res.Body, saml.MaxMetadataBytes+1))
+	return client.Do(req)
 }
 
 // getSAMLTest answers GET /api/settings/saml/test: the caller's last
