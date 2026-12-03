@@ -34,9 +34,9 @@
    },
    "volatile": [
     "data.app.nodeVersion",
-    "data.goServer.uptime",
-    "data.server.memoryUsage",
-    "data.server.uptime",
+    "data.goServer.uptime_seconds",
+    "data.server.heapUsedBytes",
+    "data.server.uptimeSeconds",
     "data.stats.offline",
     "data.stats.online"
    ],
@@ -82,9 +82,15 @@
    },
    "volatile": [
     "data.app.nodeVersion",
-    "data.goServer.uptime",
-    "data.server.memoryUsage",
-    "data.server.uptime",
+    "data.goServer.uptime_seconds",
+    {
+     "path": "data.server.heapUsedBytes",
+     "integer": true
+    },
+    {
+     "path": "data.server.uptimeSeconds",
+     "integer": true
+    },
     {
      "path": "data.stats.offline",
      "integer": true
@@ -143,17 +149,11 @@
    },
    "volatile": [
     "data.app.nodeVersion",
-    "data.goServer.uptime",
-    {
-     "path": "data.goServer.uptime_seconds",
-     "integer": true
-    },
+    "data.goServer.uptime_seconds",
     {
      "path": "data.server.heapUsedBytes",
      "integer": true
     },
-    "data.server.memoryUsage",
-    "data.server.uptime",
     {
      "path": "data.server.uptimeSeconds",
      "integer": true

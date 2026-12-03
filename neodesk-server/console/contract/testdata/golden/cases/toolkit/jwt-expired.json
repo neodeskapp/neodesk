@@ -35,7 +35,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.expiry.secondsLeft"
+    "data.expiry.remainingSeconds"
    ],
    "body": {
     "kind": "json",
@@ -70,7 +70,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.expiry.secondsLeft"
+    "data.expiry.remainingSeconds"
    ],
    "body": {
     "kind": "json",
@@ -113,8 +113,7 @@
     {
      "path": "data.expiry.remainingSeconds",
      "integer": true
-    },
-    "data.expiry.secondsLeft"
+    }
    ],
    "body": {
     "kind": "json",

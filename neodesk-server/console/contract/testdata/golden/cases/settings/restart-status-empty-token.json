@@ -39,7 +39,6 @@
      "path": "data.cacheVersion",
      "format": "9.9.9.9999999999999"
     },
-    "data.uptime",
     {
      "path": "data.uptimeSeconds",
      "integer": true

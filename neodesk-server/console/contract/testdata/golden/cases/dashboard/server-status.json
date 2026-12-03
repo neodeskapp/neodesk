@@ -34,7 +34,7 @@
    },
    "volatile": [
     "data.console_port",
-    "data.uptime"
+    "data.uptime_seconds"
    ],
    "body": {
     "kind": "json",
@@ -81,11 +81,7 @@
    },
    "volatile": [
     "data.console_port",
-    "data.uptime",
-    {
-     "path": "data.uptime_seconds",
-     "integer": true
-    }
+    "data.uptime_seconds"
    ],
    "body": {
     "kind": "json",

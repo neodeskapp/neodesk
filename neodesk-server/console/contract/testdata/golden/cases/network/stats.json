@@ -33,7 +33,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "avg_latency"
+    "avg_latency_ms"
    ],
    "body": {
     "kind": "json",
@@ -74,7 +74,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "avg_latency"
+    "avg_latency_ms"
    ],
    "body": {
     "kind": "json",
@@ -116,7 +116,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "avg_latency"
+    "avg_latency_ms"
    ],
    "body": {
     "kind": "json",
@@ -159,7 +159,6 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "avg_latency",
     "avg_latency_ms"
    ],
    "body": {

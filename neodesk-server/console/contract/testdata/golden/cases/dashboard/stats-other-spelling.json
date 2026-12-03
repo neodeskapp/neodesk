@@ -32,7 +32,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.hbbs.uptime"
+    "data.hbbs.uptime_seconds"
    ],
    "body": {
     "kind": "empty"
@@ -68,11 +68,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.hbbs.uptime",
-    {
-     "path": "data.hbbs.uptime_seconds",
-     "integer": true
-    }
+    "data.hbbs.uptime_seconds"
    ],
    "body": {
     "kind": "json",

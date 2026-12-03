@@ -36,7 +36,7 @@
     "top_apps[*].app_name",
     "top_apps[*].category",
     "top_apps[*].session_count",
-    "top_apps[*].total_secs"
+    "top_apps[*].total_seconds"
    ],
    "body": {
     "kind": "json",
@@ -75,7 +75,7 @@
     "top_apps[*].app_name",
     "top_apps[*].category",
     "top_apps[*].session_count",
-    "top_apps[*].total_secs"
+    "top_apps[*].total_seconds"
    ],
    "body": {
     "kind": "json",
@@ -126,7 +126,10 @@
      "path": "top_apps[*].session_count",
      "integer": true
     },
-    "top_apps[*].total_secs"
+    {
+     "path": "top_apps[*].total_seconds",
+     "integer": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -137,7 +140,7 @@
        "app_name": "<volatile>",
        "category": "<volatile>",
        "session_count": 0,
-       "total_seconds": 20723
+       "total_seconds": 0
       }
      ]
     }

@@ -163,6 +163,10 @@
      "format": "9999-99-99A99:99:99.999A",
      "nullable": true
     },
+    {
+     "path": "sessions[*].duration_seconds",
+     "integer": true
+    },
     "sessions[*].duration_secs",
     {
      "path": "sessions[*].ended_at",
@@ -193,7 +197,7 @@
        "category": "<volatile>",
        "created_at": "<volatile>",
        "device_id": "900100001",
-       "duration_seconds": 2052,
+       "duration_seconds": 0,
        "ended_at": "<volatile>",
        "id": 0,
        "started_at": "<volatile>",
