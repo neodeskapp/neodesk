@@ -673,7 +673,7 @@ func TestTablesShowTimesInTheMachinesZone(t *testing.T) {
 		if r.URL.Path == "/api/devices" {
 			return 200, `{"success":true,"data":{"devices":[{"id":"111","hostname":"front","last_online":"2026-11-24 10:55:31"},{"id":"222","hostname":"back","last_online":"2026-11-24T09:00:00.000Z"}],"total":2}}`
 		}
-		return 200, `{"success":true,"data":{"created_at":"2026-11-23 08:01:02","note":"2026-11-23 08:01:02 was a Monday","size_bytes":1500000,"uptime_seconds":7500,"cpu_percent":62.5,"rate_bps":12500000,"heapUsedBytes":1500000,"uptimeSeconds":7500,"id":12345}}`
+		return 200, `{"success":true,"data":{"created_at":"2026-11-23 08:01:02","note":"2026-11-23 08:01:02 was a Monday","size_bytes":1500000,"uptime_seconds":7500,"cpu_percent":62.5,"rate_bps":12500000,"heapUsedBytes":1500000,"uptimeSeconds":7500,"duration_ms":8,"latency_ms":61000,"id":12345}}`
 	}
 	env := map[string]string{"NEODESK_URL": f.srv.URL, "NEODESK_TOKEN": testToken}
 	_, out, _ := runCLI(t, env, "", "devices", "list")
@@ -682,7 +682,9 @@ func TestTablesShowTimesInTheMachinesZone(t *testing.T) {
 	}
 	_, out, _ = runCLI(t, env, "", "dashboard", "stats")
 	for _, want := range []string{"created_at: 23 Nov 2026, 09:01 CET", "note: 2026-11-23 08:01:02 was a Monday",
-		"size_bytes: 1.5 MB", "uptime_seconds: 2 hrs 5 mins", "cpu_percent: 62.5%", "rate_bps: 12.5 Mbit/s", "heapUsedBytes: 1.5 MB", "uptimeSeconds: 2 hrs 5 mins", "id: 12345"} {
+		"size_bytes: 1.5 MB", "uptime_seconds: 2 hrs 5 mins", "cpu_percent: 62.5%", "rate_bps: 12.5 Mbit/s", "heapUsedBytes: 1.5 MB", "uptimeSeconds: 2 hrs 5 mins", "id: 12345",
+		// Under a second keeps its milliseconds; it was "0 secs" (#705)
+		"duration_ms: 8 ms", "latency_ms: 1 min 1 sec"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("record lacks %q:\n%s", want, out)
 		}

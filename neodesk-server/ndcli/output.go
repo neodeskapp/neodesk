@@ -449,6 +449,10 @@ func (p printer) number(key string, n json.Number) string {
 		if f < 0 || f > float64(math.MaxInt64)/float64(unit) {
 			return n.String()
 		}
+		if unit == time.Millisecond {
+			// Under a second keeps its milliseconds: "8 ms", not "0 sec"
+			return p.r.Millis(time.Duration(f * float64(unit)))
+		}
 		return p.r.Duration(time.Duration(f * float64(unit)))
 	}
 	switch {

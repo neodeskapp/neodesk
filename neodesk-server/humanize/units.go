@@ -133,6 +133,19 @@ func (r Reader) Duration(d time.Duration) string {
 	return r.unit("second", 0, 0)
 }
 
+// Millis is a duration that is often under a second, such as how long a
+// receiver took to answer: under a second in whole milliseconds ("8 ms"),
+// from a second up as Duration. Negative durations give "".
+func (r Reader) Millis(d time.Duration) string {
+	if d < 0 {
+		return ""
+	}
+	if ms := d.Round(time.Millisecond) / time.Millisecond; ms < 1000 {
+		return r.unit("millisecond", float64(ms), 0)
+	}
+	return r.Duration(d)
+}
+
 // Clock is a running time as a clock: "1:02:03", or "4:07" under an hour.
 // Negative durations give "".
 func (r Reader) Clock(d time.Duration) string {

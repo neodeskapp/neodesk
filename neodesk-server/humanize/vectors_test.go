@@ -98,6 +98,8 @@ func run(t *testing.T, v vector) string {
 		return r.ByteRate(arg[float64](t, v, 0))
 	case "duration":
 		return r.Duration(time.Duration(arg[float64](t, v, 0) * float64(time.Second)))
+	case "millis":
+		return r.Millis(time.Duration(arg[float64](t, v, 0) * float64(time.Millisecond)))
 	case "clock":
 		return r.Clock(time.Duration(arg[int64](t, v, 0)) * time.Second)
 	case "list":

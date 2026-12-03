@@ -126,6 +126,11 @@ function duration(loc: string, seconds: number): string {
 	return text;
 }
 
+function millis(loc: string, ms: number): string {
+	const n = Math.round(ms);
+	return n < 1000 ? unit(loc, 'millisecond', n, 0) : duration(loc, n / 1000);
+}
+
 function clock(loc: string, seconds: number): string {
 	const h = Math.floor(seconds / 3600);
 	const m = Math.floor((seconds % 3600) / 60);
@@ -168,6 +173,7 @@ const percents: [number, number][] = [[0, 0], [5, 0], [62, 0], [62.5, 1], [99.95
 const byteSizes = [0, 1, 999, 1000, 1499, 1500, 99999, 999499, 999500, 999999, 1000000, 1500000, 1234567, 99949999, 999949999, 999950000, 1500000000, 1000000000000, 25000000000000];
 const rates = [0, 1, 999, 1000, 850000, 999499, 999500, 12500000, 999960000, 1200000000];
 const durations = [0, 0.4, 1, 59, 60, 61, 119, 3600, 3660, 7500, 86399, 86400, 90000, 93784, 172800, 1000000];
+const millisCases = [0, 0.4, 1, 8, 250.5, 999, 999.6, 1000, 1500, 61000];
 const clocks = [0, 7, 59, 60, 247, 3599, 3600, 3723, 36000, 360000];
 const lists: string[][] = [[], ['A'], ['A', 'B'], ['A', 'B', 'C'], ['A', 'B', 'C', 'D'], ['Ana', 'Inés'], ['Ana', 'hierro'], ['Ana', 'Hilda']];
 
@@ -221,6 +227,7 @@ for (const l of tags) {
 		add(l, 'byteRate', [n], scale(l, n, byteRates));
 	}
 	for (const s of durations) add(l, 'duration', [s], duration(l, s));
+	for (const ms of millisCases) add(l, 'millis', [ms], millis(l, ms));
 	for (const s of clocks) add(l, 'clock', [s], clock(l, s));
 	for (const items of lists) add(l, 'list', [items], new Intl.ListFormat(l, { type: 'conjunction', style: 'long' }).format(items));
 }
