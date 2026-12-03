@@ -49,6 +49,9 @@
      "path": "snapshot.disks[#]",
      "elements": true
     },
+    "snapshot.disks[*].fstype",
+    "snapshot.disks[*].mount",
+    "snapshot.disks[*].sizeBytes",
     {
      "path": "snapshot.history[#]",
      "elements": true
@@ -121,6 +124,9 @@
      "path": "snapshot.disks[#]",
      "elements": true
     },
+    "snapshot.disks[*].fstype",
+    "snapshot.disks[*].mount",
+    "snapshot.disks[*].sizeBytes",
     {
      "path": "snapshot.history[#]",
      "elements": true
@@ -201,6 +207,12 @@
      "path": "snapshot.disks[*].availBytes",
      "integer": true
     },
+    "snapshot.disks[*].fstype",
+    "snapshot.disks[*].mount",
+    {
+     "path": "snapshot.disks[*].sizeBytes",
+     "integer": true
+    },
     {
      "path": "snapshot.disks[*].usedBytes",
      "integer": true
@@ -266,9 +278,9 @@
       "disks": [
        {
         "availBytes": 0,
-        "fstype": "ext4",
-        "mount": "/repo",
-        "sizeBytes": 165295407104,
+        "fstype": "<volatile>",
+        "mount": "<volatile>",
+        "sizeBytes": 0,
         "usedBytes": 0
        }
       ],
@@ -361,6 +373,12 @@
      "path": "snapshot.disks[*].availBytes",
      "integer": true
     },
+    "snapshot.disks[*].fstype",
+    "snapshot.disks[*].mount",
+    {
+     "path": "snapshot.disks[*].sizeBytes",
+     "integer": true
+    },
     {
      "path": "snapshot.disks[*].usedBytes",
      "integer": true
@@ -427,9 +445,9 @@
       "disks": [
        {
         "availBytes": 0,
-        "fstype": "ext4",
-        "mount": "/repo",
-        "sizeBytes": 165295407104,
+        "fstype": "<volatile>",
+        "mount": "<volatile>",
+        "sizeBytes": 0,
         "usedBytes": 0
        }
       ],

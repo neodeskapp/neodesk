@@ -34,11 +34,11 @@
    },
    "volatile": [
     "disks",
-    "node.heapTotal",
-    "node.heapUsed",
+    "node.heapTotalBytes",
+    "node.heapUsedBytes",
     "node.pid",
-    "node.rss",
-    "node.uptime",
+    "node.rssBytes",
+    "node.uptimeSeconds",
     "processes"
    ],
    "body": {
@@ -80,11 +80,11 @@
    },
    "volatile": [
     "disks",
-    "node.heapTotal",
-    "node.heapUsed",
+    "node.heapTotalBytes",
+    "node.heapUsedBytes",
     "node.pid",
-    "node.rss",
-    "node.uptime",
+    "node.rssBytes",
+    "node.uptimeSeconds",
     "processes"
    ],
    "body": {
@@ -130,12 +130,10 @@
    },
    "volatile": [
     "disks",
-    "node.heapTotal",
     {
      "path": "node.heapTotalBytes",
      "integer": true
     },
-    "node.heapUsed",
     {
      "path": "node.heapUsedBytes",
      "integer": true
@@ -144,12 +142,10 @@
      "path": "node.pid",
      "integer": true
     },
-    "node.rss",
     {
      "path": "node.rssBytes",
      "integer": true
     },
-    "node.uptime",
     {
      "path": "node.uptimeSeconds",
      "integer": true

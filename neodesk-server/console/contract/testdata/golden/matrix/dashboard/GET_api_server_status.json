@@ -33,7 +33,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.uptime"
+    "data.uptime_seconds"
    ],
    "body": {
     "kind": "json",
@@ -79,7 +79,6 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.uptime",
     {
      "path": "data.uptime_seconds",
      "integer": true
