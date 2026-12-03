@@ -207,6 +207,29 @@ func (s *Server) devicePasswordClient(deviceID string) string {
 	return devicePasswordClientStock
 }
 
+// noteStockClient types a device as RustDesk when a plain heartbeat (one
+// that matched its registered uuid) carries none of what every NeoDesk app
+// sends: no product, no telemetry schema, no capabilities, no envelope.
+// The device_type of a NeoDesk app that ran under the same ID before
+// stays otherwise, and devicePasswordClient then took a stock RustDesk
+// for an older NeoDesk (#671).
+func (s *Server) noteStockClient(p *db.Peer, body clientHeartbeatRequest) {
+	if p == nil || body.ProductSKU != "" || body.TelemetrySchema != 0 || len(body.Capabilities) > 0 ||
+		body.ConnMode != "" || len(body.TelemetryEnvelope) > 0 || len(body.NeoDeskEnvelope) > 0 {
+		return
+	}
+	switch strings.ToLower(p.DeviceType) {
+	case "neodesk", "neodesk-support":
+	default:
+		return
+	}
+	if err := s.db.UpdatePeerFields(p.ID, map[string]string{"device_type": "rustdesk"}); err != nil {
+		log.Printf("[device-password] type %s as RustDesk: %v", p.ID, err)
+		return
+	}
+	log.Printf("[api] %s sends the heartbeat of a stock RustDesk client; its type %q is now rustdesk", p.ID, p.DeviceType)
+}
+
 func (s *Server) devicePasswordStatusOf(deviceID string, row *db.DevicePassword) devicePasswordStatus {
 	st := devicePasswordStatus{Available: s.deviceVault != nil, Client: s.devicePasswordClient(deviceID)}
 	if policy, err := s.effectiveDevicePasswordPolicy(deviceID); err == nil {
