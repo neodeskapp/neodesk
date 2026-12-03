@@ -205,6 +205,12 @@ func anonymiseAudit(ctx context.Context, c *columns, p person) (int64, error) {
 	if err := rows.Err(); err != nil {
 		return 0, err
 	}
+	// An entry the chain sealed already is marked as changed by the
+	// erasure, so the chain's check doesn't take it for tampering
+	mark := ""
+	if c.has(ctx, "audit_log", "chain_redacted") {
+		mark = `, chain_redacted = 1`
+	}
 	full := newNameMatcher(p.Username, p.Email, p.DisplayName)
 	names := newNameMatcher(p.Username, p.Email)
 	var changed int64
@@ -221,7 +227,7 @@ func anonymiseAudit(ctx context.Context, c *columns, p person) (int64, error) {
 		}
 		changed++
 		if next != e.details {
-			if _, err := c.q.Exec(ctx, `UPDATE audit_log SET details = ? WHERE id = ?`, next, e.id); err != nil {
+			if _, err := c.q.Exec(ctx, `UPDATE audit_log SET details = ?`+mark+` WHERE id = ?`, next, e.id); err != nil {
 				return 0, fmt.Errorf("audit entry %d: %w", e.id, err)
 			}
 		}
@@ -230,11 +236,11 @@ func anonymiseAudit(ctx context.Context, c *columns, p person) (int64, error) {
 	if c.has(ctx, "audit_log", "ip_address") {
 		ip = `, ip_address = NULL`
 	}
-	if _, err := c.q.Exec(ctx, `UPDATE audit_log SET user_id = NULL`+ip+` WHERE user_id = ?`, p.ID); err != nil {
+	if _, err := c.q.Exec(ctx, `UPDATE audit_log SET user_id = NULL`+ip+mark+` WHERE user_id = ?`, p.ID); err != nil {
 		return 0, fmt.Errorf("audit log of %d: %w", p.ID, err)
 	}
 	if target {
-		if _, err := c.q.Exec(ctx, `UPDATE audit_log SET target_user_id = NULL WHERE target_user_id = ?`, p.ID); err != nil {
+		if _, err := c.q.Exec(ctx, `UPDATE audit_log SET target_user_id = NULL`+mark+` WHERE target_user_id = ?`, p.ID); err != nil {
 			return 0, fmt.Errorf("audit log about %d: %w", p.ID, err)
 		}
 	}

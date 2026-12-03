@@ -30,6 +30,12 @@ import (
 // existed) are sealed in the order of their id the next time anything is
 // sealed.
 //
+// Erasing an account's personal data takes the person out of entries
+// that are sealed already. It marks each entry it changes (chain_redacted):
+// Verify still checks that such an entry keeps its place in the chain, and
+// the entries after it keep their hashes, but it doesn't check its content
+// against its hash. Report.Redacted counts them.
+//
 // Retention deletes the oldest entries only, and keeps the number and
 // hash of the last one it deleted in audit_chain: the first entry left
 // must follow it. Verify walks the chain and names the first entry that
@@ -59,6 +65,7 @@ var chainColumns = []struct{ name, sqlite, postgres string }{
 	{"prev_hash", "TEXT", "TEXT"},
 	{"entry_hash", "TEXT", "TEXT"},
 	{"chain_user_id", "INTEGER", "BIGINT"},
+	{"chain_redacted", "INTEGER", "INTEGER"},
 }
 
 // chainLockKey is the PostgreSQL advisory lock every writer of the chain
@@ -179,18 +186,22 @@ type Stored struct {
 	Hash         string  `json:"hash"`
 	// ChainUserID is the account that acted when the entry was sealed.
 	ChainUserID *int64 `json:"-"`
+	// Redacted is set when an erasure of personal data changed the entry
+	// after it was written.
+	Redacted bool `json:"-"`
 }
 
-const storedColumns = `id, created_at, user_id, action, details, ip_address, target_user_id, chain_seq, prev_hash, entry_hash, chain_user_id`
+const storedColumns = `id, created_at, user_id, action, details, ip_address, target_user_id, chain_seq, prev_hash, entry_hash, chain_user_id, chain_redacted`
 
 func scanStored(row interface{ Scan(...any) error }) (Stored, error) {
 	var s Stored
 	var created any
-	var user, target, seq, chainUser sql.NullInt64
+	var user, target, seq, chainUser, redacted sql.NullInt64
 	var details, ip, prev, hash sql.NullString
-	if err := row.Scan(&s.ID, &created, &user, &s.Action, &details, &ip, &target, &seq, &prev, &hash, &chainUser); err != nil {
+	if err := row.Scan(&s.ID, &created, &user, &s.Action, &details, &ip, &target, &seq, &prev, &hash, &chainUser, &redacted); err != nil {
 		return s, err
 	}
+	s.Redacted = redacted.Valid && redacted.Int64 != 0
 	s.CreatedAt = TimeText(created)
 	s.UserID, s.TargetUserID, s.ChainUserID = nullInt(user), nullInt(target), nullInt(chainUser)
 	s.Details, s.IP = nullString(details), nullString(ip)
@@ -407,6 +418,10 @@ type Report struct {
 	// Anchor is where retention left the chain: the first entry must
 	// follow it.
 	Anchor Link `json:"anchor"`
+	// Redacted is how many of the checked entries an erasure of personal
+	// data changed: their place in the chain is checked, their content
+	// isn't.
+	Redacted int64 `json:"redacted,omitempty"`
 	// Head is the last entry's number and hash. Note it somewhere else to
 	// prove later that nothing after it was rewritten.
 	Head    Link     `json:"head"`
@@ -465,6 +480,9 @@ func Verify(ctx context.Context, db *store.DB) (Report, error) {
 			}
 			rep.Last = s.Seq
 			rep.Checked++
+			if s.Redacted {
+				rep.Redacted++
+			}
 			prev = Link{Seq: s.Seq, Hash: s.Hash}
 			after = s.Seq
 		}
@@ -487,7 +505,7 @@ func check(ctx context.Context, db *store.DB, s Stored, prev Link) *Problem {
 	case s.Seq != prev.Seq+1 || s.PrevHash != prev.Hash:
 		p.Reason = "missing_before"
 		p.Message = "Entry " + chainNum(s.ID) + " (chain number " + chainNum(s.Seq) + ") doesn't follow the entry before it: an entry before it was removed or changed."
-	case s.Hash != s.expectedHash():
+	case !s.Redacted && s.Hash != s.expectedHash():
 		p.Reason = "changed"
 		p.Message = "Entry " + chainNum(s.ID) + " (chain number " + chainNum(s.Seq) + ") was changed after it was written."
 	case !sameAccount(ctx, db, s):
