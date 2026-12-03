@@ -559,6 +559,9 @@ func (s *Service) Finish(ctx context.Context, r *Recording, state, reason string
 	if cur.Format == "webm" && cur.Source == "browser" && cur.headLen == 0 && cur.plain > 0 {
 		s.writeWebMDuration(ctx, cur, durationMS)
 	}
+	if cur.Format == "webm" && cur.Source == "client" && cur.headLen > 0 {
+		s.stretchWebMDuration(ctx, cur, durationMS)
+	}
 	ended := s.now().UnixMilli()
 	_, err = s.db.Exec(ctx, `UPDATE recording_recordings SET state = ?, ended_ms = ?, duration_ms = ?, end_reason = ? WHERE id = ? AND state = ?`,
 		state, ended, durationMS, truncate(reason, 200), r.ID, StateRecording)
@@ -590,6 +593,33 @@ func (s *Service) writeWebMDuration(ctx context.Context, r *Recording, durationM
 		return
 	}
 	if err := s.setHead(ctx, r, head, replaces); err != nil {
+		s.warn("Recording length not written:", err.Error())
+	}
+}
+
+// stretchWebMDuration sets the length in the header the NeoDesk app sent
+// at the end to the recording's, where the app's is shorter
+// (webmStretchedDuration). A header the patch doesn't understand stays as
+// it is.
+func (s *Service) stretchWebMDuration(ctx context.Context, r *Recording, durationMS int64) {
+	st, err := s.storageOf(ctx, r)
+	if err != nil {
+		return
+	}
+	name := headName(r.ID)
+	stored, err := st.Get(ctx, name)
+	if err != nil {
+		return
+	}
+	head, err := s.open(r, name, stored)
+	if err != nil {
+		return
+	}
+	patched, ok := webmStretchedDuration(head, float64(durationMS))
+	if !ok {
+		return
+	}
+	if err := s.setHead(ctx, r, patched, r.headReplaces); err != nil {
 		s.warn("Recording length not written:", err.Error())
 	}
 }

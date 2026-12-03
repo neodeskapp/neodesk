@@ -151,3 +151,90 @@ func webmWithDuration(first []byte, durationMS float64) (head []byte, replaces i
 	}
 	return nil, 0, false
 }
+
+// webmStretchedDuration answers the start of a WebM file with the Duration
+// in its segment's Info set to durationMS where it is shorter, in place
+// (same size, so no offset moves). The NeoDesk app's muxer writes the
+// time of the last frame as the length, so a session whose picture stood
+// still at the end made a video shorter than the session (#665); with the
+// session's length a player plays and seeks to the end, on the last
+// picture. ok is false when there is nothing to change or the start isn't
+// one the patch understands: no Info with a Duration of 4 or 8 bytes
+// before the first Cluster.
+func webmStretchedDuration(head []byte, durationMS float64) (out []byte, ok bool) {
+	id, p, ok := readID(head, 0)
+	if !ok || id != ebmlHeaderID {
+		return nil, false
+	}
+	size, unknown, p, ok := readSize(head, p)
+	if !ok || unknown || p+int(size) > len(head) {
+		return nil, false
+	}
+	p += int(size)
+	id, p, ok = readID(head, p)
+	if !ok || id != segmentID {
+		return nil, false
+	}
+	if _, _, p, ok = readSize(head, p); !ok {
+		return nil, false
+	}
+	for p < len(head) {
+		id, q, ok := readID(head, p)
+		if !ok {
+			return nil, false
+		}
+		size, unknown, dataStart, ok := readSize(head, q)
+		if !ok || unknown {
+			return nil, false
+		}
+		end := dataStart + int(size)
+		switch id {
+		case clusterID:
+			return nil, false
+		case infoID:
+			if end > len(head) {
+				return nil, false
+			}
+			scale, at, width := uint64(1000000), -1, 0
+			for c := dataStart; c < end; {
+				cid, cq, ok := readID(head, c)
+				if !ok {
+					return nil, false
+				}
+				csize, cunknown, cdata, ok := readSize(head, cq)
+				if !ok || cunknown || cdata+int(csize) > end {
+					return nil, false
+				}
+				switch cid {
+				case durationID:
+					at, width = cdata, int(csize)
+				case timecodeScaleID:
+					scale = 0
+					for i := 0; i < int(csize); i++ {
+						scale = scale<<8 | uint64(head[cdata+i])
+					}
+				}
+				c = cdata + int(csize)
+			}
+			if at < 0 || scale == 0 || (width != 4 && width != 8) {
+				return nil, false
+			}
+			want := durationMS * 1e6 / float64(scale)
+			out = append([]byte{}, head...)
+			if width == 4 {
+				if float64(math.Float32frombits(binary.BigEndian.Uint32(head[at:]))) >= want {
+					return nil, false
+				}
+				binary.BigEndian.PutUint32(out[at:], math.Float32bits(float32(want)))
+			} else {
+				if math.Float64frombits(binary.BigEndian.Uint64(head[at:])) >= want {
+					return nil, false
+				}
+				binary.BigEndian.PutUint64(out[at:], math.Float64bits(want))
+			}
+			return out, true
+		}
+		p = end
+	}
+	return nil, false
+}
