@@ -39,7 +39,8 @@
     With -Uninstall, also remove installation data and keys
 
 .PARAMETER SkipVerify
-    Skip the SHA-256 and signature checks of a downloaded binary
+    Skip the SHA-256 and signature checks of a downloaded binary or one
+    given with -Binary
 
 .PARAMETER Update
     Update without questions.
@@ -1551,6 +1552,89 @@ function Test-ReleaseSignature {
     return $false
 }
 
+# Says that a binary given with -Binary goes in unchecked, why, and how to
+# check it by hand.
+function Write-BinaryNotChecked {
+    param([string]$Reason)
+    Print-Warning "The binary is not checked against a release: $Reason."
+    Print-Info "To check it yourself: (Get-FileHash <file> -Algorithm SHA256).Hash must be the file's line in SHA256SUMS of the release you took it from."
+}
+
+# Checks $Path, a binary given with -Binary, the way a download is checked
+# when $Version names a release of the repository: its SHA-256 is one the
+# release's SHA256SUMS lists, and the installed neodesk-server verifies the
+# list's signature (verify-release --sums; a first install checks the
+# SHA-256 only, as a download does). A version without a release (a build
+# of main, a fork's) or no answer (offline) leaves the file unchecked and
+# says so; -SkipVerify checks nothing. $false when the release refuses it.
+function Test-BinaryFileOfRelease {
+    param([string]$Path, [string]$Version)
+    if ($script:SKIP_VERIFY) {
+        Print-Warning "SHA-256 and signature checks skipped (-SkipVerify)"
+        return $true
+    }
+    if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') {
+        Write-BinaryNotChecked "its version ($Version) names no release"
+        return $true
+    }
+    if (-not $script:UPDATE_GITHUB_OWNER_GIVEN -and (Get-ConsoleEnvValue -Key "UPDATE_GITHUB_OWNER")) { $script:UPDATE_GITHUB_OWNER = Get-ConsoleEnvValue -Key "UPDATE_GITHUB_OWNER" }
+    if (-not $script:UPDATE_GITHUB_REPO_GIVEN -and (Get-ConsoleEnvValue -Key "UPDATE_GITHUB_REPO")) { $script:UPDATE_GITHUB_REPO = Get-ConsoleEnvValue -Key "UPDATE_GITHUB_REPO" }
+    $repo = "$($script:UPDATE_GITHUB_OWNER)/$($script:UPDATE_GITHUB_REPO)"
+    $base = "https://github.com/$repo/releases/download/v$Version"
+    $dir = Join-Path ([IO.Path]::GetTempPath()) ("neodesk-check-" + [Guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    try {
+        $sums = Join-Path $dir "SHA256SUMS"
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            Invoke-WebRequest -Uri "$base/SHA256SUMS" -OutFile $sums -UseBasicParsing -TimeoutSec 60 -ErrorAction Stop
+        } catch {
+            $status = 0
+            if ($_.Exception.Response) { try { $status = [int]$_.Exception.Response.StatusCode } catch { $status = 0 } }
+            if (-not $status -and "$($_.Exception.Message)" -match '\b404\b') { $status = 404 }
+            if ($status -eq 404) { Write-BinaryNotChecked "$Version is not a release of $repo" }
+            else { Write-BinaryNotChecked "$base/SHA256SUMS could not be read ($($_.Exception.Message))" }
+            return $true
+        }
+        $sum = (Get-FileHash -Path $Path -Algorithm SHA256).Hash.ToLower()
+        $name = $null
+        foreach ($line in Get-Content $sums) {
+            $parts = $line.Trim() -split '\s+', 2
+            if ($parts.Count -eq 2 -and $parts[0].ToLower() -eq $sum) { $name = $parts[1].TrimStart('*'); break }
+        }
+        if (-not $name -or $name -notmatch '^[A-Za-z0-9._-]+$') {
+            Print-Error "The binary is not a file of the release v${Version}: its SHA-256 is not in the release's SHA256SUMS"
+            Print-Info "Nothing was installed. Download it again from $base, or install a binary you built yourself with -SkipVerify"
+            return $false
+        }
+        Print-Success "SHA-256 of the binary matches $name of the release v$Version"
+        $exe = Get-ServerBinaryPath
+        if (-not (Test-BinaryChecksFileLists -Path $exe)) {
+            Print-Warning "The release signature is checked from the second install on: this install checks the binary's SHA-256 over HTTPS only."
+            return $true
+        }
+        $sig = Join-Path $dir "SHA256SUMS.sig"
+        try {
+            Invoke-WebRequest -Uri "$base/SHA256SUMS.sig" -OutFile $sig -UseBasicParsing -TimeoutSec 60 -ErrorAction Stop
+        } catch {
+            Print-Error "The release v$Version has no signature for its SHA256SUMS, so the binary is not installed"
+            return $false
+        }
+        $file = Join-Path $dir $name
+        Copy-Item -Path $Path -Destination $file -Force
+        $output = @(& $exe verify-release --sums $sums --signature $sig --name $name $file 2>&1 | ForEach-Object { "$_" })
+        if ($LASTEXITCODE -ne 0) {
+            Print-Error "The installed neodesk-server refused the release v${Version}: $((($output -join ' ') -replace '^neodesk-server verify-release: ', ''))"
+            Print-Info "Nothing was installed. A release signed with another key (a fork's) installs with -SkipVerify"
+            return $false
+        }
+        Print-Success "Release signature of v$Version checked by the installed neodesk-server"
+        return $true
+    } finally {
+        Remove-Item -Path $dir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 # A checked binary for this machine from -Binary, -FromSource or the
 # release, in a temporary folder. Sets $script:STAGED_SERVER_BINARY and
 # $script:STAGED_SERVER_VERSION; returns $true on success.
@@ -1577,6 +1661,9 @@ function Get-StagedServerBinary {
     }
     if (-not (Test-BinaryHasSubcommands -Path $staged)) {
         Print-Error "The new binary is not a release with the web console inside ($line)"
+        return $false
+    }
+    if ($script:BINARY_FILE -and -not (Test-BinaryFileOfRelease -Path $staged -Version ("$line" -split '\s+')[1])) {
         return $false
     }
     $script:STAGED_SERVER_BINARY = $staged

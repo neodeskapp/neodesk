@@ -1517,6 +1517,65 @@ test_reinstall_keeps_the_relay_address() (
     rm -rf "$TEST_DIR"
 )
 
+# #742: a binary given with --binary is checked like a download when its
+# version names a release: its SHA-256 must be in the release's SHA256SUMS
+# and the list's signature must verify. A version without a release, or no
+# answer from GitHub, installs it unchecked with a line that says so and
+# how to check it; --skip-verify checks nothing.
+test_binary_file_is_checked() (
+    load
+    print_success() { echo "$1"; }
+    print_warning() { echo "$1"; }
+    print_error() { echo "$1"; }
+    print_info() { echo "$1"; }
+    local rel="$TEST_DIR/releases" bin="$TEST_DIR/given/neodesk-server" out
+    mkdir -p "$rel/v4.0.0-rc.1" "$TEST_DIR/given"
+    # A binary that runs, has the subcommands and says its version
+    printf '#!/bin/sh\n# upgrade-env --from FILE\necho "neodesk-server ${FAKE_VERSION:-4.0.0-rc.1} (built 2026-12-03T03:53:07Z, commit x)"\n' > "$bin"
+    chmod +x "$bin"
+    printf '%s  neodesk-server-linux-amd64\n' "$(sha256sum "$bin" | awk '{ print $1 }')" > "$rel/v4.0.0-rc.1/SHA256SUMS"
+    printf 'sig\n' > "$rel/v4.0.0-rc.1/SHA256SUMS.sig"
+    # GitHub: the files under $rel, 404 for others; OFFLINE: no answer
+    curl() {
+        local dest="" url="" arg
+        while [ $# -gt 0 ]; do
+            case "$1" in -o) dest="$2"; shift ;; -w|--connect-timeout|--max-time|--retry) shift ;; -*) ;; *) url="$1" ;; esac
+            shift
+        done
+        echo "$url" >> "$TEST_DIR/curl.log"
+        [ -z "${OFFLINE:-}" ] || { printf '000'; return 6; }
+        local path="${url#https://github.com/neodeskapp/neodesk/releases/download/}"
+        if [ -f "$rel/$path" ]; then cp "$rel/$path" "$dest"; printf '200'; else printf '404'; fi
+    }
+    verify_release_list() { echo "SIGNATURE $2 $(basename "$(ls "$1"/SHA256SUMS.sig)")" >> "$TEST_DIR/verify.log"; return "${SIGNATURE_RC:-0}"; }
+    UPDATE_GITHUB_OWNER=neodeskapp
+    UPDATE_GITHUB_REPO=neodesk
+    SERVER_BINARY_FILE="$bin"
+    SKIP_VERIFY=false
+
+    out=$(obtain_server_binary 2>&1) || fail "a binary of the release was refused: $out"
+    grep -q 'releases/download/v4.0.0-rc.1/SHA256SUMS$' "$TEST_DIR/curl.log" || fail "the release's SHA256SUMS was not read: $(cat "$TEST_DIR/curl.log" 2>/dev/null)"
+    grep -qx 'SIGNATURE neodesk-server-linux-amd64 SHA256SUMS.sig' "$TEST_DIR/verify.log" || fail "the signature of SHA256SUMS was not checked: $out"
+    case "$out" in *"matches neodesk-server-linux-amd64 of the release v4.0.0-rc.1"*) ;; *) fail "the check is not named: $out" ;; esac
+
+    # The signature refused
+    if out=$(SIGNATURE_RC=1 obtain_server_binary 2>&1); then fail "a release whose signature does not verify was installed: $out"; fi
+    # A binary that is not the release's
+    printf 'ffff  neodesk-server-linux-amd64\n' > "$rel/v4.0.0-rc.1/SHA256SUMS"
+    if out=$(obtain_server_binary 2>&1); then fail "a binary not in the release's SHA256SUMS was installed: $out"; fi
+    case "$out" in *"not a file of the release v4.0.0-rc.1"*) ;; *) fail "the refusal: $out" ;; esac
+    # --skip-verify: nothing is read
+    : > "$TEST_DIR/curl.log"
+    out=$(SKIP_VERIFY=true obtain_server_binary 2>&1) || fail "--skip-verify refused the binary: $out"
+    [ ! -s "$TEST_DIR/curl.log" ] || fail "--skip-verify still read the release: $(cat "$TEST_DIR/curl.log")"
+    # A build of main (no release of that version) and offline: unchecked, said so
+    out=$(FAKE_VERSION=4.0.24 obtain_server_binary 2>&1) || fail "a build without a release was refused: $out"
+    case "$out" in *"not checked against a release: 4.0.24 is not a release"*"sha256sum -c --ignore-missing SHA256SUMS"*) ;; *) fail "a build without a release: $out" ;; esac
+    out=$(OFFLINE=1 obtain_server_binary 2>&1) || fail "an offline update was refused: $out"
+    case "$out" in *"not checked against a release"*"could not be read"*) ;; *) fail "offline: $out" ;; esac
+    rm -rf "$TEST_DIR" "${STAGED_SERVER_DIR:-}"
+)
+
 # LINUX-NATIVE-6: the PostgreSQL question offers this machine or an
 # existing database by URI; a URI skips setting PostgreSQL up here, and a
 # database host elsewhere without a URI stops instead of making the
@@ -2164,6 +2223,7 @@ test_interactive_install_asks_first
 test_certificate_names_the_relay_address
 test_fixed_relay_mode_is_said
 test_reinstall_keeps_the_relay_address
+test_binary_file_is_checked
 test_postgresql_question
 test_uninstall_says_what_stays
 test_purge_handles_backups_and_the_database
