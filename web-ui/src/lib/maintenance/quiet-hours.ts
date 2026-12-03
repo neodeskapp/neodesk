@@ -5,6 +5,7 @@
  * the rules list shows.
  */
 
+import { formatTime } from '#lib/i18n/format.ts';
 import type { QuietHours, QuietHoursBody } from '#lib/api/automation.ts';
 
 export const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -121,10 +122,15 @@ export function dayRanges(days: readonly string[], dayName: (d: Weekday) => stri
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
 
-/** "Quiet Mon–Fri 22:00–07:00", or "Quiet every day 22:00–07:00" */
+/** "Quiet Mon–Fri 22:00–07:00" ("10:00 PM–7:00 AM" on a 12-hour clock), or "Quiet every day 22:00–07:00" */
 export function quietSummary(qh: Pick<QuietHours, 'days' | 'start_time' | 'end_time'>, t: Translate): string {
 	const days = qh.days.filter(isWeekday);
 	const dayText =
 		days.length === 7 ? t('maintenance.rule_quiet_every_day') : dayRanges(days, (d) => t(`days.${d}`));
-	return t('maintenance.rule_quiet_summary', { days: dayText, from: qh.start_time, to: qh.end_time });
+	// Stored HH:MM wall clocks, shown on the reader's clock
+	return t('maintenance.rule_quiet_summary', {
+		days: dayText,
+		from: formatTime(qh.start_time, { empty: qh.start_time }),
+		to: formatTime(qh.end_time, { empty: qh.end_time })
+	});
 }

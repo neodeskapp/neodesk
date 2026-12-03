@@ -1,4 +1,5 @@
-import { describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
 import {
 	dayRanges,
 	quietBody,
@@ -6,6 +7,10 @@ import {
 	quietSummary,
 	sameQuiet
 } from '../../../src/lib/maintenance/quiet-hours.ts';
+
+// Quiet hours read on en-GB's 24-hour clock
+beforeAll(() => setFormatPrefs({ formats: 'en-GB' }));
+afterAll(() => setFormatPrefs({ formats: 'auto' }));
 
 const t = (key: string, values?: Record<string, string | number>) => {
 	if (key.startsWith('days.')) return key.slice(5, 6).toUpperCase() + key.slice(6);

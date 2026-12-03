@@ -407,6 +407,39 @@ export function dayStart(day: string, o: ZoneOptions & { hour?: number } = {}): 
 	return new Date(at);
 }
 
+/**
+ * A date and time as a datetime-local field writes it ("2026-12-01T22:00"),
+ * read as the wall clock in zone (the reader's when empty); null when the
+ * text is no such time or the zone unknown. A time the clocks skip reads as
+ * the hour after.
+ */
+export function wallClockInstant(local: string, zone = ''): number | null {
+	const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(local).trim());
+	const z = zone || readerTimeZone();
+	if (!m || !knownZone(z)) return null;
+	const [y, mo, d, h, mi] = m.slice(1).map(Number) as [number, number, number, number, number];
+	const wall = Date.UTC(y, mo - 1, d, h, mi);
+	if (Number.isNaN(wall)) return null;
+	const first = wall - zoneOffsetMs(wall, z);
+	return wall - zoneOffsetMs(first, z);
+}
+
+/** An instant as the wall clock in zone (the reader's when empty), the way a datetime-local field takes it */
+export function wallClockText(at: number, zone = ''): string {
+	const z = zone && knownZone(zone) ? zone : readerTimeZone();
+	const parts = dateFormat('en-US', {
+		timeZone: z,
+		hourCycle: 'h23',
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit',
+		hour: '2-digit',
+		minute: '2-digit'
+	}).formatToParts(at);
+	const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
+	return `${part('year').padStart(4, '0')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`;
+}
+
 /** The calendar day delta days after day ("2026-12-31", 1 is "2027-01-01") */
 export function shiftDay(day: string, delta: number): string {
 	const m = DAY.exec(String(day).trim());
@@ -828,6 +861,38 @@ function displayNames(type: 'language' | 'currency'): Intl.DisplayNames | null {
 		nameFormats.set(key, names);
 	}
 	return nameFormats.get(key) ?? null;
+}
+
+/** A language's name in the console language ("Deutsch" is "German" for an English console), with a capital first letter; fallback when Intl has none */
+export function languageName(code: string, fallback = ''): string {
+	let name: string | undefined;
+	try {
+		name = displayNames('language')?.of(code);
+	} catch {
+		name = undefined;
+	}
+	if (!name || name === code) return fallback || code;
+	return name.charAt(0).toLocaleUpperCase(i18n.lang || 'en') + name.slice(1);
+}
+
+const pluralRules = new Map<string, Intl.PluralRules>();
+
+/**
+ * The plural category of a count in a language: 'one', 'few', 'many' ...
+ * Plural forms belong to the text, so the language decides, not Formats;
+ * 'other' when the browser doesn't know the language.
+ */
+export function pluralRule(count: number, language: string): Intl.LDMLPluralRule {
+	let rules = pluralRules.get(language);
+	if (!rules) {
+		try {
+			rules = new Intl.PluralRules(language || 'en');
+		} catch {
+			rules = new Intl.PluralRules('en');
+		}
+		pluralRules.set(language, rules);
+	}
+	return Number.isFinite(count) ? rules.select(count) : 'other';
 }
 
 export interface FormatsChoice {
