@@ -14,7 +14,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 const accountPrefix = "token_account_"
@@ -35,7 +36,7 @@ func (s *Service) NoteAccount(ctx context.Context, token string, userID int64) e
 	if ok, err := hasTable(ctx, s.db, "server_config"); err != nil || !ok {
 		return err
 	}
-	data, err := json.Marshal(notedAccount{Token: token, UserID: userID, At: s.now().UTC().Format(time.RFC3339)})
+	data, err := json.Marshal(notedAccount{Token: token, UserID: userID, At: httpx.ISOTime(s.now())})
 	if err != nil {
 		return err
 	}

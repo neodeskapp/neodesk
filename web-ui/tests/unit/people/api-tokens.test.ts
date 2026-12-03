@@ -91,8 +91,8 @@ describe('what ends with a token', () => {
 
 	test('the revoke dialog lists the accounts the token created, which stay (#621)', () => {
 		const accounts = [
-			{ id: 7, username: 'anna', at: '2026-12-03T02:00:00Z' },
-			{ id: 9, username: 'zoe', at: '2026-12-03T02:01:00Z' }
+			{ id: 7, username: 'anna', at: '2026-12-03T02:00:00.000Z' },
+			{ id: 9, username: 'zoe', at: '2026-12-03T02:01:00.000Z' }
 		];
 		expect(revokeMessage(token({ accounts }), t)).toBe(
 			"Revoke Backup? Scripts that use it stop working right away. This can't be undone. " +
