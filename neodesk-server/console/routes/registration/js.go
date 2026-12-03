@@ -55,6 +55,24 @@ func join(list []any, sep string) (string, error) {
 	return strings.Join(parts, sep), nil
 }
 
+// tagList is the tags of an enrollment approval as the API server takes
+// them, a text of tags split at commas: a list of texts (what the command
+// line sent up to version 3.7) is joined with commas, anything else is
+// left as it is.
+func tagList(v any) any {
+	list, ok := v.([]any)
+	if !ok {
+		return v
+	}
+	for _, item := range list {
+		if _, ok := item.(string); !ok {
+			return v
+		}
+	}
+	s, _ := join(list, ",")
+	return s
+}
+
 // textOr is (v || fallback) for a value a route calls a text method on:
 // the fallback when v is not truthy, v when it is text, and the
 // TypeError otherwise.
