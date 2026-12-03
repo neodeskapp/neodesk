@@ -147,5 +147,6 @@ func Register(d *kit.Deps) {
 	r.Post("/api/strategies/assign", h.assignStrategy, auth, requireAdmin)
 	r.Put("/api/strategies/{guid}/status", h.strategyStatus, auth, requireAdmin)
 	r.Get("/api/devices", h.devices, unlessBearer, auth)
+	r.Post("/api/devices/{guid}/assign", h.assignDevice, auth, requirePanelAdmin)
 	r.Get("/api/peer-key/{id}", h.peerKey, auth)
 }

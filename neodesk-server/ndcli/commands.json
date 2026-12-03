@@ -13468,6 +13468,10 @@
    "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
   },
   {
+   "route": "POST /api/devices/{guid}/assign",
+   "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
+  },
+  {
    "route": "POST /api/support/devices/{id}/caller",
    "reason": "Used by the remote viewer while it waits for the person at a quick support computer, not by an admin."
   },
