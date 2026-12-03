@@ -18,7 +18,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/schema"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
@@ -312,7 +312,8 @@ func startOrderName(consoleFirst bool) string {
 // createSchema creates the tables in the database at target (a SQLite path
 // or a postgres:// address) the way the server does at its start: the
 // signal server's migration and the console's, in the given order, then
-// the console's session table.
+// the tables and columns the console's features add when it starts
+// (package console/schema), which the console runs after both.
 func createSchema(ctx context.Context, target string, consoleFirst bool) error {
 	server := func() error {
 		gdb, err := db.Open(target)
@@ -331,39 +332,45 @@ func createSchema(ctx context.Context, target string, consoleFirst bool) error {
 		}
 		return nil
 	}
-	console := func() error {
+	// withConsole runs fn on the console's store of the database.
+	withConsole := func(fn func(*store.DB) error) error {
 		var sdb *store.DB
 		var closePool func()
 		if isPG(target) {
 			pg, err := db.OpenPostgres(target)
 			if err != nil {
-				return fmt.Errorf("console schema: %w", err)
+				return err
 			}
 			sdb, closePool = store.OpenPostgres(pg.Pool()), func() { _ = pg.Close() }
 		} else {
 			var err error
 			if sdb, err = store.OpenSQLite(target); err != nil {
-				return fmt.Errorf("console schema: %w", err)
+				return err
 			}
 			closePool = func() {}
 		}
 		defer closePool()
-		err := sdb.Migrate(ctx)
-		if err == nil {
-			// The console's session manager creates panel_sessions.
-			_, err = session.New(ctx, session.Options{DB: sdb, Secret: "migrate"})
-		}
+		err := fn(sdb)
 		if cerr := sdb.Close(); err == nil {
 			err = cerr
 		}
-		if err != nil {
+		return err
+	}
+	console := func() error {
+		if err := withConsole(func(sdb *store.DB) error { return sdb.Migrate(ctx) }); err != nil {
 			return fmt.Errorf("console schema: %w", err)
 		}
 		return nil
 	}
-	steps := []func() error{server, console}
+	features := func() error {
+		if err := withConsole(func(sdb *store.DB) error { return schema.Ensure(ctx, sdb) }); err != nil {
+			return fmt.Errorf("console features' schema: %w", err)
+		}
+		return nil
+	}
+	steps := []func() error{server, console, features}
 	if consoleFirst {
-		steps = []func() error{console, server}
+		steps = []func() error{console, server, features}
 	}
 	for _, step := range steps {
 		if err := step(); err != nil {

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -15,6 +16,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
@@ -29,13 +32,17 @@ const (
 	goServerFirst origin = iota
 	consoleFirst
 	nodeFirst
+	// started is a database a server and its console started on, as an
+	// install has it: on top of the go-server-first schema, every table
+	// and column the console's features create at their start.
+	started
 )
 
 func (o origin) String() string {
-	return [...]string{"go-server-first", "console-first", "node-first"}[o]
+	return [...]string{"go-server-first", "console-first", "node-first", "started"}[o]
 }
 
-var origins = []origin{goServerFirst, consoleFirst, nodeFirst}
+var origins = []origin{goServerFirst, consoleFirst, nodeFirst, started}
 
 func testCtx(t *testing.T) context.Context {
 	t.Helper()
@@ -59,6 +66,10 @@ func prepareOrigin(t *testing.T, sdb *store.DB, o origin) *store.Shape {
 	case goServerFirst:
 		storetest.GoServerMigrate(t, sdb)
 		migrate()
+	case started:
+		storetest.GoServerMigrate(t, sdb)
+		migrate()
+		startConsole(t, sdb)
 	case consoleFirst:
 		migrate()
 		storetest.GoServerMigrate(t, sdb)
@@ -75,6 +86,32 @@ func prepareOrigin(t *testing.T, sdb *store.DB, o origin) *store.Shape {
 		t.Fatal(err)
 	}
 	return shape
+}
+
+// startConsole builds the console on the database the way the server does
+// at its start, which creates the tables and columns of its features.
+func startConsole(t *testing.T, sdb *store.DB) {
+	t.Helper()
+	data := t.TempDir()
+	cfg := &config.Config{
+		Host:            "127.0.0.1",
+		NodeEnv:         "development",
+		DataDir:         data,
+		UploadsDir:      filepath.Join(data, "uploads"),
+		WebUIDir:        filepath.Join(data, "no-build"),
+		DefaultLanguage: "en",
+		Getenv: func(key string) string {
+			if key == "SESSION_SECRET" {
+				return "test-secret-0123456789abcdef0123456789abcdef"
+			}
+			return ""
+		},
+	}
+	s, err := console.New(testCtx(t), console.Options{Config: cfg, Store: sdb, API: http.NotFoundHandler()})
+	if err != nil {
+		t.Fatalf("start the console: %v", err)
+	}
+	s.Stop()
 }
 
 // pgAddress returns the address of the PostgreSQL schema sdb works in.
@@ -580,6 +617,53 @@ func requireServerReads(t *testing.T, srcAddr, dstAddr string) {
 	}
 }
 
+// requireSequencesPastRows checks that every column PostgreSQL numbers
+// itself hands out a value above the highest moved one next, in every
+// table, so that new rows do not collide with moved ones.
+func requireSequencesPastRows(t *testing.T, dst *store.DB) {
+	t.Helper()
+	ctx := testCtx(t)
+	shape, err := dst.Inspect(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checked := 0
+	for _, name := range shape.Tables() {
+		for _, c := range shape.Table(name).Columns() {
+			if !c.Serial {
+				continue
+			}
+			var seq sql.NullString
+			if err := dst.QueryRow(ctx, `SELECT pg_get_serial_sequence(?, ?)`, `"`+name+`"`, c.Name).Scan(&seq); err != nil {
+				t.Fatalf("sequence of %s.%s: %v", name, c.Name, err)
+			}
+			if !seq.Valid {
+				continue
+			}
+			var last int64
+			var called bool
+			if err := dst.QueryRow(ctx, `SELECT last_value, is_called FROM `+seq.String).Scan(&last, &called); err != nil {
+				t.Fatalf("read %s: %v", seq.String, err)
+			}
+			var high int64
+			if err := dst.QueryRow(ctx, fmt.Sprintf(`SELECT COALESCE(MAX(%q), 0) FROM %q`, c.Name, name)).Scan(&high); err != nil {
+				t.Fatalf("highest %s.%s: %v", name, c.Name, err)
+			}
+			next := last
+			if called {
+				next++
+			}
+			if next <= high {
+				t.Errorf("%s.%s: the next value is %d, the moved rows go up to %d", name, c.Name, next, high)
+			}
+			checked++
+		}
+	}
+	if checked == 0 {
+		t.Error("the destination has no sequences to check")
+	}
+}
+
 func requirePostgres(t *testing.T) {
 	t.Helper()
 	if os.Getenv(storetest.PostgresEnv) == "" {
@@ -600,6 +684,7 @@ func TestSQLite2PGMovesTheWholeInstall(t *testing.T) {
 				t.Fatal(err)
 			}
 			requireSameRows(t, src, dst)
+			requireSequencesPastRows(t, dst)
 			requireServerReads(t, srcPath, pgAddress(t, dst))
 		})
 	}

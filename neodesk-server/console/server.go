@@ -55,15 +55,11 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/impersonation"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jobs"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/lifecycle"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/limits"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/listen"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ndrelay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/passwordlinks"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/poweredby"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/qr"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/registrations"
@@ -72,7 +68,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/chat"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/settingsbackup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/tickets"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/scim"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/schema"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securityalerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/servermgmt"
@@ -264,10 +260,11 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// without Secure, and pages do not ask the browser to upgrade.
 	secure := cfg.HTTPS && s.net.cert != nil
 
-	// every audit entry is sealed into a hash chain (auditlog/chain.go):
-	// the columns come first, the entries from before are sealed in the
-	// background once the jobs start
-	if err := auditlog.Ensure(ctx, opts.Store); err != nil {
+	// The tables and columns of the console's features (package schema):
+	// the audit chain's columns come first, the entries from before are
+	// sealed in the background once the jobs start. The move between
+	// SQLite and PostgreSQL creates the same through the same function.
+	if err := schema.Ensure(ctx, opts.Store); err != nil {
 		return nil, err
 	}
 	audit := auditlog.New(opts.Store)
@@ -549,9 +546,6 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	})
 	// The outgoing integrations: the event queue, webhooks and what later
 	// parts build on them (package integrations)
-	if err := integrations.Ensure(ctx, opts.Store); err != nil {
-		return nil, err
-	}
 	// the key file sits with the server's keys, next to the device vault's
 	keyDir := cfg.KeysPath
 	if keyDir == "" {
@@ -586,9 +580,6 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	})
 	// An alert also goes to the channels its rule names, a workflow's
 	// "Send alert" and "Send message" to the channels the step names
-	if err := channels.Ensure(ctx, opts.Store); err != nil {
-		return nil, err
-	}
 	s.deps.Integrations.AddRouter(channels.Router(opts.Store))
 	s.jobs.Add("audit chain", func(ctx context.Context) {
 		if n, err := auditlog.Seal(ctx, opts.Store); err != nil {
@@ -675,30 +666,17 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		}
 	})
 
-	// The chat's tables beside the messages the API server keeps (A242)
-	if err := chatstore.Ensure(ctx, opts.Store); err != nil {
-		return nil, fmt.Errorf("chat: %w", err)
-	}
+	// The chat beside the messages the API server keeps (A242)
 	s.deps.Chat = chatstore.New(opts.Store, nil)
 	// Recordings of remote sessions, their rules and storage settings
-	if err := recordings.Ensure(ctx, opts.Store); err != nil {
-		return nil, err
-	}
 	recordingsDir := RecordingsDir(cfg.DataDir, cfg.DBPath, opts.ServerDB, opts.Store.IsPostgres())
 	s.deps.Recordings = recordings.New(opts.Store, recordings.Options{
 		KeyPath:       filepath.Join(recordingsDir, recordings.KeyFileName),
 		DefaultFolder: filepath.Join(recordingsDir, "recordings"),
 		Warn:          s.deps.Log.Child("RECORDINGS").Warn,
 	})
-	// What the tickets of NeoDesk Companion add to the tickets tables (A277)
-	if err := tickets.Ensure(ctx, opts.Store); err != nil {
-		return nil, err
-	}
 	// Tickets by mail: the mailboxes the server reads, and the mails to
 	// the people who wrote in, sent from the integrations' queue
-	if err := mailintake.Ensure(ctx, opts.Store); err != nil {
-		return nil, err
-	}
 	s.deps.MailIntake = mailintake.New(mailintake.Options{
 		DB: opts.Store, Box: s.deps.Integrations.Box(), Mail: s.deps.Mail,
 		Tickets: tickets.NewMail(s.deps, chat.HubOf(s.deps).ToDevice),
@@ -708,37 +686,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	})
 	s.deps.Integrations.AddSink(s.deps.MailIntake.Sink())
 	s.jobs.Add("mail intake", s.deps.MailIntake.Run)
-	// The links that let a person choose a password (invites, resets)
-	if err := passwordlinks.Ensure(ctx, opts.Store); err != nil {
-		return nil, err
-	}
-	// What an admin requires of one account's sign-in, and the browsers
-	// accounts signed in from
-	if err := authn.EnsureAccountTables(ctx, opts.Store); err != nil {
-		return nil, err
-	}
-	// The accounts' passkeys and security keys
-	if err := passkeys.Ensure(ctx, opts.Store); err != nil {
-		return nil, err
-	}
-	// What SCIM provisioning keeps: the external ids of accounts and the
-	// user groups it made
-	if err := scim.Ensure(ctx, opts.Store); err != nil {
-		return nil, err
-	}
-	// End dates, inactivity exceptions and email address changes
-	if err := lifecycle.Ensure(ctx, opts.Store); err != nil {
-		return nil, err
-	}
-	// The time zones of the people (the user's page, Your account)
-	if err := people.Ensure(ctx, opts.Store); err != nil {
-		return nil, err
-	}
 	// The security alerts: new devices, join requests and repeated failed
 	// sign-ins, as digests on the Alerts tab and in the admins' mail
-	if err := securityalerts.Ensure(ctx, opts.Store); err != nil {
-		return nil, err
-	}
 	security := securityalerts.New(securityalerts.Options{
 		DB:           opts.Store,
 		Mail:         securityalerts.DepsMailer(s.deps),
