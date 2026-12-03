@@ -3318,10 +3318,11 @@ function Migrate-SQLiteToPostgreSQL {
     # left from before its move and never copied over it
     $before = $script:INSTALL_DATABASE_BEFORE
     if (Test-PostgresUrl $before) {
-        Print-Info "The install runs on $(Format-Database $before) already; $sqliteDb is left from before and is not copied"
+        Print-Info "The install ran on $(Format-Database $before) already; $sqliteDb is left from before and is not copied"
         if (-not (Test-SameDatabase $before $script:POSTGRESQL_URI)) {
-            Print-Warning "Its data stays in $(Format-Database $before); the server uses $(Format-Database $script:POSTGRESQL_URI) from now on, and nothing is copied into it"
+            Print-Warning "Nothing was copied into $(Format-Database $script:POSTGRESQL_URI)"
         }
+        Write-InstallDatabase
         return
     }
 

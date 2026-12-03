@@ -4033,10 +4033,11 @@ migrate_sqlite_to_postgresql() {
     # An install on PostgreSQL keeps its data there: the SQLite file is
     # left from before its move and never copied over it
     if is_postgres_url "$INSTALL_DATABASE_BEFORE"; then
-        print_info "The install runs on $(describe_database "$INSTALL_DATABASE_BEFORE") already; $sqlite_db is left from before and is not copied"
+        print_info "The install ran on $(describe_database "$INSTALL_DATABASE_BEFORE") already; $sqlite_db is left from before and is not copied"
         if ! same_database "$INSTALL_DATABASE_BEFORE" "$POSTGRESQL_URI"; then
-            print_warning "Its data stays in $(describe_database "$INSTALL_DATABASE_BEFORE"); the server uses $(describe_database "$POSTGRESQL_URI") from now on, and nothing is copied into it"
+            print_warning "Nothing was copied into $(describe_database "$POSTGRESQL_URI")"
         fi
+        say_install_database
         return 0
     fi
 
