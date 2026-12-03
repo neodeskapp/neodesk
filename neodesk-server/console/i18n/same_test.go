@@ -1,6 +1,11 @@
 package i18n
 
-import "testing"
+import (
+	"net/http"
+	"path/filepath"
+	"strings"
+	"testing"
+)
 
 // A text the language writes like English is not counted as untranslated:
 // words with a digit (Base64 used to read as "Base"), email addresses,
@@ -25,6 +30,30 @@ func TestEnglishCopyNamesAndCase(t *testing.T) {
 	} {
 		if got := englishCopy(c.lang, c.value, c.english); got != c.want {
 			t.Errorf("englishCopy(%s, %q, %q) = %v, want %v", c.lang, c.value, c.english, got, c.want)
+		}
+	}
+}
+
+// Every text of every shipped language file is translated, by the rule of
+// Settings, Translations (#638): a new string that goes into a language
+// file in English marks the language Incomplete there. The repository's
+// i18n-check only reports English copies, so this is the check that stops
+// them. A language that writes a word as English does goes into
+// sameInLanguage.
+func TestShippedLanguagesHaveNoEnglishCopies(t *testing.T) {
+	h := &Handlers{Bundle: &Bundle{Dir: realLangDir}, Logf: func(string, ...any) {}}
+	files, err := filepath.Glob(filepath.Join(realLangDir, "*.json"))
+	if err != nil || len(files) < 2 {
+		t.Fatalf("language files in %s: %v %v", realLangDir, files, err)
+	}
+	for _, f := range files {
+		code := strings.TrimSuffix(filepath.Base(f), ".json")
+		answer, status := h.panelMissing(code)
+		if status != http.StatusOK {
+			t.Fatalf("%s: status %d", code, status)
+		}
+		for _, u := range list(answer, "untranslated") {
+			t.Errorf("%s.json: %s is still the English text %q", code, str(u, "key"), str(u, "en_value"))
 		}
 	}
 }
