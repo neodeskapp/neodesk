@@ -20,6 +20,9 @@ const (
 	maxIDLen       = 32
 	maxHostnameLen = 256
 	maxFilesPerOp  = 100
+	// maxGUIDLen bounds a GUID in a path: strategy and device GUIDs are
+	// 36-character UUIDs, which maxIDLen would cut
+	maxGUIDLen = 64
 )
 
 var (

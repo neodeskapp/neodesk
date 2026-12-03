@@ -79046,7 +79046,7 @@
       "name": "guid",
       "in": "path",
       "required": true,
-      "description": "The device's GUID from GET /api/devices",
+      "description": "The device's GUID from GET /api/devices, or its ID",
       "schema": {
        "type": "string"
       }
