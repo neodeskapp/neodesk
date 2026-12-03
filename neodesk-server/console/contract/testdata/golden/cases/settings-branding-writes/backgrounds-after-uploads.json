@@ -55,21 +55,21 @@
       {
        "inUse": false,
        "name": "<volatile>",
-       "size": 22,
+       "size_bytes": 22,
        "updatedAt": "<volatile>",
        "url": "<volatile>"
       },
       {
        "inUse": true,
        "name": "<volatile>",
-       "size": 22,
+       "size_bytes": 22,
        "updatedAt": "<volatile>",
        "url": "<volatile>"
       },
       {
        "inUse": true,
        "name": "<volatile>",
-       "size": 70,
+       "size_bytes": 70,
        "updatedAt": "<volatile>",
        "url": "<volatile>"
       }

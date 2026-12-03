@@ -40,7 +40,7 @@
     "json": {
      "data": {
       "duration_ms": 0,
-      "size": 5
+      "size_bytes": 5
      },
      "success": true
     }

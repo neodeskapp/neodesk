@@ -105,9 +105,10 @@
    },
    "volatile": [
     {
-     "path": "data.expiry.secondsLeft",
+     "path": "data.expiry.remainingSeconds",
      "integer": true
-    }
+    },
+    "data.expiry.secondsLeft"
    ],
    "body": {
     "kind": "json",
@@ -116,7 +117,7 @@
       "expiry": {
        "date": "2023-11-14T22:13:20.900Z",
        "expired": true,
-       "secondsLeft": 0
+       "remainingSeconds": 0
       },
       "hasSig": false,
       "header": {

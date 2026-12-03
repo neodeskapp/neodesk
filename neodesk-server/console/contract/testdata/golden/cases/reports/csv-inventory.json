@@ -52,7 +52,7 @@
    "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
-    "content-disposition": "attachment; filename=\"inventory-report-2026-12-02.csv\"",
+    "content-disposition": "attachment; filename=\"inventory-report-2026-12-03.csv\"",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "text/csv; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
@@ -77,9 +77,9 @@
    "body": {
     "kind": "bytes",
     "type": "text/csv",
-    "length": 43,
-    "sha256": "684bbda43ff70514d45d6aacc683c889a1e0ebdc22ec6500e3018e3f418a9365",
-    "head": "﻿total_inventoried,avg_ram_mb\r\n14,37595\r\n"
+    "length": 52,
+    "sha256": "fb3cf499e0d8ac554fd72c84872317278c9be6641955a2d24dd1090d3e9e9cda",
+    "head": "﻿total_inventoried,avg_ram_bytes\r\n14,39421664110\r\n"
    }
   }
  ]

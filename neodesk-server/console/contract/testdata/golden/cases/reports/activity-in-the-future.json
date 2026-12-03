@@ -81,8 +81,8 @@
       "daily_reports": 0,
       "devices_with_activity": 0,
       "top_applications": [],
-      "total_active_secs": 0,
-      "total_idle_secs": 0
+      "total_active_seconds": 0,
+      "total_idle_seconds": 0
      },
      "filters": {
       "from": "2100-01-01"

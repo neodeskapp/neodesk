@@ -160,7 +160,7 @@
         "can_extend": true,
         "ends_at": "<volatile>",
         "grace": false,
-        "grace_min": 15,
+        "grace_minutes": 15,
         "window_id": "<volatile>",
         "window_name": "Contract patch night"
        }
@@ -228,7 +228,7 @@
         "can_extend": true,
         "ends_at": "<volatile>",
         "grace": false,
-        "grace_min": 15,
+        "grace_minutes": 15,
         "window_id": "<volatile>",
         "window_name": "Contract patch night"
        }

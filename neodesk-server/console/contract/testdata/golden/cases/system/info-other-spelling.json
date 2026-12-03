@@ -120,24 +120,28 @@
    },
    "volatile": [
     "disks",
+    "node.heapTotal",
     {
-     "path": "node.heapTotal",
+     "path": "node.heapTotalBytes",
      "integer": true
     },
+    "node.heapUsed",
     {
-     "path": "node.heapUsed",
+     "path": "node.heapUsedBytes",
      "integer": true
     },
     {
      "path": "node.pid",
      "integer": true
     },
+    "node.rss",
     {
-     "path": "node.rss",
+     "path": "node.rssBytes",
      "integer": true
     },
+    "node.uptime",
     {
-     "path": "node.uptime",
+     "path": "node.uptimeSeconds",
      "integer": true
     },
     "processes"
@@ -147,11 +151,11 @@
     "json": {
      "disks": [],
      "node": {
-      "heapTotal": 0,
-      "heapUsed": 0,
+      "heapTotalBytes": 0,
+      "heapUsedBytes": 0,
       "pid": 0,
-      "rss": 0,
-      "uptime": 0
+      "rssBytes": 0,
+      "uptimeSeconds": 0
      },
      "processes": []
     }

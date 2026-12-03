@@ -50,7 +50,7 @@
       "mtime": "<volatile>",
       "path": "/app/data/.session_secret",
       "requiresRestart": "console",
-      "size": 45
+      "size_bytes": 45
      },
      "success": true
     }

@@ -43,7 +43,7 @@
      "base_dn": "dc=example,dc=org",
      "bind_dn": "cn=contract,dc=example,dc=org",
      "bind_password": "••••••••",
-     "conn_timeout_sec": 10,
+     "conn_timeout_seconds": 10,
      "default_role": "viewer",
      "direct_bind": false,
      "direct_bind_dn": "",

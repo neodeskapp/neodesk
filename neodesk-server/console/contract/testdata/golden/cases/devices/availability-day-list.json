@@ -2,7 +2,7 @@
  "id": "devices/availability-day-list",
  "request": {
   "method": "GET",
-  "path": "/api/devices/900100018/availability?day%5B%5D=2000-01-01&tz_offset=0"
+  "path": "/api/devices/900100018/availability?day%5B%5D=2000-01-01&tz_offset_minutes=0"
  },
  "recordings": 2,
  "answers": [
@@ -101,7 +101,7 @@
       "peer_id": "900100018",
       "retention_days": 30,
       "to": "<volatile>",
-      "tz_offset": 0
+      "tz_offset_minutes": 0
      },
      "success": true
     }

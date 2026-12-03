@@ -62,7 +62,7 @@
      "created_by": "e2e_admin",
      "filters": "{}",
      "id": 0,
-     "payload": "{\"total_inventoried\":14,\"os_distribution\":{\"Windows 11 Pro\":2,\"Windows 10 Pro\":2,\"macOS 15.1\":1,\"macOS 14.6\":1,\"Windows 10 IoT\":1,\"Ubuntu 24.04\":1,\"Debian 12\":1,\"Ubuntu 22.04\":2,\"Windows 11 Home\":1,\"Linux 6.6 (Raspberry Pi)\":1,\"Windows Server 2022\":1},\"avg_ram_mb\":37595}",
+     "payload": "{\"total_inventoried\":14,\"os_distribution\":{\"Windows 11 Pro\":2,\"Windows 10 Pro\":2,\"macOS 15.1\":1,\"macOS 14.6\":1,\"Windows 10 IoT\":1,\"Ubuntu 24.04\":1,\"Debian 12\":1,\"Ubuntu 22.04\":2,\"Windows 11 Home\":1,\"Linux 6.6 (Raspberry Pi)\":1,\"Windows Server 2022\":1},\"avg_ram_bytes\":39421664110}",
      "report_type": "inventory",
      "title": "<volatile>"
     }

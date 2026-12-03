@@ -114,7 +114,7 @@
      "base_dn": "",
      "bind_dn": "",
      "bind_password": "",
-     "conn_timeout_sec": 10,
+     "conn_timeout_seconds": 10,
      "default_role": "viewer",
      "direct_bind": false,
      "direct_bind_dn": "",

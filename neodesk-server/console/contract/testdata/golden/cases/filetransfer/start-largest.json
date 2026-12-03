@@ -7,7 +7,7 @@
    "device_id": "900100003",
    "direction": "download",
    "filename": "big.bin",
-   "size": 4000000000
+   "sizeBytes": 4000000000
   }
  },
  "recordings": 2,
@@ -54,7 +54,6 @@
    "body": {
     "kind": "json",
     "json": {
-     "bytesTransferred": 0,
      "chunksReceived": 0,
      "createdAt": "<volatile>",
      "createdBy": "e2e_admin",
@@ -63,9 +62,10 @@
      "filename": "big.bin",
      "id": "<volatile>",
      "mimeType": "application/octet-stream",
-     "size": 4000000000,
+     "sizeBytes": 4000000000,
      "status": "pending",
      "totalChunks": 15259,
+     "transferredBytes": 0,
      "updatedAt": "<volatile>"
     }
    }

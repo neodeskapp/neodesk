@@ -76,7 +76,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "avg_latency": null,
+     "avg_latency_ms": null,
      "down": 0,
      "total": 0,
      "unknown": 0,

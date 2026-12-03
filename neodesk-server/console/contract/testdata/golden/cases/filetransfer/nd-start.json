@@ -7,7 +7,7 @@
    "device_id": "900100002",
    "direction": "upload",
    "filename": "report.pdf",
-   "size": "262145"
+   "sizeBytes": "262145"
   }
  },
  "recordings": 2,
@@ -120,7 +120,6 @@
    "body": {
     "kind": "json",
     "json": {
-     "bytesTransferred": 0,
      "chunksReceived": 0,
      "createdAt": "<volatile>",
      "createdBy": "e2e_operator",
@@ -129,9 +128,10 @@
      "filename": "report.pdf",
      "id": "<volatile>",
      "mimeType": "application/octet-stream",
-     "size": 262145,
+     "sizeBytes": 262145,
      "status": "pending",
      "totalChunks": 2,
+     "transferredBytes": 0,
      "updatedAt": "<volatile>"
     }
    }
@@ -178,7 +178,6 @@
    "body": {
     "kind": "json",
     "json": {
-     "bytesTransferred": 0,
      "chunksReceived": 0,
      "createdAt": "<volatile>",
      "createdBy": "e2e_global_admin",
@@ -187,9 +186,10 @@
      "filename": "report.pdf",
      "id": "<volatile>",
      "mimeType": "application/octet-stream",
-     "size": 262145,
+     "sizeBytes": 262145,
      "status": "pending",
      "totalChunks": 2,
+     "transferredBytes": 0,
      "updatedAt": "<volatile>"
     }
    }
@@ -236,7 +236,6 @@
    "body": {
     "kind": "json",
     "json": {
-     "bytesTransferred": 0,
      "chunksReceived": 0,
      "createdAt": "<volatile>",
      "createdBy": "e2e_super_admin",
@@ -245,9 +244,10 @@
      "filename": "report.pdf",
      "id": "<volatile>",
      "mimeType": "application/octet-stream",
-     "size": 262145,
+     "sizeBytes": 262145,
      "status": "pending",
      "totalChunks": 2,
+     "transferredBytes": 0,
      "updatedAt": "<volatile>"
     }
    }
@@ -294,7 +294,6 @@
    "body": {
     "kind": "json",
     "json": {
-     "bytesTransferred": 0,
      "chunksReceived": 0,
      "createdAt": "<volatile>",
      "createdBy": "e2e_admin",
@@ -303,9 +302,10 @@
      "filename": "report.pdf",
      "id": "<volatile>",
      "mimeType": "application/octet-stream",
-     "size": 262145,
+     "sizeBytes": 262145,
      "status": "pending",
      "totalChunks": 2,
+     "transferredBytes": 0,
      "updatedAt": "<volatile>"
     }
    }

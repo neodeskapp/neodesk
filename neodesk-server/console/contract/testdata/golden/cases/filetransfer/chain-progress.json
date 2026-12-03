@@ -46,7 +46,6 @@
    "body": {
     "kind": "json",
     "json": {
-     "bytesTransferred": 3,
      "chunksReceived": 1,
      "direction": "download",
      "filename": "log.txt",
@@ -54,7 +53,8 @@
      "status": "active",
      "totalBytes": 5,
      "totalChunks": 1,
-     "transferId": "<volatile>"
+     "transferId": "<volatile>",
+     "transferredBytes": 3
     }
    }
   }

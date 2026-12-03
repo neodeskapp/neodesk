@@ -83,7 +83,6 @@
    "body": {
     "kind": "json",
     "json": {
-     "bytesTransferred": 0,
      "chunksReceived": 0,
      "createdAt": "<volatile>",
      "createdBy": "e2e_operator",
@@ -92,9 +91,10 @@
      "filename": "plain",
      "id": "<volatile>",
      "mimeType": "application/octet-stream",
-     "size": 0,
+     "sizeBytes": 0,
      "status": "pending",
      "totalChunks": 1,
+     "transferredBytes": 0,
      "updatedAt": "<volatile>"
     }
    }
@@ -141,7 +141,6 @@
    "body": {
     "kind": "json",
     "json": {
-     "bytesTransferred": 0,
      "chunksReceived": 0,
      "createdAt": "<volatile>",
      "createdBy": "e2e_admin",
@@ -150,9 +149,10 @@
      "filename": "plain",
      "id": "<volatile>",
      "mimeType": "application/octet-stream",
-     "size": 0,
+     "sizeBytes": 0,
      "status": "pending",
      "totalChunks": 1,
+     "transferredBytes": 0,
      "updatedAt": "<volatile>"
     }
    }

@@ -89,12 +89,12 @@
        "mode": "always",
        "org_id": "<volatile>",
        "session_id": null,
-       "size": 5,
+       "size_bytes": 5,
        "source": "guest",
        "started_at": "<volatile>",
        "state": "finished",
        "storage": "folder",
-       "stored": 38,
+       "stored_bytes": 38,
        "user_id": 5,
        "username": "e2e_admin"
       }

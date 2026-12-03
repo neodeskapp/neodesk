@@ -132,7 +132,7 @@
        "total": 30
       }
      },
-     "compliance_rate": 0,
+     "compliance_percent": 0,
      "compliant": 0,
      "devices": {},
      "no_policy": 30,

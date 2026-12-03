@@ -7,7 +7,7 @@
    "device_id": "900100001",
    "direction": "download",
    "filename": "log.txt",
-   "size": 5
+   "sizeBytes": 5
   },
   "notes": [
    "sent as admin in every role's turn"
@@ -57,7 +57,6 @@
    "body": {
     "kind": "json",
     "json": {
-     "bytesTransferred": 0,
      "chunksReceived": 0,
      "createdAt": "<volatile>",
      "createdBy": "e2e_admin",
@@ -66,9 +65,10 @@
      "filename": "log.txt",
      "id": "<volatile>",
      "mimeType": "application/octet-stream",
-     "size": 5,
+     "sizeBytes": 5,
      "status": "pending",
      "totalChunks": 1,
+     "transferredBytes": 0,
      "updatedAt": "<volatile>"
     }
    }

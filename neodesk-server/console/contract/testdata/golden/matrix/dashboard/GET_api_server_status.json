@@ -79,8 +79,9 @@
     "x-xss-protection": "0"
    },
    "volatile": [
+    "data.uptime",
     {
-     "path": "data.uptime",
+     "path": "data.uptime_seconds",
      "integer": true
     }
    ],
@@ -104,7 +105,7 @@
        "status": "running"
       },
       "signal_port": 21116,
-      "uptime": 0,
+      "uptime_seconds": 0,
       "ws_relay_port": 21119,
       "ws_signal_port": 21118
      },

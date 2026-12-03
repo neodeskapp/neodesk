@@ -80,10 +80,10 @@
     "json": {
      "data": {
       "active_sessions": 0,
-      "bytes_transferred": 0,
       "relay_active": 0,
+      "relayed_sessions": 0,
       "throttle_hits": 0,
-      "total_relayed": 0
+      "transferred_bytes": 0
      },
      "success": true
     }

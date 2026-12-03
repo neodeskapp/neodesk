@@ -67,7 +67,7 @@
       "condition_op": "gt",
       "condition_type": "cpu_usage",
       "condition_value": 95,
-      "cooldown_secs": 300,
+      "cooldown_seconds": 300,
       "created_at": "<volatile>",
       "created_by": "e2e_admin",
       "description": "",

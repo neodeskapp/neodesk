@@ -6,7 +6,7 @@
   "body": {
    "address": "10.9.8.7:1",
    "location": "Lab 2",
-   "max_bandwidth_mbps": 20,
+   "max_bandwidth_bps": 20000000,
    "max_sessions": 10,
    "name": "中继 Rélais ١"
   }
@@ -59,15 +59,15 @@
      "data": {
       "active_sessions": 0,
       "address": "10.9.8.7:1",
-      "bandwidth_mbps": 0,
+      "bandwidth_bps": 0,
       "connected_devices": 0,
-      "cpu": 0,
+      "cpu_percent": 0,
       "created_at": "<volatile>",
       "id": "<volatile>",
       "location": "Lab 2",
-      "max_bandwidth_mbps": 20,
+      "max_bandwidth_bps": 20000000,
       "max_sessions": 10,
-      "memory": 0,
+      "memory_percent": 0,
       "name": "中继 Rélais ١",
       "status": "unknown",
       "updated_at": "<volatile>"

@@ -45,7 +45,6 @@
    "body": {
     "kind": "json",
     "json": {
-     "bytesTransferred": 0,
      "chunksReceived": 0,
      "direction": "download",
      "filename": "contract_report.txt",
@@ -53,7 +52,8 @@
      "status": "pending",
      "totalBytes": 11,
      "totalChunks": 1,
-     "transferId": "<volatile>"
+     "transferId": "<volatile>",
+     "transferredBytes": 0
     }
    }
   }

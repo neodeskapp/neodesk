@@ -112,7 +112,7 @@
     "json": {
      "code": "recording_piece_order",
      "error": "A part of the recording got lost on the way. The viewer sends it again.",
-     "size": 37,
+     "size_bytes": 37,
      "success": false
     }
    }

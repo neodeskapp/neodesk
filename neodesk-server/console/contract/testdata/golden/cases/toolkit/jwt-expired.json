@@ -111,9 +111,10 @@
    },
    "volatile": [
     {
-     "path": "data.expiry.secondsLeft",
+     "path": "data.expiry.remainingSeconds",
      "integer": true
-    }
+    },
+    "data.expiry.secondsLeft"
    ],
    "body": {
     "kind": "json",
@@ -122,7 +123,7 @@
       "expiry": {
        "date": "2001-09-09T01:46:40.000Z",
        "expired": true,
-       "secondsLeft": 0
+       "remainingSeconds": 0
       },
       "hasSig": true,
       "header": {

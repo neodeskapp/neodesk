@@ -111,7 +111,7 @@
     "kind": "json",
     "json": {
      "data": {
-      "max_bandwidth_mbps": 20,
+      "max_bandwidth_bps": 20000000,
       "max_devices": 700,
       "max_sessions": 10,
       "relay_count": 1

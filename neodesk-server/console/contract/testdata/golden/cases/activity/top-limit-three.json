@@ -126,10 +126,7 @@
      "path": "top_apps[*].session_count",
      "integer": true
     },
-    {
-     "path": "top_apps[*].total_secs",
-     "integer": true
-    }
+    "top_apps[*].total_secs"
    ],
    "body": {
     "kind": "json",
@@ -140,19 +137,19 @@
        "app_name": "<volatile>",
        "category": "<volatile>",
        "session_count": 0,
-       "total_secs": 0
+       "total_seconds": 20723
       },
       {
        "app_name": "<volatile>",
        "category": "<volatile>",
        "session_count": 0,
-       "total_secs": 0
+       "total_seconds": 13930
       },
       {
        "app_name": "<volatile>",
        "category": "<volatile>",
        "session_count": 0,
-       "total_secs": 0
+       "total_seconds": 13480
       }
      ]
     }

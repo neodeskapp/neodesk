@@ -67,7 +67,7 @@
     "json": {
      "data": {
       "mode": "on_request",
-      "piece_max": 16000000,
+      "piece_max_bytes": 16000000,
       "recording": {
        "device_id": "900100001",
        "device_name": "demo-reception-01",
@@ -89,12 +89,12 @@
        "mode": "on_request",
        "org_id": "<volatile>",
        "session_id": null,
-       "size": 0,
+       "size_bytes": 0,
        "source": "browser",
        "started_at": "<volatile>",
        "state": "recording",
        "storage": "folder",
-       "stored": 0,
+       "stored_bytes": 0,
        "user_id": 5,
        "username": "e2e_admin"
       }

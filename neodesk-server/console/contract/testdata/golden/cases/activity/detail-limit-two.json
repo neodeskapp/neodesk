@@ -163,10 +163,7 @@
      "format": "9999-99-99A99:99:99.999A",
      "nullable": true
     },
-    {
-     "path": "sessions[*].duration_secs",
-     "integer": true
-    },
+    "sessions[*].duration_secs",
     {
      "path": "sessions[*].ended_at",
      "format": "9999-99-99A99:99:99.999A",
@@ -196,7 +193,7 @@
        "category": "<volatile>",
        "created_at": "<volatile>",
        "device_id": "900100001",
-       "duration_secs": 0,
+       "duration_seconds": 2052,
        "ended_at": "<volatile>",
        "id": 0,
        "started_at": "<volatile>",
@@ -207,7 +204,7 @@
        "category": "<volatile>",
        "created_at": "<volatile>",
        "device_id": "900100001",
-       "duration_secs": 0,
+       "duration_seconds": 1367,
        "ended_at": "<volatile>",
        "id": 0,
        "started_at": "<volatile>",

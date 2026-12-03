@@ -125,7 +125,6 @@
     "kind": "json",
     "json": [
      {
-      "bytesTransferred": 0,
       "chunksReceived": 0,
       "createdAt": "<volatile>",
       "createdBy": "e2e_operator",
@@ -134,9 +133,10 @@
       "filename": "pass_wd_.txt",
       "id": "<volatile>",
       "mimeType": "text/plain",
-      "size": 600000,
+      "sizeBytes": 600000,
       "status": "pending",
       "totalChunks": 3,
+      "transferredBytes": 0,
       "updatedAt": "<volatile>"
      }
     ]
@@ -188,7 +188,6 @@
     "kind": "json",
     "json": [
      {
-      "bytesTransferred": 0,
       "chunksReceived": 0,
       "createdAt": "<volatile>",
       "createdBy": "e2e_global_admin",
@@ -197,9 +196,10 @@
       "filename": "pass_wd_.txt",
       "id": "<volatile>",
       "mimeType": "text/plain",
-      "size": 600000,
+      "sizeBytes": 600000,
       "status": "pending",
       "totalChunks": 3,
+      "transferredBytes": 0,
       "updatedAt": "<volatile>"
      }
     ]
@@ -251,7 +251,6 @@
     "kind": "json",
     "json": [
      {
-      "bytesTransferred": 0,
       "chunksReceived": 0,
       "createdAt": "<volatile>",
       "createdBy": "e2e_super_admin",
@@ -260,9 +259,10 @@
       "filename": "pass_wd_.txt",
       "id": "<volatile>",
       "mimeType": "text/plain",
-      "size": 600000,
+      "sizeBytes": 600000,
       "status": "pending",
       "totalChunks": 3,
+      "transferredBytes": 0,
       "updatedAt": "<volatile>"
      }
     ]
@@ -314,7 +314,6 @@
     "kind": "json",
     "json": [
      {
-      "bytesTransferred": 0,
       "chunksReceived": 0,
       "createdAt": "<volatile>",
       "createdBy": "e2e_admin",
@@ -323,9 +322,10 @@
       "filename": "pass_wd_.txt",
       "id": "<volatile>",
       "mimeType": "text/plain",
-      "size": 600000,
+      "sizeBytes": 600000,
       "status": "pending",
       "totalChunks": 3,
+      "transferredBytes": 0,
       "updatedAt": "<volatile>"
      }
     ]
