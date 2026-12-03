@@ -449,6 +449,7 @@
       },
       "api_tokens": {
        "access": "Zugriff",
+       "accounts_stay": "Konten, die damit angelegt wurden, bleiben: {list}. Prüfe sie auf der Seite Benutzer.",
        "actions_for": "Aktionen für {name}",
        "allow_bad": "Das sind keine Adressen oder Netze: {list}",
        "allow_list": "Erlaubte Adressen",
@@ -539,8 +540,7 @@
        "state_expired": "Abgelaufen",
        "state_revoked": "Widerrufen",
        "status": "Status",
-       "title": "API-Tokens",
-       "accounts_stay": "Konten, die damit angelegt wurden, bleiben: {list}. Prüfe sie auf der Seite Benutzer."
+       "title": "API-Tokens"
       },
       "attestation": {
        "actions_for": "Aktionen für {device}",
@@ -1005,6 +1005,7 @@
        "action_telemetry_command_result": "Ergebnis des Telemetriebefehls",
        "action_telemetry_snapshot_error": "Telemetriefehler",
        "action_template_created": "Vorlage erstellt",
+       "action_template_deleted": "Vorlage gelöscht",
        "action_temporary_password_set": "Vorläufiges Passwort festgelegt",
        "action_tenant_changed": "Mandant gespeichert",
        "action_tenant_created": "Mandant erstellt",
@@ -1134,8 +1135,7 @@
        "value_support": "Support",
        "value_too_late": "zu spät gefragt",
        "value_via_console": "die Webkonsole",
-       "value_via_desktop": "NeoDesk Desktop",
-       "action_template_deleted": "Vorlage gelöscht"
+       "value_via_desktop": "NeoDesk Desktop"
       },
       "auditforward": {
        "action_failed": "Das hat nicht geklappt: {reason}",
@@ -8707,6 +8707,7 @@
        "tab_overview": "Übersicht",
        "tab_services": "Dienste",
        "tab_terminal": "Terminal",
+       "term_clipboard": "Strg+C kopiert markierten Text und hält sonst den laufenden Befehl an; Strg+Umschalt+C kopiert immer, Strg+V fügt ein.",
        "term_connected": "Verbunden",
        "term_connected_as": "Verbunden als {user} auf {platform}.",
        "term_connecting": "Verbinden…",
@@ -12125,6 +12126,7 @@
       },
       "api_tokens": {
        "access": "Zugriff",
+       "accounts_stay": "Konten, die damit angelegt wurden, bleiben: {list}. Prüfe sie auf der Seite Benutzer.",
        "actions_for": "Aktionen für {name}",
        "allow_bad": "Das sind keine Adressen oder Netze: {list}",
        "allow_list": "Erlaubte Adressen",
@@ -12215,8 +12217,7 @@
        "state_expired": "Abgelaufen",
        "state_revoked": "Widerrufen",
        "status": "Status",
-       "title": "API-Tokens",
-       "accounts_stay": "Konten, die damit angelegt wurden, bleiben: {list}. Prüfe sie auf der Seite Benutzer."
+       "title": "API-Tokens"
       },
       "attestation": {
        "actions_for": "Aktionen für {device}",
@@ -12681,6 +12682,7 @@
        "action_telemetry_command_result": "Ergebnis des Telemetriebefehls",
        "action_telemetry_snapshot_error": "Telemetriefehler",
        "action_template_created": "Vorlage erstellt",
+       "action_template_deleted": "Vorlage gelöscht",
        "action_temporary_password_set": "Vorläufiges Passwort festgelegt",
        "action_tenant_changed": "Mandant gespeichert",
        "action_tenant_created": "Mandant erstellt",
@@ -12810,8 +12812,7 @@
        "value_support": "Support",
        "value_too_late": "zu spät gefragt",
        "value_via_console": "die Webkonsole",
-       "value_via_desktop": "NeoDesk Desktop",
-       "action_template_deleted": "Vorlage gelöscht"
+       "value_via_desktop": "NeoDesk Desktop"
       },
       "auditforward": {
        "action_failed": "Das hat nicht geklappt: {reason}",
@@ -20383,6 +20384,7 @@
        "tab_overview": "Übersicht",
        "tab_services": "Dienste",
        "tab_terminal": "Terminal",
+       "term_clipboard": "Strg+C kopiert markierten Text und hält sonst den laufenden Befehl an; Strg+Umschalt+C kopiert immer, Strg+V fügt ein.",
        "term_connected": "Verbunden",
        "term_connected_as": "Verbunden als {user} auf {platform}.",
        "term_connecting": "Verbinden…",
