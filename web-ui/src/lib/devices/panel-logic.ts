@@ -802,7 +802,7 @@ export interface UsageSample {
 	cpu: number | null;
 	memory: number | null;
 	disk: number | null;
-	/** Bytes per second received and sent; only NeoDesk clients send them */
+	/** Bits per second received and sent (network rates are bits); only NeoDesk clients send them */
 	netRx: number | null;
 	netTx: number | null;
 }
@@ -819,8 +819,8 @@ export function usageSamples(history: unknown): UsageSample[] {
 						cpu: num(s.cpu_percent),
 						memory: num(s.memory_percent),
 						disk: num(s.disk_percent),
-						netRx: bytesPerSecond(s.received_bps),
-						netTx: bytesPerSecond(s.transmitted_bps)
+						netRx: num(s.received_bps),
+						netTx: num(s.transmitted_bps)
 					}
 				: null;
 		})
@@ -907,12 +907,6 @@ export interface Load {
 	updatedAt: string;
 }
 
-/** Bytes per second from bits per second, null without a number */
-const bytesPerSecond = (bitsPerSecond: unknown) => {
-	const n = num(bitsPerSecond);
-	return n === null ? null : n / 8;
-};
-
 /** The time of a value, 0 when there is none */
 const timeOf = (v: string) => parseDate(v)?.getTime() ?? 0;
 
@@ -927,9 +921,9 @@ function snapshotLoad(d: PanelDevice): Load | null {
 		cpu: measured ? num(data.cpu_percent) : null,
 		memory: num(data.memory_percent),
 		disk: num(data.disk_percent),
-		// The client sends bits per second; the panel shows bytes per second
-		netRx: bytesPerSecond(network.received_bps),
-		netTx: bytesPerSecond(network.transmitted_bps),
+		// Bits per second, as the client sends them and the panel shows them
+		netRx: num(network.received_bps),
+		netTx: num(network.transmitted_bps),
 		cpuUnmeasured: !measured && num(data.cpu_percent) !== null,
 		updatedAt: snap.collectedAt
 	};

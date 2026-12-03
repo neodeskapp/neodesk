@@ -7,7 +7,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Folder } from '#lib/api/devices.ts';
-	import { formatBytes, formatDateTime } from '#lib/i18n/format.ts';
+	import { formatBitRate, formatDateTime } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { placementKey, viaNodeLabel } from '#lib/serverarea/sites.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
@@ -87,7 +87,8 @@
 	};
 
 	const source = $derived(usageSource(device));
-	const rate = (v: number | null) => (v === null ? '–' : formatBytes(v) || '0');
+	/** A network rate in bits per second */
+	const rate = (v: number | null) => (v === null ? '–' : formatBitRate(v));
 	const loadFacts = $derived<Fact[]>(
 		load
 			? [

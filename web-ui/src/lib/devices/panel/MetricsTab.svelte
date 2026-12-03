@@ -8,7 +8,7 @@
 	import type { AvailabilityEvent, ConnectionSession } from '#lib/api/device-agent.ts';
 	import {
 		formatAxisTime,
-		formatByteRate,
+		formatBitRate,
 		formatDate,
 		formatDateTime,
 		formatDuration,
@@ -128,7 +128,7 @@
 	const source = $derived(usageSource(device));
 	/** The client sends CPU values that measure nothing (up to 1.5.0-rc.7) */
 	const cpuUnmeasured = $derived(currentLoad(device)?.cpuUnmeasured ?? false);
-	const perSecond = (v: number) => formatByteRate(v);
+	const perSecond = (v: number) => formatBitRate(v);
 	const rateText = (v: number | null | undefined) => (v === null || v === undefined ? '–' : perSecond(v));
 	const networkSummary = $derived.by(() => {
 		const r = chart.range;
