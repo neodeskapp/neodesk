@@ -5278,7 +5278,7 @@
     "rules_title": "Qué puede hacer un token",
     "rule_permissions": "Un token nunca puede hacer más que tú.",
     "rule_lose": "Si pierdes un permiso o tu cuenta se desactiva, tus tokens también lo pierden.",
-    "rule_accounts": "Solo un token con todos tus permisos puede cambiar cuentas y roles.",
+    "rule_accounts": "Solo un token con acceso completo puede cambiar cuentas, roles y ajustes del servidor y leer los secretos del servidor.",
     "rule_once": "Un token se muestra una sola vez. Revócalo si se filtra.",
     "scim_kind": "Uso",
     "scim_kind_api": "Scripts y la línea de comandos",
@@ -5290,7 +5290,14 @@
     "scim_title": "Aprovisionamiento SCIM",
     "scim_side_note": "Entra ID, Okta y otros proveedores de identidad mantienen aquí al día las cuentas de inicio de sesión único y los grupos. Crea un token de aprovisionamiento SCIM y da al proveedor esta dirección.",
     "scim_url": "Dirección SCIM",
-    "accounts_stay": "Las cuentas creadas con él se quedan: {list}. Revísalas en la página Usuarios."
+    "accounts_stay": "Las cuentas creadas con él se quedan: {list}. Revísalas en la página Usuarios.",
+    "full_access": "Acceso completo",
+    "full_access_sub": "Todo lo que puede hacer esta cuenta",
+    "kind_full_hint": "Todo lo que puede hacer tu cuenta, ahora y después: cuando tu cuenta obtiene un permiso, el token también lo tiene. Solo un token con acceso completo puede cambiar cuentas y ajustes del servidor y leer los secretos del servidor.",
+    "kind_pick": "Permisos elegidos",
+    "kind_pick_hint": "Solo los permisos que elijas abajo. El token nunca obtiene otro, ni siquiera cuando tu cuenta lo obtiene.",
+    "all_picked_full": "Elegiste todos tus permisos, así que el token obtiene acceso completo: sigue a tu cuenta, también con los permisos que tu cuenta obtenga después.",
+    "rule_full": "Un token con acceso completo sigue a tu cuenta y también obtiene los permisos que tu cuenta obtenga después. Un token con permisos elegidos nunca obtiene otro."
   },
   "help_request": {
     "device": "Dispositivo",

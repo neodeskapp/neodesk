@@ -3,7 +3,7 @@
 // (neodesk) and its MCP server use. Package admintoken has the rules.
 //
 //	GET    /api/panel/api-tokens              the caller's tokens (?all=true: every account's, super admins)
-//	POST   /api/panel/api-tokens              make one: {name, permissions, read_only, expires_at | expires_in_days, allow_list, scope}; scope "scim" makes a SCIM provisioning token
+//	POST   /api/panel/api-tokens              make one: {name, full | permissions, read_only, expires_at | expires_in_days, allow_list, scope}; full makes a full token, scope "scim" a SCIM provisioning token
 //	GET    /api/panel/api-tokens/permissions  what a new token may be given: the caller's permissions
 //	GET    /api/panel/api-tokens/current      the token the request came with
 //	DELETE /api/panel/api-tokens/{id}         revoke (one's own; super admins any)
@@ -15,6 +15,10 @@
 // so a stolen token cannot outlive its own revocation. What a token made
 // that outlives a request ends with it (admintoken/ends.go): the list
 // counts it for each token (ends_with_it), the revoke says what ended.
+//
+// A token made with every permission its account holds is full ("full":
+// true): it follows its account, also permissions the account gains
+// later. Any other token keeps to the permissions it was made with.
 package apitokens
 
 import (
@@ -86,6 +90,10 @@ type tokenJSON struct {
 	RevokedBy   *string  `json:"revoked_by"`
 	// Scope is "" for the console's API, "scim" for SCIM provisioning.
 	Scope string `json:"scope"`
+	// Full says the token is full: it may do whatever its account may do,
+	// also what the account may do later. Permissions are then the ones
+	// it was made with.
+	Full bool `json:"full"`
 	// EndsWithIt counts what the token made that is still open and ends
 	// with it; only the list has it.
 	EndsWithIt *admintoken.Made `json:"ends_with_it,omitempty"`
@@ -118,7 +126,7 @@ func (h *handlers) toJSON(t *admintoken.Token) tokenJSON {
 		Permissions: t.Permissions, ReadOnly: t.ReadOnly, AllowList: t.AllowList, State: t.State(h.now()),
 		CreatedAt: timeText(t.CreatedAt), ExpiresAt: timeText(t.ExpiresAt), LastUsedAt: timeText(t.LastUsedAt),
 		LastUsedIP: textOrNil(t.LastUsedIP), RevokedAt: timeText(t.RevokedAt), RevokedBy: textOrNil(t.RevokedBy),
-		Scope: t.Scope,
+		Scope: t.Scope, Full: t.Full,
 	}
 }
 
@@ -128,7 +136,7 @@ type listData struct {
 
 // list answers GET /api/panel/api-tokens: the caller's tokens, newest
 // first; with ?all=true a super admin gets every account's (an API token
-// only when it carries all of its account's permissions).
+// only when it is full).
 func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	user := kit.User(r)
 	owner := user.ID
@@ -180,7 +188,10 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 }
 
 type createInput struct {
-	Name          string   `json:"name"`
+	Name string `json:"name"`
+	// Full makes a full token: every permission the caller holds, also
+	// the ones the account gains later. Permissions are then left out.
+	Full          bool     `json:"full"`
 	Permissions   []string `json:"permissions"`
 	ReadOnly      *bool    `json:"read_only"`
 	ExpiresAt     string   `json:"expires_at"`
@@ -229,7 +240,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	user := kit.User(r)
 	ctx := kit.Access(r)
 	value, tok, err := h.tokens.Create(r.Context(), admintoken.Creator{ID: user.ID, Username: user.Username, Holds: ctx.HasPermission},
-		admintoken.Input{Name: in.Name, Permissions: in.Permissions, ReadOnly: readOnly, ExpiresAt: expires, AllowList: in.AllowList, Scope: in.Scope},
+		admintoken.Input{Name: in.Name, Full: in.Full, Permissions: in.Permissions, ReadOnly: readOnly, ExpiresAt: expires, AllowList: in.AllowList, Scope: in.Scope},
 		auth.AllPermissions)
 	if err != nil {
 		if bad, ok := err.(*admintoken.InputError); ok {
@@ -250,8 +261,12 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	if tok.Scope == admintoken.ScopeSCIM {
 		access = "SCIM provisioning"
 	}
+	perms := strings.Join(tok.Permissions, " ")
+	if tok.Full {
+		perms = "full access (follows the account): " + perms
+	}
 	_ = h.d.LogAction(r, "api_token_created", "API token "+tok.Name+" ("+tok.Hint()+"): "+access+", "+
-		strings.Join(tok.Permissions, " ")+"; expires "+tok.ExpiresAt.Format("2006-01-02")+"; from "+allow)
+		perms+"; expires "+tok.ExpiresAt.Format("2006-01-02")+"; from "+allow)
 	kit.JSON(w, r, http.StatusCreated, struct {
 		Success bool    `json:"success"`
 		Data    created `json:"data"`
@@ -315,9 +330,10 @@ type currentData struct {
 	APIToken tokenJSON `json:"api_token"`
 	Account  account   `json:"account"`
 	// Permissions are what the token may do now: its own permissions that
-	// the account still holds.
+	// the account still holds, for a full token every permission the
+	// account holds.
 	Permissions []string `json:"permissions"`
-	// Full says the token carries every permission of its account.
+	// Full says the token is full and may do what its account may do.
 	Full bool `json:"full"`
 }
 
@@ -332,7 +348,11 @@ func (h *handlers) current(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx := kit.Access(r)
 	now := []string{}
-	for _, p := range use.Token.Permissions {
+	given := use.Token.Permissions
+	if use.Full {
+		given = auth.AllPermissions
+	}
+	for _, p := range given {
 		if ctx.HasPermission(p) {
 			now = append(now, p)
 		}

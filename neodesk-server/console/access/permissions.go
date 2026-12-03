@@ -102,36 +102,51 @@ type Context struct {
 	// level is at most what the token's permissions reach there
 	// (LegacySectionCeiling). See package admintoken.
 	Cap PermissionSet
-	// CapFull says the token carries every permission the account holds
-	// now. Checks by role pass a token only when it is full.
+	// CapFull says the token is full: made with every permission its
+	// account held then, it may do what the account may do now. Checks by
+	// role pass a token only when it is full.
 	CapFull bool
+	// withheld are the permissions the token was given that its cap
+	// leaves out because it is not full (DropFromCap): server.config.
+	withheld PermissionSet
 }
 
 // Token reports whether an API token signed the request in.
 func (c *Context) Token() bool { return c.Cap != nil }
 
-// LimitToToken caps the context to an API token's permissions and works
-// out whether the token is full: whether it carries every permission of
-// known the account holds. Call it after Load.
-func (c *Context) LimitToToken(permissions []string, known []string) {
-	// When the role's permissions could not be loaded nothing says the
-	// token is full
-	full := !c.permissionLookupFailed()
-	for _, p := range known {
-		if c.HasPermission(p) && !containsString(permissions, p) {
-			full = false
-			break
-		}
+// LimitToToken caps the context to an API token. full is the token's
+// stored mark (admintoken.Token.Full): a full token's cap is every
+// permission of known, so it may do what the account may do now, also
+// with permissions the account gained after the token was made. Any
+// other token's cap is its own permissions. When the role's permissions
+// could not be loaded the token does not count as full. Call it after
+// Load.
+func (c *Context) LimitToToken(permissions []string, full bool, known []string) {
+	if full {
+		c.Cap = newPermissionSet(known)
+	} else {
+		c.Cap = newPermissionSet(permissions)
 	}
-	c.Cap = newPermissionSet(permissions)
-	c.CapFull = full
+	c.CapFull = full && !c.permissionLookupFailed()
 }
 
-// DropFromCap takes a permission out of the token's cap.
+// DropFromCap takes a permission the token was given out of its cap,
+// because the token is not full. A refusal for it says so
+// (MsgTokenNotFullFor).
 func (c *Context) DropFromCap(permission string) {
-	if c.Cap != nil {
+	if c.Cap != nil && c.Cap.Has(permission) {
 		delete(c.Cap, permission)
+		if c.withheld == nil {
+			c.withheld = PermissionSet{}
+		}
+		c.withheld[permission] = struct{}{}
 	}
+}
+
+// Withheld reports whether the token was given the permission and lost it
+// because it is not full.
+func (c *Context) Withheld(permission string) bool {
+	return c.withheld.Has(permission)
 }
 
 func containsString(list []string, s string) bool {

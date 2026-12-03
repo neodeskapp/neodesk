@@ -5284,7 +5284,7 @@
     "rules_title": "Apa yang boleh dilakukan token",
     "rule_permissions": "Token tidak pernah bisa melakukan lebih dari Anda.",
     "rule_lose": "Jika Anda kehilangan izin atau akun Anda dinonaktifkan, token Anda juga kehilangannya.",
-    "rule_accounts": "Hanya token dengan semua izin Anda yang dapat mengubah akun dan peran.",
+    "rule_accounts": "Hanya token dengan akses penuh yang dapat mengubah akun, peran, dan pengaturan server serta membaca rahasia server.",
     "rule_once": "Token ditampilkan sekali. Cabut jika bocor.",
     "scim_kind": "Kegunaan",
     "scim_kind_api": "Skrip dan baris perintah",
@@ -5296,7 +5296,14 @@
     "scim_title": "Provisioning SCIM",
     "scim_side_note": "Entra ID, Okta, dan penyedia identitas lain menjaga akun single sign-on dan grup tetap terbaru di sini. Buat token untuk provisioning SCIM dan berikan alamat ini ke penyedia.",
     "scim_url": "Alamat SCIM",
-    "accounts_stay": "Akun yang dibuat dengannya tetap ada: {list}. Periksa di halaman Pengguna."
+    "accounts_stay": "Akun yang dibuat dengannya tetap ada: {list}. Periksa di halaman Pengguna.",
+    "full_access": "Akses penuh",
+    "full_access_sub": "Semua yang boleh dilakukan akun ini",
+    "kind_full_hint": "Semua yang boleh dilakukan akun Anda, sekarang dan nanti: saat akun Anda mendapat izin baru, token juga mendapatkannya. Hanya token dengan akses penuh yang dapat mengubah akun dan pengaturan server serta membaca rahasia server.",
+    "kind_pick": "Izin pilihan",
+    "kind_pick_hint": "Hanya izin yang Anda pilih di bawah. Token tidak pernah mendapat izin baru, juga tidak saat akun Anda mendapatkannya.",
+    "all_picked_full": "Anda memilih semua izin Anda, jadi token mendapat akses penuh: token mengikuti akun Anda, termasuk izin yang didapat akun Anda nanti.",
+    "rule_full": "Token dengan akses penuh mengikuti akun Anda dan juga mendapat izin yang didapat akun Anda nanti. Token dengan izin pilihan tidak pernah mendapat izin baru."
   },
   "help_request": {
     "device": "Perangkat",

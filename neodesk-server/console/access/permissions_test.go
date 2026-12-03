@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"slices"
 	"sort"
+	"strings"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
@@ -272,36 +273,102 @@ func TestReadLevelPassesReadsInOnePermissionSections(t *testing.T) {
 	}
 }
 
-// A token is full when it carries every permission the account holds; a
-// failed lookup of the role's permissions never makes it full.
+// A token is full when it was marked full at its making, whatever it
+// carries now; a failed lookup of the role's permissions never makes it
+// full (#738).
 func TestLimitToTokenFullness(t *testing.T) {
 	viewer := consoleRoleMap["viewer"]
 	cases := []struct {
-		name  string
-		ctx   Context
-		token []string
-		full  bool
+		name   string
+		ctx    Context
+		token  []string
+		marked bool
+		full   bool
 	}{
-		{"all of the role's permissions", Context{Role: "viewer", Loaded: true}, viewer, true},
-		{"one missing", Context{Role: "viewer", Loaded: true}, viewer[1:], false},
-		{"super admin with one missing", Context{Role: "super_admin", Loaded: true}, auth.AllPermissions[1:], false},
-		{"super admin with all", Context{Role: "super_admin", Loaded: true}, auth.AllPermissions, true},
-		{"failed lookup", Context{Role: "viewer", Loaded: true, PermissionErr: errors.New("boom")}, viewer, false},
+		{"marked full", Context{Role: "viewer", Loaded: true}, viewer, true, true},
+		{"marked full, carrying less than the role now", Context{Role: "viewer", Loaded: true}, viewer[1:], true, true},
+		{"not marked, carrying all of the role's permissions", Context{Role: "viewer", Loaded: true}, viewer, false, false},
+		{"super admin, not marked, with all", Context{Role: "super_admin", Loaded: true}, auth.AllPermissions, false, false},
+		{"super admin, marked", Context{Role: "super_admin", Loaded: true}, auth.AllPermissions[1:], true, true},
+		{"failed lookup", Context{Role: "viewer", Loaded: true, PermissionErr: errors.New("boom")}, viewer, true, false},
 	}
 	for _, c := range cases {
 		ctx := c.ctx
-		ctx.LimitToToken(c.token, auth.AllPermissions)
+		ctx.LimitToToken(c.token, c.marked, auth.AllPermissions)
 		if ctx.CapFull != c.full {
 			t.Errorf("%s: full %v, want %v", c.name, ctx.CapFull, c.full)
 		}
-		if !ctx.Token() || ctx.HasPermission("server.config") && !containsString(c.token, "server.config") {
+		if !ctx.Token() {
 			t.Errorf("%s: not capped", c.name)
 		}
 	}
 	ctx := Context{Role: "super_admin", Loaded: true}
-	ctx.LimitToToken(auth.AllPermissions, auth.AllPermissions)
+	ctx.LimitToToken(auth.AllPermissions, false, auth.AllPermissions)
 	ctx.DropFromCap("server.config")
-	if ctx.HasPermission("server.config") || !ctx.HasPermission("audit.view") {
+	if ctx.HasPermission("server.config") || !ctx.HasPermission("audit.view") || !ctx.Withheld("server.config") || ctx.Withheld("audit.view") {
 		t.Error("DropFromCap took the wrong permission")
+	}
+}
+
+// A full token follows its account: a permission the role gains counts
+// for it, one the role loses goes. A token with fewer permissions never
+// gains one (#738).
+func TestAFullTokenFollowsItsAccount(t *testing.T) {
+	role := newPermissionSet([]string{"device.view", "audit.view"})
+	request := func(marked bool) *Context {
+		c := &Context{UserID: 7, HasUser: true, Role: "custom", Loaded: true, Permissions: role.clone()}
+		c.LimitToToken([]string{"device.view", "audit.view"}, marked, auth.AllPermissions)
+		return c
+	}
+	// The role gains user.view after the tokens were made
+	role["user.view"] = struct{}{}
+	if full := request(true); !full.HasPermission("user.view") || !full.CapFull {
+		t.Error("a full token did not get the permission its account gained")
+	}
+	narrow := request(false)
+	if narrow.HasPermission("user.view") || narrow.CapFull {
+		t.Error("a token with fewer permissions gained one")
+	}
+	if !narrow.TokenLacks("user.view") {
+		t.Error("the refusal does not say the token lacks it")
+	}
+	// The role loses audit.view: both lose it
+	delete(role, "audit.view")
+	if request(true).HasPermission("audit.view") || request(false).HasPermission("audit.view") {
+		t.Error("a token kept a permission its account lost")
+	}
+}
+
+// A token given server.config that is not full is told that server
+// settings need a full token, not that server.config is not one of its
+// permissions (#738).
+func TestTheRefusalOfServerConfigSaysItNeedsAFullToken(t *testing.T) {
+	token := func() *Context {
+		c := &Context{UserID: 7, HasUser: true, Role: "super_admin", Loaded: true}
+		c.LimitToToken(auth.AllPermissions, false, auth.AllPermissions)
+		c.DropFromCap(auth.PermServerConfig)
+		return c
+	}
+	d := token().RequirePermission(auth.PermServerConfig, "/api/server/database")
+	if d.Passed() || d.Body == nil || d.Body.Code != CodeTokenNotFull ||
+		!strings.Contains(d.Body.Error, "full API token") || strings.Contains(d.Body.Error, "is not one of this API token's permissions") {
+		t.Errorf("server.config refusal: %+v", d.Body)
+	}
+	d = token().RequireAnyPermission(auth.PermServerConfig)
+	if d.Passed() || d.Body == nil || d.Body.Code != CodeTokenNotFull {
+		t.Errorf("any of server.config: %+v", d.Body)
+	}
+	g := token().Guard("GET", "/api/settings/inactive-accounts")
+	if g.Decision.Passed() || g.Decision.Body == nil || g.Decision.Body.Code != CodeTokenNotFull || !strings.Contains(g.Decision.Body.Error, "full API token") {
+		t.Errorf("settings section: %+v", g.Decision.Body)
+	}
+	// A token never given server.config is told so, as before
+	never := &Context{UserID: 7, HasUser: true, Role: "super_admin", Loaded: true}
+	never.LimitToToken([]string{"audit.view"}, false, auth.AllPermissions)
+	if d := never.RequirePermission(auth.PermServerConfig, "/api/server/database"); d.Body == nil || d.Body.Code != CodeTokenPermission {
+		t.Errorf("token without server.config: %+v", d.Body)
+	}
+	if g := never.Guard("GET", "/api/settings/inactive-accounts"); g.Decision.Body == nil || g.Decision.Body.Code != CodeTokenPermission {
+		t.Errorf("settings section, token without server.config: %+v", g.Decision.Body)
 	}
 }

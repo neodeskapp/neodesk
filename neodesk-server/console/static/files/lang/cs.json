@@ -5320,7 +5320,7 @@
     "rules_title": "Co token smí",
     "rule_permissions": "Token nikdy nesmí víc než vy.",
     "rule_lose": "Když přijdete o oprávnění nebo je váš účet zakázán, přijdou o něj i vaše tokeny.",
-    "rule_accounts": "Účty a role může měnit jen token se všemi vašimi oprávněními.",
+    "rule_accounts": "Účty, role a nastavení serveru může měnit a tajné údaje serveru číst jen token s plným přístupem.",
     "rule_once": "Token se zobrazí jen jednou. Pokud unikne, odvolejte ho.",
     "scim_kind": "Použití",
     "scim_kind_api": "Skripty a příkazový řádek",
@@ -5332,7 +5332,14 @@
     "scim_title": "Zřizování přes SCIM",
     "scim_side_note": "Entra ID, Okta a další poskytovatelé identity zde udržují aktuální účty jednotného přihlášení a skupiny. Vytvořte token pro zřizování přes SCIM a dejte poskytovateli tuto adresu.",
     "scim_url": "Adresa SCIM",
-    "accounts_stay": "Účty, které s ním byly vytvořeny, zůstávají: {list}. Zkontrolujte je na stránce Uživatelé."
+    "accounts_stay": "Účty, které s ním byly vytvořeny, zůstávají: {list}. Zkontrolujte je na stránce Uživatelé.",
+    "full_access": "Plný přístup",
+    "full_access_sub": "Vše, co tento účet smí",
+    "kind_full_hint": "Vše, co smí váš účet, teď i později: když váš účet získá oprávnění, token ho dostane také. Jen token s plným přístupem může měnit účty a nastavení serveru a číst tajné údaje serveru.",
+    "kind_pick": "Vybraná oprávnění",
+    "kind_pick_hint": "Jen oprávnění, která vyberete níže. Token nikdy nezíská další, ani když ho získá váš účet.",
+    "all_picked_full": "Vybrali jste všechna svá oprávnění, takže token dostane plný přístup: řídí se vaším účtem, i oprávněními, která váš účet získá později.",
+    "rule_full": "Token s plným přístupem se řídí vaším účtem a dostane i oprávnění, která váš účet získá později. Token s vybranými oprávněními nikdy žádné další nezíská."
   },
   "help_request": {
     "device": "Zařízení",

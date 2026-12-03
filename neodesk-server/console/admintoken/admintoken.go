@@ -21,18 +21,23 @@
 //
 // A token acts as the account that made it, with less:
 //
-//   - its permissions are a set chosen at creation, each one the creator
-//     held then; at every use a permission counts only while the creator
-//     still holds it (the role's permissions with overrides, as for a
+//   - a full token is one made with every permission its creator held
+//     then (Token.Full); it keeps that mark and follows its creator: it
+//     may do whatever the creator may do at each use, also with
+//     permissions the creator gains later;
+//   - any other token's permissions are a set chosen at creation, each
+//     one the creator held then; it never gains one;
+//   - at every use a permission counts only while the creator still
+//     holds it (the role's permissions with overrides, as for a
 //     browser), so a creator who loses a permission, is disabled or is
 //     deleted takes it from the token at once;
 //   - the panel sections follow the same set: a section's write level
 //     needs its write permission in the token, its read level its read
 //     permission, besides the creator's own level there;
 //   - a read-only token makes GET and HEAD requests only;
-//   - checks by role (admin pages, the role permission editor) and every
-//     change to accounts, roles, panel access and sign-in settings need a
-//     token that carries every permission its creator holds;
+//   - checks by role (admin pages, the role permission editor), every
+//     change to accounts, roles, panel access and sign-in settings,
+//     server.config and the server's secrets need a full token;
 //   - some routes are never open to a token: making tokens, the
 //     account's own password, second factor, sessions and profile, and
 //     showing the console's API key in full;
@@ -118,6 +123,12 @@ type Token struct {
 	// Scope is what the token is for: "" the console's API, ScopeSCIM
 	// SCIM provisioning only.
 	Scope string
+	// Full says the token was made with every permission its creator
+	// held then. It is set once, when the token is made (or, for a token
+	// from before the mark, once by DecideFullness), and never changes:
+	// a full token follows its creator's permissions, any other token
+	// keeps to its own. A SCIM token is never full.
+	Full bool
 }
 
 // ScopeSCIM is the scope of a token an identity provider provisions
@@ -246,7 +257,8 @@ func (s *Service) ensureSchema(ctx context.Context) error {
 			last_used_ip TEXT,
 			revoked_at INTEGER,
 			revoked_by TEXT,
-			ended_at INTEGER
+			ended_at INTEGER,
+			full_access INTEGER
 		)`,
 		`CREATE TABLE IF NOT EXISTS admin_tokens (
 			id BIGSERIAL PRIMARY KEY,
@@ -263,7 +275,8 @@ func (s *Service) ensureSchema(ctx context.Context) error {
 			last_used_ip TEXT,
 			revoked_at BIGINT,
 			revoked_by TEXT,
-			ended_at BIGINT
+			ended_at BIGINT,
+			full_access BOOLEAN
 		)`)
 	if _, err := s.db.Exec(ctx, create); err != nil {
 		return fmt.Errorf("create admin_tokens: %w", err)
@@ -283,6 +296,19 @@ func (s *Service) ensureSchema(ctx context.Context) error {
 		if _, err := s.db.Exec(ctx, s.db.Pick(`ALTER TABLE admin_tokens ADD COLUMN scope TEXT NOT NULL DEFAULT ''`,
 			`ALTER TABLE admin_tokens ADD COLUMN IF NOT EXISTS scope TEXT NOT NULL DEFAULT ''`)); err != nil {
 			return fmt.Errorf("add admin_tokens.scope: %w", err)
+		}
+	}
+	// full_access: whether the token is full (Token.Full). A table from
+	// before it gets the column empty: DecideFullness marks those tokens
+	// once, and until then they count as not full.
+	hasFull, err := hasColumn(ctx, s.db, "admin_tokens", "full_access")
+	if err != nil {
+		return fmt.Errorf("read admin_tokens: %w", err)
+	}
+	if !hasFull {
+		if _, err := s.db.Exec(ctx, s.db.Pick(`ALTER TABLE admin_tokens ADD COLUMN full_access INTEGER`,
+			`ALTER TABLE admin_tokens ADD COLUMN IF NOT EXISTS full_access BOOLEAN`)); err != nil {
+			return fmt.Errorf("add admin_tokens.full_access: %w", err)
 		}
 	}
 	// ended_at: when what the token made was ended (ends.go). A table
@@ -315,7 +341,11 @@ type Creator struct {
 
 // Input is what a new token is made of.
 type Input struct {
-	Name        string
+	Name string
+	// Full makes a full token: it gets every permission the creator
+	// holds, whatever Permissions says. A token whose Permissions are
+	// every permission the creator holds is full as well.
+	Full        bool
 	Permissions []string
 	ReadOnly    bool
 	ExpiresAt   time.Time
@@ -351,8 +381,16 @@ func (s *Service) Create(ctx context.Context, creator Creator, in Input, known [
 	}
 	switch in.Scope {
 	case "":
+		if in.Full {
+			in.Permissions = nil
+			for _, p := range known {
+				if creator.Holds(p) {
+					in.Permissions = append(in.Permissions, p)
+				}
+			}
+		}
 	case ScopeSCIM:
-		in.Permissions, in.ReadOnly = SCIMPermissions, false
+		in.Permissions, in.ReadOnly, in.Full = SCIMPermissions, false, false
 	default:
 		return "", nil, inputError("scope", "Unknown scope %q.", in.Scope)
 	}
@@ -360,6 +398,9 @@ func (s *Service) Create(ctx context.Context, creator Creator, in Input, known [
 	if err != nil {
 		return "", nil, err
 	}
+	// Full: every permission the creator holds now. A SCIM token
+	// provisions accounts and nothing else, whatever its creator holds.
+	full := in.Scope == "" && holdsNoMore(permissions, known, creator.Holds)
 	now := s.now()
 	expires := in.ExpiresAt
 	switch {
@@ -394,12 +435,12 @@ func (s *Service) Create(ctx context.Context, creator Creator, in Input, known [
 		value := Prefix + id + "_" + secret
 		perms, _ := json.Marshal(permissions)
 		allowJSON, _ := json.Marshal(allow)
-		_, err = s.db.Exec(ctx, `INSERT INTO admin_tokens (public_id, token_hash, name, user_id, permissions, read_only, allow_list, created_at, expires_at, scope)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			id, hashToken(value), name, creator.ID, string(perms), s.flag(in.ReadOnly), string(allowJSON), now.UnixMilli(), expires.UnixMilli(), in.Scope)
+		_, err = s.db.Exec(ctx, `INSERT INTO admin_tokens (public_id, token_hash, name, user_id, permissions, read_only, allow_list, created_at, expires_at, scope, full_access)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			id, hashToken(value), name, creator.ID, string(perms), s.flag(in.ReadOnly), string(allowJSON), now.UnixMilli(), expires.UnixMilli(), in.Scope, s.flag(full))
 		if err == nil {
 			tok := &Token{ID: id, Name: name, UserID: creator.ID, Username: creator.Username, Permissions: permissions,
-				ReadOnly: in.ReadOnly, AllowList: allow, CreatedAt: msTime(now.UnixMilli()), ExpiresAt: msTime(expires.UnixMilli()), Scope: in.Scope}
+				ReadOnly: in.ReadOnly, AllowList: allow, CreatedAt: msTime(now.UnixMilli()), ExpiresAt: msTime(expires.UnixMilli()), Scope: in.Scope, Full: full}
 			select {
 			case s.wake <- struct{}{}:
 			default:
@@ -471,12 +512,23 @@ func cleanPermissions(asked, known []string, holds func(string) bool) ([]string,
 	if seen[ServerConfig] {
 		for _, p := range known {
 			if holds(p) && !seen[p] {
-				return nil, inputError("permissions", "A token gets server.config only together with all of your permissions: it reaches the server's files and secrets. Pick them all, or leave server.config out.")
+				return nil, inputError("permissions", "A token gets server.config only as a full token, with all of your permissions: it reaches the server's files and secrets. Choose full access, or leave server.config out.")
 			}
 		}
 	}
 	sort.Strings(out)
 	return out, nil
+}
+
+// holdsNoMore reports whether permissions has every permission of known
+// that holds says the account has.
+func holdsNoMore(permissions, known []string, holds func(string) bool) bool {
+	for _, p := range known {
+		if holds(p) && !slices.Contains(permissions, p) {
+			return false
+		}
+	}
+	return true
 }
 
 // CleanAllowList checks an allow list of addresses and networks
@@ -684,7 +736,7 @@ func (s *Service) fail(ip string, refusal *Refusal) *Refusal {
 func (s *Service) NoteFailure(ip string) { s.failures.add(ip) }
 
 const columns = `t.public_id, t.name, t.user_id, COALESCE(u.username, ''), t.permissions, t.read_only, t.allow_list,
-	t.created_at, t.expires_at, t.last_used_at, COALESCE(t.last_used_ip, ''), t.revoked_at, COALESCE(t.revoked_by, ''), COALESCE(t.scope, '')`
+	t.created_at, t.expires_at, t.last_used_at, COALESCE(t.last_used_ip, ''), t.revoked_at, COALESCE(t.revoked_by, ''), COALESCE(t.scope, ''), t.full_access`
 
 const from = ` FROM admin_tokens t LEFT JOIN users u ON u.id = t.user_id`
 
@@ -694,13 +746,13 @@ func scanToken(row scanner, hash *string) (*Token, error) {
 	var (
 		tok               Token
 		perms, allow      string
-		readOnly          store.Bool
+		readOnly, full    store.Bool
 		created, expires  int64
 		lastUsed, revoked sql.NullInt64
 		dest              []any
 	)
 	dest = []any{&tok.ID, &tok.Name, &tok.UserID, &tok.Username, &perms, &readOnly, &allow,
-		&created, &expires, &lastUsed, &tok.LastUsedIP, &revoked, &tok.RevokedBy, &tok.Scope}
+		&created, &expires, &lastUsed, &tok.LastUsedIP, &revoked, &tok.RevokedBy, &tok.Scope, &full}
 	if hash != nil {
 		dest = append(dest, hash)
 	}
@@ -708,6 +760,8 @@ func scanToken(row scanner, hash *string) (*Token, error) {
 		return nil, err
 	}
 	tok.ReadOnly = readOnly.True()
+	// Not marked yet (DecideFullness): not full
+	tok.Full = full.True() && tok.Scope == ""
 	if err := json.Unmarshal([]byte(perms), &tok.Permissions); err != nil {
 		return nil, fmt.Errorf("token %s: permissions: %w", tok.ID, err)
 	}
@@ -914,7 +968,8 @@ type requestKey struct{}
 // pipeline worked out about it.
 type Use struct {
 	Token *Token
-	// Full says the token carries every permission its creator holds now.
+	// Full says the token is full (Token.Full) and its creator's
+	// permissions could be looked up: it may do what its creator may do.
 	Full bool
 }
 

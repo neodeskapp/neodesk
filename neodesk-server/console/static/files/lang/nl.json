@@ -5278,7 +5278,7 @@
     "rules_title": "Wat een token mag",
     "rule_permissions": "Een token mag nooit meer dan u.",
     "rule_lose": "Verliest u een recht of wordt uw account uitgeschakeld, dan verliezen uw tokens het ook.",
-    "rule_accounts": "Alleen een token met al uw rechten kan accounts en rollen wijzigen.",
+    "rule_accounts": "Alleen een token met volledige toegang kan accounts, rollen en serverinstellingen wijzigen en de geheimen van de server lezen.",
     "rule_once": "Een token wordt één keer getoond. Trek het in als het uitlekt.",
     "scim_kind": "Gebruikt voor",
     "scim_kind_api": "Scripts en de opdrachtregel",
@@ -5290,7 +5290,14 @@
     "scim_title": "SCIM-provisioning",
     "scim_side_note": "Entra ID, Okta en andere identiteitsproviders houden hier single-sign-on-accounts en groepen bij. Maak een token voor SCIM-provisioning en geef de provider dit adres.",
     "scim_url": "SCIM-adres",
-    "accounts_stay": "Accounts die ermee zijn aangemaakt, blijven: {list}. Controleer ze op de pagina Gebruikers."
+    "accounts_stay": "Accounts die ermee zijn aangemaakt, blijven: {list}. Controleer ze op de pagina Gebruikers.",
+    "full_access": "Volledige toegang",
+    "full_access_sub": "Alles wat dit account mag",
+    "kind_full_hint": "Alles wat je account mag, nu en later: krijgt je account er een recht bij, dan heeft het token dat ook. Alleen een token met volledige toegang kan accounts en serverinstellingen wijzigen en de geheimen van de server lezen.",
+    "kind_pick": "Gekozen rechten",
+    "kind_pick_hint": "Alleen de rechten die je hieronder kiest. Het token krijgt er nooit een bij, ook niet als je account er een krijgt.",
+    "all_picked_full": "Je hebt al je rechten gekozen, dus het token krijgt volledige toegang: het volgt je account, ook rechten die je account later krijgt.",
+    "rule_full": "Een token met volledige toegang volgt je account en krijgt ook rechten die je account later krijgt. Een token met gekozen rechten krijgt er nooit een bij."
   },
   "help_request": {
     "device": "Apparaat",

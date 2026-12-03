@@ -142,6 +142,7 @@
        "support_sessions": 0
       },
       "expires_at": "<volatile>",
+      "full": false,
       "hint": "<volatile>",
       "id": "<volatile>",
       "last_used_at": "<volatile>",
@@ -229,6 +230,7 @@
        "support_sessions": 0
       },
       "expires_at": "<volatile>",
+      "full": false,
       "hint": "<volatile>",
       "id": "<volatile>",
       "last_used_at": "<volatile>",
@@ -316,6 +318,7 @@
        "support_sessions": 0
       },
       "expires_at": "<volatile>",
+      "full": false,
       "hint": "<volatile>",
       "id": "<volatile>",
       "last_used_at": "<volatile>",
@@ -403,6 +406,7 @@
        "support_sessions": 0
       },
       "expires_at": "<volatile>",
+      "full": false,
       "hint": "<volatile>",
       "id": "<volatile>",
       "last_used_at": "<volatile>",

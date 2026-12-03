@@ -5284,7 +5284,7 @@
     "rules_title": "Mitä tunnus saa tehdä",
     "rule_permissions": "Tunnus ei voi koskaan tehdä enempää kuin sinä.",
     "rule_lose": "Jos menetät oikeuden tai tilisi poistetaan käytöstä, tunnuksesi menettävät sen myös.",
-    "rule_accounts": "Vain tunnus, jolla on kaikki oikeutesi, voi muuttaa tilejä ja rooleja.",
+    "rule_accounts": "Vain tunnus, jolla on täydet oikeudet, voi muuttaa tilejä, rooleja ja palvelimen asetuksia ja lukea palvelimen salaisuuksia.",
     "rule_once": "Tunnus näytetään kerran. Peru se, jos se pääsee vääriin käsiin.",
     "scim_kind": "Käyttö",
     "scim_kind_api": "Skriptit ja komentorivi",
@@ -5296,7 +5296,14 @@
     "scim_title": "SCIM-käyttäjähallinta",
     "scim_side_note": "Entra ID, Okta ja muut identiteetintarjoajat pitävät täällä kertakirjautumistilit ja ryhmät ajan tasalla. Luo tunnus SCIM-käyttäjähallintaa varten ja anna tarjoajalle tämä osoite.",
     "scim_url": "SCIM-osoite",
-    "accounts_stay": "Sillä luodut tilit jäävät: {list}. Tarkista ne Käyttäjät-sivulla."
+    "accounts_stay": "Sillä luodut tilit jäävät: {list}. Tarkista ne Käyttäjät-sivulla.",
+    "full_access": "Täydet oikeudet",
+    "full_access_sub": "Kaikki, mitä tämä tili saa tehdä",
+    "kind_full_hint": "Kaikki, mitä tilisi saa tehdä, nyt ja myöhemmin: kun tilisi saa uuden oikeuden, tunnus saa sen myös. Vain tunnus, jolla on täydet oikeudet, voi muuttaa tilejä ja palvelimen asetuksia ja lukea palvelimen salaisuuksia.",
+    "kind_pick": "Valitut oikeudet",
+    "kind_pick_hint": "Vain alla valitsemasi oikeudet. Tunnus ei koskaan saa uusia, ei silloinkaan, kun tilisi saa.",
+    "all_picked_full": "Valitsit kaikki oikeutesi, joten tunnus saa täydet oikeudet: se seuraa tiliäsi, myös oikeuksia, jotka tilisi saa myöhemmin.",
+    "rule_full": "Tunnus, jolla on täydet oikeudet, seuraa tiliäsi ja saa myös oikeudet, jotka tilisi saa myöhemmin. Tunnus, jolla on valitut oikeudet, ei koskaan saa uusia."
   },
   "help_request": {
     "device": "Laite",

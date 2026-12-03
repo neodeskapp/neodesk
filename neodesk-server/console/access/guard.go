@@ -213,6 +213,18 @@ func MsgTokenSection(section string, level Level) string {
 	return "Panel access denied: " + section + " needs " + string(level) + " access, which this API token's permissions do not give"
 }
 
+// MsgTokenSectionNotFull is the refusal of a panel section the token's
+// permissions would reach if it were full.
+func MsgTokenSectionNotFull(section string, level Level) string {
+	return "Panel access denied: " + section + " needs " + string(level) + " access, which needs a full API token: this token was made with fewer permissions than its account has. Make a token with full access"
+}
+
+// reachable reports whether the token was given the permission, also one
+// it lost for not being full.
+func (c *Context) reachable(permission string) bool {
+	return c.Cap.Has(permission) || c.Withheld(permission)
+}
+
 // RequiredLevel is the level a request needs in its section: read for GET,
 // HEAD and OPTIONS, write for everything else.
 func RequiredLevel(method string) Level {
@@ -335,6 +347,11 @@ func (c *Context) GuardRoute(method, path string, declared *RouteSection) GuardR
 		}
 		if api {
 			d = refuseJSON(statusForbidden, MsgTokenSection(section, level), CodeTokenPermission)
+			// The token's own permissions would reach the section, but
+			// one of them goes because the token is not full
+			if c.withheld != nil && rank(LegacySectionCeiling(section, c.reachable, false)) >= rank(level) {
+				d = refuseJSON(statusForbidden, MsgTokenSectionNotFull(section, level), CodeTokenNotFull)
+			}
 		}
 		return GuardResult{Verdict: VerdictDenied, Section: section, Decision: d}
 	}

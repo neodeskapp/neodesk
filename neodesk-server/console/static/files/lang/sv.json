@@ -5284,7 +5284,7 @@
     "rules_title": "Vad ett token får göra",
     "rule_permissions": "Ett token kan aldrig göra mer än du.",
     "rule_lose": "Om du förlorar en behörighet eller ditt konto inaktiveras förlorar dina token den också.",
-    "rule_accounts": "Bara ett token med alla dina behörigheter kan ändra konton och roller.",
+    "rule_accounts": "Bara ett token med full åtkomst kan ändra konton, roller och serverinställningar och läsa serverns hemligheter.",
     "rule_once": "Ett token visas en gång. Återkalla det om det kommer ut.",
     "scim_kind": "Används till",
     "scim_kind_api": "Skript och kommandoraden",
@@ -5296,7 +5296,14 @@
     "scim_title": "SCIM-etablering",
     "scim_side_note": "Entra ID, Okta och andra identitetsleverantörer håller här konton för enkel inloggning och grupper aktuella. Skapa en token för SCIM-etablering och ge leverantören den här adressen.",
     "scim_url": "SCIM-adress",
-    "accounts_stay": "Konton som skapades med det finns kvar: {list}. Kontrollera dem på sidan Användare."
+    "accounts_stay": "Konton som skapades med det finns kvar: {list}. Kontrollera dem på sidan Användare.",
+    "full_access": "Full åtkomst",
+    "full_access_sub": "Allt det här kontot får göra",
+    "kind_full_hint": "Allt ditt konto får göra, nu och senare: när ditt konto får en behörighet får tokenet den också. Bara ett token med full åtkomst kan ändra konton och serverinställningar och läsa serverns hemligheter.",
+    "kind_pick": "Valda behörigheter",
+    "kind_pick_hint": "Bara behörigheterna du väljer nedan. Tokenet får aldrig fler, inte heller när ditt konto får det.",
+    "all_picked_full": "Du har valt alla dina behörigheter, så tokenet får full åtkomst: det följer ditt konto, även behörigheter ditt konto får senare.",
+    "rule_full": "Ett token med full åtkomst följer ditt konto och får även behörigheter ditt konto får senare. Ett token med valda behörigheter får aldrig fler."
   },
   "help_request": {
     "device": "Enhet",

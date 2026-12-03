@@ -265,10 +265,11 @@ const tokenRulesMarkdown = `
 Make a token in the console: account menu, API tokens. The console shows it once. A token:
 
 - holds at most the permissions of the account that made it, now and later: when the account loses a permission or is disabled, the token loses it too
+- is a full token when it was made with every permission the account had: it may do whatever the account may do, also with permissions the account gains later. A token made with fewer permissions keeps to those and never gains one
 - can be read only, expires after at most a year, and can be limited to some addresses or networks
 - never signs in, changes its own account or shows the console's API key
-- passes checks by role, changes accounts and access, and keeps server.config only when it carries every permission of its account
-- reaches the server's secrets (the full backup and restore, the server's files, the advanced settings files, where scheduled backups go) only when it carries every permission of its account and may write
+- passes checks by role, changes accounts and access, and keeps server.config only when it is a full token
+- reaches the server's secrets (the full backup and restore, the server's files, the advanced settings files, where scheduled backups go) only when it is a full token and may write
 
 The address list checks the address the console sees. Behind a reverse proxy, set TRUST_PROXY to the proxy's address rather than true, and keep the console's port closed to everyone else. Otherwise a client can name any address in X-Forwarded-For.
 

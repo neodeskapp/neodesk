@@ -5284,7 +5284,7 @@
     "rules_title": "Mit tehet egy token",
     "rule_permissions": "Egy token soha nem tehet többet, mint Ön.",
     "rule_lose": "Ha elveszít egy jogosultságot, vagy a fiókját letiltják, a tokenjei is elveszítik.",
-    "rule_accounts": "Fiókokat és szerepköröket csak az Ön összes jogosultságával rendelkező token módosíthat.",
+    "rule_accounts": "Fiókokat, szerepköröket és szerverbeállításokat csak teljes hozzáférésű token módosíthat, és csak az olvashatja a szerver titkait.",
     "rule_once": "A token csak egyszer jelenik meg. Vonja vissza, ha kiszivárog.",
     "scim_kind": "Felhasználás",
     "scim_kind_api": "Szkriptek és parancssor",
@@ -5296,7 +5296,14 @@
     "scim_title": "SCIM-kiépítés",
     "scim_side_note": "Az Entra ID, az Okta és más identitásszolgáltatók itt tartják naprakészen az egyszeri bejelentkezéses fiókokat és csoportokat. Hozz létre SCIM-kiépítési tokent, és add meg a szolgáltatónak ezt a címet.",
     "scim_url": "SCIM-cím",
-    "accounts_stay": "A vele létrehozott fiókok maradnak: {list}. Ellenőrizze őket a Felhasználók oldalon."
+    "accounts_stay": "A vele létrehozott fiókok maradnak: {list}. Ellenőrizze őket a Felhasználók oldalon.",
+    "full_access": "Teljes hozzáférés",
+    "full_access_sub": "Minden, amit ez a fiók megtehet",
+    "kind_full_hint": "Minden, amit a fiókja megtehet, most és később: ha a fiókja új jogosultságot kap, a token is megkapja. Csak teljes hozzáférésű token módosíthat fiókokat és szerverbeállításokat, és olvashatja a szerver titkait.",
+    "kind_pick": "Kiválasztott jogosultságok",
+    "kind_pick_hint": "Csak a lent választott jogosultságok. A token soha nem kap újat, akkor sem, ha a fiókja kap.",
+    "all_picked_full": "Az összes jogosultságát kiválasztotta, ezért a token teljes hozzáférést kap: követi a fiókját, a később kapott jogosultságokkal együtt.",
+    "rule_full": "A teljes hozzáférésű token követi a fiókját, és megkapja a fiókja által később kapott jogosultságokat is. A kiválasztott jogosultságú token soha nem kap újat."
   },
   "help_request": {
     "device": "Eszköz",

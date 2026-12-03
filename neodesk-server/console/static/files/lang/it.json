@@ -5278,7 +5278,7 @@
     "rules_title": "Cosa può fare un token",
     "rule_permissions": "Un token non può mai fare più di te.",
     "rule_lose": "Se perdi un permesso o il tuo account viene disattivato, lo perdono anche i tuoi token.",
-    "rule_accounts": "Solo un token con tutti i tuoi permessi può modificare account e ruoli.",
+    "rule_accounts": "Solo un token con accesso completo può modificare account, ruoli e impostazioni del server e leggere i segreti del server.",
     "rule_once": "Un token viene mostrato una sola volta. Revocalo se finisce in mani sbagliate.",
     "scim_kind": "Uso",
     "scim_kind_api": "Script e riga di comando",
@@ -5290,7 +5290,14 @@
     "scim_title": "Provisioning SCIM",
     "scim_side_note": "Entra ID, Okta e altri provider di identità tengono aggiornati qui gli account con accesso singolo e i gruppi. Crea un token per il provisioning SCIM e dai al provider questo indirizzo.",
     "scim_url": "Indirizzo SCIM",
-    "accounts_stay": "Gli account creati con esso restano: {list}. Controllali nella pagina Utenti."
+    "accounts_stay": "Gli account creati con esso restano: {list}. Controllali nella pagina Utenti.",
+    "full_access": "Accesso completo",
+    "full_access_sub": "Tutto ciò che questo account può fare",
+    "kind_full_hint": "Tutto ciò che il tuo account può fare, ora e in futuro: quando il tuo account ottiene un permesso, lo ha anche il token. Solo un token con accesso completo può modificare account e impostazioni del server e leggere i segreti del server.",
+    "kind_pick": "Permessi scelti",
+    "kind_pick_hint": "Solo i permessi che scegli qui sotto. Il token non ne ottiene mai altri, nemmeno quando li ottiene il tuo account.",
+    "all_picked_full": "Hai scelto tutti i tuoi permessi, quindi il token ottiene l'accesso completo: segue il tuo account, anche per i permessi che il tuo account otterrà in futuro.",
+    "rule_full": "Un token con accesso completo segue il tuo account e ottiene anche i permessi che il tuo account otterrà in futuro. Un token con permessi scelti non ne ottiene mai altri."
   },
   "help_request": {
     "device": "Dispositivo",

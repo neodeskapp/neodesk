@@ -5688,7 +5688,7 @@
         "rules_title": "What a token can do",
         "rule_permissions": "A token can never do more than you can.",
         "rule_lose": "If you lose a permission or your account is disabled, your tokens lose it too.",
-        "rule_accounts": "Only a token with all of your permissions can change accounts and roles.",
+        "rule_accounts": "Only a token with full access can change accounts, roles and server settings and read the server's secrets.",
         "rule_once": "A token is shown once. Revoke it if it gets out.",
         "scim_kind": "Used for",
         "scim_kind_api": "Scripts and the command line",
@@ -5700,7 +5700,14 @@
         "scim_title": "SCIM provisioning",
         "scim_side_note": "Entra ID, Okta and other identity providers keep single sign-on accounts and groups up to date here. Make a token for SCIM provisioning and give the provider this address.",
         "scim_url": "SCIM address",
-        "accounts_stay": "Accounts created with it stay: {list}. Check them on the Users page."
+        "accounts_stay": "Accounts created with it stay: {list}. Check them on the Users page.",
+        "full_access": "Full access",
+        "full_access_sub": "Everything this account may do",
+        "kind_full_hint": "Everything your account may do, now and later: when your account gains a permission, the token has it too. Only a token with full access can change accounts and server settings and read the server's secrets.",
+        "kind_pick": "Chosen permissions",
+        "kind_pick_hint": "Only the permissions you pick below. The token never gains one, also not when your account does.",
+        "all_picked_full": "You picked all of your permissions, so the token gets full access: it follows your account, also permissions your account gains later.",
+        "rule_full": "A token with full access follows your account and also gets permissions your account gains later. A token with chosen permissions never gains one."
     },
     "help_request": {
         "device": "Device",

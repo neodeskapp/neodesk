@@ -37,7 +37,7 @@ type tokenRefusal struct {
 	Code    string `json:"code"`
 }
 
-const msgSecrets = "This hands out or replaces the server's secrets: it needs a read-write API token that carries all of its account's permissions"
+const msgSecrets = "This hands out or replaces the server's secrets: it needs a full API token that may write"
 
 const msgTokenInvalid = "The API token is not valid: it is unknown, expired or revoked, its account is disabled, or this address may not use it"
 
@@ -246,18 +246,18 @@ func secretRequest(method, path string) bool {
 }
 
 // tokenAccess is the part of step 10 for API tokens: the account's
-// permissions capped to the token's, and the account changes only for a
-// full token. It answers false when it refused the request.
+// permissions capped to the token's (a full token's are the account's),
+// and the account changes and the secrets only for a full token. It
+// answers false when it refused the request.
 func (s *Server) tokenAccess(w http.ResponseWriter, r *http.Request, loaded *access.Context) bool {
 	use := admintoken.FromRequest(r)
 	if use == nil {
 		return true
 	}
-	loaded.LimitToToken(use.Token.Permissions, auth.AllPermissions)
+	loaded.LimitToToken(use.Token.Permissions, use.Token.Full, auth.AllPermissions)
 	use.Full = loaded.CapFull
 	// server.config reaches the server's files, its sign-in settings and
-	// what restarts run: a token has it only together with every other
-	// permission of its account
+	// what restarts run: only a full token has it
 	if !use.Full {
 		loaded.DropFromCap(auth.PermServerConfig)
 	}

@@ -5278,7 +5278,7 @@
     "rules_title": "Was ein Token darf",
     "rule_permissions": "Ein Token darf nie mehr als du selbst.",
     "rule_lose": "Verlierst du eine Berechtigung oder wird dein Konto deaktiviert, verlieren deine Tokens sie auch.",
-    "rule_accounts": "Nur ein Token mit allen deinen Berechtigungen kann Konten und Rollen ändern.",
+    "rule_accounts": "Nur ein Token mit Vollzugriff kann Konten, Rollen und Servereinstellungen ändern und die Geheimnisse des Servers lesen.",
     "rule_once": "Ein Token wird einmal angezeigt. Widerrufe es, wenn es in falsche Hände gerät.",
     "scim_kind": "Wofür",
     "scim_kind_api": "Skripte und Kommandozeile",
@@ -5290,7 +5290,14 @@
     "scim_title": "SCIM-Bereitstellung",
     "scim_side_note": "Entra ID, Okta und andere Identitätsanbieter halten hier Single-Sign-on-Konten und Gruppen aktuell. Erstelle ein Token für die SCIM-Bereitstellung und gib dem Anbieter diese Adresse.",
     "scim_url": "SCIM-Adresse",
-    "accounts_stay": "Konten, die damit angelegt wurden, bleiben: {list}. Prüfe sie auf der Seite Benutzer."
+    "accounts_stay": "Konten, die damit angelegt wurden, bleiben: {list}. Prüfe sie auf der Seite Benutzer.",
+    "full_access": "Vollzugriff",
+    "full_access_sub": "Alles, was dieses Konto darf",
+    "kind_full_hint": "Alles, was dein Konto darf, jetzt und später: Bekommt dein Konto eine Berechtigung dazu, hat das Token sie auch. Nur ein Token mit Vollzugriff kann Konten und Servereinstellungen ändern und die Geheimnisse des Servers lesen.",
+    "kind_pick": "Ausgewählte Berechtigungen",
+    "kind_pick_hint": "Nur die Berechtigungen, die du unten auswählst. Das Token bekommt nie eine dazu, auch nicht, wenn dein Konto eine bekommt.",
+    "all_picked_full": "Du hast alle deine Berechtigungen ausgewählt, also bekommt das Token Vollzugriff: Es folgt deinem Konto, auch bei Berechtigungen, die dein Konto später bekommt.",
+    "rule_full": "Ein Token mit Vollzugriff folgt deinem Konto und bekommt auch Berechtigungen, die dein Konto später bekommt. Ein Token mit ausgewählten Berechtigungen bekommt nie eine dazu."
   },
   "help_request": {
     "device": "Gerät",
