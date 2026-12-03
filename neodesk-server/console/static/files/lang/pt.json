@@ -1553,7 +1553,10 @@
       "allow_from_not_text": "Envie os endereços e intervalos como texto, um por linha.",
       "allow_from_too_many": "A lista pode ter no máximo {max} entradas.",
       "allow_from_lockout": "O seu próprio endereço {address} não está na lista, por isso seria desligado de imediato. Adicione-o primeiro.",
-      "allow_from_env_locked": "{name} no ficheiro de ambiente define as redes permitidas. Altere-o lá."
+      "allow_from_env_locked": "{name} no ficheiro de ambiente define as redes permitidas. Altere-o lá.",
+      "totp_passkey_on": "O início de sessão em dois passos está ativado com uma chave de acesso",
+      "totp_passkey_desc": "O início de sessão com senha pede a sua chave de acesso. Também pode adicionar uma app de autenticação, para quando não tiver a chave à mão.",
+      "totp_add_app": "Adicionar uma app de autenticação"
     },
     "backup_tab": {
       "create_title": "Criar uma cópia de segurança",

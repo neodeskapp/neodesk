@@ -1555,7 +1555,10 @@
       "allow_from_not_text": "Pošli adresy a rozsahy jako text, jeden na řádek.",
       "allow_from_too_many": "Seznam může mít nejvýše {max} položek.",
       "allow_from_lockout": "Vaše vlastní adresa {address} v seznamu není, takže byste byli hned odhlášeni. Nejprve ji přidejte.",
-      "allow_from_env_locked": "Povolené sítě nastavuje {name} v souboru prostředí. Změňte to tam."
+      "allow_from_env_locked": "Povolené sítě nastavuje {name} v souboru prostředí. Změňte to tam.",
+      "totp_passkey_on": "Dvoufázové přihlášení je zapnuté s přístupovým klíčem",
+      "totp_passkey_desc": "Přihlášení heslem si vyžádá váš přístupový klíč. Můžete přidat i ověřovací aplikaci pro chvíle, kdy klíč nemáte po ruce.",
+      "totp_add_app": "Přidat ověřovací aplikaci"
     },
     "backup_tab": {
       "create_title": "Vytvořit zálohu",

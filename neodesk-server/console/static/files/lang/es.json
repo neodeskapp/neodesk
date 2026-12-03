@@ -1553,7 +1553,10 @@
       "allow_from_not_text": "Envía las direcciones y los rangos como texto, uno por línea.",
       "allow_from_too_many": "La lista puede tener como máximo {max} entradas.",
       "allow_from_lockout": "Tu propia dirección {address} no está en la lista, así que se cerraría tu sesión al instante. Añádela primero.",
-      "allow_from_env_locked": "{name} en el archivo de entorno define las redes permitidas. Cámbialo allí."
+      "allow_from_env_locked": "{name} en el archivo de entorno define las redes permitidas. Cámbialo allí.",
+      "totp_passkey_on": "El inicio de sesión en dos pasos está activado con una llave de acceso",
+      "totp_passkey_desc": "Al iniciar sesión con contraseña se pide tu llave de acceso. También puedes añadir una app de autenticación para cuando no tengas la llave a mano.",
+      "totp_add_app": "Añadir una app de autenticación"
     },
     "backup_tab": {
       "create_title": "Crear una copia de seguridad",

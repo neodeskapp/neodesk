@@ -1553,7 +1553,10 @@
       "allow_from_not_text": "Invia gli indirizzi e gli intervalli come testo, uno per riga.",
       "allow_from_too_many": "L'elenco può contenere al massimo {max} voci.",
       "allow_from_lockout": "Il tuo indirizzo {address} non è nell'elenco, quindi verresti disconnesso subito. Aggiungilo prima.",
-      "allow_from_env_locked": "{name} nel file d'ambiente imposta le reti consentite. Modificalo lì."
+      "allow_from_env_locked": "{name} nel file d'ambiente imposta le reti consentite. Modificalo lì.",
+      "totp_passkey_on": "L'accesso in due passaggi è attivo con una passkey",
+      "totp_passkey_desc": "L’accesso con password chiede la tua passkey. Puoi aggiungere anche un’app di autenticazione, per quando la passkey non è a portata di mano.",
+      "totp_add_app": "Aggiungi un’app di autenticazione"
     },
     "backup_tab": {
       "create_title": "Crea un backup",

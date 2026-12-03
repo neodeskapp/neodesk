@@ -34,6 +34,7 @@
 	import Steps from '#lib/ui/Steps.svelte';
 	import ValueField from '#lib/ui/ValueField.svelte';
 	import { createForm } from '#lib/ui/form.svelte.ts';
+	import { ownPasskeys } from './own-passkeys.svelte.ts';
 
 	const errText = (err: unknown, fallback = t('errors.server_error')) =>
 		err instanceof Error && err.message ? err.message : fallback;
@@ -291,6 +292,15 @@
 			<p class="line inline-controls">
 				<Button onclick={startRenew}>{t('settings.signin.recovery_new')}</Button>
 				<Button variant="danger-quiet" onclick={startDisable}>{t('settings.signin.totp_turn_off')}</Button>
+			</p>
+		{:else if totpView === 'off' && (ownPasskeys.count ?? 0) > 0}
+			<!-- A passkey is the second factor already: password sign-in asks for it -->
+			<p class="line"><Status tone="good" label={t('settings.signin.totp_passkey_on')} /></p>
+			<p class="form-hint">{t('settings.signin.totp_passkey_desc')}</p>
+			<p class="line">
+				<Button id="totp-setup-btn" bind:element={setupBtn} busy={totpBusy} onclick={() => void startSetup()}
+					>{t('settings.signin.totp_add_app')}</Button
+				>
 			</p>
 		{:else if totpView === 'off'}
 			<p class="line"><Status tone="neutral" label={t('settings.signin.totp_off')} /></p>

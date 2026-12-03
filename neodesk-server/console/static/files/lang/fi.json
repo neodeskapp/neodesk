@@ -1559,7 +1559,10 @@
       "allow_from_not_text": "Lähetä osoitteet ja alueet tekstinä, yksi riville.",
       "allow_from_too_many": "Listassa voi olla enintään {max} riviä.",
       "allow_from_lockout": "Oma osoitteesi {address} ei ole listassa, joten sinut kirjattaisiin heti ulos. Lisää se ensin.",
-      "allow_from_env_locked": "Sallitut verkot asetetaan ympäristötiedoston muuttujalla {name}. Muuta se siellä."
+      "allow_from_env_locked": "Sallitut verkot asetetaan ympäristötiedoston muuttujalla {name}. Muuta se siellä.",
+      "totp_passkey_on": "Kaksivaiheinen kirjautuminen on käytössä pääsyavaimella",
+      "totp_passkey_desc": "Salasanalla kirjauduttaessa sinulta pyydetään pääsyavainta. Voit lisätä myös todennussovelluksen siltä varalta, ettei avain ole käsillä.",
+      "totp_add_app": "Lisää todennussovellus"
     },
     "backup_tab": {
       "create_title": "Luo varmuuskopio",

@@ -1559,7 +1559,10 @@
       "allow_from_not_text": "Adresleri ve aralıkları metin olarak, her satıra bir tane gönder.",
       "allow_from_too_many": "Liste en fazla {max} giriş içerebilir.",
       "allow_from_lockout": "Kendi adresiniz {address} listede yok, bu yüzden oturumunuz hemen kapanırdı. Önce onu ekleyin.",
-      "allow_from_env_locked": "İzin verilen ağları ortam dosyasındaki {name} belirler. Orada değiştirin."
+      "allow_from_env_locked": "İzin verilen ağları ortam dosyasındaki {name} belirler. Orada değiştirin.",
+      "totp_passkey_on": "İki adımlı oturum açma bir geçiş anahtarıyla açık",
+      "totp_passkey_desc": "Parolayla oturum açarken geçiş anahtarınız istenir. Anahtar yanınızda olmadığında kullanmak için bir doğrulama uygulaması da ekleyebilirsiniz.",
+      "totp_add_app": "Doğrulama uygulaması ekle"
     },
     "backup_tab": {
       "create_title": "Yedek oluştur",

@@ -1557,7 +1557,10 @@
       "allow_from_not_text": "Envoie les adresses et les plages sous forme de texte, une par ligne.",
       "allow_from_too_many": "La liste peut contenir au plus {max} entrées.",
       "allow_from_lockout": "Votre propre adresse {address} n'est pas dans la liste : vous seriez déconnecté immédiatement. Ajoutez-la d'abord.",
-      "allow_from_env_locked": "{name} dans le fichier d'environnement définit les réseaux autorisés. Modifiez-le là."
+      "allow_from_env_locked": "{name} dans le fichier d'environnement définit les réseaux autorisés. Modifiez-le là.",
+      "totp_passkey_on": "La connexion à deux facteurs est activée avec une clé d’accès",
+      "totp_passkey_desc": "La connexion par mot de passe demande votre clé d’accès. Vous pouvez aussi ajouter une application d’authentification, pour les moments où la clé n’est pas à portée de main.",
+      "totp_add_app": "Ajouter une application d’authentification"
     },
     "backup_tab": {
       "create_title": "Créer une sauvegarde",

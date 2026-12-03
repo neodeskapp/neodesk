@@ -1553,7 +1553,10 @@
       "allow_from_not_text": "请以文本形式发送地址和范围，每行一个。",
       "allow_from_too_many": "列表最多可有 {max} 个条目。",
       "allow_from_lockout": "您自己的地址 {address} 不在列表中，保存后会立即被注销。请先添加它。",
-      "allow_from_env_locked": "允许的网络由环境文件中的 {name} 设置，请在那里修改。"
+      "allow_from_env_locked": "允许的网络由环境文件中的 {name} 设置，请在那里修改。",
+      "totp_passkey_on": "两步验证登录已通过通行密钥开启",
+      "totp_passkey_desc": "使用密码登录时会要求你的通行密钥。你也可以添加身份验证器应用，以便在通行密钥不在身边时使用。",
+      "totp_add_app": "添加身份验证器应用"
     },
     "backup_tab": {
       "create_title": "创建备份",

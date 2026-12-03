@@ -33,6 +33,7 @@
 	import Tag from '#lib/ui/Tag.svelte';
 	import Time from '#lib/ui/Time.svelte';
 	import { confirm, prompt } from '#lib/ui/dialogs.svelte.ts';
+	import { ownPasskeys } from './own-passkeys.svelte.ts';
 
 	const supported = passkeysSupported();
 	let list = $state<PasskeyList | null>(null);
@@ -54,6 +55,7 @@
 	async function load() {
 		try {
 			list = await listPasskeys();
+			ownPasskeys.count = list.passkeys.length;
 			loadError = '';
 		} catch (err) {
 			loadError = errText(err, t('errors.server_error'));

@@ -1559,7 +1559,10 @@
       "allow_from_not_text": "Send adresserne og intervallerne som tekst, én pr. linje.",
       "allow_from_too_many": "Listen kan højst have {max} poster.",
       "allow_from_lockout": "Din egen adresse {address} er ikke på listen, så du ville blive logget ud med det samme. Tilføj den først.",
-      "allow_from_env_locked": "{name} i miljøfilen angiver de tilladte netværk. Ret det der."
+      "allow_from_env_locked": "{name} i miljøfilen angiver de tilladte netværk. Ret det der.",
+      "totp_passkey_on": "Totrinslogin er slået til med en adgangsnøgle",
+      "totp_passkey_desc": "Login med adgangskode beder om din adgangsnøgle. Du kan også tilføje en godkendelsesapp til de gange, hvor du ikke har nøglen ved hånden.",
+      "totp_add_app": "Tilføj en godkendelsesapp"
     },
     "backup_tab": {
       "create_title": "Opret en sikkerhedskopi",
