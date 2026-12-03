@@ -270,9 +270,10 @@ func (s *Server) handleClientLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Log the request's fields, without the password and the second-factor code.
+	// Log the request's fields, without the password, the second-factor code
+	// and all but the start of the device's uuid.
 	log.Printf("[api] /api/login from %s: user=%q type=%q code_sent=%t secret_len=%d id=%q uuid=%q",
-		clientIP, body.Username, body.Type, body.VerificationCode != "" || body.TfaCode != "", len(body.Secret), body.ID, body.UUID)
+		clientIP, body.Username, body.Type, body.VerificationCode != "" || body.TfaCode != "", len(body.Secret), body.ID, deviceUUIDLogID(body.UUID))
 
 	totpCode := body.VerificationCode
 	if totpCode == "" {
@@ -371,7 +372,7 @@ func (s *Server) handleClientLogin(w http.ResponseWriter, r *http.Request) {
 	token, err := s.issueClientSession(user, body.ID, body.UUID, clientIP)
 	if err != nil {
 		log.Printf("[api] /api/login: issueClientSession failed for user=%q id=%q uuid=%q: %v",
-			user.Username, body.ID, body.UUID, err)
+			user.Username, body.ID, deviceUUIDLogID(body.UUID), err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Token generation failed"})
 		return
 	}
@@ -433,7 +434,7 @@ func (s *Server) handleClientTFAVerify(w http.ResponseWriter, clientIP, totpCode
 	token, err := s.issueClientSession(user, sess.clientID, sess.clientUUID, clientIP)
 	if err != nil {
 		log.Printf("[api] /api/login TFA: issueClientSession failed for user=%q id=%q uuid=%q: %v",
-			user.Username, sess.clientID, sess.clientUUID, err)
+			user.Username, sess.clientID, deviceUUIDLogID(sess.clientUUID), err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Token generation failed"})
 		return
 	}
@@ -1659,4 +1660,14 @@ func truncate(s string, maxLen int) string {
 		return s
 	}
 	return s[:maxLen]
+}
+
+// deviceUUIDLogID is the start of a device's uuid for log lines. The uuid
+// binds the device's id together with its key, so a line names the device
+// by its first eight characters only.
+func deviceUUIDLogID(uuid string) string {
+	if len(uuid) <= 8 {
+		return uuid
+	}
+	return uuid[:8] + "…"
 }

@@ -961,8 +961,8 @@ func (s *Server) processRegisterPk(msg *pb.RegisterPk, addrStr string) *pb.Rende
 			return nil
 		}
 		if len(storedUUID) > 0 && !peerUUIDEqual(storedUUID, msg.Uuid) {
-			log.Printf("[signal] UUID mismatch for %s: registered=%x, received=%x",
-				id, storedUUID, msg.Uuid)
+			log.Printf("[signal] UUID mismatch for %s: registered=%s…, received=%s…",
+				id, peerUUIDLogID(storedUUID), peerUUIDLogID(msg.Uuid))
 			return registerPkResponse(pb.RegisterPkResponse_UUID_MISMATCH)
 		}
 		if len(storedPK) > 0 && !bytes.Equal(storedPK, msg.Pk) {
@@ -1784,7 +1784,7 @@ func (s *Server) handleRequestRelay(msg *pb.RequestRelay, raddr *net.UDPAddr) {
 		return
 	}
 
-	log.Printf("[signal] RequestRelay from %s for target %s (uuid=%q, secure=%v, connType=%v)", raddr, targetID, relayUUID, msg.Secure, msg.ConnType)
+	log.Printf("[signal] RequestRelay from %s for target %s (uuid=%q, secure=%v, connType=%v)", raddr, targetID, relayUUIDShort(relayUUID), msg.Secure, msg.ConnType)
 
 	initiatorID, ok := s.requireAuthorizedInitiator(raddr, targetID, msg.GetToken(), 0)
 	if !ok {
@@ -1951,7 +1951,7 @@ func (s *Server) requestRelayTCP(msg *pb.RequestRelay, raddr *net.UDPAddr, initi
 		return targetOfflineRelayResponse(relayServer)
 	}
 
-	log.Printf("[signal] RequestRelay (TCP) from %s for target %s (uuid=%q, secure=%v, connType=%v)", raddr, targetID, relayUUID, msg.Secure, msg.ConnType)
+	log.Printf("[signal] RequestRelay (TCP) from %s for target %s (uuid=%q, secure=%v, connType=%v)", raddr, targetID, relayUUIDShort(relayUUID), msg.Secure, msg.ConnType)
 
 	initiatorID, ok := s.authorizeInitiator(raddr, targetID, msg.GetToken(), 0, panel)
 	if !ok {
@@ -2290,7 +2290,7 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 	}
 	if targetID == "" || initiatorID == "" {
 		log.Printf("[signal] RelayResponse forward: refusing uuid=%q — unresolved pair (initiator=%q target=%q sender=%s)",
-			rr.Uuid, initiatorID, targetID, senderAddr)
+			relayUUIDShort(rr.Uuid), initiatorID, targetID, senderAddr)
 		return
 	}
 	// A session the signal server admitted already (the console's web
@@ -2313,10 +2313,10 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 	}
 	callerSecret := ""
 	if route.Tickets.Admitted(rr.Uuid, initiatorID, targetID) {
-		log.Printf("[signal] RelayResponse forward: uuid=%q initiator=%q target=%q was admitted already", rr.Uuid, initiatorID, targetID)
+		log.Printf("[signal] RelayResponse forward: uuid=%q initiator=%q target=%q was admitted already", relayUUIDShort(rr.Uuid), initiatorID, targetID)
 	} else if refuse, secret := s.admitRouteSecret(&route, routeReq, rr.Uuid, initiatorID, targetID, account, consoleSession); refuse != "" {
 		log.Printf("[signal] RelayResponse forward: %s (uuid=%q initiator=%q target=%q) — not forwarding",
-			refuse, rr.Uuid, initiatorID, targetID)
+			refuse, relayUUIDShort(rr.Uuid), initiatorID, targetID)
 		return
 	} else {
 		callerSecret = secret
@@ -2374,7 +2374,7 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 		setCallerSecret(rr, callerSecret)
 		if err := pending.secretConn.writeProto(initiatorResp); err == nil {
 			log.Printf("[signal] RelayResponse forwarded to %s on the request's own connection (uuid=%q, relay=%s, signedPk=%d bytes)",
-				forwardAddrStr, rr.Uuid, relayServer, len(signedPk))
+				forwardAddrStr, relayUUIDShort(rr.Uuid), relayServer, len(signedPk))
 			return
 		}
 		clearCallerSecret(rr)
@@ -2383,7 +2383,7 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 	// Primary delivery: TCP punch map or WebSocket peer.
 	if s.forwardToInitiator(forwardAddrStr, initiatorResp) {
 		log.Printf("[signal] RelayResponse forwarded to %s (advertised=%s, uuid=%q, relay=%s, signedPk=%d bytes)",
-			forwardAddrStr, initiatorAddr, rr.Uuid, relayServer, len(signedPk))
+			forwardAddrStr, initiatorAddr, relayUUIDShort(rr.Uuid), relayServer, len(signedPk))
 		return
 	}
 
@@ -2392,24 +2392,24 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 	if forwardAddr != nil {
 		if s.sendUDP(initiatorResp, forwardAddr) {
 			log.Printf("[signal] RelayResponse forwarded to exact initiator %s via UDP (advertised=%s, uuid=%q, relay=%s, signedPk=%d bytes)",
-				forwardAddr, initiatorAddr, rr.Uuid, relayServer, len(signedPk))
+				forwardAddr, initiatorAddr, relayUUIDShort(rr.Uuid), relayServer, len(signedPk))
 			return
 		}
 	}
 	if entry := s.peers.Get(initiatorID); entry != nil && entry.UDPAddr != nil {
 		if s.peers.CountByIP(entry.UDPAddr.IP) > 1 &&
 			(forwardAddr == nil || entry.UDPAddr.Port != forwardAddr.Port || !entry.UDPAddr.IP.Equal(forwardAddr.IP)) {
-			log.Printf("[signal] RelayResponse: refusing ambiguous UDP delivery for initiator %s at shared IP %s (uuid=%q)", initiatorID, entry.UDPAddr.IP, rr.Uuid)
+			log.Printf("[signal] RelayResponse: refusing ambiguous UDP delivery for initiator %s at shared IP %s (uuid=%q)", initiatorID, entry.UDPAddr.IP, relayUUIDShort(rr.Uuid))
 			return
 		}
 		if s.sendUDP(initiatorResp, entry.UDPAddr) {
-			log.Printf("[signal] RelayResponse forwarded to peer %s at %s via UDP (uuid=%q, relay=%s, signedPk=%d bytes)", entry.ID, entry.UDPAddr, rr.Uuid, relayServer, len(signedPk))
+			log.Printf("[signal] RelayResponse forwarded to peer %s at %s via UDP (uuid=%q, relay=%s, signedPk=%d bytes)", entry.ID, entry.UDPAddr, relayUUIDShort(rr.Uuid), relayServer, len(signedPk))
 			return
 		}
 	}
 
 	log.Printf("[signal] RelayResponse: cannot deliver to %s (advertised=%s, no TCP conn, no safe peer match, uuid=%q)",
-		forwardAddrStr, initiatorAddr, rr.Uuid)
+		forwardAddrStr, initiatorAddr, relayUUIDShort(rr.Uuid))
 }
 
 // senderSpeaksForPeer reports whether senderAddr may speak for targetID:
@@ -2946,11 +2946,11 @@ func (s *Server) admitSessionErr(tickets relay.Tickets, relayUUID, initiatorID, 
 		return admission{secret: secret}
 	case errors.Is(err, relay.ErrTicketsUnavailable):
 		log.Printf("[signal] Relay ticket store unavailable (uuid=%q initiator=%q target=%q): %v",
-			relayUUID, initiatorID, targetID, err)
+			relayUUIDShort(relayUUID), initiatorID, targetID, err)
 		return admission{reason: refuseRelayUnavailable, err: err}
 	default:
 		log.Printf("[signal] Rejected relay authorization (uuid=%q initiator=%q target=%q)",
-			relayUUID, initiatorID, targetID)
+			relayUUIDShort(relayUUID), initiatorID, targetID)
 		return admission{reason: refuseRelayTicketRejected, err: err}
 	}
 }
