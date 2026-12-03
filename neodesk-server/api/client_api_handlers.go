@@ -1142,6 +1142,7 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		s.processDevicePasswordReport(deviceID, body.DevicePassword)
 	} else {
 		s.rememberUnverifiedIdentity(deviceID, body)
+		s.noteStockClient(peer, body)
 	}
 	// Telemetry (snapshots and command results) counts only when the device
 	// signed it: inside the verified envelope or in its own telemetry
