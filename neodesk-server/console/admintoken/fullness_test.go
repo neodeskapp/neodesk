@@ -58,13 +58,16 @@ func TestDecideFullnessMarksOldTokensOnce(t *testing.T) {
 		s := newService(t, db, nil)
 		ctx := context.Background()
 		// The account of 1 holds device.view, audit.view and the newer
-		// recording.view; that of 2 cannot be looked up; 3 is gone
+		// recording.view; that of 2 cannot be looked up; 3 is gone; 4
+		// holds what a SCIM token carries
 		accountHolds := func(_ context.Context, user int64) (func(string) bool, error) {
 			switch user {
 			case 1:
 				return func(p string) bool { return p == "device.view" || p == "audit.view" || p == "recording.view" }, nil
 			case 2:
 				return nil, errors.New("boom")
+			case 4:
+				return func(p string) bool { return slices.Contains(SCIMPermissions, p) }, nil
 			}
 			return func(string) bool { return false }, nil
 		}
@@ -83,7 +86,7 @@ func TestDecideFullnessMarksOldTokensOnce(t *testing.T) {
 		}
 		holdsAllOld := old(1, "", "device.view", "audit.view")
 		missesOne := old(1, "", "device.view")
-		scim := old(1, ScopeSCIM)
+		scim := old(4, ScopeSCIM)
 		unknown := old(2, "", "device.view", "audit.view")
 		gone := old(3, "", "device.view")
 		// Before the marking an old token is not full

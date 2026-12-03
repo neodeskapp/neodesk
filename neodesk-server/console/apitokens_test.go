@@ -706,7 +706,9 @@ func TestServerSettingsTellANarrowTokenToBeFull(t *testing.T) {
 	if _, err := w.db.Exec(context.Background(), "UPDATE admin_tokens SET full_access = ?", w.db.Pick("0", "false")); err != nil {
 		t.Fatal(err)
 	}
-	for _, path := range []string{"/api/settings/inactive-accounts", "/api/settings/backup/schedule"} {
+	// The calls of the issue: neodesk settings inactive-accounts (the
+	// settings section) and neodesk server database (server.config)
+	for _, path := range []string{"/api/settings/inactive-accounts", "/api/database/stats", "/api/settings/backup/schedule"} {
 		res := w.bearer(value).get(path)
 		if res.status != 403 || code(t, res) != "token_not_full" || !strings.Contains(res.body, "full API token") ||
 			strings.Contains(res.body, "is not one of this API token's permissions") || strings.Contains(res.body, "permissions do not give") {
