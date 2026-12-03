@@ -69,6 +69,9 @@ type Env struct {
 	Version string
 	// Local are the server binary's own commands for `neodesk local`.
 	Local map[string]LocalCommand
+	// MountPoints lists the process's mount points; nil skips the check
+	// of where a sign-in in the NeoDesk image is saved.
+	MountPoints func() ([]string, error)
 }
 
 // OSEnv is the process's own Env.
@@ -87,8 +90,9 @@ func OSEnv(version string, local map[string]LocalCommand) *Env {
 		},
 		Now: time.Now,
 		// formatscan:ok the command line shows times in the zone of the machine it runs on
-		Zone:    time.Local,
-		Version: version,
-		Local:   local,
+		Zone:        time.Local,
+		Version:     version,
+		Local:       local,
+		MountPoints: mountPoints,
 	}
 }

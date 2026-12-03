@@ -118,6 +118,7 @@ func runLogin(_ *Table, args []string, env *Env) int {
 	acct, _ := info["account"].(map[string]any)
 	fmt.Fprintf(env.Stdout, "Signed in to %s as %s (%s) with the token %q (%s).\nSaved in %s.\n",
 		c.url, cell(acct["username"], 0), cell(acct["role"], 0), cell(tok["name"], 0), cell(tok["hint"], 0), path)
+	noteContainerSignIn(env, path)
 	return ExitOK
 }
 
