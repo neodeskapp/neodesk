@@ -76,7 +76,7 @@ func (s Source) Build(ctx context.Context, kind, lang string) (brandmail.Mail, e
 		}
 		return onboard.BuildMail(t, onboard.MailFacts{
 			Kind: k, Lang: code, Link: c.MailLink(k, "9H83A6RJ"), Code: "9H83A6RJ", Branding: branding,
-			Sender: "Jana Weber", SenderEmail: "jana.weber@example.com", Expires: week, Zone: zone,
+			Sender: "Jana Weber", SenderEmail: "jana.weber@example.com", Expires: week, Reader: brandmail.In(zone),
 		}), nil
 	case "account-invite", "reset", "reset-self":
 		purpose := passwordlinks.PurposeInvite
@@ -87,19 +87,19 @@ func (s Source) Build(ctx context.Context, kind, lang string) (brandmail.Mail, e
 		return passwordlinks.BuildMail(t, passwordlinks.MailFacts{
 			Purpose: purpose, Lang: code, Link: passwordlinks.SetPasswordLink(s.Base, "sample-token"), Username: user,
 			Sender: "Jana Weber", SenderEmail: "jana.weber@example.com", Self: kind == "reset-self",
-			Expires: week, Zone: zone, Branding: branding,
+			Expires: week, Reader: brandmail.In(zone), Branding: branding,
 		}), nil
 	case "email-confirm":
-		return emailchange.ConfirmMail(t, emailchange.Facts{Base: s.Base, Username: user, Email: "m.mueller@example.com", Self: true, Expires: s.Now.Add(24 * time.Hour), Lang: code, Zone: zone}, "sample-token"), nil
+		return emailchange.ConfirmMail(t, emailchange.Facts{Base: s.Base, Username: user, Email: "m.mueller@example.com", Self: true, Expires: s.Now.Add(24 * time.Hour), Lang: code, Reader: brandmail.In(zone)}, "sample-token"), nil
 	case "email-notice":
-		return emailchange.NoticeMail(t, emailchange.Facts{Base: s.Base, Username: user, Email: "m.mueller@example.com", Lang: code, Zone: zone}, ""), nil
+		return emailchange.NoticeMail(t, emailchange.Facts{Base: s.Base, Username: user, Email: "m.mueller@example.com", Lang: code, Reader: brandmail.In(zone)}, ""), nil
 	case "expiry":
-		return users.ExpiryMail(t, code, zone, s.Base, user, week), nil
+		return users.ExpiryMail(t, code, brandmail.In(zone), s.Base, user, week), nil
 	case "inactive":
-		return users.InactiveMail(t, code, zone, s.Base, user, 90, week), nil
+		return users.InactiveMail(t, code, brandmail.In(zone), s.Base, user, 90, week), nil
 	case "scheduled-report":
 		month := time.Date(s.Now.Year(), s.Now.Month(), 1, 0, 0, 0, 0, zone)
-		return reports.ScheduledReportMail(t, code, zone, s.Base, "Fleet", "Jana Weber", 12, month.AddDate(0, -1, 0), month, true), nil
+		return reports.ScheduledReportMail(t, code, brandmail.In(zone), s.Base, "Fleet", "Jana Weber", 12, month.AddDate(0, -1, 0), month, true), nil
 	case "security-signin", "security-password", "security-two-factor", "security-email":
 		all := securitymail.PreviewMails(t, code, user, s.Base, s.Now)
 		return all[map[string]int{"security-signin": 0, "security-password": 1, "security-two-factor": 2, "security-email": 3}[kind]], nil

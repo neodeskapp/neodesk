@@ -948,7 +948,7 @@ func (r *replay) run(i int, step oracleStep) {
 			NotifyEmails:   bindValue(t, step.Rule["notify_emails"]),
 		}
 		r.build = func(addr string) brandmail.Mail {
-			f := AlertFacts{Server: r.service.brand().Name(), Base: r.service.GetPanelBaseURL(), Zone: brandmail.Zone(r.service.ReaderOf(ctx, addr).Zone)}
+			f := AlertFacts{Server: r.service.brand().Name(), Base: r.service.GetPanelBaseURL(), Reader: r.service.ReaderOf(ctx, addr).Mail()}
 			m, err := alertMail(alert, rule, r.service.wordsIn(r.service.ReaderOf(ctx, addr).Lang), f)
 			if err != nil {
 				r.t.Fatal(err)

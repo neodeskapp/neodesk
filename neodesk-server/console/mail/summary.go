@@ -2,7 +2,6 @@ package mail
 
 import (
 	"context"
-	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"strings"
 	"time"
 
@@ -36,7 +35,7 @@ const maxSummaryLines = 50
 // and the number of alerts in the subject, one line per alert (time,
 // device, message), a button to the alerts.
 func alertSummaryMail(sum AlertSummary, w mailWords, f AlertFacts) brandmail.Mail {
-	reader := humanize.ForAccount(humanize.Account{Language: w.lang, Zone: f.Zone})
+	reader := f.Reader.For(w.lang)
 	count := reader.Int(int64(len(sum.Items)))
 	vars := []string{"rule", sum.RuleName, "count", count, "server", f.Server}
 	var lines []string
@@ -47,7 +46,7 @@ func alertSummaryMail(sum AlertSummary, w mailWords, f AlertFacts) brandmail.Mai
 		}
 		when := it.TriggeredAt
 		if at, err := time.Parse(time.RFC3339Nano, strings.Replace(it.TriggeredAt, " ", "T", 1)); err == nil {
-			when = brandmail.DateTime(at, w.lang, f.Zone)
+			when = brandmail.DateTime(at, w.lang, f.Reader)
 		}
 		severity := it.Severity
 		if word := w.say("automation.severity_" + strings.ToLower(severity)); word != "" {
@@ -83,7 +82,7 @@ func (s *Service) SendAlertSummary(ctx context.Context, sum AlertSummary) (bool,
 		return false, nil
 	}
 	brand := s.Branding(ctx)
-	facts := AlertFacts{Server: brand.Name(), Base: s.GetPanelBaseURL(), Zone: serverzone.Location()}
+	facts := AlertFacts{Server: brand.Name(), Base: s.GetPanelBaseURL(), Reader: brandmail.In(serverzone.Location())}
 	to, list, unreadable := recipients(jsbind.String(sum.NotifyEmails))
 	if unreadable != nil {
 		return s.sendBranded(ctx, Email{To: to, ToList: list, Mail: alertSummaryMail(sum, s.words(), facts)}, unreadable)
@@ -92,7 +91,7 @@ func (s *Service) SendAlertSummary(ctx context.Context, sum AlertSummary) (bool,
 	for _, addr := range splitRecipients(to, list) {
 		reader := s.ReaderOf(ctx, addr)
 		f := facts
-		f.Zone = brandmail.Zone(reader.Zone)
+		f.Reader = reader.Mail()
 		if ok, _ := s.sendBranded(ctx, Email{To: []string{addr}, Mail: alertSummaryMail(sum, s.wordsIn(reader.Lang), f)}, nil); ok {
 			sent = true
 		}

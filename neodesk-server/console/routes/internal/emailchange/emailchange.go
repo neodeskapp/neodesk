@@ -303,10 +303,10 @@ func (c *Changer) issue(r *http.Request, t Target, email string, self bool) (*li
 	if err != nil {
 		return nil, err
 	}
-	tr, lang, zone := securitymail.ReaderOf(ctx, c.D, t.ID)
+	tr, lang, reader := securitymail.ReaderOf(ctx, c.D, t.ID)
 	m := ConfirmMail(tr, Facts{
 		Base: base(r, c.D), Username: t.Username, Email: email, Sender: senderName(r, c.D), Self: self,
-		Expires: expires, Lang: lang, Zone: zone,
+		Expires: expires, Lang: lang, Reader: reader,
 	}, token)
 	delivered, err := accountmail.Send(ctx, c.D, email, m)
 	if err != nil || !delivered {
@@ -337,8 +337,8 @@ func (c *Changer) changedNotice(r *http.Request, t Target, email string) {
 
 func (c *Changer) sendNotice(r *http.Request, t Target, email, variant string) {
 	ctx := r.Context()
-	tr, lang, zone := securitymail.ReaderOf(ctx, c.D, t.ID)
-	m := NoticeMail(tr, Facts{Base: base(r, c.D), Username: t.Username, Email: email, Lang: lang, Zone: zone}, variant)
+	tr, lang, reader := securitymail.ReaderOf(ctx, c.D, t.ID)
+	m := NoticeMail(tr, Facts{Base: base(r, c.D), Username: t.Username, Email: email, Lang: lang, Reader: reader}, variant)
 	if _, err := accountmail.Send(ctx, c.D, t.Email, m); err != nil {
 		c.D.Log.Error("Email change notice error:", err.Error())
 	}
@@ -378,18 +378,18 @@ func senderName(r *http.Request, d *kit.Deps) string {
 type Facts struct {
 	Base, Username, Email, Sender string
 	Self                          bool
-	// Expires is when the link stops working; Lang and Zone are the
-	// reader's language and time zone.
+	// Expires is when the link stops working; Lang is the reader's
+	// language, Reader their zone, Formats and Clock.
 	Expires time.Time
 	Lang    string
-	Zone    *time.Location
+	Reader  brandmail.Reader
 }
 
 // ConfirmMail is the mail to the new address with the link that confirms
 // it.
 func ConfirmMail(t brandmail.Translate, f Facts, token string) brandmail.Mail {
 	host := brandmail.HostOf(f.Base)
-	vars := map[string]any{"sender": f.Sender, "username": f.Username, "email": f.Email, "host": host, "expires": brandmail.DateTime(f.Expires, f.Lang, f.Zone)}
+	vars := map[string]any{"sender": f.Sender, "username": f.Username, "email": f.Email, "host": host, "expires": brandmail.DateTime(f.Expires, f.Lang, f.Reader)}
 	lead := t("mail.email_confirm.lead", vars)
 	if f.Self {
 		lead = t("mail.email_confirm.lead_self", vars)

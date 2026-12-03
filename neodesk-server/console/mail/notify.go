@@ -13,7 +13,6 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alertreading"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
-	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
@@ -196,8 +195,8 @@ type AlertFacts struct {
 	// Server is the server's name, Base the console's address ("" for no
 	// link).
 	Server, Base string
-	// Zone is where the reader's times are said (brandmail.Zone).
-	Zone *time.Location
+	// Reader is who reads the times: their zone, Formats and Clock.
+	Reader brandmail.Reader
 }
 
 // alertMail writes an alert mail in the words' language: who sends it
@@ -250,9 +249,9 @@ func alertMail(alert Alert, rule AlertRule, w mailWords, f AlertFacts) (brandmai
 		severity = word
 	}
 	if at, err := time.Parse(time.RFC3339Nano, triggered); err == nil {
-		triggered = brandmail.DateTime(at, w.lang, f.Zone)
+		triggered = brandmail.DateTime(at, w.lang, f.Reader)
 	}
-	reader := humanize.ForAccount(humanize.Account{Language: w.lang, Zone: f.Zone})
+	reader := f.Reader.For(w.lang)
 	if alert.Reading != nil {
 		if text, ok := alert.Reading.Text(w.say, func(v float64) string { return reader.Number(v, 2) }); ok {
 			message = text
@@ -334,7 +333,7 @@ func recipients(v jsbind.Value) (to []string, list bool, err error) {
 // the console's own tables never cause one.
 func (s *Service) SendAlertEmail(ctx context.Context, alert Alert, rule AlertRule) (bool, error) {
 	brand := s.Branding(ctx)
-	facts := AlertFacts{Server: brand.Name(), Base: s.GetPanelBaseURL(), Zone: serverzone.Location()}
+	facts := AlertFacts{Server: brand.Name(), Base: s.GetPanelBaseURL(), Reader: brandmail.In(serverzone.Location())}
 	first, err := alertMail(alert, rule, s.words(), facts)
 	if err != nil {
 		return false, err
@@ -350,7 +349,7 @@ func (s *Service) SendAlertEmail(ctx context.Context, alert Alert, rule AlertRul
 	for _, addr := range splitRecipients(to, list) {
 		reader := s.ReaderOf(ctx, addr)
 		f := facts
-		f.Zone = brandmail.Zone(reader.Zone)
+		f.Reader = reader.Mail()
 		m, err := alertMail(alert, rule, s.wordsIn(reader.Lang), f)
 		if err != nil {
 			return sent, err
@@ -365,7 +364,7 @@ func (s *Service) SendAlertEmail(ctx context.Context, alert Alert, rule AlertRul
 // AlertMail is an alert mail in a language, for the previews.
 func (s *Service) AlertMail(lang string, alert Alert, rule AlertRule) (brandmail.Mail, error) {
 	brand := s.brand()
-	return alertMail(alert, rule, s.wordsIn(lang), AlertFacts{Server: brand.Name(), Base: s.GetPanelBaseURL(), Zone: serverzone.Location()})
+	return alertMail(alert, rule, s.wordsIn(lang), AlertFacts{Server: brand.Name(), Base: s.GetPanelBaseURL(), Reader: brandmail.In(serverzone.Location())})
 }
 
 // HelpRequest is the help request a notification mail is about.

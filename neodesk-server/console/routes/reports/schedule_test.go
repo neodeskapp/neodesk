@@ -778,3 +778,39 @@ func TestScheduleRunsInTheServerZone(t *testing.T) {
 		}
 	})
 }
+
+// A scheduled report names its period in the recipient account's Formats:
+// with en-US its German mail reads "November 30, 2026", where German's own
+// region writes "30. November 2026". The day stays the server's.
+func TestScheduledReportFollowsTheRecipientsFormats(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w, box := scheduleWorld(t, db, nil, true)
+		admin := w.As("admin")
+		var viewer int64
+		if err := db.QueryRow(context.Background(), `SELECT id FROM users WHERE username = 'e2e_viewer'`).Scan(&viewer); err != nil {
+			t.Fatal(err)
+		}
+		if res := admin.Do("PUT", "/api/users/"+strconv.FormatInt(viewer, 10)+"/profile", `{"formats":"en-US"}`); res.Status != 200 {
+			t.Fatalf("formats: %d %s", res.Status, res.Body)
+		}
+		id := savedReport(t, admin, "devices", "Fleet")
+		setSchedule(t, admin, id, dailyAtEight)
+		loc, err := time.LoadLocation("Europe/Berlin")
+		if err != nil {
+			t.Fatal(err)
+		}
+		slot := reportschedule.Timing{Frequency: reportschedule.Daily, TimeOfDay: "08:00"}.NextSlot(time.Now(), loc)
+		if ran := runDue(t, w, slot, loc); ran != 1 {
+			t.Fatalf("%d runs at the slot", ran)
+		}
+		got := box.take()["viewer@example.test"]
+		day := slot.In(loc).AddDate(0, 0, -1)
+		want := day.Format("January 2, 2006")
+		if len(got) != 1 || !strings.Contains(*got[0].Text, want) {
+			t.Errorf("the period is not %q in the recipient's formats: %d mails", want, len(got))
+			if len(got) == 1 {
+				t.Log(*got[0].Text)
+			}
+		}
+	})
+}

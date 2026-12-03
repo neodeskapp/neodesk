@@ -3,6 +3,7 @@ package impersonate_test
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -59,6 +60,26 @@ func TestTheNoticeMail(t *testing.T) {
 	}
 	if res := w.As("operator").Do("GET", "/api/settings/impersonation", ""); res.Status != 403 {
 		t.Errorf("the setting for an operator: %d", res.Status)
+	}
+}
+
+// The notice gives when in the reader's Formats and Clock: en-US on a
+// 12-hour clock reads "Dec 3, 2026, 9:05 AM UTC", not the English default
+// "3 Dec 2026, 09:05 UTC".
+func TestTheNoticeMailFollowsTheReadersFormats(t *testing.T) {
+	w, box := newWorld(t, options{})
+	exec(t, w, `UPDATE users SET email = 'olga@example.test', preferred_language = 'en' WHERE id = ?`, idOperator)
+	if res := w.As("operator").Do("PUT", "/api/users/me/profile", `{"time_zone":"UTC","formats":"en-US","clock":"12h"}`); res.Status != 200 {
+		t.Fatalf("formats: %d %s", res.Status, res.Body)
+	}
+	res := w.As("super_admin").Do("POST", fmt.Sprintf("/api/users/%d/impersonate", idOperator), startBody("Ticket 4711"), "Accept-Language", "de")
+	if res.Status != 200 {
+		t.Fatalf("start: %d %s", res.Status, res.Body)
+	}
+	m := waitForMails(t, box, 1)[0]
+	when := regexp.MustCompile(`[A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2}\x{202f}[AP]M UTC`)
+	if m.Text == nil || !when.MatchString(*m.Text) {
+		t.Errorf("not in the reader's formats: %v", textOf(m.Text))
 	}
 }
 

@@ -139,7 +139,7 @@ func TestBuildMail(t *testing.T) {
 	b := brandmail.Branding{Server: "Acme Desk", Host: "desk.example"}
 	f := MailFacts{
 		Purpose: PurposeInvite, Lang: "en", Link: "https://desk.example/set-password#tok", Username: "ada",
-		Sender: "Grace Hopper", SenderEmail: "grace@desk.example", Expires: time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC), Zone: time.UTC,
+		Sender: "Grace Hopper", SenderEmail: "grace@desk.example", Expires: time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC), Reader: brandmail.In(time.UTC),
 		Branding: b,
 	}
 	m := BuildMail(tr, f)

@@ -135,7 +135,7 @@ func inactiveNotice(ctx context.Context, d *kit.Deps, a sweepAccount, days int, 
 
 // InactiveMail is the notice to an account that it is disabled on a day
 // unless it signs in before.
-func InactiveMail(t brandmail.Translate, lang string, zone *time.Location, base, username string, days int, on time.Time) brandmail.Mail {
+func InactiveMail(t brandmail.Translate, lang string, zone brandmail.Reader, base, username string, days int, on time.Time) brandmail.Mail {
 	vars := map[string]any{"username": username, "days": days, "date": brandmail.Date(on, lang, zone), "host": brandmail.HostOf(base)}
 	m := brandmail.Mail{
 		Kind: "inactive", T: t, Lang: lang, Automatic: true, Host: brandmail.HostOf(base),

@@ -25,10 +25,10 @@ func TestZoneFallsBackToTheServerZone(t *testing.T) {
 	}
 	// 11:30 UTC on 14 March is already 15 March in Auckland
 	at := time.Date(2026, 3, 14, 11, 30, 0, 0, time.UTC)
-	if got := Date(at, "en", nil); got != "15 March 2026" {
+	if got := Date(at, "en", In(nil)); got != "15 March 2026" {
 		t.Errorf("Date with no zone = %q, want the day in the server zone", got)
 	}
-	if got := DateTime(at, "en", nil); got != "15 Mar 2026, 00:30 NZDT" {
+	if got := DateTime(at, "en", In(nil)); got != "15 Mar 2026, 00:30 NZDT" {
 		t.Errorf("DateTime with no zone = %q, want the time in the server zone", got)
 	}
 }
