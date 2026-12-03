@@ -249,7 +249,7 @@ func pictureOf(t *testing.T, w, h int, clear bool) []byte {
 
 // TestTheVouchCarriesTheHelpersPicture: the vouch answer carries the
 // helper's console picture as a data URL of at most 96 by 96 pixels and
-// 48 KB, a PNG when it has see-through pixels and a JPEG otherwise; an
+// 48 kB (48,000 bytes), a PNG when it has see-through pixels and a JPEG otherwise; an
 // account without a picture gets no helper_avatar.
 func TestTheVouchCarriesTheHelpersPicture(t *testing.T) {
 	w := newWorld(t, storetest.Migrated(t))
@@ -271,8 +271,8 @@ func TestTheVouchCarriesTheHelpersPicture(t *testing.T) {
 	check := func(name, prefix string) {
 		t.Helper()
 		url := str(vouch(name), "helper_avatar")
-		if !strings.HasPrefix(url, prefix) || len(url) > 48<<10 {
-			t.Fatalf("%s: helper_avatar of %d characters starts %.40q, want %s and at most 48 KB", name, len(url), url, prefix)
+		if !strings.HasPrefix(url, prefix) || len(url) > 48_000 {
+			t.Fatalf("%s: helper_avatar of %d characters starts %.40q, want %s and at most 48,000 bytes", name, len(url), url, prefix)
 		}
 		data, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(url, prefix))
 		if err != nil {

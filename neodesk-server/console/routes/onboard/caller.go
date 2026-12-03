@@ -25,14 +25,17 @@ type callerAnswer struct {
 	HelperAvatar string `json:"helper_avatar,omitempty"`
 }
 
-// The size of the helper's picture in the vouch answer.
+// The size of the helper's picture in the vouch answer. The apps take a
+// data URL of at most helperAvatarMaxLen bytes, the same figure
+// (AVATAR_MAX_BYTES in src/onboard/caller.rs of neodesk-client): 48 kB,
+// 48,000 bytes with the data: prefix.
 const (
 	helperAvatarSide   = 96
-	helperAvatarMaxLen = 48 << 10
+	helperAvatarMaxLen = 48_000
 )
 
 // helperAvatar is the account's picture as a data URL of at most 96 by 96
-// pixels and 48 KB, "" when it has none or it can't be made that small.
+// pixels and 48 kB, "" when it has none or it can't be made that small.
 // The scaled picture is kept by the picture's version.
 func (h *handlers) helperAvatar(ctx context.Context, account int64) string {
 	if h.d.Avatars == nil {
