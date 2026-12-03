@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"database/sql"
 	"errors"
 	"log"
 	"os"
@@ -136,6 +137,27 @@ func TestAttachPanelSyncUsesTheMainFileWithoutAuthDB(t *testing.T) {
 	}
 	if got := panelSyncPath(mainPath, authPath); got != authPath {
 		t.Errorf("with an auth.db: %q, want %q", got, authPath)
+	}
+
+	// A copy of the main file, as older backups held one, is not read
+	// (#670)
+	handle, err := sql.Open("sqlite", "file:"+mainPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer handle.Close()
+	if _, err := handle.Exec(`INSERT INTO users (username, password_hash, role) VALUES ('admin', 'pbkdf2-sha256$1$x$y', 'super_admin')`); err != nil {
+		t.Fatal(err)
+	}
+	copyPath := filepath.Join(dir, "copy", "auth.db")
+	if err := os.MkdirAll(filepath.Dir(copyPath), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := handle.Exec(`VACUUM INTO ?`, copyPath); err != nil {
+		t.Fatal(err)
+	}
+	if got := panelSyncPath(mainPath, copyPath); got != mainPath {
+		t.Errorf("with a copy of the main file as auth.db: %q, want the main file %q", got, mainPath)
 	}
 }
 
