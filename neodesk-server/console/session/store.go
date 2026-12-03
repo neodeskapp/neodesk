@@ -20,6 +20,13 @@ type table struct {
 	now    func() time.Time
 }
 
+// EnsureSchema creates the panel_sessions table and adds the columns and
+// indexes an older one lacks, as New does (package console/schema runs it
+// for the whole console).
+func EnsureSchema(ctx context.Context, db *store.DB) error {
+	return (&table{db: db, now: time.Now}).ensureSchema(ctx)
+}
+
 // ensureSchema creates the table and adds the columns and indexes an older
 // table lacks.
 func (t *table) ensureSchema(ctx context.Context) error {

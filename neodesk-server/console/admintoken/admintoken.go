@@ -222,6 +222,13 @@ func New(ctx context.Context, opts Options) (*Service, error) {
 	return s, nil
 }
 
+// EnsureSchema creates the API tokens' table and adds what an older one
+// lacks, as New does (package console/schema runs it for the whole
+// console).
+func EnsureSchema(ctx context.Context, db *store.DB) error {
+	return (&Service{db: db, now: time.Now}).ensureSchema(ctx)
+}
+
 func (s *Service) ensureSchema(ctx context.Context) error {
 	create := s.db.Pick(
 		`CREATE TABLE IF NOT EXISTS admin_tokens (
