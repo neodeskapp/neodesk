@@ -312,7 +312,7 @@ export async function startMaintenance(devices: readonly DeviceLike[]): Promise<
 	if (!candidates.length) return false;
 	let held: maintenanceApi.HeldDevices | null = null;
 	try {
-		held = await maintenanceApi.heldDevices(candidates.length === 1 ? candidates[0].id : '');
+		held = await maintenanceApi.heldDevices(candidates.length === 1 ? (candidates[0]?.id ?? '') : '');
 	} catch {
 		// Without the list the window opens for every device, as before
 	}
