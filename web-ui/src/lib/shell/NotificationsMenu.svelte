@@ -1,8 +1,9 @@
 <!--
   The bell (public/js/notif-center.js): a dot when something is unread
   (the number is in the button's name), and a menu with one row per help
-  request, device asking to join, or ticket a person opened or replied to
-  at their computer or by mail: the device's OS mark (or the kind's
+  request, device asking to join, ticket a person opened or replied to
+  at their computer or by mail, or device the account restarted that is
+  back online: the device's OS mark (or the kind's
   icon), what happened, who and the device (a mail's sender is in the
   first line), details and age. Unread rows have an
   accent rule on the start side. "Mark all read" in the head, links to
@@ -53,7 +54,9 @@
 			? 'enrollment_request'
 			: kind === 'ticket' || kind === 'ticket_reply'
 				? 'confirmation_number'
-				: 'help_request';
+				: kind === 'restart_back'
+					? 'restart_alt'
+					: 'help_request';
 	const showHelpLink = $derived(can('device.view'));
 	const showRegLink = $derived(can('enrollment.approve'));
 

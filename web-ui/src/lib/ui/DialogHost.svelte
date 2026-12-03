@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from './Button.svelte';
+	import Checkbox from './Checkbox.svelte';
 	import Dialog from './Dialog.svelte';
 	import Field from './Field.svelte';
 	import Input from './Input.svelte';
@@ -29,6 +30,13 @@
 {#each dialogRequests.items as d (d.id)}
 	{#if d.kind === 'confirm'}
 		<Dialog title={d.options.title} message={d.options.message} size="small" onclose={() => cancel(d)}>
+			{#if d.options.check}
+				<Checkbox
+					label={d.options.check.label}
+					hint={d.options.check.hint}
+					bind:checked={() => d.box.checked, (v) => (d.box.checked = v)}
+				/>
+			{/if}
 			{#snippet footer()}
 				<Button onclick={() => d.settle(false)}>{d.options.cancelLabel ?? cancelText()}</Button>
 				<Button
