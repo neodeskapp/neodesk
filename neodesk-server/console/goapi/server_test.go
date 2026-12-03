@@ -151,7 +151,7 @@ func TestAgainstAPIServer(t *testing.T) {
 		wantJSON(t, "GetConnectionMode of an unknown id", c.GetConnectionMode(ctx, "NOSUCH99"), `{"success":false,"error":"peer_not_found","status":404}`)
 		wantJSON(t, "SetConnectionMode", c.SetConnectionMode(ctx, "PEERAAA1", NewObject("mode", "incoming-only", "reason", "r")),
 			`{"success":false,"error":"capability_required","status":409}`)
-		wantAt(t, "GetPeerAvailability", c.GetPeerAvailability(ctx, "PEERAAA1", "2026-01-01", -60.0), `-60`, "data", "tz_offset")
+		wantAt(t, "GetPeerAvailability", c.GetPeerAvailability(ctx, "PEERAAA1", "2026-01-01", -60.0), `-60`, "data", "tz_offset_minutes")
 		wantJSON(t, "GetPeerAvailability with a bad id", c.GetPeerAvailability(ctx, "bad id", nil, nil), `{"success":false,"error":"Invalid peer ID"}`)
 		wantJSON(t, "GetPeerConnectionSessions", c.GetPeerConnectionSessions(ctx, "PEERAAA1", 5.0), `{"success":true,"data":{"count":0,"peer_id":"PEERAAA1","sessions":[]}}`)
 	})
