@@ -445,6 +445,36 @@ func TestStaticWindowsNames(t *testing.T) {
 	}
 }
 
+// TestStaticFolderRedirectStaysOnTheHost checks the redirect of a folder
+// to its address with a slash. On Windows a backslash is a separator, so
+// /\img is the folder img; its Location must not start with /\ or //,
+// which a browser reads as another host.
+func TestStaticFolderRedirectStaysOnTheHost(t *testing.T) {
+	file := loadStaticVectors(t)
+	root := writeFixtures(t, file.Fixtures)
+	s := NewStatic(root, StaticOptions{})
+	s.windows = true
+	for _, target := range []string{`/\img`, `/\\img`, `//\img`, `/\/img`, `/\img?x=1`} {
+		w := httptest.NewRecorder()
+		s.Middleware("")(http.NotFoundHandler()).ServeHTTP(w, rawRequest("GET", target, nil))
+		loc := w.Header().Get("Location")
+		if w.Code != http.StatusMovedPermanently {
+			t.Errorf("%s: %d, want the folder's redirect", target, w.Code)
+			continue
+		}
+		if !strings.HasPrefix(loc, "/img/") {
+			t.Errorf("%s: Location %q, want /img/ on this host", target, loc)
+		}
+	}
+	// Elsewhere a backslash is a letter of the name: no such folder
+	s.windows = false
+	w := httptest.NewRecorder()
+	s.Middleware("")(http.NotFoundHandler()).ServeHTTP(w, rawRequest("GET", `/\img`, nil))
+	if w.Code != http.StatusNotFound {
+		t.Errorf(`/\img elsewhere: %d %q`, w.Code, w.Header().Get("Location"))
+	}
+}
+
 func TestStaticServeName(t *testing.T) {
 	file := loadStaticVectors(t)
 	root := writeFixtures(t, file.Fixtures)
