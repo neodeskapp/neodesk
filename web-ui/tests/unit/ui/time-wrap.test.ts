@@ -13,7 +13,7 @@ const shown = () => document.querySelector('time')!.firstChild!.textContent!;
 
 test('a relative time keeps no space it could break at', () => {
 	render(Time, { value: new Date(Date.now() - 23 * 3600_000).toISOString(), wrapAtComma: true });
-	expect(shown()).toMatch(/ /);
+	expect(shown()).toMatch(/\u00a0/);
 	expect(shown()).not.toMatch(/[ \t]/);
 });
 
