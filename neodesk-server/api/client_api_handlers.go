@@ -1066,8 +1066,20 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 
 	// Verify peer exists
 	peer, err := s.db.GetPeer(deviceID)
-	if err != nil || peer == nil {
+	if err != nil {
 		writeJSON(w, http.StatusOK, map[string]any{"modified_at": s.clientBrandingModifiedAt()})
+		return
+	}
+	if peer == nil {
+		answer := map[string]any{"modified_at": s.clientBrandingModifiedAt()}
+		// A NeoDesk app learns that the server has no device under its
+		// ID (deleted in the console, or never added), so it asks its
+		// registration's status now instead of at its next check. The
+		// status route answers the same to anyone.
+		if len(body.NeoDeskEnvelope) > 0 {
+			answer["enrollment"] = "unknown"
+		}
+		writeJSON(w, http.StatusOK, answer)
 		return
 	}
 	// The device is known by the uuid it registered with: a heartbeat
