@@ -4461,7 +4461,18 @@
     "checked_disk": "Перевіряється, коли пристрій надсилає свою інвентаризацію.",
     "checked_idle": "Перевіряється з кожним звітом про активність від пристрою.",
     "checked_offline": "Перевіряється раз на хвилину. Призупинений комп'ютер не вважається таким, що не в мережі: він увімкнений і лише не приймає з'єднань.",
-    "type_date_field_within": "Поле дати"
+    "type_date_field_within": "Поле дати",
+    "reading_gt": "{metric}: {value}, понад {threshold}",
+    "reading_gte": "{metric}: {value}, щонайменше {threshold}",
+    "reading_lt": "{metric}: {value}, менше ніж {threshold}",
+    "reading_lte": "{metric}: {value}, щонайбільше {threshold}",
+    "reading_eq": "{metric}: {value}, дорівнює {threshold}",
+    "reading_neq": "{metric}: {value}, не дорівнює {threshold}",
+    "reading_date_ahead": "{field}: {date} (залишилося {days})",
+    "reading_date_today": "{field}: {date} (сьогодні)",
+    "reading_date_past": "{field}: {date} (прострочено на {days})",
+    "reading_date_restricted": "{field}: термін протягом {days} (дату обмежено)",
+    "reading_date_restricted_today": "{field}: термін сьогодні або раніше (дату обмежено)"
   },
   "file_transfer": {
     "download": "Завантажити",

@@ -4378,7 +4378,18 @@
     "checked_disk": "设备发送其资产清单时检查。",
     "checked_idle": "每次收到设备的活动报告时检查。",
     "checked_offline": "每分钟检查一次。已暂停的电脑不算离线：它处于开机状态，只是不接受连接。",
-    "type_date_field_within": "日期字段"
+    "type_date_field_within": "日期字段",
+    "reading_gt": "{metric}：{value}，高于 {threshold}",
+    "reading_gte": "{metric}：{value}，不低于 {threshold}",
+    "reading_lt": "{metric}：{value}，低于 {threshold}",
+    "reading_lte": "{metric}：{value}，不高于 {threshold}",
+    "reading_eq": "{metric}：{value}，等于 {threshold}",
+    "reading_neq": "{metric}：{value}，不等于 {threshold}",
+    "reading_date_ahead": "{field}：{date}（还剩 {days}）",
+    "reading_date_today": "{field}：{date}（今天）",
+    "reading_date_past": "{field}：{date}（已逾期 {days}）",
+    "reading_date_restricted": "{field}：{days} 内到期（日期受限）",
+    "reading_date_restricted_today": "{field}：今天或更早到期（日期受限）"
   },
   "file_transfer": {
     "download": "下载",

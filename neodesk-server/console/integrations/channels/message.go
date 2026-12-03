@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/alertreading"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
@@ -286,6 +287,15 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 	switch ev.Type {
 	case integrations.AlertRaised:
 		m.Text = str(data["message"])
+		if r, ok := readingOf(data); ok {
+			if text, ok := r.Text(w.say, func(v float64) string { return reader.Number(v, 2) }); ok {
+				m.Text = text
+			}
+		} else if r, ok := dateReadingOf(data); ok {
+			if text, ok := r.Text(w.say, reader); ok {
+				m.Text = text
+			}
+		}
 		deviceFact()
 		severity()
 	case integrations.AlertSummary:
@@ -361,4 +371,55 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 		m.Title = strings.TrimRight(strings.TrimSpace(m.Title), ":：")
 	}
 	return m
+}
+
+// readingOf is what the rule of an alert.raised event saw, from the
+// event's metric, value, op and threshold; ok is false for an event
+// without them (one queued before they were sent, a date field alert).
+func readingOf(data map[string]any) (alertreading.Reading, bool) {
+	metric, _ := data["metric"].(string)
+	op, _ := data["op"].(string)
+	value, isNumber := data["value"].(float64)
+	threshold, isLimit := data["threshold"].(float64)
+	if metric == "" || op == "" || !isNumber || !isLimit {
+		return alertreading.Reading{}, false
+	}
+	return alertreading.Reading{Metric: metric, Op: op, Value: value, Threshold: threshold}, true
+}
+
+// dateReadingOf is what the rule of a date field alert saw, from the
+// event's field, date, days_left and days (a restricted field's event
+// has no date); ok is false for an event without them.
+func dateReadingOf(data map[string]any) (alertreading.DateReading, bool) {
+	if metric, _ := data["metric"].(string); metric != "date_field_within" {
+		return alertreading.DateReading{}, false
+	}
+	whole := func(v any) (int64, bool) {
+		switch n := v.(type) {
+		case int64:
+			return n, true
+		case int:
+			return int64(n), true
+		case float64:
+			return int64(n), n == float64(int64(n))
+		}
+		return 0, false
+	}
+	label, _ := data["field_label"].(string)
+	if label == "" {
+		label, _ = data["field"].(string)
+	}
+	days, okDays := whole(data["days"])
+	if label == "" || !okDays {
+		return alertreading.DateReading{}, false
+	}
+	r := alertreading.DateReading{Field: label, Days: days}
+	if date, _ := data["date"].(string); date != "" {
+		left, ok := whole(data["days_left"])
+		if !ok {
+			return alertreading.DateReading{}, false
+		}
+		r.Date, r.Left = date, left
+	}
+	return r, true
 }

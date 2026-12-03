@@ -4384,7 +4384,18 @@
     "checked_disk": "Kontrolleras när en enhet skickar sin inventering.",
     "checked_idle": "Kontrolleras vid varje aktivitetsrapport från en enhet.",
     "checked_offline": "Kontrolleras en gång i minuten. En pausad dator räknas inte som offline: den är på och tar bara inte emot anslutningar.",
-    "type_date_field_within": "Datumfält"
+    "type_date_field_within": "Datumfält",
+    "reading_gt": "{metric}: {value}, över {threshold}",
+    "reading_gte": "{metric}: {value}, minst {threshold}",
+    "reading_lt": "{metric}: {value}, under {threshold}",
+    "reading_lte": "{metric}: {value}, högst {threshold}",
+    "reading_eq": "{metric}: {value}, lika med {threshold}",
+    "reading_neq": "{metric}: {value}, skild från {threshold}",
+    "reading_date_ahead": "{field}: {date} ({days} kvar)",
+    "reading_date_today": "{field}: {date} (i dag)",
+    "reading_date_past": "{field}: {date} ({days} försenad)",
+    "reading_date_restricted": "{field}: förfaller inom {days} (datumet är begränsat)",
+    "reading_date_restricted_today": "{field}: förfaller i dag eller tidigare (datumet är begränsat)"
   },
   "file_transfer": {
     "download": "Ladda ned",

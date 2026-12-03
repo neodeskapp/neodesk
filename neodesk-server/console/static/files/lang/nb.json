@@ -4384,7 +4384,18 @@
     "checked_disk": "Sjekkes når en enhet sender inventaret sitt.",
     "checked_idle": "Sjekkes med hver aktivitetsrapport fra en enhet.",
     "checked_offline": "Sjekkes én gang i minuttet. En datamaskin på pause teller ikke som frakoblet: den er på og tar bare ikke imot tilkoblinger.",
-    "type_date_field_within": "Datofelt"
+    "type_date_field_within": "Datofelt",
+    "reading_gt": "{metric}: {value}, over {threshold}",
+    "reading_gte": "{metric}: {value}, minst {threshold}",
+    "reading_lt": "{metric}: {value}, under {threshold}",
+    "reading_lte": "{metric}: {value}, høyst {threshold}",
+    "reading_eq": "{metric}: {value}, lik {threshold}",
+    "reading_neq": "{metric}: {value}, ulik {threshold}",
+    "reading_date_ahead": "{field}: {date} ({days} igjen)",
+    "reading_date_today": "{field}: {date} (i dag)",
+    "reading_date_past": "{field}: {date} ({days} på overtid)",
+    "reading_date_restricted": "{field}: forfaller innen {days} (datoen er begrenset)",
+    "reading_date_restricted_today": "{field}: forfaller i dag eller tidligere (datoen er begrenset)"
   },
   "file_transfer": {
     "download": "Last ned",

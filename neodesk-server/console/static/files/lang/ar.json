@@ -4486,7 +4486,18 @@
     "checked_disk": "يُفحص عندما يرسل جهاز جرده.",
     "checked_idle": "يُفحص مع كل تقرير نشاط من جهاز.",
     "checked_offline": "يُفحص مرة كل دقيقة. لا يُعدّ الكمبيوتر المتوقف مؤقتًا غير متصل: فهو يعمل لكنه لا يقبل اتصالات فقط.",
-    "type_date_field_within": "حقل التاريخ"
+    "type_date_field_within": "حقل التاريخ",
+    "reading_gt": "{metric}: {value}، أعلى من {threshold}",
+    "reading_gte": "{metric}: {value}، يساوي {threshold} أو أعلى",
+    "reading_lt": "{metric}: {value}، أقل من {threshold}",
+    "reading_lte": "{metric}: {value}، يساوي {threshold} أو أقل",
+    "reading_eq": "{metric}: {value}، يساوي {threshold}",
+    "reading_neq": "{metric}: {value}، لا يساوي {threshold}",
+    "reading_date_ahead": "{field}: {date} (متبقٍ {days})",
+    "reading_date_today": "{field}: {date} (اليوم)",
+    "reading_date_past": "{field}: {date} (متأخر {days})",
+    "reading_date_restricted": "{field}: يستحق خلال {days} (التاريخ مقيّد)",
+    "reading_date_restricted_today": "{field}: يستحق اليوم أو قبله (التاريخ مقيّد)"
   },
   "file_transfer": {
     "download": "تنزيل",

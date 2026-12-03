@@ -4384,7 +4384,18 @@
     "checked_disk": "Bir cihaz envanterini gönderdiğinde denetlenir.",
     "checked_idle": "Bir cihazdan gelen her etkinlik raporunda denetlenir.",
     "checked_offline": "Dakikada bir denetlenir. Duraklatılmış bir bilgisayar çevrimdışı sayılmaz: açıktır, yalnızca bağlantı kabul etmez.",
-    "type_date_field_within": "Tarih alanı"
+    "type_date_field_within": "Tarih alanı",
+    "reading_gt": "{metric}: {value}, {threshold} üzerinde",
+    "reading_gte": "{metric}: {value}, en az {threshold}",
+    "reading_lt": "{metric}: {value}, {threshold} altında",
+    "reading_lte": "{metric}: {value}, en çok {threshold}",
+    "reading_eq": "{metric}: {value}, {threshold} değerine eşit",
+    "reading_neq": "{metric}: {value}, {threshold} değerinden farklı",
+    "reading_date_ahead": "{field}: {date} ({days} kaldı)",
+    "reading_date_today": "{field}: {date} (bugün)",
+    "reading_date_past": "{field}: {date} ({days} gecikmiş)",
+    "reading_date_restricted": "{field}: {days} içinde sona eriyor (tarih kısıtlı)",
+    "reading_date_restricted_today": "{field}: bugün veya daha önce sona eriyor (tarih kısıtlı)"
   },
   "file_transfer": {
     "download": "İndir",

@@ -4399,7 +4399,18 @@
     "checked_disk": "Vérifié quand un appareil envoie son inventaire.",
     "checked_idle": "Vérifié à chaque rapport d'activité d'un appareil.",
     "checked_offline": "Vérifié une fois par minute. Un ordinateur en pause ne compte pas comme hors ligne : il est allumé et n'accepte simplement pas de connexions.",
-    "type_date_field_within": "Champ de date"
+    "type_date_field_within": "Champ de date",
+    "reading_gt": "{metric} : {value}, au-dessus de {threshold}",
+    "reading_gte": "{metric} : {value}, supérieur ou égal à {threshold}",
+    "reading_lt": "{metric} : {value}, en dessous de {threshold}",
+    "reading_lte": "{metric} : {value}, inférieur ou égal à {threshold}",
+    "reading_eq": "{metric} : {value}, égal à {threshold}",
+    "reading_neq": "{metric} : {value}, différent de {threshold}",
+    "reading_date_ahead": "{field} : {date} (encore {days})",
+    "reading_date_today": "{field} : {date} (aujourd'hui)",
+    "reading_date_past": "{field} : {date} ({days} de retard)",
+    "reading_date_restricted": "{field} : échéance dans {days} (la date est restreinte)",
+    "reading_date_restricted_today": "{field} : échéance aujourd'hui ou avant (la date est restreinte)"
   },
   "file_transfer": {
     "download": "Télécharger la clé",

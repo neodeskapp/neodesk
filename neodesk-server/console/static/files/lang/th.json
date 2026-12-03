@@ -4384,7 +4384,18 @@
     "checked_disk": "ตรวจสอบเมื่ออุปกรณ์ส่งรายการทรัพย์สิน",
     "checked_idle": "ตรวจสอบทุกครั้งที่อุปกรณ์ส่งรายงานกิจกรรม",
     "checked_offline": "ตรวจสอบนาทีละครั้ง คอมพิวเตอร์ที่หยุดชั่วคราวไม่นับว่าออฟไลน์ เพราะยังเปิดอยู่แต่ไม่รับการเชื่อมต่อ",
-    "type_date_field_within": "ฟิลด์วันที่"
+    "type_date_field_within": "ฟิลด์วันที่",
+    "reading_gt": "{metric}: {value} สูงกว่า {threshold}",
+    "reading_gte": "{metric}: {value} ตั้งแต่ {threshold} ขึ้นไป",
+    "reading_lt": "{metric}: {value} ต่ำกว่า {threshold}",
+    "reading_lte": "{metric}: {value} ไม่เกิน {threshold}",
+    "reading_eq": "{metric}: {value} เท่ากับ {threshold}",
+    "reading_neq": "{metric}: {value} ไม่เท่ากับ {threshold}",
+    "reading_date_ahead": "{field}: {date} (เหลือ {days})",
+    "reading_date_today": "{field}: {date} (วันนี้)",
+    "reading_date_past": "{field}: {date} (เลยกำหนด {days})",
+    "reading_date_restricted": "{field}: ครบกำหนดภายใน {days} (วันที่ถูกจำกัด)",
+    "reading_date_restricted_today": "{field}: ครบกำหนดวันนี้หรือก่อนหน้า (วันที่ถูกจำกัด)"
   },
   "file_transfer": {
     "download": "ดาวน์โหลด",

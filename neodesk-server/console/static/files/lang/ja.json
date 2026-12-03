@@ -4378,7 +4378,18 @@
     "checked_disk": "デバイスがインベントリを送信したときに確認します。",
     "checked_idle": "デバイスからアクティビティレポートが届くたびに確認します。",
     "checked_offline": "1 分に 1 回確認します。一時停止中のコンピューターはオフラインとみなしません。電源は入っていて、接続を受け付けていないだけです。",
-    "type_date_field_within": "日付フィールド"
+    "type_date_field_within": "日付フィールド",
+    "reading_gt": "{metric}: {value}（{threshold} より大きい）",
+    "reading_gte": "{metric}: {value}（{threshold} 以上）",
+    "reading_lt": "{metric}: {value}（{threshold} 未満）",
+    "reading_lte": "{metric}: {value}（{threshold} 以下）",
+    "reading_eq": "{metric}: {value}（{threshold} と等しい）",
+    "reading_neq": "{metric}: {value}（{threshold} と異なる）",
+    "reading_date_ahead": "{field}: {date}（残り {days}）",
+    "reading_date_today": "{field}: {date}（今日）",
+    "reading_date_past": "{field}: {date}（{days} 超過）",
+    "reading_date_restricted": "{field}: {days} 以内に期限（日付は制限されています）",
+    "reading_date_restricted_today": "{field}: 今日またはそれ以前が期限（日付は制限されています）"
   },
   "file_transfer": {
     "download": "ダウンロード",

@@ -4412,7 +4412,18 @@
     "checked_disk": "Verificat când un dispozitiv își trimite inventarul.",
     "checked_idle": "Verificat la fiecare raport de activitate de la un dispozitiv.",
     "checked_offline": "Verificat o dată pe minut. Un computer pus pe pauză nu contează ca offline: este pornit și doar nu acceptă conexiuni.",
-    "type_date_field_within": "Câmp de dată"
+    "type_date_field_within": "Câmp de dată",
+    "reading_gt": "{metric}: {value}, peste {threshold}",
+    "reading_gte": "{metric}: {value}, cel puțin {threshold}",
+    "reading_lt": "{metric}: {value}, sub {threshold}",
+    "reading_lte": "{metric}: {value}, cel mult {threshold}",
+    "reading_eq": "{metric}: {value}, egal cu {threshold}",
+    "reading_neq": "{metric}: {value}, diferit de {threshold}",
+    "reading_date_ahead": "{field}: {date} (mai sunt {days})",
+    "reading_date_today": "{field}: {date} (azi)",
+    "reading_date_past": "{field}: {date} (depășit cu {days})",
+    "reading_date_restricted": "{field}: scadent în {days} (data este restricționată)",
+    "reading_date_restricted_today": "{field}: scadent azi sau mai devreme (data este restricționată)"
   },
   "file_transfer": {
     "download": "Descărcați",

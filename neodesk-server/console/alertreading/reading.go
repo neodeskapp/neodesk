@@ -1,0 +1,108 @@
+// Package alertreading writes what an alert rule saw in the reader's
+// language: the measure's name, the value read and the rule's threshold,
+// with the numbers in the reader's format ("CPU use (%): 92,5, above 90"),
+// or a date field with its date and the days to it.
+// The alert mails and the channel messages use it; the alert history
+// keeps the stored message, which is English.
+package alertreading
+
+import (
+	"strings"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
+)
+
+// Reading is what a rule saw when it went off: the measure (the rule's
+// condition type, "cpu_usage"), the value read, the comparison and the
+// threshold.
+type Reading struct {
+	Metric           string
+	Op               string
+	Value, Threshold float64
+}
+
+// ops are the comparisons by the names rules store them.
+var ops = map[string]string{"gt": "gt", "gte": "gte", "lt": "lt", "lte": "lte", "eq": "eq", "neq": "neq",
+	">": "gt", ">=": "gte", "<": "lt", "<=": "lte", "==": "eq", "=": "eq", "!=": "neq"}
+
+// Keys are the language file keys a reading needs besides the measure's
+// name (automation.type_<metric>).
+var Keys = []string{"automation.reading_gt", "automation.reading_gte", "automation.reading_lt",
+	"automation.reading_lte", "automation.reading_eq", "automation.reading_neq"}
+
+// Text writes the reading with say, which gives a key's text with its
+// {name} placeholders filled from name, value pairs ("" for a key the
+// language lacks), and number, which writes a number for the reader. ok
+// is false for a comparison it doesn't know or a language without the
+// text; the caller then shows the stored message.
+func (r Reading) Text(say func(key string, pairs ...string) string, number func(float64) string) (text string, ok bool) {
+	op := ops[strings.ToLower(strings.TrimSpace(r.Op))]
+	if op == "" {
+		return "", false
+	}
+	key := "automation.type_" + r.Metric
+	metric := say(key)
+	if metric == "" || metric == key {
+		metric = r.Metric
+	}
+	key = "automation.reading_" + op
+	text = say(key, "metric", metric, "value", number(r.Value), "threshold", number(r.Threshold))
+	if text == "" || text == key {
+		return "", false
+	}
+	return text, true
+}
+
+// DateReading is what a date field rule saw: the field (its label, else
+// its key), the date (YYYY-MM-DD, "" for a restricted field, whose date
+// stays out of every message), the days from today to it (left, negative
+// when past) and the rule's window in days.
+type DateReading struct {
+	Field, Date string
+	Left, Days  int64
+}
+
+// DateKeys are the language file keys of a date reading.
+var DateKeys = []string{"automation.reading_date_ahead", "automation.reading_date_today", "automation.reading_date_past",
+	"automation.reading_date_restricted", "automation.reading_date_restricted_today"}
+
+// Text writes the reading with say (as Reading.Text) and the reader's
+// date and day formats. ok is false for a date it can't read or a
+// language without the text.
+func (r DateReading) Text(say func(key string, pairs ...string) string, reader humanize.Reader) (text string, ok bool) {
+	days := func(n int64) string { return reader.Duration(time.Duration(n) * 24 * time.Hour) }
+	var key string
+	var pairs []string
+	switch {
+	case r.Date == "" && r.Days == 0:
+		key, pairs = "automation.reading_date_restricted_today", []string{"field", r.Field}
+	case r.Date == "":
+		key, pairs = "automation.reading_date_restricted", []string{"field", r.Field, "days", days(r.Days)}
+	default:
+		at, err := time.Parse(time.DateOnly, r.Date)
+		if err != nil {
+			return "", false
+		}
+		// A day, not an instant: noon of it in the reader's zone keeps it
+		// that day whatever the zone
+		zone := reader.Zone()
+		if zone == nil {
+			zone = time.UTC
+		}
+		date := reader.Date(time.Date(at.Year(), at.Month(), at.Day(), 12, 0, 0, 0, zone))
+		switch {
+		case r.Left > 0:
+			key, pairs = "automation.reading_date_ahead", []string{"field", r.Field, "date", date, "days", days(r.Left)}
+		case r.Left < 0:
+			key, pairs = "automation.reading_date_past", []string{"field", r.Field, "date", date, "days", days(-r.Left)}
+		default:
+			key, pairs = "automation.reading_date_today", []string{"field", r.Field, "date", date}
+		}
+	}
+	text = say(key, pairs...)
+	if text == "" || text == key {
+		return "", false
+	}
+	return text, true
+}

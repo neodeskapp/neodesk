@@ -4445,7 +4445,18 @@
         "checked_disk": "Checked when a device sends its inventory.",
         "checked_idle": "Checked with each activity report from a device.",
         "checked_offline": "Checked once a minute. A paused computer doesn't count as offline: it is on and only takes no connections.",
-        "type_date_field_within": "Date field"
+        "type_date_field_within": "Date field",
+        "reading_gt": "{metric}: {value}, above {threshold}",
+        "reading_gte": "{metric}: {value}, at or above {threshold}",
+        "reading_lt": "{metric}: {value}, below {threshold}",
+        "reading_lte": "{metric}: {value}, at or below {threshold}",
+        "reading_eq": "{metric}: {value}, equal to {threshold}",
+        "reading_neq": "{metric}: {value}, other than {threshold}",
+        "reading_date_ahead": "{field}: {date} ({days} left)",
+        "reading_date_today": "{field}: {date} (today)",
+        "reading_date_past": "{field}: {date} ({days} overdue)",
+        "reading_date_restricted": "{field}: due within {days} (the date is restricted)",
+        "reading_date_restricted_today": "{field}: due today or earlier (the date is restricted)"
     },
     "file_transfer": {
         "download": "Download",

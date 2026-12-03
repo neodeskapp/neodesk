@@ -4399,7 +4399,18 @@
     "checked_disk": "裝置傳送其資產清單時檢查。",
     "checked_idle": "每次收到裝置的活動報告時檢查。",
     "checked_offline": "每分鐘檢查一次。已暫停的電腦不算離線：它處於開機狀態，只是不接受連線。",
-    "type_date_field_within": "日期欄位"
+    "type_date_field_within": "日期欄位",
+    "reading_gt": "{metric}：{value}，高於 {threshold}",
+    "reading_gte": "{metric}：{value}，不低於 {threshold}",
+    "reading_lt": "{metric}：{value}，低於 {threshold}",
+    "reading_lte": "{metric}：{value}，不高於 {threshold}",
+    "reading_eq": "{metric}：{value}，等於 {threshold}",
+    "reading_neq": "{metric}：{value}，不等於 {threshold}",
+    "reading_date_ahead": "{field}：{date}（還剩 {days}）",
+    "reading_date_today": "{field}：{date}（今天）",
+    "reading_date_past": "{field}：{date}（已逾期 {days}）",
+    "reading_date_restricted": "{field}：{days} 內到期（日期受限）",
+    "reading_date_restricted_today": "{field}：今天或更早到期（日期受限）"
   },
   "file_transfer": {
     "download": "下載",

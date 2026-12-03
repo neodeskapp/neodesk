@@ -4378,7 +4378,18 @@
     "checked_disk": "Gecontroleerd als een apparaat zijn inventaris stuurt.",
     "checked_idle": "Gecontroleerd bij elk activiteitsrapport van een apparaat.",
     "checked_offline": "Eén keer per minuut gecontroleerd. Een gepauzeerde computer telt niet als offline: hij staat aan en neemt alleen geen verbindingen aan.",
-    "type_date_field_within": "Datumveld"
+    "type_date_field_within": "Datumveld",
+    "reading_gt": "{metric}: {value}, boven {threshold}",
+    "reading_gte": "{metric}: {value}, minstens {threshold}",
+    "reading_lt": "{metric}: {value}, onder {threshold}",
+    "reading_lte": "{metric}: {value}, hoogstens {threshold}",
+    "reading_eq": "{metric}: {value}, gelijk aan {threshold}",
+    "reading_neq": "{metric}: {value}, ongelijk aan {threshold}",
+    "reading_date_ahead": "{field}: {date} (nog {days})",
+    "reading_date_today": "{field}: {date} (vandaag)",
+    "reading_date_past": "{field}: {date} ({days} te laat)",
+    "reading_date_restricted": "{field}: vervalt binnen {days} (de datum is afgeschermd)",
+    "reading_date_restricted_today": "{field}: vervalt vandaag of eerder (de datum is afgeschermd)"
   },
   "file_transfer": {
     "download": "Downloaden",

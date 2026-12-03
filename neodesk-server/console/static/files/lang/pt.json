@@ -4378,7 +4378,18 @@
     "checked_disk": "Verificado quando um dispositivo envia o seu inventário.",
     "checked_idle": "Verificado em cada relatório de atividade de um dispositivo.",
     "checked_offline": "Verificado uma vez por minuto. Um computador em pausa não conta como offline: está ligado e apenas não aceita ligações.",
-    "type_date_field_within": "Campo de data"
+    "type_date_field_within": "Campo de data",
+    "reading_gt": "{metric}: {value}, acima de {threshold}",
+    "reading_gte": "{metric}: {value}, igual ou acima de {threshold}",
+    "reading_lt": "{metric}: {value}, abaixo de {threshold}",
+    "reading_lte": "{metric}: {value}, igual ou abaixo de {threshold}",
+    "reading_eq": "{metric}: {value}, igual a {threshold}",
+    "reading_neq": "{metric}: {value}, diferente de {threshold}",
+    "reading_date_ahead": "{field}: {date} (faltam {days})",
+    "reading_date_today": "{field}: {date} (hoje)",
+    "reading_date_past": "{field}: {date} ({days} de atraso)",
+    "reading_date_restricted": "{field}: vence dentro de {days} (a data é restrita)",
+    "reading_date_restricted_today": "{field}: vence hoje ou antes (a data é restrita)"
   },
   "file_transfer": {
     "download": "Transferir",
