@@ -692,3 +692,32 @@ func TestTablesShowTimesInTheMachinesZone(t *testing.T) {
 		t.Errorf("--json changed a value: %s", out)
 	}
 }
+
+// The token list says which tokens are full, as the console's list does:
+// a full token follows its account's permissions, so its permission list
+// alone doesn't tell.
+func TestTokenListShowsWhichTokensAreFull(t *testing.T) {
+	f := newFake(t)
+	f.answer = func(r *http.Request) (int, string) {
+		return 200, `{"success":true,"data":{"tokens":[{"id":"aaa","name":"seed","username":"admin","state":"active","full":true,"read_only":false},{"id":"bbb","name":"narrow","username":"admin","state":"active","full":false,"read_only":false}]}}`
+	}
+	env := map[string]string{"NEODESK_URL": f.srv.URL, "NEODESK_TOKEN": testToken}
+	code, out, stderr := runCLI(t, env, "", "api-tokens", "list")
+	if code != 0 {
+		t.Fatalf("api-tokens list: %d %s", code, stderr)
+	}
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	if len(lines) < 3 || !strings.Contains(lines[0], "FULL") {
+		t.Fatalf("no FULL column:\n%s", out)
+	}
+	col := strings.Index(lines[0], "FULL")
+	for _, l := range lines[1:3] {
+		want := "false"
+		if strings.HasPrefix(l, "aaa") {
+			want = "true"
+		}
+		if len(l) <= col || !strings.HasPrefix(l[col:], want) {
+			t.Errorf("FULL of %q is not %s:\n%s", l, want, out)
+		}
+	}
+}
