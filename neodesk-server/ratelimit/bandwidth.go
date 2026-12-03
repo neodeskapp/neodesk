@@ -114,21 +114,23 @@ func (bl *BandwidthLimiter) settle(granted, n int64) {
 // Stats returns bandwidth limiter statistics.
 func (bl *BandwidthLimiter) Stats() BandwidthStats {
 	return BandwidthStats{
-		TotalBytesTransferred: bl.totalBytes.Load(),
-		ActiveSessions:        int(bl.activeSess.Load()),
-		ThrottleHits:          bl.throttleHits.Load(),
-		TotalLimitBPS:         bl.totalLimit,
-		SessionLimitBPS:       bl.sessionLimit,
+		TransferredBytes: bl.totalBytes.Load(),
+		ActiveSessions:   int(bl.activeSess.Load()),
+		ThrottleHits:     bl.throttleHits.Load(),
+		// the limiter counts bytes; the limits go out in bits per second
+		TotalLimitBps:   bl.totalLimit * 8,
+		SessionLimitBps: bl.sessionLimit * 8,
 	}
 }
 
-// BandwidthStats holds bandwidth usage statistics.
+// BandwidthStats holds bandwidth usage statistics: the bytes that went
+// through and the limits in bits per second.
 type BandwidthStats struct {
-	TotalBytesTransferred int64 `json:"total_bytes_transferred"`
-	ActiveSessions        int   `json:"active_sessions"`
-	ThrottleHits          int64 `json:"throttle_hits"`
-	TotalLimitBPS         int64 `json:"total_limit_bps"`
-	SessionLimitBPS       int64 `json:"session_limit_bps"`
+	TransferredBytes int64 `json:"transferred_bytes"`
+	ActiveSessions   int   `json:"active_sessions"`
+	ThrottleHits     int64 `json:"throttle_hits"`
+	TotalLimitBps    int64 `json:"total_limit_bps"`
+	SessionLimitBps  int64 `json:"session_limit_bps"`
 }
 
 // limitedReader wraps an io.Reader with per-session token bucket limiting.

@@ -1246,7 +1246,7 @@ func (s *Server) handleServerStats(w http.ResponseWriter, r *http.Request) {
 
 	if s.bwLimiter != nil {
 		bwStats := s.bwLimiter.Stats()
-		stats["bandwidth_transferred_bytes"] = bwStats.TotalBytesTransferred
+		stats["bandwidth_transferred_bytes"] = bwStats.TransferredBytes
 		stats["bandwidth_active_sessions"] = bwStats.ActiveSessions
 		stats["bandwidth_throttle_hits"] = bwStats.ThrottleHits
 	}
