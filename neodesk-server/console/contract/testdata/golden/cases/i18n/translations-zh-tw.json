@@ -538,7 +538,8 @@
        "state_expired": "已過期",
        "state_revoked": "已撤銷",
        "status": "狀態",
-       "title": "API 權杖"
+       "title": "API 權杖",
+       "accounts_stay": "用它建立的帳戶會保留：{list}。請在「用戶」頁面檢查它們。"
       },
       "attestation": {
        "actions_for": "{device} 的操作",
@@ -1132,7 +1133,8 @@
        "value_support": "支援",
        "value_too_late": "詢問太晚",
        "value_via_console": "網頁主控台",
-       "value_via_desktop": "NeoDesk Desktop"
+       "value_via_desktop": "NeoDesk Desktop",
+       "action_template_deleted": "範本已刪除"
       },
       "auditforward": {
        "action_failed": "操作失敗：{reason}",
@@ -12210,7 +12212,8 @@
        "state_expired": "已過期",
        "state_revoked": "已撤銷",
        "status": "狀態",
-       "title": "API 權杖"
+       "title": "API 權杖",
+       "accounts_stay": "用它建立的帳戶會保留：{list}。請在「用戶」頁面檢查它們。"
       },
       "attestation": {
        "actions_for": "{device} 的操作",
@@ -12804,7 +12807,8 @@
        "value_support": "支援",
        "value_too_late": "詢問太晚",
        "value_via_console": "網頁主控台",
-       "value_via_desktop": "NeoDesk Desktop"
+       "value_via_desktop": "NeoDesk Desktop",
+       "action_template_deleted": "範本已刪除"
       },
       "auditforward": {
        "action_failed": "操作失敗：{reason}",
