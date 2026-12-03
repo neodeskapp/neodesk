@@ -43,7 +43,7 @@
 	import ChannelPicker from '#lib/channels/ChannelPicker.svelte';
 	import { sameIds } from '#lib/channels/model.ts';
 	import { link } from '#lib/nav.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDateTime, timeZones } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		BYPASS_CHOICES,
@@ -55,7 +55,6 @@
 		type Weekday
 	} from '#lib/maintenance/quiet-hours.ts';
 	import { snoozeQuestion, type SnoozeAnswer } from '#lib/maintenance/rule-snooze.ts';
-	import { timeZoneOptions } from '#lib/people/time-zones.ts';
 	import SnoozeDialog from '#lib/maintenance/SnoozeDialog.svelte';
 	import {
 		CONDITION_TYPES,
@@ -131,7 +130,9 @@
 		quietError = null;
 	}
 
-	const zoneOptions = $derived(timeZoneOptions(t('maintenance.rule_quiet_zone_server'), quiet.zone));
+	const zoneOptions = $derived(
+		timeZones({ none: t('maintenance.rule_quiet_zone_server'), current: quiet.zone })
+	);
 	const summaryOptions = $derived([
 		{ value: 'send', label: t('maintenance.rule_quiet_summary_send') },
 		{ value: 'drop', label: t('maintenance.rule_quiet_summary_drop') }
@@ -481,7 +482,7 @@
 			<Checkbox
 				label={t('automation.enabled')}
 				hint={pauseUntil !== null && form.values.enabled
-					? t('maintenance.rule_pause_on_save', { time: formatDate(pauseUntil) })
+					? t('maintenance.rule_pause_on_save', { time: formatDateTime(pauseUntil) })
 					: t('automation.enabled_hint')}
 				effect={form.values.condition_type === DATE_FIELD_TYPE
 					? t('automation.rule_effect_date')

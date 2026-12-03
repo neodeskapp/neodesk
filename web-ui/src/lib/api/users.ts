@@ -109,8 +109,12 @@ export const UserDetail = v.looseObject({
 	last_name: Str,
 	/** The language of the console and the mails for the account, '' for the console's default */
 	preferred_language: Str,
-	/** An IANA name such as Europe/Berlin, '' for none (mails in UTC) */
+	/** An IANA name such as Europe/Berlin, '' for none (the browser's zone in the console, the server's in mails) */
 	time_zone: Str,
+	/** 'auto' or a Formats locale ("en-GB"): date order, month names, digits */
+	formats: Str,
+	/** 'auto', '12h' or '24h' */
+	clock: Str,
 	/** The invite not used yet */
 	invite: v.optional(
 		v.nullable(v.looseObject({ expires_at: Str, expired: v.optional(v.boolean(), false) })),
@@ -130,10 +134,10 @@ export function getUser(id: number | string, signal?: AbortSignal): Promise<User
 	return api(wrapped(UserDetail), `/api/users/${encodeURIComponent(String(id))}`, { signal });
 }
 
-/** First and last name (the display name) and time zone of an account. Needs user.edit */
+/** First and last name (the display name), time zone, Formats and Clock of an account. Needs user.edit */
 export function saveUserProfile(
 	id: number | string,
-	body: { first_name?: string; last_name?: string; time_zone?: string }
+	body: { first_name?: string; last_name?: string; time_zone?: string; formats?: string; clock?: string }
 ): Promise<UserDetail> {
 	return api(wrapped(UserDetail), `/api/users/${encodeURIComponent(String(id))}/profile`, {
 		method: 'PUT',
@@ -701,19 +705,31 @@ export function confirmEmailChange(token: string): Promise<EmailChangeLink> {
 	});
 }
 
-/* ── The signed-in person's time zone (Your account) ── */
+/* ── How the signed-in person reads dates and numbers (Your account) ── */
 
-/** '' for none */
-export async function getOwnTimeZone(signal?: AbortSignal): Promise<string> {
+/** The account's time zone ('' for none), Formats and Clock */
+export interface OwnPrefs {
+	time_zone: string;
+	formats: string;
+	clock: string;
+}
+
+export async function getOwnPrefs(signal?: AbortSignal): Promise<OwnPrefs> {
 	const out = await api(
-		v.looseObject({ profile: v.optional(v.looseObject({ time_zone: Str }), { time_zone: '' }) }),
+		v.looseObject({
+			profile: v.looseObject({ time_zone: Str, formats: Str, clock: Str })
+		}),
 		'/api/users/me/profile',
 		{ signal }
 	);
-	return out.profile.time_zone;
+	return out.profile;
 }
 
-/** An IANA name such as Europe/Berlin, '' for none; the server refuses names it doesn't know */
-export function saveOwnTimeZone(zone: string) {
-	return api(Ok, '/api/users/me/profile', { method: 'PUT', body: { time_zone: zone } });
+/**
+ * Save what is given: a time zone the server knows ('' for none), 'auto'
+ * or a Formats locale, 'auto', '12h' or '24h'. The server refuses others
+ * with time_zone_invalid, formats_invalid and clock_invalid.
+ */
+export function saveOwnPrefs(prefs: Partial<OwnPrefs>) {
+	return api(Ok, '/api/users/me/profile', { method: 'PUT', body: prefs });
 }

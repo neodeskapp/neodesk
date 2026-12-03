@@ -18,8 +18,8 @@
 	import { untrack } from 'svelte';
 	import { ApiError } from '#lib/api/client.ts';
 	import { createTarget, MASK, updateTarget, type Target } from '#lib/api/integrations.ts';
+	import { timeZones } from '#lib/i18n/format.ts';
 	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
-	import { timeZoneOptions } from '#lib/people/time-zones.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Field from '#lib/ui/Field.svelte';
@@ -128,7 +128,7 @@
 		];
 	});
 	const zones = $derived(
-		timeZoneOptions(tf('channels.ui.time_zone_default', 'The server’s time zone'), v.time_zone)
+		timeZones({ none: tf('channels.ui.time_zone_default', 'The server’s time zone'), current: v.time_zone })
 	);
 </script>
 
