@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 )
@@ -78,6 +79,9 @@ func openRecoveryRepos(ctx context.Context, cfg offsiteConfig) (data, keys recov
 	if err != nil {
 		return data, keys, fmt.Errorf("key repository: %w", err)
 	}
+	if err := checkResticVersion(ctx, data); err != nil {
+		return data, keys, err
+	}
 	if data.url == keys.url || bytes.Equal(data.password, keys.password) {
 		return data, keys, errors.New("the data and key repositories need different locations and passwords")
 	}
@@ -93,6 +97,35 @@ func openRecoveryRepos(ctx context.Context, cfg offsiteConfig) (data, keys recov
 		return data, keys, errors.New("the data and key repository paths lead to the same restic repository")
 	}
 	return data, keys, nil
+}
+
+// resticVersion is the first line of "restic version": "restic 0.18.0
+// compiled with go1.24.1 on linux/amd64".
+var resticVersion = regexp.MustCompile(`^restic (\d+)\.(\d+)\.(\d+)`)
+
+// minResticMinor is the oldest restic 0.x the off-site backup works with:
+// it reads the JSON answer of "restic tag --json", which restic prints
+// from 0.18 on. An older restic tags the snapshot and prints text, and
+// the backup would fail after it wrote the snapshots.
+const minResticMinor = 18
+
+// checkResticVersion refuses a restic older than 0.18 before anything is
+// written, with the version it found.
+func checkResticVersion(ctx context.Context, r recoveryRepo) error {
+	out, err := r.command(ctx, "", "version")
+	if err != nil {
+		return fmt.Errorf("find the restic version: %w", err)
+	}
+	m := resticVersion.FindSubmatch(bytes.TrimSpace(out))
+	if m == nil {
+		return errors.New("find the restic version: restic version printed no version number")
+	}
+	major, _ := strconv.Atoi(string(m[1]))
+	minor, _ := strconv.Atoi(string(m[2]))
+	if major == 0 && minor < minResticMinor {
+		return fmt.Errorf("restic %s.%s.%s is too old: the off-site backup needs restic 0.%d or newer", m[1], m[2], m[3], minResticMinor)
+	}
+	return nil
 }
 
 func readRecoveryRepo(path, host, tag string) (recoveryRepo, error) {
