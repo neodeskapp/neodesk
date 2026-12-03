@@ -254,7 +254,7 @@ func TestDirectoryAndSingleSignOn(t *testing.T) {
 	if res := admin.Do("PUT", "/api/settings/ldap", body); res.Body != `{"success":true}` {
 		t.Errorf("ldap save: %s", res.Body)
 	}
-	if calls := s.API.Calls(); !reflect.DeepEqual(calls, []string{"PUT /api/auth/ldap/config " + body}) {
+	if calls := saves(s.API.Calls()); !reflect.DeepEqual(calls, []string{"PUT /api/auth/ldap/config " + body}) {
 		t.Errorf("ldap save sent %v", calls)
 	}
 	if row := lastAudit(t, s.World); row != "ldap_config_updated|Updated LDAP configuration|127.0.0.1|1" {
@@ -304,7 +304,7 @@ func TestDirectoryAndSingleSignOn(t *testing.T) {
 		{`{"enabled":0}`, true},
 	} {
 		res := admin.Do("PUT", "/api/settings/oidc", c.body)
-		calls := s.API.Calls()
+		calls := saves(s.API.Calls())
 		if c.ok && (res.Body != `{"success":true}` || len(calls) != 1 || calls[0] != "PUT /api/auth/oidc/config "+c.body) {
 			t.Errorf("%s: %s %v", c.body, res.Body, calls)
 		}

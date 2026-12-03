@@ -1,6 +1,7 @@
 package automation_test
 
 import (
+	"context"
 	"net/http"
 	"strings"
 	"testing"
@@ -124,9 +125,16 @@ func TestSMTPSettings(t *testing.T) {
 			}
 		}
 
-		// A host alone has no sender and is refused (BUGS EM9); with a
-		// sender the other members take their defaults
-		expect(do("admin", "PUT", "/api/automation/smtp", `{"host":" mail.example.test "}`), 400, `{"error":"SMTP sender is required"}`, "save with a host only")
+		// A host alone keeps the stored sender and the other members (#667);
+		// with nothing stored it has no sender and is refused (BUGS EM9)
+		expect(do("admin", "PUT", "/api/automation/smtp", `{"host":" mail.example.test ","pass":"other-secret"}`), 200, `{"success":true}`, "save with a host only")
+		if rows := stored(); !strings.Contains(rows, `\"host\":\"mail.example.test\",\"port\":1,`) || !strings.Contains(rows, `\"from\":\"console@example.com\"`) || !strings.Contains(rows, `\"alert_email\":\"ops@example.com\"`) {
+			t.Errorf("a host alone is stored as %s", rows)
+		}
+		if _, err := db.Exec(context.Background(), "DELETE FROM settings WHERE key = ?", "smtp_config"); err != nil {
+			t.Fatal(err)
+		}
+		expect(do("admin", "PUT", "/api/automation/smtp", `{"host":" mail.example.test "}`), 400, `{"error":"SMTP sender is required"}`, "save with a host only and nothing stored")
 		expect(do("admin", "PUT", "/api/automation/smtp", `{"host":" mail.example.test ","from":"alerts@example.com","pass":"other-secret"}`), 200, `{"success":true}`, "save with a host and a sender")
 		if rows := stored(); !strings.Contains(rows, `\"host\":\"mail.example.test\",\"port\":587,`) || !strings.Contains(rows, `\"from\":\"alerts@example.com\"`) {
 			t.Errorf("a host and a sender are stored as %s", rows)

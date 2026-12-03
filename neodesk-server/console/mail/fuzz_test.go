@@ -171,7 +171,7 @@ func FuzzSettingsBody(f *testing.F) {
 		}
 		// The members, in the order the console wrote them
 		wantKeys := []string{"host", "port", "secure", "user", "pass", "from", "alert_email"}
-		if body.Has("tlsVerify") {
+		if body.Has("tlsVerify") || existing.member("tlsVerify").kind == kindBool {
 			wantKeys = append(wantKeys, "tlsVerify")
 		}
 		if !sameStrings(config.keys, wantKeys) {

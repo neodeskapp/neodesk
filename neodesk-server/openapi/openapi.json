@@ -52500,7 +52500,7 @@
    "put": {
     "operationId": "settingsSmtpSet",
     "summary": "Set the mail server the console sends mail with",
-    "description": "Only host and from are required. A missing, empty or masked (********) password keeps the saved one, but only while host, port and user stay and the certificate check stays on; else the password must be given. Logs the change in the audit log.",
+    "description": "A member left out keeps its saved value; host and from are required when none is saved. A missing or masked (********) password keeps the saved one, but only while host, port and user stay and the certificate check stays on; else the password must be given. Logs the change in the audit log.",
     "tags": [
      "settings"
     ],
@@ -54096,7 +54096,7 @@
    "put": {
     "operationId": "settingsLdapSet",
     "summary": "Set the LDAP sign-in settings (give them as --data JSON)",
-    "description": "Passes the settings on to the server API, which replaces the stored ones: a setting left out goes back to its default, except bind_password and allow_signup, which stay. A masked bind password keeps the stored one; an empty one clears it. Switched on, the settings must be usable for a sign-in. Logs the change in the audit log.",
+    "description": "Passes the settings on to the server API, which changes only the settings the body names: a setting left out keeps its stored value. A missing or masked bind password keeps the stored one; an empty one clears it. Switched on, the settings must be usable for a sign-in. Logs the change in the audit log.",
     "tags": [
      "settings"
     ],
@@ -55000,7 +55000,7 @@
    "put": {
     "operationId": "settingsOidcSet",
     "summary": "Set the single sign-on (OIDC) settings (give them as --data JSON)",
-    "description": "Passes the settings on to the server API. Switched on, it needs a redirect_url with the path of the callback, and settings a sign-in can use. Logs the change in the audit log.",
+    "description": "Passes the settings on to the server API, which changes only the settings the body names: a setting left out keeps its stored value. A missing or masked client_secret keeps the stored one; an empty one clears it. Switched on, it needs a redirect_url with the path of the callback, and settings a sign-in can use. Logs the change in the audit log.",
     "tags": [
      "settings"
     ],

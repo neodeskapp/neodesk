@@ -234,22 +234,19 @@ func (s *Server) handleGetLDAPConfig(w http.ResponseWriter, r *http.Request) {
 
 // handleSaveLDAPConfig saves the LDAP configuration.
 // PUT /api/auth/ldap/config
+//
+// A save changes the fields the body names and keeps the others as they
+// are stored. The masked bind password, a missing one or null keep the
+// stored password; an empty one clears it.
 func (s *Server) handleSaveLDAPConfig(w http.ResponseWriter, r *http.Request) {
-	var raw json.RawMessage
-	if err := json.NewDecoder(r.Body).Decode(&raw); err != nil {
+	current := s.loadLDAPConfigFromDB()
+	cfg := *current
+	if err := json.NewDecoder(r.Body).Decode(&cfg); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON"})
 		return
 	}
-	var cfg auth.LDAPConfig
-	// sent.BindPassword is nil when the body has no bind_password, and
-	// sent.AllowSignup when it has no allow_signup
-	var sent struct {
-		BindPassword *string `json:"bind_password"`
-		AllowSignup  *bool   `json:"allow_signup"`
-	}
-	if json.Unmarshal(raw, &cfg) != nil || json.Unmarshal(raw, &sent) != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON"})
-		return
+	if cfg.BindPassword == "••••••••" {
+		cfg.BindPassword = current.BindPassword
 	}
 
 	// A directory that is on must have settings a sign-in can use: a
@@ -260,17 +257,6 @@ func (s *Server) handleSaveLDAPConfig(w http.ResponseWriter, r *http.Request) {
 			writeSettingError(w, http.StatusBadRequest, err)
 			return
 		}
-	}
-
-	// The masked placeholder, or no password at all, keeps the current
-	// password; an empty one clears it
-	if cfg.BindPassword == "••••••••" || sent.BindPassword == nil {
-		currentCfg := s.loadLDAPConfigFromDB()
-		cfg.BindPassword = currentCfg.BindPassword
-	}
-	// A body without the Auto-create switch keeps it as it is
-	if sent.AllowSignup == nil {
-		cfg.AllowSignup = s.loadLDAPConfigFromDB().AllowSignup
 	}
 
 	// Set defaults

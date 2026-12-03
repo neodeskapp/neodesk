@@ -160,13 +160,33 @@ func refuseNothingToSave(w http.ResponseWriter, r *http.Request, body any, field
 	return true
 }
 
-// saveLDAP answers PUT /api/settings/ldap; a body with none of the
-// settings is refused.
+// withStored is the body of a save laid over the settings the server has
+// stored (a read of them that failed counts as none): a save changes only
+// the fields it names, so its checks see the settings as they will be.
+func withStored(stored *goapi.Object, body any) any {
+	obj, ok := body.(*goapi.Object)
+	if !ok {
+		return body
+	}
+	merged := goapi.NewObject()
+	if data, ok := stored.Get("data").(*goapi.Object); ok && goapi.Truthy(stored.Get("success")) {
+		merged = data.Clone()
+	}
+	for _, key := range obj.Keys() {
+		if v := obj.Get(key); v != nil {
+			merged.Set(key, v)
+		}
+	}
+	return merged
+}
+
+// saveLDAP answers PUT /api/settings/ldap with any of the settings; the
+// others stay as they are. A body with none of them is refused.
 func (g *general) saveLDAP(w http.ResponseWriter, r *http.Request) {
 	if refuseNothingToSave(w, r, jsreq.Body(r), ldapFields...) {
 		return
 	}
-	if err := checkLDAP(jsreq.Body(r), false); err != nil {
+	if err := checkLDAP(withStored(g.d.GoAPI.GetLDAPConfig(r.Context()), jsreq.Body(r)), false); err != nil {
 		kit.JSON(w, r, http.StatusBadRequest, settingRefusal(r, err))
 		return
 	}
@@ -189,23 +209,25 @@ func (g *general) getOIDC(w http.ResponseWriter, r *http.Request) {
 	passOn(w, r, g.d.GoAPI.GetOIDCConfig(r.Context()), "Failed to load OIDC config")
 }
 
-// saveOIDC answers PUT /api/settings/oidc. Switched on, single sign-on
-// needs a Redirect URL with the path of the callback; a body with none of
-// the settings is refused.
+// saveOIDC answers PUT /api/settings/oidc with any of the settings; the
+// others stay as they are, the client secret too. Switched on, single
+// sign-on needs a Redirect URL with the path of the callback; a body with
+// none of the settings is refused.
 func (g *general) saveOIDC(w http.ResponseWriter, r *http.Request) {
 	body := jsreq.Body(r)
 	if refuseNothingToSave(w, r, body, oidcFields...) {
 		return
 	}
-	if goapi.Truthy(jsreq.Prop(body, "enabled")) {
-		redirect, _ := jsreq.Prop(body, "redirect_url").(string)
+	next := withStored(g.d.GoAPI.GetOIDCConfig(r.Context()), body)
+	if goapi.Truthy(jsreq.Prop(next, "enabled")) {
+		redirect, _ := jsreq.Prop(next, "redirect_url").(string)
 		if !authn.IsValidOIDCRedirectURL(redirect) {
 			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "settings.oidc_redirect_url_invalid", nil))
 			return
 		}
 	}
 	var cfg auth.OIDCConfig
-	if decodeSettings(body, &cfg) {
+	if decodeSettings(next, &cfg) {
 		if err := auth.CheckOIDCConfig(r.Context(), &cfg); err != nil {
 			kit.JSON(w, r, http.StatusBadRequest, settingRefusal(r, err))
 			return

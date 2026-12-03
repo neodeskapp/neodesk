@@ -10,9 +10,14 @@
    "claim_groups": "groups",
    "claim_name": "name",
    "claim_username": "preferred_username",
+   "client_id": "",
+   "client_secret": "",
    "default_role": "viewer",
    "enabled": false,
-   "scopes": "openid profile email"
+   "issuer_url": "",
+   "redirect_url": "",
+   "scopes": "openid profile email",
+   "use_pkce": true
   }
  },
  "recordings": 2,
