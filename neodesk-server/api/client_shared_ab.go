@@ -40,7 +40,8 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
-// sharedABBodyLimit is the largest request body of an entry or tag change.
+// sharedABBodyLimit is the largest request body of an entry or tag change:
+// 65,536 bytes, a cap the refusal ("Invalid request body") doesn't name.
 const sharedABBodyLimit = 64 << 10
 
 // personalABLocks serialises the entry changes of one account's own book,
