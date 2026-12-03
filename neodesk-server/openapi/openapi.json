@@ -37153,16 +37153,7 @@
       "description": "Only this role's overrides",
       "schema": {
        "type": "string",
-       "enum": [
-        "super_admin",
-        "admin",
-        "global_admin",
-        "server_admin",
-        "operator",
-        "viewer",
-        "guest_issuer",
-        "pro"
-       ]
+       "pattern": "^(super_admin|admin|global_admin|server_admin|operator|viewer|guest_issuer|pro|custom_[a-z0-9_]{1,40})$"
       }
      }
     ],
@@ -37244,16 +37235,7 @@
         "properties": {
          "role": {
           "type": "string",
-          "enum": [
-           "super_admin",
-           "admin",
-           "global_admin",
-           "server_admin",
-           "operator",
-           "viewer",
-           "guest_issuer",
-           "pro"
-          ],
+          "pattern": "^(super_admin|admin|global_admin|server_admin|operator|viewer|guest_issuer|pro|custom_[a-z0-9_]{1,40})$",
           "description": "The role"
          },
          "permission": {
@@ -52133,10 +52115,14 @@
                "email-notice",
                "expiry",
                "inactive",
+               "scheduled-report",
                "security-signin",
                "security-password",
                "security-two-factor",
                "security-email",
+               "security-alert-new-device",
+               "security-alert-join-request",
+               "security-alert-failed-signin",
                "impersonation",
                "chat",
                "alert",
@@ -55721,7 +55707,7 @@
            "const": true
           },
           "data": {
-           "oneOf": [
+           "anyOf": [
             {
              "type": "object",
              "description": "Without job and token",
@@ -65247,16 +65233,7 @@
          },
          "role": {
           "type": "string",
-          "enum": [
-           "super_admin",
-           "admin",
-           "global_admin",
-           "server_admin",
-           "operator",
-           "viewer",
-           "guest_issuer",
-           "pro"
-          ],
+          "pattern": "^(super_admin|admin|global_admin|server_admin|operator|viewer|guest_issuer|pro|custom_[a-z0-9_]{1,40})$",
           "description": "The role (default viewer)"
          },
          "email": {
@@ -103464,9 +103441,6 @@
         "schema": {
          "type": "object",
          "properties": {
-          "success": {
-           "const": true
-          },
           "snoozes": {
            "type": "array",
            "items": {
@@ -103478,7 +103452,6 @@
           }
          },
          "required": [
-          "success",
           "snoozes"
          ]
         }
@@ -107141,18 +107114,8 @@
      },
      "role": {
       "type": "string",
-      "enum": [
-       "super_admin",
-       "admin",
-       "global_admin",
-       "server_admin",
-       "operator",
-       "viewer",
-       "guest_issuer",
-       "pro",
-       "user"
-      ],
-      "description": "The role; accounts from before the role list may hold another value"
+      "pattern": "^(super_admin|admin|global_admin|server_admin|operator|viewer|guest_issuer|pro|user|custom_[a-z0-9_]{1,40})$",
+      "description": "The role: a built-in role or a custom role's stable name (custom_...); accounts from before the role list may hold another value"
      },
      "email": {
       "type": "string",
@@ -110638,6 +110601,10 @@
      },
      "allow_recording": {
       "type": "boolean"
+     },
+     "allow_printing": {
+      "type": "boolean",
+      "description": "false: the operator can't print from the device to their own printer"
      }
     }
    },
@@ -110717,6 +110684,18 @@
      "allow_uninstall": {
       "type": "boolean",
       "description": "false: people on the device can't remove the NeoDesk app. Left out allows it"
+     },
+     "allow_shell": {
+      "type": "boolean",
+      "description": "false: devices without a desktop turn their shell off. Left out allows it"
+     },
+     "shell_login": {
+      "type": "string",
+      "enum": [
+       "account",
+       "device_password"
+      ],
+      "description": "How devices without a desktop let a shell in: account (the server vouches for the console account, the default) or device_password (they ask the device password)"
      }
     }
    },

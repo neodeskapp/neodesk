@@ -6,12 +6,15 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/mailcatalog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/openapi"
 )
 
 // outbox is a transport that keeps what it is handed.
@@ -159,4 +162,39 @@ func TestUnsubscribeLink(t *testing.T) {
 			t.Errorf("resubscribe: %d %s", res.Status, res.Body)
 		}
 	})
+}
+
+// The OpenAPI description of GET /api/settings/email/previews names every
+// kind of mail the console can preview, in the catalog's order.
+func TestPreviewKindsInTheDescription(t *testing.T) {
+	var spec struct {
+		Paths map[string]struct {
+			Get struct {
+				Responses map[string]struct {
+					Content map[string]struct {
+						Schema struct {
+							Properties struct {
+								Kinds struct {
+									Items struct {
+										Properties struct {
+											Kind struct {
+												Enum []string `json:"enum"`
+											} `json:"kind"`
+										} `json:"properties"`
+									} `json:"items"`
+								} `json:"kinds"`
+							} `json:"properties"`
+						} `json:"schema"`
+					} `json:"content"`
+				} `json:"responses"`
+			} `json:"get"`
+		} `json:"paths"`
+	}
+	if err := json.Unmarshal(openapi.Raw(), &spec); err != nil {
+		t.Fatal(err)
+	}
+	got := spec.Paths["/api/settings/email/previews"].Get.Responses["200"].Content["application/json"].Schema.Properties.Kinds.Items.Properties.Kind.Enum
+	if !slices.Equal(got, mailcatalog.Kinds) {
+		t.Errorf("the description lists %v, the catalog has %v", got, mailcatalog.Kinds)
+	}
 }
