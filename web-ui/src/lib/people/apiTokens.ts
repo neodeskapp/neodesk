@@ -5,7 +5,7 @@
  */
 
 import type { ApiToken, Made } from '#lib/api/apiTokens.ts';
-import { formatNumber } from '#lib/i18n/format.ts';
+import { dayKey, formatNumber, shiftDay } from '#lib/i18n/format.ts';
 import { pluralKey } from '#lib/i18n/i18n.svelte.ts';
 
 /** The roles that make and revoke API tokens (the server's admin roles) */
@@ -18,10 +18,12 @@ export function mayMakeTokens(role: string | null | undefined): boolean {
 /** Days a new token lasts; the server takes at most 366 */
 export const EXPIRY_DAYS = [7, 30, 90, 365] as const;
 
-/** The date `days` from now, as the server takes it (the token ends at the end of that day, UTC) */
+/**
+ * The day `days` after today, today being the reader's (their time zone),
+ * as the server takes it (the token ends at the end of that day, UTC)
+ */
 export function expiryDate(days: number, now: Date = new Date()): string {
-	const d = new Date(now.getTime() + days * 86_400_000);
-	return d.toISOString().slice(0, 10);
+	return shiftDay(dayKey(now), days);
 }
 
 /** The last date the server takes for an expiry */
