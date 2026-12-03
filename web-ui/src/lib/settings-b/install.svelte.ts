@@ -10,6 +10,7 @@
  * until the console answers with a new cache version.
  */
 
+import { formatDuration } from '#lib/i18n/format.ts';
 import type { InstallResult, InstallStatus } from '#lib/api/settings-system.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 import {
@@ -197,7 +198,7 @@ export class InstallRun {
 				if (result.serverBuild.success && !deployFailed) {
 					const secs = result.serverBuild.duration_ms ? Math.round(result.serverBuild.duration_ms / 1000) : 0;
 					const built = say('updates.server_built', 'Server binary compiled');
-					const detail = secs ? `${built}, ${secs} s` : built;
+					const detail = secs ? `${built}, ${formatDuration(secs)}` : built;
 					this.setPhase('server', 'done', detail);
 					this.logLine(detail);
 				} else if (result.serverBuild.success && deployFailed) {

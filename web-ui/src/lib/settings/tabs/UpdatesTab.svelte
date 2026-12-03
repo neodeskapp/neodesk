@@ -33,7 +33,7 @@
 		type ServerInfo,
 		type UpdateCheck
 	} from '#lib/api/settings-system.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
+	import { formatNumber, formatTime } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { InstallRun } from '#lib/settings-b/install.svelte.ts';
 	import TabCols from '#lib/settings-b/TabCols.svelte';
@@ -328,7 +328,7 @@
 			consoleVersion: async () => (await getConsoleStatus()).cacheVersion ?? '',
 			sleep: (ms) => new Promise((res) => setTimeout(res, ms)),
 			now: () => Date.now(),
-			clock: () => new Date().toLocaleTimeString()
+			clock: () => formatTime(Date.now(), { seconds: true })
 		});
 		run = r;
 		void r.run(remoteSha, createBackup, serverPart).then(() => {

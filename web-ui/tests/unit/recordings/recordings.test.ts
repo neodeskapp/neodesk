@@ -1,7 +1,7 @@
 /**
  * The recordings without a DOM (src/lib/recordings/words.ts) and the
  * provider behind the tap (src/lib/remote/recording/provider.ts): the
- * clock, the list's query, the recording of a session in the session
+ * list's query, the recording of a session in the session
  * history, the recording an audit entry names, and the rule check before a
  * session opens.
  */
@@ -63,12 +63,6 @@ const rec = (over: Partial<Recording>): Recording =>
 	}) as Recording;
 
 describe('words', () => {
-	test('the length as a clock', () => {
-		expect(words.clock(0)).toBe('0:00');
-		expect(words.clock(61_500)).toBe('1:01');
-		expect(words.clock(3_723_000)).toBe('1:02:03');
-	});
-
 	test('the filters as a query: empty fields and bad dates are left out', () => {
 		expect(
 			words.listQuery({ device: ' pc ', person: '', from: '2026-11-01', to: 'tomorrow' }, 3, 50)

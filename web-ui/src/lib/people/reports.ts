@@ -357,8 +357,8 @@ const RENDERERS: Record<string, Renderer> = {
 						{
 							kind: 'note',
 							text: t('reports.recent_audit_note', {
-								shown: audit.length,
-								total: Number(d.audit_log_count ?? audit.length)
+								shown: formatNumber(audit.length),
+								total: formatNumber(Number(d.audit_log_count ?? audit.length))
 							}),
 							link: { href: auditHref, text: t('reports.open_audit_log') }
 						},

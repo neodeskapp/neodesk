@@ -700,7 +700,7 @@
 											<p class="state">{t('toolkit.no_records', { domain: d.domain })}</p>
 										{:else}
 											<p class="count-line">
-												{t('toolkit.records_count', { count: d.rows.length, domain: d.domain })}
+												{t('toolkit.records_count', { count: formatNumber(d.rows.length), domain: d.domain })}
 											</p>
 											<Table
 												rows={d.rows.map((r, i) => ({ ...r, i }))}
@@ -1122,7 +1122,7 @@
 										<CodeBlock
 											title={t('toolkit.log_title', {
 												source: d.source === 'go' ? t('toolkit.log_go') : t('toolkit.log_console'),
-												count: d.lines.length
+												count: formatNumber(d.lines.length)
 											})}
 											code={d.lines.join('\n')}
 										/>

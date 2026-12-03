@@ -46,7 +46,7 @@ const secret = (id: string) => `<settings.backup_tab.secret_${id}>`;
 
 describe('backup contents', () => {
 	test('the description names the included parts and nothing else', () => {
-		const note = createNote(docker, t, 'en');
+		const note = createNote(docker, t);
 		expect(note).toBe(
 			`<settings.backup_tab.create_note_parts>[parts=${[
 				part('database'),
@@ -60,7 +60,7 @@ describe('backup contents', () => {
 	});
 
 	test('the warning names the included secrets, not the environment file on Docker', () => {
-		const warning = securityWarning(docker, t, 'en');
+		const warning = securityWarning(docker, t);
 		expect(warning).toContain('<settings.backup_tab.warning_parts>');
 		for (const id of ['database', 'database_file', 'session_secret', 'server_keys']) {
 			expect(warning).toContain(secret(id));
@@ -75,8 +75,8 @@ describe('backup contents', () => {
 			...docker,
 			parts: docker.parts.map((p) => (p.id === 'env' ? { ...p, included: true, reason: '', files: 1 } : p))
 		};
-		expect(createNote(native, t, 'en')).toContain(part('env'));
-		expect(securityWarning(native, t, 'en')).toContain(secret('env'));
+		expect(createNote(native, t)).toContain(part('env'));
+		expect(securityWarning(native, t)).toContain(secret('env'));
 	});
 
 	test('before the answer is in, neither text claims any part', () => {

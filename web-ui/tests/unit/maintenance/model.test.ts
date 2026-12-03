@@ -1,4 +1,5 @@
-import { describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
 import { alertsQuery } from '../../../src/lib/api/automation.ts';
 import type { MaintenanceWindow } from '../../../src/lib/api/maintenance.ts';
 import {
@@ -22,6 +23,10 @@ import {
 	type WindowValues
 } from '../../../src/lib/maintenance/model.ts';
 import { tabFrom, urlForTab } from '../../../src/lib/rules/automation.ts';
+
+// Times and days read in en-GB, on its 24-hour clock
+beforeAll(() => setFormatPrefs({ formats: 'en-GB' }));
+afterAll(() => setFormatPrefs({ formats: 'auto' }));
 
 /** Shows the key and its parameters, so a test sees which string and which values */
 const t = (key: string, params?: Record<string, string | number>) =>
@@ -102,13 +107,15 @@ describe('the run of a window in the list', () => {
 			start_time: '22:00',
 			duration_minutes: 90
 		});
-		expect(scheduleText(weekly, t, 'en', 'Europe/Berlin')).toBe(
-			'maintenance.schedule_weekly {"days":"Mon, Sat","time":"22:00","length":"1 hr 30 min"}'
+		expect(scheduleText(weekly, t, 'Europe/Berlin')).toBe(
+			'maintenance.schedule_weekly {"days":"Mon and Sat","time":"22:00","length":"1 hr 30 mins"}'
 		);
-		expect(scheduleText(weekly, t, 'de', 'Europe/Berlin')).toMatch(/"days":"Mo\.?, Sa\.?"/);
+		setFormatPrefs({ formats: 'de-DE' });
+		expect(scheduleText(weekly, t, 'Europe/Berlin')).toMatch(/"days":"Mo\.? und Sa\.?"/);
+		setFormatPrefs({ formats: 'en-GB' });
 		const cron = win({ schedule: 'cron', cron: '0 22 * * 6', duration_minutes: 120 });
-		expect(scheduleText(cron, t, 'en', 'Europe/Berlin')).toBe(
-			'maintenance.schedule_cron {"cron":"0 22 * * 6","length":"2 hr"}'
+		expect(scheduleText(cron, t, 'Europe/Berlin')).toBe(
+			'maintenance.schedule_cron {"cron":"0 22 * * 6","length":"2 hrs"}'
 		);
 		expect(scheduleText(win(), t)).toBe('');
 	});
@@ -121,10 +128,10 @@ describe('the run of a window in the list', () => {
 			duration_minutes: 60,
 			zone: 'Europe/Berlin'
 		});
-		expect(scheduleText(weekly, t, 'en', 'UTC')).toBe(
-			'maintenance.schedule_weekly {"days":"Sat","time":"22:00 (Europe/Berlin)","length":"1 hr"}'
+		expect(scheduleText(weekly, t, 'UTC')).toBe(
+			'maintenance.schedule_weekly {"days":"Sat","time":"22:00 Europe/Berlin","length":"1 hr"}'
 		);
-		expect(scheduleText(weekly, t, 'en', 'Europe/Berlin')).toBe(
+		expect(scheduleText(weekly, t, 'Europe/Berlin')).toBe(
 			'maintenance.schedule_weekly {"days":"Sat","time":"22:00","length":"1 hr"}'
 		);
 		const cron = win({
@@ -133,8 +140,8 @@ describe('the run of a window in the list', () => {
 			duration_minutes: 30,
 			zone: 'America/New_York'
 		});
-		expect(scheduleText(cron, t, 'en', 'Europe/Berlin')).toBe(
-			'maintenance.schedule_cron {"cron":"30 2 * * * (America/New_York)","length":"30 min"}'
+		expect(scheduleText(cron, t, 'Europe/Berlin')).toBe(
+			'maintenance.schedule_cron {"cron":"30 2 * * * America/New_York","length":"30 mins"}'
 		);
 	});
 

@@ -5,6 +5,7 @@
  * renderBackupSide). No DOM.
  */
 
+import { formatList } from '#lib/i18n/format.ts';
 import type {
 	BackupPart,
 	BackupStats,
@@ -23,14 +24,8 @@ type Translate = (key: string, params?: Record<string, string | number>) => stri
  * file on Docker, where there is none (BUGS L557).
  */
 
-/** A list in the page's language: "a, b, and c" */
-function listText(items: readonly string[], locale?: string): string {
-	try {
-		return new Intl.ListFormat(locale, { type: 'conjunction' }).format(items);
-	} catch {
-		return items.join(', ');
-	}
-}
+/** A list in the reader's format: "a, b and c" */
+const listText = (items: readonly string[]) => formatList(items);
 
 /** A label of a part; a part this console has no words for keeps its id */
 function label(t: Translate, kind: 'part' | 'secret', id: string): string {
@@ -44,30 +39,20 @@ function included(stats: BackupStats | null | undefined): BackupPart[] {
 }
 
 /** "Create a backup": what the file holds, as the server counts it now */
-export function createNote(stats: BackupStats | null | undefined, t: Translate, locale?: string): string {
+export function createNote(stats: BackupStats | null | undefined, t: Translate): string {
 	const parts = included(stats);
 	if (!parts.length) return t('settings.backup_tab.create_note_plain');
 	return t('settings.backup_tab.create_note_parts', {
-		parts: listText(
-			parts.map((p) => label(t, 'part', p.id)),
-			locale
-		)
+		parts: listText(parts.map((p) => label(t, 'part', p.id)))
 	});
 }
 
 /** The warning over "Create a backup": the secrets a backup made now holds */
-export function securityWarning(
-	stats: BackupStats | null | undefined,
-	t: Translate,
-	locale?: string
-): string {
+export function securityWarning(stats: BackupStats | null | undefined, t: Translate): string {
 	const secrets = included(stats).filter((p) => p.secret);
 	if (!secrets.length) return t('settings.backup_tab.warning_plain');
 	return t('settings.backup_tab.warning_parts', {
-		parts: listText(
-			secrets.map((p) => label(t, 'secret', p.id)),
-			locale
-		)
+		parts: listText(secrets.map((p) => label(t, 'secret', p.id)))
 	});
 }
 

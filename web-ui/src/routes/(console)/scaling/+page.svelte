@@ -22,7 +22,7 @@
 		type Relay,
 		type Rule
 	} from '#lib/api/scaling.ts';
-	import { formatNumber, formatPercent } from '#lib/i18n/format.ts';
+	import { formatBitRate, formatNumber, formatPercent } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
@@ -241,18 +241,21 @@
 {#snippet addressCell(r: Relay)}<ValueCopy value={r.address} label={r.name || r.address} />{/snippet}
 
 {#snippet limitsCell(r: Relay)}
-	{t('scaling.relay_limits', { sessions: r.max_sessions || 0, bandwidth: (r.max_bandwidth_bps || 0) / 1e6 })}
+	{t('scaling.relay_limits', {
+		sessions: formatNumber(r.max_sessions || 0),
+		bandwidth: formatBitRate(r.max_bandwidth_bps || 0)
+	})}
 {/snippet}
 
 {#snippet relayStatusCell(r: Relay)}
 	{@const st = relayStatus(r)}
 	<Status tone={st.tone} label={t(st.label)} />{#if st.reports}<span class="cell-sub"
 			>{t('scaling.relay_usage', {
-				devices: r.connected_devices || 0,
-				sessions: r.active_sessions || 0,
-				bandwidth: ((r.bandwidth_bps || 0) / 1e6).toFixed(1),
-				cpu: r.cpu_percent || 0,
-				memory: r.memory_percent || 0
+				devices: formatNumber(r.connected_devices || 0),
+				sessions: formatNumber(r.active_sessions || 0),
+				bandwidth: formatBitRate(r.bandwidth_bps || 0),
+				cpu: formatPercent(r.cpu_percent || 0),
+				memory: formatPercent(r.memory_percent || 0)
 			})}</span
 		>{/if}
 {/snippet}
@@ -458,8 +461,8 @@
 										>
 										<span class="cell-sub"
 											>{t('scaling.cap_of', {
-												current: formatNumber(tier.current) + tier.unit,
-												max: formatNumber(tier.max) + tier.unit
+												current: tier.text(tier.current),
+												max: tier.text(tier.max)
 											})}</span
 										>
 									</dd>

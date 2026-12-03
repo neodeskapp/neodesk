@@ -47,7 +47,7 @@
 			: []),
 		{
 			label: tf('webhooks.delivery_duration', 'Duration'),
-			value: delivery.attempts ? durationText(delivery.duration_ms, formatNumber) : ''
+			value: delivery.attempts ? durationText(delivery.duration_ms) : ''
 		},
 		...(delivery.last_error
 			? [{ label: tf('webhooks.delivery_error', 'Error'), value: delivery.last_error }]

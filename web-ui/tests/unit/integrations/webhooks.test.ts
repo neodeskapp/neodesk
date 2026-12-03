@@ -224,9 +224,8 @@ describe('the delivery log', () => {
 	});
 
 	test('durations and bodies read well', () => {
-		const fmt = (n: number, o?: Intl.NumberFormatOptions) => new Intl.NumberFormat('en', o).format(n);
-		expect(durationText(340.4, fmt)).toBe('340 ms');
-		expect(durationText(1234, fmt)).toBe('1.2 s');
+		expect(durationText(340.4)).toBe('340 ms');
+		expect(durationText(1234)).toBe('1.2 sec');
 		expect(prettyJson('{"a":1}')).toBe('{\n  "a": 1\n}');
 		expect(prettyJson('plain text')).toBe('plain text');
 		expect(prettyJson(null)).toBe('null');

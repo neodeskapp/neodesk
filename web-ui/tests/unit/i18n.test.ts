@@ -100,12 +100,3 @@ describe('t', () => {
 		expect(tn('files.n_one', 'files.n', 0)).toBe('0 arquivo');
 	});
 });
-
-describe('the console language', () => {
-	test('the language check runs once per language', () => {
-		const check = vi.spyOn(Intl.DateTimeFormat, 'supportedLocalesOf');
-		setStrings('fr', 'ltr', EN);
-		for (let i = 0; i < 20; i++) expect(i18n.locale).toBe('fr');
-		expect(check).toHaveBeenCalledTimes(1);
-	});
-});

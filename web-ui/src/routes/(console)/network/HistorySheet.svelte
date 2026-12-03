@@ -7,7 +7,7 @@
 	import { untrack } from 'svelte';
 	import { targetHistory, type HistoryEntry, type Target } from '#lib/api/network.ts';
 	import { address, checksKey } from '#lib/devices-area/network.ts';
-	import { formatDateTime, parseDate } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatMilliseconds, parseDate } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
@@ -79,9 +79,9 @@
 		label={e.status === 'up' ? t('network.status_up') : t('network.status_down')}
 	/>{/snippet}
 
-{#snippet rttCell(e: HistoryEntry)}{#if e.status === 'up' && e.rtt_ms !== null}{t('network.ms', {
-			value: Math.round(e.rtt_ms)
-		})}{:else}<Empty />{/if}{/snippet}
+{#snippet rttCell(e: HistoryEntry)}{#if e.status === 'up' && e.rtt_ms !== null}{formatMilliseconds(
+			Math.round(e.rtt_ms)
+		)}{:else}<Empty />{/if}{/snippet}
 
 {#snippet detailCell(e: HistoryEntry)}{#if detail(e)}{detail(e)}{:else}<Empty />{/if}{/snippet}
 

@@ -14,8 +14,8 @@
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { getMissing, getTexts, listLanguages, type LanguageRow, type Missing } from '#lib/api/languages.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
-	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { formatList, formatNumber, formatPercent, languageName } from '#lib/i18n/format.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import {
 		SHOW_LIMIT,
@@ -23,7 +23,6 @@
 		clampCoverage,
 		codeFromHash,
 		filterRows,
-		languageName,
 		languageStatus,
 		missingAreas,
 		showsReviewNote,
@@ -70,7 +69,7 @@
 		}
 	}
 
-	const nameOf = (l: Pick<LanguageRow, 'code' | 'name'>) => languageName(l.code, l.name ?? '', i18n.lang);
+	const nameOf = (l: Pick<LanguageRow, 'code' | 'name'>) => languageName(l.code, l.name ?? '');
 
 	/**
 	 * The legend names the reference languages: the server compares every
@@ -88,7 +87,7 @@
 				'languages.status_legend',
 				'Reference language: the files the others are compared with. Needs review: the file is marked as not yet checked by a person.'
 			);
-		const names = new Intl.ListFormat(i18n.lang || 'en', { type: 'conjunction' }).format(refs);
+		const names = formatList(refs);
 		return `${tf(
 			'languages.reference_legend',
 			"Reference language: {names}. Every other file is checked against their texts, and they can't be deleted.",
@@ -262,7 +261,7 @@
 {/snippet}
 {#snippet coverageCell(l: LanguageRow)}
 	{@const cov = clampCoverage(l.coverage)}
-	<Meter value={cov} high={cov < 100 ? 0 : 101} full={101} text={`${cov} %`} />
+	<Meter value={cov} high={cov < 100 ? 0 : 101} full={101} text={formatPercent(cov)} />
 {/snippet}
 {#snippet statusRowCell(l: LanguageRow)}
 	{@const st = languageStatus(l)}
@@ -307,7 +306,7 @@
 {#snippet coverageFact()}
 	{@const cov = clampCoverage(lang.coverage)}
 	<span class="side-value">
-		<Meter value={cov} high={cov < 100 ? 0 : 101} full={101} text={`${cov} %`} />
+		<Meter value={cov} high={cov < 100 ? 0 : 101} full={101} text={formatPercent(cov)} />
 		<span class="cell-sub"
 			>{t('languages.summary_translated', {
 				done: formatNumber(Math.max(0, total - (lang.missing_keys ?? 0) - (lang.untranslated_keys ?? 0))),

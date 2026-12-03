@@ -4,44 +4,26 @@
  * renderBillingPeriod). No DOM.
  */
 
+import {
+	dayKey,
+	formatDate,
+	formatDateTime,
+	knownZone,
+	shiftDay,
+	timeZones,
+	zoneOffset
+} from '#lib/i18n/format.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
-
-/** UTC offset of a zone now, "UTC+01:00" ("UTC" for UTC itself); '' for a name the browser doesn't know */
-export function zoneOffset(zone: string, at: Date = new Date()): string {
-	if (!zone) return '';
-	try {
-		const part = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'longOffset' })
-			.formatToParts(at)
-			.find((p) => p.type === 'timeZoneName');
-		return (part?.value ?? '').replace(/^GMT/, 'UTC') || 'UTC';
-	} catch {
-		return '';
-	}
-}
-
-/** Every zone the browser knows */
-export function knownZones(): string[] {
-	try {
-		return Intl.supportedValuesOf('timeZone');
-	} catch {
-		return [];
-	}
-}
 
 /**
  * The picker's zones: what the browser knows, the server's list, the saved
  * zone and UTC, without names the browser can't use. Names without a
  * region (UTC) first, then by name, so each region's zones are together.
  */
-export function zoneChoices(
-	saved: string,
-	common: readonly string[],
-	known: readonly string[] = knownZones()
-): string[] {
-	const all = [...new Set([...known, ...common, saved, 'UTC'].filter(Boolean))].filter((z) => zoneOffset(z));
-	const plain = all.filter((z) => !z.includes('/')).sort();
-	const regional = all.filter((z) => z.includes('/')).sort();
-	return [...plain, ...regional];
+export function zoneChoices(saved: string, common: readonly string[]): string[] {
+	return timeZones({ current: saved, extra: common })
+		.map((z) => z.value)
+		.filter(knownZone);
 }
 
 /** "Europe/Berlin (UTC+01:00)" */
@@ -56,9 +38,9 @@ export function chosenZone(custom: string, picked: string): string {
 
 export interface ZoneNow {
 	offset: string;
-	/** Weekday and time there, in the console language */
+	/** Date and time there, in the reader's formats ("3 Dec 2026, 16:49") */
 	time: string;
-	/** First and last day of the current billing month */
+	/** First and last day of the current billing month, as long dates */
 	start: string;
 	end: string;
 	/** First day of the next billing month */
@@ -66,42 +48,23 @@ export interface ZoneNow {
 }
 
 /**
- * What the zone means now: the offset and local time, and the calendar
- * month there (the billing period). Null for an unknown zone.
+ * What the zone means now: the offset and its date and time, and the
+ * calendar month there (the billing period). Null for an unknown zone.
  */
-export function zoneNow(zone: string, locale: string | undefined, now: Date = new Date()): ZoneNow | null {
+export function zoneNow(zone: string, now: Date = new Date()): ZoneNow | null {
 	const offset = zoneOffset(zone, now);
 	if (!offset) return null;
-	const time = new Intl.DateTimeFormat(locale, {
-		timeZone: zone,
-		weekday: 'long',
-		hour: '2-digit',
-		minute: '2-digit'
-	}).format(now);
-	const parts = new Intl.DateTimeFormat('en-US', {
-		timeZone: zone,
-		year: 'numeric',
-		month: 'numeric'
-	}).formatToParts(now);
-	const year = Number(parts.find((p) => p.type === 'year')?.value);
-	const month = Number(parts.find((p) => p.type === 'month')?.value);
-	// Calendar dates in that zone, written as plain dates (no shift)
-	const day = (y: number, m: number, d: number) =>
-		new Intl.DateTimeFormat(locale, {
-			timeZone: 'UTC',
-			day: 'numeric',
-			month: 'long',
-			year: 'numeric'
-		}).format(new Date(Date.UTC(y, m - 1, d, 12)));
-	const lastDay = new Date(Date.UTC(year, month, 0, 12)).getUTCDate();
-	const ny = month === 12 ? year + 1 : year;
-	const nm = month === 12 ? 1 : month + 1;
+	const today = dayKey(now, { timeZone: zone });
+	const first = `${today.slice(0, 7)}-01`;
+	// The 1st plus 31 days is always in the next month
+	const next = `${shiftDay(first, 31).slice(0, 7)}-01`;
+	const long = (day: string) => formatDate(day, { style: 'long' });
 	return {
 		offset,
-		time,
-		start: day(year, month, 1),
-		end: day(year, month, lastDay),
-		next: day(ny, nm, 1)
+		time: formatDateTime(now, { timeZone: zone, label: false }),
+		start: long(first),
+		end: long(shiftDay(next, -1)),
+		next: long(next)
 	};
 }
 

@@ -4,6 +4,7 @@
  * Tests: tests/unit/server/scaling.test.ts.
  */
 
+import { formatBitRate, formatNumber } from '#lib/i18n/format.ts';
 import type { Capacity, Relay, Rule } from '#lib/api/scaling.ts';
 
 /** ?tab= names the section to scroll to (old links used tabs) */
@@ -90,16 +91,27 @@ export interface Tier {
 	key: string;
 	current: number;
 	max: number;
-	unit: string;
+	/** The tier's values as text: counts, or a rate given in Mbit/s */
+	text: (v: number) => string;
 }
 
 export function capacityTiers(relays: readonly Relay[], cap: Capacity | null): Tier[] {
 	const tot = totals(relays);
 	const lim = limits(cap);
 	return [
-		{ key: 'scaling.cap_tier_devices', current: tot.devices, max: lim.devices, unit: '' },
-		{ key: 'scaling.cap_tier_sessions', current: tot.sessions, max: lim.sessions, unit: '' },
-		{ key: 'scaling.cap_tier_bandwidth', current: tot.bandwidth, max: lim.bandwidth, unit: ' Mbps' }
+		{ key: 'scaling.cap_tier_devices', current: tot.devices, max: lim.devices, text: (v) => formatNumber(v) },
+		{
+			key: 'scaling.cap_tier_sessions',
+			current: tot.sessions,
+			max: lim.sessions,
+			text: (v) => formatNumber(v)
+		},
+		{
+			key: 'scaling.cap_tier_bandwidth',
+			current: tot.bandwidth,
+			max: lim.bandwidth,
+			text: (v) => formatBitRate(v * 1_000_000)
+		}
 	];
 }
 

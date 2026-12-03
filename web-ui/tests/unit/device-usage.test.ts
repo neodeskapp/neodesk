@@ -40,8 +40,8 @@ describe('current load', () => {
 			cpu: 12.5,
 			memory: 29.2,
 			disk: 22.7,
-			netRx: 2048,
-			netTx: 512,
+			netRx: 16384,
+			netTx: 4096,
 			cpuUnmeasured: false
 		});
 	});
@@ -96,12 +96,19 @@ describe('usage history', () => {
 			}
 		]);
 		expect(samples).toEqual([
-			{ t: Date.parse('2026-11-24T22:00:00Z'), cpu: 37.5, memory: 41.25, disk: 22.5, netRx: 1100, netTx: 30 },
+			{
+				t: Date.parse('2026-11-24T22:00:00Z'),
+				cpu: 37.5,
+				memory: 41.25,
+				disk: 22.5,
+				netRx: 8800,
+				netTx: 240
+			},
 			{ t: Date.parse('2026-11-24T22:01:30Z'), cpu: null, memory: 30, disk: 22.5, netRx: null, netTx: null }
 		]);
 		const chart = usageChart(samples);
-		expect(chart.netRx).toEqual([1100, null]);
-		expect(chart.netTx).toEqual([30, null]);
+		expect(chart.netRx).toEqual([8800, null]);
+		expect(chart.netTx).toEqual([240, null]);
 		expect(chart.hasNetwork).toBe(true);
 	});
 

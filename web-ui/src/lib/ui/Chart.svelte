@@ -60,6 +60,9 @@
 		percent: (v: number) => formatPercent(v)
 	};
 
+	/** An SVG coordinate to a tenth of a pixel (a machine value, no locale) */
+	const px = (n: number) => String(Math.round(n * 10) / 10);
+
 	const has = (v: number | null | undefined): v is number =>
 		v !== null && v !== undefined && !Number.isNaN(v);
 	const fmt = (v: number | null | undefined): string => {
@@ -184,7 +187,7 @@
 					pen = false;
 					return;
 				}
-				d += (pen ? ' L' : ' M') + xAt(i).toFixed(1) + ',' + yAt(v).toFixed(1);
+				d += (pen ? ' L' : ' M') + px(xAt(i)) + ',' + px(yAt(v));
 				pen = true;
 			});
 			let area = '';
@@ -302,7 +305,7 @@
 				<text class="chart-tick" x={geom.x0 - 6} y={tick.y + 4} text-anchor="end">{tick.text}</text>
 			{/each}
 			{#each xTicks as tick (tick.i)}
-				<text class="chart-tick" x={tick.x.toFixed(1)} y={H - 8} text-anchor="middle">{tick.text}</text>
+				<text class="chart-tick" x={px(tick.x)} y={H - 8} text-anchor="middle">{tick.text}</text>
 			{/each}
 
 			{#if kind === 'columns'}
@@ -319,7 +322,7 @@
 						{#if line.area}<path class="chart-area" d={line.area} />{/if}
 						<path class="chart-line" d={line.d} />
 						{#each line.points as p (p.i)}
-							<circle class="chart-point" r="3" cx={p.cx.toFixed(1)} cy={p.cy.toFixed(1)} />
+							<circle class="chart-point" r="3" cx={px(p.cx)} cy={px(p.cy)} />
 						{/each}
 					</g>
 				{/each}

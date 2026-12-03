@@ -7,6 +7,7 @@
   after 8 seconds.
 -->
 <script lang="ts">
+	import { formatPercent } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
@@ -114,7 +115,7 @@
 			<p class="meta">
 				<span>{t('updates.progress_step', { current: run.step, total: PHASES.length })}</span>
 				<span class="detail" role="status">{run.detail}</span>
-				<span>{run.percent} %</span>
+				<span>{formatPercent(run.percent)}</span>
 			</p>
 		</div>
 

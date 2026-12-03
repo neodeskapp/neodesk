@@ -7,6 +7,7 @@
   echo already.
 -->
 <script lang="ts">
+	import { formatClock } from '#lib/i18n/format.ts';
 	import { onMount } from 'svelte';
 	import type { Terminal as XTerm } from '@xterm/xterm';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
@@ -14,7 +15,6 @@
 	import Select from '#lib/ui/Select.svelte';
 	import { refusalText } from '#lib/api/recordings.ts';
 	import { parseCast, type Cast } from '#lib/remote/recording/terminal.ts';
-	import { clock } from './words.ts';
 
 	let { src, label }: { src: string; label: string } = $props();
 
@@ -193,10 +193,10 @@
 			value={at}
 			disabled={!cast}
 			aria-label={tf('recordings.position', 'Position')}
-			aria-valuetext={clock(at * 1000)}
+			aria-valuetext={formatClock(at)}
 			oninput={(e) => seek(Number((e.currentTarget as HTMLInputElement).value))}
 		/>
-		<span class="cast-time mono">{clock(at * 1000)} / {clock((cast?.duration ?? 0) * 1000)}</span>
+		<span class="cast-time mono">{formatClock(at)} / {formatClock(cast?.duration ?? 0)}</span>
 		<Select
 			small
 			width="short"

@@ -60,7 +60,7 @@
 	import { bounds, zoomTo, type View } from '#lib/canvas/geometry.ts';
 	import { History } from '#lib/canvas/history.svelte.ts';
 	import NodeCanvas, { type PortRef } from '#lib/canvas/NodeCanvas.svelte';
-	import { formatNumber, formatPercent } from '#lib/i18n/format.ts';
+	import { formatNumber, formatPercent, formatTime } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
@@ -174,10 +174,8 @@
 	let logOpen = $state(readPref('nd.studio.log') === '1');
 	let logBody = $state<HTMLElement | null>(null);
 
-	function clock(): string {
-		const d = new Date();
-		return [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join(':');
-	}
+	/** The time of a log line, with seconds, on the reader's clock */
+	const clock = (): string => formatTime(Date.now(), { seconds: true });
 
 	function log(text: string, level: Level = 'info') {
 		lines = [...lines, { id: ++lineId, time: clock(), level, text }];

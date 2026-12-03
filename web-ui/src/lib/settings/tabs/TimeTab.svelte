@@ -23,7 +23,7 @@
 	import { ApiError } from '#lib/api/client.ts';
 	import { getSettingSources, type SettingSources } from '#lib/api/settings.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
-	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { onRestartCanceled, showRestartPrompt } from '#lib/settings/restart.svelte.ts';
 	import {
@@ -274,7 +274,7 @@
 	});
 
 	const zone = $derived(chosenZone(v.custom, v.zone));
-	const now = $derived(zoneNow(zone, i18n.locale, new Date(minuteNow())));
+	const now = $derived(zoneNow(zone, new Date(minuteNow())));
 	const zoneOptions = $derived.by(() => {
 		const at = new Date(minuteNow());
 		return zones.map((z) => ({ value: z, label: zoneLabel(z, at) }));

@@ -13,8 +13,18 @@ import type {
 	WindowBody,
 	WindowState
 } from '#lib/api/maintenance.ts';
-import { formatDateTime, formatDuration, formatTime } from '#lib/i18n/format.ts';
-import { i18n, pluralKey } from '#lib/i18n/i18n.svelte.ts';
+import {
+	formatDateTime,
+	formatDuration,
+	formatList,
+	formatTime,
+	formatWeekday,
+	knownZone as zoneKnown,
+	readerTimeZone,
+	wallClockInstant,
+	wallClockText
+} from '#lib/i18n/format.ts';
+import { pluralKey } from '#lib/i18n/i18n.svelte.ts';
 import type { Tone } from '#lib/util/display.ts';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
@@ -91,23 +101,11 @@ export function lengthText(minutes: number): string {
 	return formatDuration(minutes * 60);
 }
 
-/** A weekday's short name in the console language */
-export function dayName(day: string, locale = i18n.locale): string {
+/** A weekday's short name in the reader's Formats ("Mon") */
+export function dayName(day: string): string {
 	const i = DAYS.indexOf(day as (typeof DAYS)[number]);
-	if (i < 0) return day;
-	// 1 January 2024 was a Monday
-	return new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(
-		Date.UTC(2024, 0, 1 + i)
-	);
-}
-
-/** The browser's time zone, the one the list shows times in */
-export function browserZone(): string {
-	try {
-		return Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
-	} catch {
-		return '';
-	}
+	// DAYS start on Monday, formatWeekday on Sunday
+	return i < 0 ? day : formatWeekday((i + 1) % 7, { short: true });
 }
 
 /**
@@ -120,15 +118,15 @@ export function scheduleText(
 	w: Pick<MaintenanceWindow, 'schedule' | 'days' | 'start_time' | 'duration_minutes' | 'cron'> &
 		Partial<Pick<MaintenanceWindow, 'zone'>>,
 	t: T,
-	locale = i18n.locale,
-	viewerZone = browserZone()
+	viewerZone = readerTimeZone()
 ): string {
-	const inZone = (text: string) =>
-		w.zone && viewerZone && w.zone !== viewerZone ? `${text} (${w.zone})` : text;
+	const other = !!w.zone && !!viewerZone && w.zone !== viewerZone;
+	const inZone = (text: string) => (other ? `${text} ${w.zone}` : text);
 	if (w.schedule === 'weekly')
 		return t('maintenance.schedule_weekly', {
-			days: (w.days ?? []).map((d) => dayName(d, locale)).join(', '),
-			time: inZone(w.start_time),
+			days: formatList((w.days ?? []).map((d) => dayName(d))),
+			// A wall clock in the window's zone, on the reader's clock, named when it isn't theirs
+			time: formatTime(w.start_time, other ? { timeZone: w.zone } : {}),
 			length: lengthText(w.duration_minutes)
 		});
 	if (w.schedule === 'cron')
@@ -183,66 +181,23 @@ export function canExtend(
 
 /* ── Time zones ── */
 
-const zoneFormats = new Map<string, Intl.DateTimeFormat>();
-
-function partsIn(ms: number, zone: string): number[] {
-	let fmt = zoneFormats.get(zone);
-	if (!fmt) {
-		fmt = new Intl.DateTimeFormat('en-US', {
-			timeZone: zone || undefined,
-			hourCycle: 'h23',
-			year: 'numeric',
-			month: 'numeric',
-			day: 'numeric',
-			hour: 'numeric',
-			minute: 'numeric',
-			second: 'numeric'
-		});
-		zoneFormats.set(zone, fmt);
-	}
-	const get = (type: string) => Number(fmt.formatToParts(ms).find((p) => p.type === type)?.value ?? 0);
-	return [get('year'), get('month'), get('day'), get('hour'), get('minute'), get('second')];
-}
-
-/** How far the zone's wall clock is ahead of UTC at ms */
-function offsetAt(ms: number, zone: string): number {
-	const [y, mo, d, h, mi, s] = partsIn(ms, zone) as [number, number, number, number, number, number];
-	return Date.UTC(y, mo - 1, d, h, mi, s) - Math.floor(ms / 1000) * 1000;
-}
-
-/** A time zone name the browser knows; '' (the browser's own) counts as known */
+/** A time zone name the browser knows; '' (the reader's own) counts as known */
 export function knownZone(zone: string): boolean {
-	if (!zone) return true;
-	try {
-		new Intl.DateTimeFormat('en-US', { timeZone: zone });
-		return true;
-	} catch {
-		return false;
-	}
+	return !zone || zoneKnown(zone);
 }
 
 /**
  * A date and time as a datetime-local field writes it ("2026-12-01T22:00")
- * read as wall-clock time in the zone ('' for the browser's); null when
- * the text is no such time. A time the clocks skip reads as the hour after.
+ * read as wall-clock time in the zone ('' for the reader's); null when
+ * the text is no such time.
  */
 export function zonedMs(local: string, zone: string): number | null {
-	const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(local.trim());
-	if (!m || !knownZone(zone)) return null;
-	const [y, mo, d, h, mi] = m.slice(1).map(Number) as [number, number, number, number, number];
-	const wall = Date.UTC(y, mo - 1, d, h, mi);
-	if (Number.isNaN(wall)) return null;
-	let ms = wall - offsetAt(wall, zone);
-	ms = wall - offsetAt(ms, zone);
-	return ms;
+	return wallClockInstant(local, zone);
 }
 
 /** ms as the zone's wall clock, the way a datetime-local field takes it */
 export function zonedLocal(ms: number, zone: string): string {
-	if (!knownZone(zone)) zone = '';
-	const [y, mo, d, h, mi] = partsIn(ms, zone);
-	const two = (n: number | undefined) => String(n ?? 0).padStart(2, '0');
-	return `${String(y).padStart(4, '0')}-${two(mo)}-${two(d)}T${two(h)}:${two(mi)}`;
+	return wallClockText(ms, zone);
 }
 
 /* ── The window sheet ── */

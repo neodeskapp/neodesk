@@ -38,8 +38,8 @@
 		type RttPoints
 	} from '#lib/devices-area/network.ts';
 	import { joinSentences } from '#lib/devices-area/sentences.ts';
-	import { parseDate } from '#lib/i18n/format.ts';
-	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
+	import { formatAxisTime, formatDateTime, formatMilliseconds, parseDate } from '#lib/i18n/format.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { reloadWhileShown } from '#lib/state/live.ts';
 	import { can } from '#lib/state/session.svelte.ts';
@@ -306,14 +306,8 @@
 	}
 
 	const rttTarget = $derived(targets.find((x) => x.id === rttId) ?? null);
-	const timeLabel = (d: Date, withDay: boolean) =>
-		new Intl.DateTimeFormat(
-			i18n.locale,
-			withDay
-				? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }
-				: { hour: '2-digit', minute: '2-digit' }
-		).format(d);
-	const rttSince = $derived(rtt?.dates[0] ? timeLabel(rtt.dates[0], true) : '');
+	const timeLabel = (d: Date, withDay: boolean) => formatAxisTime(d, { acrossDays: withDay });
+	const rttSince = $derived(rtt?.dates[0] ? formatDateTime(rtt.dates[0]) : '');
 
 	const toolsNote = $derived(t('network.tools_note'));
 	const [noteBefore = '', noteAfter = ''] = $derived(toolsNote.split('{link}'));
@@ -332,13 +326,11 @@
 {#snippet statusCell(x: Target)}<Status
 		tone={STATE_TONE[targetState(x)]}
 		label={t(STATE_KEY[targetState(x)])}
-	/>{#if latency(x) !== null}<span class="cell-sub latency-sub"
-			>{t('network.ms', { value: latency(x) ?? 0 })}</span
+	/>{#if latency(x) !== null}<span class="cell-sub latency-sub">{formatMilliseconds(latency(x) ?? 0)}</span
 		>{/if}{/snippet}
 
-{#snippet latencyCell(x: Target)}{#if latency(x) !== null}{t('network.ms', {
-			value: latency(x) ?? 0
-		})}{:else}<Empty />{/if}{/snippet}
+{#snippet latencyCell(x: Target)}{#if latency(x) !== null}{formatMilliseconds(latency(x) ?? 0)}{:else}<Empty
+		/>{/if}{/snippet}
 
 {#snippet lastCell(x: Target)}<Time value={x.last_check_at} />{/snippet}
 
@@ -503,7 +495,7 @@
 							})}
 							labels={rtt.dates.map((d) => timeLabel(d, rtt?.withDay ?? false))}
 							series={[{ name: t('network.col_response'), values: rtt.values }]}
-							format={(n: number) => t('network.ms', { value: Math.round(n) })}
+							format={(n: number) => formatMilliseconds(n)}
 							xHeading={t('network.history_time')}
 						/>
 					{/if}

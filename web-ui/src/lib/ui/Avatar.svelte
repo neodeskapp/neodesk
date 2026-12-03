@@ -54,7 +54,7 @@
 		const version = id ? avatarDirectory.versions.get(id) : undefined;
 		return id && version ? avatarUrl({ id, avatar_version: version }) : '';
 	});
-	const letters = $derived(initials(name, i18n.locale));
+	const letters = $derived(initials(name, i18n.lang));
 	const color = $derived(avatarColor(name));
 	/** The picture URL that failed to load; a new URL gets a new try */
 	let failed = $state('');

@@ -8,6 +8,7 @@
   Who: server.config (the page route and every API call).
 -->
 <script lang="ts">
+	import { formatPercent } from '#lib/i18n/format.ts';
 	import { untrack } from 'svelte';
 	import { getCompliance, listRcDevices, type Compliance, type RcDevice } from '#lib/api/resourceControl.ts';
 	import { t, pluralKey } from '#lib/i18n/i18n.svelte.ts';
@@ -102,7 +103,9 @@
 		(view?.rows ?? []).map((r) => ({
 			label: t(`resource_control.cat_${r.key}`),
 			value:
-				r.pct !== null ? `${r.pct} %` : t('resource_control.of_devices', { n: r.enforced, total: r.total })
+				r.pct !== null
+					? formatPercent(r.pct)
+					: t('resource_control.of_devices', { n: r.enforced, total: r.total })
 		}))
 	);
 

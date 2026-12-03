@@ -20,7 +20,7 @@
 		saveConfigFile,
 		type ConfigFile
 	} from '#lib/api/settings-system.ts';
-	import { formatBytes } from '#lib/i18n/format.ts';
+	import { formatBytes, formatNumber } from '#lib/i18n/format.ts';
 	import { has, t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { onRestartCanceled, showRestartPrompt } from '#lib/settings/restart.svelte.ts';
 	import {
@@ -267,7 +267,9 @@
 						{#if groups.unavailable.length}
 							<div class="missing">
 								<Disclosure
-									title={t('settings.advanced_tab.missing_title', { n: groups.unavailable.length })}
+									title={t('settings.advanced_tab.missing_title', {
+										n: formatNumber(groups.unavailable.length)
+									})}
 									level={4}
 								>
 									<p class="hint">{t('settings.advanced_tab.missing_note')}</p>

@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { describe, expect, test } from 'vitest';
+import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
 import { ActivitySummary, TopApp } from '../../../src/lib/api/activity.ts';
 import { SavedReportFull, Trends } from '../../../src/lib/api/reports.ts';
 import {
@@ -424,5 +425,20 @@ describe('trends', () => {
 		expect(h.resolved[8]).toBe(1);
 		expect(h.stillOpen).toBe(1);
 		expect(v.parse(Trends, { sessions: null, help: null }).devicesTotal).toBe(0);
+	});
+});
+
+describe('counts in sentences', () => {
+	test("the audit note writes its counts in the reader's number format", () => {
+		setFormatPrefs({ formats: 'de-DE' });
+		const recent = Array.from({ length: 3 }, (_, i) => ({ id: i, action: 'login' }));
+		const blocks = reportBlocks('security', { recent_audit: recent, audit_log_count: 12345 }, t, '');
+		const section = blocks.find(
+			(b): b is Extract<Block, { kind: 'section' }> =>
+				b.kind === 'section' && JSON.stringify(b).includes('latest')
+		);
+		const note = section?.blocks.find((b): b is Extract<Block, { kind: 'note' }> => b.kind === 'note');
+		expect(note?.text).toBe('The latest 3 of 12.345 entries.');
+		setFormatPrefs({ formats: 'auto' });
 	});
 });

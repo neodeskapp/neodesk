@@ -15,7 +15,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { formatTime } from '#lib/i18n/format.ts';
+	import { formatNumber, formatTime } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -40,7 +40,7 @@
 			: tf(
 					'auth.session_idle_warning_body',
 					'You will be signed out due to inactivity in {{seconds}} seconds.'
-				).replace('{{seconds}}', String(left))
+				).replace('{{seconds}}', formatNumber(left))
 	);
 	const endBody = $derived(
 		guard.ending === null

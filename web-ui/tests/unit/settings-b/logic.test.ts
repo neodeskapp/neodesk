@@ -39,9 +39,10 @@ import {
 	skewValid,
 	zoneChoices,
 	zoneLabel,
-	zoneNow,
-	zoneOffset
+	zoneNow
 } from '../../../src/lib/settings-b/time.ts';
+import { zoneOffset } from '../../../src/lib/i18n/format.ts';
+import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
 import {
 	awaitRestart,
 	buildTools,
@@ -78,12 +79,13 @@ describe('time zones', () => {
 	});
 
 	test('choices: known zones, the server list and the saved zone, plain names first, unknown names left out', () => {
-		const list = zoneChoices(
-			'Europe/Warsaw',
-			['Bad/Zone', 'America/New_York'],
-			['Europe/Berlin', 'Asia/Tokyo']
-		);
-		expect(list).toEqual(['UTC', 'America/New_York', 'Asia/Tokyo', 'Europe/Berlin', 'Europe/Warsaw']);
+		const list = zoneChoices('Europe/Warsaw', ['Bad/Zone', 'America/New_York']);
+		expect(list[0]).toBe('UTC');
+		expect(list).toContain('Europe/Warsaw');
+		expect(list).toContain('America/New_York');
+		expect(list).not.toContain('Bad/Zone');
+		const regional = list.filter((z) => z.includes('/'));
+		expect(regional).toEqual([...regional].sort());
 	});
 
 	test('label with the offset, underscores as spaces', () => {
@@ -99,18 +101,20 @@ describe('time zones', () => {
 	test('billing period is the calendar month in that zone', () => {
 		// 23:30 UTC on 31 Dec is already January in Tokyo
 		const now = new Date('2026-12-31T23:30:00Z');
-		const tokyo = zoneNow('Asia/Tokyo', 'en-GB', now);
+		setFormatPrefs({ formats: 'en-GB' });
+		const tokyo = zoneNow('Asia/Tokyo', now);
+		expect(tokyo?.time).toBe('1 Jan 2027, 08:30');
 		expect(tokyo?.start).toBe('1 January 2027');
 		expect(tokyo?.end).toBe('31 January 2027');
 		expect(tokyo?.next).toBe('1 February 2027');
-		const utc = zoneNow('UTC', 'en-GB', now);
+		const utc = zoneNow('UTC', now);
 		expect(utc?.start).toBe('1 December 2026');
 		expect(utc?.next).toBe('1 January 2027');
-		expect(zoneNow('Nowhere/Here', 'en', now)).toBeNull();
+		expect(zoneNow('Nowhere/Here', now)).toBeNull();
 	});
 
 	test('February has its last day', () => {
-		const feb = zoneNow('UTC', 'en-GB', new Date('2028-02-10T00:00:00Z'));
+		const feb = zoneNow('UTC', new Date('2028-02-10T00:00:00Z'));
 		expect(feb?.end).toBe('29 February 2028');
 	});
 
