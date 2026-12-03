@@ -164,6 +164,14 @@ export function providerOf(user: Pick<ConsoleUser, 'auth_provider'>): string {
 }
 
 /**
+ * The string key of an account's sign-in tag on the Users page. An account
+ * SCIM made signs in through single sign-on, so it has the SSO tag.
+ */
+export function providerLabelKey(provider: string): string {
+	return `users.provider_${provider === 'scim' ? 'oidc' : provider}`;
+}
+
+/**
  * What Delete says it does: a directory or single sign-on account comes
  * back at its next sign-in while Auto-create users is on, so its text says
  * so and offers Disable instead
