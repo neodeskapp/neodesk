@@ -9,7 +9,7 @@ run:
 
 ```sh
 ND_URL=https://desk.fernhill-it.de ND_RESOLVE=desk.fernhill-it.de:443=127.0.0.1:25443 \
-  ND_ADMIN_PASSWORD_FILE=<file> node docs/assets/readme/src/make.mjs
+  ND_ADMIN_PASSWORD_FILE=<file> node docs/assets/readme/src/make.ts
 ```
 
 `ND_RESOLVE` points the browser's name lookup at the proxy and accepts its

@@ -1,9 +1,9 @@
 // Retakes the README's pictures in docs/assets/readme/ from a running console.
 //
 //   ND_URL=https://desk.fernhill-it.de ND_RESOLVE=desk.fernhill-it.de:443=127.0.0.1:25443 \
-//     ND_ADMIN_PASSWORD_FILE=<file> node docs/assets/readme/src/make.mjs
-//   node docs/assets/readme/src/make.mjs --no-shots      rebuild from the last raw screenshots
-//   node docs/assets/readme/src/make.mjs hero console     only these pictures
+//     ND_ADMIN_PASSWORD_FILE=<file> node docs/assets/readme/src/make.ts
+//   node docs/assets/readme/src/make.ts --no-shots      rebuild from the last raw screenshots
+//   node docs/assets/readme/src/make.ts hero console     only these pictures
 //
 // The console should hold demo data with made-up names (neodesk-server's
 // devseed demo, renamed to the sample company Fernhill IT as the website's
@@ -34,12 +34,21 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || path.join(repo, 'w
 const args = process.argv.slice(2);
 const takeShots = !args.includes('--no-shots');
 const only = args.filter((a) => !a.startsWith('--'));
-const url = (p) => pathToFileURL(p).href;
-const raw = (name, theme) => url(path.join(rawDir, `${name}-${theme}.png`));
+const url = (p: string) => pathToFileURL(p).href;
+const raw = (name: string, theme: string) => url(path.join(rawDir, `${name}-${theme}.png`));
 const fonts = path.join(repo, 'web-ui/static/fonts');
 
 // The console pages: path, and what to do before the picture
-const PAGES = {
+interface Page {
+	path: string;
+	wait: number;
+	waitFor?: string;
+	click?: string;
+	sortById?: boolean;
+	signedIn?: boolean;
+	api?: [string, string][];
+}
+const PAGES: Record<string, Page> = {
 	overview: { path: '/', api: [['POST', '/api/setup-guide/hide']], waitFor: 'h2:text-is("Client setup")', wait: 3000 },
 	devices: { path: '/devices', waitFor: 'tbody tr', sortById: true, wait: 1500 },
 	device: { path: '/devices', waitFor: 'tbody tr', sortById: true, click: 'tbody tr >> nth=0', wait: 1500 },
@@ -48,7 +57,7 @@ const PAGES = {
 	login: { path: '/login', signedIn: false, waitFor: 'input[type=password]', wait: 800 }
 };
 
-async function shoot(browser) {
+async function shoot(browser: any) {
 	const BASE = (process.env.ND_URL || 'http://127.0.0.1:25080').replace(/\/$/, '');
 	const pwFile = process.env.ND_ADMIN_PASSWORD_FILE;
 	const password = pwFile ? fs.readFileSync(pwFile, 'utf8').trim() : process.env.ND_ADMIN_PASSWORD || '';
@@ -63,7 +72,7 @@ async function shoot(browser) {
 		await login.locator('#username').fill(process.env.ND_ADMIN_USER || 'admin');
 		await login.locator('input[type=password]').first().fill(password);
 		await login.locator('button[type=submit]').first().click();
-		await login.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 15000 });
+		await login.waitForURL((u: URL) => !u.pathname.startsWith('/login'), { timeout: 15000 });
 		await login.close();
 		for (const [name, p] of Object.entries(PAGES)) {
 			const context = p.signedIn === false ? anonymous : signedIn;
@@ -71,7 +80,7 @@ async function shoot(browser) {
 			if (p.api) {
 				// From a page, so the requests take the browser's host resolver rules
 				await page.goto(BASE + '/api/auth/login-page');
-				await page.evaluate(async (calls) => {
+				await page.evaluate(async (calls: [string, string][]) => {
 					const { csrfToken } = await (await fetch('/api/auth/login-page')).json();
 					for (const [method, to] of calls) await fetch(to, { method, headers: { 'X-CSRF-Token': csrfToken, 'Content-Type': 'application/json' }, body: '{}' });
 				}, p.api);
@@ -94,13 +103,14 @@ async function shoot(browser) {
 	}
 }
 
-const THEMES = {
+type Theme = Record<string, string>;
+const THEMES: Record<string, Theme> = {
 	dark: { bg: '#141616', text: '#e4e7e7', muted: '#a3abad', rule: '#2c3131', sq: '#58a6ff', ci: '#a3e635', ov: '#3fd0c4', blue: '#58a6ff', lime: '#a3e635', teal: '#3fd0c4', term: '#0b0c0c' },
 	light: { bg: '#ffffff', text: '#1b1e1f', muted: '#566064', rule: '#dde1e2', sq: '#1f6feb', ci: '#4d8f06', ov: '#0f9e96', blue: '#1f6feb', lime: '#3d7a06', teal: '#0b7a74', term: '#1b1e1f' }
 };
 
 // The logo's two shapes, placed freely: square (x, y, size), circle (cx, cy, r), in px
-function shapes(id, sq, ci) {
+function shapes(id: string, sq: number[], ci: number[]) {
 	const rect = `x="${sq[0]}" y="${sq[1]}" width="${sq[2]}" height="${sq[2]}" rx="${sq[2] * 0.3125}"`;
 	const circle = `cx="${ci[0]}" cy="${ci[1]}" r="${ci[2]}"`;
 	return `<svg class="shapes" width="100%" height="100%"><defs><clipPath id="${id}"><circle ${circle}/></clipPath></defs>
@@ -108,12 +118,12 @@ function shapes(id, sq, ci) {
 }
 
 // A window onto a 1440 x 900 screenshot: shows the region (sx, sy, sw, sh) at the given width
-function crop(img, sx, sy, sw, sh, width, style) {
+function crop(img: string, sx: number, sy: number, sw: number, sh: number, width: number, style: string) {
 	const k = width / sw;
 	return `<div class="shot" style="width:${width}px;height:${sh * k}px;${style}"><img src="${img}" style="width:${1440 * k}px;margin:${-sy * k}px 0 0 ${-sx * k}px"></div>`;
 }
 
-function page(t, w, h, body) {
+function page(t: Theme, w: number, h: number, body: string) {
 	return `<!doctype html><meta charset="utf-8"><style>
 @font-face { font-family: "Funnel Display"; src: url("${url(path.join(src, 'FunnelDisplay-Bold.ttf'))}"); font-weight: 700; }
 @font-face { font-family: "IBM Plex Sans"; src: url("${url(path.join(fonts, 'IBMPlexSans-latin.woff2'))}"); font-weight: 100 700; }
@@ -136,7 +146,7 @@ p { position: absolute; left: 72px; font-size: 21px; line-height: 1.45; color: $
 }
 
 // The Docker commands of the README's Install section
-const GRAPHICS = {
+const GRAPHICS: Record<string, (t: Theme, theme: string) => string> = {
 	hero: (t, theme) => page(t, 1280, 600,
 		shapes('h', [560, 196, 430], [968, 208, 196]) +
 		crop(raw('devices', theme), 0, 0, 1440, 900, 900, 'left:650px;top:236px') +
@@ -174,7 +184,7 @@ const SHOTS = ['overview', 'devices', 'device', 'registrations', 'settings-auth'
 const rules = (process.env.ND_RESOLVE || '')
 	.split(',')
 	.filter(Boolean)
-	.map((r) => `MAP ${r.replace('=', ' ')}`)
+	.map((r: string) => `MAP ${r.replace('=', ' ')}`)
 	.join(', ');
 const browser = await chromium.launch(rules ? { args: [`--host-resolver-rules=${rules}`] } : {});
 try {
@@ -184,7 +194,7 @@ try {
 		for (const [name, build] of Object.entries(GRAPHICS)) {
 			if (only.length && !only.includes(name)) continue;
 			const html = build(t, theme);
-			const [, w, h] = html.match(/html, body \{ width: (\d+)px; height: (\d+)px/);
+			const [, w, h] = html.match(/html, body \{ width: (\d+)px; height: (\d+)px/)!;
 			const p = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 2 });
 			const file = path.join(src, `.tmp-${name}.html`);
 			fs.writeFileSync(file, html);
