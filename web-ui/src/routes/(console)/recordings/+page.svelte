@@ -29,12 +29,11 @@
 		type Recording,
 		type Usage
 	} from '#lib/api/recordings.ts';
-	import { formatBytes } from '#lib/i18n/format.ts';
+	import { formatBytes, formatClock, formatDateTime } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import CastPlayer from '#lib/recordings/CastPlayer.svelte';
 	import {
-		clock,
 		holdLine,
 		isText,
 		kindLabel,
@@ -193,7 +192,7 @@
 			message: tf(
 				'recordings.release_message',
 				'The recording of {device} from {when} goes back to its retention and can be deleted again.',
-				{ device: r.device_name || r.device_id, when: new Date(r.started_at).toLocaleString() }
+				{ device: r.device_name || r.device_id, when: formatDateTime(r.started_at) }
 			),
 			confirmLabel: tf('recordings.release', 'Lift hold')
 		});
@@ -217,7 +216,7 @@
 			message: tf(
 				'recordings.delete_message',
 				'The recording of {device} from {when} is deleted on the server. This cannot be undone.',
-				{ device: r.device_name || r.device_id, when: new Date(r.started_at).toLocaleString() }
+				{ device: r.device_name || r.device_id, when: formatDateTime(r.started_at) }
 			),
 			confirmLabel: tf('recordings.delete', 'Delete'),
 			danger: true
@@ -265,7 +264,7 @@
 		value={new Date(r.started_at).toISOString()}
 		relative={false}
 	/>{/snippet}
-{#snippet lengthCell(r: Recording)}<span class="mono">{clock(r.duration_ms)}</span>{/snippet}
+{#snippet lengthCell(r: Recording)}<span class="mono">{formatClock(r.duration_ms / 1000)}</span>{/snippet}
 {#snippet kindCell(r: Recording)}{kindLabel(r.kind)}{/snippet}
 {#snippet sizeCell(r: Recording)}{formatBytes(r.size_bytes)}{/snippet}
 {#snippet stateCell(r: Recording)}{stateLabel(r.state)}{/snippet}
@@ -380,7 +379,7 @@
 		<Sheet
 			wide
 			title={tf('recordings.sheet_title', 'Recording of {device}', { device: name(r) })}
-			subtitle={new Date(r.started_at).toLocaleString()}
+			subtitle={formatDateTime(r.started_at)}
 			onclose={() => (open = null)}
 		>
 			<div class="player">
@@ -415,7 +414,7 @@
 				<dt>{tf('recordings.col_kind', 'Kind')}</dt>
 				<dd>{kindLabel(r.kind)}</dd>
 				<dt>{tf('recordings.col_length', 'Length')}</dt>
-				<dd class="mono">{clock(r.duration_ms)}</dd>
+				<dd class="mono">{formatClock(r.duration_ms / 1000)}</dd>
 				<dt>{tf('recordings.col_size', 'Size')}</dt>
 				<dd>{formatBytes(r.size_bytes)}</dd>
 				<dt>{tf('recordings.col_state', 'State')}</dt>
@@ -425,7 +424,7 @@
 					{#if r.held}
 						<span
 							>{tf('recordings.held_since', 'Since {when}, by {name}', {
-								when: r.held_at ? new Date(r.held_at).toLocaleString() : '-',
+								when: formatDateTime(r.held_at),
 								name: r.hold_by || '-'
 							})}</span
 						>

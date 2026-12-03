@@ -1,21 +1,12 @@
 /**
- * The recordings in words, without a DOM: the length as a clock, the kind
+ * The recordings in words, without a DOM: the kind
  * of session, the state, the modes and scopes of the rules, and the
  * filters of the list as the query the server reads.
  */
 
+import { formatDateTime } from '#lib/i18n/format.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 import type { ListQuery, Recording } from '#lib/api/recordings.ts';
-
-/** 61500 → "1:01", 3723000 → "1:02:03" */
-export function clock(ms: number): string {
-	const total = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
-	const h = Math.floor(total / 3600);
-	const m = Math.floor((total % 3600) / 60);
-	const s = total % 60;
-	const ss = String(s).padStart(2, '0');
-	return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
-}
 
 export function kindLabel(kind: string): string {
 	switch (kind) {
@@ -122,7 +113,7 @@ export function listQuery(f: Filters, page: number, pageSize: number): ListQuery
 export function holdLine(r: Pick<Recording, 'held' | 'held_at' | 'hold_by' | 'hold_reason'>): string {
 	if (!r.held) return '';
 	return tf('recordings.held_line', 'Held since {when} by {name}: {reason}', {
-		when: r.held_at ? new Date(r.held_at).toLocaleString() : '-',
+		when: formatDateTime(r.held_at, { empty: '-' }),
 		name: r.hold_by || '-',
 		reason: r.hold_reason
 	});
