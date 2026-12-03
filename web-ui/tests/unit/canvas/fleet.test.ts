@@ -1,6 +1,7 @@
 import * as v from 'valibot';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ApiError } from '../../../src/lib/api/client.ts';
+import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
 import {
 	ComplianceRow,
 	fleetAvailability,
@@ -312,14 +313,19 @@ describe('fleet API', () => {
 		await expect(fleetAvailability()).rejects.toBeInstanceOf(ApiError);
 	});
 
-	test('a "once" time goes to the server as a moment and comes back as local time', () => {
-		const local = '2026-11-27T14:30';
-		const sent = onceToServer(local);
-		expect(sent).toBe(new Date(local).toISOString());
-		expect(onceToInput(sent)).toBe(local);
-		expect(onceToServer('soon')).toBe('soon');
-		expect(onceToInput('')).toBe('');
-		expect(onceToInput('soon')).toBe('');
+	test('a "once" time goes to the server as a moment and comes back on the reader\'s clock', () => {
+		setFormatPrefs({ timeZone: 'Asia/Tokyo' });
+		try {
+			const local = '2026-11-27T14:30';
+			const sent = onceToServer(local);
+			expect(sent).toBe('2026-11-27T05:30:00.000Z');
+			expect(onceToInput(sent)).toBe(local);
+			expect(onceToServer('soon')).toBe('soon');
+			expect(onceToInput('')).toBe('');
+			expect(onceToInput('soon')).toBe('');
+		} finally {
+			setFormatPrefs({ timeZone: '' });
+		}
 	});
 
 	test("a task's runs come with its output", async () => {

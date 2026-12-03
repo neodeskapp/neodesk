@@ -5,6 +5,7 @@
  */
 
 import type { ComplianceRow, Resource, Task } from '#lib/api/fleet.ts';
+import { parseDate, wallClockInstant, wallClockText } from '#lib/i18n/format.ts';
 
 export const FLEET_TABS = ['resources', 'tasks', 'builder', 'compliance'] as const;
 export type FleetTab = (typeof FLEET_TABS)[number];
@@ -154,18 +155,20 @@ export function taskProblem(body: {
 	return null;
 }
 
-/** A date and time field's local value ("2026-11-27T14:30") as the server gets it: that moment in UTC, or the text as it is when it is no time */
+/**
+ * A date and time field's value ("2026-11-27T14:30"), read on the reader's
+ * clock, as the server gets it: that moment in UTC, or the text as it is
+ * when it is no time
+ */
 export function onceToServer(local: string): string {
-	const d = new Date(local);
-	return local && !Number.isNaN(d.getTime()) ? d.toISOString() : local;
+	const at = wallClockInstant(local);
+	return at === null ? local : new Date(at).toISOString();
 }
 
-/** A stored time back in a date and time field: local, to the minute ('' when it is no time) */
+/** A stored time back in a date and time field, on the reader's clock, to the minute ('' when it is no time) */
 export function onceToInput(value: string): string {
-	const d = value ? new Date(value) : null;
-	if (!d || Number.isNaN(d.getTime())) return '';
-	const p = (n: number) => String(n).padStart(2, '0');
-	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+	const d = parseDate(value);
+	return d ? wallClockText(d.getTime()) : '';
 }
 
 /** Retries 0-3 and a time limit of 30-3600 s as the server gets them (empty or invalid: 0 and 300, as before) */
