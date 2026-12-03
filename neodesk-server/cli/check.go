@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -18,6 +19,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/envvar"
 )
 
 const checkUsage = "Usage: neodesk-server check [--api URL] [--panel URL] [--proxy URL] [--port HOST:PORT] [--timeout-ms MS] [--insecure]"
@@ -32,6 +34,11 @@ type checkOptions struct {
 	resolve func(ctx context.Context, host string) ([]string, error)
 	// now is the clock certificates are checked at.
 	now func() time.Time
+	// getenv reads the install's settings: the environment, then the
+	// console's env file (consoleEnv). Nil checks the stock addresses.
+	getenv func(string) string
+	// readFile reads the install's certificate. Nil means os.ReadFile.
+	readFile func(string) ([]byte, error)
 }
 
 // Check is "check", what scripts/installer-protocol-check.js did after an
@@ -44,26 +51,38 @@ type checkOptions struct {
 // otherwise. --api, --panel and --proxy are also taken as --api-url,
 // --panel-url and --proxy-url, the script's names.
 //
-// HTTPS is checked against the system's certificate authorities; the
-// script used Node's own list and NODE_EXTRA_CA_CERTS. --insecure checks
-// no certificate.
+// Without --api and --panel the addresses are the install's: the client
+// API port (API_PORT), the console's port (CONSOLE_PORT, else PORT, else
+// 3375; none when it is 0) and, when HTTPS is on with a certificate, the
+// HTTPS port (HTTPS_PORT, else 5443), all on 127.0.0.1, read from the
+// environment and the env file NEODESK_ENV_FILE names (else the console's
+// .env).
+//
+// HTTPS is checked against the system's certificate authorities and the
+// install's own certificate (SSL_CERT_PATH, SSL_CA_PATH), so a
+// self-signed certificate of the install passes; the script used Node's
+// own list and NODE_EXTRA_CA_CERTS. --insecure checks no certificate.
 func Check(args []string, env Env) int {
-	return check(args, env, checkOptions{now: time.Now})
+	return check(args, env, checkOptions{now: time.Now, getenv: consoleEnv(env.Getenv)})
 }
 
 type checkConfig struct {
-	urls      []string
-	ports     []portArg
-	timeout   time.Duration
-	insecure  bool
-	help      bool
-	hasAPI    bool
-	hasPanel  bool
-	hasProxy  bool
-	api       string
-	panel     string
-	proxy     string
-	timeoutMs float64
+	urls     []string
+	ports    []portArg
+	timeout  time.Duration
+	insecure bool
+	help     bool
+	hasAPI   bool
+	hasPanel bool
+	hasProxy bool
+	// apiGiven and panelGiven are set when --api or --panel was given:
+	// then the install's own addresses are not taken for it
+	apiGiven   bool
+	panelGiven bool
+	api        string
+	panel      string
+	proxy      string
+	timeoutMs  float64
 }
 
 // portArg is a --port value; given is false when the option was the last
@@ -90,9 +109,9 @@ func parseCheckArgs(args []string) (checkConfig, error) {
 		}
 		switch arg {
 		case "--api-url", "--api":
-			c.api, c.hasAPI = next, hasNext
+			c.api, c.hasAPI, c.apiGiven = next, hasNext, true
 		case "--panel-url", "--panel":
-			c.panel, c.hasPanel = next, hasNext
+			c.panel, c.hasPanel, c.panelGiven = next, hasNext, true
 		case "--proxy-url", "--proxy":
 			c.proxy, c.hasProxy = next, hasNext
 		case "--port":
@@ -129,6 +148,67 @@ func parseCheckArgs(args []string) (checkConfig, error) {
 	return c, nil
 }
 
+// useInstallAddresses puts the install's API and console addresses in
+// place of the stock ones that no flag named, and adds the install's
+// certificate to the authorities HTTPS is checked against.
+func useInstallAddresses(cfg *checkConfig, opts *checkOptions) {
+	getenv := opts.getenv
+	value := func(key string) string { return strings.TrimSpace(getenv(key)) }
+	var urls []string
+	if cfg.apiGiven {
+		if cfg.hasAPI && cfg.api != "" {
+			urls = append(urls, cfg.api)
+		}
+	} else if port := orElse(value("API_PORT"), "21121"); port != "0" {
+		urls = append(urls, "http://"+net.JoinHostPort("127.0.0.1", port)+"/api/health")
+	}
+	if cfg.panelGiven {
+		if cfg.hasPanel && cfg.panel != "" {
+			urls = append(urls, cfg.panel)
+		}
+	} else {
+		port := orElse(value("CONSOLE_PORT"), orElse(value("PORT"), "3375"))
+		if port != "0" {
+			urls = append(urls, "http://"+net.JoinHostPort("127.0.0.1", port)+"/health")
+			cert, key := value("SSL_CERT_PATH"), value("SSL_KEY_PATH")
+			if envvar.SwitchOr(value("HTTPS_ENABLED"), false) && cert != "" && key != "" {
+				https := orElse(value("HTTPS_PORT"), "5443")
+				urls = append(urls, "https://"+net.JoinHostPort("127.0.0.1", https)+"/health")
+				trustInstallCertificates(opts, cert, value("SSL_CA_PATH"))
+			}
+		}
+	}
+	if cfg.hasProxy && cfg.proxy != "" {
+		urls = append(urls, cfg.proxy)
+	}
+	cfg.urls = urls
+}
+
+// trustInstallCertificates adds the install's certificate and its CA
+// bundle to the authorities HTTPS is checked against (the system's when
+// none were set). A file that cannot be read adds nothing.
+func trustInstallCertificates(opts *checkOptions, files ...string) {
+	read := opts.readFile
+	if read == nil {
+		read = os.ReadFile
+	}
+	if opts.roots == nil {
+		if pool, err := x509.SystemCertPool(); err == nil {
+			opts.roots = pool
+		} else {
+			opts.roots = x509.NewCertPool()
+		}
+	}
+	for _, file := range files {
+		if file == "" {
+			continue
+		}
+		if pem, err := read(file); err == nil {
+			opts.roots.AppendCertsFromPEM(pem)
+		}
+	}
+}
+
 type checkResult struct {
 	label  string
 	ok     bool
@@ -148,6 +228,9 @@ func check(args []string, env Env, opts checkOptions) int {
 	}
 	if opts.now == nil {
 		opts.now = time.Now
+	}
+	if opts.getenv != nil {
+		useInstallAddresses(&cfg, &opts)
 	}
 	// A check that cannot start (a URL that is no URL, a port that is no
 	// port) fails with that reason, and the others still run
