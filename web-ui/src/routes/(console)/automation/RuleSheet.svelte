@@ -483,7 +483,9 @@
 				hint={pauseUntil !== null && form.values.enabled
 					? t('maintenance.rule_pause_on_save', { time: formatDate(pauseUntil) })
 					: t('automation.enabled_hint')}
-				effect={t('automation.rule_effect')}
+				effect={form.values.condition_type === DATE_FIELD_TYPE
+					? t('automation.rule_effect_date')
+					: t('automation.rule_effect')}
 				bind:checked={form.values.enabled}
 				onchange={enabledChanged}
 			/>

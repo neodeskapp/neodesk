@@ -136,8 +136,12 @@ describe('rule sheet', () => {
 		const onsaved = vi.fn();
 		render(RuleSheet, { rule: null, onclose: () => {}, onsaved });
 		const condition = screen.getByLabelText('automation.condition_type');
+		expect(screen.getByText('automation.rule_effect')).toBeTruthy();
 		await user.selectOptions(condition, 'date_field_within');
 		expect(condition).toHaveAccessibleDescription(/Checked once a day/);
+		// A date rule is checked on save and once a day, not on the next value (#635)
+		expect(screen.getByText('automation.rule_effect_date')).toBeTruthy();
+		expect(screen.queryByText('automation.rule_effect')).toBeNull();
 		expect(screen.queryByLabelText('automation.condition_op')).toBeNull();
 		const field = screen.getByLabelText('Date field');
 		await vi.waitFor(() => expect(field).toBeEnabled());
