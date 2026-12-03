@@ -76,7 +76,7 @@
 		['use_tls', 'settings.ldap_use_tls', onOff],
 		['start_tls', 'settings.ldap_start_tls', onOff],
 		['skip_tls_verify', 'settings.ldap_skip_verify', onOff],
-		['conn_timeout_sec', 'settings.ldap_timeout'],
+		['conn_timeout_seconds', 'settings.ldap_timeout'],
 		['direct_bind', 'settings.ldap_direct_bind', onOff],
 		['bind_dn', 'settings.ldap_bind_dn'],
 		['bind_password', 'settings.ldap_bind_password', secret],
@@ -230,7 +230,7 @@
 		use_tls: 'ldap-use-tls',
 		start_tls: 'ldap-start-tls',
 		skip_tls_verify: 'ldap-skip-tls-verify',
-		conn_timeout_sec: 'ldap-conn-timeout',
+		conn_timeout_seconds: 'ldap-conn-timeout',
 		direct_bind: 'ldap-direct-bind',
 		bind_dn: 'ldap-bind-dn',
 		bind_password: 'ldap-bind-password',
@@ -417,8 +417,8 @@
 						'settings.ldap.timeout_help',
 						'Seconds to wait for the directory, when connecting and for each answer. Empty: 10 seconds.'
 					)}
-					changed={draft.isChanged('conn_timeout_sec')}
-					error={errorOf('conn_timeout_sec')}
+					changed={draft.isChanged('conn_timeout_seconds')}
+					error={errorOf('conn_timeout_seconds')}
 				>
 					{#snippet control(f)}
 						<Input
@@ -429,8 +429,8 @@
 							min="1"
 							max="120"
 							width="short"
-							value={v.conn_timeout_sec}
-							oninput={(e) => set('conn_timeout_sec', numberFrom(e))}
+							value={v.conn_timeout_seconds}
+							oninput={(e) => set('conn_timeout_seconds', numberFrom(e))}
 						/>
 					{/snippet}
 				</SettingRow>

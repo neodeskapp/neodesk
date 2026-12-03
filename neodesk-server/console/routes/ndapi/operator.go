@@ -313,7 +313,7 @@ type historyEntry struct {
 	Operator     any    `json:"operator"`
 	StartedAt    string `json:"started_at"`
 	EndedAt      string `json:"ended_at"`
-	DurationSecs int64  `json:"duration_secs"`
+	DurationSecs int64  `json:"duration_seconds"`
 	Action       any    `json:"action"`
 
 	startedMs, endedMs float64
@@ -329,7 +329,7 @@ func (e historyEntry) MarshalJSON() ([]byte, error) {
 		Operator     any        `json:"operator"`
 		StartedAt    httpx.Time `json:"started_at"`
 		EndedAt      httpx.Time `json:"ended_at"`
-		DurationSecs int64      `json:"duration_secs"`
+		DurationSecs int64      `json:"duration_seconds"`
 		Action       any        `json:"action"`
 	}{e.ID, e.DeviceID, e.Hostname, e.Operator, httpx.StoredTime(e.StartedAt), httpx.StoredTime(e.EndedAt), e.DurationSecs, e.Action})
 }

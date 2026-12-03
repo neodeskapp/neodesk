@@ -9,6 +9,8 @@ var unitNames = map[string]string{
 	"total_active_secs": "total_active_seconds",
 	"total_secs":        "total_seconds",
 	"cooldown_secs":     "cooldown_seconds",
+	"duration_min":      "duration_minutes",
+	"grace_min":         "grace_minutes",
 }
 
 // unitMember is a member of a JSON object, its name in group 1.

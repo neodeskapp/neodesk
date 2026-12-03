@@ -255,7 +255,7 @@ func init() {
 		},
 		contract.Case{
 			Name: "ldap-test-nothing-listens", Method: "POST", Path: "/api/settings/ldap/test",
-			Body: map[string]any{"host": "127.0.0.1", "port": 1, "conn_timeout_sec": 2}, Roles: admin,
+			Body: map[string]any{"host": "127.0.0.1", "port": 1, "conn_timeout_seconds": 2}, Roles: admin,
 		},
 		contract.Case{
 			Name: "ldap-empty", Method: "PUT", Path: "/api/settings/ldap",

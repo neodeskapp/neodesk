@@ -31,8 +31,8 @@ func TestDirectorySettingsRefusedOnTheField(t *testing.T) {
 			`{"success":false,"error":"settings.signin.check_port_range","field":"port"}`},
 		{"PUT", "/api/settings/ldap", `{` + ldap + `,"port":2.5}`, "", 400,
 			`{"success":false,"error":"settings.signin.check_port_range","field":"port"}`},
-		{"PUT", "/api/settings/ldap", `{` + ldap + `,"conn_timeout_sec":"abc"}`, "", 400,
-			`{"success":false,"error":"settings.signin.check_timeout_range","field":"conn_timeout_sec"}`},
+		{"PUT", "/api/settings/ldap", `{` + ldap + `,"conn_timeout_seconds":"abc"}`, "", 400,
+			`{"success":false,"error":"settings.signin.check_timeout_range","field":"conn_timeout_seconds"}`},
 		{"PUT", "/api/settings/ldap", `{` + ldap + `,"group_role_map":"admins=admin|neodesk-admins=superuser"}`, "de", 400,
 			`{"success":false,"error":"settings.signin.check_map_role","field":"group_role_map"}`},
 		{"PUT", "/api/settings/ldap", `{"enabled":true}`, "", 400,
@@ -60,7 +60,7 @@ func TestDirectorySettingsRefusedOnTheField(t *testing.T) {
 	}
 	// What works goes on to the server
 	for _, c := range []struct{ method, path, body string }{
-		{"PUT", "/api/settings/ldap", `{` + ldap + `,"port":636,"conn_timeout_sec":null,"user_filter":"(uid={{username}})","group_role_map":"admins=admin\noperators=operator"}`},
+		{"PUT", "/api/settings/ldap", `{` + ldap + `,"port":636,"conn_timeout_seconds":null,"user_filter":"(uid={{username}})","group_role_map":"admins=admin\noperators=operator"}`},
 		{"PUT", "/api/settings/ldap", `{"enabled":false,"host":"","port":0}`},
 		{"POST", "/api/settings/ldap/test", `{"host":"127.0.0.1","port":389}`},
 		{"PUT", "/api/settings/oidc", `{` + oidc + `,"issuer_url":"https://10.1.2.3","allowed_private_cidrs":"10.1.0.0/16"}`},

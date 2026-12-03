@@ -75,7 +75,7 @@ describe('directory (LDAP) checks', () => {
 		expect(ldapProblems(on({ host: 'ldap.example.com:636' }), ROLES).host).toMatch(/without ldap/);
 		expect(ldapProblems(on({ host: '2001:db8::1' }), ROLES)).toEqual({});
 		expect(ldapProblems(on({ port: 70000 }), ROLES).port).toBeTruthy();
-		expect(ldapProblems(on({ conn_timeout_sec: 0 }), ROLES).conn_timeout_sec).toBeTruthy();
+		expect(ldapProblems(on({ conn_timeout_seconds: 0 }), ROLES).conn_timeout_seconds).toBeTruthy();
 		expect(ldapProblems(on({ base_dn: '' }), ROLES).base_dn).toBeTruthy();
 		expect(ldapProblems(on({ user_filter: '(uid=x)' }), ROLES).user_filter).toMatch(/\{\{username\}\}/);
 		const direct = on({ direct_bind: true, base_dn: '' });

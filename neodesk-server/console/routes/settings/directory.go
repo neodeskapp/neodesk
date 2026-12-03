@@ -112,7 +112,7 @@ func checkLDAP(body any, forTest bool) *auth.SettingError {
 	if err := wholeNumberField(body, "port", "port_range", 65535); err != nil {
 		return err
 	}
-	if err := wholeNumberField(body, "conn_timeout_sec", "timeout_range", 120); err != nil {
+	if err := wholeNumberField(body, "conn_timeout_seconds", "timeout_range", 120); err != nil {
 		return err
 	}
 	var cfg auth.LDAPConfig

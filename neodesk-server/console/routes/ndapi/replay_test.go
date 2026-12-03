@@ -313,7 +313,7 @@ func compare(step recordedStep, want, have outcome) []string {
 		return diffs
 	}
 	// Node's times as the API writes them now (the formats standard)
-	wantAnswer := storetest.APITimes(want.Answer)
+	wantAnswer := storetest.UnitNames(storetest.APITimes(want.Answer))
 	if strings.HasPrefix(step.Path, "/api/nd/help-requests") {
 		// Node answered a help request's created_at in milliseconds
 		wantAnswer = storetest.MillisTimes(wantAnswer, "created_at")
@@ -865,7 +865,7 @@ var (
 	hexToken    = regexp.MustCompile(`[0-9a-f]{64}`)
 	createdAt   = regexp.MustCompile(`"(created_at|createdAt)":(?:1[7-9][0-9]{11}|"<now, ISO form>")`)
 	dateText    = regexp.MustCompile(`[A-Z][a-z]{2} [A-Z][a-z]{2} [0-9]{2} 20[2-9][0-9] [0-9]{2}:[0-9]{2}:[0-9]{2} GMT[+-][0-9]{4} \([^)]*\)`)
-	openSession = regexp.MustCompile(`"ended_at":(?:""|null),"duration_secs":[0-9]+`)
+	openSession = regexp.MustCompile(`"ended_at":(?:""|null),"duration_seconds":[0-9]+`)
 )
 
 // normalize replaces what differs from run to run: the times the
@@ -879,5 +879,5 @@ func normalize(s string) string {
 	s = hexToken.ReplaceAllString(s, "<token>")
 	s = createdAt.ReplaceAllString(s, `"$1":"<now>"`)
 	s = dateText.ReplaceAllString(s, "<now, Date text>")
-	return openSession.ReplaceAllString(s, `"ended_at":null,"duration_secs":"<open>"`)
+	return openSession.ReplaceAllString(s, `"ended_at":null,"duration_seconds":"<open>"`)
 }

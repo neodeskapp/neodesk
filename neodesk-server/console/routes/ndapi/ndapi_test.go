@@ -609,9 +609,9 @@ func TestSessionHistoryTimes(t *testing.T) {
 		})
 		token := operatorToken(t, w, "tok-history-time-1")
 		got := w.SignedOut().Do("GET", "/api/nd/operator/sessions", "", "Authorization", "Bearer "+token)
-		want := `"started_at":"2026-11-18T10:00:00.000Z","ended_at":"2026-11-18T10:00:05.000Z","duration_secs":5,`
+		want := `"started_at":"2026-11-18T10:00:00.000Z","ended_at":"2026-11-18T10:00:05.000Z","duration_seconds":5,`
 		if db.IsPostgres() {
-			want = `"started_at":"2026-11-18T10:00:00.250Z","ended_at":"2026-11-18T10:00:05.750Z","duration_secs":6,`
+			want = `"started_at":"2026-11-18T10:00:00.250Z","ended_at":"2026-11-18T10:00:05.750Z","duration_seconds":6,`
 		}
 		if got.Status != 200 || !strings.Contains(got.Body, want) {
 			t.Errorf("%d %s, want %s", got.Status, got.Body, want)

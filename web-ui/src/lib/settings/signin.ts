@@ -41,7 +41,7 @@ export interface LdapValues {
 	use_tls: boolean;
 	start_tls: boolean;
 	skip_tls_verify: boolean;
-	conn_timeout_sec: number | null;
+	conn_timeout_seconds: number | null;
 	direct_bind: boolean;
 	bind_dn: string;
 	bind_password: string;
@@ -68,7 +68,7 @@ export function ldapFromServer(d: Record<string, unknown>): LdapValues {
 		use_tls: !!d.use_tls,
 		start_tls: !!d.start_tls,
 		skip_tls_verify: !!d.skip_tls_verify,
-		conn_timeout_sec: num(d.conn_timeout_sec, 10),
+		conn_timeout_seconds: num(d.conn_timeout_seconds, 10),
 		direct_bind: !!d.direct_bind,
 		bind_dn: str(d.bind_dn),
 		bind_password: str(d.bind_password),
@@ -113,17 +113,17 @@ export function ldapPayload(v: LdapValues) {
 		group_role_map: v.group_role_map.trim(),
 		direct_bind: v.direct_bind,
 		direct_bind_dn: v.direct_bind_dn.trim(),
-		conn_timeout_sec: typed(v.conn_timeout_sec),
+		conn_timeout_seconds: typed(v.conn_timeout_seconds),
 		allow_signup: v.allow_signup
 	};
 }
 
 /** The keys of what is wrong with LDAP numbers, by field; the server checks the rest */
-export function ldapNumberProblems(v: Pick<LdapValues, 'enabled' | 'port' | 'conn_timeout_sec'>) {
+export function ldapNumberProblems(v: Pick<LdapValues, 'enabled' | 'port' | 'conn_timeout_seconds'>) {
 	if (!v.enabled) return {};
 	return {
 		port: wholeIn(v.port, 1, 65535, true) ? undefined : 'settings.signin.check_port_range',
-		conn_timeout_sec: wholeIn(v.conn_timeout_sec, 1, 120, true)
+		conn_timeout_seconds: wholeIn(v.conn_timeout_seconds, 1, 120, true)
 			? undefined
 			: 'settings.signin.check_timeout_range'
 	};
@@ -349,8 +349,8 @@ export function ldapProblems(v: LdapValues, roles: readonly string[]): Problems<
 	if (host) out.host = host;
 	const numbers = ldapNumberProblems(v);
 	if (numbers.port) out.port = check('port_range', 'Enter a port from 1 to 65535.');
-	if (numbers.conn_timeout_sec)
-		out.conn_timeout_sec = check('timeout_range', 'Enter a whole number of seconds from 1 to 120.');
+	if (numbers.conn_timeout_seconds)
+		out.conn_timeout_seconds = check('timeout_range', 'Enter a whole number of seconds from 1 to 120.');
 	if (v.direct_bind) {
 		const template = v.direct_bind_dn.trim();
 		if (!template)

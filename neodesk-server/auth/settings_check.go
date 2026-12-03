@@ -88,7 +88,7 @@ func CheckLDAPConfig(cfg *LDAPConfig, forTest bool) *SettingError {
 		return refused("port", "port_range")
 	}
 	if cfg.ConnTimeoutSec < 0 || cfg.ConnTimeoutSec > 120 {
-		return refused("conn_timeout_sec", "timeout_range")
+		return refused("conn_timeout_seconds", "timeout_range")
 	}
 	if cfg.DirectBind {
 		template := strings.TrimSpace(cfg.DirectBindDN)
