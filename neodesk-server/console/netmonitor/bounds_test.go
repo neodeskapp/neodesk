@@ -95,13 +95,10 @@ func TestALongTimeoutIsBounded(t *testing.T) {
 // streamServer answers 200 and then sends its body for good: every gap
 // apart, a part of the size, until the client goes. It counts the bytes
 // it wrote.
-func streamServer(t *testing.T, part int, gap time.Duration) (port int, written *atomic.Int64) {
-	t.Helper()
+func streamServer(w *world, name string, part int, gap time.Duration) (port int, written *atomic.Int64) {
+	w.t.Helper()
 	written = &atomic.Int64{}
-	l, err := net.Listen("tcp4", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
+	l := w.listen(name)
 	server := &http.Server{ErrorLog: log.New(io.Discard, "", 0), Handler: http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		rw.Header().Set("Content-Type", "application/octet-stream")
 		rw.WriteHeader(http.StatusOK)
@@ -121,7 +118,7 @@ func streamServer(t *testing.T, part int, gap time.Duration) (port int, written 
 		}
 	})}
 	go func() { _ = server.Serve(l) }()
-	t.Cleanup(func() { _ = server.Close() })
+	w.t.Cleanup(func() { _ = server.Close() })
 	return l.Addr().(*net.TCPAddr).Port, written
 }
 
@@ -141,7 +138,7 @@ func TestAnHTTPCheckOfABodyWithoutEndEnds(t *testing.T) {
 		{"a byte every 50 ms", 1, 50 * time.Millisecond, 300*time.Millisecond + 4*time.Second},
 		{"a stream without pause", 32 << 10, 0, 2 * time.Second},
 	} {
-		port, written := streamServer(t, c.part, c.gap)
+		port, written := streamServer(w, c.name, c.part, c.gap)
 		done := make(chan Result, 1)
 		start := time.Now()
 		go func() { done <- p.checkHTTP(context.Background(), "http://"+standIn+":"+strconv.Itoa(port)+"/", 300) }()
