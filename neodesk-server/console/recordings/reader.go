@@ -58,6 +58,17 @@ func (s *Service) Open(ctx context.Context, r *Recording) (*Reader, error) {
 		return nil, err
 	}
 	rd.size = next
+	// The first piece is opened now, so that a recording whose pieces are
+	// gone or were sealed with another key is refused before the answer
+	// starts, not halfway through it (#666)
+	if len(rd.pieces) > 0 {
+		if _, _, err := rd.pieceAt(rd.pieces[0].pos); err != nil {
+			if errors.Is(err, ErrWrongKey) || errors.Is(err, ErrNoObject) {
+				return nil, ErrUnreadable
+			}
+			return nil, err
+		}
+	}
 	if r.headLen > 0 && r.headReplaces <= next {
 		raw, err := st.Get(ctx, headName(r.ID))
 		if err == nil {

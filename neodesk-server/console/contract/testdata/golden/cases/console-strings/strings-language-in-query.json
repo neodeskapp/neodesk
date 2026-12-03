@@ -7150,6 +7150,7 @@
       "err_piece_too_large": "Ein Teil der Aufzeichnung ist zu groß.",
       "err_storage_full": "Der Speicher für Aufzeichnungen ist voll. Lösche Aufzeichnungen oder erhöhe die Größengrenze unter Einstellungen, Aufzeichnungen.",
       "err_storage_unreachable": "Der Server kann nicht in den Speicher für Aufzeichnungen schreiben. Prüfe den Speicher unter Einstellungen, Aufzeichnungen.",
+      "err_unreadable": "Diese Aufzeichnung lässt sich auf diesem Server nicht öffnen: Die Teile der Aufzeichnung fehlen oder wurden mit einem anderen Aufzeichnungsschlüssel verschlüsselt. Lege recordings.key und den Aufzeichnungsordner des Servers zurück, der sie gemacht hat.",
       "filter_all": "Alle",
       "filter_held": "Gesperrt",
       "filter_hold": "Sperre",

@@ -10343,7 +10343,8 @@
     "release": "Ophæv tilbageholdelse",
     "release_title": "Ophæv den juridiske tilbageholdelse?",
     "release_message": "Optagelsen af {device} fra {when} følger igen sin opbevaringstid og kan slettes igen.",
-    "released": "Den juridiske tilbageholdelse er ophævet."
+    "released": "Den juridiske tilbageholdelse er ophævet.",
+    "err_unreadable": "Denne optagelse kan ikke åbnes på denne server: dens dele mangler eller blev krypteret med en anden optagelsesnøgle. Læg recordings.key og optagelsesmappen fra den server, der lavede den, tilbage."
   },
   "personal_data": {
     "export_menu": "Eksportér personoplysninger…",

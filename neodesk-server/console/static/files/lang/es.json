@@ -10337,7 +10337,8 @@
     "release": "Levantar retención",
     "release_title": "¿Levantar la retención legal?",
     "release_message": "La grabación de {device} del {when} vuelve a su retención y se puede eliminar de nuevo.",
-    "released": "La retención legal se ha levantado."
+    "released": "La retención legal se ha levantado.",
+    "err_unreadable": "Esta grabación no se puede abrir en este servidor: faltan sus partes o se cifraron con otra clave de grabaciones. Vuelve a poner recordings.key y la carpeta de grabaciones del servidor que la hizo."
   },
   "personal_data": {
     "export_menu": "Exportar datos personales…",

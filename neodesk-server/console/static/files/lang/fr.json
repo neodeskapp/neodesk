@@ -10341,7 +10341,8 @@
     "release": "Lever la conservation",
     "release_title": "Lever la conservation légale ?",
     "release_message": "L'enregistrement de {device} du {when} retrouve sa durée de conservation et peut de nouveau être supprimé.",
-    "released": "La conservation légale est levée."
+    "released": "La conservation légale est levée.",
+    "err_unreadable": "Cet enregistrement ne peut pas être ouvert sur ce serveur : ses morceaux manquent ou ont été chiffrés avec une autre clé d'enregistrements. Remettez recordings.key et le dossier des enregistrements du serveur qui l'a créé."
   },
   "personal_data": {
     "export_menu": "Exporter les données personnelles…",

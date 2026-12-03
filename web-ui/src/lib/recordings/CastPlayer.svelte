@@ -12,6 +12,7 @@
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Select from '#lib/ui/Select.svelte';
+	import { refusalText } from '#lib/api/recordings.ts';
 	import { parseCast, type Cast } from '#lib/remote/recording/terminal.ts';
 	import { clock } from './words.ts';
 
@@ -20,6 +21,8 @@
 	let host = $state<HTMLDivElement | null>(null);
 	let cast = $state.raw<Cast | null>(null);
 	let error = $state('');
+	/** The server refused the file; the message is its reason */
+	class Refused extends Error {}
 	let playing = $state(false);
 	let at = $state(0);
 	let speed = $state(1);
@@ -122,8 +125,8 @@
 			try {
 				const [xterm, text] = await Promise.all([
 					import('@xterm/xterm'),
-					fetch(src, { credentials: 'same-origin' }).then((r) => {
-						if (!r.ok) throw new Error(String(r.status));
+					fetch(src, { credentials: 'same-origin' }).then(async (r) => {
+						if (!r.ok) throw new Refused(await refusalText(r));
 						return r.text();
 					}),
 					import('@xterm/xterm/css/xterm.css')
@@ -143,8 +146,12 @@
 				term.open(host);
 				cast = c;
 				seek(0);
-			} catch {
-				if (!disposed) error = tf('recordings.cant_play', 'This recording could not be loaded.');
+			} catch (err) {
+				if (disposed) return;
+				const reason = err instanceof Refused ? err.message : '';
+				error = [tf('recordings.cant_play', 'This recording could not be loaded.'), reason]
+					.filter(Boolean)
+					.join(' ');
 			}
 		})();
 		return () => {

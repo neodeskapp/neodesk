@@ -10343,7 +10343,8 @@
     "release": "Cabut penahanan",
     "release_title": "Cabut penahanan hukum?",
     "release_message": "Rekaman {device} dari {when} kembali ke masa simpannya dan dapat dihapus lagi.",
-    "released": "Penahanan hukum dicabut."
+    "released": "Penahanan hukum dicabut.",
+    "err_unreadable": "Rekaman ini tidak dapat dibuka di server ini: bagiannya hilang atau dienkripsi dengan kunci rekaman lain. Kembalikan recordings.key dan folder rekaman dari server yang membuatnya."
   },
   "personal_data": {
     "export_menu": "Ekspor data pribadi…",

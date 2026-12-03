@@ -10343,7 +10343,8 @@
     "release": "Gỡ lưu giữ",
     "release_title": "Gỡ lưu giữ pháp lý?",
     "release_message": "Bản ghi của {device} từ {when} trở lại thời hạn lưu và có thể xóa lại.",
-    "released": "Đã gỡ lưu giữ pháp lý."
+    "released": "Đã gỡ lưu giữ pháp lý.",
+    "err_unreadable": "Không thể mở bản ghi này trên máy chủ này: các phần của nó bị thiếu hoặc được mã hóa bằng khóa bản ghi khác. Hãy đặt lại recordings.key và thư mục bản ghi của máy chủ đã tạo ra nó."
   },
   "personal_data": {
     "export_menu": "Xuất dữ liệu cá nhân…",

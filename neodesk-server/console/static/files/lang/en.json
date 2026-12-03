@@ -10337,7 +10337,8 @@
         "release": "Lift hold",
         "release_title": "Lift the legal hold?",
         "release_message": "The recording of {device} from {when} goes back to its retention and can be deleted again.",
-        "released": "The legal hold is lifted."
+        "released": "The legal hold is lifted.",
+        "err_unreadable": "This recording can't be opened on this server: its pieces are missing or were encrypted with another recordings key. Put back recordings.key and the recordings folder of the server that made it."
     },
     "personal_data": {
         "export_menu": "Export personal data…",

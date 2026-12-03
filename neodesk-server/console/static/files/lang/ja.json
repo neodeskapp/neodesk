@@ -10337,7 +10337,8 @@
     "release": "ホールドを解除",
     "release_title": "訴訟ホールドを解除しますか?",
     "release_message": "{when} の {device} の録画は保存期間の対象に戻り、再び削除できるようになります。",
-    "released": "訴訟ホールドを解除しました。"
+    "released": "訴訟ホールドを解除しました。",
+    "err_unreadable": "この録画はこのサーバーで開けません。断片が見つからないか、別の録画キーで暗号化されています。録画を作成したサーバーの recordings.key と録画フォルダーを戻してください。"
   },
   "personal_data": {
     "export_menu": "個人データをエクスポート…",

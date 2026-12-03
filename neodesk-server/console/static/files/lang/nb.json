@@ -10343,7 +10343,8 @@
     "release": "Opphev tilbakeholdelse",
     "release_title": "Oppheve den juridiske tilbakeholdelsen?",
     "release_message": "Opptaket av {device} fra {when} følger igjen oppbevaringstiden og kan slettes igjen.",
-    "released": "Den juridiske tilbakeholdelsen er opphevet."
+    "released": "Den juridiske tilbakeholdelsen er opphevet.",
+    "err_unreadable": "Dette opptaket kan ikke åpnes på denne serveren: delene mangler eller ble kryptert med en annen opptaksnøkkel. Legg tilbake recordings.key og opptaksmappen fra serveren som laget det."
   },
   "personal_data": {
     "export_menu": "Eksporter personopplysninger…",

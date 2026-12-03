@@ -10341,7 +10341,8 @@
     "release": "解除保留",
     "release_title": "解除法律保留？",
     "release_message": "{device} 在 {when} 的錄製將恢復其保留期，並可再次刪除。",
-    "released": "法律保留已解除。"
+    "released": "法律保留已解除。",
+    "err_unreadable": "無法在此伺服器上開啟此錄製：它的片段遺失，或是以另一把錄製金鑰加密。請放回建立它的伺服器的 recordings.key 與錄製資料夾。"
   },
   "personal_data": {
     "export_menu": "匯出個人資料…",

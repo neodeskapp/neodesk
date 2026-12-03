@@ -24,6 +24,7 @@
 		holdRecording,
 		listRecordings,
 		mediaUrl,
+		mediaProblem,
 		releaseRecording,
 		type Recording,
 		type Usage
@@ -76,6 +77,12 @@
 	let loadError = $state<string | null>(null);
 	let usage = $state.raw<Usage | null>(null);
 	let open = $state.raw<Recording | null>(null);
+	/** Why the open recording's video can't play, from the server */
+	let playError = $state('');
+	$effect(() => {
+		void open;
+		playError = '';
+	});
 	let busy = $state(false);
 
 	let requests: AbortController | null = null;
@@ -384,7 +391,20 @@
 					/>
 				{:else}
 					<!-- svelte-ignore a11y_media_has_caption (a screen recording has no speech to caption) -->
-					<video class="video" src={mediaUrl(r.id)} controls preload="metadata"></video>
+					<video
+						class="video"
+						src={mediaUrl(r.id)}
+						controls
+						preload="metadata"
+						onerror={async () => {
+							const reason = await mediaProblem(r.id).catch(() => '');
+							if (open?.id === r.id)
+								playError = [t('recordings.cant_play'), reason].filter(Boolean).join(' ');
+						}}
+					></video>
+					{#if playError}
+						<p class="play-error" role="alert">{playError}</p>
+					{/if}
 				{/if}
 			</div>
 			<dl class="facts">
@@ -466,6 +486,11 @@
 	}
 	.player {
 		margin-bottom: var(--space-3);
+	}
+	.play-error {
+		margin: var(--space-2) 0 0;
+		color: var(--danger);
+		font-size: var(--text-sm);
 	}
 	.video {
 		width: 100%;

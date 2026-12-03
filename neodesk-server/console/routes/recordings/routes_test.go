@@ -164,6 +164,16 @@ func TestBrowserRecordingUploadsInPieces(t *testing.T) {
 	if n := len(audit(w, "recording_watched")); n != 1 {
 		t.Fatalf("watching with a seek wrote %d audit entries, want 1", n)
 	}
+	// Pieces the server can't read (gone, or sealed with another key)
+	// answer an error at once instead of 200 and a body that never comes
+	// (#666)
+	if err := os.RemoveAll(filepath.Join(w.DataDir, "recordings")); err != nil {
+		t.Fatal(err)
+	}
+	gone := admin.Do("GET", "/api/recordings/"+rec.ID+"/media", "")
+	if e := read(t, gone); gone.Status != http.StatusConflict || e.Code != "recording_unreadable" {
+		t.Fatalf("media without its pieces: %d %s", gone.Status, gone.Body)
+	}
 	if n := len(audit(w, "recording_started")); n != 1 {
 		t.Fatalf("recording_started entries: %d", n)
 	}

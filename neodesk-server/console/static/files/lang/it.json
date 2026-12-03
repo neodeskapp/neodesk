@@ -10337,7 +10337,8 @@
     "release": "Revoca conservazione",
     "release_title": "Revocare la conservazione legale?",
     "release_message": "La registrazione di {device} del {when} torna al suo periodo di conservazione e può di nuovo essere eliminata.",
-    "released": "La conservazione legale è revocata."
+    "released": "La conservazione legale è revocata.",
+    "err_unreadable": "Questa registrazione non può essere aperta su questo server: le sue parti mancano o sono state cifrate con un'altra chiave delle registrazioni. Rimetti recordings.key e la cartella delle registrazioni del server che l'ha creata."
   },
   "personal_data": {
     "export_menu": "Esporta dati personali…",

@@ -842,3 +842,36 @@ func TestSettingsKeepTheBucketInUseComplete(t *testing.T) {
 		}
 	})
 }
+
+// TestOpenRefusesWhatCantBeRead: a recording sealed with another server's
+// key, or whose pieces are gone from the storage, is refused when it is
+// opened, before any byte is answered, not halfway through (#666).
+func TestOpenRefusesWhatCantBeRead(t *testing.T) {
+	each(t, func(t *testing.T, s *Service, c *clock, dir string) {
+		ctx := context.Background()
+		r := begin(t, s, Start{DeviceID: "123456789", Username: "anna"})
+		if _, err := s.AddPiece(ctx, r, 0, []byte("{\"version\":2}\n"), 500); err != nil {
+			t.Fatal(err)
+		}
+		cur, err := s.Get(ctx, r.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cur.KeyID == "" {
+			t.Fatal("the recording is not encrypted")
+		}
+		other := New(s.db, Options{KeyPath: filepath.Join(t.TempDir(), KeyFileName), DefaultFolder: filepath.Join(dir, "recordings")})
+		if _, err := other.Open(ctx, cur); !errors.Is(err, ErrUnreadable) {
+			t.Fatalf("another server's key: %v, want ErrUnreadable", err)
+		}
+		if _, err := s.Open(ctx, cur); err != nil {
+			t.Fatalf("its own key: %v", err)
+		}
+		if err := os.RemoveAll(filepath.Join(dir, "recordings")); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Open(ctx, cur); !errors.Is(err, ErrUnreadable) {
+			t.Fatalf("pieces gone: %v, want ErrUnreadable", err)
+		}
+	})
+}

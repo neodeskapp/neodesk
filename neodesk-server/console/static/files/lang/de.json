@@ -10337,7 +10337,8 @@
     "release": "Sperre aufheben",
     "release_title": "Sperre aufheben?",
     "release_message": "Für die Aufzeichnung von {device} vom {when} gilt wieder die Aufbewahrungsfrist, und sie kann wieder gelöscht werden.",
-    "released": "Die Sperre ist aufgehoben."
+    "released": "Die Sperre ist aufgehoben.",
+    "err_unreadable": "Diese Aufzeichnung lässt sich auf diesem Server nicht öffnen: Die Teile der Aufzeichnung fehlen oder wurden mit einem anderen Aufzeichnungsschlüssel verschlüsselt. Lege recordings.key und den Aufzeichnungsordner des Servers zurück, der sie gemacht hat."
   },
   "personal_data": {
     "export_menu": "Personenbezogene Daten exportieren…",
