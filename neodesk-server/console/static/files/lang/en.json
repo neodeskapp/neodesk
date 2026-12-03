@@ -2549,7 +2549,8 @@
         "action_tenant_devices_assigned": "Devices assigned to tenant",
         "action_tenant_device_removed": "Device removed from tenant",
         "action_tenant_user_assigned": "Account assigned to tenant",
-        "action_tenant_user_removed": "Account removed from tenant"
+        "action_tenant_user_removed": "Account removed from tenant",
+        "action_template_deleted": "Template deleted"
     },
     "generator": {
         "errors": {
@@ -5689,7 +5690,8 @@
         "scim_access": "SCIM provisioning",
         "scim_title": "SCIM provisioning",
         "scim_side_note": "Entra ID, Okta and other identity providers keep single sign-on accounts and groups up to date here. Make a token for SCIM provisioning and give the provider this address.",
-        "scim_url": "SCIM address"
+        "scim_url": "SCIM address",
+        "accounts_stay": "Accounts created with it stay: {list}. Check them on the Users page."
     },
     "help_request": {
         "device": "Device",

@@ -2541,7 +2541,8 @@
     "action_tenant_devices_assigned": "Dispositivos asignados al inquilino",
     "action_tenant_device_removed": "Dispositivo quitado del inquilino",
     "action_tenant_user_assigned": "Cuenta asignada al inquilino",
-    "action_tenant_user_removed": "Cuenta quitada del inquilino"
+    "action_tenant_user_removed": "Cuenta quitada del inquilino",
+    "action_template_deleted": "Plantilla eliminada"
   },
   "generator": {
     "errors": {
@@ -5279,7 +5280,8 @@
     "scim_access": "Aprovisionamiento SCIM",
     "scim_title": "Aprovisionamiento SCIM",
     "scim_side_note": "Entra ID, Okta y otros proveedores de identidad mantienen aquí al día las cuentas de inicio de sesión único y los grupos. Crea un token de aprovisionamiento SCIM y da al proveedor esta dirección.",
-    "scim_url": "Dirección SCIM"
+    "scim_url": "Dirección SCIM",
+    "accounts_stay": "Las cuentas creadas con él se quedan: {list}. Revísalas en la página Usuarios."
   },
   "help_request": {
     "device": "Dispositivo",

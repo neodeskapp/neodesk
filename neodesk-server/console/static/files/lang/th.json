@@ -2547,7 +2547,8 @@
     "action_tenant_devices_assigned": "กำหนดอุปกรณ์ให้ผู้เช่าแล้ว",
     "action_tenant_device_removed": "นำอุปกรณ์ออกจากผู้เช่าแล้ว",
     "action_tenant_user_assigned": "กำหนดบัญชีให้ผู้เช่าแล้ว",
-    "action_tenant_user_removed": "นำบัญชีออกจากผู้เช่าแล้ว"
+    "action_tenant_user_removed": "นำบัญชีออกจากผู้เช่าแล้ว",
+    "action_template_deleted": "ลบเทมเพลตแล้ว"
   },
   "generator": {
     "errors": {
@@ -5285,7 +5286,8 @@
     "scim_access": "การจัดเตรียมผ่าน SCIM",
     "scim_title": "การจัดเตรียมผ่าน SCIM",
     "scim_side_note": "Entra ID, Okta และผู้ให้บริการอื่นอัปเดตบัญชีลงชื่อเข้าใช้ครั้งเดียวและกลุ่มที่นี่ สร้างโทเค็นสำหรับการจัดเตรียมผ่าน SCIM แล้วให้ที่อยู่นี้แก่ผู้ให้บริการ",
-    "scim_url": "ที่อยู่ SCIM"
+    "scim_url": "ที่อยู่ SCIM",
+    "accounts_stay": "บัญชีที่สร้างด้วยโทเค็นนี้ยังคงอยู่: {list} ตรวจสอบได้ที่หน้าผู้ใช้"
   },
   "help_request": {
     "device": "อุปกรณ์",

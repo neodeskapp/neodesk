@@ -2549,7 +2549,8 @@
     "action_tenant_devices_assigned": "Dispozitive atribuite chiriașului",
     "action_tenant_device_removed": "Dispozitiv eliminat de la chiriaș",
     "action_tenant_user_assigned": "Cont atribuit chiriașului",
-    "action_tenant_user_removed": "Cont eliminat de la chiriaș"
+    "action_tenant_user_removed": "Cont eliminat de la chiriaș",
+    "action_template_deleted": "Șablon șters"
   },
   "generator": {
     "errors": {
@@ -5327,7 +5328,8 @@
     "scim_access": "Provizionare SCIM",
     "scim_title": "Provizionare SCIM",
     "scim_side_note": "Entra ID, Okta și alți furnizori de identitate țin aici la zi conturile de autentificare unică și grupurile. Creează un token pentru provizionare SCIM și dă furnizorului această adresă.",
-    "scim_url": "Adresa SCIM"
+    "scim_url": "Adresa SCIM",
+    "accounts_stay": "Conturile create cu el rămân: {list}. Verificați-le pe pagina Utilizatori."
   },
   "help_request": {
     "device": "Dispozitiv",

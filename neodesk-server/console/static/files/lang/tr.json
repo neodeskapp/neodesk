@@ -2547,7 +2547,8 @@
     "action_tenant_devices_assigned": "Cihazlar kiracıya atandı",
     "action_tenant_device_removed": "Cihaz kiracıdan çıkarıldı",
     "action_tenant_user_assigned": "Hesap kiracıya atandı",
-    "action_tenant_user_removed": "Hesap kiracıdan çıkarıldı"
+    "action_tenant_user_removed": "Hesap kiracıdan çıkarıldı",
+    "action_template_deleted": "Şablon silindi"
   },
   "generator": {
     "errors": {
@@ -5285,7 +5286,8 @@
     "scim_access": "SCIM hazırlama",
     "scim_title": "SCIM hazırlama",
     "scim_side_note": "Entra ID, Okta ve diğer kimlik sağlayıcılar çoklu oturum açma hesaplarını ve grupları burada güncel tutar. SCIM hazırlama için bir belirteç oluşturun ve sağlayıcıya bu adresi verin.",
-    "scim_url": "SCIM adresi"
+    "scim_url": "SCIM adresi",
+    "accounts_stay": "Onunla oluşturulan hesaplar kalır: {list}. Bunları Kullanıcılar sayfasında kontrol edin."
   },
   "help_request": {
     "device": "Cihaz",

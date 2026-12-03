@@ -2553,7 +2553,8 @@
     "action_tenant_devices_assigned": "Пристрої призначено орендарю",
     "action_tenant_device_removed": "Пристрій вилучено в орендаря",
     "action_tenant_user_assigned": "Обліковий запис призначено орендарю",
-    "action_tenant_user_removed": "Обліковий запис вилучено в орендаря"
+    "action_tenant_user_removed": "Обліковий запис вилучено в орендаря",
+    "action_template_deleted": "Шаблон видалено"
   },
   "generator": {
     "errors": {
@@ -5392,7 +5393,8 @@
     "scim_access": "Надання через SCIM",
     "scim_title": "Надання через SCIM",
     "scim_side_note": "Entra ID, Okta та інші постачальники ідентичності тут підтримують актуальність облікових записів єдиного входу та груп. Створіть токен для надання через SCIM і дайте постачальнику цю адресу.",
-    "scim_url": "Адреса SCIM"
+    "scim_url": "Адреса SCIM",
+    "accounts_stay": "Облікові записи, створені з ним, залишаються: {list}. Перевірте їх на сторінці «Користувачі»."
   },
   "help_request": {
     "device": "Пристрій",

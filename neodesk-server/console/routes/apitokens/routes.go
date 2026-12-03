@@ -92,6 +92,9 @@ type tokenJSON struct {
 	// LetIn are the computers the token let in, which its end leaves in;
 	// only the list has it.
 	LetIn []admintoken.Admission `json:"let_in,omitempty"`
+	// Accounts are the accounts the token created, which its end leaves;
+	// the list has them, and the answer of a revoke.
+	Accounts []admintoken.Account `json:"accounts,omitempty"`
 }
 
 func timeText(t time.Time) *string {
@@ -159,12 +162,18 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_list_api_tokens", nil))
 		return
 	}
+	accounts, err := h.tokens.Accounts(r.Context(), ids)
+	if err != nil {
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_list_api_tokens", nil))
+		return
+	}
 	out := listData{Tokens: make([]tokenJSON, 0, len(tokens))}
 	for _, t := range tokens {
 		item := h.toJSON(t)
 		made := open[t.ID]
 		item.EndsWithIt = &made
 		item.LetIn = letIn[t.ID]
+		item.Accounts = accounts[t.ID]
 		out.Tokens = append(out.Tokens, item)
 	}
 	kit.OK(w, r, out)
@@ -383,5 +392,7 @@ func (h *handlers) revoke(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = h.d.LogAction(r, ending.AuditAction(), ending.AuditText())
-	kit.OK(w, r, revoked{tokenJSON: h.toJSON(ending.Token), Ended: ending.Ended})
+	answer := revoked{tokenJSON: h.toJSON(ending.Token), Ended: ending.Ended}
+	answer.Accounts = ending.Accounts
+	kit.OK(w, r, answer)
 }

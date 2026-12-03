@@ -109,8 +109,8 @@ export function madeList(made: Made, t: Translate): string {
 
 /**
  * The revoke dialog's text: what revoking does, what ends with the token
- * when it made something, and the computers it let in, which stay, for
- * the admin to check
+ * when it made something, and the computers it let in and the accounts it
+ * created, which stay, for the admin to check
  */
 export function revokeMessage(tok: ApiToken, t: Translate): string {
 	const parts = [t('api_tokens.revoke_confirm', { name: tok.name })];
@@ -119,6 +119,9 @@ export function revokeMessage(tok: ApiToken, t: Translate): string {
 	if (tok.let_in.length) {
 		const computers = tok.let_in.map((c) => (c.name ? `${c.name} (${c.device_id})` : c.device_id)).join(', ');
 		parts.push(t('api_tokens.let_in', { list: computers }));
+	}
+	if (tok.accounts.length) {
+		parts.push(t('api_tokens.accounts_stay', { list: tok.accounts.map((a) => a.username).join(', ') }));
 	}
 	return parts.join(' ');
 }

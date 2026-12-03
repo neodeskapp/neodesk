@@ -2541,7 +2541,8 @@
     "action_tenant_devices_assigned": "Dispositivi assegnati al tenant",
     "action_tenant_device_removed": "Dispositivo rimosso dal tenant",
     "action_tenant_user_assigned": "Account assegnato al tenant",
-    "action_tenant_user_removed": "Account rimosso dal tenant"
+    "action_tenant_user_removed": "Account rimosso dal tenant",
+    "action_template_deleted": "Modello eliminato"
   },
   "generator": {
     "errors": {
@@ -5279,7 +5280,8 @@
     "scim_access": "Provisioning SCIM",
     "scim_title": "Provisioning SCIM",
     "scim_side_note": "Entra ID, Okta e altri provider di identità tengono aggiornati qui gli account con accesso singolo e i gruppi. Crea un token per il provisioning SCIM e dai al provider questo indirizzo.",
-    "scim_url": "Indirizzo SCIM"
+    "scim_url": "Indirizzo SCIM",
+    "accounts_stay": "Gli account creati con esso restano: {list}. Controllali nella pagina Utenti."
   },
   "help_request": {
     "device": "Dispositivo",

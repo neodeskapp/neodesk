@@ -2541,7 +2541,8 @@
     "action_tenant_devices_assigned": "Geräte dem Mandanten zugewiesen",
     "action_tenant_device_removed": "Gerät vom Mandanten entfernt",
     "action_tenant_user_assigned": "Konto dem Mandanten zugewiesen",
-    "action_tenant_user_removed": "Konto vom Mandanten entfernt"
+    "action_tenant_user_removed": "Konto vom Mandanten entfernt",
+    "action_template_deleted": "Vorlage gelöscht"
   },
   "generator": {
     "errors": {
@@ -5279,7 +5280,8 @@
     "scim_access": "SCIM-Bereitstellung",
     "scim_title": "SCIM-Bereitstellung",
     "scim_side_note": "Entra ID, Okta und andere Identitätsanbieter halten hier Single-Sign-on-Konten und Gruppen aktuell. Erstelle ein Token für die SCIM-Bereitstellung und gib dem Anbieter diese Adresse.",
-    "scim_url": "SCIM-Adresse"
+    "scim_url": "SCIM-Adresse",
+    "accounts_stay": "Konten, die damit angelegt wurden, bleiben: {list}. Prüfe sie auf der Seite Benutzer."
   },
   "help_request": {
     "device": "Gerät",

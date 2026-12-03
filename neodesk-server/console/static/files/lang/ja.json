@@ -2541,7 +2541,8 @@
     "action_tenant_devices_assigned": "デバイスをテナントに割り当て",
     "action_tenant_device_removed": "デバイスをテナントから削除",
     "action_tenant_user_assigned": "アカウントをテナントに割り当て",
-    "action_tenant_user_removed": "アカウントをテナントから削除"
+    "action_tenant_user_removed": "アカウントをテナントから削除",
+    "action_template_deleted": "テンプレートを削除"
   },
   "generator": {
     "errors": {
@@ -5279,7 +5280,8 @@
     "scim_access": "SCIM プロビジョニング",
     "scim_title": "SCIM プロビジョニング",
     "scim_side_note": "Entra ID、Okta などの ID プロバイダーがここでシングルサインオンのアカウントとグループを最新に保ちます。SCIM プロビジョニング用のトークンを作り、プロバイダーにこのアドレスを渡してください。",
-    "scim_url": "SCIM アドレス"
+    "scim_url": "SCIM アドレス",
+    "accounts_stay": "これで作成したアカウントは残ります: {list}。[ユーザー] ページで確認してください。"
   },
   "help_request": {
     "device": "デバイス",

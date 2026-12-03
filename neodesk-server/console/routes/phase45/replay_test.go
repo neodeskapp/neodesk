@@ -82,8 +82,25 @@ func TestNodeAnswers(t *testing.T) {
 		// A profile save that takes the address away changes it as Your
 		// account does (package emailchange), which notes email_changed
 		// beside Node's profile_updated
+		// #621: a template's delete deletes it, where Node answered 501
+		// db_backend_missing_run after the id's check (BUGS C2). The steps
+		// whose id passed the check delete an id no template has, so the
+		// templates stay for the steps after them as Node kept them; the
+		// answer is 404 template_not_found.
+		// TestDeletingATemplateRevokesItsToken deletes one.
+		deletes := 0
+		defer func() {
+			if deletes == 0 {
+				t.Error("no step deleted a template")
+			}
+		}()
 		for i, step := range rec.Steps {
 			rec.Steps[i].Path = renamedPath(step.Path)
+			if step.Method == http.MethodDelete && strings.HasPrefix(rec.Steps[i].Path, "/api/companion-templates/") && step.Status == http.StatusNotImplemented {
+				rec.Steps[i].Path = "/api/companion-templates/987654321"
+				rec.Steps[i].Status, rec.Steps[i].Answer = http.StatusNotFound, `{"success":false,"error":"template_not_found"}`
+				deletes++
+			}
 			if step.SQL == "SELECT action, details, user_id FROM audit_log ORDER BY id" {
 				rec.Steps[i].SQL = "SELECT action, details, user_id FROM audit_log WHERE action <> 'email_changed' ORDER BY id"
 			}

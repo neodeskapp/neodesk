@@ -21,9 +21,9 @@ import (
 )
 
 // Agent templates are enrollment presets with a one-use token
-// (agent_templates, which store.Migrate creates). Deleting one still
-// answers 501 after its checks: its route calls a database function the
-// old console's database service does not have (BUGS C2).
+// (agent_templates, which store.Migrate creates). Deleting one revokes
+// its token: enrollment and registration no longer find it (#621; the old
+// console answered 501 here, BUGS C2).
 
 type templateList struct {
 	Success   bool          `json:"success"`
@@ -63,6 +63,11 @@ func hint(token string) string {
 		return "…"
 	}
 	return token[:8] + "…"
+}
+
+// templateDeleted is {success: true}.
+type templateDeleted struct {
+	Success bool `json:"success"`
 }
 
 type templateCreated struct {
@@ -149,14 +154,31 @@ func newEnrollmentToken() (string, error) {
 }
 
 // deleteTemplate answers DELETE /api/companion-templates/{id}: the id must be
-// a positive number, and then the store cannot delete it.
+// a positive number (400 invalid_id). The template goes, and with it its
+// enrollment token, which then admits no device; one already enrolled
+// keeps its own token. A template that is not there answers 404
+// template_not_found.
 func (h *handlers) deleteTemplate(w http.ResponseWriter, r *http.Request) {
 	id, ok := jsreq.ParseInt(r.PathValue("id"), 10)
 	if !ok || math.IsInf(id, 0) || id <= 0 {
 		fail(w, r, http.StatusBadRequest, "invalid_id")
 		return
 	}
-	fail(w, r, http.StatusNotImplemented, "db_backend_missing_run")
+	name, found := "", false
+	if id < math.MaxInt64 {
+		var err error
+		if name, found, err = removeTemplate(r.Context(), h.d.Store, int64(id)); err != nil {
+			h.log.Error("Delete agent template error:", err)
+			fail(w, r, http.StatusInternalServerError, "Internal Server Error")
+			return
+		}
+	}
+	if !found {
+		fail(w, r, http.StatusNotFound, "template_not_found")
+		return
+	}
+	_ = h.d.LogAction(r, "template_deleted", "Deleted agent template: "+name)
+	kit.JSON(w, r, http.StatusOK, templateDeleted{Success: true})
 }
 
 // enroll answers POST /api/nd/enroll {enrollment_token, device_id}, which

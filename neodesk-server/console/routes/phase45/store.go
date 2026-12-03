@@ -110,6 +110,24 @@ func insertTemplate(ctx context.Context, db *store.DB, name, description, config
 	return err
 }
 
+// removeTemplate deletes the template id and reports its name and
+// whether it was there.
+func removeTemplate(ctx context.Context, db *store.DB, id int64) (name string, found bool, err error) {
+	err = db.InTx(ctx, func(tx *store.Tx) error {
+		var cell jsbind.Cell
+		switch err := tx.QueryRow(ctx, "SELECT name FROM agent_templates WHERE id = ?", id).Scan(&cell); {
+		case errors.Is(err, sql.ErrNoRows):
+			return nil
+		case err != nil:
+			return err
+		}
+		name, found = cell.Value().ToString(), true
+		_, err := tx.Exec(ctx, "DELETE FROM agent_templates WHERE id = ?", id)
+		return err
+	})
+	return name, found, err
+}
+
 // enrollmentTemplate is the part of a template that enrollment reads.
 type enrollmentTemplate struct {
 	Name       jsbind.Cell

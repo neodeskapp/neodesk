@@ -2554,7 +2554,8 @@
     "action_tenant_devices_assigned": "تم تعيين أجهزة للمستأجر",
     "action_tenant_device_removed": "تمت إزالة جهاز من المستأجر",
     "action_tenant_user_assigned": "تم تعيين حساب للمستأجر",
-    "action_tenant_user_removed": "تمت إزالة حساب من المستأجر"
+    "action_tenant_user_removed": "تمت إزالة حساب من المستأجر",
+    "action_template_deleted": "تم حذف قالب"
   },
   "generator": {
     "errors": {
@@ -5429,7 +5430,8 @@
     "scim_access": "التزويد عبر SCIM",
     "scim_title": "التزويد عبر SCIM",
     "scim_side_note": "يحدّث Entra ID وOkta ومزوّدو الهوية الآخرون هنا حسابات الدخول الموحّد ومجموعاتها. أنشئ رمزًا للتزويد عبر SCIM وأعطِ المزوّد هذا العنوان.",
-    "scim_url": "عنوان SCIM"
+    "scim_url": "عنوان SCIM",
+    "accounts_stay": "تبقى الحسابات التي أُنشئت به: {list}. تحقق منها في صفحة المستخدمون."
   },
   "help_request": {
     "device": "جهاز",

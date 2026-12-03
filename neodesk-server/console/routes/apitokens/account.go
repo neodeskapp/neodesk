@@ -108,5 +108,7 @@ func (h *handlers) revokeAccountToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = h.d.LogAccountAction(r, user.ID, ending.AuditAction(), ending.AuditText())
-	kit.OK(w, r, revoked{tokenJSON: h.toJSON(ending.Token), Ended: ending.Ended})
+	answer := revoked{tokenJSON: h.toJSON(ending.Token), Ended: ending.Ended}
+	answer.Accounts = ending.Accounts
+	kit.OK(w, r, answer)
 }

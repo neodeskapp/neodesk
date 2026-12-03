@@ -2545,7 +2545,8 @@
     "action_tenant_devices_assigned": "Przypisano urządzenia do dzierżawcy",
     "action_tenant_device_removed": "Usunięto urządzenie z dzierżawcy",
     "action_tenant_user_assigned": "Przypisano konto do dzierżawcy",
-    "action_tenant_user_removed": "Usunięto konto z dzierżawcy"
+    "action_tenant_user_removed": "Usunięto konto z dzierżawcy",
+    "action_template_deleted": "Usunięto szablon"
   },
   "generator": {
     "errors": {
@@ -5723,7 +5724,8 @@
     "scim_access": "Aprowizacja SCIM",
     "scim_title": "Aprowizacja SCIM",
     "scim_side_note": "Entra ID, Okta i inni dostawcy tożsamości aktualizują tu konta logowania jednokrotnego i grupy. Utwórz token aprowizacji SCIM i podaj dostawcy ten adres.",
-    "scim_url": "Adres SCIM"
+    "scim_url": "Adres SCIM",
+    "accounts_stay": "Konta utworzone za jego pomocą zostają: {list}. Sprawdź je na stronie Użytkownicy."
   },
   "help_request": {
     "device": "Urządzenie",

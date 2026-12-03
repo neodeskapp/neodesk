@@ -113,7 +113,11 @@ func init() {
 			Body: map[string]any{"name": "x", "description": toString}, Roles: writers,
 		},
 		contract.Case{Name: "template-create-without-csrf-token", Method: "POST", Path: "/api/companion-templates", Body: map[string]any{"name": "x"}, NoCSRF: true, Roles: some},
-		contract.Case{Name: "template-delete", Method: "DELETE", Path: "/api/companion-templates/1"},
+		// #621: a delete deletes the template (Node answered 501, BUGS C2).
+		// The case names an id no template has, so the templates the cases
+		// above made stay for the roles after it; the tests of
+		// console/routes/phase45 delete one.
+		contract.Case{Name: "template-delete", Method: "DELETE", Path: "/api/companion-templates/987654321"},
 		templateDelete("template-delete-zero", "0"),
 		templateDelete("template-delete-negative", "-1"),
 		templateDelete("template-delete-not-a-number", "abc"),

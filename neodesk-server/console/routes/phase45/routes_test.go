@@ -2,10 +2,12 @@ package phase45_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -339,6 +341,57 @@ func TestTemplateNameTaken(t *testing.T) {
 		}
 		if res := admin.Do("POST", "/api/companion-templates", `{"name":"Front desk","description":"again"}`); res.Status != http.StatusConflict || res.Body != `{"success":false,"error":"name_exists"}` {
 			t.Errorf("taken: %d %s", res.Status, res.Body)
+		}
+	})
+}
+
+// Deleting a template revokes its enrollment token (#621): enrollment
+// with it answers invalid_token afterwards, the list no longer has it, the
+// audit log says so, and a template that is not there (also one beyond
+// any id) is 404 template_not_found.
+func TestDeletingATemplateRevokesItsToken(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := routetest.New(t, routetest.Options{DB: db})
+		admin := w.As("admin")
+		res := admin.Do("POST", "/api/companion-templates", `{"name":"Front desk"}`)
+		if res.Status != http.StatusCreated {
+			t.Fatalf("create: %d %s", res.Status, res.Body)
+		}
+		var created struct {
+			Token string `json:"enrollment_token"`
+		}
+		if err := json.Unmarshal([]byte(res.Body), &created); err != nil || created.Token == "" {
+			t.Fatalf("create: %s", res.Body)
+		}
+		enroll := `{"enrollment_token":"` + created.Token + `","device_id":"dev"}`
+		if res := w.SignedOut().Do("POST", "/api/nd/enroll", enroll); res.Status != http.StatusOK {
+			t.Fatalf("enroll before the delete: %d %s", res.Status, res.Body)
+		}
+		var id int64
+		if err := db.QueryRow(context.Background(), "SELECT id FROM agent_templates WHERE name = 'Front desk'").Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		path := "/api/companion-templates/" + strconv.FormatInt(id, 10)
+		if res := admin.Do("DELETE", path, ""); res.Status != http.StatusOK || res.Body != `{"success":true}` {
+			t.Fatalf("delete: %d %s", res.Status, res.Body)
+		}
+		if res := w.SignedOut().Do("POST", "/api/nd/enroll", enroll); res.Status != http.StatusUnauthorized || res.Body != `{"success":false,"error":"invalid_token"}` {
+			t.Errorf("enroll after the delete: %d %s", res.Status, res.Body)
+		}
+		if res := admin.Do("GET", "/api/companion-templates", ""); res.Status != http.StatusOK || strings.Contains(res.Body, "Front desk") {
+			t.Errorf("list after the delete: %d %s", res.Status, res.Body)
+		}
+		var details string
+		if err := db.QueryRow(context.Background(), "SELECT details FROM audit_log WHERE action = 'template_deleted'").Scan(&details); err != nil || details != "Deleted agent template: Front desk" {
+			t.Errorf("audit: %q %v", details, err)
+		}
+		for _, gone := range []string{path, "/api/companion-templates/99999999999999999999999"} {
+			if res := admin.Do("DELETE", gone, ""); res.Status != http.StatusNotFound || res.Body != `{"success":false,"error":"template_not_found"}` {
+				t.Errorf("delete %s: %d %s", gone, res.Status, res.Body)
+			}
+		}
+		if res := admin.Do("DELETE", "/api/companion-templates/0", ""); res.Status != http.StatusBadRequest || res.Body != `{"success":false,"error":"invalid_id"}` {
+			t.Errorf("delete 0: %d %s", res.Status, res.Body)
 		}
 	})
 }

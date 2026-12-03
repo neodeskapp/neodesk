@@ -2543,7 +2543,8 @@
     "action_tenant_devices_assigned": "Zařízení přiřazena tenantovi",
     "action_tenant_device_removed": "Zařízení odebráno tenantovi",
     "action_tenant_user_assigned": "Účet přiřazen tenantovi",
-    "action_tenant_user_removed": "Účet odebrán tenantovi"
+    "action_tenant_user_removed": "Účet odebrán tenantovi",
+    "action_template_deleted": "Šablona odstraněna"
   },
   "generator": {
     "errors": {
@@ -5321,7 +5322,8 @@
     "scim_access": "Zřizování přes SCIM",
     "scim_title": "Zřizování přes SCIM",
     "scim_side_note": "Entra ID, Okta a další poskytovatelé identity zde udržují aktuální účty jednotného přihlášení a skupiny. Vytvořte token pro zřizování přes SCIM a dejte poskytovateli tuto adresu.",
-    "scim_url": "Adresa SCIM"
+    "scim_url": "Adresa SCIM",
+    "accounts_stay": "Účty, které s ním byly vytvořeny, zůstávají: {list}. Zkontrolujte je na stránce Uživatelé."
   },
   "help_request": {
     "device": "Zařízení",
