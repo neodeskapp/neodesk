@@ -73,7 +73,11 @@ describe('updated', () => {
 });
 
 describe('count line', () => {
-	const rows = [row({ cpu_percent: 10 }), row({ device_id: '2', cpu_percent: '31' }), row({ device_id: '3' })];
+	const rows = [
+		row({ cpu_percent: 10 }),
+		row({ device_id: '2', cpu_percent: '31' }),
+		row({ device_id: '3' })
+	];
 
 	test('devices, average load and what the search shows', () => {
 		expect(countLine(rows, false, false, 3)).toEqual([

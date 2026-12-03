@@ -322,7 +322,9 @@ export function getServerBuildInfo() {
 }
 
 const BuildStep = v.optional(
-	v.nullable(v.looseObject({ success: v.optional(v.boolean()), error: Text, duration_ms: Num, version: Text }))
+	v.nullable(
+		v.looseObject({ success: v.optional(v.boolean()), error: Text, duration_ms: Num, version: Text })
+	)
 );
 
 export const InstallResult = v.looseObject({

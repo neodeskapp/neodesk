@@ -336,7 +336,12 @@
 {#snippet dnsTypeCell(r: { type: string })}{r.type}{/snippet}
 {#snippet dnsValueCell(r: { value: string })}<span class="mono wrap">{r.value}</span>{/snippet}
 {#snippet procNameCell(p: Proc)}<span class="mono wrap">{p.name || p.command || ''}</span>{/snippet}
-{#snippet procCpuCell(p: Proc)}{#if p.cpu_percent === null || p.cpu_percent === undefined}–{:else}{formatNumber(Number(p.cpu_percent) || 0, { maximumFractionDigits: 1 })}{/if}{/snippet}
+{#snippet procCpuCell(
+	p: Proc
+)}{#if p.cpu_percent === null || p.cpu_percent === undefined}–{:else}{formatNumber(
+			Number(p.cpu_percent) || 0,
+			{ maximumFractionDigits: 1 }
+		)}{/if}{/snippet}
 {#snippet procMemCell(p: Proc)}{formatBytes(Number(p.memory_bytes) || 0)}{/snippet}
 {#snippet diskMountCell(d: Disk)}<span class="mono">{d.mount || d.name || ''}</span>{/snippet}
 {#snippet diskUsedCell(d: Disk)}{@const pct = diskPercent(d.used_bytes, d.total_bytes)}<Meter

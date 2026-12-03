@@ -323,7 +323,9 @@ describe('device data', () => {
 			} as Partial<PanelDevice>)
 		);
 		expect(fromSnapshot?.memoryBytes).toBe(17_179_869_184);
-		const fromConsole = sysinfoOf(device({ sysinfo: { memory_bytes: 16 * 1024 ** 3, memory_gb: 99 } } as Partial<PanelDevice>));
+		const fromConsole = sysinfoOf(
+			device({ sysinfo: { memory_bytes: 16 * 1024 ** 3, memory_gb: 99 } } as Partial<PanelDevice>)
+		);
 		expect(fromConsole?.memoryBytes).toBe(16 * 1024 ** 3);
 	});
 

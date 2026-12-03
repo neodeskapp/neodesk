@@ -258,7 +258,11 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 			desktop: [],
 			companion: [],
 			headless: [],
-			none: ['connection.max_session_duration_minutes', 'connection.idle_lock_timeout_minutes', 'connection.wallpaper'],
+			none: [
+				'connection.max_session_duration_minutes',
+				'connection.idle_lock_timeout_minutes',
+				'connection.wallpaper'
+			],
 			server: []
 		});
 		expect(whoApplies('security', r)).toEqual({

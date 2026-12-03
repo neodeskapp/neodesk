@@ -64,7 +64,12 @@ describe('current load', () => {
 	});
 
 	test('the newer of the console heartbeat and the telemetry snapshot wins', () => {
-		const older = { cpu_percent: 50, memory_percent: 50, disk_percent: 50, updated_at: '2026-11-24T20:00:00Z' };
+		const older = {
+			cpu_percent: 50,
+			memory_percent: 50,
+			disk_percent: 50,
+			updated_at: '2026-11-24T20:00:00Z'
+		};
 		const snap = metricsSnapshot({
 			cpu_percent: 5,
 			cpu_window_seconds: 60,
@@ -81,7 +86,14 @@ describe('usage history', () => {
 	test('samples carry network rates, and a CPU the device did not measure stays empty', () => {
 		const samples = usageSamples([
 			{ cpu_percent: null, memory_percent: 30, disk_percent: 22.5, at: '2026-11-24T22:01:30Z' },
-			{ cpu_percent: 37.5, memory_percent: 41.25, disk_percent: 22.5, at: '2026-11-24T22:00:00Z', received_bps: 8800, transmitted_bps: 240 }
+			{
+				cpu_percent: 37.5,
+				memory_percent: 41.25,
+				disk_percent: 22.5,
+				at: '2026-11-24T22:00:00Z',
+				received_bps: 8800,
+				transmitted_bps: 240
+			}
 		]);
 		expect(samples).toEqual([
 			{ t: Date.parse('2026-11-24T22:00:00Z'), cpu: 37.5, memory: 41.25, disk: 22.5, netRx: 1100, netTx: 30 },
@@ -94,7 +106,9 @@ describe('usage history', () => {
 	});
 
 	test('no network column without rates', () => {
-		const chart = usageChart(usageSamples([{ cpu_percent: 1, memory_percent: 2, disk_percent: 3, at: '2026-11-24T22:00:00Z' }]));
+		const chart = usageChart(
+			usageSamples([{ cpu_percent: 1, memory_percent: 2, disk_percent: 3, at: '2026-11-24T22:00:00Z' }])
+		);
 		expect(chart.hasNetwork).toBe(false);
 	});
 });

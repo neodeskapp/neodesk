@@ -71,7 +71,7 @@ export function share(value: unknown): number {
 }
 
 /** A disk's used share in percent (0 when the size is unknown) */
-export function diskShare(d: { size?: number | null; total?: number | null; used?: number | null }): number {
+export function diskShare(d: { sizeBytes?: number | null; usedBytes?: number | null }): number {
 	const total = Number(d.sizeBytes) || 0;
 	const used = Number(d.usedBytes) || 0;
 	return total > 0 ? (used / total) * 100 : 0;

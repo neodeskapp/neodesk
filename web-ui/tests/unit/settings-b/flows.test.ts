@@ -148,7 +148,7 @@ describe('update install', () => {
 
 	test('server part: built, or a failed build is an error step', async () => {
 		const ok = new InstallRun(
-			deps({ install: vi.fn(async () => result({ serverBuild: { success: true, duration: 61000 } })) })
+			deps({ install: vi.fn(async () => result({ serverBuild: { success: true, duration_ms: 61000 } })) })
 		);
 		await ok.run('eb84fef', true, true);
 		expect(ok.phases.server).toBe('done');
