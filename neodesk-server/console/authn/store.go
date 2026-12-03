@@ -320,6 +320,16 @@ func touchAccessToken(ctx context.Context, q store.Querier, token string) error 
 	return nil
 }
 
+// slideAccessToken notes the use of a token and moves its end to
+// expiresAt.
+func slideAccessToken(ctx context.Context, q store.Querier, token, expiresAt string) error {
+	query := `UPDATE access_tokens SET last_used = ` + store.NowSQL(q.Dialect()) + `, expires_at = ? WHERE token_hash = ?`
+	if _, err := q.Exec(ctx, query, expiresAt, HashAccessToken(token)); err != nil {
+		return fmt.Errorf("extend an access token: %w", err)
+	}
+	return nil
+}
+
 // The revocations of an account's tokens (a new sign-in of the client, a
 // sign-out, a new password) leave the device tokens alone: their user is
 // only the account that had them issued.

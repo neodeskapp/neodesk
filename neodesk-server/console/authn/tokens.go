@@ -182,7 +182,7 @@ func (s *Service) ValidateAccessToken(ctx context.Context, token string) (*Token
 	if err != nil || user == nil || s.ended(ctx, user) {
 		return nil, err
 	}
-	if err := touchAccessToken(ctx, s.db, token); err != nil {
+	if err := s.noteTokenUse(ctx, token, record); err != nil {
 		return nil, err
 	}
 	return &TokenUser{
@@ -192,6 +192,74 @@ func (s *Service) ValidateAccessToken(ctx context.Context, token string) (*Token
 		ClientID:   record.ClientID,
 		ClientUUID: record.ClientUUID,
 	}, nil
+}
+
+// The server settings of the client sessions besides the Session
+// duration (SessionDurationKey), which the API port applies too
+// (api/client_sessions.go): Extend session on activity, and the Maximum
+// session lifetime in days from the sign-in.
+const (
+	SessionSlidingKey = "client_session_sliding"
+	SessionMaxDaysKey = "client_session_max_days"
+	// DefaultSessionMaxDays is the Maximum session lifetime when none is
+	// saved
+	DefaultSessionMaxDays = 30
+)
+
+// sessionSliding reports whether a client's use extends its session:
+// the saved Extend session on activity, on when none is saved.
+func (s *Service) sessionSliding(ctx context.Context) (bool, error) {
+	value, err := s.configValue(ctx, SessionSlidingKey)
+	if err != nil {
+		return false, err
+	}
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "0", "false", "no", "off":
+		return false, nil
+	}
+	return true, nil
+}
+
+// sessionMaxDays is the saved Maximum session lifetime, 1 to 365 days,
+// else DefaultSessionMaxDays.
+func (s *Service) sessionMaxDays(ctx context.Context) (int, error) {
+	value, err := s.configValue(ctx, SessionMaxDaysKey)
+	if err != nil {
+		return 0, err
+	}
+	if ValidTokenExpiryDays(value) {
+		n, _ := strconv.Atoi(strings.TrimSpace(value))
+		return n, nil
+	}
+	return DefaultSessionMaxDays, nil
+}
+
+// noteTokenUse notes the use of an account's token. With Extend session on
+// activity on, as the API port does for its client sessions, the token
+// then lasts the Session duration from now, but no longer than the Maximum
+// session lifetime from its sign-in; with it off only the use is noted.
+func (s *Service) noteTokenUse(ctx context.Context, token string, record *AccessToken) error {
+	sliding, err := s.sessionSliding(ctx)
+	if err != nil {
+		return err
+	}
+	if !sliding {
+		return touchAccessToken(ctx, s.db, token)
+	}
+	maxDays, err := s.sessionMaxDays(ctx)
+	if err != nil {
+		return err
+	}
+	now := s.now().UTC()
+	created, ok := record.CreatedAt.Instant()
+	if !ok {
+		created = now
+	}
+	expires := now.Add(time.Duration(s.TokenLifetimeDays(ctx)) * 24 * time.Hour)
+	if deadline := created.Add(time.Duration(maxDays) * 24 * time.Hour); expires.After(deadline) {
+		expires = deadline
+	}
+	return slideAccessToken(ctx, s.db, token, s.expiryText(expires))
 }
 
 // RevokeClientTokens revokes the user's tokens with the client UUID when

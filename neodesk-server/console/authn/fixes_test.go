@@ -43,6 +43,47 @@ var scenarioFixes = []scenarioFix{
 	{"RV128", tokensKeptAsTheirHash},
 	{"L351", stopAtOtherServerNames},
 	{"L352", stopAtServerSignInLimits},
+	{"#625", sessionsInUseLast},
+}
+
+// sessionsInUseLast: a valid account token's use moves its end to the
+// Session duration from then, at most the Maximum session lifetime (30
+// days unsaved) from the sign-in, as the API port does (#625); Node only
+// noted the use. The recordings save neither setting, so the duration is
+// API_TOKEN_EXPIRY_DAYS (7 unset), and the sign-in is the moment the row
+// was written, which is when the scenario runs (0). The row's end becomes
+// that of the last use. TestTokenUseFollowsTheSessionSettings holds the
+// saved settings.
+func sessionsInUseLast(sc *scenarioVector) bool {
+	days := DefaultTokenExpiryDays
+	if v := sc.Env[TokenExpiryEnv]; v != nil {
+		days = intOr(*v, DefaultTokenExpiryDays)
+	}
+	ends := map[string]int64{}
+	for i := range sc.Steps {
+		step := &sc.Steps[i]
+		var token string
+		if step.Fn != "validateAccessToken" || step.At.Abs != nil || len(step.Args) == 0 || json.Unmarshal(step.Args[0], &token) != nil || string(step.Result) == "null" || len(step.Result) == 0 {
+			continue
+		}
+		end := step.At.Rel/1000 + int64(days)*86400
+		if deadline := int64(DefaultSessionMaxDays) * 86400; end > deadline {
+			end = deadline
+		}
+		ends[HashAccessToken(token)] = (end + 5) / 10 * 10
+	}
+	changed := false
+	for _, row := range sc.Tables["access_tokens"] {
+		hash, _ := row["token_hash"].(string)
+		end, used := ends[hash]
+		if !used {
+			continue
+		}
+		if was, ok := row["expires_at"].(float64); !ok || int64(was) != end {
+			row["expires_at"], changed = float64(end), true
+		}
+	}
+	return changed
 }
 
 // recordedLogins are the answers to /api/auth/login a step's stand-in of
