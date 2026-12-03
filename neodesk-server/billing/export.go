@@ -22,6 +22,10 @@ type ReportExportRow struct {
 	DeviceID   string
 	OrgID      string
 	OperatorID string
+	// DeviceName and OrgName are the names the PDF shows for its reader;
+	// the CSV holds the IDs only. Empty: the PDF shows the ID.
+	DeviceName string
+	OrgName    string
 	Summary    string
 	Category   string
 	TicketRef  string
@@ -168,8 +172,8 @@ func WriteReportsPDF(rows []ReportExportRow, labels PDFLabels, reader humanize.R
 		}
 		row(labels.Session, r.SessionID)
 		row(labels.Time, reader.DateTime(r.CreatedAt))
-		row(labels.Device, r.DeviceID)
-		row(labels.Organization, r.OrgID)
+		row(labels.Device, nameAndID(r.DeviceName, r.DeviceID))
+		row(labels.Organization, firstNonEmpty(r.OrgName, r.OrgID))
 		row(labels.Operator, r.OperatorID)
 		if r.Currency != "" {
 			row(labels.Billed, reader.Duration(time.Duration(r.BilledMin)*time.Minute))
@@ -194,6 +198,27 @@ func WriteReportsPDF(rows []ReportExportRow, labels PDFLabels, reader humanize.R
 		row(labels.Summary, r.Summary)
 	}
 	return doc.Bytes()
+}
+
+// nameAndID is "name (id)", or the one of the two there is.
+func nameAndID(name, id string) string {
+	name, id = strings.TrimSpace(name), strings.TrimSpace(id)
+	switch {
+	case name == "" || name == id:
+		return id
+	case id == "":
+		return name
+	}
+	return name + " (" + id + ")"
+}
+
+func firstNonEmpty(values ...string) string {
+	for _, v := range values {
+		if v = strings.TrimSpace(v); v != "" {
+			return v
+		}
+	}
+	return ""
 }
 
 // isolateLatin puts every word of s that holds a Latin letter in a

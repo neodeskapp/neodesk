@@ -2,6 +2,8 @@ package commercialization
 
 import (
 	"bytes"
+	"context"
+	"database/sql"
 	"net/http"
 	"strings"
 	"time"
@@ -39,6 +41,7 @@ func (h *handlers) reportsExport(csv http.HandlerFunc) http.HandlerFunc {
 		}
 		rows, err := billing.ReadReportsCSV(got.body.Bytes())
 		if err == nil {
+			h.nameRows(r.Context(), rows)
 			var pdf []byte
 			now := time.Now()
 			lang := kit.Lang(r)
@@ -51,6 +54,31 @@ func (h *handlers) reportsExport(csv http.HandlerFunc) http.HandlerFunc {
 		}
 		h.log.Error("Billing reports PDF error:", err)
 		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "errors.server_error", nil))
+	}
+}
+
+// nameRows gives the PDF's rows the names of their devices and
+// organizations, which its reader knows them by. A name it can't read
+// leaves the ID.
+func (h *handlers) nameRows(ctx context.Context, rows []billing.ReportExportRow) {
+	devices, orgs := map[string]string{}, map[string]string{}
+	lookup := func(cache map[string]string, query, id string) string {
+		if id == "" {
+			return ""
+		}
+		if name, ok := cache[id]; ok {
+			return name
+		}
+		var name sql.NullString
+		if err := h.d.Store.QueryRow(ctx, query, id).Scan(&name); err != nil {
+			name.String = ""
+		}
+		cache[id] = name.String
+		return name.String
+	}
+	for i := range rows {
+		rows[i].DeviceName = lookup(devices, `SELECT hostname FROM peers WHERE id = ?`, rows[i].DeviceID)
+		rows[i].OrgName = lookup(orgs, `SELECT name FROM organizations WHERE id = ?`, rows[i].OrgID)
 	}
 }
 
