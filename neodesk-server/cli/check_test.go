@@ -4,9 +4,11 @@ import (
 	"context"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/pem"
 	"math"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -401,4 +403,79 @@ func isASCII(s string) bool {
 		}
 	}
 	return true
+}
+
+// #739: without --api and --panel, check takes the install's ports from
+// its settings (the console's .env here): the client API port, the
+// console's port and, with HTTPS on, the HTTPS port, whose self-signed
+// certificate of the install passes. Flags still win, and a console that
+// is off (CONSOLE_PORT=0) is not checked.
+func TestCheckTakesTheInstallsPorts(t *testing.T) {
+	ok := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
+	redirect := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "https://127.0.0.1/health", http.StatusTemporaryRedirect)
+	})
+	api := httptest.NewServer(ok)
+	defer api.Close()
+	console := httptest.NewServer(redirect)
+	defer console.Close()
+	tlsConsole := httptest.NewTLSServer(ok)
+	defer tlsConsole.Close()
+	port := func(s *httptest.Server) string { return strconv.Itoa(s.Listener.Addr().(*net.TCPAddr).Port) }
+
+	dir := t.TempDir()
+	cert := filepath.Join(dir, "neodesk.crt")
+	if err := os.WriteFile(cert, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: tlsConsole.Certificate().Raw}), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	writeEnv := func(lines ...string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, ".env"), []byte(strings.Join(lines, "\n")+"\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run := func(args ...string) (int, string) {
+		env, out, _ := testEnv(map[string]string{"CONSOLE_DIR": dir})
+		return Check(args, env), out.String()
+	}
+	apiURL := "http://127.0.0.1:" + port(api) + "/api/health"
+	httpURL := "http://127.0.0.1:" + port(console) + "/health"
+	httpsURL := "https://127.0.0.1:" + port(tlsConsole) + "/health"
+
+	writeEnv("API_PORT="+port(api), "PORT="+port(console), "HTTPS_ENABLED=true", "HTTPS_PORT="+port(tlsConsole),
+		"SSL_CERT_PATH="+cert, "SSL_KEY_PATH="+filepath.Join(dir, "neodesk.key"))
+	status, out := run()
+	want := "PASS " + apiURL + " (200)\nPASS " + httpURL + " (307)\nPASS " + httpsURL + " (200)\n"
+	if status != 0 || out != want {
+		t.Fatalf("an install on its own ports: exit %d\n%s\nwant\n%s", status, out, want)
+	}
+
+	// CONSOLE_PORT before PORT; the HTTPS port down fails the check
+	tlsConsole.Close()
+	writeEnv("API_PORT="+port(api), "CONSOLE_PORT="+port(console), "PORT=1", "HTTPS_ENABLED=true", "HTTPS_PORT="+port(tlsConsole),
+		"SSL_CERT_PATH="+cert, "SSL_KEY_PATH="+filepath.Join(dir, "neodesk.key"))
+	status, out = run()
+	if status != 1 || !strings.Contains(out, "PASS "+httpURL+" (307)") || !strings.Contains(out, "FAIL "+httpsURL) {
+		t.Errorf("an install whose HTTPS port is down: exit %d\n%s", status, out)
+	}
+
+	// HTTPS off: the console's port only
+	writeEnv("API_PORT="+port(api), "CONSOLE_PORT="+port(console), "HTTPS_ENABLED=false", "HTTPS_PORT="+port(tlsConsole))
+	status, out = run()
+	if want := "PASS " + apiURL + " (200)\nPASS " + httpURL + " (307)\n"; status != 0 || out != want {
+		t.Errorf("an install without HTTPS: exit %d\n%s", status, out)
+	}
+
+	// The console off: the API only
+	writeEnv("API_PORT="+port(api), "CONSOLE_PORT=0")
+	if status, out = run(); status != 0 || out != "PASS "+apiURL+" (200)\n" {
+		t.Errorf("an install without a console: exit %d\n%s", status, out)
+	}
+
+	// Flags win over the install's addresses
+	writeEnv("API_PORT=1", "CONSOLE_PORT=1")
+	status, out = run("--api", apiURL, "--panel", httpURL)
+	if want := "PASS " + apiURL + " (200)\nPASS " + httpURL + " (307)\n"; status != 0 || out != want {
+		t.Errorf("--api and --panel: exit %d\n%s", status, out)
+	}
 }
