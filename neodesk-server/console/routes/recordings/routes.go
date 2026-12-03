@@ -141,6 +141,9 @@ func (h *handlers) sweep(ctx context.Context) {
 	for _, r := range res.Interrupted {
 		_ = h.d.Audit.Write(ctx, 0, "recording_interrupted", "Recording "+r.ID+" of device "+r.DeviceID+" ended: no more pieces came", "")
 	}
+	for _, r := range res.Duplicates {
+		_ = h.d.Audit.Write(ctx, 0, "recording_deleted", "Recording "+r.ID+" of device "+r.DeviceID+" deleted: the computer sent nothing, the browser recorded the session", "")
+	}
 	for _, r := range res.Expired {
 		_ = h.d.Audit.Write(ctx, 0, "recording_expired", "Recording "+r.ID+" of device "+r.DeviceID+" deleted after its retention", "")
 	}

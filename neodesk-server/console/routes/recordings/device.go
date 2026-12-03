@@ -104,6 +104,10 @@ func (h *handlers) clientRefuse(w http.ResponseWriter, r *http.Request, err erro
 // Every answer is JSON; a refusal has "error", which stops the app's
 // upload. Recording off for the device refuses "new" with
 // recording_off.
+// webRemotePeer is the peer id the console's browser viewer connects
+// with (peer_connection_sessions.peer_id).
+const webRemotePeer = "panel-web-remote"
+
 func (h *handlers) clientUpload(w http.ResponseWriter, r *http.Request) {
 	device := kit.Device(r)
 	if device == nil {
@@ -137,9 +141,19 @@ func (h *handlers) clientUpload(w http.ResponseWriter, r *http.Request) {
 		session := h.sessionOf(ctx, t.id)
 		username := ""
 		if session != nil {
-			var name sql.NullString
-			if err := h.d.Store.QueryRow(ctx, `SELECT username FROM peer_connection_sessions WHERE id = ?`, *session).Scan(&name); err == nil {
+			var name, from sql.NullString
+			if err := h.d.Store.QueryRow(ctx, `SELECT username, peer_id FROM peer_connection_sessions WHERE id = ?`, *session).Scan(&name, &from); err == nil {
 				username = name.String
+			}
+			// A session from the console's browser viewer names the viewer
+			// ("web_remote"); the person is the one its browser recording
+			// names (#664)
+			if from.String == webRemotePeer {
+				var person sql.NullString
+				if err := h.d.Store.QueryRow(ctx, `SELECT username FROM recording_recordings WHERE device_id = ? AND source = 'browser' AND state = ? ORDER BY started_ms DESC LIMIT 1`,
+					t.id, recordings.StateRecording).Scan(&person); err == nil && person.String != "" {
+					username = person.String
+				}
 			}
 		}
 		rec, err := h.rec.Begin(ctx, recordings.Start{
