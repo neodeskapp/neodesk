@@ -101,7 +101,12 @@ describe('the run of a window in the list', () => {
 	});
 
 	test('repeating windows say how they repeat, in the console language', () => {
-		const weekly = win({ schedule: 'weekly', days: ['mon', 'sat'], start_time: '22:00', duration_minutes: 90 });
+		const weekly = win({
+			schedule: 'weekly',
+			days: ['mon', 'sat'],
+			start_time: '22:00',
+			duration_minutes: 90
+		});
 		expect(scheduleText(weekly, t, 'Europe/Berlin')).toBe(
 			'maintenance.schedule_weekly {"days":"Mon and Sat","time":"22:00","length":"1 hr 30 mins"}'
 		);
@@ -129,7 +134,12 @@ describe('the run of a window in the list', () => {
 		expect(scheduleText(weekly, t, 'Europe/Berlin')).toBe(
 			'maintenance.schedule_weekly {"days":"Sat","time":"22:00","length":"1 hr"}'
 		);
-		const cron = win({ schedule: 'cron', cron: '30 2 * * *', duration_minutes: 30, zone: 'America/New_York' });
+		const cron = win({
+			schedule: 'cron',
+			cron: '30 2 * * *',
+			duration_minutes: 30,
+			zone: 'America/New_York'
+		});
 		expect(scheduleText(cron, t, 'Europe/Berlin')).toBe(
 			'maintenance.schedule_cron {"cron":"30 2 * * * America/New_York","length":"30 mins"}'
 		);
