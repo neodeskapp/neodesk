@@ -4,6 +4,7 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 import namedIconControl from './eslint-rules/named-icon-control.ts';
 import noLiteralUiText from './eslint-rules/no-literal-ui-text.ts';
+import noRawFormat from './eslint-rules/no-raw-format.ts';
 
 export default ts.config(
 	{
@@ -55,6 +56,13 @@ export default ts.config(
 			local: { rules: { 'no-literal-ui-text': noLiteralUiText, 'named-icon-control': namedIconControl } }
 		},
 		rules: { 'local/no-literal-ui-text': 'error', 'local/named-icon-control': 'error' }
+	},
+	// Dates, times, numbers and sizes for people go through #lib/i18n/format.ts
+	// (eslint-rules/no-raw-format.ts says what it reports and which files may)
+	{
+		files: ['src/**/*.ts', 'src/**/*.svelte'],
+		plugins: { format: { rules: { 'no-raw-format': noRawFormat } } },
+		rules: { 'format/no-raw-format': 'warn' }
 	},
 	{
 		files: ['tests/**', 'e2e/**'],
