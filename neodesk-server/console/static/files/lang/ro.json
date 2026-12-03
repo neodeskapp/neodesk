@@ -10395,7 +10395,8 @@
     "release": "Ridică reținerea",
     "release_title": "Ridici reținerea legală?",
     "release_message": "Înregistrarea de pe {device} din {when} revine la perioada de păstrare și poate fi ștearsă din nou.",
-    "released": "Reținerea legală a fost ridicată."
+    "released": "Reținerea legală a fost ridicată.",
+    "err_unreadable": "Această înregistrare nu poate fi deschisă pe acest server: părțile ei lipsesc sau au fost criptate cu altă cheie de înregistrări. Pune la loc recordings.key și dosarul de înregistrări de pe serverul care a făcut-o."
   },
   "personal_data": {
     "export_menu": "Exportă datele personale…",

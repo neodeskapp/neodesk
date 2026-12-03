@@ -162,6 +162,8 @@ var (
 		"This recording has no legal hold."}
 	ErrHoldReason = &Refusal{"recording_hold_reason", http.StatusBadRequest,
 		"Say why the recording is held, in at most 500 characters."}
+	ErrUnreadable = &Refusal{"recording_unreadable", http.StatusConflict,
+		"This recording can't be opened on this server: its pieces are missing or were encrypted with another recordings key. Put back recordings.key and the recordings folder of the server that made it."}
 	ErrKeyMissing = &Refusal{"recording_key_missing", http.StatusServiceUnavailable,
 		"The recordings key can't be read, so recordings can't be encrypted. Check the file recordings.key beside the database."}
 )

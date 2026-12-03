@@ -10337,7 +10337,8 @@
     "release": "Bewaarplicht opheffen",
     "release_title": "Juridische bewaarplicht opheffen?",
     "release_message": "De opname van {device} van {when} valt weer onder de bewaartermijn en kan weer worden verwijderd.",
-    "released": "De juridische bewaarplicht is opgeheven."
+    "released": "De juridische bewaarplicht is opgeheven.",
+    "err_unreadable": "Deze opname kan op deze server niet worden geopend: de delen ontbreken of zijn versleuteld met een andere opnamesleutel. Zet recordings.key en de opnamemap terug van de server die de opname maakte."
   },
   "personal_data": {
     "export_menu": "Persoonsgegevens exporteren…",

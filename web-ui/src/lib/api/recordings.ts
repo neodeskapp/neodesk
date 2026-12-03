@@ -297,6 +297,32 @@ export function mediaUrl(id: string): string {
 	return `/api/recordings/${enc(id)}/media`;
 }
 
+/** The reason in a refusal of the server ({error}), '' when it has none */
+export async function refusalText(res: Response): Promise<string> {
+	try {
+		const body: unknown = await res.json();
+		if (body && typeof body === 'object' && 'error' in body && typeof body.error === 'string')
+			return body.error;
+	} catch {
+		// not JSON
+	}
+	return '';
+}
+
+/**
+ * Why the player can't play a recording: the server's refusal of its
+ * media address (pieces gone, another server's key), '' when the file
+ * answers or the refusal gives no reason
+ */
+export async function mediaProblem(id: string): Promise<string> {
+	const res = await fetch(mediaUrl(id), { credentials: 'same-origin', headers: { Range: 'bytes=0-0' } });
+	if (res.ok) {
+		void res.body?.cancel();
+		return '';
+	}
+	return refusalText(res);
+}
+
 /** The address of the file as a download */
 export function downloadUrl(id: string): string {
 	return `/api/recordings/${enc(id)}/download`;

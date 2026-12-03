@@ -10343,7 +10343,8 @@
     "release": "Zárolás feloldása",
     "release_title": "Feloldod a jogi zárolást?",
     "release_message": "{device} {when} időpontú felvételére újra a megőrzési idő vonatkozik, és újra törölhető.",
-    "released": "A jogi zárolás feloldva."
+    "released": "A jogi zárolás feloldva.",
+    "err_unreadable": "Ez a felvétel nem nyitható meg ezen a szerveren: a részei hiányoznak, vagy másik felvételkulccsal titkosították őket. Tedd vissza a recordings.key fájlt és a felvételek mappáját arról a szerverről, amely készítette."
   },
   "personal_data": {
     "export_menu": "Személyes adatok exportálása…",

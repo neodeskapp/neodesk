@@ -10337,7 +10337,8 @@
     "release": "보존 해제",
     "release_title": "법적 보존을 해제할까요?",
     "release_message": "{when}의 {device} 녹화는 다시 보존 기간을 따르며 다시 삭제할 수 있습니다.",
-    "released": "법적 보존을 해제했습니다."
+    "released": "법적 보존을 해제했습니다.",
+    "err_unreadable": "이 녹화는 이 서버에서 열 수 없습니다. 조각이 없거나 다른 녹화 키로 암호화되었습니다. 녹화를 만든 서버의 recordings.key와 녹화 폴더를 다시 넣으세요."
   },
   "personal_data": {
     "export_menu": "개인 데이터 내보내기…",

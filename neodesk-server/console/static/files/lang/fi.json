@@ -10343,7 +10343,8 @@
     "release": "Pura säilytys",
     "release_title": "Puretaanko oikeudellinen säilytys?",
     "release_message": "Laitteen {device} tallenne ajalta {when} palaa säilytysaikaansa ja sen voi taas poistaa.",
-    "released": "Oikeudellinen säilytys on purettu."
+    "released": "Oikeudellinen säilytys on purettu.",
+    "err_unreadable": "Tätä tallennetta ei voi avata tällä palvelimella: sen osat puuttuvat tai ne on salattu toisella tallenteiden avaimella. Palauta recordings.key ja tallennekansio palvelimelta, joka sen teki."
   },
   "personal_data": {
     "export_menu": "Vie henkilötiedot…",

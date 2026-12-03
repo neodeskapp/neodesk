@@ -10441,7 +10441,8 @@
     "release": "Zdejmij blokadę",
     "release_title": "Zdjąć blokadę prawną?",
     "release_message": "Nagranie z {device} z {when} wraca do swojego okresu przechowywania i znów można je usunąć.",
-    "released": "Blokada prawna została zdjęta."
+    "released": "Blokada prawna została zdjęta.",
+    "err_unreadable": "Tego nagrania nie można otworzyć na tym serwerze: brakuje jego części albo zostały zaszyfrowane innym kluczem nagrań. Przywróć recordings.key i folder nagrań z serwera, który je utworzył."
   },
   "personal_data": {
     "export_menu": "Eksportuj dane osobowe…",

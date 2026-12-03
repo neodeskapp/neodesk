@@ -10343,7 +10343,8 @@
     "release": "Saklamayı kaldır",
     "release_title": "Yasal saklama kaldırılsın mı?",
     "release_message": "{device} cihazının {when} tarihli kaydı yeniden saklama süresine tabi olur ve yeniden silinebilir.",
-    "released": "Yasal saklama kaldırıldı."
+    "released": "Yasal saklama kaldırıldı.",
+    "err_unreadable": "Bu kayıt bu sunucuda açılamıyor: parçaları eksik ya da başka bir kayıt anahtarıyla şifrelenmiş. Kaydı yapan sunucunun recordings.key dosyasını ve kayıt klasörünü geri koy."
   },
   "personal_data": {
     "export_menu": "Kişisel verileri dışa aktar…",

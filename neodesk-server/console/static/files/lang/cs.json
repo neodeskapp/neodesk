@@ -10389,7 +10389,8 @@
     "release": "Zrušit blokaci",
     "release_title": "Zrušit právní blokaci?",
     "release_message": "Nahrávka z {device} z {when} se vrací ke své době uchování a lze ji znovu smazat.",
-    "released": "Právní blokace je zrušena."
+    "released": "Právní blokace je zrušena.",
+    "err_unreadable": "Tento záznam nelze na tomto serveru otevřít: jeho části chybí nebo byly zašifrovány jiným klíčem záznamů. Vraťte zpět recordings.key a složku záznamů ze serveru, který ho vytvořil."
   },
   "personal_data": {
     "export_menu": "Exportovat osobní údaje…",

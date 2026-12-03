@@ -10343,7 +10343,8 @@
     "release": "Häv bevarandekrav",
     "release_title": "Häva bevarandekravet?",
     "release_message": "Inspelningen av {device} från {when} följer åter sin lagringstid och kan tas bort igen.",
-    "released": "Bevarandekravet är hävt."
+    "released": "Bevarandekravet är hävt.",
+    "err_unreadable": "Den här inspelningen kan inte öppnas på den här servern: dess delar saknas eller krypterades med en annan inspelningsnyckel. Lägg tillbaka recordings.key och inspelningsmappen från servern som gjorde den."
   },
   "personal_data": {
     "export_menu": "Exportera personuppgifter…",
