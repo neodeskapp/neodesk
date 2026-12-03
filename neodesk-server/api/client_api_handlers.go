@@ -1104,8 +1104,11 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 	envelopeVerified := false
 	if len(body.NeoDeskEnvelope) > 0 {
 		opened, err := s.openTelemetryEnvelope(deviceID, body.NeoDeskEnvelope)
+		if err == nil {
+			sealedRejections.opened("NeoDesk heartbeat", deviceID)
+		}
 		if err != nil {
-			log.Printf("[api] NeoDesk heartbeat envelope rejected for %s: %v", deviceID, err)
+			sealedRejections.rejected("NeoDesk heartbeat", deviceID, err)
 			writeJSON(w, http.StatusOK, map[string]any{"modified_at": s.clientBrandingModifiedAt()})
 			return
 		}
@@ -1151,9 +1154,10 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 	if len(body.TelemetryEnvelope) > 0 {
 		decrypted, err := s.openTelemetryEnvelope(deviceID, body.TelemetryEnvelope)
 		if err != nil {
-			log.Printf("[api] telemetry envelope rejected for %s: %v", deviceID, err)
+			sealedRejections.rejected("telemetry", deviceID, err)
 			body.Telemetry = nil
 		} else {
+			sealedRejections.opened("telemetry", deviceID)
 			body.Telemetry = decrypted.Payload
 			telemetryVerified = true
 		}
