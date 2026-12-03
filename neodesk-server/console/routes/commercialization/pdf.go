@@ -83,14 +83,10 @@ func (h *handlers) nameRows(ctx context.Context, rows []billing.ReportExportRow)
 }
 
 // reader is how the PDF writes values for the account that asked for
-// it: its time zone, and the Formats of the request's language and
-// browser.
+// it: its time zone, Formats and Clock, Automatic resolved from the
+// request's browser and language.
 func (h *handlers) reader(r *http.Request) humanize.Reader {
-	return humanize.ForAccount(humanize.Account{
-		Language:       kit.Lang(r),
-		TimeZone:       people.TimeZone(r.Context(), h.d.Store, kit.UserID(r)),
-		AcceptLanguage: r.Header.Get("Accept-Language"),
-	})
+	return people.PrefsOf(r.Context(), h.d.Store, kit.UserID(r)).Reader(kit.Lang(r), r.Header.Get("Accept-Language"))
 }
 
 // pdfLabels are the PDF's texts in lang, t the language's text of a key.
