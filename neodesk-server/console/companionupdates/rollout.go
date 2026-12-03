@@ -2,6 +2,7 @@ package companionupdates
 
 import (
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
@@ -499,7 +500,7 @@ func (s *Service) result(ctx context.Context, pin releasePin, d RolloutDevice) s
 }
 
 func (s *Service) rolloutAnswer(ctx context.Context, q Query) (*Update, bool) {
-	if s.opts.Store == nil || q.DeviceID == "" || q.Identity == "" {
+	if s.opts.Store == nil || q.DeviceID == "" || len(q.Identity) != 2*ed25519.PublicKeySize {
 		return nil, false
 	}
 	d, err := s.observe(ctx, q)
@@ -557,16 +558,18 @@ func (s *Service) observe(ctx context.Context, q Query) (RolloutDevice, error) {
 		if !errors.Is(err, sql.ErrNoRows) {
 			return d, err
 		}
-		key := s.opts.Store.Pick("lower(hex(p.pk))", "encode(p.pk, 'hex')")
+		// The API opened the heartbeat with the key of the signal server's
+		// device, so the identity is current even when the console's copy
+		// of the device is missing or older. A new key clears the group.
 		_, err = s.opts.Store.Exec(ctx, `INSERT INTO companion_update_devices
 			(device_id, identity, kind, bundle, version, platform, arch, format, rollout_protocol, failed_manifest, seen_at)
-			SELECT ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ? FROM peer p WHERE p.id = ? AND `+key+` = ?
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
 			ON CONFLICT (device_id) DO UPDATE SET
 			cohort = CASE WHEN companion_update_devices.identity = excluded.identity THEN companion_update_devices.cohort ELSE '' END,
 			identity = excluded.identity, kind = excluded.kind, bundle = excluded.bundle, version = excluded.version,
 			platform = excluded.platform, arch = excluded.arch, format = excluded.format, rollout_protocol = 1,
 			failed_manifest = excluded.failed_manifest, seen_at = excluded.seen_at`,
-			d.DeviceID, q.Identity, d.Kind, d.bundle, d.Version, d.Platform, d.arch, d.format, failure, now, d.DeviceID, q.Identity)
+			d.DeviceID, q.Identity, d.Kind, d.bundle, d.Version, d.Platform, d.arch, d.format, failure, now)
 		if err != nil {
 			return d, err
 		}
