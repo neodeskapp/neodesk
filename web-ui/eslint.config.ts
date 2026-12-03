@@ -62,7 +62,7 @@ export default ts.config(
 	{
 		files: ['src/**/*.ts', 'src/**/*.svelte'],
 		plugins: { format: { rules: { 'no-raw-format': noRawFormat } } },
-		rules: { 'format/no-raw-format': 'warn' }
+		rules: { 'format/no-raw-format': 'error' }
 	},
 	{
 		files: ['tests/**', 'e2e/**'],
