@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
@@ -272,6 +273,17 @@ func TestStepsTickFromTheServer(t *testing.T) {
 		exec(t, db, `UPDATE users SET totp_enabled = `+off+` WHERE id = 1`)
 		if done(t, status(t, s, admin), StepTwoFactor) {
 			t.Error("two-factor sign-in off still ticks")
+		}
+		if err := passkeys.Ensure(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+		exec(t, db, `INSERT INTO passkey_credentials (user_id, credential_id, rp_id, name, record, created_ms) VALUES (1, 'cred-1', 'desk.example.test', 'Laptop', '{}', 1700000000000)`)
+		if !done(t, status(t, s, admin), StepTwoFactor) {
+			t.Error("a passkey does not tick two-factor sign-in")
+		}
+		exec(t, db, `DELETE FROM passkey_credentials`)
+		if done(t, status(t, s, admin), StepTwoFactor) {
+			t.Error("two-factor sign-in still ticks after the passkey was removed")
 		}
 
 		for host, reachable := range map[string]bool{
