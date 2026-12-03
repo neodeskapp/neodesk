@@ -7,6 +7,8 @@ import (
 	"io"
 	"regexp"
 	"strings"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // The functions in this file read and rewrite ".env" files: lines of
@@ -383,6 +385,10 @@ var commentedPair = regexp.MustCompile(`^#[ \t]*([A-Za-z_][A-Za-z0-9_.-]*)[ \t]*
 // nothing. The existing text stays as it is, with a line break added when
 // it lacks the last one. Each missing key is appended as KEY=value, after
 // the comment and blank lines that stand right before it in the template.
+//
+// SERVER_TIMEZONE is the one key that does not always get the template's
+// value: a file from before it that sets BILLING_TIMEZONE gets that zone
+// (CarriedTimezone), with a comment line that says so.
 func MergeEnv(existingContent, templateContent string) (content string, added []string) {
 	existing := ParseEnvLines(existingContent)
 	template := ParseEnvLines(templateContent)
@@ -416,13 +422,53 @@ func MergeEnv(existingContent, templateContent string) (content string, added []
 		}
 		b.WriteString(pending.String())
 		pending.Reset()
+		value := entry.RawValue
+		if entry.Key == serverzone.EnvVar {
+			if zone, ok := CarriedTimezone(existingContent); ok {
+				b.WriteString("# Carried over from " + oldTimezoneKey + ", which is no longer read\n")
+				value = zone
+			}
+		}
 		b.WriteString(entry.Key)
 		b.WriteByte('=')
-		b.WriteString(entry.RawValue)
+		b.WriteString(value)
 		b.WriteByte('\n')
 		added = append(added, entry.Key)
 	}
 	return b.String(), added
+}
+
+// oldTimezoneKey is the variable older versions kept the zone of billing
+// months, maintenance windows and reports in. The server does not read it.
+const oldTimezoneKey = "BILLING_TIMEZONE"
+
+// CarriedTimezone is the zone an env file from before SERVER_TIMEZONE
+// carries over to it: the value of its BILLING_TIMEZONE, when the file
+// sets no SERVER_TIMEZONE, also none commented out, and the value is a
+// zone SERVER_TIMEZONE takes. An update writes it once (MergeEnv); from
+// then on the file has SERVER_TIMEZONE and nothing is carried over.
+func CarriedTimezone(existingContent string) (zone string, ok bool) {
+	existing := ParseEnvLines(existingContent)
+	if _, has := existing.Get(serverzone.EnvVar); has {
+		return "", false
+	}
+	for _, entry := range existing.Entries {
+		if entry.Type != EnvComment {
+			continue
+		}
+		if m := commentedPair.FindStringSubmatch(jsTrim(entry.Raw)); m != nil && m[1] == serverzone.EnvVar {
+			return "", false
+		}
+	}
+	zone, _ = existing.Get(oldTimezoneKey)
+	zone = strings.TrimSpace(zone)
+	if zone == "" {
+		return "", false
+	}
+	if _, err := serverzone.Load(zone); err != nil {
+		return "", false
+	}
+	return zone, true
 }
 
 // BuildFreshEnv returns the template as a new env file: with a line break

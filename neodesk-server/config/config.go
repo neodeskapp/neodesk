@@ -733,8 +733,10 @@ func (c *Config) LoadEnv() {
 	if v, ok := os.LookupEnv(serverzone.EnvVar); ok {
 		c.ServerTimezone = strings.TrimSpace(v)
 	}
-	// BILLING_TIMEZONE is gone; a start that still has it says so
-	if v := strings.TrimSpace(os.Getenv("BILLING_TIMEZONE")); v != "" {
+	// BILLING_TIMEZONE is gone; a start that still has it says so, unless
+	// SERVER_TIMEZONE names the same zone, as it does after an update
+	// carried the value over (serverinfo.CarriedTimezone)
+	if v := strings.TrimSpace(os.Getenv("BILLING_TIMEZONE")); v != "" && v != c.ServerTimezone {
 		log.Printf("[config] WARN: BILLING_TIMEZONE=%s is not read: the server's time zone is %s (now %q)", v, serverzone.EnvVar, c.ServerTimezone)
 	}
 }

@@ -453,6 +453,55 @@ func TestMergeEnvKeepsExistingKeys(t *testing.T) {
 	}
 }
 
+// An env file from before SERVER_TIMEZONE that sets BILLING_TIMEZONE gets
+// that zone as SERVER_TIMEZONE, once, with a comment that says so (#741).
+// A file that has SERVER_TIMEZONE, also commented out, keeps it; a value
+// that is no zone, "Local" or empty is not carried over.
+func TestMergeEnvCarriesTheBillingZoneOver(t *testing.T) {
+	template := "# The server's time zone\nSERVER_TIMEZONE=UTC\nNTP_SERVERS=pool.ntp.org\n"
+	for _, c := range []struct {
+		name, existing, want string
+		added                []string
+	}{
+		{"carried over", "PORT=5000\nBILLING_TIMEZONE=Europe/Berlin\n",
+			"PORT=5000\nBILLING_TIMEZONE=Europe/Berlin\n# The server's time zone\n# Carried over from BILLING_TIMEZONE, which is no longer read\nSERVER_TIMEZONE=Europe/Berlin\nNTP_SERVERS=pool.ntp.org\n",
+			[]string{"SERVER_TIMEZONE", "NTP_SERVERS"}},
+		{"quoted value", "BILLING_TIMEZONE=\"America/New_York\"\n",
+			"BILLING_TIMEZONE=\"America/New_York\"\n# The server's time zone\n# Carried over from BILLING_TIMEZONE, which is no longer read\nSERVER_TIMEZONE=America/New_York\nNTP_SERVERS=pool.ntp.org\n",
+			[]string{"SERVER_TIMEZONE", "NTP_SERVERS"}},
+		{"the file has SERVER_TIMEZONE", "BILLING_TIMEZONE=Europe/Berlin\nSERVER_TIMEZONE=UTC\n",
+			"BILLING_TIMEZONE=Europe/Berlin\nSERVER_TIMEZONE=UTC\nNTP_SERVERS=pool.ntp.org\n",
+			[]string{"NTP_SERVERS"}},
+		{"SERVER_TIMEZONE commented out", "BILLING_TIMEZONE=Europe/Berlin\n# SERVER_TIMEZONE=Asia/Tokyo\n",
+			"BILLING_TIMEZONE=Europe/Berlin\n# SERVER_TIMEZONE=Asia/Tokyo\nNTP_SERVERS=pool.ntp.org\n",
+			[]string{"NTP_SERVERS"}},
+		{"no zone", "BILLING_TIMEZONE=Mars/Olympus\n",
+			"BILLING_TIMEZONE=Mars/Olympus\n# The server's time zone\nSERVER_TIMEZONE=UTC\nNTP_SERVERS=pool.ntp.org\n",
+			[]string{"SERVER_TIMEZONE", "NTP_SERVERS"}},
+		{"Local", "BILLING_TIMEZONE=Local\n",
+			"BILLING_TIMEZONE=Local\n# The server's time zone\nSERVER_TIMEZONE=UTC\nNTP_SERVERS=pool.ntp.org\n",
+			[]string{"SERVER_TIMEZONE", "NTP_SERVERS"}},
+		{"empty", "BILLING_TIMEZONE=\n",
+			"BILLING_TIMEZONE=\n# The server's time zone\nSERVER_TIMEZONE=UTC\nNTP_SERVERS=pool.ntp.org\n",
+			[]string{"SERVER_TIMEZONE", "NTP_SERVERS"}},
+		{"BILLING_TIMEZONE commented out", "# BILLING_TIMEZONE=Europe/Berlin\n",
+			"# BILLING_TIMEZONE=Europe/Berlin\n# The server's time zone\nSERVER_TIMEZONE=UTC\nNTP_SERVERS=pool.ntp.org\n",
+			[]string{"SERVER_TIMEZONE", "NTP_SERVERS"}},
+	} {
+		content, added := MergeEnv(c.existing, template)
+		if content != c.want {
+			t.Errorf("%s: content\n%q\nwant\n%q", c.name, content, c.want)
+		}
+		if !reflect.DeepEqual(added, c.added) {
+			t.Errorf("%s: added %q, want %q", c.name, added, c.added)
+		}
+		// Once: a second merge changes nothing
+		if again, more := MergeEnv(content, template); again != content || len(more) != 0 {
+			t.Errorf("%s: a second merge changed the file: %q, added %q", c.name, again, more)
+		}
+	}
+}
+
 // commentsOutTemplateKey reports whether the existing file has a key
 // commented out that the template sets: MergeEnv leaves such a key out,
 // where Node appended it again.

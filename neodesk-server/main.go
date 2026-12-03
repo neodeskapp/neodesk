@@ -69,8 +69,9 @@ type persistedTimeSyncConfig struct {
 	RequireSyncedClock bool   `json:"require_synced_clock"`
 	TrustOSNTP         bool   `json:"trust_os_ntp"`
 	ServerTimezone     string `json:"server_timezone"`
-	// BillingTimezone is the zone an older version saved; it is not read,
-	// only named in a warning.
+	// BillingTimezone is the zone an older version saved. It is carried
+	// over to ServerTimezone once (carrySavedBillingZone) and not read
+	// otherwise.
 	BillingTimezone string `json:"billing_timezone"`
 }
 
@@ -184,10 +185,46 @@ func applyPersistedTimeSyncConfig(cfg *config.Config, database db.Database) {
 		} else {
 			log.Printf("WARN: Ignoring the saved server time zone: %v", err)
 		}
-	} else if strings.TrimSpace(persisted.BillingTimezone) != "" {
-		log.Printf("WARN: The saved time settings have a billing time zone (%s), which is not read: set the server time zone again on the console's time settings, or %s", persisted.BillingTimezone, serverzone.EnvVar)
+	} else if old := strings.TrimSpace(persisted.BillingTimezone); old != "" {
+		carrySavedBillingZone(cfg, database, raw, old)
 	}
 	log.Printf("Restored time-sync configuration from DB")
+}
+
+// carrySavedBillingZone makes the billing time zone an older version
+// saved on the console's time settings the server time zone, once: the
+// saved settings get it as their server time zone and lose the old field,
+// so the next start reads it like any saved zone. It is carried over only
+// while SERVER_TIMEZONE is unset or UTC, its default: a zone someone set
+// there since stays. A name that is no zone is left alone and named in a
+// warning.
+func carrySavedBillingZone(cfg *config.Config, database db.Database, raw, old string) {
+	if _, err := serverzone.Load(old); err != nil {
+		log.Printf("WARN: The saved time settings have a billing time zone (%s) that is no time zone: set the server time zone on the console's time settings, or %s", old, serverzone.EnvVar)
+		return
+	}
+	if now := strings.TrimSpace(cfg.ServerTimezone); now != "" && now != "UTC" {
+		log.Printf("WARN: The saved time settings have a billing time zone (%s), which is not read: the server's time zone is %s=%s", old, serverzone.EnvVar, now)
+		return
+	}
+	cfg.ServerTimezone = old
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(raw), &fields); err != nil {
+		log.Printf("WARN: The billing time zone %s is the server time zone for this start, but the saved time settings could not be updated: %v", old, err)
+		return
+	}
+	zone, _ := json.Marshal(old)
+	fields["server_timezone"] = zone
+	delete(fields, "billing_timezone")
+	updated, err := json.Marshal(fields)
+	if err == nil {
+		err = database.SetConfig(timesync.PersistedConfigKey, string(updated))
+	}
+	if err != nil {
+		log.Printf("WARN: The billing time zone %s is the server time zone for this start, but the saved time settings could not be updated: %v", old, err)
+		return
+	}
+	log.Printf("The billing time zone an older version saved (%s) is now the server time zone: the saved time settings were updated", old)
 }
 
 func applyPersistedConnectionSettings(cfg *config.Config, database db.Database) {
