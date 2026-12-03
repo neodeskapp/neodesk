@@ -18,7 +18,7 @@ const server = path.resolve(root, '../neodesk-server');
 /** Every permission the server knows: the Perm constants of auth/permissions.go */
 function catalog(): Set<string> {
 	const source = fs.readFileSync(path.join(server, 'auth/permissions.go'), 'utf8');
-	return new Set([...source.matchAll(/\bPerm\w+\s*=\s*"([a-z_]+\.[a-z_]+)"/g)].map((m) => m[1]));
+	return new Set([...source.matchAll(/\bPerm\w+\s*=\s*"([a-z_]+\.[a-z_]+)"/g)].map((m) => m[1] ?? ''));
 }
 
 /** The permissions the start data can carry */
@@ -28,7 +28,8 @@ function sent(): Set<string> {
 	for (const name of ['UIPermissions', 'LaterUIPermissions']) {
 		const block = source.match(new RegExp(`var ${name} = \\[\\]string\\{([\\s\\S]*?)\\n\\}`));
 		expect(block, `${name} in console/access/permissions.go`).not.toBeNull();
-		for (const m of block![1].replace(/\/\/.*$/gm, '').matchAll(/"([a-z_.]+)"/g)) out.add(m[1]);
+		for (const m of (block?.[1] ?? '').replace(/\/\/.*$/gm, '').matchAll(/"([a-z_.]+)"/g))
+			out.add(m[1] ?? '');
 	}
 	return out;
 }
@@ -49,8 +50,9 @@ function asked(known: Set<string>): Map<string, string[]> {
 			if (rel === editor) continue;
 			const source = fs.readFileSync(full, 'utf8');
 			for (const m of source.matchAll(/(\b(?:t|tf)\(\s*)?['"`]([a-z_]+\.[a-z_]+)['"`]/g)) {
-				if (m[1] || !known.has(m[2])) continue;
-				out.set(m[2], [...new Set([...(out.get(m[2]) ?? []), rel])]);
+				const name = m[2];
+				if (m[1] || !name || !known.has(name)) continue;
+				out.set(name, [...new Set([...(out.get(name) ?? []), rel])]);
 			}
 		}
 	};
