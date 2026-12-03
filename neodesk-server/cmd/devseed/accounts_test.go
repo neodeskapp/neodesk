@@ -135,14 +135,16 @@ func TestAccountsMakesOneAccountPerRoleAndTheDeviceTokens(t *testing.T) {
 			}
 		}
 		operator := read(operatorTokenFile)
+		// Its row as the seed wrote it: a use of the token below extends it
+		// (Extend session on activity, #625)
+		if owner, _, uuid, kind, at := row(operatorTokenFile, operator); owner != 1 || uuid != operatorTokenUUID || kind != authn.TokenKindAccount || !at.Equal(week) {
+			t.Errorf("operator token: owner %d, uuid %s, kind %s, expires %v", owner, uuid, kind, at)
+		}
 		if user, err := svc.ValidateAccessToken(ctx, operator); err != nil || user == nil || user.ID.V != 1 {
 			t.Errorf("the operator token signs in %+v (%v), want the admin", user, err)
 		}
 		if _, err := svc.RequireDeviceToken(ctx, "Bearer "+operator); err == nil {
 			t.Error("the operator token passes as a device token")
-		}
-		if owner, _, uuid, kind, at := row(operatorTokenFile, operator); owner != 1 || uuid != operatorTokenUUID || kind != authn.TokenKindAccount || !at.Equal(week) {
-			t.Errorf("operator token: owner %d, uuid %s, kind %s, expires %v", owner, uuid, kind, at)
 		}
 		if strings.Count(out.String(), "created the ") != len(deviceTokens)+1 {
 			t.Errorf("output:\n%s", out.String())
