@@ -483,6 +483,37 @@ is the relay session it asked about, when its own rule with
 `helper_username` as the caller allows it too. Anything else, no answer
 within 5 seconds included, means the Allow prompt as before.
 
+## The name of a caller with the device password (#673)
+
+A NeoDesk app that let a relayed caller in with the device's password
+(the one the console stored and handed the browser viewer, or one typed)
+can ask the server who it is, to name the person in its connection bar
+instead of "Someone unknown":
+
+```
+POST /api/nd/session/caller
+Authorization: Bearer <device token>
+{"session": "<relay session uuid>", "secret": "<caller secret from the login>"}
+```
+
+The checks are those of the unattended caller check without the rule: a
+live relay session to the token's device, opened less than a minute ago
+by the browser viewer of a console session or NeoDesk Desktop signed in
+to NeoDesk, the caller secret, an enabled account, HTTPS, and one claim
+per relay session (shared with the other caller routes). The answer lets
+nobody in; the caller is in already.
+
+```
+200 {"success": true, "confirmed": true, "device_id", "session",
+     "helper": "Olga Operator", "helper_username": "e2e_operator",
+     "helper_avatar"?, "via": "console" | "desktop"}
+409 {"error": "not_confirmed", "reason": "not_https" | "session_not_open" |
+     "no_secret" | "wrong_secret" | "too_late" | "already_used" | "no_account"}
+```
+
+On 409 the app keeps calling the caller unknown. No audit entry: the use
+of the stored password is in the log already.
+
 ## Shell and file callers (A281 to A284)
 
 NeoDesk's service-only package on a server without a desktop has nobody

@@ -13428,6 +13428,10 @@
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
+   "route": "POST /api/nd/session/caller",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
    "route": "POST /api/nd/shell/caller",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
