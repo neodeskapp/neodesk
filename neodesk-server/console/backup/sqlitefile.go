@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 )
 
 // The SQLite file of an install (DB_PATH) is open while the console runs,
@@ -97,7 +98,7 @@ func stageServerDatabase(ctx context.Context, path string, data []byte) error {
 // checkSQLite runs PRAGMA integrity_check on the SQLite file at path and
 // returns an error unless it answers "ok".
 func checkSQLite(ctx context.Context, path string) error {
-	db, err := sql.Open("sqlite", "file:"+path)
+	db, err := sql.Open("sqlite", sqliteuri.File(path, ""))
 	if err != nil {
 		return fmt.Errorf("open the archive's database: %w", err)
 	}
@@ -205,7 +206,7 @@ func endReplacedCredentialsInFile(ctx context.Context, restored, current string,
 	}
 	before := credentialsOfFile(ctx, current)
 
-	db, err := sql.Open("sqlite", "file:"+restored)
+	db, err := sql.Open("sqlite", sqliteuri.File(restored, ""))
 	if err != nil {
 		return fmt.Errorf("open the restored database: %w", err)
 	}
@@ -271,7 +272,7 @@ func credentialsOfFile(ctx context.Context, path string) map[string]credential {
 			return none
 		}
 	}
-	db, err := sql.Open("sqlite", "file:"+copyPath)
+	db, err := sql.Open("sqlite", sqliteuri.File(copyPath, ""))
 	if err != nil {
 		return none
 	}

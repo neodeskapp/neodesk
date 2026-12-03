@@ -15,6 +15,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
@@ -637,6 +638,38 @@ func TestErasureTakesTheScheduleName(t *testing.T) {
 			if n := count(query); n != want {
 				t.Errorf("%s: %d, want %d", query, n, want)
 			}
+		}
+	})
+}
+
+// Erasing takes the person out of audit entries the hash chain sealed
+// already. The chain's check still passes, counts those entries as
+// changed by the erasure, and still names an entry changed by hand.
+func TestErasureKeepsTheAuditChainCheckable(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newPDWorld(t, routetest.Options{DB: db})
+		ctx := context.Background()
+		if _, err := auditlog.Seal(ctx, w.DB); err != nil {
+			t.Fatal(err)
+		}
+		if rep, err := auditlog.Verify(ctx, w.DB); err != nil || !rep.OK {
+			t.Fatalf("before the erasure: %+v %v", rep, err)
+		}
+		if got := w.As("admin").Do("POST", "/api/users/5/erase", pdBody(pdPassword, "delete")); got.Status != http.StatusOK {
+			t.Fatalf("erase: %d %s", got.Status, got.Body)
+		}
+		rep, err := auditlog.Verify(ctx, w.DB)
+		if err != nil || !rep.OK {
+			t.Fatalf("after the erasure: %+v %v", rep, err)
+		}
+		// The operator's entry, the admin's entry about it and the note naming it
+		if rep.Redacted < 3 {
+			t.Errorf("redacted entries: %d, want at least 3", rep.Redacted)
+		}
+		exec(t, w.World, `UPDATE audit_log SET details = 'changed by hand' WHERE action = 'device_edited'`)
+		exec(t, w.World, `UPDATE audit_log SET chain_redacted = NULL WHERE action = 'device_edited'`)
+		if rep, err := auditlog.Verify(ctx, w.DB); err != nil || rep.OK || rep.Problem == nil || rep.Problem.Reason != "changed" {
+			t.Errorf("an entry changed by hand: %+v %v", rep, err)
 		}
 	})
 }

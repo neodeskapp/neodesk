@@ -27,6 +27,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/envvar"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 )
 
 const resetUsage = "Usage: neodesk-server reset-password [--reset-two-factor] [--verbose] [username]   (the new password is the first line of standard input)"
@@ -422,7 +423,7 @@ func findDataDir(getenv func(string) string, opts resetOptions) string {
 }
 
 func openResetSQLite(ctx context.Context, path string) (*sql.DB, error) {
-	sdb, err := sql.Open("sqlite", "file:"+path+"?_pragma=busy_timeout(5000)")
+	sdb, err := sql.Open("sqlite", sqliteuri.File(path, "_pragma=busy_timeout(5000)"))
 	if err != nil {
 		return nil, err
 	}

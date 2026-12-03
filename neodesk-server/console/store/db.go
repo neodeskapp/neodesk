@@ -13,6 +13,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 	_ "modernc.org/sqlite" // the SQLite driver
 )
 
@@ -57,7 +58,7 @@ const sqliteReaders = 4
 // waits up to five seconds. Commits are synced to disk (synchronous FULL,
 // SQLite's default), as the console's writes always were.
 func OpenSQLite(path string) (*DB, error) {
-	base := fmt.Sprintf("file:%s?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=foreign_keys(ON)", path)
+	base := sqliteuri.File(path, "_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=foreign_keys(ON)")
 	write, err := openSQLiteHandle(base+"&_txlock=immediate", 1)
 	if err != nil {
 		return nil, fmt.Errorf("open sqlite %q: %w", path, err)

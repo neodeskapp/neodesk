@@ -8,6 +8,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 	_ "modernc.org/sqlite"
 )
 
@@ -47,7 +48,7 @@ func OpenConsoleAuth(path string) (*ConsoleAuthDB, error) {
 	if strings.TrimSpace(path) == "" {
 		return nil, fmt.Errorf("console auth path is empty")
 	}
-	dsn := fmt.Sprintf("file:%s?mode=ro&_journal_mode=WAL&_busy_timeout=5000", path)
+	dsn := sqliteuri.File(path, "mode=ro&_journal_mode=WAL&_busy_timeout=5000")
 	sqlDB, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, err

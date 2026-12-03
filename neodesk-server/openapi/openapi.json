@@ -79046,7 +79046,7 @@
       "name": "guid",
       "in": "path",
       "required": true,
-      "description": "The device's GUID from GET /api/devices",
+      "description": "The device's GUID from GET /api/devices, or its ID",
       "schema": {
        "type": "string"
       }
@@ -114869,6 +114869,10 @@
      "last_seq": {
       "type": "integer",
       "description": "The chain number of the last entry checked, 0 when there is none"
+     },
+     "redacted": {
+      "type": "integer",
+      "description": "Only when there are any: how many of the checked entries an erasure of personal data changed. Their place in the chain is checked, their content isn't"
      },
      "anchor": {
       "allOf": [

@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 	_ "modernc.org/sqlite"
 )
 
@@ -28,7 +29,7 @@ type SQLiteDB struct {
 
 // OpenSQLite opens or creates a SQLite database at the given path.
 func OpenSQLite(path string) (*SQLiteDB, error) {
-	dsn := fmt.Sprintf("file:%s?_journal_mode=WAL&_busy_timeout=5000&_foreign_keys=ON&_txlock=immediate", path)
+	dsn := sqliteuri.File(path, "_journal_mode=WAL&_busy_timeout=5000&_foreign_keys=ON&_txlock=immediate")
 	sqlDB, err := openSQLiteDB(dsn)
 	if err != nil {
 		return nil, fmt.Errorf("db: failed to open SQLite %q: %w", path, err)

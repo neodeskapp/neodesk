@@ -53,7 +53,7 @@ func (h *handlers) enrollmentApprove(w http.ResponseWriter, r *http.Request) {
 	if !h.folderOpen(w, r, field("folder_id")) {
 		return
 	}
-	result := h.d.GoAPI.ApproveEnrollment(r.Context(), deviceID, field("display_name"), syncMode, field("tags"))
+	result := h.d.GoAPI.ApproveEnrollment(r.Context(), deviceID, field("display_name"), syncMode, tagList(field("tags")))
 	var unassigned []string
 	if result.Bool("success") {
 		if err := h.assignFolder(r, deviceID, field("folder_id")); err != nil {

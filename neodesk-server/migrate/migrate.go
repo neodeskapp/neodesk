@@ -41,6 +41,7 @@ import (
 	_ "modernc.org/sqlite"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
@@ -220,7 +221,7 @@ func runRust2Go(srcPath, dstPath string, overwrite bool) error {
 
 // readRustDB reads all peers from the old Rust hbbs-patch-v2 database.
 func readRustDB(path string) ([]rustPeer, error) {
-	db, err := sql.Open("sqlite", fmt.Sprintf("file:%s?mode=ro&_pragma=busy_timeout(5000)", path))
+	db, err := sql.Open("sqlite", sqliteuri.File(path, "mode=ro&_pragma=busy_timeout(5000)"))
 	if err != nil {
 		return nil, fmt.Errorf("open: %w", err)
 	}

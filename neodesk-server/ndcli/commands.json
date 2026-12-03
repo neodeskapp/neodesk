@@ -3818,8 +3818,8 @@
     {
      "name": "tags",
      "in": "body",
-     "type": "list",
-     "help": "its tags"
+     "type": "string",
+     "help": "its tags, separated by commas"
     }
    ],
    "permission": "enrollment.approve"
@@ -6632,8 +6632,8 @@
     {
      "name": "tags",
      "in": "body",
-     "type": "list",
-     "help": "tags"
+     "type": "string",
+     "help": "tags, separated by commas"
     }
    ],
    "permission": "enrollment.approve"
