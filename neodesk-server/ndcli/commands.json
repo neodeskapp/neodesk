@@ -2819,7 +2819,7 @@
      "in": "body",
      "type": "int",
      "help": "seconds it lasts (0: never)",
-     "field": "expires_in"
+     "field": "expires_in_seconds"
     },
     {
      "name": "note",
@@ -2870,7 +2870,7 @@
      "in": "body",
      "type": "int",
      "help": "seconds each lasts",
-     "field": "expires_in"
+     "field": "expires_in_seconds"
     }
    ],
    "secrets": true

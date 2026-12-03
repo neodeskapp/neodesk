@@ -1627,7 +1627,8 @@ func (s *Server) authMiddlewareStrict(next http.Handler) http.Handler {
 			log.Printf("[api] %s %q from %s", r.Method, redactPathSegment(path), s.remoteIP(r))
 		}
 
-		// Limit request body size to 1 MB for all requests (S10)
+		// Limit every request body to 1,048,576 bytes (S10), a cap no text
+		// names
 		r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 
 		// MeshCentral compatibility — binary agent auth on the WebSocket itself (no JWT).

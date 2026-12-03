@@ -67,7 +67,7 @@
 		try {
 			const out = await createCode(label.trim());
 			if (!out.code) throw new Error('');
-			code = { value: out.code, host: address.trim() || out.host, endsAt: endsAt(out.expires_in) };
+			code = { value: out.code, host: address.trim() || out.host, endsAt: endsAt(out.expires_in_seconds) };
 			now = Date.now();
 			status = { message: t('pairing.created'), tone: 'ok' };
 		} catch (err) {

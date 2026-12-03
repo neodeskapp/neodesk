@@ -122,7 +122,8 @@ type UploadOptions struct {
 }
 
 const (
-	// maxFieldSize is the longest text field of an upload, 1 MB.
+	// maxFieldSize is the longest text field of an upload: 1,048,576
+	// bytes, a cap of the parser no text names.
 	maxFieldSize = 1 << 20
 	// maxFieldIndex is the largest array index a field name may use.
 	maxFieldIndex = 10000

@@ -94,7 +94,7 @@ All bridges use a shared configuration pattern:
     "device_name": "Bridge Name",
     "device_type": "scada",
     "bridge_name": "modbus",
-    "heartbeat_sec": 15
+    "heartbeat_seconds": 15
   },
   "bridge_specific_options": { }
 }

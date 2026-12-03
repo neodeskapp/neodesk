@@ -100,7 +100,7 @@ type agentToken struct {
 	Success   bool   `json:"success"`
 	DeviceID  string `json:"device_id"`
 	Token     string `json:"token"`
-	ExpiresIn int    `json:"expires_in"`
+	ExpiresIn int    `json:"expires_in_seconds"`
 }
 
 // remoteAgentToken answers POST /api/nd/remote-agent-token: the

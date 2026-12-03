@@ -31,7 +31,7 @@ func init() {
 		contract.Case{Name: "installer-unknown-token", Method: "POST", Path: "/api/panel/companion/installer", Body: map[string]any{"token": "0123456789abcdef0123456789abcdef"}, Roles: admins},
 		contract.Case{
 			Name: "token-for-installer", Method: "POST", Path: "/api/panel/tokens",
-			Body:          map[string]any{"name": "contract receiver", "max_uses": 1, "expires_in": 3600},
+			Body:          map[string]any{"name": "contract receiver", "max_uses": 1, "expires_in_seconds": 3600},
 			Capture:       map[string]string{"receiver_token": "data.id"},
 			CaptureSecret: map[string]string{"receiver_token_value": "data.token"},
 			Roles:         admins,
@@ -44,7 +44,7 @@ func init() {
 		// of the tokens made after it; the Go tests cover the rest.
 		contract.Case{
 			Name: "rollout-token-no-limit", Method: "POST", Path: "/api/panel/tokens",
-			Body: map[string]any{"name": "never made", "kind": "rollout", "expires_in": 3600}, Roles: admins,
+			Body: map[string]any{"name": "never made", "kind": "rollout", "expires_in_seconds": 3600}, Roles: admins,
 		},
 		contract.Case{
 			Name: "rollout-token-no-expiry", Method: "POST", Path: "/api/panel/tokens",
@@ -52,7 +52,7 @@ func init() {
 		},
 		contract.Case{
 			Name: "rollout-token-unknown-kind", Method: "POST", Path: "/api/panel/tokens",
-			Body: map[string]any{"name": "never made", "kind": "many", "max_uses": 10, "expires_in": 3600}, Roles: admins,
+			Body: map[string]any{"name": "never made", "kind": "many", "max_uses": 10, "expires_in_seconds": 3600}, Roles: admins,
 		},
 		contract.Case{
 			Name: "token-unknown-folder", Method: "POST", Path: "/api/panel/tokens",

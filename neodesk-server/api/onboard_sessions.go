@@ -15,7 +15,8 @@ import (
 
 const (
 	supportSessionPrefix = "support_session_"
-	// supportSessionMaxBytes bounds one stored record.
+	// supportSessionMaxBytes bounds one stored record: 16,384 bytes, a
+	// cap the refusal (invalid_record) doesn't name.
 	supportSessionMaxBytes = 16 << 10
 )
 

@@ -39,7 +39,7 @@ function server(needs: Record<string, boolean>) {
 		else if (url.endsWith('/passkeys/confirm/options'))
 			body = { success: true, options: { publicKey: { challenge: 'AAEC', allowCredentials: [] } } };
 		else if (url.endsWith('/passkeys/confirm'))
-			body = { success: true, data: { proof: 'passkey:PROOF', expires_in: 120 } };
+			body = { success: true, data: { proof: 'passkey:PROOF', expires_in_seconds: 120 } };
 		return Promise.resolve(
 			new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } })
 		);

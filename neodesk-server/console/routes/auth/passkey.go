@@ -739,7 +739,7 @@ type proofAnswer struct {
 type proofData struct {
 	// Proof goes where the code of the authenticator app would go.
 	Proof     string `json:"proof"`
-	ExpiresIn int    `json:"expires_in"`
+	ExpiresIn int    `json:"expires_in_seconds"`
 }
 
 // passkeyConfirmOptions answers POST /api/auth/passkeys/confirm/options:

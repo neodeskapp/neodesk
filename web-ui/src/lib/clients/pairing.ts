@@ -17,7 +17,7 @@ export function remaining(seconds: number): Remaining {
 	return { kind: 'minutes', count: Math.ceil(seconds / 60) };
 }
 
-/** When a new code stops working, from the create answer's expires_in */
+/** When a new code stops working, from the create answer's expires_in_seconds */
 export function endsAt(expiresIn: number | null | undefined, now: number = Date.now()): number {
 	const s = Number(expiresIn);
 	return now + (Number.isFinite(s) && s > 0 ? s : DEFAULT_TTL_S) * 1000;

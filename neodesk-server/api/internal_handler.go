@@ -35,6 +35,10 @@ type identityCtxKey struct{}
 
 type internalCtxKey struct{}
 
+// internalBodyLimit is the longest body of the internal API: 1,048,576
+// bytes, a cap no text names.
+const internalBodyLimit = 1 << 20
+
 // WithIdentity returns a context that carries id for InternalHandler.
 func WithIdentity(ctx context.Context, id Identity) context.Context {
 	return context.WithValue(ctx, identityCtxKey{}, id)
@@ -125,7 +129,7 @@ func (s *Server) InternalHandler() http.Handler {
 		}
 		if needsNoCredential(r.Method, r.URL.Path) {
 			r = r.WithContext(ctx)
-			r.Body = http.MaxBytesReader(w, body, 1<<20)
+			r.Body = http.MaxBytesReader(w, body, internalBodyLimit)
 			mux.ServeHTTP(w, r)
 			return
 		}
@@ -143,7 +147,7 @@ func (s *Server) InternalHandler() http.Handler {
 			ctx = context.WithValue(ctx, ctxKeyUser, user)
 		}
 		r = r.WithContext(ctx)
-		r.Body = http.MaxBytesReader(w, body, 1<<20)
+		r.Body = http.MaxBytesReader(w, body, internalBodyLimit)
 		mux.ServeHTTP(w, r)
 	})
 }

@@ -79,9 +79,9 @@ class CDAPBridge:
         firmware: str = "1.0.0",
         tags: list[str] | None = None,
         capabilities: list[str] | None = None,
-        heartbeat_sec: int = 15,
-        reconnect_sec: int = 5,
-        max_reconnect: int = 300,
+        heartbeat_seconds: int = 15,
+        reconnect_seconds: int = 5,
+        max_reconnect_seconds: int = 300,
         # Bridge metadata (optional)
         bridge_name: str = "",
         bridge_version: str = "",
@@ -105,9 +105,9 @@ class CDAPBridge:
         self.firmware = firmware
         self.tags = tags or []
         self.capabilities = capabilities or ["telemetry", "commands"]
-        self.heartbeat_sec = max(5, min(300, heartbeat_sec))
-        self.reconnect_sec = max(1, reconnect_sec)
-        self.max_reconnect = max(reconnect_sec, max_reconnect)
+        self.heartbeat_seconds = max(5, min(300, heartbeat_seconds))
+        self.reconnect_seconds = max(1, reconnect_seconds)
+        self.max_reconnect_seconds = max(reconnect_seconds, max_reconnect_seconds)
 
         self.bridge_name = bridge_name
         self.bridge_version = bridge_version or firmware
@@ -233,12 +233,12 @@ class CDAPBridge:
 
     async def _run_forever(self) -> None:
         self._running = True
-        delay = self.reconnect_sec
+        delay = self.reconnect_seconds
 
         while self._running:
             try:
                 await self._connect_once()
-                delay = self.reconnect_sec  # reset on success
+                delay = self.reconnect_seconds  # reset on success
             except Exception as exc:
                 logger.warning("Connection lost: %s", exc)
 
@@ -249,7 +249,7 @@ class CDAPBridge:
             wait = delay + jitter
             logger.info("Reconnecting in %.1fs...", wait)
             await asyncio.sleep(wait)
-            delay = min(delay * 2, self.max_reconnect)
+            delay = min(delay * 2, self.max_reconnect_seconds)
 
     async def _connect_once(self) -> None:
         logger.info("Connecting to %s...", self.server)
@@ -338,7 +338,7 @@ class CDAPBridge:
             "manifest_version": "1.0",
             "device": device,
             "capabilities": self.capabilities,
-            "heartbeat_interval_seconds": self.heartbeat_sec,
+            "heartbeat_interval_seconds": self.heartbeat_seconds,
             "widgets": [w.to_dict() for w in self._widgets],
         }
         if self._alerts:
@@ -366,7 +366,7 @@ class CDAPBridge:
                 await self._send("heartbeat", payload)
             except Exception:
                 return
-            await asyncio.sleep(self.heartbeat_sec)
+            await asyncio.sleep(self.heartbeat_seconds)
 
     # ── Message Loop ──────────────────────────────────────────────────
 

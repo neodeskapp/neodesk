@@ -47,8 +47,11 @@ type AudioFramePayload struct {
 	Codec     string `json:"codec"`     // opus, pcm
 	Data      string `json:"data"`      // base64-encoded audio data
 	Timestamp int64  `json:"timestamp"` // capture timestamp ms
-	Duration  int    `json:"duration"`  // frame duration ms (typically 20)
-	Sequence  int64  `json:"sequence"`  // sequential frame number
+	// Duration is the frame's length in milliseconds (typically 20). The
+	// name stays as the devices' agents send it: no agent in this repo
+	// sends audio, so it can't be renamed together with them
+	Duration int   `json:"duration"`
+	Sequence int64 `json:"sequence"` // sequential frame number
 }
 
 // AudioEndPayload is sent when an audio session ends.

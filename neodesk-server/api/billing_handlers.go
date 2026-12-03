@@ -37,9 +37,13 @@ func (s *Server) handleListBillingPackages(w http.ResponseWriter, r *http.Reques
 	writeJSON(w, http.StatusOK, map[string]any{"packages": pkgs})
 }
 
+// billingBodyLimit is the longest body the billing routes read: 1,048,576
+// bytes, a cap no text names (a longer body is refused as invalid JSON).
+const billingBodyLimit = 1 << 20
+
 // POST /api/billing/packages
 func (s *Server) handleCreateBillingPackage(w http.ResponseWriter, r *http.Request) {
-	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+	raw, err := io.ReadAll(io.LimitReader(r.Body, billingBodyLimit))
 	var body db.BillingPackage
 	if err == nil {
 		err = json.Unmarshal(raw, &body)
@@ -81,7 +85,7 @@ func (s *Server) handleCreateBillingPackage(w http.ResponseWriter, r *http.Reque
 // PUT /api/billing/packages/{id}
 func (s *Server) handleUpdateBillingPackage(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+	raw, err := io.ReadAll(io.LimitReader(r.Body, billingBodyLimit))
 	var body db.BillingPackage
 	if err == nil {
 		err = json.Unmarshal(raw, &body)
@@ -168,7 +172,7 @@ func (s *Server) handleListBillingContracts(w http.ResponseWriter, r *http.Reque
 
 // POST /api/billing/contracts
 func (s *Server) handleCreateBillingContract(w http.ResponseWriter, r *http.Request) {
-	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+	raw, err := io.ReadAll(io.LimitReader(r.Body, billingBodyLimit))
 	var body db.BillingContract
 	if err == nil {
 		err = json.Unmarshal(raw, &body)
@@ -239,7 +243,7 @@ func (s *Server) handleUpdateBillingContract(w http.ResponseWriter, r *http.Requ
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "contract not found"})
 		return
 	}
-	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+	raw, err := io.ReadAll(io.LimitReader(r.Body, billingBodyLimit))
 	var patch map[string]json.RawMessage
 	if err == nil {
 		err = json.Unmarshal(raw, &patch)

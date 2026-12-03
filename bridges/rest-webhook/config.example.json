@@ -6,12 +6,12 @@
     "device_id": "rest-bridge",
     "device_type": "iot",
     "bridge_name": "rest",
-    "heartbeat_sec": 15
+    "heartbeat_seconds": 15
   },
   "http": {
     "webhook_port": 8090,
     "webhook_path": "/webhook",
-    "poll_interval_sec": 10
+    "poll_interval_seconds": 10
   },
   "sources": [
     {
@@ -25,7 +25,7 @@
       "unit": "°C",
       "min": -30,
       "max": 50,
-      "poll_interval_sec": 300
+      "poll_interval_seconds": 300
     },
     {
       "widget_id": "ha_light",

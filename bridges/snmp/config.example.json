@@ -6,15 +6,15 @@
     "device_id": "snmp-bridge",
     "device_type": "network",
     "bridge_name": "snmp",
-    "heartbeat_sec": 15
+    "heartbeat_seconds": 15
   },
   "snmp": {
     "version": "2c",
     "host": "192.168.1.1",
     "port": 161,
     "community": "public",
-    "timeout_sec": 5,
-    "poll_interval_sec": 10,
+    "timeout_seconds": 5,
+    "poll_interval_seconds": 10,
     "v3_user": "",
     "v3_auth_key": "",
     "v3_auth_proto": "SHA",

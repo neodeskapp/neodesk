@@ -69,13 +69,13 @@ export interface TokenInput {
 	/** 0: no limit */
 	max_uses: number;
 	note: string;
-	/** Seconds; 0: never. Only when creating */
-	expires_in?: number;
+	/** 0: never. Only when creating */
+	expires_in_seconds?: number;
 	/** The folder a device that joins with it goes into; 0: none */
 	folder_id?: number;
 	/** The organization whose policies the device gets; '': none */
 	org_id?: string;
-	/** 'rollout' for many computers (needs max_uses of 1 or more and expires_in); left out: one computer. Only when creating */
+	/** 'rollout' for many computers (needs max_uses of 1 or more and expires_in_seconds); left out: one computer. Only when creating */
 	kind?: 'rollout';
 	/** Device field values every computer that joins gets, by key; null takes a preset away (device.fields_edit) */
 	field_presets?: Record<string, string | null>;
@@ -97,7 +97,7 @@ export interface BulkInput {
 	count: number;
 	name_prefix: string;
 	max_uses: number;
-	expires_in: number;
+	expires_in_seconds: number;
 }
 
 export async function createTokens(body: BulkInput): Promise<NewToken[]> {

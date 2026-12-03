@@ -67,7 +67,7 @@ class BridgeTests(unittest.TestCase):
             "ws://127.0.0.1:1/cdap",
             device_id="device-1",
             device_name="Test bridge",
-            heartbeat_sec=1,
+            heartbeat_seconds=1,
             bridge_name="test",
             bridge_version="2.1.0",
         )
@@ -87,7 +87,7 @@ class BridgeTests(unittest.TestCase):
             [{"id": "hot", "label": "Too hot", "severity": "critical", "condition": "temperature > 40", "message": "{temperature} °C"}],
         )
         self.assertEqual(manifest["bridge"]["version"], "2.1.0")
-        self.assertEqual(bridge.heartbeat_sec, 5)
+        self.assertEqual(bridge.heartbeat_seconds, 5)
 
     def test_device_id_is_required(self) -> None:
         for device_id in ("", "a b", "x" * 65):

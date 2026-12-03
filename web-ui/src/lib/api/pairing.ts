@@ -41,7 +41,7 @@ export const NewCode = v.object({
 	host: Text,
 	label: Text,
 	expires_at: Text,
-	expires_in: v.optional(v.nullable(v.number()))
+	expires_in_seconds: v.optional(v.nullable(v.number()))
 });
 export type NewCode = v.InferOutput<typeof NewCode>;
 

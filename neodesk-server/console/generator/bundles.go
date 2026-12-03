@@ -49,6 +49,8 @@ var supportedLangs = map[string]bool{
 }
 
 const (
+	// maxLogoBytes is the longest logo data URL: 10,485,760 bytes of
+	// text, a cap the refusal (logo_invalid) doesn't name
 	maxLogoBytes    = 10 * 1024 * 1024
 	maxShortText    = 500
 	maxName         = 100

@@ -1831,3 +1831,26 @@ func TestUploadedFilesAreSandboxed(t *testing.T) {
 		t.Errorf("without the security headers: %q", got)
 	}
 }
+
+// TestGeneratorBodyLimitIsTheDocumentedSize: the generator's routes take a
+// body of up to 16 MB as the API description says it, 16,000,000 bytes,
+// and refuse one byte more.
+func TestGeneratorBodyLimitIsTheDocumentedSize(t *testing.T) {
+	var status int
+	read := RouteJSON(BodyOptions{Limit: GeneratorBodyLimit, OnError: func(_ http.ResponseWriter, _ *http.Request, s int, _ error) { status = s }})
+	send := func(size int) bool {
+		status = 0
+		reached := false
+		prefix, suffix := `{"data":"`, `"}`
+		req := httptest.NewRequest("POST", "/api/generator/bundles", strings.NewReader(prefix+strings.Repeat("B", size-len(prefix)-len(suffix))+suffix))
+		req.Header.Set("Content-Type", "application/json")
+		read(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { reached = true })).ServeHTTP(httptest.NewRecorder(), req)
+		return reached
+	}
+	if !send(16_000_000) {
+		t.Errorf("a body of 16,000,000 bytes was refused (%d)", status)
+	}
+	if send(16_000_001) || status != 413 {
+		t.Errorf("a body of 16,000,001 bytes: status %d, want 413", status)
+	}
+}

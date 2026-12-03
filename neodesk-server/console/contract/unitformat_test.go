@@ -81,7 +81,7 @@ var unitless = map[string]bool{
 // (DEVICE-PROTOCOL.md), signed manifests and the formats of others the
 // API passes on.
 var unitExceptions = []timeException{
-	{`.*`, "expires_in", "OAuth (RFC 6749) and the pairing codes name the seconds so"},
+	{`(?i).*cdap.*`, "duration", "an audio frame's length in milliseconds as the device's agent sends it; no agent in this repo sends audio, so the name can't change with them"},
 	{`(?i)(GET|openapi) /api/(nd/|inventory/)?inventory/.*`, "total_gb", "a disk of the hardware report as the device sends it (DEVICE-PROTOCOL.md, part 6)"},
 	{`(?i)(GET|openapi) /api/(nd/|inventory/)?inventory/.*`, "used_gb", "a disk of the hardware report as the device sends it (DEVICE-PROTOCOL.md, part 6)"},
 	{`(?i)GET /api/nd/inventory/.*`, "toString", "a member the case's device report sends, given back as it came"},

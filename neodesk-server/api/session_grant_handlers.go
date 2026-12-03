@@ -67,6 +67,7 @@ func (s *Server) handleIssueSupportSessionGrant(w http.ResponseWriter, r *http.R
 	}
 
 	var body supportSessionGrantRequest
+	// 32,768 bytes, a cap the refusal doesn't name
 	r.Body = http.MaxBytesReader(w, r.Body, 32<<10)
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid session grant request"})

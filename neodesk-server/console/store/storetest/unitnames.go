@@ -28,6 +28,7 @@ var unitNames = map[string]string{
 	"secondsLeft":        "remainingSeconds",
 	"daysLeft":           "remainingDays",
 	"artifact_size":      "artifact_size_bytes",
+	"expires_in":         "expires_in_seconds",
 }
 
 // requestUnitNames are the members of unitNames that a request of the

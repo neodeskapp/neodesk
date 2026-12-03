@@ -75,7 +75,7 @@ beforeEach(() => {
 			host: 'panel.example.com',
 			label: 'Reception',
 			expires_at: '',
-			expires_in: 600
+			expires_in_seconds: 600
 		}
 	};
 	vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {

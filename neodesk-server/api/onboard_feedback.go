@@ -16,7 +16,8 @@ import (
 const (
 	supportFeedbackPrefix = "support_feedback_"
 	// supportFeedbackMaxBytes bounds one stored answer: ten questions with
-	// their labels and texts of up to 2000 characters fit
+	// their labels and texts of up to 2000 characters fit in 131,072
+	// bytes, a cap the refusal (invalid_record) doesn't name
 	supportFeedbackMaxBytes = 128 << 10
 )
 

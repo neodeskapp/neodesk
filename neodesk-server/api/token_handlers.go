@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"strconv"
@@ -15,6 +16,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // generateSecureToken creates a cryptographically secure random token.
@@ -35,8 +37,8 @@ func hashToken(token string) string {
 // DeviceTokenRequest is the JSON body for creating a device token.
 type DeviceTokenRequest struct {
 	Name      string `json:"name"`
-	MaxUses   int    `json:"max_uses"`   // 0 = unlimited, 1 = single-use (default)
-	ExpiresIn int    `json:"expires_in"` // Seconds until expiration (0 = no expiration)
+	MaxUses   int    `json:"max_uses"`           // 0 = unlimited, 1 = single-use (default)
+	ExpiresIn int    `json:"expires_in_seconds"` // Seconds until expiration (0 = no expiration)
 	Note      string `json:"note"`
 	// FolderID and OrgID are where a device that enrolls with the token
 	// goes: a folder (device group) and an organization, whose policies
@@ -45,7 +47,7 @@ type DeviceTokenRequest struct {
 	OrgID    string `json:"org_id"`
 	// Kind is "device" (or left out) for a token of one computer, or
 	// "rollout" for one of many computers (A278), which needs max_uses
-	// (the number of computers) and expires_in.
+	// (the number of computers) and expires_in_seconds.
 	Kind string `json:"kind"`
 }
 
@@ -155,7 +157,7 @@ const (
 
 var (
 	errRolloutLimit  = fmt.Sprintf("A rollout token needs max_uses, the number of computers that may join, from 1 to %d", rolloutMaxComputers)
-	errRolloutExpiry = fmt.Sprintf("A rollout token needs expires_in, in seconds, from 1 to %d (a year)", rolloutMaxLifetime)
+	errRolloutExpiry = fmt.Sprintf("A rollout token needs expires_in_seconds from 1 to %d (a year)", rolloutMaxLifetime)
 	errTokenKind     = `kind must be "device" or "rollout"`
 )
 
@@ -175,7 +177,16 @@ func tokenKind(kind string) (string, bool) {
 // POST /api/tokens
 func (s *Server) handleCreateDeviceToken(w http.ResponseWriter, r *http.Request) {
 	var req DeviceTokenRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	raw, err := io.ReadAll(r.Body)
+	if err != nil {
+		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		return
+	}
+	if refused := renamed.InJSON(renamed.DeviceToken, raw); refused != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": refused})
+		return
+	}
+	if err := json.Unmarshal(raw, &req); err != nil {
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		return
 	}
@@ -409,19 +420,28 @@ func (s *Server) handleRevokeDeviceToken(w http.ResponseWriter, r *http.Request)
 
 // BulkTokenRequest is the JSON body for bulk token generation.
 type BulkTokenRequest struct {
-	Count      int    `json:"count"`       // Number of tokens to generate
-	NamePrefix string `json:"name_prefix"` // Prefix for token names
-	MaxUses    int    `json:"max_uses"`    // Max uses per token
-	ExpiresIn  int    `json:"expires_in"`  // Seconds until expiration
-	FolderID   int64  `json:"folder_id"`   // Folder of the devices, 0 for none
-	OrgID      string `json:"org_id"`      // Organization of the devices, "" for none
+	Count      int    `json:"count"`              // Number of tokens to generate
+	NamePrefix string `json:"name_prefix"`        // Prefix for token names
+	MaxUses    int    `json:"max_uses"`           // Max uses per token
+	ExpiresIn  int    `json:"expires_in_seconds"` // Seconds until expiration
+	FolderID   int64  `json:"folder_id"`          // Folder of the devices, 0 for none
+	OrgID      string `json:"org_id"`             // Organization of the devices, "" for none
 }
 
 // handleBulkGenerateTokens generates multiple device tokens at once.
 // POST /api/tokens/generate-bulk
 func (s *Server) handleBulkGenerateTokens(w http.ResponseWriter, r *http.Request) {
 	var req BulkTokenRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	raw, err := io.ReadAll(r.Body)
+	if err != nil {
+		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		return
+	}
+	if refused := renamed.InJSON(renamed.DeviceToken, raw); refused != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": refused})
+		return
+	}
+	if err := json.Unmarshal(raw, &req); err != nil {
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		return
 	}

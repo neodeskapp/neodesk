@@ -107,8 +107,8 @@ func TestCallsAndAnswers(t *testing.T) {
 
 		{"create passes the body on and keeps the key order of the answer", "POST", "/api/panel/tokens", `{"note":"n","name":"x","max_uses":3}`,
 			`{"success":true,"data":{"id":9,"token":"t","name":"x"}}`, []string{`POST /api/tokens {"note":"n","name":"x","max_uses":3}`}},
-		{"create writes numbers and repeated names as JavaScript does", "POST", "/api/panel/tokens", `{"name":"a","max_uses":2.0,"name":"b","expires_in":1e2}`,
-			`{"success":true,"data":{"id":9,"token":"t","name":"x"}}`, []string{`POST /api/tokens {"name":"b","max_uses":2,"expires_in":100}`}},
+		{"create writes numbers and repeated names as JavaScript does", "POST", "/api/panel/tokens", `{"name":"a","max_uses":2.0,"name":"b","expires_in_seconds":1e2}`,
+			`{"success":true,"data":{"id":9,"token":"t","name":"x"}}`, []string{`POST /api/tokens {"name":"b","max_uses":2,"expires_in_seconds":100}`}},
 		{"create passes a list on", "POST", "/api/panel/tokens", `[{"name":"x"}]`,
 			`{"success":true,"data":{"id":9,"token":"t","name":"x"}}`, []string{`POST /api/tokens [{"name":"x"}]`}},
 		{"bulk", "POST", "/api/panel/tokens/generate-bulk", `{"count":2,"name_prefix":"p"}`,
