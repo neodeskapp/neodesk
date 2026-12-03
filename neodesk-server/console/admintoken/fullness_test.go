@@ -123,6 +123,34 @@ func TestDecideFullnessMarksOldTokensOnce(t *testing.T) {
 	})
 }
 
+// Of the permissions that came after 3.6.0 a token from before the mark
+// may miss some only when it carries server.config, which was only ever
+// given with everything, or when it carries none of them, as a 3.6.0
+// token does. A token made on a later version without some of them was
+// made with chosen permissions and must not gain the rest (#738).
+func TestHeldBefore360KeepsChosenLaterPermissionsOut(t *testing.T) {
+	list := []string{"device.view", "audit.view", "recording.view", "device.shell", ServerConfig}
+	operator := func(p string) bool { return p != ServerConfig }
+	admin := func(string) bool { return true }
+	for _, c := range []struct {
+		name        string
+		holds       func(string) bool
+		permissions []string
+		want        bool
+	}{
+		{"3.6.0 token of an account without server.config", operator, []string{"device.view", "audit.view"}, true},
+		{"made with everything now", operator, []string{"device.view", "audit.view", "recording.view", "device.shell"}, true},
+		{"made later without device.shell", operator, []string{"device.view", "audit.view", "recording.view"}, false},
+		{"3.6.0 token of an admin", admin, []string{"device.view", "audit.view", ServerConfig}, true},
+		{"admin token of a version between, with server.config", admin, []string{"device.view", "audit.view", "recording.view", ServerConfig}, true},
+		{"admin token without server.config", admin, []string{"device.view", "audit.view", "recording.view", "device.shell"}, false},
+	} {
+		if got := heldBefore360(c.permissions, list, c.holds); got != c.want {
+			t.Errorf("%s: full %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
 // A full token handed over to another account stops being full: it must
 // not follow the new account (#738).
 func TestHandOverEndsFullness(t *testing.T) {

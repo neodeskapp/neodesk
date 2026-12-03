@@ -25,13 +25,12 @@ var PermissionsAfter360 = []string{
 type AccountHolds func(ctx context.Context, userID int64) (holds func(string) bool, err error)
 
 // DecideFullness marks the tokens made before tokens were marked full or
-// not (Token.Full), once: a token is full when it carries every
-// permission of known its account holds now, leaving out
-// PermissionsAfter360, which it could not be given. A SCIM token, a token
-// of an account that is gone or holds none of known, and a token the
-// account's permissions cannot be looked up for are not full; the last
-// stays unmarked and is decided at the next start. It answers how many
-// tokens it marked full.
+// not (Token.Full), once: a token is full when it was made with every
+// permission its account had then, as far as its permissions still show
+// it (heldBefore360). A SCIM token, a token of an account that is gone or
+// holds none of known, and a token the account's permissions cannot be
+// looked up for are not full; the last stays unmarked and is decided at
+// the next start. It answers how many tokens it marked full.
 func (s *Service) DecideFullness(ctx context.Context, accountHolds AccountHolds, known []string) (int, error) {
 	rows, err := s.db.Query(ctx, `SELECT `+columns+from+` WHERE t.full_access IS NULL`)
 	if err != nil {
@@ -72,19 +71,44 @@ func (s *Service) DecideFullness(ctx context.Context, accountHolds AccountHolds,
 	return marked, failed
 }
 
-// heldBefore360 reports whether permissions has every permission of known
-// that holds reports, apart from PermissionsAfter360, and holds reports
-// at least one.
+// heldBefore360 reports whether a token from before the mark was made
+// with every permission its account had. It must carry every permission
+// of known that holds reports, leaving out PermissionsAfter360, and holds
+// must report at least one. Of PermissionsAfter360 it may miss some only
+// when something else says it was made with everything:
+//
+//   - it carries server.config, which every version gave a token only
+//     together with all of its creator's permissions, or
+//   - it carries none of them, as a token made on 3.6.0 does.
+//
+// A token that carries some of the later permissions and not others, and
+// has no server.config to vouch for it, was made with chosen permissions
+// on a later version: marking it full would give it the ones left out.
 func heldBefore360(permissions, known []string, holds func(string) bool) bool {
 	any := false
+	laterHeld, laterGiven := 0, 0
 	for _, p := range known {
-		if slices.Contains(PermissionsAfter360, p) || !holds(p) {
+		if !holds(p) {
+			continue
+		}
+		given := slices.Contains(permissions, p)
+		if slices.Contains(PermissionsAfter360, p) {
+			laterHeld++
+			if given {
+				laterGiven++
+			}
 			continue
 		}
 		any = true
-		if !slices.Contains(permissions, p) {
+		if !given {
 			return false
 		}
 	}
-	return any
+	if !any {
+		return false
+	}
+	if holds(ServerConfig) && slices.Contains(known, ServerConfig) {
+		return true
+	}
+	return laterGiven == 0 || laterGiven == laterHeld
 }
