@@ -443,9 +443,9 @@ func (s *Server) fleetTaskFrom(w http.ResponseWriter, r *http.Request, body flee
 		task.HoldAlerts = body.flag("hold_alerts", false)
 	}
 	okG := true
-	if body.has("hold_grace_min") {
+	if body.has("hold_grace_minutes") {
 		var grace int
-		if grace, okG = body.number("hold_grace_min", -1); okG && grace >= 0 {
+		if grace, okG = body.number("hold_grace_minutes", -1); okG && grace >= 0 {
 			task.HoldGraceMin = &grace
 		} else if okG {
 			task.HoldGraceMin = nil

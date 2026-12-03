@@ -31066,7 +31066,7 @@
           "type": "boolean",
           "description": "Types update, install, restart and script: every run of the task, whatever started it (made to run now, Run now or its schedule), holds the alerts of the devices it reaches with a maintenance window from its start until its last device reports, plus the grace time. Left as it is when not given."
          },
-         "hold_grace_min": {
+         "hold_grace_minutes": {
           "type": "integer",
           "minimum": 0,
           "maximum": 1440,
@@ -81735,7 +81735,7 @@
           "type": "boolean",
           "description": "Types update, install, restart and script: the console holds the alerts of the devices each run reaches, whatever started the run"
          },
-         "hold_grace_min": {
+         "hold_grace_minutes": {
           "type": "integer",
           "minimum": 0,
           "maximum": 1440,
@@ -82078,7 +82078,7 @@
           "type": "boolean",
           "description": "Types update, install, restart and script: the console holds the alerts of the devices each run reaches, whatever started the run"
          },
-         "hold_grace_min": {
+         "hold_grace_minutes": {
           "type": "integer",
           "minimum": 0,
           "maximum": 1440,
@@ -109373,7 +109373,7 @@
       "type": "boolean",
       "description": "Each run holds the alerts of its devices (only present when true)"
      },
-     "hold_grace_min": {
+     "hold_grace_minutes": {
       "type": "integer",
       "description": "The grace time of the window of each run in minutes (only present when set)"
      },
