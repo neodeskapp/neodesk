@@ -237,7 +237,7 @@ func checkMail(t *testing.T, name, kind, lang string, brand brandmail.Branding, 
 	// Times the reader's way, never a bare UTC timestamp
 	if at, ok := dates[kind]; ok {
 		// a day ("3 December 2026") or a moment ("26 Nov 2026, 01:12 CET")
-		day, moment := brandmail.Date(at, lang, serverzone.Location()), brandmail.DateTime(at, lang, serverzone.Location())
+		day, moment := brandmail.Date(at, lang, brandmail.In(serverzone.Location())), brandmail.DateTime(at, lang, brandmail.In(serverzone.Location()))
 		if !strings.Contains(p.text, day) && !strings.Contains(p.text, moment) {
 			t.Errorf("%s: neither %q nor %q in the text part:\n%s", name, day, moment, p.text)
 		}

@@ -90,7 +90,7 @@ func (h *handlers) sendLink(r *http.Request, userID int64, username, to, purpose
 	brand.Host = brandmail.HostOf(base)
 	m := passwordlinks.BuildMail(t, passwordlinks.MailFacts{
 		Purpose: purpose, Lang: lang, Link: passwordlinks.SetPasswordLink(base, token), Username: username,
-		Sender: h.senderName(r), SenderEmail: h.senderEmail(r), Expires: expires, Zone: zone, Branding: brand,
+		Sender: h.senderName(r), SenderEmail: h.senderEmail(r), Expires: expires, Reader: zone, Branding: brand,
 	})
 	m.Host = brand.Host
 	sent, err := h.d.Mail.SendEmail(ctx, mail.Email{To: []string{to}, Mail: m})

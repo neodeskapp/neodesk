@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
 )
 
 // The summary of quiet hours is one mail listing every alert, up to 50,
@@ -15,7 +17,7 @@ func TestAlertSummaryMailListsTheAlerts(t *testing.T) {
 	for i := 0; i < 52; i++ {
 		sum.Items = append(sum.Items, AlertSummaryItem{DeviceID: "PC" + strconv.Itoa(i), Severity: "warning", Message: "Offline: offline_duration = 900", TriggeredAt: "2026-12-01T23:00:00Z"})
 	}
-	m := alertSummaryMail(sum, w, AlertFacts{Server: "Fernhill", Base: "https://desk.example.org", Zone: time.UTC})
+	m := alertSummaryMail(sum, w, AlertFacts{Server: "Fernhill", Base: "https://desk.example.org", Reader: brandmail.In(time.UTC)})
 	if m.Subject != "Fernhill: 52 alerts of Offline in its quiet hours" {
 		t.Errorf("subject %q", m.Subject)
 	}
@@ -36,7 +38,7 @@ func TestAlertSummaryMailCountsInTheReadersNumbers(t *testing.T) {
 	for i := 0; i < 1302; i++ {
 		sum.Items = append(sum.Items, AlertSummaryItem{DeviceID: "PC", Severity: "warning", Message: "Offline", TriggeredAt: "2026-12-01T23:00:00Z"})
 	}
-	m := alertSummaryMail(sum, w, AlertFacts{Server: "Fernhill", Zone: time.UTC})
+	m := alertSummaryMail(sum, w, AlertFacts{Server: "Fernhill", Reader: brandmail.In(time.UTC)})
 	if !strings.Contains(m.Subject, "1.302") || !strings.Contains(m.Details[len(m.Details)-1], "1.252") {
 		t.Errorf("subject %q, last line %q", m.Subject, m.Details[len(m.Details)-1])
 	}

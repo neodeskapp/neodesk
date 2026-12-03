@@ -137,15 +137,24 @@ func (s *Service) Branding(ctx context.Context) brandmail.Branding {
 }
 
 // Reader is what the console knows of a mail's recipient by address: the
-// language and time zone of the account with that address.
+// language, time zone, Formats and Clock of the account with that
+// address ("" for an address no account has).
 type Reader struct {
-	Lang string
-	Zone string
+	Lang           string
+	Zone           string
+	Formats, Clock string
+}
+
+// Mail is how the mail writes times for the reader: in the account's
+// zone, Formats and Clock; in the server's zone for an address no account
+// has.
+func (r Reader) Mail() brandmail.Reader {
+	return brandmail.Account(r.Zone, r.Formats, r.Clock)
 }
 
 // ReaderOf is the reader at an address: the account's preferred language
-// (else the one its browser asked for at sign-in, people.MailLanguage) and
-// time zone, empty for an address no account has.
+// (else the one its browser asked for at sign-in, people.MailLanguage),
+// time zone, Formats and Clock, empty for an address no account has.
 func (s *Service) ReaderOf(ctx context.Context, addr string) Reader {
 	var r Reader
 	if s.opts.DB == nil || strings.TrimSpace(addr) == "" {
@@ -157,10 +166,8 @@ func (s *Service) ReaderOf(ctx context.Context, addr string) Reader {
 		return r
 	}
 	r.Lang = people.MailLanguage(ctx, s.opts.DB, id, lang.String)
-	var zone sql.NullString
-	if err := s.opts.DB.QueryRow(ctx, `SELECT time_zone FROM account_profile WHERE user_id = ?`, id).Scan(&zone); err == nil {
-		r.Zone = strings.TrimSpace(zone.String)
-	}
+	p := people.PrefsOf(ctx, s.opts.DB, id)
+	r.Zone, r.Formats, r.Clock = strings.TrimSpace(p.TimeZone), p.Formats, p.Clock
 	return r
 }
 

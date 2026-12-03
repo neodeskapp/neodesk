@@ -168,10 +168,10 @@ func TestEndDateNotice(t *testing.T) {
 		t.Errorf("subjects: %q and %q", s, box.mailTo("admin@example.test")[0].Subject)
 	}
 	// Each admin reads the date in their own time zone, UTC without one
-	if s := box.mailTo("admin@example.test")[0].Subject; !strings.Contains(s, brandmail.Date(end, "en", berlin)) {
+	if s := box.mailTo("admin@example.test")[0].Subject; !strings.Contains(s, brandmail.Date(end, "en", brandmail.In(berlin))) {
 		t.Errorf("the date for an admin in Berlin: %q", s)
 	}
-	if s := box.mailTo("global@example.test")[0].Subject; !strings.Contains(s, brandmail.Date(end, "de", serverzone.Location())) {
+	if s := box.mailTo("global@example.test")[0].Subject; !strings.Contains(s, brandmail.Date(end, "de", brandmail.In(serverzone.Location()))) {
 		t.Errorf("the date for an admin without a time zone, in the server's: %q", s)
 	}
 	if err := users.Sweep(ctx, d, end.Add(-5*24*time.Hour)); err != nil {

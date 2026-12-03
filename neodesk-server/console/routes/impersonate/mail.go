@@ -12,6 +12,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/securitymail"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
@@ -61,9 +62,9 @@ type noticeFacts struct {
 	// Admin is who viewed, Username the account viewed.
 	Admin, Username string
 	Reason          string
-	// At is when it started, Zone the reader's time zone.
-	At   time.Time
-	Zone *time.Location
+	// At is when it started, Reader who reads it (zone, Formats, Clock).
+	At     time.Time
+	Reader brandmail.Reader
 	// Base is the console's address; the button leads to the person's
 	// sign-in history (Your account).
 	Base string
@@ -87,7 +88,7 @@ func buildNotice(bundle *i18n.Bundle, lang string, f noticeFacts) brandmail.Mail
 		Subject: t("mail.impersonation.subject", vars), Preheader: t("mail.impersonation.preheader", vars),
 		Heading: t("mail.impersonation.heading", vars), Lead: t("mail.impersonation.lead", vars),
 		Facts: []brandmail.Fact{
-			{Label: t("mail.impersonation.label_when", nil), Value: brandmail.DateTime(f.At, lang, f.Zone)},
+			{Label: t("mail.impersonation.label_when", nil), Value: brandmail.DateTime(f.At, lang, f.Reader)},
 			{Label: t("mail.impersonation.label_reason", nil), Value: f.Reason},
 		},
 		Details: []string{t("mail.impersonation.unexpected", vars)},
@@ -101,7 +102,7 @@ func buildNotice(bundle *i18n.Bundle, lang string, f noticeFacts) brandmail.Mail
 
 // PreviewNotice is the notice with made-up facts, for the mail previews.
 func PreviewNotice(bundle *i18n.Bundle, lang, base string, at time.Time) brandmail.Mail {
-	return buildNotice(bundle, lang, noticeFacts{Admin: "Jana Weber", Username: "mmueller", Reason: "Ticket 4711: printer settings", At: at, Zone: serverzone.Location(), Base: base})
+	return buildNotice(bundle, lang, noticeFacts{Admin: "Jana Weber", Username: "mmueller", Reason: "Ticket 4711: printer settings", At: at, Reader: brandmail.In(serverzone.Location()), Base: base})
 }
 
 // notify sends the notice mail in the background, when it is on and the
@@ -117,7 +118,7 @@ func (h *handlers) notify(r *http.Request, admin, target *authn.Account, reason 
 	}
 	m := buildNotice(h.d.I18n.Bundle, mailLanguage(h.d.I18n.Bundle, people.MailLanguage(ctx, h.d.Store, target.ID.V, target.PreferredLanguage.String)), noticeFacts{
 		Admin: h.displayName(ctx, admin), Username: target.Username, Reason: reason,
-		At: at, Zone: brandmail.Zone(people.TimeZone(ctx, h.d.Store, target.ID.V)), Base: h.consoleBase(),
+		At: at, Reader: securitymail.MailReader(ctx, h.d.Store, target.ID.V), Base: h.consoleBase(),
 	})
 	service := h.d.Mail
 	go func() {

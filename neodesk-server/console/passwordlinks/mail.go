@@ -24,10 +24,10 @@ type MailFacts struct {
 	Sender      string
 	SenderEmail string
 	Self        bool
-	// Expires is when the link stops working, Zone where the reader's
-	// times are said.
+	// Expires is when the link stops working, Reader who reads its times
+	// (zone, Formats, Clock).
 	Expires time.Time
-	Zone    *time.Location
+	Reader  brandmail.Reader
 	// Branding is the console's name and host.
 	Branding brandmail.Branding
 }
@@ -41,7 +41,7 @@ func BuildMail(t Translate, f MailFacts) brandmail.Mail {
 	b := f.Branding
 	vars := map[string]any{
 		"server": b.Name(), "sender": f.Sender, "username": f.Username, "host": b.Host,
-		"expires": brandmail.DateTime(f.Expires, f.Lang, f.Zone),
+		"expires": brandmail.DateTime(f.Expires, f.Lang, f.Reader),
 	}
 	m := brandmail.Mail{T: t, Lang: f.Lang, Link: f.Link}
 	if f.Purpose == PurposeInvite {

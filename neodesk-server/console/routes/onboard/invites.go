@@ -459,7 +459,7 @@ func (h *handlers) sendCodeMail(r *http.Request, code onboard.Code, text, to str
 	m := onboard.BuildMail(t, onboard.MailFacts{
 		Kind: code.Kind, Lang: pageLang, Link: c.MailLink(code.Kind, text), Code: text,
 		Branding: brand, Sender: h.personName(r.Context(), kit.UserID(r), code.CreatedBy),
-		SenderEmail: h.emailOf(r.Context(), kit.UserID(r)), Expires: expires, Zone: serverzone.Location(),
+		SenderEmail: h.emailOf(r.Context(), kit.UserID(r)), Expires: expires, Reader: brandmail.In(serverzone.Location()),
 	})
 	m.Host = c.Host
 	sent, err := h.d.Mail.SendEmail(r.Context(), consolemail.Email{To: []string{to}, Mail: m})

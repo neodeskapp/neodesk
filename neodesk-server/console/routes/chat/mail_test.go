@@ -11,6 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/chatstore"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
@@ -285,5 +286,57 @@ func TestWaitingReachesTheChannelsWhenTheMailFails(t *testing.T) {
 		if len(heard) != 1 || heard[0] != "dev1: The printer blinks red" {
 			t.Errorf("the channels heard %q", heard)
 		}
+	})
+}
+
+// The waiting mail gives its time in the recipient's Formats and Clock:
+// en-US on a 12-hour clock reads "Nov 25, 2026, 9:40 AM UTC", not the
+// English default "25 Nov 2026, 09:40 UTC".
+func TestWaitMailFollowsTheRecipientsFormats(t *testing.T) {
+	t.Cleanup(serverzone.Swap(time.UTC))
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		if err := chatstore.Ensure(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+		scope := realScope(t, db)
+		if _, err := db.Exec(ctx, `UPDATE users SET email = 'admin@example.test', preferred_language = 'en' WHERE username = 'admin'`); err != nil {
+			t.Fatal(err)
+		}
+		var id int64
+		if err := db.QueryRow(ctx, `SELECT id FROM users WHERE username = 'admin'`).Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		if err := people.Ensure(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+		if err := people.SetFormats(ctx, db, id, "en-US"); err != nil {
+			t.Fatal(err)
+		}
+		if err := people.SetClock(ctx, db, id, "12h"); err != nil {
+			t.Fatal(err)
+		}
+		now := time.Date(2026, 11, 25, 10, 0, 0, 0, time.UTC)
+		clock := now.Add(-20 * time.Minute)
+		st := chatstore.New(db, func() time.Time { return clock })
+		hub := NewHub(HubOptions{Store: st, Scope: scope, Holds: func(context.Context, string, string) (bool, error) { return true, nil }})
+		if _, err := st.Post(ctx, chatstore.Message{ConversationID: "dev1", From: chatstore.Device("dev1", "reception-01"), Text: "Hello"}, nil); err != nil {
+			t.Fatal(err)
+		}
+		sent := &sentMails{}
+		if err := hub.mailWaiting(ctx, sent, "NeoDesk", texts(t), now); err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range sent.list {
+			if strings.Join(m.To, ",") != "admin@example.test" {
+				continue
+			}
+			b := brandmail.Render(m.Mail, brandmail.Branding{Server: "NeoDesk"}, "")
+			if !strings.Contains(b.Text, "since Nov 25, 2026, 9:40 AM UTC") {
+				t.Errorf("the mail is not in the recipient's formats:\n%s", b.Text)
+			}
+			return
+		}
+		t.Fatalf("no mail to the admin: %d mails", len(sent.list))
 	})
 }

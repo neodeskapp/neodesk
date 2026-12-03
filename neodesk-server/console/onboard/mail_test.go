@@ -14,7 +14,7 @@ func welcomeFacts(lang string) MailFacts {
 		Kind: KindJoin, Lang: lang, Link: c.MailLink(KindJoin, "abcd2345"), Code: "abcd2345",
 		Branding: brandmail.Branding{Server: "Acme Desk", Host: "desk.example.com"},
 		Sender:   "Linus Rath", SenderEmail: "linus@acme.example",
-		Expires: time.Date(2026, 12, 3, 0, 12, 0, 0, time.UTC), Zone: time.FixedZone("CET", 3600),
+		Expires: time.Date(2026, 12, 3, 0, 12, 0, 0, time.UTC), Reader: brandmail.In(time.FixedZone("CET", 3600)),
 	}
 }
 

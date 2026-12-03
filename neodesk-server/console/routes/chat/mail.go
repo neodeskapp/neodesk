@@ -122,8 +122,8 @@ func (h *Hub) mailWaiting(ctx context.Context, mailer waitMailer, server string,
 			if pageLang == "meta.lang" {
 				pageLang = ""
 			}
-			zone := brandmail.Zone(people.TimeZone(ctx, st.DB(), a.ID))
-			m := h.waitMail(ctx, c, server, pageLang, mailer.GetPanelBaseURL(), settings.MailPreview, t, zone)
+			p := people.PrefsOf(ctx, st.DB(), a.ID)
+			m := h.waitMail(ctx, c, server, pageLang, mailer.GetPanelBaseURL(), settings.MailPreview, t, brandmail.Account(p.TimeZone, p.Formats, p.Clock))
 			if _, err := mailer.SendEmail(ctx, mail.Email{To: []string{a.Email}, Mail: m}); err != nil {
 				return err
 			}
@@ -212,7 +212,7 @@ func (h *Hub) waitRecipients(ctx context.Context, c chatstore.Conversation) ([]a
 // t (lang): who waits since when, the start of their message unless an
 // admin turned that off, and a button to the conversation.
 func (h *Hub) waitMail(ctx context.Context, c chatstore.Conversation, server, lang, baseURL string, preview bool,
-	t func(key string, vars map[string]any) string, zone *time.Location) brandmail.Mail {
+	t func(key string, vars map[string]any) string, zone brandmail.Reader) brandmail.Mail {
 	name := c.ID
 	if h.opts.Scope.Device != nil {
 		if d := h.opts.Scope.Device(ctx, c.ID); d != nil {
@@ -254,8 +254,8 @@ func (h *Hub) waitMail(ctx context.Context, c chatstore.Conversation, server, la
 func PreviewWaitMail(t func(key string, vars map[string]any) string, lang, baseURL, server string, since time.Time) brandmail.Mail {
 	h := &Hub{}
 	c := chatstore.Conversation{ID: "123456789", WaitingSinceMs: since.UnixMilli()}
-	m := h.waitMail(context.Background(), c, server, lang, baseURL, false, t, serverzone.Location())
-	vars := map[string]any{"name": "Reception PC", "id": c.ID, "time": brandmail.DateTime(since, lang, serverzone.Location()), "server": server}
+	m := h.waitMail(context.Background(), c, server, lang, baseURL, false, t, brandmail.In(serverzone.Location()))
+	vars := map[string]any{"name": "Reception PC", "id": c.ID, "time": brandmail.DateTime(since, lang, brandmail.In(serverzone.Location())), "server": server}
 	m.Subject, m.Heading, m.Lead = t("mail.chat.subject", vars), t("mail.chat.heading", vars), t("mail.chat.lead", vars)
 	m.Quote, m.QuoteLabel, m.Preheader = "My printer stopped working after the update", t("mail.chat.quote_label", nil), "My printer stopped working after the update"
 	return m

@@ -203,7 +203,7 @@ func expiryNotice(ctx context.Context, d *kit.Deps, life *lifecycle.Store, a swe
 }
 
 // ExpiryMail is the notice to an admin that an account ends on a day.
-func ExpiryMail(t brandmail.Translate, lang string, zone *time.Location, base, username string, ends time.Time) brandmail.Mail {
+func ExpiryMail(t brandmail.Translate, lang string, zone brandmail.Reader, base, username string, ends time.Time) brandmail.Mail {
 	vars := map[string]any{"username": username, "date": brandmail.Date(ends, lang, zone), "host": brandmail.HostOf(base)}
 	m := brandmail.Mail{
 		Kind: "expiry", T: t, Lang: lang, Automatic: true, Host: brandmail.HostOf(base),

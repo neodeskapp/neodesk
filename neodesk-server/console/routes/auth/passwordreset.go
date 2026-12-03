@@ -148,10 +148,10 @@ func (h *handlers) sendResets(ctx context.Context, job resetJob) error {
 		if err != nil {
 			return err
 		}
-		translate, lang, zone := securitymail.ReaderOf(ctx, h.d, t.id)
+		translate, lang, reader := securitymail.ReaderOf(ctx, h.d, t.id)
 		m := passwordlinks.BuildMail(translate, passwordlinks.MailFacts{
 			Purpose: passwordlinks.PurposeReset, Self: true, Lang: lang, Link: passwordlinks.SetPasswordLink(job.base, token),
-			Username: t.username, Expires: expires, Zone: zone, Branding: brand,
+			Username: t.username, Expires: expires, Reader: reader, Branding: brand,
 		})
 		m.Host = brand.Host
 		if err := h.d.Audit.WriteAbout(ctx, t.id, t.id, "password_reset_link_sent", "Asked for a password reset link on the sign-in page", job.ip); err != nil {

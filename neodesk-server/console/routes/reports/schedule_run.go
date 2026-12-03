@@ -281,7 +281,9 @@ func (h *handlers) sendReport(ctx context.Context, id int64, s Schedule, from, t
 		} else {
 			seen[key] = true
 		}
-		m := ScheduledReportMail(reader.t, reader.lang, h.location(), base, *title, owner.Username, id, from, to, len(files) > 0)
+		// The period's days are the server's; the reader's Formats and Clock write them
+		r := brandmail.Reader{Zone: h.location(), Formats: reader.formats, Clock: reader.clock}
+		m := ScheduledReportMail(reader.t, reader.lang, r, base, *title, owner.Username, id, from, to, len(files) > 0)
 		if err := h.d.Mail.SendWithFiles(ctx, reader.address, m, files); err != nil {
 			failed = append(failed, reader.address+": "+err.Error())
 			continue
@@ -302,6 +304,9 @@ type reader struct {
 	address string
 	t       brandmail.Translate
 	lang    string
+	// formats and clock are the account's ("" for a plain address no
+	// account has)
+	formats, clock string
 }
 
 // readerOf is the address and the language of a recipient: an account's
@@ -311,8 +316,9 @@ type reader struct {
 func (h *handlers) readerOf(ctx context.Context, recipient Recipient) (reader, error) {
 	if recipient.User == "" {
 		address := strings.TrimSpace(recipient.Email)
-		t, lang := h.d.Mail.Translator(h.d.Mail.ReaderOf(ctx, address).Lang)
-		return reader{address: address, t: t, lang: lang}, nil
+		known := h.d.Mail.ReaderOf(ctx, address)
+		t, lang := h.d.Mail.Translator(known.Lang)
+		return reader{address: address, t: t, lang: lang, formats: known.Formats, clock: known.Clock}, nil
 	}
 	var id int64
 	var email sql.NullString
@@ -331,19 +337,20 @@ func (h *handlers) readerOf(ctx context.Context, recipient Recipient) (reader, e
 	if address == "" {
 		return reader{}, errors.New(recipient.User + ": the account has no email address")
 	}
-	t, lang, _ := securitymail.ReaderOf(ctx, h.d, id)
-	return reader{address: address, t: t, lang: lang}, nil
+	t, lang, mr := securitymail.ReaderOf(ctx, h.d, id)
+	return reader{address: address, t: t, lang: lang, formats: mr.Formats, clock: mr.Clock}, nil
 }
 
 // ScheduledReportMail is the mail a schedule sends: the saved report title
-// for the period from up to to, which are read on a clock in loc, with a
-// link back to the report when the console has a public address. owner is
+// for the period from up to to, which are read on a clock in r.Zone and
+// written in r's Formats, with a link back to the report when the console has a public address. owner is
 // the account whose schedule it is; attached says the mail carries the
 // report as a file (a report without rows has none).
-func ScheduledReportMail(t brandmail.Translate, lang string, loc *time.Location, base, title, owner string, id int64, from, to time.Time, attached bool) brandmail.Mail {
-	period := brandmail.Date(from, lang, loc)
+func ScheduledReportMail(t brandmail.Translate, lang string, r brandmail.Reader, base, title, owner string, id int64, from, to time.Time, attached bool) brandmail.Mail {
+	loc := r.For(lang).Zone()
+	period := brandmail.Date(from, lang, r)
 	if last := to.Add(-time.Second); last.In(loc).Format(time.DateOnly) != from.In(loc).Format(time.DateOnly) {
-		period = t("mail.report.period_range", map[string]any{"from": period, "to": brandmail.Date(last, lang, loc)})
+		period = t("mail.report.period_range", map[string]any{"from": period, "to": brandmail.Date(last, lang, r)})
 	}
 	vars := map[string]any{"title": title, "period": period, "owner": owner, "host": brandmail.HostOf(base)}
 	lead := "mail.report.lead"

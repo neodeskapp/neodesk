@@ -205,23 +205,23 @@ func TestDateTime(t *testing.T) {
 		{"zh-TW", "2026年12月3日 凌晨1:12 CET"},
 		{"xx", "3 Dec 2026, 01:12 CET"},
 	} {
-		if got := DateTime(at, c.lang, berlin); got != c.want {
+		if got := DateTime(at, c.lang, In(berlin)); got != c.want {
 			t.Errorf("%s: %q, want %q", c.lang, got, c.want)
 		}
 	}
-	if got := DateTime(at, "en", time.UTC); got != "3 Dec 2026, 00:12 UTC" {
+	if got := DateTime(at, "en", In(time.UTC)); got != "3 Dec 2026, 00:12 UTC" {
 		t.Errorf("UTC: %q", got)
 	}
-	if got := DateTime(at, "en", Zone("Asia/Kolkata")); got != "3 Dec 2026, 05:42 IST" {
+	if got := DateTime(at, "en", In(Zone("Asia/Kolkata"))); got != "3 Dec 2026, 05:42 IST" {
 		t.Errorf("Kolkata: %q", got)
 	}
-	if got := DateTime(at, "en", time.FixedZone("", 3*3600+1800)); got != "3 Dec 2026, 03:42 UTC+3:30" {
+	if got := DateTime(at, "en", In(time.FixedZone("", 3*3600+1800))); got != "3 Dec 2026, 03:42 UTC+3:30" {
 		t.Errorf("a zone without a name: %q", got)
 	}
 	if Zone("No/Such_Zone") != serverzone.Location() || Zone("") != serverzone.Location() {
 		t.Error("an unknown zone isn't the server's")
 	}
-	if got := Date(at, "de", berlin); got != "3. Dezember 2026" {
+	if got := Date(at, "de", In(berlin)); got != "3. Dezember 2026" {
 		t.Errorf("Date: %q", got)
 	}
 }

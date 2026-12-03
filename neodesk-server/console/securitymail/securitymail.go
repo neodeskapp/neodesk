@@ -82,8 +82,8 @@ func Enabled(ctx context.Context, db *store.DB, key string) bool {
 // recipient is who a notice goes to.
 type recipient struct {
 	username, email, language string
-	// zone is the person's time zone, "" for none (UTC)
-	zone string
+	// prefs are the person's time zone, Formats and Clock
+	prefs people.Prefs
 }
 
 // recipientOf reads the account's name, address and preferred language;
@@ -98,7 +98,7 @@ func (n *Notices) recipientOf(ctx context.Context, userID int64) (*recipient, er
 		return nil, err
 	}
 	return &recipient{username: name.String, email: strings.TrimSpace(email.String), language: people.MailLanguage(ctx, n.d.Store, userID, language.String),
-		zone: people.TimeZone(ctx, n.d.Store, userID)}, nil
+		prefs: people.PrefsOf(ctx, n.d.Store, userID)}, nil
 }
 
 // Language is the language a mail to the account is written in: its
@@ -151,11 +151,17 @@ type notice struct {
 
 // ReaderOf is how a mail to an account is written: the texts of its
 // preferred language (else its browser's, else the console's default),
-// that language's code
-// and the account's time zone (else the server's).
-func ReaderOf(ctx context.Context, d *kit.Deps, userID int64) (brandmail.Translate, string, *time.Location) {
+// that language's code, and who reads its times (MailReader).
+func ReaderOf(ctx context.Context, d *kit.Deps, userID int64) (brandmail.Translate, string, brandmail.Reader) {
 	lang := Language(ctx, d, userID)
-	return Translator(d, lang), lang, brandmail.Zone(people.TimeZone(ctx, d.Store, userID))
+	return Translator(d, lang), lang, MailReader(ctx, d.Store, userID)
+}
+
+// MailReader is who reads the times of a mail to an account: its time
+// zone (else the server's), Formats and Clock.
+func MailReader(ctx context.Context, q store.Querier, userID int64) brandmail.Reader {
+	p := people.PrefsOf(ctx, q, userID)
+	return brandmail.Account(p.TimeZone, p.Formats, p.Clock)
 }
 
 // Ready reports whether a notice of the switch would go out to the
@@ -210,10 +216,10 @@ func (n *Notices) build(who *recipient, nt notice) brandmail.Mail {
 		base = strings.TrimRight(n.d.Mail.GetPanelBaseURL(), "/")
 	}
 	lang := languageOr(n.d, who.language)
-	return buildNotice(Translator(n.d, lang), lang, brandmail.Zone(who.zone), who.username, brandmail.HostOf(base), base, nt)
+	return buildNotice(Translator(n.d, lang), lang, brandmail.Account(who.prefs.TimeZone, who.prefs.Formats, who.prefs.Clock), who.username, brandmail.HostOf(base), base, nt)
 }
 
-func buildNotice(t brandmail.Translate, lang string, zone *time.Location, username, host, base string, nt notice) brandmail.Mail {
+func buildNotice(t brandmail.Translate, lang string, reader brandmail.Reader, username, host, base string, nt notice) brandmail.Mail {
 	vars := map[string]any{"username": username, "host": host}
 	m := brandmail.Mail{
 		Kind: nt.kind, T: t, Lang: lang, Automatic: true,
@@ -226,7 +232,7 @@ func buildNotice(t brandmail.Translate, lang string, zone *time.Location, userna
 		TurnOff:   t("mail.security.turn_off", vars),
 	}
 	if nt.facts != nil {
-		m.Facts = nt.facts(t, func(at time.Time) string { return brandmail.DateTime(at, lang, zone) })
+		m.Facts = nt.facts(t, func(at time.Time) string { return brandmail.DateTime(at, lang, reader) })
 	}
 	if base != "" {
 		m.Button, m.Link = t("mail.security.button", vars), base+"/account"
@@ -236,7 +242,7 @@ func buildNotice(t brandmail.Translate, lang string, zone *time.Location, userna
 
 // PreviewMails are the notices with made-up facts, for the mail previews.
 func PreviewMails(t brandmail.Translate, lang, username, base string, at time.Time) []brandmail.Mail {
-	host, zone := brandmail.HostOf(base), serverzone.Location()
+	host, zone := brandmail.HostOf(base), brandmail.In(serverzone.Location())
 	return []brandmail.Mail{
 		buildNotice(t, lang, zone, username, host, base, signInNotice(SignIn{At: at, IP: "203.0.113.24", Browser: "Firefox on Windows"})),
 		buildNotice(t, lang, zone, username, host, base, passwordNotice(PasswordBySelf, at)),

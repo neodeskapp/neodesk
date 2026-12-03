@@ -28,10 +28,10 @@ type MailFacts struct {
 	// where replies go.
 	Sender      string
 	SenderEmail string
-	// Expires is when the link stops working, Zone where the reader's
-	// times are said.
+	// Expires is when the link stops working, Reader who reads its times
+	// (an invitee has no account yet: brandmail.In).
 	Expires time.Time
-	Zone    *time.Location
+	Reader  brandmail.Reader
 }
 
 // MailLink is the link of a code for a mail: the console's page with the
@@ -52,7 +52,7 @@ func (c Console) MailLink(kind, code string) string {
 // below mail.invite and mail.support in the language files.
 func BuildMail(t Translate, f MailFacts) brandmail.Mail {
 	named := f.Branding.OwnName()
-	vars := map[string]any{"server": f.Branding.Name(), "sender": f.Sender, "expires": brandmail.DateTime(f.Expires, f.Lang, f.Zone)}
+	vars := map[string]any{"server": f.Branding.Name(), "sender": f.Sender, "expires": brandmail.DateTime(f.Expires, f.Lang, f.Reader)}
 	pick := func(key string) string {
 		if named {
 			return t(key+"_named", vars)
