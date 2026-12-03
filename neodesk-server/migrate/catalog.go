@@ -164,6 +164,10 @@ func readCatalog(ctx context.Context, q queryer, pg bool) (*catalog, error) {
 		t.byName[c.name] = len(t.cols)
 		t.cols = append(t.cols, c)
 	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, fmt.Errorf("read the tables: %w", err)
+	}
 	if err := rows.Close(); err != nil {
 		return nil, fmt.Errorf("read the tables: %w", err)
 	}

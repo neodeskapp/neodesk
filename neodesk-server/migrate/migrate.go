@@ -7,6 +7,7 @@
 //	sqlite2pg — move a whole install (server and console) from SQLite to PostgreSQL
 //	pg2sqlite — move a whole install from PostgreSQL to SQLite
 //	backup    — Create timestamped backup of a SQLite file
+//	ownership-preview — Report legacy ownership and migration conflicts without writes
 //
 // Usage:
 //
@@ -82,7 +83,7 @@ func Main(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("neodesk-server migrate", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	flags.Usage = func() { printUsage(stdout) }
-	mode := flags.String("mode", "", "Migration mode: rust2go, sqlite2pg, pg2sqlite, backup")
+	mode := flags.String("mode", "", "Migration mode: rust2go, sqlite2pg, pg2sqlite, backup, ownership-preview")
 	src := flags.String("src", "", "Source: SQLite file path or postgres:// DSN")
 	dst := flags.String("dst", "", "Destination: SQLite file path or postgres:// DSN (default: auto)")
 	backupOnly := flags.Bool("backup-only", false, "Create backup only (legacy flag, same as -mode backup)")
@@ -112,6 +113,16 @@ func Main(args []string, stdout, stderr io.Writer) int {
 		err = runSQLite2PG(*src, *dst, moveOptions{overwrite: *overwrite, skipLeftovers: *skipLeftovers})
 	case "pg2sqlite":
 		err = runPG2SQLite(*src, *dst, moveOptions{overwrite: *overwrite, skipLeftovers: *skipLeftovers})
+	case "ownership-preview":
+		if *src == "" || *dst != "" || *overwrite || *backupOnly || *skipLeftovers || flags.NArg() != 0 {
+			fmt.Fprintf(stderr, "Usage: neodesk-server migrate -mode %s -src <sqlite-path or postgres:// DSN>\n", *mode)
+			return 2
+		}
+		if err := runOwnershipPreview(context.Background(), *src, stdout, stderr); err != nil {
+			fmt.Fprintf(stderr, "%s failed: %v\n", *mode, err)
+			return 1
+		}
+		return 0
 	case "backup":
 		if *src == "" {
 			err = errors.New("usage: neodesk-server migrate -mode backup -src <path>")
@@ -142,6 +153,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintln(w, "  sqlite2pg - Move the whole install (every table of the server and the console) from SQLite to PostgreSQL")
 	fmt.Fprintln(w, "  pg2sqlite - Move the whole install from PostgreSQL to SQLite")
 	fmt.Fprintln(w, "  backup    - Create timestamped backup of a SQLite file")
+	fmt.Fprintln(w, "  ownership-preview - Report legacy ownership (JSON on stdout, summary on stderr)")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "A SQLite destination is written to a temporary file and renamed at the end.")
 	fmt.Fprintln(w, "An existing file at -dst is replaced only with -overwrite; a source is never.")

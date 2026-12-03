@@ -1,0 +1,2036 @@
+# Surface	Registered identifier or storage pattern	Owning component	Ownership profile
+cache	Browser session activity, known browser and permission data	console/session	tenant-cache
+cache	Device heartbeat, connection policy and key caches	api/server	tenant-cache
+cache	Device-forward routing nonces	api/device_forward	tenant-cache
+cache	OIDC browser login, device handoff and exchange state	auth/oidc	tenant-cache
+cache	Once-only device sign-in replies	api/device_signin	tenant-cache
+cache	Passkey sign-in state and proof	console/authn/passkey	tenant-cache
+cache	Pending companion pairing and onboarding proofs	api/pairing_handlers	tenant-cache
+cache	PostgreSQL advisory job leases	cluster/lease	cluster
+cache	SAML request correlation and replay entries	console/saml	tenant-cache
+cache	SAML test state saml-test:{user} and saml-test-ok:{user}	console/saml	tenant-cache
+cache	Used TOTP steps	auth	tenant-cache
+cache	Valkey dev:{transport}:{device}	cluster/devices	tenant-cache
+cache	Valkey peer:{wire ID}	cluster/peerdir	tenant-cache
+cache	Valkey peeraddr:{socket address}	cluster/peerdir	tenant-cache
+cache	Valkey peerip:{IP address}	cluster/peerdir	tenant-cache
+cache	Valkey pod:{replica}	cluster/mesh	cluster
+cache	Valkey relay:live:{uuid}	relay/tickets_valkey	tenant-cache
+cache	Valkey relay:peer:{device}	relay/tickets_valkey	tenant-cache
+cache	Valkey relay:t:{uuid}	relay/tickets_valkey	tenant-cache
+cache	Valkey relay:used:{uuid}	relay/tickets_valkey	tenant-cache
+cache	console-login:code:{code}	api/console_device_login	tenant-cache
+cache	console-login:decide:{request}	api/console_device_login	tenant-cache
+cache	console-login:req:{request}	api/console_device_login	tenant-cache
+cache	nonce:enroll:{nonce}	api/shared_kv	tenant-cache
+cache	nonce:mgmt:{nonce}	api/shared_kv	tenant-cache
+cache	tfa:{challenge}	api/client_api_handlers	tenant-cache
+client-http	ALL /api/currentUser	console/routes/rustdeskapi/routes.go	identity
+client-http	ALL /api/peers/list	console/routes/rustdeskapi/routes.go	device
+client-http	DELETE /api/ab/peer/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	DELETE /api/ab/tag/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	DELETE /api/strategies/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	GET /api/ab	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	GET /api/ab/personal	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	GET /api/ab/tags	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	GET /api/audit	console/routes/rustdeskapi/routes.go	history
+client-http	GET /api/audit/alarm	console/routes/rustdeskapi/routes.go	history
+client-http	GET /api/audit/conn	console/routes/rustdeskapi/routes.go	history
+client-http	GET /api/audit/file	console/routes/rustdeskapi/routes.go	history
+client-http	GET /api/companion-update/embedded/{bundle}/{name}	console/routes/companionupdate/routes.go	tenant-resource
+client-http	GET /api/companion-update/generic/{tag}/{name}	console/routes/companionupdate/routes.go	tenant-resource
+client-http	GET /api/device-group	console/routes/rustdeskapi/routes.go	device
+client-http	GET /api/device-group/accessible	console/routes/rustdeskapi/routes.go	device
+client-http	GET /api/devices	console/routes/rustdeskapi/routes.go	device
+client-http	GET /api/group	console/routes/rustdeskapi/routes.go	device
+client-http	GET /api/group/get	console/routes/rustdeskapi/routes.go	device
+client-http	GET /api/login-options	console/routes/rustdeskapi/routes.go	identity
+client-http	GET /api/nd/register-status	console/routes/registration/routes.go	credential
+client-http	GET /api/peer-key/{id}	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	GET /api/peers	console/routes/rustdeskapi/routes.go	device
+client-http	GET /api/server-key	console/routes/rustdeskapi/routes.go	public
+client-http	GET /api/server-key/fingerprint	console/routes/rustdeskapi/routes.go	public
+client-http	GET /api/software	console/routes/rustdeskapi/routes.go	public
+client-http	GET /api/software/client-download-link	console/routes/rustdeskapi/routes.go	public
+client-http	GET /api/strategies	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	GET /api/strategies/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	GET /api/telemetry/key	console/routes/rustdeskapi/routes.go	public
+client-http	GET /api/user-groups	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	GET /api/user/group	console/routes/rustdeskapi/routes.go	identity
+client-http	GET /api/users	console/routes/rustdeskapi/routes.go	identity
+client-http	POST /api/ab	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	POST /api/ab/peer/add/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	POST /api/ab/peers	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	POST /api/ab/personal	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	POST /api/ab/settings	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	POST /api/ab/shared/profiles	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	POST /api/ab/tag/add/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	POST /api/ab/tags/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	POST /api/audit/alarm	console/routes/rustdeskapi/routes.go	history
+client-http	POST /api/audit/conn	console/routes/rustdeskapi/routes.go	history
+client-http	POST /api/audit/file	console/routes/rustdeskapi/routes.go	history
+client-http	POST /api/billing/activity	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	POST /api/device-group	console/routes/rustdeskapi/routes.go	device
+client-http	POST /api/device-password/answer	console/routes/rustdeskapi/routes.go	device
+client-http	POST /api/group/get	console/routes/rustdeskapi/routes.go	device
+client-http	POST /api/heartbeat	console/routes/rustdeskapi/routes.go	device
+client-http	POST /api/login	console/routes/rustdeskapi/routes.go	identity
+client-http	POST /api/logout	console/routes/rustdeskapi/routes.go	identity
+client-http	POST /api/nd/register-request	console/routes/registration/routes.go	credential
+client-http	POST /api/strategies	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	POST /api/strategies/assign	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	POST /api/sysinfo	console/routes/rustdeskapi/routes.go	device
+client-http	POST /api/sysinfo_ver	console/routes/rustdeskapi/routes.go	device
+client-http	POST /api/user-groups	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	PUT /api/ab/peer/update/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	PUT /api/ab/tag/rename/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	PUT /api/ab/tag/update/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+client-http	PUT /api/strategies/{guid}/status	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	ALL /api/currentUser	console/routes/rustdeskapi/routes.go	identity
+console-early	ALL /api/peers/list	console/routes/rustdeskapi/routes.go	device
+console-early	DELETE /api/ab/peer/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	DELETE /api/ab/tag/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	DELETE /api/nd/help-requests/{id}	console/routes/ndapi/routes.go	tenant-resource
+console-early	DELETE /api/nd/session/{id}	console/routes/ndapi/routes.go	tenant-resource
+console-early	DELETE /api/strategies/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	GET /api/ab	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	GET /api/ab/personal	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	GET /api/ab/tags	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	GET /api/audit	console/routes/rustdeskapi/routes.go	history
+console-early	GET /api/audit/alarm	console/routes/rustdeskapi/routes.go	history
+console-early	GET /api/audit/conn	console/routes/rustdeskapi/routes.go	history
+console-early	GET /api/audit/file	console/routes/rustdeskapi/routes.go	history
+console-early	GET /api/chat/device/files/{fileId}	console/routes/chat/routes.go	tenant-resource
+console-early	GET /api/chat/device/helper/picture	console/routes/chat/routes.go	tenant-resource
+console-early	GET /api/device-group	console/routes/rustdeskapi/routes.go	device
+console-early	GET /api/device-group/accessible	console/routes/rustdeskapi/routes.go	device
+console-early	GET /api/devices	console/routes/rustdeskapi/routes.go	device
+console-early	GET /api/group	console/routes/rustdeskapi/routes.go	device
+console-early	GET /api/group/get	console/routes/rustdeskapi/routes.go	device
+console-early	GET /api/login-options	console/routes/rustdeskapi/routes.go	identity
+console-early	GET /api/nd/appearance	console/routes/ndapi/routes.go	tenant-resource
+console-early	GET /api/nd/branding	console/routes/ndapi/routes.go	tenant-resource
+console-early	GET /api/nd/chat/history	console/routes/ndapi/routes.go	history
+console-early	GET /api/nd/help-requests	console/routes/ndapi/routes.go	tenant-resource
+console-early	GET /api/nd/notifications	console/routes/ndapi/routes.go	tenant-resource
+console-early	GET /api/nd/operator/devices	console/routes/ndapi/routes.go	tenant-resource
+console-early	GET /api/nd/operator/sessions	console/routes/ndapi/routes.go	tenant-resource
+console-early	GET /api/nd/peer/{id}	console/routes/ndapi/routes.go	tenant-resource
+console-early	GET /api/nd/peers	console/routes/ndapi/routes.go	tenant-resource
+console-early	GET /api/nd/server-info	console/routes/ndapi/routes.go	tenant-resource
+console-early	GET /api/nd/session/{id}	console/routes/ndapi/routes.go	tenant-resource
+console-early	GET /api/peer-key/{id}	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	GET /api/peers	console/routes/rustdeskapi/routes.go	device
+console-early	GET /api/server-key	console/routes/rustdeskapi/routes.go	public
+console-early	GET /api/server-key/fingerprint	console/routes/rustdeskapi/routes.go	public
+console-early	GET /api/software	console/routes/rustdeskapi/routes.go	public
+console-early	GET /api/software/client-download-link	console/routes/rustdeskapi/routes.go	public
+console-early	GET /api/strategies	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	GET /api/strategies/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	GET /api/support/session	console/routes/onboard/routes.go	tenant-resource
+console-early	GET /api/support/session/feedback	console/routes/onboard/routes.go	tenant-resource
+console-early	GET /api/telemetry/key	console/routes/rustdeskapi/routes.go	public
+console-early	GET /api/user-groups	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	GET /api/user/group	console/routes/rustdeskapi/routes.go	identity
+console-early	GET /api/users	console/routes/rustdeskapi/routes.go	identity
+console-early	GET /mail/unsubscribe	console/routes/settings/mails.go	tenant-resource
+console-early	POST /api/ab	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	POST /api/ab/peer/add/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	POST /api/ab/peers	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	POST /api/ab/personal	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	POST /api/ab/settings	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	POST /api/ab/shared/profiles	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	POST /api/ab/tag/add/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	POST /api/ab/tags/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	POST /api/audit/alarm	console/routes/rustdeskapi/routes.go	history
+console-early	POST /api/audit/conn	console/routes/rustdeskapi/routes.go	history
+console-early	POST /api/audit/file	console/routes/rustdeskapi/routes.go	history
+console-early	POST /api/billing/activity	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	POST /api/chat/device/files	console/routes/chat/routes.go	tenant-resource
+console-early	POST /api/device-group	console/routes/rustdeskapi/routes.go	device
+console-early	POST /api/device-password/answer	console/routes/rustdeskapi/routes.go	device
+console-early	POST /api/group/get	console/routes/rustdeskapi/routes.go	device
+console-early	POST /api/heartbeat	console/routes/rustdeskapi/routes.go	device
+console-early	POST /api/login	console/routes/rustdeskapi/routes.go	identity
+console-early	POST /api/logout	console/routes/rustdeskapi/routes.go	identity
+console-early	POST /api/nd/chat/send	console/routes/ndapi/routes.go	tenant-resource
+console-early	POST /api/nd/connect	console/routes/ndapi/routes.go	tenant-resource
+console-early	POST /api/nd/heartbeat	console/routes/ndapi/routes.go	tenant-resource
+console-early	POST /api/nd/help-request	console/routes/ndapi/routes.go	tenant-resource
+console-early	POST /api/nd/help-requests/{id}/accept	console/routes/ndapi/routes.go	tenant-resource
+console-early	POST /api/nd/help-requests/{id}/resolve	console/routes/ndapi/routes.go	tenant-resource
+console-early	POST /api/nd/notifications/read-all	console/routes/ndapi/routes.go	tenant-resource
+console-early	POST /api/nd/notifications/{id}/read	console/routes/ndapi/routes.go	tenant-resource
+console-early	POST /api/nd/operator/login	console/routes/ndapi/routes.go	tenant-resource
+console-early	POST /api/nd/operator/sessions	console/routes/ndapi/routes.go	tenant-resource
+console-early	POST /api/nd/register	console/routes/ndapi/routes.go	tenant-resource
+console-early	POST /api/nd/remote-agent-token	console/routes/remote/routes.go	transport
+console-early	POST /api/onboard/join	console/routes/onboard/routes.go	credential
+console-early	POST /api/record	console/routes/recordings/routes.go	tenant-resource
+console-early	POST /api/strategies	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	POST /api/strategies/assign	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	POST /api/support/redeem	console/routes/onboard/routes.go	tenant-resource
+console-early	POST /api/support/session/caller	console/routes/onboard/routes.go	tenant-resource
+console-early	POST /api/support/session/consent	console/routes/onboard/routes.go	tenant-resource
+console-early	POST /api/support/session/device	console/routes/onboard/routes.go	tenant-resource
+console-early	POST /api/support/session/end	console/routes/onboard/routes.go	tenant-resource
+console-early	POST /api/support/session/feedback	console/routes/onboard/routes.go	tenant-resource
+console-early	POST /api/support/session/password	console/routes/onboard/routes.go	tenant-resource
+console-early	POST /api/sysinfo	console/routes/rustdeskapi/routes.go	device
+console-early	POST /api/sysinfo_ver	console/routes/rustdeskapi/routes.go	device
+console-early	POST /api/user-groups	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	POST /mail/unsubscribe	console/routes/settings/mails.go	tenant-resource
+console-early	PUT /api/ab/peer/update/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	PUT /api/ab/tag/rename/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	PUT /api/ab/tag/update/{guid}	console/routes/rustdeskapi/routes.go	tenant-resource
+console-early	PUT /api/strategies/{guid}/status	console/routes/rustdeskapi/routes.go	tenant-resource
+console-http	DELETE /api/address-books/{guid}	console/routes/addressbooks/routes.go	tenant-resource
+console-http	DELETE /api/auth/passkeys/{id}	console/routes/auth/routes.go	identity
+console-http	DELETE /api/automation/rules/{id}	console/routes/automation/routes.go	tenant-resource
+console-http	DELETE /api/automation/rules/{id}/mute	console/routes/automation/routes.go	tenant-resource
+console-http	DELETE /api/automation/rules/{id}/pause	console/routes/automation/routes.go	tenant-resource
+console-http	DELETE /api/automation/rules/{id}/quiet-hours	console/routes/automation/routes.go	tenant-resource
+console-http	DELETE /api/cdap-studio/flows/{id}	console/routes/cdapstudio/routes.go	tenant-resource
+console-http	DELETE /api/chat/canned/{id}	console/routes/chat/inbox.go	tenant-resource
+console-http	DELETE /api/chat/team/teams/{id}	console/routes/chat/inbox.go	tenant-resource
+console-http	DELETE /api/companion-templates/{id}	console/routes/phase45/routes.go	tenant-resource
+console-http	DELETE /api/dashboards	console/routes/dashboards/routes.go	tenant-resource
+console-http	DELETE /api/dataguard/policies/{id}	console/routes/dataguard/routes.go	tenant-resource
+console-http	DELETE /api/device-fields/{id}	console/routes/devicefields/routes.go	device
+console-http	DELETE /api/device-groups/{guid}	console/routes/devices/routes.go	device
+console-http	DELETE /api/devices/{id}	console/routes/devices/routes.go	device
+console-http	DELETE /api/devices/{id}/access-policy	console/routes/devices/routes.go	device
+console-http	DELETE /api/devices/{id}/password	console/routes/devices/routes.go	device
+console-http	DELETE /api/devices/{id}/signin	console/routes/devices/routes.go	device
+console-http	DELETE /api/folders/{id}	console/routes/folders/routes.go	tenant-resource
+console-http	DELETE /api/generator/bundles/{bundleId}	console/routes/generator/routes.go	tenant-resource
+console-http	DELETE /api/guest/access-links/{id}	console/routes/guest/routes.go	credential
+console-http	DELETE /api/i18n/{code}	console/routes/i18n/routes.go	public
+console-http	DELETE /api/integrations/mail-intake/mailboxes/{id}	console/routes/mailintake/routes.go	tenant-resource
+console-http	DELETE /api/integrations/targets/{id}	console/routes/integrations/routes.go	tenant-resource
+console-http	DELETE /api/maintenance/windows/{id}	console/routes/maintenance/routes.go	tenant-resource
+console-http	DELETE /api/nd/api/panel/fleet/resources/{orgId}/{resourceId}	console/routes/fleet/routes.go	tenant-resource
+console-http	DELETE /api/nd/api/panel/fleet/tasks/{taskId}	console/routes/fleet/routes.go	tenant-resource
+console-http	DELETE /api/nd/api/panel/fleet/workflows/{workflowId}	console/routes/fleet/routes.go	tenant-resource
+console-http	DELETE /api/nd/api/panel/policies/{orgId}/connection	console/routes/policies/routes.go	tenant-resource
+console-http	DELETE /api/nd/api/panel/policies/{orgId}/features	console/routes/policies/routes.go	tenant-resource
+console-http	DELETE /api/nd/api/panel/policies/{orgId}/network	console/routes/policies/routes.go	tenant-resource
+console-http	DELETE /api/nd/api/panel/policies/{orgId}/security	console/routes/policies/routes.go	tenant-resource
+console-http	DELETE /api/nd/api/panel/policies/{orgId}/update	console/routes/policies/routes.go	tenant-resource
+console-http	DELETE /api/nd/api/panel/resource-control/policies/{deviceId}/{kind}	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	DELETE /api/nd/api/panel/scaling/relays/{nodeId}	console/routes/scaling/routes.go	tenant-resource
+console-http	DELETE /api/nd/api/panel/scaling/rules/{ruleId}	console/routes/scaling/routes.go	tenant-resource
+console-http	DELETE /api/nd/api/registrations/{id}	console/routes/registration/routes.go	tenant-resource
+console-http	DELETE /api/nd/policies/{id}	console/routes/dataguard/routes.go	tenant-resource
+console-http	DELETE /api/nd/rules/{id}	console/routes/automation/routes.go	tenant-resource
+console-http	DELETE /api/nd/rules/{id}/mute	console/routes/automation/routes.go	tenant-resource
+console-http	DELETE /api/nd/rules/{id}/pause	console/routes/automation/routes.go	tenant-resource
+console-http	DELETE /api/nd/rules/{id}/quiet-hours	console/routes/automation/routes.go	tenant-resource
+console-http	DELETE /api/network/targets/{id}	console/routes/network/routes.go	tenant-resource
+console-http	DELETE /api/onboard/invites/{id}	console/routes/onboard/routes.go	credential
+console-http	DELETE /api/panel/api-tokens/{id}	console/routes/apitokens/routes.go	identity
+console-http	DELETE /api/panel/billing/contracts/{contractId}	console/routes/commercialization/routes.go	tenant-resource
+console-http	DELETE /api/panel/billing/packages/{packageId}	console/routes/commercialization/routes.go	tenant-resource
+console-http	DELETE /api/panel/fleet/resources/{orgId}/{resourceId}	console/routes/fleet/routes.go	tenant-resource
+console-http	DELETE /api/panel/fleet/tasks/{taskId}	console/routes/fleet/routes.go	tenant-resource
+console-http	DELETE /api/panel/fleet/workflows/{workflowId}	console/routes/fleet/routes.go	tenant-resource
+console-http	DELETE /api/panel/org/{id}	console/routes/organizations/routes.go	organization
+console-http	DELETE /api/panel/org/{id}/devices/{did}	console/routes/organizations/routes.go	organization
+console-http	DELETE /api/panel/org/{id}/invitations/{invId}	console/routes/organizations/routes.go	credential
+console-http	DELETE /api/panel/org/{id}/members/{userId}	console/routes/organizations/routes.go	organization
+console-http	DELETE /api/panel/org/{id}/peer-credentials/{peerId}	console/routes/organizations/routes.go	organization
+console-http	DELETE /api/panel/org/{id}/users/{uid}	console/routes/organizations/routes.go	organization
+console-http	DELETE /api/panel/pairing/codes/{id}	console/routes/pairing/routes.go	tenant-resource
+console-http	DELETE /api/panel/policies/{orgId}/connection	console/routes/policies/routes.go	tenant-resource
+console-http	DELETE /api/panel/policies/{orgId}/features	console/routes/policies/routes.go	tenant-resource
+console-http	DELETE /api/panel/policies/{orgId}/network	console/routes/policies/routes.go	tenant-resource
+console-http	DELETE /api/panel/policies/{orgId}/security	console/routes/policies/routes.go	tenant-resource
+console-http	DELETE /api/panel/policies/{orgId}/update	console/routes/policies/routes.go	tenant-resource
+console-http	DELETE /api/panel/resource-control/policies/{deviceId}/{kind}	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	DELETE /api/panel/role-permissions/{role}/{permission}	console/routes/permissions/routes.go	identity
+console-http	DELETE /api/panel/roles/{role}	console/routes/permissions/custom.go	identity
+console-http	DELETE /api/panel/scaling/relays/{nodeId}	console/routes/scaling/routes.go	platform
+console-http	DELETE /api/panel/scaling/rules/{ruleId}	console/routes/scaling/routes.go	platform
+console-http	DELETE /api/panel/strategies/{guid}	console/routes/devices/routes.go	device
+console-http	DELETE /api/panel/tokens/{id}	console/routes/tokens/routes.go	credential
+console-http	DELETE /api/panel/user-groups/{guid}	console/routes/users/routes.go	tenant-resource
+console-http	DELETE /api/recordings/rules/{scope}	console/routes/recordings/routes.go	tenant-resource
+console-http	DELETE /api/recordings/{id}	console/routes/recordings/routes.go	history
+console-http	DELETE /api/recordings/{id}/hold	console/routes/recordings/routes.go	history
+console-http	DELETE /api/registrations/{id}	console/routes/registration/routes.go	credential
+console-http	DELETE /api/remote-targets/{id}	console/routes/devices/routes.go	device
+console-http	DELETE /api/remote-targets/{id}/credentials	console/routes/devices/routes.go	device
+console-http	DELETE /api/reports/saved/{id}	console/routes/reports/routes.go	tenant-resource
+console-http	DELETE /api/reports/saved/{id}/schedule	console/routes/reports/routes.go	tenant-resource
+console-http	DELETE /api/settings/branding/backgrounds/{name}	console/routes/settings/routes.go	tenant-resource
+console-http	DELETE /api/settings/branding/profiles/{id}	console/routes/settings/routes.go	tenant-resource
+console-http	DELETE /api/settings/fonts/{family}	console/routes/settings/routes.go	tenant-resource
+console-http	DELETE /api/settings/updates/backups/{name}	console/routes/settingsupdates/routes.go	platform-file
+console-http	DELETE /api/sites/{id}	console/routes/sites/routes.go	tenant-resource
+console-http	DELETE /api/support/sessions/{id}	console/routes/onboard/routes.go	tenant-resource
+console-http	DELETE /api/tenants/{id}	console/routes/tenants/routes.go	legacy
+console-http	DELETE /api/tenants/{id}/devices/{deviceId}	console/routes/tenants/routes.go	legacy
+console-http	DELETE /api/tenants/{id}/users/{userId}	console/routes/tenants/routes.go	legacy
+console-http	DELETE /api/tickets/{id}	console/routes/tickets/routes.go	tenant-resource
+console-http	DELETE /api/tickets/{id}/comments/{cid}	console/routes/tickets/routes.go	tenant-resource
+console-http	DELETE /api/users/me/avatar	console/routes/avatars/routes.go	identity
+console-http	DELETE /api/users/me/email-change	console/routes/users/routes.go	identity
+console-http	DELETE /api/users/me/sessions/{id}	console/routes/auth/routes.go	identity
+console-http	DELETE /api/users/{id}	console/routes/users/routes.go	identity
+console-http	DELETE /api/users/{id}/api-tokens/{tokenId}	console/routes/apitokens/routes.go	identity
+console-http	DELETE /api/users/{id}/email-change	console/routes/users/routes.go	identity
+console-http	DELETE /api/users/{id}/invite	console/routes/users/routes.go	identity
+console-http	DELETE /api/users/{id}/password-reset-link	console/routes/users/routes.go	identity
+console-http	DELETE /api/users/{id}/sessions/{sessionId}	console/routes/users/routes.go	identity
+console-http	DELETE /scim/v2/Groups/{id}	console/routes/scim/routes.go	tenant-resource
+console-http	DELETE /scim/v2/Users/{id}	console/routes/scim/routes.go	tenant-resource
+console-http	GET /api/accessibility	console/routes/accessibility/routes.go	tenant-resource
+console-http	GET /api/activity	console/routes/activity/routes.go	history
+console-http	GET /api/activity/{id}	console/routes/activity/routes.go	history
+console-http	GET /api/activity/{id}/top	console/routes/activity/routes.go	history
+console-http	GET /api/address-books	console/routes/addressbooks/routes.go	tenant-resource
+console-http	GET /api/address-books/accounts	console/routes/addressbooks/routes.go	tenant-resource
+console-http	GET /api/auth/login-page	console/routes/auth/routes.go	identity
+console-http	GET /api/auth/oidc/authorize	console/routes/auth/routes.go	identity
+console-http	GET /api/auth/oidc/callback	console/routes/auth/routes.go	identity
+console-http	GET /api/auth/oidc/session	console/routes/auth/routes.go	identity
+console-http	GET /api/auth/oidc/status	console/routes/auth/routes.go	identity
+console-http	GET /api/auth/passkeys	console/routes/auth/routes.go	identity
+console-http	GET /api/auth/password-reset/available	console/routes/auth/routes.go	identity
+console-http	GET /api/auth/saml/login	console/routes/auth/routes.go	identity
+console-http	GET /api/auth/saml/metadata	console/routes/auth/routes.go	identity
+console-http	GET /api/auth/saml/status	console/routes/auth/routes.go	identity
+console-http	GET /api/auth/saml/test	console/routes/auth/routes.go	identity
+console-http	GET /api/auth/sessions	console/routes/auth/routes.go	identity
+console-http	GET /api/auth/totp/status	console/routes/auth/routes.go	identity
+console-http	GET /api/auth/verify	console/routes/auth/routes.go	identity
+console-http	GET /api/automation/alerts	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/automation/commands	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/automation/commands/{id}	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/automation/rules	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/automation/rules/{id}	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/automation/rules/{id}/quiet-hours	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/automation/smtp	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/automation/snoozes	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/cdap-studio/flows	console/routes/cdapstudio/routes.go	tenant-resource
+console-http	GET /api/cdap-studio/flows/{id}	console/routes/cdapstudio/routes.go	tenant-resource
+console-http	GET /api/cdap-studio/flows/{id}/export	console/routes/cdapstudio/routes.go	tenant-resource
+console-http	GET /api/cdap-studio/templates	console/routes/cdapstudio/routes.go	tenant-resource
+console-http	GET /api/cdap/alerts	console/routes/cdap/routes.go	tenant-resource
+console-http	GET /api/cdap/devices	console/routes/cdap/routes.go	tenant-resource
+console-http	GET /api/cdap/devices/{id}	console/routes/cdap/routes.go	tenant-resource
+console-http	GET /api/cdap/devices/{id}/linked	console/routes/cdap/routes.go	tenant-resource
+console-http	GET /api/cdap/devices/{id}/manifest	console/routes/cdap/routes.go	tenant-resource
+console-http	GET /api/cdap/devices/{id}/state	console/routes/cdap/routes.go	tenant-resource
+console-http	GET /api/cdap/status	console/routes/cdap/routes.go	tenant-resource
+console-http	GET /api/chat/canned	console/routes/chat/inbox.go	tenant-resource
+console-http	GET /api/chat/conversations/{id}	console/routes/chat/inbox.go	tenant-resource
+console-http	GET /api/chat/devices	console/routes/chat/inbox.go	tenant-resource
+console-http	GET /api/chat/files/{fileId}	console/routes/chat/routes.go	tenant-file
+console-http	GET /api/chat/inbox	console/routes/chat/inbox.go	tenant-resource
+console-http	GET /api/chat/me	console/routes/chat/inbox.go	tenant-resource
+console-http	GET /api/chat/messages/{id}/trail	console/routes/chat/inbox.go	tenant-resource
+console-http	GET /api/chat/search	console/routes/chat/inbox.go	tenant-resource
+console-http	GET /api/chat/settings	console/routes/chat/inbox.go	tenant-resource
+console-http	GET /api/chat/summary	console/routes/chat/inbox.go	tenant-resource
+console-http	GET /api/chat/team	console/routes/chat/inbox.go	tenant-resource
+console-http	GET /api/chat/team/teams	console/routes/chat/inbox.go	tenant-resource
+console-http	GET /api/client-branding	console/routes/clientbranding/routes.go	tenant-resource
+console-http	GET /api/companion-releases	console/routes/phase45/routes.go	platform
+console-http	GET /api/companion-releases/auto-import	console/routes/phase45/routes.go	platform
+console-http	GET /api/companion-releases/rollout	console/routes/phase45/routes.go	platform
+console-http	GET /api/companion-releases/signing-status	console/routes/phase45/routes.go	platform
+console-http	GET /api/companion-templates	console/routes/phase45/routes.go	tenant-resource
+console-http	GET /api/console/bootstrap	console/routes/console/routes.go	tenant-resource
+console-http	GET /api/console/strings/{code}	console/routes/console/routes.go	tenant-resource
+console-http	GET /api/d/{publicId}/download/{platform}/{arch}/{format}	console/routes/generator/routes.go	tenant-resource
+console-http	GET /api/d/{publicId}/manifest	console/routes/generator/routes.go	tenant-resource
+console-http	GET /api/d/{publicId}/page	console/routes/generator/routes.go	tenant-resource
+console-http	GET /api/dashboard/activity	console/routes/dashboard/routes.go	tenant-resource
+console-http	GET /api/dashboard/client-config	console/routes/dashboard/routes.go	tenant-resource
+console-http	GET /api/dashboards	console/routes/dashboards/routes.go	tenant-resource
+console-http	GET /api/database/stats	console/routes/system/routes.go	platform
+console-http	GET /api/dataguard/dlp-policies	console/routes/dataguard/routes.go	tenant-resource
+console-http	GET /api/dataguard/events	console/routes/dataguard/routes.go	tenant-resource
+console-http	GET /api/dataguard/policies	console/routes/dataguard/routes.go	tenant-resource
+console-http	GET /api/dataguard/policies/{id}	console/routes/dataguard/routes.go	tenant-resource
+console-http	GET /api/dataguard/stats	console/routes/dataguard/routes.go	tenant-resource
+console-http	GET /api/desktop/layout	console/routes/desktop/routes.go	tenant-resource
+console-http	GET /api/desktop/wallpapers	console/routes/desktop/routes.go	tenant-resource
+console-http	GET /api/device-fields	console/routes/devicefields/routes.go	device
+console-http	GET /api/device-fields/export	console/routes/devicefields/routes.go	device
+console-http	GET /api/device-fields/tag-conversion	console/routes/devicefields/routes.go	device
+console-http	GET /api/device-fields/values	console/routes/devicefields/routes.go	device
+console-http	GET /api/device-fields/{id}	console/routes/devicefields/routes.go	device
+console-http	GET /api/device-groups	console/routes/devices/routes.go	device
+console-http	GET /api/device-login/{id}	console/routes/devicelogin/routes.go	credential
+console-http	GET /api/device-password-policies	console/routes/devices/routes.go	device
+console-http	GET /api/devices	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/access-policy	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/activity	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/availability	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/clipboard	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/connect-password	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/connection-sessions	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/events	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/fields	console/routes/devicefields/routes.go	device
+console-http	GET /api/devices/{id}/groups	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/password	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/processes	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/reach	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/services	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/shell	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/signin	console/routes/devices/routes.go	device
+console-http	GET /api/docker/containers	console/routes/system/routes.go	platform
+console-http	GET /api/enrollment/history	console/routes/registration/routes.go	history
+console-http	GET /api/enrollment/pending	console/routes/registration/routes.go	credential
+console-http	GET /api/files/file-transfer/{id}	console/routes/filetransfer/routes.go	tenant-file
+console-http	GET /api/files/transfers	console/routes/filetransfer/routes.go	tenant-file
+console-http	GET /api/files/transfers/{id}	console/routes/filetransfer/routes.go	tenant-file
+console-http	GET /api/files/transfers/{id}/download	console/routes/filetransfer/routes.go	tenant-file
+console-http	GET /api/folders	console/routes/folders/routes.go	tenant-resource
+console-http	GET /api/generator/build-status	console/routes/generator/routes.go	tenant-resource
+console-http	GET /api/generator/bundles	console/routes/generator/routes.go	tenant-resource
+console-http	GET /api/generator/bundles/{bundleId}	console/routes/generator/routes.go	tenant-resource
+console-http	GET /api/generator/config	console/routes/generator/routes.go	tenant-resource
+console-http	GET /api/generator/defaults	console/routes/generator/routes.go	tenant-resource
+console-http	GET /api/generator/module/status	console/routes/generator/routes.go	tenant-resource
+console-http	GET /api/generator/platforms	console/routes/generator/routes.go	tenant-resource
+console-http	GET /api/guest/access-links	console/routes/guest/routes.go	credential
+console-http	GET /api/guest/access-links/peers	console/routes/guest/routes.go	credential
+console-http	GET /api/guest/access-links/validate	console/routes/guest/routes.go	credential
+console-http	GET /api/help/requests	console/routes/registration/routes.go	tenant-resource
+console-http	GET /api/i18n/languages	console/routes/i18n/routes.go	public
+console-http	GET /api/i18n/translations/{code}	console/routes/i18n/routes.go	public
+console-http	GET /api/i18n/validate/{code}	console/routes/i18n/routes.go	public
+console-http	GET /api/impersonation	console/routes/impersonate/routes.go	identity
+console-http	GET /api/integrations/channels	console/routes/integrations/routes.go	tenant-resource
+console-http	GET /api/integrations/deliveries/{id}	console/routes/integrations/routes.go	tenant-resource
+console-http	GET /api/integrations/events	console/routes/integrations/routes.go	tenant-resource
+console-http	GET /api/integrations/mail-intake/mailboxes	console/routes/mailintake/routes.go	tenant-resource
+console-http	GET /api/integrations/mail-intake/mailboxes/{id}	console/routes/mailintake/routes.go	tenant-resource
+console-http	GET /api/integrations/mail-intake/mailboxes/{id}/log	console/routes/mailintake/routes.go	tenant-resource
+console-http	GET /api/integrations/rule-channels	console/routes/integrations/routes.go	tenant-resource
+console-http	GET /api/integrations/rule-channels/{ruleId}	console/routes/integrations/routes.go	tenant-resource
+console-http	GET /api/integrations/targets	console/routes/integrations/routes.go	tenant-resource
+console-http	GET /api/integrations/targets/{id}	console/routes/integrations/routes.go	tenant-resource
+console-http	GET /api/integrations/targets/{id}/deliveries	console/routes/integrations/routes.go	tenant-resource
+console-http	GET /api/inventory	console/routes/inventory/routes.go	device
+console-http	GET /api/inventory/inventory/{id}	console/routes/inventory/routes.go	device
+console-http	GET /api/inventory/{id}	console/routes/inventory/routes.go	device
+console-http	GET /api/keys/api	console/routes/keys/routes.go	credential
+console-http	GET /api/keys/public	console/routes/keys/routes.go	credential
+console-http	GET /api/keys/public/download	console/routes/keys/routes.go	credential
+console-http	GET /api/keys/public/qr	console/routes/keys/routes.go	credential
+console-http	GET /api/keys/qr	console/routes/keys/routes.go	credential
+console-http	GET /api/keys/server-info	console/routes/keys/routes.go	credential
+console-http	GET /api/logs/recent	console/routes/system/routes.go	platform
+console-http	GET /api/maintenance/devices	console/routes/maintenance/routes.go	tenant-resource
+console-http	GET /api/maintenance/windows	console/routes/maintenance/routes.go	tenant-resource
+console-http	GET /api/maintenance/windows/{id}	console/routes/maintenance/routes.go	tenant-resource
+console-http	GET /api/mesh/download.msh	console/routes/meshcentral/routes.go	device
+console-http	GET /api/mesh/groups	console/routes/meshcentral/routes.go	device
+console-http	GET /api/mesh/recordings	console/routes/meshcentral/routes.go	history
+console-http	GET /api/mesh/recordings/{id}	console/routes/meshcentral/routes.go	history
+console-http	GET /api/mesh/server-id	console/routes/meshcentral/routes.go	device
+console-http	GET /api/mesh/share/validate	console/routes/meshcentral/routes.go	device
+console-http	GET /api/mesh/status	console/routes/meshcentral/routes.go	device
+console-http	GET /api/nd	console/routes/inventory/routes.go	history
+console-http	GET /api/nd [2]	console/routes/activity/routes.go	history
+console-http	GET /api/nd/alerts	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/nd/api/enrollment/history	console/routes/registration/routes.go	history
+console-http	GET /api/nd/api/enrollment/pending	console/routes/registration/routes.go	tenant-resource
+console-http	GET /api/nd/api/help/requests	console/routes/registration/routes.go	tenant-resource
+console-http	GET /api/nd/api/nd/device-policy	console/routes/policies/routes.go	tenant-resource
+console-http	GET /api/nd/api/nd/resource-policy	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/attestation	console/routes/policies/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/attestation/{deviceId}	console/routes/policies/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/fleet/availability	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/fleet/compliance	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/fleet/compliance/{deviceId}	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/fleet/organizations	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/fleet/resources/{orgId}	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/fleet/tasks	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/fleet/tasks/{taskId}	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/fleet/tasks/{taskId}/output	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/fleet/workflows	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/fleet/workflows/{workflowId}	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/fleet/workflows/{workflowId}/history	console/routes/fleet/routes.go	history
+console-http	GET /api/nd/api/panel/policies/{orgId}	console/routes/policies/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/policies/{orgId}/audit	console/routes/policies/routes.go	history
+console-http	GET /api/nd/api/panel/policies/{orgId}/effective/{deviceId}	console/routes/policies/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/policies/{orgId}/resolved	console/routes/policies/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/resource-control/compliance	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/resource-control/devices	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/resource-control/org-policy	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/resource-control/policies/{deviceId}	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/scaling/capacity	console/routes/scaling/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/scaling/relays	console/routes/scaling/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/scaling/relays/{nodeId}	console/routes/scaling/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/scaling/relays/{nodeId}/health	console/routes/scaling/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/scaling/relays/{nodeId}/metrics	console/routes/scaling/routes.go	tenant-resource
+console-http	GET /api/nd/api/panel/scaling/rules	console/routes/scaling/routes.go	tenant-resource
+console-http	GET /api/nd/api/registrations	console/routes/registration/routes.go	tenant-resource
+console-http	GET /api/nd/api/registrations/count	console/routes/registration/routes.go	tenant-resource
+console-http	GET /api/nd/api/registrations/enrollment-ui	console/routes/registration/routes.go	tenant-resource
+console-http	GET /api/nd/api/registrations/{id}	console/routes/registration/routes.go	tenant-resource
+console-http	GET /api/nd/commands	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/nd/commands [2]	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/nd/commands/{id}	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/nd/device-policy	console/routes/policies/routes.go	tenant-resource
+console-http	GET /api/nd/dlp-policies	console/routes/dataguard/routes.go	tenant-resource
+console-http	GET /api/nd/events	console/routes/dataguard/routes.go	tenant-resource
+console-http	GET /api/nd/file-transfer/{id}	console/routes/filetransfer/routes.go	tenant-file
+console-http	GET /api/nd/inventory/{id}	console/routes/inventory/routes.go	device
+console-http	GET /api/nd/operator-info	console/routes/phase45/routes.go	tenant-resource
+console-http	GET /api/nd/policies	console/routes/dataguard/routes.go	tenant-resource
+console-http	GET /api/nd/policies/{id}	console/routes/dataguard/routes.go	tenant-resource
+console-http	GET /api/nd/recording-rule	console/routes/recordings/routes.go	tenant-resource
+console-http	GET /api/nd/register-status	console/routes/registration/routes.go	credential
+console-http	GET /api/nd/resource-policy	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	GET /api/nd/rules	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/nd/rules/{id}	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/nd/rules/{id}/quiet-hours	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/nd/smtp	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/nd/snoozes	console/routes/automation/routes.go	tenant-resource
+console-http	GET /api/nd/stats	console/routes/dataguard/routes.go	tenant-resource
+console-http	GET /api/nd/transfers	console/routes/filetransfer/routes.go	tenant-file
+console-http	GET /api/nd/transfers/{id}	console/routes/filetransfer/routes.go	tenant-file
+console-http	GET /api/nd/transfers/{id}/download	console/routes/filetransfer/routes.go	tenant-file
+console-http	GET /api/nd/{id}	console/routes/inventory/routes.go	history
+console-http	GET /api/nd/{id} [2]	console/routes/activity/routes.go	history
+console-http	GET /api/nd/{id}/top	console/routes/activity/routes.go	history
+console-http	GET /api/network/monitor/status	console/routes/network/routes.go	tenant-resource
+console-http	GET /api/network/stats	console/routes/network/routes.go	tenant-resource
+console-http	GET /api/network/targets	console/routes/network/routes.go	tenant-resource
+console-http	GET /api/network/targets/{id}	console/routes/network/routes.go	tenant-resource
+console-http	GET /api/network/targets/{id}/history	console/routes/network/routes.go	history
+console-http	GET /api/oidc/callback	console/routes/auth/routes.go	identity
+console-http	GET /api/onboard/invites	console/routes/onboard/routes.go	credential
+console-http	GET /api/onboard/invites/{id}	console/routes/onboard/routes.go	credential
+console-http	GET /api/onboard/public/{code}	console/routes/onboard/routes.go	credential
+console-http	GET /api/onboard/public/{code}/download	console/routes/onboard/routes.go	credential
+console-http	GET /api/onboard/public/{code}/state	console/routes/onboard/routes.go	credential
+console-http	GET /api/onboard/status	console/routes/onboard/routes.go	credential
+console-http	GET /api/openapi.json	console/routes/apitokens/routes.go	public
+console-http	GET /api/panel/access/catalog	console/routes/panelaccess/routes.go	tenant-resource
+console-http	GET /api/panel/access/effective	console/routes/panelaccess/routes.go	tenant-resource
+console-http	GET /api/panel/access/groups/{guid}	console/routes/panelaccess/routes.go	tenant-resource
+console-http	GET /api/panel/access/users/{id}	console/routes/panelaccess/routes.go	tenant-resource
+console-http	GET /api/panel/api-tokens	console/routes/apitokens/routes.go	identity
+console-http	GET /api/panel/api-tokens/current	console/routes/apitokens/routes.go	identity
+console-http	GET /api/panel/api-tokens/permissions	console/routes/apitokens/routes.go	identity
+console-http	GET /api/panel/attestation	console/routes/policies/routes.go	platform
+console-http	GET /api/panel/attestation/{deviceId}	console/routes/policies/routes.go	platform
+console-http	GET /api/panel/billing/check	console/routes/commercialization/routes.go	tenant-resource
+console-http	GET /api/panel/billing/clock/detect-timezone	console/routes/commercialization/routes.go	tenant-resource
+console-http	GET /api/panel/billing/clock/settings	console/routes/commercialization/routes.go	tenant-resource
+console-http	GET /api/panel/billing/contracts	console/routes/commercialization/routes.go	tenant-resource
+console-http	GET /api/panel/billing/packages	console/routes/commercialization/routes.go	tenant-resource
+console-http	GET /api/panel/billing/packages/{packageId}/preview	console/routes/commercialization/routes.go	tenant-resource
+console-http	GET /api/panel/billing/reports	console/routes/commercialization/routes.go	history
+console-http	GET /api/panel/billing/reports/export	console/routes/commercialization/routes.go	history
+console-http	GET /api/panel/billing/rules	console/routes/commercialization/routes.go	tenant-resource
+console-http	GET /api/panel/billing/sessions	console/routes/commercialization/routes.go	history
+console-http	GET /api/panel/billing/sessions/export	console/routes/commercialization/routes.go	history
+console-http	GET /api/panel/billing/sessions/pending	console/routes/commercialization/routes.go	history
+console-http	GET /api/panel/billing/sessions/{sessionId}	console/routes/commercialization/routes.go	history
+console-http	GET /api/panel/billing/stats	console/routes/commercialization/routes.go	tenant-resource
+console-http	GET /api/panel/billing/timesync/status	console/routes/commercialization/routes.go	tenant-resource
+console-http	GET /api/panel/commercialization/email-config	console/routes/commercialization/routes.go	tenant-resource
+console-http	GET /api/panel/commercialization/smtp-status	console/routes/commercialization/routes.go	tenant-resource
+console-http	GET /api/panel/companion/setup	console/routes/silentinstall/routes.go	tenant-resource
+console-http	GET /api/panel/cross-platform/capabilities/{deviceId}	console/routes/crossplatform/routes.go	tenant-resource
+console-http	GET /api/panel/cross-platform/distribution	console/routes/crossplatform/routes.go	tenant-resource
+console-http	GET /api/panel/cross-platform/protocols	console/routes/crossplatform/routes.go	tenant-resource
+console-http	GET /api/panel/enrollment/mode	console/routes/tokens/routes.go	credential
+console-http	GET /api/panel/fleet/availability	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/panel/fleet/compliance	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/panel/fleet/compliance/{deviceId}	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/panel/fleet/organizations	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/panel/fleet/resources/{orgId}	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/panel/fleet/tasks	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/panel/fleet/tasks/{taskId}	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/panel/fleet/tasks/{taskId}/output	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/panel/fleet/workflows	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/panel/fleet/workflows/{workflowId}	console/routes/fleet/routes.go	tenant-resource
+console-http	GET /api/panel/fleet/workflows/{workflowId}/history	console/routes/fleet/routes.go	history
+console-http	GET /api/panel/languages	console/routes/languages/routes.go	tenant-resource
+console-http	GET /api/panel/languages/{code}/missing	console/routes/languages/routes.go	tenant-resource
+console-http	GET /api/panel/org	console/routes/organizations/routes.go	organization
+console-http	GET /api/panel/org/{id}	console/routes/organizations/routes.go	organization
+console-http	GET /api/panel/org/{id}/address-book	console/routes/organizations/routes.go	organization
+console-http	GET /api/panel/org/{id}/available-users	console/routes/organizations/routes.go	organization
+console-http	GET /api/panel/org/{id}/device-groups	console/routes/organizations/routes.go	organization
+console-http	GET /api/panel/org/{id}/devices	console/routes/organizations/routes.go	organization
+console-http	GET /api/panel/org/{id}/invitations	console/routes/organizations/routes.go	credential
+console-http	GET /api/panel/org/{id}/peer-credentials	console/routes/organizations/routes.go	organization
+console-http	GET /api/panel/org/{id}/settings	console/routes/organizations/routes.go	organization
+console-http	GET /api/panel/org/{id}/users	console/routes/organizations/routes.go	organization
+console-http	GET /api/panel/pairing/codes	console/routes/pairing/routes.go	tenant-resource
+console-http	GET /api/panel/pairing/host	console/routes/pairing/routes.go	tenant-resource
+console-http	GET /api/panel/policies/{orgId}	console/routes/policies/routes.go	tenant-resource
+console-http	GET /api/panel/policies/{orgId}/audit	console/routes/policies/routes.go	history
+console-http	GET /api/panel/policies/{orgId}/effective/{deviceId}	console/routes/policies/routes.go	tenant-resource
+console-http	GET /api/panel/policies/{orgId}/resolved	console/routes/policies/routes.go	tenant-resource
+console-http	GET /api/panel/resource-control/compliance	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	GET /api/panel/resource-control/devices	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	GET /api/panel/resource-control/org-policy	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	GET /api/panel/resource-control/policies/{deviceId}	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	GET /api/panel/role-permissions	console/routes/permissions/routes.go	identity
+console-http	GET /api/panel/roles	console/routes/permissions/routes.go	identity
+console-http	GET /api/panel/roles/{role}/permissions	console/routes/permissions/routes.go	identity
+console-http	GET /api/panel/roles/{role}/uses	console/routes/permissions/custom.go	identity
+console-http	GET /api/panel/scaling/capacity	console/routes/scaling/routes.go	platform
+console-http	GET /api/panel/scaling/relays	console/routes/scaling/routes.go	platform
+console-http	GET /api/panel/scaling/relays/{nodeId}	console/routes/scaling/routes.go	platform
+console-http	GET /api/panel/scaling/relays/{nodeId}/health	console/routes/scaling/routes.go	platform
+console-http	GET /api/panel/scaling/relays/{nodeId}/metrics	console/routes/scaling/routes.go	platform
+console-http	GET /api/panel/scaling/rules	console/routes/scaling/routes.go	platform
+console-http	GET /api/panel/security-audit/events	console/routes/securityaudit/routes.go	history
+console-http	GET /api/panel/security-audit/hardening	console/routes/securityaudit/routes.go	history
+console-http	GET /api/panel/security-audit/overview	console/routes/securityaudit/routes.go	history
+console-http	GET /api/panel/settings/sources	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/panel/strategies	console/routes/devices/routes.go	device
+console-http	GET /api/panel/strategies/{guid}	console/routes/devices/routes.go	device
+console-http	GET /api/panel/tokens	console/routes/tokens/routes.go	credential
+console-http	GET /api/panel/tokens/{id}/field-presets	console/routes/tokens/routes.go	credential
+console-http	GET /api/panel/user-groups	console/routes/users/routes.go	tenant-resource
+console-http	GET /api/portal/installers	console/routes/phase45/routes.go	tenant-resource
+console-http	GET /api/public/server-attestation	console/routes/serverattestation/routes.go	tenant-resource
+console-http	GET /api/recordings	console/routes/recordings/routes.go	history
+console-http	GET /api/recordings/guest/rule	console/routes/recordings/routes.go	tenant-resource
+console-http	GET /api/recordings/rule	console/routes/recordings/routes.go	tenant-resource
+console-http	GET /api/recordings/rules	console/routes/recordings/routes.go	tenant-resource
+console-http	GET /api/recordings/storage	console/routes/recordings/routes.go	platform
+console-http	GET /api/recordings/usage	console/routes/recordings/routes.go	history
+console-http	GET /api/recordings/{id}	console/routes/recordings/routes.go	history
+console-http	GET /api/recordings/{id}/download	console/routes/recordings/routes.go	recording-file
+console-http	GET /api/recordings/{id}/media	console/routes/recordings/routes.go	recording-file
+console-http	GET /api/registrations	console/routes/registration/routes.go	credential
+console-http	GET /api/registrations/count	console/routes/registration/routes.go	credential
+console-http	GET /api/registrations/enrollment-ui	console/routes/registration/routes.go	credential
+console-http	GET /api/registrations/{id}	console/routes/registration/routes.go	credential
+console-http	GET /api/remote-targets	console/routes/devices/routes.go	device
+console-http	GET /api/remote-targets/readiness	console/routes/devices/routes.go	tenant-resource
+console-http	GET /api/remote-targets/{id}	console/routes/devices/routes.go	device
+console-http	GET /api/remote-targets/{id}/credentials	console/routes/devices/routes.go	device
+console-http	GET /api/remote/desk	console/routes/remote/routes.go	tenant-resource
+console-http	GET /api/remote/guest-info	console/routes/remote/routes.go	tenant-resource
+console-http	GET /api/remote/login-info	console/routes/remote/routes.go	tenant-resource
+console-http	GET /api/remote/session/{deviceId}	console/routes/remote/routes.go	tenant-resource
+console-http	GET /api/remote/sessions	console/routes/remote/routes.go	tenant-resource
+console-http	GET /api/remote/viewer/{deviceId}	console/routes/remote/routes.go	tenant-resource
+console-http	GET /api/reports/device-fields	console/routes/reports/routes.go	tenant-resource
+console-http	GET /api/reports/saved	console/routes/reports/routes.go	tenant-resource
+console-http	GET /api/reports/saved/{id}	console/routes/reports/routes.go	tenant-resource
+console-http	GET /api/reports/saved/{id}/schedule	console/routes/reports/routes.go	tenant-resource
+console-http	GET /api/reports/schedule-recipients	console/routes/reports/routes.go	tenant-resource
+console-http	GET /api/reports/schedules	console/routes/reports/routes.go	tenant-resource
+console-http	GET /api/reports/trends	console/routes/trends/routes.go	history
+console-http	GET /api/reports/types	console/routes/reports/routes.go	tenant-resource
+console-http	GET /api/server-attestation/badge-config	console/routes/serverattestation/routes.go	platform
+console-http	GET /api/server-attestation/result	console/routes/serverattestation/routes.go	platform
+console-http	GET /api/server-attestation/status	console/routes/serverattestation/routes.go	platform
+console-http	GET /api/server-management/files	console/routes/servermanagement/routes.go	platform
+console-http	GET /api/server-management/files/read	console/routes/servermanagement/routes.go	platform
+console-http	GET /api/server-management/info	console/routes/servermanagement/routes.go	platform
+console-http	GET /api/server-management/resources	console/routes/servermanagement/routes.go	platform
+console-http	GET /api/server-management/services	console/routes/servermanagement/routes.go	platform
+console-http	GET /api/server/bandwidth	console/routes/dashboard/routes.go	platform
+console-http	GET /api/server/status	console/routes/dashboard/routes.go	platform
+console-http	GET /api/session/recordings	console/routes/meshcentral/routes.go	history
+console-http	GET /api/settings/advanced/files	console/routes/settings/routes.go	platform
+console-http	GET /api/settings/advanced/files/{id}	console/routes/settings/routes.go	platform
+console-http	GET /api/settings/appearance	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/audit	console/routes/settings/routes.go	history
+console-http	GET /api/settings/audit/export	console/routes/settings/routes.go	history
+console-http	GET /api/settings/audit/retention	console/routes/settings/routes.go	history
+console-http	GET /api/settings/audit/search	console/routes/settings/routes.go	history
+console-http	GET /api/settings/availability-history	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/backup	console/routes/settingsbackup/routes.go	platform-file
+console-http	GET /api/settings/backup/retention	console/routes/settingsbackup/routes.go	platform-file
+console-http	GET /api/settings/backup/schedule	console/routes/settingsbackup/routes.go	platform-file
+console-http	GET /api/settings/backup/schedule/status	console/routes/settingsbackup/routes.go	platform-file
+console-http	GET /api/settings/backup/stats	console/routes/settingsbackup/routes.go	platform-file
+console-http	GET /api/settings/branding	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/branding/backgrounds	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/branding/export	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/branding/profiles	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/client-sessions	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/connection-mode	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/console-allow-from	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/console-sessions	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/device-scope	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/email/identity	console/routes/settings/mails.go	platform
+console-http	GET /api/settings/email/previews	console/routes/settings/mails.go	platform
+console-http	GET /api/settings/email/previews/{kind}	console/routes/settings/mails.go	platform
+console-http	GET /api/settings/email/smtp	console/routes/settings/routes.go	platform
+console-http	GET /api/settings/email/unsubscribed	console/routes/settings/mails.go	platform
+console-http	GET /api/settings/enrollment	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/fonts	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/fonts/local	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/impersonation	console/routes/impersonate/routes.go	identity
+console-http	GET /api/settings/inactive-accounts	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/info	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/ldap	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/management/capabilities	console/routes/settingsupdates/routes.go	tenant-resource
+console-http	GET /api/settings/management/config	console/routes/settingsupdates/routes.go	tenant-resource
+console-http	GET /api/settings/metrics	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/oidc	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/passkeys	console/routes/settings/routes.go	identity
+console-http	GET /api/settings/password-signin	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/public-endpoints	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/restart-status	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/restart/pending	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/saml	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/saml/test	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/security-notices	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/server-info	console/routes/settings/routes.go	platform
+console-http	GET /api/settings/server-key-check	console/routes/settings/routes.go	platform
+console-http	GET /api/settings/themes	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/two-factor	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/updates/backups	console/routes/settingsupdates/routes.go	platform-file
+console-http	GET /api/settings/updates/changes	console/routes/settingsupdates/routes.go	platform
+console-http	GET /api/settings/updates/channel	console/routes/settingsupdates/routes.go	platform
+console-http	GET /api/settings/updates/check	console/routes/settingsupdates/routes.go	platform
+console-http	GET /api/settings/updates/install-status	console/routes/settingsupdates/routes.go	platform
+console-http	GET /api/settings/updates/last-result	console/routes/settingsupdates/routes.go	platform
+console-http	GET /api/settings/updates/preflight	console/routes/settingsupdates/routes.go	platform
+console-http	GET /api/settings/updates/server-binary/status	console/routes/settingsupdates/routes.go	platform
+console-http	GET /api/settings/updates/server-info	console/routes/settingsupdates/routes.go	platform
+console-http	GET /api/setup-guide	console/routes/setupguide/routes.go	platform
+console-http	GET /api/sites	console/routes/sites/routes.go	tenant-resource
+console-http	GET /api/sites/reachability	console/routes/sites/routes.go	tenant-resource
+console-http	GET /api/speed-test	console/routes/system/routes.go	tenant-resource
+console-http	GET /api/stats	console/routes/dashboard/routes.go	tenant-resource
+console-http	GET /api/support/companion-offer	console/routes/onboard/routes.go	tenant-resource
+console-http	GET /api/support/feedback	console/routes/onboard/routes.go	tenant-resource
+console-http	GET /api/support/feedback/form	console/routes/onboard/routes.go	tenant-resource
+console-http	GET /api/support/sessions	console/routes/onboard/routes.go	tenant-resource
+console-http	GET /api/support/sessions/{id}	console/routes/onboard/routes.go	tenant-resource
+console-http	GET /api/system/info	console/routes/system/routes.go	platform
+console-http	GET /api/tags	console/routes/devices/routes.go	device
+console-http	GET /api/tenants	console/routes/tenants/routes.go	legacy
+console-http	GET /api/tenants/{id}	console/routes/tenants/routes.go	legacy
+console-http	GET /api/tenants/{id}/devices	console/routes/tenants/routes.go	legacy
+console-http	GET /api/tenants/{id}/stats	console/routes/tenants/routes.go	legacy
+console-http	GET /api/tenants/{id}/users	console/routes/tenants/routes.go	legacy
+console-http	GET /api/tickets	console/routes/tickets/routes.go	tenant-resource
+console-http	GET /api/tickets/attachments/{aid}	console/routes/tickets/routes.go	tenant-file
+console-http	GET /api/tickets/nd	console/routes/tickets/routes.go	tenant-resource
+console-http	GET /api/tickets/nd/{id}	console/routes/tickets/routes.go	tenant-resource
+console-http	GET /api/tickets/nd/{id}/attachments/{aid}	console/routes/tickets/routes.go	tenant-file
+console-http	GET /api/tickets/stats	console/routes/tickets/routes.go	tenant-resource
+console-http	GET /api/tickets/{id}	console/routes/tickets/routes.go	tenant-resource
+console-http	GET /api/tickets/{id}/attachments	console/routes/tickets/routes.go	tenant-file
+console-http	GET /api/tickets/{id}/comments	console/routes/tickets/routes.go	tenant-resource
+console-http	GET /api/ui-shell	console/routes/uishell/routes.go	tenant-resource
+console-http	GET /api/users	console/routes/users/routes.go	identity
+console-http	GET /api/users/avatars	console/routes/avatars/routes.go	identity
+console-http	GET /api/users/invites	console/routes/users/routes.go	identity
+console-http	GET /api/users/me/email	console/routes/users/routes.go	identity
+console-http	GET /api/users/me/profile	console/routes/phase45/routes.go	identity
+console-http	GET /api/users/me/security-events	console/routes/users/routes.go	identity
+console-http	GET /api/users/me/sessions	console/routes/auth/routes.go	identity
+console-http	GET /api/users/{id}	console/routes/users/routes.go	identity
+console-http	GET /api/users/{id}/activity	console/routes/users/routes.go	identity
+console-http	GET /api/users/{id}/api-tokens	console/routes/apitokens/routes.go	identity
+console-http	GET /api/users/{id}/avatar	console/routes/avatars/routes.go	identity
+console-http	GET /api/users/{id}/delete-preview	console/routes/users/routes.go	identity
+console-http	GET /api/users/{id}/effective-scope	console/routes/users/routes.go	identity
+console-http	GET /api/users/{id}/impersonation	console/routes/impersonate/routes.go	identity
+console-http	GET /api/users/{id}/organizations	console/routes/users/routes.go	identity
+console-http	GET /api/users/{id}/passkeys	console/routes/users/routes.go	identity
+console-http	GET /api/users/{id}/personal-data	console/routes/users/routes.go	identity
+console-http	GET /api/users/{id}/security-events	console/routes/users/routes.go	identity
+console-http	GET /api/users/{id}/sessions	console/routes/users/routes.go	identity
+console-http	GET /branding/favicon.svg	console/routes/settings/routes.go	tenant-resource
+console-http	GET /console-boot.js	console/routes/console/routes.go	public
+console-http	GET /css/branding.css	console/routes/settings/routes.go	public
+console-http	GET /css/theme.css	console/routes/settings/routes.go	public
+console-http	GET /downloads/companion/{tag}/{name}	console/routes/phase45/routes.go	public
+console-http	GET /downloads/generic-agent/{tag}/{name}	console/routes/phase45/routes.go	public
+console-http	GET /generator	console/routes/generator/routes.go	tenant-resource
+console-http	GET /health	console/routes/health/routes.go	public
+console-http	GET /join/{code}	console/routes/onboard/routes.go	credential
+console-http	GET /join/{code}/install.sh	console/routes/onboard/routes.go	credential
+console-http	GET /logout	console/routes/auth/routes.go	identity
+console-http	GET /register-status	console/routes/registration/routes.go	credential
+console-http	GET /remote-cdap/{deviceId}	console/routes/remote/routes.go	tenant-resource
+console-http	GET /remote-dashboard	console/routes/remote/routes.go	tenant-resource
+console-http	GET /remote-desktop/{deviceId}	console/routes/remote/routes.go	tenant-resource
+console-http	GET /s/{code}/run.sh	console/routes/onboard/routes.go	credential
+console-http	GET /scim/v2/Groups	console/routes/scim/routes.go	tenant-resource
+console-http	GET /scim/v2/Groups/{id}	console/routes/scim/routes.go	tenant-resource
+console-http	GET /scim/v2/ResourceTypes	console/routes/scim/routes.go	tenant-resource
+console-http	GET /scim/v2/Schemas	console/routes/scim/routes.go	tenant-resource
+console-http	GET /scim/v2/ServiceProviderConfig	console/routes/scim/routes.go	tenant-resource
+console-http	GET /scim/v2/Users	console/routes/scim/routes.go	tenant-resource
+console-http	GET /scim/v2/Users/{id}	console/routes/scim/routes.go	tenant-resource
+console-http	GET /tenants	console/routes/pages/routes.go	tenant-resource
+console-http	PATCH /api/address-books/{guid}	console/routes/addressbooks/routes.go	tenant-resource
+console-http	PATCH /api/auth/passkeys/{id}	console/routes/auth/routes.go	identity
+console-http	PATCH /api/automation/rules/{id}	console/routes/automation/routes.go	tenant-resource
+console-http	PATCH /api/chat/canned/{id}	console/routes/chat/inbox.go	tenant-resource
+console-http	PATCH /api/chat/team/groups/{id}	console/routes/chat/inbox.go	tenant-resource
+console-http	PATCH /api/chat/team/teams/{id}	console/routes/chat/inbox.go	tenant-resource
+console-http	PATCH /api/dataguard/policies/{id}	console/routes/dataguard/routes.go	tenant-resource
+console-http	PATCH /api/device-fields/{id}	console/routes/devicefields/routes.go	device
+console-http	PATCH /api/devices/{id}	console/routes/devices/routes.go	device
+console-http	PATCH /api/devices/{id}/folder	console/routes/folders/routes.go	device
+console-http	PATCH /api/devices/{id}/signin	console/routes/devices/routes.go	device
+console-http	PATCH /api/devices/{id}/site	console/routes/sites/routes.go	device
+console-http	PATCH /api/folders/{id}	console/routes/folders/routes.go	tenant-resource
+console-http	PATCH /api/folders/{id}/site	console/routes/sites/routes.go	tenant-resource
+console-http	PATCH /api/integrations/mail-intake/mailboxes/{id}	console/routes/mailintake/routes.go	tenant-resource
+console-http	PATCH /api/integrations/targets/{id}	console/routes/integrations/routes.go	tenant-resource
+console-http	PATCH /api/maintenance/windows/{id}	console/routes/maintenance/routes.go	tenant-resource
+console-http	PATCH /api/nd/policies/{id}	console/routes/dataguard/routes.go	tenant-resource
+console-http	PATCH /api/nd/rules/{id}	console/routes/automation/routes.go	tenant-resource
+console-http	PATCH /api/network/targets/{id}	console/routes/network/routes.go	tenant-resource
+console-http	PATCH /api/panel/roles/{role}	console/routes/permissions/custom.go	identity
+console-http	PATCH /api/panel/strategies/{guid}	console/routes/devices/routes.go	device
+console-http	PATCH /api/panel/user-groups/{guid}	console/routes/users/routes.go	tenant-resource
+console-http	PATCH /api/relay-nodes/{id}	console/routes/sites/routes.go	tenant-resource
+console-http	PATCH /api/remote-targets/{id}	console/routes/devices/routes.go	device
+console-http	PATCH /api/sites/{id}	console/routes/sites/routes.go	tenant-resource
+console-http	PATCH /api/tenants/{id}	console/routes/tenants/routes.go	legacy
+console-http	PATCH /api/tickets/{id}	console/routes/tickets/routes.go	tenant-resource
+console-http	PATCH /api/tickets/{id}/comments/{cid}	console/routes/tickets/routes.go	tenant-resource
+console-http	PATCH /api/users/{id}	console/routes/users/routes.go	identity
+console-http	PATCH /scim/v2/Groups/{id}	console/routes/scim/routes.go	tenant-resource
+console-http	PATCH /scim/v2/Users/{id}	console/routes/scim/routes.go	tenant-resource
+console-http	POST /api/activity/activity	console/routes/activity/routes.go	history
+console-http	POST /api/address-books	console/routes/addressbooks/routes.go	tenant-resource
+console-http	POST /api/auth/email-change/confirm	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/email-change/lookup	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/login	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/logout	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/passkeys/confirm	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/passkeys/confirm/options	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/passkeys/register	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/passkeys/register/options	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/passkeys/signin	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/passkeys/signin/options	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/password	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/password-link/lookup	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/password-link/redeem	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/password-reset/request	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/password/required	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/saml/acs	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/totp/disable	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/totp/enable	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/totp/recovery-codes	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/totp/required/enable	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/totp/required/setup	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/totp/setup	console/routes/auth/routes.go	identity
+console-http	POST /api/auth/totp/verify	console/routes/auth/routes.go	identity
+console-http	POST /api/automation/alerts/{id}/ack	console/routes/automation/routes.go	tenant-resource
+console-http	POST /api/automation/commands	console/routes/automation/routes.go	tenant-resource
+console-http	POST /api/automation/commands/{id}/result	console/routes/automation/routes.go	tenant-resource
+console-http	POST /api/automation/rules	console/routes/automation/routes.go	tenant-resource
+console-http	POST /api/automation/rules/{id}/mute	console/routes/automation/routes.go	tenant-resource
+console-http	POST /api/automation/rules/{id}/pause	console/routes/automation/routes.go	tenant-resource
+console-http	POST /api/automation/smtp/test	console/routes/automation/routes.go	tenant-resource
+console-http	POST /api/cdap-studio/flows	console/routes/cdapstudio/routes.go	tenant-resource
+console-http	POST /api/cdap-studio/flows/import	console/routes/cdapstudio/routes.go	tenant-resource
+console-http	POST /api/cdap-studio/flows/{id}/deploy	console/routes/cdapstudio/routes.go	tenant-resource
+console-http	POST /api/cdap-studio/flows/{id}/test	console/routes/cdapstudio/routes.go	tenant-resource
+console-http	POST /api/cdap/devices/{id}/command	console/routes/cdap/routes.go	tenant-resource
+console-http	POST /api/cdap/devices/{id}/link	console/routes/cdap/routes.go	tenant-resource
+console-http	POST /api/cdap/toggle	console/routes/cdap/routes.go	tenant-resource
+console-http	POST /api/chat/canned	console/routes/chat/inbox.go	tenant-resource
+console-http	POST /api/chat/conversations/{id}/assign	console/routes/chat/inbox.go	tenant-resource
+console-http	POST /api/chat/conversations/{id}/close	console/routes/chat/inbox.go	tenant-resource
+console-http	POST /api/chat/conversations/{id}/link	console/routes/chat/inbox.go	tenant-resource
+console-http	POST /api/chat/conversations/{id}/reopen	console/routes/chat/inbox.go	tenant-resource
+console-http	POST /api/chat/team/direct	console/routes/chat/inbox.go	tenant-resource
+console-http	POST /api/chat/team/groups	console/routes/chat/inbox.go	tenant-resource
+console-http	POST /api/chat/team/teams	console/routes/chat/inbox.go	tenant-resource
+console-http	POST /api/chat/upload	console/routes/chat/routes.go	tenant-resource
+console-http	POST /api/client-branding	console/routes/clientbranding/routes.go	tenant-resource
+console-http	POST /api/companion-pairing/activate	console/routes/phase45/routes.go	credential
+console-http	POST /api/companion-releases/sync	console/routes/phase45/routes.go	platform
+console-http	POST /api/companion-templates	console/routes/phase45/routes.go	tenant-resource
+console-http	POST /api/dataguard/dlp-events	console/routes/dataguard/routes.go	history
+console-http	POST /api/dataguard/policies	console/routes/dataguard/routes.go	tenant-resource
+console-http	POST /api/desktop/layout	console/routes/desktop/routes.go	tenant-resource
+console-http	POST /api/device-fields	console/routes/devicefields/routes.go	device
+console-http	POST /api/device-fields/bulk	console/routes/devicefields/routes.go	device
+console-http	POST /api/device-fields/import	console/routes/devicefields/routes.go	device
+console-http	POST /api/device-fields/tag-conversion	console/routes/devicefields/routes.go	device
+console-http	POST /api/device-groups	console/routes/devices/routes.go	device
+console-http	POST /api/device-login/{id}/approve	console/routes/devicelogin/routes.go	credential
+console-http	POST /api/device-login/{id}/deny	console/routes/devicelogin/routes.go	credential
+console-http	POST /api/device-passwords/bulk	console/routes/devices/routes.go	device
+console-http	POST /api/devices/bulk-delete	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/ban	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/change-id	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/clipboard	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/connect-password/answer	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/connection-mode	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/device-token	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/files/browse	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/files/delete	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/files/mkdir	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/files/read	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/files/rename	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/files/write	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/input/key	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/input/mouse	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/input/text	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/password/reveal	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/rename	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/restore	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/screenshot	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/signin/use	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/telemetry/command	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/telemetry/refresh	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/terminal/execute	console/routes/devices/routes.go	transport
+console-http	POST /api/devices/{id}/unban	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/unblock	console/routes/devices/routes.go	device
+console-http	POST /api/enrollment/approve/{id}	console/routes/registration/routes.go	credential
+console-http	POST /api/enrollment/clear-rejection/{id}	console/routes/registration/routes.go	credential
+console-http	POST /api/enrollment/reject/{id}	console/routes/registration/routes.go	credential
+console-http	POST /api/files/file-transfer	console/routes/filetransfer/routes.go	tenant-file
+console-http	POST /api/files/transfer	console/routes/filetransfer/routes.go	tenant-file
+console-http	POST /api/files/transfers/{id}/cancel	console/routes/filetransfer/routes.go	tenant-file
+console-http	POST /api/folders	console/routes/folders/routes.go	tenant-resource
+console-http	POST /api/folders/{id}/devices	console/routes/folders/routes.go	tenant-resource
+console-http	POST /api/generator/bundles	console/routes/generator/routes.go	tenant-resource
+console-http	POST /api/generator/bundles/{bundleId}/rebuild	console/routes/generator/routes.go	tenant-resource
+console-http	POST /api/generator/bundles/{bundleId}/rebuild/{platform}/{arch}/{format}	console/routes/generator/routes.go	tenant-resource
+console-http	POST /api/generator/bundles/{bundleId}/revoke	console/routes/generator/routes.go	tenant-resource
+console-http	POST /api/generator/generate-config	console/routes/generator/routes.go	tenant-resource
+console-http	POST /api/generator/module/accept-terms	console/routes/generator/routes.go	tenant-resource
+console-http	POST /api/generator/module/install	console/routes/generator/routes.go	tenant-resource
+console-http	POST /api/generator/module/install-local	console/routes/generator/routes.go	tenant-resource
+console-http	POST /api/generator/preview	console/routes/generator/routes.go	tenant-resource
+console-http	POST /api/guest/access-links	console/routes/guest/routes.go	credential
+console-http	POST /api/guest/mesh/devices/{id}/desktop	console/routes/guest/routes.go	credential
+console-http	POST /api/help/requests/{id}/accept	console/routes/registration/routes.go	tenant-resource
+console-http	POST /api/help/requests/{id}/resolve	console/routes/registration/routes.go	tenant-resource
+console-http	POST /api/i18n/set/{code}	console/routes/i18n/routes.go	public
+console-http	POST /api/i18n/upload	console/routes/i18n/routes.go	public
+console-http	POST /api/impersonation/extend	console/routes/impersonate/routes.go	identity
+console-http	POST /api/impersonation/stop	console/routes/impersonate/routes.go	identity
+console-http	POST /api/integrations/deliveries/{id}/redeliver	console/routes/integrations/routes.go	tenant-resource
+console-http	POST /api/integrations/mail-intake/mailboxes	console/routes/mailintake/routes.go	tenant-resource
+console-http	POST /api/integrations/mail-intake/mailboxes/{id}/run	console/routes/mailintake/routes.go	tenant-resource
+console-http	POST /api/integrations/mail-intake/mailboxes/{id}/test	console/routes/mailintake/routes.go	tenant-resource
+console-http	POST /api/integrations/targets	console/routes/integrations/routes.go	tenant-resource
+console-http	POST /api/integrations/targets/{id}/secret	console/routes/integrations/routes.go	tenant-resource
+console-http	POST /api/integrations/targets/{id}/test	console/routes/integrations/routes.go	tenant-resource
+console-http	POST /api/inventory/inventory	console/routes/inventory/routes.go	device
+console-http	POST /api/inventory/telemetry	console/routes/inventory/routes.go	device
+console-http	POST /api/invitations/lookup	console/routes/organizations/routes.go	credential
+console-http	POST /api/invitations/redeem	console/routes/organizations/routes.go	credential
+console-http	POST /api/maintenance/windows	console/routes/maintenance/routes.go	tenant-resource
+console-http	POST /api/maintenance/windows/{id}/end	console/routes/maintenance/routes.go	tenant-resource
+console-http	POST /api/maintenance/windows/{id}/extend	console/routes/maintenance/routes.go	tenant-resource
+console-http	POST /api/mesh/devices/{id}/desktop	console/routes/meshcentral/routes.go	device
+console-http	POST /api/mesh/devices/{id}/exec	console/routes/meshcentral/routes.go	device
+console-http	POST /api/mesh/devices/{id}/files	console/routes/meshcentral/routes.go	device
+console-http	POST /api/mesh/devices/{id}/group	console/routes/meshcentral/routes.go	device
+console-http	POST /api/mesh/devices/{id}/power	console/routes/meshcentral/routes.go	device
+console-http	POST /api/mesh/devices/{id}/share	console/routes/meshcentral/routes.go	device
+console-http	POST /api/mesh/devices/{id}/tcp	console/routes/meshcentral/routes.go	device
+console-http	POST /api/mesh/devices/{id}/terminal	console/routes/meshcentral/routes.go	transport
+console-http	POST /api/mesh/devices/{id}/udp	console/routes/meshcentral/routes.go	device
+console-http	POST /api/mesh/groups	console/routes/meshcentral/routes.go	device
+console-http	POST /api/nd/activity	console/routes/activity/routes.go	history
+console-http	POST /api/nd/alerts/{id}/ack	console/routes/automation/routes.go	tenant-resource
+console-http	POST /api/nd/api/enrollment/approve/{id}	console/routes/registration/routes.go	tenant-resource
+console-http	POST /api/nd/api/enrollment/clear-rejection/{id}	console/routes/registration/routes.go	tenant-resource
+console-http	POST /api/nd/api/enrollment/reject/{id}	console/routes/registration/routes.go	tenant-resource
+console-http	POST /api/nd/api/help/requests/{id}/accept	console/routes/registration/routes.go	tenant-resource
+console-http	POST /api/nd/api/help/requests/{id}/resolve	console/routes/registration/routes.go	tenant-resource
+console-http	POST /api/nd/api/nd/attestation	console/routes/policies/routes.go	tenant-resource
+console-http	POST /api/nd/api/nd/fleet/software	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/nd/api/nd/fleet/task-result	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/nd/api/nd/resource-policy/report	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	POST /api/nd/api/nd/scaling/relay-heartbeat	console/routes/scaling/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/fleet/compliance/{deviceId}/remediate	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/fleet/compliance/{deviceId}/scan	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/fleet/resources/{orgId}	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/fleet/tasks	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/fleet/tasks/{taskId}/cancel	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/fleet/tasks/{taskId}/retry	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/fleet/tasks/{taskId}/run	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/fleet/workflows	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/fleet/workflows/{workflowId}/execute	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/resource-control/policies/{deviceId}/disks	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/resource-control/policies/{deviceId}/monitors	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/resource-control/policies/{deviceId}/optical	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/resource-control/policies/{deviceId}/quotas	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/resource-control/policies/{deviceId}/usb	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/scaling/relays	console/routes/scaling/routes.go	tenant-resource
+console-http	POST /api/nd/api/panel/scaling/rules	console/routes/scaling/routes.go	tenant-resource
+console-http	POST /api/nd/attestation	console/routes/policies/routes.go	tenant-resource
+console-http	POST /api/nd/commands	console/routes/automation/routes.go	tenant-resource
+console-http	POST /api/nd/commands/{id}/result	console/routes/automation/routes.go	tenant-resource
+console-http	POST /api/nd/dlp-events	console/routes/dataguard/routes.go	history
+console-http	POST /api/nd/enroll	console/routes/phase45/routes.go	tenant-resource
+console-http	POST /api/nd/file-transfer	console/routes/filetransfer/routes.go	tenant-file
+console-http	POST /api/nd/fleet/software	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/nd/fleet/task-result	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/nd/inventory	console/routes/inventory/routes.go	device
+console-http	POST /api/nd/policies	console/routes/dataguard/routes.go	tenant-resource
+console-http	POST /api/nd/register-request	console/routes/registration/routes.go	credential
+console-http	POST /api/nd/resource-policy/report	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	POST /api/nd/rules	console/routes/automation/routes.go	tenant-resource
+console-http	POST /api/nd/rules/{id}/mute	console/routes/automation/routes.go	tenant-resource
+console-http	POST /api/nd/rules/{id}/pause	console/routes/automation/routes.go	tenant-resource
+console-http	POST /api/nd/scaling/relay-heartbeat	console/routes/scaling/routes.go	platform
+console-http	POST /api/nd/shell/caller	console/routes/onboard/routes.go	tenant-resource
+console-http	POST /api/nd/smtp/test	console/routes/automation/routes.go	tenant-resource
+console-http	POST /api/nd/telemetry	console/routes/inventory/routes.go	device
+console-http	POST /api/nd/transfer	console/routes/filetransfer/routes.go	tenant-file
+console-http	POST /api/nd/transfers/{id}/cancel	console/routes/filetransfer/routes.go	tenant-file
+console-http	POST /api/nd/unattended/caller	console/routes/onboard/routes.go	tenant-resource
+console-http	POST /api/network/http	console/routes/network/routes.go	tenant-resource
+console-http	POST /api/network/monitor/start	console/routes/network/routes.go	tenant-resource
+console-http	POST /api/network/monitor/stop	console/routes/network/routes.go	tenant-resource
+console-http	POST /api/network/ping	console/routes/network/routes.go	tenant-resource
+console-http	POST /api/network/resolve	console/routes/network/routes.go	tenant-resource
+console-http	POST /api/network/targets	console/routes/network/routes.go	tenant-resource
+console-http	POST /api/network/targets/{id}/check	console/routes/network/routes.go	tenant-resource
+console-http	POST /api/network/tcp	console/routes/network/routes.go	tenant-resource
+console-http	POST /api/onboard/devices/{id}/approve-key	console/routes/onboard/routes.go	credential
+console-http	POST /api/onboard/invites	console/routes/onboard/routes.go	credential
+console-http	POST /api/onboard/invites/{id}/mail	console/routes/onboard/routes.go	credential
+console-http	POST /api/panel/api-tokens	console/routes/apitokens/routes.go	identity
+console-http	POST /api/panel/billing/contracts	console/routes/commercialization/routes.go	tenant-resource
+console-http	POST /api/panel/billing/packages	console/routes/commercialization/routes.go	tenant-resource
+console-http	POST /api/panel/billing/sessions/{sessionId}/report	console/routes/commercialization/routes.go	history
+console-http	POST /api/panel/billing/timesync/check	console/routes/commercialization/routes.go	tenant-resource
+console-http	POST /api/panel/companion/installer	console/routes/silentinstall/routes.go	tenant-resource
+console-http	POST /api/panel/fleet/compliance/{deviceId}/remediate	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/panel/fleet/compliance/{deviceId}/scan	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/panel/fleet/resources/{orgId}	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/panel/fleet/tasks	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/panel/fleet/tasks/{taskId}/cancel	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/panel/fleet/tasks/{taskId}/retry	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/panel/fleet/tasks/{taskId}/run	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/panel/fleet/workflows	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/panel/fleet/workflows/{workflowId}/execute	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/panel/languages/{code}/fix	console/routes/languages/routes.go	tenant-resource
+console-http	POST /api/panel/org	console/routes/organizations/routes.go	platform
+console-http	POST /api/panel/org/{id}/devices	console/routes/organizations/routes.go	organization
+console-http	POST /api/panel/org/{id}/invite	console/routes/organizations/routes.go	organization
+console-http	POST /api/panel/org/{id}/members	console/routes/organizations/routes.go	organization
+console-http	POST /api/panel/org/{id}/users	console/routes/organizations/routes.go	organization
+console-http	POST /api/panel/pairing/codes	console/routes/pairing/routes.go	tenant-resource
+console-http	POST /api/panel/resource-control/policies/{deviceId}/disks	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	POST /api/panel/resource-control/policies/{deviceId}/monitors	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	POST /api/panel/resource-control/policies/{deviceId}/optical	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	POST /api/panel/resource-control/policies/{deviceId}/quotas	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	POST /api/panel/resource-control/policies/{deviceId}/usb	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	POST /api/panel/role-permissions	console/routes/permissions/routes.go	identity
+console-http	POST /api/panel/role-permissions/batch	console/routes/permissions/routes.go	identity
+console-http	POST /api/panel/roles	console/routes/permissions/custom.go	identity
+console-http	POST /api/panel/scaling/relays	console/routes/scaling/routes.go	platform
+console-http	POST /api/panel/scaling/rules	console/routes/scaling/routes.go	platform
+console-http	POST /api/panel/strategies	console/routes/devices/routes.go	device
+console-http	POST /api/panel/strategies/unassign	console/routes/devices/routes.go	device
+console-http	POST /api/panel/strategies/{guid}/assign	console/routes/devices/routes.go	device
+console-http	POST /api/panel/tokens	console/routes/tokens/routes.go	credential
+console-http	POST /api/panel/tokens/generate-bulk	console/routes/tokens/routes.go	credential
+console-http	POST /api/panel/tokens/{id}/bind	console/routes/tokens/routes.go	credential
+console-http	POST /api/panel/user-groups	console/routes/users/routes.go	tenant-resource
+console-http	POST /api/recordings	console/routes/recordings/routes.go	history
+console-http	POST /api/recordings/guest	console/routes/recordings/routes.go	history
+console-http	POST /api/recordings/storage/check	console/routes/recordings/routes.go	platform
+console-http	POST /api/recordings/{id}/end	console/routes/recordings/routes.go	history
+console-http	POST /api/relay-nodes/{id}/revoke	console/routes/sites/routes.go	tenant-resource
+console-http	POST /api/remote-targets	console/routes/devices/routes.go	device
+console-http	POST /api/remote-targets/test	console/routes/devices/routes.go	device
+console-http	POST /api/remote-targets/{id}/certificate/accept	console/routes/devices/routes.go	device
+console-http	POST /api/reports/generate	console/routes/reports/routes.go	tenant-resource
+console-http	POST /api/reports/generate/csv	console/routes/reports/routes.go	tenant-resource
+console-http	POST /api/reports/save	console/routes/reports/routes.go	tenant-resource
+console-http	POST /api/reports/saved/{id}/schedule/send	console/routes/reports/routes.go	tenant-resource
+console-http	POST /api/server-attestation/abort	console/routes/serverattestation/routes.go	platform
+console-http	POST /api/server-attestation/run	console/routes/serverattestation/routes.go	platform
+console-http	POST /api/server-management/services/{name}/{action}	console/routes/servermanagement/routes.go	platform
+console-http	POST /api/settings/advanced/restart	console/routes/settings/routes.go	platform
+console-http	POST /api/settings/audit/verify	console/routes/settings/routes.go	history
+console-http	POST /api/settings/availability-history	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/backup/destination/test	console/routes/settingsbackup/routes.go	platform-file
+console-http	POST /api/settings/backup/schedule/run	console/routes/settingsbackup/routes.go	platform-file
+console-http	POST /api/settings/branding	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/branding/import	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/branding/profiles	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/branding/profiles/{id}/apply	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/branding/profiles/{id}/duplicate	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/branding/reset	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/branding/upload-background	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/branding/upload-logo	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/connection-mode/restart	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/device-scope	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/email/previews/{kind}/send	console/routes/settings/mails.go	platform
+console-http	POST /api/settings/email/smtp/test	console/routes/settings/routes.go	platform
+console-http	POST /api/settings/email/unsubscribed/resubscribe	console/routes/settings/mails.go	platform
+console-http	POST /api/settings/fonts/download	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/fonts/upload	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/ldap/test	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/oidc/test	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/restart/cancel	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/restart/complete	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/restart/confirm	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/restore	console/routes/settingsbackup/routes.go	tenant-resource
+console-http	POST /api/settings/themes/{id}/apply	console/routes/settings/routes.go	tenant-resource
+console-http	POST /api/settings/updates/backups/prune	console/routes/settingsupdates/routes.go	platform-file
+console-http	POST /api/settings/updates/channel	console/routes/settingsupdates/routes.go	platform
+console-http	POST /api/settings/updates/install	console/routes/settingsupdates/routes.go	platform
+console-http	POST /api/settings/updates/install-go	console/routes/settingsupdates/routes.go	platform
+console-http	POST /api/settings/updates/restore	console/routes/settingsupdates/routes.go	platform
+console-http	POST /api/settings/updates/server-binary/rebuild	console/routes/settingsupdates/routes.go	platform
+console-http	POST /api/setup-guide/hide	console/routes/setupguide/routes.go	platform
+console-http	POST /api/setup-guide/show	console/routes/setupguide/routes.go	platform
+console-http	POST /api/sites	console/routes/sites/routes.go	tenant-resource
+console-http	POST /api/sites/{id}/enrollment-tokens	console/routes/sites/routes.go	tenant-resource
+console-http	POST /api/support/devices/{id}/caller	console/routes/onboard/routes.go	tenant-resource
+console-http	POST /api/support/devices/{id}/password	console/routes/onboard/routes.go	tenant-resource
+console-http	POST /api/support/sessions	console/routes/onboard/routes.go	tenant-resource
+console-http	POST /api/support/sessions/{id}/mail	console/routes/onboard/routes.go	tenant-resource
+console-http	POST /api/support/sessions/{id}/password	console/routes/onboard/routes.go	tenant-resource
+console-http	POST /api/sync-status	console/routes/dashboard/routes.go	tenant-resource
+console-http	POST /api/system/exec	console/routes/system/routes.go	platform
+console-http	POST /api/tags/delete	console/routes/devices/routes.go	device
+console-http	POST /api/tags/rename	console/routes/devices/routes.go	device
+console-http	POST /api/tenants	console/routes/tenants/routes.go	legacy
+console-http	POST /api/tenants/{id}/devices	console/routes/tenants/routes.go	legacy
+console-http	POST /api/tenants/{id}/users	console/routes/tenants/routes.go	legacy
+console-http	POST /api/tickets	console/routes/tickets/routes.go	tenant-resource
+console-http	POST /api/tickets/nd	console/routes/tickets/routes.go	tenant-resource
+console-http	POST /api/tickets/nd/{id}/comments	console/routes/tickets/routes.go	tenant-resource
+console-http	POST /api/tickets/nd/{id}/read	console/routes/tickets/routes.go	tenant-resource
+console-http	POST /api/tickets/{id}/attachments	console/routes/tickets/routes.go	tenant-file
+console-http	POST /api/tickets/{id}/comments	console/routes/tickets/routes.go	tenant-resource
+console-http	POST /api/tickets/{id}/reopen	console/routes/tickets/routes.go	tenant-resource
+console-http	POST /api/toolkit/base64	console/routes/toolkit/routes.go	tenant-resource
+console-http	POST /api/toolkit/hash	console/routes/toolkit/routes.go	tenant-resource
+console-http	POST /api/toolkit/jwt-decode	console/routes/toolkit/routes.go	tenant-resource
+console-http	POST /api/toolkit/password	console/routes/toolkit/routes.go	tenant-resource
+console-http	POST /api/toolkit/ssl	console/routes/toolkit/routes.go	tenant-resource
+console-http	POST /api/toolkit/urlencode	console/routes/toolkit/routes.go	tenant-resource
+console-http	POST /api/toolkit/whois	console/routes/toolkit/routes.go	tenant-resource
+console-http	POST /api/toolkit/wol	console/routes/toolkit/routes.go	tenant-resource
+console-http	POST /api/ui-shell	console/routes/uishell/routes.go	tenant-resource
+console-http	POST /api/users	console/routes/users/routes.go	identity
+console-http	POST /api/users/bulk/delete	console/routes/users/routes.go	identity
+console-http	POST /api/users/bulk/disable	console/routes/users/routes.go	identity
+console-http	POST /api/users/bulk/enable	console/routes/users/routes.go	identity
+console-http	POST /api/users/bulk/organization-add	console/routes/users/routes.go	identity
+console-http	POST /api/users/bulk/organization-remove	console/routes/users/routes.go	identity
+console-http	POST /api/users/bulk/password-reset-link	console/routes/users/routes.go	identity
+console-http	POST /api/users/bulk/role	console/routes/users/routes.go	identity
+console-http	POST /api/users/bulk/two-factor-required	console/routes/users/routes.go	identity
+console-http	POST /api/users/import	console/routes/users/routes.go	identity
+console-http	POST /api/users/import/preview	console/routes/users/routes.go	identity
+console-http	POST /api/users/invite	console/routes/users/routes.go	identity
+console-http	POST /api/users/me/email	console/routes/users/routes.go	identity
+console-http	POST /api/users/me/email-change/resend	console/routes/users/routes.go	identity
+console-http	POST /api/users/me/sessions/end-others	console/routes/auth/routes.go	identity
+console-http	POST /api/users/require-password-change	console/routes/users/routes.go	identity
+console-http	POST /api/users/{id}/email-change/resend	console/routes/users/routes.go	identity
+console-http	POST /api/users/{id}/erase	console/routes/users/routes.go	identity
+console-http	POST /api/users/{id}/impersonate	console/routes/impersonate/routes.go	identity
+console-http	POST /api/users/{id}/invite	console/routes/users/routes.go	identity
+console-http	POST /api/users/{id}/organizations	console/routes/users/routes.go	identity
+console-http	POST /api/users/{id}/password-reset-link	console/routes/users/routes.go	identity
+console-http	POST /api/users/{id}/personal-data/export	console/routes/users/routes.go	identity
+console-http	POST /api/users/{id}/recovery-codes/invalidate	console/routes/users/routes.go	identity
+console-http	POST /api/users/{id}/reset-password	console/routes/users/routes.go	identity
+console-http	POST /api/users/{id}/sessions/end-all	console/routes/users/routes.go	identity
+console-http	POST /api/users/{id}/temporary-password	console/routes/users/routes.go	identity
+console-http	POST /api/users/{id}/two-factor/reset	console/routes/users/routes.go	identity
+console-http	POST /api/users/{id}/unlock	console/routes/users/routes.go	identity
+console-http	POST /logout	console/routes/auth/routes.go	identity
+console-http	POST /register-request	console/routes/registration/routes.go	credential
+console-http	POST /scim/v2/Groups	console/routes/scim/routes.go	tenant-resource
+console-http	POST /scim/v2/Users	console/routes/scim/routes.go	tenant-resource
+console-http	PUT /api/accessibility	console/routes/accessibility/routes.go	tenant-resource
+console-http	PUT /api/address-books/{guid}/members	console/routes/addressbooks/routes.go	tenant-resource
+console-http	PUT /api/automation/rules/{id}/quiet-hours	console/routes/automation/routes.go	tenant-resource
+console-http	PUT /api/automation/smtp	console/routes/automation/routes.go	tenant-resource
+console-http	PUT /api/cdap-studio/flows/{id}	console/routes/cdapstudio/routes.go	tenant-resource
+console-http	PUT /api/chat/me	console/routes/chat/inbox.go	tenant-resource
+console-http	PUT /api/chat/settings	console/routes/chat/inbox.go	tenant-resource
+console-http	PUT /api/companion-releases/auto-import	console/routes/phase45/routes.go	platform
+console-http	PUT /api/companion-releases/rollout	console/routes/phase45/routes.go	platform
+console-http	PUT /api/dashboards	console/routes/dashboards/routes.go	tenant-resource
+console-http	PUT /api/dashboards/shared	console/routes/dashboards/routes.go	tenant-resource
+console-http	PUT /api/device-fields/order	console/routes/devicefields/routes.go	device
+console-http	PUT /api/device-password-policies	console/routes/devices/routes.go	device
+console-http	PUT /api/devices/{id}/access-policy	console/routes/devices/routes.go	device
+console-http	PUT /api/devices/{id}/fields	console/routes/devicefields/routes.go	device
+console-http	PUT /api/devices/{id}/groups	console/routes/devices/routes.go	device
+console-http	PUT /api/devices/{id}/password	console/routes/devices/routes.go	device
+console-http	PUT /api/devices/{id}/shell-user	console/routes/devices/routes.go	device
+console-http	PUT /api/devices/{id}/signin	console/routes/devices/routes.go	device
+console-http	PUT /api/devices/{id}/tags	console/routes/devices/routes.go	device
+console-http	PUT /api/generator/bundles/{bundleId}	console/routes/generator/routes.go	tenant-resource
+console-http	PUT /api/integrations/rule-channels/{ruleId}	console/routes/integrations/routes.go	tenant-resource
+console-http	PUT /api/nd/api/panel/fleet/resources/{orgId}/{resourceId}	console/routes/fleet/routes.go	tenant-resource
+console-http	PUT /api/nd/api/panel/fleet/tasks/{taskId}	console/routes/fleet/routes.go	tenant-resource
+console-http	PUT /api/nd/api/panel/fleet/workflows/{workflowId}	console/routes/fleet/routes.go	tenant-resource
+console-http	PUT /api/nd/api/panel/policies/{orgId}/connection	console/routes/policies/routes.go	tenant-resource
+console-http	PUT /api/nd/api/panel/policies/{orgId}/features	console/routes/policies/routes.go	tenant-resource
+console-http	PUT /api/nd/api/panel/policies/{orgId}/network	console/routes/policies/routes.go	tenant-resource
+console-http	PUT /api/nd/api/panel/policies/{orgId}/security	console/routes/policies/routes.go	tenant-resource
+console-http	PUT /api/nd/api/panel/policies/{orgId}/update	console/routes/policies/routes.go	tenant-resource
+console-http	PUT /api/nd/api/panel/resource-control/org-policy	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	PUT /api/nd/api/panel/scaling/relays/{nodeId}	console/routes/scaling/routes.go	tenant-resource
+console-http	PUT /api/nd/api/panel/scaling/rules/{ruleId}	console/routes/scaling/routes.go	tenant-resource
+console-http	PUT /api/nd/api/registrations/{id}/approve	console/routes/registration/routes.go	tenant-resource
+console-http	PUT /api/nd/api/registrations/{id}/reject	console/routes/registration/routes.go	tenant-resource
+console-http	PUT /api/nd/rules/{id}/quiet-hours	console/routes/automation/routes.go	tenant-resource
+console-http	PUT /api/nd/smtp	console/routes/automation/routes.go	tenant-resource
+console-http	PUT /api/panel/access/groups/{guid}	console/routes/panelaccess/routes.go	tenant-resource
+console-http	PUT /api/panel/access/users/{id}	console/routes/panelaccess/routes.go	tenant-resource
+console-http	PUT /api/panel/billing/clock/settings	console/routes/commercialization/routes.go	tenant-resource
+console-http	PUT /api/panel/billing/contracts/{contractId}	console/routes/commercialization/routes.go	tenant-resource
+console-http	PUT /api/panel/billing/packages/{packageId}	console/routes/commercialization/routes.go	tenant-resource
+console-http	PUT /api/panel/billing/rules	console/routes/commercialization/routes.go	tenant-resource
+console-http	PUT /api/panel/commercialization/email-config	console/routes/commercialization/routes.go	tenant-resource
+console-http	PUT /api/panel/enrollment/mode	console/routes/tokens/routes.go	credential
+console-http	PUT /api/panel/fleet/resources/{orgId}/{resourceId}	console/routes/fleet/routes.go	tenant-resource
+console-http	PUT /api/panel/fleet/tasks/{taskId}	console/routes/fleet/routes.go	tenant-resource
+console-http	PUT /api/panel/fleet/workflows/{workflowId}	console/routes/fleet/routes.go	tenant-resource
+console-http	PUT /api/panel/org/{id}	console/routes/organizations/routes.go	organization
+console-http	PUT /api/panel/org/{id}/address-book	console/routes/organizations/routes.go	organization
+console-http	PUT /api/panel/org/{id}/peer-credentials/{peerId}	console/routes/organizations/routes.go	organization
+console-http	PUT /api/panel/org/{id}/settings	console/routes/organizations/routes.go	organization
+console-http	PUT /api/panel/org/{id}/users/{uid}	console/routes/organizations/routes.go	organization
+console-http	PUT /api/panel/policies/{orgId}/connection	console/routes/policies/routes.go	tenant-resource
+console-http	PUT /api/panel/policies/{orgId}/features	console/routes/policies/routes.go	tenant-resource
+console-http	PUT /api/panel/policies/{orgId}/network	console/routes/policies/routes.go	tenant-resource
+console-http	PUT /api/panel/policies/{orgId}/security	console/routes/policies/routes.go	tenant-resource
+console-http	PUT /api/panel/policies/{orgId}/update	console/routes/policies/routes.go	tenant-resource
+console-http	PUT /api/panel/resource-control/org-policy	console/routes/resourcecontrol/routes.go	tenant-resource
+console-http	PUT /api/panel/scaling/relays/{nodeId}	console/routes/scaling/routes.go	platform
+console-http	PUT /api/panel/scaling/rules/{ruleId}	console/routes/scaling/routes.go	platform
+console-http	PUT /api/panel/tokens/{id}	console/routes/tokens/routes.go	credential
+console-http	PUT /api/recordings/rules	console/routes/recordings/routes.go	tenant-resource
+console-http	PUT /api/recordings/storage	console/routes/recordings/routes.go	platform
+console-http	PUT /api/recordings/{id}/hold	console/routes/recordings/routes.go	history
+console-http	PUT /api/recordings/{id}/upload/{pos}	console/routes/recordings/routes.go	history
+console-http	PUT /api/registrations/{id}/approve	console/routes/registration/routes.go	credential
+console-http	PUT /api/registrations/{id}/reject	console/routes/registration/routes.go	credential
+console-http	PUT /api/remote-targets/{id}/credentials	console/routes/devices/routes.go	device
+console-http	PUT /api/reports/saved/{id}/schedule	console/routes/reports/routes.go	tenant-resource
+console-http	PUT /api/server-attestation/badge-config	console/routes/serverattestation/routes.go	platform
+console-http	PUT /api/settings/advanced/files/{id}	console/routes/settings/routes.go	platform
+console-http	PUT /api/settings/audit/retention	console/routes/settings/routes.go	history
+console-http	PUT /api/settings/backup/retention	console/routes/settingsbackup/routes.go	platform-file
+console-http	PUT /api/settings/backup/schedule	console/routes/settingsbackup/routes.go	platform-file
+console-http	PUT /api/settings/branding/profiles/{id}	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/settings/client-sessions	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/settings/connection-mode	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/settings/console-allow-from	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/settings/console-sessions	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/settings/email/identity	console/routes/settings/mails.go	platform
+console-http	PUT /api/settings/email/smtp	console/routes/settings/routes.go	platform
+console-http	PUT /api/settings/enrollment	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/settings/impersonation	console/routes/impersonate/routes.go	identity
+console-http	PUT /api/settings/inactive-accounts	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/settings/ldap	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/settings/management/config	console/routes/settingsupdates/routes.go	tenant-resource
+console-http	PUT /api/settings/oidc	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/settings/passkeys	console/routes/settings/routes.go	identity
+console-http	PUT /api/settings/password-signin	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/settings/public-endpoints	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/settings/saml	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/settings/security-notices	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/settings/server-key-check	console/routes/settings/routes.go	platform
+console-http	PUT /api/settings/two-factor	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/sites/{id}/networks	console/routes/sites/routes.go	tenant-resource
+console-http	PUT /api/support/companion-offer	console/routes/onboard/routes.go	tenant-resource
+console-http	PUT /api/support/feedback/form	console/routes/onboard/routes.go	tenant-resource
+console-http	PUT /api/users/me/avatar	console/routes/avatars/routes.go	identity
+console-http	PUT /api/users/me/profile	console/routes/phase45/routes.go	identity
+console-http	PUT /api/users/{id}/profile	console/routes/users/routes.go	identity
+console-http	PUT /api/users/{id}/two-factor-required	console/routes/users/routes.go	identity
+console-http	PUT /scim/v2/Groups/{id}	console/routes/scim/routes.go	tenant-resource
+console-http	PUT /scim/v2/Users/{id}	console/routes/scim/routes.go	tenant-resource
+console-ws	/agent.ashx	console/meshproxy	transport
+console-ws	/api/cdap/devices/{id:[A-Za-z0-9_-]{1,64}}/audio	console/cdapproxy	transport
+console-ws	/api/cdap/devices/{id:[A-Za-z0-9_-]{1,64}}/desktop	console/cdapproxy	transport
+console-ws	/api/cdap/devices/{id:[A-Za-z0-9_-]{1,64}}/files	console/cdapproxy	transport
+console-ws	/api/cdap/devices/{id:[A-Za-z0-9_-]{1,64}}/terminal	console/cdapproxy	transport
+console-ws	/api/cdap/devices/{id:[A-Za-z0-9_-]{1,64}}/video	console/cdapproxy	transport
+console-ws	/control.ashx	console/meshproxy	transport
+console-ws	/meshrelay.ashx	console/meshproxy	transport
+console-ws	/ws/chat-operator/{id}	console/chat	transport
+console-ws	/ws/chat/{id}	console/chat	transport
+console-ws	/ws/device-status	console/statuspush	transport
+console-ws	/ws/nd-relay	console/ndrelay	transport
+console-ws	/ws/nd-signal	console/ndrelay	transport
+console-ws	/ws/panel-events	console/statuspush	transport
+console-ws	/ws/relay	console/wsrelay	transport
+console-ws	/ws/remote-agent/{id}	console/remoterelay	transport
+console-ws	/ws/remote-target/{id:rt_[A-Za-z0-9-]{8,80}}	console/remotetarget	transport
+console-ws	/ws/remote-viewer/{id}	console/remoterelay	transport
+console-ws	/ws/rendezvous	console/wsrelay	transport
+direct-http	/	api/server	public
+direct-http	DELETE /api/ab/peer/{guid}	api/client_shared_ab	tenant-resource
+direct-http	DELETE /api/ab/tag/{guid}	api/client_shared_ab	tenant-resource
+direct-http	DELETE /api/billing/contracts/{id}	api/billing_handlers	tenant-resource
+direct-http	DELETE /api/billing/packages/{id}	api/billing_handlers	tenant-resource
+direct-http	DELETE /api/blocklist/{entry}	api/server	platform
+direct-http	DELETE /api/cdap/delegate/{id}	api/cdap_handlers	tenant-resource
+direct-http	DELETE /api/chat/groups/	api/chat_handlers	tenant-resource
+direct-http	DELETE /api/devices/{id}/resources/{kind}	api/resource_control	device
+direct-http	DELETE /api/fleet/resources/{orgId}/{resourceId}	api/fleet_handlers	tenant-resource
+direct-http	DELETE /api/fleet/tasks/{taskId}	api/fleet_handlers	tenant-resource
+direct-http	DELETE /api/fleet/workflows/{workflowId}	api/fleet_handlers	tenant-resource
+direct-http	DELETE /api/guest/access-links/{id}	api/guest_handlers	credential
+direct-http	DELETE /api/keys/{id}	api/auth_handlers	credential
+direct-http	DELETE /api/onboard/codes/{id}	api/onboard_codes	credential
+direct-http	DELETE /api/onboard/devices/{id}	api/onboard_codes	credential
+direct-http	DELETE /api/onboard/sessions/{id}	api/onboard_sessions	credential
+direct-http	DELETE /api/org/{id}	api/org_handlers	organization
+direct-http	DELETE /api/org/{id}/devices/{did}	api/org_handlers	organization
+direct-http	DELETE /api/org/{id}/invitations/{invId}	api/org_invitations	credential
+direct-http	DELETE /api/org/{id}/members/{userId}	api/org_handlers	organization
+direct-http	DELETE /api/org/{id}/peer-credentials/{peerId}	api/org_peer_vault	organization
+direct-http	DELETE /api/org/{id}/users/{uid}	api/org_handlers	organization
+direct-http	DELETE /api/pairing/codes/{id}	api/pairing_handlers	credential
+direct-http	DELETE /api/panel/device-groups/{guid}	api/panel_groups_handlers	tenant-resource
+direct-http	DELETE /api/panel/folders/{id}	api/panel_groups_handlers	tenant-resource
+direct-http	DELETE /api/peers/{id}	api/server	device
+direct-http	DELETE /api/peers/{id}/access-policy	api/server	device
+direct-http	DELETE /api/peers/{id}/device-password	api/device_passwords	device
+direct-http	DELETE /api/peers/{id}/signin	api/device_signin	device
+direct-http	DELETE /api/remote-targets/{id}	api/remote_target_handlers	tenant-resource
+direct-http	DELETE /api/remote-targets/{id}/credentials	api/remote_target_handlers	tenant-resource
+direct-http	DELETE /api/role-permissions/{role}/{permission}	api/role_handlers	identity
+direct-http	DELETE /api/strategies/{guid}	api/client_group_handlers	tenant-resource
+direct-http	DELETE /api/tokens/{id}	api/token_handlers	credential
+direct-http	DELETE /api/users/{id}	api/auth_handlers	identity
+direct-http	DELETE /api/users/{id}/totp	api/auth_handlers	identity
+direct-http	GET /api/ab	api/client_api_handlers	tenant-resource
+direct-http	GET /api/ab/personal	api/client_api_handlers	tenant-resource
+direct-http	GET /api/ab/tags	api/client_api_handlers	tenant-resource
+direct-http	GET /api/audit	api/client_compat_handlers	history
+direct-http	GET /api/audit/alarm	api/client_audit_handlers	history
+direct-http	GET /api/audit/conn	api/client_audit_handlers	history
+direct-http	GET /api/audit/events	api/server	history
+direct-http	GET /api/audit/file	api/client_audit_handlers	history
+direct-http	GET /api/auth/ldap/config	api/ldap_handlers	identity
+direct-http	GET /api/auth/me	api/auth_handlers	identity
+direct-http	GET /api/auth/oidc/authorize	api/oidc_handlers	identity
+direct-http	GET /api/auth/oidc/callback	api/oidc_handlers	identity
+direct-http	GET /api/auth/oidc/config	api/oidc_handlers	identity
+direct-http	GET /api/auth/oidc/session	api/oidc_handlers	identity
+direct-http	GET /api/auth/oidc/status	api/oidc_handlers	identity
+direct-http	GET /api/auth/sso/status	api/oidc_handlers	identity
+direct-http	GET /api/billing/check	api/billing_handlers	tenant-resource
+direct-http	GET /api/billing/contracts	api/billing_handlers	tenant-resource
+direct-http	GET /api/billing/packages	api/billing_handlers	tenant-resource
+direct-http	GET /api/billing/packages/{id}/preview	api/billing_handlers	tenant-resource
+direct-http	GET /api/billing/reports	api/billing_handlers	history
+direct-http	GET /api/billing/reports/export	api/billing_handlers	history
+direct-http	GET /api/billing/rules	api/billing_handlers	tenant-resource
+direct-http	GET /api/billing/sessions	api/billing_handlers	history
+direct-http	GET /api/billing/sessions/export	api/billing_handlers	history
+direct-http	GET /api/billing/sessions/pending	api/billing_handlers	history
+direct-http	GET /api/billing/sessions/{id}	api/billing_handlers	history
+direct-http	GET /api/billing/stats	api/billing_handlers	tenant-resource
+direct-http	GET /api/blocklist	api/server	platform
+direct-http	GET /api/branding	api/branding_handlers	tenant-resource
+direct-http	GET /api/branding/stored	api/branding_handlers	tenant-resource
+direct-http	GET /api/cdap/alerts	api/cdap_handlers	tenant-resource
+direct-http	GET /api/cdap/delegations	api/cdap_handlers	tenant-resource
+direct-http	GET /api/cdap/devices	api/cdap_handlers	tenant-resource
+direct-http	GET /api/cdap/devices/{id}	api/cdap_handlers	tenant-resource
+direct-http	GET /api/cdap/devices/{id}/audio	api/cdap_handlers	tenant-resource
+direct-http	GET /api/cdap/devices/{id}/desktop	api/cdap_handlers	tenant-resource
+direct-http	GET /api/cdap/devices/{id}/files	api/cdap_handlers	tenant-resource
+direct-http	GET /api/cdap/devices/{id}/manifest	api/cdap_handlers	tenant-resource
+direct-http	GET /api/cdap/devices/{id}/state	api/cdap_handlers	tenant-resource
+direct-http	GET /api/cdap/devices/{id}/terminal	api/cdap_handlers	transport
+direct-http	GET /api/cdap/devices/{id}/video	api/cdap_handlers	tenant-resource
+direct-http	GET /api/cdap/status	api/cdap_handlers	tenant-resource
+direct-http	GET /api/chat/contacts/	api/chat_handlers	tenant-resource
+direct-http	GET /api/chat/groups/	api/chat_handlers	tenant-resource
+direct-http	GET /api/chat/history/	api/chat_handlers	history
+direct-http	GET /api/chat/unread/	api/chat_handlers	tenant-resource
+direct-http	GET /api/config/{key}	api/server	tenant-resource
+direct-http	GET /api/connection/config	api/connection_config_handlers	tenant-resource
+direct-http	GET /api/console-device-login/{id}	api/console_device_login	tenant-resource
+direct-http	GET /api/currentUser	api/client_api_handlers	identity
+direct-http	GET /api/device-group	api/client_api_handlers	device
+direct-http	GET /api/device-group/accessible	api/client_api_handlers	device
+direct-http	GET /api/device-password-policies	api/device_passwords	device
+direct-http	GET /api/devices	api/strategy_assign_handlers	device
+direct-http	GET /api/devices/register/status	api/branding_handlers	device
+direct-http	GET /api/devices/{id}/resources	api/resource_control	device
+direct-http	GET /api/enrollment/history	api/branding_handlers	history
+direct-http	GET /api/enrollment/mode	api/token_handlers	credential
+direct-http	GET /api/enrollment/pending	api/branding_handlers	credential
+direct-http	GET /api/fleet/compliance	api/fleet_handlers	tenant-resource
+direct-http	GET /api/fleet/compliance/{deviceId}	api/fleet_handlers	tenant-resource
+direct-http	GET /api/fleet/resources/{orgId}	api/fleet_handlers	tenant-resource
+direct-http	GET /api/fleet/tasks	api/fleet_handlers	tenant-resource
+direct-http	GET /api/fleet/tasks/{taskId}	api/fleet_handlers	tenant-resource
+direct-http	GET /api/fleet/tasks/{taskId}/output	api/fleet_handlers	tenant-resource
+direct-http	GET /api/fleet/workflows	api/fleet_handlers	tenant-resource
+direct-http	GET /api/fleet/workflows/{workflowId}	api/fleet_handlers	tenant-resource
+direct-http	GET /api/fleet/workflows/{workflowId}/history	api/fleet_handlers	history
+direct-http	GET /api/group	api/client_api_handlers	device
+direct-http	GET /api/group/get	api/client_api_handlers	device
+direct-http	GET /api/guest/access-links	api/guest_handlers	credential
+direct-http	GET /api/guest/access-links/peers	api/guest_handlers	credential
+direct-http	GET /api/guest/access-links/validate	api/guest_handlers	credential
+direct-http	GET /api/health	api/server	public
+direct-http	GET /api/health/detail	api/server	platform
+direct-http	GET /api/help/requests	api/help_handlers	tenant-resource
+direct-http	GET /api/help/requests/{id}	api/help_handlers	tenant-resource
+direct-http	GET /api/keys	api/auth_handlers	credential
+direct-http	GET /api/login-options	api/client_api_handlers	identity
+direct-http	GET /api/mesh/download.msh	api/mesh_handlers	tenant-resource
+direct-http	GET /api/mesh/groups	api/mesh_handlers	tenant-resource
+direct-http	GET /api/mesh/recordings	api/mesh_handlers	history
+direct-http	GET /api/mesh/recordings/{id}	api/mesh_handlers	history
+direct-http	GET /api/mesh/server-id	api/mesh_handlers	tenant-resource
+direct-http	GET /api/mesh/share/validate	api/mesh_handlers	tenant-resource
+direct-http	GET /api/mesh/status	api/mesh_handlers	tenant-resource
+direct-http	GET /api/nd/mgmt/connected	api/nd_mgmt_handlers	device
+direct-http	GET /api/nd/mgmt/{device_id}/status	api/nd_mgmt_handlers	device
+direct-http	GET /api/oidc/auth-query	api/client_oidc_handlers	identity
+direct-http	GET /api/oidc/callback	api/oidc_handlers	identity
+direct-http	GET /api/onboard/codes	api/onboard_codes	credential
+direct-http	GET /api/onboard/codes/{id}	api/onboard_codes	credential
+direct-http	GET /api/onboard/devices/{id}/key-request	api/onboard_codes	credential
+direct-http	GET /api/onboard/feedback	api/onboard_feedback	credential
+direct-http	GET /api/onboard/feedback/{id}	api/onboard_feedback	credential
+direct-http	GET /api/onboard/sessions	api/onboard_sessions	credential
+direct-http	GET /api/org	api/org_handlers	organization
+direct-http	GET /api/org/default/resource-policy	api/resource_control	organization
+direct-http	GET /api/org/default/resource-policy/compliance	api/resource_control	organization
+direct-http	GET /api/org/{id}	api/org_handlers	organization
+direct-http	GET /api/org/{id}/address-book	api/org_handlers	organization
+direct-http	GET /api/org/{id}/available-users	api/org_handlers	organization
+direct-http	GET /api/org/{id}/devices	api/org_handlers	organization
+direct-http	GET /api/org/{id}/invitations	api/org_handlers	credential
+direct-http	GET /api/org/{id}/peer-credentials	api/org_peer_vault	organization
+direct-http	GET /api/org/{id}/policy	api/org_handlers	organization
+direct-http	GET /api/org/{id}/policy/audit	api/org_handlers	history
+direct-http	GET /api/org/{id}/policy/effective/{deviceId}	api/org_handlers	organization
+direct-http	GET /api/org/{id}/settings	api/org_handlers	organization
+direct-http	GET /api/org/{id}/users	api/org_handlers	organization
+direct-http	GET /api/pairing/codes	api/pairing_handlers	credential
+direct-http	GET /api/panel/catalog	api/panel_catalog	tenant-resource
+direct-http	GET /api/panel/device-groups	api/panel_groups_handlers	tenant-resource
+direct-http	GET /api/panel/device-groups/{guid}/acl	api/panel_groups_handlers	tenant-resource
+direct-http	GET /api/panel/device-groups/{guid}/peers	api/panel_groups_handlers	tenant-resource
+direct-http	GET /api/panel/folders	api/panel_groups_handlers	tenant-resource
+direct-http	GET /api/panel/users/{id}/grants	api/panel_groups_handlers	tenant-resource
+direct-http	GET /api/peer-key/{id}	api/client_audit_handlers	tenant-resource
+direct-http	GET /api/peers	api/server	device
+direct-http	GET /api/peers/list	api/client_api_handlers	device
+direct-http	GET /api/peers/online	api/server	device
+direct-http	GET /api/peers/status/summary	api/server	device
+direct-http	GET /api/peers/{id}	api/server	device
+direct-http	GET /api/peers/{id}/access-policy	api/server	device
+direct-http	GET /api/peers/{id}/availability	api/server	device
+direct-http	GET /api/peers/{id}/connect-password	api/org_peer_vault	device
+direct-http	GET /api/peers/{id}/connection-mode	api/connection_mode_handlers	device
+direct-http	GET /api/peers/{id}/connection-sessions	api/server	device
+direct-http	GET /api/peers/{id}/device-password	api/device_passwords	device
+direct-http	GET /api/peers/{id}/linked	api/server	device
+direct-http	GET /api/peers/{id}/metrics	api/server	device
+direct-http	GET /api/peers/{id}/policy	api/org_handlers	device
+direct-http	GET /api/peers/{id}/reach	api/reach	device
+direct-http	GET /api/peers/{id}/shell	api/shell	device
+direct-http	GET /api/peers/{id}/signin	api/device_signin	device
+direct-http	GET /api/peers/{id}/status	api/server	device
+direct-http	GET /api/peers/{id}/telemetry	api/telemetry_handlers	device
+direct-http	GET /api/remote-targets	api/remote_target_handlers	tenant-resource
+direct-http	GET /api/remote-targets/readiness	api/remote_target_handlers	tenant-resource
+direct-http	GET /api/remote-targets/{id}	api/remote_target_handlers	tenant-resource
+direct-http	GET /api/remote-targets/{id}/credentials	api/remote_target_handlers	tenant-resource
+direct-http	GET /api/remote-targets/{id}/tunnel	api/remote_target_gateway	transport
+direct-http	GET /api/role-permissions	api/role_handlers	identity
+direct-http	GET /api/roles	api/role_handlers	identity
+direct-http	GET /api/roles/{role}/permissions	api/role_handlers	identity
+direct-http	GET /api/server-key	api/client_audit_handlers	public
+direct-http	GET /api/server-key-check	api/server_key_check	platform
+direct-http	GET /api/server-key/fingerprint	api/client_audit_handlers	public
+direct-http	GET /api/server/pubkey	api/server	public
+direct-http	GET /api/server/stats	api/server	platform
+direct-http	GET /api/session/recordings	api/mesh_handlers	history
+direct-http	GET /api/software	api/client_compat_handlers	public
+direct-http	GET /api/software/client-download-link	api/client_compat_handlers	public
+direct-http	GET /api/strategies	api/client_group_handlers	tenant-resource
+direct-http	GET /api/strategies/{guid}	api/strategy_assign_handlers	tenant-resource
+direct-http	GET /api/tags/{tag}/peers	api/server	tenant-resource
+direct-http	GET /api/telemetry/key	api/telemetry_crypto	public
+direct-http	GET /api/timesync/config	api/timesync_handlers	tenant-resource
+direct-http	GET /api/timesync/status	api/timesync_handlers	tenant-resource
+direct-http	GET /api/tokens	api/token_handlers	credential
+direct-http	GET /api/tokens/{id}	api/token_handlers	credential
+direct-http	GET /api/user-groups	api/client_group_handlers	tenant-resource
+direct-http	GET /api/user/group	api/client_compat_handlers	identity
+direct-http	GET /api/users	api/auth_handlers	identity
+direct-http	GET /api/users/{id}/organizations	api/org_handlers	identity
+direct-http	GET /api/ws/events	api/server	tenant-resource
+direct-http	GET /metrics	api/server	platform
+direct-http	GET /ws/nd-mgmt/{device_id}	api/nd_mgmt_handlers	transport
+direct-http	PATCH /api/peers/{id}	api/server	device
+direct-http	PATCH /api/peers/{id}/signin	api/device_signin	device
+direct-http	PATCH /api/remote-targets/{id}	api/remote_target_handlers	tenant-resource
+direct-http	POST /api/ab	api/client_api_handlers	tenant-resource
+direct-http	POST /api/ab/peer/add/{guid}	api/client_shared_ab	tenant-resource
+direct-http	POST /api/ab/peers	api/client_shared_ab	tenant-resource
+direct-http	POST /api/ab/personal	api/client_api_handlers	tenant-resource
+direct-http	POST /api/ab/settings	api/client_shared_ab	tenant-resource
+direct-http	POST /api/ab/shared/profiles	api/client_shared_ab	tenant-resource
+direct-http	POST /api/ab/tag/add/{guid}	api/client_shared_ab	tenant-resource
+direct-http	POST /api/ab/tags/{guid}	api/client_shared_ab	tenant-resource
+direct-http	POST /api/audit/alarm	api/client_audit_handlers	history
+direct-http	POST /api/audit/conn	api/client_audit_handlers	history
+direct-http	POST /api/audit/file	api/client_audit_handlers	history
+direct-http	POST /api/auth/ldap/test	api/ldap_handlers	identity
+direct-http	POST /api/auth/ldap/verify	api/ldap_handlers	identity
+direct-http	POST /api/auth/login	api/auth_handlers	identity
+direct-http	POST /api/auth/login/2fa	api/auth_handlers	identity
+direct-http	POST /api/auth/oidc/exchange	api/oidc_handlers	identity
+direct-http	POST /api/auth/oidc/test	api/oidc_handlers	identity
+direct-http	POST /api/billing/activity	api/billing_handlers	tenant-resource
+direct-http	POST /api/billing/contracts	api/billing_handlers	tenant-resource
+direct-http	POST /api/billing/packages	api/billing_handlers	tenant-resource
+direct-http	POST /api/billing/sessions/{id}/report	api/billing_handlers	history
+direct-http	POST /api/blocklist	api/server	platform
+direct-http	POST /api/branding	api/branding_handlers	tenant-resource
+direct-http	POST /api/cdap/delegate	api/cdap_handlers	tenant-resource
+direct-http	POST /api/cdap/devices/{id}/command	api/cdap_handlers	tenant-resource
+direct-http	POST /api/chat/groups	api/chat_handlers	tenant-resource
+direct-http	POST /api/chat/messages	api/chat_handlers	tenant-resource
+direct-http	POST /api/chat/read	api/chat_handlers	tenant-resource
+direct-http	POST /api/console-device-login/{id}/approve	api/console_device_login	tenant-resource
+direct-http	POST /api/console-device-login/{id}/deny	api/console_device_login	tenant-resource
+direct-http	POST /api/currentUser	api/client_api_handlers	identity
+direct-http	POST /api/device-group	api/client_group_handlers	device
+direct-http	POST /api/device-password/answer	api/device_passwords	device
+direct-http	POST /api/device-passwords/bulk	api/device_passwords	device
+direct-http	POST /api/devices/deploy	api/device_deploy	device
+direct-http	POST /api/devices/register	api/branding_handlers	device
+direct-http	POST /api/devices/self/access-policy	api/branding_handlers	device
+direct-http	POST /api/devices/self/help-request	api/help_handlers	device
+direct-http	POST /api/devices/self/totp	api/device_totp_handlers	device
+direct-http	POST /api/devices/{guid}/assign	api/strategy_assign_handlers	device
+direct-http	POST /api/devices/{id}/resources/report	api/resource_control	device
+direct-http	POST /api/devices/{id}/resources/{kind}	api/resource_control	device
+direct-http	POST /api/enrollment/approve/{id}	api/branding_handlers	credential
+direct-http	POST /api/enrollment/clear-rejection/{id}	api/branding_handlers	credential
+direct-http	POST /api/enrollment/reject/{id}	api/branding_handlers	credential
+direct-http	POST /api/fleet/compliance/{deviceId}/remediate	api/fleet_handlers	tenant-resource
+direct-http	POST /api/fleet/compliance/{deviceId}/scan	api/fleet_handlers	tenant-resource
+direct-http	POST /api/fleet/resources/{orgId}	api/fleet_handlers	tenant-resource
+direct-http	POST /api/fleet/software	api/fleet_handlers	tenant-resource
+direct-http	POST /api/fleet/targets/resolve	api/fleet_handlers	tenant-resource
+direct-http	POST /api/fleet/task-result	api/fleet_handlers	tenant-resource
+direct-http	POST /api/fleet/tasks	api/fleet_handlers	tenant-resource
+direct-http	POST /api/fleet/tasks/{taskId}/cancel	api/fleet_handlers	tenant-resource
+direct-http	POST /api/fleet/tasks/{taskId}/retry	api/fleet_handlers	tenant-resource
+direct-http	POST /api/fleet/tasks/{taskId}/run	api/fleet_handlers	tenant-resource
+direct-http	POST /api/fleet/workflows	api/fleet_handlers	tenant-resource
+direct-http	POST /api/fleet/workflows/{workflowId}/execute	api/fleet_handlers	tenant-resource
+direct-http	POST /api/group/get	api/client_api_handlers	device
+direct-http	POST /api/guest/access-links	api/guest_handlers	credential
+direct-http	POST /api/guest/access-links/consume	api/guest_handlers	credential
+direct-http	POST /api/guest/access-links/events	api/guest_handlers	credential
+direct-http	POST /api/heartbeat	api/client_api_handlers	device
+direct-http	POST /api/help/requests	api/help_handlers	tenant-resource
+direct-http	POST /api/help/requests/{id}/acknowledge	api/help_handlers	tenant-resource
+direct-http	POST /api/help/requests/{id}/resolve	api/help_handlers	tenant-resource
+direct-http	POST /api/keys	api/auth_handlers	credential
+direct-http	POST /api/login	api/client_api_handlers	identity
+direct-http	POST /api/logout	api/client_api_handlers	identity
+direct-http	POST /api/mesh/devices/{id}/desktop	api/mesh_handlers	device
+direct-http	POST /api/mesh/devices/{id}/exec	api/mesh_handlers	device
+direct-http	POST /api/mesh/devices/{id}/files	api/mesh_handlers	device
+direct-http	POST /api/mesh/devices/{id}/group	api/mesh_handlers	device
+direct-http	POST /api/mesh/devices/{id}/power	api/mesh_handlers	device
+direct-http	POST /api/mesh/devices/{id}/share	api/mesh_handlers	device
+direct-http	POST /api/mesh/devices/{id}/tcp	api/mesh_handlers	device
+direct-http	POST /api/mesh/devices/{id}/terminal	api/mesh_handlers	transport
+direct-http	POST /api/mesh/devices/{id}/udp	api/mesh_handlers	device
+direct-http	POST /api/mesh/groups	api/mesh_handlers	tenant-resource
+direct-http	POST /api/nd/mgmt/{device_id}/send	api/nd_mgmt_handlers	device
+direct-http	POST /api/oidc/auth	api/client_oidc_handlers	identity
+direct-http	POST /api/onboard/admissions	api/onboard_codes	credential
+direct-http	POST /api/onboard/codes	api/onboard_codes	credential
+direct-http	POST /api/onboard/codes/lookup	api/onboard_codes	credential
+direct-http	POST /api/onboard/codes/prune	api/onboard_codes	credential
+direct-http	POST /api/onboard/codes/redeem	api/onboard_codes	credential
+direct-http	POST /api/onboard/devices	api/onboard_codes	credential
+direct-http	POST /api/onboard/devices/{id}/key-request/approve	api/onboard_codes	credential
+direct-http	POST /api/org	api/org_handlers	platform
+direct-http	POST /api/org-invitations/lookup	api/org_invitations	organization
+direct-http	POST /api/org-invitations/redeem	api/org_invitations	organization
+direct-http	POST /api/org/login	api/org_handlers	organization
+direct-http	POST /api/org/{id}/devices	api/org_handlers	organization
+direct-http	POST /api/org/{id}/invite	api/org_handlers	organization
+direct-http	POST /api/org/{id}/members	api/org_handlers	organization
+direct-http	POST /api/org/{id}/users	api/org_handlers	organization
+direct-http	POST /api/pairing/codes	api/pairing_handlers	credential
+direct-http	POST /api/pairing/config	api/pairing_handlers	credential
+direct-http	POST /api/pairing/redeem	api/pairing_handlers	credential
+direct-http	POST /api/panel/device-groups	api/panel_groups_handlers	tenant-resource
+direct-http	POST /api/panel/folders	api/panel_groups_handlers	tenant-resource
+direct-http	POST /api/peers/list	api/client_api_handlers	device
+direct-http	POST /api/peers/{id}/ban	api/server	device
+direct-http	POST /api/peers/{id}/change-id	api/server	device
+direct-http	POST /api/peers/{id}/connect-password/answer	api/connect_password_answer	device
+direct-http	POST /api/peers/{id}/connection-mode	api/connection_mode_handlers	device
+direct-http	POST /api/peers/{id}/device-password/answer	api/device_passwords	device
+direct-http	POST /api/peers/{id}/device-password/reveal	api/device_passwords	device
+direct-http	POST /api/peers/{id}/exec	api/mesh_handlers	device
+direct-http	POST /api/peers/{id}/restore	api/server	device
+direct-http	POST /api/peers/{id}/session-grant	api/session_grant_handlers	transport
+direct-http	POST /api/peers/{id}/signin/use	api/device_signin	device
+direct-http	POST /api/peers/{id}/telemetry/command	api/telemetry_handlers	device
+direct-http	POST /api/peers/{id}/telemetry/refresh	api/telemetry_handlers	device
+direct-http	POST /api/peers/{id}/unban	api/server	device
+direct-http	POST /api/peers/{id}/unblock	api/reach	device
+direct-http	POST /api/peers/{id}/wol	api/server	device
+direct-http	POST /api/remote-targets	api/remote_target_handlers	tenant-resource
+direct-http	POST /api/remote-targets/test	api/remote_target_handlers	tenant-resource
+direct-http	POST /api/remote-targets/{id}/certificate/accept	api/remote_target_handlers	tenant-resource
+direct-http	POST /api/role-permissions	api/role_handlers	identity
+direct-http	POST /api/shell/session	api/support_caller	tenant-resource
+direct-http	POST /api/strategies	api/client_group_handlers	tenant-resource
+direct-http	POST /api/strategies/assign	api/strategy_assign_handlers	tenant-resource
+direct-http	POST /api/support/caller	api/support_caller	tenant-resource
+direct-http	POST /api/sysinfo	api/client_api_handlers	device
+direct-http	POST /api/sysinfo_ver	api/client_api_handlers	device
+direct-http	POST /api/timesync/check	api/timesync_handlers	tenant-resource
+direct-http	POST /api/tokens	api/token_handlers	credential
+direct-http	POST /api/tokens/generate-bulk	api/token_handlers	credential
+direct-http	POST /api/tokens/{id}/bind	api/token_handlers	credential
+direct-http	POST /api/unattended/caller	api/support_caller	tenant-resource
+direct-http	POST /api/user-groups	api/client_group_handlers	tenant-resource
+direct-http	POST /api/users	api/auth_handlers	identity
+direct-http	POST /api/users/{id}/organizations	api/org_handlers	identity
+direct-http	POST /api/users/{id}/totp/confirm	api/auth_handlers	identity
+direct-http	POST /api/users/{id}/totp/setup	api/auth_handlers	identity
+direct-http	PUT /api/ab/peer/update/{guid}	api/client_shared_ab	tenant-resource
+direct-http	PUT /api/ab/tag/rename/{guid}	api/client_shared_ab	tenant-resource
+direct-http	PUT /api/ab/tag/update/{guid}	api/client_shared_ab	tenant-resource
+direct-http	PUT /api/auth/ldap/config	api/ldap_handlers	identity
+direct-http	PUT /api/auth/oidc/config	api/oidc_handlers	identity
+direct-http	PUT /api/billing/contracts/{id}	api/billing_handlers	tenant-resource
+direct-http	PUT /api/billing/packages/{id}	api/billing_handlers	tenant-resource
+direct-http	PUT /api/billing/rules	api/billing_handlers	tenant-resource
+direct-http	PUT /api/chat/groups/	api/chat_handlers	tenant-resource
+direct-http	PUT /api/config/{key}	api/server	tenant-resource
+direct-http	PUT /api/connection/config	api/connection_config_handlers	tenant-resource
+direct-http	PUT /api/device-password-policies	api/device_passwords	device
+direct-http	PUT /api/enrollment/mode	api/token_handlers	credential
+direct-http	PUT /api/fleet/resources/{orgId}/{resourceId}	api/fleet_handlers	tenant-resource
+direct-http	PUT /api/fleet/tasks/{taskId}	api/fleet_handlers	tenant-resource
+direct-http	PUT /api/fleet/workflows/{workflowId}	api/fleet_handlers	tenant-resource
+direct-http	PUT /api/onboard/feedback/{id}	api/onboard_feedback	credential
+direct-http	PUT /api/onboard/sessions/{id}	api/onboard_sessions	credential
+direct-http	PUT /api/org/default/resource-policy	api/resource_control	organization
+direct-http	PUT /api/org/{id}	api/org_handlers	organization
+direct-http	PUT /api/org/{id}/address-book	api/org_handlers	organization
+direct-http	PUT /api/org/{id}/peer-credentials/{peerId}	api/org_peer_vault	organization
+direct-http	PUT /api/org/{id}/policy/{category}	api/org_handlers	organization
+direct-http	PUT /api/org/{id}/settings	api/org_handlers	organization
+direct-http	PUT /api/org/{id}/users/{uid}	api/org_handlers	organization
+direct-http	PUT /api/panel/device-groups/{guid}/acl	api/panel_groups_handlers	tenant-resource
+direct-http	PUT /api/panel/device-groups/{guid}/peers	api/panel_groups_handlers	tenant-resource
+direct-http	PUT /api/panel/devices/{id}/device-group	api/panel_groups_handlers	tenant-resource
+direct-http	PUT /api/panel/devices/{id}/folder	api/panel_groups_handlers	tenant-resource
+direct-http	PUT /api/panel/folders/{id}	api/panel_groups_handlers	tenant-resource
+direct-http	PUT /api/panel/users/{id}/grants	api/panel_groups_handlers	tenant-resource
+direct-http	PUT /api/peers/{id}/access-policy	api/server	device
+direct-http	PUT /api/peers/{id}/device-password	api/device_passwords	device
+direct-http	PUT /api/peers/{id}/shell	api/shell	device
+direct-http	PUT /api/peers/{id}/signin	api/device_signin	device
+direct-http	PUT /api/peers/{id}/tags	api/server	device
+direct-http	PUT /api/remote-targets/{id}/credentials	api/remote_target_handlers	tenant-resource
+direct-http	PUT /api/server-key-check	api/server_key_check	platform
+direct-http	PUT /api/strategies/{guid}/status	api/strategy_assign_handlers	tenant-resource
+direct-http	PUT /api/timesync/config	api/timesync_handlers	tenant-resource
+direct-http	PUT /api/tokens/{id}	api/token_handlers	credential
+direct-http	PUT /api/users/{id}	api/auth_handlers	identity
+event	blocklist_add	events/bus	platform
+event	blocklist_remove	events/bus	platform
+event	connection_ended	events/bus	history
+event	connection_started	events/bus	history
+event	device_approved	events/bus	tenant-resource
+event	device_credentials_ended	events/bus	tenant-resource
+event	enrollment_pending	events/bus	tenant-resource
+event	help_request	events/bus	tenant-resource
+event	peer_banned	events/bus	device
+event	peer_critical	events/bus	device
+event	peer_degraded	events/bus	device
+event	peer_deleted	events/bus	device
+event	peer_id_changed	events/bus	device
+event	peer_offline	events/bus	device
+event	peer_online	events/bus	device
+event	peer_restored	events/bus	device
+event	peer_revoked	events/bus	device
+event	peer_unbanned	events/bus	device
+event	server_stats	events/bus	platform
+event	settings_changed	events/bus	platform
+event	workflow_alert	events/bus	tenant-resource
+event	workflow_message	events/bus	tenant-resource
+http	/client-api/{rest...}	console/clientapipath	legacy
+http	GET /__nd/routing	console/routing	platform
+http	GET /metrics on console listener	console/metrics	platform
+http	Web app page routes and static assets	console/webui	public
+job	API token ends	console/server	tenant-job
+job	LAN discovery	console/server	platform-job
+job	account life cycle	console/routes/users/routes	platform-job
+job	alert engine	console/server	tenant-job
+job	alert sweep	console/server	tenant-job
+job	audit chain	console/server	platform-job
+job	audit forwarding	console/server	tenant-job
+job	chat device credentials	console/server	tenant-job
+job	chat device recheck	console/server	tenant-job
+job	chat events	console/server	tenant-job
+job	chat wait mail	console/server	tenant-job
+job	client build worker	console/routes/generator/routes	tenant-job
+job	companion release import	console/server	platform-job
+job	companion versions	console/server	tenant-job
+job	date field alerts	console/server	tenant-job
+job	device status push	console/server	tenant-job
+job	file transfer cleanup	console/server	tenant-job
+job	help request mail	console/server	tenant-job
+job	integration housekeeping	console/server	tenant-job
+job	integrations	console/server	tenant-job
+job	integrations bridge	console/server	tenant-job
+job	mDNS announcement	console/server	platform-job
+job	mail intake	console/server	tenant-job
+job	maintenance windows	console/server	tenant-job
+job	nd-relay session cleanup	console/server	tenant-job
+job	network monitor	console/routes/network/routes	tenant-job
+job	network monitor state	console/routes/network/routes	tenant-job
+job	onboard sweep	console/routes/onboard/routes	tenant-job
+job	online status sync	console/server	tenant-job
+job	password sign-in notice	console/routes/settings/routes	platform-job
+job	recordings sweep	console/routes/recordings/routes	tenant-job
+job	report schedules	console/routes/reports/routes	tenant-job
+job	scheduled backups	console/routes/settingsbackup/routes	platform-job
+job	security alerts	console/server	tenant-job
+job	server attestation runs	console/routes/serverattestation/routes	platform-job
+job	session cleanup	console/server	platform-job
+job	sign-in housekeeping	console/routes/auth/routes	platform-job
+listener-http	api/metrics_listener.go: /	api/metrics_listener	public
+listener-http	api/metrics_listener.go: GET /metrics	api/metrics_listener	platform
+listener-http	cdap/gateway.go: /cdap	cdap/gateway	transport
+listener-http	cdap/gateway.go: /cdap/health	cdap/gateway	public
+listener-http	cluster/mesh.go: GET /v1/stream/{name}	cluster/mesh	cluster
+listener-http	cluster/mesh.go: POST /v1/call/{name}	cluster/mesh	cluster
+listener-http	console/companionupdates/files.go: GET /api/companion-update/embedded/{bundle}/{name}	console/companionupdates/files	credential
+listener-http	console/companionupdates/files.go: GET /api/companion-update/generic/{tag}/{name}	console/companionupdates/files	public
+listener-http	meshcentral/gateway.go: /agent.ashx	meshcentral/gateway	transport
+listener-http	meshcentral/gateway.go: /control.ashx	meshcentral/gateway	transport
+listener-http	meshcentral/gateway.go: /meshcore.js	meshcentral/gateway	credential
+listener-http	meshcentral/gateway.go: /meshrelay.ashx	meshcentral/gateway	transport
+listener-http	meshcentral/gateway.go: /neocore.js	meshcentral/gateway	credential
+listener-http	metrics_start.go: GET /metrics	metrics_start	platform
+listener-http	relay/ws.go: /	relay/ws	transport
+listener-http	signal/forward.go: /	signal/forward	transport
+listener-http	signal/ws.go: /	signal/ws	transport
+native	CDAP agent WebSocket	cdap/gateway	transport
+native	Cluster authenticated call and stream	cluster/mesh	cluster
+native	Cluster signal WebSocket forwarder	signal/forward	transport
+native	Health and metrics listener	api/metrics_listener	platform
+native	Local administration	admin/server	platform
+native	MeshCentral agent tunnel and relay	meshcentral/gateway	transport
+native	NeoDesk LAN discovery UDP	console/discovery	public
+native	NeoDesk site relay control TLS	relaynode/hub	transport
+native	NeoDesk site relay data legs	relaynode/agent	transport
+native	Remote-target gateway RDP and VNC	api/remote_target_gateway	transport
+native	RustDesk NAT test TCP	signal/server	public
+native	RustDesk direct P2P	signal/handler	transport
+native	RustDesk relay TCP	relay/server	transport
+native	RustDesk rendezvous TCP	signal/server	transport
+native	RustDesk rendezvous UDP	signal/server	transport
+storage	Avatars and imported profile media	console/avatars	tenant-file
+storage	Branding uploads and custom fonts	console/branding	tenant-file
+storage	Chat attachments and shared file links	console/routes/chat/files	tenant-file
+storage	Companion releases, metadata and embedded variants	console/companionreleases	tenant-file
+storage	Console cookie keys and SAML service provider keys	console/session	platform-file
+storage	Desktop and RustDesk published release cache	console/clientrelease	public
+storage	File transfer staging	console/filetransfer	tenant-file
+storage	Generated client installers and codegen staging	console/generator	tenant-file
+storage	Installer and updater rollback backups	console/updater/backups	platform-file
+storage	Off-site encrypted repository and recovery staging	offsite_repo	platform-file
+storage	Recording S3 object prefixes and media pieces	console/recordings/s3	recording-file
+storage	Recording encryption key	console/recordings/crypto	platform-file
+storage	Recording folder and media pieces	console/recordings/storage	recording-file
+storage	Scheduled backup local and remote destinations	console/scheduledbackup	platform-file
+storage	Scheduled report and export staging	console/reportschedule	tenant-file
+storage	Server deployment, environment and update staging	console/updater	platform-file
+storage	Server log files	logging	platform-file
+storage	Server signing keys, device vault and TLS material	serverkey	platform-file
+storage	Ticket attachments and inbound email attachments	console/routes/tickets/attachments	tenant-file
+storage	Web UI and translation assets	console/webui	public
+storage	Whole-install backups and restore staging	console/backup	platform-file
+table	access_policies	db/sqlite	tenant-resource
+table	access_tokens	console/store	credential
+table	account_lifecycle	console/lifecycle/lifecycle	identity
+table	account_lockouts	console/store	identity
+table	account_profile	console/people/timezone	identity
+table	account_security	console/authn/accountpolicy	identity
+table	activity_sessions	console/store	history
+table	activity_summaries	console/store	history
+table	address_books	console/store	tenant-resource
+table	admin_tokens	console/admintoken/admintoken	credential
+table	agent_bundle_builds	console/store	tenant-file
+table	agent_bundles	console/store	tenant-resource
+table	agent_templates	console/store	tenant-resource
+table	alert_history	console/store	tenant-resource
+table	alert_rule_fields	console/store	tenant-resource
+table	alert_rules	console/store	tenant-resource
+table	api_keys	db/sqlite	credential
+table	audit_alarms	console/store	history
+table	audit_chain	console/auditlog/chain	history
+table	audit_connections	console/store	history
+table	audit_files	console/store	history
+table	audit_log	console/store	history
+table	billing_contracts	db/billing_minor_units	tenant-resource
+table	billing_packages	db/billing_minor_units	tenant-resource
+table	billing_period_totals	db/billing_minor_units	history
+table	billing_session_ledger	db/sqlite	history
+table	billing_sessions	db/billing_minor_units	history
+table	billing_work_reports	db/sqlite	history
+table	blocklist_entries	db/blocklist	platform
+table	branding_config	console/store	platform
+table	branding_profiles	console/store	tenant-resource
+table	channel_rule_targets	console/integrations/channels/recipients	tenant-resource
+table	chat_canned	console/chatstore/schema	tenant-resource
+table	chat_conversations	console/chatstore/schema	tenant-resource
+table	chat_groups	db/sqlite	tenant-resource
+table	chat_members	console/chatstore/schema	tenant-resource
+table	chat_message_edits	console/chatstore/schema	tenant-resource
+table	chat_messages	console/chatstore/schema	tenant-resource
+table	chat_reactions	console/chatstore/schema	tenant-resource
+table	chat_reads	console/chatstore/schema	tenant-resource
+table	chat_settings	console/chatstore/schema	tenant-resource
+table	chat_team_groups	console/chatstore/schema	tenant-resource
+table	client_feature_policies	console/store	tenant-resource
+table	client_sessions	db/client_sessions_postgres	identity
+table	companion_update_devices	console/store	device
+table	custom_roles	db/sqlite	identity
+table	device_connection_mode_commands	db/sqlite	device
+table	device_connection_policies	db/sqlite	device
+table	device_field_alerts	console/store	device
+table	device_field_defs	console/store	device
+table	device_field_presets	console/store	device
+table	device_field_values	console/store	device
+table	device_folder_assignments	console/store	device
+table	device_group_members	console/store	device
+table	device_group_user_access	console/store	device
+table	device_group_user_group_access	console/store	device
+table	device_groups	console/store	device
+table	device_inventory	console/store	device
+table	device_password_policies	db/device_passwords	device
+table	device_passwords	db/device_passwords	device
+table	device_sealed_signin	db/sqlite	device
+table	device_signin	db/sqlite	device
+table	device_telemetry	console/store	device
+table	device_telemetry_commands	db/sqlite	device
+table	device_telemetry_snapshots	db/sqlite	device
+table	device_tokens	db/sqlite	device
+table	dlp_events	console/store	history
+table	dlp_policies	console/store	tenant-resource
+table	email_changes	console/lifecycle/lifecycle	identity
+table	email_notification_log	console/store	tenant-resource
+table	fleet_compliance	db/fleet	tenant-resource
+table	fleet_device_resources	db/fleet	tenant-resource
+table	fleet_resources	db/fleet	tenant-resource
+table	fleet_task_runs	db/fleet	tenant-job
+table	fleet_tasks	db/fleet	tenant-resource
+table	fleet_workflow_runs	db/fleet	tenant-job
+table	fleet_workflows	db/fleet	tenant-resource
+table	folders	console/store	tenant-resource
+table	headless_devices	db/sqlite	device
+table	help_requests	db/sqlite	tenant-resource
+table	id_change_history	db/sqlite	history
+table	integration_cursors	console/integrations/store	tenant-job
+table	integration_deliveries	console/integrations/store	tenant-job
+table	integration_events	console/integrations/store	tenant-resource
+table	integration_targets	console/integrations/store	tenant-resource
+table	known_browsers	console/authn/accountpolicy	identity
+table	login_attempts	console/store	identity
+table	mailintake_mailboxes	console/mailintake/store	tenant-resource
+table	mailintake_messages	console/mailintake/store	tenant-resource
+table	mailintake_tickets	console/mailintake/store	tenant-resource
+table	maintenance_alert_marks	console/store	tenant-resource
+table	maintenance_occurrences	console/store	tenant-resource
+table	maintenance_quiet_hours	console/store	tenant-resource
+table	maintenance_snoozes	console/store	tenant-resource
+table	maintenance_windows	console/store	tenant-resource
+table	neodesk_migrations	console/authimport/merge	platform
+table	network_checks	console/store	tenant-resource
+table	network_targets	console/store	tenant-resource
+table	notification_reads	console/store	tenant-resource
+table	org_address_books	db/sqlite	organization
+table	org_devices	db/sqlite	organization
+table	org_invitations	db/sqlite	organization
+table	org_peer_credentials	db/sqlite	organization
+table	org_settings	db/sqlite	organization
+table	org_users	db/sqlite	organization
+table	organizations	db/sqlite	organization
+table	panel_access_policies	console/store	identity
+table	panel_sessions	console/session/store	identity
+table	passkey_credentials	console/passkeys/passkeys	identity
+table	passkey_user_handles	console/passkeys/passkeys	identity
+table	password_links	console/passwordlinks/links	credential
+table	peer	console/store	device
+table	peer_availability_events	db/sqlite	history
+table	peer_connection_sessions	db/sqlite	history
+table	peer_metrics	console/store	device
+table	peer_sysinfo	console/store	device
+table	peers	db/sqlite	device
+table	pending_registrations	console/store	device
+table	recording_pieces	console/recordings/schema	recording-file
+table	recording_recordings	console/recordings/schema	history
+table	recording_rules	console/recordings/schema	tenant-resource
+table	relay_nodes	db/sites	tenant-resource
+table	relay_sessions	console/store	history
+table	remote_commands	console/store	tenant-job
+table	remote_targets	db/sqlite	tenant-resource
+table	resource_policies	db/sqlite	tenant-resource
+table	role_permissions	db/sqlite	identity
+table	saved_reports	console/store	tenant-resource
+table	scim_groups	console/scim/scim	identity
+table	scim_users	console/scim/scim	identity
+table	security_alert_items	console/securityalerts/securityalerts	tenant-resource
+table	server_config	console/allowfrom/allowfrom	platform
+table	server_events	db/server_events	history
+table	server_instances	db/server_instances	platform
+table	settings	console/store	platform
+table	shared_address_book_members	db/shared_address_books	tenant-resource
+table	shared_address_books	db/shared_address_books	tenant-resource
+table	site_enrollment_tokens	db/sites	credential
+table	site_networks	db/sites	tenant-resource
+table	site_pins	db/sites	tenant-resource
+table	site_reachability	db/sites	tenant-resource
+table	sites	db/sites	tenant-resource
+table	strategies	console/store	tenant-resource
+table	strategy_assignments	console/store	device
+table	studio_flows	console/store	tenant-resource
+table	tenant_devices	console/store	legacy
+table	tenant_users	console/store	legacy
+table	tenants	console/store	legacy
+table	ticket_attachments	console/store	tenant-file
+table	ticket_comments	console/store	tenant-resource
+table	tickets	console/store	tenant-resource
+table	user_avatars	console/store	identity
+table	user_dashboards	console/store	identity
+table	user_group_members	console/store	identity
+table	user_groups	console/store	identity
+table	user_peer_grants	console/store	identity
+table	user_preferences	console/store	identity
+table	users	console/store	identity
+topic	CDAP device command replies and update status	cdap/handler	tenant-resource
+topic	Console device status, chat and audit broadcasts	console/statuspush	cluster
+topic	Valkey events	cluster/eventlink	cluster
+topic	Valkey relay:auth	relay/tickets_valkey	transport
+topic	Valkey settings	cluster/eventlink	cluster
+transport	HTTP-to-device cluster forwarding	api/device_forward	transport
+web-page	(console)	web-ui/src/routes	tenant-resource
+web-page	(console)/account	web-ui/src/routes	identity
+web-page	(console)/activity	web-ui/src/routes	tenant-resource
+web-page	(console)/address-books	web-ui/src/routes	tenant-resource
+web-page	(console)/attestation	web-ui/src/routes	tenant-resource
+web-page	(console)/authorize-device/[id]	web-ui/src/routes	tenant-resource
+web-page	(console)/automation	web-ui/src/routes	tenant-resource
+web-page	(console)/billing	web-ui/src/routes	tenant-resource
+web-page	(console)/cdap	web-ui/src/routes	tenant-resource
+web-page	(console)/cdap/devices	web-ui/src/routes	device
+web-page	(console)/cdap/devices/[id]	web-ui/src/routes	device
+web-page	(console)/chat	web-ui/src/routes	tenant-resource
+web-page	(console)/cross-platform	web-ui/src/routes	tenant-resource
+web-page	(console)/dataguard	web-ui/src/routes	tenant-resource
+web-page	(console)/devices	web-ui/src/routes	device
+web-page	(console)/devices/add	web-ui/src/routes	device
+web-page	(console)/fleet	web-ui/src/routes	tenant-resource
+web-page	(console)/help-requests	web-ui/src/routes	tenant-resource
+web-page	(console)/help-requests/feedback	web-ui/src/routes	tenant-resource
+web-page	(console)/inventory	web-ui/src/routes	tenant-resource
+web-page	(console)/kit	web-ui/src/routes	tenant-resource
+web-page	(console)/languages	web-ui/src/routes	tenant-resource
+web-page	(console)/network	web-ui/src/routes	tenant-resource
+web-page	(console)/organizations	web-ui/src/routes	organization
+web-page	(console)/organizations/[id]	web-ui/src/routes	organization
+web-page	(console)/permissions	web-ui/src/routes	tenant-resource
+web-page	(console)/policies/[[orgId]]	web-ui/src/routes	tenant-resource
+web-page	(console)/recordings	web-ui/src/routes	history
+web-page	(console)/registrations	web-ui/src/routes	tenant-resource
+web-page	(console)/remote/session/[deviceId]	web-ui/src/routes	transport
+web-page	(console)/remote/sessions	web-ui/src/routes	transport
+web-page	(console)/reports	web-ui/src/routes	tenant-resource
+web-page	(console)/resource-control	web-ui/src/routes	tenant-resource
+web-page	(console)/scaling	web-ui/src/routes	tenant-resource
+web-page	(console)/security-audit	web-ui/src/routes	tenant-resource
+web-page	(console)/security-checks	web-ui/src/routes	tenant-resource
+web-page	(console)/server-attestation	web-ui/src/routes	tenant-resource
+web-page	(console)/server-management	web-ui/src/routes	tenant-resource
+web-page	(console)/server/backups	web-ui/src/routes	platform
+web-page	(console)/server/config-files	web-ui/src/routes	platform
+web-page	(console)/server/updates	web-ui/src/routes	platform
+web-page	(console)/settings	web-ui/src/routes	tenant-resource
+web-page	(console)/sites	web-ui/src/routes	tenant-resource
+web-page	(console)/tickets	web-ui/src/routes	tenant-resource
+web-page	(console)/toolkit	web-ui/src/routes	tenant-resource
+web-page	(console)/users	web-ui/src/routes	identity
+web-page	(console)/users/[id]	web-ui/src/routes	identity
+web-page	(public)/confirm-email	web-ui/src/routes	identity
+web-page	(public)/d/[publicId]	web-ui/src/routes	credential
+web-page	(public)/error/[code]	web-ui/src/routes	public
+web-page	(public)/invite	web-ui/src/routes	credential
+web-page	(public)/join/[code]	web-ui/src/routes	credential
+web-page	(public)/login	web-ui/src/routes	identity
+web-page	(public)/portal	web-ui/src/routes	credential
+web-page	(public)/s/[code]	web-ui/src/routes	credential
+web-page	(public)/set-password	web-ui/src/routes	identity
+web-page	(remote)/remote	web-ui/src/routes	transport
+web-page	(remote)/remote/[deviceId]	web-ui/src/routes	transport
+web-page	(remote)/remote/guest	web-ui/src/routes	transport
+web-page	(remote)/remote/login	web-ui/src/routes	transport
+web-page	(studio)/cdap-studio	web-ui/src/routes	tenant-resource
+web-redirect	/ [query: { activateAgent: '1' }] -> /devices/add?tab=pairing&pair=1	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/agents -> /devices/add?tab=companion	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/api-tokens -> /account#api-tokens	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/client-branding -> /settings?tab=brand#client-app	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/commercialization -> /billing	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/devices/add [tab: 'agents'] -> /devices/add?tab=companion	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/devices/add [tab: 'receiver'] -> /devices/add?tab=silent-install	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/generator -> /devices/add?tab=companion	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/keys -> /devices/add?tab=manual	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/pairing -> /devices/add?tab=pairing	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/security-audit [tab: 'hardening'] -> /security-checks?tab=hardening	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/security-audit [tab: 'overview'] -> /security-checks?tab=checks	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/security-audit [tab: 'sessions'] -> /account#sessions	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/security-audit [tab: 'vulnerabilities'] -> /security-checks?tab=hardening	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/settings [hash: PASSWORD_IDS] -> /account#password	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/settings [hash: ['auth-panel-totp']] -> /account#two-factor	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/settings [hash: ['branding-rdclient']] -> /settings?tab=brand#branding-viewer	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/settings [hash: ['qs-receiver-section', 'qs-receiver-offer']] -> /settings?tab=quicksupport#qs-companion-section	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/settings [tab: 'advanced'] -> /server/config-files	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/settings [tab: 'backup'] -> /server/backups	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/settings [tab: 'updates'] -> /server/updates	web-ui/src/lib/redirects.ts	legacy
+web-redirect	/tokens -> /devices/add?tab=tokens	web-ui/src/lib/redirects.ts	legacy
+worker	Availability history cleanup	main	platform-job
+worker	Billing session reconciliation	billing	tenant-job
+worker	Connection session cleanup	main	platform-job
+worker	Fleet task and workflow queue	api/fleet_queue	tenant-job
+worker	Peer registry and connection housekeeping	signal/server	platform-job
+worker	Registry and Valkey replica heartbeats	cluster_start	platform-job
+worker	Restic off-site backups and verification	offsite_cmd	platform-job
+worker	Site relay audit buffer and reconnect	relaynode/hub	platform-job

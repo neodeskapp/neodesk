@@ -83,7 +83,7 @@ jobs:
           if has '^everything$' || has '^\.github/workflows/ci\.yml$'; then all=true; fi
           part() { if [ "$all" = true ] || has "$@"; then echo true; else echo false; fi; }
 
-          go=$(part '^(neodesk-server/|\.github/test-times\.json$)')
+          go=$(part '^(neodesk-server/|web-ui/src/routes/(.*/)?\+(page\.svelte|server\.(ts|js))$|web-ui/src/lib/redirects\.ts$|\.github/test-times\.json$)')
           # The web app's unit tests read the server's source too (the pages
           # its addresses lead to, its audit actions, its language files), so
           # a change to the server runs them
