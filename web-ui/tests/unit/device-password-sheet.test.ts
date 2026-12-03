@@ -78,6 +78,17 @@ describe('device password sheet', () => {
 		open();
 		expect(await screen.findByText('devices.device_password_client_stock')).toBeTruthy();
 		expect(screen.getByText('devices.device_password_state_none')).toBeTruthy();
+		// It can't take one, so the sheet doesn't offer Set or Generate (#615)
+		expect(screen.queryByRole('button', { name: 'devices.device_password_set' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'devices.device_password_generate' })).toBeNull();
+		expect(screen.queryByLabelText('devices.device_password_new')).toBeNull();
+	});
+
+	test('a client that needs an update still offers Set: it takes the password once updated', async () => {
+		api.status = status({ client: 'needs_update', set: false, op: '', state: '' });
+		open();
+		expect(await screen.findByText('devices.device_password_client_update')).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'devices.device_password_set' })).toBeTruthy();
 	});
 
 	test('no Show without the permission, and only a hint without a second factor', async () => {

@@ -2,7 +2,9 @@
   Device password of one computer, set from the console: its state (set,
   waiting for the computer, changed at the computer, refused), who set it
   and when, and what the computer's client can take. Set a typed password,
-  let the server generate one, remove it, and keep it with a policy. Show
+  let the server generate one, remove it, and keep it with a policy. A
+  stock RustDesk client can't take one, so Set and Generate stay away and
+  the server refuses them (stock_client). Show
   reveals it for a short time to an account with Show device passwords,
   after its password and the code of its second factor, or its passkey
   (the passkey's proof goes where the code would go, as in Sign in as);
@@ -66,6 +68,7 @@
 			control_character: t('devices.device_password_error_control'),
 			invalid_text: t('devices.device_password_error_control'),
 			vault_unavailable: t('devices.device_password_unavailable'),
+			stock_client: t('devices.device_password_client_stock'),
 			second_factor_required: t('devices.device_password_show_needs_2fa'),
 			password_required: t('devices.device_password_error_proof'),
 			code_required: t('devices.device_password_error_proof'),
@@ -227,7 +230,7 @@
 			{/if}
 		</FormSection>
 
-		{#if status.may_set}
+		{#if status.may_set && status.client !== 'stock'}
 			<FormSection title={t('devices.device_password_set')}>
 				<Field label={t('devices.device_password_new')} hint={t('devices.device_password_new_hint')}>
 					{#snippet children(f)}

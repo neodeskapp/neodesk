@@ -12761,6 +12761,16 @@
        }
       }
      },
+     "409": {
+      "description": "The device runs a stock RustDesk client, which can't take a password from the console (stock_client): set the password on the computer",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
      "503": {
       "description": "The server has no key for device passwords (vault_unavailable)",
       "content": {
