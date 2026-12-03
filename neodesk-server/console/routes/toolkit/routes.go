@@ -3,8 +3,9 @@
 // encoding, a token decoder, wake-on-LAN and the DNS records of a domain.
 //
 // The network tools (certificate check, DNS records) only reach hosts
-// that pass console/ssrfguard in its mode for administrators: private
-// addresses are allowed, loopback and link-local are not.
+// that pass console/ssrfguard: loopback and link-local never, private
+// addresses only for an account that may change the server's settings
+// (networkTools).
 package toolkit
 
 import (
@@ -14,6 +15,7 @@ import (
 	"crypto/x509"
 	"io"
 	"net"
+	"net/http"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -136,4 +138,14 @@ func newHandlers(log *kit.Logger, o Options) *handlers {
 		h.net.Handshake = h.handshake
 	}
 	return h
+}
+
+// networkTools is the guard's mode for a tool that reaches a host the
+// account names. Every tool needs only device.connect; an account that
+// may also change the server's settings (server.config) reaches private
+// networks as an administrator's tools do, any other account only public
+// addresses, so Connect to devices alone can't probe the server's own
+// network (#596).
+func networkTools(r *http.Request) ssrfguard.Options {
+	return ssrfguard.Options{AllowPrivate: kit.HasPermission(r, "server.config")}
 }

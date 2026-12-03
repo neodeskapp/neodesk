@@ -108,13 +108,19 @@ type world struct {
 
 func newWorld(t *testing.T, db *store.DB, table names) *world {
 	t.Helper()
+	return newWorldDialing(t, db, table, nothingListens{})
+}
+
+// newWorldDialing is newWorld with the checks' connections on dialer.
+func newWorldDialing(t *testing.T, db *store.DB, table names, dialer netmonitor.Dialer) *world {
+	t.Helper()
 	w := &world{t: t, db: db, cookies: map[string]string{}}
 	sessions, err := session.New(context.Background(), session.Options{DB: db, Secret: "network-test-secret-0123456789abcdef0123456789"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	no := false
-	w.monitor = netmonitor.New(netmonitor.Options{Store: db, Resolver: table, Dialer: nothingListens{}, Windows: &no,
+	w.monitor = netmonitor.New(netmonitor.Options{Store: db, Resolver: table, Dialer: dialer, Windows: &no,
 		Ping: func(ctx context.Context, name string, args ...string) ([]byte, int, error) {
 			w.mu.Lock()
 			w.pinged = append(w.pinged, strings.Join(args, " "))
@@ -214,9 +220,11 @@ type step struct {
 }
 
 // The recorder pointed the checks at 0.0.0.0, which the guard refuses
-// since BUGS.md SC3. The replay moves those steps to standIn, a private
-// address the guard lets through, where nothing listens either.
-const standIn = "10.9.9.9"
+// since BUGS.md SC3. The replay moves those steps to standIn, a public
+// address of the documentation range, which the guard lets through for
+// every account (a private one only for an account with server.config,
+// #596), where nothing listens either.
+const standIn = "192.0.2.9"
 
 var thisNetwork = regexp.MustCompile(`(^|[^0-9.])0\.0\.0\.0([^0-9.]|$)`)
 
@@ -335,6 +343,14 @@ var stepDifferences = map[string]struct {
 	status       int
 	text, sameAs string
 }{
+	// #596: the quick tools reach private networks only for an account
+	// with server.config. The recording's olga is an operator, so the
+	// guard refuses her the private names and addresses; the same steps
+	// as an administrator answer what Node did (TestQuickToolsPrivateTargets)
+	"ping: a private name":   {status: 200, text: `{"host":"internal.corp","success":false,"rtt_ms":null,"error":"Hostname internal.corp resolves to blocked address 10.1.2.3"}`},
+	"resolve: 10.255.255.1":  {status: 500, text: `{"error":"Blocked IP address: 10.255.255.1"}`},
+	"resolve: FD00::1":       {status: 500, text: `{"error":"Blocked IP address: fd00::1"}`},
+	"resolve: internal.corp": {status: 500, text: `{"error":"Hostname internal.corp resolves to blocked address 10.1.2.3"}`},
 	// NM13: the history's limit is a whole number from 1 written in digits,
 	// given once and held at 500, and the list's check_type one text;
 	// anything else is 400 on both databases. A limit too large for the
@@ -859,7 +875,7 @@ func TestPingToolArguments(t *testing.T) {
 		`{"host":"10.1.2.3","timeout":"soon"}`:      "-c 1 -W 5 10.1.2.3",
 	} {
 		w.pinged = nil
-		rec := w.do("olga", "POST", "/api/network/ping", &body, "")
+		rec := w.do("adm", "POST", "/api/network/ping", &body, "")
 		if rec.Code != http.StatusOK || len(w.pinged) != 1 || w.pinged[0] != want {
 			t.Errorf("%s: status %d, ping got %q, want %q", body, rec.Code, w.pinged, want)
 		}
@@ -867,7 +883,7 @@ func TestPingToolArguments(t *testing.T) {
 	// A host the guard refuses never reaches the command
 	for _, body := range []string{`{"host":"127.0.0.1"}`, `{"host":"localhost"}`, `{"host":"-c5"}`, `{"host":"a;id"}`, `{"host":5}`, `{"host":["10.1.2.3"]}`} {
 		w.pinged = nil
-		if rec := w.do("olga", "POST", "/api/network/ping", &body, ""); rec.Code != http.StatusOK || len(w.pinged) != 0 {
+		if rec := w.do("adm", "POST", "/api/network/ping", &body, ""); rec.Code != http.StatusOK || len(w.pinged) != 0 {
 			t.Errorf("%s: status %d, ping got %q, want no call", body, rec.Code, w.pinged)
 		}
 	}
@@ -909,10 +925,10 @@ func TestTCPToolTimeout(t *testing.T) {
 		return dialer.limit[0]
 	}
 	for body, want := range map[string]time.Duration{
-		`{"host":"10.1.2.3","port":80}`:                  5 * time.Second,
-		`{"host":"10.1.2.3","port":80,"timeout":"1500"}`: 1500 * time.Millisecond,
-		`{"host":"10.1.2.3","port":80,"timeout":0}`:      5 * time.Second,
-		`{"host":"10.1.2.3","port":80,"timeout":"x"}`:    5 * time.Second,
+		`{"host":"192.0.2.10","port":80}`:                  5 * time.Second,
+		`{"host":"192.0.2.10","port":80,"timeout":"1500"}`: 1500 * time.Millisecond,
+		`{"host":"192.0.2.10","port":80,"timeout":0}`:      5 * time.Second,
+		`{"host":"192.0.2.10","port":80,"timeout":"x"}`:    5 * time.Second,
 	} {
 		if got := call(body); got > want || got < want-time.Second {
 			t.Errorf("%s: the connection may take %s, want %s", body, got, want)
@@ -938,8 +954,8 @@ func TestToolsAndTargetsBoundTheTimeout(t *testing.T) {
 		}
 	}
 	w.pinged = nil
-	body := `{"host":"10.1.2.3","timeout":60000}`
-	if rec := w.do("olga", "POST", "/api/network/ping", &body, ""); rec.Code != http.StatusOK || len(w.pinged) != 1 || w.pinged[0] != "-c 1 -W 60 10.1.2.3" {
+	body := `{"host":"192.0.2.10","timeout":60000}`
+	if rec := w.do("olga", "POST", "/api/network/ping", &body, ""); rec.Code != http.StatusOK || len(w.pinged) != 1 || w.pinged[0] != "-c 1 -W 60 192.0.2.10" {
 		t.Errorf("a timeout of 60000: %d %s, ping got %q", rec.Code, rec.Body.String(), w.pinged)
 	}
 
@@ -960,4 +976,71 @@ func TestToolsAndTargetsBoundTheTimeout(t *testing.T) {
 	if rec := w.do("root", "PATCH", "/api/network/targets/"+target.ID.String(), &update, ""); rec.Code != http.StatusBadRequest || rec.Body.String() != refused {
 		t.Errorf("an update to timeout_ms 2147483647: %d %s", rec.Code, rec.Body.String())
 	}
+}
+
+// TestQuickToolsPrivateTargets: ping, TCP, HTTP and resolve need only
+// device.connect, and reach private networks only for an account that may
+// also change the server's settings (#596). An operator or a global admin
+// is refused a private address or a name that has one before anything
+// leaves the server; an administrator gets what Node answered; loopback
+// stays refused for everyone.
+func TestQuickToolsPrivateTargets(t *testing.T) {
+	dialer := &countingDialer{}
+	w := newWorldDialing(t, storetest.Migrated(t), names{"internal.corp": json.RawMessage(`["10.1.2.3"]`), "public.test": json.RawMessage(`["192.0.2.10"]`)}, dialer)
+	type call struct{ path, body, refused string }
+	private := []call{
+		{"/api/network/ping", `{"host":"10.1.2.3"}`, `{"host":"10.1.2.3","success":false,"rtt_ms":null,"error":"Blocked IP address: 10.1.2.3"}`},
+		{"/api/network/ping", `{"host":"internal.corp"}`, `{"host":"internal.corp","success":false,"rtt_ms":null,"error":"Hostname internal.corp resolves to blocked address 10.1.2.3"}`},
+		{"/api/network/tcp", `{"host":"192.168.1.20","port":22}`, `{"host":"192.168.1.20","port":22,"success":false,"rtt_ms":null,"error":"Blocked IP address: 192.168.1.20"}`},
+		{"/api/network/tcp", `{"host":"fd00::5","port":22}`, `{"host":"fd00::5","port":22,"success":false,"rtt_ms":null,"error":"Blocked IP address: fd00::5"}`},
+		{"/api/network/http", `{"url":"http://internal.corp:8080/"}`, `{"url":"http://internal.corp:8080/","success":false,"rtt_ms":null,"status_code":null,"error":"Hostname internal.corp resolves to blocked address 10.1.2.3"}`},
+		{"/api/network/resolve", `{"host":"internal.corp"}`, `{"error":"Hostname internal.corp resolves to blocked address 10.1.2.3"}`},
+	}
+	for _, as := range []string{"olga", "gabi"} {
+		for _, c := range private {
+			w.pinged, dialer.dialed = nil, nil
+			rec := w.do(as, "POST", c.path, &c.body, "")
+			if rec.Body.String() != c.refused || len(w.pinged) != 0 || len(dialer.dialed) != 0 {
+				t.Errorf("%s %s %s: %d %s, ping got %q, connections %q; want %s", as, c.path, c.body, rec.Code, rec.Body.String(), w.pinged, dialer.dialed, c.refused)
+			}
+		}
+		// A public host is fine
+		w.pinged = nil
+		body := `{"host":"public.test"}`
+		if rec := w.do(as, "POST", "/api/network/ping", &body, ""); rec.Code != http.StatusOK || len(w.pinged) != 1 {
+			t.Errorf("%s, a public name: %d %s, ping got %q", as, rec.Code, rec.Body.String(), w.pinged)
+		}
+	}
+	for _, as := range []string{"adm", "root"} {
+		w.pinged, dialer.dialed = nil, nil
+		for _, c := range private {
+			if rec := w.do(as, "POST", c.path, &c.body, ""); rec.Body.String() == c.refused {
+				t.Errorf("%s %s %s: refused %s", as, c.path, c.body, rec.Body.String())
+			}
+		}
+		if len(w.pinged) != 2 || len(dialer.dialed) != 3 {
+			t.Errorf("%s: ping got %q, connections %q; want two pings and three connections", as, w.pinged, dialer.dialed)
+		}
+		body := `{"host":"internal.corp"}`
+		if rec := w.do(as, "POST", "/api/network/resolve", &body, ""); rec.Body.String() != `{"host":"internal.corp","ip":"10.1.2.3"}` {
+			t.Errorf("%s resolve internal.corp: %d %s", as, rec.Code, rec.Body.String())
+		}
+		body = `{"host":"127.0.0.1","port":22}`
+		if rec := w.do(as, "POST", "/api/network/tcp", &body, ""); !strings.Contains(rec.Body.String(), `"error":"Blocked IP address: 127.0.0.1"`) {
+			t.Errorf("%s, loopback: %d %s", as, rec.Code, rec.Body.String())
+		}
+	}
+}
+
+// countingDialer notes the addresses it was asked for; nothing listens.
+type countingDialer struct {
+	mu     sync.Mutex
+	dialed []string
+}
+
+func (d *countingDialer) DialContext(ctx context.Context, network, address string) (net.Conn, error) {
+	d.mu.Lock()
+	d.dialed = append(d.dialed, address)
+	d.mu.Unlock()
+	return nothingListens{}.DialContext(ctx, network, address)
 }
