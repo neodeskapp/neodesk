@@ -404,8 +404,13 @@ func Load(t *testing.T, db *store.DB, name string) Recording {
 	}
 	// The formats standard: Node's answers with their times and the names
 	// of their units as the API writes them now
+	rename := storetest.UnitNames
+	if db.IsPostgres() {
+		// jsonb orders the members by the length of their names
+		rename = storetest.UnitNamesJSONB
+	}
 	for i := range rec.Steps {
-		rec.Steps[i].Answer = storetest.UnitNames(APITimes(rec.Steps[i].Answer))
+		rec.Steps[i].Answer = rename(APITimes(rec.Steps[i].Answer))
 		if body := rec.Steps[i].Body; body != nil {
 			renamed := storetest.RequestUnitNames(*body)
 			rec.Steps[i].Body = &renamed
