@@ -513,13 +513,10 @@ export function inventoryView(data: Obj): InventoryView {
 				? cpu.usage_percent
 				: null;
 	const telTotal = Number(tel.memory_total_bytes) || 0;
-	const memoryTotal =
-		telTotal ||
-		Number(mem.total_bytes) ||
-		(data.memory_total_mb ? Number(data.memory_total_mb) * 1048576 : 0);
+	const memoryTotal = telTotal || Number(mem.total_bytes) || Number(data.memory_total_bytes) || 0;
 	const memoryUsed = telTotal
 		? Number(tel.memory_used_bytes) || 0
-		: Number(mem.used_bytes) || (data.memory_used_mb ? Number(data.memory_used_mb) * 1048576 : 0);
+		: Number(mem.used_bytes) || Number(data.memory_used_bytes) || 0;
 
 	const disks = arr(hw.disks).map((x) => {
 		const disk = obj(x);
@@ -567,7 +564,7 @@ export function inventoryView(data: Obj): InventoryView {
 		osName: str(hw.os_name) || str(data.os),
 		osVersion: str(hw.os_version),
 		kernel: str(hw.kernel),
-		uptimeSeconds: num(tel.uptime_secs ?? hw.uptime_secs ?? hw.uptime ?? data.uptime),
+		uptimeSeconds: num(tel.uptime_seconds ?? hw.uptime_secs ?? hw.uptime ?? data.uptime),
 		collectedAt: str(data.collected_at),
 		receivedAt: str(data.received_at),
 		apps

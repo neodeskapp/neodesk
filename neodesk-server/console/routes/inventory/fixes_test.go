@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"math"
 	"reflect"
 	"regexp"
 	"sort"
@@ -65,7 +66,7 @@ func entryOf(id, members string) string {
 		mount, disks = before, `"disk_count"`+after
 	}
 	return `{"device_id":"` + id + `","hostname":"` + id + `",` + os + `,` + mount +
-		`"cpu":"Unknown","cpu_cores":0,"cpu_usage":null,"memory_total_mb":0,"memory_used_mb":0,` + disks + `,"software_count":0}`
+		`"cpu":"Unknown","cpu_cores":0,"cpu_percent":null,"memory_total_bytes":0,"memory_used_bytes":0,` + disks + `,"software_count":0}`
 }
 
 // times are the two times of a list entry.
@@ -155,9 +156,9 @@ func TestOneBadReportDoesNotFailTheList(t *testing.T) {
 			t.Fatalf("the list holds %d reports: %s", list.Total, ids)
 		}
 		for i, want := range []map[string]any{
-			{"hostname": "good", "os": "Linux 6", "memory_total_mb": 2048.0, "software_count": 2.0},
+			{"hostname": "good", "os": "Linux 6", "memory_total_bytes": 2147483648.0, "software_count": 2.0},
 			{"os": "1"},
-			{"memory_total_mb": 0.0, "memory_used_mb": 1.0},
+			{"memory_total_bytes": 0.0, "memory_used_bytes": 1048576.0},
 			{"disk_max_used_percent": 25.0, "disk_max_mount": "", "disk_max_free_bytes": 3.0},
 			{"hostname": "NO-JSON", "os": "", "disk_count": 0.0},
 			{"hostname": "soft", "software_count": 0.0},
@@ -184,8 +185,15 @@ func TestOneBadReportDoesNotFailTheList(t *testing.T) {
 // type (BUGS AI2), and how each is read.
 var typedMembers = map[string]string{
 	"hostname": "name", "os": "text", "os_name": "name", "cpu": "name",
-	"cpu_cores": "number", "cpu_usage": "number", "disk_count": "length", "software_count": "length",
+	"cpu_cores": "number", "cpu_percent": "number", "disk_count": "length", "software_count": "length",
+	"memory_total_bytes": "megabytes", "memory_used_bytes": "megabytes",
 }
+
+// nodeListNames names the members of Node's list as the API does now
+// (the formats standard): Node's memory was in megabytes, a megabytes
+// member of typedMembers compares them.
+var nodeListNames = strings.NewReplacer(`"cpu_usage":`, `"cpu_percent":`,
+	`"memory_total_mb":`, `"memory_total_bytes":`, `"memory_used_mb":`, `"memory_used_bytes":`)
 
 // listedByType checks the list steps whose answer the typed reading
 // changes (BUGS AI2): the list holds Node's devices in Node's order, every
@@ -197,8 +205,12 @@ var typedMembers = map[string]string{
 // number from 0. changed counts the entries that differ.
 func listedByType(changed map[string]int) replay.Check {
 	return func(t *testing.T, step replay.Step, got replay.Answer) bool {
-		if step.Status != 200 || got.Status != 200 || !strings.HasPrefix(step.Answer, `{"devices":[`) || got.Body == step.Answer {
+		if step.Status != 200 || got.Status != 200 || !strings.HasPrefix(step.Answer, `{"devices":[`) {
 			return false
+		}
+		step.Answer = nodeListNames.Replace(step.Answer)
+		if got.Body == step.Answer {
+			return true
 		}
 		var node, have struct {
 			Devices []json.RawMessage `json:"devices"`
@@ -269,6 +281,11 @@ func typedEntry(nodeEntry, goEntry json.RawMessage) string {
 			if json.Unmarshal(is, &n) != nil || n < 0 {
 				return key + " is no length"
 			}
+		case "megabytes":
+			var mb, bytes float64
+			if json.Unmarshal(was, &mb) != nil || json.Unmarshal(is, &bytes) != nil || math.Abs(bytes/1048576-mb) > 0.5 {
+				return key + " is not Node's megabytes in bytes"
+			}
 		}
 	}
 	return ""
@@ -316,10 +333,10 @@ func TestListMembersHaveTheirTypes(t *testing.T) {
 		}
 		entries := times.ReplaceAllString(got.Body, "")
 		for _, want := range []string{
-			`{"device_id":"FALSE","hostname":"FALSE","os":"","os_name":"","cpu":"Unknown","cpu_cores":0,"cpu_usage":null,"memory_total_mb":0,"memory_used_mb":0,"disk_count":0,"software_count":0}`,
-			`{"device_id":"NOTHING","hostname":"NOTHING","os":"","os_name":"","cpu":"Unknown","cpu_cores":0,"cpu_usage":0,"memory_total_mb":0,"memory_used_mb":0,"disk_count":0,"software_count":0}`,
-			`{"device_id":"NUMBERS","hostname":"42","os":"11 Pro","os_name":"11","cpu":"7","cpu_cores":8,"cpu_usage":12.5,"memory_total_mb":0,"memory_used_mb":0,"disk_count":2,"software_count":3}`,
-			`{"device_id":"OTHER-TYPES","hostname":"OTHER-TYPES","os":"","os_name":"","cpu":"Unknown","cpu_cores":null,"cpu_usage":null,"memory_total_mb":0,"memory_used_mb":0,"disk_count":0,"software_count":0}`,
+			`{"device_id":"FALSE","hostname":"FALSE","os":"","os_name":"","cpu":"Unknown","cpu_cores":0,"cpu_percent":null,"memory_total_bytes":0,"memory_used_bytes":0,"disk_count":0,"software_count":0}`,
+			`{"device_id":"NOTHING","hostname":"NOTHING","os":"","os_name":"","cpu":"Unknown","cpu_cores":0,"cpu_percent":0,"memory_total_bytes":0,"memory_used_bytes":0,"disk_count":0,"software_count":0}`,
+			`{"device_id":"NUMBERS","hostname":"42","os":"11 Pro","os_name":"11","cpu":"7","cpu_cores":8,"cpu_percent":12.5,"memory_total_bytes":0,"memory_used_bytes":0,"disk_count":2,"software_count":3}`,
+			`{"device_id":"OTHER-TYPES","hostname":"OTHER-TYPES","os":"","os_name":"","cpu":"Unknown","cpu_cores":null,"cpu_percent":null,"memory_total_bytes":0,"memory_used_bytes":0,"disk_count":0,"software_count":0}`,
 		} {
 			if !strings.Contains(entries, want) {
 				t.Errorf("the list lacks the entry %s:\n%s", want, entries)
@@ -336,8 +353,8 @@ func TestTelemetryNullIsNullOnBothDatabases(t *testing.T) {
 		w.Exec("INSERT INTO device_inventory (device_id, hardware, software) VALUES ('D1', '{}', '{}'), ('D2', '{}', '{}')", nil)
 		w.Exec(`INSERT INTO device_telemetry (device_id, cpu_usage_percent, memory_used_bytes, memory_total_bytes, uptime_secs) VALUES ('D1', NULL, NULL, NULL, NULL), ('D2', 12.5, 1024, 0, 60)`, nil)
 		for id, want := range map[string]string{
-			"D1": `"cpu_usage_percent":null,"memory_used_bytes":null,"memory_total_bytes":null,"uptime_secs":null`,
-			"D2": `"cpu_usage_percent":12.5,"memory_used_bytes":1024,"memory_total_bytes":0,"uptime_secs":60`,
+			"D1": `"cpu_usage_percent":null,"memory_used_bytes":null,"memory_total_bytes":null,"uptime_seconds":null`,
+			"D2": `"cpu_usage_percent":12.5,"memory_used_bytes":1024,"memory_total_bytes":0,"uptime_seconds":60`,
 		} {
 			if got := w.Do(replay.Request{Role: "admin", Path: "/api/inventory/" + id}); got.Status != 200 || !strings.Contains(got.Body, want) {
 				t.Errorf("the report of %s: %d %s, want %s", id, got.Status, got.Body, want)
@@ -354,7 +371,7 @@ var readFixes replay.Fixes
 // Node answered 0.
 var _ = readFixes.Add("AI3", map[string]replay.Fix{
 	"admin GET /api/inventory/EMPTY ": {Dialect: "postgres", Status: 200, Has: []string{
-		`"telemetry":{"device_id":"EMPTY","cpu_usage_percent":null,"memory_used_bytes":null,"memory_total_bytes":null,"uptime_secs":null,"timestamp":null,"received_at":null}`,
+		`"telemetry":{"device_id":"EMPTY","cpu_usage_percent":null,"memory_used_bytes":null,"memory_total_bytes":null,"uptime_seconds":null,"timestamp":null,"received_at":null}`,
 	}},
 })
 

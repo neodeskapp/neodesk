@@ -11,16 +11,29 @@ var unitNames = map[string]string{
 	"cooldown_secs":     "cooldown_seconds",
 	"duration_min":      "duration_minutes",
 	"grace_min":         "grace_minutes",
+	"uptime_secs":       "uptime_seconds",
 }
+
+// requestUnitNames are the members of unitNames that a request of the
+// console's own pages names too. A device's request keeps its names (the
+// device protocol), so a body is renamed only with these.
+var requestUnitNames = map[string]bool{"cooldown_secs": true, "duration_min": true, "grace_min": true}
 
 // unitMember is a member of a JSON object, its name in group 1.
 var unitMember = regexp.MustCompile(`"([A-Za-z_]+)":`)
 
 // UnitNames is a JSON text of Node with its members named as the API
 // names them now (unitNames).
-func UnitNames(body string) string {
+func UnitNames(body string) string { return renamed(body, nil) }
+
+// RequestUnitNames is the body of a request of Node's console pages with
+// its members named as the API reads them now (requestUnitNames).
+func RequestUnitNames(body string) string { return renamed(body, requestUnitNames) }
+
+func renamed(body string, only map[string]bool) string {
 	return unitMember.ReplaceAllStringFunc(body, func(m string) string {
-		if name, ok := unitNames[unitMember.FindStringSubmatch(m)[1]]; ok {
+		old := unitMember.FindStringSubmatch(m)[1]
+		if name, ok := unitNames[old]; ok && (only == nil || only[old]) {
 			return `"` + name + `":`
 		}
 		return m

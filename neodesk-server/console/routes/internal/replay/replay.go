@@ -407,7 +407,7 @@ func Load(t *testing.T, db *store.DB, name string) Recording {
 	for i := range rec.Steps {
 		rec.Steps[i].Answer = storetest.UnitNames(APITimes(rec.Steps[i].Answer))
 		if body := rec.Steps[i].Body; body != nil {
-			renamed := storetest.UnitNames(*body)
+			renamed := storetest.RequestUnitNames(*body)
 			rec.Steps[i].Body = &renamed
 		}
 	}

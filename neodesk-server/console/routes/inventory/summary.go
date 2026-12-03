@@ -51,25 +51,22 @@ type summary struct {
 	DiskMaxFreeBytes   *number        `json:"disk_max_free_bytes,omitempty"`
 	CPU                jsjson.Quoted  `json:"cpu"`
 	CPUCores           number         `json:"cpu_cores"`
-	CPUUsage           number         `json:"cpu_usage"`
-	MemoryTotalMB      number         `json:"memory_total_mb"`
-	MemoryUsedMB       number         `json:"memory_used_mb"`
+	CPUPercent         number         `json:"cpu_percent"`
+	MemoryTotalBytes   number         `json:"memory_total_bytes"`
+	MemoryUsedBytes    number         `json:"memory_used_bytes"`
 	DiskCount          int            `json:"disk_count"`
 	SoftwareCount      int            `json:"software_count"`
 	LastSeen           any            `json:"last_seen"`
 	CollectedAt        any            `json:"collected_at"`
 }
 
-// megabyte is the divisor of the memory sizes.
-const megabyte = 1048576
-
-// megabytes is "bytes ? Math.round(bytes / 1048576) : 0".
-func megabytes(bytes jsjson.Value) (number, error) {
+// wholeBytes is a memory size in whole bytes, 0 for none.
+func wholeBytes(bytes jsjson.Value) (number, error) {
 	if !bytes.Truthy() {
 		return 0, nil
 	}
 	n, err := bytes.Num()
-	return number(round(n / megabyte)), err
+	return number(round(n)), err
 }
 
 // nameOf reads a member that names something: a text, or a finite number
@@ -117,7 +114,7 @@ func summaryOf(inv inventory) (summary, []error) {
 		OSName:        jsjson.Quoted(osName),
 		CPU:           "Unknown",
 		CPUCores:      countOf(cpu.Get("logical_cores"), 0),
-		CPUUsage:      countOf(cpu.Get("usage_percent"), noNumber),
+		CPUPercent:    countOf(cpu.Get("usage_percent"), noNumber),
 		DiskCount:     len(disks.Items()),
 		SoftwareCount: len(inv.software.Get("apps").Items()),
 		LastSeen:      inv.receivedAt,
@@ -139,8 +136,8 @@ func summaryOf(inv inventory) (summary, []error) {
 	for _, m := range []struct {
 		into  *number
 		bytes jsjson.Value
-	}{{&s.MemoryTotalMB, memory.Get("total_bytes")}, {&s.MemoryUsedMB, memory.Get("used_bytes")}} {
-		if *m.into, err = megabytes(m.bytes); err != nil {
+	}{{&s.MemoryTotalBytes, memory.Get("total_bytes")}, {&s.MemoryUsedBytes, memory.Get("used_bytes")}} {
+		if *m.into, err = wholeBytes(m.bytes); err != nil {
 			problems = append(problems, err)
 		}
 	}

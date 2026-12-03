@@ -37,9 +37,9 @@ export const InventoryRow = v.looseObject({
 	os_name: Str,
 	cpu: Str,
 	cpu_cores: Num,
-	cpu_usage: Num,
-	memory_total_mb: Num,
-	memory_used_mb: Num,
+	cpu_percent: Num,
+	memory_total_bytes: Num,
+	memory_used_bytes: Num,
 	disk_count: Num,
 	/** The fullest disk: its use in percent, mount point and free bytes */
 	disk_max_used_percent: Num,
