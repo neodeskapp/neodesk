@@ -27,12 +27,14 @@ const (
 	// around it.
 	AttachmentBodyLimit = 35 << 20
 	// GeneratorBodyLimit is the limit of the generator's bundle and
-	// preview routes: 16,777,216 bytes, room for a logo of 10 MB as base64
-	// in the branding.
-	GeneratorBodyLimit = 16 << 20
+	// preview routes: 16 MB as the API description gives it, room for the
+	// largest logo (maxLogoBytes of data URL text) with the branding
+	// around it.
+	GeneratorBodyLimit = 16_000_000
 	// PairingBodyLimit is the limit of POST /api/panel/pairing/codes.
 	PairingBodyLimit = 4_000
-	// UIShellBodyLimit is the limit of POST /api/ui-shell.
+	// UIShellBodyLimit is the limit of POST /api/ui-shell: 2,048 bytes, a
+	// cap no text names.
 	UIShellBodyLimit = 2 << 10
 )
 
