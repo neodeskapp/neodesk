@@ -900,7 +900,7 @@
 
 {#snippet platformCell(d: Device)}<Platform platform={d.platform || d.os} short={!osDetails} />{/snippet}
 
-{#snippet seenCell(d: Device)}<Time value={d.last_online} empty={t('time.never')} />{/snippet}
+{#snippet seenCell(d: Device)}<Time value={d.last_online} empty={t('time.never')} wrapAtComma />{/snippet}
 
 {#snippet statusCell(d: Device)}{@const s = deviceState(d)}<Status
 		tone={stateTone(s)}
@@ -1362,7 +1362,8 @@
 		}
 		/* Platform has a fixed width: short names stay on one line, long ones
 		   ("Linux 6.6 (Raspberry Pi)") wrap; an older date in Last seen wraps
-		   after its comma. A long list keeps every row on one line instead. */
+		   after its comma only, so "23 hours ago" keeps one line (#678). A
+		   long list keeps every row on one line instead. */
 		.devices-table :global(:is(th, td).col-platform) {
 			width: 10.5rem;
 		}

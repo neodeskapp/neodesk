@@ -379,3 +379,23 @@ test.describe('a long device list', () => {
 		}
 	});
 });
+
+test.describe('Last seen on one line', () => {
+	test.use({ role: 'admin', viewport: { width: 1280, height: 800 } });
+
+	test('a relative Last seen keeps one line at 1280 px (#678)', async ({ page }) => {
+		await page.goto(`${UI}/devices`);
+		await expect(page.locator('.devices-table tbody tr').first()).toBeVisible();
+		const cells = await page.$$eval('.devices-table tbody td.col-seen time', (times) =>
+			times.map((t) => ({
+				text: t.firstChild?.textContent ?? '',
+				lines: Math.round(
+					t.getBoundingClientRect().height / (parseFloat(getComputedStyle(t).lineHeight) || 20)
+				)
+			}))
+		);
+		expect(cells.length).toBeGreaterThan(0);
+		// An older date may still break after its comma
+		expect(cells.filter((c) => c.lines > 1 && !c.text.includes(','))).toEqual([]);
+	});
+});
