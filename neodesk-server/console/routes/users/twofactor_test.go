@@ -206,3 +206,41 @@ func TestResetMailInTheRecipientsLanguage(t *testing.T) {
 		t.Errorf("subject without a preferred language %q", m.Subject)
 	}
 }
+
+// An account whose only second factor is a passkey shows two-factor sign-in
+// "on" in the list and on its page, so its menu offers Reset and Turn off;
+// its recovery codes can be made unusable, and the reset removes the
+// passkey with an audit entry in the singular (#669).
+func TestPasskeyOnlyAccountCanBeReset(t *testing.T) {
+	w, _ := mailWorld(t, true)
+	admin := w.As("admin")
+	id := makeAccount(t, w, admin, "pia", "pia@example.test")
+	if s := listedAs(t, admin, "pia"); s.TwoFactorState != "off" {
+		t.Fatalf("before the passkey: %+v", s)
+	}
+	if _, err := w.DB.Exec(context.Background(), `INSERT INTO passkey_credentials (user_id, credential_id, rp_id, name, record, created_ms) VALUES (?, 'cred-pia', 'desk.example.test', 'Pia laptop', '{}', 1700000000000)`, id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.DB.Exec(context.Background(), `UPDATE users SET totp_recovery_codes = '["abcd-efgh"]' WHERE id = ?`, id); err != nil {
+		t.Fatal(err)
+	}
+	if s := listedAs(t, admin, "pia"); s.TwoFactorState != "on" {
+		t.Errorf("listed with a passkey: %+v", s)
+	}
+	page := admin.Do("GET", "/api/users/"+id, "")
+	if !strings.Contains(page.Body, `"two_factor_state":"on"`) {
+		t.Errorf("user page with a passkey: %s", page.Body)
+	}
+	expect(t, "invalidate codes", admin.Do("POST", "/api/users/"+id+"/recovery-codes/invalidate", `{}`), 200, `{"success":true}`)
+	expect(t, "turn off", admin.Do("POST", "/api/users/"+id+"/two-factor/reset", `{}`), 200, `{"success":true,"data":{"set_up_again":false}}`)
+	if got := column(t, w, `SELECT COUNT(*) FROM passkey_credentials WHERE user_id = ?`, id); got != "0" {
+		t.Errorf("passkeys after the reset: %s", got)
+	}
+	if s := listedAs(t, admin, "pia"); s.TwoFactorState != "off" {
+		t.Errorf("after the reset: %+v", s)
+	}
+	rows := strings.Join(auditRowsAbout(t, w, id), "\n")
+	if !strings.Contains(rows, "passkey_removed_by_admin|Removed 1 passkey of user: pia|1") {
+		t.Errorf("audit:\n%s", rows)
+	}
+}
