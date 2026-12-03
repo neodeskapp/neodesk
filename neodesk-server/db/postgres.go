@@ -930,7 +930,7 @@ func (pg *PostgresDB) Migrate() error {
 	if err := pg.dropDevelopmentUpdateChannel(); err != nil {
 		return err
 	}
-	if err := pg.nameConnectionPolicyMinutes(); err != nil {
+	if err := pg.nameStoredUnits(); err != nil {
 		return err
 	}
 	if err := migrateResourcePolicyUnits(pg); err != nil {

@@ -63,7 +63,7 @@ func (s *SQLiteDB) Migrate() error {
 	if err := s.dropDevelopmentUpdateChannel(); err != nil {
 		return err
 	}
-	if err := s.nameConnectionPolicyMinutes(); err != nil {
+	if err := s.nameStoredUnits(); err != nil {
 		return err
 	}
 	if err := migrateResourcePolicyUnits(s); err != nil {

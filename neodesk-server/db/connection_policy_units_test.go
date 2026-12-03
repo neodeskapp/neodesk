@@ -23,7 +23,9 @@ func TestConnectionPolicyNamesItsMinutes(t *testing.T) {
 			_ = database.DeleteOrgSetting(id, "policy_security")
 			_ = database.DeleteOrganization(id)
 		})
-		if err := database.SetOrgSetting(id, "policy_connection", `{"idle_lock_timeout":30,"max_session_duration":480,"mode":"unattended"}`); err != nil {
+		// PUT /api/org/{id}/settings stores the text as the caller sent it,
+		// spaces too
+		if err := database.SetOrgSetting(id, "policy_connection", `{"idle_lock_timeout":30, "max_session_duration" : 480,"mode":"unattended"}`); err != nil {
 			t.Fatal(err)
 		}
 		// another group with a member of the same name stays as it is

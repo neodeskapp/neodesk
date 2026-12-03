@@ -21,6 +21,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
+	"github.com/neodeskapp/neodesk/neodesk-server/storedjson"
 )
 
 // The console's tables, one file per table and database. schema.md lists
@@ -1163,67 +1164,74 @@ func sliceUTF16(s string, n int) string {
 	return string(utf16.Decode(units[:n]))
 }
 
-// storedUnitNames are the JSON members stored by older versions under a
-// name without the unit of the formats standard, and their names now,
-// for each table and column that keeps them. The value stays as it was.
-var storedUnitNames = []struct {
-	table, column string
-	jsonb         bool // the PostgreSQL column is jsonb, not text
-	names         []string
-}{
-	{"saved_reports", "payload", true, []string{
-		"total_active_secs", "total_active_seconds",
-		"total_idle_secs", "total_idle_seconds",
-		"total_secs", "total_seconds",
-	}},
+// savedReportUnits are the members of saved reports' payloads stored by
+// older versions without the unit of the formats standard, and their names
+// now; the average memory of an inventory report was megabytes and is
+// bytes.
+var savedReportUnits = map[string]storedjson.Change{
+	"total_active_secs": {Name: "total_active_seconds"},
+	"total_idle_secs":   {Name: "total_idle_seconds"},
+	"total_secs":        {Name: "total_seconds"},
 }
 
-// unitNamesInStoredJSON renames the members of storedUnitNames in the
-// stored JSON, so the console reads only the names of now. A member name
-// is matched with its quotes, as a key of an object is written.
+// unitNamesInStoredJSON renames the members of savedReportUnits in the
+// saved reports, so the console reads only the names of now.
 func unitNamesInStoredJSON() []step {
-	var steps []step
-	for _, stored := range storedUnitNames {
-		steps = append(steps, step{
-			name: "name the units in " + stored.table + "." + stored.column,
-			run: func(ctx context.Context, tx *Tx, m *migration) error {
-				expr := stored.column
-				if m.dialect == Postgres && stored.jsonb {
-					expr += "::text"
-				}
-				var like []string
-				var args []any
-				for i := 0; i < len(stored.names); i += 2 {
-					expr = "REPLACE(" + expr + ", ?, ?)"
-					args = append(args, `"`+stored.names[i]+`"`, `"`+stored.names[i+1]+`"`)
-					like = append(like, stored.column+likeText(m.dialect, stored.jsonb)+" LIKE ?")
-				}
-				for i := 0; i < len(stored.names); i += 2 {
-					args = append(args, `%"`+stored.names[i]+`"%`)
-				}
-				if m.dialect == Postgres && stored.jsonb {
-					expr = "(" + expr + ")::jsonb"
-				}
-				res, err := tx.Exec(ctx, "UPDATE "+stored.table+" SET "+stored.column+" = "+expr+" WHERE "+strings.Join(like, " OR "), args...)
-				if err != nil {
-					return err
-				}
-				if n, err := res.RowsAffected(); err == nil && n > 0 {
-					m.note("Migration: named the units in %d rows of %s", n, stored.table)
-				}
-				return nil
-			},
-		})
-	}
-	return steps
+	return []step{{
+		name: "name the units in saved_reports.payload",
+		run: func(ctx context.Context, tx *Tx, m *migration) error {
+			n, err := renameSavedReports(ctx, tx, m, savedReportUnits)
+			if n > 0 {
+				m.note("Migration: named the units in %d rows of saved_reports", n)
+			}
+			return err
+		},
+	}}
 }
 
-// unitSetting is a member of a JSON setting stored by older versions
-// without the unit of the formats standard: its name now, and the factor
-// to the unit now.
-type unitSetting struct {
-	old, name string
-	factor    float64
+// renameSavedReports renames members of every saved report's payload by
+// changes, the JSON parsed; it says how many reports changed.
+func renameSavedReports(ctx context.Context, tx *Tx, m *migration, changes map[string]storedjson.Change) (int, error) {
+	payload, set := "payload", "?"
+	if m.dialect == Postgres {
+		payload, set = "payload::text", "CAST(? AS jsonb)"
+	}
+	rows, err := tx.Query(ctx, "SELECT id, "+payload+" FROM saved_reports WHERE "+payload+" IS NOT NULL")
+	if err != nil {
+		return 0, err
+	}
+	type row struct {
+		id   int64
+		text string
+	}
+	var found []row
+	for rows.Next() {
+		var r row
+		var text sql.NullString
+		if err := rows.Scan(&r.id, &text); err != nil {
+			rows.Close()
+			return 0, err
+		}
+		r.text = text.String
+		found = append(found, r)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return 0, err
+	}
+	changed := 0
+	for _, r := range found {
+		renamed, c, err := storedjson.Rename(r.text, changes)
+		if err != nil || !c {
+			// a payload that is no JSON stays; nothing reads a member of it
+			continue
+		}
+		if _, err := tx.Exec(ctx, "UPDATE saved_reports SET payload = "+set+" WHERE id = ?", renamed, r.id); err != nil {
+			return changed, err
+		}
+		changed++
+	}
+	return changed, nil
 }
 
 // settingUnits are the JSON settings whose members get the names and
@@ -1233,26 +1241,26 @@ type unitSetting struct {
 // a fraction).
 var settingUnits = []struct {
 	key, step string
-	members   []unitSetting
+	changes   map[string]storedjson.Change
 }{
-	{"scaling_relay_nodes", "name the units of the scaling relays", []unitSetting{
-		{"max_bandwidth_mbps", "max_bandwidth_bps", 1e6},
-		{"bandwidth_mbps", "bandwidth_bps", 1e6},
-		{"cpu", "cpu_percent", 1},
-		{"memory", "memory_percent", 1},
+	{"scaling_relay_nodes", "name the units of the scaling relays", map[string]storedjson.Change{
+		"max_bandwidth_mbps": {Name: "max_bandwidth_bps", Factor: 1e6},
+		"bandwidth_mbps":     {Name: "bandwidth_bps", Factor: 1e6},
+		"cpu":                {Name: "cpu_percent"},
+		"memory":             {Name: "memory_percent"},
 	}},
-	{"server_attestation_result", "name the units of the attestation result", []unitSetting{
-		{"errorRate", "errorPercent", 100},
-		{"threshold", "thresholdPercent", 1},
-		{"cpu", "cpuPercent", 1},
-		{"mem", "memPercent", 1},
-		{"disk", "diskPercent", 1},
-		{"memTotal", "memTotalBytes", 1},
+	{"server_attestation_result", "name the units of the attestation result", map[string]storedjson.Change{
+		"errorRate": {Name: "errorPercent", Factor: 100},
+		"threshold": {Name: "thresholdPercent"},
+		"cpu":       {Name: "cpuPercent"},
+		"mem":       {Name: "memPercent"},
+		"disk":      {Name: "diskPercent"},
+		"memTotal":  {Name: "memTotalBytes"},
 	}},
 }
 
 // unitNamesInSettings renames the members of settingUnits in the stored
-// settings, a number scaled by its factor.
+// settings, a number scaled by its factor; the JSON is parsed.
 func unitNamesInSettings() []step {
 	var steps []step
 	for _, setting := range settingUnits {
@@ -1267,21 +1275,11 @@ func unitNamesInSettings() []step {
 				if err != nil {
 					return err
 				}
-				changed := text.String
-				for _, u := range setting.members {
-					member := regexp.MustCompile(`"` + regexp.QuoteMeta(u.old) + `":(-?[0-9][0-9.eE+-]*|null)`)
-					changed = member.ReplaceAllStringFunc(changed, func(found string) string {
-						value := member.FindStringSubmatch(found)[1]
-						if n, err := strconv.ParseFloat(value, 64); err == nil {
-							value = strconv.FormatFloat(n*u.factor, 'f', -1, 64)
-						}
-						return `"` + u.name + `":` + value
-					})
-				}
-				if changed == text.String {
+				renamed, changed, err := storedjson.Rename(text.String, setting.changes)
+				if err != nil || !changed {
 					return nil
 				}
-				if _, err := tx.Exec(ctx, "UPDATE settings SET value = ? WHERE key = ?", changed, setting.key); err != nil {
+				if _, err := tx.Exec(ctx, "UPDATE settings SET value = ? WHERE key = ?", renamed, setting.key); err != nil {
 					return err
 				}
 				m.note("Migration: named the units in the setting %s", setting.key)
@@ -1298,61 +1296,13 @@ func savedReportMemory() step {
 	return step{
 		name: "name the unit of the saved reports' memory",
 		run: func(ctx context.Context, tx *Tx, m *migration) error {
-			payload := "payload"
-			if m.dialect == Postgres {
-				payload = "payload::text"
+			n, err := renameSavedReports(ctx, tx, m, map[string]storedjson.Change{
+				"avg_ram_mb": {Name: "avg_ram_bytes", Factor: 1048576},
+			})
+			if n > 0 {
+				m.note("Migration: gave the memory of %d saved reports in bytes", n)
 			}
-			rows, err := tx.Query(ctx, "SELECT id, "+payload+" FROM saved_reports WHERE "+payload+" LIKE '%\"avg_ram_mb\"%'")
-			if err != nil {
-				return err
-			}
-			type row struct {
-				id   int64
-				text string
-			}
-			var found []row
-			for rows.Next() {
-				var r row
-				if err := rows.Scan(&r.id, &r.text); err != nil {
-					rows.Close()
-					return err
-				}
-				found = append(found, r)
-			}
-			rows.Close()
-			if err := rows.Err(); err != nil {
-				return err
-			}
-			member := regexp.MustCompile(`"avg_ram_mb":( ?)(-?[0-9][0-9.eE+-]*|null)`)
-			for _, r := range found {
-				changed := member.ReplaceAllStringFunc(r.text, func(found string) string {
-					parts := member.FindStringSubmatch(found)
-					value := parts[2]
-					if n, err := strconv.ParseFloat(value, 64); err == nil {
-						value = strconv.FormatFloat(n*1048576, 'f', -1, 64)
-					}
-					return `"avg_ram_bytes":` + parts[1] + value
-				})
-				set := "?"
-				if m.dialect == Postgres {
-					set = "CAST(? AS jsonb)"
-				}
-				if _, err := tx.Exec(ctx, "UPDATE saved_reports SET payload = "+set+" WHERE id = ?", changed, r.id); err != nil {
-					return err
-				}
-			}
-			if len(found) > 0 {
-				m.note("Migration: gave the memory of %d saved reports in bytes", len(found))
-			}
-			return nil
+			return err
 		},
 	}
-}
-
-// likeText is what makes a column text for LIKE: jsonb needs a cast.
-func likeText(d Dialect, jsonb bool) string {
-	if d == Postgres && jsonb {
-		return "::text"
-	}
-	return ""
 }

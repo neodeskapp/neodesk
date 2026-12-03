@@ -109,3 +109,42 @@ func TestMigrationGivesSavedReportMemoryInBytes(t *testing.T) {
 		}
 	})
 }
+
+// TestMigrationReadsStoredJSONHoweverSpaced: stored JSON is converted by
+// its members, not by text: a member written with spaces around its colon
+// gets its new name and unit, and a string that holds an old name stays.
+func TestMigrationReadsStoredJSONHoweverSpaced(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		if _, err := db.Exec(ctx, "INSERT INTO saved_reports (title, report_type, payload) VALUES ('spaced', 'inventory', ?)",
+			`{"note" : "total_secs", "total_secs" : 3, "avg_ram_mb" : 1}`); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(ctx, "DELETE FROM settings WHERE key = 'scaling_relay_nodes'"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(ctx, "INSERT INTO settings (key, value) VALUES ('scaling_relay_nodes', ?)",
+			`[{"id": "r1", "max_bandwidth_mbps": 500, "cpu" : 7}]`); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.Migrate(ctx); err != nil {
+			t.Fatal(err)
+		}
+		var payload, relays string
+		if err := db.QueryRow(ctx, "SELECT "+map[bool]string{true: "payload::text", false: "payload"}[db.IsPostgres()]+" FROM saved_reports WHERE title = 'spaced'").Scan(&payload); err != nil {
+			t.Fatal(err)
+		}
+		payload = strings.ReplaceAll(payload, " ", "")
+		for _, want := range []string{`"note":"total_secs"`, `"total_seconds":3`, `"avg_ram_bytes":1048576`} {
+			if !strings.Contains(payload, want) {
+				t.Errorf("saved report %s, want it to hold %s", payload, want)
+			}
+		}
+		if err := db.QueryRow(ctx, "SELECT value FROM settings WHERE key = 'scaling_relay_nodes'").Scan(&relays); err != nil {
+			t.Fatal(err)
+		}
+		if want := `[{"id":"r1","max_bandwidth_bps":500000000,"cpu_percent":7}]`; relays != want {
+			t.Errorf("relays %s, want %s", relays, want)
+		}
+	})
+}
