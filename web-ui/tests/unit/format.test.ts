@@ -13,6 +13,7 @@ import {
 	collatorFor,
 	compareText,
 	dayKey,
+	fileStamp,
 	dayStart,
 	formatAxisDay,
 	formatAxisTime,
@@ -239,6 +240,12 @@ describe('dates and times', () => {
 		expect(dayKey(null)).toBe('');
 		as('ar-EG');
 		expect(dayKey(AT)).toBe('2026-12-02');
+	});
+	test('file names take the time on the server clock, in Latin digits', () => {
+		as('ar-EG');
+		expect(fileStamp('2026-12-02T03:04:05Z')).toBe('2026-12-02-12-04-05');
+		expect(fileStamp('2026-12-02T15:00:00Z')).toBe('2026-12-03-00-00-00');
+		expect(fileStamp(null)).toBe('');
 	});
 	test('empty values', () => {
 		expect(formatDate(null)).toBe('-');

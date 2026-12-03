@@ -18,7 +18,7 @@
 
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { formatBytes } from '#lib/i18n/format.ts';
+	import { fileStamp, formatBytes } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
@@ -129,13 +129,9 @@
 			list.map((f) =>
 				f.name && f.name !== 'image.png'
 					? f
-					: new File(
-							[f],
-							`${t('chat.screenshot_name')}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`,
-							{
-								type: f.type
-							}
-						)
+					: new File([f], `${t('chat.screenshot_name')}-${fileStamp()}.png`, {
+							type: f.type
+						})
 			)
 		);
 	}
