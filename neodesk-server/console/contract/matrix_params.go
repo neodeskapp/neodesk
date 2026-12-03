@@ -57,7 +57,7 @@ var (
 		},
 		// The rows of each table and the size of the database grow with
 		// what the matrix did before.
-		"GET /api/database/stats": {"tables[*].count", "~size"},
+		"GET /api/database/stats": {"tables[*].count", "~size_bytes"},
 		"GET /api/server-management/resources": {
 			"~snapshot.arch", "snapshot.cpuCount", "~snapshot.cpuModel", "~snapshot.release", "~snapshot.platform",
 			"snapshot.mem.totalBytes", "snapshot.mem.freeBytes", "snapshot.mem.usedBytes", "snapshot.mem.usedPercent",
@@ -92,8 +92,8 @@ var (
 		// How long the Go server has been up, as Go prints a duration:
 		// "51.3s", "1m3.2s", "1h0m5s". nodeVersion names the runtime of
 		// the console that answers: Node's version, Go's in the Go console.
-		"GET /api/stats":         {"~data.hbbs.uptime"},
-		"GET /api/settings/info": {"~data.goServer.uptime", "data.server.uptime", "data.server.memoryUsage", "~data.app.nodeVersion"},
+		"GET /api/stats":         {"~data.hbbs.uptime_seconds"},
+		"GET /api/settings/info": {"~data.goServer.uptime_seconds", "data.server.uptimeSeconds", "data.server.heapUsedBytes", "~data.app.nodeVersion"},
 		// DECISIONS A29: updates install release binaries, so the Go toolchain
 		// facts describe no toolchain; the install has one service, a
 		// restart is the exit under a supervisor, and an update needs the

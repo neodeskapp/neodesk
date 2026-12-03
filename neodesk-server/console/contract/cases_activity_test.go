@@ -36,7 +36,7 @@ func init() {
 	whole := []string{"~sessions", "~summaries", "session_count"}
 	// A list cut to its first rows, with all summaries
 	cut := append(session("sessions"), "~summaries")
-	app := []string{"~top_apps[*].app_name", "~top_apps[*].category", "top_apps[*].total_secs", "top_apps[*].session_count"}
+	app := []string{"~top_apps[*].app_name", "~top_apps[*].category", "top_apps[*].total_seconds", "top_apps[*].session_count"}
 	few := contract.Roles("signed-out", "guest_issuer", "viewer", "admin")
 	const device = "/api/activity/900100001"
 

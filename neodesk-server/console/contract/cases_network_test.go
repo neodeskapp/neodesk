@@ -213,7 +213,7 @@ func init() {
 		contract.Case{Name: "get-ping-after-check", Path: "/api/network/targets/{ping}", Roles: few, Volatile: row},
 		contract.Case{Name: "list-after-checks", Path: "/api/network/targets", Roles: few, Volatile: rows},
 		// The mean round trip of the checks above, which the clock decides
-		contract.Case{Name: "stats", Path: "/api/network/stats", Volatile: []string{"~avg_latency"}},
+		contract.Case{Name: "stats", Path: "/api/network/stats", Volatile: []string{"~avg_latency_ms"}},
 		contract.Case{
 			Name: "history", Path: "/api/network/targets/{tcp}/history",
 			Volatile: []string{"[*].id", "[*].target_id", "~[*].rtt_ms"},
