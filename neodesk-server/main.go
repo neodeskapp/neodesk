@@ -28,6 +28,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster/peerdir"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/authimport"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/backup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/updater"
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto"
@@ -1620,6 +1621,12 @@ func panelSyncPath(primaryDBPath, authDBPath string) string {
 		return primaryDBPath
 	case !isFile(authDBPath):
 		log.Printf("RustDesk panel sync: main SQLite database, no auth.db")
+		return primaryDBPath
+	}
+	// A copy of the main file restored from an older backup is no
+	// console's database; the console leaves it out too (#670)
+	if copied, err := authimport.IsCopyOfMain(context.Background(), primaryDBPath, authDBPath); err == nil && copied {
+		log.Printf("RustDesk panel sync: main SQLite database; %s is a copy of it and is not read", authDBPath)
 		return primaryDBPath
 	}
 	return authDBPath

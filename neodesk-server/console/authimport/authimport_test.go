@@ -414,3 +414,77 @@ func TestNamesInAnotherCaseMatchOnlyWhenThereIsNoOtherAccountOfThatName(t *testi
 		t.Errorf("the frank accounts after the import:\n got %s\nwant %s", got, want)
 	}
 }
+
+// An auth.db that is a copy of the main file, as older backups held one
+// (console/auth.db) and their README said to copy it back, is not
+// imported: the console starts, the main file stays as it was but for
+// the marker, and a second start does not look at it again (#670).
+func TestACopyOfTheMainFileIsNotImported(t *testing.T) {
+	ctx := context.Background()
+	sdb, mainPath, authPath := splitInstall(t, serverSide)
+	if _, err := sdb.Exec(ctx, `INSERT INTO access_tokens (token, token_hash, user_id, expires_at) VALUES ('stored-1', 'hash-1', 1, '2099-01-01 00:00:00')`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sdb.Exec(ctx, `INSERT INTO audit_log (user_id, action, details) VALUES (1, 'login', 'restored')`); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(authPath); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sdb.Exec(ctx, `VACUUM INTO ?`, authPath); err != nil {
+		t.Fatal(err)
+	}
+	users := query(t, sdb, `SELECT id, username, role FROM users ORDER BY id`)
+	var logged []string
+	opts := options(authPath)
+	opts.Logf = func(format string, args ...any) { logged = append(logged, fmt.Sprintf(format, args...)) }
+	report, err := authimport.Run(ctx, sdb, opts)
+	if err != nil || report != nil {
+		t.Fatalf("import of a copy: %+v, %v", report, err)
+	}
+	if got := query(t, sdb, `SELECT id, username, role FROM users ORDER BY id`); got != users {
+		t.Errorf("accounts after: %s, before: %s", got, users)
+	}
+	if got := query(t, sdb, `SELECT name, status FROM neodesk_migrations`); got != authimport.MarkerName+"|complete" {
+		t.Errorf("marker: %s", got)
+	}
+	if len(logged) != 1 || !strings.Contains(logged[0], "is a copy of "+mainPath) {
+		t.Errorf("log: %q", logged)
+	}
+	if report, err := authimport.Run(ctx, sdb, opts); report != nil || err != nil || len(logged) != 1 {
+		t.Errorf("second start: %+v %v %q", report, err, logged)
+	}
+}
+
+// The old console's own auth.db is still imported when every account is
+// in both files alike: its audit log is not the main file's.
+func TestASplitInstallWithTheSameAccountsIsImported(t *testing.T) {
+	ctx := context.Background()
+	sdb, _, authPath := splitInstall(t, nil)
+	if _, err := sdb.Exec(ctx, `DELETE FROM users`); err != nil {
+		t.Fatal(err)
+	}
+	handle, err := sql.Open("sqlite", "file:"+authPath+"?mode=ro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err := handle.Query(`SELECT id, username, COALESCE(password_hash, '') FROM users`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var id int64
+		var name, hash string
+		if err := rows.Scan(&id, &name, &hash); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := sdb.Exec(ctx, `INSERT INTO users (id, username, password_hash, role, guid) VALUES (?, ?, ?, 'viewer', '')`, id, name, hash); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rows.Close()
+	handle.Close()
+	if report, err := authimport.Run(ctx, sdb, options(authPath)); err != nil || report == nil {
+		t.Fatalf("split install not imported: %+v %v", report, err)
+	}
+}

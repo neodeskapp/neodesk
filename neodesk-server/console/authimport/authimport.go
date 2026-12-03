@@ -144,6 +144,20 @@ func Run(ctx context.Context, db *store.DB, opts Options) (*Report, error) {
 	if done {
 		return nil, nil
 	}
+	// Archives of older versions held a copy of the main file as
+	// console/auth.db, and their README said to copy it back; importing
+	// that copy into the restored main file fails on rows both have (#670)
+	copied, err := IsCopyOfMain(ctx, mainPath, source)
+	if err != nil {
+		return nil, err
+	}
+	if copied {
+		if err := markSkipped(ctx, db, source); err != nil {
+			return nil, err
+		}
+		opts.Logf("WARN: auth.db import: %s is a copy of %s (older backups hold one), not the old console's accounts; nothing imported. Remove it.", source, mainPath)
+		return nil, nil
+	}
 
 	report := &Report{
 		Source:   source,
@@ -175,6 +189,107 @@ func Run(ctx context.Context, db *store.DB, opts Options) (*Report, error) {
 		opts.Logf("WARN: auth.db import: tables not copied, the console does not use them: %s", strings.Join(report.Unknown, ", "))
 	}
 	return report, nil
+}
+
+// IsCopyOfMain reports whether the SQLite file at source is a copy of the
+// main file at mainPath rather than the old console's own auth.db: it
+// has accounts, the main file has each of them with the same id, name and
+// password hash, and the newest entry of its audit log is in the main
+// file's too. In a split install the main file's audit log is the
+// server's and its accounts differ. Archives of older versions held such
+// a copy as console/auth.db (#670). Both files are only read.
+func IsCopyOfMain(ctx context.Context, mainPath, source string) (bool, error) {
+	open := func(path string) (*sql.DB, error) {
+		return sql.Open("sqlite", sqliteuri.File(path, "mode=ro&_pragma=busy_timeout(5000)"))
+	}
+	legacy, err := open(source)
+	if err != nil {
+		return false, fmt.Errorf("open %s: %w", source, err)
+	}
+	defer legacy.Close()
+	main, err := open(mainPath)
+	if err != nil {
+		return false, fmt.Errorf("open %s: %w", mainPath, err)
+	}
+	defer main.Close()
+	rows, err := legacy.QueryContext(ctx, `SELECT id, username, COALESCE(password_hash, '') FROM users`)
+	if err != nil {
+		// No users table: the import refuses it with its own reason
+		return false, nil
+	}
+	type account struct {
+		id         int64
+		name, hash string
+	}
+	var accounts []account
+	for rows.Next() {
+		var a account
+		if err := rows.Scan(&a.id, &a.name, &a.hash); err != nil {
+			rows.Close()
+			return false, fmt.Errorf("read the accounts of %s: %w", source, err)
+		}
+		accounts = append(accounts, a)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil || len(accounts) == 0 {
+		return false, err
+	}
+	for _, a := range accounts {
+		var n int
+		if err := main.QueryRowContext(ctx, `SELECT COUNT(*) FROM users WHERE id = ? AND username = ? AND COALESCE(password_hash, '') = ?`, a.id, a.name, a.hash).Scan(&n); err != nil {
+			return false, nil
+		}
+		if n == 0 {
+			return false, nil
+		}
+	}
+	var logs int
+	if err := legacy.QueryRowContext(ctx, `SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'audit_log'`).Scan(&logs); err != nil {
+		return false, nil
+	}
+	if logs == 0 {
+		return true, nil
+	}
+	var id int64
+	var action, created string
+	switch err := legacy.QueryRowContext(ctx, `SELECT id, action, COALESCE(CAST(created_at AS TEXT), '') FROM audit_log ORDER BY id DESC LIMIT 1`).Scan(&id, &action, &created); {
+	case errors.Is(err, sql.ErrNoRows):
+		return true, nil
+	case err != nil:
+		return false, nil
+	}
+	var n int
+	if err := main.QueryRowContext(ctx, `SELECT COUNT(*) FROM audit_log WHERE id = ? AND action = ? AND COALESCE(CAST(created_at AS TEXT), '') = ?`, id, action, created).Scan(&n); err != nil {
+		return false, nil
+	}
+	return n > 0, nil
+}
+
+// markSkipped writes the marker for an auth.db that was not imported
+// because it is a copy of the main file, so it is not looked at again.
+func markSkipped(ctx context.Context, db *store.DB, source string) error {
+	sum, err := fileSHA256(source)
+	if err != nil {
+		return fmt.Errorf("read %s: %w", source, err)
+	}
+	if _, err := db.Exec(ctx, `
+		CREATE TABLE IF NOT EXISTS neodesk_migrations (
+			name TEXT PRIMARY KEY,
+			status TEXT NOT NULL,
+			source_sha256 TEXT NOT NULL DEFAULT '',
+			completed_at TEXT NOT NULL DEFAULT (datetime('now')),
+			details TEXT NOT NULL DEFAULT ''
+		)`); err != nil {
+		return fmt.Errorf("create the marker table: %w", err)
+	}
+	if _, err := db.Exec(ctx, `
+		INSERT INTO neodesk_migrations (name, status, source_sha256, details)
+		VALUES (?, 'complete', ?, '{"skipped":"a copy of the main file"}')
+		ON CONFLICT(name) DO UPDATE SET status = 'complete', source_sha256 = excluded.source_sha256,
+			completed_at = datetime('now'), details = excluded.details`, MarkerName, sum); err != nil {
+		return fmt.Errorf("write the marker: %w", err)
+	}
+	return nil
 }
 
 // markerComplete reports whether the main file says auth.db was moved.
