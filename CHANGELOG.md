@@ -5,6 +5,71 @@
 
 ---
 
+## [4.0.0-rc.2] — 2026-12-03
+
+Second release candidate of 4.0.0. The release notes list what to check
+under "Updating from 4.0.0-rc.1".
+
+### Added
+- Formats and Clock preferences for every account; the console, the work
+  reports PDF and the mails write dates, times, numbers, sizes and rates
+  in the reader's Formats, Clock and time zone.
+- Full access API tokens: a token made with every permission of its
+  account is stored as full and follows the account; the token list and
+  the form show it.
+- The console says next to each resource rule which systems follow it
+  and shows the device's last report.
+- A device password session from the console names its caller to the
+  NeoDesk app.
+- The heartbeat's answer tells a NeoDesk app that the server has no
+  device under its ID.
+- The off-site backup takes .integrations_key into the keys repository.
+
+### Changed
+- Every number the API answers or takes names its unit (_seconds,
+  _minutes, _ms, _bytes, _bps, _percent); expires_in is
+  expires_in_seconds. A request with a renamed field gets a 400 that
+  names the new one.
+- An update carries BILLING_TIMEZONE, or the billing zone saved on the
+  time settings, over to the server time zone once.
+- --update --binary and -Update -Binary check the file against its
+  release's signed SHA256SUMS.
+- The installers say which version they install; Docker's latest takes
+  the stable release's compose file and manager.
+- The installers ask for the PostgreSQL password with hidden input.
+- neodesk-server check reads the console's ports and HTTPS setting from
+  the install's env file.
+- In Docker the command line's sign-in is kept in the volume neodesk-cli.
+- File transfer sizes are decimal; device network traffic is in bits per
+  second.
+
+### Fixed
+- API tokens made with every permission before 4.0 are full again after
+  the update.
+- A reinstall on kept data keeps the relay address.
+- The Windows installer reads the firewall rules once instead of once
+  per port.
+- Organization recording rules reach the organization's devices.
+- Recordings: a Companion recording's video has the session's length,
+  the Companion's empty copy of a browser recording is dropped, and a
+  recording that can't be opened answers an error at once.
+- A save of some OIDC, LDAP or SMTP settings keeps the others.
+- The console starts when a backup restored by hand brings the old
+  auth.db copy.
+- SAML metadata addresses that redirect are followed.
+- A passkey-only account shows two-factor sign-in as on and can be
+  reset.
+- Stock RustDesk clients are counted as RustDesk on the device password
+  pages and are not offered a device password.
+- Fleet tasks hold alerts for every run.
+- Alert mails and channel messages are in the reader's language.
+- A Companion template's enrollment token is revoked by deleting the
+  template.
+- Rejected sealed heartbeats are logged once per ten minutes.
+- The browser terminal copies with Ctrl+C and pastes with Ctrl+V.
+
+---
+
 ## [4.0.0-rc.1] — 2026-12-03
 
 First release candidate of 4.0.0, a new major version. Many entries
@@ -840,3 +905,4 @@ Second release candidate, and the first as NeoDesk.
 [3.6.0]: https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.7...v3.6.0
 [3.7.0-rc.1]: https://github.com/neodeskapp/neodesk/compare/v3.6.0...v3.7.0-rc.1
 [4.0.0-rc.1]: https://github.com/neodeskapp/neodesk/compare/v3.7.0-rc.1...v4.0.0-rc.1
+[4.0.0-rc.2]: https://github.com/neodeskapp/neodesk/compare/v4.0.0-rc.1...v4.0.0-rc.2
