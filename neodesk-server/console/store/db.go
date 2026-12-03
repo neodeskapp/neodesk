@@ -43,6 +43,8 @@ type DB struct {
 	write   *sql.DB
 	read    *sql.DB
 	dialect Dialect
+	// sqliteDSN opens another connection on the SQLite file (CopySQLiteTo)
+	sqliteDSN string
 	// shape is what the tables looked like at the last Migrate or Inspect
 	shape atomic.Pointer[Shape]
 	// newInstall says the last Migrate created the settings table
@@ -68,7 +70,7 @@ func OpenSQLite(path string) (*DB, error) {
 		_ = write.Close()
 		return nil, fmt.Errorf("open sqlite %q for reading: %w", path, err)
 	}
-	return &DB{write: write, read: read, dialect: SQLite}, nil
+	return &DB{write: write, read: read, dialect: SQLite, sqliteDSN: base}, nil
 }
 
 func openSQLiteHandle(dsn string, conns int) (*sql.DB, error) {
@@ -177,6 +179,25 @@ func (d *DB) InSnapshot(ctx context.Context, fn func(tx *Tx) error) error {
 	}
 	defer func() { _ = sqlTx.Rollback() }()
 	return fn(&Tx{tx: sqlTx, dialect: d.dialect})
+}
+
+// CopySQLiteTo writes a consistent copy of the SQLite database to a new
+// file with VACUUM INTO, on a connection of its own that reads beside the
+// others. On the one write connection the copy held up every write of the
+// console for as long as it took, and sign-ins and saved sessions ran
+// into their time limit (#635); the read-only connections refuse it. On
+// PostgreSQL it fails.
+func (d *DB) CopySQLiteTo(ctx context.Context, path string) error {
+	if d.dialect != SQLite || d.sqliteDSN == "" {
+		return errors.New("copy the database: not SQLite")
+	}
+	handle, err := openSQLiteHandle(d.sqliteDSN, 1)
+	if err != nil {
+		return err
+	}
+	defer handle.Close()
+	_, err = handle.ExecContext(ctx, `VACUUM INTO ?`, path)
+	return err
 }
 
 // InTx runs fn in a transaction: committed when fn returns nil, rolled back
