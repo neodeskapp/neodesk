@@ -144,6 +144,15 @@ async function openSheet(device: string) {
 	return screen.findByRole('dialog');
 }
 
+describe('Recordings without Recordings view (#635)', () => {
+	test('the page says there is no access and asks the server nothing', async () => {
+		session.permissions = [];
+		render(Page);
+		await new Promise((done) => setTimeout(done, 400));
+		expect(requests.filter((r) => r.url.pathname.startsWith('/api/recordings'))).toEqual([]);
+	});
+});
+
 describe('legal hold on the Recordings page', () => {
 	test('a held recording has the Legal hold tag with when, who and why; the other none', async () => {
 		render(Page);

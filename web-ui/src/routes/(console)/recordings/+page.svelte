@@ -99,8 +99,10 @@
 		}
 	}
 
-	// The search waits for a pause in typing
+	// The search waits for a pause in typing. Without Recordings view the
+	// page shows no access and asks nothing (#635)
 	$effect(() => {
+		if (!allowed) return;
 		const f = { ...filters };
 		const p = pageNo;
 		const timer = setTimeout(() => {
