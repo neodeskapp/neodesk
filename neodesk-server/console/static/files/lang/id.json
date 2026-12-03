@@ -1121,7 +1121,8 @@
       "empty_uses": "Jika kosong, dipakai {value}.",
       "preview_kind_security_alert_new_device": "Peringatan keamanan: perangkat baru",
       "preview_kind_security_alert_join_request": "Peringatan keamanan: permintaan bergabung",
-      "preview_kind_security_alert_failed_signin": "Peringatan keamanan: gagal masuk"
+      "preview_kind_security_alert_failed_signin": "Peringatan keamanan: gagal masuk",
+      "preview_kind_restart_back": "Perangkat yang dimulai ulang kembali online"
     },
     "ui": {
       "search_placeholder": "Cari pengaturan…"
@@ -3636,7 +3637,13 @@
     "cmd_as_ctrl": "Kirim Cmd sebagai Ctrl untuk pintasan umum",
     "file_folder_refused": "Komputer jarak jauh tidak membuka folder ini: {error}",
     "zip_too_large": "Folder terlalu besar untuk satu arsip ZIP (paling banyak {size}).",
-    "file_remote_to_remote_too_large": "Transfer dari satu komputer jarak jauh ke komputer lain melewatkan file hingga {size} melalui browser."
+    "file_remote_to_remote_too_large": "Transfer dari satu komputer jarak jauh ke komputer lain melewatkan file hingga {size} melalui browser.",
+    "restart_notify_hint": "Anda mendapat notifikasi saat perangkat kembali online.",
+    "restart_mail": "Kirimi saya email juga",
+    "restart_back": "{device} kembali online.",
+    "restart_mail_no_address": "Email tidak akan dikirim: akun Anda tidak punya alamat email.",
+    "restart_mail_off": "Email tidak akan dikirim: server ini tidak dapat mengirim email.",
+    "restart_notice_failed": "Notifikasi saat perangkat kembali tidak dapat disiapkan."
   },
   "branding": {
     "identity_desc": "Sesuaikan nama dan deskripsi aplikasi yang ditampilkan di seluruh konsol",
@@ -7572,7 +7579,8 @@
     "loading": "Memuat pemberitahuan…",
     "load_failed": "Pemberitahuan tidak dapat dimuat.",
     "kind_ticket": "Tiket baru dari komputer",
-    "kind_ticket_reply": "Balasan dari komputer"
+    "kind_ticket_reply": "Balasan dari komputer",
+    "kind_restart_back": "Kembali online setelah Anda mulai ulang"
   },
   "accessibility": {
     "title": "Aksesibilitas",
@@ -9843,6 +9851,15 @@
       "period_range": "{from} sampai {to}",
       "button": "Buka laporan",
       "why": "Anda menerima email ini karena {owner} membuat jadwal untuk laporan ini."
+    },
+    "restart_back": {
+      "subject": "{device} kembali online",
+      "preheader": "Perangkat yang Anda mulai ulang sudah terhubung lagi.",
+      "lead": "Anda memulai ulang {device} dari sesi jarak jauh. Perangkat itu sudah terhubung lagi ke server.",
+      "label_restarted": "Dimulai ulang",
+      "label_back": "Kembali online",
+      "why": "Anda menerima email ini karena Anda memintanya saat memulai ulang perangkat.",
+      "heading": "{device} kembali online"
     }
   },
   "device_authorize": {

@@ -298,6 +298,37 @@ describe('rows', () => {
 		expect(v.link).toBe('/registrations');
 	});
 
+	test('a device back after a restart names the device and opens it', () => {
+		const v = describeRow({
+			...base,
+			id: 'restart_back:900100012:1796331600000',
+			kind: 'restart_back',
+			title: 'Reception PC',
+			hostname: 'Reception PC',
+			device_id: '900100012',
+			link: '/devices?open=900100012',
+			restarted_at: '2026-12-03T21:00:00.000Z'
+		});
+		expect(v).toMatchObject({
+			kind: 'restart_back',
+			isRegistration: false,
+			name: 'Reception PC',
+			deviceId: '900100012',
+			detail: '',
+			link: '/devices?open=900100012'
+		});
+		expect(kindText(v)).toBe('notifications.kind_restart_back');
+		// One without a name shows its ID alone, and a link that leaves the console is not followed
+		const bare = describeRow({
+			...base,
+			kind: 'restart_back',
+			title: '900100012',
+			device_id: '900100012',
+			link: '//evil.example'
+		});
+		expect(bare).toMatchObject({ name: '', deviceId: '900100012', link: '/devices' });
+	});
+
 	test('links from the server stay inside the console', () => {
 		expect(describeRow({ ...base, link: 'javascript:alert(1)' }).link).toBe('/help-requests');
 		expect(describeRow({ ...base, link: '//evil.example/x' }).link).toBe('/help-requests');

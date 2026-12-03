@@ -1,8 +1,9 @@
 /**
  * The bell in the top bar (public/js/notif-center.js): help requests,
- * devices asking to join, and tickets the people at computers opened or
- * replied to (A277) or mails opened or answered (tickets by email), newest
- * first, at most ten; unread ones counted.
+ * devices asking to join, tickets the people at computers opened or
+ * replied to (A277) or mails opened or answered (tickets by email), and
+ * the devices the account restarted from a remote session that are back
+ * online, newest first, at most ten; unread ones counted.
  *
  * Loaded at start, every 30 s while the tab is visible (poll() pauses in a
  * hidden tab), when the list opens, and when the panel events say something
@@ -135,7 +136,7 @@ export function onPanelEvent(payload: Record<string, unknown>): void {
 
 /* ── How a row reads (notif-center.js describe()) ── */
 
-export type NotificationKind = 'help_request' | 'registration' | 'ticket' | 'ticket_reply';
+export type NotificationKind = 'help_request' | 'registration' | 'ticket' | 'ticket_reply' | 'restart_back';
 
 export interface NotificationView {
 	kind: NotificationKind;
@@ -181,6 +182,19 @@ export function describe(item: Notification): NotificationView {
 			platform: '',
 			detail: item.kind === 'ticket' ? title : item.message,
 			byMail
+		};
+	}
+	if (item.kind === 'restart_back') {
+		// A device the account restarted is back: the device, and the row opens it
+		return {
+			kind: 'restart_back',
+			isRegistration: false,
+			link: safeLink(item.link, '/devices'),
+			name,
+			deviceId,
+			platform: item.platform,
+			detail: '',
+			byMail: false
 		};
 	}
 	if (isRegistration) {
@@ -229,5 +243,6 @@ export function kindText(view: Pick<NotificationView, 'kind' | 'byMail' | 'name'
 	if (view.kind === 'registration') return t('notifications.kind_registration');
 	if (view.kind === 'ticket') return t('notifications.kind_ticket');
 	if (view.kind === 'ticket_reply') return t('notifications.kind_ticket_reply');
+	if (view.kind === 'restart_back') return t('notifications.kind_restart_back');
 	return t('notifications.help_request');
 }

@@ -68,17 +68,29 @@ vi.mock('../../../src/lib/api/remote.ts', () => ({
 	submitWorkReport: vi.fn()
 }));
 const confirm = vi.hoisted(() => vi.fn(async () => true));
-vi.mock('../../../src/lib/ui/dialogs.svelte.ts', () => ({ confirm }));
+const confirmChecked = vi.hoisted(() =>
+	vi.fn(async (_options: { message?: string; check?: { label: string; checked?: boolean } }) => ({
+		confirmed: true,
+		checked: false
+	}))
+);
+vi.mock('../../../src/lib/ui/dialogs.svelte.ts', () => ({ confirm, confirmChecked }));
+const notice = vi.hoisted(() => ({
+	mailChoice: vi.fn(() => false),
+	rememberMailChoice: vi.fn(),
+	tellWhenBack: vi.fn(async () => {})
+}));
+vi.mock('../../../src/lib/remote/restart-notice.svelte.ts', () => notice);
 
 const { Viewer } = await import('../../../src/lib/remote/viewer.svelte.ts');
 type ViewerData = ConstructorParameters<typeof Viewer>[0]['data'];
 
-function streaming() {
+function streaming(capabilities: Record<string, unknown> = {}) {
 	const d = {
 		success: true,
 		deviceId: '900100012',
 		device: { name: 'demo-build-server', platform: 'Windows' },
-		capabilities: { transport: 'rd' },
+		capabilities: { transport: 'rd', ...capabilities },
 		serverPubKey: 'KEY',
 		connection: null,
 		guestToken: '',
@@ -104,6 +116,11 @@ beforeEach(() => {
 	FakeClient.made = [];
 	sheet.open = false;
 	confirm.mockClear();
+	confirmChecked.mockClear();
+	confirmChecked.mockImplementation(async () => ({ confirmed: true, checked: false }));
+	notice.mailChoice.mockReset().mockReturnValue(false);
+	notice.rememberMailChoice.mockClear();
+	notice.tellWhenBack.mockClear();
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -158,10 +175,57 @@ describe('permissions the device turned off', () => {
 		c.emit('permission', { permission: RESTART, enabled: false });
 		expect(s.allowed.restart).toBe(false);
 		await v.restartRemote();
-		expect(confirm).not.toHaveBeenCalled();
+		expect(confirmChecked).not.toHaveBeenCalled();
 		expect(c.sendRestartRemoteDevice).not.toHaveBeenCalled();
+		expect(notice.tellWhenBack).not.toHaveBeenCalled();
 		c.emit('permission', { permission: RESTART, enabled: true });
 		await v.restartRemote();
 		expect(c.sendRestartRemoteDevice).toHaveBeenCalledOnce();
+	});
+});
+
+describe('restarting the device', () => {
+	test('asks with the mail box as it was last time, and asks to be told when the device is back', async () => {
+		notice.mailChoice.mockReturnValue(true);
+		confirmChecked.mockImplementation(async () => ({ confirmed: true, checked: true }));
+		const { v, c } = streaming();
+		await v.restartRemote();
+		const asked = confirmChecked.mock.calls[0]![0];
+		expect(asked.check).toEqual({ label: 'Also send me a mail', checked: true });
+		expect(asked.message).toContain('You get a notification when the device is back online.');
+		expect(notice.rememberMailChoice).toHaveBeenCalledWith(true);
+		expect(notice.tellWhenBack).toHaveBeenCalledWith('900100012', 'demo-build-server', true);
+		expect(c.sendRestartRemoteDevice).toHaveBeenCalledOnce();
+	});
+
+	test('the box left unticked asks for no mail and is remembered', async () => {
+		const { v } = streaming();
+		await v.restartRemote();
+		expect(confirmChecked.mock.calls[0]![0].check).toEqual({ label: 'Also send me a mail', checked: false });
+		expect(notice.rememberMailChoice).toHaveBeenCalledWith(false);
+		expect(notice.tellWhenBack).toHaveBeenCalledWith('900100012', 'demo-build-server', false);
+	});
+
+	test('Cancel restarts nothing, asks for nothing and keeps the remembered choice', async () => {
+		confirmChecked.mockImplementation(async () => ({ confirmed: false, checked: true }));
+		const { v, c } = streaming();
+		await v.restartRemote();
+		expect(c.sendRestartRemoteDevice).not.toHaveBeenCalled();
+		expect(notice.tellWhenBack).not.toHaveBeenCalled();
+		expect(notice.rememberMailChoice).not.toHaveBeenCalled();
+	});
+
+	test.each([
+		['a guest link', { guest_access: true, guest_peer_ids: ['900100012'] }],
+		['a remote target', { remote_target: true }]
+	])('%s restarts without the box and without a watch', async (_what, capabilities) => {
+		const { v, c } = streaming(capabilities);
+		await v.restartRemote();
+		const asked = confirmChecked.mock.calls[0]![0];
+		expect(asked.check).toBeUndefined();
+		expect(asked.message).not.toContain('notification');
+		expect(c.sendRestartRemoteDevice).toHaveBeenCalledOnce();
+		expect(notice.tellWhenBack).not.toHaveBeenCalled();
+		expect(notice.rememberMailChoice).not.toHaveBeenCalled();
 	});
 });

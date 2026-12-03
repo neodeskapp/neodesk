@@ -1119,7 +1119,8 @@
       "empty_uses": "Puste oznacza {value}.",
       "preview_kind_security_alert_new_device": "Alert bezpieczeństwa: nowe urządzenia",
       "preview_kind_security_alert_join_request": "Alert bezpieczeństwa: prośby o dołączenie",
-      "preview_kind_security_alert_failed_signin": "Alert bezpieczeństwa: nieudane logowania"
+      "preview_kind_security_alert_failed_signin": "Alert bezpieczeństwa: nieudane logowania",
+      "preview_kind_restart_back": "Zrestartowane urządzenie jest znowu online"
     },
     "ui": {
       "search_placeholder": "Szukaj w ustawieniach…"
@@ -3693,7 +3694,13 @@
     "cmd_as_ctrl": "Wysyłaj Cmd jako Ctrl w typowych skrótach",
     "file_folder_refused": "Komputer zdalny nie otworzył tego folderu: {error}",
     "zip_too_large": "Folder jest za duży na jedno archiwum ZIP (najwyżej {size}).",
-    "file_remote_to_remote_too_large": "Przesyłanie z jednego komputera zdalnego na drugi przekazuje przez przeglądarkę pliki do {size}."
+    "file_remote_to_remote_too_large": "Przesyłanie z jednego komputera zdalnego na drugi przekazuje przez przeglądarkę pliki do {size}.",
+    "restart_notify_hint": "Dostaniesz powiadomienie, gdy urządzenie znów będzie online.",
+    "restart_mail": "Wyślij mi też wiadomość e-mail",
+    "restart_back": "{device} jest znowu online.",
+    "restart_mail_no_address": "Wiadomość nie przyjdzie: Twoje konto nie ma adresu e-mail.",
+    "restart_mail_off": "Wiadomość nie przyjdzie: ten serwer nie może wysyłać poczty.",
+    "restart_notice_failed": "Nie udało się ustawić powiadomienia o powrocie urządzenia."
   },
   "branding": {
     "identity_desc": "Dostosuj nazwę i opis aplikacji wyświetlane w konsoli",
@@ -5170,7 +5177,8 @@
     "loading": "Wczytywanie powiadomień…",
     "load_failed": "Nie udało się wczytać powiadomień.",
     "kind_ticket": "Nowe zgłoszenie z komputera",
-    "kind_ticket_reply": "Odpowiedź z komputera"
+    "kind_ticket_reply": "Odpowiedź z komputera",
+    "kind_restart_back": "Znowu online po Twoim restarcie"
   },
   "desktop": {
     "wp_images": "Obrazy",
@@ -9939,6 +9947,15 @@
       "period_range": "od {from} do {to}",
       "button": "Otwórz raport",
       "why": "Dostajesz tę wiadomość, bo {owner} ustawił(a) harmonogram dla tego raportu."
+    },
+    "restart_back": {
+      "subject": "{device} jest znowu online",
+      "preheader": "Urządzenie, które zostało przez Ciebie zrestartowane, jest znowu połączone.",
+      "lead": "Urządzenie {device} zostało przez Ciebie zrestartowane w sesji zdalnej. Jest znowu połączone z serwerem.",
+      "label_restarted": "Restart",
+      "label_back": "Znowu online",
+      "why": "Dostajesz tę wiadomość, bo została zamówiona przy restarcie urządzenia.",
+      "heading": "{device} jest znowu online"
     }
   },
   "device_authorize": {

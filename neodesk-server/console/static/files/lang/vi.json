@@ -1121,7 +1121,8 @@
       "empty_uses": "Để trống thì dùng {value}.",
       "preview_kind_security_alert_new_device": "Cảnh báo bảo mật: thiết bị mới",
       "preview_kind_security_alert_join_request": "Cảnh báo bảo mật: yêu cầu tham gia",
-      "preview_kind_security_alert_failed_signin": "Cảnh báo bảo mật: đăng nhập thất bại"
+      "preview_kind_security_alert_failed_signin": "Cảnh báo bảo mật: đăng nhập thất bại",
+      "preview_kind_restart_back": "Thiết bị đã khởi động lại trực tuyến trở lại"
     },
     "ui": {
       "search_placeholder": "Tìm kiếm cài đặt…"
@@ -3636,7 +3637,13 @@
     "cmd_as_ctrl": "Gửi Cmd thành Ctrl cho các phím tắt thông dụng",
     "file_folder_refused": "Máy tính từ xa không mở thư mục này: {error}",
     "zip_too_large": "Thư mục quá lớn cho một tệp ZIP (tối đa {size}).",
-    "file_remote_to_remote_too_large": "Truyền từ một máy tính từ xa sang máy khác chuyển qua trình duyệt các tệp tối đa {size}."
+    "file_remote_to_remote_too_large": "Truyền từ một máy tính từ xa sang máy khác chuyển qua trình duyệt các tệp tối đa {size}.",
+    "restart_notify_hint": "Bạn sẽ nhận được thông báo khi thiết bị trực tuyến trở lại.",
+    "restart_mail": "Gửi cả email cho tôi",
+    "restart_back": "{device} đã trực tuyến trở lại.",
+    "restart_mail_no_address": "Sẽ không có email: tài khoản của bạn không có địa chỉ email.",
+    "restart_mail_off": "Sẽ không có email: máy chủ này không gửi được email.",
+    "restart_notice_failed": "Không thiết lập được thông báo khi thiết bị trở lại."
   },
   "branding": {
     "identity_desc": "Tùy chỉnh tên ứng dụng và mô tả hiển thị trên bảng điều khiển",
@@ -7572,7 +7579,8 @@
     "loading": "Đang tải thông báo…",
     "load_failed": "Không tải được thông báo.",
     "kind_ticket": "Phiếu mới từ máy tính",
-    "kind_ticket_reply": "Phản hồi từ máy tính"
+    "kind_ticket_reply": "Phản hồi từ máy tính",
+    "kind_restart_back": "Trực tuyến trở lại sau khi bạn khởi động lại"
   },
   "accessibility": {
     "title": "Trợ năng",
@@ -9843,6 +9851,15 @@
       "period_range": "Từ {from} đến {to}",
       "button": "Mở báo cáo",
       "why": "Bạn nhận email này vì {owner} đã thiết lập lịch gửi cho báo cáo này."
+    },
+    "restart_back": {
+      "subject": "{device} đã trực tuyến trở lại",
+      "preheader": "Thiết bị bạn đã khởi động lại đã kết nối trở lại.",
+      "lead": "Bạn đã khởi động lại {device} từ một phiên từ xa. Thiết bị đã kết nối lại với máy chủ.",
+      "label_restarted": "Khởi động lại lúc",
+      "label_back": "Trực tuyến trở lại lúc",
+      "why": "Bạn nhận email này vì bạn đã yêu cầu khi khởi động lại thiết bị.",
+      "heading": "{device} đã trực tuyến trở lại"
     }
   },
   "device_authorize": {

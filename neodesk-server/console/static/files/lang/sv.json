@@ -1121,7 +1121,8 @@
       "empty_uses": "Tomt använder {value}.",
       "preview_kind_security_alert_new_device": "Säkerhetslarm: nya enheter",
       "preview_kind_security_alert_join_request": "Säkerhetslarm: anslutningsförfrågningar",
-      "preview_kind_security_alert_failed_signin": "Säkerhetslarm: misslyckade inloggningar"
+      "preview_kind_security_alert_failed_signin": "Säkerhetslarm: misslyckade inloggningar",
+      "preview_kind_restart_back": "Omstartad enhet är online igen"
     },
     "ui": {
       "search_placeholder": "Sök i inställningar…"
@@ -3636,7 +3637,13 @@
     "cmd_as_ctrl": "Skicka Cmd som Ctrl i vanliga kortkommandon",
     "file_folder_refused": "Fjärrdatorn öppnade inte den här mappen: {error}",
     "zip_too_large": "Mappen är för stor för ett ZIP-arkiv (högst {size}).",
-    "file_remote_to_remote_too_large": "En överföring från en fjärrdator till en annan skickar filer upp till {size} genom webbläsaren."
+    "file_remote_to_remote_too_large": "En överföring från en fjärrdator till en annan skickar filer upp till {size} genom webbläsaren.",
+    "restart_notify_hint": "Du får en avisering när enheten är online igen.",
+    "restart_mail": "Skicka även ett mejl till mig",
+    "restart_back": "{device} är online igen.",
+    "restart_mail_no_address": "Inget mejl kommer: ditt konto har ingen e-postadress.",
+    "restart_mail_off": "Inget mejl kommer: den här servern kan inte skicka mejl.",
+    "restart_notice_failed": "Aviseringen om att enheten är tillbaka kunde inte ställas in."
   },
   "branding": {
     "identity_desc": "Anpassa programmets namn och beskrivning som visas på konsolen",
@@ -7572,7 +7579,8 @@
     "loading": "Läser in aviseringar…",
     "load_failed": "Det gick inte att läsa in aviseringarna.",
     "kind_ticket": "Nytt ärende från en dator",
-    "kind_ticket_reply": "Svar från en dator"
+    "kind_ticket_reply": "Svar från en dator",
+    "kind_restart_back": "Online igen efter din omstart"
   },
   "accessibility": {
     "title": "Tillgänglighet",
@@ -9843,6 +9851,15 @@
       "period_range": "{from} till {to}",
       "button": "Öppna rapporten",
       "why": "Du får det här mejlet eftersom {owner} har schemalagt den här rapporten."
+    },
+    "restart_back": {
+      "subject": "{device} är online igen",
+      "preheader": "Enheten du startade om är ansluten igen.",
+      "lead": "Du startade om {device} från en fjärrsession. Den är ansluten till servern igen.",
+      "label_restarted": "Omstartad",
+      "label_back": "Online igen",
+      "why": "Du får det här mejlet eftersom du bad om det när du startade om enheten.",
+      "heading": "{device} är online igen"
     }
   },
   "device_authorize": {

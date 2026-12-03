@@ -1115,7 +1115,8 @@
       "empty_uses": "Leer wird {value} verwendet.",
       "preview_kind_security_alert_new_device": "Sicherheitswarnung: neue Geräte",
       "preview_kind_security_alert_join_request": "Sicherheitswarnung: Beitrittsanfragen",
-      "preview_kind_security_alert_failed_signin": "Sicherheitswarnung: fehlgeschlagene Anmeldungen"
+      "preview_kind_security_alert_failed_signin": "Sicherheitswarnung: fehlgeschlagene Anmeldungen",
+      "preview_kind_restart_back": "Neu gestartetes Gerät ist wieder online"
     },
     "ui": {
       "search_placeholder": "Einstellungen durchsuchen…"
@@ -3630,7 +3631,13 @@
     "cmd_as_ctrl": "Cmd bei gängigen Tastenkürzeln als Strg senden",
     "file_folder_refused": "Der entfernte Computer hat diesen Ordner nicht geöffnet: {error}",
     "zip_too_large": "Der Ordner ist zu groß für ein ZIP-Archiv (höchstens {size}).",
-    "file_remote_to_remote_too_large": "Eine Übertragung von einem entfernten Computer zu einem anderen gibt Dateien bis {size} durch den Browser."
+    "file_remote_to_remote_too_large": "Eine Übertragung von einem entfernten Computer zu einem anderen gibt Dateien bis {size} durch den Browser.",
+    "restart_notify_hint": "Du bekommst eine Benachrichtigung, sobald das Gerät wieder online ist.",
+    "restart_mail": "Mir auch eine Mail schicken",
+    "restart_back": "{device} ist wieder online.",
+    "restart_mail_no_address": "Es kommt keine Mail: Dein Konto hat keine E-Mail-Adresse.",
+    "restart_mail_off": "Es kommt keine Mail: Dieser Server kann keine Mails senden.",
+    "restart_notice_failed": "Die Benachrichtigung, sobald das Gerät zurück ist, konnte nicht eingerichtet werden."
   },
   "branding": {
     "identity_desc": "Name und Logo in der Seitenleiste, im Browser-Tab und auf der Anmeldeseite.",
@@ -7566,7 +7573,8 @@
     "loading": "Benachrichtigungen werden geladen…",
     "load_failed": "Benachrichtigungen konnten nicht geladen werden.",
     "kind_ticket": "Neues Ticket von einem Computer",
-    "kind_ticket_reply": "Antwort von einem Computer"
+    "kind_ticket_reply": "Antwort von einem Computer",
+    "kind_restart_back": "Nach deinem Neustart wieder online"
   },
   "accessibility": {
     "title": "Barrierefreiheit",
@@ -9837,6 +9845,15 @@
       "period_range": "{from} bis {to}",
       "button": "Bericht öffnen",
       "why": "Du bekommst diese Mail, weil {owner} einen Zeitplan für diesen Bericht eingerichtet hat."
+    },
+    "restart_back": {
+      "subject": "{device} ist wieder online",
+      "preheader": "Das Gerät, das du neu gestartet hast, ist wieder verbunden.",
+      "lead": "Du hast {device} aus einer Fernsitzung neu gestartet. Das Gerät ist wieder mit dem Server verbunden.",
+      "label_restarted": "Neu gestartet",
+      "label_back": "Wieder online",
+      "why": "Du bekommst diese Mail, weil du sie beim Neustart des Geräts angefordert hast.",
+      "heading": "{device} ist wieder online"
     }
   },
   "device_authorize": {

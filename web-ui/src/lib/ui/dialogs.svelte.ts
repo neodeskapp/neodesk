@@ -1,7 +1,9 @@
 /**
  * Dialogs from code: `if (await confirm({ title, message, confirmLabel, danger: true })) ...`,
  * `const name = await prompt({ title, label, value })` (null when cancelled),
- * `await alert({ title, message })`. DialogHost (mounted once by the shell)
+ * `await alert({ title, message })`. A question with one checkbox to it:
+ * `const { confirmed, checked } = await confirmChecked({ title, check: { label } })`.
+ * DialogHost (mounted once by the shell)
  * shows them. Each one is a Dialog, so the layer rules apply: one opened
  * while a sheet is open sits on top of it and Escape closes only the
  * dialog; a new one replaces an open dialog, which then answers as
@@ -19,6 +21,14 @@ export interface ConfirmOptions {
 	confirmIcon?: string;
 	/** The answer destroys something: the button is red */
 	danger?: boolean;
+	/** A checkbox below the message; confirmChecked() answers with its state */
+	check?: { label: string; hint?: string; checked?: boolean };
+}
+
+export interface CheckedAnswer {
+	confirmed: boolean;
+	/** The checkbox as it was when the dialog closed; false without one */
+	checked: boolean;
 }
 
 export interface PromptOptions {
@@ -41,7 +51,14 @@ export interface AlertOptions {
 }
 
 export type DialogRequest =
-	| { id: number; kind: 'confirm'; options: ConfirmOptions; settle: (answer: boolean) => void }
+	| {
+			id: number;
+			kind: 'confirm';
+			options: ConfirmOptions;
+			/** The checkbox's state, which DialogHost writes */
+			box: { checked: boolean };
+			settle: (answer: boolean) => void;
+	  }
 	| { id: number; kind: 'prompt'; options: PromptOptions; settle: (answer: string | null) => void }
 	| { id: number; kind: 'alert'; options: AlertOptions; settle: (answer: undefined) => void };
 
@@ -70,7 +87,16 @@ function open<T>(make: (id: number, settle: (answer: T) => void) => DialogReques
 
 /** Ask a yes/no question. Resolves true for the confirm button, false otherwise. */
 export function confirm(options: ConfirmOptions): Promise<boolean> {
-	return open<boolean>((id, settle) => ({ id, kind: 'confirm', options, settle }));
+	return confirmChecked(options).then((a) => a.confirmed);
+}
+
+/** Ask a yes/no question with a checkbox (options.check). Resolves the button and the box. */
+export function confirmChecked(options: ConfirmOptions): Promise<CheckedAnswer> {
+	const box = { checked: options.check?.checked ?? false };
+	return open<boolean>((id, settle) => ({ id, kind: 'confirm', options, box, settle })).then((confirmed) => ({
+		confirmed,
+		checked: options.check ? box.checked : false
+	}));
 }
 
 /** Ask for one value. Resolves the text, or null when cancelled. */

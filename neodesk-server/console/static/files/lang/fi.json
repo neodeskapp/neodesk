@@ -1121,7 +1121,8 @@
       "empty_uses": "Tyhjänä käytetään arvoa {value}.",
       "preview_kind_security_alert_new_device": "Turvallisuushälytys: uudet laitteet",
       "preview_kind_security_alert_join_request": "Turvallisuushälytys: liittymispyynnöt",
-      "preview_kind_security_alert_failed_signin": "Turvallisuushälytys: epäonnistuneet kirjautumiset"
+      "preview_kind_security_alert_failed_signin": "Turvallisuushälytys: epäonnistuneet kirjautumiset",
+      "preview_kind_restart_back": "Uudelleenkäynnistetty laite on taas verkossa"
     },
     "ui": {
       "search_placeholder": "Hae asetuksista…"
@@ -3636,7 +3637,13 @@
     "cmd_as_ctrl": "Lähetä Cmd Ctrl-näppäimenä tavallisissa pikanäppäimissä",
     "file_folder_refused": "Etätietokone ei avannut tätä kansiota: {error}",
     "zip_too_large": "Kansio on liian suuri yhteen ZIP-arkistoon (enintään {size}).",
-    "file_remote_to_remote_too_large": "Siirto etätietokoneelta toiselle välittää selaimen kautta enintään {size} kokoisia tiedostoja."
+    "file_remote_to_remote_too_large": "Siirto etätietokoneelta toiselle välittää selaimen kautta enintään {size} kokoisia tiedostoja.",
+    "restart_notify_hint": "Saat ilmoituksen, kun laite on taas verkossa.",
+    "restart_mail": "Lähetä minulle myös sähköposti",
+    "restart_back": "{device} on taas verkossa.",
+    "restart_mail_no_address": "Sähköpostia ei tule: tililläsi ei ole sähköpostiosoitetta.",
+    "restart_mail_off": "Sähköpostia ei tule: tämä palvelin ei voi lähettää sähköpostia.",
+    "restart_notice_failed": "Ilmoitusta laitteen paluusta ei voitu ottaa käyttöön."
   },
   "branding": {
     "identity_desc": "Mukauta konsolissa näkyvää sovelluksen nimeä ja kuvausta",
@@ -7572,7 +7579,8 @@
     "loading": "Ladataan ilmoituksia…",
     "load_failed": "Ilmoituksia ei voitu ladata.",
     "kind_ticket": "Uusi tiketti tietokoneelta",
-    "kind_ticket_reply": "Vastaus tietokoneelta"
+    "kind_ticket_reply": "Vastaus tietokoneelta",
+    "kind_restart_back": "Taas verkossa uudelleenkäynnistyksesi jälkeen"
   },
   "accessibility": {
     "title": "Saavutettavuus",
@@ -9843,6 +9851,15 @@
       "period_range": "{from}–{to}",
       "button": "Avaa raportti",
       "why": "Saat tämän viestin, koska {owner} on ajastanut tämän raportin."
+    },
+    "restart_back": {
+      "subject": "{device} on taas verkossa",
+      "preheader": "Uudelleenkäynnistämäsi laite on taas yhteydessä.",
+      "lead": "Käynnistit laitteen {device} uudelleen etäistunnosta. Se on taas yhteydessä palvelimeen.",
+      "label_restarted": "Käynnistetty uudelleen",
+      "label_back": "Taas verkossa",
+      "why": "Saat tämän viestin, koska pyysit sitä käynnistäessäsi laitteen uudelleen.",
+      "heading": "{device} on taas verkossa"
     }
   },
   "device_authorize": {

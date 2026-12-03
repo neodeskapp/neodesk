@@ -1128,7 +1128,8 @@
       "empty_uses": "إذا تُرك فارغًا يُستخدم {value}.",
       "preview_kind_security_alert_new_device": "تنبيه أمني: أجهزة جديدة",
       "preview_kind_security_alert_join_request": "تنبيه أمني: طلبات الانضمام",
-      "preview_kind_security_alert_failed_signin": "تنبيه أمني: تسجيلات دخول فاشلة"
+      "preview_kind_security_alert_failed_signin": "تنبيه أمني: تسجيلات دخول فاشلة",
+      "preview_kind_restart_back": "عاد الجهاز المعاد تشغيله إلى الاتصال"
     },
     "ui": {
       "search_placeholder": "البحث في الإعدادات…"
@@ -3723,7 +3724,13 @@
     "cmd_as_ctrl": "إرسال Cmd كـ Ctrl في الاختصارات الشائعة",
     "file_folder_refused": "لم يفتح الكمبيوتر البعيد هذا المجلد: {error}",
     "zip_too_large": "المجلد أكبر من أن يوضع في أرشيف ZIP واحد (بحد أقصى {size}).",
-    "file_remote_to_remote_too_large": "ينقل التحويل من حاسوب بعيد إلى آخر عبر المتصفح ملفات يصل حجمها إلى {size}."
+    "file_remote_to_remote_too_large": "ينقل التحويل من حاسوب بعيد إلى آخر عبر المتصفح ملفات يصل حجمها إلى {size}.",
+    "restart_notify_hint": "سيصلك إشعار عندما يعود الجهاز متصلاً.",
+    "restart_mail": "أرسل لي رسالة بريد أيضاً",
+    "restart_back": "عاد {device} إلى الاتصال.",
+    "restart_mail_no_address": "لن تصلك رسالة: حسابك ليس له عنوان بريد إلكتروني.",
+    "restart_mail_off": "لن تصلك رسالة: هذا الخادم لا يستطيع إرسال البريد.",
+    "restart_notice_failed": "تعذّر إعداد الإشعار بعودة الجهاز."
   },
   "branding": {
     "identity_desc": "قم بتخصيص اسم التطبيق والوصف الموضح عبر وحدة التحكم",
@@ -7734,7 +7741,8 @@
     "loading": "جارٍ تحميل الإشعارات…",
     "load_failed": "تعذّر تحميل الإشعارات.",
     "kind_ticket": "تذكرة جديدة من كمبيوتر",
-    "kind_ticket_reply": "رد من كمبيوتر"
+    "kind_ticket_reply": "رد من كمبيوتر",
+    "kind_restart_back": "عاد إلى الاتصال بعد إعادة التشغيل"
   },
   "accessibility": {
     "title": "إمكانية الوصول",
@@ -10014,6 +10022,15 @@
       "period_range": "من {from} إلى {to}",
       "button": "فتح التقرير",
       "why": "تصلك هذه الرسالة لأن {owner} أعدّ جدولًا لهذا التقرير."
+    },
+    "restart_back": {
+      "subject": "عاد {device} إلى الاتصال",
+      "preheader": "الجهاز الذي أعدت تشغيله متصل من جديد.",
+      "lead": "أعدت تشغيل {device} من جلسة عن بُعد. وقد عاد متصلاً بالخادم.",
+      "label_restarted": "وقت إعادة التشغيل",
+      "label_back": "وقت العودة إلى الاتصال",
+      "why": "تصلك هذه الرسالة لأنك طلبتها عند إعادة تشغيل الجهاز.",
+      "heading": "عاد {device} إلى الاتصال"
     }
   },
   "device_authorize": {

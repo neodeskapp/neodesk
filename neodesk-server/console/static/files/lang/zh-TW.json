@@ -1119,7 +1119,8 @@
       "empty_uses": "留空則使用 {value}。",
       "preview_kind_security_alert_new_device": "安全警示：新設備",
       "preview_kind_security_alert_join_request": "安全警示：加入請求",
-      "preview_kind_security_alert_failed_signin": "安全警示：登入失敗"
+      "preview_kind_security_alert_failed_signin": "安全警示：登入失敗",
+      "preview_kind_restart_back": "重新啟動的裝置已重新上線"
     },
     "ui": {
       "search_placeholder": "搜尋設定…"
@@ -3651,7 +3652,13 @@
     "cmd_as_ctrl": "常用快速鍵中將 Cmd 作為 Ctrl 傳送",
     "file_folder_refused": "遠端電腦未開啟此資料夾：{error}",
     "zip_too_large": "資料夾太大，無法放入一個 ZIP 壓縮檔（最多 {size}）。",
-    "file_remote_to_remote_too_large": "在兩台遠端電腦之間傳輸時，經由瀏覽器傳遞的檔案最大為 {size}。"
+    "file_remote_to_remote_too_large": "在兩台遠端電腦之間傳輸時，經由瀏覽器傳遞的檔案最大為 {size}。",
+    "restart_notify_hint": "裝置重新上線時，您會收到通知。",
+    "restart_mail": "同時寄郵件給我",
+    "restart_back": "{device} 已重新上線。",
+    "restart_mail_no_address": "不會寄出郵件：您的帳戶沒有電子郵件地址。",
+    "restart_mail_off": "不會寄出郵件：這部伺服器無法寄送郵件。",
+    "restart_notice_failed": "無法設定裝置回來時的通知。"
   },
   "branding": {
     "identity_desc": "自定義控制檯中顯示的應用名稱和描述",
@@ -5104,7 +5111,8 @@
     "loading": "正在載入通知…",
     "load_failed": "無法載入通知。",
     "kind_ticket": "來自電腦的新工單",
-    "kind_ticket_reply": "來自電腦的回覆"
+    "kind_ticket_reply": "來自電腦的回覆",
+    "kind_restart_back": "您重新啟動後已重新上線"
   },
   "desktop": {
     "wp_images": "圖片",
@@ -9841,6 +9849,15 @@
       "period_range": "{from} 至 {to}",
       "button": "開啟報表",
       "why": "您收到這封郵件，是因為 {owner} 為此報表設定了排程。"
+    },
+    "restart_back": {
+      "subject": "{device} 已重新上線",
+      "preheader": "您重新啟動的裝置已再次連線。",
+      "lead": "您從遠端工作階段重新啟動了 {device}。裝置已再次連線到伺服器。",
+      "label_restarted": "重新啟動時間",
+      "label_back": "重新上線時間",
+      "why": "您收到這封郵件，是因為您在重新啟動裝置時要求寄送。",
+      "heading": "{device} 已重新上線"
     }
   },
   "device_authorize": {

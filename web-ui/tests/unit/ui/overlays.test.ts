@@ -10,7 +10,7 @@ import Pagination from '../../../src/lib/ui/Pagination.svelte';
 import Disclosure from '../../../src/lib/ui/Disclosure.svelte';
 import Notice from '../../../src/lib/ui/Notice.svelte';
 import States from '../../../src/lib/ui/States.svelte';
-import { confirm, prompt } from '../../../src/lib/ui/dialogs.svelte.ts';
+import { confirm, confirmChecked, prompt } from '../../../src/lib/ui/dialogs.svelte.ts';
 import { toast, dismissAll } from '../../../src/lib/ui/toasts.svelte.ts';
 import { openLayers } from '../../../src/lib/ui/layers.ts';
 
@@ -329,6 +329,51 @@ describe('confirm() and prompt()', () => {
 		await user.keyboard('{Escape}');
 		await expect(esc).resolves.toBe(false);
 		expect(screen.queryByRole('dialog')).toBeNull();
+	});
+
+	test('confirmChecked shows a checkbox and answers with the button and the box', async () => {
+		const user = userEvent.setup();
+		render(DialogHost);
+		const ticked = confirmChecked({
+			title: 'Restart device?',
+			confirmLabel: 'Restart',
+			check: { label: 'Also send me a mail' }
+		});
+		await tick();
+		const box = screen.getByRole('checkbox', { name: 'Also send me a mail' });
+		expect(box).not.toBeChecked();
+		await user.click(box);
+		await user.click(screen.getByRole('button', { name: 'Restart' }));
+		await expect(ticked).resolves.toEqual({ confirmed: true, checked: true });
+
+		// It starts as the caller says, and comes back as the person left it
+		const unticked = confirmChecked({
+			title: 'Restart device?',
+			confirmLabel: 'Restart',
+			check: { label: 'Also send me a mail', checked: true }
+		});
+		await tick();
+		const again = screen.getByRole('checkbox', { name: 'Also send me a mail' });
+		expect(again).toBeChecked();
+		await user.click(again);
+		await user.click(screen.getByRole('button', { name: 'Restart' }));
+		await expect(unticked).resolves.toEqual({ confirmed: true, checked: false });
+
+		// Cancel says no, with the box as it was
+		const cancelled = confirmChecked({
+			title: 'Restart device?',
+			check: { label: 'Also send me a mail', checked: true }
+		});
+		await tick();
+		await user.click(screen.getByRole('button', { name: 'Cancel' }));
+		await expect(cancelled).resolves.toEqual({ confirmed: false, checked: true });
+
+		// A plain confirm has no box
+		const plain = confirmChecked({ title: 'Restart device?', confirmLabel: 'Restart' });
+		await tick();
+		expect(screen.queryByRole('checkbox')).toBeNull();
+		await user.click(screen.getByRole('button', { name: 'Restart' }));
+		await expect(plain).resolves.toEqual({ confirmed: true, checked: false });
 	});
 
 	test('a second confirm replaces the first, which answers false', async () => {

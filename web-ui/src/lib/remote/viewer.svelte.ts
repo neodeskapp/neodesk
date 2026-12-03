@@ -15,7 +15,7 @@ import { sessionChat, type SessionBridge } from '#lib/chat/session-bridge.ts';
 import { formatBytes, formatDateTime } from '#lib/i18n/format.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 import { toast } from '#lib/ui/toasts.svelte.ts';
-import { confirm } from '#lib/ui/dialogs.svelte.ts';
+import { confirm, confirmChecked } from '#lib/ui/dialogs.svelte.ts';
 import {
 	acceptCertificate,
 	getBillingCheck,
@@ -82,6 +82,7 @@ import {
 	type DisplayPrefs
 } from './display-prefs.ts';
 import { CODECS, fpsForMode, loadPrefs, presetForQuality, savePrefs, type ViewerPrefs } from './prefs.ts';
+import { mailChoice, rememberMailChoice, tellWhenBack } from './restart-notice.svelte.ts';
 import { secureStore } from './secure-store.ts';
 import { ScreenRecorder } from './recording/screen.ts';
 import type { WatermarkInfo } from './recording/watermark.ts';
@@ -1905,16 +1906,35 @@ export class Viewer {
 		this.focusScreen();
 	}
 
+	/**
+	 * Restart the device after a confirmation. An account is told when the
+	 * device is back online (lib/remote/restart-notice), with a mail when it
+	 * ticks the box; a guest link has no account to tell, and a remote
+	 * target is no device that registers with the server.
+	 */
 	async restartRemote(): Promise<void> {
 		const s = this.active;
 		if (!s?.client || !this.inputClient() || !s.allowed.restart) return;
-		const ok = await confirm({
+		const notify = !this.guest && !this.remoteTarget && this.userId !== null;
+		const question = tf('remote.confirm_restart', 'Restart the remote device?');
+		const { confirmed, checked } = await confirmChecked({
 			title: tf('remote.restart_remote', 'Restart remote device'),
-			message: tf('remote.confirm_restart', 'Restart the remote device?'),
+			message: notify
+				? `${question} ${tf('remote.restart_notify_hint', 'You get a notification when the device is back online.')}`
+				: question,
 			confirmLabel: tf('remote.restart_remote', 'Restart remote device'),
-			danger: true
+			danger: true,
+			check: notify
+				? { label: tf('remote.restart_mail', 'Also send me a mail'), checked: mailChoice() }
+				: undefined
 		});
-		if (ok && s.client) s.client.sendRestartRemoteDevice?.();
+		if (!confirmed || !s.client) return;
+		if (notify) {
+			rememberMailChoice(checked);
+			// Not waited for: the device needs longer to go offline than the server to note the watch
+			void tellWhenBack(s.deviceId, s.label, checked);
+		}
+		s.client.sendRestartRemoteDevice?.();
 	}
 
 	refreshScreen(): void {

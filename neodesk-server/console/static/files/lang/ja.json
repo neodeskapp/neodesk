@@ -1115,7 +1115,8 @@
       "empty_uses": "空欄の場合は {value} を使います。",
       "preview_kind_security_alert_new_device": "セキュリティアラート: 新しいデバイス",
       "preview_kind_security_alert_join_request": "セキュリティアラート: 参加リクエスト",
-      "preview_kind_security_alert_failed_signin": "セキュリティアラート: サインインの失敗"
+      "preview_kind_security_alert_failed_signin": "セキュリティアラート: サインインの失敗",
+      "preview_kind_restart_back": "再起動したデバイスがオンラインに戻りました"
     },
     "ui": {
       "search_placeholder": "設定を検索…"
@@ -3630,7 +3631,13 @@
     "cmd_as_ctrl": "よく使うショートカットで Cmd を Ctrl として送る",
     "file_folder_refused": "リモートコンピューターはこのフォルダーを開きませんでした: {error}",
     "zip_too_large": "フォルダーが大きすぎて 1 つの ZIP アーカイブにまとめられません (最大 {size})。",
-    "file_remote_to_remote_too_large": "リモートコンピューター間の転送では、ブラウザー経由で最大 {size} のファイルを送れます。"
+    "file_remote_to_remote_too_large": "リモートコンピューター間の転送では、ブラウザー経由で最大 {size} のファイルを送れます。",
+    "restart_notify_hint": "デバイスがオンラインに戻ると通知が届きます。",
+    "restart_mail": "メールでも知らせる",
+    "restart_back": "{device} がオンラインに戻りました。",
+    "restart_mail_no_address": "メールは届きません。アカウントにメールアドレスがありません。",
+    "restart_mail_off": "メールは届きません。このサーバーはメールを送信できません。",
+    "restart_notice_failed": "デバイスが戻ったときの通知を設定できませんでした。"
   },
   "branding": {
     "identity_desc": "コンソール全体に表示されるアプリケーション名と説明をカスタマイズする",
@@ -7566,7 +7573,8 @@
     "loading": "通知を読み込んでいます…",
     "load_failed": "通知を読み込めませんでした。",
     "kind_ticket": "コンピューターからの新しいチケット",
-    "kind_ticket_reply": "コンピューターからの返信"
+    "kind_ticket_reply": "コンピューターからの返信",
+    "kind_restart_back": "再起動後、オンラインに戻りました"
   },
   "accessibility": {
     "title": "アクセシビリティ",
@@ -9837,6 +9845,15 @@
       "period_range": "{from}～{to}",
       "button": "レポートを開く",
       "why": "{owner} がこのレポートのスケジュールを設定したため、このメールが届いています。"
+    },
+    "restart_back": {
+      "subject": "{device} がオンラインに戻りました",
+      "preheader": "再起動したデバイスが再び接続されました。",
+      "lead": "リモートセッションから {device} を再起動しました。デバイスは再びサーバーに接続されています。",
+      "label_restarted": "再起動",
+      "label_back": "オンライン復帰",
+      "why": "デバイスの再起動時にこのメールを希望されたため、お送りしています。",
+      "heading": "{device} がオンラインに戻りました"
     }
   },
   "device_authorize": {

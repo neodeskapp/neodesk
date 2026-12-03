@@ -215,6 +215,13 @@ func isMissingClientSessionsTable(err error) bool {
 	return false
 }
 
+// ClientSessionUser is the account of a desktop app's sign-in token: its
+// name and role, ok false for a token that is not a live one. The console
+// asks it for the routes it answers on the client API port itself.
+func (s *Server) ClientSessionUser(token string) (username, role string, ok bool) {
+	return s.authenticateClientSession(token)
+}
+
 func (s *Server) authenticateClientSession(token string) (username, role string, ok bool) {
 	if !isOpaqueClientToken(token) {
 		return "", "", false

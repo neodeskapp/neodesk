@@ -74,7 +74,7 @@ func TestMailPreviews(t *testing.T) {
 		var list struct {
 			Kinds []struct{ Kind string } `json:"kinds"`
 		}
-		if err := json.Unmarshal([]byte(res.Body), &list); err != nil || len(list.Kinds) != 22 {
+		if err := json.Unmarshal([]byte(res.Body), &list); err != nil || len(list.Kinds) != len(mailcatalog.Kinds) || len(list.Kinds) < 23 {
 			t.Fatalf("list: %d %s", res.Status, res.Body)
 		}
 		for _, k := range list.Kinds {

@@ -31,6 +31,8 @@ export interface Notification {
 	reporter: string;
 	/** Tickets: where they came from, 'device' or 'mail'; '' for other kinds */
 	source: string;
+	/** A device back after a restart: when the account restarted it; '' for other kinds */
+	restarted_at?: string;
 }
 
 export const Notification = v.pipe(
@@ -48,7 +50,8 @@ export const Notification = v.pipe(
 		read: BoolLike,
 		created_at: Text,
 		reporter: Text,
-		source: Text
+		source: Text,
+		restarted_at: Text
 	}),
 	v.transform((n): Notification => ({
 		id: n.id,
@@ -64,7 +67,8 @@ export const Notification = v.pipe(
 		read: n.read ?? false,
 		created_at: n.created_at ?? '',
 		reporter: n.reporter ?? '',
-		source: n.source ?? ''
+		source: n.source ?? '',
+		restarted_at: n.restarted_at ?? ''
 	}))
 );
 

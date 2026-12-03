@@ -1121,7 +1121,8 @@
       "empty_uses": "Tom bruger {value}.",
       "preview_kind_security_alert_new_device": "Sikkerhedsadvarsel: nye enheder",
       "preview_kind_security_alert_join_request": "Sikkerhedsadvarsel: anmodninger om tilslutning",
-      "preview_kind_security_alert_failed_signin": "Sikkerhedsadvarsel: mislykkede logins"
+      "preview_kind_security_alert_failed_signin": "Sikkerhedsadvarsel: mislykkede logins",
+      "preview_kind_restart_back": "Genstartet enhed er online igen"
     },
     "ui": {
       "search_placeholder": "Søg i indstillinger…"
@@ -3636,7 +3637,13 @@
     "cmd_as_ctrl": "Send Cmd som Ctrl ved almindelige genveje",
     "file_folder_refused": "Fjerncomputeren åbnede ikke denne mappe: {error}",
     "zip_too_large": "Mappen er for stor til ét ZIP-arkiv (højst {size}).",
-    "file_remote_to_remote_too_large": "En overførsel fra én fjerncomputer til en anden sender filer op til {size} gennem browseren."
+    "file_remote_to_remote_too_large": "En overførsel fra én fjerncomputer til en anden sender filer op til {size} gennem browseren.",
+    "restart_notify_hint": "Du får en notifikation, når enheden er online igen.",
+    "restart_mail": "Send mig også en mail",
+    "restart_back": "{device} er online igen.",
+    "restart_mail_no_address": "Der kommer ingen mail: din konto har ingen mailadresse.",
+    "restart_mail_off": "Der kommer ingen mail: denne server kan ikke sende mail.",
+    "restart_notice_failed": "Notifikationen om, at enheden er tilbage, kunne ikke sættes op."
   },
   "branding": {
     "identity_desc": "Tilpas applikationsnavnet og beskrivelsen vist på tværs af konsollen",
@@ -7572,7 +7579,8 @@
     "loading": "Indlæser meddelelser…",
     "load_failed": "Meddelelserne kunne ikke indlæses.",
     "kind_ticket": "Ny sag fra en computer",
-    "kind_ticket_reply": "Svar fra en computer"
+    "kind_ticket_reply": "Svar fra en computer",
+    "kind_restart_back": "Online igen efter din genstart"
   },
   "accessibility": {
     "title": "Tilgængelighed",
@@ -9843,6 +9851,15 @@
       "period_range": "{from} til {to}",
       "button": "Åbn rapporten",
       "why": "Du får denne mail, fordi {owner} har sat en tidsplan op for denne rapport."
+    },
+    "restart_back": {
+      "subject": "{device} er online igen",
+      "preheader": "Enheden, du genstartede, er forbundet igen.",
+      "lead": "Du genstartede {device} fra en fjernsession. Den er forbundet til serveren igen.",
+      "label_restarted": "Genstartet",
+      "label_back": "Online igen",
+      "why": "Du får denne mail, fordi du bad om den, da du genstartede enheden.",
+      "heading": "{device} er online igen"
     }
   },
   "device_authorize": {

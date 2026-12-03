@@ -1119,7 +1119,8 @@
       "empty_uses": "Vide : {value} est utilisé.",
       "preview_kind_security_alert_new_device": "Alerte de sécurité : nouveaux appareils",
       "preview_kind_security_alert_join_request": "Alerte de sécurité : demandes d'adhésion",
-      "preview_kind_security_alert_failed_signin": "Alerte de sécurité : connexions échouées"
+      "preview_kind_security_alert_failed_signin": "Alerte de sécurité : connexions échouées",
+      "preview_kind_restart_back": "L'appareil redémarré est de nouveau en ligne"
     },
     "ui": {
       "search_placeholder": "Rechercher dans les paramètres…"
@@ -3651,7 +3652,13 @@
     "cmd_as_ctrl": "Envoyer Cmd comme Ctrl pour les raccourcis courants",
     "file_folder_refused": "L'ordinateur distant n'a pas ouvert ce dossier : {error}",
     "zip_too_large": "Le dossier est trop volumineux pour une archive ZIP (au plus {size}).",
-    "file_remote_to_remote_too_large": "Un transfert d'un ordinateur distant à un autre fait passer par le navigateur des fichiers jusqu'à {size}."
+    "file_remote_to_remote_too_large": "Un transfert d'un ordinateur distant à un autre fait passer par le navigateur des fichiers jusqu'à {size}.",
+    "restart_notify_hint": "Vous recevez une notification dès que l'appareil est de nouveau en ligne.",
+    "restart_mail": "M'envoyer aussi un e-mail",
+    "restart_back": "{device} est de nouveau en ligne.",
+    "restart_mail_no_address": "Aucun e-mail ne sera envoyé : votre compte n'a pas d'adresse e-mail.",
+    "restart_mail_off": "Aucun e-mail ne sera envoyé : ce serveur ne peut pas envoyer d'e-mails.",
+    "restart_notice_failed": "La notification du retour de l'appareil n'a pas pu être mise en place."
   },
   "branding": {
     "identity_desc": "Personnalisez le nom et la description de l'application affichés dans la console",
@@ -5104,7 +5111,8 @@
     "loading": "Chargement des notifications…",
     "load_failed": "Impossible de charger les notifications.",
     "kind_ticket": "Nouveau ticket depuis un ordinateur",
-    "kind_ticket_reply": "Réponse depuis un ordinateur"
+    "kind_ticket_reply": "Réponse depuis un ordinateur",
+    "kind_restart_back": "De nouveau en ligne après votre redémarrage"
   },
   "desktop": {
     "wp_images": "Images",
@@ -9841,6 +9849,15 @@
       "period_range": "Du {from} au {to}",
       "button": "Ouvrir le rapport",
       "why": "Vous recevez cet e-mail parce que {owner} a planifié l'envoi de ce rapport."
+    },
+    "restart_back": {
+      "subject": "{device} est de nouveau en ligne",
+      "preheader": "L'appareil que vous avez redémarré est de nouveau connecté.",
+      "lead": "Vous avez redémarré {device} depuis une session à distance. Il est de nouveau connecté au serveur.",
+      "label_restarted": "Redémarré",
+      "label_back": "De nouveau en ligne",
+      "why": "Vous recevez cet e-mail parce que vous l'avez demandé en redémarrant l'appareil.",
+      "heading": "{device} est de nouveau en ligne"
     }
   },
   "device_authorize": {

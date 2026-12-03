@@ -1115,7 +1115,8 @@
       "empty_uses": "Leeg gebruikt {value}.",
       "preview_kind_security_alert_new_device": "Beveiligingswaarschuwing: nieuwe apparaten",
       "preview_kind_security_alert_join_request": "Beveiligingswaarschuwing: deelnameverzoeken",
-      "preview_kind_security_alert_failed_signin": "Beveiligingswaarschuwing: mislukte aanmeldingen"
+      "preview_kind_security_alert_failed_signin": "Beveiligingswaarschuwing: mislukte aanmeldingen",
+      "preview_kind_restart_back": "Herstart apparaat is weer online"
     },
     "ui": {
       "search_placeholder": "Instellingen zoeken…"
@@ -3630,7 +3631,13 @@
     "cmd_as_ctrl": "Cmd als Ctrl sturen bij gangbare sneltoetsen",
     "file_folder_refused": "De externe computer heeft deze map niet geopend: {error}",
     "zip_too_large": "De map is te groot voor één ZIP-archief (hoogstens {size}).",
-    "file_remote_to_remote_too_large": "Een overdracht van de ene externe computer naar de andere stuurt bestanden tot {size} door de browser."
+    "file_remote_to_remote_too_large": "Een overdracht van de ene externe computer naar de andere stuurt bestanden tot {size} door de browser.",
+    "restart_notify_hint": "U krijgt een melding zodra het apparaat weer online is.",
+    "restart_mail": "Stuur mij ook een mail",
+    "restart_back": "{device} is weer online.",
+    "restart_mail_no_address": "Er komt geen mail: uw account heeft geen e-mailadres.",
+    "restart_mail_off": "Er komt geen mail: deze server kan geen mail versturen.",
+    "restart_notice_failed": "De melding dat het apparaat terug is, kon niet worden ingesteld."
   },
   "branding": {
     "identity_desc": "Pas de applicatienaam en beschrijving aan die in de console worden weergegeven",
@@ -7566,7 +7573,8 @@
     "loading": "Meldingen laden…",
     "load_failed": "Meldingen konden niet worden geladen.",
     "kind_ticket": "Nieuw ticket van een computer",
-    "kind_ticket_reply": "Antwoord van een computer"
+    "kind_ticket_reply": "Antwoord van een computer",
+    "kind_restart_back": "Weer online na uw herstart"
   },
   "accessibility": {
     "title": "Toegankelijkheid",
@@ -9837,6 +9845,15 @@
       "period_range": "{from} tot {to}",
       "button": "Rapport openen",
       "why": "U krijgt deze mail omdat {owner} een schema voor dit rapport heeft ingesteld."
+    },
+    "restart_back": {
+      "subject": "{device} is weer online",
+      "preheader": "Het apparaat dat u opnieuw hebt gestart, is weer verbonden.",
+      "lead": "U hebt {device} vanuit een externe sessie opnieuw gestart. Het is weer verbonden met de server.",
+      "label_restarted": "Opnieuw gestart",
+      "label_back": "Weer online",
+      "why": "U krijgt deze mail omdat u erom vroeg toen u het apparaat opnieuw startte.",
+      "heading": "{device} is weer online"
     }
   },
   "device_authorize": {

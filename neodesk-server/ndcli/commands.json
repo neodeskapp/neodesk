@@ -13151,6 +13151,10 @@
    "reason": "NeoDesk Desktop's sign-in is allowed or denied by a person in the browser, on the page the app opens; the console refuses API tokens there."
   },
   {
+   "route": "POST /api/devices/{id}/restart-notice",
+   "reason": "The browser viewer asks to be told when the device it restarts is back online; it belongs to the session that sends the restart."
+  },
+  {
    "route": "POST /api/devices/{id}/signin/use",
    "reason": "Saved sign-in is used by a person in the browser viewer for the session it holds; the console refuses API tokens there."
   },
@@ -13465,6 +13469,10 @@
   {
    "route": "POST /api/panel/api-tokens",
    "reason": "Making API tokens needs a browser session: a token never makes another token."
+  },
+  {
+   "route": "POST /api/restart-notice",
+   "reason": "NeoDesk Desktop asks for a mail when the device it restarts is back online, with its own sign-in."
   },
   {
    "route": "POST /api/settings/branding/upload-background",

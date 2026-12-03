@@ -1214,7 +1214,8 @@
             "empty_uses": "Empty uses {value}.",
             "preview_kind_security_alert_new_device": "Security alert: new devices",
             "preview_kind_security_alert_join_request": "Security alert: join requests",
-            "preview_kind_security_alert_failed_signin": "Security alert: failed sign-ins"
+            "preview_kind_security_alert_failed_signin": "Security alert: failed sign-ins",
+            "preview_kind_restart_back": "Restarted device is back online"
         },
         "oidc_redirect_url_invalid": "Redirect URL must use http(s) and end with /api/auth/oidc/callback (or /api/oidc/callback).",
         "oidc_redirect_url_example": "Example: {url}",
@@ -3655,7 +3656,13 @@
         "cmd_as_ctrl": "Send Cmd as Ctrl for common shortcuts",
         "file_folder_refused": "The remote computer didn't open this folder: {error}",
         "zip_too_large": "The folder is too large for one ZIP archive (at most {size}).",
-        "file_remote_to_remote_too_large": "A transfer from one remote computer to another passes files up to {size} through the browser."
+        "file_remote_to_remote_too_large": "A transfer from one remote computer to another passes files up to {size} through the browser.",
+        "restart_notify_hint": "You get a notification when the device is back online.",
+        "restart_mail": "Also send me a mail",
+        "restart_back": "{device} is back online.",
+        "restart_mail_no_address": "No mail will come: your account has no email address.",
+        "restart_mail_off": "No mail will come: this server can't send mail.",
+        "restart_notice_failed": "The notification for when the device is back could not be set up."
     },
     "remote_dashboard": {
         "search_placeholder": "Search by name, ID or note",
@@ -5150,7 +5157,8 @@
         "loading": "Loading notifications…",
         "load_failed": "Could not load notifications.",
         "kind_ticket": "New ticket from a computer",
-        "kind_ticket_reply": "Reply from a computer"
+        "kind_ticket_reply": "Reply from a computer",
+        "kind_restart_back": "Back online after your restart"
     },
     "desktop": {
         "wp_images": "Images",
@@ -9837,6 +9845,15 @@
             "period_range": "{from} to {to}",
             "button": "Open the report",
             "why": "You get this mail because {owner} set up a schedule for this report."
+        },
+        "restart_back": {
+            "subject": "{device} is back online",
+            "preheader": "The device you restarted is connected again.",
+            "lead": "You restarted {device} from a remote session. It is connected to the server again.",
+            "label_restarted": "Restarted",
+            "label_back": "Back online",
+            "why": "You get this mail because you asked for it when you restarted the device.",
+            "heading": "{device} is back online"
         }
     },
     "device_authorize": {

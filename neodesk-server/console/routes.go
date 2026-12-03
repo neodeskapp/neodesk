@@ -55,6 +55,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/remote"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/reports"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/resourcecontrol"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/restartnotice"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/rustdeskapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/scaling"
 	scimroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/scim"
@@ -88,6 +89,7 @@ var (
 	clientAPISharedRoutes = []func(d *kit.Deps){
 		registration.ClientAPI, // routes/registration.routes.js at /api/nd (server.js startRustDeskApiServer)
 		companionupdate.ClientAPI,
+		restartnotice.ClientAPI, // POST /api/restart-notice, for a Desktop signed in on this port
 	}
 )
 
@@ -122,6 +124,7 @@ func registerRoutes(d *kit.Deps, backups *backup.Service) {
 	panelaccess.Register(d)    // routes/panel-access.routes.js
 	uishell.Register(d)        // routes/ui-shell.routes.js
 	folders.Register(d)        // routes/folders.routes.js
+	restartnotice.Register(d)  // POST /api/devices/{id}/restart-notice behind the device group's scope check, POST /api/restart-notice
 	remote.Register(d)         // routes/remote.routes.js, with the dev mock of lib/devMockRemote
 	guest.Register(d)          // routes/guest.routes.js
 	i18nroutes.Register(d)     // routes/i18n.routes.js at /api/i18n
