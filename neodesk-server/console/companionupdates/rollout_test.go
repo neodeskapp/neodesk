@@ -215,8 +215,28 @@ func TestCompanionRolloutFirstRun(t *testing.T) {
 		if _, err := db.Exec(ctx, "INSERT INTO peer (id, pk) VALUES (?, ?)", q.DeviceID, pk); err != nil {
 			t.Fatal(err)
 		}
-		if state, err = s.Rollout(ctx); err != nil || len(state.Devices) != 1 || !state.Devices[0].Assignable {
-			t.Fatalf("copied device: %+v, %v", state.Devices, err)
+		// The console's own registration keeps the key as the client's
+		// base64 text.
+		mac := queries["macos"]
+		pk, _ = hex.DecodeString(mac.Identity)
+		if _, err := db.Exec(ctx, "INSERT INTO peer (id, pk) VALUES (?, ?)", mac.DeviceID, base64.StdEncoding.EncodeToString(pk)); err != nil {
+			t.Fatal(err)
+		}
+		// Another key under the device's ID is a new enrollment.
+		emb := queries["embedded"]
+		if _, err := db.Exec(ctx, "INSERT INTO peer (id, pk) VALUES (?, ?)", emb.DeviceID, []byte(strings.Repeat("k", 32))); err != nil {
+			t.Fatal(err)
+		}
+		state, err = s.Rollout(ctx)
+		if err != nil || len(state.Devices) != 2 || state.Devices[0].DeviceID != mac.DeviceID ||
+			state.Devices[1].DeviceID != q.DeviceID || !state.Devices[0].Assignable || !state.Devices[1].Assignable {
+			t.Fatalf("copied devices: %+v, %v", state.Devices, err)
+		}
+		if err := s.Assign(ctx, emb.DeviceID, Pilot); !errors.Is(err, ErrRollout) {
+			t.Fatalf("a device under another key was assigned: %v", err)
+		}
+		if err := s.Assign(ctx, mac.DeviceID, Pilot); err != nil {
+			t.Fatal(err)
 		}
 		if err := s.Assign(ctx, q.DeviceID, Pilot); err != nil {
 			t.Fatal(err)

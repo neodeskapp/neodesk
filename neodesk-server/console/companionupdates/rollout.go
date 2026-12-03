@@ -5,6 +5,7 @@ import (
 	"crypto/ed25519"
 	"crypto/sha256"
 	"database/sql"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -247,12 +248,11 @@ func (s *Service) checkDevice(ctx context.Context, pin releasePin, device Rollou
 func (s *Service) rolloutDevices(ctx context.Context, db rolloutReader, filter string, args ...any) ([]RolloutDevice, error) {
 	// Match the enrolled key as well as the device ID. Deleted devices and
 	// a new enrollment reusing an ID cannot inherit a rollout assignment.
-	key := s.opts.Store.Pick("lower(hex(p.pk))", "encode(p.pk, 'hex')")
 	live := s.opts.Store.Pick("COALESCE(p.is_deleted, 0) = 0 AND COALESCE(p.is_banned, 0) = 0",
 		"NOT COALESCE(p.is_deleted, FALSE) AND NOT COALESCE(p.is_banned, FALSE)")
 	rows, err := db.Query(ctx, `SELECT d.device_id, d.cohort, d.kind, d.version, d.platform, d.bundle, d.arch,
-		d.format, d.rollout_protocol, d.failed_manifest, d.seen_at FROM companion_update_devices d
-		JOIN peer p ON p.id = d.device_id AND d.identity = `+key+` WHERE `+live+" "+filter+" ORDER BY d.device_id", args...)
+		d.format, d.rollout_protocol, d.failed_manifest, d.seen_at, d.identity, p.pk FROM companion_update_devices d
+		JOIN peer p ON p.id = d.device_id WHERE `+live+" "+filter+" ORDER BY d.device_id", args...)
 	if err != nil {
 		return nil, err
 	}
@@ -261,15 +261,33 @@ func (s *Service) rolloutDevices(ctx context.Context, db rolloutReader, filter s
 	for rows.Next() {
 		var d RolloutDevice
 		var at int64
+		var identity string
+		var pk []byte
 		if err := rows.Scan(&d.DeviceID, &d.Group, &d.Kind, &d.Version, &d.Platform,
-			&d.bundle, &d.arch, &d.format, &d.protocol, &d.failedManifest, &at); err != nil {
+			&d.bundle, &d.arch, &d.format, &d.protocol, &d.failedManifest, &at, &identity, &pk); err != nil {
 			return nil, err
+		}
+		if identity == "" || peerKey(pk) != identity {
+			continue
 		}
 		d.SeenAt = time.UnixMilli(at).UTC()
 		d.Assignable = d.protocol == 1
 		devices = append(devices, d)
 	}
 	return devices, rows.Err()
+}
+
+// peerKey is the hex of the device key in the console's peer table, which
+// holds the signal server's key bytes or, from the console's own
+// registration, the base64 text the client sent.
+func peerKey(pk []byte) string {
+	if len(pk) == ed25519.PublicKeySize {
+		return hex.EncodeToString(pk)
+	}
+	if raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(pk))); err == nil && len(raw) == ed25519.PublicKeySize {
+		return hex.EncodeToString(raw)
+	}
+	return ""
 }
 
 func (s *Service) Rollout(ctx context.Context) (Rollout, error) {
