@@ -17,10 +17,13 @@ import (
 // bumpVersion is "bump-version": the product version lives in VERSION
 // and is repeated in the files of versionRules. --verify checks that they
 // all name VERSION's version, --sync writes it into those that drifted,
-// and --patch, --minor and --set X.Y.Z bump it everywhere and open its
-// section in CHANGELOG.md. A version may carry a pre-release suffix
-// (3.6.0-rc.1, for a release candidate tagged v3.6.0-rc.1); --patch and
-// --minor bump its numbers and drop the suffix. --list-paths prints the files the bump writes,
+// and --patch, --minor and --set X.Y.Z bump it everywhere. --minor and
+// --set make a release and open its section in CHANGELOG.md. --patch is
+// the development build's bump after every push to main: it leaves the
+// changelog alone, so entries stay under Unreleased until a release. A
+// version may carry a pre-release suffix (3.6.0-rc.1, for a release
+// candidate tagged v3.6.0-rc.1); --patch and --minor bump its numbers
+// and drop the suffix. --list-paths prints the files a bump can write,
 // for "git add" in the bump workflows.
 func bumpVersion(root string, args []string, stdout, stderr io.Writer) int {
 	b := versionBump{root: root, stdout: stdout, stderr: stderr, now: time.Now, getenv: os.Getenv}
@@ -34,9 +37,9 @@ func bumpVersion(root string, args []string, stdout, stderr io.Writer) int {
 
 const bumpUsage = `Usage: go run ./cmd/repotool bump-version [--patch | --minor | --set X.Y.Z[-suffix]] [--dry-run] [--verify] [--list-paths]
 
-  --patch       Bump patch (+0.0.1; 3.6.0-rc.1 becomes 3.6.1)
-  --minor       Bump minor (+0.1.0, reset patch)
-  --set X.Y.Z   Set explicit version, or X.Y.Z-suffix for a pre-release (3.6.0-rc.1)
+  --patch       Bump patch (+0.0.1; 3.6.0-rc.1 becomes 3.6.1), CHANGELOG.md stays as it is
+  --minor       Bump minor (+0.1.0, reset patch) and open the version's CHANGELOG.md section
+  --set X.Y.Z   Set explicit version, or X.Y.Z-suffix for a pre-release (3.6.0-rc.1), and open its CHANGELOG.md section
   --verify      Exit 1 if Tier 1/2 files disagree with VERSION
   --sync        Align drifted Tier 1/2 files to canonical VERSION (no bump)
   --list-paths  Print managed file paths (one per line) for CI git add
@@ -184,6 +187,8 @@ func (b versionBump) run(args []string) (int, error) {
 	}
 
 	next := ""
+	// Only a release gets a section in the changelog
+	release := !slices.Contains(args, "--patch")
 	switch {
 	case slices.Contains(args, "--patch"), slices.Contains(args, "--minor"):
 		canonical, err := b.canonical()
@@ -214,7 +219,7 @@ func (b versionBump) run(args []string) (int, error) {
 		return 1, nil
 	}
 
-	old, changed, err := b.apply(next, dryRun)
+	old, changed, err := b.apply(next, release, dryRun)
 	if err != nil {
 		return 1, err
 	}
@@ -312,8 +317,8 @@ func (b versionBump) applyToFiles(version string, dryRun bool) ([]string, error)
 	return changed, nil
 }
 
-// apply bumps to next: the files, then CHANGELOG.md.
-func (b versionBump) apply(next string, dryRun bool) (string, []string, error) {
+// apply bumps to next: the files, then for a release CHANGELOG.md.
+func (b versionBump) apply(next string, release, dryRun bool) (string, []string, error) {
 	old, err := b.canonical()
 	if err != nil {
 		return "", nil, err
@@ -325,6 +330,9 @@ func (b versionBump) apply(next string, dryRun bool) (string, []string, error) {
 	changed, err := b.applyToFiles(next, dryRun)
 	if err != nil {
 		return old, changed, err
+	}
+	if !release {
+		return old, changed, nil
 	}
 	updated, err := b.updateChangelog(old, next, dryRun)
 	if err != nil {
