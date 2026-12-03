@@ -912,12 +912,15 @@ func windowsSafe(parts []string) bool {
 	return true
 }
 
+// collapseLeadingSlashes makes the run of slashes and backslashes at the
+// start of a path one slash, so a redirect to it stays on this host:
+// browsers read a Location of //x or /\x as the host x.
 func collapseLeadingSlashes(s string) string {
 	i := 0
-	for i < len(s) && s[i] == '/' {
+	for i < len(s) && (s[i] == '/' || s[i] == '\\') {
 		i++
 	}
-	if i > 1 {
+	if i > 1 || (i == 1 && s[0] != '/') {
 		return "/" + s[i:]
 	}
 	return s
