@@ -63,8 +63,9 @@ func TestServerTimezoneDefaultsToUTCAndBillingTimezoneIsNotRead(t *testing.T) {
 }
 
 // The zone saved on the console's time settings wins over the variable,
-// as the other time settings do; the billing zone an older version saved
-// is not read.
+// as the other time settings do. The billing zone an older version saved
+// is carried over once, in TestSavedBillingZoneIsCarriedOverOnce; here
+// the variable names a zone of its own, so it stays.
 func TestPersistedServerTimezone(t *testing.T) {
 	database, err := db.Open(filepath.Join(t.TempDir(), "server.db"))
 	if err != nil {
@@ -92,5 +93,58 @@ func TestPersistedServerTimezone(t *testing.T) {
 		if serverzone.Name() != tc.want {
 			t.Errorf("saved {%s}: server zone %q, want %q", tc.saved, serverzone.Name(), tc.want)
 		}
+	}
+}
+
+// The billing time zone an older version saved becomes the server time
+// zone while SERVER_TIMEZONE is unset or UTC, and the saved settings are
+// rewritten, so it happens once; a name that is no zone is not carried
+// over (#741).
+func TestSavedBillingZoneIsCarriedOverOnce(t *testing.T) {
+	database, err := db.Open(filepath.Join(t.TempDir(), "server.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer database.Close()
+	if err := database.Migrate(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(serverzone.Swap(nil))
+	const key = "timesync_config"
+	save := func(zone string) {
+		t.Helper()
+		if err := database.SetConfig(key, `{"ntp_servers":"pool.ntp.org","max_skew_ms":2000,"trust_os_ntp":true,"billing_timezone":"`+zone+`"}`); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, env := range []string{"", "UTC"} {
+		save("Asia/Tokyo")
+		cfg := config.DefaultConfig()
+		cfg.ServerTimezone = env
+		applyPersistedTimeSyncConfig(cfg, database)
+		if err := applyServerZone(cfg); err != nil {
+			t.Fatal(err)
+		}
+		if serverzone.Name() != "Asia/Tokyo" {
+			t.Errorf("SERVER_TIMEZONE=%q: server zone %q, want the saved billing zone", env, serverzone.Name())
+		}
+		saved, err := database.GetConfig(key)
+		if err != nil || !strings.Contains(saved, `"server_timezone":"Asia/Tokyo"`) || strings.Contains(saved, "billing_timezone") ||
+			!strings.Contains(saved, `"trust_os_ntp":true`) || !strings.Contains(saved, `"max_skew_ms":2000`) {
+			t.Errorf("SERVER_TIMEZONE=%q: saved settings %q (%v): want server_timezone, no billing_timezone, the rest kept", env, saved, err)
+		}
+		// The next start reads it as the saved server zone
+		cfg = config.DefaultConfig()
+		applyPersistedTimeSyncConfig(cfg, database)
+		if cfg.ServerTimezone != "Asia/Tokyo" || !cfg.BillingTrustOSNTP {
+			t.Errorf("second start: zone %q, trust_os_ntp %v", cfg.ServerTimezone, cfg.BillingTrustOSNTP)
+		}
+	}
+	save("Mars/Olympus")
+	cfg := config.DefaultConfig()
+	cfg.ServerTimezone = "UTC"
+	applyPersistedTimeSyncConfig(cfg, database)
+	if saved, _ := database.GetConfig(key); cfg.ServerTimezone != "UTC" || !strings.Contains(saved, "Mars/Olympus") {
+		t.Errorf("a name that is no zone: zone %q, saved %q", cfg.ServerTimezone, saved)
 	}
 }

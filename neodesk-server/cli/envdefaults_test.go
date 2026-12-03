@@ -50,3 +50,28 @@ func TestApplyEnvDefaultsAddsTheTemplatesNewKeys(t *testing.T) {
 		t.Error("a second start changed the file")
 	}
 }
+
+// The first start after an update from a version that had
+// BILLING_TIMEZONE carries its zone over to SERVER_TIMEZONE instead of
+// adding the template's UTC, and a later start changes nothing (#741).
+func TestApplyEnvDefaultsCarriesTheBillingZoneOver(t *testing.T) {
+	path := filepath.Join(t.TempDir(), ".env")
+	if err := os.WriteFile(path, []byte("PORT=5000\nBILLING_TIMEZONE=Europe/Berlin\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	added, err := ApplyEnvDefaults(path)
+	if err != nil || !slices.Contains(added, "SERVER_TIMEZONE") {
+		t.Fatalf("added %q, %v: want SERVER_TIMEZONE among them", added, err)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), "# Carried over from BILLING_TIMEZONE, which is no longer read\nSERVER_TIMEZONE=Europe/Berlin\n") ||
+		strings.Contains(string(raw), "SERVER_TIMEZONE=UTC") {
+		t.Fatalf("env file after the start:\n%s", raw)
+	}
+	if again, err := ApplyEnvDefaults(path); err != nil || len(again) != 0 {
+		t.Fatalf("second start added %q, %v", again, err)
+	}
+}
