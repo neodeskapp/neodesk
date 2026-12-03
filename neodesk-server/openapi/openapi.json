@@ -15305,7 +15305,7 @@
           },
           "percent": {
            "type": "number",
-           "description": "bytesTransferred of totalBytes, 0 to 100"
+           "description": "transferredBytes of sizeBytes, 0 to 100"
           },
           "status": {
            "type": "string",
@@ -47257,7 +47257,7 @@
               "usedBytes": {
                "type": "integer"
               },
-              "percent": {
+              "usedPercent": {
                "type": "number"
               }
              }
@@ -114689,7 +114689,7 @@
       "type": "integer",
       "description": "Bytes of the file a player gets"
      },
-     "stored": {
+     "stored_bytes": {
       "type": "integer",
       "description": "Bytes on the storage, encryption included"
      },
