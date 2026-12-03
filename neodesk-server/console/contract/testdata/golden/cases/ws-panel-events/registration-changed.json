@@ -17,6 +17,9 @@
     "pro"
    ],
    "status": 401,
+   "volatile": [
+    "messages[*].json.registration.id"
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -32,6 +35,9 @@
     "server_admin"
    ],
    "status": 403,
+   "volatile": [
+    "messages[*].json.registration.id"
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -41,81 +47,16 @@
   },
   {
    "roles": [
-    "global_admin"
-   ],
-   "status": 101,
-   "volatile": [
-    {
-     "path": "messages[*].json.timestamp",
-     "integer": true
-    }
-   ],
-   "body": {
-    "kind": "json",
-    "json": {
-     "messages": [
-      {
-       "json": {
-        "registration": {
-         "device_id": "contract-ws-lan",
-         "hostname": "lan-box",
-         "id": 9,
-         "platform": "linux",
-         "source": "lan",
-         "status": "approved"
-        },
-        "timestamp": 0,
-        "type": "registration_changed"
-       },
-       "order": "type registration{source id device_id hostname platform status} timestamp"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "roles": [
-    "super_admin"
-   ],
-   "status": 101,
-   "volatile": [
-    {
-     "path": "messages[*].json.timestamp",
-     "integer": true
-    }
-   ],
-   "body": {
-    "kind": "json",
-    "json": {
-     "messages": [
-      {
-       "json": {
-        "registration": {
-         "device_id": "contract-ws-lan",
-         "hostname": "lan-box",
-         "id": 11,
-         "platform": "linux",
-         "source": "lan",
-         "status": "approved"
-        },
-        "timestamp": 0,
-        "type": "registration_changed"
-       },
-       "order": "type registration{source id device_id hostname platform status} timestamp"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "roles": [
+    "global_admin",
+    "super_admin",
     "admin"
    ],
    "status": 101,
    "volatile": [
+    "messages[*].json.registration.id",
     {
      "path": "messages[*].json.timestamp",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -127,12 +68,12 @@
         "registration": {
          "device_id": "contract-ws-lan",
          "hostname": "lan-box",
-         "id": 12,
+         "id": 0,
          "platform": "linux",
          "source": "lan",
          "status": "approved"
         },
-        "timestamp": 0,
+        "timestamp": "<volatile>",
         "type": "registration_changed"
        },
        "order": "type registration{source id device_id hostname platform status} timestamp"

@@ -362,8 +362,8 @@ func profileRows(t testing.TB, ctx context.Context, db *store.DB, skip map[int64
 			timeFormat = reISOTime
 		}
 		for _, when := range []store.Time{created, updated} {
-			if !timeFormat.MatchString(when.String()) {
-				t.Errorf("profile %d: time %q is not in the format of this database", id, when.String())
+			if !timeFormat.MatchString(when.Text()) {
+				t.Errorf("profile %d: time %q is not in the format of this database", id, when.Text())
 			}
 		}
 		var storedData any = maskRevision(recordedJSON(data))

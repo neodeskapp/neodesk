@@ -34,6 +34,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -84,19 +85,19 @@ type Recording struct {
 	DeviceName string `json:"device_name"`
 	// SessionID is the connection session (peer_connection_sessions) the
 	// recording belongs to, nil when the server knows none.
-	SessionID  *int64 `json:"session_id"`
-	Kind       string `json:"kind"`
-	Source     string `json:"source"`
-	Format     string `json:"format"`
-	Mime       string `json:"mime"`
-	UserID     *int64 `json:"user_id"`
-	Username   string `json:"username"`
-	Mode       string `json:"mode"`
-	State      string `json:"state"`
-	StartedMS  int64  `json:"started_ms"`
-	EndedMS    *int64 `json:"ended_ms"`
-	LastMS     int64  `json:"last_ms"`
-	DurationMS int64  `json:"duration_ms"`
+	SessionID  *int64           `json:"session_id"`
+	Kind       string           `json:"kind"`
+	Source     string           `json:"source"`
+	Format     string           `json:"format"`
+	Mime       string           `json:"mime"`
+	UserID     *int64           `json:"user_id"`
+	Username   string           `json:"username"`
+	Mode       string           `json:"mode"`
+	State      string           `json:"state"`
+	StartedMS  httpx.MilliTime  `json:"started_at"`
+	EndedMS    *httpx.MilliTime `json:"ended_at"`
+	LastMS     httpx.MilliTime  `json:"last_data_at"`
+	DurationMS int64            `json:"duration_ms"`
 	// Size is the bytes of the file a player gets.
 	Size int64 `json:"size"`
 	// Stored is the bytes on the storage, sealing included.
@@ -111,11 +112,11 @@ type Recording struct {
 	// the retention or by anyone, until the hold is lifted. HoldMS is when
 	// the hold was set, HoldReason why, HoldBy and HoldByID the account
 	// that set it.
-	Held       bool   `json:"held"`
-	HoldMS     *int64 `json:"hold_ms"`
-	HoldReason string `json:"hold_reason"`
-	HoldBy     string `json:"hold_by"`
-	HoldByID   *int64 `json:"hold_by_id"`
+	Held       bool             `json:"held"`
+	HoldMS     *httpx.MilliTime `json:"held_at"`
+	HoldReason string           `json:"hold_reason"`
+	HoldBy     string           `json:"hold_by"`
+	HoldByID   *int64           `json:"hold_by_id"`
 
 	// what the service needs and the API doesn't answer
 	plain        int64
@@ -354,8 +355,8 @@ func (s *Service) Begin(ctx context.Context, in Start) (*Recording, error) {
 		Username:   in.Username,
 		Mode:       in.Mode,
 		State:      StateRecording,
-		StartedMS:  now,
-		LastMS:     now,
+		StartedMS:  httpx.MilliTime(now),
+		LastMS:     httpx.MilliTime(now),
 		Storage:    st.Kind(),
 		Location:   location,
 		ClientFile: in.ClientFile,
@@ -549,7 +550,7 @@ func (s *Service) Finish(ctx context.Context, r *Recording, state, reason string
 		durationMS = cur.DurationMS
 	}
 	if durationMS <= 0 {
-		durationMS = cur.LastMS - cur.StartedMS
+		durationMS = int64(cur.LastMS - cur.StartedMS)
 	}
 	// Nothing was recorded because the computer doesn't allow it
 	if state == StateFinished && reason == ReasonDeviceRefused && cur.plain == 0 {
@@ -615,8 +616,8 @@ func (s *Service) Unrecorded(ctx context.Context, in Start) (*Recording, error) 
 		Username:   in.Username,
 		Mode:       in.Mode,
 		State:      StateUnrecorded,
-		StartedMS:  now,
-		LastMS:     now,
+		StartedMS:  httpx.MilliTime(now),
+		LastMS:     httpx.MilliTime(now),
 		Storage:    "none",
 		EndReason:  ReasonDeviceRefused,
 		GuestLink:  in.GuestLink,
@@ -688,11 +689,11 @@ func scanRecording(scan func(dest ...any) error) (*Recording, error) {
 	}
 	if ended.Valid {
 		v := ended.Int64
-		r.EndedMS = &v
+		r.EndedMS = (*httpx.MilliTime)(&v)
 	}
 	if holdMS.Valid && holdMS.Int64 > 0 {
 		v := holdMS.Int64
-		r.HoldMS, r.Held = &v, true
+		r.HoldMS, r.Held = (*httpx.MilliTime)(&v), true
 	}
 	if holdBy.Valid {
 		v := holdBy.Int64

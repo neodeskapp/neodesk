@@ -29,6 +29,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/generator"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -90,10 +91,10 @@ type Service struct {
 
 // Seen is what a Companion said in its last heartbeat.
 type Seen struct {
-	Kind    string    `json:"kind"`
-	Version string    `json:"version"`
-	Bundle  string    `json:"bundle,omitempty"`
-	At      time.Time `json:"at"`
+	Kind    string     `json:"kind"`
+	Version string     `json:"version"`
+	Bundle  string     `json:"bundle,omitempty"`
+	At      httpx.Time `json:"at"`
 }
 
 // New returns a Service and reads the versions kept from before.
@@ -190,7 +191,7 @@ func (s *Service) note(q Query) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.seen[q.DeviceID] = Seen{Kind: q.Kind, Version: truncate(q.Version, 64), Bundle: truncate(q.Bundle, 128), At: s.opts.Now().UTC()}
+	s.seen[q.DeviceID] = Seen{Kind: q.Kind, Version: truncate(q.Version, 64), Bundle: truncate(q.Bundle, 128), At: httpx.TimeOf(s.opts.Now().UTC())}
 	s.dirty = true
 }
 

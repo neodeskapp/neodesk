@@ -13,6 +13,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // ConnType identifies how a peer is connected to the signal server.
@@ -148,25 +150,25 @@ func (e *Entry) TimeSinceLastHeartbeat() time.Duration {
 // Snapshot is a read-only copy of peer state for API responses.
 // Thread-safe — created under lock, can be passed to other goroutines.
 type Snapshot struct {
-	ID                    string    `json:"id"`
-	IP                    string    `json:"ip"`
-	NATType               int32     `json:"nat_type"`
-	ConnType              string    `json:"conn_type"`
-	Status                Status    `json:"status"`
-	Version               string    `json:"version,omitempty"`
-	LocalAddr             string    `json:"local_addr,omitempty"`
-	Banned                bool      `json:"banned"`
-	Disabled              bool      `json:"disabled"`
-	FirstSeen             time.Time `json:"first_seen"`
-	LastHeartbeat         time.Time `json:"last_heartbeat"`
-	HeartbeatCount        int64     `json:"heartbeat_count"`
-	MissedBeats           int32     `json:"missed_beats"`
-	Uptime                string    `json:"uptime"`
-	TimeSinceLastBeat     string    `json:"time_since_last_beat"`
-	IPHistory             []string  `json:"ip_history,omitempty"`
-	UptimeSeconds         float64   `json:"uptime_seconds"`
-	TimeSinceLastBeatSecs float64   `json:"time_since_last_beat_secs"`
-	HasPK                 bool      `json:"has_pk"`
+	ID                    string     `json:"id"`
+	IP                    string     `json:"ip"`
+	NATType               int32      `json:"nat_type"`
+	ConnType              string     `json:"conn_type"`
+	Status                Status     `json:"status"`
+	Version               string     `json:"version,omitempty"`
+	LocalAddr             string     `json:"local_addr,omitempty"`
+	Banned                bool       `json:"banned"`
+	Disabled              bool       `json:"disabled"`
+	FirstSeen             httpx.Time `json:"first_seen"`
+	LastHeartbeat         httpx.Time `json:"last_heartbeat"`
+	HeartbeatCount        int64      `json:"heartbeat_count"`
+	MissedBeats           int32      `json:"missed_beats"`
+	Uptime                string     `json:"uptime"`
+	TimeSinceLastBeat     string     `json:"time_since_last_beat"`
+	IPHistory             []string   `json:"ip_history,omitempty"`
+	UptimeSeconds         float64    `json:"uptime_seconds"`
+	TimeSinceLastBeatSecs float64    `json:"time_since_last_beat_secs"`
+	HasPK                 bool       `json:"has_pk"`
 }
 
 // Snapshot creates a thread-safe read-only copy of this entry.
@@ -185,8 +187,8 @@ func (e *Entry) Snapshot(degradedThreshold, criticalThreshold int32) Snapshot {
 		LocalAddr:             e.LocalAddr,
 		Banned:                e.Banned,
 		Disabled:              e.Disabled,
-		FirstSeen:             e.FirstSeen,
-		LastHeartbeat:         e.LastReg,
+		FirstSeen:             httpx.TimeOf(e.FirstSeen),
+		LastHeartbeat:         httpx.TimeOf(e.LastReg),
 		HeartbeatCount:        e.HeartbeatCount,
 		MissedBeats:           e.MissedBeats,
 		Uptime:                uptime.String(),

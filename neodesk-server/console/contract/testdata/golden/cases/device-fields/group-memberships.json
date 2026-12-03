@@ -33,11 +33,19 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.groups[*].created_at",
+    {
+     "path": "data.groups[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.groups[*].guid",
     "data.groups[*].id",
     "data.groups[*].member_count",
-    "data.memberships[*].created_at",
+    {
+     "path": "data.memberships[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.memberships[*].guid",
     "data.memberships[*].id",
     "data.memberships[*].member_count"
@@ -85,7 +93,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.groups[*].created_at",
+    {
+     "path": "data.groups[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.groups[*].guid",
     "data.groups[*].id",
     "data.groups[*].member_count",
@@ -101,7 +113,11 @@
      "path": "data.groups[6].team_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
-    "data.memberships[*].created_at",
+    {
+     "path": "data.memberships[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.memberships[*].guid",
     "data.memberships[*].id",
     "data.memberships[*].member_count",
@@ -287,7 +303,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.groups[*].created_at",
+    {
+     "path": "data.groups[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.groups[*].guid",
     "data.groups[*].id",
     "data.groups[*].member_count",
@@ -303,7 +323,11 @@
      "path": "data.groups[6].team_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
-    "data.memberships[*].created_at",
+    {
+     "path": "data.memberships[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.memberships[*].guid",
     "data.memberships[*].id",
     "data.memberships[*].member_count",

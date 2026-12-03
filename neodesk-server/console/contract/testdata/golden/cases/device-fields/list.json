@@ -33,9 +33,17 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.fields[*].created_ms",
+    {
+     "path": "data.fields[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.fields[*].id",
-    "data.fields[*].updated_ms"
+    {
+     "path": "data.fields[*].updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -77,9 +85,17 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.fields[*].created_ms",
+    {
+     "path": "data.fields[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.fields[*].id",
-    "data.fields[*].updated_ms"
+    {
+     "path": "data.fields[*].updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -91,7 +107,7 @@
        {
         "can_manage": false,
         "choices": [],
-        "created_ms": 0,
+        "created_at": "<volatile>",
         "default": null,
         "help": "Who the computer belongs to",
         "id": 0,
@@ -104,7 +120,7 @@
         "required": false,
         "restricted": false,
         "type": "text",
-        "updated_ms": 0
+        "updated_at": "<volatile>"
        }
       ],
       "limits": {
@@ -162,9 +178,17 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.fields[*].created_ms",
+    {
+     "path": "data.fields[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.fields[*].id",
-    "data.fields[*].updated_ms"
+    {
+     "path": "data.fields[*].updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -176,7 +200,7 @@
        {
         "can_manage": false,
         "choices": [],
-        "created_ms": 0,
+        "created_at": "<volatile>",
         "default": null,
         "help": "Who the computer belongs to",
         "id": 0,
@@ -189,7 +213,7 @@
         "required": false,
         "restricted": false,
         "type": "text",
-        "updated_ms": 0
+        "updated_at": "<volatile>"
        }
       ],
       "limits": {
@@ -249,9 +273,17 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.fields[*].created_ms",
+    {
+     "path": "data.fields[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.fields[*].id",
-    "data.fields[*].updated_ms"
+    {
+     "path": "data.fields[*].updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -263,7 +295,7 @@
        {
         "can_manage": true,
         "choices": [],
-        "created_ms": 0,
+        "created_at": "<volatile>",
         "default": null,
         "help": "Who the computer belongs to",
         "id": 0,
@@ -276,12 +308,12 @@
         "required": false,
         "restricted": false,
         "type": "text",
-        "updated_ms": 0
+        "updated_at": "<volatile>"
        },
        {
         "can_manage": true,
         "choices": [],
-        "created_ms": 0,
+        "created_at": "<volatile>",
         "default": null,
         "help": "",
         "id": 0,
@@ -294,7 +326,7 @@
         "required": false,
         "restricted": true,
         "type": "number",
-        "updated_ms": 0
+        "updated_at": "<volatile>"
        }
       ],
       "limits": {

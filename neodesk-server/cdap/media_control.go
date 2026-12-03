@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // ──────────────────────────────────────────────────────────────────────
@@ -128,7 +129,7 @@ func (g *Gateway) HandleQualityReport(ctx context.Context, sessionID string, pay
 	adjustData, _ := json.Marshal(adjust)
 	msg := &Message{
 		Type:      "quality_adjust",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   adjustData,
 	}
 	deviceConn.WriteMessage(ctx, msg)
@@ -213,7 +214,7 @@ func (g *Gateway) RelayCodecOffer(ctx context.Context, sessionID string, payload
 
 	msg := &Message{
 		Type:      "codec_offer",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   payload,
 	}
 	return deviceConn.WriteMessage(ctx, msg)
@@ -387,7 +388,7 @@ func (g *Gateway) RelayMonitorSelect(ctx context.Context, sessionID string, inde
 	data, _ := json.Marshal(payload)
 	msg := &Message{
 		Type:      "monitor_select",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   data,
 	}
 	return ds.deviceConn.WriteMessage(ctx, msg)
@@ -451,7 +452,7 @@ func (g *Gateway) RelayKeyExchangeToDevice(ctx context.Context, sessionID string
 
 	msg := &Message{
 		Type:      "key_exchange",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   payload,
 	}
 	return deviceConn.WriteMessage(ctx, msg)
@@ -474,7 +475,7 @@ func (g *Gateway) RelayKeyframeRequest(ctx context.Context, sessionID string) er
 	})
 	msg := &Message{
 		Type:      "keyframe_request",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   payload,
 	}
 	return deviceConn.WriteMessage(ctx, msg)

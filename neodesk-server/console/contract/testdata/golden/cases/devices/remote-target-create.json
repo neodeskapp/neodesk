@@ -148,7 +148,7 @@
     "kind": "json",
     "json": {
      "data": {
-      "created_at": "0001-01-01T00:00:00Z",
+      "created_at": null,
       "created_by": "e2e_global_admin",
       "credential_mode": "prompt",
       "enabled": false,
@@ -158,7 +158,7 @@
       "port": 5900,
       "protocol": "vnc",
       "tls_mode": "preferred",
-      "updated_at": "0001-01-01T00:00:00Z",
+      "updated_at": null,
       "username": "contract-user"
      },
      "success": true
@@ -200,7 +200,7 @@
     "kind": "json",
     "json": {
      "data": {
-      "created_at": "0001-01-01T00:00:00Z",
+      "created_at": null,
       "created_by": "e2e_super_admin",
       "credential_mode": "prompt",
       "enabled": false,
@@ -210,7 +210,7 @@
       "port": 5900,
       "protocol": "vnc",
       "tls_mode": "preferred",
-      "updated_at": "0001-01-01T00:00:00Z",
+      "updated_at": null,
       "username": "contract-user"
      },
      "success": true
@@ -252,7 +252,7 @@
     "kind": "json",
     "json": {
      "data": {
-      "created_at": "0001-01-01T00:00:00Z",
+      "created_at": null,
       "created_by": "e2e_admin",
       "credential_mode": "prompt",
       "enabled": false,
@@ -262,7 +262,7 @@
       "port": 5900,
       "protocol": "vnc",
       "tls_mode": "preferred",
-      "updated_at": "0001-01-01T00:00:00Z",
+      "updated_at": null,
       "username": "contract-user"
      },
      "success": true

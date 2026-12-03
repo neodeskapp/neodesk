@@ -150,11 +150,9 @@ func TestActivityFallsBackOnTheConsolesAuditLog(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
+		// The same on both databases: the API's form of a time
 		created := func(minute int) string {
-			if db.IsPostgres() {
-				return fmt.Sprintf("2026-11-09T10:%02d:00.000Z", minute)
-			}
-			return stamp(minute)
+			return fmt.Sprintf("2026-11-09T10:%02d:00.000Z", minute)
 		}
 		var events []string
 		for i := len(rows) - 1; i >= 0; i-- {

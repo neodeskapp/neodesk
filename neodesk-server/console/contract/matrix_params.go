@@ -74,7 +74,7 @@ var (
 		"GET /api/settings/restart-status": {"data.uptime"},
 		"GET /api/server/status":           {"data.uptime"},
 		// What the last look at a public time server found.
-		"GET /api/panel/billing/timesync/status": {"stratum", "offset_ms", "last_check_at"},
+		"GET /api/panel/billing/timesync/status": {"stratum", "offset_ms", "%last_check_at"},
 		// The month the contracts bill now, as the cases mark it
 		"GET /api/panel/billing/contracts": {"contracts[*].current_period_ym"},
 		// The sessions and help requests of the last 14 days. The seed dates

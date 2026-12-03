@@ -44,11 +44,11 @@
       "peer_id": "900100019",
       "schedule_days": "",
       "schedule_enabled": false,
-      "schedule_end_time": "",
-      "schedule_start_time": "",
+      "schedule_end_time": null,
+      "schedule_start_time": null,
       "schedule_timezone": "",
       "unattended_enabled": false,
-      "updated_at": "",
+      "updated_at": null,
       "updated_by": ""
      },
      "success": true

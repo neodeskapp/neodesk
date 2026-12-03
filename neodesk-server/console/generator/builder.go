@@ -19,7 +19,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // The client builder: a pinned snapshot of the neodesk-client source
@@ -1086,7 +1086,7 @@ func GenerationKey(configFingerprint, clientCommit string) string {
 func isoNow(s *Service) string { return isoTimeOf(s.opts.Now()) }
 
 // isoTimeOf is Date.toISOString.
-func isoTimeOf(t time.Time) string { return store.ISOTime(t) }
+func isoTimeOf(t time.Time) string { return httpx.ISOTime(t) }
 
 // pollFailures is how many polls of GitHub in a row may fail before a
 // build gives up: a run takes half an hour, and a moment without network

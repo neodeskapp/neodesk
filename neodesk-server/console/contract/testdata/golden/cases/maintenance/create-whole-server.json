@@ -37,14 +37,38 @@
     "x-xss-protection": "0"
    },
    "volatile": [
+    {
+     "path": "data.window.created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.window.created_by",
-    "data.window.created_ms",
-    "data.window.end_ms",
+    {
+     "path": "data.window.ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.window.id",
-    "data.window.run_end_ms",
-    "data.window.run_start_ms",
-    "data.window.start_ms",
-    "data.window.updated_ms",
+    {
+     "path": "data.window.run_ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.window.run_starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.window.starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.window.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.window.zone"
    ],
    "body": {
@@ -84,14 +108,38 @@
     "x-xss-protection": "0"
    },
    "volatile": [
+    {
+     "path": "data.window.created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.window.created_by",
-    "data.window.created_ms",
-    "data.window.end_ms",
+    {
+     "path": "data.window.ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.window.id",
-    "data.window.run_end_ms",
-    "data.window.run_start_ms",
-    "data.window.start_ms",
-    "data.window.updated_ms",
+    {
+     "path": "data.window.run_ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.window.run_starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.window.starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.window.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.window.zone"
    ],
    "body": {
@@ -129,14 +177,38 @@
     "x-xss-protection": "0"
    },
    "volatile": [
+    {
+     "path": "data.window.created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.window.created_by",
-    "data.window.created_ms",
-    "data.window.end_ms",
+    {
+     "path": "data.window.ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.window.id",
-    "data.window.run_end_ms",
-    "data.window.run_start_ms",
-    "data.window.start_ms",
-    "data.window.updated_ms",
+    {
+     "path": "data.window.run_ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.window.run_starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.window.starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.window.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.window.zone"
    ],
    "body": {
@@ -175,14 +247,38 @@
     "x-xss-protection": "0"
    },
    "volatile": [
+    {
+     "path": "data.window.created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.window.created_by",
-    "data.window.created_ms",
-    "data.window.end_ms",
+    {
+     "path": "data.window.ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.window.id",
-    "data.window.run_end_ms",
-    "data.window.run_start_ms",
-    "data.window.start_ms",
-    "data.window.updated_ms",
+    {
+     "path": "data.window.run_ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.window.run_starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.window.starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.window.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.window.zone"
    ],
    "body": {
@@ -191,29 +287,29 @@
      "data": {
       "window": {
        "can_edit": true,
+       "created_at": "<volatile>",
        "created_by": "<volatile>",
-       "created_ms": 0,
        "cron": "",
        "days": [],
        "devices": -1,
        "duration_min": 0,
-       "end_ms": 0,
+       "ends_at": "<volatile>",
        "fleet_task_id": "",
        "grace_min": 15,
        "held": 0,
        "id": "<volatile>",
        "name": "Everything",
        "note": "",
-       "run_end_ms": 0,
-       "run_start_ms": 0,
+       "run_ends_at": "<volatile>",
+       "run_starts_at": "<volatile>",
        "schedule": "once",
        "scope": "all",
        "source": "",
-       "start_ms": 0,
        "start_time": "",
+       "starts_at": "<volatile>",
        "state": "running",
        "time_zone": "",
-       "updated_ms": 0,
+       "updated_at": "<volatile>",
        "zone": "<volatile>"
       }
      },

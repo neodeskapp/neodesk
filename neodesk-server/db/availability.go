@@ -5,6 +5,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // server_config keys for optional peer availability history.
@@ -16,12 +18,12 @@ const (
 
 // PeerAvailabilityEvent is one observed peer status transition.
 type PeerAvailabilityEvent struct {
-	ID         int64     `json:"id"`
-	PeerID     string    `json:"peer_id"`
-	FromStatus string    `json:"from_status"`
-	ToStatus   string    `json:"to_status"`
-	Source     string    `json:"source"`
-	CreatedAt  time.Time `json:"created_at"`
+	ID         int64      `json:"id"`
+	PeerID     string     `json:"peer_id"`
+	FromStatus string     `json:"from_status"`
+	ToStatus   string     `json:"to_status"`
+	Source     string     `json:"source"`
+	CreatedAt  httpx.Time `json:"created_at"`
 }
 
 // availabilityGate caches enable/retention lookups so heartbeat-hot paths

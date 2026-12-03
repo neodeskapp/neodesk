@@ -103,7 +103,7 @@ func (s *Server) pruneOnboardJoins() {
 			_ = s.db.DeleteConfig(cfg.Key)
 			continue
 		}
-		if expires, err := time.Parse(time.RFC3339, j.Record.ExpiresAt); err != nil || !now.Before(expires) {
+		if expires := j.Record.ExpiresAt; expires.IsZero() || !now.Before(expires.Time) {
 			_ = s.db.DeleteConfig(cfg.Key)
 		}
 	}
@@ -137,7 +137,7 @@ func (s *Server) handleOnboardCode(w http.ResponseWriter, r *http.Request) {
 		onboardFail(w, http.StatusNotFound, "not_found")
 		return
 	}
-	if expires, err := time.Parse(time.RFC3339, answer.Record.ExpiresAt); err != nil || !s.now().UTC().Before(expires) {
+	if expires := answer.Record.ExpiresAt; expires.IsZero() || !s.now().UTC().Before(expires.Time) {
 		onboardFail(w, http.StatusNotFound, "not_found")
 		return
 	}

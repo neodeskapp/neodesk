@@ -3,11 +3,13 @@ package users
 import (
 	"crypto/rand"
 	"fmt"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
 	"math/big"
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
@@ -496,7 +498,7 @@ func (h *handlers) readSignInFacts(r *http.Request) (signInFacts, error) {
 func (f signInFacts) of(a *account) signInState {
 	out := signInState{Locks: []lockInfo{}, TwoFactorState: "off"}
 	for _, l := range f.locks[a.username()] {
-		out.Locks = append(out.Locks, lockInfo{IP: l.IP, Until: l.Until.Format(time.RFC3339), Failures: l.Failures})
+		out.Locks = append(out.Locks, lockInfo{IP: l.IP, Until: httpx.ISOTime(l.Until), Failures: l.Failures})
 	}
 	if len(out.Locks) > 0 {
 		out.Locked = true

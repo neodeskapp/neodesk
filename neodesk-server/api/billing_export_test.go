@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 	"github.com/neodeskapp/neodesk/neodesk-server/timesync"
@@ -45,7 +46,7 @@ func TestBillingExportsKeepToTheNamedDevices(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
 	started := time.Date(2026, 3, 14, 10, 0, 0, 0, time.UTC)
 	for _, s := range []struct{ id, device string }{{"sess-one", "DEVONE01"}, {"sess-two", "DEVTWO02"}} {
-		if err := database.CreateBillingSession(&db.BillingSession{ID: s.id, DeviceID: s.device, OperatorID: "op", Transport: "rustdesk", Status: "closed", BillingPhase: "included", StartedAt: started, Currency: "EUR"}); err != nil {
+		if err := database.CreateBillingSession(&db.BillingSession{ID: s.id, DeviceID: s.device, OperatorID: "op", Transport: "rustdesk", Status: "closed", BillingPhase: "included", StartedAt: httpx.TimeOf(started), Currency: "EUR"}); err != nil {
 			t.Fatal(err)
 		}
 		if err := database.CreateBillingWorkReport(&db.BillingWorkReport{SessionID: s.id, OperatorID: "op", Summary: "work on " + s.device}); err != nil {

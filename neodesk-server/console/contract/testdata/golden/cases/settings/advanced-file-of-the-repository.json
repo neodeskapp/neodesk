@@ -36,7 +36,11 @@
    },
    "volatile": [
     "data.content",
-    "data.mtime",
+    {
+     "path": "data.mtime",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.size"
    ],
    "body": {

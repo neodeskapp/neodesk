@@ -92,7 +92,7 @@ func TestConsoleLoginHandsTheTokenOutOnceAfterAllow(t *testing.T) {
 		t.Fatalf("read the request: %d %s", status, body)
 	}
 	if view.State != "pending" || view.DeviceID != "DEVERIN1" || view.DeviceName != "Erin's laptop" || view.DeviceOS != "Windows 11" ||
-		view.IP != "203.0.113.7" || view.CreatedAt != "2026-11-27T10:00:00Z" || view.ExpiresAt != "2026-11-27T10:05:00Z" {
+		view.IP != "203.0.113.7" || view.CreatedAt != "2026-11-27T10:00:00.000Z" || view.ExpiresAt != "2026-11-27T10:05:00.000Z" {
 		t.Errorf("the request as the page shows it: %+v", view)
 	}
 

@@ -169,7 +169,7 @@
     },
     {
      "path": "commands[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "total",
@@ -232,7 +232,7 @@
     },
     {
      "path": "commands[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "commands[*].created_by",

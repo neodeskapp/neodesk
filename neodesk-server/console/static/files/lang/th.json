@@ -11610,6 +11610,7 @@
     "invalid_value_for": "ค่าของ {field} ไม่ถูกต้อง",
     "jwt_decode_failed": "ถอดรหัส JWT ไม่สำเร็จ: {error}",
     "unsupported_shell": "ไม่รองรับเชลล์นี้ ที่อนุญาต: {shells}",
-    "input_too_large": "ข้อมูลที่ป้อนใหญ่เกินไป (สูงสุด {size})"
+    "input_too_large": "ข้อมูลที่ป้อนใหญ่เกินไป (สูงสุด {size})",
+    "time_format": "{member} ต้องเป็นเวลาในรูปแบบ RFC 3339 พร้อมเขตเวลา เช่น {example}"
   }
 }

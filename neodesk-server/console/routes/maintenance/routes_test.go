@@ -4,12 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/replay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
@@ -328,15 +328,15 @@ func TestAWindowThatIsAlreadyOverIsRefused(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := newWorld(t, db)
 		now := time.Now()
-		ms := func(d time.Duration) string { return strconv.FormatInt(now.Add(d).UnixMilli(), 10) }
-		past := `{"name":"Yesterday","scope":"D1","schedule":"once","start_ms":` + ms(-3*time.Hour) + `,"end_ms":` + ms(-2*time.Hour) + `}`
+		at := func(d time.Duration) string { return `"` + httpx.ISOTime(now.Add(d)) + `"` }
+		past := `{"name":"Yesterday","scope":"D1","schedule":"once","starts_at":` + at(-3*time.Hour) + `,"ends_at":` + at(-2*time.Hour) + `}`
 		if got := send(w, "admin", "POST", "/api/maintenance/windows", past); got.Status != 400 || !strings.Contains(got.Body, `"code":"maintenance_schedule"`) {
 			t.Errorf("a window that ended two hours ago: %d %s, want 400 maintenance_schedule", got.Status, got.Body)
 		}
 		if actions := w.Rows("SELECT action FROM audit_log WHERE action LIKE 'maintenance_%'", nil); strings.Contains(actions, "maintenance_window") {
 			t.Errorf("audit after the refusal: %s", actions)
 		}
-		running := `{"name":"Now","scope":"D1","schedule":"once","start_ms":` + ms(-time.Hour) + `,"end_ms":` + ms(time.Hour) + `}`
+		running := `{"name":"Now","scope":"D1","schedule":"once","starts_at":` + at(-time.Hour) + `,"ends_at":` + at(time.Hour) + `}`
 		got := send(w, "admin", "POST", "/api/maintenance/windows", running)
 		if got.Status != 201 {
 			t.Fatalf("a window that started an hour ago: %d %s", got.Status, got.Body)
@@ -349,22 +349,47 @@ func TestAWindowThatIsAlreadyOverIsRefused(t *testing.T) {
 		var out struct {
 			Data struct {
 				Window struct {
-					StartMS int64 `json:"start_ms"`
-					EndMS   int64 `json:"end_ms"`
+					StartsAt string `json:"starts_at"`
+					EndsAt   string `json:"ends_at"`
 				} `json:"window"`
 			} `json:"data"`
 		}
 		if err := json.Unmarshal([]byte(got.Body), &out); err != nil {
 			t.Fatal(err)
 		}
-		rename := `{"name":"Now, renamed","schedule":"once","start_ms":` + strconv.FormatInt(out.Data.Window.StartMS, 10) +
-			`,"end_ms":` + strconv.FormatInt(out.Data.Window.EndMS, 10) + `}`
+		rename := `{"name":"Now, renamed","schedule":"once","starts_at":"` + out.Data.Window.StartsAt +
+			`","ends_at":"` + out.Data.Window.EndsAt + `"}`
 		if got := send(w, "admin", "PATCH", "/api/maintenance/windows/"+id, rename); got.Status != 200 {
 			t.Errorf("rename the ended window with its end as it was: %d %s", got.Status, got.Body)
 		}
-		moved := `{"end_ms":` + ms(-30*time.Minute) + `}`
+		moved := `{"ends_at":` + at(-30*time.Minute) + `}`
 		if got := send(w, "admin", "PATCH", "/api/maintenance/windows/"+id, moved); got.Status != 400 {
 			t.Errorf("move the end into the past: %d %s, want 400", got.Status, got.Body)
+		}
+	})
+}
+
+// A window's times are RFC 3339 with a zone; text without one is refused
+// with a 400 that names the form, and an offset is read as the instant.
+func TestWindowTimesTakeRFC3339(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		start := time.Now().Add(time.Hour).UTC().Truncate(time.Second)
+		naive := `{"name":"Naive","scope":"D1","schedule":"once","starts_at":"` + start.Format("2006-01-02 15:04:05") +
+			`","ends_at":"` + start.Add(time.Hour).Format("2006-01-02 15:04:05") + `"}`
+		if got := send(w, "admin", "POST", "/api/maintenance/windows", naive); got.Status != 400 || !strings.Contains(got.Body, "RFC 3339") {
+			t.Errorf("times without a zone: %d %s, want 400 naming RFC 3339", got.Status, got.Body)
+		}
+		berlin := time.FixedZone("CET", 3600)
+		offset := `{"name":"Offset","scope":"D1","schedule":"once","starts_at":"` + start.In(berlin).Format(time.RFC3339) +
+			`","ends_at":"` + start.Add(time.Hour).In(berlin).Format(time.RFC3339) + `"}`
+		got := send(w, "admin", "POST", "/api/maintenance/windows", offset)
+		if got.Status != 201 {
+			t.Fatalf("times with an offset: %d %s", got.Status, got.Body)
+		}
+		got = send(w, "admin", "GET", "/api/maintenance/windows/"+createdID(t, got.Body), "")
+		if want := `"starts_at":"` + httpx.ISOTime(start) + `"`; !strings.Contains(got.Body, want) {
+			t.Errorf("the window answers %s, want %s", got.Body, want)
 		}
 	})
 }

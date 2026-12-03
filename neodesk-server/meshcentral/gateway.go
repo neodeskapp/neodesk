@@ -13,6 +13,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
@@ -140,7 +141,7 @@ func (g *Gateway) AgentCertInfo() (path string, present bool, modified string) {
 	if err != nil {
 		return path, false, ""
 	}
-	return path, true, info.ModTime().Format(time.RFC3339)
+	return path, true, httpx.ISOTime(info.ModTime())
 }
 
 // IsConnected reports whether peer ID has live mesh agent connection.

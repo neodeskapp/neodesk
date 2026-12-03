@@ -51,8 +51,8 @@ const device = (id: string, over: Record<string, unknown> = {}) => ({
 	system: 'Windows',
 	ipAddress: '203.0.113.5',
 	userAgent: 'x',
-	createdAt: Date.now() - 3_600_000,
-	lastActivityAt: Date.now() - 60_000,
+	createdAt: new Date(Date.now() - 3_600_000).toISOString(),
+	lastActivityAt: new Date(Date.now() - 60_000).toISOString(),
 	...over
 });
 

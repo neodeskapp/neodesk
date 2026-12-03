@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // ClipboardPayload represents clipboard data exchanged between viewer and device.
@@ -30,7 +31,7 @@ func (gw *Gateway) RelayClipboard(ctx context.Context, deviceID, sessionID, form
 
 	msg := &Message{
 		Type:      "clipboard_set",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload: mustMarshal(map[string]string{
 			"session_id": sessionID,
 			"format":     format,

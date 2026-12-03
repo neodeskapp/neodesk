@@ -85,7 +85,7 @@ func (s *Server) handleGuestAccessCreate(w http.ResponseWriter, r *http.Request)
 		"path":         path,
 		"peer_ids":     grant.PeerIDs,
 		"view_only":    grant.ViewOnly,
-		"expires_at":   grant.ExpiresAt.Format(time.RFC3339),
+		"expires_at":   grant.ExpiresAt,
 		"label":        grant.Label,
 		"token_prefix": grant.TokenPrefix,
 	})
@@ -244,8 +244,8 @@ func (s *Server) handleGuestAccessList(w http.ResponseWriter, r *http.Request) {
 			"id":           g.ID,
 			"peer_ids":     g.PeerIDs,
 			"view_only":    g.ViewOnly,
-			"expires_at":   g.ExpiresAt.Format(time.RFC3339),
-			"created_at":   g.CreatedAt.Format(time.RFC3339),
+			"expires_at":   g.ExpiresAt,
+			"created_at":   g.CreatedAt,
 			"created_by":   g.CreatedBy,
 			"label":        g.Label,
 			"token_prefix": g.TokenPrefix,
@@ -322,7 +322,7 @@ func (s *Server) handleGuestAccessPeers(w http.ResponseWriter, r *http.Request) 
 	writeJSON(w, http.StatusOK, map[string]interface{}{
 		"valid":      true,
 		"view_only":  grant.ViewOnly,
-		"expires_at": grant.ExpiresAt.Format(time.RFC3339),
+		"expires_at": grant.ExpiresAt,
 		"label":      grant.Label,
 		"devices":    devices,
 	})

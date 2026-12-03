@@ -3,8 +3,8 @@ package auth
 import (
 	"errors"
 	"net/http"
-	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/lifecycle"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/emailchange"
@@ -37,7 +37,7 @@ func (h *handlers) emailChangeLookup(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "Email change error:", err)
 		return
 	}
-	kit.OK(w, r, emailChangeAnswer{Username: c.Username, Email: c.Email, ExpiresAt: c.ExpiresAt.Format(time.RFC3339)})
+	kit.OK(w, r, emailChangeAnswer{Username: c.Username, Email: c.Email, ExpiresAt: httpx.ISOTime(c.ExpiresAt)})
 }
 
 // emailChangeConfirm answers POST /api/auth/email-change/confirm {token}:
@@ -69,5 +69,5 @@ func (h *handlers) emailChangeConfirm(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "Email change error:", err)
 		return
 	}
-	kit.OK(w, r, emailChangeAnswer{Username: c.Username, Email: c.Email, ExpiresAt: c.ExpiresAt.Format(time.RFC3339)})
+	kit.OK(w, r, emailChangeAnswer{Username: c.Username, Email: c.Email, ExpiresAt: httpx.ISOTime(c.ExpiresAt)})
 }

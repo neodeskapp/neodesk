@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
@@ -338,7 +339,7 @@ func TestBanKeepsLastSeenOfOfflinePeer(t *testing.T) {
 	defer database.Close()
 
 	seen := time.Now().Add(-72 * time.Hour).UTC().Truncate(time.Second)
-	database.UpsertPeer(&db.Peer{ID: "BANOLD1", Status: "OFFLINE", IP: "10.0.0.7", LastOnline: seen})
+	database.UpsertPeer(&db.Peer{ID: "BANOLD1", Status: "OFFLINE", IP: "10.0.0.7", LastOnline: httpx.TimeOf(seen)})
 	peerMap := peer.NewMap()
 
 	cfg.APIPort = 19951

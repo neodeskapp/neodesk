@@ -32,9 +32,9 @@ function target(over: Partial<SyslogTarget> = {}): SyslogTarget {
 		enabled: true,
 		disabled_reason: '',
 		failures: 0,
-		failing_since_ms: 0,
-		last_success_ms: 0,
-		last_failure_ms: 0,
+		failing_since: 0,
+		last_success_at: 0,
+		last_failure_at: 0,
 		...over
 	} as SyslogTarget;
 }
@@ -217,14 +217,14 @@ describe('target state', () => {
 	test('off, off for a reason, failing, delivering, waiting', () => {
 		expect(targetState(target({ enabled: false }))).toBe('off');
 		expect(targetState(target({ enabled: false, disabled_reason: 'failures' }))).toBe('off_failures');
-		expect(targetState(target({ failures: 3, failing_since_ms: 100, last_success_ms: 50 }))).toBe('failing');
-		expect(targetState(target({ last_success_ms: 200, last_failure_ms: 100 }))).toBe('delivering');
+		expect(targetState(target({ failures: 3, failing_since: 100, last_success_at: 50 }))).toBe('failing');
+		expect(targetState(target({ last_success_at: 200, last_failure_at: 100 }))).toBe('delivering');
 		expect(targetState(target())).toBe('waiting');
 	});
 
 	test('failing since the first failure, delivering since the last success', () => {
-		expect(stateSince(target({ failures: 2, failing_since_ms: 100, last_failure_ms: 300 }))).toBe(100);
-		expect(stateSince(target({ last_success_ms: 500 }))).toBe(500);
+		expect(stateSince(target({ failures: 2, failing_since: 100, last_failure_at: 300 }))).toBe(100);
+		expect(stateSince(target({ last_success_at: 500 }))).toBe(500);
 		expect(stateSince(target())).toBe(0);
 	});
 });

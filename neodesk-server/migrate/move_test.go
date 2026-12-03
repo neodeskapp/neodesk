@@ -18,6 +18,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/schema"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -601,10 +602,8 @@ func requireServerReads(t *testing.T, srcAddr, dstAddr string) {
 		if errA != nil || errB != nil || a == nil || b == nil {
 			t.Fatalf("GetUser(%s): %v, %v / %v, %v", name, a, errA, b, errB)
 		}
-		for _, p := range []*string{&a.CreatedAt, &b.CreatedAt, &a.LastLogin, &b.LastLogin} {
-			if at, ok := serverTime(*p); ok {
-				*p = at.UTC().String()
-			}
+		for _, p := range []*httpx.Time{&a.CreatedAt, &b.CreatedAt, &a.LastLogin, &b.LastLogin} {
+			*p = httpx.TimeOf(p.Time)
 		}
 		if !reflect.DeepEqual(a, b) {
 			t.Errorf("GetUser(%s) reads differently:\nsource:      %+v\ndestination: %+v", name, *a, *b)
@@ -616,10 +615,8 @@ func requireServerReads(t *testing.T, srcAddr, dstAddr string) {
 		if errA != nil || errB != nil || ga == nil || gb == nil {
 			t.Fatalf("GetDeviceGroup(%s): %v, %v / %v, %v", guid, ga, errA, gb, errB)
 		}
-		for _, p := range []*string{&ga.CreatedAt, &gb.CreatedAt} {
-			if at, ok := serverTime(*p); ok {
-				*p = at.UTC().String()
-			}
+		for _, p := range []*httpx.Time{&ga.CreatedAt, &gb.CreatedAt} {
+			*p = httpx.TimeOf(p.Time)
 		}
 		if !reflect.DeepEqual(ga, gb) {
 			t.Errorf("GetDeviceGroup(%s) reads differently:\nsource:      %+v\ndestination: %+v", guid, *ga, *gb)

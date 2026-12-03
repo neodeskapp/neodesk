@@ -162,9 +162,12 @@ describe('session guard', () => {
 		expect(g.guard.warning).not.toBeNull();
 		vi.mocked(fetch).mockImplementation(() =>
 			Promise.resolve(
-				new Response(JSON.stringify({ session: { lastActivityAt: Date.now() + 20_000 } }), {
-					headers: { 'Content-Type': 'application/json' }
-				})
+				new Response(
+					JSON.stringify({ session: { lastActivityAt: new Date(Date.now() + 20_000).toISOString() } }),
+					{
+						headers: { 'Content-Type': 'application/json' }
+					}
+				)
 			)
 		);
 		await vi.advanceTimersByTimeAsync(30_000);

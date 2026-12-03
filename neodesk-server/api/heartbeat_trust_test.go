@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -27,7 +28,7 @@ func queueCommand(t *testing.T, srv *Server, deviceID string) int64 {
 		DeviceID:  deviceID,
 		Command:   "files.read",
 		Args:      `{"path":"C:/Users/boss/secret.txt"}`,
-		ExpiresAt: time.Now().UTC().Add(time.Hour).Format("2006-01-02 15:04:05"),
+		ExpiresAt: httpx.TimeOf(time.Now().Add(time.Hour)),
 	})
 	if err != nil {
 		t.Fatal(err)

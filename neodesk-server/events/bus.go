@@ -10,6 +10,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // EventType identifies the kind of event being broadcast.
@@ -114,7 +116,7 @@ func OnSettingsChanged(ctx context.Context, bus *Bus, f func(what string, data m
 // Event is a single notification pushed to subscribers.
 type Event struct {
 	Type      EventType         `json:"type"`
-	Timestamp time.Time         `json:"timestamp"`
+	Timestamp httpx.Time        `json:"timestamp"`
 	Data      map[string]string `json:"data,omitempty"`
 	// Remote is set on an event another instance of the installation
 	// published (Bus.Join). A subscriber that acts on events, rather than
@@ -198,7 +200,7 @@ func (b *Bus) Unsubscribe(sub *Subscriber) {
 // Publish sends an event to all matching subscribers.
 // Non-blocking: if a subscriber's channel is full, the event is dropped for that subscriber.
 func (b *Bus) Publish(evt Event) {
-	evt.Timestamp = time.Now()
+	evt.Timestamp = httpx.TimeOf(time.Now())
 	evt.Remote = false
 	b.published.Add(1)
 	b.deliver(evt)

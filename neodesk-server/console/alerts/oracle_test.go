@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
@@ -800,7 +801,7 @@ func TestEngineAsNodeOnRows(t *testing.T) {
 			}
 			for _, h := range c.History {
 				at := time.Now().Add(-time.Duration(h.Ago) * time.Second).UTC()
-				text := store.ISOTime(at)
+				text := httpx.ISOTime(at)
 				if h.Form == "space" {
 					text = at.Format("2006-01-02 15:04:05")
 				}
@@ -955,8 +956,8 @@ func TestEngineAsNodeOnRows(t *testing.T) {
 					t.Fatal(err)
 				}
 				instant, ok := at.Instant()
-				if !ok || time.Since(instant) > time.Minute || time.Since(instant) < -time.Minute || !regexp.MustCompile(isoForm).MatchString(at.String()) {
-					t.Fatalf("case %d: alert time %q", i, at.String())
+				if !ok || time.Since(instant) > time.Minute || time.Since(instant) < -time.Minute || !regexp.MustCompile(isoForm).MatchString(at.Text()) {
+					t.Fatalf("case %d: alert time %q", i, at.Text())
 				}
 				if want := map[bool]string{false: "iso", true: "date"}[db.IsPostgres()]; c.Triggered[k] != want {
 					t.Fatalf("case %d: Node read the alert time as %s", i, c.Triggered[k])

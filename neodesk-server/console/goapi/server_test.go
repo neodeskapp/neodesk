@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi/internal/apitest"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -16,8 +17,8 @@ func realClient(t *testing.T) (*Client, *apitest.Server) {
 	srv := apitest.New(t)
 	seen := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 	for _, p := range []*db.Peer{
-		{ID: "PEERAAA1", UUID: "uuid-a", Hostname: "host-a", OS: "Windows", Version: "1.4.6", User: "alice", Note: "n1", Tags: "t1,t2", Status: "OFFLINE", LastOnline: seen},
-		{ID: "PEERBBB2", UUID: "uuid-b", Hostname: "host-b", OS: "Linux", Version: "1.4.6", Status: "OFFLINE", LastOnline: seen},
+		{ID: "PEERAAA1", UUID: "uuid-a", Hostname: "host-a", OS: "Windows", Version: "1.4.6", User: "alice", Note: "n1", Tags: "t1,t2", Status: "OFFLINE", LastOnline: httpx.TimeOf(seen)},
+		{ID: "PEERBBB2", UUID: "uuid-b", Hostname: "host-b", OS: "Linux", Version: "1.4.6", Status: "OFFLINE", LastOnline: httpx.TimeOf(seen)},
 	} {
 		if err := srv.DB.UpsertPeer(p); err != nil {
 			t.Fatalf("seed peer: %v", err)
@@ -84,7 +85,7 @@ func TestAgainstAPIServer(t *testing.T) {
 		for key, want := range map[string]string{
 			"id": `"PEERAAA1"`, "hostname": `"host-a"`, "username": `"alice"`, "platform": `"Windows"`, "os": `"Windows"`,
 			"note": `"n1"`, "tags": `["t1","t2"]`, "online": `false`, "no_signal": `false`, "banned": `false`,
-			"last_online": `"2020-01-01T00:00:00Z"`, "status_tier": `"OFFLINE"`, "device_type": `"rustdesk"`, "banned_at": `null`, "uuid": `"uuid-a"`,
+			"last_online": `"2020-01-01T00:00:00.000Z"`, "status_tier": `"OFFLINE"`, "device_type": `"rustdesk"`, "banned_at": `null`, "uuid": `"uuid-a"`,
 		} {
 			wantAt(t, "GetPeer", a, want, key)
 		}

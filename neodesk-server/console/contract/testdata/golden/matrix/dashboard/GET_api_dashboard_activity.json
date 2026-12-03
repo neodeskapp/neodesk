@@ -116,7 +116,7 @@
     },
     {
      "path": "events[*].timestamp",
-     "pattern": "^9999-99-99A99:99:99\\.9+A$"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -231,7 +231,7 @@
    "volatile": [
     {
      "path": "events[*].timestamp",
-     "pattern": "^9999-99-99A99:99:99\\.9+A$"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "events[3].device_id",
@@ -374,7 +374,7 @@
    "volatile": [
     {
      "path": "events[*].timestamp",
-     "pattern": "^9999-99-99A99:99:99\\.9+A$"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "events[7].device_id",
@@ -501,7 +501,7 @@
    "volatile": [
     {
      "path": "events[*].timestamp",
-     "pattern": "^9999-99-99A99:99:99\\.9+A$"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {

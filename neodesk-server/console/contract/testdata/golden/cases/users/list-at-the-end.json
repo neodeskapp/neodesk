@@ -42,9 +42,13 @@
    "volatile": [
     {
      "path": "data.users[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
-    "data.users[*].last_login"
+    {
+     "path": "data.users[*].last_login",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -88,7 +92,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 2,
-        "last_login": "<volatile>",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -114,7 +118,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 3,
-        "last_login": "<volatile>",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -140,7 +144,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 4,
-        "last_login": "<volatile>",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -348,7 +352,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 12,
-        "last_login": "<volatile>",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],

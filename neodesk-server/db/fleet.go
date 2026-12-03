@@ -22,6 +22,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // ErrFleetNotFound is a fleet row that does not exist.
@@ -53,16 +55,16 @@ const FleetRunOutputMax = 64 * 1024
 // ScopeValue its name or guid) or devices by id ("device", ScopeValue the
 // ids).
 type FleetResource struct {
-	ID         int64  `json:"id"`
-	OrgID      string `json:"org_id"`
-	Name       string `json:"name"`
-	Type       string `json:"type"`
-	Address    string `json:"address"`
-	Scope      string `json:"scope"`
-	ScopeValue string `json:"scope_value"`
-	Active     bool   `json:"active"`
-	CreatedAt  string `json:"created_at"`
-	UpdatedAt  string `json:"updated_at"`
+	ID         int64      `json:"id"`
+	OrgID      string     `json:"org_id"`
+	Name       string     `json:"name"`
+	Type       string     `json:"type"`
+	Address    string     `json:"address"`
+	Scope      string     `json:"scope"`
+	ScopeValue string     `json:"scope_value"`
+	Active     bool       `json:"active"`
+	CreatedAt  httpx.Time `json:"created_at"`
+	UpdatedAt  httpx.Time `json:"updated_at"`
 }
 
 // FleetResourceItem is one resource as a device gets it.
@@ -98,9 +100,9 @@ type FleetDeviceResources struct {
 	Applied string `json:"revision_applied"`
 	// Status is "pending" while the device has not answered the last
 	// list, "applied" or "failed" after.
-	Status    string `json:"status"`
-	Items     string `json:"items"` // the device's per-item answer, JSON
-	UpdatedAt string `json:"updated_at"`
+	Status    string     `json:"status"`
+	Items     string     `json:"items"` // the device's per-item answer, JSON
+	UpdatedAt httpx.Time `json:"updated_at"`
 }
 
 // FleetTask is a job run on many devices, now, once at a time or on a
@@ -111,18 +113,18 @@ type FleetTask struct {
 	Name  string `json:"name"`
 	Type  string `json:"type"`
 	// Targets is the text the devices were entered as.
-	Targets       string `json:"targets"`
-	ScheduleType  string `json:"schedule_type"`
-	ScheduleValue string `json:"schedule_value"`
-	Script        string `json:"script"`
-	Retries       int    `json:"retries"`
-	Timeout       int    `json:"timeout"`
-	Status        string `json:"status"`
-	CreatedBy     string `json:"created_by"`
-	CreatedAt     string `json:"created_at"`
-	UpdatedAt     string `json:"updated_at"`
-	LastRun       string `json:"last_run"`
-	NextRun       string `json:"next_run"`
+	Targets       string     `json:"targets"`
+	ScheduleType  string     `json:"schedule_type"`
+	ScheduleValue string     `json:"schedule_value"`
+	Script        string     `json:"script"`
+	Retries       int        `json:"retries"`
+	Timeout       int        `json:"timeout"`
+	Status        string     `json:"status"`
+	CreatedBy     string     `json:"created_by"`
+	CreatedAt     httpx.Time `json:"created_at"`
+	UpdatedAt     httpx.Time `json:"updated_at"`
+	LastRun       string     `json:"last_run"`
+	NextRun       string     `json:"next_run"`
 	// UpdatedBy is who changed the task last, "" when nobody has since it
 	// was made. The task runs within that account's device scope, else
 	// within its creator's.
@@ -137,19 +139,19 @@ type FleetTask struct {
 
 // FleetRun is one device's part of one run of a task.
 type FleetRun struct {
-	ID         int64  `json:"id"`
-	TaskID     int64  `json:"task_id"`
-	Batch      int    `json:"batch"`
-	DeviceID   string `json:"device_id"`
-	CommandID  int64  `json:"command_id"`
-	Attempt    int    `json:"attempt"`
-	Status     string `json:"status"`
-	ExitCode   *int64 `json:"exit_code"`
-	Output     string `json:"output"`
-	StartedAt  string `json:"started_at"`
-	FinishedAt string `json:"finished_at"`
-	CreatedAt  string `json:"created_at"`
-	UpdatedAt  string `json:"updated_at"`
+	ID         int64      `json:"id"`
+	TaskID     int64      `json:"task_id"`
+	Batch      int        `json:"batch"`
+	DeviceID   string     `json:"device_id"`
+	CommandID  int64      `json:"command_id"`
+	Attempt    int        `json:"attempt"`
+	Status     string     `json:"status"`
+	ExitCode   *int64     `json:"exit_code"`
+	Output     string     `json:"output"`
+	StartedAt  httpx.Time `json:"started_at"`
+	FinishedAt httpx.Time `json:"finished_at"`
+	CreatedAt  httpx.Time `json:"created_at"`
+	UpdatedAt  httpx.Time `json:"updated_at"`
 }
 
 // Open reports whether the run still waits for the device.
@@ -167,14 +169,14 @@ type FleetTaskFilter struct {
 // FleetWorkflow is a saved workflow: its steps and their connections as
 // the builder saves them (JSON lists).
 type FleetWorkflow struct {
-	ID          int64  `json:"id"`
-	OrgID       string `json:"org_id"`
-	Name        string `json:"name"`
-	Nodes       string `json:"nodes"`
-	Connections string `json:"connections"`
-	CreatedBy   string `json:"created_by"`
-	CreatedAt   string `json:"created_at"`
-	UpdatedAt   string `json:"updated_at"`
+	ID          int64      `json:"id"`
+	OrgID       string     `json:"org_id"`
+	Name        string     `json:"name"`
+	Nodes       string     `json:"nodes"`
+	Connections string     `json:"connections"`
+	CreatedBy   string     `json:"created_by"`
+	CreatedAt   httpx.Time `json:"created_at"`
+	UpdatedAt   httpx.Time `json:"updated_at"`
 	// UpdatedBy is who changed the workflow last ("" for nobody yet), as
 	// on a task
 	UpdatedBy string `json:"-"`
@@ -182,14 +184,14 @@ type FleetWorkflow struct {
 
 // FleetWorkflowRun is one execution (or dry run) of a workflow.
 type FleetWorkflowRun struct {
-	ID         int64  `json:"id"`
-	WorkflowID int64  `json:"workflow_id"`
-	DryRun     bool   `json:"dry_run"`
-	Status     string `json:"status"`
-	Output     string `json:"output"`
-	TaskIDs    string `json:"task_ids"` // JSON list
-	StartedBy  string `json:"started_by"`
-	CreatedAt  string `json:"created_at"`
+	ID         int64      `json:"id"`
+	WorkflowID int64      `json:"workflow_id"`
+	DryRun     bool       `json:"dry_run"`
+	Status     string     `json:"status"`
+	Output     string     `json:"output"`
+	TaskIDs    string     `json:"task_ids"` // JSON list
+	StartedBy  string     `json:"started_by"`
+	CreatedAt  httpx.Time `json:"created_at"`
 }
 
 // FleetCompliance is a device's last compliance scan.
@@ -202,10 +204,10 @@ type FleetCompliance struct {
 	Software string `json:"software"` // JSON list
 	LastScan string `json:"last_scan"`
 	// CommandID and RequestedAt are the last scan asked for.
-	CommandID   int64  `json:"command_id"`
-	RequestedAt string `json:"requested_at"`
-	Remediate   bool   `json:"remediate"`
-	Status      string `json:"status"` // pending, ok, error
+	CommandID   int64      `json:"command_id"`
+	RequestedAt httpx.Time `json:"requested_at"`
+	Remediate   bool       `json:"remediate"`
+	Status      string     `json:"status"` // pending, ok, error
 }
 
 // FleetStore keeps the fleet tables. Both engines give one (Fleet).
@@ -557,7 +559,7 @@ func (f *fleetStore) GetFleetResource(orgID string, id int64) (*FleetResource, e
 
 func (f *fleetStore) CreateFleetResource(r *FleetResource) error {
 	now := f.stamp()
-	r.CreatedAt, r.UpdatedAt = now, now
+	r.CreatedAt, r.UpdatedAt = httpx.StoredTime(now), httpx.StoredTime(now)
 	id, err := f.b.insert(`INSERT INTO fleet_resources (org_id, name, type, address, scope, scope_value, active, created_at, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
 		r.OrgID, r.Name, r.Type, r.Address, r.Scope, r.ScopeValue, boolInt(r.Active), now, now)
@@ -566,10 +568,10 @@ func (f *fleetStore) CreateFleetResource(r *FleetResource) error {
 }
 
 func (f *fleetStore) UpdateFleetResource(r *FleetResource) error {
-	r.UpdatedAt = f.stamp()
+	r.UpdatedAt = httpx.StoredTime(f.stamp())
 	n, err := f.b.exec(`UPDATE fleet_resources SET name = ?, type = ?, address = ?, scope = ?, scope_value = ?, active = ?, updated_at = ?
 		WHERE org_id = ? AND id = ?`,
-		r.Name, r.Type, r.Address, r.Scope, r.ScopeValue, boolInt(r.Active), r.UpdatedAt, r.OrgID, r.ID)
+		r.Name, r.Type, r.Address, r.Scope, r.ScopeValue, boolInt(r.Active), rfc3339Text(r.UpdatedAt), r.OrgID, r.ID)
 	if err == nil && n == 0 {
 		err = ErrFleetNotFound
 	}
@@ -658,7 +660,7 @@ func scanFleetTask(scan func(dest ...any) error) (*FleetTask, error) {
 
 func (f *fleetStore) CreateFleetTask(t *FleetTask) error {
 	now := f.stamp()
-	t.CreatedAt, t.UpdatedAt = now, now
+	t.CreatedAt, t.UpdatedAt = httpx.StoredTime(now), httpx.StoredTime(now)
 	if t.Status == "" {
 		t.Status = FleetRunPending
 	}
@@ -672,11 +674,11 @@ func (f *fleetStore) CreateFleetTask(t *FleetTask) error {
 }
 
 func (f *fleetStore) UpdateFleetTask(t *FleetTask) error {
-	t.UpdatedAt = f.stamp()
+	t.UpdatedAt = httpx.StoredTime(f.stamp())
 	n, err := f.b.exec(`UPDATE fleet_tasks SET org_id = ?, name = ?, type = ?, targets = ?, schedule_type = ?, schedule_value = ?, script = ?,
 			retries = ?, timeout = ?, next_run = ?, updated_by = ?, updated_at = ? WHERE id = ?`,
 		t.OrgID, t.Name, t.Type, t.Targets, t.ScheduleType, t.ScheduleValue, t.Script, int64(t.Retries), int64(t.Timeout),
-		t.NextRun, t.UpdatedBy, t.UpdatedAt, t.ID)
+		t.NextRun, t.UpdatedBy, rfc3339Text(t.UpdatedAt), t.ID)
 	if err == nil && n == 0 {
 		err = ErrFleetNotFound
 	}
@@ -878,7 +880,7 @@ func cutOutput(output string) string {
 
 func (f *fleetStore) CreateFleetRun(r *FleetRun) error {
 	now := f.stamp()
-	r.CreatedAt, r.UpdatedAt = now, now
+	r.CreatedAt, r.UpdatedAt = httpx.StoredTime(now), httpx.StoredTime(now)
 	if r.Status == "" {
 		r.Status = FleetRunPending
 	}
@@ -890,17 +892,17 @@ func (f *fleetStore) CreateFleetRun(r *FleetRun) error {
 			started_at, finished_at, created_at, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
 		r.TaskID, int64(r.Batch), r.DeviceID, r.CommandID, int64(r.Attempt), r.Status, exitArg(r.ExitCode), r.Output,
-		r.StartedAt, r.FinishedAt, now, now)
+		rfc3339Text(r.StartedAt), rfc3339Text(r.FinishedAt), now, now)
 	r.ID = id
 	return err
 }
 
 func (f *fleetStore) UpdateFleetRun(r *FleetRun) error {
-	r.UpdatedAt = f.stamp()
+	r.UpdatedAt = httpx.StoredTime(f.stamp())
 	r.Output = cutOutput(r.Output)
 	n, err := f.b.exec(`UPDATE fleet_task_runs SET command_id = ?, attempt = ?, status = ?, exit_code = ?, output = ?,
 			started_at = ?, finished_at = ?, updated_at = ? WHERE id = ?`,
-		r.CommandID, int64(r.Attempt), r.Status, exitArg(r.ExitCode), r.Output, r.StartedAt, r.FinishedAt, r.UpdatedAt, r.ID)
+		r.CommandID, int64(r.Attempt), r.Status, exitArg(r.ExitCode), r.Output, rfc3339Text(r.StartedAt), rfc3339Text(r.FinishedAt), rfc3339Text(r.UpdatedAt), r.ID)
 	if err == nil && n == 0 {
 		err = ErrFleetNotFound
 	}
@@ -986,7 +988,7 @@ func scanFleetWorkflow(scan func(dest ...any) error) (*FleetWorkflow, error) {
 
 func (f *fleetStore) CreateFleetWorkflow(w *FleetWorkflow) error {
 	now := f.stamp()
-	w.CreatedAt, w.UpdatedAt = now, now
+	w.CreatedAt, w.UpdatedAt = httpx.StoredTime(now), httpx.StoredTime(now)
 	id, err := f.b.insert(`INSERT INTO fleet_workflows (org_id, name, nodes, connections, created_by, updated_by, created_at, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`, w.OrgID, w.Name, w.Nodes, w.Connections, w.CreatedBy, w.UpdatedBy, now, now)
 	w.ID = id
@@ -994,9 +996,9 @@ func (f *fleetStore) CreateFleetWorkflow(w *FleetWorkflow) error {
 }
 
 func (f *fleetStore) UpdateFleetWorkflow(w *FleetWorkflow) error {
-	w.UpdatedAt = f.stamp()
+	w.UpdatedAt = httpx.StoredTime(f.stamp())
 	n, err := f.b.exec(`UPDATE fleet_workflows SET name = ?, nodes = ?, connections = ?, updated_by = ?, updated_at = ? WHERE id = ?`,
-		w.Name, w.Nodes, w.Connections, w.UpdatedBy, w.UpdatedAt, w.ID)
+		w.Name, w.Nodes, w.Connections, w.UpdatedBy, rfc3339Text(w.UpdatedAt), w.ID)
 	if err == nil && n == 0 {
 		err = ErrFleetNotFound
 	}
@@ -1047,13 +1049,13 @@ func (f *fleetStore) DeleteFleetWorkflow(id int64) error {
 }
 
 func (f *fleetStore) AddFleetWorkflowRun(r *FleetWorkflowRun) error {
-	r.CreatedAt = f.stamp()
+	r.CreatedAt = httpx.StoredTime(f.stamp())
 	if r.TaskIDs == "" {
 		r.TaskIDs = "[]"
 	}
 	id, err := f.b.insert(`INSERT INTO fleet_workflow_runs (workflow_id, dry_run, status, output, task_ids, started_by, created_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`,
-		r.WorkflowID, boolInt(r.DryRun), r.Status, cutOutput(r.Output), r.TaskIDs, r.StartedBy, r.CreatedAt)
+		r.WorkflowID, boolInt(r.DryRun), r.Status, cutOutput(r.Output), r.TaskIDs, r.StartedBy, rfc3339Text(r.CreatedAt))
 	r.ID = id
 	return err
 }

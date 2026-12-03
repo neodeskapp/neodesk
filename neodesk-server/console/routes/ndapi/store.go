@@ -509,14 +509,7 @@ func auditConnections(ctx context.Context, db *store.DB, operator string, limit 
 }
 
 // createdText is the time of a connection row as the session history
-// shows it: the text SQLite keeps, or a PostgreSQL time as ISO text with
-// milliseconds, each database's wire format.
-func createdText(db *store.DB, t store.Time) string {
-	if t.IsNull() {
-		return ""
-	}
-	if instant, ok := t.Instant(); ok && db.IsPostgres() {
-		return store.ISOTime(instant)
-	}
-	return t.String()
+// shows it, as the API writes times; "" for none.
+func createdText(t store.Time) string {
+	return t.JSONText()
 }

@@ -14,6 +14,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -43,15 +44,15 @@ type Grant struct {
 	CreatedByID int64 `json:"created_by_id,omitempty"`
 	// CreatedByToken is the public id of the console API token the link
 	// was made with, "" for none: the end of that token ends the link.
-	CreatedByToken string     `json:"created_by_token,omitempty"`
-	Label          string     `json:"label,omitempty"`
-	ViewOnly       bool       `json:"view_only"`
-	ExpiresAt      time.Time  `json:"expires_at"`
-	CreatedAt      time.Time  `json:"created_at"`
-	RevokedAt      *time.Time `json:"revoked_at,omitempty"`
-	MaxUses        int        `json:"max_uses,omitempty"`
-	UseCount       int        `json:"use_count,omitempty"`
-	TokenPrefix    string     `json:"token_prefix,omitempty"`
+	CreatedByToken string      `json:"created_by_token,omitempty"`
+	Label          string      `json:"label,omitempty"`
+	ViewOnly       bool        `json:"view_only"`
+	ExpiresAt      httpx.Time  `json:"expires_at"`
+	CreatedAt      httpx.Time  `json:"created_at"`
+	RevokedAt      *httpx.Time `json:"revoked_at,omitempty"`
+	MaxUses        int         `json:"max_uses,omitempty"`
+	UseCount       int         `json:"use_count,omitempty"`
+	TokenPrefix    string      `json:"token_prefix,omitempty"`
 	// Record asks for the link's sessions to be recorded where the
 	// device's recording rule is "on request" (A297)
 	Record bool `json:"record,omitempty"`
@@ -59,15 +60,15 @@ type Grant struct {
 
 // PublicGrant is safe metadata returned by validate (no secrets).
 type PublicGrant struct {
-	ID          string    `json:"id"`
-	Valid       bool      `json:"valid"`
-	PeerIDs     []string  `json:"peer_ids"`
-	ViewOnly    bool      `json:"view_only"`
-	ExpiresAt   time.Time `json:"expires_at"`
-	Label       string    `json:"label,omitempty"`
-	CreatedBy   string    `json:"created_by,omitempty"`
-	CreatedByID int64     `json:"created_by_id,omitempty"`
-	Record      bool      `json:"record,omitempty"`
+	ID          string     `json:"id"`
+	Valid       bool       `json:"valid"`
+	PeerIDs     []string   `json:"peer_ids"`
+	ViewOnly    bool       `json:"view_only"`
+	ExpiresAt   httpx.Time `json:"expires_at"`
+	Label       string     `json:"label,omitempty"`
+	CreatedBy   string     `json:"created_by,omitempty"`
+	CreatedByID int64      `json:"created_by_id,omitempty"`
+	Record      bool       `json:"record,omitempty"`
 }
 
 // Store persists grants via the server config KV.
@@ -169,8 +170,8 @@ func (s *Store) Create(peerIDs []string, createdBy string, createdByID int64, tt
 		CreatedByToken: createdByToken,
 		Label:          strings.TrimSpace(label),
 		ViewOnly:       viewOnly,
-		ExpiresAt:      now.Add(time.Duration(ttlMinutes) * time.Minute),
-		CreatedAt:      now,
+		ExpiresAt:      httpx.TimeOf(now.Add(time.Duration(ttlMinutes) * time.Minute)),
+		CreatedAt:      httpx.TimeOf(now),
 		MaxUses:        maxUses,
 		TokenPrefix:    token[:8],
 	}
@@ -210,7 +211,7 @@ func (g *Grant) isActive() error {
 	if g.RevokedAt != nil {
 		return fmt.Errorf("guest link revoked")
 	}
-	if time.Now().UTC().After(g.ExpiresAt) {
+	if time.Now().UTC().After(g.ExpiresAt.Time) {
 		return fmt.Errorf("guest link expired")
 	}
 	if g.MaxUses > 0 && g.UseCount >= g.MaxUses {
@@ -317,7 +318,7 @@ func (s *Store) listLive() ([]db.ServerConfig, error) {
 	live := entries[:0]
 	for _, e := range entries {
 		var g Grant
-		if err := json.Unmarshal([]byte(e.Value), &g); err == nil && now.After(g.ExpiresAt) {
+		if err := json.Unmarshal([]byte(e.Value), &g); err == nil && now.After(g.ExpiresAt.Time) {
 			_ = s.DB.DeleteConfig(e.Key)
 			continue
 		}
@@ -345,7 +346,7 @@ func (s *Store) RevokeByID(id, createdBy string, admin bool) (bool, error) {
 				return false, fmt.Errorf("forbidden")
 			}
 			now := time.Now().UTC()
-			g.RevokedAt = &now
+			g.RevokedAt = httpx.TimePtr(&now)
 			replacement, err := json.Marshal(&g)
 			if err != nil {
 				return false, err
@@ -375,7 +376,7 @@ func (s *Store) ListActive(createdBy string, admin bool) ([]*Grant, error) {
 		if err := json.Unmarshal([]byte(e.Value), &g); err != nil {
 			continue
 		}
-		if g.RevokedAt != nil || now.After(g.ExpiresAt) {
+		if g.RevokedAt != nil || now.After(g.ExpiresAt.Time) {
 			continue
 		}
 		if !admin && createdBy != "" && g.CreatedBy != createdBy {

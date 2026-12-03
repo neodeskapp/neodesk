@@ -3,6 +3,8 @@ package db
 import (
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // TestListPeersForOrg: the device list of an organization works on both
@@ -10,7 +12,7 @@ import (
 // device's own tags come back (BUGS RV73).
 func TestListPeersForOrg(t *testing.T) {
 	freshStores(t, func(t *testing.T, database Database) {
-		if err := database.CreateOrganization(&Organization{ID: "rv73-org", Name: "RV73", Slug: "rv73", Settings: "{}", CreatedAt: time.Now()}); err != nil {
+		if err := database.CreateOrganization(&Organization{ID: "rv73-org", Name: "RV73", Slug: "rv73", Settings: "{}", CreatedAt: httpx.TimeOf(time.Now())}); err != nil {
 			t.Fatal(err)
 		}
 		if err := database.UpsertPeer(&Peer{ID: "RV73PEER", Status: "ONLINE", Tags: "peer-tag"}); err != nil {

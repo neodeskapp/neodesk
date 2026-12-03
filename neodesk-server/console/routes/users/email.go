@@ -5,8 +5,8 @@ import (
 	"errors"
 	"net/http"
 	"strings"
-	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/lifecycle"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passwordlinks"
@@ -30,7 +30,7 @@ func pendingOf(c *lifecycle.Change) *pendingEmail {
 	if c == nil {
 		return nil
 	}
-	return &pendingEmail{Email: c.Email, ExpiresAt: c.ExpiresAt.UTC().Format(time.RFC3339), Expired: c.Expired}
+	return &pendingEmail{Email: c.Email, ExpiresAt: httpx.ISOTime(c.ExpiresAt), Expired: c.Expired}
 }
 
 // changer is the group's address changer.

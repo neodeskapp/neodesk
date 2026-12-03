@@ -119,10 +119,10 @@ export function listQuery(f: Filters, page: number, pageSize: number): ListQuery
 }
 
 /** "Held since 29.11.2026, 10:00 by anna: Case 2026-17", for the hold's tooltip */
-export function holdLine(r: Pick<Recording, 'held' | 'hold_ms' | 'hold_by' | 'hold_reason'>): string {
+export function holdLine(r: Pick<Recording, 'held' | 'held_at' | 'hold_by' | 'hold_reason'>): string {
 	if (!r.held) return '';
 	return tf('recordings.held_line', 'Held since {when} by {name}: {reason}', {
-		when: r.hold_ms ? new Date(r.hold_ms).toLocaleString() : '-',
+		when: r.held_at ? new Date(r.held_at).toLocaleString() : '-',
 		name: r.hold_by || '-',
 		reason: r.hold_reason
 	});
@@ -148,8 +148,8 @@ export function recordingOf(
 			(r) =>
 				r.session_id === null &&
 				(!session.host_id || r.device_id === session.host_id) &&
-				r.started_ms >= start - 60_000 &&
-				r.started_ms <= (Number.isFinite(end) ? end : Date.now())
+				r.started_at >= start - 60_000 &&
+				r.started_at <= (Number.isFinite(end) ? end : Date.now())
 		) ?? null
 	);
 }

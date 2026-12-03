@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // ---------------------------------------------------------------------------
@@ -40,7 +41,7 @@ func (s *SQLiteDB) GetOrganization(id string) (*Organization, error) {
 	if err != nil {
 		return nil, err
 	}
-	o.CreatedAt, _ = time.Parse(time.RFC3339, createdAt)
+	o.CreatedAt = httpx.StoredTime(createdAt)
 	return &o, nil
 }
 
@@ -59,7 +60,7 @@ func (s *SQLiteDB) GetOrganizationBySlug(slug string) (*Organization, error) {
 	if err != nil {
 		return nil, err
 	}
-	o.CreatedAt, _ = time.Parse(time.RFC3339, createdAt)
+	o.CreatedAt = httpx.StoredTime(createdAt)
 	return &o, nil
 }
 
@@ -80,7 +81,7 @@ func (s *SQLiteDB) ListOrganizations() ([]*Organization, error) {
 		if err := rows.Scan(&o.ID, &o.Name, &o.Slug, &o.LogoURL, &o.Settings, &createdAt); err != nil {
 			return nil, err
 		}
-		o.CreatedAt, _ = time.Parse(time.RFC3339, createdAt)
+		o.CreatedAt = httpx.StoredTime(createdAt)
 		orgs = append(orgs, &o)
 	}
 	return orgs, rows.Err()
@@ -243,10 +244,10 @@ func (s *SQLiteDB) scanOrgUser(row *sql.Row) (*OrgUser, error) {
 	if serverUserID.Valid {
 		u.ServerUserID = serverUserID.Int64
 	}
-	u.CreatedAt, _ = time.Parse(time.RFC3339, createdAt)
+	u.CreatedAt = httpx.StoredTime(createdAt)
 	if lastLogin.Valid {
 		t, _ := time.Parse(time.RFC3339, lastLogin.String)
-		u.LastLogin = &t
+		u.LastLogin = httpx.TimePtr(&t)
 	}
 	return &u, nil
 }
@@ -271,10 +272,10 @@ func (s *SQLiteDB) scanOrgUserRow(row orgUserRowScanner) (*OrgUser, error) {
 	if serverUserID.Valid {
 		u.ServerUserID = serverUserID.Int64
 	}
-	u.CreatedAt, _ = time.Parse(time.RFC3339, createdAt)
+	u.CreatedAt = httpx.StoredTime(createdAt)
 	if lastLogin.Valid {
 		t, _ := time.Parse(time.RFC3339, lastLogin.String)
-		u.LastLogin = &t
+		u.LastLogin = httpx.TimePtr(&t)
 	}
 	return &u, nil
 }
@@ -391,10 +392,10 @@ func (s *SQLiteDB) GetOrgInvitationByToken(token string) (*OrgInvitation, error)
 	if err != nil {
 		return nil, err
 	}
-	inv.ExpiresAt, _ = time.Parse(time.RFC3339, expiresAt)
+	inv.ExpiresAt = httpx.StoredTime(expiresAt)
 	if usedAt.Valid {
 		t, _ := time.Parse(time.RFC3339, usedAt.String)
-		inv.UsedAt = &t
+		inv.UsedAt = httpx.TimePtr(&t)
 	}
 	return &inv, nil
 }
@@ -420,10 +421,10 @@ func (s *SQLiteDB) ListOrgInvitations(orgID string) ([]*OrgInvitation, error) {
 		if err := rows.Scan(&inv.ID, &inv.OrgID, &inv.Token, &inv.Email, &inv.Role, &expiresAt, &usedAt); err != nil {
 			return nil, err
 		}
-		inv.ExpiresAt, _ = time.Parse(time.RFC3339, expiresAt)
+		inv.ExpiresAt = httpx.StoredTime(expiresAt)
 		if usedAt.Valid {
 			t, _ := time.Parse(time.RFC3339, usedAt.String)
-			inv.UsedAt = &t
+			inv.UsedAt = httpx.TimePtr(&t)
 		}
 		invs = append(invs, &inv)
 	}
@@ -458,7 +459,7 @@ func (s *SQLiteDB) RedeemOrgInvitation(tokenHash string, user *OrgUser) (*OrgInv
 	if err != nil || usedAt.Valid || !now.Before(expires) {
 		return nil, ErrInvitationNotOpen
 	}
-	inv.ExpiresAt = expires
+	inv.ExpiresAt = httpx.TimeOf(expires)
 
 	var taken int
 	if err := tx.QueryRow(`SELECT COUNT(*) FROM org_users WHERE org_id = ? AND username = ?`, inv.OrgID, user.Username).Scan(&taken); err != nil {
@@ -486,7 +487,7 @@ func (s *SQLiteDB) RedeemOrgInvitation(tokenHash string, user *OrgUser) (*OrgInv
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
-	inv.UsedAt = &now
+	inv.UsedAt = httpx.TimePtr(&now)
 	return &inv, nil
 }
 
@@ -614,7 +615,7 @@ func (s *SQLiteDB) LinkUserToOrg(orgID string, userID int64, role string) (*OrgU
 		ServerUserID: userID,
 		Username:     username,
 		Role:         role,
-		CreatedAt:    now,
+		CreatedAt:    httpx.TimeOf(now),
 	}, nil
 }
 
@@ -667,9 +668,9 @@ func (s *SQLiteDB) ListUsersNotInOrg(orgID string) ([]*User, error) {
 		}
 		u.IsServerAdmin = isServerAdmin == 1
 		u.TOTPEnabled = totpEnabled == 1
-		u.CreatedAt = createdAt
+		u.CreatedAt = httpx.StoredTime(createdAt)
 		if lastLogin.Valid {
-			u.LastLogin = lastLogin.String
+			u.LastLogin = httpx.StoredTime(lastLogin.String)
 		}
 		users = append(users, &u)
 	}
@@ -700,7 +701,7 @@ func (s *SQLiteDB) ListUserOrganizations(userID int64) ([]*Organization, error) 
 		if err := rows.Scan(&org.ID, &org.Name, &org.Slug, &org.LogoURL, &org.Settings, &createdAt); err != nil {
 			return nil, err
 		}
-		org.CreatedAt, _ = time.Parse(time.RFC3339, createdAt)
+		org.CreatedAt = httpx.StoredTime(createdAt)
 		orgs = append(orgs, &org)
 	}
 	return orgs, rows.Err()

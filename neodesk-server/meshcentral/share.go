@@ -9,14 +9,15 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // MeshShareGrant is a time-limited guest desktop link for a mesh agent peer.
 type MeshShareGrant struct {
-	PeerID    string    `json:"peer_id"`
-	CreatedBy string    `json:"created_by"`
-	ExpiresAt time.Time `json:"expires_at"`
-	ViewOnly  bool      `json:"view_only"`
+	PeerID    string     `json:"peer_id"`
+	CreatedBy string     `json:"created_by"`
+	ExpiresAt httpx.Time `json:"expires_at"`
+	ViewOnly  bool       `json:"view_only"`
 	// CreatedByToken is the public id of the console API token the link
 	// was made with, "" for none: the end of that token ends the link.
 	CreatedByToken string `json:"created_by_token,omitempty"`
@@ -43,7 +44,7 @@ func (g *Gateway) CreateShareGrant(peerID, userID string, ttlMinutes int, viewOn
 	grant := MeshShareGrant{
 		PeerID:    peerID,
 		CreatedBy: userID,
-		ExpiresAt: time.Now().Add(time.Duration(ttlMinutes) * time.Minute),
+		ExpiresAt: httpx.TimeOf(time.Now().Add(time.Duration(ttlMinutes) * time.Minute)),
 		ViewOnly:  viewOnly,
 
 		CreatedByToken: createdByToken,
@@ -81,7 +82,7 @@ func (g *Gateway) ValidateShareGrant(token, peerID string) (*MeshShareGrant, err
 	if grant.PeerID != peerID {
 		return nil, fmt.Errorf("share link does not match device")
 	}
-	if time.Now().After(grant.ExpiresAt) {
+	if time.Now().After(grant.ExpiresAt.Time) {
 		g.db.SetConfig(meshShareConfigPrefix+token, "")
 		return nil, fmt.Errorf("share link expired")
 	}

@@ -181,6 +181,26 @@ describe('address book', () => {
 		).toEqual(['A01']);
 	});
 
+	test('last seen is read as the API writes it, never as local time', () => {
+		const zone = process.env.TZ;
+		process.env.TZ = 'America/New_York';
+		try {
+			const seen: BookDevice[] = [
+				{ id: 'X01', online: false, last_online: '2026-11-05T10:00:00.000Z' },
+				// Text without a zone is no API time: a browser would read it as 08:00 New York time
+				{ id: 'Y02', online: false, last_online: '2026-11-05 08:00:00' },
+				{ id: 'Z03', online: false, last_online: '2026-11-05T06:00:00.000-05:00' }
+			];
+			expect(filterDevices(seen, { scope: ALL, status: 'all', query: '', groups }).map((d) => d.id)).toEqual([
+				'Z03',
+				'X01',
+				'Y02'
+			]);
+		} finally {
+			process.env.TZ = zone;
+		}
+	});
+
 	test('counts for the filter list', () => {
 		const c = countDevices(devices, [{ id: 3, name: 'Office' }], groups, ['office', 'linux']);
 		expect(c.all).toBe(4);

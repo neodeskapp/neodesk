@@ -7,7 +7,7 @@
  */
 
 import * as v from 'valibot';
-import { ApiError, api, request, wrapped } from './client.ts';
+import { ApiError, api, request, TimeMsOr0, wrapped } from './client.ts';
 
 const Str = v.pipe(
 	v.optional(v.nullable(v.union([v.string(), v.number()])), ''),
@@ -87,9 +87,9 @@ export const SyslogTarget = v.looseObject({
 	enabled: v.optional(v.boolean(), false),
 	disabled_reason: Str,
 	failures: Int,
-	failing_since_ms: Int,
-	last_success_ms: Int,
-	last_failure_ms: Int
+	failing_since: TimeMsOr0,
+	last_success_at: TimeMsOr0,
+	last_failure_at: TimeMsOr0
 });
 export type SyslogTarget = v.InferOutput<typeof SyslogTarget>;
 
@@ -135,8 +135,8 @@ export const Delivery = v.looseObject({
 	last_status: Int,
 	last_error: Str,
 	duration_ms: Int,
-	created_ms: Int,
-	updated_ms: Int
+	created_at: TimeMsOr0,
+	updated_at: TimeMsOr0
 });
 export type Delivery = v.InferOutput<typeof Delivery>;
 

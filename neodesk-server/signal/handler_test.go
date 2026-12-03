@@ -13,6 +13,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/codec"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	cryptopkg "github.com/neodeskapp/neodesk/neodesk-server/crypto"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
@@ -2112,8 +2113,8 @@ func TestOpaqueTokenCaseInsensitive(t *testing.T) {
 		UserID:     user.ID,
 		ClientID:   "CASEINIT1",
 		ClientUUID: "case-uuid",
-		ExpiresAt:  time.Now().UTC().Add(24 * time.Hour).Format("2006-01-02 15:04:05"),
-		CreatedAt:  time.Now().UTC().Format("2006-01-02 15:04:05"),
+		ExpiresAt:  httpx.TimeOf(time.Now().Add(24 * time.Hour)),
+		CreatedAt:  httpx.TimeOf(time.Now()),
 	}); err != nil {
 		t.Fatalf("CreateClientSession: %v", err)
 	}
@@ -2188,8 +2189,8 @@ func TestLoggedInOnlyInitiatorRejectsExpiredTokenWithoutUdpFallback(t *testing.T
 		UserID:     user.ID,
 		ClientID:   "EXPIREDLOGIN1",
 		ClientUUID: "expired-login-uuid",
-		ExpiresAt:  time.Now().UTC().Add(-time.Hour).Format("2006-01-02 15:04:05"),
-		CreatedAt:  time.Now().UTC().Add(-2 * time.Hour).Format("2006-01-02 15:04:05"),
+		ExpiresAt:  httpx.TimeOf(time.Now().Add(-time.Hour)),
+		CreatedAt:  httpx.TimeOf(time.Now().Add(-2 * time.Hour)),
 	}); err != nil {
 		t.Fatalf("CreateClientSession: %v", err)
 	}
@@ -2221,8 +2222,8 @@ func TestLoggedInOnlyInitiatorAllowsValidTokenAndPanelProxy(t *testing.T) {
 		UserID:     user.ID,
 		ClientID:   "VALIDLOGIN1",
 		ClientUUID: "valid-login-uuid",
-		ExpiresAt:  time.Now().UTC().Add(time.Hour).Format("2006-01-02 15:04:05"),
-		CreatedAt:  time.Now().UTC().Format("2006-01-02 15:04:05"),
+		ExpiresAt:  httpx.TimeOf(time.Now().Add(time.Hour)),
+		CreatedAt:  httpx.TimeOf(time.Now()),
 	}); err != nil {
 		t.Fatalf("CreateClientSession: %v", err)
 	}
@@ -2268,8 +2269,8 @@ func TestOperatorOnlyOutboundRequiresPrivilegedSessionAndRechecksRole(t *testing
 		UserID:     operator.ID,
 		ClientID:   "OPINIT425",
 		ClientUUID: "op-425",
-		ExpiresAt:  time.Now().UTC().Add(time.Hour).Format("2006-01-02 15:04:05"),
-		CreatedAt:  time.Now().UTC().Format("2006-01-02 15:04:05"),
+		ExpiresAt:  httpx.TimeOf(time.Now().Add(time.Hour)),
+		CreatedAt:  httpx.TimeOf(time.Now()),
 	}); err != nil {
 		t.Fatalf("CreateClientSession operator: %v", err)
 	}
@@ -2398,8 +2399,8 @@ func TestClientTokenAuthorizesViewerOnlyPunch(t *testing.T) {
 		UserID:     user.ID,
 		ClientID:   "TOKINIT1",
 		ClientUUID: "tok-uuid",
-		ExpiresAt:  time.Now().UTC().Add(24 * time.Hour).Format("2006-01-02 15:04:05"),
-		CreatedAt:  time.Now().UTC().Format("2006-01-02 15:04:05"),
+		ExpiresAt:  httpx.TimeOf(time.Now().Add(24 * time.Hour)),
+		CreatedAt:  httpx.TimeOf(time.Now()),
 	}); err != nil {
 		t.Fatalf("CreateClientSession: %v", err)
 	}
@@ -2436,8 +2437,8 @@ func TestManagedTokenQueuesViewerOnlyInitiator(t *testing.T) {
 		UserID:     user.ID,
 		ClientID:   "MOBILE375",
 		ClientUUID: "ios-uuid",
-		ExpiresAt:  time.Now().UTC().Add(24 * time.Hour).Format("2006-01-02 15:04:05"),
-		CreatedAt:  time.Now().UTC().Format("2006-01-02 15:04:05"),
+		ExpiresAt:  httpx.TimeOf(time.Now().Add(24 * time.Hour)),
+		CreatedAt:  httpx.TimeOf(time.Now()),
 	}); err != nil {
 		t.Fatalf("CreateClientSession: %v", err)
 	}
@@ -2476,8 +2477,8 @@ func TestLockedTokenDoesNotQueueViewerOnlyInitiator(t *testing.T) {
 		UserID:     user.ID,
 		ClientID:   "LOCKVIEW1",
 		ClientUUID: "lock-uuid",
-		ExpiresAt:  time.Now().UTC().Add(24 * time.Hour).Format("2006-01-02 15:04:05"),
-		CreatedAt:  time.Now().UTC().Format("2006-01-02 15:04:05"),
+		ExpiresAt:  httpx.TimeOf(time.Now().Add(24 * time.Hour)),
+		CreatedAt:  httpx.TimeOf(time.Now()),
 	}); err != nil {
 		t.Fatalf("CreateClientSession: %v", err)
 	}
@@ -2617,8 +2618,8 @@ func TestBannedTokenInitiatorRevokesSessionAndRelayTickets(t *testing.T) {
 		UserID:     user.ID,
 		ClientID:   "TOKBAN1",
 		ClientUUID: "token-ban-uuid1",
-		ExpiresAt:  time.Now().UTC().Add(time.Hour).Format("2006-01-02 15:04:05"),
-		CreatedAt:  time.Now().UTC().Format("2006-01-02 15:04:05"),
+		ExpiresAt:  httpx.TimeOf(time.Now().Add(time.Hour)),
+		CreatedAt:  httpx.TimeOf(time.Now()),
 	}); err != nil {
 		t.Fatal(err)
 	}

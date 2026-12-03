@@ -27,6 +27,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
@@ -116,7 +117,7 @@ func (s *Server) handleChatSendMessage(w http.ResponseWriter, r *http.Request) {
 		FromName:       body.FromName,
 		ToID:           body.ToID,
 		Text:           body.Text,
-		CreatedAt:      time.Now(),
+		CreatedAt:      httpx.TimeOf(time.Now()),
 	}
 
 	id, err := s.db.SaveChatMessage(msg)
@@ -293,14 +294,14 @@ func (s *Server) handleChatContacts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	type contact struct {
-		ID          string `json:"id"`
-		Name        string `json:"name"`
-		Hostname    string `json:"hostname"`
-		Online      bool   `json:"online"`
-		LastSeen    int64  `json:"last_seen"`
-		Unread      int    `json:"unread"`
-		AvatarColor string `json:"avatar_color"`
-		Role        string `json:"role"` // "device" or "operator"
+		ID          string     `json:"id"`
+		Name        string     `json:"name"`
+		Hostname    string     `json:"hostname"`
+		Online      bool       `json:"online"`
+		LastSeen    httpx.Time `json:"last_seen"`
+		Unread      int        `json:"unread"`
+		AvatarColor string     `json:"avatar_color"`
+		Role        string     `json:"role"` // "device" or "operator"
 	}
 
 	// The unread messages the asking device has, by contact: a device's
@@ -329,7 +330,7 @@ func (s *Server) handleChatContacts(w http.ResponseWriter, r *http.Request) {
 			Name:        p.Hostname,
 			Hostname:    p.Hostname,
 			Online:      s.chatPeerOnline(p),
-			LastSeen:    p.LastOnline.UnixMilli(),
+			LastSeen:    p.LastOnline,
 			AvatarColor: deviceColor(p.ID),
 			Role:        "device",
 		}
@@ -400,7 +401,7 @@ func (s *Server) handleChatCreateGroup(w http.ResponseWriter, r *http.Request) {
 		Name:      body.Name,
 		Members:   strings.Join(body.Members, ","),
 		CreatedBy: body.CreatedBy,
-		CreatedAt: time.Now(),
+		CreatedAt: httpx.TimeOf(time.Now()),
 	}
 
 	if err := s.db.CreateChatGroup(g); err != nil {

@@ -11,6 +11,7 @@
  */
 
 import { ApiError } from '#lib/api/client.ts';
+import { parseDate } from '#lib/i18n/format.ts';
 import { t } from '#lib/i18n/i18n.svelte.ts';
 import { poll } from '#lib/state/live.ts';
 import {
@@ -107,10 +108,9 @@ export function onPanelEvent(payload: Record<string, unknown>): void {
 		return;
 	}
 	const str = (v: unknown) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '');
-	const ts = Number(payload.timestamp);
-	// Turned into text right away; nothing reads the Date itself
+	// The event's time as the API writes it, else now
 	// eslint-disable-next-line svelte/prefer-svelte-reactivity
-	const createdAt = new Date(Number.isFinite(ts) && ts > 0 ? ts : Date.now()).toISOString();
+	const createdAt = (parseDate(payload.timestamp) ?? new Date()).toISOString();
 	const item: Notification = {
 		id: str(payload.id) || String(Date.now()),
 		kind: 'help_request',

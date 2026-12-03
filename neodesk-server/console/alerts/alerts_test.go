@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jobs"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
@@ -388,7 +389,7 @@ func alertAgo(t *testing.T, db *store.DB, ruleID int64, deviceID string, ago tim
 	t.Helper()
 	_, err := CreateAlert(context.Background(), db, NewAlert{
 		RuleID: jsbind.Number(float64(ruleID)), DeviceID: jsbind.String(deviceID), Severity: jsbind.String("warning"), Message: jsbind.String("x"),
-		TriggeredAt: jsbind.String(store.ISOTime(time.Now().Add(-ago))),
+		TriggeredAt: jsbind.String(httpx.ISOTime(time.Now().Add(-ago))),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -465,7 +466,7 @@ func TestARuleStaysQuietForItsCooldown(t *testing.T) {
 			t.Fatalf("%d alerts with a second device", len(got))
 		}
 		// With the alerts moved back past the cooldown the rule speaks again
-		if _, err := db.Exec(ctx, "UPDATE alert_history SET triggered_at = ? WHERE rule_id = ?", store.ISOTime(time.Now().Add(-11*time.Minute)), id); err != nil {
+		if _, err := db.Exec(ctx, "UPDATE alert_history SET triggered_at = ? WHERE rule_id = ?", httpx.ISOTime(time.Now().Add(-11*time.Minute)), id); err != nil {
 			t.Fatal(err)
 		}
 		report("dev-1")
@@ -633,7 +634,7 @@ func TestCreateAlertFillsInWhatIsMissing(t *testing.T) {
 				t.Fatal(err)
 			}
 			instant, _ := triggered.Instant()
-			got = append(got, strings.Join([]string{strconv.FormatBool(device.Valid), device.String, severity.String, message.String, store.ISOTime(instant)}, "|"))
+			got = append(got, strings.Join([]string{strconv.FormatBool(device.Valid), device.String, severity.String, message.String, httpx.ISOTime(instant)}, "|"))
 		}
 		var want []string
 		for _, at := range times {

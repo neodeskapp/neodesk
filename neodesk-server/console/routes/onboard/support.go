@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
@@ -13,30 +14,30 @@ import (
 
 // supportSession is a quick support session as the supporter sees it.
 type supportSession struct {
-	ID            string `json:"id"`
-	Status        string `json:"status"`
-	Name          string `json:"name"`
-	Email         string `json:"email"`
-	FolderID      *int64 `json:"folder_id"`
-	CreatedBy     string `json:"created_by"`
-	CreatedAt     string `json:"created_at"`
-	ExpiresAt     string `json:"expires_at"`
-	RedeemedAt    string `json:"redeemed_at"`
-	ConsentAt     string `json:"consent_at"`
-	EndedAt       string `json:"ended_at"`
-	EndedBy       string `json:"ended_by"`
-	EndReason     string `json:"end_reason,omitempty"`
-	DeviceID      string `json:"device_id"`
-	Hostname      string `json:"hostname"`
-	Platform      string `json:"platform"`
-	PasswordReady bool   `json:"password_ready"`
+	ID            string     `json:"id"`
+	Status        string     `json:"status"`
+	Name          string     `json:"name"`
+	Email         string     `json:"email"`
+	FolderID      *int64     `json:"folder_id"`
+	CreatedBy     string     `json:"created_by"`
+	CreatedAt     httpx.Time `json:"created_at"`
+	ExpiresAt     httpx.Time `json:"expires_at"`
+	RedeemedAt    httpx.Time `json:"redeemed_at"`
+	ConsentAt     httpx.Time `json:"consent_at"`
+	EndedAt       httpx.Time `json:"ended_at"`
+	EndedBy       string     `json:"ended_by"`
+	EndReason     string     `json:"end_reason,omitempty"`
+	DeviceID      string     `json:"device_id"`
+	Hostname      string     `json:"hostname"`
+	Platform      string     `json:"platform"`
+	PasswordReady bool       `json:"password_ready"`
 }
 
 func (h *handlers) sessionView(s onboard.Session) *supportSession {
 	out := &supportSession{
 		ID: s.ID, Status: s.Status, Name: s.Name, Email: s.Email, CreatedBy: s.CreatedBy,
-		CreatedAt: s.CreatedAt, ExpiresAt: s.ExpiresAt, RedeemedAt: s.RedeemedAt, ConsentAt: s.ConsentAt,
-		EndedAt: s.EndedAt, EndedBy: s.EndedBy, EndReason: s.EndReason, DeviceID: s.DeviceID, Hostname: s.Hostname, Platform: s.Platform,
+		CreatedAt: httpx.StoredTime(s.CreatedAt), ExpiresAt: httpx.StoredTime(s.ExpiresAt), RedeemedAt: httpx.StoredTime(s.RedeemedAt),
+		ConsentAt: httpx.StoredTime(s.ConsentAt), EndedAt: httpx.StoredTime(s.EndedAt), EndedBy: s.EndedBy, EndReason: s.EndReason, DeviceID: s.DeviceID, Hostname: s.Hostname, Platform: s.Platform,
 		PasswordReady: h.sessions.HasPassword(s.ID),
 	}
 	if s.FolderID > 0 {

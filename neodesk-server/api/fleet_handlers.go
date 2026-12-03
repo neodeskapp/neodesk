@@ -13,6 +13,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -858,7 +859,7 @@ func (s *Server) handleCancelFleetTask(w http.ResponseWriter, r *http.Request) {
 			if run.CommandID > 0 {
 				_ = s.db.CompleteTelemetryCommand(run.DeviceID, run.CommandID, db.FleetRunCancelled, "")
 			}
-			run.Status, run.FinishedAt = db.FleetRunCancelled, now
+			run.Status, run.FinishedAt = db.FleetRunCancelled, httpx.StoredTime(now)
 			note := "Cancelled by " + who + "."
 			if out := strings.TrimRight(run.Output, "\n"); out != "" {
 				note = out + "\n" + note

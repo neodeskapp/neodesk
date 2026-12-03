@@ -15,6 +15,7 @@ import (
 	"time"
 	_ "time/tzdata" // the zone of the Berlin vectors, whatever the machine has
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
@@ -110,7 +111,8 @@ func vectorsFor(t *testing.T, db *store.DB) valueVectors {
 
 // Every value type gives the JSON the Node console sent for the same
 // stored value, on both databases. The expected JSON is what its drivers
-// returned (testdata/vectors, recorded while the Node console existed).
+// returned (testdata/vectors, recorded while the Node console existed),
+// except for times: those are the API's one form (apiTimeJSON).
 func TestValuesMatchNode(t *testing.T) {
 	storetest.Each(t, func(t *testing.T, db *store.DB) {
 		v := vectorsFor(t, db)
@@ -129,6 +131,14 @@ func TestValuesMatchNode(t *testing.T) {
 			want := c.JSON
 			if c.Go == "JSONParsed" {
 				want = c.Parsed
+			}
+			if c.Go == "Time" {
+				want = apiTimeJSON(t, c.JSON)
+				if m := literalPattern.FindStringSubmatch(c.Insert); m != nil && strings.Contains(c.Insert, "(c_date)") {
+					// A DATE column is a date alone, in no time zone:
+					// Node sent midnight in the process's zone.
+					want = `"` + m[1] + `"`
+				}
 			}
 			if got := marshalJS(t, value); got != want {
 				t.Errorf("%s (%s): JSON = %s, Node sent %s", c.Name, c.Go, got, want)
@@ -228,10 +238,28 @@ func TestValuesNeedTheColumnType(t *testing.T) {
 	})
 }
 
+// apiTimeJSON is the JSON of a time the Node console sent as nodeJSON, as
+// the API writes times now: an instant as RFC 3339 UTC with milliseconds,
+// a date alone as it is, and empty text or text that is no time as null.
+func apiTimeJSON(t *testing.T, nodeJSON string) string {
+	t.Helper()
+	var text string
+	if err := json.Unmarshal([]byte(nodeJSON), &text); err != nil {
+		return nodeJSON // null
+	}
+	if _, err := time.Parse(time.DateOnly, text); err == nil {
+		return nodeJSON
+	}
+	at, ok := store.ParseTime(text)
+	if !ok {
+		return "null"
+	}
+	return `"` + httpx.ISOTime(at) + `"`
+}
+
 // Text in a SQLite column declared DATETIME reaches Go as a parsed time,
-// not as the text. Time gives it back in the form datetime('now') writes,
-// which is the only form the console's statements put there. Other text in
-// such a column comes out in that form too.
+// not as the text. Time gives the same JSON for it as for the text in a
+// TEXT column: the API's form of the instant.
 func TestTimeFromSQLiteDatetimeColumn(t *testing.T) {
 	db := storetest.SQLite(t)
 	ctx := testContext(t)
@@ -243,7 +271,7 @@ func TestTimeFromSQLiteDatetimeColumn(t *testing.T) {
 	if err := store.SelectRow(ctx, db, `SELECT at, plain FROM d WHERE id = 1`).Scan(&at, &plain); err != nil {
 		t.Fatal(err)
 	}
-	if marshalJS(t, at) != marshalJS(t, plain) || !regexp.MustCompile(`^"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d"$`).MatchString(marshalJS(t, at)) {
+	if marshalJS(t, at) != marshalJS(t, plain) || !regexp.MustCompile(`^"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.000Z"$`).MatchString(marshalJS(t, at)) {
 		t.Errorf("now in a DATETIME column = %s, in a TEXT column = %s, want the same text", marshalJS(t, at), marshalJS(t, plain))
 	}
 	if err := store.SelectRow(ctx, db, `SELECT at, plain FROM d WHERE id = 2`).Scan(&at, &plain); err != nil {
@@ -252,8 +280,8 @@ func TestTimeFromSQLiteDatetimeColumn(t *testing.T) {
 	if got := marshalJS(t, plain); got != `"2026-11-10T01:05:50.930Z"` {
 		t.Errorf("ISO text in a TEXT column = %s", got)
 	}
-	if got := marshalJS(t, at); got != `"2026-11-10 01:05:50.93"` {
-		t.Errorf("ISO text in a DATETIME column = %s, want it in SQLite's form", got)
+	if got := marshalJS(t, at); got != `"2026-11-10T01:05:50.930Z"` {
+		t.Errorf("ISO text in a DATETIME column = %s, want the API's form", got)
 	}
 	// The way around it: ask SQLite for the text.
 	if err := store.SelectRow(ctx, db, `SELECT CAST(at AS TEXT) FROM d WHERE id = 2`).Scan(&at); err != nil {
@@ -287,7 +315,7 @@ func TestLocalWallClockMatchesNode(t *testing.T) {
 				t.Fatalf("case %q: %v", c.Name, err)
 			}
 		}
-		got := `"` + store.ISOTime(store.LocalWallClock(wall, berlin)) + `"`
+		got := `"` + httpx.ISOTime(store.LocalWallClock(wall, berlin)) + `"`
 		if got != c.JSON {
 			t.Errorf("%s: %s read in Berlin = %s, Node sent %s", c.Name, m[1], got, c.JSON)
 		}
@@ -317,7 +345,7 @@ func TestTimeFormats(t *testing.T) {
 	}
 	for _, c := range v.Instants {
 		at := time.UnixMilli(c.MS)
-		if got := store.ISOTime(at); got != c.ISO {
+		if got := httpx.ISOTime(at); got != c.ISO {
 			t.Errorf("ISOTime(%d ms) = %s, toISOString gave %s", c.MS, got, c.ISO)
 		}
 		if year := at.UTC().Year(); year >= 0 && year <= 9999 {
@@ -328,7 +356,7 @@ func TestTimeFormats(t *testing.T) {
 	}
 	// ISOTime is in UTC whatever zone the time carries.
 	east := time.Date(2026, 11, 10, 3, 5, 51, 694_000_000, time.FixedZone("east", 2*3600))
-	if got := store.ISOTime(east); got != "2026-11-10T01:05:51.694Z" {
+	if got := httpx.ISOTime(east); got != "2026-11-10T01:05:51.694Z" {
 		t.Errorf("ISOTime of a time in another zone = %s", got)
 	}
 
@@ -355,7 +383,7 @@ func TestISOTimeCutsToMilliseconds(t *testing.T) {
 	}
 	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	for _, f := range fractions {
-		got := store.ISOTime(base.Add(time.Duration(f[0]) * time.Microsecond))
+		got := httpx.ISOTime(base.Add(time.Duration(f[0]) * time.Microsecond))
 		if want := fmt.Sprintf("2026-01-01T00:00:00.%03dZ", f[1]); got != want {
 			t.Fatalf("ISOTime of .%06d s = %s, Node gave %s", f[0], got, want)
 		}
@@ -371,7 +399,7 @@ func TestISOTimeCutsToMilliseconds(t *testing.T) {
 	}
 	// Before 1970 and with a zone: still towards the start of the second.
 	early := time.Date(1969, 12, 31, 23, 59, 59, 999_999_000, time.FixedZone("west", -5*3600))
-	if got := store.ISOTime(early); got != "1970-01-01T04:59:59.999Z" {
+	if got := httpx.ISOTime(early); got != "1970-01-01T04:59:59.999Z" {
 		t.Errorf("ISOTime just before 1970 = %s", got)
 	}
 }
@@ -407,8 +435,8 @@ func TestTimeInstant(t *testing.T) {
 			t.Fatal(err)
 		}
 		form := db.Pick(`^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$`, `^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$`)
-		if !regexp.MustCompile(form).MatchString(at.String()) {
-			t.Errorf("a row written with NowSQL reads %q, want the form %s", at.String(), form)
+		if !regexp.MustCompile(form).MatchString(at.Text()) {
+			t.Errorf("a row written with NowSQL reads %q, want the form %s", at.Text(), form)
 		}
 		instant, ok := at.Instant()
 		if !ok || time.Since(instant) < -time.Minute || time.Since(instant) > time.Minute {

@@ -111,7 +111,7 @@
     "kind": "json",
     "json": {
      "policy": null,
-     "updated_at": ""
+     "updated_at": null
     }
    }
   }

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -103,7 +104,7 @@ func createFlow(ctx context.Context, db *store.DB, id, name, description, flowJS
 			"INSERT INTO studio_flows (id, name, description, flow_json, status, created_by) VALUES (?, ?, ?, ?, ?, ?)",
 			id, name, description, flowJSON, "draft", createdBy)
 	} else {
-		at := store.ISOTime(now)
+		at := httpx.ISOTime(now)
 		_, err = db.Exec(ctx,
 			"INSERT INTO studio_flows (id, name, description, flow_json, status, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
 			id, name, description, flowJSON, "draft", createdBy, at, at)
@@ -128,7 +129,7 @@ func updateFlow(ctx context.Context, db *store.DB, id, name, description, flowJS
 	} else {
 		_, err = db.Exec(ctx,
 			"UPDATE studio_flows SET name = ?, description = ?, flow_json = ?, version = version + 1, updated_at = ? WHERE id = ?",
-			name, description, flowJSON, store.ISOTime(now), id)
+			name, description, flowJSON, httpx.ISOTime(now), id)
 	}
 	if err != nil {
 		return fmt.Errorf("update flow %s: %w", id, err)
@@ -142,7 +143,7 @@ func setFlowStatus(ctx context.Context, db *store.DB, id, status string, now tim
 	if db.IsPostgres() {
 		_, err = db.Exec(ctx, "UPDATE studio_flows SET status = ?, updated_at = NOW() WHERE id = ?", status, id)
 	} else {
-		_, err = db.Exec(ctx, "UPDATE studio_flows SET status = ?, updated_at = ? WHERE id = ?", status, store.ISOTime(now), id)
+		_, err = db.Exec(ctx, "UPDATE studio_flows SET status = ?, updated_at = ? WHERE id = ?", status, httpx.ISOTime(now), id)
 	}
 	if err != nil {
 		return fmt.Errorf("set the status of flow %s: %w", id, err)

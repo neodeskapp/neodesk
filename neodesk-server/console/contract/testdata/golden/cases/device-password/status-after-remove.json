@@ -113,11 +113,11 @@
    "body": {
     "kind": "json",
     "json": {
-     "applied_at": "",
+     "applied_at": null,
      "available": true,
-     "changed_at": "",
+     "changed_at": null,
      "client": "stock",
-     "delivered_at": "",
+     "delivered_at": null,
      "may_set": true,
      "may_show": true,
      "may_use": true,
@@ -125,7 +125,7 @@
      "policy": null,
      "reason": "",
      "set": false,
-     "set_at": "",
+     "set_at": null,
      "set_by": "",
      "show_needs": {
       "app": false,

@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
@@ -42,11 +43,11 @@ type refusal struct {
 
 // registered is the answer of a registration.
 type registered struct {
-	Success           bool   `json:"success"`
-	DeviceID          string `json:"device_id"`
-	ServerTime        int64  `json:"server_time"`
-	HeartbeatInterval int    `json:"heartbeat_interval"`
-	DeviceToken       string `json:"device_token,omitempty"`
+	Success           bool       `json:"success"`
+	DeviceID          string     `json:"device_id"`
+	ServerTime        httpx.Time `json:"server_time"`
+	HeartbeatInterval int        `json:"heartbeat_interval"`
+	DeviceToken       string     `json:"device_token,omitempty"`
 }
 
 // renamed is the refusal of an id the signal server renamed.
@@ -123,7 +124,7 @@ func (h *handlers) register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = updateOnlineStatus(ctx, h.d.Store, jsbind.String(effective))
-	answer := registered{Success: true, DeviceID: effective, ServerTime: h.now().UnixMilli(), HeartbeatInterval: 15}
+	answer := registered{Success: true, DeviceID: effective, ServerTime: httpx.TimeOf(h.now()), HeartbeatInterval: 15}
 	if issue && !callerOf(r).byDeviceToken {
 		token, err := h.d.Authn.IssueDeviceToken(ctx, effective, "Issued at the device registration")
 		if err != nil {

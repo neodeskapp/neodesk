@@ -402,7 +402,7 @@ func TestErasureStopsAtHeldRecordings(t *testing.T) {
 		w := newPDWorld(t, routetest.Options{DB: db})
 		exec(t, w.World, `UPDATE recording_recordings SET hold_ms = 1700000100000, hold_reason = 'Case 42', hold_by = 'e2e_admin', hold_by_id = 1 WHERE id = 'aa11aa11aa11aa11'`)
 		admin := w.As("admin")
-		held := `"held":[{"id":"aa11aa11aa11aa11","device_id":"900100001","device_name":"Front desk","started_ms":1700000000000,"reason":"Case 42","by":"e2e_admin"}]`
+		held := `"held":[{"id":"aa11aa11aa11aa11","device_id":"900100001","device_name":"Front desk","started_at":"2023-11-14T22:13:20.000Z","reason":"Case 42","by":"e2e_admin"}]`
 		check := admin.Do("GET", "/api/users/5/personal-data", "")
 		expectHas(t, "check", check, 200, `"erase":{"allowed":false,"code":"personal_data_held"`)
 		expectHas(t, "check list", check, 200, held)
@@ -450,7 +450,7 @@ func TestErasureRechecksHoldsAtTheErasure(t *testing.T) {
 				t.Cleanup(func() { users.SetBeforeErase(nil) })
 				got := w.As("admin").Do("POST", "/api/users/5/erase", pdBody(pdPassword, choice))
 				expectHas(t, "erasure", got, 409, `"code":"personal_data_held"`)
-				expectHas(t, "list", got, 409, `"held":[{"id":"aa11aa11aa11aa11","device_id":"900100001","device_name":"Front desk","started_ms":1700000000000,"reason":"Case 43","by":"e2e_admin"}]`)
+				expectHas(t, "list", got, 409, `"held":[{"id":"aa11aa11aa11aa11","device_id":"900100001","device_name":"Front desk","started_at":"2023-11-14T22:13:20.000Z","reason":"Case 43","by":"e2e_admin"}]`)
 				if by := text(t, w.World, `SELECT COALESCE(CAST(user_id AS TEXT), '') || ' ' || username FROM recording_recordings WHERE id = 'aa11aa11aa11aa11'`); by != "5 e2e_operator" {
 					t.Errorf("the held recording lost its owner: %q", by)
 				}

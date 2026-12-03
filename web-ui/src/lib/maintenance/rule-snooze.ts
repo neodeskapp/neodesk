@@ -14,13 +14,13 @@ type Translate = (key: string, values?: Record<string, string | number>) => stri
 
 /** What the status column says about a rule's pause and mutes; null for each it lacks */
 export function snoozeStatus(
-	rule: Pick<AlertRule, 'paused_until_ms' | 'paused_by' | 'muted_devices'>,
+	rule: Pick<AlertRule, 'pause_ends_at' | 'paused_by' | 'muted_devices'>,
 	t: Translate,
 	formatTime: (ms: number) => string
 ): { paused: string | null; muted: string | null } {
 	let paused: string | null = null;
-	if (rule.paused_until_ms) {
-		const time = formatTime(rule.paused_until_ms);
+	if (rule.pause_ends_at) {
+		const time = formatTime(rule.pause_ends_at);
 		paused = rule.paused_by
 			? t('maintenance.rule_paused_until_by', { time, name: rule.paused_by })
 			: t('maintenance.rule_paused_until', { time });
@@ -82,13 +82,13 @@ export function snoozeQuestion(
 	};
 }
 
-/** The dialog's answer: an end to pause or mute until, or "off" for good */
-export type SnoozeAnswer = { until_ms: number } | 'off';
+/** The dialog's answer: an end to pause or mute until (an API time), or "off" for good */
+export type SnoozeAnswer = { ends_at: string } | 'off';
 
 /** The answer a choice gives now; null when the date picked is no end in the future */
 export function snoozeAnswer(choice: SnoozeChoice, now: Date, custom = ''): SnoozeAnswer | null {
 	const until = snoozeUntil(choice, now, custom);
-	return until === null ? null : { until_ms: until };
+	return until === null ? null : { ends_at: new Date(until).toISOString() };
 }
 
 /** The rules turned off, not paused, for more than 30 days, by name */

@@ -11610,6 +11610,7 @@
     "invalid_value_for": "Érvénytelen érték: {field}",
     "jwt_decode_failed": "Nem sikerült dekódolni a JWT-t: {error}",
     "unsupported_shell": "Nem támogatott shell. Engedélyezett: {shells}",
-    "input_too_large": "A bemenet túl nagy (max. {size})"
+    "input_too_large": "A bemenet túl nagy (max. {size})",
+    "time_format": "A(z) {member} mezőnek RFC 3339 formátumú, időzónát tartalmazó időnek kell lennie, például {example}"
   }
 }

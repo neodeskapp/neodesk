@@ -295,7 +295,7 @@ describe('maintenance banner', () => {
 				[ID]: {
 					window_id: 'mw_1',
 					window_name: 'Patch night',
-					until_ms: Date.now() + 3_600_000,
+					ends_at: new Date(Date.now() + 3_600_000).toISOString(),
 					grace: false,
 					grace_min: 15,
 					can_end: true,

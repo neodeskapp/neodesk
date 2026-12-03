@@ -12,6 +12,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
@@ -26,7 +27,7 @@ func fleetServer(t *testing.T) (*Server, db.Database) {
 		t.Fatal(err)
 	}
 	for _, org := range []string{"org-a", "org-b"} {
-		if err := database.CreateOrganization(&db.Organization{ID: org, Name: org, Slug: org, CreatedAt: time.Now().UTC()}); err != nil {
+		if err := database.CreateOrganization(&db.Organization{ID: org, Name: org, Slug: org, CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -83,7 +84,7 @@ func makeCompanion(t *testing.T, database db.Database, device string) {
 		t.Fatal(err)
 	}
 	if err := database.SaveTelemetrySnapshot(&db.TelemetrySnapshot{DeviceID: device, Kind: "identity", Status: "ok",
-		Payload: `{"product_sku":"neodesk-support"}`, CollectedAt: "2026-11-27T00:00:00Z"}); err != nil {
+		Payload: `{"product_sku":"neodesk-support"}`, CollectedAt: httpx.StoredTime("2026-11-27T00:00:00Z")}); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -388,7 +389,7 @@ func TestFleetTaskRunsOnDevices(t *testing.T) {
 	deviceAnswers(t, srv, "PEERBBB2", map[string]any{"id": b.ID, "status": "ok", "result": map[string]any{"exit_code": 2, "output": "df: no"}})
 
 	runs, _ := database.Fleet().ListFleetRuns(taskID, 0)
-	if runs[0].Status != "success" || runs[0].Output != "C: 40% used" || runs[0].FinishedAt != "2026-11-27T10:00:05Z" {
+	if runs[0].Status != "success" || runs[0].Output != "C: 40% used" || runs[0].FinishedAt.String() != "2026-11-27T10:00:05.000Z" {
 		t.Errorf("A's run: %+v", runs[0])
 	}
 	// B failed with retries left: attempt 2 is queued
@@ -749,7 +750,7 @@ func TestFleetIsAvailable(t *testing.T) {
 // its list in the sealed answer.
 func TestFleetResourcesGoOutWithTheHeartbeat(t *testing.T) {
 	srv, deviceID, deviceUUID, devicePriv, responsePub, responsePriv := newConnectionModeFixture(t)
-	if err := srv.db.CreateOrganization(&db.Organization{ID: "org-h", Name: "H", Slug: "h", CreatedAt: time.Now().UTC()}); err != nil {
+	if err := srv.db.CreateOrganization(&db.Organization{ID: "org-h", Name: "H", Slug: "h", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
 	if err := srv.db.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-h", DeviceID: deviceID}); err != nil {
@@ -833,7 +834,7 @@ func TestCompanionUnderBothProductNames(t *testing.T) {
 			t.Fatal(err)
 		}
 		if err := database.SaveTelemetrySnapshot(&db.TelemetrySnapshot{DeviceID: device, Kind: "identity", Status: "ok",
-			Payload: `{"product_sku":"` + sku + `"}`, CollectedAt: "2026-11-27T00:00:00Z"}); err != nil {
+			Payload: `{"product_sku":"` + sku + `"}`, CollectedAt: httpx.StoredTime("2026-11-27T00:00:00Z")}); err != nil {
 			t.Fatal(err)
 		}
 	}

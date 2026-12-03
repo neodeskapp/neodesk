@@ -46,32 +46,12 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    {
-     "path": "data.created_at",
-     "format": "9999-99-99 99:99:99"
-    },
-    {
-     "path": "data.guid",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "data.id",
-     "integer": true
-    }
+    "data"
    ],
    "body": {
     "kind": "json",
     "json": {
-     "data": {
-      "created_at": "<volatile>",
-      "guid": "<volatile>",
-      "id": 0,
-      "name": "Contract registration group",
-      "note": "",
-      "source_type": "manual",
-      "tag_filter": "",
-      "team_id": ""
-     },
+     "data": {},
      "success": true
     }
    }

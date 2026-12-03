@@ -3,6 +3,7 @@ package devices
 import (
 	"net/http"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 )
 
@@ -12,8 +13,8 @@ type reachAnswer struct {
 	// Reason is the server's: online, device_offline, device_paused,
 	// device_unknown, device_revoked, device_blocked, device_banned,
 	// device_removed or key_changed
-	Reason     string `json:"reason"`
-	LastOnline string `json:"last_online"`
+	Reason     string     `json:"reason"`
+	LastOnline httpx.Time `json:"last_online"`
 	// CanUnblock: this account may unblock a revoked or blocked ID
 	CanUnblock bool `json:"can_unblock"`
 }
@@ -32,7 +33,7 @@ func (h *handlers) reach(w http.ResponseWriter, r *http.Request) {
 		data = result
 	}
 	answer(w, r, http.StatusOK, reachAnswer{
-		Success: true, Reason: data.Str("reason"), LastOnline: data.Str("last_online"),
+		Success: true, Reason: data.Str("reason"), LastOnline: httpx.StoredTime(data.Str("last_online")),
 		CanUnblock: kit.Access(r).HasPermission("device.delete"),
 	})
 }

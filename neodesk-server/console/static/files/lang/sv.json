@@ -11610,6 +11610,7 @@
     "invalid_value_for": "Ogiltigt värde för {field}",
     "jwt_decode_failed": "Det gick inte att avkoda JWT: {error}",
     "unsupported_shell": "Skalet stöds inte. Tillåtna: {shells}",
-    "input_too_large": "Indata är för stora (max {size})"
+    "input_too_large": "Indata är för stora (max {size})",
+    "time_format": "{member} måste vara en tid i RFC 3339 med tidszon, till exempel {example}"
   }
 }

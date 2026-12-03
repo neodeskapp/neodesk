@@ -112,7 +112,7 @@
    "volatile": [
     {
      "path": "created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "id",
@@ -121,7 +121,7 @@
     "last_rtt_ms",
     {
      "path": "updated_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -175,17 +175,21 @@
    "volatile": [
     {
      "path": "created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "id",
      "integer": true
     },
-    "last_check_at",
+    {
+     "path": "last_check_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "last_rtt_ms",
     {
      "path": "updated_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {

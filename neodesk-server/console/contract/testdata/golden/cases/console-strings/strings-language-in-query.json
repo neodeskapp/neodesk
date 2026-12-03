@@ -439,6 +439,7 @@
       "text_required": "Text ist erforderlich",
       "theme_not_found": "Theme nicht gefunden",
       "ticket_not_found": "Ticket nicht gefunden",
+      "time_format": "{member} muss eine Zeit in RFC 3339 mit Zeitzone sein, zum Beispiel {example}",
       "token_required": "Token ist erforderlich",
       "unknown_notification": "Unbekannte Benachrichtigung",
       "unknown_setting_or_value": "Unbekannte Einstellung oder unbekannter Wert: {name}",

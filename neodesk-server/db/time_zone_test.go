@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // zonedStores runs a test on SQLite and on the shared test PostgreSQL
@@ -50,7 +52,7 @@ func TestTimesAsTextKeepTheirInstant(t *testing.T) {
 				expires := time.Now().UTC().Add(10 * time.Minute).Truncate(time.Second)
 				if _, err := database.QueueTelemetryCommand(&TelemetryCommand{
 					DeviceID: device, Command: "collect.metrics", Args: `{}`,
-					ExpiresAt: expires.Format("2006-01-02 15:04:05"),
+					ExpiresAt: httpx.StoredTime(expires.Format("2006-01-02 15:04:05")),
 				}); err != nil {
 					t.Fatal(err)
 				}
@@ -61,7 +63,7 @@ func TestTimesAsTextKeepTheirInstant(t *testing.T) {
 				if len(pending) != 1 {
 					t.Fatalf("%d pending commands, want the one queued for ten minutes", len(pending))
 				}
-				if got := parseStoredTime(t, pending[0].ExpiresAt); !got.Equal(expires) {
+				if got := parseStoredTime(t, pending[0].ExpiresAt.String()); !got.Equal(expires) {
 					t.Errorf("command expires %s, written %s", got.UTC(), expires)
 				}
 
@@ -81,7 +83,7 @@ func TestTimesAsTextKeepTheirInstant(t *testing.T) {
 				sessionExpiry := time.Now().UTC().Add(7 * 24 * time.Hour).Truncate(time.Second)
 				sess := &ClientSession{
 					TokenHash: "rv71" + run, UserID: user.ID, ClientID: device,
-					ExpiresAt: sessionExpiry.Format("2006-01-02 15:04:05"),
+					ExpiresAt: httpx.StoredTime(sessionExpiry.Format("2006-01-02 15:04:05")),
 				}
 				if err := database.CreateClientSession(sess); err != nil {
 					t.Fatal(err)
@@ -91,11 +93,11 @@ func TestTimesAsTextKeepTheirInstant(t *testing.T) {
 					if err != nil || got == nil {
 						t.Fatalf("session after %d touches: %v %v", touch, got, err)
 					}
-					if at := parseStoredTime(t, got.ExpiresAt); !at.Equal(sessionExpiry) {
+					if at := parseStoredTime(t, got.ExpiresAt.String()); !at.Equal(sessionExpiry) {
 						t.Fatalf("session expiry after %d touches %s, written %s", touch, at.UTC(), sessionExpiry)
 					}
 					now := time.Now().UTC().Format("2006-01-02 15:04:05")
-					if err := database.TouchClientSession(got.ID, got.ExpiresAt, now); err != nil {
+					if err := database.TouchClientSession(got.ID, got.ExpiresAt.String(), now); err != nil {
 						t.Fatal(err)
 					}
 				}

@@ -17,6 +17,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -113,13 +114,15 @@ type RangeError struct {
 	Name string
 }
 
-func (e *RangeError) Error() string { return e.Name + " must be a date or a time" }
+func (e *RangeError) Error() string {
+	return e.Name + " must be a date (2026-12-02) or a time in " + httpx.TimeFormatHint
+}
 
 // bound reads from or to (name) of a request as an ISO time in UTC with
 // milliseconds, the form the activity tables hold; "" for a value that is
 // not true, which sets no bound. A date alone is the start of that day in
-// UTC, as to its last millisecond; a time without a zone is UTC. Anything
-// else is a RangeError.
+// UTC, as to its last millisecond; a time is RFC 3339 with a zone. Anything
+// else, a time without a zone too, is a RangeError.
 func bound(v jsbind.Value, name string) (string, error) {
 	if !v.Truthy() {
 		return "", nil
@@ -129,10 +132,10 @@ func bound(v jsbind.Value, name string) (string, error) {
 			if name == "to" {
 				day = day.Add(24*time.Hour - time.Millisecond)
 			}
-			return store.ISOTime(day), nil
+			return httpx.ISOTime(day), nil
 		}
-		if t, ok := store.ParseTime(v.Str()); ok {
-			return store.ISOTime(t), nil
+		if t, err := httpx.ParseTime(v.Str()); err == nil {
+			return httpx.ISOTime(t), nil
 		}
 	}
 	return "", &RangeError{Name: name}
@@ -156,6 +159,11 @@ func (f Filters) JSON() string {
 		}
 		out = appendQuoted(out, m.key)
 		out = append(out, ':')
+		if t, err := httpx.ParseTime(m.value.Str()); m.value.IsString() && err == nil {
+			// A time as the API writes times; a date alone stays as it is
+			out = appendQuoted(out, httpx.ISOTime(t))
+			continue
+		}
 		out = append(out, m.value.JSON()...)
 	}
 	if f.Fields.active() {
@@ -266,7 +274,7 @@ func (e *Engine) Generate(ctx context.Context, typ jsbind.Value, f Filters) (*Re
 		if err != nil {
 			return nil, err
 		}
-		return &Report{Type: typ, Label: entry.label, GeneratedAt: store.ISOTime(e.now()), Filters: f, Data: data}, nil
+		return &Report{Type: typ, Label: entry.label, GeneratedAt: httpx.ISOTime(e.now()), Filters: f, Data: data}, nil
 	}
 	return nil, &UnknownTypeError{Type: typ.ToString()}
 }
@@ -342,7 +350,7 @@ func (e *Engine) activityFrom(from, to string) string {
 	if t, ok := store.ParseTime(from); from != "" && ok && !t.Before(earliest) {
 		return from
 	}
-	return store.ISOTime(earliest)
+	return httpx.ISOTime(earliest)
 }
 
 // activity is generateActivityReport over at most the longest range. The

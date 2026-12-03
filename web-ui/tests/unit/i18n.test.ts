@@ -107,8 +107,12 @@ describe('t', () => {
 });
 
 describe('dates', () => {
-	test('SQLite timestamps are UTC; empty and zero dates are none', () => {
-		expect(parseDate('2026-11-08 17:05:28')?.toISOString()).toBe('2026-11-08T17:05:28.000Z');
+	test('API timestamps carry their zone; text without one, empty and zero dates are none', () => {
+		expect(parseDate('2026-11-08T17:05:28.123Z')?.toISOString()).toBe('2026-11-08T17:05:28.123Z');
+		expect(parseDate('2026-11-08T18:05:28+01:00')?.toISOString()).toBe('2026-11-08T17:05:28.000Z');
+		expect(parseDate('2026-11-08')?.toISOString()).toBe('2026-11-08T00:00:00.000Z');
+		expect(parseDate('2026-11-08 17:05:28')).toBeNull();
+		expect(parseDate('2026-11-08T17:05:28')).toBeNull();
 		expect(parseDate('')).toBeNull();
 		expect(parseDate(0)).toBeNull();
 		expect(parseDate('0001-01-01T00:00:00Z')).toBeNull();

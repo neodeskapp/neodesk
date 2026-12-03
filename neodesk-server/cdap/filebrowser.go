@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // FileSession represents an active file browser session.
@@ -151,7 +152,7 @@ func (g *Gateway) StartFileSession(ctx context.Context, browserConn *websocket.C
 	msg := &Message{
 		Type:      "file_start",
 		ID:        sessionID,
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   startPayload,
 	}
 
@@ -189,7 +190,7 @@ func (g *Gateway) RelayFileRequest(ctx context.Context, sessionID, requestType s
 
 	msg := &Message{
 		Type:      requestType, // file_list, file_read, file_write, file_delete
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   payload,
 	}
 
@@ -246,7 +247,7 @@ func (g *Gateway) EndFileSession(ctx context.Context, sessionID, reason string) 
 	data, _ := json.Marshal(endPayload)
 	msg := &Message{
 		Type:      "file_end",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   data,
 	}
 	fs.deviceConn.WriteMessage(ctx, msg)

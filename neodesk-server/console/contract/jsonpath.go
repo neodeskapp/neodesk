@@ -302,6 +302,16 @@ func (at volatileAt) isValue() bool {
 }
 
 // marks lists what stays checked of the volatile value here.
+// nullable reports whether a mark here takes null besides its format.
+func (at volatileAt) nullable() bool {
+	for _, mark := range at.marks() {
+		if mark.Nullable {
+			return true
+		}
+	}
+	return false
+}
+
 func (at volatileAt) marks() []*VolatileMark {
 	var marks []*VolatileMark
 	for _, node := range at {

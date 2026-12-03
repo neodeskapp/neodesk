@@ -6,60 +6,62 @@ import (
 	"errors"
 	"strings"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // Peer represents a registered RustDesk device.
 type Peer struct {
-	ID           string     `json:"id"`
-	UUID         string     `json:"uuid"`
-	PK           []byte     `json:"pk"`
-	IP           string     `json:"ip"`
-	User         string     `json:"user,omitempty"`
-	Hostname     string     `json:"hostname,omitempty"`
-	OS           string     `json:"os,omitempty"`
-	Version      string     `json:"version,omitempty"`
-	Status       string     `json:"status"` // ONLINE, OFFLINE, DEGRADED, CRITICAL
-	NATType      int        `json:"nat_type"`
-	LastOnline   time.Time  `json:"last_online"`
-	CreatedAt    time.Time  `json:"created_at"`
-	Disabled     bool       `json:"disabled"`
-	Banned       bool       `json:"banned"`
-	BanReason    string     `json:"ban_reason,omitempty"`
-	BannedAt     *time.Time `json:"banned_at,omitempty"`
-	SoftDeleted  bool       `json:"soft_deleted"`
-	DeletedAt    *time.Time `json:"deleted_at,omitempty"`
-	Note         string     `json:"note,omitempty"`
-	Tags         string     `json:"tags,omitempty"`
-	DisplayName  string     `json:"display_name"`             // Admin-set alias (overrides hostname in UI)
-	DeviceType   string     `json:"device_type,omitempty"`    // CDAP: desktop, mobile, headless, kiosk, etc.
-	LinkedPeerID string     `json:"linked_peer_id,omitempty"` // CDAP: paired device (e.g., mobile→desktop)
-	HeartbeatSeq int64      `json:"-"`                        // internal heartbeat counter
+	ID           string      `json:"id"`
+	UUID         string      `json:"uuid"`
+	PK           []byte      `json:"pk"`
+	IP           string      `json:"ip"`
+	User         string      `json:"user,omitempty"`
+	Hostname     string      `json:"hostname,omitempty"`
+	OS           string      `json:"os,omitempty"`
+	Version      string      `json:"version,omitempty"`
+	Status       string      `json:"status"` // ONLINE, OFFLINE, DEGRADED, CRITICAL
+	NATType      int         `json:"nat_type"`
+	LastOnline   httpx.Time  `json:"last_online"`
+	CreatedAt    httpx.Time  `json:"created_at"`
+	Disabled     bool        `json:"disabled"`
+	Banned       bool        `json:"banned"`
+	BanReason    string      `json:"ban_reason,omitempty"`
+	BannedAt     *httpx.Time `json:"banned_at,omitempty"`
+	SoftDeleted  bool        `json:"soft_deleted"`
+	DeletedAt    *httpx.Time `json:"deleted_at,omitempty"`
+	Note         string      `json:"note,omitempty"`
+	Tags         string      `json:"tags,omitempty"`
+	DisplayName  string      `json:"display_name"`             // Admin-set alias (overrides hostname in UI)
+	DeviceType   string      `json:"device_type,omitempty"`    // CDAP: desktop, mobile, headless, kiosk, etc.
+	LinkedPeerID string      `json:"linked_peer_id,omitempty"` // CDAP: paired device (e.g., mobile→desktop)
+	HeartbeatSeq int64       `json:"-"`                        // internal heartbeat counter
 }
 
 // RemoteTarget represents a manually configured RDP or VNC endpoint.
 // Credentials are stored encrypted and are never included in JSON responses.
 type RemoteTarget struct {
-	ID                   string     `json:"id"`
-	OrgID                string     `json:"org_id,omitempty"`
-	Name                 string     `json:"name"`
-	Protocol             string     `json:"protocol"` // rdp or vnc
-	Platform             string     `json:"platform,omitempty"`
-	Host                 string     `json:"host"`
-	Port                 int        `json:"port"`
-	Username             string     `json:"username,omitempty"`
-	CredentialMode       string     `json:"credential_mode"` // saved, prompt, none
-	CredentialCiphertext string     `json:"-"`
-	CredentialNonce      string     `json:"-"`
-	CredentialKeyID      string     `json:"-"`
-	TLSMode              string     `json:"tls_mode"` // required, preferred, disabled
-	CertFingerprint      string     `json:"cert_fingerprint,omitempty"`
-	Enabled              bool       `json:"enabled"`
-	LastTestAt           *time.Time `json:"last_test_at,omitempty"`
-	LastTestStatus       string     `json:"last_test_status,omitempty"`
-	LastTestError        string     `json:"last_test_error,omitempty"`
-	CreatedBy            string     `json:"created_by,omitempty"`
-	CreatedAt            time.Time  `json:"created_at"`
-	UpdatedAt            time.Time  `json:"updated_at"`
+	ID                   string      `json:"id"`
+	OrgID                string      `json:"org_id,omitempty"`
+	Name                 string      `json:"name"`
+	Protocol             string      `json:"protocol"` // rdp or vnc
+	Platform             string      `json:"platform,omitempty"`
+	Host                 string      `json:"host"`
+	Port                 int         `json:"port"`
+	Username             string      `json:"username,omitempty"`
+	CredentialMode       string      `json:"credential_mode"` // saved, prompt, none
+	CredentialCiphertext string      `json:"-"`
+	CredentialNonce      string      `json:"-"`
+	CredentialKeyID      string      `json:"-"`
+	TLSMode              string      `json:"tls_mode"` // required, preferred, disabled
+	CertFingerprint      string      `json:"cert_fingerprint,omitempty"`
+	Enabled              bool        `json:"enabled"`
+	LastTestAt           *httpx.Time `json:"last_test_at,omitempty"`
+	LastTestStatus       string      `json:"last_test_status,omitempty"`
+	LastTestError        string      `json:"last_test_error,omitempty"`
+	CreatedBy            string      `json:"created_by,omitempty"`
+	CreatedAt            httpx.Time  `json:"created_at"`
+	UpdatedAt            httpx.Time  `json:"updated_at"`
 }
 
 // ServerConfig stores runtime configuration in the database.
@@ -82,17 +84,17 @@ const (
 )
 
 type User struct {
-	ID                int64  `json:"id"`
-	Username          string `json:"username"`
-	PasswordHash      string `json:"-"`
-	Role              string `json:"role"`            // admin, operator, viewer
-	IsServerAdmin     bool   `json:"is_server_admin"` // Phase 3: separate server admin flag
-	AuthProvider      string `json:"auth_provider"`   // local, ldap, oidc
-	TOTPSecret        string `json:"-"`
-	TOTPEnabled       bool   `json:"totp_enabled"`
-	TOTPRecoveryCodes string `json:"-"` // JSON array of bcrypt-hashed recovery codes (H4)
-	CreatedAt         string `json:"created_at"`
-	LastLogin         string `json:"last_login,omitempty"`
+	ID                int64      `json:"id"`
+	Username          string     `json:"username"`
+	PasswordHash      string     `json:"-"`
+	Role              string     `json:"role"`            // admin, operator, viewer
+	IsServerAdmin     bool       `json:"is_server_admin"` // Phase 3: separate server admin flag
+	AuthProvider      string     `json:"auth_provider"`   // local, ldap, oidc
+	TOTPSecret        string     `json:"-"`
+	TOTPEnabled       bool       `json:"totp_enabled"`
+	TOTPRecoveryCodes string     `json:"-"` // JSON array of bcrypt-hashed recovery codes (H4)
+	CreatedAt         httpx.Time `json:"created_at"`
+	LastLogin         httpx.Time `json:"last_login,omitempty"`
 	// CredentialsChangedAt is when the password or the second factor last
 	// changed, in Unix seconds; 0 when never since the column exists. A
 	// sign-in token issued before it is no longer good.
@@ -115,36 +117,36 @@ type RolePermission struct {
 
 // ClientSession represents a RustDesk desktop client login session (opaque bearer token).
 type ClientSession struct {
-	ID         int64  `json:"id"`
-	TokenHash  string `json:"-"`
-	UserID     int64  `json:"user_id"`
-	ClientID   string `json:"client_id"`
-	ClientUUID string `json:"client_uuid"`
-	ExpiresAt  string `json:"expires_at"`
-	LastUsed   string `json:"last_used,omitempty"`
-	CreatedAt  string `json:"created_at"`
-	Revoked    bool   `json:"revoked"`
-	IPAddress  string `json:"ip_address,omitempty"`
+	ID         int64      `json:"id"`
+	TokenHash  string     `json:"-"`
+	UserID     int64      `json:"user_id"`
+	ClientID   string     `json:"client_id"`
+	ClientUUID string     `json:"client_uuid"`
+	ExpiresAt  httpx.Time `json:"expires_at"`
+	LastUsed   httpx.Time `json:"last_used,omitempty"`
+	CreatedAt  httpx.Time `json:"created_at"`
+	Revoked    bool       `json:"revoked"`
+	IPAddress  string     `json:"ip_address,omitempty"`
 }
 
 // APIKey represents a scoped API key for programmatic access.
 type APIKey struct {
-	ID        int64  `json:"id"`
-	KeyHash   string `json:"-"`
-	KeyPrefix string `json:"key_prefix"` // First 8 chars for identification
-	Name      string `json:"name"`
-	Role      string `json:"role"`
-	CreatedAt string `json:"created_at"`
-	ExpiresAt string `json:"expires_at,omitempty"`
-	LastUsed  string `json:"last_used,omitempty"`
+	ID        int64      `json:"id"`
+	KeyHash   string     `json:"-"`
+	KeyPrefix string     `json:"key_prefix"` // First 8 chars for identification
+	Name      string     `json:"name"`
+	Role      string     `json:"role"`
+	CreatedAt httpx.Time `json:"created_at"`
+	ExpiresAt httpx.Time `json:"expires_at,omitempty"`
+	LastUsed  httpx.Time `json:"last_used,omitempty"`
 }
 
 // IDChangeHistory tracks peer ID changes.
 type IDChangeHistory struct {
-	OldID     string    `json:"old_id"`
-	NewID     string    `json:"new_id"`
-	ChangedAt time.Time `json:"changed_at"`
-	Reason    string    `json:"reason,omitempty"`
+	OldID     string     `json:"old_id"`
+	NewID     string     `json:"new_id"`
+	ChangedAt httpx.Time `json:"changed_at"`
+	Reason    string     `json:"reason,omitempty"`
 }
 
 // PeerIDState describes whether an ID is available, active, or reserved by a
@@ -180,14 +182,14 @@ var (
 // bytes per second over the time the sample covers; only NeoDesk clients
 // send them.
 type PeerMetric struct {
-	ID        int64     `json:"id"`
-	PeerID    string    `json:"peer_id"`
-	CPU       *float64  `json:"cpu_usage"`
-	Memory    *float64  `json:"memory_usage"`
-	Disk      *float64  `json:"disk_usage"`
-	NetRx     *float64  `json:"net_rx_bps,omitempty"`
-	NetTx     *float64  `json:"net_tx_bps,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
+	ID        int64      `json:"id"`
+	PeerID    string     `json:"peer_id"`
+	CPU       *float64   `json:"cpu_usage"`
+	Memory    *float64   `json:"memory_usage"`
+	Disk      *float64   `json:"disk_usage"`
+	NetRx     *float64   `json:"net_rx_bps,omitempty"`
+	NetTx     *float64   `json:"net_tx_bps,omitempty"`
+	CreatedAt httpx.Time `json:"created_at"`
 }
 
 // PeerUsage is one usage sample of a device's telemetry; nil is a value
@@ -205,47 +207,47 @@ func (u PeerUsage) Empty() bool {
 // Payload is kept as JSON so platform-specific fields can be added without
 // changing the server schema for every operating system.
 type TelemetrySnapshot struct {
-	DeviceID    string `json:"device_id"`
-	Kind        string `json:"kind"`
-	SampleID    string `json:"sample_id"`
-	Status      string `json:"status"`
-	Payload     string `json:"payload"`
-	CollectedAt string `json:"collected_at"`
-	ReceivedAt  string `json:"received_at"`
+	DeviceID    string     `json:"device_id"`
+	Kind        string     `json:"kind"`
+	SampleID    string     `json:"sample_id"`
+	Status      string     `json:"status"`
+	Payload     string     `json:"payload"`
+	CollectedAt httpx.Time `json:"collected_at"`
+	ReceivedAt  httpx.Time `json:"received_at"`
 }
 
 // TelemetryCommand is a durable, device-bound command delivered by heartbeat.
 // Args and Result are bounded JSON strings validated by the API handlers.
 type TelemetryCommand struct {
-	ID          int64  `json:"id"`
-	DeviceID    string `json:"device_id"`
-	Command     string `json:"command"`
-	Args        string `json:"args"`
-	Status      string `json:"status"`
-	Result      string `json:"result,omitempty"`
-	CreatedAt   string `json:"created_at"`
-	ExpiresAt   string `json:"expires_at"`
-	CompletedAt string `json:"completed_at,omitempty"`
+	ID          int64      `json:"id"`
+	DeviceID    string     `json:"device_id"`
+	Command     string     `json:"command"`
+	Args        string     `json:"args"`
+	Status      string     `json:"status"`
+	Result      string     `json:"result,omitempty"`
+	CreatedAt   httpx.Time `json:"created_at"`
+	ExpiresAt   httpx.Time `json:"expires_at"`
+	CompletedAt httpx.Time `json:"completed_at,omitempty"`
 }
 
 // DeviceToken represents a unique enrollment token for device registration.
 // Dual Key System: supports both global server key (backward compatible) and
 // per-device tokens for enhanced security.
 type DeviceToken struct {
-	ID         int64      `json:"id"`
-	Token      string     `json:"token"`             // Unique enrollment token (32 chars)
-	TokenHash  string     `json:"-"`                 // SHA256 hash for storage
-	Name       string     `json:"name"`              // Friendly name for the token
-	PeerID     string     `json:"peer_id,omitempty"` // Bound peer ID (after enrollment)
-	Status     string     `json:"status"`            // pending, active, revoked, expired
-	MaxUses    int        `json:"max_uses"`          // 0 = unlimited, 1 = single-use
-	UseCount   int        `json:"use_count"`         // Current use count
-	CreatedAt  time.Time  `json:"created_at"`
-	ExpiresAt  *time.Time `json:"expires_at,omitempty"` // Optional expiration
-	RevokedAt  *time.Time `json:"revoked_at,omitempty"`
-	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
-	CreatedBy  string     `json:"created_by,omitempty"` // Admin who created the token
-	Note       string     `json:"note,omitempty"`
+	ID         int64       `json:"id"`
+	Token      string      `json:"token"`             // Unique enrollment token (32 chars)
+	TokenHash  string      `json:"-"`                 // SHA256 hash for storage
+	Name       string      `json:"name"`              // Friendly name for the token
+	PeerID     string      `json:"peer_id,omitempty"` // Bound peer ID (after enrollment)
+	Status     string      `json:"status"`            // pending, active, revoked, expired
+	MaxUses    int         `json:"max_uses"`          // 0 = unlimited, 1 = single-use
+	UseCount   int         `json:"use_count"`         // Current use count
+	CreatedAt  httpx.Time  `json:"created_at"`
+	ExpiresAt  *httpx.Time `json:"expires_at,omitempty"` // Optional expiration
+	RevokedAt  *httpx.Time `json:"revoked_at,omitempty"`
+	LastUsedAt *httpx.Time `json:"last_used_at,omitempty"`
+	CreatedBy  string      `json:"created_by,omitempty"` // Admin who created the token
+	Note       string      `json:"note,omitempty"`
 	// CreatedByToken is the public id of the console API token the token
 	// was made with, "" for none: the end of that API token ends it.
 	CreatedByToken string `json:"-"`
@@ -289,14 +291,14 @@ const (
 
 // ChatMessage represents a persisted chat message between devices/operators.
 type ChatMessage struct {
-	ID             int64     `json:"id"`
-	ConversationID string    `json:"conversation_id"` // "operator", device_id, or group:<id>
-	FromID         string    `json:"from_id"`         // sender device_id or "operator:<name>"
-	FromName       string    `json:"from_name"`       // display name
-	ToID           string    `json:"to_id,omitempty"` // recipient device_id or group ID
-	Text           string    `json:"text"`
-	Read           bool      `json:"read"`
-	CreatedAt      time.Time `json:"created_at"`
+	ID             int64      `json:"id"`
+	ConversationID string     `json:"conversation_id"` // "operator", device_id, or group:<id>
+	FromID         string     `json:"from_id"`         // sender device_id or "operator:<name>"
+	FromName       string     `json:"from_name"`       // display name
+	ToID           string     `json:"to_id,omitempty"` // recipient device_id or group ID
+	Text           string     `json:"text"`
+	Read           bool       `json:"read"`
+	CreatedAt      httpx.Time `json:"created_at"`
 }
 
 // ChatUnread is how many messages of one sender a reader has not read.
@@ -308,11 +310,11 @@ type ChatUnread struct {
 
 // ChatGroup represents a multi-device chat group.
 type ChatGroup struct {
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	Members   string    `json:"members"`    // comma-separated device IDs
-	CreatedBy string    `json:"created_by"` // device_id or operator name
-	CreatedAt time.Time `json:"created_at"`
+	ID        string     `json:"id"`
+	Name      string     `json:"name"`
+	Members   string     `json:"members"`    // comma-separated device IDs
+	CreatedBy string     `json:"created_by"` // device_id or operator name
+	CreatedAt httpx.Time `json:"created_at"`
 }
 
 // chatGroupHasMember reports whether a comma-separated members list has id
@@ -347,15 +349,15 @@ const (
 
 // HelpRequest represents a support request raised by an agent device.
 type HelpRequest struct {
-	ID        int64     `json:"id"`
-	DeviceID  string    `json:"device_id"`
-	Hostname  string    `json:"hostname,omitempty"`
-	OrgID     string    `json:"org_id,omitempty"`
-	Message   string    `json:"message"`
-	Status    string    `json:"status"`
-	HandledBy string    `json:"handled_by,omitempty"` // operator that acked/resolved
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID        int64      `json:"id"`
+	DeviceID  string     `json:"device_id"`
+	Hostname  string     `json:"hostname,omitempty"`
+	OrgID     string     `json:"org_id,omitempty"`
+	Message   string     `json:"message"`
+	Status    string     `json:"status"`
+	HandledBy string     `json:"handled_by,omitempty"` // operator that acked/resolved
+	CreatedAt httpx.Time `json:"created_at"`
+	UpdatedAt httpx.Time `json:"updated_at"`
 }
 
 // HelpRequestFilter narrows ListHelpRequests results. Empty fields match any.
@@ -368,30 +370,30 @@ type HelpRequestFilter struct {
 
 // Organization represents a customer/tenant entity.
 type Organization struct {
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	Slug      string    `json:"slug"`
-	LogoURL   string    `json:"logo_url,omitempty"`
-	Settings  string    `json:"settings,omitempty"` // JSON blob for org-level settings
-	CreatedAt time.Time `json:"created_at"`
+	ID        string     `json:"id"`
+	Name      string     `json:"name"`
+	Slug      string     `json:"slug"`
+	LogoURL   string     `json:"logo_url,omitempty"`
+	Settings  string     `json:"settings,omitempty"` // JSON blob for org-level settings
+	CreatedAt httpx.Time `json:"created_at"`
 }
 
 // OrgUser represents a user account within an organization.
 // Can be either a standalone org-scoped user (password_hash set) or a linked
 // server-level user (server_user_id set, password_hash empty).
 type OrgUser struct {
-	ID           string     `json:"id"`
-	OrgID        string     `json:"org_id"`
-	ServerUserID int64      `json:"server_user_id,omitempty"` // FK to users.id (0 = standalone org user)
-	Username     string     `json:"username"`
-	DisplayName  string     `json:"display_name,omitempty"`
-	Email        string     `json:"email,omitempty"`
-	PasswordHash string     `json:"-"`
-	Role         string     `json:"role"` // owner, admin, operator, user
-	TOTPSecret   string     `json:"-"`
-	AvatarURL    string     `json:"avatar_url,omitempty"`
-	LastLogin    *time.Time `json:"last_login,omitempty"`
-	CreatedAt    time.Time  `json:"created_at"`
+	ID           string      `json:"id"`
+	OrgID        string      `json:"org_id"`
+	ServerUserID int64       `json:"server_user_id,omitempty"` // FK to users.id (0 = standalone org user)
+	Username     string      `json:"username"`
+	DisplayName  string      `json:"display_name,omitempty"`
+	Email        string      `json:"email,omitempty"`
+	PasswordHash string      `json:"-"`
+	Role         string      `json:"role"` // owner, admin, operator, user
+	TOTPSecret   string      `json:"-"`
+	AvatarURL    string      `json:"avatar_url,omitempty"`
+	LastLogin    *httpx.Time `json:"last_login,omitempty"`
+	CreatedAt    httpx.Time  `json:"created_at"`
 }
 
 // OrgDevice binds a device to an organization with metadata.
@@ -409,13 +411,13 @@ type OrgDevice struct {
 // table's token column holds the SHA-256 of the invitation's code; Token
 // carries the code itself only in the answer that creates the invitation.
 type OrgInvitation struct {
-	ID        string     `json:"id"`
-	OrgID     string     `json:"org_id"`
-	Token     string     `json:"token,omitempty"`
-	Email     string     `json:"email,omitempty"`
-	Role      string     `json:"role"` // default: "user"
-	ExpiresAt time.Time  `json:"expires_at"`
-	UsedAt    *time.Time `json:"used_at,omitempty"`
+	ID        string      `json:"id"`
+	OrgID     string      `json:"org_id"`
+	Token     string      `json:"token,omitempty"`
+	Email     string      `json:"email,omitempty"`
+	Role      string      `json:"role"` // default: "user"
+	ExpiresAt httpx.Time  `json:"expires_at"`
+	UsedAt    *httpx.Time `json:"used_at,omitempty"`
 	// CreatedByToken is the public id of the console API token the
 	// invitation was made with, "" for none: the end of that API token
 	// ends an invitation nobody used yet.
@@ -458,30 +460,30 @@ type OrgPeerCredentialReseal struct {
 // OrgPeerCredential is metadata for an encrypted peer password row.
 // Ciphertext/nonce are never exposed via JSON APIs that list credentials.
 type OrgPeerCredential struct {
-	OrgID       string `json:"org_id"`
-	PeerID      string `json:"peer_id"`
-	Ciphertext  string `json:"-"`
-	Nonce       string `json:"-"`
-	KeyID       string `json:"-"`
-	PasswordSet bool   `json:"password_set"`
-	UpdatedAt   string `json:"updated_at,omitempty"`
-	UpdatedBy   string `json:"updated_by,omitempty"`
+	OrgID       string     `json:"org_id"`
+	PeerID      string     `json:"peer_id"`
+	Ciphertext  string     `json:"-"`
+	Nonce       string     `json:"-"`
+	KeyID       string     `json:"-"`
+	PasswordSet bool       `json:"password_set"`
+	UpdatedAt   httpx.Time `json:"updated_at,omitempty"`
+	UpdatedBy   string     `json:"updated_by,omitempty"`
 }
 
 // AccessPolicy controls unattended access for a peer device.
 type AccessPolicy struct {
-	PeerID            string `json:"peer_id"`
-	UnattendedEnabled bool   `json:"unattended_enabled"`            // Whether unattended access is allowed
-	PasswordHash      string `json:"-"`                             // bcrypt hash of unattended password
-	PasswordSet       bool   `json:"password_set"`                  // Whether a password is configured (computed, not stored)
-	ScheduleEnabled   bool   `json:"schedule_enabled"`              // Whether access schedule is active
-	ScheduleDays      string `json:"schedule_days,omitempty"`       // Comma-separated days: "mon,tue,wed,thu,fri"
-	ScheduleStartTime string `json:"schedule_start_time,omitempty"` // HH:MM (24h format)
-	ScheduleEndTime   string `json:"schedule_end_time,omitempty"`   // HH:MM (24h format)
-	ScheduleTimezone  string `json:"schedule_timezone,omitempty"`   // IANA timezone (e.g. "Europe/Warsaw")
-	AllowedOperators  string `json:"allowed_operators,omitempty"`   // Comma-separated operator usernames (empty = all)
-	UpdatedAt         string `json:"updated_at,omitempty"`
-	UpdatedBy         string `json:"updated_by,omitempty"` // Admin/operator who last changed the policy
+	PeerID            string     `json:"peer_id"`
+	UnattendedEnabled bool       `json:"unattended_enabled"`            // Whether unattended access is allowed
+	PasswordHash      string     `json:"-"`                             // bcrypt hash of unattended password
+	PasswordSet       bool       `json:"password_set"`                  // Whether a password is configured (computed, not stored)
+	ScheduleEnabled   bool       `json:"schedule_enabled"`              // Whether access schedule is active
+	ScheduleDays      string     `json:"schedule_days,omitempty"`       // Comma-separated days: "mon,tue,wed,thu,fri"
+	ScheduleStartTime string     `json:"schedule_start_time,omitempty"` // HH:MM (24h format)
+	ScheduleEndTime   string     `json:"schedule_end_time,omitempty"`   // HH:MM (24h format)
+	ScheduleTimezone  string     `json:"schedule_timezone,omitempty"`   // IANA timezone (e.g. "Europe/Warsaw")
+	AllowedOperators  string     `json:"allowed_operators,omitempty"`   // Comma-separated operator usernames (empty = all)
+	UpdatedAt         httpx.Time `json:"updated_at,omitempty"`
+	UpdatedBy         string     `json:"updated_by,omitempty"` // Admin/operator who last changed the policy
 }
 
 // Organization roles as rows hold them. The routes give every new account,
@@ -498,44 +500,44 @@ const (
 // AuditConnection records a remote-control session event reported by a RustDesk client.
 // Mirrors the Node.js console's audit_connections table for API-port consolidation.
 type AuditConnection struct {
-	ID        int64  `json:"id"`
-	HostID    string `json:"host_id"`
-	HostUUID  string `json:"host_uuid"`
-	PeerID    string `json:"peer_id"`
-	PeerName  string `json:"peer_name"`
-	Action    string `json:"action"`
-	ConnType  int    `json:"conn_type"`
-	SessionID string `json:"session_id"`
-	IP        string `json:"ip"`
-	CreatedAt string `json:"created_at"`
+	ID        int64      `json:"id"`
+	HostID    string     `json:"host_id"`
+	HostUUID  string     `json:"host_uuid"`
+	PeerID    string     `json:"peer_id"`
+	PeerName  string     `json:"peer_name"`
+	Action    string     `json:"action"`
+	ConnType  int        `json:"conn_type"`
+	SessionID string     `json:"session_id"`
+	IP        string     `json:"ip"`
+	CreatedAt httpx.Time `json:"created_at"`
 }
 
 // AuditFile records a file-transfer event reported by a RustDesk client.
 type AuditFile struct {
-	ID        int64  `json:"id"`
-	HostID    string `json:"host_id"`
-	HostUUID  string `json:"host_uuid"`
-	PeerID    string `json:"peer_id"`
-	Direction int    `json:"direction"`
-	Path      string `json:"path"`
-	IsFile    int    `json:"is_file"`
-	NumFiles  int    `json:"num_files"`
-	FilesJSON string `json:"files_json"`
-	IP        string `json:"ip"`
-	PeerName  string `json:"peer_name"`
-	CreatedAt string `json:"created_at"`
+	ID        int64      `json:"id"`
+	HostID    string     `json:"host_id"`
+	HostUUID  string     `json:"host_uuid"`
+	PeerID    string     `json:"peer_id"`
+	Direction int        `json:"direction"`
+	Path      string     `json:"path"`
+	IsFile    int        `json:"is_file"`
+	NumFiles  int        `json:"num_files"`
+	FilesJSON string     `json:"files_json"`
+	IP        string     `json:"ip"`
+	PeerName  string     `json:"peer_name"`
+	CreatedAt httpx.Time `json:"created_at"`
 }
 
 // AuditAlarm records a security alarm event reported by a RustDesk client.
 type AuditAlarm struct {
-	ID        int64  `json:"id"`
-	AlarmType int    `json:"alarm_type"`
-	AlarmName string `json:"alarm_name"`
-	HostID    string `json:"host_id"`
-	PeerID    string `json:"peer_id"`
-	IP        string `json:"ip"`
-	Details   string `json:"details"`
-	CreatedAt string `json:"created_at"`
+	ID        int64      `json:"id"`
+	AlarmType int        `json:"alarm_type"`
+	AlarmName string     `json:"alarm_name"`
+	HostID    string     `json:"host_id"`
+	PeerID    string     `json:"peer_id"`
+	IP        string     `json:"ip"`
+	Details   string     `json:"details"`
+	CreatedAt httpx.Time `json:"created_at"`
 }
 
 // AuditFilter holds optional filter parameters for audit list/count queries.
@@ -552,41 +554,41 @@ type AuditFilter struct {
 // UserGroup represents a named group of operator/user accounts.
 // Mirrors the Node.js console's user_groups table.
 type UserGroup struct {
-	ID          int64  `json:"id"`
-	GUID        string `json:"guid"`
-	Name        string `json:"name"`
-	Note        string `json:"note"`
-	TeamID      string `json:"team_id"`
-	MemberCount int    `json:"member_count"`
-	CreatedAt   string `json:"created_at"`
+	ID          int64      `json:"id"`
+	GUID        string     `json:"guid"`
+	Name        string     `json:"name"`
+	Note        string     `json:"note"`
+	TeamID      string     `json:"team_id"`
+	MemberCount int        `json:"member_count"`
+	CreatedAt   httpx.Time `json:"created_at"`
 }
 
 // DeviceGroup represents a named group of devices.
 // Mirrors the Node.js console's device_groups table.
 type DeviceGroup struct {
-	ID          int64  `json:"id"`
-	GUID        string `json:"guid"`
-	Name        string `json:"name"`
-	Note        string `json:"note"`
-	TeamID      string `json:"team_id"`
-	SourceType  string `json:"source_type"` // "manual", "tag" or "field"
-	TagFilter   string `json:"tag_filter"`
-	MemberCount int    `json:"member_count"`
-	CreatedAt   string `json:"created_at"`
+	ID          int64      `json:"id"`
+	GUID        string     `json:"guid"`
+	Name        string     `json:"name"`
+	Note        string     `json:"note"`
+	TeamID      string     `json:"team_id"`
+	SourceType  string     `json:"source_type"` // "manual", "tag" or "field"
+	TagFilter   string     `json:"tag_filter"`
+	MemberCount int        `json:"member_count"`
+	CreatedAt   httpx.Time `json:"created_at"`
 }
 
 // Strategy maps a user group + device group to a permission policy.
 // Mirrors the Node.js console's strategies table.
 type Strategy struct {
-	ID              int64  `json:"id"`
-	GUID            string `json:"guid"`
-	Name            string `json:"name"`
-	UserGroupGUID   string `json:"user_group_guid"`
-	DeviceGroupGUID string `json:"device_group_guid"`
-	Enabled         bool   `json:"enabled"`
-	Permissions     string `json:"permissions"` // JSON blob
-	CreatedAt       string `json:"created_at"`
-	UpdatedAt       string `json:"updated_at"`
+	ID              int64      `json:"id"`
+	GUID            string     `json:"guid"`
+	Name            string     `json:"name"`
+	UserGroupGUID   string     `json:"user_group_guid"`
+	DeviceGroupGUID string     `json:"device_group_guid"`
+	Enabled         bool       `json:"enabled"`
+	Permissions     string     `json:"permissions"` // JSON blob
+	CreatedAt       httpx.Time `json:"created_at"`
+	UpdatedAt       httpx.Time `json:"updated_at"`
 }
 
 // Database is the interface for all database operations.

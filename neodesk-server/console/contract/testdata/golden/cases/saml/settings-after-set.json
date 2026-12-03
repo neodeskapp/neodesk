@@ -58,7 +58,7 @@
       "idp": {
        "certificates": [
         {
-         "not_after": "2125-01-01T00:00:00Z",
+         "not_after": "2125-01-01T00:00:00.000Z",
          "subject": "CN=idp.example.com"
         }
        ],

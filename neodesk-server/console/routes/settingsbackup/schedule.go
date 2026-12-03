@@ -6,11 +6,11 @@ import (
 	"net/http"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/scheduledbackup"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 // schedule answers GET /api/settings/backup/schedule: the stored schedule
@@ -40,7 +40,7 @@ func (h *handlers) schedule(w http.ResponseWriter, r *http.Request) {
 	next := branding.NewObject()
 	next.Set("at", nil)
 	if on {
-		next.Set("at", store.ISOTime(at))
+		next.Set("at", httpx.ISOTime(at))
 	}
 	next.Set("timeZone", h.scheduled.TimeZone())
 	writeData(w, r, `{"schedule":`+scheduledbackup.ConfigJSON(config)+`,"status":`+branding.Stringify(status)+`,"next":`+branding.Stringify(next)+`}`)

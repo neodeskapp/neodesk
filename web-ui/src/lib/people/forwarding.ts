@@ -312,8 +312,8 @@ export function targetState(x: SyslogTarget): TargetState {
 		if (x.disabled_reason === 'gone') return 'off_gone';
 		return 'off';
 	}
-	if (x.failures > 0 || (x.last_failure_ms > 0 && x.last_failure_ms > x.last_success_ms)) return 'failing';
-	if (x.last_success_ms > 0) return 'delivering';
+	if (x.failures > 0 || (x.last_failure_at > 0 && x.last_failure_at > x.last_success_at)) return 'failing';
+	if (x.last_success_at > 0) return 'delivering';
 	return 'waiting';
 }
 
@@ -331,8 +331,8 @@ export const STATE_TONE: Readonly<
 /** When the state began, for "failing since" and "last delivered" (ms, 0 for none) */
 export function stateSince(x: SyslogTarget): number {
 	const s = targetState(x);
-	if (s === 'failing') return x.failing_since_ms || x.last_failure_ms;
-	if (s === 'delivering') return x.last_success_ms;
+	if (s === 'failing') return x.failing_since || x.last_failure_at;
+	if (s === 'delivering') return x.last_success_at;
 	return 0;
 }
 

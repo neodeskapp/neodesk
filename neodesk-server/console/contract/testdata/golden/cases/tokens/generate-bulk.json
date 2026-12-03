@@ -109,11 +109,11 @@
    "volatile": [
     {
      "path": "data.tokens[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.tokens[*].expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.tokens[*].token",
@@ -188,11 +188,11 @@
    "volatile": [
     {
      "path": "data.tokens[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.tokens[*].expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.tokens[*].token",
@@ -267,11 +267,11 @@
    "volatile": [
     {
      "path": "data.tokens[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.tokens[*].expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.tokens[*].token",
@@ -346,11 +346,11 @@
    "volatile": [
     {
      "path": "data.tokens[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.tokens[*].expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.tokens[*].token",

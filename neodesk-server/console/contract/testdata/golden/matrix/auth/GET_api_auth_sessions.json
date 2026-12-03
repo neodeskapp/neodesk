@@ -72,11 +72,11 @@
    "volatile": [
     {
      "path": "data.sessions[*].createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].expiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].id",
@@ -84,7 +84,7 @@
     },
     {
      "path": "data.sessions[*].lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -101,14 +101,14 @@
        {
         "active": true,
         "clientFingerprint": null,
-        "createdAt": 0,
+        "createdAt": "<volatile>",
         "current": true,
         "endReason": null,
         "endedAt": null,
-        "expiresAt": 0,
+        "expiresAt": "<volatile>",
         "id": "<volatile>",
         "ipAddress": "<client-ip>",
-        "lastActivityAt": 0,
+        "lastActivityAt": "<volatile>",
         "userAgent": "bd-contract/1",
         "username": "e2e_guest_issuer"
        }
@@ -149,11 +149,11 @@
    "volatile": [
     {
      "path": "data.sessions[*].createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].expiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].id",
@@ -161,7 +161,7 @@
     },
     {
      "path": "data.sessions[*].lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -178,14 +178,14 @@
        {
         "active": true,
         "clientFingerprint": null,
-        "createdAt": 0,
+        "createdAt": "<volatile>",
         "current": true,
         "endReason": null,
         "endedAt": null,
-        "expiresAt": 0,
+        "expiresAt": "<volatile>",
         "id": "<volatile>",
         "ipAddress": "<client-ip>",
-        "lastActivityAt": 0,
+        "lastActivityAt": "<volatile>",
         "userAgent": "bd-contract/1",
         "username": "e2e_viewer"
        }
@@ -226,11 +226,11 @@
    "volatile": [
     {
      "path": "data.sessions[*].createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].expiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].id",
@@ -238,7 +238,7 @@
     },
     {
      "path": "data.sessions[*].lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -255,14 +255,14 @@
        {
         "active": true,
         "clientFingerprint": null,
-        "createdAt": 0,
+        "createdAt": "<volatile>",
         "current": true,
         "endReason": null,
         "endedAt": null,
-        "expiresAt": 0,
+        "expiresAt": "<volatile>",
         "id": "<volatile>",
         "ipAddress": "<client-ip>",
-        "lastActivityAt": 0,
+        "lastActivityAt": "<volatile>",
         "userAgent": "bd-contract/1",
         "username": "e2e_operator"
        }
@@ -303,11 +303,11 @@
    "volatile": [
     {
      "path": "data.sessions[*].createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].expiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].id",
@@ -315,7 +315,7 @@
     },
     {
      "path": "data.sessions[*].lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -332,14 +332,14 @@
        {
         "active": true,
         "clientFingerprint": null,
-        "createdAt": 0,
+        "createdAt": "<volatile>",
         "current": true,
         "endReason": null,
         "endedAt": null,
-        "expiresAt": 0,
+        "expiresAt": "<volatile>",
         "id": "<volatile>",
         "ipAddress": "<client-ip>",
-        "lastActivityAt": 0,
+        "lastActivityAt": "<volatile>",
         "userAgent": "bd-contract/1",
         "username": "e2e_global_admin"
        }
@@ -380,11 +380,11 @@
    "volatile": [
     {
      "path": "data.sessions[*].createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].expiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].id",
@@ -392,7 +392,7 @@
     },
     {
      "path": "data.sessions[*].lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -409,14 +409,14 @@
        {
         "active": true,
         "clientFingerprint": null,
-        "createdAt": 0,
+        "createdAt": "<volatile>",
         "current": true,
         "endReason": null,
         "endedAt": null,
-        "expiresAt": 0,
+        "expiresAt": "<volatile>",
         "id": "<volatile>",
         "ipAddress": "<client-ip>",
-        "lastActivityAt": 0,
+        "lastActivityAt": "<volatile>",
         "userAgent": "bd-contract/1",
         "username": "e2e_server_admin"
        }
@@ -457,11 +457,11 @@
    "volatile": [
     {
      "path": "data.sessions[*].createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].expiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].id",
@@ -469,7 +469,7 @@
     },
     {
      "path": "data.sessions[*].lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -486,14 +486,14 @@
        {
         "active": true,
         "clientFingerprint": null,
-        "createdAt": 0,
+        "createdAt": "<volatile>",
         "current": true,
         "endReason": null,
         "endedAt": null,
-        "expiresAt": 0,
+        "expiresAt": "<volatile>",
         "id": "<volatile>",
         "ipAddress": "<client-ip>",
-        "lastActivityAt": 0,
+        "lastActivityAt": "<volatile>",
         "userAgent": "bd-contract/1",
         "username": "e2e_super_admin"
        }
@@ -534,11 +534,11 @@
    "volatile": [
     {
      "path": "data.sessions[*].createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].expiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].id",
@@ -546,7 +546,7 @@
     },
     {
      "path": "data.sessions[*].lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -563,14 +563,14 @@
        {
         "active": true,
         "clientFingerprint": null,
-        "createdAt": 0,
+        "createdAt": "<volatile>",
         "current": true,
         "endReason": null,
         "endedAt": null,
-        "expiresAt": 0,
+        "expiresAt": "<volatile>",
         "id": "<volatile>",
         "ipAddress": "<client-ip>",
-        "lastActivityAt": 0,
+        "lastActivityAt": "<volatile>",
         "userAgent": "bd-contract/1",
         "username": "e2e_admin"
        }

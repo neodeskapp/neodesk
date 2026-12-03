@@ -32,11 +32,11 @@ const RULES = [
 		enabled: true,
 		condition_type: 'disk_usage',
 		severity: 'critical',
-		paused_until_ms: Date.UTC(2026, 11, 24, 9, 0),
+		pause_ends_at: '2026-12-24T09:00:00.000Z',
 		paused_by: 'linus',
 		muted_devices: 2
 	},
-	{ id: 3, name: 'Old rule', enabled: false, updated_at: '2026-01-01 08:00:00' }
+	{ id: 3, name: 'Old rule', enabled: false, updated_at: '2026-01-01T08:00:00.000Z' }
 ];
 
 beforeEach(() => {
@@ -63,7 +63,7 @@ beforeEach(() => {
 										id: 'sz_1',
 										rule_id: 2,
 										device_id: '777',
-										until_ms: Date.UTC(2026, 11, 1),
+										ends_at: '2026-12-01T00:00:00.000Z',
 										created_by: 'linus',
 										rule_name: 'Disk full'
 									}
@@ -144,7 +144,7 @@ describe('pausing rules on the Automation page', () => {
 		const [w] = writes();
 		expect(w!.method).toBe('POST');
 		expect(w!.path).toBe('/api/automation/rules/1/pause');
-		const until = (w!.body as { until_ms: number }).until_ms;
+		const until = Date.parse((w!.body as { ends_at: string }).ends_at);
 		expect(until).toBeGreaterThanOrEqual(before + 4 * 3600_000);
 		expect(until).toBeLessThan(before + 4 * 3600_000 + 60_000);
 	});

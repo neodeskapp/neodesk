@@ -2,23 +2,26 @@ package automation
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/maintenance"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
-// snoozeBody is what pause and mute take: the end as until_ms, or
+// snoozeBody is what pause and mute take: the end as ends_at (RFC 3339
+// with a zone), or
 // minutes from now.
 type snoozeBody struct {
-	UntilMS  *int64 `json:"until_ms"`
-	Minutes  *int   `json:"minutes"`
-	DeviceID string `json:"device_id"`
+	UntilMS  *httpx.MilliTime `json:"ends_at"`
+	Minutes  *int             `json:"minutes"`
+	DeviceID string           `json:"device_id"`
 }
 
 // until reads the end of a pause or mute: in the future, at most a year
@@ -27,7 +30,7 @@ func (b snoozeBody) until(now time.Time) (time.Time, bool) {
 	var end time.Time
 	switch {
 	case b.UntilMS != nil:
-		end = time.UnixMilli(*b.UntilMS)
+		end = time.UnixMilli(int64(*b.UntilMS))
 	case b.Minutes != nil:
 		end = now.Add(time.Duration(*b.Minutes) * time.Minute)
 	default:
@@ -74,14 +77,17 @@ func (h *handlers) pauseRule(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var b snoozeBody
-	_ = kit.Bind(r, &b)
+	if err := kit.Bind(r, &b); errors.Is(err, httpx.ErrTimeFormat) {
+		fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.time_format", kit.Vars("member", "ends_at", "example", httpx.TimeExample)))
+		return
+	}
 	now := h.now()
 	until, ok := b.until(now)
 	if !ok {
 		fail(w, r, http.StatusBadRequest, "Pick a time in the next 366 days")
 		return
 	}
-	sz := &maintenance.Snooze{RuleID: id, UntilMS: until.UnixMilli(), CreatedByID: kit.UserID(r), CreatedMS: now.UnixMilli()}
+	sz := &maintenance.Snooze{RuleID: id, UntilMS: httpx.MilliTime(until.UnixMilli()), CreatedByID: kit.UserID(r), CreatedMS: httpx.MilliTime(now.UnixMilli())}
 	if user := kit.User(r); user != nil {
 		sz.CreatedBy = user.Username
 	}
@@ -124,7 +130,10 @@ func (h *handlers) muteRule(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var b snoozeBody
-	_ = kit.Bind(r, &b)
+	if err := kit.Bind(r, &b); errors.Is(err, httpx.ErrTimeFormat) {
+		fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.time_format", kit.Vars("member", "ends_at", "example", httpx.TimeExample)))
+		return
+	}
 	device := strings.TrimSpace(b.DeviceID)
 	if device == "" || len(device) > 200 {
 		fail(w, r, http.StatusBadRequest, "device_id is required")
@@ -145,7 +154,7 @@ func (h *handlers) muteRule(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusBadRequest, "Pick a time in the next 366 days")
 		return
 	}
-	sz := &maintenance.Snooze{RuleID: id, DeviceID: device, UntilMS: until.UnixMilli(), CreatedByID: kit.UserID(r), CreatedMS: now.UnixMilli()}
+	sz := &maintenance.Snooze{RuleID: id, DeviceID: device, UntilMS: httpx.MilliTime(until.UnixMilli()), CreatedByID: kit.UserID(r), CreatedMS: httpx.MilliTime(now.UnixMilli())}
 	if user := kit.User(r); user != nil {
 		sz.CreatedBy = user.Username
 	}
@@ -201,7 +210,7 @@ func (h *handlers) invalidate() {
 	}
 }
 
-// withSnoozes adds to each rule that is paused paused_until_ms and
+// withSnoozes adds to each rule that is paused pause_ends_at and
 // paused_by, and to each rule muted for devices muted_devices (how many).
 func withSnoozes(ctx context.Context, db *store.DB, rules []record) ([]record, error) {
 	list, err := maintenance.ActiveSnoozes(ctx, db, time.Now())
@@ -227,8 +236,8 @@ func withSnoozes(ctx context.Context, db *store.DB, rules []record) ([]record, e
 		columns := append([]string(nil), rule.columns...)
 		values := append([]any(nil), rule.values...)
 		if isPaused {
-			columns = append(columns, "paused_until_ms", "paused_by")
-			values = append(values, jsonNumber(sz.UntilMS), jsonText(sz.CreatedBy))
+			columns = append(columns, "pause_ends_at", "paused_by")
+			values = append(values, jsonText(httpx.ISOTime(sz.UntilMS.Time())), jsonText(sz.CreatedBy))
 		}
 		if n > 0 {
 			columns = append(columns, "muted_devices")

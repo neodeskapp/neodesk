@@ -234,7 +234,7 @@ func init() {
 		},
 		contract.Case{Name: "enrollment-approve-unknown-nd", Method: "POST", Path: nd + "/api/enrollment/approve/contract-enroll-none", Body: map[string]any{}},
 		contract.Case{Name: "enrollment-reject", Method: "POST", Path: "/api/enrollment/reject/contract-enroll-x", Body: map[string]any{"ban": false}},
-		contract.Case{Name: "enrollment-history-after-reject", Path: "/api/enrollment/history", Query: url.Values{"status": {"rejected"}}, Volatile: []string{"data[*].decided_at"}},
+		contract.Case{Name: "enrollment-history-after-reject", Path: "/api/enrollment/history", Query: url.Values{"status": {"rejected"}}, Volatile: []string{"%data[*].decided_at"}},
 		contract.Case{Name: "enrollment-clear-rejection", Method: "POST", Path: "/api/enrollment/clear-rejection/contract-enroll-x", Body: map[string]any{}},
 		contract.Case{Name: "enrollment-clear-rejection-again", Method: "POST", Path: "/api/enrollment/clear-rejection/contract-enroll-x", Body: map[string]any{}},
 		contract.Case{Name: "enrollment-reject-ban-nd", Method: "POST", Path: nd + "/api/enrollment/reject/contract-enroll-y", Body: map[string]any{"ban": "yes"}},

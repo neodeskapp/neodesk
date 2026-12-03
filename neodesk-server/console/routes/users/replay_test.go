@@ -278,7 +278,8 @@ func (p *replayer) run() {
 				answer = withDisabledFlag(f.answer(step.Answer))
 			}
 		}
-		want, have := normalize(answer), normalize(got.Body)
+		// Node's times as the API writes them now (the formats standard)
+		want, have := normalize(storetest.APITimes(answer)), normalize(got.Body)
 		if got.Status != status || want != have {
 			body := ""
 			if step.Body != nil {

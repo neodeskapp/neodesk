@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -133,6 +134,8 @@ type engineFix struct {
 type engineRewrite struct {
 	bug     string
 	rewrite func(report string) string
+	// dialect limits the rewrite to one database ("sqlite", "postgres").
+	dialect string
 }
 
 // engineRewrites are the changes of every report, applied before
@@ -370,6 +373,12 @@ var _ = rewriteEngine("#392", func(report string) string {
 	return string(Stringify(parsed))
 })
 
+// rewriteEngineOn is rewriteEngine for the recordings of one database.
+func rewriteEngineOn(dialect, bug string, rewrite func(report string) string) bool {
+	engineRewrites = append(engineRewrites, engineRewrite{bug: bug, rewrite: rewrite, dialect: dialect})
+	return true
+}
+
 func rewriteEngine(bug string, rewrite func(report string) string) bool {
 	engineRewrites = append(engineRewrites, engineRewrite{bug: bug, rewrite: rewrite})
 	return true
@@ -377,8 +386,45 @@ func rewriteEngine(bug string, rewrite func(report string) string) bool {
 
 // badRange is the fix of a case whose from or to (name) is no time.
 func badRange(name string) engineFix {
-	return engineFix{err: name + " must be a date or a time"}
+	return engineFix{err: (&RangeError{Name: name}).Error()}
 }
+
+// The formats standard: every time in a report is RFC 3339 UTC with
+// milliseconds, on both databases, where Node gave SQLite's text as it was
+// stored. A date alone stays as it is.
+var _ = rewriteEngineOn("sqlite", "formats", func(report string) string {
+	parsed, err := goapi.Parse([]byte(report))
+	if err != nil {
+		return report
+	}
+	var walk func(v any) any
+	walk = func(v any) any {
+		switch x := v.(type) {
+		case *goapi.Object:
+			for _, k := range x.Keys() {
+				x.Set(k, walk(x.Get(k)))
+			}
+		case []any:
+			for i := range x {
+				x[i] = walk(x[i])
+			}
+		case string:
+			if len(x) > len(time.DateOnly) {
+				if t, ok := store.ParseTime(x); ok {
+					return httpx.ISOTime(t)
+				}
+			}
+		}
+		return v
+	}
+	return string(Stringify(walk(parsed)))
+})
+
+// The formats standard: a time in a request carries its zone. Text
+// without one is refused.
+var _ = fixEngine("formats", map[string]engineFix{
+	`* {"type":"activity","from":"2019-11-01 00:00:00"}`: badRange("from"),
+})
 
 // engineFixOf is the fix of a case on db, with the key it is listed under.
 func engineFixOf(db *store.DB, world, body string) (string, engineFix, bool) {
@@ -666,10 +712,14 @@ func sameCSV(node, got string) error {
 			if have == want {
 				continue
 			}
+			// The formats standard: SQLite's time text is the API's time
+			if at, ok := store.ParseTime(want); ok && len(want) > len(time.DateOnly) && have == httpx.ISOTime(at) {
+				continue
+			}
 			if m := jsDate.FindStringSubmatch(want); m != nil {
 				at, err := time.Parse("Mon Jan 02 2006 15:04:05 GMT-0700", m[1])
 				iso, isoErr := time.Parse(time.RFC3339Nano, have)
-				if err == nil && isoErr == nil && store.ISOTime(iso.Truncate(time.Second)) == store.ISOTime(at) {
+				if err == nil && isoErr == nil && httpx.ISOTime(iso.Truncate(time.Second)) == httpx.ISOTime(at) {
 					continue
 				}
 			}
@@ -760,7 +810,7 @@ func TestNodeReports(t *testing.T) {
 			}
 		}
 		for _, r := range engineRewrites {
-			if !used["rewrite "+r.bug] {
+			if (r.dialect == "" || r.dialect == db.Dialect().String()) && !used["rewrite "+r.bug] {
 				t.Errorf("the fix of %s changes no report", r.bug)
 			}
 		}
@@ -829,6 +879,9 @@ func replayRecording(t *testing.T, db *store.DB, file string, used map[string]bo
 			nodeReport := c.Report
 			if nodeReport != nil {
 				for _, r := range engineRewrites {
+					if r.dialect != "" && r.dialect != db.Dialect().String() {
+						continue
+					}
 					if rewritten := r.rewrite(*nodeReport); rewritten != *nodeReport {
 						used["rewrite "+r.bug] = true
 						nodeReport = &rewritten

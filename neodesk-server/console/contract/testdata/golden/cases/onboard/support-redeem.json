@@ -44,7 +44,7 @@
     },
     {
      "path": "receiver_offer.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "server.key",
@@ -52,7 +52,7 @@
     },
     {
      "path": "session.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.id",

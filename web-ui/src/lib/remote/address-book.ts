@@ -5,6 +5,7 @@
  * without its DOM code.
  */
 
+import { parseDate } from '#lib/i18n/format.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 import type { Tone } from '#lib/util/display.ts';
 import { DEVICE_ID } from './access.ts';
@@ -92,8 +93,7 @@ export function deviceStatus(d: BookDevice): { tone: Tone; label: string } {
 }
 
 function time(v: unknown): number {
-	const n = v ? new Date(v as string).getTime() : 0;
-	return Number.isFinite(n) ? n : 0;
+	return parseDate(v)?.getTime() ?? 0;
 }
 
 export function filterDevices(

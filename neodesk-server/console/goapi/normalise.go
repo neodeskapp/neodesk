@@ -107,8 +107,8 @@ func normalisePeer(peer any, now time.Time) *Object {
 		"signal_ready", p("signal_ready") != false && liveOnline,
 		"banned", banned,
 		"no_signal", !liveOnline && !banned && blocked == "" && !paused && seenRecently(lastOnline, now) && !agentConnected,
-		"created_at", text("created_at"),
-		"last_online", lastOnline,
+		"created_at", or(p("created_at"), nil),
+		"last_online", or(lastOnline, nil),
 		"ban_reason", text("ban_reason"),
 		"banned_at", or(p("banned_at"), nil),
 		"folder_id", or(p("folder_id"), nil),
@@ -252,7 +252,7 @@ func normaliseRemoteTarget(target any) *Object {
 	o.Set("soft_deleted", disabled)
 	o.Set("online", false)
 	o.Set("status", status)
-	o.Set("last_online", or(p("last_test_at"), ""))
+	o.Set("last_online", or(p("last_test_at"), nil))
 	o.Set("note", note)
 	return o
 }

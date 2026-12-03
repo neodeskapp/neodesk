@@ -327,3 +327,54 @@ func TestMessagesDoNotShowSecrets(t *testing.T) {
 		t.Errorf("diffs:\n got %q\nwant %q", diffs, wantDiffs)
 	}
 }
+
+// A time that is null in one recording and a time in the other keeps the
+// format of the times, and null: the replay checks both, where a bare mark
+// took any value.
+func TestNullableFormat(t *testing.T) {
+	first, _ := decodeJSON([]byte(`{"banned_at": "2026-12-02T14:03:05.123Z", "items": [{"at": null}, {"at": "2026-12-02T14:03:05.123Z"}], "n": null}`))
+	second, _ := decodeJSON([]byte(`{"banned_at": null, "items": [{"at": "2026-12-03T01:02:03.456Z"}], "n": 5}`))
+	iso := "9999-99-99A99:99:99.999A"
+	for _, want := range []VolatileMark{
+		{Path: "banned_at", Format: iso, Nullable: true},
+		{Path: "items[*].at", Format: iso, Nullable: true},
+		{Path: "n"},
+	} {
+		if got := deriveMark(want.Path, first, second); got != want {
+			t.Errorf("deriveMark(%s) = %+v, want %+v", want.Path, got, want)
+		}
+	}
+
+	mark := VolatileMark{Path: "banned_at", Format: iso, Nullable: true}
+	if data, _ := json.Marshal(mark); string(data) != `{"path":"banned_at","format":"9999-99-99A99:99:99.999A","nullable":true}` {
+		t.Errorf("a nullable mark as JSON: %s", data)
+	}
+	// The golden keeps "<volatile>" or null, as the first recording had it
+	for _, kept := range []string{`{"banned_at": "<volatile>"}`, `{"banned_at": null}`} {
+		want := newGoldenAnswer(jsonAnswer(200, kept), []VolatileMark{mark}, nil)
+		for _, body := range []string{`{"banned_at": null}`, `{"banned_at": "2031-01-02T03:04:05.678Z"}`} {
+			if diffs := CompareAnswers(want, jsonAnswer(200, body)); len(diffs) > 0 {
+				t.Errorf("golden %s, answer %s: %q", kept, body, diffStrings(diffs))
+			}
+		}
+		for _, body := range []string{`{"banned_at": "2026-12-02 14:03:05"}`, `{"banned_at": 1764684185000}`} {
+			if diffs := CompareAnswers(want, jsonAnswer(200, body)); len(diffs) == 0 {
+				t.Errorf("golden %s: %s fits a time that may be null", kept, body)
+			}
+		}
+	}
+}
+
+// A path set by hand with Instant is an API time that may be null, also
+// after Optional, whatever the recordings held.
+func TestInstantMarks(t *testing.T) {
+	got := withHandMarks(GoldenAnswer{}, []string{Instant + "seen", Optional + Instant + "users[*].last_login"}, nil).Volatile
+	// The marks set by hand come sorted, "?users..." before "seen"
+	want := []VolatileMark{
+		{Path: "users[*].last_login", Format: apiTimeClass, Nullable: true, Optional: true},
+		{Path: "seen", Format: apiTimeClass, Nullable: true},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("marks %+v, want %+v", got, want)
+	}
+}

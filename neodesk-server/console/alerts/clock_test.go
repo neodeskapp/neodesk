@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
@@ -43,10 +44,10 @@ func TestTheAlertTimeIsTheDatabasesClock(t *testing.T) {
 		rows.Close()
 		at, ok := stored.Instant()
 		if !ok || time.Since(at) > time.Minute || time.Since(at) < -time.Minute {
-			t.Fatalf("the alert is stored at %s, not at the database's time", stored.String())
+			t.Fatalf("the alert is stored at %s, not at the database's time", stored.Text())
 		}
-		if len(mailer.sent) != 1 || mailer.sent[0].alert.TriggeredAt.Str() != store.ISOTime(at) {
-			t.Fatalf("the mail says %v, the alert was stored at %s", mailer.sent, store.ISOTime(at))
+		if len(mailer.sent) != 1 || mailer.sent[0].alert.TriggeredAt.Str() != httpx.ISOTime(at) {
+			t.Fatalf("the mail says %v, the alert was stored at %s", mailer.sent, httpx.ISOTime(at))
 		}
 	})
 

@@ -3,6 +3,8 @@ package db
 import (
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 func TestClientSessionLifecycleSQLite(t *testing.T) {
@@ -20,7 +22,7 @@ func TestClientSessionLifecycleSQLite(t *testing.T) {
 		UserID:     user.ID,
 		ClientID:   "device1",
 		ClientUUID: "uuid1",
-		ExpiresAt:  expires,
+		ExpiresAt:  httpx.StoredTime(expires),
 		IPAddress:  "127.0.0.1",
 	}
 	if err := database.CreateClientSession(sess); err != nil {
@@ -69,7 +71,7 @@ func TestGetActiveClientSessionByClient(t *testing.T) {
 		UserID:     user.ID,
 		ClientID:   "dev-a",
 		ClientUUID: "uuid-a",
-		ExpiresAt:  expires,
+		ExpiresAt:  httpx.StoredTime(expires),
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +118,7 @@ func TestBindPeerOwnerAndApplyActiveSessionOwner(t *testing.T) {
 		UserID:     user.ID,
 		ClientID:   "P-OWN",
 		ClientUUID: "u-own",
-		ExpiresAt:  expires,
+		ExpiresAt:  httpx.StoredTime(expires),
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -144,7 +146,7 @@ func TestEnsureClientSessionsSchemaAfterDrop(t *testing.T) {
 	err := database.CreateClientSession(&ClientSession{
 		TokenHash: "hash-missing-table",
 		UserID:    user.ID,
-		ExpiresAt: expires,
+		ExpiresAt: httpx.StoredTime(expires),
 	})
 	if err == nil {
 		t.Fatal("expected CreateClientSession to fail without table")
@@ -156,7 +158,7 @@ func TestEnsureClientSessionsSchemaAfterDrop(t *testing.T) {
 	if err := database.CreateClientSession(&ClientSession{
 		TokenHash: "hash-after-ensure",
 		UserID:    user.ID,
-		ExpiresAt: expires,
+		ExpiresAt: httpx.StoredTime(expires),
 	}); err != nil {
 		t.Fatalf("CreateClientSession after ensure: %v", err)
 	}

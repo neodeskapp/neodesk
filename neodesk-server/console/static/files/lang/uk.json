@@ -11768,6 +11768,7 @@
     "invalid_value_for": "Недійсне значення для {field}",
     "jwt_decode_failed": "Не вдалося декодувати JWT: {error}",
     "unsupported_shell": "Непідтримувана оболонка. Дозволено: {shells}",
-    "input_too_large": "Вхідні дані завеликі (макс. {size})"
+    "input_too_large": "Вхідні дані завеликі (макс. {size})",
+    "time_format": "{member} має бути часом у форматі RFC 3339 із часовим поясом, наприклад {example}"
   }
 }

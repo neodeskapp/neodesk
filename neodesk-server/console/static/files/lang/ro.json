@@ -11675,6 +11675,7 @@
     "invalid_value_for": "Valoare nevalidă pentru {field}",
     "jwt_decode_failed": "JWT nu a putut fi decodat: {error}",
     "unsupported_shell": "Shell neacceptat. Permise: {shells}",
-    "input_too_large": "Datele introduse sunt prea mari (max. {size})"
+    "input_too_large": "Datele introduse sunt prea mari (max. {size})",
+    "time_format": "{member} trebuie să fie o oră în RFC 3339 cu fus orar, de exemplu {example}"
   }
 }

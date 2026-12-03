@@ -136,6 +136,9 @@ func (q *query) rows(ctx context.Context, db *store.DB, doing string) ([]record,
 		values := make([]any, len(columns))
 		for i := range values {
 			values[i] = new(jsbind.Cell)
+			if store.IsTimeColumnOf(columns[i], types[i].DatabaseTypeName()) {
+				values[i] = new(store.Time)
+			}
 			if !db.IsPostgres() {
 				continue
 			}

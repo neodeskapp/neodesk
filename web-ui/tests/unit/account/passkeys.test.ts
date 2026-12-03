@@ -39,7 +39,7 @@ const laptop = {
 	rp_id: 'console.example.com',
 	passwordless: true,
 	synced: true,
-	created_at: 1764400000000
+	created_at: '2025-11-29T07:06:40.000Z'
 };
 
 beforeEach(() => {

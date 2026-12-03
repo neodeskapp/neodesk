@@ -41,12 +41,12 @@ func (s *Server) markPeerPaused(id, ip string) {
 // peerPaused reports whether the computer's last word was a paused
 // heartbeat within pausedWindow.
 func peerPaused(p *db.Peer) bool {
-	return p.Status == peerStatusPaused && !p.LastOnline.IsZero() && time.Since(p.LastOnline) <= pausedWindow
+	return p.Status == peerStatusPaused && !p.LastOnline.IsZero() && time.Since(p.LastOnline.Time) <= pausedWindow
 }
 
 // heartbeatSaysOnline reports whether the computer's last heartbeat makes
 // it online without a live signal entry: one within the registration
 // timeout that was not a paused one.
 func heartbeatSaysOnline(p *db.Peer) bool {
-	return p.Status != peerStatusPaused && !p.LastOnline.IsZero() && time.Since(p.LastOnline) <= config.RegTimeout
+	return p.Status != peerStatusPaused && !p.LastOnline.IsZero() && time.Since(p.LastOnline.Time) <= config.RegTimeout
 }

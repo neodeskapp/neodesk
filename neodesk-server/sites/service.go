@@ -127,8 +127,8 @@ func loadSnapshot(database db.Database) (*snapshot, error) {
 		failed: make(map[[3]string]bool),
 	}
 	sort.SliceStable(sites, func(i, j int) bool {
-		if !sites[i].CreatedAt.Equal(sites[j].CreatedAt) {
-			return sites[i].CreatedAt.Before(sites[j].CreatedAt)
+		if !sites[i].CreatedAt.Equal(sites[j].CreatedAt.Time) {
+			return sites[i].CreatedAt.Before(sites[j].CreatedAt.Time)
 		}
 		return sites[i].ID < sites[j].ID
 	})

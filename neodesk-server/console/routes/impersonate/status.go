@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/impersonation"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
@@ -20,9 +21,9 @@ type statusData struct {
 	Username      string `json:"username,omitempty"`
 	AdminUsername string `json:"admin_username,omitempty"`
 	Reason        string `json:"reason,omitempty"`
-	// StartedAt and ExpiresAt are in milliseconds.
-	StartedAt int64 `json:"started_at,omitempty"`
-	ExpiresAt int64 `json:"expires_at,omitempty"`
+	// StartedAt and ExpiresAt are null when no one is viewed.
+	StartedAt httpx.Time `json:"started_at"`
+	ExpiresAt httpx.Time `json:"expires_at"`
 	// CanExtend says the one extension is still there.
 	CanExtend bool `json:"can_extend"`
 }
@@ -32,7 +33,7 @@ func statusOf(imp *session.Impersonation, username string) statusData {
 		return statusData{}
 	}
 	return statusData{Active: true, Username: username, AdminUsername: imp.AdminUsername, Reason: imp.Reason,
-		StartedAt: imp.StartedAt, ExpiresAt: imp.ExpiresAt, CanExtend: !imp.Extended}
+		StartedAt: httpx.UnixMilliTime(imp.StartedAt), ExpiresAt: httpx.UnixMilliTime(imp.ExpiresAt), CanExtend: !imp.Extended}
 }
 
 type statusAnswer struct {

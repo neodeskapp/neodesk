@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // TerminalSession represents an active terminal session relaying between
@@ -113,7 +114,7 @@ func (g *Gateway) StartTerminalSession(ctx context.Context, browserConn *websock
 	msg := &Message{
 		Type:      "terminal_start",
 		ID:        sessionID,
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   data,
 	}
 
@@ -155,7 +156,7 @@ func (g *Gateway) RelayTerminalInput(ctx context.Context, sessionID, data string
 	payloadData, _ := json.Marshal(payload)
 	msg := &Message{
 		Type:      "terminal_input",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   payloadData,
 	}
 
@@ -178,7 +179,7 @@ func (g *Gateway) RelayTerminalResize(ctx context.Context, sessionID string, col
 	payloadData, _ := json.Marshal(payload)
 	msg := &Message{
 		Type:      "terminal_resize",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   payloadData,
 	}
 
@@ -230,7 +231,7 @@ func (g *Gateway) EndTerminalSession(ctx context.Context, sessionID, reason stri
 	data, _ := json.Marshal(endPayload)
 	msg := &Message{
 		Type:      "terminal_end",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   data,
 	}
 	ts.deviceConn.WriteMessage(ctx, msg)

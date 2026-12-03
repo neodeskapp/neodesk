@@ -2,13 +2,15 @@ package console
 
 import (
 	"fmt"
-	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"net/http"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/accessibility"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
@@ -44,13 +46,12 @@ type bootstrapAnswer struct {
 // bootstrapImpersonation is what the web app knows of an impersonation.
 // The admin's session stays on the server.
 type bootstrapImpersonation struct {
-	AdminUsername string `json:"adminUsername"`
-	Reason        string `json:"reason"`
-	// StartedAt and ExpiresAt are in milliseconds.
-	StartedAt int64 `json:"startedAt"`
-	ExpiresAt int64 `json:"expiresAt"`
-	CanExtend bool  `json:"canExtend"`
-	ServerNow int64 `json:"serverNow"`
+	AdminUsername string     `json:"adminUsername"`
+	Reason        string     `json:"reason"`
+	StartedAt     httpx.Time `json:"startedAt"`
+	ExpiresAt     httpx.Time `json:"expiresAt"`
+	CanExtend     bool       `json:"canExtend"`
+	ServerNow     httpx.Time `json:"serverNow"`
 	// AdminDisplayName is the admin's display name: first and last name,
 	// else the username.
 	AdminDisplayName string `json:"adminDisplayName"`
@@ -148,7 +149,7 @@ func (h *handlers) bootstrap(w http.ResponseWriter, r *http.Request) {
 	if imp := kit.Impersonation(r); imp != nil {
 		answer.Impersonation = &bootstrapImpersonation{AdminUsername: imp.AdminUsername, Reason: imp.Reason,
 			AdminDisplayName: people.NameOf(ctx, h.d.Store, imp.AdminID, imp.AdminUsername),
-			StartedAt:        imp.StartedAt, ExpiresAt: imp.ExpiresAt, CanExtend: !imp.Extended, ServerNow: time.Now().UnixMilli()}
+			StartedAt:        httpx.UnixMilliTime(imp.StartedAt), ExpiresAt: httpx.UnixMilliTime(imp.ExpiresAt), CanExtend: !imp.Extended, ServerNow: httpx.TimeOf(time.Now())}
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	kit.JSON(w, r, http.StatusOK, answer)

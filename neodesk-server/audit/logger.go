@@ -13,6 +13,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // Action represents the type of auditable operation.
@@ -89,7 +91,7 @@ const (
 
 // Event represents a single audit log entry.
 type Event struct {
-	Timestamp time.Time         `json:"timestamp"`
+	Timestamp httpx.Time        `json:"timestamp"`
 	Action    Action            `json:"action"`
 	Actor     string            `json:"actor"` // "api", "admin", "system", IP address, etc.
 	Target    string            `json:"target,omitempty"`
@@ -152,7 +154,7 @@ func NewLogger(filePath string) *Logger {
 // Log records an audit event.
 func (l *Logger) Log(action Action, actor, target string, details map[string]string) {
 	event := Event{
-		Timestamp: time.Now(),
+		Timestamp: httpx.TimeOf(time.Now()),
 		Action:    action,
 		Actor:     actor,
 		Target:    target,

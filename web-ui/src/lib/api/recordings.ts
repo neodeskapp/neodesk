@@ -11,7 +11,7 @@
  */
 
 import * as v from 'valibot';
-import { api, Ok, wrapped } from './client.ts';
+import { api, Ok, TimeMs, TimeMsOr0, wrapped } from './client.ts';
 import { Bool, Str } from './lists.ts';
 
 const Num = v.optional(
@@ -58,9 +58,9 @@ export const Recording = v.looseObject({
 	username: Str,
 	mode: Str,
 	state: Str,
-	started_ms: Num,
-	ended_ms: MaybeNum,
-	last_ms: Num,
+	started_at: TimeMsOr0,
+	ended_at: TimeMs,
+	last_data_at: TimeMsOr0,
 	duration_ms: Num,
 	size: Num,
 	stored: Num,
@@ -69,7 +69,7 @@ export const Recording = v.looseObject({
 	end_reason: Str,
 	/** Under a legal hold: kept past its retention, and nobody can delete it */
 	held: Bool,
-	hold_ms: MaybeNum,
+	held_at: TimeMs,
 	hold_reason: Str,
 	hold_by: Str
 });
@@ -98,7 +98,7 @@ export const RuleRow = v.looseObject({
 	/** on, off, or '' for the wider rule's */
 	watermark: Str,
 	retention_days: MaybeNum,
-	updated_ms: Num,
+	updated_at: TimeMsOr0,
 	updated_by: Str
 });
 export type RuleRow = v.InferOutput<typeof RuleRow>;

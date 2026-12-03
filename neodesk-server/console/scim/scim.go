@@ -24,6 +24,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -168,21 +169,21 @@ type UserJSON struct {
 
 // GroupJSON is a group resource.
 type GroupJSON struct {
-	Schemas     []string  `json:"schemas"`
-	ID          string    `json:"id"`
-	ExternalID  string    `json:"externalId,omitempty"`
-	DisplayName string    `json:"displayName"`
+	Schemas     []string `json:"schemas"`
+	ID          string   `json:"id"`
+	ExternalID  string   `json:"externalId,omitempty"`
+	DisplayName string   `json:"displayName"`
 	// Members is nil for excludedAttributes=members, else a list, empty
 	// for none.
 	Members *[]refJSON `json:"members,omitempty"`
-	Meta        meta      `json:"meta"`
+	Meta    meta       `json:"meta"`
 }
 
 func stamp(t time.Time) string {
 	if t.IsZero() {
 		return ""
 	}
-	return t.UTC().Format(time.RFC3339)
+	return httpx.ISOTime(t)
 }
 
 // JSON is the user as a resource; base is the address of /scim/v2.

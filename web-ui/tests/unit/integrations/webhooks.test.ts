@@ -46,12 +46,12 @@ function target(over: Partial<Target> = {}): Target {
 		disabled_reason: '',
 		notice: '',
 		failures: 0,
-		failing_since_ms: 0,
-		last_success_ms: 0,
-		last_failure_ms: 0,
+		failing_since: null,
+		last_success_at: null,
+		last_failure_at: null,
 		created_by: 'admin',
-		created_ms: 0,
-		updated_ms: 0,
+		created_at: null,
+		updated_at: null,
 		...over
 	} as Target;
 }

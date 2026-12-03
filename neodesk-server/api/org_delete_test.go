@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -12,7 +13,7 @@ import (
 // doesn't exist says so instead of answering 204 (BUGS L396).
 func TestDeletingAnUnknownOrganizationIs404(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
-	if err := database.CreateOrganization(&db.Organization{ID: "org-d", Name: "Doomed", Slug: "doomed", CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrganization(&db.Organization{ID: "org-d", Name: "Doomed", Slug: "doomed", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
 	if status, answer := asConsole(t, srv, http.MethodDelete, "/api/org/no-such-org", ""); status != http.StatusNotFound {

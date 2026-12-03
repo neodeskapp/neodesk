@@ -54,7 +54,7 @@ func TestHoldKeepsTheRecording(t *testing.T) {
 		if was {
 			t.Fatal("the first hold says the recording was held")
 		}
-		if !now.Held || now.HoldMS == nil || *now.HoldMS != c.now().UnixMilli() ||
+		if !now.Held || now.HoldMS == nil || int64(*now.HoldMS) != c.now().UnixMilli() ||
 			now.HoldReason != "Case 2026-17, keep for court" || now.HoldBy != "anna" || now.HoldByID == nil || *now.HoldByID != 7 {
 			t.Fatalf("held: %+v", now)
 		}

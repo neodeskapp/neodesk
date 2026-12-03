@@ -24,7 +24,7 @@ func init() {
 	overview := []string{"~score", "~stats.failed_logins", "~stats.config_changes", "checks[2].pass"}
 	// What an event says, beside its keys; only some events have a target
 	// and details (the start of the server has neither)
-	said := []string{"events[*].timestamp", "~events[*].actor", contract.Optional + "events[*].target", contract.Optional + "events[*].details"}
+	said := []string{"%events[*].timestamp", "~events[*].actor", contract.Optional + "events[*].target", contract.Optional + "events[*].details"}
 	free := append([]string{"~events[*].action"}, said...)
 	all := append([]string{"events[#]", "~total", "~count"}, free...)
 	limited := append([]string{"~total"}, free...)

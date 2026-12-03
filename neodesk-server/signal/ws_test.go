@@ -217,7 +217,7 @@ func TestWSSignalRustDeskKeepAlive(t *testing.T) {
 	if !ok {
 		t.Fatal("expected WSKEEP1 to remain registered after keepalive")
 	}
-	if !afterKeepAlive.LastHeartbeat.After(beforeKeepAlive.LastHeartbeat) {
+	if !afterKeepAlive.LastHeartbeat.After(beforeKeepAlive.LastHeartbeat.Time) {
 		t.Fatalf("expected WS keepalive echo to refresh heartbeat, before=%v after=%v", beforeKeepAlive.LastHeartbeat, afterKeepAlive.LastHeartbeat)
 	}
 }

@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -15,6 +16,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // The states of a quick support session.
@@ -112,6 +114,23 @@ type Session struct {
 	EndedAt    string `json:"ended_at"`
 }
 
+// MarshalJSON writes the session with its times as API times, null when
+// unset. The fields stay text: what was stored before reads back as it
+// is.
+func (s Session) MarshalJSON() ([]byte, error) {
+	type plain Session
+	return json.Marshal(struct {
+		plain
+		CreatedAt  httpx.Time `json:"created_at"`
+		ExpiresAt  httpx.Time `json:"expires_at"`
+		RedeemedAt httpx.Time `json:"redeemed_at"`
+		ConsentAt  httpx.Time `json:"consent_at"`
+		LastSeenAt httpx.Time `json:"last_seen_at"`
+		EndedAt    httpx.Time `json:"ended_at"`
+	}{plain(s), httpx.StoredTime(s.CreatedAt), httpx.StoredTime(s.ExpiresAt), httpx.StoredTime(s.RedeemedAt),
+		httpx.StoredTime(s.ConsentAt), httpx.StoredTime(s.LastSeenAt), httpx.StoredTime(s.EndedAt)})
+}
+
 // Open reports whether the session has not ended.
 func (s Session) Open() bool {
 	switch s.Status {
@@ -148,7 +167,7 @@ func NewSessions(api *goapi.Client, now func() time.Time) *Sessions {
 	return &Sessions{api: api, now: now, byID: map[string]*Session{}, byToken: map[string]string{}, passwords: map[string]string{}}
 }
 
-func stamp(t time.Time) string { return t.UTC().Format(time.RFC3339) }
+func stamp(t time.Time) string { return httpx.ISOTime(t) }
 
 func parseStamp(s string) (time.Time, bool) {
 	t, err := time.Parse(time.RFC3339, s)

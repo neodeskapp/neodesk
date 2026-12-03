@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 const pgSharedAddressBookColumns = `guid, name, note, owner_id, data, rev, self_join, created_at, updated_at`
@@ -18,8 +19,8 @@ func scanPgSharedAddressBook(row pgx.Row) (*SharedAddressBook, error) {
 	if err := row.Scan(&b.GUID, &b.Name, &b.Note, &b.OwnerID, &b.Data, &b.Rev, &b.SelfJoin, &b.CreatedAt, &b.UpdatedAt); err != nil {
 		return nil, err
 	}
-	b.CreatedAt = b.CreatedAt.UTC()
-	b.UpdatedAt = b.UpdatedAt.UTC()
+	b.CreatedAt = httpx.TimeOf(b.CreatedAt.UTC())
+	b.UpdatedAt = httpx.TimeOf(b.UpdatedAt.UTC())
 	return b, nil
 }
 
@@ -75,7 +76,7 @@ func (pg *PostgresDB) CreateSharedAddressBook(b *SharedAddressBook) error {
 	if strings.TrimSpace(b.Data) == "" {
 		b.Data = "{}"
 	}
-	b.CreatedAt = orNow(b.CreatedAt).Truncate(time.Second)
+	b.CreatedAt = httpx.TimeOf(orNow(b.CreatedAt.Time).Truncate(time.Second))
 	b.UpdatedAt = b.CreatedAt
 	b.Rev = 0
 	ctx, cancel := pg.opCtx()

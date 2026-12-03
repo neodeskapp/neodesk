@@ -42,7 +42,7 @@ func init() {
 	some := contract.Roles("signed-out", "viewer", "operator", "global_admin", "admin")
 	// Accounts sign in in each group's turn, so who has a last_login
 	// depends on the groups before this one.
-	listMarks := []string{"~data.users[*].last_login"}
+	listMarks := []string{"%data.users[*].last_login"}
 
 	contract.Group("users",
 		// Reading

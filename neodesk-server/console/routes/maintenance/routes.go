@@ -27,6 +27,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/maintenance"
 )
@@ -71,8 +72,8 @@ type windowOut struct {
 	// or "over".
 	State string `json:"state"`
 	// RunStartMS and RunEndMS are the run that is on now, or the next.
-	RunStartMS int64 `json:"run_start_ms,omitempty"`
-	RunEndMS   int64 `json:"run_end_ms,omitempty"`
+	RunStartMS httpx.MilliTime `json:"run_starts_at"`
+	RunEndMS   httpx.MilliTime `json:"run_ends_at"`
 	// Devices is how many devices it holds now; -1 for the whole server.
 	Devices int `json:"devices"`
 	Held    int `json:"held"`
@@ -115,11 +116,11 @@ func (h *handlers) out(ctx context.Context, w *maintenance.Window, all bool, dev
 		o.Devices = -1
 	}
 	if r, ok := maintenance.RunningAt(w, zone, now); ok {
-		o.State, o.RunStartMS, o.RunEndMS = "running", r.Start.UnixMilli(), r.End.UnixMilli()
+		o.State, o.RunStartMS, o.RunEndMS = "running", httpx.MilliTime(r.Start.UnixMilli()), httpx.MilliTime(r.End.UnixMilli())
 	} else if r, ok := maintenance.HoldRun(w, zone, now); ok {
-		o.State, o.RunStartMS, o.RunEndMS = "grace", r.Start.UnixMilli(), r.End.UnixMilli()
+		o.State, o.RunStartMS, o.RunEndMS = "grace", httpx.MilliTime(r.Start.UnixMilli()), httpx.MilliTime(r.End.UnixMilli())
 	} else if r, ok := maintenance.NextRun(w, zone, now); ok {
-		o.State, o.RunStartMS, o.RunEndMS = "upcoming", r.Start.UnixMilli(), r.End.UnixMilli()
+		o.State, o.RunStartMS, o.RunEndMS = "upcoming", httpx.MilliTime(r.Start.UnixMilli()), httpx.MilliTime(r.End.UnixMilli())
 	}
 	return o
 }
@@ -238,13 +239,13 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 // body is what create and update take. Every field is optional on an
 // update; a create needs a name, a scope and a time.
 type body struct {
-	Name     *string  `json:"name"`
-	Note     *string  `json:"note"`
-	Scope    *string  `json:"scope"`
-	Devices  []string `json:"devices"`
-	Schedule *string  `json:"schedule"`
-	StartMS  *int64   `json:"start_ms"`
-	EndMS    *int64   `json:"end_ms"`
+	Name     *string          `json:"name"`
+	Note     *string          `json:"note"`
+	Scope    *string          `json:"scope"`
+	Devices  []string         `json:"devices"`
+	Schedule *string          `json:"schedule"`
+	StartMS  *httpx.MilliTime `json:"starts_at"`
+	EndMS    *httpx.MilliTime `json:"ends_at"`
 	// Minutes starts a window that runs once now, for that many minutes.
 	Minutes     *int     `json:"minutes"`
 	Days        []string `json:"days"`
@@ -263,6 +264,20 @@ func bind(w http.ResponseWriter, r *http.Request, b *body) bool {
 	err := kit.Bind(r, b)
 	if err == nil {
 		return true
+	}
+	if errors.Is(err, httpx.ErrTimeFormat) {
+		// The member whose text is no time: starts_at first
+		var given struct {
+			StartsAt *string `json:"starts_at"`
+		}
+		member := "ends_at"
+		if kit.Bind(r, &given) == nil && given.StartsAt != nil {
+			if _, bad := httpx.ParseTime(*given.StartsAt); bad != nil {
+				member = "starts_at"
+			}
+		}
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.time_format", kit.Vars("member", member, "example", httpx.TimeExample)), "time_format")
+		return false
 	}
 	var wrong *json.UnmarshalTypeError
 	if errors.As(err, &wrong) && wrong.Field != "" {
@@ -339,7 +354,7 @@ func (h *handlers) apply(win *maintenance.Window, b body, now time.Time, creatin
 		if *b.Minutes < 1 || *b.Minutes > maintenance.MaxDurationMin {
 			return bad("A window started now runs 1 minute to 7 days", "maintenance_schedule")
 		}
-		win.Schedule, win.StartMS, win.EndMS = maintenance.Once, now.UnixMilli(), now.Add(time.Duration(*b.Minutes)*time.Minute).UnixMilli()
+		win.Schedule, win.StartMS, win.EndMS = maintenance.Once, httpx.MilliTimeOf(now), httpx.MilliTimeOf(now.Add(time.Duration(*b.Minutes)*time.Minute))
 	}
 	if win.Schedule == "" {
 		win.Schedule = maintenance.Once
@@ -398,7 +413,7 @@ func (h *handlers) apply(win *maintenance.Window, b body, now time.Time, creatin
 		}
 		// A window that is over before it is saved would hold nothing and
 		// only announce an end; an end left as it was stays as it is
-		if win.EndMS != 0 && win.EndMS != endBefore && win.EndMS <= now.UnixMilli() {
+		if win.EndMS != 0 && win.EndMS != endBefore && int64(win.EndMS) <= now.UnixMilli() {
 			return bad("The end has to be in the future", "maintenance_schedule")
 		}
 	case maintenance.Weekly:
@@ -452,9 +467,9 @@ func describe(win *maintenance.Window) string {
 	text := "Window " + win.ID + ": " + win.Name + ", " + win.Schedule
 	switch win.Schedule {
 	case maintenance.Once:
-		text += " from " + time.UnixMilli(win.StartMS).UTC().Format(time.RFC3339)
+		text += " from " + time.UnixMilli(int64(win.StartMS)).UTC().Format(time.RFC3339)
 		if win.EndMS != 0 {
-			text += " to " + time.UnixMilli(win.EndMS).UTC().Format(time.RFC3339)
+			text += " to " + time.UnixMilli(int64(win.EndMS)).UTC().Format(time.RFC3339)
 		}
 	case maintenance.Weekly:
 		text += " " + strings.Join(win.Days, ",") + " " + win.StartTime + " for " + strconv.Itoa(win.DurationMin) + " min"
@@ -487,7 +502,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 		win.CreatedBy = user.Username
 	}
 	win.CreatedByID = kit.UserID(r)
-	win.CreatedMS, win.UpdatedMS = now.UnixMilli(), now.UnixMilli()
+	win.CreatedMS, win.UpdatedMS = httpx.MilliTime(now.UnixMilli()), httpx.MilliTime(now.UnixMilli())
 	if err := maintenance.InsertWindow(r.Context(), h.d.Store, win); err != nil {
 		h.serverError(w, r, "Maintenance window create", err)
 		return
@@ -525,7 +540,7 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 		h.refuse(w, r, err)
 		return
 	}
-	win.UpdatedMS = now.UnixMilli()
+	win.UpdatedMS = httpx.MilliTime(now.UnixMilli())
 	if err := maintenance.UpdateWindow(r.Context(), h.d.Store, win); err != nil {
 		h.serverError(w, r, "Maintenance window change", err)
 		return
@@ -582,14 +597,14 @@ func (h *handlers) end(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if win.Schedule == maintenance.Once {
-		win.EndMS = now.UnixMilli()
+		win.EndMS = httpx.MilliTime(now.UnixMilli())
 		if win.EndMS <= win.StartMS {
 			win.EndMS = win.StartMS + 1
 		}
 	} else {
 		win.CutFromMS, win.CutToMS = run.Start.UnixMilli(), now.UnixMilli()
 	}
-	win.UpdatedMS = now.UnixMilli()
+	win.UpdatedMS = httpx.MilliTime(now.UnixMilli())
 	if err := maintenance.UpdateWindow(r.Context(), h.d.Store, win); err != nil {
 		h.serverError(w, r, "Maintenance window end", err)
 		return
@@ -636,7 +651,7 @@ func (h *handlers) extend(w http.ResponseWriter, r *http.Request) {
 			kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.window_ends_when_fleet_task_done", nil), "maintenance_open")
 			return
 		}
-		win.EndMS = end.UnixMilli()
+		win.EndMS = httpx.MilliTime(end.UnixMilli())
 		if time.Duration(win.EndMS-win.StartMS)*time.Millisecond > maintenance.MaxOnce {
 			kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.window_last_at_most_31_days", nil), "maintenance_extend")
 			return
@@ -644,7 +659,7 @@ func (h *handlers) extend(w http.ResponseWriter, r *http.Request) {
 	} else {
 		win.CutFromMS, win.CutToMS = run.Start.UnixMilli(), end.UnixMilli()
 	}
-	win.UpdatedMS = now.UnixMilli()
+	win.UpdatedMS = httpx.MilliTime(now.UnixMilli())
 	if err := maintenance.UpdateWindow(r.Context(), h.d.Store, win); err != nil {
 		h.serverError(w, r, "Maintenance window extend", err)
 		return
@@ -660,7 +675,7 @@ type heldDevice struct {
 	WindowID   string `json:"window_id"`
 	WindowName string `json:"window_name"`
 	// UntilMS is the end of the run; the grace time follows.
-	UntilMS int64 `json:"until_ms"`
+	UntilMS httpx.MilliTime `json:"ends_at"`
 	// Grace says the run is over and the grace time runs.
 	Grace bool `json:"grace"`
 	// GraceMin is the window's grace time in minutes.
@@ -704,7 +719,7 @@ func (h *handlers) devices(w http.ResponseWriter, r *http.Request) {
 		if !holding {
 			continue
 		}
-		held := heldDevice{WindowID: win.ID, WindowName: win.Name, UntilMS: run.End.UnixMilli(), Grace: !now.Before(run.End), GraceMin: win.GraceMin}
+		held := heldDevice{WindowID: win.ID, WindowName: win.Name, UntilMS: httpx.MilliTime(run.End.UnixMilli()), Grace: !now.Before(run.End), GraceMin: win.GraceMin}
 		whole, devices, err := h.svc.Devices(ctx, win)
 		if err != nil {
 			continue

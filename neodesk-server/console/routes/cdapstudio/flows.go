@@ -15,7 +15,6 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 // maxFlowBytes is the longest flow JSON that is stored, in bytes: the
@@ -411,7 +410,7 @@ func (h *handlers) export(w http.ResponseWriter, r *http.Request) {
 		h.failed(w, r, "export flow", errors.New("the session has no user"), "Failed to export flow")
 		return
 	}
-	file := exported{name: string(f.Name), description: string(f.Description), flow: data, exportedAt: store.ISOTime(h.now()), exportedBy: user.Username}
+	file := exported{name: string(f.Name), description: string(f.Description), flow: data, exportedAt: httpx.ISOTime(h.now()), exportedBy: user.Username}
 	w.Header().Set("Content-Disposition", `attachment; filename="`+fileName(string(f.Name))+`.bdflow"`)
 	httpx.WriteBody(w, r, http.StatusOK, "application/json; charset=utf-8", []byte(file.text()))
 }

@@ -184,7 +184,7 @@
 			message: tf(
 				'recordings.release_message',
 				'The recording of {device} from {when} goes back to its retention and can be deleted again.',
-				{ device: r.device_name || r.device_id, when: new Date(r.started_ms).toLocaleString() }
+				{ device: r.device_name || r.device_id, when: new Date(r.started_at).toLocaleString() }
 			),
 			confirmLabel: tf('recordings.release', 'Lift hold')
 		});
@@ -208,7 +208,7 @@
 			message: tf(
 				'recordings.delete_message',
 				'The recording of {device} from {when} is deleted on the server. This cannot be undone.',
-				{ device: r.device_name || r.device_id, when: new Date(r.started_ms).toLocaleString() }
+				{ device: r.device_name || r.device_id, when: new Date(r.started_at).toLocaleString() }
 			),
 			confirmLabel: tf('recordings.delete', 'Delete'),
 			danger: true
@@ -253,7 +253,7 @@
 {#snippet personCell(r: Recording)}{r.username ||
 		(r.source === 'client' ? tf('recordings.person_app', 'NeoDesk Desktop') : '')}{/snippet}
 {#snippet startedCell(r: Recording)}<Time
-		value={new Date(r.started_ms).toISOString()}
+		value={new Date(r.started_at).toISOString()}
 		relative={false}
 	/>{/snippet}
 {#snippet lengthCell(r: Recording)}<span class="mono">{clock(r.duration_ms)}</span>{/snippet}
@@ -371,7 +371,7 @@
 		<Sheet
 			wide
 			title={tf('recordings.sheet_title', 'Recording of {device}', { device: name(r) })}
-			subtitle={new Date(r.started_ms).toLocaleString()}
+			subtitle={new Date(r.started_at).toLocaleString()}
 			onclose={() => (open = null)}
 		>
 			<div class="player">
@@ -403,7 +403,7 @@
 					{#if r.held}
 						<span
 							>{tf('recordings.held_since', 'Since {when}, by {name}', {
-								when: r.hold_ms ? new Date(r.hold_ms).toLocaleString() : '-',
+								when: r.held_at ? new Date(r.held_at).toLocaleString() : '-',
 								name: r.hold_by || '-'
 							})}</span
 						>

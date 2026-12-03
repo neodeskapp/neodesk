@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 )
 
 // The browsers of these tests, as their user agents say.
@@ -18,14 +19,14 @@ const (
 
 // signedInDevice is an entry of GET /api/users/me/sessions.
 type signedInDevice struct {
-	ID             string `json:"id"`
-	Current        bool   `json:"current"`
-	Browser        string `json:"browser"`
-	System         string `json:"system"`
-	IPAddress      string `json:"ipAddress"`
-	UserAgent      string `json:"userAgent"`
-	CreatedAt      int64  `json:"createdAt"`
-	LastActivityAt int64  `json:"lastActivityAt"`
+	ID             string    `json:"id"`
+	Current        bool      `json:"current"`
+	Browser        string    `json:"browser"`
+	System         string    `json:"system"`
+	IPAddress      string    `json:"ipAddress"`
+	UserAgent      string    `json:"userAgent"`
+	CreatedAt      time.Time `json:"createdAt"`
+	LastActivityAt time.Time `json:"lastActivityAt"`
 }
 
 type signedInDevices struct {
@@ -125,7 +126,7 @@ func TestSignedInDevicesListsTheAccountsOwnSessions(t *testing.T) {
 			if len(s.ID) != 32 || s.ID == laptop.sessionID() || s.ID == mac.sessionID() {
 				t.Errorf("id %q is not a handle of its own", s.ID)
 			}
-			if s.CreatedAt == 0 || s.LastActivityAt < s.CreatedAt {
+			if s.CreatedAt.IsZero() || s.LastActivityAt.Before(s.CreatedAt) {
 				t.Errorf("times: %+v", s)
 			}
 		}

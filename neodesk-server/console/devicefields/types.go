@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // Field types.
@@ -45,21 +47,21 @@ const (
 // Field is a field definition. OrgID is "" for a field of the whole
 // server.
 type Field struct {
-	ID         int64    `json:"id"`
-	OrgID      string   `json:"org_id"`
-	Key        string   `json:"key"`
-	Label      string   `json:"label"`
-	Type       string   `json:"type"`
-	Help       string   `json:"help"`
-	Default    any      `json:"default"`
-	Required   bool     `json:"required"`
-	Restricted bool     `json:"restricted"`
-	Personal   bool     `json:"personal"`
-	Multiple   bool     `json:"multiple"`
-	Choices    []Choice `json:"choices"`
-	Position   int64    `json:"position"`
-	CreatedMS  int64    `json:"created_ms"`
-	UpdatedMS  int64    `json:"updated_ms"`
+	ID         int64           `json:"id"`
+	OrgID      string          `json:"org_id"`
+	Key        string          `json:"key"`
+	Label      string          `json:"label"`
+	Type       string          `json:"type"`
+	Help       string          `json:"help"`
+	Default    any             `json:"default"`
+	Required   bool            `json:"required"`
+	Restricted bool            `json:"restricted"`
+	Personal   bool            `json:"personal"`
+	Multiple   bool            `json:"multiple"`
+	Choices    []Choice        `json:"choices"`
+	Position   int64           `json:"position"`
+	CreatedMS  httpx.MilliTime `json:"created_at"`
+	UpdatedMS  httpx.MilliTime `json:"updated_at"`
 
 	// stored is the default value in its stored form, "" for none.
 	stored     string

@@ -108,11 +108,11 @@
    "volatile": [
     {
      "path": "requests[*].created_at",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "requests[*].updated_at",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -121,14 +121,14 @@
      "requests": [
       {
        "accepted_by": "",
-       "created_at": 0,
+       "created_at": "<volatile>",
        "device_id": "900100017",
        "hostname": "demo-sales-laptop-01",
        "id": "2",
        "message": "VPN keeps dropping since the update",
        "resolved_by": "",
        "status": "pending",
-       "updated_at": 0
+       "updated_at": "<volatile>"
       }
      ],
      "success": true

@@ -3,9 +3,9 @@ package auth
 import (
 	"errors"
 	"net/http"
-	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passwordlinks"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securitymail"
@@ -45,7 +45,7 @@ func (h *handlers) passwordLinkLookup(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "Password link error:", err)
 		return
 	}
-	kit.OK(w, r, passwordLinkAnswer{Username: link.Username, Purpose: link.Purpose, ExpiresAt: link.ExpiresAt.Format(time.RFC3339)})
+	kit.OK(w, r, passwordLinkAnswer{Username: link.Username, Purpose: link.Purpose, ExpiresAt: httpx.ISOTime(link.ExpiresAt)})
 }
 
 // passwordLinkRedeem answers POST /api/auth/password-link/redeem {token,

@@ -7,7 +7,7 @@
  */
 
 import * as v from 'valibot';
-import { api, Ok, wrapped } from './client.ts';
+import { api, Ok, TimeMsOr0, wrapped } from './client.ts';
 import { Str } from './lists.ts';
 
 const enc = encodeURIComponent;
@@ -61,12 +61,12 @@ export const Target = v.looseObject({
 	/** Why the server switched the target off: "failures", "gone" or "" */
 	notice: Str,
 	failures: Num,
-	failing_since_ms: Num,
-	last_success_ms: Num,
-	last_failure_ms: Num,
+	failing_since: TimeMsOr0,
+	last_success_at: TimeMsOr0,
+	last_failure_at: TimeMsOr0,
 	created_by: Str,
-	created_ms: Num,
-	updated_ms: Num
+	created_at: TimeMsOr0,
+	updated_at: TimeMsOr0
 });
 export type Target = v.InferOutput<typeof Target>;
 
@@ -78,13 +78,13 @@ export const Delivery = v.looseObject({
 	/** pending, succeeded, failed or cancelled */
 	status: Str,
 	attempts: Num,
-	next_ms: Num,
+	next_attempt_at: TimeMsOr0,
 	last_status: Num,
 	last_error: Str,
 	response_excerpt: Str,
 	duration_ms: Num,
-	created_ms: Num,
-	updated_ms: Num
+	created_at: TimeMsOr0,
+	updated_at: TimeMsOr0
 });
 export type Delivery = v.InferOutput<typeof Delivery>;
 

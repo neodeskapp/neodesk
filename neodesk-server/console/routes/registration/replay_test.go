@@ -325,8 +325,9 @@ func compare(step recordedStep, want, have outcome) []string {
 			diffs = append(diffs, fmt.Sprintf("\n   node: %s\n     go: %s", normalize(want.Items), normalize(have.Items)))
 		}
 	default:
-		if have.Status != want.Status || normalize(have.Answer) != normalize(want.Answer) {
-			diffs = append(diffs, fmt.Sprintf("\n   node: %d %s\n     go: %d %s", want.Status, normalize(want.Answer), have.Status, normalize(have.Answer)))
+		wantAnswer := apiTimes(want.Answer)
+		if have.Status != want.Status || normalize(have.Answer) != normalize(wantAnswer) {
+			diffs = append(diffs, fmt.Sprintf("\n   node: %d %s\n     go: %d %s", want.Status, normalize(wantAnswer), have.Status, normalize(have.Answer)))
 		}
 		if !sameEvents(have.Events, want.Events) {
 			diffs = append(diffs, fmt.Sprintf("panel events\n   node: %q\n     go: %q", want.Events, have.Events))
@@ -620,12 +621,19 @@ func (p *replayer) events(n int) []string {
 	return out
 }
 
+// apiTimes is Node's answer or event with its times as the API writes
+// them now (the formats standard): SQLite's text and the Unix
+// milliseconds of help requests and panel events in RFC 3339 UTC.
+func apiTimes(node string) string {
+	return storetest.MillisTimes(storetest.APITimes(node), "created_at", "updated_at", "timestamp")
+}
+
 func sameEvents(got, want []string) bool {
 	if len(got) != len(want) {
 		return false
 	}
 	for i := range got {
-		if normalize(got[i]) != normalize(want[i]) {
+		if normalize(got[i]) != normalize(apiTimes(want[i])) {
 			return false
 		}
 	}

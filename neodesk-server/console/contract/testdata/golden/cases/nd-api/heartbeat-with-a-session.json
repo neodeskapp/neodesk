@@ -41,14 +41,14 @@
    "volatile": [
     {
      "path": "server_time",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
      "pending_connections": [],
-     "server_time": 0,
+     "server_time": "<volatile>",
      "success": true
     }
    }
@@ -87,14 +87,14 @@
    "volatile": [
     {
      "path": "server_time",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
      "pending_connections": [],
-     "server_time": 0,
+     "server_time": "<volatile>",
      "success": true
     }
    }

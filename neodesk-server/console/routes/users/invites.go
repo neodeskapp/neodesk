@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passwordlinks"
@@ -212,7 +213,7 @@ func (h *handlers) invites(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]pendingInvite, 0, len(pending))
 	for id, inv := range pending {
-		out = append(out, pendingInvite{UserID: id, ExpiresAt: inv.ExpiresAt.Format(time.RFC3339), Expired: inv.Expired})
+		out = append(out, pendingInvite{UserID: id, ExpiresAt: httpx.ISOTime(inv.ExpiresAt), Expired: inv.Expired})
 	}
 	slices.SortFunc(out, func(a, b pendingInvite) int { return cmp.Compare(a.UserID, b.UserID) })
 	answer(w, r, http.StatusOK, struct {

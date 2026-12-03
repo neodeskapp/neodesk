@@ -37,7 +37,7 @@ test('protocol messages round-trip with strings and buffers', () => {
   assert.equal(parsed.type, 'telemetry');
   assert.deepEqual(parsed.payload, { temperature: 21 });
   assert.equal(parsed.id, 'message-1');
-  assert.match(parsed.timestamp ?? '', /^\d{4}-\d{2}-\d{2}T/);
+  assert.match(parsed.timestamp ?? '', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
 
   const fromBuffer = parseMessage(Buffer.from(raw));
   assert.deepEqual(fromBuffer, parsed);

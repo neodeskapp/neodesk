@@ -35,7 +35,7 @@
 	}
 
 	function sub(m: Snooze): string {
-		const time = formatDate(m.until_ms);
+		const time = formatDate(m.ends_at);
 		return m.created_by
 			? t('maintenance.rule_mute_until_by', { time, name: m.created_by })
 			: t('maintenance.rule_mute_until', { time });

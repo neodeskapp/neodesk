@@ -11610,6 +11610,7 @@
     "invalid_value_for": "Virheellinen arvo kentälle {field}",
     "jwt_decode_failed": "JWT:n purkaminen epäonnistui: {error}",
     "unsupported_shell": "Komentotulkkia ei tueta. Sallitut: {shells}",
-    "input_too_large": "Syöte on liian suuri (enintään {size})"
+    "input_too_large": "Syöte on liian suuri (enintään {size})",
+    "time_format": "Kentän {member} on oltava aika RFC 3339 -muodossa aikavyöhykkeen kanssa, esimerkiksi {example}"
   }
 }

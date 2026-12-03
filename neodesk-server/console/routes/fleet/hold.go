@@ -8,6 +8,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapipath"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/maintenance"
 )
@@ -95,9 +96,9 @@ func (h *handlers) openWindow(r *http.Request, d *kit.Deps, created, body *goapi
 	}
 	win := &maintenance.Window{
 		Name: name, Scope: strings.Join(devices, "\n"), Schedule: maintenance.Once,
-		StartMS: start.UnixMilli(), GraceMin: maintenance.DefaultGraceMin, Days: []string{},
+		StartMS: httpx.MilliTime(start.UnixMilli()), GraceMin: maintenance.DefaultGraceMin, Days: []string{},
 		Source: maintenance.SourceFleetTask, FleetTaskID: id,
-		CreatedBy: creator, CreatedByID: kit.UserID(r), CreatedMS: now.UnixMilli(), UpdatedMS: now.UnixMilli(),
+		CreatedBy: creator, CreatedByID: kit.UserID(r), CreatedMS: httpx.MilliTime(now.UnixMilli()), UpdatedMS: httpx.MilliTime(now.UnixMilli()),
 	}
 	if g, ok := body.Get("hold_grace_min").(float64); ok && g >= 0 && g <= maintenance.MaxGraceMin {
 		win.GraceMin = int(g)

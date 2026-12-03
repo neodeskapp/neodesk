@@ -4,6 +4,7 @@
   "method": "PUT",
   "path": "/api/registrations/{registration}/approve",
   "body": {
+   "confirm_existing_device": true,
    "display_name": "  Contract kiosk  ",
    "folder_id": "{folder}",
    "group_guids": [
@@ -116,12 +117,12 @@
    "volatile": [
     {
      "path": "data.approved_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     "data.console_url",
     {
      "path": "data.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.server_key",
@@ -129,7 +130,7 @@
     },
     {
      "path": "data.updated_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -187,12 +188,12 @@
    "volatile": [
     {
      "path": "data.approved_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     "data.console_url",
     {
      "path": "data.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.server_key",
@@ -200,7 +201,7 @@
     },
     {
      "path": "data.updated_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -258,12 +259,12 @@
    "volatile": [
     {
      "path": "data.approved_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     "data.console_url",
     {
      "path": "data.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.server_key",
@@ -271,7 +272,7 @@
     },
     {
      "path": "data.updated_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {

@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -15,7 +16,7 @@ func at(min int) time.Time { return t0.Add(time.Duration(min) * time.Minute) }
 
 func pause(from, to int) Pause {
 	end := at(to)
-	return Pause{From: at(from), To: &end}
+	return Pause{From: httpx.TimeOf(at(from)), To: httpx.TimePtr(&end)}
 }
 
 // TestUnbilledSeconds: a stretch shorter than the threshold is billed,
@@ -40,8 +41,8 @@ func TestUnbilledSeconds(t *testing.T) {
 		{"past the threshold", pauses, at(0), at(120), at(120), past, 13 * 60},
 		{"off", pauses, at(0), at(120), at(120), Rules{IdleThresholdMinutes: 2}, 0},
 		{"clipped to the stretch", pauses, at(20), at(120), at(120), on, 5 * 60},
-		{"running pause", []Pause{{From: at(100)}}, at(0), at(120), at(120), on, 20 * 60},
-		{"running pause under threshold", []Pause{{From: at(119)}}, at(0), at(120), at(120), on, 0},
+		{"running pause", []Pause{{From: httpx.TimeOf(at(100))}}, at(0), at(120), at(120), on, 20 * 60},
+		{"running pause under threshold", []Pause{{From: httpx.TimeOf(at(119))}}, at(0), at(120), at(120), on, 0},
 	}
 	for _, c := range cases {
 		if got := unbilledSeconds(c.pauses, c.from, c.to, c.asOf, c.r); got != c.want {
@@ -125,7 +126,7 @@ func newRulesService(t *testing.T, database db.Database, pkgRules *db.BillingRul
 	_ = svc.EnsureContractPeriod(mustContract(t, database))
 	started := svc.nowUTC().Add(-2 * time.Hour)
 	if err := database.CreateBillingSession(&db.BillingSession{ID: "s1", ContractID: "c1", DeviceID: "DEV1", OperatorID: "OP1", RelayUUID: "r1",
-		Transport: "rustdesk", Status: StatusActive, BillingPhase: PhaseIncluded, StartedAt: started, Currency: "EUR"}); err != nil {
+		Transport: "rustdesk", Status: StatusActive, BillingPhase: PhaseIncluded, StartedAt: httpx.TimeOf(started), Currency: "EUR"}); err != nil {
 		t.Fatal(err)
 	}
 	c := mustContract(t, database)
@@ -264,7 +265,7 @@ func TestActivityEndsPause(t *testing.T) {
 		if len(pauses) != 1 || pauses[0].To == nil {
 			t.Fatalf("pauses %+v, want one closed", pauses)
 		}
-		if d := pauses[0].To.Sub(pauses[0].From); d < 299*time.Second || d > 310*time.Second {
+		if d := pauses[0].To.Sub(pauses[0].From.Time); d < 299*time.Second || d > 310*time.Second {
 			t.Errorf("pause of %v, want it to start at the idle report (300 s ago)", d)
 		}
 	})
@@ -294,7 +295,7 @@ func TestActivityKeepsToItsConnection(t *testing.T) {
 	eachDatabase(t, func(t *testing.T, database db.Database) {
 		svc, _ := newRulesService(t, database, nil)
 		if err := database.CreateBillingSession(&db.BillingSession{ID: "s2", ContractID: "c1", DeviceID: "DEV1", OperatorID: "OP1", RelayUUID: "r2",
-			Transport: "rustdesk", Status: StatusActive, BillingPhase: PhaseIncluded, StartedAt: time.Now().UTC().Add(-time.Hour), Currency: "EUR"}); err != nil {
+			Transport: "rustdesk", Status: StatusActive, BillingPhase: PhaseIncluded, StartedAt: httpx.TimeOf(time.Now().Add(-time.Hour)), Currency: "EUR"}); err != nil {
 			t.Fatal(err)
 		}
 		if billed, _ := svc.RecordActivity("DEV1", "OP1", "", "idle", 300); billed {

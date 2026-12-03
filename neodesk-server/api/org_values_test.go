@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -15,7 +16,7 @@ import (
 // doesn't know) with a reason, and nothing changes (BUGS L398).
 func TestOrganizationValuesAreChecked(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
-	if err := database.CreateOrganization(&db.Organization{ID: "org-v", Name: "Values", Slug: "values", CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrganization(&db.Organization{ID: "org-v", Name: "Values", Slug: "values", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
 	if err := database.UpsertPeer(&db.Peer{ID: "900200001", Hostname: "known", Status: "OFFLINE"}); err != nil {

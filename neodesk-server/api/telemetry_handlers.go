@@ -11,6 +11,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -91,7 +92,7 @@ func (s *Server) saveTelemetrySnapshot(deviceID, kind, sampleID, status, collect
 		return
 	}
 	if collectedAt == "" {
-		collectedAt = time.Now().UTC().Format(time.RFC3339)
+		collectedAt = httpx.ISOTime(time.Now())
 	}
 	if err := s.db.SaveTelemetrySnapshot(&db.TelemetrySnapshot{
 		DeviceID:    deviceID,
@@ -99,7 +100,7 @@ func (s *Server) saveTelemetrySnapshot(deviceID, kind, sampleID, status, collect
 		SampleID:    sampleID,
 		Status:      telemetryStatus(status),
 		Payload:     payload,
-		CollectedAt: collectedAt,
+		CollectedAt: httpx.StoredTime(collectedAt),
 	}); err != nil {
 		s.auditLog.Log(audit.ActionTelemetrySnapshotError, deviceID, kind,
 			map[string]string{"error": err.Error()})
@@ -272,7 +273,7 @@ func (s *Server) telemetryCommandsForDevice(deviceID string) []queuedTelemetryCo
 			args = json.RawMessage(`{}`)
 		}
 		result = append(result, queuedTelemetryCommand{
-			ID: command.ID, Command: command.Command, Args: args, Expires: command.ExpiresAt,
+			ID: command.ID, Command: command.Command, Args: args, Expires: command.ExpiresAt.String(),
 		})
 	}
 	return result
@@ -372,7 +373,7 @@ func (s *Server) queueTelemetryCommand(w http.ResponseWriter, r *http.Request, c
 		DeviceID:  deviceID,
 		Command:   command,
 		Args:      argsJSON,
-		ExpiresAt: time.Now().UTC().Add(telemetryCommandTTL).Format("2006-01-02 15:04:05"),
+		ExpiresAt: httpx.TimeOf(time.Now().Add(telemetryCommandTTL)),
 	})
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "command_queue_failed"})

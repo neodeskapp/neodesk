@@ -116,7 +116,7 @@
    "volatile": [
     {
      "path": "created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "id",
@@ -125,7 +125,7 @@
     "last_rtt_ms",
     {
      "path": "updated_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {

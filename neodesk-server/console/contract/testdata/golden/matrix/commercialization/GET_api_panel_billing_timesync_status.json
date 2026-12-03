@@ -33,7 +33,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "last_check_at",
+    {
+     "path": "last_check_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "offset_ms",
     "stratum"
    ],
@@ -76,7 +80,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "last_check_at",
+    {
+     "path": "last_check_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "offset_ms",
     "stratum"
    ],
@@ -123,7 +131,8 @@
    "volatile": [
     {
      "path": "last_check_at",
-     "pattern": "^9999-99-99A99:99:99(\\.9{1,9})?A$"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
     {
      "path": "offset_ms",

@@ -259,7 +259,7 @@ func BuildReportExportRows(reports []*db.BillingWorkReport, sessions map[string]
 			Summary:    r.Summary,
 			Category:   r.Category,
 			TicketRef:  r.TicketRef,
-			CreatedAt:  r.CreatedAt,
+			CreatedAt:  r.CreatedAt.Time,
 		}
 		if sess, ok := sessions[r.SessionID]; ok && sess != nil {
 			row.DeviceID = sess.DeviceID

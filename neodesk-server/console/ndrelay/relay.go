@@ -127,18 +127,18 @@ type session struct {
 
 // SessionInfo is a session without its tokens, as the device API shows it.
 type SessionInfo struct {
-	SessionID   string `json:"sessionId"`
-	InitiatorID string `json:"initiatorId"`
-	TargetID    string `json:"targetId"`
-	Status      string `json:"status"`
-	CreatedAt   int64  `json:"createdAt"`
+	SessionID   string          `json:"sessionId"`
+	InitiatorID string          `json:"initiatorId"`
+	TargetID    string          `json:"targetId"`
+	Status      string          `json:"status"`
+	CreatedAt   httpx.MilliTime `json:"createdAt"`
 }
 
 // Pending is a session waiting for a device, as the heartbeat lists it.
 type Pending struct {
-	SessionID   string `json:"session_id"`
-	InitiatorID string `json:"initiator_id"`
-	CreatedAt   int64  `json:"created_at"`
+	SessionID   string          `json:"session_id"`
+	InitiatorID string          `json:"initiator_id"`
+	CreatedAt   httpx.MilliTime `json:"created_at"`
 }
 
 func (s *Service) nowMillis() int64 { return s.clock.Now().UnixMilli() }
@@ -188,7 +188,7 @@ func (s *Service) GetRelaySession(id string) *SessionInfo {
 	if !ok {
 		return nil
 	}
-	return &SessionInfo{SessionID: id, InitiatorID: sess.initiatorID, TargetID: sess.targetID, Status: sess.status, CreatedAt: sess.createdAt}
+	return &SessionInfo{SessionID: id, InitiatorID: sess.initiatorID, TargetID: sess.targetID, Status: sess.status, CreatedAt: httpx.MilliTime(sess.createdAt)}
 }
 
 // DeleteSession ends a session for the device API's DELETE: the sides
@@ -214,7 +214,7 @@ func (s *Service) PendingFor(targetID string) []Pending {
 	out := []Pending{}
 	s.sessions.each(func(id string, sess *session) {
 		if sess.targetID == targetID && sess.status == "pending" {
-			out = append(out, Pending{SessionID: id, InitiatorID: sess.initiatorID, CreatedAt: sess.createdAt})
+			out = append(out, Pending{SessionID: id, InitiatorID: sess.initiatorID, CreatedAt: httpx.MilliTime(sess.createdAt)})
 		}
 	})
 	return out

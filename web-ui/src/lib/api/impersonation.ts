@@ -10,7 +10,7 @@
  */
 
 import * as v from 'valibot';
-import { api, wrapped, Ok, Text } from './client.ts';
+import { api, wrapped, Ok, Text, TimeMsOr0 } from './client.ts';
 
 export const ImpersonationCheck = v.looseObject({
 	allowed: v.boolean(),
@@ -36,8 +36,8 @@ export const ImpersonationStatus = v.looseObject({
 	username: v.optional(v.string(), ''),
 	admin_username: v.optional(v.string(), ''),
 	reason: v.optional(v.string(), ''),
-	started_at: v.optional(v.number(), 0),
-	expires_at: v.optional(v.number(), 0),
+	started_at: TimeMsOr0,
+	expires_at: TimeMsOr0,
 	can_extend: v.optional(v.boolean(), false)
 });
 export type ImpersonationStatus = v.InferOutput<typeof ImpersonationStatus>;

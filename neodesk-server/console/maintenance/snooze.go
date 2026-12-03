@@ -6,19 +6,20 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 // Snooze is a row of maintenance_snoozes: an alert rule paused until a
 // time (DeviceID "") or muted for one device.
 type Snooze struct {
-	ID          string `json:"id"`
-	RuleID      int64  `json:"rule_id"`
-	DeviceID    string `json:"device_id"`
-	UntilMS     int64  `json:"until_ms"`
-	CreatedBy   string `json:"created_by"`
-	CreatedByID int64  `json:"-"`
-	CreatedMS   int64  `json:"created_ms"`
+	ID          string          `json:"id"`
+	RuleID      int64           `json:"rule_id"`
+	DeviceID    string          `json:"device_id"`
+	UntilMS     httpx.MilliTime `json:"ends_at"`
+	CreatedBy   string          `json:"created_by"`
+	CreatedByID int64           `json:"-"`
+	CreatedMS   httpx.MilliTime `json:"created_at"`
 	// RuleName is the rule's name, when it was read with it.
 	RuleName string `json:"rule_name,omitempty"`
 }

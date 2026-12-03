@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // OrderedSink is a sink whose targets take their events one after the
@@ -108,10 +109,10 @@ func (s *Service) sendOrdered(ctx context.Context, k OrderedSink, target string)
 	if err != nil {
 		return // none waits any more
 	}
-	if head.Next > now {
+	if int64(head.Next) > now {
 		return
 	}
-	if now-head.Created > keepDeliveries.Milliseconds() {
+	if now-int64(head.Created) > keepDeliveries.Milliseconds() {
 		// a target down for longer than the log is kept: this one goes,
 		// the next one is tried
 		if s.claimOne(ctx, head.ID, now) {
@@ -234,7 +235,7 @@ func (s *Service) recordOrdered(ctx context.Context, d *Delivery, a Attempt, not
 		if a.RetryAfter > wait {
 			wait = min(a.RetryAfter, orderedBackoffCap)
 		}
-		d.Next = ms(now.Add(wait))
+		d.Next = httpx.MilliTime(ms(now.Add(wait)))
 	}
 	if _, err := s.o.DB.Exec(ctx, `UPDATE integration_deliveries SET status = ?, attempts = ?, next_ms = ?, locked_until_ms = 0,
 		locked_by = '', last_status = ?, last_error = ?, response_excerpt = ?, duration_ms = ?, updated_ms = ? WHERE id = ?`,

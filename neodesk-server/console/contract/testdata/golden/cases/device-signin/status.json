@@ -119,7 +119,7 @@
      "may_use": true,
      "sealed_signin": false,
      "set": false,
-     "updated_at": "",
+     "updated_at": null,
      "updated_by": "",
      "username": ""
     }

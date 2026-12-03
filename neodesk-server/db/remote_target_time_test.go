@@ -3,6 +3,8 @@ package db
 import (
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // TestRemoteTargetLastTestAt: the time of a remote target's last test reads
@@ -10,13 +12,13 @@ import (
 // when it was taken in another zone (BUGS RV77).
 func TestRemoteTargetLastTestAt(t *testing.T) {
 	freshStores(t, func(t *testing.T, database Database) {
-		if err := database.CreateOrganization(&Organization{ID: "rv77-org", Name: "RV77", Slug: "rv77", Settings: "{}", CreatedAt: time.Now()}); err != nil {
+		if err := database.CreateOrganization(&Organization{ID: "rv77-org", Name: "RV77", Slug: "rv77", Settings: "{}", CreatedAt: httpx.TimeOf(time.Now())}); err != nil {
 			t.Fatal(err)
 		}
 		tested := time.Date(2026, 11, 21, 10, 0, 0, 0, time.UTC)
 		target := &RemoteTarget{
 			ID: "rv77-target", OrgID: "rv77-org", Name: "RV77", Protocol: "rdp", Host: "10.0.0.7", Port: 3389,
-			CredentialMode: "none", TLSMode: "preferred", Enabled: true, LastTestAt: &tested, LastTestStatus: "ok",
+			CredentialMode: "none", TLSMode: "preferred", Enabled: true, LastTestAt: httpx.TimePtr(&tested), LastTestStatus: "ok",
 		}
 		if err := database.CreateRemoteTarget(target); err != nil {
 			t.Fatal(err)
@@ -41,7 +43,7 @@ func TestRemoteTargetLastTestAt(t *testing.T) {
 		check("created", tested)
 
 		retested := time.Date(2026, 11, 21, 14, 30, 5, 0, time.FixedZone("plus2", 2*3600))
-		target.LastTestAt = &retested
+		target.LastTestAt = httpx.TimePtr(&retested)
 		if err := database.UpdateRemoteTarget(target); err != nil {
 			t.Fatal(err)
 		}

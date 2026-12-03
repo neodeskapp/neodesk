@@ -13,6 +13,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/money"
 	"github.com/neodeskapp/neodesk/neodesk-server/timesync"
@@ -344,7 +345,7 @@ func (s *Service) ActivateRelay(relayUUID string) {
 		Transport:            "rustdesk",
 		Status:               StatusActive,
 		BillingPhase:         PhaseIncluded,
-		StartedAt:            now,
+		StartedAt:            httpx.TimeOf(now),
 		Currency:             meta.Currency,
 		ClockOffsetMSAtStart: offset,
 		ClockSyncedAtStart:   synced,
@@ -465,7 +466,7 @@ func (s *Service) finalizeSession(a *activeSession) {
 		rawSecs = 0
 	}
 	unbilled := unbilledSeconds(pauses, a.StartedAt, now, now, rules)
-	sessionBillable := int(now.Sub(sess.StartedAt).Seconds()) - unbilledSeconds(pauses, sess.StartedAt, now, now, rules)
+	sessionBillable := int(now.Sub(sess.StartedAt.Time).Seconds()) - unbilledSeconds(pauses, sess.StartedAt.Time, now, now, rules)
 	roundMin := s.roundMinForContract(a.ContractID)
 	billedMin, rule := billedMinutes(rawSecs-unbilled, roundMin, sess.BilledMinutes, sessionBillable, true, rules)
 	includedUsed := min(billedMin, a.RemainingAtStart)
@@ -484,8 +485,8 @@ func (s *Service) finalizeSession(a *activeSession) {
 	}
 	s.recordRules(a.ID, unbilled, rule)
 
-	sess.EndedAt = &now
-	sess.RawSeconds = int(now.Sub(sess.StartedAt).Seconds())
+	sess.EndedAt = httpx.TimePtr(&now)
+	sess.RawSeconds = int(now.Sub(sess.StartedAt.Time).Seconds())
 	if sess.RawSeconds < 0 {
 		sess.RawSeconds = 0
 	}

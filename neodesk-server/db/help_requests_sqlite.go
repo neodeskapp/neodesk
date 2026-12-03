@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"strings"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // ---------------------------------------------------------------------------
@@ -45,8 +47,8 @@ func (s *SQLiteDB) GetHelpRequest(id int64) (*HelpRequest, error) {
 	if err != nil {
 		return nil, err
 	}
-	r.CreatedAt, _ = time.Parse("2006-01-02 15:04:05", createdAt)
-	r.UpdatedAt, _ = time.Parse("2006-01-02 15:04:05", updatedAt)
+	r.CreatedAt = httpx.StoredTime(createdAt)
+	r.UpdatedAt = httpx.StoredTime(updatedAt)
 	return &r, nil
 }
 
@@ -98,8 +100,8 @@ func (s *SQLiteDB) ListHelpRequests(filter HelpRequestFilter) ([]*HelpRequest, e
 		if err := rows.Scan(&r.ID, &r.DeviceID, &r.Hostname, &r.OrgID, &r.Message, &r.Status, &r.HandledBy, &createdAt, &updatedAt); err != nil {
 			return nil, err
 		}
-		r.CreatedAt, _ = time.Parse("2006-01-02 15:04:05", createdAt)
-		r.UpdatedAt, _ = time.Parse("2006-01-02 15:04:05", updatedAt)
+		r.CreatedAt = httpx.StoredTime(createdAt)
+		r.UpdatedAt = httpx.StoredTime(updatedAt)
 		reqs = append(reqs, &r)
 	}
 	return reqs, rows.Err()

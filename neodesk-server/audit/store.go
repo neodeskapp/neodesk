@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -98,7 +99,7 @@ func (l *Logger) enqueue(e Event) bool {
 	if l.queue == nil || l.closed {
 		return false
 	}
-	l.queue <- queued{event: &db.ServerEvent{Time: e.Timestamp, Action: string(e.Action), Actor: e.Actor, Target: e.Target, Details: e.Details}}
+	l.queue <- queued{event: &db.ServerEvent{Time: e.Timestamp.Time, Action: string(e.Action), Actor: e.Actor, Target: e.Target, Details: e.Details}}
 	return true
 }
 
@@ -225,7 +226,7 @@ func storedPage(store Store, action Action, limit, offset int) ([]Event, int64, 
 	}
 	events := make([]Event, 0, len(rows))
 	for _, row := range rows {
-		events = append(events, Event{Timestamp: row.Time, Action: Action(row.Action), Actor: row.Actor, Target: row.Target, Details: row.Details})
+		events = append(events, Event{Timestamp: httpx.TimeOf(row.Time), Action: Action(row.Action), Actor: row.Actor, Target: row.Target, Details: row.Details})
 	}
 	return events, total, nil
 }

@@ -58,11 +58,9 @@ func latestAuditEntry(ctx context.Context, db *store.DB, action, prefix string) 
 	if err != nil {
 		return nil, fmt.Errorf("load the latest audit entry %s: %w", action, err)
 	}
-	e := &auditEntry{text: created.String(), username: username.String}
-	if db.IsPostgres() {
-		if t, ok := created.Instant(); ok {
-			e.instant = &t
-		}
+	e := &auditEntry{text: created.Text(), username: username.String}
+	if t, ok := created.Instant(); ok {
+		e.instant = &t
 	}
 	return e, nil
 }

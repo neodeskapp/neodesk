@@ -260,7 +260,7 @@ export interface TrailStep {
 	action: 'edit' | 'delete';
 	actor: { kind: string; id: string; name: string };
 	old_text: string;
-	at: number;
+	at: string;
 }
 
 export async function loadTrail(messageId: string): Promise<TrailStep[]> {

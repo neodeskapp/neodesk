@@ -12,6 +12,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
 	fieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
@@ -106,12 +107,12 @@ func byToken(r *http.Request) bool {
 
 // heldRecording is a recording under legal hold, as the console lists it.
 type heldRecording struct {
-	ID         string `json:"id"`
-	DeviceID   string `json:"device_id"`
-	DeviceName string `json:"device_name"`
-	StartedMS  int64  `json:"started_ms"`
-	Reason     string `json:"reason"`
-	By         string `json:"by"`
+	ID         string          `json:"id"`
+	DeviceID   string          `json:"device_id"`
+	DeviceName string          `json:"device_name"`
+	StartedMS  httpx.MilliTime `json:"started_at"`
+	Reason     string          `json:"reason"`
+	By         string          `json:"by"`
 }
 
 // heldOf are the recordings of the list that are under legal hold

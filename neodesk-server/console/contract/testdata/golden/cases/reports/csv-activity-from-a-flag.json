@@ -74,10 +74,16 @@
    "volatileHeaders": [
     "content-disposition"
    ],
+   "volatile": [
+    {
+     "path": "error",
+     "format": "aaaa aaaa aa a aaaa (9999-99-99) aa a aaaa aa AAA 9999 aaaa a aaaa aaaa, aaaa 9999-99-99A99:99:99.999A"
+    }
+   ],
    "body": {
     "kind": "json",
     "json": {
-     "error": "from must be a date or a time"
+     "error": "<volatile>"
     }
    }
   }

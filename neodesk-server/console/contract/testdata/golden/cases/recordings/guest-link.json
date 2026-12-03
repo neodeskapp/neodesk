@@ -42,7 +42,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "expires_at",
+    {
+     "path": "expires_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "id",
     "path",
     "token_prefix"

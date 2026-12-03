@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ws"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ws/wstest"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
@@ -165,9 +166,17 @@ func TestFramesAreTheEventBus(t *testing.T) {
 		if err != nil {
 			continue
 		}
-		got := string(events.MarshalEvent(events.Event{Type: events.EventType(f.Type), Timestamp: ts, Data: f.Data}))
-		if got != e.Frame {
-			t.Errorf("event %d: the bus writes\n%s\nthe recording has\n%s", i, got, e.Frame)
+		got := string(events.MarshalEvent(events.Event{Type: events.EventType(f.Type), Timestamp: httpx.TimeOf(ts), Data: f.Data}))
+		// The formats standard: the time with milliseconds, where the
+		// recording has the nanoseconds of Go's default, and an unset time
+		// is null where Go wrote the zero time
+		stamp := `"` + httpx.ISOTime(ts) + `"`
+		if ts.IsZero() {
+			stamp = "null"
+		}
+		want := strings.Replace(e.Frame, `"timestamp":"`+f.Timestamp+`"`, `"timestamp":`+stamp, 1)
+		if got != want {
+			t.Errorf("event %d: the bus writes\n%s\nthe recording has\n%s", i, got, want)
 		}
 		checked++
 	}

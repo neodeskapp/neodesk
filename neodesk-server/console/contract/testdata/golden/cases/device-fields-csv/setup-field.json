@@ -41,12 +41,12 @@
    },
    "volatile": [
     {
-     "path": "data.field.created_ms",
-     "integer": true
+     "path": "data.field.created_at",
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "data.field.updated_ms",
-     "integer": true
+     "path": "data.field.updated_at",
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -56,7 +56,7 @@
       "field": {
        "can_manage": true,
        "choices": [],
-       "created_ms": 0,
+       "created_at": "<volatile>",
        "default": null,
        "help": "",
        "id": 19,
@@ -69,7 +69,7 @@
        "required": false,
        "restricted": false,
        "type": "text",
-       "updated_ms": 0
+       "updated_at": "<volatile>"
       }
      },
      "success": true
@@ -103,12 +103,12 @@
    },
    "volatile": [
     {
-     "path": "data.field.created_ms",
-     "integer": true
+     "path": "data.field.created_at",
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "data.field.updated_ms",
-     "integer": true
+     "path": "data.field.updated_at",
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -118,7 +118,7 @@
       "field": {
        "can_manage": true,
        "choices": [],
-       "created_ms": 0,
+       "created_at": "<volatile>",
        "default": null,
        "help": "",
        "id": 21,
@@ -131,7 +131,7 @@
        "required": false,
        "restricted": false,
        "type": "text",
-       "updated_ms": 0
+       "updated_at": "<volatile>"
       }
      },
      "success": true
@@ -165,12 +165,12 @@
    },
    "volatile": [
     {
-     "path": "data.field.created_ms",
-     "integer": true
+     "path": "data.field.created_at",
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "data.field.updated_ms",
-     "integer": true
+     "path": "data.field.updated_at",
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -180,7 +180,7 @@
       "field": {
        "can_manage": true,
        "choices": [],
-       "created_ms": 0,
+       "created_at": "<volatile>",
        "default": null,
        "help": "",
        "id": 23,
@@ -193,7 +193,7 @@
        "required": false,
        "restricted": false,
        "type": "text",
-       "updated_ms": 0
+       "updated_at": "<volatile>"
       }
      },
      "success": true
@@ -227,12 +227,12 @@
    },
    "volatile": [
     {
-     "path": "data.field.created_ms",
-     "integer": true
+     "path": "data.field.created_at",
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "data.field.updated_ms",
-     "integer": true
+     "path": "data.field.updated_at",
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -242,7 +242,7 @@
       "field": {
        "can_manage": true,
        "choices": [],
-       "created_ms": 0,
+       "created_at": "<volatile>",
        "default": null,
        "help": "",
        "id": 25,
@@ -255,7 +255,7 @@
        "required": false,
        "restricted": false,
        "type": "text",
-       "updated_ms": 0
+       "updated_at": "<volatile>"
       }
      },
      "success": true
@@ -289,12 +289,12 @@
    },
    "volatile": [
     {
-     "path": "data.field.created_ms",
-     "integer": true
+     "path": "data.field.created_at",
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "data.field.updated_ms",
-     "integer": true
+     "path": "data.field.updated_at",
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -304,7 +304,7 @@
       "field": {
        "can_manage": true,
        "choices": [],
-       "created_ms": 0,
+       "created_at": "<volatile>",
        "default": null,
        "help": "",
        "id": 27,
@@ -317,7 +317,7 @@
        "required": false,
        "restricted": false,
        "type": "text",
-       "updated_ms": 0
+       "updated_at": "<volatile>"
       }
      },
      "success": true
@@ -351,12 +351,12 @@
    },
    "volatile": [
     {
-     "path": "data.field.created_ms",
-     "integer": true
+     "path": "data.field.created_at",
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "data.field.updated_ms",
-     "integer": true
+     "path": "data.field.updated_at",
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -366,7 +366,7 @@
       "field": {
        "can_manage": true,
        "choices": [],
-       "created_ms": 0,
+       "created_at": "<volatile>",
        "default": null,
        "help": "",
        "id": 29,
@@ -379,7 +379,7 @@
        "required": false,
        "restricted": false,
        "type": "text",
-       "updated_ms": 0
+       "updated_at": "<volatile>"
       }
      },
      "success": true
@@ -413,12 +413,12 @@
    },
    "volatile": [
     {
-     "path": "data.field.created_ms",
-     "integer": true
+     "path": "data.field.created_at",
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "data.field.updated_ms",
-     "integer": true
+     "path": "data.field.updated_at",
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -428,7 +428,7 @@
       "field": {
        "can_manage": true,
        "choices": [],
-       "created_ms": 0,
+       "created_at": "<volatile>",
        "default": null,
        "help": "",
        "id": 31,
@@ -441,7 +441,7 @@
        "required": false,
        "restricted": false,
        "type": "text",
-       "updated_ms": 0
+       "updated_at": "<volatile>"
       }
      },
      "success": true
@@ -475,12 +475,12 @@
    },
    "volatile": [
     {
-     "path": "data.field.created_ms",
-     "integer": true
+     "path": "data.field.created_at",
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "data.field.updated_ms",
-     "integer": true
+     "path": "data.field.updated_at",
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -490,7 +490,7 @@
       "field": {
        "can_manage": true,
        "choices": [],
-       "created_ms": 0,
+       "created_at": "<volatile>",
        "default": null,
        "help": "",
        "id": 33,
@@ -503,7 +503,7 @@
        "required": false,
        "restricted": false,
        "type": "text",
-       "updated_ms": 0
+       "updated_at": "<volatile>"
       }
      },
      "success": true
@@ -537,12 +537,12 @@
    },
    "volatile": [
     {
-     "path": "data.field.created_ms",
-     "integer": true
+     "path": "data.field.created_at",
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
-     "path": "data.field.updated_ms",
-     "integer": true
+     "path": "data.field.updated_at",
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -552,7 +552,7 @@
       "field": {
        "can_manage": true,
        "choices": [],
-       "created_ms": 0,
+       "created_at": "<volatile>",
        "default": null,
        "help": "",
        "id": 35,
@@ -565,7 +565,7 @@
        "required": false,
        "restricted": false,
        "type": "text",
-       "updated_ms": 0
+       "updated_at": "<volatile>"
       }
      },
      "success": true

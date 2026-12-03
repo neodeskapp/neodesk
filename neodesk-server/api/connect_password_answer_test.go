@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -27,7 +28,7 @@ func TestConnectPasswordAnswerKeepsThePasswordOnTheServer(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, org := range []string{"org-dev", "org-book"} {
-		if err := database.CreateOrganization(&db.Organization{ID: org, Name: org, Slug: org, CreatedAt: time.Now().UTC()}); err != nil {
+		if err := database.CreateOrganization(&db.Organization{ID: org, Name: org, Slug: org, CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 			t.Fatal(err)
 		}
 	}

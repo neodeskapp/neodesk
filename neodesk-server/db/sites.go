@@ -3,6 +3,8 @@ package db
 import (
 	"errors"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // Site is a location of an organization (an office, a data centre) whose
@@ -15,8 +17,8 @@ type Site struct {
 	Name  string `json:"name"`
 	// VPNGroup is "" or a label; sites with the same non-empty label are
 	// connected by a VPN, so their nodes reach each other's LAN addresses.
-	VPNGroup  string    `json:"vpn_group"`
-	CreatedAt time.Time `json:"created_at"`
+	VPNGroup  string     `json:"vpn_group"`
+	CreatedAt httpx.Time `json:"created_at"`
 }
 
 // Kinds of a SiteNetwork.
@@ -39,16 +41,16 @@ type SiteNetwork struct {
 // PublicAddr are "host:port" of its TCP relay as clients dial it, "" when
 // the node has none of that kind.
 type RelayNode struct {
-	ID         string     `json:"id"`
-	SiteID     string     `json:"site_id"`
-	Name       string     `json:"name"`
-	PublicKey  string     `json:"public_key"`
-	LANAddr    string     `json:"lan_addr"`
-	PublicAddr string     `json:"public_addr"`
-	Version    string     `json:"version"`
-	LastSeen   *time.Time `json:"last_seen,omitempty"`
-	CreatedAt  time.Time  `json:"created_at"`
-	RevokedAt  *time.Time `json:"revoked_at,omitempty"`
+	ID         string      `json:"id"`
+	SiteID     string      `json:"site_id"`
+	Name       string      `json:"name"`
+	PublicKey  string      `json:"public_key"`
+	LANAddr    string      `json:"lan_addr"`
+	PublicAddr string      `json:"public_addr"`
+	Version    string      `json:"version"`
+	LastSeen   *httpx.Time `json:"last_seen,omitempty"`
+	CreatedAt  httpx.Time  `json:"created_at"`
+	RevokedAt  *httpx.Time `json:"revoked_at,omitempty"`
 }
 
 // Revoked says the node was revoked and gets no more sessions.
@@ -57,13 +59,13 @@ func (n *RelayNode) Revoked() bool { return n != nil && n.RevokedAt != nil }
 // SiteEnrollmentToken is a one-use token that enrolls a relay node into a
 // site. Only the sha256 hex of the token is stored.
 type SiteEnrollmentToken struct {
-	TokenHash  string     `json:"-"`
-	SiteID     string     `json:"site_id"`
-	CreatedBy  string     `json:"created_by"`
-	CreatedAt  time.Time  `json:"created_at"`
-	ExpiresAt  time.Time  `json:"expires_at"`
-	UsedAt     *time.Time `json:"used_at,omitempty"`
-	UsedByNode string     `json:"used_by_node,omitempty"`
+	TokenHash  string      `json:"-"`
+	SiteID     string      `json:"site_id"`
+	CreatedBy  string      `json:"created_by"`
+	CreatedAt  httpx.Time  `json:"created_at"`
+	ExpiresAt  httpx.Time  `json:"expires_at"`
+	UsedAt     *httpx.Time `json:"used_at,omitempty"`
+	UsedByNode string      `json:"used_by_node,omitempty"`
 }
 
 // Kinds of a SitePin.
@@ -83,12 +85,12 @@ type SitePin struct {
 // SiteReachability is the last probe result of whether node FromNode
 // reaches node ToNode over Via ("private" or "public").
 type SiteReachability struct {
-	FromNode  string    `json:"from"`
-	ToNode    string    `json:"to"`
-	Via       string    `json:"via"`
-	OK        bool      `json:"ok"`
-	RTTMs     int       `json:"rtt_ms"`
-	CheckedAt time.Time `json:"checked_at"`
+	FromNode  string     `json:"from"`
+	ToNode    string     `json:"to"`
+	Via       string     `json:"via"`
+	OK        bool       `json:"ok"`
+	RTTMs     int        `json:"rtt_ms"`
+	CheckedAt httpx.Time `json:"checked_at"`
 }
 
 // ErrSiteNotFound is a write to a site or relay node that does not exist.

@@ -31,6 +31,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/go-webauthn/webauthn/webauthn"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -112,9 +113,9 @@ type Passkey struct {
 	Passwordless bool `json:"passwordless"`
 	// Synced says the passkey is backed up by its provider (a password
 	// manager, the phone's account); a security key is not.
-	Synced     bool  `json:"synced"`
-	CreatedAt  int64 `json:"created_at"`
-	LastUsedAt int64 `json:"last_used_at,omitempty"`
+	Synced     bool            `json:"synced"`
+	CreatedAt  httpx.MilliTime `json:"created_at"`
+	LastUsedAt httpx.MilliTime `json:"last_used_at"`
 
 	credentialID string
 	record       webauthn.Credential
@@ -165,7 +166,7 @@ func scanPasskey(scan func(...any) error) (*Passkey, error) {
 	}
 	p.Passwordless = passwordless != 0
 	p.Synced = p.record.Flags.BackupEligible
-	p.LastUsedAt = lastUsed.Int64
+	p.LastUsedAt = httpx.MilliTime(lastUsed.Int64)
 	return &p, nil
 }
 

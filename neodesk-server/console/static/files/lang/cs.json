@@ -11669,6 +11669,7 @@
     "invalid_value_for": "Neplatná hodnota pro {field}",
     "jwt_decode_failed": "Nepodařilo se dekódovat JWT: {error}",
     "unsupported_shell": "Nepodporovaný shell. Povoleno: {shells}",
-    "input_too_large": "Vstup je příliš velký (max. {size})"
+    "input_too_large": "Vstup je příliš velký (max. {size})",
+    "time_format": "{member} musí být čas ve formátu RFC 3339 s časovou zónou, například {example}"
   }
 }

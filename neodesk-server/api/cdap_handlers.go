@@ -15,6 +15,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/cdap"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // commandCounter generates unique command IDs for CDAP commands.
@@ -442,8 +443,8 @@ func (s *Server) handleCDAPDelegateCreate(w http.ResponseWriter, r *http.Request
 		DeviceID:  body.DeviceID,
 		WidgetIDs: body.WidgetIDs,
 		Role:      body.Role,
-		ExpiresAt: time.Now().Add(time.Duration(body.Duration) * time.Second),
-		CreatedAt: time.Now(),
+		ExpiresAt: httpx.TimeOf(time.Now().Add(time.Duration(body.Duration) * time.Second)),
+		CreatedAt: httpx.TimeOf(time.Now()),
 		Reason:    body.Reason,
 	}
 

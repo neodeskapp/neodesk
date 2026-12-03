@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/lifecycle"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/users"
@@ -60,13 +61,13 @@ func TestAccountEndDate(t *testing.T) {
 	expect(t, "viewer", viewer.Do("PATCH", "/api/users/5", `{"expires_at":"`+end.Format(time.RFC3339)+`"}`), 403, "")
 
 	got := admin.Do("PATCH", "/api/users/6", `{"expires_at":"`+end.Format(time.RFC3339)+`"}`)
-	if got.Status != http.StatusOK || !strings.Contains(got.Body, `"expires_at":"`+end.Format(time.RFC3339)+`"`) || strings.Contains(got.Body, `"expired":true`) {
+	if got.Status != http.StatusOK || !strings.Contains(got.Body, `"expires_at":"`+httpx.ISOTime(end)+`"`) || strings.Contains(got.Body, `"expired":true`) {
 		t.Fatalf("set: %d %s", got.Status, got.Body)
 	}
 	if actor, target, details, found := auditAbout(t, w, "user_expiry_set"); !found || actor != routetest.RoleIDs["admin"] || target != viewerID || !strings.HasSuffix(details, " to "+system.DateTimeZone(end)) {
 		t.Errorf("audit: %v %d %d %q", found, actor, target, details)
 	}
-	if got := admin.Do("GET", "/api/users", ""); !strings.Contains(got.Body, `"expires_at":"`+end.Format(time.RFC3339)+`"`) {
+	if got := admin.Do("GET", "/api/users", ""); !strings.Contains(got.Body, `"expires_at":"`+httpx.ISOTime(end)+`"`) {
 		t.Errorf("the list has no end date: %s", got.Body)
 	}
 

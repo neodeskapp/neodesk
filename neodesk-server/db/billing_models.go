@@ -3,7 +3,8 @@ package db
 import (
 	"encoding/json"
 	"strings"
-	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // Billing package / contract target types.
@@ -30,8 +31,8 @@ type BillingPackage struct {
 	// Rules are the package's own billing rules; a rule left out takes the
 	// server-wide value (nil: the package takes all of them).
 	Rules     *BillingRuleOverrides `json:"rules,omitempty"`
-	CreatedAt time.Time             `json:"created_at"`
-	UpdatedAt time.Time             `json:"updated_at"`
+	CreatedAt httpx.Time            `json:"created_at"`
+	UpdatedAt httpx.Time            `json:"updated_at"`
 }
 
 // BillingRuleOverrides are the billing rules a package sets for itself.
@@ -92,13 +93,13 @@ type BillingContract struct {
 	// minor units.
 	HourlyRateMinor int64 `json:"hourly_rate_minor"`
 	// Currency is the package's: a contract has no currency of its own.
-	Currency    string     `json:"currency"`
-	ValidFrom   *time.Time `json:"valid_from,omitempty"`
-	ValidUntil  *time.Time `json:"valid_until,omitempty"`
-	CreatedAt   time.Time  `json:"created_at"`
-	UpdatedAt   time.Time  `json:"updated_at"`
-	PackageName string     `json:"package_name,omitempty"`
-	TargetName  string     `json:"target_name,omitempty"`
+	Currency    string      `json:"currency"`
+	ValidFrom   *httpx.Time `json:"valid_from,omitempty"`
+	ValidUntil  *httpx.Time `json:"valid_until,omitempty"`
+	CreatedAt   httpx.Time  `json:"created_at"`
+	UpdatedAt   httpx.Time  `json:"updated_at"`
+	PackageName string      `json:"package_name,omitempty"`
+	TargetName  string      `json:"target_name,omitempty"`
 	// CurrentPeriodYM is the billing month (YYYY-MM) that RemainingMinutes applies to.
 	CurrentPeriodYM string `json:"current_period_ym,omitempty"`
 	// Legacy JSON fields when target_type=org
@@ -124,50 +125,50 @@ type BillingOrgContract = BillingContract
 
 // BillingSession is the authoritative billable remote session record.
 type BillingSession struct {
-	ID                   string     `json:"id"`
-	OrgID                string     `json:"org_id"`
-	ContractID           string     `json:"contract_id,omitempty"`
-	OperatorID           string     `json:"operator_id"`
-	OperatorName         string     `json:"operator_name,omitempty"`
-	DeviceID             string     `json:"device_id"`
-	DeviceName           string     `json:"device_name,omitempty"`
-	RelayUUID            string     `json:"relay_uuid,omitempty"`
-	Transport            string     `json:"transport"`
-	Status               string     `json:"status"`        // active, pending_report, closed
-	BillingPhase         string     `json:"billing_phase"` // included, overage
-	StartedAt            time.Time  `json:"started_at"`
-	EndedAt              *time.Time `json:"ended_at,omitempty"`
-	RawSeconds           int        `json:"raw_seconds"`
-	BilledMinutes        int        `json:"billed_minutes"`
-	IncludedMinutesUsed  int        `json:"included_minutes_used"`
-	OverageMinutes       int        `json:"overage_minutes"`
-	AmountIncludedMinor  int64      `json:"amount_included_minor"`
-	AmountOverageMinor   int64      `json:"amount_overage_minor"`
-	Currency             string     `json:"currency"`
-	ClockOffsetMSAtStart int64      `json:"clock_offset_ms_at_start"`
-	ClockSyncedAtStart   bool       `json:"clock_synced_at_start"`
-	CreatedAt            time.Time  `json:"created_at"`
-	UpdatedAt            time.Time  `json:"updated_at"`
+	ID                   string      `json:"id"`
+	OrgID                string      `json:"org_id"`
+	ContractID           string      `json:"contract_id,omitempty"`
+	OperatorID           string      `json:"operator_id"`
+	OperatorName         string      `json:"operator_name,omitempty"`
+	DeviceID             string      `json:"device_id"`
+	DeviceName           string      `json:"device_name,omitempty"`
+	RelayUUID            string      `json:"relay_uuid,omitempty"`
+	Transport            string      `json:"transport"`
+	Status               string      `json:"status"`        // active, pending_report, closed
+	BillingPhase         string      `json:"billing_phase"` // included, overage
+	StartedAt            httpx.Time  `json:"started_at"`
+	EndedAt              *httpx.Time `json:"ended_at,omitempty"`
+	RawSeconds           int         `json:"raw_seconds"`
+	BilledMinutes        int         `json:"billed_minutes"`
+	IncludedMinutesUsed  int         `json:"included_minutes_used"`
+	OverageMinutes       int         `json:"overage_minutes"`
+	AmountIncludedMinor  int64       `json:"amount_included_minor"`
+	AmountOverageMinor   int64       `json:"amount_overage_minor"`
+	Currency             string      `json:"currency"`
+	ClockOffsetMSAtStart int64       `json:"clock_offset_ms_at_start"`
+	ClockSyncedAtStart   bool        `json:"clock_synced_at_start"`
+	CreatedAt            httpx.Time  `json:"created_at"`
+	UpdatedAt            httpx.Time  `json:"updated_at"`
 }
 
 // BillingSessionLedger records in-session billing events.
 type BillingSessionLedger struct {
-	ID        int64     `json:"id"`
-	SessionID string    `json:"session_id"`
-	EventType string    `json:"event_type"`
-	Details   string    `json:"details,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
+	ID        int64      `json:"id"`
+	SessionID string     `json:"session_id"`
+	EventType string     `json:"event_type"`
+	Details   string     `json:"details,omitempty"`
+	CreatedAt httpx.Time `json:"created_at"`
 }
 
 // BillingWorkReport is submitted by a technician after a session.
 type BillingWorkReport struct {
-	ID         int64     `json:"id"`
-	SessionID  string    `json:"session_id"`
-	OperatorID string    `json:"operator_id"`
-	Summary    string    `json:"summary"`
-	Category   string    `json:"category,omitempty"`
-	TicketRef  string    `json:"ticket_ref,omitempty"`
-	CreatedAt  time.Time `json:"created_at"`
+	ID         int64      `json:"id"`
+	SessionID  string     `json:"session_id"`
+	OperatorID string     `json:"operator_id"`
+	Summary    string     `json:"summary"`
+	Category   string     `json:"category,omitempty"`
+	TicketRef  string     `json:"ticket_ref,omitempty"`
+	CreatedAt  httpx.Time `json:"created_at"`
 }
 
 // BillingSessionFilter filters session listings.

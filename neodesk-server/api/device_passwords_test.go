@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto/devicevault"
@@ -372,7 +373,7 @@ func TestDevicePasswordBulkAndPolicies(t *testing.T) {
 			t.Fatalf("a second round set %d", n)
 		}
 		// After a session: only once the device took it
-		if _, err := database.StartPeerConnectionSession(&db.PeerConnectionSession{HostID: "SIGNPEER1", PeerID: "V", Transport: "relay", RelayUUID: "r-pw", StartedAt: time.Now().UTC()}); err != nil {
+		if _, err := database.StartPeerConnectionSession(&db.PeerConnectionSession{HostID: "SIGNPEER1", PeerID: "V", Transport: "relay", RelayUUID: "r-pw", StartedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 			t.Fatal(err)
 		}
 		if err := database.EndPeerConnectionSessionByRelay("r-pw"); err != nil {

@@ -6,20 +6,22 @@ import (
 	"fmt"
 	"sync"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // Delegation represents a temporary privilege grant from an admin to
 // another user for specific device(s) and optional widget(s).
 type Delegation struct {
-	ID        string    `json:"id"`
-	Grantor   string    `json:"grantor"`    // admin who created this delegation
-	Grantee   string    `json:"grantee"`    // target user receiving elevated access
-	DeviceID  string    `json:"device_id"`  // CDAP device ID (required)
-	WidgetIDs []string  `json:"widget_ids"` // empty = all widgets on that device
-	Role      string    `json:"role"`       // elevated role to grant (operator, admin)
-	ExpiresAt time.Time `json:"expires_at"`
-	CreatedAt time.Time `json:"created_at"`
-	Reason    string    `json:"reason,omitempty"`
+	ID        string     `json:"id"`
+	Grantor   string     `json:"grantor"`    // admin who created this delegation
+	Grantee   string     `json:"grantee"`    // target user receiving elevated access
+	DeviceID  string     `json:"device_id"`  // CDAP device ID (required)
+	WidgetIDs []string   `json:"widget_ids"` // empty = all widgets on that device
+	Role      string     `json:"role"`       // elevated role to grant (operator, admin)
+	ExpiresAt httpx.Time `json:"expires_at"`
+	CreatedAt httpx.Time `json:"created_at"`
+	Reason    string     `json:"reason,omitempty"`
 }
 
 // DelegationStore manages active delegations in memory.

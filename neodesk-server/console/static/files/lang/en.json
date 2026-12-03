@@ -11604,6 +11604,7 @@
         "invalid_value_for": "Invalid value for {field}",
         "jwt_decode_failed": "Failed to decode JWT: {error}",
         "unsupported_shell": "Unsupported shell. Allowed: {shells}",
-        "input_too_large": "Input too large (max {size})"
+        "input_too_large": "Input too large (max {size})",
+        "time_format": "{member} must be a time in RFC 3339 with a time zone, like {example}"
     }
 }

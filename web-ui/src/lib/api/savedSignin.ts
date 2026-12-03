@@ -10,7 +10,7 @@
  */
 
 import * as v from 'valibot';
-import { api, request, ApiError } from './client.ts';
+import { api, request, ApiError, Text } from './client.ts';
 
 const enc = encodeURIComponent;
 
@@ -25,7 +25,7 @@ export const SigninStatus = v.looseObject({
 	form: v.optional(v.fallback(SigninForm, 'password'), 'password'),
 	auto: v.optional(v.boolean(), false),
 	updated_by: v.optional(v.string(), ''),
-	updated_at: v.optional(v.string(), ''),
+	updated_at: Text,
 	/** This account may use them in the viewer (Use saved sign-in and Connect to devices) */
 	may_use: v.optional(v.boolean(), false),
 	/** The computer's NeoDesk signs in with sealed packets; the browser never gets the password */

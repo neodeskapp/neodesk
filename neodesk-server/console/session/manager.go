@@ -5,7 +5,6 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"strconv"
 	"strings"
 	"time"
 
@@ -647,15 +646,10 @@ type Info struct {
 	EndReason      string
 	Active         bool
 	ExpiresAt      int64
-
-	// On PostgreSQL the three times that are BIGINT columns have always
-	// gone out as text, also a 0.
-	wideAsText                    bool
-	hasCreated, hasLast, hasEnded bool
 }
 
 // MarshalJSON writes the entry as the console's API always has: null for
-// what is not set.
+// what is not set, and the times as API times.
 func (i Info) MarshalJSON() ([]byte, error) {
 	text := func(s string) any {
 		if s == "" {
@@ -663,36 +657,23 @@ func (i Info) MarshalJSON() ([]byte, error) {
 		}
 		return s
 	}
-	wide := func(n int64, has bool) any {
-		switch {
-		case i.wideAsText && has:
-			return strconv.FormatInt(n, 10)
-		case n == 0:
-			return nil
-		}
-		return n
-	}
-	var expires any
-	if i.ExpiresAt != 0 {
-		expires = i.ExpiresAt
-	}
 	return httpx.Marshal(struct {
-		ID                string `json:"id"`
-		Current           bool   `json:"current"`
-		Username          any    `json:"username"`
-		IPAddress         any    `json:"ipAddress"`
-		UserAgent         any    `json:"userAgent"`
-		ClientFingerprint any    `json:"clientFingerprint"`
-		CreatedAt         any    `json:"createdAt"`
-		LastActivityAt    any    `json:"lastActivityAt"`
-		EndedAt           any    `json:"endedAt"`
-		EndReason         any    `json:"endReason"`
-		Active            bool   `json:"active"`
-		ExpiresAt         any    `json:"expiresAt"`
+		ID                string     `json:"id"`
+		Current           bool       `json:"current"`
+		Username          any        `json:"username"`
+		IPAddress         any        `json:"ipAddress"`
+		UserAgent         any        `json:"userAgent"`
+		ClientFingerprint any        `json:"clientFingerprint"`
+		CreatedAt         httpx.Time `json:"createdAt"`
+		LastActivityAt    httpx.Time `json:"lastActivityAt"`
+		EndedAt           httpx.Time `json:"endedAt"`
+		EndReason         any        `json:"endReason"`
+		Active            bool       `json:"active"`
+		ExpiresAt         httpx.Time `json:"expiresAt"`
 	}{
 		i.ID, i.Current, text(i.Username), text(i.IPAddress), text(i.UserAgent), text(i.ClientFingerprint),
-		wide(i.CreatedAt, i.hasCreated), wide(i.LastActivityAt, i.hasLast), wide(i.EndedAt, i.hasEnded),
-		text(i.EndReason), i.Active, expires,
+		httpx.UnixMilliTime(i.CreatedAt), httpx.UnixMilliTime(i.LastActivityAt), httpx.UnixMilliTime(i.EndedAt),
+		text(i.EndReason), i.Active, httpx.UnixMilliTime(i.ExpiresAt),
 	})
 }
 

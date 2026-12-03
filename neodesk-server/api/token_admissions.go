@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"log"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // tokenAdmissionPrefix is where the server notes a computer that was let
@@ -28,7 +30,7 @@ func (s *Server) noteTokenAdmission(token, deviceID, how string) {
 	if token == "" || deviceID == "" {
 		return
 	}
-	data, err := json.Marshal(map[string]string{"token": token, "device_id": deviceID, "how": how, "at": time.Now().UTC().Format(time.RFC3339)})
+	data, err := json.Marshal(map[string]string{"token": token, "device_id": deviceID, "how": how, "at": httpx.ISOTime(time.Now())})
 	if err == nil {
 		err = s.db.SetConfig(tokenAdmissionPrefix+token+"_"+deviceID, string(data))
 	}

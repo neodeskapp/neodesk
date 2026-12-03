@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 import json
-import time
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Any
+
+
+def iso_now() -> str:
+    """The current time as the server writes times: RFC 3339 in UTC with
+    milliseconds, "2026-12-02T14:03:05.123Z"."""
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 # The WebSocket subprotocol the gateway offers
@@ -26,9 +32,7 @@ class Message:
         obj: dict[str, Any] = {"type": self.type, "payload": self.payload}
         if self.id:
             obj["id"] = self.id
-        obj["timestamp"] = self.timestamp or time.strftime(
-            "%Y-%m-%dT%H:%M:%SZ", time.gmtime()
-        )
+        obj["timestamp"] = self.timestamp or iso_now()
         return json.dumps(obj, separators=(",", ":"))
 
     @classmethod

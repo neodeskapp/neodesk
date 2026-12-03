@@ -595,7 +595,7 @@ func TestSiteEnrollmentTokenEnrollsOneNode(t *testing.T) {
 	if len(list) != 1 || list[0].TokenHash != HashToken(token) || list[0].TokenHash == token || len(list[0].TokenHash) != 64 {
 		t.Fatalf("stored tokens %+v; want only the sha256 hex of the token", list)
 	}
-	if got := stored.ExpiresAt.Sub(stored.CreatedAt); got != 24*time.Hour {
+	if got := stored.ExpiresAt.Sub(stored.CreatedAt.Time); got != 24*time.Hour {
 		t.Errorf("token lives %v; want 24h", got)
 	}
 

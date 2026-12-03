@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
@@ -38,7 +39,7 @@ func createAPIKey(t *testing.T, database db.Database, plain, name, role, expires
 		KeyPrefix: plain[:8],
 		Name:      name,
 		Role:      role,
-		ExpiresAt: expiresAt,
+		ExpiresAt: httpx.StoredTime(expiresAt),
 	}); err != nil {
 		t.Fatal(err)
 	}

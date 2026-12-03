@@ -145,27 +145,27 @@
    "volatile": [
     {
      "path": "users[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[0].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[11].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[5].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[6].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[7].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -187,6 +187,7 @@
        "created_at": "<volatile>",
        "id": 2,
        "is_server_admin": false,
+       "last_login": null,
        "role": "operator",
        "totp_enabled": false,
        "username": "demo_operator"
@@ -196,6 +197,7 @@
        "created_at": "<volatile>",
        "id": 4,
        "is_server_admin": false,
+       "last_login": null,
        "role": "server_admin",
        "totp_enabled": false,
        "username": "demo_serveradmin"
@@ -205,6 +207,7 @@
        "created_at": "<volatile>",
        "id": 3,
        "is_server_admin": false,
+       "last_login": null,
        "role": "viewer",
        "totp_enabled": false,
        "username": "demo_viewer"
@@ -214,6 +217,7 @@
        "created_at": "<volatile>",
        "id": 5,
        "is_server_admin": false,
+       "last_login": null,
        "role": "admin",
        "totp_enabled": false,
        "username": "e2e_admin"
@@ -253,6 +257,7 @@
        "created_at": "<volatile>",
        "id": 12,
        "is_server_admin": false,
+       "last_login": null,
        "role": "pro",
        "totp_enabled": false,
        "username": "e2e_pro"
@@ -262,6 +267,7 @@
        "created_at": "<volatile>",
        "id": 7,
        "is_server_admin": false,
+       "last_login": null,
        "role": "server_admin",
        "totp_enabled": false,
        "username": "e2e_server_admin"
@@ -271,6 +277,7 @@
        "created_at": "<volatile>",
        "id": 6,
        "is_server_admin": false,
+       "last_login": null,
        "role": "super_admin",
        "totp_enabled": false,
        "username": "e2e_super_admin"
@@ -322,35 +329,37 @@
    "volatile": [
     {
      "path": "users[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[0].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[10].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
     {
      "path": "users[11].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[5].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[6].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[7].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[9].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     }
    ],
    "body": {
@@ -372,6 +381,7 @@
        "created_at": "<volatile>",
        "id": 2,
        "is_server_admin": false,
+       "last_login": null,
        "role": "operator",
        "totp_enabled": false,
        "username": "demo_operator"
@@ -381,6 +391,7 @@
        "created_at": "<volatile>",
        "id": 4,
        "is_server_admin": false,
+       "last_login": null,
        "role": "server_admin",
        "totp_enabled": false,
        "username": "demo_serveradmin"
@@ -390,6 +401,7 @@
        "created_at": "<volatile>",
        "id": 3,
        "is_server_admin": false,
+       "last_login": null,
        "role": "viewer",
        "totp_enabled": false,
        "username": "demo_viewer"
@@ -399,6 +411,7 @@
        "created_at": "<volatile>",
        "id": 5,
        "is_server_admin": false,
+       "last_login": null,
        "role": "admin",
        "totp_enabled": false,
        "username": "e2e_admin"
@@ -438,6 +451,7 @@
        "created_at": "<volatile>",
        "id": 12,
        "is_server_admin": false,
+       "last_login": null,
        "role": "pro",
        "totp_enabled": false,
        "username": "e2e_pro"
@@ -509,39 +523,42 @@
    "volatile": [
     {
      "path": "users[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[0].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[10].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
     {
      "path": "users[11].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[4].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
     {
      "path": "users[5].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[6].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[7].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "users[9].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     }
    ],
    "body": {
@@ -563,6 +580,7 @@
        "created_at": "<volatile>",
        "id": 2,
        "is_server_admin": false,
+       "last_login": null,
        "role": "operator",
        "totp_enabled": false,
        "username": "demo_operator"
@@ -572,6 +590,7 @@
        "created_at": "<volatile>",
        "id": 4,
        "is_server_admin": false,
+       "last_login": null,
        "role": "server_admin",
        "totp_enabled": false,
        "username": "demo_serveradmin"
@@ -581,6 +600,7 @@
        "created_at": "<volatile>",
        "id": 3,
        "is_server_admin": false,
+       "last_login": null,
        "role": "viewer",
        "totp_enabled": false,
        "username": "demo_viewer"
@@ -630,6 +650,7 @@
        "created_at": "<volatile>",
        "id": 12,
        "is_server_admin": false,
+       "last_login": null,
        "role": "pro",
        "totp_enabled": false,
        "username": "e2e_pro"

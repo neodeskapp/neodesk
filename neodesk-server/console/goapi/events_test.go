@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
 
@@ -51,7 +52,7 @@ func TestEventsGivesTheFramesOfTheWebsocket(t *testing.T) {
 		t.Errorf("timestamp = %v (%v), want the time of the event as RFC 3339 text", frame.Get("timestamp"), err)
 	}
 	// The frame is what the websocket sends for the same event.
-	if want := string(events.MarshalEvent(events.Event{Type: events.EventPeerIDChanged, Timestamp: stamp,
+	if want := string(events.MarshalEvent(events.Event{Type: events.EventPeerIDChanged, Timestamp: httpx.TimeOf(stamp),
 		Data: map[string]string{"old_id": "PEERBBB2", "new_id": "PEERBBB9", "source": "panel"}})); toJSON(t, frame) != want {
 		t.Errorf("frame = %s\n want   %s", toJSON(t, frame), want)
 	}

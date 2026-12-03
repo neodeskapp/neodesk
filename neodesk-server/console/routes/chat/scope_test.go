@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -162,6 +163,16 @@ func TestScopedOperator(t *testing.T) {
 		anna.sync(t)
 		if got := anna.takeAtLeast(1); len(got) != 1 || !strings.Contains(got[0], `"id":"dev1"`) || strings.Contains(got[0], `"id":"dev2"`) {
 			t.Errorf("anna's contacts without the API server: %q, want dev1 and not dev2", got)
+		} else if seen := regexp.MustCompile(`"last_seen":([^,}]*)`).FindAllStringSubmatch(got[0], -1); len(seen) < 2 {
+			t.Errorf("contacts without last_seen: %s", got[0])
+		} else {
+			// Every contacts frame has the API's times, as the API server's
+			// own contacts have them
+			for _, m := range seen {
+				if !regexp.MustCompile(`^"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z"$`).MatchString(m[1]) {
+					t.Errorf("last_seen is %s, want an API time", m[1])
+				}
+			}
 		}
 
 		anna.send(t, `{"type":"message","text":"to dev1","conversation_id":"dev1"}`)

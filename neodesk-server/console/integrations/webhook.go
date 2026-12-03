@@ -16,6 +16,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // endpointsSink is the sink of the targets table: webhooks and the
@@ -361,7 +363,7 @@ func (s *Service) Test(ctx context.Context, targetID, by string) (*Delivery, err
 	if own, ok := PresetFor(t.Kind).(OwnSink); ok {
 		sink = own.SinkName()
 	}
-	d := &Delivery{ID: "dlv_" + orderedID(), Sink: sink, TargetID: t.ID, EventID: ev.ID, EventType: WebhookTest, Status: StatusPending, Created: now, Updated: now}
+	d := &Delivery{ID: "dlv_" + orderedID(), Sink: sink, TargetID: t.ID, EventID: ev.ID, EventType: WebhookTest, Status: StatusPending, Created: httpx.MilliTime(now), Updated: httpx.MilliTime(now)}
 	if _, err := s.o.DB.Exec(ctx, `INSERT INTO integration_deliveries
 		(id, sink, target_id, event_id, event_type, status, attempts, next_ms, locked_until_ms, locked_by, created_ms, updated_ms)
 		VALUES (?, ?, ?, ?, ?, 'pending', 0, ?, ?, 'test', ?, ?)`,
@@ -377,7 +379,7 @@ func (s *Service) Test(ctx context.Context, targetID, by string) (*Delivery, err
 	if a.OK {
 		d.Status = StatusSucceeded
 	}
-	d.Updated = ms(s.o.Now())
+	d.Updated = httpx.MilliTime(ms(s.o.Now()))
 	_, err = s.o.DB.Exec(ctx, `UPDATE integration_deliveries SET status = ?, attempts = 1, locked_until_ms = 0, locked_by = '',
 		last_status = ?, last_error = ?, response_excerpt = ?, duration_ms = ?, updated_ms = ? WHERE id = ?`,
 		d.Status, d.LastStatus, d.LastError, d.ResponseExcerpt, d.DurationMS, d.Updated, d.ID)

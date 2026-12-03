@@ -11824,6 +11824,7 @@
     "invalid_value_for": "قيمة غير صالحة لـ {field}",
     "jwt_decode_failed": "تعذر فك ترميز JWT: {error}",
     "unsupported_shell": "الصدفة غير مدعومة. المسموح: {shells}",
-    "input_too_large": "الإدخال كبير جدًا (الحد الأقصى {size})"
+    "input_too_large": "الإدخال كبير جدًا (الحد الأقصى {size})",
+    "time_format": "يجب أن يكون {member} وقتًا بصيغة RFC 3339 مع منطقة زمنية، مثل {example}"
   }
 }

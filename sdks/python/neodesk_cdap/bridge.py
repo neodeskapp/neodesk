@@ -47,6 +47,7 @@ from neodesk_cdap.protocol import (
     auth_payload_api_key,
     auth_payload_device_token,
     auth_payload_user_password,
+    iso_now,
 )
 from neodesk_cdap.widgets import Widget
 
@@ -189,7 +190,7 @@ class CDAPBridge:
         await self._send("state_update", {
             "widget_id": widget_id,
             "value": value,
-            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "timestamp": iso_now(),
         })
 
     async def bulk_update(self, updates: dict[str, Any]) -> None:

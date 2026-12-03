@@ -11608,6 +11608,7 @@
     "invalid_value_for": "Valeur non valide pour {field}",
     "jwt_decode_failed": "Impossible de décoder le JWT : {error}",
     "unsupported_shell": "Shell non pris en charge. Autorisés : {shells}",
-    "input_too_large": "Entrée trop grande ({size} max.)"
+    "input_too_large": "Entrée trop grande ({size} max.)",
+    "time_format": "{member} doit être une heure au format RFC 3339 avec un fuseau horaire, par exemple {example}"
   }
 }

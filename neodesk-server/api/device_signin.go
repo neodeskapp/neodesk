@@ -15,6 +15,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto/devicevault"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
@@ -116,9 +117,9 @@ type signinStatus struct {
 	// SealedSignin: the device's NeoDesk signs in with a sealed packet,
 	// and no readable details are handed out for it (also before any
 	// details are saved)
-	SealedSignin bool   `json:"sealed_signin"`
-	UpdatedBy    string `json:"updated_by"`
-	UpdatedAt    string `json:"updated_at"`
+	SealedSignin bool       `json:"sealed_signin"`
+	UpdatedBy    string     `json:"updated_by"`
+	UpdatedAt    httpx.Time `json:"updated_at"`
 }
 
 func (s *Server) signinStatusOf(id string, row *db.DeviceSignin) signinStatus {
@@ -132,7 +133,7 @@ func (s *Server) signinStatusOf(id string, row *db.DeviceSignin) signinStatus {
 		return st
 	}
 	st.Set = true
-	st.Form, st.Auto, st.UpdatedBy, st.UpdatedAt = row.Form, row.Auto, row.UpdatedBy, row.UpdatedAt
+	st.Form, st.Auto, st.UpdatedBy, st.UpdatedAt = row.Form, row.Auto, row.UpdatedBy, httpx.StoredTime(row.UpdatedAt)
 	if s.deviceVault != nil {
 		if name, err := s.deviceVault.Open(row.DeviceID, devicevault.FieldUsername, row.UserNonce, row.UserCipher, row.KeyID); err == nil {
 			st.Username = name

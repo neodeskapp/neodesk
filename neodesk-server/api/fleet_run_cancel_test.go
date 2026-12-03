@@ -60,7 +60,7 @@ func TestFleetTaskRunNowAndCancel(t *testing.T) {
 		t.Fatalf("runs: %+v", runs)
 	}
 	for _, run := range runs {
-		if run.Status != db.FleetRunCancelled || !strings.Contains(run.Output, "Cancelled by") || run.FinishedAt == "" {
+		if run.Status != db.FleetRunCancelled || !strings.Contains(run.Output, "Cancelled by") || run.FinishedAt.IsZero() {
 			t.Errorf("a cancelled run: %+v", run)
 		}
 	}

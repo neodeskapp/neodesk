@@ -14,10 +14,10 @@ import "github.com/neodeskapp/neodesk/neodesk-server/console/contract"
 // knows, a window for the whole server without server.config, a window
 // that doesn't exist.
 func init() {
-	window := []string{"~data.window.id", "~data.window.start_ms", "~data.window.end_ms", "~data.window.created_ms",
-		"~data.window.updated_ms", "~data.window.run_start_ms", "~data.window.run_end_ms", "~data.window.zone"}
-	list := []string{"~data.windows[*].id", "~data.windows[*].start_ms", "~data.windows[*].end_ms", "~data.windows[*].created_ms",
-		"~data.windows[*].updated_ms", "~data.windows[*].run_start_ms", "~data.windows[*].run_end_ms", "~data.windows[*].zone",
+	window := []string{"~data.window.id", "%data.window.starts_at", "%data.window.ends_at", "%data.window.created_at",
+		"%data.window.updated_at", "%data.window.run_starts_at", "%data.window.run_ends_at", "~data.window.zone"}
+	list := []string{"~data.windows[*].id", "%data.windows[*].starts_at", "%data.windows[*].ends_at", "%data.windows[*].created_at",
+		"%data.windows[*].updated_at", "%data.windows[*].run_starts_at", "%data.windows[*].run_ends_at", "~data.windows[*].zone",
 		"~data.windows[*].created_by", "~data.windows[*].can_edit", "~data.total", "~data.server_zone"}
 
 	contract.Group("maintenance",
@@ -36,7 +36,7 @@ func init() {
 		contract.Case{Name: "get", Path: "/api/maintenance/windows/{mw}", Volatile: append(window, "~data.window.created_by", "~data.window.can_edit")},
 		contract.Case{Name: "list", Path: "/api/maintenance/windows", Query: map[string][]string{"state": {"running"}}, Volatile: list},
 		contract.Case{Name: "devices", Path: "/api/maintenance/devices", Query: map[string][]string{"device_id": {"900100001"}},
-			Volatile: []string{"~data.devices[*].window_id", "~data.devices[*].until_ms", "~data.devices[*].window_name", "~data.all"}},
+			Volatile: []string{"~data.devices[*].window_id", "%data.devices[*].ends_at", "~data.devices[*].window_name", "~data.all"}},
 		contract.Case{Name: "update", Method: "PATCH", Path: "/api/maintenance/windows/{mw}", Body: map[string]any{"note": "Windows and driver updates"},
 			Volatile: append(window, "~data.window.created_by")},
 		contract.Case{Name: "extend", Method: "POST", Path: "/api/maintenance/windows/{mw}/extend", Body: map[string]any{"minutes": 30},

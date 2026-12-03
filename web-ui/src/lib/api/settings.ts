@@ -465,12 +465,12 @@ export function saveEnrollment(body: { rich_approve: boolean; tag_picker: boolea
 /**
  * The server key check: whether devices need the server's key to connect.
  * While it is off, how many devices connected without the key since
- * counting_since (ISO time).
+ * counting_since (an API time; '' while nothing is counted).
  */
 export const ServerKeyCheck = v.looseObject({
 	enforced: v.optional(v.boolean(), false),
 	devices_without_key: v.optional(v.number(), 0),
-	counting_since: v.optional(v.string(), '')
+	counting_since: Text
 });
 export type ServerKeyCheck = v.InferOutput<typeof ServerKeyCheck>;
 

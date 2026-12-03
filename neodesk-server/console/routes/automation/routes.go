@@ -135,7 +135,7 @@ type ruleList struct {
 }
 
 // rules answers GET rules: every alert rule, the newest first. A paused
-// rule carries paused_until_ms and paused_by, a rule muted for devices
+// rule carries pause_ends_at and paused_by, a rule muted for devices
 // muted_devices, a rule with quiet hours quiet_hours.
 func (h *handlers) rules(w http.ResponseWriter, r *http.Request) {
 	rules, err := listRules(r.Context(), h.db)

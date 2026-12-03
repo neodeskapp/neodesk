@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
@@ -21,7 +22,7 @@ func TestShellUserThroughTheConsole(t *testing.T) {
 		w, gdb := signinWorld(t, sdb, nil)
 		identity := `{"product_sku":"neodesk-headless","conn_mode":"","capabilities":null,"schema":0,"shell_user":"ops"}`
 		if err := gdb.SaveTelemetrySnapshot(&db.TelemetrySnapshot{DeviceID: "SIGNC1", Kind: db.VerifiedIdentityKind, Status: "ok",
-			CollectedAt: time.Now().UTC().Format(time.RFC3339), Payload: identity}); err != nil {
+			CollectedAt: httpx.TimeOf(time.Now()), Payload: identity}); err != nil {
 			t.Fatalf("identity: %v", err)
 		}
 		admin, operator := w.As("admin"), w.As("operator")

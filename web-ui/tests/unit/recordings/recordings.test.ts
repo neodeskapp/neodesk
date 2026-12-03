@@ -57,7 +57,7 @@ const rec = (over: Partial<Recording>): Recording =>
 		id: 'a'.repeat(32),
 		device_id: '123',
 		session_id: null,
-		started_ms: 0,
+		started_at: 0,
 		format: 'webm',
 		...over
 	}) as Recording;
@@ -82,9 +82,9 @@ describe('words', () => {
 
 	test('the session history finds a recording by its session, else by time', () => {
 		const t0 = Date.parse('2026-11-29T09:00:00Z');
-		const named = rec({ id: 'b'.repeat(32), session_id: 7, started_ms: t0 + 5_000_000 });
-		const byTime = rec({ id: 'c'.repeat(32), started_ms: t0 + 30_000 });
-		const other = rec({ id: 'd'.repeat(32), device_id: '999', started_ms: t0 + 30_000 });
+		const named = rec({ id: 'b'.repeat(32), session_id: 7, started_at: t0 + 5_000_000 });
+		const byTime = rec({ id: 'c'.repeat(32), started_at: t0 + 30_000 });
+		const other = rec({ id: 'd'.repeat(32), device_id: '999', started_at: t0 + 30_000 });
 		const list = [named, byTime, other];
 		expect(words.recordingOf({ id: 7, started_at: '2026-11-29T09:00:00Z' }, list)?.id).toBe(named.id);
 		expect(

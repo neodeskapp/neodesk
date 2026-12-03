@@ -165,7 +165,7 @@ export interface CannedReply {
 	owner_id: number;
 	title: string;
 	body: string;
-	updated_at: number;
+	updated_at: string | null;
 }
 
 export interface AccountSettings {

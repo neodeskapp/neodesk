@@ -11,6 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	serverconfig "github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
@@ -166,7 +167,7 @@ func TestReadOnlyAccountQueuesNoCommand(t *testing.T) {
 		}
 
 		if err := gdb.SaveTelemetrySnapshot(&db.TelemetrySnapshot{DeviceID: id, Kind: "activity", Status: "ok",
-			Payload: `{"idle_seconds":7}`, CollectedAt: "2026-11-20T10:00:00Z"}); err != nil {
+			Payload: `{"idle_seconds":7}`, CollectedAt: httpx.StoredTime("2026-11-20T10:00:00Z")}); err != nil {
 			t.Fatal(err)
 		}
 		got := viewer.Do(http.MethodGet, "/api/devices/"+id+"/activity", "")

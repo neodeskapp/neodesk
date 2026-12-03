@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 func (s *SQLiteDB) AssignStrategy(strategyGUID string, peerKeys, userKeys, groupKeys []string) error {
@@ -233,7 +234,7 @@ func (s *SQLiteDB) SetStrategyEnabled(guid string, enabled bool) error {
 		return fmt.Errorf("strategy not found")
 	}
 	st.Enabled = enabled
-	st.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
+	st.UpdatedAt = httpx.TimeOf(time.Now())
 	return s.UpdateStrategy(guid, st)
 }
 

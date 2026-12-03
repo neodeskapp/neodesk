@@ -37,15 +37,15 @@
    "volatile": [
     {
      "path": "session.consent_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.id",
@@ -53,7 +53,7 @@
     },
     {
      "path": "session.redeemed_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -65,7 +65,7 @@
       "created_by": "e2e_admin",
       "device_id": "900400002",
       "email": "",
-      "ended_at": "",
+      "ended_at": null,
       "ended_by": "",
       "expires_at": "<volatile>",
       "folder_id": null,

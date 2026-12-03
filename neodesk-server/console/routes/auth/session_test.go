@@ -199,14 +199,20 @@ func TestVerify(t *testing.T) {
 		a.signIn("alice")
 		res := a.get("/api/auth/verify")
 		m := regexp.MustCompile(`^\{"success":true,"user":\{"id":(\d+),"username":"alice","role":"operator","preferred_language":"de"\},` +
-			`"session":\{"createdAt":(\d+),"lastActivityAt":(\d+),"loginIp":"127\.0\.0\.1","idleTimeoutMs":1800000,"maxAgeMs":86400000,"warnBeforeMs":60000,` +
-			`"idleExpiresAt":(\d+),"absoluteExpiresAt":(\d+),"serverNow":(\d+)\}\}$`).FindStringSubmatch(res.body)
+			`"session":\{"createdAt":"([^"]+)","lastActivityAt":"([^"]+)","loginIp":"127\.0\.0\.1","idleTimeoutMs":1800000,"maxAgeMs":86400000,"warnBeforeMs":60000,` +
+			`"idleExpiresAt":"([^"]+)","absoluteExpiresAt":"([^"]+)","serverNow":"([^"]+)"\}\}$`).FindStringSubmatch(res.body)
 		if res.status != http.StatusOK || m == nil {
 			t.Fatalf("verify: %d %s", res.status, res.body)
 		}
+		// The times are API times, RFC 3339 UTC with milliseconds
 		var id, created, last, idleEnd, absoluteEnd, now int64
-		for i, target := range []*int64{&id, &created, &last, &idleEnd, &absoluteEnd, &now} {
-			fmt.Sscan(m[i+1], target)
+		fmt.Sscan(m[1], &id)
+		for i, target := range []*int64{&created, &last, &idleEnd, &absoluteEnd, &now} {
+			at, err := time.Parse("2006-01-02T15:04:05.000Z", m[i+2])
+			if err != nil {
+				t.Fatalf("verify: %s is no API time: %v", m[i+2], err)
+			}
+			*target = at.UnixMilli()
 		}
 		after := time.Now().UnixMilli()
 		if id != alice || created < before || created > last || last > now || now > after ||
@@ -225,7 +231,7 @@ func TestVerifyOfSessionsWithOtherFields(t *testing.T) {
 	a.setSession(`{"userId":"7","user":{"id":"7","username":"old","role":"viewer","extra":true}}`)
 	a.setSession(`{"loginIp":"","createdAt":"` + fmt.Sprint(time.Now().UnixMilli()) + `"}`)
 	res := a.get("/api/auth/verify")
-	if res.status != http.StatusOK || !strings.HasPrefix(res.body, `{"success":true,"user":{"id":"7","username":"old","role":"viewer","extra":true},"session":{"createdAt":1`) ||
+	if res.status != http.StatusOK || !strings.HasPrefix(res.body, `{"success":true,"user":{"id":"7","username":"old","role":"viewer","extra":true},"session":{"createdAt":"20`) ||
 		!strings.Contains(res.body, `"loginIp":null,`) {
 		t.Errorf("verify: %d %s", res.status, res.body)
 	}
@@ -254,15 +260,12 @@ func TestSessionList(t *testing.T) {
 		a.signIn("alice")
 
 		res := a.get("/api/auth/sessions")
-		number := `\d+`
-		if w.db.IsPostgres() {
-			// The 64-bit columns have always gone out as text there
-			number = `"\d+"`
-		}
+		// The times are API times, the same on both databases
+		number := `"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z"`
 		entry := func(current bool, fingerprint, ended, reason string) string {
 			return fmt.Sprintf(`\{"id":"[\w-]{32}","current":%t,"username":"alice","ipAddress":"127\.0\.0\.1","userAgent":"auth-test/1","clientFingerprint":%s,`+
-				`"createdAt":%s,"lastActivityAt":%s,"endedAt":%s,"endReason":%s,"active":%t,"expiresAt":\d+\}`,
-				current, fingerprint, number, number, ended, reason, current)
+				`"createdAt":%s,"lastActivityAt":%s,"endedAt":%s,"endReason":%s,"active":%t,"expiresAt":%s\}`,
+				current, fingerprint, number, number, ended, reason, current, number)
 		}
 		wantBody := regexp.MustCompile(`^\{"success":true,"data":\{"sessions":\[` +
 			entry(true, "null", "null", "null") + `,` + entry(false, `"first-browser"`, number, `"replaced"`) +

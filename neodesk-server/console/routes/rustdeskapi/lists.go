@@ -12,6 +12,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
@@ -327,8 +328,9 @@ type groupPayload struct {
 	Team       team   `json:"team"`
 	AccessPerm int    `json:"access_perm"`
 	Note       any    `json:"note"`
-	CreatedAt  string `json:"created_at"`
-	Sort       int    `json:"sort"`
+	// CreatedAt is not kept for a group: always null.
+	CreatedAt httpx.Time `json:"created_at"`
+	Sort      int        `json:"sort"`
 }
 
 type accessibleGroupPayload struct {

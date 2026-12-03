@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
@@ -45,7 +46,7 @@ func TestAFleetTaskWindowEndsWhenItsLastDeviceReported(t *testing.T) {
 			return doneAt, true
 		}
 		addWindow(t, db, &Window{ID: "mw_task", Name: "Fleet task Updates", Scope: "PC000001", Schedule: Once, Source: SourceFleetTask,
-			FleetTaskID: "42", StartMS: now.Add(-20 * time.Minute).UnixMilli(), GraceMin: 15, CreatedMS: 1})
+			FleetTaskID: "42", StartMS: httpx.MilliTime(now.Add(-20 * time.Minute).UnixMilli()), GraceMin: 15, CreatedMS: 1})
 		r.svc.Sweep(context.Background())
 		r.sweep(t)
 
@@ -72,7 +73,7 @@ func TestAFleetTaskWindowEndsWhenItsLastDeviceReported(t *testing.T) {
 			t.Fatalf("%d mails after the grace time, want 1", n)
 		}
 		w, _ := GetWindow(context.Background(), db, "mw_task")
-		if w.EndMS != doneAt.UnixMilli() {
+		if int64(w.EndMS) != doneAt.UnixMilli() {
 			t.Errorf("end %d, want the time the last device reported", w.EndMS)
 		}
 		var types []string

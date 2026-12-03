@@ -12,6 +12,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jobs"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -134,7 +135,7 @@ func (h *handlers) runSchedule(ctx context.Context, id int64, s Schedule, slot t
 	if statusErr != nil {
 		return sent, errors.Join(err, statusErr)
 	}
-	attempt, fromText, toText := store.ISOTime(h.now()), store.ISOTime(from), store.ISOTime(to)
+	attempt, fromText, toText := httpx.ISOTime(h.now()), httpx.ISOTime(from), httpx.ISOTime(to)
 	st.LastAttemptAt, st.LastFrom, st.LastTo, st.LastSent, st.LastError = &attempt, &fromText, &toText, sent, nil
 	if sent > 0 {
 		st.LastSuccessAt = &attempt
@@ -246,8 +247,8 @@ func (h *handlers) sendReport(ctx context.Context, id int64, s Schedule, from, t
 	}
 	typ := row.Str("report_type")
 	filters := engine.Filters{
-		From: jsbind.String(store.ISOTime(from)),
-		To:   jsbind.String(store.ISOTime(to.Add(-time.Millisecond))),
+		From: jsbind.String(httpx.ISOTime(from)),
+		To:   jsbind.String(httpx.ISOTime(to.Add(-time.Millisecond))),
 	}
 	if len(s.Fields) > 0 || s.GroupBy != "" {
 		// the fields the owner sees now: one it lost is left out

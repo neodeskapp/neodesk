@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
@@ -52,7 +53,7 @@ func newWorld(t *testing.T) *world {
 	}
 	ids["outsider"] = outsider.ID
 	for _, o := range []db.Organization{{ID: "org-north", Name: "North", Slug: "north"}, {ID: "org-south", Name: "South", Slug: "south"}} {
-		o.CreatedAt = time.Now()
+		o.CreatedAt = httpx.TimeOf(time.Now())
 		if err := data.CreateOrganization(&o); err != nil {
 			t.Fatal(err)
 		}
@@ -65,7 +66,7 @@ func newWorld(t *testing.T) *world {
 		if m.user == "outsider" {
 			name = "outsider"
 		}
-		if err := data.CreateOrgUser(&db.OrgUser{ID: "ou-" + strconv.Itoa(i), OrgID: m.org, ServerUserID: ids[m.user], Username: name, Role: db.OrgRoleUser, CreatedAt: time.Now()}); err != nil {
+		if err := data.CreateOrgUser(&db.OrgUser{ID: "ou-" + strconv.Itoa(i), OrgID: m.org, ServerUserID: ids[m.user], Username: name, Role: db.OrgRoleUser, CreatedAt: httpx.TimeOf(time.Now())}); err != nil {
 			t.Fatal(err)
 		}
 	}

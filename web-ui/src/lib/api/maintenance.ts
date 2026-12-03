@@ -12,7 +12,7 @@
  */
 
 import * as v from 'valibot';
-import { api, request, wrapped } from './client.ts';
+import { api, request, TimeMsOr0, wrapped } from './client.ts';
 import { Str } from './lists.ts';
 
 const enc = encodeURIComponent;
@@ -39,8 +39,8 @@ export const Window = v.looseObject({
 	scope: Str,
 	/** once, weekly or cron */
 	schedule: Str,
-	start_ms: Int,
-	end_ms: Int,
+	starts_at: TimeMsOr0,
+	ends_at: TimeMsOr0,
 	days: v.optional(v.nullable(v.array(v.string())), []),
 	start_time: Str,
 	duration_min: Int,
@@ -55,8 +55,8 @@ export const Window = v.looseObject({
 	zone: Str,
 	state: v.optional(v.picklist(WINDOW_STATES), 'over'),
 	/** The run that is on now, or the next one; 0 when there is none */
-	run_start_ms: Int,
-	run_end_ms: Int,
+	run_starts_at: TimeMsOr0,
+	run_ends_at: TimeMsOr0,
 	/** How many devices it holds now; -1 for the whole server */
 	devices: Int,
 	/** How many alerts it held */
@@ -97,8 +97,8 @@ export interface WindowBody {
 	/** Starts a window that runs once, now, for that many minutes */
 	minutes?: number;
 	schedule?: 'once' | 'weekly' | 'cron';
-	start_ms?: number;
-	end_ms?: number;
+	starts_at?: string;
+	ends_at?: string;
 	days?: string[];
 	start_time?: string;
 	duration_min?: number;
@@ -140,7 +140,7 @@ export const HeldDevice = v.looseObject({
 	window_id: Str,
 	window_name: Str,
 	/** The end of the run; the grace time follows */
-	until_ms: Int,
+	ends_at: TimeMsOr0,
 	/** The run is over and the grace time runs */
 	grace: v.optional(v.boolean(), false),
 	/** The window's grace time in minutes */

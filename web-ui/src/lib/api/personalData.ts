@@ -9,7 +9,7 @@
  */
 
 import * as v from 'valibot';
-import { ApiError, api, clientMessages, getCsrfToken, wrapped } from './client.ts';
+import { ApiError, api, clientMessages, getCsrfToken, TimeMsOr0, wrapped } from './client.ts';
 
 const Allowed = v.looseObject({
 	allowed: v.boolean(),
@@ -21,7 +21,7 @@ export const HeldRecording = v.looseObject({
 	id: v.string(),
 	device_id: v.optional(v.string(), ''),
 	device_name: v.optional(v.string(), ''),
-	started_ms: v.optional(v.number(), 0),
+	started_at: TimeMsOr0,
 	reason: v.optional(v.string(), ''),
 	by: v.optional(v.string(), '')
 });

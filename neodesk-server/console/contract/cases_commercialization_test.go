@@ -70,7 +70,7 @@ func init() {
 			Name: "timesync-status", Path: "/api/panel/billing/timesync/status",
 			// The measured offset and the server's stratum can agree in two
 			// recordings
-			Volatile: []string{"offset_ms", "stratum", "last_check_at"},
+			Volatile: []string{"offset_ms", "stratum", "%last_check_at"},
 		},
 		contract.Case{
 			Name: "timesync-status-head", Method: "HEAD", Path: "/api/panel/billing/timesync/status", Roles: few,

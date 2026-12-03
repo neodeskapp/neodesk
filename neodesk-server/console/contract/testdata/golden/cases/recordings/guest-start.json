@@ -42,8 +42,16 @@
      "pattern": "^[9aA+/_=-]{16}$"
     },
     "data.recording.id",
+    {
+     "path": "data.recording.last_data_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     "data.recording.last_ms",
     "data.recording.session_id",
+    {
+     "path": "data.recording.started_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     "data.recording.started_ms"
    ],
    "body": {
@@ -58,24 +66,24 @@
        "duration_ms": 0,
        "encrypted": true,
        "end_reason": "",
-       "ended_ms": null,
+       "ended_at": null,
        "format": "webm",
        "guest_link": "<volatile>",
        "held": false,
+       "held_at": null,
        "hold_by": "",
        "hold_by_id": null,
-       "hold_ms": null,
        "hold_reason": "",
        "id": "<volatile>",
        "kind": "screen",
-       "last_ms": 0,
+       "last_data_at": "<volatile>",
        "mime": "",
        "mode": "always",
        "org_id": "",
        "session_id": null,
        "size": 0,
        "source": "guest",
-       "started_ms": 0,
+       "started_at": "<volatile>",
        "state": "recording",
        "storage": "folder",
        "stored": 0,

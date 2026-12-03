@@ -5,6 +5,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // RedeemOrgInvitation uses an open invitation once and makes the account
@@ -13,17 +15,17 @@ import (
 // of one invitation at once make one account (BUGS L42).
 func TestRedeemOrgInvitation(t *testing.T) {
 	freshStores(t, func(t *testing.T, store Database) {
-		if err := store.CreateOrganization(&Organization{ID: "org-i", Name: "Invites", Slug: "invites", Settings: "{}", CreatedAt: time.Now().UTC()}); err != nil {
+		if err := store.CreateOrganization(&Organization{ID: "org-i", Name: "Invites", Slug: "invites", Settings: "{}", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 			t.Fatal(err)
 		}
 		invite := func(hash string, expires time.Time) {
 			t.Helper()
-			if err := store.CreateOrgInvitation(&OrgInvitation{ID: "inv-" + hash, OrgID: "org-i", Token: hash, Email: hash + "@example.invalid", Role: OrgRoleUser, ExpiresAt: expires}); err != nil {
+			if err := store.CreateOrgInvitation(&OrgInvitation{ID: "inv-" + hash, OrgID: "org-i", Token: hash, Email: hash + "@example.invalid", Role: OrgRoleUser, ExpiresAt: httpx.TimeOf(expires)}); err != nil {
 				t.Fatal(err)
 			}
 		}
 		account := func(name string) *OrgUser {
-			return &OrgUser{ID: "ou-" + name, Username: name, PasswordHash: "hash", Role: OrgRoleUser, CreatedAt: time.Now().UTC()}
+			return &OrgUser{ID: "ou-" + name, Username: name, PasswordHash: "hash", Role: OrgRoleUser, CreatedAt: httpx.TimeOf(time.Now().UTC())}
 		}
 		hour := time.Now().UTC().Add(time.Hour)
 		invite("h1", hour)

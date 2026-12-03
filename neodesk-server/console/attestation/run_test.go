@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -17,6 +18,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
@@ -405,7 +407,7 @@ func play(t *testing.T, db *store.DB, sc *scenarioRecord, start time.Time) []str
 		if !s.Start() {
 			t.Fatalf("run %d did not start", i)
 		}
-		if got := statusString(s.Status(ctx)); got != node.StatusAfterStart {
+		if got := statusString(s.Status(ctx)); got != apiTimes(node.StatusAfterStart) {
 			differ("run %d status after start:\n  node %s\n    go %s", i, node.StatusAfterStart, got)
 		}
 		r := <-s.starts
@@ -421,14 +423,14 @@ func play(t *testing.T, db *store.DB, sc *scenarioRecord, start time.Time) []str
 			differ("run %d succeeded with %s; node failed with %s", i, branding.Stringify(result), node.Outcome.Error)
 		case !node.Outcome.OK && branding.Message(err) != node.Outcome.Error:
 			differ("run %d failed with %q, node %q", i, branding.Message(err), node.Outcome.Error)
-		case node.Outcome.OK && branding.Stringify(result) != node.Outcome.Result:
+		case node.Outcome.OK && branding.Stringify(result) != apiTimes(node.Outcome.Result):
 			differ("run %d result:\n  node %s\n    go %s", i, node.Outcome.Result, branding.Stringify(result))
 		}
 		if len(emits) != len(node.Emits) {
 			differ("run %d: %d steps, node %d", i, len(emits), len(node.Emits))
 		}
 		for j := 0; j < min(len(emits), len(node.Emits)); j++ {
-			if emits[j].T != node.Emits[j].T || emits[j].Status != node.Emits[j].Status {
+			if emits[j].T != node.Emits[j].T || emits[j].Status != apiTimes(node.Emits[j].Status) {
 				differ("run %d step %d:\n  node %d %s\n    go %d %s", i, j, node.Emits[j].T, node.Emits[j].Status, emits[j].T, emits[j].Status)
 				break
 			}
@@ -440,8 +442,8 @@ func play(t *testing.T, db *store.DB, sc *scenarioRecord, start time.Time) []str
 		}
 		// SA4: after a run the phase is idle again, where Node's stayed at
 		// cool-down
-		statusAfter := strings.Replace(node.StatusAfter, `"phase":"cool-down"`, `"phase":"idle"`, 1)
-		if statusAfter != node.StatusAfter {
+		statusAfter := strings.Replace(apiTimes(node.StatusAfter), `"phase":"cool-down"`, `"phase":"idle"`, 1)
+		if statusAfter != apiTimes(node.StatusAfter) {
 			idleAfterRun++
 		}
 		if got := statusString(s.Status(ctx)); got != statusAfter {
@@ -454,10 +456,10 @@ func play(t *testing.T, db *store.DB, sc *scenarioRecord, start time.Time) []str
 		if err != nil {
 			t.Fatal(err)
 		}
-		if found != (node.Row != nil) || (found && row != *node.Row) {
+		if found != (node.Row != nil) || (found && row != apiTimes(*node.Row)) {
 			differ("run %d stored row %q (%v), node %v", i, row, found, show(node.Row))
 		}
-		if got := branding.Stringify(s.LastResult(ctx)); got != node.LastResult {
+		if got := branding.Stringify(s.LastResult(ctx)); got != apiTimes(node.LastResult) {
 			differ("run %d last result %s, node %s", i, got, node.LastResult)
 		}
 	}
@@ -624,4 +626,17 @@ func writeFixedRuns(t *testing.T, fixed map[string]map[string]fixedRun) {
 	if err := os.WriteFile(path, out.Bytes(), 0o644); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// nodeTS is a reading's time as Node wrote it, Unix milliseconds in "ts".
+var nodeTS = regexp.MustCompile(`"ts":(\d+)`)
+
+// apiTimes is Node's text with the readings' times as the API writes
+// times now (the formats standard): "at" in RFC 3339 UTC with
+// milliseconds.
+func apiTimes(node string) string {
+	return nodeTS.ReplaceAllStringFunc(node, func(m string) string {
+		ms, _ := strconv.ParseInt(nodeTS.FindStringSubmatch(m)[1], 10, 64)
+		return `"at":"` + httpx.ISOTime(time.UnixMilli(ms)) + `"`
+	})
 }

@@ -22,6 +22,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -417,7 +418,7 @@ func (m *Monitor) save(ctx context.Context, id Param, status string, rtt, status
 	if err != nil {
 		return err
 	}
-	lastStatus, checkedAt := Text(status), Text(store.ISOTime(m.now()))
+	lastStatus, checkedAt := Text(status), Text(httpx.ISOTime(m.now()))
 	if _, err = UpdateTarget(ctx, m.db, id, TargetChanges{LastStatus: &lastStatus, LastCheckAt: &checkedAt, LastRTT: &rtt}); err != nil {
 		return err
 	}
@@ -429,7 +430,7 @@ func (m *Monitor) save(ctx context.Context, id Param, status string, rtt, status
 // interval from being skipped because the poll before finished a moment
 // late. A target that was never checked is due.
 func (m *Monitor) IsDue(target *Target, now time.Time) bool {
-	last, ok := jsDate(target.LastCheckAt.String())
+	last, ok := jsDate(target.LastCheckAt.Text())
 	if !ok {
 		return true
 	}

@@ -29,6 +29,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 const (
@@ -334,8 +336,8 @@ func (s *Server) handleCreatePairingCode(w http.ResponseWriter, r *http.Request)
 	record := &pairingRecord{
 		ID:        hash[:16],
 		Label:     label,
-		CreatedAt: now.Format(time.RFC3339),
-		ExpiresAt: now.Add(pairingCodeTTL).Format(time.RFC3339),
+		CreatedAt: httpx.ISOTime(now),
+		ExpiresAt: httpx.ISOTime(now.Add(pairingCodeTTL)),
 		CreatedBy: actorFromCtx(r),
 		UsesLeft:  pairingCodeMaxUses,
 
@@ -357,7 +359,7 @@ func (s *Server) handleCreatePairingCode(w http.ResponseWriter, r *http.Request)
 		"id":         record.ID,
 		"label":      label,
 		"host":       s.publicHost(r),
-		"expires_at": record.ExpiresAt,
+		"expires_at": httpx.StoredTime(record.ExpiresAt),
 		"expires_in": int(pairingCodeTTL.Seconds()),
 	})
 }
@@ -374,13 +376,13 @@ func (s *Server) handleListPairingCodes(w http.ResponseWriter, r *http.Request) 
 		items = append(items, map[string]any{
 			"id":         entry.Record.ID,
 			"label":      entry.Record.Label,
-			"created_at": entry.Record.CreatedAt,
-			"expires_at": entry.Record.ExpiresAt,
+			"created_at": httpx.StoredTime(entry.Record.CreatedAt),
+			"expires_at": httpx.StoredTime(entry.Record.ExpiresAt),
 			"created_by": entry.Record.CreatedBy,
 		})
 	}
 	sort.Slice(items, func(i, j int) bool {
-		return fmt.Sprint(items[i]["created_at"]) < fmt.Sprint(items[j]["created_at"])
+		return items[i]["created_at"].(httpx.Time).Before(items[j]["created_at"].(httpx.Time).Time)
 	})
 	writeJSON(w, http.StatusOK, map[string]any{"success": true, "codes": items, "count": len(items)})
 }

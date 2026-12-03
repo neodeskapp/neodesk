@@ -7,7 +7,7 @@
  */
 
 import * as v from 'valibot';
-import { api, request, wrapped } from './client.ts';
+import { api, request, TimeMs, TimeMsOr0, wrapped } from './client.ts';
 
 const Str = v.pipe(
 	v.optional(v.nullable(v.union([v.string(), v.number()])), ''),
@@ -249,19 +249,24 @@ export function listScheduleRecipients(signal?: AbortSignal): Promise<RecipientA
 
 /* ── Trends (last days of sessions and help requests) ── */
 
-const Ms = v.pipe(
-	v.optional(v.nullable(v.number()), null),
-	v.transform((n) => n ?? null)
+/** A session's start and end, and a help request's times, in milliseconds */
+const TrendSession = v.pipe(
+	v.looseObject({ started_at: TimeMsOr0, ended_at: TimeMs }),
+	v.transform((s) => ({ start: s.started_at, end: s.ended_at }))
+);
+const TrendHelp = v.pipe(
+	v.looseObject({ created_at: TimeMsOr0, updated_at: TimeMs, status: Str }),
+	v.transform((h) => ({ created: h.created_at, updated: h.updated_at, status: h.status }))
 );
 
 export const Trends = v.looseObject({
 	days: v.optional(v.number()),
 	sessions: v.pipe(
-		v.optional(v.nullable(v.array(v.looseObject({ start: v.number(), end: Ms }))), null),
+		v.optional(v.nullable(v.array(TrendSession)), null),
 		v.transform((a) => a ?? [])
 	),
 	help: v.pipe(
-		v.optional(v.nullable(v.array(v.looseObject({ created: v.number(), updated: Ms, status: Str }))), null),
+		v.optional(v.nullable(v.array(TrendHelp)), null),
 		v.transform((a) => a ?? [])
 	),
 	devicesChecked: v.pipe(

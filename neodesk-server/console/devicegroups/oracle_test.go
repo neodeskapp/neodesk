@@ -16,6 +16,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
 
 // The tests in this file replay what the Node console's device group
@@ -185,7 +186,8 @@ func same(t *testing.T, got any, want json.RawMessage) bool {
 	if err := json.Unmarshal(encoded, &a); err != nil {
 		t.Fatal(err)
 	}
-	if err := json.Unmarshal(want, &b); err != nil {
+	// Node's times as the API writes them now (the formats standard)
+	if err := json.Unmarshal([]byte(storetest.APITimes(string(want))), &b); err != nil {
 		t.Fatal(err)
 	}
 	return reflect.DeepEqual(a, b)

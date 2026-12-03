@@ -49,7 +49,7 @@ func (s *SQLiteDB) CreateClientSession(sess *ClientSession) error {
 		(token_hash, user_id, client_id, client_uuid, expires_at, last_used, created_at, revoked, ip_address)
 		VALUES (?, ?, ?, ?, ?, COALESCE(NULLIF(?, ''), datetime('now')), datetime('now'), 0, ?)`,
 		sess.TokenHash, sess.UserID, sess.ClientID, sess.ClientUUID,
-		sess.ExpiresAt, sess.LastUsed, sess.IPAddress)
+		sqliteText(sess.ExpiresAt), sqliteText(sess.LastUsed), sess.IPAddress)
 	if err != nil {
 		return fmt.Errorf("db: CreateClientSession: %w", err)
 	}

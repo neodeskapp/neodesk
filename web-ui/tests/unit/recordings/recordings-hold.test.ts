@@ -41,9 +41,9 @@ const base = {
 	username: 'anna',
 	mode: 'on_request',
 	state: 'finished',
-	started_ms: Date.UTC(2026, 10, 20, 9),
-	ended_ms: Date.UTC(2026, 10, 20, 10),
-	last_ms: Date.UTC(2026, 10, 20, 10),
+	started_at: new Date(Date.UTC(2026, 10, 20, 9)).toISOString(),
+	ended_at: new Date(Date.UTC(2026, 10, 20, 10)).toISOString(),
+	last_data_at: new Date(Date.UTC(2026, 10, 20, 10)).toISOString(),
 	duration_ms: 60_000,
 	size: 2048,
 	stored: 2100,
@@ -57,7 +57,7 @@ const heldOne = {
 	device_id: 'PC1',
 	device_name: 'Reception',
 	held: true,
-	hold_ms: Date.UTC(2026, 10, 28, 9),
+	held_at: new Date(Date.UTC(2026, 10, 28, 9)).toISOString(),
 	hold_reason: 'Case 2026-17',
 	hold_by: 'ben'
 };
@@ -67,7 +67,7 @@ const freeOne = {
 	device_id: 'PC2',
 	device_name: 'Lab',
 	held: false,
-	hold_ms: null,
+	held_at: null,
 	hold_reason: '',
 	hold_by: ''
 };
@@ -100,14 +100,20 @@ beforeEach(() => {
 			return json(200, {
 				success: true,
 				data: {
-					recording: { ...freeOne, held: true, hold_ms: Date.now(), hold_reason: reason, hold_by: 'me' }
+					recording: {
+						...freeOne,
+						held: true,
+						held_at: new Date().toISOString(),
+						hold_reason: reason,
+						hold_by: 'me'
+					}
 				}
 			});
 		}
 		if (path === `/api/recordings/${heldOne.id}/hold` && method === 'DELETE')
 			return json(200, {
 				success: true,
-				data: { recording: { ...heldOne, held: false, hold_ms: null, hold_reason: '', hold_by: '' } }
+				data: { recording: { ...heldOne, held: false, held_at: null, hold_reason: '', hold_by: '' } }
 			});
 		if (path === `/api/recordings/${freeOne.id}` && method === 'DELETE')
 			return json(deleteAnswer.status, deleteAnswer.body);

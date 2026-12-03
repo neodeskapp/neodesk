@@ -506,10 +506,12 @@
               "description": "How many sessions the device reported after this summary and before the next"
              },
              "reported_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "received_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              }
             }
            }
@@ -626,7 +628,8 @@
               ]
              },
              "created_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "device_id": {
               "type": "string"
@@ -635,13 +638,15 @@
               "type": "integer"
              },
              "ended_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "id": {
               "type": "integer"
              },
              "started_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "window_title": {
               "type": "string"
@@ -676,10 +681,12 @@
               ]
              },
              "reported_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "received_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              }
             }
            }
@@ -1456,7 +1463,7 @@
    "get": {
     "operationId": "accountVerify",
     "summary": "Check that the token works and show the account it signs in as",
-    "description": "The times are in milliseconds since 1970; the console uses them for its idle warning.",
+    "description": "The console uses the times for its idle warning.",
     "tags": [
      "account"
     ],
@@ -1497,16 +1504,18 @@
            "properties": {
             "createdAt": {
              "type": [
-              "number",
+              "string",
               "null"
              ],
+             "format": "date-time",
              "description": "The sign-in"
             },
             "lastActivityAt": {
              "type": [
-              "number",
+              "string",
               "null"
-             ]
+             ],
+             "format": "date-time"
             },
             "loginIp": {
              "type": [
@@ -1526,20 +1535,23 @@
             },
             "idleExpiresAt": {
              "type": [
-              "number",
+              "string",
               "null"
              ],
+             "format": "date-time",
              "description": "When the session ends without a request"
             },
             "absoluteExpiresAt": {
              "type": [
-              "number",
+              "string",
               "null"
              ],
+             "format": "date-time",
              "description": "When the session ends at the latest"
             },
             "serverNow": {
-             "type": "integer",
+             "type": "string",
+             "format": "date-time",
              "description": "The server's clock"
             }
            }
@@ -1657,7 +1669,8 @@
              },
              "triggered_at": {
               "type": "string",
-              "description": "On SQLite the stored text, on PostgreSQL an ISO time with milliseconds"
+              "format": "date-time",
+              "description": "On SQLite the stored text, on PostgreSQL an ISO time with"
              },
              "acknowledged": {
               "type": [
@@ -1677,14 +1690,16 @@
                "string",
                "null"
               ],
-              "description": "On SQLite the stored text, on PostgreSQL an ISO time with milliseconds"
+              "format": "date-time",
+              "description": "On SQLite the stored text, on PostgreSQL an ISO time with"
              },
              "created_at": {
               "type": [
                "string",
                "null"
               ],
-              "description": "On SQLite the stored text, on PostgreSQL an ISO time with milliseconds"
+              "format": "date-time",
+              "description": "On SQLite the stored text, on PostgreSQL an ISO time with"
              }
             }
            }
@@ -4213,10 +4228,12 @@
              "type": [
               "string",
               "null"
-             ]
+             ],
+             "format": "date-time"
             },
             "updatedAt": {
-             "type": "string"
+             "type": "string",
+             "format": "date-time"
             },
             "changes": {
              "type": "array",
@@ -5578,8 +5595,8 @@
               }
              },
              "at": {
-              "type": "integer",
-              "description": "Milliseconds since 1970"
+              "type": "string",
+              "format": "date-time"
              }
             },
             "required": [
@@ -7491,10 +7508,12 @@
               "description": "The token a Companion enrolls with"
              },
              "created_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "updated_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              }
             }
            }
@@ -8086,7 +8105,8 @@
             "description": "What the device reported about the event, as JSON"
            },
            "created_at": {
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
            }
           }
          }
@@ -8783,7 +8803,8 @@
              "description": "true for a new group"
             },
             "created_at": {
-             "type": "string"
+             "type": "string",
+             "format": "date-time"
             },
             "guid": {
              "type": "string"
@@ -9701,7 +9722,8 @@
                  "type": "number"
                 },
                 "updated_at": {
-                 "type": "string"
+                 "type": "string",
+                 "format": "date-time"
                 }
                }
               },
@@ -9720,7 +9742,8 @@
                   "type": "number"
                  },
                  "time": {
-                  "type": "string"
+                  "type": "string",
+                  "format": "date-time"
                  },
                  "net_rx": {
                   "type": [
@@ -12889,7 +12912,11 @@
            ]
           },
           "last_online": {
-           "type": "string"
+           "type": [
+            "string",
+            "null"
+           ],
+           "format": "date-time"
           },
           "can_unblock": {
            "type": "boolean",
@@ -17514,7 +17541,8 @@
              "type": [
               "string",
               "null"
-             ]
+             ],
+             "format": "date-time"
             },
             "installedVersion": {
              "type": [
@@ -17908,7 +17936,8 @@
              "type": [
               "string",
               "null"
-             ]
+             ],
+             "format": "date-time"
             },
             "installedVersion": {
              "type": [
@@ -18588,15 +18617,15 @@
               "description": "The account that closed it; empty unless the status is resolved"
              },
              "created_at": {
-              "type": "number",
-              "description": "Milliseconds since 1970"
+              "type": "string",
+              "format": "date-time"
              },
              "updated_at": {
               "type": [
-               "number",
+               "string",
                "null"
               ],
-              "description": "Milliseconds since 1970"
+              "format": "date-time"
              }
             },
             "required": [
@@ -21567,7 +21596,8 @@
               "type": [
                "string",
                "null"
-              ]
+              ],
+              "format": "date-time"
              },
              "cpu": {
               "type": "string"
@@ -21607,6 +21637,7 @@
                "string",
                "null"
               ],
+              "format": "date-time",
               "description": "When the server received the report"
              },
              "memory_total_mb": {
@@ -21707,7 +21738,8 @@
            "type": [
             "string",
             "null"
-           ]
+           ],
+           "format": "date-time"
           },
           "device_id": {
            "type": "string"
@@ -21804,7 +21836,8 @@
            "type": [
             "string",
             "null"
-           ]
+           ],
+           "format": "date-time"
           },
           "software": {
            "type": "object",
@@ -21818,7 +21851,8 @@
                 "type": [
                  "string",
                  "null"
-                ]
+                ],
+                "format": "date-time"
                },
                "name": {
                 "type": "string"
@@ -21856,13 +21890,15 @@
              "type": [
               "string",
               "null"
-             ]
+             ],
+             "format": "date-time"
             },
             "timestamp": {
              "type": [
               "string",
               "null"
-             ]
+             ],
+             "format": "date-time"
             },
             "uptime_secs": {
              "type": "integer"
@@ -23594,8 +23630,12 @@
            "type": "boolean"
           },
           "cert_modified": {
-           "type": "string",
-           "description": "When the certificate file changed, RFC 3339; empty without the file"
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "When the certificate file changed, RFC 3339; empty without the file",
+           "format": "date-time"
           }
          },
          "description": "Only enabled when MeshCentral support is off"
@@ -24852,6 +24892,7 @@
              "string",
              "null"
             ],
+            "format": "date-time",
             "description": "On SQLite the stored text, on PostgreSQL an ISO time"
            }
           }
@@ -25440,7 +25481,8 @@
               "type": "boolean"
              },
              "joined_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "device_type": {
               "type": "string",
@@ -25463,7 +25505,8 @@
              "description": "Why, such as key_changed"
             },
             "at": {
-             "type": "string"
+             "type": "string",
+             "format": "date-time"
             },
             "key_request": {
              "type": "boolean",
@@ -26421,7 +26464,8 @@
                      "type": "string"
                     },
                     "at": {
-                     "type": "string"
+                     "type": "string",
+                     "format": "date-time"
                     }
                    }
                   },
@@ -27033,10 +27077,12 @@
              "type": "boolean"
             },
             "startedAt": {
-             "type": "string"
+             "type": "string",
+             "format": "date-time"
             },
             "updatedAt": {
-             "type": "string"
+             "type": "string",
+             "format": "date-time"
             },
             "changes": {
              "type": "array",
@@ -31445,10 +31491,12 @@
               "type": "string"
              },
              "created_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "updated_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "steps": {
               "type": "integer",
@@ -32046,7 +32094,8 @@
               "description": "Who ran it; schedule:<creator> for a scheduled run"
              },
              "created_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              }
             }
            }
@@ -33032,7 +33081,8 @@
               "type": "string"
              },
              "created_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "member_count": {
               "type": "integer",
@@ -41413,7 +41463,7 @@
    "get": {
     "operationId": "recordingsList",
     "summary": "List recordings, newest first",
-    "description": "Only recordings of the devices the account sees; for an account limited to some devices a device_id outside them answers no rows. Times are milliseconds since 1970 (UTC).",
+    "description": "Only recordings of the devices the account sees; for an account limited to some devices a device_id outside them answers no rows.",
     "tags": [
      "recordings"
     ],
@@ -45255,6 +45305,7 @@
           },
           "created_at": {
            "type": "string",
+           "format": "date-time",
            "description": "As the database holds it"
           },
           "payload": {
@@ -46058,7 +46109,7 @@
    "get": {
     "operationId": "reportsTrends",
     "summary": "Show the remote sessions and help requests of the last days",
-    "description": "The remote sessions and help requests of the last days, as times in milliseconds, for the charts of the reports page. The result is kept for five minutes for every account. An account limited to some devices gets the sessions and counts of those.",
+    "description": "The remote sessions and help requests of the last days, for the charts of the reports page. The result is kept for five minutes for every account. An account limited to some devices gets the sessions and counts of those.",
     "tags": [
      "reports"
     ],
@@ -46093,51 +46144,56 @@
              "type": "integer"
             },
             "since": {
-             "type": "integer",
-             "description": "Start of the period, in milliseconds since 1970"
+             "type": "string",
+             "format": "date-time",
+             "description": "Start of the period"
             },
             "sessions": {
              "type": "array",
              "items": {
               "type": "object",
               "properties": {
-               "start": {
-                "type": "integer"
+               "started_at": {
+                "type": "string",
+                "format": "date-time"
                },
-               "end": {
+               "ended_at": {
                 "type": [
-                 "integer",
+                 "string",
                  "null"
                 ],
+                "format": "date-time",
                 "description": "null while the session runs"
                }
               }
              },
-             "description": "Remote sessions that started in the period, in milliseconds"
+             "description": "Remote sessions that started in the period"
             },
             "help": {
              "type": "array",
              "items": {
               "type": "object",
               "properties": {
-               "created": {
+               "created_at": {
                 "type": [
-                 "integer",
+                 "string",
                  "null"
-                ]
+                ],
+                "format": "date-time"
                },
-               "updated": {
+               "updated_at": {
                 "type": [
-                 "integer",
+                 "string",
                  "null"
-                ]
+                ],
+                "format": "date-time"
                },
                "status": {
                 "type": "string"
                }
               }
              },
-             "description": "Help requests made or changed in the period, times in milliseconds; null for a time that cannot be read"
+             "description": "Help requests made or changed in the period; null for a time that cannot be read"
             },
             "devicesChecked": {
              "type": "integer",
@@ -46149,8 +46205,9 @@
            }
           },
           "generatedAt": {
-           "type": "integer",
-           "description": "When the result was collected, in milliseconds since 1970"
+           "type": "string",
+           "format": "date-time",
+           "description": "When the result was collected"
           }
          }
         }
@@ -46661,9 +46718,9 @@
              "items": {
               "type": "object",
               "properties": {
-               "ts": {
-                "type": "integer",
-                "description": "Milliseconds since 1970"
+               "at": {
+                "type": "string",
+                "format": "date-time"
                },
                "connections": {
                 "type": "integer"
@@ -47118,9 +47175,9 @@
           "snapshot": {
            "type": "object",
            "properties": {
-            "ts": {
-             "type": "integer",
-             "description": "Milliseconds since 1970"
+            "at": {
+             "type": "string",
+             "format": "date-time"
             },
             "cpu": {
              "type": "number",
@@ -47248,8 +47305,9 @@
              "items": {
               "type": "object",
               "properties": {
-               "ts": {
-                "type": "integer"
+               "at": {
+                "type": "string",
+                "format": "date-time"
                },
                "cpu": {
                 "type": "number"
@@ -48285,7 +48343,8 @@
               "type": [
                "string",
                "null"
-              ]
+              ],
+              "format": "date-time"
              },
              "username": {
               "type": [
@@ -48446,7 +48505,8 @@
                 "type": [
                  "string",
                  "null"
-                ]
+                ],
+                "format": "date-time"
                },
                "username": {
                 "type": [
@@ -50392,10 +50452,12 @@
               "description": "1 or 0 on SQLite, true or false on PostgreSQL"
              },
              "created_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "updated_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              }
             },
             "required": [
@@ -56345,8 +56407,12 @@
              "description": "Full backups only: restart the server to finish"
             },
             "backupDate": {
-             "type": "string",
-             "description": "Settings snapshots only: when the snapshot was made"
+             "type": [
+              "string",
+              "null"
+             ],
+             "description": "Settings snapshots only: when the snapshot was made",
+             "format": "date-time"
             },
             "backupVersion": {
              "type": "string",
@@ -56622,8 +56688,9 @@
              "description": "Only when it failed: why"
             },
             "at": {
-             "type": "integer",
-             "description": "When it ran, in milliseconds since 1970 (UTC)"
+             "type": "string",
+             "format": "date-time",
+             "description": "When it ran (UTC)"
             },
             "identity": {
              "type": "object",
@@ -57164,7 +57231,8 @@
               "type": [
                "string",
                "null"
-              ]
+              ],
+              "format": "date-time"
              },
              "filesBackedUp": {},
              "fileCount": {
@@ -57508,7 +57576,8 @@
                 "type": "string"
                },
                "date": {
-                "type": "string"
+                "type": "string",
+                "format": "date-time"
                },
                "author": {
                 "type": "string"
@@ -57859,7 +57928,11 @@
              "type": "string"
             },
             "latestDate": {
-             "type": "string"
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time"
             },
             "latestAuthor": {
              "type": "string"
@@ -58408,7 +58481,8 @@
                "type": "integer"
               },
               "at": {
-               "type": "string"
+               "type": "string",
+               "format": "date-time"
               }
              }
             }
@@ -60369,10 +60443,12 @@
               "format": "date-time"
              },
              "started_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "ended_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "device_id": {
               "type": "string"
@@ -62221,7 +62297,8 @@
             "type": "string"
            },
            "assigned_at": {
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
            },
            "online": {
             "type": "boolean"
@@ -62595,7 +62672,8 @@
             "type": "integer"
            },
            "assigned_at": {
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
            }
           },
           "required": [
@@ -63429,8 +63507,8 @@
            "string",
            "null"
           ],
-          "description": "When it is due, as an RFC 3339 time; null for never",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "When it is due, as an RFC 3339 time; null for never"
          }
         }
        }
@@ -67181,6 +67259,7 @@
            "string",
            "null"
           ],
+          "format": "date-time",
           "description": "End date (2026-12-31 or an RFC 3339 time, not in the past); the account is disabled then. null or \"\" removes it. Not for your own account"
          },
          "inactive_exempt": {
@@ -67350,7 +67429,8 @@
                 "type": [
                  "string",
                  "null"
-                ]
+                ],
+                "format": "date-time"
                },
                "details": {
                 "type": "string"
@@ -68638,8 +68718,8 @@
            "properties": {
             "expires_at": {
              "type": "string",
-             "description": "Until when the link works",
-             "format": "date-time"
+             "format": "date-time",
+             "description": "Until when the link works"
             }
            }
           }
@@ -72908,11 +72988,16 @@
            "type": "boolean"
           },
           "created_at": {
-           "type": "string"
+           "type": "string",
+           "format": "date-time"
           },
           "last_login": {
-           "type": "string",
-           "description": "\"\" when it never signed in"
+           "type": [
+            "string",
+            "null"
+           ],
+           "format": "date-time",
+           "description": "null when it never signed in"
           }
          }
         }
@@ -77169,8 +77254,9 @@
               "description": "Always true for an account"
              },
              "last_seen": {
-              "type": "integer",
-              "description": "Milliseconds since 1970; 0 for an account"
+              "type": "string",
+              "format": "date-time",
+              "description": "Null for an account"
              },
              "unread": {
               "type": "integer"
@@ -78624,7 +78710,8 @@
            "type": "integer"
           },
           "created_at": {
-           "type": "string"
+           "type": "string",
+           "format": "date-time"
           }
          }
         }
@@ -79168,8 +79255,12 @@
            "description": "Per kind, whose rule it is"
           },
           "updated_at": {
-           "type": "string",
-           "description": "When the latest of these rules was saved, RFC 3339; \"\" without rules"
+           "type": [
+            "string",
+            "null"
+           ],
+           "format": "date-time",
+           "description": "When the latest of these rules was saved, RFC 3339; null without rules"
           }
          },
          "required": [
@@ -79436,8 +79527,12 @@
            "description": "Per kind, whose rule it is"
           },
           "updated_at": {
-           "type": "string",
-           "description": "When the latest of these rules was saved, RFC 3339; \"\" without rules"
+           "type": [
+            "string",
+            "null"
+           ],
+           "format": "date-time",
+           "description": "When the latest of these rules was saved, RFC 3339; null without rules"
           }
          },
          "required": [
@@ -79532,6 +79627,7 @@
         "properties": {
          "updated_at": {
           "type": "string",
+          "format": "date-time",
           "maxLength": 64,
           "description": "updated_at of the rules the device applied, as GET /api/devices/{id}/resources answered it. A report counts only while it matches the rules the device follows now."
          },
@@ -82433,10 +82529,12 @@
               "type": "string"
              },
              "created_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "updated_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "steps": {
               "type": "integer",
@@ -83095,7 +83193,8 @@
               "description": "Who ran it; schedule:<creator> for a scheduled run"
              },
              "created_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              }
             }
            }
@@ -83211,8 +83310,12 @@
               "const": 1
              },
              "created_at": {
-              "type": "string",
-              "description": "Always empty"
+              "type": [
+               "string",
+               "null"
+              ],
+              "format": "date-time",
+              "description": "Always null"
              },
              "sort": {
               "type": "integer"
@@ -83324,8 +83427,12 @@
               "const": 1
              },
              "created_at": {
-              "type": "string",
-              "description": "Always empty"
+              "type": [
+               "string",
+               "null"
+              ],
+              "format": "date-time",
+              "description": "Always null"
              },
              "sort": {
               "type": "integer"
@@ -83416,8 +83523,12 @@
               "const": 1
              },
              "created_at": {
-              "type": "string",
-              "description": "Always empty"
+              "type": [
+               "string",
+               "null"
+              ],
+              "format": "date-time",
+              "description": "Always null"
              },
              "sort": {
               "type": "integer"
@@ -84583,14 +84694,17 @@
             "type": "string"
            },
            "created_at": {
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
            },
            "expires_at": {
             "type": "string",
+            "format": "date-time",
             "description": "UTC, \"2006-01-02 15:04:05\"; left out for none"
            },
            "last_used": {
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
            }
           }
          }
@@ -84684,8 +84798,12 @@
            "type": "string"
           },
           "expires_at": {
-           "type": "string",
-           "description": "\"\" for never"
+           "type": [
+            "string",
+            "null"
+           ],
+           "format": "date-time",
+           "description": "null for never"
           }
          }
         }
@@ -86813,8 +86931,12 @@
            "type": "boolean"
           },
           "cert_modified": {
-           "type": "string",
-           "description": "When the certificate file changed, RFC 3339; empty without the file"
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "When the certificate file changed, RFC 3339; empty without the file",
+           "format": "date-time"
           }
          },
          "description": "Only enabled when MeshCentral support is off"
@@ -86957,7 +87079,8 @@
           "description": "The message type the client acts on"
          },
          "timestamp": {
-          "type": "string"
+          "type": "string",
+          "format": "date-time"
          },
          "payload": {
           "description": "The message content, any JSON"
@@ -87290,7 +87413,11 @@
            "description": "null when there is no default rule"
           },
           "updated_at": {
-           "type": "string"
+           "type": [
+            "string",
+            "null"
+           ],
+           "format": "date-time"
           }
          },
          "required": [
@@ -87357,7 +87484,11 @@
            ]
           },
           "updated_at": {
-           "type": "string"
+           "type": [
+            "string",
+            "null"
+           ],
+           "format": "date-time"
           }
          },
          "required": [
@@ -91529,7 +91660,8 @@
               "type": "integer"
              },
              "created_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              }
             }
            }
@@ -91633,7 +91765,8 @@
            "type": "integer"
           },
           "created_at": {
-           "type": "string"
+           "type": "string",
+           "format": "date-time"
           }
          }
         }
@@ -91830,7 +91963,8 @@
            "type": "integer"
           },
           "created_at": {
-           "type": "string"
+           "type": "string",
+           "format": "date-time"
           }
          }
         }
@@ -94375,8 +94509,12 @@
            ]
           },
           "last_online": {
-           "type": "string",
-           "description": "When it was last seen, RFC 3339; empty when never or not known"
+           "type": [
+            "string",
+            "null"
+           ],
+           "format": "date-time",
+           "description": "When it was last seen, RFC 3339; null when never or not known"
           }
          },
          "required": [
@@ -95187,10 +95325,12 @@
               "type": "string"
              },
              "collected_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "received_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "data": {
               "description": "What the device reported"
@@ -97482,9 +97622,12 @@
            "description": "How many devices connected without the key since counting_since"
           },
           "counting_since": {
-           "type": "string",
+           "type": [
+            "string",
+            "null"
+           ],
            "format": "date-time",
-           "description": "Empty while nothing is counted"
+           "description": "null while nothing is counted"
           }
          },
          "required": [
@@ -98198,12 +98341,20 @@
            "description": "The permissions as JSON text"
           },
           "created_at": {
-           "type": "string",
-           "description": "Empty for a new strategy"
+           "type": [
+            "string",
+            "null"
+           ],
+           "format": "date-time",
+           "description": "null for a new strategy"
           },
           "updated_at": {
-           "type": "string",
-           "description": "Empty for a new strategy"
+           "type": [
+            "string",
+            "null"
+           ],
+           "format": "date-time",
+           "description": "null for a new strategy"
           }
          }
         }
@@ -99831,7 +99982,8 @@
               "type": "integer"
              },
              "created_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              }
             }
            }
@@ -99919,7 +100071,8 @@
            "type": "integer"
           },
           "created_at": {
-           "type": "string"
+           "type": "string",
+           "format": "date-time"
           }
          }
         }
@@ -100113,10 +100266,12 @@
               "type": "boolean"
              },
              "created_at": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              },
              "last_login": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
              }
             }
            }
@@ -101670,8 +101825,9 @@
                "window_name": {
                 "type": "string"
                },
-               "until_ms": {
-                "type": "integer"
+               "ends_at": {
+                "type": "string",
+                "format": "date-time"
                },
                "grace": {
                 "type": "boolean"
@@ -102641,8 +102797,9 @@
                   "type": "boolean",
                   "description": "false: the device has the default"
                  },
-                 "updated_ms": {
-                  "type": "integer"
+                 "updated_at": {
+                  "type": "string",
+                  "format": "date-time"
                  },
                  "can_edit": {
                   "type": "boolean"
@@ -102783,8 +102940,9 @@
                   "type": "boolean",
                   "description": "false: the device has the default"
                  },
-                 "updated_ms": {
-                  "type": "integer"
+                 "updated_at": {
+                  "type": "string",
+                  "format": "date-time"
                  },
                  "can_edit": {
                   "type": "boolean"
@@ -103570,11 +103728,14 @@
           }
          },
          "start_time": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "A wall clock time, HH:MM in 24 hours"
          },
          "end_time": {
           "type": "string",
-          "description": "At or before start_time is on the next day"
+          "description": "At or before start_time is on the next day",
+          "pattern": "^\\d{2}:\\d{2}$"
          },
          "time_zone": {
           "type": "string"
@@ -104168,11 +104329,13 @@
      },
      "schedule_start_time": {
       "type": "string",
-      "description": "HH:MM, 24 hours"
+      "description": "HH:MM, 24 hours",
+      "pattern": "^\\d{2}:\\d{2}$"
      },
      "schedule_end_time": {
       "type": "string",
-      "description": "HH:MM, 24 hours"
+      "description": "HH:MM, 24 hours",
+      "pattern": "^\\d{2}:\\d{2}$"
      },
      "schedule_timezone": {
       "type": "string",
@@ -104183,7 +104346,8 @@
       "description": "Comma-separated usernames; empty for all"
      },
      "updated_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "updated_by": {
       "type": "string"
@@ -104340,7 +104504,8 @@
          "type": [
           "string",
           "null"
-         ]
+         ],
+         "format": "date-time"
         },
         "ip": {
          "type": "string",
@@ -104376,6 +104541,7 @@
      },
      "collected_at": {
       "type": "string",
+      "format": "date-time",
       "description": "With cached: when the device collected the snapshot"
      },
      "pending": {
@@ -104505,14 +104671,16 @@
        "string",
        "null"
       ],
-      "description": "On SQLite the stored text, on PostgreSQL an ISO time with milliseconds"
+      "format": "date-time",
+      "description": "On SQLite the stored text, on PostgreSQL an ISO time with"
      },
      "updated_at": {
       "type": [
        "string",
        "null"
       ],
-      "description": "On SQLite the stored text, on PostgreSQL an ISO time with milliseconds"
+      "format": "date-time",
+      "description": "On SQLite the stored text, on PostgreSQL an ISO time with"
      }
     }
    },
@@ -104814,9 +104982,9 @@
       "items": {
        "type": "object",
        "properties": {
-        "ts": {
-         "type": "integer",
-         "description": "Milliseconds since 1970"
+        "at": {
+         "type": "string",
+         "format": "date-time"
         },
         "connections": {
          "type": "integer"
@@ -104890,7 +105058,8 @@
       "description": "JSON text"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      }
     },
     "description": "A security alarm a RustDesk client reported."
@@ -104930,7 +105099,8 @@
       "type": "string"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      }
     },
     "description": "A connection a RustDesk client reported."
@@ -105004,7 +105174,8 @@
       "type": "string"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      }
     },
     "description": "A file transfer a RustDesk client reported."
@@ -106139,8 +106310,8 @@
       "type": "string"
      },
      "updated_at": {
-      "type": "integer",
-      "description": "Milliseconds since 1970"
+      "type": "string",
+      "format": "date-time"
      }
     },
     "required": [
@@ -106890,8 +107061,8 @@
      },
      "imported_at": {
       "type": "string",
-      "description": "Missing when the manifest has none",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "Missing when the manifest has none"
      },
      "manifest": {
       "type": "object",
@@ -106960,12 +107131,12 @@
       "type": "string"
      },
      "issued_at": {
-      "type": "integer",
-      "description": "Unix seconds"
+      "type": "string",
+      "format": "date-time"
      },
      "expires_at": {
-      "type": "integer",
-      "description": "Unix seconds"
+      "type": "string",
+      "format": "date-time"
      },
      "status": {
       "type": "string"
@@ -106974,10 +107145,18 @@
       "type": "string"
      },
      "acknowledged_at": {
-      "type": "integer"
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
      },
      "delivered_at": {
-      "type": "integer"
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
      }
     }
    },
@@ -107004,7 +107183,8 @@
       "type": "string"
      },
      "updated_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      }
     }
    },
@@ -107044,8 +107224,8 @@
      },
      "ended_at": {
       "type": "string",
-      "description": "Only when ended",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "Only when ended"
      },
      "duration_seconds": {
       "type": "integer",
@@ -107129,13 +107309,15 @@
       "type": [
        "string",
        "null"
-      ]
+      ],
+      "format": "date-time"
      },
      "last_login": {
       "type": [
        "string",
        "null"
       ],
+      "format": "date-time",
       "description": "The last sign-in; null when it never signed in"
      },
      "user_groups": {
@@ -107176,8 +107358,8 @@
      },
      "expires_at": {
       "type": "string",
-      "description": "The end date, when it has one",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "The end date, when it has one"
      },
      "expired": {
       "type": "boolean",
@@ -107291,7 +107473,8 @@
            "type": "string"
           },
           "until": {
-           "type": "string"
+           "type": "string",
+           "format": "date-time"
           },
           "failures": {
            "type": "integer"
@@ -108153,10 +108336,12 @@
       }
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "updated_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      }
     }
    },
@@ -108211,17 +108396,26 @@
       "type": [
        "string",
        "null"
-      ]
+      ],
+      "format": "date-time"
      },
      "no_signal": {
       "type": "boolean",
       "description": "Offline, not banned or blocked, and seen in the last five minutes"
      },
      "created_at": {
-      "type": "string"
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
      },
      "last_online": {
-      "type": "string"
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
      },
      "folder_id": {
       "type": [
@@ -108258,7 +108452,8 @@
       "type": [
        "string",
        "null"
-      ]
+      ],
+      "format": "date-time"
      },
      "device_type": {
       "type": "string",
@@ -108347,7 +108542,8 @@
       "type": "integer"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "device_count": {
       "type": "integer",
@@ -108444,7 +108640,8 @@
       "description": "The tag a tag group selects by"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      }
     }
    },
@@ -108484,7 +108681,8 @@
       "type": "string"
      },
      "updated_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      }
     }
    },
@@ -108532,18 +108730,18 @@
      },
      "expires_at": {
       "type": "string",
-      "description": "Only when it expires",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "Only when it expires"
      },
      "revoked_at": {
       "type": "string",
-      "description": "Only when revoked",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "Only when revoked"
      },
      "last_used_at": {
       "type": "string",
-      "description": "Only when used",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "Only when used"
      },
      "created_by": {
       "type": "string"
@@ -108612,8 +108810,8 @@
      },
      "created_at": {
       "type": "string",
-      "description": "When the device asked",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "When the device asked"
      },
      "actor": {
       "type": "string",
@@ -108696,8 +108894,8 @@
      },
      "expires_at": {
       "type": "string",
-      "description": "Missing for a token that does not expire",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "Missing for a token that does not expire"
      },
      "revoked_at": {
       "type": "string",
@@ -108804,12 +109002,12 @@
       "type": "string"
      },
      "createdAt": {
-      "type": "integer",
-      "description": "Milliseconds since 1970"
+      "type": "string",
+      "format": "date-time"
      },
      "updatedAt": {
-      "type": "integer",
-      "description": "Milliseconds since 1970"
+      "type": "string",
+      "format": "date-time"
      }
     }
    },
@@ -108870,10 +109068,12 @@
      },
      "created_at": {
       "type": "string",
+      "format": "date-time",
       "description": "The stored time as text"
      },
      "updated_at": {
       "type": "string",
+      "format": "date-time",
       "description": "The stored time as text"
      }
     }
@@ -108926,18 +109126,22 @@
      },
      "started_at": {
       "type": "string",
+      "format": "date-time",
       "description": "The stored time as text"
      },
      "finished_at": {
       "type": "string",
+      "format": "date-time",
       "description": "The stored time as text"
      },
      "created_at": {
       "type": "string",
+      "format": "date-time",
       "description": "The stored time as text"
      },
      "updated_at": {
       "type": "string",
+      "format": "date-time",
       "description": "The stored time as text"
      }
     }
@@ -109002,10 +109206,12 @@
      },
      "created_at": {
       "type": "string",
+      "format": "date-time",
       "description": "The stored time as text"
      },
      "updated_at": {
       "type": "string",
+      "format": "date-time",
       "description": "The stored time as text"
      },
      "last_run": {
@@ -109055,10 +109261,12 @@
      },
      "created_at": {
       "type": "string",
+      "format": "date-time",
       "description": "The stored time as text"
      },
      "updated_at": {
       "type": "string",
+      "format": "date-time",
       "description": "The stored time as text"
      },
      "nodes": {
@@ -109301,19 +109509,23 @@
       "type": [
        "string",
        "null"
-      ]
+      ],
+      "format": "date-time"
      },
      "finished_at": {
       "type": [
        "string",
        "null"
-      ]
+      ],
+      "format": "date-time"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "updated_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      }
     },
     "description": "A build of one client file of a bundle."
@@ -109353,10 +109565,12 @@
       "type": "integer"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "updated_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "download_url": {
       "type": "string",
@@ -109793,7 +110007,8 @@
       "type": [
        "string",
        "null"
-      ]
+      ],
+      "format": "date-time"
      },
      "rejected_reason": {
       "type": [
@@ -109830,10 +110045,12 @@
       "description": "The server key the approved device is given"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "updated_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      }
     },
     "description": "A registration a device asked for after it found the server on the local network."
@@ -110342,6 +110559,7 @@
        "string",
        "null"
       ],
+      "format": "date-time",
       "description": "On SQLite the stored text, on PostgreSQL an ISO time"
      },
      "last_rtt_ms": {
@@ -110356,6 +110574,7 @@
        "string",
        "null"
       ],
+      "format": "date-time",
       "description": "On SQLite the stored text, on PostgreSQL an ISO time"
      },
      "updated_at": {
@@ -110363,6 +110582,7 @@
        "string",
        "null"
       ],
+      "format": "date-time",
       "description": "On SQLite the stored text, on PostgreSQL an ISO time"
      }
     }
@@ -110773,10 +110993,12 @@
       "type": "boolean"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "last_login": {
       "type": "string",
+      "format": "date-time",
       "description": "Left out before the first sign-in"
      }
     },
@@ -110893,6 +111115,7 @@
      },
      "updated_at": {
       "type": "string",
+      "format": "date-time",
       "description": "Left out when not known"
      },
      "updated_by": {
@@ -111282,8 +111505,8 @@
      },
      "expires_at": {
       "type": "string",
-      "description": "Until when the confirmation link works",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "Until when the confirmation link works"
      },
      "expired": {
       "type": "boolean"
@@ -111466,20 +111689,32 @@
      },
      "expires_at": {
       "type": "string",
-      "description": "When the link stops working, an hour after it was made",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "When the link stops working, an hour after it was made"
      },
      "redeemed_at": {
-      "type": "string",
-      "description": "When the app took the code; empty before"
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When the app took the code; null before"
      },
      "consent_at": {
-      "type": "string",
-      "description": "When the person allowed or declined; empty before"
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When the person allowed or declined; null before"
      },
      "ended_at": {
-      "type": "string",
-      "description": "Empty while the session runs"
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "null while the session runs"
      },
      "ended_by": {
       "type": "string",
@@ -111630,21 +111865,24 @@
        "string",
        "null"
       ],
-      "description": "On SQLite the stored text, on PostgreSQL an ISO time with milliseconds"
+      "format": "date-time",
+      "description": "On SQLite the stored text, on PostgreSQL an ISO time with"
      },
      "executed_at": {
       "type": [
        "string",
        "null"
       ],
-      "description": "On SQLite the stored text, on PostgreSQL an ISO time with milliseconds"
+      "format": "date-time",
+      "description": "On SQLite the stored text, on PostgreSQL an ISO time with"
      },
      "completed_at": {
       "type": [
        "string",
        "null"
       ],
-      "description": "On SQLite the stored text, on PostgreSQL an ISO time with milliseconds"
+      "format": "date-time",
+      "description": "On SQLite the stored text, on PostgreSQL an ISO time with"
      }
     }
    },
@@ -111848,8 +112086,12 @@
       ]
      },
      "last_online": {
-      "type": "string",
-      "description": "last_test_at, or empty"
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "last_test_at, or null"
      },
      "note": {
       "type": "string",
@@ -112051,6 +112293,7 @@
      },
      "created_at": {
       "type": "string",
+      "format": "date-time",
       "description": "As the database holds it"
      },
      "payload": {
@@ -112572,10 +112815,12 @@
       }
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "updated_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      }
     }
    },
@@ -112660,16 +112905,19 @@
            "type": "string"
           },
           "createdAt": {
-           "type": "integer",
-           "description": "The sign-in, in milliseconds since 1970"
+           "type": "string",
+           "format": "date-time",
+           "description": "The sign-in"
           },
           "lastActivityAt": {
-           "type": "integer",
-           "description": "In milliseconds since 1970"
+           "type": "string",
+           "format": "date-time",
+           "description": "In"
           },
           "expiresAt": {
-           "type": "integer",
-           "description": "In milliseconds since 1970"
+           "type": "string",
+           "format": "date-time",
+           "description": "In"
           }
          }
         }
@@ -112903,13 +113151,15 @@
       "type": [
        "string",
        "null"
-      ]
+      ],
+      "format": "date-time"
      },
      "updated_at": {
       "type": [
        "string",
        "null"
-      ]
+      ],
+      "format": "date-time"
      }
     }
    },
@@ -113000,10 +113250,12 @@
       "description": "The username of the account that made the flow"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "updated_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "flow_json": {
       "type": "string",
@@ -113036,10 +113288,12 @@
       "description": "The username of the account that made the flow"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "updated_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      }
     },
     "description": "A flow of the CDAP studio without its nodes and wires."
@@ -113087,10 +113341,12 @@
       "description": "1 or 0 on SQLite, true or false on PostgreSQL"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "updated_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      }
     },
     "required": [
@@ -113194,25 +113450,30 @@
        "string",
        "null"
       ],
+      "format": "date-time",
       "description": "When the ticket is due: 4 hours after it was opened for critical, 8 for high, 24 for medium, 72 for low"
      },
      "resolved_at": {
       "type": [
        "string",
        "null"
-      ]
+      ],
+      "format": "date-time"
      },
      "closed_at": {
       "type": [
        "string",
        "null"
-      ]
+      ],
+      "format": "date-time"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "updated_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "source": {
       "type": "string",
@@ -113253,7 +113514,8 @@
       "type": "string"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      }
     }
    },
@@ -113280,7 +113542,8 @@
       "description": "Whether only accounts with device.edit see it: 1 or 0 on SQLite, true or false on PostgreSQL"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "from": {
       "type": "string",
@@ -113636,27 +113899,32 @@
       "type": "integer",
       "description": "Failed deliveries in a row"
      },
-     "failing_since_ms": {
-      "type": "integer",
-      "description": "When the run of failures began, milliseconds since 1970; 0 for none"
+     "failing_since": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the run of failures began; null for none"
      },
-     "last_success_ms": {
-      "type": "integer",
-      "description": "0 for never"
+     "last_success_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Null for never"
      },
-     "last_failure_ms": {
-      "type": "integer",
-      "description": "0 for never"
+     "last_failure_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Null for never"
      },
      "created_by": {
       "type": "string",
       "description": "The username of who made it"
      },
-     "created_ms": {
-      "type": "integer"
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
      },
-     "updated_ms": {
-      "type": "integer"
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
      }
     },
     "required": [
@@ -113815,9 +114083,10 @@
      "attempts": {
       "type": "integer"
      },
-     "next_ms": {
-      "type": "integer",
-      "description": "When the next attempt is due, milliseconds since 1970"
+     "next_attempt_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the next attempt is due"
      },
      "last_status": {
       "type": "integer",
@@ -113833,11 +114102,13 @@
      "duration_ms": {
       "type": "integer"
      },
-     "created_ms": {
-      "type": "integer"
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
      },
-     "updated_ms": {
-      "type": "integer"
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
      }
     },
     "required": [
@@ -113971,12 +114242,20 @@
       "description": "What a ticket from a mail starts with"
      },
      "last_poll_at": {
-      "type": "string",
-      "description": "RFC 3339 time; empty before the first poll"
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time; null before the first poll"
      },
      "last_ok_at": {
-      "type": "string",
-      "description": "RFC 3339 time of the last poll that worked; empty before"
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the last poll that worked; null before"
      },
      "last_error": {
       "type": "string",
@@ -113986,10 +114265,12 @@
       "type": "string"
      },
      "created_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "updated_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      }
     },
     "required": [
@@ -114160,7 +114441,7 @@
    },
    "Recording": {
     "type": "object",
-    "description": "A recording of a remote session kept on the server. Times are milliseconds since 1970 (UTC).",
+    "description": "A recording of a remote session kept on the server.",
     "properties": {
      "id": {
       "type": "string",
@@ -114243,17 +114524,20 @@
       ],
       "description": "recording while pieces still come; interrupted when the upload stopped; unrecorded when the session ran without a recording because the computer doesn't allow recording"
      },
-     "started_ms": {
-      "type": "integer"
+     "started_at": {
+      "type": "string",
+      "format": "date-time"
      },
-     "ended_ms": {
+     "ended_at": {
       "type": [
-       "integer",
+       "string",
        "null"
-      ]
+      ],
+      "format": "date-time"
      },
-     "last_ms": {
-      "type": "integer",
+     "last_data_at": {
+      "type": "string",
+      "format": "date-time",
       "description": "When the last piece came"
      },
      "duration_ms": {
@@ -114286,11 +114570,12 @@
       "type": "boolean",
       "description": "Under a legal hold: kept past its retention and not deleted until the hold is lifted"
      },
-     "hold_ms": {
+     "held_at": {
       "type": [
-       "integer",
+       "string",
        "null"
       ],
+      "format": "date-time",
       "description": "When the hold was set or its reason last changed"
      },
      "hold_reason": {
@@ -114313,7 +114598,7 @@
      "kind",
      "format",
      "state",
-     "started_ms",
+     "started_at",
      "size",
      "held"
     ]
@@ -114361,9 +114646,9 @@
       ],
       "description": "Days to keep recordings, 0 until someone deletes them; null takes the wider rule's. Server and organizations only."
      },
-     "updated_ms": {
-      "type": "integer",
-      "description": "Milliseconds since 1970 (UTC)"
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
      },
      "updated_by": {
       "type": "string",
@@ -114376,7 +114661,7 @@
      "mode",
      "watermark",
      "retention_days",
-     "updated_ms",
+     "updated_at",
      "updated_by"
     ]
    },
@@ -114672,21 +114957,28 @@
       "description": "Why it was set: by an account, or by the device's policy (first password, the schedule, after a session)"
      },
      "set_at": {
-      "type": "string",
-      "description": "RFC 3339 time; empty when nothing is stored"
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time; null when nothing is stored"
      },
      "set_by": {
       "type": "string",
       "description": "The account that set it; empty when the server's policy did"
      },
      "applied_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "changed_at": {
-      "type": "string"
+      "type": "string",
+      "format": "date-time"
      },
      "delivered_at": {
       "type": "string",
+      "format": "date-time",
       "description": "When the server last handed the device the password with its heartbeat"
      },
      "client": {
@@ -115373,12 +115665,13 @@
       "description": "Backed up by its provider (a password manager, the phone's account); a security key is not"
      },
      "created_at": {
-      "type": "integer",
-      "description": "Milliseconds since 1970 (UTC)"
+      "type": "string",
+      "format": "date-time"
      },
      "last_used_at": {
-      "type": "integer",
-      "description": "Milliseconds since 1970 (UTC); left out when it was never used"
+      "type": "string",
+      "format": "date-time",
+      "description": "Null when it was never used"
      }
     },
     "required": [
@@ -115403,9 +115696,9 @@
      "device_name": {
       "type": "string"
      },
-     "started_ms": {
-      "type": "integer",
-      "description": "Milliseconds since 1970 (UTC)"
+     "started_at": {
+      "type": "string",
+      "format": "date-time"
      },
      "reason": {
       "type": "string",
@@ -115420,7 +115713,7 @@
      "id",
      "device_id",
      "device_name",
-     "started_ms",
+     "started_at",
      "reason",
      "by"
     ]
@@ -115498,11 +115791,13 @@
        "cron"
       ]
      },
-     "start_ms": {
-      "type": "integer"
+     "starts_at": {
+      "type": "string",
+      "format": "date-time"
      },
-     "end_ms": {
-      "type": "integer",
+     "ends_at": {
+      "type": "string",
+      "format": "date-time",
       "description": "0 for the open window of a fleet task"
      },
      "days": {
@@ -115512,7 +115807,9 @@
       }
      },
      "start_time": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}$",
+      "description": "A wall clock time, HH:MM in 24 hours"
      },
      "duration_min": {
       "type": "integer"
@@ -115541,11 +115838,13 @@
      "created_by": {
       "type": "string"
      },
-     "created_ms": {
-      "type": "integer"
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
      },
-     "updated_ms": {
-      "type": "integer"
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
      },
      "zone": {
       "type": "string",
@@ -115560,11 +115859,13 @@
        "over"
       ]
      },
-     "run_start_ms": {
-      "type": "integer"
+     "run_starts_at": {
+      "type": "string",
+      "format": "date-time"
      },
-     "run_end_ms": {
-      "type": "integer"
+     "run_ends_at": {
+      "type": "string",
+      "format": "date-time"
      },
      "devices": {
       "type": "integer",
@@ -115623,11 +115924,13 @@
        "cron"
       ]
      },
-     "start_ms": {
-      "type": "integer"
+     "starts_at": {
+      "type": "string",
+      "format": "date-time"
      },
-     "end_ms": {
-      "type": "integer"
+     "ends_at": {
+      "type": "string",
+      "format": "date-time"
      },
      "days": {
       "type": "array",
@@ -115638,7 +115941,8 @@
      },
      "start_time": {
       "type": "string",
-      "description": "HH:MM of a weekly window"
+      "description": "HH:MM of a weekly window",
+      "pattern": "^\\d{2}:\\d{2}$"
      },
      "duration_min": {
       "type": "integer",
@@ -115748,11 +116052,13 @@
      "position": {
       "type": "integer"
      },
-     "created_ms": {
-      "type": "integer"
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
      },
-     "updated_ms": {
-      "type": "integer"
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
      },
      "can_manage": {
       "type": "boolean",
@@ -115969,14 +116275,16 @@
      "device_id": {
       "type": "string"
      },
-     "until_ms": {
-      "type": "integer"
+     "ends_at": {
+      "type": "string",
+      "format": "date-time"
      },
      "created_by": {
       "type": "string"
      },
-     "created_ms": {
-      "type": "integer"
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
      },
      "rule_name": {
       "type": "string"
@@ -115986,15 +116294,16 @@
      "id",
      "rule_id",
      "device_id",
-     "until_ms"
+     "ends_at"
     ]
    },
    "SnoozeBody": {
     "type": "object",
     "description": "Until when: until_ms, or minutes from now. At most 366 days.",
     "properties": {
-     "until_ms": {
-      "type": "integer"
+     "ends_at": {
+      "type": "string",
+      "format": "date-time"
      },
      "minutes": {
       "type": "integer",
@@ -116016,11 +116325,14 @@
       }
      },
      "start_time": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}$",
+      "description": "A wall clock time, HH:MM in 24 hours"
      },
      "end_time": {
       "type": "string",
-      "description": "At or before start_time is on the next day"
+      "description": "At or before start_time is on the next day",
+      "pattern": "^\\d{2}:\\d{2}$"
      },
      "time_zone": {
       "type": "string"
@@ -116044,8 +116356,9 @@
      "updated_by": {
       "type": "string"
      },
-     "updated_ms": {
-      "type": "integer"
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
      }
     },
     "required": [

@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 func testDevicePassword(id string, serial int64) *DevicePassword {
@@ -200,7 +202,7 @@ func TestDevicePasswordPoliciesAndTargets(t *testing.T) {
 		if ended, err := database.DeviceSessionEndedSince("TGT1", before); err != nil || ended {
 			t.Fatalf("no session yet: %v %v", ended, err)
 		}
-		if _, err := database.StartPeerConnectionSession(&PeerConnectionSession{HostID: "TGT1", PeerID: "VIEWER", Transport: "relay", RelayUUID: "relay-1", StartedAt: time.Now().UTC()}); err != nil {
+		if _, err := database.StartPeerConnectionSession(&PeerConnectionSession{HostID: "TGT1", PeerID: "VIEWER", Transport: "relay", RelayUUID: "relay-1", StartedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 			t.Fatal(err)
 		}
 		if ended, _ := database.DeviceSessionEndedSince("TGT1", before); ended {

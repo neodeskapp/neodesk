@@ -13,6 +13,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
@@ -82,6 +83,9 @@ type helpItem struct {
 	created float64
 }
 
+// msText is a time in milliseconds as the API writes times.
+func msText(ms float64) string { return httpx.ISOTime(time.UnixMilli(int64(ms))) }
+
 // normalizeHelpRequest is normalizeHelpRequest for one entry of the API
 // server's list; nil for an entry that is no object. now is the time of
 // the request, which a request without a readable creation time gets.
@@ -134,8 +138,12 @@ func normalizeHelpRequest(v any, now float64, loc *time.Location) (*helpItem, er
 	}
 	item.Set("accepted_by", acceptedBy)
 	item.Set("resolved_by", resolvedBy)
-	item.Set("created_at", created)
-	item.Set("updated_at", updated)
+	item.Set("created_at", msText(created))
+	if ms, ok := updated.(float64); ok {
+		item.Set("updated_at", msText(ms))
+	} else {
+		item.Set("updated_at", nil)
+	}
 	return &helpItem{obj: item, created: created}, nil
 }
 

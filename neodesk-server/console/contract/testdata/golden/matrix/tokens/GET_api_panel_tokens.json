@@ -110,7 +110,7 @@
    "volatile": [
     {
      "path": "data.tokens[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.tokens[*].token_prefix",
@@ -184,7 +184,7 @@
    "volatile": [
     {
      "path": "data.tokens[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.tokens[*].token_prefix",
@@ -268,7 +268,7 @@
    "volatile": [
     {
      "path": "data.tokens[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.tokens[*].token_prefix",
@@ -362,7 +362,7 @@
    "volatile": [
     {
      "path": "data.tokens[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.tokens[*].token_prefix",

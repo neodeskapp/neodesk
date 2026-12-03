@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -23,7 +24,7 @@ import (
 func TestOrganizationInvitationIsRedeemedOnce(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
 	srv.SetJWTManager(auth.NewJWTManager("org-invitation-test-secret", time.Hour))
-	if err := database.CreateOrganization(&db.Organization{ID: "org-i", Name: "Invites", Slug: "invites", CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrganization(&db.Organization{ID: "org-i", Name: "Invites", Slug: "invites", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
 	invite := func() (id, code string) {

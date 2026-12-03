@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
@@ -22,7 +23,7 @@ func TestAPausedRuleResumesAtItsTimeAfterARestart(t *testing.T) {
 		f := &fleet{}
 		f.set(offlineSince("PC000001", now.Add(-time.Hour)))
 		r := newRig(t, db, c, f)
-		if err := SetSnooze(context.Background(), db, &Snooze{RuleID: rule, UntilMS: now.Add(time.Hour).UnixMilli(), CreatedBy: "ops", CreatedMS: now.UnixMilli()}); err != nil {
+		if err := SetSnooze(context.Background(), db, &Snooze{RuleID: rule, UntilMS: httpx.MilliTime(now.Add(time.Hour).UnixMilli()), CreatedBy: "ops", CreatedMS: httpx.MilliTime(now.UnixMilli())}); err != nil {
 			t.Fatal(err)
 		}
 		r.sweep(t)
@@ -68,7 +69,7 @@ func TestARuleMutedForOneDevice(t *testing.T) {
 		f := &fleet{}
 		f.set(offlineSince("NOISY001", now.Add(-time.Hour)), offlineSince("OTHER001", now.Add(-time.Hour)))
 		r := newRig(t, db, c, f)
-		if err := SetSnooze(context.Background(), db, &Snooze{RuleID: rule, DeviceID: "NOISY001", UntilMS: now.Add(4 * time.Hour).UnixMilli()}); err != nil {
+		if err := SetSnooze(context.Background(), db, &Snooze{RuleID: rule, DeviceID: "NOISY001", UntilMS: httpx.MilliTime(now.Add(4 * time.Hour).UnixMilli())}); err != nil {
 			t.Fatal(err)
 		}
 		r.sweep(t)

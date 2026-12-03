@@ -44,7 +44,7 @@
    "volatile": [
     {
      "path": "data.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -57,7 +57,7 @@
       "email": "viewer@example.invalid",
       "folder_ids": [],
       "id": 3,
-      "last_login": "",
+      "last_login": null,
       "peer_grants": [],
       "role": "viewer",
       "strategy_guid": "",

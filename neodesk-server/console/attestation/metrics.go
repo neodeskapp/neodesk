@@ -3,8 +3,10 @@ package attestation
 import (
 	"context"
 	"math"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // Snapshot is what the run reads of the host (the part of
@@ -105,7 +107,7 @@ type metrics struct {
 // object is the reading as the result and the progress hold it.
 func (m *metrics) object() *branding.Object {
 	o := branding.NewObject()
-	o.Set("ts", float64(m.ts))
+	o.Set("at", httpx.ISOTime(time.UnixMilli(m.ts)))
 	o.Set("cpu", m.cpu)
 	o.Set("memPercent", m.memPercent)
 	o.Set("diskPercent", m.diskPercent)

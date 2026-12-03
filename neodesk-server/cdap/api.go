@@ -6,7 +6,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // DeviceInfo is a REST-friendly snapshot of a CDAP device's state.
@@ -15,8 +16,8 @@ type DeviceInfo struct {
 	Connected         bool            `json:"connected"`
 	Manifest          json.RawMessage `json:"manifest,omitempty"`
 	WidgetState       map[string]any  `json:"widget_state,omitempty"`
-	ConnectedAt       *time.Time      `json:"connected_at,omitempty"`
-	LastHeartbeat     *time.Time      `json:"last_heartbeat,omitempty"`
+	ConnectedAt       *httpx.Time     `json:"connected_at,omitempty"`
+	LastHeartbeat     *httpx.Time     `json:"last_heartbeat,omitempty"`
 	SessionID         string          `json:"session_id,omitempty"`
 	HeartbeatCount    int64           `json:"heartbeat_count"`
 	CommandCount      int64           `json:"command_count"`
@@ -47,10 +48,10 @@ func (g *Gateway) GetDeviceInfo(id string) *DeviceInfo {
 	}
 
 	connAt := dc.ConnectedAt
-	info.ConnectedAt = &connAt
+	info.ConnectedAt = httpx.TimePtr(&connAt)
 	lastHB := dc.LastHeartbeat
 	if !lastHB.IsZero() {
-		info.LastHeartbeat = &lastHB
+		info.LastHeartbeat = httpx.TimePtr(&lastHB)
 	}
 
 	if dc.Manifest != nil {

@@ -113,7 +113,7 @@
    "volatile": [
     {
      "path": "data[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     "data[*].details"
    ],
@@ -1159,7 +1159,7 @@
    "volatile": [
     {
      "path": "data[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     "data[*].details"
    ],
@@ -2205,7 +2205,7 @@
    "volatile": [
     {
      "path": "data[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     "data[*].details"
    ],
@@ -3251,7 +3251,7 @@
    "volatile": [
     {
      "path": "data[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     "data[*].details"
    ],
@@ -4297,7 +4297,7 @@
    "volatile": [
     {
      "path": "data[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     "data[*].details"
    ],
@@ -5343,7 +5343,7 @@
    "volatile": [
     {
      "path": "data[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     "data[*].details"
    ],

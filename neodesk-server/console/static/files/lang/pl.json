@@ -11734,6 +11734,7 @@
     "invalid_value_for": "Nieprawidłowa wartość dla {field}",
     "jwt_decode_failed": "Nie udało się zdekodować JWT: {error}",
     "unsupported_shell": "Nieobsługiwana powłoka. Dozwolone: {shells}",
-    "input_too_large": "Dane wejściowe są za duże (maks. {size})"
+    "input_too_large": "Dane wejściowe są za duże (maks. {size})",
+    "time_format": "{member} musi być czasem w formacie RFC 3339 ze strefą czasową, na przykład {example}"
   }
 }

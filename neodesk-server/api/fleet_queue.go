@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/cron"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
@@ -89,7 +90,7 @@ func (s *Server) queueFleetCommand(deviceID, command string, args any, ttl time.
 		return 0, fmt.Errorf("fleet: the command is too large")
 	}
 	id, err := s.db.QueueTelemetryCommand(&db.TelemetryCommand{
-		DeviceID: deviceID, Command: command, Args: argsJSON, ExpiresAt: dbTime(time.Now().Add(ttl)),
+		DeviceID: deviceID, Command: command, Args: argsJSON, ExpiresAt: httpx.StoredTime(dbTime(time.Now().Add(ttl))),
 	})
 	if err != nil {
 		return 0, err
@@ -135,10 +136,10 @@ func (s *Server) queueFleetRun(actor string, task *db.FleetTask, run *db.FleetRu
 	id, err := s.queueFleetCommand(run.DeviceID, fleetRunCommand, fleetRunArgs{
 		RunID: run.ID, TaskID: task.ID, Type: task.Type, Script: task.Script, Shell: "auto", Timeout: timeout,
 	}, fleetDeliveryWait+time.Duration(timeout)*time.Second)
-	run.ExitCode, run.StartedAt, run.FinishedAt = nil, "", ""
+	run.ExitCode, run.StartedAt, run.FinishedAt = nil, httpx.Time{}, httpx.Time{}
 	if err != nil {
 		run.Status, run.Output = db.FleetRunFailed, "The server could not queue the task: "+err.Error()
-		run.FinishedAt = time.Now().UTC().Format(time.RFC3339)
+		run.FinishedAt = httpx.TimeOf(time.Now())
 	} else {
 		run.Status, run.CommandID, run.Output = db.FleetRunPending, id, ""
 	}
@@ -231,7 +232,7 @@ func (s *Server) runFleetTask(actor string, task *db.FleetTask, nextRun string, 
 	for _, device := range outside {
 		skipped = append(skipped, device)
 		run := &db.FleetRun{TaskID: task.ID, Batch: batch, DeviceID: device, Attempt: 1, Status: db.FleetRunSkipped,
-			Output: "Not run: " + reason + ".", FinishedAt: time.Now().UTC().Format(time.RFC3339)}
+			Output: "Not run: " + reason + ".", FinishedAt: httpx.TimeOf(time.Now())}
 		if err := fleet.CreateFleetRun(run); err != nil {
 			return queued, skipped, err
 		}
@@ -314,7 +315,7 @@ func (s *Server) fleetRunAnswer(deviceID string, commandID int64, status string,
 	_ = json.Unmarshal(raw, &result)
 	if status == "running" {
 		run.Status = db.FleetRunRunning
-		run.StartedAt = rfc3339OrNow(result.StartedAt)
+		run.StartedAt = httpx.StoredTime(rfc3339OrNow(result.StartedAt))
 		if result.Output != "" {
 			run.Output = result.Output
 		}
@@ -331,10 +332,10 @@ func (s *Server) fleetRunAnswer(deviceID string, commandID int64, status string,
 	if run.Output == "" && status != "ok" && result.Code != "" {
 		run.Output = result.Code
 	}
-	if run.StartedAt == "" || result.StartedAt != "" {
-		run.StartedAt = rfc3339OrNow(result.StartedAt)
+	if run.StartedAt.IsZero() || result.StartedAt != "" {
+		run.StartedAt = httpx.StoredTime(rfc3339OrNow(result.StartedAt))
 	}
-	run.FinishedAt = rfc3339OrNow(result.FinishedAt)
+	run.FinishedAt = httpx.StoredTime(rfc3339OrNow(result.FinishedAt))
 	if err := fleet.UpdateFleetRun(run); err != nil {
 		log.Printf("[fleet] run %d of %s: %v", run.ID, deviceID, err)
 	}
@@ -365,7 +366,7 @@ func (s *Server) sweepStaleFleetRuns() {
 		}
 		wasPending := run.Status == db.FleetRunPending
 		run.Status = db.FleetRunTimeout
-		run.FinishedAt = time.Now().UTC().Format(time.RFC3339)
+		run.FinishedAt = httpx.TimeOf(time.Now())
 		if wasPending && run.Output == "" {
 			run.Output = "The device did not pick the task up in time."
 		}
@@ -632,7 +633,7 @@ func (s *Server) scheduleFleetScans(now time.Time, onlyNew bool) int {
 			if last, err := time.Parse(time.RFC3339, c.LastScan); err == nil && now.Sub(last) < fleetComplianceEvery {
 				continue
 			}
-			if asked, err := time.Parse(time.RFC3339, c.RequestedAt); err == nil && now.Sub(asked) < fleetComplianceTTL {
+			if asked, err := time.Parse(time.RFC3339, c.RequestedAt.String()); err == nil && now.Sub(asked) < fleetComplianceTTL {
 				continue
 			}
 		}

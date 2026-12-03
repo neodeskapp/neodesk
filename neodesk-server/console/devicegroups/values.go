@@ -33,6 +33,9 @@ func readRows(ctx context.Context, q store.Querier, query string, args ...any) (
 		dest := make([]any, len(types))
 		for i, t := range types {
 			dest[i] = columnValue(q.Dialect(), t.DatabaseTypeName())
+			if store.IsTimeColumnOf(t.Name(), t.DatabaseTypeName()) {
+				dest[i] = new(store.Time)
+			}
 		}
 		if err := rows.Scan(dest...); err != nil {
 			return nil, err

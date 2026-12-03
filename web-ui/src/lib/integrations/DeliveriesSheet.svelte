@@ -113,7 +113,7 @@
 {#snippet eventCell(d: Delivery)}<span title={d.event_type}>{eventLabel(d.event_type)}</span>{/snippet}
 {#snippet attemptsCell(d: Delivery)}{formatNumber(d.attempts)}{/snippet}
 {#snippet httpCell(d: Delivery)}{d.last_status ? String(d.last_status) : '–'}{/snippet}
-{#snippet whenCell(d: Delivery)}<Time value={d.updated_ms || d.created_ms} />{/snippet}
+{#snippet whenCell(d: Delivery)}<Time value={d.updated_at || d.created_at} />{/snippet}
 {#snippet durationCell(d: Delivery)}{d.attempts ? durationText(d.duration_ms, formatNumber) : '–'}{/snippet}
 
 <Sheet

@@ -380,19 +380,19 @@ func (s *Service) closeFleetWindows(ctx context.Context, now time.Time) {
 		return
 	}
 	for _, w := range windows {
-		if w.Source != SourceFleetTask || w.Schedule != Once || w.EndMS != 0 || w.StartMS > now.UnixMilli() {
+		if w.Source != SourceFleetTask || w.Schedule != Once || w.EndMS != 0 || int64(w.StartMS) > now.UnixMilli() {
 			continue
 		}
 		at, done := s.o.FleetDone(ctx, w.FleetTaskID)
-		if limit := time.UnixMilli(w.StartMS).Add(openTaskLimit); !done && now.After(limit) {
+		if limit := time.UnixMilli(int64(w.StartMS)).Add(openTaskLimit); !done && now.After(limit) {
 			at, done = limit, true
 		}
 		if !done {
 			continue
 		}
 		end := at.UnixMilli()
-		if end <= w.StartMS {
-			end = w.StartMS + 1
+		if end <= int64(w.StartMS) {
+			end = int64(w.StartMS + 1)
 		}
 		res, err := s.o.DB.Exec(ctx, `UPDATE maintenance_windows SET end_ms = ?, updated_ms = ? WHERE id = ? AND end_ms = 0`, end, now.UnixMilli(), w.ID)
 		if err != nil {

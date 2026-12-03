@@ -5,9 +5,9 @@ import (
 	"log"
 	"net/http"
 	"strconv"
-	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverkey"
 )
 
@@ -21,16 +21,16 @@ func (s *Server) SetServerKeyCheck(c *serverkey.Check) {
 // relay requests must carry the server's key, and how many devices
 // connected without it since counting_since (while it is off).
 type serverKeyCheckAnswer struct {
-	Enforced          bool   `json:"enforced"`
-	DevicesWithoutKey int    `json:"devices_without_key"`
-	CountingSince     string `json:"counting_since"`
+	Enforced          bool       `json:"enforced"`
+	DevicesWithoutKey int        `json:"devices_without_key"`
+	CountingSince     httpx.Time `json:"counting_since"`
 }
 
 func (s *Server) serverKeyCheckAnswer() serverKeyCheckAnswer {
 	count, since := s.keyCheck.Recent()
 	answer := serverKeyCheckAnswer{Enforced: s.cfg.ServerKeyCheck(), DevicesWithoutKey: count}
 	if !since.IsZero() {
-		answer.CountingSince = since.UTC().Format(time.RFC3339)
+		answer.CountingSince = httpx.TimeOf(since)
 	}
 	return answer
 }

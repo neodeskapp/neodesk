@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -189,26 +190,26 @@ const (
 // Target is a stored webhook or notification channel. The sealed fields
 // stay sealed; Service.Secret and Service.Headers open them.
 type Target struct {
-	ID             string         `json:"id"`
-	Kind           string         `json:"kind"`
-	Name           string         `json:"name"`
-	URL            string         `json:"url"`
-	Events         []Type         `json:"events"`
-	ScopeType      string         `json:"scope_type"`
-	ScopeID        string         `json:"scope_id"`
-	HeadersSealed  string         `json:"-"`
-	SecretSealed   string         `json:"-"`
-	Settings       map[string]any `json:"settings"`
-	SecretsSealed  string         `json:"-"`
-	Enabled        bool           `json:"enabled"`
-	DisabledReason string         `json:"disabled_reason"`
-	Failures       int            `json:"failures"`
-	FailingSince   int64          `json:"failing_since_ms"`
-	LastSuccess    int64          `json:"last_success_ms"`
-	LastFailure    int64          `json:"last_failure_ms"`
-	CreatedBy      string         `json:"created_by"`
-	Created        int64          `json:"created_ms"`
-	Updated        int64          `json:"updated_ms"`
+	ID             string          `json:"id"`
+	Kind           string          `json:"kind"`
+	Name           string          `json:"name"`
+	URL            string          `json:"url"`
+	Events         []Type          `json:"events"`
+	ScopeType      string          `json:"scope_type"`
+	ScopeID        string          `json:"scope_id"`
+	HeadersSealed  string          `json:"-"`
+	SecretSealed   string          `json:"-"`
+	Settings       map[string]any  `json:"settings"`
+	SecretsSealed  string          `json:"-"`
+	Enabled        bool            `json:"enabled"`
+	DisabledReason string          `json:"disabled_reason"`
+	Failures       int             `json:"failures"`
+	FailingSince   httpx.MilliTime `json:"failing_since"`
+	LastSuccess    httpx.MilliTime `json:"last_success_at"`
+	LastFailure    httpx.MilliTime `json:"last_failure_at"`
+	CreatedBy      string          `json:"created_by"`
+	Created        httpx.MilliTime `json:"created_at"`
+	Updated        httpx.MilliTime `json:"updated_at"`
 }
 
 // Wants reports whether the target subscribed to t.
@@ -323,20 +324,20 @@ func boolInt(b bool) int {
 
 // Delivery is one event for one target: the row of the delivery log.
 type Delivery struct {
-	ID              string `json:"id"`
-	Sink            string `json:"sink"`
-	TargetID        string `json:"target_id"`
-	EventID         string `json:"event_id"`
-	EventType       Type   `json:"event_type"`
-	Status          string `json:"status"`
-	Attempts        int    `json:"attempts"`
-	Next            int64  `json:"next_ms"`
-	LastStatus      int    `json:"last_status"`
-	LastError       string `json:"last_error"`
-	ResponseExcerpt string `json:"response_excerpt"`
-	DurationMS      int64  `json:"duration_ms"`
-	Created         int64  `json:"created_ms"`
-	Updated         int64  `json:"updated_ms"`
+	ID              string          `json:"id"`
+	Sink            string          `json:"sink"`
+	TargetID        string          `json:"target_id"`
+	EventID         string          `json:"event_id"`
+	EventType       Type            `json:"event_type"`
+	Status          string          `json:"status"`
+	Attempts        int             `json:"attempts"`
+	Next            httpx.MilliTime `json:"next_attempt_at"`
+	LastStatus      int             `json:"last_status"`
+	LastError       string          `json:"last_error"`
+	ResponseExcerpt string          `json:"response_excerpt"`
+	DurationMS      int64           `json:"duration_ms"`
+	Created         httpx.MilliTime `json:"created_at"`
+	Updated         httpx.MilliTime `json:"updated_at"`
 }
 
 const deliveryColumns = `id, sink, target_id, event_id, event_type, status, attempts, next_ms, last_status,

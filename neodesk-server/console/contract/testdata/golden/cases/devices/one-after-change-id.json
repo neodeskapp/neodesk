@@ -32,6 +32,9 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    "data.groups[*].id"
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -72,6 +75,9 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    "data.groups[*].id"
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -82,250 +88,8 @@
   },
   {
    "roles": [
-    "global_admin"
-   ],
-   "status": 200,
-   "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
-    "content-encoding": "gzip",
-    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
-    "content-type": "application/json; charset=utf-8",
-    "cross-origin-resource-policy": "same-origin",
-    "etag": "<present>",
-    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
-    "ratelimit-limit": "1000000",
-    "ratelimit-policy": "1000000;w=60",
-    "ratelimit-remaining": "<n>",
-    "ratelimit-reset": "<n>",
-    "referrer-policy": "strict-origin-when-cross-origin",
-    "set-cookie": [
-     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
-     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
-    ],
-    "vary": "Accept-Encoding",
-    "x-content-type-options": "nosniff",
-    "x-dns-prefetch-control": "off",
-    "x-download-options": "noopen",
-    "x-frame-options": "DENY",
-    "x-permitted-cross-domain-policies": "none",
-    "x-xss-protection": "0"
-   },
-   "volatile": [
-    {
-     "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
-    },
-    {
-     "path": "data.groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
-    },
-    {
-     "path": "data.groups[*].guid",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "data.last_online",
-     "format": "9999-99-99A99:99:99A"
-    }
-   ],
-   "body": {
-    "kind": "json",
-    "json": {
-     "data": {
-      "ban_reason": "",
-      "banned": false,
-      "banned_at": null,
-      "cdap_connected": false,
-      "client_type": "rustdesk",
-      "connection_mode": {
-       "can_change": true,
-       "command": null,
-       "controllable": false,
-       "device_id": "900199019",
-       "policy": null,
-       "support_agent": false
-      },
-      "created_at": "<volatile>",
-      "deleted_at": null,
-      "device_type": "rustdesk",
-      "disabled": false,
-      "display_name": "",
-      "folder_id": null,
-      "groups": [
-       {
-        "created_at": "<volatile>",
-        "guid": "<volatile>",
-        "id": 18,
-        "name": "Contract restricted",
-        "note": "",
-        "source_type": "manual",
-        "tag_filter": "",
-        "team_id": ""
-       }
-      ],
-      "hostname": "demo-sales-laptop-03",
-      "id": "900199019",
-      "ip": "10.0.3.38",
-      "last_online": "<volatile>",
-      "linked_peer_id": "",
-      "mesh_connected": false,
-      "mesh_node_id": "",
-      "nat_type": 0,
-      "no_signal": false,
-      "note": "",
-      "online": false,
-      "os": "Windows 11 Pro",
-      "platform": "Windows 11 Pro",
-      "signal_ready": false,
-      "soft_deleted": false,
-      "status_tier": "OFFLINE",
-      "sysinfo": {
-       "hostname": "demo-sales-laptop-03",
-       "os_full": "Windows 11 Pro",
-       "platform": "Windows 11 Pro",
-       "version": "1.4.2"
-      },
-      "tags": [
-       "laptop",
-       "sales"
-      ],
-      "telemetry": {
-       "device_id": "900199019",
-       "schema": 1,
-       "snapshots": {}
-      },
-      "username": "demo.seller",
-      "uuid": "demo-uuid-900100019",
-      "version": "1.4.2"
-     },
-     "success": true
-    }
-   }
-  },
-  {
-   "roles": [
-    "super_admin"
-   ],
-   "status": 200,
-   "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
-    "content-encoding": "gzip",
-    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
-    "content-type": "application/json; charset=utf-8",
-    "cross-origin-resource-policy": "same-origin",
-    "etag": "<present>",
-    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
-    "ratelimit-limit": "1000000",
-    "ratelimit-policy": "1000000;w=60",
-    "ratelimit-remaining": "<n>",
-    "ratelimit-reset": "<n>",
-    "referrer-policy": "strict-origin-when-cross-origin",
-    "set-cookie": [
-     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
-     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
-    ],
-    "vary": "Accept-Encoding",
-    "x-content-type-options": "nosniff",
-    "x-dns-prefetch-control": "off",
-    "x-download-options": "noopen",
-    "x-frame-options": "DENY",
-    "x-permitted-cross-domain-policies": "none",
-    "x-xss-protection": "0"
-   },
-   "volatile": [
-    {
-     "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
-    },
-    {
-     "path": "data.groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
-    },
-    {
-     "path": "data.groups[*].guid",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "data.last_online",
-     "format": "9999-99-99A99:99:99A"
-    }
-   ],
-   "body": {
-    "kind": "json",
-    "json": {
-     "data": {
-      "ban_reason": "",
-      "banned": false,
-      "banned_at": null,
-      "cdap_connected": false,
-      "client_type": "rustdesk",
-      "connection_mode": {
-       "can_change": true,
-       "command": null,
-       "controllable": false,
-       "device_id": "900199019",
-       "policy": null,
-       "support_agent": false
-      },
-      "created_at": "<volatile>",
-      "deleted_at": null,
-      "device_type": "rustdesk",
-      "disabled": false,
-      "display_name": "",
-      "folder_id": null,
-      "groups": [
-       {
-        "created_at": "<volatile>",
-        "guid": "<volatile>",
-        "id": 24,
-        "name": "Contract restricted",
-        "note": "",
-        "source_type": "manual",
-        "tag_filter": "",
-        "team_id": ""
-       }
-      ],
-      "hostname": "demo-sales-laptop-03",
-      "id": "900199019",
-      "ip": "10.0.3.38",
-      "last_online": "<volatile>",
-      "linked_peer_id": "",
-      "mesh_connected": false,
-      "mesh_node_id": "",
-      "nat_type": 0,
-      "no_signal": false,
-      "note": "",
-      "online": false,
-      "os": "Windows 11 Pro",
-      "platform": "Windows 11 Pro",
-      "signal_ready": false,
-      "soft_deleted": false,
-      "status_tier": "OFFLINE",
-      "sysinfo": {
-       "hostname": "demo-sales-laptop-03",
-       "os_full": "Windows 11 Pro",
-       "platform": "Windows 11 Pro",
-       "version": "1.4.2"
-      },
-      "tags": [
-       "laptop",
-       "sales"
-      ],
-      "telemetry": {
-       "device_id": "900199019",
-       "schema": 1,
-       "snapshots": {}
-      },
-      "username": "demo.seller",
-      "uuid": "demo-uuid-900100019",
-      "version": "1.4.2"
-     },
-     "success": true
-    }
-   }
-  },
-  {
-   "roles": [
+    "global_admin",
+    "super_admin",
     "admin"
    ],
    "status": 200,
@@ -357,19 +121,20 @@
    "volatile": [
     {
      "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.groups[*].guid",
      "pattern": "^[9aA+/_=-]{36}$"
     },
+    "data.groups[*].id",
     {
      "path": "data.last_online",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -399,7 +164,7 @@
        {
         "created_at": "<volatile>",
         "guid": "<volatile>",
-        "id": 28,
+        "id": 0,
         "name": "Contract restricted",
         "note": "",
         "source_type": "manual",

@@ -82,11 +82,11 @@
       "peer_id": "900100018",
       "schedule_days": "",
       "schedule_enabled": false,
-      "schedule_end_time": "",
-      "schedule_start_time": "",
+      "schedule_end_time": null,
+      "schedule_start_time": null,
       "schedule_timezone": "",
       "unattended_enabled": false,
-      "updated_at": "",
+      "updated_at": null,
       "updated_by": ""
      },
      "success": true
@@ -122,7 +122,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.updated_at"
+    {
+     "path": "data.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -170,7 +174,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.updated_at"
+    {
+     "path": "data.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -218,7 +226,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.updated_at"
+    {
+     "path": "data.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",

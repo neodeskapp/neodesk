@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // TestAPIKeyAndUserTimesInUTC: the times of an API key and of an account
@@ -19,18 +21,17 @@ func TestAPIKeyAndUserTimesInUTC(t *testing.T) {
 		// The PostgreSQL test database is shared: names of this run only,
 		// removed afterwards
 		run := fmt.Sprintf("%d", time.Now().UnixNano())
-		near := func(what, text string) {
+		near := func(what string, at httpx.Time) {
 			t.Helper()
-			at, err := time.Parse("2006-01-02 15:04:05", text)
-			if err != nil {
-				t.Fatalf("%s %q: %v", what, text, err)
+			if at.IsZero() {
+				t.Fatalf("%s is unset", what)
 			}
-			if d := time.Since(at); d < -time.Minute || d > time.Minute {
-				t.Errorf("%s %s read as UTC is %s away from now", what, text, d.Round(time.Second))
+			if d := time.Since(at.Time); d < -time.Minute || d > time.Minute {
+				t.Errorf("%s %s is %s away from now", what, at, d.Round(time.Second))
 			}
 		}
 
-		key := &APIKey{KeyHash: "rv70" + run, KeyPrefix: "rv70", Name: "rv70", Role: "viewer", ExpiresAt: "2030-01-01 12:00:00"}
+		key := &APIKey{KeyHash: "rv70" + run, KeyPrefix: "rv70", Name: "rv70", Role: "viewer", ExpiresAt: httpx.StoredTime("2030-01-01 12:00:00")}
 		if err := database.CreateAPIKey(key); err != nil {
 			t.Fatal(err)
 		}
@@ -42,7 +43,7 @@ func TestAPIKeyAndUserTimesInUTC(t *testing.T) {
 		if err != nil || got == nil {
 			t.Fatalf("GetAPIKeyByHash: %v %v", got, err)
 		}
-		if got.ExpiresAt != "2030-01-01 12:00:00" {
+		if got.ExpiresAt.String() != "2030-01-01T12:00:00.000Z" {
 			t.Errorf("key expires %q, written 2030-01-01 12:00:00", got.ExpiresAt)
 		}
 		near("key created_at", got.CreatedAt)
@@ -78,7 +79,7 @@ func TestPeerLastOnlineInUTC(t *testing.T) {
 	panelGroupStores(t, func(t *testing.T, database Database) {
 		id := fmt.Sprintf("L606%d", time.Now().UnixNano()%1e9)
 		written := time.Now().Add(-10 * time.Minute)
-		if err := database.UpsertPeer(&Peer{ID: id, Hostname: "l606", Status: "ONLINE", LastOnline: written}); err != nil {
+		if err := database.UpsertPeer(&Peer{ID: id, Hostname: "l606", Status: "ONLINE", LastOnline: httpx.TimeOf(written)}); err != nil {
 			t.Fatal(err)
 		}
 		t.Cleanup(func() { _ = database.HardDeletePeer(id) })

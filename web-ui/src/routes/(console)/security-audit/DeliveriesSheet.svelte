@@ -56,8 +56,8 @@
 	]);
 </script>
 
-{#snippet timeCell(d: Delivery)}{#if d.created_ms}<time datetime={new Date(d.created_ms).toISOString()}
-			>{formatDate(d.created_ms, { second: '2-digit' })}</time
+{#snippet timeCell(d: Delivery)}{#if d.created_at}<time datetime={new Date(d.created_at).toISOString()}
+			>{formatDate(d.created_at, { second: '2-digit' })}</time
 		>{:else}<Empty />{/if}{/snippet}
 {#snippet eventCell(d: Delivery)}{eventLabel(d.event_type, t)}{/snippet}
 {#snippet statusCell(d: Delivery)}<Status

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 )
@@ -351,5 +352,57 @@ func TestPairingRedeemRouteIsPublic(t *testing.T) {
 		if resp.StatusCode != http.StatusOK {
 			t.Errorf("POST %s with a valid code: %d %s", c.path, resp.StatusCode, body)
 		}
+	}
+}
+
+// Pairing and onboard codes stored before the upgrade hold whole-second
+// times: the lists answer them as API times and sort them by the instant,
+// not by the text, where "…10:00:00Z" sorts after "…10:00:00.500Z".
+func TestCodeListsAnswerStoredTimesAsAPITimes(t *testing.T) {
+	srv := newPairingTestServer(t)
+	expires := time.Now().UTC().Add(time.Hour).Truncate(time.Second)
+	for i, r := range []pairingRecord{
+		{ID: "older", Label: "older", CreatedAt: "2026-12-02T10:00:00Z", UsesLeft: 1},
+		{ID: "newer", Label: "newer", CreatedAt: "2026-12-02T10:00:00.500Z", UsesLeft: 1},
+		{ID: "join-older", Kind: onboardKindJoin, MaxUses: 1, CreatedAt: "2026-12-02T10:00:00Z", UsesLeft: 1},
+		{ID: "join-newer", Kind: onboardKindJoin, MaxUses: 1, CreatedAt: "2026-12-02T10:00:00.500Z", UsesLeft: 1},
+	} {
+		r.ExpiresAt = expires.Format(time.RFC3339)
+		if err := srv.storePairingRecord(fmt.Sprintf("hash-%d", i), &r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	wantExpires := httpx.ISOTime(expires)
+
+	rec := httptest.NewRecorder()
+	srv.handleListPairingCodes(rec, httptest.NewRequest(http.MethodGet, "/api/pairing/codes", nil))
+	var pairing struct {
+		Codes []struct {
+			ID        string `json:"id"`
+			CreatedAt string `json:"created_at"`
+			ExpiresAt string `json:"expires_at"`
+		} `json:"codes"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &pairing); err != nil || len(pairing.Codes) != 2 {
+		t.Fatalf("pairing codes: %s", rec.Body.String())
+	}
+	if c := pairing.Codes; c[0].ID != "older" || c[0].CreatedAt != "2026-12-02T10:00:00.000Z" || c[1].CreatedAt != "2026-12-02T10:00:00.500Z" || c[0].ExpiresAt != wantExpires {
+		t.Errorf("pairing codes, oldest first: %s", rec.Body.String())
+	}
+
+	rec = httptest.NewRecorder()
+	srv.handleOnboardList(rec, httptest.NewRequest(http.MethodGet, "/api/onboard/codes?kind=join", nil))
+	var onboard struct {
+		Codes []struct {
+			ID        string `json:"id"`
+			CreatedAt string `json:"created_at"`
+			ExpiresAt string `json:"expires_at"`
+		} `json:"codes"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &onboard); err != nil || len(onboard.Codes) != 2 {
+		t.Fatalf("onboard codes: %s", rec.Body.String())
+	}
+	if c := onboard.Codes; c[0].ID != "join-newer" || c[1].CreatedAt != "2026-12-02T10:00:00.000Z" || c[1].ExpiresAt != wantExpires {
+		t.Errorf("onboard codes, newest first: %s", rec.Body.String())
 	}
 }

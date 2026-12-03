@@ -39,11 +39,11 @@
    "volatile": [
     {
      "path": "data.sessions[*].createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].expiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[*].id",
@@ -51,15 +51,15 @@
     },
     {
      "path": "data.sessions[*].lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[1].endedAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.sessions[2].endedAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -76,42 +76,42 @@
        {
         "active": true,
         "clientFingerprint": "contract-fingerprint-03",
-        "createdAt": 0,
+        "createdAt": "<volatile>",
         "current": true,
         "endReason": null,
         "endedAt": null,
-        "expiresAt": 0,
+        "expiresAt": "<volatile>",
         "id": "<volatile>",
         "ipAddress": "<client-ip>",
-        "lastActivityAt": 0,
+        "lastActivityAt": "<volatile>",
         "userAgent": "bd-contract/1",
         "username": "contract_auth_tmp"
        },
        {
         "active": false,
         "clientFingerprint": null,
-        "createdAt": 0,
+        "createdAt": "<volatile>",
         "current": false,
         "endReason": "replaced",
-        "endedAt": 0,
-        "expiresAt": 0,
+        "endedAt": "<volatile>",
+        "expiresAt": "<volatile>",
         "id": "<volatile>",
         "ipAddress": "<client-ip>",
-        "lastActivityAt": 0,
+        "lastActivityAt": "<volatile>",
         "userAgent": "bd-contract/1",
         "username": "contract_auth_tmp"
        },
        {
         "active": false,
         "clientFingerprint": "contract-fingerprint-01",
-        "createdAt": 0,
+        "createdAt": "<volatile>",
         "current": false,
         "endReason": "replaced",
-        "endedAt": 0,
-        "expiresAt": 0,
+        "endedAt": "<volatile>",
+        "expiresAt": "<volatile>",
         "id": "<volatile>",
         "ipAddress": "<client-ip>",
-        "lastActivityAt": 0,
+        "lastActivityAt": "<volatile>",
         "userAgent": "bd-contract/1",
         "username": "contract_auth_tmp"
        }

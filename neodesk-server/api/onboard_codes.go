@@ -34,6 +34,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/security"
 )
 
@@ -171,18 +172,18 @@ type onboardCode struct {
 	CreatedByID int64  `json:"created_by_id"`
 	// CreatedByToken is the console API token the code was made with, ""
 	// for none.
-	CreatedByToken string `json:"created_by_token,omitempty"`
-	CreatedAt      string `json:"created_at"`
-	ExpiresAt      string `json:"expires_at"`
-	MaxUses        int    `json:"max_uses"`
-	UsesLeft       int    `json:"uses_left"`
+	CreatedByToken string     `json:"created_by_token,omitempty"`
+	CreatedAt      httpx.Time `json:"created_at"`
+	ExpiresAt      httpx.Time `json:"expires_at"`
+	MaxUses        int        `json:"max_uses"`
+	UsesLeft       int        `json:"uses_left"`
 }
 
 func onboardView(r *pairingRecord) onboardCode {
 	return onboardCode{
 		ID: r.ID, Kind: r.Kind, Name: r.Name, FolderID: r.FolderID, Email: r.Email,
 		CreatedBy: r.CreatedBy, CreatedByID: r.CreatedByID, CreatedByToken: r.CreatedByToken,
-		CreatedAt: r.CreatedAt, ExpiresAt: r.ExpiresAt, MaxUses: r.MaxUses, UsesLeft: r.UsesLeft,
+		CreatedAt: httpx.StoredTime(r.CreatedAt), ExpiresAt: httpx.StoredTime(r.ExpiresAt), MaxUses: r.MaxUses, UsesLeft: r.UsesLeft,
 	}
 }
 
@@ -315,8 +316,8 @@ func (s *Server) handleOnboardCreate(w http.ResponseWriter, r *http.Request) {
 		Name:        clipBrandingField(strings.TrimSpace(body.Name), onboardNameMax),
 		FolderID:    body.FolderID,
 		Email:       strings.TrimSpace(body.Email),
-		CreatedAt:   now.Format(time.RFC3339),
-		ExpiresAt:   now.Add(ttl).Format(time.RFC3339),
+		CreatedAt:   httpx.ISOTime(now),
+		ExpiresAt:   httpx.ISOTime(now.Add(ttl)),
 		CreatedBy:   actorFromCtx(r),
 		CreatedByID: body.CreatedByID,
 		MaxUses:     body.MaxUses,
@@ -356,7 +357,7 @@ func (s *Server) handleOnboardList(w http.ResponseWriter, r *http.Request) {
 			codes = append(codes, onboardView(&entry.Record))
 		}
 	}
-	sort.SliceStable(codes, func(i, j int) bool { return codes[i].CreatedAt > codes[j].CreatedAt })
+	sort.SliceStable(codes, func(i, j int) bool { return codes[i].CreatedAt.After(codes[j].CreatedAt.Time) })
 	writeJSON(w, http.StatusOK, map[string]any{"success": true, "codes": codes})
 }
 

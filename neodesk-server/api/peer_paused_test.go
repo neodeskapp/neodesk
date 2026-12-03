@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 )
@@ -109,12 +110,12 @@ func TestPausedOnlyWhileItsHeartbeatsCome(t *testing.T) {
 		peer           db.Peer
 		paused, online bool
 	}{
-		{"paused now", db.Peer{Status: peerStatusPaused, LastOnline: now}, true, false},
-		{"paused, last heard within the window", db.Peer{Status: peerStatusPaused, LastOnline: now.Add(-pausedWindow + 5*time.Second)}, true, false},
-		{"paused, silent past the window", db.Peer{Status: peerStatusPaused, LastOnline: now.Add(-pausedWindow - time.Second)}, false, false},
+		{"paused now", db.Peer{Status: peerStatusPaused, LastOnline: httpx.TimeOf(now)}, true, false},
+		{"paused, last heard within the window", db.Peer{Status: peerStatusPaused, LastOnline: httpx.TimeOf(now.Add(-pausedWindow + 5*time.Second))}, true, false},
+		{"paused, silent past the window", db.Peer{Status: peerStatusPaused, LastOnline: httpx.TimeOf(now.Add(-pausedWindow - time.Second))}, false, false},
 		{"paused, never seen", db.Peer{Status: peerStatusPaused}, false, false},
-		{"heartbeat now", db.Peer{Status: "ONLINE", LastOnline: now}, false, true},
-		{"heartbeat past the registration timeout", db.Peer{Status: "ONLINE", LastOnline: now.Add(-config.RegTimeout - time.Second)}, false, false},
+		{"heartbeat now", db.Peer{Status: "ONLINE", LastOnline: httpx.TimeOf(now)}, false, true},
+		{"heartbeat past the registration timeout", db.Peer{Status: "ONLINE", LastOnline: httpx.TimeOf(now.Add(-config.RegTimeout - time.Second))}, false, false},
 	}
 	for _, c := range cases {
 		if got := peerPaused(&c.peer); got != c.paused {

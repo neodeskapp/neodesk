@@ -33,7 +33,7 @@ func init() {
 	few := contract.Roles("signed-out", "guest_issuer", "viewer", "global_admin", "admin")
 	// The newest command of device 900100001: the turns of two roles can
 	// fall into one second, and then either one's command is the newest
-	newest := []string{"commands[*].id", "commands[*].created_by", "commands[*].created_at"}
+	newest := []string{"commands[*].id", "commands[*].created_by", "%commands[*].created_at"}
 	smtp := map[string]any{
 		"host": " 127.0.0.1 ", "port": "1", "secure": false, "user": "contract", "pass": "contract-smtp-pass",
 		"from": "console@example.com", "alert_email": " ops@example.com ", "tlsVerify": false,

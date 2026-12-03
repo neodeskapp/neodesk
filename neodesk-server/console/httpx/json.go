@@ -244,9 +244,3 @@ func lowerASCII(s string) string {
 	}
 	return s
 }
-
-// ISOTime formats t as JavaScript's Date.toISOString does: UTC with
-// milliseconds, 2026-01-02T15:04:05.000Z.
-func ISOTime(t time.Time) string {
-	return t.UTC().Format("2006-01-02T15:04:05.000Z")
-}

@@ -1,14 +1,15 @@
 package ndapi
 
 import (
+	"encoding/json"
 	"math"
 	"net/http"
 	"sort"
-	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsjson"
@@ -188,7 +189,7 @@ func (h *handlers) operatorDevices(w http.ResponseWriter, r *http.Request) {
 			Hostname:   hostname,
 			Platform:   platform,
 			Online:     goapi.Truthy(orValue(p.Get("status_online"), p.Get("online"))),
-			LastOnline: orValue(p.Get("last_online"), ""),
+			LastOnline: orValue(p.Get("last_online"), nil),
 		})
 	}
 	kit.JSON(w, r, http.StatusOK, devicesAnswer{Success: true, Devices: devices})
@@ -318,6 +319,21 @@ type historyEntry struct {
 	startedMs, endedMs float64
 }
 
+// MarshalJSON writes the entry with its times as API times, null for a
+// session that has not ended.
+func (e historyEntry) MarshalJSON() ([]byte, error) {
+	return json.Marshal(struct {
+		ID           string     `json:"id"`
+		DeviceID     any        `json:"device_id"`
+		Hostname     any        `json:"hostname"`
+		Operator     any        `json:"operator"`
+		StartedAt    httpx.Time `json:"started_at"`
+		EndedAt      httpx.Time `json:"ended_at"`
+		DurationSecs int64      `json:"duration_secs"`
+		Action       any        `json:"action"`
+	}{e.ID, e.DeviceID, e.Hostname, e.Operator, httpx.StoredTime(e.StartedAt), httpx.StoredTime(e.EndedAt), e.DurationSecs, e.Action})
+}
+
 type historyAnswer struct {
 	Success  bool            `json:"success"`
 	Sessions []*historyEntry `json:"sessions"`
@@ -354,24 +370,14 @@ func (h *handlers) sessionHistory(w http.ResponseWriter, r *http.Request) {
 	kit.JSON(w, r, http.StatusOK, historyAnswer{Success: true, Sessions: sessions, Count: len(sessions)})
 }
 
-// timestamp is toTimestamp of the route file for a time as text:
-// Date.parse of it, 0 when it cannot be read.
-func timestamp(s string) float64 {
-	if ms, ok := jsreq.ParseDate(s, time.UTC); ok {
-		return float64(ms)
-	}
-	return 0
-}
-
 // createdAt is the time of a connection row as text (createdText) and in
-// milliseconds: what Date.parse reads from the text SQLite keeps, the
-// instant of a PostgreSQL time.
+// milliseconds, 0 when it cannot be read.
 func (h *handlers) createdAt(t store.Time) (string, float64) {
-	text := createdText(h.d.Store, t)
-	if instant, ok := t.Instant(); ok && h.d.Store.IsPostgres() {
+	text := createdText(t)
+	if instant, ok := t.Instant(); ok {
 		return text, float64(instant.UnixMilli())
 	}
-	return text, timestamp(text)
+	return text, 0
 }
 
 // buildHistory is buildSessionHistory: the start and end rows grouped by

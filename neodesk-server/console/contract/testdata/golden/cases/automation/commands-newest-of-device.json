@@ -33,7 +33,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "commands[*].created_at",
+    {
+     "path": "commands[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "commands[*].created_by",
     "commands[*].id"
    ],
@@ -74,7 +78,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "commands[*].created_at",
+    {
+     "path": "commands[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "commands[*].created_by",
     "commands[*].id"
    ],
@@ -116,7 +124,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "commands[*].created_at",
+    {
+     "path": "commands[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "commands[*].created_by",
     "commands[*].id"
    ],
@@ -160,7 +172,8 @@
    "volatile": [
     {
      "path": "commands[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
     {
      "path": "commands[*].created_by",

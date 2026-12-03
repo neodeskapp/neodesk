@@ -33,9 +33,17 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.field.created_ms",
+    {
+     "path": "data.field.created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.field.id",
-    "data.field.updated_ms"
+    {
+     "path": "data.field.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -78,9 +86,17 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.field.created_ms",
+    {
+     "path": "data.field.created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.field.id",
-    "data.field.updated_ms"
+    {
+     "path": "data.field.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -89,7 +105,7 @@
       "field": {
        "can_manage": false,
        "choices": [],
-       "created_ms": 0,
+       "created_at": "<volatile>",
        "default": null,
        "help": "Who the computer belongs to",
        "id": 0,
@@ -102,7 +118,7 @@
        "required": false,
        "restricted": false,
        "type": "text",
-       "updated_ms": 0
+       "updated_at": "<volatile>"
       }
      },
      "success": true
@@ -140,9 +156,17 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.field.created_ms",
+    {
+     "path": "data.field.created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.field.id",
-    "data.field.updated_ms"
+    {
+     "path": "data.field.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -151,7 +175,7 @@
       "field": {
        "can_manage": true,
        "choices": [],
-       "created_ms": 0,
+       "created_at": "<volatile>",
        "default": null,
        "help": "Who the computer belongs to",
        "id": 0,
@@ -164,7 +188,7 @@
        "required": false,
        "restricted": false,
        "type": "text",
-       "updated_ms": 0,
+       "updated_at": "<volatile>",
        "value_count": 0
       }
      },

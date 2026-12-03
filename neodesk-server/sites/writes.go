@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -26,7 +27,7 @@ func (s *Service) CreateSite(orgID, name, vpnGroup string) (*db.Site, error) {
 	if err != nil {
 		return nil, err
 	}
-	site := &db.Site{OrgID: orgID, Name: name, VPNGroup: vpnGroup, CreatedAt: s.now().UTC()}
+	site := &db.Site{OrgID: orgID, Name: name, VPNGroup: vpnGroup, CreatedAt: httpx.TimeOf(s.now().UTC())}
 	if err := s.db.CreateSite(site); err != nil {
 		return nil, err
 	}
@@ -125,8 +126,8 @@ func (s *Service) CreateEnrollmentToken(siteID, createdBy string) (string, *db.S
 		TokenHash: HashToken(token),
 		SiteID:    siteID,
 		CreatedBy: createdBy,
-		CreatedAt: now,
-		ExpiresAt: now.Add(EnrollmentTokenTTL),
+		CreatedAt: httpx.TimeOf(now),
+		ExpiresAt: httpx.TimeOf(now.Add(EnrollmentTokenTTL)),
 	}
 	if err := s.db.CreateSiteEnrollmentToken(t); err != nil {
 		return "", nil, err
@@ -160,7 +161,7 @@ func (s *Service) ConsumeEnrollmentToken(token string, node *db.RelayNode) (*db.
 		return nil, err
 	}
 	n.SiteID = t.SiteID
-	n.CreatedAt = now
+	n.CreatedAt = httpx.TimeOf(now)
 	if n.Name, err = cleanName(n.Name); err != nil {
 		n.Name = "node-" + n.ID[:8]
 	}
@@ -263,7 +264,7 @@ func (s *Service) UpdateNodeState(id, version, lanAddr, publicAddr string) error
 // nodes.
 func (s *Service) RecordReachability(r db.SiteReachability) error {
 	if r.CheckedAt.IsZero() {
-		r.CheckedAt = s.now().UTC()
+		r.CheckedAt = httpx.TimeOf(s.now().UTC())
 	}
 	if err := s.db.UpsertSiteReachability(&r); err != nil {
 		return err

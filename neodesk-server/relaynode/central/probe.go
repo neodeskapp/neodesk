@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/wire"
 )
@@ -226,7 +227,7 @@ func (g *Glue) NodeProbed(nodeID string, results []wire.ProbeResult) {
 			rtt = 60_000
 		}
 		if err := g.Sites.RecordReachability(db.SiteReachability{
-			FromNode: nodeID, ToNode: r.NodeID, Via: ask.via, OK: r.OK, RTTMs: int(rtt), CheckedAt: now.UTC(),
+			FromNode: nodeID, ToNode: r.NodeID, Via: ask.via, OK: r.OK, RTTMs: int(rtt), CheckedAt: httpx.TimeOf(now.UTC()),
 		}); err != nil {
 			log.Printf("[relay-node] store probe of node %s by node %s: %v", r.NodeID, nodeID, err)
 		}

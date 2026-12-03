@@ -235,7 +235,7 @@
 		device?: string;
 	} | null>(null);
 
-	const snoozeTime = (ms: number) => formatDate(ms);
+	const snoozeTime = (at: string | number) => formatDate(at);
 
 	async function answerSnooze(answer: SnoozeAnswer) {
 		const ask = snoozeAsk;
@@ -249,12 +249,12 @@
 			} else if (question.kind === 'mute' && device) {
 				await muteRule(rule.id, device, answer);
 				toast.success(
-					t('maintenance.rule_muted_toast', { name: rule.name, device, time: snoozeTime(answer.until_ms) })
+					t('maintenance.rule_muted_toast', { name: rule.name, device, time: snoozeTime(answer.ends_at) })
 				);
 			} else {
 				await pauseRule(rule.id, answer);
 				toast.success(
-					t('maintenance.rule_paused_toast', { name: rule.name, time: snoozeTime(answer.until_ms) })
+					t('maintenance.rule_paused_toast', { name: rule.name, time: snoozeTime(answer.ends_at) })
 				);
 			}
 		} catch (err) {
@@ -617,7 +617,7 @@
 			cell: windowDevicesCell,
 			sortValue: (w) => w.devices
 		},
-		{ id: 'run', label: t('maintenance.col_run'), cell: windowRunCell, sortValue: (w) => w.run_start_ms },
+		{ id: 'run', label: t('maintenance.col_run'), cell: windowRunCell, sortValue: (w) => w.run_starts_at },
 		{
 			id: 'state',
 			label: t('maintenance.col_state'),
@@ -705,7 +705,7 @@
 					onselect={() => (snoozeAsk = { question: snoozeQuestion('pause', t, { rule: r.name }), rule: r })}
 					>{t('maintenance.rule_pause_menu')}…</MenuItem
 				>
-				{#if r.paused_until_ms}
+				{#if r.pause_ends_at}
 					<MenuItem icon={ICONS.run} onselect={() => void resume(r)}
 						>{t('maintenance.rule_resume_menu')}</MenuItem
 					>

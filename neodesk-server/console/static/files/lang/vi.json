@@ -11610,6 +11610,7 @@
     "invalid_value_for": "Giá trị không hợp lệ cho {field}",
     "jwt_decode_failed": "Không thể giải mã JWT: {error}",
     "unsupported_shell": "Shell không được hỗ trợ. Được phép: {shells}",
-    "input_too_large": "Dữ liệu nhập quá lớn (tối đa {size})"
+    "input_too_large": "Dữ liệu nhập quá lớn (tối đa {size})",
+    "time_format": "{member} phải là thời gian theo RFC 3339 có múi giờ, ví dụ {example}"
   }
 }

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
@@ -88,17 +89,6 @@ func formatClientSessionTime(t time.Time) string {
 	return t.UTC().Format("2006-01-02 15:04:05")
 }
 
-func parseClientSessionTime(value string) (time.Time, error) {
-	value = strings.TrimSpace(value)
-	if value == "" {
-		return time.Time{}, fmt.Errorf("empty time")
-	}
-	if t, err := time.Parse("2006-01-02 15:04:05", value); err == nil {
-		return t.UTC(), nil
-	}
-	return time.Parse(time.RFC3339, value)
-}
-
 func (s *Server) issueClientSession(user *db.User, clientID, clientUUID, clientIP string) (string, error) {
 	if user == nil {
 		return "", fmt.Errorf("user required")
@@ -128,8 +118,8 @@ func (s *Server) issueClientSession(user *db.User, clientID, clientUUID, clientI
 		UserID:     user.ID,
 		ClientID:   clientID,
 		ClientUUID: clientUUID,
-		ExpiresAt:  formatClientSessionTime(expiresAt),
-		LastUsed:   formatClientSessionTime(now),
+		ExpiresAt:  httpx.TimeOf(expiresAt.Truncate(time.Second)),
+		LastUsed:   httpx.TimeOf(now.Truncate(time.Second)),
 		IPAddress:  clientIP,
 	}
 	if err := s.db.CreateClientSession(sess); err != nil {
@@ -242,16 +232,15 @@ func (s *Server) authenticateClientSession(token string) (username, role string,
 	// A session opened before the account's password or second factor
 	// changed ends with that change (whole seconds on both sides).
 	if user.CredentialsChangedAt > 0 {
-		createdAt, err := parseClientSessionTime(sess.CreatedAt)
-		if err != nil || createdAt.Unix() < user.CredentialsChangedAt {
+		if sess.CreatedAt.IsZero() || sess.CreatedAt.Unix() < user.CredentialsChangedAt {
 			return "", "", false
 		}
 	}
 
 	if s.clientSessionSliding() {
 		now := time.Now().UTC()
-		createdAt, err := parseClientSessionTime(sess.CreatedAt)
-		if err != nil {
+		createdAt := sess.CreatedAt.Time
+		if createdAt.IsZero() {
 			createdAt = now
 		}
 		maxDeadline := createdAt.Add(time.Duration(s.clientSessionMaxDays()) * 24 * time.Hour)
@@ -264,7 +253,7 @@ func (s *Server) authenticateClientSession(token string) (username, role string,
 		}
 	} else {
 		now := time.Now().UTC()
-		_ = s.db.TouchClientSession(sess.ID, sess.ExpiresAt, formatClientSessionTime(now))
+		_ = s.db.TouchClientSession(sess.ID, formatClientSessionTime(sess.ExpiresAt.Time), formatClientSessionTime(now))
 	}
 
 	return user.Username, user.Role, true

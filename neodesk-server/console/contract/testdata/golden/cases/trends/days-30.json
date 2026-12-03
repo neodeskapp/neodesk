@@ -36,8 +36,14 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.help[#]",
-    "data.sessions[#]"
+    {
+     "path": "data.help[#]",
+     "elements": true
+    },
+    {
+     "path": "data.sessions[#]",
+     "elements": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -73,8 +79,14 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.help[#]",
-    "data.sessions[#]"
+    {
+     "path": "data.help[#]",
+     "elements": true
+    },
+    {
+     "path": "data.sessions[#]",
+     "elements": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -119,15 +131,41 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.help[#]",
-    "data.sessions[#]",
+    {
+     "path": "data.help[#]",
+     "elements": true
+    },
+    {
+     "path": "data.help[*].created_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
+    {
+     "path": "data.help[*].status",
+     "pattern": "^a+$"
+    },
+    {
+     "path": "data.help[*].updated_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
+    {
+     "path": "data.sessions[#]",
+     "elements": true
+    },
+    {
+     "path": "data.sessions[*].ended_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
+    {
+     "path": "data.sessions[*].started_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     {
      "path": "data.since",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "generatedAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -138,14 +176,21 @@
       "devicesChecked": 30,
       "devicesTotal": 30,
       "help": [
-       {}
+       {
+        "created_at": "<volatile>",
+        "status": "<volatile>",
+        "updated_at": "<volatile>"
+       }
       ],
       "sessions": [
-       {}
+       {
+        "ended_at": "<volatile>",
+        "started_at": "<volatile>"
+       }
       ],
-      "since": 0
+      "since": "<volatile>"
      },
-     "generatedAt": 0,
+     "generatedAt": "<volatile>",
      "success": true
     }
    }

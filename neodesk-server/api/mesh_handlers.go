@@ -8,6 +8,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/meshcentral"
 )
@@ -37,7 +38,7 @@ func (s *Server) handleMeshStatus(w http.ResponseWriter, r *http.Request) {
 		"server_id":     s.meshGw.ServerID(),
 		"cert_file":     certPath,
 		"cert_present":  certPresent,
-		"cert_modified": certModified,
+		"cert_modified": httpx.StoredTime(certModified),
 	})
 }
 

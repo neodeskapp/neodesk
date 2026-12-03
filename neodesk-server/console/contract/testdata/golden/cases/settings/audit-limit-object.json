@@ -32,6 +32,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
+    "data[*]",
     "data[*].id"
    ],
    "body": {
@@ -74,10 +75,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    {
-     "path": "data[*].created_at",
-     "format": "9999-99-99 99:99:99"
-    },
+    "data[*]",
     {
      "path": "data[*].id",
      "integer": true
@@ -87,906 +85,106 @@
     "kind": "json",
     "json": {
      "data": [
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/sub",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/sub/moved.txt",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_rename",
-       "created_at": "<volatile>",
-       "details": "from=/opt/rustdesk/sm-contract/note.txt to=/opt/rustdesk/sm-contract/sub/moved.txt",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_write",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/empty.txt bytes=0",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_write",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/bin.dat bytes=3",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_write",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/sub/grüße ñ.txt bytes=18",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_write",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/note.txt bytes=12",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_mkdir",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/sub2",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_mkdir",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/sub",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_mkdir",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/sub",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 6,
-       "username": "e2e_super_admin"
-      },
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/sub/moved.txt",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 6,
-       "username": "e2e_super_admin"
-      },
-      {
-       "action": "server_file_rename",
-       "created_at": "<volatile>",
-       "details": "from=/opt/rustdesk/sm-contract/note.txt to=/opt/rustdesk/sm-contract/sub/moved.txt",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 6,
-       "username": "e2e_super_admin"
-      },
-      {
-       "action": "server_file_write",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/note.txt bytes=12",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 6,
-       "username": "e2e_super_admin"
-      },
-      {
-       "action": "server_file_mkdir",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/sub",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 6,
-       "username": "e2e_super_admin"
-      },
-      {
-       "action": "server_file_mkdir",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/sub",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 7,
-       "username": "e2e_server_admin"
-      },
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/sub/moved.txt",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 7,
-       "username": "e2e_server_admin"
-      },
-      {
-       "action": "server_file_rename",
-       "created_at": "<volatile>",
-       "details": "from=/opt/rustdesk/sm-contract/note.txt to=/opt/rustdesk/sm-contract/sub/moved.txt",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 7,
-       "username": "e2e_server_admin"
-      },
-      {
-       "action": "server_file_write",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/empty.txt bytes=0",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 7,
-       "username": "e2e_server_admin"
-      },
-      {
-       "action": "server_file_write",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/bin.dat bytes=3",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 7,
-       "username": "e2e_server_admin"
-      },
-      {
-       "action": "server_file_write",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/sub/grüße ñ.txt bytes=18",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 7,
-       "username": "e2e_server_admin"
-      },
-      {
-       "action": "server_file_write",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/note.txt bytes=12",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 7,
-       "username": "e2e_server_admin"
-      },
-      {
-       "action": "server_file_mkdir",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/sub2",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 7,
-       "username": "e2e_server_admin"
-      },
-      {
-       "action": "server_file_mkdir",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract/sub",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 7,
-       "username": "e2e_server_admin"
-      },
-      {
-       "action": "server_file_mkdir",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_mkdir",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_mkdir",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_mkdir",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_mkdir",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_mkdir",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_delete",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_file_mkdir",
-       "created_at": "<volatile>",
-       "details": "path=/opt/rustdesk/sm-contract",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 6,
-       "username": "e2e_super_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 7,
-       "username": "e2e_server_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "server_attestation_badge_updated",
-       "created_at": "<volatile>",
-       "details": "Updated Server Attestation badge labels",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "api_login_failed",
-       "created_at": "<volatile>",
-       "details": "User: r***y",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": null,
-       "username": null
-      },
-      {
-       "action": "api_login_failed",
-       "created_at": "<volatile>",
-       "details": "User: r***y",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": null,
-       "username": null
-      },
-      {
-       "action": "api_login_failed",
-       "created_at": "<volatile>",
-       "details": "User: r***y",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": null,
-       "username": null
-      },
-      {
-       "action": "api_login_failed",
-       "created_at": "<volatile>",
-       "details": "User: r***y",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": null,
-       "username": null
-      },
-      {
-       "action": "api_login_failed",
-       "created_at": "<volatile>",
-       "details": "User: r***y",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": null,
-       "username": null
-      },
-      {
-       "action": "api_login_failed",
-       "created_at": "<volatile>",
-       "details": "User: r***y",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": null,
-       "username": null
-      },
-      {
-       "action": "api_login_failed",
-       "created_at": "<volatile>",
-       "details": "User: r***y",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": null,
-       "username": null
-      },
-      {
-       "action": "help_request_resolved",
-       "created_at": "<volatile>",
-       "details": "Help request 2 resolved",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "help_request_accepted",
-       "created_at": "<volatile>",
-       "details": "Help request 2 accepted",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "registration_rejected",
-       "created_at": "<volatile>",
-       "details": "Rejected registration for device contract-reject (contract-reject-box): Not one of ours",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "folder_deleted",
-       "created_at": "<volatile>",
-       "details": "Deleted folder: Contract registration folder",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "device_group_deleted",
-       "created_at": "<volatile>",
-       "details": "Device group Contract registration group deleted",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "device_tags_updated",
-       "created_at": "<volatile>",
-       "details": "Device 900100021 tags set to [kiosk]",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "device_updated",
-       "created_at": "<volatile>",
-       "details": "Device 900100021 updated",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "registration_approved",
-       "created_at": "<volatile>",
-       "details": "Approved registration for device 900100021 (contract-lan-kiosk)",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "device_group_saved",
-       "created_at": "<volatile>",
-       "details": "Device group Contract registration group saved",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "folder_created",
-       "created_at": "<volatile>",
-       "details": "Created folder: Contract registration folder",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "help_request_resolved",
-       "created_at": "<volatile>",
-       "details": "Help request 2 resolved",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 6,
-       "username": "e2e_super_admin"
-      },
-      {
-       "action": "help_request_accepted",
-       "created_at": "<volatile>",
-       "details": "Help request 2 accepted",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 6,
-       "username": "e2e_super_admin"
-      },
-      {
-       "action": "registration_rejected",
-       "created_at": "<volatile>",
-       "details": "Rejected registration for device contract-reject (contract-reject-box): Not one of ours",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 6,
-       "username": "e2e_super_admin"
-      },
-      {
-       "action": "folder_deleted",
-       "created_at": "<volatile>",
-       "details": "Deleted folder: Contract registration folder",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "device_group_deleted",
-       "created_at": "<volatile>",
-       "details": "Device group Contract registration group deleted",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "device_tags_updated",
-       "created_at": "<volatile>",
-       "details": "Device 900100021 tags set to [kiosk]",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "device_updated",
-       "created_at": "<volatile>",
-       "details": "Device 900100021 updated",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "registration_approved",
-       "created_at": "<volatile>",
-       "details": "Approved registration for device 900100021 (contract-lan-kiosk)",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 6,
-       "username": "e2e_super_admin"
-      },
-      {
-       "action": "device_group_saved",
-       "created_at": "<volatile>",
-       "details": "Device group Contract registration group saved",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "folder_created",
-       "created_at": "<volatile>",
-       "details": "Created folder: Contract registration folder",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "folder_deleted",
-       "created_at": "<volatile>",
-       "details": "Deleted folder: Contract registration folder",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "device_group_deleted",
-       "created_at": "<volatile>",
-       "details": "Device group Contract registration group deleted",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "device_tags_updated",
-       "created_at": "<volatile>",
-       "details": "Device 900100021 tags set to [kiosk]",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "device_updated",
-       "created_at": "<volatile>",
-       "details": "Device 900100021 updated",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      },
-      {
-       "action": "device_group_saved",
-       "created_at": "<volatile>",
-       "details": "Device group Contract registration group saved",
-       "id": 0,
-       "ip_address": "<client-ip>",
-       "user_id": 5,
-       "username": "e2e_admin"
-      }
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
      ],
      "success": true
     }

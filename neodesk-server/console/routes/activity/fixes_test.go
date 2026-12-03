@@ -102,9 +102,9 @@ func adjusted(notes map[string]string, postgres bool, renames, numbers, recounts
 // D1 reported on three days with 3, 2 and 1 sessions, where Node counted
 // 6, 3 and 1, and ODD reported twice, where Node counted 5 for the first.
 var recounted = map[string]string{
-	"D1 2019-03-04T08:00:00.000Z": "3",
-	"D1 2019-03-05T08:00:00.000Z": "2",
-	"ODD 2019-03-02 08:00:00":     "1",
+	"D1 2019-03-04T08:00:00.000Z":  "3",
+	"D1 2019-03-05T08:00:00.000Z":  "2",
+	"ODD 2019-03-02T08:00:00.000Z": "1",
 }
 
 // recount puts the detail counts of recounted into the summaries of Node's

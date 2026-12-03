@@ -38,6 +38,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -111,24 +112,24 @@ type consoleLogins struct {
 
 // consoleLoginStored is a consoleLogin as the KV holds it.
 type consoleLoginStored struct {
-	Code       string    `json:"code"`
-	Request    string    `json:"request"`
-	DeviceID   string    `json:"device_id"`
-	UUID       string    `json:"uuid"`
-	DeviceName string    `json:"device_name"`
-	OS         string    `json:"os"`
-	Kind       string    `json:"kind"`
-	IP         string    `json:"ip"`
-	Created    time.Time `json:"created"`
-	State      string    `json:"state"`
-	Account    int64     `json:"account"`
+	Code       string     `json:"code"`
+	Request    string     `json:"request"`
+	DeviceID   string     `json:"device_id"`
+	UUID       string     `json:"uuid"`
+	DeviceName string     `json:"device_name"`
+	OS         string     `json:"os"`
+	Kind       string     `json:"kind"`
+	IP         string     `json:"ip"`
+	Created    httpx.Time `json:"created"`
+	State      string     `json:"state"`
+	Account    int64      `json:"account"`
 }
 
 func (l consoleLogin) stored() consoleLoginStored {
 	return consoleLoginStored{
 		Code: l.code, Request: l.request, DeviceID: l.deviceID, UUID: l.uuid,
 		DeviceName: l.deviceName, OS: l.os, Kind: l.kind, IP: l.ip,
-		Created: l.created, State: l.state, Account: l.account,
+		Created: httpx.TimeOf(l.created), State: l.state, Account: l.account,
 	}
 }
 
@@ -136,7 +137,7 @@ func (st consoleLoginStored) login() consoleLogin {
 	return consoleLogin{
 		code: st.Code, request: st.Request, deviceID: st.DeviceID, uuid: st.UUID,
 		deviceName: st.DeviceName, os: st.OS, kind: st.Kind, ip: st.IP,
-		created: st.Created, state: st.State, account: st.Account,
+		created: st.Created.Time, state: st.State, account: st.Account,
 	}
 }
 
@@ -562,8 +563,8 @@ type consoleLoginView struct {
 func viewOf(l consoleLogin) consoleLoginView {
 	return consoleLoginView{
 		State: l.state, DeviceID: l.deviceID, DeviceName: l.deviceName, DeviceOS: l.os, DeviceType: l.kind, IP: l.ip,
-		CreatedAt: l.created.UTC().Format(time.RFC3339),
-		ExpiresAt: l.created.Add(consoleLoginLifetime).UTC().Format(time.RFC3339),
+		CreatedAt: httpx.ISOTime(l.created),
+		ExpiresAt: httpx.ISOTime(l.created.Add(consoleLoginLifetime)),
 	}
 }
 

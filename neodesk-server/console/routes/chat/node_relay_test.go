@@ -12,12 +12,14 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ws"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ws/wstest"
 )
@@ -106,7 +108,8 @@ func (f *fakeChatAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(answer.Status)
-	_, _ = io.WriteString(w, answer.Body)
+	// The API server answers a contact's last_seen as an API time now
+	_, _ = io.WriteString(w, lastSeenTimes(answer.Body))
 }
 
 // oracleChat are the roles with chat.access in the oracle.
@@ -330,9 +333,23 @@ func rewritten(events []wstest.Event) []wstest.Event {
 		for _, rw := range rewrites {
 			text = strings.ReplaceAll(text, rw.old, rw.new)
 		}
-		e["text"] = ownConversation.ReplaceAllString(text, `"from":"$1"$2,"conversation_id":"$1"`)
+		text = ownConversation.ReplaceAllString(text, `"from":"$1"$2,"conversation_id":"$1"`)
+		// A contact's last_seen is an API time since the formats
+		// standard; Node wrote milliseconds
+		e["text"] = lastSeenTimes(text)
 	}
 	return events
+}
+
+var lastSeenMillis = regexp.MustCompile(`"last_seen":(\d+)`)
+
+// lastSeenTimes writes a contact's last_seen in milliseconds, as Node
+// wrote it, as the API time it is since the formats standard.
+func lastSeenTimes(text string) string {
+	return lastSeenMillis.ReplaceAllStringFunc(text, func(m string) string {
+		ms, _ := strconv.ParseInt(lastSeenMillis.FindStringSubmatch(m)[1], 10, 64)
+		return `"last_seen":"` + httpx.ISOTime(time.UnixMilli(ms)) + `"`
+	})
 }
 
 // L493: what an agent sends without naming a conversation (a message, its

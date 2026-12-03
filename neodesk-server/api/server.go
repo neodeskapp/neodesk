@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"log"
 	"net"
 	"net/http"
@@ -19,6 +18,9 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
@@ -2198,8 +2200,8 @@ func (s *Server) handlePeerAvailability(w http.ResponseWriter, r *http.Request) 
 		"retention_days": retention,
 		"day":            day,
 		"tz_offset":      tzOffset,
-		"from":           from.UTC().Format(time.RFC3339),
-		"to":             to.UTC().Format(time.RFC3339),
+		"from":           httpx.ISOTime(from),
+		"to":             httpx.ISOTime(to),
 		"count":          len(events),
 		"events":         events,
 	})
@@ -2827,11 +2829,11 @@ func (s *Server) handleGetAccessPolicy(w http.ResponseWriter, r *http.Request) {
 			"password_set":        false,
 			"schedule_enabled":    false,
 			"schedule_days":       "",
-			"schedule_start_time": "",
-			"schedule_end_time":   "",
+			"schedule_start_time": nil,
+			"schedule_end_time":   nil,
 			"schedule_timezone":   "",
 			"allowed_operators":   "",
-			"updated_at":          "",
+			"updated_at":          nil,
 			"updated_by":          "",
 		})
 		return
@@ -2909,7 +2911,7 @@ func (s *Server) handleSaveAccessPolicy(w http.ResponseWriter, r *http.Request) 
 		// Who changed it: the signed-in account (the console's account
 		// for a call through the console), and when
 		UpdatedBy: actorFromCtx(r),
-		UpdatedAt: time.Now().UTC().Format(time.RFC3339),
+		UpdatedAt: httpx.TimeOf(time.Now()),
 	}
 
 	// Hash password if provided

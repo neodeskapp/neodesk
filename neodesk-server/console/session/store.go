@@ -572,8 +572,6 @@ func (t *table) list(ctx context.Context, userID int64, includeEnded bool, limit
 		info.CreatedAt, info.LastActivityAt, info.EndedAt = columnMillis(created), columnMillis(last), columnMillis(ended)
 		info.Active = active == 1
 		info.ExpiresAt = columnMillis(expires)
-		info.wideAsText = t.db.IsPostgres()
-		info.hasCreated, info.hasLast, info.hasEnded = created != nil, last != nil, ended != nil
 		list = append(list, info)
 	}
 	if err := rows.Err(); err != nil {

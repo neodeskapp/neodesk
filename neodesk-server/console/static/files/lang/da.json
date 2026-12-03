@@ -11610,6 +11610,7 @@
     "invalid_value_for": "Ugyldig værdi for {field}",
     "jwt_decode_failed": "Kunne ikke afkode JWT: {error}",
     "unsupported_shell": "Shell understøttes ikke. Tilladt: {shells}",
-    "input_too_large": "Input for stort (maks. {size})"
+    "input_too_large": "Input for stort (maks. {size})",
+    "time_format": "{member} skal være et tidspunkt i RFC 3339 med tidszone, f.eks. {example}"
   }
 }

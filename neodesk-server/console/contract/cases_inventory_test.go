@@ -20,8 +20,8 @@ import (
 // the moment an instance starts, and so do the install dates of the
 // programs in a report.
 func init() {
-	times := []string{"devices[*].last_seen", "devices[*].collected_at"}
-	report := []string{"collected_at", "received_at", "telemetry.timestamp", "telemetry.received_at", "software.apps[*].installed_at"}
+	times := []string{"%devices[*].last_seen", "%devices[*].collected_at"}
+	report := []string{"%collected_at", "%received_at", "%telemetry.timestamp", "%telemetry.received_at", "software.apps[*].installed_at"}
 	few := contract.Roles("signed-out", "guest_issuer", "viewer", "admin")
 	page := func(name string, query url.Values, roles ...contract.Role) contract.Case {
 		return contract.Case{Name: name, Path: "/api/inventory", Query: query, Volatile: times, Roles: roles}

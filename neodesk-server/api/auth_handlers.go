@@ -18,6 +18,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -698,14 +699,14 @@ func (s *Server) handleListUsers(w http.ResponseWriter, r *http.Request) {
 	}
 
 	type userView struct {
-		ID            int64  `json:"id"`
-		Username      string `json:"username"`
-		Role          string `json:"role"`
-		AuthProvider  string `json:"auth_provider"`
-		TOTPEnabled   bool   `json:"totp_enabled"`
-		IsServerAdmin bool   `json:"is_server_admin"`
-		CreatedAt     string `json:"created_at"`
-		LastLogin     string `json:"last_login,omitempty"`
+		ID            int64      `json:"id"`
+		Username      string     `json:"username"`
+		Role          string     `json:"role"`
+		AuthProvider  string     `json:"auth_provider"`
+		TOTPEnabled   bool       `json:"totp_enabled"`
+		IsServerAdmin bool       `json:"is_server_admin"`
+		CreatedAt     httpx.Time `json:"created_at"`
+		LastLogin     httpx.Time `json:"last_login"`
 	}
 
 	result := make([]userView, len(users))
@@ -1296,9 +1297,9 @@ func (s *Server) handleListAPIKeys(w http.ResponseWriter, r *http.Request) {
 		KeyPrefix string `json:"key_prefix"`
 		Name      string `json:"name"`
 		Role      string `json:"role"`
-		CreatedAt string `json:"created_at"`
-		ExpiresAt string `json:"expires_at,omitempty"`
-		LastUsed  string `json:"last_used,omitempty"`
+		CreatedAt httpx.Time `json:"created_at"`
+		ExpiresAt httpx.Time `json:"expires_at"`
+		LastUsed  httpx.Time `json:"last_used"`
 	}
 
 	result := make([]keyView, len(keys))
@@ -1378,7 +1379,7 @@ func (s *Server) handleCreateAPIKey(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.ExpiresIn > 0 {
 		exp := time.Now().UTC().Add(time.Duration(body.ExpiresIn) * 24 * time.Hour).Format("2006-01-02 15:04:05")
-		key.ExpiresAt = exp
+		key.ExpiresAt = httpx.StoredTime(exp)
 	}
 
 	if err := s.db.CreateAPIKey(key); err != nil {
@@ -1516,10 +1517,8 @@ func (s *Server) apiKeyPrincipal(apiKey string) (username, role string, ok bool)
 	if err != nil || k == nil {
 		return "", "", false
 	}
-	if k.ExpiresAt != "" {
-		if exp, err := time.Parse("2006-01-02 15:04:05", k.ExpiresAt); err == nil && exp.Before(time.Now()) {
-			return "", "", false
-		}
+	if !k.ExpiresAt.IsZero() && k.ExpiresAt.Before(time.Now()) {
+		return "", "", false
 	}
 	// Update last_used in background
 	go func() { _ = s.db.TouchAPIKey(k.ID) }()

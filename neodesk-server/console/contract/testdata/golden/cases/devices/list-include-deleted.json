@@ -78,7 +78,7 @@
    "volatile": [
     {
      "path": "data.devices[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[*].groups[*].id",
@@ -86,11 +86,11 @@
     },
     {
      "path": "data.devices[*].last_online",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[0].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[0].groups[*].guid",
@@ -102,7 +102,7 @@
     },
     {
      "path": "data.devices[10].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[10].groups[*].guid",
@@ -114,7 +114,7 @@
     },
     {
      "path": "data.devices[16].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[16].groups[*].guid",
@@ -126,7 +126,7 @@
     },
     {
      "path": "data.devices[1].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[1].groups[*].guid",
@@ -138,7 +138,7 @@
     },
     {
      "path": "data.devices[20].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[20].groups[*].guid",
@@ -146,7 +146,7 @@
     },
     {
      "path": "data.devices[21].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[21].groups[*].guid",
@@ -154,7 +154,7 @@
     },
     {
      "path": "data.devices[22].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[22].groups[*].guid",
@@ -163,7 +163,7 @@
     "data.devices[22].groups[*].team_id",
     {
      "path": "data.devices[23].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[23].groups[*].guid",
@@ -175,7 +175,7 @@
     },
     {
      "path": "data.devices[24].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[24].groups[*].guid",
@@ -185,15 +185,23 @@
      "path": "data.devices[24].groups[*].team_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
-    "data.devices[26].banned_at",
+    {
+     "path": "data.devices[26].banned_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     {
      "path": "data.devices[27].banned_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
-    "data.devices[28].deleted_at",
+    {
+     "path": "data.devices[28].deleted_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     {
      "path": "data.devices[29].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[29].groups[*].guid",
@@ -205,7 +213,7 @@
     },
     {
      "path": "data.devices[2].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[2].groups[*].guid",
@@ -217,7 +225,7 @@
     },
     {
      "path": "data.devices[3].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[3].groups[*].guid",
@@ -229,7 +237,7 @@
     },
     {
      "path": "data.devices[4].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[4].groups[*].guid",
@@ -241,7 +249,7 @@
     },
     {
      "path": "data.devices[5].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[5].groups[*].guid",
@@ -253,7 +261,7 @@
     },
     {
      "path": "data.devices[7].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[7].groups[*].guid",
@@ -265,7 +273,7 @@
     },
     {
      "path": "data.devices[8].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[8].groups[*].guid",
@@ -277,7 +285,7 @@
     },
     {
      "path": "data.devices[9].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[9].groups[*].guid",
@@ -1618,7 +1626,7 @@
    "volatile": [
     {
      "path": "data.devices[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[*].groups[*].id",
@@ -1626,11 +1634,11 @@
     },
     {
      "path": "data.devices[*].last_online",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[0].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[0].groups[*].guid",
@@ -1642,7 +1650,7 @@
     },
     {
      "path": "data.devices[10].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[10].groups[*].guid",
@@ -1654,7 +1662,7 @@
     },
     {
      "path": "data.devices[16].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[16].groups[*].guid",
@@ -1666,7 +1674,7 @@
     },
     {
      "path": "data.devices[18].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[18].groups[*].guid",
@@ -1674,7 +1682,7 @@
     },
     {
      "path": "data.devices[1].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[1].groups[*].guid",
@@ -1686,7 +1694,7 @@
     },
     {
      "path": "data.devices[21].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[21].groups[*].guid",
@@ -1694,7 +1702,7 @@
     },
     {
      "path": "data.devices[22].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[22].groups[*].guid",
@@ -1702,7 +1710,7 @@
     },
     {
      "path": "data.devices[23].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[23].groups[*].guid",
@@ -1714,7 +1722,7 @@
     },
     {
      "path": "data.devices[24].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[24].groups[*].guid",
@@ -1726,7 +1734,7 @@
     },
     {
      "path": "data.devices[25].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[25].groups[*].guid",
@@ -1738,13 +1746,21 @@
     },
     {
      "path": "data.devices[27].banned_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
-    "data.devices[28].banned_at",
-    "data.devices[29].deleted_at",
+    {
+     "path": "data.devices[28].banned_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.devices[29].deleted_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     {
      "path": "data.devices[2].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[2].groups[*].guid",
@@ -1756,7 +1772,7 @@
     },
     {
      "path": "data.devices[30].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[30].groups[*].guid",
@@ -1768,7 +1784,7 @@
     },
     {
      "path": "data.devices[3].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[3].groups[*].guid",
@@ -1780,7 +1796,7 @@
     },
     {
      "path": "data.devices[4].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[4].groups[*].guid",
@@ -1792,7 +1808,7 @@
     },
     {
      "path": "data.devices[5].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[5].groups[*].guid",
@@ -1804,7 +1820,7 @@
     },
     {
      "path": "data.devices[7].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[7].groups[*].guid",
@@ -1816,7 +1832,7 @@
     },
     {
      "path": "data.devices[8].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[8].groups[*].guid",
@@ -1828,7 +1844,7 @@
     },
     {
      "path": "data.devices[9].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[9].groups[*].guid",

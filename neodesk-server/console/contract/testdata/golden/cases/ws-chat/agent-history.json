@@ -21,7 +21,7 @@
    "volatile": [
     {
      "path": "messages[*].json.messages[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[0].json.messages[*].id",
@@ -70,7 +70,7 @@
    "volatile": [
     {
      "path": "messages[*].json.messages[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[0].json.messages[*].id",
@@ -137,7 +137,7 @@
    "volatile": [
     {
      "path": "messages[*].json.messages[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[0].json.messages[*].id",
@@ -222,7 +222,7 @@
    "volatile": [
     {
      "path": "messages[*].json.messages[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[0].json.messages[*].id",
@@ -335,7 +335,7 @@
    "volatile": [
     {
      "path": "messages[*].json.messages[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[0].json.messages[*].id",
@@ -486,7 +486,7 @@
    "volatile": [
     {
      "path": "messages[*].json.messages[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[0].json.messages[*].id",
@@ -675,7 +675,7 @@
    "volatile": [
     {
      "path": "messages[*].json.messages[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[0].json.messages[*].id",
@@ -892,7 +892,7 @@
    "volatile": [
     {
      "path": "messages[*].json.messages[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[0].json.messages[*].id",
@@ -1137,7 +1137,7 @@
    "volatile": [
     {
      "path": "messages[*].json.messages[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[0].json.messages[*].id",

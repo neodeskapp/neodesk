@@ -32,6 +32,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/backup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jobs"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -118,7 +119,7 @@ func (s *Service) DefaultDestination() string {
 	return filepath.Join(s.o.DataDir, "scheduled-backups")
 }
 
-func (s *Service) iso(t time.Time) string { return store.ISOTime(t) }
+func (s *Service) iso(t time.Time) string { return httpx.ISOTime(t) }
 
 // ---- Values ----
 

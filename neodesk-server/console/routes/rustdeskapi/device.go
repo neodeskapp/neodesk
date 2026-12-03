@@ -18,7 +18,6 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 // What a RustDesk client sends without signing in: heartbeats with load
@@ -109,9 +108,11 @@ func (l *metricLimit) allow(id string, now time.Time) bool {
 	return true
 }
 
+// heartbeatAnswer is the stock RustDesk answer: modified_at is a cursor in
+// whole milliseconds, which the client sends back.
 type heartbeatAnswer struct {
-	ModifiedAt string `json:"modified_at"`
-	Sysinfo    bool   `json:"sysinfo,omitempty"`
+	ModifiedAt int64 `json:"modified_at"`
+	Sysinfo    bool  `json:"sysinfo,omitempty"`
 }
 
 // heartbeat answers POST /api/heartbeat. It stores the load figures (at
@@ -129,7 +130,7 @@ func (h *handlers) heartbeat(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	body := kit.Body(r)
 	modified := func(askSysinfo bool) {
-		kit.JSON(w, r, http.StatusOK, heartbeatAnswer{ModifiedAt: store.ISOTime(h.now()), Sysinfo: askSysinfo})
+		kit.JSON(w, r, http.StatusOK, heartbeatAnswer{ModifiedAt: h.now().UnixMilli(), Sysinfo: askSysinfo})
 	}
 	id := clientDeviceID(body)
 	if id == "" || !isValidDeviceID(id) {

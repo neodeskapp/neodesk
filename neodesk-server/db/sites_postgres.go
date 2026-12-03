@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 const pgSiteColumns = `id, org_id, name, vpn_group, created_at`
@@ -17,7 +18,7 @@ func scanPgSite(row pgx.Row) (*Site, error) {
 	if err := row.Scan(&s.ID, &s.OrgID, &s.Name, &s.VPNGroup, &s.CreatedAt); err != nil {
 		return nil, err
 	}
-	s.CreatedAt = s.CreatedAt.UTC()
+	s.CreatedAt = httpx.TimeOf(s.CreatedAt.UTC())
 	return s, nil
 }
 
@@ -68,7 +69,7 @@ func (pg *PostgresDB) CreateSite(site *Site) error {
 	if site.ID == "" {
 		site.ID = uuid.NewString()
 	}
-	site.CreatedAt = orNow(site.CreatedAt)
+	site.CreatedAt = httpx.TimeOf(orNow(site.CreatedAt.Time))
 	ctx, cancel := pg.opCtx()
 	defer cancel()
 	_, err := pg.pool.Exec(ctx, `INSERT INTO sites (id, org_id, name, vpn_group, created_at) VALUES ($1, $2, $3, $4, $5)`,
@@ -190,9 +191,9 @@ func scanPgRelayNode(row pgx.Row) (*RelayNode, error) {
 		&n.LastSeen, &n.CreatedAt, &n.RevokedAt); err != nil {
 		return nil, err
 	}
-	n.CreatedAt = n.CreatedAt.UTC()
-	n.LastSeen = utcPtr(n.LastSeen)
-	n.RevokedAt = utcPtr(n.RevokedAt)
+	n.CreatedAt = httpx.TimeOf(n.CreatedAt.UTC())
+	n.LastSeen = httpx.TimePtr(utcPtr(n.LastSeen.Std()))
+	n.RevokedAt = httpx.TimePtr(utcPtr(n.RevokedAt.Std()))
 	return n, nil
 }
 
@@ -260,12 +261,12 @@ func (pg *PostgresDB) CreateRelayNode(n *RelayNode) error {
 	if n.ID == "" {
 		n.ID = uuid.NewString()
 	}
-	n.CreatedAt = orNow(n.CreatedAt)
+	n.CreatedAt = httpx.TimeOf(orNow(n.CreatedAt.Time))
 	ctx, cancel := pg.opCtx()
 	defer cancel()
 	_, err := pg.pool.Exec(ctx, `INSERT INTO relay_nodes (`+pgRelayNodeColumns+`) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
 		n.ID, n.SiteID, n.Name, n.PublicKey, n.LANAddr, n.PublicAddr, n.Version,
-		utcPtr(n.LastSeen), n.CreatedAt.UTC(), utcPtr(n.RevokedAt))
+		utcPtr(n.LastSeen.Std()), n.CreatedAt.UTC(), utcPtr(n.RevokedAt.Std()))
 	if err != nil {
 		return fmt.Errorf("db: create relay node: %w", err)
 	}
@@ -308,7 +309,7 @@ func (pg *PostgresDB) RevokeRelayNode(id string, at time.Time) error {
 // CreateSiteEnrollmentToken stores a new token; a zero CreatedAt gets the
 // current time.
 func (pg *PostgresDB) CreateSiteEnrollmentToken(t *SiteEnrollmentToken) error {
-	t.CreatedAt = orNow(t.CreatedAt)
+	t.CreatedAt = httpx.TimeOf(orNow(t.CreatedAt.Time))
 	ctx, cancel := pg.opCtx()
 	defer cancel()
 	_, err := pg.pool.Exec(ctx, `INSERT INTO site_enrollment_tokens (token_hash, site_id, created_by, created_at, expires_at)
@@ -327,9 +328,9 @@ func scanPgSiteToken(row pgx.Row) (*SiteEnrollmentToken, error) {
 	if err := row.Scan(&t.TokenHash, &t.SiteID, &t.CreatedBy, &t.CreatedAt, &t.ExpiresAt, &t.UsedAt, &t.UsedByNode); err != nil {
 		return nil, err
 	}
-	t.CreatedAt = t.CreatedAt.UTC()
-	t.ExpiresAt = t.ExpiresAt.UTC()
-	t.UsedAt = utcPtr(t.UsedAt)
+	t.CreatedAt = httpx.TimeOf(t.CreatedAt.UTC())
+	t.ExpiresAt = httpx.TimeOf(t.ExpiresAt.UTC())
+	t.UsedAt = httpx.TimePtr(utcPtr(t.UsedAt.Std()))
 	return t, nil
 }
 
@@ -431,7 +432,7 @@ func (pg *PostgresDB) ListSitePins() ([]SitePin, error) {
 // UpsertSiteReachability stores a probe result, replacing the one of the
 // same nodes and way; a zero CheckedAt gets the current time.
 func (pg *PostgresDB) UpsertSiteReachability(r *SiteReachability) error {
-	r.CheckedAt = orNow(r.CheckedAt)
+	r.CheckedAt = httpx.TimeOf(orNow(r.CheckedAt.Time))
 	ctx, cancel := pg.opCtx()
 	defer cancel()
 	_, err := pg.pool.Exec(ctx, `INSERT INTO site_reachability (from_node, to_node, via, ok, rtt_ms, checked_at)
@@ -461,7 +462,7 @@ func (pg *PostgresDB) ListSiteReachability() ([]SiteReachability, error) {
 		if err := rows.Scan(&r.FromNode, &r.ToNode, &r.Via, &r.OK, &r.RTTMs, &r.CheckedAt); err != nil {
 			return nil, fmt.Errorf("db: list site reachability: %w", err)
 		}
-		r.CheckedAt = r.CheckedAt.UTC()
+		r.CheckedAt = httpx.TimeOf(r.CheckedAt.UTC())
 		out = append(out, r)
 	}
 	return out, rows.Err()

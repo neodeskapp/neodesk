@@ -16,8 +16,8 @@ import "github.com/neodeskapp/neodesk/neodesk-server/console/contract"
 // field groups that are refused. Admin deletes the group and both fields
 // at the end of the turn.
 func init() {
-	field := []string{"~data.field.id", "~data.field.created_ms", "~data.field.updated_ms"}
-	fields := []string{"~data.fields[*].id", "~data.fields[*].created_ms", "~data.fields[*].updated_ms", "~data.fields[*].updated_ms"}
+	field := []string{"~data.field.id", "%data.field.created_at", "%data.field.updated_at"}
+	fields := []string{"~data.fields[*].id", "%data.fields[*].created_at", "%data.fields[*].updated_at", "%data.fields[*].updated_at"}
 	device := map[string][]string{"device": {"900100001"}}
 
 	contract.Group("device-fields",
@@ -64,13 +64,13 @@ func init() {
 			Name: "group-create", Method: "POST", Path: "/api/device-groups", As: "admin",
 			Body:     map[string]any{"name": "Contract big customers", "source_type": "field", "field_filter": []string{"contract_customer:notempty", "contract_price:min:100"}},
 			Capture:  map[string]string{"group": "data.guid"},
-			Volatile: []string{"~data.id", "~data.guid", "~data.created_at"},
+			Volatile: []string{"~data.id", "~data.guid", "%data.created_at"},
 		},
 		contract.Case{Name: "group-create-empty", Method: "POST", Path: "/api/device-groups", Body: map[string]any{"name": "Contract empty", "source_type": "field", "field_filter": []string{}}},
 		contract.Case{Name: "group-create-unknown", Method: "POST", Path: "/api/device-groups", Body: map[string]any{"name": "Contract unknown", "source_type": "field", "field_filter": []string{"contract_nosuch:eq:1"}}},
 		contract.Case{
 			Name: "group-memberships", Path: "/api/devices/900100001/groups",
-			Volatile: []string{"~data.groups[*].id", "~data.groups[*].guid", "~data.groups[*].created_at", "~data.groups[*].member_count", "~data.memberships[*].id", "~data.memberships[*].guid", "~data.memberships[*].created_at", "~data.memberships[*].member_count"},
+			Volatile: []string{"~data.groups[*].id", "~data.groups[*].guid", "%data.groups[*].created_at", "~data.groups[*].member_count", "~data.memberships[*].id", "~data.memberships[*].guid", "%data.memberships[*].created_at", "~data.memberships[*].member_count"},
 		},
 		contract.Case{Name: "group-cleanup", Method: "DELETE", Path: "/api/device-groups/{group}", As: "admin"},
 		contract.Case{Name: "cleanup", Method: "DELETE", Path: "/api/device-fields/{field}", Query: map[string][]string{"confirm": {"true"}}, As: "admin", Volatile: []string{"~data.deleted"}},

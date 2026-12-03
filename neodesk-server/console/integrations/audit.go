@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // The audit feed turns the audit log into events: each entry, once it is
@@ -145,7 +146,7 @@ func (s *Service) AuditEvent(ctx context.Context, e auditlog.Stored) Event {
 	ev := Event{Type: ty, Subject: auditSubject(ty, e.Action), Link: AuditLink(),
 		Data: map[string]any{"audit": data}, Key: "audit:" + chainKey(e)}
 	if at, err := time.Parse("2006-01-02T15:04:05.000000Z", e.CreatedAt); err == nil {
-		ev.OccurredAt = at
+		ev.OccurredAt = httpx.TimeOf(at)
 	}
 	if ty != AuditEntry {
 		details := ""

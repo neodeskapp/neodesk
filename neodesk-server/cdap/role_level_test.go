@@ -3,6 +3,8 @@ package cdap
 import (
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // RoleLevel orders every role auth knows the way auth does, so a super
@@ -60,7 +62,7 @@ func TestEffectiveRoleIsTheHighestDelegation(t *testing.T) {
 	ds := NewDelegationStore()
 	later := time.Now().Add(time.Hour)
 	for i, role := range []string{"operator", "admin", "operator"} {
-		if err := ds.Add(&Delegation{ID: string(rune('a' + i)), Grantee: "vera", DeviceID: "CDAP1", Role: role, ExpiresAt: later}); err != nil {
+		if err := ds.Add(&Delegation{ID: string(rune('a' + i)), Grantee: "vera", DeviceID: "CDAP1", Role: role, ExpiresAt: httpx.TimeOf(later)}); err != nil {
 			t.Fatal(err)
 		}
 	}

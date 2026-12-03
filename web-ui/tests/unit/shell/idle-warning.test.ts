@@ -79,14 +79,14 @@ describe('end of the session', () => {
 				Response.json({
 					success: true,
 					session: {
-						createdAt: now,
-						lastActivityAt: now,
+						createdAt: new Date(now).toISOString(),
+						lastActivityAt: new Date(now).toISOString(),
 						idleTimeoutMs: 3 * 3_600_000,
 						maxAgeMs,
 						warnBeforeMs: 60_000,
-						absoluteExpiresAt: now + maxAgeMs,
+						absoluteExpiresAt: new Date(now + maxAgeMs).toISOString(),
 						// The server's clock at the time of the answer
-						serverNow: Date.now()
+						serverNow: new Date().toISOString()
 					}
 				})
 			);

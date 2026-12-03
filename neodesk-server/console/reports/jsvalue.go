@@ -9,6 +9,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -79,7 +80,7 @@ func appendJSON(buf []byte, v any) []byte {
 		}
 		return append(buf, '}')
 	case Date:
-		return appendQuoted(buf, store.ISOTime(t.T))
+		return appendQuoted(buf, httpx.ISOTime(t.T))
 	case Buffer:
 		buf = append(buf, `{"type":"Buffer","data":[`...)
 		for i, b := range t {
@@ -189,7 +190,7 @@ func (c clock) String(v any) string {
 		return "[object Object]"
 	case Date:
 		// the ISO text of the JSON answers, never Date.toString's
-		return store.ISOTime(t.T)
+		return httpx.ISOTime(t.T)
 	case Buffer:
 		return bufferText(t)
 	}

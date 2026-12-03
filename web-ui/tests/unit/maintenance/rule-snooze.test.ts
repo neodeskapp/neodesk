@@ -14,25 +14,25 @@ const at = (ms: number) => `@${ms}`;
 
 describe('status of a paused or muted rule', () => {
 	test('paused names the end and who paused it', () => {
-		expect(snoozeStatus({ paused_until_ms: 5000, paused_by: 'linus', muted_devices: null }, t, at)).toEqual({
+		expect(snoozeStatus({ pause_ends_at: 5000, paused_by: 'linus', muted_devices: null }, t, at)).toEqual({
 			paused: 'maintenance.rule_paused_until_by {"time":"@5000","name":"linus"}',
 			muted: null
 		});
-		expect(snoozeStatus({ paused_until_ms: 5000, paused_by: '', muted_devices: null }, t, at).paused).toBe(
+		expect(snoozeStatus({ pause_ends_at: 5000, paused_by: '', muted_devices: null }, t, at).paused).toBe(
 			'maintenance.rule_paused_until {"time":"@5000"}'
 		);
 	});
 	test('muted counts the devices, one and many apart', () => {
-		expect(snoozeStatus({ paused_until_ms: null, paused_by: '', muted_devices: 1 }, t, at)).toEqual({
+		expect(snoozeStatus({ pause_ends_at: null, paused_by: '', muted_devices: 1 }, t, at)).toEqual({
 			paused: null,
 			muted: 'maintenance.rule_muted_one {"count":1}'
 		});
-		expect(snoozeStatus({ paused_until_ms: null, paused_by: '', muted_devices: 3 }, t, at).muted).toBe(
+		expect(snoozeStatus({ pause_ends_at: null, paused_by: '', muted_devices: 3 }, t, at).muted).toBe(
 			'maintenance.rule_muted_many {"count":3}'
 		);
 	});
 	test('a rule neither paused nor muted says nothing', () => {
-		expect(snoozeStatus({ paused_until_ms: null, paused_by: '', muted_devices: null }, t, at)).toEqual({
+		expect(snoozeStatus({ pause_ends_at: null, paused_by: '', muted_devices: null }, t, at)).toEqual({
 			paused: null,
 			muted: null
 		});
@@ -62,7 +62,9 @@ describe('the questions', () => {
 	});
 	test('an answer is an end in the future, none for a date in the past', () => {
 		const now = new Date(2026, 10, 30, 10, 0);
-		expect(snoozeAnswer('4h', now)).toEqual({ until_ms: now.getTime() + 4 * 3600_000 });
+		expect(snoozeAnswer('4h', now)).toEqual({
+			ends_at: new Date(now.getTime() + 4 * 3600_000).toISOString()
+		});
 		expect(snoozeAnswer('custom', now, '2026-11-29T10:00')).toBeNull();
 	});
 });
@@ -72,11 +74,11 @@ describe('lists on the rules tab', () => {
 	test('the rules off more than 30 days, by name; paused or recently off ones not', () => {
 		const now = new Date('2026-11-30T12:00:00Z');
 		const rules = [
-			rule('1', 'Zeta', { enabled: false, updated_at: '2026-09-01 08:00:00' }),
-			rule('2', 'Alpha', { enabled: false, updated_at: '2026-10-01 08:00:00' }),
-			rule('3', 'Paused', { enabled: false, updated_at: '2026-10-01 08:00:00', paused_until_ms: 1 }),
-			rule('4', 'Recent', { enabled: false, updated_at: '2026-11-28 08:00:00' }),
-			rule('5', 'On', { enabled: true, updated_at: '2026-01-01 08:00:00' })
+			rule('1', 'Zeta', { enabled: false, updated_at: '2026-09-01T08:00:00.000Z' }),
+			rule('2', 'Alpha', { enabled: false, updated_at: '2026-10-01T08:00:00.000Z' }),
+			rule('3', 'Paused', { enabled: false, updated_at: '2026-10-01T08:00:00.000Z', pause_ends_at: 1 }),
+			rule('4', 'Recent', { enabled: false, updated_at: '2026-11-28T08:00:00.000Z' }),
+			rule('5', 'On', { enabled: true, updated_at: '2026-01-01T08:00:00.000Z' })
 		];
 		expect(longOffRules(rules, now).map((r) => r.name)).toEqual(['Alpha', 'Zeta']);
 	});

@@ -3,6 +3,8 @@ package maintenance
 import (
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 func berlin(t *testing.T) *time.Location {
@@ -109,7 +111,7 @@ func TestCronWindowInTheSkippedHour(t *testing.T) {
 // extends it.
 func TestGraceAndCut(t *testing.T) {
 	start := time.Date(2026, 8, 1, 10, 0, 0, 0, time.UTC)
-	w := &Window{Schedule: Once, StartMS: start.UnixMilli(), EndMS: start.Add(time.Hour).UnixMilli(), GraceMin: 15}
+	w := &Window{Schedule: Once, StartMS: httpx.MilliTime(start.UnixMilli()), EndMS: httpx.MilliTime(start.Add(time.Hour).UnixMilli()), GraceMin: 15}
 	if _, ok := HoldRun(w, time.UTC, start.Add(70*time.Minute)); !ok {
 		t.Error("10 minutes after the end is in the grace time")
 	}

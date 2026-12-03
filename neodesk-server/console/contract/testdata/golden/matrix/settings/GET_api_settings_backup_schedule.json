@@ -163,10 +163,26 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.status.lastAttemptAt",
-    "data.status.lastFile",
-    "data.status.lastSha256",
-    "data.status.lastSuccessAt",
+    {
+     "path": "data.status.lastAttemptAt",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.status.lastFile",
+     "format": "/aaa/aaaa/aaaaaaaaa-aaaaaaa/aaaaaaa-aaaaaa-9999-99-99-99-99-99.aaa.aa",
+     "nullable": true
+    },
+    {
+     "path": "data.status.lastSha256",
+     "pattern": "^[9aA+/_=-]{64}$",
+     "nullable": true
+    },
+    {
+     "path": "data.status.lastSuccessAt",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     {
      "path": "data.status.lastValidation.sizeBytes",
      "integer": true

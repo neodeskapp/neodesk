@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -125,9 +126,9 @@ func TestChatContactsOnlineAsTheDeviceList(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
 	now := time.Now()
 	for _, p := range []*db.Peer{
-		{ID: "STALE001", Hostname: "stale", Status: "ONLINE", LastOnline: now.Add(-10 * time.Minute)},
-		{ID: "FRESH002", Hostname: "fresh", Status: "ONLINE", LastOnline: now},
-		{ID: "GONE0003", Hostname: "gone", Status: "OFFLINE", LastOnline: now.Add(-time.Hour)},
+		{ID: "STALE001", Hostname: "stale", Status: "ONLINE", LastOnline: httpx.TimeOf(now.Add(-10 * time.Minute))},
+		{ID: "FRESH002", Hostname: "fresh", Status: "ONLINE", LastOnline: httpx.TimeOf(now)},
+		{ID: "GONE0003", Hostname: "gone", Status: "OFFLINE", LastOnline: httpx.TimeOf(now.Add(-time.Hour))},
 	} {
 		if err := database.UpsertPeer(p); err != nil {
 			t.Fatal(err)

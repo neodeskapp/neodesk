@@ -17,6 +17,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/cdap"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	eventsModule "github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
@@ -163,7 +164,7 @@ func TestCDAPRecordsTheActor(t *testing.T) {
 	operator := Identity{Username: "apikey:operator", Role: auth.RoleOperator, Actor: "alice"}
 	delegate := func(grantee string) {
 		t.Helper()
-		if err := gw.Delegations().Add(&cdap.Delegation{ID: "d-" + grantee, Grantor: "admin", Grantee: grantee, DeviceID: device.id, Role: "admin", ExpiresAt: time.Now().Add(time.Hour), CreatedAt: time.Now()}); err != nil {
+		if err := gw.Delegations().Add(&cdap.Delegation{ID: "d-" + grantee, Grantor: "admin", Grantee: grantee, DeviceID: device.id, Role: "admin", ExpiresAt: httpx.TimeOf(time.Now().Add(time.Hour)), CreatedAt: httpx.TimeOf(time.Now())}); err != nil {
 			t.Fatal(err)
 		}
 	}

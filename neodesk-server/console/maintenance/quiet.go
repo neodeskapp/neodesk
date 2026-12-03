@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -28,9 +29,9 @@ type QuietHours struct {
 	Summary string `json:"summary"`
 	// BypassSeverity is the lowest severity that is sent at once all the
 	// same ("critical", "warning", "info"); "" for none.
-	BypassSeverity string `json:"bypass_severity"`
-	UpdatedBy      string `json:"updated_by"`
-	UpdatedMS      int64  `json:"updated_ms"`
+	BypassSeverity string          `json:"bypass_severity"`
+	UpdatedBy      string          `json:"updated_by"`
+	UpdatedMS      httpx.MilliTime `json:"updated_at"`
 }
 
 // The summaries of quiet hours.

@@ -7,7 +7,7 @@
  */
 
 import * as v from 'valibot';
-import { api, wrapped } from './client.ts';
+import { api, TimeMsOr0, wrapped } from './client.ts';
 import type { FieldBody, FieldType } from '#lib/devicefields/model.ts';
 
 export type { FieldBody };
@@ -145,13 +145,13 @@ const DeviceField = v.object({
 	...FieldDef.entries,
 	value: v.optional(Value, null),
 	stored: v.optional(v.boolean(), false),
-	updated_ms: v.optional(v.number(), 0),
+	updated_at: TimeMsOr0,
 	can_edit: v.optional(v.boolean(), false)
 });
 export type DeviceField = FieldDef & {
 	value: FieldValue;
 	stored: boolean;
-	updated_ms: number;
+	updated_at: number;
 	can_edit: boolean;
 };
 

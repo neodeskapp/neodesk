@@ -54,7 +54,7 @@ func TestEventsOutliveTheLogger(t *testing.T) {
 	if len(recent) != 3 || recent[0].Target != "bob" || recent[1].Actor != "alice" || recent[2].Action != ActionAuthLoginFailed {
 		t.Fatalf("after a restart: %+v", recent)
 	}
-	if time.Since(recent[0].Timestamp) > time.Minute {
+	if time.Since(recent[0].Timestamp.Time) > time.Minute {
 		t.Errorf("timestamp %v", recent[0].Timestamp)
 	}
 }

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // VideoSession represents an active video stream session relaying
@@ -109,7 +110,7 @@ func (g *Gateway) StartVideoSession(ctx context.Context, browserConn *websocket.
 	msg := &Message{
 		Type:      "video_start",
 		ID:        sessionID,
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   data,
 	}
 
@@ -180,7 +181,7 @@ func (g *Gateway) EndVideoSession(ctx context.Context, sessionID, reason string)
 	data, _ := json.Marshal(endPayload)
 	msg := &Message{
 		Type:      "video_end",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   data,
 	}
 	vs.deviceConn.WriteMessage(ctx, msg)

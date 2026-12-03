@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // TestDeviceTokenTimesAndCleanup: the device token list has the revoke and
@@ -29,7 +31,7 @@ func TestDeviceTokenTimesAndCleanup(t *testing.T) {
 		for name, expires := range tokens {
 			tok := &DeviceToken{
 				Token: "rv78" + name + "-token", TokenHash: "rv78-" + name, Name: name,
-				Status: TokenStatusPending, ExpiresAt: expires,
+				Status: TokenStatusPending, ExpiresAt: httpx.TimePtr(expires),
 			}
 			if err := database.CreateDeviceToken(tok); err != nil {
 				t.Fatal(err)
@@ -66,8 +68,8 @@ func TestDeviceTokenTimesAndCleanup(t *testing.T) {
 		for _, tok := range list {
 			statuses = append(statuses, tok.Name+"="+tok.Status)
 			if tok.Name == "used" {
-				recent("revoked_at", tok.RevokedAt)
-				recent("last_used_at", tok.LastUsedAt)
+				recent("revoked_at", tok.RevokedAt.Std())
+				recent("last_used_at", tok.LastUsedAt.Std())
 			}
 		}
 		sort.Strings(statuses)

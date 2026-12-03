@@ -167,7 +167,12 @@ func TestNodeAnswers(t *testing.T) {
 			if got.Status != step.Status {
 				problems = append(problems, "status")
 			}
-			if want, have := replay.Normalize(maskSecrets(step.Answer)), replay.Normalize(maskSecrets(got.Body)); want != have {
+			// The formats standard: Node's times as the API writes them
+			// now, and the heartbeat's cursor in whole milliseconds, which
+			// Node's console wrote as text
+			want := heartbeatCursor.ReplaceAllString(replay.Normalize(storetest.APITimes(maskSecrets(step.Answer))), `"modified_at":<ms>`)
+			have := heartbeatCursor.ReplaceAllString(replay.Normalize(maskSecrets(got.Body)), `"modified_at":<ms>`)
+			if want != have {
 				problems = append(problems, "body\n   node: "+want+"\n     go: "+have)
 			}
 			if have := got.Header.Get("Content-Type"); have != extra.Type {
@@ -191,3 +196,7 @@ func TestNodeAnswers(t *testing.T) {
 		}
 	})
 }
+
+// heartbeatCursor is the heartbeat's modified_at: whole milliseconds from
+// the Go console, a time of the run (replay.Normalize) from Node's.
+var heartbeatCursor = regexp.MustCompile(`"modified_at":(?:[0-9]{13}|"<now, ISO form>")`)

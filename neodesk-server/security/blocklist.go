@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -29,10 +30,10 @@ const (
 
 // BlockEntry represents a single blocklist entry.
 type BlockEntry struct {
-	Value     string    `json:"value"`      // IP, CIDR, or device ID
-	Type      BlockType `json:"type"`       // ip, id, or cidr
-	Reason    string    `json:"reason"`     // Why it was blocked
-	CreatedAt time.Time `json:"created_at"` // When it was added
+	Value     string     `json:"value"`      // IP, CIDR, or device ID
+	Type      BlockType  `json:"type"`       // ip, id, or cidr
+	Reason    string     `json:"reason"`     // Why it was blocked
+	CreatedAt httpx.Time `json:"created_at"` // When it was added
 }
 
 // Blocklist manages blocked IPs, CIDRs, and device IDs.
@@ -116,7 +117,7 @@ func (b *Blocklist) LoadFromFile(path string) error {
 		entry := &BlockEntry{
 			Value:     value,
 			Reason:    reason,
-			CreatedAt: time.Now(),
+			CreatedAt: httpx.TimeOf(time.Now()),
 		}
 
 		if strings.HasPrefix(value, "id:") {
@@ -156,7 +157,7 @@ func (b *Blocklist) UseStore(store Store) error {
 	defer b.mu.Unlock()
 	b.store = store
 	for _, e := range entries {
-		entry := &BlockEntry{Value: e.Value, Type: BlockType(e.Kind), Reason: e.Reason, CreatedAt: e.CreatedAt}
+		entry := &BlockEntry{Value: e.Value, Type: BlockType(e.Kind), Reason: e.Reason, CreatedAt: httpx.TimeOf(e.CreatedAt)}
 		switch entry.Type {
 		case BlockIP:
 			b.ips[ipKey(e.Value)] = entry
@@ -180,7 +181,7 @@ func (b *Blocklist) keep(e *BlockEntry) error {
 	if b.store == nil {
 		return nil
 	}
-	return b.store.SaveBlocklistEntry(&db.BlocklistEntry{Kind: string(e.Type), Value: e.Value, Reason: e.Reason, CreatedAt: e.CreatedAt})
+	return b.store.SaveBlocklistEntry(&db.BlocklistEntry{Kind: string(e.Type), Value: e.Value, Reason: e.Reason, CreatedAt: e.CreatedAt.Time})
 }
 
 // drop removes an entry from the store, when there is one. A failure is
@@ -257,7 +258,7 @@ func (b *Blocklist) BlockIP(ip, reason string) error {
 		Value:     ip,
 		Type:      BlockIP,
 		Reason:    reason,
-		CreatedAt: time.Now(),
+		CreatedAt: httpx.TimeOf(time.Now()),
 	}
 	if err := b.keep(entry); err != nil {
 		return err
@@ -280,7 +281,7 @@ func (b *Blocklist) BlockID(id, reason string) error {
 		Value:     id,
 		Type:      BlockID,
 		Reason:    reason,
-		CreatedAt: time.Now(),
+		CreatedAt: httpx.TimeOf(time.Now()),
 	}
 	if err := b.keep(entry); err != nil {
 		return err
@@ -304,7 +305,7 @@ func (b *Blocklist) BlockCIDR(cidr, reason string) error {
 		Value:     cidr,
 		Type:      BlockNet,
 		Reason:    reason,
-		CreatedAt: time.Now(),
+		CreatedAt: httpx.TimeOf(time.Now()),
 	}
 	if err := b.keep(entry); err != nil {
 		return err

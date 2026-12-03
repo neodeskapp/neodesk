@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -18,7 +19,7 @@ import (
 // as it is and is still read (BUGS L119).
 func TestOrganizationRolesAreNotStored(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
-	if err := database.CreateOrganization(&db.Organization{ID: "org-r", Name: "Roles", Slug: "roles", CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrganization(&db.Organization{ID: "org-r", Name: "Roles", Slug: "roles", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
 	for _, name := range []string{"linked", "assigned"} {
@@ -28,7 +29,7 @@ func TestOrganizationRolesAreNotStored(t *testing.T) {
 	}
 	linked, _ := database.GetUser("linked")
 	assigned, _ := database.GetUser("assigned")
-	if err := database.CreateOrgUser(&db.OrgUser{ID: "ou-old", OrgID: "org-r", Username: "old-owner", Role: db.OrgRoleOwner, PasswordHash: "x", CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrgUser(&db.OrgUser{ID: "ou-old", OrgID: "org-r", Username: "old-owner", Role: db.OrgRoleOwner, PasswordHash: "x", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -78,7 +79,7 @@ func TestOrganizationRolesAreNotStored(t *testing.T) {
 // route refuses them now and keeps every other key (BUGS L119).
 func TestOrganizationConnectionSettingsAreRefused(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
-	if err := database.CreateOrganization(&db.Organization{ID: "org-s", Name: "Settings", Slug: "settings", CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrganization(&db.Organization{ID: "org-s", Name: "Settings", Slug: "settings", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
 	for _, key := range []string{"connection_policy", "allow_file_transfer", "allow_clipboard", "max_session_duration_min"} {

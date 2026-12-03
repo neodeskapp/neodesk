@@ -37,7 +37,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.rules[*].updated_ms"
+    {
+     "path": "data.rules[*].updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -77,7 +81,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.rules[*].updated_ms"
+    {
+     "path": "data.rules[*].updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -113,7 +121,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.rules[*].updated_ms"
+    {
+     "path": "data.rules[*].updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -127,8 +139,8 @@
         "retention_days": null,
         "scope": "device",
         "scope_id": "contract-device",
+        "updated_at": "<volatile>",
         "updated_by": "e2e_global_admin",
-        "updated_ms": 0,
         "watermark": ""
        }
       ]
@@ -163,7 +175,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.rules[*].updated_ms"
+    {
+     "path": "data.rules[*].updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -177,8 +193,8 @@
         "retention_days": null,
         "scope": "device",
         "scope_id": "contract-device",
+        "updated_at": "<volatile>",
         "updated_by": "e2e_super_admin",
-        "updated_ms": 0,
         "watermark": ""
        }
       ]
@@ -213,7 +229,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.rules[*].updated_ms"
+    {
+     "path": "data.rules[*].updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -227,8 +247,8 @@
         "retention_days": null,
         "scope": "device",
         "scope_id": "contract-device",
+        "updated_at": "<volatile>",
         "updated_by": "e2e_admin",
-        "updated_ms": 0,
         "watermark": ""
        }
       ]

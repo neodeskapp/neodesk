@@ -110,14 +110,14 @@
    "volatile": [
     {
      "path": "data.at",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
      "data": {
-      "at": 0,
+      "at": "<volatile>",
       "error": "saml: not set up",
       "ok": false
      },

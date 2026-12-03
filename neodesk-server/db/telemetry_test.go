@@ -3,6 +3,8 @@ package db
 import (
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 func TestTelemetrySnapshotsAndCommands(t *testing.T) {
@@ -14,7 +16,7 @@ func TestTelemetrySnapshotsAndCommands(t *testing.T) {
 		SampleID:    "sample-1",
 		Status:      "ok",
 		Payload:     `{"cpu_percent":12.5}`,
-		CollectedAt: time.Now().UTC().Format(time.RFC3339),
+		CollectedAt: httpx.TimeOf(time.Now()),
 	})
 	if err != nil {
 		t.Fatalf("SaveTelemetrySnapshot: %v", err)
@@ -32,7 +34,7 @@ func TestTelemetrySnapshotsAndCommands(t *testing.T) {
 		DeviceID:  "TEL123",
 		Command:   "collect.metrics",
 		Args:      `{}`,
-		ExpiresAt: time.Now().UTC().Add(time.Minute).Format("2006-01-02 15:04:05"),
+		ExpiresAt: httpx.TimeOf(time.Now().Add(time.Minute)),
 	})
 	if err != nil {
 		t.Fatalf("QueueTelemetryCommand: %v", err)
@@ -65,7 +67,7 @@ func TestCompleteTelemetryCommandOnlyForItsDevice(t *testing.T) {
 			DeviceID:  "TELOWN01",
 			Command:   "collect.metrics",
 			Args:      `{}`,
-			ExpiresAt: time.Now().UTC().Add(time.Minute).Format("2006-01-02 15:04:05"),
+			ExpiresAt: httpx.TimeOf(time.Now().Add(time.Minute)),
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -91,4 +93,25 @@ func TestCompleteTelemetryCommandOnlyForItsDevice(t *testing.T) {
 			t.Errorf("after its own device's result: %d pending, want 0", got)
 		}
 	})
+}
+
+// A stored time that is no time reads as unset: a snapshot whose
+// collected_at holds what an old client sent still reads.
+func TestTelemetrySnapshotWithAnUnreadableTimeReads(t *testing.T) {
+	database := newTestDB(t)
+	if err := database.SaveTelemetrySnapshot(&TelemetrySnapshot{
+		DeviceID: "TEL124", Kind: "metrics", SampleID: "sample-1", Status: "ok", Payload: `{}`,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := database.db.Exec(`UPDATE device_telemetry_snapshots SET collected_at = 'last tuesday' WHERE device_id = 'TEL124'`); err != nil {
+		t.Fatal(err)
+	}
+	snapshot, err := database.GetTelemetrySnapshot("TEL124", "metrics")
+	if err != nil || snapshot == nil {
+		t.Fatalf("GetTelemetrySnapshot: %v, %v", snapshot, err)
+	}
+	if !snapshot.CollectedAt.IsZero() || snapshot.ReceivedAt.IsZero() {
+		t.Errorf("collected %v, received %v; want unset and set", snapshot.CollectedAt, snapshot.ReceivedAt)
+	}
 }

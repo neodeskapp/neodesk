@@ -31,6 +31,10 @@ class ProtocolTests(unittest.TestCase):
         self.assertIsNotNone(decoded.timestamp)
         self.assertEqual(json.loads(encoded)["type"], "telemetry")
 
+    def test_times_are_rfc3339_utc_with_milliseconds(self) -> None:
+        stamp = json.loads(Message(type="telemetry").to_json())["timestamp"]
+        self.assertRegex(stamp, r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+
     def test_auth_payloads(self) -> None:
         self.assertEqual(
             auth_payload_api_key("key", "device", "2.0.0"),

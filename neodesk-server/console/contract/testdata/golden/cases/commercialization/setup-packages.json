@@ -48,7 +48,7 @@
    "volatile": [
     {
      "path": "packages[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "packages[*].id",
@@ -56,7 +56,7 @@
     },
     {
      "path": "packages[*].updated_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {

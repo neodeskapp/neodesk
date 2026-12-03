@@ -13,6 +13,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
@@ -150,7 +151,7 @@ func TestADeviceOfflineInAWindowIsHeld(t *testing.T) {
 		f.set(offlineSince("PATCHED1", now.Add(-10*time.Minute)), offlineSince("OTHER001", now.Add(-10*time.Minute)))
 		r := newRig(t, db, c, f)
 		addWindow(t, db, &Window{ID: "mw_patch", Name: "Patch night", Scope: "PATCHED1", Schedule: Once,
-			StartMS: now.Add(-30 * time.Minute).UnixMilli(), EndMS: now.Add(time.Hour).UnixMilli(), GraceMin: 15, CreatedMS: 1})
+			StartMS: httpx.MilliTime(now.Add(-30 * time.Minute).UnixMilli()), EndMS: httpx.MilliTime(now.Add(time.Hour).UnixMilli()), GraceMin: 15, CreatedMS: 1})
 
 		r.sweep(t)
 		got := alertRows(t, db)
@@ -183,7 +184,7 @@ func TestAfterTheWindowAStillOfflineDeviceAlertsOnce(t *testing.T) {
 		r := newRig(t, db, c, f)
 		end := now.Add(10 * time.Minute)
 		addWindow(t, db, &Window{ID: "mw_upd", Name: "Updates", Scope: "STUCK001, BACK0001", Schedule: Once,
-			StartMS: now.Add(-20 * time.Minute).UnixMilli(), EndMS: end.UnixMilli(), GraceMin: 15, CreatedMS: 1})
+			StartMS: httpx.MilliTime(now.Add(-20 * time.Minute).UnixMilli()), EndMS: httpx.MilliTime(end.UnixMilli()), GraceMin: 15, CreatedMS: 1})
 
 		r.sweep(t) // both held
 		f.set(offlineSince("STUCK001", now.Add(-10*time.Minute)), online("BACK0001"))
@@ -223,7 +224,7 @@ func TestTwoInstancesRaiseTheAlertAfterTheWindowOnce(t *testing.T) {
 		f := &fleet{}
 		f.set(offlineSince("STUCK001", now.Add(-time.Hour)))
 		addWindow(t, db, &Window{ID: "mw_upd", Name: "Updates", Scope: "STUCK001", Schedule: Once,
-			StartMS: now.Add(-2 * time.Hour).UnixMilli(), EndMS: end.UnixMilli(), GraceMin: 15, CreatedMS: 1})
+			StartMS: httpx.MilliTime(now.Add(-2 * time.Hour).UnixMilli()), EndMS: httpx.MilliTime(end.UnixMilli()), GraceMin: 15, CreatedMS: 1})
 		// The alert the window held while it ran
 		c := &clock{t: end.Add(-time.Minute)}
 		first := newRig(t, db, c, f)
@@ -268,7 +269,7 @@ func TestStartAndEndAreAnnouncedOnce(t *testing.T) {
 		mk := func() *Service { return New(Options{DB: db, Now: c.now, Audit: audit, Logger: quiet{}}) }
 		a, b := mk(), mk()
 		addWindow(t, db, &Window{ID: "mw_x", Name: "X", Scope: "D1", Schedule: Once,
-			StartMS: now.Add(-time.Minute).UnixMilli(), EndMS: now.Add(time.Hour).UnixMilli(), CreatedMS: 1})
+			StartMS: httpx.MilliTime(now.Add(-time.Minute).UnixMilli()), EndMS: httpx.MilliTime(now.Add(time.Hour).UnixMilli()), CreatedMS: 1})
 		run := func() {
 			var wg sync.WaitGroup
 			for _, s := range []*Service{a, b} {
@@ -299,7 +300,7 @@ func TestMetricsCountHeldAlertsPerWindow(t *testing.T) {
 		f.set(offlineSince("PATCHED1", now.Add(-10*time.Minute)))
 		r := newRig(t, db, c, f)
 		addWindow(t, db, &Window{ID: "mw_patch", Name: "Patch night", Scope: "PATCHED1", Schedule: Once,
-			StartMS: now.Add(-30 * time.Minute).UnixMilli(), EndMS: now.Add(time.Hour).UnixMilli(), GraceMin: 15, CreatedMS: 1})
+			StartMS: httpx.MilliTime(now.Add(-30 * time.Minute).UnixMilli()), EndMS: httpx.MilliTime(now.Add(time.Hour).UnixMilli()), GraceMin: 15, CreatedMS: 1})
 		r.sweep(t)
 		reg := prometheus.NewRegistry()
 		reg.MustRegister(r.svc.Collector())

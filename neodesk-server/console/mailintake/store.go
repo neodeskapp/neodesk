@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -290,7 +291,7 @@ func scanMessage(row scanner) (*Message, error) {
 		&m.Subject, &m.Outcome, &m.Reason, &m.ms); err != nil {
 		return nil, err
 	}
-	m.At = time.UnixMilli(m.ms).UTC().Format(time.RFC3339)
+	m.At = httpx.ISOTime(time.UnixMilli(m.ms))
 	return &m, nil
 }
 

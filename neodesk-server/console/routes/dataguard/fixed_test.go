@@ -146,7 +146,7 @@ var _ = policyFixes.Add("DG2", map[string]replay.Fix{
 	`admin PATCH /api/nd/policies/2 {"unknown":true}`: {Dialect: "sqlite", Status: 200,
 		Answer: `{"id":2,"name":"By admin at /api/nd","description":"","policy_type":"","action":"log","scope":"","enabled":1,"rules":[],"created_at":"2001-02-03 04:05:06","updated_at":"2001-02-03 04:05:07"}`},
 	`admin PATCH /api/nd/policies/2 [{"name":"In a list"}]`: {Dialect: "sqlite", Status: 200,
-		Answer: `{"id":2,"name":"Last","description":"x","policy_type":"usb","action":"log","scope":"y","enabled":1,"rules":[1],"created_at":"2001-02-03 04:05:06","updated_at":"<now, SQLite form>"}`},
+		Answer: `{"id":2,"name":"Last","description":"x","policy_type":"usb","action":"log","scope":"y","enabled":1,"rules":[1],"created_at":"2001-02-03T04:05:06.000Z","updated_at":"<now, ISO form>"}`},
 })
 
 var _ = policyFixes.Add("DG2", map[string]replay.Fix{

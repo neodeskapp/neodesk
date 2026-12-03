@@ -2,6 +2,8 @@ package db
 
 import (
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 const (
@@ -17,18 +19,18 @@ const (
 // Started from signal (PunchHole / RequestRelay); ended when the relay UUID
 // closes, or left open for pure P2P until cleanup/reuse closes it.
 type PeerConnectionSession struct {
-	ID              int64      `json:"id"`
-	HostID          string     `json:"host_id"`
-	PeerID          string     `json:"peer_id"`
-	PeerName        string     `json:"peer_name,omitempty"`
-	PeerIP          string     `json:"peer_ip,omitempty"`
-	Username        string     `json:"username,omitempty"`
-	Transport       string     `json:"transport"`
-	RelayUUID       string     `json:"relay_uuid,omitempty"`
-	StartedAt       time.Time  `json:"started_at"`
-	EndedAt         *time.Time `json:"ended_at,omitempty"`
-	DurationSeconds *int64     `json:"duration_seconds,omitempty"`
-	Source          string     `json:"source"`
+	ID              int64       `json:"id"`
+	HostID          string      `json:"host_id"`
+	PeerID          string      `json:"peer_id"`
+	PeerName        string      `json:"peer_name,omitempty"`
+	PeerIP          string      `json:"peer_ip,omitempty"`
+	Username        string      `json:"username,omitempty"`
+	Transport       string      `json:"transport"`
+	RelayUUID       string      `json:"relay_uuid,omitempty"`
+	StartedAt       httpx.Time  `json:"started_at"`
+	EndedAt         *httpx.Time `json:"ended_at,omitempty"`
+	DurationSeconds *int64      `json:"duration_seconds,omitempty"`
+	Source          string      `json:"source"`
 	// RelayVia is how the session was relayed: "direct", "central", "lan",
 	// "node:<node id>" or "nodes:<a>,<b>"; "" when not recorded.
 	RelayVia string `json:"relay_via,omitempty"`
@@ -45,13 +47,13 @@ func (s *PeerConnectionSession) FillDerived() {
 	}
 	s.Active = s.EndedAt == nil
 	if s.EndedAt != nil && !s.StartedAt.IsZero() {
-		sec := int64(s.EndedAt.Sub(s.StartedAt).Seconds())
+		sec := int64(s.EndedAt.Sub(s.StartedAt.Time).Seconds())
 		if sec < 0 {
 			sec = 0
 		}
 		s.DurationSeconds = &sec
 	} else if s.Active && !s.StartedAt.IsZero() {
-		sec := int64(time.Since(s.StartedAt).Seconds())
+		sec := int64(time.Since(s.StartedAt.Time).Seconds())
 		if sec < 0 {
 			sec = 0
 		}

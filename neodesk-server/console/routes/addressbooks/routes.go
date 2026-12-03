@@ -28,9 +28,9 @@ import (
 	"net/http"
 	"sort"
 	"strings"
-	"time"
 
 	abook "github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
@@ -146,8 +146,8 @@ type bookJSON struct {
 	SelfJoin  bool         `json:"self_join"`
 	Manage    bool         `json:"manage"`
 	Remove    bool         `json:"remove"`
-	CreatedAt time.Time    `json:"created_at"`
-	UpdatedAt time.Time    `json:"updated_at"`
+	CreatedAt httpx.Time   `json:"created_at"`
+	UpdatedAt httpx.Time   `json:"updated_at"`
 }
 
 // names reads account names by id, once each.

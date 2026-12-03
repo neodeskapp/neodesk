@@ -38,8 +38,8 @@ const win = (over: Partial<MaintenanceWindow> = {}): MaintenanceWindow => ({
 	note: '',
 	scope: 'dev-1\ndev-2',
 	schedule: 'once',
-	start_ms: NOW - HOUR,
-	end_ms: NOW + HOUR,
+	starts_at: NOW - HOUR,
+	ends_at: NOW + HOUR,
 	days: [],
 	start_time: '',
 	duration_min: 0,
@@ -50,8 +50,8 @@ const win = (over: Partial<MaintenanceWindow> = {}): MaintenanceWindow => ({
 	created_by: 'admin',
 	zone: 'Europe/Berlin',
 	state: 'running',
-	run_start_ms: NOW - HOUR,
-	run_end_ms: NOW + HOUR,
+	run_starts_at: NOW - HOUR,
+	run_ends_at: NOW + HOUR,
 	devices: 2,
 	held: 0,
 	can_edit: true,
@@ -68,24 +68,24 @@ const values = (over: Partial<WindowValues> = {}): WindowValues => ({
 describe('the run of a window in the list', () => {
 	test('a running window says until when, the time of day only on the same day', () => {
 		expect(runText(win(), t, NOW, fmt)).toBe(`maintenance.run_until {"time":"t${NOW + HOUR}"}`);
-		const later = win({ run_end_ms: NOW + 48 * HOUR });
+		const later = win({ run_ends_at: NOW + 48 * HOUR });
 		expect(runText(later, t, NOW, fmt)).toBe(`maintenance.run_until {"time":"T${NOW + 48 * HOUR}"}`);
 	});
 
 	test('in the grace time it counts the grace minutes after the end', () => {
-		const w = win({ state: 'grace', run_end_ms: NOW - 5 * 60_000, grace_min: 15 });
+		const w = win({ state: 'grace', run_ends_at: NOW - 5 * 60_000, grace_min: 15 });
 		expect(runText(w, t, NOW, fmt)).toBe(`maintenance.run_grace_until {"time":"t${NOW + 10 * 60_000}"}`);
 	});
 
 	test('an upcoming window shows its start and end', () => {
-		const w = win({ state: 'upcoming', run_start_ms: NOW + HOUR, run_end_ms: NOW + 2 * HOUR });
+		const w = win({ state: 'upcoming', run_starts_at: NOW + HOUR, run_ends_at: NOW + 2 * HOUR });
 		expect(runText(w, t, NOW, fmt)).toBe(
 			`maintenance.run_from_to {"start":"T${NOW + HOUR}","end":"t${NOW + 2 * HOUR}"}`
 		);
 	});
 
 	test("a fleet task's open window has no end", () => {
-		expect(runText(win({ run_end_ms: 0 }), t, NOW, fmt)).toBe('maintenance.run_open');
+		expect(runText(win({ run_ends_at: 0 }), t, NOW, fmt)).toBe('maintenance.run_open');
 	});
 
 	test('states have tones: running stands out, grace waits, the rest is neutral', () => {
@@ -138,9 +138,9 @@ describe('the run of a window in the list', () => {
 
 	test('the list keeps running, grace and upcoming windows, upcoming ones by start', () => {
 		const out = listed([
-			win({ id: 'late', state: 'upcoming', run_start_ms: NOW + 5 * HOUR }),
+			win({ id: 'late', state: 'upcoming', run_starts_at: NOW + 5 * HOUR }),
 			win({ id: 'old', state: 'over' }),
-			win({ id: 'soon', state: 'upcoming', run_start_ms: NOW + HOUR }),
+			win({ id: 'soon', state: 'upcoming', run_starts_at: NOW + HOUR }),
 			win({ id: 'grace', state: 'grace' }),
 			win({ id: 'run', state: 'running' })
 		]);
@@ -153,8 +153,8 @@ describe('the run of a window in the list', () => {
 		expect(canEnd(win({ can_edit: false }))).toBe(false);
 		expect(canExtend(win({ state: 'grace' }))).toBe(true);
 		expect(canExtend(win({ state: 'upcoming' }))).toBe(false);
-		expect(canExtend(win({ end_ms: 0, source: 'fleet_task' }))).toBe(false);
-		expect(canExtend(win({ schedule: 'weekly', end_ms: 0 }))).toBe(true);
+		expect(canExtend(win({ ends_at: 0, source: 'fleet_task' }))).toBe(false);
+		expect(canExtend(win({ schedule: 'weekly', ends_at: 0 }))).toBe(true);
 	});
 });
 
@@ -206,8 +206,8 @@ describe('the body of the window sheet', () => {
 		);
 		expect(check.ok && check.body).toMatchObject({
 			schedule: 'once',
-			start_ms: Date.UTC(2026, 11, 6, 3, 0),
-			end_ms: Date.UTC(2026, 11, 6, 7, 0),
+			starts_at: '2026-12-06T03:00:00.000Z',
+			ends_at: '2026-12-06T07:00:00.000Z',
 			time_zone: 'America/New_York'
 		});
 		expect(check.ok && 'minutes' in check.body).toBe(false);
@@ -282,7 +282,7 @@ describe('the device list', () => {
 			'dev-1': {
 				window_id: 'w1',
 				window_name: 'Patch night',
-				until_ms: NOW + HOUR,
+				ends_at: NOW + HOUR,
 				grace: false,
 				grace_min: 15,
 				can_end: false,
@@ -302,7 +302,7 @@ describe('the device list', () => {
 		const all = {
 			window_id: 'w9',
 			window_name: 'Datacenter move',
-			until_ms: NOW,
+			ends_at: NOW,
 			grace: true,
 			grace_min: 15,
 			can_end: false,

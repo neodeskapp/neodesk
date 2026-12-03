@@ -13,6 +13,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // The value types in this file make a row look in JSON as it always did.
@@ -156,15 +158,19 @@ func driverColumnType(dialect Dialect, name string) ColumnType {
 
 // Time is a time column.
 //
-// On SQLite times are text and the JSON is that text, whatever format it
-// has. On PostgreSQL the JSON is the instant in UTC with milliseconds,
-// "2026-11-10T01:05:51.694Z". A PostgreSQL column without time zone holds
-// UTC and is read as UTC, whatever the zone of the process. NULL is null.
+// The JSON is the same on both databases: the instant as the API writes it
+// (httpx.ISOTime), "2026-11-10T01:05:51.694Z", read from SQLite's text
+// (without a zone it is UTC) or PostgreSQL's timestamp. A date alone
+// ("2026-11-10", a DATE column) stays a date. A PostgreSQL column without
+// time zone holds UTC and is read as UTC, whatever the zone of the
+// process. NULL, and text that is no time, is null.
 type Time struct {
 	text    string
 	instant time.Time
 	state   timeState
-	src     source
+	// date says the value is a date alone, which JSON keeps as text.
+	date bool
+	src  source
 }
 
 type timeState uint8
@@ -184,6 +190,14 @@ func (t *Time) Scan(src any) error {
 	switch v := src.(type) {
 	case nil:
 		return nil
+	case int64:
+		// A time kept as a number is in Unix seconds
+		// (users.credentials_changed_at); 0 is none.
+		if v != 0 {
+			at := time.Unix(v, 0).UTC()
+			t.state, t.text, t.instant = timeInstant, strconv.FormatInt(v, 10), at
+		}
+		return nil
 	case string:
 		t.setText(v, col)
 		return nil
@@ -199,10 +213,15 @@ func (t *Time) Scan(src any) error {
 			// The driver parsed the text of a column declared DATETIME.
 			t.state, t.text, t.instant = timeInstant, SQLiteTime(v), v
 		case col.typ == TypeTimestamp || col.typ == TypeDate:
+			if col.typ == TypeDate {
+				t.state, t.text, t.instant = timeInstant, v.Format(time.DateOnly), v
+				t.date = true
+				return nil
+			}
 			utc := LocalWallClock(v, time.UTC)
-			t.state, t.text, t.instant = timeInstant, ISOTime(utc), utc
+			t.state, t.text, t.instant = timeInstant, httpx.ISOTime(utc), utc
 		default:
-			t.state, t.text, t.instant = timeInstant, ISOTime(v), v
+			t.state, t.text, t.instant = timeInstant, httpx.ISOTime(v), v
 		}
 		return nil
 	}
@@ -225,8 +244,45 @@ func isTimeType(t ColumnType) bool {
 // IsNull reports whether the column was NULL.
 func (t Time) IsNull() bool { return t.state == timeNull }
 
-// String returns the text that goes into JSON, empty for NULL.
-func (t Time) String() string { return t.text }
+// Text returns the column's text as the database gave it, empty for NULL:
+// on SQLite the text a statement can compare with other rows. It is not
+// what goes into JSON (see API).
+func (t Time) Text() string { return t.text }
+
+// API returns the time as the API writes it, zero (null) for NULL and for
+// text that is no time.
+func (t Time) API() httpx.Time {
+	at, ok := t.Instant()
+	if !ok {
+		return httpx.Time{}
+	}
+	return httpx.TimeOf(at)
+}
+
+// JSONText is the text the JSON holds, "" for null: the instant as
+// httpx.ISOTime writes it, or a date alone.
+func (t Time) JSONText() string {
+	if t.state == timeNull {
+		return ""
+	}
+	if d, ok := t.dateOnly(); ok {
+		return d
+	}
+	return t.API().String()
+}
+
+// dateOnly is the date of a date-alone value.
+func (t Time) dateOnly() (string, bool) {
+	if t.date {
+		return t.text, true
+	}
+	if t.state == timeText && len(t.text) == len(time.DateOnly) {
+		if _, err := time.Parse(time.DateOnly, t.text); err == nil {
+			return t.text, true
+		}
+	}
+	return "", false
+}
 
 // Instant returns the point in time, and false for NULL and for text that
 // is none of the formats the console wrote.
@@ -242,10 +298,11 @@ func (t Time) Instant() (time.Time, bool) {
 
 // MarshalJSON implements json.Marshaler.
 func (t Time) MarshalJSON() ([]byte, error) {
-	if t.state == timeNull {
+	text := t.JSONText()
+	if text == "" {
 		return []byte("null"), nil
 	}
-	return jsQuote(nil, t.text), nil
+	return jsQuote(nil, text), nil
 }
 
 // LocalWallClock takes the date and clock reading of t and returns the
@@ -260,22 +317,6 @@ func LocalWallClock(t time.Time, loc *time.Location) time.Time {
 // one.
 func SQLiteTime(t time.Time) string {
 	return t.UTC().Format("2006-01-02 15:04:05.999999999")
-}
-
-// ISOTime formats t as JavaScript's Date.toISOString does: UTC with
-// milliseconds, "2026-11-10T01:05:51.694Z". What is left after the last
-// full millisecond is dropped, never rounded up, which is how the console's
-// driver turned PostgreSQL's microseconds into a Date.
-func ISOTime(t time.Time) string {
-	t = t.UTC()
-	if y := t.Year(); y < 0 || y > 9999 {
-		sign := '+'
-		if y < 0 {
-			sign, y = '-', -y
-		}
-		return fmt.Sprintf("%c%06d%s", sign, y, t.Format("-01-02T15:04:05.000Z"))
-	}
-	return t.Format("2006-01-02T15:04:05.000Z")
 }
 
 // DateTimeMillis formats t as the console did for expiry times it computed
@@ -294,23 +335,50 @@ func NowSQL(dialect Dialect) string {
 	return "datetime('now')"
 }
 
-// timeFormats are the forms of time text in the console's SQLite tables.
-var timeFormats = []string{
-	"2006-01-02 15:04:05.999999999",
-	"2006-01-02T15:04:05.999999999Z07:00",
-	"2006-01-02T15:04:05.999999999",
-	"2006-01-02 15:04:05.999999999Z07:00",
+// timeColumnNames are the columns that hold an instant without being
+// named *_at.
+var timeColumnNames = map[string]bool{
+	"timestamp": true, "last_seen": true, "last_login": true, "last_online": true,
+	"last_used": true, "last_heartbeat": true, "first_seen": true,
+}
+
+// IsTimeColumn reports whether a column holds an instant, by its name: *_at
+// and the few others. A reader that does not know a column's type, which
+// SQLite does not keep for TEXT, reads such a column into Time, so the
+// API gives the same time on both databases.
+func IsTimeColumn(name string) bool {
+	name = strings.ToLower(name)
+	return strings.HasSuffix(name, "_at") || timeColumnNames[name]
+}
+
+// IsTimeColumnOf is IsTimeColumn for a column whose type the driver
+// names: a number column (users.credentials_changed_at, Unix seconds)
+// stays a number.
+func IsTimeColumnOf(name, typeName string) bool {
+	switch strings.ToUpper(typeName) {
+	case "INTEGER", "INT", "INT2", "INT4", "INT8", "BIGINT", "SMALLINT", "NUMERIC", "REAL", "FLOAT4", "FLOAT8", "DOUBLE":
+		return false
+	}
+	return IsTimeColumn(name)
+}
+
+// APIText is time text of a column as the API writes times: RFC 3339 UTC
+// with milliseconds, a date alone as it is, and nil for "" and text that
+// is no time.
+func APIText(text string) any {
+	if at, ok := ParseTime(text); ok {
+		return httpx.ISOTime(at)
+	}
+	if _, err := time.Parse(time.DateOnly, text); err == nil {
+		return text
+	}
+	return nil
 }
 
 // ParseTime reads time text as the console's SQLite tables hold it. Text
 // without a zone is UTC.
 func ParseTime(text string) (time.Time, bool) {
-	for _, layout := range timeFormats {
-		if t, err := time.Parse(layout, text); err == nil {
-			return t, true
-		}
-	}
-	return time.Time{}, false
+	return httpx.ParseStoredTime(text)
 }
 
 // ---- Bool ----

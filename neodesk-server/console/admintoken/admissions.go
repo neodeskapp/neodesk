@@ -13,7 +13,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"sort"
-	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 const admissionPrefix = "token_admission_"
@@ -44,7 +45,7 @@ func (s *Service) NoteAdmission(ctx context.Context, token, deviceID, how string
 	if ok, err := hasTable(ctx, s.db, "server_config"); err != nil || !ok {
 		return err
 	}
-	data, err := json.Marshal(map[string]string{"token": token, "device_id": deviceID, "how": how, "at": s.now().UTC().Format(time.RFC3339)})
+	data, err := json.Marshal(map[string]string{"token": token, "device_id": deviceID, "how": how, "at": httpx.ISOTime(s.now())})
 	if err != nil {
 		return err
 	}

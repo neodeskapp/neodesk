@@ -16,7 +16,7 @@ func TestReachSaysWhyAndWhoMayUnblock(t *testing.T) {
 	w, api := world(t, storetest.Migrated(t), nil, nil)
 	api.On("GET /api/peers/A/reach", 200, `{"reason":"device_revoked","last_online":"2026-11-23T10:00:00Z"}`)
 	got := w.As("admin").Do("GET", "/api/devices/A/reach", "")
-	if got.Status != http.StatusOK || got.Body != `{"success":true,"reason":"device_revoked","last_online":"2026-11-23T10:00:00Z","can_unblock":true}` {
+	if got.Status != http.StatusOK || got.Body != `{"success":true,"reason":"device_revoked","last_online":"2026-11-23T10:00:00.000Z","can_unblock":true}` {
 		t.Errorf("admin: %d %s", got.Status, got.Body)
 	}
 	api.On("GET /api/peers/C/reach", 200, `{"reason":"device_offline","last_online":""}`)

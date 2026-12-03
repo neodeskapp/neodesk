@@ -10,10 +10,10 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 // maxSessions is how many sessions of one report are stored.
@@ -73,7 +73,7 @@ func (h *handlers) report(w http.ResponseWriter, r *http.Request) {
 		IdleSeconds:     orZero(idle),
 		SessionCount:    jsbind.Number(float64(len(stored))),
 		TotalActiveSecs: jsbind.Number(math.Round(total)),
-		ReportedAt:      jsbind.Of(body.Get("timestamp")).Or(jsbind.String(store.ISOTime(time.Now()))),
+		ReportedAt:      jsbind.Of(body.Get("timestamp")).Or(jsbind.String(httpx.ISOTime(time.Now()))),
 	})
 	if err != nil {
 		h.failReport(w, r, err)

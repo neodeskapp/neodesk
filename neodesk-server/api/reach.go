@@ -2,10 +2,10 @@ package api
 
 import (
 	"net/http"
-	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // The reasons GET /api/peers/{id}/reach answers: why a session to the
@@ -38,7 +38,7 @@ func (s *Server) peerReach(id string) (reason, lastOnline string) {
 		return reachUnknown, ""
 	}
 	if !p.LastOnline.IsZero() {
-		lastOnline = p.LastOnline.UTC().Format(time.RFC3339)
+		lastOnline = p.LastOnline.String()
 	}
 	switch {
 	case p.Banned:
@@ -65,7 +65,7 @@ func (s *Server) handlePeerReach(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	reason, lastOnline := s.peerReach(id)
-	writeJSON(w, http.StatusOK, map[string]any{"reason": reason, "last_online": lastOnline})
+	writeJSON(w, http.StatusOK, map[string]any{"reason": reason, "last_online": httpx.StoredTime(lastOnline)})
 }
 
 // handleUnblockPeer takes a device ID off the blocklist, which a revoke put

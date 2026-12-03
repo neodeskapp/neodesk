@@ -51,7 +51,11 @@
     },
     "events[*].action",
     "events[*].actor",
-    "events[*].timestamp",
+    {
+     "path": "events[*].timestamp",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "total"
    ],
    "body": {

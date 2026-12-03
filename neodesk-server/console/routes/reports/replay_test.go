@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/reports"
 	engine "github.com/neodeskapp/neodesk/neodesk-server/console/reports"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/replay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -42,7 +44,10 @@ func normalize(s string) string {
 func checkAnswers(used map[string]int) replay.Check {
 	return func(t *testing.T, step replay.Step, got replay.Answer) bool {
 		t.Helper()
-		answer := step.Answer
+		answer := apiFilters(storetest.APITimes(step.Answer))
+		if strings.HasSuffix(step.Path, "/csv") {
+			answer = csvTimes(answer)
+		}
 		for _, f := range answerFixes {
 			if rewritten := f.rewrite(answer); rewritten != answer {
 				used[f.bug]++
@@ -211,9 +216,9 @@ func rangeFixes(dialect string) map[string]replay.Fix {
 		_, limit := bodyMember(step, "limit")
 		switch {
 		case !isTime(from):
-			fix = replay.Fix{Status: 400, Answer: `{"error":"from must be a date or a time"}`}
+			fix = replay.Fix{Status: 400, Answer: `{"error":"` + rangeError("from") + `"}`}
 		case !isTime(to):
-			fix = replay.Fix{Status: 400, Answer: `{"error":"to must be a date or a time"}`}
+			fix = replay.Fix{Status: 400, Answer: `{"error":"` + rangeError("to") + `"}`}
 		case saves[body] != nil:
 			fix = replay.Fix{Status: 201, Has: saves[body][dialect], Lacks: []string{"device_id", "limit"}, After: restoreAsNode}
 		case deviceID || limit:
@@ -279,6 +284,36 @@ func yearFixes(dialect string) map[string]replay.Fix {
 // isTime reports whether a from or to of a recorded body sets a valid
 // bound or none: a value that is not true, a date alone, or a time with
 // seconds.
+// rangeError is the error for a from or to that is no date or time.
+func rangeError(name string) string { return (&reports.RangeError{Name: name}).Error() }
+
+// apiFilters is Node's echo of the filters with a time as the API writes
+// times now (the formats standard): RFC 3339 UTC with milliseconds.
+var filterTime = regexp.MustCompile(`"(from|to)":"([^"]*)"`)
+
+func apiFilters(answer string) string {
+	return filterTime.ReplaceAllStringFunc(answer, func(m string) string {
+		parts := filterTime.FindStringSubmatch(m)
+		if t, err := httpx.ParseTime(parts[2]); err == nil {
+			return `"` + parts[1] + `":"` + httpx.ISOTime(t) + `"`
+		}
+		return m
+	})
+}
+
+// csvTime is a time of a CSV of Node, SQLite's text.
+var csvTime = regexp.MustCompile(`\b\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?\b`)
+
+// csvTimes is a CSV of Node with its times as the API writes times now.
+func csvTimes(csv string) string {
+	return csvTime.ReplaceAllStringFunc(csv, func(m string) string {
+		if t, ok := store.ParseTime(m); ok {
+			return httpx.ISOTime(t)
+		}
+		return m
+	})
+}
+
 func isTime(v any) bool {
 	text, isText := v.(string)
 	if v == nil || v == false || v == 0.0 || v == "" {
@@ -287,12 +322,12 @@ func isTime(v any) bool {
 	if !isText {
 		return false
 	}
-	for _, layout := range []string{time.DateOnly, time.RFC3339Nano, time.DateTime} {
-		if _, err := time.Parse(layout, text); err == nil {
-			return true
-		}
+	// A date, or a time with its zone (the formats standard)
+	if _, err := time.Parse(time.DateOnly, text); err == nil {
+		return true
 	}
-	return false
+	_, err := httpx.ParseTime(text)
+	return err == nil
 }
 
 // withoutFilters is a report's JSON without the named members of its

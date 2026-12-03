@@ -125,7 +125,7 @@ describe('SAML', () => {
 			[`GET ${SAML}`]: settings({ idp: IDP }),
 			[`GET ${SAML}/test`]: {
 				ok: true,
-				at: Date.now(),
+				at: new Date().toISOString(),
 				identity: {
 					name_id: 'ada@example.com',
 					username: 'ada',
@@ -152,7 +152,7 @@ describe('SAML', () => {
 	test('a failed test says why', async () => {
 		serve({
 			[`GET ${SAML}`]: settings({ idp: IDP }),
-			[`GET ${SAML}/test`]: { ok: false, at: Date.now(), error: 'the assertion is not signed' }
+			[`GET ${SAML}/test`]: { ok: false, at: new Date().toISOString(), error: 'the assertion is not signed' }
 		});
 		render(SamlPanel, { roles: ROLES });
 		expect(await screen.findByText('settings.saml_test_failed')).toBeVisible();

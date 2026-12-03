@@ -522,7 +522,7 @@ describe('row menu', () => {
 		const held = (over: Partial<maintenanceApi.HeldDevice> = {}): maintenanceApi.HeldDevice => ({
 			window_id: 'mw_1',
 			window_name: 'Patch night',
-			until_ms: 0,
+			ends_at: 0,
 			grace: false,
 			grace_min: 15,
 			can_end: true,

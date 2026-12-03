@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // TestListAndRevokeRemoveEndedLinks: the rows of links past their end,
@@ -27,9 +29,9 @@ func TestListAndRevokeRemoveEndedLinks(t *testing.T) {
 			}
 			past := time.Now().UTC().Add(-time.Minute)
 			ended := map[string]Grant{
-				"gal_ended": {ID: "ended", PeerIDs: []string{"DEV111"}, ExpiresAt: past},
-				"gal_ended_revoked": {ID: "ended-revoked", PeerIDs: []string{"DEV111"}, ExpiresAt: past,
-					RevokedAt: &past},
+				"gal_ended": {ID: "ended", PeerIDs: []string{"DEV111"}, ExpiresAt: httpx.TimeOf(past)},
+				"gal_ended_revoked": {ID: "ended-revoked", PeerIDs: []string{"DEV111"}, ExpiresAt: httpx.TimeOf(past),
+					RevokedAt: httpx.TimePtr(&past)},
 			}
 			for key, g := range ended {
 				b, _ := json.Marshal(g)

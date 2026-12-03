@@ -593,16 +593,17 @@ func (e *Engine) lastChecks(ctx context.Context, f Filters) (map[string]*goapi.O
 	return out, nil
 }
 
-// timeValue is a time column as the old driver gave it: the stored text
-// on SQLite, a Date on PostgreSQL.
+// timeValue is a time column as a Date, on both databases; a date alone
+// stays its text and text that is no time is null.
 func (e *Engine) timeValue(t store.Time) any {
 	if t.IsNull() {
 		return nil
 	}
-	if e.db.IsPostgres() {
-		if instant, ok := t.Instant(); ok {
-			return Date{T: instant}
-		}
+	if instant, ok := t.Instant(); ok {
+		return Date{T: instant}
 	}
-	return t.String()
+	if text := t.JSONText(); text != "" {
+		return text
+	}
+	return nil
 }

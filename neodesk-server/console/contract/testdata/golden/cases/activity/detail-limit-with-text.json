@@ -35,11 +35,23 @@
    "volatile": [
     "sessions[*].app_name",
     "sessions[*].category",
-    "sessions[*].created_at",
+    {
+     "path": "sessions[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "sessions[*].duration_secs",
-    "sessions[*].ended_at",
+    {
+     "path": "sessions[*].ended_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "sessions[*].id",
-    "sessions[*].started_at",
+    {
+     "path": "sessions[*].started_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "sessions[*].window_title",
     "summaries"
    ],
@@ -79,11 +91,23 @@
    "volatile": [
     "sessions[*].app_name",
     "sessions[*].category",
-    "sessions[*].created_at",
+    {
+     "path": "sessions[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "sessions[*].duration_secs",
-    "sessions[*].ended_at",
+    {
+     "path": "sessions[*].ended_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "sessions[*].id",
-    "sessions[*].started_at",
+    {
+     "path": "sessions[*].started_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "sessions[*].window_title",
     "summaries"
    ],
@@ -132,11 +156,23 @@
    "volatile": [
     "sessions[*].app_name",
     "sessions[*].category",
-    "sessions[*].created_at",
+    {
+     "path": "sessions[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "sessions[*].duration_secs",
-    "sessions[*].ended_at",
+    {
+     "path": "sessions[*].ended_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "sessions[*].id",
-    "sessions[*].started_at",
+    {
+     "path": "sessions[*].started_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "sessions[*].window_title",
     "summaries"
    ],

@@ -147,7 +147,7 @@
 	const wasOn = untrack(() => !!rule?.enabled);
 	let askTurnOff = $state(false);
 	/** The end of a pause picked instead of turning the rule off; saved after the rule */
-	let pauseUntil = $state<number | null>(null);
+	let pauseUntil = $state<string | null>(null);
 
 	function enabledChanged() {
 		if (form.values.enabled || !wasOn) return;
@@ -162,7 +162,7 @@
 			pauseUntil = null;
 			form.values.enabled = false;
 		} else {
-			pauseUntil = answer.until_ms;
+			pauseUntil = answer.ends_at;
 		}
 	}
 
@@ -290,7 +290,7 @@
 			}
 			if (pauseUntil !== null && id && form.values.enabled) {
 				try {
-					await pauseRule(id, { until_ms: pauseUntil });
+					await pauseRule(id, { ends_at: pauseUntil });
 					pauseUntil = null;
 				} catch (err) {
 					onchanged?.();
