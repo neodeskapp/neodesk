@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { setFormatPrefs } from '../../src/lib/i18n/prefs.svelte.ts';
 import {
 	accessFromAnswer,
 	allowedOperators,
@@ -11,6 +12,10 @@ import {
 	unattendedClosed,
 	type UnattendedAccess
 } from '../../src/lib/devices/unattended.ts';
+
+// The schedule's times are on the reader's clock: en-GB writes 24 hours
+beforeEach(() => setFormatPrefs({ formats: 'en-GB', clock: 'auto' }));
+afterEach(() => setFormatPrefs({ formats: 'auto', clock: 'auto' }));
 
 /* The English strings the sentence is made of */
 const EN: Record<string, string> = {
@@ -121,7 +126,7 @@ describe('which devices run NeoDesk Companion', () => {
 describe('the sentence on the device page', () => {
 	test('the examples of the plan', () => {
 		expect(companionSentence('attended', [], office(), t, BERLIN)).toBe(
-			'Staff can connect without asking, Mon to Fri 8:00 to 18:00.'
+			'Staff can connect without asking, Mon to Fri 08:00 to 18:00.'
 		);
 		expect(companionSentence(null, [], access({ allowed_operators: ['anna', 'ben'] }), t, BERLIN)).toBe(
 			'Staff can connect without asking, only anna and ben.'
@@ -145,7 +150,7 @@ describe('the sentence on the device page', () => {
 	test('schedule and operators together, with the zone when it is not the viewer’s', () => {
 		expect(
 			companionSentence('unattended', [' anna'], office({ allowed_operators: ['anna', 'ben'] }), t, 'UTC')
-		).toBe('Staff can connect without asking, Mon to Fri 8:00 to 18:00 (Europe/Berlin time), only anna.');
+		).toBe('Staff can connect without asking, Mon to Fri 08:00 to 18:00 (Europe/Berlin time), only anna.');
 		// Usernames compare exactly: 'Anna' is not 'anna', so nobody may
 		expect(
 			companionSentence('unattended', ['Anna'], access({ allowed_operators: ['anna'] }), t, BERLIN)
@@ -180,9 +185,16 @@ describe('the sentence on the device page', () => {
 		expect(daysText(['TUE'], t)).toBe('Tue');
 	});
 
+	test("times on the reader's clock", () => {
+		setFormatPrefs({ formats: 'en-US', clock: '12h' });
+		expect(scheduleText(office({ schedule_start: '22:00', schedule_end: '06:00' }), t, BERLIN)).toBe(
+			'Mon to Fri 10:00 PM to 6:00 AM'
+		);
+	});
+
 	test('over midnight and all day', () => {
 		expect(scheduleText(office({ schedule_start: '22:00', schedule_end: '06:00' }), t, BERLIN)).toBe(
-			'Mon to Fri 22:00 to 6:00'
+			'Mon to Fri 22:00 to 06:00'
 		);
 		expect(scheduleText(office({ schedule_start: '00:00', schedule_end: '00:00' }), t, BERLIN)).toBe(
 			'Mon to Fri all day'

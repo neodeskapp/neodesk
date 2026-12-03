@@ -8,6 +8,7 @@
 -->
 <script lang="ts">
 	import type { AccessPolicy, AccessPolicyInput } from '#lib/api/devices.ts';
+	import { readerTimeZone, timeZones } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import States from '#lib/ui/States.svelte';
@@ -51,8 +52,7 @@
 	let loadError = $state('');
 	let form = $state<Form<Values> | null>(null);
 
-	const zones: string[] =
-		typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+	const zones: string[] = timeZones().map((z) => z.value);
 
 	function valuesFrom(p: AccessPolicy): Values {
 		return {
@@ -64,7 +64,7 @@
 				.filter(Boolean),
 			start: p.schedule_start_time || '08:00',
 			end: p.schedule_end_time || '18:00',
-			timezone: p.schedule_timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+			timezone: p.schedule_timezone || readerTimeZone(),
 			operators: p.allowed_operators ?? ''
 		};
 	}
