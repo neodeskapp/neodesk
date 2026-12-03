@@ -36,7 +36,7 @@
 		type ScheduleStatus,
 		type UpdateBackup
 	} from '#lib/api/settings-system.ts';
-	import { formatDate, formatNumber } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatNumber } from '#lib/i18n/format.ts';
 	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		INTERVALS,
@@ -240,15 +240,8 @@
 	const next = $derived(nextBackup(savedSchedule, scheduleStatus, Date.now(), serverNext));
 	const nextWords = $derived(
 		next.kind === 'at'
-			? // In the server's zone, with its name: "Sun 15 Mar, 02:00 Pacific/Auckland"
-				`${formatDate(next.at, {
-					weekday: 'short',
-					day: 'numeric',
-					month: 'short',
-					hour: '2-digit',
-					minute: '2-digit',
-					timeZone: zone
-				})} ${zone}`
+			? // In the server's zone, with its name: "15 Mar 2026, 02:00 Pacific/Auckland"
+				formatDateTime(next.at, { timeZone: zone })
 			: next.kind === 'soon'
 				? t('settings.side.backup_soon')
 				: ''
@@ -496,12 +489,7 @@
 	const lastRunWords = $derived(
 		scheduleStatus?.lastSuccessAt
 			? tf('backups_page.last_run', 'Last scheduled backup: {when}', {
-					when: formatDate(scheduleStatus.lastSuccessAt, {
-						day: 'numeric',
-						month: 'short',
-						hour: '2-digit',
-						minute: '2-digit'
-					})
+					when: formatDateTime(scheduleStatus.lastSuccessAt)
 				})
 			: v.enabled || savedSchedule?.enabled
 				? tf('backups_page.last_run_none', 'No scheduled backup yet')

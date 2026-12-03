@@ -11,6 +11,7 @@
  */
 
 import { readPref, writePref, PREF } from '#lib/util/storage.ts';
+import { formatNumber } from './format.ts';
 
 type Strings = { [k: string]: string | Strings };
 export type Params = Record<string, string | number>;
@@ -116,10 +117,10 @@ export function pluralKey(one: string, other: string, count: number): string {
 	return other;
 }
 
-/** A count text in the language's plural form (pluralKey), {count} in the console's number format unless params give it */
+/** A count text in the language's plural form (pluralKey), {count} in the reader's number format unless params give it */
 export function tn(one: string, other: string, count: number, params?: Params): string {
 	return t(pluralKey(one, other, count), {
-		count: new Intl.NumberFormat(i18n.locale).format(count),
+		count: formatNumber(count),
 		...params
 	});
 }

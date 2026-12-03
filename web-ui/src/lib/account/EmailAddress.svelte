@@ -21,7 +21,7 @@
 		resendOwnEmailChange,
 		type OwnEmail
 	} from '#lib/api/users.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDateTime } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can } from '#lib/state/session.svelte.ts';
@@ -126,7 +126,7 @@
 				<p class="form-hint">
 					{pending.expired
 						? t('users.email_pending_expired')
-						: t('users.email_pending_until', { date: formatDate(pending.expires_at, {}, '') })}
+						: t('users.email_pending_until', { date: formatDateTime(pending.expires_at, { empty: '' }) })}
 				</p>
 				<div class="email-actions">
 					{#if current.mail_ready}

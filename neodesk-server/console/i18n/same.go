@@ -51,7 +51,7 @@ var sameInLanguage = map[string]map[string]bool{
 		agent audio backup bit bronze debug desktop filter heartbeat information obsidian
 		original remote scan sign-on signal single slug standard start`),
 	"fr": wordSet(`actions action description version type message messages session sessions options
-		conditions transport format source note notes total pages service minutes information
+		conditions transport format formats source note notes total pages service minutes information
 		code stable administration agent architecture architectures audio bronze client
 		communication companions condition confirmation console conversations cyan danger date
 		direct documentation image images indigo info invitation invitations local machine

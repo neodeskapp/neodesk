@@ -246,7 +246,7 @@
 		const rel = relativeDay(ts);
 		if (rel === 'today') return t('chat.today');
 		if (rel === 'yesterday') return t('chat.yesterday');
-		return formatDate(ts, { hour: undefined, minute: undefined });
+		return formatDate(ts);
 	}
 
 	/* ── Message actions ── */

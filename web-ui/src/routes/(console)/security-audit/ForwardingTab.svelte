@@ -31,7 +31,7 @@
 		type Retention,
 		type SyslogTarget
 	} from '#lib/api/forwarding.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDateTime } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		STATE_TONE,
@@ -213,7 +213,7 @@
 	function sinceText(x: SyslogTarget): string {
 		const at = stateSince(x);
 		if (!at) return '';
-		const when = formatDate(at);
+		const when = formatDateTime(at);
 		return targetState(x) === 'failing'
 			? t('auditforward.failing_since', { time: when })
 			: t('auditforward.last_success', { time: when });

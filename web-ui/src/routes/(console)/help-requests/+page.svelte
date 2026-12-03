@@ -326,7 +326,7 @@
 
 	const countText = $derived(
 		oldest
-			? t('help_request.count_oldest', { age: formatRelative(parseDate(oldest.created_at), '') })
+			? t('help_request.count_oldest', { age: formatRelative(parseDate(oldest.created_at), { empty: '' }) })
 			: t('help_request.count_none')
 	);
 

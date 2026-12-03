@@ -270,11 +270,7 @@
 	{#if mesh?.cert_present}
 		{#if mesh.cert_modified}
 			{@const parts = t('settings.general.mesh_cert_since').split('{date}')}
-			{parts[0]}<Time
-				value={mesh.cert_modified}
-				relative={false}
-				format={{ year: 'numeric', month: 'short', day: 'numeric', hour: undefined, minute: undefined }}
-			/>{parts[1] ?? ''}
+			{parts[0]}<Time value={mesh.cert_modified} relative={false} kind="date" />{parts[1] ?? ''}
 		{:else}{t('settings.general.mesh_cert_present')}{/if}
 	{:else}
 		<Status tone="warning" label={t('settings.general.mesh_cert_none')} />

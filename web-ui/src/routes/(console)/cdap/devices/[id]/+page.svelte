@@ -32,7 +32,7 @@
 		type CdapDevice,
 		type LinkedPeer
 	} from '#lib/api/cdap.ts';
-	import { formatDate, formatDuration } from '#lib/i18n/format.ts';
+	import { formatDuration, formatTime } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		CommandGate,
@@ -382,14 +382,7 @@
 						<ul class="list command-log" aria-live="polite">
 							{#each log as e (e.id)}
 								<li class="log-entry">
-									<span class="log-time"
-										>{formatDate(e.time, {
-											year: undefined,
-											month: undefined,
-											day: undefined,
-											second: '2-digit'
-										})}</span
-									>
+									<span class="log-time">{formatTime(e.time, { seconds: true })}</span>
 									<Status
 										tone={e.ok ? 'good' : 'danger'}
 										label={e.ok ? t('cdap.command_ok') : t('cdap.command_error')}

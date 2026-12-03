@@ -55,6 +55,36 @@ func TestReportsPDFIsTheReaders(t *testing.T) {
 	}
 }
 
+// TestReportsPDFFollowsTheAccountsFormats: Formats and Clock set on the
+// account win over the browser's region: en-US on a 24-hour clock reads
+// "Dec 2, 2026, 10:00" on US Letter, whatever the browser asks for.
+func TestReportsPDFFollowsTheAccountsFormats(t *testing.T) {
+	api := routetest.NewAPI()
+	api.On("GET /api/billing/reports/export?format=csv", 200, "\xef\xbb\xbfsession_id,device_id,org_id,operator_id,summary,category,ticket_ref,billed_minutes,amount,currency,created_at\r\n"+
+		"s2,123456789,,e2e_operator,Drucker eingerichtet,hardware,,75,1234.50,EUR,2026-12-02T10:00:00.000Z\r\n")
+	w := routetest.New(t, routetest.Options{API: api})
+	admin := w.As("admin")
+	if res := admin.Do("PUT", "/api/users/me/profile", `{"formats":"en-US","clock":"24h"}`); res.Status != 200 {
+		t.Fatalf("save: %d %s", res.Status, res.Body)
+	}
+	got := admin.Do("GET", "/api/panel/billing/reports/export?format=pdf", "", "Accept-Language", "de-DE,de;q=0.9")
+	if got.Status != 200 {
+		t.Fatalf("%d %.200s", got.Status, got.Body)
+	}
+	texts, err := pdftest.Texts([]byte(got.Body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"€1,234.50", "Dec 2, 2026, 10:00"} {
+		if !slices.ContainsFunc(texts, func(text string) bool { return strings.Contains(text, want) }) {
+			t.Errorf("the PDF lacks %q:\n%s", want, strings.Join(texts, "\n"))
+		}
+	}
+	if strings.Contains(strings.Join(texts, "\n"), "AM") || !strings.Contains(got.Body, "/MediaBox [0 0 612.00 792.00]") {
+		t.Errorf("not 24-hour en-US on Letter:\n%s", strings.Join(texts, "\n"))
+	}
+}
+
 // The PDF names the device and the organization of each report as its
 // reader knows them: the device's name with its ID, the organization's
 // name instead of its ID. An ID the console doesn't know stays as it is.

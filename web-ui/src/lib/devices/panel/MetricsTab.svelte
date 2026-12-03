@@ -6,7 +6,13 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import type { AvailabilityEvent, ConnectionSession } from '#lib/api/device-agent.ts';
-	import { formatBytes, formatDate, formatDuration, formatNumber, formatPercent } from '#lib/i18n/format.ts';
+	import {
+		formatBytes,
+		formatDateTime,
+		formatDuration,
+		formatNumber,
+		formatPercent
+	} from '#lib/i18n/format.ts';
 	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
 	import { relayLabel } from '#lib/serverarea/sites.ts';
 	import { listRecordings, type Recording } from '#lib/api/recordings.ts';
@@ -112,8 +118,8 @@
 		const r = chart.range;
 		return t('device_detail.usage_summary', {
 			count: formatNumber(samples.length),
-			start: formatDate(first.t),
-			end: formatDate(last.t),
+			start: formatDateTime(first.t),
+			end: formatDateTime(last.t),
 			cpu_min: pctText(r.cpu?.[0]),
 			cpu_max: pctText(r.cpu?.[1]),
 			memory_min: pctText(r.memory?.[0]),
@@ -140,7 +146,7 @@
 		const s = samples.at(-1);
 		return s
 			? t('device_detail.usage_one', {
-					time: formatDate(s.t),
+					time: formatDateTime(s.t),
 					cpu: pctText(s.cpu),
 					memory: pctText(s.memory),
 					disk: pctText(s.disk)

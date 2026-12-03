@@ -1077,7 +1077,7 @@
 				><Time value={ago(3)} /><Time value={ago(0.2)} /><Time value={ago(400)} /><Time
 					value={ago(30)}
 					relative={false}
-					format={{ hour: undefined, minute: undefined }}
+					kind="date"
 				/></span
 			>
 			<code>{S.cTime}</code>

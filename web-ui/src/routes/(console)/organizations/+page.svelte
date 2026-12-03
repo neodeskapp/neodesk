@@ -181,11 +181,7 @@
 {#snippet usersCell(o: Organization)}{@render count(counts.get(o.id)?.users)}{/snippet}
 {#snippet devicesCell(o: Organization)}{@render count(counts.get(o.id)?.devices)}{/snippet}
 
-{#snippet createdCell(o: Organization)}<Time
-		value={o.created_at}
-		relative={false}
-		format={{ hour: undefined, minute: undefined }}
-	/>{/snippet}
+{#snippet createdCell(o: Organization)}<Time value={o.created_at} relative={false} kind="date" />{/snippet}
 
 {#snippet actionsCell(o: Organization)}<MenuButton
 		kebab

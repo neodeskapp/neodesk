@@ -19,16 +19,9 @@
 		type Contract,
 		type Preview
 	} from '#lib/api/billing.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
+	import { formatMoney, formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
-	import {
-		filterContracts,
-		filterPackages,
-		formatMinutes,
-		formatMoney,
-		STATUS_TONE,
-		VALIDITY_DAY
-	} from '#lib/serverarea/billing.ts';
+	import { filterContracts, filterPackages, formatMinutes, STATUS_TONE } from '#lib/serverarea/billing.ts';
 	import Empty from '#lib/ui/Empty.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import MenuButton from '#lib/ui/MenuButton.svelte';
@@ -343,8 +336,20 @@
 	{#if !c.valid_from && !c.valid_until}
 		<Empty word={t('commercialization.ui.no_end')} />
 	{:else}
-		{#if c.valid_from}<Time value={c.valid_from} relative={false} format={VALIDITY_DAY} />{:else}…{/if} –
-		{#if c.valid_until}<Time value={c.valid_until} relative={false} format={VALIDITY_DAY} />{:else}…{/if}
+		{#if c.valid_from}<Time
+				value={c.valid_from}
+				relative={false}
+				kind="date"
+				timeZone="UTC"
+				label={false}
+			/>{:else}…{/if} –
+		{#if c.valid_until}<Time
+				value={c.valid_until}
+				relative={false}
+				kind="date"
+				timeZone="UTC"
+				label={false}
+			/>{:else}…{/if}
 	{/if}
 {/snippet}
 

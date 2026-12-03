@@ -38,7 +38,7 @@
 	} from '#lib/api/users.ts';
 	import type { AccessSubject } from '#lib/api/access.ts';
 	import { eventFacts, eventTitle } from '#lib/account/security-events.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDate, formatDateTime } from '#lib/i18n/format.ts';
 	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import SessionsRows from '#lib/people/SessionsRows.svelte';
@@ -394,11 +394,7 @@
 			/></span
 		>{/if}{/snippet}
 {#snippet lastValue()}<Time value={user?.last_login} empty={t('users.never')} />{/snippet}
-{#snippet createdValue()}<Time
-		value={user?.created_at}
-		relative={false}
-		format={{ hour: undefined, minute: undefined }}
-	/>{/snippet}
+{#snippet createdValue()}<Time value={user?.created_at} relative={false} kind="date" />{/snippet}
 
 {#if !allowed}
 	<NoAccess />
@@ -524,7 +520,7 @@
 										tone={s.tone}
 										label={t(s.key, {
 											provider: providerLabel(provider),
-											date: s.date ? formatDate(s.date, {}, '') : ''
+											date: s.date ? formatDateTime(s.date, { empty: '' }) : ''
 										})}
 									/>
 								</li>
@@ -588,12 +584,14 @@
 											<Status tone={stateTone(tok.state)} label={t(`api_tokens.state_${tok.state}`)} />
 											{#if tok.expires_at}<span
 													>{t('users.page_token_expires', {
-														date: formatDate(tok.expires_at, { hour: undefined, minute: undefined }, '')
+														date: formatDate(tok.expires_at, { empty: '' })
 													})}</span
 												>{/if}
 											<span
 												>{tok.last_used_at
-													? t('users.page_token_used', { date: formatDate(tok.last_used_at, {}, '') })
+													? t('users.page_token_used', {
+															date: formatDateTime(tok.last_used_at, { empty: '' })
+														})
 													: t('users.page_token_never_used')}</span
 											>
 										</span>

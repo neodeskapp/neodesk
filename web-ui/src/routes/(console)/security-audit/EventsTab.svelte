@@ -8,7 +8,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { listServerEvents, type ServerEvent } from '#lib/api/audit.ts';
-	import { formatDate, formatNumber, parseDate } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatNumber, parseDate } from '#lib/i18n/format.ts';
 	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import DetailsText from '#lib/people/DetailsText.svelte';
 	import { actionLabel, EVENT_FILTERS, formatDetails } from '#lib/people/audit.ts';
@@ -85,7 +85,7 @@
 		}
 		const oldest = new Date(Math.min(...times.map((d) => d.getTime())));
 		let text = t('security_audit.events_range', {
-			from: formatDate(oldest, { second: '2-digit' }),
+			from: formatDateTime(oldest, { seconds: true }),
 			count: formatNumber(times.length)
 		});
 		if (all !== null && all > times.length)
@@ -149,7 +149,7 @@
 {#snippet timeCell(e: ServerEvent)}<Time
 		value={e.timestamp || e.created_at}
 		relative={false}
-		format={{ second: '2-digit' }}
+		seconds
 	/>{/snippet}
 {#snippet actionCell(e: ServerEvent)}{#if e.action}<Tag label={actionLabel(e.action, t)} />{/if}{/snippet}
 {#snippet actorCell(e: ServerEvent)}<User user={e.actor || e.user} />{/snippet}

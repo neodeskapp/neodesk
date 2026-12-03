@@ -56,7 +56,7 @@
 		stateTone
 	} from '#lib/maintenance/model.ts';
 	import { recipientSummary } from '#lib/channels/model.ts';
-	import { formatDate, formatNumber } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatNumber } from '#lib/i18n/format.ts';
 	import { t, pluralKey, tn } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		commandTone,
@@ -235,7 +235,7 @@
 		device?: string;
 	} | null>(null);
 
-	const snoozeTime = (at: string | number) => formatDate(at);
+	const snoozeTime = (at: string | number) => formatDateTime(at);
 
 	async function answerSnooze(answer: SnoozeAnswer) {
 		const ask = snoozeAsk;

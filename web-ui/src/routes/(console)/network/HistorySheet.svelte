@@ -7,7 +7,7 @@
 	import { untrack } from 'svelte';
 	import { targetHistory, type HistoryEntry, type Target } from '#lib/api/network.ts';
 	import { address, checksKey } from '#lib/devices-area/network.ts';
-	import { parseDate, formatDate } from '#lib/i18n/format.ts';
+	import { formatDateTime, parseDate } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
@@ -71,7 +71,7 @@
 
 {#snippet timeCell(e: HistoryEntry)}{#if parseDate(e.checked_at)}<time
 			datetime={parseDate(e.checked_at)?.toISOString()}
-			>{formatDate(e.checked_at, { second: '2-digit' })}</time
+			>{formatDateTime(e.checked_at, { seconds: true })}</time
 		>{:else}<Empty />{/if}{/snippet}
 
 {#snippet statusCell(e: HistoryEntry)}<Status

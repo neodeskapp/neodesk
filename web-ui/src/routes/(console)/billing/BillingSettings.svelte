@@ -30,7 +30,8 @@
 	import { HELP_REQUEST_OPENED, Subscriptions } from '#lib/channels/subscriptions.svelte.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
-	import { currencyOptions, DEFAULT_CURRENCY, DEFAULT_ROUNDING_MINUTES } from '#lib/serverarea/billing.ts';
+	import { currencyOptions } from '#lib/i18n/format.ts';
+	import { DEFAULT_CURRENCY, DEFAULT_ROUNDING_MINUTES } from '#lib/serverarea/billing.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Input from '#lib/ui/Input.svelte';

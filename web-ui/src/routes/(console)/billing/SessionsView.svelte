@@ -251,7 +251,6 @@
 		...orgs.map((o) => ({ value: o.id, label: o.name || o.id }))
 	]);
 	const orgName = (id: string) => orgs.find((o) => o.id === id)?.name ?? '';
-	const timeOnly = { year: undefined, month: undefined, day: undefined } as const;
 </script>
 
 {#snippet deviceCell(s: BillingSession)}
@@ -268,7 +267,7 @@
 	{#if s.status === 'active'}
 		<Empty word={t('commercialization.ui.still_running')} />
 	{:else if sameDay(s.started_at, s.ended_at)}
-		<Time value={s.ended_at} relative={false} format={timeOnly} />
+		<Time value={s.ended_at} relative={false} kind="time" />
 	{:else}
 		<Time value={s.ended_at} relative={false} />
 	{/if}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -225,13 +226,17 @@ func TestBootstrap(t *testing.T) {
 			t.Fatalf("viewer: %d, Cache-Control %q: %s", res.Status, res.Header.Get("Cache-Control"), res.Body)
 		}
 		keys := keyOrder(t, res.Body)
-		if keys != "success,user,permissions,access,isSuperAdmin,emergencyMode,nav,lang,branding,palettes,sessionPolicy,csrfToken,appVersion,server_time_zone" {
+		if keys != "success,user,permissions,access,isSuperAdmin,emergencyMode,nav,lang,branding,palettes,sessionPolicy,csrfToken,appVersion,server_time_zone,formats_locales" {
 			t.Errorf("keys = %s", keys)
 		}
 		got := decode(t, res.Body)
 		user, _ := json.Marshal(got["user"])
-		if string(user) != `{"accessibility":null,"avatarVersion":null,"displayName":"e2e_viewer","id":6,"preferredLanguage":null,"role":"viewer","username":"e2e_viewer"}` {
+		if string(user) != `{"accessibility":null,"avatarVersion":null,"clock":"auto","displayName":"e2e_viewer","formats":"auto","id":6,"preferredLanguage":null,"role":"viewer","time_zone":"","username":"e2e_viewer"}` {
 			t.Errorf("user = %s", user)
+		}
+		// The Formats list is humanize's, in its order
+		if locales, _ := json.Marshal(got["formats_locales"]); !strings.HasPrefix(string(locales), `["en-GB","en-US",`) || strings.Count(string(locales), ",")+1 != len(humanize.Locales()) {
+			t.Errorf("formats_locales = %s", locales)
 		}
 		// The account menu names the person by first and last name
 		if _, err := db.Exec(ctx, `UPDATE users SET first_name = 'Vic', last_name = 'Viewer' WHERE id = 6`); err != nil {

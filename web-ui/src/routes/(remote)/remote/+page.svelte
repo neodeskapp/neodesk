@@ -13,7 +13,7 @@
 	import { onMount } from 'svelte';
 	import { ApiError } from '#lib/api/client.ts';
 	import { enterDesk } from '#lib/api/remote.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatTime } from '#lib/i18n/format.ts';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import { base, link } from '#lib/nav.ts';
 	import { isPhone, viewportWidth } from '#lib/remote/capabilities.ts';
@@ -106,22 +106,10 @@
 			? ''
 			: syncFailed
 				? tf('remote_dashboard.sync_failed_since', 'Could not refresh. The list is from {time}.', {
-						time: formatDate(lastSync, {
-							hour: '2-digit',
-							minute: '2-digit',
-							year: undefined,
-							month: undefined,
-							day: undefined
-						})
+						time: formatTime(lastSync)
 					})
 				: tf('remote_dashboard.updated_at', 'Updated {time}.', {
-						time: formatDate(lastSync, {
-							hour: '2-digit',
-							minute: '2-digit',
-							year: undefined,
-							month: undefined,
-							day: undefined
-						})
+						time: formatTime(lastSync)
 					})
 	);
 

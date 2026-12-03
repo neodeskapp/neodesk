@@ -402,11 +402,7 @@
 	{:else}
 		<span class="side-value">
 			{#if check.latestDate}
-				<Time
-					value={check.latestDate}
-					relative={false}
-					format={{ year: 'numeric', month: 'short', day: 'numeric' }}
-				/>
+				<Time value={check.latestDate} relative={false} />
 			{:else}
 				<span class="mono">{check.remoteSHA?.slice(0, 7)}</span>
 			{/if}

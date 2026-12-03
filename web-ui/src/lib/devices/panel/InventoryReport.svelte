@@ -152,11 +152,7 @@
 {/snippet}
 {#snippet appVersion(a: InventoryApp)}<Version version={a.version} />{/snippet}
 {#snippet appPublisher(a: InventoryApp)}{#if a.publisher}{a.publisher}{:else}<Empty />{/if}{/snippet}
-{#snippet appInstalled(a: InventoryApp)}<Time
-		value={a.installed}
-		relative={false}
-		format={{ year: 'numeric', month: 'short', day: 'numeric', hour: undefined, minute: undefined }}
-	/>{/snippet}
+{#snippet appInstalled(a: InventoryApp)}<Time value={a.installed} relative={false} kind="date" />{/snippet}
 
 <PanelSection title={t('inventory.group_hardware')}>
 	{#if hardwareFacts.length}<Facts items={hardwareFacts} />{/if}

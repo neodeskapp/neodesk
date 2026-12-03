@@ -9,7 +9,7 @@
 	import { untrack } from 'svelte';
 	import { ApiError } from '#lib/api/client.ts';
 	import { createEnrollmentToken, type EnrollmentToken, type Site } from '#lib/api/sites.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDateTime } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import CodeBlock from '#lib/ui/CodeBlock.svelte';
@@ -77,7 +77,7 @@
 				<CodeBlock code={token.join} title={t('sites.join_string')} />
 				<p class="note">
 					{t('sites.join_expires', {
-						date: formatDate(token.expires_at)
+						date: formatDateTime(token.expires_at)
 					})}
 				</p>
 			</div>

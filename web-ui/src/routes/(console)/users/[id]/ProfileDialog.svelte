@@ -1,7 +1,8 @@
 <!--
   The user's page › Edit profile: first and last name, which make the
-  display name, and the time zone the person's mails give times in (three
-  fields, a centred dialog; PUT /api/users/{id}/profile, user.edit). For an
+  display name, the time zone the console and mails give the person times
+  in, and how dates, times and numbers read for them (Formats, Clock; a
+  centred dialog; PUT /api/users/{id}/profile, user.edit). For an
   LDAP or single sign-on account it says that the directory or the
   identity provider sets the name again at the next sign-in.
 -->
@@ -9,7 +10,8 @@
 	import { untrack } from 'svelte';
 	import { saveUserProfile, type UserDetail } from '#lib/api/users.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
-	import { timeZoneOptions } from '#lib/people/time-zones.ts';
+	import { formatsChoices, timeZones } from '#lib/i18n/format.ts';
+	import { CLOCKS, formatPrefs } from '#lib/i18n/prefs.svelte.ts';
 	import { providerOf } from '#lib/people/users.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
@@ -31,15 +33,34 @@
 	let { user, providerLabel, onclose, onsaved }: Props = $props();
 
 	const provider = $derived(providerOf(user));
-	const zones = $derived(timeZoneOptions(t('users.time_zone_none'), user.time_zone));
+	const zones = $derived(timeZones({ none: t('users.time_zone_none'), current: user.time_zone }));
+	const formatsOptions = $derived([
+		{ value: 'auto', label: t('account.automatic') },
+		...formatsChoices(formatPrefs.offered).map((c) => ({ value: c.value, label: c.label }))
+	]);
+	const clocks = $derived(
+		CLOCKS.map((c) => ({
+			value: c,
+			label:
+				c === 'auto' ? t('account.automatic') : c === '12h' ? t('account.clock_12h') : t('account.clock_24h')
+		}))
+	);
 
 	const form = createForm({
-		initial: untrack(() => ({ first: user.first_name, last: user.last_name, zone: user.time_zone })),
+		initial: untrack(() => ({
+			first: user.first_name,
+			last: user.last_name,
+			zone: user.time_zone,
+			formats: user.formats || 'auto',
+			clock: user.clock || 'auto'
+		})),
 		submit: async (v) => {
 			const saved = await saveUserProfile(user.id, {
 				first_name: v.first.trim(),
 				last_name: v.last.trim(),
-				time_zone: v.zone
+				time_zone: v.zone,
+				formats: v.formats,
+				clock: v.clock
 			});
 			toast.success(t('users.profile_saved', { username: saved.display_name || saved.username }));
 			onsaved(saved);
@@ -74,6 +95,18 @@
 				<Select {...f} width="medium" options={zones} bind:value={form.values.zone} />
 			{/snippet}
 		</Field>
+		<div class="dialog-cols">
+			<Field label={t('account.formats')} hint={t('users.formats_hint')}>
+				{#snippet children(f)}
+					<Select {...f} options={formatsOptions} bind:value={form.values.formats} />
+				{/snippet}
+			</Field>
+			<Field label={t('account.clock')}>
+				{#snippet children(f)}
+					<Select {...f} options={clocks} bind:value={form.values.clock} />
+				{/snippet}
+			</Field>
+		</div>
 		<FormStatus status={form.status} />
 	</form>
 	{#snippet footer()}

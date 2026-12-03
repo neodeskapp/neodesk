@@ -9,7 +9,7 @@ import {
 	type RequestStatus
 } from '#lib/clients/registrations.ts';
 import { FormError } from '#lib/ui/form.svelte.ts';
-import { formatDate } from '#lib/i18n/format.ts';
+import { formatDateTime } from '#lib/i18n/format.ts';
 import { t } from '#lib/i18n/i18n.svelte.ts';
 
 export function sourceLabel(row: RequestRow): string {
@@ -36,7 +36,7 @@ export function existingName(device: ExistingDevice): string {
 /** "by anna, 9 Nov 2026, 10:12", "device banned" added when it was banned */
 export function decidedText(row: RequestRow): string {
 	if (row.status === 'pending') return '';
-	const when = row.decided_at ? formatDate(row.decided_at, {}, '') : '';
+	const when = row.decided_at ? formatDateTime(row.decided_at, { empty: '' }) : '';
 	const by = row.decided_by;
 	let sub = '';
 	if (by && when) sub = t('registrations.decided_by_on', { name: by, date: when });

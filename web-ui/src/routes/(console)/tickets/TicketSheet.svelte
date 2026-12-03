@@ -33,7 +33,7 @@
 	import FieldValues from '#lib/devicefields/FieldValues.svelte';
 	import { shownValues, type ShownValue } from '#lib/devicefields/model.ts';
 	import { yesNoWords } from '#lib/devicefields/words.ts';
-	import { formatBytes, formatDate } from '#lib/i18n/format.ts';
+	import { formatBytes, formatDateTime } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { openDevice } from '#lib/state/devicePanel.svelte.ts';
 	import { can, session } from '#lib/state/session.svelte.ts';
@@ -520,7 +520,7 @@
 												><Time value={c.created_at} />{#if c.edited_at || c.is_internal},{/if}</span
 											>{#if c.edited_at}<span
 													class="comment-edited"
-													title={t('tickets.comment_edited_at', { time: formatDate(c.edited_at) })}
+													title={t('tickets.comment_edited_at', { time: formatDateTime(c.edited_at) })}
 													>{t('tickets.comment_edited')}{#if c.is_internal},{/if}</span
 												>{/if}{#if c.is_internal}<span class="internal-label"
 													>{t('tickets.internal_label')}</span

@@ -144,12 +144,12 @@ describe('Time', () => {
 		expect(time.textContent).toMatch(/2026/);
 		expect(time.querySelector('.sr-only')).toBeNull();
 	});
-	test('format changes the shown date', () => {
+	test('kind date shows the day alone', () => {
 		vi.useFakeTimers({ now: NOW });
 		const { container } = render(Time, {
 			value: '2026-11-08T12:00:00Z',
 			relative: false,
-			format: { hour: undefined, minute: undefined }
+			kind: 'date'
 		});
 		expect(container.querySelector('time')!.firstChild?.textContent).not.toMatch(/\d\d:\d\d/);
 	});

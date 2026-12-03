@@ -160,11 +160,11 @@ func TestNodeAnswers(t *testing.T) {
 				}
 				return true
 			}
-			// The profile names the person's time zone after Node's fields;
+			// The profile names the person's time zone, Formats and Clock after Node's fields;
 			// no account of the recording has one
 			profile := step.Method == http.MethodGet && step.Path == "/api/users/me/profile" && step.Status == http.StatusOK
 			if profile {
-				step.Answer = strings.TrimSuffix(step.Answer, "}}") + `,"time_zone":""}}`
+				step.Answer = strings.TrimSuffix(step.Answer, "}}") + `,"time_zone":"","formats":"auto","clock":"auto"}}`
 			}
 			raw, ok := step.Extra["headers"]
 			if !ok && profile {

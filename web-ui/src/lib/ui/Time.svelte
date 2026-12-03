@@ -3,32 +3,55 @@
   up to a week, with the full date and time in the tooltip and for screen
   readers; older, the date itself. The relative text refreshes once a minute
   (one shared clock, paused while the tab is hidden).
-  relative={false}: the date, for expiry or "created on". format: Intl
-  options for that date (e.g. { hour: undefined, minute: undefined } for the
-  day only). empty: a word for no date ("Never"); without it a dash.
+  relative={false}: the date and time, for expiry or "created on"; kind
+  'date' shows the day alone, 'time' the time alone; seconds adds them
+  (logs, live views). timeZone: show it in
+  that zone, named after it unless label={false}. empty: a word for no
+  date ("Never"); without it a dash.
   wrapAtComma: where the page lets the time wrap, it breaks after a comma
   ("Nov 28, 2026, 14:03") and nowhere else, so a relative time ("23 hours
   ago") stays on one line in a column as narrow as its content.
 -->
 <script lang="ts">
-	import { formatDate, formatRelative, parseDate } from '#lib/i18n/format.ts';
+	import { formatDate, formatDateTime, formatRelative, formatTime, parseDate } from '#lib/i18n/format.ts';
 	import { minuteNow } from './clock.svelte.ts';
 	import Empty from './Empty.svelte';
 
 	interface Props {
 		value: unknown;
 		relative?: boolean;
-		format?: Intl.DateTimeFormatOptions;
+		kind?: 'date' | 'dateTime' | 'time';
+		seconds?: boolean;
+		timeZone?: string;
+		label?: boolean;
 		empty?: string;
 		wrapAtComma?: boolean;
 	}
 
-	let { value, relative = true, format, empty, wrapAtComma = false }: Props = $props();
+	let {
+		value,
+		relative = true,
+		kind = 'dateTime',
+		seconds = false,
+		timeZone,
+		label,
+		empty,
+		wrapAtComma = false
+	}: Props = $props();
 
 	const date = $derived(parseDate(value));
-	const full = $derived(date ? formatDate(date) : '');
+	const zone = $derived({ timeZone, label, seconds });
+	const full = $derived(date ? formatDateTime(date, zone) : '');
 	const shown = $derived(
-		!date ? '' : relative ? formatRelative(date, '', minuteNow()) : formatDate(date, format ?? {})
+		!date
+			? ''
+			: relative
+				? formatRelative(date, { empty: '', now: minuteNow() })
+				: kind === 'date'
+					? formatDate(date, zone)
+					: kind === 'time'
+						? formatTime(date, zone)
+						: full
 	);
 	/** Spaces that don't break, but after a comma */
 	const text = $derived(wrapAtComma ? shown.replace(/\s/g, '\u00a0').replace(/,\u00a0/g, ', ') : shown);

@@ -354,7 +354,7 @@
 {#snippet createdCell(x: Ticket)}{#if createdIsOld(x.created_at)}<Time
 			value={x.created_at}
 			relative={false}
-			format={{ hour: undefined, minute: undefined }}
+			kind="date"
 		/>{:else}<Time value={x.created_at} />{/if}{/snippet}
 
 {#snippet actionsCell(x: Ticket)}<MenuButton
@@ -476,7 +476,7 @@
 									sub={t('tickets.overdue_row', {
 										id: x.id,
 										priority: t(`tickets.priority_${safeKey(x.priority)}`),
-										time: formatRelative(x.sla_due_at, '')
+										time: formatRelative(x.sla_due_at, { empty: '' })
 									})}
 									chevron
 									onclick={() => openTicket(x.id)}

@@ -59,7 +59,7 @@ vi.mock('#lib/api/settings-system.ts', async (orig) => ({
 
 import * as api from '../../../src/lib/api/settings-system.ts';
 import BackupTab from '../../../src/lib/settings/tabs/BackupTab.svelte';
-import { formatDate } from '../../../src/lib/i18n/format.ts';
+import { formatDateTime } from '../../../src/lib/i18n/format.ts';
 import { session } from '../../../src/lib/state/session.svelte.ts';
 
 const requests: string[] = [];
@@ -283,18 +283,11 @@ describe('Backups page', () => {
 		} as Awaited<ReturnType<typeof api.getBackupSchedule>>);
 		render(BackupTab);
 		await ready();
-		const when = formatDate(at, {
-			weekday: 'short',
-			day: 'numeric',
-			month: 'short',
-			hour: '2-digit',
-			minute: '2-digit',
-			timeZone: 'Pacific/Auckland'
-		});
-		expect(when).toMatch(/\b02:00\b/);
+		const when = formatDateTime(at, { timeZone: 'Pacific/Auckland' });
+		expect(when).toBe('Mar 15, 2099, 2:00 AM Pacific/Auckland');
 		await vi.waitFor(() =>
 			expect(document.body.textContent?.match(/The next backup runs on this schedule: [^.]*\./)?.[0]).toBe(
-				`The next backup runs on this schedule: ${when} Pacific/Auckland.`
+				`The next backup runs on this schedule: ${when}.`
 			)
 		);
 		session.serverTimeZone = 'UTC';

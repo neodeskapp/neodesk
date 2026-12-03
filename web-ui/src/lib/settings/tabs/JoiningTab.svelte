@@ -33,7 +33,7 @@
 		type ServerKeyCheck,
 		type SettingSources
 	} from '#lib/api/settings.ts';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { formatDateTime } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can } from '#lib/state/session.svelte.ts';
@@ -340,7 +340,7 @@
 											'settings.server_key.off_count',
 											'Devices that connected without it since {since}: {count}.',
 											{
-												since: formatDate(keyCheck.counting_since),
+												since: formatDateTime(keyCheck.counting_since),
 												count: keyCheck.devices_without_key
 											}
 										)}{/if}</span

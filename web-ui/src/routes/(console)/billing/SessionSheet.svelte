@@ -13,9 +13,9 @@
 		type BillingSession,
 		type WorkReport
 	} from '#lib/api/billing.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
+	import { formatMoney, formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
-	import { formatMinutes, formatMoney, STATUS_TONE } from '#lib/serverarea/billing.ts';
+	import { formatMinutes, STATUS_TONE } from '#lib/serverarea/billing.ts';
 	import BooleanStatus from '#lib/ui/BooleanStatus.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Disclosure from '#lib/ui/Disclosure.svelte';

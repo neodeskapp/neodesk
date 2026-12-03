@@ -9,14 +9,11 @@
 	import { untrack } from 'svelte';
 	import { getBillingRules, savePackage, type BillingPackage, type BillingRules } from '#lib/api/billing.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { currencyOptions, moneyExample, moneyInput, parseMoney } from '#lib/i18n/format.ts';
 	import {
 		amountFromMinutes,
-		currencyOptions,
 		DEFAULT_CURRENCY,
 		minutesFromAmount,
-		moneyExample,
-		moneyInput,
-		parseMoney,
 		DEFAULT_ROUNDING_MINUTES,
 		ROUNDING_STEPS,
 		roundingChoice,

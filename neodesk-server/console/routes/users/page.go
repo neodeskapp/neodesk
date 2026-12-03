@@ -17,7 +17,8 @@ import (
 )
 
 // The user's page (/users/{id}): one account with everything the list
-// knows of it, its profile (display name, language, time zone), what its
+// knows of it, its profile (display name, language, time zone, Formats
+// and Clock), what its
 // role allows, and its activity in the audit log. Anyone with user.view
 // sees every account, as the list shows them all; an id without an
 // account answers 404, and an id that is no positive number 400, as the
@@ -33,8 +34,13 @@ type pageAccount struct {
 	// PreferredLanguage is the language the console and mails use for the
 	// account, "" for the console's default.
 	PreferredLanguage string `json:"preferred_language"`
-	// TimeZone is an IANA name, "" for none (UTC in mails).
+	// TimeZone is an IANA name, "" for none (the server's time zone in
+	// mails, the browser's in the console).
 	TimeZone string `json:"time_zone"`
+	// Formats is "auto" or a Formats locale ("en-GB"); Clock is "auto",
+	// "12h" or "24h".
+	Formats string `json:"formats"`
+	Clock   string `json:"clock"`
 	// Invite is the invite not used yet, nil for none.
 	Invite *pageInvite `json:"invite"`
 	// Permissions are the role's permissions in effect, overrides
@@ -184,7 +190,8 @@ func (h *handlers) pageAccountOf(r *http.Request, user *account) (*pageAccount, 
 		return nil, err
 	}
 	out.withPicture.DisplayName = people.Name(out.FirstName, out.LastName, user.username())
-	out.TimeZone = people.TimeZone(ctx, h.d.Store, id)
+	prefs := people.PrefsOf(ctx, h.d.Store, id)
+	out.TimeZone, out.Formats, out.Clock = prefs.TimeZone, prefs.Formats, prefs.Clock
 	invites, err := h.links.Invites(ctx)
 	if err != nil {
 		return nil, err
@@ -209,9 +216,10 @@ func (h *handlers) pageAccountOf(r *http.Request, user *account) (*pageAccount, 
 // ---- The profile of another account ----
 
 // saveProfile answers PUT /api/users/{id}/profile with the body
-// {"first_name", "last_name", "time_zone"}: each member given is set,
-// the others stay. Names are cut to 200 characters, a time zone must be
-// an IANA name the server knows or "" for none. The caller must be
+// {"first_name", "last_name", "time_zone", "formats", "clock"}: each
+// member given is set, the others stay. Names are cut to 200 characters,
+// a time zone must be an IANA name the server knows or "" for none,
+// formats "auto" or a Formats locale, clock "auto", "12h" or "24h". The caller must be
 // allowed to change the account (its own, or one whose role the caller
 // could give). For an LDAP or single sign-on account the directory or
 // the identity provider writes the name again at its next sign-in; the
@@ -265,8 +273,27 @@ func (h *handlers) saveProfile(w http.ResponseWriter, r *http.Request) {
 		}
 		zone, zoneGiven = checked, true
 	}
-	if len(names) == 0 && !zoneGiven {
-		fail(w, r, http.StatusBadRequest, "Give first_name, last_name or time_zone")
+	choices := map[string]string{}
+	for _, c := range []struct {
+		field, key string
+		check      func(string) (string, error)
+	}{
+		{"formats", "users.formats_invalid", people.CheckFormats},
+		{"clock", "users.clock_invalid", people.CheckClock},
+	} {
+		v := member(body, c.field)
+		if v.IsUndefined() {
+			continue
+		}
+		checked, err := c.check(v.Str())
+		if !v.IsString() || err != nil {
+			failKey(w, r, http.StatusBadRequest, c.key)
+			return
+		}
+		choices[c.field] = checked
+	}
+	if len(names) == 0 && !zoneGiven && len(choices) == 0 {
+		fail(w, r, http.StatusBadRequest, "Give first_name, last_name, time_zone, formats or clock")
 		return
 	}
 	ctx := r.Context()
@@ -276,7 +303,8 @@ func (h *handlers) saveProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	before := people.Name(first, last, user.username())
-	beforeZone := people.TimeZone(ctx, h.d.Store, user.ID.V)
+	beforePrefs := people.PrefsOf(ctx, h.d.Store, user.ID.V)
+	beforeZone := beforePrefs.TimeZone
 	var changes []string
 	if len(names) > 0 {
 		if v, ok := names["first_name"]; ok {
@@ -300,6 +328,24 @@ func (h *handlers) saveProfile(w http.ResponseWriter, r *http.Request) {
 		}
 		if zone != beforeZone {
 			changes = append(changes, "time zone from "+orNone(beforeZone)+" to "+orNone(zone))
+		}
+	}
+	if v, ok := choices["formats"]; ok {
+		if err := people.SetFormats(ctx, h.d.Store, user.ID.V, v); err != nil {
+			h.serverError(w, r, "Save profile error:", err)
+			return
+		}
+		if v != beforePrefs.Formats {
+			changes = append(changes, "formats from "+beforePrefs.Formats+" to "+v)
+		}
+	}
+	if v, ok := choices["clock"]; ok {
+		if err := people.SetClock(ctx, h.d.Store, user.ID.V, v); err != nil {
+			h.serverError(w, r, "Save profile error:", err)
+			return
+		}
+		if v != beforePrefs.Clock {
+			changes = append(changes, "clock from "+beforePrefs.Clock+" to "+v)
 		}
 	}
 	if len(changes) > 0 {

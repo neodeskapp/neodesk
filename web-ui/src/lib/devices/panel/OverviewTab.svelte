@@ -7,7 +7,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Folder } from '#lib/api/devices.ts';
-	import { formatBytes, formatDate } from '#lib/i18n/format.ts';
+	import { formatBytes, formatDateTime } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { placementKey, viaNodeLabel } from '#lib/serverarea/sites.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
@@ -194,7 +194,7 @@
 {/snippet}
 {#snippet firstSeenValue()}<Time value={device.created_at} relative={false} />{/snippet}
 {#snippet lastSeenValue()}
-	{#if device.last_online && formatDate(device.last_online, {}, '')}
+	{#if device.last_online && formatDateTime(device.last_online, { empty: '' })}
 		<Time value={device.last_online} relative={false} />
 		<span class="dp-muted">(<Time value={device.last_online} />)</span>
 	{:else}
@@ -220,7 +220,7 @@
 
 {#if device.banned}
 	<Notice tone="danger" title={t('device_detail.device_banned')} role="note">
-		<p>{t(ban.key, { date: ban.at ? formatDate(ban.at) : '', user: ban.user })}</p>
+		<p>{t(ban.key, { date: ban.at ? formatDateTime(ban.at) : '', user: ban.user })}</p>
 		<p>
 			{device.ban_reason
 				? t('device_detail.ban_reason_line', { reason: device.ban_reason })
@@ -239,7 +239,7 @@
 				{
 					hostname: req.hostname || device.id,
 					ip: req.ip ?? '',
-					date: req.requested_at ? formatDate(req.requested_at) : '',
+					date: req.requested_at ? formatDateTime(req.requested_at) : '',
 					fingerprint: req.fingerprint ?? ''
 				}
 			)}

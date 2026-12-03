@@ -27916,7 +27916,7 @@
      {
       "name": "period",
       "in": "query",
-      "description": "The billing month, YYYY-MM; the current month in the billing time zone when missing",
+      "description": "The billing month, YYYY-MM; the current month in the server's time zone when missing",
       "schema": {
        "type": "string",
        "pattern": "^[0-9]{4}-[0-9]{2}$"
@@ -66925,6 +66925,19 @@
             "time_zone": {
              "type": "string",
              "description": "\"\" for none"
+            },
+            "formats": {
+             "type": "string",
+             "description": "\"auto\", or a Formats locale with a region (BCP 47, such as en-GB or de-CH; the list is GET /api/console/bootstrap formats_locales): date order, month names, digits and separators"
+            },
+            "clock": {
+             "type": "string",
+             "enum": [
+              "auto",
+              "12h",
+              "24h"
+             ],
+             "description": "\"auto\" (the Formats locale's own), 12-hour or 24-hour"
             }
            }
           }
@@ -69171,8 +69184,8 @@
   "/api/users/{id}/profile": {
    "put": {
     "operationId": "usersSetProfile",
-    "summary": "Set an account's first and last name, which make its display name, and its time zone",
-    "description": "Give only what changes, at least one of the three. Names are cut to 200 characters. Only an account whose role you could give, or your own. For an LDAP or single sign-on account the directory or the identity provider sets the name again at its next sign-in.",
+    "summary": "Set an account's first and last name, which make its display name, its time zone, Formats and Clock",
+    "description": "Give only what changes, at least one of the five. Names are cut to 200 characters. Only an account whose role you could give, or your own. For an LDAP or single sign-on account the directory or the identity provider sets the name again at its next sign-in.",
     "tags": [
      "users"
     ],
@@ -69204,7 +69217,20 @@
          },
          "time_zone": {
           "type": "string",
-          "description": "An IANA time zone such as Europe/Berlin, \"\" for none; mails to the person give times in it"
+          "description": "An IANA time zone such as Europe/Berlin, \"\" for none; the console and mails give the person times in it"
+         },
+         "formats": {
+          "type": "string",
+          "description": "\"auto\", or a Formats locale with a region (BCP 47, such as en-GB or de-CH; the list is GET /api/console/bootstrap formats_locales): date order, month names, digits and separators"
+         },
+         "clock": {
+          "type": "string",
+          "enum": [
+           "auto",
+           "12h",
+           "24h"
+          ],
+          "description": "\"auto\" (the Formats locale's own), 12-hour or 24-hour"
          }
         }
        }
@@ -74327,7 +74353,7 @@
      {
       "name": "period",
       "in": "query",
-      "description": "The billing month, YYYY-MM; the current month in the billing time zone when missing",
+      "description": "The billing month, YYYY-MM; the current month in the server's time zone when missing",
       "schema": {
        "type": "string",
        "pattern": "^[0-9]{4}-[0-9]{2}$"
@@ -105706,7 +105732,7 @@
      },
      "timezone": {
       "type": "string",
-      "description": "The billing time zone the months follow"
+      "description": "The server's time zone (SERVER_TIMEZONE), which the months follow"
      },
      "companies": {
       "type": "array",
@@ -107488,6 +107514,19 @@
        "time_zone": {
         "type": "string",
         "description": "\"\" for none"
+       },
+       "formats": {
+        "type": "string",
+        "description": "\"auto\", or a Formats locale with a region (BCP 47, such as en-GB or de-CH; the list is GET /api/console/bootstrap formats_locales): date order, month names, digits and separators"
+       },
+       "clock": {
+        "type": "string",
+        "enum": [
+         "auto",
+         "12h",
+         "24h"
+        ],
+        "description": "\"auto\" (the Formats locale's own), 12-hour or 24-hour"
        },
        "invite": {
         "oneOf": [

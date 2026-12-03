@@ -6,9 +6,7 @@
  */
 
 import type { BillingPackage, BillingSession, Contract, ContractBody } from '#lib/api/billing.ts';
-import { formatDuration, formatNumber, parseDate } from '#lib/i18n/format.ts';
-import { i18n } from '#lib/i18n/i18n.svelte.ts';
-import { CURRENCY_CODES, MINOR_DIGITS } from './currencies.ts';
+import { formatDuration, formatNumber, moneyInput, parseDate, parseMoney } from '#lib/i18n/format.ts';
 
 /* ── URL ── */
 
@@ -28,125 +26,15 @@ export function opensSettings(params: { get(name: string): string | null }): boo
 
 /* ── Values ── */
 
-/** Billing counts whole minutes, shown as a duration ("4h 20m"; "0m" for none) */
+/** Billing counts whole minutes, shown as a duration in hours and minutes ("26 hr 20 min"; "0 min" for none) */
 export function formatMinutes(m: unknown): string {
 	const n = Math.max(0, Math.round(Number(m) || 0));
-	if (!n) return formatNumber(0, { style: 'unit', unit: 'minute', unitDisplay: 'narrow' });
+	if (!n) return formatNumber(0, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
 	return formatDuration(n * 60, { largest: 'hour' });
 }
 
 /** The server's currency until the billing settings name another (money.DefaultCurrency) */
 export const DEFAULT_CURRENCY = 'EUR';
-
-/** The minor digits of an ISO 4217 code (JPY 0, EUR 2, BHD 3); 2 for a code the table lacks */
-export function minorDigits(currency: string): number {
-	return MINOR_DIGITS[currency] ?? 2;
-}
-
-/**
- * An amount in minor units of currency (cents of EUR, yen of JPY) in the
- * reader's format: "€1,234.50" (en-GB), "1.234,50 €" (de), "¥1,235" for
- * JPY. The digits shown are the ones Intl gives the currency.
- */
-export function formatMoney(amountMinor: number | null | undefined, currency: string): string {
-	const amount = (Number(amountMinor) || 0) / 10 ** minorDigits(currency);
-	try {
-		return formatNumber(amount, { style: 'currency', currency });
-	} catch {
-		const digits = minorDigits(currency);
-		return `${formatNumber(amount, { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${currency}`;
-	}
-}
-
-/** The decimal and grouping signs of the console's number format */
-function separators(): { decimal: string; group: string } {
-	const parts = new Intl.NumberFormat(i18n.locale).formatToParts(12345.6);
-	return {
-		decimal: parts.find((p) => p.type === 'decimal')?.value ?? '.',
-		group: parts.find((p) => p.type === 'group')?.value ?? ','
-	};
-}
-
-/** text with the characters a regular expression gives a meaning escaped */
-const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/**
- * An amount a person typed in their own format ("1.234,50" in de, "1,234.50"
- * in en) as minor units of currency, without floats: null when it is not
- * an amount of 0 or more, or has more decimals than the currency ("12.5"
- * for JPY). The other common decimal sign counts too when it can't be
- * grouping ("12.50" in de is 12,50; "1.250" stays 1250). Empty text is null.
- */
-export function parseMoney(text: string, currency: string): number | null {
-	const { decimal, group } = separators();
-	const s = String(text ?? '').replace(/[\s\u00a0\u202f]/g, '');
-	if (!s) return null;
-	let whole = s;
-	let frac = '';
-	const other = decimal === ',' ? '.' : ',';
-	const at = s.lastIndexOf(decimal);
-	if (at >= 0) {
-		[whole, frac] = [s.slice(0, at), s.slice(at + 1)];
-	} else if (
-		s.indexOf(other) >= 0 &&
-		s.indexOf(other) === s.lastIndexOf(other) &&
-		!/^\d{3}$/.test(s.slice(s.indexOf(other) + 1))
-	) {
-		[whole, frac] = [s.slice(0, s.indexOf(other)), s.slice(s.indexOf(other) + 1)];
-	}
-	if ((at >= 0 || frac) && !/^\d+$/.test(frac)) return null;
-	const grouped = group.trim() ? new RegExp(`^\\d{1,3}(?:${escapeRe(group)}\\d{3})+$`) : null;
-	if (!/^\d+$/.test(whole) && !grouped?.test(whole)) return null;
-	const digits = minorDigits(currency);
-	if (frac.length > digits) return null;
-	const minor = Number(whole.replace(/\D/g, '') + frac.padEnd(digits, '0'));
-	return Number.isSafeInteger(minor) ? minor : null;
-}
-
-/** Minor units as the text of a money input in the console's format, without grouping: "12,50" (de) */
-export function moneyInput(amountMinor: number | null | undefined, currency: string): string {
-	if (amountMinor === null || amountMinor === undefined || !Number.isFinite(Number(amountMinor))) return '';
-	const digits = minorDigits(currency);
-	return formatNumber(Number(amountMinor) / 10 ** digits, {
-		useGrouping: false,
-		minimumFractionDigits: digits,
-		maximumFractionDigits: digits
-	});
-}
-
-/** An example amount for the hint of a money input: "12.50", "1200" */
-export function moneyExample(currency: string): string {
-	return moneyInput(minorDigits(currency) === 0 ? 1200 : 1250 * 10 ** (minorDigits(currency) - 2), currency);
-}
-
-/** The currencies to offer: ISO 4217 codes with their names in the console language */
-export function currencyOptions(): { value: string; label: string }[] {
-	let names: Intl.DisplayNames | null = null;
-	try {
-		names = new Intl.DisplayNames(i18n.locale, { type: 'currency' });
-	} catch {
-		names = null;
-	}
-	return CURRENCY_CODES.map((code) => {
-		const name = names?.of(code);
-		return { value: code, label: name && name !== code ? `${code} (${name})` : code };
-	});
-}
-
-/** "2026-11" as the month's name in the console language: "November 2026" */
-export function formatMonth(ym: string, locale?: string): string {
-	const m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
-	if (!m) return String(ym || '');
-	try {
-		return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 15)).toLocaleDateString(locale, {
-			month: 'long',
-			year: 'numeric',
-			timeZone: 'UTC'
-		});
-	} catch {
-		return String(ym);
-	}
-}
 
 export function thisMonth(now = new Date()): string {
 	return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -252,17 +140,6 @@ export interface AssignValues {
 export function datesInOrder(from: string, until: string): boolean {
 	return !(from && until && until < from);
 }
-
-/**
- * How the list shows an assignment's validity dates: the day alone, in UTC,
- * as the sheet sends them (start T00:00:00Z, end T23:59:59Z); in the
- * browser's zone the end of 30 Nov reads 1 Dec east of UTC.
- */
-export const VALIDITY_DAY: Intl.DateTimeFormatOptions = {
-	hour: undefined,
-	minute: undefined,
-	timeZone: 'UTC'
-};
 
 /**
  * Whether a rate field holds an amount the currency can take: empty

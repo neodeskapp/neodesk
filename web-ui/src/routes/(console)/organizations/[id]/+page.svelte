@@ -263,11 +263,7 @@
 </script>
 
 {#snippet slugValue()}<ValueCopy value={org?.slug} copy={false} />{/snippet}
-{#snippet createdValue()}<Time
-		value={org?.created_at}
-		relative={false}
-		format={{ hour: undefined, minute: undefined }}
-	/>{/snippet}
+{#snippet createdValue()}<Time value={org?.created_at} relative={false} kind="date" />{/snippet}
 {#snippet idValue()}<ValueCopy value={orgId} label={t('organizations.org_id')} />{/snippet}
 
 <div class="page page-wide org-detail-page">

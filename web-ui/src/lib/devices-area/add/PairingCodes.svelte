@@ -46,7 +46,6 @@
 	let pairOpen = $state(untrack(() => pair) && allowed);
 	let activationOpen = $state(false);
 	/** Clock time only: a code lives for minutes, so the date adds nothing */
-	const CLOCK: Intl.DateTimeFormatOptions = { year: undefined, month: undefined, day: undefined };
 
 	/* ── Active codes ── */
 
@@ -182,7 +181,7 @@
 			label={t('tokens.status_expired')}
 		/>{:else}<Status tone="waiting" label={t('tokens.status_pending')} />{/if}{/snippet}
 {#snippet createdCell(c: PairingCode)}<Time value={c.created_at} />{/snippet}
-{#snippet expiresCell(c: PairingCode)}<Time value={c.expires_at} relative={false} format={CLOCK} />{/snippet}
+{#snippet expiresCell(c: PairingCode)}<Time value={c.expires_at} relative={false} kind="time" />{/snippet}
 {#snippet byCell(c: PairingCode)}<User user={c.created_by} />{/snippet}
 {#snippet actionsCell(c: PairingCode)}<Button
 		size="sm"

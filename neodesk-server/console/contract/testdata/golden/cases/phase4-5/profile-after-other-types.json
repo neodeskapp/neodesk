@@ -39,8 +39,10 @@
     "json": {
      "profile": {
       "avatar_url": "",
+      "clock": "auto",
       "email": "",
       "first_name": "42",
+      "formats": "auto",
       "id": 8,
       "last_name": "true",
       "phone": "",
@@ -86,8 +88,10 @@
     "json": {
      "profile": {
       "avatar_url": "",
+      "clock": "auto",
       "email": "",
       "first_name": "42",
+      "formats": "auto",
       "id": 5,
       "last_name": "true",
       "phone": "",
