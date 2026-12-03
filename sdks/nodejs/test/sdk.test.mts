@@ -92,13 +92,28 @@ test('widget factories produce CDAP-compatible manifests', () => {
   assert.equal(restart.toJSON().confirm, true);
 });
 
+test('options name their unit and the old names are refused', () => {
+  for (const [old, now] of [
+    ['heartbeatSec', 'heartbeatSeconds'],
+    ['reconnectSec', 'reconnectSeconds'],
+    ['maxReconnect', 'maxReconnectSeconds'],
+  ]) {
+    assert.throws(
+      () => new CDAPBridge({ server: 'ws://127.0.0.1:1/cdap', apiKey: 'k', deviceId: 'device-1', [old]: 5 } as never),
+      new RegExp(`${old} is now named ${now}`),
+    );
+  }
+  const bridge = new CDAPBridge({ server: 'ws://127.0.0.1:1/cdap', apiKey: 'k', deviceId: 'device-1', heartbeatSeconds: 20 });
+  assert.equal(bridge.heartbeatSeconds, 20);
+});
+
 /** A bridge whose messages go into sent instead of a socket */
 function offlineBridge(): { bridge: CDAPBridge; internals: BridgeInternals; sent: Sent[] } {
   const bridge = new CDAPBridge({
     server: 'ws://127.0.0.1:1/cdap',
     apiKey: 'test-only-key',
     deviceId: 'device-1',
-    heartbeatSec: 5,
+    heartbeatSeconds: 5,
   });
   const internals = bridge as unknown as BridgeInternals;
   const sent: Sent[] = [];

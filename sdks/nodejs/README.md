@@ -120,9 +120,9 @@ page while the condition holds, and clears it when it no longer does.
 | `deviceType` | `string` | `'custom'` | Device type |
 | `bridgeName` | `string` | `''` | Bridge identifier |
 | `bridgeVersion` | `string` | `'1.0.0'` | Bridge version |
-| `heartbeatSec` | `number` | `15` | Heartbeat interval (seconds) |
-| `reconnectSec` | `number` | `5` | Initial reconnect delay |
-| `maxReconnect` | `number` | `120` | Maximum reconnect delay |
+| `heartbeatSeconds` | `number` | `15` | Heartbeat interval |
+| `reconnectSeconds` | `number` | `5` | Initial reconnect delay |
+| `maxReconnectSeconds` | `number` | `120` | Maximum reconnect delay |
 
 ### Methods
 

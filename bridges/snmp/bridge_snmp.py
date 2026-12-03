@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from neodesk_cdap import CDAPBridge, gauge, text_widget
+from neodesk_cdap import CDAPBridge, renamed_key, gauge, text_widget
 
 logger = logging.getLogger("bridge_snmp")
 
@@ -81,7 +81,7 @@ class SNMPBridge:
             bridge_name=cdap.get("bridge_name", "snmp"),
             bridge_version="1.0.0",
             bridge_protocol="snmp-v" + str(self.scfg.get("version", "2c")),
-            heartbeat_sec=cdap.get("heartbeat_sec", 15),
+            heartbeat_seconds=cdap.get("heartbeat_seconds", 15),
         )
 
         self._build_widgets()
@@ -118,7 +118,7 @@ class SNMPBridge:
         version = self.scfg.get("version", "2c")
         target = await UdpTransportTarget.create(
             (self.scfg["host"], self.scfg.get("port", 161)),
-            timeout=self.scfg.get("timeout_sec", 5),
+            timeout=self.scfg.get("timeout_seconds", 5),
             retries=1,
         )
 
@@ -164,7 +164,7 @@ class SNMPBridge:
     # ── Poll loop ─────────────────────────────────────────────────
 
     async def _poll_loop(self) -> None:
-        interval = self.scfg.get("poll_interval_sec", 10)
+        interval = self.scfg.get("poll_interval_seconds", 10)
         logger.info("SNMP polling %s:%s every %ds", self.scfg["host"], self.scfg.get("port", 161), interval)
 
         while True:
@@ -245,6 +245,11 @@ def main() -> None:
 
     with open(path, encoding="utf-8") as f:
         cfg = json.load(f)
+    # a key the formats standard renamed stops the bridge with its new name
+    renamed = renamed_key(cfg)
+    if renamed:
+        logger.error("%s: %s", path, renamed)
+        sys.exit(1)
 
     bridge = SNMPBridge(cfg)
     bridge.run()

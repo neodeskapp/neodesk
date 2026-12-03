@@ -22,7 +22,7 @@ from typing import Any
 import aiohttp
 from aiohttp import web
 
-from neodesk_cdap import CDAPBridge, gauge, text_widget, toggle
+from neodesk_cdap import CDAPBridge, renamed_key, gauge, text_widget, toggle
 
 logger = logging.getLogger("bridge_rest")
 
@@ -70,7 +70,7 @@ class RESTBridge:
             bridge_name=cdap.get("bridge_name", "rest"),
             bridge_version="1.0.0",
             bridge_protocol="http",
-            heartbeat_sec=cdap.get("heartbeat_sec", 15),
+            heartbeat_seconds=cdap.get("heartbeat_seconds", 15),
         )
 
         self._build_widgets()
@@ -151,14 +151,14 @@ class RESTBridge:
             return value
 
     async def _poll_loop(self) -> None:
-        default_interval = self.hcfg.get("poll_interval_sec", 10)
+        default_interval = self.hcfg.get("poll_interval_seconds", 10)
         self._session = aiohttp.ClientSession()
         logger.info("REST polling started (%d sources)", len(self.sources))
 
         # Group sources by their poll interval
         intervals: dict[int, list[dict]] = {}
         for src in self.sources:
-            iv = src.get("poll_interval_sec", default_interval)
+            iv = src.get("poll_interval_seconds", default_interval)
             intervals.setdefault(iv, []).append(src)
 
         async def _poll_group(sources: list[dict], interval: int) -> None:
@@ -270,6 +270,11 @@ def main() -> None:
 
     with open(path, encoding="utf-8") as f:
         cfg = json.load(f)
+    # a key the formats standard renamed stops the bridge with its new name
+    renamed = renamed_key(cfg)
+    if renamed:
+        logger.error("%s: %s", path, renamed)
+        sys.exit(1)
 
     bridge = RESTBridge(cfg)
     bridge.run()

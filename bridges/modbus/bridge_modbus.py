@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from neodesk_cdap import CDAPBridge, gauge, slider, text_widget, toggle
+from neodesk_cdap import CDAPBridge, renamed_key, gauge, slider, text_widget, toggle
 
 logger = logging.getLogger("bridge_modbus")
 
@@ -84,7 +84,7 @@ class ModbusBridge:
             bridge_name=cdap.get("bridge_name", "modbus"),
             bridge_version="1.0.0",
             bridge_protocol="modbus-" + self.mcfg.get("transport", "tcp"),
-            heartbeat_sec=cdap.get("heartbeat_sec", 15),
+            heartbeat_seconds=cdap.get("heartbeat_seconds", 15),
         )
 
         self._build_widgets()
@@ -128,7 +128,7 @@ class ModbusBridge:
             self.client = AsyncModbusTcpClient(
                 host=self.mcfg["host"],
                 port=self.mcfg.get("port", 502),
-                timeout=self.mcfg.get("timeout_sec", 5),
+                timeout=self.mcfg.get("timeout_seconds", 5),
             )
         else:
             from pymodbus.client import AsyncModbusSerialClient
@@ -138,7 +138,7 @@ class ModbusBridge:
                 baudrate=self.mcfg.get("serial_baudrate", 9600),
                 parity=self.mcfg.get("serial_parity", "N"),
                 stopbits=self.mcfg.get("serial_stopbits", 1),
-                timeout=self.mcfg.get("timeout_sec", 5),
+                timeout=self.mcfg.get("timeout_seconds", 5),
             )
         await self.client.connect()
 
@@ -195,7 +195,7 @@ class ModbusBridge:
     # ── Poll loop ─────────────────────────────────────────────────
 
     async def _poll_loop(self) -> None:
-        interval = self.mcfg.get("poll_interval_sec", 3)
+        interval = self.mcfg.get("poll_interval_seconds", 3)
         await self._connect_modbus()
         logger.info("Modbus connected to %s:%s", self.mcfg.get("host", "serial"), self.mcfg.get("port", ""))
 
@@ -259,6 +259,11 @@ def main() -> None:
 
     with open(path, encoding="utf-8") as f:
         cfg = json.load(f)
+    # a key the formats standard renamed stops the bridge with its new name
+    renamed = renamed_key(cfg)
+    if renamed:
+        logger.error("%s: %s", path, renamed)
+        sys.exit(1)
 
     bridge = ModbusBridge(cfg)
     bridge.run()

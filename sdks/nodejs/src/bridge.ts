@@ -32,12 +32,19 @@ export interface CDAPBridgeOptions {
   /** default 1.0.0 */
   bridgeVersion?: string;
   /** seconds between heartbeats (default 15) */
-  heartbeatSec?: number;
+  heartbeatSeconds?: number;
   /** first reconnect delay in seconds (default 5) */
-  reconnectSec?: number;
+  reconnectSeconds?: number;
   /** longest reconnect delay in seconds (default 120) */
-  maxReconnect?: number;
+  maxReconnectSeconds?: number;
 }
+
+/** Options the formats standard renamed: a duration names its unit */
+const RENAMED_OPTIONS: ReadonlyArray<[string, string]> = [
+  ['heartbeatSec', 'heartbeatSeconds'],
+  ['reconnectSec', 'reconnectSeconds'],
+  ['maxReconnect', 'maxReconnectSeconds'],
+];
 
 /** What a command handler receives: the command the gateway sent */
 export interface CommandPayload {
@@ -93,9 +100,9 @@ export class CDAPBridge extends EventEmitter {
   deviceType: string;
   bridgeName: string;
   bridgeVersion: string;
-  heartbeatSec: number;
-  reconnectSec: number;
-  maxReconnect: number;
+  heartbeatSeconds: number;
+  reconnectSeconds: number;
+  maxReconnectSeconds: number;
 
   private _widgets = new Map<string, Widget>();
   private _alerts = new Map<string, AlertDefinition>();
@@ -121,10 +128,16 @@ export class CDAPBridge extends EventEmitter {
     this.deviceType = options.deviceType || 'custom';
     this.bridgeName = options.bridgeName || '';
     this.bridgeVersion = options.bridgeVersion || '1.0.0';
-    this.heartbeatSec = options.heartbeatSec || 15;
-    this.reconnectSec = options.reconnectSec || 5;
-    this.maxReconnect = options.maxReconnect || 120;
-    this._backoff = this.reconnectSec;
+    // an option the formats standard renamed is refused with its new name
+    for (const [old, now] of RENAMED_OPTIONS) {
+      if (old in options) {
+        throw new Error(`${old} is now named ${now}`);
+      }
+    }
+    this.heartbeatSeconds = options.heartbeatSeconds || 15;
+    this.reconnectSeconds = options.reconnectSeconds || 5;
+    this.maxReconnectSeconds = options.maxReconnectSeconds || 120;
+    this._backoff = this.reconnectSeconds;
     if (!DEVICE_ID_PATTERN.test(this.deviceId)) {
       throw new Error('deviceId is required: 1 to 64 letters, digits, - and _');
     }
@@ -195,7 +208,7 @@ export class CDAPBridge extends EventEmitter {
    */
   async run(): Promise<void> {
     this._running = true;
-    this._backoff = this.reconnectSec;
+    this._backoff = this.reconnectSeconds;
 
     while (this._running) {
       try {
@@ -212,7 +225,7 @@ export class CDAPBridge extends EventEmitter {
       const jitter = Math.floor(Math.random() * (this._backoff / 4));
       const delay = this._backoff + jitter;
       await this._sleep(delay * 1000);
-      this._backoff = Math.min(this._backoff * 2, this.maxReconnect);
+      this._backoff = Math.min(this._backoff * 2, this.maxReconnectSeconds);
     }
   }
 
@@ -240,7 +253,7 @@ export class CDAPBridge extends EventEmitter {
 
       ws.on('open', () => {
         this._ws = ws;
-        this._backoff = this.reconnectSec; // reset backoff on success
+        this._backoff = this.reconnectSeconds; // reset backoff on success
         this.emit('connected');
         this._authenticate();
       });
@@ -337,7 +350,7 @@ export class CDAPBridge extends EventEmitter {
       device: { name: this.deviceName, type: this.deviceType },
       capabilities: ['telemetry', 'commands', 'alerts', 'logs'],
       widgets,
-      heartbeat_interval_seconds: this.heartbeatSec,
+      heartbeat_interval_seconds: this.heartbeatSeconds,
     };
     if (this._alerts.size > 0) manifest.alerts = [...this._alerts.values()];
     if (this.bridgeName) {
@@ -347,12 +360,12 @@ export class CDAPBridge extends EventEmitter {
     this._send('register', { manifest });
   }
 
-  /** Sends a heartbeat with every known value now, then every heartbeatSec. */
+  /** Sends a heartbeat with every known value now, then every heartbeatSeconds. */
   private _startHeartbeat(): void {
     this._clearHeartbeat();
     const beat = () => this._send('heartbeat', { widget_values: Object.fromEntries(this._state) });
     beat();
-    this._heartbeatTimer = setInterval(beat, this.heartbeatSec * 1000);
+    this._heartbeatTimer = setInterval(beat, this.heartbeatSeconds * 1000);
   }
 
   private _clearHeartbeat(): void {

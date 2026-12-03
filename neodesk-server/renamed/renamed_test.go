@@ -31,12 +31,15 @@ var answerNames = []string{
 	"start_ms", "end_ms", "run_start_ms", "run_end_ms", "created_ms", "updated_ms", "until_ms",
 	"paused_until_ms", "started_ms", "ended_ms", "last_ms", "hold_ms", "failing_since_ms",
 	"last_success_ms", "last_failure_ms", "next_ms",
+	// the settings of the bridges and the SDKs
+	"heartbeat_sec", "poll_interval_sec", "reconnect_sec", "timeout_sec", "max_reconnect",
+	"heartbeatSec", "reconnectSec", "maxReconnect",
 }
 
 // jsonOnly are old names that code uses for other things too (a
 // translation key, a form's own field), so they are looked for only as
 // members of JSON: openapi.json, the goldens and ndcli's commands.
-var jsonOnly = map[string]bool{"expires_in": true}
+var jsonOnly = map[string]bool{"expires_in": true, "timeout_sec": true}
 
 // oldTexts are texts of the API that changed with the formats standard:
 // the old text and what it is now.
@@ -52,7 +55,13 @@ var stillUsed = map[string]string{
 	"neodesk-server/console/contract/testdata/golden/cases/activity-device duration_secs": "a device's activity report",
 	"neodesk-server/console/contract/testdata/golden/cases/inventory-device uptime_secs":  "a device's telemetry",
 	"web-ui/src/lib/devices/panel/MetricsTab.svelte duration_min":                         "a translation key",
-	"web-ui/src/lib/devices/panel-logic.ts uptime_secs":                                   "the device's hardware report as it sent it",
+	// the tables that refuse a setting under its old name
+	"sdks/python/neodesk_cdap/config.py heartbeat_sec":     "the refusal of the old key",
+	"sdks/python/neodesk_cdap/config.py poll_interval_sec": "the refusal of the old key",
+	"sdks/python/neodesk_cdap/config.py reconnect_sec":     "the refusal of the old key",
+	"sdks/python/neodesk_cdap/config.py timeout_sec":       "the refusal of the old key",
+	"sdks/python/tests/test_config.py poll_interval_sec":   "the test of that refusal",
+	"web-ui/src/lib/devices/panel-logic.ts uptime_secs":    "the device's hardware report as it sent it",
 }
 
 // skipped are folders of goldens that hold the console's texts, whose
@@ -159,6 +168,7 @@ func TestOldNamesAreGone(t *testing.T) {
 	walk("web-ui/tests", []string{".ts"}, codeMember)
 	walk("sdks", []string{".ts", ".py", ".mts", ".js"}, codeMember)
 	walk("bridges", []string{".ts", ".py", ".go", ".js"}, codeMember)
+	walk("bridges", []string{".json"}, jsonMember)
 
 	seen := map[string]int{}
 	for _, p := range problems {
