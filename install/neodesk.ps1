@@ -5609,6 +5609,20 @@ function Confirm-ReplaceLiveDatabase {
     return ($answer -ceq "REPLACE")
 }
 
+# On an install that runs on PostgreSQL ($Live), asks before a copy
+# replaces what another PostgreSQL address ($Database) holds. The addresses
+# differ, but $Database can be $Live under another name, so this takes the
+# typed word as well. True only when the user types REPLACE; anything else
+# copies into an empty database only.
+function Confirm-ReplaceOtherDatabase {
+    param([string]$Database, [string]$Live)
+    Print-Warning "If $(Format-Database $Database) holds data, the copy can replace all of it."
+    Print-Warning "This install runs on $(Format-Database $Live). If the address you gave is the same database under another name, replacing it loses the install's data."
+    if ($script:AUTO_MODE) { return $false }
+    $answer = Read-Host "Type REPLACE to replace what it holds (anything else copies into an empty database only)"
+    return ($answer -ceq "REPLACE")
+}
+
 # The migration tool's copy of a SQLite file before a move, and where it
 # is. It holds the database only, not the key files next to it.
 function Backup-MigrationSource {
@@ -5747,6 +5761,15 @@ function Do-MigrateDatabase {
                 }
                 $migrateArgs += "-overwrite"
                 Do-BackupSilent
+            } elseif ($onPostgres) {
+                # Another address can still name the install's own database
+                # (localhost for 127.0.0.1, a host name for its address), so
+                # on an install on PostgreSQL data is replaced only after
+                # the typed word, and the install is backed up first
+                if (Confirm-ReplaceOtherDatabase -Database $pgUri -Live $live) {
+                    $migrateArgs += "-overwrite"
+                    Do-BackupSilent
+                }
             } elseif (Confirm-Action "If the PostgreSQL database already holds data, replace all of it?") { $migrateArgs += "-overwrite" }
 
             Backup-MigrationSource -MigrateBin $migrateBin -Source $srcDb

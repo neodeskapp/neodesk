@@ -459,6 +459,17 @@ function Test-MigrationMenuKeepsTheLiveDatabase {
     if ($script:menuOut -notmatch [regex]::Escape($where)) { Fail "after the failed copy the menu does not say where the install runs: $($script:menuOut)" }
     if ($script:menuOut -match [regex]::Escape("stays on $old")) { Fail "after the failed copy the menu says the install stays on SQLite: $($script:menuOut)" }
 
+    # The same database under another host name: y replaces nothing there
+    # either, only the typed word does, after a full backup of the install
+    $before = $script:fullBackups
+    $runs = Invoke-TestMenu '2' @($old, 'postgres://neodesk@pg-alias.example/neodesk', 'y') 1
+    if ("$runs" -ne "-mode sqlite2pg -src $old -dst postgres://neodesk@pg-alias.example/neodesk") { Fail "y on an install on PostgreSQL let the copy replace another address: $runs" }
+    if ($script:fullBackups -ne $before) { Fail 'a copy that replaces nothing made a full backup' }
+    $runs = Invoke-TestMenu '2' @($old, 'postgres://neodesk@pg-alias.example/neodesk', 'REPLACE')
+    if ("$runs" -ne "-mode sqlite2pg -src $old -dst postgres://neodesk@pg-alias.example/neodesk -overwrite") { Fail "the copy after REPLACE for another address ran as: $runs" }
+    if ($script:fullBackups -ne $before + 1) { Fail 'data at another address was replaced without a backup of the install' }
+    $runs = Invoke-TestMenu '2' @($old, 'postgres://neodesk@pg.example/other', 'n') 1
+
     # The backup before the copy says where it is and what it leaves out
     if ($script:menuOut -notmatch [regex]::Escape("Backup of ${old}: ${old}_backup_20261204_100000.sqlite3")) { Fail "the backup step does not say where the backup is: $($script:menuOut)" }
     if ($script:menuOut -notmatch '\.device_vault_key, \.integrations_key and recordings\.key') { Fail "the backup step does not say it holds no keys: $($script:menuOut)" }

@@ -4984,6 +4984,20 @@ confirm_replace_live_database() {
     [ "$answer" = REPLACE ]
 }
 
+# confirm_replace_other_database DB LIVE: on an install that runs on
+# PostgreSQL (LIVE), asks before a copy replaces what another PostgreSQL
+# address (DB) holds. The addresses differ, but DB can be LIVE under
+# another name, so this takes the typed word as well. True only when the
+# user types REPLACE; anything else copies into an empty database only.
+confirm_replace_other_database() {
+    local answer=""
+    print_warning "If $(describe_database "$1") holds data, the copy can replace all of it."
+    print_warning "This install runs on $(describe_database "$2"). If the address you gave is the same database under another name, replacing it loses the install's data."
+    [ "$AUTO_MODE" != true ] || return 1
+    read -rp "Type REPLACE to replace what it holds (anything else copies into an empty database only): " answer || return 1
+    [ "$answer" = REPLACE ]
+}
+
 # backup_migration_source BIN SRC: the migration tool's copy of a SQLite
 # file before a move, and where it is. It holds the database only, not
 # the key files next to it.
@@ -8437,6 +8451,15 @@ do_migrate_database() {
                 fi
                 pg_overwrite="-overwrite"
                 do_backup_silent
+            elif [ "$on_postgres" = true ]; then
+                # Another address can still name the install's own database
+                # (localhost for 127.0.0.1, a host name for its address), so
+                # on an install on PostgreSQL data is replaced only after
+                # the typed word, and the install is backed up first
+                if confirm_replace_other_database "$pg_uri" "$live"; then
+                    pg_overwrite="-overwrite"
+                    do_backup_silent
+                fi
             elif confirm "If the PostgreSQL database already holds data, replace all of it?"; then
                 pg_overwrite="-overwrite"
             fi

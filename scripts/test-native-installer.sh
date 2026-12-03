@@ -556,6 +556,18 @@ FAKE_SERVER
     [[ "$out" == *"$where"* ]] || fail "after the failed copy the menu does not say where the install runs: $out"
     [[ "$out" != *"stays on $old"* ]] || fail "after the failed copy the menu says the install stays on SQLite: $out"
 
+    # The same database under another host name: y replaces nothing there
+    # either, only the typed word does, after a full backup of the install
+    run_menu 2 "$old"$'\npostgres://neodesk@pg-alias.example/neodesk\n\ny' 1
+    [ "$(migrations)" = "-mode sqlite2pg -src $old -dst postgres://neodesk@pg-alias.example/neodesk" ] \
+        || fail "y on an install on PostgreSQL let the copy replace another address: $(migrations)"
+    ! grep -qx 'full backup' "$calls" || fail "a copy that replaces nothing made a full backup"
+    run_menu 2 "$old"$'\npostgres://neodesk@pg-alias.example/neodesk\n\nREPLACE'
+    [ "$(migrations)" = "-mode sqlite2pg -src $old -dst postgres://neodesk@pg-alias.example/neodesk -overwrite" ] \
+        || fail "the copy after REPLACE for another address ran as: $(migrations)"
+    grep -qx 'full backup' "$calls" || fail "data at another address was replaced without a backup of the install"
+    run_menu 2 "$old"$'\npostgres://neodesk@pg.example/other\n\nn' 1
+
     # The backup before the copy says where it is and what it leaves out
     [[ "$out" == *"Backup of $old: ${old}_backup_20261204_100000.sqlite3"* ]] \
         || fail "the backup step does not say where the backup is: $out"
