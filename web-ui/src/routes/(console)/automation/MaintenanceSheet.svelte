@@ -12,6 +12,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { createWindow, updateWindow, type MaintenanceWindow } from '#lib/api/maintenance.ts';
+	import { timeZones } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		DAYS,
@@ -55,17 +56,7 @@
 	const fleetTask = untrack(() => win?.source === 'fleet_task');
 
 	/** Time zones the browser knows, offered while typing */
-	const zones: string[] = (() => {
-		try {
-			return (
-				(Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.(
-					'timeZone'
-				) ?? []
-			);
-		} catch {
-			return [];
-		}
-	})();
+	const zones: string[] = timeZones().map((z) => z.value);
 
 	const message = (field: string, reason: string) => t(`maintenance.err_${field}_${reason}`);
 

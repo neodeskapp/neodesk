@@ -5,15 +5,18 @@
  * The server takes the end as ends_at (routes/automation/snooze.go).
  */
 
+import { dayKey, dayStart, shiftDay, wallClockInstant } from '#lib/i18n/format.ts';
+
 export type SnoozeChoice = '1h' | '4h' | 'tomorrow' | 'custom';
 
 /** The choices in the order the menus list them */
 export const SNOOZE_CHOICES: readonly SnoozeChoice[] = ['1h', '4h', 'tomorrow', 'custom'];
 
 /**
- * The end a choice means, from now in the browser's zone: one hour, four
- * hours, or 08:00 tomorrow. custom takes the date picked (a datetime-local
- * value); null when it is empty, not a date or not in the future.
+ * The end a choice means, from now in the reader's zone (account, else
+ * browser): one hour, four hours, or 08:00 tomorrow. custom takes the date
+ * picked (a datetime-local value); null when it is empty, not a date or not
+ * in the future.
  */
 export function snoozeUntil(choice: SnoozeChoice, now: Date, custom = ''): number | null {
 	switch (choice) {
@@ -22,13 +25,13 @@ export function snoozeUntil(choice: SnoozeChoice, now: Date, custom = ''): numbe
 		case '4h':
 			return now.getTime() + 4 * 3600_000;
 		case 'tomorrow': {
-			const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 8, 0, 0, 0);
-			return at.getTime();
+			const at = dayStart(shiftDay(dayKey(now), 1), { hour: 8 });
+			return at ? at.getTime() : null;
 		}
 		case 'custom': {
 			if (!custom) return null;
-			const at = new Date(custom).getTime();
-			return Number.isFinite(at) && at > now.getTime() ? at : null;
+			const at = wallClockInstant(custom);
+			return at !== null && at > now.getTime() ? at : null;
 		}
 	}
 }

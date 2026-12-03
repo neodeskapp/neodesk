@@ -348,6 +348,28 @@ export function dayKey(value: unknown, o: ZoneOptions = {}): string {
 }
 
 /**
+ * An instant in a file name, to the second, on the server's clock
+ * (SERVER_TIMEZONE), as export file names take their date:
+ * "2026-12-02-12-04-05". '' for no time.
+ */
+export function fileStamp(value: unknown = new Date()): string {
+	const date = parseDate(value);
+	if (!date) return '';
+	const parts = dateFormat('en-US', {
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit',
+		hour: '2-digit',
+		minute: '2-digit',
+		second: '2-digit',
+		hourCycle: 'h23',
+		timeZone: zoneOf({ zone: 'server' }).zone
+	}).formatToParts(date);
+	const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
+	return [part('year'), part('month'), part('day'), part('hour'), part('minute'), part('second')].join('-');
+}
+
+/**
  * The label of a day on a chart that counts per day: "2 Dec" (en-GB),
  * "Dec 2" (en-US); long: "Wednesday 2 December" for its tooltip. A
  * calendar day "YYYY-MM-DD" is shown as it is; an instant in the reader's

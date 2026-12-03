@@ -6,6 +6,9 @@
 
 import type { Progress, Result } from '#lib/api/serverAttestation.ts';
 
+/** The load in percent at which the test stops adding connections (attestation.Threshold) */
+export const THRESHOLD_PERCENT = 80;
+
 /** How far the run is, in percent, from its phase (as the old page estimated it) */
 export function progressPercent(p: Pick<Progress, 'phase' | 'connections'> | null | undefined): number {
 	if (!p) return 10;

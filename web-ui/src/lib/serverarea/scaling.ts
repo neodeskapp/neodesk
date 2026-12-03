@@ -4,7 +4,7 @@
  * Tests: tests/unit/server/scaling.test.ts.
  */
 
-import { formatBitRate, formatNumber } from '#lib/i18n/format.ts';
+import { formatBitRate, formatList, formatNumber, formatPercent } from '#lib/i18n/format.ts';
 import type { Capacity, Relay, Rule } from '#lib/api/scaling.ts';
 
 /** ?tab= names the section to scroll to (old links used tabs) */
@@ -115,6 +115,9 @@ export function capacityTiers(relays: readonly Relay[], cap: Capacity | null): T
 	];
 }
 
+/** Use in percent above which the page advises more relay capacity */
+export const HIGH_PERCENT = 80;
+
 /** Advice as keys and their values, in the old order */
 export function recommendations(
 	relays: readonly Relay[],
@@ -124,10 +127,13 @@ export function recommendations(
 	const lim = limits(cap);
 	const out: { key: string; params?: Record<string, string> }[] = [];
 	if (!relays.length) out.push({ key: 'scaling.rec_no_relays' });
-	if (tot.devices / lim.devices > 0.8) out.push({ key: 'scaling.rec_devices_high' });
-	if (tot.sessions / lim.sessions > 0.8) out.push({ key: 'scaling.rec_sessions_high' });
-	const hot = relays.filter((r) => (r.cpu_percent || 0) > 80).map((r) => r.name || r.id);
-	if (hot.length) out.push({ key: 'scaling.rec_cpu_high_named', params: { names: hot.join(', ') } });
+	const pct = formatPercent(HIGH_PERCENT);
+	if ((tot.devices / lim.devices) * 100 > HIGH_PERCENT)
+		out.push({ key: 'scaling.rec_devices_high', params: { pct } });
+	if ((tot.sessions / lim.sessions) * 100 > HIGH_PERCENT)
+		out.push({ key: 'scaling.rec_sessions_high', params: { pct } });
+	const hot = relays.filter((r) => (r.cpu_percent || 0) > HIGH_PERCENT).map((r) => r.name || r.id);
+	if (hot.length) out.push({ key: 'scaling.rec_cpu_high_named', params: { names: formatList(hot), pct } });
 	return out;
 }
 

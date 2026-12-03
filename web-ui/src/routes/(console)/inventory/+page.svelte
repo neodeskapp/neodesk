@@ -31,7 +31,7 @@
 	import FieldValues from '#lib/devicefields/FieldValues.svelte';
 	import { DeviceFieldValues } from '#lib/devicefields/values.svelte.ts';
 	import { openDeviceAt } from '#lib/devices/panel.svelte.ts';
-	import { formatBytes, formatNumber } from '#lib/i18n/format.ts';
+	import { formatBytes, formatNumber, formatPercent } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { onRefresh } from '#lib/shell/page.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -130,7 +130,7 @@
 		const out: string[] = [];
 		if (r.cpu_cores) out.push(t('inventory.cores_count', { count: formatNumber(r.cpu_cores) }));
 		if (r.cpu_percent !== null)
-			out.push(t('inventory.load_percent', { value: formatNumber(Math.round(r.cpu_percent)) }));
+			out.push(t('inventory.load_percent', { value: formatPercent(r.cpu_percent) }));
 		return out.join(', ');
 	};
 	const hasCpu = (r: InventoryRow) => !!r.cpu && r.cpu !== 'Unknown';
@@ -308,7 +308,7 @@
 					<!-- Devices from the plain device list have no report, so there is no space to judge -->
 					<section class="section" aria-labelledby="inv-space-title">
 						<h2 id="inv-space-title">{t('inventory.space_title')}</h2>
-						<p class="section-note">{t('inventory.space_note')}</p>
+						<p class="section-note">{t('inventory.space_note', { pct: formatPercent(FULL_PERCENT) })}</p>
 						{#if disks}
 							<h3 id="inv-disk-title">{t('inventory.disks')}</h3>
 							<div role="group" aria-labelledby="inv-disk-title">
@@ -318,14 +318,14 @@
 											title={label(r)}
 											sub={t('inventory.disk_full_row', {
 												mount: r.disk_max_mount,
-												pct: formatNumber(Math.round(r.disk_max_used_percent ?? 0)),
+												pct: formatPercent(r.disk_max_used_percent ?? 0),
 												free: r.disk_max_free_bytes ? formatBytes(r.disk_max_free_bytes) : formatBytes(0)
 											}).trim()}
 											chevron
 											onclick={() => open(r)}
 										/>
 									{:else}
-										<ListRow empty title={t('inventory.disks_none', { pct: FULL_PERCENT })} />
+										<ListRow empty title={t('inventory.disks_none', { pct: formatPercent(FULL_PERCENT) })} />
 									{/each}
 								</RowList>
 							</div>
@@ -337,7 +337,7 @@
 									<ListRow
 										title={label(m.row)}
 										sub={t('inventory.memory_full_row', {
-											pct: formatNumber(m.pct),
+											pct: formatPercent(m.pct),
 											used: formatBytes(m.row.memory_used_bytes),
 											total: formatBytes(m.row.memory_total_bytes)
 										})}
@@ -345,7 +345,7 @@
 										onclick={() => open(m.row)}
 									/>
 								{:else}
-									<ListRow empty title={t('inventory.memory_none', { pct: FULL_PERCENT })} />
+									<ListRow empty title={t('inventory.memory_none', { pct: formatPercent(FULL_PERCENT) })} />
 								{/each}
 							</RowList>
 						</div>

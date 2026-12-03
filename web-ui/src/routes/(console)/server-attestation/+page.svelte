@@ -28,6 +28,7 @@
 		phaseText,
 		progressPercent,
 		reportFileName,
+		THRESHOLD_PERCENT,
 		tierName
 	} from '#lib/serverarea/attestation.ts';
 	import { around } from '#lib/serverarea/text.ts';
@@ -217,6 +218,7 @@
 		result
 			? around('server_attestation.result_sentence', 'date', {
 					count: formatNumber(result.maxConnections || 0),
+					pct: formatPercent(THRESHOLD_PERCENT),
 					tier: resultTier
 				})
 			: ['', '']
@@ -249,7 +251,9 @@
 	<div class="page sa-page">
 		<div class="page-head">
 			<h1>{t('nav.server_attestation')}</h1>
-			<p class="page-description">{t('server_attestation.page_description')}</p>
+			<p class="page-description">
+				{t('server_attestation.page_description', { pct: formatPercent(THRESHOLD_PERCENT) })}
+			</p>
 		</div>
 		<ReadOnlyHint writes={['server.attestation']} />
 

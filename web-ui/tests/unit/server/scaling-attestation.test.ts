@@ -23,6 +23,7 @@ import {
 	reportFileName,
 	tierName
 } from '../../../src/lib/serverarea/attestation.ts';
+import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
 
 const relay = (over: Partial<Relay> = {}): Relay => ({
 	id: 'r-1',
@@ -114,13 +115,20 @@ describe('relay servers: values', () => {
 	test('advice: no relays, high device and session use, hot relay servers', () => {
 		expect(recommendations([], null).map((r) => r.key)).toEqual(['scaling.rec_no_relays']);
 		const busy = [relay({ connected_devices: 450, active_sessions: 45, cpu_percent: 90, name: 'Hot' })];
+		setFormatPrefs({ formats: 'de-DE' });
 		const recs = recommendations(busy, null);
+		setFormatPrefs({ formats: 'auto' });
 		expect(recs.map((r) => r.key)).toEqual([
 			'scaling.rec_devices_high',
 			'scaling.rec_sessions_high',
 			'scaling.rec_cpu_high_named'
 		]);
-		expect(recs[2]?.params).toEqual({ names: 'Hot' });
+		// The threshold comes as a percent in the reader's format, the text holds no % sign
+		expect(recs.map((r) => r.params)).toEqual([
+			{ pct: '80\u00a0%' },
+			{ pct: '80\u00a0%' },
+			{ names: 'Hot', pct: '80\u00a0%' }
+		]);
 		expect(recommendations([relay()], null)).toEqual([]);
 	});
 	test('match hints follow the kind of match', () => {

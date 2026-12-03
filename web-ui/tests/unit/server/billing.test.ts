@@ -350,9 +350,15 @@ describe('the month of included time', () => {
 		expect(row?.used).toBe(500);
 	});
 
-	test("without a package or a preview, the browser's month", async () => {
-		const now = new Date(2026, 11, 1, 0, 30);
-		expect(await serverMonth([], async () => ({ period_ym: '2026-11' }), now)).toBe('2026-12');
-		expect(await serverMonth([{ id: 'p1' }], () => Promise.reject(new Error('x')), now)).toBe('2026-12');
+	test("without a package or a preview, the month on the server's clock", async () => {
+		// 1 December, 01:00 in Tokyo; still November in UTC and in Europe
+		setFormatPrefs({ serverTimeZone: 'Asia/Tokyo', timeZone: 'Europe/Berlin' });
+		const now = new Date('2026-11-30T16:00:00Z');
+		try {
+			expect(await serverMonth([], async () => ({ period_ym: '2026-11' }), now)).toBe('2026-12');
+			expect(await serverMonth([{ id: 'p1' }], () => Promise.reject(new Error('x')), now)).toBe('2026-12');
+		} finally {
+			setFormatPrefs({ serverTimeZone: 'UTC', timeZone: '' });
+		}
 	});
 });

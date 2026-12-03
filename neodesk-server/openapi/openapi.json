@@ -66967,6 +66967,179 @@
      }
     },
     "x-command": "neodesk account profile"
+   },
+   "put": {
+    "operationId": "accountSetProfile",
+    "summary": "Change the account's own profile: name, email, phone, picture, time zone, Formats and Clock",
+    "description": "Give only what changes; a field left out keeps its value, and a body with none of them changes nothing. Text fields are cut to 200 characters, null saves \"\". A new email address needs the account's password (or its sign-in code) and waits for a confirmation mail; when that is refused, the other fields are saved anyway and the answer is the refusal with saved naming them. Only the console calls it, in a signed-in session: an API token can't change its account's profile.",
+    "tags": [
+     "account"
+    ],
+    "security": [
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "first_name": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "First name; \"\" or null takes it away"
+         },
+         "last_name": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "Last name; \"\" or null takes it away"
+         },
+         "email": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "Email address, at most 200 characters; another address asks for password and a confirmation"
+         },
+         "phone": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "Phone number"
+         },
+         "role_display": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "A job title shown with the name"
+         },
+         "avatar_url": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "An http(s) address of a picture; the server fetches and stores it when it changed"
+         },
+         "time_zone": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "An IANA time zone such as Europe/Berlin, \"\" or null for none; others are refused with time_zone_invalid"
+         },
+         "formats": {
+          "type": "string",
+          "description": "\"auto\", or a Formats locale with a region (BCP 47, such as en-GB or de-CH; the list is GET /api/console/bootstrap formats_locales); others are refused with formats_invalid"
+         },
+         "clock": {
+          "type": "string",
+          "enum": [
+           "auto",
+           "12h",
+           "24h"
+          ],
+          "description": "\"auto\" (the Formats locale's own), 12-hour or 24-hour; others are refused with clock_invalid"
+         },
+         "password": {
+          "type": "string",
+          "description": "The account's password, for a new email address"
+         },
+         "code": {
+          "type": "string",
+          "description": "The account's sign-in code, for a new email address of an account without a password"
+         }
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Saved",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "avatar": {
+           "type": "string",
+           "description": "What happened to the picture: \"unchanged\", or what fetching the new address did (\"stored\", \"cleared\", \"skipped\" or \"failed\")"
+          },
+          "avatar_error": {
+           "type": "string",
+           "description": "Why fetching the picture failed, such as invalid_url"
+          }
+         },
+         "required": [
+          "success",
+          "avatar"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Refused: email_too_long, time_zone_invalid, formats_invalid, clock_invalid, or the new email address (such as password_required), with the other fields saved when saved is there",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": false
+          },
+          "error": {
+           "type": "string",
+           "description": "What went wrong, in English"
+          },
+          "code": {
+           "type": "string",
+           "description": "A stable code, such as password_required"
+          },
+          "saved": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "The fields saved although the email address was refused"
+          },
+          "avatar": {
+           "type": "string",
+           "description": "As in a 200 answer, when the body had avatar_url"
+          },
+          "avatar_error": {
+           "type": "string",
+           "description": "As in a 200 answer"
+          }
+         },
+         "required": [
+          "success",
+          "error"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     }
+    }
    }
   },
   "/api/users/me/security-events": {

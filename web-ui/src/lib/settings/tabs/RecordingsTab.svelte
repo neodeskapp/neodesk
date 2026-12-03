@@ -487,8 +487,8 @@
 					{:else if usage?.warning}
 						<Notice
 							tone="warning"
-							message={tf('recordings.warning_notice', 'The recording storage is {percent}% full.', {
-								percent: usage.percent
+							message={tf('recordings.warning_notice', 'The recording storage is {percent} full.', {
+								percent: formatPercent(usage.percent)
 							})}
 						/>
 					{/if}

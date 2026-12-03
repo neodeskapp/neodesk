@@ -250,3 +250,34 @@ func TestTheServedDescriptionNamesTheVersion(t *testing.T) {
 		t.Error("without a version the description's own is gone")
 	}
 }
+
+// An operation is the console session's alone when its security asks for
+// the session and takes no API token; open and token operations are not.
+func TestSessionOnly(t *testing.T) {
+	cases := []struct {
+		name     string
+		security []map[string][]string
+		want     bool
+	}{
+		{"the document's", nil, false},
+		{"open to anyone", []map[string][]string{}, false},
+		{"an empty requirement", []map[string][]string{{}}, false},
+		{"token or session", []map[string][]string{{"apiToken": {}}, {"consoleSession": {}, "csrfToken": {}}}, false},
+		{"session and CSRF token", []map[string][]string{{"consoleSession": {}, "csrfToken": {}}}, true},
+		{"a client token", []map[string][]string{{"clientToken": {}}}, false},
+	}
+	for _, c := range cases {
+		if got := sessionOnly(c.security); got != c.want {
+			t.Errorf("%s: sessionOnly is %v, want %v", c.name, got, c.want)
+		}
+	}
+	ops, err := Operations()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, op := range ops {
+		if op.Method == "PUT" && op.Path == "/api/users/me/profile" && !op.SessionOnly {
+			t.Error("PUT /api/users/me/profile is the console session's alone")
+		}
+	}
+}

@@ -5,7 +5,7 @@
  */
 
 import type { InventoryRow } from '#lib/api/inventory.ts';
-import { collatorFor, parseDate } from '#lib/i18n/format.ts';
+import { collatorFor, formatPercent, parseDate } from '#lib/i18n/format.ts';
 import { platformId } from '#lib/util/display.ts';
 import type { Sentence } from './sentences.ts';
 import { pluralKey } from '#lib/i18n/i18n.svelte.ts';
@@ -91,7 +91,7 @@ export function countLine(
 	const loads = rows.map((r) => r.cpu_percent).filter((v): v is number => v !== null);
 	if (loads.length) {
 		const avg = loads.reduce((s, v) => s + v, 0) / loads.length;
-		out.push({ key: 'inventory.count_cpu', params: { cpu: Math.round(avg) } });
+		out.push({ key: 'inventory.count_cpu', params: { cpu: formatPercent(avg) } });
 	}
 	if (searching) out.push({ key: 'inventory.count_shown', params: { count: shown } });
 	return out;

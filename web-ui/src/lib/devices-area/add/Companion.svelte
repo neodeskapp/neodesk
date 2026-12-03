@@ -26,7 +26,7 @@
 	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import { fill, isAdminRole, releaseError } from '#lib/clients/companion.ts';
 	import { externalLinks } from '#lib/clients/links.ts';
-	import { around } from '#lib/clients/text.ts';
+	import { around, pieces } from '#lib/clients/text.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
 	import { has, t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
@@ -184,7 +184,29 @@
 	/** The download page's full address, to copy and send */
 	const portal = typeof location !== 'undefined' ? `${location.origin}/portal` : '/portal';
 
-	const [importedPre, importedPost] = $derived(around(t('companion.imported_on'), '{{date}}'));
+	/** The imported release in one line: when, how many installers, signature checked */
+	const releaseLine = $derived(
+		latest
+			? pieces(
+					t(latest.imported_at ? 'companion.release_facts' : 'companion.release_facts_undated', {
+						count: formatNumber(installerCount(latest))
+					}),
+					['date']
+				)
+			: []
+	);
+	/** The last check and what it found ("2 hours ago, no new release") */
+	const checkLine = $derived(
+		auto?.last_check && resultText(auto)
+			? pieces(t('companion.auto_check_line'), ['date', 'result'])
+			: [{ slot: 'date' }]
+	);
+	/** The last import and when ("companion-v0.0.15, yesterday") */
+	const importLine = $derived(
+		auto?.last_import_at
+			? pieces(t('companion.auto_import_line'), ['version', 'date'])
+			: [{ slot: 'version' }]
+	);
 	const [pausedPre, pausedPost] = $derived(
 		around(
 			auto?.paused_by
@@ -227,9 +249,10 @@
 							{:else if latest}
 								{#if latest.tag}<Version version={latest.tag} />{:else}{t('companion.release_label')}{/if}
 								<span class="text-muted"
-									>{#if latest.imported_at}{importedPre}<Time value={latest.imported_at} />{importedPost},
-									{/if}{fill(t('companion.sync_artifacts'), { count: formatNumber(installerCount(latest)) })},
-									{t('companion.sync_verified')}</span
+									>{#each releaseLine as p, i (i)}{#if p.slot}<Time
+												value={latest.imported_at}
+												relative={false}
+											/>{:else}{p.text}{/if}{/each}</span
 								>
 							{:else}
 								<span class="text-muted">{t('companion.sync_empty')}</span>
@@ -282,16 +305,23 @@
 								</dd>
 								<dt>{t('companion.auto_last_check')}</dt>
 								<dd class="companion-auto-check">
-									{#if auto.last_check}<Time value={auto.last_check} />{#if resultText(auto)},
-											<span class={auto.last_result === 'failed' ? 'text-danger' : 'text-muted'}
-												>{resultText(auto)}</span
-											>{/if}{:else}<span class="text-muted">{t('companion.auto_never')}</span>{/if}
+									{#if auto.last_check}{#each checkLine as p, i (i)}{#if p.slot === 'date'}<Time
+													value={auto.last_check}
+												/>{:else if p.slot === 'result'}<span
+													class={auto.last_result === 'failed' ? 'text-danger' : 'text-muted'}
+													>{resultText(auto)}</span
+												>{:else}{p.text}{/if}{/each}{:else}<span class="text-muted"
+											>{t('companion.auto_never')}</span
+										>{/if}
 								</dd>
 								<dt>{t('companion.auto_last_import')}</dt>
 								<dd class="companion-auto-import">
-									{#if auto.last_import}<Version version={auto.last_import} />{#if auto.last_import_at},
-											<span class="text-muted"><Time value={auto.last_import_at} /></span>{/if}{:else}<span
-											class="text-muted">{t('companion.auto_never')}</span
+									{#if auto.last_import}{#each importLine as p, i (i)}{#if p.slot === 'version'}<Version
+													version={auto.last_import}
+												/>{:else if p.slot === 'date'}<span class="text-muted"
+													><Time value={auto.last_import_at} /></span
+												>{:else}{p.text}{/if}{/each}{:else}<span class="text-muted"
+											>{t('companion.auto_never')}</span
 										>{/if}
 								</dd>
 								<dt>{t('companion.auto_offered')}</dt>

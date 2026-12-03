@@ -13,7 +13,7 @@
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import * as tk from '#lib/api/toolkit.ts';
-	import { formatBytes, formatDateTime, formatNumber } from '#lib/i18n/format.ts';
+	import { formatBytes, formatDateTime, formatNumber, formatPercent } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { can, sectionWritable } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -351,7 +351,7 @@
 		text={t('toolkit.used_of', {
 			used: formatBytes(Number(d.used_bytes) || 0),
 			total: formatBytes(Number(d.total_bytes) || 0),
-			percent: pct
+			percent: formatPercent(pct)
 		})}
 	/>{/snippet}
 {#snippet dbNameCell(r: { name: string })}{r.name}{/snippet}

@@ -238,7 +238,10 @@
 </Toolbar>
 <p class="count-line" aria-live="polite">
 	{#if summary.count}
-		<CountLine text={t('fleet.compliance_summary')} values={summary} />
+		<CountLine
+			text={t('fleet.compliance_summary')}
+			values={{ ...summary, score: formatPercent(summary.score) }}
+		/>
 	{/if}
 	{#if summary.unscanned}
 		<CountLine text={t('fleet.compliance_unscanned')} values={{ count: summary.unscanned }} />
