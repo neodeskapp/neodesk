@@ -3629,7 +3629,9 @@
     "sign_out_ends_sessions": "Deine offenen Fernsitzungen enden ebenfalls ({count}).",
     "send_windows_key": "Windows-Taste",
     "cmd_as_ctrl": "Cmd bei gängigen Tastenkürzeln als Strg senden",
-    "file_folder_refused": "Der entfernte Computer hat diesen Ordner nicht geöffnet: {error}"
+    "file_folder_refused": "Der entfernte Computer hat diesen Ordner nicht geöffnet: {error}",
+    "zip_too_large": "Der Ordner ist zu groß für ein ZIP-Archiv (höchstens {size}).",
+    "file_remote_to_remote_too_large": "Eine Übertragung von einem entfernten Computer zu einem anderen gibt Dateien bis {size} durch den Browser."
   },
   "branding": {
     "identity_desc": "Name und Logo in der Seitenleiste, im Browser-Tab und auf der Anmeldeseite.",
@@ -3950,9 +3952,9 @@
     "metric_network": "Netzwerk",
     "metric_received": "Empfangen",
     "metric_sent": "Gesendet",
-    "network_rates": "{received}/s empfangen, {sent}/s gesendet",
-    "usage_network_label": "Netzwerkverkehr in Bytes pro Sekunde",
-    "usage_network_summary": "Empfangen zwischen {rx_min} und {rx_max} pro Sekunde, gesendet zwischen {tx_min} und {tx_max}.",
+    "network_rates": "{received} empfangen, {sent} gesendet",
+    "usage_network_label": "Netzwerkverkehr in Bit pro Sekunde",
+    "usage_network_summary": "Empfangen zwischen {rx_min} und {rx_max}, gesendet zwischen {tx_min} und {tx_max}.",
     "cpu_unmeasured": "Diese Client-Version misst die CPU-Last nicht. Aktualisiere NeoDesk auf dem Gerät, um sie zu sehen.",
     "usage_none": "Der Client dieses Geräts sendet keine Auslastungsdaten. Der normale RustDesk-Client tut das nicht, NeoDesk schon.",
     "usage_off": "Der Client auf diesem Gerät sendet keine Auslastungsdaten: Sie sind dort ausgeschaltet, oder das System erlaubt es nicht.",
@@ -6486,7 +6488,7 @@
     "count_line": "{relays} Relay-Server, {rules} Zuordnungsregeln, {reporting} melden Auslastung",
     "status_unknown": "Keine Meldungen",
     "relay_usage": "{devices} Geräte, {sessions} Sitzungen, {bandwidth}, CPU {cpu}, Speicher {memory}",
-    "relay_limits": "{sessions} Sitzungen, {bandwidth} Mbit/s",
+    "relay_limits": "{sessions} Sitzungen, {bandwidth}",
     "edit_named": "{name} bearbeiten",
     "delete_named": "{name} löschen",
     "relay_name_hint": "Ein Name, den du wiedererkennst, etwa Standort oder Gebäude.",

@@ -3629,7 +3629,9 @@
     "sign_out_ends_sessions": "你打开的远程会话也会结束（{count}）。",
     "send_windows_key": "Windows 键",
     "cmd_as_ctrl": "常用快捷键中将 Cmd 作为 Ctrl 发送",
-    "file_folder_refused": "远程计算机未打开此文件夹：{error}"
+    "file_folder_refused": "远程计算机未打开此文件夹：{error}",
+    "zip_too_large": "文件夹太大，无法放入一个 ZIP 压缩包（最多 {size}）。",
+    "file_remote_to_remote_too_large": "在两台远程计算机之间传输时，通过浏览器传递的文件最大为 {size}。"
   },
   "branding": {
     "identity_desc": "自定义控制台中显示的应用名称和描述",
@@ -3950,9 +3952,9 @@
     "metric_network": "网络",
     "metric_received": "接收",
     "metric_sent": "发送",
-    "network_rates": "接收 {received}/秒，发送 {sent}/秒",
-    "usage_network_label": "网络流量（字节/秒）",
-    "usage_network_summary": "每秒接收 {rx_min} 至 {rx_max}，发送 {tx_min} 至 {tx_max}。",
+    "network_rates": "接收 {received}，发送 {sent}",
+    "usage_network_label": "网络流量（比特/秒）",
+    "usage_network_summary": "接收 {rx_min} 至 {rx_max}，发送 {tx_min} 至 {tx_max}。",
     "cpu_unmeasured": "此版本的客户端不测量 CPU 负载。请更新设备上的 NeoDesk 以查看。",
     "usage_none": "此设备的客户端不发送使用数据。普通 RustDesk 客户端不发送，NeoDesk 会发送。",
     "usage_off": "此设备上的客户端不发送使用数据：该功能在设备上已关闭，或系统不允许。",
@@ -6829,7 +6831,7 @@
     "count_line": "{relays} 台中继服务器，{rules} 条分配规则，{reporting} 台报告使用量",
     "status_unknown": "没有报告",
     "relay_usage": "{devices} 台设备，{sessions} 个会话，{bandwidth}，CPU {cpu}，内存 {memory}",
-    "relay_limits": "{sessions} 个会话，{bandwidth} Mbps",
+    "relay_limits": "{sessions} 个会话，{bandwidth}",
     "edit_named": "编辑 {name}",
     "delete_named": "删除 {name}",
     "relay_name_hint": "容易辨认的名称，例如站点或大楼。",

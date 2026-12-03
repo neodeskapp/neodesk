@@ -3635,7 +3635,9 @@
     "sign_out_ends_sessions": "Açık uzak oturumlarınız da sona erer ({count}).",
     "send_windows_key": "Windows tuşu",
     "cmd_as_ctrl": "Yaygın kısayollarda Cmd'yi Ctrl olarak gönder",
-    "file_folder_refused": "Uzak bilgisayar bu klasörü açmadı: {error}"
+    "file_folder_refused": "Uzak bilgisayar bu klasörü açmadı: {error}",
+    "zip_too_large": "Klasör tek bir ZIP arşivi için fazla büyük (en fazla {size}).",
+    "file_remote_to_remote_too_large": "Bir uzak bilgisayardan diğerine aktarım, tarayıcı üzerinden en fazla {size} boyutunda dosya geçirir."
   },
   "branding": {
     "identity_desc": "Konsolda gösterilen uygulama adını ve açıklamasını özelleştirin",
@@ -3956,9 +3958,9 @@
     "metric_network": "Ağ",
     "metric_received": "Alınan",
     "metric_sent": "Gönderilen",
-    "network_rates": "{received}/s alınan, {sent}/s gönderilen",
-    "usage_network_label": "Saniye başına bayt cinsinden ağ trafiği",
-    "usage_network_summary": "Saniyede {rx_min} ile {rx_max} arası alındı, {tx_min} ile {tx_max} arası gönderildi.",
+    "network_rates": "{received} alınan, {sent} gönderilen",
+    "usage_network_label": "Saniye başına bit cinsinden ağ trafiği",
+    "usage_network_summary": "{rx_min} ile {rx_max} arası alındı, {tx_min} ile {tx_max} arası gönderildi.",
     "cpu_unmeasured": "Bu istemci sürümü CPU yükünü ölçmüyor. Görmek için cihazdaki NeoDesk'i güncelleyin.",
     "usage_none": "Bu cihazın istemcisi kullanım verisi göndermiyor. Standart RustDesk istemcisi göndermez, NeoDesk gönderir.",
     "usage_off": "Bu cihazdaki istemci kullanım verisi göndermiyor: orada kapalı ya da sistem buna izin vermiyor.",
@@ -6492,7 +6494,7 @@
     "count_line": "{relays} aktarma sunucusu, {rules} atama kuralı, {reporting} kullanım bildiriyor",
     "status_unknown": "Bildirim yok",
     "relay_usage": "{devices} cihaz, {sessions} oturum, {bandwidth}, CPU {cpu}, bellek {memory}",
-    "relay_limits": "{sessions} oturum, {bandwidth} Mbps",
+    "relay_limits": "{sessions} oturum, {bandwidth}",
     "edit_named": "{name} düzenle",
     "delete_named": "{name} sil",
     "relay_name_hint": "Tanıyacağınız bir ad, örneğin şube veya bina.",

@@ -3650,7 +3650,9 @@
     "sign_out_ends_sessions": "你開啟的遠端工作階段也會結束（{count}）。",
     "send_windows_key": "Windows 鍵",
     "cmd_as_ctrl": "常用快速鍵中將 Cmd 作為 Ctrl 傳送",
-    "file_folder_refused": "遠端電腦未開啟此資料夾：{error}"
+    "file_folder_refused": "遠端電腦未開啟此資料夾：{error}",
+    "zip_too_large": "資料夾太大，無法放入一個 ZIP 壓縮檔（最多 {size}）。",
+    "file_remote_to_remote_too_large": "在兩台遠端電腦之間傳輸時，經由瀏覽器傳遞的檔案最大為 {size}。"
   },
   "branding": {
     "identity_desc": "自定義控制檯中顯示的應用名稱和描述",
@@ -3971,9 +3973,9 @@
     "metric_network": "網路",
     "metric_received": "接收",
     "metric_sent": "傳送",
-    "network_rates": "接收 {received}/秒，傳送 {sent}/秒",
-    "usage_network_label": "網路流量（位元組/秒）",
-    "usage_network_summary": "每秒接收 {rx_min} 至 {rx_max}，傳送 {tx_min} 至 {tx_max}。",
+    "network_rates": "接收 {received}，傳送 {sent}",
+    "usage_network_label": "網路流量（位元/秒）",
+    "usage_network_summary": "接收 {rx_min} 至 {rx_max}，傳送 {tx_min} 至 {tx_max}。",
     "cpu_unmeasured": "此版本的用戶端不會測量 CPU 負載。請更新裝置上的 NeoDesk 以查看。",
     "usage_none": "此裝置的用戶端不會傳送使用資料。一般 RustDesk 用戶端不會傳送，NeoDesk 會傳送。",
     "usage_off": "此裝置上的用戶端不會傳送使用資料：該功能在裝置上已關閉，或系統不允許。",
@@ -6850,7 +6852,7 @@
     "count_line": "{relays} 台中繼伺服器，{rules} 條指派規則，{reporting} 台回報使用量",
     "status_unknown": "沒有回報",
     "relay_usage": "{devices} 台裝置，{sessions} 個工作階段，{bandwidth}，CPU {cpu}，記憶體 {memory}",
-    "relay_limits": "{sessions} 個工作階段，{bandwidth} Mbps",
+    "relay_limits": "{sessions} 個工作階段，{bandwidth}",
     "edit_named": "編輯 {name}",
     "delete_named": "刪除 {name}",
     "relay_name_hint": "容易辨認的名稱，例如據點或大樓。",

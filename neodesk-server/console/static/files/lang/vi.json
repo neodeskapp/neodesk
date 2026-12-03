@@ -3635,7 +3635,9 @@
     "sign_out_ends_sessions": "Các phiên từ xa đang mở của bạn cũng kết thúc ({count}).",
     "send_windows_key": "Phím Windows",
     "cmd_as_ctrl": "Gửi Cmd thành Ctrl cho các phím tắt thông dụng",
-    "file_folder_refused": "Máy tính từ xa không mở thư mục này: {error}"
+    "file_folder_refused": "Máy tính từ xa không mở thư mục này: {error}",
+    "zip_too_large": "Thư mục quá lớn cho một tệp ZIP (tối đa {size}).",
+    "file_remote_to_remote_too_large": "Truyền từ một máy tính từ xa sang máy khác chuyển qua trình duyệt các tệp tối đa {size}."
   },
   "branding": {
     "identity_desc": "Tùy chỉnh tên ứng dụng và mô tả hiển thị trên bảng điều khiển",
@@ -3956,9 +3958,9 @@
     "metric_network": "Mạng",
     "metric_received": "Đã nhận",
     "metric_sent": "Đã gửi",
-    "network_rates": "{received}/s đã nhận, {sent}/s đã gửi",
-    "usage_network_label": "Lưu lượng mạng tính bằng byte mỗi giây",
-    "usage_network_summary": "Đã nhận từ {rx_min} đến {rx_max} mỗi giây, đã gửi từ {tx_min} đến {tx_max}.",
+    "network_rates": "{received} đã nhận, {sent} đã gửi",
+    "usage_network_label": "Lưu lượng mạng tính bằng bit mỗi giây",
+    "usage_network_summary": "Đã nhận từ {rx_min} đến {rx_max}, đã gửi từ {tx_min} đến {tx_max}.",
     "cpu_unmeasured": "Phiên bản máy khách này không đo tải CPU. Hãy cập nhật NeoDesk trên thiết bị để xem.",
     "usage_none": "Máy khách của thiết bị này không gửi dữ liệu sử dụng. Máy khách RustDesk thông thường không gửi, NeoDesk thì có.",
     "usage_off": "Máy khách trên thiết bị này không gửi dữ liệu sử dụng: tính năng này bị tắt ở đó, hoặc hệ thống không cho phép.",
@@ -6492,7 +6494,7 @@
     "count_line": "{relays} máy chủ chuyển tiếp, {rules} quy tắc gán, {reporting} báo cáo mức dùng",
     "status_unknown": "Không có báo cáo",
     "relay_usage": "{devices} thiết bị, {sessions} phiên, {bandwidth}, CPU {cpu}, bộ nhớ {memory}",
-    "relay_limits": "{sessions} phiên, {bandwidth} Mbps",
+    "relay_limits": "{sessions} phiên, {bandwidth}",
     "edit_named": "Sửa {name}",
     "delete_named": "Xóa {name}",
     "relay_name_hint": "Một tên dễ nhận ra, ví dụ chi nhánh hoặc tòa nhà.",

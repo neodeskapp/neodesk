@@ -3635,7 +3635,9 @@
     "sign_out_ends_sessions": "De åpne eksterne øktene dine avsluttes også ({count}).",
     "send_windows_key": "Windows-tast",
     "cmd_as_ctrl": "Send Cmd som Ctrl for vanlige snarveier",
-    "file_folder_refused": "Den eksterne datamaskinen åpnet ikke denne mappen: {error}"
+    "file_folder_refused": "Den eksterne datamaskinen åpnet ikke denne mappen: {error}",
+    "zip_too_large": "Mappen er for stor for ett ZIP-arkiv (høyst {size}).",
+    "file_remote_to_remote_too_large": "En overføring fra én ekstern datamaskin til en annen sender filer opptil {size} gjennom nettleseren."
   },
   "branding": {
     "identity_desc": "Tilpass applikasjonsnavnet og beskrivelsen som vises på konsollen",
@@ -3956,9 +3958,9 @@
     "metric_network": "Nettverk",
     "metric_received": "Mottatt",
     "metric_sent": "Sendt",
-    "network_rates": "{received}/s mottatt, {sent}/s sendt",
-    "usage_network_label": "Nettverkstrafikk i byte per sekund",
-    "usage_network_summary": "Mottatt mellom {rx_min} og {rx_max} per sekund, sendt mellom {tx_min} og {tx_max}.",
+    "network_rates": "{received} mottatt, {sent} sendt",
+    "usage_network_label": "Nettverkstrafikk i bit per sekund",
+    "usage_network_summary": "Mottatt mellom {rx_min} og {rx_max}, sendt mellom {tx_min} og {tx_max}.",
     "cpu_unmeasured": "Denne klientversjonen måler ikke CPU-belastningen. Oppdater NeoDesk på enheten for å se den.",
     "usage_none": "Klienten på denne enheten sender ikke bruksdata. Den vanlige RustDesk-klienten gjør ikke det, NeoDesk gjør det.",
     "usage_off": "Klienten på denne enheten sender ikke bruksdata: de er slått av der, eller systemet tillater det ikke.",
@@ -6492,7 +6494,7 @@
     "count_line": "{relays} relay-servere, {rules} tildelingsregler, {reporting} rapporterer bruk",
     "status_unknown": "Ingen rapporter",
     "relay_usage": "{devices} enheter, {sessions} økter, {bandwidth}, CPU {cpu}, minne {memory}",
-    "relay_limits": "{sessions} økter, {bandwidth} Mbit/s",
+    "relay_limits": "{sessions} økter, {bandwidth}",
     "edit_named": "Rediger {name}",
     "delete_named": "Slett {name}",
     "relay_name_hint": "Et navn du kjenner igjen, for eksempel stedet eller bygget.",

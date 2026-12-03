@@ -3635,7 +3635,9 @@
     "sign_out_ends_sessions": "Dina öppna fjärrsessioner avslutas också ({count}).",
     "send_windows_key": "Windows-tangent",
     "cmd_as_ctrl": "Skicka Cmd som Ctrl i vanliga kortkommandon",
-    "file_folder_refused": "Fjärrdatorn öppnade inte den här mappen: {error}"
+    "file_folder_refused": "Fjärrdatorn öppnade inte den här mappen: {error}",
+    "zip_too_large": "Mappen är för stor för ett ZIP-arkiv (högst {size}).",
+    "file_remote_to_remote_too_large": "En överföring från en fjärrdator till en annan skickar filer upp till {size} genom webbläsaren."
   },
   "branding": {
     "identity_desc": "Anpassa programmets namn och beskrivning som visas på konsolen",
@@ -3956,9 +3958,9 @@
     "metric_network": "Nätverk",
     "metric_received": "Mottaget",
     "metric_sent": "Skickat",
-    "network_rates": "{received}/s mottaget, {sent}/s skickat",
-    "usage_network_label": "Nätverkstrafik i byte per sekund",
-    "usage_network_summary": "Mottaget mellan {rx_min} och {rx_max} per sekund, skickat mellan {tx_min} och {tx_max}.",
+    "network_rates": "{received} mottaget, {sent} skickat",
+    "usage_network_label": "Nätverkstrafik i bitar per sekund",
+    "usage_network_summary": "Mottaget mellan {rx_min} och {rx_max}, skickat mellan {tx_min} och {tx_max}.",
     "cpu_unmeasured": "Den här klientversionen mäter inte processorbelastningen. Uppdatera NeoDesk på enheten för att se den.",
     "usage_none": "Klienten på den här enheten skickar inga användningsdata. Den vanliga RustDesk-klienten gör inte det, NeoDesk gör det.",
     "usage_off": "Klienten på den här enheten skickar inga användningsdata: de är avstängda där, eller så tillåter systemet det inte.",
@@ -6492,7 +6494,7 @@
     "count_line": "{relays} reläservrar, {rules} tilldelningsregler, {reporting} rapporterar användning",
     "status_unknown": "Inga rapporter",
     "relay_usage": "{devices} enheter, {sessions} sessioner, {bandwidth}, CPU {cpu}, minne {memory}",
-    "relay_limits": "{sessions} sessioner, {bandwidth} Mbit/s",
+    "relay_limits": "{sessions} sessioner, {bandwidth}",
     "edit_named": "Redigera {name}",
     "delete_named": "Ta bort {name}",
     "relay_name_hint": "Ett namn du känner igen, till exempel platsen eller byggnaden.",

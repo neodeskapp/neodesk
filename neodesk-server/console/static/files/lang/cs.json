@@ -3652,7 +3652,9 @@
     "sign_out_ends_sessions": "Ukončí se i vaše otevřené vzdálené relace ({count}).",
     "send_windows_key": "Klávesa Windows",
     "cmd_as_ctrl": "Posílat Cmd jako Ctrl u běžných zkratek",
-    "file_folder_refused": "Vzdálený počítač tuto složku neotevřel: {error}"
+    "file_folder_refused": "Vzdálený počítač tuto složku neotevřel: {error}",
+    "zip_too_large": "Složka je pro jeden archiv ZIP příliš velká (nejvýše {size}).",
+    "file_remote_to_remote_too_large": "Přenos z jednoho vzdáleného počítače na druhý předává přes prohlížeč soubory do {size}."
   },
   "branding": {
     "identity_desc": "Přizpůsobte název a popis aplikace zobrazovaný v celé konzoli",
@@ -3973,9 +3975,9 @@
     "metric_network": "Síť",
     "metric_received": "Přijato",
     "metric_sent": "Odesláno",
-    "network_rates": "{received}/s přijato, {sent}/s odesláno",
-    "usage_network_label": "Síťový provoz v bajtech za sekundu",
-    "usage_network_summary": "Přijato mezi {rx_min} a {rx_max} za sekundu, odesláno mezi {tx_min} a {tx_max}.",
+    "network_rates": "{received} přijato, {sent} odesláno",
+    "usage_network_label": "Síťový provoz v bitech za sekundu",
+    "usage_network_summary": "Přijato mezi {rx_min} a {rx_max}, odesláno mezi {tx_min} a {tx_max}.",
     "cpu_unmeasured": "Tato verze klienta neměří zatížení procesoru. Aktualizujte NeoDesk na zařízení, abyste ho viděli.",
     "usage_none": "Klient tohoto zařízení neposílá údaje o využití. Běžný klient RustDesk to nedělá, NeoDesk ano.",
     "usage_off": "Klient na tomto zařízení neposílá údaje o využití: jsou tam vypnuté, nebo to systém nedovoluje.",
@@ -6533,7 +6535,7 @@
     "count_line": "Relay servery: {relays}, pravidla přiřazení: {rules}, hlásí využití: {reporting}",
     "status_unknown": "Bez hlášení",
     "relay_usage": "Zařízení: {devices}, relace: {sessions}, {bandwidth}, CPU {cpu}, paměť {memory}",
-    "relay_limits": "Relace: {sessions}, {bandwidth} Mb/s",
+    "relay_limits": "Relace: {sessions}, {bandwidth}",
     "edit_named": "Upravit {name}",
     "delete_named": "Smazat {name}",
     "relay_name_hint": "Název, který poznáte, například pobočka nebo budova.",

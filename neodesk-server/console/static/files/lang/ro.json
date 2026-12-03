@@ -3658,7 +3658,9 @@
     "sign_out_ends_sessions": "Se încheie și sesiunile la distanță deschise ({count}).",
     "send_windows_key": "Tasta Windows",
     "cmd_as_ctrl": "Trimite Cmd ca Ctrl la comenzile rapide obișnuite",
-    "file_folder_refused": "Computerul la distanță nu a deschis acest dosar: {error}"
+    "file_folder_refused": "Computerul la distanță nu a deschis acest dosar: {error}",
+    "zip_too_large": "Folderul este prea mare pentru o singură arhivă ZIP (cel mult {size}).",
+    "file_remote_to_remote_too_large": "Un transfer de la un computer la distanță la altul trece prin browser fișiere de până la {size}."
   },
   "branding": {
     "identity_desc": "Personalizați numele și descrierea aplicației afișate pe consolă",
@@ -3979,9 +3981,9 @@
     "metric_network": "Rețea",
     "metric_received": "Primit",
     "metric_sent": "Trimis",
-    "network_rates": "{received}/s primiți, {sent}/s trimiși",
-    "usage_network_label": "Trafic de rețea în octeți pe secundă",
-    "usage_network_summary": "Primit între {rx_min} și {rx_max} pe secundă, trimis între {tx_min} și {tx_max}.",
+    "network_rates": "{received} primiți, {sent} trimiși",
+    "usage_network_label": "Trafic de rețea în biți pe secundă",
+    "usage_network_summary": "Primit între {rx_min} și {rx_max}, trimis între {tx_min} și {tx_max}.",
     "cpu_unmeasured": "Această versiune a clientului nu măsoară încărcarea procesorului. Actualizați NeoDesk pe dispozitiv pentru a o vedea.",
     "usage_none": "Clientul acestui dispozitiv nu trimite date de utilizare. Clientul RustDesk obișnuit nu trimite, NeoDesk da.",
     "usage_off": "Clientul de pe acest dispozitiv nu trimite date de utilizare: sunt dezactivate acolo sau sistemul nu permite.",
@@ -6539,7 +6541,7 @@
     "count_line": "{relays} servere relay, {rules} reguli de alocare, {reporting} raportează utilizarea",
     "status_unknown": "Fără rapoarte",
     "relay_usage": "{devices} dispozitive, {sessions} sesiuni, {bandwidth}, CPU {cpu}, memorie {memory}",
-    "relay_limits": "{sessions} sesiuni, {bandwidth} Mbps",
+    "relay_limits": "{sessions} sesiuni, {bandwidth}",
     "edit_named": "Editează {name}",
     "delete_named": "Șterge {name}",
     "relay_name_hint": "Un nume pe care îl recunoașteți, de exemplu sediul sau clădirea.",

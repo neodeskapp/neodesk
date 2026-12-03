@@ -3629,7 +3629,9 @@
     "sign_out_ends_sessions": "Uw open externe sessies stoppen ook ({count}).",
     "send_windows_key": "Windows-toets",
     "cmd_as_ctrl": "Cmd als Ctrl sturen bij gangbare sneltoetsen",
-    "file_folder_refused": "De externe computer heeft deze map niet geopend: {error}"
+    "file_folder_refused": "De externe computer heeft deze map niet geopend: {error}",
+    "zip_too_large": "De map is te groot voor één ZIP-archief (hoogstens {size}).",
+    "file_remote_to_remote_too_large": "Een overdracht van de ene externe computer naar de andere stuurt bestanden tot {size} door de browser."
   },
   "branding": {
     "identity_desc": "Pas de applicatienaam en beschrijving aan die in de console worden weergegeven",
@@ -3950,9 +3952,9 @@
     "metric_network": "Netwerk",
     "metric_received": "Ontvangen",
     "metric_sent": "Verzonden",
-    "network_rates": "{received}/s ontvangen, {sent}/s verzonden",
-    "usage_network_label": "Netwerkverkeer in bytes per seconde",
-    "usage_network_summary": "Ontvangen tussen {rx_min} en {rx_max} per seconde, verzonden tussen {tx_min} en {tx_max}.",
+    "network_rates": "{received} ontvangen, {sent} verzonden",
+    "usage_network_label": "Netwerkverkeer in bits per seconde",
+    "usage_network_summary": "Ontvangen tussen {rx_min} en {rx_max}, verzonden tussen {tx_min} en {tx_max}.",
     "cpu_unmeasured": "Deze clientversie meet de CPU-belasting niet. Werk NeoDesk op het apparaat bij om die te zien.",
     "usage_none": "De client van dit apparaat stuurt geen gebruiksgegevens. De standaard RustDesk-client doet dat niet, NeoDesk wel.",
     "usage_off": "De client op dit apparaat stuurt geen gebruiksgegevens: ze staan daar uit, of het systeem staat het niet toe.",
@@ -6486,7 +6488,7 @@
     "count_line": "{relays} relayservers, {rules} toewijzingsregels, {reporting} melden gebruik",
     "status_unknown": "Geen meldingen",
     "relay_usage": "{devices} apparaten, {sessions} sessies, {bandwidth}, CPU {cpu}, geheugen {memory}",
-    "relay_limits": "{sessions} sessies, {bandwidth} Mbps",
+    "relay_limits": "{sessions} sessies, {bandwidth}",
     "edit_named": "{name} bewerken",
     "delete_named": "{name} verwijderen",
     "relay_name_hint": "Een naam die u herkent, zoals de locatie of het gebouw.",

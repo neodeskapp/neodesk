@@ -3722,7 +3722,9 @@
     "sign_out_ends_sessions": "تنتهي أيضًا جلساتك المفتوحة عن بُعد ({count}).",
     "send_windows_key": "مفتاح Windows",
     "cmd_as_ctrl": "إرسال Cmd كـ Ctrl في الاختصارات الشائعة",
-    "file_folder_refused": "لم يفتح الكمبيوتر البعيد هذا المجلد: {error}"
+    "file_folder_refused": "لم يفتح الكمبيوتر البعيد هذا المجلد: {error}",
+    "zip_too_large": "المجلد أكبر من أن يوضع في أرشيف ZIP واحد (بحد أقصى {size}).",
+    "file_remote_to_remote_too_large": "ينقل التحويل من حاسوب بعيد إلى آخر عبر المتصفح ملفات يصل حجمها إلى {size}."
   },
   "branding": {
     "identity_desc": "قم بتخصيص اسم التطبيق والوصف الموضح عبر وحدة التحكم",
@@ -4043,9 +4045,9 @@
     "metric_network": "الشبكة",
     "metric_received": "المستلم",
     "metric_sent": "المرسل",
-    "network_rates": "{received}/ث مستلمة، {sent}/ث مرسلة",
-    "usage_network_label": "حركة الشبكة بالبايت في الثانية",
-    "usage_network_summary": "المستلم بين {rx_min} و{rx_max} في الثانية، والمرسل بين {tx_min} و{tx_max}.",
+    "network_rates": "{received} مستلمة، {sent} مرسلة",
+    "usage_network_label": "حركة الشبكة بالبت في الثانية",
+    "usage_network_summary": "المستلم بين {rx_min} و{rx_max}، والمرسل بين {tx_min} و{tx_max}.",
     "cpu_unmeasured": "إصدار العميل هذا لا يقيس حمل المعالج. حدّث NeoDesk على الجهاز لرؤيته.",
     "usage_none": "عميل هذا الجهاز لا يرسل بيانات الاستخدام. عميل RustDesk العادي لا يرسلها، وNeoDesk يرسلها.",
     "usage_off": "العميل على هذا الجهاز لا يرسل بيانات الاستخدام: إما أنها مُطفأة هناك أو أن النظام لا يسمح بذلك.",
@@ -6651,7 +6653,7 @@
     "count_line": "{relays} خوادم ترحيل، {rules} قواعد تعيين، {reporting} تُبلغ عن الاستخدام",
     "status_unknown": "لا توجد تقارير",
     "relay_usage": "{devices} أجهزة، {sessions} جلسات، {bandwidth}، المعالج {cpu}، الذاكرة {memory}",
-    "relay_limits": "{sessions} جلسات، {bandwidth} ميغابت/ث",
+    "relay_limits": "{sessions} جلسات، {bandwidth}",
     "edit_named": "تعديل {name}",
     "delete_named": "حذف {name}",
     "relay_name_hint": "اسم تتعرف عليه، مثل الموقع أو المبنى.",

@@ -3650,7 +3650,9 @@
     "sign_out_ends_sessions": "Vos sessions à distance ouvertes se terminent aussi ({count}).",
     "send_windows_key": "Touche Windows",
     "cmd_as_ctrl": "Envoyer Cmd comme Ctrl pour les raccourcis courants",
-    "file_folder_refused": "L'ordinateur distant n'a pas ouvert ce dossier : {error}"
+    "file_folder_refused": "L'ordinateur distant n'a pas ouvert ce dossier : {error}",
+    "zip_too_large": "Le dossier est trop volumineux pour une archive ZIP (au plus {size}).",
+    "file_remote_to_remote_too_large": "Un transfert d'un ordinateur distant à un autre fait passer par le navigateur des fichiers jusqu'à {size}."
   },
   "branding": {
     "identity_desc": "Personnalisez le nom et la description de l'application affichés dans la console",
@@ -3971,9 +3973,9 @@
     "metric_network": "Réseau",
     "metric_received": "Reçu",
     "metric_sent": "Envoyé",
-    "network_rates": "{received}/s reçus, {sent}/s envoyés",
-    "usage_network_label": "Trafic réseau en octets par seconde",
-    "usage_network_summary": "Reçu entre {rx_min} et {rx_max} par seconde, envoyé entre {tx_min} et {tx_max}.",
+    "network_rates": "{received} reçus, {sent} envoyés",
+    "usage_network_label": "Trafic réseau en bits par seconde",
+    "usage_network_summary": "Reçu entre {rx_min} et {rx_max}, envoyé entre {tx_min} et {tx_max}.",
     "cpu_unmeasured": "Cette version du client ne mesure pas la charge du processeur. Mettez à jour NeoDesk sur l'appareil pour la voir.",
     "usage_none": "Le client de cet appareil n'envoie pas de données d'utilisation. Le client RustDesk standard ne le fait pas, NeoDesk si.",
     "usage_off": "Le client de cet appareil n'envoie pas de données d'utilisation : elles y sont désactivées, ou le système ne le permet pas.",
@@ -6850,7 +6852,7 @@
     "count_line": "{relays} serveurs relais, {rules} règles d'attribution, {reporting} signalent leur usage",
     "status_unknown": "Aucun rapport",
     "relay_usage": "{devices} appareils, {sessions} sessions, {bandwidth}, processeur {cpu}, mémoire {memory}",
-    "relay_limits": "{sessions} sessions, {bandwidth} Mbit/s",
+    "relay_limits": "{sessions} sessions, {bandwidth}",
     "edit_named": "Modifier {name}",
     "delete_named": "Supprimer {name}",
     "relay_name_hint": "Un nom que vous reconnaissez, comme le site ou le bâtiment.",

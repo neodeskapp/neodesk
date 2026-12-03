@@ -3635,7 +3635,9 @@
     "sign_out_ends_sessions": "Dine åbne fjernsessioner slutter også ({count}).",
     "send_windows_key": "Windows-tast",
     "cmd_as_ctrl": "Send Cmd som Ctrl ved almindelige genveje",
-    "file_folder_refused": "Fjerncomputeren åbnede ikke denne mappe: {error}"
+    "file_folder_refused": "Fjerncomputeren åbnede ikke denne mappe: {error}",
+    "zip_too_large": "Mappen er for stor til ét ZIP-arkiv (højst {size}).",
+    "file_remote_to_remote_too_large": "En overførsel fra én fjerncomputer til en anden sender filer op til {size} gennem browseren."
   },
   "branding": {
     "identity_desc": "Tilpas applikationsnavnet og beskrivelsen vist på tværs af konsollen",
@@ -3956,9 +3958,9 @@
     "metric_network": "Netværk",
     "metric_received": "Modtaget",
     "metric_sent": "Sendt",
-    "network_rates": "{received}/s modtaget, {sent}/s sendt",
-    "usage_network_label": "Netværkstrafik i byte pr. sekund",
-    "usage_network_summary": "Modtaget mellem {rx_min} og {rx_max} pr. sekund, sendt mellem {tx_min} og {tx_max}.",
+    "network_rates": "{received} modtaget, {sent} sendt",
+    "usage_network_label": "Netværkstrafik i bit pr. sekund",
+    "usage_network_summary": "Modtaget mellem {rx_min} og {rx_max}, sendt mellem {tx_min} og {tx_max}.",
     "cpu_unmeasured": "Denne klientversion måler ikke CPU-belastningen. Opdater NeoDesk på enheden for at se den.",
     "usage_none": "Klienten på denne enhed sender ingen forbrugsdata. Den almindelige RustDesk-klient gør ikke, NeoDesk gør.",
     "usage_off": "Klienten på denne enhed sender ingen forbrugsdata: de er slået fra der, eller systemet tillader det ikke.",
@@ -6492,7 +6494,7 @@
     "count_line": "{relays} relay-servere, {rules} tildelingsregler, {reporting} rapporterer forbrug",
     "status_unknown": "Ingen rapporter",
     "relay_usage": "{devices} enheder, {sessions} sessioner, {bandwidth}, CPU {cpu}, hukommelse {memory}",
-    "relay_limits": "{sessions} sessioner, {bandwidth} Mbit/s",
+    "relay_limits": "{sessions} sessioner, {bandwidth}",
     "edit_named": "Rediger {name}",
     "delete_named": "Slet {name}",
     "relay_name_hint": "Et navn, du kan genkende, fx stedet eller bygningen.",

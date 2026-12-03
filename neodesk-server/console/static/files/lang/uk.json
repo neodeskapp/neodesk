@@ -3700,7 +3700,9 @@
     "sign_out_ends_sessions": "Ваші відкриті віддалені сеанси теж завершаться ({count}).",
     "send_windows_key": "Клавіша Windows",
     "cmd_as_ctrl": "Надсилати Cmd як Ctrl у поширених сполученнях клавіш",
-    "file_folder_refused": "Віддалений комп'ютер не відкрив цю папку: {error}"
+    "file_folder_refused": "Віддалений комп'ютер не відкрив цю папку: {error}",
+    "zip_too_large": "Папка завелика для одного ZIP-архіву (щонайбільше {size}).",
+    "file_remote_to_remote_too_large": "Передавання з одного віддаленого комп’ютера на інший пропускає через браузер файли до {size}."
   },
   "branding": {
     "identity_desc": "Налаштуйте назву та опис програми, що відображаються на консолі",
@@ -4021,9 +4023,9 @@
     "metric_network": "Мережа",
     "metric_received": "Отримано",
     "metric_sent": "Надіслано",
-    "network_rates": "{received}/с отримано, {sent}/с надіслано",
-    "usage_network_label": "Мережевий трафік у байтах на секунду",
-    "usage_network_summary": "Отримано від {rx_min} до {rx_max} на секунду, надіслано від {tx_min} до {tx_max}.",
+    "network_rates": "{received} отримано, {sent} надіслано",
+    "usage_network_label": "Мережевий трафік у бітах на секунду",
+    "usage_network_summary": "Отримано від {rx_min} до {rx_max}, надіслано від {tx_min} до {tx_max}.",
     "cpu_unmeasured": "Ця версія клієнта не вимірює навантаження процесора. Оновіть NeoDesk на пристрої, щоб його бачити.",
     "usage_none": "Клієнт цього пристрою не надсилає даних про використання. Звичайний клієнт RustDesk цього не робить, NeoDesk робить.",
     "usage_off": "Клієнт на цьому пристрої не надсилає даних про використання: там їх вимкнено, або система цього не дозволяє.",
@@ -6610,7 +6612,7 @@
     "count_line": "Серверів: {relays}, правил призначення: {rules}, звітують про навантаження: {reporting}",
     "status_unknown": "Немає звітів",
     "relay_usage": "Пристроїв: {devices}, сеансів: {sessions}, {bandwidth}, ЦП {cpu}, пам'ять {memory}",
-    "relay_limits": "Сеансів: {sessions}, {bandwidth} Мбіт/с",
+    "relay_limits": "Сеансів: {sessions}, {bandwidth}",
     "edit_named": "Редагувати {name}",
     "delete_named": "Видалити {name}",
     "relay_name_hint": "Назва, яку ви впізнаєте, наприклад філія чи будівля.",

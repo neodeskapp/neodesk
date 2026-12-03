@@ -3635,7 +3635,9 @@
     "sign_out_ends_sessions": "आपके खुले रिमोट सत्र भी खत्म होंगे ({count})।",
     "send_windows_key": "Windows कुंजी",
     "cmd_as_ctrl": "आम शॉर्टकट में Cmd को Ctrl के रूप में भेजें",
-    "file_folder_refused": "रिमोट कंप्यूटर ने यह फ़ोल्डर नहीं खोला: {error}"
+    "file_folder_refused": "रिमोट कंप्यूटर ने यह फ़ोल्डर नहीं खोला: {error}",
+    "zip_too_large": "फ़ोल्डर एक ZIP संग्रह के लिए बहुत बड़ा है (अधिकतम {size})।",
+    "file_remote_to_remote_too_large": "एक रिमोट कंप्यूटर से दूसरे पर ट्रांसफ़र ब्राउज़र से होकर {size} तक की फ़ाइलें भेजता है।"
   },
   "branding": {
     "identity_desc": "कंसोल पर दिखाए गए एप्लिकेशन नाम और विवरण को कस्टमाइज़ करें",
@@ -3956,9 +3958,9 @@
     "metric_network": "नेटवर्क",
     "metric_received": "प्राप्त",
     "metric_sent": "भेजा गया",
-    "network_rates": "{received}/s प्राप्त, {sent}/s भेजा गया",
-    "usage_network_label": "नेटवर्क ट्रैफ़िक, बाइट प्रति सेकंड में",
-    "usage_network_summary": "प्रति सेकंड {rx_min} से {rx_max} प्राप्त, {tx_min} से {tx_max} भेजा गया।",
+    "network_rates": "{received} प्राप्त, {sent} भेजा गया",
+    "usage_network_label": "नेटवर्क ट्रैफ़िक, बिट प्रति सेकंड में",
+    "usage_network_summary": "{rx_min} से {rx_max} प्राप्त, {tx_min} से {tx_max} भेजा गया।",
     "cpu_unmeasured": "क्लाइंट का यह संस्करण CPU लोड नहीं मापता। इसे देखने के लिए डिवाइस पर NeoDesk अपडेट करें।",
     "usage_none": "इस डिवाइस का क्लाइंट उपयोग का डेटा नहीं भेजता। सामान्य RustDesk क्लाइंट नहीं भेजता, NeoDesk भेजता है।",
     "usage_off": "इस डिवाइस का क्लाइंट उपयोग का डेटा नहीं भेजता: वहाँ यह बंद है, या सिस्टम इसकी अनुमति नहीं देता।",
@@ -6492,7 +6494,7 @@
     "count_line": "{relays} रिले सर्वर, {rules} असाइनमेंट नियम, {reporting} उपयोग बताते हैं",
     "status_unknown": "कोई रिपोर्ट नहीं",
     "relay_usage": "{devices} डिवाइस, {sessions} सत्र, {bandwidth}, CPU {cpu}, मेमोरी {memory}",
-    "relay_limits": "{sessions} सत्र, {bandwidth} Mbps",
+    "relay_limits": "{sessions} सत्र, {bandwidth}",
     "edit_named": "{name} संपादित करें",
     "delete_named": "{name} हटाएँ",
     "relay_name_hint": "ऐसा नाम जिसे आप पहचानें, जैसे साइट या भवन।",

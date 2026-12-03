@@ -3635,7 +3635,9 @@
     "sign_out_ends_sessions": "A nyitott távoli munkamenetei is véget érnek ({count}).",
     "send_windows_key": "Windows billentyű",
     "cmd_as_ctrl": "A Cmd küldése Ctrl-ként a gyakori billentyűparancsoknál",
-    "file_folder_refused": "A távoli számítógép nem nyitotta meg ezt a mappát: {error}"
+    "file_folder_refused": "A távoli számítógép nem nyitotta meg ezt a mappát: {error}",
+    "zip_too_large": "A mappa túl nagy egy ZIP-archívumhoz (legfeljebb {size}).",
+    "file_remote_to_remote_too_large": "Az egyik távoli számítógépről a másikra történő átvitel legfeljebb {size} méretű fájlokat továbbít a böngészőn keresztül."
   },
   "branding": {
     "identity_desc": "Testreszabhatja a konzolon megjelenő alkalmazás nevét és leírását",
@@ -3956,9 +3958,9 @@
     "metric_network": "Hálózat",
     "metric_received": "Fogadott",
     "metric_sent": "Küldött",
-    "network_rates": "{received}/s fogadott, {sent}/s küldött",
-    "usage_network_label": "Hálózati forgalom bájt per másodpercben",
-    "usage_network_summary": "Fogadott {rx_min} és {rx_max} között másodpercenként, küldött {tx_min} és {tx_max} között.",
+    "network_rates": "{received} fogadott, {sent} küldött",
+    "usage_network_label": "Hálózati forgalom bit per másodpercben",
+    "usage_network_summary": "Fogadott {rx_min} és {rx_max} között, küldött {tx_min} és {tx_max} között.",
     "cpu_unmeasured": "Ez a kliensverzió nem méri a processzor terhelését. Frissítse az eszközön a NeoDesket, hogy lássa.",
     "usage_none": "Ennek az eszköznek a kliense nem küld használati adatokat. A szokásos RustDesk kliens nem küld, a NeoDesk igen.",
     "usage_off": "Az eszközön futó kliens nem küld használati adatokat: ott ki vannak kapcsolva, vagy a rendszer nem engedi.",
@@ -6492,7 +6494,7 @@
     "count_line": "{relays} relay-szerver, {rules} hozzárendelési szabály, {reporting} jelent használatot",
     "status_unknown": "Nincs jelentés",
     "relay_usage": "{devices} eszköz, {sessions} munkamenet, {bandwidth}, CPU {cpu}, memória {memory}",
-    "relay_limits": "{sessions} munkamenet, {bandwidth} Mbps",
+    "relay_limits": "{sessions} munkamenet, {bandwidth}",
     "edit_named": "{name} szerkesztése",
     "delete_named": "{name} törlése",
     "relay_name_hint": "Felismerhető név, például a telephely vagy az épület.",

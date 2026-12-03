@@ -3635,7 +3635,9 @@
     "sign_out_ends_sessions": "เซสชันระยะไกลที่เปิดอยู่จะสิ้นสุดด้วย ({count})",
     "send_windows_key": "ปุ่ม Windows",
     "cmd_as_ctrl": "ส่ง Cmd เป็น Ctrl สำหรับคีย์ลัดที่ใช้บ่อย",
-    "file_folder_refused": "คอมพิวเตอร์ระยะไกลไม่ได้เปิดโฟลเดอร์นี้: {error}"
+    "file_folder_refused": "คอมพิวเตอร์ระยะไกลไม่ได้เปิดโฟลเดอร์นี้: {error}",
+    "zip_too_large": "โฟลเดอร์ใหญ่เกินกว่าจะรวมเป็นไฟล์ ZIP เดียว (สูงสุด {size})",
+    "file_remote_to_remote_too_large": "การโอนจากคอมพิวเตอร์ระยะไกลเครื่องหนึ่งไปยังอีกเครื่องส่งไฟล์ผ่านเบราว์เซอร์ได้สูงสุด {size}"
   },
   "branding": {
     "identity_desc": "ปรับแต่งชื่อแอปพลิเคชันและคำอธิบายที่แสดงทั่วทั้งคอนโซล",
@@ -3956,9 +3958,9 @@
     "metric_network": "เครือข่าย",
     "metric_received": "รับ",
     "metric_sent": "ส่ง",
-    "network_rates": "รับ {received}/วินาที, ส่ง {sent}/วินาที",
-    "usage_network_label": "ปริมาณการใช้เครือข่ายเป็นไบต์ต่อวินาที",
-    "usage_network_summary": "รับระหว่าง {rx_min} ถึง {rx_max} ต่อวินาที ส่งระหว่าง {tx_min} ถึง {tx_max}",
+    "network_rates": "รับ {received}, ส่ง {sent}",
+    "usage_network_label": "ปริมาณการใช้เครือข่ายเป็นบิตต่อวินาที",
+    "usage_network_summary": "รับระหว่าง {rx_min} ถึง {rx_max} ส่งระหว่าง {tx_min} ถึง {tx_max}",
     "cpu_unmeasured": "ไคลเอนต์เวอร์ชันนี้ไม่วัดภาระของ CPU อัปเดต NeoDesk บนอุปกรณ์เพื่อดูค่านี้",
     "usage_none": "ไคลเอนต์ของอุปกรณ์นี้ไม่ส่งข้อมูลการใช้งาน ไคลเอนต์ RustDesk ทั่วไปไม่ส่ง แต่ NeoDesk ส่ง",
     "usage_off": "ไคลเอนต์บนอุปกรณ์นี้ไม่ส่งข้อมูลการใช้งาน: ถูกปิดไว้ที่นั่น หรือระบบไม่อนุญาต",
@@ -6492,7 +6494,7 @@
     "count_line": "เซิร์ฟเวอร์รีเลย์ {relays} กฎการกำหนด {rules} รายงานการใช้งาน {reporting}",
     "status_unknown": "ไม่มีรายงาน",
     "relay_usage": "อุปกรณ์ {devices} เซสชัน {sessions} {bandwidth} CPU {cpu} หน่วยความจำ {memory}",
-    "relay_limits": "{sessions} เซสชัน {bandwidth} Mbps",
+    "relay_limits": "{sessions} เซสชัน {bandwidth}",
     "edit_named": "แก้ไข {name}",
     "delete_named": "ลบ {name}",
     "relay_name_hint": "ชื่อที่จำได้ เช่น สาขาหรืออาคาร",

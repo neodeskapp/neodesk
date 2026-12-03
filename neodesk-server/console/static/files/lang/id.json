@@ -3635,7 +3635,9 @@
     "sign_out_ends_sessions": "Sesi jarak jauh Anda yang terbuka juga berakhir ({count}).",
     "send_windows_key": "Tombol Windows",
     "cmd_as_ctrl": "Kirim Cmd sebagai Ctrl untuk pintasan umum",
-    "file_folder_refused": "Komputer jarak jauh tidak membuka folder ini: {error}"
+    "file_folder_refused": "Komputer jarak jauh tidak membuka folder ini: {error}",
+    "zip_too_large": "Folder terlalu besar untuk satu arsip ZIP (paling banyak {size}).",
+    "file_remote_to_remote_too_large": "Transfer dari satu komputer jarak jauh ke komputer lain melewatkan file hingga {size} melalui browser."
   },
   "branding": {
     "identity_desc": "Sesuaikan nama dan deskripsi aplikasi yang ditampilkan di seluruh konsol",
@@ -3956,9 +3958,9 @@
     "metric_network": "Jaringan",
     "metric_received": "Diterima",
     "metric_sent": "Dikirim",
-    "network_rates": "{received}/s diterima, {sent}/s dikirim",
-    "usage_network_label": "Lalu lintas jaringan dalam byte per detik",
-    "usage_network_summary": "Diterima antara {rx_min} dan {rx_max} per detik, dikirim antara {tx_min} dan {tx_max}.",
+    "network_rates": "{received} diterima, {sent} dikirim",
+    "usage_network_label": "Lalu lintas jaringan dalam bit per detik",
+    "usage_network_summary": "Diterima antara {rx_min} dan {rx_max}, dikirim antara {tx_min} dan {tx_max}.",
     "cpu_unmeasured": "Versi klien ini tidak mengukur beban CPU. Perbarui NeoDesk di perangkat untuk melihatnya.",
     "usage_none": "Klien perangkat ini tidak mengirim data penggunaan. Klien RustDesk biasa tidak mengirimnya, NeoDesk mengirimnya.",
     "usage_off": "Klien di perangkat ini tidak mengirim data penggunaan: dimatikan di sana, atau sistem tidak mengizinkannya.",
@@ -6492,7 +6494,7 @@
     "count_line": "{relays} server relay, {rules} aturan penetapan, {reporting} melaporkan penggunaan",
     "status_unknown": "Tidak ada laporan",
     "relay_usage": "{devices} perangkat, {sessions} sesi, {bandwidth}, CPU {cpu}, memori {memory}",
-    "relay_limits": "{sessions} sesi, {bandwidth} Mbps",
+    "relay_limits": "{sessions} sesi, {bandwidth}",
     "edit_named": "Sunting {name}",
     "delete_named": "Hapus {name}",
     "relay_name_hint": "Nama yang Anda kenali, seperti lokasi atau gedung.",

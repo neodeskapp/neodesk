@@ -3629,7 +3629,9 @@
     "sign_out_ends_sessions": "열려 있는 원격 세션도 종료됩니다({count}).",
     "send_windows_key": "Windows 키",
     "cmd_as_ctrl": "자주 쓰는 단축키에서 Cmd를 Ctrl로 보내기",
-    "file_folder_refused": "원격 컴퓨터가 이 폴더를 열지 않았습니다: {error}"
+    "file_folder_refused": "원격 컴퓨터가 이 폴더를 열지 않았습니다: {error}",
+    "zip_too_large": "폴더가 너무 커서 ZIP 압축 파일 하나에 담을 수 없습니다(최대 {size}).",
+    "file_remote_to_remote_too_large": "원격 컴퓨터 간 전송은 브라우저를 거쳐 최대 {size}의 파일을 보냅니다."
   },
   "branding": {
     "identity_desc": "콘솔에 표시되는 애플리케이션 이름과 설명을 사용자 정의하세요.",
@@ -3950,9 +3952,9 @@
     "metric_network": "네트워크",
     "metric_received": "수신",
     "metric_sent": "송신",
-    "network_rates": "수신 {received}/초, 송신 {sent}/초",
-    "usage_network_label": "초당 바이트 단위 네트워크 트래픽",
-    "usage_network_summary": "초당 수신 {rx_min}~{rx_max}, 송신 {tx_min}~{tx_max}입니다.",
+    "network_rates": "수신 {received}, 송신 {sent}",
+    "usage_network_label": "초당 비트 단위 네트워크 트래픽",
+    "usage_network_summary": "수신 {rx_min}~{rx_max}, 송신 {tx_min}~{tx_max}입니다.",
     "cpu_unmeasured": "이 버전의 클라이언트는 CPU 부하를 측정하지 않습니다. 보려면 장치의 NeoDesk를 업데이트하세요.",
     "usage_none": "이 장치의 클라이언트는 사용량 데이터를 보내지 않습니다. 일반 RustDesk 클라이언트는 보내지 않고 NeoDesk는 보냅니다.",
     "usage_off": "이 장치의 클라이언트가 사용량 데이터를 보내지 않습니다. 장치에서 꺼져 있거나 시스템이 허용하지 않습니다.",
@@ -6486,7 +6488,7 @@
     "count_line": "릴레이 서버 {relays}개, 할당 규칙 {rules}개, 사용량 보고 {reporting}개",
     "status_unknown": "보고 없음",
     "relay_usage": "기기 {devices}대, 세션 {sessions}개, {bandwidth}, CPU {cpu}, 메모리 {memory}",
-    "relay_limits": "세션 {sessions}개, {bandwidth} Mbps",
+    "relay_limits": "세션 {sessions}개, {bandwidth}",
     "edit_named": "{name} 편집",
     "delete_named": "{name} 삭제",
     "relay_name_hint": "사이트나 건물처럼 알아보기 쉬운 이름.",

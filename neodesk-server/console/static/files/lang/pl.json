@@ -3692,7 +3692,9 @@
     "sign_out_ends_sessions": "Twoje otwarte sesje zdalne też się zakończą ({count}).",
     "send_windows_key": "Klawisz Windows",
     "cmd_as_ctrl": "Wysyłaj Cmd jako Ctrl w typowych skrótach",
-    "file_folder_refused": "Komputer zdalny nie otworzył tego folderu: {error}"
+    "file_folder_refused": "Komputer zdalny nie otworzył tego folderu: {error}",
+    "zip_too_large": "Folder jest za duży na jedno archiwum ZIP (najwyżej {size}).",
+    "file_remote_to_remote_too_large": "Przesyłanie z jednego komputera zdalnego na drugi przekazuje przez przeglądarkę pliki do {size}."
   },
   "branding": {
     "identity_desc": "Dostosuj nazwę i opis aplikacji wyświetlane w konsoli",
@@ -4013,9 +4015,9 @@
     "metric_network": "Sieć",
     "metric_received": "Odebrano",
     "metric_sent": "Wysłano",
-    "network_rates": "{received}/s odebrano, {sent}/s wysłano",
-    "usage_network_label": "Ruch sieciowy w bajtach na sekundę",
-    "usage_network_summary": "Odebrano od {rx_min} do {rx_max} na sekundę, wysłano od {tx_min} do {tx_max}.",
+    "network_rates": "{received} odebrano, {sent} wysłano",
+    "usage_network_label": "Ruch sieciowy w bitach na sekundę",
+    "usage_network_summary": "Odebrano od {rx_min} do {rx_max}, wysłano od {tx_min} do {tx_max}.",
     "cpu_unmeasured": "Ta wersja klienta nie mierzy obciążenia procesora. Zaktualizuj NeoDesk na urządzeniu, aby je zobaczyć.",
     "usage_none": "Klient tego urządzenia nie wysyła danych o użyciu. Zwykły klient RustDesk tego nie robi, NeoDesk tak.",
     "usage_off": "Klient na tym urządzeniu nie wysyła danych o użyciu: są tam wyłączone albo system na to nie pozwala.",
@@ -6940,7 +6942,7 @@
     "count_line": "Serwery: {relays}, reguły przypisania: {rules}, zgłaszające użycie: {reporting}",
     "status_unknown": "Brak raportów",
     "relay_usage": "Urządzenia: {devices}, sesje: {sessions}, {bandwidth}, CPU {cpu}, pamięć {memory}",
-    "relay_limits": "Sesje: {sessions}, {bandwidth} Mb/s",
+    "relay_limits": "Sesje: {sessions}, {bandwidth}",
     "edit_named": "Edytuj {name}",
     "delete_named": "Usuń {name}",
     "relay_name_hint": "Nazwa, którą rozpoznasz, np. oddział lub budynek.",

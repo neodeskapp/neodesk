@@ -3654,7 +3654,9 @@
         "sign_out_ends_sessions": "Your open remote sessions end too ({count}).",
         "send_windows_key": "Windows key",
         "cmd_as_ctrl": "Send Cmd as Ctrl for common shortcuts",
-        "file_folder_refused": "The remote computer didn't open this folder: {error}"
+        "file_folder_refused": "The remote computer didn't open this folder: {error}",
+        "zip_too_large": "The folder is too large for one ZIP archive (at most {size}).",
+        "file_remote_to_remote_too_large": "A transfer from one remote computer to another passes files up to {size} through the browser."
     },
     "remote_dashboard": {
         "search_placeholder": "Search by name, ID or note",
@@ -4017,9 +4019,9 @@
         "metric_network": "Network",
         "metric_received": "Received",
         "metric_sent": "Sent",
-        "network_rates": "{received}/s received, {sent}/s sent",
-        "usage_network_label": "Network traffic in bytes per second",
-        "usage_network_summary": "Received between {rx_min} and {rx_max} per second, sent between {tx_min} and {tx_max}.",
+        "network_rates": "{received} received, {sent} sent",
+        "usage_network_label": "Network traffic in bits per second",
+        "usage_network_summary": "Received between {rx_min} and {rx_max}, sent between {tx_min} and {tx_max}.",
         "cpu_unmeasured": "This client version doesn't measure CPU load. Update NeoDesk on the device to see it.",
         "usage_none": "This device's client doesn't send usage data. Stock RustDesk clients don't; NeoDesk does.",
         "usage_off": "The client on this device doesn't send usage data: it is turned off there, or the system doesn't allow it.",
@@ -6901,7 +6903,7 @@
         "count_line": "{relays} relay servers, {rules} assignment rules, {reporting} reporting usage",
         "status_unknown": "No reports",
         "relay_usage": "{devices} devices, {sessions} sessions, {bandwidth}, CPU {cpu}, memory {memory}",
-        "relay_limits": "{sessions} sessions, {bandwidth} Mbps",
+        "relay_limits": "{sessions} sessions, {bandwidth}",
         "edit_named": "Edit {name}",
         "delete_named": "Delete {name}",
         "relay_name_hint": "A name you recognise, such as the site or building.",

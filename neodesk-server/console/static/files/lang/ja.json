@@ -3629,7 +3629,9 @@
     "sign_out_ends_sessions": "開いているリモートセッションも終了します（{count}）。",
     "send_windows_key": "Windows キー",
     "cmd_as_ctrl": "よく使うショートカットで Cmd を Ctrl として送る",
-    "file_folder_refused": "リモートコンピューターはこのフォルダーを開きませんでした: {error}"
+    "file_folder_refused": "リモートコンピューターはこのフォルダーを開きませんでした: {error}",
+    "zip_too_large": "フォルダーが大きすぎて 1 つの ZIP アーカイブにまとめられません (最大 {size})。",
+    "file_remote_to_remote_too_large": "リモートコンピューター間の転送では、ブラウザー経由で最大 {size} のファイルを送れます。"
   },
   "branding": {
     "identity_desc": "コンソール全体に表示されるアプリケーション名と説明をカスタマイズする",
@@ -3950,9 +3952,9 @@
     "metric_network": "ネットワーク",
     "metric_received": "受信",
     "metric_sent": "送信",
-    "network_rates": "受信 {received}/秒、送信 {sent}/秒",
-    "usage_network_label": "ネットワーク通信量 (バイト/秒)",
-    "usage_network_summary": "受信は毎秒 {rx_min} から {rx_max}、送信は {tx_min} から {tx_max} です。",
+    "network_rates": "受信 {received}、送信 {sent}",
+    "usage_network_label": "ネットワーク通信量 (ビット/秒)",
+    "usage_network_summary": "受信は {rx_min} から {rx_max}、送信は {tx_min} から {tx_max} です。",
     "cpu_unmeasured": "このバージョンのクライアントは CPU 負荷を測定しません。表示するにはデバイスの NeoDesk を更新してください。",
     "usage_none": "このデバイスのクライアントは使用状況データを送信しません。通常の RustDesk クライアントは送信せず、NeoDesk は送信します。",
     "usage_off": "このデバイスのクライアントは使用状況データを送信しません。デバイス側でオフになっているか、システムが許可していません。",
@@ -6486,7 +6488,7 @@
     "count_line": "リレーサーバー {relays} 台、割り当てルール {rules} 件、使用状況を報告中 {reporting} 台",
     "status_unknown": "報告なし",
     "relay_usage": "デバイス {devices} 台、セッション {sessions} 件、{bandwidth}、CPU {cpu}、メモリー {memory}",
-    "relay_limits": "セッション {sessions} 件、{bandwidth} Mbps",
+    "relay_limits": "セッション {sessions} 件、{bandwidth}",
     "edit_named": "{name} を編集",
     "delete_named": "{name} を削除",
     "relay_name_hint": "拠点や建物名など、分かりやすい名前。",
