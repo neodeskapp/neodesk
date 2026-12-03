@@ -54,7 +54,7 @@
 			filtered,
 			widget.columns.find((c) => c.id === sortBy),
 			dir,
-			i18n.locale
+			i18n.lang
 		)
 	);
 	const view = $derived(pageOf(sorted, page - 1, widget.pageSize));

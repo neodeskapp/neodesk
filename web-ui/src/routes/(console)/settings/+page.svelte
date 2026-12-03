@@ -202,7 +202,7 @@
 					superAdmin: session.isSuperAdmin,
 					canHidePoweredBy: !!session.raw?.branding.canHidePoweredBy,
 					current: tab,
-					locale: i18n.locale
+					locale: i18n.lang
 				})
 			: ([] as SearchHit[])
 	);

@@ -52,7 +52,7 @@
 			value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 		return {
 			path: typeof v.path === 'string' && v.path ? v.path : '/',
-			entries: readEntries(v.entries, i18n.locale),
+			entries: readEntries(v.entries, i18n.lang),
 			has: Array.isArray(v.entries)
 		};
 	});
@@ -104,7 +104,7 @@
 					say(tf('cdap.file_downloaded', '{name} downloaded.', { name }));
 				}
 			},
-			i18n.locale
+			i18n.lang
 		);
 		session = s;
 		say('');

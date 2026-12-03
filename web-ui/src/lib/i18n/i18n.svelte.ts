@@ -1,5 +1,6 @@
 /**
- * Strings and formatting in the console language.
+ * Strings in the console language. Dates, numbers and the rest are
+ * formatted by format.ts in the reader's Formats, not in this language.
  *
  * Strings are the same JSON files as the old console (web-nodejs/lang),
  * merged over English on the server, so a missing key shows English, and
@@ -11,7 +12,7 @@
  */
 
 import { readPref, writePref, PREF } from '#lib/util/storage.ts';
-import { formatNumber } from './format.ts';
+import { formatNumber, pluralRule } from './format.ts';
 
 type Strings = { [k: string]: string | Strings };
 export type Params = Record<string, string | number>;
@@ -24,30 +25,11 @@ export interface Language {
 	rtl: boolean;
 }
 
-/** Whether the browser formats dates for a language (asked once per language; the locale getter runs for every formatted value) */
-// eslint-disable-next-line svelte/prefer-svelte-reactivity -- a cache, nothing renders from it
-const supported = new Map<string, boolean>();
-
 class I18n {
 	strings = $state.raw<Strings>({});
 	lang = $state('en');
 	dir = $state<'ltr' | 'rtl'>('ltr');
 	available = $state.raw<Language[]>([]);
-
-	/** Locale for Intl, or undefined to use the browser's when the console language isn't supported */
-	get locale(): string | undefined {
-		const lang = this.lang;
-		if (!supported.has(lang)) {
-			let ok = false;
-			try {
-				ok = Intl.DateTimeFormat.supportedLocalesOf([lang]).length > 0;
-			} catch {
-				/* not a valid language tag */
-			}
-			supported.set(lang, ok);
-		}
-		return supported.get(lang) ? lang : undefined;
-	}
 }
 
 export const i18n = new I18n();
@@ -87,18 +69,9 @@ export function has(key: string): boolean {
 	return lookup(i18n.strings, key) !== undefined;
 }
 
-// eslint-disable-next-line svelte/prefer-svelte-reactivity -- a cache, nothing renders from it
-const pluralRules = new Map<string, Intl.PluralRules>();
-
 /** The plural category of a count in the console language: 'one', 'few', 'many' ... ('other' when the browser doesn't know the language) */
 export function pluralCategory(count: number): Intl.LDMLPluralRule {
-	const locale = i18n.locale ?? 'en';
-	let rules = pluralRules.get(locale);
-	if (!rules) {
-		rules = new Intl.PluralRules(locale);
-		pluralRules.set(locale, rules);
-	}
-	return Number.isFinite(count) ? rules.select(count) : 'other';
+	return pluralRule(count, i18n.lang);
 }
 
 /**

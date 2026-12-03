@@ -184,7 +184,7 @@
 			sortValue: sortColumn.sortValue,
 			compare: sortColumn.compare,
 			dir: sort.dir,
-			locale: i18n.locale
+			locale: i18n.lang
 		});
 	});
 
