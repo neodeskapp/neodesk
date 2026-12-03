@@ -11,6 +11,7 @@ import (
 
 	"github.com/coder/websocket"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/renamed"
 )
 
 // ──────────────────────────────────────────────────────────────────────
@@ -94,6 +95,14 @@ type QualityAdjustPayload struct {
 // HandleQualityReport processes a quality report from the browser and
 // computes adaptive quality adjustments for the device.
 func (g *Gateway) HandleQualityReport(ctx context.Context, sessionID string, payload json.RawMessage) {
+	// A tab from before the formats standard sends the old names: logged
+	// once per session, the report changes nothing
+	if refused := renamed.InJSON(renamed.QualityReport, payload); refused != "" {
+		if _, seen := g.renamedLogged.LoadOrStore("quality:"+sessionID, true); !seen {
+			log.Printf("[cdap] %s: quality report refused: %s", sessionID, refused)
+		}
+		return
+	}
 	var report QualityReportPayload
 	if err := json.Unmarshal(payload, &report); err != nil {
 		return

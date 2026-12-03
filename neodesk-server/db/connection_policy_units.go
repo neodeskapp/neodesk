@@ -28,6 +28,16 @@ var storedUnits = []struct {
 			"idle_lock_timeout":    {Name: "idle_lock_timeout_minutes"},
 		},
 	},
+	{
+		// the manifest a CDAP agent registered with, which the API answers
+		// for a device that is offline
+		what:  "the stored CDAP manifests",
+		rows:  `SELECT key, COALESCE(value, '') FROM server_config WHERE key LIKE 'cdap_manifest_%'`,
+		table: "server_config",
+		changes: map[string]storedjson.Change{
+			"heartbeat_interval": {Name: "heartbeat_interval_seconds"},
+		},
+	},
 }
 
 // nameStoredUnits renames the members of storedUnits in every row: list

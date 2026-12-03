@@ -53,3 +53,29 @@ func TestConnectionPolicyNamesItsMinutes(t *testing.T) {
 		}
 	})
 }
+
+// TestStoredCDAPManifestNamesItsHeartbeat: a manifest a CDAP agent
+// registered with before the formats standard has its heartbeat interval
+// as heartbeat_interval_seconds after the next start, so the API answers
+// one name for a device that is offline.
+func TestStoredCDAPManifestNamesItsHeartbeat(t *testing.T) {
+	panelGroupStores(t, func(t *testing.T, database Database) {
+		key := "cdap_manifest_units-" + strings.ReplaceAll(t.Name(), "/", "-")
+		t.Cleanup(func() { _ = database.DeleteConfig(key) })
+		if err := database.SetConfig(key, `{"manifest_version":"1.0","device":{"name":"Pump"},"heartbeat_interval" : 120}`); err != nil {
+			t.Fatal(err)
+		}
+		for range 2 {
+			if err := database.Migrate(); err != nil {
+				t.Fatal(err)
+			}
+		}
+		got, err := database.GetConfig(key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if want := `{"manifest_version":"1.0","device":{"name":"Pump"},"heartbeat_interval_seconds":120}`; got != want {
+			t.Errorf("manifest %s, want %s", got, want)
+		}
+	})
+}

@@ -31,14 +31,17 @@ import (
 
 // Gateway is the CDAP WebSocket server.
 type Gateway struct {
-	cfg       *config.Config
-	db        db.Database
-	peerMap   *peer.Map
-	eventBus  *events.Bus
-	auditLog  *audit.Logger
-	blocklist *security.Blocklist
-	jwt       *auth.JWTManager
-	limiter   *ratelimit.IPLimiter
+	// renamedLogged holds the agents whose manifest was refused for a
+	// renamed field, so each is logged once and not on every reconnect
+	renamedLogged sync.Map
+	cfg           *config.Config
+	db            db.Database
+	peerMap       *peer.Map
+	eventBus      *events.Bus
+	auditLog      *audit.Logger
+	blocklist     *security.Blocklist
+	jwt           *auth.JWTManager
+	limiter       *ratelimit.IPLimiter
 	// signins counts failed password sign-ins per account ("user:<name>")
 	// and per address ("ip:<address>").
 	signins *ratelimit.IPLimiter
