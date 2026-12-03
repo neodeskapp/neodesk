@@ -168,14 +168,14 @@ type UserJSON struct {
 
 // GroupJSON is a group resource.
 type GroupJSON struct {
-	Schemas     []string  `json:"schemas"`
-	ID          string    `json:"id"`
-	ExternalID  string    `json:"externalId,omitempty"`
-	DisplayName string    `json:"displayName"`
+	Schemas     []string `json:"schemas"`
+	ID          string   `json:"id"`
+	ExternalID  string   `json:"externalId,omitempty"`
+	DisplayName string   `json:"displayName"`
 	// Members is nil for excludedAttributes=members, else a list, empty
 	// for none.
 	Members *[]refJSON `json:"members,omitempty"`
-	Meta        meta      `json:"meta"`
+	Meta    meta       `json:"meta"`
 }
 
 func stamp(t time.Time) string {
