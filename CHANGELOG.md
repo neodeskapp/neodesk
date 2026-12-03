@@ -1,5 +1,82 @@
 ## [Unreleased]
 
+First release candidate of 4.0.0, a new major version. Many entries
+under Changed and Removed need action after the update; the release
+notes list them under "Updating from 3.6.0 or 3.7.0-rc.1".
+
+### Added
+- Sign-in with passkeys and security keys, as a second factor and
+  without a password; roles can be made to use a passkey.
+- SAML 2.0 sign-in on Settings, Single sign-on, and a switch for a super
+  admin to turn password sign-in off.
+- SCIM 2.0 provisioning of accounts and user groups, with API tokens of
+  their own scope.
+- Allowed networks for console sign-in on Settings, Sign-in, and
+  CONSOLE_ALLOW_FROM, which wins over the saved list.
+- Custom roles on the Permissions page, usable in LDAP, OIDC and SAML
+  role maps.
+- Export and erase one account's personal data.
+- Session recordings kept on the server: rules per server,
+  organization, device group and device, folder or S3 storage, sealed
+  pieces, retention, a size cap, legal hold, a player in the console and
+  a watermark for NeoDesk Viewer.
+- Device fields: definitions on Settings, Device fields, values on the
+  device page and in bulk, filters, sorting and search in the device
+  list, CSV import and export, presets on enrollment tokens, tags turned
+  into fields, selection by field in groups, fleet tasks and reports,
+  and alerts on date fields.
+- Device passwords set from the console, sent to the device as a sealed
+  hash and used to connect without showing them.
+- A terminal and files for devices without a desktop (NeoDesk
+  Headless), and the Windows Server commands on Add computers, Server.
+- Paused computers show as paused, in the console and to a connecting
+  app, and stay out of offline alerts.
+- USB and drive rules kept on the server, default rules on the page,
+  Use the default rules per kind, and the devices' reports counted.
+- Shared address books: an Address books page, the books served to the
+  apps with members and rules, and devices adding themselves to books
+  that allow it.
+- Maintenance windows that hold alerts, on the Automation page and in
+  the device list, ended and extended from there; fleet tasks can hold
+  the alerts of their devices while they run.
+- Alert rules can be paused or muted for one device and have quiet
+  hours with a summary at their end.
+- Notification channels: Slack, Microsoft Teams, Discord, ntfy, Gotify
+  and Pushover, managed with webhooks on Settings, Integrations;
+  recipients picked in the console for rules, workflows, help requests
+  and chat.
+- Scheduled reports by mail.
+- Run now and Cancel for fleet tasks.
+- The audit log sealed into a hash chain, checked with
+  `neodesk audit verify`, with a retention setting (90 days by default)
+  and the permission audit.verify.
+- Search the whole audit log and export it as CSV.
+- SIEM forwarding over syslog (TLS, TCP, UDP) as JSON or CEF, and audit
+  entries and sign-ins as integration events.
+- Tickets from mails to a support mailbox, with answers mailed back;
+  staff edit and delete their own comments and reopen tickets.
+- Installed Companions update from their server on Windows and macOS;
+  the console imports Companion releases every 6 hours
+  (NEODESK_COMPANION_AUTO_IMPORT=off keeps it off).
+- Pilot and Production groups for Companion updates, with signed pins,
+  promotion and rollback.
+- Idle time can be left out of billed sessions; billing rules in every
+  console language.
+- Off-site recovery: `neodesk-server backup --offsite` with a daily
+  systemd timer into two restic repositories, and
+  `neodesk-server restore --offsite`.
+- An OpenAPI 3.1 description of the HTTP API at /api/openapi.json.
+- Wake-on-LAN through the relay node of the device's site.
+- Access rules can switch privacy mode on or off.
+- A waiting device hears the moment it is approved.
+- Remember me keeps a console session for SESSION_REMEMBER_MAX_AGE
+  (30 days by default, 0 hides the box).
+- Deleting unused background pictures, and Reset with the uploaded
+  pictures.
+- Dates, numbers, sizes and money in the console, mails and the command
+  line follow the reader's language, region and time zone; mails use
+  the browser's language until the account picks one.
+
 ### Changed
 - Branding: the accent colour saved under Settings, Branding now applies
   with the light, dark and system themes too, not only with the Custom
@@ -10,12 +87,105 @@
   and a lighter one on the dark theme, with black or white text on it,
   whichever reads better. To get NeoDesk's blue back, empty the accent
   colour or switch the branding mode to NeoDesk.
+- BILLING_TIMEZONE is replaced by SERVER_TIMEZONE, one IANA time zone
+  for billing, maintenance windows, reports, backups, alerts, mails,
+  fleet and workflow schedules and file names, UTC by default. The
+  process zone (TZ, /etc/localtime) is no longer read. The time settings
+  API field is server_timezone and the command line flag
+  --server-timezone.
+- Log lines start with a UTC RFC 3339 time with milliseconds in text
+  mode too.
+- Billing keeps money as integer minor units of an ISO 4217 currency:
+  the API fields are overage_rate_minor, hourly_rate_minor,
+  amount_included_minor and amount_overage_minor, the package preview
+  has overage_totals, an assignment bills in its package's currency,
+  new packages default to EUR and round to 1 minute.
+- Work report required and Rounding of new packages are console
+  settings; BILLING_REQUIRE_WORK_REPORT and BILLING_ROUNDING_MINUTES
+  only seed them.
+- Every CSV export is UTF-8 with a byte order mark, comma separated,
+  with CRLF line ends, RFC 3339 times and decimal amounts, under new
+  file names (billing-reports-YYYY-MM-DD.csv,
+  <type>-report-YYYY-MM-DD.csv). The work reports PDF comes from the
+  console only, in the reader's language.
+- Chat protocol version 3 (RFC 3339 times, size_bytes); version 2 is
+  refused with 503 update_required. The device protocol names its
+  units and sends RFC 3339 times. Chat, telemetry details, fleet runs
+  and resource rules need NeoDesk Desktop 1.6.0-rc.2 or NeoDesk
+  Companion 0.0.15.
+- The resource policy API names its units (cpu_limit_percent,
+  ram_limit_percent, brightness_percent, bandwidth_limit_bps,
+  disk_quota_bytes); stored rules are converted.
+- Every API time is RFC 3339 UTC with milliseconds, unset times are
+  null, and fields that were Unix numbers (*_ms) are *_at. (#580)
+- Product limits are decimal and a little lower (a logo 2,000,000
+  bytes, ticket attachments 25,000,000, chat files 50,000,000);
+  UPDATE_MIN_FREE_MB and NEODESK_CLIENT_BUILD_MIN_FREE_MB count decimal
+  MB. (#586)
+- Branded Companions are built in embedded mode only; without
+  NEODESK_CLIENT_GENERATOR_MODE=embedded bundle changes answer 409
+  embedded_builds_required.
+- A server with its own NEODESK_COMPANION_RELEASE_PUBLIC_KEY also
+  imports the official Companion releases for generic Companions.
+- New installs check the server key on punch-hole and relay requests;
+  existing installs keep it off and offer Require the key on Settings,
+  Joining.
+- Usernames that differ only in letter case are refused; existing pairs
+  are named in the log at start.
+- The update policy offers Stable and Beta; Development builds is
+  dropped from stored policies.
+- The client API port counts requests per device instead of per
+  address.
+- Quick support and invite pages no longer load the custom CSS and show
+  the address the link comes from.
+- Your own row on Users no longer changes your e-mail or password.
+- /api/database/stats gives size in decimal units on both databases.
+
+### Removed
+- The generator's download mode, its template install and installer
+  scripts.
+- Billing exchange rates: /api/panel/billing/currencies,
+  /api/billing/currencies and `neodesk billing currencies` and
+  `currency-set`.
+- The Development builds update channel in the update policy.
 
 ### Fixed
 - Branding: the readability check on the settings page no longer warns
   about white text on the accent colour while the console runs the
   light, dark or system theme, where no page shows that pair. It reports
   the contrast of saved colours with the Custom theme only.
+- Fleet tasks, workflows and compliance stay in the device scope of
+  their account, checked at every scheduled run; runs stop for disabled
+  accounts and ones without Fleet.
+- A resolved or cancelled help request stays closed on Accept.
+- The apps read their policy, recording and resource rules and upload
+  recordings at the client API port.
+- Cron schedules run at the next valid time when the clocks skip an
+  hour.
+- Group and folder names beyond ASCII are no longer cut at 80 bytes.
+- Long device lists keep their names and columns.
+- The audit log page shows entries older than the newest 500.
+- A device's last online time is stored as UTC on SQLite.
+- Many more actions write audit entries, and the audit log names who
+  the console acted for.
+- Translations, plural forms and API errors in the request's language
+  across all console languages.
+
+### Security
+- The console's TLS listeners no longer offer RSA key exchange or
+  CBC-SHA256 suites.
+- Logs show only the start of relay and device UUIDs and leave out the
+  query strings of proxied requests.
+- Organization routes, organization lists and fleet resources answer
+  only for organizations the account may reach.
+- Invites and join approvals are held to the folders the account may
+  use.
+- Folder redirects stay on the console's host when the path starts with
+  a backslash.
+- Branding uploads whose bytes aren't the picture they claim are
+  refused.
+- An API token can't act on its own account through another spelling
+  of its ID.
 
 ---
 
