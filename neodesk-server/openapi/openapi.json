@@ -2344,7 +2344,7 @@
    "patch": {
     "operationId": "automationRuleUpdate",
     "summary": "Change an alert rule",
-    "description": "Writes every field of the body that names a field of a rule, null included, with the checks of the create. A cooldown_secs of 0 or null is stored as 300.",
+    "description": "Writes every field of the body that names a field of a rule, null included, with the checks of the create. A cooldown_seconds of 0 or null is stored as 300.",
     "tags": [
      "automation"
     ],
@@ -24172,7 +24172,7 @@
    "get": {
     "operationId": "networkStats",
     "summary": "Count the targets that are up and down",
-    "description": "avg_latency is the mean of the last round trip times of the targets that have one, null when none has.",
+    "description": "avg_latency_ms is the mean of the last round trip times of the targets that have one, in milliseconds, null when none has.",
     "tags": [
      "network"
     ],
@@ -42793,7 +42793,7 @@
    "put": {
     "operationId": "recordingsHold",
     "summary": "Put a recording on legal hold, with a reason, or change the reason of a hold",
-    "description": "A held recording is kept past its retention and can't be deleted until the hold is lifted. Changing the reason also sets hold_ms, hold_by and hold_by_id anew. Writes recording_hold_set, or recording_hold_changed for a held recording, to the audit log with the reason.",
+    "description": "A held recording is kept past its retention and can't be deleted until the hold is lifted. Changing the reason also sets held_at, hold_by and hold_by_id anew. Writes recording_hold_set, or recording_hold_changed for a held recording, to the audit log with the reason.",
     "tags": [
      "recordings"
     ],
@@ -44974,7 +44974,7 @@
     },
     "responses": {
      "200": {
-      "description": "The file neodesk_<type>_<YYYY-MM-DD>.csv",
+      "description": "The file <type>-report-<YYYY-MM-DD>.csv, the day in the server's time zone",
       "content": {
        "text/csv": {
         "schema": {
@@ -116441,7 +116441,7 @@
    },
    "SnoozeBody": {
     "type": "object",
-    "description": "Until when: until_ms, or minutes from now. At most 366 days.",
+    "description": "Until when: ends_at (an RFC 3339 time), or minutes from now. At most 366 days.",
     "properties": {
      "ends_at": {
       "type": "string",
