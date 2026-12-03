@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/ownershipinventory"
 )
 
 // guard is what the route table puts in front of one route's handler.
@@ -104,14 +106,15 @@ func routeTable(t *testing.T) map[string]guard {
 				return true
 			}
 			sel, ok := call.Fun.(*ast.SelectorExpr)
-			if !ok || sel.Sel.Name != "HandleFunc" {
+			if !ok || sel.Sel.Name != "HandleFunc" && sel.Sel.Name != "Handle" {
 				return true
 			}
 			if x, ok := sel.X.(*ast.Ident); !ok || x.Name != "mux" {
 				return true
 			}
 			lit, ok := call.Args[0].(*ast.BasicLit)
-			if !ok {
+			if !ok || lit.Kind != token.STRING {
+				t.Errorf("register a literal API route or extend routeTable to read %s", fset.Position(call.Pos()))
 				return true
 			}
 			pattern, _ := strconv.Unquote(lit.Value)
@@ -318,4 +321,15 @@ func TestEveryRouteNamesItsPermission(t *testing.T) {
 			t.Errorf("%s changes accounts, roles or keys without requirePerson", pattern)
 		}
 	}
+}
+
+// The permission table sees the direct and in-process registrations, even the
+// routes that reject requests from an external listener.
+func TestDirectAPIOwnershipInventory(t *testing.T) {
+	table := routeTable(t)
+	patterns := make([]string, 0, len(table))
+	for pattern := range table {
+		patterns = append(patterns, pattern)
+	}
+	ownershipinventory.Check(t, "direct-http", patterns)
 }
