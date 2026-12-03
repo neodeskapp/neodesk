@@ -85,21 +85,48 @@ func TestBumpVersionPatch(t *testing.T) {
 	writeTree(t, root, versionTree("3.5.270"))
 	runBump(root, nil, "--patch").want(t, 0, "Version 3.5.270 → 3.5.271\nUpdated files:\n"+
 		"  - VERSION\n  - install/neodesk.sh\n  - install/neodesk.ps1\n  - install/neodesk-docker.sh\n  - docker/Dockerfile\n  - docker/Dockerfile.server\n"+
-		"  - install/install.sh\n  - docker/entrypoint.sh\n  - neodesk-server/VERSION\n  - neodesk-server/internal/productversion/VERSION\n"+
-		"  - CHANGELOG.md\n", "")
+		"  - install/install.sh\n  - docker/entrypoint.sh\n  - neodesk-server/VERSION\n  - neodesk-server/internal/productversion/VERSION\n", "")
 	got := readTree(t, root)
 	want := versionTree("3.5.271")
-	// The changelog's new section has today's date (UTC) and the compare link
-	want["CHANGELOG.md"] = "## [Unreleased]\n\n### Changed\n- _(none yet)_\n\n---\n\n" +
-		"## [3.5.271] — 2026-11-22\n\n### Changed\n- _(none yet)_\n\n---\n\n## [3.5.270] — 2026-11-21\n\n- x\n\n" +
-		"[3.5.270]: https://github.com/neodeskapp/neodesk/compare/v3.5.269...v3.5.270\n" +
-		"[3.5.271]: https://github.com/neodeskapp/neodesk/compare/v3.5.270...v3.5.271\n"
+	// The development build's bump opens no section in the changelog: what
+	// is under Unreleased stays there until a release
+	want["CHANGELOG.md"] = versionTree("3.5.270")["CHANGELOG.md"]
 	for name, text := range want {
 		if got[name] != text {
 			t.Errorf("%s:\n%q\nwant:\n%q", name, got[name], text)
 		}
 	}
 	runBump(root, nil, "--verify").want(t, 0, "All Tier 1/2 version files match VERSION (3.5.271).\n", "")
+
+	// Entries written under Unreleased survive any number of these bumps
+	entries := "## [Unreleased]\n\n### Fixed\n- a\n\n---\n\n## [3.5.270] — 2026-11-21\n\n- x\n"
+	writeTree(t, root, map[string]string{"CHANGELOG.md": entries})
+	for range 3 {
+		if r := runBump(root, nil, "--patch"); r.code != 0 || strings.Contains(r.stdout, "CHANGELOG") {
+			t.Fatalf("got %+v", r)
+		}
+	}
+	if got := readTree(t, root); got["VERSION"] != "3.5.274\n" || got["CHANGELOG.md"] != entries {
+		t.Errorf("after three bumps: VERSION %q, changelog:\n%q", got["VERSION"], got["CHANGELOG.md"])
+	}
+}
+
+// A release (--set, --minor) turns Unreleased into its section, with
+// today's date (UTC) and the compare link, and opens a new Unreleased.
+func TestBumpVersionReleaseOpensItsSection(t *testing.T) {
+	root := t.TempDir()
+	writeTree(t, root, versionTree("3.5.270"))
+	runBump(root, nil, "--set", "3.5.271").want(t, 0, "Version 3.5.270 → 3.5.271\nUpdated files:\n"+
+		"  - VERSION\n  - install/neodesk.sh\n  - install/neodesk.ps1\n  - install/neodesk-docker.sh\n  - docker/Dockerfile\n  - docker/Dockerfile.server\n"+
+		"  - install/install.sh\n  - docker/entrypoint.sh\n  - neodesk-server/VERSION\n  - neodesk-server/internal/productversion/VERSION\n"+
+		"  - CHANGELOG.md\n", "")
+	want := "## [Unreleased]\n\n### Changed\n- _(none yet)_\n\n---\n\n" +
+		"## [3.5.271] — 2026-11-22\n\n### Changed\n- _(none yet)_\n\n---\n\n## [3.5.270] — 2026-11-21\n\n- x\n\n" +
+		"[3.5.270]: https://github.com/neodeskapp/neodesk/compare/v3.5.269...v3.5.270\n" +
+		"[3.5.271]: https://github.com/neodeskapp/neodesk/compare/v3.5.270...v3.5.271\n"
+	if got := readTree(t, root)["CHANGELOG.md"]; got != want {
+		t.Errorf("changelog:\n%q\nwant:\n%q", got, want)
+	}
 }
 
 func TestBumpVersionMinorInAFork(t *testing.T) {
@@ -229,7 +256,7 @@ func TestBumpVersionChangelog(t *testing.T) {
 			tree := versionTree("3.5.270")
 			tree["CHANGELOG.md"] = c.before
 			writeTree(t, root, tree)
-			r := runBump(root, nil, "--patch")
+			r := runBump(root, nil, "--set", "3.5.271")
 			if got := readTree(t, root)["CHANGELOG.md"]; got != c.after {
 				t.Errorf("changelog:\n%q\nwant:\n%q", got, c.after)
 			}
