@@ -12,6 +12,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import FormStatus from '#lib/ui/FormStatus.svelte';
 	import Select from '#lib/ui/Select.svelte';
+	import SearchField from '#lib/ui/SearchField.svelte';
 	import States from '#lib/ui/States.svelte';
 	import Time from '#lib/ui/Time.svelte';
 	import Version from '#lib/ui/Version.svelte';
@@ -187,13 +188,7 @@
 		</div>
 		<h3>{t('companion.rollout_devices')}</h3>
 		<div class="rollout-actions">
-			<input
-				class="form-input"
-				type="search"
-				bind:value={query}
-				aria-label={t('companion.rollout_find_device')}
-				placeholder={t('companion.rollout_find_device')}
-			/>
+			<SearchField label={t('companion.rollout_find_device')} bind:value={query} />
 			<Select
 				aria-label={t('companion.rollout_group')}
 				options={[{ value: 'all', label: t('companion.rollout_all_groups') }, ...groupOptions]}
@@ -281,8 +276,7 @@
 		align-items: center;
 		gap: var(--space-2);
 	}
-	.rollout-actions :global(.form-select),
-	input {
+	.rollout-actions :global(.form-select) {
 		width: auto;
 	}
 </style>
