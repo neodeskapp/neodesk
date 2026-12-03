@@ -16,6 +16,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	consoleconfig "github.com/neodeskapp/neodesk/neodesk-server/console/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/managedconfig"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/settingsbackup"
@@ -40,10 +41,18 @@ type recoveryFile struct {
 func stageRecoveryFiles(ctx context.Context, data, keys string, options offsiteConfig, cfg *config.Config, panel *consoleconfig.Config, recordingBase, dsn string, postgres bool) error {
 	paths := settingsbackup.FileOptions(panel, dsn)
 	serverDir := filepath.Dir(cfg.KeyFile)
+	// The console keeps the key of its integrations' secrets in its keys
+	// folder, else its data folder; a restore puts it back into server/,
+	// the restored keys folder.
+	consoleKeys := panel.KeysPath
+	if consoleKeys == "" {
+		consoleKeys = panel.DataDir
+	}
 	keyFiles := []recoveryFile{
 		{"server/id_ed25519", cfg.KeyFile, "KEY_FILE", true},
 		{"server/id_ed25519.pub", cfg.KeyFile + ".pub", "", false},
 		{"server/" + devicevault.KeyFileName, filepath.Join(serverDir, devicevault.KeyFileName), "", false},
+		{"server/" + integrations.KeyFileName, filepath.Join(consoleKeys, integrations.KeyFileName), "", false},
 		{"server/.api_key", filepath.Join(serverDir, ".api_key"), "", false},
 		{"server/.remote_target_vault_key", filepath.Join(serverDir, ".remote_target_vault_key"), "", false},
 		{"server/" + hub.KeyFileName, filepath.Join(serverDir, hub.KeyFileName), "", false},
