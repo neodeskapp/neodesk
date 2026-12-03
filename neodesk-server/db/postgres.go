@@ -919,6 +919,12 @@ func (pg *PostgresDB) Migrate() error {
 	if err := migrateResourcePolicyUnits(pg); err != nil {
 		return err
 	}
+	if err := EnsureTenantSchema(func(stmt string) error {
+		_, err := pg.pool.Exec(pg.ctx, stmt)
+		return err
+	}); err != nil {
+		return err
+	}
 	// Directory accounts get the name their directory signs them in under
 	return pg.lowerCaseDirectoryAccounts()
 }

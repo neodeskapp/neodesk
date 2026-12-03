@@ -2034,3 +2034,19 @@ worker	Peer registry and connection housekeeping	signal/server	platform-job
 worker	Registry and Valkey replica heartbeats	cluster_start	platform-job
 worker	Restic off-site backups and verification	offsite_cmd	platform-job
 worker	Site relay audit buffer and reconnect	relaynode/hub	platform-job
+table	tenant_device_owners	db/tenant_schema	device
+table	tenant_group_assignments	db/tenant_schema	identity
+table	tenant_group_roles	db/tenant_schema	identity
+table	tenant_groups	db/tenant_schema	identity
+table	tenant_legacy_tenants	db/tenant_schema	legacy
+table	tenant_memberships	db/tenant_schema	identity
+table	tenant_migration_records	db/tenant_schema	history
+table	tenant_organizations	db/tenant_schema	organization
+table	tenant_ownership_migration	db/tenant_schema	platform
+table	tenant_platform_grants	db/tenant_schema	platform
+table	tenant_principal_sources	db/tenant_schema	identity
+table	tenant_principals	db/tenant_schema	identity
+table	tenant_role_assignments	db/tenant_schema	identity
+table	tenant_role_permissions	db/tenant_schema	identity
+table	tenant_roles	db/tenant_schema	identity
+table	tenant_history_owners	db/tenant_schema	history

@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -41,11 +42,12 @@ type column struct {
 	pk       int
 }
 
-// foreignKey is a single-column foreign key: column points at
-// refTable.refColumn, and onDelete is what deleting the row it points at
-// does: "CASCADE", "SET NULL" or another action.
+// foreignKey is a foreign key: columns point at refColumns of refTable, in
+// the same order, and onDelete is what deleting the row it points at does:
+// "CASCADE", "SET NULL" or another action.
 type foreignKey struct {
-	column, refTable, refColumn, onDelete string
+	columns, refColumns []string
+	refTable, onDelete  string
 }
 
 // table is one table: its columns in table order, its primary key and its
@@ -96,11 +98,14 @@ const sqliteColumnsQuery = `
 	WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite\_%' ESCAPE '\'
 	ORDER BY m.name, p.cid`
 
+// The refs queries return one row per column of each foreign key: the
+// table, an id of the key within the database, the column's place in the
+// key, the column, the table and column it points at, and the delete rule.
 const sqliteRefsQuery = `
-	SELECT m.name, f."from", f."table", COALESCE(f."to", ''), UPPER(f.on_delete),
-	       (SELECT COUNT(*) FROM pragma_foreign_key_list(m.name) g WHERE g.id = f.id)
+	SELECT m.name, CAST(f.id AS TEXT), f.seq, f."from", f."table", COALESCE(f."to", ''), UPPER(f.on_delete)
 	FROM sqlite_master m JOIN pragma_foreign_key_list(m.name) f
-	WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite\_%' ESCAPE '\'`
+	WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite\_%' ESCAPE '\'
+	ORDER BY 1, 2, 3`
 
 const postgresColumnsQuery = `
 	SELECT c.relname, a.attname, format_type(a.atttypid, a.atttypmod), a.attnotnull,
@@ -116,17 +121,18 @@ const postgresColumnsQuery = `
 	ORDER BY c.relname, a.attnum`
 
 const postgresRefsQuery = `
-	SELECT c.relname, a.attname, r.relname, ra.attname,
+	SELECT c.relname, k.oid::text, u.ord, a.attname, r.relname, ra.attname,
 	       CASE k.confdeltype WHEN 'c' THEN 'CASCADE' WHEN 'n' THEN 'SET NULL' WHEN 'd' THEN 'SET DEFAULT'
-	                          WHEN 'r' THEN 'RESTRICT' ELSE 'NO ACTION' END,
-	       cardinality(k.conkey)
+	                          WHEN 'r' THEN 'RESTRICT' ELSE 'NO ACTION' END
 	FROM pg_constraint k
 	JOIN pg_class c ON c.oid = k.conrelid
 	JOIN pg_class r ON r.oid = k.confrelid
 	JOIN pg_namespace n ON n.oid = c.relnamespace
-	JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = k.conkey[1]
-	JOIN pg_attribute ra ON ra.attrelid = r.oid AND ra.attnum = k.confkey[1]
-	WHERE k.contype = 'f' AND n.nspname = current_schema()`
+	CROSS JOIN LATERAL unnest(k.conkey, k.confkey) WITH ORDINALITY AS u(col, refcol, ord)
+	JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = u.col
+	JOIN pg_attribute ra ON ra.attrelid = r.oid AND ra.attnum = u.refcol
+	WHERE k.contype = 'f' AND n.nspname = current_schema()
+	ORDER BY 1, 2, 3`
 
 // readCatalog reads the tables, columns and foreign keys of a database.
 func readCatalog(ctx context.Context, q queryer, pg bool) (*catalog, error) {
@@ -193,25 +199,36 @@ func readCatalog(ctx context.Context, q queryer, pg bool) (*catalog, error) {
 		return nil, fmt.Errorf("read the foreign keys: %w", err)
 	}
 	defer rows.Close()
+	var current *foreignKey
+	var currentTable, currentID string
+	finish := func() {
+		if current == nil {
+			return
+		}
+		if t := cat.tables[currentTable]; t != nil {
+			// SQLite: a key that names no columns points at the primary key.
+			if rt := cat.tables[current.refTable]; rt != nil && slices.Contains(current.refColumns, "") && len(rt.pk) == len(current.columns) {
+				current.refColumns = slices.Clone(rt.pk)
+			}
+			t.fks = append(t.fks, *current)
+		}
+		current = nil
+	}
 	for rows.Next() {
-		var from string
-		var fk foreignKey
-		var columns int
-		if err := rows.Scan(&from, &fk.column, &fk.refTable, &fk.refColumn, &fk.onDelete, &columns); err != nil {
+		var from, id, column, refTable, refColumn, onDelete string
+		var seq int
+		if err := rows.Scan(&from, &id, &seq, &column, &refTable, &refColumn, &onDelete); err != nil {
 			return nil, fmt.Errorf("read the foreign keys: %w", err)
 		}
-		t := cat.tables[from]
-		if t == nil || columns != 1 {
-			continue
+		if current == nil || from != currentTable || id != currentID {
+			finish()
+			current = &foreignKey{refTable: refTable, onDelete: onDelete}
+			currentTable, currentID = from, id
 		}
-		if fk.refColumn == "" {
-			// SQLite: a key that names no column points at the primary key.
-			if rt := cat.tables[fk.refTable]; rt != nil && len(rt.pk) == 1 {
-				fk.refColumn = rt.pk[0]
-			}
-		}
-		t.fks = append(t.fks, fk)
+		current.columns = append(current.columns, column)
+		current.refColumns = append(current.refColumns, refColumn)
 	}
+	finish()
 	return cat, rows.Err()
 }
 

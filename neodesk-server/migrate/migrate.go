@@ -8,6 +8,7 @@
 //	pg2sqlite — move a whole install from PostgreSQL to SQLite
 //	backup    — Create timestamped backup of a SQLite file
 //	ownership-preview — Report legacy ownership and migration conflicts without writes
+//	ownership-backfill — Prepare the tenant ownership tables in restartable stages
 //
 // Usage:
 //
@@ -83,16 +84,22 @@ func Main(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("neodesk-server migrate", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	flags.Usage = func() { printUsage(stdout) }
-	mode := flags.String("mode", "", "Migration mode: rust2go, sqlite2pg, pg2sqlite, backup, ownership-preview")
+	mode := flags.String("mode", "", "Migration mode: rust2go, sqlite2pg, pg2sqlite, backup, ownership-preview, ownership-backfill")
 	src := flags.String("src", "", "Source: SQLite file path or postgres:// DSN")
 	dst := flags.String("dst", "", "Destination: SQLite file path or postgres:// DSN (default: auto)")
 	backupOnly := flags.Bool("backup-only", false, "Create backup only (legacy flag, same as -mode backup)")
 	overwrite := flags.Bool("overwrite", false, "Replace an existing SQLite file at -dst, or everything in the PostgreSQL database at -dst")
 	skipLeftovers := flags.Bool("skip-leftovers", false, "sqlite2pg, pg2sqlite: leave out source tables and columns the server's schema does not have, instead of failing")
+	ownershipMappings := flags.String("ownership-mappings", "", "ownership-backfill: JSON file of reviewed legacy tenant mappings and platform grants")
 	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
+		return 2
+	}
+
+	if *ownershipMappings != "" && *mode != "ownership-backfill" {
+		fmt.Fprintln(stderr, "-ownership-mappings applies to -mode ownership-backfill")
 		return 2
 	}
 
@@ -113,12 +120,18 @@ func Main(args []string, stdout, stderr io.Writer) int {
 		err = runSQLite2PG(*src, *dst, moveOptions{overwrite: *overwrite, skipLeftovers: *skipLeftovers})
 	case "pg2sqlite":
 		err = runPG2SQLite(*src, *dst, moveOptions{overwrite: *overwrite, skipLeftovers: *skipLeftovers})
-	case "ownership-preview":
+	case "ownership-preview", "ownership-backfill":
 		if *src == "" || *dst != "" || *overwrite || *backupOnly || *skipLeftovers || flags.NArg() != 0 {
 			fmt.Fprintf(stderr, "Usage: neodesk-server migrate -mode %s -src <sqlite-path or postgres:// DSN>\n", *mode)
 			return 2
 		}
-		if err := runOwnershipPreview(context.Background(), *src, stdout, stderr); err != nil {
+		run := runOwnershipPreview
+		if *mode == "ownership-backfill" {
+			run = func(ctx context.Context, src string, stdout, stderr io.Writer) error {
+				return runOwnershipBackfill(ctx, src, *ownershipMappings, stdout, stderr)
+			}
+		}
+		if err := run(context.Background(), *src, stdout, stderr); err != nil {
 			fmt.Fprintf(stderr, "%s failed: %v\n", *mode, err)
 			return 1
 		}
@@ -154,6 +167,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintln(w, "  pg2sqlite - Move the whole install from PostgreSQL to SQLite")
 	fmt.Fprintln(w, "  backup    - Create timestamped backup of a SQLite file")
 	fmt.Fprintln(w, "  ownership-preview - Report legacy ownership (JSON on stdout, summary on stderr)")
+	fmt.Fprintln(w, "  ownership-backfill - Prepare ownership records [-ownership-mappings <json-path>]")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "A SQLite destination is written to a temporary file and renamed at the end.")
 	fmt.Fprintln(w, "An existing file at -dst is replaced only with -overwrite; a source is never.")
