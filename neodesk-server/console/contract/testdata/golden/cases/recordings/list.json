@@ -34,11 +34,23 @@
    },
    "volatile": [
     "data.recordings[*].duration_ms",
-    "data.recordings[*].ended_ms",
+    {
+     "path": "data.recordings[*].ended_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.recordings[*].id",
-    "data.recordings[*].last_ms",
+    {
+     "path": "data.recordings[*].last_data_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.recordings[*].session_id",
-    "data.recordings[*].started_ms",
+    {
+     "path": "data.recordings[*].started_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.total"
    ],
    "body": {
@@ -83,11 +95,23 @@
    },
    "volatile": [
     "data.recordings[*].duration_ms",
-    "data.recordings[*].ended_ms",
+    {
+     "path": "data.recordings[*].ended_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.recordings[*].id",
-    "data.recordings[*].last_ms",
+    {
+     "path": "data.recordings[*].last_data_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.recordings[*].session_id",
-    "data.recordings[*].started_ms",
+    {
+     "path": "data.recordings[*].started_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.total"
    ],
    "body": {
@@ -130,21 +154,25 @@
     "data.recordings[*].duration_ms",
     {
      "path": "data.recordings[*].ended_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
-    "data.recordings[*].ended_ms",
     "data.recordings[*].id",
     {
      "path": "data.recordings[*].last_data_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
-    "data.recordings[*].last_ms",
+    {
+     "path": "data.recordings[*].org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
     "data.recordings[*].session_id",
     {
      "path": "data.recordings[*].started_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
-    "data.recordings[*].started_ms",
     "data.total"
    ],
    "body": {
@@ -171,7 +199,7 @@
         "last_data_at": "<volatile>",
         "mime": "",
         "mode": "on_request",
-        "org_id": "",
+        "org_id": "<volatile>",
         "session_id": null,
         "size": 37,
         "source": "browser",
@@ -221,21 +249,25 @@
     "data.recordings[*].duration_ms",
     {
      "path": "data.recordings[*].ended_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
-    "data.recordings[*].ended_ms",
     "data.recordings[*].id",
     {
      "path": "data.recordings[*].last_data_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
-    "data.recordings[*].last_ms",
+    {
+     "path": "data.recordings[*].org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
     "data.recordings[*].session_id",
     {
      "path": "data.recordings[*].started_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
-    "data.recordings[*].started_ms",
     "data.total"
    ],
    "body": {
@@ -262,7 +294,7 @@
         "last_data_at": "<volatile>",
         "mime": "",
         "mode": "on_request",
-        "org_id": "",
+        "org_id": "<volatile>",
         "session_id": null,
         "size": 37,
         "source": "browser",
@@ -312,21 +344,25 @@
     "data.recordings[*].duration_ms",
     {
      "path": "data.recordings[*].ended_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
-    "data.recordings[*].ended_ms",
     "data.recordings[*].id",
     {
      "path": "data.recordings[*].last_data_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
-    "data.recordings[*].last_ms",
+    {
+     "path": "data.recordings[*].org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
     "data.recordings[*].session_id",
     {
      "path": "data.recordings[*].started_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
-    "data.recordings[*].started_ms",
     "data.total"
    ],
    "body": {
@@ -353,7 +389,7 @@
         "last_data_at": "<volatile>",
         "mime": "",
         "mode": "on_request",
-        "org_id": "",
+        "org_id": "<volatile>",
         "session_id": null,
         "size": 37,
         "source": "browser",
