@@ -74,11 +74,11 @@ func (g *Gateway) HandleCursorUpdate(ctx context.Context, deviceID string, paylo
 
 // QualityReportPayload is sent by the browser with bandwidth/latency stats.
 type QualityReportPayload struct {
-	SessionID   string  `json:"session_id"`
-	BandwidthKB float64 `json:"bandwidth_kb"` // estimated KB/s
-	LatencyMS   int     `json:"latency_ms"`   // round-trip ms
-	FrameLoss   float64 `json:"frame_loss"`   // 0.0–1.0 fraction of dropped frames
-	FPS         int     `json:"fps"`          // actual received FPS
+	SessionID        string  `json:"session_id"`
+	BandwidthBps     float64 `json:"bandwidth_bps"`      // received bits per second
+	LatencyMS        int     `json:"latency_ms"`         // round-trip ms
+	FrameLossPercent float64 `json:"frame_loss_percent"` // dropped frames, 0–100
+	FPS              int     `json:"fps"`                // actual received FPS
 }
 
 // QualityAdjustPayload is sent to the device to change stream parameters.
@@ -88,7 +88,7 @@ type QualityAdjustPayload struct {
 	FPS       int    `json:"fps,omitempty"`     // target FPS
 	Width     int    `json:"width,omitempty"`   // target resolution
 	Height    int    `json:"height,omitempty"`
-	MaxKBps   int    `json:"max_kbps,omitempty"` // bandwidth cap
+	MaxBps    int    `json:"max_bps,omitempty"` // bandwidth cap in bits per second
 }
 
 // HandleQualityReport processes a quality report from the browser and
@@ -135,6 +135,14 @@ func (g *Gateway) HandleQualityReport(ctx context.Context, sessionID string, pay
 	deviceConn.WriteMessage(ctx, msg)
 }
 
+// Below lowBandwidthBps (100 KiB/s) the stream drops to quality 30 and is
+// capped at 80 % of what arrives; below fairBandwidthBps (500 KiB/s) its
+// quality stays at 50 or lower.
+const (
+	lowBandwidthBps  = 100 * 1024 * 8
+	fairBandwidthBps = 500 * 1024 * 8
+)
+
 // computeQualityAdjustment returns a QualityAdjustPayload if conditions
 // warrant changing stream parameters, or nil if current settings are fine.
 func computeQualityAdjustment(report *QualityReportPayload) *QualityAdjustPayload {
@@ -153,10 +161,10 @@ func computeQualityAdjustment(report *QualityReportPayload) *QualityAdjustPayloa
 	}
 
 	// High frame loss → lower FPS
-	if report.FrameLoss > 0.2 {
+	if report.FrameLossPercent > 20 {
 		adjust.FPS = 5
 		changed = true
-	} else if report.FrameLoss > 0.1 {
+	} else if report.FrameLossPercent > 10 {
 		if adjust.FPS == 0 || adjust.FPS > 10 {
 			adjust.FPS = 10
 		}
@@ -164,11 +172,11 @@ func computeQualityAdjustment(report *QualityReportPayload) *QualityAdjustPayloa
 	}
 
 	// Low bandwidth → lower quality
-	if report.BandwidthKB > 0 && report.BandwidthKB < 100 {
+	if report.BandwidthBps > 0 && report.BandwidthBps < lowBandwidthBps {
 		adjust.Quality = 30
-		adjust.MaxKBps = int(report.BandwidthKB * 0.8)
+		adjust.MaxBps = int(report.BandwidthBps * 0.8)
 		changed = true
-	} else if report.BandwidthKB > 0 && report.BandwidthKB < 500 {
+	} else if report.BandwidthBps > 0 && report.BandwidthBps < fairBandwidthBps {
 		if adjust.Quality == 0 || adjust.Quality > 50 {
 			adjust.Quality = 50
 		}
