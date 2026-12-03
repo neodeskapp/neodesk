@@ -64,7 +64,7 @@ func (s *Server) secureEnvelopeMiddleware(next http.Handler) http.Handler {
 		}
 		opened, err := s.openTelemetryEnvelope(deviceID, envelopeRaw)
 		if err != nil {
-			log.Printf("[api] secure HTTP envelope rejected for %s: %v", deviceID, err)
+			sealedRejections.rejected("secure HTTP", deviceID, err)
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "secure_envelope_rejected"})
 			return
 		}
@@ -73,6 +73,7 @@ func (s *Server) secureEnvelopeMiddleware(next http.Handler) http.Handler {
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "secure_envelope_rejected"})
 			return
 		}
+		sealedRejections.opened("secure HTTP", deviceID)
 		s.rememberSecureClientKey(deviceID, opened.ResponsePublicKey)
 		r.Body = io.NopCloser(bytes.NewReader(opened.Payload))
 
