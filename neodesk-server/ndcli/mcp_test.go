@@ -115,7 +115,7 @@ func TestMCPWritesNeedTheFlagAndConfirmation(t *testing.T) {
 		return 200, `{"success":true}`
 	}
 	env := map[string]string{"NEODESK_URL": f.srv.URL, "NEODESK_TOKEN": testToken}
-	answers, _ := mcpSession(t, env, []string{"--allow-writes"}, initialize,
+	answers, _ := mcpSession(t, env, []string{"--allow-writes", "--allow-agent-confirm"}, initialize,
 		`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`,
 		call(2, "devices_get", `{"id":"x1"}`),
 		call(3, "devices_delete", `{"id":"x1"}`),
@@ -210,7 +210,7 @@ func TestMCPExecAndSecretsNeedTheirOwnFlags(t *testing.T) {
 		answers, _ := mcpSession(t, env, flags, `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`)
 		return tools(answers["1"])
 	}
-	writes, exec, secrets := list("--allow-writes"), list("--allow-writes", "--allow-exec"), list("--allow-secrets")
+	writes, exec, secrets := list("--allow-writes", "--allow-agent-confirm"), list("--allow-writes", "--allow-exec", "--allow-agent-confirm"), list("--allow-secrets")
 	execs, secretCmds := 0, 0
 	for _, c := range tab.Commands {
 		name := toolName(c)
@@ -258,7 +258,7 @@ func TestMCPExecAndSecretsNeedTheirOwnFlags(t *testing.T) {
 		t.Errorf("--allow-exec alone: %d %s", code, stderr)
 	}
 	// Changing who may do what asks first; an ordinary write does not
-	answers, _ := mcpSession(t, env, []string{"--allow-writes", "--allow-exec"},
+	answers, _ := mcpSession(t, env, []string{"--allow-writes", "--allow-exec", "--allow-agent-confirm"},
 		call(1, "users_create", `{"username":"eve","role":"admin","password":"x"}`),
 		call(2, "device-control_run", `{"id":"x1","command":"whoami"}`),
 		call(3, "devices_rename", `{"id":"x1","name":"front"}`),
@@ -312,5 +312,61 @@ func TestMCPAsksThePersonWhenTheClientCan(t *testing.T) {
 	}
 	if strings.Join(seen, ",") != "DELETE /api/devices/x2,GET /api/devices/x3" {
 		t.Errorf("requests %v", seen)
+	}
+}
+
+// A client that cannot ask the person (no MCP elicitation) would let the
+// agent give the yes itself with confirm: true (#622): without
+// --allow-agent-confirm the tools that ask first are not offered and are
+// refused, confirm or not, in both modes; an ordinary write still runs.
+func TestMCPRefusesToolsThatAskFirstWhenTheClientCannotAsk(t *testing.T) {
+	f := newFake(t)
+	env := map[string]string{"NEODESK_URL": f.srv.URL, "NEODESK_TOKEN": testToken}
+	answers, _ := mcpSession(t, env, []string{"--allow-writes", "--allow-exec"}, initialize,
+		`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`,
+		call(2, "devices_delete", `{"id":"x1","confirm":true}`),
+		call(3, "users_create", `{"username":"eve","role":"admin","password":"x","confirm":true}`),
+		call(4, "devices_rename", `{"id":"x1","name":"front"}`))
+	list := tools(answers["1"])
+	for _, name := range []string{"devices_delete", "users_create", "device-control_run"} {
+		if _, ok := list[name]; ok {
+			t.Errorf("%s is offered to a client that cannot ask the person", name)
+		}
+	}
+	if _, ok := list["devices_rename"]; !ok {
+		t.Error("an ordinary write is not offered")
+	}
+	for _, id := range []string{"2", "3"} {
+		if text, isErr := resultText(answers[id]); !isErr || !strings.Contains(text, "cannot ask the person") || !strings.Contains(text, "--allow-agent-confirm") {
+			t.Errorf("call %s with the agent's confirm: %q", id, text)
+		}
+	}
+	if text, isErr := resultText(answers["4"]); isErr {
+		t.Errorf("an ordinary write: %q", text)
+	}
+	if ins := fmt.Sprint(answers["0"]["result"].(map[string]any)["instructions"]); !strings.Contains(ins, "are not offered") || strings.Contains(ins, "confirm: true") {
+		t.Errorf("instructions: %s", ins)
+	}
+
+	// The compact mode neither lists nor runs them
+	answers, _ = mcpSession(t, env, []string{"--allow-writes", "--compact"}, initialize,
+		call(1, "neodesk_commands", `{"group":"devices"}`),
+		call(2, "neodesk_run", `{"command":"devices delete","args":["x1"],"confirm":true}`))
+	if text, _ := resultText(answers["1"]); strings.Contains(text, "devices delete:") || !strings.Contains(text, "devices rename:") {
+		t.Errorf("compact devices commands: %q", text)
+	}
+	if text, isErr := resultText(answers["2"]); !isErr {
+		t.Errorf("compact delete with the agent's confirm: %q", text)
+	}
+
+	var seen []string
+	for _, r := range f.reqs {
+		seen = append(seen, r.Method+" "+r.URL.Path)
+	}
+	if strings.Join(seen, ",") != "POST /api/devices/x1/rename" {
+		t.Errorf("requests %v", seen)
+	}
+	if code, _, stderr := runCLI(t, env, "", "mcp", "--allow-agent-confirm"); code != ExitUsage || !strings.Contains(stderr, "--allow-writes") {
+		t.Errorf("--allow-agent-confirm alone: %d %s", code, stderr)
 	}
 }
