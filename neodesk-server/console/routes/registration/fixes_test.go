@@ -381,3 +381,28 @@ func TestApprovalKeepsToTheApproversFolders(t *testing.T) {
 		}
 	})
 }
+
+// The command line sends the tags of an approval as a list
+// (neodesk enrollment approve --tags a,b) up to version 3.7: the
+// enrollment approval passes it on as the text of tags the API server
+// takes (#603).
+func TestApprovalTakesTagsAsAList(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		api := routetest.NewAPI().On("POST /api/enrollment/approve/DEV-E", http.StatusOK, `{"success":true,"device_id":"DEV-E"}`)
+		w := routetest.New(t, routetest.Options{DB: db, API: api})
+		admin := w.As("admin")
+		got := admin.Do(http.MethodPost, "/api/enrollment/approve/DEV-E", `{"tags":["seed","lab"]}`)
+		if got.Status != http.StatusOK || !strings.Contains(got.Body, `"success":true`) {
+			t.Fatalf("enrollment approval: %d %s", got.Status, got.Body)
+		}
+		var sent string
+		for _, c := range api.Calls() {
+			if strings.HasPrefix(c, "POST /api/enrollment/approve/DEV-E ") {
+				sent = c
+			}
+		}
+		if !strings.Contains(sent, `"tags":"seed,lab"`) {
+			t.Errorf("the API server got %q, want the tags as \"seed,lab\"", sent)
+		}
+	})
+}
