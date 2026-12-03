@@ -182,7 +182,19 @@ export function rdEndReason(
 		if (meta?.loginUnanswered) return 'signin_closed';
 		return 'dropped_early';
 	}
-	return meta?.source === 'peer' ? 'peer' : 'dropped';
+	if (meta?.source !== 'peer') return 'dropped';
+	return recordingStopped(meta.peerReason) ? 'recording_failed' : 'peer';
+}
+
+/**
+ * Whether the device's close reason says its recording stopped: the
+ * NeoDesk app ends a session that must be recorded when the server stops
+ * taking the recording, and sends the server's refusal as the reason ("The
+ * server can't write to the recording storage...", "The recording storage
+ * is full...") (#663)
+ */
+export function recordingStopped(reason: string | undefined): boolean {
+	return /\brecording/i.test(reason ?? '');
 }
 
 /** The session was ended on the device */
@@ -265,6 +277,20 @@ export function classifyEnd(
 		);
 	}
 
+	// The device ended the session because its recording stopped (#663)
+	if (/^remote:/.test(m) && (recordingStopped(m.slice(7)) || recordingStopped(meta?.peerReason))) {
+		return {
+			...pick(
+				'recording_failed',
+				tf('failure.recording_failed.what', 'The session to {name} ended because its recording stopped.', p),
+				tf(
+					'failure.recording_failed.todo',
+					'Ask an administrator to check the recording storage in Settings, Recordings, then reconnect.'
+				)
+			),
+			ended: true
+		};
+	}
 	if (
 		/^remote:|closed manually|by the peer|peer closed|session (was )?ended|agent_end/.test(m) &&
 		!/refus|reject|declin|denied/.test(m)
