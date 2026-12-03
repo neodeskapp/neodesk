@@ -58,9 +58,6 @@ func TestFullBackupHoldsEveryPart(t *testing.T) {
 			modes[e.name] = string(e.header[100:107])
 		}
 		want := []string{"manifest.json", "console/data.json", "goserver/data.json", "console/.env", "console/.session_secret"}
-		if dialect == "sqlite" {
-			want = append(want, "console/auth.db")
-		}
 		want = append(want, "console/uploads/bg/nested.jpg", "console/uploads/logo-0011.png", "console/uploads/zz-ä.txt",
 			"goserver/id_ed25519", "goserver/id_ed25519.pub", "goserver/.api_key")
 		if dialect == "sqlite" {

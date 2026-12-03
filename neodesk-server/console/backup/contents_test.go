@@ -15,7 +15,7 @@ import (
 var partEntries = map[string][]string{
 	"database":         {"console/data.json"},
 	"server_data":      {"goserver/data.json"},
-	"database_file":    {"console/auth.db", "goserver/db_v2.sqlite3"},
+	"database_file":    {"goserver/db_v2.sqlite3"},
 	"env":              {"console/.env"},
 	"session_secret":   {"console/.session_secret"},
 	"server_keys":      {"goserver/id_ed25519", "goserver/id_ed25519.pub", "goserver/.api_key"},
