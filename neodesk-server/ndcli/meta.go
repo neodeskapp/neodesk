@@ -211,11 +211,11 @@ func runWhoami(_ *Table, args []string, env *Env) int {
 	if ro, _ := tok["read_only"].(bool); ro {
 		access = "read only"
 	}
-	full := "no: role checks, changes to accounts, server.config and the server's secrets are refused"
+	full := "no, made with fewer permissions than the account: role checks, changes to accounts, server.config and the server's secrets are refused"
 	if f, _ := info["full"].(bool); f {
-		full = "yes"
+		full = "yes, everything the account may do, also permissions it gains later"
 	}
-	fmt.Fprintf(env.Stdout, "Console:     %s\nAccount:     %s (%s)\nToken:       %s (%s), from %s\nAccess:      %s\nExpires:     %s\nPermissions: %s\nAll of the account's permissions: %s\n",
+	fmt.Fprintf(env.Stdout, "Console:     %s\nAccount:     %s (%s)\nToken:       %s (%s), from %s\nAccess:      %s\nExpires:     %s\nPermissions: %s\nFull access: %s\n",
 		c.url, cell(acct["username"], 0), cell(acct["role"], 0), cell(tok["name"], 0), cell(tok["hint"], 0), c.tokenSource, access, printerOf(env).cell("expires_at", tok["expires_at"], 0), joinAny(perms), full)
 	if list, _ := tok["allow_list"].([]any); len(list) > 0 {
 		fmt.Fprintf(env.Stdout, "Only from:   %s\n", joinAny(list))

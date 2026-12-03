@@ -167,7 +167,7 @@ func TestATokenGetsOnlyItsCreatorsPermissions(t *testing.T) {
 	// server.config reaches the server's files and secrets: only together
 	// with every other permission of the creator
 	res := a.post("/api/panel/api-tokens", `{"name":"cfg","permissions":["audit.view","server.config"],"expires_in_days":1}`)
-	if res.status != 400 || !strings.Contains(res.body, "server.config only together with all of your permissions") {
+	if res.status != 400 || !strings.Contains(res.body, "server.config only as a full token") {
 		t.Errorf("server.config without the rest: %d %s", res.status, res.body)
 	}
 	if res := a.post("/api/panel/api-tokens", `{"name":"all","permissions":`+serverAdminAll+`,"expires_in_days":1}`); res.status != 201 {
@@ -437,9 +437,9 @@ func TestOnlyAFullTokenPassesRoleChecksAndChangesAccounts(t *testing.T) {
 }
 
 // The server's secrets (the full backup and restore, the file browser,
-// the advanced settings files, where scheduled backups go) need a
-// read-write token that carries every permission of its account, also to
-// read; server.config itself goes from a token that stopped being full.
+// the advanced settings files, where scheduled backups go) need a full
+// read-write token, also to read; server.config itself goes from a token
+// that is not full.
 func TestTheServersSecretsNeedAFullReadWriteToken(t *testing.T) {
 	w := tokenWorld(t)
 	fullWrite, _ := w.makeToken("super_admin", `{"name":"fw","permissions":`+allAdmin+`,"read_only":false,"expires_in_days":1}`)
@@ -466,19 +466,17 @@ func TestTheServersSecretsNeedAFullReadWriteToken(t *testing.T) {
 	if res := w.bearer(fullRead).get("/api/settings/backup/schedule"); res.status == 403 {
 		t.Errorf("full read-only token reads the schedule: %d %s", res.status, res.body)
 	}
-	// The server admin gains permissions: its token is no longer full,
-	// loses server.config and with it the settings and the secrets
-	if res := w.bearer(server).get("/api/settings/backup/schedule"); res.status != 200 {
-		t.Fatalf("before: %d %s", res.status, res.body)
-	}
-	if _, err := w.db.Exec(context.Background(), "UPDATE users SET role = 'super_admin' WHERE id = ?", roleIDs["server_admin"]); err != nil {
-		t.Fatal(err)
-	}
-	if res := w.bearer(server).get("/api/settings/backup/schedule"); res.status != 403 {
+	// A token of the server admin with fewer permissions than the
+	// account reaches neither the settings nor the secrets
+	narrow, _ := w.makeToken("server_admin", `{"name":"n","permissions":["audit.view","device.view"],"read_only":false,"expires_in_days":1}`)
+	if res := w.bearer(narrow).get("/api/settings/backup/schedule"); res.status != 403 {
 		t.Errorf("settings without server.config: %d %s", res.status, res.body)
 	}
-	if res := w.bearer(server).get("/api/server-management/files/read?path=/etc/hostname"); res.status != 403 || code(t, res) != "token_not_full" {
+	if res := w.bearer(narrow).get("/api/server-management/files/read?path=/etc/hostname"); res.status != 403 || code(t, res) != "token_not_full" {
 		t.Errorf("file browser: %d %s", res.status, res.body)
+	}
+	if res := w.bearer(server).get("/api/settings/backup/schedule"); res.status != 200 {
+		t.Errorf("full server admin token, settings: %d %s", res.status, res.body)
 	}
 	audit := strings.Join(w.auditRows(), "\n")
 	if !strings.Contains(audit, "api_token_refused|") || !strings.Contains(audit, "the server's secrets") {
@@ -632,5 +630,134 @@ func TestAReadOnlyTokenListsAgentTemplatesWithoutTheirTokens(t *testing.T) {
 		if res := a.get("/api/companion-templates"); res.status != 200 || !strings.Contains(res.body, secret) {
 			t.Errorf("%s does not get the whole token: %d %s", who, res.status, res.body)
 		}
+	}
+}
+
+// A token made with every permission of its account stays full when the
+// account gains permissions, as 4.0 gave the admin roles new ones, and
+// gets the new ones; a token made with fewer gains nothing (#738).
+func TestAFullTokenStaysFullWhenItsAccountGainsPermissions(t *testing.T) {
+	w := tokenWorld(t)
+	full, _ := w.makeToken("server_admin", `{"name":"s","permissions":`+serverAdminAll+`,"read_only":false,"expires_in_days":1}`)
+	picked, _ := w.makeToken("server_admin", `{"name":"p","full":true,"read_only":false,"expires_in_days":1}`)
+	narrow, _ := w.makeToken("server_admin", `{"name":"n","permissions":["audit.view","user.view"],"read_only":false,"expires_in_days":1}`)
+	// The server admin becomes a super admin: every permission there is
+	if _, err := w.db.Exec(context.Background(), "UPDATE users SET role = 'super_admin' WHERE id = ?", roleIDs["server_admin"]); err != nil {
+		t.Fatal(err)
+	}
+	for name, value := range map[string]string{"all picked": full, "full: true": picked} {
+		a := w.bearer(value)
+		if res := a.get("/api/settings/inactive-accounts"); res.status != 200 {
+			t.Errorf("%s, settings: %d %s", name, res.status, res.body)
+		}
+		if res := a.get("/api/zz/admin"); res.status != 200 {
+			t.Errorf("%s, admin route: %d %s", name, res.status, res.body)
+		}
+		if res := a.postJSON("/api/users/zz-probe", "{}"); res.status != 200 {
+			t.Errorf("%s, account change: %d %s", name, res.status, res.body)
+		}
+		// A permission the server admin did not have
+		if res := a.postJSON("/api/tags/zz/probe", "{}"); res.status != 200 {
+			t.Errorf("%s, device.edit the account gained: %d %s", name, res.status, res.body)
+		}
+		if res := a.get("/api/panel/api-tokens/current"); !strings.Contains(res.body, `"full":true`) || !strings.Contains(res.body, `"user.create"`) {
+			t.Errorf("%s, current: %s", name, res.body)
+		}
+	}
+	a := w.bearer(narrow)
+	if res := a.postJSON("/api/tags/zz/probe", "{}"); res.status != 403 {
+		t.Errorf("narrow token, device.edit: %d %s", res.status, res.body)
+	}
+	if res := a.get("/api/zz/admin"); res.status != 403 || code(t, res) != "token_not_full" {
+		t.Errorf("narrow token, admin route: %d %s", res.status, res.body)
+	}
+	if res := a.get("/api/panel/api-tokens/current"); !strings.Contains(res.body, `"permissions":["audit.view","user.view"],"full":false`) {
+		t.Errorf("narrow token, current: %s", res.body)
+	}
+	// The list says which token is full
+	list := w.agent().signIn("server_admin").get("/api/panel/api-tokens")
+	var out struct {
+		Data struct {
+			Tokens []struct {
+				Name string `json:"name"`
+				Full bool   `json:"full"`
+			} `json:"tokens"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(list.body), &out); err != nil {
+		t.Fatal(err)
+	}
+	marks := map[string]bool{}
+	for _, tok := range out.Data.Tokens {
+		marks[tok.Name] = tok.Full
+	}
+	if !marks["s"] || !marks["p"] || marks["n"] || len(marks) != 3 {
+		t.Errorf("list: %v", marks)
+	}
+}
+
+// A token made with fewer permissions than its account, server.config
+// among them, is told that server settings need a full token (#738).
+func TestServerSettingsTellANarrowTokenToBeFull(t *testing.T) {
+	w := tokenWorld(t)
+	value, _ := w.makeToken("server_admin", `{"name":"s","permissions":`+serverAdminAll+`,"read_only":false,"expires_in_days":1}`)
+	// A token from before the mark that did not hold all of its
+	// account's permissions keeps server.config in its list
+	if _, err := w.db.Exec(context.Background(), "UPDATE admin_tokens SET full_access = ?", w.db.Pick("0", "false")); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/api/settings/inactive-accounts", "/api/settings/backup/schedule"} {
+		res := w.bearer(value).get(path)
+		if res.status != 403 || code(t, res) != "token_not_full" || !strings.Contains(res.body, "full API token") ||
+			strings.Contains(res.body, "is not one of this API token's permissions") || strings.Contains(res.body, "permissions do not give") {
+			t.Errorf("%s: %d %s", path, res.status, res.body)
+		}
+	}
+}
+
+// Tokens made before the mark are marked once at the start: one that
+// holds every permission its account held on 3.6.0 is full and reaches
+// the settings, one that misses one of those is not, and a SCIM token
+// stays a SCIM token (#738).
+func TestOldTokensAreMarkedAtTheStart(t *testing.T) {
+	w := tokenWorld(t)
+	ctx := context.Background()
+	// Made on 3.6.0: the permissions of then, server.config among them
+	holdsAll36, allID := w.makeToken("super_admin", `{"name":"a","full":true,"read_only":false,"expires_in_days":1}`)
+	missesOne, missID := w.makeToken("super_admin", `{"name":"m","full":true,"read_only":false,"expires_in_days":1}`)
+	_, scimID := w.makeToken("super_admin", `{"name":"scim","scope":"scim","expires_in_days":1}`)
+	for id, perms := range map[string]string{
+		allID:  permsJSON(admintoken.PermissionsAfter360...),
+		missID: permsJSON(append([]string{"audit.view"}, admintoken.PermissionsAfter360...)...),
+	} {
+		if _, err := w.db.Exec(ctx, "UPDATE admin_tokens SET permissions = ? WHERE public_id = ?", perms, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := w.db.Exec(ctx, "UPDATE admin_tokens SET full_access = NULL"); err != nil {
+		t.Fatal(err)
+	}
+	// Unmarked: not full
+	if res := w.bearer(holdsAll36).get("/api/settings/inactive-accounts"); res.status != 403 {
+		t.Fatalf("an unmarked token reaches the settings: %d %s", res.status, res.body)
+	}
+	w.s.decideTokenFullness(ctx)
+	for id, want := range map[string]bool{allID: true, missID: false, scimID: false} {
+		tok, err := w.s.tokens.Get(ctx, id)
+		if err != nil || tok.Full != want {
+			t.Errorf("token %s: full %v, want %v (%v)", id, tok.Full, want, err)
+		}
+	}
+	if res := w.bearer(holdsAll36).get("/api/settings/inactive-accounts"); res.status != 200 {
+		t.Errorf("the old full token, settings: %d %s", res.status, res.body)
+	}
+	if res := w.bearer(holdsAll36).get("/api/zz/admin"); res.status != 200 {
+		t.Errorf("the old full token, admin route: %d %s", res.status, res.body)
+	}
+	if res := w.bearer(missesOne).get("/api/zz/audit-view"); res.status != 403 {
+		t.Errorf("the old narrow token gained audit.view: %d %s", res.status, res.body)
+	}
+	if res := w.bearer(missesOne).get("/api/zz/admin"); res.status != 403 || code(t, res) != "token_not_full" {
+		t.Errorf("the old narrow token, admin route: %d %s", res.status, res.body)
 	}
 }

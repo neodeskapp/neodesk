@@ -719,6 +719,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	}
 	s.tokenRefusals = newOnceAMinute()
 	s.deps.AdminTokens = s.tokens
+	// Tokens from before the full mark are marked once (#738)
+	s.decideTokenFullness(ctx)
 	// What a token made ends with it (admintoken/ends.go): the sessions
 	// that run on its guest links end with the links, and the sweep ends
 	// what expired and deleted tokens made, with an audit entry each

@@ -164,14 +164,13 @@ func (c *Context) RequireRole(role, originalURL string) Decision {
 }
 
 // tokenMayUseRole reports whether a check by role may pass: always for a
-// browser session, for an API token only when it carries every
-// permission of its account (a role stands for all of them).
+// browser session, for an API token only when it is full (a role stands
+// for all of the account's permissions).
 func (c *Context) tokenMayUseRole() bool { return c.Cap == nil || c.CapFull }
 
 // MsgTokenNotFull is the refusal of a check by role, or of a change to
-// accounts and access, to an API token that does not carry every
-// permission of its account.
-const MsgTokenNotFull = "This API token does not carry all of its account's permissions, so it cannot do this"
+// accounts and access, to an API token that is not full.
+const MsgTokenNotFull = "This needs a full API token: this token was made with fewer permissions than its account has, so it cannot do this"
 
 // CodeTokenNotFull goes with MsgTokenNotFull.
 const CodeTokenNotFull = "token_not_full"
@@ -217,7 +216,7 @@ func (c *Context) RequirePermission(permission, originalURL string) Decision {
 	if !c.HasPermission(permission) {
 		if IsAPIRequest(originalURL) {
 			if c.TokenLacks(permission) {
-				return refuseJSON(statusForbidden, MsgTokenLacks(permission), CodeTokenPermission)
+				return c.tokenRefusal(permission)
 			}
 			return refuseJSON(statusForbidden, MsgPermissionDenied(permission), "")
 		}
@@ -230,6 +229,25 @@ func (c *Context) RequirePermission(permission, originalURL string) Decision {
 // request's API token was not given.
 func MsgTokenLacks(permission string) string {
 	return "Permission denied: " + permission + " is not one of this API token's permissions"
+}
+
+// MsgTokenNotFullFor is the refusal of a permission a token was given but
+// does not get because it is not full: server.config.
+func MsgTokenNotFullFor(permission string) string {
+	return "Server settings need a full API token (" + permission + "): this token was made with fewer permissions than its account has. Make a token with full access"
+}
+
+// tokenRefusal is the refusal of permissions the account holds and the
+// token does not reach: that they need a full token when the token was
+// given one of them and lost it for not being full, else that the token
+// was not given them.
+func (c *Context) tokenRefusal(permissions ...string) Decision {
+	for _, p := range permissions {
+		if c.Withheld(p) {
+			return refuseJSON(statusForbidden, MsgTokenNotFullFor(p), CodeTokenNotFull)
+		}
+	}
+	return refuseJSON(statusForbidden, MsgTokenLacks(strings.Join(permissions, " or ")), CodeTokenPermission)
 }
 
 // CodeTokenPermission goes with MsgTokenLacks and the token's section
@@ -251,7 +269,7 @@ func (c *Context) RequireAnyPermission(permissions ...string) Decision {
 	if c.Token() {
 		for _, permission := range permissions {
 			if c.TokenLacks(permission) {
-				return refuseJSON(statusForbidden, MsgTokenLacks(strings.Join(permissions, " or ")), CodeTokenPermission)
+				return c.tokenRefusal(permissions...)
 			}
 		}
 	}
@@ -280,7 +298,7 @@ func (c *Context) RequireViewerAuth(permission, originalURL, returnQuery string)
 	if permission != "" && !c.HasPermission(permission) {
 		if IsAPIRequest(originalURL) {
 			if c.TokenLacks(permission) {
-				return refuseJSON(statusForbidden, MsgTokenLacks(permission), CodeTokenPermission)
+				return c.tokenRefusal(permission)
 			}
 			return refuseJSON(statusForbidden, MsgPermissionDenied(permission), "")
 		}

@@ -1811,7 +1811,7 @@
      "help": "the flow as JSON text, like {\"nodes\":[],\"wires\":[]} (left out: {})"
     }
    ],
-   "permission": "the operator role, and a token with all of its account's permissions"
+   "permission": "the operator role, and a full API token"
   },
   {
    "name": "cdap-studio delete",
@@ -1823,7 +1823,7 @@
      "help": "The ID"
     }
    ],
-   "permission": "the operator role, and a token with all of its account's permissions",
+   "permission": "the operator role, and a full API token",
    "destructive": true
   },
   {
@@ -1836,7 +1836,7 @@
      "help": "The ID"
     }
    ],
-   "permission": "the operator role, and a token with all of its account's permissions",
+   "permission": "the operator role, and a full API token",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
@@ -1865,7 +1865,7 @@
    "name": "cdap-studio import",
    "summary": "Import a flow file (give it with --data @flow.json).",
    "route": "POST /api/cdap-studio/flows/import",
-   "permission": "the operator role, and a token with all of its account's permissions",
+   "permission": "the operator role, and a full API token",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
@@ -1883,7 +1883,7 @@
      "help": "The ID"
     }
    ],
-   "permission": "the operator role, and a token with all of its account's permissions",
+   "permission": "the operator role, and a full API token",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
@@ -1901,7 +1901,7 @@
      "help": "The ID"
     }
    ],
-   "permission": "the operator role, and a token with all of its account's permissions",
+   "permission": "the operator role, and a full API token",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
@@ -6068,13 +6068,13 @@
      "help": "The device ID"
     }
    ],
-   "permission": "an admin role, and a token with all of its account's permissions"
+   "permission": "an admin role, and a full API token"
   },
   {
    "name": "policies attestations",
    "summary": "List what devices reported about their state.",
    "route": "GET /api/panel/attestation",
-   "permission": "an admin role, and a token with all of its account's permissions"
+   "permission": "an admin role, and a full API token"
   },
   {
    "name": "policies audit",
@@ -6086,7 +6086,7 @@
      "help": "The organization ID"
     }
    ],
-   "permission": "an admin role, and a token with all of its account's permissions"
+   "permission": "an admin role, and a full API token"
   },
   {
    "name": "policies connection-clear",
@@ -6128,7 +6128,7 @@
      "help": "The device ID"
     }
    ],
-   "permission": "an admin role, and a token with all of its account's permissions"
+   "permission": "an admin role, and a full API token"
   },
   {
    "name": "policies features-clear",
@@ -6166,7 +6166,7 @@
      "help": "The organization ID"
     }
    ],
-   "permission": "an admin role, and a token with all of its account's permissions"
+   "permission": "an admin role, and a full API token"
   },
   {
    "name": "policies network-clear",
@@ -6204,7 +6204,7 @@
      "help": "The organization ID"
     }
    ],
-   "permission": "an admin role, and a token with all of its account's permissions"
+   "permission": "an admin role, and a full API token"
   },
   {
    "name": "policies security-clear",
@@ -7372,7 +7372,7 @@
      "field": "copy_from"
     }
    ],
-   "permission": "the super_admin role, and a token with all of its account's permissions",
+   "permission": "the super_admin role, and a full API token",
    "examples": [
     "neodesk roles create --label Helpdesk --permissions device.view,device.connect,chat.support",
     "neodesk roles create --label \"Night shift\" --copy-from operator"
@@ -7389,7 +7389,7 @@
      "help": "The custom role's stable name, like custom_helpdesk"
     }
    ],
-   "permission": "the super_admin role, and a token with all of its account's permissions",
+   "permission": "the super_admin role, and a full API token",
    "destructive": true
   },
   {
@@ -7403,7 +7403,7 @@
    "summary": "Change several permissions of a role at once (super admins).",
    "route": "POST /api/panel/role-permissions/batch",
    "description": "Give the body with --data JSON: {\"role\":\"operator\",\"changes\":[{\"permission\":\"device.edit\",\"granted\":true}]}. granted null puts the role's built-in permission back. Every change is checked before the first is written. The answer's previous, sent back as changes, undoes the batch.",
-   "permission": "the super_admin role, and a token with all of its account's permissions",
+   "permission": "the super_admin role, and a full API token",
    "examples": [
     "neodesk roles override-batch --data '{\"role\":\"operator\",\"changes\":[{\"permission\":\"device.edit\",\"granted\":true},{\"permission\":\"device.ban\",\"granted\":null}]}'"
    ]
@@ -7422,7 +7422,7 @@
      "help": "The permission"
     }
    ],
-   "permission": "the super_admin role, and a token with all of its account's permissions",
+   "permission": "the super_admin role, and a full API token",
    "destructive": true
   },
   {
@@ -7452,7 +7452,7 @@
      "required": true
     }
    ],
-   "permission": "the super_admin role, and a token with all of its account's permissions",
+   "permission": "the super_admin role, and a full API token",
    "examples": [
     "neodesk roles override-set --role operator --permission device.delete --granted false"
    ]
@@ -7509,7 +7509,7 @@
      "help": "all permissions the role has from now on, comma separated"
     }
    ],
-   "permission": "the super_admin role, and a token with all of its account's permissions",
+   "permission": "the super_admin role, and a full API token",
    "examples": [
     "neodesk roles update custom_helpdesk --label \"Helpdesk team\""
    ]
@@ -7524,7 +7524,7 @@
      "help": "The custom role's stable name"
     }
    ],
-   "permission": "the super_admin role, and a token with all of its account's permissions"
+   "permission": "the super_admin role, and a full API token"
   },
   {
    "name": "scaling capacity",

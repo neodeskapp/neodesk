@@ -128,7 +128,7 @@ func Access(r *http.Request) *access.Context {
 
 // RoleTrusted reports whether a check by role may trust the account's
 // role: always for a browser session, for an API token only when it
-// carries every permission of its account (access.Context.CapFull).
+// is full (access.Context.CapFull).
 // Handlers that decide by the role themselves ask it.
 func RoleTrusted(r *http.Request) bool {
 	c := Access(r)
