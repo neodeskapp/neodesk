@@ -24,6 +24,9 @@ type SweepResult struct {
 	Interrupted []*Recording
 	// Expired are the recordings it deleted after their retention.
 	Expired []*Recording
+	// Duplicates are the computer's empty recordings of a session the
+	// browser recorded, which it deleted.
+	Duplicates []*Recording
 }
 
 // Sweep ends the recordings whose upload stopped (a closed tab, a
@@ -49,6 +52,10 @@ func (s *Service) Sweep(ctx context.Context) (SweepResult, error) {
 			}
 			out.Interrupted = append(out.Interrupted, ended)
 		}
+	}
+
+	if err := s.sweepEmptyClientRecordings(ctx, now, &out); err != nil {
+		return out, err
 	}
 
 	rules, err := s.Rules(ctx)
@@ -119,4 +126,46 @@ func (s *Service) orgs(ctx context.Context) ([]string, error) {
 		out = append(out, org)
 	}
 	return out, rows.Err()
+}
+
+// sweepEmptyClientRecordings ends the recordings a computer started and
+// never sent a byte of, once their session has ended: the Companion
+// starts one for a browser session under "always" too, which the browser
+// records itself (#664). Without this it stayed "recording" for
+// StaleClient. One that a browser recording of the same computer
+// overlaps is deleted, so a session has one recording; any other ends as
+// broken off.
+func (s *Service) sweepEmptyClientRecordings(ctx context.Context, now time.Time, out *SweepResult) error {
+	empty, err := s.query(ctx, `WHERE state = ? AND source = 'client' AND size = 0 AND last_ms < ? AND session_id IN
+		(SELECT id FROM peer_connection_sessions WHERE ended_at IS NOT NULL) ORDER BY last_ms LIMIT 200`,
+		StateRecording, now.Add(-StaleBrowser).UnixMilli())
+	if err != nil && missingTable(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	for _, r := range empty {
+		var n int
+		if err := s.db.QueryRow(ctx, `SELECT COUNT(*) FROM recording_recordings WHERE device_id = ? AND source = 'browser' AND id <> ?
+			AND started_ms <= ? AND (ended_ms IS NULL OR ended_ms >= ?)`,
+			r.DeviceID, r.ID, int64(r.StartedMS)+60_000, int64(r.StartedMS)).Scan(&n); err != nil {
+			return fmt.Errorf("recordings: overlapping recordings: %w", err)
+		}
+		if n > 0 {
+			if err := s.Delete(ctx, r); err != nil {
+				s.warn("Empty recording not deleted:", err.Error())
+				continue
+			}
+			out.Duplicates = append(out.Duplicates, r)
+			continue
+		}
+		ended, err := s.Finish(ctx, r, StateInterrupted, "no_pieces", 0)
+		if err != nil {
+			s.warn("Recording not ended:", err.Error())
+			continue
+		}
+		out.Interrupted = append(out.Interrupted, ended)
+	}
+	return nil
 }
