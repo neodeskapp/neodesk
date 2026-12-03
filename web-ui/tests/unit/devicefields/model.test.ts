@@ -4,6 +4,7 @@
  * field editor's draft, its checks and the body it saves.
  */
 import { describe, expect, test } from 'vitest';
+import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
 import {
 	choiceProblem,
 	draftBody,
@@ -25,7 +26,7 @@ import {
 } from '../../../src/lib/devicefields/model.ts';
 
 const LIMITS: Limits = { fields: 50, key: 40, label: 80, help: 300, text: 200, value: 2000, choices: 100 };
-const WORDS = { yes: 'Yes', no: 'No', locale: 'en-US' };
+const WORDS = { yes: 'Yes', no: 'No' };
 
 const field = (over: Partial<FieldDefLike> = {}): FieldDefLike => ({
 	key: 'customer',
@@ -103,13 +104,16 @@ describe('the checks of a value', () => {
 });
 
 describe('values as text', () => {
-	test('numbers and dates as the language writes them, yes/no in words, several choices joined', () => {
+	test("numbers and dates in the reader's Formats, yes/no in words, several choices joined", () => {
+		setFormatPrefs({ formats: 'de-DE' });
+		expect(formatValue(field({ type: 'number' }), 1234.5, WORDS)).toBe('1.234,5');
+		setFormatPrefs({ formats: 'en-US' });
 		expect(formatValue(field({ type: 'number' }), 1234.5, WORDS)).toBe('1,234.5');
-		expect(formatValue(field({ type: 'number' }), 1234.5, { ...WORDS, locale: 'de-DE' })).toBe('1.234,5');
 		expect(formatValue(field({ type: 'date' }), '2027-03-31', WORDS)).toBe('Mar 31, 2027');
 		expect(formatValue(field({ type: 'yesno' }), false, WORDS)).toBe('No');
 		expect(formatValue(tier, ['Gold', 'Silver'], WORDS)).toBe('Gold, Silver');
 		expect(formatValue(field(), null, WORDS)).toBe('');
+		setFormatPrefs({ formats: 'auto' });
 	});
 
 	test('the read-only list keeps the order of the fields, leaves out empty ones and links links', () => {
