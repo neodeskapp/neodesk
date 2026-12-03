@@ -73,7 +73,7 @@ export function totals(relays: readonly Relay[]): Totals {
 	return {
 		devices: relays.reduce((s, r) => s + (r.connected_devices || 0), 0),
 		sessions: relays.reduce((s, r) => s + (r.active_sessions || 0), 0),
-		bandwidth: Math.round(relays.reduce((s, r) => s + (r.bandwidth_mbps || 0), 0) * 10) / 10
+		bandwidth: Math.round(relays.reduce((s, r) => s + (r.bandwidth_bps || 0) / 1e6, 0) * 10) / 10
 	};
 }
 
@@ -82,7 +82,7 @@ export function limits(cap: Capacity | null): { devices: number; sessions: numbe
 	return {
 		devices: cap?.max_devices || 500,
 		sessions: cap?.max_sessions || 50,
-		bandwidth: cap?.max_bandwidth_mbps || 100
+		bandwidth: (cap?.max_bandwidth_bps || 100e6) / 1e6
 	};
 }
 
@@ -114,7 +114,7 @@ export function recommendations(
 	if (!relays.length) out.push({ key: 'scaling.rec_no_relays' });
 	if (tot.devices / lim.devices > 0.8) out.push({ key: 'scaling.rec_devices_high' });
 	if (tot.sessions / lim.sessions > 0.8) out.push({ key: 'scaling.rec_sessions_high' });
-	const hot = relays.filter((r) => (r.cpu || 0) > 80).map((r) => r.name || r.id);
+	const hot = relays.filter((r) => (r.cpu_percent || 0) > 80).map((r) => r.name || r.id);
 	if (hot.length) out.push({ key: 'scaling.rec_cpu_high_named', params: { names: hot.join(', ') } });
 	return out;
 }

@@ -26,7 +26,7 @@
 			address: relay?.address ?? '',
 			location: relay?.location ?? '',
 			maxSessions: String(relay?.max_sessions || 50),
-			maxBandwidth: String(relay?.max_bandwidth_mbps || 100)
+			maxBandwidth: String((relay?.max_bandwidth_bps || 100e6) / 1e6)
 		})),
 		validate: (v) => {
 			const missing = t('scaling.relay_name_address_required');
@@ -38,7 +38,7 @@
 				address: v.address.trim(),
 				location: v.location.trim(),
 				max_sessions: parseInt(v.maxSessions, 10) || 50,
-				max_bandwidth_mbps: parseInt(v.maxBandwidth, 10) || 100
+				max_bandwidth_bps: (parseInt(v.maxBandwidth, 10) || 100) * 1e6
 			};
 			try {
 				await saveRelay(relay?.id ?? null, body);

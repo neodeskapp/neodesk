@@ -293,6 +293,7 @@ func sqliteSteps() []step {
 	s = append(s, createTables("alert_rule_fields", "device_field_alerts")...)
 	s = append(s, createTable("companion_update_devices"))
 	s = append(s, unitNamesInStoredJSON()...)
+	s = append(s, scalingRelayUnitNames())
 	return s
 }
 
@@ -388,6 +389,7 @@ func postgresSteps() []step {
 	s = append(s, createTables("alert_rule_fields", "device_field_alerts")...)
 	s = append(s, createTable("companion_update_devices"))
 	s = append(s, unitNamesInStoredJSON()...)
+	s = append(s, scalingRelayUnitNames())
 	return s
 }
 
@@ -1212,6 +1214,56 @@ func unitNamesInStoredJSON() []step {
 		})
 	}
 	return steps
+}
+
+// scalingRelayUnits are the members of the scaling relays (the setting
+// scaling_relay_nodes) named without the unit of the formats standard:
+// the name now, and the factor to the unit now (megabits to bits).
+var scalingRelayUnits = []struct {
+	old, name string
+	factor    float64
+}{
+	{"max_bandwidth_mbps", "max_bandwidth_bps", 1e6},
+	{"bandwidth_mbps", "bandwidth_bps", 1e6},
+	{"cpu", "cpu_percent", 1},
+	{"memory", "memory_percent", 1},
+}
+
+// scalingRelayUnitNames gives the stored scaling relays the names and
+// units of now: their bandwidths in bits per second, their load in percent.
+func scalingRelayUnitNames() step {
+	return step{
+		name: "name the units of the scaling relays",
+		run: func(ctx context.Context, tx *Tx, m *migration) error {
+			var text sql.NullString
+			err := tx.QueryRow(ctx, "SELECT value FROM settings WHERE key = 'scaling_relay_nodes'").Scan(&text)
+			if errors.Is(err, sql.ErrNoRows) || !text.Valid {
+				return nil
+			}
+			if err != nil {
+				return err
+			}
+			changed := text.String
+			for _, u := range scalingRelayUnits {
+				member := regexp.MustCompile(`"` + regexp.QuoteMeta(u.old) + `":(-?[0-9][0-9.eE+-]*)`)
+				changed = member.ReplaceAllStringFunc(changed, func(found string) string {
+					n, err := strconv.ParseFloat(member.FindStringSubmatch(found)[1], 64)
+					if err != nil {
+						return found
+					}
+					return `"` + u.name + `":` + strconv.FormatFloat(n*u.factor, 'f', -1, 64)
+				})
+			}
+			if changed == text.String {
+				return nil
+			}
+			if _, err := tx.Exec(ctx, "UPDATE settings SET value = ? WHERE key = 'scaling_relay_nodes'", changed); err != nil {
+				return err
+			}
+			m.note("Migration: named the units of the scaling relays")
+			return nil
+		},
+	}
 }
 
 // likeText is what makes a column text for LIKE: jsonb needs a cast.

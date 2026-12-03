@@ -35,3 +35,30 @@ func TestMigrationNamesTheUnitsInSavedReports(t *testing.T) {
 		}
 	})
 }
+
+// The scaling relays stored their bandwidth in megabits per second as
+// *_mbps and their load as cpu and memory: the migration names the units
+// and gives the bandwidth in bits per second.
+func TestMigrationNamesTheUnitsOfTheScalingRelays(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		old := `[{"id":"r1","max_sessions":50,"max_bandwidth_mbps":100,"connected_devices":0,"bandwidth_mbps":2.5,"cpu":0,"memory":0}]`
+		if _, err := db.Exec(ctx, "DELETE FROM settings WHERE key = 'scaling_relay_nodes'"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(ctx, "INSERT INTO settings (key, value) VALUES ('scaling_relay_nodes', ?)", old); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.Migrate(ctx); err != nil {
+			t.Fatal(err)
+		}
+		var value string
+		if err := db.QueryRow(ctx, "SELECT value FROM settings WHERE key = 'scaling_relay_nodes'").Scan(&value); err != nil {
+			t.Fatal(err)
+		}
+		want := `[{"id":"r1","max_sessions":50,"max_bandwidth_bps":100000000,"connected_devices":0,"bandwidth_bps":2500000,"cpu_percent":0,"memory_percent":0}]`
+		if value != want {
+			t.Errorf("relays after the migration:\n got  %s\n want %s", value, want)
+		}
+	})
+}
