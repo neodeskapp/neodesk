@@ -316,6 +316,23 @@ func fill(t *testing.T, sdb *store.DB, shape *store.Shape, ref reference) {
 					v = fmt.Sprintf("users.username#%d", i)
 				case "settings.value":
 					v = fmt.Sprintf(`{"theme":"dark","row":%d}`, i)
+				// Tenant ownership columns hold one of a few values
+				case "tenant_organizations.status":
+					v = []string{"active", "suspended"}[i]
+				case "tenant_organizations.sign_in_policy":
+					v = []string{"local", "federated"}[i]
+				case "tenant_principals.status", "tenant_memberships.status":
+					v = []string{"active", "disabled"}[i]
+				case "tenant_principal_sources.source":
+					v = []string{"users", "org_users"}[i]
+				case "tenant_role_permissions.effect":
+					v = []string{"allow", "deny"}[i]
+				case "tenant_ownership_migration.checkpoint":
+					v = []string{"plan", "prepared"}[i]
+				case "tenant_migration_records.disposition":
+					v = []string{"direct", "hold"}[i]
+				case "tenant_history_owners.disposition":
+					v = "direct"
 				}
 				row[c.Name] = v
 				cols = append(cols, quoteIdent(c.Name))

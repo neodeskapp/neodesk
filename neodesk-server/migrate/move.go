@@ -629,11 +629,12 @@ type copied struct {
 }
 
 // orphanCheck is a foreign key of the destination with the expression that
-// is true on the source when the row's value points at an existing row.
+// is true on the source when the row's values point at an existing row.
+// sources are the indexes of the key's columns among the plan's sources.
 type orphanCheck struct {
-	fk     foreignKey
-	source int
-	expr   string
+	fk      foreignKey
+	sources []int
+	expr    string
 }
 
 // orphanChecks returns a check for every foreign key of the destination
@@ -642,19 +643,37 @@ type orphanCheck struct {
 // rows deleted long ago.
 func (m *mover) orphanChecks(p plan) []orphanCheck {
 	var out []orphanCheck
+fks:
 	for _, fk := range m.dstCat.tables[p.name].fks {
-		for i, s := range p.sources {
-			if s.expr != "" || s.dst.name != fk.column {
-				continue
+		check := orphanCheck{fk: fk}
+		var nulls, matches []string
+		pt, refOK := m.srcCat.tables[fk.refTable]
+		for k, column := range fk.columns {
+			found := -1
+			for i, s := range p.sources {
+				if s.expr == "" && s.dst.name == column {
+					found = i
+				}
 			}
-			col := "t." + quoteIdent(s.src.name)
-			expr := "(" + col + " IS NULL)"
-			if pt, ok := m.srcCat.tables[fk.refTable]; ok && pt.has(fk.refColumn) {
-				expr = fmt.Sprintf("(%s IS NULL OR EXISTS (SELECT 1 FROM %s p WHERE p.%s = %s))",
-					col, quoteIdent(fk.refTable), quoteIdent(fk.refColumn), col)
+			if found < 0 {
+				// A key column the source does not have: nothing to check
+				continue fks
 			}
-			out = append(out, orphanCheck{fk: fk, source: i, expr: expr})
+			check.sources = append(check.sources, found)
+			col := "t." + quoteIdent(p.sources[found].src.name)
+			nulls = append(nulls, col+" IS NULL")
+			if !refOK || !pt.has(fk.refColumns[k]) {
+				refOK = false
+			}
+			matches = append(matches, "p."+quoteIdent(fk.refColumns[k])+" = "+col)
 		}
+		// A key with a NULL column points at nothing and needs no row
+		check.expr = "(" + strings.Join(nulls, " OR ") + ")"
+		if refOK {
+			check.expr = fmt.Sprintf("(%s OR EXISTS (SELECT 1 FROM %s p WHERE %s))",
+				strings.Join(nulls, " OR "), quoteIdent(fk.refTable), strings.Join(matches, " AND "))
+		}
+		out = append(out, check)
 	}
 	return out
 }
@@ -750,14 +769,20 @@ rowLoop:
 			}
 			switch c.fk.onDelete {
 			case "SET NULL":
-				args[c.source] = nil
-				nulled[c.fk.column]++
+				for _, i := range c.sources {
+					args[i] = nil
+				}
+				nulled[strings.Join(c.fk.columns, ", ")]++
 			case "CASCADE":
 				res.dropped[c.fk.refTable]++
 				continue rowLoop
 			default:
-				return res, fmt.Errorf("row %d (%s): %s %v points at no row of %s",
-					res.read, key(), c.fk.column, values[c.source], c.fk.refTable)
+				pointer := make([]string, len(c.sources))
+				for k, i := range c.sources {
+					pointer[k] = fmt.Sprint(values[i])
+				}
+				return res, fmt.Errorf("row %d (%s): %s %s points at no row of %s",
+					res.read, key(), strings.Join(c.fk.columns, ", "), strings.Join(pointer, ", "), c.fk.refTable)
 			}
 		}
 		r, err := stmt.ExecContext(ctx, args...)

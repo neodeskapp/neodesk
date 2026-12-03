@@ -148,6 +148,28 @@ func TestSQLite2PGAppliesPostgresForeignKeysToRowsThatPointAtNothing(t *testing.
 		t.Errorf("PostgreSQL has %d ticket comments, want the one whose ticket exists (ON DELETE CASCADE)", n)
 	}
 
+	// A key of several columns: a role assignment points at a membership by
+	// organization and principal, and goes when that pair has no membership
+	keyed := serverSQLite(t, "admin")
+	rawSQLite(t, keyed,
+		`INSERT INTO organizations (id, name, slug) VALUES ('org-a', 'A', 'a'), ('org-b', 'B', 'b')`,
+		`INSERT INTO tenant_organizations (org_id) VALUES ('org-a'), ('org-b')`,
+		`INSERT INTO tenant_principals (id) VALUES ('p1')`,
+		`INSERT INTO tenant_memberships (org_id, principal_id) VALUES ('org-a', 'p1')`,
+		`INSERT INTO tenant_roles (org_id, role_id) VALUES ('org-a', 'r'), ('org-b', 'r')`,
+		`INSERT INTO tenant_role_assignments (org_id, principal_id, role_id, grant_source, grant_id) VALUES
+			('org-a', 'p1', 'r', 'users', '1'), ('org-b', 'p1', 'r', 'users', '2')`)
+	keyedDst := storetest.Postgres(t)
+	if err := runSQLite2PG(keyed, pgAddress(t, keyedDst), moveOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	if n := pgCount(t, keyedDst, `SELECT COUNT(*) FROM tenant_role_assignments WHERE org_id = 'org-a' AND grant_id = '1'`); n != 1 {
+		t.Error("the role assignment of an existing membership did not move")
+	}
+	if n := pgCount(t, keyedDst, `SELECT COUNT(*) FROM tenant_role_assignments`); n != 1 {
+		t.Errorf("PostgreSQL has %d role assignments, want the one whose membership exists (ON DELETE CASCADE)", n)
+	}
+
 	// A key without such a rule fails the run.
 	broken := serverSQLite(t, "admin")
 	rawSQLite(t, broken,
