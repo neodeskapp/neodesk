@@ -354,7 +354,7 @@ func init() {
 		contract.Case{Name: "smtp-read-first", Path: "/api/automation/smtp"},
 		contract.Case{Name: "smtp-read-head", Method: "HEAD", Path: "/api/automation/smtp", Roles: few},
 		contract.Case{Name: "smtp-test-first", Method: "POST", Path: "/api/automation/smtp/test", Body: map[string]any{}},
-		contract.Case{Name: "smtp-save-without-host", Method: "PUT", Path: "/api/automation/smtp", Body: map[string]any{"port": 1, "user": "contract"}},
+		contract.Case{Name: "smtp-save-without-host", Method: "PUT", Path: "/api/automation/smtp", Body: map[string]any{"host": nil, "port": 1, "user": "contract"}},
 		contract.Case{Name: "smtp-save-empty-host", Method: "PUT", Path: "/api/automation/smtp", Body: map[string]any{"host": "", "port": 1}},
 		contract.Case{Name: "smtp-save-host-zero", Method: "PUT", Path: "/api/automation/smtp", Body: map[string]any{"host": 0, "port": 1}},
 		contract.Case{
@@ -367,8 +367,8 @@ func init() {
 		},
 		contract.Case{Name: "smtp-save-without-csrf-token", Method: "PUT", Path: "/api/automation/smtp", Body: smtp, NoCSRF: true},
 		contract.Case{Name: "smtp-read-after-refused-saves", Path: "/api/automation/smtp"},
-		// Only a host: the port, the sender and the rest get their defaults.
-		// Port 587 on the loopback address is closed as well.
+		// Only a host: the port, the sender and the rest keep what is
+		// stored, and the empty password clears the stored one.
 		contract.Case{Name: "smtp-save-host-only", Method: "PUT", Path: "/api/automation/smtp", Body: map[string]any{"host": "127.0.0.1", "pass": ""}},
 		contract.Case{Name: "smtp-read-host-only", Path: "/api/automation/smtp"},
 		contract.Case{Name: "smtp-save", Method: "PUT", Path: "/api/automation/smtp", Body: smtp},

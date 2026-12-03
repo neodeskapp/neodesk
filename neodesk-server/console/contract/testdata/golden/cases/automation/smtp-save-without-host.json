@@ -4,6 +4,7 @@
   "method": "PUT",
   "path": "/api/automation/smtp",
   "body": {
+   "host": null,
    "port": 1,
    "user": "contract"
   }
