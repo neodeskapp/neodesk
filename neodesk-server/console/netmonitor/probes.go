@@ -185,7 +185,7 @@ func (p *prober) check(ctx context.Context, host string) (ssrfguard.Host, error)
 	if !isValidHost(host) {
 		return ssrfguard.Host{}, errors.New(invalidHost)
 	}
-	return p.guard.CheckHost(ctx, host, tools)
+	return p.guard.CheckHost(ctx, host, guardOptions(ctx))
 }
 
 // resolveHost is resolveHost(host): the first address of a host that
@@ -310,7 +310,7 @@ const maxCheckBody = 64 << 10
 // ends checkGrace after its timeout: a body that goes on beyond either is
 // not read further, and the answer counts by its status.
 func (p *prober) checkHTTP(ctx context.Context, rawURL string, timeoutMs Number) Result {
-	parsed, checked, err := p.guard.CheckHTTPURL(ctx, rawURL, tools)
+	parsed, checked, err := p.guard.CheckHTTPURL(ctx, rawURL, guardOptions(ctx))
 	if err != nil {
 		return failedHTTP(err.Error())
 	}

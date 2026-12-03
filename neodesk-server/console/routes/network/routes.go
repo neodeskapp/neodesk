@@ -104,3 +104,17 @@ func requireSession(next http.Handler) http.Handler {
 func detached(r *http.Request) context.Context {
 	return context.WithoutCancel(r.Context())
 }
+
+// toolContext is detached for a check of the quick tools (ping, TCP, HTTP,
+// resolve), which need only device.connect. An account that may change
+// the server's settings (server.config, as for the monitor's targets)
+// reaches private networks like an administrator; any other account only
+// public addresses, so Connect to devices alone can't probe the server's
+// own network (#596).
+func toolContext(r *http.Request) context.Context {
+	ctx := detached(r)
+	if !kit.HasPermission(r, "server.config") {
+		ctx = netmonitor.PublicOnly(ctx)
+	}
+	return ctx
+}

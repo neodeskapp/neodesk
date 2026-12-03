@@ -175,7 +175,7 @@ func (h *handlers) ping(w http.ResponseWriter, r *http.Request) {
 	}
 	result := netmonitor.InvalidHost()
 	if name, isString := host.Str(); isString {
-		result = h.monitor.PingHost(detached(r), name, timeout)
+		result = h.monitor.PingHost(toolContext(r), name, timeout)
 	}
 	kit.JSON(w, r, http.StatusOK, object{{"host", stringify(host)}}.result(result))
 }
@@ -196,7 +196,7 @@ func (h *handlers) tcp(w http.ResponseWriter, r *http.Request) {
 	port := parseInt(body.Get("port"))
 	result := netmonitor.InvalidHost()
 	if name, isString := host.Str(); isString {
-		result = h.monitor.CheckTCPPort(detached(r), name, port, timeout)
+		result = h.monitor.CheckTCPPort(toolContext(r), name, port, timeout)
 	}
 	kit.JSON(w, r, http.StatusOK, object{{"host", stringify(host)}, {"port", port}}.result(result))
 }
@@ -216,7 +216,7 @@ func (h *handlers) httpCheck(w http.ResponseWriter, r *http.Request) {
 	}
 	result := netmonitor.URLRequired()
 	if rawURL, isString := target.Str(); isString {
-		result = h.monitor.CheckHTTP(detached(r), rawURL, timeout)
+		result = h.monitor.CheckHTTP(toolContext(r), rawURL, timeout)
 	}
 	kit.JSON(w, r, http.StatusOK, object{{"url", stringify(target)}}.result(result))
 }
@@ -239,7 +239,7 @@ func (h *handlers) resolve(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusInternalServerError, "Invalid host format")
 		return
 	}
-	ip, err := h.monitor.ResolveHost(detached(r), name)
+	ip, err := h.monitor.ResolveHost(toolContext(r), name)
 	if err != nil {
 		fail(w, r, http.StatusInternalServerError, err.Error())
 		return

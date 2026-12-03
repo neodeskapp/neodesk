@@ -174,7 +174,7 @@ func (h *handlers) whois(w http.ResponseWriter, r *http.Request) {
 		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_domain", nil))
 		return
 	}
-	if _, err := h.guard.SafeResolvedHost(r.Context(), clean, ssrfguard.Options{AllowPrivate: true}); err != nil {
+	if _, err := h.guard.SafeResolvedHost(r.Context(), clean, networkTools(r)); err != nil {
 		kit.Fail(w, r, http.StatusBadRequest, refusalText(err, "Invalid domain"))
 		return
 	}

@@ -91,8 +91,9 @@ func cleanTarget(text string) string {
 // chain, and the protocol and cipher of the connection. The certificate
 // is not required to be valid; "authorized" says whether it is.
 //
-// The host must pass the guard for an administrator's network tools:
-// private addresses are fine, loopback and link-local are not.
+// The host must pass the guard for the account's network tools
+// (networkTools): loopback and link-local never, private addresses only
+// for an account that may change the server's settings.
 func (h *handlers) ssl(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
 	host, ok := bodyText(body, "host")
@@ -107,7 +108,7 @@ func (h *handlers) ssl(w http.ResponseWriter, r *http.Request) {
 		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_hostname", nil))
 		return
 	}
-	checked, err := h.guard.CheckHost(r.Context(), target, ssrfguard.Options{AllowPrivate: true})
+	checked, err := h.guard.CheckHost(r.Context(), target, networkTools(r))
 	if err != nil {
 		kit.Fail(w, r, http.StatusBadRequest, refusalText(err, "Invalid hostname"))
 		return
