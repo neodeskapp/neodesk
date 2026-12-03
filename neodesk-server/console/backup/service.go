@@ -847,6 +847,14 @@ var serverTables = map[string]bool{
 	// Shared address books with their members; their entries' passwords
 	// are sealed with the device vault key file too
 	"shared_address_books": true, "shared_address_book_members": true,
+	// Tenant ownership: organizations' status, principals, memberships,
+	// roles, device owners and the state of the ownership migration
+	"tenant_organizations": true, "tenant_principals": true, "tenant_principal_sources": true,
+	"tenant_memberships": true, "tenant_roles": true, "tenant_role_permissions": true,
+	"tenant_role_assignments": true, "tenant_groups": true, "tenant_group_assignments": true,
+	"tenant_group_roles": true, "tenant_device_owners": true, "tenant_platform_grants": true,
+	"tenant_legacy_tenants": true, "tenant_ownership_migration": true, "tenant_migration_records": true,
+	"tenant_history_owners": true,
 }
 
 // dumpHasServerTables reports whether a dump holds any of the server's own

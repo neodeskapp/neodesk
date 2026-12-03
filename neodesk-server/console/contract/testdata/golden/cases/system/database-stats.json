@@ -710,7 +710,71 @@
       },
       {
        "count": 0,
+       "name": "tenant_device_owners"
+      },
+      {
+       "count": 0,
        "name": "tenant_devices"
+      },
+      {
+       "count": 0,
+       "name": "tenant_group_assignments"
+      },
+      {
+       "count": 0,
+       "name": "tenant_group_roles"
+      },
+      {
+       "count": 0,
+       "name": "tenant_groups"
+      },
+      {
+       "count": 0,
+       "name": "tenant_history_owners"
+      },
+      {
+       "count": 0,
+       "name": "tenant_legacy_tenants"
+      },
+      {
+       "count": 0,
+       "name": "tenant_memberships"
+      },
+      {
+       "count": 0,
+       "name": "tenant_migration_records"
+      },
+      {
+       "count": 0,
+       "name": "tenant_organizations"
+      },
+      {
+       "count": 0,
+       "name": "tenant_ownership_migration"
+      },
+      {
+       "count": 0,
+       "name": "tenant_platform_grants"
+      },
+      {
+       "count": 0,
+       "name": "tenant_principal_sources"
+      },
+      {
+       "count": 0,
+       "name": "tenant_principals"
+      },
+      {
+       "count": 0,
+       "name": "tenant_role_assignments"
+      },
+      {
+       "count": 0,
+       "name": "tenant_role_permissions"
+      },
+      {
+       "count": 0,
+       "name": "tenant_roles"
       },
       {
        "count": 0,
