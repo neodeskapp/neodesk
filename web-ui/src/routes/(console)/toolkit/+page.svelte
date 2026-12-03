@@ -563,8 +563,8 @@
 												<Status
 													tone={certTone(days)}
 													label={days < 0
-														? t('toolkit.cert_expired_ago', { count: Math.abs(days) })
-														: t('toolkit.days_left_count', { count: days })}
+														? t('toolkit.cert_expired_ago', { count: formatNumber(Math.abs(days)) })
+														: t('toolkit.days_left_count', { count: formatNumber(days) })}
 												/>
 											</dd>
 											<dt>{t('toolkit.trusted')}</dt>

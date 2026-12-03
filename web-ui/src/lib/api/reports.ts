@@ -38,13 +38,25 @@ export function generateReport(type: string, filters: ReportFilters): Promise<Re
 	return api(Report, '/api/reports/generate', { method: 'POST', body: { type, ...filters } });
 }
 
-/** The report as CSV text; `section` names the list in the data to export */
-export async function reportCsv(type: string, filters: ReportFilters, section?: string): Promise<string> {
+/**
+ * The report as CSV text and the file name the server gives it
+ * (`<type>-report-YYYY-MM-DD.csv`, dated in its time zone); `section`
+ * names the list in the data to export
+ */
+export async function reportCsv(
+	type: string,
+	filters: ReportFilters,
+	section?: string
+): Promise<{ text: string; filename: string }> {
+	let filename = '';
 	const out = await request('/api/reports/generate/csv', {
 		method: 'POST',
-		body: { type, ...filters, section }
+		body: { type, ...filters, section },
+		onHeaders: (h) => {
+			filename = (h.get('Content-Disposition') ?? '').match(/filename="?([^";]+)"?/i)?.[1] ?? '';
+		}
 	});
-	return typeof out === 'string' ? out : '';
+	return { text: typeof out === 'string' ? out : '', filename };
 }
 
 export const SavedReport = v.looseObject({

@@ -16,7 +16,7 @@
 -->
 <script lang="ts">
 	import { tick, untrack, type Snippet } from 'svelte';
-	import { formatDate } from '#lib/i18n/format.ts';
+	import { dayKey, formatDate } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { shownName } from '#lib/people/erased.ts';
 	import { can } from '#lib/state/session.svelte.ts';
@@ -33,17 +33,7 @@
 	import { chat } from './client.svelte.ts';
 	import Composer from './Composer.svelte';
 	import { EMOJI_GROUPS, QUICK } from './emoji.ts';
-	import {
-		dayKey,
-		eventText,
-		isMine,
-		mayEdit,
-		msOf,
-		relativeDay,
-		seen,
-		startsRun,
-		unreadIn
-	} from './logic.ts';
+	import { eventText, isMine, mayEdit, msOf, relativeDay, seen, startsRun, unreadIn } from './logic.ts';
 	import MessageBubble from './MessageBubble.svelte';
 	import type { Message } from './types.ts';
 

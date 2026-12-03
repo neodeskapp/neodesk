@@ -24,7 +24,7 @@
 		type ReportFilters,
 		type SavedReport
 	} from '#lib/api/reports.ts';
-	import { formatDateTime } from '#lib/i18n/format.ts';
+	import { dayKey, formatDateTime } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
@@ -205,14 +205,15 @@
 	async function downloadAs(kind: 'json' | 'csv') {
 		const r = current;
 		if (!r) return;
-		const day = new Date().toISOString().slice(0, 10);
+		// The file name as the server writes it: <type>-report-YYYY-MM-DD, dated in its time zone
+		const fallback = `${r.type}-report-${dayKey(new Date(), { zone: 'server' })}`;
 		if (kind === 'json') {
-			download(JSON.stringify(r.data, null, 2), 'application/json', `report_${r.type}_${day}.json`);
+			download(JSON.stringify(r.data, null, 2), 'application/json', `${fallback}.json`);
 			return;
 		}
 		try {
 			const csv = await reportCsv(r.type, r.filters as ReportFilters, csvSection(r.data));
-			download(csv, 'text/csv', `report_${r.type}_${day}.csv`);
+			download(csv.text, 'text/csv', csv.filename || `${fallback}.csv`);
 		} catch (err) {
 			toast.error(t('reports.download_failed', { error: err instanceof Error ? err.message : '' }));
 		}

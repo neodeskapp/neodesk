@@ -5,8 +5,15 @@
  * marks (time, tag, status, mono value, person); nothing here is markup.
  */
 
-import { formatDate, formatDuration, formatNumber, parseDate } from '#lib/i18n/format.ts';
-import { countPerDay, dayKey } from './dates.ts';
+import {
+	dayKey,
+	formatBytes,
+	formatDate,
+	formatDuration,
+	formatNumber,
+	formatWeekday
+} from '#lib/i18n/format.ts';
+import { countPerDay } from './dates.ts';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
 
@@ -474,7 +481,8 @@ const RENDERERS: Record<string, Renderer> = {
 					[t('reports.field_total_inventoried'), num(d.total_inventoried)],
 					[
 						t('reports.avg_ram'),
-						avg ? t('reports.gb', { gb: formatNumber(avg / 1024 ** 3, { maximumFractionDigits: 1 }) }) : ''
+						// The average memory in bytes
+						avg ? formatBytes(avg) : ''
 					]
 				]
 			},
@@ -578,9 +586,10 @@ export function csvSection(data: Record<string, unknown>): string | undefined {
 	);
 }
 
+/** The day of a range's end as it was typed ("2026-11-09", or the day part of a time) */
 function formatDay(v: unknown): string {
-	const d = parseDate(`${String(v).slice(0, 10)}T12:00:00Z`);
-	return d ? formatDate(d) : String(v);
+	const text = String(v);
+	return formatDate(text.slice(0, 10), { empty: text });
 }
 
 /** "Period: 1 Nov 2026 to 9 Nov 2026", "Period: all dates" */
@@ -750,19 +759,9 @@ export function scheduleBody(v: ScheduleValues) {
 	};
 }
 
-/** The days of the week by their names in a language, Monday first */
-export function weekdayOptions(locale: string | undefined): { value: number; label: string }[] {
-	let name: Intl.DateTimeFormat;
-	try {
-		name = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
-	} catch {
-		name = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' });
-	}
-	// 7 January 2024 is a Sunday
-	return [1, 2, 3, 4, 5, 6, 0].map((value) => ({
-		value,
-		label: name.format(new Date(Date.UTC(2024, 0, 7 + value)))
-	}));
+/** The days of the week by their names in the reader's Formats, Monday first */
+export function weekdayOptions(): { value: number; label: string }[] {
+	return [1, 2, 3, 4, 5, 6, 0].map((value) => ({ value, label: formatWeekday(value) }));
 }
 
 /** The sentence about what each mail covers */
@@ -789,7 +788,7 @@ export function sessionTrend(
 	sessions: readonly { start: number; end: number | null }[],
 	days: readonly Date[]
 ): SessionTrend {
-	const keys = days.map(dayKey);
+	const keys = days.map((d) => dayKey(d));
 	const perDay = countPerDay(
 		sessions.map((s) => s.start),
 		days
@@ -797,7 +796,7 @@ export function sessionTrend(
 	let durTotal = 0;
 	let durCount = 0;
 	for (const s of sessions) {
-		if (!keys.includes(dayKey(new Date(s.start)))) continue;
+		if (!keys.includes(dayKey(s.start))) continue;
 		if (s.end && s.end > s.start) {
 			durTotal += s.end - s.start;
 			durCount++;

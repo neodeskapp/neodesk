@@ -7,6 +7,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 import type { ApiToken } from '../../../src/lib/api/apiTokens.ts';
 import { setStrings, t } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
 import {
 	badAllowEntries,
 	expiryDate,
@@ -117,11 +118,16 @@ describe('who makes tokens', () => {
 });
 
 describe('expiry', () => {
-	test('a date some days from now, in UTC', () => {
+	test("days after the reader's today, not the UTC one", () => {
 		const now = new Date('2026-11-23T23:30:00Z');
+		setFormatPrefs({ timeZone: 'UTC' });
 		expect(expiryDate(30, now)).toBe('2026-12-23');
 		expect(expiryDate(7, now)).toBe('2026-11-30');
 		expect(latestExpiry(now)).toBe('2027-11-23');
+		// 23:30 UTC is already 24 November in Berlin
+		setFormatPrefs({ timeZone: 'Europe/Berlin' });
+		expect(expiryDate(7, now)).toBe('2026-12-01');
+		setFormatPrefs({ timeZone: '' });
 	});
 });
 

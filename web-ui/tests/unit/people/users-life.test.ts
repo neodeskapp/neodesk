@@ -25,9 +25,9 @@ describe('end date field', () => {
 describe('inactive filter (?inactive=)', () => {
 	const now = Date.parse('2026-11-26T12:00:00Z');
 	const users = [
-		user(1, '2026-11-20 12:00:00'),
+		user(1, '2026-11-20T12:00:00.000Z'),
 		user(2, '2026-09-20T12:00:00.000Z'),
-		user(3, '2026-07-01 08:00:00'),
+		user(3, '2026-07-01T08:00:00.000Z'),
 		user(4, null)
 	];
 	test('only the URL values count', () => {

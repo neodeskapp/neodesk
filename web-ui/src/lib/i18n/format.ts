@@ -347,6 +347,30 @@ export function dayKey(value: unknown, o: ZoneOptions = {}): string {
 	return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
+/**
+ * The label of a day on a chart that counts per day: "2 Dec" (en-GB),
+ * "Dec 2" (en-US); long: "Wednesday 2 December" for its tooltip. A
+ * calendar day "YYYY-MM-DD" is shown as it is; an instant in the reader's
+ * zone.
+ */
+export function formatAxisDay(value: unknown, o: { long?: boolean } = {}): string {
+	const options: Intl.DateTimeFormatOptions = o.long
+		? { weekday: 'long', month: 'long', day: 'numeric' }
+		: { month: 'short', day: 'numeric' };
+	const day = calendarDay(value);
+	if (day) return dateFormat(formatLocale(), { ...options, timeZone: 'UTC' }).format(day);
+	const date = parseDate(value);
+	if (!date) return '';
+	return dateFormat(formatLocale(), { ...options, timeZone: readerTimeZone() }).format(date);
+}
+
+/** A weekday's name, 0 for Sunday to 6 for Saturday: "Monday" (long) or "Mon" (short) */
+export function formatWeekday(index: number, o: { short?: boolean } = {}): string {
+	// 7 January 2024 was a Sunday
+	const at = new Date(Date.UTC(2024, 0, 7 + (((index % 7) + 7) % 7), 12));
+	return dateFormat(formatLocale(), { weekday: o.short ? 'short' : 'long', timeZone: 'UTC' }).format(at);
+}
+
 /** How far the zone's wall clock is ahead of UTC at an instant, in ms */
 function zoneOffsetMs(at: number, zone: string): number {
 	const parts = dateFormat('en-US', {

@@ -27,6 +27,7 @@
   settings search) opens a permission's row.
 -->
 <script lang="ts">
+	import { formatList } from '#lib/i18n/format.ts';
 	import { tick, untrack } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { page } from '$app/state';
@@ -45,7 +46,7 @@
 		type RoleOverride,
 		type RoleUses
 	} from '#lib/api/roles.ts';
-	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		batchBody,
 		brokenBy,
@@ -135,12 +136,7 @@
 		on ? tf('permissions.allowed', 'allowed') : tf('permissions.not_allowed', 'not allowed');
 
 	function lister(type: 'conjunction' | 'disjunction'): (items: string[]) => string {
-		try {
-			const f = new Intl.ListFormat(i18n.locale ?? 'en', { style: 'long', type });
-			return (items) => f.format(items);
-		} catch {
-			return (items) => items.join(', ');
-		}
+		return (items) => formatList(items, { type: type === 'disjunction' ? 'or' : 'and' });
 	}
 
 	const sentence = $derived(

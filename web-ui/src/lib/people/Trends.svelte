@@ -7,8 +7,8 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { getTrends, type Trends } from '#lib/api/reports.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
-	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
+	import { formatAxisDay, formatNumber } from '#lib/i18n/format.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { lastDays } from '#lib/people/dates.ts';
 	import { helpTrend, sessionTrend } from '#lib/people/reports.ts';
 	import Chart from '#lib/ui/Chart.svelte';
@@ -34,14 +34,8 @@
 	});
 
 	const days = lastDays(DAYS);
-	const labels = $derived.by(() => {
-		const f = new Intl.DateTimeFormat(i18n.locale, { month: 'short', day: 'numeric' });
-		return days.map((d) => f.format(d));
-	});
-	const longDay = (d: Date | undefined) =>
-		d
-			? new Intl.DateTimeFormat(i18n.locale, { weekday: 'long', month: 'long', day: 'numeric' }).format(d)
-			: '';
+	const labels = $derived(days.map((d) => formatAxisDay(d)));
+	const longDay = (d: Date | undefined) => (d ? formatAxisDay(d, { long: true }) : '');
 
 	const sessions = $derived(data ? sessionTrend(data.sessions, days) : null);
 	const help = $derived(data ? helpTrend(data.help, days) : null);

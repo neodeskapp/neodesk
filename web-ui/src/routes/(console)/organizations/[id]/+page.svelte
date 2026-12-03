@@ -15,6 +15,7 @@
   #invitations and #device-groups open the tab they are on.
 -->
 <script lang="ts">
+	import { formatList } from '#lib/i18n/format.ts';
 	import { tick, untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { page } from '$app/state';
@@ -35,7 +36,7 @@
 		type OrgUserGroup,
 		type Organization
 	} from '#lib/api/orgs.ts';
-	import { i18n, t, tn } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import OrgDialog from '#lib/people/OrgDialog.svelte';
 	import { openInvitations, orgContracts } from '#lib/people/orgs.ts';
@@ -243,13 +244,7 @@
 			parts.push(tn('organizations.open_invitations_one', 'organizations.open_invitations_other', n));
 		}
 		if (!parts.length) return '';
-		let list: string;
-		try {
-			list = new Intl.ListFormat(i18n.locale, { style: 'long', type: 'conjunction' }).format(parts);
-		} catch {
-			list = parts.join(', ');
-		}
-		return t('organizations.side_counts', { list });
+		return t('organizations.side_counts', { list: formatList(parts) });
 	});
 
 	let editing = $state(false);

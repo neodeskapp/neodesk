@@ -60,6 +60,8 @@ export interface RequestOptions {
 	 * session guard reports keys, clicks and touches itself.
 	 */
 	activity?: boolean;
+	/** Called with the headers of a successful answer (a download's file name) */
+	onHeaders?: (headers: Headers) => void;
 }
 
 /** Messages the client itself writes, in the console language (English until the strings load) */
@@ -232,7 +234,10 @@ export async function request(path: string, opts: RequestOptions = {}): Promise<
 				data = null;
 			}
 		}
-		if (res.ok) return data;
+		if (res.ok) {
+			opts.onHeaders?.(res.headers);
+			return data;
+		}
 		const { message, code, permission } = errorMessage(res.status, data);
 		last = new ApiError(message, res.status, { code, permission, data });
 		if (code === 'impersonation_ended') {

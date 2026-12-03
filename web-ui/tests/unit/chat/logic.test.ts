@@ -16,6 +16,7 @@ import {
 	mayEdit,
 	msOf,
 	pendingMessage,
+	relativeDay,
 	seen,
 	startsRun,
 	unreadIn,
@@ -26,6 +27,7 @@ import {
 	RUN_GAP
 } from '../../../src/lib/chat/logic.ts';
 import type { Message, Party } from '../../../src/lib/chat/types.ts';
+import { setFormatPrefs } from '../../../src/lib/i18n/prefs.svelte.ts';
 
 const anna: Party = { kind: 'user', id: '5', name: 'Anna' };
 const ben: Party = { kind: 'user', id: '6', name: 'Ben' };
@@ -225,5 +227,20 @@ describe('snippet: the part of a found message around the match', () => {
 	});
 	test('a text without the match starts at the beginning', () => {
 		expect(snippet('hello there', 'zzz', 5)).toEqual({ before: '', match: '', after: 'hello…' });
+	});
+});
+
+describe('days of the chat', () => {
+	test("today and yesterday end at the reader's midnight, not the browser's", () => {
+		// 03:00 UTC on 2 Dec is 1 Dec, 22:00 in New York
+		const now = Date.parse('2026-12-02T03:00:00Z');
+		setFormatPrefs({ timeZone: 'America/New_York' });
+		expect(relativeDay(Date.parse('2026-12-01T20:00:00Z'), now)).toBe('today');
+		expect(relativeDay(Date.parse('2026-12-01T04:00:00Z'), now)).toBe('yesterday');
+		// In Tokyo it is 2 Dec, 12:00: 10:00 UTC on 1 Dec was yesterday there
+		setFormatPrefs({ timeZone: 'Asia/Tokyo' });
+		expect(relativeDay(Date.parse('2026-12-01T10:00:00Z'), now)).toBe('yesterday');
+		expect(relativeDay(Date.parse('2026-12-01T20:00:00Z'), now)).toBe('today');
+		setFormatPrefs({ timeZone: '' });
 	});
 });

@@ -5,7 +5,7 @@
  * the components use these; tests/unit/chat cover them.
  */
 
-import { parseDate } from '#lib/i18n/format.ts';
+import { dayKey, parseDate, shiftDay } from '#lib/i18n/format.ts';
 import { shownName } from '#lib/people/erased.ts';
 import type { LastMessage, Message, Party, ReadMark, SystemEvent } from './types.ts';
 
@@ -145,17 +145,11 @@ export function msOf(at: string | null | undefined): number {
 	return parseDate(at)?.getTime() ?? 0;
 }
 
-export function dayKey(ts: number): string {
-	const d = new Date(ts);
-	return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-}
-
-/** "today", "yesterday" or null for an older day */
+/** "today", "yesterday" (days in the reader's time zone) or null for an older day */
 export function relativeDay(ts: number, now = Date.now()): 'today' | 'yesterday' | null {
-	if (dayKey(ts) === dayKey(now)) return 'today';
-	const y = new Date(now);
-	y.setDate(y.getDate() - 1);
-	if (dayKey(ts) === dayKey(y.getTime())) return 'yesterday';
+	const today = dayKey(now);
+	if (dayKey(ts) === today) return 'today';
+	if (dayKey(ts) === shiftDay(today, -1)) return 'yesterday';
 	return null;
 }
 
