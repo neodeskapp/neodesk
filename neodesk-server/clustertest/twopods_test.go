@@ -12,7 +12,6 @@ import (
 	"io"
 	"net"
 	"os"
-	"strconv"
 	"testing"
 	"time"
 
@@ -243,10 +242,29 @@ func relayLeg(t *testing.T, addr, uuid string) net.Conn {
 	return conn
 }
 
+// uniqueID is prefix and a random number of eight digits. The server
+// takes peer IDs of 6 to 16 characters, so the number keeps its leading
+// zeros: "1" and a small number would be too short.
 func uniqueID(prefix string) string {
 	b := make([]byte, 3)
 	_, _ = rand.Read(b)
-	return prefix + strconv.Itoa(int(b[0])<<16|int(b[1])<<8|int(b[2]))
+	return idWith(prefix, int(b[0])<<16|int(b[1])<<8|int(b[2]))
+}
+
+func idWith(prefix string, n int) string {
+	return fmt.Sprintf("%s%08d", prefix, n)
+}
+
+// TestEveryTestIDRegisters: the IDs the tests give their peers register,
+// also those of the smallest and the largest random number.
+func TestEveryTestIDRegisters(t *testing.T) {
+	f := newFixture(t, false)
+	a := f.startPod(t, "pod-a")
+	for _, prefix := range []string{"1", "CD", "CTTGT", "CTINI", "CTMOV"} {
+		for _, n := range []int{0, 1<<24 - 1} {
+			newPeer(t, idWith(prefix, n), a.signal).register(t)
+		}
+	}
 }
 
 // relayedSession runs the relay path across two pods: the target
