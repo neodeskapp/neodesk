@@ -228,15 +228,7 @@ func newWorld(t *testing.T) *world {
 	t.Helper()
 	v := loadProbeVectors(t)
 	w := &world{t: t, v: v, ports: map[string]int{}, resolver: newTableResolver(t, v.DNS), roots: x509.NewCertPool()}
-	listen := func(name string) net.Listener {
-		l, err := net.Listen("tcp4", "127.0.0.1:0")
-		if err != nil {
-			t.Fatal(err)
-		}
-		w.ports[name] = l.Addr().(*net.TCPAddr).Port
-		t.Cleanup(func() { _ = l.Close() })
-		return l
-	}
+	listen := w.listen
 	serve := func(l net.Listener) {
 		server := &http.Server{Handler: http.HandlerFunc(w.handle), ErrorLog: log.New(io.Discard, "", 0)}
 		go func() { _ = server.Serve(l) }()
@@ -285,11 +277,49 @@ func (w *world) DialContext(ctx context.Context, network, address string) (net.C
 	w.mu.Lock()
 	inject := w.inject
 	w.mu.Unlock()
-	if inject != 0 {
+	if inject != 0 || !w.serves(address) {
+		if inject == 0 {
+			inject = syscall.ECONNREFUSED
+		}
 		return nil, &net.OpError{Op: "dial", Net: network, Err: os.NewSyscallError("connect", inject)}
 	}
 	var d net.Dialer
 	return d.DialContext(ctx, network, local(address))
+}
+
+// listen starts a listener on a free port of 127.0.0.1 for a server of
+// the test, which the dialers reach at standIn with that port. It is
+// closed when the test ends.
+func (w *world) listen(name string) net.Listener {
+	w.t.Helper()
+	l, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		w.t.Fatal(err)
+	}
+	w.mu.Lock()
+	w.ports[name] = l.Addr().(*net.TCPAddr).Port
+	w.mu.Unlock()
+	w.t.Cleanup(func() { _ = l.Close() })
+	return l
+}
+
+// serves reports whether one of the test's servers is behind address. A
+// port of standIn without one, such as 80 for an http target without a
+// port, refuses as it did where the recording was made, whatever the
+// machine running the test has listening on that port of 127.0.0.1.
+func (w *world) serves(address string) bool {
+	host, port, err := net.SplitHostPort(address)
+	if err != nil || host != standIn {
+		return true
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	for name, p := range w.ports {
+		if name != "closed" && strconv.Itoa(p) == port {
+			return true
+		}
+	}
+	return false
 }
 
 // ping implements PingRunner with the ping table of the recording.
@@ -1023,11 +1053,7 @@ func TestAddressesTakeTurnsByFamily(t *testing.T) {
 // status from 200 on can be a success.
 func TestHTTPCheckStatusBelow200(t *testing.T) {
 	w := newWorld(t)
-	l, err := net.Listen("tcp4", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = l.Close() })
+	l := w.listen("switching")
 	go func() {
 		for {
 			conn, err := l.Accept()

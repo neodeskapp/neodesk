@@ -379,11 +379,17 @@ func TestJSInspectNumber(t *testing.T) {
 	}
 }
 
-// resolveLikeTheOracle has the name the oracle put into /etc/hosts with
-// two addresses; other names go to the system's resolver.
+// resolveLikeTheOracle has the names of the oracle's /etc/hosts: the one
+// it added with two addresses, and localhost with 127.0.0.1 alone, where
+// a machine that also lists ::1 for it would make every refused
+// connection the message-less error of two addresses. Other names go to
+// the system's resolver.
 func resolveLikeTheOracle(ctx context.Context, host string) ([]string, error) {
-	if host == "multi.test" {
+	switch host {
+	case "multi.test":
 		return []string{"127.0.0.2", "127.0.0.3"}, nil
+	case "localhost":
+		return []string{"127.0.0.1"}, nil
 	}
 	return net.DefaultResolver.LookupHost(ctx, host)
 }
