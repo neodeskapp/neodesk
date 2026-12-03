@@ -381,6 +381,11 @@ func (h *handlers) applyUser(w http.ResponseWriter, r *http.Request, id int64, c
 		fail(w, &scim.Error{Status: http.StatusForbidden, Detail: "The token may not change accounts"})
 		return false
 	}
+	// The rule of the Users page, for the profile as for active
+	if err := h.prov.MayChange(r, id); err != nil {
+		h.failErr(w, r, err)
+		return false
+	}
 	if c.Active != nil && *c.Active != u.Active {
 		if err := h.prov.SetActive(r, id, *c.Active); err != nil {
 			h.failErr(w, r, err)

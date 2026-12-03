@@ -165,6 +165,22 @@ func TestSCIMUsers(t *testing.T) {
 	if n := w.number(`SELECT COUNT(*) FROM users WHERE id = 3 AND disabled = ?`, false); n != 1 {
 		t.Error("the server admin was changed")
 	}
+	// Nor its name or address, by PUT or by PATCH
+	var name3 string
+	if err := w.db.QueryRow(context.Background(), `SELECT username FROM users WHERE id = 3`).Scan(&name3); err != nil {
+		t.Fatal(err)
+	}
+	before := w.number(`SELECT COUNT(*) FROM users WHERE id = 3 AND COALESCE(first_name, '') = '' AND COALESCE(email, '') = ''`)
+	wantStatus(t, "a higher role, put", scimSend(w.bearer(gaSCIM), "PUT", "/scim/v2/Users/3",
+		`{"schemas":["urn:ietf:params:scim:schemas:core:2.0:User"],"userName":"`+name3+`","active":true,"displayName":"Changed by GA","emails":[{"value":"ga@example.invalid","primary":true}]}`), 403)
+	wantStatus(t, "a higher role, patch the name", scimSend(w.bearer(gaSCIM), "PATCH", "/scim/v2/Users/3",
+		`{"schemas":["urn:ietf:params:scim:api:messages:2.0:PatchOp"],"Operations":[{"op":"replace","path":"displayName","value":"Changed by GA"}]}`), 403)
+	if n := w.number(`SELECT COUNT(*) FROM users WHERE id = 3 AND COALESCE(first_name, '') = '' AND COALESCE(email, '') = ''`); n != before {
+		t.Error("the server admin's name or address was changed")
+	}
+	if n := w.number(`SELECT COUNT(*) FROM users WHERE id = 3 AND first_name = 'Changed by GA'`); n != 0 {
+		t.Error("the server admin's name was changed")
+	}
 	wantStatus(t, "delete a password account", sc.do("DELETE", "/scim/v2/Users/5", ""), 404)
 	if n := w.number(`SELECT COUNT(*) FROM users WHERE id = 5`); n != 1 {
 		t.Error("SCIM deleted a password account")

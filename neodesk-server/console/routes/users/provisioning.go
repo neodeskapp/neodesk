@@ -54,6 +54,14 @@ func (p *Provisioning) load(r *http.Request, id int64) (*account, error) {
 	return user, nil
 }
 
+// MayChange answers ErrNotYours for an account of a role the token's
+// account may not change, and ErrNoAccount for an id without one: SCIM
+// asks it before any change, its profile included.
+func (p *Provisioning) MayChange(r *http.Request, id int64) error {
+	_, err := p.load(r, id)
+	return err
+}
+
 // SetActive enables or disables the account as Disable account does:
 // disabling ends its console sessions and client sign-ins at once, and
 // here also revokes its API tokens, so an account the provider turned
