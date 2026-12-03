@@ -42,6 +42,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -442,7 +443,17 @@ func accountOf(ctx context.Context, db *store.DB, id int64) (*account, error) {
 		return nil, fmt.Errorf("read account %d: %w", id, err)
 	}
 	p := strings.ToLower(strings.TrimSpace(provider.String))
-	return &account{hash: hash.String, local: p == "" || p == "local", twoFactor: twoFactor.True()}, nil
+	a := &account{hash: hash.String, local: p == "" || p == "local", twoFactor: twoFactor.True()}
+	if !a.twoFactor {
+		// A passkey or security key is a second factor as well: password
+		// sign-in asks for it
+		n, err := passkeys.Count(ctx, db, id)
+		if err != nil {
+			return nil, fmt.Errorf("read account %d: %w", id, err)
+		}
+		a.twoFactor = n > 0
+	}
+	return a, nil
 }
 
 // firstAdmin is the account a new install made first: the lowest id with
