@@ -12,6 +12,9 @@ var unitNames = map[string]string{
 	"duration_min":      "duration_minutes",
 	"grace_min":         "grace_minutes",
 	"uptime_secs":       "uptime_seconds",
+	"cpu_usage":         "cpu_percent",
+	"memory_usage":      "memory_percent",
+	"disk_usage":        "disk_percent",
 }
 
 // requestUnitNames are the members of unitNames that a request of the

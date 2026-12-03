@@ -179,16 +179,16 @@ var (
 
 // PeerMetric represents a single heartbeat metric data point. A value
 // the device did not measure is nil (null in JSON). The network rates are
-// bytes per second over the time the sample covers; only NeoDesk clients
+// bits per second over the time the sample covers; only NeoDesk clients
 // send them.
 type PeerMetric struct {
 	ID        int64      `json:"id"`
 	PeerID    string     `json:"peer_id"`
-	CPU       *float64   `json:"cpu_usage"`
-	Memory    *float64   `json:"memory_usage"`
-	Disk      *float64   `json:"disk_usage"`
-	NetRx     *float64   `json:"net_rx_bps,omitempty"`
-	NetTx     *float64   `json:"net_tx_bps,omitempty"`
+	CPU       *float64   `json:"cpu_percent"`
+	Memory    *float64   `json:"memory_percent"`
+	Disk      *float64   `json:"disk_percent"`
+	NetRx     *float64   `json:"received_bps,omitempty"`
+	NetTx     *float64   `json:"transmitted_bps,omitempty"`
 	CreatedAt httpx.Time `json:"created_at"`
 }
 

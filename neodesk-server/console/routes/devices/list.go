@@ -318,7 +318,7 @@ func (h *handlers) device(w http.ResponseWriter, r *http.Request) {
 	if latest, err := metrics(ctx, h.d.Store, id, 1); err == nil && len(latest) > 0 {
 		m := latest[0]
 		device.Set("metrics", goapi.NewObject(
-			"cpu_usage", m.CPU, "memory_usage", m.Memory, "disk_usage", m.Disk, "updated_at", m.CreatedAt,
+			"cpu_percent", m.CPU, "memory_percent", m.Memory, "disk_percent", m.Disk, "updated_at", m.CreatedAt,
 		))
 	}
 	// 48 samples: a day of console heartbeats at one every 30 minutes, or
@@ -326,9 +326,9 @@ func (h *handlers) device(w http.ResponseWriter, r *http.Request) {
 	if history, err := metrics(ctx, h.d.Store, id, 48); err == nil && len(history) > 0 {
 		list := make([]any, len(history))
 		for i, m := range history {
-			sample := goapi.NewObject("cpu", m.CPU, "memory", m.Memory, "disk", m.Disk, "time", m.CreatedAt)
+			sample := goapi.NewObject("cpu_percent", m.CPU, "memory_percent", m.Memory, "disk_percent", m.Disk, "at", m.CreatedAt)
 			if m.NetRx.Valid || m.NetTx.Valid {
-				sample.Set("net_rx", m.NetRx).Set("net_tx", m.NetTx)
+				sample.Set("received_bps", m.NetRx).Set("transmitted_bps", m.NetTx)
 			}
 			list[i] = sample
 		}

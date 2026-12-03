@@ -819,15 +819,16 @@ export function usageSamples(history: unknown): UsageSample[] {
 	return arr(history)
 		.map((x) => {
 			const s = obj(x);
-			const at = parseDate(s.time);
+			const at = parseDate(s.at);
+			// The server sends bits per second; the panel shows bytes per second
 			return at
 				? {
 						t: at.getTime(),
-						cpu: num(s.cpu),
-						memory: num(s.memory),
-						disk: num(s.disk),
-						netRx: num(s.net_rx),
-						netTx: num(s.net_tx)
+						cpu: num(s.cpu_percent),
+						memory: num(s.memory_percent),
+						disk: num(s.disk_percent),
+						netRx: bytesPerSecond(s.received_bps),
+						netTx: bytesPerSecond(s.transmitted_bps)
 					}
 				: null;
 		})
@@ -948,9 +949,9 @@ export function currentLoad(d: PanelDevice): Load | null {
 	const heartbeat: Load | null =
 		d.metrics && Object.keys(m).length
 			? {
-					cpu: num(m.cpu_usage),
-					memory: num(m.memory_usage),
-					disk: num(m.disk_usage),
+					cpu: num(m.cpu_percent),
+					memory: num(m.memory_percent),
+					disk: num(m.disk_percent),
 					netRx: null,
 					netTx: null,
 					cpuUnmeasured: false,

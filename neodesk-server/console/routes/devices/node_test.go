@@ -66,6 +66,22 @@ type fakeAPI struct {
 	calls    []string
 }
 
+// metricNames names a device's usage as the API does now (the formats
+// standard): the latest sample's *_usage are *_percent, and a sample of the
+// history has cpu_percent, memory_percent, disk_percent and at.
+func metricNames(body string) string {
+	body = storetest.UnitNames(body)
+	return metricsHistory.ReplaceAllStringFunc(body, func(history string) string {
+		return historyNames.Replace(history)
+	})
+}
+
+var (
+	metricsHistory = regexp.MustCompile(`"metrics_history":\[[^\]]*\]`)
+	historyNames   = strings.NewReplacer(`{"cpu":`, `{"cpu_percent":`, `,"memory":`, `,"memory_percent":`,
+		`,"disk":`, `,"disk_percent":`, `,"time":`, `,"at":`)
+)
+
 // unsetDeviceTimes are a device's times Node answered as "" when unset.
 var unsetDeviceTimes = regexp.MustCompile(`"(created_at|last_online)":""`)
 
@@ -246,7 +262,7 @@ func TestNodeAnswers(t *testing.T) {
 			// tables has the API's times; what it passes on from the
 			// stand-in API server is as that sent it, but a device's unset
 			// created_at and last_online, which are null
-			nodeAnswer := unsetDeviceTimes.ReplaceAllString(sincePrivacyRule(sinceFO1(step.Answer)), `"$1":null`)
+			nodeAnswer := metricNames(unsetDeviceTimes.ReplaceAllString(sincePrivacyRule(sinceFO1(step.Answer)), `"$1":null`))
 			same := got.Status == step.Status && (step.StatusOnly || normalize(got.Body) == normalize(nodeAnswer) ||
 				normalize(got.Body) == normalize(storetest.SQLiteTimes(nodeAnswer))) &&
 				normalize(strings.Join(calls, "\n")) == normalize(strings.Join(step.Extra.Calls, "\n"))
