@@ -1994,7 +1994,24 @@
     "saml_console_from_setting": "Nämä osoitteet tulevat yllä olevan OpenID Connectin asetuksesta ”{setting}”. Kun se muuttuu, osoitteetkin muuttuvat, ja identiteetintarjoaja tarvitsee uudet.",
     "saml_console_from_env": "Nämä osoitteet tulevat palvelimen asetusten muuttujasta {variable}.",
     "saml_console_from_request": "Nämä osoitteet tulevat osoitteesta, jossa tämä sivu on auki. Aseta PANEL_PUBLIC_URL palvelimen asetuksiin, jotta ne pysyvät samoina.",
-    "saml_console_differs": "Asetus ”{setting}” ({address}) poikkeaa muuttujasta {variable} ({public}), ja SAML käyttää asetusta. Jos se on vanhentunut, korjaa se ja anna uudet osoitteet identiteetintarjoajalle."
+    "saml_console_differs": "Asetus ”{setting}” ({address}) poikkeaa muuttujasta {variable} ({public}), ja SAML käyttää asetusta. Jos se on vanhentunut, korjaa se ja anna uudet osoitteet identiteetintarjoajalle.",
+    "key_exchange": {
+      "title": "Vanhin avaintenvaihto",
+      "note": "Vanhin tapa ottaa istunnon salaus käyttöön, jota sovellukset saavat vielä käyttää. Versiosta 1 alkaen istunnon kummallakin suunnalla on oma avaimensa.",
+      "min_label": "Vanhin sallittu versio",
+      "min_help": "Sovellukset, jotka tuntevat vain vanhempia versioita, eivät voi muodostaa yhteyttä tähän palvelimeen, ja selain ja NeoDesk-sovellukset hylkäävät istunnot niiden kanssa.",
+      "v0_title": "Versio 0, kaikki sovellukset",
+      "version_title": "Versio {version}",
+      "v0_desc": "Myös versiota 1 vanhemmat sovellukset, kuten NeoDesk Desktop 1.6.0-rc.3 ja RustDesk ennen versiota 1.5.0.",
+      "v1_desc": "Oma avain istunnon kummallekin suunnalle. Nykyisissä NeoDesk-sovelluksissa ja RustDeskin versiossa 1.5.0 ja uudemmissa se on.",
+      "old_count": "Laitteet, jotka muodostivat viimeksi yhteyden versiota {version} vanhemmalla versiolla: {count}.",
+      "col_device": "Laite",
+      "col_app": "Sovelluksen versio",
+      "col_version": "Avaintenvaihto",
+      "col_seen": "Viimeksi nähty",
+      "unseen_count": "Laitteet, joiden yhteyttä palvelin ei ole vielä nähnyt millään versiolla: {count}. Vanhemmat sovellukset, jotka vain ilmoittautuvat eivätkä koskaan aloita istuntoa tämän palvelimen kautta, jäävät tähän, joten tarkista niiden sovellusversio ennen kuin nostat vähimmäisversiota.",
+      "effect": "Koskee seuraavaa yhteyttä. Avoimet istunnot pysyvät."
+    }
   },
   "audit": {
     "action_login": "Kirjautui sisään",
@@ -2563,7 +2580,8 @@
     "field_devices": "Laitteet",
     "field_pictures_deleted": "Poistetut kuvat",
     "action_usb_storage_plugged_in": "USB-asema liitetty",
-    "action_disc_drive_used": "Levyasemaa käytetty"
+    "action_disc_drive_used": "Levyasemaa käytetty",
+    "action_key_exchange_minimum_changed": "Vanhin avaintenvaihto muutettu"
   },
   "generator": {
     "errors": {
@@ -9416,6 +9434,11 @@
       "what": "Istunto laitteeseen {name} päättyi, koska sen tallennus pysähtyi.",
       "why": "Jokainen istunto laitteeseen {name} tallennetaan, ja palvelin lakkasi ottamasta tallennetta vastaan.",
       "todo": "Pyydä ylläpitäjää tarkistamaan tallenteiden tila kohdassa Asetukset, Tallenteet, ja yhdistä sitten uudelleen."
+    },
+    "device_kx_too_old": {
+      "what": "NeoDesk laitteessa {name} on liian vanha tälle palvelimelle.",
+      "why": "Tämä palvelin sallii istunnoille vain uudemman salauksen, ja tietokoneen versio tuntee vain vanhan.",
+      "todo": "Päivitä NeoDesk laitteessa {name} ja muodosta sitten yhteys uudelleen."
     }
   },
   "email_change": {
@@ -11695,6 +11718,7 @@
     "jwt_decode_failed": "JWT:n purkaminen epäonnistui: {error}",
     "unsupported_shell": "Komentotulkkia ei tueta. Sallitut: {shells}",
     "input_too_large": "Syöte on liian suuri (enintään {size})",
-    "time_format": "Kentän {member} on oltava aika RFC 3339 -muodossa aikavyöhykkeen kanssa, esimerkiksi {example}"
+    "time_format": "Kentän {member} on oltava aika RFC 3339 -muodossa aikavyöhykkeen kanssa, esimerkiksi {example}",
+    "min_version_whole_number": "min_version on oltava kokonaisluku väliltä 0–{max}"
   }
 }

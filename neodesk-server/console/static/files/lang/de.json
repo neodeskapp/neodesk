@@ -1988,7 +1988,24 @@
     "saml_console_from_setting": "Diese Adressen kommen aus der Einstellung „{setting}“ bei OpenID Connect oben. Ändert sie sich, ändern sich auch die Adressen, und der Identitätsanbieter braucht die neuen.",
     "saml_console_from_env": "Diese Adressen kommen aus {variable} in der Konfiguration des Servers.",
     "saml_console_from_request": "Diese Adressen kommen aus der Adresse, unter der diese Seite geöffnet ist. Setze PANEL_PUBLIC_URL in der Konfiguration des Servers, damit sie gleich bleiben.",
-    "saml_console_differs": "Die Einstellung „{setting}“ ({address}) weicht von {variable} ({public}) ab, und SAML nutzt die Einstellung. Ist sie veraltet, korrigiere sie und gib dem Identitätsanbieter die neuen Adressen."
+    "saml_console_differs": "Die Einstellung „{setting}“ ({address}) weicht von {variable} ({public}) ab, und SAML nutzt die Einstellung. Ist sie veraltet, korrigiere sie und gib dem Identitätsanbieter die neuen Adressen.",
+    "key_exchange": {
+      "title": "Ältester Schlüsselaustausch",
+      "note": "Die älteste Art, die Verschlüsselung einer Sitzung einzurichten, die Apps noch nutzen dürfen. Ab Version 1 hat jede Richtung einer Sitzung ihren eigenen Schlüssel.",
+      "min_label": "Älteste erlaubte Version",
+      "min_help": "Apps, die nur ältere Versionen kennen, können sich nicht mit diesem Server verbinden, und der Browser und die NeoDesk-Apps lehnen Sitzungen mit ihnen ab.",
+      "v0_title": "Version 0, jede App",
+      "version_title": "Version {version}",
+      "v0_desc": "Auch Apps von vor Version 1, etwa NeoDesk Desktop 1.6.0-rc.3 und RustDesk vor 1.5.0.",
+      "v1_desc": "Ein Schlüssel für jede Richtung einer Sitzung. Aktuelle NeoDesk-Apps und RustDesk ab 1.5.0 haben ihn.",
+      "old_count": "Geräte, die sich zuletzt mit einer Version älter als {version} verbunden haben: {count}.",
+      "col_device": "Gerät",
+      "col_app": "App-Version",
+      "col_version": "Schlüsselaustausch",
+      "col_seen": "Zuletzt gesehen",
+      "unseen_count": "Geräte, bei denen der Server noch keine Version gesehen hat: {count}. Ältere Apps, die sich nur melden und nie eine Sitzung über diesen Server starten, bleiben hier. Prüfe also ihre App-Version, bevor du die Mindestversion erhöhst.",
+      "effect": "Gilt ab der nächsten Verbindung. Offene Sitzungen bleiben."
+    }
   },
   "audit": {
     "action_login": "Angemeldet",
@@ -2557,7 +2574,8 @@
     "field_devices": "Geräte",
     "field_pictures_deleted": "Gelöschte Bilder",
     "action_usb_storage_plugged_in": "USB-Laufwerk angeschlossen",
-    "action_disc_drive_used": "Disc-Laufwerk genutzt"
+    "action_disc_drive_used": "Disc-Laufwerk genutzt",
+    "action_key_exchange_minimum_changed": "Ältester Schlüsselaustausch geändert"
   },
   "generator": {
     "errors": {
@@ -9410,6 +9428,11 @@
       "what": "Die Sitzung zu {name} wurde beendet, weil ihre Aufzeichnung abgebrochen ist.",
       "why": "Jede Sitzung zu {name} wird aufgezeichnet, und der Server hat die Aufzeichnung nicht mehr angenommen.",
       "todo": "Bitte einen Administrator, den Speicher für Aufzeichnungen unter Einstellungen, Aufzeichnungen zu prüfen, und verbinde dich dann neu."
+    },
+    "device_kx_too_old": {
+      "what": "NeoDesk auf {name} ist für diesen Server zu alt.",
+      "why": "Dieser Server lässt für Sitzungen nur die neuere Verschlüsselung zu, und die Version auf dem Computer kennt nur die alte.",
+      "todo": "Aktualisiere NeoDesk auf {name} und verbinde dich dann neu."
     }
   },
   "email_change": {
@@ -11689,6 +11712,7 @@
     "jwt_decode_failed": "JWT konnte nicht dekodiert werden: {error}",
     "unsupported_shell": "Nicht unterstützte Shell. Erlaubt: {shells}",
     "input_too_large": "Eingabe zu groß (max. {size})",
-    "time_format": "{member} muss eine Zeit in RFC 3339 mit Zeitzone sein, zum Beispiel {example}"
+    "time_format": "{member} muss eine Zeit in RFC 3339 mit Zeitzone sein, zum Beispiel {example}",
+    "min_version_whole_number": "min_version muss eine ganze Zahl von 0 bis {max} sein"
   }
 }

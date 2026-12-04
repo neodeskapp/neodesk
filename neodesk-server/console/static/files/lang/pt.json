@@ -1988,7 +1988,24 @@
     "saml_console_from_setting": "Estes endereços vêm da definição «{setting}» do OpenID Connect, acima. Quando muda, mudam também, e o fornecedor de identidade precisa dos novos.",
     "saml_console_from_env": "Estes endereços vêm de {variable} na configuração do servidor.",
     "saml_console_from_request": "Estes endereços vêm do endereço em que esta página está aberta. Define PANEL_PUBLIC_URL na configuração do servidor para que não mudem.",
-    "saml_console_differs": "A definição «{setting}» ({address}) difere de {variable} ({public}), e o SAML usa a definição. Se estiver desatualizada, corrige-a e indica os novos endereços ao fornecedor de identidade."
+    "saml_console_differs": "A definição «{setting}» ({address}) difere de {variable} ({public}), e o SAML usa a definição. Se estiver desatualizada, corrige-a e indica os novos endereços ao fornecedor de identidade.",
+    "key_exchange": {
+      "title": "Troca de chaves mais antiga",
+      "note": "A forma mais antiga de configurar a encriptação de uma sessão que as apps ainda podem usar. A partir da versão 1, cada sentido de uma sessão tem a sua própria chave.",
+      "min_label": "Versão mais antiga permitida",
+      "min_help": "As apps que só conhecem versões anteriores não podem ligar-se a este servidor, e o navegador e as apps NeoDesk recusam sessões com elas.",
+      "v0_title": "Versão 0, todas as apps",
+      "version_title": "Versão {version}",
+      "v0_desc": "Também apps anteriores à versão 1, como o NeoDesk Desktop 1.6.0-rc.3 e o RustDesk anterior a 1.5.0.",
+      "v1_desc": "Uma chave para cada sentido de uma sessão. As apps NeoDesk atuais e o RustDesk 1.5.0 e mais recentes têm-na.",
+      "old_count": "Dispositivos que se ligaram pela última vez com uma versão anterior à {version}: {count}.",
+      "col_device": "Dispositivo",
+      "col_app": "Versão da app",
+      "col_version": "Troca de chaves",
+      "col_seen": "Visto pela última vez",
+      "unseen_count": "Dispositivos que o servidor ainda não viu ligar-se com uma versão: {count}. As apps mais antigas que apenas se registam e nunca iniciam uma sessão por este servidor ficam aqui, por isso verifica a versão da app antes de subir o mínimo.",
+      "effect": "Aplica-se à próxima conexão. As sessões abertas ficam."
+    }
   },
   "audit": {
     "action_login": "Sessão iniciada",
@@ -2557,7 +2574,8 @@
     "field_devices": "Dispositivos",
     "field_pictures_deleted": "Imagens eliminadas",
     "action_usb_storage_plugged_in": "Unidade USB conectada",
-    "action_disc_drive_used": "Unidade de disco usada"
+    "action_disc_drive_used": "Unidade de disco usada",
+    "action_key_exchange_minimum_changed": "Troca de chaves mais antiga alterada"
   },
   "generator": {
     "errors": {
@@ -9410,6 +9428,11 @@
       "what": "A sessão com {name} terminou porque a gravação parou.",
       "why": "Toda sessão com {name} é gravada, e o servidor parou de aceitar a gravação.",
       "todo": "Peça a um administrador para verificar o armazenamento das gravações em Configurações, Gravações, e conecte-se de novo."
+    },
+    "device_kx_too_old": {
+      "what": "O NeoDesk em {name} é demasiado antigo para este servidor.",
+      "why": "Este servidor só permite a encriptação mais recente nas sessões, e a versão no computador só tem a antiga.",
+      "todo": "Atualiza o NeoDesk em {name} e volta a ligar."
     }
   },
   "email_change": {
@@ -11689,6 +11712,7 @@
     "jwt_decode_failed": "Não foi possível decodificar o JWT: {error}",
     "unsupported_shell": "Shell não suportado. Permitidos: {shells}",
     "input_too_large": "Entrada grande demais (máx. {size})",
-    "time_format": "{member} tem de ser uma hora em RFC 3339 com fuso horário, por exemplo {example}"
+    "time_format": "{member} tem de ser uma hora em RFC 3339 com fuso horário, por exemplo {example}",
+    "min_version_whole_number": "min_version tem de ser um número inteiro de 0 a {max}"
   }
 }

@@ -227,6 +227,12 @@ type Config struct {
 	// once and stores it (ServerKeyCheckKey).
 	serverKeyCheck atomic.Bool
 
+	// minKxVersion is the oldest key exchange version (crypto.KxVersion0,
+	// 1, ...) the signal server, the browser viewer and the NeoDesk apps
+	// accept (MinKxVersion). 0, the default, accepts every client. It is
+	// stored as MinKxVersionKey.
+	minKxVersion atomic.Uint32
+
 	// CDAP Gateway
 	CDAPPort        int  // WebSocket gateway port (default 21122)
 	CDAPEnabled     bool // Enable CDAP gateway (default true)
@@ -267,6 +273,9 @@ const (
 	// "on" or "off". The first start of a new install stores "on", the
 	// first start of this version on an existing install "off".
 	ServerKeyCheckKey = "server_key_check"
+	// MinKxVersionKey is the server_config row of the minimum key exchange
+	// version, as a decimal number. No row is 0.
+	MinKxVersionKey = "min_kx_version"
 	// MaxP2PFallbackMs bounds panel-managed runtime changes. Environment and
 	// CLI values retain their historical parsing behavior for compatibility.
 	MaxP2PFallbackMs = 30000
@@ -295,6 +304,22 @@ func (c *Config) ServerKeyCheck() bool {
 // SetServerKeyCheck turns the server key check on or off.
 func (c *Config) SetServerKeyCheck(on bool) {
 	c.serverKeyCheck.Store(on)
+}
+
+// MinKxVersion is the oldest key exchange version a secure connection
+// may run: 0 accepts every client, 1 refuses clients that know only the
+// original scheme with one key for both directions.
+func (c *Config) MinKxVersion() uint32 {
+	if c == nil {
+		return 0
+	}
+	return c.minKxVersion.Load()
+}
+
+// SetMinKxVersion sets the oldest key exchange version a secure
+// connection may run. The caller checks that the server speaks it.
+func (c *Config) SetMinKxVersion(v uint32) {
+	c.minKxVersion.Store(v)
 }
 
 // ConnectionSettings returns a consistent snapshot of the live connection

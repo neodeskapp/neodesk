@@ -1988,7 +1988,24 @@
     "saml_console_from_setting": "これらのアドレスは、上の OpenID Connect の設定「{setting}」から作られます。設定を変えるとアドレスも変わり、ID プロバイダーに新しいアドレスを設定する必要があります。",
     "saml_console_from_env": "これらのアドレスは、サーバーの設定の {variable} から作られます。",
     "saml_console_from_request": "これらのアドレスは、このページを開いているアドレスから作られます。変わらないようにするには、サーバーの設定で PANEL_PUBLIC_URL を設定してください。",
-    "saml_console_differs": "設定「{setting}」({address}) が {variable} ({public}) と異なり、SAML は設定の方を使います。古い場合は修正し、ID プロバイダーに新しいアドレスを設定してください。"
+    "saml_console_differs": "設定「{setting}」({address}) が {variable} ({public}) と異なり、SAML は設定の方を使います。古い場合は修正し、ID プロバイダーに新しいアドレスを設定してください。",
+    "key_exchange": {
+      "title": "最も古い鍵交換",
+      "note": "アプリがまだ使える、セッションの暗号化を設定する最も古い方式です。バージョン 1 以降は、セッションの方向ごとに別の鍵を使います。",
+      "min_label": "許可する最も古いバージョン",
+      "min_help": "古いバージョンしか知らないアプリはこのサーバーに接続できず、ブラウザーと NeoDesk アプリもそれらとのセッションを拒否します。",
+      "v0_title": "バージョン 0（すべてのアプリ）",
+      "version_title": "バージョン {version}",
+      "v0_desc": "バージョン 1 より前のアプリも含みます（NeoDesk Desktop 1.6.0-rc.3、1.5.0 より前の RustDesk など）。",
+      "v1_desc": "セッションの方向ごとに 1 つの鍵を使います。現在の NeoDesk アプリと RustDesk 1.5.0 以降が対応しています。",
+      "old_count": "最後の接続でバージョン {version} より古いバージョンを使ったデバイス: {count}。",
+      "col_device": "デバイス",
+      "col_app": "アプリのバージョン",
+      "col_version": "鍵交換",
+      "col_seen": "最終確認",
+      "unseen_count": "サーバーがまだバージョンでの接続を確認していないデバイス: {count}。チェックインするだけでこのサーバー経由のセッションを開始しない古いアプリはここに残るため、最小バージョンを上げる前にアプリのバージョンを確認してください。",
+      "effect": "次の接続から適用されます。開いているセッションはそのままです。"
+    }
   },
   "audit": {
     "action_login": "サインイン",
@@ -2557,7 +2574,8 @@
     "field_devices": "デバイス",
     "field_pictures_deleted": "削除した画像",
     "action_usb_storage_plugged_in": "USB ドライブを接続",
-    "action_disc_drive_used": "ディスクドライブを使用"
+    "action_disc_drive_used": "ディスクドライブを使用",
+    "action_key_exchange_minimum_changed": "最も古い鍵交換を変更"
   },
   "generator": {
     "errors": {
@@ -9410,6 +9428,11 @@
       "what": "録画が停止したため、{name} へのセッションは終了しました。",
       "why": "{name} へのすべてのセッションは録画されますが、サーバーが録画を受け付けなくなりました。",
       "todo": "管理者に 設定 > 録画 の保存先を確認してもらい、再接続してください。"
+    },
+    "device_kx_too_old": {
+      "what": "{name} の NeoDesk はこのサーバーには古すぎます。",
+      "why": "このサーバーはセッションに新しい暗号化だけを許可していますが、コンピューターのバージョンは古い暗号化しか使えません。",
+      "todo": "{name} の NeoDesk を更新してから、もう一度接続してください。"
     }
   },
   "email_change": {
@@ -11689,6 +11712,7 @@
     "jwt_decode_failed": "JWT をデコードできませんでした: {error}",
     "unsupported_shell": "サポートされていないシェルです。使用可能: {shells}",
     "input_too_large": "入力が大きすぎます (最大 {size})",
-    "time_format": "{member} はタイムゾーン付きの RFC 3339 形式の時刻にしてください (例: {example})"
+    "time_format": "{member} はタイムゾーン付きの RFC 3339 形式の時刻にしてください (例: {example})",
+    "min_version_whole_number": "min_version は 0 から {max} までの整数にしてください"
   }
 }

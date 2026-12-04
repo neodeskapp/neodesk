@@ -1988,7 +1988,24 @@
     "saml_console_from_setting": "这些地址来自上方 OpenID Connect 的“{setting}”设置。设置更改时，地址也会随之更改，身份提供方需要新的地址。",
     "saml_console_from_env": "这些地址来自服务器配置中的 {variable}。",
     "saml_console_from_request": "这些地址来自当前打开此页面的地址。请在服务器配置中设置 PANEL_PUBLIC_URL，使地址保持不变。",
-    "saml_console_differs": "“{setting}”设置（{address}）与 {variable}（{public}）不同，而 SAML 使用的是该设置。如已过时，请更正并将新地址提供给身份提供方。"
+    "saml_console_differs": "“{setting}”设置（{address}）与 {variable}（{public}）不同，而 SAML 使用的是该设置。如已过时，请更正并将新地址提供给身份提供方。",
+    "key_exchange": {
+      "title": "最旧的密钥交换",
+      "note": "应用仍可使用的最旧的会话加密建立方式。从版本 1 起，会话的每个方向都有自己的密钥。",
+      "min_label": "允许的最旧版本",
+      "min_help": "只支持旧版本的应用无法连接到此服务器，浏览器和 NeoDesk 应用也会拒绝与它们的会话。",
+      "v0_title": "版本 0，所有应用",
+      "version_title": "版本 {version}",
+      "v0_desc": "也包括版本 1 之前的应用，例如 NeoDesk Desktop 1.6.0-rc.3 和 1.5.0 之前的 RustDesk。",
+      "v1_desc": "会话的每个方向各用一个密钥。当前的 NeoDesk 应用和 RustDesk 1.5.0 及更新版本支持。",
+      "old_count": "上次连接时使用的版本低于 {version} 的设备：{count}。",
+      "col_device": "设备",
+      "col_app": "应用版本",
+      "col_version": "密钥交换",
+      "col_seen": "最后出现",
+      "unseen_count": "服务器尚未看到以某个版本连接的设备：{count}。只签到、从不通过此服务器发起会话的旧版应用会留在这里，因此提高最低版本前请先检查它们的应用版本。",
+      "effect": "对下一次连接生效。已打开的会话保持不变。"
+    }
   },
   "audit": {
     "action_login": "已登录",
@@ -2557,7 +2574,8 @@
     "field_devices": "设备",
     "field_pictures_deleted": "已删除的图片",
     "action_usb_storage_plugged_in": "已插入 USB 驱动器",
-    "action_disc_drive_used": "已使用光盘驱动器"
+    "action_disc_drive_used": "已使用光盘驱动器",
+    "action_key_exchange_minimum_changed": "已更改最旧的密钥交换"
   },
   "generator": {
     "errors": {
@@ -9410,6 +9428,11 @@
       "what": "与 {name} 的会话已结束，因为其录制停止了。",
       "why": "与 {name} 的每个会话都会被录制，而服务器已不再接受录制。",
       "todo": "请管理员在“设置 > 录制”中检查录制存储，然后重新连接。"
+    },
+    "device_kx_too_old": {
+      "what": "{name} 上的 NeoDesk 对此服务器来说太旧了。",
+      "why": "此服务器只允许会话使用较新的加密方式，而计算机上的版本只支持旧的。",
+      "todo": "更新 {name} 上的 NeoDesk，然后重新连接。"
     }
   },
   "email_change": {
@@ -11689,6 +11712,7 @@
     "jwt_decode_failed": "无法解码 JWT：{error}",
     "unsupported_shell": "不支持的 shell。允许：{shells}",
     "input_too_large": "输入太大（最大 {size}）",
-    "time_format": "{member} 必须是带时区的 RFC 3339 时间，例如 {example}"
+    "time_format": "{member} 必须是带时区的 RFC 3339 时间，例如 {example}",
+    "min_version_whole_number": "min_version 必须是 0 到 {max} 之间的整数"
   }
 }

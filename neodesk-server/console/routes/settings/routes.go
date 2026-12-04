@@ -82,6 +82,8 @@ func Register(d *kit.Deps) {
 	r.Put("/api/settings/enrollment", g.setEnrollment, d.RequireAuth, server, d.RequirePermission("enrollment.manage"))
 	r.Get("/api/settings/server-key-check", g.getServerKeyCheck, d.RequireAuth, server)
 	r.Put("/api/settings/server-key-check", g.setServerKeyCheck, d.RequireAuth, server)
+	r.Get("/api/settings/key-exchange", g.getKeyExchange, d.RequireAuth, server)
+	r.Put("/api/settings/key-exchange", g.setKeyExchange, d.RequireAuth, server)
 	r.Get("/api/settings/ldap", g.getLDAP, d.RequireAuth, server)
 	r.Put("/api/settings/ldap", g.saveLDAP, d.RequireAuth, server)
 	r.Post("/api/settings/ldap/test", g.testLDAP, d.RequireAuth, server)

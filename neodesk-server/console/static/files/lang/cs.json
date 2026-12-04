@@ -1990,7 +1990,24 @@
     "saml_console_from_setting": "Tyto adresy pocházejí z nastavení „{setting}“ u OpenID Connect výše. Když se změní, změní se i adresy a poskytovatel identity potřebuje nové.",
     "saml_console_from_env": "Tyto adresy pocházejí z {variable} v konfiguraci serveru.",
     "saml_console_from_request": "Tyto adresy pocházejí z adresy, na které je tato stránka otevřená. Nastavte PANEL_PUBLIC_URL v konfiguraci serveru, aby zůstaly stejné.",
-    "saml_console_differs": "Nastavení „{setting}“ ({address}) se liší od {variable} ({public}) a SAML používá toto nastavení. Pokud je zastaralé, opravte ho a dejte poskytovateli identity nové adresy."
+    "saml_console_differs": "Nastavení „{setting}“ ({address}) se liší od {variable} ({public}) a SAML používá toto nastavení. Pokud je zastaralé, opravte ho a dejte poskytovateli identity nové adresy.",
+    "key_exchange": {
+      "title": "Nejstarší výměna klíčů",
+      "note": "Nejstarší způsob nastavení šifrování relace, který aplikace ještě smějí používat. Od verze 1 má každý směr relace vlastní klíč.",
+      "min_label": "Nejstarší povolená verze",
+      "min_help": "Aplikace, které znají jen starší verze, se k tomuto serveru nepřipojí a prohlížeč i aplikace NeoDesk s nimi relace odmítnou.",
+      "v0_title": "Verze 0, každá aplikace",
+      "version_title": "Verze {version}",
+      "v0_desc": "Také aplikace z doby před verzí 1, například NeoDesk Desktop 1.6.0-rc.3 a RustDesk před 1.5.0.",
+      "v1_desc": "Jeden klíč pro každý směr relace. Mají ho aktuální aplikace NeoDesk a RustDesk 1.5.0 a novější.",
+      "old_count": "Zařízení, která se naposledy připojila s verzí starší než {version}: {count}.",
+      "col_device": "Zařízení",
+      "col_app": "Verze aplikace",
+      "col_version": "Výměna klíčů",
+      "col_seen": "Naposledy viděno",
+      "unseen_count": "Zařízení, u kterých server zatím neviděl připojení s verzí: {count}. Starší aplikace, které se jen hlásí a nikdy přes tento server nespustí relaci, zůstanou zde, proto před zvýšením minima zkontrolujte jejich verzi aplikace.",
+      "effect": "Platí pro další připojení. Otevřené relace zůstanou."
+    }
   },
   "audit": {
     "action_login": "Přihlášen",
@@ -2559,7 +2576,8 @@
     "field_devices": "Zařízení",
     "field_pictures_deleted": "Smazané obrázky",
     "action_usb_storage_plugged_in": "Připojen disk USB",
-    "action_disc_drive_used": "Použita disková mechanika"
+    "action_disc_drive_used": "Použita disková mechanika",
+    "action_key_exchange_minimum_changed": "Nejstarší výměna klíčů změněna"
   },
   "generator": {
     "errors": {
@@ -9460,6 +9478,11 @@
       "what": "Relace k {name} skončila, protože se její nahrávání zastavilo.",
       "why": "Každá relace k {name} se nahrává a server přestal nahrávku přijímat.",
       "todo": "Požádejte správce o kontrolu úložiště nahrávek v Nastavení, Nahrávky, a pak se připojte znovu."
+    },
+    "device_kx_too_old": {
+      "what": "NeoDesk na {name} je pro tento server příliš starý.",
+      "why": "Tento server pro relace povoluje jen novější šifrování a verze v počítači zná jen to staré.",
+      "todo": "Aktualizujte NeoDesk na {name} a pak se znovu připojte."
     }
   },
   "email_change": {
@@ -11754,6 +11777,7 @@
     "jwt_decode_failed": "Nepodařilo se dekódovat JWT: {error}",
     "unsupported_shell": "Nepodporovaný shell. Povoleno: {shells}",
     "input_too_large": "Vstup je příliš velký (max. {size})",
-    "time_format": "{member} musí být čas ve formátu RFC 3339 s časovou zónou, například {example}"
+    "time_format": "{member} musí být čas ve formátu RFC 3339 s časovou zónou, například {example}",
+    "min_version_whole_number": "min_version musí být celé číslo od 0 do {max}"
   }
 }

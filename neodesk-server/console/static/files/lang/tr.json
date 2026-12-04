@@ -1994,7 +1994,24 @@
     "saml_console_from_setting": "Bu adresler yukarıdaki OpenID Connect bölümündeki “{setting}” ayarından gelir. Ayar değişince adresler de değişir ve kimlik sağlayıcının yeni adreslere ihtiyacı olur.",
     "saml_console_from_env": "Bu adresler sunucu yapılandırmasındaki {variable} değerinden gelir.",
     "saml_console_from_request": "Bu adresler bu sayfanın açık olduğu adresten gelir. Değişmemeleri için sunucu yapılandırmasında PANEL_PUBLIC_URL değerini ayarlayın.",
-    "saml_console_differs": "“{setting}” ayarı ({address}) {variable} ({public}) değerinden farklı ve SAML ayarı kullanıyor. Güncel değilse düzeltin ve yeni adresleri kimlik sağlayıcıya verin."
+    "saml_console_differs": "“{setting}” ayarı ({address}) {variable} ({public}) değerinden farklı ve SAML ayarı kullanıyor. Güncel değilse düzeltin ve yeni adresleri kimlik sağlayıcıya verin.",
+    "key_exchange": {
+      "title": "En eski anahtar değişimi",
+      "note": "Uygulamaların hâlâ kullanabileceği en eski oturum şifrelemesi kurma yöntemi. Sürüm 1'den itibaren oturumun her yönünün kendi anahtarı vardır.",
+      "min_label": "İzin verilen en eski sürüm",
+      "min_help": "Yalnızca eski sürümleri bilen uygulamalar bu sunucuya bağlanamaz; tarayıcı ve NeoDesk uygulamaları da onlarla oturumları reddeder.",
+      "v0_title": "Sürüm 0, her uygulama",
+      "version_title": "Sürüm {version}",
+      "v0_desc": "Sürüm 1'den önceki uygulamalar da, örneğin NeoDesk Desktop 1.6.0-rc.3 ve 1.5.0'dan önceki RustDesk.",
+      "v1_desc": "Oturumun her yönü için bir anahtar. Güncel NeoDesk uygulamaları ve RustDesk 1.5.0 ve sonrası bunu destekler.",
+      "old_count": "En son {version} sürümünden eski bir sürümle bağlanan cihazlar: {count}.",
+      "col_device": "Cihaz",
+      "col_app": "Uygulama sürümü",
+      "col_version": "Anahtar değişimi",
+      "col_seen": "Son görülme",
+      "unseen_count": "Sunucunun henüz bir sürümle bağlandığını görmediği cihazlar: {count}. Yalnızca bildirimde bulunup bu sunucu üzerinden hiç oturum başlatmayan eski uygulamalar burada kalır; bu yüzden en düşük sürümü yükseltmeden önce uygulama sürümlerini kontrol et.",
+      "effect": "Bir sonraki bağlantı için geçerlidir. Açık oturumlar kalır."
+    }
   },
   "audit": {
     "action_login": "Oturum açıldı",
@@ -2563,7 +2580,8 @@
     "field_devices": "Cihazlar",
     "field_pictures_deleted": "Silinen resimler",
     "action_usb_storage_plugged_in": "USB sürücü takıldı",
-    "action_disc_drive_used": "Disk sürücüsü kullanıldı"
+    "action_disc_drive_used": "Disk sürücüsü kullanıldı",
+    "action_key_exchange_minimum_changed": "En eski anahtar değişimi değiştirildi"
   },
   "generator": {
     "errors": {
@@ -9416,6 +9434,11 @@
       "what": "{name} ile oturum, kaydı durduğu için sona erdi.",
       "why": "{name} ile her oturum kaydediliyor ve sunucu kaydı kabul etmeyi bıraktı.",
       "todo": "Bir yöneticiden Ayarlar, Kayıtlar altında kayıt depolamasını kontrol etmesini iste, sonra yeniden bağlan."
+    },
+    "device_kx_too_old": {
+      "what": "{name} üzerindeki NeoDesk bu sunucu için fazla eski.",
+      "why": "Bu sunucu oturumlar için yalnızca yeni şifrelemeye izin veriyor; bilgisayardaki sürüm ise yalnızca eskisini biliyor.",
+      "todo": "{name} üzerindeki NeoDesk'i güncelle, sonra yeniden bağlan."
     }
   },
   "email_change": {
@@ -11695,6 +11718,7 @@
     "jwt_decode_failed": "JWT çözülemedi: {error}",
     "unsupported_shell": "Desteklenmeyen kabuk. İzin verilenler: {shells}",
     "input_too_large": "Girdi çok büyük (en fazla {size})",
-    "time_format": "{member}, saat dilimi içeren RFC 3339 biçiminde bir zaman olmalıdır, örneğin {example}"
+    "time_format": "{member}, saat dilimi içeren RFC 3339 biçiminde bir zaman olmalıdır, örneğin {example}",
+    "min_version_whole_number": "min_version 0 ile {max} arasında bir tam sayı olmalıdır"
   }
 }

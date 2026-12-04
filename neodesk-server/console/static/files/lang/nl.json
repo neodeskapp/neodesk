@@ -1988,7 +1988,24 @@
     "saml_console_from_setting": "Deze adressen komen uit de instelling ‘{setting}’ bij OpenID Connect hierboven. Verandert die, dan veranderen ze mee, en de identiteitsprovider heeft de nieuwe nodig.",
     "saml_console_from_env": "Deze adressen komen uit {variable} in de configuratie van de server.",
     "saml_console_from_request": "Deze adressen komen uit het adres waarop deze pagina open is. Stel PANEL_PUBLIC_URL in de configuratie van de server in, zodat ze gelijk blijven.",
-    "saml_console_differs": "De instelling ‘{setting}’ ({address}) wijkt af van {variable} ({public}), en SAML gebruikt de instelling. Is die verouderd, corrigeer hem dan en geef de identiteitsprovider de nieuwe adressen."
+    "saml_console_differs": "De instelling ‘{setting}’ ({address}) wijkt af van {variable} ({public}), en SAML gebruikt de instelling. Is die verouderd, corrigeer hem dan en geef de identiteitsprovider de nieuwe adressen.",
+    "key_exchange": {
+      "title": "Oudste sleuteluitwisseling",
+      "note": "De oudste manier om de versleuteling van een sessie op te zetten die apps nog mogen gebruiken. Vanaf versie 1 heeft elke richting van een sessie een eigen sleutel.",
+      "min_label": "Oudste toegestane versie",
+      "min_help": "Apps die alleen oudere versies kennen, kunnen geen verbinding maken met deze server, en de browser en de NeoDesk-apps weigeren sessies met hen.",
+      "v0_title": "Versie 0, elke app",
+      "version_title": "Versie {version}",
+      "v0_desc": "Ook apps van vóór versie 1, zoals NeoDesk Desktop 1.6.0-rc.3 en RustDesk vóór 1.5.0.",
+      "v1_desc": "Eén sleutel voor elke richting van een sessie. Huidige NeoDesk-apps en RustDesk 1.5.0 en nieuwer hebben die.",
+      "old_count": "Apparaten die het laatst verbonden met een versie ouder dan {version}: {count}.",
+      "col_device": "Apparaat",
+      "col_app": "App-versie",
+      "col_version": "Sleuteluitwisseling",
+      "col_seen": "Laatst gezien",
+      "unseen_count": "Apparaten die de server nog niet met een versie heeft zien verbinden: {count}. Oudere apps die zich alleen melden en nooit een sessie via deze server starten, blijven hier, dus controleer hun app-versie voordat je het minimum verhoogt.",
+      "effect": "Geldt voor de volgende verbinding. Open sessies blijven."
+    }
   },
   "audit": {
     "action_login": "Aangemeld",
@@ -2557,7 +2574,8 @@
     "field_devices": "Apparaten",
     "field_pictures_deleted": "Verwijderde afbeeldingen",
     "action_usb_storage_plugged_in": "USB-schijf aangesloten",
-    "action_disc_drive_used": "Schijfstation gebruikt"
+    "action_disc_drive_used": "Schijfstation gebruikt",
+    "action_key_exchange_minimum_changed": "Oudste sleuteluitwisseling gewijzigd"
   },
   "generator": {
     "errors": {
@@ -9410,6 +9428,11 @@
       "what": "De sessie naar {name} is beëindigd omdat de opname stopte.",
       "why": "Elke sessie naar {name} wordt opgenomen, en de server nam de opname niet meer aan.",
       "todo": "Vraag een beheerder de opslag voor opnames te controleren in Instellingen, Opnames, en maak daarna opnieuw verbinding."
+    },
+    "device_kx_too_old": {
+      "what": "NeoDesk op {name} is te oud voor deze server.",
+      "why": "Deze server staat voor sessies alleen de nieuwere versleuteling toe, en de versie op de computer kent alleen de oude.",
+      "todo": "Werk NeoDesk op {name} bij en maak dan opnieuw verbinding."
     }
   },
   "email_change": {
@@ -11689,6 +11712,7 @@
     "jwt_decode_failed": "Kan JWT niet decoderen: {error}",
     "unsupported_shell": "Niet-ondersteunde shell. Toegestaan: {shells}",
     "input_too_large": "Invoer te groot (max. {size})",
-    "time_format": "{member} moet een tijd in RFC 3339 met tijdzone zijn, bijvoorbeeld {example}"
+    "time_format": "{member} moet een tijd in RFC 3339 met tijdzone zijn, bijvoorbeeld {example}",
+    "min_version_whole_number": "min_version moet een geheel getal van 0 tot {max} zijn"
   }
 }

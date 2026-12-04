@@ -1996,7 +1996,24 @@
     "saml_console_from_setting": "Aceste adrese vin din setarea „{setting}” de la OpenID Connect, mai sus. Când se schimbă, se schimbă și ele, iar furnizorul de identitate are nevoie de cele noi.",
     "saml_console_from_env": "Aceste adrese vin din {variable} din configurația serverului.",
     "saml_console_from_request": "Aceste adrese vin din adresa la care este deschisă această pagină. Setează PANEL_PUBLIC_URL în configurația serverului ca să rămână aceleași.",
-    "saml_console_differs": "Setarea „{setting}” ({address}) diferă de {variable} ({public}), iar SAML folosește setarea. Dacă este învechită, corecteaz-o și dă furnizorului de identitate adresele noi."
+    "saml_console_differs": "Setarea „{setting}” ({address}) diferă de {variable} ({public}), iar SAML folosește setarea. Dacă este învechită, corecteaz-o și dă furnizorului de identitate adresele noi.",
+    "key_exchange": {
+      "title": "Cel mai vechi schimb de chei",
+      "note": "Cel mai vechi mod de configurare a criptării unei sesiuni pe care aplicațiile îl mai pot folosi. Începând cu versiunea 1, fiecare sens al unei sesiuni are propria cheie.",
+      "min_label": "Cea mai veche versiune permisă",
+      "min_help": "Aplicațiile care cunosc doar versiuni mai vechi nu se pot conecta la acest server, iar browserul și aplicațiile NeoDesk refuză sesiunile cu ele.",
+      "v0_title": "Versiunea 0, orice aplicație",
+      "version_title": "Versiunea {version}",
+      "v0_desc": "Și aplicațiile de dinainte de versiunea 1, de exemplu NeoDesk Desktop 1.6.0-rc.3 și RustDesk înainte de 1.5.0.",
+      "v1_desc": "O cheie pentru fiecare sens al unei sesiuni. O au aplicațiile NeoDesk actuale și RustDesk 1.5.0 și mai nou.",
+      "old_count": "Dispozitive care s-au conectat ultima dată cu o versiune mai veche decât {version}: {count}.",
+      "col_device": "Dispozitiv",
+      "col_app": "Versiunea aplicației",
+      "col_version": "Schimb de chei",
+      "col_seen": "Văzut ultima dată",
+      "unseen_count": "Dispozitive pe care serverul nu le-a văzut încă conectându-se cu o versiune: {count}. Aplicațiile mai vechi care doar se anunță și nu pornesc niciodată o sesiune prin acest server rămân aici, așa că verifică versiunea aplicației înainte să ridici minimul.",
+      "effect": "Se aplică următoarei conexiuni. Sesiunile deschise rămân."
+    }
   },
   "audit": {
     "action_login": "Autentificat",
@@ -2565,7 +2582,8 @@
     "field_devices": "Dispozitive",
     "field_pictures_deleted": "Imagini șterse",
     "action_usb_storage_plugged_in": "Unitate USB conectată",
-    "action_disc_drive_used": "Unitate de disc folosită"
+    "action_disc_drive_used": "Unitate de disc folosită",
+    "action_key_exchange_minimum_changed": "Cel mai vechi schimb de chei modificat"
   },
   "generator": {
     "errors": {
@@ -9466,6 +9484,11 @@
       "what": "Sesiunea către {name} s-a încheiat deoarece înregistrarea ei s-a oprit.",
       "why": "Fiecare sesiune către {name} este înregistrată, iar serverul a încetat să accepte înregistrarea.",
       "todo": "Roagă un administrator să verifice spațiul pentru înregistrări în Setări, Înregistrări, apoi reconectează-te."
+    },
+    "device_kx_too_old": {
+      "what": "NeoDesk de pe {name} este prea vechi pentru acest server.",
+      "why": "Acest server permite pentru sesiuni doar criptarea mai nouă, iar versiunea de pe computer o are doar pe cea veche.",
+      "todo": "Actualizează NeoDesk pe {name}, apoi reconectează-te."
     }
   },
   "email_change": {
@@ -11760,6 +11783,7 @@
     "jwt_decode_failed": "JWT nu a putut fi decodat: {error}",
     "unsupported_shell": "Shell neacceptat. Permise: {shells}",
     "input_too_large": "Datele introduse sunt prea mari (max. {size})",
-    "time_format": "{member} trebuie să fie o oră în RFC 3339 cu fus orar, de exemplu {example}"
+    "time_format": "{member} trebuie să fie o oră în RFC 3339 cu fus orar, de exemplu {example}",
+    "min_version_whole_number": "min_version trebuie să fie un număr întreg de la 0 la {max}"
   }
 }

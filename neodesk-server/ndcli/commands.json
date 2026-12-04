@@ -8211,6 +8211,32 @@
    ]
   },
   {
+   "name": "settings key-exchange",
+   "summary": "Show the oldest key exchange version the server accepts.",
+   "route": "GET /api/settings/key-exchange",
+   "permission": "server.config",
+   "description": "old_devices lists the devices that last ran or reported an older version than newest_version, so you see who a higher minimum would shut out. unseen_devices_count counts the devices the server has not seen run or report one yet."
+  },
+  {
+   "name": "settings key-exchange-set",
+   "summary": "Set the oldest key exchange version the server accepts.",
+   "route": "PUT /api/settings/key-exchange",
+   "permission": "server.config",
+   "flags": [
+    {
+     "name": "min-version",
+     "in": "body",
+     "field": "min_version",
+     "type": "int",
+     "help": "0 accepts every app; 1 refuses apps that know only the original scheme",
+     "required": true
+    }
+   ],
+   "examples": [
+    "neodesk settings key-exchange-set --min-version 1"
+   ]
+  },
+  {
    "name": "settings file",
    "summary": "Show an advanced settings file.",
    "route": "GET /api/settings/advanced/files/{id}",

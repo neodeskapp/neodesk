@@ -22,6 +22,19 @@ export function kxVersionFor(advertised: number): number {
 	return Math.min(advertised >>> 0, KX_VERSION_LATEST);
 }
 
+/**
+ * Why a device that offers `offered` is refused under the server's minimum
+ * key exchange version (Settings, Joining, Oldest key exchange), or '' when
+ * it is not. The viewer checks it after the device proved its identity and
+ * before it sends anything sealed.
+ */
+export function kxBelowMinimum(offered: number, minimum: number): string {
+	const have = offered >>> 0;
+	const min = minimum >>> 0;
+	if (have >= min) return '';
+	return `The device offers key exchange version ${have}; this server accepts version ${min} and newer`;
+}
+
 /** What both sides saw during the key exchange, each from its own side of the wire */
 export interface KxTranscript {
 	/** The ephemeral public key of the side that sent the sealed key (the viewer) */

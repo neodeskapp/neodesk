@@ -28,6 +28,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/kxseen"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
@@ -97,6 +98,9 @@ type clientHeartbeatRequest struct {
 	// Paused: the person stopped accepting connections on the computer.
 	// It counts only inside the signed envelope (peer_paused.go).
 	Paused bool `json:"paused"`
+	// KxVersion is the newest key exchange version the app speaks. It
+	// counts only inside the signed envelope (kx_minimum.go).
+	KxVersion *uint32 `json:"kx_version"`
 }
 
 // classifyNeoDeskDevice is the device type of a NeoDesk app: the
@@ -1162,6 +1166,9 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		}
 		s.processConnectionModeAck(deviceID, body)
 		s.processDevicePasswordReport(deviceID, body.DevicePassword)
+		if body.KxVersion != nil {
+			s.kxBook.Note(deviceID, *body.KxVersion, kxseen.SourceApp)
+		}
 	} else {
 		s.rememberUnverifiedIdentity(deviceID, body)
 		s.noteStockClient(peer, body)

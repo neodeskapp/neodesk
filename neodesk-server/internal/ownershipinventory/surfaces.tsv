@@ -680,6 +680,7 @@ console-http	GET /api/settings/fonts/local	console/routes/settings/routes.go	ten
 console-http	GET /api/settings/impersonation	console/routes/impersonate/routes.go	identity
 console-http	GET /api/settings/inactive-accounts	console/routes/settings/routes.go	tenant-resource
 console-http	GET /api/settings/info	console/routes/settings/routes.go	tenant-resource
+console-http	GET /api/settings/key-exchange	console/routes/settings/routes.go	platform
 console-http	GET /api/settings/ldap	console/routes/settings/routes.go	tenant-resource
 console-http	GET /api/settings/management/capabilities	console/routes/settingsupdates/routes.go	tenant-resource
 console-http	GET /api/settings/management/config	console/routes/settingsupdates/routes.go	tenant-resource
@@ -1248,6 +1249,7 @@ console-http	PUT /api/settings/email/smtp	console/routes/settings/routes.go	plat
 console-http	PUT /api/settings/enrollment	console/routes/settings/routes.go	tenant-resource
 console-http	PUT /api/settings/impersonation	console/routes/impersonate/routes.go	identity
 console-http	PUT /api/settings/inactive-accounts	console/routes/settings/routes.go	tenant-resource
+console-http	PUT /api/settings/key-exchange	console/routes/settings/routes.go	platform
 console-http	PUT /api/settings/ldap	console/routes/settings/routes.go	tenant-resource
 console-http	PUT /api/settings/management/config	console/routes/settingsupdates/routes.go	tenant-resource
 console-http	PUT /api/settings/oidc	console/routes/settings/routes.go	tenant-resource
@@ -1401,6 +1403,7 @@ direct-http	GET /api/health	api/server	public
 direct-http	GET /api/health/detail	api/server	platform
 direct-http	GET /api/help/requests	api/help_handlers	tenant-resource
 direct-http	GET /api/help/requests/{id}	api/help_handlers	tenant-resource
+direct-http	GET /api/key-exchange	api/kx_minimum	platform
 direct-http	GET /api/keys	api/auth_handlers	credential
 direct-http	GET /api/login-options	api/client_api_handlers	identity
 direct-http	GET /api/mesh/download.msh	api/mesh_handlers	tenant-resource
@@ -1648,6 +1651,7 @@ direct-http	PUT /api/enrollment/mode	api/token_handlers	credential
 direct-http	PUT /api/fleet/resources/{orgId}/{resourceId}	api/fleet_handlers	tenant-resource
 direct-http	PUT /api/fleet/tasks/{taskId}	api/fleet_handlers	tenant-resource
 direct-http	PUT /api/fleet/workflows/{workflowId}	api/fleet_handlers	tenant-resource
+direct-http	PUT /api/key-exchange	api/kx_minimum	platform
 direct-http	PUT /api/onboard/feedback/{id}	api/onboard_feedback	credential
 direct-http	PUT /api/onboard/sessions/{id}	api/onboard_sessions	credential
 direct-http	PUT /api/org/default/resource-policy	api/resource_control	organization

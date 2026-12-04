@@ -1992,7 +1992,24 @@
     "saml_console_from_setting": "Te adresy pochodzą z ustawienia „{setting}” w OpenID Connect powyżej. Gdy się zmieni, zmienią się też adresy, a dostawca tożsamości będzie potrzebował nowych.",
     "saml_console_from_env": "Te adresy pochodzą z {variable} w konfiguracji serwera.",
     "saml_console_from_request": "Te adresy pochodzą z adresu, pod którym otwarto tę stronę. Ustaw PANEL_PUBLIC_URL w konfiguracji serwera, aby się nie zmieniały.",
-    "saml_console_differs": "Ustawienie „{setting}” ({address}) różni się od {variable} ({public}), a SAML używa tego ustawienia. Jeśli jest nieaktualne, popraw je i podaj dostawcy tożsamości nowe adresy."
+    "saml_console_differs": "Ustawienie „{setting}” ({address}) różni się od {variable} ({public}), a SAML używa tego ustawienia. Jeśli jest nieaktualne, popraw je i podaj dostawcy tożsamości nowe adresy.",
+    "key_exchange": {
+      "title": "Najstarsza wymiana kluczy",
+      "note": "Najstarszy sposób konfiguracji szyfrowania sesji, którego aplikacje mogą jeszcze używać. Od wersji 1 każdy kierunek sesji ma własny klucz.",
+      "min_label": "Najstarsza dozwolona wersja",
+      "min_help": "Aplikacje znające tylko starsze wersje nie mogą połączyć się z tym serwerem, a przeglądarka i aplikacje NeoDesk odrzucają sesje z nimi.",
+      "v0_title": "Wersja 0, każda aplikacja",
+      "version_title": "Wersja {version}",
+      "v0_desc": "Także aplikacje sprzed wersji 1, np. NeoDesk Desktop 1.6.0-rc.3 i RustDesk starszy niż 1.5.0.",
+      "v1_desc": "Jeden klucz dla każdego kierunku sesji. Mają go aktualne aplikacje NeoDesk i RustDesk 1.5.0 lub nowszy.",
+      "old_count": "Urządzenia, które ostatnio połączyły się z wersją starszą niż {version}: {count}.",
+      "col_device": "Urządzenie",
+      "col_app": "Wersja aplikacji",
+      "col_version": "Wymiana kluczy",
+      "col_seen": "Ostatnio widziane",
+      "unseen_count": "Urządzenia, których połączenia z jakąś wersją serwer jeszcze nie widział: {count}. Starsze aplikacje, które tylko się zgłaszają i nigdy nie rozpoczynają sesji przez ten serwer, zostają tutaj, więc przed podniesieniem minimum sprawdź ich wersję.",
+      "effect": "Dotyczy następnego połączenia. Otwarte sesje zostają."
+    }
   },
   "audit": {
     "action_login": "Zalogowano",
@@ -2561,7 +2578,8 @@
     "field_devices": "Urządzenia",
     "field_pictures_deleted": "Usunięte obrazy",
     "action_usb_storage_plugged_in": "Podłączono dysk USB",
-    "action_disc_drive_used": "Użyto napędu płyt"
+    "action_disc_drive_used": "Użyto napędu płyt",
+    "action_key_exchange_minimum_changed": "Zmieniono najstarszą wymianę kluczy"
   },
   "generator": {
     "errors": {
@@ -9510,6 +9528,11 @@
       "what": "Sesja z {name} została zakończona, bo jej nagrywanie się zatrzymało.",
       "why": "Każda sesja z {name} jest nagrywana, a serwer przestał przyjmować nagranie.",
       "todo": "Poproś administratora o sprawdzenie miejsca na nagrania w Ustawienia, Nagrania, a potem połącz się ponownie."
+    },
+    "device_kx_too_old": {
+      "what": "NeoDesk na {name} jest za stary dla tego serwera.",
+      "why": "Ten serwer zezwala w sesjach tylko na nowsze szyfrowanie, a wersja na komputerze zna tylko stare.",
+      "todo": "Zaktualizuj NeoDesk na {name}, a potem połącz się ponownie."
     }
   },
   "email_change": {
@@ -11819,6 +11842,7 @@
     "jwt_decode_failed": "Nie udało się zdekodować JWT: {error}",
     "unsupported_shell": "Nieobsługiwana powłoka. Dozwolone: {shells}",
     "input_too_large": "Dane wejściowe są za duże (maks. {size})",
-    "time_format": "{member} musi być czasem w formacie RFC 3339 ze strefą czasową, na przykład {example}"
+    "time_format": "{member} musi być czasem w formacie RFC 3339 ze strefą czasową, na przykład {example}",
+    "min_version_whole_number": "min_version musi być liczbą całkowitą od 0 do {max}"
   }
 }

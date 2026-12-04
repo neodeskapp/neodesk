@@ -1992,7 +1992,24 @@
     "saml_console_from_setting": "Ces adresses viennent du réglage « {setting} » d’OpenID Connect, plus haut. S’il change, elles changent aussi, et le fournisseur d’identité a besoin des nouvelles.",
     "saml_console_from_env": "Ces adresses viennent de {variable} dans la configuration du serveur.",
     "saml_console_from_request": "Ces adresses viennent de l’adresse à laquelle cette page est ouverte. Définissez PANEL_PUBLIC_URL dans la configuration du serveur pour qu’elles restent les mêmes.",
-    "saml_console_differs": "Le réglage « {setting} » ({address}) diffère de {variable} ({public}), et SAML utilise le réglage. S’il n’est plus à jour, corrigez-le et indiquez les nouvelles adresses au fournisseur d’identité."
+    "saml_console_differs": "Le réglage « {setting} » ({address}) diffère de {variable} ({public}), et SAML utilise le réglage. S’il n’est plus à jour, corrigez-le et indiquez les nouvelles adresses au fournisseur d’identité.",
+    "key_exchange": {
+      "title": "Échange de clés le plus ancien",
+      "note": "La plus ancienne façon de mettre en place le chiffrement d'une session que les applications peuvent encore utiliser. À partir de la version 1, chaque sens d'une session a sa propre clé.",
+      "min_label": "Version la plus ancienne autorisée",
+      "min_help": "Les applications qui ne connaissent que des versions plus anciennes ne peuvent pas se connecter à ce serveur, et le navigateur et les applications NeoDesk refusent les sessions avec elles.",
+      "v0_title": "Version 0, toutes les applications",
+      "version_title": "Version {version}",
+      "v0_desc": "Aussi les applications d'avant la version 1, comme NeoDesk Desktop 1.6.0-rc.3 et RustDesk avant 1.5.0.",
+      "v1_desc": "Une clé pour chaque sens d'une session. Les applications NeoDesk actuelles et RustDesk 1.5.0 et plus récent l'ont.",
+      "old_count": "Appareils dont la dernière connexion utilisait une version antérieure à {version} : {count}.",
+      "col_device": "Appareil",
+      "col_app": "Version de l'application",
+      "col_version": "Échange de clés",
+      "col_seen": "Vu pour la dernière fois",
+      "unseen_count": "Appareils dont le serveur n'a encore vu aucune connexion avec une version : {count}. Les anciennes applications qui se signalent seulement sans jamais ouvrir de session par ce serveur restent ici ; vérifiez donc leur version avant de relever le minimum.",
+      "effect": "S'applique à la prochaine connexion. Les sessions ouvertes restent."
+    }
   },
   "audit": {
     "action_login": "Connecté",
@@ -2561,7 +2578,8 @@
     "field_devices": "Appareils",
     "field_pictures_deleted": "Images supprimées",
     "action_usb_storage_plugged_in": "Lecteur USB branché",
-    "action_disc_drive_used": "Lecteur de disques utilisé"
+    "action_disc_drive_used": "Lecteur de disques utilisé",
+    "action_key_exchange_minimum_changed": "Échange de clés le plus ancien modifié"
   },
   "generator": {
     "errors": {
@@ -9414,6 +9432,11 @@
       "what": "La session vers {name} s'est terminée car son enregistrement s'est arrêté.",
       "why": "Chaque session vers {name} est enregistrée, et le serveur n'accepte plus l'enregistrement.",
       "todo": "Demandez à un administrateur de vérifier le stockage des enregistrements dans Paramètres, Enregistrements, puis reconnectez-vous."
+    },
+    "device_kx_too_old": {
+      "what": "NeoDesk sur {name} est trop ancien pour ce serveur.",
+      "why": "Ce serveur n'autorise que le chiffrement le plus récent pour les sessions, et la version de l'ordinateur ne connaît que l'ancien.",
+      "todo": "Mettez à jour NeoDesk sur {name}, puis reconnectez-vous."
     }
   },
   "email_change": {
@@ -11693,6 +11716,7 @@
     "jwt_decode_failed": "Impossible de décoder le JWT : {error}",
     "unsupported_shell": "Shell non pris en charge. Autorisés : {shells}",
     "input_too_large": "Entrée trop grande ({size} max.)",
-    "time_format": "{member} doit être une heure au format RFC 3339 avec un fuseau horaire, par exemple {example}"
+    "time_format": "{member} doit être une heure au format RFC 3339 avec un fuseau horaire, par exemple {example}",
+    "min_version_whole_number": "min_version doit être un nombre entier de 0 à {max}"
   }
 }

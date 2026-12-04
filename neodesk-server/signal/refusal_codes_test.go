@@ -22,7 +22,7 @@ func TestEveryRefusalHasAReasonCode(t *testing.T) {
 	}
 	refusals := []string{
 		refuseTargetOffline, refuseTargetPaused, refuseInitiatorNotAuthorized, refuseBillingSuspended, refuseBillingBlocked,
-		refuseRelayTicketRejected, refuseRelayProtocolMismatch, quickSupportRefusal,
+		refuseRelayTicketRejected, refuseRelayProtocolMismatch, quickSupportRefusal, refuseAppTooOld,
 	}
 	for _, r := range featureRefusals {
 		refusals = append(refusals, r)

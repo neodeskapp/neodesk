@@ -1996,7 +1996,24 @@
         "saml_console_from_setting": "These addresses come from the setting “{setting}” under OpenID Connect above. When it changes, they change too, and the identity provider needs the new ones.",
         "saml_console_from_env": "These addresses come from {variable} in the server's configuration.",
         "saml_console_from_request": "These addresses come from the address this page is open at. Set PANEL_PUBLIC_URL in the server's configuration so they stay the same.",
-        "saml_console_differs": "The setting “{setting}” ({address}) differs from {variable} ({public}), and SAML uses the setting. If it is out of date, correct it and give the identity provider the new addresses."
+        "saml_console_differs": "The setting “{setting}” ({address}) differs from {variable} ({public}), and SAML uses the setting. If it is out of date, correct it and give the identity provider the new addresses.",
+        "key_exchange": {
+            "title": "Oldest key exchange",
+            "note": "The oldest way of setting up a session's encryption that apps may still use. From version 1 on, each direction of a session has its own key.",
+            "min_label": "Oldest version allowed",
+            "min_help": "Apps that know only older versions can't connect to this server, and the browser and the NeoDesk apps refuse sessions with them.",
+            "v0_title": "Version 0, every app",
+            "version_title": "Version {version}",
+            "v0_desc": "Also apps from before version 1, such as NeoDesk Desktop 1.6.0-rc.3 and RustDesk before 1.5.0.",
+            "v1_desc": "One key for each direction of a session. Current NeoDesk apps and RustDesk 1.5.0 and newer have it.",
+            "old_count": "Devices that last connected with a version older than {version}: {count}.",
+            "col_device": "Device",
+            "col_app": "App version",
+            "col_version": "Key exchange",
+            "col_seen": "Last seen",
+            "unseen_count": "Devices the server hasn't seen connect with a version yet: {count}. Older apps that only check in and never start a session through this server stay here, so check their app version before you raise the minimum.",
+            "effect": "Applies to the next connection. Sessions that are open stay."
+        }
     },
     "audit": {
         "action_login": "Signed in",
@@ -2565,7 +2582,8 @@
         "field_devices": "Devices",
         "field_pictures_deleted": "Pictures deleted",
         "action_usb_storage_plugged_in": "USB drive plugged in",
-        "action_disc_drive_used": "Disc drive used"
+        "action_disc_drive_used": "Disc drive used",
+        "action_key_exchange_minimum_changed": "Oldest key exchange changed"
     },
     "generator": {
         "errors": {
@@ -9410,6 +9428,11 @@
             "what": "The session to {name} ended because its recording stopped.",
             "why": "Every session to {name} is recorded, and the server stopped taking the recording.",
             "todo": "Ask an administrator to check the recording storage in Settings, Recordings, then reconnect."
+        },
+        "device_kx_too_old": {
+            "what": "NeoDesk on {name} is too old for this server.",
+            "why": "This server allows only the newer encryption for sessions, and the version on the computer has only the old one.",
+            "todo": "Update NeoDesk on {name}, then reconnect."
         }
     },
     "email_change": {
@@ -11689,6 +11712,7 @@
         "jwt_decode_failed": "Failed to decode JWT: {error}",
         "unsupported_shell": "Unsupported shell. Allowed: {shells}",
         "input_too_large": "Input too large (max {size})",
-        "time_format": "{member} must be a time in RFC 3339 with a time zone, like {example}"
+        "time_format": "{member} must be a time in RFC 3339 with a time zone, like {example}",
+        "min_version_whole_number": "min_version must be a whole number from 0 to {max}"
     }
 }

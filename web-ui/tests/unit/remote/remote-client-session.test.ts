@@ -10,6 +10,7 @@ import { RDSession } from '../../../src/lib/remote/client/client.ts';
 import { RDClipboard } from '../../../src/lib/remote/client/clipboard.ts';
 import { RDCompress } from '../../../src/lib/remote/client/compress.ts';
 import { RDFileConnection } from '../../../src/lib/remote/client/file-connection.ts';
+import { RDConnectionParams } from '../../../src/lib/remote/client/connection-params.ts';
 import { LoginResponse } from '../../../src/lib/remote/client/generated/protos.ts';
 import { splitSessionKeys } from '../../../src/lib/remote/client/kx.ts';
 import { RemoteTargetSession } from '../../../src/lib/remote/client/remote-target.ts';
@@ -220,6 +221,38 @@ describe('device identity and encryption (main session)', () => {
 		expect(t.prompts).toHaveLength(1);
 	});
 
+	// The server's minimum key exchange version (Settings, Joining, Oldest
+	// key exchange) comes in the connection block of the server's health
+	test.each([
+		[1, 0, true],
+		[1, 1, false],
+		[0, 0, false]
+	])('at minimum %i a device that offers version %i is refused: %s', async (min, offered, refusedIt) => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const t = await relayClient();
+		const reasons: unknown[] = [];
+		t.c.on('error', (_m: string, info?: { reason?: string }) => reasons.push(info?.reason));
+		t.c._connectionParams = RDConnectionParams.normalizeConnection({ min_kx_version: min });
+		const d = device(t.c.proto, { kxVersion: offered });
+		trust(t, d);
+		t.c._handleRelayMessage(d.signedIdFrame);
+		if (refusedIt) {
+			// Nothing goes to the device: no session key, no password
+			expect(t.sent).toEqual([]);
+			expect(t.errors).toEqual([
+				`The device offers key exchange version ${offered}; this server accepts version ${min} and newer`
+			]);
+			expect(reasons).toEqual(['device_kx_too_old']);
+			expect(t.c.state).toBe('error');
+			return;
+		}
+		d.takeKey(t.sent[0]!);
+		expect(d.picked).toBe(offered);
+		t.c._handleRelayMessage(d.sealed(HASH));
+		expect(t.errors).toEqual([]);
+		expect(t.prompts).toHaveLength(1);
+	});
+
 	const refused: [string, (t: RelayClient) => void][] = [
 		[
 			'no SignedId: a plaintext password prompt comes first',
@@ -369,6 +402,30 @@ describe('device identity and encryption (file transfer session)', () => {
 		for (const fr of frames(d)) t.f._handleRelayMessage(fr);
 		await expect(t.login).rejects.toThrow(/^Handshake failed: /);
 		expect(t.sent.some((s) => isLogin(t.proto, s))).toBe(false);
+	});
+
+	test('at minimum 1 a device that offers only version 0 gets no key and no login', async () => {
+		const d = device((await client()).proto, { kxVersion: 0 });
+		const t = await fileConn(d.serverPubKey);
+		t.f._minKxVersion = 1;
+		t.f._peerSignedPk = d.relayPk;
+		t.f._handleRelayMessage(d.signedIdFrame);
+		await expect(t.login).rejects.toThrow(
+			'The device offers key exchange version 0; this server accepts version 1 and newer'
+		);
+		expect(t.sent).toEqual([]);
+	});
+
+	test('a file session reads the minimum from the connection block', async () => {
+		const proto: Proto = (await client()).proto;
+		const f = new g.RDFileConnection({
+			deviceId: '900100012',
+			serverPubKey: '',
+			proto,
+			connection: { min_kx_version: 1 }
+		});
+		expect(f._minKxVersion).toBe(1);
+		expect(new g.RDFileConnection({ deviceId: '900100012', serverPubKey: '', proto })._minKxVersion).toBe(0);
 	});
 
 	test('a SignedId for another ID ends the session', async () => {

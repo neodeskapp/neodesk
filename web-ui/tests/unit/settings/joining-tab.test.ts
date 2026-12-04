@@ -183,3 +183,67 @@ describe('the server key', () => {
 		await vi.waitFor(() => expect(server.sent('PUT', KEY)).toEqual([{ enforced: false }]));
 	});
 });
+
+describe('the oldest key exchange', () => {
+	const KX = '/api/settings/key-exchange';
+	const device = (id: string, kx: number, name = '') => ({
+		id,
+		name,
+		platform: 'Windows',
+		app_version: kx ? '' : '1.6.0-rc.3',
+		kx_version: kx,
+		source: 'signal',
+		seen_at: '2026-12-04T10:00:00Z',
+		last_online_at: null
+	});
+
+	test('every app allowed: the devices the newest version would shut out are listed, and how many the server has not seen', async () => {
+		routes({
+			[`GET ${KX}`]: {
+				min_version: 0,
+				newest_version: 1,
+				old_devices: [device('OLDPC0001', 0, 'Reception'), device('OLDPC0002', 0)],
+				unseen_devices_count: 3
+			}
+		});
+		render(JoiningTab);
+		const line = await vi.waitFor(() => {
+			const el = document.getElementById('key-exchange-shut-out');
+			if (!el) throw new Error('no line');
+			return el;
+		});
+		expect(line).toHaveTextContent('Devices that last connected with a version older than 1: 2.');
+		const rows = document.querySelectorAll('#key-exchange-devices tbody tr');
+		expect(rows).toHaveLength(2);
+		expect(rows[0]).toHaveTextContent('Reception');
+		expect(rows[0]).toHaveTextContent('OLDPC0001');
+		expect(rows[0]).toHaveTextContent('1.6.0-rc.3');
+		expect(rows[0]!.querySelector('a')!.getAttribute('href')).toBe('/devices?open=OLDPC0001');
+		expect(document.getElementById('key-exchange-unseen')).toHaveTextContent(
+			/hasn't seen connect with a version yet: 3\./
+		);
+		expect(screen.getByRole('radio', { name: /Version 0, every app/ })).toBeChecked();
+	});
+
+	test('raising the minimum goes through the save bar as a number; nothing older listed says so', async () => {
+		const server = routes({
+			[`GET ${KX}`]: { min_version: 0, newest_version: 1, old_devices: [], unseen_devices_count: 0 },
+			[`PUT ${KX}`]: (body: unknown) => ({
+				min_version: (body as { min_version: number }).min_version,
+				newest_version: 1,
+				old_devices: [],
+				unseen_devices_count: 0
+			})
+		});
+		const user = userEvent.setup();
+		render(JoiningTab);
+		const v1 = await screen.findByRole('radio', { name: /^Version 1/ });
+		expect(document.getElementById('key-exchange-shut-out')).toHaveTextContent(': 0.');
+		expect(document.querySelector('#key-exchange-devices table')).toBeNull();
+		expect(document.getElementById('key-exchange-unseen')).toBeNull();
+		await user.click(v1);
+		expect(server.sent('PUT', KX)).toEqual([]);
+		await user.click(screen.getByRole('button', { name: 'Save changes' }));
+		await vi.waitFor(() => expect(server.sent('PUT', KX)).toEqual([{ min_version: 1 }]));
+	});
+});
