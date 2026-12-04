@@ -4,6 +4,7 @@ import (
 	"context"
 	"math"
 	"net/http"
+	"strconv"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
@@ -13,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/reqquery"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
 // The client audit records: connections, file transfers and alarms that
@@ -89,6 +91,20 @@ func connField(body middleware.JSONObject, name string) any {
 	return v
 }
 
+// sessionIDText is the session id of a connection record as it is stored:
+// the text, or a number as the API server writes it. The NeoDesk and
+// RustDesk clients send the controller's session id as a number, and the
+// device's close record names its session by it alone.
+func sessionIDText(v any) string {
+	if f, ok := v.(float64); ok && !math.IsNaN(f) && !math.IsInf(f, 0) {
+		if f == math.Trunc(f) && math.Abs(f) < 1<<63 {
+			return strconv.FormatInt(int64(f), 10)
+		}
+		return strconv.FormatFloat(f, 'f', -1, 64)
+	}
+	return sanitize(or(v, ""), 64)
+}
+
 // reportConnection answers POST /api/audit/conn.
 func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
@@ -126,22 +142,32 @@ func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 	if !h.fromKnownDevice(w, r, hostID, "[API:AUDIT/CONN]") {
 		return
 	}
+	host := sanitize(hostID, maxIDLen)
+	action := sanitize(or(member(body, "action"), "connect"), 32)
+	sessionID := sessionIDText(member(body, "session_id"))
 	err = h.store.exec(r.Context(), `
                 INSERT INTO audit_connections (host_id, host_uuid, peer_id, peer_name, action, conn_type, session_id, ip)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             `, 8,
-		jsbind.String(sanitize(hostID, maxIDLen)),
+		jsbind.String(host),
 		jsbind.String(sanitize(hostUUID, maxIDLen)),
 		jsbind.String(sanitize(peerID, maxIDLen)),
 		jsbind.String(sanitize(or(connField(body, "peer_name"), ""), maxHostnameLen)),
-		jsbind.String(sanitize(or(member(body, "action"), "connect"), 32)),
+		jsbind.String(action),
 		jsbind.Number(connType+0),
-		jsbind.String(sanitize(or(member(body, "session_id"), ""), 64)),
+		jsbind.String(sessionID),
 		jsbind.String(reportedIP(r, member(body, "ip"))),
 	)
 	if err != nil {
 		serverError(err)
 		return
+	}
+	// The device closed the connection: its session ends here, also a
+	// direct one without a relay whose close would end it
+	if db.EndsSession(action, sessionID) {
+		if _, err := h.d.Store.Exec(r.Context(), db.EndSessionOnCloseSQL, host, sessionID, host); err != nil {
+			h.log.Warn("[API:AUDIT/CONN] Ending the connection session failed:", err)
+		}
 	}
 	kit.JSON(w, r, http.StatusOK, struct{}{})
 }

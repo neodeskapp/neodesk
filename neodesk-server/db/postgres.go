@@ -1522,6 +1522,23 @@ func (pg *PostgresDB) EndPeerConnectionSessionByRelay(relayUUID string) error {
 	return err
 }
 
+func (pg *PostgresDB) EndPeerConnectionSessionsOfHosts(hostIDs []string) (int64, error) {
+	if len(hostIDs) == 0 {
+		return 0, nil
+	}
+	ctx, cancel := pg.opCtx()
+	defer cancel()
+	tag, err := pg.pool.Exec(ctx,
+		`UPDATE peer_connection_sessions SET ended_at = NOW()
+		 WHERE ended_at IS NULL AND host_id = ANY($1)`,
+		hostIDs,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return tag.RowsAffected(), nil
+}
+
 func (pg *PostgresDB) ListPeerConnectionSessions(hostID string, limit int) ([]*PeerConnectionSession, error) {
 	if limit <= 0 {
 		limit = 50

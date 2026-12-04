@@ -1719,6 +1719,27 @@ func (s *SQLiteDB) EndPeerConnectionSessionByRelay(relayUUID string) error {
 	return err
 }
 
+func (s *SQLiteDB) EndPeerConnectionSessionsOfHosts(hostIDs []string) (int64, error) {
+	if len(hostIDs) == 0 {
+		return 0, nil
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	args := []any{time.Now().UTC().Format("2006-01-02 15:04:05")}
+	for _, id := range hostIDs {
+		args = append(args, id)
+	}
+	res, err := s.db.Exec(
+		`UPDATE peer_connection_sessions SET ended_at = ?
+		 WHERE ended_at IS NULL AND host_id IN (?`+strings.Repeat(", ?", len(hostIDs)-1)+`)`,
+		args...,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}
+
 func (s *SQLiteDB) ListPeerConnectionSessions(hostID string, limit int) ([]*PeerConnectionSession, error) {
 	if limit <= 0 {
 		limit = 50

@@ -1190,21 +1190,32 @@ func (s *Server) heartbeatCleaner() {
 			}
 
 			// Phase 2: Remove fully expired peers (offline)
-			expired := s.peers.CleanExpired(config.RegTimeout)
-			if len(expired) > 0 {
-				if err := s.db.BatchUpdatePeerStatus(expired, "OFFLINE", "signal"); err != nil {
-					log.Printf("[signal] Failed to mark %d peers offline: %v", len(expired), err)
-				}
-				for _, id := range expired {
-					s.eventBus.Publish(events.Event{
-						Type: events.EventPeerOffline,
-						Data: map[string]string{"id": id},
-					})
-				}
-				log.Printf("[signal] Cleaned %d expired peers (→ OFFLINE)", len(expired))
-			}
+			s.markOffline(s.peers.CleanExpired(config.RegTimeout))
 		}
 	}
+}
+
+// markOffline records peers whose registration expired as offline, ends
+// their connection sessions and announces it.
+func (s *Server) markOffline(expired []string) {
+	if len(expired) == 0 {
+		return
+	}
+	if err := s.db.BatchUpdatePeerStatus(expired, "OFFLINE", "signal"); err != nil {
+		log.Printf("[signal] Failed to mark %d peers offline: %v", len(expired), err)
+	}
+	// A device that went offline has no connection left; a direct one has
+	// no relay whose close would have ended its session
+	if _, err := s.db.EndPeerConnectionSessionsOfHosts(expired); err != nil {
+		log.Printf("[signal] Failed to end the connection sessions of %d offline peers: %v", len(expired), err)
+	}
+	for _, id := range expired {
+		s.eventBus.Publish(events.Event{
+			Type: events.EventPeerOffline,
+			Data: map[string]string{"id": id},
+		})
+	}
+	log.Printf("[signal] Cleaned %d expired peers (→ OFFLINE)", len(expired))
 }
 
 // cleanupTCPPunchConns periodically evicts stale entries from tcpPunchConns.

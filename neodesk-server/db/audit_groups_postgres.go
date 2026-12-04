@@ -2,6 +2,7 @@ package db
 
 import (
 	"strconv"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -18,7 +19,27 @@ func (pg *PostgresDB) InsertAuditConnection(a *AuditConnection) error {
 		`INSERT INTO audit_connections (host_id, host_uuid, peer_id, peer_name, action, conn_type, session_id, ip)
 		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
 		a.HostID, a.HostUUID, a.PeerID, a.PeerName, a.Action, a.ConnType, a.SessionID, a.IP)
+	if err != nil || !EndsSession(a.Action, a.SessionID) {
+		return err
+	}
+	_, err = pg.pool.Exec(pg.ctx, postgresPlaceholders(EndSessionOnCloseSQL), a.HostID, a.SessionID, a.HostID)
 	return err
+}
+
+// postgresPlaceholders numbers the "?" placeholders of a statement for
+// PostgreSQL.
+func postgresPlaceholders(query string) string {
+	var b strings.Builder
+	n := 0
+	for _, c := range query {
+		if c == '?' {
+			n++
+			b.WriteString("$" + itoa(n))
+			continue
+		}
+		b.WriteRune(c)
+	}
+	return b.String()
 }
 
 // ListAuditConnections returns connection audit records matching the filter.

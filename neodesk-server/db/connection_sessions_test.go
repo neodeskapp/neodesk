@@ -4,6 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 func TestPeerConnectionSessionDebounceAndEnd(t *testing.T) {
@@ -87,5 +89,66 @@ func TestPeerConnectionSessionDebounceAndEnd(t *testing.T) {
 	}
 	if id3 == id1 {
 		t.Fatalf("expected new session id, got same %d", id3)
+	}
+}
+
+// A direct connection has no relay whose close ends its session (#781):
+// the device's close record ends it, and a device that goes offline ends
+// all of its own.
+func TestDirectConnectionSessionsEnd(t *testing.T) {
+	db, err := OpenSQLite(filepath.Join(t.TempDir(), "direct.db"))
+	if err != nil {
+		t.Fatalf("OpenSQLite: %v", err)
+	}
+	defer db.Close()
+	if err := db.Migrate(); err != nil {
+		t.Fatalf("Migrate: %v", err)
+	}
+	start := func(host, peer string) int64 {
+		t.Helper()
+		id, err := db.StartPeerConnectionSession(&PeerConnectionSession{HostID: host, PeerID: peer, Transport: "punch_hole", Source: "signal",
+			StartedAt: httpx.TimeOf(time.Now().UTC().Add(-time.Minute))})
+		if err != nil {
+			t.Fatalf("Start: %v", err)
+		}
+		return id
+	}
+	open := func(host string) map[int64]bool {
+		t.Helper()
+		list, err := db.ListPeerConnectionSessions(host, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := map[int64]bool{}
+		for _, s := range list {
+			if s.Active {
+				out[s.ID] = true
+			}
+		}
+		return out
+	}
+	direct, other := start("HOST2", "PEER1"), start("HOST2", "PEER2")
+	for _, rec := range []*AuditConnection{
+		{HostID: "HOST2", Action: "new", SessionID: "77"},
+		{HostID: "HOST2", PeerID: "PEER1", Action: "connect", SessionID: "77"},
+		{HostID: "HOST2", Action: "close", SessionID: "77"},
+	} {
+		if err := db.InsertAuditConnection(rec); err != nil {
+			t.Fatalf("InsertAuditConnection %+v: %v", rec, err)
+		}
+	}
+	if got := open("HOST2"); got[direct] || !got[other] {
+		t.Fatalf("after the close record: open sessions %v, want only %d", got, other)
+	}
+
+	third := start("HOST3", "PEER1")
+	if n, err := db.EndPeerConnectionSessionsOfHosts([]string{"HOST2"}); err != nil || n != 1 {
+		t.Fatalf("EndPeerConnectionSessionsOfHosts: %d, %v; want 1 ended", n, err)
+	}
+	if got := open("HOST2"); len(got) != 0 {
+		t.Fatalf("a device that went offline keeps open sessions %v", got)
+	}
+	if got := open("HOST3"); !got[third] {
+		t.Fatal("another device's session ended")
 	}
 }
