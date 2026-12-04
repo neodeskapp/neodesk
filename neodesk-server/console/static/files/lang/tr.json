@@ -6914,7 +6914,7 @@
     "save_monitors": "Monitör kurallarını kaydet",
     "disks_note": "Cihazın disklerine ve bölümlerine erişim.",
     "disks_readonly_label": "Diskleri salt okunur yap",
-    "disks_readonly_hint": "Dosyalar açılabilir ama değiştirilemez veya kaydedilemez.",
+    "disks_readonly_hint": "USB sürücüler, SD kartlar ve diğer çıkarılabilir diskler: dosyalar açılabilir ama değiştirilemez ve kaydedilemez. Dahili diskler yazılabilir kalır.",
     "disks_encryption_label": "Disk şifrelemesi iste",
     "disks_encryption_hint": "Windows'ta BitLocker, Linux'ta LUKS.",
     "disks_smart_label": "Disk sağlığını izle (S.M.A.R.T.)",
@@ -6944,7 +6944,7 @@
     "usb_list_hint_rows": "Her satıra bir cihaz, üretici ve ürün kimliği olarak, örneğin 0781:5583.",
     "usb_device_n": "İzin verilen USB cihazı {n}",
     "add_usb_device": "USB cihazı ekle",
-    "disks_hidden_hint_rows": "Her satıra bir sürücü harfi veya bağlama noktası, örneğin D: veya /mnt/data. Cihazdaki kişiler bunları görmez.",
+    "disks_hidden_hint_rows": "Her satıra bir sürücü harfi veya bağlama noktası, örneğin D: veya /mnt/data. Dosya yöneticileri bunları göstermez ama programlar yine de açabilir.",
     "hidden_partition_n": "Gizli bölüm {n}",
     "add_partition": "Bölüm ekle",
     "quotas_programs_hint_rows": "Her satıra bir program, örneğin chrome.exe.",
@@ -6963,9 +6963,10 @@
     "support_optical": "NeoDesk uygulaması kuruluysa Windows, Linux ve macOS'ta uygulanır.",
     "support_log": "NeoDesk cihaza kuruluysa Windows, Linux ve macOS'ta bildirilir. Her sürücü Etkinlik altında görünür.",
     "support_monitors": "NeoDesk cihaza kuruluysa uygulanır. Windows tüm sınırları uygular, X11 masaüstlerinde Linux da öyle; Wayland'de yalnızca parlaklık. macOS çözünürlüğü ve güç planını uygular ama ekranları kapatamaz ve parlaklıklarını ayarlayamaz. Parlaklık yalnızca buna izin veren ekranlarda, çoğunlukla dahili ekranlarda çalışır. Plan süresince ekranlar bir dakika kullanılmayınca kapanır. Ana ekran her zaman açık kalır.",
-    "support_disks": "Disk şifrelemesi Windows (BitLocker), Linux (LUKS) ve macOS'ta (FileVault) denetlenir: cihaz açık olup olmadığını bildirir, ancak NeoDesk onu açmaz. Diğer disk kurallarını henüz hiçbir sistem uygulamıyor.",
+    "support_disks": "NeoDesk cihazda kuruluysa uygulanır. Salt okunur diskler: Windows ve Linux'ta USB sürücüler, SD kartlar ve diğer çıkarılabilir diskler; dahili diskler yazılabilir kalır. Gizli bölümler: Windows'ta bir sonraki oturum açmadan itibaren Dosya Gezgini'ndeki sürücü harfleri, Linux'ta dosya yöneticilerindeki bağlama noktaları; programlar bunları yine de açabilir. Disk şifrelemesi ve disk sağlığı Windows, Linux ve macOS'ta denetlenir ve cihaz bunları bildirir; Linux'ta disk sağlığı için smartmontools gerekir. macOS salt okunur diskleri ve gizli bölümleri henüz uygulamaz.",
     "support_https": "NeoDesk Desktop bu kuralları yalnızca HTTPS ile ulaştığı bir sunucudan uygular. NeoDesk Companion ve NeoDesk Headless bunları HTTP ile de uygular.",
-    "device_report": "Bu cihazın son raporu: {state}."
+    "device_report": "Bu cihazın son raporu: {state}.",
+    "support_quotas": "NeoDesk cihazda kuruluysa oturum açmış her kullanıcı için uygulanır. İşlemci ve bellek: Windows ve Linux. Bant genişliği: Linux, 1 Mbit/s'den başlayarak; NeoDesk'in sunucuya bağlantısı sınırlanmaz. Disk alanı: Windows ve dosya sisteminde kullanıcı kotaları olan Linux; zaten çoğunu kullanan bir kullanıcıya sınır konmaz. İzin verilen programlar: Windows, Linux ve macOS listede olmayan bir programı başladıktan birkaç saniye sonra kapatır (Linux'ta masaüstünden başlatılanı); sistemin kendi programları ve zaten çalışan programlar çalışmaya devam eder. İnsanları dışarıda bırakacak bir sınır reddedilir."
   },
   "sdk_studio": {
     "title": "SDK Studio",

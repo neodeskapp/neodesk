@@ -6962,7 +6962,7 @@
     "save_monitors": "Salvați regulile monitoarelor",
     "disks_note": "Accesul la discurile și partițiile dispozitivului.",
     "disks_readonly_label": "Discuri doar în citire",
-    "disks_readonly_hint": "Fișierele pot fi deschise, dar nu modificate sau salvate.",
+    "disks_readonly_hint": "Unități USB, carduri SD și alte discuri amovibile: fișierele pot fi deschise, dar nu modificate sau salvate. Discurile interne rămân inscriptibile.",
     "disks_encryption_label": "Cereți criptarea discului",
     "disks_encryption_hint": "BitLocker pe Windows, LUKS pe Linux.",
     "disks_smart_label": "Urmăriți starea discurilor (S.M.A.R.T.)",
@@ -6992,7 +6992,7 @@
     "usb_list_hint_rows": "Un dispozitiv pe rând, ca ID de producător și de produs, de exemplu 0781:5583.",
     "usb_device_n": "Dispozitiv USB permis {n}",
     "add_usb_device": "Adăugați un dispozitiv USB",
-    "disks_hidden_hint_rows": "O literă de unitate sau un punct de montare pe rând, de exemplu D: sau /mnt/data. Persoanele de pe dispozitiv nu le văd.",
+    "disks_hidden_hint_rows": "O literă de unitate sau un punct de montare pe rând, de exemplu D: sau /mnt/data. Managerele de fișiere nu le afișează, dar programele le pot deschide în continuare.",
     "hidden_partition_n": "Partiție ascunsă {n}",
     "add_partition": "Adăugați o partiție",
     "quotas_programs_hint_rows": "Un program pe rând, de exemplu chrome.exe.",
@@ -7011,9 +7011,10 @@
     "support_optical": "Se respectă pe Windows, Linux și macOS când aplicația NeoDesk este instalată.",
     "support_log": "Raportat pe Windows, Linux și macOS când NeoDesk este instalat pe dispozitiv. Fiecare unitate apare la Activitate.",
     "support_monitors": "Se aplică atunci când NeoDesk este instalat pe dispozitiv. Windows respectă toate limitele, la fel și Linux pe desktopuri X11; pe Wayland doar luminozitatea. macOS respectă rezoluția și programul de alimentare, dar nu poate opri ecranele și nu le poate seta luminozitatea. Luminozitatea funcționează doar pe ecranele care o permit, mai ales cele integrate. În timpul programului, ecranele se opresc după un minut fără utilizare. Ecranul principal rămâne mereu pornit.",
-    "support_disks": "Criptarea discului este verificată pe Windows (BitLocker), Linux (LUKS) și macOS (FileVault): dispozitivul raportează dacă este activă, dar NeoDesk nu o activează. Niciun sistem nu respectă încă celelalte reguli pentru discuri.",
+    "support_disks": "Se aplică atunci când NeoDesk este instalat pe dispozitiv. Discuri doar în citire: unități USB, carduri SD și alte discuri amovibile pe Windows și Linux; discurile interne rămân inscriptibile. Partiții ascunse: litere de unitate în Explorer pe Windows de la următoarea conectare, puncte de montare în managerele de fișiere pe Linux; programele le pot deschide în continuare. Criptarea și starea discurilor sunt verificate pe Windows, Linux și macOS, iar dispozitivul le raportează; pe Linux starea discurilor are nevoie de smartmontools. macOS nu aplică încă discurile doar în citire și partițiile ascunse.",
     "support_https": "NeoDesk Desktop respectă aceste reguli doar de la un server pe care îl accesează prin HTTPS. NeoDesk Companion și NeoDesk Headless le respectă și prin HTTP.",
-    "device_report": "Ultimul raport al acestui dispozitiv: {state}."
+    "device_report": "Ultimul raport al acestui dispozitiv: {state}.",
+    "support_quotas": "Se aplică fiecărui utilizator conectat atunci când NeoDesk este instalat pe dispozitiv. Procesor și memorie: Windows și Linux. Lățime de bandă: Linux, de la 1 Mbit/s; conexiunea NeoDesk la server nu este limitată. Spațiu pe disc: Windows, și Linux când sistemul de fișiere are cote de utilizator; un utilizator care folosește deja cea mai mare parte rămâne fără limită. Programe permise: Windows, Linux și macOS închid un program care nu e în listă la câteva secunde după pornire (pe Linux, unul pornit de pe desktop); programele sistemului și cele care rulau deja continuă. O limită care ar bloca accesul oamenilor este refuzată."
   },
   "sdk_studio": {
     "title": "SDK Studio",

@@ -6956,7 +6956,7 @@
     "save_monitors": "Uložit pravidla monitorů",
     "disks_note": "Přístup k diskům a oddílům zařízení.",
     "disks_readonly_label": "Disky jen pro čtení",
-    "disks_readonly_hint": "Soubory lze otevřít, ale ne měnit ani ukládat.",
+    "disks_readonly_hint": "Jednotky USB, karty SD a další vyměnitelné disky: soubory lze otevřít, ale ne změnit ani uložit. Na interní disky lze dál zapisovat.",
     "disks_encryption_label": "Vyžadovat šifrování disku",
     "disks_encryption_hint": "BitLocker ve Windows, LUKS v Linuxu.",
     "disks_smart_label": "Sledovat stav disků (S.M.A.R.T.)",
@@ -6986,7 +6986,7 @@
     "usb_list_hint_rows": "Jedno zařízení na řádek, jako ID výrobce a produktu, například 0781:5583.",
     "usb_device_n": "Povolené zařízení USB {n}",
     "add_usb_device": "Přidat zařízení USB",
-    "disks_hidden_hint_rows": "Jedno písmeno jednotky nebo přípojný bod na řádek, například D: nebo /mnt/data. Lidé na zařízení je nevidí.",
+    "disks_hidden_hint_rows": "Jedno písmeno jednotky nebo přípojný bod na řádek, například D: nebo /mnt/data. Správci souborů je nezobrazují, programy je ale stále mohou otevřít.",
     "hidden_partition_n": "Skrytý oddíl {n}",
     "add_partition": "Přidat oddíl",
     "quotas_programs_hint_rows": "Jeden program na řádek, například chrome.exe.",
@@ -7005,9 +7005,10 @@
     "support_optical": "Dodržuje se ve Windows, Linuxu a macOS, když je aplikace NeoDesk nainstalovaná.",
     "support_log": "Hlásí se ve Windows, Linuxu a macOS, když je NeoDesk na zařízení nainstalovaný. Každá jednotka se objeví v Aktivitách.",
     "support_monitors": "Dodržuje se, když je NeoDesk na zařízení nainstalovaný. Windows dodržuje všechny limity, Linux na plochách X11 také; na Waylandu jen jas. macOS dodržuje rozlišení a plán napájení, ale neumí obrazovky vypnout ani nastavit jejich jas. Jas jde nastavit jen u obrazovek, které to dovolí, většinou vestavěných. Během plánu se obrazovky vypnou po minutě bez používání. Hlavní obrazovka zůstane vždy zapnutá.",
-    "support_disks": "Šifrování disku se kontroluje ve Windows (BitLocker), Linuxu (LUKS) a macOS (FileVault): zařízení hlásí, zda je zapnuté, ale NeoDesk ho nezapíná. Ostatní pravidla pro disky zatím žádný systém nedodržuje.",
+    "support_disks": "Dodržuje se, když je na zařízení nainstalován NeoDesk. Disky jen pro čtení: jednotky USB, karty SD a další vyměnitelné disky ve Windows a Linuxu; na interní disky lze dál zapisovat. Skryté oddíly: písmena jednotek v Průzkumníku souborů ve Windows od dalšího přihlášení, přípojné body ve správcích souborů v Linuxu; programy je stále mohou otevřít. Šifrování a stav disků se kontroluje ve Windows, Linuxu a macOS a zařízení je hlásí; v Linuxu stav disků potřebuje smartmontools. macOS zatím nedodržuje disky jen pro čtení ani skryté oddíly.",
     "support_https": "NeoDesk Desktop dodržuje tato pravidla jen ze serveru, na který se připojuje přes HTTPS. NeoDesk Companion a NeoDesk Headless je dodržují i přes HTTP.",
-    "device_report": "Poslední hlášení tohoto zařízení: {state}."
+    "device_report": "Poslední hlášení tohoto zařízení: {state}.",
+    "support_quotas": "Dodržuje se pro každého přihlášeného uživatele, když je na zařízení nainstalován NeoDesk. Procesor a paměť: Windows a Linux. Šířka pásma: Linux, od 1 Mbit/s; připojení NeoDesku k serveru se neomezuje. Místo na disku: Windows a Linux, pokud má systém souborů uživatelské kvóty; uživatel, který už využívá většinu, zůstane bez limitu. Povolené programy: Windows, Linux a macOS ukončí program, který není v seznamu, několik sekund po spuštění (v Linuxu program spuštěný z plochy); programy systému a programy, které už běžely, běží dál. Limit, který by lidem zablokoval přístup, se odmítne."
   },
   "sdk_studio": {
     "title": "SDK Studio",

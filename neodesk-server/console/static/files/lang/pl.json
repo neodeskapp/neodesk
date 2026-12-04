@@ -7365,7 +7365,7 @@
     "save_monitors": "Zapisz reguły monitorów",
     "disks_note": "Dostęp do dysków i partycji urządzenia.",
     "disks_readonly_label": "Dyski tylko do odczytu",
-    "disks_readonly_hint": "Pliki można otwierać, ale nie zmieniać ani zapisywać.",
+    "disks_readonly_hint": "Dyski USB, karty SD i inne dyski wymienne: pliki można otwierać, ale nie można ich zmieniać ani zapisywać. Dyski wewnętrzne pozostają zapisywalne.",
     "disks_encryption_label": "Wymagaj szyfrowania dysku",
     "disks_encryption_hint": "BitLocker w Windows, LUKS w Linuksie.",
     "disks_smart_label": "Monitoruj stan dysków (S.M.A.R.T.)",
@@ -7395,7 +7395,7 @@
     "usb_list_hint_rows": "Jedno urządzenie w wierszu, jako ID producenta i produktu, na przykład 0781:5583.",
     "usb_device_n": "Dozwolone urządzenie USB {n}",
     "add_usb_device": "Dodaj urządzenie USB",
-    "disks_hidden_hint_rows": "Jedna litera dysku lub punkt montowania w wierszu, na przykład D: lub /mnt/data. Osoby na urządzeniu ich nie widzą.",
+    "disks_hidden_hint_rows": "Jedna litera dysku lub jeden punkt montowania w wierszu, na przykład D: lub /mnt/data. Menedżery plików ich nie pokazują, ale programy nadal mogą je otwierać.",
     "hidden_partition_n": "Ukryta partycja {n}",
     "add_partition": "Dodaj partycję",
     "quotas_programs_hint_rows": "Jeden program w wierszu, na przykład chrome.exe.",
@@ -7414,9 +7414,10 @@
     "support_optical": "Stosowane w systemach Windows, Linux i macOS, gdy aplikacja NeoDesk jest zainstalowana.",
     "support_log": "Zgłaszane w systemach Windows, Linux i macOS, gdy NeoDesk jest zainstalowany na urządzeniu. Każdy dysk pojawia się w Aktywności.",
     "support_monitors": "Stosowane, gdy NeoDesk jest zainstalowany na urządzeniu. Windows stosuje wszystkie limity, Linux również na pulpitach X11; na Waylandzie tylko jasność. macOS stosuje rozdzielczość i harmonogram zasilania, ale nie może wyłączać ekranów ani ustawiać ich jasności. Jasność działa tylko na ekranach, które na to pozwalają, głównie wbudowanych. W czasie harmonogramu ekrany wyłączają się po minucie bez używania. Ekran główny zawsze pozostaje włączony.",
-    "support_disks": "Szyfrowanie dysku jest sprawdzane w systemach Windows (BitLocker), Linux (LUKS) i macOS (FileVault): urządzenie zgłasza, czy jest włączone, ale NeoDesk go nie włącza. Żaden system nie stosuje jeszcze pozostałych reguł dla dysków.",
+    "support_disks": "Przestrzegane, gdy NeoDesk jest zainstalowany na urządzeniu. Dyski tylko do odczytu: dyski USB, karty SD i inne dyski wymienne w systemach Windows i Linux; dyski wewnętrzne pozostają zapisywalne. Ukryte partycje: litery dysków w Eksploratorze plików w systemie Windows od następnego logowania, punkty montowania w menedżerach plików w systemie Linux; programy nadal mogą je otwierać. Szyfrowanie i stan dysków są sprawdzane w systemach Windows, Linux i macOS, a urządzenie je zgłasza; w systemie Linux stan dysków wymaga smartmontools. macOS nie przestrzega jeszcze dysków tylko do odczytu ani ukrytych partycji.",
     "support_https": "NeoDesk Desktop stosuje te reguły tylko z serwera, z którym łączy się przez HTTPS. NeoDesk Companion i NeoDesk Headless stosują je także przez HTTP.",
-    "device_report": "Ostatni raport tego urządzenia: {state}."
+    "device_report": "Ostatni raport tego urządzenia: {state}.",
+    "support_quotas": "Przestrzegane dla każdego zalogowanego użytkownika, gdy NeoDesk jest zainstalowany na urządzeniu. Procesor i pamięć: Windows i Linux. Przepustowość: Linux, od 1 Mbit/s; połączenie NeoDesk z serwerem nie jest ograniczane. Miejsce na dysku: Windows oraz Linux, gdy system plików ma limity użytkowników; użytkownik, który już zajmuje większość, nie dostaje limitu. Dozwolone programy: Windows, Linux i macOS zamykają program spoza listy kilka sekund po uruchomieniu (w systemie Linux program uruchomiony z pulpitu); programy systemu i programy, które już działały, działają dalej. Limit, który odciąłby ludziom dostęp, jest odrzucany."
   },
   "sdk_studio": {
     "title": "SDK Studio",

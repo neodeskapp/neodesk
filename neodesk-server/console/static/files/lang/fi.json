@@ -6914,7 +6914,7 @@
     "save_monitors": "Tallenna näyttösäännöt",
     "disks_note": "Laitteen levyjen ja osioiden käyttö.",
     "disks_readonly_label": "Tee levyistä vain luku -tilaisia",
-    "disks_readonly_hint": "Tiedostoja voi avata mutta ei muuttaa tai tallentaa.",
+    "disks_readonly_hint": "USB-asemat, SD-kortit ja muut siirrettävät levyt: tiedostoja voi avata, mutta ei muuttaa eikä tallentaa. Sisäisille levyille voi edelleen kirjoittaa.",
     "disks_encryption_label": "Vaadi levyn salaus",
     "disks_encryption_hint": "BitLocker Windowsissa, LUKS Linuxissa.",
     "disks_smart_label": "Valvo levyjen kuntoa (S.M.A.R.T.)",
@@ -6944,7 +6944,7 @@
     "usb_list_hint_rows": "Yksi laite riviä kohden valmistajan ja tuotteen tunnuksena, esimerkiksi 0781:5583.",
     "usb_device_n": "Sallittu USB-laite {n}",
     "add_usb_device": "Lisää USB-laite",
-    "disks_hidden_hint_rows": "Yksi asemakirjain tai liitoskohta riviä kohden, esimerkiksi D: tai /mnt/data. Laitteen käyttäjät eivät näe niitä.",
+    "disks_hidden_hint_rows": "Yksi asemakirjain tai liitoskohta riviä kohden, esimerkiksi D: tai /mnt/data. Tiedostonhallinnat eivät näytä niitä, mutta ohjelmat voivat silti avata ne.",
     "hidden_partition_n": "Piilotettu osio {n}",
     "add_partition": "Lisää osio",
     "quotas_programs_hint_rows": "Yksi ohjelma riviä kohden, esimerkiksi chrome.exe.",
@@ -6963,9 +6963,10 @@
     "support_optical": "Noudatetaan Windowsissa, Linuxissa ja macOS:ssä, kun NeoDesk-sovellus on asennettu.",
     "support_log": "Raportoidaan Windowsissa, Linuxissa ja macOS:ssä, kun NeoDesk on asennettu laitteeseen. Jokainen asema näkyy Toiminta-sivulla.",
     "support_monitors": "Noudatetaan, kun NeoDesk on asennettu laitteeseen. Windows noudattaa kaikkia rajoja, samoin Linux X11-työpöydillä; Waylandissa vain kirkkautta. macOS noudattaa tarkkuutta ja virta-aikataulua, mutta ei voi sammuttaa näyttöjä eikä säätää niiden kirkkautta. Kirkkaus toimii vain näytöissä, jotka sallivat sen, yleensä sisäänrakennetuissa. Aikataulun aikana näytöt sammuvat minuutin käyttämättömyyden jälkeen. Päänäyttö pysyy aina päällä.",
-    "support_disks": "Levyn salaus tarkistetaan Windowsissa (BitLocker), Linuxissa (LUKS) ja macOS:ssä (FileVault): laite ilmoittaa, onko se käytössä, mutta NeoDesk ei ota sitä käyttöön. Mikään järjestelmä ei vielä noudata muita levyjen sääntöjä.",
+    "support_disks": "Noudatetaan, kun NeoDesk on asennettu laitteeseen. Vain luku -levyt: USB-asemat, SD-kortit ja muut siirrettävät levyt Windowsissa ja Linuxissa; sisäisille levyille voi edelleen kirjoittaa. Piilotetut osiot: asemakirjaimet Resurssienhallinnassa Windowsissa seuraavasta kirjautumisesta alkaen, liitoskohdat tiedostonhallinnoissa Linuxissa; ohjelmat voivat silti avata ne. Levyjen salaus ja kunto tarkistetaan Windowsissa, Linuxissa ja macOS:ssä, ja laite ilmoittaa ne; Linuxissa levyjen kunto vaatii smartmontoolsin. macOS ei vielä noudata vain luku -levyjä eikä piilotettuja osioita.",
     "support_https": "NeoDesk Desktop noudattaa näitä sääntöjä vain palvelimelta, johon se yhdistää HTTPS:llä. NeoDesk Companion ja NeoDesk Headless noudattavat niitä myös HTTP:llä.",
-    "device_report": "Tämän laitteen viimeisin ilmoitus: {state}."
+    "device_report": "Tämän laitteen viimeisin ilmoitus: {state}.",
+    "support_quotas": "Noudatetaan jokaiselle kirjautuneelle käyttäjälle, kun NeoDesk on asennettu laitteeseen. Suoritin ja muisti: Windows ja Linux. Kaistanleveys: Linux, alkaen 1 Mbit/s; NeoDeskin yhteyttä palvelimeen ei rajoiteta. Levytila: Windows, ja Linux, kun tiedostojärjestelmässä on käyttäjäkiintiöt; käyttäjä, joka käyttää jo suurimman osan, jää ilman rajaa. Sallitut ohjelmat: Windows, Linux ja macOS sulkevat ohjelman, joka ei ole luettelossa, sekunneissa käynnistyksestä (Linuxissa työpöydältä käynnistetyn); järjestelmän omat ohjelmat ja jo käynnissä olleet ohjelmat jatkavat. Rajaa, joka lukitsisi ihmiset ulos, ei hyväksytä."
   },
   "sdk_studio": {
     "title": "SDK Studio",

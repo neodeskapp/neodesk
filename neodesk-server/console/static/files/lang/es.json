@@ -6908,7 +6908,7 @@
     "save_monitors": "Guardar reglas de monitores",
     "disks_note": "Acceso a los discos y particiones del dispositivo.",
     "disks_readonly_label": "Discos de solo lectura",
-    "disks_readonly_hint": "Los archivos se pueden abrir pero no cambiar ni guardar.",
+    "disks_readonly_hint": "Unidades USB, tarjetas SD y otros discos extraíbles: los archivos se pueden abrir, pero no cambiar ni guardar. Los discos internos siguen admitiendo escritura.",
     "disks_encryption_label": "Exigir cifrado de disco",
     "disks_encryption_hint": "BitLocker en Windows, LUKS en Linux.",
     "disks_smart_label": "Vigilar el estado de los discos (S.M.A.R.T.)",
@@ -6938,7 +6938,7 @@
     "usb_list_hint_rows": "Un dispositivo por fila, como ID de fabricante y de producto, por ejemplo 0781:5583.",
     "usb_device_n": "Dispositivo USB permitido {n}",
     "add_usb_device": "Añadir un dispositivo USB",
-    "disks_hidden_hint_rows": "Una letra de unidad o punto de montaje por fila, por ejemplo D: o /mnt/data. Las personas en el dispositivo no los ven.",
+    "disks_hidden_hint_rows": "Una letra de unidad o un punto de montaje por fila, por ejemplo D: o /mnt/data. Los gestores de archivos no los muestran, pero los programas aún pueden abrirlos.",
     "hidden_partition_n": "Partición oculta {n}",
     "add_partition": "Añadir una partición",
     "quotas_programs_hint_rows": "Un programa por fila, por ejemplo chrome.exe.",
@@ -6957,9 +6957,10 @@
     "support_optical": "Se cumple en Windows, Linux y macOS cuando la app NeoDesk está instalada.",
     "support_log": "Se informa en Windows, Linux y macOS cuando NeoDesk está instalado en el dispositivo. Cada unidad aparece en Actividad.",
     "support_monitors": "Se aplica cuando NeoDesk está instalado en el dispositivo. Windows aplica todos los límites, y Linux también en escritorios X11; en Wayland solo el brillo. macOS aplica la resolución y el horario de energía, pero no puede apagar pantallas ni ajustar su brillo. El brillo solo funciona en pantallas que lo permiten, sobre todo las integradas. Durante el horario, las pantallas se apagan tras un minuto sin uso. La pantalla principal siempre queda encendida.",
-    "support_disks": "El cifrado de disco se comprueba en Windows (BitLocker), Linux (LUKS) y macOS (FileVault): el dispositivo informa si está activado, pero NeoDesk no lo activa. Ningún sistema cumple todavía las demás reglas de discos.",
+    "support_disks": "Se aplica cuando NeoDesk está instalado en el dispositivo. Discos de solo lectura: unidades USB, tarjetas SD y otros discos extraíbles en Windows y Linux; los discos internos siguen admitiendo escritura. Particiones ocultas: letras de unidad en el Explorador de archivos en Windows a partir del siguiente inicio de sesión, puntos de montaje en los gestores de archivos en Linux; los programas aún pueden abrirlas. El cifrado y el estado de los discos se comprueban en Windows, Linux y macOS, y el dispositivo los informa; en Linux el estado de los discos necesita smartmontools. macOS aún no aplica los discos de solo lectura ni las particiones ocultas.",
     "support_https": "NeoDesk Desktop cumple estas reglas solo desde un servidor al que llega por HTTPS. NeoDesk Companion y NeoDesk Headless también las cumplen por HTTP.",
-    "device_report": "Último informe de este dispositivo: {state}."
+    "device_report": "Último informe de este dispositivo: {state}.",
+    "support_quotas": "Se aplica a cada usuario con sesión iniciada cuando NeoDesk está instalado en el dispositivo. CPU y memoria: Windows y Linux. Ancho de banda: Linux, desde 1 Mbit/s; la conexión de NeoDesk con el servidor no se limita. Espacio en disco: Windows, y Linux cuando el sistema de archivos tiene cuotas de usuario; un usuario que ya ocupa la mayor parte se queda sin límite. Programas permitidos: Windows, Linux y macOS cierran un programa que no está en la lista segundos después de que se inicie (en Linux, uno iniciado desde el escritorio); los programas del sistema y los que ya estaban abiertos siguen funcionando. Se rechaza un límite que dejaría a las personas sin acceso."
   },
   "sdk_studio": {
     "title": "Panel",
