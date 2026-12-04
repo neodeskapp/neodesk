@@ -68,6 +68,10 @@ type clientHeartbeatRequest struct {
 	Telemetry         json.RawMessage `json:"telemetry"`
 	TelemetryEnvelope json.RawMessage `json:"telemetry_envelope"`
 	NeoDeskEnvelope   json.RawMessage `json:"neodesk_envelope"`
+	// UptimeSeconds is how long the computer has been running; it counts
+	// only inside the signed envelope (device_started.go). Nil when the
+	// app doesn't say.
+	UptimeSeconds *int64 `json:"uptime_seconds"`
 	// DevicePassword is what the device reports about the password the
 	// console set (device_passwords.go); counts only when verified
 	DevicePassword *devicePasswordReport `json:"device_password"`
@@ -1153,6 +1157,9 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.rememberVerifiedIdentity(deviceID, body)
+		if body.UptimeSeconds != nil {
+			s.noteDeviceStarted(deviceID, *body.UptimeSeconds, time.Now())
+		}
 		s.processConnectionModeAck(deviceID, body)
 		s.processDevicePasswordReport(deviceID, body.DevicePassword)
 	} else {

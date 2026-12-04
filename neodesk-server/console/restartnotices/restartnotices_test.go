@@ -404,3 +404,65 @@ func TestBuildMail(t *testing.T) {
 		t.Errorf("a button without the console's address: %q %q", m.Button, m.Link)
 	}
 }
+
+// A computer that restarts within the signal server's offline timeout is
+// never offline for it; its app's report that it started after the
+// restart was sent makes it back. A start before the watch began, or one
+// that only a later watcher waits past, tells nobody else (#769).
+func TestBackAfterAStartWithoutGoingOffline(t *testing.T) {
+	ctx := context.Background()
+	w := newWorld(nil)
+	restarted := w.now
+	w.watch(t, 7, "123456789", true)
+	// A start from before the restart: the computer is still up
+	w.Started(ctx, "123456789", restarted.Add(-time.Hour))
+	if len(w.notices(t, 7)) != 0 {
+		t.Fatal("a start before the restart counted")
+	}
+	w.after(20 * time.Second)
+	w.watch(t, 8, "123456789", false)
+	w.after(5 * time.Second)
+	w.Started(ctx, "123456789", restarted.Add(10*time.Second))
+
+	list := w.notices(t, 7)
+	if len(list) != 1 || !list[0].RestartedAt.Equal(restarted) || !list[0].BackAt.Equal(w.now) {
+		t.Fatalf("bell entries %+v, want one for the restart", list)
+	}
+	if len(w.mail.sent) != 1 || w.mail.sent[0].user != 7 {
+		t.Fatalf("mails %+v, want one to account 7", w.mail.sent)
+	}
+	// Account 8 sent its restart after that start: it keeps waiting
+	if len(w.notices(t, 8)) != 0 {
+		t.Fatal("a watcher that began after the start was told")
+	}
+	w.after(30 * time.Second)
+	w.Started(ctx, "123456789", w.now.Add(-5*time.Second))
+	if got := w.notices(t, 8); len(got) != 1 {
+		t.Fatalf("account 8 after the next start: %+v", got)
+	}
+	// Both watches ended
+	w.Started(ctx, "123456789", w.now)
+	if len(w.notices(t, 7)) != 1 || len(w.notices(t, 8)) != 1 {
+		t.Error("told twice")
+	}
+}
+
+// Run takes the bus event peer_started with its time.
+func TestRunTakesStarts(t *testing.T) {
+	w := newWorld(nil)
+	w.watch(t, 7, "123456789", false)
+	bus := events.NewBus()
+	ctx, stop := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { w.Run(ctx, bus); close(done) }()
+	defer func() { stop(); <-done }()
+	at := w.now.Add(15 * time.Second).Format("2006-01-02T15:04:05.000Z07:00")
+	deadline := time.Now().Add(5 * time.Second)
+	for len(w.notices(t, 7)) == 0 && time.Now().Before(deadline) {
+		bus.Publish(events.Event{Type: events.EventPeerStarted, Data: map[string]string{"id": "123456789", "started_at": at}})
+		time.Sleep(20 * time.Millisecond)
+	}
+	if len(w.notices(t, 7)) != 1 {
+		t.Fatal("peer_started did not count")
+	}
+}

@@ -125,6 +125,9 @@ type Server struct {
 	// (auditJoinUnproved)
 	joinUnproved unprovedAudit
 	eventBus     *eventsModule.Bus
+	// deviceStarts are the computer starts the heartbeats announced
+	// (device_started.go)
+	deviceStarts deviceStarts
 	metrics      *metrics.Collector
 	banned       bannedCount  // the banned count of the metrics (metricsState)
 	metricsSrv   *http.Server // the METRICS_LISTEN listener, nil without one

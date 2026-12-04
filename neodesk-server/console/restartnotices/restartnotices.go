@@ -9,10 +9,13 @@
 //
 // A device is back when the signal server saw it go offline after the
 // watch began and then register again (the bus events peer_offline and
-// peer_online). Being online alone means nothing: the device is online
-// while it shuts down, and stays listed for the registration timeout
-// after its last heartbeat. A device that restarts faster than that
-// timeout was never offline for the server, and its watch ends unanswered.
+// peer_online), or when its app said in a signed heartbeat that the
+// computer started after the watch began (peer_started). Being online
+// alone means nothing: the device is online while it shuts down, and
+// stays listed for the registration timeout after its last heartbeat. A
+// device that restarts faster than that timeout is never offline for the
+// server; only its app's start tells (#769). An app that doesn't report
+// its start leaves such a watch unanswered.
 //
 // When the device is back, each account that watched it gets an entry in
 // the console's bell (Notices), and a mail when it asked for one, in its
@@ -285,6 +288,10 @@ func (s *Service) Run(ctx context.Context, bus *events.Bus) {
 				s.Offline(ctx, ev.Data["id"])
 			case events.EventPeerOnline:
 				s.Online(ctx, ev.Data["id"])
+			case events.EventPeerStarted:
+				if at, err := time.Parse(time.RFC3339Nano, ev.Data["started_at"]); err == nil {
+					s.Started(ctx, ev.Data["id"], at)
+				}
 			}
 		}
 	}
@@ -314,6 +321,50 @@ func (s *Service) Offline(ctx context.Context, deviceID string) {
 	}
 }
 
+// Started tells the accounts that watch a device that it is back when
+// the computer started after they began to watch, gone offline or not:
+// a computer that restarts within the signal server's offline timeout is
+// never offline for it. Watchers that began after that start keep
+// waiting.
+func (s *Service) Started(ctx context.Context, deviceID string, startedAt time.Time) {
+	if deviceID == "" {
+		return
+	}
+	s.mu.Lock()
+	w, ok, err := s.loadWatch(ctx, deviceID)
+	var back []watcher
+	if err == nil && ok {
+		w.live(s.now())
+		var waiting []watcher
+		for _, x := range w.Watchers {
+			if x.At.Before(startedAt) {
+				back = append(back, x)
+			} else {
+				waiting = append(waiting, x)
+			}
+		}
+		if len(back) > 0 {
+			// Taken in one step: of several instances only one answers
+			_, ok, err = s.kv.Take(ctx, watchPrefix+deviceID)
+			if err == nil && ok && len(waiting) > 0 {
+				w.Watchers = waiting
+				if saveErr := s.saveWatch(ctx, deviceID, w); saveErr != nil {
+					s.warn("Restart notice: keeping the later watches on "+deviceID+" failed:", saveErr)
+				}
+			}
+		}
+	}
+	s.mu.Unlock()
+	if err != nil {
+		s.warn("Restart notice: reading the watch on "+deviceID+" failed:", err)
+		return
+	}
+	if !ok || len(back) == 0 {
+		return
+	}
+	s.tell(ctx, deviceID, back, s.now())
+}
+
 // Online tells the accounts that watch a device that it is back, when it
 // was offline since they began to. The watch ends with it.
 func (s *Service) Online(ctx context.Context, deviceID string) {
@@ -336,7 +387,13 @@ func (s *Service) Online(ctx context.Context, deviceID string) {
 	}
 	now := s.now()
 	w.live(now)
-	if len(w.Watchers) == 0 {
+	s.tell(ctx, deviceID, w.Watchers, now)
+}
+
+// tell gives each watcher the bell's entry that the device is back, and
+// the mail it asked for.
+func (s *Service) tell(ctx context.Context, deviceID string, watchers []watcher, now time.Time) {
+	if len(watchers) == 0 {
 		return
 	}
 	name := ""
@@ -346,7 +403,7 @@ func (s *Service) Online(ctx context.Context, deviceID string) {
 	if name == "" {
 		name = deviceID
 	}
-	for _, x := range w.Watchers {
+	for _, x := range watchers {
 		b := Back{DeviceID: deviceID, Device: name, RestartedAt: x.At, BackAt: now}
 		if err := s.addNotice(ctx, x.User, b); err != nil {
 			s.warn("Restart notice: the bell's entry for "+deviceID+" was not kept:", err)

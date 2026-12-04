@@ -18,16 +18,20 @@ import (
 type EventType string
 
 const (
-	EventPeerOnline        EventType = "peer_online"
-	EventPeerDegraded      EventType = "peer_degraded"
-	EventPeerCritical      EventType = "peer_critical"
-	EventPeerOffline       EventType = "peer_offline"
-	EventPeerBanned        EventType = "peer_banned"
-	EventPeerUnbanned      EventType = "peer_unbanned"
-	EventPeerDeleted       EventType = "peer_deleted"
-	EventPeerRevoked       EventType = "peer_revoked"
-	EventPeerRestored      EventType = "peer_restored"
-	EventPeerIDChanged     EventType = "peer_id_changed"
+	EventPeerOnline    EventType = "peer_online"
+	EventPeerDegraded  EventType = "peer_degraded"
+	EventPeerCritical  EventType = "peer_critical"
+	EventPeerOffline   EventType = "peer_offline"
+	EventPeerBanned    EventType = "peer_banned"
+	EventPeerUnbanned  EventType = "peer_unbanned"
+	EventPeerDeleted   EventType = "peer_deleted"
+	EventPeerRevoked   EventType = "peer_revoked"
+	EventPeerRestored  EventType = "peer_restored"
+	EventPeerIDChanged EventType = "peer_id_changed"
+	// EventPeerStarted: a NeoDesk app said in its signed heartbeat that
+	// its computer started recently (data: id, started_at in RFC 3339 by
+	// the server's clock). Each start is announced once.
+	EventPeerStarted       EventType = "peer_started"
 	EventBlocklistAdd      EventType = "blocklist_add"
 	EventBlocklistRemove   EventType = "blocklist_remove"
 	EventServerStats       EventType = "server_stats"
