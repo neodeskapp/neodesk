@@ -19,6 +19,7 @@
 	import { saveDeviceGroup, type DeviceGroup } from '#lib/api/devices.ts';
 	import { nameTaken } from '#lib/devices/model.ts';
 	import { listUserGroups, type UserGroup } from '#lib/api/users.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can } from '#lib/state/session.svelte.ts';
@@ -196,7 +197,7 @@
 					<span class="label" id="{uid}-cond">{t('customfields.group_conditions')}</span>
 					<p class="hint" id="{uid}-cond-hint">{t('customfields.group_conditions_hint')}</p>
 					{#if locked}
-						<Notice message={t('customfields.group_hidden_conditions', { count: hidden })} />
+						<Notice message={t('customfields.group_hidden_conditions', { count: formatNumber(hidden) })} />
 					{:else if !fields.length}
 						<p class="hint">{t('customfields.group_no_fields')}</p>
 					{/if}

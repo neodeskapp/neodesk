@@ -66,7 +66,7 @@
 
 <section class="section" aria-labelledby="{uid}-title">
 	<div class="section-head"><h2 id="{uid}-title">{t('reports.trends_title')}</h2></div>
-	<p class="section-note">{t('reports.trends_note', { days: DAYS })}</p>
+	<p class="section-note">{t('reports.trends_note', { days: formatNumber(DAYS) })}</p>
 	{#if failed}
 		<States kind="error" message={t('reports.trends_failed')} onretry={() => void load()} />
 	{:else if !data || !sessions || !help || !helpTotals}
@@ -76,7 +76,7 @@
 			<section class="section" aria-labelledby="{uid}-sessions">
 				<h3 id="{uid}-sessions">{t('reports.trends_sessions_title')}</h3>
 				{#if !sessions.total}
-					<States message={t('reports.trends_sessions_empty', { days: DAYS })} />
+					<States message={t('reports.trends_sessions_empty', { days: formatNumber(DAYS) })} />
 				{:else}
 					<Chart
 						kind="columns"
@@ -92,7 +92,7 @@
 			<section class="section" aria-labelledby="{uid}-help">
 				<h3 id="{uid}-help">{t('reports.trends_help_title')}</h3>
 				{#if !helpTotals.opened && !helpTotals.resolved}
-					<States message={t('reports.trends_help_empty', { days: DAYS })} />
+					<States message={t('reports.trends_help_empty', { days: formatNumber(DAYS) })} />
 				{:else}
 					<Chart
 						kind="columns"

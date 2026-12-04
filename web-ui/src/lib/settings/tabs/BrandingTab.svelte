@@ -24,7 +24,7 @@
   holds, and a save would store the defaults over the branding.
 -->
 <script lang="ts">
-	import { formatBytes } from '#lib/i18n/format.ts';
+	import { formatBytes, formatNumber } from '#lib/i18n/format.ts';
 	import { LIMITS } from '#lib/limits.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
@@ -729,7 +729,7 @@
 										{@const shownBody = builtIn(slide.slideKey, 'body')}
 										<li class="slide">
 											<div class="slide-head">
-												<h4>{t('settings.appearance.slide_n', { n: i + 1 })}</h4>
+												<h4>{t('settings.appearance.slide_n', { n: formatNumber(i + 1) })}</h4>
 												<div class="inline-controls">
 													<Button size="sm" id="{p}-up" disabled={i === 0} onclick={() => move(i, -1)}
 														>{t('branding.login_slide_move_up')}</Button

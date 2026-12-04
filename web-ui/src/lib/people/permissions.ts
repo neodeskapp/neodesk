@@ -12,6 +12,7 @@
  * role has.
  */
 
+import { formatNumber } from '#lib/i18n/format.ts';
 import type { Change } from '#lib/ui/settings/draft.svelte.ts';
 import type { PermissionNeed, RoleChange, RoleInfo, RoleOverride, RoleUses } from '#lib/api/roles.ts';
 
@@ -414,7 +415,7 @@ function groupSummary(
 export function roleUsesList(uses: RoleUses, t: T): string[] {
 	const out: string[] = [];
 	const count = (n: number, one: string, many: string) =>
-		n === 1 ? t(`permissions.${one}`) : t(`permissions.${many}`, { count: n });
+		n === 1 ? t(`permissions.${one}`) : t(`permissions.${many}`, { count: formatNumber(n) });
 	if (uses.accounts > 0) out.push(count(uses.accounts, 'uses_accounts_one', 'uses_accounts'));
 	if (uses.api_keys > 0) out.push(count(uses.api_keys, 'uses_keys_one', 'uses_keys'));
 	// ldap, oidc, saml (with SCIM) and passkeys
@@ -447,7 +448,7 @@ export function roleErrorText(err: { code?: string | null; message?: string }, t
 		case 'role_label_taken':
 			return t('permissions.err_label_taken');
 		case 'role_limit':
-			return t('permissions.err_role_limit', { count: 50 });
+			return t('permissions.err_role_limit', { count: formatNumber(50) });
 		case 'permission_not_held': {
 			const perm = message.includes(': ') ? message.slice(message.lastIndexOf(': ') + 2).trim() : '';
 			return perm ? t('permissions.err_not_held', { name: permLabel(perm, t) }) : message;

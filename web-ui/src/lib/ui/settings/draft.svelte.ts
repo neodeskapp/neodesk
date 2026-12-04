@@ -17,6 +17,7 @@
  * count as saved, the others stay as changes, and the message says which.
  */
 
+import { formatNumber } from '#lib/i18n/format.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 import { trackDirty } from '#lib/settings/dirty.ts';
 import { toast } from '../toasts.svelte.ts';
@@ -196,7 +197,10 @@ export function savedMessage(changes: readonly Change[], shown = 3): string {
 	const rest = changes.length - parts.length;
 	const list = parts.join(', ');
 	return rest > 0
-		? tf('settings_ui.saved_list_more', 'Saved: {list} and {count} more.', { list, count: rest })
+		? tf('settings_ui.saved_list_more', 'Saved: {list} and {count} more.', {
+				list,
+				count: formatNumber(rest)
+			})
 		: tf('settings_ui.saved_list', 'Saved: {list}.', { list });
 }
 

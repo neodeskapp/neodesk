@@ -12,6 +12,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import { layoutTiles } from '#lib/remote/client/display-layout.ts';
 	import type { Viewer, ViewerSession } from '#lib/remote/viewer.svelte.ts';
@@ -93,7 +94,10 @@
 					data-display={d.idx}
 					role="application"
 					aria-roledescription={tf('remote_viewer.screen_role', 'remote screen')}
-					aria-label={tf('remote_viewer.display_of', 'Display {n} of {name}', { n: d.idx + 1, name })}
+					aria-label={tf('remote_viewer.display_of', 'Display {n} of {name}', {
+						n: formatNumber(d.idx + 1),
+						name
+					})}
 					aria-describedby={describedby}
 					onpointerdown={() => {
 						onscreenpress();

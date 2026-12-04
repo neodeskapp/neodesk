@@ -32,7 +32,7 @@
 		type CdapDevice,
 		type LinkedPeer
 	} from '#lib/api/cdap.ts';
-	import { formatDuration, formatTime } from '#lib/i18n/format.ts';
+	import { formatDuration, formatNumber, formatTime } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		CommandGate,
@@ -324,7 +324,7 @@
 				{#if firing.length}
 					<section class="section" aria-labelledby="cdap-alerts-title">
 						<h2 id="cdap-alerts-title">{t('cdap.active_alerts')}</h2>
-						<p class="count-line">{t('cdap.alerts_count', { count: firing.length })}</p>
+						<p class="count-line">{t('cdap.alerts_count', { count: formatNumber(firing.length) })}</p>
 						<ul class="list alerts">
 							{#each firing as a, i (a.alert_id || i)}
 								{@const sev = severityOf(a.severity)}
@@ -412,7 +412,9 @@
 						{/if}
 					</div>
 					<p class="section-note">{t('cdap.linked_note')}</p>
-					{#if linked.length}<p class="count-line">{t('cdap.linked_count', { count: linked.length })}</p>{/if}
+					{#if linked.length}<p class="count-line">
+							{t('cdap.linked_count', { count: formatNumber(linked.length) })}
+						</p>{/if}
 					{#if linkedState === 'error'}
 						<p class="state is-error">{t('cdap.linked_failed', { error: linkedError })}</p>
 					{:else if linkedState === 'loading'}

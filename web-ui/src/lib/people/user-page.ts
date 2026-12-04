@@ -7,6 +7,7 @@
 import type { EffectiveScope, UserDetail, UserOrg } from '#lib/api/users.ts';
 import { PERMISSION_GROUPS, groupTitle, permLabel } from './permissions.ts';
 import { providerOf } from './users.ts';
+import { formatNumber } from '#lib/i18n/format.ts';
 import { pluralKey } from '#lib/i18n/i18n.svelte.ts';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
@@ -78,13 +79,13 @@ export function accessLines(
 	if (u.folder_ids.length)
 		out.push(
 			t(pluralKey('users.page_scope_folders_one', 'users.page_scope_folders_many', u.folder_ids.length), {
-				count: u.folder_ids.length
+				count: formatNumber(u.folder_ids.length)
 			})
 		);
 	if (u.peer_grants.length)
 		out.push(
 			t(pluralKey('users.page_scope_direct_one', 'users.page_scope_direct_many', u.peer_grants.length), {
-				count: u.peer_grants.length
+				count: formatNumber(u.peer_grants.length)
 			})
 		);
 	if (!u.user_groups.length && !u.folder_ids.length && !u.peer_grants.length)

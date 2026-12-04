@@ -92,7 +92,7 @@
 			text += ` ${t('security_audit.events_range_partial', { total: formatNumber(all) })}`;
 		const days = lastDays(CHART_DAYS);
 		if (!coversDays(oldest, days)) {
-			range = `${text} ${t('security_audit.events_chart_needs', { days: CHART_DAYS })}`;
+			range = `${text} ${t('security_audit.events_chart_needs', { days: formatNumber(CHART_DAYS) })}`;
 			chart = null;
 			return;
 		}

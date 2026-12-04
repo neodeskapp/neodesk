@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
@@ -101,14 +102,17 @@
 
 	function sub(row: Row): string | undefined {
 		if (total === 1) return undefined;
-		return tf('devices.tag_on_count', 'On {count} of {total}', { count: row.have, total });
+		return tf('devices.tag_on_count', 'On {count} of {total}', {
+			count: formatNumber(row.have),
+			total: formatNumber(total)
+		});
 	}
 </script>
 
 <Dialog
 	title={total === 1
 		? t('devices.manage_device_tags')
-		: tf('devices.bulk_tags_title', 'Tags of {count} devices', { count: total })}
+		: tf('devices.bulk_tags_title', 'Tags of {count} devices', { count: formatNumber(total) })}
 	onclose={() => settle(null)}
 >
 	<form id={formId} onsubmit={submit} novalidate>

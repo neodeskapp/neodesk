@@ -23,6 +23,7 @@
 		type PasskeyList
 	} from '#lib/api/passkeys.ts';
 	import { renewRecoveryCodes } from '#lib/api/settings.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import CodeBlock from '#lib/ui/CodeBlock.svelte';
@@ -215,7 +216,7 @@
 			</ul>
 			{#if supported && list.available}
 				<p class="passkey-recovery">
-					<span>{t('account.passkey_recovery_left', { count: list.recovery_codes_left })}</span>
+					<span>{t('account.passkey_recovery_left', { count: formatNumber(list.recovery_codes_left) })}</span>
 					<Button size="sm" variant="ghost" {busy} onclick={() => void newCodes()}
 						>{t('account.passkey_new_recovery_codes')}</Button
 					>

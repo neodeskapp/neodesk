@@ -5,6 +5,7 @@
  * leave too.
  */
 
+import { formatNumber } from '#lib/i18n/format.ts';
 import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 import { consoleSessions } from '#lib/remote/console-sessions.svelte.ts';
 import { clearSession } from '#lib/state/session.svelte.ts';
@@ -17,7 +18,7 @@ export async function signOut(): Promise<void> {
 	const label = t('user_menu.sign_out');
 	const open = consoleSessions.count;
 	const message = open
-		? `${t('auth.logout_confirm')} ${tf('remote.sign_out_ends_sessions', 'Your open remote sessions end too ({count}).', { count: open })}`
+		? `${t('auth.logout_confirm')} ${tf('remote.sign_out_ends_sessions', 'Your open remote sessions end too ({count}).', { count: formatNumber(open) })}`
 		: t('auth.logout_confirm');
 	const ok = await confirm({ title: label, message, confirmLabel: label });
 	if (!ok) return;

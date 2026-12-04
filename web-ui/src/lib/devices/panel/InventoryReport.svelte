@@ -4,7 +4,7 @@
   with a search. The same data the inventory page lists.
 -->
 <script lang="ts">
-	import { formatBytes, formatDuration, formatPercent } from '#lib/i18n/format.ts';
+	import { formatBytes, formatDuration, formatNumber, formatPercent } from '#lib/i18n/format.ts';
 	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import Facts, { type Fact } from '#lib/ui/Facts.svelte';
 	import Meter from '#lib/ui/Meter.svelte';
@@ -44,7 +44,10 @@
 	const apps = $derived(filterApps(report.apps, query));
 	const countText = $derived(
 		query.trim()
-			? t('inventory.programs_shown', { shown: apps.length, count: report.apps.length })
+			? t('inventory.programs_shown', {
+					shown: formatNumber(apps.length),
+					count: formatNumber(report.apps.length)
+				})
 			: tn('inventory.programs_one', 'inventory.programs_many', report.apps.length)
 	);
 

@@ -15,6 +15,7 @@ import {
 	type SignedInDevice,
 	type SignedInDevices
 } from '#lib/api/sessions.ts';
+import { formatNumber } from '#lib/i18n/format.ts';
 import { t } from '#lib/i18n/i18n.svelte.ts';
 import { confirm } from '#lib/ui/dialogs.svelte.ts';
 import { deviceLabel } from './sessions.ts';
@@ -102,7 +103,7 @@ export class SessionsList {
 			},
 			async () => {
 				const ended = user ? await endAllUserSessions(user.id) : await endOtherSessions();
-				return t('sessions.signed_out_count', { count: ended });
+				return t('sessions.signed_out_count', { count: formatNumber(ended) });
 			}
 		);
 	}

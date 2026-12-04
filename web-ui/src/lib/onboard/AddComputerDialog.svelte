@@ -28,7 +28,7 @@
 		type OnboardStatus
 	} from '#lib/api/onboard.ts';
 	import { approveNewKey } from '#lib/devices/actions.svelte.ts';
-	import { formatDateTime } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
@@ -124,7 +124,7 @@
 					? t('onboard.invite.uses_once')
 					: n === UNLIMITED_USES
 						? t('onboard.invite.uses_unlimited')
-						: t('onboard.invite.uses_n', { count: n })
+						: t('onboard.invite.uses_n', { count: formatNumber(n) })
 		}))
 	);
 
@@ -216,7 +216,7 @@
 		const date = formatDateTime(made.invite.expires_at);
 		if (made.invite.max_uses === 1) return t('onboard.invite.result_once', { date });
 		if (made.invite.max_uses >= UNLIMITED_USES) return t('onboard.invite.result_unlimited', { date });
-		return t('onboard.invite.result_many', { count: made.invite.max_uses, date });
+		return t('onboard.invite.result_many', { count: formatNumber(made.invite.max_uses), date });
 	});
 	const resultNote = $derived.by(() => {
 		if (!made?.invite.name) return t('onboard.invite.result_note');
@@ -229,7 +229,10 @@
 	});
 	const usesLine = (inv: Invite) =>
 		inv.max_uses > 1 && inv.max_uses < UNLIMITED_USES
-			? t('onboard.invite.uses_left', { left: inv.uses_left, count: inv.max_uses })
+			? t('onboard.invite.uses_left', {
+					left: formatNumber(inv.uses_left),
+					count: formatNumber(inv.max_uses)
+				})
 			: '';
 </script>
 

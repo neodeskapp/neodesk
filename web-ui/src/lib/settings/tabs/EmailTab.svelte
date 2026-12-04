@@ -15,6 +15,7 @@
 	import { ApiError } from '#lib/api/client.ts';
 	import { errorText, getSmtp, saveSmtp, testSmtp, type SmtpConfig } from '#lib/api/settings-system.ts';
 	import { getSettingSources, type SettingSources } from '#lib/api/settings.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { onRefresh } from '#lib/shell/page.svelte.ts';
@@ -413,7 +414,7 @@
 							items={v.alert_email}
 							inputmode="email"
 							onchange={(list) => set('alert_email', list)}
-							itemLabel={(n) => tf('settings.email.alert_n', 'Alert email {n}', { n })}
+							itemLabel={(n) => tf('settings.email.alert_n', 'Alert email {n}', { n: formatNumber(n) })}
 							check={emailProblem}
 							addLabel={tf('settings.email.alert_add', 'Add an address')}
 						/>

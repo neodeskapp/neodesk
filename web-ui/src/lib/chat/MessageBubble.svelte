@@ -12,7 +12,7 @@
   shows them. Everything from a message is text, never markup.
 -->
 <script lang="ts">
-	import { formatBytes } from '#lib/i18n/format.ts';
+	import { formatBytes, formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { shownName } from '#lib/people/erased.ts';
 	import Avatar from '#lib/ui/Avatar.svelte';
@@ -196,7 +196,11 @@
 						class={['chat-reaction', on && 'is-mine']}
 						aria-pressed={on}
 						title={reactors(who)}
-						aria-label={t('chat.reaction_label', { emoji, count: who.length, names: reactors(who) })}
+						aria-label={t('chat.reaction_label', {
+							emoji,
+							count: formatNumber(who.length),
+							names: reactors(who)
+						})}
 						onclick={() => onreact(msg, emoji, !on)}><ChatEmoji {emoji} /> {who.length}</button
 					>
 				{/each}

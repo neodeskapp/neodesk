@@ -23,6 +23,7 @@
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { listDevices } from '#lib/api/devices.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { mayMakeTokens } from '#lib/people/apiTokens.ts';
@@ -135,7 +136,9 @@
 	/** "8 of 23" when the list leaves some out */
 	function groupCount(kind: ResultKind, shown: number): string {
 		const total = typed ? found.totals[kind] : shown;
-		return total > shown ? t('search.group_count_of', { shown, total }) : String(shown);
+		return total > shown
+			? t('search.group_count_of', { shown: formatNumber(shown), total: formatNumber(total) })
+			: formatNumber(shown);
 	}
 
 	const status = $derived(

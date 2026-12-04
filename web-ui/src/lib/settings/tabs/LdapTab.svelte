@@ -19,6 +19,7 @@
 <script lang="ts">
 	import { ApiError } from '#lib/api/client.ts';
 	import { getLdap, saveLdap, testLdap } from '#lib/api/settings.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -614,8 +615,9 @@
 							{roles}
 							problems={mapRowProblems}
 							onchange={(rows) => set('group_role_map', rows)}
-							groupLabel={(n) => tf('settings.signin.map_group_n', 'Group {n}', { n })}
-							roleLabel={(n) => tf('settings.signin.map_role_n', 'Role for group {n}', { n })}
+							groupLabel={(n) => tf('settings.signin.map_group_n', 'Group {n}', { n: formatNumber(n) })}
+							roleLabel={(n) =>
+								tf('settings.signin.map_role_n', 'Role for group {n}', { n: formatNumber(n) })}
 							addLabel={tf('settings.signin.map_add', 'Add a group')}
 						/>
 					{/snippet}

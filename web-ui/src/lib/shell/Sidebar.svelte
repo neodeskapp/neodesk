@@ -17,6 +17,7 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { session } from '#lib/state/session.svelte.ts';
@@ -270,11 +271,13 @@
 			<!-- The number for the eye, a sentence for screen readers (as in BottomNav) -->
 			{#if p.page.countId && live.registrations}<span class="nav-count"
 					><span class="sr-only"
-						>{tf('nav.registrations_waiting', '{count} waiting', { count: live.registrations })}</span
+						>{tf('nav.registrations_waiting', '{count} waiting', {
+							count: formatNumber(live.registrations)
+						})}</span
 					><span aria-hidden="true">{live.registrations}</span></span
 				>{/if}
 			{#if p.page.page === 'chat' && chat.total}<span class="nav-count"
-					><span class="sr-only">{t('chat.unread_count', { count: chat.total })}</span><span
+					><span class="sr-only">{t('chat.unread_count', { count: formatNumber(chat.total) })}</span><span
 						aria-hidden="true">{chat.total > 99 ? '99+' : chat.total}</span
 					></span
 				>{/if}
@@ -343,7 +346,9 @@
 								aria-controls={`${uid}-m-${s.id}`}
 								onclick={() => toggleMore(s.id, more)}
 							>
-								<span class="nav-label">{more ? t('nav.fewer') : t('nav.more', { count: s.moreCount })}</span>
+								<span class="nav-label"
+									>{more ? t('nav.fewer') : t('nav.more', { count: formatNumber(s.moreCount) })}</span
+								>
 								<Icon name={more ? 'expand_less' : 'expand_more'} class="nav-chevron" />
 							</button>
 							<ul class="nav-list nav-more-list" id={`${uid}-m-${s.id}`} hidden={!more}>

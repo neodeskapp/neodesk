@@ -40,7 +40,7 @@
 		type UserGroupRow
 	} from '#lib/api/users.ts';
 	import { EMAIL_NEEDS_MAIL, emailRefusal, type EmailRefusal } from '#lib/account/email-refusal.ts';
-	import { formatDateTime } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatNumber } from '#lib/i18n/format.ts';
 	import PasswordField from '#lib/people/PasswordField.svelte';
 	import {
 		deviceIdsOk,
@@ -561,7 +561,7 @@
 					id="{uid}-direct"
 					items={form.values.direct}
 					onchange={(list) => (form.values.direct = list)}
-					itemLabel={(n) => tf('users.direct_device_n', 'Device {n}', { n })}
+					itemLabel={(n) => tf('users.direct_device_n', 'Device {n}', { n: formatNumber(n) })}
 					check={idProblem}
 					addLabel={tf('users.add_direct_device', 'Add a device')}
 				/>

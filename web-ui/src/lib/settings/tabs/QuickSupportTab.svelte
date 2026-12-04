@@ -17,6 +17,7 @@
 		saveFeedbackForm,
 		saveCompanionOffer
 	} from '#lib/api/feedback.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can } from '#lib/state/session.svelte.ts';
@@ -231,7 +232,7 @@
 					changed={draft.isChanged('questions')}
 					error={problem
 						? tf('quick_support_feedback.question_problem', 'Question {n}: {problem}', {
-								n: problem.index + 1,
+								n: formatNumber(problem.index + 1),
 								problem: problemText(problem.problem)
 							})
 						: ''}

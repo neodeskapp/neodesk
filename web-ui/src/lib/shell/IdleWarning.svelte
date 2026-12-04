@@ -74,7 +74,7 @@
 			now = Date.now();
 			const s = guard.deadline === null ? 0 : Math.ceil((guard.deadline - now) / 1000);
 			if (s > 0 && s % 10 === 0)
-				announce(tf('auth.session_seconds_left', '{seconds} seconds left', { seconds: s }));
+				announce(tf('auth.session_seconds_left', '{seconds} seconds left', { seconds: formatNumber(s) }));
 		}, 1000);
 		return () => {
 			clearInterval(timer);

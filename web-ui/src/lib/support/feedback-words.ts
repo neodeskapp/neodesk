@@ -4,6 +4,7 @@
  * shows it.
  */
 
+import { formatNumber } from '#lib/i18n/format.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 import {
 	MAX_LABEL,
@@ -71,7 +72,8 @@ export function questionLine(q: FeedbackQuestion): string {
 /** An answer as text: the stars as "4 of 5", yes or no, the text as given */
 export function answerText(kind: string, value: unknown): string {
 	if (value === null || value === undefined || value === '') return '';
-	if (kind === 'rating') return tf('quick_support_feedback.stars_of', '{n} of 5', { n: Number(value) });
+	if (kind === 'rating')
+		return tf('quick_support_feedback.stars_of', '{n} of 5', { n: formatNumber(Number(value)) });
 	if (kind === 'yesno')
 		return value === true ? tf('quick_support_feedback.yes', 'Yes') : tf('quick_support_feedback.no', 'No');
 	return String(value);

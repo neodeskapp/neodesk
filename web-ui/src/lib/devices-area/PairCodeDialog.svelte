@@ -16,6 +16,7 @@
 	import { untrack } from 'svelte';
 	import { createCode } from '#lib/api/pairing.ts';
 	import { endsAt, remaining } from '#lib/clients/pairing.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -99,7 +100,7 @@
 				? t('pairing.expired_hint')
 				: left.kind === 'under_minute'
 					? t('pairing.valid_under_minute')
-					: t('pairing.valid_minutes', { count: left.count })
+					: t('pairing.valid_minutes', { count: formatNumber(left.count) })
 	);
 
 	function close() {

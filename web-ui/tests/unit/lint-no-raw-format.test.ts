@@ -40,7 +40,15 @@ ts.run('no-raw-format', rule, {
 			code: `d.toISOString().slice(0, 10); new Intl.DateTimeFormat('en');`,
 			filename: 'src/lib/remote/recording/watermark.ts'
 		},
-		{ code: `d.toLocaleTimeString();`, filename: 'src/lib/remote/client/mock-desktops.ts' }
+		{ code: `d.toLocaleTimeString();`, filename: 'src/lib/remote/client/mock-desktops.ts' },
+		// Amounts given to texts: formatted, text, or not an amount
+		{
+			code: `t('x.count', { count: formatNumber(list.length), n: formatNumber(i + 1) }); tn('a', 'b', list.length, { total: formatNumber(all.length) });`,
+			filename: lib
+		},
+		{ code: `t('x.port', { port: 5000, year: d.getFullYear(), id: row.id });`, filename: lib },
+		{ code: `t('x.days', { days: dayWords }); tf('x.y', '{count}', { count: label });`, filename: lib },
+		{ code: `formatTime(at, { seconds: true }); other('x', { count: list.length });`, filename: lib }
 	],
 	invalid: [
 		{ code: `const t = when.toLocaleString();`, filename: lib, errors: [{ messageId: 'locale' }] },
@@ -85,7 +93,23 @@ ts.run('no-raw-format', rule, {
 			filename: lib,
 			errors: [{ messageId: 'utcDay' }]
 		},
-		{ code: `const day = d.toISOString().split('T')[0];`, filename: lib, errors: [{ messageId: 'utcDay' }] }
+		{ code: `const day = d.toISOString().split('T')[0];`, filename: lib, errors: [{ messageId: 'utcDay' }] },
+		{ code: `t('x.count', { count: list.length });`, filename: lib, errors: [{ messageId: 'rawAmount' }] },
+		{
+			code: `tf('x.n', 'Display {n}', { n: idx + 1 });`,
+			filename: lib,
+			errors: [{ messageId: 'rawAmount' }]
+		},
+		{
+			code: `t('x.days', { days: 30 }); t('x.left', { left: Math.max(0, s), total: r.deleted?.length ?? 0 });`,
+			filename: lib,
+			errors: [{ messageId: 'rawAmount' }, { messageId: 'rawAmount' }, { messageId: 'rawAmount' }]
+		},
+		{
+			code: `tn('one', 'other', n, { total: all.length, step: Number(s) });`,
+			filename: lib,
+			errors: [{ messageId: 'rawAmount' }, { messageId: 'rawAmount' }]
+		}
 	]
 });
 
@@ -103,6 +127,15 @@ svelte.run('no-raw-format in Svelte files', rule, {
 			filename: route,
 			errors: [{ messageId: 'intl' }]
 		},
-		{ code: `<span title={at.toLocaleString()}>x</span>`, filename: route, errors: [{ messageId: 'locale' }] }
+		{
+			code: `<span title={at.toLocaleString()}>x</span>`,
+			filename: route,
+			errors: [{ messageId: 'locale' }]
+		},
+		{
+			code: `<p>{t('chat.member_count', { count: people.length })}</p>`,
+			filename: route,
+			errors: [{ messageId: 'rawAmount' }]
+		}
 	]
 });

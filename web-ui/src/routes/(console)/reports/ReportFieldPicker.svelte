@@ -7,6 +7,7 @@
 -->
 <script lang="ts">
 	import type { ReportField } from '#lib/api/reports.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { fieldOptions } from '#lib/people/reports.ts';
 	import Field from '#lib/ui/Field.svelte';
@@ -51,8 +52,8 @@
 		/>
 		<p class="hint" id="{uid}-columns-hint" aria-live="polite">
 			{full
-				? t('customfields.report_columns_full', { count: max })
-				: t('customfields.report_columns_hint', { count: max })}
+				? t('customfields.report_columns_full', { count: formatNumber(max) })
+				: t('customfields.report_columns_hint', { count: formatNumber(max) })}
 		</p>
 	</div>
 	<Field

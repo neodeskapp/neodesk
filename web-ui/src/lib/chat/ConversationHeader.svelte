@@ -12,6 +12,7 @@
 -->
 <script lang="ts">
 	import { link } from '#lib/nav.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { roleLabel } from '#lib/people/users.ts';
 	import * as act from '#lib/devices/actions.svelte.ts';
@@ -92,7 +93,7 @@
 			closing = false;
 			note = '';
 			toast.success(
-				r.resolved ? t('chat.closed_resolved', { count: r.resolved }) : t('chat.closed_toast'),
+				r.resolved ? t('chat.closed_resolved', { count: formatNumber(r.resolved) }) : t('chat.closed_toast'),
 				device?.name
 			);
 		} catch (err) {

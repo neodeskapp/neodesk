@@ -8,6 +8,7 @@
 -->
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -36,7 +37,7 @@
 			? ''
 			: selected.length === 1
 				? (selected[0] ?? '')
-				: t('devices.tags_selected', { count: selected.length })
+				: t('devices.tags_selected', { count: formatNumber(selected.length) })
 	);
 
 	function close(focusButton = false) {

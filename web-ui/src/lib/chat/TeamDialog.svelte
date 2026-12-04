@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
@@ -161,7 +162,7 @@
 						{#each userGroups as g (g.guid)}
 							<Checkbox
 								label={g.name}
-								hint={t('chat.member_count', { count: g.members.length })}
+								hint={t('chat.member_count', { count: formatNumber(g.members.length) })}
 								checked={groups.includes(g.guid)}
 								onchange={(e) =>
 									(groups = toggle(groups, g.guid, (e.currentTarget as HTMLInputElement).checked))}
@@ -171,7 +172,7 @@
 				{/if}
 			</fieldset>
 		</div>
-		<p class="td-total">{t('chat.team_total', { count: total })}</p>
+		<p class="td-total">{t('chat.team_total', { count: formatNumber(total) })}</p>
 	{/if}
 	{#snippet footer()}
 		{#if id}

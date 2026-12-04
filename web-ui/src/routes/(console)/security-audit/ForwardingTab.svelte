@@ -31,7 +31,7 @@
 		type Retention,
 		type SyslogTarget
 	} from '#lib/api/forwarding.ts';
-	import { formatDateTime } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		STATE_TONE,
@@ -111,7 +111,7 @@
 		retention
 			? retention.days === 0
 				? t('auditforward.retention_read_forever')
-				: t('auditforward.retention_read_days', { days: retention.days })
+				: t('auditforward.retention_read_days', { days: formatNumber(retention.days) })
 			: ''
 	);
 
@@ -371,7 +371,7 @@
 					<Notice
 						tone="ok"
 						message={report.checked
-							? t('auditforward.chain_whole', { count: report.checked })
+							? t('auditforward.chain_whole', { count: formatNumber(report.checked) })
 							: t('auditforward.chain_empty')}
 					/>
 					{#if report.head.hash}

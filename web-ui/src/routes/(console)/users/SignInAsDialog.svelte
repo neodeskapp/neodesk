@@ -18,6 +18,7 @@
 	} from '#lib/api/impersonation.ts';
 	import { confirmWithPasskey, PasskeyCancelled, passkeysSupported } from '#lib/api/passkeys.ts';
 	import type { ConsoleUser } from '#lib/api/users.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
@@ -113,7 +114,9 @@
 		<Notice tone="warning" message={check.error} />
 	{:else if check}
 		<form id={form.id} onsubmit={form.onsubmit} novalidate>
-			<p>{t('impersonation.dialog_intro', { username: user.username, minutes: check.minutes })}</p>
+			<p>
+				{t('impersonation.dialog_intro', { username: user.username, minutes: formatNumber(check.minutes) })}
+			</p>
 			<p class="note">
 				{check.notice_mail
 					? t('impersonation.dialog_mail', { username: user.username })

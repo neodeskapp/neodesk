@@ -6,6 +6,7 @@
   them all. Nothing is drawn without a value.
 -->
 <script lang="ts">
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import type { ShownValue } from './model.ts';
 
@@ -44,7 +45,7 @@
 		{/each}
 		{#if more > 0}
 			<div class="fv fv-more">
-				{tf('customfields.more_fields', '{count} more on the device page', { count: more })}
+				{tf('customfields.more_fields', '{count} more on the device page', { count: formatNumber(more) })}
 			</div>
 		{/if}
 	</dl>

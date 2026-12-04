@@ -12,6 +12,7 @@
   puts every field back as it was loaded.
 -->
 <script lang="ts">
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '../Button.svelte';
 	import type { SettingsDraft } from './draft.svelte.ts';
@@ -34,7 +35,7 @@
 	const count = $derived(
 		changes.length === 1
 			? tf('settings_ui.one_change', '1 unsaved change')
-			: tf('settings_ui.n_changes', '{count} unsaved changes', { count: changes.length })
+			: tf('settings_ui.n_changes', '{count} unsaved changes', { count: formatNumber(changes.length) })
 	);
 
 	/* The bar's height, for base.css: a control that gets focus scrolls
@@ -93,7 +94,9 @@
 					<Button variant="link" size="sm" aria-expanded={open} onclick={() => (open = !open)}
 						>{open
 							? tf('settings_ui.show_fewer', 'Show fewer')
-							: tf('settings_ui.show_all_changes', 'Show all {count}', { count: changes.length })}</Button
+							: tf('settings_ui.show_all_changes', 'Show all {count}', {
+									count: formatNumber(changes.length)
+								})}</Button
 					>
 				{/if}
 			{/if}

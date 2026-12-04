@@ -14,7 +14,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { createApiToken, tokenPermissions } from '#lib/api/apiTokens.ts';
-	import { dayKey } from '#lib/i18n/format.ts';
+	import { dayKey, formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		EXPIRY_DAYS,
@@ -103,7 +103,10 @@
 	});
 
 	const expiryOptions = $derived([
-		...EXPIRY_DAYS.map((d) => ({ value: String(d), label: t('api_tokens.expires_days', { count: d }) })),
+		...EXPIRY_DAYS.map((d) => ({
+			value: String(d),
+			label: t('api_tokens.expires_days', { count: formatNumber(d) })
+		})),
 		{ value: 'date', label: t('api_tokens.expires_date') }
 	]);
 	/** The reader's today: the earliest day a token may end on */

@@ -14,6 +14,7 @@
   of the display worked on, P opens it in a window of its own.
 -->
 <script lang="ts">
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import { arrangedTiles, DISPLAY_LAYOUTS } from '#lib/remote/client/display-layout.ts';
 	import { BACKGROUND_MODES } from '#lib/remote/client/display-streams.ts';
@@ -65,7 +66,7 @@
 
 	function displayLabel(idx: number): string {
 		const d = s.displays[idx];
-		const n = tf('remote_viewer.display_n', 'Display {n}', { n: idx + 1 });
+		const n = tf('remote_viewer.display_n', 'Display {n}', { n: formatNumber(idx + 1) });
 		if (!d) return n;
 		const parts = [n];
 		if (d.name && d.name !== n) parts.push(d.name);
@@ -138,7 +139,7 @@
 				</div>{/if}
 			{#if together}<div role="group" aria-labelledby="{uid}-picked">
 					<div class="menu-label" id="{uid}-picked">
-						{tf('remote_viewer.display_n', 'Display {n}', { n: picked + 1 })}
+						{tf('remote_viewer.display_n', 'Display {n}', { n: formatNumber(picked + 1) })}
 					</div>
 					{#if tiles || pickedOut}
 						<MenuChoice

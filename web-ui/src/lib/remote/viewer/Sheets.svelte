@@ -7,7 +7,13 @@
 -->
 <script lang="ts">
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
-	import { formatBitRate, formatDuration, formatFrameRate, formatMilliseconds } from '#lib/i18n/format.ts';
+	import {
+		formatBitRate,
+		formatDuration,
+		formatFrameRate,
+		formatMilliseconds,
+		formatNumber
+	} from '#lib/i18n/format.ts';
 	import { tabStatus } from '#lib/remote/states.ts';
 	import type { Viewer } from '#lib/remote/viewer.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -159,7 +165,7 @@
 						<dd class="tabular">{formatFrameRate(stats.renderer.fps)}</dd>
 					{/if}
 					{#each traffic as t (t.idx)}
-						<dt>{tf('remote_viewer.display_n', 'Display {n}', { n: t.idx + 1 })}</dt>
+						<dt>{tf('remote_viewer.display_n', 'Display {n}', { n: formatNumber(t.idx + 1) })}</dt>
 						<dd class="tabular" data-display={t.idx}>{displayFacts(t)}</dd>
 					{/each}
 					{#if traffic.length}

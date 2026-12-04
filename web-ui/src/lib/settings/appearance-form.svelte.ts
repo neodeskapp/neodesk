@@ -24,7 +24,7 @@
  * too (`refusedAt`).
  */
 
-import { formatPercent } from '#lib/i18n/format.ts';
+import { formatNumber, formatPercent } from '#lib/i18n/format.ts';
 import {
 	getBranding,
 	saveBranding,
@@ -170,7 +170,9 @@ export function appearanceSpecs(): Record<string, FieldSpec> {
 			label: t('branding.logo_svg_code'),
 			format: (v) =>
 				v
-					? tf('settings.appearance.n_characters', '{count} characters', { count: String(v).length })
+					? tf('settings.appearance.n_characters', '{count} characters', {
+							count: formatNumber(String(v).length)
+						})
 					: inWords(v)
 		},
 		logoUrl: { label: t('branding.logo_image_url') },
@@ -197,7 +199,9 @@ export function appearanceSpecs(): Record<string, FieldSpec> {
 			label: t('branding.custom_css_title'),
 			format: (v) =>
 				v
-					? tf('settings.appearance.n_characters', '{count} characters', { count: String(v).length })
+					? tf('settings.appearance.n_characters', '{count} characters', {
+							count: formatNumber(String(v).length)
+						})
 					: inWords(v)
 		}
 	};

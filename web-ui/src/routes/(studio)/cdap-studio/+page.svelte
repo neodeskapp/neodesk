@@ -487,7 +487,7 @@
 		const preview = jsonPreview(snapshot());
 		log(t('sdk_studio.log_json_heading'));
 		for (const line of preview.lines) log(line, 'data');
-		if (preview.more) log(t('sdk_studio.log_json_more', { count: preview.more }));
+		if (preview.more) log(t('sdk_studio.log_json_more', { count: formatNumber(preview.more) }));
 	}
 
 	/* ── Open flow sheet ── */

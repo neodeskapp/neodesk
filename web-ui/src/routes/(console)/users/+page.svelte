@@ -60,7 +60,7 @@
 	import type { AccessSubject } from '#lib/api/access.ts';
 	import { listOrgs, type Organization } from '#lib/api/orgs.ts';
 	import type { BulkKind } from '#lib/api/users.ts';
-	import { dayKey, formatDate, formatDateTime } from '#lib/i18n/format.ts';
+	import { dayKey, formatDate, formatDateTime, formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import SessionsSheet from '#lib/people/SessionsSheet.svelte';
@@ -386,9 +386,9 @@
 	const showMethods = $derived(!!view.method || users.some((u) => providerOf(u) !== 'local'));
 	const inactiveOptions = $derived([
 		{ value: '' as const, label: t('users.filter_last_any') },
-		{ value: '30' as const, label: t('users.inactive_days', { days: 30 }) },
-		{ value: '60' as const, label: t('users.inactive_days', { days: 60 }) },
-		{ value: '90' as const, label: t('users.inactive_days', { days: 90 }) },
+		{ value: '30' as const, label: t('users.inactive_days', { days: formatNumber(30) }) },
+		{ value: '60' as const, label: t('users.inactive_days', { days: formatNumber(60) }) },
+		{ value: '90' as const, label: t('users.inactive_days', { days: formatNumber(90) }) },
 		{ value: 'never' as const, label: t('users.inactive_never') }
 	]);
 

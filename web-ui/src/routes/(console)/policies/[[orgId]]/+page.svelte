@@ -51,6 +51,7 @@
 		type ResolvedPolicies
 	} from '#lib/api/policies.ts';
 	import { listRelays } from '#lib/api/scaling.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { isAdminRole } from '#lib/rules/access.ts';
@@ -710,10 +711,10 @@
 			onchange={(list) => draft.set(field, listValue(list))}
 			itemLabel={(n) =>
 				kind.entry === 'relay'
-					? tf('policies.relay_n', 'Relay server {n}', { n })
+					? tf('policies.relay_n', 'Relay server {n}', { n: formatNumber(n) })
 					: kind.entry === 'range'
-						? tf('policies.range_n', 'IP range {n}', { n })
-						: tf('policies.operator_n', 'Account {n}', { n })}
+						? tf('policies.range_n', 'IP range {n}', { n: formatNumber(n) })
+						: tf('policies.operator_n', 'Account {n}', { n: formatNumber(n) })}
 			check={(entry) =>
 				entryOk(field, entry)
 					? ''

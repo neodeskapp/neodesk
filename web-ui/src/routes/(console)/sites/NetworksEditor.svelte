@@ -7,6 +7,7 @@
 <script lang="ts">
 	import { ApiError } from '#lib/api/client.ts';
 	import { saveNetworks, type Site } from '#lib/api/sites.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		guessKind,
@@ -122,7 +123,9 @@
 					{@const invalid = rowError?.index === i}
 					<li class="net-row">
 						<span class="net-cidr">
-							<label class="sr-only" for="{uid}-cidr-{i}">{t('sites.network_label', { n: i + 1 })}</label>
+							<label class="sr-only" for="{uid}-cidr-{i}"
+								>{t('sites.network_label', { n: formatNumber(i + 1) })}</label
+							>
 							<Input
 								id="{uid}-cidr-{i}"
 								bind:value={row.cidr}
@@ -136,14 +139,16 @@
 							/>
 						</span>
 						<span class="net-kind">
-							<label class="sr-only" for="{uid}-kind-{i}">{t('sites.kind_label', { n: i + 1 })}</label>
+							<label class="sr-only" for="{uid}-kind-{i}"
+								>{t('sites.kind_label', { n: formatNumber(i + 1) })}</label
+							>
 							<Select id="{uid}-kind-{i}" options={kindOptions} bind:value={row.kind} />
 						</span>
 						<Button
 							size="sm"
 							variant="danger-quiet"
 							aria-label={t('sites.remove_network', {
-								cidr: row.cidr || t('sites.network_label', { n: i + 1 })
+								cidr: row.cidr || t('sites.network_label', { n: formatNumber(i + 1) })
 							})}
 							onclick={() => remove(i)}>{t('actions.remove')}</Button
 						>

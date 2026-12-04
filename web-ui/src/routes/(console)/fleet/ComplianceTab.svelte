@@ -122,7 +122,7 @@
 			return;
 		}
 		scanning = true;
-		scanStatus = { text: t('fleet.scanning', { count: devices.length }), tone: 'neutral' };
+		scanStatus = { text: t('fleet.scanning', { count: formatNumber(devices.length) }), tone: 'neutral' };
 		let failed = 0;
 		for (const id of devices) {
 			try {
@@ -133,8 +133,14 @@
 		}
 		scanning = false;
 		scanStatus = failed
-			? { text: t('fleet.scan_all_partial', { failed, count: devices.length }), tone: 'error' }
-			: { text: t('fleet.scan_all_done', { count: devices.length }), tone: 'ok' };
+			? {
+					text: t('fleet.scan_all_partial', {
+						failed: formatNumber(failed),
+						count: formatNumber(devices.length)
+					}),
+					tone: 'error'
+				}
+			: { text: t('fleet.scan_all_done', { count: formatNumber(devices.length) }), tone: 'ok' };
 		void load();
 	}
 

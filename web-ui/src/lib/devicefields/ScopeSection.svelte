@@ -18,6 +18,7 @@
 		type FieldDef,
 		type FieldList
 	} from '#lib/api/deviceFields.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
@@ -205,12 +206,12 @@
 		<p class="limit-line" class:is-full={full}>
 			{full
 				? tf('customfields.limit_full', '{count} of {max} fields: remove one to add another.', {
-						count: fields.length,
-						max: list.limits.fields
+						count: formatNumber(fields.length),
+						max: formatNumber(list.limits.fields)
 					})
 				: tf('customfields.limit', '{count} of at most {max} fields.', {
-						count: fields.length,
-						max: list.limits.fields
+						count: formatNumber(fields.length),
+						max: formatNumber(list.limits.fields)
 					})}
 		</p>
 	</div>

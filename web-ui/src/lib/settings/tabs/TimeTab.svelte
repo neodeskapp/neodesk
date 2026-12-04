@@ -465,7 +465,7 @@
 							describedby={f.describedby}
 							items={v.ntp_servers}
 							onchange={(list) => draft.set('ntp_servers', list)}
-							itemLabel={(n) => tf('settings.time.server_n', 'Time server {n}', { n })}
+							itemLabel={(n) => tf('settings.time.server_n', 'Time server {n}', { n: formatNumber(n) })}
 							check={ntpServerProblem}
 							addLabel={tf('settings.time.server_add', 'Add a time server')}
 						/>
