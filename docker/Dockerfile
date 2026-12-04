@@ -21,7 +21,10 @@
 #   21123 - Relay node control (NODE_CONTROL_PORT, 0 turns it off)
 
 # ============= Web app build (only the build machine needs Node.js) =============
-FROM node:22.23.2-alpine3.24 AS web-ui-builder
+# The Node.js of .node-version at the repository's root, which CI tests
+# the console with; the repo checks fail when the two differ
+ARG NODE_VERSION=22.23.5
+FROM node:${NODE_VERSION}-alpine3.24 AS web-ui-builder
 
 WORKDIR /web-ui
 
