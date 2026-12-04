@@ -50,6 +50,8 @@
        "entity_id": "<base>/api/auth/saml/metadata",
        "metadata_url": "<base>/api/auth/saml/metadata"
       },
+      "console_from": "request",
+      "console_url": "<base>",
       "default_role": "viewer",
       "display_name": "Example",
       "enabled": false,
@@ -65,7 +67,9 @@
        "entity_id": "https://idp.example.com/metadata",
        "sso_url": "https://idp.example.com/sso"
       },
-      "metadata_url": ""
+      "metadata_url": "",
+      "public_from": "",
+      "public_url": ""
      },
      "success": true
     }

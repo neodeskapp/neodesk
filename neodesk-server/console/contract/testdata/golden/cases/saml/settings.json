@@ -121,13 +121,17 @@
        "entity_id": "<base>/api/auth/saml/metadata",
        "metadata_url": "<base>/api/auth/saml/metadata"
       },
+      "console_from": "request",
+      "console_url": "<base>",
       "default_role": "viewer",
       "display_name": "",
       "enabled": false,
       "group_role_map": "",
       "https": false,
       "idp": null,
-      "metadata_url": ""
+      "metadata_url": "",
+      "public_from": "",
+      "public_url": ""
      },
      "success": true
     }
