@@ -1077,8 +1077,18 @@ func (pg *PostgresDB) GetPeersByIDs(ids []string) (map[string]*Peer, error) {
 }
 
 // GetPeerByUUID returns the device with the uuid that is not deleted, or
-// nil if there is none.
+// nil if there is none or more than one. The uuid is the computer's: NeoDesk
+// Desktop and the Companion on one computer are two devices with the same
+// one (neodeskapp/neodesk#616), and it names neither.
 func (pg *PostgresDB) GetPeerByUUID(uuid string) (*Peer, error) {
+	var count int
+	if err := pg.pool.QueryRow(pg.ctx,
+		`SELECT COUNT(*) FROM peers WHERE uuid = $1 AND (soft_deleted IS NULL OR soft_deleted = false)`, uuid).Scan(&count); err != nil {
+		return nil, fmt.Errorf("db: GetPeerByUUID(%q): %w", uuid, err)
+	}
+	if count != 1 {
+		return nil, nil
+	}
 	row := pg.pool.QueryRow(pg.ctx,
 		`SELECT `+peerColumns+` FROM peers WHERE uuid = $1 AND (soft_deleted IS NULL OR soft_deleted = false)`, uuid)
 	p, err := scanPeer(row)

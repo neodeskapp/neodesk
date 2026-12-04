@@ -2913,3 +2913,39 @@ func TestPunchHoleToAPausedComputerSaysPaused(t *testing.T) {
 		}
 	}
 }
+
+// TestResolveRegistrationPeerIDAfterTheCompanionMoved: the Companion moved
+// its device off the ID it shared with NeoDesk Desktop on one computer
+// (neodeskapp/neodesk#616). Desktop registers that ID with its own key and
+// the computer's uuid: it takes the ID as a device of its own instead of
+// being steered to the Companion's device. The Companion itself, with its
+// key, still goes to its new ID, and a panel rename still keeps another
+// key out of the old ID.
+func TestResolveRegistrationPeerIDAfterTheCompanionMoved(t *testing.T) {
+	srv, database := newTestSignalServer(t, config.EnrollmentModeOpen)
+	uuid := []byte("4C4C4544-0036-3010-8052-B4C04F395A32")
+	companionPK := bytes.Repeat([]byte{0x61}, 32)
+	desktopPK := bytes.Repeat([]byte{0x16}, 32)
+	if err := database.UpsertPeer(&db.Peer{ID: "616100", UUID: hex.EncodeToString(uuid), PK: companionPK, Status: "ONLINE"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := database.ChangePeerID("616100", "616200", "client"); err != nil {
+		t.Fatal(err)
+	}
+	if effective, ok := srv.resolveRegistrationPeerID("616100", "127.0.0.1", uuid, desktopPK); !ok || effective != "616100" {
+		t.Errorf("Desktop with its own key = (%q, %v), want (616100, true)", effective, ok)
+	}
+	if effective, ok := srv.resolveRegistrationPeerID("616100", "127.0.0.1", uuid, companionPK); !ok || effective != "616200" {
+		t.Errorf("the Companion with its key = (%q, %v), want (616200, true)", effective, ok)
+	}
+
+	if err := database.UpsertPeer(&db.Peer{ID: "616300", UUID: hex.EncodeToString(uuid), PK: companionPK, Status: "ONLINE"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := database.ChangePeerID("616300", "616400", "panel"); err != nil {
+		t.Fatal(err)
+	}
+	if effective, ok := srv.resolveRegistrationPeerID("616300", "127.0.0.1", uuid, desktopPK); ok && effective == "616300" {
+		t.Errorf("another key took an ID the panel renamed: (%q, %v)", effective, ok)
+	}
+}

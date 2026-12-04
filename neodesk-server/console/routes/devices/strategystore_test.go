@@ -86,3 +86,53 @@ func TestAssignmentKeys(t *testing.T) {
 		}
 	})
 }
+
+// TestAssignmentKeysOfTwoAppsOnOneComputer: NeoDesk Desktop and the
+// Companion on one computer are two devices with the computer's uuid
+// (neodeskapp/neodesk#616). Neither takes the uuid as the key of its
+// assignments, so a strategy assigned to one never reaches the other, and
+// the uuid alone names neither of them.
+func TestAssignmentKeysOfTwoAppsOnOneComputer(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		for _, q := range []string{
+			`CREATE TABLE peers (id TEXT PRIMARY KEY, uuid TEXT DEFAULT '', guid TEXT DEFAULT '')`,
+			`INSERT INTO peers (id, uuid, guid) VALUES ('D1', 'AAAAAAAA-BBBB-4CCC-8DDD-111111111111', '')`,
+			`INSERT INTO peers (id, uuid, guid) VALUES ('D2', 'AAAAAAAA-BBBB-4CCC-8DDD-111111111111', '')`,
+			// A device that took its uuid as its key before the other app came
+			`INSERT INTO peers (id, uuid, guid) VALUES ('E1', 'AAAAAAAA-BBBB-4CCC-8DDD-222222222222', 'aaaaaaaa-bbbb-4ccc-8ddd-222222222222')`,
+			`INSERT INTO peers (id, uuid, guid) VALUES ('E2', 'AAAAAAAA-BBBB-4CCC-8DDD-222222222222', '')`,
+		} {
+			if _, err := db.Exec(ctx, q); err != nil {
+				t.Fatalf("%s: %v", q, err)
+			}
+		}
+		key := func(ref string) string {
+			got, err := resolvePeerAssignmentKey(ctx, db, ref, true)
+			if err != nil {
+				return "error: " + err.Error()
+			}
+			return got
+		}
+		d1, d2 := key("D1"), key("D2")
+		if !uuidV4.MatchString(d1) || !uuidV4.MatchString(d2) || d1 == d2 {
+			t.Errorf("two devices of one computer: keys %s and %s, want two random ones", d1, d2)
+		}
+		if key("D1") != d1 || key("D2") != d2 {
+			t.Errorf("the keys changed: %s %s", key("D1"), key("D2"))
+		}
+		if got := key("AAAAAAAA-BBBB-4CCC-8DDD-111111111111"); got != "error: peer not found" {
+			t.Errorf("the shared uuid names a device: %s", got)
+		}
+		e2 := key("E2")
+		if e2 == "aaaaaaaa-bbbb-4ccc-8ddd-222222222222" || !uuidV4.MatchString(e2) {
+			t.Errorf("the second app took the first one's key: %s", e2)
+		}
+		if got := key("aaaaaaaa-bbbb-4ccc-8ddd-222222222222"); got != "aaaaaaaa-bbbb-4ccc-8ddd-222222222222" {
+			t.Errorf("the first device's key names %s", got)
+		}
+		if id, err := peerIDOfReference(ctx, db, "aaaaaaaa-bbbb-4ccc-8ddd-222222222222"); err != nil || id != "E1" {
+			t.Errorf("the first device's key: %q, %v; want E1", id, err)
+		}
+	})
+}
