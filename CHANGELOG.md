@@ -14,8 +14,8 @@
 
 ### Changed
 - The signal server and the browser viewer seal each direction under its
-  own key (key exchange version 1) with peers that offer it; older peers
-  keep version 0.
+  own key (key exchange version 1) with peers that offer it (NeoDesk
+  Desktop 1.6.0-rc.4, Companion 0.0.18); older peers keep version 0.
 - The installers look a --binary file up in the releases' signed
   SHA256SUMS before they run it.
 - The Docker installer finds the newest release without GitHub's API.
