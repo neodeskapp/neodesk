@@ -1,6 +1,7 @@
 package signal
 
 import (
+	"bytes"
 	"net"
 	"strings"
 	"testing"
@@ -13,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
+	"google.golang.org/protobuf/encoding/protowire"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -381,5 +383,45 @@ func TestAnAnswerWithoutIdComesOnlyFromThePendingTarget(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// The caller secret is a field of the generated RelayResponse since the Go
+// code was regenerated (#804). Before, signal wrote it by hand as an
+// unknown field 1001 after the message's known fields. The bytes on the
+// wire are the same both ways, and bytes written the old way read back.
+func TestTheCallerSecretFieldHasTheBytesTheUnknownFieldHad(t *testing.T) {
+	rr := &pb.RelayResponse{Uuid: "8f1c2b8e-6f43-4b8e-9d2b-3d6f2a1c0b7e", RelayServer: "relay.example.com:21117", Version: "1.6.0"}
+	plain, err := proto.MarshalOptions{Deterministic: true}.Marshal(rr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := protowire.AppendTag(append([]byte(nil), plain...), 1001, protowire.BytesType)
+	old = protowire.AppendString(old, "the-secret")
+
+	setCallerSecret(rr, "the-secret")
+	now, err := proto.MarshalOptions{Deterministic: true}.Marshal(rr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(now, old) {
+		t.Fatalf("the secret is written as\n%x\nnot as before\n%x", now, old)
+	}
+	var back pb.RelayResponse
+	if err := proto.Unmarshal(old, &back); err != nil {
+		t.Fatal(err)
+	}
+	if got := callerSecretOf(&back); got != "the-secret" || len(back.ProtoReflect().GetUnknown()) != 0 {
+		t.Fatalf("read back %q with unknown bytes %x", got, back.ProtoReflect().GetUnknown())
+	}
+	// A field 1001 of another wire type stays unknown, and clearing drops it
+	odd := protowire.AppendVarint(protowire.AppendTag(append([]byte(nil), plain...), 1001, protowire.VarintType), 7)
+	var strange pb.RelayResponse
+	if err := proto.Unmarshal(odd, &strange); err != nil {
+		t.Fatal(err)
+	}
+	clearCallerSecret(&strange)
+	if len(strange.ProtoReflect().GetUnknown()) != 0 || callerSecretOf(&strange) != "" {
+		t.Fatalf("a varint field 1001 survived the clearing: %x", strange.ProtoReflect().GetUnknown())
 	}
 }

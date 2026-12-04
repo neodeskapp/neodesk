@@ -227,7 +227,10 @@ func TestNodeRendezvousDecoding(t *testing.T) {
 
 // TestSchemaIsNodes checks that the server's generated descriptors are the
 // schema protobufjs read from web-nodejs/protos/rendezvous.proto: the same
-// types, field numbers, names, types and repetition.
+// types, field numbers, names, types and repetition. NeoDesk's own fields,
+// numbered from 1000 up (RelayResponse.nd_caller_secret), came after the
+// Node console and are left out; the bridge passes the server's answers
+// on as they are and decodes only what the browser sends.
 func TestSchemaIsNodes(t *testing.T) {
 	rec := loadCodec(t)
 	kinds := map[protoreflect.Kind]string{
@@ -250,6 +253,9 @@ func TestSchemaIsNodes(t *testing.T) {
 		var list []string
 		for i := 0; i < fields.Len(); i++ {
 			fd := fields.Get(i)
+			if fd.Number() >= 1000 {
+				continue
+			}
 			typ := kinds[fd.Kind()]
 			if fd.Kind() == protoreflect.MessageKind {
 				typ = "." + string(fd.Message().FullName())
