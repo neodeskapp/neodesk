@@ -1994,7 +1994,24 @@
     "saml_console_from_setting": "Disse adresser kommer fra indstillingen “{setting}” under OpenID Connect ovenfor. Når den ændres, ændres de også, og identitetsudbyderen skal have de nye.",
     "saml_console_from_env": "Disse adresser kommer fra {variable} i serverens konfiguration.",
     "saml_console_from_request": "Disse adresser kommer fra den adresse, siden er åbnet på. Sæt PANEL_PUBLIC_URL i serverens konfiguration, så de forbliver de samme.",
-    "saml_console_differs": "Indstillingen “{setting}” ({address}) er forskellig fra {variable} ({public}), og SAML bruger indstillingen. Hvis den er forældet, så ret den og giv identitetsudbyderen de nye adresser."
+    "saml_console_differs": "Indstillingen “{setting}” ({address}) er forskellig fra {variable} ({public}), og SAML bruger indstillingen. Hvis den er forældet, så ret den og giv identitetsudbyderen de nye adresser.",
+    "key_exchange": {
+      "title": "Ældste nøgleudveksling",
+      "note": "Den ældste måde at sætte en sessions kryptering op på, som apps stadig må bruge. Fra version 1 har hver retning i en session sin egen nøgle.",
+      "min_label": "Ældste tilladte version",
+      "min_help": "Apps, der kun kender ældre versioner, kan ikke forbinde til denne server, og browseren og NeoDesk-apps afviser sessioner med dem.",
+      "v0_title": "Version 0, alle apps",
+      "version_title": "Version {version}",
+      "v0_desc": "Også apps fra før version 1, fx NeoDesk Desktop 1.6.0-rc.3 og RustDesk før 1.5.0.",
+      "v1_desc": "Én nøgle for hver retning i en session. Aktuelle NeoDesk-apps og RustDesk 1.5.0 og nyere har den.",
+      "old_count": "Enheder, der sidst forbandt med en version ældre end {version}: {count}.",
+      "col_device": "Enhed",
+      "col_app": "Appversion",
+      "col_version": "Nøgleudveksling",
+      "col_seen": "Sidst set",
+      "unseen_count": "Enheder, som serveren endnu ikke har set forbinde med en version: {count}. Ældre apps, der kun melder sig og aldrig starter en session gennem denne server, bliver her, så tjek deres appversion, før du hæver minimummet.",
+      "effect": "Gælder for den næste forbindelse. Åbne sessioner bliver."
+    }
   },
   "audit": {
     "action_login": "Logget ind",
@@ -2563,7 +2580,8 @@
     "field_devices": "Enheder",
     "field_pictures_deleted": "Slettede billeder",
     "action_usb_storage_plugged_in": "USB-drev tilsluttet",
-    "action_disc_drive_used": "Diskdrev brugt"
+    "action_disc_drive_used": "Diskdrev brugt",
+    "action_key_exchange_minimum_changed": "Ældste nøgleudveksling ændret"
   },
   "generator": {
     "errors": {
@@ -9416,6 +9434,11 @@
       "what": "Sessionen til {name} sluttede, fordi optagelsen stoppede.",
       "why": "Hver session til {name} optages, og serveren holdt op med at tage imod optagelsen.",
       "todo": "Bed en administrator om at tjekke lageret til optagelser under Indstillinger, Optagelser, og forbind så igen."
+    },
+    "device_kx_too_old": {
+      "what": "NeoDesk på {name} er for gammel til denne server.",
+      "why": "Denne server tillader kun den nyere kryptering til sessioner, og versionen på computeren kender kun den gamle.",
+      "todo": "Opdater NeoDesk på {name}, og forbind så igen."
     }
   },
   "email_change": {
@@ -11695,6 +11718,7 @@
     "jwt_decode_failed": "Kunne ikke afkode JWT: {error}",
     "unsupported_shell": "Shell understøttes ikke. Tilladt: {shells}",
     "input_too_large": "Input for stort (maks. {size})",
-    "time_format": "{member} skal være et tidspunkt i RFC 3339 med tidszone, f.eks. {example}"
+    "time_format": "{member} skal være et tidspunkt i RFC 3339 med tidszone, f.eks. {example}",
+    "min_version_whole_number": "min_version skal være et helt tal fra 0 til {max}"
   }
 }

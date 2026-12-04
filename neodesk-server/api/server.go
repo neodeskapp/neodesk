@@ -34,6 +34,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto/peervault"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	eventsModule "github.com/neodeskapp/neodesk/neodesk-server/events"
+	"github.com/neodeskapp/neodesk/neodesk-server/kxseen"
 	"github.com/neodeskapp/neodesk/neodesk-server/meshcentral"
 	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
@@ -242,6 +243,9 @@ type Server struct {
 	// keyCheck counts the devices that connect without the server's key
 	// (server_key_check.go); nil for none
 	keyCheck *serverkey.Check
+	// kxBook keeps the key exchange version each device last ran or
+	// reported (kx_minimum.go); nil keeps none
+	kxBook *kxseen.Book
 }
 
 // SetPanelStore attaches the panel data source for RustDesk group/folder sync.
@@ -754,6 +758,8 @@ func (s *Server) routes() *http.ServeMux {
 	// Whether punch-hole and relay requests must carry the server's key
 	mux.HandleFunc("GET /api/server-key-check", s.requirePermission(auth.PermServerConfig, s.handleGetServerKeyCheck))
 	mux.HandleFunc("PUT /api/server-key-check", s.broadcasts(eventsModule.SettingsConfig, s.requirePermission(auth.PermServerConfig, s.handleSetServerKeyCheck)))
+	mux.HandleFunc("GET /api/key-exchange", s.requirePermission(auth.PermServerConfig, s.handleGetKeyExchange))
+	mux.HandleFunc("PUT /api/key-exchange", s.broadcasts(eventsModule.SettingsConfig, s.requirePermission(auth.PermServerConfig, s.handleSetKeyExchange)))
 
 	// Enrollment — device self-registration (public, no auth, rate-limited via M-07)
 	mux.HandleFunc("POST /api/devices/register", s.rateLimitPublic(s.enrollmentLimiter, s.handleDeviceRegister))
@@ -1183,6 +1189,9 @@ func (s *Server) handleHealthDetail(w http.ResponseWriter, r *http.Request) {
 			"logged_in_only_initiator":   connection.LoggedInOnlyInitiator,
 			"operator_only_outbound":     connection.OperatorOnlyOutbound,
 			"relay_servers":              s.cfg.RelayServers,
+			// The console's viewer refuses a device that offers an older
+			// key exchange version (kx_minimum.go)
+			"min_kx_version": s.cfg.MinKxVersion(),
 		}
 	}
 	writeJSON(w, http.StatusOK, payload)

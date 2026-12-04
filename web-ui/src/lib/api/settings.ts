@@ -485,6 +485,38 @@ export function saveServerKeyCheck(enforced: boolean): Promise<ServerKeyCheck> {
 	});
 }
 
+export const KeyExchangeDevice = v.looseObject({
+	id: v.string(),
+	name: v.optional(v.string(), ''),
+	platform: v.optional(v.string(), ''),
+	app_version: v.optional(v.string(), ''),
+	kx_version: v.optional(v.number(), 0),
+	source: v.optional(v.string(), ''),
+	seen_at: Text,
+	last_online_at: v.optional(v.nullable(v.string()))
+});
+export type KeyExchangeDevice = v.InferOutput<typeof KeyExchangeDevice>;
+
+/** Settings, Joining, Oldest key exchange: the minimum and the devices on older versions */
+export const KeyExchange = v.looseObject({
+	min_version: v.optional(v.number(), 0),
+	newest_version: v.optional(v.number(), 1),
+	old_devices: v.optional(v.array(KeyExchangeDevice), []),
+	unseen_devices_count: v.optional(v.number(), 0)
+});
+export type KeyExchange = v.InferOutput<typeof KeyExchange>;
+
+export function getKeyExchange(signal?: AbortSignal): Promise<KeyExchange> {
+	return api(wrapped(KeyExchange), '/api/settings/key-exchange', { signal });
+}
+
+export function saveKeyExchange(minVersion: number): Promise<KeyExchange> {
+	return api(wrapped(KeyExchange), '/api/settings/key-exchange', {
+		method: 'PUT',
+		body: { min_version: minVersion }
+	});
+}
+
 export const ClientSessions = v.looseObject({
 	expiry_days: OptNum,
 	sliding: v.optional(v.nullable(v.boolean())),

@@ -26,6 +26,7 @@ import { RDFileConnection } from './file-connection.ts';
 import { RDFileTransfer } from './filetransfer.ts';
 import { RDInput } from './input.ts';
 import { RDKeyboardEncoder } from './keyboard-encoder.ts';
+import { kxBelowMinimum } from './kx.ts';
 import { debugLog } from './log.ts';
 import { page } from './page.ts';
 import { RDProtocol } from './protocol.ts';
@@ -1388,6 +1389,11 @@ export class RDSession {
 		}
 		this._emit('log', 'Peer identified: ' + this.deviceId);
 		this._emit('log', 'Peer identity verified (Ed25519)');
+		const tooOld = kxBelowMinimum(checked.kxVersion, this._connectionParams?.min_kx_version ?? 0);
+		if (tooOld) {
+			this._handleError(new ReasonError('device_kx_too_old', tooOld));
+			return;
+		}
 
 		this.crypto.generateKeyPair();
 		this.crypto.generateSymmetricKey();

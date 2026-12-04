@@ -54012,6 +54012,10 @@
                 },
                 "same_nat_relay": {
                  "type": "boolean"
+                },
+                "min_kx_version": {
+                 "type": "integer",
+                 "description": "The oldest key exchange version the server accepts (Settings, Joining, Oldest key exchange)"
                 }
                }
               },
@@ -57344,6 +57348,138 @@
     "x-command": "neodesk settings server-key-check-set"
    }
   },
+  "/api/settings/key-exchange": {
+   "get": {
+    "operationId": "settingsKeyExchange",
+    "summary": "Show the oldest key exchange version the server accepts",
+    "description": "The server API keeps the setting. old_devices lists the devices that last ran or reported an older version than the newest, so an admin sees who a higher minimum would shut out.",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/SettingsKeyExchange"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "x-command": "neodesk settings key-exchange"
+   },
+   "put": {
+    "operationId": "settingsKeyExchangeSet",
+    "summary": "Set the oldest key exchange version the server accepts",
+    "description": "Passes the setting on to the server API and answers with it as the server applied it. New connections follow it; open sessions stay. Logs the change in the audit log.",
+    "tags": [
+     "settings"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "min_version": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0 accepts every app; 1 refuses apps that know only the original scheme. At most newest_version"
+         }
+        },
+        "required": [
+         "min_version"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The setting as the server applied it",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/SettingsKeyExchange"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "No min_version in the body, or not a whole number from 0 to newest_version",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "x-command": "neodesk settings key-exchange-set"
+   }
+  },
   "/api/settings/themes/{id}/apply": {
    "post": {
     "operationId": "brandingThemeApply",
@@ -60404,6 +60540,10 @@
                 },
                 "relay_servers": {
                  "type": "string"
+                },
+                "min_kx_version": {
+                 "type": "integer",
+                 "description": "The oldest key exchange version the server accepts (Settings, Joining, Oldest key exchange)"
                 }
                }
               }
@@ -84863,6 +85003,10 @@
              "items": {
               "type": "string"
              }
+            },
+            "min_kx_version": {
+             "type": "integer",
+             "description": "The oldest key exchange version the server accepts (Settings, Joining, Oldest key exchange)"
             }
            }
           }
@@ -98427,6 +98571,282 @@
      },
      "400": {
       "description": "enforced is missing or not true or false (enforced must be true or false)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ServerForbidden"
+     }
+    },
+    "x-permission": "server.config",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/key-exchange": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "get": {
+    "operationId": "serverGetKeyExchange",
+    "summary": "Show the oldest key exchange version the server accepts",
+    "description": "old_devices lists the devices that last ran or reported an older key exchange version than the newest.",
+    "tags": [
+     "server keys"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "description": "The oldest key exchange version the server accepts, and the devices a higher minimum would shut out.",
+         "properties": {
+          "min_version": {
+           "type": "integer",
+           "description": "The oldest key exchange version the signal server, the browser viewer and the NeoDesk apps accept. 0 accepts every app; 1 refuses apps that know only the original scheme with one key for both directions"
+          },
+          "newest_version": {
+           "type": "integer",
+           "description": "The newest key exchange version this server speaks, the highest min_version it takes"
+          },
+          "old_devices": {
+           "type": "array",
+           "description": "The devices whose last key exchange version is below newest_version, the oldest first. A minimum of N shuts out the ones below N",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string",
+              "description": "The name the console shows: the one set in the console, else the computer's"
+             },
+             "platform": {
+              "type": "string"
+             },
+             "app_version": {
+              "type": "string",
+              "description": "The app version the device last reported; empty when it reported none"
+             },
+             "kx_version": {
+              "type": "integer",
+              "description": "The key exchange version the device last ran or reported"
+             },
+             "source": {
+              "type": "string",
+              "enum": [
+               "signal",
+               "app"
+              ],
+              "description": "signal: what the device's own secure channel to the signal server ran; app: what a NeoDesk app reported in its sealed heartbeat"
+             },
+             "seen_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "When the server last saw that version"
+             },
+             "last_online_at": {
+              "type": [
+               "string",
+               "null"
+              ],
+              "format": "date-time"
+             }
+            },
+            "required": [
+             "id",
+             "name",
+             "platform",
+             "app_version",
+             "kx_version",
+             "source",
+             "seen_at",
+             "last_online_at"
+            ]
+           }
+          },
+          "unseen_devices_count": {
+           "type": "integer",
+           "description": "How many devices the server has not seen run or report a key exchange version: apps that register over UDP and send no sealed heartbeat (older NeoDesk apps, stock RustDesk) until they start a session through this server"
+          }
+         },
+         "required": [
+          "min_version",
+          "newest_version",
+          "old_devices",
+          "unseen_devices_count"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ServerForbidden"
+     }
+    },
+    "x-permission": "server.config",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   },
+   "put": {
+    "operationId": "serverPutKeyExchange",
+    "summary": "Set the oldest key exchange version the server accepts",
+    "description": "Stores the setting and applies it at once: the signal server refuses secure channels below it, the console's viewer refuses devices below it, and the NeoDesk apps get it in their sealed heartbeat answer. The change is written in the audit log.",
+    "tags": [
+     "server keys"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "min_version": {
+          "type": "integer",
+          "minimum": 0
+         }
+        },
+        "required": [
+         "min_version"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Saved and applied",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "description": "The oldest key exchange version the server accepts, and the devices a higher minimum would shut out.",
+         "properties": {
+          "min_version": {
+           "type": "integer",
+           "description": "The oldest key exchange version the signal server, the browser viewer and the NeoDesk apps accept. 0 accepts every app; 1 refuses apps that know only the original scheme with one key for both directions"
+          },
+          "newest_version": {
+           "type": "integer",
+           "description": "The newest key exchange version this server speaks, the highest min_version it takes"
+          },
+          "old_devices": {
+           "type": "array",
+           "description": "The devices whose last key exchange version is below newest_version, the oldest first. A minimum of N shuts out the ones below N",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string",
+              "description": "The name the console shows: the one set in the console, else the computer's"
+             },
+             "platform": {
+              "type": "string"
+             },
+             "app_version": {
+              "type": "string",
+              "description": "The app version the device last reported; empty when it reported none"
+             },
+             "kx_version": {
+              "type": "integer",
+              "description": "The key exchange version the device last ran or reported"
+             },
+             "source": {
+              "type": "string",
+              "enum": [
+               "signal",
+               "app"
+              ],
+              "description": "signal: what the device's own secure channel to the signal server ran; app: what a NeoDesk app reported in its sealed heartbeat"
+             },
+             "seen_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "When the server last saw that version"
+             },
+             "last_online_at": {
+              "type": [
+               "string",
+               "null"
+              ],
+              "format": "date-time"
+             }
+            },
+            "required": [
+             "id",
+             "name",
+             "platform",
+             "app_version",
+             "kx_version",
+             "source",
+             "seen_at",
+             "last_online_at"
+            ]
+           }
+          },
+          "unseen_devices_count": {
+           "type": "integer",
+           "description": "How many devices the server has not seen run or report a key exchange version: apps that register over UDP and send no sealed heartbeat (older NeoDesk apps, stock RustDesk) until they start a session through this server"
+          }
+         },
+         "required": [
+          "min_version",
+          "newest_version",
+          "old_devices",
+          "unseen_devices_count"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "min_version is missing or not a whole number from 0 to newest_version",
       "content": {
        "application/json": {
         "schema": {
@@ -116057,6 +116477,87 @@
      "enforced",
      "devices_without_key",
      "counting_since"
+    ]
+   },
+   "SettingsKeyExchange": {
+    "type": "object",
+    "description": "The oldest key exchange version the server accepts, and the devices a higher minimum would shut out.",
+    "properties": {
+     "min_version": {
+      "type": "integer",
+      "description": "The oldest key exchange version the signal server, the browser viewer and the NeoDesk apps accept. 0 accepts every app; 1 refuses apps that know only the original scheme with one key for both directions"
+     },
+     "newest_version": {
+      "type": "integer",
+      "description": "The newest key exchange version this server speaks, the highest min_version it takes"
+     },
+     "old_devices": {
+      "type": "array",
+      "description": "The devices whose last key exchange version is below newest_version, the oldest first. A minimum of N shuts out the ones below N",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string",
+         "description": "The name the console shows: the one set in the console, else the computer's"
+        },
+        "platform": {
+         "type": "string"
+        },
+        "app_version": {
+         "type": "string",
+         "description": "The app version the device last reported; empty when it reported none"
+        },
+        "kx_version": {
+         "type": "integer",
+         "description": "The key exchange version the device last ran or reported"
+        },
+        "source": {
+         "type": "string",
+         "enum": [
+          "signal",
+          "app"
+         ],
+         "description": "signal: what the device's own secure channel to the signal server ran; app: what a NeoDesk app reported in its sealed heartbeat"
+        },
+        "seen_at": {
+         "type": "string",
+         "format": "date-time",
+         "description": "When the server last saw that version"
+        },
+        "last_online_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time"
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "platform",
+        "app_version",
+        "kx_version",
+        "source",
+        "seen_at",
+        "last_online_at"
+       ]
+      }
+     },
+     "unseen_devices_count": {
+      "type": "integer",
+      "description": "How many devices the server has not seen run or report a key exchange version: apps that register over UDP and send no sealed heartbeat (older NeoDesk apps, stock RustDesk) until they start a session through this server"
+     }
+    },
+    "required": [
+     "min_version",
+     "newest_version",
+     "old_devices",
+     "unseen_devices_count"
     ]
    },
    "SettingsSaml": {

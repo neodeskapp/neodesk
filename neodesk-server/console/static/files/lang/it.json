@@ -1988,7 +1988,24 @@
     "saml_console_from_setting": "Questi indirizzi vengono dall’impostazione «{setting}» di OpenID Connect, più sopra. Se cambia, cambiano anche loro, e il provider di identità ha bisogno di quelli nuovi.",
     "saml_console_from_env": "Questi indirizzi vengono da {variable} nella configurazione del server.",
     "saml_console_from_request": "Questi indirizzi vengono dall’indirizzo a cui è aperta questa pagina. Imposta PANEL_PUBLIC_URL nella configurazione del server perché restino uguali.",
-    "saml_console_differs": "L’impostazione «{setting}» ({address}) è diversa da {variable} ({public}), e SAML usa l’impostazione. Se non è aggiornata, correggila e indica i nuovi indirizzi al provider di identità."
+    "saml_console_differs": "L’impostazione «{setting}» ({address}) è diversa da {variable} ({public}), e SAML usa l’impostazione. Se non è aggiornata, correggila e indica i nuovi indirizzi al provider di identità.",
+    "key_exchange": {
+      "title": "Scambio di chiavi più vecchio",
+      "note": "Il modo più vecchio di impostare la crittografia di una sessione che le app possono ancora usare. Dalla versione 1 ogni direzione di una sessione ha la sua chiave.",
+      "min_label": "Versione più vecchia consentita",
+      "min_help": "Le app che conoscono solo versioni più vecchie non possono connettersi a questo server, e il browser e le app NeoDesk rifiutano le sessioni con loro.",
+      "v0_title": "Versione 0, tutte le app",
+      "version_title": "Versione {version}",
+      "v0_desc": "Anche le app precedenti alla versione 1, come NeoDesk Desktop 1.6.0-rc.3 e RustDesk prima della 1.5.0.",
+      "v1_desc": "Una chiave per ogni direzione di una sessione. Ce l'hanno le app NeoDesk attuali e RustDesk 1.5.0 e successivi.",
+      "old_count": "Dispositivi che si sono connessi l'ultima volta con una versione precedente alla {version}: {count}.",
+      "col_device": "Dispositivo",
+      "col_app": "Versione dell'app",
+      "col_version": "Scambio di chiavi",
+      "col_seen": "Visto l'ultima volta",
+      "unseen_count": "Dispositivi che il server non ha ancora visto connettersi con una versione: {count}. Le app più vecchie che si limitano a segnalarsi senza mai avviare una sessione tramite questo server restano qui, quindi controlla la loro versione prima di alzare il minimo.",
+      "effect": "Si applica alla prossima connessione. Le sessioni aperte restano."
+    }
   },
   "audit": {
     "action_login": "Accesso eseguito",
@@ -2557,7 +2574,8 @@
     "field_devices": "Dispositivi",
     "field_pictures_deleted": "Immagini eliminate",
     "action_usb_storage_plugged_in": "Unità USB collegata",
-    "action_disc_drive_used": "Unità disco usata"
+    "action_disc_drive_used": "Unità disco usata",
+    "action_key_exchange_minimum_changed": "Scambio di chiavi più vecchio modificato"
   },
   "generator": {
     "errors": {
@@ -9410,6 +9428,11 @@
       "what": "La sessione verso {name} è terminata perché la sua registrazione si è fermata.",
       "why": "Ogni sessione verso {name} viene registrata e il server ha smesso di accettare la registrazione.",
       "todo": "Chiedi a un amministratore di controllare lo spazio delle registrazioni in Impostazioni, Registrazioni, poi riconnettiti."
+    },
+    "device_kx_too_old": {
+      "what": "NeoDesk su {name} è troppo vecchio per questo server.",
+      "why": "Questo server consente solo la crittografia più recente per le sessioni, e la versione sul computer ha solo quella vecchia.",
+      "todo": "Aggiorna NeoDesk su {name}, poi riconnettiti."
     }
   },
   "email_change": {
@@ -11689,6 +11712,7 @@
     "jwt_decode_failed": "Impossibile decodificare il JWT: {error}",
     "unsupported_shell": "Shell non supportata. Consentite: {shells}",
     "input_too_large": "Input troppo grande (max {size})",
-    "time_format": "{member} deve essere un orario in RFC 3339 con fuso orario, per esempio {example}"
+    "time_format": "{member} deve essere un orario in RFC 3339 con fuso orario, per esempio {example}",
+    "min_version_whole_number": "min_version deve essere un numero intero da 0 a {max}"
   }
 }

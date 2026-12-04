@@ -36,6 +36,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/envvar"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/productversion"
+	"github.com/neodeskapp/neodesk/neodesk-server/kxseen"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
 	"github.com/neodeskapp/neodesk/neodesk-server/meshcentral"
 	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
@@ -561,6 +562,13 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		log.Printf("Server key check: off")
 	}
 
+	switch v, err := api.ApplyMinKxVersion(cfg, database); {
+	case err != nil:
+		log.Printf("WARN: Failed to read the minimum key exchange version: %v (every key exchange version is accepted)", err)
+	case v > 0:
+		log.Printf("Minimum key exchange version: %d. Apps that know only older versions are refused", v)
+	}
+
 	// Initialize security modules
 	cfg.BlocklistFile = blocklistFile(cfg)
 	blocklist, err := openBlocklist(cfg.BlocklistFile, database)
@@ -786,6 +794,10 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		// hbbr check it
 		keyCheck := serverkey.New(kp.PublicKeyBase64(), cfg.ServerKeyCheck)
 		sig.SetServerKeyCheck(keyCheck)
+		// The key exchange version each device last ran or reported, for
+		// the minimum's list in Settings, Joining
+		kxBook := kxseen.New(database)
+		sig.SetKxBook(kxBook)
 		if err := sig.Start(ctx); err != nil {
 			logging.Fatalf("Failed to start signal server: %v", err)
 		}
@@ -857,6 +869,7 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		apiSrv.SetJWTManager(jwtManager)
 		apiSrv.SetKeyPair(kp)
 		apiSrv.SetServerKeyCheck(keyCheck)
+		apiSrv.SetKxBook(kxBook)
 		apiSrv.SetTimeSyncService(timeSyncSvc)
 		apiSrv.SetBillingService(billingSvc)
 		vaultKey := cfg.OrgPeerVaultKey
@@ -1030,6 +1043,9 @@ func reloadEnvConfig(cfg *config.Config, database db.Database) error {
 	_, err := applyEnrollmentMode(cfg, database)
 	if _, keyErr := applyServerKeyCheck(cfg, database, true); keyErr != nil {
 		log.Printf("[reload] WARN: reading the server key check: %v", keyErr)
+	}
+	if _, kxErr := api.ApplyMinKxVersion(cfg, database); kxErr != nil {
+		log.Printf("[reload] WARN: reading the minimum key exchange version: %v", kxErr)
 	}
 	applyPersistedTimeSyncConfig(cfg, database)
 	if zoneErr := applyServerZone(cfg); zoneErr != nil {

@@ -6,6 +6,7 @@ import { tf } from '#lib/i18n/i18n.svelte.ts';
 import { RDConnection } from './connection.ts';
 import { RDConnectionParams } from './connection-params.ts';
 import { RDCrypto, type LoginAnswer } from './crypto.ts';
+import { kxBelowMinimum } from './kx.ts';
 import { RDProtocol } from './protocol.ts';
 import { RDPunchHoleResponse } from './punchhole-response.ts';
 import type { LoginResponse, Message, MessageInit, SignedId } from './generated/protos.ts';
@@ -65,6 +66,8 @@ export class RDFileConnection {
 	_peerSignedPk: Uint8Array | null;
 	_rendezvousTimeoutMs: number;
 	_signalRelayTimeoutMs: number;
+	/** The oldest key exchange version the server accepts (connection-params.ts) */
+	_minKxVersion: number;
 	_pendingPassword?: string | LoginAnswer;
 	/** The caller secret of this relay session, which the login carries */
 	_callerSecret = '';
@@ -98,6 +101,7 @@ export class RDFileConnection {
 		this._peerSignedPk = null;
 
 		const resolvedTimeouts = RDConnectionParams.resolveConnectTimeouts(opts.connection);
+		this._minKxVersion = resolvedTimeouts.connection.min_kx_version;
 		this._rendezvousTimeoutMs =
 			Number(opts.rendezvousTimeoutMs) > 0 ? Number(opts.rendezvousTimeoutMs) : resolvedTimeouts.rendezvousMs;
 		this._signalRelayTimeoutMs =
@@ -589,6 +593,11 @@ export class RDFileConnection {
 		);
 		if ('error' in checked) {
 			this._fail(checked.error);
+			return;
+		}
+		const tooOld = kxBelowMinimum(checked.kxVersion, this._minKxVersion);
+		if (tooOld) {
+			this._fail(tooOld);
 			return;
 		}
 

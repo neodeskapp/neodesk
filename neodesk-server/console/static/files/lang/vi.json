@@ -1994,7 +1994,24 @@
     "saml_console_from_setting": "Các địa chỉ này lấy từ cài đặt “{setting}” trong OpenID Connect ở trên. Khi cài đặt đó thay đổi, các địa chỉ cũng thay đổi và nhà cung cấp danh tính cần các địa chỉ mới.",
     "saml_console_from_env": "Các địa chỉ này lấy từ {variable} trong cấu hình của máy chủ.",
     "saml_console_from_request": "Các địa chỉ này lấy từ địa chỉ đang mở trang này. Hãy đặt PANEL_PUBLIC_URL trong cấu hình của máy chủ để chúng không đổi.",
-    "saml_console_differs": "Cài đặt “{setting}” ({address}) khác với {variable} ({public}), và SAML dùng cài đặt này. Nếu đã cũ, hãy sửa lại và nhập các địa chỉ mới ở nhà cung cấp danh tính."
+    "saml_console_differs": "Cài đặt “{setting}” ({address}) khác với {variable} ({public}), và SAML dùng cài đặt này. Nếu đã cũ, hãy sửa lại và nhập các địa chỉ mới ở nhà cung cấp danh tính.",
+    "key_exchange": {
+      "title": "Trao đổi khóa cũ nhất",
+      "note": "Cách cũ nhất để thiết lập mã hóa phiên mà ứng dụng vẫn được dùng. Từ phiên bản 1, mỗi chiều của phiên có khóa riêng.",
+      "min_label": "Phiên bản cũ nhất được phép",
+      "min_help": "Ứng dụng chỉ biết các phiên bản cũ hơn không thể kết nối với máy chủ này, và trình duyệt cùng các ứng dụng NeoDesk từ chối phiên với chúng.",
+      "v0_title": "Phiên bản 0, mọi ứng dụng",
+      "version_title": "Phiên bản {version}",
+      "v0_desc": "Cả các ứng dụng trước phiên bản 1, như NeoDesk Desktop 1.6.0-rc.3 và RustDesk trước 1.5.0.",
+      "v1_desc": "Mỗi chiều của phiên có một khóa. Các ứng dụng NeoDesk hiện tại và RustDesk 1.5.0 trở lên có tính năng này.",
+      "old_count": "Thiết bị kết nối lần cuối bằng phiên bản cũ hơn {version}: {count}.",
+      "col_device": "Thiết bị",
+      "col_app": "Phiên bản ứng dụng",
+      "col_version": "Trao đổi khóa",
+      "col_seen": "Thấy lần cuối",
+      "unseen_count": "Thiết bị mà máy chủ chưa thấy kết nối bằng phiên bản nào: {count}. Ứng dụng cũ chỉ báo danh và không bao giờ bắt đầu phiên qua máy chủ này sẽ nằm ở đây, nên hãy kiểm tra phiên bản ứng dụng trước khi tăng mức tối thiểu.",
+      "effect": "Áp dụng cho kết nối tiếp theo. Các phiên đang mở vẫn giữ nguyên."
+    }
   },
   "audit": {
     "action_login": "Đã đăng nhập",
@@ -2563,7 +2580,8 @@
     "field_devices": "Thiết bị",
     "field_pictures_deleted": "Ảnh đã xóa",
     "action_usb_storage_plugged_in": "Đã cắm ổ USB",
-    "action_disc_drive_used": "Đã dùng ổ đĩa quang"
+    "action_disc_drive_used": "Đã dùng ổ đĩa quang",
+    "action_key_exchange_minimum_changed": "Đã thay đổi trao đổi khóa cũ nhất"
   },
   "generator": {
     "errors": {
@@ -9416,6 +9434,11 @@
       "what": "Phiên tới {name} đã kết thúc vì việc ghi đã dừng.",
       "why": "Mọi phiên tới {name} đều được ghi, và máy chủ đã ngừng nhận bản ghi.",
       "todo": "Hãy nhờ quản trị viên kiểm tra bộ nhớ bản ghi trong Cài đặt, Bản ghi, rồi kết nối lại."
+    },
+    "device_kx_too_old": {
+      "what": "NeoDesk trên {name} quá cũ đối với máy chủ này.",
+      "why": "Máy chủ này chỉ cho phép mã hóa mới hơn cho phiên, còn phiên bản trên máy tính chỉ có loại cũ.",
+      "todo": "Cập nhật NeoDesk trên {name}, rồi kết nối lại."
     }
   },
   "email_change": {
@@ -11695,6 +11718,7 @@
     "jwt_decode_failed": "Không thể giải mã JWT: {error}",
     "unsupported_shell": "Shell không được hỗ trợ. Được phép: {shells}",
     "input_too_large": "Dữ liệu nhập quá lớn (tối đa {size})",
-    "time_format": "{member} phải là thời gian theo RFC 3339 có múi giờ, ví dụ {example}"
+    "time_format": "{member} phải là thời gian theo RFC 3339 có múi giờ, ví dụ {example}",
+    "min_version_whole_number": "min_version phải là số nguyên từ 0 đến {max}"
   }
 }

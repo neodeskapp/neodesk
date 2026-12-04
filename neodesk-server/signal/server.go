@@ -23,6 +23,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
+	"github.com/neodeskapp/neodesk/neodesk-server/kxseen"
 	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 	"github.com/neodeskapp/neodesk/neodesk-server/policy"
@@ -259,6 +260,9 @@ type Server struct {
 	// keyCheck compares the licence_key of punch-hole requests with the
 	// server's key (server_key.go); nil checks nothing.
 	keyCheck *serverkey.Check
+	// kxBook notes the key exchange version each identified device ran
+	// on its secure channel (kx_minimum.go); nil notes nothing
+	kxBook *kxseen.Book
 }
 
 // New creates a new signal server instance.
@@ -736,6 +740,15 @@ func (s *Server) handleSecureTCPConn(sc *crypto.SecureTCPConn, addrKey string) {
 			continue
 		}
 
+		// A channel below the server's minimum key exchange version gets
+		// the refusal for its request and closes (kx_minimum.go)
+		if s.kxBelowMinimum(sc) {
+			if resp := s.kxRefusal(msg, sc, sc.RemoteAddr()); resp != nil {
+				_ = pc.writeProto(resp)
+			}
+			return
+		}
+
 		keepAlive := s.logAndCheckKeepAlive(msg, addrKey, true)
 
 		if keepAlive && !registered {
@@ -746,6 +759,8 @@ func (s *Server) handleSecureTCPConn(sc *crypto.SecureTCPConn, addrKey string) {
 		}
 
 		resp := s.dispatchFrom(msg, sc.RemoteAddr(), pc)
+		// The device its RegisterPk bound to the channel
+		s.noteKx(pc, pc.peerID)
 		if resp != nil {
 			if err := pc.writeProto(resp); err != nil {
 				log.Printf("[signal] Secure TCP write to %s: %v", addrKey, err)

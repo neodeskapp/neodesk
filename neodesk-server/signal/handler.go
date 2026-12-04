@@ -1397,6 +1397,7 @@ func (s *Server) punchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.UDPAdd
 		return s.punchHoleUnauthorizedResponse()
 	}
 	s.notePunchKey(msg, initiatorID, panel)
+	s.noteKx(from, initiatorID)
 	policy := s.sessionPolicy(msg.GetToken(), raddr, panel, msg.GetConnType())
 	s.limitToQuickSupport(&policy, targetID, msg.GetConnType())
 	if policy.refusal != "" {
@@ -1958,6 +1959,7 @@ func (s *Server) requestRelayTCP(msg *pb.RequestRelay, raddr *net.UDPAddr, initi
 	if !ok {
 		return s.relayUnauthorizedResponse(relayServer)
 	}
+	s.noteKx(from, initiatorID)
 	policy := s.sessionPolicy(msg.GetToken(), raddr, panel, msg.GetConnType())
 	s.limitToQuickSupport(&policy, targetID, msg.GetConnType())
 	if policy.refusal != "" {

@@ -118,6 +118,11 @@ export const FAILURE_TEXTS = {
 		why: 'The version on the computer does not support this connection.',
 		todo: 'Update NeoDesk on {name}, then reconnect.'
 	},
+	device_kx_too_old: {
+		what: 'NeoDesk on {name} is too old for this server.',
+		why: 'This server allows only the newer encryption for sessions, and the version on the computer has only the old one.',
+		todo: 'Update NeoDesk on {name}, then reconnect.'
+	},
 	consent_declined: {
 		what: '{person} declined the connection.',
 		why: 'The person at {name} clicked Decline or closed the window that asked.',

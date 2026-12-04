@@ -318,6 +318,10 @@ func (s *Server) writeHeartbeatResponse(w http.ResponseWriter, deviceID string, 
 	}
 	// The password the console set, while it waits for the device, sealed
 	// once more to the device's key
+	// The oldest key exchange version the server accepts: the app refuses
+	// peers below it in both roles. Only the signed answer carries it, so
+	// nobody in between can lower it (kx_minimum.go)
+	payload["min_kx_version"] = s.cfg.MinKxVersion()
 	if push := s.devicePasswordPush(deviceID); push != nil {
 		payload["device_password"] = push
 	}

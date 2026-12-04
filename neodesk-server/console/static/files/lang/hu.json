@@ -1994,7 +1994,24 @@
     "saml_console_from_setting": "Ezek a címek a fenti OpenID Connect „{setting}” beállításából jönnek. Ha az változik, ezek is változnak, és az identitásszolgáltatónak az újak kellenek.",
     "saml_console_from_env": "Ezek a címek a szerver beállításainak {variable} értékéből jönnek.",
     "saml_console_from_request": "Ezek a címek abból a címből jönnek, amelyen ez az oldal meg van nyitva. Állítsd be a PANEL_PUBLIC_URL értéket a szerver beállításaiban, hogy ne változzanak.",
-    "saml_console_differs": "A(z) „{setting}” beállítás ({address}) eltér a(z) {variable} értékétől ({public}), és a SAML a beállítást használja. Ha elavult, javítsd ki, és add meg az új címeket az identitásszolgáltatónak."
+    "saml_console_differs": "A(z) „{setting}” beállítás ({address}) eltér a(z) {variable} értékétől ({public}), és a SAML a beállítást használja. Ha elavult, javítsd ki, és add meg az új címeket az identitásszolgáltatónak.",
+    "key_exchange": {
+      "title": "Legrégebbi kulcscsere",
+      "note": "A munkamenet titkosításának legrégebbi beállítási módja, amelyet az alkalmazások még használhatnak. Az 1-es verziótól a munkamenet minden irányának saját kulcsa van.",
+      "min_label": "Legrégebbi engedélyezett verzió",
+      "min_help": "A csak régebbi verziókat ismerő alkalmazások nem csatlakozhatnak ehhez a kiszolgálóhoz, a böngésző és a NeoDesk-alkalmazások pedig elutasítják a velük való munkameneteket.",
+      "v0_title": "0-s verzió, minden alkalmazás",
+      "version_title": "{version}-s verzió",
+      "v0_desc": "Az 1-es verzió előtti alkalmazások is, például a NeoDesk Desktop 1.6.0-rc.3 és az 1.5.0 előtti RustDesk.",
+      "v1_desc": "Külön kulcs a munkamenet minden irányához. A jelenlegi NeoDesk-alkalmazások és az 1.5.0-s és újabb RustDesk ismerik.",
+      "old_count": "Eszközök, amelyek legutóbb {version}-nál régebbi verzióval csatlakoztak: {count}.",
+      "col_device": "Eszköz",
+      "col_app": "Alkalmazásverzió",
+      "col_version": "Kulcscsere",
+      "col_seen": "Utoljára látva",
+      "unseen_count": "Eszközök, amelyeknél a kiszolgáló még nem látott verziót: {count}. A régebbi alkalmazások, amelyek csak bejelentkeznek, de soha nem indítanak munkamenetet ezen a kiszolgálón keresztül, itt maradnak, ezért a minimum emelése előtt ellenőrizd az alkalmazásverziójukat.",
+      "effect": "A következő kapcsolatra érvényes. A nyitott munkamenetek maradnak."
+    }
   },
   "audit": {
     "action_login": "Bejelentkezett",
@@ -2563,7 +2580,8 @@
     "field_devices": "Eszközök",
     "field_pictures_deleted": "Törölt képek",
     "action_usb_storage_plugged_in": "USB-meghajtó csatlakoztatva",
-    "action_disc_drive_used": "Lemezmeghajtó használva"
+    "action_disc_drive_used": "Lemezmeghajtó használva",
+    "action_key_exchange_minimum_changed": "Legrégebbi kulcscsere módosítva"
   },
   "generator": {
     "errors": {
@@ -9416,6 +9434,11 @@
       "what": "A(z) {name} felé irányuló munkamenet véget ért, mert a rögzítése leállt.",
       "why": "Minden {name} felé irányuló munkamenet rögzítésre kerül, és a szerver már nem fogadta a felvételt.",
       "todo": "Kérj meg egy rendszergazdát, hogy ellenőrizze a felvételek tárhelyét a Beállítások, Felvételek alatt, majd csatlakozz újra."
+    },
+    "device_kx_too_old": {
+      "what": "A(z) {name} gépen lévő NeoDesk túl régi ehhez a kiszolgálóhoz.",
+      "why": "Ez a kiszolgáló a munkamenetekhez csak az újabb titkosítást engedi, a gépen lévő verzió pedig csak a régit ismeri.",
+      "todo": "Frissítsd a NeoDesket a(z) {name} gépen, majd csatlakozz újra."
     }
   },
   "email_change": {
@@ -11695,6 +11718,7 @@
     "jwt_decode_failed": "Nem sikerült dekódolni a JWT-t: {error}",
     "unsupported_shell": "Nem támogatott shell. Engedélyezett: {shells}",
     "input_too_large": "A bemenet túl nagy (max. {size})",
-    "time_format": "A(z) {member} mezőnek RFC 3339 formátumú, időzónát tartalmazó időnek kell lennie, például {example}"
+    "time_format": "A(z) {member} mezőnek RFC 3339 formátumú, időzónát tartalmazó időnek kell lennie, például {example}",
+    "min_version_whole_number": "A min_version értéke 0 és {max} közötti egész szám lehet"
   }
 }

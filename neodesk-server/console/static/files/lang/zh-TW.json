@@ -1992,7 +1992,24 @@
     "saml_console_from_setting": "這些位址來自上方 OpenID Connect 的「{setting}」設定。設定變更時，位址也會跟著變更，身分識別提供者需要新的位址。",
     "saml_console_from_env": "這些位址來自伺服器設定中的 {variable}。",
     "saml_console_from_request": "這些位址來自目前開啟此頁面的位址。請在伺服器設定中設定 PANEL_PUBLIC_URL，讓位址保持不變。",
-    "saml_console_differs": "「{setting}」設定（{address}）與 {variable}（{public}）不同，而 SAML 使用的是這項設定。若已過時，請修正並將新位址提供給身分識別提供者。"
+    "saml_console_differs": "「{setting}」設定（{address}）與 {variable}（{public}）不同，而 SAML 使用的是這項設定。若已過時，請修正並將新位址提供給身分識別提供者。",
+    "key_exchange": {
+      "title": "最舊的金鑰交換",
+      "note": "應用程式仍可使用的最舊的工作階段加密建立方式。從版本 1 起，工作階段的每個方向都有自己的金鑰。",
+      "min_label": "允許的最舊版本",
+      "min_help": "只支援舊版本的應用程式無法連線到此伺服器，瀏覽器和 NeoDesk 應用程式也會拒絕與它們的工作階段。",
+      "v0_title": "版本 0，所有應用程式",
+      "version_title": "版本 {version}",
+      "v0_desc": "也包括版本 1 之前的應用程式，例如 NeoDesk Desktop 1.6.0-rc.3 和 1.5.0 之前的 RustDesk。",
+      "v1_desc": "工作階段的每個方向各用一把金鑰。目前的 NeoDesk 應用程式和 RustDesk 1.5.0 及更新版本支援。",
+      "old_count": "上次連線時使用的版本低於 {version} 的裝置：{count}。",
+      "col_device": "裝置",
+      "col_app": "應用程式版本",
+      "col_version": "金鑰交換",
+      "col_seen": "最後出現",
+      "unseen_count": "伺服器尚未看到以某個版本連線的裝置：{count}。只簽到、從不透過此伺服器發起工作階段的舊版應用程式會留在這裡，因此提高最低版本前請先檢查它們的應用程式版本。",
+      "effect": "對下一次連線生效。已開啟的工作階段維持不變。"
+    }
   },
   "audit": {
     "action_login": "已登入",
@@ -2561,7 +2578,8 @@
     "field_devices": "裝置",
     "field_pictures_deleted": "已刪除的圖片",
     "action_usb_storage_plugged_in": "已插入 USB 磁碟",
-    "action_disc_drive_used": "已使用光碟機"
+    "action_disc_drive_used": "已使用光碟機",
+    "action_key_exchange_minimum_changed": "已變更最舊的金鑰交換"
   },
   "generator": {
     "errors": {
@@ -9414,6 +9432,11 @@
       "what": "與 {name} 的工作階段已結束，因為其錄製停止了。",
       "why": "與 {name} 的每個工作階段都會錄製，而伺服器已不再接受錄製。",
       "todo": "請管理員在「設定 > 錄製」中檢查錄製儲存空間，然後重新連線。"
+    },
+    "device_kx_too_old": {
+      "what": "{name} 上的 NeoDesk 對此伺服器來說太舊了。",
+      "why": "此伺服器只允許工作階段使用較新的加密方式，而電腦上的版本只支援舊的。",
+      "todo": "更新 {name} 上的 NeoDesk，然後重新連線。"
     }
   },
   "email_change": {
@@ -11693,6 +11716,7 @@
     "jwt_decode_failed": "無法解碼 JWT：{error}",
     "unsupported_shell": "不支援的 shell。允許：{shells}",
     "input_too_large": "輸入太大（最大 {size}）",
-    "time_format": "{member} 必須是含時區的 RFC 3339 時間，例如 {example}"
+    "time_format": "{member} 必須是含時區的 RFC 3339 時間，例如 {example}",
+    "min_version_whole_number": "min_version 必須是 0 到 {max} 之間的整數"
   }
 }

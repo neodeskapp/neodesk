@@ -1994,7 +1994,24 @@
     "saml_console_from_setting": "Alamat ini berasal dari pengaturan “{setting}” di OpenID Connect di atas. Jika pengaturan itu berubah, alamat ini ikut berubah, dan penyedia identitas memerlukan alamat yang baru.",
     "saml_console_from_env": "Alamat ini berasal dari {variable} di konfigurasi server.",
     "saml_console_from_request": "Alamat ini berasal dari alamat tempat halaman ini dibuka. Atur PANEL_PUBLIC_URL di konfigurasi server agar alamatnya tetap sama.",
-    "saml_console_differs": "Pengaturan “{setting}” ({address}) berbeda dari {variable} ({public}), dan SAML memakai pengaturan itu. Jika sudah usang, perbaiki lalu berikan alamat baru ke penyedia identitas."
+    "saml_console_differs": "Pengaturan “{setting}” ({address}) berbeda dari {variable} ({public}), dan SAML memakai pengaturan itu. Jika sudah usang, perbaiki lalu berikan alamat baru ke penyedia identitas.",
+    "key_exchange": {
+      "title": "Pertukaran kunci tertua",
+      "note": "Cara tertua menyiapkan enkripsi sesi yang masih boleh dipakai aplikasi. Mulai versi 1, setiap arah sesi punya kuncinya sendiri.",
+      "min_label": "Versi tertua yang diizinkan",
+      "min_help": "Aplikasi yang hanya mengenal versi lama tidak bisa terhubung ke server ini, dan browser serta aplikasi NeoDesk menolak sesi dengannya.",
+      "v0_title": "Versi 0, semua aplikasi",
+      "version_title": "Versi {version}",
+      "v0_desc": "Juga aplikasi dari sebelum versi 1, seperti NeoDesk Desktop 1.6.0-rc.3 dan RustDesk sebelum 1.5.0.",
+      "v1_desc": "Satu kunci untuk setiap arah sesi. Aplikasi NeoDesk terbaru dan RustDesk 1.5.0 ke atas memilikinya.",
+      "old_count": "Perangkat yang terakhir terhubung dengan versi lebih lama dari {version}: {count}.",
+      "col_device": "Perangkat",
+      "col_app": "Versi aplikasi",
+      "col_version": "Pertukaran kunci",
+      "col_seen": "Terakhir terlihat",
+      "unseen_count": "Perangkat yang belum pernah terlihat oleh server terhubung dengan suatu versi: {count}. Aplikasi lama yang hanya melapor dan tidak pernah memulai sesi melalui server ini tetap di sini, jadi periksa versi aplikasinya sebelum menaikkan batas minimum.",
+      "effect": "Berlaku untuk koneksi berikutnya. Sesi yang terbuka tetap berjalan."
+    }
   },
   "audit": {
     "action_login": "Masuk",
@@ -2563,7 +2580,8 @@
     "field_devices": "Perangkat",
     "field_pictures_deleted": "Gambar dihapus",
     "action_usb_storage_plugged_in": "Drive USB dicolokkan",
-    "action_disc_drive_used": "Drive cakram digunakan"
+    "action_disc_drive_used": "Drive cakram digunakan",
+    "action_key_exchange_minimum_changed": "Pertukaran kunci tertua diubah"
   },
   "generator": {
     "errors": {
@@ -9416,6 +9434,11 @@
       "what": "Sesi ke {name} berakhir karena perekamannya berhenti.",
       "why": "Setiap sesi ke {name} direkam, dan server berhenti menerima rekaman.",
       "todo": "Minta administrator memeriksa penyimpanan rekaman di Pengaturan, Rekaman, lalu sambungkan lagi."
+    },
+    "device_kx_too_old": {
+      "what": "NeoDesk di {name} terlalu lama untuk server ini.",
+      "why": "Server ini hanya mengizinkan enkripsi yang lebih baru untuk sesi, dan versi di komputer hanya punya yang lama.",
+      "todo": "Perbarui NeoDesk di {name}, lalu hubungkan lagi."
     }
   },
   "email_change": {
@@ -11695,6 +11718,7 @@
     "jwt_decode_failed": "Gagal mendekode JWT: {error}",
     "unsupported_shell": "Shell tidak didukung. Yang diizinkan: {shells}",
     "input_too_large": "Input terlalu besar (maks. {size})",
-    "time_format": "{member} harus berupa waktu dalam RFC 3339 dengan zona waktu, misalnya {example}"
+    "time_format": "{member} harus berupa waktu dalam RFC 3339 dengan zona waktu, misalnya {example}",
+    "min_version_whole_number": "min_version harus bilangan bulat dari 0 sampai {max}"
   }
 }

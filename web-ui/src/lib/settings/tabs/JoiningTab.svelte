@@ -15,6 +15,13 @@
   says how many devices connected without the key, with a button that
   turns it on at once.
 
+  Oldest key exchange: the oldest key exchange version the server, the
+  browser viewer and the NeoDesk apps accept (0 every app, 1 one key per
+  direction of a session). Under it, the devices that last connected with
+  an older version than the one chosen (or than the newest, while every
+  app is allowed), so the admin sees who a higher minimum shuts out, and
+  how many devices the server has not seen connect with a version yet.
+
   Element ids are the old page's (the rows and groups carry them), for
   links and the settings search.
 -->
@@ -24,12 +31,15 @@
 		getAvailabilityHistory,
 		getDeviceScope,
 		getEnrollment,
+		getKeyExchange,
 		getServerKeyCheck,
 		getSettingSources,
 		saveAvailabilityHistory,
 		saveDeviceScope,
 		saveEnrollment,
+		saveKeyExchange,
 		saveServerKeyCheck,
+		type KeyExchange,
 		type ServerKeyCheck,
 		type SettingSources
 	} from '#lib/api/settings.ts';
@@ -67,26 +77,33 @@
 		availability_enabled: boolean;
 		availability_days: number | null;
 		key_check: boolean;
+		min_kx: string;
 		[key: string]: unknown;
 	}
 
-	type Part = 'approvals' | 'keycheck' | 'scope' | 'availability';
-	const ORDER: readonly Part[] = ['approvals', 'keycheck', 'scope', 'availability'];
+	type Part = 'approvals' | 'keycheck' | 'kx' | 'scope' | 'availability';
+	const ORDER: readonly Part[] = ['approvals', 'keycheck', 'kx', 'scope', 'availability'];
 	const PARTS: Record<Part, readonly string[]> = {
 		approvals: ['rich_approve', 'tag_picker'],
 		keycheck: ['key_check'],
+		kx: ['min_kx'],
 		scope: ['scope'],
 		availability: ['availability_enabled', 'availability_days']
 	};
 	const TITLES: Record<Part, [string, string]> = {
 		approvals: ['settings.joining.approval_title', 'Approving a device'],
 		keycheck: ['settings.server_key.title', 'Server key'],
+		kx: ['settings.key_exchange.title', 'Oldest key exchange'],
 		scope: ['settings.device_scope_title', 'Device visibility default'],
 		availability: ['settings.availability_history_title', 'Availability history']
 	};
 
 	const onOff = (v: unknown) => (v ? t('settings.side.on') : t('settings.side.off'));
 	const modeName = (v: unknown) => t(`tokens.mode_${String(v)}`);
+	const kxName = (v: unknown) =>
+		String(v) === '0'
+			? tf('settings.key_exchange.v0_title', 'Version 0, every app')
+			: tf('settings.key_exchange.version_title', 'Version {version}', { version: String(v) });
 	const scopeName = (v: unknown) =>
 		v === 'restricted' ? t('settings.general.scope_restricted') : t('settings.general.scope_open');
 
@@ -98,7 +115,8 @@
 			scope: 'open',
 			availability_enabled: false,
 			availability_days: 30,
-			key_check: false
+			key_check: false,
+			min_kx: '0'
 		},
 		{
 			join_mode: { label: t('tokens.enrollment_mode'), format: modeName },
@@ -107,7 +125,8 @@
 			scope: { label: t('settings.device_scope_title'), format: scopeName },
 			availability_enabled: { label: t('settings.availability_history_enable'), format: onOff },
 			availability_days: { label: t('settings.general.retention_label') },
-			key_check: { label: tf('settings.server_key.require_label', 'Require the server key'), format: onOff }
+			key_check: { label: tf('settings.server_key.require_label', 'Require the server key'), format: onOff },
+			min_kx: { label: tf('settings.key_exchange.min_label', 'Oldest version allowed'), format: kxName }
 		}
 	);
 	$effect(() => draft.track());
@@ -118,6 +137,8 @@
 	let sources = $state.raw<SettingSources>({});
 	/** The check as the server has it: the hint shows while it is off */
 	let keyCheck = $state.raw<ServerKeyCheck | null>(null);
+	/** The minimum as the server has it, with the devices on older versions */
+	let kx = $state.raw<KeyExchange | null>(null);
 	let turningOn = $state(false);
 
 	const v = $derived(draft.values);
@@ -127,11 +148,12 @@
 
 	async function loadForm() {
 		try {
-			const [enrollment, scope, availability, check] = await Promise.all([
+			const [enrollment, scope, availability, check, kxNow] = await Promise.all([
 				getEnrollment(),
 				getDeviceScope(),
 				getAvailabilityHistory(),
 				getServerKeyCheck(),
+				getKeyExchange(),
 				getSettingSources()
 					.then((s) => (sources = s))
 					.catch(() => (sources = {}))
@@ -145,9 +167,11 @@
 				scope,
 				availability_enabled: availability.enabled === true,
 				availability_days: Number(availability.retention_days) || 30,
-				key_check: check.enforced
+				key_check: check.enforced,
+				min_kx: String(kxNow.min_version)
 			});
 			keyCheck = check;
+			kx = kxNow;
 			loadError = '';
 			loaded = true;
 		} catch (err) {
@@ -160,6 +184,7 @@
 		if (part === 'approvals')
 			await saveEnrollment({ rich_approve: values.rich_approve, tag_picker: values.tag_picker });
 		else if (part === 'keycheck') keyCheck = await saveServerKeyCheck(values.key_check);
+		else if (part === 'kx') kx = await saveKeyExchange(Number(values.min_kx));
 		else if (part === 'scope') await saveDeviceScope(values.scope);
 		else await saveAvailabilityHistory(values.availability_enabled, Number(values.availability_days));
 	}
@@ -217,10 +242,18 @@
 
 	const modeInfo = $derived(sourceInfo(sources['enrollment.mode']));
 
+	/** The versions to choose from: 0 up to the newest the server speaks */
+	const kxVersions = $derived(Array.from({ length: (kx?.newest_version ?? 1) + 1 }, (_, i) => i));
+	/** The version the list compares with: the one chosen, or the newest while every app is allowed */
+	const kxTarget = $derived(Number(v.min_kx) > 0 ? Number(v.min_kx) : (kx?.newest_version ?? 1));
+	/** The devices the target shuts out */
+	const kxShutOut = $derived((kx?.old_devices ?? []).filter((d) => d.kx_version < kxTarget));
+
 	const sections = $derived([
 		{ id: 'joining-mode-section', label: t('tokens.enrollment_mode') },
 		{ id: 'enrollment-settings-section', label: title('approvals') },
 		{ id: 'server-key-check-section', label: title('keycheck') },
+		{ id: 'key-exchange-section', label: title('kx') },
 		{ id: 'device-scope-settings-panel', label: t('settings.device_scope_title') },
 		{ id: 'availability-history-settings-panel', label: t('settings.availability_history_title') }
 	]);
@@ -366,6 +399,107 @@
 			</SettingsGroup>
 
 			<SettingsGroup
+				id="key-exchange-section"
+				title={title('kx')}
+				description={tf(
+					'settings.key_exchange.note',
+					"The oldest way of setting up a session's encryption that apps may still use. From version 1 on, each direction of a session has its own key."
+				)}
+				consequence={tf(
+					'settings.key_exchange.effect',
+					'Applies to the next connection. Sessions that are open stay.'
+				)}
+			>
+				<SettingRow
+					id="key-exchange-min"
+					label={tf('settings.key_exchange.min_label', 'Oldest version allowed')}
+					help={tf(
+						'settings.key_exchange.min_help',
+						"Apps that know only older versions can't connect to this server, and the browser and the NeoDesk apps refuse sessions with them."
+					)}
+					group
+					changed={draft.isChanged('min_kx')}
+				>
+					{#snippet control(f)}
+						<div id={f.id}>
+							<ChoiceList
+								name="key-exchange-min"
+								labelledby={f.labelledby}
+								describedby={f.describedby}
+								bind:value={() => v.min_kx, (m) => draft.set('min_kx', m)}
+								choices={kxVersions.map((n) => ({
+									id: `key-exchange-v${n}`,
+									value: String(n),
+									title: kxName(n),
+									description:
+										n === 0
+											? tf(
+													'settings.key_exchange.v0_desc',
+													'Also apps from before version 1, such as NeoDesk Desktop 1.6.0-rc.3 and RustDesk before 1.5.0.'
+												)
+											: n === 1
+												? tf(
+														'settings.key_exchange.v1_desc',
+														'One key for each direction of a session. Current NeoDesk apps and RustDesk 1.5.0 and newer have it.'
+													)
+												: ''
+								}))}
+							/>
+						</div>
+					{/snippet}
+				</SettingRow>
+				{#if kx}
+					<div class="kx-devices" id="key-exchange-devices">
+						<p class="kx-line" id="key-exchange-shut-out">
+							{tf(
+								'settings.key_exchange.old_count',
+								'Devices that last connected with a version older than {version}: {count}.',
+								{ version: formatNumber(kxTarget), count: formatNumber(kxShutOut.length) }
+							)}
+						</p>
+						{#if kxShutOut.length}
+							<div class="table-scroll">
+								<table class="data-table" aria-labelledby="key-exchange-shut-out">
+									<thead>
+										<tr>
+											<th scope="col">{tf('settings.key_exchange.col_device', 'Device')}</th>
+											<th scope="col">{tf('settings.key_exchange.col_app', 'App version')}</th>
+											<th scope="col" class="is-num"
+												>{tf('settings.key_exchange.col_version', 'Key exchange')}</th
+											>
+											<th scope="col">{tf('settings.key_exchange.col_seen', 'Last seen')}</th>
+										</tr>
+									</thead>
+									<tbody>
+										{#each kxShutOut as d (d.id)}
+											<tr>
+												<td
+													><a href={link(`/devices?open=${encodeURIComponent(d.id)}`)}>{d.name || d.id}</a>
+													{#if d.name}<span class="mono kx-id">{d.id}</span>{/if}</td
+												>
+												<td>{d.app_version || '–'}</td>
+												<td class="is-num">{formatNumber(d.kx_version)}</td>
+												<td>{formatDateTime(d.seen_at)}</td>
+											</tr>
+										{/each}
+									</tbody>
+								</table>
+							</div>
+						{/if}
+						{#if kx.unseen_devices_count}
+							<p class="kx-line" id="key-exchange-unseen">
+								{tf(
+									'settings.key_exchange.unseen_count',
+									"Devices the server hasn't seen connect with a version yet: {count}. Older apps that only check in and never start a session through this server stay here, so check their app version before you raise the minimum.",
+									{ count: formatNumber(kx.unseen_devices_count) }
+								)}
+							</p>
+						{/if}
+					</div>
+				{/if}
+			</SettingsGroup>
+
+			<SettingsGroup
 				id="device-scope-settings-panel"
 				title={t('settings.device_scope_title')}
 				description={t('settings.general.scope_note')}
@@ -493,5 +627,46 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-1) var(--space-3);
+	}
+	/* Under the key exchange choice: who the chosen minimum shuts out */
+	.kx-devices {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		padding: var(--space-4) var(--row-pad-x) 0;
+	}
+	.kx-line {
+		margin: 0;
+		max-width: var(--measure);
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+	}
+	.kx-id {
+		display: block;
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+	}
+	.table-scroll {
+		max-width: var(--measure);
+		overflow-x: auto;
+	}
+	.data-table {
+		width: 100%;
+		border-collapse: collapse;
+	}
+	.data-table th,
+	.data-table td {
+		padding: var(--row-pad-y) var(--row-pad-x);
+		border-bottom: 1px solid var(--rule);
+		text-align: start;
+	}
+	.data-table th {
+		color: var(--text-muted);
+		font-weight: 600;
+		font-size: var(--text-sm);
+	}
+	.data-table .is-num {
+		text-align: end;
+		font-variant-numeric: tabular-nums;
 	}
 </style>
