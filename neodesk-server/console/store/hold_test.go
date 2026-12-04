@@ -49,7 +49,10 @@ func TestALongHoldOfTheWriteConnectionIsLogged(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	t.Cleanup(store.SetHoldWarnAfter(100 * time.Millisecond))
+	// A limit no statement reaches: on a runner with a slow disk one
+	// INSERT can take longer than the 100 ms the transaction below waits
+	// for, and the short statement must not be logged
+	t.Cleanup(store.SetHoldWarnAfter(time.Hour))
 	ctx := testContext(t)
 	if _, err := db.Exec(ctx, `CREATE TABLE t (n INTEGER)`); err != nil {
 		t.Fatal(err)
@@ -62,6 +65,7 @@ func TestALongHoldOfTheWriteConnectionIsLogged(t *testing.T) {
 	if got := logged.String(); got != "" {
 		t.Fatalf("a short statement was logged: %q", got)
 	}
+	store.SetHoldWarnAfter(100 * time.Millisecond)
 
 	var during string
 	err = db.InTx(ctx, func(tx *store.Tx) error {
