@@ -120,7 +120,8 @@ jobs:
 
   # Secrets, path fingerprints, ports in the docs, language parity, the
   # JavaScript allow list, the security regressions of the 2026-11-13
-  # audit and the product version in every file that carries it
+  # audit, the product version in every file that carries it and the
+  # generated protobuf code
   checks:
     name: repo checks
     runs-on: ubuntu-latest
@@ -174,6 +175,9 @@ jobs:
       - name: Verify product version parity
         working-directory: neodesk-server
         run: go run ./cmd/repotool bump-version --verify
+
+      - name: Check that the Go protobuf code is what the .proto files generate
+        run: bash scripts/gen-proto.sh --check
 
       # The workflows read .node-version; a Dockerfile can't, so its
       # default has to match
