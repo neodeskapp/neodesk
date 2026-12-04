@@ -413,6 +413,7 @@
        "maintenance_window_not_found": "找不到維護時段",
        "member_wrong_type": "成員 {member} 的類型錯誤",
        "message_not_found": "找不到訊息",
+       "min_version_whole_number": "min_version 必須是 0 到 {max} 之間的整數",
        "missing_device_id_hardware": "缺少 device_id 或 hardware",
        "missing_required_fields_role_permission_granted": "缺少必要欄位：role, permission, granted",
        "no_file_provided": "未提供檔案",
@@ -825,6 +826,7 @@
        "action_invite_revoked": "邀請已撤銷",
        "action_ip_banned": "位址已封鎖",
        "action_key_created": "API 金鑰已建立",
+       "action_key_exchange_minimum_changed": "已變更最舊的金鑰交換",
        "action_language_deleted": "語言已刪除",
        "action_language_uploaded": "語言已上傳",
        "action_ldap_config_updated": "LDAP 設定已變更",
@@ -4266,6 +4268,11 @@
         "todo": "請 {name} 前的人在「設定」、「安全」中允許它。",
         "what": "{name} 關閉了此功能。",
         "why": "{name} 上的 NeoDesk 不允許此類工作階段。"
+       },
+       "device_kx_too_old": {
+        "todo": "更新 {name} 上的 NeoDesk，然後重新連線。",
+        "what": "{name} 上的 NeoDesk 對此伺服器來說太舊了。",
+        "why": "此伺服器只允許工作階段使用較新的加密方式，而電腦上的版本只支援舊的。"
        },
        "device_not_allowed": {
         "todo": "請 {name} 前的人在「設定」、「安全」中設定密碼或允許連線。",
@@ -9368,6 +9375,23 @@
         "scope_help": "管理員一律能看到所有裝置。資料夾、群組和裝置的存取權在各自的頁面上授予。",
         "scope_label": "沒有存取權的人看到的內容",
         "tags_needs_form": "只要完整審批表單關閉，此項就沒有作用：此時「批准」不會詢問標籤。"
+       },
+       "key_exchange": {
+        "col_app": "應用程式版本",
+        "col_device": "裝置",
+        "col_seen": "最後出現",
+        "col_version": "金鑰交換",
+        "effect": "對下一次連線生效。已開啟的工作階段維持不變。",
+        "min_help": "只支援舊版本的應用程式無法連線到此伺服器，瀏覽器和 NeoDesk 應用程式也會拒絕與它們的工作階段。",
+        "min_label": "允許的最舊版本",
+        "note": "應用程式仍可使用的最舊的工作階段加密建立方式。從版本 1 起，工作階段的每個方向都有自己的金鑰。",
+        "old_count": "上次連線時使用的版本低於 {version} 的裝置：{count}。",
+        "title": "最舊的金鑰交換",
+        "unseen_count": "伺服器尚未看到以某個版本連線的裝置：{count}。只簽到、從不透過此伺服器發起工作階段的舊版應用程式會留在這裡，因此提高最低版本前請先檢查它們的應用程式版本。",
+        "v0_desc": "也包括版本 1 之前的應用程式，例如 NeoDesk Desktop 1.6.0-rc.3 和 1.5.0 之前的 RustDesk。",
+        "v0_title": "版本 0，所有應用程式",
+        "v1_desc": "工作階段的每個方向各用一把金鑰。目前的 NeoDesk 應用程式和 RustDesk 1.5.0 及更新版本支援。",
+        "version_title": "版本 {version}"
        },
        "language": "語言",
        "ldap": {
@@ -12158,6 +12182,7 @@
        "maintenance_window_not_found": "找不到維護時段",
        "member_wrong_type": "成員 {member} 的類型錯誤",
        "message_not_found": "找不到訊息",
+       "min_version_whole_number": "min_version 必須是 0 到 {max} 之間的整數",
        "missing_device_id_hardware": "缺少 device_id 或 hardware",
        "missing_required_fields_role_permission_granted": "缺少必要欄位：role, permission, granted",
        "no_file_provided": "未提供檔案",
@@ -12570,6 +12595,7 @@
        "action_invite_revoked": "邀請已撤銷",
        "action_ip_banned": "位址已封鎖",
        "action_key_created": "API 金鑰已建立",
+       "action_key_exchange_minimum_changed": "已變更最舊的金鑰交換",
        "action_language_deleted": "語言已刪除",
        "action_language_uploaded": "語言已上傳",
        "action_ldap_config_updated": "LDAP 設定已變更",
@@ -16011,6 +16037,11 @@
         "todo": "請 {name} 前的人在「設定」、「安全」中允許它。",
         "what": "{name} 關閉了此功能。",
         "why": "{name} 上的 NeoDesk 不允許此類工作階段。"
+       },
+       "device_kx_too_old": {
+        "todo": "更新 {name} 上的 NeoDesk，然後重新連線。",
+        "what": "{name} 上的 NeoDesk 對此伺服器來說太舊了。",
+        "why": "此伺服器只允許工作階段使用較新的加密方式，而電腦上的版本只支援舊的。"
        },
        "device_not_allowed": {
         "todo": "請 {name} 前的人在「設定」、「安全」中設定密碼或允許連線。",
@@ -21113,6 +21144,23 @@
         "scope_help": "管理員一律能看到所有裝置。資料夾、群組和裝置的存取權在各自的頁面上授予。",
         "scope_label": "沒有存取權的人看到的內容",
         "tags_needs_form": "只要完整審批表單關閉，此項就沒有作用：此時「批准」不會詢問標籤。"
+       },
+       "key_exchange": {
+        "col_app": "應用程式版本",
+        "col_device": "裝置",
+        "col_seen": "最後出現",
+        "col_version": "金鑰交換",
+        "effect": "對下一次連線生效。已開啟的工作階段維持不變。",
+        "min_help": "只支援舊版本的應用程式無法連線到此伺服器，瀏覽器和 NeoDesk 應用程式也會拒絕與它們的工作階段。",
+        "min_label": "允許的最舊版本",
+        "note": "應用程式仍可使用的最舊的工作階段加密建立方式。從版本 1 起，工作階段的每個方向都有自己的金鑰。",
+        "old_count": "上次連線時使用的版本低於 {version} 的裝置：{count}。",
+        "title": "最舊的金鑰交換",
+        "unseen_count": "伺服器尚未看到以某個版本連線的裝置：{count}。只簽到、從不透過此伺服器發起工作階段的舊版應用程式會留在這裡，因此提高最低版本前請先檢查它們的應用程式版本。",
+        "v0_desc": "也包括版本 1 之前的應用程式，例如 NeoDesk Desktop 1.6.0-rc.3 和 1.5.0 之前的 RustDesk。",
+        "v0_title": "版本 0，所有應用程式",
+        "v1_desc": "工作階段的每個方向各用一把金鑰。目前的 NeoDesk 應用程式和 RustDesk 1.5.0 及更新版本支援。",
+        "version_title": "版本 {version}"
        },
        "language": "語言",
        "ldap": {

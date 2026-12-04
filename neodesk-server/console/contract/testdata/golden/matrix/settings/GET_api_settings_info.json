@@ -168,6 +168,7 @@
         "allow_shared_nat_initiator": false,
         "always_use_relay": false,
         "logged_in_only_initiator": false,
+        "min_kx_version": 0,
         "operator_only_outbound": false,
         "p2p_fallback_ms": 2000,
         "p2p_first": true,

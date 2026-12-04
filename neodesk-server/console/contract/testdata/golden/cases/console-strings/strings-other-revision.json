@@ -412,6 +412,7 @@
       "maintenance_window_not_found": "Wartungsfenster nicht gefunden",
       "member_wrong_type": "Das Feld {member} hat den falschen Typ",
       "message_not_found": "Nachricht nicht gefunden",
+      "min_version_whole_number": "min_version muss eine ganze Zahl von 0 bis {max} sein",
       "missing_device_id_hardware": "device_id oder hardware fehlt",
       "missing_required_fields_role_permission_granted": "Pflichtfelder fehlen: role, permission, granted",
       "no_file_provided": "Keine Datei angegeben",
@@ -824,6 +825,7 @@
       "action_invite_revoked": "Einladung widerrufen",
       "action_ip_banned": "Adresse blockiert",
       "action_key_created": "API-Schlüssel erstellt",
+      "action_key_exchange_minimum_changed": "Ältester Schlüsselaustausch geändert",
       "action_language_deleted": "Sprache gelöscht",
       "action_language_uploaded": "Sprache hochgeladen",
       "action_ldap_config_updated": "LDAP-Einstellungen geändert",
@@ -4265,6 +4267,11 @@
        "todo": "Bitte jemanden an {name}, es unter Einstellungen, Sicherheit zu erlauben.",
        "what": "{name} hat das ausgeschaltet.",
        "why": "NeoDesk auf {name} erlaubt diese Art von Sitzung nicht."
+      },
+      "device_kx_too_old": {
+       "todo": "Aktualisiere NeoDesk auf {name} und verbinde dich dann neu.",
+       "what": "NeoDesk auf {name} ist für diesen Server zu alt.",
+       "why": "Dieser Server lässt für Sitzungen nur die neuere Verschlüsselung zu, und die Version auf dem Computer kennt nur die alte."
       },
       "device_not_allowed": {
        "todo": "Bitte jemanden an {name}, unter Einstellungen, Sicherheit ein Passwort zu setzen oder Verbindungen zu erlauben.",
@@ -9363,6 +9370,23 @@
        "scope_help": "Administratoren sehen immer alle Geräte. Zugriff auf Ordner, Gruppen und Geräte gibst du auf deren Seiten.",
        "scope_label": "Was Leute ohne Zugriff sehen",
        "tags_needs_form": "Hat keine Wirkung, solange das vollständige Genehmigungsformular aus ist: Genehmigen fragt dann nach keinen Tags."
+      },
+      "key_exchange": {
+       "col_app": "App-Version",
+       "col_device": "Gerät",
+       "col_seen": "Zuletzt gesehen",
+       "col_version": "Schlüsselaustausch",
+       "effect": "Gilt ab der nächsten Verbindung. Offene Sitzungen bleiben.",
+       "min_help": "Apps, die nur ältere Versionen kennen, können sich nicht mit diesem Server verbinden, und der Browser und die NeoDesk-Apps lehnen Sitzungen mit ihnen ab.",
+       "min_label": "Älteste erlaubte Version",
+       "note": "Die älteste Art, die Verschlüsselung einer Sitzung einzurichten, die Apps noch nutzen dürfen. Ab Version 1 hat jede Richtung einer Sitzung ihren eigenen Schlüssel.",
+       "old_count": "Geräte, die sich zuletzt mit einer Version älter als {version} verbunden haben: {count}.",
+       "title": "Ältester Schlüsselaustausch",
+       "unseen_count": "Geräte, bei denen der Server noch keine Version gesehen hat: {count}. Ältere Apps, die sich nur melden und nie eine Sitzung über diesen Server starten, bleiben hier. Prüfe also ihre App-Version, bevor du die Mindestversion erhöhst.",
+       "v0_desc": "Auch Apps von vor Version 1, etwa NeoDesk Desktop 1.6.0-rc.3 und RustDesk vor 1.5.0.",
+       "v0_title": "Version 0, jede App",
+       "v1_desc": "Ein Schlüssel für jede Richtung einer Sitzung. Aktuelle NeoDesk-Apps und RustDesk ab 1.5.0 haben ihn.",
+       "version_title": "Version {version}"
       },
       "language": "Sprache",
       "ldap": {
@@ -12150,6 +12174,7 @@
       "maintenance_window_not_found": "Wartungsfenster nicht gefunden",
       "member_wrong_type": "Das Feld {member} hat den falschen Typ",
       "message_not_found": "Nachricht nicht gefunden",
+      "min_version_whole_number": "min_version muss eine ganze Zahl von 0 bis {max} sein",
       "missing_device_id_hardware": "device_id oder hardware fehlt",
       "missing_required_fields_role_permission_granted": "Pflichtfelder fehlen: role, permission, granted",
       "no_file_provided": "Keine Datei angegeben",
@@ -12562,6 +12587,7 @@
       "action_invite_revoked": "Einladung widerrufen",
       "action_ip_banned": "Adresse blockiert",
       "action_key_created": "API-Schlüssel erstellt",
+      "action_key_exchange_minimum_changed": "Ältester Schlüsselaustausch geändert",
       "action_language_deleted": "Sprache gelöscht",
       "action_language_uploaded": "Sprache hochgeladen",
       "action_ldap_config_updated": "LDAP-Einstellungen geändert",
@@ -16003,6 +16029,11 @@
        "todo": "Bitte jemanden an {name}, es unter Einstellungen, Sicherheit zu erlauben.",
        "what": "{name} hat das ausgeschaltet.",
        "why": "NeoDesk auf {name} erlaubt diese Art von Sitzung nicht."
+      },
+      "device_kx_too_old": {
+       "todo": "Aktualisiere NeoDesk auf {name} und verbinde dich dann neu.",
+       "what": "NeoDesk auf {name} ist für diesen Server zu alt.",
+       "why": "Dieser Server lässt für Sitzungen nur die neuere Verschlüsselung zu, und die Version auf dem Computer kennt nur die alte."
       },
       "device_not_allowed": {
        "todo": "Bitte jemanden an {name}, unter Einstellungen, Sicherheit ein Passwort zu setzen oder Verbindungen zu erlauben.",
@@ -21101,6 +21132,23 @@
        "scope_help": "Administratoren sehen immer alle Geräte. Zugriff auf Ordner, Gruppen und Geräte gibst du auf deren Seiten.",
        "scope_label": "Was Leute ohne Zugriff sehen",
        "tags_needs_form": "Hat keine Wirkung, solange das vollständige Genehmigungsformular aus ist: Genehmigen fragt dann nach keinen Tags."
+      },
+      "key_exchange": {
+       "col_app": "App-Version",
+       "col_device": "Gerät",
+       "col_seen": "Zuletzt gesehen",
+       "col_version": "Schlüsselaustausch",
+       "effect": "Gilt ab der nächsten Verbindung. Offene Sitzungen bleiben.",
+       "min_help": "Apps, die nur ältere Versionen kennen, können sich nicht mit diesem Server verbinden, und der Browser und die NeoDesk-Apps lehnen Sitzungen mit ihnen ab.",
+       "min_label": "Älteste erlaubte Version",
+       "note": "Die älteste Art, die Verschlüsselung einer Sitzung einzurichten, die Apps noch nutzen dürfen. Ab Version 1 hat jede Richtung einer Sitzung ihren eigenen Schlüssel.",
+       "old_count": "Geräte, die sich zuletzt mit einer Version älter als {version} verbunden haben: {count}.",
+       "title": "Ältester Schlüsselaustausch",
+       "unseen_count": "Geräte, bei denen der Server noch keine Version gesehen hat: {count}. Ältere Apps, die sich nur melden und nie eine Sitzung über diesen Server starten, bleiben hier. Prüfe also ihre App-Version, bevor du die Mindestversion erhöhst.",
+       "v0_desc": "Auch Apps von vor Version 1, etwa NeoDesk Desktop 1.6.0-rc.3 und RustDesk vor 1.5.0.",
+       "v0_title": "Version 0, jede App",
+       "v1_desc": "Ein Schlüssel für jede Richtung einer Sitzung. Aktuelle NeoDesk-Apps und RustDesk ab 1.5.0 haben ihn.",
+       "version_title": "Version {version}"
       },
       "language": "Sprache",
       "ldap": {
