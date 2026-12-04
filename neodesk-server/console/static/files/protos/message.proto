@@ -613,6 +613,10 @@ message TestDelay {
 message PublicKey {
   bytes asymmetric_value = 1;
   bytes symmetric_value = 2;
+  // The key exchange version the controller picked, the highest both sides
+  // speak (IdPk.kx_version is what the device offered). Absent (0) means the
+  // original scheme.
+  uint32 kx_version = 3;
 }
 
 message SignedId {
