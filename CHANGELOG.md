@@ -1,7 +1,46 @@
 ## [Unreleased]
 
+### Added
+- Whoever restarts a device from a remote session hears when it is back
+  online: a bell entry, a toast in the browser viewer and, if ticked, a
+  mail. A sealed heartbeat's uptime_seconds counts a fast restart too.
+- --release VERSION (-Release on Windows) names the release a --binary
+  file must come from.
+- Native Linux installs get the off-site backup's service and timer,
+  written with the install's env file; the timer stays off until turned
+  on.
+- On SQLite the server logs console writes that hold the database for
+  more than five seconds.
+
 ### Changed
-- _(none yet)_
+- The signal server and the browser viewer seal each direction under its
+  own key (key exchange version 1) with peers that offer it; older peers
+  keep version 0.
+- The installers look a --binary file up in the releases' signed
+  SHA256SUMS before they run it.
+- The Docker installer finds the newest release without GitHub's API.
+- Replacing the database an install runs on in the migration menu takes
+  typing REPLACE and makes a full backup first.
+- neodesk-server subcommands start their log lines with the UTC time.
+- Every release's notes say how to check its downloads.
+
+### Fixed
+- The migration menu no longer offers the old SQLite file as the source
+  for a live PostgreSQL database, or the reverse.
+- The Docker manager applies --relay-mode on an install whose .env has a
+  relay address.
+- A browser recording is linked to the browser's own session of the
+  device.
+- The Rollout page of Companion updates lists every Companion without
+  the devices list being opened first.
+- The client API port takes PUT /api/strategies/{guid}/status and
+  DELETE /api/strategies/{guid} from admins.
+- neodesk api-tokens list shows which tokens are full.
+- neodesk prints durations under a second in milliseconds.
+- Deleting an account through the API server removes the note of the
+  API token that created it.
+- openapi.json describes every field the API answers; the CDAP device
+  routes answer 400 for a device ID of "." or "..".
 
 ---
 
