@@ -107972,6 +107972,45 @@
        "last_super_admin": {
         "type": "boolean",
         "description": "It is the last Super admin that can sign in"
+       },
+       "created_with_token": {
+        "type": "object",
+        "description": "The API token the account was created with (users API or SCIM), while the console keeps the note of it; left out for an account made otherwise",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The token's public id"
+         },
+         "hint": {
+          "type": "string",
+          "description": "How lists show the token: ndt_<id>_…"
+         },
+         "name": {
+          "type": "string",
+          "description": "The token's name, empty once the token is deleted"
+         },
+         "at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the account was created with it"
+         },
+         "state": {
+          "type": "string",
+          "enum": [
+           "active",
+           "expired",
+           "revoked",
+           "deleted"
+          ]
+         }
+        },
+        "required": [
+         "id",
+         "hint",
+         "name",
+         "at",
+         "state"
+        ]
        }
       }
      }
