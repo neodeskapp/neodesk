@@ -4010,7 +4010,8 @@
     "approve_key": "Phê duyệt khóa mới",
     "approve_key_title": "Phê duyệt khóa mới?",
     "approve_key_effect": "Sau đó {device} có thể tham gia lại bằng lời mời của mình. Các token thiết bị và phiên cũ sẽ kết thúc. Chỉ phê duyệt khóa mà bạn đang chờ, chẳng hạn sau khi cài đặt lại.",
-    "approve_key_done": "Đã phê duyệt khóa mới. Máy tính giờ có thể tham gia lại bằng lời mời của mình."
+    "approve_key_done": "Đã phê duyệt khóa mới. Máy tính giờ có thể tham gia lại bằng lời mời của mình.",
+    "network_app_too_old": "Ứng dụng này quá cũ để báo cáo lưu lượng mạng cho máy chủ này. Hãy cập nhật NeoDesk trên máy tính."
   },
   "inventory": {
     "os": "Hệ điều hành",

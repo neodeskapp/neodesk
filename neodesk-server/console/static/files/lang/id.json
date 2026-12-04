@@ -4010,7 +4010,8 @@
     "approve_key": "Setujui kunci baru",
     "approve_key_title": "Setujui kunci baru?",
     "approve_key_effect": "{device} lalu dapat bergabung lagi dengan undangannya. Token perangkat dan sesi lamanya berakhir. Setujui hanya kunci yang Anda harapkan, misalnya setelah instal ulang.",
-    "approve_key_done": "Kunci baru disetujui. Komputer kini dapat bergabung lagi dengan undangannya."
+    "approve_key_done": "Kunci baru disetujui. Komputer kini dapat bergabung lagi dengan undangannya.",
+    "network_app_too_old": "Aplikasi ini terlalu lama untuk melaporkan lalu lintas jaringan ke server ini. Perbarui NeoDesk di komputer."
   },
   "inventory": {
     "os": "Sistem operasi",

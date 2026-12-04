@@ -4010,7 +4010,8 @@
     "approve_key": "Yeni anahtarı onayla",
     "approve_key_title": "Yeni anahtar onaylansın mı?",
     "approve_key_effect": "{device} daha sonra davetiyle yeniden katılabilir. Eski cihaz belirteçleri ve oturumları sona erer. Yalnızca beklediğiniz bir anahtarı onaylayın, örneğin yeniden kurulumdan sonra.",
-    "approve_key_done": "Yeni anahtar onaylandı. Bilgisayar artık davetiyle yeniden katılabilir."
+    "approve_key_done": "Yeni anahtar onaylandı. Bilgisayar artık davetiyle yeniden katılabilir.",
+    "network_app_too_old": "Bu uygulama, ağ trafiğini bu sunucuya bildiremeyecek kadar eski. Bilgisayardaki NeoDesk'i güncelleyin."
   },
   "inventory": {
     "os": "İşletim sistemi",

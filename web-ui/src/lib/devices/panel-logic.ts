@@ -929,6 +929,20 @@ function snapshotLoad(d: PanelDevice): Load | null {
 	};
 }
 
+/**
+ * The app reports its network rates with the names from before the 4.0
+ * server (received_per_second, transmitted_per_second: NeoDesk Desktop up
+ * to 1.6.0-rc.1, the Companion up to 0.0.14), which the server no longer
+ * reads, so there is no network chart to show
+ */
+export function networkFromOldApp(d: PanelDevice): boolean {
+	const snap = snapshot(d, 'metrics');
+	if (!snap) return false;
+	const network = obj(snap.data.network);
+	if ('received_bps' in network || 'transmitted_bps' in network) return false;
+	return 'received_per_second' in network || 'transmitted_per_second' in network;
+}
+
 /** The newer of the latest heartbeat to the console and the telemetry snapshot; null when there is neither */
 export function currentLoad(d: PanelDevice): Load | null {
 	const m = obj(d.metrics);

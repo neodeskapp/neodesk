@@ -4004,7 +4004,8 @@
     "approve_key": "Nieuwe sleutel goedkeuren",
     "approve_key_title": "Nieuwe sleutel goedkeuren?",
     "approve_key_effect": "{device} kan dan opnieuw lid worden met zijn uitnodiging. De oude apparaattokens en sessies eindigen. Keur alleen een sleutel goed die u verwacht, bijvoorbeeld na een herinstallatie.",
-    "approve_key_done": "Nieuwe sleutel goedgekeurd. De computer kan nu opnieuw lid worden met zijn uitnodiging."
+    "approve_key_done": "Nieuwe sleutel goedgekeurd. De computer kan nu opnieuw lid worden met zijn uitnodiging.",
+    "network_app_too_old": "Deze app is te oud om netwerkverkeer aan deze server te melden. Werk NeoDesk op de computer bij."
   },
   "inventory": {
     "os": "Besturingssysteem",

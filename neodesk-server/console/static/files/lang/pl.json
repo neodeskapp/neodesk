@@ -4067,7 +4067,8 @@
     "approve_key": "Zatwierdź nowy klucz",
     "approve_key_title": "Zatwierdzić nowy klucz?",
     "approve_key_effect": "{device} będzie mógł wtedy dołączyć ponownie ze swoim zaproszeniem. Jego stare tokeny urządzenia i sesje wygasną. Zatwierdzaj tylko klucz, którego się spodziewasz, np. po ponownej instalacji.",
-    "approve_key_done": "Nowy klucz zatwierdzony. Komputer może teraz dołączyć ponownie ze swoim zaproszeniem."
+    "approve_key_done": "Nowy klucz zatwierdzony. Komputer może teraz dołączyć ponownie ze swoim zaproszeniem.",
+    "network_app_too_old": "Ta aplikacja jest zbyt stara, aby zgłaszać ruch sieciowy do tego serwera. Zaktualizuj NeoDesk na komputerze."
   },
   "inventory": {
     "os": "System operacyjny",
