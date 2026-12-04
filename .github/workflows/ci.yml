@@ -755,16 +755,27 @@ jobs:
           key: playwright-${{ runner.os }}-${{ env.PLAYWRIGHT }}-chromium-firefox
 
       # The sign-in of the global setup uses Chromium, so every shard needs both
+      # The system packages come from the runner's Ubuntu mirror, which
+      # once stalled for 22 minutes (#605). Each try gets TRY_LIMIT, the
+      # second without the Azure mirror. timeout runs as root, so it can
+      # stop the apt-get it started.
       - name: Install the browsers
         working-directory: web-ui
+        timeout-minutes: 10
         env:
           CACHED: ${{ steps.browsers.outputs.cache-hit }}
+          TRY_LIMIT: 4m
         run: |
-          if [ "$CACHED" = true ]; then
-            npx playwright install-deps chromium firefox
-          else
-            npx playwright install --with-deps chromium firefox
-          fi
+          pw="$PWD/node_modules/.bin/playwright"
+          [ "$CACHED" = true ] || timeout "$TRY_LIMIT" "$pw" install chromium firefox
+          for try in 1 2; do
+            sudo env "PATH=$PATH" timeout "$TRY_LIMIT" "$pw" install-deps chromium firefox && exit 0
+            echo "::warning::installing the browsers' system packages failed or took longer than $TRY_LIMIT (try $try)"
+            sudo dpkg --configure -a || true
+            sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt 2>/dev/null || true
+            sudo sed -i 's|//azure\.archive\.ubuntu\.com|//archive.ubuntu.com|g' /etc/apt/sources.list.d/*.sources /etc/apt/sources.list 2>/dev/null || true
+          done
+          exit 1
 
       # Saved before the tests run: after a failed test the job would save nothing
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -829,13 +840,28 @@ jobs:
           cache: npm
           cache-dependency-path: web-ui/package-lock.json
 
-      - name: Install dependencies and the browser
+      - name: Install dependencies
         working-directory: web-ui
+        run: npx -y npm@11.6.2 ci --no-audit --no-fund
+
+      # As in the e2e job: a stalled mirror gets one more try without it
+      - name: Install the browser
+        working-directory: web-ui
+        timeout-minutes: 10
         env:
           BROWSER: ${{ matrix.browser }}
+          TRY_LIMIT: 4m
         run: |
-          npx -y npm@11.6.2 ci --no-audit --no-fund
-          npx playwright install --with-deps "$BROWSER"
+          pw="$PWD/node_modules/.bin/playwright"
+          timeout "$TRY_LIMIT" "$pw" install "$BROWSER"
+          for try in 1 2; do
+            sudo env "PATH=$PATH" timeout "$TRY_LIMIT" "$pw" install-deps "$BROWSER" && exit 0
+            echo "::warning::installing the browser's system packages failed or took longer than $TRY_LIMIT (try $try)"
+            sudo dpkg --configure -a || true
+            sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt 2>/dev/null || true
+            sudo sed -i 's|//azure\.archive\.ubuntu\.com|//archive.ubuntu.com|g' /etc/apt/sources.list.d/*.sources /etc/apt/sources.list 2>/dev/null || true
+          done
+          exit 1
 
       - name: Wait for the test instance
         run: bash .github/test-stack/up.sh wait fresh
