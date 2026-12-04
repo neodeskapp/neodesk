@@ -406,11 +406,13 @@ export class RDProtocol {
 	/**
 	 * Build PublicKey message for secure handshake
 	 */
-	buildPublicKey(asymPk: Uint8Array, symKey: Uint8Array): hbb.MessageInit {
+	buildPublicKey(asymPk: Uint8Array, symKey: Uint8Array, kxVersion = 0): hbb.MessageInit {
 		return {
 			publicKey: {
 				asymmetricValue: asymPk,
-				symmetricValue: symKey
+				symmetricValue: symKey,
+				// Left out at 0, as a viewer from before versions sends it
+				...(kxVersion > 0 ? { kxVersion } : {})
 			}
 		};
 	}

@@ -1391,7 +1391,7 @@ export class RDSession {
 
 		this.crypto.generateKeyPair();
 		this.crypto.generateSymmetricKey();
-		this.crypto.setPeerPublicKey(checked.peerPk);
+		this.crypto.setPeerPublicKey(checked.peerPk, checked.kxVersion);
 		this._completeKeyExchange();
 	}
 
@@ -1405,9 +1405,11 @@ export class RDSession {
 		const peerPk = this.crypto.peerPk;
 		if (!peerPk) return;
 		const keyMsg = this.crypto.createSymmetricKeyMsg(peerPk);
-		this._debugRelay(`[RDSession] Completing key exchange: sealed=${keyMsg.symmetricValue.length} bytes`);
+		this._debugRelay(
+			`[RDSession] Completing key exchange: sealed=${keyMsg.symmetricValue.length} bytes, version ${keyMsg.kxVersion}`
+		);
 
-		const pkMsg = this.proto.buildPublicKey(keyMsg.asymmetricValue, keyMsg.symmetricValue);
+		const pkMsg = this.proto.buildPublicKey(keyMsg.asymmetricValue, keyMsg.symmetricValue, keyMsg.kxVersion);
 		this._sendPeerMessage(pkMsg);
 
 		// Enable outgoing encryption (counters start at 0)

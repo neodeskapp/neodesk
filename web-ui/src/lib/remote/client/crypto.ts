@@ -10,9 +10,13 @@
  *   sequential counter-based nonces (NOT random prepended)
  * - Nonce = u64 little-endian counter, zero-padded to 24 bytes
  * - secretbox output = 16-byte Poly1305 MAC + ciphertext (no nonce prefix)
+ * - Key exchange version 1 (kx.ts): one key per direction derived from the
+ *   exchanged key, when the device offers it; version 0, one key both ways,
+ *   for devices from before versions
  */
 import nacl from 'tweetnacl';
 import type { IdPk } from './generated/protos.ts';
+import { kxVersionFor, splitSessionKeys } from './kx.ts';
 
 /** The generated IdPk class (its static decode), for decoding signed ids */
 export interface RDIdPkType {
@@ -23,6 +27,8 @@ export interface RDIdPkType {
 export interface RDSymmetricKeyMsg {
 	asymmetricValue: Uint8Array;
 	symmetricValue: Uint8Array;
+	/** The key exchange version picked, for PublicKey.kx_version */
+	kxVersion: number;
 }
 
 /** A SignedId split into its signature and the IdPk it signs */
@@ -32,6 +38,8 @@ export interface RDParsedSignedId {
 	signature: Uint8Array;
 	payload: Uint8Array;
 	signatureVerified: boolean | null;
+	/** The newest key exchange version the device speaks (IdPk.kx_version; 0 when absent) */
+	kxVersion: number;
 }
 
 /** A verified IdPk */
@@ -42,7 +50,7 @@ export interface RDVerifiedIdPk {
 }
 
 /** checkPeer's answer: the device's session key, or why it was refused */
-export type RDPeerCheck = { peerPk: Uint8Array } | { error: string };
+export type RDPeerCheck = { peerPk: Uint8Array; kxVersion: number } | { error: string };
 
 /** tryDecrypt's answer: the plaintext and the receive sequence number to commit */
 export interface RDDecryptSpec {
@@ -64,8 +72,19 @@ function errorMessage(err: unknown): unknown {
 export type LoginAnswer = (salt: string, challenge: string) => Promise<Uint8Array | null>;
 
 export class RDCrypto {
-	/** Symmetric encryption key (32 bytes, XSalsa20-Poly1305) */
+	/** The exchanged key (32 bytes), sealed for the device */
 	secretKey: Uint8Array | null;
+	/**
+	 * The keys frames go out and come in under, set by createSymmetricKeyMsg:
+	 * the exchanged key both ways at key exchange version 0, one derived key
+	 * per direction at 1. Unset, both are secretKey.
+	 */
+	sendKey: Uint8Array | null;
+	recvKey: Uint8Array | null;
+	/** The newest key exchange version the device offered in its signed identity */
+	peerKxVersion: number;
+	/** The key exchange version this session runs */
+	kxVersion: number;
 	/** Our ephemeral Curve25519 keypair {publicKey, secretKey} */
 	asymKeyPair: nacl.BoxKeyPair | null;
 	/** Peer's ephemeral Curve25519 public key */
@@ -79,6 +98,10 @@ export class RDCrypto {
 
 	constructor() {
 		this.secretKey = null;
+		this.sendKey = null;
+		this.recvKey = null;
+		this.peerKxVersion = 0;
+		this.kxVersion = 0;
 		this.asymKeyPair = null;
 		this.peerPk = null;
 		this.enabled = false;
@@ -105,9 +128,11 @@ export class RDCrypto {
 	/**
 	 * Set the peer's ephemeral Curve25519 public key
 	 * @param pk - 32-byte Curve25519 public key
+	 * @param kxVersion - the key exchange version the device offered beside it
 	 */
-	setPeerPublicKey(pk: Uint8Array): void {
+	setPeerPublicKey(pk: Uint8Array, kxVersion = 0): void {
 		this.peerPk = pk;
+		this.peerKxVersion = kxVersion;
 	}
 
 	/**
@@ -133,9 +158,24 @@ export class RDCrypto {
 			this.asymKeyPair.secretKey // our ephemeral Curve25519 sk
 		);
 
+		// The highest version both speak; the device's offer was signed, so it
+		// cannot have been lowered on the way. Our pick goes into the
+		// transcript, so a pick changed on the way leaves the device with other
+		// keys than ours.
+		this.kxVersion = kxVersionFor(this.peerKxVersion);
+		const keys = splitSessionKeys(this.secretKey, true, {
+			initiatorPk: this.asymKeyPair.publicKey,
+			responderPk: theirPk,
+			advertised: this.peerKxVersion,
+			picked: this.kxVersion
+		});
+		this.sendKey = keys.send;
+		this.recvKey = keys.recv;
+
 		return {
 			asymmetricValue: this.asymKeyPair.publicKey, // our ephemeral pk (32 bytes)
-			symmetricValue: sealed // box-encrypted symmetric key (48 bytes = 16 MAC + 32 key)
+			symmetricValue: sealed, // box-encrypted symmetric key (48 bytes = 16 MAC + 32 key)
+			kxVersion: this.kxVersion
 		};
 	}
 
@@ -171,7 +211,8 @@ export class RDCrypto {
 				peerPk: new Uint8Array(peerPk),
 				signature: new Uint8Array(signature),
 				payload: new Uint8Array(payload),
-				signatureVerified: null // set by verifySignedId()
+				signatureVerified: null, // set by verifySignedId()
+				kxVersion: idPk.kxVersion || 0
 			};
 		} catch (err) {
 			console.warn('[RDCrypto] Failed to decode IdPk:', errorMessage(err));
@@ -331,7 +372,7 @@ export class RDCrypto {
 		if (identity.peerId !== String(deviceId) || parsed.peerId !== String(deviceId)) {
 			return { error: 'Handshake failed: the device answered for another ID' };
 		}
-		return { peerPk: parsed.peerPk };
+		return { peerPk: parsed.peerPk, kxVersion: parsed.kxVersion };
 	}
 
 	/**
@@ -369,11 +410,12 @@ export class RDCrypto {
 	 * @returns MAC + ciphertext
 	 */
 	encrypt(plaintext: Uint8Array): Uint8Array {
-		if (!this.secretKey) throw new Error('No symmetric key set');
+		const key = this.sendKey ?? this.secretKey;
+		if (!key) throw new Error('No symmetric key set');
 
 		this._sendSeq++;
 		const nonce = this._counterNonce(this._sendSeq);
-		return nacl.secretbox(plaintext, nonce, this.secretKey);
+		return nacl.secretbox(plaintext, nonce, key);
 	}
 
 	/**
@@ -383,11 +425,12 @@ export class RDCrypto {
 	 * @returns plaintext or null if decryption fails
 	 */
 	decrypt(data: Uint8Array): Uint8Array | null {
-		if (!this.secretKey) throw new Error('No symmetric key set');
+		const key = this.recvKey ?? this.secretKey;
+		if (!key) throw new Error('No symmetric key set');
 
 		this._recvSeq++;
 		const nonce = this._counterNonce(this._recvSeq);
-		return nacl.secretbox.open(data, nonce, this.secretKey);
+		return nacl.secretbox.open(data, nonce, key);
 	}
 
 	/**
@@ -561,10 +604,11 @@ export class RDCrypto {
 	 * @param data - MAC + ciphertext
 	 */
 	tryDecrypt(data: Uint8Array): RDDecryptSpec | null {
-		if (!this.secretKey) return null;
+		const key = this.recvKey ?? this.secretKey;
+		if (!key) return null;
 		const nextSeq = this._recvSeq + 1;
 		const nonce = this._counterNonce(nextSeq);
-		const result = nacl.secretbox.open(data, nonce, this.secretKey);
+		const result = nacl.secretbox.open(data, nonce, key);
 		if (!result) return null;
 		return { plaintext: result, seq: nextSeq };
 	}
