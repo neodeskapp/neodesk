@@ -59,6 +59,7 @@
 	import {
 		accessLines,
 		auditHref,
+		createdWithToken,
 		orgsLine,
 		permissionSentences,
 		signInFacts
@@ -366,6 +367,7 @@
 		return l ? l.native || l.name || code : code;
 	});
 	const sentenceGroups = $derived(user ? permissionSentences(user.permissions, t) : []);
+	const tokenLine = $derived(user ? createdWithToken(user, t) : undefined);
 	const scopeLines = $derived(user ? accessLines(user, scope, groupName, t) : []);
 	const orgsText = $derived(orgsLine(orgs, t));
 	const states = $derived(user ? signInFacts(user) : []);
@@ -467,7 +469,8 @@
 								{ label: t('settings.language'), value: languageName },
 								{ label: t('users.time_zone'), value: u.time_zone, empty: t('users.time_zone_none') },
 								{ label: t('users.last_login'), value: lastValue },
-								{ label: t('users.created'), value: createdValue }
+								{ label: t('users.created'), value: createdValue },
+								...(tokenLine ? [{ label: t('users.created_with_token'), value: tokenLine }] : [])
 							]}
 						/>
 					</section>

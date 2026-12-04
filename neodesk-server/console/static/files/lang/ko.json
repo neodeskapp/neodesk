@@ -3383,7 +3383,12 @@
     "can_device_fields_restricted": "제한된 장치 필드를 볼 수 있음",
     "formats_invalid": "목록에서 형식을 선택하세요.",
     "clock_invalid": "자동, 12시간, 24시간 중에서 선택하세요.",
-    "formats_hint": "이 사람에게 날짜, 시간, 숫자가 표시되는 방식입니다. 자동은 그 사람의 브라우저를 따릅니다."
+    "formats_hint": "이 사람에게 날짜, 시간, 숫자가 표시되는 방식입니다. 자동은 그 사람의 브라우저를 따릅니다.",
+    "created_with_token": "생성에 사용된 API 토큰",
+    "token_name_hint": "{name}({hint})",
+    "token_revoked": "{token}, 이후 취소됨",
+    "token_expired": "{token}, 이후 만료됨",
+    "token_deleted": "{hint}, 이후 삭제됨"
   },
   "folders": {
     "title": "폴더",

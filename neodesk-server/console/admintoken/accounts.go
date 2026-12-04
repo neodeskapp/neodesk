@@ -170,3 +170,62 @@ func accountNames(list []Account) string {
 	}
 	return strings.Join(names, ", ")
 }
+
+// AccountToken is the token that created an account, as the account's page
+// names it.
+type AccountToken struct {
+	// ID is the token's public id and Hint how lists show it ("ndt_<id>_…").
+	ID   string `json:"id"`
+	Hint string `json:"hint"`
+	// Name is the token's name, "" when the token is deleted.
+	Name string `json:"name"`
+	// At is when the account was created with it (RFC 3339, UTC).
+	At string `json:"at"`
+	// State is "active", "expired", "revoked", or "deleted" when the
+	// console no longer has the token.
+	State string `json:"state"`
+}
+
+// CreatedBy is the token that created the account userID, nil when the
+// console noted none.
+func (s *Service) CreatedBy(ctx context.Context, userID int64) (*AccountToken, error) {
+	if userID <= 0 {
+		return nil, nil
+	}
+	if ok, err := hasTable(ctx, s.db, "server_config"); err != nil || !ok {
+		return nil, err
+	}
+	rows, err := s.db.Query(ctx, `SELECT value FROM server_config WHERE key LIKE ? ESCAPE '\'`,
+		`token\_account\_%\_`+strconv.FormatInt(userID, 10))
+	if err != nil {
+		return nil, fmt.Errorf("read the token of an account: %w", err)
+	}
+	var found *notedAccount
+	for rows.Next() {
+		var raw string
+		if err := rows.Scan(&raw); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		var n notedAccount
+		if json.Unmarshal([]byte(raw), &n) == nil && n.UserID == userID && n.Token != "" && (found == nil || n.At < found.At) {
+			found = &n
+		}
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	if found == nil {
+		return nil, nil
+	}
+	out := &AccountToken{ID: found.Token, Hint: Prefix + found.Token + "_…", At: found.At, State: "deleted"}
+	tok, err := s.Get(ctx, found.Token)
+	if err != nil {
+		return nil, err
+	}
+	if tok != nil {
+		out.Name, out.State = tok.Name, tok.State(s.now())
+	}
+	return out, nil
+}

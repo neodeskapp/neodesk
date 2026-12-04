@@ -3383,7 +3383,12 @@
     "can_device_fields_restricted": "Puede ver los campos de dispositivo restringidos",
     "formats_invalid": "Elija formatos de la lista.",
     "clock_invalid": "Elija Automático, 12 horas o 24 horas.",
-    "formats_hint": "Cómo ve esta persona las fechas, las horas y los números. Automático sigue su navegador."
+    "formats_hint": "Cómo ve esta persona las fechas, las horas y los números. Automático sigue su navegador.",
+    "created_with_token": "Creado con token de API",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, revocado desde entonces",
+    "token_expired": "{token}, caducado desde entonces",
+    "token_deleted": "{hint}, eliminado desde entonces"
   },
   "folders": {
     "title": "Carpetas",

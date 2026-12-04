@@ -3389,7 +3389,12 @@
     "can_device_fields_restricted": "Kısıtlı cihaz alanlarını görebilir",
     "formats_invalid": "Listeden biçim seçin.",
     "clock_invalid": "Otomatik, 12 saat ya da 24 saat seçin.",
-    "formats_hint": "Bu kişi için tarihlerin, saatlerin ve sayıların nasıl görüneceği. Otomatik, kişinin tarayıcısını izler."
+    "formats_hint": "Bu kişi için tarihlerin, saatlerin ve sayıların nasıl görüneceği. Otomatik, kişinin tarayıcısını izler.",
+    "created_with_token": "Oluşturan API belirteci",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, sonradan iptal edildi",
+    "token_expired": "{token}, sonradan süresi doldu",
+    "token_deleted": "{hint}, sonradan silindi"
   },
   "folders": {
     "title": "Klasörler",

@@ -190,3 +190,62 @@ func testTokenAccountNotes(t *testing.T, w *world) {
 		t.Errorf("after the delete: %q, want amy,cid,dot", gotNames)
 	}
 }
+
+// An account's page names the API token that created it (#653): name,
+// hint and state, while the note exists; the token's revoke and deletion
+// show as its state. An account made in the browser names none.
+func TestTheUserPageNamesTheTokenThatCreatedTheAccount(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) { testUserPageNamesTheToken(t, madeWorld(t, db)) })
+}
+
+func testUserPageNamesTheToken(t *testing.T, w *world) {
+	ctx := context.Background()
+	value, id := w.makeToken("super_admin", `{"name":"provisioning","permissions":`+allAdmin+`,"read_only":false,"expires_in_days":1}`)
+	tok, browser := w.bearer(value), w.agent().signIn("super_admin")
+	if res := tok.postJSON("/api/users", `{"username":"amy","password":"Long-enough-pw-42!","role":"viewer"}`); res.status != http.StatusOK && res.status != http.StatusCreated {
+		t.Fatalf("create amy with the token: %d %s", res.status, res.body)
+	}
+	if res := browser.post("/api/users", `{"username":"bert","password":"Long-enough-pw-42!","role":"viewer"}`); res.status != http.StatusOK && res.status != http.StatusCreated {
+		t.Fatalf("create bert in the browser: %d %s", res.status, res.body)
+	}
+	type creator struct {
+		ID, Hint, Name, At, State string
+	}
+	page := func(username string) *creator {
+		t.Helper()
+		var uid int64
+		if err := w.db.QueryRow(ctx, `SELECT id FROM users WHERE username = ?`, username).Scan(&uid); err != nil {
+			t.Fatal(err)
+		}
+		res := browser.get("/api/users/" + strconv.FormatInt(uid, 10))
+		var out struct {
+			Data struct {
+				CreatedWithToken *creator `json:"created_with_token"`
+			} `json:"data"`
+		}
+		if res.status != http.StatusOK || json.Unmarshal([]byte(res.body), &out) != nil {
+			t.Fatalf("page of %s: %d %s", username, res.status, res.body)
+		}
+		return out.Data.CreatedWithToken
+	}
+	got := page("amy")
+	if got == nil || got.ID != id || got.Name != "provisioning" || got.Hint != "ndt_"+id+"_…" || got.State != "active" ||
+		!regexp.MustCompile(`^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$`).MatchString(got.At) {
+		t.Fatalf("amy's page: %+v", got)
+	}
+	if got := page("bert"); got != nil {
+		t.Fatalf("bert was made in the browser, the page names %+v", got)
+	}
+	if res := browser.do("DELETE", "/api/panel/api-tokens/"+id, "", "X-CSRF-Token", browser.csrf()); res.status != http.StatusOK {
+		t.Fatalf("revoke: %d %s", res.status, res.body)
+	}
+	if got := page("amy"); got == nil || got.Name != "provisioning" || got.State != "revoked" {
+		t.Fatalf("after the revoke: %+v", got)
+	}
+	if _, err := w.db.Exec(ctx, `DELETE FROM admin_tokens WHERE public_id = ?`, id); err != nil {
+		t.Fatal(err)
+	}
+	if got := page("amy"); got == nil || got.Name != "" || got.Hint != "ndt_"+id+"_…" || got.State != "deleted" {
+		t.Fatalf("after the token is gone: %+v", got)
+	}
+}

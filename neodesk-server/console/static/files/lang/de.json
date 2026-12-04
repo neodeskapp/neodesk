@@ -3383,7 +3383,12 @@
     "can_device_fields_restricted": "Kann eingeschränkte Gerätefelder sehen",
     "formats_invalid": "Wähl Formate aus der Liste.",
     "clock_invalid": "Wähl Automatisch, 12 Stunden oder 24 Stunden.",
-    "formats_hint": "Wie Datum, Uhrzeit und Zahlen für diese Person aussehen. Automatisch folgt ihrem Browser."
+    "formats_hint": "Wie Datum, Uhrzeit und Zahlen für diese Person aussehen. Automatisch folgt ihrem Browser.",
+    "created_with_token": "Erstellt mit API-Token",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, inzwischen widerrufen",
+    "token_expired": "{token}, inzwischen abgelaufen",
+    "token_deleted": "{hint}, inzwischen gelöscht"
   },
   "folders": {
     "title": "Ordner",

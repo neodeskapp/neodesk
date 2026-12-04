@@ -3383,7 +3383,12 @@
     "can_device_fields_restricted": "制限付きデバイスフィールドを表示できる",
     "formats_invalid": "一覧から表示形式を選んでください。",
     "clock_invalid": "自動、12 時間制、24 時間制のいずれかを選んでください。",
-    "formats_hint": "この人に表示される日付、時刻、数値の形式です。自動ではその人のブラウザーに合わせます。"
+    "formats_hint": "この人に表示される日付、時刻、数値の形式です。自動ではその人のブラウザーに合わせます。",
+    "created_with_token": "作成した API トークン",
+    "token_name_hint": "{name}（{hint}）",
+    "token_revoked": "{token}、その後取り消し済み",
+    "token_expired": "{token}、その後期限切れ",
+    "token_deleted": "{hint}、その後削除済み"
   },
   "folders": {
     "title": "フォルダー",

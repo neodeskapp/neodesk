@@ -3389,7 +3389,12 @@
     "can_device_fields_restricted": "Có thể xem các trường thiết bị bị hạn chế",
     "formats_invalid": "Chọn định dạng trong danh sách.",
     "clock_invalid": "Chọn Tự động, 12 giờ hoặc 24 giờ.",
-    "formats_hint": "Cách ngày, giờ và số hiển thị cho người này. Tự động theo trình duyệt của họ."
+    "formats_hint": "Cách ngày, giờ và số hiển thị cho người này. Tự động theo trình duyệt của họ.",
+    "created_with_token": "Tạo bằng token API",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, sau đó đã bị thu hồi",
+    "token_expired": "{token}, sau đó đã hết hạn",
+    "token_deleted": "{hint}, sau đó đã bị xóa"
   },
   "folders": {
     "title": "Thư mục",

@@ -3408,7 +3408,12 @@
         "can_device_fields_restricted": "Can see restricted device fields",
         "formats_invalid": "Choose formats from the list.",
         "clock_invalid": "Choose Automatic, 12-hour or 24-hour.",
-        "formats_hint": "How dates, times and numbers read for this person. Automatic follows their browser."
+        "formats_hint": "How dates, times and numbers read for this person. Automatic follows their browser.",
+        "created_with_token": "Created with API token",
+        "token_name_hint": "{name} ({hint})",
+        "token_revoked": "{token}, revoked since",
+        "token_expired": "{token}, expired since",
+        "token_deleted": "{hint}, deleted since"
     },
     "folders": {
         "title": "Folders",

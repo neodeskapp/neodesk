@@ -3383,7 +3383,12 @@
     "can_device_fields_restricted": "Può vedere i campi dispositivo riservati",
     "formats_invalid": "Scegli i formati dall'elenco.",
     "clock_invalid": "Scegli Automatico, 12 ore o 24 ore.",
-    "formats_hint": "Come questa persona vede date, orari e numeri. Automatico segue il suo browser."
+    "formats_hint": "Come questa persona vede date, orari e numeri. Automatico segue il suo browser.",
+    "created_with_token": "Creato con token API",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, revocato nel frattempo",
+    "token_expired": "{token}, scaduto nel frattempo",
+    "token_deleted": "{hint}, eliminato nel frattempo"
   },
   "folders": {
     "title": "Cartelle",

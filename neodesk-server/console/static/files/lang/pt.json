@@ -3383,7 +3383,12 @@
     "can_device_fields_restricted": "Pode ver os campos de dispositivo restritos",
     "formats_invalid": "Escolha formatos da lista.",
     "clock_invalid": "Escolha Automático, 12 horas ou 24 horas.",
-    "formats_hint": "Como esta pessoa vê as datas, as horas e os números. Automático segue o navegador dela."
+    "formats_hint": "Como esta pessoa vê as datas, as horas e os números. Automático segue o navegador dela.",
+    "created_with_token": "Criado com token de API",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, entretanto revogado",
+    "token_expired": "{token}, entretanto expirado",
+    "token_deleted": "{hint}, entretanto eliminado"
   },
   "folders": {
     "title": "Pastas",

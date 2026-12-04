@@ -3404,7 +3404,12 @@
     "can_device_fields_restricted": "Peut voir les champs d'appareil restreints",
     "formats_invalid": "Choisissez des formats dans la liste.",
     "clock_invalid": "Choisissez Automatique, 12 heures ou 24 heures.",
-    "formats_hint": "La façon dont les dates, les heures et les nombres s'affichent pour cette personne. Automatique suit son navigateur."
+    "formats_hint": "La façon dont les dates, les heures et les nombres s'affichent pour cette personne. Automatique suit son navigateur.",
+    "created_with_token": "Créé avec le jeton d'API",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, révoqué depuis",
+    "token_expired": "{token}, expiré depuis",
+    "token_deleted": "{hint}, supprimé depuis"
   },
   "folders": {
     "title": "Dossiers",
