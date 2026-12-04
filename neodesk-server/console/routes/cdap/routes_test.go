@@ -183,6 +183,18 @@ var fixes = map[string]func(v *vector) bool{
 		}
 		return true
 	},
+	// A device ID the API client's path guard refuses ("." or "..", or
+	// ".." inside it) is 400, where Node answered 200 with success false
+	// (#724).
+	"#724": func(v *vector) bool {
+		if v.Status != 200 || !strings.HasPrefix(v.Request.Path, "/api/cdap/devices/") ||
+			!strings.Contains(v.Body, `"success":false`) ||
+			!strings.Contains(v.Body, "Invalid API path segment") && !strings.Contains(v.Body, "parent-directory segments") {
+			return false
+		}
+		v.Status = 400
+		return true
+	},
 	// The way back of the gateway switch is the setting's value when the
 	// API server named it as text, else "N", never its whole answer.
 	"RC5": returnsToText,

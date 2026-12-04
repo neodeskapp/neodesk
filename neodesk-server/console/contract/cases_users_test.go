@@ -222,6 +222,13 @@ func init() {
 			Name: "account-after-rename", Method: "PATCH", Path: "/api/users/{account}", As: "admin", Roles: signedOut,
 			Body: map[string]any{}, Volatile: []string{"data.id", "data.created_at"},
 		},
+		// The profile route answers the account as GET /api/users/{id}
+		// does, which openapi.json describes (#724)
+		contract.Case{
+			Name: "account-profile", Method: "PUT", Path: "/api/users/{account}/profile", As: "admin", Roles: signedOut,
+			Body:     map[string]any{"first_name": "Contract", "last_name": "Profile", "time_zone": "Europe/Berlin"},
+			Volatile: []string{"data.id", "data.created_at"},
+		},
 		contract.Case{Name: "account-delete-by-operator", Method: "DELETE", Path: "/api/users/{account}", As: "operator", Roles: signedOut},
 		contract.Case{Name: "account-delete", Method: "DELETE", Path: "/api/users/{account}", As: "admin", Roles: signedOut},
 		contract.Case{Name: "account-delete-again", Method: "DELETE", Path: "/api/users/{account}", As: "admin", Roles: signedOut},
