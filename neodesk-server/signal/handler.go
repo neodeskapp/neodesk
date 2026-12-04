@@ -2745,6 +2745,11 @@ func (s *Server) sendRelayResponse(target *peer.Entry, raddr *net.UDPAddr, msg *
 	s.sendUDP(resp, raddr)
 
 	// Forward RequestRelay to the target so it connects to hbbr with the same UUID.
+	// The controller got the target's signed key above and waits for the
+	// target's signed identity, so the target runs the secure handshake
+	// whenever there was a key to sign (#807). Stock rustdesk-server never
+	// sends this itself: it marks the punch hole symmetric and forwards the
+	// controller's own RequestRelay with the controller's secure flag.
 	reqRelay := &pb.RendezvousMessage{
 		Union: &pb.RendezvousMessage_RequestRelay{
 			RequestRelay: &pb.RequestRelay{
@@ -2752,7 +2757,7 @@ func (s *Server) sendRelayResponse(target *peer.Entry, raddr *net.UDPAddr, msg *
 				Uuid:               relayUUID,
 				SocketAddr:         crypto.EncodeAddr(raddr),
 				RelayServer:        targetRelay,
-				Secure:             false,
+				Secure:             len(signedPk) > 0,
 				ConnType:           msg.ConnType,
 				ControlPermissions: permissions,
 			},
