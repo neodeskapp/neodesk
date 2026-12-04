@@ -1515,8 +1515,14 @@ type RelayResponse struct {
 	SocketAddrV6    []byte                `protobuf:"bytes,10,opt,name=socket_addr_v6,json=socketAddrV6,proto3" json:"socket_addr_v6,omitempty"`
 	UpnpPort        int32                 `protobuf:"varint,11,opt,name=upnp_port,json=upnpPort,proto3" json:"upnp_port,omitempty"`
 	WebrtcSdpAnswer string                `protobuf:"bytes,12,opt,name=webrtc_sdp_answer,json=webrtcSdpAnswer,proto3" json:"webrtc_sdp_answer,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// The one-time caller secret of the relay session (NeoDesk): signal sets
+	// it only on the RelayResponse it sends the controller over a secure
+	// channel and clears any value a device put in. The controller copies it
+	// into LoginRequest.nd_caller_secret. The Go server reads and writes it
+	// as an unknown field (signal/caller_secret.go).
+	NdCallerSecret string `protobuf:"bytes,1001,opt,name=nd_caller_secret,json=ndCallerSecret,proto3" json:"nd_caller_secret,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *RelayResponse) Reset() {
@@ -1633,6 +1639,13 @@ func (x *RelayResponse) GetUpnpPort() int32 {
 func (x *RelayResponse) GetWebrtcSdpAnswer() string {
 	if x != nil {
 		return x.WebrtcSdpAnswer
+	}
+	return ""
+}
+
+func (x *RelayResponse) GetNdCallerSecret() string {
+	if x != nil {
+		return x.NdCallerSecret
 	}
 	return ""
 }
@@ -2982,7 +2995,7 @@ const file_rendezvous_proto_rawDesc = "" +
 	"\x12controlled_context\x18\n" +
 	" \x01(\v2\x16.hbb.ControlledContextR\x11controlledContext\x12\x1f\n" +
 	"\vswitch_code\x18\v \x01(\tR\n" +
-	"switchCode\"\xde\x02\n" +
+	"switchCode\"\x89\x03\n" +
 	"\rRelayResponse\x12\x1f\n" +
 	"\vsocket_addr\x18\x01 \x01(\fR\n" +
 	"socketAddr\x12\x12\n" +
@@ -2996,7 +3009,8 @@ const file_rendezvous_proto_rawDesc = "" +
 	"\x0esocket_addr_v6\x18\n" +
 	" \x01(\fR\fsocketAddrV6\x12\x1b\n" +
 	"\tupnp_port\x18\v \x01(\x05R\bupnpPort\x12*\n" +
-	"\x11webrtc_sdp_answer\x18\f \x01(\tR\x0fwebrtcSdpAnswerB\a\n" +
+	"\x11webrtc_sdp_answer\x18\f \x01(\tR\x0fwebrtcSdpAnswer\x12)\n" +
+	"\x10nd_caller_secret\x18\xe9\a \x01(\tR\x0endCallerSecretB\a\n" +
 	"\x05union\"\"\n" +
 	"\x0eSoftwareUpdate\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\"\x8b\x02\n" +

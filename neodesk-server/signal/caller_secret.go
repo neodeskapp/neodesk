@@ -23,8 +23,7 @@ import (
 // secret on: signal clears what a device put in.
 //
 // The field is nd_caller_secret = 1001 of RelayResponse in
-// protos/rendezvous.proto. The generated Go code predates it, so signal
-// reads and writes it as an unknown field of the message.
+// protos/rendezvous.proto (RelayResponse.NdCallerSecret).
 
 // callerSecretField is RelayResponse.nd_caller_secret.
 const callerSecretField protowire.Number = 1001
@@ -42,41 +41,17 @@ func mintCallerSecret() (secret, hash string) {
 
 // callerSecretOf is the secret a RelayResponse carries, "" for none.
 func callerSecretOf(rr *pb.RelayResponse) string {
-	if rr == nil {
-		return ""
-	}
-	out := ""
-	b := rr.ProtoReflect().GetUnknown()
-	for len(b) > 0 {
-		num, typ, n := protowire.ConsumeTag(b)
-		if n < 0 {
-			return out
-		}
-		b = b[n:]
-		if num == callerSecretField && typ == protowire.BytesType {
-			v, m := protowire.ConsumeBytes(b)
-			if m < 0 {
-				return out
-			}
-			out = string(v)
-			b = b[m:]
-			continue
-		}
-		m := protowire.ConsumeFieldValue(num, typ, b)
-		if m < 0 {
-			return out
-		}
-		b = b[m:]
-	}
-	return out
+	return rr.GetNdCallerSecret()
 }
 
-// clearCallerSecret removes the secret from a RelayResponse and keeps its
-// other unknown fields.
+// clearCallerSecret removes the secret from a RelayResponse. A field 1001
+// of another wire type, which the decoder keeps as an unknown field, goes
+// too; the message's other unknown fields stay.
 func clearCallerSecret(rr *pb.RelayResponse) {
 	if rr == nil {
 		return
 	}
+	rr.NdCallerSecret = ""
 	b := rr.ProtoReflect().GetUnknown()
 	if len(b) == 0 {
 		return
@@ -106,13 +81,7 @@ func setCallerSecret(rr *pb.RelayResponse, secret string) {
 		return
 	}
 	clearCallerSecret(rr)
-	if secret == "" {
-		return
-	}
-	b := append([]byte(nil), rr.ProtoReflect().GetUnknown()...)
-	b = protowire.AppendTag(b, callerSecretField, protowire.BytesType)
-	b = protowire.AppendString(b, secret)
-	rr.ProtoReflect().SetUnknown(b)
+	rr.NdCallerSecret = secret
 }
 
 // stripCallerSecret clears the secret of a message about to go over a
