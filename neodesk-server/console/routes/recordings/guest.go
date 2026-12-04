@@ -130,7 +130,7 @@ func (h *handlers) guestStart(w http.ResponseWriter, r *http.Request) {
 		DeviceID:        t.id,
 		DeviceName:      t.name,
 		OrgID:           t.org,
-		SessionID:       h.sessionOf(ctx, t.id),
+		SessionID:       h.browserSessionOf(ctx, t.id),
 		Kind:            body.Kind,
 		Source:          "guest",
 		Format:          format,

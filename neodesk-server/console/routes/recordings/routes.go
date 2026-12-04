@@ -282,10 +282,24 @@ func (h *handlers) policyForbids(ctx context.Context, deviceID string) bool {
 
 // sessionOf is the open connection session of a device, the newest; nil
 // when the server knows none (a remote target, a terminal of an agent).
+// It is the session a recording the app on the device makes belongs to:
+// the app records any session to it.
 func (h *handlers) sessionOf(ctx context.Context, deviceID string) *int64 {
+	return h.openSession(ctx, `SELECT id FROM peer_connection_sessions WHERE host_id = ? AND ended_at IS NULL ORDER BY id DESC LIMIT 1`, deviceID)
+}
+
+// browserSessionOf is the newest open session of the device from the
+// console's browser viewer (an account's or a guest link's), the one a
+// browser recording belongs to; nil when there is none, or none yet. Sessions of
+// the apps on other computers are left out: one of those may be open at
+// the same time, or never got its end written (#701).
+func (h *handlers) browserSessionOf(ctx context.Context, deviceID string) *int64 {
+	return h.openSession(ctx, `SELECT id FROM peer_connection_sessions WHERE host_id = ? AND peer_id = ? AND ended_at IS NULL ORDER BY id DESC LIMIT 1`, deviceID, webRemotePeer)
+}
+
+func (h *handlers) openSession(ctx context.Context, query string, args ...any) *int64 {
 	var id int64
-	err := h.d.Store.QueryRow(ctx, `SELECT id FROM peer_connection_sessions WHERE host_id = ? AND ended_at IS NULL ORDER BY id DESC LIMIT 1`, deviceID).Scan(&id)
-	if err != nil {
+	if err := h.d.Store.QueryRow(ctx, query, args...).Scan(&id); err != nil {
 		return nil
 	}
 	return &id
