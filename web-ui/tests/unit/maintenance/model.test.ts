@@ -147,8 +147,8 @@ describe('the run of a window in the list', () => {
 
 	test('devices: the whole server, or a count with the first targets', () => {
 		expect(devicesText(win({ devices: -1 }), t)).toBe('maintenance.whole_server');
-		expect(devicesText(win({ devices: 1 }), t)).toBe('maintenance.devices_one {"count":1}');
-		expect(devicesText(win({ devices: 7 }), t)).toBe('maintenance.devices_many {"count":7}');
+		expect(devicesText(win({ devices: 1 }), t)).toBe('maintenance.devices_one {"count":"1"}');
+		expect(devicesText(win({ devices: 7 }), t)).toBe('maintenance.devices_many {"count":"7"}');
 		expect(scopeSummary('a\nb\nc\nd\ne')).toBe('a, b, c +2');
 		expect(scopeSummary('tag:linux')).toBe('tag:linux');
 	});

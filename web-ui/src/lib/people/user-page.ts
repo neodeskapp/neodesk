@@ -68,7 +68,9 @@ export function accessLines(
 	else if (scope.count === 0) out.push(t('users.page_scope_none'));
 	else
 		out.push(
-			t(pluralKey('users.page_scope_one', 'users.page_scope_many', scope.count), { count: scope.count })
+			t(pluralKey('users.page_scope_one', 'users.page_scope_many', scope.count), {
+				count: formatNumber(scope.count)
+			})
 		);
 	if (scope !== 'error' && scope && !scope.restricted) {
 		out.push(t('users.page_scope_all_why'));

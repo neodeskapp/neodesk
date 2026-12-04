@@ -17,6 +17,7 @@ import {
 	formatDateTime,
 	formatDuration,
 	formatList,
+	formatNumber,
 	formatTime,
 	formatWeekday,
 	knownZone as zoneKnown,
@@ -145,7 +146,9 @@ export function scopeTargets(scope: string): string[] {
 /** "Whole server", or "3 devices" */
 export function devicesText(w: Pick<MaintenanceWindow, 'devices'>, t: T): string {
 	if (w.devices < 0) return t('maintenance.whole_server');
-	return t(pluralKey('maintenance.devices_one', 'maintenance.devices_many', w.devices), { count: w.devices });
+	return t(pluralKey('maintenance.devices_one', 'maintenance.devices_many', w.devices), {
+		count: formatNumber(w.devices)
+	});
 }
 
 /** Up to `max` targets, then "+N" */
