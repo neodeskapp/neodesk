@@ -17,6 +17,10 @@ func (s *SQLiteDB) InsertAuditConnection(a *AuditConnection) error {
 		`INSERT INTO audit_connections (host_id, host_uuid, peer_id, peer_name, action, conn_type, session_id, ip)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
 		a.HostID, a.HostUUID, a.PeerID, a.PeerName, a.Action, a.ConnType, a.SessionID, a.IP)
+	if err != nil || !EndsSession(a.Action, a.SessionID) {
+		return err
+	}
+	_, err = s.db.Exec(EndSessionOnCloseSQL, a.HostID, a.SessionID, a.HostID)
 	return err
 }
 

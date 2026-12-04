@@ -643,6 +643,10 @@ type Database interface {
 	// Connection sessions — server-observed PunchHole/RequestRelay + relay end.
 	StartPeerConnectionSession(sess *PeerConnectionSession) (int64, error)
 	EndPeerConnectionSessionByRelay(relayUUID string) error
+	// EndPeerConnectionSessionsOfHosts ends the open connection sessions
+	// of devices that went offline: a direct connection has no relay whose
+	// close would end it. It returns how many it ended.
+	EndPeerConnectionSessionsOfHosts(hostIDs []string) (int64, error)
 	ListPeerConnectionSessions(hostID string, limit int) ([]*PeerConnectionSession, error)
 	CleanupOldPeerConnectionSessions(maxAge time.Duration) (int64, error)
 

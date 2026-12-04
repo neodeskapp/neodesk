@@ -55,3 +55,67 @@ func TestConnectionAuditTakesTheClientsFields(t *testing.T) {
 		}
 	})
 }
+
+// A direct connection has no relay whose close ends its session: the
+// device's close record does (#781). It ends the session of the controller
+// the device's authorized record of the same session id named, and leaves
+// other controllers' sessions and a later session of the same controller
+// open.
+func TestTheDevicesCloseRecordEndsItsConnectionSession(t *testing.T) {
+	storetest.Each(t, func(t *testing.T, db *store.DB) {
+		db = storetest.Prepare(t, db, storetest.GoServerFirst)
+		w := routetest.New(t, routetest.Options{DB: db, Env: map[string]string{"RATE_LIMIT_MAX": "1000"}})
+		machine := "4c4c4544-0042-3510-8048-b4c04f4d4c33"
+		mustExec(t, db, `INSERT INTO peers (id, uuid, hostname) VALUES ('900300012', ?, 'desk')`, hex.EncodeToString([]byte(machine)))
+		uuid := base64.StdEncoding.EncodeToString([]byte(machine))
+		ctx := context.Background()
+		earlier := db.Pick(`datetime('now', '-1 minute')`, `NOW() - INTERVAL '1 minute'`)
+		later := db.Pick(`datetime('now', '+1 hour')`, `NOW() + INTERVAL '1 hour'`)
+		open := func(peer, started string) int64 {
+			t.Helper()
+			mustExec(t, db, `INSERT INTO peer_connection_sessions (host_id, peer_id, transport, started_at, source)
+				VALUES ('900300012', ?, 'punch_hole', `+started+`, 'signal')`, peer)
+			var id int64
+			if err := db.QueryRow(ctx, `SELECT MAX(id) FROM peer_connection_sessions`).Scan(&id); err != nil {
+				t.Fatal(err)
+			}
+			return id
+		}
+		ended := func(id int64) bool {
+			t.Helper()
+			var n int
+			if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM peer_connection_sessions WHERE id = ? AND ended_at IS NOT NULL`, id).Scan(&n); err != nil {
+				t.Fatal(err)
+			}
+			return n == 1
+		}
+		direct := open("900200002", earlier)
+		other := open("900200003", earlier)
+		agent := w.SignedOut()
+		post := func(body string) {
+			t.Helper()
+			if got := agent.Do("POST", "/api/audit/conn", body); got.Status != 200 || got.Body != "{}" {
+				t.Fatalf("POST /api/audit/conn %s: %d %s", body, got.Status, got.Body)
+			}
+		}
+		post(`{"ip":"198.51.100.7","action":"new","id":"900300012","uuid":"` + uuid + `","conn_id":7,"session_id":4242,"nonce":"c1"}`)
+		post(`{"peer":["900200002","Front desk"],"type":0,"id":"900300012","uuid":"` + uuid + `","conn_id":7,"session_id":4242,"nonce":"c2"}`)
+		if ended(direct) {
+			t.Fatal("the session ended before the device reported the connection closed")
+		}
+		// The same controller connected again before the close arrived
+		again := open("900200002", later)
+		post(`{"action":"close","id":"900300012","uuid":"` + uuid + `","conn_id":7,"session_id":4242,"nonce":"c3"}`)
+		if !ended(direct) {
+			t.Error("the device reported the connection closed, and its session has no end")
+		}
+		if ended(other) || ended(again) {
+			t.Errorf("the close record ended another controller's session (%v) or a later one (%v)", ended(other), ended(again))
+		}
+		// A close record without a session id ends nothing
+		post(`{"action":"close","id":"900300012","uuid":"` + uuid + `","conn_id":8,"nonce":"c4"}`)
+		if ended(other) || ended(again) {
+			t.Error("a close record without a session id ended a session")
+		}
+	})
+}
