@@ -4,9 +4,13 @@ import (
 	"database/sql"
 	"errors"
 	"io"
+	"log"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/logging"
 )
 
 // A first argument that does not start with "-" names a command; flags and
@@ -34,6 +38,34 @@ func TestRunSubcommand(t *testing.T) {
 		if !strings.HasPrefix(cmd.usage, name) {
 			t.Errorf("the usage of %s does not start with its name", name)
 		}
+	}
+}
+
+// A command's log lines start with the UTC time with milliseconds, as the
+// server's do. Before, commands ran before the server set up its log, so
+// "migrate" wrote the standard logger's local time ("2026/12/03 05:44:31")
+// (#704).
+func TestSubcommandLogsUTCWithMilliseconds(t *testing.T) {
+	var out strings.Builder
+	logging.SetDestination(&out)
+	log.SetFlags(log.LstdFlags)
+	log.SetOutput(&out)
+	t.Cleanup(func() {
+		logging.SetDestination(nil)
+		logging.Setup("text", "info")
+	})
+	saved := subcommands["rollback"]
+	subcommands["rollback"] = subcommand{usage: saved.usage, run: func([]string, io.Reader, io.Writer, io.Writer) int {
+		log.Printf("Migration complete")
+		return 0
+	}}
+	defer func() { subcommands["rollback"] = saved }()
+	if _, handled := runSubcommand([]string{"rollback"}); !handled {
+		t.Fatal("rollback was not taken for a command")
+	}
+	line := strings.TrimSpace(out.String())
+	if !regexp.MustCompile(`^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z Migration complete$`).MatchString(line) {
+		t.Errorf("log line %q does not start with the UTC time with milliseconds", line)
 	}
 }
 
