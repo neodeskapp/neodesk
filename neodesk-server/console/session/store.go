@@ -197,6 +197,14 @@ func (t *table) expired(row storedRow, now int64) (bool, string) {
 // text what the row held. gone is the end reason of a row that had ended
 // before.
 func (t *table) get(ctx context.Context, sid string) (text string, found bool, ended, gone string, err error) {
+	text, found, ended, gone, _, err = t.getWithActivity(ctx, sid)
+	return text, found, ended, gone, err
+}
+
+// getWithActivity is get that also returns the row's last_activity_at in
+// milliseconds, 0 when the row has none: the time the limits count the
+// session's idle time from.
+func (t *table) getWithActivity(ctx context.Context, sid string) (text string, found bool, ended, gone string, lastActivity int64, err error) {
 	var row storedRow
 	var expires, created, last any
 	var reason sql.NullString
@@ -206,10 +214,10 @@ func (t *table) get(ctx context.Context, sid string) (text string, found bool, e
 		 FROM panel_sessions WHERE sid = ?`, sid,
 	).Scan(&row.json, &expires, &created, &last, &reason, &active, &remembered)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", false, "", "", nil
+		return "", false, "", "", 0, nil
 	}
 	if err != nil {
-		return "", false, "", "", fmt.Errorf("load session: %w", err)
+		return "", false, "", "", 0, fmt.Errorf("load session: %w", err)
 	}
 	row.expiresAt = columnMillis(expires)
 	row.createdAt = columnMillis(created)
@@ -220,14 +228,14 @@ func (t *table) get(ctx context.Context, sid string) (text string, found bool, e
 
 	if past, why := t.expired(row, t.nowMs()); past {
 		if !row.active {
-			return "", false, "", why, nil
+			return "", false, "", why, 0, nil
 		}
 		if err := t.markEnded(ctx, sid, why); err != nil {
-			return "", false, "", "", err
+			return "", false, "", "", 0, err
 		}
-		return row.json, false, why, "", nil
+		return row.json, false, why, "", 0, nil
 	}
-	return row.json, true, "", "", nil
+	return row.json, true, "", "", row.lastActivityAt, nil
 }
 
 // columnMillis reads a time column: milliseconds as a number, or a

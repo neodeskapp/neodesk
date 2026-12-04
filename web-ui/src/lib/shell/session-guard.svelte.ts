@@ -19,10 +19,12 @@
  * - Every 5 minutes (while the tab is visible) GET /api/auth/verify brings
  *   the policy and the server's last activity.
  * - The server counts writes and page loads as activity, not reads or polls
- *   (the API client marks those as background). Activity here reaches the
- *   server as a ping at most once a minute; activity inside the minute is
- *   sent when it ends, so the server never thinks the person left earlier
- *   than this tab does.
+ *   (the API client marks those as background), and stores a counted
+ *   request only a minute after the last one it stored. Its ping, GET
+ *   /api/auth/verify as activity, is stored every time. The guard pings when
+ *   it starts and after activity here, at most once a minute; activity
+ *   inside the minute is sent when it ends, so the server never thinks the
+ *   person left earlier than this tab does.
  */
 
 import { ApiError, setUnauthorizedHandler } from '#lib/api/client.ts';
@@ -275,8 +277,9 @@ export function startGuard(sessionPolicy: Record<string, unknown> | null | undef
 	leaving = false;
 	policy = readPolicy(sessionPolicy);
 	lastActivity = Date.now();
-	// Loading the console was activity on the server
-	lastPing = lastActivity;
+	// Loading the console counted on the server, but may not have been
+	// stored there (a minute after the last stored activity at the soonest)
+	ping();
 	// A 401 anywhere also signs out the other tabs (Utils.api did the same)
 	setUnauthorizedHandler((code) => goLogin(code));
 	try {

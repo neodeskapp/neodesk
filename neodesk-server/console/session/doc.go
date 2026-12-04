@@ -66,6 +66,21 @@
 // start) is checked but does not count as activity. Its answer still
 // renews the cookie.
 //
+// The idle time counts from the last activity stored in the row, and a
+// counted request is stored only once Policy.ActivityWriteMs (a minute, a
+// quarter of an idle timeout under four minutes) has passed since the
+// stored one. A request within that time renews the cookie and writes
+// nothing, and neither does a background request, so on SQLite, where
+// every commit is synced to disk, a busy console commits about one
+// session write a minute instead of one per request. A session therefore
+// ends at most ActivityWriteMs before its last counted request plus the
+// idle timeout, and never later; the absolute lifetime is not affected.
+// The row's expires_at and the times in the session list follow the
+// stored activity. The web app's activity ping (GET /api/auth/verify
+// without X-ND-Background, see RecordActivity) is stored every time, and
+// the web app sends it when it starts and after activity, so its idle
+// warning comes before the server's end.
+//
 // # Several sessions per account
 //
 // An account may be signed in on several browsers at once (DECISIONS

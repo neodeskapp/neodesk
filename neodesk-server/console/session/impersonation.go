@@ -249,7 +249,7 @@ func (m *Manager) EndImpersonation(w http.ResponseWriter, r *http.Request, reaso
 // has ended, or it is not one this admin's session opened. A row the
 // admin's session does not fit, and one past its limits, is ended.
 func (m *Manager) loadImpersonation(r *http.Request, admin *Session, id string) (*Session, error) {
-	text, found, ended, _, err := m.table.get(r.Context(), id)
+	text, found, ended, _, last, err := m.table.getWithActivity(r.Context(), id)
 	if err != nil {
 		return nil, err
 	}
@@ -268,6 +268,7 @@ func (m *Manager) loadImpersonation(r *http.Request, admin *Session, id string) 
 		return nil, m.endRow(r.Context(), id, ReasonUnreadable)
 	}
 	s.id, s.originalID, s.cookieID = id, id, id
+	s.storedActivity = last
 	imp := s.Impersonation()
 	adminUser := admin.User()
 	if imp == nil || adminUser == nil || !s.signedInLocked() || imp.AdminSID != admin.ID() || imp.AdminID != adminUser.ID {

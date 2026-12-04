@@ -89,9 +89,12 @@ type verifiedSession struct {
 }
 
 // verify answers GET /api/auth/verify: the session's user and when the
-// session ends, for the web app's idle warning.
+// session ends, for the web app's idle warning. Without X-ND-Background it
+// is the web app's activity ping: the request counts as activity and is
+// stored, even within a minute of the last one (Session.RecordActivity).
 func (h *handlers) verify(w http.ResponseWriter, r *http.Request) {
 	sess := kit.Session(r)
+	sess.RecordActivity()
 	policy := sess.Policy()
 	answer := verified{Success: true, Session: verifiedSession{
 		IdleTimeoutMs: policy.IdleTimeoutMs,

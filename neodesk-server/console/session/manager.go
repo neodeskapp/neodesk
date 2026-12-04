@@ -206,10 +206,11 @@ func (m *Manager) load(r *http.Request) (s *Session, expired string, err error) 
 		return s, "", nil
 	}
 	s.cookieID = id
-	text, found, ended, gone, err := m.table.get(r.Context(), id)
+	text, found, ended, gone, last, err := m.table.getWithActivity(r.Context(), id)
 	if err != nil {
 		return nil, "", err
 	}
+	s.storedActivity = last
 	if !found && ended == "" {
 		// A session another browser or an admin ended: the browser is told
 		// why at its next request (Middleware)

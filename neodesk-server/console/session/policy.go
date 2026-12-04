@@ -120,6 +120,16 @@ func (p Policy) CleanupInterval() time.Duration {
 	return time.Duration(max(5*60*1000, min(60*60*1000, p.IdleTimeoutMs))) * time.Millisecond
 }
 
+// ActivityWriteMs is how long the stored last activity may lag behind the
+// session's last counted request: a minute, or a quarter of an idle
+// timeout under four minutes. Within it a request does not write the
+// session's row unless a handler changed the session, so a busy console
+// commits one session write a minute instead of one a request. The web
+// app's activity ping (Session.RecordActivity) is written every time.
+func (p Policy) ActivityWriteMs() int64 {
+	return max(1, min(60*1000, p.IdleTimeoutMs/4))
+}
+
 // normalized makes a policy given in the options usable: an idle timeout of
 // at least a minute and an absolute lifetime of at least the idle timeout.
 // The zero Policy becomes the defaults.
