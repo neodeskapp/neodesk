@@ -131,7 +131,16 @@ type Querier interface {
 
 // Exec runs a statement that returns no rows.
 func (d *DB) Exec(ctx context.Context, query string, args ...any) (sql.Result, error) {
-	return d.write.ExecContext(ctx, d.rebind(query), args...)
+	if d.dialect != SQLite {
+		return d.write.ExecContext(ctx, d.rebind(query), args...)
+	}
+	conn, err := d.write.Conn(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer conn.Close()
+	defer d.watchHold("a statement")()
+	return conn.ExecContext(ctx, query, args...)
 }
 
 // Query reads rows.
@@ -147,7 +156,16 @@ func (d *DB) QueryRow(ctx context.Context, query string, args ...any) *sql.Row {
 // Insert runs an INSERT into a table with an integer id column and returns
 // the new id.
 func (d *DB) Insert(ctx context.Context, query string, args ...any) (int64, error) {
-	return insert(ctx, d.write, d.dialect, query, args)
+	if d.dialect != SQLite {
+		return insert(ctx, d.write, d.dialect, query, args)
+	}
+	conn, err := d.write.Conn(ctx)
+	if err != nil {
+		return 0, err
+	}
+	defer conn.Close()
+	defer d.watchHold("an insert")()
+	return insert(ctx, conn, d.dialect, query, args)
 }
 
 func (d *DB) rebind(query string) string {
@@ -207,7 +225,9 @@ func (d *DB) InTx(ctx context.Context, fn func(tx *Tx) error) (err error) {
 	if err != nil {
 		return fmt.Errorf("begin transaction: %w", err)
 	}
+	held := d.watchHold("a transaction")
 	defer func() {
+		defer held()
 		if p := recover(); p != nil {
 			_ = sqlTx.Rollback()
 			panic(p)
