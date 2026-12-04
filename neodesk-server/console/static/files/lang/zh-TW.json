@@ -1988,7 +1988,11 @@
     "saml_password_off_confirm": "包括您在內，任何人都無法再用密碼登入。若身分識別提供者故障，只有能在此伺服器使用 shell 的人才能用以下指令重新開啟：{command}",
     "saml_password_off_role": "只有超級管理員可以關閉密碼登入。",
     "saml_password_off_no_sso": "請先開啟 SAML 或 OIDC：沒有單一登入就沒有人能登入。",
-    "saml_password_off_no_test": "請先證明單一登入對您有效：使用 SAML 的「測試登入」，或透過身分識別提供者登入。30 分鐘內有效。"
+    "saml_password_off_no_test": "請先證明單一登入對您有效：使用 SAML 的「測試登入」，或透過身分識別提供者登入。30 分鐘內有效。",
+    "saml_console_from_setting": "這些位址來自上方 OpenID Connect 的「{setting}」設定。設定變更時，位址也會跟著變更，身分識別提供者需要新的位址。",
+    "saml_console_from_env": "這些位址來自伺服器設定中的 {variable}。",
+    "saml_console_from_request": "這些位址來自目前開啟此頁面的位址。請在伺服器設定中設定 PANEL_PUBLIC_URL，讓位址保持不變。",
+    "saml_console_differs": "「{setting}」設定（{address}）與 {variable}（{public}）不同，而 SAML 使用的是這項設定。若已過時，請修正並將新位址提供給身分識別提供者。"
   },
   "audit": {
     "action_login": "已登入",

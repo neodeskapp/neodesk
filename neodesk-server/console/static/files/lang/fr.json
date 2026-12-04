@@ -1988,7 +1988,11 @@
     "saml_password_off_confirm": "Plus personne ne se connecte par mot de passe, vous compris. Si le fournisseur d’identité tombe en panne, seule une personne ayant un shell sur ce serveur la réactive, avec : {command}",
     "saml_password_off_role": "Seul un super administrateur peut désactiver la connexion par mot de passe.",
     "saml_password_off_no_sso": "Activez d’abord SAML ou OIDC : sans authentification unique, personne ne pourrait se connecter.",
-    "saml_password_off_no_test": "Montrez d’abord que l’authentification unique fonctionne pour vous : utilisez Tester la connexion sous SAML, ou connectez-vous via le fournisseur d’identité. Cela vaut 30 minutes."
+    "saml_password_off_no_test": "Montrez d’abord que l’authentification unique fonctionne pour vous : utilisez Tester la connexion sous SAML, ou connectez-vous via le fournisseur d’identité. Cela vaut 30 minutes.",
+    "saml_console_from_setting": "Ces adresses viennent du réglage « {setting} » d’OpenID Connect, plus haut. S’il change, elles changent aussi, et le fournisseur d’identité a besoin des nouvelles.",
+    "saml_console_from_env": "Ces adresses viennent de {variable} dans la configuration du serveur.",
+    "saml_console_from_request": "Ces adresses viennent de l’adresse à laquelle cette page est ouverte. Définissez PANEL_PUBLIC_URL dans la configuration du serveur pour qu’elles restent les mêmes.",
+    "saml_console_differs": "Le réglage « {setting} » ({address}) diffère de {variable} ({public}), et SAML utilise le réglage. S’il n’est plus à jour, corrigez-le et indiquez les nouvelles adresses au fournisseur d’identité."
   },
   "audit": {
     "action_login": "Connecté",

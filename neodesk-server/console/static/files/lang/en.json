@@ -1992,7 +1992,11 @@
         "saml_password_off_confirm": "Nobody signs in with a password any more, you included. If the identity provider fails, only someone with a shell on this server turns it back on, with: {command}",
         "saml_password_off_role": "Only a super admin can turn password sign-in off.",
         "saml_password_off_no_sso": "Turn SAML or OIDC on first: without single sign-on nobody could sign in.",
-        "saml_password_off_no_test": "First show that single sign-on works for you: use Test sign-in under SAML, or sign in through the identity provider. It counts for 30 minutes."
+        "saml_password_off_no_test": "First show that single sign-on works for you: use Test sign-in under SAML, or sign in through the identity provider. It counts for 30 minutes.",
+        "saml_console_from_setting": "These addresses come from the setting “{setting}” under OpenID Connect above. When it changes, they change too, and the identity provider needs the new ones.",
+        "saml_console_from_env": "These addresses come from {variable} in the server's configuration.",
+        "saml_console_from_request": "These addresses come from the address this page is open at. Set PANEL_PUBLIC_URL in the server's configuration so they stay the same.",
+        "saml_console_differs": "The setting “{setting}” ({address}) differs from {variable} ({public}), and SAML uses the setting. If it is out of date, correct it and give the identity provider the new addresses."
     },
     "audit": {
         "action_login": "Signed in",

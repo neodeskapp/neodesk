@@ -81,6 +81,42 @@ describe('SAML', () => {
 		expect(screen.queryByText('settings.saml_needs_https')).toBeNull();
 	});
 
+	test('says where the addresses come from, links the Console address and warns when it differs (#692)', async () => {
+		const from = (o: Record<string, unknown>) => {
+			cleanup();
+			serve({ [`GET ${SAML}`]: settings(o), [`GET ${SAML}/test`]: null });
+			render(SamlPanel, { roles: ROLES });
+		};
+		from({
+			console_url: 'http://10.10.10.74:5000',
+			console_from: 'oidc_panel_url',
+			public_url: 'https://desk.example.com',
+			public_from: 'PANEL_PUBLIC_URL'
+		});
+		const link = await screen.findByRole('link', { name: 'settings.oidc_panel_url' });
+		expect(link).toHaveAttribute('href', '#oidc-panel-url');
+		expect(document.getElementById('saml-console-from')).toHaveTextContent(
+			'settings.saml_console_from_setting'
+		);
+		expect(screen.getByText('settings.saml_console_differs')).toBeVisible();
+
+		from({
+			console_url: 'https://desk.example.com',
+			console_from: 'oidc_panel_url',
+			public_url: 'https://desk.example.com',
+			public_from: 'PANEL_PUBLIC_URL'
+		});
+		await screen.findByRole('link', { name: 'settings.oidc_panel_url' });
+		expect(screen.queryByText('settings.saml_console_differs')).toBeNull();
+
+		from({ console_url: 'https://desk.example.com', console_from: 'PANEL_PUBLIC_URL' });
+		expect(await screen.findByText('settings.saml_console_from_env')).toBeVisible();
+		expect(screen.queryByRole('link', { name: 'settings.oidc_panel_url' })).toBeNull();
+
+		from({ console_url: 'http://10.0.0.5:3375', console_from: 'request' });
+		expect(await screen.findByText('settings.saml_console_from_request')).toBeVisible();
+	});
+
 	test('metadata from an address is sent when it changed, the mapping as for OIDC', async () => {
 		const server = serve({
 			[`GET ${SAML}`]: settings({ metadata_url: 'https://idp.example.com/metadata', idp: IDP }),

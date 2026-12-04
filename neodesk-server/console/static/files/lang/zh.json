@@ -1984,7 +1984,11 @@
     "saml_password_off_confirm": "包括您在内，任何人都无法再用密码登录。若身份提供方故障，只有能在此服务器上使用 shell 的人才能用以下命令重新开启：{command}",
     "saml_password_off_role": "只有超级管理员可以关闭密码登录。",
     "saml_password_off_no_sso": "请先开启 SAML 或 OIDC：没有单点登录就没有人能登录。",
-    "saml_password_off_no_test": "请先证明单点登录对您有效：使用 SAML 的“测试登录”，或通过身份提供方登录。30 分钟内有效。"
+    "saml_password_off_no_test": "请先证明单点登录对您有效：使用 SAML 的“测试登录”，或通过身份提供方登录。30 分钟内有效。",
+    "saml_console_from_setting": "这些地址来自上方 OpenID Connect 的“{setting}”设置。设置更改时，地址也会随之更改，身份提供方需要新的地址。",
+    "saml_console_from_env": "这些地址来自服务器配置中的 {variable}。",
+    "saml_console_from_request": "这些地址来自当前打开此页面的地址。请在服务器配置中设置 PANEL_PUBLIC_URL，使地址保持不变。",
+    "saml_console_differs": "“{setting}”设置（{address}）与 {variable}（{public}）不同，而 SAML 使用的是该设置。如已过时，请更正并将新地址提供给身份提供方。"
   },
   "audit": {
     "action_login": "已登录",

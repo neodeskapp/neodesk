@@ -1990,7 +1990,11 @@
     "saml_password_off_confirm": "Tidak ada lagi yang masuk dengan kata sandi, termasuk Anda. Jika penyedia identitas gagal, hanya orang dengan shell di server ini yang dapat menyalakannya lagi dengan: {command}",
     "saml_password_off_role": "Hanya super admin yang dapat mematikan masuk dengan kata sandi.",
     "saml_password_off_no_sso": "Nyalakan SAML atau OIDC dulu: tanpa single sign-on tidak ada yang bisa masuk.",
-    "saml_password_off_no_test": "Tunjukkan dulu bahwa single sign-on berfungsi untuk Anda: gunakan Uji masuk di SAML, atau masuk lewat penyedia identitas. Berlaku 30 menit."
+    "saml_password_off_no_test": "Tunjukkan dulu bahwa single sign-on berfungsi untuk Anda: gunakan Uji masuk di SAML, atau masuk lewat penyedia identitas. Berlaku 30 menit.",
+    "saml_console_from_setting": "Alamat ini berasal dari pengaturan “{setting}” di OpenID Connect di atas. Jika pengaturan itu berubah, alamat ini ikut berubah, dan penyedia identitas memerlukan alamat yang baru.",
+    "saml_console_from_env": "Alamat ini berasal dari {variable} di konfigurasi server.",
+    "saml_console_from_request": "Alamat ini berasal dari alamat tempat halaman ini dibuka. Atur PANEL_PUBLIC_URL di konfigurasi server agar alamatnya tetap sama.",
+    "saml_console_differs": "Pengaturan “{setting}” ({address}) berbeda dari {variable} ({public}), dan SAML memakai pengaturan itu. Jika sudah usang, perbaiki lalu berikan alamat baru ke penyedia identitas."
   },
   "audit": {
     "action_login": "Masuk",

@@ -1990,7 +1990,11 @@
     "saml_password_off_confirm": "Ingen loggar in med lösenord längre, inte du heller. Om identitetsleverantören fallerar kan bara någon med ett skal på den här servern slå på det igen med: {command}",
     "saml_password_off_role": "Bara en superadministratör kan stänga av inloggning med lösenord.",
     "saml_password_off_no_sso": "Slå på SAML eller OIDC först: utan enkel inloggning kunde ingen logga in.",
-    "saml_password_off_no_test": "Visa först att enkel inloggning fungerar för dig: använd Testa inloggning under SAML eller logga in via identitetsleverantören. Det gäller i 30 minuter."
+    "saml_password_off_no_test": "Visa först att enkel inloggning fungerar för dig: använd Testa inloggning under SAML eller logga in via identitetsleverantören. Det gäller i 30 minuter.",
+    "saml_console_from_setting": "De här adresserna kommer från inställningen ”{setting}” under OpenID Connect ovan. När den ändras ändras de också, och identitetsleverantören behöver de nya.",
+    "saml_console_from_env": "De här adresserna kommer från {variable} i serverns konfiguration.",
+    "saml_console_from_request": "De här adresserna kommer från adressen sidan är öppnad på. Ange PANEL_PUBLIC_URL i serverns konfiguration så att de förblir desamma.",
+    "saml_console_differs": "Inställningen ”{setting}” ({address}) skiljer sig från {variable} ({public}), och SAML använder inställningen. Om den är inaktuell, rätta den och ge identitetsleverantören de nya adresserna."
   },
   "audit": {
     "action_login": "Inloggad",

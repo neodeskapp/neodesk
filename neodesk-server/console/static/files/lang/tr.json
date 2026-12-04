@@ -1990,7 +1990,11 @@
     "saml_password_off_confirm": "Siz dahil artık kimse parolayla oturum açamaz. Kimlik sağlayıcı arızalanırsa yalnızca bu sunucuda kabuğu olan biri şu komutla yeniden açar: {command}",
     "saml_password_off_role": "Parolayla oturum açmayı yalnızca süper yönetici kapatabilir.",
     "saml_password_off_no_sso": "Önce SAML veya OIDC’yi açın: çoklu oturum açma olmadan kimse oturum açamaz.",
-    "saml_password_off_no_test": "Önce çoklu oturum açmanın sizin için çalıştığını gösterin: SAML altında Oturum açmayı test et’i kullanın veya kimlik sağlayıcı üzerinden oturum açın. 30 dakika geçerlidir."
+    "saml_password_off_no_test": "Önce çoklu oturum açmanın sizin için çalıştığını gösterin: SAML altında Oturum açmayı test et’i kullanın veya kimlik sağlayıcı üzerinden oturum açın. 30 dakika geçerlidir.",
+    "saml_console_from_setting": "Bu adresler yukarıdaki OpenID Connect bölümündeki “{setting}” ayarından gelir. Ayar değişince adresler de değişir ve kimlik sağlayıcının yeni adreslere ihtiyacı olur.",
+    "saml_console_from_env": "Bu adresler sunucu yapılandırmasındaki {variable} değerinden gelir.",
+    "saml_console_from_request": "Bu adresler bu sayfanın açık olduğu adresten gelir. Değişmemeleri için sunucu yapılandırmasında PANEL_PUBLIC_URL değerini ayarlayın.",
+    "saml_console_differs": "“{setting}” ayarı ({address}) {variable} ({public}) değerinden farklı ve SAML ayarı kullanıyor. Güncel değilse düzeltin ve yeni adresleri kimlik sağlayıcıya verin."
   },
   "audit": {
     "action_login": "Oturum açıldı",

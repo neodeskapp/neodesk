@@ -2,6 +2,7 @@ package auth_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"strings"
@@ -183,6 +184,57 @@ func TestSAMLTestAndPasswordSignInOff(t *testing.T) {
 			if !strings.Contains(rows, a) {
 				t.Errorf("no %s entry in %s", a, rows)
 			}
+		}
+	})
+}
+
+// The SAML settings say where the console's addresses come from: the
+// Console address of Single sign-on before the server's configuration,
+// that before the request; and they give the configured address, so the
+// panel can warn when the Console address differs from it (#692).
+func TestSAMLSettingsSayWhereTheAddressesComeFrom(t *testing.T) {
+	type settings struct {
+		Console struct {
+			EntityID string `json:"entity_id"`
+		} `json:"console"`
+		ConsoleURL  string `json:"console_url"`
+		ConsoleFrom string `json:"console_from"`
+		PublicURL   string `json:"public_url"`
+		PublicFrom  string `json:"public_from"`
+	}
+	read := func(t *testing.T, w *world) settings {
+		t.Helper()
+		w.exec(`CREATE TABLE IF NOT EXISTS server_config (key TEXT PRIMARY KEY, value TEXT)`)
+		w.addUser(user{name: "root", role: "super_admin"})
+		root := w.agent()
+		root.signIn("root")
+		res := root.get("/api/settings/saml")
+		var got struct{ Data settings }
+		if err := json.Unmarshal([]byte(res.body), &got); err != nil || res.status != http.StatusOK {
+			t.Fatalf("settings: %d %s", res.status, res.body)
+		}
+		return got.Data
+	}
+	t.Run("console address first", func(t *testing.T) {
+		w := newWorld(t, nil, setup{env: map[string]string{"PANEL_PUBLIC_URL": "https://desk.example.com/"}})
+		setConfig(w, "oidc.panel_url", "http://10.10.10.74:5000/")
+		got := read(t, w)
+		if got.ConsoleFrom != "oidc_panel_url" || got.ConsoleURL != "http://10.10.10.74:5000" || got.Console.EntityID != "http://10.10.10.74:5000/api/auth/saml/metadata" ||
+			got.PublicURL != "https://desk.example.com" || got.PublicFrom != "PANEL_PUBLIC_URL" {
+			t.Fatalf("got %+v", got)
+		}
+	})
+	t.Run("the server's configuration", func(t *testing.T) {
+		got := read(t, newWorld(t, nil, setup{env: map[string]string{"PUBLIC_URL": "https://desk.example.com"}}))
+		if got.ConsoleFrom != "PUBLIC_URL" || got.Console.EntityID != "https://desk.example.com/api/auth/saml/metadata" ||
+			got.PublicURL != "https://desk.example.com" || got.PublicFrom != "PUBLIC_URL" {
+			t.Fatalf("got %+v", got)
+		}
+	})
+	t.Run("the request", func(t *testing.T) {
+		got := read(t, newWorld(t, nil, setup{}))
+		if got.ConsoleFrom != "request" || got.PublicURL != "" || got.PublicFrom != "" {
+			t.Fatalf("got %+v", got)
 		}
 	})
 }
