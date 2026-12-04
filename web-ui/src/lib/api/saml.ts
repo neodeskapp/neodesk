@@ -49,7 +49,13 @@ export const SamlSettings = v.looseObject({
 		})
 	),
 	console: v.looseObject({ entity_id: v.string(), acs_url: v.string(), metadata_url: v.string() }),
-	https: v.boolean()
+	https: v.boolean(),
+	/** The console's address the addresses are made of, and where it comes from: oidc_panel_url (the Console address of OpenID Connect), PANEL_PUBLIC_URL, PUBLIC_URL, PANEL_PUBLIC_HOST or request */
+	console_url: v.optional(v.string(), ''),
+	console_from: v.optional(v.string(), ''),
+	/** The console's address in the server's configuration and its variable, '' when none is set */
+	public_url: v.optional(v.string(), ''),
+	public_from: v.optional(v.string(), '')
 });
 export type SamlSettings = v.InferOutput<typeof SamlSettings>;
 

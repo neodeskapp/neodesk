@@ -1984,7 +1984,11 @@
     "saml_password_off_confirm": "Niemand meldet sich mehr mit Passwort an, auch du nicht. Fällt der Identitätsanbieter aus, schaltet sie nur jemand mit einer Shell auf diesem Server wieder ein, mit: {command}",
     "saml_password_off_role": "Nur ein Super-Admin kann die Anmeldung mit Passwort ausschalten.",
     "saml_password_off_no_sso": "Schalte zuerst SAML oder OIDC ein: Ohne Single Sign-on könnte sich niemand anmelden.",
-    "saml_password_off_no_test": "Zeig zuerst, dass Single Sign-on bei dir funktioniert: Nutze „Anmeldung testen“ unter SAML oder melde dich über den Identitätsanbieter an. Das gilt 30 Minuten."
+    "saml_password_off_no_test": "Zeig zuerst, dass Single Sign-on bei dir funktioniert: Nutze „Anmeldung testen“ unter SAML oder melde dich über den Identitätsanbieter an. Das gilt 30 Minuten.",
+    "saml_console_from_setting": "Diese Adressen kommen aus der Einstellung „{setting}“ bei OpenID Connect oben. Ändert sie sich, ändern sich auch die Adressen, und der Identitätsanbieter braucht die neuen.",
+    "saml_console_from_env": "Diese Adressen kommen aus {variable} in der Konfiguration des Servers.",
+    "saml_console_from_request": "Diese Adressen kommen aus der Adresse, unter der diese Seite geöffnet ist. Setze PANEL_PUBLIC_URL in der Konfiguration des Servers, damit sie gleich bleiben.",
+    "saml_console_differs": "Die Einstellung „{setting}“ ({address}) weicht von {variable} ({public}) ab, und SAML nutzt die Einstellung. Ist sie veraltet, korrigiere sie und gib dem Identitätsanbieter die neuen Adressen."
   },
   "audit": {
     "action_login": "Angemeldet",

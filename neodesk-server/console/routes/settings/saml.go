@@ -25,17 +25,18 @@ import (
 func (g *general) samlService() *saml.Service { return saml.New(g.d.Store, g.d.KV, nil) }
 
 // samlBase is the console's address for SAML, as the sign-in uses it
-// (routes/auth samlBase).
-func (g *general) samlBase(r *http.Request) string {
+// (routes/auth samlBase), and where it comes from: "oidc_panel_url" (the
+// Console address in Single sign-on), the variable of the server's
+// configuration (PANEL_PUBLIC_URL, PUBLIC_URL, PANEL_PUBLIC_HOST) or
+// "request" for the address of the request.
+func (g *general) samlBase(r *http.Request) (base, from string) {
 	if g.d.Authn != nil {
 		if v, _ := g.d.Authn.ServerConfig(r.Context(), "oidc.panel_url"); strings.TrimSpace(v) != "" {
-			return strings.TrimRight(strings.TrimSpace(v), "/")
+			return strings.TrimRight(strings.TrimSpace(v), "/"), "oidc_panel_url"
 		}
 	}
-	if g.d.Mail != nil {
-		if base := strings.TrimRight(g.d.Mail.GetPanelBaseURL(), "/"); base != "" {
-			return base
-		}
+	if public, from := g.publicBase(); public != "" {
+		return public, from
 	}
 	host := r.Header.Get("X-Forwarded-Host")
 	if host == "" {
@@ -48,7 +49,27 @@ func (g *general) samlBase(r *http.Request) string {
 	if kit.Secure(r) {
 		scheme = "https"
 	}
-	return scheme + "://" + strings.TrimSpace(host)
+	return scheme + "://" + strings.TrimSpace(host), "request"
+}
+
+// publicBase is the console's address in the server's configuration (the
+// mail service's GetPanelBaseURL) and the variable it comes from; "" when
+// none is set.
+func (g *general) publicBase() (base, from string) {
+	if g.d.Mail == nil {
+		return "", ""
+	}
+	base = strings.TrimRight(g.d.Mail.GetPanelBaseURL(), "/")
+	switch {
+	case base == "":
+		return "", ""
+	case g.getenv("PANEL_PUBLIC_URL") != "":
+		return base, "PANEL_PUBLIC_URL"
+	case g.getenv("PUBLIC_URL") != "":
+		return base, "PUBLIC_URL"
+	default:
+		return base, "PANEL_PUBLIC_HOST"
+	}
 }
 
 type samlSettings struct {
@@ -59,6 +80,16 @@ type samlSettings struct {
 	Console saml.Addresses `json:"console"`
 	// HTTPS: the console's address is HTTPS, which SAML needs.
 	HTTPS bool `json:"https"`
+	// ConsoleURL is the console's address the addresses are made of and
+	// ConsoleFrom where it comes from (samlBase).
+	ConsoleURL  string `json:"console_url"`
+	ConsoleFrom string `json:"console_from"`
+	// PublicURL is the console's address in the server's configuration
+	// and PublicFrom its variable, "" when none is set. The panel warns
+	// when the Console address of Single sign-on, which comes first,
+	// differs from it.
+	PublicURL  string `json:"public_url"`
+	PublicFrom string `json:"public_from"`
 }
 
 // getSAML answers GET /api/settings/saml.
@@ -68,8 +99,10 @@ func (g *general) getSAML(w http.ResponseWriter, r *http.Request) {
 		g.serverError(w, r, "SAML settings error", err)
 		return
 	}
-	base := g.samlBase(r)
-	out := samlSettings{Config: c, Console: saml.AddressesAt(base), HTTPS: strings.HasPrefix(base, "https://")}
+	base, from := g.samlBase(r)
+	public, publicFrom := g.publicBase()
+	out := samlSettings{Config: c, Console: saml.AddressesAt(base), HTTPS: strings.HasPrefix(base, "https://"),
+		ConsoleURL: base, ConsoleFrom: from, PublicURL: public, PublicFrom: publicFrom}
 	if c.MetadataXML != "" {
 		if _, info, err := saml.ParseMetadata([]byte(c.MetadataXML)); err == nil {
 			out.IdP = &info

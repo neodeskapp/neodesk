@@ -1988,7 +1988,11 @@
     "saml_password_off_confirm": "Nikt już nie zaloguje się hasłem, Ty też nie. Jeśli dostawca tożsamości zawiedzie, włączy je z powrotem tylko ktoś z powłoką na tym serwerze, poleceniem: {command}",
     "saml_password_off_role": "Tylko superadministrator może wyłączyć logowanie hasłem.",
     "saml_password_off_no_sso": "Najpierw włącz SAML lub OIDC: bez logowania jednokrotnego nikt by się nie zalogował.",
-    "saml_password_off_no_test": "Najpierw pokaż, że logowanie jednokrotne u Ciebie działa: użyj Testuj logowanie w sekcji SAML albo zaloguj się przez dostawcę tożsamości. Ważne przez 30 minut."
+    "saml_password_off_no_test": "Najpierw pokaż, że logowanie jednokrotne u Ciebie działa: użyj Testuj logowanie w sekcji SAML albo zaloguj się przez dostawcę tożsamości. Ważne przez 30 minut.",
+    "saml_console_from_setting": "Te adresy pochodzą z ustawienia „{setting}” w OpenID Connect powyżej. Gdy się zmieni, zmienią się też adresy, a dostawca tożsamości będzie potrzebował nowych.",
+    "saml_console_from_env": "Te adresy pochodzą z {variable} w konfiguracji serwera.",
+    "saml_console_from_request": "Te adresy pochodzą z adresu, pod którym otwarto tę stronę. Ustaw PANEL_PUBLIC_URL w konfiguracji serwera, aby się nie zmieniały.",
+    "saml_console_differs": "Ustawienie „{setting}” ({address}) różni się od {variable} ({public}), a SAML używa tego ustawienia. Jeśli jest nieaktualne, popraw je i podaj dostawcy tożsamości nowe adresy."
   },
   "audit": {
     "action_login": "Zalogowano",

@@ -1984,7 +1984,11 @@
     "saml_password_off_confirm": "あなたも含め、誰もパスワードでサインインできなくなります。ID プロバイダーが止まったら、このサーバーのシェルを使える人だけが次のコマンドで戻せます: {command}",
     "saml_password_off_role": "パスワードでのサインインをオフにできるのはスーパー管理者だけです。",
     "saml_password_off_no_sso": "先に SAML か OIDC をオンにしてください。シングルサインオンがないと誰もサインインできません。",
-    "saml_password_off_no_test": "まずシングルサインオンが自分で使えることを示してください。SAML の「サインインをテスト」を使うか、ID プロバイダー経由でサインインします。30 分有効です。"
+    "saml_password_off_no_test": "まずシングルサインオンが自分で使えることを示してください。SAML の「サインインをテスト」を使うか、ID プロバイダー経由でサインインします。30 分有効です。",
+    "saml_console_from_setting": "これらのアドレスは、上の OpenID Connect の設定「{setting}」から作られます。設定を変えるとアドレスも変わり、ID プロバイダーに新しいアドレスを設定する必要があります。",
+    "saml_console_from_env": "これらのアドレスは、サーバーの設定の {variable} から作られます。",
+    "saml_console_from_request": "これらのアドレスは、このページを開いているアドレスから作られます。変わらないようにするには、サーバーの設定で PANEL_PUBLIC_URL を設定してください。",
+    "saml_console_differs": "設定「{setting}」({address}) が {variable} ({public}) と異なり、SAML は設定の方を使います。古い場合は修正し、ID プロバイダーに新しいアドレスを設定してください。"
   },
   "audit": {
     "action_login": "サインイン",

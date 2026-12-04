@@ -1990,7 +1990,11 @@
     "saml_password_off_confirm": "Többé senki sem jelentkezik be jelszóval, te sem. Ha az identitásszolgáltató hibázik, csak valaki, akinek shellje van ezen a kiszolgálón, kapcsolja vissza ezzel: {command}",
     "saml_password_off_role": "Csak szuperadmin kapcsolhatja ki a jelszavas bejelentkezést.",
     "saml_password_off_no_sso": "Előbb kapcsold be a SAML-t vagy az OIDC-t: egyszeri bejelentkezés nélkül senki sem tudna belépni.",
-    "saml_password_off_no_test": "Előbb mutasd meg, hogy az egyszeri bejelentkezés neked működik: használd a SAML alatti Bejelentkezés tesztelése gombot, vagy jelentkezz be az identitásszolgáltatón keresztül. 30 percig érvényes."
+    "saml_password_off_no_test": "Előbb mutasd meg, hogy az egyszeri bejelentkezés neked működik: használd a SAML alatti Bejelentkezés tesztelése gombot, vagy jelentkezz be az identitásszolgáltatón keresztül. 30 percig érvényes.",
+    "saml_console_from_setting": "Ezek a címek a fenti OpenID Connect „{setting}” beállításából jönnek. Ha az változik, ezek is változnak, és az identitásszolgáltatónak az újak kellenek.",
+    "saml_console_from_env": "Ezek a címek a szerver beállításainak {variable} értékéből jönnek.",
+    "saml_console_from_request": "Ezek a címek abból a címből jönnek, amelyen ez az oldal meg van nyitva. Állítsd be a PANEL_PUBLIC_URL értéket a szerver beállításaiban, hogy ne változzanak.",
+    "saml_console_differs": "A(z) „{setting}” beállítás ({address}) eltér a(z) {variable} értékétől ({public}), és a SAML a beállítást használja. Ha elavult, javítsd ki, és add meg az új címeket az identitásszolgáltatónak."
   },
   "audit": {
     "action_login": "Bejelentkezett",

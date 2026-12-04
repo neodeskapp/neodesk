@@ -1984,7 +1984,11 @@
     "saml_password_off_confirm": "본인을 포함해 아무도 비밀번호로 로그인하지 못합니다. ID 공급자가 멈추면 이 서버의 셸을 쓸 수 있는 사람만 다음 명령으로 다시 켤 수 있습니다: {command}",
     "saml_password_off_role": "최고 관리자만 비밀번호 로그인을 끌 수 있습니다.",
     "saml_password_off_no_sso": "먼저 SAML이나 OIDC를 켜세요. 통합 로그인이 없으면 아무도 로그인할 수 없습니다.",
-    "saml_password_off_no_test": "먼저 통합 로그인이 동작함을 보여 주세요. SAML의 로그인 테스트를 쓰거나 ID 공급자를 통해 로그인하세요. 30분 동안 유효합니다."
+    "saml_password_off_no_test": "먼저 통합 로그인이 동작함을 보여 주세요. SAML의 로그인 테스트를 쓰거나 ID 공급자를 통해 로그인하세요. 30분 동안 유효합니다.",
+    "saml_console_from_setting": "이 주소는 위 OpenID Connect의 ‘{setting}’ 설정에서 나옵니다. 설정이 바뀌면 주소도 바뀌며, ID 공급자에 새 주소를 입력해야 합니다.",
+    "saml_console_from_env": "이 주소는 서버 구성의 {variable}에서 나옵니다.",
+    "saml_console_from_request": "이 주소는 이 페이지가 열린 주소에서 나옵니다. 주소가 바뀌지 않도록 서버 구성에서 PANEL_PUBLIC_URL을 설정하세요.",
+    "saml_console_differs": "‘{setting}’ 설정({address})이 {variable}({public})과 다르며, SAML은 설정 값을 사용합니다. 오래된 값이면 고친 다음 ID 공급자에 새 주소를 입력하세요."
   },
   "audit": {
     "action_login": "로그인함",

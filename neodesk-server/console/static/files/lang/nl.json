@@ -1984,7 +1984,11 @@
     "saml_password_off_confirm": "Niemand meldt zich nog aan met een wachtwoord, jij ook niet. Valt de identiteitsprovider uit, dan zet alleen iemand met een shell op deze server het weer aan met: {command}",
     "saml_password_off_role": "Alleen een superbeheerder kan aanmelden met een wachtwoord uitzetten.",
     "saml_password_off_no_sso": "Zet eerst SAML of OIDC aan: zonder single sign-on kan niemand zich aanmelden.",
-    "saml_password_off_no_test": "Laat eerst zien dat single sign-on voor jou werkt: gebruik Aanmelden testen bij SAML, of meld je aan via de identiteitsprovider. Dat telt 30 minuten."
+    "saml_password_off_no_test": "Laat eerst zien dat single sign-on voor jou werkt: gebruik Aanmelden testen bij SAML, of meld je aan via de identiteitsprovider. Dat telt 30 minuten.",
+    "saml_console_from_setting": "Deze adressen komen uit de instelling ‘{setting}’ bij OpenID Connect hierboven. Verandert die, dan veranderen ze mee, en de identiteitsprovider heeft de nieuwe nodig.",
+    "saml_console_from_env": "Deze adressen komen uit {variable} in de configuratie van de server.",
+    "saml_console_from_request": "Deze adressen komen uit het adres waarop deze pagina open is. Stel PANEL_PUBLIC_URL in de configuratie van de server in, zodat ze gelijk blijven.",
+    "saml_console_differs": "De instelling ‘{setting}’ ({address}) wijkt af van {variable} ({public}), en SAML gebruikt de instelling. Is die verouderd, corrigeer hem dan en geef de identiteitsprovider de nieuwe adressen."
   },
   "audit": {
     "action_login": "Aangemeld",

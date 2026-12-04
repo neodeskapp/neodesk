@@ -1984,7 +1984,11 @@
     "saml_password_off_confirm": "Mais ninguém inicia sessão com palavra-passe, incluindo tu. Se o fornecedor de identidade falhar, só alguém com uma shell neste servidor o volta a ligar, com: {command}",
     "saml_password_off_role": "Só um superadministrador pode desligar o início de sessão com palavra-passe.",
     "saml_password_off_no_sso": "Liga primeiro o SAML ou o OIDC: sem início de sessão único ninguém conseguiria entrar.",
-    "saml_password_off_no_test": "Mostra primeiro que o início de sessão único funciona contigo: usa Testar início de sessão em SAML ou inicia sessão através do fornecedor de identidade. Conta durante 30 minutos."
+    "saml_password_off_no_test": "Mostra primeiro que o início de sessão único funciona contigo: usa Testar início de sessão em SAML ou inicia sessão através do fornecedor de identidade. Conta durante 30 minutos.",
+    "saml_console_from_setting": "Estes endereços vêm da definição «{setting}» do OpenID Connect, acima. Quando muda, mudam também, e o fornecedor de identidade precisa dos novos.",
+    "saml_console_from_env": "Estes endereços vêm de {variable} na configuração do servidor.",
+    "saml_console_from_request": "Estes endereços vêm do endereço em que esta página está aberta. Define PANEL_PUBLIC_URL na configuração do servidor para que não mudem.",
+    "saml_console_differs": "A definição «{setting}» ({address}) difere de {variable} ({public}), e o SAML usa a definição. Se estiver desatualizada, corrige-a e indica os novos endereços ao fornecedor de identidade."
   },
   "audit": {
     "action_login": "Sessão iniciada",

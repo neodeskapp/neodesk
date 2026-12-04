@@ -1984,7 +1984,11 @@
     "saml_password_off_confirm": "Nessuno accede più con la password, nemmeno tu. Se il provider di identità non funziona, solo chi ha una shell su questo server lo riattiva con: {command}",
     "saml_password_off_role": "Solo un super amministratore può disattivare l’accesso con password.",
     "saml_password_off_no_sso": "Attiva prima SAML o OIDC: senza accesso singolo nessuno potrebbe accedere.",
-    "saml_password_off_no_test": "Prima mostra che l’accesso singolo funziona per te: usa Prova l’accesso in SAML o accedi tramite il provider di identità. Vale per 30 minuti."
+    "saml_password_off_no_test": "Prima mostra che l’accesso singolo funziona per te: usa Prova l’accesso in SAML o accedi tramite il provider di identità. Vale per 30 minuti.",
+    "saml_console_from_setting": "Questi indirizzi vengono dall’impostazione «{setting}» di OpenID Connect, più sopra. Se cambia, cambiano anche loro, e il provider di identità ha bisogno di quelli nuovi.",
+    "saml_console_from_env": "Questi indirizzi vengono da {variable} nella configurazione del server.",
+    "saml_console_from_request": "Questi indirizzi vengono dall’indirizzo a cui è aperta questa pagina. Imposta PANEL_PUBLIC_URL nella configurazione del server perché restino uguali.",
+    "saml_console_differs": "L’impostazione «{setting}» ({address}) è diversa da {variable} ({public}), e SAML usa l’impostazione. Se non è aggiornata, correggila e indica i nuovi indirizzi al provider di identità."
   },
   "audit": {
     "action_login": "Accesso eseguito",

@@ -1990,7 +1990,11 @@
     "saml_password_off_confirm": "Kukaan ei enää kirjaudu salasanalla, et sinäkään. Jos identiteetintarjoaja pettää, vain joku, jolla on komentotulkki tällä palvelimella, ottaa sen uudelleen käyttöön komennolla: {command}",
     "saml_password_off_role": "Vain pääylläpitäjä voi poistaa salasanalla kirjautumisen käytöstä.",
     "saml_password_off_no_sso": "Ota ensin SAML tai OIDC käyttöön: ilman kertakirjautumista kukaan ei pääsisi sisään.",
-    "saml_password_off_no_test": "Näytä ensin, että kertakirjautuminen toimii sinulla: käytä Testaa kirjautuminen -toimintoa SAML-kohdassa tai kirjaudu identiteetintarjoajan kautta. Se on voimassa 30 minuuttia."
+    "saml_password_off_no_test": "Näytä ensin, että kertakirjautuminen toimii sinulla: käytä Testaa kirjautuminen -toimintoa SAML-kohdassa tai kirjaudu identiteetintarjoajan kautta. Se on voimassa 30 minuuttia.",
+    "saml_console_from_setting": "Nämä osoitteet tulevat yllä olevan OpenID Connectin asetuksesta ”{setting}”. Kun se muuttuu, osoitteetkin muuttuvat, ja identiteetintarjoaja tarvitsee uudet.",
+    "saml_console_from_env": "Nämä osoitteet tulevat palvelimen asetusten muuttujasta {variable}.",
+    "saml_console_from_request": "Nämä osoitteet tulevat osoitteesta, jossa tämä sivu on auki. Aseta PANEL_PUBLIC_URL palvelimen asetuksiin, jotta ne pysyvät samoina.",
+    "saml_console_differs": "Asetus ”{setting}” ({address}) poikkeaa muuttujasta {variable} ({public}), ja SAML käyttää asetusta. Jos se on vanhentunut, korjaa se ja anna uudet osoitteet identiteetintarjoajalle."
   },
   "audit": {
     "action_login": "Kirjautui sisään",

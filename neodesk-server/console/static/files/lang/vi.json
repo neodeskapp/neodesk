@@ -1990,7 +1990,11 @@
     "saml_password_off_confirm": "Sẽ không ai đăng nhập bằng mật khẩu nữa, kể cả bạn. Nếu nhà cung cấp danh tính gặp sự cố, chỉ người có shell trên máy chủ này mới bật lại được bằng lệnh: {command}",
     "saml_password_off_role": "Chỉ siêu quản trị viên mới tắt được đăng nhập bằng mật khẩu.",
     "saml_password_off_no_sso": "Hãy bật SAML hoặc OIDC trước: không có đăng nhập một lần thì không ai đăng nhập được.",
-    "saml_password_off_no_test": "Trước hết hãy cho thấy đăng nhập một lần hoạt động với bạn: dùng Thử đăng nhập ở SAML, hoặc đăng nhập qua nhà cung cấp danh tính. Có hiệu lực 30 phút."
+    "saml_password_off_no_test": "Trước hết hãy cho thấy đăng nhập một lần hoạt động với bạn: dùng Thử đăng nhập ở SAML, hoặc đăng nhập qua nhà cung cấp danh tính. Có hiệu lực 30 phút.",
+    "saml_console_from_setting": "Các địa chỉ này lấy từ cài đặt “{setting}” trong OpenID Connect ở trên. Khi cài đặt đó thay đổi, các địa chỉ cũng thay đổi và nhà cung cấp danh tính cần các địa chỉ mới.",
+    "saml_console_from_env": "Các địa chỉ này lấy từ {variable} trong cấu hình của máy chủ.",
+    "saml_console_from_request": "Các địa chỉ này lấy từ địa chỉ đang mở trang này. Hãy đặt PANEL_PUBLIC_URL trong cấu hình của máy chủ để chúng không đổi.",
+    "saml_console_differs": "Cài đặt “{setting}” ({address}) khác với {variable} ({public}), và SAML dùng cài đặt này. Nếu đã cũ, hãy sửa lại và nhập các địa chỉ mới ở nhà cung cấp danh tính."
   },
   "audit": {
     "action_login": "Đã đăng nhập",

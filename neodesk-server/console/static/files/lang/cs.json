@@ -1986,7 +1986,11 @@
     "saml_password_off_confirm": "Heslem se už nikdo nepřihlásí, ani vy. Pokud poskytovatel identity selže, znovu ho zapne jen někdo s shellem na tomto serveru příkazem: {command}",
     "saml_password_off_role": "Přihlášení heslem může vypnout jen super správce.",
     "saml_password_off_no_sso": "Nejprve zapněte SAML nebo OIDC: bez jednotného přihlášení by se nikdo nepřihlásil.",
-    "saml_password_off_no_test": "Nejprve ukažte, že vám jednotné přihlášení funguje: použijte Vyzkoušet přihlášení u SAML, nebo se přihlaste přes poskytovatele identity. Platí to 30 minut."
+    "saml_password_off_no_test": "Nejprve ukažte, že vám jednotné přihlášení funguje: použijte Vyzkoušet přihlášení u SAML, nebo se přihlaste přes poskytovatele identity. Platí to 30 minut.",
+    "saml_console_from_setting": "Tyto adresy pocházejí z nastavení „{setting}“ u OpenID Connect výše. Když se změní, změní se i adresy a poskytovatel identity potřebuje nové.",
+    "saml_console_from_env": "Tyto adresy pocházejí z {variable} v konfiguraci serveru.",
+    "saml_console_from_request": "Tyto adresy pocházejí z adresy, na které je tato stránka otevřená. Nastavte PANEL_PUBLIC_URL v konfiguraci serveru, aby zůstaly stejné.",
+    "saml_console_differs": "Nastavení „{setting}“ ({address}) se liší od {variable} ({public}) a SAML používá toto nastavení. Pokud je zastaralé, opravte ho a dejte poskytovateli identity nové adresy."
   },
   "audit": {
     "action_login": "Přihlášen",

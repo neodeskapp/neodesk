@@ -1992,7 +1992,11 @@
     "saml_password_off_confirm": "Nimeni nu se mai conectează cu parolă, nici tu. Dacă furnizorul de identitate cade, doar cineva cu un shell pe acest server o repornește cu: {command}",
     "saml_password_off_role": "Doar un super administrator poate opri conectarea cu parolă.",
     "saml_password_off_no_sso": "Pornește mai întâi SAML sau OIDC: fără autentificare unică nimeni nu s-ar putea conecta.",
-    "saml_password_off_no_test": "Arată mai întâi că autentificarea unică funcționează pentru tine: folosește Testează conectarea la SAML sau conectează-te prin furnizorul de identitate. Contează 30 de minute."
+    "saml_password_off_no_test": "Arată mai întâi că autentificarea unică funcționează pentru tine: folosește Testează conectarea la SAML sau conectează-te prin furnizorul de identitate. Contează 30 de minute.",
+    "saml_console_from_setting": "Aceste adrese vin din setarea „{setting}” de la OpenID Connect, mai sus. Când se schimbă, se schimbă și ele, iar furnizorul de identitate are nevoie de cele noi.",
+    "saml_console_from_env": "Aceste adrese vin din {variable} din configurația serverului.",
+    "saml_console_from_request": "Aceste adrese vin din adresa la care este deschisă această pagină. Setează PANEL_PUBLIC_URL în configurația serverului ca să rămână aceleași.",
+    "saml_console_differs": "Setarea „{setting}” ({address}) diferă de {variable} ({public}), iar SAML folosește setarea. Dacă este învechită, corecteaz-o și dă furnizorului de identitate adresele noi."
   },
   "audit": {
     "action_login": "Autentificat",

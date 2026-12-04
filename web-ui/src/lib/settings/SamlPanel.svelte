@@ -18,6 +18,7 @@
 		type SamlSettings,
 		type SamlTest
 	} from '#lib/api/saml.ts';
+	import { around } from '#lib/clients/text.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
@@ -162,6 +163,29 @@
 				<dt>{t('settings.saml_metadata_url')}</dt>
 				<dd><ValueCopy label={t('settings.saml_metadata_url')} value={loaded.console.metadata_url} /></dd>
 			</dl>
+			{#if loaded.console_from === 'oidc_panel_url'}
+				{@const [pre, post] = around(t('settings.saml_console_from_setting'), '{setting}')}
+				<p class="section-note" id="saml-console-from">
+					{pre}<a href="#oidc-panel-url">{t('settings.oidc_panel_url')}</a>{post}
+				</p>
+				{#if loaded.public_url && loaded.public_url !== loaded.console_url}
+					<Notice
+						tone="warning"
+						message={t('settings.saml_console_differs', {
+							setting: t('settings.oidc_panel_url'),
+							address: loaded.console_url,
+							variable: loaded.public_from,
+							public: loaded.public_url
+						})}
+					/>
+				{/if}
+			{:else if loaded.console_from === 'request'}
+				<p class="section-note" id="saml-console-from">{t('settings.saml_console_from_request')}</p>
+			{:else if loaded.console_from}
+				<p class="section-note" id="saml-console-from">
+					{t('settings.saml_console_from_env', { variable: loaded.console_from })}
+				</p>
+			{/if}
 		</div>
 
 		<form class="saml-form" novalidate onsubmit={save}>
