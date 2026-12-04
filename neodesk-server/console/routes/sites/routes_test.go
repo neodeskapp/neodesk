@@ -612,9 +612,11 @@ func TestForwardedDevicesAndViaNode(t *testing.T) {
 	stopped := make(chan struct{})
 	go func() { a.RunControl(ctx); close(stopped) }()
 	t.Cleanup(func() { cancel(); <-stopped })
+	// The server lists the node as online before the agent has stored the
+	// ID from the enrollment answer, so wait for the agent's side too
 	waitFor(t, "the node online", func() bool {
 		s := list(t, admin).Sites
-		return len(s) == 1 && len(s[0].Nodes) == 1 && s[0].Nodes[0].Online
+		return len(s) == 1 && len(s[0].Nodes) == 1 && s[0].Nodes[0].Online && a.NodeID() != ""
 	})
 	nodeID := a.NodeID()
 	if !strings.Contains(admin.Do("PATCH", "/api/relay-nodes/"+nodeID, `{"name":"Rack 3"}`).Body, `"name":"Rack 3"`) {
