@@ -286,6 +286,9 @@ function Test-PostgreSQLWanted([bool]$Switch, [string]$Uri) {
 }
 $script:USE_POSTGRESQL = Test-PostgreSQLWanted -Switch $PostgreSQL.IsPresent -Uri $PgUri
 $script:POSTGRESQL_URI = if ($PgUri) { $PgUri } elseif ($env:POSTGRESQL_URI) { $env:POSTGRESQL_URI } else { "" }
+# The database the install ran on before this run's install changed .env
+# (Get-InstallDatabase), "" without an install
+$script:INSTALL_DATABASE_BEFORE = ""
 $script:POSTGRESQL_USER = if ($env:POSTGRESQL_USER) { $env:POSTGRESQL_USER } else { "neodesk" }
 $script:POSTGRESQL_PASS = if ($env:POSTGRESQL_PASS) { $env:POSTGRESQL_PASS } else { "" }
 $script:POSTGRESQL_DB = if ($env:POSTGRESQL_DB) { $env:POSTGRESQL_DB } else { "neodesk" }
@@ -3309,9 +3312,21 @@ function Setup-PostgreSQLDatabase {
 }
 
 function Migrate-SQLiteToPostgreSQL {
-    Print-Step "Moving the existing SQLite install to PostgreSQL..."
-
     $sqliteDb = Join-Path $script:RUSTDESK_PATH "db_v2.sqlite3"
+
+    # An install on PostgreSQL keeps its data there: the SQLite file is
+    # left from before its move and never copied over it
+    $before = $script:INSTALL_DATABASE_BEFORE
+    if (Test-PostgresUrl $before) {
+        Print-Info "The install ran on $(Format-Database $before) already; $sqliteDb is left from before and is not copied"
+        if (-not (Test-SameDatabase $before $script:POSTGRESQL_URI)) {
+            Print-Warning "Nothing was copied into $(Format-Database $script:POSTGRESQL_URI)"
+        }
+        Write-InstallDatabase
+        return
+    }
+
+    Print-Step "Moving the existing SQLite install to PostgreSQL..."
 
     if (-not (Test-Path $sqliteDb)) {
         Print-Info "No existing SQLite database found, skipping migration"
@@ -3340,17 +3355,17 @@ function Migrate-SQLiteToPostgreSQL {
         $migrateArgs += "-overwrite"
     }
 
-    Print-Step "Creating backup before migration..."
-    & $migrateBin -mode backup -src $sqliteDb 2>&1 | Out-Null
+    Backup-MigrationSource -MigrateBin $migrateBin -Source $sqliteDb
 
     Print-Step "Moving the SQLite install to PostgreSQL..."
     & $migrateBin @migrateArgs 2>&1 | ForEach-Object { Write-Host $_ }
     if ($LASTEXITCODE -eq 0) {
         Use-DatabaseInEnv -Type postgres -Address $script:POSTGRESQL_URI
-        Print-Success "The install now runs on PostgreSQL"
+        Print-Success "The install now runs on $(Format-Database (Get-InstallDatabase))"
     } else {
-        Print-Warning "The move to PostgreSQL failed (output above): the server keeps using $sqliteDb"
+        Print-Warning "The move to PostgreSQL failed (output above)"
         Use-SQLiteInstall $sqliteDb
+        Write-InstallDatabase
     }
 }
 
@@ -3602,6 +3617,8 @@ function Do-Install {
         Stop-NodeEraInstall
         return $false
     }
+    # Before the install writes .env anew
+    $script:INSTALL_DATABASE_BEFORE = Get-InstallDatabase
 
     if ($script:INSTALL_STATUS -eq "complete") {
         Print-Warning "NeoDesk is already installed!"
@@ -5534,6 +5551,94 @@ function Confirm-MigrateOverwrite {
     return $true
 }
 
+# The database the install runs on, read from the console's .env: a
+# postgres:// address, or the SQLite file (db_v2.sqlite3 in the server's
+# folder when .env names none). "" when there is no .env.
+function Get-InstallDatabase {
+    if (-not (Test-Path (Join-Path $script:CONSOLE_PATH ".env"))) { return "" }
+    $url = Get-EnvDatabaseUrl
+    if (-not $url) { $url = Join-Path $script:RUSTDESK_PATH "db_v2.sqlite3" }
+    return $url
+}
+
+# host:port/database of a postgres:// address, without user and password;
+# the port is 5432 when the address names none.
+function Get-PostgresTarget {
+    param([string]$Address)
+    if ($Address -notmatch '^(?i)postgres(?:ql)?://(?:[^@/?#]*@)?([^/?#]*)(?:/([^?#]*))?') { return "" }
+    $hostPort = $Matches[1].ToLowerInvariant()
+    $database = $Matches[2]
+    if ($hostPort -notmatch ':\d+$') { $hostPort += ":5432" }
+    return "$hostPort/$database"
+}
+
+# A database as messages name it: PostgreSQL (host:port/database), never
+# with its password, or SQLite (path).
+function Format-Database {
+    param([string]$Database)
+    if (Test-PostgresUrl $Database) { return "PostgreSQL ($(Get-PostgresTarget $Database))" }
+    return "SQLite ($Database)"
+}
+
+# True when both name the same database: the same PostgreSQL host, port
+# and database whatever the user and password, or the same SQLite file.
+function Test-SameDatabase {
+    param([string]$A, [string]$B)
+    if (-not $A -or -not $B) { return $false }
+    if ((Test-PostgresUrl $A) -ne (Test-PostgresUrl $B)) { return $false }
+    if (Test-PostgresUrl $A) { return (Get-PostgresTarget $A) -eq (Get-PostgresTarget $B) }
+    try { return [System.IO.Path]::GetFullPath($A) -eq [System.IO.Path]::GetFullPath($B) }
+    catch { return $A -eq $B }
+}
+
+# Where the install runs now, read from .env.
+function Write-InstallDatabase {
+    param([string]$Prefix = "The install runs on")
+    $db = Get-InstallDatabase
+    if ($db) { Print-Info "$Prefix $(Format-Database $db)" }
+}
+
+# Asks before a copy replaces the database the install runs on. True only
+# when the user types REPLACE; a run without questions never replaces it.
+function Confirm-ReplaceLiveDatabase {
+    param([string]$Database, [string]$Source)
+    Print-Warning "$(Format-Database $Database) is the live database of this install."
+    Print-Warning "Copying $Source into it replaces everything in it, also every change made since $Source was written."
+    if ($script:AUTO_MODE) { return $false }
+    $answer = Read-Host "Type REPLACE to replace the live database of this install (anything else keeps it)"
+    return ($answer -ceq "REPLACE")
+}
+
+# On an install that runs on PostgreSQL ($Live), asks before a copy
+# replaces what another PostgreSQL address ($Database) holds. The addresses
+# differ, but $Database can be $Live under another name, so this takes the
+# typed word as well. True only when the user types REPLACE; anything else
+# copies into an empty database only.
+function Confirm-ReplaceOtherDatabase {
+    param([string]$Database, [string]$Live)
+    Print-Warning "If $(Format-Database $Database) holds data, the copy can replace all of it."
+    Print-Warning "This install runs on $(Format-Database $Live). If the address you gave is the same database under another name, replacing it loses the install's data."
+    if ($script:AUTO_MODE) { return $false }
+    $answer = Read-Host "Type REPLACE to replace what it holds (anything else copies into an empty database only)"
+    return ($answer -ceq "REPLACE")
+}
+
+# The migration tool's copy of a SQLite file before a move, and where it
+# is. It holds the database only, not the key files next to it.
+function Backup-MigrationSource {
+    param([string]$MigrateBin, [string]$Source)
+    Print-Step "Creating backup before migration..."
+    $out = @(& $MigrateBin -mode backup -src $Source 2>&1 | ForEach-Object { "$_" })
+    $made = @($out | Select-String -Pattern 'Backup created: (.+)$')
+    if ($LASTEXITCODE -eq 0 -and $made.Count -gt 0) {
+        Print-Info "Backup of ${Source}: $($made[0].Matches[0].Groups[1].Value.Trim())"
+        Print-Info "It holds the database only, not the key files .device_vault_key, .integrations_key and recordings.key; those stay where they are"
+    } else {
+        $out | ForEach-Object { Write-Host $_ }
+        Print-Warning "No backup of $Source was made (output above)"
+    }
+}
+
 function Do-MigrateDatabase {
     Print-Header
     Write-Host "========== DATABASE MIGRATION ==========" -ForegroundColor White
@@ -5577,6 +5682,13 @@ function Do-MigrateDatabase {
 
             $dstDb = Add-PostgresPassword -Address (Read-Host "Destination (SQLite path, or postgres:// URI without the password) [new file next to source]")
             if ([string]::IsNullOrEmpty($dstDb)) { $dstDb = Join-Path (Split-Path -Parent $srcDb) "neodesk.sqlite3" }
+            $live = Get-InstallDatabase
+            if (Test-SameDatabase $live $dstDb) {
+                Print-Error "$(Format-Database $dstDb) is the live database of this install: Rust -> Go writes into a new database"
+                Write-InstallDatabase
+                Press-Enter
+                return
+            }
             if (-not (Confirm-MigrateOverwrite $dstDb)) {
                 Press-Enter
                 return
@@ -5602,9 +5714,25 @@ function Do-MigrateDatabase {
         "2" {
             # SQLite -> PostgreSQL
             Write-Host ""
-            $defaultSrc = Join-Path $script:RUSTDESK_PATH "db_v2.sqlite3"
-            $srcDb = Read-Host "Source SQLite database [$defaultSrc]"
-            if ([string]::IsNullOrEmpty($srcDb)) { $srcDb = $defaultSrc }
+            # An install on PostgreSQL gets no SQLite file as the default
+            # source: the one in its folder is left from before its move
+            $live = Get-InstallDatabase
+            $onPostgres = Test-PostgresUrl $live
+            if ($onPostgres) {
+                Print-Info "This install runs on $(Format-Database $live) already; the SQLite file in its folder is left from before."
+                Print-Info "This copies a SQLite file into a PostgreSQL database; the install stays on its database."
+                $srcDb = Read-Host "Source SQLite database (no default)"
+                if ([string]::IsNullOrEmpty($srcDb)) {
+                    Print-Info "Nothing was copied."
+                    Write-InstallDatabase
+                    Press-Enter
+                    return
+                }
+            } else {
+                $defaultSrc = if ($live) { $live } else { Join-Path $script:RUSTDESK_PATH "db_v2.sqlite3" }
+                $srcDb = Read-Host "Source SQLite database [$defaultSrc]"
+                if ([string]::IsNullOrEmpty($srcDb)) { $srcDb = $defaultSrc }
+            }
 
             if (-not (Test-Path $srcDb)) {
                 Print-Error "Source database not found: $srcDb"
@@ -5621,15 +5749,35 @@ function Do-MigrateDatabase {
 
             Print-Info "Every table of the server and the console moves: devices, users, settings, tickets, groups, audit log and the rest."
             $migrateArgs = @("-mode", "sqlite2pg", "-src", $srcDb, "-dst", $pgUri)
-            if (Confirm-Action "If the PostgreSQL database already holds data, replace all of it?") { $migrateArgs += "-overwrite" }
+            # The database the install runs on is replaced only after the
+            # user typed REPLACE for it, and is backed up first
+            $intoLive = $onPostgres -and (Test-SameDatabase $live $pgUri)
+            if ($intoLive) {
+                if (-not (Confirm-ReplaceLiveDatabase -Database $live -Source $srcDb)) {
+                    Print-Info "Nothing was copied."
+                    Write-InstallDatabase
+                    Press-Enter
+                    return
+                }
+                $migrateArgs += "-overwrite"
+                Do-BackupSilent
+            } elseif ($onPostgres) {
+                # Another address can still name the install's own database
+                # (localhost for 127.0.0.1, a host name for its address), so
+                # on an install on PostgreSQL data is replaced only after
+                # the typed word, and the install is backed up first
+                if (Confirm-ReplaceOtherDatabase -Database $pgUri -Live $live) {
+                    $migrateArgs += "-overwrite"
+                    Do-BackupSilent
+                }
+            } elseif (Confirm-Action "If the PostgreSQL database already holds data, replace all of it?") { $migrateArgs += "-overwrite" }
 
-            Print-Step "Creating backup before migration..."
-            & $migrateBin -mode backup -src $srcDb 2>&1 | ForEach-Object { Write-Host $_ }
+            Backup-MigrationSource -MigrateBin $migrateBin -Source $srcDb
 
             # The install's own database: the server stops for the copy and
             # starts again on the new database
-            $ownDb = ($srcDb -eq (Join-Path $script:RUSTDESK_PATH "db_v2.sqlite3")) -and (Test-Path (Join-Path $script:CONSOLE_PATH ".env"))
-            if ($ownDb) { Stop-ServerService }
+            $ownDb = (-not $onPostgres) -and (Test-SameDatabase $live $srcDb)
+            if ($ownDb -or $intoLive) { Stop-ServerService }
 
             Print-Step "Running SQLite -> PostgreSQL migration..."
             & $migrateBin @migrateArgs 2>&1 | ForEach-Object { Write-Host $_ }
@@ -5638,13 +5786,15 @@ function Do-MigrateDatabase {
                 Print-Success "SQLite -> PostgreSQL migration completed successfully!"
                 if ($ownDb) {
                     Use-DatabaseInEnv -Type postgres -Address $pgUri
-                    Print-Success "The install now runs on PostgreSQL"
+                    Print-Success "The install now runs on $(Format-Database (Get-InstallDatabase))"
+                } else {
+                    Write-InstallDatabase
                 }
             } else {
                 Print-Error "Migration failed. Check the output above for details."
-                if ($ownDb) { Print-Info "The install stays on $srcDb" }
+                Write-InstallDatabase
             }
-            if ($ownDb) { Start-ServerService }
+            if ($ownDb -or $intoLive) { Start-ServerService }
         }
         "3" {
             # PostgreSQL -> SQLite
@@ -5656,23 +5806,52 @@ function Do-MigrateDatabase {
                 return
             }
 
-            $defaultDst = Join-Path $script:RUSTDESK_PATH "db_v2.sqlite3"
-            $dstDb = Read-Host "Destination SQLite file [$defaultDst]"
-            if ([string]::IsNullOrEmpty($dstDb)) { $dstDb = $defaultDst }
+            # An install on SQLite gets no default destination: the file in
+            # its folder is the database it runs on
+            $live = Get-InstallDatabase
+            $onSQLite = $live -and -not (Test-PostgresUrl $live)
+            if ($onSQLite) {
+                Print-Info "This install runs on $(Format-Database $live)."
+                $dstDb = Read-Host "Destination SQLite file (no default)"
+                if ([string]::IsNullOrEmpty($dstDb)) {
+                    Print-Info "Nothing was copied."
+                    Write-InstallDatabase
+                    Press-Enter
+                    return
+                }
+            } else {
+                $defaultDst = Join-Path $script:RUSTDESK_PATH "db_v2.sqlite3"
+                $dstDb = Read-Host "Destination SQLite file [$defaultDst]"
+                if ([string]::IsNullOrEmpty($dstDb)) { $dstDb = $defaultDst }
+            }
 
             Print-Info "Every table of the server and the console moves: devices, users, settings, tickets, groups, audit log and the rest."
-            if (-not (Confirm-MigrateOverwrite $dstDb)) {
+            # The database the install runs on is replaced only after the
+            # user typed REPLACE for it, and is backed up first
+            $intoLive = $onSQLite -and (Test-SameDatabase $live $dstDb)
+            if ($intoLive) {
+                if (-not (Confirm-ReplaceLiveDatabase -Database $live -Source (Format-Database $pgUri))) {
+                    Print-Info "Nothing was copied."
+                    Write-InstallDatabase
+                    Press-Enter
+                    return
+                }
+                $script:MIGRATE_OVERWRITE = "-overwrite"
+                Do-BackupSilent
+            } elseif (-not (Confirm-MigrateOverwrite $dstDb)) {
+                Print-Info "Nothing was copied."
+                Write-InstallDatabase
                 Press-Enter
                 return
             }
             if ($script:MIGRATE_OVERWRITE -and (Test-Path -LiteralPath $dstDb)) {
-                & $migrateBin -mode backup -src $dstDb 2>&1 | ForEach-Object { Write-Host $_ }
+                Backup-MigrationSource -MigrateBin $migrateBin -Source $dstDb
             }
 
             # The install's own database: the server stops for the copy and
             # starts again on the new database
-            $ownPg = ((Get-EnvDatabaseUrl) -eq $pgUri) -and ($dstDb -eq (Join-Path $script:RUSTDESK_PATH "db_v2.sqlite3"))
-            if ($ownPg) { Stop-ServerService }
+            $ownPg = (Test-PostgresUrl $live) -and (Test-SameDatabase $live $pgUri) -and (Test-SameDatabase $dstDb (Join-Path $script:RUSTDESK_PATH "db_v2.sqlite3"))
+            if ($ownPg -or $intoLive) { Stop-ServerService }
 
             Print-Step "Running PostgreSQL -> SQLite migration..."
             $migrateArgs = @("-mode", "pg2sqlite", "-src", $pgUri, "-dst", $dstDb)
@@ -5683,12 +5862,15 @@ function Do-MigrateDatabase {
                 Print-Success "PostgreSQL -> SQLite migration completed successfully!"
                 if ($ownPg) {
                     Use-SQLiteInstall $dstDb
-                    Print-Success "The install now runs on SQLite ($dstDb)"
+                    Print-Success "The install now runs on $(Format-Database (Get-InstallDatabase))"
+                } else {
+                    Write-InstallDatabase
                 }
             } else {
                 Print-Error "Migration failed. Check the output above for details."
+                Write-InstallDatabase
             }
-            if ($ownPg) { Start-ServerService }
+            if ($ownPg -or $intoLive) { Start-ServerService }
         }
         "4" {
             # Backup

@@ -719,6 +719,24 @@ test_postgres_switch_moves_the_data() (
     rm -rf "$TEST_DIR"
 )
 
+# #768: on an install that runs on PostgreSQL, the switch and an install
+# with --postgres copy nothing into its database, also with
+# --overwrite-postgres, and say where it runs.
+test_postgres_switch_keeps_a_live_database() (
+    load
+    mgr 'COMMAND=install; do_install' > /dev/null 2>&1 || fail "the install failed"
+    mgr 'ASSUME_YES=true; do_postgres' > /dev/null 2>&1 || fail "the switch failed"
+    local url out
+    url=$(env_get DATABASE_URL)
+    : > "$CALLS"
+    out=$(mgr 'ASSUME_YES=true; OVERWRITE_POSTGRES=true; do_postgres' 2>&1) || fail "the second switch failed: $out"
+    printf '%s' "$out" | grep -q 'runs on PostgreSQL already' || fail "the second switch does not say the install runs on PostgreSQL: $out"
+    out=$(mgr 'ASSUME_YES=true; USE_POSTGRES=true; OVERWRITE_POSTGRES=true; COMMAND=install; do_install' 2>&1) || fail "the install with --postgres failed: $out"
+    if grep -qE 'compose run|volume rm|migrate' "$CALLS"; then fail "a run on PostgreSQL touched its database: $(cat "$CALLS")"; fi
+    [ "$(env_get DATABASE_URL)" = "$url" ] || fail "DATABASE_URL changed: $(env_get DATABASE_URL)"
+    rm -rf "$TEST_DIR"
+)
+
 # L43, decision 26: declining the move keeps the install on SQLite and
 # changes nothing.
 test_postgres_declined_keeps_sqlite() (
@@ -1561,6 +1579,7 @@ test_purge_dumps_postgres_first
 test_cli_signin_volume
 test_help_lists_every_option
 test_postgres_switch_moves_the_data
+test_postgres_switch_keeps_a_live_database
 test_postgres_declined_keeps_sqlite
 test_postgres_failed_move_keeps_sqlite
 test_failed_first_install_resumes
