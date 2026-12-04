@@ -5,7 +5,7 @@
  * these.
  */
 
-import { formatBytes } from '#lib/i18n/format.ts';
+import { formatBytes, formatNumber } from '#lib/i18n/format.ts';
 import { LIMITS } from '#lib/limits.ts';
 import {
 	IMAP_PORTS,
@@ -103,5 +103,5 @@ export function runText(r: MailboxRun): string {
 /** What a connection test found, in one line */
 export function checkText(c: MailboxCheck, folder: string): string {
 	if (!c.ok) return c.error || t('mailintake.test_failed');
-	return t('mailintake.test_ok', { folder: folder || 'INBOX', count: c.messages });
+	return t('mailintake.test_ok', { folder: folder || 'INBOX', count: formatNumber(c.messages) });
 }

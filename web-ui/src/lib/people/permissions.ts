@@ -409,12 +409,15 @@ function groupSummary(
 /**
  * What still uses a custom role, as list items in the console's language:
  * "3 accounts", "1 API key", "the LDAP settings". A part of Settings the
- * console has no words for is named as the server does.
+ * console has no words for is named as the server does. num writes the
+ * counts in the reader's number format (formatNumber). It comes in as a
+ * parameter so this file stays plain TypeScript: the e2e specs load it
+ * through settings/search-index.ts, outside Svelte.
  */
-export function roleUsesList(uses: RoleUses, t: T): string[] {
+export function roleUsesList(uses: RoleUses, t: T, num: (n: number) => string): string[] {
 	const out: string[] = [];
 	const count = (n: number, one: string, many: string) =>
-		n === 1 ? t(`permissions.${one}`) : t(`permissions.${many}`, { count: n });
+		n === 1 ? t(`permissions.${one}`) : t(`permissions.${many}`, { count: num(n) });
 	if (uses.accounts > 0) out.push(count(uses.accounts, 'uses_accounts_one', 'uses_accounts'));
 	if (uses.api_keys > 0) out.push(count(uses.api_keys, 'uses_keys_one', 'uses_keys'));
 	// ldap, oidc, saml (with SCIM) and passkeys
@@ -440,14 +443,19 @@ export const ROLE_DESCRIPTION_MAX = 300;
  * console's language: the name is taken, the server has its 50 roles, or
  * the role would have a permission the signed-in account lacks (the
  * server names it after a colon). Other refusals keep the server's text.
+ * num writes the count in the reader's number format (formatNumber).
  */
-export function roleErrorText(err: { code?: string | null; message?: string }, t: T): string {
+export function roleErrorText(
+	err: { code?: string | null; message?: string },
+	t: T,
+	num: (n: number) => string
+): string {
 	const message = err.message ?? '';
 	switch (err.code) {
 		case 'role_label_taken':
 			return t('permissions.err_label_taken');
 		case 'role_limit':
-			return t('permissions.err_role_limit', { count: 50 });
+			return t('permissions.err_role_limit', { count: num(50) });
 		case 'permission_not_held': {
 			const perm = message.includes(': ') ? message.slice(message.lastIndexOf(': ') + 2).trim() : '';
 			return perm ? t('permissions.err_not_held', { name: permLabel(perm, t) }) : message;

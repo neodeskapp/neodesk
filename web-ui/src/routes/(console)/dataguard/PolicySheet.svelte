@@ -9,6 +9,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { createDlpPolicy, deleteDlpPolicy, updateDlpPolicy, type DlpPolicy } from '#lib/api/dataguard.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		DLP_ACTIONS,
@@ -189,7 +190,7 @@
 						id="{uid}-devices"
 						items={scopeList(form.values.scope)}
 						onchange={(list) => (form.values.scope = scopeText(list))}
-						itemLabel={(n) => tf('dataguard.device_n', 'Device {n}', { n })}
+						itemLabel={(n) => tf('dataguard.device_n', 'Device {n}', { n: formatNumber(n) })}
 						addLabel={tf('dataguard.add_device', 'Add a device')}
 						describedby={[
 							`${uid}-devices-label`,

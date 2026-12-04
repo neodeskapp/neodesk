@@ -4,6 +4,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import type { Folder } from '#lib/api/devices.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
@@ -35,7 +36,7 @@
 <Dialog
 	title={count === 1
 		? tf('devices.move_to_folder', 'Move to folder')
-		: tf('devices.move_many_to_folder', 'Move {count} devices to a folder', { count })}
+		: tf('devices.move_many_to_folder', 'Move {count} devices to a folder', { count: formatNumber(count) })}
 	onclose={() => settle(null)}
 >
 	<form id={formId} onsubmit={submit} novalidate>

@@ -306,7 +306,9 @@
 					{:else}
 						<p class="section-note">
 							{t('activity.top_apps_all_note', { devices: appsDevices })}
-							{#if appsMissing}{t('activity.top_apps_all_partial', { failed: appsMissing })}{/if}
+							{#if appsMissing}{t('activity.top_apps_all_partial', {
+									failed: formatNumber(appsMissing)
+								})}{/if}
 						</p>
 						<ol class="apps">
 							{#each apps as a (a.name)}
@@ -315,7 +317,7 @@
 									<span class="app-sub"
 										>{a.devices === 1
 											? t('activity.top_apps_all_one_device')
-											: t('activity.top_apps_all_devices', { count: a.devices })}</span
+											: t('activity.top_apps_all_devices', { count: formatNumber(a.devices) })}</span
 									>
 									<Meter
 										value={a.secs}

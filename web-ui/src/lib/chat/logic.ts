@@ -5,7 +5,7 @@
  * the components use these; tests/unit/chat cover them.
  */
 
-import { dayKey, parseDate, shiftDay } from '#lib/i18n/format.ts';
+import { dayKey, formatNumber, parseDate, shiftDay } from '#lib/i18n/format.ts';
 import { shownName } from '#lib/people/erased.ts';
 import type { LastMessage, Message, Party, ReadMark, SystemEvent } from './types.ts';
 
@@ -185,7 +185,7 @@ export function lastLine(last: LastMessage | null, t: Translate): string {
 			return '';
 		}
 	}
-	const text = last.text || (last.files ? t('chat.files_count', { count: last.files }) : '');
+	const text = last.text || (last.files ? t('chat.files_count', { count: formatNumber(last.files) }) : '');
 	return last.from_kind === 'user' && last.from_name ? `${shownName(last.from_name)}: ${text}` : text;
 }
 

@@ -33,7 +33,7 @@
 		type ServerKeyCheck,
 		type SettingSources
 	} from '#lib/api/settings.ts';
-	import { formatDateTime } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can } from '#lib/state/session.svelte.ts';
@@ -280,7 +280,7 @@
 				{#snippet note()}
 					<p class="group-line">
 						{#if pendingCount > 0}<span id="enrollment-pending-hint"
-								>{t('settings.enrollment_pending_count', { count: pendingCount })}</span
+								>{t('settings.enrollment_pending_count', { count: formatNumber(pendingCount) })}</span
 							>{/if}
 						<a href={link('/registrations')}>{t('settings.enrollment_open_requests')}</a>
 					</p>

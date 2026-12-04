@@ -38,7 +38,13 @@
 		type RttPoints
 	} from '#lib/devices-area/network.ts';
 	import { joinSentences } from '#lib/devices-area/sentences.ts';
-	import { formatAxisTime, formatDateTime, formatMilliseconds, parseDate } from '#lib/i18n/format.ts';
+	import {
+		formatAxisTime,
+		formatDateTime,
+		formatMilliseconds,
+		formatNumber,
+		parseDate
+	} from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { reloadWhileShown } from '#lib/state/live.ts';
@@ -478,7 +484,7 @@
 						<!-- Nothing to draw: say so instead of an empty plot -->
 						<States
 							message={t(checksKey('network.rtt_summary_none', rtt.values.length), {
-								count: rtt.values.length,
+								count: formatNumber(rtt.values.length),
 								since: rttSince
 							})}
 						/>
@@ -487,11 +493,11 @@
 							kind="line"
 							label={t('network.rtt_label', { name: rttTarget?.name ?? '' })}
 							summary={t(checksKey('network.rtt_summary', rtt.values.length), {
-								count: rtt.values.length,
+								count: formatNumber(rtt.values.length),
 								since: rttSince,
-								down: rtt.down,
-								min: rtt.min,
-								max: rtt.max ?? rtt.min
+								down: formatNumber(rtt.down),
+								min: formatNumber(rtt.min),
+								max: formatNumber(rtt.max ?? rtt.min)
 							})}
 							labels={rtt.dates.map((d) => timeLabel(d, rtt?.withDay ?? false))}
 							series={[{ name: t('network.col_response'), values: rtt.values }]}

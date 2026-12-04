@@ -11,6 +11,7 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { has, i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import IconButton from '#lib/ui/IconButton.svelte';
 	import type { Slide } from '#lib/api/signin.ts';
@@ -114,7 +115,10 @@
 							type="button"
 							class="login-promo-dot"
 							aria-current={i === current || undefined}
-							aria-label={tf('login_promo.slide_n', 'Slide {n} of {count}', { n: i + 1, count })}
+							aria-label={tf('login_promo.slide_n', 'Slide {n} of {count}', {
+								n: formatNumber(i + 1),
+								count: formatNumber(count)
+							})}
 							onclick={() => go(i)}
 						></button>
 					{/each}
@@ -135,7 +139,10 @@
 					class={['login-promo-slide', slide.imageUrl && 'has-image']}
 					role="group"
 					aria-roledescription={tf('login_promo.slide', 'slide')}
-					aria-label={tf('login_promo.slide_n', 'Slide {n} of {count}', { n: i + 1, count })}
+					aria-label={tf('login_promo.slide_n', 'Slide {n} of {count}', {
+						n: formatNumber(i + 1),
+						count: formatNumber(count)
+					})}
 					hidden={i !== current}
 				>
 					{#if slide.imageUrl}

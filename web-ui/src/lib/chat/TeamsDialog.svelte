@@ -4,6 +4,7 @@
   in TeamDialog; New team makes one.
 -->
 <script lang="ts">
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
@@ -71,7 +72,7 @@
 						{/snippet}
 						{#snippet sub()}
 							<span class="ts-meta">
-								<span>{t('chat.team_people_count', { count: team.people.length })}</span>
+								<span>{t('chat.team_people_count', { count: formatNumber(team.people.length) })}</span>
 								{#if names}<span>{names}</span>{/if}
 							</span>
 						{/snippet}

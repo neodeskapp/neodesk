@@ -7,6 +7,7 @@
 -->
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
@@ -59,11 +60,11 @@
 	{#if choices.length}
 		<ol class="choice-rows">
 			{#each choices as c, i (c.k)}
-				{@const name = c.label.trim() || tf('customfields.choice_n', 'Value {n}', { n: i + 1 })}
+				{@const name = c.label.trim() || tf('customfields.choice_n', 'Value {n}', { n: formatNumber(i + 1) })}
 				<li class="choice-row" data-row={i}>
 					<Input
 						id="{id}-{i}"
-						aria-label={tf('customfields.choice_n', 'Value {n}', { n: i + 1 })}
+						aria-label={tf('customfields.choice_n', 'Value {n}', { n: formatNumber(i + 1) })}
 						maxlength={limits.label}
 						autocomplete="off"
 						invalid={!!error && errorIndex === i}
@@ -100,8 +101,8 @@
 		>
 		<span class="choice-count"
 			>{tf('customfields.choice_count', '{count} of at most {max} values', {
-				count: choices.length,
-				max: limits.choices
+				count: formatNumber(choices.length),
+				max: formatNumber(limits.choices)
 			})}</span
 		>
 	</div>

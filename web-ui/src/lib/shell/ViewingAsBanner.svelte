@@ -14,6 +14,7 @@
 		extendImpersonation,
 		stopImpersonation
 	} from '#lib/api/impersonation.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -97,7 +98,7 @@
 		<div class="viewing-actions">
 			{#if imp.canExtend}
 				<Button size="sm" disabled={busy} onclick={() => void extend()}
-					>{t('impersonation.extend', { minutes: 15 })}</Button
+					>{t('impersonation.extend', { minutes: formatNumber(15) })}</Button
 				>
 			{/if}
 			<Button size="sm" variant="primary" disabled={busy} onclick={() => void stop()}

@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
 	import { chat } from '#lib/chat/client.svelte.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -30,7 +31,7 @@
 			<Icon name={item.icon} />
 			<span>{t(item.labelKey)}</span>
 			{#if item.id === 'chat' && chat.total}<span class="sr-only"
-					>{t('chat.unread_count', { count: chat.total })}</span
+					>{t('chat.unread_count', { count: formatNumber(chat.total) })}</span
 				><span class="bottom-count" aria-hidden="true"></span>{/if}
 		</a>
 	{/each}

@@ -12,6 +12,7 @@
 	import type { Device, DeviceGroup } from '#lib/api/devices.ts';
 	import { deleteStrategy, getStrategy, listStrategies, type Strategy } from '#lib/api/strategies.ts';
 	import { listUserGroups, type UserGroup } from '#lib/api/users.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -146,7 +147,7 @@
 	]);
 
 	const meta = $derived(
-		loaded && rules.length ? t('devices.strategies_count', { count: rules.length }) : undefined
+		loaded && rules.length ? t('devices.strategies_count', { count: formatNumber(rules.length) }) : undefined
 	);
 </script>
 
@@ -155,7 +156,7 @@
 	<span aria-hidden="true">→</span><span class="sr-only">,</span>
 	{deviceGroupName(r.device_group_guid)}{/snippet}
 {#snippet settingsCell(r: Strategy)}{t('devices.strategy_permissions_count', {
-		count: Object.keys(r.permissions).length
+		count: formatNumber(Object.keys(r.permissions).length)
 	})}{/snippet}
 {#snippet appliedCell(r: Strategy)}{applied[r.guid] ?? t('devices.strategy_assign_none')}{/snippet}
 {#snippet statusCell(r: Strategy)}<Status

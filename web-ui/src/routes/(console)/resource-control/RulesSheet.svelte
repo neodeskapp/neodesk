@@ -21,7 +21,7 @@
   same fields, saved together in one call that replaces the default.
 -->
 <script lang="ts">
-	import { formatPercent } from '#lib/i18n/format.ts';
+	import { formatNumber, formatPercent } from '#lib/i18n/format.ts';
 	import { untrack } from 'svelte';
 	import {
 		getDefaultRules,
@@ -380,7 +380,8 @@
 										'resource_control.usb_list_hint_rows',
 										'One device per row, as vendor and product ID, for example 0781:5583.'
 									),
-									(n) => tf('resource_control.usb_device_n', 'Allowed USB device {n}', { n }),
+									(n) =>
+										tf('resource_control.usb_device_n', 'Allowed USB device {n}', { n: formatNumber(n) }),
 									tf('resource_control.add_usb_device', 'Add a USB device'),
 									() => values.usb.whitelist,
 									(list) => (values.usb.whitelist = list)
@@ -470,7 +471,8 @@
 									'resource_control.disks_hidden_hint_rows',
 									'One drive letter or mount point per row, for example D: or /mnt/data. People on the device do not see them.'
 								),
-								(n) => tf('resource_control.hidden_partition_n', 'Hidden partition {n}', { n }),
+								(n) =>
+									tf('resource_control.hidden_partition_n', 'Hidden partition {n}', { n: formatNumber(n) }),
 								tf('resource_control.add_partition', 'Add a partition'),
 								() => values.disks.hidden_partitions,
 								(list) => (values.disks.hidden_partitions = list)
@@ -510,7 +512,7 @@
 									'resource_control.quotas_programs_hint_rows',
 									'One program per row, for example chrome.exe.'
 								),
-								(n) => tf('resource_control.program_n', 'Allowed program {n}', { n }),
+								(n) => tf('resource_control.program_n', 'Allowed program {n}', { n: formatNumber(n) }),
 								tf('resource_control.add_program', 'Add a program'),
 								() => values.quotas.process_whitelist,
 								(list) => (values.quotas.process_whitelist = list)

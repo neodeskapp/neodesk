@@ -14,6 +14,7 @@
 -->
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import type { DisplayZoom } from '#lib/remote/viewer-client.ts';
 	import { isReleaseKey } from '#lib/remote/screen-focus.ts';
@@ -31,7 +32,9 @@
 	let canvas = $state<HTMLCanvasElement | null>(null);
 	let backBtn = $state<HTMLElement | null>(null);
 
-	const title = $derived(label || tf('remote_viewer.display_n', 'Display {n}', { n: display + 1 }));
+	const title = $derived(
+		label || tf('remote_viewer.display_n', 'Display {n}', { n: formatNumber(display + 1) })
+	);
 
 	/** The viewer window that opened this one, while it is open */
 	function viewerWindow(): Window | null {
@@ -137,7 +140,10 @@
 			role="application"
 			aria-roledescription={tf('remote_viewer.screen_role', 'remote screen')}
 			aria-label={device
-				? tf('remote_viewer.display_of', 'Display {n} of {name}', { n: display + 1, name: device })
+				? tf('remote_viewer.display_of', 'Display {n} of {name}', {
+						n: formatNumber(display + 1),
+						name: device
+					})
 				: title}
 			aria-describedby="{uid}-keys"
 		></canvas>

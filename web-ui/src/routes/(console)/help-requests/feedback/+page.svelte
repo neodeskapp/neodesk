@@ -201,8 +201,8 @@
 					>
 					<span class="muted"
 						>{tf('quick_support_feedback.shown_of', '{shown} of {count}', {
-							shown: items.length,
-							count: data.feedback.length
+							shown: formatNumber(items.length),
+							count: formatNumber(data.feedback.length)
 						})}</span
 					>
 				</div>

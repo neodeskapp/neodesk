@@ -6,7 +6,7 @@
   (the SettingRow around it), never as a placeholder.
 
     <ListEditor id="relays" items={v} onchange={(list) => draft.set(k, list)}
-        itemLabel={(n) => t('x.relay_n', { n })} check={(s) => isRelay(s) ? '' : t('x.bad_relay')}
+        itemLabel={(n) => t('x.relay_n', { n: formatNumber(n) })} check={(s) => isRelay(s) ? '' : t('x.bad_relay')}
         addLabel={t('x.add_relay')} />
 
   `quick`: existing records to add with one click ("Add relay1.example.com"),

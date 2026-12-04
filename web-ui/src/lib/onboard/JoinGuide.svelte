@@ -12,6 +12,7 @@
 <script lang="ts">
 	import { setDeviceFolder, updateDevice, type Folder } from '#lib/api/devices.ts';
 	import type { InviteDevice } from '#lib/api/onboard.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -89,7 +90,9 @@
 
 <form class="join-guide" onsubmit={submit} novalidate>
 	<div class="step-head">
-		<p class="step-of">{t('onboard.guide.step_of', { step: step + 1, count: GUIDE_STEPS.length })}</p>
+		<p class="step-of">
+			{t('onboard.guide.step_of', { step: formatNumber(step + 1), count: formatNumber(GUIDE_STEPS.length) })}
+		</p>
 		<h3>{t(`onboard.guide.step_${current}`)}</h3>
 	</div>
 

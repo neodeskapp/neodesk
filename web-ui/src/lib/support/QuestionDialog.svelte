@@ -7,6 +7,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
@@ -126,7 +127,7 @@
 				id="{uid}-options"
 				items={q.options}
 				onchange={(list) => (q.options = list)}
-				itemLabel={(n) => tf('quick_support_feedback.option_n', 'Option {n}', { n })}
+				itemLabel={(n) => tf('quick_support_feedback.option_n', 'Option {n}', { n: formatNumber(n) })}
 				addLabel={tf('quick_support_feedback.add_option', 'Add an option')}
 				describedby="{uid}-options-hint{optionProblem ? ` ${uid}-options-error` : ''}"
 			/>

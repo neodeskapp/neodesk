@@ -18,6 +18,12 @@
  *     or unknown. Numbers and Dates stay allowed
  *   - x.toISOString().slice(0, 10) (or substring, substr, split('T')): the
  *     UTC day, not the reader's. Use dayKey
+ *   - a number given as an amount to a text: t('x', { count: list.length })
+ *     shows 12345 where the reader writes 12,345 or 12.345. Reported for
+ *     the amount names in AMOUNTS given to t, tf and tn when the value is a
+ *     number by its syntax (a number, a length, a sum, Math or Number) and,
+ *     where the file has type information, anything typed number. Pass
+ *     formatNumber(...); tn formats its own count
  *
  * Files allowed by name, each with its reason, are in ALLOWED. Tests and
  * e2e are not linted by it.
@@ -33,6 +39,26 @@ export const ALLOWED: Record<string, string> = {
 	'src/lib/remote/client/mock-desktops.ts':
 		'the mock desktops draw a pretend operating system clock, not console text'
 };
+
+/** Text parameters that hold an amount people read */
+export const AMOUNTS = new Set([
+	'count',
+	'n',
+	'total',
+	'minutes',
+	'hours',
+	'days',
+	'seconds',
+	'left',
+	'shown',
+	'ready',
+	'failed',
+	'current',
+	'step'
+]);
+
+/** The parameters argument of t(key, params), tf(key, fallback, params) and tn(one, other, count, params) */
+const PARAMS_AT: Partial<Record<string, number>> = { t: 1, tf: 2, tn: 3 };
 
 const LOCALE_METHODS = new Set(['toLocaleString', 'toLocaleDateString', 'toLocaleTimeString']);
 const SLICES = new Set(['slice', 'substring', 'substr']);
@@ -80,6 +106,45 @@ interface TypeChecker {
 
 // ts.TypeFlags: Any 1, Unknown 2, String 4, StringLiteral 128, TemplateLiteral 134217728
 const TEXT_FLAGS = 1 | 2 | 4 | 128 | 134217728;
+// ts.TypeFlags: Number 8, NumberLiteral 256
+const NUMBER_FLAGS = 8 | 256;
+const ARITHMETIC = new Set(['-', '*', '/', '%', '**']);
+
+/** A number by its syntax alone */
+function isNumberSyntax(node: ESTree.Node): boolean {
+	switch (node.type) {
+		case 'Literal':
+			return typeof node.value === 'number';
+		case 'UnaryExpression':
+			return (node.operator === '-' || node.operator === '+') && isNumberSyntax(node.argument);
+		case 'MemberExpression':
+			return propertyName(node) === 'length';
+		case 'ChainExpression':
+			return isNumberSyntax(node.expression);
+		case 'BinaryExpression':
+			if (ARITHMETIC.has(node.operator)) return true;
+			return (
+				node.operator === '+' &&
+				!isTextSyntax(node) &&
+				(isNumberSyntax(node.left as ESTree.Node) || isNumberSyntax(node.right))
+			);
+		case 'LogicalExpression':
+			return isNumberSyntax(node.left) && isNumberSyntax(node.right);
+		case 'ConditionalExpression':
+			return isNumberSyntax(node.consequent) || isNumberSyntax(node.alternate);
+		case 'CallExpression': {
+			const callee = node.callee as ESTree.Node;
+			if (callee.type === 'Identifier') return ['Number', 'parseInt', 'parseFloat'].includes(callee.name);
+			return (
+				callee.type === 'MemberExpression' &&
+				rootOf(callee).type === 'Identifier' &&
+				(rootOf(callee) as ESTree.Identifier).name === 'Math'
+			);
+		}
+		default:
+			return false;
+	}
+}
 
 const rule: Rule.RuleModule = {
 	meta: {
@@ -97,7 +162,9 @@ const rule: Rule.RuleModule = {
 			dateText:
 				'new Date(text) reads text without a zone as local time. Use parseDate from #lib/i18n/format.ts.',
 			utcDay:
-				'toISOString() cut to the date is the UTC day, not the reader’s. Use dayKey from #lib/i18n/format.ts.'
+				'toISOString() cut to the date is the UTC day, not the reader’s. Use dayKey from #lib/i18n/format.ts.',
+			rawAmount:
+				'{{name}} goes into the text as a plain number. Pass formatNumber({{name}}) from #lib/i18n/format.ts, so the reader’s Formats write it.'
 		}
 	},
 	create(context) {
@@ -121,8 +188,45 @@ const rule: Rule.RuleModule = {
 			}
 		}
 
+		function isNumber(node: ESTree.Node): boolean {
+			if (isNumberSyntax(node)) return true;
+			if (isTextSyntax(node) || node.type === 'CallExpression' || !checker || !services.esTreeNodeToTSNodeMap)
+				return false;
+			try {
+				const type = checker.getTypeAtLocation(services.esTreeNodeToTSNodeMap.get(node));
+				const parts = type.isUnion() ? (type.types ?? []) : [type];
+				return (
+					parts.some((p) => (p.flags & NUMBER_FLAGS) !== 0) &&
+					!parts.some((p) => (p.flags & TEXT_FLAGS) !== 0)
+				);
+			} catch {
+				return false;
+			}
+		}
+
+		/** Amounts in the parameters of t, tf and tn that are plain numbers */
+		function checkAmounts(node: ESTree.CallExpression) {
+			const callee = node.callee as ESTree.Node;
+			const at = callee.type === 'Identifier' ? PARAMS_AT[callee.name] : undefined;
+			if (at === undefined) return;
+			const params = node.arguments[at];
+			if (params?.type !== 'ObjectExpression') return;
+			for (const prop of params.properties) {
+				if (prop.type !== 'Property' || prop.computed) continue;
+				const key =
+					prop.key.type === 'Identifier'
+						? prop.key.name
+						: prop.key.type === 'Literal'
+							? String(prop.key.value)
+							: '';
+				if (AMOUNTS.has(key) && isNumber(prop.value as ESTree.Node))
+					context.report({ node: prop, messageId: 'rawAmount', data: { name: key } });
+			}
+		}
+
 		return {
 			CallExpression(node) {
+				checkAmounts(node);
 				const callee = node.callee as ESTree.Node;
 				const name = propertyName(callee);
 				if (name && LOCALE_METHODS.has(name)) {

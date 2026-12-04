@@ -7,6 +7,7 @@
 -->
 <script lang="ts">
 	import { bulkSetField, type FieldDef } from '#lib/api/deviceFieldList.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
@@ -94,7 +95,7 @@
 	}
 </script>
 
-<Dialog title={t('customfields.bulk_title', { count: devices.length })} {onclose}>
+<Dialog title={t('customfields.bulk_title', { count: formatNumber(devices.length) })} {onclose}>
 	<form id={form.id} onsubmit={form.onsubmit} novalidate>
 		<Field label={t('customfields.list_field')} width="medium">
 			{#snippet children(f)}

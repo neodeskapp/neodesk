@@ -64,10 +64,10 @@ describe('how the account reaches devices', () => {
 		const u = { ...base, user_groups: ['g1', 'g2'], folder_ids: ['7'], peer_grants: ['1', '2', '3'] };
 		const names: Record<string, string> = { g1: 'Support', g2: 'Lab' };
 		expect(accessLines(u, { count: 12, restricted: true }, (g) => names[g] ?? g, t)).toEqual([
-			'users.page_scope_many {"count":12}',
+			'users.page_scope_many {"count":"12"}',
 			'users.page_scope_groups {"groups":"Support, Lab"}',
-			'users.page_scope_folders_one {"count":1}',
-			'users.page_scope_direct_many {"count":3}'
+			'users.page_scope_folders_one {"count":"1"}',
+			'users.page_scope_direct_many {"count":"3"}'
 		]);
 	});
 

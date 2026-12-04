@@ -5,6 +5,7 @@
  */
 
 import type { BillingRules } from '#lib/api/billing.ts';
+import { formatNumber } from '#lib/i18n/format.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 
 export type RuleKey = keyof BillingRules;
@@ -24,7 +25,7 @@ const LABEL: Record<RuleKey, [string, string]> = {
 export const ruleLabel = (k: RuleKey): string => tf(LABEL[k][0], LABEL[k][1]);
 
 const off = () => tf('commercialization.rules.off', 'off');
-const min = (n: number) => tf('commercialization.rules.n_min', '{count} min', { count: n });
+const min = (n: number) => tf('commercialization.rules.n_min', '{count} min', { count: formatNumber(n) });
 
 /** A rule's value in words ("15 min", "off", "the whole stretch") */
 export function ruleFormat(k: RuleKey, v: unknown): string {
@@ -37,7 +38,9 @@ export function ruleFormat(k: RuleKey, v: unknown): string {
 		case 'require_work_report':
 			return v ? tf('settings_ui.on', 'on') : off();
 		case 'free_seconds':
-			return Number(v) ? tf('commercialization.rules.n_s', '{count} s', { count: Number(v) }) : off();
+			return Number(v)
+				? tf('commercialization.rules.n_s', '{count} s', { count: formatNumber(Number(v)) })
+				: off();
 		case 'idle_threshold_minutes':
 		case 'default_rounding_minutes':
 			return min(Number(v));

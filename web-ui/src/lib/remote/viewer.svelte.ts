@@ -12,7 +12,7 @@
 
 import { tick } from 'svelte';
 import { sessionChat, type SessionBridge } from '#lib/chat/session-bridge.ts';
-import { formatBytes, formatDateTime } from '#lib/i18n/format.ts';
+import { formatBytes, formatDateTime, formatNumber } from '#lib/i18n/format.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 import { toast } from '#lib/ui/toasts.svelte.ts';
 import { confirm, confirmChecked } from '#lib/ui/dialogs.svelte.ts';
@@ -2411,7 +2411,7 @@ export class Viewer {
 		s.client.showDisplay(idx, canvas, { win: w, keyboard: true, zoom });
 		s.client.setDisplayVisible?.(idx, w.document.visibilityState !== 'hidden');
 		const d = s.displays[idx];
-		const label = tf('remote_viewer.display_n', 'Display {n}', { n: idx + 1 });
+		const label = tf('remote_viewer.display_n', 'Display {n}', { n: formatNumber(idx + 1) });
 		w.postMessage(
 			{
 				type: 'nd-display-attached',

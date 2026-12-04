@@ -23,7 +23,7 @@
 		type ReportFields,
 		type ScheduleInfo
 	} from '#lib/api/reports.ts';
-	import { formatDateTime } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import {
@@ -186,7 +186,7 @@
 		const id = reportId;
 		try {
 			const out = await sendReportNow(id);
-			status = { message: t('reports.schedule_sent_now', { count: out.sent }), tone: 'ok' };
+			status = { message: t('reports.schedule_sent_now', { count: formatNumber(out.sent) }), tone: 'ok' };
 		} catch (err) {
 			status = { message: t('reports.schedule_send_failed', { error: words(err) }), tone: 'error' };
 		} finally {
@@ -317,7 +317,7 @@
 						id="{uid}-emails"
 						items={v.emails}
 						inputmode="email"
-						itemLabel={(n) => t('reports.schedule_email_n', { n })}
+						itemLabel={(n) => t('reports.schedule_email_n', { n: formatNumber(n) })}
 						check={(entry) => scheduleAddressProblem(entry, t)}
 						addLabel={t('reports.schedule_email_add')}
 						onchange={(list) => (v.emails = list)}

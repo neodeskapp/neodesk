@@ -9,7 +9,7 @@
   or none yet. Closing after an import reloads the list.
 -->
 <script lang="ts">
-	import { formatBytes } from '#lib/i18n/format.ts';
+	import { formatBytes, formatNumber } from '#lib/i18n/format.ts';
 	import { LIMITS } from '#lib/limits.ts';
 	import { untrack } from 'svelte';
 	import {
@@ -280,7 +280,10 @@
 		{:else if preview}
 			<div class="import-preview" aria-live="polite">
 				<p>
-					{t('users.import_summary', { ready: preview.ready, count: preview.rows.length })}
+					{t('users.import_summary', {
+						ready: formatNumber(preview.ready),
+						count: formatNumber(preview.rows.length)
+					})}
 					{#if preview.ready < preview.rows.length}{t('users.import_problems')}{/if}
 				</p>
 				{#if preview.ignored_columns.length}

@@ -7,7 +7,7 @@
   after 8 seconds.
 -->
 <script lang="ts">
-	import { formatPercent } from '#lib/i18n/format.ts';
+	import { formatNumber, formatPercent } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
@@ -113,7 +113,12 @@
 				<span class="bar-fill" style:width="{run.percent}%"></span>
 			</div>
 			<p class="meta">
-				<span>{t('updates.progress_step', { current: run.step, total: PHASES.length })}</span>
+				<span
+					>{t('updates.progress_step', {
+						current: formatNumber(run.step),
+						total: formatNumber(PHASES.length)
+					})}</span
+				>
 				<span class="detail" role="status">{run.detail}</span>
 				<span>{formatPercent(run.percent)}</span>
 			</p>
@@ -196,7 +201,7 @@
 				{/if}
 				{#if countdown !== null && run.state === 'success_reload'}
 					<p class="countdown" role="status">
-						{t('updates.reload_countdown', { seconds: Math.max(0, countdown) })}
+						{t('updates.reload_countdown', { seconds: formatNumber(Math.max(0, countdown)) })}
 					</p>
 				{/if}
 			</div>

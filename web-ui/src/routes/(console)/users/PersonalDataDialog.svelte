@@ -25,6 +25,7 @@
 		type RecordingsChoice
 	} from '#lib/api/personalData.ts';
 	import type { ConsoleUser } from '#lib/api/users.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import ChoiceList from '#lib/ui/ChoiceList.svelte';
@@ -178,7 +179,7 @@
 	const choices = $derived([
 		{
 			value: 'delete' as RecordingsChoice,
-			title: t('personal_data.recordings_delete', { count: recordingsCount }),
+			title: t('personal_data.recordings_delete', { count: formatNumber(recordingsCount) }),
 			description: t('personal_data.recordings_delete_hint')
 		},
 		{

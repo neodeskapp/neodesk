@@ -765,7 +765,7 @@ export async function deleteDevices(devices: readonly DeviceLike[]): Promise<boo
 	const count = list.length;
 	const ok = await confirm({
 		title: t('devices.bulk_delete_title'),
-		message: t('devices.bulk_delete_confirm', { count }),
+		message: t('devices.bulk_delete_confirm', { count: formatNumber(count) }),
 		confirmLabel: t('actions.delete'),
 		confirmIcon: ICONS.delete,
 		danger: true
@@ -788,7 +788,7 @@ export async function deleteDevices(devices: readonly DeviceLike[]): Promise<boo
 			);
 			return deleted > 0;
 		}
-		toast.success(t('devices.bulk_delete_success', { count }));
+		toast.success(t('devices.bulk_delete_success', { count: formatNumber(count) }));
 		for (const d of list) closeIfOpen(d.id);
 		return true;
 	} catch (err) {

@@ -14,6 +14,7 @@
 	import { untrack } from 'svelte';
 	import { ApiError } from '#lib/api/client.ts';
 	import { createTarget, MASK, updateTarget, type Target } from '#lib/api/integrations.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
@@ -176,7 +177,7 @@
 						{@const bad = headerAt?.index === i}
 						<div class="header-row">
 							<Input
-								aria-label={tf('webhooks.header_name', 'Header name {n}', { n: i + 1 })}
+								aria-label={tf('webhooks.header_name', 'Header name {n}', { n: formatNumber(i + 1) })}
 								placeholder={tf('webhooks.header_name_placeholder', 'Name')}
 								class="mono"
 								autocomplete="off"
@@ -186,7 +187,7 @@
 								bind:value={h.name}
 							/>
 							<Input
-								aria-label={tf('webhooks.header_value', 'Value of header {n}', { n: i + 1 })}
+								aria-label={tf('webhooks.header_value', 'Value of header {n}', { n: formatNumber(i + 1) })}
 								placeholder={tf('webhooks.header_value_placeholder', 'Value')}
 								class="mono"
 								autocomplete="off"

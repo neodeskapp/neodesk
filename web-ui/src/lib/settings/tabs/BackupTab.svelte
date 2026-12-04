@@ -107,7 +107,9 @@
 		if (hours === 24) return tf('backups_page.every_day', 'Every day');
 		if (hours === 168) return tf('backups_page.every_week', 'Every week');
 		const known = INTERVALS.find((i) => i.value === hours);
-		return known ? t(known.label) : tf('backups_page.every_n_hours', 'Every {count} hours', { count: hours });
+		return known
+			? t(known.label)
+			: tf('backups_page.every_n_hours', 'Every {count} hours', { count: formatNumber(hours) });
 	}
 	const destinationLabel = (v: unknown) =>
 		v === 'path'
@@ -356,16 +358,18 @@
 			message: tf(
 				'backups_page.prune_confirm',
 				'{count} update backups will be deleted for good: all but the newest {keep}. You cannot put their files back afterwards.',
-				{ count, keep }
+				{ count: formatNumber(count), keep: formatNumber(keep) }
 			),
-			confirmLabel: tf('backups_page.prune_button', 'Delete {count} update backups', { count }),
+			confirmLabel: tf('backups_page.prune_button', 'Delete {count} update backups', {
+				count: formatNumber(count)
+			}),
 			danger: true
 		});
 		if (!yes) return;
 		pruning = true;
 		try {
 			const r = await pruneUpdateBackups(keep);
-			toast.success(t('updates.prune_done', { n: r.deleted?.length ?? 0 }));
+			toast.success(t('updates.prune_done', { n: formatNumber(r.deleted?.length ?? 0) }));
 			reloadList++;
 		} catch (err) {
 			toast.error(errorText(err, t('errors.server_error')));

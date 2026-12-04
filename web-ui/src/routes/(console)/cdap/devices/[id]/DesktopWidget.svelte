@@ -12,6 +12,7 @@
 -->
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { tf, t } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		DesktopSession,
@@ -203,7 +204,7 @@
 				m.primary ? 'cdap.monitor_primary' : 'cdap.monitor_option',
 				m.primary ? '{name}, {width} × {height}, main screen' : '{name}, {width} × {height}',
 				{
-					name: m.name || tf('cdap.monitor_n', 'Screen {n}', { n: i + 1 }),
+					name: m.name || tf('cdap.monitor_n', 'Screen {n}', { n: formatNumber(i + 1) }),
 					width: m.width,
 					height: m.height
 				}

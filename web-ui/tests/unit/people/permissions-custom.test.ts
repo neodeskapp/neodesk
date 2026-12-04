@@ -17,6 +17,9 @@ import {
 	switchValue
 } from '../../../src/lib/people/permissions.ts';
 
+/** A reader who writes 1234 as 1.234 */
+const german = (n: number) => n.toLocaleString('de-DE');
+
 const ALL = ['device.view', 'device.connect', 'user.create', 'user.delete'];
 const FIXED = { 'user.create': 'assigns_no_role', 'user.delete': 'assigns_no_role' };
 const custom = {
@@ -115,23 +118,32 @@ describe('the draft of a custom role', () => {
 describe('what still uses a role', () => {
 	test('counts and the parts of Settings in words', () => {
 		expect(
-			roleUsesList({ accounts: 3, api_keys: 1, settings: ['ldap', 'passkeys'], in_use: true }, t)
+			roleUsesList({ accounts: 3, api_keys: 1, settings: ['ldap', 'passkeys'], in_use: true }, t, String)
 		).toEqual(['3 accounts', '1 API key', 'the LDAP settings', 'the passkey sign-in settings']);
-		expect(roleUsesList({ accounts: 1, api_keys: 0, settings: [], in_use: true }, t)).toEqual(['1 account']);
+		expect(roleUsesList({ accounts: 1, api_keys: 0, settings: [], in_use: true }, t, String)).toEqual([
+			'1 account'
+		]);
 		// A part the console has no words for is named as the server does
-		expect(roleUsesList({ accounts: 0, api_keys: 0, settings: ['radius'], in_use: true }, t)).toEqual([
-			'radius'
+		expect(roleUsesList({ accounts: 0, api_keys: 0, settings: ['radius'], in_use: true }, t, String)).toEqual(
+			['radius']
+		);
+		// The counts go through the reader's number format
+		expect(roleUsesList({ accounts: 1234, api_keys: 0, settings: [], in_use: true }, t, german)).toEqual([
+			'1.234 accounts'
 		]);
 	});
 });
 
 describe('the server refusals', () => {
 	test('in the console language, with the permission named', () => {
-		expect(roleErrorText({ code: 'role_label_taken', message: 'Another role has this name' }, t)).toBe(
-			'Another role has this name.'
-		);
-		expect(roleErrorText({ code: 'role_limit', message: 'x' }, t)).toBe(
+		expect(
+			roleErrorText({ code: 'role_label_taken', message: 'Another role has this name' }, t, String)
+		).toBe('Another role has this name.');
+		expect(roleErrorText({ code: 'role_limit', message: 'x' }, t, String)).toBe(
 			'A server can have at most 50 custom roles.'
+		);
+		expect(roleErrorText({ code: 'role_limit', message: 'x' }, t, (n) => `<${n}>`)).toBe(
+			'A server can have at most <50> custom roles.'
 		);
 		expect(
 			roleErrorText(
@@ -139,13 +151,14 @@ describe('the server refusals', () => {
 					code: 'permission_not_held',
 					message: "You can't give a role a permission you don't have: device.connect"
 				},
-				t
+				t,
+				String
 			)
 		).toBe("You can't give a role a permission you don't have: Connect to devices.");
 		// Other refusals keep the server's text
-		expect(roleErrorText({ code: null, message: 'A built-in role has this name' }, t)).toBe(
+		expect(roleErrorText({ code: null, message: 'A built-in role has this name' }, t, String)).toBe(
 			'A built-in role has this name'
 		);
-		expect(roleErrorText({}, t)).toBe('Could not save.');
+		expect(roleErrorText({}, t, String)).toBe('Could not save.');
 	});
 });

@@ -14,6 +14,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { shownName } from '#lib/people/erased.ts';
 	import { roleLabel } from '#lib/people/users.ts';
@@ -262,8 +263,8 @@
 
 {#snippet unreadCount(unread: number)}
 	{#if unread > 0}<span class="row-badge"
-			><span class="sr-only">{t('chat.unread_count', { count: unread })}</span><span aria-hidden="true"
-				>{unread > 99 ? '99+' : unread}</span
+			><span class="sr-only">{t('chat.unread_count', { count: formatNumber(unread) })}</span><span
+				aria-hidden="true">{unread > 99 ? '99+' : unread}</span
 			></span
 		>{/if}
 {/snippet}
@@ -471,7 +472,8 @@
 									<span class="row-meta">
 										{#if person}<span>{t(`chat.presence_${status(person)}`)}</span><span
 												>{roleLabel(person.role, t)}</span
-											>{:else}<span>{t('chat.member_count', { count: c.people.length })}</span>{/if}
+											>{:else}<span>{t('chat.member_count', { count: formatNumber(c.people.length) })}</span
+											>{/if}
 									</span>
 								</span>
 							</button>
