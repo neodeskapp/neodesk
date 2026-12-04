@@ -46,8 +46,9 @@ fi
 INSTALL_DIR="${INSTALL_DIR:-/opt/neodesk}"
 INSTALL_MODE="docker"
 MIGRATE_SPLIT=false
-# A mode given (RELAY_MODE or --relay-mode) goes to the Docker manager,
-# which then finds the address again over a kept .env
+# A mode given (RELAY_MODE or --relay-mode) goes to the Docker manager
+# and to neodesk.sh, which then find the address again over a kept
+# install; without a mode or an address they keep the one it had
 RELAY_MODE_GIVEN="${RELAY_MODE:-}"
 RELAY_MODE="${RELAY_MODE:-auto}"
 RELAY_SERVERS="${RELAY_SERVERS:-}"
@@ -230,7 +231,8 @@ Options (pass them after "bash -s --"):
   --relay-mode auto|local|public How to find the address clients reach this
                                  server at
   --relay-servers ADDRESS        That address, public IP or DNS name (overrides
-                                 --relay-mode)
+                                 --relay-mode). Without either, an install
+                                 over an install keeps the address it had
   --admin-password PASS          The admin's first password (Docker: ADMIN_PASSWORD)
   --domain NAME                  Docker: HTTPS for the console at this DNS name
                                  with a Let's Encrypt certificate that Traefik
@@ -336,66 +338,6 @@ require_root() {
 
 require_command() {
     command -v "$1" >/dev/null 2>&1 || die "Required command not found: $1"
-}
-
-get_public_ip() {
-    local ip
-    ip=$(curl -4 -fsS --max-time 5 https://checkip.amazonaws.com 2>/dev/null | tr -d '[:space:]') && [ -n "$ip" ] && echo "$ip" && return
-    ip=$(curl -4 -fsS --max-time 5 https://api.ipify.org 2>/dev/null | tr -d '[:space:]') && [ -n "$ip" ] && echo "$ip" && return
-    ip=$(curl -4 -fsS --max-time 5 https://ifconfig.me/ip 2>/dev/null | tr -d '[:space:]') && [ -n "$ip" ] && echo "$ip" && return
-    echo "127.0.0.1"
-}
-
-get_local_ip() {
-    local ip
-    ip=$(ip -4 route get 1.1.1.1 2>/dev/null | grep -oP 'src \K[0-9.]+' | head -1)
-    [ -n "$ip" ] && echo "$ip" && return
-    ip=$(ip -4 addr show scope global 2>/dev/null | grep -oP 'inet \K[0-9.]+' | head -1)
-    [ -n "$ip" ] && echo "$ip" && return
-    ip=$(hostname -I 2>/dev/null | awk '{print $1}')
-    [ -n "$ip" ] && echo "$ip" && return
-    echo "127.0.0.1"
-}
-
-is_private_ip() {
-    case "$1" in
-        127.*|10.*|192.168.*) return 0 ;;
-        172.1[6-9].*|172.2[0-9].*|172.3[0-1].*) return 0 ;;
-        *) return 1 ;;
-    esac
-}
-
-resolve_relay_address() {
-    if [ -n "$RELAY_SERVERS" ]; then
-        warn "Using fixed relay address: $RELAY_SERVERS"
-        echo "$RELAY_SERVERS"
-        return
-    fi
-
-    local ip
-    case "${RELAY_MODE}" in
-        local|lan)
-            ip=$(get_local_ip)
-            log "Relay mode 'local': using LAN IP $ip"
-            ;;
-        public|wan)
-            ip=$(get_public_ip)
-            log "Relay mode 'public': using public IP $ip"
-            ;;
-        auto|*)
-            ip=$(get_public_ip)
-            if is_private_ip "$ip"; then
-                warn "Auto-detected private/loopback IP: $ip"
-                warn "Internet clients may fail relay connections. Set --relay-servers YOUR.PUBLIC.IP or use --relay-mode local for LAN-only."
-            fi
-            ;;
-    esac
-
-    # Include relay port when only an IP was detected.
-    case "$ip" in
-        *:*) echo "$ip" ;;
-        *) echo "${ip}:21117" ;;
-    esac
 }
 
 fetch_url_to_file() {
@@ -772,12 +714,32 @@ native_clone_source() {
     return 0
 }
 
+# native_relay_args: neodesk.sh's relay arguments, one per line: the
+# address given (--relay-servers), else the mode given (--relay-mode),
+# else none, so neodesk.sh keeps the address an earlier install had and
+# finds one on a new install. The Docker path does the same
+# (install_docker_mode).
+native_relay_args() {
+    if [ -n "$RELAY_SERVERS" ]; then
+        printf '%s\n' --relay-servers "$RELAY_SERVERS"
+    elif [ -n "$RELAY_MODE_GIVEN" ]; then
+        printf '%s\n' --relay-mode "$RELAY_MODE"
+    fi
+}
+
 # native_environment: what neodesk.sh --auto takes from this installer:
-# the relay, the admin password, the release channel (--channel: dev
+# the relay given, the admin password, the release channel (--channel: dev
 # updates from the dev pre-release, stable from the newest release; else
-# neodesk.sh's own choice) and a release folder given
+# neodesk.sh's own choice) and a release folder given. Only the relay
+# address or mode native_relay_args passes is in neodesk.sh's
+# environment: there either means the run named one.
 native_environment() {
-    export RELAY_MODE RELAY_SERVERS="$1"
+    export -n RELAY_SERVERS RELAY_MODE
+    if [ -n "$RELAY_SERVERS" ]; then
+        export RELAY_SERVERS
+    elif [ -n "$RELAY_MODE_GIVEN" ]; then
+        export RELAY_MODE
+    fi
     if [ -n "$ADMIN_PASSWORD" ]; then
         export ADMIN_PASSWORD
     fi
@@ -797,15 +759,14 @@ install_native_mode() {
         install_native_from_branch
         return
     fi
-    local relay work
+    local work
     local args=(--auto)
-    relay=$(resolve_relay_address)
-    args+=(--relay-servers "$relay")
+    mapfile -t -O 1 args < <(native_relay_args)
     [ "$SKIP_VERIFY" != true ] || args+=(--skip-verify)
     work=$(mktemp -d)
     fetch_manager neodesk.sh "$work/neodesk.sh"
     grep -q '^NEODESK_SH_REVISION=' "$work/neodesk.sh" || { rm -rf "$work"; die "The downloaded neodesk.sh is not NeoDesk's installer"; }
-    native_environment "$relay"
+    native_environment
     log "Running neodesk.sh --auto..."
     local rc=0
     bash "$work/neodesk.sh" "${args[@]}" || rc=$?
@@ -816,7 +777,6 @@ install_native_mode() {
 
 install_native_from_branch() {
     local repo_dir="${INSTALL_DIR}/source"
-    local relay
     local commit_sha
     local source_backup=""
     local checkout_error=""
@@ -824,7 +784,6 @@ install_native_from_branch() {
     log "Native install branch: ${NEODESK_BRANCH}"
 
     require_command git
-    relay=$(resolve_relay_address)
 
     if [ -d "$repo_dir/.git" ]; then
         log "Updating existing clone in ${repo_dir} to ${NEODESK_BRANCH}..."
@@ -876,8 +835,9 @@ install_native_from_branch() {
     chmod +x "$native_installer"
 
     log "Running neodesk.sh --auto..."
-    native_environment "$relay"
-    local args=(--auto --relay-servers "$relay")
+    native_environment
+    local args=(--auto)
+    mapfile -t -O 1 args < <(native_relay_args)
     [ "$SKIP_VERIFY" != true ] || args+=(--skip-verify)
     (cd "$repo_dir" && "$native_installer" "${args[@]}")
 
