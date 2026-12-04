@@ -1,0 +1,200 @@
+/**
+ * Key exchange version 1 in the viewer (src/lib/remote/client/kx.ts and
+ * crypto.ts) against the vectors hbb_common and neodesk-server/crypto share:
+ * neodesk-server/crypto/testdata/kx_vectors.json.
+ */
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import nacl from 'tweetnacl';
+import { describe, expect, test } from 'vitest';
+import { RDCrypto } from '../../../src/lib/remote/client/crypto.ts';
+import {
+	blake2b,
+	KX_VERSION_LATEST,
+	kxVersionFor,
+	splitSessionKeys
+} from '../../../src/lib/remote/client/kx.ts';
+
+type Frame = { seq: number; plain: string; sealed: string };
+type Split = {
+	key: string;
+	initiator_pk: string;
+	responder_pk: string;
+	advertised: number;
+	picked: number;
+	initiator_key: string;
+	responder_key: string;
+	initiator_frames: Frame[];
+	responder_frames: Frame[];
+};
+type Vectors = {
+	v0: Split;
+	v1: Split[];
+	handshake: {
+		server_sent_pk: string;
+		client_ephemeral_sk: string;
+		client_ephemeral_pk: string;
+		symmetric_key: string;
+		client_message: string;
+		advertised: number;
+		picked: number;
+		initiator_key: string;
+		responder_key: string;
+		client_frames: Frame[];
+		server_frames: Frame[];
+	};
+};
+
+const vectors: Vectors = JSON.parse(
+	readFileSync(path.resolve(__dirname, '../../../../neodesk-server/crypto/testdata/kx_vectors.json'), 'utf8')
+);
+
+const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+const unhex = (s: string) => Uint8Array.from(s.match(/../g) ?? [], (h) => parseInt(h, 16));
+
+/** An RDCrypto with the vector's keys in place, as createSymmetricKeyMsg leaves them */
+function side(send: string, recv: string): RDCrypto {
+	const c = new RDCrypto();
+	c.sendKey = unhex(send);
+	c.recvKey = unhex(recv);
+	c.enable();
+	return c;
+}
+
+describe('BLAKE2b', () => {
+	test('RFC 7693 appendix A: BLAKE2b-512("abc")', () => {
+		expect(hex(blake2b(new TextEncoder().encode('abc'), new Uint8Array(0), 64))).toBe(
+			'ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923'
+		);
+	});
+
+	test('keyed, the reference implementation known answer for an empty input', () => {
+		const key = Uint8Array.from({ length: 64 }, (_, i) => i);
+		expect(hex(blake2b(new Uint8Array(0), key, 64))).toBe(
+			'10ebb67700b1868efb4417987acf4690ae9d972fb7a590c2f02871799aaa4786b5e996e8f0f4eb981fc214b005f42d2ff4233499391653df7aefcbc13fc51568'
+		);
+	});
+});
+
+describe('shared key exchange vectors', () => {
+	test.each(vectors.v1.map((v, i) => [i, v] as const))('v1[%i]: the subkeys match', (_i, v) => {
+		const t = {
+			initiatorPk: unhex(v.initiator_pk),
+			responderPk: unhex(v.responder_pk),
+			advertised: v.advertised,
+			picked: v.picked
+		};
+		const initiator = splitSessionKeys(unhex(v.key), true, t);
+		const responder = splitSessionKeys(unhex(v.key), false, t);
+		expect(hex(initiator.send)).toBe(v.initiator_key);
+		expect(hex(initiator.recv)).toBe(v.responder_key);
+		expect(hex(responder.send)).toBe(v.responder_key);
+		expect(hex(responder.recv)).toBe(v.initiator_key);
+	});
+
+	test.each([['v0', vectors.v0] as const, ...vectors.v1.map((v, i) => [`v1[${i}]`, v] as const)])(
+		'%s: the same frames come out both ways, and each side reads the other',
+		(_name, v) => {
+			const initiator = side(v.initiator_key, v.responder_key);
+			const responder = side(v.responder_key, v.initiator_key);
+			for (const f of v.initiator_frames) {
+				const sealed = initiator.encrypt(unhex(f.plain));
+				expect(hex(sealed)).toBe(f.sealed);
+				expect(hex(responder.decrypt(sealed)!)).toBe(f.plain);
+			}
+			for (const f of v.responder_frames) {
+				const sealed = responder.encrypt(unhex(f.plain));
+				expect(hex(sealed)).toBe(f.sealed);
+				expect(hex(initiator.decrypt(sealed)!)).toBe(f.plain);
+			}
+		}
+	);
+
+	test('the signal-server handshake: the box to the marked key and the session frames', () => {
+		const h = vectors.handshake;
+		// tweetnacl, like libsodium and Go, ignores the marker bit in the server's key
+		const sealed = nacl.box(
+			unhex(h.symmetric_key),
+			new Uint8Array(24),
+			unhex(h.server_sent_pk),
+			unhex(h.client_ephemeral_sk)
+		);
+		expect(h.client_message).toContain(hex(sealed));
+		const keys = splitSessionKeys(unhex(h.symmetric_key), true, {
+			initiatorPk: unhex(h.client_ephemeral_pk),
+			responderPk: unhex(h.server_sent_pk),
+			advertised: h.advertised,
+			picked: h.picked
+		});
+		expect(hex(keys.send)).toBe(h.initiator_key);
+		expect(hex(keys.recv)).toBe(h.responder_key);
+		const client = side(h.initiator_key, h.responder_key);
+		for (const f of h.client_frames) expect(hex(client.encrypt(unhex(f.plain)))).toBe(f.sealed);
+		for (const f of h.server_frames) expect(hex(client.decrypt(unhex(f.sealed))!)).toBe(f.plain);
+	});
+});
+
+describe('one key per direction', () => {
+	const pairs = (key: string) =>
+		new Set(Array.from({ length: 1000 }, (_, i) => key + hex(new RDCrypto()._counterNonce(i + 1))));
+
+	test('at version 1 no (key, nonce) pair seals a frame both ways', () => {
+		for (const v of vectors.v1) {
+			const up = pairs(v.initiator_key);
+			for (const p of pairs(v.responder_key)) expect(up.has(p)).toBe(false);
+		}
+	});
+
+	test('at version 0 every pair does, which is what version 1 fixes', () => {
+		const up = pairs(vectors.v0.initiator_key);
+		for (const p of pairs(vectors.v0.responder_key)) expect(up.has(p)).toBe(true);
+	});
+
+	test('the viewer picks version 1 from a device that offers it and seals under its own key', () => {
+		const c = new RDCrypto();
+		c.generateKeyPair();
+		c.generateSymmetricKey();
+		const device = nacl.box.keyPair();
+		c.setPeerPublicKey(device.publicKey, 1);
+		const msg = c.createSymmetricKeyMsg(device.publicKey);
+		expect(msg.kxVersion).toBe(1);
+		expect(hex(c.sendKey!)).not.toBe(hex(c.recvKey!));
+		expect(hex(c.sendKey!)).not.toBe(hex(c.secretKey!));
+	});
+
+	test('a device from before versions gets version 0: the exchanged key both ways', () => {
+		const c = new RDCrypto();
+		c.generateKeyPair();
+		c.generateSymmetricKey();
+		const device = nacl.box.keyPair();
+		c.setPeerPublicKey(device.publicKey);
+		const msg = c.createSymmetricKeyMsg(device.publicKey);
+		expect(msg.kxVersion).toBe(0);
+		expect(hex(c.sendKey!)).toBe(hex(c.secretKey!));
+		expect(hex(c.recvKey!)).toBe(hex(c.secretKey!));
+	});
+});
+
+describe('version negotiation', () => {
+	test('the highest version both speak', () => {
+		expect(kxVersionFor(0)).toBe(0);
+		expect(kxVersionFor(1)).toBe(1);
+		expect(kxVersionFor(KX_VERSION_LATEST + 7)).toBe(KX_VERSION_LATEST);
+	});
+
+	test('a version nobody knows is refused, not run as another', () => {
+		const t = { initiatorPk: new Uint8Array(32), responderPk: new Uint8Array(32), advertised: 2, picked: 2 };
+		expect(() => splitSessionKeys(new Uint8Array(32), true, t)).toThrow(/unsupported key exchange version 2/);
+	});
+
+	test('a different transcript gives different keys, so a version changed on the way breaks the session', () => {
+		const base = {
+			initiatorPk: new Uint8Array(32).fill(2),
+			responderPk: new Uint8Array(32).fill(3),
+			picked: 1
+		};
+		const a = splitSessionKeys(new Uint8Array(32).fill(1), true, { ...base, advertised: 1 });
+		const b = splitSessionKeys(new Uint8Array(32).fill(1), false, { ...base, advertised: 2 });
+		expect(hex(a.send)).not.toBe(hex(b.recv));
+	});
+});

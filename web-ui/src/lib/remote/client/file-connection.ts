@@ -594,7 +594,7 @@ export class RDFileConnection {
 
 		this.crypto.generateKeyPair();
 		this.crypto.generateSymmetricKey();
-		this.crypto.setPeerPublicKey(checked.peerPk);
+		this.crypto.setPeerPublicKey(checked.peerPk, checked.kxVersion);
 		this._completeKeyExchange();
 
 		// Unattended / no-password peers may send loginResponse without Hash
@@ -611,7 +611,7 @@ export class RDFileConnection {
 		const peerPk = this.crypto.peerPk;
 		if (!peerPk) return;
 		const keyMsg = this.crypto.createSymmetricKeyMsg(peerPk);
-		const pkMsg = this.proto.buildPublicKey(keyMsg.asymmetricValue, keyMsg.symmetricValue);
+		const pkMsg = this.proto.buildPublicKey(keyMsg.asymmetricValue, keyMsg.symmetricValue, keyMsg.kxVersion);
 		this._sendPeerMessageRaw(pkMsg);
 		this.crypto.enabled = true;
 		this.crypto._sendSeq = 0;

@@ -11,6 +11,7 @@ import { RDClipboard } from '../../../src/lib/remote/client/clipboard.ts';
 import { RDCompress } from '../../../src/lib/remote/client/compress.ts';
 import { RDFileConnection } from '../../../src/lib/remote/client/file-connection.ts';
 import { LoginResponse } from '../../../src/lib/remote/client/generated/protos.ts';
+import { splitSessionKeys } from '../../../src/lib/remote/client/kx.ts';
 import { RemoteTargetSession } from '../../../src/lib/remote/client/remote-target.ts';
 
 const g = { RDSession, RDFileConnection, RDClipboard, RDCompress };
@@ -69,38 +70,64 @@ const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
  * checks: RelayResponse.pk (the device's identity key, signed by the
  * server) and SignedId (the device's session key, signed by its identity)
  */
-function device(proto: Proto, o: { id?: string; relaySigner?: SignKeys; idSigner?: SignKeys } = {}) {
+function device(
+	proto: Proto,
+	o: { id?: string; relaySigner?: SignKeys; idSigner?: SignKeys; kxVersion?: number } = {}
+) {
 	const server: SignKeys = nacl.sign.keyPair();
 	const identity: SignKeys = nacl.sign.keyPair();
 	const box = nacl.box.keyPair();
-	const idPk = (id: string, pk: Uint8Array) =>
-		proto.types.IdPk.encode(proto.types.IdPk.create({ id, pk })).finish() as Uint8Array;
+	// A device from before key exchange versions leaves kx_version out of its identity
+	const offered = o.kxVersion ?? 0;
+	const idPk = (id: string, pk: Uint8Array, kxVersion = 0) =>
+		proto.types.IdPk.encode(
+			proto.types.IdPk.create(kxVersion ? { id, pk, kxVersion } : { id, pk })
+		).finish() as Uint8Array;
 	const id = o.id ?? '900100012';
 	const relayPk = nacl.sign(idPk(id, identity.publicKey), (o.relaySigner ?? server).secretKey);
-	const signedId = nacl.sign(idPk(id, box.publicKey), (o.idSigner ?? identity).secretKey);
+	const signedId = nacl.sign(idPk(id, box.publicKey, offered), (o.idSigner ?? identity).secretKey);
 	let key: Uint8Array | null = null;
+	let sendKey: Uint8Array | null = null;
+	let recvKey: Uint8Array | null = null;
 	let seq = 0;
 	return {
 		serverPubKey: b64(server.publicKey),
 		relayPk,
 		signedIdFrame: proto.serializeMessage({ signedId: { id: signedId } }) as Uint8Array,
 		plain: (msg: unknown) => proto.serializeMessage(msg) as Uint8Array,
-		/** Read the client's PublicKey message and open the session key with the device's box key */
+		/** The version the client picked in its PublicKey */
+		picked: 0,
+		/**
+		 * Read the client's PublicKey message, open the session key with the
+		 * device's box key and set the keys as hbb_common's controlled side
+		 * does for the version the client picked
+		 */
 		takeKey(frame: Uint8Array) {
 			const pk = proto.decodeMessage(frame).publicKey;
 			key = nacl.box.open(pk.symmetricValue, new Uint8Array(24), pk.asymmetricValue, box.secretKey);
+			this.picked = pk.kxVersion || 0;
+			if (key && this.picked <= offered) {
+				const keys = splitSessionKeys(key, false, {
+					initiatorPk: pk.asymmetricValue,
+					responderPk: box.publicKey,
+					advertised: offered,
+					picked: this.picked
+				});
+				sendKey = keys.send;
+				recvKey = keys.recv;
+			}
 			return key;
 		},
 		sealed(msg: unknown) {
 			const nonce = new Uint8Array(24);
 			nonce[0] = ++seq;
-			return nacl.secretbox(proto.serializeMessage(msg), nonce, key!) as Uint8Array;
+			return nacl.secretbox(proto.serializeMessage(msg), nonce, sendKey!) as Uint8Array;
 		},
 		/** Decrypt the client's n-th encrypted frame (the relay delivers it as it was sent) */
 		open(frame: Uint8Array, n: number) {
 			const nonce = new Uint8Array(24);
 			nonce[0] = n;
-			const plain = nacl.secretbox.open(frame, nonce, key!) as Uint8Array | null;
+			const plain = nacl.secretbox.open(frame, nonce, recvKey!) as Uint8Array | null;
 			return plain && proto.decodeMessage(plain);
 		}
 	};
@@ -154,6 +181,43 @@ describe('device identity and encryption (main session)', () => {
 		expect(t.errors).toEqual([]);
 		expect(t.prompts).toHaveLength(1);
 		expect(t.c.state).toBe('waiting_password');
+	});
+
+	test('a device that offers key exchange version 1 gets it, with one key per direction', async () => {
+		const t = await relayClient();
+		const d = device(t.c.proto, { kxVersion: 1 });
+		trust(t, d);
+		t.c._handleRelayMessage(d.signedIdFrame);
+		const key = d.takeKey(t.sent[0]!)!;
+		expect(d.picked).toBe(1);
+		expect(t.c.crypto.kxVersion).toBe(1);
+		// Neither direction runs under the exchanged key, and not under the same one
+		expect(Array.from(t.c.crypto.sendKey!)).not.toEqual(Array.from(key));
+		expect(Array.from(t.c.crypto.sendKey!)).not.toEqual(Array.from(t.c.crypto.recvKey!));
+		t.c._handleRelayMessage(d.sealed(HASH));
+		expect(t.errors).toEqual([]);
+		expect(t.prompts).toHaveLength(1);
+		expect(t.c.encrypted).toBe(true);
+		await t.c.authenticate('pw');
+		const login = t.sent[t.sent.length - 1]!;
+		expect(d.open(login, 1)?.loginRequest).toBeTruthy();
+	});
+
+	test('a device from before versions keeps the old scheme and the PublicKey bytes it always got', async () => {
+		const t = await relayClient();
+		const d = device(t.c.proto);
+		trust(t, d);
+		t.c._handleRelayMessage(d.signedIdFrame);
+		const key = d.takeKey(t.sent[0]!)!;
+		expect(d.picked).toBe(0);
+		expect(t.c.crypto.kxVersion).toBe(0);
+		expect(Array.from(t.c.crypto.sendKey!)).toEqual(Array.from(key));
+		const pk = t.c.proto.decodeMessage(t.sent[0]!).publicKey!;
+		const old = t.c.proto.serializeMessage(t.c.proto.buildPublicKey(pk.asymmetricValue, pk.symmetricValue));
+		expect(Array.from(t.sent[0]!)).toEqual(Array.from(old));
+		t.c._handleRelayMessage(d.sealed(HASH));
+		expect(t.errors).toEqual([]);
+		expect(t.prompts).toHaveLength(1);
 	});
 
 	const refused: [string, (t: RelayClient) => void][] = [
@@ -255,20 +319,24 @@ describe('device identity and encryption (file transfer session)', () => {
 		}
 	};
 
-	test('a device that proves its identity gets the key, and the login goes out encrypted', async () => {
-		const d = device((await client()).proto);
-		const t = await fileConn(d.serverPubKey);
-		t.f._peerSignedPk = d.relayPk;
-		t.f._handleRelayMessage(d.signedIdFrame);
-		expect(t.sent).toHaveLength(1);
-		d.takeKey(t.sent[0]!);
-		t.f._handleRelayMessage(d.sealed(HASH));
-		await vi.waitFor(() => expect(t.sent).toHaveLength(2));
-		expect(isLogin(t.proto, t.sent[1]!)).toBe(false);
-		t.f._handleRelayMessage(d.sealed({ loginResponse: { peerInfo: {} } }));
-		await expect(t.login).resolves.toBeUndefined();
-		expect(d.open(t.sent[1]!, 1)?.loginRequest).toBeTruthy();
-	});
+	test.each([0, 1])(
+		'a device that proves its identity gets the key, and the login goes out encrypted (offers version %i)',
+		async (kxVersion) => {
+			const d = device((await client()).proto, { kxVersion });
+			const t = await fileConn(d.serverPubKey);
+			t.f._peerSignedPk = d.relayPk;
+			t.f._handleRelayMessage(d.signedIdFrame);
+			expect(t.sent).toHaveLength(1);
+			d.takeKey(t.sent[0]!);
+			t.f._handleRelayMessage(d.sealed(HASH));
+			await vi.waitFor(() => expect(t.sent).toHaveLength(2));
+			expect(isLogin(t.proto, t.sent[1]!)).toBe(false);
+			t.f._handleRelayMessage(d.sealed({ loginResponse: { peerInfo: {} } }));
+			await expect(t.login).resolves.toBeUndefined();
+			expect(d.picked).toBe(kxVersion);
+			expect(d.open(t.sent[1]!, 1)?.loginRequest).toBeTruthy();
+		}
+	);
 
 	test('file actions after the login go out as one encrypted message each, with no length header of their own', async () => {
 		const d = device((await client()).proto);
