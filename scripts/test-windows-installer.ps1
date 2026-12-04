@@ -2119,6 +2119,143 @@ function Test-BinaryIsLookedUpBeforeItRuns {
     Remove-Item -Recurse -Force $dir
 }
 
+# #766: an update run from the installed C:\NeoDesk\neodesk.ps1 goes on in
+# neodesk.ps1 of the release it installs (the -Binary file's, found
+# before the file runs, else the newest of the channel), once that file is
+# the one the release's SHA256SUMS lists and the installed neodesk-server
+# verifies the list's signature. The installer goes on itself when it is
+# the release's already, the file is in no release, or it is not the
+# installed copy; a release that does not check out changes nothing.
+function Test-UpdateHandsOverToTheReleasesInstaller {
+    if ($IsWindows) { return }
+    $dir = New-TestInstall
+    $rel = Join-Path $dir 'releases'
+    $script:events = Join-Path $dir 'events'
+    foreach ($t in @('v4.1.0', 'v4.0.0-rc.2')) { New-Item -ItemType Directory -Path (Join-Path $rel $t) -Force | Out-Null }
+    $stub = @'
+param([switch]$Update, [switch]$Auto, [string]$Binary)
+$script:VERSION = "4.1.0"
+function Install-ManagerScript { }
+Add-Content -Path $env:ND_TEST_EVENTS -Value "RELEASE INSTALLER Update=$Update Binary=$Binary HANDED=$env:NEODESK_HANDED_OVER HINT=$env:NEODESK_BINARY_RELEASE_HINT"
+exit 7
+'@
+    Set-Content -Path (Join-Path $rel 'v4.1.0/neodesk.ps1') -Value $stub
+    Set-Content -Path (Join-Path $rel 'v4.0.0-rc.2/neodesk.ps1') -Value ($stub -replace '"4\.1\.0"', '"4.0.0-rc.2"')
+    $given = Join-Path $dir 'neodesk-server-windows-amd64.exe'
+    Set-Content -Path $given -Value "#!/bin/sh`necho RUN >> '$($script:events)'"
+    chmod +x $given
+    $write = {
+        param([string]$Tag)
+        $lines = @("$((Get-FileHash -Path (Join-Path $rel "$Tag/neodesk.ps1") -Algorithm SHA256).Hash.ToLower())  neodesk.ps1")
+        if ($Tag -eq 'v4.0.0-rc.2') { $lines += "$((Get-FileHash -Path $given -Algorithm SHA256).Hash.ToLower())  neodesk-server-windows-amd64.exe" }
+        Set-Content -Path (Join-Path $rel "$Tag/SHA256SUMS") -Value $lines
+        Set-Content -Path (Join-Path $rel "$Tag/SHA256SUMS.sig") -Value 'c2ln'
+    }
+    & $write 'v4.1.0'
+    & $write 'v4.0.0-rc.2'
+    function Invoke-WebRequest {
+        param($Uri, $OutFile, [switch]$UseBasicParsing, $TimeoutSec, $ErrorAction)
+        Add-Content -Path $script:events -Value "GET $Uri"
+        $prefix = 'https://github.com/neodeskapp/neodesk/releases/download/'
+        $from = Join-Path $rel ("$Uri".Substring([Math]::Min($prefix.Length, "$Uri".Length)))
+        if (-not "$Uri".StartsWith($prefix) -or -not (Test-Path $from)) { throw [System.Net.WebException]::new('The remote server returned an error: (404) Not Found.') }
+        Copy-Item -Path $from -Destination $OutFile -Force
+    }
+    function Get-LatestReleaseTag { 'v4.1.0' }
+    function Get-GitHubReleaseTags { param([int]$Count) @{ Tags = @('v4.1.0', 'v4.0.0-rc.2') } }
+    $script:installedExe = Join-Path $dir 'installed.exe'
+    function Get-ServerBinaryPath { $script:installedExe }
+    function Test-BinaryChecksFileLists { param($Path) $true }
+    Set-Content -Path $script:installedExe -Value "#!/bin/sh`necho SIGNATURE `"`$@`" >> '$($script:events)'`nexit `${VERIFY_RC:-0}"
+    chmod +x $script:installedExe
+    $copy = Join-Path $script:RUSTDESK_PATH 'neodesk.ps1'
+    Copy-Item -Path $installer -Destination $copy
+    $env:ND_TEST_EVENTS = $script:events
+    $script:UPDATE_GITHUB_OWNER = 'neodeskapp'
+    $script:UPDATE_GITHUB_REPO = 'neodesk'
+    $script:UPDATE_GITHUB_BRANCH = 'main'
+    $script:SKIP_VERIFY = $false
+    $script:FROM_SOURCE = $false
+    $script:BINARY_FILE = ''
+    $savedVersion = $script:VERSION
+    $script:VERSION = '4.0.0-rc.1'
+    $script:SELF_PATH = $copy
+    $run = {
+        param([hashtable]$Bound)
+        Set-Content -Path $script:events -Value ''
+        $script:BOUND_PARAMETERS = $Bound
+        $code = Invoke-UpdateHandOver 6>$null
+        [pscustomobject]@{ Code = $code; Lines = @(Get-Content $script:events) }
+    }
+    $handed = { param($r) @($r.Lines | Where-Object { $_ -like 'RELEASE INSTALLER*' })[0] }
+
+    # Do-Update hands over before Update-GoInstall stops or installs anything
+    $handOver = @(Get-CommandsIn -Function 'Do-Update' -Name 'Invoke-UpdateHandOver')
+    $update = @(Get-CommandsIn -Function 'Do-Update' -Name 'Update-GoInstall')
+    if ($handOver.Count -ne 1 -or $update.Count -ne 1 -or $handOver[0].Extent.StartOffset -gt $update[0].Extent.StartOffset) { Fail 'Do-Update does not hand over before Update-GoInstall' }
+
+    $r = & $run @{ Update = [switch]$true }
+    if ($r.Code -ne 7 -or (& $handed $r) -notmatch '^RELEASE INSTALLER Update=True Binary= HANDED=1') { Fail "the update was not handed to the newest release's installer: $($r.Code) $($r.Lines -join ' | ')" }
+    if (@($r.Lines | Where-Object { $_ -like 'SIGNATURE verify-release --sums*--name neodesk.ps1*' }).Count -ne 1) { Fail "the signature of the release's list was not checked: $($r.Lines -join ' | ')" }
+    if ($env:NEODESK_HANDED_OVER) { Fail 'NEODESK_HANDED_OVER stayed set after the hand-over' }
+    # From the menu: -Update
+    $r = & $run @{}
+    if ((& $handed $r) -notmatch 'Update=True') { Fail "the menu's update was not handed over with -Update: $($r.Lines -join ' | ')" }
+
+    # -Binary: the file's release, found before the file runs; -Release
+    # goes only to an installer that takes it
+    $script:BINARY_FILE = $given
+    $r = & $run @{ Update = [switch]$true; Binary = $given; Release = '4.0.0-rc.2' }
+    if ($r.Code -ne 7 -or (& $handed $r) -notmatch "Binary=$([regex]::Escape($given)) HANDED=1 HINT=v4\.0\.0-rc\.2$") { Fail "the update of a release's file was not handed to its release's installer: $($r.Lines -join ' | ')" }
+    if ($r.Lines -contains 'RUN') { Fail 'the file ran before the hand-over' }
+    # A release older than this installer: it goes on itself
+    $script:VERSION = '4.0.0'
+    $r = & $run @{ Update = [switch]$true; Binary = $given }
+    if ($null -ne $r.Code) { Fail "the update was handed to an older release's installer: $($r.Lines -join ' | ')" }
+    $script:VERSION = '4.2.0'
+    $script:BINARY_FILE = ''
+    $r = & $run @{ Update = [switch]$true }
+    if ($null -ne $r.Code) { Fail "the update was handed to the older newest release: $($r.Lines -join ' | ')" }
+    $script:VERSION = '4.0.0-rc.1'
+    foreach ($pair in @(@('4.1.0', '4.0.0-rc.1', $true), @('4.0.0', '4.0.0-rc.2', $true), @('4.0.0-rc.10', '4.0.0-rc.9', $true), @('v4.0.10', '4.0.9', $true), @('4.0.0-rc.2', '4.0.0', $false), @('4.0.5', '4.0.5', $false), @('3.6.0', '4.0.0-rc.1', $false))) {
+        if ((Test-VersionNewer -A $pair[0] -B $pair[1]) -ne $pair[2]) { Fail "Test-VersionNewer $($pair[0]) $($pair[1]) is not $($pair[2])" }
+    }
+    $script:BINARY_FILE = Join-Path $dir 'own.exe'
+    Set-Content -Path $script:BINARY_FILE -Value 'own build'
+    $r = & $run @{ Update = [switch]$true; Binary = $script:BINARY_FILE }
+    if ($null -ne $r.Code -or (& $handed $r)) { Fail "a file in no release was handed over: $($r.Code) $($r.Lines -join ' | ')" }
+    $script:BINARY_FILE = ''
+
+    # The release's own installer, another copy than the installed one,
+    # or handed over already: no hand-over
+    Copy-Item -Path (Join-Path $rel 'v4.1.0/neodesk.ps1') -Destination $copy -Force
+    $r = & $run @{ Update = [switch]$true }
+    if ($null -ne $r.Code) { Fail "the release's own installer handed over to itself: $($r.Lines -join ' | ')" }
+    Copy-Item -Path $installer -Destination $copy -Force
+    $script:SELF_PATH = $installer
+    $r = & $run @{ Update = [switch]$true }
+    if ($null -ne $r.Code) { Fail "a downloaded installer handed over: $($r.Lines -join ' | ')" }
+    $script:SELF_PATH = $copy
+    $env:NEODESK_HANDED_OVER = '1'
+    $r = & $run @{ Update = [switch]$true }
+    $env:NEODESK_HANDED_OVER = $null
+    if ($null -ne $r.Code) { Fail "an installer handed over to went on handing over: $($r.Lines -join ' | ')" }
+
+    # The signature refused, or neodesk.ps1 is not the listed file: nothing runs
+    $env:VERIFY_RC = '1'
+    $r = & $run @{ Update = [switch]$true }
+    $env:VERIFY_RC = $null
+    if ($r.Code -ne 1 -or (& $handed $r)) { Fail "a release whose signature does not verify: $($r.Code) $($r.Lines -join ' | ')" }
+    Add-Content -Path (Join-Path $rel 'v4.1.0/neodesk.ps1') -Value '# changed'
+    $r = & $run @{ Update = [switch]$true }
+    if ($r.Code -ne 1 -or (& $handed $r)) { Fail "a changed neodesk.ps1: $($r.Code) $($r.Lines -join ' | ')" }
+
+    $script:VERSION = $savedVersion
+    $env:ND_TEST_EVENTS = $null
+    Remove-Item function:Invoke-WebRequest, function:Get-LatestReleaseTag, function:Get-GitHubReleaseTags, function:Get-ServerBinaryPath, function:Test-BinaryChecksFileLists -ErrorAction SilentlyContinue
+    Remove-Item -Recurse -Force $dir
+}
+
 # #735: the installer names the version it installs (the binary's), also
 # when it is not the installer's own.
 function Test-InstallerNamesTheVersionItInstalls {
@@ -2230,6 +2367,7 @@ Test-FirewallRulesAndUninstall
 Test-FirewallCheckReadsTheRulesOnce
 Test-BinaryFileIsChecked
 Test-BinaryIsLookedUpBeforeItRuns
+Test-UpdateHandsOverToTheReleasesInstaller
 Test-InstallerNamesTheVersionItInstalls
 Test-PostgresPasswordIsNotShown
 Test-HelpDownloadsAndWording

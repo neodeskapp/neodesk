@@ -1737,6 +1737,161 @@ test_binary_is_looked_up_before_it_runs() (
     rm -rf "$TEST_DIR" "${STAGED_SERVER_DIR:-}"
 )
 
+# #766: an update by the installed neodesk-setup goes on in neodesk.sh of
+# the release it installs (the --binary file's, found before the file
+# runs, else the newest of the channel), once that file is the one the
+# release's signed SHA256SUMS lists. Nothing runs before the hand-over.
+# The installer goes on itself when it is the release's already, the
+# release has no neodesk.sh or the file is in no release; a release whose
+# neodesk.sh or signature does not check out changes nothing.
+test_update_hands_over_to_the_releases_installer() (
+    load
+    if ! command -v openssl >/dev/null || ! openssl pkeyutl -help 2>&1 | grep -q -- -rawin; then
+        echo "skipped: no OpenSSL 3"
+        exit 0
+    fi
+    print_success() { echo "$1"; }
+    print_warning() { echo "$1"; }
+    print_error() { echo "$1"; }
+    print_info() { echo "$1"; }
+    print_header() { :; }
+    detect_installation() { INSTALL_STATUS=go; }
+    is_node_era_install() { return 1; }
+    preserve_database_config() { :; }
+    update_go_install() { echo "UPDATED BY THE INSTALLED SCRIPT"; }
+    commands_in_test_dir
+    mkdir -p "$TEST_DIR/sbin" "$TEST_DIR/bin"
+    install -m 0755 "$SCRIPT_ROOT/install/neodesk.sh" "$MANAGER_COMMAND"
+    openssl genpkey -algorithm ed25519 -out "$TEST_DIR/key.pem" 2>/dev/null
+    openssl genpkey -algorithm ed25519 -out "$TEST_DIR/other.pem" 2>/dev/null
+    RELEASE_PUBLIC_KEY_PEM=$(openssl pkey -in "$TEST_DIR/key.pem" -pubout 2>/dev/null)
+    local rel="$TEST_DIR/releases" bin="$TEST_DIR/given/neodesk-server" out
+    mkdir -p "$rel/v4.1.0" "$rel/v4.0.0-rc.2" "$TEST_DIR/given"
+    # The release's neodesk.sh says how it was started
+    stub='#!/bin/bash
+VERSION="4.1.0"
+NEODESK_SH_REVISION=stub
+echo "RELEASE INSTALLER $* HANDED=$NEODESK_HANDED_OVER HINT=$NEODESK_BINARY_RELEASE_HINT"'
+    printf '%s\n' "$stub" > "$rel/v4.1.0/neodesk.sh"
+    printf '%s\n' "$stub" | sed 's/^VERSION=.*/VERSION="4.0.0-rc.2"/' > "$rel/v4.0.0-rc.2/neodesk.sh"
+    printf '#!/bin/sh\necho RUN >> "%s/ran"\n' "$TEST_DIR" > "$bin"
+    chmod +x "$bin"
+    # sign TAG KEY: the release's SHA256SUMS and its signature by KEY
+    sign() {
+        (cd "$rel/$1" && sha256sum neodesk.sh > SHA256SUMS)
+        [ "$1" != v4.0.0-rc.2 ] || printf '%s  neodesk-server-linux-amd64\n' "$(sha256sum "$bin" | awk '{ print $1 }')" >> "$rel/$1/SHA256SUMS"
+        { printf 'neodesk-release-files-v1\n'; cat "$rel/$1/SHA256SUMS"; } > "$TEST_DIR/payload"
+        openssl pkeyutl -sign -inkey "$2" -rawin -in "$TEST_DIR/payload" | base64 -w0 > "$rel/$1/SHA256SUMS.sig"
+    }
+    sign v4.1.0 "$TEST_DIR/key.pem"
+    sign v4.0.0-rc.2 "$TEST_DIR/key.pem"
+    # GitHub: releases/latest is v4.1.0, release files under $rel, the API
+    # lists v4.1.0 and v4.0.0-rc.2
+    curl() {
+        local dest="" url="" format=""
+        while [ $# -gt 0 ]; do
+            case "$1" in
+                -o) dest="$2"; shift ;;
+                -w) format="$2"; shift ;;
+                -D|-H|--connect-timeout|--max-time|--retry) shift ;;
+                -*) ;;
+                *) url="$1" ;;
+            esac
+            shift
+        done
+        echo "GET $url" >> "$TEST_DIR/fetched"
+        case "$url" in
+            */releases/latest) [ "$format" = '%{redirect_url}' ] && printf 'https://github.com/neodeskapp/neodesk/releases/tag/v4.1.0'; return 0 ;;
+            https://api.github.com/*) printf '[{"tag_name":"v4.1.0","draft":false},{"tag_name":"v4.0.0-rc.2","draft":false}]' > "$dest"; printf '200'; return 0 ;;
+        esac
+        local path="${url#https://github.com/neodeskapp/neodesk/releases/download/}"
+        if [ -f "$rel/$path" ]; then cp "$rel/$path" "$dest"; printf '200'; else printf '404'; fi
+    }
+    UPDATE_GITHUB_OWNER=neodeskapp
+    UPDATE_GITHUB_REPO=neodesk
+    UPDATE_GITHUB_BRANCH=main
+    VERSION=4.0.0-rc.1
+    SKIP_VERIFY=false
+    FROM_SOURCE=false
+    SERVER_BINARY_FILE=""
+    NEODESK_SELF="$MANAGER_COMMAND"
+    # update ARGS...: neodesk-setup ARGS, as far as do_update goes
+    update() {
+        NEODESK_ORIG_ARGV=("$@")
+        : > "$TEST_DIR/fetched"
+        rm -f "$TEST_DIR/ran"
+        (AUTO_MODE=true; UPDATE_MODE=true; do_update 2>&1)
+    }
+
+    out=$(update --update) && rc=0 || rc=$?
+    case "$out" in *"Handing the update over to neodesk.sh of the release v4.1.0"*"RELEASE INSTALLER --update HANDED=1 HINT="*) ;; *) fail "the update was not handed to the newest release's installer: $out" ;; esac
+    case "$out" in *UPDATED*) fail "the installed script updated after the hand-over: $out" ;; esac
+    # From the menu: the release's installer gets --update
+    out=$(update)
+    case "$out" in *"RELEASE INSTALLER --update HANDED=1"*) ;; *) fail "the menu's update was not handed over with --update: $out" ;; esac
+
+    # --binary: the file's release, found before the file runs
+    SERVER_BINARY_FILE="$bin"
+    out=$(update --update --binary "$bin")
+    case "$out" in *"matches"*) fail "the hand-over checked the file itself: $out" ;; esac
+    case "$out" in *"RELEASE INSTALLER --update --binary $bin HANDED=1 HINT=v4.0.0-rc.2"*) ;; *) fail "the update of a release's file was not handed to its release's installer: $out" ;; esac
+    [ ! -e "$TEST_DIR/ran" ] || fail "the file ran before the hand-over"
+    # --release goes to an installer that takes it, not to an older one
+    out=$(BINARY_RELEASE_GIVEN=v4.0.0-rc.2 update --update --binary "$bin" --release 4.0.0-rc.2)
+    case "$out" in *"RELEASE INSTALLER --update --binary $bin HANDED=1"*) ;; *) fail "--release went to an installer without it: $out" ;; esac
+    # A release older than this installer: it goes on itself
+    out=$(VERSION=4.0.0 update --update --binary "$bin")
+    case "$out" in *"UPDATED BY THE INSTALLED SCRIPT"*) ;; *) fail "the update was handed to an older release's installer: $out" ;; esac
+    SERVER_BINARY_FILE=""
+    out=$(VERSION=4.2.0 update --update)
+    case "$out" in *"UPDATED BY THE INSTALLED SCRIPT"*) ;; *) fail "the update was handed to the older newest release: $out" ;; esac
+    # A file in no release: the installed script goes on (and checks it)
+    printf '#!/bin/sh\n# own build\n' > "$TEST_DIR/given/own"
+    SERVER_BINARY_FILE="$TEST_DIR/given/own"
+    out=$(update --update --binary "$TEST_DIR/given/own")
+    case "$out" in *"UPDATED BY THE INSTALLED SCRIPT"*) ;; *) fail "a file in no release was not left to the installed script: $out" ;; esac
+    case "$out" in *"RELEASE INSTALLER"*) fail "a file in no release was handed over: $out" ;; esac
+    SERVER_BINARY_FILE=""
+
+    # The installed script is the release's: it goes on itself
+    cp "$rel/v4.1.0/neodesk.sh" "$MANAGER_COMMAND"
+    out=$(update --update)
+    case "$out" in *"UPDATED BY THE INSTALLED SCRIPT"*) ;; *) fail "the release's own installer handed over to itself: $out" ;; esac
+    install -m 0755 "$SCRIPT_ROOT/install/neodesk.sh" "$MANAGER_COMMAND"
+
+    # Not the installed neodesk-setup (a download, a checkout), or handed
+    # over already: no hand-over
+    NEODESK_SELF="$SCRIPT_ROOT/install/neodesk.sh"
+    out=$(update --update)
+    case "$out" in *"UPDATED BY THE INSTALLED SCRIPT"*) ;; *) fail "a downloaded installer handed over: $out" ;; esac
+    NEODESK_SELF="$MANAGER_COMMAND"
+    out=$(NEODESK_HANDED_OVER=1 update --update)
+    case "$out" in *"UPDATED BY THE INSTALLED SCRIPT"*) ;; *) fail "an installer handed over to went on handing over: $out" ;; esac
+
+    # Versions: x.y.z first, a release after its pre-releases
+    version_newer 4.1.0 4.0.0-rc.1 && version_newer 4.0.0 4.0.0-rc.2 && version_newer 4.0.0-rc.10 4.0.0-rc.9 \
+        && version_newer v4.0.10 4.0.9 && ! version_newer 4.0.0-rc.2 4.0.0 && ! version_newer 4.0.5 4.0.5 \
+        && ! version_newer 3.6.0 4.0.0-rc.1 || fail "version_newer compares wrongly"
+    # Another key signed the list, or neodesk.sh is not the listed file:
+    # nothing changes
+    sign v4.1.0 "$TEST_DIR/other.pem"
+    if out=$(update --update); then fail "a release whose signature does not verify went on: $out"; fi
+    case "$out" in *"signature of the release v4.1.0 does not verify, so nothing was changed"*) ;; *) fail "the refused signature: $out" ;; esac
+    case "$out" in *UPDATED*|*"RELEASE INSTALLER"*) fail "something ran after the refused signature: $out" ;; esac
+    sign v4.1.0 "$TEST_DIR/key.pem"
+    printf '# changed\n' >> "$rel/v4.1.0/neodesk.sh"
+    if out=$(update --update); then fail "a changed neodesk.sh went on: $out"; fi
+    case "$out" in *"is not the file its SHA256SUMS lists, so nothing was changed"*) ;; *) fail "the changed neodesk.sh: $out" ;; esac
+    case "$out" in *UPDATED*|*"RELEASE INSTALLER"*) fail "something ran after the changed neodesk.sh: $out" ;; esac
+    # A release without neodesk.sh (3.6.0-rc.4 and older): the installed script goes on
+    rm -f "$rel/v4.1.0/neodesk.sh"
+    (cd "$rel/v4.1.0" && : > SHA256SUMS)
+    out=$(update --update)
+    case "$out" in *"UPDATED BY THE INSTALLED SCRIPT"*) ;; *) fail "a release without neodesk.sh: $out" ;; esac
+    unset -f curl
+    rm -rf "$TEST_DIR"
+)
+
 # #735: the installer names the version it installs (the binary's), also
 # when it is not the installer's own (neode.sk serves the newest release's
 # installer, which installs the newest release of the channel).
@@ -2440,6 +2595,7 @@ test_fixed_relay_mode_is_said
 test_reinstall_keeps_the_relay_address
 test_binary_file_is_checked
 test_binary_is_looked_up_before_it_runs
+test_update_hands_over_to_the_releases_installer
 test_installer_names_the_version_it_installs
 test_postgresql_question
 test_postgres_password_is_not_shown
