@@ -3389,7 +3389,12 @@
     "can_device_fields_restricted": "Dapat melihat kolom perangkat terbatas",
     "formats_invalid": "Pilih format dari daftar.",
     "clock_invalid": "Pilih Otomatis, 12 jam, atau 24 jam.",
-    "formats_hint": "Cara tanggal, waktu, dan angka tampil untuk orang ini. Otomatis mengikuti browsernya."
+    "formats_hint": "Cara tanggal, waktu, dan angka tampil untuk orang ini. Otomatis mengikuti browsernya.",
+    "created_with_token": "Dibuat dengan token API",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, sudah dicabut",
+    "token_expired": "{token}, sudah kedaluwarsa",
+    "token_deleted": "{hint}, sudah dihapus"
   },
   "folders": {
     "title": "Folder",

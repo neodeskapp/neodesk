@@ -125,7 +125,20 @@ export const UserDetail = v.looseObject({
 	/** The account may use Team chat and is not disabled */
 	team_chat: v.optional(v.boolean(), false),
 	/** No other super admin could sign in: it cannot be disabled, deleted or demoted */
-	last_super_admin: v.optional(v.boolean(), false)
+	last_super_admin: v.optional(v.boolean(), false),
+	/** The API token the account was created with (users API or SCIM); state active, expired, revoked or deleted */
+	created_with_token: v.optional(
+		v.nullable(
+			v.looseObject({
+				id: v.string(),
+				hint: v.string(),
+				name: v.optional(v.string(), ''),
+				at: v.optional(v.string(), ''),
+				state: v.optional(v.string(), 'active')
+			})
+		),
+		null
+	)
 });
 export type UserDetail = v.InferOutput<typeof UserDetail>;
 

@@ -3389,7 +3389,12 @@
     "can_device_fields_restricted": "Kan se begränsade enhetsfält",
     "formats_invalid": "Välj format i listan.",
     "clock_invalid": "Välj Automatiskt, 12 timmar eller 24 timmar.",
-    "formats_hint": "Hur datum, tider och tal visas för den här personen. Automatiskt följer personens webbläsare."
+    "formats_hint": "Hur datum, tider och tal visas för den här personen. Automatiskt följer personens webbläsare.",
+    "created_with_token": "Skapad med API-token",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, återkallat sedan dess",
+    "token_expired": "{token}, har upphört sedan dess",
+    "token_deleted": "{hint}, borttagen sedan dess"
   },
   "folders": {
     "title": "Mappar",

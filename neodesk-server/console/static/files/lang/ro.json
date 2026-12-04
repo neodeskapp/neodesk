@@ -3412,7 +3412,12 @@
     "can_device_fields_restricted": "Poate vedea câmpurile de dispozitiv restricționate",
     "formats_invalid": "Alegeți formatele din listă.",
     "clock_invalid": "Alegeți Automat, 12 ore sau 24 de ore.",
-    "formats_hint": "Cum vede această persoană datele, orele și numerele. Automat urmează browserul său."
+    "formats_hint": "Cum vede această persoană datele, orele și numerele. Automat urmează browserul său.",
+    "created_with_token": "Creat cu tokenul API",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, revocat între timp",
+    "token_expired": "{token}, expirat între timp",
+    "token_deleted": "{hint}, șters între timp"
   },
   "folders": {
     "title": "Foldere",

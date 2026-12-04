@@ -169,3 +169,19 @@ export function signInFacts(
 export function auditHref(username: string): string {
 	return `/security-audit?tab=audit&q=${encodeURIComponent(username)}`;
 }
+
+/**
+ * The API token the account was created with, for the Created with API
+ * token row: "provisioning (ndt_abc_…)", with ", revoked since" or ", expired since"
+ * after it, and the hint alone for a token deleted since; undefined for an
+ * account made otherwise.
+ */
+export function createdWithToken(u: Pick<UserDetail, 'created_with_token'>, t: T): string | undefined {
+	const tok = u.created_with_token;
+	if (!tok) return undefined;
+	if (tok.state === 'deleted' || !tok.name) return t('users.token_deleted', { hint: tok.hint });
+	const token = t('users.token_name_hint', { name: tok.name, hint: tok.hint });
+	if (tok.state === 'revoked') return t('users.token_revoked', { token });
+	if (tok.state === 'expired') return t('users.token_expired', { token });
+	return token;
+}

@@ -3389,7 +3389,12 @@
     "can_device_fields_restricted": "Voi nähdä rajoitetut laitekentät",
     "formats_invalid": "Valitse muotoilut luettelosta.",
     "clock_invalid": "Valitse Automaattinen, 12 tuntia tai 24 tuntia.",
-    "formats_hint": "Miltä päivämäärät, kellonajat ja luvut näyttävät tälle henkilölle. Automaattinen seuraa hänen selaintaan."
+    "formats_hint": "Miltä päivämäärät, kellonajat ja luvut näyttävät tälle henkilölle. Automaattinen seuraa hänen selaintaan.",
+    "created_with_token": "Luotu API-tunnuksella",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, sittemmin peruttu",
+    "token_expired": "{token}, sittemmin vanhentunut",
+    "token_deleted": "{hint}, sittemmin poistettu"
   },
   "folders": {
     "title": "Kansiot",

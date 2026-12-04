@@ -3383,7 +3383,12 @@
     "can_device_fields_restricted": "Kan beperkte apparaatvelden zien",
     "formats_invalid": "Kies een notatie uit de lijst.",
     "clock_invalid": "Kies Automatisch, 12 uur of 24 uur.",
-    "formats_hint": "Hoe datums, tijden en getallen er voor deze persoon uitzien. Automatisch volgt de browser van die persoon."
+    "formats_hint": "Hoe datums, tijden en getallen er voor deze persoon uitzien. Automatisch volgt de browser van die persoon.",
+    "created_with_token": "Aangemaakt met API-token",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, inmiddels ingetrokken",
+    "token_expired": "{token}, inmiddels verlopen",
+    "token_deleted": "{hint}, inmiddels verwijderd"
   },
   "folders": {
     "title": "Mappen",

@@ -3389,7 +3389,12 @@
     "can_device_fields_restricted": "Kan se begrænsede enhedsfelter",
     "formats_invalid": "Vælg formater på listen.",
     "clock_invalid": "Vælg Automatisk, 12 timer eller 24 timer.",
-    "formats_hint": "Hvordan datoer, klokkeslæt og tal ser ud for denne person. Automatisk følger personens browser."
+    "formats_hint": "Hvordan datoer, klokkeslæt og tal ser ud for denne person. Automatisk følger personens browser.",
+    "created_with_token": "Oprettet med API-token",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, tilbagekaldt siden",
+    "token_expired": "{token}, udløbet siden",
+    "token_deleted": "{hint}, slettet siden"
   },
   "folders": {
     "title": "Mapper",

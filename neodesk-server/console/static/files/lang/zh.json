@@ -3383,7 +3383,12 @@
     "can_device_fields_restricted": "可以查看受限设备字段",
     "formats_invalid": "请从列表中选择格式。",
     "clock_invalid": "请选择自动、12 小时制或 24 小时制。",
-    "formats_hint": "此人看到的日期、时间和数字的格式。自动将跟随其浏览器。"
+    "formats_hint": "此人看到的日期、时间和数字的格式。自动将跟随其浏览器。",
+    "created_with_token": "创建时使用的 API 令牌",
+    "token_name_hint": "{name}（{hint}）",
+    "token_revoked": "{token}，之后已吊销",
+    "token_expired": "{token}，之后已过期",
+    "token_deleted": "{hint}，之后已删除"
   },
   "folders": {
     "title": "文件夹",

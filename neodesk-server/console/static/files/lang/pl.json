@@ -3446,7 +3446,12 @@
     "can_device_fields_restricted": "Może widzieć pola urządzeń z ograniczeniem",
     "formats_invalid": "Wybierz formaty z listy.",
     "clock_invalid": "Wybierz Automatycznie, 12-godzinny lub 24-godzinny.",
-    "formats_hint": "Jak ta osoba widzi daty, godziny i liczby. Automatycznie oznacza ustawienia jej przeglądarki."
+    "formats_hint": "Jak ta osoba widzi daty, godziny i liczby. Automatycznie oznacza ustawienia jej przeglądarki.",
+    "created_with_token": "Utworzono tokenem API",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, od tego czasu unieważniony",
+    "token_expired": "{token}, od tego czasu wygasły",
+    "token_deleted": "{hint}, od tego czasu usunięty"
   },
   "folders": {
     "title": "Foldery",

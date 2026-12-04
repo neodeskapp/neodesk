@@ -3389,7 +3389,12 @@
     "can_device_fields_restricted": "Láthatja a korlátozott eszközmezőket",
     "formats_invalid": "Válasszon formátumot a listából.",
     "clock_invalid": "Válassza az Automatikus, a 12 órás vagy a 24 órás lehetőséget.",
-    "formats_hint": "Hogyan jelennek meg ennek a személynek a dátumok, időpontok és számok. Az Automatikus a böngészőjét követi."
+    "formats_hint": "Hogyan jelennek meg ennek a személynek a dátumok, időpontok és számok. Az Automatikus a böngészőjét követi.",
+    "created_with_token": "API-tokennel létrehozva",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, azóta visszavonva",
+    "token_expired": "{token}, azóta lejárt",
+    "token_deleted": "{hint}, azóta törölve"
   },
   "folders": {
     "title": "Mappák",

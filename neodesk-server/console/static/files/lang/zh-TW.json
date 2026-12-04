@@ -3404,7 +3404,12 @@
     "can_device_fields_restricted": "可以檢視受限裝置欄位",
     "formats_invalid": "請從清單中選擇格式。",
     "clock_invalid": "請選擇自動、12 小時制或 24 小時制。",
-    "formats_hint": "此人看到的日期、時間和數字的格式。自動會跟隨其瀏覽器。"
+    "formats_hint": "此人看到的日期、時間和數字的格式。自動會跟隨其瀏覽器。",
+    "created_with_token": "建立時使用的 API 權杖",
+    "token_name_hint": "{name}（{hint}）",
+    "token_revoked": "{token}，之後已撤銷",
+    "token_expired": "{token}，之後已過期",
+    "token_deleted": "{hint}，之後已刪除"
   },
   "folders": {
     "title": "資料夾",

@@ -3406,7 +3406,12 @@
     "can_device_fields_restricted": "Může vidět omezená pole zařízení",
     "formats_invalid": "Vyberte formáty ze seznamu.",
     "clock_invalid": "Vyberte Automaticky, 12hodinové nebo 24hodinové.",
-    "formats_hint": "Jak se této osobě zobrazují data, časy a čísla. Automaticky se řídí jejím prohlížečem."
+    "formats_hint": "Jak se této osobě zobrazují data, časy a čísla. Automaticky se řídí jejím prohlížečem.",
+    "created_with_token": "Vytvořeno tokenem API",
+    "token_name_hint": "{name} ({hint})",
+    "token_revoked": "{token}, mezitím odvolán",
+    "token_expired": "{token}, mezitím vypršel",
+    "token_deleted": "{hint}, mezitím smazán"
   },
   "folders": {
     "title": "Složky",

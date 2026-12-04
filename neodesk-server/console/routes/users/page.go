@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
 	"net/http"
 	"strconv"
 	"strings"
@@ -52,6 +53,10 @@ type pageAccount struct {
 	// LastSuperAdmin says no other account with a super admin role could
 	// sign in: it cannot be disabled, deleted or demoted.
 	LastSuperAdmin bool `json:"last_super_admin"`
+	// CreatedWithToken is the API token the account was created with
+	// (users API or SCIM), while the console keeps the note of it; left
+	// out for an account made otherwise.
+	CreatedWithToken *admintoken.AccountToken `json:"created_with_token,omitempty"`
 }
 
 type pageInvite struct {
@@ -192,6 +197,11 @@ func (h *handlers) pageAccountOf(r *http.Request, user *account) (*pageAccount, 
 	out.withPicture.DisplayName = people.Name(out.FirstName, out.LastName, user.username())
 	prefs := people.PrefsOf(ctx, h.d.Store, id)
 	out.TimeZone, out.Formats, out.Clock = prefs.TimeZone, prefs.Formats, prefs.Clock
+	if h.d.AdminTokens != nil {
+		if out.CreatedWithToken, err = h.d.AdminTokens.CreatedBy(ctx, id); err != nil {
+			return nil, err
+		}
+	}
 	invites, err := h.links.Invites(ctx)
 	if err != nil {
 		return nil, err

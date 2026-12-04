@@ -8,6 +8,7 @@ import type { UserDetail } from '../../../src/lib/api/users.ts';
 import {
 	accessLines,
 	auditHref,
+	createdWithToken,
 	orgsLine,
 	permissionSentences,
 	signInFacts
@@ -161,4 +162,32 @@ describe('the sign-in state', () => {
 
 test('the audit log link searches for the account', () => {
 	expect(auditHref('a b')).toBe('/security-audit?tab=audit&q=a%20b');
+});
+
+describe('the API token that created the account (#653)', () => {
+	const tok = (o: Partial<NonNullable<UserDetail['created_with_token']>>) => ({
+		created_with_token: { id: 'abc', hint: 'ndt_abc_…', name: 'provisioning', at: '', state: 'active', ...o }
+	});
+	const words = (key: string, params?: Record<string, string | number>) =>
+		({
+			'users.token_name_hint': `${params?.name} (${params?.hint})`,
+			'users.token_revoked': `${params?.token}, revoked since`,
+			'users.token_expired': `${params?.token}, expired since`,
+			'users.token_deleted': `${params?.hint}, deleted since`
+		})[key] ?? key;
+
+	test('its name and hint, and what became of it', () => {
+		expect(createdWithToken(tok({}), words)).toBe('provisioning (ndt_abc_…)');
+		expect(createdWithToken(tok({ state: 'revoked' }), words)).toBe(
+			'provisioning (ndt_abc_…), revoked since'
+		);
+		expect(createdWithToken(tok({ state: 'expired' }), words)).toBe(
+			'provisioning (ndt_abc_…), expired since'
+		);
+		expect(createdWithToken(tok({ state: 'deleted', name: '' }), words)).toBe('ndt_abc_…, deleted since');
+	});
+
+	test('an account made otherwise names none', () => {
+		expect(createdWithToken({ created_with_token: null }, words)).toBeUndefined();
+	});
 });
