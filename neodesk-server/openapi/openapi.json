@@ -1700,6 +1700,10 @@
               ],
               "format": "date-time",
               "description": "On SQLite the stored text, on PostgreSQL an ISO time with"
+             },
+             "reading": {
+              "type": "object",
+              "description": "What the rule saw, for writing it in the reader's language: kind metric (metric, op, value, threshold) or date (field, date, empty for a restricted field, left, days). Left out for an alert without one, such as one written before readings were kept"
              }
             }
            }
