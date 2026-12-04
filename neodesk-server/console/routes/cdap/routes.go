@@ -73,8 +73,9 @@ func answer(w http.ResponseWriter, r *http.Request, result *goapi.Object) {
 // failed answers a call the API server failed with its status and its
 // body, or with 500 {"error": message} when it gave no answer or an
 // empty one. A path the client refused before any call (the path guard
-// of package goapi) is 200 {success: false, error}, followed by the
-// key and value pairs of empty.
+// of package goapi: a device ID of "." or "..") is 400 {success: false,
+// error}, followed by the key and value pairs of empty; another failure
+// without an answer or a code is 200 with the same body, as Node gave.
 func failed(w http.ResponseWriter, r *http.Request, err error, empty ...any) {
 	message := err.Error()
 	e := goapi.AsError(err)
@@ -82,7 +83,11 @@ func failed(w http.ResponseWriter, r *http.Request, err error, empty ...any) {
 		message = e.Message
 	}
 	if e != nil && e.Response == nil && e.Code == "" {
-		goapipath.WriteJSON(w, r, http.StatusOK, goapi.NewObject(append([]any{"success", false, "error", message}, empty...)...))
+		status := http.StatusOK
+		if e.PathRefused {
+			status = http.StatusBadRequest
+		}
+		goapipath.WriteJSON(w, r, status, goapi.NewObject(append([]any{"success", false, "error", message}, empty...)...))
 		return
 	}
 	status, data := goapipath.FailureOf(err, message)

@@ -5,8 +5,8 @@ package contract
 // of that operation's response schema, at every depth. A member the schema
 // doesn't name is a field the description lost track of (a rename it
 // missed, a field it never had), which the unit guard can't see when its
-// name is generic (size). Operations openapi.json describes only in part
-// are in schemaIncomplete.
+// name is generic (size). There is no list of exceptions: every operation
+// is described in full (#724).
 
 import (
 	"encoding/json"
@@ -20,37 +20,6 @@ import (
 	"strings"
 	"testing"
 )
-
-// schemaIncomplete are operations whose response schema named only part
-// of the answer before this check existed, by "METHOD /path" of
-// openapi.json, with the reason.
-var schemaIncomplete = map[string]string{
-	"DELETE /api/panel/api-tokens/{id}":               "described incompletely before #712",
-	"GET /api/cdap-studio/templates":                  "described incompletely before #712",
-	"GET /api/cdap/devices/{id}":                      "described incompletely before #712",
-	"GET /api/cdap/devices/{id}/state":                "described incompletely before #712",
-	"GET /api/companion-releases/auto-import":         "described incompletely before #712",
-	"GET /api/device-fields/{id}":                     "described incompletely before #712",
-	"GET /api/devices/{id}":                           "described incompletely before #712",
-	"GET /api/devices/{id}/groups":                    "described incompletely before #712",
-	"GET /api/openapi.json":                           "described incompletely before #712",
-	"GET /api/panel/api-tokens":                       "described incompletely before #712",
-	"GET /api/panel/api-tokens/current":               "described incompletely before #712",
-	"GET /api/panel/languages":                        "described incompletely before #712",
-	"GET /api/panel/languages/{code}/missing":         "described incompletely before #712",
-	"GET /api/settings/branding":                      "described incompletely before #712",
-	"GET /api/settings/branding/export":               "described incompletely before #712",
-	"GET /api/tickets":                                "described incompletely before #712",
-	"GET /api/tickets/{id}":                           "described incompletely before #712",
-	"GET /api/tickets/{id}/comments":                  "described incompletely before #712",
-	"POST /api/device-groups":                         "described incompletely before #712",
-	"POST /api/settings/branding":                     "described incompletely before #712",
-	"POST /api/settings/branding/profiles/{id}/apply": "described incompletely before #712",
-	"POST /api/settings/branding/reset":               "described incompletely before #712",
-	"POST /api/toolkit/wol":                           "described incompletely before #712",
-	"PUT /api/companion-releases/auto-import":         "described incompletely before #712",
-	"PUT /api/users/{id}/profile":                     "described incompletely before #712",
-}
 
 type openAPI struct {
 	Paths      map[string]map[string]json.RawMessage `json:"paths"`
@@ -171,7 +140,8 @@ func memberProblems(spec *openAPI, schema map[string]any, value any, where strin
 	}
 	switch v := value.(type) {
 	case map[string]any:
-		props := map[string]map[string]any{}
+		// a member several alternatives name may follow any of them
+		props := map[string][]map[string]any{}
 		open := false
 		var extra []map[string]any
 		named := false
@@ -180,7 +150,7 @@ func memberProblems(spec *openAPI, schema map[string]any, value any, where strin
 				named = true
 				for name, ps := range p {
 					if m, ok := ps.(map[string]any); ok {
-						props[name] = m
+						props[name] = append(props[name], m)
 					}
 				}
 			}
@@ -207,8 +177,8 @@ func memberProblems(spec *openAPI, schema map[string]any, value any, where strin
 		sort.Strings(names)
 		for _, name := range names {
 			path := where + "." + name
-			if ps, ok := props[name]; ok {
-				problems = append(problems, memberProblems(spec, ps, v[name], path)...)
+			if alternatives, ok := props[name]; ok {
+				problems = append(problems, firstFit(spec, alternatives, v[name], path)...)
 				continue
 			}
 			if open {
@@ -221,25 +191,77 @@ func memberProblems(spec *openAPI, schema map[string]any, value any, where strin
 		}
 		return problems
 	case []any:
-		var problems []string
+		var items []map[string]any
 		for _, s := range all {
-			items, ok := s["items"].(map[string]any)
-			if !ok {
-				continue
+			if m, ok := s["items"].(map[string]any); ok {
+				items = append(items, m)
 			}
-			for i, e := range v {
-				problems = append(problems, memberProblems(spec, items, e, fmt.Sprintf("%s[%d]", where, i))...)
-			}
-			break
+		}
+		if len(items) == 0 {
+			return nil
+		}
+		var problems []string
+		for i, e := range v {
+			problems = append(problems, firstFit(spec, items, e, fmt.Sprintf("%s[%d]", where, i))...)
 		}
 		return problems
 	}
 	return nil
 }
 
+// firstFit is no problem when value follows one of the schemas, else the
+// problems against the first.
+func firstFit(spec *openAPI, schemas []map[string]any, value any, where string) []string {
+	var first []string
+	for i, s := range schemas {
+		problems := memberProblems(spec, s, value, where)
+		if len(problems) == 0 {
+			return nil
+		}
+		if i == 0 {
+			first = problems
+		}
+	}
+	return first
+}
+
+// leftOutRoute is a route the description leaves out on purpose
+// (ndcli/commands.json "excluded"), as a pattern.
+type leftOutRoute struct {
+	method  string
+	pattern *regexp.Regexp
+	params  int
+}
+
+// leftOutRoutes reads the routes of commands.json's "excluded" list.
+func leftOutRoutes(t *testing.T, raw []byte) []leftOutRoute {
+	t.Helper()
+	var commands struct {
+		Excluded []struct {
+			Route string `json:"route"`
+		} `json:"excluded"`
+	}
+	if err := json.Unmarshal(raw, &commands); err != nil {
+		t.Fatal(err)
+	}
+	param := regexp.MustCompile(`\\\{[^/]+?\\\}`)
+	var out []leftOutRoute
+	for _, e := range commands.Excluded {
+		method, path, ok := strings.Cut(e.Route, " ")
+		if !ok {
+			continue
+		}
+		out = append(out, leftOutRoute{method: method, params: strings.Count(path, "{"),
+			pattern: regexp.MustCompile("^" + param.ReplaceAllString(regexp.QuoteMeta(path), `[^/]+`) + "$")})
+	}
+	return out
+}
+
 // schemaProblems checks every 2xx JSON answer of the goldens in dir against
-// the operations of the spec.
-func schemaProblems(t *testing.T, dir string, rawSpec []byte) []string {
+// the operations of the spec. A request a left-out route takes more
+// literally than the operation that matches it (GET /api/tickets/nd, not
+// GET /api/tickets/{id}) is that route's, and not checked.
+func schemaProblems(t *testing.T, dir string, rawSpec []byte, leftOut []leftOutRoute) []string {
 	t.Helper()
 	spec, ops := loadOperations(t, rawSpec)
 	var problems []string
@@ -281,10 +303,12 @@ func schemaProblems(t *testing.T, dir string, rawSpec []byte) []string {
 		if op == nil {
 			return nil
 		}
-		key := op.method + " " + op.path
-		if _, skip := schemaIncomplete[key]; skip {
-			return nil
+		for _, l := range leftOut {
+			if (l.method == method || l.method == "ALL") && l.params < strings.Count(op.path, "{") && l.pattern.MatchString(urlPath) {
+				return nil
+			}
 		}
+		key := op.method + " " + op.path
 		rel, _ := filepath.Rel(dir, path)
 		seen := map[string]bool{}
 		for _, a := range g.Answers {
@@ -313,7 +337,11 @@ func TestGoldenAnswersFollowTheirSchema(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	problems := schemaProblems(t, filepath.Join("testdata", "golden"), raw)
+	commands, err := os.ReadFile(filepath.Join("..", "..", "ndcli", "commands.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	problems := schemaProblems(t, filepath.Join("testdata", "golden"), raw, leftOutRoutes(t, commands))
 	if len(problems) > 0 {
 		t.Errorf("%d answers have members openapi.json doesn't describe:\n  %s", len(problems), strings.Join(problems, "\n  "))
 	}
@@ -334,12 +362,45 @@ func TestSchemaCheckFindsAnUndescribedMember(t *testing.T) {
 		}
 	}
 	write("good.json", `{"size_bytes":1,"rows":[{"name":"a"}],"extra":{"anything":1}}`)
-	if got := schemaProblems(t, dir, spec); len(got) != 0 {
+	if got := schemaProblems(t, dir, spec, nil); len(got) != 0 {
 		t.Fatalf("a good answer: %v", got)
 	}
 	write("bad.json", `{"size":"1 MB","rows":[{"name":"a","count":2}]}`)
-	got := schemaProblems(t, dir, spec)
+	got := schemaProblems(t, dir, spec, nil)
 	if len(got) != 2 || !strings.Contains(got[0], "rows[0].count") || !strings.Contains(got[1], ": size is not") {
 		t.Errorf("problems %v, want rows[0].count and size", got)
+	}
+}
+
+// A member two alternatives of a oneOf name may follow either, and a
+// request a route left out of the description takes more literally than
+// the operation (GET /api/x/nd against /api/x/{id}) is not checked.
+func TestSchemaCheckTakesAlternativesAndLeftOutRoutes(t *testing.T) {
+	spec := []byte(`{"paths":{"/api/x/{id}":{"get":{"responses":{"200":{"content":{"application/json":{"schema":{
+		"type":"object","properties":{"data":{"oneOf":[
+			{"type":"object","properties":{"groups":{"type":"array","items":{"type":"object","properties":{"guid":{"type":"string"}}}}}},
+			{"type":"object","properties":{"groups":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string"}}}},"host":{"type":"string"}}}]}}}}}}}}}}}`)
+	dir := t.TempDir()
+	write := func(name, path, body string) {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(`{"request":{"method":"GET","path":"`+path+`"},"answers":[{"status":200,"body":{"kind":"json","json":`+body+`}}]}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("device.json", "/api/x/7", `{"data":{"groups":[{"guid":"g"}]}}`)
+	write("target.json", "/api/x/rt_1", `{"data":{"groups":[{"name":"g"}],"host":"h"}}`)
+	if got := schemaProblems(t, dir, spec, nil); len(got) != 0 {
+		t.Fatalf("answers that follow one alternative each: %v", got)
+	}
+	write("left-out.json", "/api/x/nd", `{"tickets":[],"total":0}`)
+	if got := schemaProblems(t, dir, spec, nil); len(got) != 2 {
+		t.Fatalf("without the left-out route: %v, want tickets and total", got)
+	}
+	leftOut := leftOutRoutes(t, []byte(`{"excluded":[{"route":"GET /api/x/nd","reason":"devices"}]}`))
+	if got := schemaProblems(t, dir, spec, leftOut); len(got) != 0 {
+		t.Fatalf("with GET /api/x/nd left out: %v", got)
+	}
+	write("other.json", "/api/x/8", `{"data":{"guid":"g"}}`)
+	if got := schemaProblems(t, dir, spec, leftOut); len(got) != 1 || !strings.Contains(got[0], "data.guid") {
+		t.Errorf("a member neither alternative names: %v", got)
 	}
 }

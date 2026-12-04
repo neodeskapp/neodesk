@@ -250,6 +250,10 @@ type Error struct {
 	Code string
 	// Response is err.response.
 	Response *Response
+	// PathRefused is set when the path guard refused the path, so no call
+	// was made: the path was made of what the request named (a "." or
+	// ".." segment).
+	PathRefused bool
 }
 
 func (e *Error) Error() string { return e.Message }
@@ -434,7 +438,7 @@ func (c *Client) Request(ctx context.Context, method, path string, opts ...CallO
 		return nil, &Error{Message: cl.err.Error()}
 	}
 	if err := checkPath(path); err != nil {
-		return nil, &Error{Message: err.Error()}
+		return nil, &Error{Message: err.Error(), PathRefused: true}
 	}
 
 	target := path

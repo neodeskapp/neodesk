@@ -3433,15 +3433,13 @@
                "nodes": {
                 "type": "array",
                 "items": {
-                 "type": "object",
-                 "properties": {}
+                 "$ref": "#/components/schemas/StudioFlowNode"
                 }
                },
                "wires": {
                 "type": "array",
                 "items": {
-                 "type": "object",
-                 "properties": {}
+                 "$ref": "#/components/schemas/StudioFlowWire"
                 }
                }
               }
@@ -3945,6 +3943,9 @@
         }
        }
       }
+     },
+     "400": {
+      "$ref": "#/components/responses/ConsoleBadRequest"
      },
      "401": {
       "$ref": "#/components/responses/ConsoleUnauthorized"
@@ -7142,6 +7143,10 @@
              "count"
             ]
            }
+          },
+          "off": {
+           "type": "boolean",
+           "description": "NEODESK_COMPANION_AUTO_IMPORT=off keeps the automatic import from running on this server, paused or not"
           }
          },
          "required": [
@@ -7272,6 +7277,10 @@
              "count"
             ]
            }
+          },
+          "off": {
+           "type": "boolean",
+           "description": "NEODESK_COMPANION_AUTO_IMPORT=off keeps the automatic import from running on this server, paused or not"
           }
          },
          "required": [
@@ -7304,11 +7313,19 @@
     "operationId": "companionRollout",
     "summary": "Show Companion update groups, signed release pins and device results",
     "description": "Requires an administrator. Returns Pilot and Production targets, group result counts, device assignments and the available signed release tags.",
-    "tags": ["companion"],
+    "tags": [
+     "companion"
+    ],
     "responses": {
-     "200": {"description": "Companion rollout state"},
-     "401": {"$ref": "#/components/responses/ConsoleUnauthorized"},
-     "403": {"$ref": "#/components/responses/ConsoleForbidden"}
+     "200": {
+      "description": "Companion rollout state"
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     }
     },
     "x-permission": "enrollment.manage",
     "x-command": "neodesk companion rollout"
@@ -7317,31 +7334,64 @@
     "operationId": "companionRolloutSet",
     "summary": "Assign, pin, promote or roll back a Companion update group",
     "description": "Requires an administrator. Assign uses device_id and group (an empty string restores automatic updating). Pin and rollback use group, tag and expected_tag. Promote uses the pilot tag and the expected production tag. For an unpinned group use an empty expected_tag.",
-    "tags": ["companion"],
+    "tags": [
+     "companion"
+    ],
     "requestBody": {
      "required": true,
      "content": {
       "application/json": {
        "schema": {
         "type": "object",
-        "required": ["action"],
+        "required": [
+         "action"
+        ],
         "properties": {
-         "action": {"enum": ["assign", "pin", "promote", "rollback"]},
-         "device_id": {"type": "string"},
-         "group": {"enum": ["", "pilot", "production"]},
-         "tag": {"type": "string"},
-         "expected_tag": {"type": "string"}
+         "action": {
+          "enum": [
+           "assign",
+           "pin",
+           "promote",
+           "rollback"
+          ]
+         },
+         "device_id": {
+          "type": "string"
+         },
+         "group": {
+          "enum": [
+           "",
+           "pilot",
+           "production"
+          ]
+         },
+         "tag": {
+          "type": "string"
+         },
+         "expected_tag": {
+          "type": "string"
+         }
         }
        }
       }
      }
     },
     "responses": {
-     "200": {"description": "Updated Companion rollout state"},
-     "400": {"description": "Invalid action or missing parameters"},
-     "401": {"$ref": "#/components/responses/ConsoleUnauthorized"},
-     "403": {"$ref": "#/components/responses/ConsoleForbidden"},
-     "409": {"description": "The release, device, or group does not meet the action requirements"}
+     "200": {
+      "description": "Updated Companion rollout state"
+     },
+     "400": {
+      "description": "Invalid action or missing parameters"
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "409": {
+      "description": "The release, device, or group does not meet the action requirements"
+     }
     },
     "x-permission": "enrollment.manage",
     "x-command": "neodesk companion rollout-set"
@@ -8829,6 +8879,21 @@
             },
             "team_id": {
              "type": "string"
+            },
+            "field_filter": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "Field groups: the conditions of the filter on fields the account sees, as key:op:value"
+            },
+            "field_filter_hidden": {
+             "type": "integer",
+             "description": "Field groups: how many conditions are on fields the account doesn't see"
+            },
+            "filter_locked": {
+             "type": "boolean",
+             "description": "Field groups: the filter has conditions the account doesn't see, so it can't change the filter"
             }
            }
           }
@@ -9700,137 +9765,158 @@
            "const": true
           },
           "data": {
-           "allOf": [
+           "oneOf": [
             {
-             "$ref": "#/components/schemas/Device"
-            },
-            {
-             "type": "object",
-             "properties": {
-              "sysinfo": {
-               "type": "object",
-               "description": "The system information the device reported, or its hostname, platform, OS and version from the server"
+             "allOf": [
+              {
+               "$ref": "#/components/schemas/Device"
               },
-              "metrics": {
+              {
                "type": "object",
-               "description": "The latest metrics, when there are any",
                "properties": {
-                "cpu_percent": {
-                 "type": "number"
+                "sysinfo": {
+                 "type": "object",
+                 "description": "The system information the device reported, or its hostname, platform, OS and version from the server"
                 },
-                "memory_percent": {
-                 "type": "number"
+                "metrics": {
+                 "type": "object",
+                 "description": "The latest metrics, when there are any",
+                 "properties": {
+                  "cpu_percent": {
+                   "type": "number"
+                  },
+                  "memory_percent": {
+                   "type": "number"
+                  },
+                  "disk_percent": {
+                   "type": "number"
+                  },
+                  "updated_at": {
+                   "type": "string",
+                   "format": "date-time"
+                  }
+                 }
                 },
-                "disk_percent": {
-                 "type": "number"
+                "metrics_history": {
+                 "type": "array",
+                 "items": {
+                  "type": "object",
+                  "properties": {
+                   "cpu_percent": {
+                    "type": "number"
+                   },
+                   "memory_percent": {
+                    "type": "number"
+                   },
+                   "disk_percent": {
+                    "type": "number"
+                   },
+                   "at": {
+                    "type": "string",
+                    "format": "date-time"
+                   },
+                   "received_bps": {
+                    "type": [
+                     "number",
+                     "null"
+                    ]
+                   },
+                   "transmitted_bps": {
+                    "type": [
+                     "number",
+                     "null"
+                    ]
+                   }
+                  }
+                 },
+                 "description": "The newest 48 metric samples, newest first"
                 },
-                "updated_at": {
+                "telemetry": {
+                 "type": "object",
+                 "properties": {
+                  "device_id": {
+                   "type": "string"
+                  },
+                  "schema": {
+                   "type": "integer"
+                  },
+                  "snapshots": {
+                   "type": "object",
+                   "properties": {}
+                  }
+                 },
+                 "description": "Only when the server has telemetry of the device"
+                },
+                "connection_mode": {
+                 "type": "object",
+                 "properties": {
+                  "can_change": {
+                   "type": "boolean",
+                   "description": "The account may change the connection mode"
+                  },
+                  "command": {
+                   "type": "null"
+                  },
+                  "controllable": {
+                   "type": "boolean"
+                  },
+                  "device_id": {
+                   "type": "string"
+                  },
+                  "policy": {
+                   "type": "null"
+                  },
+                  "support_agent": {
+                   "type": "boolean"
+                  }
+                 },
+                 "description": "Only when the server has one"
+                },
+                "banned_by": {
                  "type": "string",
-                 "format": "date-time"
+                 "description": "Who banned it, from the console's audit log; missing for a ban made elsewhere"
+                },
+                "site_pin": {
+                 "type": [
+                  "object",
+                  "null"
+                 ],
+                 "description": "Only on servers with sites: the site it is pinned to"
+                },
+                "site_source": {
+                 "type": "string",
+                 "description": "Only on servers with sites: how its site was found"
+                },
+                "site_org": {
+                 "description": "Only on servers with sites: its organization"
+                },
+                "via_node": {
+                 "type": [
+                  "object",
+                  "null"
+                 ],
+                 "description": "Only on servers with sites: the relay node it comes through"
                 }
                }
-              },
-              "metrics_history": {
-               "type": "array",
-               "items": {
-                "type": "object",
-                "properties": {
-                 "cpu_percent": {
-                  "type": "number"
-                 },
-                 "memory_percent": {
-                  "type": "number"
-                 },
-                 "disk_percent": {
-                  "type": "number"
-                 },
-                 "at": {
-                  "type": "string",
-                  "format": "date-time"
-                 },
-                 "received_bps": {
-                  "type": [
-                   "number",
-                   "null"
-                  ]
-                 },
-                 "transmitted_bps": {
-                  "type": [
-                   "number",
-                   "null"
-                  ]
-                 }
-                }
-               },
-               "description": "The newest 48 metric samples, newest first"
-              },
-              "telemetry": {
-               "type": "object",
-               "properties": {
-                "device_id": {
-                 "type": "string"
-                },
-                "schema": {
-                 "type": "integer"
-                },
-                "snapshots": {
-                 "type": "object",
-                 "properties": {}
-                }
-               },
-               "description": "Only when the server has telemetry of the device"
-              },
-              "connection_mode": {
-               "type": "object",
-               "properties": {
-                "can_change": {
-                 "type": "boolean",
-                 "description": "The account may change the connection mode"
-                },
-                "command": {
-                 "type": "null"
-                },
-                "controllable": {
-                 "type": "boolean"
-                },
-                "device_id": {
-                 "type": "string"
-                },
-                "policy": {
-                 "type": "null"
-                },
-                "support_agent": {
-                 "type": "boolean"
-                }
-               },
-               "description": "Only when the server has one"
-              },
-              "banned_by": {
-               "type": "string",
-               "description": "Who banned it, from the console's audit log; missing for a ban made elsewhere"
-              },
-              "site_pin": {
-               "type": [
-                "object",
-                "null"
-               ],
-               "description": "Only on servers with sites: the site it is pinned to"
-              },
-              "site_source": {
-               "type": "string",
-               "description": "Only on servers with sites: how its site was found"
-              },
-              "site_org": {
-               "description": "Only on servers with sites: its organization"
-              },
-              "via_node": {
-               "type": [
-                "object",
-                "null"
-               ],
-               "description": "Only on servers with sites: the relay node it comes through"
               }
-             }
+             ]
+            },
+            {
+             "allOf": [
+              {
+               "$ref": "#/components/schemas/RemoteTargetDevice"
+              },
+              {
+               "type": "object",
+               "properties": {
+                "sysinfo": {
+                 "type": "object",
+                 "description": "The system information the device reported, or its hostname, platform, OS and version from the server"
+                }
+               }
+              }
+             ],
+             "description": "An RDP or VNC remote target, by its rt_ id"
             }
            ]
           }
@@ -25820,6 +25906,37 @@
           },
           "paths": {
            "type": "object"
+          },
+          "externalDocs": {
+           "type": "object"
+          },
+          "servers": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "security": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "components": {
+           "type": "object"
+          },
+          "x-left-out": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           },
+           "description": "The server API's /api routes the description leaves out, each with the reason"
           }
          },
          "required": [
@@ -32261,6 +32378,10 @@
                "null"
               ],
               "description": "Why the file could not be read, null when it could"
+             },
+             "untranslated_keys": {
+              "type": "integer",
+              "description": "Reference keys whose text is still the English one, where the language doesn't write it the same"
              }
             },
             "required": [
@@ -32439,6 +32560,25 @@
           "total": {
            "type": "integer",
            "description": "The number of reference keys"
+          },
+          "untranslated": {
+           "type": "array",
+           "description": "The keys whose text is still the English one",
+           "items": {
+            "type": "object",
+            "properties": {
+             "key": {
+              "type": "string"
+             },
+             "en_value": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "key",
+             "en_value"
+            ]
+           }
           }
          },
          "required": [
@@ -50963,7 +51103,23 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/BrandingMessage"
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/BrandingMessage"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "removed": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "The uploaded pictures the reset deleted, by file name; missing when it deleted none"
+            }
+           }
+          }
+         ]
         }
        }
       }
@@ -65253,11 +65409,72 @@
               },
               "broadcast": {
                "type": "string"
+              },
+              "via": {
+               "type": "string",
+               "enum": [
+                "node",
+                "server"
+               ],
+               "description": "node: the relay node of the device's site sent the packet into its LAN (broadcast is then \"\"); server: this server sent it to broadcast"
+              },
+              "device": {
+               "type": "string",
+               "description": "The device the MAC address belongs to, when the server knows it"
+              },
+              "site": {
+               "type": "object",
+               "properties": {
+                "id": {
+                 "type": "string"
+                },
+                "name": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "id",
+                "name"
+               ],
+               "description": "The device's site"
+              },
+              "node": {
+               "type": "object",
+               "properties": {
+                "id": {
+                 "type": "string"
+                },
+                "name": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "id",
+                "name"
+               ],
+               "description": "With via node, the node that sent the packet; with via server, the node that could not"
+              },
+              "reason": {
+               "type": "string",
+               "enum": [
+                "no_device",
+                "no_site",
+                "no_node",
+                "node_offline",
+                "node_outdated",
+                "node_failed"
+               ],
+               "description": "With via server, why no relay node sent it"
+              },
+              "detail": {
+               "type": "string",
+               "description": "With reason node_failed, what the node said"
               }
              },
              "required": [
               "mac",
-              "broadcast"
+              "broadcast",
+              "via"
              ]
             }
            },
@@ -98231,9 +98448,6 @@
            "type": "integer",
            "description": "Seconds since the server started"
           },
-          "uptime_seconds": {
-           "type": "integer"
-          },
           "peers_online_live": {
            "type": "integer"
           },
@@ -105076,6 +105290,14 @@
      "full": {
       "type": "boolean",
       "description": "Full access: made with every permission of its account, it may do whatever the account may do, also with permissions the account gains later. permissions are then the ones it was made with. A token that is not full keeps to its permissions."
+     },
+     "scope": {
+      "type": "string",
+      "enum": [
+       "",
+       "scim"
+      ],
+      "description": "\"\" for a token of the console's API, \"scim\" for a token that provisions accounts over SCIM and reaches /scim/v2 only"
      }
     }
    },
@@ -108257,6 +108479,18 @@
      "revision": {
       "type": "string",
       "description": "Changes whenever a setting changes; the console sends it as X-Branding-Revision with /css/branding.css"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "neodesk",
+       "custom"
+      ],
+      "description": "The branding mode of the server"
+     },
+     "canHidePoweredBy": {
+      "type": "boolean",
+      "description": "Whether this server may hide the \"Powered by NeoDesk\" badge, which decides whether the settings page shows its two switches"
      }
     },
     "required": [
@@ -108462,6 +108696,18 @@
      },
      "rdclientBgSize": {
       "type": "string"
+     },
+     "logoDarkUrl": {
+      "type": "string",
+      "description": "The logo for dark backgrounds, an uploaded picture; \"\" for none"
+     },
+     "iconUrl": {
+      "type": "string",
+      "description": "The square icon (favicon), an uploaded PNG or SVG; \"\" for none"
+     },
+     "mailLogoUrl": {
+      "type": "string",
+      "description": "The logo for mails, an uploaded PNG, JPEG or GIF; \"\" for none"
      }
     }
    },
@@ -108923,6 +109169,21 @@
        "member_count": {
         "type": "integer",
         "description": "How many of the devices the account sees are in the group"
+       },
+       "field_filter": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Field groups: the conditions of the filter on fields the account sees, as key:op:value"
+       },
+       "field_filter_hidden": {
+        "type": "integer",
+        "description": "Field groups: how many conditions are on fields the account doesn't see"
+       },
+       "filter_locked": {
+        "type": "boolean",
+        "description": "Field groups: the filter has conditions the account doesn't see, so it can't change the filter"
        }
       }
      }
@@ -113809,6 +114070,13 @@
        "null"
       ],
       "description": "The name the person at the computer gave, for a ticket the computer opened"
+     },
+     "requester_email": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "For a ticket a mail opened (source mail): the address of the person who wrote in, who gets the ticket's mails; null otherwise"
      }
     }
    },
@@ -113872,6 +114140,14 @@
        "staff",
        "device"
       ]
+     },
+     "edited_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When its author last changed the text; null while it was never edited"
      }
     }
    },
@@ -116383,6 +116659,10 @@
      "can_manage": {
       "type": "boolean",
       "description": "The account may change and delete it"
+     },
+     "value_count": {
+      "type": "integer",
+      "description": "How many devices have a value for the field; only GET /api/device-fields/{id} gives it, to an account that may manage the field"
      }
     },
     "required": [
@@ -117108,6 +117388,63 @@
     "required": [
      "currency",
      "amount_minor"
+    ]
+   },
+   "StudioFlowNode": {
+    "type": "object",
+    "description": "A node of a CDAP studio flow.",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string",
+      "description": "What the node does, such as modbus-tcp, filter, alert or widget-update"
+     },
+     "label": {
+      "type": "string"
+     },
+     "x": {
+      "type": "number",
+      "description": "Its place in the editor, in pixels"
+     },
+     "y": {
+      "type": "number",
+      "description": "Its place in the editor, in pixels"
+     },
+     "config": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "The settings of its type"
+     }
+    },
+    "required": [
+     "id",
+     "type"
+    ]
+   },
+   "StudioFlowWire": {
+    "type": "object",
+    "description": "A wire of a CDAP studio flow, from a port of one node to a port of another.",
+    "properties": {
+     "from": {
+      "type": "string",
+      "description": "The id of the node it leaves"
+     },
+     "fromPort": {
+      "type": "string"
+     },
+     "to": {
+      "type": "string",
+      "description": "The id of the node it reaches"
+     },
+     "toPort": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "from",
+     "to"
     ]
    }
   },
