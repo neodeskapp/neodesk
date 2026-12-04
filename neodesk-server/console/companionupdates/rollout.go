@@ -135,6 +135,7 @@ func (s *Service) Assign(ctx context.Context, deviceID, group string) error {
 	if group != "" && !validGroup(group) {
 		return rolloutError("Choose Pilot, Production, or Unassigned.")
 	}
+	s.syncPeers(ctx)
 	return s.changeRollout(ctx, func(tx *store.Tx, current pins) error {
 		devices, err := s.rolloutDevices(ctx, tx, "AND d.device_id = ?", deviceID)
 		if err != nil {
@@ -290,8 +291,18 @@ func peerKey(pk []byte) string {
 	return ""
 }
 
+// syncPeers copies the server's devices into the console's device table,
+// which the rollout joins: without it a Companion was listed only after
+// someone opened the devices list.
+func (s *Service) syncPeers(ctx context.Context) {
+	if s.opts.SyncPeers != nil {
+		s.opts.SyncPeers(ctx)
+	}
+}
+
 func (s *Service) Rollout(ctx context.Context) (Rollout, error) {
 	out := Rollout{Groups: []RolloutGroup{}, Devices: []RolloutDevice{}, Releases: []string{}}
+	s.syncPeers(ctx)
 	var current pins
 	err := s.opts.Store.InSnapshot(ctx, func(tx *store.Tx) error {
 		var err error

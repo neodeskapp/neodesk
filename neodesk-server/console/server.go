@@ -496,6 +496,12 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 				_ = s.deps.Audit.Write(ctx, 0, action, details, "")
 			}
 		},
+		// DeviceGroups is made further down; the rollout runs later
+		SyncPeers: func(ctx context.Context) {
+			if s.deps.DeviceGroups != nil {
+				s.deps.DeviceGroups.SyncServerPeers(ctx)
+			}
+		},
 	})
 	s.deps.Generator.SetReleaseTag(s.deps.CompanionUpdates.LatestTag)
 	// NEODESK_COMPANION_AUTO_IMPORT=off keeps the console from asking
