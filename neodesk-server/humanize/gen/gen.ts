@@ -447,7 +447,8 @@ function locale(tag: string): LocaleData {
 	data.units = unitData;
 	for (const [name, key] of [
 		['kilobyte', 'digital-kilobyte'], ['megabyte', 'digital-megabyte'], ['gigabyte', 'digital-gigabyte'], ['terabyte', 'digital-terabyte'],
-		['day', 'duration-day'], ['hour', 'duration-hour'], ['minute', 'duration-minute'], ['second', 'duration-second']
+		['day', 'duration-day'], ['hour', 'duration-hour'], ['minute', 'duration-minute'], ['second', 'duration-second'],
+		['millisecond', 'duration-millisecond']
 	] as const) {
 		const u: Record<string, string> = {};
 		for (const [k, v] of Object.entries<string>(units[key])) if (k.startsWith('unitPattern-count-')) u[k.slice('unitPattern-count-'.length)] = v;

@@ -72,8 +72,11 @@ const formatters: Record<string, (a: unknown[]) => string> = {
 afterAll(() => setFormatPrefs({ formats: 'auto', clock: 'auto', timeZone: '' }));
 
 describe.skipIf(!sameData)(`intl-vectors.json (ICU ${meta.icu})`, () => {
-	// The long date is for mails and PDF heads only; the console has none
-	const kinds = [...new Set(vectors.map((v) => v.f))].filter((f) => f !== 'longDate');
+	// The long date is for mails and PDF heads only, millis (a duration
+	// under a second in milliseconds) for the command line only; the
+	// console has neither
+	const serverOnly = ['longDate', 'millis'];
+	const kinds = [...new Set(vectors.map((v) => v.f))].filter((f) => !serverOnly.includes(f));
 
 	test('every formatter of the vectors has its function', () => {
 		expect(kinds.filter((f) => !formatters[f])).toEqual([]);
