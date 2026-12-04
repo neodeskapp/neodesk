@@ -1,6 +1,9 @@
 package db
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 // The web console keeps an account's passkeys in its own tables; the
 // rules the API's sign-in reads count them, a database without the
@@ -51,4 +54,46 @@ func rawCount(t *testing.T, store Database, query string) int64 {
 		t.Fatalf("%s: %v", query, err)
 	}
 	return n
+}
+
+// Deleting an account removes the console's notes of the API token that
+// created it (token_account_<token>_<user id>), as the console's own
+// deletion does, and leaves the notes of other accounts. Before, the API
+// server's DELETE /api/users/{id} left them in server_config (#677).
+func TestDeleteUserForgetsTokenNotes(t *testing.T) {
+	freshStores(t, func(t *testing.T, store Database) {
+		var ids []int64
+		for _, name := range []string{"note-nora", "note-otto"} {
+			u := &User{Username: name, PasswordHash: "hash", Role: "viewer"}
+			if err := store.CreateUser(u); err != nil {
+				t.Fatal(err)
+			}
+			ids = append(ids, u.ID)
+		}
+		gone, kept := ids[0], ids[1]
+		keys := map[string]bool{
+			fmt.Sprintf("token_account_ab12_%d", gone):  false,
+			fmt.Sprintf("token_account_cd_34_%d", gone): false,
+			fmt.Sprintf("token_account_ab12_%d", kept):  true,
+			fmt.Sprintf("token_account_ab12_%d1", gone): true,
+			"token_accountX_ab12_" + fmt.Sprint(gone):   true,
+		}
+		for key := range keys {
+			if err := store.SetConfig(key, "1"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := store.DeleteUser(gone); err != nil {
+			t.Fatal(err)
+		}
+		for key, stays := range keys {
+			v, err := store.GetConfig(key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if (v != "") != stays {
+				t.Errorf("%s: value %q after deleting account %d, want kept %v", key, v, gone, stays)
+			}
+		}
+	})
 }

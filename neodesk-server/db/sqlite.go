@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -2529,8 +2530,20 @@ func (s *SQLiteDB) DeleteUser(id int64) error {
 			return fmt.Errorf("db: DeleteUser shared address books: %w", err)
 		}
 	}
+	// The console's notes of the API token that created the account
+	// (token_account_<token>_<user id>), as the console's own deletion
+	// removes them
+	if _, err := s.db.Exec(`DELETE FROM server_config WHERE key LIKE ? ESCAPE '\'`, tokenAccountNotes(id)); err != nil && !noRulesTable(err) {
+		return fmt.Errorf("db: DeleteUser token notes: %w", err)
+	}
 	_, err := s.db.Exec(`DELETE FROM users WHERE id=?`, id)
 	return err
+}
+
+// tokenAccountNotes is the LIKE pattern of the console's notes on the API
+// token that created the account id: token_account_<token>_<id>.
+func tokenAccountNotes(id int64) string {
+	return `token\_account\_%\_` + strconv.FormatInt(id, 10)
 }
 
 // UpdateUserFromProvider stores the email address and display name of a

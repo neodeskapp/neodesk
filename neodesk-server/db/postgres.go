@@ -2253,6 +2253,10 @@ func (pg *PostgresDB) DeleteUser(id int64) error {
 			return fmt.Errorf("db: DeleteUser shared address books: %w", err)
 		}
 	}
+	// The console's notes of the API token that created the account
+	if _, err := pg.pool.Exec(pg.ctx, `DELETE FROM server_config WHERE key LIKE $1 ESCAPE '\'`, tokenAccountNotes(id)); err != nil && !noRulesTable(err) {
+		return fmt.Errorf("db: DeleteUser token notes: %w", err)
+	}
 	_, err := pg.pool.Exec(pg.ctx, `DELETE FROM users WHERE id = $1`, id)
 	return err
 }
