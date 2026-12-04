@@ -436,6 +436,19 @@ func toFixed1(f float64) string {
 	return out
 }
 
+// round1 rounds a percent to one decimal as toFixed1 does, as a number:
+// NaN stays NaN.
+func round1(f float64) float64 {
+	if math.IsNaN(f) {
+		return f
+	}
+	v, err := strconv.ParseFloat(toFixed1(f), 64)
+	if err != nil {
+		return f
+	}
+	return v
+}
+
 // entries is Object.entries: the own keys of an object, the indexes of an
 // array, the code units of a string, nothing for anything else.
 func entries(v any, each func(key string, value any)) {

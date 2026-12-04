@@ -79,7 +79,7 @@
     "kind": "json",
     "json": {
      "data": {
-      "coverage": "100.0",
+      "coverage_percent": 100,
       "extra": [],
       "missing": [],
       "valid": true

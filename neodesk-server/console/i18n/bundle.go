@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -537,10 +538,12 @@ type Report struct {
 	// Missing are the default language's keys the language lacks, Extra
 	// the keys only the language has (keys starting with _ left out).
 	Missing, Extra []string
-	// Coverage is the share of the default language's keys the language
-	// has, in percent with one decimal ("98.7"), or "NaN" when the
-	// default language has no keys. Empty for the default language.
-	Coverage string
+	// Counted is false for the default language, which has no coverage.
+	Counted bool
+	// CoveragePercent is the share of the default language's keys the
+	// language has, in percent (0 to 100) rounded to one decimal, or NaN
+	// when the default language has no keys.
+	CoveragePercent float64
 }
 
 // Object returns the report in the shape the console's API sends.
@@ -553,8 +556,12 @@ func (r Report) Object() *Object {
 	}
 	out.Set("missing", stringList(r.Missing))
 	out.Set("extra", stringList(r.Extra))
-	if r.Coverage != "" {
-		out.Set("coverage", r.Coverage)
+	if r.Counted {
+		if math.IsNaN(r.CoveragePercent) {
+			out.Set("coverage_percent", nil)
+		} else {
+			out.Set("coverage_percent", r.CoveragePercent)
+		}
 	}
 	return out
 }
@@ -601,7 +608,8 @@ func (b *Bundle) Validate(code string) Report {
 	}
 	r.Valid = len(r.Missing) == 0
 	total := float64(len(defaultKeys))
-	r.Coverage = toFixed1((total - float64(len(r.Missing))) / total * 100)
+	r.Counted = true
+	r.CoveragePercent = round1((total - float64(len(r.Missing))) / total * 100)
 	return r
 }
 
