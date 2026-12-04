@@ -363,9 +363,11 @@ func TestEnrollmentTokenAndNodes(t *testing.T) {
 	stopped := make(chan struct{})
 	go func() { a.RunControl(ctx); close(stopped) }()
 	t.Cleanup(func() { cancel(); <-stopped })
+	// The server lists the node as online before the agent has stored the
+	// ID from the enrollment answer, so wait for the agent's side too
 	waitFor(t, "the node online in the list", func() bool {
 		s := list(t, admin).Sites
-		return len(s) == 1 && len(s[0].Nodes) == 1 && s[0].Nodes[0].Online
+		return len(s) == 1 && len(s[0].Nodes) == 1 && s[0].Nodes[0].Online && a.NodeID() != ""
 	})
 	n := list(t, admin).Sites[0].Nodes[0]
 	if n.ID != a.NodeID() || n.Version != "9.9.9" || n.PublicAddr != "198.51.100.7:21117" || n.LastSeen == nil || n.Revoked {
