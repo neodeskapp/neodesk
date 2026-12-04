@@ -115936,6 +115936,29 @@
      "https": {
       "type": "boolean",
       "description": "Whether the console's address is HTTPS, which SAML needs"
+     },
+     "console_url": {
+      "type": "string",
+      "description": "The console's address the addresses are made of"
+     },
+     "console_from": {
+      "type": "string",
+      "description": "Where that address comes from: oidc_panel_url (the Console address of OpenID Connect, which comes first), PANEL_PUBLIC_URL, PUBLIC_URL, PANEL_PUBLIC_HOST, or request (the address the request came to)",
+      "enum": [
+       "oidc_panel_url",
+       "PANEL_PUBLIC_URL",
+       "PUBLIC_URL",
+       "PANEL_PUBLIC_HOST",
+       "request"
+      ]
+     },
+     "public_url": {
+      "type": "string",
+      "description": "The console's address in the server's configuration, empty when none is set. The panel warns when the Console address of OpenID Connect differs from it"
+     },
+     "public_from": {
+      "type": "string",
+      "description": "The variable public_url comes from (PANEL_PUBLIC_URL, PUBLIC_URL, PANEL_PUBLIC_HOST), empty when none is set"
      }
     },
     "required": [
