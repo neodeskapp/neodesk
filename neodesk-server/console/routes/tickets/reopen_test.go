@@ -3,7 +3,6 @@ package tickets
 import (
 	"context"
 	"encoding/json"
-	"strings"
 	"testing"
 	"time"
 
@@ -248,8 +247,10 @@ func TestAReopenedTicketIsDueAgainFromNow(t *testing.T) {
 		if got := rows(t, db, "SELECT COUNT(*) FROM tickets WHERE id = 2 AND sla_due_at IS NULL"); got != "1" {
 			t.Errorf("the ticket without a due date has one now")
 		}
-		if got := rows(t, db, "SELECT sla_due_at FROM tickets WHERE id = 3"); !strings.HasPrefix(got, "2031-05-06T07:08:09") {
-			t.Errorf("a due date still ahead changed to %q", got)
+		// PostgreSQL gives the time in the process's zone: compare instants
+		ahead := rows(t, db, "SELECT sla_due_at FROM tickets WHERE id = 3")
+		if got, err := time.Parse(time.RFC3339Nano, ahead); err != nil || !got.Equal(time.Date(2031, 5, 6, 7, 8, 9, 0, time.UTC)) {
+			t.Errorf("a due date still ahead changed to %q", ahead)
 		}
 	})
 }
