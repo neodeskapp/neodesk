@@ -76,8 +76,8 @@ func TestRealFilesLikeNode(t *testing.T) {
 			continue
 		}
 		if sha(got) != str(w, "sha") {
-			t.Errorf("Validate(%q): valid %v, %d missing, %d extra, coverage %s; Node: valid %v, %v missing, %v extra, coverage %s (first missing %v)",
-				code, r.Valid, len(r.Missing), len(r.Extra), r.Coverage,
+			t.Errorf("Validate(%q): valid %v, %d missing, %d extra, coverage %v; Node: valid %v, %v missing, %v extra, coverage %s (first missing %v)",
+				code, r.Valid, len(r.Missing), len(r.Extra), r.CoveragePercent,
 				flag(w, "valid"), num(w, "missing"), num(w, "extra"), str(w, "coverage"), strs(w, "firstMissing"))
 		}
 	}
@@ -607,7 +607,7 @@ func TestLanguageFilesKeepTheirPromises(t *testing.T) {
 		}
 	}
 	if r := b.Validate("pl"); len(r.Missing)*10 > len(allKeys(b.Translations("en"), "")) {
-		t.Errorf("Polish lacks %d English keys, coverage %s", len(r.Missing), r.Coverage)
+		t.Errorf("Polish lacks %d English keys, coverage %v", len(r.Missing), r.CoveragePercent)
 	}
 }
 
@@ -734,6 +734,31 @@ func TestUsernameRuleTextsDescribeTheServersRule(t *testing.T) {
 		text, _ := lookup(b.Translations(strings.TrimSuffix(name, ".json")), "users.invalid_username").(string)
 		if !strings.Contains(text, "64") || strings.Contains(text, "32") || !strings.Contains(text, ". _ @ -") {
 			t.Errorf("%s: users.invalid_username is %q", name, text)
+		}
+	}
+}
+
+// The validation report names the coverage with its unit and sends it as
+// a number rounded to one decimal, null when the default language has no
+// keys, and none for the default language itself (#822).
+func TestValidateSendsCoverageAsPercentNumber(t *testing.T) {
+	for _, c := range []struct{ en, de, want string }{
+		{`{"a":"A","b":"B","c":"C"}`, `{"a":"A"}`, `{"valid":false,"missing":["b","c"],"extra":[],"coverage_percent":33.3}`},
+		{`{"a":"A","b":"B"}`, `{"a":"A","b":"B"}`, `{"valid":true,"missing":[],"extra":[],"coverage_percent":100}`},
+		{`{"a":{}}`, `{"x":"X"}`, `{"valid":true,"missing":[],"extra":["x"],"coverage_percent":null}`},
+	} {
+		dir := t.TempDir()
+		for name, text := range map[string]string{"en.json": c.en, "de.json": c.de} {
+			if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		b, _ := loaded(t, dir, "en")
+		if got := stringify(b.Validate("de").Object(), ""); got != c.want {
+			t.Errorf("en %s, de %s: %s, want %s", c.en, c.de, got, c.want)
+		}
+		if got := stringify(b.Validate("en").Object(), ""); got != `{"valid":true,"missing":[],"extra":[]}` {
+			t.Errorf("en %s: the default language's report %s", c.en, got)
 		}
 	}
 }

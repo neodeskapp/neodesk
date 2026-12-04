@@ -19270,9 +19270,14 @@
              },
              "description": "Keys only the language has, without those starting with _"
             },
-            "coverage": {
-             "type": "string",
-             "description": "The share of English keys the language has, in percent with one decimal, like 98.7"
+            "coverage_percent": {
+             "type": [
+              "number",
+              "null"
+             ],
+             "minimum": 0,
+             "maximum": 100,
+             "description": "The share of English keys the language has, in percent (0 to 100) rounded to one decimal, like 98.7. Null when English has no keys. Not sent for English itself."
             },
             "error": {
              "type": "string",

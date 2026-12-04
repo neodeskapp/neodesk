@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -128,6 +129,16 @@ var vectorFixes = []vectorFix{
 	// console's answers with Node's name; this one comes last.
 	{"#793", "panel-edge.json", coveragePercentNamed(false)},
 	{"#793", "panel-real.json", coveragePercentNamed(true)},
+
+	// The validation report sends the coverage as coverage_percent, a
+	// number rounded to one decimal, null where there is nothing to
+	// count, instead of Node's text ("98.7", "NaN"). Last, after the
+	// fixes that compute reports with Node's text. real.json's reports
+	// are the console's own since #387.
+	{"#822", "edge.json", coveragePercentInSnapshots},
+	{"#822", "defaults.json", coveragePercentForEveryDefault},
+	{"#822", "routes-edge.json", coveragePercentInRoutes},
+	{"#822", "routes-upload.json", coveragePercentInRoutes},
 }
 
 // fixedVectors reads a file of vectors with every fix applied.
@@ -1196,4 +1207,92 @@ func coveragePercentNamed(real bool) func(t testing.TB, file any) int {
 		}
 		return n
 	}
+}
+
+// --- the validation report's coverage as a number ---
+
+// coveragePercentInReport rewrites a validation report (JSON text) from
+// Node's coverage text to coverage_percent, a number or null for "NaN", at
+// the same place in the report.
+func coveragePercentInReport(t testing.TB, report string) string {
+	if report == "" {
+		return report
+	}
+	r, ok := mustParse(t, report).(*Object)
+	if !ok {
+		return report
+	}
+	v, _ := r.Get("coverage")
+	text, isText := v.(string)
+	if !isText {
+		return report
+	}
+	out := NewObject()
+	for _, k := range r.Keys() {
+		if k != "coverage" {
+			value, _ := r.Get(k)
+			out.Set(k, value)
+			continue
+		}
+		if text == "NaN" {
+			out.Set("coverage_percent", nil)
+			continue
+		}
+		f, err := strconv.ParseFloat(text, 64)
+		if err != nil {
+			t.Fatalf("coverage %q in %s", text, report)
+		}
+		out.Set("coverage_percent", f)
+	}
+	return stringify(out, "")
+}
+
+func coveragePercentInSnapshots(t testing.TB, file any) int {
+	n := 0
+	snapshot := at(file, "snapshot").(*Object)
+	for _, code := range snapshot.Keys() {
+		entry := at(snapshot, code)
+		if _, has := entry.(*Object).Get("validate"); !has {
+			continue
+		}
+		if setIf(entry, "validate", coveragePercentInReport(t, str(entry, "validate"))) {
+			n++
+		}
+	}
+	return n
+}
+
+func coveragePercentForEveryDefault(t testing.TB, file any) int {
+	n := 0
+	for _, def := range file.(*Object).Keys() {
+		n += coveragePercentInSnapshots(t, at(file, def))
+	}
+	return n
+}
+
+func coveragePercentInRoutes(t testing.TB, file any) int {
+	n := 0
+	etags := map[string]string{}
+	for _, c := range list(file, "vectors") {
+		if str(c, "method") != "GET" || num(c, "status") != 200 || !strings.HasPrefix(str(c, "path"), "/api/i18n/validate/") {
+			continue
+		}
+		answer := mustParse(t, str(c, "body"))
+		data := at(answer, "data")
+		answer.(*Object).Set("data", mustParse(t, coveragePercentInReport(t, stringify(data, ""))))
+		body := stringify(answer, "")
+		if setAll(c, "body", body, "etag", httpx.ETag([]byte(body))) {
+			n++
+			if len(strs(c, "removeFiles")) == 0 && len(list(c, "before")) == 0 {
+				etags[str(c, "path")] = str(c, "etag")
+			}
+		}
+	}
+	// A HEAD answer has the ETag of the GET answer's body
+	for _, c := range list(file, "vectors") {
+		if etag, ok := etags[str(c, "path")]; ok && str(c, "method") == "HEAD" && len(strs(c, "removeFiles")) == 0 && setIf(c, "etag", etag) {
+			n++
+		}
+	}
+	return n
 }
