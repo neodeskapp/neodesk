@@ -2561,7 +2561,9 @@
     "detail_devices_moved_out": "Laitteet poistettu kansiostaan",
     "detail_branding_reset": "Ulkoasu palautettu oletuksiin",
     "field_devices": "Laitteet",
-    "field_pictures_deleted": "Poistetut kuvat"
+    "field_pictures_deleted": "Poistetut kuvat",
+    "action_usb_storage_plugged_in": "USB-asema liitetty",
+    "action_disc_drive_used": "Levyasemaa käytetty"
   },
   "generator": {
     "errors": {
@@ -6958,8 +6960,8 @@
     "own_rule": "Tällä laitteella on oma tämän lajin sääntö.",
     "support_usb": "Noudatetaan Windowsissa, Linuxissa ja macOS:ssä, kun NeoDesk-sovellus on asennettu. Vain luetellut laitteet vaatii Windows 10 21H2:n tai uudemman. USB-asemalta toimiva tietokone pitää USB-tallennuksensa.",
     "support_optical": "Noudatetaan Windowsissa, Linuxissa ja macOS:ssä, kun NeoDesk-sovellus on asennettu.",
-    "support_log": "Mikään järjestelmä ei vielä ilmoita tätä.",
-    "support_monitors": "Mikään järjestelmä ei vielä noudata näyttöjen sääntöjä. Laitteet ilmoittavat ne ei-tuetuiksi.",
+    "support_log": "Raportoidaan Windowsissa, Linuxissa ja macOS:ssä, kun NeoDesk on asennettu laitteeseen. Jokainen asema näkyy Toiminta-sivulla.",
+    "support_monitors": "Noudatetaan, kun NeoDesk on asennettu laitteeseen. Windows noudattaa kaikkia rajoja, samoin Linux X11-työpöydillä; Waylandissa vain kirkkautta. macOS noudattaa tarkkuutta ja virta-aikataulua, mutta ei voi sammuttaa näyttöjä eikä säätää niiden kirkkautta. Kirkkaus toimii vain näytöissä, jotka sallivat sen, yleensä sisäänrakennetuissa. Aikataulun aikana näytöt sammuvat minuutin käyttämättömyyden jälkeen. Päänäyttö pysyy aina päällä.",
     "support_disks": "Levyn salaus tarkistetaan Windowsissa (BitLocker), Linuxissa (LUKS) ja macOS:ssä (FileVault): laite ilmoittaa, onko se käytössä, mutta NeoDesk ei ota sitä käyttöön. Mikään järjestelmä ei vielä noudata muita levyjen sääntöjä.",
     "support_https": "NeoDesk Desktop noudattaa näitä sääntöjä vain palvelimelta, johon se yhdistää HTTPS:llä. NeoDesk Companion ja NeoDesk Headless noudattavat niitä myös HTTP:llä.",
     "device_report": "Tämän laitteen viimeisin ilmoitus: {state}."

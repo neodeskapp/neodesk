@@ -2557,7 +2557,9 @@
     "detail_devices_moved_out": "Zařízení vyjmuta ze svých složek",
     "detail_branding_reset": "Vzhled obnoven na výchozí",
     "field_devices": "Zařízení",
-    "field_pictures_deleted": "Smazané obrázky"
+    "field_pictures_deleted": "Smazané obrázky",
+    "action_usb_storage_plugged_in": "Připojen disk USB",
+    "action_disc_drive_used": "Použita disková mechanika"
   },
   "generator": {
     "errors": {
@@ -7000,8 +7002,8 @@
     "own_rule": "Toto zařízení má vlastní pravidlo tohoto druhu.",
     "support_usb": "Dodržuje se ve Windows, Linuxu a macOS, když je aplikace NeoDesk nainstalovaná. Jen uvedená zařízení potřebují Windows 10 21H2 nebo novější. Počítač, který běží z USB disku, si své USB úložiště ponechá.",
     "support_optical": "Dodržuje se ve Windows, Linuxu a macOS, když je aplikace NeoDesk nainstalovaná.",
-    "support_log": "Zatím to nehlásí žádný systém.",
-    "support_monitors": "Pravidla pro monitory zatím žádný systém nedodržuje. Zařízení je hlásí jako nepodporovaná.",
+    "support_log": "Hlásí se ve Windows, Linuxu a macOS, když je NeoDesk na zařízení nainstalovaný. Každá jednotka se objeví v Aktivitách.",
+    "support_monitors": "Dodržuje se, když je NeoDesk na zařízení nainstalovaný. Windows dodržuje všechny limity, Linux na plochách X11 také; na Waylandu jen jas. macOS dodržuje rozlišení a plán napájení, ale neumí obrazovky vypnout ani nastavit jejich jas. Jas jde nastavit jen u obrazovek, které to dovolí, většinou vestavěných. Během plánu se obrazovky vypnou po minutě bez používání. Hlavní obrazovka zůstane vždy zapnutá.",
     "support_disks": "Šifrování disku se kontroluje ve Windows (BitLocker), Linuxu (LUKS) a macOS (FileVault): zařízení hlásí, zda je zapnuté, ale NeoDesk ho nezapíná. Ostatní pravidla pro disky zatím žádný systém nedodržuje.",
     "support_https": "NeoDesk Desktop dodržuje tato pravidla jen ze serveru, na který se připojuje přes HTTPS. NeoDesk Companion a NeoDesk Headless je dodržují i přes HTTP.",
     "device_report": "Poslední hlášení tohoto zařízení: {state}."

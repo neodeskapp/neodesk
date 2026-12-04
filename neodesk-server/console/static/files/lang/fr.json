@@ -2559,7 +2559,9 @@
     "detail_devices_moved_out": "Appareils retirés de leur dossier",
     "detail_branding_reset": "Apparence réinitialisée aux valeurs par défaut",
     "field_devices": "Appareils",
-    "field_pictures_deleted": "Images supprimées"
+    "field_pictures_deleted": "Images supprimées",
+    "action_usb_storage_plugged_in": "Lecteur USB branché",
+    "action_disc_drive_used": "Lecteur de disques utilisé"
   },
   "generator": {
     "errors": {
@@ -7317,8 +7319,8 @@
     "own_rule": "Cet appareil a sa propre règle de ce type.",
     "support_usb": "Appliqué sous Windows, Linux et macOS quand l'app NeoDesk est installée. Seulement les appareils listés nécessite Windows 10 21H2 ou plus récent. Un ordinateur qui démarre depuis un lecteur USB garde son stockage USB.",
     "support_optical": "Appliqué sous Windows, Linux et macOS quand l'app NeoDesk est installée.",
-    "support_log": "Aucun système ne le signale encore.",
-    "support_monitors": "Aucun système n'applique encore les règles des écrans. Les appareils les signalent comme non prises en charge.",
+    "support_log": "Signalé sous Windows, Linux et macOS quand NeoDesk est installé sur l'appareil. Chaque lecteur apparaît dans Activité.",
+    "support_monitors": "Appliqué quand NeoDesk est installé sur l'appareil. Windows applique toutes les limites, Linux aussi sur les bureaux X11 ; sous Wayland, seulement la luminosité. macOS applique la résolution et l'horaire d'alimentation, mais ne peut ni éteindre les écrans ni régler leur luminosité. La luminosité ne marche que sur les écrans qui le permettent, surtout les écrans intégrés. Pendant l'horaire, les écrans s'éteignent après une minute sans utilisation. L'écran principal reste toujours allumé.",
     "support_disks": "Le chiffrement des disques est vérifié sous Windows (BitLocker), Linux (LUKS) et macOS (FileVault) : l'appareil signale s'il est activé, mais NeoDesk ne l'active pas. Aucun système n'applique encore les autres règles des disques.",
     "support_https": "NeoDesk Desktop n'applique ces règles que depuis un serveur qu'il joint en HTTPS. NeoDesk Companion et NeoDesk Headless les appliquent aussi en HTTP.",
     "device_report": "Dernier rapport de cet appareil : {state}."

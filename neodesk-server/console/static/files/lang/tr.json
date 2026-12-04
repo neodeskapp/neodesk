@@ -2561,7 +2561,9 @@
     "detail_devices_moved_out": "Cihazlar klasörlerinden çıkarıldı",
     "detail_branding_reset": "Görünüm varsayılanlara sıfırlandı",
     "field_devices": "Cihazlar",
-    "field_pictures_deleted": "Silinen resimler"
+    "field_pictures_deleted": "Silinen resimler",
+    "action_usb_storage_plugged_in": "USB sürücü takıldı",
+    "action_disc_drive_used": "Disk sürücüsü kullanıldı"
   },
   "generator": {
     "errors": {
@@ -6958,8 +6960,8 @@
     "own_rule": "Bu cihazın bu türden kendi kuralı var.",
     "support_usb": "NeoDesk uygulaması kuruluysa Windows, Linux ve macOS'ta uygulanır. Yalnızca listelenen cihazlar için Windows 10 21H2 veya daha yenisi gerekir. USB sürücüden çalışan bir bilgisayar USB depolamasını korur.",
     "support_optical": "NeoDesk uygulaması kuruluysa Windows, Linux ve macOS'ta uygulanır.",
-    "support_log": "Henüz hiçbir sistem bunu bildirmiyor.",
-    "support_monitors": "Henüz hiçbir sistem monitör kurallarını uygulamıyor. Cihazlar bunları desteklenmiyor olarak bildirir.",
+    "support_log": "NeoDesk cihaza kuruluysa Windows, Linux ve macOS'ta bildirilir. Her sürücü Etkinlik altında görünür.",
+    "support_monitors": "NeoDesk cihaza kuruluysa uygulanır. Windows tüm sınırları uygular, X11 masaüstlerinde Linux da öyle; Wayland'de yalnızca parlaklık. macOS çözünürlüğü ve güç planını uygular ama ekranları kapatamaz ve parlaklıklarını ayarlayamaz. Parlaklık yalnızca buna izin veren ekranlarda, çoğunlukla dahili ekranlarda çalışır. Plan süresince ekranlar bir dakika kullanılmayınca kapanır. Ana ekran her zaman açık kalır.",
     "support_disks": "Disk şifrelemesi Windows (BitLocker), Linux (LUKS) ve macOS'ta (FileVault) denetlenir: cihaz açık olup olmadığını bildirir, ancak NeoDesk onu açmaz. Diğer disk kurallarını henüz hiçbir sistem uygulamıyor.",
     "support_https": "NeoDesk Desktop bu kuralları yalnızca HTTPS ile ulaştığı bir sunucudan uygular. NeoDesk Companion ve NeoDesk Headless bunları HTTP ile de uygular.",
     "device_report": "Bu cihazın son raporu: {state}."

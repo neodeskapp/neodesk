@@ -2561,7 +2561,9 @@
     "detail_devices_moved_out": "Tog enheter ur sin mapp",
     "detail_branding_reset": "Återställde utseendet till standard",
     "field_devices": "Enheter",
-    "field_pictures_deleted": "Raderade bilder"
+    "field_pictures_deleted": "Raderade bilder",
+    "action_usb_storage_plugged_in": "USB-enhet ansluten",
+    "action_disc_drive_used": "Skivenhet använd"
   },
   "generator": {
     "errors": {
@@ -6958,8 +6960,8 @@
     "own_rule": "Den här enheten har en egen regel av den här typen.",
     "support_usb": "Följs på Windows, Linux och macOS när NeoDesk-appen är installerad. Endast listade enheter kräver Windows 10 21H2 eller senare. En dator som körs från en USB-enhet behåller sin USB-lagring.",
     "support_optical": "Följs på Windows, Linux och macOS när NeoDesk-appen är installerad.",
-    "support_log": "Inget system rapporterar detta ännu.",
-    "support_monitors": "Inget system följer regler för skärmar ännu. Enheter rapporterar dem som inte stödda.",
+    "support_log": "Rapporteras på Windows, Linux och macOS när NeoDesk är installerat på enheten. Varje enhet visas under Aktivitet.",
+    "support_monitors": "Följs när NeoDesk är installerat på enheten. Windows följer alla gränser, och det gör Linux också på X11-skrivbord; på Wayland bara ljusstyrkan. macOS följer upplösningen och strömschemat men kan inte stänga av skärmar eller ställa in deras ljusstyrka. Ljusstyrkan fungerar bara på skärmar som tillåter det, oftast inbyggda. Under schemats tid stängs skärmarna av efter en minut utan användning. Huvudskärmen förblir alltid på.",
     "support_disks": "Diskkryptering kontrolleras på Windows (BitLocker), Linux (LUKS) och macOS (FileVault): enheten rapporterar om den är på, men NeoDesk slår inte på den. Inget system följer de andra diskreglerna ännu.",
     "support_https": "NeoDesk Desktop följer bara dessa regler från en server som den når via HTTPS. NeoDesk Companion och NeoDesk Headless följer dem även via HTTP.",
     "device_report": "Senaste rapport från den här enheten: {state}."

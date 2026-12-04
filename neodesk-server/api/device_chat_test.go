@@ -112,6 +112,7 @@ func TestTheDevicePolicyGoesToTheConsole(t *testing.T) {
 		"/api/recordings":                  false,
 		"/api/nd/resource-policy":          true,
 		"/api/nd/resource-policy/report":   true,
+		"/api/nd/resource-policy/events":   true,
 		"/api/nd/resource-policy/x":        false,
 		"/api/nd/resource-policyx":         false,
 	} {

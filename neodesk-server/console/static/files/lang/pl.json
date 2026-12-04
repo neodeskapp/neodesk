@@ -2559,7 +2559,9 @@
     "detail_devices_moved_out": "Usunięto urządzenia z ich folderu",
     "detail_branding_reset": "Przywrócono domyślny wygląd",
     "field_devices": "Urządzenia",
-    "field_pictures_deleted": "Usunięte obrazy"
+    "field_pictures_deleted": "Usunięte obrazy",
+    "action_usb_storage_plugged_in": "Podłączono dysk USB",
+    "action_disc_drive_used": "Użyto napędu płyt"
   },
   "generator": {
     "errors": {
@@ -7409,8 +7411,8 @@
     "own_rule": "To urządzenie ma własną regułę tego rodzaju.",
     "support_usb": "Stosowane w systemach Windows, Linux i macOS, gdy aplikacja NeoDesk jest zainstalowana. Tylko urządzenia z listy wymagają Windows 10 21H2 lub nowszego. Komputer uruchomiony z dysku USB zachowuje swoją pamięć USB.",
     "support_optical": "Stosowane w systemach Windows, Linux i macOS, gdy aplikacja NeoDesk jest zainstalowana.",
-    "support_log": "Żaden system jeszcze tego nie zgłasza.",
-    "support_monitors": "Żaden system nie stosuje jeszcze reguł dla monitorów. Urządzenia zgłaszają je jako nieobsługiwane.",
+    "support_log": "Zgłaszane w systemach Windows, Linux i macOS, gdy NeoDesk jest zainstalowany na urządzeniu. Każdy dysk pojawia się w Aktywności.",
+    "support_monitors": "Stosowane, gdy NeoDesk jest zainstalowany na urządzeniu. Windows stosuje wszystkie limity, Linux również na pulpitach X11; na Waylandzie tylko jasność. macOS stosuje rozdzielczość i harmonogram zasilania, ale nie może wyłączać ekranów ani ustawiać ich jasności. Jasność działa tylko na ekranach, które na to pozwalają, głównie wbudowanych. W czasie harmonogramu ekrany wyłączają się po minucie bez używania. Ekran główny zawsze pozostaje włączony.",
     "support_disks": "Szyfrowanie dysku jest sprawdzane w systemach Windows (BitLocker), Linux (LUKS) i macOS (FileVault): urządzenie zgłasza, czy jest włączone, ale NeoDesk go nie włącza. Żaden system nie stosuje jeszcze pozostałych reguł dla dysków.",
     "support_https": "NeoDesk Desktop stosuje te reguły tylko z serwera, z którym łączy się przez HTTPS. NeoDesk Companion i NeoDesk Headless stosują je także przez HTTP.",
     "device_report": "Ostatni raport tego urządzenia: {state}."

@@ -2561,7 +2561,9 @@
     "detail_devices_moved_out": "Enheder taget ud af deres mappe",
     "detail_branding_reset": "Udseende nulstillet til standard",
     "field_devices": "Enheder",
-    "field_pictures_deleted": "Slettede billeder"
+    "field_pictures_deleted": "Slettede billeder",
+    "action_usb_storage_plugged_in": "USB-drev tilsluttet",
+    "action_disc_drive_used": "Diskdrev brugt"
   },
   "generator": {
     "errors": {
@@ -6958,8 +6960,8 @@
     "own_rule": "Denne enhed har sin egen regel af denne type.",
     "support_usb": "Følges på Windows, Linux og macOS, når NeoDesk-appen er installeret. Kun angivne enheder kræver Windows 10 21H2 eller nyere. En computer, der kører fra et USB-drev, beholder sin USB-lagring.",
     "support_optical": "Følges på Windows, Linux og macOS, når NeoDesk-appen er installeret.",
-    "support_log": "Intet system rapporterer dette endnu.",
-    "support_monitors": "Intet system følger regler for skærme endnu. Enheder rapporterer dem som ikke understøttet.",
+    "support_log": "Rapporteres på Windows, Linux og macOS, når NeoDesk er installeret på enheden. Hvert drev vises under Aktivitet.",
+    "support_monitors": "Følges, når NeoDesk er installeret på enheden. Windows følger alle grænser, og det gør Linux også på X11-skriveborde; på Wayland kun lysstyrken. macOS følger opløsningen og strømplanen, men kan ikke slukke skærme eller indstille deres lysstyrke. Lysstyrken virker kun på skærme, der tillader det, mest indbyggede. I planens tidsrum slukker skærmene efter et minut uden brug. Den primære skærm forbliver altid tændt.",
     "support_disks": "Diskkryptering kontrolleres på Windows (BitLocker), Linux (LUKS) og macOS (FileVault): enheden rapporterer, om den er slået til, men NeoDesk slår den ikke til. Intet system følger de andre diskregler endnu.",
     "support_https": "NeoDesk Desktop følger kun disse regler fra en server, den når over HTTPS. NeoDesk Companion og NeoDesk Headless følger dem også over HTTP.",
     "device_report": "Seneste rapport fra denne enhed: {state}."

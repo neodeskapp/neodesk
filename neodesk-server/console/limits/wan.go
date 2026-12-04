@@ -89,6 +89,7 @@ var wanMethods = map[string][]string{
 	"/api/nd/recording-rule":         {"GET"},
 	"/api/nd/resource-policy":        {"GET"},
 	"/api/nd/resource-policy/report": {"POST"},
+	"/api/nd/resource-policy/events": {"POST"},
 	// The recordings the apps make, in parts (wanRecordUpload)
 	"/api/record": {"POST"},
 }
@@ -188,6 +189,8 @@ var wanBodyLimits = map[string]int64{
 	"/api/peers/list":     2048,
 	// a state and a detail of up to 200 characters per kind of rule
 	"/api/nd/resource-policy/report": 4096,
+	// up to 50 drives with a label of up to 100 characters each
+	"/api/nd/resource-policy/events": 16384,
 	wanRecordUpload:                  wanRecordUploadLimit,
 }
 

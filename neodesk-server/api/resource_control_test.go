@@ -2,12 +2,14 @@ package api
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"regexp"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
@@ -28,8 +30,8 @@ func TestResourceControlRoutesNeedServerConfig(t *testing.T) {
 			t.Errorf("%s does not check the device scope", pattern)
 		}
 	}
-	if n != 7 {
-		t.Errorf("%d resource control routes, want 7", n)
+	if n != 8 {
+		t.Errorf("%d resource control routes, want 8", n)
 	}
 
 	srv, _ := newInternalServer(t, nil)
@@ -39,6 +41,7 @@ func TestResourceControlRoutesNeedServerConfig(t *testing.T) {
 		{http.MethodPost, "/api/devices/PEERAAA1/resources/usb", `{"storage_policy":"blocked"}`},
 		{http.MethodDelete, "/api/devices/PEERAAA1/resources/usb", ""},
 		{http.MethodPost, "/api/devices/PEERAAA1/resources/report", `{"updated_at":"","kinds":{}}`},
+		{http.MethodPost, "/api/devices/PEERAAA1/resources/events", `{"events":[]}`},
 		{http.MethodGet, "/api/org/default/resource-policy", ""},
 		{http.MethodPut, "/api/org/default/resource-policy", `{}`},
 		{http.MethodGet, "/api/org/default/resource-policy/compliance", ""},
@@ -426,5 +429,82 @@ func TestDeviceResourceRulesCarryTheReports(t *testing.T) {
 	asConsole(t, srv, http.MethodPost, "/api/devices/PEERAAA1/resources/usb", `{"storage_policy":"whitelist","whitelist":["0781:5583"]}`)
 	if r, ok := rules()["reports"]; ok {
 		t.Errorf("reports on older rules: %v", r)
+	}
+}
+
+// The drives a device logs go to the activity log while its rules have
+// the log switch on, one entry each with what the device reported, and
+// are left out once the switch is off or the device has no such rule;
+// events that aren't drives are refused (#710).
+func TestDeviceResourceEventsGoToTheActivityLog(t *testing.T) {
+	srv, _ := newInternalServer(t, nil)
+	events := func(body string) (int, map[string]any) {
+		t.Helper()
+		status, answer := asConsole(t, srv, http.MethodPost, "/api/devices/PEERAAA1/resources/events", body)
+		var out map[string]any
+		_ = json.Unmarshal([]byte(answer), &out)
+		return status, out
+	}
+	stick := `{"kind":"usb","vendor_id":"0781","product_id":"5583","label":"SanDisk Ultra","result":"blocked","seen_at":"2026-12-04T10:00:00Z"}`
+	disc := `{"kind":"optical","vendor_id":"","product_id":"","label":"HOLIDAY_2026","result":"allowed","seen_at":"2026-12-04T10:01:00Z"}`
+	both := `{"events":[` + stick + `,` + disc + `]}`
+
+	// No rules: nothing is logged
+	if status, answer := events(both); status != http.StatusOK || answer["logged"] != float64(0) {
+		t.Fatalf("without rules: %d %v", status, answer)
+	}
+	if got := srv.auditLog.RecentByAction(audit.ActionUSBStoragePluggedIn, 10); len(got) != 0 {
+		t.Fatalf("logged without a rule: %+v", got)
+	}
+
+	// USB logged (the switch's default), optical switched off
+	status, body := asConsole(t, srv, http.MethodPut, "/api/org/default/resource-policy",
+		`{"usb":{"storage_policy":"blocked"},"optical":{"policy":"allowed","audit_log":false}}`)
+	if status != http.StatusOK {
+		t.Fatalf("rules: %d %s", status, body)
+	}
+	if status, answer := events(both); status != http.StatusOK || answer["logged"] != float64(1) || answer["device_id"] != "PEERAAA1" {
+		t.Fatalf("with rules: %d %v", status, answer)
+	}
+	got := srv.auditLog.RecentByAction(audit.ActionUSBStoragePluggedIn, 10)
+	want := map[string]string{"vendor_id": "0781", "product_id": "5583", "label": "SanDisk Ultra", "result": "blocked", "seen_at": "2026-12-04T10:00:00Z"}
+	if len(got) != 1 || got[0].Target != "PEERAAA1" || fmt.Sprint(got[0].Details) != fmt.Sprint(want) {
+		t.Fatalf("the USB entry: %+v", got)
+	}
+	if got := srv.auditLog.RecentByAction(audit.ActionDiscDriveUsed, 10); len(got) != 0 {
+		t.Fatalf("a disc logged with the switch off: %+v", got)
+	}
+
+	// The device's own optical rule logs discs
+	if status, body := asConsole(t, srv, http.MethodPost, "/api/devices/PEERAAA1/resources/optical", `{"policy":"blocked","audit_log":true}`); status != http.StatusOK {
+		t.Fatalf("optical rule: %d %s", status, body)
+	}
+	if status, answer := events(`{"events":[` + disc + `]}`); status != http.StatusOK || answer["logged"] != float64(1) {
+		t.Fatalf("a disc: %d %v", status, answer)
+	}
+	if got := srv.auditLog.RecentByAction(audit.ActionDiscDriveUsed, 10); len(got) != 1 || got[0].Details["label"] != "HOLIDAY_2026" || got[0].Details["vendor_id"] != "" {
+		t.Fatalf("the disc entry: %+v", got)
+	}
+
+	many := strings.TrimSuffix(strings.Repeat(stick+",", 51), ",")
+	for _, bad := range []string{
+		`[]`,
+		`{"events":[{"kind":"printer","result":"allowed","seen_at":"2026-12-04T10:00:00Z"}]}`,
+		`{"events":[{"kind":"usb","result":"maybe","seen_at":"2026-12-04T10:00:00Z"}]}`,
+		`{"events":[{"kind":"usb","vendor_id":"78","result":"allowed","seen_at":"2026-12-04T10:00:00Z"}]}`,
+		`{"events":[{"kind":"usb","label":"a\nb","result":"allowed","seen_at":"2026-12-04T10:00:00Z"}]}`,
+		`{"events":[{"kind":"usb","label":"` + strings.Repeat("x", 101) + `","result":"allowed","seen_at":"2026-12-04T10:00:00Z"}]}`,
+		`{"events":[{"kind":"usb","result":"allowed","seen_at":"yesterday"}]}`,
+		`{"events":[` + many + `]}`,
+	} {
+		if status, answer := events(bad); status != http.StatusBadRequest {
+			t.Errorf("%.80s: %d %v, want 400", bad, status, answer)
+		}
+	}
+	if got := srv.auditLog.RecentByAction(audit.ActionUSBStoragePluggedIn, 10); len(got) != 1 {
+		t.Errorf("refused events were logged: %d entries", len(got))
+	}
+	if status, _ := asConsole(t, srv, http.MethodPost, "/api/devices/NOSUCHDEV/resources/events", `{"events":[]}`); status != http.StatusNotFound {
+		t.Errorf("an unknown device: %d, want 404", status)
 	}
 }
