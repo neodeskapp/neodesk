@@ -14,7 +14,7 @@ import (
 // judged with every field so they don't depend on who looks. An account
 // sees only the conditions on fields it sees: every answer that carries a
 // group gives field_filter (the conditions it sees, as key:op:value),
-// field_filter_hidden (how many it doesn't) and filter_locked, and its
+// field_filter_hidden_count (how many it doesn't) and filter_locked, and its
 // tag_filter holds only the conditions it sees. Only an account that sees
 // every field of a filter sets or changes it; one that doesn't may still
 // rename the group and change its access lists, sending the filter as it
@@ -75,7 +75,7 @@ func (h *handlers) maskFieldFilter(r *http.Request, viewer *devicefields.Viewer,
 	row := group.Clone()
 	row.Set("tag_filter", devicefields.GroupFilterText(visible))
 	row.Set("field_filter", list)
-	row.Set("field_filter_hidden", float64(hidden))
+	row.Set("field_filter_hidden_count", float64(hidden))
 	row.Set("filter_locked", hidden > 0)
 	return row, nil
 }

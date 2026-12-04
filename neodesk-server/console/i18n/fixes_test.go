@@ -122,6 +122,12 @@ var vectorFixes = []vectorFix{
 	// left as the console does: from the file's "direction" or "rtl", and
 	// without them from the language table.
 	{"list direction", "panel-edge.json", listDirectionLikeTheConsole},
+
+	// The list names a language's coverage coverage_percent, as the
+	// formats standard names a percent. The fixes above compute the
+	// console's answers with Node's name; this one comes last.
+	{"#793", "panel-edge.json", coveragePercentNamed(false)},
+	{"#793", "panel-real.json", coveragePercentNamed(true)},
 }
 
 // fixedVectors reads a file of vectors with every fix applied.
@@ -639,6 +645,7 @@ func panelAnswerCounting(t testing.TB, dir string, c any, node bool) answer {
 	h, _, _ := handlersFor(t, dir, time.Now())
 	h.nodeCoverage = node
 	h.nodeDirection = true
+	h.nodeCoverageName = true
 	srv := httptest.NewServer(routes(h))
 	defer srv.Close()
 	return do(t, srv.URL, str(c, "method"), str(c, "path"), nil, nil, 0)
@@ -1125,6 +1132,7 @@ func listDirectionLikeTheConsole(t testing.TB, file any) int {
 		answerWith := func(node bool) answer {
 			h, _, _ := handlersFor(t, dir, time.Now())
 			h.nodeDirection = node
+			h.nodeCoverageName = true
 			srv := httptest.NewServer(routes(h))
 			defer srv.Close()
 			return do(t, srv.URL, str(c, "method"), str(c, "path"), nil, nil, 0)
@@ -1138,4 +1146,54 @@ func listDirectionLikeTheConsole(t testing.TB, file any) int {
 		}
 	}
 	return n
+}
+
+// --- the name of the coverage in the translations page's list ---
+
+// coveragePercentNamed rewrites the overviews to name the coverage
+// coverage_percent: what the console answers with Node's name must be the
+// vector (its body, or for panel-real.json the hash of it), which then
+// becomes what it answers now.
+func coveragePercentNamed(real bool) func(t testing.TB, file any) int {
+	return func(t testing.TB, file any) int {
+		n := 0
+		for _, c := range list(file) {
+			if !isOverview(c) {
+				continue
+			}
+			var dir string
+			if real {
+				dir = copyDir(t, realLangDir)
+			} else {
+				dir = panelFolder(t, c)
+			}
+			answerWith := func(nodeName bool) answer {
+				h, _, _ := handlersFor(t, dir, time.Now())
+				h.nodeCoverageName = nodeName
+				srv := httptest.NewServer(routes(h))
+				defer srv.Close()
+				return do(t, srv.URL, str(c, "method"), str(c, "path"), nil, nil, 0)
+			}
+			node, now := answerWith(true), answerWith(false)
+			if node.status != int(num(c, "status")) || now.body == node.body {
+				continue
+			}
+			changed := false
+			if real {
+				if sha(node.body) != str(c, "bodySha") {
+					continue
+				}
+				changed = setAll(c, "bodySha", sha(now.body), "bodyLen", float64(len(now.body)), "etag", httpx.ETag([]byte(now.body)))
+			} else {
+				if node.body != str(c, "body") {
+					continue
+				}
+				changed = answerPanel(c, now.status, now.body)
+			}
+			if changed {
+				n++
+			}
+		}
+		return n
+	}
 }

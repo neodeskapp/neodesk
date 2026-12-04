@@ -8654,7 +8654,7 @@
    "get": {
     "operationId": "deviceGroupsList",
     "summary": "List device groups",
-    "description": "Answers the groups the account may see, without the groups that hold a folder's access list. A field group carries field_filter (the conditions on fields the account sees), field_filter_hidden (how many it doesn't see) and filter_locked; its tag_filter holds only the conditions the account sees.",
+    "description": "Answers the groups the account may see, without the groups that hold a folder's access list. A field group carries field_filter (the conditions on fields the account sees), field_filter_hidden_count (how many it doesn't see) and filter_locked; its tag_filter holds only the conditions the account sees.",
     "tags": [
      "device-groups"
     ],
@@ -8891,7 +8891,7 @@
              },
              "description": "Field groups: the conditions of the filter on fields the account sees, as key:op:value"
             },
-            "field_filter_hidden": {
+            "field_filter_hidden_count": {
              "type": "integer",
              "description": "Field groups: how many conditions are on fields the account doesn't see"
             },
@@ -32372,9 +32372,9 @@
               "type": "integer",
               "description": "Reference keys the file has with an empty text"
              },
-             "coverage": {
+             "coverage_percent": {
               "type": "integer",
-              "description": "Percent of the reference keys the file has, rounded"
+              "description": "Percent of the reference keys the file has, 0 to 100, rounded"
              },
              "error": {
               "type": [
@@ -32400,7 +32400,7 @@
              "missing_keys",
              "extra_keys",
              "empty_keys",
-             "coverage",
+             "coverage_percent",
              "error"
             ]
            }
@@ -109181,7 +109181,7 @@
         },
         "description": "Field groups: the conditions of the filter on fields the account sees, as key:op:value"
        },
-       "field_filter_hidden": {
+       "field_filter_hidden_count": {
         "type": "integer",
         "description": "Field groups: how many conditions are on fields the account doesn't see"
        },

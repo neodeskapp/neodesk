@@ -69,7 +69,6 @@ var unitless = map[string]bool{
 	"x_rel": true, "y_rel": true,
 	"low": true, "medium": true, "high": true, "synced": true, "total_inventoried": true,
 	"devices_with_activity": true, "max_sessions_per_user": true, "recovery_codes_left": true,
-	"field_filter_hidden": true,
 	// counts by category or system in a report
 	"software": true, "network": true, "hardware": true, "access": true, "linux": true,
 	"windows": true, "macos": true, "other": true, "general": true, "android": true, "ios": true,
@@ -90,7 +89,6 @@ var unitExceptions = []timeException{
 	{`(GET|openapi) /api/cdap-studio/templates.*`, "*", "a flow's node settings, the flow's own data"},
 	{`([A-Z]+|openapi) /api/desktop/layout.*`, "*", "the desktop layout a person saved, their own data"},
 	{`(POST|openapi) /api/network/http`, "*", "what the checked address answered"},
-	{`(GET|openapi) /api/(panel|nd/api/panel)/languages.*`, "coverage", "a language's coverage in percent; the Node vectors pin the answer and its ETag, renamed with the languages page later"},
 	{`(GET|openapi) /api/chat/messages/\{?[^/]*\}?/trail`, "size", "a chat attachment's size: the chat WebSocket's attachments change with the client (DEVICE-PROTOCOL.md, part 6)"},
 	{`GET /ws/chat.*`, "file_size", "the chat WebSocket changes with the client (DEVICE-PROTOCOL.md, part 6)"},
 	{`GET /ws/nd-relay`, "*", "what one device relays to the other, passed on as it came"},

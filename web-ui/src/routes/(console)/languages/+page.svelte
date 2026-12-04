@@ -138,7 +138,7 @@
 			extra_keys: 0,
 			empty_keys: 0,
 			untranslated_keys: 0,
-			coverage: null,
+			coverage_percent: null,
 			error: null
 		}
 	);
@@ -214,7 +214,7 @@
 
 	const summary = $derived<Fact[]>([
 		{ label: t('languages.col_status'), value: statusCell },
-		...(!lang.is_reference && lang.coverage !== null
+		...(!lang.is_reference && lang.coverage_percent !== null
 			? [
 					{ label: t('languages.col_coverage'), value: coverageFact },
 					{ label: t('languages.col_missing'), value: missingFact },
@@ -260,7 +260,7 @@
 	{#if l.rtl}<span class="cell-sub">{t('languages.rtl')}</span>{/if}
 {/snippet}
 {#snippet coverageCell(l: LanguageRow)}
-	{@const cov = clampCoverage(l.coverage)}
+	{@const cov = clampCoverage(l.coverage_percent)}
 	<Meter value={cov} high={cov < 100 ? 0 : 101} full={101} text={formatPercent(cov)} />
 {/snippet}
 {#snippet statusRowCell(l: LanguageRow)}
@@ -304,7 +304,7 @@
 	<Status tone={st.tone} label={t(st.key)} />
 {/snippet}
 {#snippet coverageFact()}
-	{@const cov = clampCoverage(lang.coverage)}
+	{@const cov = clampCoverage(lang.coverage_percent)}
 	<span class="side-value">
 		<Meter value={cov} high={cov < 100 ? 0 : 101} full={101} text={formatPercent(cov)} />
 		<span class="cell-sub"

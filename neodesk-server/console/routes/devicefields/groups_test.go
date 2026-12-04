@@ -15,7 +15,7 @@ type groupOut struct {
 	SourceType   string   `json:"source_type"`
 	TagFilter    string   `json:"tag_filter"`
 	FieldFilter  []string `json:"field_filter"`
-	Hidden       int      `json:"field_filter_hidden"`
+	Hidden       int      `json:"field_filter_hidden_count"`
 	FilterLocked bool     `json:"filter_locked"`
 	MemberCount  int      `json:"member_count"`
 }
