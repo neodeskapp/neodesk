@@ -6914,7 +6914,7 @@
     "save_monitors": "Simpan aturan monitor",
     "disks_note": "Akses ke disk dan partisi perangkat.",
     "disks_readonly_label": "Jadikan disk hanya-baca",
-    "disks_readonly_hint": "File dapat dibuka tetapi tidak dapat diubah atau disimpan.",
+    "disks_readonly_hint": "Drive USB, kartu SD, dan disk lepasan lain: berkas bisa dibuka, tetapi tidak bisa diubah atau disimpan. Disk internal tetap bisa ditulisi.",
     "disks_encryption_label": "Wajibkan enkripsi disk",
     "disks_encryption_hint": "BitLocker di Windows, LUKS di Linux.",
     "disks_smart_label": "Pantau kesehatan disk (S.M.A.R.T.)",
@@ -6944,7 +6944,7 @@
     "usb_list_hint_rows": "Satu perangkat per baris, sebagai ID vendor dan produk, misalnya 0781:5583.",
     "usb_device_n": "Perangkat USB yang diizinkan {n}",
     "add_usb_device": "Tambah perangkat USB",
-    "disks_hidden_hint_rows": "Satu huruf drive atau titik mount per baris, misalnya D: atau /mnt/data. Orang di perangkat tidak melihatnya.",
+    "disks_hidden_hint_rows": "Satu huruf drive atau titik kait per baris, misalnya D: atau /mnt/data. Pengelola berkas tidak menampilkannya, tetapi program tetap bisa membukanya.",
     "hidden_partition_n": "Partisi tersembunyi {n}",
     "add_partition": "Tambah partisi",
     "quotas_programs_hint_rows": "Satu program per baris, misalnya chrome.exe.",
@@ -6963,9 +6963,10 @@
     "support_optical": "Diterapkan di Windows, Linux, dan macOS saat aplikasi NeoDesk terpasang.",
     "support_log": "Dilaporkan di Windows, Linux, dan macOS jika NeoDesk terpasang di perangkat. Setiap drive tercantum di Aktivitas.",
     "support_monitors": "Dipatuhi jika NeoDesk terpasang di perangkat. Windows mematuhi setiap batas, begitu juga Linux di desktop X11; di Wayland hanya kecerahan. macOS mematuhi resolusi dan jadwal daya, tetapi tidak bisa mematikan layar atau mengatur kecerahannya. Kecerahan hanya berlaku pada layar yang mengizinkannya, kebanyakan layar bawaan. Selama jadwal, layar mati setelah satu menit tidak dipakai. Layar utama selalu tetap menyala.",
-    "support_disks": "Enkripsi disk diperiksa di Windows (BitLocker), Linux (LUKS), dan macOS (FileVault): perangkat melaporkan apakah enkripsi aktif, tetapi NeoDesk tidak mengaktifkannya. Belum ada sistem yang menerapkan aturan disk lainnya.",
+    "support_disks": "Diterapkan jika NeoDesk terpasang di perangkat. Disk hanya baca: drive USB, kartu SD, dan disk lepasan lain di Windows dan Linux; disk internal tetap bisa ditulisi. Partisi tersembunyi: huruf drive di File Explorer di Windows mulai masuk berikutnya, titik kait di pengelola berkas di Linux; program tetap bisa membukanya. Enkripsi dan kesehatan disk diperiksa di Windows, Linux, dan macOS, dan perangkat melaporkannya; di Linux kesehatan disk memerlukan smartmontools. macOS belum menerapkan disk hanya baca maupun partisi tersembunyi.",
     "support_https": "NeoDesk Desktop menerapkan aturan ini hanya dari server yang dijangkaunya lewat HTTPS. NeoDesk Companion dan NeoDesk Headless juga menerapkannya lewat HTTP.",
-    "device_report": "Laporan terakhir perangkat ini: {state}."
+    "device_report": "Laporan terakhir perangkat ini: {state}.",
+    "support_quotas": "Diterapkan untuk setiap pengguna yang masuk jika NeoDesk terpasang di perangkat. CPU dan memori: Windows dan Linux. Bandwidth: Linux, mulai 1 Mbit/s; koneksi NeoDesk ke server tidak dibatasi. Ruang disk: Windows, dan Linux jika sistem berkas memiliki kuota pengguna; pengguna yang sudah memakai sebagian besarnya tidak mendapat batas. Program yang diizinkan: Windows, Linux, dan macOS menutup program yang tidak ada di daftar beberapa detik setelah dimulai (di Linux, yang dimulai dari desktop); program milik sistem dan program yang sudah berjalan tetap berjalan. Batas yang akan mengunci orang di luar ditolak."
   },
   "sdk_studio": {
     "title": "SDK Studio",

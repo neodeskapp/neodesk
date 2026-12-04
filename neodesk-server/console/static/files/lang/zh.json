@@ -7252,7 +7252,7 @@
     "save_monitors": "保存显示器规则",
     "disks_note": "对设备磁盘和分区的访问。",
     "disks_readonly_label": "将磁盘设为只读",
-    "disks_readonly_hint": "文件可以打开，但不能更改或保存。",
+    "disks_readonly_hint": "USB 驱动器、SD 卡和其他可移动磁盘：文件可以打开，但不能更改或保存。内置磁盘仍可写入。",
     "disks_encryption_label": "要求磁盘加密",
     "disks_encryption_hint": "Windows 上为 BitLocker，Linux 上为 LUKS。",
     "disks_smart_label": "监视磁盘健康 (S.M.A.R.T.)",
@@ -7282,7 +7282,7 @@
     "usb_list_hint_rows": "每行一个设备，填写厂商 ID 和产品 ID，例如 0781:5583。",
     "usb_device_n": "允许的 USB 设备 {n}",
     "add_usb_device": "添加 USB 设备",
-    "disks_hidden_hint_rows": "每行一个盘符或挂载点，例如 D: 或 /mnt/data。设备上的用户看不到它们。",
+    "disks_hidden_hint_rows": "每行一个驱动器号或挂载点，例如 D: 或 /mnt/data。文件管理器不会显示它们，但程序仍可打开。",
     "hidden_partition_n": "隐藏的分区 {n}",
     "add_partition": "添加分区",
     "quotas_programs_hint_rows": "每行一个程序，例如 chrome.exe。",
@@ -7301,9 +7301,10 @@
     "support_optical": "安装 NeoDesk 应用后，会在 Windows、Linux 和 macOS 上执行。",
     "support_log": "设备上安装 NeoDesk 后，会在 Windows、Linux 和 macOS 上报告。每个驱动器都会列在“活动”中。",
     "support_monitors": "设备上安装 NeoDesk 后即会执行。Windows 遵守所有限制，Linux 在 X11 桌面上也是；在 Wayland 上只遵守亮度。macOS 遵守分辨率和电源计划，但无法关闭屏幕或设置亮度。亮度只对允许设置的屏幕有效，多数是内置屏幕。在计划时段内，屏幕闲置一分钟后会关闭。主屏幕始终保持开启。",
-    "support_disks": "会在 Windows (BitLocker)、Linux (LUKS) 和 macOS (FileVault) 上检查磁盘加密：设备会报告是否已开启，但 NeoDesk 不会替你开启。目前还没有系统执行其他磁盘规则。",
+    "support_disks": "设备上安装了 NeoDesk 时生效。只读磁盘：Windows 和 Linux 上的 USB 驱动器、SD 卡和其他可移动磁盘；内置磁盘仍可写入。隐藏分区：Windows 上从下次登录起在文件资源管理器中隐藏驱动器号，Linux 上在文件管理器中隐藏挂载点；程序仍可打开它们。磁盘加密和磁盘健康状况会在 Windows、Linux 和 macOS 上检查，并由设备报告；在 Linux 上检查磁盘健康状况需要 smartmontools。macOS 尚不支持只读磁盘和隐藏分区。",
     "support_https": "NeoDesk Desktop 只会从通过 HTTPS 连接的服务器执行这些规则。NeoDesk Companion 和 NeoDesk Headless 通过 HTTP 也会执行。",
-    "device_report": "此设备最近的报告：{state}。"
+    "device_report": "此设备最近的报告：{state}。",
+    "support_quotas": "设备上安装了 NeoDesk 时，对每个已登录的用户生效。CPU 和内存：Windows 和 Linux。带宽：Linux，从 1 Mbit/s 起；NeoDesk 与服务器的连接不受限制。磁盘空间：Windows，以及文件系统启用了用户配额的 Linux；已经用掉大部分空间的用户不设上限。允许的程序：Windows、Linux 和 macOS 会在不在列表中的程序启动后几秒内将其关闭（在 Linux 上指从桌面启动的程序）；系统自带的程序和已经在运行的程序继续运行。会把人锁在外面的限制会被拒绝。"
   },
   "sdk_studio": {
     "title": "SDK 工作室",

@@ -6914,7 +6914,7 @@
     "save_monitors": "Monitorszabályok mentése",
     "disks_note": "Hozzáférés az eszköz lemezeihez és partícióihoz.",
     "disks_readonly_label": "Lemezek írásvédetté tétele",
-    "disks_readonly_hint": "A fájlok megnyithatók, de nem módosíthatók és nem menthetők.",
+    "disks_readonly_hint": "USB-meghajtók, SD-kártyák és más cserélhető lemezek: a fájlok megnyithatók, de nem módosíthatók és nem menthetők. A belső lemezek írhatók maradnak.",
     "disks_encryption_label": "Lemeztitkosítás megkövetelése",
     "disks_encryption_hint": "BitLocker Windowson, LUKS Linuxon.",
     "disks_smart_label": "Lemezállapot figyelése (S.M.A.R.T.)",
@@ -6944,7 +6944,7 @@
     "usb_list_hint_rows": "Soronként egy eszköz, gyártó- és termékazonosítóként, például 0781:5583.",
     "usb_device_n": "{n}. engedélyezett USB-eszköz",
     "add_usb_device": "USB-eszköz hozzáadása",
-    "disks_hidden_hint_rows": "Soronként egy meghajtóbetűjel vagy csatolási pont, például D: vagy /mnt/data. Az eszköz felhasználói nem látják őket.",
+    "disks_hidden_hint_rows": "Soronként egy meghajtóbetűjel vagy csatolási pont, például D: vagy /mnt/data. A fájlkezelők nem mutatják őket, de a programok továbbra is megnyithatják őket.",
     "hidden_partition_n": "{n}. rejtett partíció",
     "add_partition": "Partíció hozzáadása",
     "quotas_programs_hint_rows": "Soronként egy program, például chrome.exe.",
@@ -6963,9 +6963,10 @@
     "support_optical": "Windowson, Linuxon és macOS-en érvényesül, ha a NeoDesk alkalmazás telepítve van.",
     "support_log": "Windowson, Linuxon és macOS-en jelenti, ha a NeoDesk telepítve van az eszközön. Minden meghajtó megjelenik a Tevékenység oldalon.",
     "support_monitors": "Akkor érvényes, ha a NeoDesk telepítve van az eszközön. A Windows minden korlátot betart, az X11-es asztalokon a Linux is; Waylanden csak a fényerőt. A macOS a felbontást és az energiaütemezést tartja be, de nem tudja kikapcsolni a képernyőket és nem állíthatja a fényerejüket. A fényerő csak az ezt engedő képernyőkön működik, főleg a beépítetteken. Az ütemezés idején a képernyők egy perc használaton kívüli idő után kikapcsolnak. A fő képernyő mindig bekapcsolva marad.",
-    "support_disks": "A lemeztitkosítást Windowson (BitLocker), Linuxon (LUKS) és macOS-en (FileVault) ellenőrzi: az eszköz jelenti, hogy be van-e kapcsolva, de a NeoDesk nem kapcsolja be. A többi lemezszabályt még egyik rendszer sem érvényesíti.",
+    "support_disks": "Akkor érvényes, ha a NeoDesk telepítve van az eszközön. Csak olvasható lemezek: USB-meghajtók, SD-kártyák és más cserélhető lemezek Windowson és Linuxon; a belső lemezek írhatók maradnak. Rejtett partíciók: meghajtóbetűjelek a Fájlkezelőben Windowson a következő bejelentkezéstől, csatolási pontok a fájlkezelőkben Linuxon; a programok továbbra is megnyithatják őket. A lemeztitkosítást és a lemezek állapotát Windowson, Linuxon és macOS-en ellenőrzi, és az eszköz jelenti őket; Linuxon a lemezek állapotához smartmontools kell. A macOS még nem tartja be a csak olvasható lemezeket és a rejtett partíciókat.",
     "support_https": "A NeoDesk Desktop csak olyan szerverről érvényesíti ezeket a szabályokat, amelyet HTTPS-en ér el. A NeoDesk Companion és a NeoDesk Headless HTTP-n is érvényesíti őket.",
-    "device_report": "Az eszköz utolsó jelentése: {state}."
+    "device_report": "Az eszköz utolsó jelentése: {state}.",
+    "support_quotas": "Minden bejelentkezett felhasználóra érvényes, ha a NeoDesk telepítve van az eszközön. Processzor és memória: Windows és Linux. Sávszélesség: Linux, 1 Mbit/s-tól; a NeoDesk kapcsolata a szerverrel nincs korlátozva. Lemezterület: Windows, és Linux, ha a fájlrendszerben vannak felhasználói kvóták; aki már a nagy részét használja, nem kap korlátot. Engedélyezett programok: a Windows, a Linux és a macOS néhány másodperccel az indulás után leállítja a listában nem szereplő programot (Linuxon az asztalról indítottat); a rendszer saját programjai és a már futó programok tovább futnak. Az olyan korlátot, amely kizárná az embereket, elutasítja."
   },
   "sdk_studio": {
     "title": "SDK Studio",

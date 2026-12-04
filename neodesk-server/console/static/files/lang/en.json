@@ -7324,7 +7324,7 @@
         "save_monitors": "Save monitor rules",
         "disks_note": "Access to the disks and partitions of the device.",
         "disks_readonly_label": "Make disks read-only",
-        "disks_readonly_hint": "Files can be opened but not changed or saved.",
+        "disks_readonly_hint": "USB drives, SD cards and other removable disks: files can be opened but not changed or saved. Internal disks stay writable.",
         "disks_encryption_label": "Require disk encryption",
         "disks_encryption_hint": "BitLocker on Windows, LUKS on Linux.",
         "disks_smart_label": "Watch disk health (S.M.A.R.T.)",
@@ -7354,7 +7354,7 @@
         "usb_list_hint_rows": "One device per row, as vendor and product ID, for example 0781:5583.",
         "usb_device_n": "Allowed USB device {n}",
         "add_usb_device": "Add a USB device",
-        "disks_hidden_hint_rows": "One drive letter or mount point per row, for example D: or /mnt/data. People on the device do not see them.",
+        "disks_hidden_hint_rows": "One drive letter or mount point per row, for example D: or /mnt/data. File managers don't show them, but programs can still open them.",
         "hidden_partition_n": "Hidden partition {n}",
         "add_partition": "Add a partition",
         "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
@@ -7373,9 +7373,10 @@
         "support_optical": "Followed on Windows, Linux and macOS when NeoDesk is installed on the device.",
         "support_log": "Reported on Windows, Linux and macOS when NeoDesk is installed on the device. Each drive is listed under Activity.",
         "support_monitors": "Followed when NeoDesk is installed on the device. Windows follows every limit, and so does Linux on X11 desktops; on Wayland only the brightness. macOS follows the resolution and the power schedule but can't switch screens off or set their brightness. Brightness works only on screens that allow it, mostly built-in ones. During the schedule the screens switch off after a minute without use. The primary screen always stays on.",
-        "support_disks": "Disk encryption is checked on Windows (BitLocker), Linux (LUKS) and macOS (FileVault): the device reports whether it is on, but NeoDesk doesn't turn it on. No system follows the other disk rules yet.",
+        "support_disks": "Followed when NeoDesk is installed on the device. Read-only disks: USB drives, SD cards and other removable disks on Windows and Linux; internal disks stay writable. Hidden partitions: drive letters in File Explorer on Windows from the next sign-in, mount points in file managers on Linux; programs can still open them. Disk encryption and disk health are checked on Windows, Linux and macOS, and the device reports them; on Linux disk health needs smartmontools. macOS doesn't follow read-only disks or hidden partitions yet.",
         "support_https": "NeoDesk Desktop follows these rules only from a server it reaches over HTTPS. NeoDesk Companion and NeoDesk Headless follow them over HTTP too.",
-        "device_report": "Last report from this device: {state}."
+        "device_report": "Last report from this device: {state}.",
+        "support_quotas": "Followed for each signed-in user when NeoDesk is installed on the device. CPU and memory: Windows and Linux. Bandwidth: Linux, from 1 Mbit/s; NeoDesk's connection to the server is not limited. Disk space: Windows, and Linux where the file system has user quotas; a user who already uses most of it keeps no limit. Allowed programs: Windows, Linux and macOS end a program that isn't listed within seconds after it starts (on Linux one started from the desktop); the system's own programs and programs that were already running keep running. A limit that would lock people out is refused."
     },
     "sdk_studio": {
         "title": "SDK Studio",

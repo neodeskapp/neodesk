@@ -6908,7 +6908,7 @@
     "save_monitors": "Salvar regras de monitores",
     "disks_note": "Acesso aos discos e partições do dispositivo.",
     "disks_readonly_label": "Discos somente leitura",
-    "disks_readonly_hint": "Os arquivos podem ser abertos, mas não alterados nem salvos.",
+    "disks_readonly_hint": "Unidades USB, cartões SD e outros discos removíveis: os arquivos podem ser abertos, mas não alterados nem salvos. Os discos internos continuam graváveis.",
     "disks_encryption_label": "Exigir criptografia de disco",
     "disks_encryption_hint": "BitLocker no Windows, LUKS no Linux.",
     "disks_smart_label": "Vigiar a saúde dos discos (S.M.A.R.T.)",
@@ -6938,7 +6938,7 @@
     "usb_list_hint_rows": "Um dispositivo por linha, como ID de fabricante e de produto, por exemplo 0781:5583.",
     "usb_device_n": "Dispositivo USB permitido {n}",
     "add_usb_device": "Adicionar um dispositivo USB",
-    "disks_hidden_hint_rows": "Uma letra de unidade ou ponto de montagem por linha, por exemplo D: ou /mnt/data. As pessoas no dispositivo não os veem.",
+    "disks_hidden_hint_rows": "Uma letra de unidade ou um ponto de montagem por linha, por exemplo D: ou /mnt/data. Os gerenciadores de arquivos não os mostram, mas os programas ainda podem abri-los.",
     "hidden_partition_n": "Partição oculta {n}",
     "add_partition": "Adicionar uma partição",
     "quotas_programs_hint_rows": "Um programa por linha, por exemplo chrome.exe.",
@@ -6957,9 +6957,10 @@
     "support_optical": "Cumprido no Windows, Linux e macOS quando o app NeoDesk está instalado.",
     "support_log": "Relatado no Windows, Linux e macOS quando o NeoDesk está instalado no dispositivo. Cada unidade aparece em Atividade.",
     "support_monitors": "Aplicado quando o NeoDesk está instalado no dispositivo. O Windows aplica todos os limites, e o Linux também em desktops X11; no Wayland apenas o brilho. O macOS aplica a resolução e o horário de energia, mas não consegue desligar telas nem ajustar o brilho delas. O brilho só funciona em telas que permitem, na maioria integradas. Durante o horário, as telas desligam após um minuto sem uso. A tela principal sempre fica ligada.",
-    "support_disks": "A criptografia de disco é verificada no Windows (BitLocker), Linux (LUKS) e macOS (FileVault): o dispositivo informa se ela está ativada, mas o NeoDesk não a ativa. Nenhum sistema cumpre ainda as outras regras de discos.",
+    "support_disks": "Aplicada quando o NeoDesk está instalado no dispositivo. Discos somente leitura: unidades USB, cartões SD e outros discos removíveis no Windows e no Linux; os discos internos continuam graváveis. Partições ocultas: letras de unidade no Explorador de Arquivos no Windows a partir do próximo login, pontos de montagem nos gerenciadores de arquivos no Linux; os programas ainda podem abri-las. A criptografia e a saúde dos discos são verificadas no Windows, no Linux e no macOS, e o dispositivo as informa; no Linux a saúde dos discos precisa do smartmontools. O macOS ainda não aplica discos somente leitura nem partições ocultas.",
     "support_https": "O NeoDesk Desktop cumpre essas regras só de um servidor que alcança por HTTPS. O NeoDesk Companion e o NeoDesk Headless as cumprem também por HTTP.",
-    "device_report": "Último relatório deste dispositivo: {state}."
+    "device_report": "Último relatório deste dispositivo: {state}.",
+    "support_quotas": "Aplicada a cada usuário conectado quando o NeoDesk está instalado no dispositivo. CPU e memória: Windows e Linux. Largura de banda: Linux, a partir de 1 Mbit/s; a conexão do NeoDesk com o servidor não é limitada. Espaço em disco: Windows, e Linux quando o sistema de arquivos tem cotas de usuário; um usuário que já ocupa a maior parte fica sem limite. Programas permitidos: Windows, Linux e macOS encerram um programa que não está na lista segundos depois de iniciar (no Linux, um iniciado pela área de trabalho); os programas do sistema e os que já estavam abertos continuam. Um limite que deixaria pessoas sem acesso é recusado."
   },
   "sdk_studio": {
     "title": "SDK Studio",
