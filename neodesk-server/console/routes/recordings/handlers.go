@@ -139,7 +139,7 @@ func (h *handlers) start(w http.ResponseWriter, r *http.Request) {
 		DeviceID:   t.id,
 		DeviceName: t.name,
 		OrgID:      t.org,
-		SessionID:  h.sessionOf(ctx, t.id),
+		SessionID:  h.browserSessionOf(ctx, t.id),
 		Kind:       body.Kind,
 		Source:     "browser",
 		Format:     format,
@@ -208,6 +208,13 @@ func (h *handlers) piece(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		h.refuse(w, r, recordings.ErrPieceSize)
 		return
+	}
+	// The viewer may start its recording before the signal server wrote
+	// the session's row: a later piece links it
+	if rec.SessionID == nil {
+		if session := h.browserSessionOf(r.Context(), rec.DeviceID); session != nil {
+			_ = h.rec.LinkSession(r.Context(), rec, *session)
+		}
 	}
 	mediaMS, _ := strconv.ParseInt(r.Header.Get("X-Recording-Ms"), 10, 64)
 	cur, err := h.rec.AddPiece(r.Context(), rec, pos, data, mediaMS)

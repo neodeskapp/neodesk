@@ -535,6 +535,15 @@ func (s *Service) setHead(ctx context.Context, cur *Recording, data []byte, repl
 	return err
 }
 
+// LinkSession links a recording that has no connection session yet to
+// session; a recording that has one keeps it.
+func (s *Service) LinkSession(ctx context.Context, r *Recording, session int64) error {
+	if _, err := s.db.Exec(ctx, `UPDATE recording_recordings SET session_id = ? WHERE id = ? AND session_id IS NULL`, session, r.ID); err != nil {
+		return fmt.Errorf("recordings: link session: %w", err)
+	}
+	return nil
+}
+
 // Finish ends a recording. durationMS is its length when the sender knows
 // it (0 otherwise). A browser recording in WebM gets its length written
 // into its header, so a player can seek in it.
