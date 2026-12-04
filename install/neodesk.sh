@@ -4575,6 +4575,8 @@ find_binary_release() {
         binary_release_try "${RELEASE_BASE_URL%/}" "${RELEASE_BASE_URL%/}" "$sum" || rc=$?
         [ "$rc" = 0 ] && return 0
     fi
+    # The release an installer that handed this update over found
+    [[ "${NEODESK_BINARY_RELEASE_HINT:-}" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?|dev)$ ]] && tags+=("$NEODESK_BINARY_RELEASE_HINT")
     [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] && tags+=("v$VERSION")
     if [ -x "$(server_binary_path)" ]; then
         installed_version=$(timeout 10 "$(server_binary_path)" -version 2>/dev/null | awk 'NR == 1 { print $2 }' || true)
@@ -6229,6 +6231,145 @@ maybe_reexec_if_installer_on_disk_is_newer() {
     exec env NEODESK_REEXECED=1 bash "$self" "${NEODESK_ORIG_ARGV[@]}"
 }
 
+# version_newer A B: version A is newer than B (x.y.z first, then a
+# release is newer than its pre-releases, which compare part by part).
+version_newer() {
+    local a="${1#v}" b="${2#v}" am bm ap="" bp=""
+    [ "$a" != "$b" ] || return 1
+    am="${a%%-*}"
+    bm="${b%%-*}"
+    [ "$a" = "$am" ] || ap="${a#*-}"
+    [ "$b" = "$bm" ] || bp="${b#*-}"
+    if [ "$am" != "$bm" ]; then
+        [ "$(printf '%s\n%s\n' "$am" "$bm" | sort -V | tail -n 1)" = "$am" ]
+        return
+    fi
+    [ -n "$ap" ] || return 0
+    [ -n "$bp" ] || return 1
+    [ "$(printf '%s\n%s\n' "$ap" "$bp" | sort -V | tail -n 1)" = "$ap" ]
+}
+
+# running_as_installed_manager: this run is the installed neodesk-setup
+# (or the manager's old place), not a download or a checkout.
+running_as_installed_manager() {
+    local real
+    [ -n "$NEODESK_SELF" ] && [ -f "$NEODESK_SELF" ] || return 1
+    real=$(readlink -f "$NEODESK_SELF" 2>/dev/null) || return 1
+    [ "$real" = "$(readlink -f "$MANAGER_COMMAND" 2>/dev/null)" ] || [ "$real" = "$(readlink -f "$OLD_MANAGER_COMMAND" 2>/dev/null)" ]
+}
+
+# hand_over_update: an update run by the installed neodesk-setup goes on in
+# neodesk.sh of the release it installs, so that release's checks apply
+# and not those of the release installed before: the release of the
+# --binary file (find_binary_release, before the file runs), else the
+# newest of the update channel, when its neodesk.sh is newer than this
+# one (an older installer has fewer checks, never more). The release's
+# neodesk.sh must be the one
+# its SHA256SUMS lists and the list's signature must verify
+# (verify_release_list, by the installed neodesk-server when it can);
+# then it runs with this run's options, and this run ends with its exit
+# status. Nothing is stopped, backed up or
+# installed before. Returns when this installer goes on itself: it is the
+# release's already or newer, the release has no neodesk.sh, the file is in no
+# release, or the release cannot be reached. Exits 1 when the release
+# refuses the file or its neodesk.sh.
+hand_over_update() {
+    [ "${NEODESK_HANDED_OVER:-}" != 1 ] && [ "$FROM_SOURCE" != true ] && [ "$SKIP_VERIFY" != true ] \
+        && running_as_installed_manager || return 0
+    local base label tag dir code expected found=0
+    if [ -n "$SERVER_BINARY_FILE" ]; then
+        find_binary_release "$SERVER_BINARY_FILE" || found=$?
+        rm -rf -- "${BINARY_RELEASE_DIR:?}"
+        case "$found" in
+            0) base="$BINARY_RELEASE_BASE"; label="$BINARY_RELEASE_TAG" ;;
+            2) exit 1 ;;
+            *) return 0 ;;
+        esac
+    else
+        [ -n "${UPDATE_GITHUB_OWNER_GIVEN:-}" ] || UPDATE_GITHUB_OWNER=$(env_file_value "${CONSOLE_PATH:-}/.env" UPDATE_GITHUB_OWNER | grep . || printf '%s\n' "$UPDATE_GITHUB_OWNER")
+        [ -n "${UPDATE_GITHUB_REPO_GIVEN:-}" ] || UPDATE_GITHUB_REPO=$(env_file_value "${CONSOLE_PATH:-}/.env" UPDATE_GITHUB_REPO | grep . || printf '%s\n' "$UPDATE_GITHUB_REPO")
+        read_update_github_branch_from_env
+        if [ -n "${RELEASE_BASE_URL:-}" ]; then
+            base="${RELEASE_BASE_URL%/}"; label="$base"
+        elif [ "$UPDATE_GITHUB_BRANCH" = dev ]; then
+            base="https://github.com/${UPDATE_GITHUB_OWNER}/${UPDATE_GITHUB_REPO}/releases/download/dev"; label=dev
+        else
+            # No stable release yet: the installer goes on itself, and
+            # finds the newest pre-release (download_release_binary)
+            tag=$(latest_release_tag)
+            [ -n "$tag" ] || return 0
+            base="https://github.com/${UPDATE_GITHUB_OWNER}/${UPDATE_GITHUB_REPO}/releases/download/$tag"; label="$tag"
+        fi
+    fi
+    # A release older than this installer: it goes on itself
+    if [[ "$label" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] && ! version_newer "$label" "$VERSION"; then
+        return 0
+    fi
+    dir=$(mktemp -d /tmp/neodesk-setup.XXXXXX) || return 0
+    code=$(fetch_release_file "$base" SHA256SUMS "$dir/SHA256SUMS")
+    expected=""
+    [ "$code" = 200 ] && expected=$(awk '$2 == "neodesk.sh" || $2 == "*neodesk.sh" { print tolower($1); exit }' "$dir/SHA256SUMS")
+    if [ -z "$expected" ] || [ "$expected" = "$(sha256sum "$NEODESK_SELF" | awk '{ print $1 }')" ]; then
+        # The release's own installer runs already, or the release has
+        # none (3.6.0-rc.4 and older) or could not be read
+        [ "$code" = 200 ] || [ "$code" = 404 ] || print_warning "Could not read $base/SHA256SUMS (HTTP $code): this installer goes on with the update itself"
+        rm -rf -- "${dir:?}"
+        return 0
+    fi
+    code=$(fetch_release_file "$base" neodesk.sh "$dir/neodesk.sh")
+    [ "$(fetch_release_file "$base" SHA256SUMS.sig "$dir/SHA256SUMS.sig")" = 200 ] || rm -f -- "$dir/SHA256SUMS.sig"
+    if [ "$code" != 200 ] || [ "$(sha256sum "$dir/neodesk.sh" | awk '{ print $1 }')" != "$expected" ] \
+        || ! grep -q '^NEODESK_SH_REVISION=' "$dir/neodesk.sh"; then
+        rm -rf -- "${dir:?}"
+        print_error "neodesk.sh of the release $label is not the file its SHA256SUMS lists, so nothing was changed"
+        print_info "Try again later, or run the release's neodesk.sh yourself after checking it against SHA256SUMS"
+        exit 1
+    fi
+    local rc=0 theirs
+    theirs=$(sed -n 's/^VERSION="\([^"]*\)".*/\1/p' "$dir/neodesk.sh" | head -n 1)
+    if ! version_newer "$theirs" "$VERSION"; then
+        rm -rf -- "${dir:?}"
+        return 0
+    fi
+    verify_release_list "$dir" neodesk.sh || rc=$?
+    case "$rc" in
+        0) ;;
+        2)
+            rm -rf -- "${dir:?}"
+            print_warning "The signature of the release $label cannot be checked here (no OpenSSL 3): this installer goes on with the update itself"
+            return 0
+            ;;
+        *)
+            rm -rf -- "${dir:?}"
+            print_error "The signature of the release $label does not verify, so nothing was changed"
+            print_info "A release signed with another key (a fork's) updates with --skip-verify"
+            exit 1
+            ;;
+    esac
+    # The file was checked against its release: an installer older than
+    # --release does not need it (and would not take it)
+    local -a args=() given=("${NEODESK_ORIG_ARGV[@]}")
+    local i=0
+    while [ "$i" -lt "${#given[@]}" ]; do
+        if [ "${given[$i]}" = --release ] && ! grep -q -- '--release)' "$dir/neodesk.sh"; then
+            i=$((i + 2))
+            continue
+        fi
+        args+=("${given[$i]}")
+        i=$((i + 1))
+    done
+    case " ${args[*]} " in
+        *" --update "*|*" --auto "*|*" -a "*) ;;
+        *) args+=(--update) ;;
+    esac
+    print_info "Handing the update over to neodesk.sh of the release $label (checked against the release's signed SHA256SUMS)"
+    rc=0
+    env NEODESK_HANDED_OVER=1 NEODESK_BINARY_RELEASE_HINT="${BINARY_RELEASE_TAG:-}" \
+        bash "$dir/neodesk.sh" "${args[@]}" || rc=$?
+    rm -rf -- "${dir:?}"
+    exit "$rc"
+}
+
 do_update() {
     print_header
     echo -e "${WHITE}${BOLD}══════════ UPDATE ══════════${NC}"
@@ -6289,6 +6430,9 @@ do_update() {
             2) switch_update_channel; return 0 ;;
         esac
     fi
+
+    # The installer of the release this update installs takes over
+    hand_over_update
 
     local rc=0
     update_go_install || rc=$?

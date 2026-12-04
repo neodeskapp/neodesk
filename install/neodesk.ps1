@@ -229,6 +229,9 @@ if ($Help) {
     Get-Help $MyInvocation.MyCommand.Path -Detailed
     exit 0
 }
+# The options of this run, for the installer an update is handed over to
+# (Invoke-UpdateHandOver)
+$script:BOUND_PARAMETERS = @{} + $PSBoundParameters
 
 #===============================================================================
 # Configuration
@@ -1724,6 +1727,8 @@ function Find-BinaryRelease {
         if ((Test-BinaryReleaseLists -Base $base -Tag $base -Sum $sum -Dir $Dir) -eq "listed") { return "found" }
     }
     $tags = @()
+    # The release an installer that handed this update over found
+    if ("$env:NEODESK_BINARY_RELEASE_HINT" -match '^(v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?|dev)$') { $tags += $env:NEODESK_BINARY_RELEASE_HINT }
     if ($script:VERSION -match '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { $tags += "v$($script:VERSION)" }
     $installed = Get-ServerBinaryPath
     if ($installed -and (Test-Path $installed)) {
@@ -2695,6 +2700,10 @@ function Do-Update {
         }
     }
 
+    # The installer of the release this update installs takes over
+    $handed = Invoke-UpdateHandOver
+    if ($null -ne $handed) { exit $handed }
+
     $ok = Update-GoInstall
     if (-not $ok) { Print-Error "Update failed" }
     Press-Enter
@@ -2953,6 +2962,156 @@ function Get-ReleaseInstaller {
         Copy-Item -Path $file -Destination $Dest -Force -ErrorAction Stop
         return "ok"
     } finally {
+        Remove-Item -Path $dir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# Whether version $A is newer than $B (x.y.z first, then a release is
+# newer than its pre-releases, which compare part by part).
+function Test-VersionNewer {
+    param([string]$A, [string]$B)
+    $A = $A.TrimStart('v')
+    $B = $B.TrimStart('v')
+    if (-not $A -or $A -eq $B) { return $false }
+    $am, $ap = $A -split '-', 2
+    $bm, $bp = $B -split '-', 2
+    if ($am -ne $bm) {
+        try { return ([version]$am -gt [version]$bm) } catch { return $false }
+    }
+    if (-not $ap) { return $true }
+    if (-not $bp) { return $false }
+    $x = @($ap -split '\.')
+    $y = @($bp -split '\.')
+    for ($i = 0; $i -lt [Math]::Max($x.Count, $y.Count); $i++) {
+        if ($i -ge $x.Count) { return $false }
+        if ($i -ge $y.Count) { return $true }
+        if ($x[$i] -match '^\d+$' -and $y[$i] -match '^\d+$') {
+            if ([long]$x[$i] -ne [long]$y[$i]) { return ([long]$x[$i] -gt [long]$y[$i]) }
+        } elseif ($x[$i] -ne $y[$i]) {
+            return ([string]::CompareOrdinal($x[$i], $y[$i]) -gt 0)
+        }
+    }
+    return $false
+}
+
+# An update run from the installed copy (C:\NeoDesk\neodesk.ps1) goes on
+# in neodesk.ps1 of the release it installs, so that release's checks
+# apply and not those of the release installed before: the release of the
+# -Binary file (Find-BinaryRelease, before the file runs), else the newest
+# of the update channel, when its neodesk.ps1 is newer than this one (an
+# older installer has fewer checks, never more). The release's
+# neodesk.ps1 must be the one its
+# SHA256SUMS lists, and the installed neodesk-server must verify the
+# list's signature (verify-release --sums); then it runs in this process
+# with this run's options. Nothing is stopped, backed up or installed
+# before. Returns $null when this installer goes on itself (it is the
+# release's already or newer, the release has no neodesk.ps1, the file is in no
+# release, the release cannot be reached, or the installed binary cannot
+# check signatures), else the exit code of the release's installer, or 1
+# when the release refuses the file or its neodesk.ps1.
+function Invoke-UpdateHandOver {
+    if ($env:NEODESK_HANDED_OVER -eq "1" -or $script:FROM_SOURCE -or $script:SKIP_VERIFY -or -not $script:SELF_PATH) { return $null }
+    $installedCopy = Join-Path $script:RUSTDESK_PATH "neodesk.ps1"
+    if (-not (Test-Path $installedCopy) -or -not (Test-Path $script:SELF_PATH)) { return $null }
+    if ((Resolve-Path $script:SELF_PATH).Path -ne (Resolve-Path $installedCopy).Path) { return $null }
+    $dir = Join-Path ([IO.Path]::GetTempPath()) ("neodesk-setup-" + [Guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    $savedHanded, $savedHint = $env:NEODESK_HANDED_OVER, $env:NEODESK_BINARY_RELEASE_HINT
+    try {
+        $hint = ""
+        if ($script:BINARY_FILE) {
+            $lookup = Join-Path $dir "lookup"
+            New-Item -ItemType Directory -Path $lookup -Force | Out-Null
+            switch (Find-BinaryRelease -Path $script:BINARY_FILE -Dir $lookup) {
+                "found" { $base = $script:BINARY_RELEASE_BASE; $label = $script:BINARY_RELEASE_TAG; $hint = $label }
+                "refused" { return 1 }
+                default { return $null }
+            }
+        } else {
+            if (-not $script:UPDATE_GITHUB_OWNER_GIVEN -and (Get-ConsoleEnvValue -Key "UPDATE_GITHUB_OWNER")) { $script:UPDATE_GITHUB_OWNER = Get-ConsoleEnvValue -Key "UPDATE_GITHUB_OWNER" }
+            if (-not $script:UPDATE_GITHUB_REPO_GIVEN -and (Get-ConsoleEnvValue -Key "UPDATE_GITHUB_REPO")) { $script:UPDATE_GITHUB_REPO = Get-ConsoleEnvValue -Key "UPDATE_GITHUB_REPO" }
+            Read-UpdateGitHubBranchFromEnv
+            $releases = "https://github.com/$($script:UPDATE_GITHUB_OWNER)/$($script:UPDATE_GITHUB_REPO)/releases/download"
+            if ($env:RELEASE_BASE_URL) {
+                $base = $env:RELEASE_BASE_URL.TrimEnd('/'); $label = $base
+            } elseif ($script:UPDATE_GITHUB_BRANCH -eq "dev") {
+                $base = "$releases/dev"; $label = "dev"
+            } else {
+                # No stable release yet: the installer goes on itself and
+                # finds the newest pre-release (Get-ReleaseBinary)
+                $tag = Get-LatestReleaseTag
+                if (-not $tag) { return $null }
+                $base = "$releases/$tag"; $label = $tag
+            }
+        }
+        # A release older than this installer: it goes on itself
+        if ($label -match '^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$' -and -not (Test-VersionNewer -A $label -B $script:VERSION)) { return $null }
+        $sums = Join-Path $dir "SHA256SUMS"
+        $file = Join-Path $dir "neodesk.ps1"
+        $sig = Join-Path $dir "SHA256SUMS.sig"
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        try {
+            Invoke-WebRequest -Uri "$base/SHA256SUMS" -OutFile $sums -UseBasicParsing -TimeoutSec 60 -ErrorAction Stop
+        } catch {
+            $status = 0
+            if ($_.Exception.Response) { try { $status = [int]$_.Exception.Response.StatusCode } catch { $status = 0 } }
+            if (-not $status -and "$($_.Exception.Message)" -match '\b404\b') { $status = 404 }
+            if ($status -ne 404) { Print-Warning "Could not read $base/SHA256SUMS ($($_.Exception.Message)): this installer goes on with the update itself" }
+            return $null
+        }
+        $expected = $null
+        foreach ($line in Get-Content $sums) {
+            $parts = $line.Trim() -split '\s+', 2
+            if ($parts.Count -eq 2 -and ($parts[1] -eq "neodesk.ps1" -or $parts[1] -eq "*neodesk.ps1")) { $expected = $parts[0].ToLower(); break }
+        }
+        # The release's own installer runs already, or the release has none
+        if (-not $expected -or $expected -eq (Get-FileHash -Path $script:SELF_PATH -Algorithm SHA256).Hash.ToLower()) { return $null }
+        $fetched = $true
+        try { Invoke-WebRequest -Uri "$base/neodesk.ps1" -OutFile $file -UseBasicParsing -TimeoutSec 60 -ErrorAction Stop } catch { $fetched = $false }
+        try { Invoke-WebRequest -Uri "$base/SHA256SUMS.sig" -OutFile $sig -UseBasicParsing -TimeoutSec 60 -ErrorAction Stop } catch { Remove-Item -Path $sig -Force -ErrorAction SilentlyContinue }
+        if (-not $fetched -or (Get-FileHash -Path $file -Algorithm SHA256).Hash.ToLower() -ne $expected -or
+            -not (Select-String -Path $file -Pattern 'function Install-ManagerScript' -SimpleMatch -Quiet)) {
+            Print-Error "neodesk.ps1 of the release $label is not the file its SHA256SUMS lists, so nothing was changed"
+            Print-Info "Try again later, or run the release's neodesk.ps1 yourself after checking it against SHA256SUMS"
+            return 1
+        }
+        $theirs = ""
+        if ((Get-Content -Path $file -Raw) -match '(?m)^\$script:VERSION = "([^"]+)"') { $theirs = $Matches[1] }
+        if (-not (Test-VersionNewer -A $theirs -B $script:VERSION)) { return $null }
+        $exe = Get-ServerBinaryPath
+        if (-not (Test-BinaryChecksFileLists -Path $exe)) {
+            Print-Warning "The installed neodesk-server cannot check the signature of the release $label`: this installer goes on with the update itself"
+            return $null
+        }
+        $output = @()
+        if (Test-Path $sig) { $output = @(& $exe verify-release --sums $sums --signature $sig --name neodesk.ps1 $file 2>&1 | ForEach-Object { "$_" }) }
+        if (-not (Test-Path $sig) -or $LASTEXITCODE -ne 0) {
+            Print-Error "The signature of the release $label does not verify, so nothing was changed$(if ($output) { ": $((($output -join ' ') -replace '^neodesk-server verify-release: ', ''))" })"
+            Print-Info "A release signed with another key (a fork's) updates with -SkipVerify"
+            return 1
+        }
+        try { Unblock-File -Path $file -ErrorAction Stop } catch { }
+        # This run's options, those the release's installer takes; the file
+        # was checked against its release, so an installer older than
+        # -Release goes without it
+        $known = @()
+        $tokens = $null
+        $errors = $null
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile($file, [ref]$tokens, [ref]$errors)
+        if ($ast.ParamBlock) { $known = @($ast.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath }) }
+        $params = @{}
+        foreach ($key in @($script:BOUND_PARAMETERS.Keys)) {
+            if ($known -contains $key) { $params[$key] = $script:BOUND_PARAMETERS[$key] }
+        }
+        if (-not $params.ContainsKey('Update') -and -not $params.ContainsKey('Auto')) { $params['Update'] = [switch]$true }
+        Print-Info "Handing the update over to neodesk.ps1 of the release $label (checked against the release's signed SHA256SUMS)"
+        $env:NEODESK_HANDED_OVER = "1"
+        $env:NEODESK_BINARY_RELEASE_HINT = $hint
+        $global:LASTEXITCODE = 0
+        & $file @params | Out-Host
+        return [int]$LASTEXITCODE
+    } finally {
+        $env:NEODESK_HANDED_OVER, $env:NEODESK_BINARY_RELEASE_HINT = $savedHanded, $savedHint
         Remove-Item -Path $dir -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
