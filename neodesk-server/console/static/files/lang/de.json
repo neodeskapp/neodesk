@@ -4004,7 +4004,8 @@
     "approve_key": "Neuen Schlüssel genehmigen",
     "approve_key_title": "Neuen Schlüssel genehmigen?",
     "approve_key_effect": "{device} kann dann mit seiner Einladung wieder beitreten. Seine alten Geräte-Tokens und Sitzungen enden. Genehmige nur einen Schlüssel, den du erwartest, etwa nach einer Neuinstallation.",
-    "approve_key_done": "Neuer Schlüssel genehmigt. Der Computer kann jetzt mit seiner Einladung wieder beitreten."
+    "approve_key_done": "Neuer Schlüssel genehmigt. Der Computer kann jetzt mit seiner Einladung wieder beitreten.",
+    "network_app_too_old": "Diese App ist zu alt, um diesem Server den Netzwerkverkehr zu melden. Aktualisiere NeoDesk auf dem Computer."
   },
   "inventory": {
     "os": "Betriebssystem",

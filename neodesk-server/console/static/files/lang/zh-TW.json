@@ -4025,7 +4025,8 @@
     "approve_key": "核准新金鑰",
     "approve_key_title": "要核准新金鑰嗎？",
     "approve_key_effect": "之後 {device} 可以用其邀請重新加入。其舊的裝置權杖和工作階段會結束。只核准您預期的金鑰，例如重新安裝之後。",
-    "approve_key_done": "已核准新金鑰。電腦現在可以用其邀請重新加入。"
+    "approve_key_done": "已核准新金鑰。電腦現在可以用其邀請重新加入。",
+    "network_app_too_old": "此應用程式版本過舊，無法向此伺服器回報網路流量。請更新電腦上的 NeoDesk。"
   },
   "inventory": {
     "os": "作業系統",

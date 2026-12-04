@@ -4033,7 +4033,8 @@
     "approve_key": "Aprobați cheia nouă",
     "approve_key_title": "Aprobați cheia nouă?",
     "approve_key_effect": "{device} se va putea apoi reconecta cu invitația sa. Tokenurile de dispozitiv și sesiunile vechi se încheie. Aprobați doar o cheie pe care o așteptați, de exemplu după o reinstalare.",
-    "approve_key_done": "Cheia nouă a fost aprobată. Computerul se poate reconecta acum cu invitația sa."
+    "approve_key_done": "Cheia nouă a fost aprobată. Computerul se poate reconecta acum cu invitația sa.",
+    "network_app_too_old": "Această aplicație este prea veche pentru a raporta traficul de rețea acestui server. Actualizați NeoDesk pe computer."
   },
   "inventory": {
     "os": "Sistem de operare",

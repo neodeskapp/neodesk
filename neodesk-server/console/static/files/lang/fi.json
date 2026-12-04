@@ -4010,7 +4010,8 @@
     "approve_key": "Hyväksy uusi avain",
     "approve_key_title": "Hyväksytäänkö uusi avain?",
     "approve_key_effect": "{device} voi sen jälkeen liittyä uudelleen kutsullaan. Sen vanhat laitetunnukset ja istunnot päättyvät. Hyväksy vain avain, jota odotat, esimerkiksi uudelleenasennuksen jälkeen.",
-    "approve_key_done": "Uusi avain hyväksytty. Tietokone voi nyt liittyä uudelleen kutsullaan."
+    "approve_key_done": "Uusi avain hyväksytty. Tietokone voi nyt liittyä uudelleen kutsullaan.",
+    "network_app_too_old": "Tämä sovellus on liian vanha ilmoittamaan verkkoliikennettä tälle palvelimelle. Päivitä tietokoneen NeoDesk."
   },
   "inventory": {
     "os": "Käyttöjärjestelmä",

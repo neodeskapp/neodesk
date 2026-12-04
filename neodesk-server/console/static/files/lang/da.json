@@ -4010,7 +4010,8 @@
     "approve_key": "Godkend ny nøgle",
     "approve_key_title": "Godkend ny nøgle?",
     "approve_key_effect": "{device} kan derefter blive tilknyttet igen med sin invitation. Dens gamle enhedstokens og sessioner ophører. Godkend kun en nøgle, du forventer, fx efter en geninstallation.",
-    "approve_key_done": "Ny nøgle godkendt. Computeren kan nu blive tilknyttet igen med sin invitation."
+    "approve_key_done": "Ny nøgle godkendt. Computeren kan nu blive tilknyttet igen med sin invitation.",
+    "network_app_too_old": "Denne app er for gammel til at rapportere netværkstrafik til denne server. Opdater NeoDesk på computeren."
   },
   "inventory": {
     "os": "Operativsystem",

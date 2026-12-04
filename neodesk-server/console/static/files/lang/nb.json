@@ -4010,7 +4010,8 @@
     "approve_key": "Godkjenn ny nøkkel",
     "approve_key_title": "Godkjenne ny nøkkel?",
     "approve_key_effect": "{device} kan da bli med igjen med invitasjonen sin. De gamle enhetstokenene og øktene avsluttes. Godkjenn bare en nøkkel du venter, for eksempel etter en ny installasjon.",
-    "approve_key_done": "Ny nøkkel godkjent. Datamaskinen kan nå bli med igjen med invitasjonen sin."
+    "approve_key_done": "Ny nøkkel godkjent. Datamaskinen kan nå bli med igjen med invitasjonen sin.",
+    "network_app_too_old": "Denne appen er for gammel til å rapportere nettverkstrafikk til denne serveren. Oppdater NeoDesk på datamaskinen."
   },
   "inventory": {
     "os": "Operativsystem",

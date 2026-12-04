@@ -4027,7 +4027,8 @@
     "approve_key": "Schválit nový klíč",
     "approve_key_title": "Schválit nový klíč?",
     "approve_key_effect": "{device} se pak může znovu připojit se svou pozvánkou. Jeho staré tokeny zařízení a relace skončí. Schvalte jen klíč, který očekáváte, například po přeinstalaci.",
-    "approve_key_done": "Nový klíč je schválen. Počítač se teď může znovu připojit se svou pozvánkou."
+    "approve_key_done": "Nový klíč je schválen. Počítač se teď může znovu připojit se svou pozvánkou.",
+    "network_app_too_old": "Tato aplikace je příliš stará na to, aby tomuto serveru hlásila síťový provoz. Aktualizujte NeoDesk na počítači."
   },
   "inventory": {
     "os": "Operační systém",

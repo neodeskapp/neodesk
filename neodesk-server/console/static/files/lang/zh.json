@@ -4004,7 +4004,8 @@
     "approve_key": "批准新密钥",
     "approve_key_title": "要批准新密钥吗？",
     "approve_key_effect": "之后 {device} 可以使用其邀请重新加入。其旧的设备令牌和会话将结束。只批准您预期的密钥，例如重新安装之后。",
-    "approve_key_done": "已批准新密钥。计算机现在可以使用其邀请重新加入。"
+    "approve_key_done": "已批准新密钥。计算机现在可以使用其邀请重新加入。",
+    "network_app_too_old": "此应用版本过旧，无法向此服务器报告网络流量。请更新计算机上的 NeoDesk。"
   },
   "inventory": {
     "os": "操作系统",

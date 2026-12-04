@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
 	currentLoad,
 	liveLoad,
+	networkFromOldApp,
 	usageChart,
 	usageSamples,
 	usageSource,
@@ -163,5 +164,39 @@ describe('current load on the Overview', () => {
 		expect(currentLoad(offline)?.disk).toBe(89);
 		expect(liveLoad(offline)).toBeNull();
 		expect(usageSource(offline)).toBe('reports');
+	});
+});
+
+describe('network rates from an app older than the 4.0 server (#808)', () => {
+	test('the old names without received_bps: the app is too old to report network traffic', () => {
+		const d = neodesk(
+			metricsSnapshot({
+				cpu_percent: 12.5,
+				cpu_window_seconds: 75,
+				network: { received_per_second: 16384, transmitted_per_second: 4096 }
+			})
+		);
+		expect(networkFromOldApp(d)).toBe(true);
+		expect(currentLoad(d)?.netRx).toBeNull();
+	});
+
+	test('an app that sends received_bps is not too old, also when it sends the old names too', () => {
+		expect(
+			networkFromOldApp(
+				neodesk(
+					metricsSnapshot({ network: { received_bps: 16384, transmitted_bps: 4096, window_seconds: 75 } })
+				)
+			)
+		).toBe(false);
+		expect(
+			networkFromOldApp(
+				neodesk(metricsSnapshot({ network: { received_bps: 16384, received_per_second: 16384 } }))
+			)
+		).toBe(false);
+	});
+
+	test('no snapshot or no network in it says nothing', () => {
+		expect(networkFromOldApp(neodesk())).toBe(false);
+		expect(networkFromOldApp(neodesk(metricsSnapshot({ cpu_percent: 3 })))).toBe(false);
 	});
 });

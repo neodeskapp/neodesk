@@ -4004,7 +4004,8 @@
     "approve_key": "Approva nuova chiave",
     "approve_key_title": "Approvare la nuova chiave?",
     "approve_key_effect": "{device} potrà poi ricollegarsi con il suo invito. I vecchi token del dispositivo e le sessioni terminano. Approva solo una chiave che ti aspetti, ad esempio dopo una reinstallazione.",
-    "approve_key_done": "Nuova chiave approvata. Ora il computer può ricollegarsi con il suo invito."
+    "approve_key_done": "Nuova chiave approvata. Ora il computer può ricollegarsi con il suo invito.",
+    "network_app_too_old": "Questa app è troppo vecchia per segnalare il traffico di rete a questo server. Aggiorna NeoDesk sul computer."
   },
   "inventory": {
     "os": "Sistema operativo",

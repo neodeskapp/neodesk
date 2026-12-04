@@ -4010,7 +4010,8 @@
     "approve_key": "Új kulcs jóváhagyása",
     "approve_key_title": "Jóváhagyja az új kulcsot?",
     "approve_key_effect": "A(z) {device} ezután a meghívójával újra csatlakozhat. A régi eszköztokenjei és munkamenetei megszűnnek. Csak olyan kulcsot hagyjon jóvá, amelyre számít, például újratelepítés után.",
-    "approve_key_done": "Az új kulcs jóváhagyva. A számítógép most újra csatlakozhat a meghívójával."
+    "approve_key_done": "Az új kulcs jóváhagyva. A számítógép most újra csatlakozhat a meghívójával.",
+    "network_app_too_old": "Ez az alkalmazás túl régi ahhoz, hogy jelentse a hálózati forgalmat ennek a szervernek. Frissítse a számítógépen a NeoDesket."
   },
   "inventory": {
     "os": "Operációs rendszer",

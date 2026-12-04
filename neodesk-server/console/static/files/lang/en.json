@@ -4071,7 +4071,8 @@
         "approve_key": "Approve new key",
         "approve_key_title": "Approve new key?",
         "approve_key_effect": "{device} can then rejoin with its invite. Its old device tokens and sessions end. Approve only a key you expect, such as after a reinstall.",
-        "approve_key_done": "New key approved. The computer can rejoin with its invite now."
+        "approve_key_done": "New key approved. The computer can rejoin with its invite now.",
+        "network_app_too_old": "This app is too old to report network traffic to this server. Update NeoDesk on the computer."
     },
     "inventory": {
         "os": "Operating system",

@@ -40,6 +40,7 @@
 		currentLoad,
 		effectiveMode,
 		localDay,
+		networkFromOldApp,
 		panelStatus,
 		shiftDay,
 		USAGE_SOURCE_TEXT,
@@ -128,6 +129,8 @@
 	const source = $derived(usageSource(device));
 	/** The client sends CPU values that measure nothing (up to 1.5.0-rc.7) */
 	const cpuUnmeasured = $derived(currentLoad(device)?.cpuUnmeasured ?? false);
+	/** The app sends its network rates under names this server no longer reads */
+	const networkTooOld = $derived(networkFromOldApp(device));
 	const perSecond = (v: number) => formatBitRate(v);
 	const rateText = (v: number | null | undefined) => (v === null || v === undefined ? '–' : perSecond(v));
 	const networkSummary = $derived.by(() => {
@@ -319,6 +322,9 @@
 	{/if}
 	{#if cpuUnmeasured}
 		<p class="dp-muted">{t('device_detail.cpu_unmeasured')}</p>
+	{/if}
+	{#if networkTooOld}
+		<p class="dp-muted" data-network-too-old>{t('device_detail.network_app_too_old')}</p>
 	{/if}
 </PanelSection>
 

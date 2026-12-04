@@ -4025,7 +4025,8 @@
     "approve_key": "Approuver la nouvelle clé",
     "approve_key_title": "Approuver la nouvelle clé ?",
     "approve_key_effect": "{device} pourra alors se réinscrire avec son invitation. Ses anciens jetons d'appareil et ses sessions prennent fin. N'approuvez qu'une clé que vous attendez, par exemple après une réinstallation.",
-    "approve_key_done": "Nouvelle clé approuvée. L'ordinateur peut maintenant se réinscrire avec son invitation."
+    "approve_key_done": "Nouvelle clé approuvée. L'ordinateur peut maintenant se réinscrire avec son invitation.",
+    "network_app_too_old": "Cette application est trop ancienne pour signaler le trafic réseau à ce serveur. Mettez à jour NeoDesk sur l'ordinateur."
   },
   "inventory": {
     "os": "Système d'exploitation",
