@@ -46,6 +46,9 @@ MCowBQYDK2VwAyEAiwissiXvSjeFFsG8SdKEZq11uAtRLWCrD7Ky1vfY2n4=
 -----END PUBLIC KEY-----'
 NEODESK_RAW_BASE="${NEODESK_RAW_BASE:-${NEODESK_BRANCH:+https://raw.githubusercontent.com/${NEODESK_REPO}/${NEODESK_BRANCH}/install}}"
 RELAY_SERVERS_SET="${RELAY_SERVERS:-}"
+# Set when the run names a mode (RELAY_MODE or --relay-mode): then an
+# install or update over a kept .env finds the address again that way
+RELAY_MODE_SET="${RELAY_MODE:+true}"
 RELAY_MODE="${RELAY_MODE:-auto}"
 CONSOLE_PORT_SET="${NEODESK_CONSOLE_PORT:-}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-}"
@@ -329,8 +332,8 @@ parse_args() {
             --tag=*) NEODESK_IMAGE_TAG_SET="${1#*=}" ;;
             --relay) [ $# -ge 2 ] || die "--relay needs an address"; RELAY_SERVERS_SET="$2"; shift ;;
             --relay=*) RELAY_SERVERS_SET="${1#*=}" ;;
-            --relay-mode) [ $# -ge 2 ] || die "--relay-mode needs auto, public or local"; RELAY_MODE="$2"; shift ;;
-            --relay-mode=*) RELAY_MODE="${1#*=}" ;;
+            --relay-mode) [ $# -ge 2 ] || die "--relay-mode needs auto, public or local"; RELAY_MODE="$2"; RELAY_MODE_SET=true; shift ;;
+            --relay-mode=*) RELAY_MODE="${1#*=}"; RELAY_MODE_SET=true ;;
             --console-port) [ $# -ge 2 ] || die "--console-port needs a port"; CONSOLE_PORT_SET="$2"; shift ;;
             --console-port=*) CONSOLE_PORT_SET="${1#*=}" ;;
             --user) [ $# -ge 2 ] || die "--user needs an account name"; RESET_USER="$2"; shift ;;
@@ -1469,10 +1472,19 @@ write_settings() {
     [ -z "$CONSOLE_PORT_SET" ] || env_set NEODESK_CONSOLE_PORT "$CONSOLE_PORT_SET"
     [ -z "${PUID:-}" ] || env_set PUID "$PUID"
     [ -z "${PGID:-}" ] || env_set PGID "$PGID"
+    # The relay address: --relay, else one found the way --relay-mode
+    # says when the run names a mode, else the one .env has, else one
+    # found (auto)
+    local kept found
+    kept=$(env_get RELAY_SERVERS)
     if [ -n "$RELAY_SERVERS_SET" ]; then
         env_set RELAY_SERVERS "$RELAY_SERVERS_SET"
-    elif [ -z "$(env_get RELAY_SERVERS)" ]; then
-        env_set RELAY_SERVERS "$(detect_relay_address)"
+    elif [ "${RELAY_MODE_SET:-}" = true ] || [ -z "$kept" ]; then
+        found=$(detect_relay_address)
+        if [ -n "$found" ] && [ "$found" != "$kept" ]; then
+            env_set RELAY_SERVERS "$found"
+            [ -z "$kept" ] || say "Relay address: $found (--relay-mode $RELAY_MODE), was $kept"
+        fi
     fi
     case "$TRAEFIK_ACTION" in
         on) traefik_settings ;;

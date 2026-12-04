@@ -586,6 +586,18 @@ test_reinstall_keeps_the_relay_address() (
     printf '%s' "$out" | grep -q 'Relay server: *192.168.1.5:21117$' || fail "the summary names another relay: $out"
     mgr 'COMMAND=install; RELAY_SERVERS_SET=198.51.100.9; do_install' > /dev/null 2>&1 || fail "the install with --relay failed"
     grep -qx 'RELAY_SERVERS=198.51.100.9' "$NEODESK_DIR/.env" || fail "--relay did not win over the kept address"
+    # #757: a mode given in the run finds the address again and says so;
+    # without one the kept address stays
+    out=$(mgr 'ip() { echo "1.1.1.1 via 192.168.50.1 dev eth0 src 192.168.50.7 uid 0"; }; COMMAND=install; RELAY_MODE=local; RELAY_MODE_SET=true; do_install' 2>&1) \
+        || fail "the install with --relay-mode local failed: $out"
+    grep -qx 'RELAY_SERVERS=192.168.50.7' "$NEODESK_DIR/.env" || fail "--relay-mode local did not apply over the kept address: $(grep RELAY_SERVERS "$NEODESK_DIR/.env")"
+    printf '%s' "$out" | grep -q 'Relay address: 192.168.50.7 (--relay-mode local), was 198.51.100.9' || fail "the changed address is not said: $out"
+    mgr 'COMMAND=install; RELAY_MODE=public; RELAY_MODE_SET=true; do_install' > /dev/null 2>&1 || fail "the install with --relay-mode public failed"
+    grep -qx 'RELAY_SERVERS=203.0.113.10' "$NEODESK_DIR/.env" || fail "--relay-mode public did not apply: $(grep RELAY_SERVERS "$NEODESK_DIR/.env")"
+    sed -i 's/^RELAY_SERVERS=.*/RELAY_SERVERS=192.168.1.5/' "$NEODESK_DIR/.env"
+    mgr 'COMMAND=install; do_install' > /dev/null 2>&1 || fail "the install without a mode failed"
+    grep -qx 'RELAY_SERVERS=192.168.1.5' "$NEODESK_DIR/.env" || fail "an install without a mode replaced the kept address"
+    mgr 'parse_args install --relay-mode local; [ "$RELAY_MODE_SET" = true ]' || fail "--relay-mode does not count as given"
     rm -rf "$TEST_DIR"
 )
 
@@ -821,7 +833,7 @@ test_install_sh_runs_the_manager() (
     }
     ADMIN_PASSWORD='Docker-Admin-1' install_sh || fail "install.sh's Docker path failed: $(cat "$dir/out")"
     [ -x "$dir/opt/docker/neodesk-docker.sh" ] || fail "the manager is not in the compose folder"
-    [ "$(cat "$dir/manager-args")" = "install --dir $dir/opt/docker --yes --relay-mode auto" ] \
+    [ "$(cat "$dir/manager-args")" = "install --dir $dir/opt/docker --yes" ] \
         || fail "the manager ran as: $(cat "$dir/manager-args")"
     [ "$(cat "$dir/manager-env")" = "Docker-Admin-1|https://raw.githubusercontent.com/example/fork/feature-x" ] \
         || fail "the manager did not get the admin password and the branch's files: $(cat "$dir/manager-env")"
@@ -939,16 +951,20 @@ test_install_sh_passes_the_domain() (
         ) > "$dir/out" 2>&1
     }
     install_sh --domain console.example.com --letsencrypt-email ops@neodesk-test.de --letsencrypt-staging || fail "install.sh with --domain failed: $(cat "$dir/out")"
-    [ "$(cat "$dir/manager-args")" = "install --dir $dir/opt/docker --yes --relay-mode auto --domain console.example.com --email ops@neodesk-test.de --letsencrypt-staging" ] \
+    [ "$(cat "$dir/manager-args")" = "install --dir $dir/opt/docker --yes --domain console.example.com --email ops@neodesk-test.de --letsencrypt-staging" ] \
         || fail "the manager ran with the domain as: $(cat "$dir/manager-args")"
     install_sh --domain console.example.com --email ops@neodesk-test.de || fail "install.sh with --email failed: $(cat "$dir/out")"
-    [ "$(cat "$dir/manager-args")" = "install --dir $dir/opt/docker --yes --relay-mode auto --domain console.example.com --email ops@neodesk-test.de" ] \
+    [ "$(cat "$dir/manager-args")" = "install --dir $dir/opt/docker --yes --domain console.example.com --email ops@neodesk-test.de" ] \
         || fail "the manager ran with --email as: $(cat "$dir/manager-args")"
     install_sh --no-traefik || fail "install.sh with --no-traefik failed: $(cat "$dir/out")"
-    [ "$(cat "$dir/manager-args")" = "install --dir $dir/opt/docker --yes --relay-mode auto --no-traefik" ] \
+    [ "$(cat "$dir/manager-args")" = "install --dir $dir/opt/docker --yes --no-traefik" ] \
         || fail "the manager ran with --no-traefik as: $(cat "$dir/manager-args")"
+    # #757: a mode goes to the manager only when given
+    install_sh --relay-mode local || fail "install.sh with --relay-mode failed: $(cat "$dir/out")"
+    [ "$(cat "$dir/manager-args")" = "install --dir $dir/opt/docker --yes --relay-mode local" ] \
+        || fail "the manager ran with --relay-mode as: $(cat "$dir/manager-args")"
     install_sh --no-ipv6 || fail "install.sh with --no-ipv6 failed: $(cat "$dir/out")"
-    [ "$(cat "$dir/manager-args")" = "install --dir $dir/opt/docker --yes --relay-mode auto --no-ipv6" ] \
+    [ "$(cat "$dir/manager-args")" = "install --dir $dir/opt/docker --yes --no-ipv6" ] \
         || fail "the manager ran with --no-ipv6 as: $(cat "$dir/manager-args")"
     rm -rf "$dir"
 )
