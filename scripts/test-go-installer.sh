@@ -1173,6 +1173,9 @@ test_release_workflow_takes_the_notes_file() (
     grep -q '^- fix: keep the console signed in (' "$dir/gh.notes" || fail "the notes lack the commits since v3.6.0-rc.1: $(cat "$dir/gh.notes")"
     if grep -q 'chore: release 3.6.0-rc.1' "$dir/gh.notes"; then fail "the notes list a commit of the release before: $(cat "$dir/gh.notes")"; fi
     grep -q '^<summary>All changes since v3.6.0-rc.1</summary>$' "$dir/gh.notes" || fail "the commits are not folded: $(cat "$dir/gh.notes")"
+    # #765: every release's notes say how to check its downloads, the signature too
+    grep -qF '`sha256sum -c --ignore-missing SHA256SUMS`' "$dir/gh.notes" && grep -qF 'https://neode.sk/docs/getting-started/linux#check-a-download' "$dir/gh.notes" \
+        || fail "the notes do not say how to check the downloads: $(cat "$dir/gh.notes")"
     grep -q 'https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.1...v3.6.0-rc.2' "$dir/gh.notes" || fail "the notes lack the compare link: $(cat "$dir/gh.notes")"
     grep -q -- '^release create v3.6.0-rc.1 .*--generate-notes$' "$dir/gh" || fail "a tag without a notes file does not get generated notes: $(cat "$dir/gh")"
     rm -rf "$dir"

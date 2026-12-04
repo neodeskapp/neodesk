@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Prints the notes of a release: release-notes/<tag>.md, then every commit
-# since the release before, folded, and the compare link.
+# Prints the notes of a release: release-notes/<tag>.md, the line on how to
+# check the downloads, then every commit since the release before, folded,
+# and the compare link.
 #   bash release-notes/body.sh <tag> [<previous tag>]
 # The previous tag defaults to the newest v* tag before <tag>.
 set -euo pipefail
@@ -10,6 +11,7 @@ prev=${2:-$(git describe --tags --abbrev=0 --match 'v[0-9]*' "${tag}^" 2>/dev/nu
 repo="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-neodeskapp/neodesk}"
 
 cat "${dir}/${tag}.md"
+printf '\n**Check the downloads:** in the folder with the files, `sha256sum -c --ignore-missing SHA256SUMS`, and the signature of `SHA256SUMS` as in [Check a download yourself](https://neode.sk/docs/getting-started/linux#check-a-download).\n'
 [ -n "${prev}" ] || exit 0
 printf '\n<details>\n<summary>All changes since %s</summary>\n\n' "${prev}"
 git log --no-merges --format='- %s (%h)' "${prev}..${tag}"
