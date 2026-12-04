@@ -223,6 +223,38 @@ func TestVerify(t *testing.T) {
 	})
 }
 
+func TestVerifyWithoutBackgroundCountsAsActivityAtOnce(t *testing.T) {
+	eachWorld(t, setup{}, func(t *testing.T, w *world) {
+		w.addUser(user{name: "alice"})
+		a := w.agent()
+		a.signIn("alice")
+		lastOf := func(res answer) int64 {
+			t.Helper()
+			m := regexp.MustCompile(`"lastActivityAt":"([^"]+)"`).FindStringSubmatch(res.body)
+			if res.status != http.StatusOK || m == nil {
+				t.Fatalf("verify: %d %s", res.status, res.body)
+			}
+			at, err := time.Parse("2006-01-02T15:04:05.000Z", m[1])
+			if err != nil {
+				t.Fatal(err)
+			}
+			return at.UnixMilli()
+		}
+		signedIn := lastOf(a.get("/api/auth/verify", "X-ND-Background", "1"))
+		time.Sleep(5 * time.Millisecond)
+		// The web app's ping, seconds after sign-in: other requests this
+		// soon after the last activity are not stored, the ping is
+		ping := lastOf(a.get("/api/auth/verify"))
+		if ping <= signedIn {
+			t.Fatalf("the ping did not move the last activity: %d after sign-in at %d", ping, signedIn)
+		}
+		time.Sleep(5 * time.Millisecond)
+		if got := lastOf(a.get("/api/auth/verify", "X-ND-Background", "1")); got != ping {
+			t.Fatalf("a background verify answered the last activity %d, want the ping's %d", got, ping)
+		}
+	})
+}
+
 func TestVerifyOfSessionsWithOtherFields(t *testing.T) {
 	w := newWorld(t, nil, setup{})
 	// A session an older console left: the id as text, times as text, and

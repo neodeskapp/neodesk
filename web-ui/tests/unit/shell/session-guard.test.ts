@@ -103,7 +103,7 @@ describe('session guard', () => {
 				.mocked(fetch)
 				.mock.calls.filter(([url]) => String(url).startsWith('/api/auth/verify'))
 				.map(([, init]) => (init?.headers as Record<string, string>)['X-ND-Background']);
-		// Loading the page counted on the server; a key right away doesn't ping
+		// The guard pinged when it started; a key right away doesn't ping again
 		document.dispatchEvent(new Event('keydown'));
 		expect(pings()).toEqual([]);
 		await vi.advanceTimersByTimeAsync(61_000);
@@ -114,6 +114,16 @@ describe('session guard', () => {
 		expect(pings()).toEqual([undefined, '1']);
 		document.dispatchEvent(new Event('mousedown'));
 		expect(pings()).toEqual([undefined, '1', undefined]);
+	});
+
+	test('starting pings the server as activity once, so the page load is stored', async () => {
+		const g = await import('../../../src/lib/shell/session-guard.svelte.ts');
+		g.startGuard({ idleTimeoutMs: 30 * 60_000, warnBeforeMs: 60_000 });
+		const pings = vi
+			.mocked(fetch)
+			.mock.calls.filter(([url]) => String(url).startsWith('/api/auth/verify'))
+			.map(([, init]) => (init?.headers as Record<string, string>)['X-ND-Background']);
+		expect(pings).toEqual([undefined]);
 	});
 
 	test('idle: a warning before the timeout, hidden again by any activity', async () => {

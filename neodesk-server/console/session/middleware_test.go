@@ -91,16 +91,27 @@ func TestValidCookieUnchanged(t *testing.T) {
 		if after.json != before.json {
 			t.Fatalf("an unchanged session was rewritten:\n was %s\n now %s", before.json, after.json)
 		}
-		if want := before.expiresAt + 10_000; after.expiresAt != want {
-			t.Fatalf("expires_at moved by %d ms, want 10000", after.expiresAt-before.expiresAt)
+		// Within a minute of the stored last activity the row stays as it is
+		if after.expiresAt != before.expiresAt || after.lastActivityAt != before.lastActivityAt {
+			t.Fatalf("the row moved within the write interval: expires_at by %d ms, last_activity_at %d -> %d",
+				after.expiresAt-before.expiresAt, before.lastActivityAt.Int64, after.lastActivityAt.Int64)
 		}
-		// A session without its own last activity counts the request
-		if after.lastActivityAt.Int64 != f.clock.Now().UnixMilli() {
-			t.Fatalf("last_activity_at = %d, want the time of the request", after.lastActivityAt.Int64)
-		}
+		// The browser's cookie is renewed all the same
 		wantExpires := f.clock.Now().Add(30 * time.Minute).UTC().Format(http.TimeFormat)
 		if c := setCookies(rec)[0]; !strings.Contains(c, "; Expires="+wantExpires+";") {
 			t.Fatalf("cookie %q, want Expires=%s", c, wantExpires)
+		}
+
+		// A minute after it, a session without its own last activity counts
+		// the request
+		f.clock.Advance(50 * time.Second)
+		f.serve(get("/static/app.css", pair), nil)
+		after = f.row(sid)
+		if want := before.expiresAt + 60_000; after.expiresAt != want {
+			t.Fatalf("expires_at moved by %d ms, want 60000", after.expiresAt-before.expiresAt)
+		}
+		if after.lastActivityAt.Int64 != f.clock.Now().UnixMilli() {
+			t.Fatalf("last_activity_at = %d, want the time of the request", after.lastActivityAt.Int64)
 		}
 	})
 }
@@ -771,9 +782,10 @@ func TestBackgroundRequestDoesNotCount(t *testing.T) {
 		if row.lastActivityAt.Int64 != start.UnixMilli() || row.json != before.json {
 			t.Fatalf("a background request counted as activity:\n was %s\n now %s", before.json, row.json)
 		}
-		// The cookie and the row's expiry still move
-		if f.sessionCookie(rec) != pair || row.expiresAt != f.clock.Now().Add(30*time.Minute).UnixMilli() {
-			t.Fatalf("cookie %q, expires_at %d", f.sessionCookie(rec), row.expiresAt)
+		// The cookie is renewed; the row's expiry stays at the end of the
+		// idle time the limits count
+		if f.sessionCookie(rec) != pair || row.expiresAt != before.expiresAt {
+			t.Fatalf("cookie %q, expires_at moved by %d ms", f.sessionCookie(rec), row.expiresAt-before.expiresAt)
 		}
 
 		// Only exactly "1" marks a background request
@@ -784,7 +796,7 @@ func TestBackgroundRequestDoesNotCount(t *testing.T) {
 			if got := f.row(sid).lastActivityAt.Int64; got != f.clock.Now().UnixMilli() {
 				t.Fatalf("X-ND-Background: %s did not count as activity", value)
 			}
-			f.clock.Advance(time.Second)
+			f.clock.Advance(time.Minute)
 		}
 		r := get("/api/poll", pair)
 		r.Header.Add("X-ND-Background", "1")
@@ -803,10 +815,13 @@ func TestBackgroundRequestsDoNotKeepAnIdleSessionAlive(t *testing.T) {
 		sid := f.sidOf(pair)
 		for i := 0; i < 3; i++ {
 			f.clock.Advance(10 * time.Minute)
+			if i == 2 {
+				f.clock.Advance(-time.Millisecond)
+			}
 			f.serve(background(get("/api/poll", pair)), nil)
 		}
 		if !f.row(sid).active {
-			t.Fatal("the session ended at exactly the idle timeout")
+			t.Fatal("the session ended before the idle timeout")
 		}
 		f.clock.Advance(time.Millisecond)
 		called := false

@@ -55,6 +55,10 @@ type Session struct {
 	// impersonating marks a session an admin opened to view the console
 	// as its account (Impersonate): its cookie is the second one.
 	impersonating bool
+	// storedActivity is the row's last_activity_at when the request came
+	// in, in milliseconds (0 without one): what the limits count from until
+	// a write moves it.
+	storedActivity int64
 }
 
 // User is the account a session belongs to, as copied at sign-in.
@@ -428,6 +432,13 @@ func (s *Session) record(now time.Time) record {
 		rec.lastActivityAt = nowMs
 	}
 	rec.expiresAt = s.expiresAt(nowMs)
+	if s.signedIn() {
+		// The cookie's expiry runs from this request; the limits count
+		// from the stored last activity, which may be up to
+		// Policy.ActivityWriteMs older
+		policy := s.policyLocked()
+		rec.expiresAt = min(rec.expiresAt, rec.lastActivityAt+policy.IdleTimeoutMs, rec.createdAt+policy.MaxAgeMs)
+	}
 	if raw, ok := s.data.get("userId"); ok && isJSONNumber(raw) {
 		if n := jsNumber(raw); n == math.Trunc(n) {
 			rec.userID = toInt64(n)
@@ -482,7 +493,9 @@ func (s *Session) expiresAt(nowMs int64) int64 {
 // touchActivity checks a signed-in session against the absolute and the
 // idle limit and, for a request that counts as activity, moves the last
 // activity and the cookie's lifetime. A request with the header
-// X-ND-Background: 1 is checked and does not count.
+// X-ND-Background: 1 is checked and does not count. Nor does a request
+// less than Policy.ActivityWriteMs after the stored last activity: it
+// would only write the row again (RecordActivity counts one anyway).
 func (s *Session) touchActivity(r *http.Request) (ok bool, reason string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -506,16 +519,50 @@ func (s *Session) touchActivity(r *http.Request) (ok bool, reason string) {
 	if nowMs-last > policy.IdleTimeoutMs {
 		return false, ReasonIdle
 	}
-	if strings.Join(r.Header.Values("X-ND-Background"), ", ") == "1" {
+	if isBackground(r) || s.data.truthy("lastActivityAt") && nowMs-last < policy.ActivityWriteMs() {
 		return true, ""
 	}
-	s.data.set("lastActivityAt", mustJSON(nowMs))
-	nextIdle := min(policy.IdleTimeoutMs, createdAt+policy.MaxAgeMs-nowMs)
-	if nextIdle <= 0 {
+	if !s.moveActivity(now, createdAt, policy) {
 		return false, ReasonMaxAge
 	}
-	s.cookie.setMaxAge(now, nextIdle)
 	return true, ""
+}
+
+func isBackground(r *http.Request) bool {
+	return strings.Join(r.Header.Values("X-ND-Background"), ", ") == "1"
+}
+
+// moveActivity makes now the session's last activity and gives the
+// cookie the rest of the idle time; false when the absolute lifetime has
+// no time left. s.mu is held.
+func (s *Session) moveActivity(now time.Time, createdAt int64, policy Policy) bool {
+	nowMs := now.UnixMilli()
+	nextIdle := min(policy.IdleTimeoutMs, createdAt+policy.MaxAgeMs-nowMs)
+	if nextIdle <= 0 {
+		return false
+	}
+	s.data.set("lastActivityAt", mustJSON(nowMs))
+	s.cookie.setMaxAge(now, nextIdle)
+	return true
+}
+
+// RecordActivity counts the request as activity of a signed-in session
+// and stores it with the answer, also within Policy.ActivityWriteMs of
+// the last one. The web app's activity ping (GET /api/auth/verify without
+// X-ND-Background) calls it, so the idle time the server counts never
+// starts before the last activity the web app reported. A background
+// request records nothing. Call it before the answer starts.
+func (s *Session) RecordActivity() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.signedIn() || s.ephemeral || s.committed || s.req == nil || isBackground(s.req) {
+		return
+	}
+	createdAt := s.data.millis("createdAt")
+	if createdAt == 0 {
+		return
+	}
+	s.moveActivity(s.m.now(), createdAt, s.policyLocked())
 }
 
 // noteIPChange reports a request from another address than the one that
@@ -546,8 +593,10 @@ func (s *Session) noteIPChange(r *http.Request) {
 // The cookie is sent when the browser already holds this session (every
 // answer renews it), or when the session is new and a handler wrote to it.
 // A cookie marked Secure is not sent over a plain connection. The store
-// gets the whole session when a handler changed it, and only the new
-// expiry when the browser's session is unchanged.
+// gets the whole session when a handler changed it (counted activity
+// changes it), and otherwise nothing, but for a session without its own
+// last activity (not signed in) the new expiry and last activity once
+// Policy.ActivityWriteMs has passed since the stored one.
 func (s *Session) commit(w http.ResponseWriter) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -584,11 +633,17 @@ func (s *Session) store(now time.Time, changed, fromCookie bool) {
 	case changed:
 		err = s.m.table.set(ctx, s.id, s.record(now))
 	case fromCookie:
+		// The row's expiry and last activity move only with the activity
+		// the limits count: unchanged for a signed-in session (touchActivity
+		// decided), at most every ActivityWriteMs for one without a last
+		// activity of its own
 		last := s.data.millis("lastActivityAt")
 		if last == 0 {
 			last = now.UnixMilli()
 		}
-		err = s.m.table.touch(ctx, s.id, s.expiresAt(now.UnixMilli()), last)
+		if last-s.storedActivity >= s.policyLocked().ActivityWriteMs() {
+			err = s.m.table.touch(ctx, s.id, s.expiresAt(now.UnixMilli()), last)
+		}
 	}
 	if err != nil {
 		logging.Logf("session", "ERROR: storing the session failed: %v", err)
