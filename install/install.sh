@@ -46,6 +46,9 @@ fi
 INSTALL_DIR="${INSTALL_DIR:-/opt/neodesk}"
 INSTALL_MODE="docker"
 MIGRATE_SPLIT=false
+# A mode given (RELAY_MODE or --relay-mode) goes to the Docker manager,
+# which then finds the address again over a kept .env
+RELAY_MODE_GIVEN="${RELAY_MODE:-}"
 RELAY_MODE="${RELAY_MODE:-auto}"
 RELAY_SERVERS="${RELAY_SERVERS:-}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-}"
@@ -296,7 +299,7 @@ while [ $# -gt 0 ]; do
                 *) die "--channel must be stable or dev" ;;
             esac
             shift 2 ;;
-        --relay-mode) RELAY_MODE="$2"; shift 2 ;;
+        --relay-mode) RELAY_MODE="$2"; RELAY_MODE_GIVEN="$2"; shift 2 ;;
         --relay-servers) RELAY_SERVERS="$2"; shift 2 ;;
         --admin-password) ADMIN_PASSWORD="$2"; shift 2 ;;
         --domain) NEODESK_DOMAIN="$2"; shift 2 ;;
@@ -600,7 +603,7 @@ install_docker_mode() {
     fi
     if [ -n "$RELAY_SERVERS" ]; then
         args+=(--relay "$RELAY_SERVERS")
-    else
+    elif [ -n "$RELAY_MODE_GIVEN" ]; then
         args+=(--relay-mode "$RELAY_MODE")
     fi
     [ -z "$NEODESK_VERSION_GIVEN" ] || args+=(--tag "$NEODESK_VERSION_GIVEN")
