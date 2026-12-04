@@ -46,6 +46,19 @@ func (s *Server) resolveRegistrationPeerID(id, clientHost string, uuid, pk []byt
 		return id, true
 	}
 
+	// Another key than the successor's is another device. NeoDesk Desktop
+	// and the Companion on one computer send the same uuid: once the
+	// Companion moved its device off the ID they shared (a client ID
+	// change, neodeskapp/neodesk#616), Desktop takes that ID as a device of
+	// its own. An ID the panel renamed stays closed to other keys.
+	if len(pk) > 0 && len(successor.PK) > 0 && !bytes.Equal(successor.PK, pk) {
+		if s.movedByTheDevice(id) {
+			return id, true
+		}
+		log.Printf("[signal] Rejected registration for renamed peer ID: %s (successor %s, another key)", id, newID)
+		return "", false
+	}
+
 	if renamedPeerIdentityMatches(successor, clientHost, uuid, pk) {
 		if newID != id {
 			log.Printf("[signal] Redirect registration %s -> %s (panel rename)", id, newID)
@@ -55,6 +68,22 @@ func (s *Server) resolveRegistrationPeerID(id, clientHost string, uuid, pk []byt
 
 	log.Printf("[signal] Rejected registration for renamed peer ID: %s (successor %s)", id, newID)
 	return "", false
+}
+
+// movedByTheDevice reports whether the device itself moved off id, with a
+// client ID change, rather than the panel renaming it.
+func (s *Server) movedByTheDevice(id string) bool {
+	history, err := s.db.GetIDChangeHistory(id)
+	if err != nil {
+		log.Printf("[signal] GetIDChangeHistory(%s): %v", id, err)
+		return false
+	}
+	for _, change := range history {
+		if change.OldID == id {
+			return change.Reason == "client"
+		}
+	}
+	return false
 }
 
 // rejectRenamedPeerRegistration is kept for call sites that only need a boolean.
