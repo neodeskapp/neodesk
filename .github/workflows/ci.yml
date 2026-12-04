@@ -175,6 +175,15 @@ jobs:
         working-directory: neodesk-server
         run: go run ./cmd/repotool bump-version --verify
 
+      # The workflows read .node-version; a Dockerfile can't, so its
+      # default has to match
+      - name: The Dockerfiles build the console with the Node.js of .node-version
+        run: |
+          want="ARG NODE_VERSION=$(cat .node-version)"
+          for f in docker/Dockerfile docker/Dockerfile.server; do
+            grep -qxF "$want" "$f" || { echo "$f: expected $want"; exit 1; }
+          done
+
   # The Helm chart lints, refuses settings several replicas can't run
   # with, and the plain manifests in deploy/kubernetes are what it renders
   kubernetes:
@@ -515,7 +524,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: '22.23.5'
+          node-version-file: .node-version
           cache: npm
           cache-dependency-path: web-ui/package-lock.json
 
@@ -549,7 +558,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: '22.23.5'
+          node-version-file: .node-version
           cache: npm
           cache-dependency-path: web-ui/package-lock.json
 
@@ -738,7 +747,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: '22.23.5'
+          node-version-file: .node-version
           cache: npm
           cache-dependency-path: web-ui/package-lock.json
 
@@ -825,7 +834,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: '22.23.5'
+          node-version-file: .node-version
           cache: npm
           cache-dependency-path: web-ui/package-lock.json
 
@@ -881,7 +890,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: '22.23.5'
+          node-version-file: .node-version
           cache: npm
           cache-dependency-path: sdks/nodejs/package-lock.json
 
