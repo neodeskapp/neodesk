@@ -335,7 +335,7 @@ export const DeviceGroup = v.looseObject({
 	/** A field group's conditions the account sees, as key:op:value */
 	field_filter: v.optional(v.array(v.string())),
 	/** How many conditions name fields the account doesn't see */
-	field_filter_hidden: v.optional(v.number()),
+	field_filter_hidden_count: v.optional(v.number()),
 	/** The filter names fields the account doesn't see, so it can't change it */
 	filter_locked: v.optional(v.boolean()),
 	member_count: v.optional(v.number()),

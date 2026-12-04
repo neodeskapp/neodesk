@@ -26,7 +26,8 @@ export const LanguageRow = v.looseObject({
 	empty_keys: Count,
 	/** Texts the same as English that the language doesn't write so (not translated yet) */
 	untranslated_keys: Count,
-	coverage: v.optional(v.nullable(v.number()), null),
+	/** Percent of the reference keys the language has, 0 to 100 */
+	coverage_percent: v.optional(v.nullable(v.number()), null),
 	error: v.optional(v.nullable(v.string()), null)
 });
 export type LanguageRow = v.InferOutput<typeof LanguageRow>;

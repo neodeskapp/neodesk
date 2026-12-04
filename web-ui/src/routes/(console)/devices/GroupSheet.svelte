@@ -64,7 +64,7 @@
 	});
 	/** The filter names fields the account doesn't see: it stays as it is */
 	const locked = untrack(() => group?.source_type === 'field' && !!group?.filter_locked);
-	const hidden = untrack(() => Number(group?.field_filter_hidden ?? 0));
+	const hidden = untrack(() => Number(group?.field_filter_hidden_count ?? 0));
 
 	$effect(() => {
 		if (!editsAccess) return;

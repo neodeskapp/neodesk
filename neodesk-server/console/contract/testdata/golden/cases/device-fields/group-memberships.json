@@ -153,7 +153,7 @@
         "field_filter": [
          "contract_customer:notempty"
         ],
-        "field_filter_hidden": 1,
+        "field_filter_hidden_count": 1,
         "filter_locked": true,
         "guid": "<volatile>",
         "id": 0,
@@ -364,7 +364,7 @@
          "contract_customer:notempty",
          "contract_price:min:100"
         ],
-        "field_filter_hidden": 0,
+        "field_filter_hidden_count": 0,
         "filter_locked": false,
         "guid": "<volatile>",
         "id": 0,

@@ -134,10 +134,10 @@ func TestFieldGroupsOnTheAPIServer(t *testing.T) {
 	}
 
 	group, list := groupWithName(t, srv, fieldOperator, "Big")
-	if group["tag_filter"] != "" || group["field_filter_hidden"] != 1.0 || group["filter_locked"] != true || strings.Contains(list, "price") {
+	if group["tag_filter"] != "" || group["field_filter_hidden_count"] != 1.0 || group["filter_locked"] != true || strings.Contains(list, "price") {
 		t.Fatalf("the operator lists %v", group)
 	}
-	if group, _ := groupWithName(t, srv, fieldAdmin, "Big"); group["tag_filter"] != "price:min:100" || group["field_filter_hidden"] != nil {
+	if group, _ := groupWithName(t, srv, fieldAdmin, "Big"); group["tag_filter"] != "price:min:100" || group["field_filter_hidden_count"] != nil {
 		t.Fatalf("the admin lists %v", group)
 	}
 

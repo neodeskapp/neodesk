@@ -71,7 +71,7 @@ type panelGroupView struct {
 	// filter as the caller may see it (fieldgroups.go); TagFilter then
 	// holds the same conditions.
 	FieldFilter       []string `json:"field_filter,omitempty"`
-	FieldFilterHidden int      `json:"field_filter_hidden,omitempty"`
+	FieldFilterHidden int      `json:"field_filter_hidden_count,omitempty"`
 	FilterLocked      bool     `json:"filter_locked,omitempty"`
 	MemberCount       int      `json:"member_count"`
 	AllowedUsers      []string `json:"allowed_users"`
@@ -345,7 +345,7 @@ func (s *Server) handlePanelDeviceGroupsSave(w http.ResponseWriter, r *http.Requ
 	if sourceType == devicefields.GroupSource {
 		var viewer *devicefields.Viewer
 		text, list, hidden := s.fieldFilterView(r, &viewer, tagFilter)
-		answer["tag_filter"], answer["field_filter"], answer["field_filter_hidden"], answer["filter_locked"] = text, list, hidden, hidden > 0
+		answer["tag_filter"], answer["field_filter"], answer["field_filter_hidden_count"], answer["filter_locked"] = text, list, hidden, hidden > 0
 	}
 	writeJSON(w, status, answer)
 }

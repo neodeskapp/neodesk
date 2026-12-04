@@ -115,7 +115,7 @@
      "languages": [
       {
        "code": "ar",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -131,7 +131,7 @@
       },
       {
        "code": "cs",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -147,7 +147,7 @@
       },
       {
        "code": "da",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -163,7 +163,7 @@
       },
       {
        "code": "de",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -179,7 +179,7 @@
       },
       {
        "code": "en",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -195,7 +195,7 @@
       },
       {
        "code": "es",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -211,7 +211,7 @@
       },
       {
        "code": "fi",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -227,7 +227,7 @@
       },
       {
        "code": "fr",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -243,7 +243,7 @@
       },
       {
        "code": "hi",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -259,7 +259,7 @@
       },
       {
        "code": "hu",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -275,7 +275,7 @@
       },
       {
        "code": "id",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -291,7 +291,7 @@
       },
       {
        "code": "it",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -307,7 +307,7 @@
       },
       {
        "code": "ja",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -323,7 +323,7 @@
       },
       {
        "code": "ko",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -339,7 +339,7 @@
       },
       {
        "code": "nb",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -355,7 +355,7 @@
       },
       {
        "code": "nl",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -371,7 +371,7 @@
       },
       {
        "code": "pl",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -387,7 +387,7 @@
       },
       {
        "code": "pt",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -403,7 +403,7 @@
       },
       {
        "code": "ro",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -419,7 +419,7 @@
       },
       {
        "code": "sv",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -435,7 +435,7 @@
       },
       {
        "code": "th",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -451,7 +451,7 @@
       },
       {
        "code": "tr",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -467,7 +467,7 @@
       },
       {
        "code": "uk",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -483,7 +483,7 @@
       },
       {
        "code": "vi",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -499,7 +499,7 @@
       },
       {
        "code": "zh-TW",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -515,7 +515,7 @@
       },
       {
        "code": "zh",
-       "coverage": 100,
+       "coverage_percent": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,

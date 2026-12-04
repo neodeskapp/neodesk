@@ -159,7 +159,8 @@ func isMetaKey(key string) bool {
 }
 
 // PanelLanguages answers GET /api/panel/languages: every language file
-// with its key counts and coverage against the reference keys. A text the
+// with its key counts and coverage against the reference keys
+// (coverage_percent, 0 to 100). A text the
 // same as English counts as not translated (untranslated_keys), unless the
 // language writes it the same (englishCopy).
 func (h *Handlers) PanelLanguages(w http.ResponseWriter, r *http.Request) {
@@ -185,6 +186,10 @@ func (h *Handlers) panelLanguages() ([]any, int, error) {
 		return nil, 0, err
 	}
 	total := len(refs.keys)
+	coverageName := "coverage_percent"
+	if h.nodeCoverageName {
+		coverageName = "coverage"
+	}
 	for _, file := range names {
 		code := strings.Replace(decodeUTF8([]byte(file)), ".json", "", 1)
 		reference := code == "en" || code == "pl"
@@ -192,7 +197,7 @@ func (h *Handlers) panelLanguages() ([]any, int, error) {
 			languages = append(languages, obj(
 				"code", code, "name", code, "native", code, "flag", "", "rtl", false, "needs_review", true,
 				"is_reference", reference, "total_keys", 0.0, "missing_keys", float64(total), "extra_keys", 0.0,
-				"empty_keys", 0.0, "coverage", 0.0, "error", message))
+				"empty_keys", 0.0, coverageName, 0.0, "error", message))
 			if !h.nodeCoverage {
 				languages[len(languages)-1].(*Object).Set("untranslated_keys", 0.0)
 			}
@@ -251,7 +256,7 @@ func (h *Handlers) panelLanguages() ([]any, int, error) {
 			"code", code, "name", or(code, "name"), "native", or(code, "native_name", "name"), "flag", or("", "flag"),
 			"rtl", rtl, "needs_review", or(false, "needs_review"), "is_reference", reference,
 			"total_keys", float64(len(keys.order)), "missing_keys", float64(missing), "extra_keys", float64(extra),
-			"empty_keys", float64(empty), "coverage", coverage, "error", nil))
+			"empty_keys", float64(empty), coverageName, coverage, "error", nil))
 		if !h.nodeCoverage {
 			languages[len(languages)-1].(*Object).Set("untranslated_keys", float64(untranslated))
 		}

@@ -88,6 +88,11 @@ type Handlers struct {
 	// Node console gave it: only the file's "rtl", left to right without
 	// it. Only the tests set it, to replay the recorded answers.
 	nodeDirection bool
+	// nodeCoverageName names a language's coverage in the translations
+	// page's list "coverage", as the Node console did, instead of
+	// "coverage_percent". Only the tests set it, to replay the recorded
+	// answers.
+	nodeCoverageName bool
 
 	stringsMu sync.Mutex
 	cache     map[string]*stringsEntry

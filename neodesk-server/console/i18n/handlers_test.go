@@ -855,11 +855,11 @@ func TestEnglishCopiesCountAsNotTranslated(t *testing.T) {
 	}
 	for code, want := range map[string]string{
 		// German: "Wake the computer" is English; Status is German too
-		"de": `"missing_keys":0,"extra_keys":0,"empty_keys":0,"coverage":88,"error":null,"untranslated_keys":1}`,
+		"de": `"missing_keys":0,"extra_keys":0,"empty_keys":0,"coverage_percent":88,"error":null,"untranslated_keys":1}`,
 		// Japanese lacks two texts and has "Status" in English
-		"ja": `"missing_keys":2,"extra_keys":0,"empty_keys":0,"coverage":63,"error":null,"untranslated_keys":1}`,
-		"pl": `"missing_keys":0,"extra_keys":0,"empty_keys":0,"coverage":100,"error":null,"untranslated_keys":0}`,
-		"en": `"coverage":100,"error":null,"untranslated_keys":0}`,
+		"ja": `"missing_keys":2,"extra_keys":0,"empty_keys":0,"coverage_percent":63,"error":null,"untranslated_keys":1}`,
+		"pl": `"missing_keys":0,"extra_keys":0,"empty_keys":0,"coverage_percent":100,"error":null,"untranslated_keys":0}`,
+		"en": `"coverage_percent":100,"error":null,"untranslated_keys":0}`,
 	} {
 		if !strings.HasSuffix(rows[code], want) {
 			t.Errorf("%s row %s, want it to end %s", code, rows[code], want)

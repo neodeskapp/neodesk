@@ -27,14 +27,21 @@ beforeEach(() => {
 		const data = {
 			success: true,
 			languages: [
-				{ code: 'en', name: 'English', native: 'English', coverage: 100, is_reference: true },
-				{ code: 'pl', name: 'Polish', native: 'Polski', coverage: 100, is_reference: true },
-				{ code: 'de', name: 'German', native: 'Deutsch', coverage: 100, needs_review: true, missing_keys: 0 },
+				{ code: 'en', name: 'English', native: 'English', coverage_percent: 100, is_reference: true },
+				{ code: 'pl', name: 'Polish', native: 'Polski', coverage_percent: 100, is_reference: true },
+				{
+					code: 'de',
+					name: 'German',
+					native: 'Deutsch',
+					coverage_percent: 100,
+					needs_review: true,
+					missing_keys: 0
+				},
 				{
 					code: 'fr',
 					name: 'French',
 					native: 'Français',
-					coverage: 52,
+					coverage_percent: 52,
 					missing_keys: 0,
 					untranslated_keys: 1150
 				}
@@ -107,4 +114,12 @@ test('a language with every key but texts still in English is incomplete and say
 	expect(row.textContent).toContain('languages.untranslated_count');
 	const de = screen.getByText('Deutsch').closest('tr')!;
 	expect(de.textContent).not.toContain('languages.untranslated_count');
+});
+
+test('the coverage comes from coverage_percent (#793)', async () => {
+	render(Page);
+	const fr = (await screen.findByText('Français')).closest('tr')!;
+	expect(fr.querySelector('.col-coverage')!.textContent).toMatch(/52\s?%/);
+	const de = screen.getByText('Deutsch').closest('tr')!;
+	expect(de.querySelector('.col-coverage')!.textContent).toMatch(/100\s?%/);
 });
