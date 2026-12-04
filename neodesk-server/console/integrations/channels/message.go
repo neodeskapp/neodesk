@@ -1,6 +1,7 @@
 package channels
 
 import (
+	"encoding/json"
 	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"strconv"
 	"strings"
@@ -300,6 +301,9 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 		severity()
 	case integrations.AlertSummary:
 		m.Text = str(data["text"])
+		if lines := summaryLines(data["alerts"], w.say, reader); len(lines) > 0 {
+			m.Text = strings.Join(lines, "\n")
+		}
 	case integrations.MaintenanceStarted, integrations.MaintenanceEnded:
 		m.Text = str(data["note"])
 		fact("devices", strings.Join(stringList(data["scope"]), ", "))
@@ -385,6 +389,42 @@ func readingOf(data map[string]any) (alertreading.Reading, bool) {
 		return alertreading.Reading{}, false
 	}
 	return alertreading.Reading{Metric: metric, Op: op, Value: value, Threshold: threshold}, true
+}
+
+// maxSummaryLines is how many alerts of a quiet-hours summary a channel
+// message lists, as the server's own text does (Server.sendQuietSummary).
+const maxSummaryLines = 20
+
+// summaryLines are the alerts of a quiet-hours summary (the event's
+// "alerts", maintenance.SummaryItem in process or its JSON after the
+// queue stored it), one line each: what the rule saw in the channel's
+// language (alertreading.TextOf), else the stored message. After 20 a
+// line "…" ends the list. nil when the event lists none.
+func summaryLines(alerts any, say func(key string, pairs ...string) string, reader humanize.Reader) []string {
+	raw, err := json.Marshal(alerts)
+	if err != nil {
+		return nil
+	}
+	var items []struct {
+		Message string `json:"message"`
+		Reading string `json:"reading"`
+	}
+	if json.Unmarshal(raw, &items) != nil || len(items) == 0 {
+		return nil
+	}
+	lines := make([]string, 0, min(len(items), maxSummaryLines+1))
+	for i, it := range items {
+		if i == maxSummaryLines {
+			lines = append(lines, "…")
+			break
+		}
+		line := it.Message
+		if text, ok := alertreading.TextOf(it.Reading, say, reader); ok {
+			line = text
+		}
+		lines = append(lines, line)
+	}
+	return lines
 }
 
 // dateReadingOf is what the rule of a date field alert saw, from the

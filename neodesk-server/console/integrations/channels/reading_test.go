@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/alertreading"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 )
 
@@ -89,5 +90,66 @@ func TestDateAlertSaysTheDateInTheChannelsLanguage(t *testing.T) {
 				t.Errorf("%s, %v days left: %q", lang, left, m.Text)
 			}
 		}
+	}
+}
+
+// TestQuietSummarySaysTheReadingsInTheChannelsLanguage: the alert.summary
+// message at the end of a rule's quiet hours lists what the rule saw for
+// each alert in the channel's language, also after the queue stored the
+// event as JSON. An alert without a kept reading keeps its stored message,
+// and the list ends after 20 alerts (#803).
+func TestQuietSummarySaysTheReadingsInTheChannelsLanguage(t *testing.T) {
+	o := options(t)
+	cpu := (&alertreading.Reading{Metric: "cpu_usage", Op: "gt", Value: 97.25, Threshold: 90}).Store()
+	due := (&alertreading.DateReading{Field: "Warranty end", Date: "2027-01-05", Left: 33, Days: 60}).Store()
+	type item struct {
+		AlertID     int64  `json:"alert_id"`
+		DeviceID    string `json:"device_id"`
+		Severity    string `json:"severity"`
+		Message     string `json:"message"`
+		TriggeredAt string `json:"triggered_at"`
+		Reading     string `json:"reading,omitempty"`
+	}
+	p := alert()
+	p.Event.Type, p.Event.Device, p.Event.Subject = integrations.AlertSummary, nil, "CPU above 90 %"
+	p.Event.Data = map[string]any{"rule_id": "4", "rule_name": "CPU above 90 %", "count": 3,
+		"alerts": []item{
+			{1, "123456789", "critical", "CPU high: cpu_usage = 97.25 (gt 90)", "2026-12-03 23:10:00", cpu},
+			{2, "123456788", "warning", "Warranty: warranty = 2027-01-05, in 33 days (within 60 days)", "2026-12-03 23:20:00", due},
+			{3, "123456787", "critical", "CPU high: cpu_usage = 95 (gt 90)", "2026-12-03 23:30:00", ""},
+		},
+		"text": "CPU high: cpu_usage = 97.25 (gt 90)\nWarranty: warranty = 2027-01-05, in 33 days (within 60 days)\nCPU high: cpu_usage = 95 (gt 90)"}
+	raw, err := json.Marshal(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var queued integrations.Payload
+	if err := json.Unmarshal(raw, &queued); err != nil {
+		t.Fatal(err)
+	}
+	for lang, want := range map[string]string{
+		"de": "CPU-Auslastung (%): 97,25, über 90\nWarranty end: 05.01.2027 (noch 33 Tg.)\nCPU high: cpu_usage = 95 (gt 90)",
+		"en": "CPU use (%): 97.25, above 90\nWarranty end: 5 Jan 2027 (33 days left)\nCPU high: cpu_usage = 95 (gt 90)",
+	} {
+		for _, payload := range []integrations.Payload{p, queued} {
+			if m := o.Compose(&integrations.Target{Name: "Ops", Settings: map[string]any{"language": lang}}, payload); m.Text != want {
+				t.Errorf("%s: %q, want %q", lang, m.Text, want)
+			}
+		}
+	}
+
+	many := make([]item, 25)
+	for i := range many {
+		many[i] = item{AlertID: int64(i + 1), Message: "stored", Reading: cpu}
+	}
+	queued.Event.Data["alerts"] = many
+	m := o.Compose(&integrations.Target{Name: "Ops", Settings: map[string]any{"language": "en"}}, queued)
+	if lines := strings.Split(m.Text, "\n"); len(lines) != 21 || lines[20] != "…" || lines[0] != "CPU use (%): 97.25, above 90" {
+		t.Errorf("25 alerts: %d lines, %q", len(lines), m.Text)
+	}
+	// An event of an older server without the list keeps its text
+	delete(queued.Event.Data, "alerts")
+	if m := o.Compose(&integrations.Target{Name: "Ops", Settings: map[string]any{"language": "de"}}, queued); !strings.HasPrefix(m.Text, "CPU high: cpu_usage = 97.25") {
+		t.Errorf("without the list: %q", m.Text)
 	}
 }
