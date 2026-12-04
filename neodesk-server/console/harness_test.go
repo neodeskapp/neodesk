@@ -72,6 +72,13 @@ func newWorld(t *testing.T, o setup) *world {
 			t.Fatalf("insert user: %v", err)
 		}
 	}
+	// PostgreSQL's sequence doesn't move for ids given by hand: the next
+	// account the console creates would take id 1 again
+	if db.IsPostgres() {
+		if _, err := db.Exec(context.Background(), "SELECT setval(pg_get_serial_sequence('users', 'id'), (SELECT MAX(id) FROM users))"); err != nil {
+			t.Fatalf("move the users sequence: %v", err)
+		}
+	}
 	data := t.TempDir()
 	env := map[string]string{"SESSION_SECRET": testSecret}
 	for k, v := range o.env {
