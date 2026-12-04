@@ -152,9 +152,8 @@ func peerIDOfReference(ctx context.Context, db *store.DB, key string) (string, e
 	if key == "" {
 		return "", refusal("empty peer reference")
 	}
-	var id string
-	err := db.QueryRow(ctx, `SELECT id FROM peers WHERE id = ? OR guid = ? OR uuid = ? LIMIT 1`, key, key, key).Scan(&id)
-	if errors.Is(err, sql.ErrNoRows) {
+	id, err := store.PeerOfReference(ctx, db, key)
+	if err == nil && id == "" {
 		return "", refusal("peer not found")
 	}
 	return id, err
@@ -181,7 +180,15 @@ func resolvePeerAssignmentKey(ctx context.Context, db *store.DB, key string, wri
 	if guid != "" || !write {
 		return guid, nil
 	}
+	// Its uuid, unless another device has it too: another app on the same
+	// computer (neodeskapp/neodesk#616)
+	free := false
 	if isUUID(uuid) {
+		if free, err = store.GUIDFreeFor(ctx, db, id, uuid); err != nil {
+			return "", err
+		}
+	}
+	if free {
 		guid = strings.ToLower(uuid)
 	} else if guid, err = randomUUID(); err != nil {
 		return "", err

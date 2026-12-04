@@ -112,17 +112,18 @@ func (s *SQLiteDB) ResolvePeerAssignmentKey(ref string) (string, error) {
 		return "", fmt.Errorf("empty peer reference")
 	}
 	s.mu.RLock()
-	var id string
-	err := s.db.QueryRow(`
-		SELECT id FROM peers
-		WHERE id = ? OR guid = ? OR uuid = ?
-		LIMIT 1`, ref, ref, ref).Scan(&id)
-	s.mu.RUnlock()
-	if err == sql.ErrNoRows {
-		return "", fmt.Errorf("peer not found")
+	rows, err := s.db.Query(peerOfReferenceQuery, ref, ref, ref, ref, ref)
+	if err != nil {
+		s.mu.RUnlock()
+		return "", err
 	}
+	id, err := peerOfReference(rows)
+	s.mu.RUnlock()
 	if err != nil {
 		return "", err
+	}
+	if id == "" {
+		return "", fmt.Errorf("peer not found")
 	}
 	return s.EnsurePeerGUID(id)
 }
@@ -200,7 +201,15 @@ func (s *SQLiteDB) EnsurePeerGUID(id string) (string, error) {
 	if peerGUID != "" {
 		return peerGUID, nil
 	}
+	free := false
 	if isUUIDLike(peerUUID) {
+		var others int
+		if err := s.db.QueryRow(guidTakenQuery, id, strings.ToLower(peerUUID), strings.ToLower(peerUUID)).Scan(&others); err != nil {
+			return "", err
+		}
+		free = others == 0
+	}
+	if free {
 		peerGUID = strings.ToLower(peerUUID)
 	} else {
 		peerGUID = uuid.NewString()
@@ -347,4 +356,45 @@ func (s *SQLiteDB) ListProDeviceRefs(idFilter string, limit, offset int) ([]ProD
 		out = append(out, ProDeviceRef{ID: id, GUID: guid})
 	}
 	return out, total, nil
+}
+
+// peerOfReferenceQuery finds the devices whose id, guid or uuid is the
+// reference (five times), the best match first: id, then guid, then uuid.
+const peerOfReferenceQuery = `
+	SELECT id, CASE WHEN id = ? THEN 0 WHEN guid = ? THEN 1 ELSE 2 END AS hit
+	FROM peers
+	WHERE id = ? OR guid = ? OR uuid = ?
+	ORDER BY hit
+	LIMIT 2`
+
+// guidTakenQuery counts the other devices (id) that have the guid as their
+// guid or their uuid (both lower case).
+const guidTakenQuery = `
+	SELECT COUNT(*) FROM peers
+	WHERE id <> ? AND (LOWER(guid) = ? OR LOWER(uuid) = ?)`
+
+// peerOfReference is the device of peerOfReferenceQuery's rows: the best
+// match, or "" when there is none or only the uuid matches and two devices
+// have it. The uuid is the computer's, and NeoDesk Desktop and the
+// Companion on one computer are two devices with the same one
+// (neodeskapp/neodesk#616).
+func peerOfReference(rows *sql.Rows) (string, error) {
+	defer rows.Close()
+	var ids []string
+	var hits []int
+	for rows.Next() {
+		var id string
+		var hit int
+		if err := rows.Scan(&id, &hit); err != nil {
+			return "", err
+		}
+		ids, hits = append(ids, id), append(hits, hit)
+	}
+	if err := rows.Err(); err != nil {
+		return "", err
+	}
+	if len(ids) == 0 || (hits[0] == 2 && len(ids) > 1) {
+		return "", nil
+	}
+	return ids[0], nil
 }

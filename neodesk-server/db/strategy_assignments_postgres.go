@@ -104,18 +104,35 @@ func (pg *PostgresDB) ResolvePeerAssignmentKey(ref string) (string, error) {
 	if ref == "" {
 		return "", fmt.Errorf("empty peer reference")
 	}
-	var id string
-	err := pg.pool.QueryRow(pg.ctx, `
-		SELECT id FROM peers
+	var ids []string
+	var hits []int
+	rows, err := pg.pool.Query(pg.ctx, `
+		SELECT id, CASE WHEN id = $1 THEN 0 WHEN guid = $1 THEN 1 ELSE 2 END AS hit
+		FROM peers
 		WHERE id = $1 OR guid = $1 OR uuid = $1
-		LIMIT 1`, ref).Scan(&id)
-	if err == pgx.ErrNoRows {
-		return "", fmt.Errorf("peer not found")
-	}
+		ORDER BY hit
+		LIMIT 2`, ref)
 	if err != nil {
 		return "", err
 	}
-	return pg.EnsurePeerGUID(id)
+	for rows.Next() {
+		var id string
+		var hit int
+		if err := rows.Scan(&id, &hit); err != nil {
+			rows.Close()
+			return "", err
+		}
+		ids, hits = append(ids, id), append(hits, hit)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return "", err
+	}
+	// The uuid alone names no device when two have it (peerOfReference)
+	if len(ids) == 0 || (hits[0] == 2 && len(ids) > 1) {
+		return "", fmt.Errorf("peer not found")
+	}
+	return pg.EnsurePeerGUID(ids[0])
 }
 
 func (pg *PostgresDB) ResolveUserAssignmentKey(ref string) (string, error) {
@@ -184,7 +201,17 @@ func (pg *PostgresDB) EnsurePeerGUID(id string) (string, error) {
 	if peerGUID != "" {
 		return peerGUID, nil
 	}
+	free := false
 	if isUUIDLike(peerUUID) {
+		var others int
+		if err := pg.pool.QueryRow(pg.ctx, `
+			SELECT COUNT(*) FROM peers
+			WHERE id <> $1 AND (LOWER(guid) = $2 OR LOWER(uuid) = $2)`, id, strings.ToLower(peerUUID)).Scan(&others); err != nil {
+			return "", err
+		}
+		free = others == 0
+	}
+	if free {
 		peerGUID = strings.ToLower(peerUUID)
 	} else {
 		peerGUID = uuid.NewString()

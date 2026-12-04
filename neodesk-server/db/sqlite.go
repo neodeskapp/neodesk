@@ -1153,21 +1153,37 @@ func (s *SQLiteDB) GetPeersByIDs(ids []string) (map[string]*Peer, error) {
 }
 
 // GetPeerByUUID returns the device with the uuid that is not deleted, or
-// nil if there is none.
+// nil if there is none or more than one. The uuid is the computer's: NeoDesk
+// Desktop and the Companion on one computer are two devices with the same
+// one (neodeskapp/neodesk#616), and it names neither.
 func (s *SQLiteDB) GetPeerByUUID(uuid string) (*Peer, error) {
 	s.mu.RLock()
-	var id string
-	err := s.db.QueryRow(`SELECT id FROM peers WHERE uuid = ? AND (soft_deleted IS NULL OR soft_deleted = 0)`, uuid).Scan(&id)
-	s.mu.RUnlock()
-
-	if err == sql.ErrNoRows {
-		return nil, nil
+	rows, err := s.db.Query(`SELECT id FROM peers WHERE uuid = ? AND (soft_deleted IS NULL OR soft_deleted = 0) LIMIT 2`, uuid)
+	if err != nil {
+		s.mu.RUnlock()
+		return nil, err
 	}
+	var ids []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			s.mu.RUnlock()
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	err = rows.Err()
+	rows.Close()
+	s.mu.RUnlock()
 	if err != nil {
 		return nil, err
 	}
+	if len(ids) != 1 {
+		return nil, nil
+	}
 
-	return s.GetPeer(id)
+	return s.GetPeer(ids[0])
 }
 
 // UpsertPeer inserts or updates a peer record.

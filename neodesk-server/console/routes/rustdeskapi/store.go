@@ -634,17 +634,12 @@ func (s *clientStore) resolvePeerAssignmentKey(ctx context.Context, ref string) 
 	if key == "" {
 		return "", assignError("empty peer reference")
 	}
-	var id string
-	err := s.db.QueryRow(ctx, `
-                SELECT id FROM peers
-                WHERE id = ? OR guid = ? OR uuid = ?
-                LIMIT 1
-            `, key, key, key).Scan(&id)
-	if errors.Is(err, sql.ErrNoRows) {
-		return "", assignError("peer not found")
-	}
+	id, err := store.PeerOfReference(ctx, s.db, key)
 	if err != nil {
 		return "", err
+	}
+	if id == "" {
+		return "", assignError("peer not found")
 	}
 	var uuid, guid string
 	err = s.db.QueryRow(ctx, `SELECT COALESCE(uuid, '') AS uuid, COALESCE(guid, '') AS guid FROM peers WHERE id = ?`, id).Scan(&uuid, &guid)
@@ -657,7 +652,15 @@ func (s *clientStore) resolvePeerAssignmentKey(ctx context.Context, ref string) 
 	if guid != "" {
 		return guid, nil
 	}
+	// Its uuid, unless another device has it too: another app on the same
+	// computer (neodeskapp/neodesk#616)
+	free := false
 	if utf16Len(uuid) == 36 && strings.Count(uuid, "-") == 4 {
+		if free, err = store.GUIDFreeFor(ctx, s.db, id, uuid); err != nil {
+			return "", err
+		}
+	}
+	if free {
 		guid = jsbind.ToLower(uuid)
 	} else if guid, err = randomUUID(); err != nil {
 		return "", err
@@ -1278,13 +1281,12 @@ func (s *clientStore) assignmentSummary(ctx context.Context, strategyGUID string
 func (s *clientStore) assignedPeerIDs(ctx context.Context, keys []string) (map[string]string, error) {
 	out := map[string]string{}
 	for _, key := range keys {
-		var id string
-		err := s.db.QueryRow(ctx, `SELECT id FROM peers WHERE guid = ? OR uuid = ? OR id = ? LIMIT 1`, key, key, key).Scan(&id)
-		if errors.Is(err, sql.ErrNoRows) {
-			continue
-		}
+		id, err := store.PeerOfReference(ctx, s.db, key)
 		if err != nil {
 			return nil, fmt.Errorf("find the device of assignment %q: %w", key, err)
+		}
+		if id == "" {
+			continue
 		}
 		out[key] = id
 	}
