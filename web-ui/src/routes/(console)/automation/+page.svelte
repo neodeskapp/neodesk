@@ -56,6 +56,7 @@
 		stateTone
 	} from '#lib/maintenance/model.ts';
 	import { recipientSummary } from '#lib/channels/model.ts';
+	import { readingText } from '#lib/automation/reading.ts';
 	import { formatDateTime, formatNumber } from '#lib/i18n/format.ts';
 	import { t, pluralKey, tn } from '#lib/i18n/i18n.svelte.ts';
 	import {
@@ -725,10 +726,12 @@
 {#snippet alertRuleCell(a: Alert)}{#if a.rule_name}{a.rule_name}{:else}<Empty />{/if}{/snippet}
 {#snippet alertDeviceCell(a: Alert)}{#if a.device_id}<ValueCopy value={a.device_id} />{:else}<Empty
 		/>{/if}{/snippet}
-{#snippet alertDetailsCell(
-	a: Alert
-)}{#if a.message}{a.message}{:else if a.measured_value !== null}{formatNumber(a.measured_value)}{:else}<Empty
-		/>{/if}{/snippet}
+{#snippet alertDetailsCell(a: Alert)}{@const reading = readingText(
+		a.reading,
+		t
+	)}{#if reading}{reading}{:else if a.message}{a.message}{:else if a.measured_value !== null}{formatNumber(
+			a.measured_value
+		)}{:else}<Empty />{/if}{/snippet}
 {#snippet alertSeverityCell(a: Alert)}<Status
 		tone={severityTone(a.severity)}
 		label={labelFor(t, 'severity', a.severity)}

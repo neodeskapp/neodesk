@@ -101,7 +101,7 @@ func (s *Server) sendQuietSummary(ctx context.Context, sum *maintenance.Summary)
 	items := make([]mail.AlertSummaryItem, 0, len(sum.Items))
 	var lines []string
 	for _, it := range sum.Items {
-		items = append(items, mail.AlertSummaryItem{DeviceID: it.DeviceID, Severity: it.Severity, Message: it.Message, TriggeredAt: it.TriggeredAt})
+		items = append(items, mail.AlertSummaryItem{DeviceID: it.DeviceID, Severity: it.Severity, Message: it.Message, TriggeredAt: it.TriggeredAt, Reading: it.Reading})
 		lines = append(lines, it.Message)
 	}
 	if d.Mail != nil {

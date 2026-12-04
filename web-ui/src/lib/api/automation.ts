@@ -227,7 +227,9 @@ export const Alert = v.looseObject({
 	held_by: Str,
 	held_window_id: Str,
 	/** Recorded in its rule's quiet hours, not sent */
-	quiet: Bool
+	quiet: Bool,
+	/** What the rule saw (#lib/automation/reading.ts); absent for older alerts */
+	reading: v.optional(v.nullable(v.looseObject({})), null)
 });
 export type Alert = v.InferOutput<typeof Alert>;
 

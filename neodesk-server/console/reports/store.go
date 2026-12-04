@@ -489,6 +489,9 @@ func (e *Engine) alertRules(ctx context.Context) ([]*goapi.Object, error) {
 // alerts of the report's period with their rule's name. A scope keeps the
 // alerts of its devices and those that name no device. The security
 // alerts' digests are left out, as their rules are in alertRules (#468).
+// alertReportColumns are the alert_history columns an Alert Report lists
+const alertReportColumns = "h.id, h.rule_id, h.device_id, h.severity, h.message, h.triggered_at, h.acknowledged, h.acknowledged_by, h.acknowledged_at, h.created_at"
+
 func (e *Engine) alertHistory(ctx context.Context, f Filters) ([]*goapi.Object, error) {
 	period, args, err := e.inPeriod("h.triggered_at", f.from, f.to)
 	if err != nil {
@@ -499,7 +502,9 @@ func (e *Engine) alertHistory(ctx context.Context, f Filters) ([]*goapi.Object, 
 		condition = " AND (h.device_id IS NULL OR " + condition + ")"
 		args = append(args, arg)
 	}
-	rows, err := e.rows(ctx, "SELECT h.*, r.name as rule_name FROM alert_history h LEFT JOIN alert_rules r ON h.rule_id = r.id WHERE (r.id IS NULL OR r."+alerts.NotSecurityRule+")"+period+condition+" ORDER BY h.triggered_at DESC LIMIT 200", args...)
+	// The columns by name: the report and its CSV show what Node's do, not
+	// the columns only this server has (reading, #583)
+	rows, err := e.rows(ctx, "SELECT "+alertReportColumns+", r.name as rule_name FROM alert_history h LEFT JOIN alert_rules r ON h.rule_id = r.id WHERE (r.id IS NULL OR r."+alerts.NotSecurityRule+")"+period+condition+" ORDER BY h.triggered_at DESC LIMIT 200", args...)
 	if err != nil {
 		return nil, fmt.Errorf("read the alert history: %w", err)
 	}

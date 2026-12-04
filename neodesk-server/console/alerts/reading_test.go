@@ -38,3 +38,26 @@ func TestAnAlertMailGetsTheReading(t *testing.T) {
 		}
 	})
 }
+
+// The alert history keeps what the rule saw beside the English message,
+// so the summary mail of quiet hours and the Alerts tab can write it in
+// their reader's language later (#583).
+func TestTheAlertHistoryKeepsTheReading(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		addRule(t, db, "cpu_usage", "gte", 80, nil)
+		engine := New(Options{DB: db, Logger: &logLines{}})
+		if err := engine.EvaluateTelemetry(context.Background(), jsbind.String("dev-1"), Telemetry{
+			CPUUsagePercent: jsbind.Number(92.5), MemoryUsedBytes: jsbind.Number(1), MemoryTotalBytes: jsbind.Number(4),
+		}); err != nil {
+			t.Fatal(err)
+		}
+		engine.Wait()
+		var message, reading string
+		if err := db.QueryRow(context.Background(), `SELECT message, COALESCE(reading, '') FROM alert_history`).Scan(&message, &reading); err != nil {
+			t.Fatal(err)
+		}
+		if message != "Rule: cpu_usage = 92.5 (gte 80)" || reading != `{"kind":"metric","metric":"cpu_usage","op":"gte","value":92.5,"threshold":80}` {
+			t.Errorf("message %q, reading %q", message, reading)
+		}
+	})
+}

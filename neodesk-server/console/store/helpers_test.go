@@ -258,6 +258,10 @@ type laterColumn struct {
 	// sqliteRow and postgresRow are what an existing row reads in the new
 	// column ("NULL" for none).
 	sqliteRow, postgresRow string
+	// sqliteAfter is the last column definition of a table with a table
+	// constraint: SQLite writes the new column after it, before the
+	// constraint. "" for a table without one (the column goes last).
+	sqliteAfter string
 }
 
 // laterColumns are the columns after users.disabled, in the order Migrate
@@ -265,7 +269,9 @@ type laterColumn struct {
 // here, and its index (if any) to laterIndexes.
 var laterColumns = []laterColumn{
 	{"audit_log", "target_user_id", "type=INTEGER notnull=0 default=NULL pk=0", "target_user_id INTEGER DEFAULT NULL",
-		`type=bigint notnull=false default=<none> identity="" generated=""`, "NULL", "NULL"},
+		`type=bigint notnull=false default=<none> identity="" generated=""`, "NULL", "NULL", ""},
+	{"alert_history", "reading", "type=TEXT notnull=0 default=NULL pk=0", "reading TEXT DEFAULT NULL",
+		`type=text notnull=false default=<none> identity="" generated=""`, "NULL", "NULL", "created_at TEXT DEFAULT (datetime('now'))"},
 }
 
 // withLaterRows is a snapshot's rows as Migrate leaves them: every row of
@@ -315,6 +321,10 @@ func (c catalog) withLater(postgres bool) catalog {
 		}
 		out[key] = fmt.Sprintf("#%d %s", columns, col.sqlite)
 		text := out["table:"+col.table]
+		if col.sqliteAfter != "" && strings.Contains(text, col.sqliteAfter) {
+			out["table:"+col.table] = strings.Replace(text, col.sqliteAfter, col.sqliteAfter+", "+col.sqliteText, 1)
+			continue
+		}
 		out["table:"+col.table] = text[:strings.LastIndex(text, ")")] + ", " + col.sqliteText + ")"
 	}
 	for _, idx := range laterIndexes {

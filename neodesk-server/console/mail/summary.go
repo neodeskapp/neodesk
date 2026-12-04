@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/alertreading"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
@@ -25,6 +26,9 @@ type AlertSummaryItem struct {
 	DeviceID, Severity, Message string
 	// TriggeredAt is ISO text.
 	TriggeredAt string
+	// Reading is what the rule saw (alertreading.Stored as JSON): the mail
+	// writes it in the reader's language instead of the stored message.
+	Reading string
 }
 
 // maxSummaryLines is how many alerts a summary mail lists; the rest are
@@ -33,7 +37,7 @@ const maxSummaryLines = 50
 
 // alertSummaryMail writes the summary in the words' language: the rule
 // and the number of alerts in the subject, one line per alert (time,
-// device, message), a button to the alerts.
+// device, what the rule saw), a button to the alerts.
 func alertSummaryMail(sum AlertSummary, w mailWords, f AlertFacts) brandmail.Mail {
 	reader := f.Reader.For(w.lang)
 	count := reader.Int(int64(len(sum.Items)))
@@ -56,7 +60,11 @@ func alertSummaryMail(sum AlertSummary, w mailWords, f AlertFacts) brandmail.Mai
 		if device == "" {
 			device = "N/A"
 		}
-		lines = append(lines, when+", "+device+" ("+severity+"): "+it.Message)
+		message := it.Message
+		if text, ok := alertreading.TextOf(it.Reading, w.say, reader); ok {
+			message = text
+		}
+		lines = append(lines, when+", "+device+" ("+severity+"): "+message)
 	}
 	m := brandmail.Mail{
 		Kind: "alert-summary", T: w.translate(), Lang: w.lang, Automatic: true, Unsubscribe: NotifyAlert,

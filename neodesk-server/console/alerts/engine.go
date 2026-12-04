@@ -319,8 +319,9 @@ func (e *Engine) evaluateAgainst(ctx context.Context, rules []Rule, deviceID jsb
 		if math.IsNaN(limit) || math.IsInf(limit, 0) {
 			continue
 		}
-		// The mails and channel messages write what the rule saw in their
-		// reader's language; the stored message stays English (#583)
+		// The mails, channel messages, summary mails and the Alerts tab
+		// write what the rule saw in their reader's language; the stored
+		// message stays English (#583)
 		reading := &alertreading.Reading{Metric: metricType, Op: op, Value: metric, Threshold: limit}
 
 		cooldown, err := ruleCooldown(rule.CooldownSecs)
@@ -373,7 +374,7 @@ func (e *Engine) evaluateAgainst(ctx context.Context, rules []Rule, deviceID jsb
 			// The database stamps the alert: its clock is the one the
 			// cooldown is checked against
 			var err error
-			triggeredAt, err = s.createAlert(ctx, NewAlert{RuleID: rule.ID, DeviceID: deviceID, Severity: severity, Message: jsbind.String(message)})
+			triggeredAt, err = s.createAlert(ctx, NewAlert{RuleID: rule.ID, DeviceID: deviceID, Severity: severity, Message: jsbind.String(message), Reading: reading.Store()})
 			if err != nil || (decision.Hold == nil && !decision.Quiet) {
 				return err
 			}

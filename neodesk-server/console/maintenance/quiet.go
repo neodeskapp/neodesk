@@ -182,6 +182,9 @@ type SummaryItem struct {
 	Severity    string `json:"severity"`
 	Message     string `json:"message"`
 	TriggeredAt string `json:"triggered_at"`
+	// Reading is what the rule saw (alertreading.Stored as JSON), "" for
+	// an alert from before it was kept.
+	Reading string `json:"reading,omitempty"`
 }
 
 // Summary is what a rule recorded in its quiet hours.
@@ -256,7 +259,8 @@ func (s *Service) summaryOf(ctx context.Context, ruleID int64, claim string) (*S
 	sum := &Summary{RuleID: ruleID}
 	_ = s.o.DB.QueryRow(ctx, `SELECT COALESCE(name, ''), COALESCE(description, ''), COALESCE(notify_emails, '') FROM alert_rules WHERE id = ?`, ruleID).
 		Scan(&sum.RuleName, &sum.Description, &sum.NotifyEmails)
-	rows, err := s.o.DB.Query(ctx, `SELECT h.id, COALESCE(h.device_id, ''), COALESCE(h.severity, ''), COALESCE(h.message, ''), CAST(h.triggered_at AS TEXT)
+	rows, err := s.o.DB.Query(ctx, `SELECT h.id, COALESCE(h.device_id, ''), COALESCE(h.severity, ''), COALESCE(h.message, ''), CAST(h.triggered_at AS TEXT),
+		COALESCE(h.reading, '')
 		FROM maintenance_alert_marks m JOIN alert_history h ON h.id = m.alert_id WHERE m.summary_claim = ? ORDER BY h.id`, claim)
 	if err != nil {
 		return nil, err
@@ -264,7 +268,7 @@ func (s *Service) summaryOf(ctx context.Context, ruleID int64, claim string) (*S
 	defer rows.Close()
 	for rows.Next() {
 		var it SummaryItem
-		if err := rows.Scan(&it.AlertID, &it.DeviceID, &it.Severity, &it.Message, &it.TriggeredAt); err != nil {
+		if err := rows.Scan(&it.AlertID, &it.DeviceID, &it.Severity, &it.Message, &it.TriggeredAt, &it.Reading); err != nil {
 			return nil, err
 		}
 		sum.Items = append(sum.Items, it)

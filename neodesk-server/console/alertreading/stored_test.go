@@ -1,0 +1,39 @@
+package alertreading
+
+import (
+	"testing"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
+)
+
+// A reading kept in the alert history comes back as the same text the
+// alert mail wrote, in the reader's language and formats; what can't be
+// read leaves the stored message (#583).
+func TestStoredReadingsComeBackInTheReadersWords(t *testing.T) {
+	de := fakeSay(map[string]string{
+		"automation.type_cpu_usage":          "CPU-Auslastung (%)",
+		"automation.reading_gt":              "{metric}: {value}, über {threshold}",
+		"automation.reading_date_ahead":      "{field}: {date} (noch {days})",
+		"automation.reading_date_restricted": "{field}: fällig in {days} (das Datum ist geschützt)",
+	})
+	reader := humanize.ForAccount(humanize.Account{Language: "de", Formats: "de-DE", Zone: time.UTC})
+	for _, c := range []struct {
+		name, stored, want string
+		ok                 bool
+	}{
+		{"metric", (&Reading{Metric: "cpu_usage", Op: "gt", Value: 1092.5, Threshold: 90}).Store(), "CPU-Auslastung (%): 1.092,5, über 90", true},
+		{"zero value", (&Reading{Metric: "cpu_usage", Op: "gt", Value: 0, Threshold: -1}).Store(), "CPU-Auslastung (%): 0, über -1", true},
+		{"date", (&DateReading{Field: "Garantieende", Date: "2027-01-05", Left: 33, Days: 60}).Store(), "Garantieende: 05.01.2027 (noch 33 Tg.)", true},
+		{"restricted date", (&DateReading{Field: "Garantieende", Days: 60}).Store(), "Garantieende: fällig in 60 Tg. (das Datum ist geschützt)", true},
+		{"none", (*Reading)(nil).Store(), "", false},
+		{"not JSON", "Rule: cpu_usage = 92.5 (gt 90)", "", false},
+		{"unknown kind", `{"kind":"other"}`, "", false},
+		{"metric without a value", `{"kind":"metric","metric":"cpu_usage","op":"gt","threshold":90}`, "", false},
+	} {
+		got, ok := TextOf(c.stored, de, reader)
+		if got != c.want || ok != c.ok {
+			t.Errorf("%s (%s): %q %v, want %q %v", c.name, c.stored, got, ok, c.want, c.ok)
+		}
+	}
+}

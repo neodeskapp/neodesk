@@ -43,3 +43,23 @@ func TestAlertSummaryMailCountsInTheReadersNumbers(t *testing.T) {
 		t.Errorf("subject %q, last line %q", m.Subject, m.Details[len(m.Details)-1])
 	}
 }
+
+// The summary mail writes what each rule saw in the reader's language and
+// formats, as the alert mail does; an alert from before the reading was
+// kept shows its stored message (#583).
+func TestAlertSummaryMailSaysTheReadingInTheReadersLanguage(t *testing.T) {
+	w := (&Service{}).words()
+	w.lang = "de"
+	sum := AlertSummary{RuleName: "CPU", NotifyEmails: "ops@example.org", Items: []AlertSummaryItem{
+		{DeviceID: "PC1", Severity: "warning", Message: "CPU: cpu_usage = 1092.5 (gt 90)", TriggeredAt: "2026-12-01T23:00:00Z",
+			Reading: `{"kind":"metric","metric":"cpu_usage","op":"gt","value":1092.5,"threshold":90}`},
+		{DeviceID: "PC2", Severity: "warning", Message: "CPU: cpu_usage = 95 (gt 90)", TriggeredAt: "2026-12-01T23:05:00Z"},
+	}}
+	m := alertSummaryMail(sum, w, AlertFacts{Server: "Fernhill", Reader: brandmail.In(time.UTC)})
+	// The words come from the service's language files (none here, so
+	// English), the numbers from the German reader
+	want := "CPU use (%): 1.092,5, above 90"
+	if len(m.Details) != 2 || !strings.HasSuffix(m.Details[0], "PC1 (Warning): "+want) || !strings.HasSuffix(m.Details[1], "PC2 (Warning): CPU: cpu_usage = 95 (gt 90)") {
+		t.Errorf("details %q", m.Details)
+	}
+}

@@ -169,6 +169,9 @@ type NewAlert struct {
 	// TriggeredAt is the time as ISO text; when it is not set the alert
 	// gets the database's time, the clock GetRecentAlert checks against.
 	TriggeredAt jsbind.Value
+	// Reading is what the rule saw (alertreading.Stored as JSON), stored
+	// as NULL when it is "".
+	Reading string
 }
 
 // CreateAlert writes an alert (dbAdapter createAlert), with the values
@@ -192,8 +195,12 @@ func CreateAlert(ctx context.Context, q store.Querier, alert NewAlert) (string, 
 	if err != nil {
 		return "", err
 	}
-	_, err = q.Exec(ctx, `INSERT INTO alert_history (rule_id, device_id, severity, message, triggered_at)
-		VALUES (?, ?, ?, ?, ?)`, args...)
+	var reading any
+	if alert.Reading != "" {
+		reading = alert.Reading
+	}
+	_, err = q.Exec(ctx, `INSERT INTO alert_history (rule_id, device_id, severity, message, triggered_at, reading)
+		VALUES (?, ?, ?, ?, ?, ?)`, append(args, reading)...)
 	if err != nil {
 		return "", fmt.Errorf("write the alert: %w", err)
 	}

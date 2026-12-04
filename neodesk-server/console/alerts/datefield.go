@@ -364,7 +364,7 @@ func (e *Engine) raiseDateAlert(ctx context.Context, rule Rule, f *devicefields.
 			return err
 		}
 		ok = true
-		triggeredAt, err = CreateAlert(ctx, tx, NewAlert{RuleID: rule.ID, DeviceID: jsbind.String(device), Severity: severity, Message: jsbind.String(message)})
+		triggeredAt, err = CreateAlert(ctx, tx, NewAlert{RuleID: rule.ID, DeviceID: jsbind.String(device), Severity: severity, Message: jsbind.String(message), Reading: reading.Store()})
 		if err != nil || (decision.Hold == nil && !decision.Quiet) {
 			return err
 		}

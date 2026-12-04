@@ -317,7 +317,36 @@ func listAlerts(ctx context.Context, db *store.DB, filter alertFilter) ([]record
 	if err != nil || len(alerts) == 0 {
 		return alerts, err
 	}
+	for i := range alerts {
+		alerts[i] = withReading(alerts[i])
+	}
 	return withMarks(ctx, db, alerts)
+}
+
+// withReading gives the column reading (alertreading.Stored, JSON text)
+// as an object, so the Alerts tab writes what the rule saw in the
+// reader's language (#583). An alert without one (from before the
+// column, or from a Node console) has no reading member, as before.
+func withReading(a record) record {
+	for i, column := range a.columns {
+		if column != "reading" {
+			continue
+		}
+		text := ""
+		if cell, ok := a.values[i].(*jsbind.Cell); ok {
+			if v := cell.Value(); v.IsString() {
+				text = v.Str()
+			}
+		}
+		columns := append(append([]string(nil), a.columns[:i]...), a.columns[i+1:]...)
+		values := append(append([]any(nil), a.values[:i]...), a.values[i+1:]...)
+		if text != "" && json.Valid([]byte(text)) {
+			columns = append(columns, "reading")
+			values = append(values, json.RawMessage(text))
+		}
+		return record{columns: columns, values: values}
+	}
+	return a
 }
 
 const heldAlerts = "SELECT alert_id FROM maintenance_alert_marks WHERE kind = 'window'"
