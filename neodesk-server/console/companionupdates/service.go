@@ -78,6 +78,11 @@ type Options struct {
 	Now   func() time.Time
 	// Audit records an import or a rebuild the automatic import made.
 	Audit func(ctx context.Context, action, details string)
+	// SyncPeers brings the console's device table up to date with the
+	// server's before the rollout reads it, so a Companion is listed once
+	// its device is known to the server (devicegroups.SyncServerPeers).
+	// Nil skips it.
+	SyncPeers func(ctx context.Context)
 }
 
 // Service is safe for concurrent use.

@@ -14,7 +14,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/generator"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
@@ -251,4 +253,45 @@ func TestCompanionRolloutFirstRun(t *testing.T) {
 			t.Fatalf("unassigned again: %+v", got)
 		}
 	})
+}
+
+// A Companion is on the Rollout page once it sent a heartbeat, without
+// anyone opening the devices list first: the rollout copies the server's
+// devices into the console's device table before it reads it. Before,
+// the page listed only devices that copy had already brought over (#657).
+func TestCompanionRolloutListsDevicesTheConsoleHasNotCopied(t *testing.T) {
+	db := storetest.Migrated(t)
+	ctx := context.Background()
+	if _, err := db.Exec(ctx, `CREATE TABLE peers (id TEXT PRIMARY KEY, uuid TEXT DEFAULT '', pk BLOB, ip TEXT DEFAULT '',
+		user TEXT DEFAULT '', hostname TEXT DEFAULT '', os TEXT DEFAULT '', version TEXT DEFAULT '', status TEXT DEFAULT 'OFFLINE',
+		last_online TEXT, created_at TEXT, banned INTEGER DEFAULT 0, banned_at TEXT, ban_reason TEXT DEFAULT '',
+		soft_deleted INTEGER DEFAULT 0, tags TEXT DEFAULT '')`); err != nil {
+		t.Fatal(err)
+	}
+	pub, _, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The signal server knows the device; the console's copy doesn't yet
+	if _, err := db.Exec(ctx, `INSERT INTO peers (id, pk, status, created_at) VALUES ('fresh-pc', ?, 'ONLINE', '2026-12-03 03:00:00')`, []byte(pub)); err != nil {
+		t.Fatal(err)
+	}
+	groups := devicegroups.New(devicegroups.Options{DB: db, Access: access.New(db, nil, access.Options{})})
+	data := t.TempDir()
+	c := &clock{now: time.Date(2026, 12, 3, 3, 0, 0, 0, time.UTC)}
+	s := New(Options{Store: db, Releases: companionreleases.New(companionreleases.Options{DataDir: data}),
+		DataDir: data, Now: c.Now, SyncPeers: groups.SyncServerPeers})
+	release(t, s.Releases(), "companion-v0.0.91", true)
+	q := Query{DeviceID: "fresh-pc", Kind: KindGeneric, Platform: "windows", Arch: "x86_64", Format: "msi",
+		Identity: hex.EncodeToString(pub), Version: "0.0.15", Protocol: 1}
+	if got := s.Answer(ctx, q); got == nil || got.Version != "0.0.91" {
+		t.Fatalf("heartbeat answer: %+v", got)
+	}
+	state, err := s.Rollout(ctx)
+	if err != nil || len(state.Devices) != 1 || state.Devices[0].DeviceID != q.DeviceID || !state.Devices[0].Assignable {
+		t.Fatalf("Rollout before anyone opened the devices list: %+v, %v", state.Devices, err)
+	}
+	if err := s.Assign(ctx, q.DeviceID, Pilot); err != nil {
+		t.Fatalf("assign to Pilot: %v", err)
+	}
 }
