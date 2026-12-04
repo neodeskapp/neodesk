@@ -10,6 +10,7 @@
 	import { untrack } from 'svelte';
 	import { ApiError } from '#lib/api/client.ts';
 	import { createRole, updateRole, type CustomRoleAnswer, type RoleInfo } from '#lib/api/roles.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { ROLE_DESCRIPTION_MAX, ROLE_LABEL_MAX, roleErrorText } from '#lib/people/permissions.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -81,7 +82,7 @@
 		} catch (err) {
 			error =
 				err instanceof ApiError
-					? roleErrorText({ code: err.code, message: err.message }, t)
+					? roleErrorText({ code: err.code, message: err.message }, t, formatNumber)
 					: tf('permissions.save_failed', 'Could not save.');
 		} finally {
 			busy = false;

@@ -27,7 +27,7 @@
   settings search) opens a permission's row.
 -->
 <script lang="ts">
-	import { formatList } from '#lib/i18n/format.ts';
+	import { formatList, formatNumber } from '#lib/i18n/format.ts';
 	import { tick, untrack } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { page } from '$app/state';
@@ -291,7 +291,7 @@
 				'permissions.in_use_message',
 				'It can be deleted once nothing uses it. Still using it: {list}.',
 				{
-					list: lister('conjunction')(roleUsesList(uses, t))
+					list: lister('conjunction')(roleUsesList(uses, t, formatNumber))
 				}
 			)
 		});
