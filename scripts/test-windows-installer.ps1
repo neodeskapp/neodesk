@@ -1887,6 +1887,114 @@ function Test-BinaryFileIsChecked {
     Remove-Item -Recurse -Force $dir
 }
 
+# #758: a file given with -Binary is looked up by its SHA-256 in the
+# releases' SHA256SUMS before it runs: a release's file runs only after
+# the match and the list's signature; -Release names the one release to
+# look at; a file no release lists runs only after a warning that says so.
+# GitHub's API comes after the releases named without it, and its used-up
+# limit is named.
+function Test-BinaryIsLookedUpBeforeItRuns {
+    if ($IsWindows) { return }
+    $dir = New-TestInstall
+    $savedTemp = $env:TEMP
+    $env:TEMP = Join-Path $dir 'temp'
+    New-Item -ItemType Directory -Path $env:TEMP -Force | Out-Null
+    $rel = Join-Path $dir 'releases'
+    $script:events = Join-Path $dir 'events'
+    foreach ($t in @('v4.0.0-rc.2', 'v3.6.0', 'v3.7.0-rc.1')) { New-Item -ItemType Directory -Path (Join-Path $rel $t) -Force | Out-Null }
+    # The given file writes down each run and says its version
+    $given = Join-Path $dir 'neodesk-server-windows-amd64.exe'
+    Set-Content -Path $given -Value "#!/bin/sh`n# upgrade-env --from FILE`necho RUN >> '$($script:events)'`necho 'neodesk-server 3.7.0-rc.1 (built 2026-12-03T03:53:07Z, commit x)'"
+    chmod +x $given
+    $sum = (Get-FileHash -Path $given -Algorithm SHA256).Hash.ToLower()
+    Set-Content -Path (Join-Path $rel 'v3.7.0-rc.1/SHA256SUMS') -Value "$sum  neodesk-server-windows-amd64.exe"
+    Set-Content -Path (Join-Path $rel 'v4.0.0-rc.2/SHA256SUMS') -Value 'aaaa  neodesk-server-windows-amd64.exe'
+    Set-Content -Path (Join-Path $rel 'v3.6.0/SHA256SUMS') -Value 'bbbb  neodesk-server-windows-amd64.exe'
+    foreach ($t in @('v4.0.0-rc.2', 'v3.6.0', 'v3.7.0-rc.1')) { Set-Content -Path (Join-Path $rel "$t/SHA256SUMS.sig") -Value 'c2ln' }
+    function Invoke-WebRequest {
+        param($Uri, $OutFile, [switch]$UseBasicParsing, $TimeoutSec, $ErrorAction)
+        Add-Content -Path $script:events -Value "GET $Uri"
+        $prefix = 'https://github.com/neodeskapp/neodesk/releases/download/'
+        $from = Join-Path $rel ("$Uri".Substring([Math]::Min($prefix.Length, "$Uri".Length)))
+        if (-not "$Uri".StartsWith($prefix) -or -not (Test-Path $from)) { throw [System.Net.WebException]::new('The remote server returned an error: (404) Not Found.') }
+        Copy-Item -Path $from -Destination $OutFile -Force
+    }
+    function Get-LatestReleaseTag { Add-Content -Path $script:events -Value 'GET latest'; 'v3.6.0' }
+    function Get-GitHubReleaseTags {
+        param([int]$Count)
+        Add-Content -Path $script:events -Value 'GET api'
+        if ($script:limited) { return @{ Problem = "GitHub's API limit for this address (60 requests an hour without a token) is used up until 14:05" } }
+        return @{ Tags = @('v4.0.0-rc.2', 'v3.7.0-rc.1', 'v3.6.0') }
+    }
+    $script:installedExe = Join-Path $dir 'installed.exe'
+    function Get-ServerBinaryPath { $script:installedExe }
+    function Test-BinaryChecksFileLists { param($Path) $true }
+    $script:verifyRc = 0
+    # The installed binary: verify-release writes the check down
+    Set-Content -Path (Join-Path $dir 'installed.exe') -Value "#!/bin/sh`necho SIGNATURE `"`$@`" >> '$($script:events)'`nexit `${VERIFY_RC:-0}"
+    chmod +x (Join-Path $dir 'installed.exe')
+    $script:UPDATE_GITHUB_OWNER = 'neodeskapp'
+    $script:UPDATE_GITHUB_REPO = 'neodesk'
+    $script:UPDATE_GITHUB_BRANCH = 'main'
+    $script:BINARY_FILE = $given
+    $script:SKIP_VERIFY = $false
+    $script:FROM_SOURCE = $false
+    $savedVersion = $script:VERSION
+    $script:VERSION = '4.0.0-rc.2'
+    $run = {
+        Set-Content -Path $script:events -Value ''
+        $out = (Get-StagedServerBinary 6>&1 | Out-String -Width 4096)
+        $lines = @(Get-Content $script:events)
+        $firstRun = [array]::IndexOf($lines, 'RUN')
+        $sig = -1
+        for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -like 'SIGNATURE verify-release --sums*') { $sig = $i; break } }
+        [pscustomobject]@{ Out = $out; Lines = $lines; FirstRun = $firstRun; Signature = $sig }
+    }
+
+    $r = & $run
+    if ($r.Out -notmatch '(?m)True\s*$' -or $r.Out -notmatch 'matches neodesk-server-windows-amd64\.exe of the release v3\.7\.0-rc\.1') { Fail "a release's binary: $($r.Out)" }
+    if ($r.Signature -lt 0 -or $r.FirstRun -lt 0 -or $r.Signature -gt $r.FirstRun) { Fail "the file ran before its release was checked: $($r.Lines -join ' | ')" }
+    if (@($r.Lines | Where-Object { $_ -match 'SHA256SUMS$' })[0] -notmatch 'download/v4\.0\.0-rc\.2/SHA256SUMS$') { Fail "this installer's release was not looked at first: $($r.Lines -join ' | ')" }
+    if (($r.Lines -join "`n") -notmatch 'download/v3\.6\.0/SHA256SUMS') { Fail "the newest release was not looked at: $($r.Lines -join ' | ')" }
+
+    $env:VERIFY_RC = '1'
+    $r = & $run
+    $env:VERIFY_RC = $null
+    if ($r.Out -notmatch '(?m)False\s*$' -or $r.FirstRun -ge 0) { Fail "a release whose signature does not verify: ran $($r.FirstRun), $($r.Out)" }
+
+    $script:BINARY_RELEASE_GIVEN = 'v4.0.0-rc.2'
+    $r = & $run
+    if ($r.Out -notmatch '(?m)False\s*$' -or $r.Out -notmatch 'not a file of the release v4\.0\.0-rc\.2' -or $r.FirstRun -ge 0) { Fail "a file -Release does not list: $($r.Out)" }
+    $script:BINARY_RELEASE_GIVEN = 'v3.7.0-rc.1'
+    $r = & $run
+    if ($r.Out -notmatch '(?m)True\s*$' -or @($r.Lines | Where-Object { $_ -like 'GET *' }).Count -gt 2) { Fail "-Release of the file's release: $($r.Lines -join ' | ') $($r.Out)" }
+    $script:BINARY_RELEASE_GIVEN = ''
+
+    # Another machine's binary is refused before it runs
+    Set-Content -Path (Join-Path $rel 'v3.7.0-rc.1/SHA256SUMS') -Value "$sum  neodesk-server-linux-amd64"
+    $r = & $run
+    if ($r.Out -notmatch 'neodesk-server-linux-amd64 of the release v3\.7\.0-rc\.1, not neodesk-server-windows-amd64\.exe' -or $r.FirstRun -ge 0) { Fail "another machine's binary: $($r.Out)" }
+
+    # A changed file: it runs only after the warning, then its version's release refuses it
+    Set-Content -Path (Join-Path $rel 'v3.7.0-rc.1/SHA256SUMS') -Value 'cccc  neodesk-server-windows-amd64.exe'
+    $r = & $run
+    if ($r.Out -notmatch '(?m)False\s*$' -or $r.Out -notmatch "No release lists the binary's SHA-256 \(looked at v4\.0\.0-rc\.2 v3\.6\.0 v3\.7\.0-rc\.1\)" -or $r.Out -notmatch 'not a file of the release v3\.7\.0-rc\.1') { Fail "a changed binary: $($r.Out)" }
+    $script:limited = $true
+    $r = & $run
+    $script:limited = $false
+    if ($r.Out -notmatch 'looked at v4\.0\.0-rc\.2 v3\.6\.0; the older releases were not looked at: GitHub''s API limit') { Fail "the API limit is not named: $($r.Out)" }
+
+    $script:SKIP_VERIFY = $true
+    $r = & $run
+    if (@($r.Lines | Where-Object { $_ -like 'GET *' }).Count -gt 0) { Fail "-SkipVerify still looked the file up: $($r.Lines -join ' | ')" }
+    $script:SKIP_VERIFY = $false
+    $script:BINARY_FILE = ''
+    $script:VERSION = $savedVersion
+    $env:TEMP = $savedTemp
+    Remove-Item function:Invoke-WebRequest, function:Get-LatestReleaseTag, function:Get-GitHubReleaseTags, function:Get-ServerBinaryPath, function:Test-BinaryChecksFileLists -ErrorAction SilentlyContinue
+    Remove-Item -Recurse -Force $dir
+}
+
 # #735: the installer names the version it installs (the binary's), also
 # when it is not the installer's own.
 function Test-InstallerNamesTheVersionItInstalls {
@@ -1996,6 +2104,7 @@ Test-ResetPasswordWithoutQuestions
 Test-FirewallRulesAndUninstall
 Test-FirewallCheckReadsTheRulesOnce
 Test-BinaryFileIsChecked
+Test-BinaryIsLookedUpBeforeItRuns
 Test-InstallerNamesTheVersionItInstalls
 Test-PostgresPasswordIsNotShown
 Test-HelpDownloadsAndWording

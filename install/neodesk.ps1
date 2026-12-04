@@ -46,7 +46,12 @@
     Update without questions.
 
 .PARAMETER Binary
-    Install this neodesk-server.exe instead of the release.
+    Install this neodesk-server.exe instead of the release. It is looked
+    up by its SHA-256 in the releases' SHA256SUMS before it runs.
+
+.PARAMETER Release
+    With -Binary: the release the file is of (4.0.0, dev); only that
+    release is looked at.
 
 .PARAMETER FromSource
     Build neodesk-server.exe from this checkout (needs Go, and Node.js
@@ -193,6 +198,8 @@ param(
     [switch]$NodeJs,  # No longer needed: the web console is part of the server
     [switch]$Update,
     [string]$Binary = "",
+    [ValidatePattern('^(v?\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?|dev)$')]
+    [string]$Release = "",
     [ValidateSet('stable', 'dev', '')]
     [string]$Channel = "",
     [switch]$FromSource,
@@ -265,6 +272,12 @@ $ProgressPreference = 'SilentlyContinue'
 # Where the server binary comes from: a file (-Binary), a build of this
 # checkout (-FromSource), else the release of the update channel.
 $script:BINARY_FILE = if ($Binary) { (Resolve-Path $Binary -ErrorAction Stop).Path } else { "" }
+# -Release: the release the -Binary file is of (Find-BinaryRelease)
+$script:BINARY_RELEASE_GIVEN = if (-not $Release -or $Release -eq "dev") { $Release } else { "v" + $Release.TrimStart('v') }
+if ($script:BINARY_RELEASE_GIVEN -and -not $script:BINARY_FILE) {
+    Write-Host "ERROR: -Release goes with -Binary"
+    exit 1
+}
 $script:FROM_SOURCE = [bool]$FromSource
 $script:STAGED_SERVER_DIR = ""
 $script:STAGED_SERVER_BINARY = ""
@@ -1560,6 +1573,231 @@ function Write-BinaryNotChecked {
     Print-Info "To check it yourself: (Get-FileHash <file> -Algorithm SHA256).Hash must be the file's line in SHA256SUMS of the release you took it from."
 }
 
+# Why api.github.com gave no answer, from the error of the request: its
+# limit of requests without a token (60 an hour per address), or none.
+function Get-GitHubApiProblem {
+    param($ErrorRecord)
+    $response = $ErrorRecord.Exception.Response
+    if (-not $response) { return "api.github.com did not answer ($($ErrorRecord.Exception.Message))" }
+    $code = 0
+    try { $code = [int]$response.StatusCode } catch { $code = 0 }
+    $header = {
+        param([string]$Name)
+        $value = $null
+        try { $value = $response.Headers[$Name] } catch { $value = $null }
+        if (-not $value) {
+            $values = $null
+            try { if ($response.Headers.TryGetValues($Name, [ref]$values)) { $value = @($values)[0] } } catch { $value = $null }
+        }
+        "$value"
+    }
+    if ((& $header 'X-RateLimit-Remaining') -eq '0' -and ($code -eq 403 -or $code -eq 429)) {
+        $at = ""
+        $reset = & $header 'X-RateLimit-Reset'
+        if ($reset -match '^\d+$') { $at = " until " + [DateTimeOffset]::FromUnixTimeSeconds([long]$reset).ToLocalTime().ToString('HH:mm') }
+        return "GitHub's API limit for this address (60 requests an hour without a token) is used up$at"
+    }
+    return "api.github.com answered HTTP $code"
+}
+
+# The tags of the newest $Count published releases of the repository,
+# newest first, from GitHub's API: @{ Tags } or @{ Problem } when the API
+# gives no list.
+function Get-GitHubReleaseTags {
+    param([int]$Count)
+    try {
+        $list = Invoke-RestMethod -Uri "https://api.github.com/repos/$($script:UPDATE_GITHUB_OWNER)/$($script:UPDATE_GITHUB_REPO)/releases?per_page=$Count" -Headers @{ Accept = "application/vnd.github+json" } -UseBasicParsing -TimeoutSec 30 -ErrorAction Stop
+    } catch {
+        return @{ Problem = (Get-GitHubApiProblem -ErrorRecord $_) }
+    }
+    $tags = @(@($list) | Where-Object { -not $_.draft -and "$($_.tag_name)" -match '^[A-Za-z0-9][A-Za-z0-9._-]*$' } | ForEach-Object { [string]$_.tag_name })
+    return @{ Tags = $tags }
+}
+
+# The tag of the newest stable release, from where releases/latest
+# redirects to (no API request); "" when the repository has none or
+# GitHub does not answer.
+function Get-LatestReleaseTag {
+    $location = ""
+    try {
+        $request = [Net.HttpWebRequest]::Create("https://github.com/$($script:UPDATE_GITHUB_OWNER)/$($script:UPDATE_GITHUB_REPO)/releases/latest")
+        $request.AllowAutoRedirect = $false
+        $request.Timeout = 30000
+        $response = $request.GetResponse()
+        $location = "$($response.Headers['Location'])"
+        $response.Close()
+    } catch {
+        return ""
+    }
+    if ($location -match '/releases/tag/([A-Za-z0-9][A-Za-z0-9._-]*)$') { return $Matches[1] }
+    return ""
+}
+
+# How many of the newest releases GitHub's API lists Find-BinaryRelease
+# looks at, after the ones it finds without the API.
+$script:BINARY_LOOKUP_COUNT = 10
+
+# Whether the release at $Base lists $Sum in its SHA256SUMS: "listed"
+# (and $script:BINARY_RELEASE_* set, the list and its signature in $Dir),
+# "not listed", "missing" (no such release) or "unreadable" (with
+# $script:BINARY_LOOKUP_FAILURE).
+function Test-BinaryReleaseLists {
+    param([string]$Base, [string]$Tag, [string]$Sum, [string]$Dir)
+    $sums = Join-Path $Dir "SHA256SUMS"
+    $sig = Join-Path $Dir "SHA256SUMS.sig"
+    Remove-Item -Path $sums, $sig -Force -ErrorAction SilentlyContinue
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -Uri "$Base/SHA256SUMS" -OutFile $sums -UseBasicParsing -TimeoutSec 60 -ErrorAction Stop
+    } catch {
+        $status = 0
+        if ($_.Exception.Response) { try { $status = [int]$_.Exception.Response.StatusCode } catch { $status = 0 } }
+        if (-not $status -and "$($_.Exception.Message)" -match '\b404\b') { $status = 404 }
+        if ($status -eq 404) { return "missing" }
+        $script:BINARY_LOOKUP_FAILURE = if ($status) { "HTTP $status" } else { "$($_.Exception.Message)" }
+        $script:BINARY_LOOKUP_OFFLINE = -not $status
+        return "unreadable"
+    }
+    $name = $null
+    foreach ($line in Get-Content $sums) {
+        $parts = $line.Trim() -split '\s+', 2
+        if ($parts.Count -eq 2 -and $parts[0].ToLower() -eq $Sum) { $name = $parts[1].TrimStart('*'); break }
+    }
+    if (-not $name -or $name -notmatch '^[A-Za-z0-9._-]+$') { return "not listed" }
+    $script:BINARY_RELEASE_BASE = $Base
+    $script:BINARY_RELEASE_TAG = $Tag
+    $script:BINARY_RELEASE_NAME = $name
+    try { Invoke-WebRequest -Uri "$Base/SHA256SUMS.sig" -OutFile $sig -UseBasicParsing -TimeoutSec 60 -ErrorAction Stop } catch { Remove-Item -Path $sig -Force -ErrorAction SilentlyContinue }
+    return "listed"
+}
+
+# The release whose SHA256SUMS lists the SHA-256 of $Path, a binary given
+# with -Binary, found without running it. With -Release only that release
+# is looked at. Without, the releases it can name without GitHub's API
+# come first (RELEASE_BASE_URL, this installer's own, the installed
+# binary's, the newest stable one, the development build), then the
+# newest releases the API lists. Returns "found" ($script:BINARY_RELEASE_*
+# set, the list and its signature in $Dir), "refused" when the release
+# -Release names does not list it or does not exist, or "none"
+# ($script:BINARY_LOOKUP_NOTE says what was looked at and what failed).
+function Find-BinaryRelease {
+    param([string]$Path, [string]$Dir)
+    $script:BINARY_RELEASE_BASE = ""
+    $script:BINARY_RELEASE_TAG = ""
+    $script:BINARY_RELEASE_NAME = ""
+    $script:BINARY_LOOKUP_NOTE = ""
+    $script:BINARY_LOOKUP_OFFLINE = $false
+    if (-not $script:UPDATE_GITHUB_OWNER_GIVEN -and (Get-ConsoleEnvValue -Key "UPDATE_GITHUB_OWNER")) { $script:UPDATE_GITHUB_OWNER = Get-ConsoleEnvValue -Key "UPDATE_GITHUB_OWNER" }
+    if (-not $script:UPDATE_GITHUB_REPO_GIVEN -and (Get-ConsoleEnvValue -Key "UPDATE_GITHUB_REPO")) { $script:UPDATE_GITHUB_REPO = Get-ConsoleEnvValue -Key "UPDATE_GITHUB_REPO" }
+    Read-UpdateGitHubBranchFromEnv
+    $repo = "$($script:UPDATE_GITHUB_OWNER)/$($script:UPDATE_GITHUB_REPO)"
+    $releases = "https://github.com/$repo/releases/download"
+    $sum = (Get-FileHash -Path $Path -Algorithm SHA256).Hash.ToLower()
+
+    if ($script:BINARY_RELEASE_GIVEN) {
+        $tag = $script:BINARY_RELEASE_GIVEN
+        switch (Test-BinaryReleaseLists -Base "$releases/$tag" -Tag $tag -Sum $sum -Dir $Dir) {
+            "listed" { return "found" }
+            "not listed" {
+                Print-Error "The binary is not a file of the release ${tag}: its SHA-256 is not in the release's SHA256SUMS"
+                Print-Info "Nothing was installed. Download it again from $releases/$tag, or install a binary you built yourself with -SkipVerify"
+                return "refused"
+            }
+            "missing" {
+                Print-Error "There is no release $tag of $repo (-Release)"
+                Print-Info "Nothing was installed."
+                return "refused"
+            }
+            default {
+                $script:BINARY_LOOKUP_NOTE = "$releases/$tag/SHA256SUMS could not be read ($($script:BINARY_LOOKUP_FAILURE))"
+                return "none"
+            }
+        }
+    }
+
+    # The releases named without GitHub's API
+    if ($env:RELEASE_BASE_URL) {
+        $base = $env:RELEASE_BASE_URL.TrimEnd('/')
+        if ((Test-BinaryReleaseLists -Base $base -Tag $base -Sum $sum -Dir $Dir) -eq "listed") { return "found" }
+    }
+    $tags = @()
+    if ($script:VERSION -match '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { $tags += "v$($script:VERSION)" }
+    $installed = Get-ServerBinaryPath
+    if ($installed -and (Test-Path $installed)) {
+        $line = ""
+        try { $line = "$(& $installed -version 2>$null | Select-Object -First 1)" } catch { $line = "" }
+        if ($line -match '^neodesk-server (\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?) ') { $tags += "v$($Matches[1])" }
+    }
+    $latest = Get-LatestReleaseTag
+    if ($latest) { $tags += $latest }
+    if ($script:UPDATE_GITHUB_BRANCH -eq "dev") { $tags += "dev" }
+    $tried = @{}
+    $looked = @()
+    foreach ($tag in $tags) {
+        if ($tried.ContainsKey($tag)) { continue }
+        $tried[$tag] = $true
+        $result = Test-BinaryReleaseLists -Base "$releases/$tag" -Tag $tag -Sum $sum -Dir $Dir
+        if ($result -eq "listed") { return "found" }
+        if ($result -ne "missing") { $looked += $tag }
+        if ($result -eq "unreadable" -and $script:BINARY_LOOKUP_OFFLINE) {
+            $script:BINARY_LOOKUP_NOTE = "github.com did not answer"
+            return "none"
+        }
+    }
+    # Then the newest releases GitHub's API lists
+    $listed = Get-GitHubReleaseTags -Count $script:BINARY_LOOKUP_COUNT
+    foreach ($tag in @($listed.Tags)) {
+        if (-not $tag -or $tried.ContainsKey($tag)) { continue }
+        $tried[$tag] = $true
+        $result = Test-BinaryReleaseLists -Base "$releases/$tag" -Tag $tag -Sum $sum -Dir $Dir
+        if ($result -eq "listed") { return "found" }
+        if ($result -ne "missing") { $looked += $tag }
+    }
+    $names = if ($looked.Count) { $looked -join ' ' } else { "no release" }
+    $script:BINARY_LOOKUP_NOTE = "looked at $names"
+    if ($listed.Problem) { $script:BINARY_LOOKUP_NOTE += "; the older releases were not looked at: $($listed.Problem)" }
+    return "none"
+}
+
+# $Path, found in the release Find-BinaryRelease named, is the binary for
+# Windows, and the installed neodesk-server verifies the signature of the
+# release's SHA256SUMS (verify-release --sums; a first install checks the
+# SHA-256 only, as a download does). Nothing has run $Path yet. $false
+# when refused.
+function Test-FoundBinaryRelease {
+    param([string]$Path, [string]$Dir)
+    $asset = "neodesk-server-windows-amd64.exe"
+    $tag = $script:BINARY_RELEASE_TAG
+    $name = $script:BINARY_RELEASE_NAME
+    if ($name -ne $asset) {
+        Print-Error "The binary is $name of the release $tag, not $asset, the server for Windows"
+        Print-Info "Nothing was installed."
+        return $false
+    }
+    Print-Success "SHA-256 of the binary matches $name of the release $tag"
+    $exe = Get-ServerBinaryPath
+    if (-not (Test-BinaryChecksFileLists -Path $exe)) {
+        Print-Warning "The release signature is checked from the second install on: this install checks the binary's SHA-256 over HTTPS only."
+        return $true
+    }
+    $sums = Join-Path $Dir "SHA256SUMS"
+    $sig = Join-Path $Dir "SHA256SUMS.sig"
+    if (-not (Test-Path $sig)) {
+        Print-Error "The release $tag has no signature for its SHA256SUMS, so the binary is not installed"
+        return $false
+    }
+    $file = Join-Path $Dir $name
+    Copy-Item -Path $Path -Destination $file -Force
+    $output = @(& $exe verify-release --sums $sums --signature $sig --name $name $file 2>&1 | ForEach-Object { "$_" })
+    if ($LASTEXITCODE -ne 0) {
+        Print-Error "The installed neodesk-server refused the release ${tag}: $((($output -join ' ') -replace '^neodesk-server verify-release: ', ''))"
+        Print-Info "Nothing was installed. A release signed with another key (a fork's) installs with -SkipVerify"
+        return $false
+    }
+    Print-Success "Release signature of $tag checked by the installed neodesk-server"
+    return $true
+}
+
 # Checks $Path, a binary given with -Binary, the way a download is checked
 # when $Version names a release of the repository: its SHA-256 is one the
 # release's SHA256SUMS lists, and the installed neodesk-server verifies the
@@ -1654,6 +1892,26 @@ function Get-StagedServerBinary {
         $downloaded = Get-ReleaseBinary -Dir $dir
         if (-not $downloaded) { return $false }
     }
+    # A file given with -Binary is looked up by its SHA-256 before it
+    # runs: it runs (-version) only once a release lists it, or after the
+    # warning that none does
+    $checked = $false
+    if ($script:BINARY_FILE -and -not $script:SKIP_VERIFY) {
+        $lookup = Join-Path $dir "lookup"
+        New-Item -ItemType Directory -Path $lookup -Force | Out-Null
+        switch (Find-BinaryRelease -Path $staged -Dir $lookup) {
+            "found" {
+                if (-not (Test-FoundBinaryRelease -Path $staged -Dir $lookup)) { return $false }
+                $checked = $true
+            }
+            "refused" { return $false }
+            default {
+                Print-Warning "No release lists the binary's SHA-256 ($($script:BINARY_LOOKUP_NOTE)). It runs now to read its version, and is then checked against that version's release."
+                Print-Info "To have it checked before it runs, name its release: -Release VERSION"
+            }
+        }
+        Remove-Item -Path $lookup -Recurse -Force -ErrorAction SilentlyContinue
+    }
     $line = (& $staged -version 2>$null | Select-Object -First 1)
     if ($LASTEXITCODE -ne 0 -or -not $line) {
         Print-Error "The new binary does not run on this machine"
@@ -1663,7 +1921,7 @@ function Get-StagedServerBinary {
         Print-Error "The new binary is not a release with the web console inside ($line)"
         return $false
     }
-    if ($script:BINARY_FILE -and -not (Test-BinaryFileOfRelease -Path $staged -Version ("$line" -split '\s+')[1])) {
+    if ($script:BINARY_FILE -and -not $checked -and -not (Test-BinaryFileOfRelease -Path $staged -Version ("$line" -split '\s+')[1])) {
         return $false
     }
     $script:STAGED_SERVER_BINARY = $staged

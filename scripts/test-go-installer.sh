@@ -1576,6 +1576,134 @@ test_binary_file_is_checked() (
     rm -rf "$TEST_DIR" "${STAGED_SERVER_DIR:-}"
 )
 
+# #758: a file given with --binary is looked up by its SHA-256 in the
+# releases' SHA256SUMS before it runs: a release's file runs only after
+# the match and the list's signature; --release names the one release to
+# look at; a file no release lists runs only after a warning that says so,
+# and is then refused when its version names a release that does not list
+# it. The lookup needs GitHub's API only after the releases it can name
+# without it, and says when the API's limit is used up.
+test_binary_is_looked_up_before_it_runs() (
+    load
+    print_success() { echo "$1"; }
+    print_warning() { echo "$1"; }
+    print_error() { echo "$1"; }
+    print_info() { echo "$1"; }
+    local rel="$TEST_DIR/releases" bin="$TEST_DIR/given/neodesk-server" events="$TEST_DIR/events" out
+    mkdir -p "$rel/v4.0.0-rc.2" "$rel/v3.6.0" "$rel/v3.7.0-rc.1" "$TEST_DIR/given"
+    # The given file writes down each run and says its version
+    printf '#!/bin/sh\n# upgrade-env --from FILE\necho RUN >> "%s"\necho "neodesk-server ${FAKE_VERSION:-3.7.0-rc.1} (built 2026-12-03T03:53:07Z, commit x)"\n' "$events" > "$bin"
+    chmod +x "$bin"
+    sum=$(sha256sum "$bin" | awk '{ print $1 }')
+    printf '%s  neodesk-server-linux-amd64\n' "$sum" > "$rel/v3.7.0-rc.1/SHA256SUMS"
+    printf 'aaaa  neodesk-server-linux-amd64\n' > "$rel/v4.0.0-rc.2/SHA256SUMS"
+    printf 'bbbb  neodesk-server-linux-amd64\n' > "$rel/v3.6.0/SHA256SUMS"
+    for d in "$rel"/*/; do printf 'sig\n' > "$d/SHA256SUMS.sig"; done
+    # GitHub: release files under $rel, releases/latest redirects to
+    # v3.6.0, the API lists the releases in $rel/api.json unless LIMITED
+    curl() {
+        local dest="" url="" format="" headers=""
+        while [ $# -gt 0 ]; do
+            case "$1" in
+                -o) dest="$2"; shift ;;
+                -w) format="$2"; shift ;;
+                -D) headers="$2"; shift ;;
+                -H|--connect-timeout|--max-time|--retry) shift ;;
+                -*) ;;
+                *) url="$1" ;;
+            esac
+            shift
+        done
+        echo "GET $url" >> "$events"
+        case "$url" in
+            */releases/latest)
+                [ "$format" = '%{redirect_url}' ] && printf 'https://github.com/neodeskapp/neodesk/releases/tag/v3.6.0'
+                return 0
+                ;;
+            https://api.github.com/*)
+                if [ -n "${LIMITED:-}" ]; then
+                    printf 'HTTP/2 403\r\nx-ratelimit-remaining: 0\r\nx-ratelimit-reset: 1796345427\r\n' > "$headers"
+                    printf '403'
+                    return 0
+                fi
+                printf 'HTTP/2 200\r\n' > "$headers"
+                cp "$rel/api.json" "$dest"
+                printf '200'
+                return 0
+                ;;
+        esac
+        local path="${url#https://github.com/neodeskapp/neodesk/releases/download/}"
+        if [ -f "$rel/$path" ]; then cp "$rel/$path" "$dest"; printf '200'; else printf '404'; fi
+    }
+    printf '[{"tag_name":"v4.0.0-rc.2","draft":false,"prerelease":true},{"tag_name":"v9.9.9","draft":true,"prerelease":false},{"tag_name":"v3.7.0-rc.1","draft":false,"prerelease":true},{"tag_name":"v3.6.0","draft":false,"prerelease":false}]' > "$rel/api.json"
+    verify_release_list() { echo "SIGNATURE $(basename "$1") $2" >> "$events"; return "${SIGNATURE_RC:-0}"; }
+    UPDATE_GITHUB_OWNER=neodeskapp
+    UPDATE_GITHUB_REPO=neodesk
+    UPDATE_GITHUB_BRANCH=main
+    SERVER_BINARY_FILE="$bin"
+    SKIP_VERIFY=false
+    VERSION=4.0.0-rc.2
+    # ran_after WHAT: the file's first run comes after the line WHAT
+    first_run() { grep -n '^RUN$' "$events" | head -n 1 | cut -d: -f1; }
+
+    # A release's file, found through the API: SHA256SUMS and the signature
+    # before the first run
+    : > "$events"
+    out=$(obtain_server_binary 2>&1) || fail "a binary of the release was refused: $out"
+    case "$out" in *"matches neodesk-server-linux-amd64 of the release v3.7.0-rc.1"*"Release signature of v3.7.0-rc.1 checked"*) ;; *) fail "the release is not named: $out" ;; esac
+    sig=$(grep -n '^SIGNATURE .* neodesk-server-linux-amd64$' "$events" | head -n 1 | cut -d: -f1)
+    [ -n "$sig" ] && [ -n "$(first_run)" ] && [ "$sig" -lt "$(first_run)" ] || fail "the file ran before its release was checked: $(cat "$events")"
+    # The releases named without the API come first: this installer's, the newest
+    head -n 3 "$events" | grep -q 'download/v4.0.0-rc.2/SHA256SUMS$' || fail "this installer's release was not looked at first: $(cat "$events")"
+    grep -q 'download/v3.6.0/SHA256SUMS$' "$events" || fail "the newest release (releases/latest) was not looked at: $(cat "$events")"
+    if grep -q 'v9.9.9' "$events"; then fail "a draft release was looked at"; fi
+
+    # The signature refused: nothing ran
+    : > "$events"
+    if out=$(SIGNATURE_RC=1 obtain_server_binary 2>&1); then fail "a release whose signature does not verify was installed: $out"; fi
+    [ -z "$(first_run)" ] || fail "the file ran although the signature was refused: $(cat "$events")"
+
+    # --release names the one release: found there, or refused without a run
+    : > "$events"
+    out=$(BINARY_RELEASE_GIVEN=v3.7.0-rc.1 obtain_server_binary 2>&1) || fail "--release of the file's release refused it: $out"
+    [ "$(grep -c '^GET ' "$events")" -le 2 ] || fail "--release looked at other releases: $(cat "$events")"
+    : > "$events"
+    if out=$(BINARY_RELEASE_GIVEN=v4.0.0-rc.2 obtain_server_binary 2>&1); then fail "a file --release does not list was installed: $out"; fi
+    case "$out" in *"not a file of the release v4.0.0-rc.2"*) ;; *) fail "the refusal for --release: $out" ;; esac
+    [ -z "$(first_run)" ] || fail "the file ran although --release does not list it"
+    : > "$events"
+    if out=$(BINARY_RELEASE_GIVEN=v4.0.7 obtain_server_binary 2>&1); then fail "--release of a release that does not exist went through: $out"; fi
+    [ -z "$(first_run)" ] || fail "the file ran although --release names no release"
+
+    # The binary for another machine is refused before it runs
+    printf '%s  neodesk-server-linux-arm64\n' "$sum" > "$rel/v3.7.0-rc.1/SHA256SUMS"
+    : > "$events"
+    if out=$(obtain_server_binary 2>&1); then fail "another machine's binary was installed: $out"; fi
+    case "$out" in *"neodesk-server-linux-arm64 of the release v3.7.0-rc.1, not neodesk-server-linux-amd64"*) ;; *) fail "the refusal of another machine's binary: $out" ;; esac
+    [ -z "$(first_run)" ] || fail "another machine's binary ran"
+
+    # A changed file: no release lists it, so it runs only after the
+    # warning, and its version's release refuses it
+    printf 'cccc  neodesk-server-linux-amd64\n' > "$rel/v3.7.0-rc.1/SHA256SUMS"
+    : > "$events"
+    if out=$(obtain_server_binary 2>&1); then fail "a changed binary was installed: $out"; fi
+    case "$out" in *"No release lists the binary's SHA-256 (looked at v4.0.0-rc.2 v3.6.0 v3.7.0-rc.1)"*"--release VERSION"*"not a file of the release v3.7.0-rc.1"*) ;; *) fail "the changed binary: $out" ;; esac
+    # GitHub's API limit used up: said, and the releases named without it
+    # are still looked at
+    : > "$events"
+    if out=$(LIMITED=1 obtain_server_binary 2>&1); then fail "a changed binary was installed: $out"; fi
+    case "$out" in *"looked at v4.0.0-rc.2 v3.6.0; the older releases were not looked at: GitHub's API limit for this address (60 requests an hour without a token) is used up until"*) ;; *) fail "the API limit is not named: $out" ;; esac
+    # A build of its own: no release has its version, installed with the line that says so
+    out=$(FAKE_VERSION=4.0.24 obtain_server_binary 2>&1) || fail "a build without a release was refused: $out"
+    case "$out" in *"not checked against a release: 4.0.24 is not a release"*) ;; *) fail "a build without a release: $out" ;; esac
+    # --skip-verify looks nothing up
+    : > "$events"
+    out=$(SKIP_VERIFY=true obtain_server_binary 2>&1) || fail "--skip-verify refused the binary: $out"
+    if grep -q '^GET ' "$events"; then fail "--skip-verify still looked the file up: $(cat "$events")"; fi
+    unset -f curl
+    rm -rf "$TEST_DIR" "${STAGED_SERVER_DIR:-}"
+)
+
 # #735: the installer names the version it installs (the binary's), also
 # when it is not the installer's own (neode.sk serves the newest release's
 # installer, which installs the newest release of the channel).
@@ -2277,6 +2405,7 @@ test_certificate_names_the_relay_address
 test_fixed_relay_mode_is_said
 test_reinstall_keeps_the_relay_address
 test_binary_file_is_checked
+test_binary_is_looked_up_before_it_runs
 test_installer_names_the_version_it_installs
 test_postgresql_question
 test_postgres_password_is_not_shown

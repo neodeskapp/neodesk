@@ -185,6 +185,8 @@ RESET_TWO_FACTOR=false
 # Where the server binary comes from: a file (--binary), a build of this
 # checkout (--from-source), else the release of the update channel.
 SERVER_BINARY_FILE="${SERVER_BINARY_FILE:-}"
+# --release: the release the --binary file is of (find_binary_release)
+BINARY_RELEASE_GIVEN=""
 FROM_SOURCE=false
 # --node: this machine becomes a relay node of a site (do_node_install),
 # with the console's join string and the addresses devices dial it at
@@ -277,6 +279,16 @@ while [[ $# -gt 0 ]]; do
             SERVER_BINARY_FILE="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
             shift 2
             ;;
+        --release)
+            # The release a --binary file is of: it is looked up there only
+            if [ $# -lt 2 ] || ! [[ "$2" =~ ^(v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?|dev)$ ]]; then
+                echo "ERROR: --release needs a release's version, such as 4.0.0 or dev"
+                exit 1
+            fi
+            BINARY_RELEASE_GIVEN="$2"
+            [ "$2" = dev ] || BINARY_RELEASE_GIVEN="v${2#v}"
+            shift 2
+            ;;
         --from-source)
             FROM_SOURCE=true
             shift
@@ -352,7 +364,11 @@ while [[ $# -gt 0 ]]; do
             echo "                   a random one) and show it once"
             echo "  --reset-two-factor  With --reset-password, also turn off the admin's two-factor"
             echo "                   sign-in (lost authenticator and recovery codes)"
-            echo "  --binary FILE    Install this neodesk-server binary instead of the release"
+            echo "  --binary FILE    Install this neodesk-server binary instead of the release. It is"
+            echo "                   looked up by its SHA-256 in the releases' signed SHA256SUMS"
+            echo "                   before it runs"
+            echo "  --release V      With --binary: the release the file is of (4.0.0, dev); only"
+            echo "                   that release is looked at"
             echo "  --channel C      Release channel: 'stable' (default, the newest release) or"
             echo "                   'dev' (the development build); kept for later updates. Without"
             echo "                   it, a repository with no stable release yet installs 'dev'"
@@ -420,6 +436,11 @@ while [[ $# -gt 0 ]]; do
             ;;
     esac
 done
+
+if [ -n "${BINARY_RELEASE_GIVEN:-}" ] && [ -z "$SERVER_BINARY_FILE" ]; then
+    echo "ERROR: --release goes with --binary"
+    exit 1
+fi
 
 if [ "$NODE_FORWARD" = true ] && [ "$NODE_MODE" != true ]; then
     echo "ERROR: --forward goes with --node"
@@ -4401,6 +4422,214 @@ binary_not_checked() {
     print_info "To check it yourself, put it next to the SHA256SUMS of the release you took it from and run: sha256sum -c --ignore-missing SHA256SUMS"
 }
 
+# github_api_problem HEADERS CODE: why api.github.com did not give an
+# answer, from the HTTP status CODE and the response's HEADERS: its limit
+# of requests without a token (60 an hour per address), or no answer.
+github_api_problem() {
+    local headers="$1" code="$2" remaining reset at=""
+    remaining=$(grep -i '^x-ratelimit-remaining:' "$headers" 2>/dev/null | tail -n 1 | tr -dc '0-9')
+    if [ "$remaining" = 0 ] && { [ "$code" = 403 ] || [ "$code" = 429 ]; }; then
+        reset=$(grep -i '^x-ratelimit-reset:' "$headers" 2>/dev/null | tail -n 1 | tr -dc '0-9')
+        [ -z "$reset" ] || at=$(date -d "@$reset" '+%H:%M' 2>/dev/null || true)
+        printf "GitHub's API limit for this address (60 requests an hour without a token) is used up%s\n" "${at:+ until $at}"
+    elif [ "$code" = 000 ]; then
+        printf '%s\n' "api.github.com did not answer"
+    else
+        printf '%s\n' "api.github.com answered HTTP $code"
+    fi
+}
+
+# github_release_tags DEST COUNT: the tags of the newest COUNT published
+# releases of UPDATE_GITHUB_OWNER/UPDATE_GITHUB_REPO, newest first, into
+# DEST, from GitHub's API. Returns 1 when the API gives no list, with the
+# reason in GITHUB_API_PROBLEM.
+github_release_tags() {
+    local dest="$1" count="$2" work code
+    GITHUB_API_PROBLEM=""
+    work=$(mktemp -d) || return 1
+    code=$(curl -sS -L --connect-timeout 10 --max-time 30 -D "$work/headers" -o "$work/list" -w '%{http_code}' \
+        -H 'Accept: application/vnd.github+json' \
+        "https://api.github.com/repos/${UPDATE_GITHUB_OWNER}/${UPDATE_GITHUB_REPO}/releases?per_page=$count" 2>/dev/null) || true
+    if [ "${code:-000}" != 200 ]; then
+        GITHUB_API_PROBLEM=$(github_api_problem "$work/headers" "${code:-000}")
+        rm -rf -- "${work:?}"
+        return 1
+    fi
+    tr -d '\r\n' < "$work/list" \
+        | grep -oE '"(tag_name|draft)"[[:space:]]*:[[:space:]]*("[^"]*"|true|false)' \
+        | sed -E 's/^"([a-z_]+)"[[:space:]]*:[[:space:]]*"?([^"]*)"?$/\1 \2/' \
+        | awk '$1 == "tag_name" { tag = $2 }
+               $1 == "draft" && $2 == "false" && tag ~ /^[A-Za-z0-9][A-Za-z0-9._-]*$/ { print tag }' > "$dest"
+    rm -rf -- "${work:?}"
+    return 0
+}
+
+# latest_release_tag: the tag of the newest stable release, from where
+# releases/latest redirects to (no API request); empty when the repository
+# has none or GitHub does not answer.
+latest_release_tag() {
+    local url
+    url=$(curl -sS -o /dev/null --connect-timeout 10 --max-time 30 -w '%{redirect_url}' \
+        "https://github.com/${UPDATE_GITHUB_OWNER}/${UPDATE_GITHUB_REPO}/releases/latest" 2>/dev/null) || true
+    case "$url" in
+        */releases/tag/*)
+            url="${url##*/releases/tag/}"
+            [[ "$url" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] && printf '%s\n' "$url"
+            ;;
+    esac
+    return 0
+}
+
+# BINARY_LOOKUP_COUNT: how many of the newest releases GitHub's API lists
+# find_binary_release looks at, after the ones it finds without the API
+BINARY_LOOKUP_COUNT="${BINARY_LOOKUP_COUNT:-10}"
+
+# binary_release_try BASE TAG SUM: SUM is the SHA-256 of a file the
+# release at BASE (named TAG) lists in its SHA256SUMS. Sets the
+# BINARY_RELEASE_* variables and fetches the list's signature when it is.
+# Returns 0 when listed, 1 when not, 3 when there is no such release and 4
+# when the list could not be read (BINARY_LOOKUP_CODE is the HTTP status).
+binary_release_try() {
+    local base="$1" tag="$2" sum="$3" dir="$BINARY_RELEASE_DIR" name code
+    rm -f -- "$dir/SHA256SUMS" "$dir/SHA256SUMS.sig"
+    code=$(fetch_release_file "$base" SHA256SUMS "$dir/SHA256SUMS")
+    BINARY_LOOKUP_CODE="$code"
+    case "$code" in
+        200) ;;
+        404) return 3 ;;
+        *) return 4 ;;
+    esac
+    name=$(awk -v sum="$sum" 'tolower($1) == sum { n = $2; sub(/^\*/, "", n); print n; exit }' "$dir/SHA256SUMS")
+    [ -n "$name" ] && [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] || return 1
+    BINARY_RELEASE_BASE="$base"
+    BINARY_RELEASE_TAG="$tag"
+    BINARY_RELEASE_NAME="$name"
+    [ "$(fetch_release_file "$base" SHA256SUMS.sig "$dir/SHA256SUMS.sig")" = 200 ] || rm -f -- "$dir/SHA256SUMS.sig"
+    return 0
+}
+
+# find_binary_release FILE: the release whose signed SHA256SUMS lists the
+# SHA-256 of FILE, a binary given with --binary, found without running
+# FILE. With --release only that release is looked at. Without, the
+# releases of UPDATE_GITHUB_OWNER/UPDATE_GITHUB_REPO it can name without
+# GitHub's API come first (RELEASE_BASE_URL, this installer's own, the
+# installed binary's, the newest stable one, the development build), then
+# the newest BINARY_LOOKUP_COUNT releases the API lists. Sets
+# BINARY_RELEASE_BASE, BINARY_RELEASE_TAG and BINARY_RELEASE_NAME and
+# leaves the list and its signature in BINARY_RELEASE_DIR, which the
+# caller removes. Returns 0 when found, 2 when the release --release names
+# refuses the file or does not exist, 1 when no release looked at lists it
+# (BINARY_LOOKUP_NOTE says which were looked at and what failed).
+find_binary_release() {
+    local file="$1" sum releases tag base rc installed_version latest
+    local -a tags=()
+    BINARY_RELEASE_BASE="" BINARY_RELEASE_TAG="" BINARY_RELEASE_NAME="" BINARY_LOOKUP_NOTE=""
+    [ -n "${UPDATE_GITHUB_OWNER_GIVEN:-}" ] || UPDATE_GITHUB_OWNER=$(env_file_value "${CONSOLE_PATH:-}/.env" UPDATE_GITHUB_OWNER | grep . || printf '%s\n' "$UPDATE_GITHUB_OWNER")
+    [ -n "${UPDATE_GITHUB_REPO_GIVEN:-}" ] || UPDATE_GITHUB_REPO=$(env_file_value "${CONSOLE_PATH:-}/.env" UPDATE_GITHUB_REPO | grep . || printf '%s\n' "$UPDATE_GITHUB_REPO")
+    read_update_github_branch_from_env
+    BINARY_RELEASE_DIR=$(mktemp -d) || return 1
+    sum=$(sha256sum "$file" | awk '{ print $1 }')
+    releases="https://github.com/${UPDATE_GITHUB_OWNER}/${UPDATE_GITHUB_REPO}/releases/download"
+
+    if [ -n "${BINARY_RELEASE_GIVEN:-}" ]; then
+        rc=0
+        binary_release_try "$releases/$BINARY_RELEASE_GIVEN" "$BINARY_RELEASE_GIVEN" "$sum" || rc=$?
+        case "$rc" in
+            0) return 0 ;;
+            1)
+                print_error "The binary is not a file of the release $BINARY_RELEASE_GIVEN: its SHA-256 is not in the release's SHA256SUMS"
+                print_info "Nothing was installed. Download it again from $releases/$BINARY_RELEASE_GIVEN, or install a binary you built yourself with --skip-verify"
+                return 2
+                ;;
+            3)
+                print_error "There is no release $BINARY_RELEASE_GIVEN of ${UPDATE_GITHUB_OWNER}/${UPDATE_GITHUB_REPO} (--release)"
+                print_info "Nothing was installed."
+                return 2
+                ;;
+            *)
+                BINARY_LOOKUP_NOTE="$releases/$BINARY_RELEASE_GIVEN/SHA256SUMS could not be read (HTTP $BINARY_LOOKUP_CODE)"
+                return 1
+                ;;
+        esac
+    fi
+
+    # The releases named without GitHub's API
+    if [ -n "${RELEASE_BASE_URL:-}" ]; then
+        rc=0
+        binary_release_try "${RELEASE_BASE_URL%/}" "${RELEASE_BASE_URL%/}" "$sum" || rc=$?
+        [ "$rc" = 0 ] && return 0
+    fi
+    [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] && tags+=("v$VERSION")
+    if [ -x "$(server_binary_path)" ]; then
+        installed_version=$(timeout 10 "$(server_binary_path)" -version 2>/dev/null | awk 'NR == 1 { print $2 }' || true)
+        [[ "$installed_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] && tags+=("v$installed_version")
+    fi
+    latest=$(latest_release_tag)
+    [ -z "$latest" ] || tags+=("$latest")
+    [ "$UPDATE_GITHUB_BRANCH" = dev ] && tags+=(dev)
+    local -A tried=()
+    local looked=() offline=false
+    for tag in "${tags[@]}"; do
+        [ -z "${tried[$tag]:-}" ] || continue
+        tried[$tag]=1
+        rc=0
+        binary_release_try "$releases/$tag" "$tag" "$sum" || rc=$?
+        [ "$rc" = 0 ] && return 0
+        [ "$rc" = 3 ] || looked+=("$tag")
+        if [ "$rc" = 4 ] && [ "$BINARY_LOOKUP_CODE" = 000 ]; then
+            offline=true
+            break
+        fi
+    done
+    if [ "$offline" = true ]; then
+        BINARY_LOOKUP_NOTE="github.com did not answer"
+        return 1
+    fi
+    # Then the newest releases GitHub's API lists
+    if github_release_tags "$BINARY_RELEASE_DIR/tags" "$BINARY_LOOKUP_COUNT"; then
+        while IFS= read -r tag; do
+            [ -n "$tag" ] && [ -z "${tried[$tag]:-}" ] || continue
+            tried[$tag]=1
+            rc=0
+            binary_release_try "$releases/$tag" "$tag" "$sum" || rc=$?
+            [ "$rc" = 0 ] && return 0
+            [ "$rc" = 3 ] || looked+=("$tag")
+        done < "$BINARY_RELEASE_DIR/tags"
+        BINARY_LOOKUP_NOTE="looked at ${looked[*]:-no release}"
+    else
+        BINARY_LOOKUP_NOTE="looked at ${looked[*]:-no release}; the older releases were not looked at: $GITHUB_API_PROBLEM"
+    fi
+    return 1
+}
+
+# check_binary_release FILE: FILE, found in the release
+# find_binary_release named, is the binary for this machine and the
+# release's SHA256SUMS carries a good signature (verify_release_list, by
+# the installed neodesk-server when it can). Nothing has run FILE yet.
+# Returns 1 when refused.
+check_binary_release() {
+    local file="$1" asset rc=0
+    asset=$(release_asset_name 2>/dev/null || true)
+    if [ -n "$asset" ] && [ "$BINARY_RELEASE_NAME" != "$asset" ]; then
+        print_error "The binary is $BINARY_RELEASE_NAME of the release $BINARY_RELEASE_TAG, not $asset, the server for this machine"
+        print_info "Nothing was installed."
+        return 1
+    fi
+    print_success "SHA-256 of the binary matches $BINARY_RELEASE_NAME of the release $BINARY_RELEASE_TAG"
+    cp "$file" "$BINARY_RELEASE_DIR/$BINARY_RELEASE_NAME" || return 1
+    verify_release_list "$BINARY_RELEASE_DIR" "$BINARY_RELEASE_NAME" || rc=$?
+    case "$rc" in
+        0) print_success "Release signature of $BINARY_RELEASE_TAG checked" ;;
+        2) print_warning "The release signature cannot be checked here (no OpenSSL 3): the binary is checked by its SHA-256 over HTTPS only" ;;
+        *)
+            print_error "The signature of the release $BINARY_RELEASE_TAG does not verify, so the binary is not installed"
+            print_info "Nothing was installed. A release signed with another key (a fork's) installs with --skip-verify"
+            return 1
+            ;;
+    esac
+    return 0
+}
+
 # verify_binary_file FILE VERSION: FILE, a binary given with --binary, is
 # checked the way a download is when VERSION names a release of
 # UPDATE_GITHUB_OWNER/UPDATE_GITHUB_REPO: its SHA-256 is one the release's
@@ -4492,7 +4721,25 @@ obtain_server_binary() {
         download_release_binary "$STAGED_SERVER_DIR" || return 1
     fi
     chmod 0755 "$STAGED_SERVER_BINARY"
-    local line
+    # A file given with --binary is looked up by its SHA-256 before it
+    # runs: it runs (-version) only once a release lists it, or after the
+    # warning that none does
+    local line checked=false found=0
+    if [ -n "$SERVER_BINARY_FILE" ] && [ "$SKIP_VERIFY" != true ]; then
+        find_binary_release "$STAGED_SERVER_BINARY" || found=$?
+        case "$found" in
+            0)
+                check_binary_release "$STAGED_SERVER_BINARY" || { rm -rf -- "${BINARY_RELEASE_DIR:?}"; return 1; }
+                checked=true
+                ;;
+            2) rm -rf -- "${BINARY_RELEASE_DIR:?}"; return 1 ;;
+            *)
+                print_warning "No release lists the binary's SHA-256 (${BINARY_LOOKUP_NOTE}). It runs now to read its version, and is then checked against that version's release."
+                print_info "To have it checked before it runs, name its release: --release VERSION"
+                ;;
+        esac
+        rm -rf -- "${BINARY_RELEASE_DIR:?}"
+    fi
     if ! line=$(timeout 10 "$STAGED_SERVER_BINARY" -version 2>/dev/null); then
         print_error "The new binary does not run on this machine"
         return 1
@@ -4501,7 +4748,7 @@ obtain_server_binary() {
         print_error "The new binary is not a release with the web console inside ($line)"
         return 1
     fi
-    if [ -n "$SERVER_BINARY_FILE" ]; then
+    if [ -n "$SERVER_BINARY_FILE" ] && [ "$checked" != true ]; then
         verify_binary_file "$STAGED_SERVER_BINARY" "$(printf '%s\n' "$line" | awk 'NR == 1 { print $2 }')" || return 1
     fi
     STAGED_SERVER_VERSION="$line"
