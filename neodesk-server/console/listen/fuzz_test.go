@@ -40,12 +40,12 @@ var listed = map[string]string{
 
 var listedPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`^/api/peer-key/[a-zA-Z0-9_-]{1,32}$`),
-	regexp.MustCompile(`(?i)^/api/strategies/[0-9a-f-]{36}$`),
-	regexp.MustCompile(`(?i)^/api/strategies/[0-9a-f-]{36}/status$`),
 }
 
 var listedWritePatterns = map[*regexp.Regexp]string{
-	regexp.MustCompile(`^/api/devices/[A-Za-z0-9_-]{1,36}/assign$`): "POST",
+	regexp.MustCompile(`^/api/devices/[A-Za-z0-9_-]{1,36}/assign$`):  "POST",
+	regexp.MustCompile(`(?i)^/api/strategies/[0-9a-f-]{36}$`):        "GET DELETE",
+	regexp.MustCompile(`(?i)^/api/strategies/[0-9a-f-]{36}/status$`): "PUT",
 }
 
 // mayPass reports whether the list lets a method and path through.
@@ -53,9 +53,9 @@ func mayPass(method, path string) bool {
 	if methods, ok := listed[path]; ok {
 		return methods == "*" || strings.Contains(" "+methods+" ", " "+method+" ")
 	}
-	for p, m := range listedWritePatterns {
+	for p, methods := range listedWritePatterns {
 		if p.MatchString(path) {
-			return method == m
+			return strings.Contains(" "+methods+" ", " "+method+" ")
 		}
 	}
 	for _, p := range listedPatterns {

@@ -11,6 +11,7 @@ import (
 	"mime"
 	"net/http"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -96,23 +97,25 @@ var wanMethods = map[string][]string{
 // from are (companionupdates).
 const companionUpdatePrefix = "/api/companion-update/"
 
-// wanPatterns are the paths with a parameter. They take GET only.
+// wanPatterns are the paths with a parameter that take GET only.
 var wanPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`^/api/peer-key/[a-zA-Z0-9_-]{1,32}$`),
-	regexp.MustCompile(`(?i)^/api/strategies/[0-9a-f-]{36}$`),
-	regexp.MustCompile(`(?i)^/api/strategies/[0-9a-f-]{36}/status$`),
 	// the files installed Companions update from (companionupdates)
 	regexp.MustCompile(`^/api/companion-update/(generic|embedded)/[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}/[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$`),
 }
 
 // wanWritePatterns are the paths with a parameter that take a write, with
-// the method each takes: the app's --assign and RustDesk Pro scripts post
-// to a device's assign route with its ID or its GUID.
+// the methods each takes: the app's --assign and RustDesk Pro scripts post
+// to a device's assign route with its ID or its GUID, and RustDesk's
+// strategies.py turns a strategy on and off with a PUT of its status. The
+// routes behind them ask for an admin's sign-in, as on the console's port.
 var wanWritePatterns = []struct {
 	pattern *regexp.Regexp
-	method  string
+	methods []string
 }{
-	{regexp.MustCompile(`^/api/devices/[A-Za-z0-9_-]{1,36}/assign$`), http.MethodPost},
+	{regexp.MustCompile(`^/api/devices/[A-Za-z0-9_-]{1,36}/assign$`), []string{http.MethodPost}},
+	{regexp.MustCompile(`(?i)^/api/strategies/[0-9a-f-]{36}$`), []string{http.MethodGet, http.MethodDelete}},
+	{regexp.MustCompile(`(?i)^/api/strategies/[0-9a-f-]{36}/status$`), []string{http.MethodPut}},
 }
 
 // wanAddressBookPatterns are the paths of the address book API that name
@@ -567,7 +570,7 @@ func wanPathStatus(p, method string) int {
 		}
 		for _, write := range wanWritePatterns {
 			if write.pattern.MatchString(p) {
-				if method != write.method && method != http.MethodOptions {
+				if !slices.Contains(write.methods, method) && method != http.MethodOptions {
 					return http.StatusMethodNotAllowed
 				}
 				return 0
