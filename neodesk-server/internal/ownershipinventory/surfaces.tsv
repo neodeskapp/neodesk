@@ -957,6 +957,7 @@ console-http	POST /api/nd/api/help/requests/{id}/resolve	console/routes/registra
 console-http	POST /api/nd/api/nd/attestation	console/routes/policies/routes.go	tenant-resource
 console-http	POST /api/nd/api/nd/fleet/software	console/routes/fleet/routes.go	tenant-resource
 console-http	POST /api/nd/api/nd/fleet/task-result	console/routes/fleet/routes.go	tenant-resource
+console-http	POST /api/nd/api/nd/resource-policy/events	console/routes/resourcecontrol/routes.go	tenant-resource
 console-http	POST /api/nd/api/nd/resource-policy/report	console/routes/resourcecontrol/routes.go	tenant-resource
 console-http	POST /api/nd/api/nd/scaling/relay-heartbeat	console/routes/scaling/routes.go	tenant-resource
 console-http	POST /api/nd/api/panel/fleet/compliance/{deviceId}/remediate	console/routes/fleet/routes.go	tenant-resource
@@ -986,6 +987,7 @@ console-http	POST /api/nd/fleet/task-result	console/routes/fleet/routes.go	tenan
 console-http	POST /api/nd/inventory	console/routes/inventory/routes.go	device
 console-http	POST /api/nd/policies	console/routes/dataguard/routes.go	tenant-resource
 console-http	POST /api/nd/register-request	console/routes/registration/routes.go	credential
+console-http	POST /api/nd/resource-policy/events	console/routes/resourcecontrol/routes.go	tenant-resource
 console-http	POST /api/nd/resource-policy/report	console/routes/resourcecontrol/routes.go	tenant-resource
 console-http	POST /api/nd/rules	console/routes/automation/routes.go	tenant-resource
 console-http	POST /api/nd/rules/{id}/mute	console/routes/automation/routes.go	tenant-resource
@@ -1533,6 +1535,7 @@ direct-http	POST /api/devices/self/access-policy	api/branding_handlers	device
 direct-http	POST /api/devices/self/help-request	api/help_handlers	device
 direct-http	POST /api/devices/self/totp	api/device_totp_handlers	device
 direct-http	POST /api/devices/{guid}/assign	api/strategy_assign_handlers	device
+direct-http	POST /api/devices/{id}/resources/events	api/resource_control	device
 direct-http	POST /api/devices/{id}/resources/report	api/resource_control	device
 direct-http	POST /api/devices/{id}/resources/{kind}	api/resource_control	device
 direct-http	POST /api/enrollment/approve/{id}	api/branding_handlers	credential

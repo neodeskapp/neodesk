@@ -2561,7 +2561,9 @@
     "detail_devices_moved_out": "Đã đưa các thiết bị ra khỏi thư mục",
     "detail_branding_reset": "Đã đặt lại giao diện về mặc định",
     "field_devices": "Thiết bị",
-    "field_pictures_deleted": "Ảnh đã xóa"
+    "field_pictures_deleted": "Ảnh đã xóa",
+    "action_usb_storage_plugged_in": "Đã cắm ổ USB",
+    "action_disc_drive_used": "Đã dùng ổ đĩa quang"
   },
   "generator": {
     "errors": {
@@ -6958,8 +6960,8 @@
     "own_rule": "Thiết bị này có quy tắc riêng thuộc loại này.",
     "support_usb": "Được áp dụng trên Windows, Linux và macOS khi ứng dụng NeoDesk đã được cài đặt. Chỉ thiết bị trong danh sách cần Windows 10 21H2 trở lên. Máy tính chạy từ ổ USB vẫn giữ bộ nhớ USB của nó.",
     "support_optical": "Được áp dụng trên Windows, Linux và macOS khi ứng dụng NeoDesk đã được cài đặt.",
-    "support_log": "Chưa có hệ thống nào báo cáo điều này.",
-    "support_monitors": "Chưa có hệ thống nào áp dụng quy tắc màn hình. Thiết bị báo cáo chúng là không được hỗ trợ.",
+    "support_log": "Được báo cáo trên Windows, Linux và macOS khi NeoDesk được cài trên thiết bị. Mỗi ổ hiện trong Hoạt động.",
+    "support_monitors": "Được áp dụng khi NeoDesk được cài trên thiết bị. Windows tuân theo mọi giới hạn, Linux trên màn hình nền X11 cũng vậy; trên Wayland chỉ độ sáng. macOS tuân theo độ phân giải và lịch nguồn nhưng không thể tắt màn hình hay đặt độ sáng của chúng. Độ sáng chỉ áp dụng cho màn hình cho phép điều đó, chủ yếu là màn hình tích hợp. Trong khung giờ của lịch, màn hình tắt sau một phút không dùng. Màn hình chính luôn được bật.",
     "support_disks": "Mã hóa ổ đĩa được kiểm tra trên Windows (BitLocker), Linux (LUKS) và macOS (FileVault): thiết bị báo cáo mã hóa có bật hay không, nhưng NeoDesk không bật nó. Chưa có hệ thống nào áp dụng các quy tắc ổ đĩa khác.",
     "support_https": "NeoDesk Desktop chỉ áp dụng các quy tắc này từ máy chủ mà nó kết nối qua HTTPS. NeoDesk Companion và NeoDesk Headless áp dụng chúng cả qua HTTP.",
     "device_report": "Báo cáo gần nhất của thiết bị này: {state}."

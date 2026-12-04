@@ -2561,7 +2561,9 @@
     "detail_devices_moved_out": "Eszközök kivéve a mappájukból",
     "detail_branding_reset": "Megjelenés visszaállítva az alapértékekre",
     "field_devices": "Eszközök",
-    "field_pictures_deleted": "Törölt képek"
+    "field_pictures_deleted": "Törölt képek",
+    "action_usb_storage_plugged_in": "USB-meghajtó csatlakoztatva",
+    "action_disc_drive_used": "Lemezmeghajtó használva"
   },
   "generator": {
     "errors": {
@@ -6958,8 +6960,8 @@
     "own_rule": "Ennek az eszköznek saját ilyen fajta szabálya van.",
     "support_usb": "Windowson, Linuxon és macOS-en érvényesül, ha a NeoDesk alkalmazás telepítve van. A Csak a felsorolt eszközök beállításhoz Windows 10 21H2 vagy újabb kell. Az USB-meghajtóról futó számítógép megtartja az USB-tárolóját.",
     "support_optical": "Windowson, Linuxon és macOS-en érvényesül, ha a NeoDesk alkalmazás telepítve van.",
-    "support_log": "Ezt még egyik rendszer sem jelenti.",
-    "support_monitors": "A monitorszabályokat még egyik rendszer sem érvényesíti. Az eszközök nem támogatottként jelentik őket.",
+    "support_log": "Windowson, Linuxon és macOS-en jelenti, ha a NeoDesk telepítve van az eszközön. Minden meghajtó megjelenik a Tevékenység oldalon.",
+    "support_monitors": "Akkor érvényes, ha a NeoDesk telepítve van az eszközön. A Windows minden korlátot betart, az X11-es asztalokon a Linux is; Waylanden csak a fényerőt. A macOS a felbontást és az energiaütemezést tartja be, de nem tudja kikapcsolni a képernyőket és nem állíthatja a fényerejüket. A fényerő csak az ezt engedő képernyőkön működik, főleg a beépítetteken. Az ütemezés idején a képernyők egy perc használaton kívüli idő után kikapcsolnak. A fő képernyő mindig bekapcsolva marad.",
     "support_disks": "A lemeztitkosítást Windowson (BitLocker), Linuxon (LUKS) és macOS-en (FileVault) ellenőrzi: az eszköz jelenti, hogy be van-e kapcsolva, de a NeoDesk nem kapcsolja be. A többi lemezszabályt még egyik rendszer sem érvényesíti.",
     "support_https": "A NeoDesk Desktop csak olyan szerverről érvényesíti ezeket a szabályokat, amelyet HTTPS-en ér el. A NeoDesk Companion és a NeoDesk Headless HTTP-n is érvényesíti őket.",
     "device_report": "Az eszköz utolsó jelentése: {state}."

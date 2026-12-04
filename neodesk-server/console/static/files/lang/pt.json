@@ -2555,7 +2555,9 @@
     "detail_devices_moved_out": "Dispositivos retirados da sua pasta",
     "detail_branding_reset": "Aparência reposta nos valores predefinidos",
     "field_devices": "Dispositivos",
-    "field_pictures_deleted": "Imagens eliminadas"
+    "field_pictures_deleted": "Imagens eliminadas",
+    "action_usb_storage_plugged_in": "Unidade USB conectada",
+    "action_disc_drive_used": "Unidade de disco usada"
   },
   "generator": {
     "errors": {
@@ -6952,8 +6954,8 @@
     "own_rule": "Este dispositivo tem a sua própria regra deste tipo.",
     "support_usb": "Cumprido no Windows, Linux e macOS quando o app NeoDesk está instalado. Só dispositivos da lista precisa do Windows 10 21H2 ou mais recente. Um computador que roda a partir de uma unidade USB mantém o armazenamento USB.",
     "support_optical": "Cumprido no Windows, Linux e macOS quando o app NeoDesk está instalado.",
-    "support_log": "Nenhum sistema informa isso ainda.",
-    "support_monitors": "Nenhum sistema cumpre ainda as regras de monitores. Os dispositivos as informam como não suportadas.",
+    "support_log": "Relatado no Windows, Linux e macOS quando o NeoDesk está instalado no dispositivo. Cada unidade aparece em Atividade.",
+    "support_monitors": "Aplicado quando o NeoDesk está instalado no dispositivo. O Windows aplica todos os limites, e o Linux também em desktops X11; no Wayland apenas o brilho. O macOS aplica a resolução e o horário de energia, mas não consegue desligar telas nem ajustar o brilho delas. O brilho só funciona em telas que permitem, na maioria integradas. Durante o horário, as telas desligam após um minuto sem uso. A tela principal sempre fica ligada.",
     "support_disks": "A criptografia de disco é verificada no Windows (BitLocker), Linux (LUKS) e macOS (FileVault): o dispositivo informa se ela está ativada, mas o NeoDesk não a ativa. Nenhum sistema cumpre ainda as outras regras de discos.",
     "support_https": "O NeoDesk Desktop cumpre essas regras só de um servidor que alcança por HTTPS. O NeoDesk Companion e o NeoDesk Headless as cumprem também por HTTP.",
     "device_report": "Último relatório deste dispositivo: {state}."

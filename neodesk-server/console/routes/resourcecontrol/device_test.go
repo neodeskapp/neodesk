@@ -120,3 +120,32 @@ func TestReportIsTheTokensDevice(t *testing.T) {
 		}
 	}
 }
+
+// TestEventsAreTheTokensDevice: the drives a device logs go to the API
+// server for the device the token is bound to, with their body, and the
+// answer is the API server's; without the token's device nothing is
+// asked (#710).
+func TestEventsAreTheTokensDevice(t *testing.T) {
+	w := proxytest.NewWorld(t, withDevices(t))
+	saved := &proxytest.Answer{Status: 200, Type: "application/json", Body: `{"success":true,"device_id":"device-a","logged":1}`}
+	events := `{"events":[{"kind":"usb","vendor_id":"0781","product_id":"5583","label":"SanDisk Ultra","result":"allowed","seen_at":"2026-12-04T10:00:00Z"}]}`
+	for _, path := range []string{"/api/nd/resource-policy/events", "/api/nd/api/nd/resource-policy/events"} {
+		rec, calls := w.Do(proxytest.Request{Method: "POST", Path: path, Type: "application/json", Body: &events,
+			Headers: map[string]string{"Authorization": "Bearer tok-device-a", "X-Device-Id": "device-a"}}, saved)
+		if rec.Code != 200 || rec.Body.String() != saved.Body {
+			t.Errorf("POST %s: %d %s", path, rec.Code, rec.Body)
+		}
+		if len(calls) != 1 || calls[0].Method != "POST" || calls[0].URL != "/api/devices/device-a/resources/events" || calls[0].Body != events {
+			t.Errorf("POST %s asked %+v, want the events of device-a", path, calls)
+		}
+	}
+	for _, headers := range []map[string]string{
+		{},
+		{"Authorization": "Bearer tok-device-a", "X-Device-Id": "device-b"},
+	} {
+		rec, calls := w.Do(proxytest.Request{Method: "POST", Path: "/api/nd/resource-policy/events", Type: "application/json", Body: &events, Headers: headers}, saved)
+		if rec.Code < 400 || len(calls) != 0 {
+			t.Errorf("POST with %v: %d %s after %+v, want a refusal and no call", headers, rec.Code, rec.Body, calls)
+		}
+	}
+}

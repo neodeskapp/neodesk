@@ -2555,7 +2555,9 @@
     "detail_devices_moved_out": "Dispositivos sacados de su carpeta",
     "detail_branding_reset": "Apariencia restablecida a los valores predeterminados",
     "field_devices": "Dispositivos",
-    "field_pictures_deleted": "Imágenes eliminadas"
+    "field_pictures_deleted": "Imágenes eliminadas",
+    "action_usb_storage_plugged_in": "Unidad USB conectada",
+    "action_disc_drive_used": "Unidad de disco usada"
   },
   "generator": {
     "errors": {
@@ -6952,8 +6954,8 @@
     "own_rule": "Este dispositivo tiene su propia regla de este tipo.",
     "support_usb": "Se cumple en Windows, Linux y macOS cuando la app NeoDesk está instalada. Solo dispositivos de la lista necesita Windows 10 21H2 o posterior. Un equipo que arranca desde una unidad USB conserva su almacenamiento USB.",
     "support_optical": "Se cumple en Windows, Linux y macOS cuando la app NeoDesk está instalada.",
-    "support_log": "Ningún sistema lo informa todavía.",
-    "support_monitors": "Ningún sistema cumple todavía las reglas de monitores. Los dispositivos las informan como no compatibles.",
+    "support_log": "Se informa en Windows, Linux y macOS cuando NeoDesk está instalado en el dispositivo. Cada unidad aparece en Actividad.",
+    "support_monitors": "Se aplica cuando NeoDesk está instalado en el dispositivo. Windows aplica todos los límites, y Linux también en escritorios X11; en Wayland solo el brillo. macOS aplica la resolución y el horario de energía, pero no puede apagar pantallas ni ajustar su brillo. El brillo solo funciona en pantallas que lo permiten, sobre todo las integradas. Durante el horario, las pantallas se apagan tras un minuto sin uso. La pantalla principal siempre queda encendida.",
     "support_disks": "El cifrado de disco se comprueba en Windows (BitLocker), Linux (LUKS) y macOS (FileVault): el dispositivo informa si está activado, pero NeoDesk no lo activa. Ningún sistema cumple todavía las demás reglas de discos.",
     "support_https": "NeoDesk Desktop cumple estas reglas solo desde un servidor al que llega por HTTPS. NeoDesk Companion y NeoDesk Headless también las cumplen por HTTP.",
     "device_report": "Último informe de este dispositivo: {state}."

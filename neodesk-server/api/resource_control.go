@@ -36,6 +36,7 @@ func (s *Server) resourceControlRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/devices/{id}/resources", s.requirePermission(auth.PermServerConfig, s.scopedDevice(s.handleGetDeviceResources)))
 	mux.HandleFunc("POST /api/devices/{id}/resources/{kind}", s.requirePermission(auth.PermServerConfig, s.scopedDevice(s.handleSetDeviceResource)))
 	mux.HandleFunc("POST /api/devices/{id}/resources/report", s.requirePermission(auth.PermServerConfig, s.scopedDevice(s.handleDeviceResourceReport)))
+	mux.HandleFunc("POST /api/devices/{id}/resources/events", s.requirePermission(auth.PermServerConfig, s.scopedDevice(s.handleDeviceResourceEvents)))
 	mux.HandleFunc("DELETE /api/devices/{id}/resources/{kind}", s.requirePermission(auth.PermServerConfig, s.scopedDevice(s.handleDeleteDeviceResource)))
 	mux.HandleFunc("GET /api/org/default/resource-policy", s.requirePermission(auth.PermServerConfig, s.handleGetDefaultResources))
 	mux.HandleFunc("PUT /api/org/default/resource-policy", s.requirePermission(auth.PermServerConfig, s.handleSetDefaultResources))
@@ -613,6 +614,124 @@ func (s *Server) handleDeviceResourceReport(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"success": true, "device_id": p.ID})
+}
+
+// The drives a device logs (#710): at most this many in one request, with
+// a label of at most this many characters.
+const (
+	maxResourceEvents     = 50
+	maxResourceEventLabel = 100
+)
+
+var resourceEventID = regexp.MustCompile(`^([0-9a-f]{4})?$`)
+
+// resourceEvent is a drive a device reports: a USB drive plugged in
+// (kind usb) or a disc put into a disc drive (kind optical), and whether
+// its rule let it be used.
+type resourceEvent struct {
+	Kind      string `json:"kind"`
+	VendorID  string `json:"vendor_id"`
+	ProductID string `json:"product_id"`
+	Label     string `json:"label"`
+	Result    string `json:"result"`
+	SeenAt    string `json:"seen_at"`
+}
+
+// resourceEventLogged reports whether the device's rule of kind logs
+// drives: the rule the device follows has its audit_log switch on. A
+// device without a rule of the kind logs nothing.
+func resourceEventLogged(rules map[string]json.RawMessage, kind string) bool {
+	raw, ok := rules[kind]
+	if !ok {
+		return false
+	}
+	rule, err := parseResourceRule(kind, raw)
+	if err != nil {
+		return false
+	}
+	switch r := rule.(type) {
+	case *usbRule:
+		return r.AuditLog
+	case *opticalRule:
+		return r.AuditLog
+	}
+	return false
+}
+
+// handleDeviceResourceEvents answers POST /api/devices/{id}/resources/events:
+// {"events": [...]}, the USB drives plugged in and discs put in that the
+// device logs, each written to the activity log as usb_storage_plugged_in
+// or disc_drive_used. Events of a kind whose rule doesn't log them now
+// (the switch went off since) are left out; logged says how many were
+// written.
+func (s *Server) handleDeviceResourceEvents(w http.ResponseWriter, r *http.Request) {
+	p := s.resourceDevice(w, r)
+	if p == nil {
+		return
+	}
+	raw, ok := readResourceBody(w, r)
+	if !ok {
+		return
+	}
+	var body struct {
+		Events []resourceEvent `json:"events"`
+	}
+	if err := json.Unmarshal(raw, &body); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "The body needs a JSON object with events"})
+		return
+	}
+	if len(body.Events) > maxResourceEvents {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("At most %d events at once", maxResourceEvents)})
+		return
+	}
+	for i, e := range body.Events {
+		e.Label = strings.TrimSpace(e.Label)
+		switch {
+		case e.Kind != "usb" && e.Kind != "optical":
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "kind must be usb or optical"})
+			return
+		case e.Result != "allowed" && e.Result != "blocked":
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "result must be allowed or blocked"})
+			return
+		case !resourceEventID.MatchString(e.VendorID) || !resourceEventID.MatchString(e.ProductID):
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "vendor_id and product_id must be 4 hex digits or empty"})
+			return
+		case len([]rune(e.Label)) > maxResourceEventLabel || strings.ContainsFunc(e.Label, unicode.IsControl):
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "label is not valid"})
+			return
+		}
+		if _, ok := httpx.ParseStoredTime(e.SeenAt); !ok {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "seen_at must be a time"})
+			return
+		}
+		body.Events[i] = e
+	}
+	rules, _, _, err := s.effectiveResources(p.ID)
+	if err != nil {
+		writeInternalError(w, err, "load resource rules")
+		return
+	}
+	logged := 0
+	for _, e := range body.Events {
+		if !resourceEventLogged(rules, e.Kind) {
+			continue
+		}
+		details := map[string]string{"result": e.Result, "seen_at": e.SeenAt}
+		for key, value := range map[string]string{"vendor_id": e.VendorID, "product_id": e.ProductID, "label": e.Label} {
+			if value != "" {
+				details[key] = value
+			}
+		}
+		action := audit.ActionUSBStoragePluggedIn
+		if e.Kind == "optical" {
+			action = audit.ActionDiscDriveUsed
+		}
+		if s.auditLog != nil {
+			s.auditLog.Log(action, p.ID, p.ID, details)
+		}
+		logged++
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"success": true, "device_id": p.ID, "logged": logged})
 }
 
 type resourceCategory struct {

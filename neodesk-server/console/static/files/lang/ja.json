@@ -2555,7 +2555,9 @@
     "detail_devices_moved_out": "デバイスをフォルダーから外しました",
     "detail_branding_reset": "外観を既定値にリセット",
     "field_devices": "デバイス",
-    "field_pictures_deleted": "削除した画像"
+    "field_pictures_deleted": "削除した画像",
+    "action_usb_storage_plugged_in": "USB ドライブを接続",
+    "action_disc_drive_used": "ディスクドライブを使用"
   },
   "generator": {
     "errors": {
@@ -6952,8 +6954,8 @@
     "own_rule": "このデバイスには、この種類の独自ルールがあります。",
     "support_usb": "NeoDesk アプリがインストールされていれば、Windows、Linux、macOS で適用されます。一覧のデバイスのみには Windows 10 21H2 以降が必要です。USB ドライブから起動しているコンピューターでは USB ストレージはそのまま使えます。",
     "support_optical": "NeoDesk アプリがインストールされていれば、Windows、Linux、macOS で適用されます。",
-    "support_log": "これを報告するシステムはまだありません。",
-    "support_monitors": "モニターのルールを適用するシステムはまだありません。デバイスは非対応と報告します。",
+    "support_log": "デバイスに NeoDesk がインストールされていれば、Windows、Linux、macOS で報告されます。各ドライブはアクティビティに表示されます。",
+    "support_monitors": "デバイスに NeoDesk がインストールされていれば適用されます。Windows はすべての制限を、Linux も X11 デスクトップでは同様に適用し、Wayland では輝度のみです。macOS は解像度と電源スケジュールを適用しますが、画面をオフにしたり輝度を設定したりはできません。輝度は設定を許す画面（主に内蔵画面）でのみ有効です。スケジュールの時間帯は、1 分間操作がないと画面がオフになります。メイン画面は常にオンのままです。",
     "support_disks": "ディスクの暗号化は Windows (BitLocker)、Linux (LUKS)、macOS (FileVault) で確認されます。デバイスは暗号化がオンかどうかを報告しますが、NeoDesk がオンにすることはありません。ほかのディスクのルールを適用するシステムはまだありません。",
     "support_https": "NeoDesk Desktop は HTTPS で接続するサーバーからのみこれらのルールを適用します。NeoDesk Companion と NeoDesk Headless は HTTP でも適用します。",
     "device_report": "このデバイスの最新の報告: {state}。"

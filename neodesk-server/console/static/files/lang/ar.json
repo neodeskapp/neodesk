@@ -2568,7 +2568,9 @@
     "detail_devices_moved_out": "تم إخراج الأجهزة من مجلدها",
     "detail_branding_reset": "تمت إعادة المظهر إلى الإعدادات الافتراضية",
     "field_devices": "الأجهزة",
-    "field_pictures_deleted": "الصور المحذوفة"
+    "field_pictures_deleted": "الصور المحذوفة",
+    "action_usb_storage_plugged_in": "تم توصيل محرك USB",
+    "action_disc_drive_used": "تم استخدام محرك أقراص"
   },
   "generator": {
     "errors": {
@@ -7120,8 +7122,8 @@
     "own_rule": "لهذا الجهاز قاعدة خاصة به من هذا النوع.",
     "support_usb": "تُتّبع على Windows وLinux وmacOS عند تثبيت تطبيق NeoDesk. يحتاج خيار الأجهزة المدرجة فقط إلى Windows 10 21H2 أو أحدث. الكمبيوتر الذي يعمل من محرك USB يحتفظ بتخزين USB.",
     "support_optical": "تُتّبع على Windows وLinux وmacOS عند تثبيت تطبيق NeoDesk.",
-    "support_log": "لا يُبلغ أي نظام عن هذا بعد.",
-    "support_monitors": "لا يتّبع أي نظام قواعد الشاشات بعد. تُبلغ الأجهزة عنها بأنها غير مدعومة.",
+    "support_log": "يُبلَّغ عنه على Windows وLinux وmacOS عندما يكون NeoDesk مثبتًا على الجهاز. يظهر كل محرك في النشاط.",
+    "support_monitors": "يُطبَّق عندما يكون NeoDesk مثبتًا على الجهاز. يلتزم Windows بكل الحدود، وكذلك Linux على أسطح مكتب X11؛ أما على Wayland فالسطوع فقط. يلتزم macOS بالدقة وجدول الطاقة، لكنه لا يستطيع إيقاف الشاشات أو ضبط سطوعها. يعمل السطوع فقط على الشاشات التي تسمح به، وهي غالبًا الشاشات المدمجة. خلال الجدول تنطفئ الشاشات بعد دقيقة دون استخدام. تبقى الشاشة الرئيسية قيد التشغيل دائمًا.",
     "support_disks": "يُفحص تشفير القرص على Windows ‏(BitLocker) وLinux ‏(LUKS) وmacOS ‏(FileVault): يُبلغ الجهاز إن كان مفعّلًا، لكن NeoDesk لا يفعّله. لا يتّبع أي نظام قواعد الأقراص الأخرى بعد.",
     "support_https": "يتّبع NeoDesk Desktop هذه القواعد فقط من خادم يصل إليه عبر HTTPS. يتّبعها NeoDesk Companion وNeoDesk Headless عبر HTTP أيضًا.",
     "device_report": "آخر تقرير من هذا الجهاز: {state}."

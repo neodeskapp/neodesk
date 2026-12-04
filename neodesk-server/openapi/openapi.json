@@ -80253,6 +80253,192 @@
     ]
    }
   },
+  "/devices/{id}/resources/events": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostDeviceResourcesEvents",
+    "summary": "Write the drives a device logs to the activity log",
+    "description": "The USB drives plugged into the device and the discs put into its disc drives while its rules log them (Log USB storage, Log disc drive use), each written to the activity log as usb_storage_plugged_in or disc_drive_used with what the device reported. Events of a kind whose rule the device follows now doesn't log them are left out. A device sends them through the console's POST /api/nd/resource-policy/events.",
+    "tags": [
+     "server resource control"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The device's ID"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "events": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "enum": [
+              "usb",
+              "optical"
+             ],
+             "description": "usb: a USB drive was plugged in; optical: a disc was put into a disc drive"
+            },
+            "vendor_id": {
+             "type": "string",
+             "pattern": "^([0-9a-f]{4})?$",
+             "description": "The USB vendor ID, empty when the device has none to give"
+            },
+            "product_id": {
+             "type": "string",
+             "pattern": "^([0-9a-f]{4})?$",
+             "description": "The USB product ID, empty when the device has none to give"
+            },
+            "label": {
+             "type": "string",
+             "maxLength": 100,
+             "description": "The drive's or the disc's name"
+            },
+            "result": {
+             "type": "string",
+             "enum": [
+              "allowed",
+              "blocked"
+             ],
+             "description": "Whether the rule the device follows lets the drive be used"
+            },
+            "seen_at": {
+             "type": "string",
+             "format": "date-time",
+             "description": "When the device saw the drive"
+            }
+           },
+           "required": [
+            "kind",
+            "result",
+            "seen_at"
+           ]
+          }
+         }
+        },
+        "required": [
+         "events"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "device_id": {
+           "type": "string"
+          },
+          "logged": {
+           "type": "integer",
+           "description": "How many events went into the activity log"
+          }
+         },
+         "required": [
+          "success",
+          "device_id",
+          "logged"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body has no events, more than 50, or an event with an unknown kind or result, a malformed ID or time, or a label that is too long",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "description": "The account may not do this, or the device is not in the caller's organization or scope",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "There is no such device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "The body is larger than 65,536 bytes",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
   "/enrollment/approve/{id}": {
    "servers": [
     {

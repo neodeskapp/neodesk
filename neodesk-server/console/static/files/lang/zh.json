@@ -2555,7 +2555,9 @@
     "detail_devices_moved_out": "已将设备移出其文件夹",
     "detail_branding_reset": "已将外观重置为默认值",
     "field_devices": "设备",
-    "field_pictures_deleted": "已删除的图片"
+    "field_pictures_deleted": "已删除的图片",
+    "action_usb_storage_plugged_in": "已插入 USB 驱动器",
+    "action_disc_drive_used": "已使用光盘驱动器"
   },
   "generator": {
     "errors": {
@@ -7296,8 +7298,8 @@
     "own_rule": "此设备有自己的此类规则。",
     "support_usb": "安装 NeoDesk 应用后，会在 Windows、Linux 和 macOS 上执行。仅列出的设备需要 Windows 10 21H2 或更高版本。从 USB 驱动器运行的计算机会保留其 USB 存储。",
     "support_optical": "安装 NeoDesk 应用后，会在 Windows、Linux 和 macOS 上执行。",
-    "support_log": "目前还没有系统报告此项。",
-    "support_monitors": "目前还没有系统执行显示器规则。设备会将其报告为不支持。",
+    "support_log": "设备上安装 NeoDesk 后，会在 Windows、Linux 和 macOS 上报告。每个驱动器都会列在“活动”中。",
+    "support_monitors": "设备上安装 NeoDesk 后即会执行。Windows 遵守所有限制，Linux 在 X11 桌面上也是；在 Wayland 上只遵守亮度。macOS 遵守分辨率和电源计划，但无法关闭屏幕或设置亮度。亮度只对允许设置的屏幕有效，多数是内置屏幕。在计划时段内，屏幕闲置一分钟后会关闭。主屏幕始终保持开启。",
     "support_disks": "会在 Windows (BitLocker)、Linux (LUKS) 和 macOS (FileVault) 上检查磁盘加密：设备会报告是否已开启，但 NeoDesk 不会替你开启。目前还没有系统执行其他磁盘规则。",
     "support_https": "NeoDesk Desktop 只会从通过 HTTPS 连接的服务器执行这些规则。NeoDesk Companion 和 NeoDesk Headless 通过 HTTP 也会执行。",
     "device_report": "此设备最近的报告：{state}。"

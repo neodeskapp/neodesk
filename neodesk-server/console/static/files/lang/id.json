@@ -2561,7 +2561,9 @@
     "detail_devices_moved_out": "Perangkat dikeluarkan dari foldernya",
     "detail_branding_reset": "Tampilan dikembalikan ke bawaan",
     "field_devices": "Perangkat",
-    "field_pictures_deleted": "Gambar dihapus"
+    "field_pictures_deleted": "Gambar dihapus",
+    "action_usb_storage_plugged_in": "Drive USB dicolokkan",
+    "action_disc_drive_used": "Drive cakram digunakan"
   },
   "generator": {
     "errors": {
@@ -6958,8 +6960,8 @@
     "own_rule": "Perangkat ini memiliki aturan sendiri untuk jenis ini.",
     "support_usb": "Diterapkan di Windows, Linux, dan macOS saat aplikasi NeoDesk terpasang. Hanya perangkat yang terdaftar memerlukan Windows 10 21H2 atau yang lebih baru. Komputer yang berjalan dari drive USB tetap memakai penyimpanan USB-nya.",
     "support_optical": "Diterapkan di Windows, Linux, dan macOS saat aplikasi NeoDesk terpasang.",
-    "support_log": "Belum ada sistem yang melaporkan ini.",
-    "support_monitors": "Belum ada sistem yang menerapkan aturan monitor. Perangkat melaporkannya sebagai tidak didukung.",
+    "support_log": "Dilaporkan di Windows, Linux, dan macOS jika NeoDesk terpasang di perangkat. Setiap drive tercantum di Aktivitas.",
+    "support_monitors": "Dipatuhi jika NeoDesk terpasang di perangkat. Windows mematuhi setiap batas, begitu juga Linux di desktop X11; di Wayland hanya kecerahan. macOS mematuhi resolusi dan jadwal daya, tetapi tidak bisa mematikan layar atau mengatur kecerahannya. Kecerahan hanya berlaku pada layar yang mengizinkannya, kebanyakan layar bawaan. Selama jadwal, layar mati setelah satu menit tidak dipakai. Layar utama selalu tetap menyala.",
     "support_disks": "Enkripsi disk diperiksa di Windows (BitLocker), Linux (LUKS), dan macOS (FileVault): perangkat melaporkan apakah enkripsi aktif, tetapi NeoDesk tidak mengaktifkannya. Belum ada sistem yang menerapkan aturan disk lainnya.",
     "support_https": "NeoDesk Desktop menerapkan aturan ini hanya dari server yang dijangkaunya lewat HTTPS. NeoDesk Companion dan NeoDesk Headless juga menerapkannya lewat HTTP.",
     "device_report": "Laporan terakhir perangkat ini: {state}."

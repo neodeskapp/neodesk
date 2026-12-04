@@ -2563,7 +2563,9 @@
         "detail_devices_moved_out": "Moved devices out of their folder",
         "detail_branding_reset": "Reset the appearance to its defaults",
         "field_devices": "Devices",
-        "field_pictures_deleted": "Pictures deleted"
+        "field_pictures_deleted": "Pictures deleted",
+        "action_usb_storage_plugged_in": "USB drive plugged in",
+        "action_disc_drive_used": "Disc drive used"
     },
     "generator": {
         "errors": {
@@ -7368,8 +7370,8 @@
         "own_rule": "This device has its own rule of this kind.",
         "support_usb": "Followed on Windows, Linux and macOS when NeoDesk is installed on the device. Only listed devices needs Windows 10 21H2 or later. A computer that runs from a USB drive keeps its USB storage.",
         "support_optical": "Followed on Windows, Linux and macOS when NeoDesk is installed on the device.",
-        "support_log": "No system reports this yet.",
-        "support_monitors": "No system follows monitor rules yet. Devices report them as not supported.",
+        "support_log": "Reported on Windows, Linux and macOS when NeoDesk is installed on the device. Each drive is listed under Activity.",
+        "support_monitors": "Followed when NeoDesk is installed on the device. Windows follows every limit, and so does Linux on X11 desktops; on Wayland only the brightness. macOS follows the resolution and the power schedule but can't switch screens off or set their brightness. Brightness works only on screens that allow it, mostly built-in ones. During the schedule the screens switch off after a minute without use. The primary screen always stays on.",
         "support_disks": "Disk encryption is checked on Windows (BitLocker), Linux (LUKS) and macOS (FileVault): the device reports whether it is on, but NeoDesk doesn't turn it on. No system follows the other disk rules yet.",
         "support_https": "NeoDesk Desktop follows these rules only from a server it reaches over HTTPS. NeoDesk Companion and NeoDesk Headless follow them over HTTP too.",
         "device_report": "Last report from this device: {state}."

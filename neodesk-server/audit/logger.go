@@ -87,6 +87,10 @@ const (
 	ActionOrgPeerCredentialFetch Action = "org_peer_credential_fetch"
 	ActionGuestSessionOpened     Action = "guest_session_opened"
 	ActionGuestSessionClosed     Action = "guest_session_closed"
+	// A device reports a USB drive plugged in, or a disc put into a disc
+	// drive, while its resource rules log them (#710).
+	ActionUSBStoragePluggedIn Action = "usb_storage_plugged_in"
+	ActionDiscDriveUsed       Action = "disc_drive_used"
 )
 
 // Event represents a single audit log entry.

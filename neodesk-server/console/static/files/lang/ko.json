@@ -2555,7 +2555,9 @@
     "detail_devices_moved_out": "장치를 폴더에서 뺌",
     "detail_branding_reset": "모양을 기본값으로 초기화함",
     "field_devices": "장치",
-    "field_pictures_deleted": "삭제된 이미지"
+    "field_pictures_deleted": "삭제된 이미지",
+    "action_usb_storage_plugged_in": "USB 드라이브 연결됨",
+    "action_disc_drive_used": "디스크 드라이브 사용됨"
   },
   "generator": {
     "errors": {
@@ -6952,8 +6954,8 @@
     "own_rule": "이 기기에는 이 종류의 자체 규칙이 있습니다.",
     "support_usb": "NeoDesk 앱이 설치되어 있으면 Windows, Linux, macOS에서 적용됩니다. 목록의 장치만은 Windows 10 21H2 이상이 필요합니다. USB 드라이브로 실행되는 컴퓨터는 USB 저장 장치를 그대로 씁니다.",
     "support_optical": "NeoDesk 앱이 설치되어 있으면 Windows, Linux, macOS에서 적용됩니다.",
-    "support_log": "아직 이것을 보고하는 시스템이 없습니다.",
-    "support_monitors": "아직 모니터 규칙을 적용하는 시스템이 없습니다. 장치는 지원되지 않음으로 보고합니다.",
+    "support_log": "기기에 NeoDesk가 설치되어 있으면 Windows, Linux, macOS에서 보고됩니다. 각 드라이브는 활동에 표시됩니다.",
+    "support_monitors": "기기에 NeoDesk가 설치되어 있으면 적용됩니다. Windows는 모든 제한을, Linux도 X11 데스크톱에서는 같이 적용하며 Wayland에서는 밝기만 적용합니다. macOS는 해상도와 전원 일정을 적용하지만 화면을 끄거나 밝기를 설정할 수는 없습니다. 밝기는 이를 허용하는 화면, 주로 내장 화면에서만 적용됩니다. 일정 시간 동안에는 1분간 사용하지 않으면 화면이 꺼집니다. 기본 화면은 항상 켜져 있습니다.",
     "support_disks": "디스크 암호화는 Windows(BitLocker), Linux(LUKS), macOS(FileVault)에서 확인됩니다. 장치가 켜져 있는지 보고하지만 NeoDesk가 켜지는 않습니다. 다른 디스크 규칙을 적용하는 시스템은 아직 없습니다.",
     "support_https": "NeoDesk Desktop은 HTTPS로 연결하는 서버에서만 이 규칙을 적용합니다. NeoDesk Companion과 NeoDesk Headless는 HTTP로도 적용합니다.",
     "device_report": "이 장치의 마지막 보고: {state}."

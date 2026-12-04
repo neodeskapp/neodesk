@@ -20,9 +20,9 @@ import (
 // about an unattended caller (/api/nd/unattended/caller, A279), and the
 // same question of a device without a desktop (/api/nd/shell/caller,
 // A282), its recording rule and recording upload
-// (/api/nd/recording-rule, /api/record), and its resource control rules
-// and the report on them (/api/nd/resource-policy and
-// /api/nd/resource-policy/report). The API's
+// (/api/nd/recording-rule, /api/record), and its resource control rules,
+// the report on them and the drives it logs (/api/nd/resource-policy,
+// /api/nd/resource-policy/report, /api/nd/resource-policy/events). The API's
 // listener hands exactly these requests to the console in this process,
 // before its own credential check, which knows no device tokens and
 // refused them with 401. The console checks them as on its own port: the
@@ -85,6 +85,7 @@ const (
 	// rules, and below it report whether they follow them
 	deviceResourcePolicy = "/api/nd/resource-policy"
 	deviceResourceReport = "/api/nd/resource-policy/report"
+	deviceResourceEvents = "/api/nd/resource-policy/events"
 )
 
 // deviceTicketUploadTime is how long reading a computer's new ticket or
@@ -144,7 +145,7 @@ func deviceChatRequest(r *http.Request) (chat, socket bool) {
 	}
 	switch path {
 	case deviceChatFiles, deviceChatHelper, devicePolicy, deviceUnattended, deviceShellCaller, deviceRecordingRule, deviceRecordUpload,
-		deviceResourcePolicy, deviceResourceReport:
+		deviceResourcePolicy, deviceResourceReport, deviceResourceEvents:
 		return true, false
 	}
 	if deviceTicketPath(path) {

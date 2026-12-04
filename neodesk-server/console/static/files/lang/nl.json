@@ -2555,7 +2555,9 @@
     "detail_devices_moved_out": "Apparaten uit hun map gehaald",
     "detail_branding_reset": "Weergave teruggezet naar de standaardwaarden",
     "field_devices": "Apparaten",
-    "field_pictures_deleted": "Verwijderde afbeeldingen"
+    "field_pictures_deleted": "Verwijderde afbeeldingen",
+    "action_usb_storage_plugged_in": "USB-schijf aangesloten",
+    "action_disc_drive_used": "Schijfstation gebruikt"
   },
   "generator": {
     "errors": {
@@ -6952,8 +6954,8 @@
     "own_rule": "Dit apparaat heeft een eigen regel van deze soort.",
     "support_usb": "Wordt gevolgd op Windows, Linux en macOS als de NeoDesk-app is geïnstalleerd. Alleen vermelde apparaten vereist Windows 10 21H2 of nieuwer. Een computer die vanaf een USB-schijf draait, houdt zijn USB-opslag.",
     "support_optical": "Wordt gevolgd op Windows, Linux en macOS als de NeoDesk-app is geïnstalleerd.",
-    "support_log": "Nog geen enkel systeem meldt dit.",
-    "support_monitors": "Nog geen enkel systeem volgt regels voor monitoren. Apparaten melden ze als niet ondersteund.",
+    "support_log": "Gemeld op Windows, Linux en macOS als NeoDesk op het apparaat is geïnstalleerd. Elke schijf staat onder Activiteit.",
+    "support_monitors": "Gevolgd als NeoDesk op het apparaat is geïnstalleerd. Windows volgt elke grens, en Linux ook op X11-bureaubladen; op Wayland alleen de helderheid. macOS volgt de resolutie en het energieschema, maar kan geen schermen uitzetten en hun helderheid niet instellen. Helderheid werkt alleen op schermen die het toestaan, meestal ingebouwde. Tijdens het schema gaan de schermen uit na een minuut zonder gebruik. Het hoofdscherm blijft altijd aan.",
     "support_disks": "Schijfversleuteling wordt gecontroleerd op Windows (BitLocker), Linux (LUKS) en macOS (FileVault): het apparaat meldt of ze aan staat, maar NeoDesk zet ze niet aan. Nog geen enkel systeem volgt de andere schijfregels.",
     "support_https": "NeoDesk Desktop volgt deze regels alleen van een server die het via HTTPS bereikt. NeoDesk Companion en NeoDesk Headless volgen ze ook via HTTP.",
     "device_report": "Laatste melding van dit apparaat: {state}."

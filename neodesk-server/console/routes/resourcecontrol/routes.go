@@ -1,9 +1,10 @@
 // Package resourcecontrol holds the console's routes for what a device
 // may use: USB, optical drives, monitors, disks and quotas, per device
 // and as the default of the organization, the route devices fetch their
-// own policy from (GET /api/nd/resource-policy) and the one they report
-// on it to (POST /api/nd/resource-policy/report). The routes pass their
-// calls on to the API server.
+// own policy from (GET /api/nd/resource-policy), the one they report on
+// it to (POST /api/nd/resource-policy/report) and the one they report the
+// drives they log to (POST /api/nd/resource-policy/events). The routes
+// pass their calls on to the API server.
 package resourcecontrol
 
 import (
@@ -46,6 +47,7 @@ func Register(d *kit.Deps) {
 
 	r.Get("/api/nd/resource-policy", h.resourcePolicy, d.RequireDeviceToken, d.RequireTokenDeviceMatch)
 	r.Post("/api/nd/resource-policy/report", h.report, d.RequireDeviceToken, d.RequireTokenDeviceMatch)
+	r.Post("/api/nd/resource-policy/events", h.events, d.RequireDeviceToken, d.RequireTokenDeviceMatch)
 }
 
 type noPolicy struct {
@@ -73,6 +75,14 @@ func (h *handlers) resourcePolicy(w http.ResponseWriter, r *http.Request) {
 // is the API server's status and body.
 func (h *handlers) report(w http.ResponseWriter, r *http.Request) {
 	h.proxy(w, r, http.MethodPost, "/devices/"+goapi.EncodeURIComponent(kit.Device(r).DeviceID)+"/resources/report")
+}
+
+// events answers POST /api/nd/resource-policy/events: the token's device
+// reports the USB drives plugged in and the discs put in while its rules
+// log them, and the API server writes them to the activity log (POST
+// /api/devices/{id}/resources/events). The answer is the API server's.
+func (h *handlers) events(w http.ResponseWriter, r *http.Request) {
+	h.proxy(w, r, http.MethodPost, "/devices/"+goapi.EncodeURIComponent(kit.Device(r).DeviceID)+"/resources/events")
 }
 
 // proxy calls the API server and answers with its status and body; a PUT

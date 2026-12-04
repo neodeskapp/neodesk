@@ -2555,7 +2555,9 @@
     "detail_devices_moved_out": "Geräte aus ihrem Ordner genommen",
     "detail_branding_reset": "Erscheinungsbild auf die Standardwerte zurückgesetzt",
     "field_devices": "Geräte",
-    "field_pictures_deleted": "Gelöschte Bilder"
+    "field_pictures_deleted": "Gelöschte Bilder",
+    "action_usb_storage_plugged_in": "USB-Laufwerk angeschlossen",
+    "action_disc_drive_used": "Disc-Laufwerk genutzt"
   },
   "generator": {
     "errors": {
@@ -6952,8 +6954,8 @@
     "own_rule": "Dieses Gerät hat eine eigene Regel dieser Art.",
     "support_usb": "Wird unter Windows, Linux und macOS eingehalten, wenn NeoDesk auf dem Gerät installiert ist. Nur aufgeführte Geräte braucht Windows 10 21H2 oder neuer. Ein Computer, der von einem USB-Laufwerk läuft, behält seinen USB-Speicher.",
     "support_optical": "Wird unter Windows, Linux und macOS eingehalten, wenn NeoDesk auf dem Gerät installiert ist.",
-    "support_log": "Das meldet noch kein System.",
-    "support_monitors": "Noch kein System hält Regeln für Monitore ein. Geräte melden sie als nicht unterstützt.",
+    "support_log": "Wird unter Windows, Linux und macOS gemeldet, wenn NeoDesk auf dem Gerät installiert ist. Jedes Laufwerk erscheint unter Aktivität.",
+    "support_monitors": "Wird eingehalten, wenn NeoDesk auf dem Gerät installiert ist. Windows hält alle Grenzen ein, Linux auf X11-Desktops ebenso; unter Wayland nur die Helligkeit. macOS hält die Auflösung und den Zeitplan ein, kann aber keine Bildschirme ausschalten und ihre Helligkeit nicht einstellen. Die Helligkeit gilt nur für Bildschirme, die das erlauben, meist eingebaute. Im Zeitraum des Zeitplans schalten sich die Bildschirme nach einer Minute ohne Nutzung aus. Der Hauptbildschirm bleibt immer an.",
     "support_disks": "Die Festplattenverschlüsselung wird unter Windows (BitLocker), Linux (LUKS) und macOS (FileVault) geprüft: Das Gerät meldet, ob sie an ist, NeoDesk schaltet sie aber nicht ein. Die anderen Regeln für Festplatten hält noch kein System ein.",
     "support_https": "NeoDesk Desktop hält diese Regeln nur von einem Server ein, den es über HTTPS erreicht. NeoDesk Companion und NeoDesk Headless halten sie auch über HTTP ein.",
     "device_report": "Letzte Meldung dieses Geräts: {state}."

@@ -211,6 +211,18 @@ func TestClientAPITakesTheAppsDeviceRoutes(t *testing.T) {
 	if rec := hit(h, deviceRequest("GET", "/api/nd/resource-policy/report", ip, "", token)); rec.Code != 405 {
 		t.Errorf("GET the report: %d, want 405", rec.Code)
 	}
+	// 50 drives with labels of 100 characters, as the apps send at most (#710)
+	event := `{"kind":"usb","vendor_id":"0781","product_id":"5583","label":"` + strings.Repeat("x", 100) + `","result":"allowed","seen_at":"2026-12-04T10:00:00Z"}`
+	events := `{"events":[` + strings.TrimSuffix(strings.Repeat(event+",", 50), ",") + `]}`
+	if rec := hit(h, deviceRequest("POST", "/api/nd/resource-policy/events", ip, events, token)); rec.Code != 200 || rec.Body.String() != fmt.Sprintf("reached %d", len(events)) {
+		t.Errorf("POST 50 drive events (%d bytes): %d %s", len(events), rec.Code, rec.Body.String())
+	}
+	if rec := hit(h, deviceRequest("POST", "/api/nd/resource-policy/events", ip, `{"x":"`+strings.Repeat("x", 17000)+`"}`, token)); rec.Code != 413 {
+		t.Errorf("drive events of 17 KB: %d, want 413", rec.Code)
+	}
+	if rec := hit(h, deviceRequest("GET", "/api/nd/resource-policy/events", ip, "", token)); rec.Code != 405 {
+		t.Errorf("GET the drive events: %d, want 405", rec.Code)
+	}
 }
 
 // The apps upload their recordings at the client API port as the API port
