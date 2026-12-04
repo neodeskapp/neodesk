@@ -682,6 +682,15 @@ var knownClientAPI = map[string]func(t *testing.T, got []reply, closed bool) str
 		}
 		return ""
 	},
+	// A strategy takes the methods its routes serve (#649): DELETE and a
+	// PUT of its status pass to the API server in proxy mode (200, its
+	// echo) or the console's own admin routes in local mode (401 without
+	// a sign-in); a GET of the status, which no route serves, is 405
+	"pattern DELETE /api/strategies/0123abcd-0123-4567-89ab-0123456789ab":     reachesClientAPIRoute,
+	"pattern DELETE /api/strategies/0123ABCD-0123-4567-89AB-0123456789AB":     reachesClientAPIRoute,
+	"pattern DELETE /api/strategies/------------------------------------":     reachesClientAPIRoute,
+	"pattern PUT /api/strategies/0123abcd-0123-4567-89ab-0123456789ab/status": reachesClientAPIRoute,
+	"pattern GET /api/strategies/0123abcd-0123-4567-89ab-0123456789ab/status": statusIs(http.StatusMethodNotAllowed),
 	"other POST /api/ab/tags/x": func(_ *testing.T, got []reply, _ bool) string {
 		if len(got) != 1 || (got[0].status != http.StatusOK && got[0].status != http.StatusUnauthorized) {
 			return fmt.Sprintf("want one answer 200 (proxy) or 401 (local), got %v", statuses(got))
@@ -863,6 +872,16 @@ func withoutRemaining(rs []reply) []reply {
 		out[i].header.Del("Ratelimit-Remaining")
 	}
 	return out
+}
+
+// reachesClientAPIRoute is a request the port passes on: to the API
+// server in proxy mode (200, its echo) or to the console's own route in
+// local mode, which asks for a sign-in (401).
+func reachesClientAPIRoute(_ *testing.T, got []reply, _ bool) string {
+	if len(got) != 1 || (got[0].status != http.StatusOK && got[0].status != http.StatusUnauthorized) {
+		return fmt.Sprintf("want one answer 200 (proxy) or 401 (local), got %v", statuses(got))
+	}
+	return ""
 }
 
 func checkReplay(t *testing.T, name string, res replayResult) {

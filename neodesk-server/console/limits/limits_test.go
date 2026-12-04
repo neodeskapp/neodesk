@@ -815,7 +815,17 @@ func TestClientAPIPathList(t *testing.T) {
 		{"GET", "/api/peer-key/abc_DEF-123", 200},
 		{"POST", "/api/peer-key/abc", 405},
 		{"GET", "/api/peer-key/" + strings.Repeat("a", 33), 404},
-		{"GET", "/api/strategies/01234567-89AB-cdef-0123-456789abcdef/status", 200},
+		// a strategy takes the methods its routes serve: GET and DELETE,
+		// and a PUT of its status (RustDesk's strategies.py, #649)
+		{"GET", "/api/strategies/01234567-89AB-cdef-0123-456789abcdef", 200},
+		{"DELETE", "/api/strategies/01234567-89ab-cdef-0123-456789abcdef", 200},
+		{"PUT", "/api/strategies/01234567-89ab-cdef-0123-456789abcdef", 405},
+		{"POST", "/api/strategies/01234567-89ab-cdef-0123-456789abcdef", 405},
+		{"PUT", "/api/strategies/01234567-89AB-cdef-0123-456789abcdef/status", 200},
+		{"GET", "/api/strategies/01234567-89AB-cdef-0123-456789abcdef/status", 405},
+		{"DELETE", "/api/strategies/01234567-89ab-cdef-0123-456789abcdef/status", 405},
+		{"PUT", "/api/strategies/0123456789/status", 404},
+		{"DELETE", "/api/strategies/" + strings.Repeat("a", 37), 404},
 		// a device's assign route takes a POST with the device's ID or GUID
 		{"POST", "/api/devices/123456789/assign", 200},
 		{"POST", "/api/devices/01234567-89ab-cdef-0123-456789abcdef/assign", 200},

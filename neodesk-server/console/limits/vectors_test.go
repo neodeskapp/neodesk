@@ -314,8 +314,13 @@ func TestConsoleLimitersAgainstNode(t *testing.T) {
 // elsewhere in the header counts for nothing (BUGS M7); the sign-in poll
 // counts against a limiter of its own, so its RateLimit headers differ.
 // A device's assign route takes a POST, which the apps send, and no GET.
+// A strategy takes the methods its routes serve, DELETE and a PUT of its
+// status, where Node's list let GET alone through (#649).
 var intendedWAN = map[string]int{
 	"wan-35":  http.StatusOK,                   // GET /api/oidc/auth-query
+	"wan-269": http.StatusOK,                   // DELETE /api/strategies/{guid}
+	"wan-273": http.StatusMethodNotAllowed,     // GET /api/strategies/{guid}/status
+	"wan-275": http.StatusOK,                   // PUT /api/strategies/{guid}/status
 	"wan-280": http.StatusMethodNotAllowed,     // GET /api/devices/{guid}/assign
 	"wan-281": http.StatusOK,                   // POST /api/devices/{guid}/assign
 	"wan-412": http.StatusOK,                   // APPLICATION/JSON
