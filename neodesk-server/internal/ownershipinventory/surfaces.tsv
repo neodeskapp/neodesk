@@ -1688,6 +1688,7 @@ event	peer_offline	events/bus	device
 event	peer_online	events/bus	device
 event	peer_restored	events/bus	device
 event	peer_revoked	events/bus	device
+event	peer_started	events/bus	device
 event	peer_unbanned	events/bus	device
 event	server_stats	events/bus	platform
 event	settings_changed	events/bus	platform
