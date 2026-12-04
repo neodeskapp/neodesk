@@ -473,6 +473,10 @@ STORE_ADMIN_CREDENTIALS="${STORE_ADMIN_CREDENTIALS:-false}"
 # binary by rename and keeps the old one as neodesk-server.prev.
 SERVER_SERVICE="neodesk-server"
 SERVER_UNIT="/etc/systemd/system/neodesk-server.service"
+# The off-site backup (backup --offsite) and its daily timer, which stays
+# off until the admin turns it on (write_offsite_units)
+OFFSITE_UNIT="/etc/systemd/system/neodesk-offsite-backup.service"
+OFFSITE_TIMER="/etc/systemd/system/neodesk-offsite-backup.timer"
 SERVICE_USER="neodesk"
 # The unit of the old Node.js console. An install that still runs it is
 # not upgraded (refuse_node_era_install).
@@ -5051,6 +5055,50 @@ EOF
     chmod 0644 "$SERVER_UNIT"
 }
 
+# write_offsite_units: the off-site backup's service and timer with this
+# install's paths: the server binary, its folder and the console's .env,
+# which the backup reads like the server. The timer is not turned on here:
+# the backup needs /etc/neodesk/offsite.json first, and then
+# `systemctl enable --now neodesk-offsite-backup.timer` (docs: Operations,
+# Backup, Off-site recovery). One turned on stays on.
+write_offsite_units() {
+    cat > "$OFFSITE_UNIT" << UNIT
+[Unit]
+Description=NeoDesk encrypted off-site backup
+Documentation=https://neode.sk/docs/operations/backup/offsite-recovery
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=$SERVICE_USER
+Group=$SERVICE_USER
+WorkingDirectory=$RUSTDESK_PATH
+Environment=NEODESK_ENV_FILE=$CONSOLE_PATH/.env
+Environment=XDG_CACHE_HOME=/var/cache/neodesk-offsite
+EnvironmentFile=-/etc/neodesk/offsite-source.env
+ExecStart=$(server_binary_path) backup --offsite /etc/neodesk/offsite.json
+StateDirectory=neodesk-offsite
+CacheDirectory=neodesk-offsite
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true
+UNIT
+    cat > "$OFFSITE_TIMER" << 'UNIT'
+[Unit]
+Description=Daily NeoDesk off-site backup
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 UTC
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+    chmod 0644 "$OFFSITE_UNIT" "$OFFSITE_TIMER"
+}
+
 # Removes the units of retired NeoDesk services (Rust signal and relay,
 # Flask console, manual installs).
 remove_retired_units() {
@@ -5161,6 +5209,7 @@ setup_services() {
 
     write_server_unit "-mode all -relay-servers $server_ip -key-file $RUSTDESK_PATH/id_ed25519 -api-port ${GO_API_PORT:-21114} -signal-rate-limit-per-ip $signal_rate_limit$tls_arg" \
         "$CONNECTION_MODE_ENV_BLOCK"
+    write_offsite_units
     remove_retired_units
     systemctl daemon-reload
     print_success "Created neodesk-server.service (server and web console, user $SERVICE_USER)"
@@ -5207,6 +5256,7 @@ maybe_update_services() {
     carry_unit_ports
     set_panel_public_host "$(unit_exec_flag_value "$SERVER_UNIT" -relay-servers)"
     write_server_unit "$args" "$extra"
+    write_offsite_units
     systemctl daemon-reload
     print_info "neodesk-server.service written again with its arguments and settings"
 }
@@ -7321,6 +7371,9 @@ do_uninstall() {
     print_step "Removing service files..."
     # Remove Go services
     rm -f "$SERVER_UNIT"
+    # The off-site backup runs the server binary: its units go with it
+    systemctl disable --now "$(basename "$OFFSITE_TIMER")" 2>/dev/null || true
+    rm -f "$OFFSITE_UNIT" "$OFFSITE_TIMER"
     rm -f /etc/systemd/system/neodesk-console.service
     # Remove legacy services
     rm -f /etc/systemd/system/rustdesksignal.service

@@ -8,7 +8,9 @@ Type=oneshot
 User=neodesk
 Group=neodesk
 WorkingDirectory=/opt/neodesk
-Environment=NEODESK_ENV_FILE=/opt/neodesk/.env
+# The env file of an install by neodesk.sh, which also writes this unit
+# with its own paths (/etc/systemd/system/neodesk-offsite-backup.service)
+Environment=NEODESK_ENV_FILE=/opt/NeoDeskConsole/.env
 Environment=XDG_CACHE_HOME=/var/cache/neodesk-offsite
 EnvironmentFile=-/etc/neodesk/offsite-source.env
 ExecStart=/opt/neodesk/neodesk-server backup --offsite /etc/neodesk/offsite.json

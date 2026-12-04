@@ -18,6 +18,8 @@ load() {
     source "$SCRIPT_ROOT/install/neodesk.sh"
     TEST_DIR=$(mktemp -d)
     SERVER_UNIT="$TEST_DIR/neodesk-server.service"
+    OFFSITE_UNIT="$TEST_DIR/neodesk-offsite-backup.service"
+    OFFSITE_TIMER="$TEST_DIR/neodesk-offsite-backup.timer"
     LEGACY_CONSOLE_UNIT="$TEST_DIR/neodesk-console.service"
     RUSTDESK_PATH="$TEST_DIR/opt-neodesk"
     CONSOLE_PATH="$TEST_DIR/console"
@@ -124,6 +126,34 @@ test_write_server_unit() (
     grep -qx "AmbientCapabilities=CAP_NET_BIND_SERVICE" "$unit" || fail "AmbientCapabilities for port 80"
     grep -qx "Environment=TRUST_PROXY=Y" "$unit" || fail "extra environment"
     [ "$(server_unit_extra_environment)" = "Environment=TRUST_PROXY=Y" ] || fail "server_unit_extra_environment: $(server_unit_extra_environment)"
+    rm -rf "$TEST_DIR"
+)
+
+# #702: the installer writes the off-site backup's service and timer with
+# its own paths (the console's .env, the server binary and folder), on an
+# install and on each update; the timer is left as it is (off until the
+# admin turns it on), and the uninstall removes both.
+test_offsite_backup_units() (
+    load
+    systemctl() { echo "systemctl $*" >> "$TEST_DIR/systemctl.log"; }
+    RUSTDESK_PATH=/srv/nd/server
+    CONSOLE_PATH=/srv/nd/console
+    write_offsite_units
+    grep -qx 'Environment=NEODESK_ENV_FILE=/srv/nd/console/.env' "$OFFSITE_UNIT" || fail "the unit does not read the console's .env: $(cat "$OFFSITE_UNIT")"
+    grep -qx 'ExecStart=/srv/nd/server/neodesk-server backup --offsite /etc/neodesk/offsite.json' "$OFFSITE_UNIT" || fail "the unit runs another binary: $(grep ExecStart "$OFFSITE_UNIT")"
+    grep -qx 'WorkingDirectory=/srv/nd/server' "$OFFSITE_UNIT" || fail "the unit's folder"
+    grep -qx 'User=neodesk' "$OFFSITE_UNIT" || fail "the unit's user"
+    grep -qx 'OnCalendar=\*-\*-\* 02:00:00 UTC' "$OFFSITE_TIMER" || fail "the timer: $(cat "$OFFSITE_TIMER")"
+    # The repository's copy reads the env file the installer writes
+    grep -qx 'Environment=NEODESK_ENV_FILE=/opt/NeoDeskConsole/.env' "$SCRIPT_ROOT/deploy/systemd/neodesk-offsite-backup.service" \
+        || fail "deploy/systemd/neodesk-offsite-backup.service names another env file"
+    # Written where the server's unit is, the timer never turned on; gone with the uninstall
+    local fn
+    for fn in setup_services maybe_update_services; do
+        declare -f "$fn" | grep -q 'write_offsite_units' || fail "$fn does not write the off-site units"
+    done
+    if declare -f write_offsite_units setup_services maybe_update_services | grep -q 'enable.*offsite'; then fail "the installer turns the off-site timer on"; fi
+    declare -f do_uninstall | grep -q 'rm -f "$OFFSITE_UNIT" "$OFFSITE_TIMER"' || fail "the uninstall leaves the off-site units"
     rm -rf "$TEST_DIR"
 )
 
@@ -2234,6 +2264,7 @@ test_older_binary_updates_through_the_installer() (
 test_unit_environment
 test_exec_args
 test_write_server_unit
+test_offsite_backup_units
 test_node_era_detection
 test_no_upgrade_from_the_node_console
 test_failed_update_puts_the_previous_binary_back
