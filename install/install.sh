@@ -443,32 +443,58 @@ is_split_install() {
         || grep -Eqs 'ghcr\.io/[a-z0-9._-]+/neodesk-console' "${compose_dir}/docker-compose.yml"
 }
 
+# github_api_note HEADERS: says why GitHub's API gave no answer, from the
+# headers of its response (HEADERS): its limit of requests without a
+# token (60 an hour per address) used up, or no answer at all.
+github_api_note() {
+    local status remaining reset at=""
+    status=$(grep -aiE '^HTTP/' "$1" 2>/dev/null | tail -n 1 | awk '{ print $2 }' | tr -dc '0-9')
+    remaining=$(grep -ai '^x-ratelimit-remaining:' "$1" 2>/dev/null | tail -n 1 | tr -dc '0-9')
+    if [ "$remaining" = 0 ] && { [ "$status" = 403 ] || [ "$status" = 429 ]; }; then
+        reset=$(grep -ai '^x-ratelimit-reset:' "$1" 2>/dev/null | tail -n 1 | tr -dc '0-9')
+        [ -z "$reset" ] || at=$(date -d "@$reset" '+%H:%M' 2>/dev/null || true)
+        warn "GitHub's API limit for this address (60 requests an hour without a token) is used up${at:+ until $at}, so the list of releases could not be read. Try again then, or name the release: --version 4.0.0"
+    elif [ -z "$status" ]; then
+        warn "api.github.com did not answer, so the list of releases could not be read. Name the release: --version 4.0.0"
+    elif [ "$status" != 200 ]; then
+        warn "api.github.com answered HTTP $status to the list of releases. Name the release: --version 4.0.0"
+    fi
+}
+
 # newest_release_tag: the tag of the newest published release, a
-# pre-release too, other than the rolling "dev" one; GitHub lists the
-# releases newest first, each with tag_name before draft
+# pre-release too, other than the rolling "dev" one, from GitHub's API;
+# GitHub lists the releases newest first, each with tag_name before
+# draft. Says why when the API gives no list (github_api_note).
 newest_release_tag() {
-    local tag
-    tag=$(curl -fsSL --max-time 30 --proto '=https' --tlsv1.2 -H 'Accept: application/vnd.github+json' \
+    local tag headers
+    headers=$(mktemp)
+    tag=$(curl -fsSL --max-time 30 --proto '=https' --tlsv1.2 -D "$headers" -H 'Accept: application/vnd.github+json' \
         "https://api.github.com/repos/${NEODESK_REPO}/releases?per_page=20" 2>/dev/null \
         | tr -d '\r\n' \
         | grep -oE '"(tag_name|draft)"[[:space:]]*:[[:space:]]*("[^"]*"|true|false)' \
         | sed -E 's/^"([a-z_]+)"[[:space:]]*:[[:space:]]*"?([^"]*)"?$/\1 \2/' \
         | awk '$1 == "tag_name" { tag = $2 } $1 == "draft" && $2 == "false" && tag != "dev" && tag ~ /^v[0-9][A-Za-z0-9._-]*$/ { print tag; exit }') || true
-    [ -n "$tag" ] || return 1
+    if [ -z "$tag" ]; then
+        github_api_note "$headers"
+        rm -f "$headers"
+        return 1
+    fi
+    rm -f "$headers"
     printf '%s\n' "$tag"
 }
 
 # latest_release_tag: the release the image tag latest is built from: the
 # one GitHub marks as latest (the newest stable release, never a
-# pre-release), else, while the repository has none, the newest release
+# pre-release), read from where releases/latest redirects to, which needs
+# no API request; else, while the repository has none, the newest release
 # (scripts/docker-latest.sh moves the image's latest tag the same way)
 latest_release_tag() {
-    local tag
-    tag=$(curl -fsSL --connect-timeout 15 --max-time 30 --proto '=https' --tlsv1.2 -H 'Accept: application/vnd.github+json' \
-        "https://api.github.com/repos/${NEODESK_REPO}/releases/latest" 2>/dev/null \
-        | tr -d '\r\n' \
-        | grep -oE '"tag_name"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n 1 \
-        | sed -E 's/^.*"([^"]*)"$/\1/') || true
+    local url tag=""
+    url=$(curl -sS -o /dev/null --connect-timeout 15 --max-time 30 --proto '=https' --tlsv1.2 -w '%{redirect_url}' \
+        "https://github.com/${NEODESK_REPO}/releases/latest" 2>/dev/null) || true
+    case "$url" in
+        */releases/tag/*) tag="${url##*/releases/tag/}" ;;
+    esac
     if [[ "$tag" =~ ^v[0-9][A-Za-z0-9._-]*$ ]]; then
         printf '%s\n' "$tag"
         return 0

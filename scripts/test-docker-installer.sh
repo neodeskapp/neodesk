@@ -601,6 +601,68 @@ test_reinstall_keeps_the_relay_address() (
     rm -rf "$TEST_DIR"
 )
 
+# #685: the release of the image tag latest comes from where
+# releases/latest redirects to, without GitHub's API, in the manager and
+# in install.sh. While the repository has no stable release the API's list
+# is read, and when its limit of requests is used up the run says so.
+test_latest_without_the_api() (
+    local dir out f
+    dir=$(mktemp -d)
+    cat > "$dir/stand-in.sh" <<'STANDIN'
+# curl: releases/latest redirects to $LATEST (or to the release list when
+# empty); the API answers 403 with its limit used up when LIMITED is set
+curl() {
+    local url="" format="" headers="" dest=""
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            -w) format="$2"; shift ;;
+            -D) headers="$2"; shift ;;
+            -o) dest="$2"; shift ;;
+            -H|--connect-timeout|--max-time|--proto) shift ;;
+            -*) ;;
+            *) url="$1" ;;
+        esac
+        shift
+    done
+    printf '%s\n' "$url" >> "$DIR/fetched"
+    case "$url" in
+        https://github.com/neodeskapp/neodesk/releases/latest)
+            [ "$format" = '%{redirect_url}' ] || return 22
+            if [ -n "${LATEST:-}" ]; then printf 'https://github.com/neodeskapp/neodesk/releases/tag/%s' "$LATEST"; else printf 'https://github.com/neodeskapp/neodesk/releases'; fi
+            ;;
+        https://api.github.com/*)
+            if [ -n "${LIMITED:-}" ]; then
+                printf 'HTTP/2 403\r\nx-ratelimit-limit: 60\r\nx-ratelimit-remaining: 0\r\nx-ratelimit-reset: 1796345427\r\n\r\n' > "$headers"
+                return 22
+            fi
+            printf 'HTTP/2 200\r\n\r\n' > "$headers"
+            printf '[{"tag_name": "v4.1.0-rc.1", "draft": false}]'
+            ;;
+        *) return 22 ;;
+    esac
+}
+STANDIN
+    for f in neodesk-docker.sh install.sh; do
+        # tag FILE: latest_release_tag of FILE, with the stand-in
+        tag() {
+            : > "$dir/fetched"
+            DIR="$dir" bash -c 'script=$1 standin=$2; NEODESK_DOCKER_SOURCED=1; set --; source "$script" >/dev/null 2>&1; source "$standin"; latest_release_tag' _ \
+                "$SCRIPT_ROOT/install/$f" "$dir/stand-in.sh" 2>&1
+        }
+        out=$(LATEST=v4.0.0 tag) || fail "$f: latest with a stable release failed: $out"
+        [ "$out" = v4.0.0 ] || fail "$f: latest is $out, not v4.0.0"
+        if grep -q api.github.com "$dir/fetched"; then fail "$f: the API was asked although releases/latest answered: $(cat "$dir/fetched")"; fi
+        out=$(LATEST=v4.0.0 LIMITED=1 tag) || fail "$f: latest failed with the API limit used up, which it does not need: $out"
+        [ "$out" = v4.0.0 ] || fail "$f: latest with the API limit used up is $out"
+        # No stable release: the API's newest release, and when its limit is used up the run says so
+        out=$(tag) || fail "$f: latest without a stable release failed: $out"
+        [ "$out" = v4.1.0-rc.1 ] || fail "$f: latest without a stable release is $out"
+        if out=$(LIMITED=1 tag); then fail "$f: a release was found with the API refused: $out"; fi
+        case "$out" in *"GitHub's API limit for this address (60 requests an hour without a token) is used up until"*"name the release: --"*) ;; *) fail "$f: the used-up API limit is not said: $out" ;; esac
+    done
+    rm -rf "$dir"
+)
+
 # #686: the image tag latest takes the files of the release GitHub marks
 # as latest (the newest stable one, the release the latest image is built
 # from), not those of a newer pre-release; while the repository has no
@@ -612,9 +674,10 @@ test_latest_takes_the_stable_release() (
 curl() {
     local url="${!#}"
     case "$url" in
+        # where releases/latest redirects to: the stable release, or the
+        # release list while there is none
         */releases/latest)
-            [ -z "${NO_STABLE:-}" ] || return 22
-            printf '{\n  "tag_name": "v3.6.0",\n  "prerelease": false\n}\n' ;;
+            if [ -n "${NO_STABLE:-}" ]; then printf 'https://github.com/neodeskapp/neodesk/releases'; else printf 'https://github.com/neodeskapp/neodesk/releases/tag/v3.6.0'; fi ;;
         */releases\?per_page=*)
             printf '[{"tag_name": "dev", "draft": false}, {"tag_name": "v4.0.0-rc.1", "draft": false}, {"tag_name": "v3.6.0", "draft": false}]' ;;
         *) return 22 ;;
@@ -1591,6 +1654,7 @@ test_foreign_install_is_left_alone
 test_errors_say_what_to_do
 test_uninstall_says_what_it_leaves
 test_reinstall_keeps_the_relay_address
+test_latest_without_the_api
 test_purge_dumps_postgres_first
 test_cli_signin_volume
 test_help_lists_every_option
