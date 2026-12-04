@@ -358,6 +358,67 @@ FAKE_GIT
     done
 )
 
+# #787: the native install passes neodesk.sh the relay address or mode
+# the run was given, and neither when it was given none, so neodesk.sh
+# keeps the address an earlier install had. It never detects an address
+# of its own and passes it as a fixed one. Same for --branch.
+test_native_relay_arguments() (
+    local temp_dir fake_bin
+    temp_dir=$(mktemp -d)
+    trap 'rm -rf "$temp_dir"' EXIT
+    fake_bin="$temp_dir/bin"
+    mkdir -p "$fake_bin" "$temp_dir/release"
+    # An address detection would find this one
+    printf '#!/usr/bin/env bash\nprintf "198.51.100.20\\n"\n' > "$fake_bin/curl"
+    printf '#!/usr/bin/env bash\n[ "${1:-}" = "-u" ] && { printf "0\\n"; exit 0; }\nexec /usr/bin/id "$@"\n' > "$fake_bin/id"
+    cat > "$fake_bin/git" <<'FAKE_GIT'
+#!/usr/bin/env bash
+if [ "${1:-}" = "-C" ]; then
+    [ "${3:-}" = rev-parse ] && printf 'abc123\n'
+    exit 0
+fi
+if [ "${1:-}" = "clone" ]; then
+    destination="${!#}"
+    mkdir -p "$destination/.git"
+    cp "$RELEASE_DIR/neodesk.sh" "$destination/neodesk.sh"
+    exit 0
+fi
+exit 1
+FAKE_GIT
+    chmod +x "$fake_bin/curl" "$fake_bin/id" "$fake_bin/git"
+    cp "$SCRIPT_ROOT/install/install.sh" "$temp_dir/release/install.sh"
+    # neodesk.sh writes down its arguments and the relay settings it got
+    printf '#!/usr/bin/env bash\nNEODESK_SH_REVISION=test\nprintf "args=%%s mode=%%s servers=%%s" "$*" "${RELAY_MODE-unset}" "${RELAY_SERVERS-unset}" > "%s/got"\n' "$temp_dir" > "$temp_dir/release/neodesk.sh"
+    export PATH="$fake_bin:$PATH" RELEASE_DIR="$temp_dir/release"
+
+    local branch args env expected got
+    for branch in "" main; do
+        while IFS='|' read -r args env expected; do
+            rm -f "$temp_dir/got"
+            (
+                unset NEODESK_BRANCH NEODESK_RAW_BASE RELAY_MODE RELAY_SERVERS
+                [ -z "$env" ] || export "${env?}"
+                export INSTALL_DIR="$temp_dir/install-${branch:-release}"
+                [ -z "$branch" ] || export NEODESK_BRANCH="$branch" NEODESK_REPO="example/NeoDesk"
+                # shellcheck disable=SC2086
+                set -- $args
+                # shellcheck disable=SC1091
+                source "$temp_dir/release/install.sh"
+                install_native_mode
+            ) >/dev/null 2>&1
+            got=$(cat "$temp_dir/got" 2>/dev/null || echo "(neodesk.sh did not run)")
+            [ "$got" = "$expected" ] \
+                || fail "install.sh ${args:-(no relay options)} ${env} ${branch:+--branch $branch}: neodesk.sh got '$got', expected '$expected'"
+        done <<'CASES'
+||args=--auto mode=unset servers=unset
+--relay-mode local||args=--auto --relay-mode local mode=local servers=unset
+|RELAY_MODE=public|args=--auto --relay-mode public mode=public servers=unset
+--relay-servers relay.example.com:21117||args=--auto --relay-servers relay.example.com:21117 mode=unset servers=relay.example.com:21117
+--relay-mode local --relay-servers 203.0.113.5||args=--auto --relay-servers 203.0.113.5 mode=unset servers=203.0.113.5
+CASES
+    done
+)
+
 # RV83: the migrate command replaces an existing SQLite destination only
 # with -overwrite. The menus pass it after the user agreed, and nothing
 # when the user declined; a file it wrote goes to the service account.
@@ -770,6 +831,7 @@ test_public_addresses() (
 test_bounded_go_commands
 test_dirty_native_clone
 test_native_update_channel
+test_native_relay_arguments
 test_migration_menus
 test_postgresql_switch
 test_migration_menu_keeps_the_live_database
