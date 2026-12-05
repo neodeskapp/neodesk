@@ -10635,7 +10635,7 @@
     "framing_newline": "Yeni satır",
     "framing_hint": "Uzunluğu başa eklemek için bayt sayımını, Wazuh 4.x yöneticisi gibi satır başına bir ileti okuyan alıcılar için yeni satırı seçin.",
     "header": "Syslog başlığı",
-    "header_hint": "Destekleyen alıcılar için RFC 5424’ü, program adı neodesk olan BSD syslog başlığı için RFC 3164’ü seçin."
+    "header_hint": "Destekleyen alıcılar için RFC 5424’ü, program adı neodesk olan BSD syslog başlığı için RFC 3164’ü seçin. RFC 3164 zaman damgası UTC olarak yazılır."
   },
   "mailintake": {
     "title": "E-postayla talepler",

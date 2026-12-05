@@ -10635,7 +10635,7 @@
     "framing_newline": "Xuống dòng",
     "framing_hint": "Chọn đếm byte để đặt độ dài ở đầu thông điệp, hoặc xuống dòng cho bộ nhận đọc một thông điệp mỗi dòng, chẳng hạn như trình quản lý Wazuh 4.x.",
     "header": "Tiêu đề syslog",
-    "header_hint": "Chọn RFC 5424 cho bộ nhận có hỗ trợ, hoặc RFC 3164 cho tiêu đề BSD syslog có tên chương trình neodesk."
+    "header_hint": "Chọn RFC 5424 cho bộ nhận có hỗ trợ, hoặc RFC 3164 cho tiêu đề BSD syslog có tên chương trình neodesk. Dấu thời gian RFC 3164 dùng giờ UTC."
   },
   "mailintake": {
     "title": "Phiếu qua email",

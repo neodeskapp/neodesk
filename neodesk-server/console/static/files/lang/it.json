@@ -10629,7 +10629,7 @@
     "framing_newline": "A capo",
     "framing_hint": "Scegli il conteggio dei byte per anteporre la lunghezza, oppure il ritorno a capo per i ricevitori che leggono un messaggio per riga, come un gestore Wazuh 4.x.",
     "header": "Intestazione syslog",
-    "header_hint": "Scegli RFC 5424 per i ricevitori compatibili, oppure RFC 3164 per un’intestazione syslog BSD con il nome del programma neodesk."
+    "header_hint": "Scegli RFC 5424 per i ricevitori compatibili, oppure RFC 3164 per un’intestazione syslog BSD con il nome del programma neodesk. La data e l’ora in RFC 3164 sono in UTC."
   },
   "mailintake": {
     "title": "Ticket via email",

@@ -10635,7 +10635,7 @@
     "framing_newline": "Rivinvaihto",
     "framing_hint": "Valitse tavulaskenta, kun viestin pituus ilmoitetaan alussa, tai rivinvaihto, kun vastaanotin lukee yhden viestin riviltä, kuten Wazuh 4.x -hallintapalvelin.",
     "header": "Syslog-otsake",
-    "header_hint": "Valitse RFC 5424 sitä tukeville vastaanottimille tai RFC 3164 BSD-syslog-otsakkeelle, jonka ohjelmanimi on neodesk."
+    "header_hint": "Valitse RFC 5424 sitä tukeville vastaanottimille tai RFC 3164 BSD-syslog-otsakkeelle, jonka ohjelmanimi on neodesk. RFC 3164 -aikaleima on UTC-ajassa."
   },
   "mailintake": {
     "title": "Tiketit sähköpostilla",

@@ -10687,7 +10687,7 @@
     "framing_newline": "Linie nouă",
     "framing_hint": "Alege numărarea octeților pentru a pune lungimea la început sau linia nouă pentru receptoare care citesc un mesaj pe linie, cum ar fi un manager Wazuh 4.x.",
     "header": "Antet syslog",
-    "header_hint": "Alege RFC 5424 pentru receptoarele compatibile sau RFC 3164 pentru un antet syslog BSD cu numele de program neodesk."
+    "header_hint": "Alege RFC 5424 pentru receptoarele compatibile sau RFC 3164 pentru un antet syslog BSD cu numele de program neodesk. Marcajul temporal RFC 3164 este în UTC."
   },
   "mailintake": {
     "title": "Tichete prin e-mail",

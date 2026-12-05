@@ -10629,7 +10629,7 @@
     "framing_newline": "Regeleinde",
     "framing_hint": "Kies bytetelling om de lengte vooraan te zetten, of regeleinde voor ontvangers die één bericht per regel lezen, zoals een Wazuh 4.x-manager.",
     "header": "Syslog-header",
-    "header_hint": "Kies RFC 5424 voor ontvangers die dit ondersteunen, of RFC 3164 voor een BSD-syslog-header met de programmanaam neodesk."
+    "header_hint": "Kies RFC 5424 voor ontvangers die dit ondersteunen, of RFC 3164 voor een BSD-syslog-header met de programmanaam neodesk. Het tijdstempel van RFC 3164 staat in UTC."
   },
   "mailintake": {
     "title": "Tickets per e-mail",

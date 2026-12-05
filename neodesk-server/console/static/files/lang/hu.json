@@ -10635,7 +10635,7 @@
     "framing_newline": "Sortörés",
     "framing_hint": "Válaszd a bájtszámlálást, ha a hossz az üzenet elejére kerül, vagy a sortörést az olyan fogadókhoz, amelyek soronként egy üzenetet olvasnak, például a Wazuh 4.x kezelőhöz.",
     "header": "Syslog-fejléc",
-    "header_hint": "Válaszd az RFC 5424-et, ha a fogadó támogatja, vagy az RFC 3164-et a neodesk programnevű BSD syslog-fejléchez."
+    "header_hint": "Válaszd az RFC 5424-et, ha a fogadó támogatja, vagy az RFC 3164-et a neodesk programnevű BSD syslog-fejléchez. Az RFC 3164 időbélyege UTC-ben van."
   },
   "mailintake": {
     "title": "Jegyek e-mailben",

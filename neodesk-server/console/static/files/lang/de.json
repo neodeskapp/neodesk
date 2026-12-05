@@ -10629,7 +10629,7 @@
     "framing_newline": "Zeilenumbruch",
     "framing_hint": "Wähle Bytezählung für eine vorangestellte Längenangabe oder Zeilenumbruch für Empfänger, die eine Nachricht pro Zeile lesen, etwa einen Wazuh-4.x-Manager.",
     "header": "Syslog-Header",
-    "header_hint": "Wähle RFC 5424, wenn dein Empfänger es unterstützt, oder RFC 3164 für einen BSD-Syslog-Header mit dem Programmnamen neodesk."
+    "header_hint": "Wähle RFC 5424, wenn dein Empfänger es unterstützt, oder RFC 3164 für einen BSD-Syslog-Header mit dem Programmnamen neodesk. Der RFC-3164-Zeitstempel steht in UTC."
   },
   "mailintake": {
     "title": "Tickets per E-Mail",

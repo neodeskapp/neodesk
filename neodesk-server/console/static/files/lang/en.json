@@ -10629,7 +10629,7 @@
         "framing_newline": "Newline",
         "framing_hint": "Choose octet counting for a length prefix, or newline for receivers that read one message per line, such as a Wazuh 4.x manager.",
         "header": "Syslog header",
-        "header_hint": "Choose RFC 5424 for receivers that support it, or RFC 3164 for a BSD syslog header with the program name neodesk."
+        "header_hint": "Choose RFC 5424 for receivers that support it, or RFC 3164 for a BSD syslog header with the program name neodesk. RFC 3164 timestamps are in UTC."
     },
     "mailintake": {
         "title": "Tickets by email",

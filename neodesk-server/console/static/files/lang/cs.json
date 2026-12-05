@@ -10681,7 +10681,7 @@
     "framing_newline": "Nový řádek",
     "framing_hint": "Zvol počítání bajtů pro délku na začátku zprávy nebo nový řádek pro přijímače, které čtou jednu zprávu na řádek, například správce Wazuh 4.x.",
     "header": "Hlavička syslogu",
-    "header_hint": "Zvol RFC 5424 pro přijímače, které ho podporují, nebo RFC 3164 pro hlavičku BSD syslogu s názvem programu neodesk."
+    "header_hint": "Zvol RFC 5424 pro přijímače, které ho podporují, nebo RFC 3164 pro hlavičku BSD syslogu s názvem programu neodesk. Časové razítko RFC 3164 je v UTC."
   },
   "mailintake": {
     "title": "Tikety e-mailem",

@@ -10633,7 +10633,7 @@
     "framing_newline": "換行",
     "framing_hint": "選擇位元組計數可在訊息前加上長度。若接收端每行讀取一則訊息，例如 Wazuh 4.x 管理器，請選擇換行。",
     "header": "Syslog 標頭",
-    "header_hint": "若接收端支援 RFC 5424，請選用該格式。若需要程式名稱為 neodesk 的 BSD syslog 標頭，請選擇 RFC 3164。"
+    "header_hint": "若接收端支援 RFC 5424，請選用該格式。若需要程式名稱為 neodesk 的 BSD syslog 標頭，請選擇 RFC 3164。RFC 3164 的時間戳記採用 UTC。"
   },
   "mailintake": {
     "title": "郵件工單",

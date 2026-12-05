@@ -10733,7 +10733,7 @@
     "framing_newline": "Nowy wiersz",
     "framing_hint": "Wybierz zliczanie bajtów, aby poprzedzić wiadomość jej długością, lub nowy wiersz dla odbiorników, które odczytują po jednej wiadomości z wiersza, takich jak menedżer Wazuh 4.x.",
     "header": "Nagłówek syslog",
-    "header_hint": "Wybierz RFC 5424 dla zgodnych odbiorników lub RFC 3164 dla nagłówka BSD syslog z nazwą programu neodesk."
+    "header_hint": "Wybierz RFC 5424 dla zgodnych odbiorników lub RFC 3164 dla nagłówka BSD syslog z nazwą programu neodesk. Znacznik czasu RFC 3164 jest podawany w UTC."
   },
   "mailintake": {
     "title": "Zgłoszenia przez e-mail",

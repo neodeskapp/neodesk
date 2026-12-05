@@ -10629,7 +10629,7 @@
     "framing_newline": "改行",
     "framing_hint": "先頭にバイト長を付ける場合はオクテット数を、Wazuh 4.x マネージャーなど、1 行に 1 メッセージを読み取る受信側には改行を選択します。",
     "header": "syslog ヘッダー",
-    "header_hint": "対応する受信側には RFC 5424 を、プログラム名が neodesk の BSD syslog ヘッダーには RFC 3164 を選択します。"
+    "header_hint": "対応する受信側には RFC 5424 を、プログラム名が neodesk の BSD syslog ヘッダーには RFC 3164 を選択します。RFC 3164 のタイムスタンプは UTC です。"
   },
   "mailintake": {
     "title": "メールでチケット",

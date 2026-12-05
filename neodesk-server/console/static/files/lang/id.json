@@ -10635,7 +10635,7 @@
     "framing_newline": "Baris baru",
     "framing_hint": "Pilih hitungan bita untuk mengawali pesan dengan panjangnya, atau baris baru untuk penerima yang membaca satu pesan per baris, seperti manajer Wazuh 4.x.",
     "header": "Header syslog",
-    "header_hint": "Pilih RFC 5424 untuk penerima yang mendukungnya, atau RFC 3164 untuk header syslog BSD dengan nama program neodesk."
+    "header_hint": "Pilih RFC 5424 untuk penerima yang mendukungnya, atau RFC 3164 untuk header syslog BSD dengan nama program neodesk. Stempel waktu RFC 3164 menggunakan UTC."
   },
   "mailintake": {
     "title": "Tiket lewat email",

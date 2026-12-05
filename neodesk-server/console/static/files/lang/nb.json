@@ -10635,7 +10635,7 @@
     "framing_newline": "Linjeskift",
     "framing_hint": "Velg bytetelling for å angi lengden først, eller linjeskift for mottakere som leser én melding per linje, for eksempel en Wazuh 4.x-manager.",
     "header": "Syslog-hode",
-    "header_hint": "Velg RFC 5424 for mottakere som støtter det, eller RFC 3164 for et BSD-syslog-hode med programnavnet neodesk."
+    "header_hint": "Velg RFC 5424 for mottakere som støtter det, eller RFC 3164 for et BSD-syslog-hode med programnavnet neodesk. Tidsstempelet i RFC 3164 er i UTC."
   },
   "mailintake": {
     "title": "Saker via e-post",

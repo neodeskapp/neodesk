@@ -10635,7 +10635,7 @@
     "framing_newline": "Radbrytning",
     "framing_hint": "Välj byteräkning för att ange längden först, eller radbrytning för mottagare som läser ett meddelande per rad, till exempel en Wazuh 4.x-hanterare.",
     "header": "Syslog-huvud",
-    "header_hint": "Välj RFC 5424 för mottagare som stöder det, eller RFC 3164 för ett BSD-syslog-huvud med programnamnet neodesk."
+    "header_hint": "Välj RFC 5424 för mottagare som stöder det, eller RFC 3164 för ett BSD-syslog-huvud med programnamnet neodesk. Tidsstämpeln i RFC 3164 anges i UTC."
   },
   "mailintake": {
     "title": "Ärenden via e-post",

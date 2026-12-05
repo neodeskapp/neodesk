@@ -10629,7 +10629,7 @@
     "framing_newline": "Salto de línea",
     "framing_hint": "Elige el recuento de bytes para indicar primero la longitud, o el salto de línea para receptores que leen un mensaje por línea, como un gestor Wazuh 4.x.",
     "header": "Encabezado syslog",
-    "header_hint": "Elige RFC 5424 para los receptores compatibles, o RFC 3164 para un encabezado syslog de BSD con el nombre de programa neodesk."
+    "header_hint": "Elige RFC 5424 para los receptores compatibles, o RFC 3164 para un encabezado syslog de BSD con el nombre de programa neodesk. La marca de tiempo de RFC 3164 está en UTC."
   },
   "mailintake": {
     "title": "Tickets por correo",

@@ -10629,7 +10629,7 @@
     "framing_newline": "Quebra de linha",
     "framing_hint": "Escolha a contagem de bytes para indicar o comprimento no início ou a quebra de linha para recetores que leem uma mensagem por linha, como um gestor Wazuh 4.x.",
     "header": "Cabeçalho syslog",
-    "header_hint": "Escolha RFC 5424 para recetores compatíveis ou RFC 3164 para um cabeçalho syslog BSD com o nome de programa neodesk."
+    "header_hint": "Escolha RFC 5424 para recetores compatíveis ou RFC 3164 para um cabeçalho syslog BSD com o nome de programa neodesk. A marca temporal de RFC 3164 está em UTC."
   },
   "mailintake": {
     "title": "Tickets por e-mail",

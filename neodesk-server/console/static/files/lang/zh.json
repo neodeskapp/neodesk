@@ -10629,7 +10629,7 @@
     "framing_newline": "换行",
     "framing_hint": "选择字节计数可在消息前加上长度。如果接收端逐行读取消息，例如 Wazuh 4.x 管理器，请选择换行。",
     "header": "Syslog 标头",
-    "header_hint": "如果接收端支持 RFC 5424，请选择该格式。如果需要程序名为 neodesk 的 BSD syslog 标头，请选择 RFC 3164。"
+    "header_hint": "如果接收端支持 RFC 5424，请选择该格式。如果需要程序名为 neodesk 的 BSD syslog 标头，请选择 RFC 3164。RFC 3164 的时间戳使用 UTC。"
   },
   "mailintake": {
     "title": "邮件工单",
