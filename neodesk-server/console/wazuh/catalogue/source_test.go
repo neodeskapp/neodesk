@@ -152,9 +152,9 @@ type module struct {
 	// (other operating systems, build tags).
 	ignored []string
 	root    string
-	fset  *token.FileSet
-	pkgs  map[string]*srcPkg // by import path, the module's own
-	order []*srcPkg
+	fset    *token.FileSet
+	pkgs    map[string]*srcPkg // by import path, the module's own
+	order   []*srcPkg
 }
 
 type srcPkg struct {
@@ -329,7 +329,7 @@ type analysis struct {
 	// notesUsed are the "audit actions:" comments a write needed.
 	notesUsed map[string]bool
 	changed   bool
-	facts   *sourceFacts
+	facts     *sourceFacts
 	// pass is true on the last pass, when actions and problems are
 	// recorded.
 	record bool
