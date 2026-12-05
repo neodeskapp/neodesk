@@ -3,7 +3,6 @@ package catalogue
 import (
 	"encoding/json"
 	"fmt"
-	"reflect"
 	"regexp"
 	"strings"
 )
@@ -67,7 +66,10 @@ func Sample(r Row) []byte {
 	device := map[string]any{"id": "123456789", "name": "pc-01", "os": "windows",
 		"link": "https://desk.example.com/devices?open=123456789"}
 	deviceLink := "https://desk.example.com/devices?open=123456789"
-	account := map[string]any{"id": "7", "name": "olga", "full_name": "Olga Operator", "kind": "account", "ip": "198.51.100.7"}
+	// The audit feed sends an entry's account as user_id and username, and
+	// its address (integrations.AuditData).
+	account := map[string]any{"id": "7", "name": "olga", "kind": "account", "ip": "198.51.100.7"}
+	nobody := map[string]any{"ip": "198.51.100.7"}
 	chain := func(act string) map[string]any {
 		return map[string]any{"seq": 4711, "hash": strings.Repeat("ab", 32), "prev_hash": strings.Repeat("cd", 32),
 			"action": act, "details": r.Description}
@@ -82,11 +84,16 @@ func Sample(r Row) []byte {
 		nd["audit"] = map[string]any{"action": r.Key, "details": "node_id=n1"}
 		nd["link"] = "https://desk.example.com/security-audit?tab=events"
 	case r.Kind == AuditAction:
+		// One shape of what the audit feed sends for the action: an acting
+		// account unless no write names one, the account it is about when
+		// every write names one.
 		nd["actor"] = account
+		if r.Anonymous {
+			nd["actor"] = nobody
+		}
 		nd["audit"] = chain(r.Key)
 		nd["link"] = "https://desk.example.com/security-audit"
-		if reflect.DeepEqual(r.Compliance, tAccount) || reflect.DeepEqual(r.Compliance, tPrivilege) ||
-			reflect.DeepEqual(r.Compliance, tAuthChange) {
+		if r.About {
 			nd["target_user"] = map[string]any{"id": "12", "name": "kbviewer"}
 		}
 		if strings.HasPrefix(r.Type, "signin.") {
@@ -100,6 +107,9 @@ func Sample(r Row) []byte {
 	case strings.HasPrefix(r.Key, "signin."):
 		ev["action"] = NewerAction
 		nd["actor"] = account
+		if r.Key == "signin.failed" || r.Key == "signin.blocked" {
+			nd["actor"] = nobody
+		}
 		nd["audit"] = chain(NewerAction)
 		nd["link"] = "https://desk.example.com/security-audit"
 		s := map[string]any{"method": "password", "channel": "console"}
@@ -138,13 +148,16 @@ func signInSample(action string) map[string]any {
 func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, account map[string]any) {
 	switch r.Key {
 	case "alert.raised", "alert.acknowledged":
-		nd["org"], nd["device"], nd["link"] = org, device, "https://desk.example.com/automation"
+		// The engine raises an alert with its rule, severity and message
+		// and no id of its own; the acknowledgement names the alert and who
+		// acknowledged it. Both link to the device.
+		nd["org"], nd["device"], nd["link"] = org, device, deviceLink
 		ev["subject"] = "CPU above 90 %"
-		a := map[string]any{"id": "42", "rule_id": "3", "rule_name": "CPU above 90 %", "severity": "warning",
-			"state": "raised", "message": "CPU at 97 % for 10 minutes"}
+		a := map[string]any{"rule_id": "3", "rule_name": "CPU above 90 %", "severity": "warning",
+			"message": "CPU at 97 % for 10 minutes"}
 		if r.Key == "alert.acknowledged" {
-			a["state"] = "acknowledged"
-			nd["actor"] = account
+			a["id"] = "42"
+			nd["actor"] = map[string]any{"name": "olga", "kind": "account"}
 		}
 		nd["alert"] = a
 	case "alert.summary":
@@ -178,21 +191,20 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 		nd["device"], nd["link"] = device, "https://desk.example.com/help-requests"
 	case "ticket.created", "ticket.changed", "ticket.commented", "ticket.closed":
 		ev["subject"] = "Printer broken"
-		t := map[string]any{"id": "118", "title": "Printer broken", "status": "open", "priority": "normal", "origin": "console"}
+		// Status and priority take the ticket routes' values
+		// (validStatuses, validPriorities); the event names no account.
+		t := map[string]any{"id": "118", "title": "Printer broken", "status": "open", "priority": "medium", "origin": "console"}
 		switch r.Key {
 		case "ticket.changed":
-			t["status"], t["previous_status"], t["changed"] = "pending", "open", "status"
+			t["status"], t["previous_status"], t["changed"] = "in_progress", "open", "status"
 		case "ticket.commented":
 			t["changed"] = "comments"
 			ev["message"] = "The toner is on its way."
 		case "ticket.closed":
-			t["status"], t["previous_status"], t["changed"] = "closed", "pending", "status"
+			t["status"], t["previous_status"], t["changed"] = "resolved", "in_progress", "status"
 		}
-		nd["org"], nd["device"], nd["ticket"] = org, device, t
+		nd["device"], nd["ticket"] = device, t
 		nd["link"] = "https://desk.example.com/tickets?ticket=118"
-		if r.Key != "ticket.created" {
-			nd["actor"] = account
-		}
 	case "session.started":
 		nd["org"], nd["device"], nd["link"] = org, device, deviceLink
 		nd["actor"] = map[string]any{"name": "olga", "kind": "account"}

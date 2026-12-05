@@ -136,12 +136,12 @@ func NextFree(b Block, ledger []LedgerEntry) int {
 	return -1
 }
 
-// LedgerProblems lists what the catalogue does wrong against a ledger,
-// and the entries it gives that the ledger doesn't have yet. An identity
+// LedgerProblems lists what the entries the catalogue gives (Given) do
+// wrong against a ledger, and those the ledger doesn't have yet. An identity
 // keeps its offset for ever, an offset never goes to another identity,
 // and every offset lies in its block. Only when there are no problems may
 // the new entries be appended.
-func LedgerProblems(ledger []LedgerEntry) (problems []string, added []LedgerEntry) {
+func LedgerProblems(ledger, given []LedgerEntry) (problems []string, added []LedgerEntry) {
 	byOffset := map[int]LedgerEntry{}
 	byID := map[string]LedgerEntry{}
 	for _, e := range ledger {
@@ -149,7 +149,12 @@ func LedgerProblems(ledger []LedgerEntry) (problems []string, added []LedgerEntr
 		byID[e.identity()] = e
 	}
 	seen := map[int]string{}
-	for _, g := range Given() {
+	ids := map[string]int{}
+	for _, g := range given {
+		if o, dup := ids[g.identity()]; dup {
+			problems = append(problems, fmt.Sprintf("%s has two rows, at offsets %d and %d", g.identity(), o, g.Offset))
+		}
+		ids[g.identity()] = g.Offset
 		if b := blockOfEntry(g.Kind); !b.Contains(g.Offset) {
 			problems = append(problems, fmt.Sprintf("%s: offset %d is outside the block of %s (%d to %d)",
 				g.identity(), g.Offset, b.Name, b.First, b.Last))

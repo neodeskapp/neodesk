@@ -233,6 +233,12 @@ type Row struct {
 	// Historical marks an audit action no code writes any more. Its row
 	// stays because entries written before can still be forwarded.
 	Historical bool
+	// About marks an action of the audit log whose every entry names the
+	// account it is about (target_user).
+	About bool
+	// Anonymous marks an action of the audit log whose entries name no
+	// acting account: a failed sign-in, a job of the server.
+	Anonymous bool
 }
 
 func (r Row) clone() Row {
@@ -322,6 +328,21 @@ type def struct {
 	mitre      []string
 	feeds      []Feed // nil: the audit log
 	historical bool
+	target     bool // About
+	noUser     bool // Anonymous
+}
+
+// about marks an action whose entries always name the account they are
+// about.
+func (d def) about() def {
+	d.target = true
+	return d
+}
+
+// anonymous marks an action whose entries name no acting account.
+func (d def) anonymous() def {
+	d.noUser = true
+	return d
 }
 
 // serverEvents marks an action that only the signal server's server
@@ -347,7 +368,7 @@ func (d def) historic() def {
 // row completes a def: its type, place in the tree and groups.
 func (d def) row(k Kind, types map[string]Row) Row {
 	r := Row{Offset: d.offset, Key: d.key, Kind: k, Category: d.category, Level: d.level,
-		Description: d.desc, MITRE: d.mitre, Compliance: d.tags, Historical: d.historical}
+		Description: d.desc, MITRE: d.mitre, Compliance: d.tags, Historical: d.historical, About: d.target, Anonymous: d.noUser}
 	switch {
 	case k == Event && d.key == auditEntry:
 		r.Type, r.Parent = d.key, RootOffset

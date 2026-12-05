@@ -233,8 +233,26 @@ func TestCheckRefusesWhatIsNotOneLine(t *testing.T) {
 	if err := Check(append(append([]byte{}, ok...), ']')); err == nil {
 		t.Error("a ] after the object passed")
 	}
-	if err := Check(append(append([]byte{}, ok...), ' ', ' ')); err != nil {
-		t.Errorf("spaces after the object refused: %v", err)
+	for name, b := range map[string]string{
+		"a byte that is not UTF-8":   strings.Replace(string(ok), `"id":"e1"`, "\"id\":\"e\xff1\"", 1),
+		"a lone high surrogate":      strings.Replace(string(ok), `"id":"e1"`, `"id":"e\uD800"`, 1),
+		"a lone low surrogate":       strings.Replace(string(ok), `"id":"e1"`, `"id":"e\udc00x"`, 1),
+		"a short escape":             strings.Replace(string(ok), `"id":"e1"`, `"id":"e\u12"`, 1),
+		"white space before":         " " + string(ok),
+		"white space after":          string(ok) + " ",
+		"a key written with escapes": strings.Replace(string(ok), `"integration":`, `"\u0069ntegration":`, 1),
+		"-0":                         strings.Replace(string(ok), `"duration_s":754`, `"duration_s":-0`, 1),
+	} {
+		if b == string(ok) {
+			t.Fatalf("%s: test line not built", name)
+		}
+		if err := Check([]byte(b)); err == nil {
+			t.Errorf("%s passed", name)
+		}
+	}
+	pair := strings.Replace(string(ok), `"id":"e1"`, `"id":"e\ud83d\ude00 \"x\" \\u"`, 1)
+	if err := Check([]byte(pair)); err != nil {
+		t.Errorf("a surrogate pair and escaped quotes refused: %v", err)
 	}
 	for name, b := range map[string][]byte{
 		"two lines":   append(append(append([]byte{}, ok...), '\n'), ok...),
@@ -277,5 +295,23 @@ func TestCompareFields(t *testing.T) {
 	added := append(Fields(), Field{Path: "neodesk.event.new", Type: String, Description: "New."})
 	if p := CompareFields(older, added); len(p) > 0 {
 		t.Fatalf("an added field: %v", p)
+	}
+	breaking := map[string][]Field{
+		"neodesk.device.fields.seats: type number, but custom device fields were string": append(Fields(),
+			Field{Path: "neodesk.device.fields.seats", Type: Number, Description: "Seats."}),
+		"neodesk.event.new: a new field can't be required": append(Fields(),
+			Field{Path: "neodesk.event.new", Type: String, Required: true, Description: "New."}),
+	}
+	required := Fields()
+	for i := range required {
+		if required[i].Path == "neodesk.event.subject" {
+			required[i].Required = true
+		}
+	}
+	breaking["neodesk.event.subject: now required"] = required
+	for want, newer := range breaking {
+		if got := strings.Join(CompareFields(older, newer), "\n"); !strings.Contains(got, want) {
+			t.Errorf("want %q, got %q", want, got)
+		}
 	}
 }

@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // FieldType is the one type a field has in every release. The Wazuh
@@ -319,6 +320,11 @@ func Check(line []byte) error {
 	if bytes.ContainsAny(line, "\r\n") {
 		c.fail("", "line holds a line break")
 	}
+	// Go's decoder turns bytes that are not UTF-8 and unpaired surrogate
+	// escapes into U+FFFD without a word, so the raw line is read first.
+	for _, msg := range raw(line) {
+		c.fail("", "%s", msg)
+	}
 	dec := json.NewDecoder(bytes.NewReader(line))
 	dec.UseNumber()
 	if err := c.object(dec, ""); err != nil {
@@ -485,6 +491,9 @@ func (f *Field) check(v any) string {
 		if _, err := strconv.ParseInt(n.String(), 10, 64); err != nil {
 			return fmt.Sprintf("%s is not a whole number", n)
 		}
+		if n.String() == "-0" {
+			return "-0 is not a number the encoder writes"
+		}
 		if len(f.Values) > 0 && !contains(f.Values, n.String()) {
 			return fmt.Sprintf("%s is not one of %s", n, strings.Join(f.Values, ", "))
 		}
@@ -516,13 +525,23 @@ func contains(list []string, s string) bool {
 }
 
 // CompareFields lists what a newer field table breaks of an older one: a
-// field that is gone, or that has another type, another time form, or
-// fewer allowed values. Every field keeps its type for ever, so the
-// content job holds the table of a change to the table on main with it.
+// field that is gone, or that has another type, another time form, fewer
+// allowed values, or became required; and a new field whose path the
+// older table's custom device fields already gave another type. Every
+// field keeps its type for ever, so the content job holds the table of a
+// change to the table on main with it.
 func CompareFields(older, newer []Field) []string {
 	byPath := map[string]Field{}
 	for _, f := range newer {
 		byPath[f.Path] = f
+	}
+	oldPaths := map[string]Field{}
+	var wildcard *Field
+	for i, f := range older {
+		oldPaths[f.Path] = f
+		if f.Path == FieldsWildcard {
+			wildcard = &older[i]
+		}
 	}
 	var out []string
 	for _, o := range older {
@@ -536,6 +555,9 @@ func CompareFields(older, newer []Field) []string {
 		case n.Time != o.Time:
 			out = append(out, o.Path+": time form changed")
 		}
+		if n.Required && !o.Required {
+			out = append(out, o.Path+": now required")
+		}
 		if len(n.Values) > 0 {
 			for _, v := range o.Values {
 				if !contains(n.Values, v) {
@@ -547,5 +569,89 @@ func CompareFields(older, newer []Field) []string {
 			}
 		}
 	}
+	for _, n := range newer {
+		if _, ok := oldPaths[n.Path]; ok || wildcard == nil {
+			continue
+		}
+		if k, ok := strings.CutPrefix(n.Path, "neodesk.device.fields."); ok && k != "*" && n.Type != wildcard.Type {
+			out = append(out, fmt.Sprintf("%s: type %s, but custom device fields were %s", n.Path, n.Type, wildcard.Type))
+		}
+		if n.Required {
+			out = append(out, n.Path+": a new field can't be required")
+		}
+	}
 	return out
+}
+
+// raw reports what is wrong with the bytes of a line before they are
+// decoded: bytes that are not UTF-8, a \u escape of half a surrogate
+// pair, white space before or after the object, a key written with an
+// escape. The encoder writes none of these.
+func raw(line []byte) []string {
+	var out []string
+	if !utf8.Valid(line) {
+		out = append(out, "bytes that are not UTF-8")
+	}
+	if len(line) > 0 && (line[0] != '{' || line[len(line)-1] != '}') {
+		out = append(out, "something before the { or after the } of the object")
+	}
+	badEscape, escapedKey := false, false
+	for i := 0; i < len(line); i++ {
+		if line[i] != '"' {
+			continue
+		}
+		escaped := false
+		j := i + 1
+		for ; j < len(line) && line[j] != '"'; j++ {
+			if line[j] != '\\' {
+				continue
+			}
+			escaped = true
+			j++
+			if j >= len(line) || line[j] != 'u' {
+				continue
+			}
+			r, ok := hex4(line, j+1)
+			j += 4
+			switch {
+			case !ok:
+				badEscape = true
+			case r >= 0xD800 && r <= 0xDBFF:
+				low, ok := rune(0), j+2 < len(line) && line[j+1] == '\\' && line[j+2] == 'u'
+				if ok {
+					low, ok = hex4(line, j+3)
+				}
+				if !ok || low < 0xDC00 || low > 0xDFFF {
+					badEscape = true
+				} else {
+					j += 6
+				}
+			case r >= 0xDC00 && r <= 0xDFFF:
+				badEscape = true
+			}
+		}
+		k := j + 1
+		for k < len(line) && (line[k] == ' ' || line[k] == '\t') {
+			k++
+		}
+		if escaped && k < len(line) && line[k] == ':' {
+			escapedKey = true
+		}
+		i = j
+	}
+	if badEscape {
+		out = append(out, "a \\u escape that is half a surrogate pair or not four hex digits")
+	}
+	if escapedKey {
+		out = append(out, "a key written with an escape")
+	}
+	return out
+}
+
+func hex4(b []byte, at int) (rune, bool) {
+	if at+4 > len(b) {
+		return 0, false
+	}
+	v, err := strconv.ParseUint(string(b[at:at+4]), 16, 32)
+	return rune(v), err == nil
 }

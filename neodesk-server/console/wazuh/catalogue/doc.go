@@ -46,6 +46,17 @@
 // assumes is unproven until phase 2 runs every vector through logtest on
 // real managers, before any rule id is published.
 //
+// For the generator: Wazuh tries a rule's children in order and takes the
+// first that matches before it falls back to the parent, and a field the
+// event doesn't have fails a match even with negate="yes", where the
+// predicates here count a missing field as a negated match. Every valid
+// event has event.type and event.category (Check requires them), so the
+// tree holds for valid events. The generator writes each match
+// case-sensitive, anchored and with the value escaped
+// (<field name="neodesk.audit.action">^role_changed$</field>): an action
+// keeps the case it is stored in (User_logged_in), which is what a rule
+// sees.
+//
 // # Feeds and historical rows
 //
 // An audit action is written to the console's sealed audit log, to the
@@ -58,13 +69,32 @@
 //
 // The tests find the actions by following every call that ends in a
 // write to audit_log or server_events (auditlog.Log.WriteEntry,
-// audit.Logger.Log, SQL inserts), through wrappers, function values,
-// interfaces, constants, local variables, function results and struct
-// fields like DevicePasswordEvent.Action. A write whose action the scan
-// can't work out (an action built from a field at run time) names its
-// actions in a comment on the line above:
+// audit.Logger.Log, ServerEvent values for the store's AddServerEvents,
+// SQL inserts), through wrappers, method expressions, function values in
+// variables, fields, slices and maps, interfaces, constants, local
+// variables, function results and struct fields like
+// DevicePasswordEvent.Action. Every SQL text that inserts into an audit
+// table must be run where the scan sees its action, or sit in a root
+// writer. A write whose action the scan can't work out (an action built
+// from a field at run time) names its actions in a comment on the line
+// above:
 //
 //	// audit actions: api_token_expired api_token_revoked api_token_deleted
+//
+// The comment is refused on a write the scan follows by itself, and where
+// it names no write, so it can't stand in for the scan. Its list is
+// checked by hand: an unknown name fails, a wrong list of known names
+// doesn't.
+//
+// The scan type-checks the default build of the module (Linux). The
+// server is also released for Windows; files of other builds are only
+// read for calls that carry an audit writer's name, which fail the test.
+// None of them writes an audit entry today.
+//
+// For each action of the audit log the scan also records whether its
+// entries name an acting account and the account they are about: a row is
+// About when every write names a target account and Anonymous when none
+// names an acting one, and its sample has that shape.
 //
 // # Rule ids
 //

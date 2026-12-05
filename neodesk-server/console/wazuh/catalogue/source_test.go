@@ -38,7 +38,16 @@ type feed int
 const (
 	feedAuditLog     feed = 1 << iota // the sealed audit_log table, sent by the audit feed
 	feedServerEvents                  // the signal server's server_events table
+	// What an entry of the audit log holds besides the action: an account
+	// it is about (WriteAbout), an acting account, or none.
+	shapeTarget
+	shapeNoTarget
+	shapeUser
+	shapeNoUser
 )
+
+// feeds is the part of a feed that names tables.
+const feeds = feedAuditLog | feedServerEvents
 
 func (f feed) String() string {
 	var parts []string
@@ -59,6 +68,50 @@ type sourceFacts struct {
 	// no constant at a call without an "audit actions:" comment, or an
 	// audit writer used as a value in a place the scan doesn't follow.
 	problems []string
+	mod      *module
+}
+
+// stringList is the texts of a package variable of the server that is a
+// list of string constants (validStatuses = []string{"open", ...}).
+func (s *sourceFacts) stringList(t *testing.T, pkgPath, name string) []string {
+	t.Helper()
+	p := s.mod.pkgs[modulePath+"/"+pkgPath]
+	if p == nil {
+		t.Fatalf("no package %s", pkgPath)
+	}
+	var out []string
+	for _, f := range p.files {
+		for _, d := range f.Decls {
+			g, ok := d.(*ast.GenDecl)
+			if !ok {
+				continue
+			}
+			for _, sp := range g.Specs {
+				vs, ok := sp.(*ast.ValueSpec)
+				if !ok {
+					continue
+				}
+				for i, n := range vs.Names {
+					if n.Name != name || i >= len(vs.Values) {
+						continue
+					}
+					cl, ok := vs.Values[i].(*ast.CompositeLit)
+					if !ok {
+						t.Fatalf("%s.%s is no list", pkgPath, name)
+					}
+					for _, el := range cl.Elts {
+						if s, _, ok := constString(p, el); ok {
+							out = append(out, s)
+						}
+					}
+				}
+			}
+		}
+	}
+	if len(out) == 0 {
+		t.Fatalf("%s.%s not found", pkgPath, name)
+	}
+	return out
 }
 
 type found struct {
@@ -95,7 +148,10 @@ func readSources(t *testing.T) *sourceFacts {
 
 // module is the server's packages, type-checked.
 type module struct {
-	root  string
+	// ignored are the server's non-test files the default build leaves out
+	// (other operating systems, build tags).
+	ignored []string
+	root    string
 	fset  *token.FileSet
 	pkgs  map[string]*srcPkg // by import path, the module's own
 	order []*srcPkg
@@ -126,7 +182,7 @@ func goList(dir string, args ...string) ([]byte, error) {
 }
 
 func loadModule(root string) (*module, error) {
-	out, err := goList(root, "-deps", "-f", "{{.ImportPath}}\t{{.Dir}}\t{{join .GoFiles \" \"}}\t{{if .Module}}{{.Module.Main}}{{end}}", "./...")
+	out, err := goList(root, "-deps", "-f", "{{.ImportPath}}\t{{.Dir}}\t{{join .GoFiles \" \"}}\t{{if .Module}}{{.Module.Main}}{{end}}\t{{join .IgnoredGoFiles \" \"}}", "./...")
 	if err != nil {
 		return nil, err
 	}
@@ -135,7 +191,7 @@ func loadModule(root string) (*module, error) {
 	sc := bufio.NewScanner(bytes.NewReader(out))
 	for sc.Scan() {
 		cols := strings.Split(sc.Text(), "\t")
-		if len(cols) != 4 {
+		if len(cols) != 5 {
 			continue
 		}
 		if cols[3] != "true" {
@@ -146,6 +202,11 @@ func loadModule(root string) (*module, error) {
 		}
 		p := &srcPkg{path: cols[0], dir: cols[1], names: strings.Fields(cols[2])}
 		m.pkgs[p.path] = p
+		for _, name := range strings.Fields(cols[4]) {
+			if !strings.HasSuffix(name, "_test.go") {
+				m.ignored = append(m.ignored, filepath.Join(p.dir, name))
+			}
+		}
 	}
 	exports := map[string]string{}
 	if len(external) > 0 {
@@ -256,7 +317,18 @@ type analysis struct {
 	m       *module
 	decls   map[*types.Func]declOf
 	writers map[writerKey]writer
-	changed bool
+	// userIdx is the argument of a writer that is the acting account's id.
+	userIdx map[writerKey]int
+	// sqlSeen are the SQL texts writing the audit tables that a resolved
+	// call used.
+	sqlSeen map[token.Pos]bool
+	// flowFrom and flowShift are the writer a flow starts from, for its
+	// account argument.
+	flowFrom  writerKey
+	flowShift int
+	// notesUsed are the "audit actions:" comments a write needed.
+	notesUsed map[string]bool
+	changed   bool
 	facts   *sourceFacts
 	// pass is true on the last pass, when actions and problems are
 	// recorded.
@@ -269,7 +341,8 @@ type declOf struct {
 }
 
 func (m *module) analyse() *sourceFacts {
-	a := &analysis{m: m, writers: map[writerKey]writer{}, decls: map[*types.Func]declOf{}}
+	a := &analysis{m: m, writers: map[writerKey]writer{}, decls: map[*types.Func]declOf{}, userIdx: map[writerKey]int{},
+		sqlSeen: map[token.Pos]bool{}, notesUsed: map[string]bool{}}
 	for _, p := range m.order {
 		for _, f := range p.files {
 			for _, d := range f.Decls {
@@ -294,6 +367,9 @@ func (m *module) analyse() *sourceFacts {
 	a.record = true
 	a.pass()
 	a.eventTypes()
+	a.unusedNotes()
+	a.ignoredFiles()
+	a.facts.mod = a.m
 	return a.facts
 }
 
@@ -312,12 +388,43 @@ func (a *analysis) seed() {
 		return f
 	}
 	a.writers[method("console/auditlog", "Log", "WriteEntry")] = writer{entryArg: feedAuditLog}
+	write, about := method("console/auditlog", "Log", "Write"), method("console/auditlog", "Log", "WriteAbout")
+	a.writers[write] = writer{2: feedAuditLog | shapeNoTarget}
+	a.writers[about] = writer{3: feedAuditLog | shapeTarget}
+	a.userIdx[write], a.userIdx[about] = 1, 1
 	a.writers[method("audit", "Logger", "Log")] = writer{0: feedServerEvents}
+	// The server events store: every place that sets ServerEvent.Action.
+	ev := a.m.pkgs[modulePath+"/db"].types.Scope().Lookup("ServerEvent").Type().Underlying().(*types.Struct)
+	for i := 0; i < ev.NumFields(); i++ {
+		if ev.Field(i).Name() == "Action" {
+			a.writers[carrier{ev.Field(i)}] = writer{0: feedServerEvents}
+		}
+	}
+}
+
+// sqlHelpers are the functions that write the audit tables with SQL whose
+// action comes from their callers: the root writers.
+var sqlHelpers = map[string]bool{
+	modulePath + "/console/auditlog.WriteEntry": true,
+	modulePath + "/db.AddServerEvents":          true,
+}
+
+// copyUser gives a writer's destination the writer's account argument.
+func (a *analysis) copyUser(from, to writerKey, by int) {
+	if u, ok := a.userIdx[from]; ok && to != nil {
+		if old, had := a.userIdx[to]; !had || old != u+by {
+			a.userIdx[to] = u + by
+			a.changed = true
+		}
+	}
 }
 
 func (a *analysis) add(k writerKey, i int, f feed) {
 	if k == nil {
 		return
+	}
+	if a.flowFrom != nil {
+		a.copyUser(a.flowFrom, k, a.flowShift)
 	}
 	w := a.writers[k]
 	if w == nil {
@@ -367,6 +474,7 @@ func (a *analysis) pass() {
 	}
 	if a.record {
 		a.sql()
+		a.strayInserts()
 	}
 }
 
@@ -408,7 +516,9 @@ func (a *analysis) body(f fn, root ast.Node) {
 			parent := f
 			a.body(fn{parent: &parent, key: lit, params: params(f.pkg, lit.Type), node: lit, outer: f.outer, pkg: f.pkg, file: f.file}, lit.Body)
 			if w := a.writers[lit]; w != nil {
+				a.flowFrom, a.flowShift = lit, 0
 				a.flow(f, w, stack, lit)
+				a.flowFrom = nil
 			}
 			return false
 		}
@@ -426,6 +536,24 @@ func (a *analysis) body(f fn, root ast.Node) {
 			a.value(f, stack, n)
 		case *ast.SelectorExpr:
 			a.value(f, stack, n)
+		case *ast.RangeStmt:
+			if k := a.objKey(f.pkg, n.X); k != nil {
+				if w := a.writers[elem{k}]; w != nil {
+					if id, ok := n.Value.(*ast.Ident); ok {
+						if v, ok := f.pkg.info.Defs[id].(*types.Var); ok {
+							for i, fd := range w {
+								a.add(v.Origin(), i, fd)
+							}
+							a.copyUser(elem{k}, v.Origin(), 0)
+						} else if v, ok := f.pkg.info.Uses[id].(*types.Var); ok {
+							for i, fd := range w {
+								a.add(v.Origin(), i, fd)
+							}
+							a.copyUser(elem{k}, v.Origin(), 0)
+						}
+					}
+				}
+			}
 		case *ast.KeyValueExpr:
 			if id, ok := n.Key.(*ast.Ident); ok {
 				if fv, ok := f.pkg.info.Uses[id].(*types.Var); ok && fv.IsField() {
@@ -463,6 +591,10 @@ func (a *analysis) value(f fn, stack []ast.Node, n ast.Expr) {
 	if w == nil {
 		return
 	}
+	by := shift(f.pkg, n)
+	w = shifted(w, by)
+	a.flowFrom, a.flowShift = k, by
+	defer func() { a.flowFrom = nil }()
 	if len(stack) > 1 {
 		switch p := stack[len(stack)-2].(type) {
 		case *ast.KeyValueExpr:
@@ -482,6 +614,42 @@ func (a *analysis) value(f fn, stack []ast.Node, n ast.Expr) {
 
 // returned is the func value a function returns, when it is a writer.
 type returned struct{ of writerKey }
+
+// elem is what a slice or map of writers holds.
+type elem struct{ of writerKey }
+
+// shift is 1 for a method expression ((*T).M), whose first argument is
+// the receiver, 0 otherwise.
+func shift(p *srcPkg, e ast.Expr) int {
+	for {
+		pe, ok := e.(*ast.ParenExpr)
+		if !ok {
+			break
+		}
+		e = pe.X
+	}
+	if se, ok := e.(*ast.SelectorExpr); ok {
+		if sel := p.info.Selections[se]; sel != nil && sel.Kind() == types.MethodExpr {
+			return 1
+		}
+	}
+	return 0
+}
+
+func shifted(w writer, by int) writer {
+	if by == 0 {
+		return w
+	}
+	out := writer{}
+	for i, fd := range w {
+		if i == entryArg {
+			out[1+by] = fd
+		} else {
+			out[i+by] = fd
+		}
+	}
+	return out
+}
 
 // isCallee reports whether the top of the stack is the function a call
 // calls, not a value.
@@ -535,6 +703,10 @@ func (a *analysis) objKey(p *srcPkg, e ast.Expr) writerKey {
 		if k := a.objKey(p, e.Fun); k != nil {
 			return returned{k}
 		}
+	case *ast.IndexExpr:
+		if k := a.objKey(p, e.X); k != nil {
+			return elem{k}
+		}
 	}
 	return nil
 }
@@ -546,22 +718,53 @@ func (a *analysis) call(f fn, c *ast.CallExpr) {
 	if k == nil {
 		return
 	}
+	by := shift(f.pkg, c.Fun)
 	w := a.writers[k]
 	for i, fd := range w {
 		var res resolved
 		if i == entryArg {
-			if len(c.Args) < 2 {
+			if len(c.Args) < 2+by {
 				continue
 			}
-			res = a.entry(f, c.Args[1], map[types.Object]bool{})
+			var shape feed
+			res, shape = a.entry(f, c.Args[1+by], map[types.Object]bool{})
+			fd |= shape
 		} else {
-			if i >= len(c.Args) {
+			if i+by >= len(c.Args) {
 				continue
 			}
-			res = a.resolve(f, c.Args[i], map[types.Object]bool{})
+			res = a.resolve(f, c.Args[i+by], map[types.Object]bool{})
+		}
+		if u, ok := a.userIdx[k]; ok && u+by < len(c.Args) {
+			fd |= a.user(f, c.Args[u+by], res)
 		}
 		a.use(f, c, res, fd)
 	}
+}
+
+// user is the shape bit of the acting account a call passes: none for the
+// constant 0, an account for anything else. When the account is a
+// parameter that the caller forwards with the action, the caller's own
+// callers decide.
+func (a *analysis) user(f fn, e ast.Expr, action resolved) feed {
+	if tv, ok := f.pkg.info.Types[e]; ok && tv.Value != nil {
+		if v, ok := constant.Int64Val(tv.Value); ok && v == 0 {
+			return shapeNoUser
+		}
+		return shapeUser
+	}
+	if id, ok := e.(*ast.Ident); ok && len(action.params) > 0 {
+		if v, ok := f.pkg.info.Uses[id].(*types.Var); ok {
+			if i, ok := f.params[v]; ok && f.key != nil {
+				if old, had := a.userIdx[f.key]; !had || old != i {
+					a.userIdx[f.key] = i
+					a.changed = true
+				}
+				return 0
+			}
+		}
+	}
+	return shapeUser
 }
 
 func (a *analysis) use(f fn, at ast.Node, res resolved, fd feed) {
@@ -577,16 +780,21 @@ func (a *analysis) use(f fn, at ast.Node, res resolved, fd feed) {
 	pos := a.m.fset.Position(at.Pos())
 	where := a.rel(pos)
 	actions := res.consts
-	if res.bad {
-		noted := f.pkg.notes[pos.Filename][pos.Line]
-		if noted == nil {
-			noted = f.pkg.notes[pos.Filename][pos.Line-1]
-		}
-		if noted == nil {
-			a.facts.problems = append(a.facts.problems, where+": the audit action is no constant; name the actions in a comment \"// audit actions: a b\" on the line above")
-			return
-		}
+	line := pos.Line
+	noted := f.pkg.notes[pos.Filename][line]
+	if noted == nil {
+		line--
+		noted = f.pkg.notes[pos.Filename][line]
+	}
+	switch {
+	case res.bad && noted == nil:
+		a.facts.problems = append(a.facts.problems, where+": the audit action is no constant; name the actions in a comment \"// audit actions: a b\" on the line above")
+		return
+	case res.bad:
+		a.notesUsed[pos.Filename+":"+strconv.Itoa(line)] = true
 		actions = append(actions, noted...)
+	case noted != nil && len(res.consts) > 0:
+		a.facts.problems = append(a.facts.problems, where+": the scan finds this write's action itself; remove the \"audit actions:\" comment")
 	}
 	for _, act := range actions {
 		x := a.facts.actions[act]
@@ -794,9 +1002,45 @@ func (a *analysis) local(f fn, v *types.Var, seen map[types.Object]bool, each fu
 	return out
 }
 
-// entry resolves the Action of an auditlog.Entry argument.
-func (a *analysis) entry(f fn, e ast.Expr, seen map[types.Object]bool) resolved {
+// entry resolves the Action of an auditlog.Entry argument, and what else
+// the entry holds: a target account, an acting account set from something
+// else than a parameter, or no acting account at all.
+func (a *analysis) entry(f fn, e ast.Expr, seen map[types.Object]bool) (resolved, feed) {
 	info := f.pkg.info
+	fromComposite := func(cl *ast.CompositeLit) (resolved, feed) {
+		res := resolved{bad: true}
+		var shape feed
+		user, target := false, false
+		for _, el := range cl.Elts {
+			kv, ok := el.(*ast.KeyValueExpr)
+			if !ok {
+				continue
+			}
+			id, ok := kv.Key.(*ast.Ident)
+			if !ok {
+				continue
+			}
+			switch id.Name {
+			case "Action":
+				res = a.resolve(f, kv.Value, seen)
+			case "TargetUserID":
+				target = true
+				shape |= shapeTarget
+			case "UserID":
+				user = true
+				if r := a.resolve(f, unaddr(kv.Value), seen); len(r.params) == 0 {
+					shape |= shapeUser
+				}
+			}
+		}
+		if !user {
+			shape |= shapeNoUser
+		}
+		if !target {
+			shape |= shapeNoTarget
+		}
+		return res, shape
+	}
 	switch e := e.(type) {
 	case *ast.ParenExpr:
 		return a.entry(f, e.X, seen)
@@ -805,39 +1049,75 @@ func (a *analysis) entry(f fn, e ast.Expr, seen map[types.Object]bool) resolved 
 			return a.entry(f, e.X, seen)
 		}
 	case *ast.CompositeLit:
-		for _, el := range e.Elts {
-			if kv, ok := el.(*ast.KeyValueExpr); ok {
-				if id, ok := kv.Key.(*ast.Ident); ok && id.Name == "Action" {
-					return a.resolve(f, kv.Value, seen)
-				}
-			}
-		}
-		return resolved{bad: true}
+		return fromComposite(e)
 	case *ast.Ident:
 		v, ok := info.Uses[e].(*types.Var)
 		if !ok {
-			return resolved{bad: true}
+			return resolved{bad: true}, 0
 		}
 		if _, ok := f.params[v]; ok {
-			return resolved{bad: true} // an Entry passed in: its writer is the caller's call
+			return resolved{bad: true}, 0 // an Entry passed in: its writer is the caller's call
 		}
-		out := a.local(f, v, seen, func(rhs ast.Expr) resolved { return a.entry(f, rhs, map[types.Object]bool{}) })
-		// v.Action = x
+		var shape feed
+		out := a.local(f, v, seen, func(rhs ast.Expr) resolved {
+			for {
+				if u, ok := rhs.(*ast.UnaryExpr); ok && u.Op == token.AND {
+					rhs = u.X
+					continue
+				}
+				break
+			}
+			cl, ok := rhs.(*ast.CompositeLit)
+			if !ok {
+				return resolved{bad: true}
+			}
+			r, sh := fromComposite(cl)
+			shape |= sh
+			if r.bad && len(r.consts) == 0 {
+				r = resolved{} // no Action in the literal: it may be set below
+			}
+			return r
+		})
+		// v.Action = x, v.UserID = ..., v.TargetUserID = ...
+		action := false
 		ast.Inspect(f.outer, func(n ast.Node) bool {
-			if as, ok := n.(*ast.AssignStmt); ok {
-				for j, l := range as.Lhs {
-					if se, ok := l.(*ast.SelectorExpr); ok && se.Sel.Name == "Action" {
-						if id, ok := se.X.(*ast.Ident); ok && info.Uses[id] == v && j < len(as.Rhs) {
-							out.merge(a.resolve(f, as.Rhs[j], seen))
-						}
-					}
+			as, ok := n.(*ast.AssignStmt)
+			if !ok {
+				return true
+			}
+			for j, l := range as.Lhs {
+				se, ok := l.(*ast.SelectorExpr)
+				if !ok {
+					continue
+				}
+				if id, ok := se.X.(*ast.Ident); !ok || info.Uses[id] != v || j >= len(as.Rhs) {
+					continue
+				}
+				switch se.Sel.Name {
+				case "Action":
+					action = true
+					out.merge(a.resolve(f, as.Rhs[j], seen))
+				case "TargetUserID":
+					shape = shape&^shapeNoTarget | shapeTarget
+				case "UserID":
+					shape &^= shapeNoUser // set here, by the caller's account
 				}
 			}
 			return true
 		})
-		return out
+		if len(out.consts) == 0 && len(out.params) == 0 && len(out.fields) == 0 && !action {
+			out.bad = true
+		}
+		return out, shape
 	}
-	return resolved{bad: true}
+	return resolved{bad: true}, 0
+}
+
+func unaddr(e ast.Expr) ast.Expr {
+	if u, ok := e.(*ast.UnaryExpr); ok && u.Op == token.AND {
+		return u.X
+	}
+	return e
 }
 
 // flow follows a writer used as a value to where it goes: a variable, a
@@ -989,9 +1269,6 @@ var insertAudit = regexp.MustCompile(`(?is)insert\s+into\s+(audit_log|server_eve
 // out: what they insert comes from the root writers' callers.
 func (a *analysis) sql() {
 	for _, p := range a.m.order {
-		if p.path == modulePath+"/console/auditlog" || p.path == modulePath+"/db" {
-			continue
-		}
 		for _, file := range p.files {
 			fname := a.m.fset.Position(file.Pos()).Filename
 			for _, d := range file.Decls {
@@ -1006,7 +1283,7 @@ func (a *analysis) sql() {
 						return true
 					}
 					for qi, arg := range c.Args {
-						q, ok := constString(p, arg)
+						q, lit, ok := constString(p, arg)
 						if !ok {
 							continue
 						}
@@ -1019,7 +1296,13 @@ func (a *analysis) sql() {
 							fd = feedServerEvents
 						}
 						cols := splitTrim(m[2])
-						vals := splitTrim(m[3])
+						vals := strings.Split(m[3], ",")
+						for i := range vals {
+							vals[i] = strings.TrimSpace(vals[i])
+						}
+						for i := range cols {
+							cols[i] = strings.ToLower(cols[i])
+						}
 						res := resolved{bad: true}
 						for ci, col := range cols {
 							if col != "action" || ci >= len(vals) {
@@ -1031,6 +1314,7 @@ func (a *analysis) sql() {
 							}
 							if qi+1 == len(c.Args) {
 								res = resolved{} // the query alone, passed on to the call that runs it
+								lit = nil
 								break
 							}
 							ordinal := -1
@@ -1048,6 +1332,9 @@ func (a *analysis) sql() {
 								res = a.resolve(f, c.Args[qi+1+ordinal], map[types.Object]bool{})
 							}
 						}
+						if lit != nil {
+							a.sqlSeen[lit.Pos()] = true
+						}
 						a.use(f, c, res, fd)
 					}
 					return true
@@ -1059,14 +1346,103 @@ func (a *analysis) sql() {
 
 // constString is the text of a constant argument, also inside a call
 // like bind(`...`).
-func constString(p *srcPkg, e ast.Expr) (string, bool) {
+func constString(p *srcPkg, e ast.Expr) (string, *ast.BasicLit, bool) {
 	if tv, ok := p.info.Types[e]; ok && tv.Value != nil && tv.Value.Kind() == constant.String {
-		return constant.StringVal(tv.Value), true
+		lit, _ := e.(*ast.BasicLit)
+		return constant.StringVal(tv.Value), lit, true
 	}
 	if c, ok := e.(*ast.CallExpr); ok && len(c.Args) == 1 {
 		return constString(p, c.Args[0])
 	}
-	return "", false
+	return "", nil, false
+}
+
+// writesAudit finds any SQL text that inserts into an audit table.
+var writesAudit = regexp.MustCompile(`(?i)insert\s+into\s+"?(audit_log|server_events)\b`)
+
+// strayInserts reports SQL texts that insert into the audit tables
+// outside the root writers and not at a call the scan resolved: a query
+// kept in a variable, built in pieces, or run by a helper the scan doesn't
+// know.
+func (a *analysis) strayInserts() {
+	for _, p := range a.m.order {
+		for _, file := range p.files {
+			for _, d := range file.Decls {
+				helper := false
+				if fd, ok := d.(*ast.FuncDecl); ok {
+					helper = sqlHelpers[p.path+"."+fd.Name.Name]
+				}
+				ast.Inspect(d, func(n ast.Node) bool {
+					lit, ok := n.(*ast.BasicLit)
+					if !ok || lit.Kind != token.STRING || helper || a.sqlSeen[lit.Pos()] {
+						return true
+					}
+					if s, err := strconv.Unquote(lit.Value); err == nil && writesAudit.MatchString(s) {
+						a.facts.problems = append(a.facts.problems, a.rel(a.m.fset.Position(lit.Pos()))+
+							": SQL that writes an audit table where the scan can't see its action; run it with its action as an argument")
+					}
+					return true
+				})
+			}
+		}
+	}
+}
+
+// unusedNotes reports "audit actions:" comments above no write that needs
+// them.
+func (a *analysis) unusedNotes() {
+	for _, p := range a.m.order {
+		for file, lines := range p.notes {
+			for line := range lines {
+				if !a.notesUsed[file+":"+strconv.Itoa(line)] {
+					a.facts.problems = append(a.facts.problems, a.rel(token.Position{Filename: file, Line: line})+
+						": an \"audit actions:\" comment above no audit write whose action the scan can't work out")
+				}
+			}
+		}
+	}
+}
+
+// ignoredFiles reports a call to a known writer in a file the default
+// build leaves out, which the scan doesn't type-check. The check goes by
+// the writer's name only.
+func (a *analysis) ignoredFiles() {
+	names := map[string]bool{}
+	for k := range a.writers {
+		switch o := k.(type) {
+		case *types.Func:
+			names[o.Name()] = true
+		case *types.Var:
+			names[o.Name()] = true
+		}
+	}
+	for _, file := range a.m.ignored {
+		f, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.SkipObjectResolution)
+		if err != nil {
+			a.facts.problems = append(a.facts.problems, err.Error())
+			continue
+		}
+		ast.Inspect(f, func(n ast.Node) bool {
+			if c, ok := n.(*ast.CallExpr); ok && names[funcName(c.Fun)] {
+				rel, _ := filepath.Rel(a.m.root, file)
+				a.facts.problems = append(a.facts.problems, filepath.ToSlash(rel)+": calls "+funcName(c.Fun)+
+					", an audit writer's name, in a file the default build leaves out, which the scan doesn't read")
+			}
+			return true
+		})
+	}
+}
+
+func funcName(e ast.Expr) string {
+	switch f := e.(type) {
+	case *ast.Ident:
+		return f.Name
+	case *ast.SelectorExpr:
+		return f.Sel.Name
+	case *ast.ParenExpr:
+		return funcName(f.X)
+	}
+	return ""
 }
 
 func splitTrim(s string) []string {

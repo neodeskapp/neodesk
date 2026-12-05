@@ -34,7 +34,7 @@ func readLedger(t *testing.T) []LedgerEntry {
 // appends what is new only when nothing else is wrong.
 func TestRuleIDsAreGivenOnce(t *testing.T) {
 	ledger := readLedger(t)
-	problems, added := LedgerProblems(ledger)
+	problems, added := LedgerProblems(ledger, Given())
 	for _, p := range problems {
 		t.Error(p)
 	}
@@ -58,17 +58,20 @@ func TestRuleIDsAreGivenOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, e := range added {
-		fmt.Fprintln(f, e)
+		if _, err := fmt.Fprintln(f, e); err != nil {
+			f.Close()
+			t.Fatalf("writing %s: %v", ledgerPath, err)
+		}
 	}
 	if err := f.Close(); err != nil {
-		t.Fatal(err)
+		t.Fatalf("writing %s: %v", ledgerPath, err)
 	}
 	t.Logf("appended %d offsets to %s", len(added), ledgerPath)
 }
 
 func TestLedgerProblems(t *testing.T) {
 	good := Given()
-	if p, a := LedgerProblems(good); len(p) > 0 || len(a) > 0 {
+	if p, a := LedgerProblems(good, Given()); len(p) > 0 || len(a) > 0 {
 		t.Fatalf("the catalogue against its own entries: %v, %v", p, a)
 	}
 	// An action that comes back must take its old offset: here the ledger
@@ -79,7 +82,7 @@ func TestLedgerProblems(t *testing.T) {
 			moved[i].Offset = 899
 		}
 	}
-	if p, _ := LedgerProblems(moved); !strings.Contains(strings.Join(p, "\n"), "audit_action role_changed has offset") {
+	if p, _ := LedgerProblems(moved, Given()); !strings.Contains(strings.Join(p, "\n"), "audit_action role_changed has offset") {
 		t.Fatalf("returning action with a new offset: %v", p)
 	}
 	// An offset retired from one action can't go to another.
@@ -89,13 +92,18 @@ func TestLedgerProblems(t *testing.T) {
 			taken[i].Key = "role_renamed_long_ago"
 		}
 	}
-	if p, _ := LedgerProblems(taken); !strings.Contains(strings.Join(p, "\n"), "was given to audit_action role_renamed_long_ago") {
+	if p, _ := LedgerProblems(taken, Given()); !strings.Contains(strings.Join(p, "\n"), "was given to audit_action role_renamed_long_ago") {
 		t.Fatalf("offset of a retired action given again: %v", p)
 	}
 	// Without its line the row is new; with a line gone nothing else is wrong.
 	short := good[:len(good)-1]
-	if p, a := LedgerProblems(short); len(p) > 0 || len(a) != 1 {
+	if p, a := LedgerProblems(short, Given()); len(p) > 0 || len(a) != 1 {
 		t.Fatalf("one line missing: %v, %v", p, a)
+	}
+	// Two new rows of one action: nothing may be appended.
+	twice := append(Given(), LedgerEntry{702, "audit_action", "new_action"}, LedgerEntry{703, "audit_action", "new_action"})
+	if p, a := LedgerProblems(good, twice); !strings.Contains(strings.Join(p, "\n"), "audit_action new_action has two rows") {
+		t.Fatalf("two rows of one action: %v, %v", p, a)
 	}
 }
 
@@ -203,10 +211,28 @@ func TestRowsAreWellFormed(t *testing.T) {
 // outside this list is a typo or needs adding here on purpose.
 var knownTags = map[string][]string{
 	"pci_dss":     {"10.2.1", "10.2.2", "10.2.3", "10.2.4", "10.2.5", "10.2.6", "10.2.7", "10.7"},
-	"gdpr":        {"IV_32.2"},
+	"gdpr":        {"II_5.1.e", "IV_32.2"},
 	"hipaa":       {"164.308.a.5.ii.C", "164.310.d.1", "164.312.a.1", "164.312.b", "164.312.d"},
-	"nist_800_53": {"AC.2", "AC.3", "AC.6", "AC.7", "AC.17", "AU.2", "AU.6", "AU.9", "AU.11", "CM.3", "CM.8", "CP.9", "IA.5", "SI.4"},
-	"tsc":         {"A1.2", "CC6.1", "CC6.2", "CC6.3", "CC7.2", "CC8.1"},
+	"nist_800_53": {"AC.2", "AC.3", "AC.6", "AC.7", "AC.12", "AC.17", "AU.2", "AU.9", "AU.11", "CM.3", "CM.8", "CP.9", "IA.5", "MP.7", "SI.4"},
+	"tsc":         {"A1.2", "CC6.1", "CC6.2", "CC6.3", "CC6.7", "CC7.2", "CC8.1"},
+}
+
+// Tags that only fit one kind of event, and the rows that may carry them:
+// 10.2.6 marks the start and stop of an audit log, 10.2.1 needs access to
+// cardholder data, which no NeoDesk event shows.
+var narrowTags = map[string][]string{
+	"10.2.6": {"server_start", "server_stop"},
+	"10.2.1": {},
+}
+
+func TestNarrowTagsStayNarrow(t *testing.T) {
+	for _, r := range Rows() {
+		for tag, keys := range narrowTags {
+			if contains(r.Compliance.PCIDSS, tag) && !contains(keys, r.Key) {
+				t.Errorf("%s %s carries PCI DSS %s, which only %v may", r.Kind, r.Key, tag, keys)
+			}
+		}
+	}
 }
 
 func TestComplianceTagsAreKnown(t *testing.T) {
