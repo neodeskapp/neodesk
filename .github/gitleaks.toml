@@ -3,6 +3,11 @@
 
 title = "NeoDesk Gitleaks Config"
 
+# Keep gitleaks' built-in rules (GitHub, AWS, private keys and so on) and add
+# ours on top. Without this, a config with [[rules]] replaces them.
+[extend]
+useDefault = true
+
 [allowlist]
   description = "Allowlisted files and patterns"
 
@@ -48,3 +53,50 @@ id = "neodesk-api-token"
 description = "NeoDesk API token (ndt_): revoke it in the console under API tokens"
 regex = '''\bndt_[a-km-z2-9]{12}_[A-Za-z0-9]{40}\b'''
 tags = ["neodesk", "token"]
+
+# Allow lists for two built-in rules. gitleaks 8.24 merges a [[rules]] entry
+# that only repeats a built-in id into that rule, so these add to its allow
+# list and keep its regex. All other built-in rules (GitHub, AWS, Slack and so
+# on) still look at these files.
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Test code and test data: made-up passwords, session secrets, JWTs and keys that the tests feed in or record"
+paths = [
+  '''_test\.go$''',
+  '''(^|/)testdata/''',
+  '''^web-ui/tests/''',
+  '''^neodesk-server/console/routes/internal/routetest/''',
+  '''^neodesk-server/console/ws/wstest/''',
+  '''^scripts/test-[^/]+\.(sh|ps1)$''',
+]
+
+[[rules.allowlists]]
+description = "Character sets of generated passwords and token secrets, not secrets themselves"
+regexTarget = "line"
+regexes = [
+  '''^\s*(devicePasswordAlphabet|devicePasswordSaltSet|secretAlphabet)\s*=\s*"[A-Za-z0-9]+"\s*$''',
+]
+
+[[rules.allowlists]]
+description = "The sample Sec-WebSocket-Key from RFC 6455, and key file names like id_ed25519.pub"
+stopwords = ["dGhlIHNhbXBsZSBub25jZQ==", "id_ed25519"]
+
+[[rules.allowlists]]
+description = "Settings search terms, and the base64 of \"Base64 server key\" in the UI kit's QR sample"
+paths = [
+  '''^web-ui/src/lib/settings/search-index\.ts$''',
+  '''^web-ui/src/routes/\(console\)/kit/\+page\.svelte$''',
+]
+
+[[rules]]
+id = "private-key"
+
+[[rules.allowlists]]
+description = "Throwaway TLS keys the certificate and SMTP tests are built on"
+paths = [
+  '''^neodesk-server/cli/testdata/certs/''',
+  '''^neodesk-server/console/mail/smtpwire/testdata/certs/''',
+]
