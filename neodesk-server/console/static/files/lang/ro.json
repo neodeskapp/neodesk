@@ -10852,7 +10852,12 @@
       "signin_second_factor_failed": "Al doilea factor refuzat",
       "alert_summary": "Orele de liniște s-au încheiat: {subject}",
       "maintenance_started": "Mentenanță începută: {subject}",
-      "maintenance_ended": "Mentenanță încheiată: {subject}"
+      "maintenance_ended": "Mentenanță încheiată: {subject}",
+      "session_file_transfer": "Transfer de fișiere cu {device}",
+      "session_alarm": "Alarmă de securitate pe {device}: {subject}",
+      "session_refused": "Sesiunea la distanță către {device} a fost refuzată",
+      "fleet_task_started": "Sarcină pornită: {subject}",
+      "fleet_run_finished": "Sarcina {subject} s-a încheiat pe {device}"
     },
     "pick": {
       "deleted": "Canal șters",
@@ -11108,7 +11113,12 @@
     "test_title": "Test: {name}",
     "title": "Webhookuri",
     "url": "Adresă",
-    "url_hint": "Unde ajung evenimentele, de exemplu https://hooks.example.com/neodesk. Adresele din rețeaua dvs. funcționează; adresele loopback și de metadate cloud sunt refuzate."
+    "url_hint": "Unde ajung evenimentele, de exemplu https://hooks.example.com/neodesk. Adresele din rețeaua dvs. funcționează; adresele loopback și de metadate cloud sunt refuzate.",
+    "event_session_file_transfer": "Transfer de fișiere",
+    "event_session_alarm": "Alarmă de securitate de la un dispozitiv",
+    "event_session_refused": "Sesiune la distanță refuzată",
+    "event_fleet_task_started": "Sarcină pornită",
+    "event_fleet_run_finished": "Sarcină încheiată pe un dispozitiv"
   },
   "maintenance": {
     "tab": "Mentenanță",

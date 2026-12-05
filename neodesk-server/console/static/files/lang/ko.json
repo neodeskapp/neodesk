@@ -10794,7 +10794,12 @@
       "signin_second_factor_failed": "2단계 인증 거부됨",
       "alert_summary": "조용한 시간 종료: {subject}",
       "maintenance_started": "유지 관리 시작: {subject}",
-      "maintenance_ended": "유지 관리 종료: {subject}"
+      "maintenance_ended": "유지 관리 종료: {subject}",
+      "session_file_transfer": "{device} 파일 전송",
+      "session_alarm": "{device} 보안 경보: {subject}",
+      "session_refused": "{device} 원격 세션이 거부되었습니다",
+      "fleet_task_started": "작업 시작됨: {subject}",
+      "fleet_run_finished": "{device}에서 작업 {subject} 완료"
     },
     "pick": {
       "deleted": "삭제된 채널",
@@ -11047,7 +11052,12 @@
     "test_title": "{name} 테스트",
     "title": "웹훅",
     "url": "주소",
-    "url_hint": "https://hooks.example.com/neodesk 처럼 이벤트를 보낼 곳입니다. 내부 네트워크의 주소도 사용할 수 있지만, 루프백과 클라우드 메타데이터 주소는 거부됩니다."
+    "url_hint": "https://hooks.example.com/neodesk 처럼 이벤트를 보낼 곳입니다. 내부 네트워크의 주소도 사용할 수 있지만, 루프백과 클라우드 메타데이터 주소는 거부됩니다.",
+    "event_session_file_transfer": "파일 전송",
+    "event_session_alarm": "장치의 보안 경보",
+    "event_session_refused": "원격 세션 거부됨",
+    "event_fleet_task_started": "작업 시작됨",
+    "event_fleet_run_finished": "장치에서 작업 완료"
   },
   "maintenance": {
     "tab": "유지 관리",

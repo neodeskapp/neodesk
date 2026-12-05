@@ -10898,7 +10898,12 @@
       "signin_second_factor_failed": "Drugi składnik odrzucony",
       "alert_summary": "Koniec godzin ciszy: {subject}",
       "maintenance_started": "Rozpoczęto serwis: {subject}",
-      "maintenance_ended": "Zakończono serwis: {subject}"
+      "maintenance_ended": "Zakończono serwis: {subject}",
+      "session_file_transfer": "Przesyłanie plików z {device}",
+      "session_alarm": "Alarm bezpieczeństwa na {device}: {subject}",
+      "session_refused": "Odrzucono sesję zdalną z {device}",
+      "fleet_task_started": "Zadanie uruchomione: {subject}",
+      "fleet_run_finished": "Zadanie {subject} zakończone na {device}"
     },
     "pick": {
       "deleted": "Usunięty kanał",
@@ -11157,7 +11162,12 @@
     "test_title": "Test: {name}",
     "title": "Webhooki",
     "url": "Adres",
-    "url_hint": "Dokąd trafiają zdarzenia, np. https://hooks.example.com/neodesk. Adresy w Twojej sieci działają; adresy loopback i metadanych chmury są odrzucane."
+    "url_hint": "Dokąd trafiają zdarzenia, np. https://hooks.example.com/neodesk. Adresy w Twojej sieci działają; adresy loopback i metadanych chmury są odrzucane.",
+    "event_session_file_transfer": "Przesyłanie plików",
+    "event_session_alarm": "Alarm bezpieczeństwa z urządzenia",
+    "event_session_refused": "Sesja zdalna odrzucona",
+    "event_fleet_task_started": "Zadanie uruchomione",
+    "event_fleet_run_finished": "Zadanie zakończone na urządzeniu"
   },
   "maintenance": {
     "tab": "Konserwacja",

@@ -10846,7 +10846,12 @@
       "signin_second_factor_failed": "Druhý faktor odmítnut",
       "alert_summary": "Doba klidu skončila: {subject}",
       "maintenance_started": "Údržba začala: {subject}",
-      "maintenance_ended": "Údržba skončila: {subject}"
+      "maintenance_ended": "Údržba skončila: {subject}",
+      "session_file_transfer": "Přenos souborů s {device}",
+      "session_alarm": "Bezpečnostní poplach na {device}: {subject}",
+      "session_refused": "Vzdálená relace s {device} odmítnuta",
+      "fleet_task_started": "Úloha spuštěna: {subject}",
+      "fleet_run_finished": "Úloha {subject} na {device} skončila"
     },
     "pick": {
       "deleted": "Smazaný kanál",
@@ -11102,7 +11107,12 @@
     "test_title": "Test: {name}",
     "title": "Webhooky",
     "url": "Adresa",
-    "url_hint": "Kam události půjdou, například https://hooks.example.com/neodesk. Adresy ve vaší síti fungují; adresy loopback a cloudových metadat se odmítají."
+    "url_hint": "Kam události půjdou, například https://hooks.example.com/neodesk. Adresy ve vaší síti fungují; adresy loopback a cloudových metadat se odmítají.",
+    "event_session_file_transfer": "Přenos souborů",
+    "event_session_alarm": "Bezpečnostní poplach ze zařízení",
+    "event_session_refused": "Vzdálená relace odmítnuta",
+    "event_fleet_task_started": "Úloha spuštěna",
+    "event_fleet_run_finished": "Úloha na zařízení skončila"
   },
   "maintenance": {
     "tab": "Údržba",

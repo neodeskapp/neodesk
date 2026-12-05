@@ -10798,7 +10798,12 @@
       "signin_second_factor_failed": "Second facteur refusé",
       "alert_summary": "Heures de silence terminées : {subject}",
       "maintenance_started": "Maintenance commencée : {subject}",
-      "maintenance_ended": "Maintenance terminée : {subject}"
+      "maintenance_ended": "Maintenance terminée : {subject}",
+      "session_file_transfer": "Transfert de fichiers avec {device}",
+      "session_alarm": "Alarme de sécurité sur {device} : {subject}",
+      "session_refused": "Session à distance vers {device} refusée",
+      "fleet_task_started": "Tâche lancée : {subject}",
+      "fleet_run_finished": "Tâche {subject} terminée sur {device}"
     },
     "pick": {
       "deleted": "Canal supprimé",
@@ -11051,7 +11056,12 @@
     "test_title": "Test de {name}",
     "title": "Webhooks",
     "url": "Adresse",
-    "url_hint": "Où vont les événements, par exemple https://hooks.example.com/neodesk. Les adresses de votre réseau fonctionnent ; les adresses de bouclage et de métadonnées cloud sont refusées."
+    "url_hint": "Où vont les événements, par exemple https://hooks.example.com/neodesk. Les adresses de votre réseau fonctionnent ; les adresses de bouclage et de métadonnées cloud sont refusées.",
+    "event_session_file_transfer": "Transfert de fichiers",
+    "event_session_alarm": "Alarme de sécurité d'un appareil",
+    "event_session_refused": "Session à distance refusée",
+    "event_fleet_task_started": "Tâche lancée",
+    "event_fleet_run_finished": "Tâche terminée sur un appareil"
   },
   "maintenance": {
     "tab": "Maintenance",

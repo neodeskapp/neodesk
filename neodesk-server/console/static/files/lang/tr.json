@@ -10800,7 +10800,12 @@
       "signin_second_factor_failed": "İkinci faktör reddedildi",
       "alert_summary": "Sessiz saatler bitti: {subject}",
       "maintenance_started": "Bakım başladı: {subject}",
-      "maintenance_ended": "Bakım sona erdi: {subject}"
+      "maintenance_ended": "Bakım sona erdi: {subject}",
+      "session_file_transfer": "{device} ile dosya aktarımı",
+      "session_alarm": "{device} üzerinde güvenlik alarmı: {subject}",
+      "session_refused": "{device} ile uzak oturum reddedildi",
+      "fleet_task_started": "Görev başladı: {subject}",
+      "fleet_run_finished": "{subject} görevi {device} üzerinde bitti"
     },
     "pick": {
       "deleted": "Silinmiş kanal",
@@ -11053,7 +11058,12 @@
     "test_title": "{name} testi",
     "title": "Webhook'lar",
     "url": "Adres",
-    "url_hint": "Olayların gideceği yer, örneğin https://hooks.example.com/neodesk. Ağınızdaki adresler çalışır; loopback ve bulut meta veri adresleri reddedilir."
+    "url_hint": "Olayların gideceği yer, örneğin https://hooks.example.com/neodesk. Ağınızdaki adresler çalışır; loopback ve bulut meta veri adresleri reddedilir.",
+    "event_session_file_transfer": "Dosya aktarımı",
+    "event_session_alarm": "Bir cihazdan güvenlik alarmı",
+    "event_session_refused": "Uzak oturum reddedildi",
+    "event_fleet_task_started": "Görev başladı",
+    "event_fleet_run_finished": "Görev bir cihazda bitti"
   },
   "maintenance": {
     "tab": "Bakım",

@@ -10800,7 +10800,12 @@
       "signin_second_factor_failed": "Anden faktor afvist",
       "alert_summary": "Stille timer forbi: {subject}",
       "maintenance_started": "Vedligeholdelse startet: {subject}",
-      "maintenance_ended": "Vedligeholdelse afsluttet: {subject}"
+      "maintenance_ended": "Vedligeholdelse afsluttet: {subject}",
+      "session_file_transfer": "Filoverførsel med {device}",
+      "session_alarm": "Sikkerhedsalarm på {device}: {subject}",
+      "session_refused": "Fjernsession til {device} afvist",
+      "fleet_task_started": "Opgave startet: {subject}",
+      "fleet_run_finished": "Opgaven {subject} afsluttet på {device}"
     },
     "pick": {
       "deleted": "Slettet kanal",
@@ -11053,7 +11058,12 @@
     "test_title": "Test af {name}",
     "title": "Webhooks",
     "url": "Adresse",
-    "url_hint": "Hvor hændelserne sendes hen, f.eks. https://hooks.example.com/neodesk. Adresser på dit netværk virker; loopback- og cloudmetadata-adresser afvises."
+    "url_hint": "Hvor hændelserne sendes hen, f.eks. https://hooks.example.com/neodesk. Adresser på dit netværk virker; loopback- og cloudmetadata-adresser afvises.",
+    "event_session_file_transfer": "Filoverførsel",
+    "event_session_alarm": "Sikkerhedsalarm fra en enhed",
+    "event_session_refused": "Fjernsession afvist",
+    "event_fleet_task_started": "Opgave startet",
+    "event_fleet_run_finished": "Opgave afsluttet på en enhed"
   },
   "maintenance": {
     "tab": "Vedligeholdelse",

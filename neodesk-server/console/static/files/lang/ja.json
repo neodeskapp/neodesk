@@ -10794,7 +10794,12 @@
       "signin_second_factor_failed": "2段階目が拒否されました",
       "alert_summary": "静音時間終了: {subject}",
       "maintenance_started": "メンテナンス開始: {subject}",
-      "maintenance_ended": "メンテナンス終了: {subject}"
+      "maintenance_ended": "メンテナンス終了: {subject}",
+      "session_file_transfer": "{device} とのファイル転送",
+      "session_alarm": "{device} のセキュリティアラーム: {subject}",
+      "session_refused": "{device} へのリモートセッションを拒否しました",
+      "fleet_task_started": "タスクを開始しました: {subject}",
+      "fleet_run_finished": "{device} でタスク {subject} が終了しました"
     },
     "pick": {
       "deleted": "削除されたチャンネル",
@@ -11047,7 +11052,12 @@
     "test_title": "{name} のテスト",
     "title": "Webhook",
     "url": "アドレス",
-    "url_hint": "https://hooks.example.com/neodesk のような、イベントの送信先です。ネットワーク内のアドレスも使えますが、ループバックとクラウドメタデータのアドレスは拒否されます。"
+    "url_hint": "https://hooks.example.com/neodesk のような、イベントの送信先です。ネットワーク内のアドレスも使えますが、ループバックとクラウドメタデータのアドレスは拒否されます。",
+    "event_session_file_transfer": "ファイル転送",
+    "event_session_alarm": "デバイスからのセキュリティアラーム",
+    "event_session_refused": "リモートセッション拒否",
+    "event_fleet_task_started": "タスク開始",
+    "event_fleet_run_finished": "デバイスでタスク終了"
   },
   "maintenance": {
     "tab": "メンテナンス",

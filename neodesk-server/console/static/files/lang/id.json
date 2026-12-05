@@ -10800,7 +10800,12 @@
       "signin_second_factor_failed": "Faktor kedua ditolak",
       "alert_summary": "Jam tenang berakhir: {subject}",
       "maintenance_started": "Pemeliharaan dimulai: {subject}",
-      "maintenance_ended": "Pemeliharaan berakhir: {subject}"
+      "maintenance_ended": "Pemeliharaan berakhir: {subject}",
+      "session_file_transfer": "Transfer file dengan {device}",
+      "session_alarm": "Alarm keamanan di {device}: {subject}",
+      "session_refused": "Sesi jarak jauh ke {device} ditolak",
+      "fleet_task_started": "Tugas dimulai: {subject}",
+      "fleet_run_finished": "Tugas {subject} selesai di {device}"
     },
     "pick": {
       "deleted": "Saluran yang dihapus",
@@ -11053,7 +11058,12 @@
     "test_title": "Uji {name}",
     "title": "Webhook",
     "url": "Alamat",
-    "url_hint": "Tujuan peristiwa, misalnya https://hooks.example.com/neodesk. Alamat di jaringan Anda bisa dipakai; alamat loopback dan metadata cloud ditolak."
+    "url_hint": "Tujuan peristiwa, misalnya https://hooks.example.com/neodesk. Alamat di jaringan Anda bisa dipakai; alamat loopback dan metadata cloud ditolak.",
+    "event_session_file_transfer": "Transfer file",
+    "event_session_alarm": "Alarm keamanan dari perangkat",
+    "event_session_refused": "Sesi jarak jauh ditolak",
+    "event_fleet_task_started": "Tugas dimulai",
+    "event_fleet_run_finished": "Tugas selesai di perangkat"
   },
   "maintenance": {
     "tab": "Pemeliharaan",

@@ -10800,7 +10800,12 @@
       "signin_second_factor_failed": "दूसरा फ़ैक्टर अस्वीकृत",
       "alert_summary": "शांत समय खत्म: {subject}",
       "maintenance_started": "रखरखाव शुरू: {subject}",
-      "maintenance_ended": "रखरखाव समाप्त: {subject}"
+      "maintenance_ended": "रखरखाव समाप्त: {subject}",
+      "session_file_transfer": "{device} के साथ फ़ाइल स्थानांतरण",
+      "session_alarm": "{device} पर सुरक्षा अलार्म: {subject}",
+      "session_refused": "{device} के साथ रिमोट सत्र अस्वीकार किया गया",
+      "fleet_task_started": "कार्य शुरू हुआ: {subject}",
+      "fleet_run_finished": "{device} पर कार्य {subject} पूरा हुआ"
     },
     "pick": {
       "deleted": "हटाया गया चैनल",
@@ -11053,7 +11058,12 @@
     "test_title": "{name} का टेस्ट",
     "title": "Webhooks",
     "url": "पता",
-    "url_hint": "इवेंट कहाँ जाते हैं (जैसे https://hooks.example.com/neodesk)। आपके नेटवर्क के पते काम करते हैं; loopback और क्लाउड मेटाडेटा पते अस्वीकार किए जाते हैं।"
+    "url_hint": "इवेंट कहाँ जाते हैं (जैसे https://hooks.example.com/neodesk)। आपके नेटवर्क के पते काम करते हैं; loopback और क्लाउड मेटाडेटा पते अस्वीकार किए जाते हैं।",
+    "event_session_file_transfer": "फ़ाइल स्थानांतरण",
+    "event_session_alarm": "किसी डिवाइस से सुरक्षा अलार्म",
+    "event_session_refused": "रिमोट सत्र अस्वीकार किया गया",
+    "event_fleet_task_started": "कार्य शुरू हुआ",
+    "event_fleet_run_finished": "किसी डिवाइस पर कार्य पूरा हुआ"
   },
   "maintenance": {
     "tab": "रखरखाव",

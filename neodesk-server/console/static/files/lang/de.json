@@ -10794,7 +10794,12 @@
       "signin_second_factor_failed": "Zweiter Faktor abgewiesen",
       "alert_summary": "Ruhezeiten vorbei: {subject}",
       "maintenance_started": "Wartung begonnen: {subject}",
-      "maintenance_ended": "Wartung beendet: {subject}"
+      "maintenance_ended": "Wartung beendet: {subject}",
+      "session_file_transfer": "Dateiübertragung mit {device}",
+      "session_alarm": "Sicherheitsalarm auf {device}: {subject}",
+      "session_refused": "Fernsitzung zu {device} abgelehnt",
+      "fleet_task_started": "Aufgabe gestartet: {subject}",
+      "fleet_run_finished": "Aufgabe {subject} auf {device} beendet"
     },
     "pick": {
       "deleted": "Gelöschter Kanal",
@@ -11047,7 +11052,12 @@
     "test_title": "Test von {name}",
     "title": "Webhooks",
     "url": "Adresse",
-    "url_hint": "Wohin die Ereignisse gehen, zum Beispiel https://hooks.example.com/neodesk. Adressen in deinem Netzwerk funktionieren; Loopback- und Cloud-Metadaten-Adressen werden abgelehnt."
+    "url_hint": "Wohin die Ereignisse gehen, zum Beispiel https://hooks.example.com/neodesk. Adressen in deinem Netzwerk funktionieren; Loopback- und Cloud-Metadaten-Adressen werden abgelehnt.",
+    "event_session_file_transfer": "Dateiübertragung",
+    "event_session_alarm": "Sicherheitsalarm eines Geräts",
+    "event_session_refused": "Fernsitzung abgelehnt",
+    "event_fleet_task_started": "Aufgabe gestartet",
+    "event_fleet_run_finished": "Aufgabe auf einem Gerät beendet"
   },
   "maintenance": {
     "tab": "Wartung",

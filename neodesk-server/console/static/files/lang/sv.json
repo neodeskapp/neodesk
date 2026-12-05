@@ -10800,7 +10800,12 @@
       "signin_second_factor_failed": "Andra faktorn nekad",
       "alert_summary": "Tysta timmar över: {subject}",
       "maintenance_started": "Underhåll startat: {subject}",
-      "maintenance_ended": "Underhåll avslutat: {subject}"
+      "maintenance_ended": "Underhåll avslutat: {subject}",
+      "session_file_transfer": "Filöverföring med {device}",
+      "session_alarm": "Säkerhetslarm på {device}: {subject}",
+      "session_refused": "Fjärrsession till {device} nekad",
+      "fleet_task_started": "Uppgift startad: {subject}",
+      "fleet_run_finished": "Uppgiften {subject} klar på {device}"
     },
     "pick": {
       "deleted": "Borttagen kanal",
@@ -11053,7 +11058,12 @@
     "test_title": "Test av {name}",
     "title": "Webhooks",
     "url": "Adress",
-    "url_hint": "Dit händelserna skickas, till exempel https://hooks.example.com/neodesk. Adresser i ditt nätverk fungerar; loopback- och molnmetadataadresser nekas."
+    "url_hint": "Dit händelserna skickas, till exempel https://hooks.example.com/neodesk. Adresser i ditt nätverk fungerar; loopback- och molnmetadataadresser nekas.",
+    "event_session_file_transfer": "Filöverföring",
+    "event_session_alarm": "Säkerhetslarm från en enhet",
+    "event_session_refused": "Fjärrsession nekad",
+    "event_fleet_task_started": "Uppgift startad",
+    "event_fleet_run_finished": "Uppgift klar på en enhet"
   },
   "maintenance": {
     "tab": "Underhåll",

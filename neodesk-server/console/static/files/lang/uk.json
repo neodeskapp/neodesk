@@ -10930,7 +10930,12 @@
       "signin_second_factor_failed": "Другий фактор відхилено",
       "alert_summary": "Тихі години закінчилися: {subject}",
       "maintenance_started": "Обслуговування почалося: {subject}",
-      "maintenance_ended": "Обслуговування завершилося: {subject}"
+      "maintenance_ended": "Обслуговування завершилося: {subject}",
+      "session_file_transfer": "Передавання файлів із {device}",
+      "session_alarm": "Тривога безпеки на {device}: {subject}",
+      "session_refused": "Віддалений сеанс із {device} відхилено",
+      "fleet_task_started": "Завдання запущено: {subject}",
+      "fleet_run_finished": "Завдання {subject} завершено на {device}"
     },
     "pick": {
       "deleted": "Видалений канал",
@@ -11189,7 +11194,12 @@
     "test_title": "Тест: {name}",
     "title": "Вебхуки",
     "url": "Адреса",
-    "url_hint": "Куди надходять події, наприклад https://hooks.example.com/neodesk. Адреси у вашій мережі працюють; адреси loopback і хмарних метаданих відхиляються."
+    "url_hint": "Куди надходять події, наприклад https://hooks.example.com/neodesk. Адреси у вашій мережі працюють; адреси loopback і хмарних метаданих відхиляються.",
+    "event_session_file_transfer": "Передавання файлів",
+    "event_session_alarm": "Тривога безпеки від пристрою",
+    "event_session_refused": "Віддалений сеанс відхилено",
+    "event_fleet_task_started": "Завдання запущено",
+    "event_fleet_run_finished": "Завдання завершено на пристрої"
   },
   "maintenance": {
     "tab": "Обслуговування",

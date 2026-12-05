@@ -10798,7 +10798,12 @@
       "signin_second_factor_failed": "第二道驗證遭拒",
       "alert_summary": "靜音時段結束：{subject}",
       "maintenance_started": "維護已開始：{subject}",
-      "maintenance_ended": "維護已結束：{subject}"
+      "maintenance_ended": "維護已結束：{subject}",
+      "session_file_transfer": "與 {device} 的檔案傳輸",
+      "session_alarm": "{device} 的安全警報：{subject}",
+      "session_refused": "到 {device} 的遠端工作階段被拒絕",
+      "fleet_task_started": "任務已開始：{subject}",
+      "fleet_run_finished": "任務 {subject} 已在 {device} 上結束"
     },
     "pick": {
       "deleted": "已刪除的頻道",
@@ -11051,7 +11056,12 @@
     "test_title": "{name} 的測試",
     "title": "Webhook",
     "url": "位址",
-    "url_hint": "事件的傳送位址。可以使用您網路中的位址，但回送位址和雲端中繼資料位址會被拒絕。範例：https://hooks.example.com/neodesk"
+    "url_hint": "事件的傳送位址。可以使用您網路中的位址，但回送位址和雲端中繼資料位址會被拒絕。範例：https://hooks.example.com/neodesk",
+    "event_session_file_transfer": "檔案傳輸",
+    "event_session_alarm": "裝置的安全警報",
+    "event_session_refused": "遠端工作階段被拒絕",
+    "event_fleet_task_started": "任務已開始",
+    "event_fleet_run_finished": "任務已在裝置上結束"
   },
   "maintenance": {
     "tab": "維護",
