@@ -33,14 +33,24 @@ echo "Checking Docker Compose"
 METRICS_TOKEN=validation-token GRAFANA_ADMIN_PASSWORD=validation-password \
     "${compose[@]}" --env-file .env.example -f docker-compose.yml config --format json > "$tmp/compose.json"
 
-# Match the shipped Prometheus image and supply a dummy Compose secret.
+# promtool comes from the image the Compose file ships. A new tag there
+# fails here until this pin follows it.
+prometheus_image=prom/prometheus:v3.16.0
+prometheus_digest=sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+shipped="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["services"]["prometheus"]["image"])' "$tmp/compose.json")"
+if [[ "$shipped" != "$prometheus_image" ]]; then
+    echo "docker-compose.yml ships $shipped, check.sh checks with $prometheus_image: update the pin in check.sh" >&2
+    exit 1
+fi
+
+# The Compose secret, with a placeholder value
 printf '%s\n' validation-token > "$tmp/metrics_token"
 chmod 644 "$tmp/metrics_token"
-docker run --rm --name "wz-contrib-monitoring-${tmp##*.}" --network none \
+docker run --rm --name "neodesk-contrib-monitoring-${tmp##*.}" --network none \
     --mount "type=bind,source=$PWD/prometheus,target=/etc/prometheus,readonly" \
     --mount "type=bind,source=$tmp/metrics_token,target=/run/secrets/metrics_token,readonly" \
     --workdir /etc/prometheus --entrypoint /bin/sh \
-    prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06 -ec '
+    "$prometheus_image@$prometheus_digest" -ec '
         for file in ./*.yml ./*.yaml; do
             [ -f "$file" ] || continue
             case "$file" in

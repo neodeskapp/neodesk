@@ -91,7 +91,7 @@ jobs:
           # a change to the server runs them
           web=$(part '^(web-ui/|neodesk-server/)')
           cdap=$(part '^(sdks/|bridges/|neodesk-server/cdap/)')
-          contrib=$(part '^contrib/' files)
+          contrib=$(part '^contrib/')
           # The monitoring queries also depend on the names the server exports.
           monitoring_metrics=$(part '^neodesk-server/(metrics/|metrics_start\.go$|main\.go$|api/server\.go$|relaynode/agent/agent\.go$|console/(maintenance/|metrics(_test)?\.go$|server\.go$)|go\.(mod|sum)$)')
           # The console suite runs against the whole server, so any change
@@ -906,10 +906,11 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  contrib-monitoring:
+  # What contrib/ ships: every contrib/<name>/check.sh
+  contrib:
     needs: changes
     if: needs.changes.outputs.contrib == 'true' || needs.changes.outputs.monitoring_metrics == 'true'
-    name: contrib monitoring
+    name: contrib
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -924,7 +925,18 @@ jobs:
         with:
           python-version: '3.12.13'
 
-      - run: bash contrib/monitoring/check.sh
+      - name: Run each directory's check
+        run: |
+          set -euo pipefail
+          found=0
+          for check in contrib/*/check.sh; do
+            [ -f "$check" ] || continue
+            found=1
+            echo "::group::$check"
+            bash "$check"
+            echo "::endgroup::"
+          done
+          [ "$found" = 1 ] || { echo "no contrib/*/check.sh found"; exit 1; }
 
   # The CDAP SDKs (sdks/) and the reference bridges (bridges/) against the
   # gateway: neodesk-server/cdap/sdk_examples_test.go runs each SDK's
@@ -973,7 +985,7 @@ jobs:
   # Green when every part that ran passed; parts the change did not touch
   # are skipped and count as passed
   passed:
-    needs: [changes, checks, kubernetes, go-checks, go-test, go-test-cache, shared-state, web, build, contract, e2e, e2e-fresh, cdap, contrib-monitoring]
+    needs: [changes, checks, kubernetes, go-checks, go-test, go-test-cache, shared-state, web, build, contract, e2e, e2e-fresh, cdap, contrib]
     if: always()
     name: CI passed
     runs-on: ubuntu-latest
