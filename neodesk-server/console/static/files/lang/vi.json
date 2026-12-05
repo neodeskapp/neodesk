@@ -10549,7 +10549,7 @@
     "request_failed": "Máy chủ không phản hồi.",
     "sheet_add": "Thêm mục tiêu SIEM",
     "sheet_edit": "Sửa {name}",
-    "sheet_desc": "Sự kiện được gửi qua syslog (RFC 5424) đến đâu, và những sự kiện nào.",
+    "sheet_desc": "Gửi những sự kiện syslog nào và gửi tới đâu.",
     "name": "Tên",
     "name_hint": "Hiển thị trong danh sách, ví dụ Graylog hoặc Splunk.",
     "section_address": "Địa chỉ",
@@ -10599,7 +10599,7 @@
     "facility": "Facility",
     "facility_hint": "Mặc định: 13 (log audit).",
     "app_name": "Tên ứng dụng",
-    "app_name_hint": "Trường APP-NAME của mỗi tin nhắn.",
+    "app_name_hint": "Trường APP-NAME của tiêu đề RFC 5424.",
     "hostname": "Tên host",
     "hostname_hint": "Trường HOSTNAME của mỗi tin nhắn. Để trống: tên của máy chủ.",
     "ca_pem": "Chứng chỉ CA",
@@ -10629,7 +10629,13 @@
     "status_succeeded": "Đã gửi",
     "status_pending": "Đang chờ",
     "status_failed": "Thất bại",
-    "status_cancelled": "Đã hủy"
+    "status_cancelled": "Đã hủy",
+    "framing": "Phân khung thông điệp",
+    "framing_octet": "Đếm byte",
+    "framing_newline": "Xuống dòng",
+    "framing_hint": "Chọn đếm byte để đặt độ dài ở đầu thông điệp, hoặc xuống dòng cho bộ nhận đọc một thông điệp mỗi dòng, chẳng hạn như trình quản lý Wazuh 4.x.",
+    "header": "Tiêu đề syslog",
+    "header_hint": "Chọn RFC 5424 cho bộ nhận có hỗ trợ, hoặc RFC 3164 cho tiêu đề BSD syslog có tên chương trình neodesk."
   },
   "mailintake": {
     "title": "Phiếu qua email",

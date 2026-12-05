@@ -10543,7 +10543,7 @@
     "request_failed": "O servidor não respondeu.",
     "sheet_add": "Adicionar destino SIEM",
     "sheet_edit": "Editar {name}",
-    "sheet_desc": "Para onde vão os eventos por syslog (RFC 5424), e quais.",
+    "sheet_desc": "Para onde enviar os eventos syslog e quais enviar.",
     "name": "Nome",
     "name_hint": "Mostrado na lista, por exemplo Graylog ou Splunk.",
     "section_address": "Endereço",
@@ -10593,7 +10593,7 @@
     "facility": "Facility",
     "facility_hint": "Predefinição: 13 (log audit).",
     "app_name": "Nome da aplicação",
-    "app_name_hint": "O campo APP-NAME de cada mensagem.",
+    "app_name_hint": "O campo APP-NAME do cabeçalho RFC 5424.",
     "hostname": "Nome de anfitrião",
     "hostname_hint": "O campo HOSTNAME de cada mensagem. Vazio: o nome do servidor.",
     "ca_pem": "Certificados de CA",
@@ -10623,7 +10623,13 @@
     "status_succeeded": "Entregue",
     "status_pending": "À espera",
     "status_failed": "Falhado",
-    "status_cancelled": "Cancelado"
+    "status_cancelled": "Cancelado",
+    "framing": "Delimitação de mensagens",
+    "framing_octet": "Contagem de bytes",
+    "framing_newline": "Quebra de linha",
+    "framing_hint": "Escolha a contagem de bytes para indicar o comprimento no início ou a quebra de linha para recetores que leem uma mensagem por linha, como um gestor Wazuh 4.x.",
+    "header": "Cabeçalho syslog",
+    "header_hint": "Escolha RFC 5424 para recetores compatíveis ou RFC 3164 para um cabeçalho syslog BSD com o nome de programa neodesk."
   },
   "mailintake": {
     "title": "Tickets por e-mail",

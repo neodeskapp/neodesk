@@ -10543,7 +10543,7 @@
     "request_failed": "サーバーが応答しませんでした。",
     "sheet_add": "SIEM ターゲットを追加",
     "sheet_edit": "{name} を編集",
-    "sheet_desc": "syslog (RFC 5424) でイベントを送る先と、送るイベントを指定します。",
+    "sheet_desc": "syslog イベントの送信先と送信するイベントを指定します。",
     "name": "名前",
     "name_hint": "一覧に表示されます。例: Graylog、Splunk",
     "section_address": "アドレス",
@@ -10593,7 +10593,7 @@
     "facility": "ファシリティ",
     "facility_hint": "既定: 13 (log audit)。",
     "app_name": "アプリ名",
-    "app_name_hint": "各メッセージの APP-NAME フィールドです。",
+    "app_name_hint": "RFC 5424 ヘッダーの APP-NAME フィールドです。",
     "hostname": "ホスト名",
     "hostname_hint": "各メッセージの HOSTNAME フィールドです。空欄の場合はサーバーの名前を使います。",
     "ca_pem": "CA 証明書",
@@ -10623,7 +10623,13 @@
     "status_succeeded": "配信済み",
     "status_pending": "待機中",
     "status_failed": "失敗",
-    "status_cancelled": "キャンセル済み"
+    "status_cancelled": "キャンセル済み",
+    "framing": "メッセージの区切り",
+    "framing_octet": "オクテット数",
+    "framing_newline": "改行",
+    "framing_hint": "先頭にバイト長を付ける場合はオクテット数を、Wazuh 4.x マネージャーなど、1 行に 1 メッセージを読み取る受信側には改行を選択します。",
+    "header": "syslog ヘッダー",
+    "header_hint": "対応する受信側には RFC 5424 を、プログラム名が neodesk の BSD syslog ヘッダーには RFC 3164 を選択します。"
   },
   "mailintake": {
     "title": "メールでチケット",

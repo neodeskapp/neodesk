@@ -10543,7 +10543,7 @@
         "request_failed": "The server didn't answer.",
         "sheet_add": "Add SIEM target",
         "sheet_edit": "Edit {name}",
-        "sheet_desc": "Where the events go over syslog (RFC 5424), and which ones.",
+        "sheet_desc": "Where syslog events go and which ones to send.",
         "name": "Name",
         "name_hint": "Shown in the list, for example Graylog or Splunk.",
         "section_address": "Address",
@@ -10593,7 +10593,7 @@
         "facility": "Facility",
         "facility_hint": "Default: 13 (log audit).",
         "app_name": "App name",
-        "app_name_hint": "The APP-NAME field of each message.",
+        "app_name_hint": "The APP-NAME field of the RFC 5424 header.",
         "hostname": "Host name",
         "hostname_hint": "The HOSTNAME field of each message. Empty: the server's name.",
         "ca_pem": "CA certificates",
@@ -10623,7 +10623,13 @@
         "status_succeeded": "Delivered",
         "status_pending": "Waiting",
         "status_failed": "Failed",
-        "status_cancelled": "Cancelled"
+        "status_cancelled": "Cancelled",
+        "framing": "Framing",
+        "framing_octet": "Octet counting",
+        "framing_newline": "Newline",
+        "framing_hint": "Choose octet counting for a length prefix, or newline for receivers that read one message per line, such as a Wazuh 4.x manager.",
+        "header": "Syslog header",
+        "header_hint": "Choose RFC 5424 for receivers that support it, or RFC 3164 for a BSD syslog header with the program name neodesk."
     },
     "mailintake": {
         "title": "Tickets by email",

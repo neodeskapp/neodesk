@@ -10549,7 +10549,7 @@
     "request_failed": "Palvelin ei vastannut.",
     "sheet_add": "Lisää SIEM-kohde",
     "sheet_edit": "Muokkaa: {name}",
-    "sheet_desc": "Minne tapahtumat lähetetään syslogilla (RFC 5424) ja mitkä niistä.",
+    "sheet_desc": "Minne syslog-tapahtumat lähetetään ja mitkä tapahtumat lähetetään.",
     "name": "Nimi",
     "name_hint": "Näkyy luettelossa, esimerkiksi Graylog tai Splunk.",
     "section_address": "Osoite",
@@ -10599,7 +10599,7 @@
     "facility": "Luokka (facility)",
     "facility_hint": "Oletus: 13 (log audit).",
     "app_name": "Sovelluksen nimi",
-    "app_name_hint": "Jokaisen viestin APP-NAME-kenttä.",
+    "app_name_hint": "RFC 5424 -otsakkeen APP-NAME-kenttä.",
     "hostname": "Isäntänimi",
     "hostname_hint": "Jokaisen viestin HOSTNAME-kenttä. Jos tyhjä: palvelimen nimi.",
     "ca_pem": "CA-varmenteet",
@@ -10629,7 +10629,13 @@
     "status_succeeded": "Toimitettu",
     "status_pending": "Odottaa",
     "status_failed": "Epäonnistui",
-    "status_cancelled": "Peruttu"
+    "status_cancelled": "Peruttu",
+    "framing": "Kehystys",
+    "framing_octet": "Tavulaskenta",
+    "framing_newline": "Rivinvaihto",
+    "framing_hint": "Valitse tavulaskenta, kun viestin pituus ilmoitetaan alussa, tai rivinvaihto, kun vastaanotin lukee yhden viestin riviltä, kuten Wazuh 4.x -hallintapalvelin.",
+    "header": "Syslog-otsake",
+    "header_hint": "Valitse RFC 5424 sitä tukeville vastaanottimille tai RFC 3164 BSD-syslog-otsakkeelle, jonka ohjelmanimi on neodesk."
   },
   "mailintake": {
     "title": "Tiketit sähköpostilla",

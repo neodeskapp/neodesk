@@ -10547,7 +10547,7 @@
     "request_failed": "伺服器沒有回應。",
     "sheet_add": "新增 SIEM 目標",
     "sheet_edit": "編輯 {name}",
-    "sheet_desc": "透過 syslog（RFC 5424）將事件傳送到哪裡，以及傳送哪些事件。",
+    "sheet_desc": "要傳送哪些 syslog 事件，以及傳送到哪裡。",
     "name": "名稱",
     "name_hint": "顯示在清單中，例如 Graylog 或 Splunk。",
     "section_address": "位址",
@@ -10597,7 +10597,7 @@
     "facility": "設施",
     "facility_hint": "預設：13（log audit）。",
     "app_name": "應用程式名稱",
-    "app_name_hint": "每則訊息的 APP-NAME 欄位。",
+    "app_name_hint": "RFC 5424 標頭中的 APP-NAME 欄位。",
     "hostname": "主機名稱",
     "hostname_hint": "每則訊息的 HOSTNAME 欄位。留空則使用伺服器名稱。",
     "ca_pem": "CA 憑證",
@@ -10627,7 +10627,13 @@
     "status_succeeded": "已送達",
     "status_pending": "等待中",
     "status_failed": "失敗",
-    "status_cancelled": "已取消"
+    "status_cancelled": "已取消",
+    "framing": "訊息分隔",
+    "framing_octet": "位元組計數",
+    "framing_newline": "換行",
+    "framing_hint": "選擇位元組計數可在訊息前加上長度。若接收端每行讀取一則訊息，例如 Wazuh 4.x 管理器，請選擇換行。",
+    "header": "Syslog 標頭",
+    "header_hint": "若接收端支援 RFC 5424，請選用該格式。若需要程式名稱為 neodesk 的 BSD syslog 標頭，請選擇 RFC 3164。"
   },
   "mailintake": {
     "title": "郵件工單",

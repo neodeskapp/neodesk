@@ -10549,7 +10549,7 @@
     "request_failed": "Serveren svarede ikke.",
     "sheet_add": "Tilføj SIEM-mål",
     "sheet_edit": "Rediger {name}",
-    "sheet_desc": "Hvor hændelserne sendes hen via syslog (RFC 5424), og hvilke.",
+    "sheet_desc": "Hvor sysloghændelser sendes hen, og hvilke der skal sendes.",
     "name": "Navn",
     "name_hint": "Vises på listen, for eksempel Graylog eller Splunk.",
     "section_address": "Adresse",
@@ -10599,7 +10599,7 @@
     "facility": "Facility",
     "facility_hint": "Standard: 13 (log audit).",
     "app_name": "Appnavn",
-    "app_name_hint": "Feltet APP-NAME i hver besked.",
+    "app_name_hint": "Feltet APP-NAME i RFC 5424-headeren.",
     "hostname": "Værtsnavn",
     "hostname_hint": "Feltet HOSTNAME i hver besked. Tom: serverens navn.",
     "ca_pem": "CA-certifikater",
@@ -10629,7 +10629,13 @@
     "status_succeeded": "Leveret",
     "status_pending": "Venter",
     "status_failed": "Mislykkedes",
-    "status_cancelled": "Annulleret"
+    "status_cancelled": "Annulleret",
+    "framing": "Afgrænsning",
+    "framing_octet": "Bytetælling",
+    "framing_newline": "Linjeskift",
+    "framing_hint": "Vælg bytetælling for at angive længden først, eller linjeskift til modtagere, der læser én besked pr. linje, f.eks. en Wazuh 4.x-manager.",
+    "header": "Syslog-header",
+    "header_hint": "Vælg RFC 5424 til modtagere, der understøtter det, eller RFC 3164 til en BSD-syslog-header med programnavnet neodesk."
   },
   "mailintake": {
     "title": "Sager via e-mail",

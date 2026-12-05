@@ -10595,7 +10595,7 @@
     "request_failed": "Server neodpověděl.",
     "sheet_add": "Přidat cíl SIEM",
     "sheet_edit": "Upravit {name}",
-    "sheet_desc": "Kam se události posílají přes syslog (RFC 5424) a které.",
+    "sheet_desc": "Kam se události syslogu posílají a které se mají posílat.",
     "name": "Název",
     "name_hint": "Zobrazí se v seznamu, například Graylog nebo Splunk.",
     "section_address": "Adresa",
@@ -10645,7 +10645,7 @@
     "facility": "Kategorie (facility)",
     "facility_hint": "Výchozí: 13 (log audit).",
     "app_name": "Název aplikace",
-    "app_name_hint": "Pole APP-NAME každé zprávy.",
+    "app_name_hint": "Pole APP-NAME v hlavičce RFC 5424.",
     "hostname": "Název hostitele",
     "hostname_hint": "Pole HOSTNAME každé zprávy. Pokud je prázdné: název serveru.",
     "ca_pem": "Certifikáty CA",
@@ -10675,7 +10675,13 @@
     "status_succeeded": "Doručeno",
     "status_pending": "Čeká",
     "status_failed": "Selhalo",
-    "status_cancelled": "Zrušeno"
+    "status_cancelled": "Zrušeno",
+    "framing": "Rámování",
+    "framing_octet": "Počítání bajtů",
+    "framing_newline": "Nový řádek",
+    "framing_hint": "Zvol počítání bajtů pro délku na začátku zprávy nebo nový řádek pro přijímače, které čtou jednu zprávu na řádek, například správce Wazuh 4.x.",
+    "header": "Hlavička syslogu",
+    "header_hint": "Zvol RFC 5424 pro přijímače, které ho podporují, nebo RFC 3164 pro hlavičku BSD syslogu s názvem programu neodesk."
   },
   "mailintake": {
     "title": "Tikety e-mailem",

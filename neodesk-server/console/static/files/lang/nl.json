@@ -10543,7 +10543,7 @@
     "request_failed": "De server gaf geen antwoord.",
     "sheet_add": "SIEM-doel toevoegen",
     "sheet_edit": "{name} bewerken",
-    "sheet_desc": "Waar de gebeurtenissen via syslog (RFC 5424) naartoe gaan, en welke.",
+    "sheet_desc": "Waar syslog-gebeurtenissen naartoe gaan en welke worden verstuurd.",
     "name": "Naam",
     "name_hint": "Staat in de lijst, bijvoorbeeld Graylog of Splunk.",
     "section_address": "Adres",
@@ -10593,7 +10593,7 @@
     "facility": "Facility",
     "facility_hint": "Standaard: 13 (log audit).",
     "app_name": "App-naam",
-    "app_name_hint": "Het veld APP-NAME van elk bericht.",
+    "app_name_hint": "Het APP-NAME-veld in de RFC 5424-header.",
     "hostname": "Hostnaam",
     "hostname_hint": "Het veld HOSTNAME van elk bericht. Leeg: de naam van de server.",
     "ca_pem": "CA-certificaten",
@@ -10623,7 +10623,13 @@
     "status_succeeded": "Afgeleverd",
     "status_pending": "Wacht",
     "status_failed": "Mislukt",
-    "status_cancelled": "Geannuleerd"
+    "status_cancelled": "Geannuleerd",
+    "framing": "Berichtafbakening",
+    "framing_octet": "Bytetelling",
+    "framing_newline": "Regeleinde",
+    "framing_hint": "Kies bytetelling om de lengte vooraan te zetten, of regeleinde voor ontvangers die één bericht per regel lezen, zoals een Wazuh 4.x-manager.",
+    "header": "Syslog-header",
+    "header_hint": "Kies RFC 5424 voor ontvangers die dit ondersteunen, of RFC 3164 voor een BSD-syslog-header met de programmanaam neodesk."
   },
   "mailintake": {
     "title": "Tickets per e-mail",

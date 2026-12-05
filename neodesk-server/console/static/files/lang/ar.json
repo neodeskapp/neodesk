@@ -10724,7 +10724,7 @@
     "request_failed": "لم يستجب الخادم.",
     "sheet_add": "إضافة هدف SIEM",
     "sheet_edit": "تعديل {name}",
-    "sheet_desc": "إلى أين تُرسَل الأحداث عبر syslog (RFC 5424)، وأيّها يُرسَل.",
+    "sheet_desc": "وجهة أحداث syslog والأحداث التي تريد إرسالها.",
     "name": "الاسم",
     "name_hint": "يظهر في القائمة، مثل Graylog أو Splunk.",
     "section_address": "العنوان",
@@ -10774,7 +10774,7 @@
     "facility": "الفئة (Facility)",
     "facility_hint": "الافتراضي: 13 (log audit).",
     "app_name": "اسم التطبيق",
-    "app_name_hint": "حقل APP-NAME في كل رسالة.",
+    "app_name_hint": "حقل APP-NAME في ترويسة RFC 5424.",
     "hostname": "اسم المضيف",
     "hostname_hint": "حقل HOSTNAME في كل رسالة. فارغ: اسم الخادم.",
     "ca_pem": "شهادات CA",
@@ -10804,7 +10804,13 @@
     "status_succeeded": "تم التسليم",
     "status_pending": "قيد الانتظار",
     "status_failed": "فشل",
-    "status_cancelled": "أُلغي"
+    "status_cancelled": "أُلغي",
+    "framing": "تأطير الرسائل",
+    "framing_octet": "عدّ البايتات",
+    "framing_newline": "سطر جديد",
+    "framing_hint": "اختر عدّ البايتات لإرسال الطول في بداية الرسالة، أو سطرًا جديدًا للمستقبِلات التي تقرأ رسالة واحدة في كل سطر، مثل مدير Wazuh 4.x.",
+    "header": "ترويسة syslog",
+    "header_hint": "اختر RFC 5424 للمستقبِلات التي تدعمه، أو RFC 3164 لترويسة BSD syslog باسم البرنامج neodesk."
   },
   "mailintake": {
     "title": "التذاكر عبر البريد",
