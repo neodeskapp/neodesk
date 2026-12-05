@@ -1,6 +1,7 @@
 <!--
   Add or edit a SIEM target (server.config): name; the address as
-  transport (TLS first, the default), host and port; the format; the
+  transport (TLS first, the default), host and port; the format, framing
+  and header; the
   events in groups (Audit log, Sign-ins, Other events; a new target gets
   the audit log and every sign-in); under More the facility, app name,
   host name and, for TLS only, the CA certificates and the certificate's
@@ -35,6 +36,8 @@
 		portForScheme,
 		splitPasted,
 		type Format,
+		type Framing,
+		type Header,
 		type Scheme
 	} from '#lib/people/forwarding.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -132,6 +135,14 @@
 		{ value: 'json', label: t('auditforward.format_json_long') },
 		{ value: 'cef', label: t('auditforward.format_cef_long') }
 	]);
+	const framingOptions = $derived<{ value: Framing; label: string }[]>([
+		{ value: 'octet', label: t('auditforward.framing_octet') },
+		{ value: 'newline', label: t('auditforward.framing_newline') }
+	]);
+	const headerOptions: { value: Header; label: string }[] = [
+		{ value: 'rfc5424', label: 'RFC 5424' },
+		{ value: 'rfc3164', label: 'RFC 3164' }
+	];
 	const facilityOptions = FACILITY_NAMES.map((_, n) => ({ value: n, label: facilityLabel(n) }));
 
 	const groups = $derived([
@@ -216,6 +227,18 @@
 			<Field label={t('auditforward.format')} hint={t('auditforward.format_hint')}>
 				{#snippet children(f)}
 					<Select {...f} width="medium" options={formatOptions} bind:value={form.values.format} />
+				{/snippet}
+			</Field>
+			{#if form.values.scheme !== 'udp'}
+				<Field label={t('auditforward.framing')} hint={t('auditforward.framing_hint')}>
+					{#snippet children(f)}
+						<Select {...f} width="medium" options={framingOptions} bind:value={form.values.framing} />
+					{/snippet}
+				</Field>
+			{/if}
+			<Field label={t('auditforward.header')} hint={t('auditforward.header_hint')}>
+				{#snippet children(f)}
+					<Select {...f} width="medium" options={headerOptions} bind:value={form.values.header} />
 				{/snippet}
 			</Field>
 		</FormSection>

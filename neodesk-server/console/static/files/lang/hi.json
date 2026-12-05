@@ -10549,7 +10549,7 @@
     "request_failed": "सर्वर ने जवाब नहीं दिया।",
     "sheet_add": "SIEM लक्ष्य जोड़ें",
     "sheet_edit": "{name} संपादित करें",
-    "sheet_desc": "इवेंट syslog (RFC 5424) के ज़रिए कहाँ जाते हैं, और कौन-से।",
+    "sheet_desc": "कौन-से syslog इवेंट भेजने हैं और कहाँ भेजने हैं।",
     "name": "नाम",
     "name_hint": "सूची में दिखता है, जैसे Graylog या Splunk।",
     "section_address": "पता",
@@ -10599,7 +10599,7 @@
     "facility": "फ़ैसिलिटी",
     "facility_hint": "डिफ़ॉल्ट: 13 (log audit)।",
     "app_name": "ऐप का नाम",
-    "app_name_hint": "हर संदेश का APP-NAME फ़ील्ड।",
+    "app_name_hint": "RFC 5424 हेडर का APP-NAME फ़ील्ड।",
     "hostname": "होस्ट नाम",
     "hostname_hint": "हर संदेश का HOSTNAME फ़ील्ड। खाली: सर्वर का नाम।",
     "ca_pem": "CA प्रमाणपत्र",
@@ -10629,7 +10629,13 @@
     "status_succeeded": "डिलीवर हुआ",
     "status_pending": "प्रतीक्षा में",
     "status_failed": "विफल",
-    "status_cancelled": "रद्द"
+    "status_cancelled": "रद्द",
+    "framing": "संदेश की सीमा",
+    "framing_octet": "बाइट गिनती",
+    "framing_newline": "नई पंक्ति",
+    "framing_hint": "संदेश की शुरुआत में उसकी लंबाई देने के लिए बाइट गिनती चुनें या हर पंक्ति में एक संदेश पढ़ने वाले रिसीवर के लिए नई पंक्ति चुनें, जैसे Wazuh 4.x मैनेजर।",
+    "header": "Syslog हेडर",
+    "header_hint": "समर्थित रिसीवर के लिए RFC 5424 चुनें या neodesk प्रोग्राम नाम वाले BSD syslog हेडर के लिए RFC 3164 चुनें। RFC 3164 का समय UTC में होता है।"
   },
   "mailintake": {
     "title": "ईमेल से टिकट",

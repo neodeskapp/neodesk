@@ -10549,7 +10549,7 @@
     "request_failed": "Server tidak merespons.",
     "sheet_add": "Tambah target SIEM",
     "sheet_edit": "Ubah {name}",
-    "sheet_desc": "Ke mana peristiwa dikirim melalui syslog (RFC 5424), dan peristiwa yang mana.",
+    "sheet_desc": "Ke mana peristiwa syslog dikirim dan peristiwa mana yang dikirim.",
     "name": "Nama",
     "name_hint": "Tampil di daftar, misalnya Graylog atau Splunk.",
     "section_address": "Alamat",
@@ -10599,7 +10599,7 @@
     "facility": "Facility",
     "facility_hint": "Bawaan: 13 (log audit).",
     "app_name": "Nama aplikasi",
-    "app_name_hint": "Kolom APP-NAME setiap pesan.",
+    "app_name_hint": "Kolom APP-NAME pada header RFC 5424.",
     "hostname": "Nama host",
     "hostname_hint": "Kolom HOSTNAME setiap pesan. Kosong: nama server.",
     "ca_pem": "Sertifikat CA",
@@ -10629,7 +10629,13 @@
     "status_succeeded": "Terkirim",
     "status_pending": "Menunggu",
     "status_failed": "Gagal",
-    "status_cancelled": "Dibatalkan"
+    "status_cancelled": "Dibatalkan",
+    "framing": "Pembatas pesan",
+    "framing_octet": "Hitungan bita",
+    "framing_newline": "Baris baru",
+    "framing_hint": "Pilih hitungan bita untuk mengawali pesan dengan panjangnya, atau baris baru untuk penerima yang membaca satu pesan per baris, seperti manajer Wazuh 4.x.",
+    "header": "Header syslog",
+    "header_hint": "Pilih RFC 5424 untuk penerima yang mendukungnya, atau RFC 3164 untuk header syslog BSD dengan nama program neodesk. Stempel waktu RFC 3164 menggunakan UTC."
   },
   "mailintake": {
     "title": "Tiket lewat email",

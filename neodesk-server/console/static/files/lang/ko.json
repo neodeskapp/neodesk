@@ -10543,7 +10543,7 @@
     "request_failed": "서버가 응답하지 않았습니다.",
     "sheet_add": "SIEM 대상 추가",
     "sheet_edit": "{name} 편집",
-    "sheet_desc": "syslog(RFC 5424)로 이벤트를 보낼 곳과 보낼 이벤트를 정합니다.",
+    "sheet_desc": "어떤 syslog 이벤트를 어디로 보낼지 정합니다.",
     "name": "이름",
     "name_hint": "목록에 표시됩니다. 예: Graylog 또는 Splunk",
     "section_address": "주소",
@@ -10593,7 +10593,7 @@
     "facility": "퍼실리티",
     "facility_hint": "기본값: 13(log audit).",
     "app_name": "앱 이름",
-    "app_name_hint": "각 메시지의 APP-NAME 필드입니다.",
+    "app_name_hint": "RFC 5424 헤더의 APP-NAME 필드입니다.",
     "hostname": "호스트 이름",
     "hostname_hint": "각 메시지의 HOSTNAME 필드입니다. 비워 두면 서버 이름을 사용합니다.",
     "ca_pem": "CA 인증서",
@@ -10623,7 +10623,13 @@
     "status_succeeded": "전송됨",
     "status_pending": "대기 중",
     "status_failed": "실패",
-    "status_cancelled": "취소됨"
+    "status_cancelled": "취소됨",
+    "framing": "메시지 구분",
+    "framing_octet": "바이트 수",
+    "framing_newline": "줄바꿈",
+    "framing_hint": "메시지 앞에 길이를 붙이려면 바이트 수를, Wazuh 4.x 매니저처럼 한 줄에 메시지 하나를 읽는 수신기에는 줄바꿈을 선택하세요.",
+    "header": "syslog 헤더",
+    "header_hint": "지원하는 수신기에는 RFC 5424를, 프로그램 이름이 neodesk인 BSD syslog 헤더에는 RFC 3164를 선택하세요. RFC 3164 타임스탬프는 UTC로 표시됩니다."
   },
   "mailintake": {
     "title": "메일로 티켓 받기",

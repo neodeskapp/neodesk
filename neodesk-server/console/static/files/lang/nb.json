@@ -10549,7 +10549,7 @@
     "request_failed": "Serveren svarte ikke.",
     "sheet_add": "Legg til SIEM-mål",
     "sheet_edit": "Rediger {name}",
-    "sheet_desc": "Hvor hendelsene sendes over syslog (RFC 5424), og hvilke.",
+    "sheet_desc": "Hvor syslog-hendelser sendes, og hvilke som skal sendes.",
     "name": "Navn",
     "name_hint": "Vises i listen, for eksempel Graylog eller Splunk.",
     "section_address": "Adresse",
@@ -10599,7 +10599,7 @@
     "facility": "Facility",
     "facility_hint": "Standard: 13 (log audit).",
     "app_name": "Appnavn",
-    "app_name_hint": "Feltet APP-NAME i hver melding.",
+    "app_name_hint": "APP-NAME-feltet i RFC 5424-hodet.",
     "hostname": "Vertsnavn",
     "hostname_hint": "Feltet HOSTNAME i hver melding. Tom: navnet på serveren.",
     "ca_pem": "CA-sertifikater",
@@ -10629,7 +10629,13 @@
     "status_succeeded": "Levert",
     "status_pending": "Venter",
     "status_failed": "Mislyktes",
-    "status_cancelled": "Avbrutt"
+    "status_cancelled": "Avbrutt",
+    "framing": "Meldingsavgrensning",
+    "framing_octet": "Bytetelling",
+    "framing_newline": "Linjeskift",
+    "framing_hint": "Velg bytetelling for å angi lengden først, eller linjeskift for mottakere som leser én melding per linje, for eksempel en Wazuh 4.x-manager.",
+    "header": "Syslog-hode",
+    "header_hint": "Velg RFC 5424 for mottakere som støtter det, eller RFC 3164 for et BSD-syslog-hode med programnavnet neodesk. Tidsstempelet i RFC 3164 er i UTC."
   },
   "mailintake": {
     "title": "Saker via e-post",

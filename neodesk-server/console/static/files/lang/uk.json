@@ -10679,7 +10679,7 @@
     "request_failed": "Сервер не відповів.",
     "sheet_add": "Додати ціль SIEM",
     "sheet_edit": "Редагування: {name}",
-    "sheet_desc": "Куди надсилати події через syslog (RFC 5424) і які саме.",
+    "sheet_desc": "Куди надсилати події syslog і які саме події надсилати.",
     "name": "Назва",
     "name_hint": "Показується у списку, наприклад Graylog або Splunk.",
     "section_address": "Адреса",
@@ -10729,7 +10729,7 @@
     "facility": "Категорія (facility)",
     "facility_hint": "Типово: 13 (log audit).",
     "app_name": "Назва застосунку",
-    "app_name_hint": "Поле APP-NAME кожного повідомлення.",
+    "app_name_hint": "Поле APP-NAME заголовка RFC 5424.",
     "hostname": "Ім’я хоста",
     "hostname_hint": "Поле HOSTNAME кожного повідомлення. Якщо порожньо: ім’я сервера.",
     "ca_pem": "Сертифікати CA",
@@ -10759,7 +10759,13 @@
     "status_succeeded": "Доставлено",
     "status_pending": "Очікує",
     "status_failed": "Не вдалося",
-    "status_cancelled": "Скасовано"
+    "status_cancelled": "Скасовано",
+    "framing": "Розмежування повідомлень",
+    "framing_octet": "Підрахунок байтів",
+    "framing_newline": "Новий рядок",
+    "framing_hint": "Виберіть підрахунок байтів, щоб додавати довжину перед повідомленням, або новий рядок для приймачів, які читають одне повідомлення з рядка, наприклад менеджера Wazuh 4.x.",
+    "header": "Заголовок syslog",
+    "header_hint": "Виберіть RFC 5424 для сумісних приймачів або RFC 3164 для заголовка BSD syslog з назвою програми neodesk. Часова позначка RFC 3164 подається в UTC."
   },
   "mailintake": {
     "title": "Тікети з пошти",

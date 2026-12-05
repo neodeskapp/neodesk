@@ -10543,7 +10543,7 @@
     "request_failed": "El servidor no respondió.",
     "sheet_add": "Agregar destino SIEM",
     "sheet_edit": "Editar {name}",
-    "sheet_desc": "Adónde van los eventos por syslog (RFC 5424) y cuáles.",
+    "sheet_desc": "Adónde se envían los eventos de syslog y cuáles se envían.",
     "name": "Nombre",
     "name_hint": "Se muestra en la lista, por ejemplo Graylog o Splunk.",
     "section_address": "Dirección",
@@ -10593,7 +10593,7 @@
     "facility": "Facility",
     "facility_hint": "Predeterminado: 13 (log audit).",
     "app_name": "Nombre de la aplicación",
-    "app_name_hint": "El campo APP-NAME de cada mensaje.",
+    "app_name_hint": "El campo APP-NAME del encabezado RFC 5424.",
     "hostname": "Nombre de host",
     "hostname_hint": "El campo HOSTNAME de cada mensaje. Vacío: el nombre del servidor.",
     "ca_pem": "Certificados de CA",
@@ -10623,7 +10623,13 @@
     "status_succeeded": "Entregado",
     "status_pending": "En espera",
     "status_failed": "Fallido",
-    "status_cancelled": "Cancelado"
+    "status_cancelled": "Cancelado",
+    "framing": "Delimitación de mensajes",
+    "framing_octet": "Recuento de bytes",
+    "framing_newline": "Salto de línea",
+    "framing_hint": "Elige el recuento de bytes para indicar primero la longitud, o el salto de línea para receptores que leen un mensaje por línea, como un gestor Wazuh 4.x.",
+    "header": "Encabezado syslog",
+    "header_hint": "Elige RFC 5424 para los receptores compatibles, o RFC 3164 para un encabezado syslog de BSD con el nombre de programa neodesk. La marca de tiempo de RFC 3164 está en UTC."
   },
   "mailintake": {
     "title": "Tickets por correo",

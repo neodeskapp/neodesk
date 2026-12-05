@@ -10549,7 +10549,7 @@
     "request_failed": "Sunucu yanıt vermedi.",
     "sheet_add": "SIEM hedefi ekle",
     "sheet_edit": "Düzenle: {name}",
-    "sheet_desc": "Olayların syslog (RFC 5424) üzerinden nereye ve hangilerinin gideceği.",
+    "sheet_desc": "Hangi syslog olaylarının nereye gönderileceği.",
     "name": "Ad",
     "name_hint": "Listede görünür, örneğin Graylog veya Splunk.",
     "section_address": "Adres",
@@ -10599,7 +10599,7 @@
     "facility": "Facility",
     "facility_hint": "Varsayılan: 13 (log audit).",
     "app_name": "Uygulama adı",
-    "app_name_hint": "Her mesajın APP-NAME alanı.",
+    "app_name_hint": "RFC 5424 başlığının APP-NAME alanı.",
     "hostname": "Ana bilgisayar adı",
     "hostname_hint": "Her mesajın HOSTNAME alanı. Boş: sunucunun adı.",
     "ca_pem": "CA sertifikaları",
@@ -10629,7 +10629,13 @@
     "status_succeeded": "Teslim edildi",
     "status_pending": "Bekliyor",
     "status_failed": "Başarısız",
-    "status_cancelled": "İptal edildi"
+    "status_cancelled": "İptal edildi",
+    "framing": "İleti çerçeveleme",
+    "framing_octet": "Bayt sayımı",
+    "framing_newline": "Yeni satır",
+    "framing_hint": "Uzunluğu başa eklemek için bayt sayımını, Wazuh 4.x yöneticisi gibi satır başına bir ileti okuyan alıcılar için yeni satırı seçin.",
+    "header": "Syslog başlığı",
+    "header_hint": "Destekleyen alıcılar için RFC 5424’ü, program adı neodesk olan BSD syslog başlığı için RFC 3164’ü seçin. RFC 3164 zaman damgası UTC olarak yazılır."
   },
   "mailintake": {
     "title": "E-postayla talepler",

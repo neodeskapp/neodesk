@@ -10601,7 +10601,7 @@
     "request_failed": "Serverul nu a răspuns.",
     "sheet_add": "Adăugați o țintă SIEM",
     "sheet_edit": "Editați {name}",
-    "sheet_desc": "Unde ajung evenimentele prin syslog (RFC 5424) și care anume.",
+    "sheet_desc": "Unde sunt trimise evenimentele syslog și care dintre ele sunt trimise.",
     "name": "Nume",
     "name_hint": "Afișat în listă, de exemplu Graylog sau Splunk.",
     "section_address": "Adresă",
@@ -10651,7 +10651,7 @@
     "facility": "Facility",
     "facility_hint": "Implicit: 13 (log audit).",
     "app_name": "Nume aplicație",
-    "app_name_hint": "Câmpul APP-NAME al fiecărui mesaj.",
+    "app_name_hint": "Câmpul APP-NAME din antetul RFC 5424.",
     "hostname": "Nume de gazdă",
     "hostname_hint": "Câmpul HOSTNAME al fiecărui mesaj. Gol: numele serverului.",
     "ca_pem": "Certificate CA",
@@ -10681,7 +10681,13 @@
     "status_succeeded": "Livrat",
     "status_pending": "În așteptare",
     "status_failed": "Eșuat",
-    "status_cancelled": "Anulat"
+    "status_cancelled": "Anulat",
+    "framing": "Delimitarea mesajelor",
+    "framing_octet": "Numărarea octeților",
+    "framing_newline": "Linie nouă",
+    "framing_hint": "Alege numărarea octeților pentru a pune lungimea la început sau linia nouă pentru receptoare care citesc un mesaj pe linie, cum ar fi un manager Wazuh 4.x.",
+    "header": "Antet syslog",
+    "header_hint": "Alege RFC 5424 pentru receptoarele compatibile sau RFC 3164 pentru un antet syslog BSD cu numele de program neodesk. Marcajul temporal RFC 3164 este în UTC."
   },
   "mailintake": {
     "title": "Tichete prin e-mail",

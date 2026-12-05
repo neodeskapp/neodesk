@@ -10549,7 +10549,7 @@
     "request_failed": "เซิร์ฟเวอร์ไม่ตอบกลับ",
     "sheet_add": "เพิ่มเป้าหมาย SIEM",
     "sheet_edit": "แก้ไข {name}",
-    "sheet_desc": "ปลายทางที่จะส่งเหตุการณ์ผ่าน syslog (RFC 5424) และเหตุการณ์ที่จะส่ง",
+    "sheet_desc": "เหตุการณ์ syslog ใดที่จะส่งและส่งไปที่ใด",
     "name": "ชื่อ",
     "name_hint": "แสดงในรายการ เช่น Graylog หรือ Splunk",
     "section_address": "ที่อยู่",
@@ -10599,7 +10599,7 @@
     "facility": "Facility",
     "facility_hint": "ค่าเริ่มต้น: 13 (log audit)",
     "app_name": "ชื่อแอป",
-    "app_name_hint": "ฟิลด์ APP-NAME ของแต่ละข้อความ",
+    "app_name_hint": "ฟิลด์ APP-NAME ในส่วนหัว RFC 5424",
     "hostname": "ชื่อโฮสต์",
     "hostname_hint": "ฟิลด์ HOSTNAME ของแต่ละข้อความ เว้นว่างไว้เพื่อใช้ชื่อของเซิร์ฟเวอร์",
     "ca_pem": "ใบรับรอง CA",
@@ -10629,7 +10629,13 @@
     "status_succeeded": "นำส่งแล้ว",
     "status_pending": "รอดำเนินการ",
     "status_failed": "ล้มเหลว",
-    "status_cancelled": "ยกเลิกแล้ว"
+    "status_cancelled": "ยกเลิกแล้ว",
+    "framing": "การแบ่งข้อความ",
+    "framing_octet": "นับจำนวนไบต์",
+    "framing_newline": "ขึ้นบรรทัดใหม่",
+    "framing_hint": "เลือกการนับจำนวนไบต์เพื่อใส่ความยาวไว้หน้าข้อความ หรือเลือกขึ้นบรรทัดใหม่สำหรับตัวรับที่อ่านหนึ่งข้อความต่อบรรทัด เช่น ตัวจัดการ Wazuh 4.x",
+    "header": "ส่วนหัว syslog",
+    "header_hint": "เลือก RFC 5424 สำหรับตัวรับที่รองรับ หรือ RFC 3164 สำหรับส่วนหัว BSD syslog ที่ใช้ชื่อโปรแกรม neodesk เวลาประทับของ RFC 3164 ใช้เวลา UTC"
   },
   "mailintake": {
     "title": "ตั๋วทางอีเมล",

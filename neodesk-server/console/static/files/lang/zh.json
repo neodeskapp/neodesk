@@ -10543,7 +10543,7 @@
     "request_failed": "服务器没有响应。",
     "sheet_add": "添加 SIEM 目标",
     "sheet_edit": "编辑 {name}",
-    "sheet_desc": "通过 syslog（RFC 5424）将事件发送到哪里，以及发送哪些事件。",
+    "sheet_desc": "选择发送哪些 syslog 事件及其目的地。",
     "name": "名称",
     "name_hint": "显示在列表中，例如 Graylog 或 Splunk。",
     "section_address": "地址",
@@ -10593,7 +10593,7 @@
     "facility": "设施",
     "facility_hint": "默认：13（log audit）。",
     "app_name": "应用名称",
-    "app_name_hint": "每条消息的 APP-NAME 字段。",
+    "app_name_hint": "RFC 5424 标头中的 APP-NAME 字段。",
     "hostname": "主机名",
     "hostname_hint": "每条消息的 HOSTNAME 字段。留空则使用服务器名称。",
     "ca_pem": "CA 证书",
@@ -10623,7 +10623,13 @@
     "status_succeeded": "已投递",
     "status_pending": "等待中",
     "status_failed": "失败",
-    "status_cancelled": "已取消"
+    "status_cancelled": "已取消",
+    "framing": "消息分隔",
+    "framing_octet": "字节计数",
+    "framing_newline": "换行",
+    "framing_hint": "选择字节计数可在消息前加上长度。如果接收端逐行读取消息，例如 Wazuh 4.x 管理器，请选择换行。",
+    "header": "Syslog 标头",
+    "header_hint": "如果接收端支持 RFC 5424，请选择该格式。如果需要程序名为 neodesk 的 BSD syslog 标头，请选择 RFC 3164。RFC 3164 的时间戳使用 UTC。"
   },
   "mailintake": {
     "title": "邮件工单",

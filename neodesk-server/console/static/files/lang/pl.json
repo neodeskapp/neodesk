@@ -10647,7 +10647,7 @@
     "request_failed": "Serwer nie odpowiedział.",
     "sheet_add": "Dodaj cel SIEM",
     "sheet_edit": "Edytuj: {name}",
-    "sheet_desc": "Dokąd zdarzenia trafiają przez syslog (RFC 5424) i które z nich.",
+    "sheet_desc": "Dokąd wysyłać zdarzenia syslog i które zdarzenia wysyłać.",
     "name": "Nazwa",
     "name_hint": "Widoczna na liście, na przykład Graylog lub Splunk.",
     "section_address": "Adres",
@@ -10697,7 +10697,7 @@
     "facility": "Kategoria (facility)",
     "facility_hint": "Domyślnie: 13 (log audit).",
     "app_name": "Nazwa aplikacji",
-    "app_name_hint": "Pole APP-NAME każdej wiadomości.",
+    "app_name_hint": "Pole APP-NAME w nagłówku RFC 5424.",
     "hostname": "Nazwa hosta",
     "hostname_hint": "Pole HOSTNAME każdej wiadomości. Jeśli puste: nazwa serwera.",
     "ca_pem": "Certyfikaty CA",
@@ -10727,7 +10727,13 @@
     "status_succeeded": "Dostarczono",
     "status_pending": "Oczekuje",
     "status_failed": "Nieudane",
-    "status_cancelled": "Anulowano"
+    "status_cancelled": "Anulowano",
+    "framing": "Ramkowanie wiadomości",
+    "framing_octet": "Zliczanie bajtów",
+    "framing_newline": "Nowy wiersz",
+    "framing_hint": "Wybierz zliczanie bajtów, aby poprzedzić wiadomość jej długością, lub nowy wiersz dla odbiorników, które odczytują po jednej wiadomości z wiersza, takich jak menedżer Wazuh 4.x.",
+    "header": "Nagłówek syslog",
+    "header_hint": "Wybierz RFC 5424 dla zgodnych odbiorników lub RFC 3164 dla nagłówka BSD syslog z nazwą programu neodesk. Znacznik czasu RFC 3164 jest podawany w UTC."
   },
   "mailintake": {
     "title": "Zgłoszenia przez e-mail",

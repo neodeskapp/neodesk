@@ -366,3 +366,50 @@ func TestRuleChannelsAndChannelNames(t *testing.T) {
 		}
 	})
 }
+
+func TestSyslogWireSettingsAPI(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		a := routetest.New(t, routetest.Options{DB: db}).As("admin")
+		const path = "/api/integrations/targets"
+		const create = `{"kind":"syslog","name":"Logs","url":"tcp://siem.example.com","events":["audit.entry"],"settings":`
+		for _, settings := range []string{
+			`{"framing":"line"}`, `{"framing":12}`,
+			`{"header":"rfc1234"}`, `{"header":{}}`,
+		} {
+			r := a.Do("POST", path, create+settings+"}")
+			if r.Status != http.StatusBadRequest || !strings.Contains(r.Body, "invalid_settings") {
+				t.Errorf("settings %s: %d %s", settings, r.Status, r.Body)
+			}
+		}
+		var made struct {
+			ID       string            `json:"id"`
+			Settings map[string]string `json:"settings"`
+		}
+		data(t, a.Do("POST", path, create+`{"framing":"newline","header":"rfc3164"}}`), &made)
+		if made.Settings["framing"] != "newline" || made.Settings["header"] != "rfc3164" {
+			t.Fatalf("created: %+v", made)
+		}
+		r := a.Do("PATCH", path+"/"+made.ID, `{"settings":{"framing":"bogus"}}`)
+		if r.Status != http.StatusBadRequest || !strings.Contains(r.Body, "invalid_settings") {
+			t.Errorf("invalid update: %d %s", r.Status, r.Body)
+		}
+		for _, settings := range []string{`{"framing":null,"header":null}`, `{"framing":"","header":""}`} {
+			data(t, a.Do("POST", path, create+settings+"}"), nil)
+			data(t, a.Do("PATCH", path+"/"+made.ID, `{"settings":`+settings+"}"), nil)
+		}
+		data(t, a.Do("PATCH", path+"/"+made.ID, `{"settings":{"framing":"newline"}}`), nil)
+		for _, body := range []string{`{"url":"udp://siem.example.com"}`, `{"settings":{"framing":"octet","header":"rfc5424"}}`} {
+			made.Settings = nil
+			data(t, a.Do("PATCH", path+"/"+made.ID, body), &made)
+			if _, stored := made.Settings["framing"]; stored {
+				t.Errorf("UDP update stored framing: %+v", made)
+			}
+		}
+		made.Settings = nil
+		udp := strings.Replace(create, "tcp://", "udp://", 1)
+		data(t, a.Do("POST", path, udp+`{"framing":"newline","header":"rfc3164"}}`), &made)
+		if _, stored := made.Settings["framing"]; stored || made.Settings["header"] != "rfc3164" {
+			t.Errorf("UDP create should drop framing and keep header: %+v", made)
+		}
+	})
+}

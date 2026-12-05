@@ -6,7 +6,7 @@
  *
  * The server (console/integrations/syslog.go) takes an address as
  * "tls://host:6514", "tcp://host:514" or "udp://host:514" and the settings
- * format, facility, app_name, hostname, ca_pem and tls_server_name.
+ * format, framing, header, facility, app_name, hostname, ca_pem and tls_server_name.
  */
 
 import { eventLabel as integrationEventLabel } from '#lib/integrations/words.ts';
@@ -121,6 +121,8 @@ export function facilityLabel(n: number): string {
 /* ── Form ── */
 
 export type Format = 'json' | 'cef';
+export type Framing = 'octet' | 'newline';
+export type Header = 'rfc5424' | 'rfc3164';
 
 export interface SyslogForm {
 	name: string;
@@ -129,6 +131,8 @@ export interface SyslogForm {
 	/** As typed; empty is the scheme's default */
 	port: string;
 	format: Format;
+	framing: Framing;
+	header: Header;
 	events: string[];
 	facility: number;
 	appName: string;
@@ -153,6 +157,8 @@ export function formFor(target: SyslogTarget | null): SyslogForm {
 			host: '',
 			port: String(DEFAULT_PORT.tls),
 			format: 'json',
+			framing: 'octet',
+			header: 'rfc5424',
 			events: [...DEFAULT_EVENTS],
 			facility: DEFAULT_FACILITY,
 			appName: 'neodesk',
@@ -168,6 +174,8 @@ export function formFor(target: SyslogTarget | null): SyslogForm {
 		host: a?.host ?? '',
 		port: a ? String(a.port ?? DEFAULT_PORT[a.scheme]) : String(DEFAULT_PORT.tls),
 		format: s.format === 'cef' ? 'cef' : 'json',
+		framing: s.framing === 'newline' ? 'newline' : 'octet',
+		header: s.header === 'rfc3164' ? 'rfc3164' : 'rfc5424',
 		events: [...target.events],
 		facility: facilityOf(s.facility),
 		appName: text(s.app_name) || 'neodesk',
@@ -221,6 +229,8 @@ export function formErrors(v: SyslogForm): Partial<Record<keyof SyslogForm, stri
 /** The settings as the server stores them: empty values left out, the certificates only for TLS */
 export function settingsOf(v: SyslogForm): Record<string, string | number> {
 	const out: Record<string, string | number> = { format: v.format, facility: v.facility };
+	if (v.scheme !== 'udp' && v.framing !== 'octet') out.framing = v.framing;
+	if (v.header !== 'rfc5424') out.header = v.header;
 	const appName = v.appName.trim();
 	const hostname = v.hostname.trim();
 	if (appName) out.app_name = appName;
@@ -263,7 +273,14 @@ const sameSet = (a: readonly string[], b: readonly string[]) =>
 
 function normal(settings: Readonly<Record<string, unknown>>): string {
 	const keep = Object.entries(settings)
-		.filter(([, val]) => val !== '' && val !== null && val !== undefined)
+		.filter(
+			([key, val]) =>
+				val !== '' &&
+				val !== null &&
+				val !== undefined &&
+				!(key === 'framing' && val === 'octet') &&
+				!(key === 'header' && val === 'rfc5424')
+		)
 		.map(
 			([k, val]) => [k, k === 'facility' ? Number(val) : k === 'ca_pem' ? String(val).trim() : val] as const
 		)

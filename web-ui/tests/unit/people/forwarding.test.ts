@@ -103,6 +103,27 @@ describe('target form', () => {
 		]);
 	});
 
+	test('the framing and header use the defaults until changed', () => {
+		const x = target();
+		const f = formFor(x);
+		expect(f).toMatchObject({ framing: 'octet', header: 'rfc5424' });
+		expect(patchBody(x, f)).toEqual({});
+		const next = { ...f, framing: 'newline' as const, header: 'rfc3164' as const };
+		expect(createBody(next).settings).toMatchObject({ framing: 'newline', header: 'rfc3164' });
+		expect(patchBody(x, next).settings).toMatchObject({ framing: 'newline', header: 'rfc3164' });
+		const saved = target({ settings: createBody(next).settings });
+		expect(formFor(saved)).toMatchObject({ framing: 'newline', header: 'rfc3164' });
+		expect(patchBody(saved, f).settings).toEqual(createBody(f).settings);
+		expect(patchBody(target({ settings: { framing: 'octet', header: 'rfc5424' } }), f)).toEqual({});
+	});
+
+	test('UDP omits framing from create and update', () => {
+		const x = target({ settings: { framing: 'newline' } });
+		const f = { ...formFor(x), scheme: 'udp' as const };
+		expect(createBody(f).settings).not.toHaveProperty('framing');
+		expect(patchBody(x, f).settings).not.toHaveProperty('framing');
+	});
+
 	test('create sends kind, address, events and only the settings that are set', () => {
 		const f = { ...formFor(null), name: ' SIEM ', host: 'siem.example.com', hostname: 'nd-prod' };
 		expect(createBody(f)).toEqual({
