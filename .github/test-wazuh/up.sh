@@ -94,12 +94,11 @@ start() {
     certs="$dir/certs"
     mkdir -p "$certs" "$dir/scripts"
 
-    # The indexer's opensearch.yml in the image names these two subjects as
-    # its admin and its nodes
+    # The indexer's admin and node subjects, as opensearch.yml below names them
     openssl req -x509 -new -newkey rsa:2048 -nodes -keyout "$certs/root-ca-key.pem" -out "$certs/root-ca.pem" \
         -days 7 -sha256 -subj "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=NeoDesk Wazuh test root" 2>/dev/null
     cert admin "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=admin" ""
-    cert indexer "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=demo.indexer" "DNS:wazuh.indexer,IP:$indexer_ip"
+    cert indexer "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=wazuh.indexer" "DNS:wazuh.indexer,IP:$indexer_ip"
     cert manager "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=wazuh.manager" "DNS:wazuh.manager,IP:$manager_ip"
     # The containers read the files as their own users
     chmod 0644 "$certs"/*.pem
@@ -127,9 +126,43 @@ admin:
 EOF
     chmod 0644 "$dir/internal_users.yml"
 
+    # The image's settings folder: config/ in 4.14, the install folder itself
+    # in 4.10
+    local conf
+    conf="$(docker run --rm --entrypoint sh "wazuh/wazuh-indexer:$version" -c \
+        'if [ -f /usr/share/wazuh-indexer/config/opensearch.yml ]; then echo /usr/share/wazuh-indexer/config; else echo /usr/share/wazuh-indexer; fi')"
+    cat > "$dir/opensearch.yml" <<YML
+network.host: "0.0.0.0"
+node.name: "wazuh.indexer"
+cluster.name: "wazuh-cluster"
+path.data: /var/lib/wazuh-indexer
+path.logs: /var/log/wazuh-indexer
+discovery.type: single-node
+compatibility.override_main_response_version: true
+plugins.security.ssl.http.pemcert_filepath: $conf/certs/indexer.pem
+plugins.security.ssl.http.pemkey_filepath: $conf/certs/indexer-key.pem
+plugins.security.ssl.http.pemtrustedcas_filepath: $conf/certs/root-ca.pem
+plugins.security.ssl.transport.pemcert_filepath: $conf/certs/indexer.pem
+plugins.security.ssl.transport.pemkey_filepath: $conf/certs/indexer-key.pem
+plugins.security.ssl.transport.pemtrustedcas_filepath: $conf/certs/root-ca.pem
+plugins.security.ssl.http.enabled: true
+plugins.security.ssl.transport.enforce_hostname_verification: false
+plugins.security.ssl.transport.resolve_hostname: false
+plugins.security.authcz.admin_dn:
+- "CN=admin,OU=Wazuh,O=Wazuh,L=California,C=US"
+plugins.security.nodes_dn:
+- "CN=wazuh.indexer,OU=Wazuh,O=Wazuh,L=California,C=US"
+plugins.security.restapi.roles_enabled:
+- "all_access"
+- "security_rest_api_access"
+plugins.security.system_indices.enabled: true
+plugins.security.allow_default_init_securityindex: true
+cluster.routing.allocation.disk.threshold_enabled: false
+YML
+    chmod 0644 "$dir/opensearch.yml"
+
     docker network create --subnet "$subnet" "$network" >/dev/null
 
-    local conf=/usr/share/wazuh-indexer/config
     docker run -d --name "$indexer" --hostname wazuh.indexer --network "$network" --ip "$indexer_ip" \
         --network-alias wazuh.indexer -e OPENSEARCH_JAVA_OPTS="-Xms1g -Xmx1g" \
         --ulimit memlock=-1:-1 --ulimit nofile=65536:65536 \
@@ -139,9 +172,11 @@ EOF
         -v "$certs/admin.pem:$conf/certs/admin.pem:ro" \
         -v "$certs/admin-key.pem:$conf/certs/admin-key.pem:ro" \
         -v "$dir/internal_users.yml:$conf/opensearch-security/internal_users.yml:ro" \
+        -v "$dir/opensearch.yml:$conf/opensearch.yml:ro" \
         "wazuh/wazuh-indexer:$version" >/dev/null
 
-    # The image leaves the security index to securityadmin.sh
+    # The security index comes from the files at the first start;
+    # securityadmin.sh writes them again for an image that leaves it to the tool
     wait_for "indexer port" 300 curl -s --cacert "$certs/root-ca.pem" -o /dev/null "https://$indexer_ip:9200/"
     docker exec -e JAVA_HOME=/usr/share/wazuh-indexer/jdk "$indexer" bash \
         /usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh \
