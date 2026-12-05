@@ -5,6 +5,93 @@
 
 ---
 
+## [4.0.0-rc.3] — 2026-12-05
+
+### Added
+- Settings, Joining, Oldest key exchange: at version 1 the server, the
+  browser viewer and new apps refuse apps that know only the old key
+  exchange; the page lists the devices it would shut out. Off by
+  default. API /api/key-exchange, neodesk settings key-exchange.
+- Whoever restarts a device from a remote session hears when it is back
+  online: a bell entry, a toast in the browser viewer and, if ticked, a
+  mail. A sealed heartbeat's uptime_seconds counts a fast restart too.
+- The drive logs: devices report plugged-in USB drives and inserted
+  discs (POST /api/nd/resource-policy/events), listed under Activity.
+- The rules editor says which systems follow the monitor, disk and usage
+  rules.
+- --release VERSION (-Release on Windows) names the release a --binary
+  file must come from.
+- Native Linux installs get the off-site backup's service and timer,
+  written with the install's env file; the timer stays off until turned
+  on.
+- On SQLite the server logs console writes that hold the database for
+  more than five seconds.
+- The device panel says when an app is too old to report network
+  traffic; a user's page names the API token that created the account.
+
+### Changed
+- The signal server and the browser viewer seal each direction under its
+  own key (key exchange version 1) with peers that offer it (NeoDesk
+  Desktop 1.6.0-rc.4, Companion 0.0.18); older peers keep version 0.
+- NeoDesk Desktop and the Companion on one computer are two devices with
+  their own IDs; a Desktop sign-in or strategy no longer reaches the
+  Companion's device.
+- --update and -Update hand the update to the installer of the release
+  they install, after checking it against the signed SHA256SUMS.
+- The installers look a --binary file up in the releases' signed
+  SHA256SUMS before they run it.
+- The Docker installer finds the newest release without GitHub's API.
+- Replacing the database an install runs on in the migration menu takes
+  typing REPLACE and makes a full backup first.
+- A console session's activity is stored at most once a minute; a
+  session can end up to a minute before its idle timeout.
+- API: coverage is coverage_percent (languages list and
+  /api/i18n/validate/{code}, now a number); field_filter_hidden is
+  field_filter_hidden_count; the CDAP device routes answer 400 for a
+  device ID of "." or "..".
+- The SAML panel says where its addresses come from.
+- Counts in console texts, and alerts in the Alerts tab and quiet-hours
+  summaries, follow the reader's or channel's language and formats.
+- neodesk-server subcommands start their log lines with the UTC time.
+- Every release's notes say how to check its downloads.
+- Release builds use the Node.js version of .node-version.
+
+### Fixed
+- On SQLite a slow disk no longer stalls the console with session
+  writes.
+- Direct connection sessions get an end time.
+- The migration menu no longer offers the old SQLite file as the source
+  for a live PostgreSQL database, or the reverse.
+- The Docker manager applies --relay-mode on an install whose .env has a
+  relay address; install.sh --native keeps a kept install's relay
+  address.
+- A browser recording is linked to the browser's own session of the
+  device.
+- The Rollout page of Companion updates lists every Companion without
+  the devices list being opened first.
+- The client API port takes PUT /api/strategies/{guid}/status and
+  DELETE /api/strategies/{guid} from admins.
+- neodesk api-tokens list shows which tokens are full.
+- neodesk prints durations under a second in milliseconds.
+- Deleting an account through the API server removes the note of the
+  API token that created it.
+- openapi.json describes every field the API answers.
+- A NeoDesk app on a plain-http API address is no longer retyped as a
+  stock RustDesk client.
+- A waiting device comes online at once on Approve after its app opened
+  a new signal connection.
+- Each embedded Companion build waits for its own GitHub Actions run.
+- The rules editor's notes on which systems follow a rule.
+
+### Security
+- Sessions and the secure signal channel seal each direction under its
+  own key; both directions used one key and the same nonces.
+- A forced relay session stays end-to-end encrypted when the controller
+  asked over UDP.
+- The secret scan in CI runs gitleaks' built-in rules as well as ours.
+
+---
+
 ## [4.0.0-rc.2] — 2026-12-03
 
 Second release candidate of 4.0.0. The release notes list what to check
@@ -906,3 +993,4 @@ Second release candidate, and the first as NeoDesk.
 [3.7.0-rc.1]: https://github.com/neodeskapp/neodesk/compare/v3.6.0...v3.7.0-rc.1
 [4.0.0-rc.1]: https://github.com/neodeskapp/neodesk/compare/v3.7.0-rc.1...v4.0.0-rc.1
 [4.0.0-rc.2]: https://github.com/neodeskapp/neodesk/compare/v4.0.0-rc.1...v4.0.0-rc.2
+[4.0.0-rc.3]: https://github.com/neodeskapp/neodesk/compare/v4.0.0-rc.2...v4.0.0-rc.3
