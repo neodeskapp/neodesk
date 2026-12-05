@@ -38,19 +38,22 @@ const auditBatch = 200
 
 // signInTypes are the audit actions of sign-in steps.
 var signInTypes = map[string]Type{
-	"login":                   SignInSucceeded,
-	"operator_login":          SignInSucceeded,
-	"api_login_success":       SignInSucceeded,
-	"login_failed":            SignInFailed,
-	"api_login_failed":        SignInFailed,
-	"api_login_banned_device": SignInFailed,
-	"login_blocked":           SignInBlocked,
-	"api_login_blocked":       SignInBlocked,
-	"login_locked_out":        SignInLockedOut,
-	"login_second_factor":     SignInSecondFactorRequired,
-	"api_login_tfa_required":  SignInSecondFactorRequired,
-	"totp_failed":             SignInSecondFactorFailed,
-	"totp_unavailable":        SignInSecondFactorFailed,
+	"login":             SignInSucceeded,
+	"operator_login":    SignInSucceeded,
+	"api_login_success": SignInSucceeded,
+	// a client sign-in on a server that skips the second factor
+	// (RUSTDESK_API_DISABLE_TOTP)
+	"api_login_success_totp_bypassed": SignInSucceeded,
+	"login_failed":                    SignInFailed,
+	"api_login_failed":                SignInFailed,
+	"api_login_banned_device":         SignInFailed,
+	"login_blocked":                   SignInBlocked,
+	"api_login_blocked":               SignInBlocked,
+	"login_locked_out":                SignInLockedOut,
+	"login_second_factor":             SignInSecondFactorRequired,
+	"api_login_tfa_required":          SignInSecondFactorRequired,
+	"totp_failed":                     SignInSecondFactorFailed,
+	"totp_unavailable":                SignInSecondFactorFailed,
 }
 
 // AuditType is the event type of an audit entry's action.
