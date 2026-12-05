@@ -44,7 +44,7 @@ type view struct {
 	APIPassword     string `json:"api_password"`
 	IndexerPassword string `json:"indexer_password"`
 	MinLevel        int    `json:"min_level"`
-	Budget          int    `json:"request_budget"`
+	Budget          int    `json:"request_budget_count"`
 	Version         string `json:"version"`
 	LastTestOK      bool   `json:"last_test_ok"`
 	LastTest        *struct {
@@ -255,7 +255,7 @@ func TestConnectionSettingsAreRefusedByField(t *testing.T) {
 		`{"name":"x","api_url":"https://127.0.0.1:55000"}`:                      "invalid_api_url",
 		`{"name":"x","api_url":"https://169.254.169.254"}`:                      "invalid_api_url",
 		`{"name":"x","api_url":"https://w.example.org","ca_certs":"nope"}`:      "invalid_ca_certs",
-		`{"name":"x","api_url":"https://w.example.org","request_budget":1000}`:  "invalid_request_budget",
+		`{"name":"x","api_url":"https://w.example.org","request_budget_count":1000}`:  "invalid_request_budget_count",
 		`{"name":"x","api_url":"https://w.example.org","scope":"organization"}`: "invalid_org_id",
 	} {
 		if res := a.Do("POST", base, body); res.Status != http.StatusBadRequest || !strings.Contains(res.Body, `"`+code+`"`) {

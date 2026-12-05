@@ -100,7 +100,7 @@ func V(major, minor, patch int) Version { return Version{major, minor, patch} }
 type Capability struct {
 	ID        string `json:"id"`
 	Name      string `json:"name"`
-	Since     string `json:"since"`
+	Since     string `json:"since_version"`
 	Available bool   `json:"available"`
 	Reason    string `json:"reason"`
 }
@@ -137,7 +137,7 @@ type APIRole struct {
 type IndexPattern struct {
 	Pattern string `json:"pattern"`
 	Purpose string `json:"purpose"`
-	Since   string `json:"since"`
+	Since   string `json:"since_version"`
 	Probe   string `json:"-"`
 	since   Version
 }

@@ -55,7 +55,7 @@ func TestConnectionsAreStoredWithSealedPasswords(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if strings.Join(changed, ",") != "dashboard_url,indexer_password,min_level,request_budget,sync.alerts" {
+		if strings.Join(changed, ",") != "dashboard_url,indexer_password,min_level,request_budget_count,sync.alerts" {
 			t.Errorf("changed: %v", changed)
 		}
 		loaded, err := s.Connection(ctx, c.ID)
@@ -129,8 +129,8 @@ func TestConnectionSettingsAreChecked(t *testing.T) {
 		{"indexer_user", func(in *Input) { in.IndexerUser = ptr(strings.Repeat("a", 65)) }},
 		{"ca_certs", func(in *Input) { in.CACerts = ptr("not a certificate") }},
 		{"min_level", func(in *Input) { in.MinLevel = ptr(17) }},
-		{"request_budget", func(in *Input) { in.Budget = ptr(0) }},
-		{"request_budget", func(in *Input) { in.Budget = ptr(301) }},
+		{"request_budget_count", func(in *Input) { in.Budget = ptr(0) }},
+		{"request_budget_count", func(in *Input) { in.Budget = ptr(301) }},
 		{"scope", func(in *Input) { in.Scope = ptr("device_group") }},
 		{"org_id", func(in *Input) { in.Scope = ptr(ScopeOrganization) }},
 	} {

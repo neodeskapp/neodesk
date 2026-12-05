@@ -119240,7 +119240,7 @@
        "inventory"
       ]
      },
-     "request_budget": {
+     "request_budget_count": {
       "type": "integer",
       "minimum": 1,
       "maximum": 300,
@@ -119302,7 +119302,7 @@
      "dashboard_url",
      "min_level",
      "sync",
-     "request_budget",
+     "request_budget_count",
      "version",
      "cluster_name",
      "detected_at",
@@ -119373,7 +119373,7 @@
       "maximum": 16,
       "description": "The lowest level of the alerts NeoDesk reads"
      },
-     "request_budget": {
+     "request_budget_count": {
       "type": "integer",
       "minimum": 1,
       "maximum": 300,
@@ -119496,7 +119496,7 @@
           "purpose": {
            "type": "string"
           },
-          "since": {
+          "since_version": {
            "type": "string",
            "description": "The first Wazuh version that has these indices"
           }
@@ -119504,7 +119504,7 @@
          "required": [
           "pattern",
           "purpose",
-          "since"
+          "since_version"
          ]
         }
        },
@@ -119658,7 +119658,7 @@
         "name": {
          "type": "string"
         },
-        "since": {
+        "since_version": {
          "type": "string",
          "description": "The first Wazuh version that has it"
         },
@@ -119673,7 +119673,7 @@
        "required": [
         "id",
         "name",
-        "since",
+        "since_version",
         "available",
         "reason"
        ]

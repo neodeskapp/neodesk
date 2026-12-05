@@ -179,7 +179,7 @@ type Input struct {
 	CACerts      *string `json:"ca_certs"`
 	DashboardURL *string `json:"dashboard_url"`
 	MinLevel     *int    `json:"min_level"`
-	Budget       *int    `json:"request_budget"`
+	Budget       *int    `json:"request_budget_count"`
 	Sync         *struct {
 		Agents          *bool `json:"agents"`
 		Alerts          *bool `json:"alerts"`
@@ -206,7 +206,7 @@ type View struct {
 	DashboardURL    string       `json:"dashboard_url"`
 	MinLevel        int          `json:"min_level"`
 	Sync            SyncSwitches `json:"sync"`
-	Budget          int          `json:"request_budget"`
+	Budget          int          `json:"request_budget_count"`
 	// Version and ClusterName are what the last test found; "" before.
 	Version     string `json:"version"`
 	ClusterName string `json:"cluster_name"`
@@ -399,10 +399,10 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input) ([]string,
 	}
 	if in.Budget != nil && *in.Budget != c.Budget {
 		if *in.Budget < 1 || *in.Budget > MaxBudget {
-			return nil, invalid("request_budget", "The request budget is a number of requests a minute from 1 to 300.")
+			return nil, invalid("request_budget_count", "The request budget is a number of requests a minute from 1 to 300.")
 		}
 		c.Budget = *in.Budget
-		changed = append(changed, "request_budget")
+		changed = append(changed, "request_budget_count")
 	}
 	if in.Sync != nil {
 		flag("sync.agents", &c.Sync.Agents, in.Sync.Agents)

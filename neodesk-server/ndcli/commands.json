@@ -12342,7 +12342,7 @@
    "examples": [
     "neodesk wazuh create -f name=Wazuh -f api_url=https://wazuh.example.com:55000 -f indexer_url=https://wazuh.example.com:9200 -f ca_certs=\"$(cat root-ca.pem)\""
    ],
-   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget (requests a minute, 30) and sync (agents, alerts, vulnerabilities, sca, inventory). The users are neodesk unless named; wazuh setup creates them.",
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30) and sync (agents, alerts, vulnerabilities, sca, inventory). The users are neodesk unless named; wazuh setup creates them.",
    "permission": "server.config"
   },
   {
@@ -12370,7 +12370,7 @@
    "examples": [
     "neodesk wazuh update <id> -F min_level=10"
    ],
-   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget (requests a minute, 30) and sync (agents, alerts, vulnerabilities, sca, inventory). The users are neodesk unless named; wazuh setup creates them.",
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30) and sync (agents, alerts, vulnerabilities, sca, inventory). The users are neodesk unless named; wazuh setup creates them.",
    "permission": "server.config"
   },
   {

@@ -7,7 +7,7 @@
 // request and kept nowhere.
 //
 //	GET    /api/integrations/wazuh/connections
-//	POST   /api/integrations/wazuh/connections              {scope, org_id, name, enabled, api_url, api_user, api_password, indexer_url, indexer_user, indexer_password, ca_certs, dashboard_url, min_level, request_budget, sync}
+//	POST   /api/integrations/wazuh/connections              {scope, org_id, name, enabled, api_url, api_user, api_password, indexer_url, indexer_user, indexer_password, ca_certs, dashboard_url, min_level, request_budget_count, sync}
 //	GET    /api/integrations/wazuh/connections/{id}         with the last test's result
 //	PATCH  /api/integrations/wazuh/connections/{id}         the fields to change
 //	DELETE /api/integrations/wazuh/connections/{id}
