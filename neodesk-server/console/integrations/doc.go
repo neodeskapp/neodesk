@@ -8,9 +8,18 @@
 // console's own code calls Service.Emit (alerts, tickets, chat, quick
 // support feedback); Service.Bridge takes what the signal and API
 // servers publish on the in-process events.Bus (devices online and
-// offline, join requests, help requests, remote sessions). Emit writes
-// the event into integration_events, so a restart loses nothing that was
-// emitted. It works the same on SQLite and PostgreSQL.
+// offline, join requests, help requests). Emit writes the event into
+// integration_events, so a restart loses nothing that was emitted. It
+// works the same on SQLite and PostgreSQL.
+//
+// Remote sessions come from the signal server's table
+// (peer_connection_sessions) through the session feed (sessions.go): one
+// session.started per session once it settled on its transport, and one
+// session.ended however it ended (relay closed, the device's close
+// report, the device offline, replaced by the next session), with the
+// operator's address, the kind, the relay, whether the server let the
+// caller in unattended, the recording, how long it ran and why it ended.
+// One instance hands them out (the session-events lease).
 //
 // Service.Run (on every instance of a cluster) hands each new event to
 // every Sink once: a sink names the targets that want it and the service

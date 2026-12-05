@@ -771,6 +771,15 @@ func (s *SQLiteDB) migrateSchema() error {
 		// peer_connection_sessions: "terminal" or "files" for a session a
 		// device without a desktop let in (A284), "" for the others
 		{"peer_connection_sessions", "kind", `ALTER TABLE peer_connection_sessions ADD COLUMN kind TEXT NOT NULL DEFAULT ''`},
+		// peer_connection_sessions: what the integrations' events need (A2):
+		// the kind the controller asked for, whether the server let the
+		// caller in unattended, why the session ended, and which of its
+		// events went into the queue (SessionReported*). Rows from before
+		// count as reported, so an upgrade sends nothing about them.
+		{"peer_connection_sessions", "conn_kind", `ALTER TABLE peer_connection_sessions ADD COLUMN conn_kind TEXT NOT NULL DEFAULT ''`},
+		{"peer_connection_sessions", "unattended", `ALTER TABLE peer_connection_sessions ADD COLUMN unattended INTEGER NOT NULL DEFAULT 0`},
+		{"peer_connection_sessions", "end_reason", `ALTER TABLE peer_connection_sessions ADD COLUMN end_reason TEXT NOT NULL DEFAULT ''`},
+		{"peer_connection_sessions", "reported", `ALTER TABLE peer_connection_sessions ADD COLUMN reported INTEGER NOT NULL DEFAULT 2`},
 		// fleet tasks and workflows: who changed them last, whose device
 		// scope their runs keep to (#382)
 		{"fleet_tasks", "updated_by", `ALTER TABLE fleet_tasks ADD COLUMN updated_by TEXT NOT NULL DEFAULT ''`},
@@ -815,6 +824,7 @@ func (s *SQLiteDB) migrateSchema() error {
 		`CREATE INDEX IF NOT EXISTS idx_peers_soft_deleted ON peers(soft_deleted)`,
 		`CREATE INDEX IF NOT EXISTS idx_peers_linked_peer ON peers(linked_peer_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_peer_metrics_peer_created ON peer_metrics(peer_id, created_at DESC)`,
+		`CREATE INDEX IF NOT EXISTS idx_peer_conn_sess_unreported ON peer_connection_sessions(reported) WHERE reported < 2`,
 	}
 	for _, idx := range deferredIndexes {
 		if _, err := s.db.Exec(idx); err != nil {
@@ -1664,13 +1674,15 @@ func (s *SQLiteDB) StartPeerConnectionSession(sess *PeerConnectionSession) (int6
 						peer_ip = CASE WHEN ? != '' THEN ? ELSE peer_ip END,
 						peer_name = CASE WHEN ? != '' THEN ? ELSE peer_name END,
 						username = CASE WHEN ? != '' THEN ? ELSE username END,
-						transport = CASE WHEN ? != '' THEN ? ELSE transport END
+						transport = CASE WHEN ? != '' THEN ? ELSE transport END,
+						conn_kind = CASE WHEN conn_kind = '' THEN ? ELSE conn_kind END
 					 WHERE id = ?`,
 					sess.RelayUUID,
 					sess.PeerIP, sess.PeerIP,
 					sess.PeerName, sess.PeerName,
 					sess.Username, sess.Username,
 					sess.Transport, sess.Transport,
+					sess.ConnKind,
 					existingID,
 				)
 			} else {
@@ -1679,12 +1691,14 @@ func (s *SQLiteDB) StartPeerConnectionSession(sess *PeerConnectionSession) (int6
 						peer_ip = CASE WHEN ? != '' THEN ? ELSE peer_ip END,
 						peer_name = CASE WHEN ? != '' THEN ? ELSE peer_name END,
 						username = CASE WHEN ? != '' THEN ? ELSE username END,
-						transport = CASE WHEN ? != '' THEN ? ELSE transport END
+						transport = CASE WHEN ? != '' THEN ? ELSE transport END,
+						conn_kind = CASE WHEN conn_kind = '' THEN ? ELSE conn_kind END
 					 WHERE id = ?`,
 					sess.PeerIP, sess.PeerIP,
 					sess.PeerName, sess.PeerName,
 					sess.Username, sess.Username,
 					sess.Transport, sess.Transport,
+					sess.ConnKind,
 					existingID,
 				)
 			}
@@ -1692,8 +1706,8 @@ func (s *SQLiteDB) StartPeerConnectionSession(sess *PeerConnectionSession) (int6
 		}
 		// Stale open session — close it before inserting a new one.
 		_, _ = s.db.Exec(
-			`UPDATE peer_connection_sessions SET ended_at = ? WHERE id = ? AND ended_at IS NULL`,
-			now.Format("2006-01-02 15:04:05"), existingID,
+			`UPDATE peer_connection_sessions SET ended_at = ?, end_reason = ? WHERE id = ? AND ended_at IS NULL`,
+			now.Format("2006-01-02 15:04:05"), SessionEndSuperseded, existingID,
 		)
 	} else if err != nil && err != sql.ErrNoRows {
 		return 0, err
@@ -1701,17 +1715,18 @@ func (s *SQLiteDB) StartPeerConnectionSession(sess *PeerConnectionSession) (int6
 
 	// Close any other open sessions for this pair older than the debounce window.
 	_, _ = s.db.Exec(
-		`UPDATE peer_connection_sessions SET ended_at = ?
+		`UPDATE peer_connection_sessions SET ended_at = ?, end_reason = ?
 		 WHERE host_id = ? AND peer_id = ? AND ended_at IS NULL AND started_at < ?`,
-		now.Format("2006-01-02 15:04:05"), sess.HostID, sess.PeerID, debounceCutoff,
+		now.Format("2006-01-02 15:04:05"), SessionEndSuperseded, sess.HostID, sess.PeerID, debounceCutoff,
 	)
 
 	res, err := s.db.Exec(
 		`INSERT INTO peer_connection_sessions
-			(host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid, started_at, source)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			(host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid, started_at, source, conn_kind, reported)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		sess.HostID, sess.PeerID, sess.PeerName, sess.PeerIP, sess.Username,
 		sess.Transport, sess.RelayUUID, sess.StartedAt.UTC().Format("2006-01-02 15:04:05"), sess.Source,
+		sess.ConnKind, SessionReportedNone,
 	)
 	if err != nil {
 		return 0, err
@@ -1728,9 +1743,9 @@ func (s *SQLiteDB) EndPeerConnectionSessionByRelay(relayUUID string) error {
 	defer s.mu.Unlock()
 	now := time.Now().UTC().Format("2006-01-02 15:04:05")
 	_, err := s.db.Exec(
-		`UPDATE peer_connection_sessions SET ended_at = ?
+		`UPDATE peer_connection_sessions SET ended_at = ?, end_reason = ?
 		 WHERE relay_uuid = ? AND ended_at IS NULL`,
-		now, relayUUID,
+		now, SessionEndRelayClosed, relayUUID,
 	)
 	return err
 }
@@ -1741,12 +1756,12 @@ func (s *SQLiteDB) EndPeerConnectionSessionsOfHosts(hostIDs []string) (int64, er
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	args := []any{time.Now().UTC().Format("2006-01-02 15:04:05")}
+	args := []any{time.Now().UTC().Format("2006-01-02 15:04:05"), SessionEndHostOffline}
 	for _, id := range hostIDs {
 		args = append(args, id)
 	}
 	res, err := s.db.Exec(
-		`UPDATE peer_connection_sessions SET ended_at = ?
+		`UPDATE peer_connection_sessions SET ended_at = ?, end_reason = ?
 		 WHERE ended_at IS NULL AND host_id IN (?`+strings.Repeat(", ?", len(hostIDs)-1)+`)`,
 		args...,
 	)

@@ -858,6 +858,16 @@ func (pg *PostgresDB) Migrate() error {
 		// peer_connection_sessions: "terminal" or "files" for a session a
 		// device without a desktop let in (A284), "" for the others
 		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT ''`,
+		// peer_connection_sessions: what the integrations' events need (A2):
+		// the kind the controller asked for, whether the server let the
+		// caller in unattended, why the session ended, and which of its
+		// events went into the queue (SessionReported*). Rows from before
+		// count as reported, so an upgrade sends nothing about them.
+		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS conn_kind TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS unattended INTEGER NOT NULL DEFAULT 0`,
+		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS end_reason TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS reported INTEGER NOT NULL DEFAULT 2`,
+		`CREATE INDEX IF NOT EXISTS idx_peer_conn_sess_unreported ON peer_connection_sessions(reported) WHERE reported < 2`,
 		// fleet tasks and workflows: who changed them last, whose device
 		// scope their runs keep to (#382)
 		`ALTER TABLE fleet_tasks ADD COLUMN IF NOT EXISTS updated_by TEXT NOT NULL DEFAULT ''`,
@@ -1485,34 +1495,35 @@ func (pg *PostgresDB) StartPeerConnectionSession(sess *PeerConnectionSession) (i
 					peer_ip = CASE WHEN $2 <> '' THEN $2 ELSE peer_ip END,
 					peer_name = CASE WHEN $3 <> '' THEN $3 ELSE peer_name END,
 					username = CASE WHEN $4 <> '' THEN $4 ELSE username END,
-					transport = CASE WHEN $5 <> '' THEN $5 ELSE transport END
+					transport = CASE WHEN $5 <> '' THEN $5 ELSE transport END,
+					conn_kind = CASE WHEN conn_kind = '' THEN $7 ELSE conn_kind END
 				 WHERE id = $6`,
-				sess.RelayUUID, sess.PeerIP, sess.PeerName, sess.Username, sess.Transport, existingID,
+				sess.RelayUUID, sess.PeerIP, sess.PeerName, sess.Username, sess.Transport, existingID, sess.ConnKind,
 			)
 			return existingID, nil
 		}
 		_, _ = pg.pool.Exec(ctx,
-			`UPDATE peer_connection_sessions SET ended_at = $1 WHERE id = $2 AND ended_at IS NULL`,
-			now, existingID,
+			`UPDATE peer_connection_sessions SET ended_at = $1, end_reason = $3 WHERE id = $2 AND ended_at IS NULL`,
+			now, existingID, SessionEndSuperseded,
 		)
 	} else if err != nil && err != pgx.ErrNoRows {
 		return 0, err
 	}
 
 	_, _ = pg.pool.Exec(ctx,
-		`UPDATE peer_connection_sessions SET ended_at = $1
+		`UPDATE peer_connection_sessions SET ended_at = $1, end_reason = $5
 		 WHERE host_id = $2 AND peer_id = $3 AND ended_at IS NULL AND started_at < $4`,
-		now, sess.HostID, sess.PeerID, debounceCutoff,
+		now, sess.HostID, sess.PeerID, debounceCutoff, SessionEndSuperseded,
 	)
 
 	var id int64
 	err = pg.pool.QueryRow(ctx,
 		`INSERT INTO peer_connection_sessions
-			(host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid, started_at, source)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+			(host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid, started_at, source, conn_kind, reported)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 		 RETURNING id`,
 		sess.HostID, sess.PeerID, sess.PeerName, sess.PeerIP, sess.Username,
-		sess.Transport, sess.RelayUUID, sess.StartedAt.UTC(), sess.Source,
+		sess.Transport, sess.RelayUUID, sess.StartedAt.UTC(), sess.Source, sess.ConnKind, SessionReportedNone,
 	).Scan(&id)
 	return id, err
 }
@@ -1525,9 +1536,9 @@ func (pg *PostgresDB) EndPeerConnectionSessionByRelay(relayUUID string) error {
 	ctx, cancel := pg.opCtx()
 	defer cancel()
 	_, err := pg.pool.Exec(ctx,
-		`UPDATE peer_connection_sessions SET ended_at = NOW()
+		`UPDATE peer_connection_sessions SET ended_at = NOW(), end_reason = $2
 		 WHERE relay_uuid = $1 AND ended_at IS NULL`,
-		relayUUID,
+		relayUUID, SessionEndRelayClosed,
 	)
 	return err
 }
@@ -1539,9 +1550,9 @@ func (pg *PostgresDB) EndPeerConnectionSessionsOfHosts(hostIDs []string) (int64,
 	ctx, cancel := pg.opCtx()
 	defer cancel()
 	tag, err := pg.pool.Exec(ctx,
-		`UPDATE peer_connection_sessions SET ended_at = NOW()
+		`UPDATE peer_connection_sessions SET ended_at = NOW(), end_reason = $2
 		 WHERE ended_at IS NULL AND host_id = ANY($1)`,
-		hostIDs,
+		hostIDs, SessionEndHostOffline,
 	)
 	if err != nil {
 		return 0, err

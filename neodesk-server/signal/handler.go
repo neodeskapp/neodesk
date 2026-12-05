@@ -1235,7 +1235,7 @@ func (s *Server) handlePunchHoleRequest(msg *pb.PunchHoleRequest, raddr *net.UDP
 	log.Printf("[signal] PunchHole: target %s found (addr=%s, status=%s, lastReg=%v ago), relay=%s",
 		targetID, target.UDPAddr, target.StatusTier, time.Since(target.LastReg), relayServer)
 
-	s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "punch_hole", "")
+	s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "punch_hole", "", int32(msg.GetConnType()))
 
 	// Correlate initiator identity (and the account behind the request)
 	// for a later RelayResponse on shared NAT.
@@ -1455,7 +1455,7 @@ func (s *Server) punchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.UDPAdd
 	log.Printf("[signal] PunchHole (TCP): target %s found (addr=%s, status=%s), relay=%s",
 		targetID, target.UDPAddr, target.StatusTier, relayServer)
 
-	s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "punch_hole", "")
+	s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "punch_hole", "", int32(msg.GetConnType()))
 
 	// Correlate initiator identity for a later RelayResponse on shared NAT,
 	// and the address the target sees for a later PunchHoleSent.
@@ -1865,7 +1865,7 @@ func (s *Server) handleRequestRelay(msg *pb.RequestRelay, raddr *net.UDPAddr) {
 		log.Printf("[signal] RequestRelay shared public IP %s detected (NAT hairpin) → keeping public relay=%s", raddr.IP, relayServer)
 	}
 
-	s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "request_relay", relayUUID)
+	s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "request_relay", relayUUID, int32(msg.GetConnType()))
 
 	// Forward relay request to target peer (supports UDP, TCP, and WebSocket targets).
 	// NOTE: Must use RequestRelay type, not RelayResponse — RustDesk client's
@@ -2034,7 +2034,7 @@ func (s *Server) requestRelayTCP(msg *pb.RequestRelay, raddr *net.UDPAddr, initi
 		return relayRefusedResponse(refuse, relayServer)
 	}
 
-	s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "request_relay", relayUUID)
+	s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "request_relay", relayUUID, int32(msg.GetConnType()))
 
 	relayServer, sameNetwork, hairpin := route.Addr, route.SameNetwork, route.Hairpin
 	if sameNetwork {
@@ -3419,7 +3419,9 @@ func (s *Server) logAuthorizedInitiator(raddr *net.UDPAddr, initiatorID, targetI
 
 // recordConnectionSession persists a Metrics-tab session row after the target
 // is confirmed online. Debounced in the DB layer for PunchHole retries.
-func (s *Server) recordConnectionSession(raddr *net.UDPAddr, initiatorID, targetID, token, transport, relayUUID string) {
+// connType is the ConnType the controller sent (remote, file transfer,
+// port forward, camera, terminal).
+func (s *Server) recordConnectionSession(raddr *net.UDPAddr, initiatorID, targetID, token, transport, relayUUID string, connType int32) {
 	if s.db == nil || strings.TrimSpace(targetID) == "" {
 		return
 	}
@@ -3430,6 +3432,7 @@ func (s *Server) recordConnectionSession(raddr *net.UDPAddr, initiatorID, target
 		RelayUUID: strings.TrimSpace(relayUUID),
 		Source:    "signal",
 		StartedAt: httpx.TimeOf(time.Now().UTC()),
+		ConnKind:  db.ConnKindOf(connType),
 	}
 	if raddr != nil {
 		sess.PeerIP = raddr.IP.String()

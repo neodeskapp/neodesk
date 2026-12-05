@@ -22,7 +22,7 @@ const (
 // that started by that report end, so a newer connection of the same
 // controller stays open. Arguments: the device ID, the session id, the
 // device ID again. The placeholders are "?" (PostgreSQL: $1, $2, $3).
-const EndSessionOnCloseSQL = `UPDATE peer_connection_sessions SET ended_at = CURRENT_TIMESTAMP
+const EndSessionOnCloseSQL = `UPDATE peer_connection_sessions SET ended_at = CURRENT_TIMESTAMP, end_reason = '` + SessionEndClosed + `'
  WHERE ended_at IS NULL AND id IN (
 	SELECT s.id FROM peer_connection_sessions s
 	JOIN (SELECT peer_id, created_at FROM audit_connections
@@ -30,6 +30,47 @@ const EndSessionOnCloseSQL = `UPDATE peer_connection_sessions SET ended_at = CUR
 	      ORDER BY id DESC LIMIT 1) a
 	  ON s.peer_id = a.peer_id AND s.started_at <= a.created_at
 	WHERE s.host_id = ? AND s.ended_at IS NULL)`
+
+// Why a connection session ended (end_reason): the device reported it
+// closed, its relay closed, the device went offline, or the next session
+// of the same device and controller replaced it. Rows ended before the
+// column existed have "".
+const (
+	SessionEndClosed      = "closed"
+	SessionEndRelayClosed = "relay_closed"
+	SessionEndHostOffline = "host_offline"
+	SessionEndSuperseded  = "superseded"
+)
+
+// Which events of a connection session the integrations queued
+// (reported): none yet, the start, or the start and the end. A row the
+// signal server or a shell session adds starts at SessionReportedNone;
+// every other row (from before the column, seeded history) has
+// SessionReportedAll and is never sent.
+const (
+	SessionReportedNone  = 0
+	SessionReportedStart = 1
+	SessionReportedAll   = 2
+)
+
+// ConnKindOf names the ConnType a controller sends with PunchHole and
+// RequestRelay: remote, file, port_forward (RDP is a port forward to
+// 3389), camera or terminal; "" for a value it doesn't know.
+func ConnKindOf(connType int32) string {
+	switch connType {
+	case 0:
+		return "remote"
+	case 1:
+		return "file"
+	case 2, 3:
+		return "port_forward"
+	case 4:
+		return "camera"
+	case 5:
+		return "terminal"
+	}
+	return ""
+}
 
 // EndsSession reports whether an audit report of a connection closes a
 // session EndSessionOnCloseSQL can find: action "close" with a session id.
@@ -62,6 +103,9 @@ type PeerConnectionSession struct {
 	// desktop let in after the server vouched for it (A284), "" otherwise.
 	Kind   string `json:"kind,omitempty"`
 	Active bool   `json:"active"`
+	// ConnKind is what the controller asked for (ConnKindOf), stored
+	// with a new row; it is not in the answers of the sessions list.
+	ConnKind string `json:"-"`
 }
 
 // FillDerived sets Active and DurationSeconds from StartedAt/EndedAt.

@@ -609,6 +609,11 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	s.jobs.Add("audit forwarding", func(ctx context.Context) {
 		s.deps.Integrations.RunAuditFeed(ctx, lease(kit.LeaseAuditForward))
 	})
+	// the starts and ends of remote sessions, from the signal server's
+	// table; one instance hands them out
+	s.jobs.Add("session events", func(ctx context.Context) {
+		s.deps.Integrations.RunSessionFeed(ctx, lease(kit.LeaseSessionEvents))
+	})
 	// Alert mails and evaluations beside a request end with the console:
 	// the job below cancels them and waits for them when the jobs stop.
 	alertWork, stopAlertWork := context.WithCancel(context.Background())

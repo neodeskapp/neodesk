@@ -130,6 +130,8 @@ type Service struct {
 	nudge chan struct{}
 	// auditNudge wakes the audit feed (PokeAudit)
 	auditNudge chan struct{}
+	// sessionNudge wakes the session feed (PokeSessions)
+	sessionNudge chan struct{}
 	// idleAdvanced is when the audit feed last moved its cursor with no
 	// target wanting the entries
 	idleAdvanced time.Time
@@ -164,7 +166,7 @@ func New(o Options) *Service {
 		o.Version = func() string { return "" }
 	}
 	s := &Service{
-		o: o, id: uuid.NewString(), nudge: make(chan struct{}, 1), auditNudge: make(chan struct{}, 1), sinks: map[string]Sink{},
+		o: o, id: uuid.NewString(), nudge: make(chan struct{}, 1), auditNudge: make(chan struct{}, 1), sessionNudge: make(chan struct{}, 1), sinks: map[string]Sink{},
 		jitter: func() float64 { return rand.Float64()*2 - 1 },
 	}
 	s.AddSink(&endpoints{s: s})
