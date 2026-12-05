@@ -222,6 +222,10 @@
       },
       {
        "count": 0,
+       "name": "audit_refs"
+      },
+      {
+       "count": 0,
        "name": "billing_contracts"
       },
       {
