@@ -1,7 +1,7 @@
 # The checks of the server repository in one workflow: the repo checks,
 # the Go server (vet, tests on SQLite and PostgreSQL), the web app, the
 # console against a running server (contract suite and Playwright) and
-# the CDAP SDKs.
+# the CDAP SDKs and the contributed monitoring stack.
 #
 # A pull request runs only the parts its files touch, and the Go tests
 # in their quick form: without the race detector, and PostgreSQL only for
@@ -49,6 +49,8 @@ jobs:
       console: ${{ steps.parts.outputs.console }}
       build: ${{ steps.parts.outputs.build }}
       cdap: ${{ steps.parts.outputs.cdap }}
+      contrib: ${{ steps.parts.outputs.contrib }}
+      monitoring_metrics: ${{ steps.parts.outputs.monitoring_metrics }}
       full: ${{ steps.parts.outputs.full }}
       mode: ${{ steps.parts.outputs.mode }}
       race: ${{ steps.parts.outputs.race }}
@@ -89,6 +91,9 @@ jobs:
           # a change to the server runs them
           web=$(part '^(web-ui/|neodesk-server/)')
           cdap=$(part '^(sdks/|bridges/|neodesk-server/cdap/)')
+          contrib=$(part '^contrib/')
+          # The monitoring queries also depend on the names the server exports.
+          monitoring_metrics=$(part '^neodesk-server/(metrics/|metrics_start\.go$|main\.go$|api/server\.go$|relaynode/agent/agent\.go$|console/(maintenance/|metrics(_test)?\.go$|server\.go$)|go\.(mod|sum)$)')
           # The console suite runs against the whole server, so any change
           # to what the server is made of runs it; tests of Go packages and
           # the repo's own tools do not
@@ -115,6 +120,7 @@ jobs:
           {
             echo "go=$go"; echo "web=$web"; echo "console=$console"; echo "build=$build"
             echo "cdap=$cdap"; echo "full=$full"; echo "mode=$mode"; echo "race=$race"
+            echo "contrib=$contrib"; echo "monitoring_metrics=$monitoring_metrics"
             echo "tests=$tests"
           } | tee -a "$GITHUB_OUTPUT"
 
@@ -900,6 +906,38 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # What contrib/ ships: every contrib/<name>/check.sh
+  contrib:
+    needs: changes
+    if: needs.changes.outputs.contrib == 'true' || needs.changes.outputs.monitoring_metrics == 'true'
+    name: contrib
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: neodesk-server/go.mod
+          cache-dependency-path: neodesk-server/go.sum
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12.13'
+
+      - name: Run each directory's check
+        run: |
+          set -euo pipefail
+          found=0
+          for check in contrib/*/check.sh; do
+            [ -f "$check" ] || continue
+            found=1
+            echo "::group::$check"
+            bash "$check"
+            echo "::endgroup::"
+          done
+          [ "$found" = 1 ] || { echo "no contrib/*/check.sh found"; exit 1; }
+
   # The CDAP SDKs (sdks/) and the reference bridges (bridges/) against the
   # gateway: neodesk-server/cdap/sdk_examples_test.go runs each SDK's
   # example and each bridge with its example config. CDAP_SDK_TESTS=1 makes
@@ -947,7 +985,7 @@ jobs:
   # Green when every part that ran passed; parts the change did not touch
   # are skipped and count as passed
   passed:
-    needs: [changes, checks, kubernetes, go-checks, go-test, go-test-cache, shared-state, web, build, contract, e2e, e2e-fresh, cdap]
+    needs: [changes, checks, kubernetes, go-checks, go-test, go-test-cache, shared-state, web, build, contract, e2e, e2e-fresh, cdap, contrib]
     if: always()
     name: CI passed
     runs-on: ubuntu-latest

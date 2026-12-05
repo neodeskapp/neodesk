@@ -223,18 +223,16 @@ so check the `job=~"neodesk.*"` selectors.
 
 ## Check the files
 
-Run these from `prometheus/` after changing the rules or the config:
+Run this from the repository root on Linux with Docker, Python 3.12 and
+the Go toolchain in `neodesk-server/go.mod`:
 
 ```sh
-promtool check rules neodesk-alerts.yml
-promtool test rules neodesk-alerts.test.yml
-promtool check config prometheus.yml
+bash contrib/monitoring/check.sh
 ```
 
-`check config` reads the token file, so outside the container run it with a
-file at `/run/secrets/metrics_token` or with the path changed. Without a
-local promtool:
-
-```sh
-docker run --rm -v "$PWD:/w" -w /w --entrypoint promtool prom/prometheus:v3.16.0 test rules neodesk-alerts.test.yml
-```
+The script validates the Compose file, the Prometheus config and rule
+tests, and the Grafana provisioning and dashboard queries. It compares
+queried metric names with samples from the NeoDesk collectors. It uses
+placeholder values for `METRICS_TOKEN` and `GRAFANA_ADMIN_PASSWORD` and
+does not start the monitoring stack. CI runs it on every change under
+`contrib/` and to the server's metrics.
