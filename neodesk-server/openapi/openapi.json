@@ -115119,8 +115119,7 @@
       "description": "******** when a signing secret is stored, empty otherwise. The answer of integrations create holds the secret itself once"
      },
      "settings": {
-      "type": "object",
-      "description": "The settings of the kind, such as topic, server, priority, format, language and time_zone"
+      "$ref": "#/components/schemas/IntegrationTargetSettings"
      },
      "secrets": {
       "type": "object",
@@ -115191,6 +115190,92 @@
      "secrets",
      "enabled"
     ]
+   },
+   "IntegrationTargetSettings": {
+    "type": "object",
+    "description": "Settings for a syslog target or notification channel. Unset syslog settings use their defaults.",
+    "additionalProperties": true,
+    "properties": {
+     "format": {
+      "type": "string",
+      "enum": [
+       "json",
+       "cef"
+      ],
+      "default": "json",
+      "description": "Syslog payload format. JSON carries the full event. CEF carries an event as a Common Event Format line."
+     },
+     "framing": {
+      "type": "string",
+      "enum": [
+       "octet",
+       "newline"
+      ],
+      "default": "octet",
+      "description": "TCP and TLS framing. Octet counting prefixes the byte length and a space. Newline framing escapes line breaks in the payload and ends each message with LF for receivers that read a message per line, such as a Wazuh 4.x manager. UDP ignores this setting and sends one message per datagram."
+     },
+     "header": {
+      "type": "string",
+      "enum": [
+       "rfc5424",
+       "rfc3164"
+      ],
+      "default": "rfc5424",
+      "description": "Syslog header format. RFC 5424 uses the configured app name. RFC 3164 uses a BSD syslog timestamp in UTC and the fixed program tag neodesk."
+     },
+     "facility": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 23
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": 13,
+      "description": "Syslog facility, a whole number from 0 to 23, also accepted as text. Default 13 is log audit."
+     },
+     "app_name": {
+      "type": "string",
+      "maxLength": 48,
+      "default": "neodesk",
+      "description": "RFC 5424 APP-NAME, in printable ASCII without spaces. An empty value uses neodesk."
+     },
+     "hostname": {
+      "type": "string",
+      "maxLength": 255,
+      "description": "Host name in the syslog header, in printable ASCII without spaces. An empty value uses the server's name."
+     },
+     "ca_pem": {
+      "type": "string",
+      "description": "CA certificates in PEM for a TLS receiver. An empty value uses the system trust store."
+     },
+     "tls_server_name": {
+      "type": "string",
+      "description": "Expected name on the TLS receiver's certificate. An empty value uses the host in the target URL."
+     },
+     "topic": {
+      "type": "string",
+      "description": "The ntfy topic to publish to."
+     },
+     "server": {
+      "type": "string",
+      "description": "The address of an ntfy or Gotify server."
+     },
+     "priority": {
+      "description": "The notification priority, 1 to 5 for ntfy, 0 to 10 for Gotify, or -2 to 1 for Pushover."
+     },
+     "language": {
+      "type": "string",
+      "description": "Console language used in notification messages."
+     },
+     "time_zone": {
+      "type": "string",
+      "description": "Time zone used in notification messages."
+     }
+    }
    },
    "IntegrationTargetInput": {
     "type": "object",
@@ -115283,8 +115368,8 @@
       "description": "The webhook's signing secret, at least 16 characters. A new webhook without one, or with ********, gets a random one. ******** keeps the stored one"
      },
      "settings": {
-      "type": "object",
-      "description": "The settings of the kind. ntfy: topic, server, priority (1 to 5); gotify: server, priority (0 to 10); pushover: priority (-2 to 1); syslog: format (json or cef), facility (0 to 23), app_name, hostname, ca_pem, tls_server_name; every channel: language and time_zone. The object replaces the settings"
+      "$ref": "#/components/schemas/IntegrationTargetSettings",
+      "description": "The object replaces all settings when supplied. Omitted members of the object use their defaults."
      },
      "secrets": {
       "type": "object",

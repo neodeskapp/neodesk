@@ -4557,7 +4557,7 @@
   },
   {
    "name": "integrations create",
-   "summary": "Add a webhook or notification channel. A webhook without a secret gets one, shown only in this answer.",
+   "summary": "Add a webhook, syslog target or notification channel. A webhook without a secret gets one, shown only in this answer.",
    "route": "POST /api/integrations/targets",
    "examples": [
     "neodesk integrations create -f kind=webhook -f name=Ops -f url=https://hooks.example.com/neodesk -F 'events=[\"alert.raised\",\"device.offline\"]'",
@@ -4567,9 +4567,10 @@
     "neodesk integrations create -f kind=ntfy -f name=Phone -F 'events=[\"alert.raised\"]' -F 'settings={\"topic\":\"neodesk-alerts\",\"priority\":4}'",
     "neodesk integrations create -f kind=gotify -f name=Gotify -F 'events=[\"alert.raised\"]' -F 'settings={\"server\":\"https://gotify.example.com\"}' -F 'secrets={\"token\":\"<application token>\"}'",
     "neodesk integrations create -f kind=pushover -f name=On-call -F 'events=[\"alert.raised\"]' -F 'secrets={\"user_key\":\"<user or group key>\",\"app_token\":\"<API token>\"}'",
-    "neodesk integrations create -f kind=syslog -f name=SIEM -f url=tls://siem.example.com:6514 -F 'events=[\"audit.entry\",\"signin.succeeded\",\"signin.failed\",\"signin.locked_out\"]' -F 'settings={\"format\":\"cef\"}'"
+    "neodesk integrations create -f kind=syslog -f name=SIEM -f url=tls://siem.example.com:6514 -F 'events=[\"audit.entry\",\"signin.succeeded\",\"signin.failed\",\"signin.locked_out\"]' -F 'settings={\"format\":\"cef\"}'",
+    "neodesk integrations create -f kind=syslog -f name=SIEM -f url=tcp://siem.example.com:514 -F 'events=[\"audit.entry\"]' -F 'settings={\"framing\":\"newline\",\"header\":\"rfc3164\"}'"
    ],
-   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing. Fields: kind, name, url, events (list), scope_type (organization or device_group), scope_id, headers (object), secret, settings (object), secrets (object), enabled. Notification channels have a kind of their own and no url: slack, teams and discord take secrets.webhook_url; ntfy takes settings.topic and optionally settings.server (https://ntfy.sh without), settings.priority (1 to 5) and secrets.token; gotify takes settings.server, secrets.token and optionally settings.priority (0 to 10); pushover takes secrets.user_key, secrets.app_token and optionally settings.priority (-2 to 1). Every channel can set settings.language (a console language) and settings.time_zone (such as Europe/Berlin) for its messages.",
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing. Fields: kind, name, url, events (list), scope_type (organization or device_group), scope_id, headers (object), secret, settings (object), secrets (object), enabled. Notification channels have a kind of their own and no url: slack, teams and discord take secrets.webhook_url; ntfy takes settings.topic and optionally settings.server (https://ntfy.sh without), settings.priority (1 to 5) and secrets.token; gotify takes settings.server, secrets.token and optionally settings.priority (0 to 10); pushover takes secrets.user_key, secrets.app_token and optionally settings.priority (-2 to 1). Every channel can set settings.language (a console language) and settings.time_zone (such as Europe/Berlin) for its messages. For syslog, settings.framing is octet (default) or newline over TCP or TLS. UDP ignores framing. Set settings.header to rfc5424 (default) or rfc3164 (program tag neodesk). Choose newline for receivers that read one message per line, such as a Wazuh 4.x manager.",
    "permission": "server.config"
   },
   {
@@ -4688,7 +4689,7 @@
   },
   {
    "name": "integrations update",
-   "summary": "Change a webhook or channel. Give the fields to change; a secret sent as ******** stays as it is.",
+   "summary": "Change a webhook, syslog target or notification channel. Give the fields to change; a secret sent as ******** stays as it is.",
    "route": "PATCH /api/integrations/targets/{id}",
    "args": [
     {
@@ -4697,9 +4698,10 @@
     }
    ],
    "examples": [
-    "neodesk integrations update <id> -F enabled=false"
+    "neodesk integrations update <id> -F enabled=false",
+    "neodesk integrations update <id> -F 'settings={\"format\":\"cef\",\"framing\":\"newline\",\"header\":\"rfc3164\"}'"
    ],
-   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The settings object replaces all settings when supplied. Include the settings you want to keep. For syslog, framing defaults to octet and header to rfc5424. See integrations create for the available values.",
    "permission": "server.config"
   },
   {

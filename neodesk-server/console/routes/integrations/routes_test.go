@@ -366,3 +366,37 @@ func TestRuleChannelsAndChannelNames(t *testing.T) {
 		}
 	})
 }
+
+func TestSyslogWireSettingsAPI(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		a := routetest.New(t, routetest.Options{DB: db}).As("admin")
+		const path = "/api/integrations/targets"
+		const create = `{"kind":"syslog","name":"Logs","url":"tcp://siem.example.com","events":["audit.entry"],"settings":`
+		for _, settings := range []string{
+			`{"framing":"line"}`, `{"framing":12}`, `{"framing":null}`, `{"framing":""}`,
+			`{"header":"rfc1234"}`, `{"header":{}}`, `{"header":null}`, `{"header":""}`,
+		} {
+			r := a.Do("POST", path, create+settings+"}")
+			if r.Status != http.StatusBadRequest || !strings.Contains(r.Body, "invalid_settings") {
+				t.Errorf("settings %s: %d %s", settings, r.Status, r.Body)
+			}
+		}
+		var made struct {
+			ID       string            `json:"id"`
+			Settings map[string]string `json:"settings"`
+		}
+		data(t, a.Do("POST", path, create+`{"framing":"newline","header":"rfc3164"}}`), &made)
+		if made.Settings["framing"] != "newline" || made.Settings["header"] != "rfc3164" {
+			t.Fatalf("created: %+v", made)
+		}
+		r := a.Do("PATCH", path+"/"+made.ID, `{"settings":{"framing":"bogus"}}`)
+		if r.Status != http.StatusBadRequest || !strings.Contains(r.Body, "invalid_settings") {
+			t.Errorf("invalid update: %d %s", r.Status, r.Body)
+		}
+		made.Settings = nil
+		data(t, a.Do("PATCH", path+"/"+made.ID, `{"url":"udp://siem.example.com","settings":{"framing":"octet","header":"rfc5424"}}`), &made)
+		if made.Settings["framing"] != "octet" || made.Settings["header"] != "rfc5424" {
+			t.Fatalf("updated: %+v", made)
+		}
+	})
+}

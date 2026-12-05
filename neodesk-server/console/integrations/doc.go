@@ -53,10 +53,15 @@
 //
 // # Syslog targets and the audit log
 //
-// A syslog target (syslog.go) sends events to a SIEM as RFC 5424 messages
-// over TLS, TCP or UDP, with the payload as JSON or a CEF line. Its sink is
-// an OrderedSink (ordered.go): each target gets its events one after the
-// other in the order they were emitted, only the oldest waiting one is
+// A syslog target (syslog.go) sends events to a SIEM over TLS, TCP or UDP
+// as JSON or CEF. It defaults to an RFC 5424 header and octet counting on
+// TLS and TCP. Choose newline framing for receivers that read a message
+// per line, such as a Wazuh 4.x manager. Choose an RFC 3164 header for
+// receivers that expect a BSD syslog header with the program tag neodesk.
+// UDP sends one message per datagram and ignores the framing setting.
+//
+// Its sink is an OrderedSink (ordered.go): each target gets its events
+// in the order they were emitted, only the oldest waiting one is
 // tried, and what a target that was down missed goes out once it is back.
 // Event and delivery ids are time-ordered UUIDs, which gives that order.
 //

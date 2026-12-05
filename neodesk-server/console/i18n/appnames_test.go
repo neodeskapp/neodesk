@@ -51,6 +51,8 @@ var otherMeaning = map[string]string{
 	// the server that takes a syslog target's messages
 	"auditforward.ca_pem_hint":          "a syslog receiver",
 	"auditforward.error_host_empty":     "a syslog receiver",
+	"auditforward.framing_hint":         "a syslog receiver",
+	"auditforward.header_hint":          "a syslog receiver",
 	"auditforward.host_hint":            "a syslog receiver",
 	"auditforward.state_off_gone":       "a syslog receiver",
 	"auditforward.test_ok_udp":          "a syslog receiver",

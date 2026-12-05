@@ -18,10 +18,9 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
-// A syslog target sends events to a SIEM or log server as RFC 5424
-// messages: over TCP with TLS (RFC 5425, the default port 6514), plain
-// TCP (octet counting, RFC 6587) or UDP (RFC 5426, one message per
-// datagram). The message is the webhook payload as JSON, or a CEF line.
+// A syslog target sends events to a SIEM or log server over TLS (default
+// port 6514), TCP or UDP. The message is the webhook payload as JSON, or
+// a CEF line.
 // Its own sink (syslogSinkName) sends each target's events in the order
 // they were emitted and keeps what a target that is down missed until it
 // is back (OrderedSink).
@@ -30,8 +29,11 @@ import (
 // Settings:
 //
 //	format           "json" (default) or "cef"
+//	framing          "octet" (default) or "newline" for TLS and TCP.
+//	                 UDP ignores it and sends one message per datagram.
+//	header           "rfc5424" (default) or "rfc3164" with tag "neodesk"
 //	facility         0 to 23, default 13 (log audit)
-//	app_name         the APP-NAME field, default "neodesk"
+//	app_name         the RFC 5424 APP-NAME field, default "neodesk"
 //	hostname         the HOSTNAME field, default the server's name
 //	ca_pem           certificates (PEM) the receiver's certificate must
 //	                 chain to, instead of the system's
@@ -51,6 +53,11 @@ const syslogSinkName = "syslog"
 var syslogPorts = map[string]string{"tls": "6514", "tcp": "514", "udp": "514"}
 
 const (
+	syslogOctet   = "octet"
+	syslogNewline = "newline"
+	syslogRFC5424 = "rfc5424"
+	syslogRFC3164 = "rfc3164"
+
 	syslogDialTimeout  = 10 * time.Second
 	syslogWriteTimeout = 10 * time.Second
 	// syslogUDPMax is the largest message sent over UDP; a larger one
@@ -97,6 +104,8 @@ func (syslogPreset) CheckAddress(g *Guard, raw string) (string, error) {
 // SyslogSettings are a syslog target's settings, defaults filled in.
 type SyslogSettings struct {
 	Format        string
+	Framing       string
+	Header        string
 	Facility      int
 	AppName       string
 	Hostname      string
@@ -105,7 +114,7 @@ type SyslogSettings struct {
 }
 
 func syslogSettings(t *Target) (SyslogSettings, error) {
-	st := SyslogSettings{Format: "json", Facility: 13, AppName: "neodesk"}
+	st := SyslogSettings{Format: "json", Framing: syslogOctet, Header: syslogRFC5424, Facility: 13, AppName: "neodesk"}
 	m := t.Settings
 	if v, ok := m["format"]; ok && v != nil && v != "" {
 		f, _ := v.(string)
@@ -113,6 +122,20 @@ func syslogSettings(t *Target) (SyslogSettings, error) {
 			return st, invalid("settings", "The format is json or cef.")
 		}
 		st.Format = f
+	}
+	if v, ok := m["framing"]; ok {
+		f, _ := v.(string)
+		if f != syslogOctet && f != syslogNewline {
+			return st, invalid("settings", "The framing is octet or newline.")
+		}
+		st.Framing = f
+	}
+	if v, ok := m["header"]; ok {
+		h, _ := v.(string)
+		if h != syslogRFC5424 && h != syslogRFC3164 {
+			return st, invalid("settings", "The header is rfc5424 or rfc3164.")
+		}
+		st.Header = h
 	}
 	if v, ok := m["facility"]; ok && v != nil && v != "" {
 		n, ok := number(v)
@@ -199,7 +222,7 @@ func (p syslogPreset) Send(ctx context.Context, s *Service, t *Target, _ Opened,
 		return Attempt{Err: err.Error(), Duration: time.Since(start), Final: IsBlocked(err)}
 	}
 	defer c.Close()
-	if err := c.write(msg); err != nil {
+	if err := c.write(msg, st.Framing); err != nil {
 		return Attempt{Err: err.Error(), Duration: time.Since(start)}
 	}
 	return Attempt{OK: true, Duration: time.Since(start)}
@@ -277,7 +300,7 @@ func (k *syslogSink) DeliverBatch(ctx context.Context, targetID string, ds []*De
 		if err != nil {
 			return i, Attempt{Err: err.Error(), Final: true}
 		}
-		if err := c.write(msg); err != nil {
+		if err := c.write(msg, st.Framing); err != nil {
 			k.drop(t.ID)
 			var final bool
 			if errors.Is(err, errTooLarge) {
@@ -335,12 +358,17 @@ func (k *syslogSink) drop(id string) {
 type syslogConn struct {
 	raw     net.Conn // the TCP or UDP connection under TLS
 	w       net.Conn // what messages are written to
-	stream  bool     // TCP or TLS: octet counting
+	stream  bool     // TCP or TLS
 	version int64    // the target's updated_ms it was made for
 	used    time.Time
 }
 
 var errTooLarge = errors.New("the message is too large for UDP")
+
+var syslogLineBreaks = strings.NewReplacer(
+	"\r", `\r`, "\n", `\n`, "\v", `\u000b`, "\f", `\u000c`,
+	"\u0085", `\u0085`, "\u2028", `\u2028`, "\u2029", `\u2029`,
+)
 
 func dialSyslog(ctx context.Context, g *Guard, t *Target, st SyslogSettings) (*syslogConn, error) {
 	scheme, addr, _ := strings.Cut(t.URL, "://")
@@ -406,10 +434,14 @@ func (c *syslogConn) alive() bool {
 	return errors.As(err, &ne) && ne.Timeout()
 }
 
-func (c *syslogConn) write(msg []byte) error {
+func (c *syslogConn) write(msg []byte, framing string) error {
 	c.used = time.Now()
 	if c.stream {
-		msg = append([]byte(strconv.Itoa(len(msg))+" "), msg...)
+		if framing == syslogNewline {
+			msg = append([]byte(syslogLineBreaks.Replace(string(msg))), '\n')
+		} else {
+			msg = append([]byte(strconv.Itoa(len(msg))+" "), msg...)
+		}
 	} else if len(msg) > syslogUDPMax {
 		return errTooLarge
 	}
@@ -423,16 +455,24 @@ func (c *syslogConn) write(msg []byte) error {
 
 // Severities of RFC 5424.
 const (
-	sevWarning = 4
-	sevNotice  = 5
-	sevInfo    = 6
+	sevCritical = 2
+	sevWarning  = 4
+	sevNotice   = 5
+	sevInfo     = 6
 )
 
-// severityOf is an event's syslog severity: warning for what someone
-// should look at, notice for failed sign-in steps, informational for the
-// rest.
-func severityOf(t Type) int {
-	switch t {
+// severityOf honors the event's severity. A quiet-hours summary uses
+// its most severe alert when it only has per-alert severities.
+func severityOf(ev Event) int {
+	if sev, ok := explicitSeverity(ev.Data["severity"]); ok {
+		return sev
+	}
+	if ev.Type == AlertSummary {
+		if sev, ok := summarySeverity(ev.Data["alerts"]); ok {
+			return sev
+		}
+	}
+	switch ev.Type {
 	case SignInLockedOut, SignInBlocked, AlertRaised:
 		return sevWarning
 	case SignInFailed, SignInSecondFactorFailed:
@@ -441,8 +481,41 @@ func severityOf(t Type) int {
 	return sevInfo
 }
 
-// syslogMessage is the RFC 5424 message of an event: header, no
-// structured data, and the payload as JSON or a CEF line. The JSON
+func explicitSeverity(v any) (int, bool) {
+	s, _ := v.(string)
+	switch strings.ToLower(s) {
+	case "critical":
+		return sevCritical, true
+	case "warning":
+		return sevWarning, true
+	case "info":
+		return sevInfo, true
+	}
+	return 0, false
+}
+
+func summarySeverity(v any) (int, bool) {
+	// The alert list can be typed at emission or decoded from queue JSON.
+	var alerts []struct {
+		Severity any `json:"severity"`
+	}
+	if v == nil {
+		return 0, false
+	}
+	raw, err := json.Marshal(v)
+	if err != nil || json.Unmarshal(raw, &alerts) != nil {
+		return 0, false
+	}
+	highest, found := sevInfo, false
+	for _, alert := range alerts {
+		if sev, ok := explicitSeverity(alert.Severity); ok {
+			highest, found = min(highest, sev), true
+		}
+	}
+	return highest, found
+}
+
+// syslogMessage is the header and the payload as JSON or CEF. The JSON
 // carries the device's field values (fieldsFor); a CEF line has no place
 // for keys of its own and leaves them out.
 func syslogMessage(ctx context.Context, s *Service, t *Target, st SyslogSettings, deliveryID string, ev Event) ([]byte, error) {
@@ -458,10 +531,11 @@ func syslogMessage(ctx context.Context, s *Service, t *Target, st SyslogSettings
 	if at.IsZero() {
 		at = httpx.TimeOf(time.Now())
 	}
+	sev := severityOf(ev)
 	var body []byte
 	switch st.Format {
 	case "cef":
-		body = []byte(cefLine(ev, version))
+		body = []byte(cefLine(ev, version, sev))
 	default:
 		ev = s.fieldsFor(ctx, t, ev)
 		var err error
@@ -470,8 +544,13 @@ func syslogMessage(ctx context.Context, s *Service, t *Target, st SyslogSettings
 			return nil, errors.New("the event can't be encoded")
 		}
 	}
-	head := fmt.Sprintf("<%d>1 %s %s %s - %s - ", st.Facility*8+severityOf(ev.Type),
-		at.UTC().Format("2006-01-02T15:04:05.000000Z"), host, headerField(st.AppName, 48), headerField(string(ev.Type), 32))
+	pri := st.Facility*8 + sev
+	if st.Header == syslogRFC3164 {
+		head := fmt.Sprintf("<%d>%s %s neodesk: ", pri, at.UTC().Format(time.Stamp), host)
+		return append([]byte(head), body...), nil
+	}
+	head := fmt.Sprintf("<%d>1 %s %s %s - %s - ", pri, at.UTC().Format("2006-01-02T15:04:05.000000Z"),
+		host, headerField(st.AppName, 48), headerField(string(ev.Type), 32))
 	return append([]byte(head), body...), nil
 }
 
@@ -495,12 +574,12 @@ func headerField(s string, n int) string {
 }
 
 // CEF severities (0 to 10) of the syslog ones.
-var cefSeverity = map[int]int{sevWarning: 7, sevNotice: 5, sevInfo: 3}
+var cefSeverity = map[int]int{sevCritical: 10, sevWarning: 7, sevNotice: 5, sevInfo: 3}
 
 // cefLine is an event as ArcSight's Common Event Format:
 // CEF:0|NeoDesk|NeoDesk Server|version|type|subject|severity|extension.
 // Audit entries carry the entry's fields, its chain number and hash.
-func cefLine(ev Event, version string) string {
+func cefLine(ev Event, version string, severity int) string {
 	if version == "" {
 		version = "-"
 	}
@@ -559,9 +638,84 @@ func cefLine(ev Event, version string) string {
 			add("outcome", "failure")
 		}
 	}
+	cefEventDetails(ev, add, custom)
 	add("request", ev.Link)
 	return "CEF:0|NeoDesk|NeoDesk Server|" + cefHeader(version) + "|" + cefHeader(string(ev.Type)) + "|" + cefHeader(subject) + "|" +
-		strconv.Itoa(cefSeverity[severityOf(ev.Type)]) + "|" + strings.Join(ext, " ")
+		strconv.Itoa(cefSeverity[severity]) + "|" + strings.Join(ext, " ")
+}
+
+// cefEventDetails uses standard extension keys where they fit and
+// labeled custom fields for NeoDesk IDs and event-specific data. cs4
+// always holds the destination device ID when the event has one.
+func cefEventDetails(ev Event, add func(string, string), custom func(string, string, string)) {
+	d := ev.Data
+	switch ev.Type {
+	case AlertRaised, AlertAcknowledged, AlertSummary:
+		custom("cs1", "ruleId", cefDataValue(d["rule_id"]))
+		if ev.Type == AlertSummary {
+			add("msg", cefDataValue(d["text"]))
+			add("cnt", cefDataValue(d["count"]))
+			custom("cs2", "alerts", cefDataValue(d["alerts"]))
+		} else {
+			add("msg", cefDataValue(d["message"]))
+			add("suser", cefDataValue(d["acknowledged_by"]))
+			if at, err := httpx.ParseTime(cefDataValue(d["triggered_at"])); err == nil {
+				add("start", strconv.FormatInt(at.UnixMilli(), 10))
+			}
+			custom("cs2", "alertId", cefDataValue(d["alert_id"]))
+			custom("cs3", "metric", cefDataValue(d["metric"]))
+			custom("cs5", "reading", cefDataFields(d, "value", "op", "threshold", "field", "field_label", "date", "days", "days_left"))
+		}
+	case TicketCreated, TicketChanged, TicketClosed, TicketCommented:
+		message, actor := cefDataValue(d["description"]), cefDataValue(d["created_by"])
+		details := []string{"created_by", "reporter", "source", "origin", "changed", "previous_status", "reopened", "comment"}
+		if comment, ok := d["comment"].(map[string]any); ok {
+			message, actor = cefDataValue(comment["body"]), cefDataValue(comment["author"])
+			details = append(details, "description")
+		}
+		add("msg", message)
+		add("suser", actor)
+		add("duser", cefDataValue(d["assigned_to"]))
+		custom("cs1", "ticketId", cefDataValue(d["id"]))
+		custom("cs2", "status", cefDataValue(d["status"]))
+		custom("cs3", "priority", cefDataValue(d["priority"]))
+		custom("cs5", "category", cefDataValue(d["category"]))
+		custom("cs6", "ticketDetails", cefDataFields(d, details...))
+	case SessionStarted, SessionEnded:
+		add("suser", cefDataValue(d["username"]))
+		add("shost", cefDataValue(d["from_name"]))
+		custom("cs1", "sessionId", cefDataValue(d["session_id"]))
+		custom("cs2", "sourceDeviceId", cefDataValue(d["from_id"]))
+		custom("cs3", "transport", cefDataValue(d["transport"]))
+	}
+}
+
+func cefDataFields(data map[string]any, keys ...string) string {
+	out := make(map[string]any)
+	for _, key := range keys {
+		if v := data[key]; v != nil && v != "" {
+			out[key] = v
+		}
+	}
+	if len(out) == 0 {
+		return ""
+	}
+	return cefDataValue(out)
+}
+
+func cefDataValue(v any) string {
+	switch v := v.(type) {
+	case nil:
+		return ""
+	case string:
+		return v
+	default:
+		raw, err := json.Marshal(v)
+		if err != nil {
+			return ""
+		}
+		return string(raw)
+	}
 }
 
 // auditDataOf reads an event's "audit" data, as made or as read back from
