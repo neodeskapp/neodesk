@@ -794,7 +794,7 @@ func (s *Server) handleRegisterPk(msg *pb.RegisterPk, raddr *net.UDPAddr) {
 	if registerPkAccepted(msg, resp) {
 		s.peers.MoveToUDP(msg.Id, raddr)
 	} else if rpk := resp.GetRegisterPkResponse(); rpk != nil && rpk.GetResult() == pb.RegisterPkResponse_NOT_DEPLOYED {
-		s.retainPendingRegisterPk(msg.Id, raddr)
+		s.retainPendingRegisterPk(msg.Id, msg.Uuid, raddr)
 	}
 	s.sendUDP(resp, raddr)
 }
@@ -803,12 +803,23 @@ func (s *Server) handleRegisterPk(msg *pb.RegisterPk, raddr *net.UDPAddr) {
 // approval when its first message was RegisterPk, as a NeoDesk client's is:
 // it sends no RegisterPeer while it waits, so without this the server holds
 // no transport to ask it for its key on approval (startApprovalListener).
-// An endpoint a RegisterPeer already holds stays as it is.
-func (s *Server) retainPendingRegisterPk(id string, raddr *net.UDPAddr) {
-	if !s.isPendingEnrollment(id) || s.peers.GetLocal(id) != nil {
+// A later RegisterPk from another UDP endpoint with the uuid of the
+// device's request moves it there: the app restarted its rendezvous
+// mediator on a new socket and listens only on that one (#843). A TCP or
+// WebSocket transport stays as it is.
+func (s *Server) retainPendingRegisterPk(id string, uuid []byte, raddr *net.UDPAddr) {
+	if !s.isPendingEnrollment(id) {
 		return
 	}
-	s.retainPendingSignalPeer(id, raddr.String(), raddr, 0, peer.ConnUDP)
+	held := s.peers.GetLocal(id)
+	if held == nil {
+		s.retainPendingSignalPeer(id, raddr.String(), raddr, 0, peer.ConnUDP)
+		return
+	}
+	if held.ConnType != peer.ConnUDP || held.UDPAddr == nil || held.UDPAddr.String() == raddr.String() || !s.pendingRegisterUUIDIs(id, uuid) {
+		return
+	}
+	s.retainPendingSignalPeer(id, raddr.String(), raddr, held.Serial, peer.ConnUDP)
 }
 
 // registerPkAccepted reports whether resp accepted msg as the identity of
@@ -4021,6 +4032,24 @@ func (s *Server) notePendingRegisterUUID(peerID string, uuid []byte) {
 	if err := s.db.SetConfig(key, string(data)); err != nil {
 		log.Printf("[signal] Enrollment: could not note the uuid of %s: %v", peerID, err)
 	}
+}
+
+// pendingRegisterUUIDIs reports whether uuid is the one the device's
+// waiting request noted from its first RegisterPk.
+func (s *Server) pendingRegisterUUIDIs(peerID string, uuid []byte) bool {
+	if s.db == nil || len(uuid) == 0 || len(uuid) > maxRegisterPkUUID {
+		return false
+	}
+	raw, err := s.db.GetConfig("pending_device_" + peerID)
+	if err != nil || raw == "" {
+		return false
+	}
+	request := map[string]any{}
+	if json.Unmarshal([]byte(raw), &request) != nil {
+		return false
+	}
+	noted, _ := request[pendingRegisterUUIDField].(string)
+	return noted != "" && noted == fmt.Sprintf("%x", normalizePeerUUIDBytes(uuid))
 }
 
 // pendingEnrollmentInfo mirrors the JSON schema used by the API package
