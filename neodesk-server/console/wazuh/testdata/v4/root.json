@@ -1,0 +1,15 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "title": "Wazuh API REST",
+   "api_version": "4.14.11",
+   "revision": "rc2",
+   "license_name": "GPL 2.0",
+   "license_url": "https://github.com/wazuh/wazuh/blob/v4.14.11/LICENSE",
+   "hostname": "wazuh.manager",
+   "timestamp": "2026-12-05T21:46:10Z"
+  },
+  "error": 0
+ }
+}

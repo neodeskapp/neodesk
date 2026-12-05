@@ -1,0 +1,271 @@
+package wazuh_test
+
+import (
+	"encoding/json"
+	"encoding/pem"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+)
+
+func data(t *testing.T, res routetest.Answer, into any) {
+	t.Helper()
+	if res.Status != http.StatusOK {
+		t.Fatalf("status %d: %s", res.Status, res.Body)
+	}
+	var out struct {
+		Success bool            `json:"success"`
+		Data    json.RawMessage `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(res.Body), &out); err != nil || !out.Success {
+		t.Fatalf("answer %s (%v)", res.Body, err)
+	}
+	if into != nil {
+		if err := json.Unmarshal(out.Data, into); err != nil {
+			t.Fatalf("data %s: %v", out.Data, err)
+		}
+	}
+}
+
+type view struct {
+	ID              string `json:"id"`
+	Scope           string `json:"scope"`
+	Name            string `json:"name"`
+	APIURL          string `json:"api_url"`
+	APIUser         string `json:"api_user"`
+	APIPassword     string `json:"api_password"`
+	IndexerPassword string `json:"indexer_password"`
+	MinLevel        int    `json:"min_level"`
+	Budget          int    `json:"request_budget"`
+	Version         string `json:"version"`
+	LastTestOK      bool   `json:"last_test_ok"`
+	LastTest        *struct {
+		OK bool `json:"ok"`
+	} `json:"last_test"`
+}
+
+const base = "/api/integrations/wazuh/connections"
+
+// recordedWazuh is a Wazuh API and indexer that replays the answers of
+// console/wazuh/testdata/v4, recorded from Wazuh 4.14.11.
+func recordedWazuh(t *testing.T, override map[string]string) *httptest.Server {
+	routes := map[string]string{
+		"POST /security/user/authenticate": "authenticate",
+		"GET /":                            "root",
+		"GET /cluster/status":              "cluster_status",
+		"GET /security/users/me/policies":  "me_policies",
+		"GET /_plugins/_security/authinfo": "indexer_authinfo",
+		"GET /_cluster/health":             "indexer_health",
+	}
+	for k, v := range override {
+		routes[k] = v
+	}
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		name := routes[r.Method+" "+r.URL.Path]
+		if strings.HasSuffix(r.URL.Path, "/_search") {
+			name = "indexer_search"
+		}
+		raw, err := os.ReadFile(filepath.Join("..", "..", "wazuh", "testdata", "v4", name+".json"))
+		if name == "" || err != nil {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		var rec struct {
+			Status int             `json:"status"`
+			Body   json.RawMessage `json:"body"`
+		}
+		_ = json.Unmarshal(raw, &rec)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(rec.Status)
+		var text string
+		if json.Unmarshal(rec.Body, &text) == nil {
+			_, _ = w.Write([]byte(text))
+			return
+		}
+		_, _ = w.Write(rec.Body)
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func caOf(srv *httptest.Server) string {
+	return string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: srv.Certificate().Raw}))
+}
+
+// Connections are server settings: only an account with server.config
+// sees or changes them. Passwords come back masked and the mask sent back
+// keeps them; no audit entry holds one.
+func TestConnectionsNeedServerConfigAndKeepPasswordsMasked(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := routetest.New(t, routetest.Options{DB: db})
+		w.Server.Deps().Integrations.UseGuard(&integrations.Guard{AllowLoopback: true})
+		for _, role := range []string{"viewer", "operator"} {
+			for _, req := range [][2]string{{"GET", base}, {"POST", base}, {"GET", "/api/integrations/wazuh/roles"}, {"POST", base + "/wzc_x/test"}, {"POST", base + "/wzc_x/setup"}} {
+				if res := w.As(role).Do(req[0], req[1], "{}"); res.Status != http.StatusForbidden {
+					t.Errorf("%s %s %s: %d", role, req[0], req[1], res.Status)
+				}
+			}
+		}
+		if res := w.SignedOut().Do("GET", base, ""); res.Status != http.StatusUnauthorized && res.Status != http.StatusForbidden {
+			t.Errorf("nobody lists connections: %d", res.Status)
+		}
+
+		srv := recordedWazuh(t, nil)
+		a := w.As("admin")
+		const password = "Wazuh-Api-s3cr3t."
+		body, _ := json.Marshal(map[string]any{"name": "Fernhill", "api_url": srv.URL, "indexer_url": srv.URL, "ca_certs": caOf(srv),
+			"api_password": password, "indexer_password": password})
+		var made view
+		data(t, a.Do("POST", base, string(body)), &made)
+		if !strings.HasPrefix(made.ID, "wzc_") || made.APIPassword != integrations.Mask || made.IndexerPassword != integrations.Mask ||
+			made.Scope != "server" || made.APIUser != "neodesk" || made.MinLevel != 7 || made.Budget != 30 {
+			t.Fatalf("created: %+v", made)
+		}
+		var listed struct{ Connections []view }
+		data(t, a.Do("GET", base, ""), &listed)
+		if len(listed.Connections) != 1 || listed.Connections[0].APIPassword != integrations.Mask {
+			t.Fatalf("listed: %+v", listed)
+		}
+		var got view
+		data(t, a.Do("PATCH", base+"/"+made.ID, `{"name":"Fernhill IT","api_password":"********","min_level":10}`), &got)
+		if got.Name != "Fernhill IT" || got.MinLevel != 10 || got.APIPassword != integrations.Mask {
+			t.Fatalf("changed: %+v", got)
+		}
+		c, err := w.Server.Deps().Wazuh.Connection(t.Context(), made.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(c.APIPasswordSealed, password) {
+			t.Error("the password is stored in plain text")
+		}
+		opened, err := w.Server.Deps().Integrations.Box().Open("wazuh", made.ID, "api_password", c.APIPasswordSealed)
+		if err != nil || opened != password {
+			t.Errorf("the mask did not keep the password: %v", err)
+		}
+
+		// The test reads the recorded server: every stage green
+		var tested struct {
+			OK                 bool   `json:"ok"`
+			Version            string `json:"version"`
+			Stages             []struct{ ID, State string }
+			MissingPermissions []any `json:"missing_permissions"`
+		}
+		data(t, a.Do("POST", base+"/"+made.ID+"/test", "{}"), &tested)
+		if !tested.OK || tested.Version != "4.14.11" || len(tested.Stages) < 30 || tested.MissingPermissions == nil {
+			t.Errorf("test: %+v", tested)
+		}
+		data(t, a.Do("GET", base+"/"+made.ID, ""), &got)
+		if got.Version != "4.14.11" || !got.LastTestOK || got.LastTest == nil || !got.LastTest.OK {
+			t.Errorf("after the test: %+v", got)
+		}
+
+		var roles struct {
+			API struct {
+				Name        string `json:"name"`
+				Permissions []struct{ Action, Resource string }
+				Policies    []struct{ Name string }
+			} `json:"api"`
+			Indexer struct {
+				Name    string `json:"name"`
+				Indices []struct {
+					Pattern string `json:"pattern"`
+				} `json:"index_patterns"`
+			} `json:"indexer"`
+		}
+		data(t, a.Do("GET", "/api/integrations/wazuh/roles", ""), &roles)
+		if roles.API.Name != "neodesk" || len(roles.API.Permissions) < 20 || len(roles.API.Policies) == 0 ||
+			roles.Indexer.Name != "neodesk_read" || len(roles.Indexer.Indices) != 3 {
+			t.Errorf("roles: %+v", roles)
+		}
+
+		data(t, a.Do("DELETE", base+"/"+made.ID, ""), nil)
+		if res := a.Do("GET", base+"/"+made.ID, ""); res.Status != http.StatusNotFound {
+			t.Errorf("deleted connection: %d", res.Status)
+		}
+
+		rows := strings.Join(w.AuditRows(), "\n")
+		for _, action := range []string{"wazuh_connection_created|", "wazuh_connection_changed|", "wazuh_connection_tested|", "wazuh_connection_deleted|"} {
+			if !strings.Contains(rows, action) {
+				t.Errorf("no %s entry in:\n%s", action, rows)
+			}
+		}
+		if strings.Contains(rows, password) {
+			t.Errorf("a password is in the audit log:\n%s", rows)
+		}
+	})
+}
+
+// The setup uses the admin login once: a wrong one fails with what
+// Wazuh said, the entry names the admin but never a password, and the
+// connection keeps its own users. A setup without a login is refused.
+func TestTheSetupKeepsNoAdminLogin(t *testing.T) {
+	w := routetest.New(t, routetest.Options{DB: storetest.Migrated(t)})
+	w.Server.Deps().Integrations.UseGuard(&integrations.Guard{AllowLoopback: true})
+	srv := recordedWazuh(t, map[string]string{"POST /security/user/authenticate": "invalid_credentials"})
+	a := w.As("admin")
+	body, _ := json.Marshal(map[string]any{"name": "Fernhill", "api_url": srv.URL, "ca_certs": caOf(srv)})
+	var made view
+	data(t, a.Do("POST", base, string(body)), &made)
+
+	if res := a.Do("POST", base+"/"+made.ID+"/setup", `{}`); res.Status != http.StatusBadRequest || !strings.Contains(res.Body, `"invalid_api_user"`) {
+		t.Errorf("no login: %d %s", res.Status, res.Body)
+	}
+	const adminPassword = "Admin-Passw0rd.secret"
+	var res struct {
+		OK    bool   `json:"ok"`
+		Error string `json:"error"`
+		Steps []struct {
+			What  string `json:"what"`
+			Error string `json:"error"`
+		} `json:"steps"`
+	}
+	data(t, a.Do("POST", base+"/"+made.ID+"/setup", `{"api_user":"wazuh-wui","api_password":"`+adminPassword+`"}`), &res)
+	if res.OK || !strings.Contains(res.Error, "Invalid credentials") || len(res.Steps) != 1 || res.Steps[0].What != "admin sign-in" {
+		t.Errorf("setup with a wrong login: %+v", res)
+	}
+	var got view
+	data(t, a.Do("GET", base+"/"+made.ID, ""), &got)
+	if got.APIUser != "neodesk" || got.APIPassword != "" {
+		t.Errorf("after a failed setup: %+v", got)
+	}
+	rows := strings.Join(w.AuditRows(), "\n")
+	if !strings.Contains(rows, "wazuh_connection_set_up|") || !strings.Contains(rows, "API as wazuh-wui: failed") {
+		t.Errorf("no setup entry in:\n%s", rows)
+	}
+	if strings.Contains(rows, adminPassword) {
+		t.Errorf("the admin's password is in the audit log:\n%s", rows)
+	}
+}
+
+// What a connection takes, with the field each refusal names.
+func TestConnectionSettingsAreRefusedByField(t *testing.T) {
+	a := routetest.New(t, routetest.Options{DB: storetest.Migrated(t)}).As("admin")
+	for body, code := range map[string]string{
+		`{"api_url":"https://wazuh.example.org:55000"}`: "invalid_name",
+		`{"name":"x"}`: "invalid_api_url",
+		`{"name":"x","api_url":"http://wazuh.example.org:55000"}`:               "invalid_api_url",
+		`{"name":"x","api_url":"https://127.0.0.1:55000"}`:                      "invalid_api_url",
+		`{"name":"x","api_url":"https://169.254.169.254"}`:                      "invalid_api_url",
+		`{"name":"x","api_url":"https://w.example.org","ca_certs":"nope"}`:      "invalid_ca_certs",
+		`{"name":"x","api_url":"https://w.example.org","request_budget":1000}`:  "invalid_request_budget",
+		`{"name":"x","api_url":"https://w.example.org","scope":"organization"}`: "invalid_org_id",
+	} {
+		if res := a.Do("POST", base, body); res.Status != http.StatusBadRequest || !strings.Contains(res.Body, `"`+code+`"`) {
+			t.Errorf("%s: %d %s", body, res.Status, res.Body)
+		}
+	}
+	if res := a.Do("POST", base, `[1]`); res.Status != http.StatusBadRequest {
+		t.Errorf("a body that is no connection: %d", res.Status)
+	}
+	if res := a.Do("POST", base+"/wzc_gone/test", `{}`); res.Status != http.StatusNotFound {
+		t.Errorf("a connection that is not there: %d", res.Status)
+	}
+}

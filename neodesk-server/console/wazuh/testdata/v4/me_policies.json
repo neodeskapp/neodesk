@@ -1,0 +1,91 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "agent:read": {
+    "agent:id:*": "allow"
+   },
+   "agent:delete": {
+    "agent:id:*": "allow"
+   },
+   "agent:modify_group": {
+    "agent:id:*": "allow"
+   },
+   "agent:upgrade": {
+    "agent:id:*": "allow"
+   },
+   "active-response:command": {
+    "agent:id:*": "allow"
+   },
+   "syscollector:read": {
+    "agent:id:*": "allow"
+   },
+   "sca:read": {
+    "agent:id:*": "allow"
+   },
+   "agent:create": {
+    "*:*:*": "allow"
+   },
+   "group:create": {
+    "*:*:*": "allow"
+   },
+   "rules:update": {
+    "*:*:*": "allow"
+   },
+   "decoders:update": {
+    "*:*:*": "allow"
+   },
+   "lists:update": {
+    "*:*:*": "allow"
+   },
+   "logtest:run": {
+    "*:*:*": "allow"
+   },
+   "event:ingest": {
+    "*:*:*": "allow"
+   },
+   "manager:read": {
+    "*:*:*": "allow"
+   },
+   "manager:restart": {
+    "*:*:*": "allow"
+   },
+   "cluster:status": {
+    "*:*:*": "allow"
+   },
+   "group:read": {
+    "group:id:*": "allow"
+   },
+   "group:modify_assignments": {
+    "group:id:*": "allow"
+   },
+   "rules:read": {
+    "rule:file:*": "allow"
+   },
+   "rules:delete": {
+    "rule:file:*": "allow"
+   },
+   "decoders:read": {
+    "decoder:file:*": "allow"
+   },
+   "decoders:delete": {
+    "decoder:file:*": "allow"
+   },
+   "lists:read": {
+    "list:file:*": "allow"
+   },
+   "lists:delete": {
+    "list:file:*": "allow"
+   },
+   "cluster:read": {
+    "node:id:*": "allow"
+   },
+   "cluster:restart": {
+    "node:id:*": "allow"
+   },
+   "rbac_mode": "white"
+  },
+  "message": "Current user processed policies information was returned",
+  "error": 0
+ }
+}

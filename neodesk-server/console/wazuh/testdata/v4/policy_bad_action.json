@@ -1,0 +1,28 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "affected_items": [
+    {
+     "id": 108,
+     "name": "neodesk_record_bad",
+     "policy": {
+      "actions": [
+       "agent:fly"
+      ],
+      "effect": "allow",
+      "resources": [
+       "agent:id:*"
+      ]
+     },
+     "roles": []
+    }
+   ],
+   "total_affected_items": 1,
+   "total_failed_items": 0,
+   "failed_items": []
+  },
+  "message": "Policy was successfully created",
+  "error": 0
+ }
+}

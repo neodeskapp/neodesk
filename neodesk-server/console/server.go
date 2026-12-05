@@ -19,6 +19,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations/channels"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mailintake"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 	"io/fs"
 	"net/http"
 	"os"
@@ -696,6 +697,9 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	})
 	s.deps.Integrations.AddSink(s.deps.MailIntake.Sink())
 	s.jobs.Add("mail intake", s.deps.MailIntake.Run)
+	// The connections to Wazuh servers, through the integrations' Box and
+	// Guard
+	s.deps.Wazuh = wazuh.New(wazuh.Options{DB: opts.Store, Box: s.deps.Integrations.Box(), Guard: s.deps.Integrations.Guard})
 	// Whoever restarts a device from a remote session hears when it is
 	// back online
 	s.deps.RestartNotices = newRestartNotices(s.deps)

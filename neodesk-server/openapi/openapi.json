@@ -434,6 +434,10 @@
   {
    "name": "maintenance",
    "description": "Maintenance windows that hold the alerts of devices while they are worked on"
+  },
+  {
+   "name": "wazuh",
+   "description": "Connections to Wazuh servers: their test, the setup of NeoDesk's users and the roles they need"
   }
  ],
  "paths": {
@@ -21664,6 +21668,765 @@
     ],
     "x-permission": "server.config",
     "x-command": "neodesk integrations test"
+   }
+  },
+  "/api/integrations/wazuh/connections": {
+   "get": {
+    "operationId": "wazuhList",
+    "summary": "List the connections to Wazuh servers, with the passwords masked",
+    "description": "Oldest first.",
+    "tags": [
+     "wazuh"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "connections": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/WazuhConnection"
+             }
+            }
+           },
+           "required": [
+            "connections"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh list"
+   },
+   "post": {
+    "operationId": "wazuhCreate",
+    "summary": "Connect a Wazuh server",
+    "description": "The API's and the indexer's addresses must be https:// and pass the integrations' address rule. The passwords are sealed with the integrations' key. Writes wazuh_connection_created to the audit log.",
+    "tags": [
+     "wazuh"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WazuhConnectionInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The connection as stored",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhConnection"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body is not valid JSON, or a field is missing or not valid: code is then invalid_ and the field's name, such as invalid_api_url, invalid_ca_certs or invalid_org_id",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server, or the server can't store the passwords because the key file for integrations could not be loaded",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh create"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}": {
+   "delete": {
+    "operationId": "wazuhDelete",
+    "summary": "Delete a connection",
+    "description": "NeoDesk's users on the Wazuh server stay. Writes wazuh_connection_deleted to the audit log.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "deleted": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "deleted"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh delete"
+   },
+   "get": {
+    "operationId": "wazuhShow",
+    "summary": "Show one connection with the result of its last test",
+    "description": "The passwords are masked.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "allOf": [
+            {
+             "$ref": "#/components/schemas/WazuhConnection"
+            },
+            {
+             "type": "object",
+             "properties": {
+              "last_test": {
+               "oneOf": [
+                {
+                 "$ref": "#/components/schemas/WazuhTestResult"
+                },
+                {
+                 "type": "null"
+                }
+               ],
+               "description": "The last test's result; null before the first"
+              }
+             },
+             "required": [
+              "last_test"
+             ]
+            }
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh show"
+   },
+   "patch": {
+    "operationId": "wazuhUpdate",
+    "summary": "Change a connection",
+    "description": "Give the fields to change. Writes wazuh_connection_changed to the audit log with the names of the changed fields.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WazuhConnectionInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The connection as stored",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhConnection"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body is not valid JSON, or a field is missing or not valid: code is then invalid_ and the field's name, such as invalid_api_url, invalid_ca_certs or invalid_org_id",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server, or the server can't store the passwords because the key file for integrations could not be loaded",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh update"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/setup": {
+   "post": {
+    "operationId": "wazuhSetup",
+    "summary": "Create NeoDesk's API user and indexer user on the Wazuh server",
+    "description": "With an admin login that is used for this request only: on the API the policies, the role neodesk and the connection's API user, on the indexer the role neodesk_read, the connection's indexer user and its mapping. Each user gets a new random password, which only the connection keeps. A setup that fails half way answers 200 with ok false and the steps done. Writes wazuh_connection_set_up to the audit log, with the admin's name and never a password.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "description": "A Wazuh admin login, used for this request only and stored nowhere. Give the API admin, the indexer admin or both.",
+        "properties": {
+         "api_user": {
+          "type": "string",
+          "description": "An admin of Wazuh's API, like wazuh-wui"
+         },
+         "api_password": {
+          "type": "string"
+         },
+         "indexer_user": {
+          "type": "string",
+          "description": "An admin of the indexer, like admin"
+         },
+         "indexer_password": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhSetupResult"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "No admin login, or the connection's user is one of Wazuh's own users or the admin: code is then invalid_ and the field's name",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server, or the server can't store the passwords because the key file for integrations could not be loaded",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh setup"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/test": {
+   "post": {
+    "operationId": "wazuhTest",
+    "summary": "Test a connection stage by stage",
+    "description": "Address, certificate, sign-in and version of the API, each permission of the API user, then address, certificate, sign-in and health of the indexer and each index pattern the indexer user reads. A test that fails answers 200 with ok false. The version, the cluster and the result are kept with the connection. Writes wazuh_connection_tested to the audit log.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhTestResult"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh test"
+   }
+  },
+  "/api/integrations/wazuh/roles": {
+   "get": {
+    "operationId": "wazuhRoles",
+    "summary": "Show the roles NeoDesk's Wazuh users need",
+    "description": "The API role with its permissions and policies, and the indexer role, as the setup creates them and the test checks them.",
+    "tags": [
+     "wazuh"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhRoles"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh roles"
    }
   },
   "/api/inventory": {
@@ -118383,6 +119146,630 @@
     "required": [
      "from",
      "to"
+    ]
+   },
+   "WazuhConnection": {
+    "type": "object",
+    "description": "A connection to a Wazuh server, with the passwords masked.",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "wzc_ and a UUID"
+     },
+     "scope": {
+      "type": "string",
+      "enum": [
+       "server",
+       "organization"
+      ],
+      "description": "Whether the connection belongs to the whole server or to one organization"
+     },
+     "org_id": {
+      "type": "string",
+      "description": "The organization of a connection with the scope organization; empty otherwise"
+     },
+     "name": {
+      "type": "string"
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "api_url": {
+      "type": "string",
+      "description": "The address of Wazuh's API, https:// and usually port 55000"
+     },
+     "api_user": {
+      "type": "string",
+      "description": "NeoDesk's API user, neodesk unless named"
+     },
+     "api_password": {
+      "type": "string",
+      "description": "******** when a password is stored, empty when none is"
+     },
+     "indexer_url": {
+      "type": "string",
+      "description": "The address of Wazuh's indexer, https:// and usually port 9200; empty when NeoDesk reads no indexer"
+     },
+     "indexer_user": {
+      "type": "string",
+      "description": "NeoDesk's indexer user, neodesk unless named"
+     },
+     "indexer_password": {
+      "type": "string",
+      "description": "******** when a password is stored, empty when none is"
+     },
+     "ca_certs": {
+      "type": "string",
+      "description": "PEM certificates the API's and the indexer's certificates are checked against; empty: the server's own CAs"
+     },
+     "dashboard_url": {
+      "type": "string",
+      "description": "The Wazuh dashboard's address, for links"
+     },
+     "min_level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16,
+      "description": "The lowest level of the alerts NeoDesk reads"
+     },
+     "sync": {
+      "type": "object",
+      "description": "What NeoDesk keeps in sync with the connection",
+      "properties": {
+       "agents": {
+        "type": "boolean"
+       },
+       "alerts": {
+        "type": "boolean"
+       },
+       "vulnerabilities": {
+        "type": "boolean"
+       },
+       "sca": {
+        "type": "boolean"
+       },
+       "inventory": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "agents",
+       "alerts",
+       "vulnerabilities",
+       "sca",
+       "inventory"
+      ]
+     },
+     "request_budget": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 300,
+      "description": "How many requests the connection sends Wazuh a minute, to its API and indexer together"
+     },
+     "version": {
+      "type": "string",
+      "description": "The Wazuh version the last test found; empty before"
+     },
+     "cluster_name": {
+      "type": "string",
+      "description": "The Wazuh cluster's name the last test found; empty for a single node"
+     },
+     "detected_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time the version was found; null before the first test"
+     },
+     "last_test_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the last test; null before the first"
+     },
+     "last_test_ok": {
+      "type": "boolean",
+      "description": "Whether every stage of the last test passed"
+     },
+     "created_by": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "scope",
+     "org_id",
+     "name",
+     "enabled",
+     "api_url",
+     "api_user",
+     "api_password",
+     "indexer_url",
+     "indexer_user",
+     "indexer_password",
+     "ca_certs",
+     "dashboard_url",
+     "min_level",
+     "sync",
+     "request_budget",
+     "version",
+     "cluster_name",
+     "detected_at",
+     "last_test_at",
+     "last_test_ok",
+     "created_by",
+     "created_at",
+     "updated_at"
+    ]
+   },
+   "WazuhConnectionInput": {
+    "type": "object",
+    "description": "A connection to make or change; a field left out stays as it is (on create: its default). A password sent as ******** stays as it is, an empty one removes it.",
+    "properties": {
+     "scope": {
+      "type": "string",
+      "enum": [
+       "server",
+       "organization"
+      ],
+      "description": "Whether the connection belongs to the whole server or to one organization"
+     },
+     "org_id": {
+      "type": "string",
+      "description": "The organization of a connection with the scope organization; empty otherwise"
+     },
+     "name": {
+      "type": "string"
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "api_url": {
+      "type": "string",
+      "description": "The address of Wazuh's API, https:// and usually port 55000"
+     },
+     "api_user": {
+      "type": "string",
+      "description": "NeoDesk's API user, neodesk unless named"
+     },
+     "api_password": {
+      "type": "string",
+      "description": "******** when a password is stored, empty when none is"
+     },
+     "indexer_url": {
+      "type": "string",
+      "description": "The address of Wazuh's indexer, https:// and usually port 9200; empty when NeoDesk reads no indexer"
+     },
+     "indexer_user": {
+      "type": "string",
+      "description": "NeoDesk's indexer user, neodesk unless named"
+     },
+     "indexer_password": {
+      "type": "string",
+      "description": "******** when a password is stored, empty when none is"
+     },
+     "ca_certs": {
+      "type": "string",
+      "description": "PEM certificates the API's and the indexer's certificates are checked against; empty: the server's own CAs"
+     },
+     "dashboard_url": {
+      "type": "string",
+      "description": "The Wazuh dashboard's address, for links"
+     },
+     "min_level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16,
+      "description": "The lowest level of the alerts NeoDesk reads"
+     },
+     "request_budget": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 300,
+      "description": "How many requests the connection sends Wazuh a minute, to its API and indexer together"
+     },
+     "sync": {
+      "type": "object",
+      "description": "The switches to change",
+      "properties": {
+       "agents": {
+        "type": "boolean"
+       },
+       "alerts": {
+        "type": "boolean"
+       },
+       "vulnerabilities": {
+        "type": "boolean"
+       },
+       "sca": {
+        "type": "boolean"
+       },
+       "inventory": {
+        "type": "boolean"
+       }
+      }
+     }
+    }
+   },
+   "WazuhRoles": {
+    "type": "object",
+    "description": "What NeoDesk's two Wazuh users need: the test checks it and the setup creates it.",
+    "properties": {
+     "api": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "permissions": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "action": {
+           "type": "string",
+           "description": "A Wazuh RBAC action, like agent:read"
+          },
+          "resource": {
+           "type": "string",
+           "description": "The resource it is allowed on, like agent:id:*"
+          },
+          "purpose": {
+           "type": "string",
+           "description": "What NeoDesk needs it for"
+          }
+         },
+         "required": [
+          "action",
+          "resource",
+          "purpose"
+         ]
+        }
+       },
+       "policies": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "actions": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "resources": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         },
+         "required": [
+          "name",
+          "actions",
+          "resources"
+         ]
+        },
+        "description": "The permissions as Wazuh policies, one per kind of resource"
+       }
+      },
+      "required": [
+       "name",
+       "permissions",
+       "policies"
+      ]
+     },
+     "indexer": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "cluster_permissions": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "index_patterns": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "pattern": {
+           "type": "string"
+          },
+          "purpose": {
+           "type": "string"
+          },
+          "since": {
+           "type": "string",
+           "description": "The first Wazuh version that has these indices"
+          }
+         },
+         "required": [
+          "pattern",
+          "purpose",
+          "since"
+         ]
+        }
+       },
+       "allowed_actions": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "name",
+       "cluster_permissions",
+       "index_patterns",
+       "allowed_actions"
+      ]
+     }
+    },
+    "required": [
+     "api",
+     "indexer"
+    ]
+   },
+   "WazuhSetupResult": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "error": {
+      "type": "string",
+      "description": "What failed; empty when every step went through"
+     },
+     "steps": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "target": {
+         "type": "string",
+         "enum": [
+          "api",
+          "indexer"
+         ]
+        },
+        "what": {
+         "type": "string",
+         "description": "The object, like policy neodesk_agents or user neodesk"
+        },
+        "done": {
+         "type": "string",
+         "enum": [
+          "created",
+          "updated",
+          "linked",
+          "kept",
+          ""
+         ]
+        },
+        "error": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "target",
+        "what",
+        "done"
+       ]
+      }
+     }
+    },
+    "required": [
+     "ok",
+     "error",
+     "steps"
+    ]
+   },
+   "WazuhTestResult": {
+    "type": "object",
+    "description": "A connection test: every stage in order, and what it found.",
+    "properties": {
+     "ok": {
+      "type": "boolean",
+      "description": "Whether no stage failed"
+     },
+     "tested_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "version": {
+      "type": "string",
+      "description": "The Wazuh version; empty when the API was not reached"
+     },
+     "hostname": {
+      "type": "string"
+     },
+     "cluster": {
+      "type": "object",
+      "properties": {
+       "enabled": {
+        "type": "boolean"
+       },
+       "running": {
+        "type": "boolean"
+       },
+       "name": {
+        "type": "string"
+       },
+       "node": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "enabled",
+       "running",
+       "name",
+       "node"
+      ]
+     },
+     "indexer": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "description": "The indexer cluster's health; null when it was not read",
+      "properties": {
+       "cluster": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string",
+        "enum": [
+         "green",
+         "yellow",
+         "red"
+        ]
+       },
+       "nodes": {
+        "type": "integer"
+       }
+      }
+     },
+     "capabilities": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "since": {
+         "type": "string",
+         "description": "The first Wazuh version that has it"
+        },
+        "available": {
+         "type": "boolean"
+        },
+        "reason": {
+         "type": "string",
+         "description": "Why this Wazuh can't, when it can't"
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "since",
+        "available",
+        "reason"
+       ]
+      },
+      "description": "What NeoDesk can do with this Wazuh version; empty while the version is not known"
+     },
+     "stages": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "enum": [
+          "api.reachable",
+          "api.tls",
+          "api.login",
+          "api.version",
+          "api.permission",
+          "indexer.reachable",
+          "indexer.tls",
+          "indexer.login",
+          "indexer.health",
+          "indexer.index"
+         ]
+        },
+        "subject": {
+         "type": "string",
+         "description": "The permission (action on resource) or the index pattern of a permission or index stage"
+        },
+        "state": {
+         "type": "string",
+         "enum": [
+          "ok",
+          "failed",
+          "warning",
+          "skipped"
+         ]
+        },
+        "message": {
+         "type": "string",
+         "description": "What the stage found, in English"
+        }
+       },
+       "required": [
+        "id",
+        "state",
+        "message"
+       ]
+      }
+     },
+     "missing_permissions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "action": {
+         "type": "string",
+         "description": "A Wazuh RBAC action, like agent:read"
+        },
+        "resource": {
+         "type": "string",
+         "description": "The resource it is allowed on, like agent:id:*"
+        },
+        "purpose": {
+         "type": "string",
+         "description": "What NeoDesk needs it for"
+        }
+       },
+       "required": [
+        "action",
+        "resource",
+        "purpose"
+       ]
+      },
+      "description": "The permissions the API user's role lacks"
+     },
+     "unreadable_indices": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The index patterns the indexer user can't read"
+     }
+    },
+    "required": [
+     "ok",
+     "tested_at",
+     "version",
+     "hostname",
+     "cluster",
+     "indexer",
+     "capabilities",
+     "stages",
+     "missing_permissions",
+     "unreadable_indices"
     ]
    }
   },

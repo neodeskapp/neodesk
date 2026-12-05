@@ -1,0 +1,306 @@
+package wazuh
+
+import (
+	"context"
+	"crypto/tls"
+	"crypto/x509"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net"
+	"net/url"
+	"strings"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+)
+
+// The stages of a test, in their order. A permission and an index pattern
+// stage appear once per permission and pattern, Subject naming which.
+const (
+	StageAPIReachable     = "api.reachable"
+	StageAPITLS           = "api.tls"
+	StageAPILogin         = "api.login"
+	StageAPIVersion       = "api.version"
+	StageAPIPermission    = "api.permission"
+	StageIndexerReachable = "indexer.reachable"
+	StageIndexerTLS       = "indexer.tls"
+	StageIndexerLogin     = "indexer.login"
+	StageIndexerHealth    = "indexer.health"
+	StageIndexerIndex     = "indexer.index"
+)
+
+// States of a stage.
+const (
+	StateOK      = "ok"
+	StateFailed  = "failed"
+	StateWarning = "warning"
+	// StateSkipped: an earlier stage failed, or the stage does not apply
+	// to this server; Message says which.
+	StateSkipped = "skipped"
+)
+
+// Stage is one step of a test and how it went.
+type Stage struct {
+	ID      string `json:"id"`
+	Subject string `json:"subject,omitempty"`
+	State   string `json:"state"`
+	Message string `json:"message"`
+}
+
+// TestResult is a connection test: every stage, and what it found.
+type TestResult struct {
+	OK       bool            `json:"ok"`
+	TestedAt httpx.MilliTime `json:"tested_at"`
+	Version  string          `json:"version"`
+	Hostname string          `json:"hostname"`
+	Cluster  Cluster         `json:"cluster"`
+	Indexer  *IndexerHealth  `json:"indexer"`
+	// Capabilities are empty while the version is not known.
+	Capabilities []Capability `json:"capabilities"`
+	Stages       []Stage      `json:"stages"`
+	// MissingPermissions and UnreadableIndices name what the users lack.
+	MissingPermissions []Permission `json:"missing_permissions"`
+	UnreadableIndices  []string     `json:"unreadable_indices"`
+}
+
+func (r *TestResult) add(st Stage) {
+	r.Stages = append(r.Stages, st)
+	if st.State == StateFailed {
+		r.OK = false
+	}
+}
+
+// Test checks the connection stage by stage, keeps what it found (the
+// version, the cluster, the result) with the connection, and answers it.
+func (s *Service) Test(ctx context.Context, id string) (*TestResult, error) {
+	c, err := loadConnection(ctx, s.o.DB, id)
+	if err != nil {
+		return nil, err
+	}
+	client, err := s.Client(c)
+	if err != nil {
+		return nil, err
+	}
+	res := s.check(ctx, c, client)
+	now := s.o.Now()
+	res.TestedAt = httpx.MilliTimeOf(now)
+	if res.Version != "" {
+		c.Version, c.ClusterName, c.DetectedMS = res.Version, res.Cluster.Name, now.UnixMilli()
+	}
+	c.LastTestMS, c.LastTestOK = now.UnixMilli(), res.OK
+	if raw, err := json.Marshal(res); err == nil {
+		c.LastTest = string(raw)
+	}
+	if err := updateFindings(ctx, s.o.DB, c); err != nil {
+		return nil, err
+	}
+	return res, nil
+}
+
+func (s *Service) check(ctx context.Context, c *Connection, client Client) *TestResult {
+	res := &TestResult{OK: true, Capabilities: []Capability{}, Stages: []Stage{}, MissingPermissions: []Permission{}, UnreadableIndices: []string{}}
+	roots, _ := CertPool(c.CACerts)
+	guard := s.o.Guard()
+
+	// The API
+	var version Version
+	apiUp := s.reach(ctx, res, guard, roots, c.APIURL, StageAPIReachable, StageAPITLS)
+	if !apiUp {
+		res.add(Stage{ID: StageAPILogin, State: StateSkipped, Message: "Wazuh's API can't be reached."})
+	} else if err := client.Login(ctx); err != nil {
+		res.add(Stage{ID: StageAPILogin, State: StateFailed, Message: loginMessage(err, c.APIUser)})
+		apiUp = false
+	} else {
+		res.add(Stage{ID: StageAPILogin, State: StateOK, Message: "Signed in as " + c.APIUser + "."})
+	}
+	if apiUp {
+		info, err := client.Info(ctx)
+		switch {
+		case err != nil:
+			res.add(Stage{ID: StageAPIVersion, State: StateFailed, Message: err.Error()})
+		case info.Version.Major != MinVersion.Major:
+			res.Version = info.Version.String()
+			res.add(Stage{ID: StageAPIVersion, State: StateFailed, Message: fmt.Sprintf("Wazuh %s is not supported yet: NeoDesk works with Wazuh %d.x from %s on.", info.Version, MinVersion.Major, MinVersion)})
+		case !info.Version.AtLeast(MinVersion):
+			res.Version = info.Version.String()
+			res.add(Stage{ID: StageAPIVersion, State: StateFailed, Message: fmt.Sprintf("Wazuh %s is too old: NeoDesk works with Wazuh %s and later.", info.Version, MinVersion)})
+		default:
+			version = info.Version
+			res.Version, res.Hostname, res.Cluster = info.Version.String(), info.Hostname, info.Cluster
+			msg := "Wazuh " + info.Version.String()
+			if info.Cluster.Running && info.Cluster.Name != "" {
+				msg += ", cluster " + info.Cluster.Name
+			}
+			res.add(Stage{ID: StageAPIVersion, State: StateOK, Message: msg + "."})
+			res.Capabilities = client.Capabilities(version)
+		}
+	} else {
+		res.add(Stage{ID: StageAPIVersion, State: StateSkipped, Message: "The API user could not sign in."})
+	}
+
+	roles := client.Roles(version)
+	if version.IsZero() {
+		for _, p := range roles.API.Permissions {
+			res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateSkipped, Message: "The version is not known."})
+		}
+	} else {
+		grants, err := client.OwnPermissions(ctx)
+		for _, p := range roles.API.Permissions {
+			switch {
+			case err != nil:
+				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateFailed, Message: "The permissions could not be read: " + err.Error()})
+			case grants.Allows(p):
+				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateOK, Message: p.Purpose + "."})
+			default:
+				res.MissingPermissions = append(res.MissingPermissions, p)
+				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateFailed,
+					Message: "The role of " + c.APIUser + " lacks " + p.Action + " on " + p.Resource + ": NeoDesk needs it to " + lowerFirst(p.Purpose) + "."})
+			}
+		}
+	}
+
+	// The indexer
+	if c.IndexerURL == "" {
+		for _, id := range []string{StageIndexerReachable, StageIndexerTLS, StageIndexerLogin, StageIndexerHealth} {
+			res.add(Stage{ID: id, State: StateSkipped, Message: "The connection has no indexer address."})
+		}
+		for _, p := range roles.Indexer.Indices {
+			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateSkipped, Message: "The connection has no indexer address."})
+		}
+		return res
+	}
+	up := s.reach(ctx, res, guard, roots, c.IndexerURL, StageIndexerReachable, StageIndexerTLS)
+	if !up {
+		res.add(Stage{ID: StageIndexerLogin, State: StateSkipped, Message: "Wazuh's indexer can't be reached."})
+	} else if _, err := client.IndexerLogin(ctx); err != nil {
+		res.add(Stage{ID: StageIndexerLogin, State: StateFailed, Message: loginMessage(err, c.IndexerUser)})
+		up = false
+	} else {
+		res.add(Stage{ID: StageIndexerLogin, State: StateOK, Message: "Signed in as " + c.IndexerUser + "."})
+	}
+	if up {
+		h, err := client.IndexerHealth(ctx)
+		switch {
+		case err != nil && Denied(err):
+			res.add(Stage{ID: StageIndexerHealth, State: StateFailed, Message: "The role of " + c.IndexerUser + " lacks cluster:monitor/health: " + err.Error()})
+		case err != nil:
+			res.add(Stage{ID: StageIndexerHealth, State: StateFailed, Message: err.Error()})
+		case h.Status == "red":
+			res.Indexer = &h
+			res.add(Stage{ID: StageIndexerHealth, State: StateFailed, Message: "The indexer cluster " + h.Cluster + " is red: some data can't be read."})
+		case h.Status == "yellow":
+			res.Indexer = &h
+			res.add(Stage{ID: StageIndexerHealth, State: StateWarning, Message: "The indexer cluster " + h.Cluster + " is yellow: every index can be read, some have no replica."})
+		default:
+			res.Indexer = &h
+			res.add(Stage{ID: StageIndexerHealth, State: StateOK, Message: fmt.Sprintf("The indexer cluster %s is %s, %d nodes.", h.Cluster, h.Status, h.Nodes)})
+		}
+	} else {
+		res.add(Stage{ID: StageIndexerHealth, State: StateSkipped, Message: "The indexer user could not sign in."})
+	}
+	for _, p := range roles.Indexer.Indices {
+		if !up {
+			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateSkipped, Message: "The indexer user could not sign in."})
+			continue
+		}
+		if ok, why := IndexPatternAvailable(p, version); !ok {
+			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateSkipped, Message: why})
+			continue
+		}
+		acc, err := client.ReadIndex(ctx, p)
+		switch {
+		case err != nil:
+			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateFailed, Message: err.Error()})
+		case !acc.Readable:
+			res.UnreadableIndices = append(res.UnreadableIndices, p.Pattern)
+			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateFailed,
+				Message: "The role of " + c.IndexerUser + " can't read " + p.Pattern + ": NeoDesk reads " + strings.ToLower(p.Purpose) + " there."})
+		case !acc.Indices:
+			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateOK, Message: "Readable; no index yet."})
+		default:
+			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateOK, Message: fmt.Sprintf("Readable, %d documents.", acc.Documents)})
+		}
+	}
+	return res
+}
+
+func lowerFirst(s string) string {
+	if s == "" {
+		return s
+	}
+	return strings.ToLower(s[:1]) + s[1:]
+}
+
+func loginMessage(err error, user string) string {
+	var re *RequestError
+	if errors.As(err, &re) && re.Status == 401 {
+		return "Wrong user or password for " + user + "."
+	}
+	return err.Error()
+}
+
+// reach adds the stages of a target's address: a connection through the
+// guard, then a TLS handshake checked against the connection's CA
+// certificates. It reports whether both went through.
+func (s *Service) reach(ctx context.Context, res *TestResult, guard *integrations.Guard, roots *x509.CertPool, raw, reachID, tlsID string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" {
+		res.add(Stage{ID: reachID, State: StateFailed, Message: "The address is not valid."})
+		res.add(Stage{ID: tlsID, State: StateSkipped, Message: "The address is not valid."})
+		return false
+	}
+	port := u.Port()
+	if port == "" {
+		port = "443"
+	}
+	addr := net.JoinHostPort(u.Hostname(), port)
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	conn, err := guard.DialContext(ctx, "tcp", addr, 10*time.Second)
+	if err != nil {
+		res.add(Stage{ID: reachID, State: StateFailed, Message: "No connection to " + addr + ": " + plainNetError(err)})
+		res.add(Stage{ID: tlsID, State: StateSkipped, Message: "No connection."})
+		return false
+	}
+	defer conn.Close()
+	res.add(Stage{ID: reachID, State: StateOK, Message: "Connected to " + addr + "."})
+	tc := tls.Client(conn, &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: roots, ServerName: u.Hostname()})
+	if err := tc.HandshakeContext(ctx); err != nil {
+		res.add(Stage{ID: tlsID, State: StateFailed, Message: tlsMessage(err, u.Hostname(), roots != nil)})
+		return false
+	}
+	st := tc.ConnectionState()
+	msg := "The certificate is trusted."
+	if len(st.PeerCertificates) > 0 {
+		msg = "The certificate of " + st.PeerCertificates[0].Subject.CommonName + " is trusted until " + st.PeerCertificates[0].NotAfter.UTC().Format("2006-01-02") + "."
+	}
+	res.add(Stage{ID: tlsID, State: StateOK, Message: msg})
+	return true
+}
+
+func tlsMessage(err error, host string, ownCA bool) string {
+	var unknown x509.UnknownAuthorityError
+	var hostErr x509.HostnameError
+	var invalidErr x509.CertificateInvalidError
+	var verify *tls.CertificateVerificationError
+	if errors.As(err, &verify) && verify.Err != nil {
+		err = verify.Err
+	}
+	switch {
+	case errors.As(err, &unknown):
+		if ownCA {
+			return "The certificate is not signed by the connection's CA certificates."
+		}
+		return "The certificate is not signed by a CA the server trusts: add Wazuh's root CA (root-ca.pem) to the connection's CA certificates."
+	case errors.As(err, &hostErr):
+		return "The certificate is not for " + host + ": " + hostErr.Error() + "."
+	case errors.As(err, &invalidErr):
+		if invalidErr.Reason == x509.Expired {
+			return "The certificate has expired or is not valid yet."
+		}
+		return "The certificate is not valid: " + invalidErr.Error() + "."
+	}
+	return "The TLS handshake failed: " + plainNetError(err)
+}

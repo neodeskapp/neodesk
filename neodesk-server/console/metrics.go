@@ -38,6 +38,10 @@ func (s *Server) registerMetrics(c *metrics.Collector, access metrics.Access) {
 	if s.deps.Maintenance != nil {
 		c.Registry().MustRegister(s.deps.Maintenance.Collector())
 	}
+	// requests to Wazuh by connection and result, waiting for the budget
+	if s.deps.Wazuh != nil {
+		c.Registry().MustRegister(s.deps.Wazuh.Collector())
+	}
 	d := s.deps
 	s.router.NoSection().Get(metricsPath, s.serveMetrics, metricsSignIn, d.RequireAuth, d.RequirePermission("metrics.view"))
 }
