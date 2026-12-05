@@ -820,6 +820,12 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		if sessionLimiter != nil {
 			relaySrv.SetSessionLimiter(sessionLimiter)
 		}
+		// A refused relay leg goes to the integrations as a security event
+		relaySrv.SetRefusalReporter(func(addr, reason string) {
+			sig.EventBus().Publish(events.Event{Type: events.EventSecurity, Data: map[string]string{
+				"kind": events.SecurityRelayRefused, "ip": addr, "reason": reason,
+			}})
+		})
 		// The API server comes after the relay; a session that ends
 		// before it is there has nobody to tell
 		var relayEndedTo atomic.Pointer[api.Server]

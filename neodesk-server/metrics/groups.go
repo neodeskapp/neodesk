@@ -202,6 +202,7 @@ func (c dbPoolCollector) Collect(ch chan<- prometheus.Metric) {
 type AuthMetrics struct {
 	logins       *prometheus.CounterVec
 	twoFAFailure prometheus.Counter
+	deviceTokens prometheus.Counter
 }
 
 // Sign-in results (label "result").
@@ -221,11 +222,15 @@ func newAuthMetrics(reg prometheus.Registerer) *AuthMetrics {
 			Name: "neodesk_auth_2fa_failures_total",
 			Help: "Second-factor codes that were refused",
 		}),
+		deviceTokens: prometheus.NewCounter(prometheus.CounterOpts{
+			Name: "neodesk_auth_device_token_refusals_total",
+			Help: "Requests of devices whose access token was missing, wrong or expired",
+		}),
 	}
 	for _, r := range []string{LoginSuccess, LoginFailure, LoginLocked} {
 		m.logins.WithLabelValues(r)
 	}
-	reg.MustRegister(m.logins, m.twoFAFailure)
+	reg.MustRegister(m.logins, m.twoFAFailure, m.deviceTokens)
 	return m
 }
 
@@ -234,6 +239,13 @@ func newAuthMetrics(reg prometheus.Registerer) *AuthMetrics {
 func (m *AuthMetrics) Login(result string) {
 	if m != nil {
 		m.logins.WithLabelValues(result).Inc()
+	}
+}
+
+// DeviceTokenRefused counts a device request whose token was refused.
+func (m *AuthMetrics) DeviceTokenRefused() {
+	if m != nil {
+		m.deviceTokens.Inc()
 	}
 }
 

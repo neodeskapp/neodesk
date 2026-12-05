@@ -144,6 +144,13 @@ func (s *Service) translate(ctx context.Context, ev events.Event) (Event, bool) 
 		setNumber(data, "exit_code", d["exit_code"])
 		out.Data = data
 		out.Key = "fleet.run_finished:" + d["run_id"] + ":" + d["attempt"]
+	case events.EventSecurity:
+		ty, known := securityKinds[d["kind"]]
+		if !known {
+			return out, false
+		}
+		ev, ok := s.securityEvent(Security{Type: ty, Address: d["ip"], DeviceID: d["device_id"], Reason: d["reason"], At: ev.Timestamp.Time})
+		return ev, ok
 	case events.EventWorkflowAlert, events.EventWorkflowMessage:
 		out.Type = WorkflowMessage
 		if ev.Type == events.EventWorkflowAlert {

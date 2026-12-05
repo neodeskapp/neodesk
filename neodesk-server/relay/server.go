@@ -28,6 +28,8 @@ import (
 
 // Server is the relay server instance.
 type Server struct {
+	// refusals hears of the legs the relay refuses (SetRefusalReporter)
+	refusals       atomic.Pointer[func(addr, reason string)]
 	cfg            *config.Config
 	metrics        *metrics.RelayMetrics // nil: METRICS_RELAY off
 	bwLimiter      *ratelimit.BandwidthLimiter
@@ -234,7 +236,34 @@ func (s *Server) relayKeyRefused(rr *pb.RequestRelay, remote string) bool {
 		return false
 	}
 	log.Printf("[relay] RequestRelay from %s refused: it does not carry the server's key (the Key in the client's network settings)", remote)
+	s.reportRefusal(remote, "no_server_key")
 	return true
+}
+
+// SetRefusalReporter names who hears of the legs the relay refuses, with
+// the leg's address and a reason: no_server_key, connection_limit or
+// unknown_session. Nil for nobody. It is called on the connection's own
+// goroutine and must not block.
+func (s *Server) SetRefusalReporter(fn func(addr, reason string)) {
+	if fn == nil {
+		s.refusals.Store(nil)
+		return
+	}
+	s.refusals.Store(&fn)
+}
+
+// reportRefusal tells the refusal reporter about a refused leg from
+// remote ("host:port" or a host).
+func (s *Server) reportRefusal(remote, reason string) {
+	fn := s.refusals.Load()
+	if fn == nil {
+		return
+	}
+	host, _, err := net.SplitHostPort(remote)
+	if err != nil {
+		host = remote
+	}
+	(*fn)(host, reason)
 }
 
 // noteKeyless counts the devices behind the two sides of the session
@@ -459,6 +488,7 @@ func (s *Server) handleConn(conn net.Conn) {
 		ip, _, _ := net.SplitHostPort(conn.RemoteAddr().String())
 		if !s.connLimiter.Acquire(ip) {
 			log.Printf("[relay] Connection rejected from %s (per-IP limit exceeded)", ip)
+			s.reportRefusal(ip, "connection_limit")
 			conn.Close()
 			return
 		}
@@ -509,6 +539,7 @@ func (s *Server) handleConn(conn net.Conn) {
 		remote := conn.RemoteAddr().String()
 		if !s.awaitTicket(uuid, remote) {
 			log.Printf("[relay] Unauthorized relay UUID from %s (rejecting)", remote)
+			s.reportRefusal(remote, "unknown_session")
 			conn.Close()
 			return
 		}
@@ -521,6 +552,7 @@ func (s *Server) handleConn(conn net.Conn) {
 	}
 	if !s.claimRelayUUID(uuid, conn.RemoteAddr().String()) {
 		log.Printf("[relay] Unauthorized relay UUID from %s (rejecting)", conn.RemoteAddr())
+		s.reportRefusal(conn.RemoteAddr().String(), "unknown_session")
 		conn.Close()
 		return
 	}

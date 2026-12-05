@@ -81,6 +81,7 @@ func (s *Server) handleWSRelayUpgrade(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.connLimiter != nil && !s.connLimiter.Acquire(ip) {
 		log.Printf("[relay] WS connection rejected from %s (per-IP limit exceeded)", ip)
+		s.reportRefusal(ip, "connection_limit")
 		http.Error(w, "too many connections", http.StatusServiceUnavailable)
 		return
 	}
@@ -155,6 +156,7 @@ func (s *Server) handleWSRelayUpgrade(w http.ResponseWriter, r *http.Request) {
 	if s.meet != nil && uuid != "" {
 		if !s.awaitTicket(uuid, remoteAddr) {
 			log.Printf("[relay] WS unauthorized relay UUID from %s (rejecting)", remoteAddr)
+			s.reportRefusal(remoteAddr, "unknown_session")
 			wsc.Close()
 			return
 		}
@@ -167,6 +169,7 @@ func (s *Server) handleWSRelayUpgrade(w http.ResponseWriter, r *http.Request) {
 	}
 	if !s.claimRelayUUID(uuid, remoteAddr) {
 		log.Printf("[relay] WS unauthorized relay UUID from %s (rejecting)", remoteAddr)
+		s.reportRefusal(remoteAddr, "unknown_session")
 		wsc.Close()
 		return
 	}

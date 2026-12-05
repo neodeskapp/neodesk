@@ -45,6 +45,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -145,6 +146,10 @@ type Options struct {
 	// SweepEvery is the time between two sweeps of Run. Zero means
 	// SweepInterval.
 	SweepEvery time.Duration
+	// OnNew is told about each item when it is noted the first time,
+	// before its digest: the integrations' security events. Nil tells
+	// nobody.
+	OnNew func(ctx context.Context, kind string, it Item)
 }
 
 // Service notes items and sends the digests. It is safe for concurrent
@@ -251,6 +256,8 @@ func (s *Service) Note(ctx context.Context, kind string, it Item) error {
 	if it.Key == "" {
 		return nil
 	}
+	var seen int
+	known := s.opts.DB.QueryRow(ctx, `SELECT 1 FROM security_alert_items WHERE kind = ? AND item_key = ?`, kind, it.Key).Scan(&seen) == nil
 	_, err := s.opts.DB.Exec(ctx, `INSERT INTO security_alert_items (kind, item_key, label, detail, created_ms)
 		VALUES (?, ?, ?, ?, ?)
 		ON CONFLICT (kind, item_key) DO UPDATE SET label = excluded.label, detail = excluded.detail
@@ -259,7 +266,33 @@ func (s *Service) Note(ctx context.Context, kind string, it Item) error {
 	if err != nil {
 		return fmt.Errorf("note a security alert: %w", err)
 	}
+	if !known && s.opts.OnNew != nil {
+		s.opts.OnNew(ctx, kind, it)
+	}
 	return nil
+}
+
+// Security is the integrations' security event of a newly noted item:
+// security.new_device and security.join_request_waiting name the
+// device, security.signin_lockout the account name or the address and
+// how many sign-ins failed.
+func Security(kind string, it Item) (integrations.Security, bool) {
+	switch kind {
+	case KindNewDevice:
+		return integrations.Security{Type: integrations.SecurityNewDevice, DeviceID: it.Detail, Subject: it.Label, Reason: "new_device", At: it.At}, true
+	case KindJoinRequest:
+		return integrations.Security{Type: integrations.SecurityJoinRequestWaiting, DeviceID: it.Detail, Subject: it.Label, Reason: "join_request", At: it.At}, true
+	case KindFailedSignIn:
+		sec := integrations.Security{Type: integrations.SecuritySignInLockout, Subject: it.Label, At: it.At}
+		sec.Count, _ = strconv.ParseInt(it.Detail, 10, 64)
+		if strings.HasPrefix(it.Key, "account:") {
+			sec.Account, sec.Reason = it.Label, "account"
+		} else {
+			sec.Address, sec.Reason = it.Label, "address"
+		}
+		return sec, true
+	}
+	return integrations.Security{}, false
 }
 
 // FailedSignIns notes an account name or an address whose failed sign-ins

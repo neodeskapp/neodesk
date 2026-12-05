@@ -91,6 +91,8 @@ var Types = []Type{
 	AuditEntry,
 	SignInSucceeded, SignInFailed, SignInBlocked, SignInLockedOut,
 	SignInSecondFactorRequired, SignInSecondFactorFailed,
+	SecurityAddressBlocked, SecurityBannedDevice, SecurityKeyMismatch, SecurityRateLimited, SecurityRelayRefused,
+	SecurityNewDevice, SecurityJoinRequestWaiting, SecuritySignInLockout, SecurityDeviceTokenRefused,
 	AlertSummary,
 	MaintenanceStarted, MaintenanceEnded,
 }

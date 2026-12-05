@@ -145,6 +145,19 @@ func (s *Server) noteRouteRefusal(addr *net.UDPAddr, initiatorID, targetID, refu
 	}
 }
 
+// securityEvent tells the bus about something the signal server refused
+// that a SIEM should see: an address on the blocklist, a banned device,
+// a key that doesn't match, a rate limit. The integrations cap them per
+// address; nothing is counted here.
+func (s *Server) securityEvent(kind, host, deviceID, reason string) {
+	if s.eventBus == nil {
+		return
+	}
+	s.eventBus.Publish(events.Event{Type: events.EventSecurity, Data: map[string]string{
+		"kind": kind, "ip": host, "device_id": deviceID, "reason": reason,
+	}})
+}
+
 func withSuppressed(details map[string]string, suppressed int) map[string]string {
 	if suppressed > 0 {
 		details["suppressed_since_last"] = strconv.Itoa(suppressed)

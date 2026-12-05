@@ -495,9 +495,10 @@ func severityOf(ev Event) int {
 		return sev
 	}
 	switch ev.Type {
-	case SignInLockedOut, SignInBlocked, AlertRaised, SessionAlarm:
+	case SignInLockedOut, SignInBlocked, AlertRaised, SessionAlarm, SecurityKeyMismatch, SecurityDeviceTokenRefused:
 		return sevWarning
-	case SignInFailed, SignInSecondFactorFailed, SessionRefused:
+	case SignInFailed, SignInSecondFactorFailed, SessionRefused,
+		SecurityAddressBlocked, SecurityBannedDevice, SecurityRateLimited, SecurityRelayRefused:
 		return sevNotice
 	}
 	return sevInfo
@@ -757,6 +758,20 @@ func cefEventDetails(ev Event, add func(string, string), custom func(string, str
 			add("reason", cefDataValue(d["reason"]))
 			custom("cs3", "feature", cefDataValue(d["feature"]))
 			custom("cn2", "suppressed", cefDataValue(d["suppressed"]))
+			add("outcome", "failure")
+		}
+	case SecurityAddressBlocked, SecurityBannedDevice, SecurityKeyMismatch, SecurityRateLimited, SecurityRelayRefused,
+		SecurityNewDevice, SecurityJoinRequestWaiting, SecurityDeviceTokenRefused:
+		if ip := net.ParseIP(cefDataValue(d["from_ip"])); ip != nil {
+			add("src", ip.String())
+		}
+		add("reason", cefDataValue(d["reason"]))
+		custom("cs2", "claimedDeviceId", cefDataValue(d["claimed_id"]))
+		custom("cn1", "count", cefDataValue(d["count"]))
+		custom("cn2", "suppressed", cefDataValue(d["suppressed"]))
+		custom("cn3", "waitingSeconds", cefDataValue(d["waiting_s"]))
+		// a refusal failed; a new device or a waiting join is no failure
+		if ev.Type != SecurityNewDevice && ev.Type != SecurityJoinRequestWaiting {
 			add("outcome", "failure")
 		}
 	case FleetTaskStarted, FleetRunFinished:

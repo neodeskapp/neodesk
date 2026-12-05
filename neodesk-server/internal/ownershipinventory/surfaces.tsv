@@ -1708,6 +1708,7 @@ event	peer_restored	events/bus	device
 event	peer_revoked	events/bus	device
 event	peer_started	events/bus	device
 event	peer_unbanned	events/bus	device
+event	security	events/bus	platform
 event	server_stats	events/bus	platform
 event	session_alarm	events/bus	history
 event	session_refused	events/bus	history

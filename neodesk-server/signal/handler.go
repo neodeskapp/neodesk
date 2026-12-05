@@ -605,10 +605,12 @@ func (s *Server) handleRegisterPeer(msg *pb.RegisterPeer, raddr *net.UDPAddr) {
 	if s.blocklist != nil {
 		if s.blocklist.IsIPBlocked(clientHost) {
 			log.Printf("[signal] Blocked IP %s tried to register", raddr.IP)
+			s.securityEvent(events.SecurityAddressBlocked, clientHost, id, "ip_blocked")
 			return
 		}
 		if s.blocklist.IsIDBlocked(id) {
 			log.Printf("[signal] Blocked ID %s tried to register", id)
+			s.securityEvent(events.SecurityAddressBlocked, clientHost, id, "id_blocked")
 			return
 		}
 	}
@@ -637,12 +639,14 @@ func (s *Server) handleRegisterPeer(msg *pb.RegisterPeer, raddr *net.UDPAddr) {
 		} else {
 			log.Printf("[signal] Rate limited new registration from %s for peer %s", clientHost, id)
 		}
+		s.securityEvent(events.SecurityRateLimited, clientHost, id, "registration")
 		return
 	}
 	if existing != nil {
 		// Reject banned peers — do not heartbeat or respond
 		if existing.Banned {
 			log.Printf("[signal] Rejected banned peer heartbeat: %s from %s", id, raddr.IP)
+			s.securityEvent(events.SecurityBannedDevice, clientHost, id, "banned")
 			s.revokeBannedPeerAccess(id, nil)
 			return
 		}
@@ -651,6 +655,7 @@ func (s *Server) handleRegisterPeer(msg *pb.RegisterPeer, raddr *net.UDPAddr) {
 				log.Printf("[signal] Failed ban check for peer heartbeat %s: %v", id, err)
 			} else {
 				log.Printf("[signal] Rejected banned peer heartbeat: %s from %s", id, raddr.IP)
+				s.securityEvent(events.SecurityBannedDevice, clientHost, id, "banned")
 				s.revokeBannedPeerAccess(id, nil)
 			}
 			return
@@ -724,6 +729,7 @@ func (s *Server) handleRegisterPeer(msg *pb.RegisterPeer, raddr *net.UDPAddr) {
 			return
 		}
 		log.Printf("[signal] Rejected banned peer registration: %s from %s", id, raddr.IP)
+		s.securityEvent(events.SecurityBannedDevice, raddr.IP.String(), id, "banned")
 		s.revokeBannedPeerAccess(id, nil)
 		s.auditRefusal(audit.ActionPeerRegistrationRejected, raddr.IP.String(), id, map[string]string{
 			"reason": "banned",
@@ -867,10 +873,12 @@ func (s *Server) processRegisterPk(msg *pb.RegisterPk, addrStr string) *pb.Rende
 	if s.blocklist != nil {
 		if s.blocklist.IsIPBlocked(clientHost) {
 			log.Printf("[signal] Blocked IP %s tried RegisterPk", clientHost)
+			s.securityEvent(events.SecurityAddressBlocked, clientHost, id, "ip_blocked")
 			return registerPkResponse(pb.RegisterPkResponse_NOT_SUPPORT)
 		}
 		if s.blocklist.IsIDBlocked(id) {
 			log.Printf("[signal] Blocked ID %s tried RegisterPk", id)
+			s.securityEvent(events.SecurityAddressBlocked, clientHost, id, "id_blocked")
 			return registerPkResponse(pb.RegisterPkResponse_NOT_SUPPORT)
 		}
 	}
@@ -922,6 +930,7 @@ func (s *Server) processRegisterPk(msg *pb.RegisterPk, addrStr string) *pb.Rende
 	// limit as a heartbeat for a new id.
 	if existingPeer == nil && s.peers.Get(id) == nil && !s.allowRegistration(clientHost, id, false) {
 		log.Printf("[signal] Rate limited RegisterPk for new peer %s from %s", id, clientHost)
+		s.securityEvent(events.SecurityRateLimited, clientHost, id, "registration")
 		return registerPkResponse(pb.RegisterPkResponse_TOO_FREQUENT)
 	}
 	if existingPeer == nil && !s.checkEnrollmentPermission(id, clientHost) {
@@ -946,6 +955,7 @@ func (s *Server) processRegisterPk(msg *pb.RegisterPk, addrStr string) *pb.Rende
 	}
 	if banned {
 		log.Printf("[signal] Rejected banned peer: %s", id)
+		s.securityEvent(events.SecurityBannedDevice, clientHost, id, "banned")
 		s.revokeBannedPeerAccess(id, nil)
 		return registerPkResponse(pb.RegisterPkResponse_NOT_SUPPORT)
 	}
@@ -975,10 +985,12 @@ func (s *Server) processRegisterPk(msg *pb.RegisterPk, addrStr string) *pb.Rende
 		if len(storedUUID) > 0 && !peerUUIDEqual(storedUUID, msg.Uuid) {
 			log.Printf("[signal] UUID mismatch for %s: registered=%s…, received=%s…",
 				id, peerUUIDLogID(storedUUID), peerUUIDLogID(msg.Uuid))
+			s.securityEvent(events.SecurityKeyMismatch, clientHost, id, "uuid_mismatch")
 			return registerPkResponse(pb.RegisterPkResponse_UUID_MISMATCH)
 		}
 		if len(storedPK) > 0 && !bytes.Equal(storedPK, msg.Pk) {
 			log.Printf("[signal] PK mismatch for %s", id)
+			s.securityEvent(events.SecurityKeyMismatch, clientHost, id, "key_mismatch")
 			s.refuseKey(id, addrStr)
 			return registerPkResponse(pb.RegisterPkResponse_NOT_SUPPORT)
 		}
@@ -1070,6 +1082,7 @@ func (s *Server) processIDChange(msg *pb.RegisterPk, addrStr string) *pb.Rendezv
 		effectivePK = oldPeer.PK
 	} else if len(oldPeer.PK) > 0 && !bytes.Equal(oldPeer.PK, effectivePK) {
 		log.Printf("[signal] Rejected ID change %s → %s: PK mismatch", oldID, newID)
+		s.securityEvent(events.SecurityKeyMismatch, hostFromAddrString(addrStr), oldID, "id_change_key_mismatch")
 		return registerPkResponse(pb.RegisterPkResponse_NOT_SUPPORT)
 	}
 

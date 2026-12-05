@@ -24,6 +24,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
@@ -579,6 +580,21 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		// the field values a device's events carry (made further down)
 		Fields: func() *devicefields.Service { return s.deps.DeviceFields },
 	})
+	// Refused device tokens: a log line per address and minute, the
+	// metrics, and at the limit an audit entry and a security event (#861)
+	s.deps.TokenRefusals = kit.NewTokenRefusals(s.deps.Log.Child("DEVICE-AUTH"), nil,
+		func() { s.metrics.Auth().DeviceTokenRefused() },
+		func(ctx context.Context, address string, refusals int) {
+			window := strconv.Itoa(int(kit.DeviceTokenRefusalWindow / time.Minute))
+			if s.deps.Audit != nil {
+				details := "Device tokens refused from " + address + ": " + strconv.Itoa(refusals) + " in " + window + " minutes"
+				if err := s.deps.Audit.Write(ctx, 0, "device_token_refused", details, address); err != nil {
+					s.deps.Log.Child("DEVICE-AUTH").Warn("Audit entry device_token_refused failed:", err)
+				}
+			}
+			s.deps.Integrations.EmitSecurity(ctx, integrations.Security{Type: integrations.SecurityDeviceTokenRefused,
+				Address: address, Count: int64(refusals), Reason: "limit_reached"})
+		})
 	// The notification channels: Slack, Teams, Discord, ntfy, Gotify, Pushover
 	channels.Register(channels.Options{
 		Texts: func() *i18n.Bundle {
@@ -733,6 +749,12 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Since:  securityalerts.Started(ctx, opts.Store, time.Now()),
 		Logger: s.deps.Log.Child("SecurityAlerts"),
 		Lease:  lease(kit.LeaseSecurityAlerts),
+		// each new item is a security event for the integrations too
+		OnNew: func(ctx context.Context, kind string, it securityalerts.Item) {
+			if sec, ok := securityalerts.Security(kind, it); ok {
+				s.deps.Integrations.EmitSecurity(ctx, sec)
+			}
+		},
 	})
 	s.deps.Authn.OnFailureLimit(func(ctx context.Context, l authn.FailureLimit) {
 		security.FailedSignIns(ctx, l)

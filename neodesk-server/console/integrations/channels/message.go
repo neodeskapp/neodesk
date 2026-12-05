@@ -58,40 +58,49 @@ func (m Message) Footer() string {
 // language files and for a key a language file lacks. The language files
 // hold the same keys.
 var english = map[string]string{
-	"channels.msg.alert_raised":           "Alert: {subject}",
-	"channels.msg.alert_acknowledged":     "Alert acknowledged: {subject}",
-	"channels.msg.alert_summary":          "Quiet hours over: {subject}",
-	"channels.msg.maintenance_started":    "Maintenance started: {subject}",
-	"channels.msg.maintenance_ended":      "Maintenance ended: {subject}",
-	"maintenance.channel_held":            "Alerts held",
-	"channels.msg.device_online":          "{device} is online",
-	"channels.msg.device_offline":         "{device} is offline",
-	"channels.msg.device_deleted":         "{device} was deleted",
-	"channels.msg.device_id_changed":      "Device ID changed from {old} to {new}",
-	"channels.msg.device_join_requested":  "{device} asks to join",
-	"channels.msg.help_request_opened":    "Help request from {device}",
-	"channels.msg.help_request_closed":    "Help request from {device} closed",
-	"channels.msg.ticket_created":         "New ticket #{id}: {subject}",
-	"channels.msg.ticket_changed":         "Ticket #{id} changed: {subject}",
-	"channels.msg.ticket_commented":       "New comment on ticket #{id}: {subject}",
-	"channels.msg.ticket_closed":          "Ticket #{id} closed: {subject}",
-	"channels.msg.session_started":        "Remote session to {device} started",
-	"channels.msg.session_ended":          "Remote session to {device} ended",
-	"channels.msg.session_file_transfer":  "File transfer with {device}",
-	"channels.msg.session_alarm":          "Security alarm on {device}: {subject}",
-	"channels.msg.session_refused":        "Remote session to {device} refused",
-	"channels.msg.fleet_task_started":     "Task started: {subject}",
-	"channels.msg.fleet_run_finished":     "Task {subject} finished on {device}",
-	"channels.msg.quick_support_feedback": "Quick support feedback for {subject}",
-	"channels.msg.chat_waiting":           "Someone is waiting in the chat",
-	"channels.msg.workflow_alert":         "Workflow alert: {subject}",
-	"channels.msg.workflow_message":       "Message from the workflow {subject}",
-	"channels.msg.test":                   "Test from {server}",
-	"channels.msg.test_text":              "This is a test message for the channel {name}. Alerts and other events arrive here.",
-	"channels.msg.open":                   "Open in {server}",
-	"channels.msg.unknown_device":         "An unknown device",
-	"channels.msg.label_by":               "By",
-	"channels.msg.label_from":             "From",
+	"channels.msg.alert_raised":                  "Alert: {subject}",
+	"channels.msg.alert_acknowledged":            "Alert acknowledged: {subject}",
+	"channels.msg.alert_summary":                 "Quiet hours over: {subject}",
+	"channels.msg.maintenance_started":           "Maintenance started: {subject}",
+	"channels.msg.maintenance_ended":             "Maintenance ended: {subject}",
+	"maintenance.channel_held":                   "Alerts held",
+	"channels.msg.device_online":                 "{device} is online",
+	"channels.msg.device_offline":                "{device} is offline",
+	"channels.msg.device_deleted":                "{device} was deleted",
+	"channels.msg.device_id_changed":             "Device ID changed from {old} to {new}",
+	"channels.msg.device_join_requested":         "{device} asks to join",
+	"channels.msg.help_request_opened":           "Help request from {device}",
+	"channels.msg.help_request_closed":           "Help request from {device} closed",
+	"channels.msg.ticket_created":                "New ticket #{id}: {subject}",
+	"channels.msg.ticket_changed":                "Ticket #{id} changed: {subject}",
+	"channels.msg.ticket_commented":              "New comment on ticket #{id}: {subject}",
+	"channels.msg.ticket_closed":                 "Ticket #{id} closed: {subject}",
+	"channels.msg.session_started":               "Remote session to {device} started",
+	"channels.msg.session_ended":                 "Remote session to {device} ended",
+	"channels.msg.session_file_transfer":         "File transfer with {device}",
+	"channels.msg.session_alarm":                 "Security alarm on {device}: {subject}",
+	"channels.msg.session_refused":               "Remote session to {device} refused",
+	"channels.msg.fleet_task_started":            "Task started: {subject}",
+	"channels.msg.fleet_run_finished":            "Task {subject} finished on {device}",
+	"channels.msg.security_address_blocked":      "{device} tried to register and is blocked",
+	"channels.msg.security_banned_device":        "Banned device {device} tried to register",
+	"channels.msg.security_key_mismatch":         "The key of {device} doesn't match",
+	"channels.msg.security_rate_limited":         "Registrations of {device} rate-limited",
+	"channels.msg.security_relay_refused":        "The relay refused a connection",
+	"channels.msg.security_new_device":           "New device: {device}",
+	"channels.msg.security_join_request_waiting": "{device} waits under Join requests",
+	"channels.msg.security_signin_lockout":       "Sign-in lockout: {subject}",
+	"channels.msg.security_device_token_refused": "Device tokens refused repeatedly",
+	"channels.msg.quick_support_feedback":        "Quick support feedback for {subject}",
+	"channels.msg.chat_waiting":                  "Someone is waiting in the chat",
+	"channels.msg.workflow_alert":                "Workflow alert: {subject}",
+	"channels.msg.workflow_message":              "Message from the workflow {subject}",
+	"channels.msg.test":                          "Test from {server}",
+	"channels.msg.test_text":                     "This is a test message for the channel {name}. Alerts and other events arrive here.",
+	"channels.msg.open":                          "Open in {server}",
+	"channels.msg.unknown_device":                "An unknown device",
+	"channels.msg.label_by":                      "By",
+	"channels.msg.label_from":                    "From",
 	// labels the console has already
 	"automation.device":            "Device",
 	"automation.severity":          "Severity",
@@ -189,6 +198,15 @@ var titles = map[integrations.Type]string{
 	// the two step names don't fit the column above
 	integrations.SignInSecondFactorRequired: "signin_second_factor_required",
 	integrations.SignInSecondFactorFailed:   "signin_second_factor_failed",
+	integrations.SecurityAddressBlocked:     "security_address_blocked",
+	integrations.SecurityBannedDevice:       "security_banned_device",
+	integrations.SecurityKeyMismatch:        "security_key_mismatch",
+	integrations.SecurityRateLimited:        "security_rate_limited",
+	integrations.SecurityRelayRefused:       "security_relay_refused",
+	integrations.SecurityNewDevice:          "security_new_device",
+	integrations.SecurityJoinRequestWaiting: "security_join_request_waiting",
+	integrations.SecuritySignInLockout:      "security_signin_lockout",
+	integrations.SecurityDeviceTokenRefused: "security_device_token_refused",
 }
 
 // HasTitle reports whether an event type has a message of its own.
@@ -381,6 +399,13 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 	case integrations.FleetRunFinished:
 		deviceFact()
 		fact("status", str(data["status"]))
+	case integrations.SecurityAddressBlocked, integrations.SecurityBannedDevice, integrations.SecurityKeyMismatch, integrations.SecurityRateLimited, integrations.SecurityRelayRefused, integrations.SecurityNewDevice, integrations.SecurityJoinRequestWaiting, integrations.SecuritySignInLockout, integrations.SecurityDeviceTokenRefused:
+		deviceFact()
+		fact("address", str(data["from_ip"]))
+		if account := str(data["account"]); account != "" {
+			fact("by", account)
+		}
+		m.Text = str(data["reason"])
 	case integrations.QuickSupportFeedback:
 		fact("from", str(data["name"]))
 		deviceFact()
