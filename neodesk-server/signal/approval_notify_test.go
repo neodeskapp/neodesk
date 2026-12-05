@@ -76,3 +76,31 @@ func TestRegisterPkOfAnUnqueuedPeerKeepsNoTransport(t *testing.T) {
 		t.Fatal("a peer outside the approval queue was kept")
 	}
 }
+
+// A waiting app that opens a new socket after its first RegisterPk, as a
+// Companion does when it restarts its rendezvous mediator, gets the
+// approval on the new one; a RegisterPk with another uuid moves nothing
+// (#843).
+func TestApprovalReachesTheSocketOfTheLatestRegisterPk(t *testing.T) {
+	srv, _ := newTestSignalServer(t, config.EnrollmentModeManaged)
+	old, oldAddr := attachTestUDPPair(t, srv)
+	srv.handleRegisterPk(newRegisterPk("MOVED1"), oldAddr)
+	readUDPRendezvous(t, old)
+
+	current, currentAddr := attachTestUDPPair(t, srv)
+	srv.handleRegisterPk(newRegisterPk("MOVED1"), currentAddr)
+	readUDPRendezvous(t, current)
+
+	stranger, strangerAddr := attachTestUDPPair(t, srv)
+	other := newRegisterPk("MOVED1")
+	other.Uuid = []byte("someone-else")
+	srv.handleRegisterPk(other, strangerAddr)
+	readUDPRendezvous(t, stranger)
+
+	if !srv.notifyApproved("MOVED1") {
+		t.Fatal("approval found no transport")
+	}
+	if msg := readUDPRendezvous(t, current).GetRegisterPeerResponse(); msg == nil || !msg.RequestPk {
+		t.Fatalf("the app's current socket got %v, want RegisterPeerResponse with request_pk", msg)
+	}
+}
