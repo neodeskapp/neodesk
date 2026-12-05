@@ -208,13 +208,16 @@ func (s *Server) devicePasswordClient(deviceID string) string {
 }
 
 // noteStockClient types a device as RustDesk when a plain heartbeat (one
-// that matched its registered uuid) carries none of what every NeoDesk app
-// sends: no product, no telemetry schema, no capabilities, no envelope.
+// that matched its registered uuid) has the version number every stock
+// RustDesk heartbeat carries and none of what every NeoDesk app sends: no
+// product, no telemetry schema, no capabilities, no envelope. A NeoDesk
+// app on a plain-http API address sends only id and uuid between two
+// telemetry rounds, with no version (#842).
 // The device_type of a NeoDesk app that ran under the same ID before
 // stays otherwise, and devicePasswordClient then took a stock RustDesk
 // for an older NeoDesk (#671).
 func (s *Server) noteStockClient(p *db.Peer, body clientHeartbeatRequest) {
-	if p == nil || body.ProductSKU != "" || body.TelemetrySchema != 0 || len(body.Capabilities) > 0 ||
+	if p == nil || len(body.Ver) == 0 || string(body.Ver) == "null" || body.ProductSKU != "" || body.TelemetrySchema != 0 || len(body.Capabilities) > 0 ||
 		body.ConnMode != "" || len(body.TelemetryEnvelope) > 0 || len(body.NeoDeskEnvelope) > 0 {
 		return
 	}
