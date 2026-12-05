@@ -1,7 +1,8 @@
 # The checks of the server repository in one workflow: the repo checks,
 # the Go server (vet, tests on SQLite and PostgreSQL), the web app, the
-# console against a running server (contract suite and Playwright) and
-# the CDAP SDKs and the contributed monitoring stack.
+# console against a running server (contract suite and Playwright), the
+# CDAP SDKs, the contributed monitoring stack and the Wazuh client against
+# Wazuh's own containers.
 #
 # A pull request runs only the parts its files touch, and the Go tests
 # in their quick form: without the race detector, and PostgreSQL only for
@@ -58,7 +59,15 @@ jobs:
       mode: ${{ steps.parts.outputs.mode }}
       race: ${{ steps.parts.outputs.race }}
       tests: ${{ steps.parts.outputs.tests }}
+      wazuh: ${{ steps.parts.outputs.wazuh }}
+      wazuh_versions: ${{ steps.parts.outputs.wazuh_versions }}
     steps:
+      # Only the list of Wazuh versions the Wazuh job runs against
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          sparse-checkout: .github/test-wazuh
+
       - name: Sort the changed files into parts
         id: parts
         env:
@@ -129,6 +138,11 @@ jobs:
           # the repo's own tools do not
           grep -Ev '^neodesk-server/(.*_test\.go|.*/testdata/.*|cmd/repotool/.*)$' code > server || true
           console=$(part '^(neodesk-server/|web-ui/|\.github/test-stack/)' server)
+          # The Wazuh client against real Wazuh servers: its packages, the
+          # address guard and secret box it goes through, and the script and
+          # versions of the containers
+          wazuh=$(part '^(neodesk-server/console/(routes/)?wazuh/|neodesk-server/console/integrations/(guard|secrets)\.go$|\.github/test-wazuh/)')
+          wazuh_versions=$(grep -Ev '^(#|$)' .github/test-wazuh/versions.txt | jq -R . | jq -sc .)
           build=false
           if [ "$go" = true ] || [ "$web" = true ] || [ "$console" = true ]; then build=true; fi
 
@@ -152,7 +166,7 @@ jobs:
             echo "cdap=$cdap"; echo "full=$full"; echo "mode=$mode"; echo "race=$race"
             echo "contrib=$contrib"; echo "monitoring_metrics=$monitoring_metrics"
             echo "wazuh_pack=$wazuh_pack"; echo "contrib_checks=$contrib_checks"; echo "contrib_required=$contrib_required"
-            echo "tests=$tests"
+            echo "tests=$tests"; echo "wazuh=$wazuh"; echo "wazuh_versions=$wazuh_versions"
           } | tee -a "$GITHUB_OUTPUT"
 
   # Secrets, path fingerprints, ports in the docs, language parity, the
@@ -1033,10 +1047,50 @@ jobs:
           CDAP_SDK_TESTS: '1'
         run: go test ./cdap/ -run 'SDKExample|Bridge' -count=1 -v -timeout 10m
 
+  # The Wazuh client against Wazuh's official images, once per version of
+  # .github/test-wazuh/versions.txt: a fresh single-node manager and
+  # indexer with throwaway certificates and passwords (up.sh). The setup
+  # creates NeoDesk's narrow users from the admin login, the connection
+  # test must go green with them and report what the version can do, and
+  # after one permission and one index pattern are taken away it must name
+  # exactly those two.
+  wazuh:
+    needs: changes
+    if: needs.changes.outputs.wazuh == 'true'
+    name: Wazuh ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.changes.outputs.wazuh_versions) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: neodesk-server/go.mod
+          cache-dependency-path: neodesk-server/go.sum
+
+      - name: Start Wazuh ${{ matrix.version }}
+        env:
+          VERSION: ${{ matrix.version }}
+        run: .github/test-wazuh/up.sh start "$VERSION" "$RUNNER_TEMP/wazuh"
+
+      - name: Test a connection against it
+        working-directory: neodesk-server
+        env:
+          NEODESK_WAZUH_ENV: ${{ runner.temp }}/wazuh/env
+        run: go test ./console/routes/wazuh/ -run '^TestLiveConnection$' -count=1 -v -timeout 15m
+
+      - name: Wazuh's logs
+        if: failure()
+        run: .github/test-wazuh/up.sh logs
+
   # Green when every part that ran passed; parts the change did not touch
   # are skipped and count as passed
   passed:
-    needs: [changes, checks, kubernetes, go-checks, go-test, go-test-cache, shared-state, web, build, contract, e2e, e2e-fresh, cdap, contrib]
+    needs: [changes, checks, kubernetes, go-checks, go-test, go-test-cache, shared-state, web, build, contract, e2e, e2e-fresh, cdap, contrib, wazuh]
     if: always()
     name: CI passed
     runs-on: ubuntu-latest
