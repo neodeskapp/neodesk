@@ -1,12 +1,5 @@
 package catalogue
 
-// row is a row as the tables write it: offset, key, category, level,
-// compliance tags, description and, only for something suspicious, MITRE
-// ATT&CK technique ids.
-func row(offset int, key string, c Category, level int, tags Compliance, desc string, mitre ...string) def {
-	return def{offset: offset, key: key, category: c, level: level, tags: tags, desc: desc, mitre: mitre}
-}
-
 // eventRows has a row per event type of integrations: every one in
 // integrations.Types, and webhook.test, which the test button sends to
 // the integration it tests. Offsets come from EventBlock (50 to 199).

@@ -39,8 +39,11 @@ func TestFieldTableIsWellFormed(t *testing.T) {
 		if f.Type != String && f.Type != Number {
 			t.Errorf("%s: type %q", f.Path, f.Type)
 		}
-		if (len(f.Values) > 0 || f.Time) && f.Type != String {
-			t.Errorf("%s: values or time on a number", f.Path)
+		if f.Time && f.Type != String {
+			t.Errorf("%s: a time that is a number", f.Path)
+		}
+		if f.ECSWhen != "" && (f.ECS == "" || fieldByPath[strings.SplitN(f.ECSWhen, "=", 2)[0]] == nil) {
+			t.Errorf("%s: ECSWhen %q without ECS or on an unknown field", f.Path, f.ECSWhen)
 		}
 		if f.Description == "" || !strings.HasSuffix(f.Description, ".") {
 			t.Errorf("%s: description %q is not a sentence", f.Path, f.Description)
@@ -104,6 +107,11 @@ func TestCheck(t *testing.T) {
 	if err := Check(line(t, good())); err != nil {
 		t.Fatalf("good event refused: %v", err)
 	}
+	long := good()
+	nd(long)["device"].(map[string]any)["fields"].(map[string]any)[strings.Repeat("k", 40)] = "x"
+	if err := Check(line(t, long)); err != nil {
+		t.Fatalf("custom field key of 40 bytes refused: %v", err)
+	}
 	cases := []struct {
 		name  string
 		spoil func(ev map[string]any)
@@ -125,23 +133,45 @@ func TestCheck(t *testing.T) {
 		{"other word for yes", func(ev map[string]any) { nd(ev)["session"].(map[string]any)["unattended"] = "true" },
 			`neodesk.session.unattended: "true" is not one of yes, no`},
 		{"null", func(ev map[string]any) { nd(ev)["link"] = nil }, "neodesk.link: null where a string belongs"},
-		{"list", func(ev map[string]any) { nd(ev)["link"] = []string{"a"} }, "neodesk.link: a list where a string belongs"},
-		{"block as a value", func(ev map[string]any) { nd(ev)["device"] = "pc-01" }, "neodesk.device: not in the field table"},
+		{"list", func(ev map[string]any) { nd(ev)["link"] = []string{"a"} }, "neodesk.link: a list"},
+		{"block as a value", func(ev map[string]any) { nd(ev)["device"] = "pc-01" },
+			"neodesk.device: a value where a block belongs"},
 		{"value as a block", func(ev map[string]any) { nd(ev)["link"] = map[string]any{"href": "x"} },
-			"neodesk.link: not a block"},
+			"neodesk.link: an object where a value belongs"},
+		{"schema 2", func(ev map[string]any) { nd(ev)["schema"] = 2 }, "neodesk.schema: 2 is not one of 1"},
+		{"dotted key next to the nested field", func(ev map[string]any) { ev["neodesk.session.duration_s"] = 10 },
+			`neodesk.session.duration_s: "neodesk.session.duration_s" is not a key`},
+		{"dotted key inside a block", func(ev map[string]any) { nd(ev)["session.duration_s"] = 10 },
+			`"session.duration_s" is not a key`},
+		{"empty known block", func(ev map[string]any) { nd(ev)["org"] = map[string]any{} },
+			"neodesk.org: empty block: leave it out"},
+		{"empty unknown block", func(ev map[string]any) { nd(ev)["printer"] = map[string]any{} },
+			"neodesk.printer: not a block"},
+		{"custom field key of 41 bytes", func(ev map[string]any) {
+			nd(ev)["device"].(map[string]any)["fields"].(map[string]any)[strings.Repeat("k", 41)] = "x"
+		}, "neodesk.device.fields." + strings.Repeat("k", 41) + ": not in the field table"},
+		{"time with a one-digit hour and a comma", func(ev map[string]any) {
+			nd(ev)["event"].(map[string]any)["time"] = "2026-12-05T1:15:00,123Z"
+		}, "is not a time like"},
+		{"time without milliseconds", func(ev map[string]any) {
+			nd(ev)["event"].(map[string]any)["time"] = "2026-12-05T10:15:00Z"
+		}, "is not a time like"},
+		{"time that doesn't exist", func(ev map[string]any) {
+			nd(ev)["event"].(map[string]any)["time"] = "2026-13-05T10:15:00.123Z"
+		}, "is not a time like"},
 		{"missing required field", func(ev map[string]any) { delete(nd(ev)["event"].(map[string]any), "time") },
 			"neodesk.event.time: missing"},
 		{"missing schema", func(ev map[string]any) { delete(nd(ev), "schema") }, "neodesk.schema: missing"},
 		{"other integration", func(ev map[string]any) { ev["integration"] = "github" },
 			`integration: "github" is not one of neodesk`},
 		{"time without zone", func(ev map[string]any) { nd(ev)["event"].(map[string]any)["time"] = "2026-12-05 10:15:00" },
-			"is not an RFC 3339 time in UTC"},
+			"is not a time like"},
 		{"time not in UTC", func(ev map[string]any) {
 			nd(ev)["event"].(map[string]any)["time"] = "2026-12-05T11:15:00.123+01:00"
-		}, "is not an RFC 3339 time in UTC"},
+		}, "is not a time like"},
 		{"custom field key not a key", func(ev map[string]any) {
 			nd(ev)["device"].(map[string]any)["fields"].(map[string]any)["Bad-Key"] = "x"
-		}, "neodesk.device.fields.Bad-Key: not in the field table"},
+		}, `"Bad-Key" is not a key`},
 		{"custom field as a number", func(ev map[string]any) {
 			nd(ev)["device"].(map[string]any)["fields"].(map[string]any)["seats"] = 12
 		}, "neodesk.device.fields.seats: a number where a string belongs"},
@@ -185,15 +215,67 @@ func TestCheckLineLimit(t *testing.T) {
 
 func TestCheckRefusesWhatIsNotOneLine(t *testing.T) {
 	ok := line(t, good())
+	inner := strings.Replace(string(ok), `"duration_s":754`, `"duration_s":754,"duration_s":"x"`, 1)
+	top := strings.Replace(string(ok), `{"integration":"neodesk",`, `{"integration":"neodesk","integration":"neodesk",`, 1)
+	if inner == string(ok) || top == string(ok) {
+		t.Fatal("test lines not built")
+	}
+	for want, b := range map[string]string{
+		"neodesk.session.duration_s: written twice": inner,
+		"integration: written twice":                top,
+		"more after the object":                     string(ok) + "}",
+	} {
+		err := Check([]byte(b))
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("want %q, got %v", want, err)
+		}
+	}
+	if err := Check(append(append([]byte{}, ok...), ']')); err == nil {
+		t.Error("a ] after the object passed")
+	}
+	if err := Check(append(append([]byte{}, ok...), ' ', ' ')); err != nil {
+		t.Errorf("spaces after the object refused: %v", err)
+	}
 	for name, b := range map[string][]byte{
 		"two lines":   append(append(append([]byte{}, ok...), '\n'), ok...),
 		"two objects": append(append([]byte{}, ok...), ok...),
 		"a list":      []byte(`[1,2]`),
 		"not JSON":    []byte(`neodesk: hello`),
 		"null":        []byte(`null`),
+		"empty":       []byte(`{}`),
 	} {
 		if err := Check(b); err == nil {
 			t.Errorf("%s passed", name)
 		}
+	}
+}
+
+func TestCompareFields(t *testing.T) {
+	older := Fields()
+	if p := CompareFields(older, Fields()); len(p) > 0 {
+		t.Fatalf("the table against itself: %v", p)
+	}
+	newer := Fields()
+	for i := range newer {
+		switch newer[i].Path {
+		case "neodesk.audit.seq":
+			newer[i].Type = String
+		case "neodesk.event.outcome":
+			newer[i].Values = []string{"success", "failure"}
+		case "neodesk.event.time":
+			newer[i].Time = false
+		}
+	}
+	newer = append(newer[:2], newer[3:]...) // neodesk.event.id gone
+	got := strings.Join(CompareFields(older, newer), "\n")
+	for _, want := range []string{"neodesk.audit.seq: type string, was number", `neodesk.event.outcome: value "unknown" no longer allowed`,
+		"neodesk.event.time: time form changed", "neodesk.event.id: gone"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("want %q in %s", want, got)
+		}
+	}
+	added := append(Fields(), Field{Path: "neodesk.event.new", Type: String, Description: "New."})
+	if p := CompareFields(older, added); len(p) > 0 {
+		t.Fatalf("an added field: %v", p)
 	}
 }

@@ -1,13 +1,11 @@
 package catalogue
 
 import (
-	"bufio"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
 	"regexp"
-	"strconv"
 	"strings"
 	"testing"
 	"unicode"
@@ -17,170 +15,123 @@ var update = flag.Bool("update", false, "append newly given offsets to testdata/
 
 const ledgerPath = "testdata/rule-ids.tsv"
 
-// entry is a line of the ledger: an offset and what it was given to.
-type entry struct {
-	offset  int
-	kind    string // root, category, event, audit_action
-	key     string
-	retired bool
-}
-
-func (e entry) String() string {
-	state := "in use"
-	if e.retired {
-		state = "retired"
-	}
-	return fmt.Sprintf("%d\t%s\t%s\t%s", e.offset, e.kind, e.key, state)
-}
-
-// given is every offset the catalogue uses now.
-func given() []entry {
-	out := []entry{{offset: RootOffset, kind: "root", key: "neodesk"}}
-	for _, c := range Categories() {
-		out = append(out, entry{offset: c.Offset, kind: "category", key: string(c.Category)})
-	}
-	for _, r := range Rows() {
-		out = append(out, entry{offset: r.Offset, kind: string(r.Kind), key: r.Key})
-	}
-	return out
-}
-
-func readLedger(t *testing.T) []entry {
+func readLedger(t *testing.T) []LedgerEntry {
 	t.Helper()
 	f, err := os.Open(ledgerPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	var out []entry
-	sc := bufio.NewScanner(f)
-	for n := 1; sc.Scan(); n++ {
-		text := sc.Text()
-		if text == "" || strings.HasPrefix(text, "#") {
-			continue
-		}
-		cols := strings.Split(text, "\t")
-		off, err := strconv.Atoi(cols[0])
-		if len(cols) != 4 || err != nil || (cols[3] != "in use" && cols[3] != "retired") {
-			t.Fatalf("%s:%d: want offset, kind, key, \"in use\" or \"retired\" separated by tabs: %q", ledgerPath, n, text)
-		}
-		out = append(out, entry{offset: off, kind: cols[1], key: cols[2], retired: cols[3] == "retired"})
+	l, err := ParseLedger(f)
+	if err != nil {
+		t.Fatalf("%s: %v", ledgerPath, err)
 	}
-	if err := sc.Err(); err != nil {
-		t.Fatal(err)
-	}
-	return out
+	return l
 }
 
-// nextFree is the lowest offset of a block that neither the ledger nor
-// the catalogue has given.
-func nextFree(b Block, ledger []entry) int {
-	taken := map[int]bool{}
-	for _, e := range ledger {
-		taken[e.offset] = true
-	}
-	for _, e := range given() {
-		taken[e.offset] = true
-	}
-	for o := b.First; o <= b.Last; o++ {
-		if !taken[o] {
-			return o
-		}
-	}
-	return -1
-}
-
-func blockOfEntry(kind string) Block {
-	switch kind {
-	case "event":
-		return EventBlock
-	case "audit_action":
-		return AuditActionBlock
-	}
-	return RootBlock
-}
-
-// An offset keeps what it was given to, also after that is gone: the
-// ledger has every offset ever given, and each row must match its line.
+// An offset keeps what it was given to, also after that is gone, and an
+// event type or action keeps its offset when it comes back. -update
+// appends what is new only when nothing else is wrong.
 func TestRuleIDsAreGivenOnce(t *testing.T) {
 	ledger := readLedger(t)
-	byOffset := map[int]entry{}
-	for _, e := range ledger {
-		if _, dup := byOffset[e.offset]; dup {
-			t.Fatalf("%s: offset %d twice", ledgerPath, e.offset)
-		}
-		byOffset[e.offset] = e
+	problems, added := LedgerProblems(ledger)
+	for _, p := range problems {
+		t.Error(p)
 	}
-	now := map[int]entry{}
-	var added []entry
-	for _, g := range given() {
-		now[g.offset] = g
-		l, ok := byOffset[g.offset]
-		switch {
-		case !ok && *update:
-			added = append(added, g)
-		case !ok:
-			t.Errorf("offset %d (%s %s) is not in %s: run go test -run TestRuleIDsAreGivenOnce -update",
-				g.offset, g.kind, g.key, ledgerPath)
-		case l.kind != g.kind || l.key != g.key:
-			t.Errorf("offset %d is %s %s, but it was given to %s %s before; give %s %s offset %d instead",
-				g.offset, g.kind, g.key, l.kind, l.key, g.kind, g.key, nextFree(blockOfEntry(g.kind), ledger))
-		case l.retired:
-			t.Errorf("offset %d of %s %s is retired; give it offset %d instead",
-				g.offset, g.kind, g.key, nextFree(blockOfEntry(g.kind), ledger))
+	if len(problems) > 0 {
+		if *update {
+			t.Log("nothing appended: fix the problems first")
+		}
+		return
+	}
+	if len(added) == 0 {
+		return
+	}
+	if !*update {
+		for _, a := range added {
+			t.Errorf("%s (offset %d) is not in %s: run go test -run TestRuleIDsAreGivenOnce -update", a.identity(), a.Offset, ledgerPath)
+		}
+		return
+	}
+	f, err := os.OpenFile(ledgerPath, os.O_APPEND|os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range added {
+		fmt.Fprintln(f, e)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("appended %d offsets to %s", len(added), ledgerPath)
+}
+
+func TestLedgerProblems(t *testing.T) {
+	good := Given()
+	if p, a := LedgerProblems(good); len(p) > 0 || len(a) > 0 {
+		t.Fatalf("the catalogue against its own entries: %v, %v", p, a)
+	}
+	// An action that comes back must take its old offset: here the ledger
+	// gave role_changed another offset than the row has.
+	moved := append([]LedgerEntry(nil), good...)
+	for i := range moved {
+		if moved[i].Key == "role_changed" {
+			moved[i].Offset = 899
 		}
 	}
-	for _, l := range ledger {
-		if _, ok := now[l.offset]; !ok && !l.retired {
-			t.Errorf("offset %d (%s %s) has no row any more: mark its line in %s retired", l.offset, l.kind, l.key, ledgerPath)
+	if p, _ := LedgerProblems(moved); !strings.Contains(strings.Join(p, "\n"), "audit_action role_changed has offset") {
+		t.Fatalf("returning action with a new offset: %v", p)
+	}
+	// An offset retired from one action can't go to another.
+	taken := append([]LedgerEntry(nil), good...)
+	for i := range taken {
+		if taken[i].Key == "role_changed" {
+			taken[i].Key = "role_renamed_long_ago"
 		}
 	}
-	if len(added) > 0 {
-		f, err := os.OpenFile(ledgerPath, os.O_APPEND|os.O_WRONLY, 0)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, e := range added {
-			fmt.Fprintln(f, e)
-		}
-		if err := f.Close(); err != nil {
-			t.Fatal(err)
-		}
-		t.Logf("added %d offsets to %s", len(added), ledgerPath)
+	if p, _ := LedgerProblems(taken); !strings.Contains(strings.Join(p, "\n"), "was given to audit_action role_renamed_long_ago") {
+		t.Fatalf("offset of a retired action given again: %v", p)
+	}
+	// Without its line the row is new; with a line gone nothing else is wrong.
+	short := good[:len(good)-1]
+	if p, a := LedgerProblems(short); len(p) > 0 || len(a) != 1 {
+		t.Fatalf("one line missing: %v, %v", p, a)
 	}
 }
 
-func TestOffsetsAreUniqueAndInTheirBlocks(t *testing.T) {
-	seen := map[int]string{}
-	for _, g := range given() {
-		what := g.kind + " " + g.key
-		if other, dup := seen[g.offset]; dup {
-			t.Errorf("offset %d: %s and %s", g.offset, other, what)
-		}
-		seen[g.offset] = what
-		if b := blockOfEntry(g.kind); !b.Contains(g.offset) {
-			t.Errorf("%s: offset %d is outside the block of %s (%d to %d)", what, g.offset, b.Name, b.First, b.Last)
-		}
+func TestCompareLedgers(t *testing.T) {
+	older := []LedgerEntry{{0, "root", "neodesk"}, {200, "audit_action", "a"}, {201, "audit_action", "b"}}
+	same := append(append([]LedgerEntry(nil), older...), LedgerEntry{202, "audit_action", "c"})
+	if p := CompareLedgers(older, same); len(p) > 0 {
+		t.Fatalf("appended line: %v", p)
 	}
-	if !RootBlock.Contains(RootOffset) {
-		t.Error("root outside its block")
+	cases := map[string][]LedgerEntry{
+		"offset 201 (audit_action b) is gone": {{0, "root", "neodesk"}, {200, "audit_action", "a"}},
+		"audit_action b moved from offset 201 to 202": {{0, "root", "neodesk"}, {200, "audit_action", "a"},
+			{202, "audit_action", "b"}},
+		"offset 201 was audit_action b and is now audit_action c": {{0, "root", "neodesk"}, {200, "audit_action", "a"},
+			{201, "audit_action", "c"}},
+	}
+	for want, newer := range cases {
+		if p := CompareLedgers(older, newer); !strings.Contains(strings.Join(p, "\n"), want) {
+			t.Errorf("want %q, got %v", want, p)
+		}
 	}
 }
 
 // A full block means the next row has no id: make room before it comes.
 func TestBlocksHaveRoom(t *testing.T) {
 	ledger := readLedger(t)
-	for _, b := range Blocks() {
+	bs := Blocks()
+	for i, b := range bs {
 		if b.First < 0 || b.Last >= Size || b.First > b.Last {
 			t.Errorf("block %s (%d to %d) is outside 0 to %d", b.Name, b.First, b.Last, Size-1)
 		}
-		if nextFree(b, ledger) < 0 {
-			t.Errorf("block %s (%d to %d) is full", b.Name, b.First, b.Last)
+		if i > 0 && b.First != bs[i-1].Last+1 {
+			t.Errorf("blocks %s and %s don't meet", bs[i-1].Name, b.Name)
 		}
-	}
-	for i := 1; i < len(Blocks()); i++ {
-		if Blocks()[i].First != Blocks()[i-1].Last+1 {
-			t.Errorf("blocks %s and %s don't meet", Blocks()[i-1].Name, Blocks()[i].Name)
+		if b.Name != CorrelationBlock().Name && NextFree(b, ledger) < 0 {
+			t.Errorf("block %s (%d to %d) is full", b.Name, b.First, b.Last)
 		}
 	}
 }
@@ -225,20 +176,37 @@ func TestRowsAreWellFormed(t *testing.T) {
 		if len(r.Groups) < 2 || r.Groups[0] != "neodesk" || r.Groups[1] != "neodesk_"+string(r.Category) {
 			t.Errorf("%s: groups %v", what, r.Groups)
 		}
-		if r.Kind == Event && r.Type != r.Key {
-			t.Errorf("%s: type %s", what, r.Type)
+		switch {
+		case r.Kind == Event:
+			if r.Type != r.Key || r.Feeds != nil || r.Historical {
+				t.Errorf("%s: type %s, feeds %v, historical %v", what, r.Type, r.Feeds, r.Historical)
+			}
+		case len(r.Feeds) == 0:
+			t.Errorf("%s: no feed", what)
+		case r.Feeds[0] == AuditLog:
+			if r.Type != auditType(r.Key) {
+				t.Errorf("%s: type %s", what, r.Type)
+			}
+			// A sign-in step reaches its rule through the sign-in category.
+			if strings.HasPrefix(r.Type, "signin.") && r.Category != SignIn {
+				t.Errorf("%s: a sign-in step of category %s", what, r.Category)
+			}
+		default:
+			if r.Type != "" || r.Parent != NoParent {
+				t.Errorf("%s: only in server events, but type %q and parent %d", what, r.Type, r.Parent)
+			}
 		}
 	}
 }
 
-// The tags rows may carry, with the numbering Wazuh's own rules use. A
-// tag outside this list is a typo or needs adding here on purpose.
+// The tags rows may carry, as Wazuh's own rules number them. A tag
+// outside this list is a typo or needs adding here on purpose.
 var knownTags = map[string][]string{
-	"pci_dss":     {"10.2.1", "10.2.2", "10.2.3", "10.2.4", "10.2.5", "10.2.6", "10.2.7"},
-	"gdpr":        {"IV_32.2", "IV_35.7.d"},
-	"hipaa":       {"164.312.a.1", "164.312.b", "164.312.d"},
-	"nist_800_53": {"AC.2", "AC.3", "AC.6", "AC.7", "AC.17", "AU.9", "AU.14", "CM.3", "CM.8", "SI.4"},
-	"tsc":         {"CC6.1", "CC6.2", "CC6.3", "CC6.8", "CC7.2", "CC7.3", "CC8.1"},
+	"pci_dss":     {"10.2.1", "10.2.2", "10.2.3", "10.2.4", "10.2.5", "10.2.6", "10.2.7", "10.7"},
+	"gdpr":        {"IV_32.2"},
+	"hipaa":       {"164.308.a.5.ii.C", "164.310.d.1", "164.312.a.1", "164.312.b", "164.312.d"},
+	"nist_800_53": {"AC.2", "AC.3", "AC.6", "AC.7", "AC.17", "AU.2", "AU.6", "AU.9", "AU.11", "CM.3", "CM.8", "CP.9", "IA.5", "SI.4"},
+	"tsc":         {"A1.2", "CC6.1", "CC6.2", "CC6.3", "CC7.2", "CC8.1"},
 }
 
 func TestComplianceTagsAreKnown(t *testing.T) {
@@ -259,37 +227,190 @@ func TestComplianceTagsAreKnown(t *testing.T) {
 	}
 }
 
-func TestSamplesPassTheFieldTable(t *testing.T) {
-	vectors := Vectors()
-	rows := Rows()
-	if len(vectors) != len(rows) {
-		t.Fatalf("%d vectors for %d rows", len(vectors), len(rows))
+// sampleOf decodes a sample to its fields, dotted, with their values.
+func sampleOf(t *testing.T, b []byte) map[string]string {
+	t.Helper()
+	var m map[string]any
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatal(err)
 	}
-	for i, v := range vectors {
-		r := rows[i]
-		if v.Key != r.Key || v.Kind != r.Kind || v.Offset != r.Offset || v.Level != r.Level ||
-			strings.Join(v.Groups, ",") != strings.Join(r.Groups, ",") {
-			t.Fatalf("vector %d is %s %s, row is %s %s", i, v.Kind, v.Key, r.Kind, r.Key)
-		}
-		if err := Check(v.Event); err != nil {
-			t.Errorf("%s %s: sample breaks the field table: %v", v.Kind, v.Key, err)
-			continue
-		}
-		var ev struct {
-			Neodesk struct {
-				Event struct{ Type, Category, Action string }
-				Audit *struct{ Action string }
+	out := map[string]string{}
+	var walk func(prefix string, v map[string]any)
+	walk = func(prefix string, v map[string]any) {
+		for k, x := range v {
+			p := k
+			if prefix != "" {
+				p = prefix + "." + k
+			}
+			if o, ok := x.(map[string]any); ok {
+				walk(p, o)
+			} else {
+				out[p] = fmt.Sprint(x)
 			}
 		}
-		if err := json.Unmarshal(v.Event, &ev); err != nil {
-			t.Fatal(err)
+	}
+	walk("", m)
+	return out
+}
+
+func TestSamplesPassTheFieldTable(t *testing.T) {
+	for _, r := range Rows() {
+		b := Sample(r)
+		if err := Check(b); err != nil {
+			t.Errorf("%s %s: sample breaks the field table: %v", r.Kind, r.Key, err)
+			continue
 		}
-		e := ev.Neodesk.Event
-		if e.Type != r.Type || e.Category != string(r.Category) {
-			t.Errorf("%s %s: sample has type %s and category %s", v.Kind, v.Key, e.Type, e.Category)
+		s := sampleOf(t, b)
+		if r.Type != "" && s["neodesk.event.type"] != r.Type || s["neodesk.event.category"] != string(r.Category) {
+			t.Errorf("%s %s: sample has type %s and category %s", r.Kind, r.Key, s["neodesk.event.type"], s["neodesk.event.category"])
 		}
-		if r.Kind == AuditAction && (ev.Neodesk.Audit == nil || ev.Neodesk.Audit.Action != r.Key || e.Action != r.Key) {
-			t.Errorf("%s: sample doesn't carry the action", v.Key)
+		if r.Kind == AuditAction && (s["neodesk.audit.action"] != r.Key || s["neodesk.event.action"] != r.Key) {
+			t.Errorf("%s: sample doesn't carry the action", r.Key)
+		}
+		// Server events have no place in the audit log's hash chain.
+		hasChain := s["neodesk.audit.seq"] != ""
+		if r.Kind == AuditAction && hasChain != (r.Feeds[0] == AuditLog) {
+			t.Errorf("%s: sample with chain %v, feeds %v", r.Key, hasChain, r.Feeds)
+		}
+	}
+	vectors := Vectors()
+	n := 0
+	for _, r := range Rows() {
+		if r.Parent == NoParent {
+			continue
+		}
+		v := vectors[n]
+		n++
+		if v.Key != r.Key || v.Kind != r.Kind || v.Offset != r.Offset || v.Level != r.Level ||
+			strings.Join(v.Groups, ",") != strings.Join(r.Groups, ",") || string(v.Event) != string(Sample(r)) {
+			t.Fatalf("vector %d is %s %s, row is %s %s", n, v.Kind, v.Key, r.Kind, r.Key)
+		}
+	}
+	if n != len(vectors) {
+		t.Fatalf("%d vectors for %d rows with a rule", len(vectors), n)
+	}
+}
+
+// notSentYet are the blocks of the field table no producer fills today,
+// with what will fill them (plan A2). The test fails when one shows up in
+// a sample, so the list stays true.
+var notSentYet = map[string]string{
+	"neodesk.task": "fleet.task_started and fleet.run_finished",
+	"neodesk.file": "session.file_transfer",
+}
+
+// Phase 2 tests the rules with the samples, so every block a producer
+// sends is in one of them.
+func TestEveryBlockIsInASample(t *testing.T) {
+	in := map[string]bool{}
+	fieldsIn := map[string]bool{}
+	for _, r := range Rows() {
+		for p := range sampleOf(t, Sample(r)) {
+			fieldsIn[p] = true
+			if i := strings.LastIndex(p, "."); i > 0 {
+				in[p[:i]] = true
+			}
+		}
+	}
+	blocks := map[string]bool{}
+	for _, f := range Fields() {
+		if i := strings.LastIndex(f.Path, "."); i > 0 && f.Path != FieldsWildcard {
+			blocks[f.Path[:i]] = true
+		}
+	}
+	for b := range blocks {
+		switch why, later := notSentYet[b]; {
+		case later && in[b]:
+			t.Errorf("block %s is in a sample: take it off notSentYet", b)
+		case !later && !in[b]:
+			t.Errorf("block %s is in no sample", b)
+		case later:
+			t.Logf("block %s comes with %s", b, why)
+		}
+	}
+	for _, f := range []string{"neodesk.target_user.id", "neodesk.org.id", "neodesk.signin.second_factor", "neodesk.link"} {
+		if !fieldsIn[f] {
+			t.Errorf("%s is in no sample", f)
+		}
+	}
+}
+
+// node is a rule of the tree as the test walks it.
+type node struct {
+	offset int
+	parent int
+	match  []Predicate
+	name   string
+}
+
+func tree() map[int]node {
+	nodes := map[int]node{}
+	r := Root()
+	nodes[r.Offset] = node{r.Offset, r.Parent, r.Match, "root"}
+	for _, c := range Categories() {
+		nodes[c.Offset] = node{c.Offset, c.Parent, c.Match, "category " + string(c.Category)}
+	}
+	for _, x := range Rows() {
+		if x.Parent != NoParent {
+			nodes[x.Offset] = node{x.Offset, x.Parent, x.Match, string(x.Kind) + " " + x.Key}
+		}
+	}
+	return nodes
+}
+
+func holds(m []Predicate, s map[string]string) bool {
+	for _, p := range m {
+		if (s[p.Field] == p.Value) == p.Negate {
+			return false
+		}
+	}
+	return true
+}
+
+// Each vector goes down the tree to its own rule: at every rule on the
+// way exactly the next one of its children matches, and none of its own
+// children does. Whether Wazuh picks children this way is checked against
+// real managers in phase 2.
+func TestRuleTree(t *testing.T) {
+	nodes := tree()
+	children := map[int][]node{}
+	for _, n := range nodes {
+		if n.parent != NoParent {
+			if _, ok := nodes[n.parent]; !ok {
+				t.Errorf("%s: parent %d is no rule", n.name, n.parent)
+			}
+			children[n.parent] = append(children[n.parent], n)
+		}
+	}
+	for _, v := range Vectors() {
+		s := sampleOf(t, v.Event)
+		var path []node
+		for o := v.Offset; o != NoParent; o = nodes[o].parent {
+			path = append([]node{nodes[o]}, path...)
+			if len(path) > 10 {
+				t.Fatalf("%s: the tree has a loop", v.Key)
+			}
+		}
+		if path[0].offset != RootOffset {
+			t.Errorf("%s %s: does not hang under the root", v.Kind, v.Key)
+			continue
+		}
+		if !holds(path[0].match, s) {
+			t.Errorf("%s %s: the root rule doesn't match", v.Kind, v.Key)
+		}
+		for i := 0; i < len(path); i++ {
+			var matched []string
+			for _, c := range children[path[i].offset] {
+				if holds(c.match, s) {
+					matched = append(matched, c.name)
+				}
+			}
+			switch {
+			case i == len(path)-1 && len(matched) > 0:
+				t.Errorf("%s %s: its sample also matches %v under its own rule", v.Kind, v.Key, matched)
+			case i < len(path)-1 && (len(matched) != 1 || matched[0] != path[i+1].name):
+				t.Errorf("%s %s: under %s the sample matches %v, want only %s", v.Kind, v.Key, path[i].name, matched, path[i+1].name)
+			}
 		}
 	}
 }
@@ -304,14 +425,26 @@ func TestWalkIsStable(t *testing.T) {
 		}
 	}
 	rows[0].Groups[0] = "changed"
+	rows[0].Match[0].Value = "changed"
 	rows[0].Compliance.PCIDSS = append(rows[0].Compliance.PCIDSS, "changed")
-	if again := Rows(); again[0].Groups[0] != "neodesk" || contains(again[0].Compliance.PCIDSS, "changed") {
+	if again := Rows(); again[0].Groups[0] != "neodesk" || again[0].Match[0].Value == "changed" ||
+		contains(again[0].Compliance.PCIDSS, "changed") {
 		t.Fatal("Rows hands out the catalogue itself")
 	}
 	f := Fields()
 	f[0].Values[0] = "changed"
 	if Fields()[0].Values[0] != "neodesk" {
 		t.Fatal("Fields hands out the table itself")
+	}
+	b := Blocks()
+	b[1].Last = 60
+	if EventBlock().Last != 199 || Blocks()[1].Last != 199 {
+		t.Fatal("Blocks hands out the blocks themselves")
+	}
+	c := Categories()
+	c[0].Match[0].Value = "changed"
+	if Categories()[0].Match[0].Value == "changed" {
+		t.Fatal("Categories hands out the rules themselves")
 	}
 	r, ok := Lookup(AuditAction, "role_changed")
 	if !ok || r.Kind != AuditAction || r.Type != "audit.entry" {

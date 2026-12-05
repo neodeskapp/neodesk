@@ -20,10 +20,8 @@ const (
 	// Event is a row of an event type of the event queue
 	// (integrations.Type).
 	Event Kind = "event"
-	// AuditAction is a row of an action of the audit log. Its rule is a
-	// child of the rule of the event type the entry goes out as
-	// (audit.entry or one of the signin.* types) and matches
-	// neodesk.audit.action.
+	// AuditAction is a row of an action of the audit log or of the signal
+	// server's server events.
 	AuditAction Kind = "audit_action"
 )
 
@@ -44,18 +42,58 @@ const (
 	Integration Category = "integration" // the delivery to Wazuh itself
 )
 
-// CategoryRule is the level 0 rule of a category.
-type CategoryRule struct {
-	Category    Category
+// Feed is where an audit action is written, which decides how it can
+// reach Wazuh.
+type Feed string
+
+const (
+	// AuditLog is the console's sealed audit_log table. The audit feed
+	// sends its entries as audit.entry or signin.* events, with their
+	// place in the hash chain.
+	AuditLog Feed = "audit_log"
+	// ServerEvents is the signal server's server_events table. Nothing
+	// sends it to integrations yet; the event types that will (plan A2)
+	// set Type and Parent of these rows.
+	ServerEvents Feed = "server_events"
+)
+
+// Predicate is one condition of a rule on a field of the event: the field
+// has the value, or with Negate has another value or is missing.
+type Predicate struct {
+	Field  string
+	Value  string
+	Negate bool
+}
+
+// NoParent is the parent of the root rule, and of rows whose events
+// nothing sends yet: the content pack has no rule for them.
+const NoParent = -1
+
+// RootOffset is the offset of the level 0 root rule that matches every
+// NeoDesk event.
+const RootOffset = 0
+
+// Rule is the root rule or a category rule: level 0 rules that only sort
+// events on their way down the tree.
+type Rule struct {
 	Offset      int
+	Parent      int
+	Match       []Predicate
+	Category    Category // "" for the root rule
 	Description string
 }
 
-// RootOffset is the offset of the level 0 root rule that matches every
-// NeoDesk event (integration is neodesk).
-const RootOffset = 0
+// Root returns the root rule.
+func Root() Rule {
+	return Rule{Offset: RootOffset, Parent: NoParent, Description: "NeoDesk events",
+		Match: []Predicate{{Field: "integration", Value: "neodesk"}}}
+}
 
-var categories = []CategoryRule{
+var categoryOffsets = []struct {
+	c      Category
+	offset int
+	desc   string
+}{
 	{Session, 1, "NeoDesk remote sessions"},
 	{SignIn, 2, "NeoDesk sign-ins"},
 	{Admin, 3, "NeoDesk administration"},
@@ -68,9 +106,32 @@ var categories = []CategoryRule{
 	{Integration, 10, "NeoDesk integration events"},
 }
 
-// Categories returns the category rules in offset order.
-func Categories() []CategoryRule {
-	return append([]CategoryRule(nil), categories...)
+// auditEntry is the event type of the audit log's entries that are no
+// sign-in. Its rule hangs under the root, not under a category: its
+// entries carry their action's own category.
+const auditEntry = "audit.entry"
+
+// Categories returns the category rules in offset order. A category rule
+// matches the category of every event but audit.entry, whose rule sits
+// beside them under the root.
+func Categories() []Rule {
+	out := make([]Rule, len(categoryOffsets))
+	for i, c := range categoryOffsets {
+		out[i] = Rule{Offset: c.offset, Parent: RootOffset, Category: c.c, Description: c.desc, Match: []Predicate{
+			{Field: "neodesk.event.category", Value: string(c.c)},
+			{Field: "neodesk.event.type", Value: auditEntry, Negate: true},
+		}}
+	}
+	return out
+}
+
+func categoryOffset(c Category) int {
+	for _, x := range categoryOffsets {
+		if x.c == c {
+			return x.offset
+		}
+	}
+	return NoParent
 }
 
 // Block is a range of rule id offsets kept for one kind of rule.
@@ -79,39 +140,49 @@ type Block struct {
 	First, Last int
 }
 
-// The blocks of rule id offsets. Each has room to grow; TestBlocksHaveRoom
-// fails when one is full.
-var (
-	RootBlock        = Block{"root and categories", 0, 49}
-	EventBlock       = Block{"event types", 50, 199}
-	AuditActionBlock = Block{"audit actions", 200, 899}
-	CorrelationBlock = Block{"correlation rules", 900, 999}
-)
-
-// Blocks returns the blocks in offset order.
-func Blocks() []Block {
-	return []Block{RootBlock, EventBlock, AuditActionBlock, CorrelationBlock}
-}
-
 // Contains reports whether offset is inside the block.
 func (b Block) Contains(offset int) bool { return offset >= b.First && offset <= b.Last }
+
+var blocks = [...]Block{
+	{"root and categories", 0, 49},
+	{"event types", 50, 199},
+	{"audit actions", 200, 899},
+	{"correlation rules", 900, 999},
+}
+
+// Blocks returns the blocks of rule id offsets in offset order.
+func Blocks() []Block { return append([]Block(nil), blocks[:]...) }
+
+// RootBlock is the block of the root rule and the category rules.
+func RootBlock() Block { return blocks[0] }
+
+// EventBlock is the block of the event type rows.
+func EventBlock() Block { return blocks[1] }
+
+// AuditActionBlock is the block of the audit action rows.
+func AuditActionBlock() Block { return blocks[2] }
+
+// CorrelationBlock is kept for the correlation rules of the content pack.
+func CorrelationBlock() Block { return blocks[3] }
 
 // BlockOf is the block of a kind's rows.
 func BlockOf(k Kind) Block {
 	if k == Event {
-		return EventBlock
+		return EventBlock()
 	}
-	return AuditActionBlock
+	return AuditActionBlock()
 }
 
-// Compliance holds the compliance tags of a rule, as the Wazuh 4.x rule
-// elements of the same names take them.
+// Compliance holds the compliance tags of a rule. Wazuh 4.x takes them as
+// prefixed group names (pci_dss_10.2.4, gdpr_IV_32.2, hipaa_164.312.b,
+// nist_800_53_AC.7, tsc_CC6.1) and makes rule.pci_dss and the others of
+// them; the pack generator writes the prefixes.
 type Compliance struct {
-	PCIDSS    []string // pci_dss, PCI DSS 3.2.1 requirement
-	GDPR      []string // gdpr, GDPR article
-	HIPAA     []string // hipaa, HIPAA section
-	NIST80053 []string // nist_800_53, NIST SP 800-53 control
-	TSC       []string // tsc, AICPA trust services criteria
+	PCIDSS    []string // PCI DSS 3.2.1 requirement
+	GDPR      []string // GDPR article
+	HIPAA     []string // HIPAA section
+	NIST80053 []string // NIST SP 800-53 control
+	TSC       []string // AICPA trust services criteria
 }
 
 // Empty reports whether the rule has no compliance tag.
@@ -126,15 +197,16 @@ func (c Compliance) clone() Compliance {
 
 // Row is one event type or audit action with its Wazuh rule.
 type Row struct {
-	// Offset is the rule id minus the base. It is assigned once and never
-	// given to another row, also after this row is gone: people write
-	// their own rules on our ids.
+	// Offset is the rule id minus the base. It is given once and never to
+	// anything else, also after this row is gone: people write their own
+	// rules on top of ours.
 	Offset int
-	// Key is the event type or the audit action.
+	// Key is the event type, or the audit action as the table stores it.
 	Key  string
 	Kind Kind
 	// Type is the event type the row's events go out as: Key for an event
-	// type, audit.entry or a signin.* type for an audit action.
+	// type, audit.entry or a signin.* type for an action of the audit
+	// log, "" for an action that only server events have.
 	Type     string
 	Category Category
 	// Level is the Wazuh rule level: 3 for routine work, 5 to 8 for
@@ -151,11 +223,23 @@ type Row struct {
 	// and Wazuh's authentication_success or authentication_failed for
 	// sign-ins.
 	Groups []string
+	// Parent is the offset of the rule this one is a child of, NoParent
+	// when nothing sends the row's events yet.
+	Parent int
+	// Match is what the rule checks on top of its parent's conditions.
+	Match []Predicate
+	// Feeds are where an audit action is written; nil for event types.
+	Feeds []Feed
+	// Historical marks an audit action no code writes any more. Its row
+	// stays because entries written before can still be forwarded.
+	Historical bool
 }
 
 func (r Row) clone() Row {
 	r.MITRE = append([]string(nil), r.MITRE...)
 	r.Groups = append([]string(nil), r.Groups...)
+	r.Match = append([]Predicate(nil), r.Match...)
+	r.Feeds = append([]Feed(nil), r.Feeds...)
 	r.Compliance = r.Compliance.clone()
 	return r
 }
@@ -191,12 +275,16 @@ type Vector struct {
 	Groups []string
 }
 
-// Vectors returns a vector per row, in rule id order.
+// Vectors returns a vector per row that has a rule (a parent), in rule id
+// order.
 func Vectors() []Vector {
-	out := make([]Vector, len(all))
-	for i, r := range all {
-		out[i] = Vector{Key: r.Key, Kind: r.Kind, Event: Sample(r), Offset: r.Offset, Level: r.Level,
-			Groups: append([]string(nil), r.Groups...)}
+	var out []Vector
+	for _, r := range all {
+		if r.Parent == NoParent {
+			continue
+		}
+		out = append(out, Vector{Key: r.Key, Kind: r.Kind, Event: Sample(r), Offset: r.Offset, Level: r.Level,
+			Groups: append([]string(nil), r.Groups...)})
 	}
 	return out
 }
@@ -207,13 +295,16 @@ var all, byKey = build()
 func build() ([]Row, map[Kind]map[string]Row) {
 	rows := make([]Row, 0, len(eventRows)+len(auditRows))
 	for _, d := range eventRows {
-		rows = append(rows, d.row(Event))
+		rows = append(rows, d.row(Event, nil))
+	}
+	idx := map[Kind]map[string]Row{Event: {}, AuditAction: {}}
+	for _, r := range rows {
+		idx[Event][r.Key] = r
 	}
 	for _, d := range auditRows {
-		rows = append(rows, d.row(AuditAction))
+		rows = append(rows, d.row(AuditAction, idx[Event]))
 	}
 	sort.SliceStable(rows, func(i, j int) bool { return rows[i].Offset < rows[j].Offset })
-	idx := map[Kind]map[string]Row{Event: {}, AuditAction: {}}
 	for _, r := range rows {
 		idx[r.Kind][r.Key] = r
 	}
@@ -222,55 +313,102 @@ func build() ([]Row, map[Kind]map[string]Row) {
 
 // def is a row as the tables write it.
 type def struct {
-	offset   int
-	key      string
-	category Category
-	level    int
-	tags     Compliance
-	desc     string
-	mitre    []string
+	offset     int
+	key        string
+	category   Category
+	level      int
+	tags       Compliance
+	desc       string
+	mitre      []string
+	feeds      []Feed // nil: the audit log
+	historical bool
 }
 
-// row completes a def: its type and its groups.
-func (d def) row(k Kind) Row {
-	typ := d.key
-	if k == AuditAction {
-		typ = auditType(d.key)
-	}
-	groups := []string{"neodesk", "neodesk_" + string(d.category)}
+// serverEvents marks an action that only the signal server's server
+// events have.
+func (d def) serverEvents() def {
+	d.feeds = []Feed{ServerEvents}
+	return d
+}
+
+// bothFeeds marks an action written to the audit log and to the server
+// events.
+func (d def) bothFeeds() def {
+	d.feeds = []Feed{AuditLog, ServerEvents}
+	return d
+}
+
+// historic marks an action no code writes any more.
+func (d def) historic() def {
+	d.historical = true
+	return d
+}
+
+// row completes a def: its type, place in the tree and groups.
+func (d def) row(k Kind, types map[string]Row) Row {
+	r := Row{Offset: d.offset, Key: d.key, Kind: k, Category: d.category, Level: d.level,
+		Description: d.desc, MITRE: d.mitre, Compliance: d.tags, Historical: d.historical}
 	switch {
-	case typ == "signin.succeeded":
-		groups = append(groups, "authentication_success")
-	case strings.HasPrefix(typ, "signin.") && typ != "signin.second_factor_required":
-		groups = append(groups, "authentication_failed")
+	case k == Event && d.key == auditEntry:
+		r.Type, r.Parent = d.key, RootOffset
+		r.Match = []Predicate{{Field: "neodesk.event.type", Value: d.key}}
+	case k == Event:
+		r.Type, r.Parent = d.key, categoryOffset(d.category)
+		r.Match = []Predicate{{Field: "neodesk.event.type", Value: d.key}}
+	default:
+		r.Feeds = d.feeds
+		if r.Feeds == nil {
+			r.Feeds = []Feed{AuditLog}
+		}
+		r.Parent = NoParent
+		if r.Feeds[0] == AuditLog {
+			r.Type = auditType(d.key)
+			r.Parent = types[r.Type].Offset
+		}
+		r.Match = []Predicate{{Field: "neodesk.audit.action", Value: d.key}}
 	}
-	return Row{Offset: d.offset, Key: d.key, Kind: k, Type: typ, Category: d.category, Level: d.level,
-		Description: d.desc, MITRE: d.mitre, Compliance: d.tags, Groups: groups}
+	r.Groups = []string{"neodesk", "neodesk_" + string(d.category)}
+	switch {
+	case r.Type == "signin.succeeded":
+		r.Groups = append(r.Groups, "authentication_success")
+	case strings.HasPrefix(r.Type, "signin.") && r.Type != "signin.second_factor_required":
+		r.Groups = append(r.Groups, "authentication_failed")
+	}
+	return r
 }
 
 // signInActions are the audit actions that go out as signin.* events,
-// as integrations.AuditType sorts them; every other action goes out as
-// audit.entry. TestAuditRowsHangUnderTheirType holds the two together.
+// as integrations.AuditType sorts them; every other action of the audit
+// log goes out as audit.entry. TestAuditRowsHangUnderTheirType holds the
+// two together.
 var signInActions = map[string]string{
-	"login":                   "signin.succeeded",
-	"operator_login":          "signin.succeeded",
-	"api_login_success":       "signin.succeeded",
-	"login_failed":            "signin.failed",
-	"api_login_failed":        "signin.failed",
-	"api_login_banned_device": "signin.failed",
-	"login_blocked":           "signin.blocked",
-	"api_login_blocked":       "signin.blocked",
-	"login_locked_out":        "signin.locked_out",
-	"login_second_factor":     "signin.second_factor_required",
-	"api_login_tfa_required":  "signin.second_factor_required",
-	"totp_failed":             "signin.second_factor_failed",
-	"totp_unavailable":        "signin.second_factor_failed",
+	"login":                           "signin.succeeded",
+	"operator_login":                  "signin.succeeded",
+	"api_login_success":               "signin.succeeded",
+	"api_login_success_totp_bypassed": "signin.succeeded",
+	"login_failed":                    "signin.failed",
+	"api_login_failed":                "signin.failed",
+	"api_login_banned_device":         "signin.failed",
+	"login_blocked":                   "signin.blocked",
+	"api_login_blocked":               "signin.blocked",
+	"login_locked_out":                "signin.locked_out",
+	"login_second_factor":             "signin.second_factor_required",
+	"api_login_tfa_required":          "signin.second_factor_required",
+	"totp_failed":                     "signin.second_factor_failed",
+	"totp_unavailable":                "signin.second_factor_failed",
 }
 
-// auditType is the event type an audit action goes out as.
+// auditType is the event type an action of the audit log goes out as.
 func auditType(action string) string {
 	if t, ok := signInActions[action]; ok {
 		return t
 	}
-	return "audit.entry"
+	return auditEntry
+}
+
+// row is a row as the tables write it: offset, key, category, level,
+// compliance tags, description and, only for something suspicious, MITRE
+// ATT&CK technique ids.
+func row(offset int, key string, c Category, level int, tags Compliance, desc string, mitre ...string) def {
+	return def{offset: offset, key: key, category: c, level: level, tags: tags, desc: desc, mitre: mitre}
 }

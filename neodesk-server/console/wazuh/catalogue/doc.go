@@ -5,25 +5,66 @@
 // type or audit action can't ship without its Wazuh rule.
 //
 // The package imports nothing from the console, so the event queue, the
-// pack generator and the docs generator can all import it. Its tests read
-// the console's sources to hold it to them.
+// pack generator and the docs generator can all import it. Its tests
+// type-check the server's sources to hold it to them.
 //
 // # Rows
 //
 // A row has its rule id as an offset from the pack's base (DefaultBase,
 // 117000, or what the export is given), a category, a Wazuh level, a
-// description, MITRE ATT&CK techniques, compliance tags, Wazuh groups and
-// a sample event (Sample). Rows of audit actions hang under the rule of
-// the event type the entry goes out as (audit.entry or a signin.* type)
-// and match on neodesk.audit.action.
+// description, MITRE ATT&CK techniques, compliance tags, Wazuh groups,
+// its place in the rule tree and a sample event (Sample).
 //
 // Levels: 3 for routine work; 4 for routine work that failed or that
-// touches monitoring, backups or recordings (an alert rule paused, a
-// backup deleted, a recording watched); 5 to 8 for changes to access (8
-// for the strongest: two factor taken off by an admin, a backup
-// restored); 10 and up for detections. MITRE techniques only on rows
-// that describe something suspicious, at level 8 and up, so Wazuh's MITRE
-// view isn't filled with normal support work.
+// touches monitoring or recordings (an alert rule paused, a recording
+// watched); 5 to 8 for changes to access (8 for the strongest: two
+// factor taken off by an admin, a backup restored); 10 and up for
+// detections. MITRE techniques only on rows that describe something
+// suspicious, at level 8 and up, so Wazuh's MITRE view isn't filled with
+// normal support work. An allowlist or a limiter doing its job is no
+// detection; the correlation rules raise the level when such events pile
+// up.
+//
+// # The rule tree
+//
+// Every rule names its parent and what it matches (Row.Parent, Row.Match,
+// Root, Categories), so the generator has nothing to work out:
+//
+//	root                 integration = neodesk
+//	├─ category rules    neodesk.event.category = <category>, type not audit.entry
+//	│  └─ event types    neodesk.event.type = <type>
+//	│     └─ sign-in steps (signin.* only)   neodesk.audit.action = <action>
+//	└─ audit.entry       neodesk.event.type = audit.entry
+//	   └─ audit actions  neodesk.audit.action = <action>
+//
+// An audit action carries its own category in event.category and in its
+// groups, so dashboards and group filters see it where it belongs, while
+// its rule hangs under audit.entry. The audit.entry and signin.* rules
+// themselves catch actions without a rule of their own (from a newer
+// server, with an older pack). TestRuleTree walks every sample down the
+// tree. Whether Wazuh picks a child rule over its parent the way the tree
+// assumes is unproven until phase 2 runs every vector through logtest on
+// real managers, before any rule id is published.
+//
+// # Feeds and historical rows
+//
+// An audit action is written to the console's sealed audit log, to the
+// signal server's server events, or to both (Row.Feeds). The audit feed
+// sends the audit log; nothing sends the server events yet, so their
+// rows have no type and no parent until the event types that carry them
+// exist (plan A2), and make no vector. A row whose action no code writes
+// any more is historical: it stays, because entries written before can
+// still be forwarded.
+//
+// The tests find the actions by following every call that ends in a
+// write to audit_log or server_events (auditlog.Log.WriteEntry,
+// audit.Logger.Log, SQL inserts), through wrappers, function values,
+// interfaces, constants, local variables, function results and struct
+// fields like DevicePasswordEvent.Action. A write whose action the scan
+// can't work out (an action built from a field at run time) names its
+// actions in a comment on the line above:
+//
+//	// audit actions: api_token_expired api_token_revoked api_token_deleted
 //
 // # Rule ids
 //
@@ -32,7 +73,15 @@
 // actions, 900 to 999 for correlation rules. An offset is given once and
 // never again: people write their own rules on top of ours, so an id must
 // mean the same in every release. testdata/rule-ids.tsv records every
-// offset ever given; TestRuleIDsAreGivenOnce compares the rows with it.
+// offset ever given; a line is never changed or removed, and an event type
+// or action that comes back gets its old offset. CompareLedgers holds a
+// changed ledger to the one on main.
+//
+// New rows only take offsets that were never given (NextFree);
+// TestBlocksHaveRoom fails when a block is full. Then new rows go into
+// never-used offsets of the other blocks, and when all 1000 ids are used
+// a second range, configurable like the base, is added. No offset ever
+// moves.
 //
 // # Adding a row
 //
@@ -40,27 +89,28 @@
 // fail and name what is missing. Then:
 //
 //  1. Add a line at the end of eventRows (events.go) or auditRows
-//     (audit.go) with the next free offset of its block, which the
-//     failing test names: row(<offset>, "new_action", Admin, 3, tNone,
-//     "What happened"). An audit action goes in as the code writes it,
-//     with a dot where it has one.
+//     (audit.go) with the offset the failing test names: row(<offset>,
+//     "new_action", Admin, 3, tNone, "What happened"). An audit action
+//     goes in as the code writes it, with a dot where it has one; add
+//     .serverEvents() or .bothFeeds() when it isn't only in the audit log.
 //  2. Pick the level and the set of compliance tags (compliance.go) by
 //     what the action does, as the rows around it do.
 //  3. Run go test ./console/wazuh/catalogue/ -run TestRuleIDsAreGivenOnce
-//     -update, which appends the new offsets to testdata/rule-ids.tsv.
+//     -update, which appends the new offsets to testdata/rule-ids.tsv once
+//     nothing else is wrong.
 //  4. Run the package's tests.
 //
-// A new event type whose events carry a block the sample doesn't fill
-// gets a case in Sample. A new field goes at the end of its block in the
-// field table (fields.go) with its type for ever.
+// A new event type gets a case in Sample with the blocks its producer
+// sends. A new field goes at the end of its block in the field table
+// (fields.go) with its type for ever; CompareFields holds a changed table
+// to the one on main.
 //
 // When an event type or audit action is gone, TestNoRowForWhatIsGone
-// fails: delete its row and mark its line in testdata/rule-ids.tsv
-// retired, so the offset stays taken.
+// fails: delete its row. Its offset stays in the ledger.
 //
 // # Walking the catalogue
 //
-// Rows, Categories, Blocks, Fields and Vectors return copies in a fixed
-// order (rule id order, table order), for generators that write files
-// from them.
+// Root, Categories, Rows, Blocks, Fields, Vectors and Given return copies
+// in a fixed order (rule id order, table order), for generators that
+// write files from them.
 package catalogue

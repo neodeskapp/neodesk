@@ -5,8 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"regexp"
-	"sort"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -31,10 +32,11 @@ type Field struct {
 	// field per key.
 	Path string
 	Type FieldType
-	// Values, when set, are the only values the field takes.
+	// Values, when set, are the only values the field takes, written as
+	// JSON gives them (a number as its digits).
 	Values []string
-	// Time marks a time in RFC 3339 with fractions of a second, in UTC
-	// ("2026-12-05T10:15:00.123Z").
+	// Time marks a time in the form the console writes everywhere: RFC
+	// 3339 in UTC with milliseconds ("2026-12-05T10:15:00.123Z").
 	Time bool
 	// Required fields are in every event.
 	Required bool
@@ -42,6 +44,9 @@ type Field struct {
 	// in meaning and unit; "" when ECS has none. The mapping to Wazuh
 	// 5.0's schema is built from it.
 	ECS string
+	// ECSWhen, when set, limits the ECS mapping to events where another
+	// field has a value: "neodesk.actor.kind=account".
+	ECSWhen string
 	// Description is one line for the docs.
 	Description string
 }
@@ -62,7 +67,7 @@ var yesNo = []string{"yes", "no"}
 var fields = []Field{
 	{Path: "integration", Type: String, Values: []string{"neodesk"}, Required: true,
 		Description: "Always neodesk; the content pack's root rule matches on it."},
-	{Path: "neodesk.schema", Type: Number, Required: true,
+	{Path: "neodesk.schema", Type: Number, Values: []string{"1"}, Required: true,
 		Description: "Version of this field table, 1."},
 
 	{Path: "neodesk.event.id", Type: String, Required: true, ECS: "event.id",
@@ -77,18 +82,20 @@ var fields = []Field{
 		Description: "Whether what the event describes succeeded."},
 	{Path: "neodesk.event.severity", Type: String, Required: true,
 		Description: "NeoDesk's own severity: info, warning or critical."},
-	{Path: "neodesk.event.time", Type: String, Time: true, Required: true, ECS: "event.start",
+	{Path: "neodesk.event.time", Type: String, Time: true, Required: true, ECS: "@timestamp",
 		Description: "When it happened. Wazuh's own timestamp is when the manager processed the event."},
 	{Path: "neodesk.event.origin", Type: String, Values: []string{"server", "device"}, Required: true,
 		Description: "Who wrote the event: the NeoDesk server, or the NeoDesk app on the device in its own audit file."},
 	{Path: "neodesk.event.source", Type: String, Values: []string{"neodesk", "wazuh"}, Required: true, ECS: "event.provider",
 		Description: "Where the event's data came from; wazuh marks what NeoDesk imported from Wazuh, which never goes back."},
-	{Path: "neodesk.event.subject", Type: String, ECS: "message",
+	{Path: "neodesk.event.subject", Type: String,
 		Description: "What the event is about in a few words, as notification titles show it."},
 	{Path: "neodesk.event.reason", Type: String, ECS: "event.reason",
 		Description: "Why it happened, such as why a session ended or was refused."},
 	{Path: "neodesk.event.truncated", Type: String, Values: yesNo,
 		Description: "yes when a long text of the event was cut to keep the line under the limit."},
+	{Path: "neodesk.event.message", Type: String, ECS: "message",
+		Description: "The text the event carries, such as the message of a workflow step."},
 
 	{Path: "neodesk.server.name", Type: String, ECS: "service.name",
 		Description: "Name of the NeoDesk server that sent the event."},
@@ -104,11 +111,11 @@ var fields = []Field{
 	{Path: "neodesk.org.name", Type: String, ECS: "organization.name",
 		Description: "Name of the organization."},
 
-	{Path: "neodesk.actor.id", Type: String, ECS: "user.id",
+	{Path: "neodesk.actor.id", Type: String, ECS: "user.id", ECSWhen: "neodesk.actor.kind=account",
 		Description: "Id of the account, token or device that acted."},
-	{Path: "neodesk.actor.name", Type: String, ECS: "user.name",
+	{Path: "neodesk.actor.name", Type: String, ECS: "user.name", ECSWhen: "neodesk.actor.kind=account",
 		Description: "User name of the account that acted."},
-	{Path: "neodesk.actor.full_name", Type: String, ECS: "user.full_name",
+	{Path: "neodesk.actor.full_name", Type: String, ECS: "user.full_name", ECSWhen: "neodesk.actor.kind=account",
 		Description: "Display name of the account that acted."},
 	{Path: "neodesk.actor.kind", Type: String,
 		Description: "What acted: account, api_token, device, operator or system."},
@@ -260,93 +267,33 @@ func Fields() []Field {
 	return out
 }
 
-// customKey is the form of a custom device field's key
-// (devicefields.ValidKey).
-var customKey = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
+// key is the form of every key of the event: lowercase letters, digits
+// and underscores, starting with a letter. A custom device field's key
+// has the same form and at most maxCustomKey bytes (devicefields.ValidKey).
+var key = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
+
+const maxCustomKey = 40
+
+// timeForm is the only form of a time: the console's httpx.Time.
+var timeForm = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$`)
 
 // fieldOf finds the field of a leaf's path.
 func fieldOf(path string) *Field {
 	if f := fieldByPath[path]; f != nil {
 		return f
 	}
-	if key, ok := strings.CutPrefix(path, "neodesk.device.fields."); ok && customKey.MatchString(key) {
+	if k, ok := strings.CutPrefix(path, "neodesk.device.fields."); ok && len(k) <= maxCustomKey && key.MatchString(k) {
 		return fieldByPath[FieldsWildcard]
 	}
 	return nil
 }
 
-// Check reports what in one line of an event breaks the field table: a
-// field the table doesn't have, a value of another type, a value outside
-// a field's list, a missing required field, a line of MaxLine bytes or
-// more. The line is one JSON object without a newline; true, false, null
-// and lists are never values. It returns nil when the line is good, and
-// otherwise every problem it found.
-func Check(line []byte) error {
-	var errs []error
-	if len(line) >= MaxLine {
-		errs = append(errs, fmt.Errorf("line is %d bytes, the limit is under %d", len(line), MaxLine))
-	}
-	if bytes.ContainsAny(line, "\r\n") {
-		errs = append(errs, errors.New("line holds a line break"))
-	}
-	dec := json.NewDecoder(bytes.NewReader(line))
-	dec.UseNumber()
-	var top map[string]any
-	if err := dec.Decode(&top); err != nil {
-		return errors.Join(append(errs, fmt.Errorf("not a JSON object: %w", err))...)
-	}
-	if dec.More() {
-		errs = append(errs, errors.New("more than one JSON value on the line"))
-	}
-	if top == nil {
-		return errors.Join(append(errs, errors.New("not a JSON object"))...)
-	}
-	seen := map[string]bool{}
-	errs = walk("", top, seen, errs)
-	for _, f := range fields {
-		if f.Required && !seen[f.Path] {
-			errs = append(errs, fmt.Errorf("%s: missing", f.Path))
-		}
-	}
-	return errors.Join(errs...)
-}
-
-func walk(prefix string, obj map[string]any, seen map[string]bool, errs []error) []error {
-	keys := make([]string, 0, len(obj))
-	for k := range obj {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	for _, k := range keys {
-		path := k
-		if prefix != "" {
-			path = prefix + "." + k
-		}
-		switch v := obj[k].(type) {
-		case map[string]any:
-			if fieldOf(path) != nil || !isBlock(path) {
-				errs = append(errs, fmt.Errorf("%s: not a block of the field table", path))
-				continue
-			}
-			errs = walk(path, v, seen, errs)
-		default:
-			f := fieldOf(path)
-			if f == nil {
-				errs = append(errs, fmt.Errorf("%s: not in the field table", path))
-				continue
-			}
-			seen[f.Path] = true
-			if err := f.check(v); err != nil {
-				errs = append(errs, fmt.Errorf("%s: %w", path, err))
-			}
-		}
-	}
-	return errs
-}
-
 // isBlock reports whether path is an object of the field table, one that
 // has fields under it.
 func isBlock(path string) bool {
+	if path == "" {
+		return true
+	}
 	p := path + "."
 	for _, f := range fields {
 		if strings.HasPrefix(f.Path, p) {
@@ -356,31 +303,193 @@ func isBlock(path string) bool {
 	return false
 }
 
-func (f *Field) check(v any) error {
+// Check reports what in one line of an event breaks the field table: a
+// key the table doesn't have or that is written twice, a value of
+// another type, a value outside a field's list, a time in another form, an
+// empty block, a missing required field, anything after the object, a
+// line of MaxLine bytes or more. The line is one JSON object without a
+// line break; true, false, null and lists are never values, and a block
+// with nothing in it is left out. It returns nil when the line is good,
+// and otherwise every problem it found.
+func Check(line []byte) error {
+	c := checker{seen: map[string]bool{}}
+	if len(line) >= MaxLine {
+		c.fail("", "line is %d bytes, the limit is under %d", len(line), MaxLine)
+	}
+	if bytes.ContainsAny(line, "\r\n") {
+		c.fail("", "line holds a line break")
+	}
+	dec := json.NewDecoder(bytes.NewReader(line))
+	dec.UseNumber()
+	if err := c.object(dec, ""); err != nil {
+		c.fail("", "not one JSON object: %v", err)
+		return errors.Join(c.errs...)
+	}
+	if t, err := dec.Token(); err != io.EOF {
+		if err == nil {
+			c.fail("", "more after the object: %v", t)
+		} else {
+			c.fail("", "more after the object: %v", err)
+		}
+	}
+	for _, f := range fields {
+		if f.Required && !c.seen[f.Path] {
+			c.fail(f.Path, "missing")
+		}
+	}
+	return errors.Join(c.errs...)
+}
+
+type checker struct {
+	seen map[string]bool
+	errs []error
+}
+
+func (c *checker) fail(path, format string, args ...any) {
+	msg := fmt.Sprintf(format, args...)
+	if path != "" {
+		msg = path + ": " + msg
+	}
+	c.errs = append(c.errs, errors.New(msg))
+}
+
+// object reads an object whose "{" is next and checks its members; the
+// error is for JSON that is broken.
+func (c *checker) object(dec *json.Decoder, prefix string) error {
+	t, err := dec.Token()
+	if err != nil {
+		return err
+	}
+	if d, ok := t.(json.Delim); !ok || d != '{' {
+		return fmt.Errorf("%v where an object belongs", t)
+	}
+	return c.members(dec, prefix)
+}
+
+// members reads the members of an object whose "{" was read, and its "}".
+func (c *checker) members(dec *json.Decoder, prefix string) error {
+	keys := map[string]bool{}
+	for dec.More() {
+		t, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		k := t.(string)
+		path := k
+		if prefix != "" {
+			path = prefix + "." + k
+		}
+		if keys[k] {
+			c.fail(path, "written twice")
+		}
+		keys[k] = true
+		if !key.MatchString(k) {
+			c.fail(path, "%q is not a key: lowercase letters, digits and underscores", k)
+		}
+		if err := c.member(dec, path); err != nil {
+			return err
+		}
+	}
+	if _, err := dec.Token(); err != nil { // the closing brace
+		return err
+	}
+	if len(keys) == 0 {
+		if prefix == "" {
+			c.fail("", "empty object")
+		} else {
+			c.fail(prefix, "empty block: leave it out")
+		}
+	}
+	return nil
+}
+
+// member checks the value of one key, which is next.
+func (c *checker) member(dec *json.Decoder, path string) error {
+	f := fieldOf(path)
+	block := f == nil && isBlock(path)
+	t, err := dec.Token()
+	if err != nil {
+		return err
+	}
+	if d, ok := t.(json.Delim); ok {
+		switch {
+		case d == '{' && block:
+			return c.members(dec, path)
+		case d == '{' && f != nil:
+			c.fail(path, "an object where a value belongs")
+		case d == '{':
+			c.fail(path, "not a block of the field table")
+		case f == nil && !block:
+			c.fail(path, "not in the field table")
+		default:
+			c.fail(path, "a list")
+		}
+		return skip(dec, 1)
+	}
+	switch {
+	case f == nil && block:
+		c.fail(path, "a value where a block belongs")
+		return nil
+	case f == nil:
+		c.fail(path, "not in the field table")
+		return nil
+	}
+	c.seen[f.Path] = true
+	if msg := f.check(t); msg != "" {
+		c.fail(path, "%s", msg)
+	}
+	return nil
+}
+
+// skip reads to the end of a value whose opening delimiters (depth of
+// them) were read.
+func skip(dec *json.Decoder, depth int) error {
+	for depth > 0 {
+		t, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		if d, ok := t.(json.Delim); ok {
+			switch d {
+			case '{', '[':
+				depth++
+			default:
+				depth--
+			}
+		}
+	}
+	return nil
+}
+
+// check reports what is wrong with a value of the field, "" when nothing.
+func (f *Field) check(v any) string {
 	switch f.Type {
 	case String:
 		s, ok := v.(string)
 		if !ok {
-			return fmt.Errorf("%s where a string belongs", kindOf(v))
+			return kindOf(v) + " where a string belongs"
 		}
 		if len(f.Values) > 0 && !contains(f.Values, s) {
-			return fmt.Errorf("%q is not one of %s", s, strings.Join(f.Values, ", "))
+			return fmt.Sprintf("%q is not one of %s", s, strings.Join(f.Values, ", "))
 		}
 		if f.Time {
-			if _, err := time.Parse(time.RFC3339Nano, s); err != nil || !strings.HasSuffix(s, "Z") {
-				return fmt.Errorf("%q is not an RFC 3339 time in UTC", s)
+			if _, err := time.Parse(time.RFC3339, s); err != nil || !timeForm.MatchString(s) {
+				return fmt.Sprintf("%q is not a time like 2026-12-05T10:15:00.123Z", s)
 			}
 		}
 	case Number:
 		n, ok := v.(json.Number)
 		if !ok {
-			return fmt.Errorf("%s where a number belongs", kindOf(v))
+			return kindOf(v) + " where a number belongs"
 		}
-		if _, err := n.Int64(); err != nil {
-			return fmt.Errorf("%s is not a whole number", n)
+		if _, err := strconv.ParseInt(n.String(), 10, 64); err != nil {
+			return fmt.Sprintf("%s is not a whole number", n)
+		}
+		if len(f.Values) > 0 && !contains(f.Values, n.String()) {
+			return fmt.Sprintf("%s is not one of %s", n, strings.Join(f.Values, ", "))
 		}
 	}
-	return nil
+	return ""
 }
 
 func kindOf(v any) string {
@@ -393,8 +502,6 @@ func kindOf(v any) string {
 		return "true or false"
 	case nil:
 		return "null"
-	case []any:
-		return "a list"
 	}
 	return fmt.Sprintf("%T", v)
 }
@@ -406,4 +513,39 @@ func contains(list []string, s string) bool {
 		}
 	}
 	return false
+}
+
+// CompareFields lists what a newer field table breaks of an older one: a
+// field that is gone, or that has another type, another time form, or
+// fewer allowed values. Every field keeps its type for ever, so the
+// content job holds the table of a change to the table on main with it.
+func CompareFields(older, newer []Field) []string {
+	byPath := map[string]Field{}
+	for _, f := range newer {
+		byPath[f.Path] = f
+	}
+	var out []string
+	for _, o := range older {
+		n, ok := byPath[o.Path]
+		switch {
+		case !ok:
+			out = append(out, o.Path+": gone")
+			continue
+		case n.Type != o.Type:
+			out = append(out, fmt.Sprintf("%s: type %s, was %s", o.Path, n.Type, o.Type))
+		case n.Time != o.Time:
+			out = append(out, o.Path+": time form changed")
+		}
+		if len(n.Values) > 0 {
+			for _, v := range o.Values {
+				if !contains(n.Values, v) {
+					out = append(out, fmt.Sprintf("%s: value %q no longer allowed", o.Path, v))
+				}
+			}
+			if len(o.Values) == 0 {
+				out = append(out, o.Path+": now limited to "+strings.Join(n.Values, ", "))
+			}
+		}
+	}
+	return out
 }
