@@ -2580,7 +2580,8 @@
     "action_wazuh_connection_changed": "Wazuh: conexão alterada",
     "action_wazuh_connection_deleted": "Wazuh: conexão excluída",
     "action_wazuh_connection_tested": "Wazuh: conexão testada",
-    "action_wazuh_connection_set_up": "Wazuh: usuários do NeoDesk configurados"
+    "action_wazuh_connection_set_up": "Wazuh: usuários do NeoDesk configurados",
+    "action_device_token_refused": "Tokens de dispositivo recusados repetidamente"
   },
   "generator": {
     "errors": {
@@ -10799,7 +10800,15 @@
       "session_alarm": "Alarme de segurança em {device}: {subject}",
       "session_refused": "Sessão remota para {device} recusada",
       "fleet_task_started": "Tarefa iniciada: {subject}",
-      "fleet_run_finished": "Tarefa {subject} terminada em {device}"
+      "fleet_run_finished": "Tarefa {subject} terminada em {device}",
+      "security_address_blocked": "{device} tentou registar-se e está bloqueado",
+      "security_banned_device": "O dispositivo banido {device} tentou registar-se",
+      "security_key_mismatch": "A chave de {device} não corresponde",
+      "security_rate_limited": "Registos de {device} limitados",
+      "security_relay_refused": "O relay recusou uma ligação",
+      "security_new_device": "Novo dispositivo: {device}",
+      "security_join_request_waiting": "{device} aguarda nos pedidos de adesão",
+      "security_device_token_refused": "Tokens de dispositivo recusados repetidamente"
     },
     "pick": {
       "deleted": "Canal excluído",
@@ -11059,7 +11068,16 @@
     "event_fleet_task_started": "Tarefa iniciada",
     "event_fleet_run_finished": "Tarefa terminada num dispositivo",
     "file_names": "Enviar nomes de ficheiros",
-    "file_names_hint": "As transferências de ficheiros indicam então o ficheiro e a sua pasta. Os nomes de ficheiros são dados pessoais: envia-os apenas para onde os possas guardar."
+    "file_names_hint": "As transferências de ficheiros indicam então o ficheiro e a sua pasta. Os nomes de ficheiros são dados pessoais: envia-os apenas para onde os possas guardar.",
+    "group_security": "Segurança",
+    "event_security_address_blocked": "Dispositivo ou endereço bloqueado",
+    "event_security_banned_device": "Dispositivo banido tentou registar-se",
+    "event_security_key_mismatch": "A chave do dispositivo não corresponde",
+    "event_security_rate_limited": "Registos limitados",
+    "event_security_relay_refused": "O relay recusou uma ligação",
+    "event_security_new_device": "Novo dispositivo",
+    "event_security_join_request_waiting": "Pedido de adesão pendente",
+    "event_security_device_token_refused": "Tokens de dispositivo recusados repetidamente"
   },
   "maintenance": {
     "tab": "Manutenção",

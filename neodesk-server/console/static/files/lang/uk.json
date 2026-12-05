@@ -2592,7 +2592,8 @@
     "action_wazuh_connection_changed": "Wazuh: підключення змінено",
     "action_wazuh_connection_deleted": "Wazuh: підключення видалено",
     "action_wazuh_connection_tested": "Wazuh: підключення перевірено",
-    "action_wazuh_connection_set_up": "Wazuh: користувачів NeoDesk налаштовано"
+    "action_wazuh_connection_set_up": "Wazuh: користувачів NeoDesk налаштовано",
+    "action_device_token_refused": "Токени пристроїв неодноразово відхилено"
   },
   "generator": {
     "errors": {
@@ -10935,7 +10936,15 @@
       "session_alarm": "Тривога безпеки на {device}: {subject}",
       "session_refused": "Віддалений сеанс із {device} відхилено",
       "fleet_task_started": "Завдання запущено: {subject}",
-      "fleet_run_finished": "Завдання {subject} завершено на {device}"
+      "fleet_run_finished": "Завдання {subject} завершено на {device}",
+      "security_address_blocked": "{device} намагався зареєструватися і заблокований",
+      "security_banned_device": "Заблокований пристрій {device} намагався зареєструватися",
+      "security_key_mismatch": "Ключ {device} не збігається",
+      "security_rate_limited": "Реєстрації {device} обмежено",
+      "security_relay_refused": "Ретранслятор відхилив з'єднання",
+      "security_new_device": "Новий пристрій: {device}",
+      "security_join_request_waiting": "{device} очікує в запитах на приєднання",
+      "security_device_token_refused": "Токени пристроїв неодноразово відхилено"
     },
     "pick": {
       "deleted": "Видалений канал",
@@ -11201,7 +11210,16 @@
     "event_fleet_task_started": "Завдання запущено",
     "event_fleet_run_finished": "Завдання завершено на пристрої",
     "file_names": "Надсилати назви файлів",
-    "file_names_hint": "Тоді передавання файлів називають файл і його теку. Назви файлів — це персональні дані: надсилай їх лише туди, де їх можна зберігати."
+    "file_names_hint": "Тоді передавання файлів називають файл і його теку. Назви файлів — це персональні дані: надсилай їх лише туди, де їх можна зберігати.",
+    "group_security": "Безпека",
+    "event_security_address_blocked": "Заблокований пристрій або адреса",
+    "event_security_banned_device": "Заблокований пристрій намагався зареєструватися",
+    "event_security_key_mismatch": "Ключ пристрою не збігається",
+    "event_security_rate_limited": "Реєстрації обмежено",
+    "event_security_relay_refused": "Ретранслятор відхилив з'єднання",
+    "event_security_new_device": "Новий пристрій",
+    "event_security_join_request_waiting": "Запит на приєднання очікує",
+    "event_security_device_token_refused": "Токени пристроїв неодноразово відхилено"
   },
   "maintenance": {
     "tab": "Обслуговування",

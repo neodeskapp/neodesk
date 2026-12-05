@@ -2586,7 +2586,8 @@
     "action_wazuh_connection_changed": "Wazuh: koneksi diubah",
     "action_wazuh_connection_deleted": "Wazuh: koneksi dihapus",
     "action_wazuh_connection_tested": "Wazuh: koneksi diuji",
-    "action_wazuh_connection_set_up": "Wazuh: pengguna NeoDesk disiapkan"
+    "action_wazuh_connection_set_up": "Wazuh: pengguna NeoDesk disiapkan",
+    "action_device_token_refused": "Token perangkat berulang kali ditolak"
   },
   "generator": {
     "errors": {
@@ -10805,7 +10806,15 @@
       "session_alarm": "Alarm keamanan di {device}: {subject}",
       "session_refused": "Sesi jarak jauh ke {device} ditolak",
       "fleet_task_started": "Tugas dimulai: {subject}",
-      "fleet_run_finished": "Tugas {subject} selesai di {device}"
+      "fleet_run_finished": "Tugas {subject} selesai di {device}",
+      "security_address_blocked": "{device} mencoba mendaftar dan diblokir",
+      "security_banned_device": "Perangkat yang dilarang {device} mencoba mendaftar",
+      "security_key_mismatch": "Kunci {device} tidak cocok",
+      "security_rate_limited": "Pendaftaran {device} dibatasi",
+      "security_relay_refused": "Relay menolak koneksi",
+      "security_new_device": "Perangkat baru: {device}",
+      "security_join_request_waiting": "{device} menunggu di permintaan bergabung",
+      "security_device_token_refused": "Token perangkat berulang kali ditolak"
     },
     "pick": {
       "deleted": "Saluran yang dihapus",
@@ -11065,7 +11074,16 @@
     "event_fleet_task_started": "Tugas dimulai",
     "event_fleet_run_finished": "Tugas selesai di perangkat",
     "file_names": "Kirim nama file",
-    "file_names_hint": "Transfer file lalu menyebut file dan foldernya. Nama file adalah data pribadi: kirim hanya ke tempat Anda boleh menyimpannya."
+    "file_names_hint": "Transfer file lalu menyebut file dan foldernya. Nama file adalah data pribadi: kirim hanya ke tempat Anda boleh menyimpannya.",
+    "group_security": "Keamanan",
+    "event_security_address_blocked": "Perangkat atau alamat yang diblokir",
+    "event_security_banned_device": "Perangkat yang dilarang mencoba mendaftar",
+    "event_security_key_mismatch": "Kunci perangkat tidak cocok",
+    "event_security_rate_limited": "Pendaftaran dibatasi",
+    "event_security_relay_refused": "Relay menolak koneksi",
+    "event_security_new_device": "Perangkat baru",
+    "event_security_join_request_waiting": "Permintaan bergabung menunggu",
+    "event_security_device_token_refused": "Token perangkat berulang kali ditolak"
   },
   "maintenance": {
     "tab": "Pemeliharaan",

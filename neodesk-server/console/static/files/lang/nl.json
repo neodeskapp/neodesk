@@ -2580,7 +2580,8 @@
     "action_wazuh_connection_changed": "Wazuh: verbinding gewijzigd",
     "action_wazuh_connection_deleted": "Wazuh: verbinding verwijderd",
     "action_wazuh_connection_tested": "Wazuh: verbinding getest",
-    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-gebruikers ingesteld"
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-gebruikers ingesteld",
+    "action_device_token_refused": "Apparaattokens herhaaldelijk geweigerd"
   },
   "generator": {
     "errors": {
@@ -10799,7 +10800,15 @@
       "session_alarm": "Beveiligingsalarm op {device}: {subject}",
       "session_refused": "Externe sessie met {device} geweigerd",
       "fleet_task_started": "Taak gestart: {subject}",
-      "fleet_run_finished": "Taak {subject} voltooid op {device}"
+      "fleet_run_finished": "Taak {subject} voltooid op {device}",
+      "security_address_blocked": "{device} probeerde zich te registreren en is geblokkeerd",
+      "security_banned_device": "Verbannen apparaat {device} probeerde zich te registreren",
+      "security_key_mismatch": "Sleutel van {device} komt niet overeen",
+      "security_rate_limited": "Registraties van {device} beperkt",
+      "security_relay_refused": "De relay heeft een verbinding geweigerd",
+      "security_new_device": "Nieuw apparaat: {device}",
+      "security_join_request_waiting": "{device} wacht bij de deelnameverzoeken",
+      "security_device_token_refused": "Apparaattokens herhaaldelijk geweigerd"
     },
     "pick": {
       "deleted": "Verwijderd kanaal",
@@ -11059,7 +11068,16 @@
     "event_fleet_task_started": "Taak gestart",
     "event_fleet_run_finished": "Taak voltooid op een apparaat",
     "file_names": "Bestandsnamen verzenden",
-    "file_names_hint": "Bestandsoverdrachten noemen dan het bestand en de map. Bestandsnamen zijn persoonsgegevens: stuur ze alleen naar plekken waar je ze mag bewaren."
+    "file_names_hint": "Bestandsoverdrachten noemen dan het bestand en de map. Bestandsnamen zijn persoonsgegevens: stuur ze alleen naar plekken waar je ze mag bewaren.",
+    "group_security": "Beveiliging",
+    "event_security_address_blocked": "Geblokkeerd apparaat of adres",
+    "event_security_banned_device": "Verbannen apparaat probeerde zich te registreren",
+    "event_security_key_mismatch": "Apparaatsleutel komt niet overeen",
+    "event_security_rate_limited": "Registraties beperkt",
+    "event_security_relay_refused": "Relay heeft een verbinding geweigerd",
+    "event_security_new_device": "Nieuw apparaat",
+    "event_security_join_request_waiting": "Deelnameverzoek wacht",
+    "event_security_device_token_refused": "Apparaattokens herhaaldelijk geweigerd"
   },
   "maintenance": {
     "tab": "Onderhoud",

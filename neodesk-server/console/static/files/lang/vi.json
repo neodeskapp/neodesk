@@ -2586,7 +2586,8 @@
     "action_wazuh_connection_changed": "Wazuh: đã thay đổi kết nối",
     "action_wazuh_connection_deleted": "Wazuh: đã xóa kết nối",
     "action_wazuh_connection_tested": "Wazuh: đã kiểm tra kết nối",
-    "action_wazuh_connection_set_up": "Wazuh: đã thiết lập người dùng NeoDesk"
+    "action_wazuh_connection_set_up": "Wazuh: đã thiết lập người dùng NeoDesk",
+    "action_device_token_refused": "Mã thông báo thiết bị bị từ chối nhiều lần"
   },
   "generator": {
     "errors": {
@@ -10805,7 +10806,15 @@
       "session_alarm": "Cảnh báo bảo mật trên {device}: {subject}",
       "session_refused": "Phiên từ xa tới {device} bị từ chối",
       "fleet_task_started": "Đã bắt đầu tác vụ: {subject}",
-      "fleet_run_finished": "Tác vụ {subject} đã kết thúc trên {device}"
+      "fleet_run_finished": "Tác vụ {subject} đã kết thúc trên {device}",
+      "security_address_blocked": "{device} đã cố đăng ký và bị chặn",
+      "security_banned_device": "Thiết bị bị cấm {device} đã cố đăng ký",
+      "security_key_mismatch": "Khóa của {device} không khớp",
+      "security_rate_limited": "Đăng ký của {device} bị giới hạn",
+      "security_relay_refused": "Relay đã từ chối một kết nối",
+      "security_new_device": "Thiết bị mới: {device}",
+      "security_join_request_waiting": "{device} đang chờ trong yêu cầu tham gia",
+      "security_device_token_refused": "Mã thông báo thiết bị bị từ chối nhiều lần"
     },
     "pick": {
       "deleted": "Kênh đã xóa",
@@ -11065,7 +11074,16 @@
     "event_fleet_task_started": "Đã bắt đầu tác vụ",
     "event_fleet_run_finished": "Tác vụ đã kết thúc trên thiết bị",
     "file_names": "Gửi tên tệp",
-    "file_names_hint": "Khi đó các lần truyền tệp sẽ nêu tên tệp và thư mục. Tên tệp là dữ liệu cá nhân: chỉ gửi đến nơi bạn được phép lưu giữ."
+    "file_names_hint": "Khi đó các lần truyền tệp sẽ nêu tên tệp và thư mục. Tên tệp là dữ liệu cá nhân: chỉ gửi đến nơi bạn được phép lưu giữ.",
+    "group_security": "Bảo mật",
+    "event_security_address_blocked": "Thiết bị hoặc địa chỉ bị chặn",
+    "event_security_banned_device": "Thiết bị bị cấm đã cố đăng ký",
+    "event_security_key_mismatch": "Khóa thiết bị không khớp",
+    "event_security_rate_limited": "Đăng ký bị giới hạn",
+    "event_security_relay_refused": "Relay đã từ chối một kết nối",
+    "event_security_new_device": "Thiết bị mới",
+    "event_security_join_request_waiting": "Yêu cầu tham gia đang chờ",
+    "event_security_device_token_refused": "Mã thông báo thiết bị bị từ chối nhiều lần"
   },
   "maintenance": {
     "tab": "Bảo trì",

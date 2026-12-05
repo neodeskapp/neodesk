@@ -2586,7 +2586,8 @@
     "action_wazuh_connection_changed": "Wazuh: forbindelse ændret",
     "action_wazuh_connection_deleted": "Wazuh: forbindelse slettet",
     "action_wazuh_connection_tested": "Wazuh: forbindelse testet",
-    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-brugere sat op"
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-brugere sat op",
+    "action_device_token_refused": "Enhedstokens afvist gentagne gange"
   },
   "generator": {
     "errors": {
@@ -10805,7 +10806,15 @@
       "session_alarm": "Sikkerhedsalarm på {device}: {subject}",
       "session_refused": "Fjernsession til {device} afvist",
       "fleet_task_started": "Opgave startet: {subject}",
-      "fleet_run_finished": "Opgaven {subject} afsluttet på {device}"
+      "fleet_run_finished": "Opgaven {subject} afsluttet på {device}",
+      "security_address_blocked": "{device} forsøgte at registrere sig, men er blokeret",
+      "security_banned_device": "Udelukket enhed {device} forsøgte at registrere sig",
+      "security_key_mismatch": "Nøglen for {device} passer ikke",
+      "security_rate_limited": "Registreringer af {device} begrænset",
+      "security_relay_refused": "Relæet afviste en forbindelse",
+      "security_new_device": "Ny enhed: {device}",
+      "security_join_request_waiting": "{device} venter under anmodninger om tilføjelse",
+      "security_device_token_refused": "Enhedstokens afvist gentagne gange"
     },
     "pick": {
       "deleted": "Slettet kanal",
@@ -11065,7 +11074,16 @@
     "event_fleet_task_started": "Opgave startet",
     "event_fleet_run_finished": "Opgave afsluttet på en enhed",
     "file_names": "Send filnavne",
-    "file_names_hint": "Filoverførsler nævner så filen og dens mappe. Filnavne er personoplysninger: send dem kun dertil, hvor du må gemme dem."
+    "file_names_hint": "Filoverførsler nævner så filen og dens mappe. Filnavne er personoplysninger: send dem kun dertil, hvor du må gemme dem.",
+    "group_security": "Sikkerhed",
+    "event_security_address_blocked": "Blokeret enhed eller adresse",
+    "event_security_banned_device": "Udelukket enhed forsøgte at registrere sig",
+    "event_security_key_mismatch": "Enhedens nøgle passer ikke",
+    "event_security_rate_limited": "Registreringer begrænset",
+    "event_security_relay_refused": "Relæet afviste en forbindelse",
+    "event_security_new_device": "Ny enhed",
+    "event_security_join_request_waiting": "Anmodning om tilføjelse venter",
+    "event_security_device_token_refused": "Enhedstokens afvist gentagne gange"
   },
   "maintenance": {
     "tab": "Vedligeholdelse",

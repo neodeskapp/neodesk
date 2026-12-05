@@ -2586,7 +2586,8 @@
     "action_wazuh_connection_changed": "Wazuh: tilkobling endret",
     "action_wazuh_connection_deleted": "Wazuh: tilkobling slettet",
     "action_wazuh_connection_tested": "Wazuh: tilkobling testet",
-    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-brukere satt opp"
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-brukere satt opp",
+    "action_device_token_refused": "Enhetstokener avvist gjentatte ganger"
   },
   "generator": {
     "errors": {
@@ -10805,7 +10806,15 @@
       "session_alarm": "Sikkerhetsalarm på {device}: {subject}",
       "session_refused": "Fjernøkt til {device} avvist",
       "fleet_task_started": "Oppgave startet: {subject}",
-      "fleet_run_finished": "Oppgaven {subject} fullført på {device}"
+      "fleet_run_finished": "Oppgaven {subject} fullført på {device}",
+      "security_address_blocked": "{device} prøvde å registrere seg og er blokkert",
+      "security_banned_device": "Utestengt enhet {device} prøvde å registrere seg",
+      "security_key_mismatch": "Nøkkelen til {device} stemmer ikke",
+      "security_rate_limited": "Registreringer av {device} begrenset",
+      "security_relay_refused": "Reléet avviste en tilkobling",
+      "security_new_device": "Ny enhet: {device}",
+      "security_join_request_waiting": "{device} venter under forespørsler om å bli med",
+      "security_device_token_refused": "Enhetstokener avvist gjentatte ganger"
     },
     "pick": {
       "deleted": "Slettet kanal",
@@ -11065,7 +11074,16 @@
     "event_fleet_task_started": "Oppgave startet",
     "event_fleet_run_finished": "Oppgave fullført på en enhet",
     "file_names": "Send filnavn",
-    "file_names_hint": "Filoverføringer nevner da filen og mappen. Filnavn er personopplysninger: send dem bare dit du har lov til å lagre dem."
+    "file_names_hint": "Filoverføringer nevner da filen og mappen. Filnavn er personopplysninger: send dem bare dit du har lov til å lagre dem.",
+    "group_security": "Sikkerhet",
+    "event_security_address_blocked": "Blokkert enhet eller adresse",
+    "event_security_banned_device": "Utestengt enhet prøvde å registrere seg",
+    "event_security_key_mismatch": "Enhetsnøkkelen stemmer ikke",
+    "event_security_rate_limited": "Registreringer begrenset",
+    "event_security_relay_refused": "Reléet avviste en tilkobling",
+    "event_security_new_device": "Ny enhet",
+    "event_security_join_request_waiting": "Forespørsel om å bli med venter",
+    "event_security_device_token_refused": "Enhetstokener avvist gjentatte ganger"
   },
   "maintenance": {
     "tab": "Vedlikehold",

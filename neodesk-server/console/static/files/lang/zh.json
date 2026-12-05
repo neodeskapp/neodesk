@@ -2580,7 +2580,8 @@
     "action_wazuh_connection_changed": "Wazuh：已更改连接",
     "action_wazuh_connection_deleted": "Wazuh：已删除连接",
     "action_wazuh_connection_tested": "Wazuh：已测试连接",
-    "action_wazuh_connection_set_up": "Wazuh：已设置 NeoDesk 用户"
+    "action_wazuh_connection_set_up": "Wazuh：已设置 NeoDesk 用户",
+    "action_device_token_refused": "设备令牌多次被拒绝"
   },
   "generator": {
     "errors": {
@@ -10799,7 +10800,15 @@
       "session_alarm": "{device} 的安全警报：{subject}",
       "session_refused": "到 {device} 的远程会话被拒绝",
       "fleet_task_started": "任务已开始：{subject}",
-      "fleet_run_finished": "任务 {subject} 已在 {device} 上结束"
+      "fleet_run_finished": "任务 {subject} 已在 {device} 上结束",
+      "security_address_blocked": "{device} 尝试注册，但已被封锁",
+      "security_banned_device": "被封禁的设备 {device} 尝试注册",
+      "security_key_mismatch": "{device} 的密钥不匹配",
+      "security_rate_limited": "{device} 的注册受到限速",
+      "security_relay_refused": "中继拒绝了一个连接",
+      "security_new_device": "新设备：{device}",
+      "security_join_request_waiting": "{device} 正在加入请求中等待",
+      "security_device_token_refused": "设备令牌多次被拒绝"
     },
     "pick": {
       "deleted": "已删除的渠道",
@@ -11059,7 +11068,16 @@
     "event_fleet_task_started": "任务已开始",
     "event_fleet_run_finished": "任务已在设备上结束",
     "file_names": "发送文件名",
-    "file_names_hint": "文件传输会因此列出文件及其文件夹。文件名属于个人数据：只发送到你可以保存它们的地方。"
+    "file_names_hint": "文件传输会因此列出文件及其文件夹。文件名属于个人数据：只发送到你可以保存它们的地方。",
+    "group_security": "安全",
+    "event_security_address_blocked": "已封锁的设备或地址",
+    "event_security_banned_device": "被封禁的设备尝试注册",
+    "event_security_key_mismatch": "设备密钥不匹配",
+    "event_security_rate_limited": "注册受到限速",
+    "event_security_relay_refused": "中继拒绝了一个连接",
+    "event_security_new_device": "新设备",
+    "event_security_join_request_waiting": "加入请求等待中",
+    "event_security_device_token_refused": "设备令牌多次被拒绝"
   },
   "maintenance": {
     "tab": "维护",

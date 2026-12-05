@@ -2586,7 +2586,8 @@
     "action_wazuh_connection_changed": "Wazuh: कनेक्शन बदला गया",
     "action_wazuh_connection_deleted": "Wazuh: कनेक्शन हटाया गया",
     "action_wazuh_connection_tested": "Wazuh: कनेक्शन जाँचा गया",
-    "action_wazuh_connection_set_up": "Wazuh: NeoDesk उपयोगकर्ता सेट किए गए"
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk उपयोगकर्ता सेट किए गए",
+    "action_device_token_refused": "डिवाइस टोकन बार-बार अस्वीकार किए गए"
   },
   "generator": {
     "errors": {
@@ -10805,7 +10806,15 @@
       "session_alarm": "{device} पर सुरक्षा अलार्म: {subject}",
       "session_refused": "{device} के साथ रिमोट सत्र अस्वीकार किया गया",
       "fleet_task_started": "कार्य शुरू हुआ: {subject}",
-      "fleet_run_finished": "{device} पर कार्य {subject} पूरा हुआ"
+      "fleet_run_finished": "{device} पर कार्य {subject} पूरा हुआ",
+      "security_address_blocked": "{device} ने पंजीकरण का प्रयास किया और वह अवरुद्ध है",
+      "security_banned_device": "प्रतिबंधित डिवाइस {device} ने पंजीकरण का प्रयास किया",
+      "security_key_mismatch": "{device} की कुंजी मेल नहीं खाती",
+      "security_rate_limited": "{device} के पंजीकरण सीमित किए गए",
+      "security_relay_refused": "रिले ने एक कनेक्शन अस्वीकार किया",
+      "security_new_device": "नया डिवाइस: {device}",
+      "security_join_request_waiting": "{device} जुड़ने के अनुरोधों में प्रतीक्षा कर रहा है",
+      "security_device_token_refused": "डिवाइस टोकन बार-बार अस्वीकार किए गए"
     },
     "pick": {
       "deleted": "हटाया गया चैनल",
@@ -11065,7 +11074,16 @@
     "event_fleet_task_started": "कार्य शुरू हुआ",
     "event_fleet_run_finished": "किसी डिवाइस पर कार्य पूरा हुआ",
     "file_names": "फ़ाइल नाम भेजें",
-    "file_names_hint": "तब फ़ाइल स्थानांतरण फ़ाइल और उसका फ़ोल्डर बताते हैं। फ़ाइल नाम व्यक्तिगत डेटा हैं: उन्हें केवल वहाँ भेजें जहाँ आप उन्हें रख सकते हैं।"
+    "file_names_hint": "तब फ़ाइल स्थानांतरण फ़ाइल और उसका फ़ोल्डर बताते हैं। फ़ाइल नाम व्यक्तिगत डेटा हैं: उन्हें केवल वहाँ भेजें जहाँ आप उन्हें रख सकते हैं।",
+    "group_security": "सुरक्षा",
+    "event_security_address_blocked": "अवरुद्ध डिवाइस या पता",
+    "event_security_banned_device": "प्रतिबंधित डिवाइस ने पंजीकरण का प्रयास किया",
+    "event_security_key_mismatch": "डिवाइस कुंजी मेल नहीं खाती",
+    "event_security_rate_limited": "पंजीकरण सीमित किए गए",
+    "event_security_relay_refused": "रिले ने एक कनेक्शन अस्वीकार किया",
+    "event_security_new_device": "नया डिवाइस",
+    "event_security_join_request_waiting": "जुड़ने का अनुरोध प्रतीक्षा में",
+    "event_security_device_token_refused": "डिवाइस टोकन बार-बार अस्वीकार किए गए"
   },
   "maintenance": {
     "tab": "रखरखाव",

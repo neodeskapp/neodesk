@@ -2588,7 +2588,8 @@
         "action_wazuh_connection_changed": "Wazuh: connection changed",
         "action_wazuh_connection_deleted": "Wazuh: connection deleted",
         "action_wazuh_connection_tested": "Wazuh: connection tested",
-        "action_wazuh_connection_set_up": "Wazuh: NeoDesk users set up"
+        "action_wazuh_connection_set_up": "Wazuh: NeoDesk users set up",
+        "action_device_token_refused": "Device tokens refused repeatedly"
     },
     "generator": {
         "errors": {
@@ -10799,7 +10800,15 @@
             "session_alarm": "Security alarm on {device}: {subject}",
             "session_refused": "Remote session to {device} refused",
             "fleet_task_started": "Task started: {subject}",
-            "fleet_run_finished": "Task {subject} finished on {device}"
+            "fleet_run_finished": "Task {subject} finished on {device}",
+            "security_address_blocked": "{device} tried to register and is blocked",
+            "security_banned_device": "Banned device {device} tried to register",
+            "security_key_mismatch": "The key of {device} doesn't match",
+            "security_rate_limited": "Registrations of {device} rate-limited",
+            "security_relay_refused": "The relay refused a connection",
+            "security_new_device": "New device: {device}",
+            "security_join_request_waiting": "{device} waits under Join requests",
+            "security_device_token_refused": "Device tokens refused repeatedly"
         },
         "pick": {
             "deleted": "Deleted channel",
@@ -11059,7 +11068,16 @@
         "event_fleet_task_started": "Task started",
         "event_fleet_run_finished": "Task finished on a device",
         "file_names": "Send file names",
-        "file_names_hint": "File transfers then name the file and its folder. File names are personal data: send them only where you may keep them."
+        "file_names_hint": "File transfers then name the file and its folder. File names are personal data: send them only where you may keep them.",
+        "group_security": "Security",
+        "event_security_address_blocked": "Blocked device or address",
+        "event_security_banned_device": "Banned device tried to register",
+        "event_security_key_mismatch": "Device key doesn't match",
+        "event_security_rate_limited": "Registrations rate-limited",
+        "event_security_relay_refused": "Relay refused a connection",
+        "event_security_new_device": "New device",
+        "event_security_join_request_waiting": "Join request waiting",
+        "event_security_device_token_refused": "Device tokens refused repeatedly"
     },
     "maintenance": {
         "tab": "Maintenance",

@@ -2580,7 +2580,8 @@
     "action_wazuh_connection_changed": "Wazuh: conexión cambiada",
     "action_wazuh_connection_deleted": "Wazuh: conexión eliminada",
     "action_wazuh_connection_tested": "Wazuh: conexión probada",
-    "action_wazuh_connection_set_up": "Wazuh: usuarios de NeoDesk configurados"
+    "action_wazuh_connection_set_up": "Wazuh: usuarios de NeoDesk configurados",
+    "action_device_token_refused": "Tokens de dispositivo rechazados repetidamente"
   },
   "generator": {
     "errors": {
@@ -10799,7 +10800,15 @@
       "session_alarm": "Alarma de seguridad en {device}: {subject}",
       "session_refused": "Sesión remota con {device} rechazada",
       "fleet_task_started": "Tarea iniciada: {subject}",
-      "fleet_run_finished": "Tarea {subject} finalizada en {device}"
+      "fleet_run_finished": "Tarea {subject} finalizada en {device}",
+      "security_address_blocked": "{device} intentó registrarse y está bloqueado",
+      "security_banned_device": "El dispositivo vetado {device} intentó registrarse",
+      "security_key_mismatch": "La clave de {device} no coincide",
+      "security_rate_limited": "Registros de {device} limitados",
+      "security_relay_refused": "El relé rechazó una conexión",
+      "security_new_device": "Nuevo dispositivo: {device}",
+      "security_join_request_waiting": "{device} espera en las solicitudes de unión",
+      "security_device_token_refused": "Tokens de dispositivo rechazados repetidamente"
     },
     "pick": {
       "deleted": "Canal eliminado",
@@ -11059,7 +11068,16 @@
     "event_fleet_task_started": "Tarea iniciada",
     "event_fleet_run_finished": "Tarea finalizada en un dispositivo",
     "file_names": "Enviar nombres de archivo",
-    "file_names_hint": "Las transferencias de archivos indican entonces el archivo y su carpeta. Los nombres de archivo son datos personales: envíalos solo adonde puedas guardarlos."
+    "file_names_hint": "Las transferencias de archivos indican entonces el archivo y su carpeta. Los nombres de archivo son datos personales: envíalos solo adonde puedas guardarlos.",
+    "group_security": "Seguridad",
+    "event_security_address_blocked": "Dispositivo o dirección bloqueados",
+    "event_security_banned_device": "Un dispositivo vetado intentó registrarse",
+    "event_security_key_mismatch": "La clave del dispositivo no coincide",
+    "event_security_rate_limited": "Registros limitados",
+    "event_security_relay_refused": "El relé rechazó una conexión",
+    "event_security_new_device": "Nuevo dispositivo",
+    "event_security_join_request_waiting": "Solicitud de unión pendiente",
+    "event_security_device_token_refused": "Tokens de dispositivo rechazados repetidamente"
   },
   "maintenance": {
     "tab": "Mantenimiento",
