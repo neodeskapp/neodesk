@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"net/textproto"
 	"sort"
 	"strings"
@@ -334,6 +335,10 @@ func (s *Service) apply(ctx context.Context, t *Target, in Input, opened Opened)
 		if err := v.Validate(t, opened); err != nil {
 			return err
 		}
+	}
+	if _, stored := t.Settings["framing"]; stored && t.Kind == KindSyslog && strings.HasPrefix(t.URL, "udp://") {
+		t.Settings = maps.Clone(t.Settings)
+		delete(t.Settings, "framing")
 	}
 	return s.seal(t, opened)
 }

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -150,7 +151,7 @@ func TestSyslogNewlineBatch(t *testing.T) {
 						if err := json.Unmarshal([]byte(body), &p); err != nil || p.Event.Data["message"] != ev.Data["message"] {
 							t.Errorf("message did not round-trip: %q, %v", body, err)
 						}
-					} else if !strings.Contains(body, `msg=first\r\nsecond\nthird\u0085fourth`) {
+					} else if !strings.Contains(body, `msg=first  second third fourth`) {
 						t.Errorf("message not escaped: %q", body)
 					}
 				}
@@ -203,7 +204,7 @@ func TestSyslogEventSeverity(t *testing.T) {
 				data := map[string]any{"severity": tt.level}
 				if ty == AlertSummary {
 					// The summary producer stores severities on each item.
-					data = map[string]any{"alerts": []map[string]any{{"severity": "info"}, {"severity": tt.level}}}
+					data = map[string]any{"severity": "info", "alerts": []map[string]any{{"severity": "info"}, {"severity": tt.level}}}
 				}
 				ev := Event{Type: ty, Data: data, OccurredAt: httpx.TimeOf(wireAt)}
 				for _, format := range []string{"json", "cef"} {
@@ -216,11 +217,24 @@ func TestSyslogEventSeverity(t *testing.T) {
 						t.Fatal(err)
 					}
 					p := parse5424(t, string(msg))
-					if p.pri != tt.pri {
-						t.Errorf("%s PRI = %d, want %d", format, p.pri, tt.pri)
+					wantPRI, wantCEF := tt.pri, tt.cef
+					if ty == AlertAcknowledged {
+						wantPRI, wantCEF = 110, "3"
+						if format == "cef" && !strings.Contains(p.body, "cs6Label=alertSeverity cs6="+tt.level) {
+							t.Errorf("missing acknowledged alert severity: %q", p.body)
+						}
+						if format == "json" {
+							var payload Payload
+							if err := json.Unmarshal([]byte(p.body), &payload); err != nil || payload.Event.Data["severity"] != tt.level {
+								t.Errorf("missing acknowledged alert severity in JSON: %q", p.body)
+							}
+						}
 					}
-					if format == "cef" && strings.Split(p.body, "|")[6] != tt.cef {
-						t.Errorf("CEF severity = %q, want %q", p.body, tt.cef)
+					if p.pri != wantPRI {
+						t.Errorf("%s PRI = %d, want %d", format, p.pri, wantPRI)
+					}
+					if format == "cef" && strings.Split(p.body, "|")[6] != wantCEF {
+						t.Errorf("CEF severity = %q, want %q", p.body, wantCEF)
 					}
 				}
 			})
@@ -235,14 +249,14 @@ func TestSyslogCEFEventDetails(t *testing.T) {
 		want []string
 	}{
 		{AlertRaised, map[string]any{"rule_id": "4", "metric": "cpu", "message": "CPU=x|y\\z\r\nnext", "value": 93.5, "threshold": 90},
-			[]string{`msg=CPU\=x|y\\z\r\nnext`, "cs1Label=ruleId cs1=4", "cs3Label=metric cs3=cpu", `"threshold":90`, `"value":93.5`}},
+			[]string{`msg=CPU\=x|y\\z  next`, "cs1Label=ruleId cs1=4", "cs3Label=metric cs3=cpu", `"threshold":90`, `"value":93.5`}},
 		{AlertAcknowledged, map[string]any{"alert_id": "9", "acknowledged_by": "alice", "message": "Still hot"},
 			[]string{"cs2Label=alertId cs2=9", "suser=alice", "msg=Still hot"}},
 		{AlertSummary, map[string]any{"count": 2, "text": "first\nsecond", "alerts": []map[string]any{{"alert_id": 1}, {"alert_id": 2}}},
-			[]string{`msg=first\nsecond`, "cnt=2", `cs2Label=alerts cs2=[{"alert_id":1},{"alert_id":2}]`}},
+			[]string{`msg=first second`, "cnt=2", `cs2Label=alerts cs2=[{"alert_id":1},{"alert_id":2}]`}},
 		{TicketCommented, map[string]any{"id": "T42", "status": "open", "priority": "high", "assigned_to": "ops",
 			"comment": map[string]any{"author": "sam", "body": "Found x=y\nSecond line", "internal": true}},
-			[]string{"cs1Label=ticketId cs1=T42", "cs2Label=status cs2=open", "cs3Label=priority cs3=high", "duser=ops", "suser=sam", `msg=Found x\=y\nSecond line`}},
+			[]string{"cs1Label=ticketId cs1=T42", "cs2Label=status cs2=open", "cs3Label=priority cs3=high", "duser=ops", "suser=sam", `msg=Found x\=y Second line`}},
 		{TicketCreated, map[string]any{"id": "T42", "description": "Broken", "category": "Printer"},
 			[]string{"msg=Broken", "cs5Label=category cs5=Printer"}},
 		{SessionStarted, map[string]any{"session_id": "S42", "from_id": "d2", "from_name": "station", "username": "tech", "transport": "relay"},
@@ -252,15 +266,177 @@ func TestSyslogCEFEventDetails(t *testing.T) {
 	}
 	for _, tt := range cases {
 		t.Run(string(tt.ty), func(t *testing.T) {
-			ev := Event{Type: tt.ty, Subject: "A|B\\C", Data: tt.data, OccurredAt: httpx.TimeOf(wireAt)}
+			ev := Event{Type: tt.ty, Subject: "A|B\\C\r\nD", Data: tt.data, OccurredAt: httpx.TimeOf(wireAt)}
 			line := cefLine(ev, "", 6)
-			if !strings.Contains(line, `|A\|B\\C|`) || strings.ContainsAny(line, "\r\n") {
+			if !strings.Contains(line, `|A\|B\\C  D|`) || strings.ContainsAny(line, "\r\n") {
 				t.Errorf("header or line breaks: %q", line)
 			}
 			for _, want := range tt.want {
 				if !strings.Contains(line, want) {
 					t.Errorf("missing %q in %q", want, line)
 				}
+			}
+		})
+	}
+}
+
+func TestSyslogNewlineOversize(t *testing.T) {
+	each(t, func(t *testing.T, db *store.DB) {
+		s := newService(t, db, &clock{t: wireAt}, &audit{})
+		url, settings, read := captureSyslog(t, "tcp")
+		settings["header"], settings["framing"], settings["format"] = "rfc3164", "newline", "json"
+		target := syslogTarget(t, s, url, settings, TicketCreated)
+		sink := s.sink(syslogSinkName).(*syslogSink)
+		defer sink.drop(target.ID)
+
+		s.Emit(t.Context(), Event{Type: TicketCreated, Subject: "Oversized",
+			Data: map[string]any{"description": strings.Repeat("a", 70_000)}})
+		s.Emit(t.Context(), Event{Type: TicketCreated, Subject: "Next ticket"})
+		step(s)
+		step(s)
+		deliveries, err := s.Deliveries(t.Context(), target.ID, 10)
+		if err != nil || len(deliveries) != 2 {
+			t.Fatalf("delivery log: %v, %v", deliveries, err)
+		}
+		sink.drop(target.ID)
+		next, oversized := deliveries[0], deliveries[1]
+		if oversized.Status != StatusFailed || oversized.Attempts != 1 || !strings.Contains(oversized.LastError, "65535") {
+			t.Errorf("oversized event should fail once with a size error: %+v", oversized)
+		}
+		if next.Status != StatusSucceeded {
+			t.Errorf("next event: %+v", next)
+		}
+		got := read()
+		if strings.Count(got, "\n") != 1 || !strings.Contains(got, `"subject":"Next ticket"`) ||
+			strings.Contains(got, "Oversized") {
+			t.Errorf("expected only the next event on the wire, received %d bytes in %d lines", len(got), strings.Count(got, "\n"))
+		}
+	})
+}
+
+func TestSyslogCEFValueLimits(t *testing.T) {
+	// The message contains multibyte runes, and backslashes in a custom
+	// field double in the encoded value. The limits apply on the wire.
+	ev := Event{Type: TicketCreated, Data: map[string]any{
+		"id": "x" + strings.Repeat("\\", 2000), "description": strings.Repeat("界", 500),
+	}, OccurredAt: httpx.TimeOf(wireAt)}
+	line := cefLine(ev, "", 6)
+	_, extension, hasMessage := strings.Cut(line, "msg=")
+	message, rest, hasTicketID := strings.Cut(extension, " cs1Label=ticketId cs1=")
+	if !hasMessage || !hasTicketID {
+		t.Fatal("message or ticket ID missing from CEF")
+	}
+	if message != strings.Repeat("界", 340)+"…" || len(message) > 1023 || !utf8.ValidString(message) {
+		t.Errorf("invalid CEF message cut at %d bytes", len(message))
+	}
+	if rest != "x"+strings.Repeat("\\\\", 1998)+"…" || len(rest) > 4000 {
+		t.Errorf("invalid CEF custom field cut at %d bytes", len(rest))
+	}
+
+	ev.Type = AlertSummary
+	ev.Data = map[string]any{"alerts": []map[string]string{{"message": strings.Repeat("界", 3000)}}}
+	line = cefLine(ev, "", 6)
+	_, summary, _ := strings.Cut(line, "cs2Label=alerts cs2=")
+	if len(summary) > 4000 || !strings.HasSuffix(summary, "…") || !utf8.ValidString(summary) {
+		t.Errorf("invalid CEF summary cut at %d bytes", len(summary))
+	}
+}
+
+func TestSyslogCEFCommentBodyOnce(t *testing.T) {
+	ev := Event{Type: TicketCommented, OccurredAt: httpx.TimeOf(wireAt),
+		Data: map[string]any{"comment": map[string]any{"body": "The original comment", "author": "sam", "internal": true}}}
+	line := cefLine(ev, "", 6)
+	if strings.Count(line, "The original comment") != 1 || !strings.Contains(line, "msg=The original comment") ||
+		!strings.Contains(line, `"internal":true`) {
+		t.Errorf("CEF should send the body once and keep the comment metadata: %q", line)
+	}
+}
+
+func TestSyslogNewlineControls(t *testing.T) {
+	var controls strings.Builder
+	for c := byte(0); c < 0x20; c++ {
+		controls.WriteByte(c)
+	}
+	controls.WriteByte(0x7f)
+	value := "begin" + controls.String() + "end"
+	// The default hostname is derived from the console name, which can
+	// contain raw control bytes. JSON must escape the same bytes in both
+	// the console name and event payload, preserving them after decode.
+	s := newService(t, nil, &clock{t: wireAt}, &audit{})
+	s.o.ServerName = func() string { return value }
+
+	for _, format := range []string{"json", "cef"} {
+		t.Run(format, func(t *testing.T) {
+			url, settings, read := captureSyslog(t, "tcp")
+			delete(settings, "hostname")
+			settings["header"], settings["framing"], settings["format"] = "rfc3164", "newline", format
+			ev := Event{Type: TicketCreated, Subject: value, Data: map[string]any{"description": value},
+				OccurredAt: httpx.TimeOf(wireAt)}
+			target := &Target{URL: url, Settings: settings}
+			if a := (syslogPreset{}).Send(t.Context(), s, target, Opened{}, "d1", ev); !a.OK {
+				t.Fatalf("send: %+v", a)
+			}
+			wire := read()
+			line, ok := strings.CutSuffix(wire, "\n")
+			if !ok {
+				t.Fatal("missing LF delimiter")
+			}
+			for _, c := range []byte(line) {
+				if (c < 0x20 && c != '\t') || c == 0x7f || (format == "json" && c == '\t') {
+					t.Errorf("raw control byte %#02x in %s", c, format)
+				}
+			}
+			body, ok := strings.CutPrefix(line, "<110>Dec  5 22:12:13 beginend neodesk: ")
+			if !ok {
+				t.Fatalf("hostname contains controls: %q", line)
+			}
+			if format == "json" {
+				var payload Payload
+				if err := json.Unmarshal([]byte(body), &payload); err != nil || payload.Server.Name != value ||
+					payload.Event.Subject != value || payload.Event.Data["description"] != value {
+					t.Errorf("JSON should escape and preserve controls: %q, %v", body, err)
+				}
+			} else {
+				clean := "begin" + strings.Repeat(" ", 9) + "\t" + strings.Repeat(" ", 23) + "end"
+				if !strings.Contains(body, "|"+clean+"|") || !strings.HasSuffix(body, "msg="+clean) {
+					t.Errorf("CEF header and extension should replace controls with spaces: %q", body)
+				}
+			}
+		})
+	}
+}
+
+func TestSyslogNewlineByteLimit(t *testing.T) {
+	const header = "<110>Dec  5 22:12:13 loghost neodesk: "
+	const max = 65535
+	cases := []struct {
+		name, body string
+		oversized  bool
+	}{
+		{"at the limit", strings.Repeat("x", max-len(header)), false},
+		{"one byte over including the header", strings.Repeat("x", max-len(header)+1), true},
+		{"one byte over after escaping DEL", strings.Repeat("x", max-len(header)-5) + "\x7f", true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			reader, writer := net.Pipe()
+			t.Cleanup(func() { reader.Close() })
+			conn := &syslogConn{w: writer, stream: true}
+			t.Cleanup(conn.Close)
+			got := make(chan []byte, 1)
+			go func() {
+				line, _ := io.ReadAll(reader)
+				got <- line
+			}()
+			err := conn.write([]byte(header+tc.body), "newline")
+			conn.Close()
+			line := <-got
+			if tc.oversized {
+				if err == nil || len(line) != 0 {
+					t.Errorf("oversized line wrote %d bytes with error %v", len(line), err)
+				}
+			} else if err != nil || len(line) != max+1 || line[max] != '\n' {
+				t.Errorf("maximum length line wrote %d bytes with error %v", len(line), err)
 			}
 		})
 	}

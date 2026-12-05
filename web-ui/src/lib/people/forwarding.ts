@@ -229,7 +229,7 @@ export function formErrors(v: SyslogForm): Partial<Record<keyof SyslogForm, stri
 /** The settings as the server stores them: empty values left out, the certificates only for TLS */
 export function settingsOf(v: SyslogForm): Record<string, string | number> {
 	const out: Record<string, string | number> = { format: v.format, facility: v.facility };
-	if (v.framing !== 'octet') out.framing = v.framing;
+	if (v.scheme !== 'udp' && v.framing !== 'octet') out.framing = v.framing;
 	if (v.header !== 'rfc5424') out.header = v.header;
 	const appName = v.appName.trim();
 	const hostname = v.hostname.trim();

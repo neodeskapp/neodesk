@@ -57,8 +57,20 @@
 // as JSON or CEF. It defaults to an RFC 5424 header and octet counting on
 // TLS and TCP. Choose newline framing for receivers that read a message
 // per line, such as a Wazuh 4.x manager. Choose an RFC 3164 header for
-// receivers that expect a BSD syslog header with the program tag neodesk.
-// UDP sends one message per datagram and ignores the framing setting.
+// receivers that expect a BSD syslog header with the program tag neodesk
+// and a timestamp in UTC. RFC 3164 carries no time zone. Configure the
+// receiver to read it as UTC if it normally assumes local time.
+// UDP sends one message per datagram and stores no framing setting.
+// A newline-framed message may carry at most 65535 bytes including its
+// header and excluding the final LF. A bigger message fails permanently
+// in the delivery log and the target can continue with the next message.
+//
+// An event with an explicit severity sets its syslog and CEF severity.
+// An alert summary uses the highest severity among its alerts. An
+// acknowledgement is informational and carries the original severity
+// in event.data.severity (JSON) or cs6 (alertSeverity in CEF). CEF limits
+// the escaped msg value to 1023 bytes and each of cs1 through cs6 to 4000
+// bytes. Values cut at these limits end with an ellipsis.
 //
 // Its sink is an OrderedSink (ordered.go): each target gets its events
 // in the order they were emitted, only the oldest waiting one is

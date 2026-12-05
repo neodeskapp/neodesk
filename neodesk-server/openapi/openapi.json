@@ -115193,7 +115193,7 @@
    },
    "IntegrationTargetSettings": {
     "type": "object",
-    "description": "Settings for a syslog target or notification channel. Unset syslog settings use their defaults.",
+    "description": "Settings for a syslog target or notification channel. Unset syslog settings use their defaults. Explicit alert and workflow severity sets syslog and CEF severity. An alert summary uses the highest severity among its alerts. An alert acknowledgement is informational and carries the alert severity in event.data.severity (JSON) or cs6 labeled alertSeverity (CEF).",
     "additionalProperties": true,
     "properties": {
      "format": {
@@ -115203,25 +115203,35 @@
        "cef"
       ],
       "default": "json",
-      "description": "Syslog payload format. JSON carries the full event. CEF carries an event as a Common Event Format line."
+      "description": "Syslog payload format. JSON carries the full event. CEF carries an event as a Common Event Format line. Escaped CEF msg values are limited to 1023 bytes and cs1 through cs6 to 4000 bytes each, with an ellipsis marking a cut value."
      },
      "framing": {
-      "type": "string",
+      "type": [
+       "string",
+       "null"
+      ],
       "enum": [
        "octet",
-       "newline"
+       "newline",
+       "",
+       null
       ],
       "default": "octet",
-      "description": "TCP and TLS framing. Octet counting prefixes the byte length and a space. Newline framing escapes line breaks in the payload and ends each message with LF for receivers that read a message per line, such as a Wazuh 4.x manager. UDP ignores this setting and sends one message per datagram."
+      "description": "TCP and TLS framing. Octet counting prefixes the byte length and a space. Newline framing escapes line breaks in the payload and ends each message with LF for receivers that read a message per line, such as a Wazuh 4.x manager. With newline framing, a message over 65535 bytes, including its header and excluding the final LF, fails permanently and the next delivery can proceed. UDP sends one message per datagram and stores no framing setting. An empty string or null uses the default."
      },
      "header": {
-      "type": "string",
+      "type": [
+       "string",
+       "null"
+      ],
       "enum": [
        "rfc5424",
-       "rfc3164"
+       "rfc3164",
+       "",
+       null
       ],
       "default": "rfc5424",
-      "description": "Syslog header format. RFC 5424 uses the configured app name. RFC 3164 uses a BSD syslog timestamp in UTC and the fixed program tag neodesk."
+      "description": "Syslog header format. RFC 5424 uses the configured app name. RFC 3164 uses a BSD syslog timestamp in UTC and the fixed program tag neodesk. The receiver must interpret the timestamp as UTC. An empty string or null uses the default."
      },
      "facility": {
       "anyOf": [

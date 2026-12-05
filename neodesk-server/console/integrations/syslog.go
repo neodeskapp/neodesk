@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -14,6 +15,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
@@ -30,7 +32,7 @@ import (
 //
 //	format           "json" (default) or "cef"
 //	framing          "octet" (default) or "newline" for TLS and TCP.
-//	                 UDP ignores it and sends one message per datagram.
+//	                 UDP sends one message per datagram and stores no framing.
 //	header           "rfc5424" (default) or "rfc3164" with tag "neodesk"
 //	facility         0 to 23, default 13 (log audit)
 //	app_name         the RFC 5424 APP-NAME field, default "neodesk"
@@ -63,6 +65,8 @@ const (
 	// syslogUDPMax is the largest message sent over UDP; a larger one
 	// can't go that way and is given up.
 	syslogUDPMax = 65000
+	// syslogNewlineMax counts the message in bytes, including its header.
+	syslogNewlineMax = 65535
 	// syslogIdle closes a connection nothing was sent on for this long.
 	syslogIdle = 5 * time.Minute
 )
@@ -123,14 +127,14 @@ func syslogSettings(t *Target) (SyslogSettings, error) {
 		}
 		st.Format = f
 	}
-	if v, ok := m["framing"]; ok {
+	if v := m["framing"]; v != nil && v != "" {
 		f, _ := v.(string)
 		if f != syslogOctet && f != syslogNewline {
 			return st, invalid("settings", "The framing is octet or newline.")
 		}
 		st.Framing = f
 	}
-	if v, ok := m["header"]; ok {
+	if v := m["header"]; v != nil && v != "" {
 		h, _ := v.(string)
 		if h != syslogRFC5424 && h != syslogRFC3164 {
 			return st, invalid("settings", "The header is rfc5424 or rfc3164.")
@@ -223,7 +227,7 @@ func (p syslogPreset) Send(ctx context.Context, s *Service, t *Target, _ Opened,
 	}
 	defer c.Close()
 	if err := c.write(msg, st.Framing); err != nil {
-		return Attempt{Err: err.Error(), Duration: time.Since(start)}
+		return Attempt{Err: err.Error(), Duration: time.Since(start), Final: syslogSizeError(err)}
 	}
 	return Attempt{OK: true, Duration: time.Since(start)}
 }
@@ -301,10 +305,9 @@ func (k *syslogSink) DeliverBatch(ctx context.Context, targetID string, ds []*De
 			return i, Attempt{Err: err.Error(), Final: true}
 		}
 		if err := c.write(msg, st.Framing); err != nil {
-			k.drop(t.ID)
-			var final bool
-			if errors.Is(err, errTooLarge) {
-				final = true
+			final := syslogSizeError(err)
+			if !final {
+				k.drop(t.ID)
 			}
 			return i, Attempt{Err: err.Error(), Duration: time.Since(start), Final: final}
 		}
@@ -363,11 +366,18 @@ type syslogConn struct {
 	used    time.Time
 }
 
-var errTooLarge = errors.New("the message is too large for UDP")
+var (
+	errTooLarge        = errors.New("the message is too large for UDP")
+	errNewlineTooLarge = errors.New("the message exceeds the newline framing limit of 65535 bytes")
+)
+
+func syslogSizeError(err error) bool {
+	return errors.Is(err, errTooLarge) || errors.Is(err, errNewlineTooLarge)
+}
 
 var syslogLineBreaks = strings.NewReplacer(
 	"\r", `\r`, "\n", `\n`, "\v", `\u000b`, "\f", `\u000c`,
-	"\u0085", `\u0085`, "\u2028", `\u2028`, "\u2029", `\u2029`,
+	"\x7f", `\u007f`, "\u0085", `\u0085`, "\u2028", `\u2028`, "\u2029", `\u2029`,
 )
 
 func dialSyslog(ctx context.Context, g *Guard, t *Target, st SyslogSettings) (*syslogConn, error) {
@@ -438,7 +448,14 @@ func (c *syslogConn) write(msg []byte, framing string) error {
 	c.used = time.Now()
 	if c.stream {
 		if framing == syslogNewline {
-			msg = append([]byte(syslogLineBreaks.Replace(string(msg))), '\n')
+			if len(msg) > syslogNewlineMax {
+				return errNewlineTooLarge
+			}
+			line := syslogLineBreaks.Replace(string(msg))
+			if len(line) > syslogNewlineMax {
+				return errNewlineTooLarge
+			}
+			msg = append([]byte(line), '\n')
 		} else {
 			msg = append([]byte(strconv.Itoa(len(msg))+" "), msg...)
 		}
@@ -461,16 +478,19 @@ const (
 	sevInfo     = 6
 )
 
-// severityOf honors the event's severity. A quiet-hours summary uses
-// its most severe alert when it only has per-alert severities.
+// severityOf uses the highest alert severity in a quiet-hours summary.
+// Acknowledgement is informational, so it cannot page for the same alert.
 func severityOf(ev Event) int {
-	if sev, ok := explicitSeverity(ev.Data["severity"]); ok {
-		return sev
+	if ev.Type == AlertAcknowledged {
+		return sevInfo
 	}
 	if ev.Type == AlertSummary {
 		if sev, ok := summarySeverity(ev.Data["alerts"]); ok {
 			return sev
 		}
+	}
+	if sev, ok := explicitSeverity(ev.Data["severity"]); ok {
+		return sev
 	}
 	switch ev.Type {
 	case SignInLockedOut, SignInBlocked, AlertRaised:
@@ -546,7 +566,7 @@ func syslogMessage(ctx context.Context, s *Service, t *Target, st SyslogSettings
 	}
 	pri := st.Facility*8 + sev
 	if st.Header == syslogRFC3164 {
-		head := fmt.Sprintf("<%d>%s %s neodesk: ", pri, at.UTC().Format(time.Stamp), host)
+		head := fmt.Sprintf("<%d>%s %s neodesk: ", pri, at.UTC().Format(time.Stamp), host) // formatscan:ok the RFC 3164 TIMESTAMP field, a machine value
 		return append([]byte(head), body...), nil
 	}
 	head := fmt.Sprintf("<%d>1 %s %s %s - %s - ", pri, at.UTC().Format("2006-01-02T15:04:05.000000Z"),
@@ -590,7 +610,14 @@ func cefLine(ev Event, version string, severity int) string {
 	var ext []string
 	add := func(k, v string) {
 		if v != "" {
-			ext = append(ext, k+"="+cefValue(v))
+			escaped := cefValue(v)
+			switch k {
+			case "msg":
+				escaped = cefCutValue(escaped, 1023)
+			case "cs1", "cs2", "cs3", "cs4", "cs5", "cs6":
+				escaped = cefCutValue(escaped, 4000)
+			}
+			ext = append(ext, k+"="+escaped)
 		}
 	}
 	// a custom field and its label, both only with a value
@@ -665,12 +692,19 @@ func cefEventDetails(ev Event, add func(string, string), custom func(string, str
 			custom("cs2", "alertId", cefDataValue(d["alert_id"]))
 			custom("cs3", "metric", cefDataValue(d["metric"]))
 			custom("cs5", "reading", cefDataFields(d, "value", "op", "threshold", "field", "field_label", "date", "days", "days_left"))
+			if ev.Type == AlertAcknowledged {
+				custom("cs6", "alertSeverity", cefDataValue(d["severity"]))
+			}
 		}
 	case TicketCreated, TicketChanged, TicketClosed, TicketCommented:
 		message, actor := cefDataValue(d["description"]), cefDataValue(d["created_by"])
 		details := []string{"created_by", "reporter", "source", "origin", "changed", "previous_status", "reopened", "comment"}
 		if comment, ok := d["comment"].(map[string]any); ok {
 			message, actor = cefDataValue(comment["body"]), cefDataValue(comment["author"])
+			comment = maps.Clone(comment)
+			delete(comment, "body")
+			d = maps.Clone(d)
+			d["comment"] = comment
 			details = append(details, "description")
 		}
 		add("msg", message)
@@ -759,8 +793,38 @@ func signInDataOf(ev Event) (SignIn, bool) {
 	}
 }
 
-var cefHeaderEscape = strings.NewReplacer(`\`, `\\`, `|`, `\|`, "\r", " ", "\n", " ")
-var cefValueEscape = strings.NewReplacer(`\`, `\\`, `=`, `\=`, "\r", `\r`, "\n", `\n`)
+var cefHeaderEscape = strings.NewReplacer(`\`, `\\`, `|`, `\|`)
+var cefValueEscape = strings.NewReplacer(`\`, `\\`, `=`, `\=`)
 
-func cefHeader(s string) string { return cefHeaderEscape.Replace(s) }
-func cefValue(s string) string  { return cefValueEscape.Replace(s) }
+func cefPrintable(s string) string {
+	return strings.Map(func(r rune) rune {
+		if (r < 0x20 && r != '\t') || r == 0x7f || r == '\u0085' || r == '\u2028' || r == '\u2029' {
+			return ' '
+		}
+		return r
+	}, s)
+}
+
+func cefHeader(s string) string { return cefHeaderEscape.Replace(cefPrintable(s)) }
+func cefValue(s string) string  { return cefValueEscape.Replace(cefPrintable(s)) }
+
+// cefCutValue includes the ellipsis in the byte limit. Keep whole UTF-8
+// runes and whole CEF escape sequences, so the ellipsis itself is literal.
+func cefCutValue(s string, maxBytes int) string {
+	if len(s) <= maxBytes {
+		return s
+	}
+	const marker = "…"
+	end := maxBytes - len(marker)
+	for !utf8.RuneStart(s[end]) {
+		end--
+	}
+	escapeStart := end
+	for escapeStart > 0 && s[escapeStart-1] == '\\' {
+		escapeStart--
+	}
+	if (end-escapeStart)%2 != 0 {
+		end--
+	}
+	return s[:end] + marker
+}

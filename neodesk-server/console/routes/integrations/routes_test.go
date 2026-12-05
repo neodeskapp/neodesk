@@ -373,8 +373,8 @@ func TestSyslogWireSettingsAPI(t *testing.T) {
 		const path = "/api/integrations/targets"
 		const create = `{"kind":"syslog","name":"Logs","url":"tcp://siem.example.com","events":["audit.entry"],"settings":`
 		for _, settings := range []string{
-			`{"framing":"line"}`, `{"framing":12}`, `{"framing":null}`, `{"framing":""}`,
-			`{"header":"rfc1234"}`, `{"header":{}}`, `{"header":null}`, `{"header":""}`,
+			`{"framing":"line"}`, `{"framing":12}`,
+			`{"header":"rfc1234"}`, `{"header":{}}`,
 		} {
 			r := a.Do("POST", path, create+settings+"}")
 			if r.Status != http.StatusBadRequest || !strings.Contains(r.Body, "invalid_settings") {
@@ -393,10 +393,23 @@ func TestSyslogWireSettingsAPI(t *testing.T) {
 		if r.Status != http.StatusBadRequest || !strings.Contains(r.Body, "invalid_settings") {
 			t.Errorf("invalid update: %d %s", r.Status, r.Body)
 		}
+		for _, settings := range []string{`{"framing":null,"header":null}`, `{"framing":"","header":""}`} {
+			data(t, a.Do("POST", path, create+settings+"}"), nil)
+			data(t, a.Do("PATCH", path+"/"+made.ID, `{"settings":`+settings+"}"), nil)
+		}
+		data(t, a.Do("PATCH", path+"/"+made.ID, `{"settings":{"framing":"newline"}}`), nil)
+		for _, body := range []string{`{"url":"udp://siem.example.com"}`, `{"settings":{"framing":"octet","header":"rfc5424"}}`} {
+			made.Settings = nil
+			data(t, a.Do("PATCH", path+"/"+made.ID, body), &made)
+			if _, stored := made.Settings["framing"]; stored {
+				t.Errorf("UDP update stored framing: %+v", made)
+			}
+		}
 		made.Settings = nil
-		data(t, a.Do("PATCH", path+"/"+made.ID, `{"url":"udp://siem.example.com","settings":{"framing":"octet","header":"rfc5424"}}`), &made)
-		if made.Settings["framing"] != "octet" || made.Settings["header"] != "rfc5424" {
-			t.Fatalf("updated: %+v", made)
+		udp := strings.Replace(create, "tcp://", "udp://", 1)
+		data(t, a.Do("POST", path, udp+`{"framing":"newline","header":"rfc3164"}}`), &made)
+		if _, stored := made.Settings["framing"]; stored || made.Settings["header"] != "rfc3164" {
+			t.Errorf("UDP create should drop framing and keep header: %+v", made)
 		}
 	})
 }
