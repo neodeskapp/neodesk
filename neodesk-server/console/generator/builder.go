@@ -824,6 +824,12 @@ const (
 // run, downloads the artifact (neodesk-companion-<generation>, or
 // neodesk-support-<generation> from an older client) and unpacks it into
 // the output folder.
+//
+// Its run is the one whose name carries the request ID the dispatch
+// passed (input request_id). A workflow from before that input refuses
+// it (422) and gets the dispatch without it; its run is then the first
+// one at the client commit, started since the dispatch, that no other
+// build of this console took (neodeskapp/neodesk#847).
 func (s *Service) runGithubActionsBuild(ctx context.Context, request *goapi.Object, requestPath, outputDir string) (BuildResult, error) {
 	state, err := s.BuilderState()
 	if err != nil {
@@ -847,7 +853,12 @@ func (s *Service) runGithubActionsBuild(ctx context.Context, request *goapi.Obje
 	if !truthy(targets) {
 		targets = []any{}
 	}
-	inputs := func(withKey bool) *goapi.Object {
+	key := jsString(or(request.Get("signing_public_key"), ""))
+	requestID, err := s.newBuildRequestID(jsString(or(request.Get("generationId"), "")))
+	if err != nil {
+		return BuildResult{}, err
+	}
+	inputs := func(withKey, withRequestID bool) *goapi.Object {
 		in := goapi.NewObject(
 			"generation_id", request.Get("generationId"),
 			"config_b64", request.Get("signed_config_b64"),
@@ -855,25 +866,40 @@ func (s *Service) runGithubActionsBuild(ctx context.Context, request *goapi.Obje
 			"targets_json", stringify(targets),
 		)
 		// The console's public key, which the build checks the signed
-		// config with and compiles in. A workflow from before the input
-		// refuses it (422), and gets the dispatch without it.
-		if key := jsString(or(request.Get("signing_public_key"), "")); withKey && key != "" {
+		// config with and compiles in
+		if withKey && key != "" {
 			in.Set("signing_public_key", key)
+		}
+		// The run's name carries it, so the build finds its own run
+		if withRequestID {
+			in.Set("request_id", requestID)
 		}
 		return in
 	}
-	dispatch := func(withKey bool) *goapi.Object {
-		return goapi.NewObject("ref", or(prop(state, "ref"), defaultBuilderRef), "inputs", inputs(withKey))
+	dispatch := func(withKey, withRequestID bool) *goapi.Object {
+		return goapi.NewObject("ref", or(prop(state, "ref"), defaultBuilderRef), "inputs", inputs(withKey, withRequestID))
+	}
+	// A workflow refuses inputs it doesn't have (422): one from before
+	// request_id gets the dispatch without it, one from before
+	// signing_public_key without either
+	attempts := [][2]bool{{true, true}, {true, false}}
+	if key != "" {
+		attempts = append(attempts, [2]bool{false, false})
 	}
 	base := "https://api.github.com/repos/" + repo + "/actions/workflows/" + workflow
-	_, err = s.githubRequest(ctx, "POST", base+"/dispatches", dispatch(true))
+	withRequestID := false
 	var coded *CodedError
-	if err != nil && errors.As(err, &coded) && coded.StatusCode == http.StatusUnprocessableEntity {
-		_, err = s.githubRequest(ctx, "POST", base+"/dispatches", dispatch(false))
+	for _, attempt := range attempts {
+		_, err = s.githubRequest(ctx, "POST", base+"/dispatches", dispatch(attempt[0], attempt[1]))
+		withRequestID = attempt[1]
+		if err == nil || !errors.As(err, &coded) || coded.StatusCode != http.StatusUnprocessableEntity {
+			break
+		}
 	}
 	if err != nil && fallback != "" && errors.As(err, &coded) && coded.StatusCode == http.StatusNotFound {
 		base = "https://api.github.com/repos/" + repo + "/actions/workflows/" + fallback
-		_, err = s.githubRequest(ctx, "POST", base+"/dispatches", dispatch(false))
+		_, err = s.githubRequest(ctx, "POST", base+"/dispatches", dispatch(false, false))
+		withRequestID = false
 	}
 	if err != nil {
 		return BuildResult{}, err
@@ -898,11 +924,19 @@ func (s *Service) runGithubActionsBuild(ctx context.Context, request *goapi.Obje
 		runs, _ := prop(data, "workflow_runs").([]any)
 		want := strings.ToLower(jsString(clientCommit))
 		for _, candidate := range runs {
-			created := jsDateMillis(prop(candidate, "created_at"))
-			if strings.ToLower(jsString(or(prop(candidate, "head_sha"), ""))) == want && created >= float64(startedAt.UnixMilli()-90000) {
-				run = candidate
-				break
+			if withRequestID {
+				if !runNamesRequest(candidate, requestID) || !s.claimRun(jsString(prop(candidate, "id"))) {
+					continue
+				}
+			} else {
+				created := jsDateMillis(prop(candidate, "created_at"))
+				if strings.ToLower(jsString(or(prop(candidate, "head_sha"), ""))) != want || created < float64(startedAt.UnixMilli()-90000) ||
+					!s.claimRun(jsString(prop(candidate, "id"))) {
+					continue
+				}
 			}
+			run = candidate
+			break
 		}
 		if run != nil {
 			break
@@ -967,6 +1001,51 @@ func (s *Service) runGithubActionsBuild(ctx context.Context, request *goapi.Obje
 	}
 	_ = os.Remove(archivePath)
 	return BuildResult{OutputDir: outputDir, Stdout: "GitHub Actions run " + runID}, nil
+}
+
+// newBuildRequestID is the ID a GitHub Actions build passes as the input
+// request_id: the generation and a random part, so a second build of one
+// generation (a retry) has an ID of its own too.
+func (s *Service) newBuildRequestID(generation string) (string, error) {
+	random := make([]byte, 8)
+	if _, err := io.ReadFull(s.opts.Rand, random); err != nil {
+		return "", err
+	}
+	id := hex.EncodeToString(random)
+	if generation != "" {
+		id = strings.ToLower(generation) + "-" + id
+	}
+	return id, nil
+}
+
+// runNamesRequest reports whether a workflow run's name (display_title,
+// "NeoDesk Companion embedded build <request_id>") carries the request ID
+// as a word of its own.
+func runNamesRequest(run any, requestID string) bool {
+	for _, word := range strings.Fields(jsString(or(prop(run, "display_title"), ""))) {
+		if word == requestID {
+			return true
+		}
+	}
+	return false
+}
+
+// claimRun takes a workflow run for one build of this console: false when
+// another build took it before.
+func (s *Service) claimRun(id string) bool {
+	if id == "" {
+		return false
+	}
+	s.runsMu.Lock()
+	defer s.runsMu.Unlock()
+	if s.claimedRuns == nil {
+		s.claimedRuns = map[string]bool{}
+	}
+	if s.claimedRuns[id] {
+		return false
+	}
+	s.claimedRuns[id] = true
+	return true
 }
 
 // jsDateMillis is new Date(value || 0).getTime() for the ISO times GitHub

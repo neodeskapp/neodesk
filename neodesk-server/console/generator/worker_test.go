@@ -9,6 +9,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -258,6 +259,20 @@ func (f *fakeGitHub) RoundTrip(r *http.Request) (*http.Response, error) {
 	return resp, nil
 }
 
+// dispatchedRequestID is the request_id input of a workflow dispatch, ""
+// without one.
+func dispatchedRequestID(r *http.Request) string {
+	raw, _ := io.ReadAll(r.Body)
+	body, _ := parseJSON(string(raw))
+	return jsString(or(prop(prop(body, "inputs"), "request_id"), ""))
+}
+
+// runListWith is a run list with run 7 at commit abc, named after the
+// request ID the build dispatched, as companion-build.yml names its run.
+func runListWith(requestID string) []byte {
+	return []byte(`{"workflow_runs":[{"id":7,"head_sha":"abc","created_at":"2999-01-01T00:00:00Z","display_title":"NeoDesk Companion embedded build ` + requestID + `"}]}`)
+}
+
 func reply(status int, body []byte, headers ...string) *http.Response {
 	h := http.Header{}
 	for i := 0; i+1 < len(headers); i += 2 {
@@ -369,6 +384,7 @@ func TestGithubActionsBuildOfAnOlderClient(t *testing.T) {
 	} {
 		var mu sync.Mutex
 		var dispatched []string
+		requestID := ""
 		gh := &fakeGitHub{answer: func(r *http.Request) *http.Response {
 			u := r.URL.String()
 			mu.Lock()
@@ -377,6 +393,7 @@ func TestGithubActionsBuildOfAnOlderClient(t *testing.T) {
 				if r.Method == http.MethodPost && strings.HasSuffix(u, "/actions/workflows/"+wf+"/dispatches") {
 					dispatched = append(dispatched, wf)
 					if strings.Contains(c.workflows, wf) {
+						requestID = dispatchedRequestID(r)
 						return reply(204, nil)
 					}
 					return reply(404, []byte(`{"message":"Not Found"}`))
@@ -384,7 +401,7 @@ func TestGithubActionsBuildOfAnOlderClient(t *testing.T) {
 			}
 			switch {
 			case strings.Contains(u, "/runs?event=workflow_dispatch"):
-				return reply(200, []byte(`{"workflow_runs":[{"id":7,"head_sha":"abc","created_at":"2999-01-01T00:00:00Z"}]}`))
+				return reply(200, runListWith(requestID))
 			case strings.HasSuffix(u, "/actions/runs/7"):
 				return reply(200, []byte(`{"id":7,"status":"completed","conclusion":"success"}`))
 			case strings.Contains(u, "/actions/runs/7/artifacts"):
@@ -406,6 +423,79 @@ func TestGithubActionsBuildOfAnOlderClient(t *testing.T) {
 		if err == nil || ErrorCode(err) == "neodesk_client_workflow_artifact_missing" || strings.Contains(err.Error(), "artifact_missing") ||
 			strings.Contains(err.Error(), "run_not_found") || strings.Contains(err.Error(), "workflow_failed") {
 			t.Errorf("%s: %v, want the artifact %s found", c.workflows, err, c.artifact)
+		}
+	}
+}
+
+// TestGithubActionsBuildTakesItsOwnRun has each build wait for the run of
+// its own dispatch: two builds at one client commit took each other's run
+// and one failed without its artifact (neodeskapp/neodesk#847). A
+// workflow with the request_id input names its run after it; with one
+// from before, a build passes over a run another build of this console
+// took.
+func TestGithubActionsBuildTakesItsOwnRun(t *testing.T) {
+	for _, current := range []bool{true, false} {
+		var mu sync.Mutex
+		var requestIDs []string // per dispatch, "" without the input
+		var polled []string
+		gh := &fakeGitHub{answer: func(r *http.Request) *http.Response {
+			u := r.URL.String()
+			mu.Lock()
+			defer mu.Unlock()
+			switch {
+			case r.Method == http.MethodPost && strings.HasSuffix(u, "/dispatches"):
+				raw, _ := io.ReadAll(r.Body)
+				body, _ := parseJSON(string(raw))
+				id := jsString(or(prop(prop(body, "inputs"), "request_id"), ""))
+				if !current && id != "" {
+					return reply(422, []byte(`{"message":"Unexpected inputs provided: [\"request_id\"]"}`))
+				}
+				requestIDs = append(requestIDs, id)
+				return reply(204, nil)
+			case strings.Contains(u, "/runs?event=workflow_dispatch"):
+				// Newest first, as GitHub lists them: each dispatch's run,
+				// and before them a run another console started at the
+				// same commit
+				runs := []string{}
+				for i := len(requestIDs) - 1; i >= 0; i-- {
+					title := "NeoDesk Companion embedded build"
+					if requestIDs[i] != "" {
+						title += " " + requestIDs[i]
+					}
+					runs = append(runs, fmt.Sprintf(`{"id":%d,"head_sha":"abc","created_at":"2999-01-01T00:00:00Z","display_title":%q}`, 10+i, title))
+				}
+				if current {
+					runs = append([]string{`{"id":99,"head_sha":"abc","created_at":"2999-01-01T00:00:00Z","display_title":"NeoDesk Companion embedded build gen9-0011223344556677"}`}, runs...)
+				} else {
+					runs = append(runs[1:], runs[0])
+				}
+				return reply(200, []byte(`{"workflow_runs":[`+strings.Join(runs, ",")+`]}`))
+			case strings.Contains(u, "/artifacts"):
+				return reply(200, []byte(`{"artifacts":[]}`))
+			case strings.Contains(u, "/actions/runs/"):
+				id := u[strings.LastIndex(u, "/")+1:]
+				polled = append(polled, id)
+				return reply(200, []byte(`{"id":`+id+`,"status":"completed","conclusion":"success"}`))
+			}
+			return reply(500, nil)
+		}}
+		s := New(Options{DataDir: t.TempDir(), HTTP: gh, Env: func() []string { return nil },
+			Sleep: func(context.Context, time.Duration) error { return nil }})
+		for _, generation := range []string{"gen1", "gen2"} {
+			_, err := s.runGithubActionsBuild(context.Background(), goapi.NewObject("generationId", generation, "clientCommit", "abc"), "", t.TempDir())
+			if ErrorCode(err) != "neodesk_client_workflow_artifact_missing" && !strings.Contains(fmt.Sprint(err), "artifact_missing") {
+				t.Fatalf("current %v, %s: %v", current, generation, err)
+			}
+		}
+		if strings.Join(polled, " ") != "10 11" {
+			t.Errorf("current %v: the builds waited for runs %v, want 10 then 11", current, polled)
+		}
+		if current {
+			if len(requestIDs) != 2 || !strings.HasPrefix(requestIDs[0], "gen1-") || !strings.HasPrefix(requestIDs[1], "gen2-") {
+				t.Errorf("request IDs %v", requestIDs)
+			}
+		} else if len(requestIDs) != 2 || requestIDs[0] != "" || requestIDs[1] != "" {
+			t.Errorf("an older workflow got the dispatches %v", requestIDs)
 		}
 	}
 }
@@ -702,6 +792,7 @@ func TestGithubActionsBuildOutlastsAMomentWithoutGitHub(t *testing.T) {
 		{"a refusal", []int{404}, "fail"},
 	} {
 		polls, listed := 0, false
+		requestID := ""
 		var mu sync.Mutex
 		gh := &fakeGitHub{answer: func(r *http.Request) *http.Response {
 			u := r.URL.String()
@@ -709,9 +800,10 @@ func TestGithubActionsBuildOutlastsAMomentWithoutGitHub(t *testing.T) {
 			defer mu.Unlock()
 			switch {
 			case r.Method == http.MethodPost && strings.HasSuffix(u, "/dispatches"):
+				requestID = dispatchedRequestID(r)
 				return reply(204, nil)
 			case strings.Contains(u, "/runs?event=workflow_dispatch"):
-				return reply(200, []byte(`{"workflow_runs":[{"id":7,"head_sha":"abc","created_at":"2999-01-01T00:00:00Z"}]}`))
+				return reply(200, runListWith(requestID))
 			case strings.HasSuffix(u, "/actions/runs/7"):
 				polls++
 				if polls <= len(c.failures) {

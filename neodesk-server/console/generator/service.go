@@ -108,6 +108,10 @@ type Service struct {
 	// releaseTag is the newest imported Companion release (SetReleaseTag)
 	releaseTagMu sync.Mutex
 	releaseTag   func() string
+
+	// claimedRuns are the GitHub Actions runs builds took (claimRun)
+	runsMu      sync.Mutex
+	claimedRuns map[string]bool
 }
 
 // New returns a Service. It reads the build environment file once, as
