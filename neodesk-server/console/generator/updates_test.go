@@ -306,7 +306,7 @@ func TestGithubActionsBuildSendsTheSigningKey(t *testing.T) {
 			if r.Method == http.MethodPost && strings.HasSuffix(r.URL.String(), "/actions/workflows/companion-build.yml/dispatches") {
 				raw, _ := io.ReadAll(r.Body)
 				bodies = append(bodies, string(raw))
-				if old && strings.Contains(string(raw), "signing_public_key") {
+				if old && (strings.Contains(string(raw), "signing_public_key") || strings.Contains(string(raw), "request_id")) {
 					return reply(422, []byte(`{"message":"Unexpected inputs provided: [\"signing_public_key\"]"}`))
 				}
 				return reply(204, nil)
@@ -319,7 +319,8 @@ func TestGithubActionsBuildSendsTheSigningKey(t *testing.T) {
 		if len(bodies) == 0 || !strings.Contains(bodies[0], `"signing_public_key":"KEY="`) {
 			t.Fatalf("old %v: first dispatch %v", old, bodies)
 		}
-		if old && (len(bodies) != 2 || strings.Contains(bodies[1], "signing_public_key") || !strings.Contains(bodies[1], `"config_b64":"cfg"`)) {
+		last := bodies[len(bodies)-1]
+		if old && (len(bodies) != 3 || strings.Contains(last, "signing_public_key") || strings.Contains(last, "request_id") || !strings.Contains(last, `"config_b64":"cfg"`)) {
 			t.Errorf("an older workflow: dispatches %v", bodies)
 		}
 		if !old && len(bodies) != 1 {
