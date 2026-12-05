@@ -300,7 +300,7 @@ func TestSyslogNewlineOversize(t *testing.T) {
 		}
 		sink.drop(target.ID)
 		next, oversized := deliveries[0], deliveries[1]
-		if oversized.Status != StatusFailed || oversized.Attempts != 1 || !strings.Contains(oversized.LastError, "65535") {
+		if oversized.Status != StatusFailed || oversized.Attempts != 1 || !strings.Contains(oversized.LastError, "65000") {
 			t.Errorf("oversized event should fail once with a size error: %+v", oversized)
 		}
 		if next.Status != StatusSucceeded {
@@ -333,6 +333,15 @@ func TestSyslogCEFValueLimits(t *testing.T) {
 		t.Errorf("invalid CEF custom field cut at %d bytes", len(rest))
 	}
 
+	// A cut that would land between a backslash and the character it
+	// escapes takes the whole escape away, so no value ends on a lone one.
+	ev.Data = map[string]any{"id": "7", "description": strings.Repeat("a", 1019) + "=bbbb"}
+	_, extension, _ = strings.Cut(cefLine(ev, "", 6), "msg=")
+	message, _, _ = strings.Cut(extension, " cs1Label=ticketId cs1=")
+	if message != strings.Repeat("a", 1019)+"…" {
+		t.Errorf("a cut inside an escape should drop the escape, got the end %q", message[len(message)-8:])
+	}
+
 	ev.Type = AlertSummary
 	ev.Data = map[string]any{"alerts": []map[string]string{{"message": strings.Repeat("界", 3000)}}}
 	line = cefLine(ev, "", 6)
@@ -349,6 +358,10 @@ func TestSyslogCEFCommentBodyOnce(t *testing.T) {
 	if strings.Count(line, "The original comment") != 1 || !strings.Contains(line, "msg=The original comment") ||
 		!strings.Contains(line, `"internal":true`) {
 		t.Errorf("CEF should send the body once and keep the comment metadata: %q", line)
+	}
+	// The same event goes to JSON targets afterwards and must be whole.
+	if body := ev.Data["comment"].(map[string]any)["body"]; body != "The original comment" {
+		t.Errorf("building the CEF line changed the event's comment body to %v", body)
 	}
 }
 
@@ -408,7 +421,7 @@ func TestSyslogNewlineControls(t *testing.T) {
 
 func TestSyslogNewlineByteLimit(t *testing.T) {
 	const header = "<110>Dec  5 22:12:13 loghost neodesk: "
-	const max = 65535
+	const max = 65000
 	cases := []struct {
 		name, body string
 		oversized  bool

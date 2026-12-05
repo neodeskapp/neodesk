@@ -61,7 +61,7 @@
 // and a timestamp in UTC. RFC 3164 carries no time zone. Configure the
 // receiver to read it as UTC if it normally assumes local time.
 // UDP sends one message per datagram and stores no framing setting.
-// A newline-framed message may carry at most 65535 bytes including its
+// A newline-framed message may carry at most 65000 bytes including its
 // header and excluding the final LF. A bigger message fails permanently
 // in the delivery log and the target can continue with the next message.
 //

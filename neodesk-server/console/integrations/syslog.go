@@ -66,7 +66,9 @@ const (
 	// can't go that way and is given up.
 	syslogUDPMax = 65000
 	// syslogNewlineMax counts the message in bytes, including its header.
-	syslogNewlineMax = 65535
+	// A Wazuh 4.x manager reads lines of up to 65535 bytes and then puts
+	// the sender's address in front, so a line close to that arrives cut.
+	syslogNewlineMax = 65000
 	// syslogIdle closes a connection nothing was sent on for this long.
 	syslogIdle = 5 * time.Minute
 )
@@ -368,7 +370,7 @@ type syslogConn struct {
 
 var (
 	errTooLarge        = errors.New("the message is too large for UDP")
-	errNewlineTooLarge = errors.New("the message exceeds the newline framing limit of 65535 bytes")
+	errNewlineTooLarge = errors.New("the message exceeds the newline framing limit of 65000 bytes")
 )
 
 func syslogSizeError(err error) bool {
