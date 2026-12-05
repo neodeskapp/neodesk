@@ -411,6 +411,7 @@ func (h *handlers) revoke(w http.ResponseWriter, r *http.Request) {
 		kit.OK(w, r, revoked{tokenJSON: h.toJSON(tok)})
 		return
 	}
+	// audit actions: api_token_revoked
 	_ = h.d.LogAction(r, ending.AuditAction(), ending.AuditText())
 	answer := revoked{tokenJSON: h.toJSON(ending.Token), Ended: ending.Ended}
 	answer.Accounts = ending.Accounts

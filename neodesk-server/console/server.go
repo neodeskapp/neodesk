@@ -753,6 +753,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 			if e.Token != nil {
 				user = e.Token.UserID
 			}
+			// audit actions: api_token_expired api_token_revoked api_token_deleted
 			if err := s.deps.Audit.Write(context.WithoutCancel(ctx), user, e.AuditAction(), e.AuditText(), ""); err != nil {
 				logging.Logf("console", "WARN: audit of an API token's end: %v", err)
 			}
