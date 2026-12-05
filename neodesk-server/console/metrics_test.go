@@ -1,12 +1,15 @@
 package console
 
 import (
+	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/maintenance"
 	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 )
 
@@ -105,3 +108,50 @@ func TestConsoleHTTPMetricsUseTheRoutePattern(t *testing.T) {
 		}
 	}
 }
+
+// TestWriteMonitoringMetricSamples gives the contrib checks the series from the
+// API, console and relay collectors in the same format as a Prometheus scrape.
+func TestWriteMonitoringMetricSamples(t *testing.T) {
+	path := os.Getenv("NEODESK_MONITORING_METRICS_FILE")
+	if path == "" {
+		t.Skip("run by contrib/monitoring/check.sh")
+	}
+
+	w, consoleMetrics := metricsWorld(t, metrics.Access{Public: true})
+	if err := maintenance.InsertWindow(context.Background(), w.db, &maintenance.Window{
+		ID: "monitoring", Name: "Monitoring", Scope: maintenance.ScopeAll, Schedule: maintenance.Once,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	consoleMetrics.Jobs().Ran("monitoring", nil)
+
+	serverMetrics := metrics.NewCollector()
+	serverMetrics.SetServerState(func() metrics.ServerState { return metrics.ServerState{} })
+	serverMetrics.SetEventSource(monitoringEventSource{})
+	// Labelled collectors emit samples once they have recorded an event.
+	serverMetrics.HTTP().Middleware(http.NotFoundHandler()).ServeHTTP(
+		httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/", nil))
+	serverMetrics.Rendezvous().Request("relay", "tcp")()
+	serverMetrics.Rendezvous().Failure("relay", "timeout")
+	serverMetrics.DB().Query("sqlite", "query", 0, true)
+	serverMetrics.DB().AddPool(func() metrics.PoolStats { return metrics.PoolStats{Driver: "sqlite"} })
+
+	relayMetrics := metrics.New(metrics.Settings{Runtime: true, Relay: true})
+	relayMetrics.SetNodeState(func() metrics.NodeState { return metrics.NodeState{} })
+
+	var expo strings.Builder
+	for _, collector := range []*metrics.Collector{serverMetrics, consoleMetrics, relayMetrics} {
+		if err := collector.WritePrometheus(&expo); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(path, []byte(expo.String()), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+type monitoringEventSource struct{}
+
+func (monitoringEventSource) Published() int64      { return 0 }
+func (monitoringEventSource) DroppedSlow() int64    { return 0 }
+func (monitoringEventSource) DroppedCluster() int64 { return 0 }
