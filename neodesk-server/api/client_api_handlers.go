@@ -69,6 +69,10 @@ type clientHeartbeatRequest struct {
 	Telemetry         json.RawMessage `json:"telemetry"`
 	TelemetryEnvelope json.RawMessage `json:"telemetry_envelope"`
 	NeoDeskEnvelope   json.RawMessage `json:"neodesk_envelope"`
+	// Ver is the app's version number. Every stock RustDesk heartbeat
+	// carries it; a NeoDesk app on a plain-http API address leaves it out
+	// of the heartbeats it sends without an envelope (noteStockClient).
+	Ver json.RawMessage `json:"ver"`
 	// UptimeSeconds is how long the computer has been running; it counts
 	// only inside the signed envelope (device_started.go). Nil when the
 	// app doesn't say.

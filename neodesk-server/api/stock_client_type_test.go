@@ -59,6 +59,13 @@ func TestStockHeartbeatTypesTheDeviceAsRustDesk(t *testing.T) {
 	if got := typeOf(); got != "neodesk" {
 		t.Fatalf("after a heartbeat with another uuid: %q", got)
 	}
+	// A NeoDesk app on a plain-http API address between two telemetry
+	// rounds: only id and uuid, without the envelope it can't send there
+	// (#842)
+	sendStockShapedHeartbeat(t, srv, map[string]any{"id": deviceID, "uuid": deviceUUID})
+	if got := typeOf(); got != "neodesk" {
+		t.Fatalf("after a NeoDesk heartbeat over http: %q", got)
+	}
 	// Stock RustDesk 1.5.3
 	sendStockShapedHeartbeat(t, srv, map[string]any{"id": deviceID, "uuid": deviceUUID, "ver": 1005003, "modified_at": 0})
 	if got := typeOf(); got != "rustdesk" {
