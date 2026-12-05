@@ -1,11 +1,13 @@
 package wazuh
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 )
 
 // The client reads what a real Wazuh 4.14 answered: version, cluster,
@@ -270,6 +272,22 @@ func TestGrantsAllows(t *testing.T) {
 	} {
 		if got := tc.g.Allows(p); got != tc.allow {
 			t.Errorf("%s: %v", tc.name, got)
+		}
+	}
+}
+
+// The token is kept until the exp of Wazuh's JWT, 15 minutes when the
+// token says nothing.
+func TestTokenExpiry(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	part := func(v string) string { return base64.RawURLEncoding.EncodeToString([]byte(v)) }
+	jwt := part(`{"alg":"HS256"}`) + "." + part(`{"exp":1800000900,"sub":"neodesk"}`) + "." + part("sig")
+	if got := tokenExpiry(jwt, now); !got.Equal(time.Unix(1_800_000_900, 0)) {
+		t.Errorf("exp: %v", got)
+	}
+	for _, other := range []string{"recorded-wazuh-token", part("{}") + "." + part(`{"sub":"x"}`) + "." + part("s"), "a.b.c"} {
+		if got := tokenExpiry(other, now); !got.Equal(now.Add(15 * time.Minute)) {
+			t.Errorf("%q: %v", other, got)
 		}
 	}
 }

@@ -63,9 +63,10 @@ type recorder struct {
 
 var jwt = regexp.MustCompile(`eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+`)
 
-// fakeToken is the token the recorded sign-in holds: a JWT whose payload
-// has only an exp far ahead, unsigned.
-const fakeToken = "eyJhbGciOiJub25lIn0.eyJleHAiOjQxMDI0NDQ4MDB9.c2lnbmF0dXJl"
+// fakeToken is the token the recorded sign-in holds in place of Wazuh's
+// JWT. It is no JWT, so the client keeps it for the 15 minutes it assumes
+// then.
+const fakeToken = "recorded-wazuh-token"
 
 func (r *recorder) RoundTrip(req *http.Request) (*http.Response, error) {
 	res, err := r.next.RoundTrip(req)

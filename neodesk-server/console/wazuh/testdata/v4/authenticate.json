@@ -2,7 +2,7 @@
  "status": 200,
  "body": {
   "data": {
-   "token": "eyJhbGciOiJub25lIn0.eyJleHAiOjQxMDI0NDQ4MDB9.c2lnbmF0dXJl"
+   "token": "recorded-wazuh-token"
   },
   "error": 0
  }
