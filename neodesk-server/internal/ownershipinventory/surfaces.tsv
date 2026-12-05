@@ -1693,6 +1693,9 @@ event	connection_started	events/bus	history
 event	device_approved	events/bus	tenant-resource
 event	device_credentials_ended	events/bus	tenant-resource
 event	enrollment_pending	events/bus	tenant-resource
+event	file_transfer	events/bus	history
+event	fleet_run_finished	events/bus	tenant-resource
+event	fleet_task_started	events/bus	tenant-resource
 event	help_request	events/bus	tenant-resource
 event	peer_banned	events/bus	device
 event	peer_critical	events/bus	device
@@ -1706,6 +1709,8 @@ event	peer_revoked	events/bus	device
 event	peer_started	events/bus	device
 event	peer_unbanned	events/bus	device
 event	server_stats	events/bus	platform
+event	session_alarm	events/bus	history
+event	session_refused	events/bus	history
 event	settings_changed	events/bus	platform
 event	workflow_alert	events/bus	tenant-resource
 event	workflow_message	events/bus	tenant-resource

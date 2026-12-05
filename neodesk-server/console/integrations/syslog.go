@@ -495,9 +495,9 @@ func severityOf(ev Event) int {
 		return sev
 	}
 	switch ev.Type {
-	case SignInLockedOut, SignInBlocked, AlertRaised:
+	case SignInLockedOut, SignInBlocked, AlertRaised, SessionAlarm:
 		return sevWarning
-	case SignInFailed, SignInSecondFactorFailed:
+	case SignInFailed, SignInSecondFactorFailed, SessionRefused:
 		return sevNotice
 	}
 	return sevInfo
@@ -733,6 +733,47 @@ func cefEventDetails(ev Event, add func(string, string), custom func(string, str
 		if ev.Type == SessionEnded {
 			custom("cn1", "durationSeconds", cefDataValue(d["duration_seconds"]))
 			add("reason", cefDataValue(d["reason"]))
+		}
+	case SessionFileTransfer, SessionAlarm, SessionRefused:
+		if ip := net.ParseIP(cefDataValue(d["from_ip"])); ip != nil {
+			add("src", ip.String())
+		}
+		custom("cs2", "sourceDeviceId", cefDataValue(d["from_id"]))
+		switch ev.Type {
+		case SessionFileTransfer:
+			add("shost", cefDataValue(d["from_name"]))
+			custom("cs3", "direction", cefDataValue(d["direction"]))
+			add("filePath", cefDataValue(d["path"]))
+			add("fname", cefDataValue(d["file_name"]))
+			add("fsize", cefDataValue(d["size"]))
+			custom("cn2", "fileCount", cefDataValue(d["file_count"]))
+			custom("cs5", "reportedBy", cefDataValue(d["reported_by"]))
+		case SessionAlarm:
+			add("act", cefDataValue(d["alarm"]))
+			add("msg", cefDataValue(d["details"]))
+			custom("cs5", "reportedBy", cefDataValue(d["reported_by"]))
+		case SessionRefused:
+			add("reason", cefDataValue(d["reason"]))
+			custom("cs3", "feature", cefDataValue(d["feature"]))
+			custom("cn2", "suppressed", cefDataValue(d["suppressed"]))
+			add("outcome", "failure")
+		}
+	case FleetTaskStarted, FleetRunFinished:
+		custom("cs1", "taskId", cefDataValue(d["task_id"]))
+		custom("cs2", "taskType", cefDataValue(d["type"]))
+		custom("cs3", "runId", cefDataValue(d["run_id"]))
+		custom("cs5", "task", cefDataValue(d["task"]))
+		add("fileHash", cefDataValue(d["script_sha256"]))
+		add("suser", cefDataValue(d["started_by"]))
+		custom("cn2", "deviceCount", cefDataValue(d["device_count"]))
+		custom("cn3", "exitCode", cefDataValue(d["exit_code"]))
+		if status := cefDataValue(d["status"]); status != "" {
+			custom("cs6", "status", status)
+			if status == "success" {
+				add("outcome", "success")
+			} else {
+				add("outcome", "failure")
+			}
 		}
 	}
 }

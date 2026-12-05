@@ -3,11 +3,13 @@ package signal
 import (
 	"fmt"
 	"log"
+	"net"
 	"strconv"
 	"sync"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
+	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
 
 // Refusals of unauthenticated requests are audited once per address, action
@@ -99,6 +101,47 @@ func (s *Server) auditRefusal(action audit.Action, host, target string, details 
 		return
 	}
 	s.auditLog.Log(action, host, target, withSuppressed(details, suppressed))
+}
+
+// publishRefusal tells the bus the signal server refused a controller's
+// session request to targetID; the caller counted it (noteRefusal), so it
+// comes once per address and reason in a window.
+func (s *Server) publishRefusal(host, initiatorID, targetID, reason, feature string, suppressed int) {
+	if s.eventBus == nil {
+		return
+	}
+	s.eventBus.Publish(events.Event{Type: events.EventSessionRefused, Data: map[string]string{
+		"target_id": targetID, "initiator_id": initiatorID, "ip": host, "reason": reason, "feature": feature,
+		"suppressed": strconv.Itoa(suppressed),
+	}})
+}
+
+// routeRefusalReasons name the refusals of admitRoute in session.refused.
+var routeRefusalReasons = map[string]string{
+	refuseBillingSuspended:    "billing_suspended",
+	refuseBillingBlocked:      "billing_blocked",
+	refuseRelayTicketRejected: "relay_ticket_rejected",
+	refuseRelayUnavailable:    "relay_unavailable",
+}
+
+// noteRouteRefusal counts a relay the server didn't grant a controller
+// and tells the bus, once per address and reason in a window.
+func (s *Server) noteRouteRefusal(addr *net.UDPAddr, initiatorID, targetID, refusal string) {
+	if s.eventBus == nil || s.refusals == nil {
+		return
+	}
+	reason := routeRefusalReasons[refusal]
+	if reason == "" {
+		reason = "relay_refused"
+	}
+	host := ""
+	if addr != nil {
+		host = addr.IP.String()
+	}
+	record, suppressed := s.refusals.note("session_refused|"+host+"|"+reason, time.Now())
+	if record {
+		s.publishRefusal(host, initiatorID, targetID, reason, "", suppressed)
+	}
 }
 
 func withSuppressed(details map[string]string, suppressed int) map[string]string {

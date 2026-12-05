@@ -3379,6 +3379,7 @@ func (s *Server) logUnauthorizedInitiatorDetails(raddr *net.UDPAddr, initiatorID
 	}
 	log.Printf("[signal] Rejected outbound from %s (initiator=%q target=%q reason=%s, %d more since the last)",
 		clientHost, initiatorID, targetID, reason, suppressed)
+	s.publishRefusal(clientHost, initiatorID, targetID, reason, extra["feature"], suppressed)
 	if s.auditLog == nil {
 		return
 	}

@@ -58,6 +58,32 @@ const (
 	// relay_uuid).
 	EventConnectionEnded EventType = "connection_ended"
 
+	// EventFileTransfer: a device reported a file transfer of a remote
+	// session (POST /api/audit/file). Data: host_id, peer_id, peer_name,
+	// ip, direction ("from_device" or "to_device"), path, file_name (the
+	// largest file the report names), file_count, size (bytes, the sum of
+	// the files the report names).
+	EventFileTransfer EventType = "file_transfer"
+	// EventSessionAlarm: a device reported an alarm of a remote session
+	// (POST /api/audit/alarm). Data: host_id, peer_id, ip, alarm (its
+	// name), alarm_type (its number), details.
+	EventSessionAlarm EventType = "session_alarm"
+	// EventSessionRefused: the signal server refused a controller's
+	// session request (the initiator isn't allowed, a policy switched the
+	// feature off, the relay wasn't granted). Once per address, reason
+	// and window. Data: target_id, initiator_id, ip, reason, feature,
+	// suppressed (refusals left out since the last one).
+	EventSessionRefused EventType = "session_refused"
+	// EventFleetTaskStarted: a run of a fleet task started. Data: task_id,
+	// task, type, org_id, batch, started_by, script_sha256, device_count
+	// (devices it was queued for), skipped_count.
+	EventFleetTaskStarted EventType = "fleet_task_started"
+	// EventFleetRunFinished: a fleet task's run on one device ended.
+	// Data: task_id, task, type, org_id, batch, run_id, device_id,
+	// attempt, status, exit_code ("" when the device gave none),
+	// script_sha256.
+	EventFleetRunFinished EventType = "fleet_run_finished"
+
 	// EventWorkflowAlert and EventWorkflowMessage are the "Send alert"
 	// and "Send message" steps of a fleet workflow that ran. Data:
 	// workflow_id, workflow (its name), step, message, severity (alerts),

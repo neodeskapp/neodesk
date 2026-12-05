@@ -12,6 +12,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	eventsModule "github.com/neodeskapp/neodesk/neodesk-server/events"
 )
 
 // Validation limits and value sets mirror the Node.js RustDesk client API
@@ -26,8 +27,16 @@ const (
 )
 
 var (
-	connTypes  = map[int]bool{0: true, 1: true, 2: true, 3: true, 4: true}
-	alarmTypes = map[int]bool{0: true, 1: true, 2: true, 3: true, 4: true, 5: true, 6: true}
+	connTypes = map[int]bool{0: true, 1: true, 2: true, 3: true, 4: true}
+	// alarmNames are the alarm types a device may report, by the names the
+	// session.alarm event gives them (the client's AlarmAuditType); 3 to 5
+	// are from older clients
+	alarmNames = map[int]string{
+		0: "ip_not_allowed", 1: "too_many_attempts", 2: "attempts_in_a_minute",
+		3: "too_many_login_attempts", 4: "login_attempts_in_a_minute", 5: "login_attempts_in_an_hour",
+		6: "ipv6_prefix_attempts", 7: "terminal_login_backoff", 8: "terminal_login_concurrency",
+		9: "session_scope_violation",
+	}
 )
 
 // truncStr cuts s to at most max characters, never inside a letter.
@@ -224,6 +233,7 @@ func (s *Server) handleAuditFilePost(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
 		return
 	}
+	body = clientFileFields(body)
 	hostID := truncStr(coerceStr(body["host_id"]), maxIDLen)
 	if hostID == "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "host_id is required"})
@@ -241,8 +251,13 @@ func (s *Server) handleAuditFilePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	isFile := 1
-	if v, ok := body["is_file"].(float64); ok {
+	switch v := body["is_file"].(type) {
+	case float64:
 		isFile = int(v)
+	case bool:
+		if !v {
+			isFile = 0
+		}
 	}
 	numFiles := 0
 	if v, ok := body["num_files"].(float64); ok {
@@ -281,7 +296,104 @@ func (s *Server) handleAuditFilePost(w http.ResponseWriter, r *http.Request) {
 		writeInternalError(w, err, "InsertAuditFile")
 		return
 	}
+	s.publishFileTransfer(rec, body["files"])
 	writeJSON(w, http.StatusOK, map[string]any{})
+}
+
+// clientFileFields fills in the fields of a file transfer record the way
+// the NeoDesk and stock RustDesk clients post it (post_file_audit): id
+// for host_id, type for direction, and info, a JSON text with ip, name
+// (the controller's), num and files as [name, size] pairs. A field the
+// body names itself is kept.
+func clientFileFields(body map[string]any) map[string]any {
+	if body == nil {
+		body = map[string]any{}
+	}
+	if coerceStr(body["host_id"]) == "" && body["id"] != nil {
+		body["host_id"] = body["id"]
+	}
+	if _, ok := body["direction"]; !ok && body["type"] != nil {
+		body["direction"] = body["type"]
+	}
+	text, ok := body["info"].(string)
+	if !ok {
+		return body
+	}
+	var info struct {
+		IP    string  `json:"ip"`
+		Name  string  `json:"name"`
+		Num   *int    `json:"num"`
+		Files [][]any `json:"files"`
+	}
+	if json.Unmarshal([]byte(text), &info) != nil {
+		return body
+	}
+	if coerceStr(body["ip"]) == "" && info.IP != "" {
+		body["ip"] = info.IP
+	}
+	if coerceStr(body["peer_name"]) == "" && info.Name != "" {
+		body["peer_name"] = info.Name
+	}
+	if _, ok := body["num_files"]; !ok && info.Num != nil {
+		body["num_files"] = float64(*info.Num)
+	}
+	if _, ok := body["files"]; !ok && info.Files != nil {
+		files := make([]any, 0, len(info.Files))
+		for _, f := range info.Files {
+			entry := map[string]any{"name": "", "size": float64(0)}
+			if len(f) > 0 {
+				entry["name"] = coerceStr(f[0])
+			}
+			if len(f) > 1 {
+				if size, ok := f[1].(float64); ok && size > 0 {
+					entry["size"] = size
+				}
+			}
+			files = append(files, entry)
+		}
+		body["files"] = files
+	}
+	return body
+}
+
+// publishFileTransfer tells the bus about a stored file transfer: the
+// largest file the report names, how many, their size together and
+// where, no more than the record holds.
+func (s *Server) publishFileTransfer(rec *db.AuditFile, files any) {
+	if s.eventBus == nil {
+		return
+	}
+	largest, total := "", int64(0)
+	var most float64 = -1
+	list, _ := files.([]any)
+	if len(list) > maxFilesPerOp {
+		list = list[:maxFilesPerOp]
+	}
+	for _, f := range list {
+		name, size := "", 0.0
+		switch x := f.(type) {
+		case map[string]any:
+			name = coerceStr(x["name"])
+			size, _ = x["size"].(float64)
+		case string:
+			name = x
+		}
+		if size > 0 {
+			total += int64(size)
+		}
+		if size > most {
+			largest, most = name, size
+		}
+	}
+	direction := "from_device"
+	if rec.Direction == 1 {
+		direction = "to_device"
+	}
+	s.eventBus.Publish(eventsModule.Event{Type: eventsModule.EventFileTransfer, Data: map[string]string{
+		"host_id": rec.HostID, "peer_id": rec.PeerID, "peer_name": rec.PeerName, "ip": rec.IP,
+		"direction": direction, "path": rec.Path, "file_name": truncStr(largest, 1024),
+		"file_count": strconv.Itoa(rec.NumFiles), "size": strconv.FormatInt(total, 10),
+	}})
 }
 
 // handleAuditFileGet returns file-transfer audit records. Auth enforced by route wrapper.
@@ -315,11 +427,12 @@ func (s *Server) handleAuditAlarmPost(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
 		return
 	}
+	body = clientAlarmFields(body)
 	alarmType := 0
 	if v, ok := body["alarm_type"].(float64); ok {
 		alarmType = int(v)
 	}
-	if !alarmTypes[alarmType] {
+	if _, ok := alarmNames[alarmType]; !ok {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid alarm_type"})
 		return
 	}
@@ -355,7 +468,45 @@ func (s *Server) handleAuditAlarmPost(w http.ResponseWriter, r *http.Request) {
 		writeInternalError(w, err, "InsertAuditAlarm")
 		return
 	}
+	if s.eventBus != nil {
+		s.eventBus.Publish(eventsModule.Event{Type: eventsModule.EventSessionAlarm, Data: map[string]string{
+			"host_id": rec.HostID, "peer_id": rec.PeerID, "ip": alarmAddress(rec.Details),
+			"alarm": alarmNames[alarmType], "alarm_type": strconv.Itoa(alarmType), "details": truncStr(rec.Details, 1024),
+		}})
+	}
 	writeJSON(w, http.StatusOK, map[string]any{})
+}
+
+// clientAlarmFields fills in the fields of an alarm the way the NeoDesk
+// and stock RustDesk clients post it (post_alarm_audit): id for host_id,
+// typ for alarm_type and info for details. A field the body names itself
+// is kept.
+func clientAlarmFields(body map[string]any) map[string]any {
+	if body == nil {
+		body = map[string]any{}
+	}
+	if coerceStr(body["host_id"]) == "" && body["id"] != nil {
+		body["host_id"] = body["id"]
+	}
+	if _, ok := body["alarm_type"]; !ok && body["typ"] != nil {
+		body["alarm_type"] = body["typ"]
+	}
+	if _, ok := body["details"]; !ok && body["info"] != nil {
+		body["details"] = body["info"]
+	}
+	return body
+}
+
+// alarmAddress is the address an alarm's details name ("ip"), the one the
+// device refused; "" when they name none.
+func alarmAddress(details string) string {
+	var d struct {
+		IP any `json:"ip"`
+	}
+	if json.Unmarshal([]byte(details), &d) != nil {
+		return ""
+	}
+	return truncStr(coerceStr(d.IP), 64)
 }
 
 // handleAuditAlarmGet returns alarm audit records. Auth enforced by route wrapper.

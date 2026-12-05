@@ -1,10 +1,13 @@
 package api
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -13,6 +16,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	eventsModule "github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/cron"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
@@ -149,6 +153,9 @@ func (s *Server) queueFleetRun(actor string, task *db.FleetTask, run *db.FleetRu
 	if uerr := s.db.Fleet().UpdateFleetRun(run); uerr != nil && err == nil {
 		err = uerr
 	}
+	if run.Status == db.FleetRunFailed {
+		s.publishFleetFinished(task, run)
+	}
 	return err
 }
 
@@ -259,7 +266,50 @@ func (s *Server) runFleetTask(actor string, task *db.FleetTask, nextRun string, 
 		}
 	}
 	_, err = fleet.RefreshFleetTaskStatus(task.ID)
+	s.publishFleetStarted(actor, task, queued, len(skipped))
 	return queued, skipped, err
+}
+
+// scriptSHA256 is the hex SHA-256 of a task's script, "" for a task
+// without one.
+func scriptSHA256(script string) string {
+	if script == "" {
+		return ""
+	}
+	sum := sha256.Sum256([]byte(script))
+	return hex.EncodeToString(sum[:])
+}
+
+// publishFleetStarted tells the bus a run of the task started on queued
+// devices, skipped left out.
+func (s *Server) publishFleetStarted(actor string, task *db.FleetTask, queued, skipped int) {
+	if s.eventBus == nil {
+		return
+	}
+	s.eventBus.Publish(eventsModule.Event{Type: eventsModule.EventFleetTaskStarted, Data: map[string]string{
+		"task_id": strconv.FormatInt(task.ID, 10), "task": task.Name, "type": task.Type, "org_id": task.OrgID,
+		"batch": strconv.Itoa(task.Batch), "started_by": actor, "script_sha256": scriptSHA256(task.Script),
+		"device_count": strconv.Itoa(queued), "skipped_count": strconv.Itoa(skipped),
+	}})
+}
+
+// publishFleetFinished tells the bus a run ended on its device. A nil
+// task names no task.
+func (s *Server) publishFleetFinished(task *db.FleetTask, run *db.FleetRun) {
+	if s.eventBus == nil || run == nil {
+		return
+	}
+	data := map[string]string{
+		"run_id": strconv.FormatInt(run.ID, 10), "device_id": run.DeviceID, "attempt": strconv.Itoa(run.Attempt),
+		"status": run.Status, "batch": strconv.Itoa(run.Batch), "task_id": strconv.FormatInt(run.TaskID, 10), "exit_code": "",
+	}
+	if run.ExitCode != nil {
+		data["exit_code"] = strconv.FormatInt(*run.ExitCode, 10)
+	}
+	if task != nil {
+		data["task"], data["type"], data["org_id"], data["script_sha256"] = task.Name, task.Type, task.OrgID, scriptSHA256(task.Script)
+	}
+	s.eventBus.Publish(eventsModule.Event{Type: eventsModule.EventFleetRunFinished, Data: data})
 }
 
 // retryFleetRun queues a failed run again as its next attempt.
@@ -347,6 +397,7 @@ func (s *Server) fleetRunAnswer(deviceID string, commandID int64, status string,
 	if err := fleet.UpdateFleetRun(run); err != nil {
 		log.Printf("[fleet] run %d of %s: %v", run.ID, deviceID, err)
 	}
+	s.publishFleetFinished(task, run)
 	if (run.Status == db.FleetRunFailed || run.Status == db.FleetRunTimeout) && run.Attempt <= task.Retries && run.Batch == task.Batch {
 		_ = s.retryFleetRun("fleet-retry", task, run)
 	}
@@ -379,6 +430,7 @@ func (s *Server) sweepStaleFleetRuns() {
 			run.Output = "The device did not pick the task up in time."
 		}
 		_ = fleet.UpdateFleetRun(run)
+		s.publishFleetFinished(task, run)
 		if task != nil && run.Attempt <= task.Retries && run.Batch == task.Batch && !wasPending {
 			_ = s.retryFleetRun("fleet-retry", task, run)
 		}

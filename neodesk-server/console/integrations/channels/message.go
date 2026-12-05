@@ -77,6 +77,11 @@ var english = map[string]string{
 	"channels.msg.ticket_closed":          "Ticket #{id} closed: {subject}",
 	"channels.msg.session_started":        "Remote session to {device} started",
 	"channels.msg.session_ended":          "Remote session to {device} ended",
+	"channels.msg.session_file_transfer":  "File transfer with {device}",
+	"channels.msg.session_alarm":          "Security alarm on {device}: {subject}",
+	"channels.msg.session_refused":        "Remote session to {device} refused",
+	"channels.msg.fleet_task_started":     "Task started: {subject}",
+	"channels.msg.fleet_run_finished":     "Task {subject} finished on {device}",
 	"channels.msg.quick_support_feedback": "Quick support feedback for {subject}",
 	"channels.msg.chat_waiting":           "Someone is waiting in the chat",
 	"channels.msg.workflow_alert":         "Workflow alert: {subject}",
@@ -166,6 +171,11 @@ var titles = map[integrations.Type]string{
 	integrations.TicketClosed:         "ticket_closed",
 	integrations.SessionStarted:       "session_started",
 	integrations.SessionEnded:         "session_ended",
+	integrations.SessionFileTransfer:  "session_file_transfer",
+	integrations.SessionAlarm:         "session_alarm",
+	integrations.SessionRefused:       "session_refused",
+	integrations.FleetTaskStarted:     "fleet_task_started",
+	integrations.FleetRunFinished:     "fleet_run_finished",
 	integrations.QuickSupportFeedback: "quick_support_feedback",
 	integrations.ChatWaiting:          "chat_waiting",
 	integrations.WebhookTest:          "test",
@@ -348,6 +358,31 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 		fact("from", from)
 		fact("address", str(data["from_ip"]))
 		fact("by", str(data["username"]))
+	case integrations.SessionFileTransfer, integrations.SessionAlarm, integrations.SessionRefused:
+		from := str(data["from_name"])
+		if id := str(data["from_id"]); id != "" {
+			if from != "" && from != id {
+				from += " (" + id + ")"
+			} else {
+				from = id
+			}
+		}
+		fact("from", from)
+		fact("address", str(data["from_ip"]))
+		switch ev.Type {
+		case integrations.SessionFileTransfer:
+			m.Text = str(data["path"])
+		case integrations.SessionAlarm:
+			m.Text = str(data["details"])
+		case integrations.SessionRefused:
+			m.Text = str(data["reason"])
+		}
+	case integrations.FleetTaskStarted:
+		fact("devices", count(reader, data["device_count"]))
+		fact("by", str(data["started_by"]))
+	case integrations.FleetRunFinished:
+		deviceFact()
+		fact("status", str(data["status"]))
 	case integrations.QuickSupportFeedback:
 		fact("from", str(data["name"]))
 		deviceFact()
