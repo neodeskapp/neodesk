@@ -52,6 +52,13 @@ func TestTheTestIsGreenWithTheRecordedAnswers(t *testing.T) {
 		res.Indexer == nil || res.Indexer.Status != "green" || len(res.Capabilities) == 0 || res.TestedAt == 0 {
 		t.Errorf("result: %+v", res)
 	}
+	// Each test signs in afresh, other requests keep the token
+	if _, err := s.Test(t.Context(), c.ID); err != nil {
+		t.Fatal(err)
+	}
+	if n := f.count("POST /security/user/authenticate"); n != 2 {
+		t.Errorf("%d sign-ins for two tests, want 2", n)
+	}
 	after, _ := s.Connection(t.Context(), c.ID)
 	if after.Version != "4.14.11" || !after.LastTestOK || after.LastTestMS == 0 || after.DetectedMS == 0 || after.LastTest == "" {
 		t.Errorf("kept: %+v", after)

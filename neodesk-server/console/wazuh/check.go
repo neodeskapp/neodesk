@@ -79,6 +79,9 @@ func (s *Service) Test(ctx context.Context, id string) (*TestResult, error) {
 	if err != nil {
 		return nil, err
 	}
+	// A test signs in afresh: a token Wazuh issued before someone changed
+	// the user's role can still answer with the old permissions
+	s.tokensOf(c.ID).drop()
 	client, err := s.Client(c)
 	if err != nil {
 		return nil, err
