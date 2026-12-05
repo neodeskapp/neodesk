@@ -217,7 +217,7 @@ func (h *handlers) enroll(w http.ResponseWriter, r *http.Request) {
 			config = parsed
 		}
 	}
-	_ = h.d.Audit.Write(r.Context(), 0, "device_enrolled", "Device "+device+" enrolled via template \""+row.Name.Value().ToString()+"\"", kit.ClientIP(r))
+	_ = h.d.Audit.ForDevice(device).Write(r.Context(), 0, "device_enrolled", "Device "+device+" enrolled via template \""+row.Name.Value().ToString()+"\"", kit.ClientIP(r))
 	nameJSON, _ := row.Name.MarshalJSON()
 	body := `{"success":true,"template_name":` + string(nameJSON) + `,"preset_config":` + branding.Stringify(config) + `}`
 	httpx.WriteJSONBytes(w, r, http.StatusOK, []byte(body))

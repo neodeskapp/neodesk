@@ -289,3 +289,56 @@ func TestAuditEventsQueueInTheChainsOrderFromEveryInstance(t *testing.T) {
 		}
 	})
 }
+
+// TestAuditEventsCarryTheirDeviceAndOrganization: an audit entry about a
+// device goes out with the device and its organization, in the event and
+// in its audit block; an entry about nothing has neither. A target scoped
+// to that organization still gets no audit entries.
+func TestAuditEventsCarryTheirDeviceAndOrganization(t *testing.T) {
+	eachAudited(t, func(t *testing.T, db *store.DB, log *auditlog.Log) {
+		ctx := context.Background()
+		s := newService(t, db, &clock{t: time.Unix(1_800_000_000, 0)}, &audit{})
+		forward(t, s)
+		mustExec(t, db, `CREATE TABLE IF NOT EXISTS org_devices (org_id TEXT NOT NULL, device_id TEXT NOT NULL)`)
+		mustExec(t, db, `INSERT INTO org_devices (org_id, device_id) VALUES ('org-a', '111111111')`)
+		all, _ := webhook(t, s, "https://siem.example/all", AuditEntry)
+		if err := log.ForDevice("111111111").Write(ctx, 0, "recording_started", "Recording r1 of device 111111111 started", ""); err != nil {
+			t.Fatal(err)
+		}
+		if err := log.Write(ctx, 0, "settings_update", "Settings changed", ""); err != nil {
+			t.Fatal(err)
+		}
+		forward(t, s)
+		rows, err := db.Query(ctx, `SELECT body FROM integration_events ORDER BY id`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var evs []Event
+		for rows.Next() {
+			var body string
+			_ = rows.Scan(&body)
+			ev, _ := unmarshalEvent([]byte(body))
+			evs = append(evs, ev)
+		}
+		rows.Close()
+		if len(evs) != 2 {
+			t.Fatalf("queued %d events", len(evs))
+		}
+		dev, plain := evs[0], evs[1]
+		if dev.Device == nil || dev.Device.ID != "111111111" || dev.OrganizationID != "org-a" {
+			t.Errorf("entry about the device: device %+v, organization %q", dev.Device, dev.OrganizationID)
+		}
+		if a := auditOf(t, dev); a.DeviceID != "111111111" || a.OrgID != "org-a" || a.Action != "recording_started" {
+			t.Errorf("audit block: %+v", a)
+		}
+		if plain.Device != nil || plain.OrganizationID != "" {
+			t.Errorf("entry about nothing: %+v %q", plain.Device, plain.OrganizationID)
+		}
+		if a := auditOf(t, plain); a.DeviceID != "" || a.OrgID != "" {
+			t.Errorf("audit block of the plain entry: %+v", a)
+		}
+		if !s.InScope(ctx, all.ScopeType, all.ScopeID, dev) || s.InScope(ctx, ScopeOrganization, "org-a", dev) {
+			t.Error("an audit entry of org-a must reach only the target without a scope")
+		}
+	})
+}

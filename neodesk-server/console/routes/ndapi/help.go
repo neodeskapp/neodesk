@@ -165,7 +165,7 @@ func (h *handlers) helpRequest(w http.ResponseWriter, r *http.Request) {
 	} else if data := res.Data(); goapi.Truthy(data) {
 		requestID = orValue(jsreq.Prop(data, "id"), jsreq.Prop(data, "request_id"))
 	}
-	if err := h.d.Audit.Write(r.Context(), 0, "help_request", "Help requested by "+device+": "+message, clientIP(r)); err != nil {
+	if err := h.d.Audit.ForDevice(device).Write(r.Context(), 0, "help_request", "Help requested by "+device+": "+message, clientIP(r)); err != nil {
 		h.serverError(w, r, "Help request error:", err, "Failed to process help request")
 		return
 	}

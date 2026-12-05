@@ -370,8 +370,13 @@ func (s *Service) deviceOrg(ctx context.Context, id string) string {
 // InScope reports whether an event falls in a target's scope: every event
 // for a target without one; for an organization the events of that
 // organization; for a device group the events about a device in it.
-// Events that can't be placed don't reach a scoped target.
+// Events that can't be placed don't reach a scoped target. Audit and
+// sign-in events reach only targets without a scope, also when the entry
+// names a device or an organization.
 func (s *Service) InScope(ctx context.Context, scopeType, scopeID string, ev Event) bool {
+	if isAuditType(ev.Type) && scopeType != ScopeAll {
+		return false
+	}
 	switch scopeType {
 	case ScopeAll:
 		return true

@@ -94,7 +94,7 @@ func (h *handlers) shellCaller(w http.ResponseWriter, r *http.Request) {
 	refuse := func(reason string, actor int64, username string) {
 		if h.d.Audit != nil && account > 0 {
 			details := shellDetails(body.Kind, device, "refused", "helper="+who(username), "reason="+reason, "relay_session="+relaySession)
-			if err := h.d.Audit.WriteAbout(ctx, actor, account, "shell_caller_refused", details, kit.ClientIP(r)); err != nil {
+			if err := h.d.Audit.ForDevice(device).WriteAbout(ctx, actor, account, "shell_caller_refused", details, kit.ClientIP(r)); err != nil {
 				h.log.Warn("Audit entry shell_caller_refused failed:", err)
 			}
 		}
@@ -194,7 +194,7 @@ func (h *handlers) shellCaller(w http.ResponseWriter, r *http.Request) {
 	now := h.now()
 	fields := []string{"helper=" + who(acct.Username), "via=" + pair.Via, "run_as=" + runAs}
 	details := shellDetails(body.Kind, device, "started", append(fields, "relay_session="+relaySession)...)
-	if err := h.d.Audit.WriteAbout(ctx, account, account, shellAction(body.Kind, "started"), details, kit.ClientIP(r)); err != nil {
+	if err := h.d.Audit.ForDevice(device).WriteAbout(ctx, account, account, shellAction(body.Kind, "started"), details, kit.ClientIP(r)); err != nil {
 		h.log.Error("Shell caller audit:", err)
 		appFail(w, r, http.StatusInternalServerError, "audit_failed", "")
 		return
@@ -252,7 +252,7 @@ func (h *handlers) shellEnded(v onboard.Vouched, ended time.Time) {
 	fields = append(fields, "started="+v.Since.UTC().Format(time.RFC3339),
 		"duration_s="+strconv.FormatInt(seconds, 10), "relay_session="+v.Session)
 	details := shellDetails(v.Kind, v.DeviceID, "ended", fields...)
-	if err := h.d.Audit.WriteAbout(context.Background(), v.Actor, v.Account, shellAction(v.Kind, "ended"), details, ""); err != nil {
+	if err := h.d.Audit.ForDevice(v.DeviceID).WriteAbout(context.Background(), v.Actor, v.Account, shellAction(v.Kind, "ended"), details, ""); err != nil {
 		h.log.Warn("Audit entry "+shellAction(v.Kind, "ended")+" failed:", err)
 	}
 }

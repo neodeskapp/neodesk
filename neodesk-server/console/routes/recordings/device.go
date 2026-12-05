@@ -174,12 +174,12 @@ func (h *handlers) clientUpload(w http.ResponseWriter, r *http.Request) {
 		})
 		if err != nil {
 			if ref := recordings.IsRefusal(err); ref != nil && res.Mode == recordings.ModeAlways {
-				_ = h.d.Audit.Write(ctx, 0, "recording_unavailable", fmt.Sprintf("Device %s can't upload the recording of a session: %s", t.id, ref.Code), kit.ClientIP(r))
+				_ = h.d.Audit.ForDevice(t.id).Write(ctx, 0, "recording_unavailable", fmt.Sprintf("Device %s can't upload the recording of a session: %s", t.id, ref.Code), kit.ClientIP(r))
 			}
 			h.clientRefuse(w, r, err)
 			return
 		}
-		_ = h.d.Audit.Write(ctx, 0, "recording_started", fmt.Sprintf("Recording %s of device %s started (client)", rec.ID, t.id), kit.ClientIP(r))
+		_ = h.d.Audit.ForDevice(t.id).Write(ctx, 0, "recording_started", fmt.Sprintf("Recording %s of device %s started (client)", rec.ID, t.id), kit.ClientIP(r))
 		httpx.WriteJSON(w, r, http.StatusOK, map[string]any{"id": rec.ID})
 	case "part", "tail":
 		rec, err := h.rec.ByClientFile(ctx, device.DeviceID, file)
@@ -266,7 +266,7 @@ func (h *handlers) clientRefused(w http.ResponseWriter, r *http.Request, deviceI
 	} else if given := r.URL.Query().Get("reason"); refusalCode(given) {
 		code = given
 	}
-	_ = h.d.Audit.Write(ctx, 0, "recording_unavailable",
+	_ = h.d.Audit.ForDevice(t.id).Write(ctx, 0, "recording_unavailable",
 		fmt.Sprintf("Session to device %s refused on the computer: it must be recorded and the recording can't start (%s)", t.id, code), kit.ClientIP(r))
 	httpx.WriteJSON(w, r, http.StatusOK, map[string]any{})
 }
@@ -311,7 +311,7 @@ func (h *handlers) clientUnrecorded(w http.ResponseWriter, r *http.Request, devi
 		h.clientRefuse(w, r, err)
 		return
 	}
-	_ = h.d.Audit.Write(ctx, 0, "recording_refused_by_device",
+	_ = h.d.Audit.ForDevice(t.id).Write(ctx, 0, "recording_refused_by_device",
 		fmt.Sprintf("Session to device %s ran unrecorded: the computer doesn't allow recording (Recording %s)", t.id, rec.ID), kit.ClientIP(r))
 	httpx.WriteJSON(w, r, http.StatusOK, map[string]any{"id": rec.ID})
 }
