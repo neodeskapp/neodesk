@@ -2579,7 +2579,12 @@
     "field_pictures_deleted": "已刪除的圖片",
     "action_usb_storage_plugged_in": "已插入 USB 磁碟",
     "action_disc_drive_used": "已使用光碟機",
-    "action_key_exchange_minimum_changed": "已變更最舊的金鑰交換"
+    "action_key_exchange_minimum_changed": "已變更最舊的金鑰交換",
+    "action_wazuh_connection_created": "Wazuh：已新增連線",
+    "action_wazuh_connection_changed": "Wazuh：已變更連線",
+    "action_wazuh_connection_deleted": "Wazuh：已刪除連線",
+    "action_wazuh_connection_tested": "Wazuh：已測試連線",
+    "action_wazuh_connection_set_up": "Wazuh：已設定 NeoDesk 使用者"
   },
   "generator": {
     "errors": {

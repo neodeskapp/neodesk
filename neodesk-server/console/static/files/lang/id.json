@@ -2581,7 +2581,12 @@
     "field_pictures_deleted": "Gambar dihapus",
     "action_usb_storage_plugged_in": "Drive USB dicolokkan",
     "action_disc_drive_used": "Drive cakram digunakan",
-    "action_key_exchange_minimum_changed": "Pertukaran kunci tertua diubah"
+    "action_key_exchange_minimum_changed": "Pertukaran kunci tertua diubah",
+    "action_wazuh_connection_created": "Wazuh: koneksi ditambahkan",
+    "action_wazuh_connection_changed": "Wazuh: koneksi diubah",
+    "action_wazuh_connection_deleted": "Wazuh: koneksi dihapus",
+    "action_wazuh_connection_tested": "Wazuh: koneksi diuji",
+    "action_wazuh_connection_set_up": "Wazuh: pengguna NeoDesk disiapkan"
   },
   "generator": {
     "errors": {

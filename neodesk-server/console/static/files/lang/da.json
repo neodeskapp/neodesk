@@ -2581,7 +2581,12 @@
     "field_pictures_deleted": "Slettede billeder",
     "action_usb_storage_plugged_in": "USB-drev tilsluttet",
     "action_disc_drive_used": "Diskdrev brugt",
-    "action_key_exchange_minimum_changed": "Ældste nøgleudveksling ændret"
+    "action_key_exchange_minimum_changed": "Ældste nøgleudveksling ændret",
+    "action_wazuh_connection_created": "Wazuh: forbindelse tilføjet",
+    "action_wazuh_connection_changed": "Wazuh: forbindelse ændret",
+    "action_wazuh_connection_deleted": "Wazuh: forbindelse slettet",
+    "action_wazuh_connection_tested": "Wazuh: forbindelse testet",
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-brugere sat op"
   },
   "generator": {
     "errors": {

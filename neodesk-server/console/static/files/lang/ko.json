@@ -2575,7 +2575,12 @@
     "field_pictures_deleted": "삭제된 이미지",
     "action_usb_storage_plugged_in": "USB 드라이브 연결됨",
     "action_disc_drive_used": "디스크 드라이브 사용됨",
-    "action_key_exchange_minimum_changed": "가장 오래된 키 교환 변경됨"
+    "action_key_exchange_minimum_changed": "가장 오래된 키 교환 변경됨",
+    "action_wazuh_connection_created": "Wazuh: 연결 추가됨",
+    "action_wazuh_connection_changed": "Wazuh: 연결 변경됨",
+    "action_wazuh_connection_deleted": "Wazuh: 연결 삭제됨",
+    "action_wazuh_connection_tested": "Wazuh: 연결 테스트됨",
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk 사용자 설정됨"
   },
   "generator": {
     "errors": {

@@ -2581,7 +2581,12 @@
     "field_pictures_deleted": "Ảnh đã xóa",
     "action_usb_storage_plugged_in": "Đã cắm ổ USB",
     "action_disc_drive_used": "Đã dùng ổ đĩa quang",
-    "action_key_exchange_minimum_changed": "Đã thay đổi trao đổi khóa cũ nhất"
+    "action_key_exchange_minimum_changed": "Đã thay đổi trao đổi khóa cũ nhất",
+    "action_wazuh_connection_created": "Wazuh: đã thêm kết nối",
+    "action_wazuh_connection_changed": "Wazuh: đã thay đổi kết nối",
+    "action_wazuh_connection_deleted": "Wazuh: đã xóa kết nối",
+    "action_wazuh_connection_tested": "Wazuh: đã kiểm tra kết nối",
+    "action_wazuh_connection_set_up": "Wazuh: đã thiết lập người dùng NeoDesk"
   },
   "generator": {
     "errors": {

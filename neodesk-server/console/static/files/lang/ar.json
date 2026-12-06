@@ -2588,7 +2588,12 @@
     "field_pictures_deleted": "الصور المحذوفة",
     "action_usb_storage_plugged_in": "تم توصيل محرك USB",
     "action_disc_drive_used": "تم استخدام محرك أقراص",
-    "action_key_exchange_minimum_changed": "تم تغيير أقدم تبادل للمفاتيح"
+    "action_key_exchange_minimum_changed": "تم تغيير أقدم تبادل للمفاتيح",
+    "action_wazuh_connection_created": "Wazuh: أُضيف اتصال",
+    "action_wazuh_connection_changed": "Wazuh: عُدّل اتصال",
+    "action_wazuh_connection_deleted": "Wazuh: حُذف اتصال",
+    "action_wazuh_connection_tested": "Wazuh: اختُبر الاتصال",
+    "action_wazuh_connection_set_up": "Wazuh: أُعدّ مستخدمو NeoDesk"
   },
   "generator": {
     "errors": {

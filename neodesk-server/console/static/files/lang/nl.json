@@ -2575,7 +2575,12 @@
     "field_pictures_deleted": "Verwijderde afbeeldingen",
     "action_usb_storage_plugged_in": "USB-schijf aangesloten",
     "action_disc_drive_used": "Schijfstation gebruikt",
-    "action_key_exchange_minimum_changed": "Oudste sleuteluitwisseling gewijzigd"
+    "action_key_exchange_minimum_changed": "Oudste sleuteluitwisseling gewijzigd",
+    "action_wazuh_connection_created": "Wazuh: verbinding toegevoegd",
+    "action_wazuh_connection_changed": "Wazuh: verbinding gewijzigd",
+    "action_wazuh_connection_deleted": "Wazuh: verbinding verwijderd",
+    "action_wazuh_connection_tested": "Wazuh: verbinding getest",
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-gebruikers ingesteld"
   },
   "generator": {
     "errors": {

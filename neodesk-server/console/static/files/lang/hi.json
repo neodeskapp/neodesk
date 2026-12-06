@@ -2581,7 +2581,12 @@
     "field_pictures_deleted": "हटाई गई तस्वीरें",
     "action_usb_storage_plugged_in": "USB ड्राइव लगाई गई",
     "action_disc_drive_used": "डिस्क ड्राइव का उपयोग हुआ",
-    "action_key_exchange_minimum_changed": "सबसे पुराना की एक्सचेंज बदला गया"
+    "action_key_exchange_minimum_changed": "सबसे पुराना की एक्सचेंज बदला गया",
+    "action_wazuh_connection_created": "Wazuh: कनेक्शन जोड़ा गया",
+    "action_wazuh_connection_changed": "Wazuh: कनेक्शन बदला गया",
+    "action_wazuh_connection_deleted": "Wazuh: कनेक्शन हटाया गया",
+    "action_wazuh_connection_tested": "Wazuh: कनेक्शन जाँचा गया",
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk उपयोगकर्ता सेट किए गए"
   },
   "generator": {
     "errors": {

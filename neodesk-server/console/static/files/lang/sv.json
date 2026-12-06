@@ -2581,7 +2581,12 @@
     "field_pictures_deleted": "Raderade bilder",
     "action_usb_storage_plugged_in": "USB-enhet ansluten",
     "action_disc_drive_used": "Skivenhet använd",
-    "action_key_exchange_minimum_changed": "Äldsta nyckelutbyte ändrat"
+    "action_key_exchange_minimum_changed": "Äldsta nyckelutbyte ändrat",
+    "action_wazuh_connection_created": "Wazuh: anslutning tillagd",
+    "action_wazuh_connection_changed": "Wazuh: anslutning ändrad",
+    "action_wazuh_connection_deleted": "Wazuh: anslutning borttagen",
+    "action_wazuh_connection_tested": "Wazuh: anslutning testad",
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-användare konfigurerade"
   },
   "generator": {
     "errors": {

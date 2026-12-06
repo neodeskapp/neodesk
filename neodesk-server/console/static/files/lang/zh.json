@@ -2575,7 +2575,12 @@
     "field_pictures_deleted": "已删除的图片",
     "action_usb_storage_plugged_in": "已插入 USB 驱动器",
     "action_disc_drive_used": "已使用光盘驱动器",
-    "action_key_exchange_minimum_changed": "已更改最旧的密钥交换"
+    "action_key_exchange_minimum_changed": "已更改最旧的密钥交换",
+    "action_wazuh_connection_created": "Wazuh：已添加连接",
+    "action_wazuh_connection_changed": "Wazuh：已更改连接",
+    "action_wazuh_connection_deleted": "Wazuh：已删除连接",
+    "action_wazuh_connection_tested": "Wazuh：已测试连接",
+    "action_wazuh_connection_set_up": "Wazuh：已设置 NeoDesk 用户"
   },
   "generator": {
     "errors": {

@@ -2581,7 +2581,12 @@
     "field_pictures_deleted": "Törölt képek",
     "action_usb_storage_plugged_in": "USB-meghajtó csatlakoztatva",
     "action_disc_drive_used": "Lemezmeghajtó használva",
-    "action_key_exchange_minimum_changed": "Legrégebbi kulcscsere módosítva"
+    "action_key_exchange_minimum_changed": "Legrégebbi kulcscsere módosítva",
+    "action_wazuh_connection_created": "Wazuh: kapcsolat hozzáadva",
+    "action_wazuh_connection_changed": "Wazuh: kapcsolat módosítva",
+    "action_wazuh_connection_deleted": "Wazuh: kapcsolat törölve",
+    "action_wazuh_connection_tested": "Wazuh: kapcsolat tesztelve",
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-felhasználók beállítva"
   },
   "generator": {
     "errors": {

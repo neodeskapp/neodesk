@@ -2575,7 +2575,12 @@
     "field_pictures_deleted": "Imágenes eliminadas",
     "action_usb_storage_plugged_in": "Unidad USB conectada",
     "action_disc_drive_used": "Unidad de disco usada",
-    "action_key_exchange_minimum_changed": "Intercambio de claves más antiguo cambiado"
+    "action_key_exchange_minimum_changed": "Intercambio de claves más antiguo cambiado",
+    "action_wazuh_connection_created": "Wazuh: conexión añadida",
+    "action_wazuh_connection_changed": "Wazuh: conexión cambiada",
+    "action_wazuh_connection_deleted": "Wazuh: conexión eliminada",
+    "action_wazuh_connection_tested": "Wazuh: conexión probada",
+    "action_wazuh_connection_set_up": "Wazuh: usuarios de NeoDesk configurados"
   },
   "generator": {
     "errors": {

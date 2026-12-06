@@ -2581,7 +2581,12 @@
     "field_pictures_deleted": "Silinen resimler",
     "action_usb_storage_plugged_in": "USB sürücü takıldı",
     "action_disc_drive_used": "Disk sürücüsü kullanıldı",
-    "action_key_exchange_minimum_changed": "En eski anahtar değişimi değiştirildi"
+    "action_key_exchange_minimum_changed": "En eski anahtar değişimi değiştirildi",
+    "action_wazuh_connection_created": "Wazuh: bağlantı eklendi",
+    "action_wazuh_connection_changed": "Wazuh: bağlantı değiştirildi",
+    "action_wazuh_connection_deleted": "Wazuh: bağlantı silindi",
+    "action_wazuh_connection_tested": "Wazuh: bağlantı test edildi",
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk kullanıcıları ayarlandı"
   },
   "generator": {
     "errors": {

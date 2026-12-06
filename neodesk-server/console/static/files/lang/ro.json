@@ -2583,7 +2583,12 @@
     "field_pictures_deleted": "Imagini șterse",
     "action_usb_storage_plugged_in": "Unitate USB conectată",
     "action_disc_drive_used": "Unitate de disc folosită",
-    "action_key_exchange_minimum_changed": "Cel mai vechi schimb de chei modificat"
+    "action_key_exchange_minimum_changed": "Cel mai vechi schimb de chei modificat",
+    "action_wazuh_connection_created": "Wazuh: conexiune adăugată",
+    "action_wazuh_connection_changed": "Wazuh: conexiune modificată",
+    "action_wazuh_connection_deleted": "Wazuh: conexiune ștearsă",
+    "action_wazuh_connection_tested": "Wazuh: conexiune testată",
+    "action_wazuh_connection_set_up": "Wazuh: utilizatori NeoDesk configurați"
   },
   "generator": {
     "errors": {

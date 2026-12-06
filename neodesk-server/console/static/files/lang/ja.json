@@ -2575,7 +2575,12 @@
     "field_pictures_deleted": "削除した画像",
     "action_usb_storage_plugged_in": "USB ドライブを接続",
     "action_disc_drive_used": "ディスクドライブを使用",
-    "action_key_exchange_minimum_changed": "最も古い鍵交換を変更"
+    "action_key_exchange_minimum_changed": "最も古い鍵交換を変更",
+    "action_wazuh_connection_created": "Wazuh: 接続を追加",
+    "action_wazuh_connection_changed": "Wazuh: 接続を変更",
+    "action_wazuh_connection_deleted": "Wazuh: 接続を削除",
+    "action_wazuh_connection_tested": "Wazuh: 接続をテスト",
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk のユーザーを設定"
   },
   "generator": {
     "errors": {

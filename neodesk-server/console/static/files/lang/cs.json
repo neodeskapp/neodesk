@@ -2577,7 +2577,12 @@
     "field_pictures_deleted": "Smazané obrázky",
     "action_usb_storage_plugged_in": "Připojen disk USB",
     "action_disc_drive_used": "Použita disková mechanika",
-    "action_key_exchange_minimum_changed": "Nejstarší výměna klíčů změněna"
+    "action_key_exchange_minimum_changed": "Nejstarší výměna klíčů změněna",
+    "action_wazuh_connection_created": "Wazuh: připojení přidáno",
+    "action_wazuh_connection_changed": "Wazuh: připojení změněno",
+    "action_wazuh_connection_deleted": "Wazuh: připojení smazáno",
+    "action_wazuh_connection_tested": "Wazuh: připojení otestováno",
+    "action_wazuh_connection_set_up": "Wazuh: uživatelé NeoDesk nastaveni"
   },
   "generator": {
     "errors": {
