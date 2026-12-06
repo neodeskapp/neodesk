@@ -259,6 +259,10 @@ func TestExactDataKeepsNumbersAsWritten(t *testing.T) {
 	if cp.ExactData()["audit"].(map[string]any)["seq"] != json.Number("9007199254740993") {
 		t.Fatal("a copy lost the exact data")
 	}
+	cp.Data["audit"].(map[string]any)["seq"] = 5.0
+	if got := cp.ExactData()["audit"].(map[string]any)["seq"]; got != json.Number("5") {
+		t.Fatalf("data changed in place gives %v", got)
+	}
 	cp.Data = map[string]any{"other": int64(1) << 60}
 	if got := cp.ExactData(); got["other"] != json.Number("1152921504606846976") || got["audit"] != nil {
 		t.Fatalf("changed data gives %v", got)

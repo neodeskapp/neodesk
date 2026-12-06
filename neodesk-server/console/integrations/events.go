@@ -3,6 +3,7 @@ package integrations
 import (
 	"bytes"
 	"encoding/json"
+	"reflect"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
@@ -166,7 +167,7 @@ func (e Event) ExactData() map[string]any {
 	if e.rawData != nil {
 		if m, err := decodeExact(e.rawData); err == nil {
 			// data changed after it was read: the raw copy is stale
-			if obj, ok := m.(map[string]any); ok && sameKeys(obj, e.Data) {
+			if obj, ok := m.(map[string]any); ok && reflect.DeepEqual(asRead(obj), any(e.Data)) {
 				return obj
 			}
 		}
@@ -184,16 +185,26 @@ func (e Event) ExactData() map[string]any {
 	return out
 }
 
-func sameKeys(a, b map[string]any) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for k := range a {
-		if _, ok := b[k]; !ok {
-			return false
+// asRead is exact data as Data holds it: numbers as float64.
+func asRead(v any) any {
+	switch v := v.(type) {
+	case json.Number:
+		f, _ := v.Float64()
+		return f
+	case map[string]any:
+		out := make(map[string]any, len(v))
+		for k, x := range v {
+			out[k] = asRead(x)
 		}
+		return out
+	case []any:
+		out := make([]any, len(v))
+		for i, x := range v {
+			out[i] = asRead(x)
+		}
+		return out
 	}
-	return true
+	return v
 }
 
 func decodeExact(b []byte) (any, error) {
