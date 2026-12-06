@@ -219,5 +219,10 @@ export function fieldForError<T extends object>(error: unknown, fields: T) {
 	return field && Object.hasOwn(fields, field) ? field : undefined;
 }
 
+/**
+ * The agent's block for the event file. only-future-events is no, so an
+ * agent that was down reads what NeoDesk wrote meanwhile (Wazuh's default
+ * starts at the end of the file).
+ */
 export const fileConfig = (path: string) =>
-	`<localfile>\n  <location>${path.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</location>\n  <log_format>json</log_format>\n</localfile>`;
+	`<localfile>\n  <log_format>json</log_format>\n  <location>${path.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</location>\n  <only-future-events>no</only-future-events>\n</localfile>`;

@@ -157,6 +157,8 @@ describe('Wazuh event settings', () => {
 			)
 		).toEqual({ syslog_address: 'wazuh.syslog_address_error', events: 'wazuh.select_events' });
 		expect(fileConfig('/data/a&b/neodesk.json')).toContain('<location>/data/a&amp;b/neodesk.json</location>');
+		// Without it a restarted agent skips what was written while it was down
+		expect(fileConfig('/data/neodesk.json')).toContain('<only-future-events>no</only-future-events>');
 	});
 });
 
