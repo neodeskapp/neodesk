@@ -138,10 +138,10 @@ jobs:
           # the repo's own tools do not
           grep -Ev '^neodesk-server/(.*_test\.go|.*/testdata/.*|cmd/repotool/.*)$' code > server || true
           console=$(part '^(neodesk-server/|web-ui/|\.github/test-stack/)' server)
-          # The Wazuh client against real Wazuh servers: its packages, the
-          # address guard and secret box it goes through, and the script and
-          # versions of the containers
-          wazuh=$(part '^(neodesk-server/console/(routes/)?wazuh/|neodesk-server/console/integrations/(guard|secrets)\.go$|\.github/test-wazuh/)')
+          # Live Wazuh tests depend on the client and routes, the shared
+          # delivery, audit, address guard and secret code, and the container
+          # scripts and versions.
+          wazuh=$(part '^(neodesk-server/console/(routes/)?wazuh/|neodesk-server/console/integrations/(guard|secrets|ordered|syslog|audit)\.go$|\.github/test-wazuh/)')
           wazuh_versions=$(grep -Ev '^(#|$)' .github/test-wazuh/versions.txt | jq -R . | jq -sc .)
           build=false
           if [ "$go" = true ] || [ "$web" = true ] || [ "$console" = true ]; then build=true; fi
