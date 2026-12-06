@@ -17,6 +17,7 @@
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import States from '#lib/ui/States.svelte';
 	import EventsSection from './EventsSection.svelte';
+	import PackSection from './PackSection.svelte';
 	import TestDetails from './TestDetails.svelte';
 
 	let {
@@ -44,9 +45,11 @@
 	let testError = $state('');
 	let testing = $state(false);
 	let reloading = $state(false);
+	let pack: PackSection | undefined = $state();
+	let packBusy = $state(false);
 	let lifetime = new AbortController();
 
-	async function loadConnection() {
+	async function loadConnection(refreshPack = true) {
 		reloading = true;
 		error = '';
 		try {
@@ -54,6 +57,7 @@
 			if (lifetime.signal.aborted) return;
 			connection = next;
 			test = next.last_test;
+			if (refreshPack) pack?.refresh();
 		} catch (err) {
 			if (!lifetime.signal.aborted) error = err instanceof Error ? err.message : t('errors.server_error');
 		} finally {
@@ -99,6 +103,7 @@
 			]);
 			if (lifetime.signal.aborted) return;
 			if (detail.status === 'fulfilled') connection = detail.value;
+			pack?.refresh();
 			if (target.status === 'fulfilled') events = target.value;
 		} catch (err) {
 			if (!lifetime.signal.aborted) testError = err instanceof Error ? err.message : t('errors.server_error');
@@ -127,7 +132,7 @@
 
 <Sheet wide title={connection?.name ?? name} subtitle={t('wazuh.title')} {onclose}>
 	{#if error}
-		<States kind="error" message={error} onretry={loadConnection} />
+		<States kind="error" message={error} onretry={() => void loadConnection()} />
 	{:else if !connection}
 		<States kind="loading" />
 	{:else}
@@ -146,7 +151,7 @@
 				]}
 			/>
 			{#if connection.orphaned}<Notice tone="warning" message={t('wazuh.orphaned')} />{/if}
-			{#if connection.setup_running}
+			{#if connection.setup_running && !packBusy}
 				<Notice tone="warning" message={t('wazuh.busy_help')} />
 				<div>
 					<Button
@@ -180,6 +185,18 @@
 			</div>
 		</FormSection>
 
+		<PackSection
+			{id}
+			disabled={connection.orphaned || connection.setup_running}
+			bind:this={pack}
+			onbusy={(busy) => {
+				packBusy = busy;
+				// Packs and setup share the server claim. A detail fetched during a
+				// pack run can still show that claim after the run ends.
+				if (!busy && connection?.setup_running && !reloading && !testing) void loadConnection(false);
+			}}
+		/>
+
 		{#if eventError}
 			<FormSection title={t('wazuh.events_title')}>
 				<States kind="error" message={eventError} onretry={loadEvents} />
@@ -195,7 +212,7 @@
 		<Button class="sheet-footer-start" onclick={onclose}>{t('actions.close')}</Button>
 		{#if connection}
 			<Button
-				disabled={connection.setup_running || testing}
+				disabled={connection.setup_running || packBusy || testing}
 				onclick={() => connection && ondelete(connection)}>{t('actions.delete')}</Button
 			>
 			<Button disabled={connection.setup_running || testing} onclick={() => connection && onedit(connection)}
