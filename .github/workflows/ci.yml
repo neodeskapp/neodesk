@@ -1077,15 +1077,24 @@ jobs:
           VERSION: ${{ matrix.version }}
         run: .github/test-wazuh/up.sh start "$VERSION" "$RUNNER_TEMP/wazuh"
 
+      # NEODESK_WAZUH_REQUIRED makes a missing fixture a failure: a job that
+      # lost its Wazuh fails instead of skipping the test
       - name: Test a connection against it
         working-directory: neodesk-server
         env:
           NEODESK_WAZUH_ENV: ${{ runner.temp }}/wazuh/env
+          NEODESK_WAZUH_REQUIRED: '1'
         run: go test ./console/routes/wazuh/ -run '^TestLiveConnection$' -count=1 -v -timeout 15m
 
       - name: Wazuh's logs
         if: failure()
         run: .github/test-wazuh/up.sh logs
+
+      # Containers, volumes, network and the folder with the run's keys and
+      # passwords, also when the start failed half way
+      - name: Remove Wazuh
+        if: always()
+        run: .github/test-wazuh/up.sh stop "$RUNNER_TEMP/wazuh"
 
   # Green when every part that ran passed; parts the change did not touch
   # are skipped and count as passed
