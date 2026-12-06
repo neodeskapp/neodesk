@@ -11921,7 +11921,7 @@
     "title": "Wazuh 콘텐츠 팩",
     "state_not_installed": "팩이 설치되어 있지 않습니다.",
     "state_installed": "팩 버전 {version}이 설치되어 있습니다.",
-    "state_update_available": "버전 {version}에서 {shipped}(으)로 업데이트할 수 있습니다.",
+    "state_update_available": "설치된 버전은 {version}입니다. 사용 가능한 버전은 {shipped}입니다.",
     "state_unchanged": "팩 버전 {version}이 이미 설치되어 있습니다.",
     "state_removed": "팩을 제거했습니다.",
     "state_partial": "팩 버전 {version}이 일부만 설치되었습니다.",
@@ -11946,6 +11946,7 @@
     "run_details": "팩 작업 세부 정보",
     "loopback_link": "Wazuh 콘텐츠 팩 열기",
     "confirm_write": "NeoDesk는 아래의 규칙 파일과 디코더 파일을 씁니다. 팩 파일을 바꾸면 그 안의 편집 내용이 사라집니다. NeoDesk는 누락된 목록을 만들고 기존 목록과 ossec.conf는 그대로 둡니다.",
+    "confirm_retired_files": "NeoDesk는 새 버전에 더 이상 포함되지 않는 팩의 규칙 파일과 디코더 파일을 제거합니다.",
     "confirm_remove": "NeoDesk는 아래의 규칙 파일과 디코더 파일이 있으면 제거합니다. 목록 파일과 ossec.conf의 관련 <list> 줄은 그대로 남습니다.",
     "confirm_load_reload": "변경 후 NeoDesk가 analysisd를 다시 불러옵니다.",
     "confirm_load_restart": "변경 사항을 불러오려면 변경 후에 Wazuh 매니저를 직접 다시 시작하세요.",
@@ -11966,6 +11967,7 @@
     "stage_restore": "이전 파일 복원 중",
     "stage_record": "결과 저장 중",
     "stage_recover": "중단된 작업 복구 중",
-    "stage_waiting": "사용자 조치 대기 중"
+    "stage_waiting": "대기 중",
+    "stage_waiting_for_you": "사용자 조치 대기 중"
   }
 }

@@ -11862,7 +11862,7 @@
     "stage_warning": "警告",
     "stage_skipped": "已跳过",
     "delete_title": "删除 {name}？",
-    "delete_manual": "NeoDesk 将停止使用此连接。你创建的用户仍保留在 Wazuh 中。",
+    "delete_manual": "NeoDesk 将停止使用此连接。您创建的用户仍保留在 Wazuh 中。",
     "delete_with_objects": "NeoDesk 将停止使用此连接。要删除 NeoDesk 在 Wazuh 中创建的对象，请提供管理员登录凭据。",
     "remove_objects": "删除在 Wazuh 中创建的对象",
     "deleted": "连接已删除。",
@@ -11921,7 +11921,7 @@
     "title": "Wazuh 内容包",
     "state_not_installed": "尚未安装内容包。",
     "state_installed": "已安装内容包 {version} 版。",
-    "state_update_available": "可从 {version} 版更新到 {shipped} 版。",
+    "state_update_available": "已安装 {version} 版。{shipped} 版已可用。",
     "state_unchanged": "内容包 {version} 版已安装，无需更改。",
     "state_removed": "已移除内容包。",
     "state_partial": "内容包 {version} 版已部分安装。",
@@ -11946,6 +11946,7 @@
     "run_details": "内容包操作详情",
     "loopback_link": "打开 Wazuh 内容包",
     "confirm_write": "NeoDesk 写入下列规则和解码器文件。替换内容包文件会丢失对该文件所做的修改。NeoDesk 创建缺失的列表，保留现有列表和 ossec.conf。",
+    "confirm_retired_files": "NeoDesk 会移除新版内容包不再包含的规则和解码器文件。",
     "confirm_remove": "NeoDesk 会移除下列已存在的规则和解码器文件。列表文件及其在 ossec.conf 中的 <list> 行会保留。",
     "confirm_load_reload": "应用更改后，NeoDesk 会重新加载 analysisd。",
     "confirm_load_restart": "更改后请自行重启 Wazuh 管理器以加载更改。",
@@ -11966,6 +11967,7 @@
     "stage_restore": "正在恢复之前的文件",
     "stage_record": "正在保存结果",
     "stage_recover": "正在从中断的操作恢复",
-    "stage_waiting": "正在等待你处理"
+    "stage_waiting": "等待中",
+    "stage_waiting_for_you": "正在等待您处理"
   }
 }

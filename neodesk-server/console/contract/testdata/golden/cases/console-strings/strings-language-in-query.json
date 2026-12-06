@@ -11830,6 +11830,7 @@
       "confirm_load_restart": "Starte den Wazuh-Manager nach der Änderung selbst neu, damit er sie lädt.",
       "confirm_load_unknown": "Ab Wazuh 4.13 lädt NeoDesk analysisd neu. Starte den Manager bei älteren Versionen anschließend selbst neu.",
       "confirm_remove": "NeoDesk entfernt die unten aufgeführten Regel- und Decoderdateien des Pakets, sofern sie vorhanden sind. Listendateien und ihre <list>-Zeilen in ossec.conf bleiben erhalten.",
+      "confirm_retired_files": "NeoDesk entfernt Regel- und Decoderdateien des Pakets, die in der neuen Version fehlen.",
       "confirm_write": "NeoDesk schreibt die unten aufgeführten Regel- und Decoderdateien. Beim Ersetzen einer Paketdatei gehen Änderungen darin verloren. NeoDesk legt fehlende Listendateien an und lässt vorhandene Listen und ossec.conf unverändert.",
       "declare_lists": "Füge diese Zeilen im Abschnitt ruleset in /var/ossec/etc/ossec.conf ein. Lade die Regeln neu oder starte den Manager neu. Installiere das Paket dann erneut.",
       "installed_at": "Installiert am",
@@ -11855,7 +11856,8 @@
       "stage_upload": "Paketdateien werden hochgeladen",
       "stage_validate": "Konfiguration wird validiert",
       "stage_version": "Manager-Version wird geprüft",
-      "stage_waiting": "Wartet auf dich",
+      "stage_waiting": "Wartet",
+      "stage_waiting_for_you": "Wartet auf dich",
       "stage_warnings": "Warnungen des Managers werden geprüft",
       "state_cluster": "Installiere das Paket von Hand auf dem Master des Wazuh-Clusters.",
       "state_failed": "Der Paketvorgang ist fehlgeschlagen.",
@@ -11868,7 +11870,7 @@
       "state_restore": "NeoDesk versucht jede Minute erneut, den vorherigen Stand wiederherzustellen.",
       "state_running": "Ein Paketvorgang läuft.",
       "state_unchanged": "Paketversion {version} ist bereits installiert.",
-      "state_update_available": "Du kannst von Version {version} auf {shipped} aktualisieren.",
+      "state_update_available": "Version {version} ist installiert. Version {shipped} ist verfügbar.",
       "title": "Wazuh-Regelpaket"
      },
      "webhooks": {

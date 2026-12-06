@@ -11927,7 +11927,7 @@
     "title": "Wazuh सामग्री पैक",
     "state_not_installed": "पैक इंस्टॉल नहीं है।",
     "state_installed": "पैक का संस्करण {version} इंस्टॉल है।",
-    "state_update_available": "पैक को संस्करण {version} से {shipped} पर अपडेट किया जा सकता है।",
+    "state_update_available": "संस्करण {version} इंस्टॉल है। संस्करण {shipped} उपलब्ध है।",
     "state_unchanged": "पैक का संस्करण {version} पहले से इंस्टॉल है।",
     "state_removed": "पैक हटा दिया गया है।",
     "state_partial": "पैक का संस्करण {version} आंशिक रूप से इंस्टॉल है।",
@@ -11952,6 +11952,7 @@
     "run_details": "पैक कार्रवाई का विवरण",
     "loopback_link": "Wazuh सामग्री पैक खोलें",
     "confirm_write": "NeoDesk नीचे दी गई नियम और डिकोडर फ़ाइलें लिखता है। पैक की किसी फ़ाइल को बदलने पर उसके अंदर किए गए बदलाव मिट जाते हैं। NeoDesk ग़ायब सूचियाँ बनाता है और मौजूदा सूचियों तथा ossec.conf को यथावत रखता है।",
+    "confirm_retired_files": "NeoDesk पैक की उन नियम और डिकोडर फ़ाइलों को हटा देता है जो नए संस्करण में शामिल नहीं हैं।",
     "confirm_remove": "NeoDesk नीचे दी गई नियम और डिकोडर फ़ाइलें मौजूद होने पर हटा देता है। सूची फ़ाइलें और ossec.conf में उनकी <list> पंक्तियाँ बनी रहती हैं।",
     "confirm_load_reload": "बदलाव के बाद NeoDesk analysisd को फिर से लोड करता है।",
     "confirm_load_restart": "बदलाव के बाद उसे लोड करने के लिए Wazuh मैनेजर स्वयं रीस्टार्ट करें।",
@@ -11972,6 +11973,7 @@
     "stage_restore": "पिछली फ़ाइलें बहाल की जा रही हैं",
     "stage_record": "नतीजा सहेजा जा रहा है",
     "stage_recover": "रुकी हुई कार्रवाई से बहाली हो रही है",
-    "stage_waiting": "आपकी कार्रवाई का इंतज़ार है"
+    "stage_waiting": "प्रतीक्षा जारी है",
+    "stage_waiting_for_you": "आपकी कार्रवाई का इंतज़ार है"
   }
 }

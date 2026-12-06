@@ -11927,7 +11927,7 @@
     "title": "Gói nội dung Wazuh",
     "state_not_installed": "Gói chưa được cài đặt.",
     "state_installed": "Đã cài đặt gói phiên bản {version}.",
-    "state_update_available": "Có thể cập nhật từ phiên bản {version} lên {shipped}.",
+    "state_update_available": "Đã cài đặt phiên bản {version}. Đã có phiên bản {shipped}.",
     "state_unchanged": "Gói phiên bản {version} đã được cài đặt từ trước.",
     "state_removed": "Đã gỡ gói.",
     "state_partial": "Gói phiên bản {version} mới được cài đặt một phần.",
@@ -11952,6 +11952,7 @@
     "run_details": "Chi tiết thao tác với gói",
     "loopback_link": "Mở gói nội dung Wazuh",
     "confirm_write": "NeoDesk ghi các tệp quy tắc và bộ giải mã bên dưới. Việc thay thế tệp của gói sẽ xóa các chỉnh sửa trong tệp đó. NeoDesk tạo các danh sách còn thiếu và giữ nguyên danh sách hiện có cùng tệp ossec.conf.",
+    "confirm_retired_files": "NeoDesk gỡ các tệp quy tắc và bộ giải mã của gói không còn có trong phiên bản mới.",
     "confirm_remove": "NeoDesk gỡ các tệp quy tắc và bộ giải mã bên dưới nếu chúng tồn tại. Các tệp danh sách và dòng <list> tương ứng trong ossec.conf được giữ nguyên.",
     "confirm_load_reload": "NeoDesk nạp lại analysisd sau khi áp dụng thay đổi.",
     "confirm_load_restart": "Sau khi thay đổi, hãy tự khởi động lại trình quản lý Wazuh để nạp thay đổi đó.",
@@ -11972,6 +11973,7 @@
     "stage_restore": "Đang khôi phục tệp trước đó",
     "stage_record": "Đang lưu kết quả",
     "stage_recover": "Đang khôi phục sau thao tác bị gián đoạn",
-    "stage_waiting": "Đang chờ bạn xử lý"
+    "stage_waiting": "Đang chờ",
+    "stage_waiting_for_you": "Đang chờ bạn xử lý"
   }
 }

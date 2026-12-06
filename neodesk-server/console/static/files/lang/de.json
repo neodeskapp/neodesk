@@ -11921,7 +11921,7 @@
     "title": "Wazuh-Regelpaket",
     "state_not_installed": "Das Paket ist nicht installiert.",
     "state_installed": "Paketversion {version} ist installiert.",
-    "state_update_available": "Du kannst von Version {version} auf {shipped} aktualisieren.",
+    "state_update_available": "Version {version} ist installiert. Version {shipped} ist verfügbar.",
     "state_unchanged": "Paketversion {version} ist bereits installiert.",
     "state_removed": "Das Paket wurde entfernt.",
     "state_partial": "Paketversion {version} ist teilweise installiert.",
@@ -11946,6 +11946,7 @@
     "run_details": "Details zum Paketvorgang",
     "loopback_link": "Wazuh-Regelpaket öffnen",
     "confirm_write": "NeoDesk schreibt die unten aufgeführten Regel- und Decoderdateien. Beim Ersetzen einer Paketdatei gehen Änderungen darin verloren. NeoDesk legt fehlende Listendateien an und lässt vorhandene Listen und ossec.conf unverändert.",
+    "confirm_retired_files": "NeoDesk entfernt Regel- und Decoderdateien des Pakets, die in der neuen Version fehlen.",
     "confirm_remove": "NeoDesk entfernt die unten aufgeführten Regel- und Decoderdateien des Pakets, sofern sie vorhanden sind. Listendateien und ihre <list>-Zeilen in ossec.conf bleiben erhalten.",
     "confirm_load_reload": "NeoDesk lädt analysisd nach der Änderung neu.",
     "confirm_load_restart": "Starte den Wazuh-Manager nach der Änderung selbst neu, damit er sie lädt.",
@@ -11966,6 +11967,7 @@
     "stage_restore": "Vorherige Dateien werden wiederhergestellt",
     "stage_record": "Ergebnis wird gespeichert",
     "stage_recover": "Unterbrochener Vorgang wird wiederhergestellt",
-    "stage_waiting": "Wartet auf dich"
+    "stage_waiting": "Wartet",
+    "stage_waiting_for_you": "Wartet auf dich"
   }
 }

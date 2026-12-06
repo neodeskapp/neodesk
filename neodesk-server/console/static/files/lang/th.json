@@ -11927,7 +11927,7 @@
     "title": "แพ็กเนื้อหา Wazuh",
     "state_not_installed": "ยังไม่ได้ติดตั้งแพ็ก",
     "state_installed": "ติดตั้งแพ็กเวอร์ชัน {version} แล้ว",
-    "state_update_available": "อัปเดตจากเวอร์ชัน {version} เป็น {shipped} ได้",
+    "state_update_available": "ติดตั้งเวอร์ชัน {version} แล้ว มีเวอร์ชัน {shipped} ให้ใช้งาน",
     "state_unchanged": "ติดตั้งแพ็กเวอร์ชัน {version} ไว้แล้ว",
     "state_removed": "นำแพ็กออกแล้ว",
     "state_partial": "ติดตั้งแพ็กเวอร์ชัน {version} เพียงบางส่วน",
@@ -11952,6 +11952,7 @@
     "run_details": "รายละเอียดการดำเนินการกับแพ็ก",
     "loopback_link": "เปิดแพ็กเนื้อหา Wazuh",
     "confirm_write": "NeoDesk เขียนไฟล์กฎและตัวถอดรหัสด้านล่าง การแทนที่ไฟล์แพ็กจะลบการแก้ไขในไฟล์นั้น NeoDesk สร้างรายการที่ยังไม่มีและคงรายการเดิมกับ ossec.conf ไว้",
+    "confirm_retired_files": "NeoDesk จะนำไฟล์กฎและตัวถอดรหัสของแพ็กที่ไม่มีในเวอร์ชันใหม่ออก",
     "confirm_remove": "NeoDesk นำไฟล์กฎและตัวถอดรหัสด้านล่างออกหากมีอยู่ โดยคงไฟล์รายการและบรรทัด <list> ของรายการใน ossec.conf ไว้",
     "confirm_load_reload": "NeoDesk โหลด analysisd ใหม่หลังใช้การเปลี่ยนแปลง",
     "confirm_load_restart": "หลังใช้การเปลี่ยนแปลง ให้เริ่ม Wazuh Manager ใหม่ด้วยตนเองเพื่อโหลดการเปลี่ยนแปลง",
@@ -11972,6 +11973,7 @@
     "stage_restore": "กำลังกู้คืนไฟล์ก่อนหน้า",
     "stage_record": "กำลังบันทึกผล",
     "stage_recover": "กำลังกู้คืนจากการดำเนินการที่หยุดชะงัก",
-    "stage_waiting": "กำลังรอให้คุณดำเนินการ"
+    "stage_waiting": "กำลังรอ",
+    "stage_waiting_for_you": "กำลังรอให้คุณดำเนินการ"
   }
 }

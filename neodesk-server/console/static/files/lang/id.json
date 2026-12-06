@@ -11927,7 +11927,7 @@
     "title": "Paket konten Wazuh",
     "state_not_installed": "Paket belum terpasang.",
     "state_installed": "Paket versi {version} terpasang.",
-    "state_update_available": "Paket dapat diperbarui dari versi {version} ke {shipped}.",
+    "state_update_available": "Versi {version} terpasang. Versi {shipped} tersedia.",
     "state_unchanged": "Paket versi {version} sudah terpasang.",
     "state_removed": "Paket telah dihapus.",
     "state_partial": "Paket versi {version} baru terpasang sebagian.",
@@ -11952,6 +11952,7 @@
     "run_details": "Rincian operasi paket",
     "loopback_link": "Buka paket konten Wazuh",
     "confirm_write": "NeoDesk menulis berkas aturan dan dekoder di bawah ini. Mengganti berkas paket akan menghapus perubahan di dalamnya. NeoDesk membuat daftar yang belum ada dan tidak mengubah daftar yang sudah ada atau ossec.conf.",
+    "confirm_retired_files": "NeoDesk menghapus berkas aturan dan dekoder paket yang tidak lagi disertakan dalam versi baru.",
     "confirm_remove": "NeoDesk menghapus berkas aturan dan dekoder di bawah ini jika ada. Berkas daftar dan baris <list> yang merujuknya di ossec.conf tetap ada.",
     "confirm_load_reload": "NeoDesk memuat ulang analysisd setelah menerapkan perubahan.",
     "confirm_load_restart": "Setelah perubahan diterapkan, mulai ulang manajer Wazuh sendiri untuk memuatnya.",
@@ -11972,6 +11973,7 @@
     "stage_restore": "Memulihkan berkas sebelumnya",
     "stage_record": "Menyimpan hasil",
     "stage_recover": "Memulihkan operasi yang terputus",
-    "stage_waiting": "Menunggu tindakan Anda"
+    "stage_waiting": "Sedang menunggu",
+    "stage_waiting_for_you": "Menunggu tindakan Anda"
   }
 }

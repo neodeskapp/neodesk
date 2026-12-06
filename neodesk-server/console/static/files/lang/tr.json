@@ -11927,7 +11927,7 @@
     "title": "Wazuh içerik paketi",
     "state_not_installed": "Paket yüklü değil.",
     "state_installed": "Paketin {version} sürümü yüklü.",
-    "state_update_available": "{version} sürümü {shipped} sürümüne güncellenebilir.",
+    "state_update_available": "{version} sürümü yüklü. {shipped} sürümü kullanılabilir.",
     "state_unchanged": "Paketin {version} sürümü zaten yüklü.",
     "state_removed": "Paket kaldırıldı.",
     "state_partial": "Paketin {version} sürümü kısmen yüklü.",
@@ -11952,6 +11952,7 @@
     "run_details": "Paket işleminin ayrıntıları",
     "loopback_link": "Wazuh içerik paketini aç",
     "confirm_write": "NeoDesk aşağıdaki kural ve kod çözücü dosyalarını yazar. Paket dosyası değiştirildiğinde, içindeki düzenlemeler silinir. NeoDesk eksik listeleri oluşturur ve mevcut listelerle ossec.conf dosyasına dokunmaz.",
+    "confirm_retired_files": "NeoDesk, yeni sürümde artık bulunmayan kural ve kod çözücü dosyalarını paketten kaldırır.",
     "confirm_remove": "NeoDesk varsa aşağıdaki kural ve kod çözücü dosyalarını kaldırır. Liste dosyaları ve ossec.conf dosyasındaki <list> satırları kalır.",
     "confirm_load_reload": "NeoDesk değişiklikten sonra analysisd sürecini yeniden yükler.",
     "confirm_load_restart": "Değişikliği yüklemek için sonrasında Wazuh yöneticisini kendiniz yeniden başlatın.",
@@ -11972,6 +11973,7 @@
     "stage_restore": "Önceki dosyalar geri yükleniyor",
     "stage_record": "Sonuç kaydediliyor",
     "stage_recover": "Kesilen işlem kurtarılıyor",
-    "stage_waiting": "İşlem yapmanız bekleniyor"
+    "stage_waiting": "Bekliyor",
+    "stage_waiting_for_you": "İşlem yapmanız bekleniyor"
   }
 }
