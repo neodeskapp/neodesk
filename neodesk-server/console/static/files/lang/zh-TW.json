@@ -12119,7 +12119,7 @@
     "page_range": "共 {total} 項，第 {first}–{last} 項",
     "group_change_title": "要變更 Wazuh 代理程式群組嗎？",
     "api_change_title": "要變更 Wazuh API 位址嗎？",
-    "reset_agents_help": "這會清除這個連線儲存的代理程式、連結、建議、拒絕記錄、同步記錄及維護的欄位值。下次同步後，你需要重新確認連結。",
+    "reset_agents_help": "這會清除這個連線儲存的代理程式、連結、建議、拒絕記錄、同步記錄及維護的欄位值。下次同步後，需要重新確認連結。",
     "outcome_review_changed": "資料在這段時間已變更。請查看目前的資料後再試一次。",
     "selection_conflict": "若要確認選取，請為每個代理程式和每部裝置只保留一個配對。",
     "selection_conflict_row": "選取的項目互相衝突",
