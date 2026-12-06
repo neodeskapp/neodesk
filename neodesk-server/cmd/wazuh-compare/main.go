@@ -11,9 +11,10 @@
 // library) and printing its Fields as JSON.
 //
 // With -vectors it also checks the pack's vector file against the
-// catalogue: every catalogue vector is in it as a row vector with its
-// offset, level and groups, and there are no others, so the check that
-// sends the file to Wazuh can't get shorter with the generator.
+// catalogue: every catalogue vector is in it exactly once as a row vector
+// with its offset, level and groups, sent both as a JSON line and as a
+// syslog line, and there are no others, so the check that sends the file
+// to Wazuh can't get shorter with the generator.
 //
 // Exit status 0 when nothing breaks, 1 when something does, 2 when the
 // comparison couldn't run.
@@ -208,9 +209,11 @@ func compareVectors(path string) ([]string, string, error) {
 		Offset int      `json:"offset"`
 		Level  int      `json:"level"`
 		Groups []string `json:"groups"`
+		Modes  []string `json:"modes"`
 	}
 	inFile := map[string]vector{}
 	rows := 0
+	var problems []string
 	for i, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		var v vector
 		if err := json.Unmarshal([]byte(line), &v); err != nil {
@@ -220,9 +223,15 @@ func compareVectors(path string) ([]string, string, error) {
 			continue
 		}
 		rows++
+		if _, dup := inFile[v.Name]; dup {
+			problems = append(problems, fmt.Sprintf("vectors: %s is in %s twice", v.Name, filepath.Base(path)))
+		}
+		if len(v.Modes) > 0 && !(contains(v.Modes, "json") && contains(v.Modes, "syslog")) {
+			problems = append(problems, fmt.Sprintf("vectors: %s runs only as %v; a catalogue vector runs as a JSON line and as a syslog line",
+				v.Name, v.Modes))
+		}
 		inFile[v.Name] = v
 	}
-	var problems []string
 	want := catalogue.Vectors()
 	seen := map[string]bool{}
 	for _, cv := range want {
@@ -242,5 +251,17 @@ func compareVectors(path string) ([]string, string, error) {
 			problems = append(problems, fmt.Sprintf("vectors: %s is in %s but not in the catalogue", name, filepath.Base(path)))
 		}
 	}
+	if rows != len(want) {
+		problems = append(problems, fmt.Sprintf("vectors: %d catalogue vectors in %s, %d in the catalogue", rows, filepath.Base(path), len(want)))
+	}
 	return problems, fmt.Sprintf("vectors: %d catalogue vectors in the file, %d in the catalogue", rows, len(want)), nil
+}
+
+func contains(list []string, s string) bool {
+	for _, x := range list {
+		if x == s {
+			return true
+		}
+	}
+	return false
 }

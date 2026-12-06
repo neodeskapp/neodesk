@@ -70,9 +70,16 @@ jobs:
         run: |
           set -euo pipefail
           full=false
+          : > gone_checks
           case "$EVENT" in
             pull_request)
-              gh api "repos/$REPO/pulls/$PR/files" --paginate -q '.[].filename' > files ;;
+              # A renamed file counts with its old path too: moving a file
+              # out of a part changes that part
+              gh api "repos/$REPO/pulls/$PR/files" --paginate -q '.[] | .filename, (.previous_filename // empty)' > files
+              # The contrib checks the change deletes or moves away
+              gh api "repos/$REPO/pulls/$PR/files" --paginate \
+                -q '.[] | select(.status == "removed" or .status == "renamed") | (.previous_filename // .filename)' |
+                { grep -E '^contrib/[^/]+/check\.sh$' || true; } > gone_checks ;;
             schedule)
               full=true; echo "everything" > files ;;
             *)
@@ -101,10 +108,13 @@ jobs:
           # package, exported by the server's wazuh command and checked on
           # the pinned Wazuh versions
           wazuh_pack=$(part '^(neodesk-server/(console/wazuh/(catalogue|pack)/|cmd/wazuh-compare/|wazuh_cmd\.go$|subcommands\.go$)|contrib/wazuh/|\.github/test-wazuh/versions\.txt$)')
-          # Which contrib/<name>/check.sh to run: every folder that changed
-          # (one without a check.sh is skipped), and monitoring and wazuh
-          # when their part changed (these must have their check.sh)
+          # Which contrib/<name>/check.sh to run: every folder that changed,
+          # and monitoring and wazuh when their part changed. A selected
+          # folder without a check.sh fails the job when it is monitoring or
+          # wazuh or when the change deleted its check.sh; one that never
+          # had one is skipped
           contrib_required=""
+          for d in $(cut -d/ -f2 gone_checks); do contrib_required="$contrib_required $d"; done
           if [ "$monitoring_metrics" = true ] || has '^contrib/monitoring/'; then contrib_required="$contrib_required monitoring"; fi
           if [ "$wazuh_pack" = true ] || has '^contrib/wazuh/'; then contrib_required="$contrib_required wazuh"; fi
           if [ "$all" = true ]; then
