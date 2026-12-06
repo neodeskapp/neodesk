@@ -1053,7 +1053,8 @@ jobs:
   # creates NeoDesk's narrow users from the admin login, the connection
   # test must go green with them and report what the version can do, and
   # after one permission and one index pattern are taken away it must name
-  # exactly those two.
+  # exactly those two. Then NeoDesk installs, checks, rolls back and
+  # removes the content pack on it.
   wazuh:
     needs: changes
     if: needs.changes.outputs.wazuh == 'true'
@@ -1085,6 +1086,20 @@ jobs:
           NEODESK_WAZUH_ENV: ${{ runner.temp }}/wazuh/env
           NEODESK_WAZUH_REQUIRED: '1'
         run: go test ./console/routes/wazuh/ -run '^TestLiveConnection$' -count=1 -v -timeout 15m
+
+      # The content pack through NeoDesk's API with the connection's own
+      # user: a partial install the test completes by declaring a list in
+      # the container, again without a change, a dropped request, a
+      # removal a site rule refuses, a broken pack undone, the removal;
+      # confirmed restarts before 4.13. The tag builds in the test's pack
+      # source, which a server never has. The log names the install's
+      # time and requests.
+      - name: Install the content pack through NeoDesk
+        working-directory: neodesk-server
+        env:
+          NEODESK_WAZUH_ENV: ${{ runner.temp }}/wazuh/env
+          NEODESK_WAZUH_REQUIRED: '1'
+        run: go test -tags wazuhtesthooks ./console/routes/wazuh/ -run '^TestLivePack$' -count=1 -v -timeout 20m
 
       - name: Wazuh's logs
         if: failure()
