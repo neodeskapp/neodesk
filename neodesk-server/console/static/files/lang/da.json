@@ -1561,7 +1561,10 @@
       "allow_from_env_locked": "{name} i miljøfilen angiver de tilladte netværk. Ret det der.",
       "totp_passkey_on": "Totrinslogin er slået til med en adgangsnøgle",
       "totp_passkey_desc": "Login med adgangskode beder om din adgangsnøgle. Du kan også tilføje en godkendelsesapp til de gange, hvor du ikke har nøglen ved hånden.",
-      "totp_add_app": "Tilføj en godkendelsesapp"
+      "totp_add_app": "Tilføj en godkendelsesapp",
+      "check_icon_type": "Vælg et SVG-, PNG- eller WebP-billede.",
+      "check_icon_size": "Vælg et billede på højst {text}.",
+      "check_icon_script": "Dette SVG-billede indeholder et script eller en hændelseshandler. Vælg et uden."
     },
     "backup_tab": {
       "create_title": "Opret en sikkerhedskopi",
@@ -1858,7 +1861,11 @@
       "roles_effect": "En person får rollen ved hvert login via udbyderen.",
       "default_role_help": "Rollen for personer, hvis grupper ikke passer med nogen post i kortlægningen nedenfor.",
       "role_map_help": "Én post pr. gruppe: gruppen, som udbyderen kalder den, og den rolle, dens medlemmer får. For eksempel neodesk-admins med Administrator.",
-      "off_note_page": "Single sign-on er slået fra, så indstillingerne på denne side gør endnu ikke noget. Du kan udfylde dem og teste opdagelsen først."
+      "off_note_page": "Single sign-on er slået fra, så indstillingerne på denne side gør endnu ikke noget. Du kan udfylde dem og teste opdagelsen først.",
+      "button_icon": "Ikon på knappen",
+      "button_icon_help": "Et ikon foran teksten på log ind-knappen: SVG, PNG eller WebP, højst {size}. Uden ikon viser knappen kun sin tekst.",
+      "button_icon_remove": "Fjern ikon",
+      "button_icon_set": "angivet"
     },
     "mesh": {
       "groups_effect": "At tilføje, omdøbe og fjerne en gruppe gemmes med det samme. Enheder, der allerede er installeret, bliver i deres gruppe.",

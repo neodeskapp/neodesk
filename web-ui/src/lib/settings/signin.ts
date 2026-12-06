@@ -147,6 +147,8 @@ export function sessionProblems(v: SessionValues) {
 export interface OidcValues {
 	enabled: boolean;
 	display_name: string;
+	/** The sign-in button's icon, a data URL; '' for none */
+	button_icon: string;
 	issuer_url: string;
 	allowed_private_cidrs: string;
 	client_id: string;
@@ -173,6 +175,7 @@ export function oidcFromServer(d: Record<string, unknown>, origin: string): Oidc
 	return {
 		enabled: !!d.enabled,
 		display_name: str(d.display_name),
+		button_icon: str(d.button_icon),
 		issuer_url: str(d.issuer_url),
 		allowed_private_cidrs: str(d.allowed_private_cidrs),
 		client_id: str(d.client_id),
@@ -200,6 +203,7 @@ export function oidcPayload(v: OidcValues, origin: string) {
 	return {
 		enabled: v.enabled,
 		display_name: v.display_name.trim(),
+		button_icon: v.button_icon,
 		issuer_url: v.issuer_url.trim(),
 		allowed_private_cidrs: v.allowed_private_cidrs.trim(),
 		client_id: v.client_id.trim(),

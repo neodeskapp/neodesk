@@ -1555,7 +1555,10 @@
       "allow_from_env_locked": "{name} nel file d'ambiente imposta le reti consentite. Modificalo lì.",
       "totp_passkey_on": "L'accesso in due passaggi è attivo con una passkey",
       "totp_passkey_desc": "L’accesso con password chiede la tua passkey. Puoi aggiungere anche un’app di autenticazione, per quando la passkey non è a portata di mano.",
-      "totp_add_app": "Aggiungi un’app di autenticazione"
+      "totp_add_app": "Aggiungi un’app di autenticazione",
+      "check_icon_type": "Scegli un'immagine SVG, PNG o WebP.",
+      "check_icon_size": "Scegli un'immagine di al massimo {text}.",
+      "check_icon_script": "Questa immagine SVG contiene uno script o un gestore di eventi. Scegline una senza."
     },
     "backup_tab": {
       "create_title": "Crea un backup",
@@ -1852,7 +1855,11 @@
       "roles_effect": "Una persona riceve il ruolo a ogni accesso tramite il provider.",
       "default_role_help": "Il ruolo delle persone i cui gruppi non corrispondono a nessuna voce della mappatura qui sotto.",
       "role_map_help": "Una voce per gruppo: il gruppo come lo chiama il provider, e il ruolo che ricevono i suoi membri. Per esempio neodesk-admins con Amministratore.",
-      "off_note_page": "L'accesso singolo è disattivato, quindi le impostazioni di questa pagina non hanno ancora effetto. Puoi compilarle e provare prima la discovery."
+      "off_note_page": "L'accesso singolo è disattivato, quindi le impostazioni di questa pagina non hanno ancora effetto. Puoi compilarle e provare prima la discovery.",
+      "button_icon": "Icona del pulsante",
+      "button_icon_help": "Un'icona prima del testo sul pulsante di accesso: SVG, PNG o WebP, al massimo {size}. Senza icona il pulsante mostra solo il testo.",
+      "button_icon_remove": "Rimuovi l'icona",
+      "button_icon_set": "impostata"
     },
     "mesh": {
       "groups_effect": "Aggiungere, rinominare e rimuovere un gruppo salva subito. I dispositivi già installati restano nel loro gruppo.",

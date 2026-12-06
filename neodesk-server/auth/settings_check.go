@@ -48,6 +48,9 @@ var settingMessages = map[string]string{
 	"issuer_private":        "The issuer is on a private network. Add its network under Allowed private OIDC networks.",
 	"issuer_not_allowed":    "The server does not fetch from this address: localhost, link-local and multicast addresses are refused.",
 	"redirect_url_required": "Enter the redirect URL.",
+	"icon_type":             "Pick an SVG, PNG or WebP image.",
+	"icon_size":             "Pick an image of at most {text}.",
+	"icon_script":           "This SVG image contains a script or an event handler. Pick one without them.",
 }
 
 // SettingCodes lists the codes, for the check that every one has a text.
@@ -194,6 +197,11 @@ func CheckGroupRoleMap(raw string) *SettingError {
 // issuer the server may reach, and the roles. The network list is checked
 // whether single sign-on is on or not.
 func CheckOIDCConfig(ctx context.Context, cfg *OIDCConfig) *SettingError {
+	icon, err := NormalizeButtonIcon(cfg.ButtonIcon)
+	if err != nil {
+		return err
+	}
+	cfg.ButtonIcon = icon
 	if entry, ok := invalidPrivateNetwork(cfg.AllowedPrivateCIDRs); ok {
 		return &SettingError{Field: "allowed_private_cidrs", Code: "network_invalid", Text: entry}
 	}

@@ -7,7 +7,7 @@
  * (the server command) before it is turned off, says why it can't be
  * turned off yet, and asks before it turns it off.
  */
-import { cleanup, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { serve } from './serve.ts';
@@ -139,6 +139,41 @@ describe('SAML', () => {
 			metadata_url: 'https://idp.example.com/other',
 			attr_groups: 'groups'
 		});
+	});
+
+	test('the button icon is sent only when it changed: a picked image, or empty after Remove icon', async () => {
+		const stored = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==';
+		const server = serve({ [`GET ${SAML}`]: settings({ button_icon: stored }), [`GET ${SAML}/test`]: null });
+		const user = userEvent.setup();
+		render(SamlPanel, { roles: ROLES });
+		await screen.findByText('https://console.example.com/api/auth/saml/acs');
+		const box = document.getElementById('saml-button-icon')!.closest('.form-group')!;
+		expect(box.querySelector('img')).toHaveAttribute('src', stored);
+		await user.click(screen.getByRole('button', { name: 'actions.save' }));
+		await vi.waitFor(() => expect(server.sent('PUT', SAML)).toHaveLength(1));
+		expect(server.sent('PUT', SAML)[0]).not.toHaveProperty('button_icon');
+
+		const input = screen.getByLabelText<HTMLInputElement>('settings.sso.button_icon');
+		const svg = '<svg xmlns="http://www.w3.org/2000/svg"/>';
+		Object.defineProperty(input, 'files', {
+			value: [new File([svg], 'mark.svg')],
+			writable: true,
+			configurable: true
+		});
+		await fireEvent.change(input);
+		await vi.waitFor(() =>
+			expect(box.querySelector('img')).toHaveAttribute('src', 'data:image/svg+xml;base64,' + btoa(svg))
+		);
+		await user.click(screen.getByRole('button', { name: 'actions.save' }));
+		await vi.waitFor(() => expect(server.sent('PUT', SAML)).toHaveLength(2));
+		expect(server.sent('PUT', SAML)[1]).toMatchObject({
+			button_icon: 'data:image/svg+xml;base64,' + btoa(svg)
+		});
+
+		await user.click(screen.getByRole('button', { name: /Remove icon|settings\.sso\.button_icon_remove/ }));
+		await user.click(screen.getByRole('button', { name: 'actions.save' }));
+		await vi.waitFor(() => expect(server.sent('PUT', SAML)).toHaveLength(3));
+		expect(server.sent('PUT', SAML)[2]).toMatchObject({ button_icon: '' });
 	});
 
 	test('a metadata file is read and its text sent', async () => {

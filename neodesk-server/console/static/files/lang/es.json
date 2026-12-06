@@ -1555,7 +1555,10 @@
       "allow_from_env_locked": "{name} en el archivo de entorno define las redes permitidas. Cámbialo allí.",
       "totp_passkey_on": "El inicio de sesión en dos pasos está activado con una llave de acceso",
       "totp_passkey_desc": "Al iniciar sesión con contraseña se pide tu llave de acceso. También puedes añadir una app de autenticación para cuando no tengas la llave a mano.",
-      "totp_add_app": "Añadir una app de autenticación"
+      "totp_add_app": "Añadir una app de autenticación",
+      "check_icon_type": "Elija una imagen SVG, PNG o WebP.",
+      "check_icon_size": "Elija una imagen de {text} como máximo.",
+      "check_icon_script": "Esta imagen SVG contiene un script o un controlador de eventos. Elija una sin ellos."
     },
     "backup_tab": {
       "create_title": "Crear una copia de seguridad",
@@ -1852,7 +1855,11 @@
       "roles_effect": "Una persona recibe el rol en cada inicio de sesión a través del proveedor.",
       "default_role_help": "El rol de las personas cuyos grupos no coinciden con ninguna entrada de la asignación de abajo.",
       "role_map_help": "Una entrada por grupo: el grupo tal como lo nombra el proveedor, y el rol que reciben sus miembros. Por ejemplo neodesk-admins con Administrador.",
-      "off_note_page": "El inicio de sesión único está desactivado, así que los ajustes de esta página aún no hacen nada. Puede rellenarlos y probar la detección primero."
+      "off_note_page": "El inicio de sesión único está desactivado, así que los ajustes de esta página aún no hacen nada. Puede rellenarlos y probar la detección primero.",
+      "button_icon": "Icono del botón",
+      "button_icon_help": "Un icono delante del texto del botón de inicio de sesión: SVG, PNG o WebP, de {size} como máximo. Sin icono, el botón muestra solo su texto.",
+      "button_icon_remove": "Quitar el icono",
+      "button_icon_set": "definido"
     },
     "mesh": {
       "groups_effect": "Añadir, renombrar y eliminar un grupo se guarda al momento. Los dispositivos ya instalados se quedan en su grupo.",

@@ -1561,7 +1561,10 @@
       "allow_from_env_locked": "Az engedélyezett hálózatokat a környezeti fájlban a(z) {name} adja meg. Ott módosítsd.",
       "totp_passkey_on": "A kétlépcsős bejelentkezés be van kapcsolva jelkulccsal",
       "totp_passkey_desc": "Jelszavas bejelentkezéskor a konzol a jelkulcsodat kéri. Hozzáadhatsz hitelesítő alkalmazást is arra az esetre, ha a jelkulcs nincs kéznél.",
-      "totp_add_app": "Hitelesítő alkalmazás hozzáadása"
+      "totp_add_app": "Hitelesítő alkalmazás hozzáadása",
+      "check_icon_type": "Válasszon SVG, PNG vagy WebP képet.",
+      "check_icon_size": "Válasszon legfeljebb {text} méretű képet.",
+      "check_icon_script": "Ez az SVG-kép szkriptet vagy eseménykezelőt tartalmaz. Válasszon olyat, amelyben nincs."
     },
     "backup_tab": {
       "create_title": "Biztonsági mentés készítése",
@@ -1858,7 +1861,11 @@
       "roles_effect": "A személy minden szolgáltatón keresztüli bejelentkezéskor megkapja a szerepkört.",
       "default_role_help": "Azoknak a személyeknek a szerepköre, akiknek csoportjai nem egyeznek az alábbi térképezés egyik bejegyzésével sem.",
       "role_map_help": "Csoportonként egy bejegyzés: a csoport úgy, ahogy a szolgáltató nevezi, és a szerepkör, amelyet a tagjai kapnak. Például neodesk-admins és Rendszergazda.",
-      "off_note_page": "Az egyszeri bejelentkezés ki van kapcsolva, ezért az oldal beállításai még nem hatnak semmire. Előbb kitöltheti őket, és tesztelheti a felderítést."
+      "off_note_page": "Az egyszeri bejelentkezés ki van kapcsolva, ezért az oldal beállításai még nem hatnak semmire. Előbb kitöltheti őket, és tesztelheti a felderítést.",
+      "button_icon": "Gomb ikonja",
+      "button_icon_help": "Ikon a bejelentkezési gomb szövege előtt: SVG, PNG vagy WebP, legfeljebb {size}. Ikon nélkül a gombon csak a szöveg látszik.",
+      "button_icon_remove": "Ikon eltávolítása",
+      "button_icon_set": "beállítva"
     },
     "mesh": {
       "groups_effect": "Csoport hozzáadása, átnevezése és eltávolítása azonnal mentődik. A már telepített eszközök a csoportjukban maradnak.",
