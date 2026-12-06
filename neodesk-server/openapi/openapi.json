@@ -438,6 +438,10 @@
   {
    "name": "wazuh",
    "description": "Connections to Wazuh servers: their test, the setup of NeoDesk's users and the roles they need"
+  },
+  {
+   "name": "neopbx",
+   "description": "The link to a NeoPBX phone system: lookup of callers, click to call and incoming calls"
   }
  ],
  "paths": {
@@ -23350,6 +23354,529 @@
     ],
     "x-permission": "server.config",
     "x-command": "neodesk wazuh events-test"
+   }
+  },
+  "/api/integrations/neopbx": {
+   "get": {
+    "operationId": "neopbxLinkGet",
+    "summary": "Show the link to a NeoPBX phone system",
+    "description": "The address, whether it is on, whether an API token is stored (never the token) and the extensions set by hand per account.",
+    "tags": [
+     "neopbx"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/NeoPBXLink"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of api_errors.neopbx_failed)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "x-command": "neodesk neopbx show"
+   },
+   "put": {
+    "operationId": "neopbxLinkSet",
+    "summary": "Change the link to a NeoPBX phone system",
+    "description": "Members left out keep their value. The token is write-only: ******** keeps the stored one and \"\" removes it; an address on another host removes it too. The link can be on only with an address and a token.",
+    "tags": [
+     "neopbx"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NeoPBXLinkInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/NeoPBXLink"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A field that does not read; code address, token, extension or incomplete",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of api_errors.neopbx_failed)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk neopbx set"
+   }
+  },
+  "/api/integrations/neopbx/test": {
+   "post": {
+    "operationId": "neopbxLinkTest",
+    "summary": "Ask NeoPBX with the stored address and token",
+    "description": "Reads one extension at NeoPBX: it proves the address, the token and its permission to read extensions.",
+    "tags": [
+     "neopbx"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/NeoPBXTest"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "409": {
+      "description": "The link is off or has no address or token (code off), or NeoPBX has no extension for the account (code no_extension)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of api_errors.neopbx_failed)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk neopbx test"
+   }
+  },
+  "/api/integrations/neopbx/contacts": {
+   "get": {
+    "operationId": "neopbxContacts",
+    "summary": "Find people by phone number or text, with their computers",
+    "description": "What NeoPBX's lookup provider NeoDesk asks: the enabled accounts whose phone number is the number, or whose user name, name or e-mail address holds q, at most 10, each with the computers whose user is the account, as far as the token's account may see them, and a link that opens a remote session in this console.",
+    "tags": [
+     "neopbx"
+    ],
+    "parameters": [
+     {
+      "name": "number",
+      "in": "query",
+      "description": "A phone number in E.164, such as +493023125700.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "description": "2 to 100 characters of a user name, name or e-mail address.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/NeoPBXContactPage"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Neither a number in E.164 nor a text of 2 to 100 characters",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of api_errors.neopbx_failed)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "device.view",
+    "x-command": "neodesk neopbx contacts"
+   }
+  },
+  "/api/integrations/neopbx/me": {
+   "get": {
+    "operationId": "neopbxMe",
+    "summary": "Show whether you can call through NeoPBX, and from which extension",
+    "description": "enabled is false while the link is off; error names why NeoPBX has no extension for the account.",
+    "tags": [
+     "neopbx"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/NeoPBXMe"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "409": {
+      "description": "The link is off or has no address or token (code off), or NeoPBX has no extension for the account (code no_extension)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of api_errors.neopbx_failed)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-command": "neodesk neopbx me"
+   }
+  },
+  "/api/integrations/neopbx/call": {
+   "post": {
+    "operationId": "neopbxCall",
+    "summary": "Call a number from your extension at NeoPBX",
+    "description": "NeoPBX rings your phones first and calls the number once one answers. The extension is the one set for your account, else the one of the NeoPBX account with your e-mail address.",
+    "tags": [
+     "neopbx"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "number": {
+          "type": "string",
+          "description": "The number as people write it, such as +49 30 23125700 or 200; at most 32 characters."
+         }
+        },
+        "required": [
+         "number"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/NeoPBXCallStarted"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A number that does not read",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "409": {
+      "description": "The link is off or has no address or token (code off), or NeoPBX has no extension for the account (code no_extension)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of api_errors.neopbx_failed)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "NeoPBX could not be reached or refused the request; code is unreachable, timeout, sign_in, forbidden, refused, bad_answer or server_failed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-command": "neodesk neopbx call"
+   }
+  },
+  "/api/integrations/neopbx/incoming": {
+   "get": {
+    "operationId": "neopbxIncoming",
+    "summary": "List the calls that ring at your extension now",
+    "description": "With the people of this console the caller's number belongs to and their computers, for an account with user.view and device.view. NeoPBX's live state is read at most every two seconds for everyone.",
+    "tags": [
+     "neopbx"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/NeoPBXIncomingPage"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "409": {
+      "description": "The link is off or has no address or token (code off), or NeoPBX has no extension for the account (code no_extension)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of api_errors.neopbx_failed)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "NeoPBX could not be reached or refused the request; code is unreachable, timeout, sign_in, forbidden, refused, bad_answer or server_failed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-command": "neodesk neopbx incoming"
    }
   },
   "/api/integrations/wazuh/roles": {
@@ -124261,6 +124788,263 @@
      "restart",
      "reload",
      "manager_files"
+    ]
+   },
+   "NeoPBXLink": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "enabled": {
+      "type": "boolean"
+     },
+     "url": {
+      "type": "string"
+     },
+     "token_set": {
+      "type": "boolean",
+      "description": "Whether an API token is stored; the token is never answered."
+     },
+     "extensions": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Extension numbers by account id, for accounts NeoPBX does not know by their e-mail address."
+     }
+    },
+    "required": [
+     "enabled",
+     "url",
+     "token_set",
+     "extensions"
+    ]
+   },
+   "NeoPBXLinkInput": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "enabled": {
+      "type": "boolean"
+     },
+     "url": {
+      "type": "string",
+      "description": "The NeoPBX console's address, http or https; \"\" removes it."
+     },
+     "token": {
+      "type": "string",
+      "description": "NeoPBX's API token, write-only; ******** keeps it, \"\" removes it."
+     },
+     "extensions": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Extension numbers (1 to 15 digits) by account id; replaces the whole list."
+     }
+    }
+   },
+   "NeoPBXTest": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "error": {
+      "type": "string",
+      "description": "\"\" or the failure code: unreachable, timeout, sign_in, forbidden, refused, bad_answer, server_failed."
+     },
+     "duration_ms": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "ok",
+     "error",
+     "duration_ms"
+    ]
+   },
+   "NeoPBXDevice": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "online": {
+      "type": "boolean"
+     },
+     "connect_url": {
+      "type": "string",
+      "description": "Opens a remote session in this console."
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "online",
+     "connect_url"
+    ]
+   },
+   "NeoPBXContact": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "description": "person"
+     },
+     "name": {
+      "type": "string"
+     },
+     "company": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "phone": {
+      "type": "string"
+     },
+     "open_url": {
+      "type": "string",
+      "description": "Opens the account in this console."
+     },
+     "devices": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NeoPBXDevice"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "name",
+     "company",
+     "email",
+     "phone",
+     "open_url",
+     "devices"
+    ]
+   },
+   "NeoPBXContactPage": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NeoPBXContact"
+      }
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total"
+    ]
+   },
+   "NeoPBXMe": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "enabled": {
+      "type": "boolean"
+     },
+     "extension": {
+      "type": "string",
+      "description": "The extension's number, \"\" when there is none."
+     },
+     "error": {
+      "type": "string",
+      "description": "\"\" or why NeoPBX has no extension for the account (a failure code)."
+     }
+    },
+    "required": [
+     "enabled",
+     "extension",
+     "error"
+    ]
+   },
+   "NeoPBXCallStarted": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "call_id": {
+      "type": "string"
+     },
+     "extension": {
+      "type": "string"
+     },
+     "number": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "call_id",
+     "extension",
+     "number"
+    ]
+   },
+   "NeoPBXIncomingCall": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "call_id": {
+      "type": "string"
+     },
+     "number": {
+      "type": "string",
+      "description": "The caller's number in E.164, or the calling extension."
+     },
+     "name": {
+      "type": "string"
+     },
+     "started_at": {
+      "type": "string",
+      "description": "RFC 3339 in UTC with milliseconds."
+     },
+     "people": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NeoPBXContact"
+      }
+     }
+    },
+    "required": [
+     "call_id",
+     "number",
+     "name",
+     "started_at",
+     "people"
+    ]
+   },
+   "NeoPBXIncomingPage": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NeoPBXIncomingCall"
+      }
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total"
     ]
    },
    "WazuhRoles": {

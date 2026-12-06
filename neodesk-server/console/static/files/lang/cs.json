@@ -2590,7 +2590,9 @@
     "action_wazuh_pack_installed": "Wazuh: obsahový balíček nainstalován",
     "action_wazuh_pack_uninstall_failed": "Wazuh: odebrání obsahového balíčku selhalo",
     "action_wazuh_pack_uninstalled": "Wazuh: obsahový balíček odebrán",
-    "action_wazuh_pack_staged": "Wazuh: obsahový balíček připraven, čeká na restart"
+    "action_wazuh_pack_staged": "Wazuh: obsahový balíček připraven, čeká na restart",
+    "action_neopbx_link_changed": "NeoPBX: propojení změněno",
+    "action_neopbx_call_started": "NeoPBX: hovor zahájen"
   },
   "generator": {
     "errors": {
@@ -11830,7 +11832,25 @@
     "wazuh_setup_running": "Na tomto připojení právě probíhá nastavení nebo odebrání. Zkuste to znovu, až skončí.",
     "wazuh_connection_changed_meanwhile": "Připojení se mezitím změnilo. Načtěte ho znovu a změnu zopakujte.",
     "wazuh_pack_busy": "Právě běží jiný běh obsahového balíčku, nebo se vrací běh, který se zastavil v polovině. Zkus to znovu, až skončí.",
-    "wazuh_pack_in_work": "Na tomto připojení běží běh obsahového balíčku, nebo ještě musí vrátit dřívější soubory. Počkej, až skončí."
+    "wazuh_pack_in_work": "Na tomto připojení běží běh obsahového balíčku, nebo ještě musí vrátit dřívější soubory. Počkej, až skončí.",
+    "neopbx_failed": "Propojení s NeoPBX nelze načíst ani uložit.",
+    "neopbx_body": "Požadavek není objekt JSON s poli.",
+    "neopbx_address": "Zadejte adresu konzole NeoPBX začínající https:// nebo http://.",
+    "neopbx_token": "Zadejte token API NeoPBX, nejvýše 512 znaků, spolu s adresou.",
+    "neopbx_extension": "Linka má 1 až 15 číslic a patří účtu této konzole.",
+    "neopbx_incomplete": "Propojení lze zapnout jen s adresou a tokenem API.",
+    "neopbx_off": "Propojení s NeoPBX je vypnuté.",
+    "neopbx_number": "Zadejte telefonní číslo, například +49 30 23125700.",
+    "neopbx_query": "Zadejte number= ve formátu E.164 nebo q= se 2 až 100 znaky.",
+    "neopbx_unreachable": "NeoPBX není dostupný.",
+    "neopbx_timeout": "NeoPBX neodpověděl včas.",
+    "neopbx_sign_in": "NeoPBX nepřijal token API.",
+    "neopbx_forbidden": "Tokenu API NeoPBX chybí potřebné oprávnění.",
+    "neopbx_no_extension": "NeoPBX nemá pro váš účet žádnou linku. Požádejte správce, aby ji přidal v části Integrace, NeoPBX.",
+    "neopbx_refused": "NeoPBX hovor odmítl. Zkontrolujte číslo.",
+    "neopbx_bad_answer": "Odpověď NeoPBX nelze přečíst.",
+    "neopbx_server_failed": "V NeoPBX došlo k chybě. Zkuste to později.",
+    "neopbx_forbidden_people": "Vyhledávání osob vyžaduje také oprávnění zobrazit účty."
   },
   "wazuh": {
     "title": "Wazuh",

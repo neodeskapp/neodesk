@@ -2601,7 +2601,9 @@
     "action_wazuh_pack_installed": "Wazuh: ثُبّتت حزمة المحتوى",
     "action_wazuh_pack_uninstall_failed": "Wazuh: فشلت إزالة حزمة المحتوى",
     "action_wazuh_pack_uninstalled": "Wazuh: أُزيلت حزمة المحتوى",
-    "action_wazuh_pack_staged": "Wazuh: جُهّزت حزمة المحتوى وتنتظر إعادة التشغيل"
+    "action_wazuh_pack_staged": "Wazuh: جُهّزت حزمة المحتوى وتنتظر إعادة التشغيل",
+    "action_neopbx_link_changed": "NeoPBX: تم تغيير الربط",
+    "action_neopbx_call_started": "NeoPBX: بدأت مكالمة"
   },
   "generator": {
     "errors": {
@@ -11985,7 +11987,25 @@
     "wazuh_setup_running": "يعمل إعداد أو إزالة على هذا الاتصال الآن. حاول مجددًا عند انتهائه.",
     "wazuh_connection_changed_meanwhile": "تغيّر الاتصال في هذه الأثناء. حمّله مجددًا وكرّر التغيير.",
     "wazuh_pack_busy": "تعمل الآن عملية أخرى لحزمة المحتوى، أو تُستعاد عملية توقفت في منتصفها. حاول مرة أخرى عندما تنتهي.",
-    "wazuh_pack_in_work": "تعمل عملية لحزمة المحتوى على هذا الاتصال، أو لا تزال لديها ملفات سابقة يجب إرجاعها. انتظر حتى تنتهي."
+    "wazuh_pack_in_work": "تعمل عملية لحزمة المحتوى على هذا الاتصال، أو لا تزال لديها ملفات سابقة يجب إرجاعها. انتظر حتى تنتهي.",
+    "neopbx_failed": "تعذّرت قراءة ربط NeoPBX أو حفظه.",
+    "neopbx_body": "الطلب ليس كائن JSON بالحقول.",
+    "neopbx_address": "أدخل عنوان وحدة تحكم NeoPBX يبدأ بـ https:// أو http://.",
+    "neopbx_token": "أدخل رمز API الخاص بـ NeoPBX، بحد أقصى 512 حرفًا، مع العنوان.",
+    "neopbx_extension": "الرقم الداخلي من 1 إلى 15 رقمًا، لحساب في وحدة التحكم هذه.",
+    "neopbx_incomplete": "لا يمكن تشغيل الربط إلا مع عنوان ورمز API.",
+    "neopbx_off": "ربط NeoPBX متوقف.",
+    "neopbx_number": "أدخل رقم هاتف، مثل +49 30 23125700.",
+    "neopbx_query": "أرسل number= بصيغة E.164 أو q= من 2 إلى 100 حرف.",
+    "neopbx_unreachable": "تعذّر الوصول إلى NeoPBX.",
+    "neopbx_timeout": "لم يستجب NeoPBX في الوقت المحدد.",
+    "neopbx_sign_in": "لم يقبل NeoPBX رمز API.",
+    "neopbx_forbidden": "رمز API الخاص بـ NeoPBX يفتقد صلاحية لازمة لذلك.",
+    "neopbx_no_extension": "لا يوجد لدى NeoPBX رقم داخلي لحسابك. اطلب من المسؤول إضافته ضمن التكاملات، NeoPBX.",
+    "neopbx_refused": "رفض NeoPBX المكالمة. تحقق من الرقم.",
+    "neopbx_bad_answer": "تعذّرت قراءة رد NeoPBX.",
+    "neopbx_server_failed": "حدث خطأ في NeoPBX. حاول مرة أخرى لاحقًا.",
+    "neopbx_forbidden_people": "يتطلب البحث عن الأشخاص أيضًا صلاحية عرض الحسابات."
   },
   "wazuh": {
     "title": "Wazuh",

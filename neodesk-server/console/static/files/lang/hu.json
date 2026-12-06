@@ -2594,7 +2594,9 @@
     "action_wazuh_pack_installed": "Wazuh: tartalomcsomag telepítve",
     "action_wazuh_pack_uninstall_failed": "Wazuh: a tartalomcsomag eltávolítása nem sikerült",
     "action_wazuh_pack_uninstalled": "Wazuh: tartalomcsomag eltávolítva",
-    "action_wazuh_pack_staged": "Wazuh: tartalomcsomag előkészítve, újraindításra vár"
+    "action_wazuh_pack_staged": "Wazuh: tartalomcsomag előkészítve, újraindításra vár",
+    "action_neopbx_link_changed": "NeoPBX: kapcsolat módosítva",
+    "action_neopbx_call_started": "NeoPBX: hívás indítva"
   },
   "generator": {
     "errors": {
@@ -11771,7 +11773,25 @@
     "wazuh_setup_running": "Ezen a kapcsolaton éppen beállítás vagy eltávolítás fut. Próbáld újra, ha befejeződött.",
     "wazuh_connection_changed_meanwhile": "A kapcsolat közben megváltozott. Töltsd be újra, és ismételd meg a módosítást.",
     "wazuh_pack_busy": "A tartalomcsomag egy másik futása éppen dolgozik, vagy egy félúton leállt futás visszaállítása zajlik. Próbáld újra, ha befejeződött.",
-    "wazuh_pack_in_work": "A tartalomcsomag egy futása ezen a kapcsolaton dolgozik, vagy még vissza kell tennie korábbi fájlokat. Várj, amíg befejeződik."
+    "wazuh_pack_in_work": "A tartalomcsomag egy futása ezen a kapcsolaton dolgozik, vagy még vissza kell tennie korábbi fájlokat. Várj, amíg befejeződik.",
+    "neopbx_failed": "A NeoPBX-kapcsolatot nem sikerült beolvasni vagy menteni.",
+    "neopbx_body": "A kérés nem a mezőket tartalmazó JSON-objektum.",
+    "neopbx_address": "Adja meg a NeoPBX-konzol címét, https:// vagy http:// kezdettel.",
+    "neopbx_token": "Adja meg a NeoPBX API-tokenjét, legfeljebb 512 karakter, a címmel együtt.",
+    "neopbx_extension": "A mellék 1–15 számjegy, ennek a konzolnak egy fiókjához.",
+    "neopbx_incomplete": "A kapcsolat csak címmel és API-tokennel lehet bekapcsolva.",
+    "neopbx_off": "A NeoPBX-kapcsolat ki van kapcsolva.",
+    "neopbx_number": "Adjon meg egy telefonszámot, például +49 30 23125700.",
+    "neopbx_query": "Adja meg a number= paramétert E.164 formában vagy a q= paramétert 2–100 karakterrel.",
+    "neopbx_unreachable": "A NeoPBX nem érhető el.",
+    "neopbx_timeout": "A NeoPBX nem válaszolt időben.",
+    "neopbx_sign_in": "A NeoPBX nem fogadta el az API-tokent.",
+    "neopbx_forbidden": "A NeoPBX API-tokenjéből hiányzik egy szükséges jogosultság.",
+    "neopbx_no_extension": "A NeoPBX-ben nincs mellék a fiókjához. Kérje meg egy rendszergazdát, hogy vegye fel az Integrációk, NeoPBX alatt.",
+    "neopbx_refused": "A NeoPBX elutasította a hívást. Ellenőrizze a számot.",
+    "neopbx_bad_answer": "A NeoPBX válasza nem olvasható.",
+    "neopbx_server_failed": "Hiba történt a NeoPBX-ben. Próbálja újra később.",
+    "neopbx_forbidden_people": "A személyek kereséséhez a fiókok megtekintésére vonatkozó jogosultság is kell."
   },
   "wazuh": {
     "title": "Wazuh",

@@ -2594,7 +2594,9 @@
     "action_wazuh_pack_installed": "Wazuh: içerik paketi kuruldu",
     "action_wazuh_pack_uninstall_failed": "Wazuh: içerik paketi kaldırılamadı",
     "action_wazuh_pack_uninstalled": "Wazuh: içerik paketi kaldırıldı",
-    "action_wazuh_pack_staged": "Wazuh: içerik paketi hazırlandı, yeniden başlatma bekliyor"
+    "action_wazuh_pack_staged": "Wazuh: içerik paketi hazırlandı, yeniden başlatma bekliyor",
+    "action_neopbx_link_changed": "NeoPBX: bağlantı değiştirildi",
+    "action_neopbx_call_started": "NeoPBX: arama başlatıldı"
   },
   "generator": {
     "errors": {
@@ -11771,7 +11773,25 @@
     "wazuh_setup_running": "Bu bağlantıda bir kurulum veya kaldırma işlemi sürüyor. Bittiğinde tekrar dene.",
     "wazuh_connection_changed_meanwhile": "Bağlantı bu arada değişti. Yeniden yükle ve değişikliği tekrarla.",
     "wazuh_pack_busy": "İçerik paketinin başka bir çalıştırması sürüyor veya yarıda kalan bir çalıştırma geri alınıyor. Bittiğinde tekrar dene.",
-    "wazuh_pack_in_work": "Bu bağlantıda içerik paketinin bir çalıştırması sürüyor veya hâlâ önceki dosyaları geri koyması gerekiyor. Bitene kadar bekle."
+    "wazuh_pack_in_work": "Bu bağlantıda içerik paketinin bir çalıştırması sürüyor veya hâlâ önceki dosyaları geri koyması gerekiyor. Bitene kadar bekle.",
+    "neopbx_failed": "NeoPBX bağlantısı okunamadı veya kaydedilemedi.",
+    "neopbx_body": "İstek, alanlardan oluşan bir JSON nesnesi değil.",
+    "neopbx_address": "https:// veya http:// ile başlayan NeoPBX konsolu adresini girin.",
+    "neopbx_token": "Adresle birlikte NeoPBX API belirtecini girin, en fazla 512 karakter.",
+    "neopbx_extension": "Dahili numara, bu konsolun bir hesabı için 1 ila 15 rakamdır.",
+    "neopbx_incomplete": "Bağlantı yalnızca bir adres ve API belirteciyle açık olabilir.",
+    "neopbx_off": "NeoPBX bağlantısı kapalı.",
+    "neopbx_number": "+49 30 23125700 gibi bir telefon numarası girin.",
+    "neopbx_query": "E.164 biçiminde number= ya da 2 ila 100 karakterlik q= verin.",
+    "neopbx_unreachable": "NeoPBX'e ulaşılamadı.",
+    "neopbx_timeout": "NeoPBX zamanında yanıt vermedi.",
+    "neopbx_sign_in": "NeoPBX API belirtecini kabul etmedi.",
+    "neopbx_forbidden": "NeoPBX API belirtecinde gereken bir izin eksik.",
+    "neopbx_no_extension": "NeoPBX'te hesabınız için dahili numara yok. Bir yöneticiden Entegrasyonlar, NeoPBX altında eklemesini isteyin.",
+    "neopbx_refused": "NeoPBX aramayı reddetti. Numarayı kontrol edin.",
+    "neopbx_bad_answer": "NeoPBX'in yanıtı okunamadı.",
+    "neopbx_server_failed": "NeoPBX'te hata oluştu. Daha sonra tekrar deneyin.",
+    "neopbx_forbidden_people": "Kişileri aramak için hesapları görme izni de gerekir."
   },
   "wazuh": {
     "title": "Wazuh",

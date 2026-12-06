@@ -2588,7 +2588,9 @@
     "action_wazuh_pack_installed": "Wazuh: inhoudspakket geïnstalleerd",
     "action_wazuh_pack_uninstall_failed": "Wazuh: verwijderen van inhoudspakket mislukt",
     "action_wazuh_pack_uninstalled": "Wazuh: inhoudspakket verwijderd",
-    "action_wazuh_pack_staged": "Wazuh: inhoudspakket klaargezet, wacht op herstart"
+    "action_wazuh_pack_staged": "Wazuh: inhoudspakket klaargezet, wacht op herstart",
+    "action_neopbx_link_changed": "NeoPBX: koppeling gewijzigd",
+    "action_neopbx_call_started": "NeoPBX: gesprek gestart"
   },
   "generator": {
     "errors": {
@@ -11765,7 +11767,25 @@
     "wazuh_setup_running": "Er loopt een installatie of verwijdering voor deze verbinding. Probeer het opnieuw als die klaar is.",
     "wazuh_connection_changed_meanwhile": "De verbinding is intussen gewijzigd. Laad haar opnieuw en herhaal de wijziging.",
     "wazuh_pack_busy": "Er loopt een andere run van het inhoudspakket, of een run die halverwege stopte wordt teruggezet. Probeer het opnieuw als die klaar is.",
-    "wazuh_pack_in_work": "Een run van het inhoudspakket werkt aan deze verbinding of moet nog eerdere bestanden terugzetten. Wacht tot die klaar is."
+    "wazuh_pack_in_work": "Een run van het inhoudspakket werkt aan deze verbinding of moet nog eerdere bestanden terugzetten. Wacht tot die klaar is.",
+    "neopbx_failed": "De NeoPBX-koppeling kon niet worden gelezen of opgeslagen.",
+    "neopbx_body": "Het verzoek is geen JSON-object met de velden.",
+    "neopbx_address": "Voer het adres van de NeoPBX-console in, beginnend met https:// of http://.",
+    "neopbx_token": "Voer het API-token van NeoPBX in, hooguit 512 tekens, samen met het adres.",
+    "neopbx_extension": "Een toestel heeft 1 tot 15 cijfers en hoort bij een account van deze console.",
+    "neopbx_incomplete": "De koppeling kan alleen aan staan met een adres en een API-token.",
+    "neopbx_off": "De NeoPBX-koppeling staat uit.",
+    "neopbx_number": "Voer een telefoonnummer in, zoals +49 30 23125700.",
+    "neopbx_query": "Geef number= in E.164 of q= met 2 tot 100 tekens.",
+    "neopbx_unreachable": "NeoPBX was niet bereikbaar.",
+    "neopbx_timeout": "NeoPBX antwoordde niet op tijd.",
+    "neopbx_sign_in": "NeoPBX accepteerde het API-token niet.",
+    "neopbx_forbidden": "Het API-token van NeoPBX mist een benodigde machtiging.",
+    "neopbx_no_extension": "NeoPBX heeft geen toestel voor je account. Vraag een beheerder het jouwe toe te voegen onder Integraties, NeoPBX.",
+    "neopbx_refused": "NeoPBX weigerde het gesprek. Controleer het nummer.",
+    "neopbx_bad_answer": "Het antwoord van NeoPBX kon niet worden gelezen.",
+    "neopbx_server_failed": "Er ging iets mis bij NeoPBX. Probeer het later opnieuw.",
+    "neopbx_forbidden_people": "Voor het opzoeken van personen is ook de machtiging nodig om accounts te zien."
   },
   "wazuh": {
     "title": "Wazuh",

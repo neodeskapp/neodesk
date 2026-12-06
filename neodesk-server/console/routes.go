@@ -41,6 +41,7 @@ import (
 	maintenanceroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/maintenance"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/meshcentral"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/ndapi"
+	neopbxroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/neopbx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/network"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/onboard"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/organizations"
@@ -195,6 +196,7 @@ func registerRoutes(d *kit.Deps, backups *backup.Service) {
 	integrationroutes.Register(d)             // webhooks, notification channels and their delivery log
 	mailintakeroutes.Register(d)              // the mailboxes that open tickets from mails
 	wazuhroutes.Register(d)                   // the connections to Wazuh servers, their test and setup
+	neopbxroutes.Register(d)                  // the link to a NeoPBX phone system: lookup, click to call, incoming calls
 	devicelogin.Register(d)                   // NeoDesk Desktop's sign-in through the console (Allow page)
 	sitesroutes.Register(d)                   // sites and relay nodes; after the device group, whose scope check guards /api/devices/{id}/site
 	addressbookroutes.Register(d)             // shared address books, their members and rules

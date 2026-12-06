@@ -2592,7 +2592,9 @@
     "action_wazuh_pack_installed": "Wazuh : pack de contenu installé",
     "action_wazuh_pack_uninstall_failed": "Wazuh : échec de la suppression du pack de contenu",
     "action_wazuh_pack_uninstalled": "Wazuh : pack de contenu supprimé",
-    "action_wazuh_pack_staged": "Wazuh : pack de contenu préparé, en attente d'un redémarrage"
+    "action_wazuh_pack_staged": "Wazuh : pack de contenu préparé, en attente d'un redémarrage",
+    "action_neopbx_link_changed": "NeoPBX : liaison modifiée",
+    "action_neopbx_call_started": "NeoPBX : appel lancé"
   },
   "generator": {
     "errors": {
@@ -11769,7 +11771,25 @@
     "wazuh_setup_running": "Une configuration ou une suppression est en cours sur cette connexion. Réessayez quand elle sera terminée.",
     "wazuh_connection_changed_meanwhile": "La connexion a changé entre-temps. Rechargez-la et refaites la modification.",
     "wazuh_pack_busy": "Une autre exécution du pack de contenu est en cours, ou une exécution arrêtée à mi-chemin est en cours de restauration. Réessayez quand elle sera terminée.",
-    "wazuh_pack_in_work": "Une exécution du pack de contenu travaille sur cette connexion ou doit encore remettre des fichiers d'avant. Attendez qu'elle soit terminée."
+    "wazuh_pack_in_work": "Une exécution du pack de contenu travaille sur cette connexion ou doit encore remettre des fichiers d'avant. Attendez qu'elle soit terminée.",
+    "neopbx_failed": "La liaison NeoPBX n'a pas pu être lue ni enregistrée.",
+    "neopbx_body": "La requête n'est pas un objet JSON avec les champs.",
+    "neopbx_address": "Saisissez l'adresse de la console NeoPBX, commençant par https:// ou http://.",
+    "neopbx_token": "Saisissez le jeton d'API de NeoPBX, 512 caractères au plus, avec l'adresse.",
+    "neopbx_extension": "Un poste compte 1 à 15 chiffres, pour un compte de cette console.",
+    "neopbx_incomplete": "La liaison ne peut être active qu'avec une adresse et un jeton d'API.",
+    "neopbx_off": "La liaison NeoPBX est désactivée.",
+    "neopbx_number": "Saisissez un numéro de téléphone, par exemple +49 30 23125700.",
+    "neopbx_query": "Indiquez number= au format E.164 ou q= de 2 à 100 caractères.",
+    "neopbx_unreachable": "NeoPBX est injoignable.",
+    "neopbx_timeout": "NeoPBX n'a pas répondu à temps.",
+    "neopbx_sign_in": "NeoPBX n'a pas accepté le jeton d'API.",
+    "neopbx_forbidden": "Il manque au jeton d'API de NeoPBX une autorisation nécessaire.",
+    "neopbx_no_extension": "NeoPBX n'a aucun poste pour votre compte. Demandez à un administrateur d'ajouter le vôtre dans Intégrations, NeoPBX.",
+    "neopbx_refused": "NeoPBX a refusé l'appel. Vérifiez le numéro.",
+    "neopbx_bad_answer": "La réponse de NeoPBX est illisible.",
+    "neopbx_server_failed": "NeoPBX a rencontré une erreur. Réessayez plus tard.",
+    "neopbx_forbidden_people": "La recherche de personnes demande aussi l'autorisation de voir les comptes."
   },
   "wazuh": {
     "title": "Wazuh",

@@ -2596,7 +2596,9 @@
         "action_wazuh_pack_installed": "Wazuh: content pack installed",
         "action_wazuh_pack_uninstall_failed": "Wazuh: content pack removal failed",
         "action_wazuh_pack_uninstalled": "Wazuh: content pack removed",
-        "action_wazuh_pack_staged": "Wazuh: content pack staged, waits for a restart"
+        "action_wazuh_pack_staged": "Wazuh: content pack staged, waits for a restart",
+        "action_neopbx_link_changed": "NeoPBX: link changed",
+        "action_neopbx_call_started": "NeoPBX: call started"
     },
     "generator": {
         "errors": {
@@ -11765,7 +11767,25 @@
         "wazuh_setup_running": "A setup or a removal is working on this connection. Try again when it is done.",
         "wazuh_connection_changed_meanwhile": "The connection changed meanwhile. Load it again and repeat the change.",
         "wazuh_pack_busy": "Another run of the content pack is working, or one that stopped half way is being put back. Try again when it has ended.",
-        "wazuh_pack_in_work": "A run of the content pack is working on this connection, or still has files of before to put back. Wait until it has ended."
+        "wazuh_pack_in_work": "A run of the content pack is working on this connection, or still has files of before to put back. Wait until it has ended.",
+        "neopbx_failed": "The NeoPBX link could not be read or saved.",
+        "neopbx_body": "The request is not a JSON object of the fields.",
+        "neopbx_address": "Enter the NeoPBX console's address, starting with https:// or http://.",
+        "neopbx_token": "Enter NeoPBX's API token, at most 512 characters, together with the address.",
+        "neopbx_extension": "An extension is 1 to 15 digits, for an account of this console.",
+        "neopbx_incomplete": "The link can only be on with an address and an API token.",
+        "neopbx_off": "The NeoPBX link is off.",
+        "neopbx_number": "Enter a phone number, such as +49 30 23125700.",
+        "neopbx_query": "Give number= in E.164 or q= with 2 to 100 characters.",
+        "neopbx_unreachable": "NeoPBX could not be reached.",
+        "neopbx_timeout": "NeoPBX did not answer in time.",
+        "neopbx_sign_in": "NeoPBX did not accept the API token.",
+        "neopbx_forbidden": "NeoPBX's API token lacks a permission this needs.",
+        "neopbx_no_extension": "NeoPBX has no extension for your account. Ask an admin to add yours under Integrations, NeoPBX.",
+        "neopbx_refused": "NeoPBX refused the call. Check the number.",
+        "neopbx_bad_answer": "NeoPBX's answer could not be read.",
+        "neopbx_server_failed": "NeoPBX failed. Try again later.",
+        "neopbx_forbidden_people": "Looking up people needs the permission to see accounts too."
     },
     "wazuh": {
         "title": "Wazuh",

@@ -9,6 +9,10 @@
    "summary": "What people did on devices: the activity agents report"
   },
   {
+   "name": "address-books",
+   "summary": "Shared address books, their members and each member's rule"
+  },
+  {
    "name": "api-tokens",
    "summary": "API tokens for scripts, this command line and AI agents"
   },
@@ -149,6 +153,10 @@
    "summary": "MeshCentral devices, groups and recordings"
   },
   {
+   "name": "neopbx",
+   "summary": "The link to a NeoPBX phone system: lookup of callers, click to call and incoming calls"
+  },
+  {
    "name": "network",
    "summary": "Network checks: targets, monitoring, ping and port tests"
   },
@@ -223,10 +231,6 @@
   {
    "name": "sites",
    "summary": "Sites with their networks and relay nodes, and pinning devices and folders to a site"
-  },
-  {
-   "name": "address-books",
-   "summary": "Shared address books, their members and each member's rule"
   },
   {
    "name": "strategies",
@@ -12322,6 +12326,119 @@
    ],
    "permission": "enrollment.manage",
    "description": "Only presets of fields you see are shown."
+  },
+  {
+   "name": "neopbx show",
+   "summary": "Show the link to a NeoPBX phone system, with the token only as set or not.",
+   "route": "GET /api/integrations/neopbx",
+   "permission": "server.config"
+  },
+  {
+   "name": "neopbx set",
+   "summary": "Change the link to a NeoPBX phone system.",
+   "description": "Flags left out keep their value. The token is write-only and bound to the address's host: an address on another host removes it. The link can be on only with an address and a token. Extensions by account id go in with --data.",
+   "route": "PUT /api/integrations/neopbx",
+   "flags": [
+    {
+     "name": "enabled",
+     "in": "body",
+     "type": "bool",
+     "help": "true switches the link on, false off"
+    },
+    {
+     "name": "address",
+     "in": "body",
+     "type": "string",
+     "help": "the NeoPBX console's address, such as https://pbx.example.com",
+     "field": "url"
+    },
+    {
+     "name": "pbx-token",
+     "in": "body",
+     "type": "string",
+     "help": "an API token of NeoPBX with extension.view, user.view, call.view and call.control",
+     "secret": true,
+     "field": "token"
+    }
+   ],
+   "permission": "server.config",
+   "secrets": true,
+   "examples": [
+    "neodesk neopbx set --address https://pbx.example.com --pbx-token-stdin --enabled true",
+    "neodesk neopbx set --data '{\"extensions\":{\"12\":\"201\"}}'"
+   ]
+  },
+  {
+   "name": "neopbx test",
+   "summary": "Ask NeoPBX with the stored address and token.",
+   "route": "POST /api/integrations/neopbx/test",
+   "permission": "server.config"
+  },
+  {
+   "name": "neopbx contacts",
+   "summary": "Find people by phone number or text, with their computers, as NeoPBX's lookup provider does.",
+   "route": "GET /api/integrations/neopbx/contacts",
+   "flags": [
+    {
+     "name": "number",
+     "in": "query",
+     "type": "string",
+     "help": "a phone number in E.164, such as +493023125700"
+    },
+    {
+     "name": "q",
+     "in": "query",
+     "type": "string",
+     "help": "2 to 100 characters of a user name, name or e-mail address"
+    }
+   ],
+   "permission": "device.view",
+   "rows": "data.items",
+   "columns": [
+    "id",
+    "name",
+    "email",
+    "phone"
+   ],
+   "examples": [
+    "neodesk neopbx contacts --number +493023125700",
+    "neodesk neopbx contacts --q vogel"
+   ],
+   "description": "Needs user.view too. The computers are those whose user is the account, as far as your account may see them."
+  },
+  {
+   "name": "neopbx me",
+   "summary": "Show whether you can call through NeoPBX, and from which extension.",
+   "route": "GET /api/integrations/neopbx/me"
+  },
+  {
+   "name": "neopbx call",
+   "summary": "Call a number from your extension at NeoPBX: your phones ring first.",
+   "route": "POST /api/integrations/neopbx/call",
+   "flags": [
+    {
+     "name": "number",
+     "in": "body",
+     "type": "string",
+     "help": "the number to call, such as +49 30 23125700",
+     "required": true
+    }
+   ],
+   "examples": [
+    "neodesk neopbx call --number '+49 30 23125700'"
+   ]
+  },
+  {
+   "name": "neopbx incoming",
+   "summary": "List the calls that ring at your extension now, with the caller's people and computers.",
+   "route": "GET /api/integrations/neopbx/incoming",
+   "rows": "data.items",
+   "columns": [
+    "call_id",
+    "number",
+    "name",
+    "started_at"
+   ]
   },
   {
    "name": "reports device-fields",

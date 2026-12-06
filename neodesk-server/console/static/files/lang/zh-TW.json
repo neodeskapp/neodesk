@@ -2592,7 +2592,9 @@
     "action_wazuh_pack_installed": "Wazuh：已安裝內容套件",
     "action_wazuh_pack_uninstall_failed": "Wazuh：內容套件移除失敗",
     "action_wazuh_pack_uninstalled": "Wazuh：已移除內容套件",
-    "action_wazuh_pack_staged": "Wazuh：內容套件已就緒，等待重新啟動"
+    "action_wazuh_pack_staged": "Wazuh：內容套件已就緒，等待重新啟動",
+    "action_neopbx_link_changed": "NeoPBX：已變更連結",
+    "action_neopbx_call_started": "NeoPBX：已發起通話"
   },
   "generator": {
     "errors": {
@@ -11769,7 +11771,25 @@
     "wazuh_setup_running": "此連線正在進行設定或移除。完成後請再試一次。",
     "wazuh_connection_changed_meanwhile": "在此期間連線已變更。請重新載入並重複變更。",
     "wazuh_pack_busy": "內容套件的另一次執行正在進行，或正在還原中途停止的執行。請在它結束後再試一次。",
-    "wazuh_pack_in_work": "內容套件的執行正在此連線上進行，或仍需放回先前的檔案。請等到它結束。"
+    "wazuh_pack_in_work": "內容套件的執行正在此連線上進行，或仍需放回先前的檔案。請等到它結束。",
+    "neopbx_failed": "無法讀取或儲存 NeoPBX 連結。",
+    "neopbx_body": "請求不是包含欄位的 JSON 物件。",
+    "neopbx_address": "請輸入以 https:// 或 http:// 開頭的 NeoPBX 主控台位址。",
+    "neopbx_token": "請連同位址輸入 NeoPBX 的 API 權杖，最多 512 個字元。",
+    "neopbx_extension": "分機為 1 到 15 位數字，屬於此主控台的帳號。",
+    "neopbx_incomplete": "只有在有位址和 API 權杖時才能開啟連結。",
+    "neopbx_off": "NeoPBX 連結已關閉。",
+    "neopbx_number": "請輸入電話號碼，例如 +49 30 23125700。",
+    "neopbx_query": "請提供 E.164 格式的 number= 或 2 到 100 個字元的 q=。",
+    "neopbx_unreachable": "無法連線到 NeoPBX。",
+    "neopbx_timeout": "NeoPBX 未及時回應。",
+    "neopbx_sign_in": "NeoPBX 不接受該 API 權杖。",
+    "neopbx_forbidden": "NeoPBX 的 API 權杖缺少所需的權限。",
+    "neopbx_no_extension": "NeoPBX 沒有你帳號的分機。請管理員在「整合」的 NeoPBX 中新增。",
+    "neopbx_refused": "NeoPBX 拒絕了此通話。請檢查號碼。",
+    "neopbx_bad_answer": "無法讀取 NeoPBX 的回應。",
+    "neopbx_server_failed": "NeoPBX 發生錯誤。請稍後再試。",
+    "neopbx_forbidden_people": "查詢人員還需要檢視帳號的權限。"
   },
   "wazuh": {
     "title": "Wazuh",

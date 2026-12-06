@@ -2596,7 +2596,9 @@
     "action_wazuh_pack_installed": "Wazuh: pachet de conținut instalat",
     "action_wazuh_pack_uninstall_failed": "Wazuh: eliminarea pachetului de conținut a eșuat",
     "action_wazuh_pack_uninstalled": "Wazuh: pachet de conținut eliminat",
-    "action_wazuh_pack_staged": "Wazuh: pachet de conținut pregătit, așteaptă o repornire"
+    "action_wazuh_pack_staged": "Wazuh: pachet de conținut pregătit, așteaptă o repornire",
+    "action_neopbx_link_changed": "NeoPBX: legătură modificată",
+    "action_neopbx_call_started": "NeoPBX: apel inițiat"
   },
   "generator": {
     "errors": {
@@ -11836,7 +11838,25 @@
     "wazuh_setup_running": "O configurare sau o eliminare rulează pe această conexiune. Încearcă din nou după ce se termină.",
     "wazuh_connection_changed_meanwhile": "Conexiunea s-a schimbat între timp. Încarc-o din nou și repetă modificarea.",
     "wazuh_pack_busy": "O altă rulare a pachetului de conținut este în curs sau una oprită la jumătate este readusă. Încearcă din nou după ce s-a încheiat.",
-    "wazuh_pack_in_work": "O rulare a pachetului de conținut lucrează pe această conexiune sau mai are de pus la loc fișiere de dinainte. Așteaptă până se încheie."
+    "wazuh_pack_in_work": "O rulare a pachetului de conținut lucrează pe această conexiune sau mai are de pus la loc fișiere de dinainte. Așteaptă până se încheie.",
+    "neopbx_failed": "Legătura NeoPBX nu a putut fi citită sau salvată.",
+    "neopbx_body": "Cererea nu este un obiect JSON cu câmpurile.",
+    "neopbx_address": "Introduceți adresa consolei NeoPBX, care începe cu https:// sau http://.",
+    "neopbx_token": "Introduceți tokenul API NeoPBX, cel mult 512 caractere, împreună cu adresa.",
+    "neopbx_extension": "Un interior are între 1 și 15 cifre, pentru un cont al acestei console.",
+    "neopbx_incomplete": "Legătura poate fi pornită doar cu o adresă și un token API.",
+    "neopbx_off": "Legătura NeoPBX este oprită.",
+    "neopbx_number": "Introduceți un număr de telefon, de exemplu +49 30 23125700.",
+    "neopbx_query": "Indicați number= în E.164 sau q= cu 2 până la 100 de caractere.",
+    "neopbx_unreachable": "NeoPBX nu a putut fi contactat.",
+    "neopbx_timeout": "NeoPBX nu a răspuns la timp.",
+    "neopbx_sign_in": "NeoPBX nu a acceptat tokenul API.",
+    "neopbx_forbidden": "Tokenului API NeoPBX îi lipsește o permisiune necesară.",
+    "neopbx_no_extension": "NeoPBX nu are niciun interior pentru contul dvs. Cereți unui administrator să îl adauge la Integrări, NeoPBX.",
+    "neopbx_refused": "NeoPBX a refuzat apelul. Verificați numărul.",
+    "neopbx_bad_answer": "Răspunsul NeoPBX nu a putut fi citit.",
+    "neopbx_server_failed": "NeoPBX a eșuat. Încercați din nou mai târziu.",
+    "neopbx_forbidden_people": "Căutarea persoanelor necesită și permisiunea de a vedea conturile."
   },
   "wazuh": {
     "title": "Wazuh",

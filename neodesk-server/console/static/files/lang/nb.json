@@ -2594,7 +2594,9 @@
     "action_wazuh_pack_installed": "Wazuh: innholdspakke installert",
     "action_wazuh_pack_uninstall_failed": "Wazuh: fjerning av innholdspakke mislyktes",
     "action_wazuh_pack_uninstalled": "Wazuh: innholdspakke fjernet",
-    "action_wazuh_pack_staged": "Wazuh: innholdspakke klargjort, venter på omstart"
+    "action_wazuh_pack_staged": "Wazuh: innholdspakke klargjort, venter på omstart",
+    "action_neopbx_link_changed": "NeoPBX: kobling endret",
+    "action_neopbx_call_started": "NeoPBX: samtale startet"
   },
   "generator": {
     "errors": {
@@ -11771,7 +11773,25 @@
     "wazuh_setup_running": "Et oppsett eller en fjerning pågår for denne tilkoblingen. Prøv igjen når det er ferdig.",
     "wazuh_connection_changed_meanwhile": "Tilkoblingen er endret i mellomtiden. Last den inn på nytt og gjenta endringen.",
     "wazuh_pack_busy": "En annen kjøring av innholdspakken pågår, eller en som stoppet halvveis blir satt tilbake. Prøv igjen når den er ferdig.",
-    "wazuh_pack_in_work": "En kjøring av innholdspakken arbeider på denne tilkoblingen eller må fortsatt legge tilbake tidligere filer. Vent til den er ferdig."
+    "wazuh_pack_in_work": "En kjøring av innholdspakken arbeider på denne tilkoblingen eller må fortsatt legge tilbake tidligere filer. Vent til den er ferdig.",
+    "neopbx_failed": "NeoPBX-koblingen kunne ikke leses eller lagres.",
+    "neopbx_body": "Forespørselen er ikke et JSON-objekt med feltene.",
+    "neopbx_address": "Skriv inn adressen til NeoPBX-konsollen, som starter med https:// eller http://.",
+    "neopbx_token": "Skriv inn NeoPBX sitt API-token, høyst 512 tegn, sammen med adressen.",
+    "neopbx_extension": "Et internnummer er 1 til 15 sifre, for en konto i denne konsollen.",
+    "neopbx_incomplete": "Koblingen kan bare være på med en adresse og et API-token.",
+    "neopbx_off": "NeoPBX-koblingen er av.",
+    "neopbx_number": "Skriv inn et telefonnummer, for eksempel +49 30 23125700.",
+    "neopbx_query": "Oppgi number= i E.164 eller q= med 2 til 100 tegn.",
+    "neopbx_unreachable": "NeoPBX kunne ikke nås.",
+    "neopbx_timeout": "NeoPBX svarte ikke i tide.",
+    "neopbx_sign_in": "NeoPBX godtok ikke API-tokenet.",
+    "neopbx_forbidden": "NeoPBX sitt API-token mangler en nødvendig tillatelse.",
+    "neopbx_no_extension": "NeoPBX har ikke noe internnummer for kontoen din. Be en administrator legge til ditt under Integrasjoner, NeoPBX.",
+    "neopbx_refused": "NeoPBX avviste samtalen. Kontroller nummeret.",
+    "neopbx_bad_answer": "Svaret fra NeoPBX kunne ikke leses.",
+    "neopbx_server_failed": "NeoPBX feilet. Prøv igjen senere.",
+    "neopbx_forbidden_people": "Oppslag av personer krever også tillatelse til å se kontoer."
   },
   "wazuh": {
     "title": "Wazuh",

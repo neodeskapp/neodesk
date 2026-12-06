@@ -2594,7 +2594,9 @@
     "action_wazuh_pack_installed": "Wazuh: đã cài gói nội dung",
     "action_wazuh_pack_uninstall_failed": "Wazuh: gỡ gói nội dung thất bại",
     "action_wazuh_pack_uninstalled": "Wazuh: đã gỡ gói nội dung",
-    "action_wazuh_pack_staged": "Wazuh: đã chuẩn bị gói nội dung, chờ khởi động lại"
+    "action_wazuh_pack_staged": "Wazuh: đã chuẩn bị gói nội dung, chờ khởi động lại",
+    "action_neopbx_link_changed": "NeoPBX: đã đổi liên kết",
+    "action_neopbx_call_started": "NeoPBX: đã bắt đầu cuộc gọi"
   },
   "generator": {
     "errors": {
@@ -11771,7 +11773,25 @@
     "wazuh_setup_running": "Một thao tác thiết lập hoặc xóa đang chạy trên kết nối này. Hãy thử lại khi hoàn tất.",
     "wazuh_connection_changed_meanwhile": "Kết nối đã thay đổi trong lúc đó. Hãy tải lại và thực hiện lại thay đổi.",
     "wazuh_pack_busy": "Một lần chạy khác của gói nội dung đang hoạt động, hoặc một lần chạy dừng giữa chừng đang được khôi phục. Hãy thử lại khi nó kết thúc.",
-    "wazuh_pack_in_work": "Một lần chạy của gói nội dung đang hoạt động trên kết nối này, hoặc vẫn phải đặt lại các tệp trước đó. Hãy đợi đến khi nó kết thúc."
+    "wazuh_pack_in_work": "Một lần chạy của gói nội dung đang hoạt động trên kết nối này, hoặc vẫn phải đặt lại các tệp trước đó. Hãy đợi đến khi nó kết thúc.",
+    "neopbx_failed": "Không thể đọc hoặc lưu liên kết NeoPBX.",
+    "neopbx_body": "Yêu cầu không phải là đối tượng JSON gồm các trường.",
+    "neopbx_address": "Nhập địa chỉ bảng điều khiển NeoPBX, bắt đầu bằng https:// hoặc http://.",
+    "neopbx_token": "Nhập mã API của NeoPBX, tối đa 512 ký tự, cùng với địa chỉ.",
+    "neopbx_extension": "Số máy lẻ có từ 1 đến 15 chữ số, cho một tài khoản của bảng điều khiển này.",
+    "neopbx_incomplete": "Chỉ có thể bật liên kết khi có địa chỉ và mã API.",
+    "neopbx_off": "Liên kết NeoPBX đang tắt.",
+    "neopbx_number": "Nhập số điện thoại, ví dụ +49 30 23125700.",
+    "neopbx_query": "Cung cấp number= theo E.164 hoặc q= từ 2 đến 100 ký tự.",
+    "neopbx_unreachable": "Không thể kết nối tới NeoPBX.",
+    "neopbx_timeout": "NeoPBX không trả lời kịp thời.",
+    "neopbx_sign_in": "NeoPBX không chấp nhận mã API.",
+    "neopbx_forbidden": "Mã API của NeoPBX thiếu quyền cần thiết.",
+    "neopbx_no_extension": "NeoPBX không có số máy lẻ cho tài khoản của bạn. Hãy nhờ quản trị viên thêm tại Tích hợp, NeoPBX.",
+    "neopbx_refused": "NeoPBX đã từ chối cuộc gọi. Hãy kiểm tra số.",
+    "neopbx_bad_answer": "Không đọc được câu trả lời của NeoPBX.",
+    "neopbx_server_failed": "NeoPBX gặp lỗi. Hãy thử lại sau.",
+    "neopbx_forbidden_people": "Tra cứu người cũng cần quyền xem tài khoản."
   },
   "wazuh": {
     "title": "Wazuh",

@@ -2588,7 +2588,9 @@
     "action_wazuh_pack_installed": "Wazuh：已安装内容包",
     "action_wazuh_pack_uninstall_failed": "Wazuh：内容包移除失败",
     "action_wazuh_pack_uninstalled": "Wazuh：已移除内容包",
-    "action_wazuh_pack_staged": "Wazuh：内容包已就绪，等待重启"
+    "action_wazuh_pack_staged": "Wazuh：内容包已就绪，等待重启",
+    "action_neopbx_link_changed": "NeoPBX：已更改链接",
+    "action_neopbx_call_started": "NeoPBX：已发起通话"
   },
   "generator": {
     "errors": {
@@ -11765,7 +11767,25 @@
     "wazuh_setup_running": "此连接正在进行设置或删除。完成后请重试。",
     "wazuh_connection_changed_meanwhile": "在此期间连接已更改。请重新加载并重复更改。",
     "wazuh_pack_busy": "内容包的另一次运行正在进行，或正在还原中途停止的运行。请在其结束后重试。",
-    "wazuh_pack_in_work": "内容包的运行正在此连接上进行，或仍需放回之前的文件。请等待其结束。"
+    "wazuh_pack_in_work": "内容包的运行正在此连接上进行，或仍需放回之前的文件。请等待其结束。",
+    "neopbx_failed": "无法读取或保存 NeoPBX 链接。",
+    "neopbx_body": "请求不是包含字段的 JSON 对象。",
+    "neopbx_address": "请输入以 https:// 或 http:// 开头的 NeoPBX 控制台地址。",
+    "neopbx_token": "请连同地址输入 NeoPBX 的 API 令牌，最多 512 个字符。",
+    "neopbx_extension": "分机为 1 到 15 位数字，属于此控制台的账号。",
+    "neopbx_incomplete": "只有在有地址和 API 令牌时才能开启链接。",
+    "neopbx_off": "NeoPBX 链接已关闭。",
+    "neopbx_number": "请输入电话号码，例如 +49 30 23125700。",
+    "neopbx_query": "请提供 E.164 格式的 number= 或 2 到 100 个字符的 q=。",
+    "neopbx_unreachable": "无法连接到 NeoPBX。",
+    "neopbx_timeout": "NeoPBX 未及时响应。",
+    "neopbx_sign_in": "NeoPBX 不接受该 API 令牌。",
+    "neopbx_forbidden": "NeoPBX 的 API 令牌缺少所需的权限。",
+    "neopbx_no_extension": "NeoPBX 没有你账号的分机。请管理员在“集成”的 NeoPBX 中添加。",
+    "neopbx_refused": "NeoPBX 拒绝了此通话。请检查号码。",
+    "neopbx_bad_answer": "无法读取 NeoPBX 的响应。",
+    "neopbx_server_failed": "NeoPBX 出错。请稍后再试。",
+    "neopbx_forbidden_people": "查询人员还需要查看账号的权限。"
   },
   "wazuh": {
     "title": "Wazuh",

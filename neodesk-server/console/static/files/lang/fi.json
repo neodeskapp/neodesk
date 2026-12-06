@@ -2594,7 +2594,9 @@
     "action_wazuh_pack_installed": "Wazuh: sisältöpaketti asennettu",
     "action_wazuh_pack_uninstall_failed": "Wazuh: sisältöpaketin poisto epäonnistui",
     "action_wazuh_pack_uninstalled": "Wazuh: sisältöpaketti poistettu",
-    "action_wazuh_pack_staged": "Wazuh: sisältöpaketti valmisteltu, odottaa uudelleenkäynnistystä"
+    "action_wazuh_pack_staged": "Wazuh: sisältöpaketti valmisteltu, odottaa uudelleenkäynnistystä",
+    "action_neopbx_link_changed": "NeoPBX: yhteyttä muutettu",
+    "action_neopbx_call_started": "NeoPBX: puhelu aloitettu"
   },
   "generator": {
     "errors": {
@@ -11771,7 +11773,25 @@
     "wazuh_setup_running": "Tälle yhteydelle on käynnissä määritys tai poisto. Yritä uudelleen, kun se on valmis.",
     "wazuh_connection_changed_meanwhile": "Yhteys on muuttunut sillä välin. Lataa se uudelleen ja toista muutos.",
     "wazuh_pack_busy": "Sisältöpaketin toinen ajo on käynnissä, tai kesken pysähtynyttä ajoa palautetaan. Yritä uudelleen, kun se on päättynyt.",
-    "wazuh_pack_in_work": "Sisältöpaketin ajo työskentelee tällä yhteydellä tai sen on vielä palautettava aiemmat tiedostot. Odota, kunnes se on päättynyt."
+    "wazuh_pack_in_work": "Sisältöpaketin ajo työskentelee tällä yhteydellä tai sen on vielä palautettava aiemmat tiedostot. Odota, kunnes se on päättynyt.",
+    "neopbx_failed": "NeoPBX-yhteyttä ei voitu lukea tai tallentaa.",
+    "neopbx_body": "Pyyntö ei ole kenttien JSON-objekti.",
+    "neopbx_address": "Anna NeoPBX-konsolin osoite, joka alkaa https:// tai http://.",
+    "neopbx_token": "Anna NeoPBX:n API-tunnus, enintään 512 merkkiä, yhdessä osoitteen kanssa.",
+    "neopbx_extension": "Alanumero on 1–15 numeroa tämän konsolin tilille.",
+    "neopbx_incomplete": "Yhteys voi olla päällä vain osoitteen ja API-tunnuksen kanssa.",
+    "neopbx_off": "NeoPBX-yhteys on pois päältä.",
+    "neopbx_number": "Anna puhelinnumero, esimerkiksi +49 30 23125700.",
+    "neopbx_query": "Anna number= E.164-muodossa tai q=, jossa on 2–100 merkkiä.",
+    "neopbx_unreachable": "NeoPBX:ään ei saatu yhteyttä.",
+    "neopbx_timeout": "NeoPBX ei vastannut ajoissa.",
+    "neopbx_sign_in": "NeoPBX ei hyväksynyt API-tunnusta.",
+    "neopbx_forbidden": "NeoPBX:n API-tunnukselta puuttuu tarvittava oikeus.",
+    "neopbx_no_extension": "NeoPBX:ssä ei ole alanumeroa tilillesi. Pyydä ylläpitäjää lisäämään se kohdassa Integraatiot, NeoPBX.",
+    "neopbx_refused": "NeoPBX hylkäsi puhelun. Tarkista numero.",
+    "neopbx_bad_answer": "NeoPBX:n vastausta ei voitu lukea.",
+    "neopbx_server_failed": "NeoPBX:ssä tapahtui virhe. Yritä myöhemmin uudelleen.",
+    "neopbx_forbidden_people": "Henkilöiden haku vaatii myös oikeuden nähdä tilit."
   },
   "wazuh": {
     "title": "Wazuh",

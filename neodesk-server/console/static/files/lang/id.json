@@ -2594,7 +2594,9 @@
     "action_wazuh_pack_installed": "Wazuh: paket konten dipasang",
     "action_wazuh_pack_uninstall_failed": "Wazuh: penghapusan paket konten gagal",
     "action_wazuh_pack_uninstalled": "Wazuh: paket konten dihapus",
-    "action_wazuh_pack_staged": "Wazuh: paket konten disiapkan, menunggu mulai ulang"
+    "action_wazuh_pack_staged": "Wazuh: paket konten disiapkan, menunggu mulai ulang",
+    "action_neopbx_link_changed": "NeoPBX: tautan diubah",
+    "action_neopbx_call_started": "NeoPBX: panggilan dimulai"
   },
   "generator": {
     "errors": {
@@ -11771,7 +11773,25 @@
     "wazuh_setup_running": "Penyiapan atau penghapusan sedang berjalan pada koneksi ini. Coba lagi setelah selesai.",
     "wazuh_connection_changed_meanwhile": "Koneksi telah berubah sementara itu. Muat ulang lalu ulangi perubahannya.",
     "wazuh_pack_busy": "Proses lain paket konten sedang berjalan, atau proses yang berhenti di tengah jalan sedang dikembalikan. Coba lagi setelah selesai.",
-    "wazuh_pack_in_work": "Proses paket konten sedang berjalan pada koneksi ini, atau masih harus mengembalikan berkas sebelumnya. Tunggu hingga selesai."
+    "wazuh_pack_in_work": "Proses paket konten sedang berjalan pada koneksi ini, atau masih harus mengembalikan berkas sebelumnya. Tunggu hingga selesai.",
+    "neopbx_failed": "Tautan NeoPBX tidak dapat dibaca atau disimpan.",
+    "neopbx_body": "Permintaan bukan objek JSON berisi kolom.",
+    "neopbx_address": "Masukkan alamat konsol NeoPBX, diawali https:// atau http://.",
+    "neopbx_token": "Masukkan token API NeoPBX, paling banyak 512 karakter, bersama alamatnya.",
+    "neopbx_extension": "Ekstensi terdiri dari 1 sampai 15 digit, untuk akun di konsol ini.",
+    "neopbx_incomplete": "Tautan hanya bisa aktif dengan alamat dan token API.",
+    "neopbx_off": "Tautan NeoPBX nonaktif.",
+    "neopbx_number": "Masukkan nomor telepon, misalnya +49 30 23125700.",
+    "neopbx_query": "Berikan number= dalam E.164 atau q= dengan 2 sampai 100 karakter.",
+    "neopbx_unreachable": "NeoPBX tidak dapat dihubungi.",
+    "neopbx_timeout": "NeoPBX tidak menjawab tepat waktu.",
+    "neopbx_sign_in": "NeoPBX tidak menerima token API.",
+    "neopbx_forbidden": "Token API NeoPBX tidak memiliki izin yang diperlukan.",
+    "neopbx_no_extension": "NeoPBX tidak punya ekstensi untuk akun Anda. Minta admin menambahkannya di Integrasi, NeoPBX.",
+    "neopbx_refused": "NeoPBX menolak panggilan. Periksa nomornya.",
+    "neopbx_bad_answer": "Jawaban NeoPBX tidak dapat dibaca.",
+    "neopbx_server_failed": "NeoPBX gagal. Coba lagi nanti.",
+    "neopbx_forbidden_people": "Mencari orang juga memerlukan izin untuk melihat akun."
   },
   "wazuh": {
     "title": "Wazuh",
