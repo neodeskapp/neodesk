@@ -264,12 +264,6 @@ func (s *Service) Create(ctx context.Context, in Input) (*Field, error) {
 	return s.create(ctx, in, "")
 }
 
-// CreateKept makes a field an integration keeps: keptBy names it, like
-// wazuh:<connection id>.
-func (s *Service) CreateKept(ctx context.Context, in Input, keptBy string) (*Field, error) {
-	return s.create(ctx, in, keptBy)
-}
-
 func (s *Service) create(ctx context.Context, in Input, keptBy string) (*Field, error) {
 	f := &Field{Choices: []Choice{}, nextChoice: 1, KeptBy: keptBy}
 	if in.OrgID != nil {
@@ -819,50 +813,73 @@ type Changed struct {
 // An empty value deletes the stored one. by is the account, 0 for the
 // server.
 func (s *Service) Write(ctx context.Context, sets []Set, by int64) ([]Changed, error) {
-	if by != 0 {
-		for _, set := range sets {
-			if s.kept(ctx, set.Field) {
-				return nil, keptRefusal(set.Field)
-			}
-		}
-	}
 	var changed []Changed
-	now := s.nowMS()
 	err := s.db.InTx(ctx, func(tx *store.Tx) error {
+		// A field an integration keeps is written by the integration only
+		// (WriteKept): not by a person, a preset, an import or the server
+		// on anyone else's behalf. Checked on the stored definition, which
+		// may have become kept since the caller read it
+		seen := map[int64]bool{}
 		for _, set := range sets {
-			var old string
-			err := tx.QueryRow(ctx, `SELECT value FROM device_field_values WHERE field_id = ? AND device_id = ?`, set.Field.ID, set.DeviceID).Scan(&old)
-			if err != nil && !errors.Is(err, sql.ErrNoRows) {
-				return err
-			}
-			if set.Value.Empty {
-				if old == "" {
-					continue
-				}
-				if _, err := tx.Exec(ctx, `DELETE FROM device_field_values WHERE field_id = ? AND device_id = ?`, set.Field.ID, set.DeviceID); err != nil {
-					return err
-				}
-				changed = append(changed, Changed{Field: set.Field, DeviceID: set.DeviceID, Old: old})
+			if seen[set.Field.ID] {
 				continue
 			}
-			if old == set.Value.Stored {
-				continue
-			}
-			var byArg any
-			if by > 0 {
-				byArg = by
-			}
-			if _, err := tx.Exec(ctx, `INSERT INTO device_field_values (field_id, device_id, value, value_num, updated_ms, updated_by_id) VALUES (?, ?, ?, ?, ?, ?)
-				ON CONFLICT (field_id, device_id) DO UPDATE SET value = excluded.value, value_num = excluded.value_num, updated_ms = excluded.updated_ms, updated_by_id = excluded.updated_by_id`,
-				set.Field.ID, set.DeviceID, set.Value.Stored, numArg(set.Value.Num), now, byArg); err != nil {
+			seen[set.Field.ID] = true
+			var keptBy string
+			if err := tx.QueryRow(ctx, `SELECT kept_by FROM device_field_defs WHERE id = ?`, set.Field.ID).Scan(&keptBy); err != nil &&
+				!errors.Is(err, sql.ErrNoRows) {
 				return err
 			}
-			changed = append(changed, Changed{Field: set.Field, DeviceID: set.DeviceID, Old: old, New: set.Value.Stored})
+			if keptBy != "" && (s.keeps == nil || s.keeps(ctx, keptBy)) {
+				return keptRefusal(set.Field)
+			}
 		}
-		return nil
+		var err error
+		changed, err = s.writeTx(ctx, tx, sets, by)
+		return err
 	})
 	if err != nil {
+		if IsRefusal(err) != nil {
+			return nil, err
+		}
 		return nil, fmt.Errorf("device fields: write values: %w", err)
+	}
+	return changed, nil
+}
+
+// writeTx stores values in tx and returns those that changed.
+func (s *Service) writeTx(ctx context.Context, tx *store.Tx, sets []Set, by int64) ([]Changed, error) {
+	var changed []Changed
+	now := s.nowMS()
+	for _, set := range sets {
+		var old string
+		err := tx.QueryRow(ctx, `SELECT value FROM device_field_values WHERE field_id = ? AND device_id = ?`, set.Field.ID, set.DeviceID).Scan(&old)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return nil, err
+		}
+		if set.Value.Empty {
+			if old == "" {
+				continue
+			}
+			if _, err := tx.Exec(ctx, `DELETE FROM device_field_values WHERE field_id = ? AND device_id = ?`, set.Field.ID, set.DeviceID); err != nil {
+				return nil, err
+			}
+			changed = append(changed, Changed{Field: set.Field, DeviceID: set.DeviceID, Old: old})
+			continue
+		}
+		if old == set.Value.Stored {
+			continue
+		}
+		var byArg any
+		if by > 0 {
+			byArg = by
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO device_field_values (field_id, device_id, value, value_num, updated_ms, updated_by_id) VALUES (?, ?, ?, ?, ?, ?)
+			ON CONFLICT (field_id, device_id) DO UPDATE SET value = excluded.value, value_num = excluded.value_num, updated_ms = excluded.updated_ms, updated_by_id = excluded.updated_by_id`,
+			set.Field.ID, set.DeviceID, set.Value.Stored, numArg(set.Value.Num), now, byArg); err != nil {
+			return nil, err
+		}
+		changed = append(changed, Changed{Field: set.Field, DeviceID: set.DeviceID, Old: old, New: set.Value.Stored})
 	}
 	return changed, nil
 }

@@ -644,6 +644,9 @@ func (s *Service) Link(ctx context.Context, connID, agentID, deviceID, by string
 	if err != nil {
 		return nil, err
 	}
+	// The kept fields follow at once; the next sync writes them again if
+	// this fails
+	_ = s.writeFields(ctx, c)
 	return out, nil
 }
 
@@ -736,6 +739,9 @@ func (s *Service) Unlink(ctx context.Context, connID, agentID, by string) (*Agen
 	if err != nil {
 		return nil, "", err
 	}
+	if was != "" {
+		_ = s.writeFields(ctx, c)
+	}
 	return out, was, nil
 }
 
@@ -791,6 +797,7 @@ func (s *Service) Confirm(ctx context.Context, connID string, pairs []Pair, by s
 		}
 		out = append(out, o)
 	}
+	_ = s.writeFields(ctx, c)
 	return out, nil
 }
 

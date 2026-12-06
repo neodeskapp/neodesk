@@ -96,6 +96,9 @@ type Service struct {
 	// afterAgentList, when set, runs after a sync read the agent list and
 	// before it writes anything: tests change the connection there.
 	afterAgentList func()
+	// beforeFieldsWrite, when set, runs before the kept fields are written:
+	// tests switch the sync off or release the fields there.
+	beforeFieldsWrite func()
 }
 
 // New makes the service. Call Ensure on the database first.
@@ -698,9 +701,18 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 	// content pack can leave files to put back after the row was read:
 	// the write itself checks for that when the address changes
 	repoint := contains(changed, "api_url") || contains(changed, "agent_group")
+	// Switching the connection or its agent sync off clears the values of
+	// its kept fields in the same transaction: a sync that writes them
+	// locks the same row (stillKeeper), so it can't write them back
+	off := (contains(changed, "enabled") && !c.Enabled) || (contains(changed, "sync.agents") && !c.Sync.Agents)
 	err = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
 		if err := updateSettingsIn(ctx, s.o.DB, tx, c, c.APIURL != oldAPIURL); err != nil {
 			return err
+		}
+		if off {
+			if err := s.clearFields(ctx, tx, c.ID); err != nil {
+				return fmt.Errorf("wazuh: the kept device fields can't be cleared: %w", err)
+			}
 		}
 		if !repoint {
 			return nil
@@ -786,13 +798,17 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 		}
 	}
 	res.LeftInWazuh = leftInWazuh(c)
+	// The kept fields go back to people first; if that fails the
+	// connection stays and the error is the answer
+	if s.o.Fields != nil {
+		if _, err := s.o.Fields.Release(work, keeperOf(id)); err != nil {
+			return nil, nil, fmt.Errorf("wazuh: the kept device fields can't be released: %w", err)
+		}
+	}
 	if err := affected(s.o.DB.Exec(work, `DELETE FROM wazuh_connections WHERE id = ? AND setup_claim_token = ?`, id, token)); err != nil {
 		return nil, nil, err
 	}
 	forgetConnectionRows(work, s.o.DB, id)
-	if s.o.Fields != nil {
-		_, _ = s.o.Fields.Release(work, keeperOf(id))
-	}
 	s.forget(id)
 	res.Deleted = id
 	return c, res, nil
@@ -858,6 +874,14 @@ func (s *Service) PruneOrganizations(ctx context.Context) {
 		case !missing && c.OrgMissingSinceMS != 0:
 			_, _ = s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET org_missing_since_ms = 0 WHERE id = ?`, c.ID)
 		case missing && c.OrgMissingSinceMS == 0:
+			// The fields it kept go back to people at once, values cleared
+			// before anyone may edit them; marked only once that worked, so
+			// a failure is tried again a minute later
+			if s.o.Fields != nil {
+				if _, err := s.o.Fields.Release(ctx, keeperOf(c.ID)); err != nil {
+					continue
+				}
+			}
 			_, _ = s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET org_missing_since_ms = ? WHERE id = ? AND org_missing_since_ms = 0`, now, c.ID)
 		case missing && now-c.OrgMissingSinceMS >= orgGrace.Milliseconds():
 			// A connection whose content pack run left files to put back

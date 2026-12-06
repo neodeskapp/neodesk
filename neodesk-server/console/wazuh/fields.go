@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 // Device fields a connection keeps (B6). On request a connection makes
@@ -31,13 +32,15 @@ import (
 //	                           kept and are written again once it is on
 //	an agent unlinked          the device's values follow at once
 //	                           (No agent, no version)
-//	the connection orphaned    the fields are no longer kept at once
-//	                           (people may change or delete them); the
-//	                           values stay until the connection is deleted
-//	fields released, or the connection deleted
-//	                           the values are cleared and the mark taken
-//	                           off: the definitions stay until an admin
-//	                           deletes them, which is allowed from then on
+//	fields released, the connection deleted, or its organization found
+//	missing                    in one transaction the values are cleared
+//	                           and the mark taken off: the definitions stay
+//	                           until an admin deletes them, which is
+//	                           allowed from then on
+//
+// Asking a connection to keep its fields again adopts a released
+// definition of the same key when its type and values fit, so groups and
+// reports built on it keep working.
 
 // Keys of the kept fields.
 const (
@@ -108,9 +111,16 @@ func (s *Service) Fields(ctx context.Context, connID string) (*FieldsView, error
 	return &FieldsView{ConnectionID: connID, Kept: len(fields) > 0, Fields: fields}, nil
 }
 
-// KeepFields makes the connection's device fields, or takes up the ones it
-// made before, and writes their values. A field of one of their keys that
-// isn't the connection's is ErrFieldsTaken (with the key).
+// keptHelp is the help text of the kept fields; it doesn't name the
+// connection, which people who see the field may not know of.
+const keptHelp = "Kept by a Wazuh connection: written after each agent sync, not by hand."
+
+// KeepFields makes the connection's device fields, takes up the ones it
+// keeps already, or adopts released ones of the same key whose type and
+// values fit (devicefields.KeepField), and writes their values. Anything
+// else of one of their keys is ErrFieldsTaken with the key and the
+// reason: kept_taken (another integration keeps it) or kept_misfit
+// (people's field, or another type or other values).
 func (s *Service) KeepFields(ctx context.Context, connID string) (*FieldsView, error) {
 	c, err := s.usableConnection(ctx, connID)
 	if err != nil {
@@ -119,26 +129,14 @@ func (s *Service) KeepFields(ctx context.Context, connID string) (*FieldsView, e
 	if s.o.Fields == nil {
 		return nil, ErrNoFields
 	}
-	have, err := s.fieldsOf(ctx, connID)
-	if err != nil {
-		return nil, err
-	}
-	got := map[string]bool{}
-	for _, f := range have {
-		got[f.Key] = true
-	}
 	org := ""
 	if c.Scope == ScopeOrganization {
 		org = c.OrgID
 	}
-	help := "Kept by the Wazuh connection " + c.Name + ": written after each agent sync, not by hand."
-	for _, spec := range []devicefields.Input{agentFieldInput(org, help), versionFieldInput(org, help)} {
-		if got[*spec.Key] {
-			continue
-		}
-		if _, err := s.o.Fields.CreateKept(ctx, spec, keeperOf(connID)); err != nil {
-			if r := devicefields.IsRefusal(err); r != nil && r.Code == "key_taken" {
-				return nil, &fieldsTakenError{key: *spec.Key}
+	for _, spec := range []devicefields.Input{agentFieldInput(org, keptHelp), versionFieldInput(org, keptHelp)} {
+		if _, err := s.o.Fields.KeepField(ctx, spec, keeperOf(connID)); err != nil {
+			if r := devicefields.IsRefusal(err); r != nil && (r.Code == "kept_taken" || r.Code == "kept_misfit" || r.Code == "key_taken") {
+				return nil, &fieldsTakenError{key: *spec.Key, reason: r.Code}
 			}
 			return nil, err
 		}
@@ -149,10 +147,21 @@ func (s *Service) KeepFields(ctx context.Context, connID string) (*FieldsView, e
 	return s.Fields(ctx, connID)
 }
 
-type fieldsTakenError struct{ key string }
+type fieldsTakenError struct{ key, reason string }
 
-func (e *fieldsTakenError) Error() string { return ErrFieldsTaken.Error() + ": " + e.key }
+func (e *fieldsTakenError) Error() string {
+	return ErrFieldsTaken.Error() + ": " + e.key + " (" + e.reason + ")"
+}
 func (e *fieldsTakenError) Unwrap() error { return ErrFieldsTaken }
+
+// TakenReason is the reason of an ErrFieldsTaken, "" for another error.
+func TakenReason(err error) string {
+	var e *fieldsTakenError
+	if errors.As(err, &e) {
+		return e.reason
+	}
+	return ""
+}
 
 // TakenKey is the key of an ErrFieldsTaken, "" for another error.
 func TakenKey(err error) string {
@@ -190,8 +199,11 @@ func (s *Service) ReleaseFields(ctx context.Context, connID string) (int, error)
 }
 
 // writeFields writes the kept fields of every device the connection
-// sees: its linked agent's state and version, or No agent. Values are
-// cleared while the agent sync or the connection is off.
+// sees: its linked agent's state and version, or No agent, as the keeper
+// (devicefields.WriteKept). The write holds only while the connection is
+// still the keeper with the agent sync on: a release, a switch-off or an
+// orphaned organization that commits first wins, and the write changes
+// nothing. A link counts only while it fits the device's organization.
 func (s *Service) writeFields(ctx context.Context, c *Connection) error {
 	if s.o.Fields == nil {
 		return nil
@@ -201,7 +213,7 @@ func (s *Service) writeFields(ctx context.Context, c *Connection) error {
 		return err
 	}
 	if !c.Enabled || !c.Sync.Agents {
-		return s.o.Fields.ClearValues(ctx, fields)
+		return nil
 	}
 	devices, err := s.visibleDevices(ctx, c)
 	if err != nil {
@@ -213,7 +225,9 @@ func (s *Service) writeFields(ctx context.Context, c *Connection) error {
 	}
 	byDevice := map[string]*AgentRow{}
 	for _, a := range linked {
-		byDevice[a.DeviceID] = a
+		if linkFits(c, devices, a) {
+			byDevice[a.DeviceID] = a
+		}
 	}
 	var sets []devicefields.Set
 	for _, f := range fields {
@@ -258,6 +272,42 @@ func (s *Service) writeFields(ctx context.Context, c *Connection) error {
 			sets = append(sets, devicefields.Set{Field: d.Field, DeviceID: d.DeviceID, Value: devicefields.Parsed{Empty: true}})
 		}
 	}
-	_, err = s.o.Fields.Write(ctx, sets, 0)
+	if s.beforeFieldsWrite != nil {
+		s.beforeFieldsWrite()
+	}
+	_, err = s.o.Fields.WriteKept(ctx, keeperOf(c.ID), func(ctx context.Context, tx *store.Tx) error {
+		return stillKeeper(ctx, tx, c.ID)
+	}, sets)
+	if errors.Is(err, devicefields.ErrNotKeeper) {
+		return nil
+	}
 	return err
+}
+
+// stillKeeper locks the connection's row in tx and checks that it keeps
+// its fields: switched on, the agent sync on, its organization there.
+// A switch-off writes the same row, so the two never interleave.
+func stillKeeper(ctx context.Context, tx *store.Tx, connID string) error {
+	res, err := tx.Exec(ctx, `UPDATE wazuh_connections SET revision = revision WHERE id = ? AND enabled = 1 AND sync_agents = 1
+		AND (scope = 'server' OR EXISTS (SELECT 1 FROM organizations o WHERE o.id = wazuh_connections.org_id))`, connID)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return devicefields.ErrNotKeeper
+	}
+	return nil
+}
+
+// clearFields removes the values of the connection's kept fields with q,
+// the transaction of a switch-off; the fields stay kept.
+func (s *Service) clearFields(ctx context.Context, q store.Querier, connID string) error {
+	if s.o.Fields == nil {
+		return nil
+	}
+	fields, err := s.fieldsOf(ctx, connID)
+	if err != nil {
+		return err
+	}
+	return devicefields.ClearValuesIn(ctx, q, fields)
 }
