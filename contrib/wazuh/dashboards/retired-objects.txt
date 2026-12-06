@@ -1,0 +1,13 @@
+search/neodesk-account-role-changes
+search/neodesk-access-changes
+search/neodesk-high-level-audit
+search/neodesk-latest-events
+search/neodesk-latest-failed-fleet-runs
+search/neodesk-latest-session-alarms
+search/neodesk-latest-session-refusals
+search/neodesk-latest-session-transfers
+search/neodesk-latest-sessions
+search/neodesk-security-device-token-refusals
+search/neodesk-security-relay-node-reports
+search/neodesk-security-suppression-summaries
+search/neodesk-security-waiting-join-requests

@@ -24,7 +24,7 @@
 | `data.neodesk.server.name` | Text | `keyword` | Name des NeoDesk-Servers. | Alle |
 | `data.neodesk.server.url` | Text | `keyword` | Öffentliche Adresse der NeoDesk-Konsole. | Alle |
 | `data.neodesk.server.version` | Text | `keyword` | Version des NeoDesk-Servers. | Alle |
-| `data.neodesk.server.instance` | Text | `keyword` | UUID der NeoDesk-Installation. Alle Knoten mit derselben Datenbank verwenden dieselbe ID. | Alle |
+| `data.neodesk.server.instance` | Text | `keyword` | UUID der NeoDesk-Installation. Alle Knoten im Cluster verwenden dieselbe ID. | Alle |
 | `data.neodesk.org.id` | Text | `keyword` | ID der Organisation, zu der das Ereignis gehört. | Ereignisse mit Organisation |
 | `data.neodesk.org.name` | Text | `keyword` | Name der Organisation. | Ereignisse mit Organisation |
 | `data.neodesk.actor.id` | Text | `keyword` | ID des Kontos, das gehandelt hat, falls der Audit-Eintrag ein Konto nennt. | `audit.entry`, `signin.*` |
