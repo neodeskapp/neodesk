@@ -490,10 +490,8 @@ func TestLivePack(t *testing.T) {
 		for {
 			var st liveStatus
 			data(t, a.Do("GET", base+"/"+made.ID+"/pack", ""), &st)
-			if st.Run != nil && st.Run.ID == started.Data.ID && !st.Running && st.Run.State == "done" && (st.Run.AuditWritten || st.Run.AuditError != "") {
-				if st.Run.AuditError != "" {
-					t.Errorf("%s: %s", op, st.Run.AuditError)
-				}
+			// The run's end, then its audit entry written right after it
+			if st.Run != nil && st.Run.ID == started.Data.ID && !st.Running && st.Run.State == "done" && st.Run.AuditWritten {
 				if got := analysisd(t, env); got != pid {
 					t.Errorf("%s: analysisd restarted during the run (pid %d, then %d)", op, pid, got)
 				}
