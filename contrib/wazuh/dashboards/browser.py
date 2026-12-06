@@ -12,7 +12,7 @@ from playwright.sync_api import Error, expect, sync_playwright
 from samples import INSTALLATIONS
 
 
-VIEWPORT_WIDTH = 1680
+VIEWPORT_WIDTH = 1720
 
 
 PANELS_READY = """(expected) => {
