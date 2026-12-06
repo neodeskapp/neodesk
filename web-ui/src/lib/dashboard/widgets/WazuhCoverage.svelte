@@ -64,8 +64,7 @@
 <section class="section" aria-labelledby={uid}>
 	<div class="section-head">
 		<h2 id={uid}>
-			{widget.title || t('wazuh_agents.coverage_widget')}{#if connection}
-				· {connection.name}{/if}
+			{widget.title || t('wazuh_agents.coverage_widget')}{connection ? ` · ${connection.name}` : ''}
 		</h2>
 		{#if connection}<a href={link(agentsHref(connection.id))}>{t('wazuh_agents.agents')}</a>{/if}
 	</div>

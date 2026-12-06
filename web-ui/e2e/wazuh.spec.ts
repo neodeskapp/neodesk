@@ -408,7 +408,9 @@ test('reviews a Wazuh agent suggestion and shows the linked agent only with the 
 			['No Wazuh agent', 'demo-accounts-01']
 		]) {
 			await page.goto(`${UI}/devices`);
-			await page.getByRole('button', { name: 'Wazuh agent', exact: true }).click();
+			const presets = page.getByRole('button', { name: 'Wazuh agent', exact: true });
+			await expect(presets).toBeVisible();
+			await presets.click();
 			await page.getByRole('menuitem', { name: preset, exact: true }).click();
 			await expect(page.getByRole('row').filter({ hasText: name })).toBeVisible();
 			await expect(page.getByRole('row').filter({ hasText: 'demo-reception-01' })).toHaveCount(0);

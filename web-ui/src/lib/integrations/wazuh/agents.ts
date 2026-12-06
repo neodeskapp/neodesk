@@ -90,7 +90,9 @@ export function conflictingSuggestions(rows: readonly SuggestionPair[]): Set<str
 		devices.set(row.device_id, (devices.get(row.device_id) ?? 0) + 1);
 	}
 	return new Set(
-		rows.filter((row) => agents.get(row.agent_id)! > 1 || devices.get(row.device_id)! > 1).map(pairKey)
+		rows
+			.filter((row) => (agents.get(row.agent_id) ?? 0) > 1 || (devices.get(row.device_id) ?? 0) > 1)
+			.map(pairKey)
 	);
 }
 
