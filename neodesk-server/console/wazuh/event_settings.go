@@ -156,7 +156,15 @@ func (s *Service) EventTarget(ctx context.Context, id string) (EventTarget, erro
 	if err != nil {
 		return EventTarget{}, err
 	}
-	return s.EventTargetOf(ctx, c)
+	target, err := s.EventTargetOf(ctx, c)
+	if err != nil {
+		return EventTarget{}, err
+	}
+	target.ServerInstance, err = s.installationID(ctx)
+	if err != nil {
+		return EventTarget{}, err
+	}
+	return target, nil
 }
 
 // EventTargetOf builds the event target from the same row as the connection.
@@ -169,12 +177,7 @@ func (s *Service) EventTargetOf(ctx context.Context, c *Connection) (EventTarget
 	if err != nil {
 		return EventTarget{}, err
 	}
-	instance, err := s.installationID(ctx)
-	if err != nil {
-		return EventTarget{}, err
-	}
 	view := s.eventView(ctx, c, st)
-	view.ServerInstance = instance
 	view.LastLoopback = last
 	return view, nil
 }
