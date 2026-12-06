@@ -395,8 +395,8 @@ func holds(m []Predicate, s map[string]string) bool {
 
 // Each vector goes down the tree to its own rule: at every rule on the
 // way exactly the next one of its children matches, and none of its own
-// children does. Whether Wazuh picks children this way is checked against
-// real managers in phase 2.
+// children does. contrib/wazuh/check.sh checks that Wazuh picks children
+// this way on real managers.
 func TestRuleTree(t *testing.T) {
 	nodes := tree()
 	children := map[int][]node{}
