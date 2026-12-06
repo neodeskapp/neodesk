@@ -74,7 +74,14 @@ type device struct {
 	Host  string
 	Addr  string
 	OrgID string
+	// Key is the device row's identity (deviceKey): the same across a new
+	// id, another for a new device under an old id.
+	Key string
 }
+
+// deviceKey is a device row's identity: its install's uuid and when the
+// row was made.
+const deviceKey = `COALESCE(p.uuid, '') || '|' || COALESCE(CAST(p.created_at AS TEXT), '')`
 
 // peersAlive is the condition of a device that is not deleted and not a
 // quick support session's temporary device.
@@ -100,7 +107,7 @@ func scopeCondition(c *Connection) (string, []any) {
 // changed, never that every device is gone.
 func (s *Service) visibleDevices(ctx context.Context, c *Connection) (map[string]device, error) {
 	cond, args := scopeCondition(c)
-	rows, err := s.o.DB.Query(ctx, `SELECT p.id, COALESCE(p.hostname, ''), COALESCE(p.ip, ''), `+deviceOrg+`
+	rows, err := s.o.DB.Query(ctx, `SELECT p.id, COALESCE(p.hostname, ''), COALESCE(p.ip, ''), `+deviceOrg+`, `+deviceKey+`
 		FROM peers p WHERE `+peersAlive(s.o.DB)+cond, args...)
 	if err != nil {
 		return nil, err
@@ -110,7 +117,7 @@ func (s *Service) visibleDevices(ctx context.Context, c *Connection) (map[string
 	for rows.Next() {
 		var d device
 		var addr string
-		if err := rows.Scan(&d.ID, &d.Host, &addr, &d.OrgID); err != nil {
+		if err := rows.Scan(&d.ID, &d.Host, &addr, &d.OrgID, &d.Key); err != nil {
 			return nil, err
 		}
 		d.Addr = normalAddr(addr)
@@ -190,7 +197,7 @@ func linkFits(c *Connection, devices map[string]device, a *AgentRow) bool {
 // writes the ones that changed, each against the row it read, then the
 // suggestions. A row a person changed meanwhile is left as the person
 // left it.
-func (s *Service) relink(ctx context.Context, c *Connection, now int64, res *SyncResult) error {
+func (s *Service) relink(ctx context.Context, c *Connection, run *syncRun, now int64, res *SyncResult) error {
 	devices, err := s.visibleDevices(ctx, c)
 	if err != nil {
 		return err
@@ -232,32 +239,33 @@ func (s *Service) relink(ctx context.Context, c *Connection, now int64, res *Syn
 		winner[cs[0].a.AgentID] = cs[0].kind
 		taken[id] = true
 	}
-	// The wanted state of each agent; ends before starts, so the unique
-	// index never sees two links to one device
-	type change struct {
-		a, next  *AgentRow
-		replaced string
-	}
-	var ends, starts []change
-	linked := map[string]bool{}
-	byDevice := map[string]*AgentRow{}
+	// The holder of each device as read
+	holder := map[string]*AgentRow{}
 	for _, a := range agents {
 		if a.DeviceID != "" {
-			byDevice[a.DeviceID] = a
+			holder[a.DeviceID] = a
 		}
 	}
+	type change struct {
+		a, next *AgentRow
+		note    string
+	}
+	var ends, starts []change
 	for _, a := range agents {
 		next := *a
 		_, id := proofOf(a)
-		replaced := ""
+		note := ""
 		switch {
 		case winner[a.AgentID] != "":
 			next.DeviceID, next.LinkKind, next.LinkedBy = id, winner[a.AgentID], ""
-			if holder := byDevice[id]; holder != nil && holder.AgentID != a.AgentID && !isProof(holder.LinkKind) {
-				replaced = "the " + holder.LinkKind + " link of agent " + holder.AgentID
+			switch {
+			case a.DeviceID == id && !isProof(a.LinkKind) && a.LinkKind != "":
+				note = "its own " + a.LinkKind + " link to the device, made by a person, is proven now"
+			case holder[id] != nil && holder[id].AgentID != a.AgentID && !isProof(holder[id].LinkKind):
+				note = "it replaced the " + holder[id].LinkKind + " link of agent " + holder[id].AgentID
 			}
 			if a.DeviceID != "" && a.DeviceID != id && !isProof(a.LinkKind) {
-				replaced = joinNote(replaced, "its own "+a.LinkKind+" link to device "+a.DeviceID)
+				note = joinNote(note, "its own "+a.LinkKind+" link to device "+a.DeviceID+" ended")
 			}
 		case (a.LinkKind == LinkConfirmed || a.LinkKind == LinkManual) && !taken[a.DeviceID] && linkFits(c, devices, a):
 			// a person's link stays while its device is there and fits
@@ -272,65 +280,143 @@ func (s *Service) relink(ctx context.Context, c *Connection, now int64, res *Syn
 		}
 		next.OrgID = rowOrg(c, devices, next.DeviceID)
 		if next.DeviceID == a.DeviceID && next.LinkKind == a.LinkKind && next.OrgID == a.OrgID && next.LinkedMS == a.LinkedMS {
-			if next.DeviceID != "" {
-				linked[next.DeviceID] = true
-			}
 			continue
 		}
-		if a.DeviceID != "" && next.DeviceID != a.DeviceID {
-			end := next
-			end.DeviceID, end.LinkKind, end.LinkedBy, end.LinkedMS = "", "", "", 0
-			end.OrgID = rowOrg(c, devices, "")
-			ends = append(ends, change{a: a, next: &end})
+		if next.DeviceID == "" {
+			ends = append(ends, change{a: a, next: &next})
+		} else {
+			starts = append(starts, change{a: a, next: &next, note: note})
 		}
-		if next.DeviceID != "" {
-			starts = append(starts, change{a: a, next: &next, replaced: replaced})
+	}
+	// A device's holder that a start displaces ends in the start's own
+	// transaction, so both commit or neither does
+	displaced := map[string]bool{}
+	for _, st := range starts {
+		if h := holder[st.next.DeviceID]; h != nil && h.AgentID != st.a.AgentID {
+			displaced[h.AgentID] = true
 		}
+	}
+	endRow := func(a *AgentRow) *AgentRow {
+		end := *a
+		end.DeviceID, end.LinkKind, end.LinkedBy, end.LinkedMS = "", "", "", 0
+		end.OrgID = rowOrg(c, devices, "")
+		return &end
 	}
 	for _, ch := range ends {
-		n := *ch.next
-		n.Rev = ch.a.Rev
-		if err := writeLink(ctx, s.o.DB, &n); err != nil {
-			if errors.Is(err, errRaced) {
-				continue
+		if displaced[ch.a.AgentID] {
+			continue
+		}
+		err := s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+			if err := run.guard(ctx, tx); err != nil {
+				return err
 			}
+			return writeLink(ctx, tx, ch.next)
+		})
+		switch {
+		case err == nil:
+			holder[ch.a.DeviceID] = nil
+			*ch.a = *ch.next
+			res.Unlinked++
+		case errors.Is(err, errRaced):
+			// a person changed the row meanwhile: theirs stands
+		default:
 			return err
 		}
-		ch.a.Rev, ch.a.DeviceID = n.Rev, ""
-		res.Unlinked++
 	}
 	for _, ch := range starts {
-		n := *ch.next
-		n.Rev = ch.a.Rev
-		err := writeLink(ctx, s.o.DB, &n)
-		if errors.Is(err, errRaced) {
-			continue
+		d := devices[ch.next.DeviceID]
+		h := holder[ch.next.DeviceID]
+		if h != nil && (h.AgentID == ch.a.AgentID || h.DeviceID != ch.next.DeviceID) {
+			// itself, or a holder whose own start moved it elsewhere
+			h = nil
 		}
-		if err != nil {
-			// Another agent holds the device now: a person linked it
-			// meanwhile
-			continue
+		var hEnd *AgentRow
+		if h != nil {
+			hEnd = endRow(h)
 		}
-		linked[n.DeviceID] = true
-		res.Linked++
-		if ch.replaced != "" {
-			note := "agent " + n.AgentID + " linked to device " + n.DeviceID + " by " + proofName(n.LinkKind) + "; it replaced " + ch.replaced
-			res.Notes = append(res.Notes, note)
-			if s.o.Audit != nil {
-				s.o.Audit(auditlog.WithRefs(ctx, n.DeviceID, n.OrgID), "wazuh_agent_linked", Label(c)+": "+note)
+		next := *ch.next
+		next.Rev = ch.a.Rev
+		err := s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+			if err := run.guard(ctx, tx); err != nil {
+				return err
 			}
+			// The device is still the row it was when read: a new id or a
+			// new device under the old id is no longer this one
+			if err := sameDevice(ctx, tx, s.o.DB, c, d); err != nil {
+				return err
+			}
+			if hEnd != nil {
+				if err := writeLink(ctx, tx, hEnd); err != nil {
+					return err
+				}
+			}
+			if err := writeLink(ctx, tx, &next); err != nil {
+				if isUniqueViolation(err) {
+					return errRaced
+				}
+				return err
+			}
+			return nil
+		})
+		switch {
+		case err == nil:
+			if h != nil {
+				*h = *hEnd
+				res.Unlinked++
+			}
+			if ch.a.DeviceID != "" && holder[ch.a.DeviceID] == ch.a {
+				holder[ch.a.DeviceID] = nil
+			}
+			*ch.a = next
+			holder[next.DeviceID] = ch.a
+			res.Linked++
+			if ch.note != "" {
+				note := "agent " + next.AgentID + " linked to device " + next.DeviceID + " by " + proofName(next.LinkKind) + "; " + ch.note
+				res.Notes = append(res.Notes, note)
+				if s.o.Audit != nil {
+					s.o.Audit(auditlog.WithRefs(ctx, next.DeviceID, next.OrgID), "wazuh_agent_linked", Label(c)+": "+note)
+				}
+			}
+		case errors.Is(err, errRaced), errors.Is(err, ErrDeviceNotVisible):
+			res.Notes = append(res.Notes, "agent "+next.AgentID+" was not linked to device "+next.DeviceID+
+				" by "+proofName(next.LinkKind)+": the agent, the device or its link changed meanwhile, and stay as they are")
+		default:
+			return err
 		}
+	}
+	linked := map[string]bool{}
+	agents, err = loadAgents(ctx, s.o.DB, `connection_id = ? AND gone_ms = 0 ORDER BY agent_id`, c.ID)
+	if err != nil {
+		return err
 	}
 	for _, a := range agents {
 		if a.DeviceID != "" && linkFits(c, devices, a) {
 			linked[a.DeviceID] = true
 		}
 	}
-	agents, err = loadAgents(ctx, s.o.DB, `connection_id = ? AND gone_ms = 0 ORDER BY agent_id`, c.ID)
-	if err != nil {
-		return err
+	return s.suggest(ctx, c, run, agents, devices, linked, now, res)
+}
+
+// sameDevice checks in q that a device is still the row it was read as:
+// the same id, alive, in the connection's scope, with the same identity.
+func sameDevice(ctx context.Context, q store.Querier, db *store.DB, c *Connection, d device) error {
+	cond, args := scopeCondition(c)
+	var key string
+	err := q.QueryRow(ctx, `SELECT `+deviceKey+` FROM peers p WHERE p.id = ? AND `+peersAlive(db)+cond,
+		append([]any{d.ID}, args...)...).Scan(&key)
+	if err != nil || key != d.Key {
+		return ErrDeviceNotVisible
 	}
-	return s.suggest(ctx, c, agents, devices, linked, now, res)
+	return nil
+}
+
+// isUniqueViolation reports a refused second link of one device.
+func isUniqueViolation(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := strings.ToLower(err.Error())
+	return strings.Contains(msg, "unique") || strings.Contains(msg, "duplicate key") || strings.Contains(msg, "23505")
 }
 
 func joinNote(a, b string) string {
@@ -434,30 +520,16 @@ func shortName(s string) string {
 // suggest writes the open suggestions of the connection's live, unlinked
 // agents and removes the open ones that no longer hold; a suggestion that
 // didn't change is not written. Rejected ones stay.
-func (s *Service) suggest(ctx context.Context, c *Connection, agents []*AgentRow, devices map[string]device, linked map[string]bool, now int64, res *SyncResult) error {
-	byHost, byShort := map[string][]device{}, map[string][]device{}
-	for _, d := range devices {
-		h := strings.ToLower(strings.TrimSpace(d.Host))
-		if h == "" {
-			continue
-		}
-		byHost[h] = append(byHost[h], d)
-		byShort[shortName(h)] = append(byShort[shortName(h)], d)
-	}
-	type key struct{ agent, device string }
-	type stored struct {
-		state, reasons, org string
-		score               int
-	}
-	existing := map[key]stored{}
+func (s *Service) suggest(ctx context.Context, c *Connection, run *syncRun, agents []*AgentRow, devices map[string]device, linked map[string]bool, now int64, res *SyncResult) error {
+	existing := map[suggestionKey]storedSuggestion{}
 	rows, err := s.o.DB.Query(ctx, `SELECT agent_id, device_id, state, score, reasons, COALESCE(org_id, '') FROM wazuh_link_suggestions
 		WHERE connection_id = ?`, c.ID)
 	if err != nil {
 		return err
 	}
 	for rows.Next() {
-		var k key
-		var st stored
+		var k suggestionKey
+		var st storedSuggestion
 		if err := rows.Scan(&k.agent, &k.device, &st.state, &st.score, &st.reasons, &st.org); err != nil {
 			rows.Close()
 			return err
@@ -468,13 +540,33 @@ func (s *Service) suggest(ctx context.Context, c *Connection, agents []*AgentRow
 	if err := rows.Err(); err != nil {
 		return err
 	}
-	want := map[key]bool{}
+	want := map[suggestionKey]bool{}
+	return s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		if err := run.guard(ctx, tx); err != nil {
+			return err
+		}
+		return s.suggestIn(ctx, tx, c, agents, devices, linked, now, res, existing, want)
+	})
+}
+
+// suggestIn writes the suggestions with tx.
+func (s *Service) suggestIn(ctx context.Context, tx *store.Tx, c *Connection, agents []*AgentRow, devices map[string]device, linked map[string]bool,
+	now int64, res *SyncResult, existing map[suggestionKey]storedSuggestion, want map[suggestionKey]bool) error {
+	byHost, byShort := map[string][]device{}, map[string][]device{}
+	for _, d := range devices {
+		h := strings.ToLower(strings.TrimSpace(d.Host))
+		if h == "" {
+			continue
+		}
+		byHost[h] = append(byHost[h], d)
+		byShort[shortName(h)] = append(byShort[shortName(h)], d)
+	}
 	for _, a := range agents {
 		if a.DeviceID != "" {
 			continue
 		}
 		for _, cand := range candidatesFor(a, devices, byHost, byShort, linked) {
-			k := key{a.AgentID, cand.deviceID}
+			k := suggestionKey{a.AgentID, cand.deviceID}
 			want[k] = true
 			org := devices[cand.deviceID].OrgID
 			reasons := strings.Join(cand.reasons, ",")
@@ -483,13 +575,13 @@ func (s *Service) suggest(ctx context.Context, c *Connection, agents []*AgentRow
 			case ok && old.state == "rejected":
 			case ok && old.score == cand.score && old.reasons == reasons && old.org == org:
 			case ok:
-				if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_link_suggestions SET score = ?, reasons = ?, org_id = ?, updated_ms = ?
+				if _, err := tx.Exec(ctx, `UPDATE wazuh_link_suggestions SET score = ?, reasons = ?, org_id = ?, updated_ms = ?
 					WHERE connection_id = ? AND agent_id = ? AND device_id = ? AND state = 'open'`,
 					cand.score, reasons, nullable(org), now, c.ID, a.AgentID, cand.deviceID); err != nil {
 					return err
 				}
 			default:
-				if _, err := s.o.DB.Exec(ctx, `INSERT INTO wazuh_link_suggestions (connection_id, agent_id, device_id, org_id, score,
+				if _, err := tx.Exec(ctx, `INSERT INTO wazuh_link_suggestions (connection_id, agent_id, device_id, org_id, score,
 					reasons, state, created_ms, updated_ms) VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?) ON CONFLICT DO NOTHING`,
 					c.ID, a.AgentID, cand.deviceID, nullable(org), cand.score, reasons, now, now); err != nil {
 					return err
@@ -500,13 +592,20 @@ func (s *Service) suggest(ctx context.Context, c *Connection, agents []*AgentRow
 	}
 	for k, st := range existing {
 		if st.state == "open" && !want[k] {
-			if _, err := s.o.DB.Exec(ctx, `DELETE FROM wazuh_link_suggestions WHERE connection_id = ? AND agent_id = ? AND device_id = ? AND state = 'open'`,
+			if _, err := tx.Exec(ctx, `DELETE FROM wazuh_link_suggestions WHERE connection_id = ? AND agent_id = ? AND device_id = ? AND state = 'open'`,
 				c.ID, k.agent, k.device); err != nil {
 				return err
 			}
 		}
 	}
 	return nil
+}
+
+type suggestionKey struct{ agent, device string }
+
+type storedSuggestion struct {
+	state, reasons, org string
+	score               int
 }
 
 // ---- what people do
@@ -563,6 +662,9 @@ func (s *Service) linkTx(ctx context.Context, tx *store.Tx, c *Connection, agent
 			return a, nil
 		}
 		return nil, ErrLinkConflict
+	}
+	if err := sameDevice(ctx, tx, s.o.DB, c, d); err != nil {
+		return nil, err
 	}
 	var other int
 	if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_agents WHERE connection_id = ? AND device_id = ? AND agent_id <> ?`,
@@ -750,8 +852,8 @@ func (s *Service) visibleDevice(ctx context.Context, c *Connection, id string) (
 	}
 	cond, args := scopeCondition(c)
 	var addr string
-	err := s.o.DB.QueryRow(ctx, `SELECT p.id, COALESCE(p.hostname, ''), COALESCE(p.ip, ''), `+deviceOrg+` FROM peers p
-		WHERE p.id = ? AND `+peersAlive(s.o.DB)+cond, append([]any{id}, args...)...).Scan(&d.ID, &d.Host, &addr, &d.OrgID)
+	err := s.o.DB.QueryRow(ctx, `SELECT p.id, COALESCE(p.hostname, ''), COALESCE(p.ip, ''), `+deviceOrg+`, `+deviceKey+` FROM peers p
+		WHERE p.id = ? AND `+peersAlive(s.o.DB)+cond, append([]any{id}, args...)...).Scan(&d.ID, &d.Host, &addr, &d.OrgID, &d.Key)
 	if err != nil {
 		return d, ErrDeviceNotVisible
 	}
@@ -781,14 +883,14 @@ func (s *Service) deviceOrgOf(ctx context.Context, c *Connection, id string) str
 // connection as its own (part C3 calls it from the device's report); the
 // next sync links them. An empty agentID clears what the device reported.
 func (s *Service) DeviceReportsAgent(ctx context.Context, connID, deviceID, agentID string) error {
-	if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_agents SET reported_device_id = '' WHERE connection_id = ? AND reported_device_id = ? AND agent_id <> ?`,
+	if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_agents SET reported_device_id = '', rev = rev + 1 WHERE connection_id = ? AND reported_device_id = ? AND agent_id <> ?`,
 		connID, deviceID, agentID); err != nil {
 		return err
 	}
 	if agentID == "" {
 		return nil
 	}
-	_, err := s.o.DB.Exec(ctx, `UPDATE wazuh_agents SET reported_device_id = ? WHERE connection_id = ? AND agent_id = ?`, deviceID, connID, agentID)
+	_, err := s.o.DB.Exec(ctx, `UPDATE wazuh_agents SET reported_device_id = ?, rev = rev + 1 WHERE connection_id = ? AND agent_id = ?`, deviceID, connID, agentID)
 	return err
 }
 
@@ -796,7 +898,7 @@ func (s *Service) DeviceReportsAgent(ctx context.Context, connID, deviceID, agen
 // connection for a device (part C1 calls it after the registration); the
 // next sync links them.
 func (s *Service) AgentRegistered(ctx context.Context, connID, agentID, deviceID string) error {
-	_, err := s.o.DB.Exec(ctx, `UPDATE wazuh_agents SET registered_device_id = ? WHERE connection_id = ? AND agent_id = ?`, deviceID, connID, agentID)
+	_, err := s.o.DB.Exec(ctx, `UPDATE wazuh_agents SET registered_device_id = ?, rev = rev + 1 WHERE connection_id = ? AND agent_id = ?`, deviceID, connID, agentID)
 	return err
 }
 
@@ -808,5 +910,5 @@ func (s *Service) Relink(ctx context.Context, connID string) (*SyncResult, error
 		return nil, err
 	}
 	res := &SyncResult{ConnectionID: connID}
-	return res, s.relink(ctx, c, s.o.Now().UnixMilli(), res)
+	return res, s.relink(ctx, c, nil, s.o.Now().UnixMilli(), res)
 }

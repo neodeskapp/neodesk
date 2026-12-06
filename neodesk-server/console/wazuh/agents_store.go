@@ -28,6 +28,14 @@ import (
 // by a complete sync and removed after AgentGrace; a sync that read only
 // part of the list marks nothing.
 //
+// A row is the agent of one registration: row_key is random per row, so
+// a conditional write that read an earlier registration of the same agent
+// id never matches the new one, also at the same revision. rev moves on
+// with every change of the link or of a proof, the device's lifecycle
+// statements included (db package). Indexes: the one linked agent per
+// connection and device (unique), the device, the organization, and the
+// two proof columns the device's lifecycle searches by.
+//
 // org_id is written with the row: a connection of an organization writes
 // its organization into every row, a connection of the server writes the
 // organization of the linked device, NULL while the agent is not linked
@@ -67,6 +75,7 @@ var agentTables = []struct{ sqlite, postgres string }{
 			gone_ms INTEGER NOT NULL DEFAULT 0,
 			missed INTEGER NOT NULL DEFAULT 0,
 			rev INTEGER NOT NULL DEFAULT 1,
+			row_key TEXT NOT NULL DEFAULT '',
 			PRIMARY KEY (connection_id, agent_id)
 		)`,
 		`CREATE TABLE IF NOT EXISTS wazuh_agents (
@@ -103,6 +112,7 @@ var agentTables = []struct{ sqlite, postgres string }{
 			gone_ms BIGINT NOT NULL DEFAULT 0,
 			missed INTEGER NOT NULL DEFAULT 0,
 			rev BIGINT NOT NULL DEFAULT 1,
+			row_key TEXT NOT NULL DEFAULT '',
 			PRIMARY KEY (connection_id, agent_id)
 		)`},
 	{`CREATE INDEX IF NOT EXISTS idx_wazuh_agents_device ON wazuh_agents(device_id)`,
@@ -112,6 +122,11 @@ var agentTables = []struct{ sqlite, postgres string }{
 	// One linked agent per connection and device
 	{`CREATE UNIQUE INDEX IF NOT EXISTS idx_wazuh_agents_one_link ON wazuh_agents(connection_id, device_id) WHERE device_id <> ''`,
 		`CREATE UNIQUE INDEX IF NOT EXISTS idx_wazuh_agents_one_link ON wazuh_agents(connection_id, device_id) WHERE device_id <> ''`},
+	// The proofs, which a device's deletion and new id search by
+	{`CREATE INDEX IF NOT EXISTS idx_wazuh_agents_registered ON wazuh_agents(registered_device_id) WHERE registered_device_id <> ''`,
+		`CREATE INDEX IF NOT EXISTS idx_wazuh_agents_registered ON wazuh_agents(registered_device_id) WHERE registered_device_id <> ''`},
+	{`CREATE INDEX IF NOT EXISTS idx_wazuh_agents_reported ON wazuh_agents(reported_device_id) WHERE reported_device_id <> ''`,
+		`CREATE INDEX IF NOT EXISTS idx_wazuh_agents_reported ON wazuh_agents(reported_device_id) WHERE reported_device_id <> ''`},
 	{`CREATE TABLE IF NOT EXISTS wazuh_link_suggestions (
 			connection_id TEXT NOT NULL,
 			agent_id TEXT NOT NULL,
@@ -249,16 +264,18 @@ type AgentRow struct {
 	// Missed counts the complete syncs in a row that didn't list the
 	// agent: at two it is gone.
 	Missed int
-	// Rev grows with every change of the link: a write of the link names
-	// the revision it read, so a person's change and the sync's never
-	// overwrite each other.
+	// Rev grows with every change of the link or a proof: a write of the
+	// link names the revision it read, so a person's change and the
+	// sync's never overwrite each other.
 	Rev int64
+	// RowKey is random per row: the identity of this registration.
+	RowKey string
 }
 
 const agentColumns = `connection_id, agent_id, org_id, name, ip, register_ip, os_name, os_platform, os_version, os_arch, version,
 	version_num, status, last_keepalive_ms, registered_ms, agent_groups, node, group_config, hidden_count, label_device_id, label_read_ms,
 	registered_device_id, reported_device_id, device_id, link_kind, linked_ms, linked_by, refused_proof, first_seen_ms, last_seen_ms,
-	gone_ms, missed, rev`
+	gone_ms, missed, rev, row_key`
 
 func scanAgent(row scanner) (*AgentRow, error) {
 	var a AgentRow
@@ -267,7 +284,7 @@ func scanAgent(row scanner) (*AgentRow, error) {
 	err := row.Scan(&a.ConnectionID, &a.AgentID, &org, &a.Name, &a.IP, &a.RegisterIP, &a.OSName, &a.OSPlatform, &a.OSVersion,
 		&a.OSArch, &a.Version, &a.VersionNum, &a.Status, &a.LastKeepAliveMS, &a.RegisteredMS, &groups, &a.Node, &a.GroupConfig,
 		&a.HiddenCount, &a.LabelDeviceID, &a.LabelReadMS, &a.RegisteredDeviceID, &a.ReportedDeviceID, &a.DeviceID, &a.LinkKind,
-		&a.LinkedMS, &a.LinkedBy, &a.RefusedProof, &a.FirstSeenMS, &a.LastSeenMS, &a.GoneMS, &a.Missed, &a.Rev)
+		&a.LinkedMS, &a.LinkedBy, &a.RefusedProof, &a.FirstSeenMS, &a.LastSeenMS, &a.GoneMS, &a.Missed, &a.Rev, &a.RowKey)
 	if err != nil {
 		return nil, err
 	}
@@ -313,12 +330,17 @@ func loadAgents(ctx context.Context, q store.Querier, where string, args ...any)
 }
 
 func insertAgent(ctx context.Context, q store.Querier, a *AgentRow) error {
-	_, err := q.Exec(ctx, `INSERT INTO wazuh_agents (`+agentColumns+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 1)`,
+	key, err := newToken()
+	if err != nil {
+		return err
+	}
+	a.RowKey, a.Rev = key, 1
+	_, err = q.Exec(ctx, `INSERT INTO wazuh_agents (`+agentColumns+`)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 1, ?)`,
 		a.ConnectionID, a.AgentID, nullable(a.OrgID), a.Name, a.IP, a.RegisterIP, a.OSName, a.OSPlatform, a.OSVersion, a.OSArch,
 		a.Version, a.VersionNum, a.Status, a.LastKeepAliveMS, a.RegisteredMS, strings.Join(a.Groups, ","), a.Node, a.GroupConfig,
 		a.HiddenCount, a.LabelDeviceID, a.LabelReadMS, a.RegisteredDeviceID, a.ReportedDeviceID, a.DeviceID, a.LinkKind, a.LinkedMS,
-		a.LinkedBy, a.RefusedProof, a.FirstSeenMS, a.LastSeenMS, a.GoneMS)
+		a.LinkedBy, a.RefusedProof, a.FirstSeenMS, a.LastSeenMS, a.GoneMS, key)
 	return err
 }
 
@@ -370,8 +392,8 @@ var errRaced = errors.New("wazuh: the agent changed meanwhile")
 // isn't.
 func writeLink(ctx context.Context, q store.Querier, a *AgentRow) error {
 	res, err := q.Exec(ctx, `UPDATE wazuh_agents SET device_id = ?, link_kind = ?, linked_ms = ?, linked_by = ?, refused_proof = ?,
-		org_id = ?, rev = rev + 1 WHERE connection_id = ? AND agent_id = ? AND rev = ?`,
-		a.DeviceID, a.LinkKind, a.LinkedMS, a.LinkedBy, a.RefusedProof, nullable(a.OrgID), a.ConnectionID, a.AgentID, a.Rev)
+		org_id = ?, rev = rev + 1 WHERE connection_id = ? AND agent_id = ? AND row_key = ? AND rev = ?`,
+		a.DeviceID, a.LinkKind, a.LinkedMS, a.LinkedBy, a.RefusedProof, nullable(a.OrgID), a.ConnectionID, a.AgentID, a.RowKey, a.Rev)
 	if err != nil {
 		return err
 	}
@@ -383,24 +405,29 @@ func writeLink(ctx context.Context, q store.Querier, a *AgentRow) error {
 }
 
 // ensureAgents creates the agent tables when they are missing, and the
-// connection's agent_group column.
+// connection's agent_group and inventory_gen columns.
 func ensureAgents(ctx context.Context, db *store.DB) error {
 	for _, t := range agentTables {
 		if _, err := db.Exec(ctx, db.Pick(t.sqlite, t.postgres)); err != nil {
 			return fmt.Errorf("wazuh: %w", err)
 		}
 	}
-	if !db.IsPostgres() {
-		var n int
-		if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM pragma_table_info('wazuh_connections') WHERE name = 'agent_group'`).Scan(&n); err != nil {
+	for _, col := range []struct{ name, definition string }{
+		{"agent_group", "TEXT NOT NULL DEFAULT ''"},
+		{"inventory_gen", db.Pick("INTEGER", "BIGINT") + " NOT NULL DEFAULT 1"},
+	} {
+		if !db.IsPostgres() {
+			var n int
+			if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM pragma_table_info('wazuh_connections') WHERE name = ?`, col.name).Scan(&n); err != nil {
+				return fmt.Errorf("wazuh: %w", err)
+			}
+			if n != 0 {
+				continue
+			}
+		}
+		if _, err := db.Exec(ctx, `ALTER TABLE wazuh_connections ADD COLUMN `+db.Pick("", "IF NOT EXISTS ")+col.name+" "+col.definition); err != nil {
 			return fmt.Errorf("wazuh: %w", err)
 		}
-		if n != 0 {
-			return nil
-		}
-	}
-	if _, err := db.Exec(ctx, `ALTER TABLE wazuh_connections ADD COLUMN `+db.Pick("", "IF NOT EXISTS ")+`agent_group TEXT NOT NULL DEFAULT ''`); err != nil {
-		return fmt.Errorf("wazuh: %w", err)
 	}
 	return nil
 }
@@ -408,15 +435,13 @@ func ensureAgents(ctx context.Context, db *store.DB) error {
 // forgetAgents removes what was read of a connection's agents, their
 // links and suggestions, and the record of its syncs: when the connection
 // points at another manager or another group.
-func forgetAgents(ctx context.Context, db *store.DB, connID string) error {
-	return db.InTx(ctx, func(tx *store.Tx) error {
-		for _, t := range []string{"wazuh_link_suggestions", "wazuh_agents", "wazuh_syncs"} {
-			if _, err := tx.Exec(ctx, `DELETE FROM `+t+` WHERE connection_id = ?`, connID); err != nil {
-				return err
-			}
+func forgetAgents(ctx context.Context, q store.Querier, connID string) error {
+	for _, t := range []string{"wazuh_link_suggestions", "wazuh_agents", "wazuh_syncs"} {
+		if _, err := q.Exec(ctx, `DELETE FROM `+t+` WHERE connection_id = ?`, connID); err != nil {
+			return err
 		}
-		return nil
-	})
+	}
+	return nil
 }
 
 // forgetConnectionRows removes what NeoDesk keeps of a connection's

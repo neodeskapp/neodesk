@@ -89,6 +89,9 @@ type Service struct {
 	// beforeRelinkWrite, when set, runs after the relink read the agents and
 	// before it writes: tests make a person act there.
 	beforeRelinkWrite func()
+	// afterAgentList, when set, runs after a sync read the agent list and
+	// before it writes anything: tests change the connection there.
+	afterAgentList func()
 }
 
 // New makes the service. Call Ensure on the database first.
@@ -684,25 +687,33 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 	if hook := s.beforeSettingsWrite; hook != nil {
 		hook()
 	}
-	// A run can leave files to put back after the row was read: the write
-	// itself checks for that when the address changes
-	if err := updateSettingsIf(ctx, s.o.DB, c, c.APIURL != oldAPIURL); err != nil {
+	// Another manager or another group of its agents: in the transaction
+	// that saves it, the inventory generation moves on and what was read
+	// before goes with the sync's record and claim, so a sync still under
+	// way for the old ones writes nothing (syncRun.guard). A run of the
+	// content pack can leave files to put back after the row was read:
+	// the write itself checks for that when the address changes
+	repoint := contains(changed, "api_url") || contains(changed, "agent_group")
+	err = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		if err := updateSettingsIn(ctx, s.o.DB, tx, c, c.APIURL != oldAPIURL); err != nil {
+			return err
+		}
+		if !repoint {
+			return nil
+		}
+		if _, err := tx.Exec(ctx, `UPDATE wazuh_connections SET inventory_gen = inventory_gen + 1 WHERE id = ?`, c.ID); err != nil {
+			return err
+		}
+		c.InventoryGen++
+		return forgetAgents(ctx, tx, c.ID)
+	})
+	if err != nil {
 		if errors.Is(err, ErrChanged) {
 			if now, lerr := loadConnection(ctx, s.o.DB, id); lerr == nil && packInWork(now) {
 				return nil, nil, ErrPackInWork
 			}
 		}
 		return nil, nil, err
-	}
-	// Another manager, or another group of its agents: what was read
-	// before is not of this connection any more
-	for _, f := range changed {
-		if f == "api_url" || f == "agent_group" {
-			if err := forgetAgents(ctx, s.o.DB, c.ID); err != nil {
-				return nil, nil, err
-			}
-			break
-		}
 	}
 	return c, changed, nil
 }
@@ -929,3 +940,12 @@ func hostOf(raw string) string {
 
 // Label names a connection in the audit log: never a password.
 func Label(c *Connection) string { return c.ID + " (" + c.Name + ", " + hostOf(c.APIURL) + ")" }
+
+func contains(list []string, v string) bool {
+	for _, x := range list {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}

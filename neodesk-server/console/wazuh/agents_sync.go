@@ -249,14 +249,15 @@ func (s *Service) SyncAgentsNow(ctx context.Context, connID string) (*SyncResult
 	dbCtx, cancelDB := context.WithTimeout(base, agentSyncDeadline)
 	defer cancelDB()
 	started := s.o.Now()
-	res := s.syncAgents(wazuhCtx, dbCtx, c, &requests)
+	run := &syncRun{connID: c.ID, gen: c.InventoryGen, token: token}
+	res := s.syncAgents(wazuhCtx, dbCtx, c, run, &requests)
 	res.Requests = int(atomic.LoadInt64(&requests))
 	res.DurationMS = s.o.Now().Sub(started).Milliseconds()
 	// The record and the claim's release have a short context of their
 	// own, also when the sync used all of its time
 	final, cancelFinal := context.WithTimeout(base, 15*time.Second)
 	defer cancelFinal()
-	s.storeSync(final, c, SyncAgents, started, res)
+	s.storeSync(final, c, run, SyncAgents, started, res)
 	s.releaseSync(final, connID, SyncAgents, token)
 	s.metrics.agentSync(c.ID, res.Error == "" && res.Complete, float64(res.DurationMS)/1000, s.o.Now())
 	return res, nil
@@ -265,7 +266,7 @@ func (s *Service) SyncAgentsNow(ctx context.Context, connID string) (*SyncResult
 // syncAgents reads the agents with wazuhCtx, writes them with dbCtx,
 // reads due labels within what is left of the budget, and then links and
 // suggests from what is stored.
-func (s *Service) syncAgents(wazuhCtx, dbCtx context.Context, c *Connection, requests *int64) *SyncResult {
+func (s *Service) syncAgents(wazuhCtx, dbCtx context.Context, c *Connection, run *syncRun, requests *int64) *SyncResult {
 	res := &SyncResult{ConnectionID: c.ID, Notes: []string{}}
 	cl, err := s.clientFor(c)
 	if err != nil {
@@ -277,19 +278,79 @@ func (s *Service) syncAgents(wazuhCtx, dbCtx context.Context, c *Connection, req
 		res.Error = err.Error()
 	}
 	res.Complete = complete && err == nil
+	if s.afterAgentList != nil {
+		s.afterAgentList()
+	}
 	now := s.o.Now().UnixMilli()
-	if err := s.writeAgents(dbCtx, c, seen, res.Complete, now, res); err != nil {
-		res.Error = err.Error()
+	stop := func(err error) bool {
+		if err == nil {
+			return false
+		}
+		if errors.Is(err, errSuperseded) {
+			res.Error, res.Complete = errSuperseded.Error(), false
+			return true
+		}
+		if res.Error == "" {
+			res.Error = err.Error()
+		}
+		return false
+	}
+	if err := s.writeAgents(dbCtx, c, run, seen, res.Complete, now, res); err != nil {
+		stop(err)
+		if res.Error == "" {
+			res.Error = err.Error()
+		}
 		return res
 	}
 	left := labelCap(c) - int(atomic.LoadInt64(requests))
-	if err := s.readLabels(wazuhCtx, dbCtx, c, cl, left, now, res); err != nil && res.Error == "" {
-		res.Error = err.Error()
+	if stop(s.readLabels(wazuhCtx, dbCtx, c, run, cl, left, now, res)) {
+		return res
 	}
-	if err := s.relink(dbCtx, c, now, res); err != nil && res.Error == "" {
-		res.Error = err.Error()
+	if stop(s.relink(dbCtx, c, run, now, res)) {
+		return res
 	}
 	return res
+}
+
+// errSuperseded is a sync whose connection changed (another API address
+// or agent group) or that lost its claim while it ran: it writes nothing
+// more and records nothing.
+var errSuperseded = errors.New("superseded: the connection changed or another sync took over while this one ran")
+
+// syncRun is one sync: its connection, the inventory generation it
+// started under, and its claim.
+type syncRun struct {
+	connID string
+	gen    int64
+	token  string
+}
+
+// guard runs first in every transaction of the sync. It locks the
+// connection's row (the settings transaction that changes the address or
+// the group writes the same row, so the two never interleave) and checks
+// that the generation is the one the sync started under and that the
+// sync still holds its claim; errSuperseded otherwise. A nil run (a
+// relink on request) checks nothing.
+func (r *syncRun) guard(ctx context.Context, q store.Querier) error {
+	if r == nil {
+		return nil
+	}
+	res, err := q.Exec(ctx, `UPDATE wazuh_connections SET inventory_gen = inventory_gen WHERE id = ? AND inventory_gen = ?`, r.connID, r.gen)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return errSuperseded
+	}
+	res, err = q.Exec(ctx, `UPDATE wazuh_syncs SET claim_token = claim_token WHERE connection_id = ? AND kind = ? AND claim_token = ?`,
+		r.connID, SyncAgents, r.token)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return errSuperseded
+	}
+	return nil
 }
 
 // listAgents pages through the agents (of one group when group is set).
@@ -325,7 +386,7 @@ func listAgents(ctx context.Context, cl Client, group string, res *SyncResult) (
 				complete = false
 			}
 			if len(seen) >= maxAgentsPerConnection {
-				res.Capped, complete = true, false
+				res.Capped, res.Complete, complete = true, false, false
 				break
 			}
 			seen[a.ID] = a
@@ -355,8 +416,19 @@ func listAgents(ctx context.Context, cl Client, group string, res *SyncResult) (
 // seen. After a complete read, an agent Wazuh doesn't list counts as
 // missed; missed in two complete reads in a row it is gone and its link
 // ends; gone longer than AgentGrace it is removed.
-func (s *Service) writeAgents(ctx context.Context, c *Connection, seen map[string]Agent, complete bool, now int64, res *SyncResult) error {
-	db := s.o.DB
+func (s *Service) writeAgents(ctx context.Context, c *Connection, run *syncRun, seen map[string]Agent, complete bool, now int64, res *SyncResult) error {
+	return s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		if err := run.guard(ctx, tx); err != nil {
+			return err
+		}
+		return s.writeAgentsIn(ctx, tx, c, seen, complete, now, res)
+	})
+}
+
+// writeAgentsIn is writeAgents in tx. The rows a connection keeps are
+// capped at maxAgentsPerConnection: past it no new row is made and the
+// run is not complete, also when one listing alone was within it.
+func (s *Service) writeAgentsIn(ctx context.Context, db *store.Tx, c *Connection, seen map[string]Agent, complete bool, now int64, res *SyncResult) error {
 	known, err := loadAgents(ctx, db, `connection_id = ?`, c.ID)
 	if err != nil {
 		return err
@@ -366,6 +438,7 @@ func (s *Service) writeAgents(ctx context.Context, c *Connection, seen map[strin
 		byID[a.AgentID] = a
 	}
 	var unchanged []string
+	stored := len(known)
 	for _, a := range seen {
 		row, ok := cleanAgent(a)
 		if !ok {
@@ -376,10 +449,11 @@ func (s *Service) writeAgents(ctx context.Context, c *Connection, seen map[strin
 		row.ConnectionID, row.LastSeenMS = c.ID, now
 		old := byID[row.AgentID]
 		if old != nil && old.RegisteredMS != 0 && row.RegisteredMS != 0 && old.RegisteredMS != row.RegisteredMS {
-			if err := removeAgent(ctx, db, c.ID, old.AgentID); err != nil {
+			if err := removeAgentIn(ctx, db, c.ID, old.AgentID); err != nil {
 				return err
 			}
 			res.Reregistered++
+			stored--
 			old = nil
 		}
 		if old != nil {
@@ -399,6 +473,11 @@ func (s *Service) writeAgents(ctx context.Context, c *Connection, seen map[strin
 			}
 			continue
 		}
+		if stored >= maxAgentsPerConnection {
+			res.Capped, res.Complete, complete = true, false, false
+			continue
+		}
+		stored++
 		row.FirstSeenMS = now
 		if c.Scope == ScopeOrganization {
 			row.OrgID = c.OrgID
@@ -436,7 +515,7 @@ func (s *Service) writeAgents(ctx context.Context, c *Connection, seen map[strin
 				res.Unlinked++
 			}
 		case now-a.GoneMS >= AgentGrace.Milliseconds():
-			if err := removeAgent(ctx, db, c.ID, a.AgentID); err != nil {
+			if err := removeAgentIn(ctx, db, c.ID, a.AgentID); err != nil {
 				return err
 			}
 			res.Removed++
@@ -445,14 +524,15 @@ func (s *Service) writeAgents(ctx context.Context, c *Connection, seen map[strin
 	return nil
 }
 
-func removeAgent(ctx context.Context, db *store.DB, connID, agentID string) error {
-	return db.InTx(ctx, func(tx *store.Tx) error {
-		if _, err := tx.Exec(ctx, `DELETE FROM wazuh_link_suggestions WHERE connection_id = ? AND agent_id = ?`, connID, agentID); err != nil {
-			return err
-		}
-		_, err := tx.Exec(ctx, `DELETE FROM wazuh_agents WHERE connection_id = ? AND agent_id = ?`, connID, agentID)
+// removeAgentIn removes an agent's row with its suggestions in q, a
+// transaction of the caller's: a registration and its suggestions go
+// together.
+func removeAgentIn(ctx context.Context, q store.Querier, connID, agentID string) error {
+	if _, err := q.Exec(ctx, `DELETE FROM wazuh_link_suggestions WHERE connection_id = ? AND agent_id = ?`, connID, agentID); err != nil {
 		return err
-	})
+	}
+	_, err := q.Exec(ctx, `DELETE FROM wazuh_agents WHERE connection_id = ? AND agent_id = ?`, connID, agentID)
+	return err
 }
 
 // labelCap is how many requests one sync may send for listing and
@@ -468,13 +548,19 @@ func labelCap(c *Connection) int {
 // read, read before their name changed, or read longer ago than
 // LabelRecheck. Wazuh answers only for connected agents, so an agent that
 // is not keeps the label last read. At most limit reads, oldest first.
-func (s *Service) readLabels(wazuhCtx, dbCtx context.Context, c *Connection, cl Client, limit int, now int64, res *SyncResult) error {
+func (s *Service) readLabels(wazuhCtx, dbCtx context.Context, c *Connection, run *syncRun, cl Client, limit int, now int64, res *SyncResult) error {
 	due, err := loadAgents(dbCtx, s.o.DB, `connection_id = ? AND gone_ms = 0 AND status = 'active' AND agent_id <> ?
 		AND (label_read_ms = 0 OR label_read_ms < ?) ORDER BY label_read_ms, agent_id`,
 		c.ID, cl.ManagerAgent(), now-LabelRecheck.Milliseconds())
 	if err != nil {
 		return err
 	}
+	type read struct {
+		a  *AgentRow
+		id string
+	}
+	var reads []read
+	var readErr error
 	for i, a := range due {
 		if i >= limit {
 			res.LabelsLeft = len(due) - i
@@ -486,20 +572,40 @@ func (s *Service) readLabels(wazuhCtx, dbCtx context.Context, c *Connection, cl 
 		}
 		if err != nil {
 			res.LabelsLeft = len(due) - i
-			return err
+			readErr = err
+			break
 		}
 		id := strings.TrimSpace(labels[LabelDeviceID])
 		if id != "" && !DeviceIDPattern.MatchString(id) {
 			id = ""
 			res.Hidden++
 		}
-		if _, err := s.o.DB.Exec(dbCtx, `UPDATE wazuh_agents SET label_device_id = ?, label_read_ms = ? WHERE connection_id = ? AND agent_id = ?`,
-			id, now, c.ID, a.AgentID); err != nil {
+		reads = append(reads, read{a, id})
+	}
+	if len(reads) > 0 {
+		// The labels read go in together, each onto the row it was read
+		// for: a row removed or registered anew meanwhile keeps its own.
+		err := s.o.DB.InTx(dbCtx, func(tx *store.Tx) error {
+			if err := run.guard(dbCtx, tx); err != nil {
+				return err
+			}
+			for _, r := range reads {
+				out, err := tx.Exec(dbCtx, `UPDATE wazuh_agents SET label_device_id = ?, label_read_ms = ?, rev = rev + 1
+					WHERE connection_id = ? AND agent_id = ? AND row_key = ?`, r.id, now, c.ID, r.a.AgentID, r.a.RowKey)
+				if err != nil {
+					return err
+				}
+				if n, _ := out.RowsAffected(); n > 0 {
+					res.LabelsRead++
+				}
+			}
+			return nil
+		})
+		if err != nil {
 			return err
 		}
-		res.LabelsRead++
 	}
-	return nil
+	return readErr
 }
 
 // ---- the record of each sync
@@ -537,7 +643,12 @@ func (s *Service) releaseSync(ctx context.Context, connID, kind, token string) {
 		connID, kind, token)
 }
 
-func (s *Service) storeSync(ctx context.Context, c *Connection, kind string, started time.Time, res *SyncResult) {
+// storeSync writes the run's record, only while the run still holds its
+// claim under the generation it started with. A superseded run writes
+// none: a changed address or group dropped the record with the
+// inventory, and a lost claim belongs to the run that took it over. Its
+// result (the answer of a sync on request) says "superseded".
+func (s *Service) storeSync(ctx context.Context, c *Connection, run *syncRun, kind string, started time.Time, res *SyncResult) {
 	// The last success moves on only for a run that read the whole list
 	// without an error
 	okMS := "last_ok_ms"
@@ -554,8 +665,14 @@ func (s *Service) storeSync(ctx context.Context, c *Connection, kind string, sta
 	if ok {
 		args = append([]any{s.o.Now().UnixMilli()}, args...)
 	}
-	_, _ = s.o.DB.Exec(ctx, `UPDATE wazuh_syncs SET last_ok_ms = `+okMS+`, org_id = ?, last_run_ms = ?, duration_ms = ?, requests = ?,
-		complete = ?, capped = ?, hidden_count = ?, error = ?, notes = ? WHERE connection_id = ? AND kind = ?`, append(args, c.ID, kind)...)
+	_ = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		if err := run.guard(ctx, tx); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, `UPDATE wazuh_syncs SET last_ok_ms = `+okMS+`, org_id = ?, last_run_ms = ?, duration_ms = ?, requests = ?,
+			complete = ?, capped = ?, hidden_count = ?, error = ?, notes = ? WHERE connection_id = ? AND kind = ?`, append(args, c.ID, kind)...)
+		return err
+	})
 }
 
 // SyncStateOf reads the record of a connection's sync of a kind; the
