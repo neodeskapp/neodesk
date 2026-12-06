@@ -1,61 +1,66 @@
 package signal
 
 import (
-	"sync"
-	"time"
+	"log"
+	"net"
+	"strings"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 )
 
 // The device learns which connection session an attempt belongs to from
 // the ControlledContext of the PunchHole, RequestRelay or FetchLocalAddr
-// that announces it (conn_audit_ref, db.ConnAuditRef), and names it in its
-// first report of the connection. recordConnectionSession notes the
-// session of each controller and device before the message goes out.
+// that announces it: conn_audit_ref, the attempt's own random reference
+// (db.NewConnRef), which recordConnectionSession hands back with the row
+// and the handler puts into that attempt's message. Nothing is kept
+// between requests, so two attempts of the same pair at once (two console
+// accounts opening the web client to one device) each carry their own.
 
-// sessionRefTTL is how long a noted session is handed to the device: the
-// longest an attempt's messages take.
-const sessionRefTTL = db.ConnectionSessionDebounce
-
-type sessionRef struct {
-	id int64
-	at time.Time
+// sessionAttempt is the connection session of one attempt: its row and its
+// reference; zero when none was recorded.
+type sessionAttempt struct {
+	id  int64
+	ref string
 }
 
-// sessionRefs holds the session of each device and controller
-// ("<device>|<controller>").
-var sessionRefs sync.Map
+// context is the ControlledContext of the attempt's messages to the
+// device, nil when the attempt has no reference.
+func (a sessionAttempt) context() *pb.ControlledContext {
+	if a.ref == "" {
+		return nil
+	}
+	return &pb.ControlledContext{ConnAuditRef: a.ref}
+}
 
-// noteSessionRef notes the session of an attempt of initiatorID to targetID.
-func (s *Server) noteSessionRef(targetID, initiatorID string, id int64) {
-	if id <= 0 {
+// attachRelay records on the attempt the relay the server admitted for it
+// and its route, so the session is known to be relayed and ends with its
+// relay.
+func (s *Server) attachRelay(attempt int64, relayUUID string) {
+	relayUUID = strings.TrimSpace(relayUUID)
+	if s.db == nil || attempt <= 0 || relayUUID == "" {
 		return
 	}
-	now := time.Now()
-	sessionRefs.Store(targetID+"|"+initiatorID, sessionRef{id: id, at: now})
-	// drop the old ones now and then
-	if id%64 == 0 {
-		sessionRefs.Range(func(k, v any) bool {
-			if now.Sub(v.(sessionRef).at) > sessionRefTTL {
-				sessionRefs.Delete(k)
-			}
-			return true
-		})
+	if err := s.db.AttachConnectionSessionRelay(attempt, relayUUID); err != nil {
+		log.Printf("[signal] relay of connection session %d not recorded: %v", attempt, err)
+		return
+	}
+	if via := RelayVia(relayUUID); via != "" {
+		if err := s.db.SetConnectionSessionRelayVia(relayUUID, via); err != nil {
+			log.Printf("[signal] relay via not recorded for uuid=%s: %v", relayUUIDShort(relayUUID), err)
+		}
 	}
 }
 
-// controlledContext is the ControlledContext of a message to targetID
-// about an attempt of initiatorID: the session's conn_audit_ref, nil when
-// none was noted lately.
-func (s *Server) controlledContext(targetID, initiatorID string) *pb.ControlledContext {
-	v, ok := sessionRefs.Load(targetID + "|" + initiatorID)
-	if !ok {
-		return nil
+// notePendingAttempt adds the attempt to the pending relay entry of a
+// punch request, so a relay the device answers with later is recorded on
+// it (attachRelay).
+func (s *Server) notePendingAttempt(targetID string, correlationAddr *net.UDPAddr, attempt int64) {
+	if attempt <= 0 || correlationAddr == nil {
+		return
 	}
-	r := v.(sessionRef)
-	if time.Since(r.at) > sessionRefTTL {
-		return nil
+	if v, ok := s.pendingRelayUUIDs.Load(pendingRelayKey(targetID, correlationAddr)); ok {
+		if e, ok := v.(*pendingUUID); ok && e != nil {
+			e.attempt.Store(attempt)
+		}
 	}
-	return &pb.ControlledContext{ConnAuditRef: db.ConnAuditRef(r.id)}
 }

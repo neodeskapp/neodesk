@@ -1,8 +1,10 @@
 package db
 
 import (
-	"strconv"
+	"crypto/rand"
+	"encoding/hex"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
@@ -18,30 +20,68 @@ const (
 )
 
 // A connection session is one connection attempt of a controller to a
-// device. Its identity: the row's id, which signal hands the device in the
-// ControlledContext of PunchHole, RequestRelay and FetchLocalAddr as
-// conn_audit_ref ("nds:<id>", ConnAuditRef), and which the device sends
-// back in its first report of the connection (POST /api/audit/conn,
-// action "new") with its own connection id (conn_id); the row keeps that
-// as device_conn_id, and the device's later reports of the connection (how
-// it was let in, its close) find the row by it. A device without the
-// field (an older client) is matched by the controller, the controller's
-// session id and the time, one row at most.
+// device. Each attempt gets a reference of its own (conn_ref, NewConnRef):
+// random, so nobody can guess another attempt's, made when the row is
+// added and kept by the retries of the same attempt. Signal hands it to
+// the device in the ControlledContext of that attempt's PunchHole,
+// RequestRelay or FetchLocalAddr as conn_audit_ref, and the device sends
+// it back in its first report of the connection (POST /api/audit/conn,
+// action "new") with its own connection id (conn_id). The report binds
+// that one open, unbound attempt of the reporting device to the
+// connection (device_conn_id), once; the device's later reports of the
+// connection (how it was let in, its close) find the row by the binding.
+// A reference of an ended attempt, of another device or of an attempt
+// that is bound already binds nothing.
+//
+// A device without the field (an older client) is matched by the
+// controller, the controller's session id and the time, and only when
+// exactly one open row fits; otherwise nothing changes, and the metrics
+// count the report (SetUnmatchedCloseCounter).
 
-// ConnAuditRef is the conn_audit_ref signal hands a device for session id.
-func ConnAuditRef(id int64) string { return "nds:" + strconv.FormatInt(id, 10) }
+// connRefPrefix starts every reference.
+const connRefPrefix = "nds:"
 
-// sessionOfRef is the session id of a conn_audit_ref, 0 for another one.
-func sessionOfRef(ref string) int64 {
-	n, ok := strings.CutPrefix(strings.TrimSpace(ref), "nds:")
-	if !ok {
-		return 0
+// NewConnRef is a new attempt's reference: "nds:" and 32 random hex
+// digits.
+func NewConnRef() string {
+	var b [16]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		panic("db: no randomness for a connection reference: " + err.Error())
 	}
-	id, err := strconv.ParseInt(n, 10, 64)
-	if err != nil || id <= 0 {
-		return 0
+	return connRefPrefix + hex.EncodeToString(b[:])
+}
+
+// validConnRef is ref when it has the form NewConnRef makes, "" otherwise.
+func validConnRef(ref string) string {
+	ref = strings.TrimSpace(ref)
+	digits, ok := strings.CutPrefix(ref, connRefPrefix)
+	if !ok || len(digits) != 32 {
+		return ""
 	}
-	return id
+	if _, err := hex.DecodeString(digits); err != nil {
+		return ""
+	}
+	return ref
+}
+
+// unmatchedCloses counts the close reports that fell back to the old
+// match and found no row or several (nil: nobody counts).
+var unmatchedCloses atomic.Pointer[func(reason string)]
+
+// SetUnmatchedCloseCounter names who counts the close reports of older
+// clients that matched no open session ("none") or several ("several").
+func SetUnmatchedCloseCounter(count func(reason string)) {
+	if count == nil {
+		unmatchedCloses.Store(nil)
+		return
+	}
+	unmatchedCloses.Store(&count)
+}
+
+func countUnmatchedClose(reason string) {
+	if fn := unmatchedCloses.Load(); fn != nil {
+		(*fn)(reason)
+	}
 }
 
 // SameAttempt reports whether a PunchHole or RequestRelay (with relay
@@ -110,25 +150,44 @@ func SessionStamp(postgres bool, t time.Time) any {
 }
 
 // ApplyConnectionReport changes the connection session a device's report
-// belongs to, after the report was stored in audit_connections: the first
-// report binds the session to the device's connection, the report of how
-// the device let it in sets unattended unless something said so before,
-// and a close ends it at now. A close the device's connection id doesn't
-// match (an older client) ends the newest open session of the controller
-// that started before the controller's report, one at most.
-func ApplyConnectionReport(exec SessionExec, postgres bool, r ConnectionReport, now time.Time) error {
+// belongs to, after the report was stored in audit_connections:
+//
+//   - the first report of a connection binds the open, unbound attempt
+//     its reference names to the device's connection id, once; another
+//     open row of the device bound to the same connection id is from
+//     before the device restarted (it counts its connections from one
+//     again) and ends as host_offline;
+//   - the report of how the device let it in sets unattended on the
+//     bound row unless something said so before;
+//   - a close ends the row its reference names, or else the open row
+//     bound to its connection id. When the report has a reference, or a
+//     row was ever bound to its connection id, nothing else is looked at:
+//     a repeated close changes nothing. Only a close without either (an
+//     older client) falls back to the controller's session, and only when
+//     exactly one open row fits.
+func ApplyConnectionReport(exec SessionExec, query SessionQuery, postgres bool, r ConnectionReport, now time.Time) error {
 	conn := strings.TrimSpace(r.ConnID)
 	if conn == "0" {
 		conn = ""
 	}
-	if id := sessionOfRef(r.AuditRef); id > 0 && conn != "" && r.Action != "close" {
-		if _, err := exec(`UPDATE peer_connection_sessions SET device_conn_id = ? WHERE id = ? AND host_id = ? AND device_conn_id = ''`,
-			conn, id, r.HostID); err != nil {
+	ref := validConnRef(r.AuditRef)
+	stamp := SessionStamp(postgres, now)
+	if ref != "" && conn != "" && r.Action != "close" {
+		n, err := exec(`UPDATE peer_connection_sessions SET device_conn_id = ?
+			WHERE conn_ref = ? AND host_id = ? AND device_conn_id = '' AND ended_at IS NULL`, conn, ref, r.HostID)
+		if err != nil {
 			return err
+		}
+		if n > 0 {
+			if _, err := exec(`UPDATE peer_connection_sessions SET ended_at = ?, end_reason = ?, `+endReported+`
+				WHERE host_id = ? AND device_conn_id = ? AND conn_ref <> ? AND ended_at IS NULL`,
+				stamp, SessionEndHostOffline, r.HostID, conn, ref); err != nil {
+				return err
+			}
 		}
 	}
 	if u := unattendedOf(r.PrimaryAuth); u != "" && conn != "" {
-		if _, err := exec(`UPDATE peer_connection_sessions SET unattended = ? WHERE host_id = ? AND device_conn_id = ? AND unattended = ''`,
+		if _, err := exec(`UPDATE peer_connection_sessions SET unattended = ? WHERE host_id = ? AND device_conn_id = ? AND ended_at IS NULL AND unattended = ''`,
 			u, r.HostID, conn); err != nil {
 			return err
 		}
@@ -136,32 +195,62 @@ func ApplyConnectionReport(exec SessionExec, postgres bool, r ConnectionReport, 
 	if !EndsSession(r.Action, r.SessionID) {
 		return nil
 	}
-	stamp := SessionStamp(postgres, now)
+	if ref != "" {
+		_, err := exec(`UPDATE peer_connection_sessions SET ended_at = ?, end_reason = ?, `+endReported+`
+			WHERE conn_ref = ? AND host_id = ? AND ended_at IS NULL`, stamp, SessionEndClosed, ref, r.HostID)
+		return err
+	}
 	if conn != "" {
-		n, err := exec(`UPDATE peer_connection_sessions SET ended_at = ?, end_reason = ?
-			WHERE host_id = ? AND device_conn_id = ? AND ended_at IS NULL`, stamp, SessionEndClosed, r.HostID, conn)
-		if err != nil || n > 0 {
+		bound, err := query(`SELECT COUNT(*) FROM peer_connection_sessions WHERE host_id = ? AND device_conn_id = ?`, r.HostID, conn)
+		if err != nil {
+			return err
+		}
+		if bound > 0 {
+			_, err := exec(`UPDATE peer_connection_sessions SET ended_at = ?, end_reason = ?, `+endReported+`
+				WHERE host_id = ? AND device_conn_id = ? AND ended_at IS NULL`, stamp, SessionEndClosed, r.HostID, conn)
 			return err
 		}
 	}
-	_, err := exec(endSessionOnCloseSQL, stamp, SessionEndClosed, r.HostID, r.SessionID, r.HostID)
+	fits, err := query(closeCandidatesSQL, r.HostID, r.SessionID, r.HostID)
+	if err != nil {
+		return err
+	}
+	switch {
+	case fits == 0:
+		countUnmatchedClose("none")
+		return nil
+	case fits > 1:
+		countUnmatchedClose("several")
+		return nil
+	}
+	_, err = exec(`UPDATE peer_connection_sessions SET ended_at = ?, end_reason = ?, `+endReported+`
+		WHERE ended_at IS NULL AND id = (SELECT s.id `+closeCandidatesFrom+`)`,
+		stamp, SessionEndClosed, r.HostID, r.SessionID, r.HostID)
 	return err
 }
 
-// endSessionOnCloseSQL ends the session of a close report from a device
-// that didn't bind it (no conn_audit_ref): the newest open session of the
-// controller the device's earlier report of the same controller session
-// names, that started before that report and was never bound. Arguments:
-// the end time, the reason, the device ID, the session id, the device ID.
-const endSessionOnCloseSQL = `UPDATE peer_connection_sessions SET ended_at = ?, end_reason = ?
- WHERE ended_at IS NULL AND id = (
-	SELECT s.id FROM peer_connection_sessions s
+// SessionQuery runs a query with "?" placeholders that returns one number.
+type SessionQuery func(query string, args ...any) (int64, error)
+
+// closeCandidatesFrom is where a close without a reference or a binding
+// looks: the open, never bound sessions of the controller the device's
+// earlier report of the same controller session names, that started
+// before that report. Arguments: the device ID, the session id, the
+// device ID.
+const closeCandidatesFrom = `FROM peer_connection_sessions s
 	JOIN (SELECT peer_id, created_at FROM audit_connections
 	      WHERE host_id = ? AND session_id = ? AND peer_id <> '' AND action <> 'close'
 	      ORDER BY id DESC LIMIT 1) a
 	  ON s.peer_id = a.peer_id AND s.started_at <= a.created_at
-	WHERE s.host_id = ? AND s.ended_at IS NULL AND s.device_conn_id = ''
-	ORDER BY s.started_at DESC, s.id DESC LIMIT 1)`
+	WHERE s.host_id = ? AND s.ended_at IS NULL AND s.device_conn_id = ''`
+
+// closeCandidatesSQL counts them.
+const closeCandidatesSQL = `SELECT COUNT(*) ` + closeCandidatesFrom
+
+// endReported is the change of reported that every end of a session makes:
+// a row from before the session events (SessionReportedBefore) that ends
+// now sends its end.
+const endReported = `reported = CASE WHEN reported = 3 THEN 1 ELSE reported END`
 
 // Why a connection session ended (end_reason): the device reported it
 // closed, its relay closed, the device went offline, or the next session
@@ -175,17 +264,21 @@ const (
 )
 
 // Which events of a connection session the integrations queued
-// (reported): none yet, the start, or the start and the end. A row the
-// signal server or a shell session adds starts at SessionReportedNone. The
-// column's default is SessionReportedStart: a row an older server writes
-// during a rolling upgrade, or one that was open when the column came,
-// sends its end without a start. Rows that had ended by then were set to
-// SessionReportedAll once and are never sent; history pruning keeps every
-// row that is open or has an event to send.
+// (reported): none yet, the start, or the start and the end; or a row
+// from before the session events, which sends nothing. The column's
+// default is SessionReportedBefore, a constant, so adding it rewrites no
+// row and no row needs marking: the rows that had ended stay out of the
+// feed (and out of its partial index, which holds reported < 2), and a
+// row that was open, or that an older server adds during a rolling
+// upgrade, sends its end when this server ends it (endReported) and
+// nothing when an older server does. A row this server adds starts at
+// SessionReportedNone. History pruning keeps every row that is open or
+// has an event to send.
 const (
-	SessionReportedNone  = 0
-	SessionReportedStart = 1
-	SessionReportedAll   = 2
+	SessionReportedNone   = 0
+	SessionReportedStart  = 1
+	SessionReportedAll    = 2
+	SessionReportedBefore = 3
 )
 
 // ConnKindOf names the ConnType a controller sends with PunchHole and
@@ -241,6 +334,9 @@ type PeerConnectionSession struct {
 	// ConnKind is what the controller asked for (ConnKindOf), stored
 	// with a new row; it is not in the answers of the sessions list.
 	ConnKind string `json:"-"`
+	// ConnRef is the attempt's reference (NewConnRef), set by
+	// StartPeerConnectionSession; it is not in any answer.
+	ConnRef string `json:"-"`
 }
 
 // FillDerived sets Active and DurationSeconds from StartedAt/EndedAt.

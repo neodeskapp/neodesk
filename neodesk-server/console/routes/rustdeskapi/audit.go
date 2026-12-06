@@ -180,7 +180,12 @@ func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 		}
 		return res.RowsAffected()
 	}
-	if err := db.ApplyConnectionReport(exec, h.d.Store.IsPostgres(), report, time.Now()); err != nil {
+	query := func(q string, args ...any) (int64, error) {
+		var n int64
+		err := h.d.Store.QueryRow(r.Context(), q, args...).Scan(&n)
+		return n, err
+	}
+	if err := db.ApplyConnectionReport(exec, query, h.d.Store.IsPostgres(), report, time.Now()); err != nil {
 		h.log.Warn("[API:AUDIT/CONN] Changing the connection session failed:", err)
 	}
 	kit.JSON(w, r, http.StatusOK, struct{}{})

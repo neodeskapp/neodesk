@@ -648,6 +648,10 @@ type Database interface {
 	// Connection sessions — server-observed PunchHole/RequestRelay + relay end.
 	StartPeerConnectionSession(sess *PeerConnectionSession) (int64, error)
 	EndPeerConnectionSessionByRelay(relayUUID string) error
+	// AttachConnectionSessionRelay records the relay the server admitted
+	// for the attempt id, when it has none yet, so the attempt is known to
+	// be relayed and ends with its relay.
+	AttachConnectionSessionRelay(id int64, relayUUID string) error
 	// EndPeerConnectionSessionsOfHosts ends the open connection sessions
 	// of devices that went offline: a direct connection has no relay whose
 	// close would end it. It returns how many it ended.

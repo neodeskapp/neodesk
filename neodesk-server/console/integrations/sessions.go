@@ -28,13 +28,16 @@ import (
 // A session is one connection (db.SameAttempt): the retries and the
 // relay fall-back of one attempt are one session, a second connection of
 // the same controller to the same device is a session of its own. Its
-// start goes out once, SessionSettle after the signal server saw it at
-// the latest, with what is known then; a session that ends sooner sends
+// start goes out once, about SessionSettle after the signal server saw
+// the attempt (a few seconds more when the feed is busy: it looks every
+// two seconds and goes through 200 sessions a pass), with what is known
+// then; a session that ends sooner sends
 // its start and its end together. When the transport or the relay change
 // after the start (a late fall-back to the relay), no second start goes
 // out: the end carries the final transport and relay and is the one to
-// believe. A session that was open when the server was upgraded to this
-// feed sends its end without a start.
+// believe. A session from before this feed (db.SessionReportedBefore) sends
+// nothing, unless it was open then and this server ends it: then it sends
+// its end without a start.
 //
 // Each event goes into the queue in one transaction with the change of
 // its row, which only one writer can make (it is conditional on the row's
@@ -65,10 +68,15 @@ const (
 // it let the session in.
 const SessionUnknown = "unknown"
 
-// SessionRelayDirect is the value of "relay" for a session the device
-// confirmed (its report named the session's conn_audit_ref) without the
-// server ever handing out a relay for it.
-const SessionRelayDirect = "direct"
+// webRemotePeer and webRemoteUser are the signal server's names for the
+// console's web client: as the controller's ID, and as the account of rows
+// from before the console account was recorded. Neither leaves the server:
+// from_id is empty for the web client and username the console account
+// that opened it.
+const (
+	webRemotePeer = "panel-web-remote"
+	webRemoteUser = "web_remote"
+)
 
 // sessionRow is a row of peer_connection_sessions as the feed reads it.
 type sessionRow struct {
@@ -95,17 +103,12 @@ func sessionKind(r sessionRow) string {
 	return r.connKind
 }
 
-// sessionRelay is how a session was relayed: the route signal recorded,
-// direct when the device confirmed it and no relay was handed out, "" when
-// not known.
+// sessionRelay is how a session was relayed: the route signal recorded for
+// the relay it admitted, "" when it admitted none or recorded no route.
+// That a session went direct is no value: the server sees no direct
+// connection, and the device's report alone doesn't prove one.
 func sessionRelay(r sessionRow) string {
-	switch {
-	case r.relayVia != "":
-		return r.relayVia
-	case r.relayUUID == "" && r.deviceConn != "":
-		return SessionRelayDirect
-	}
-	return ""
+	return r.relayVia
 }
 
 // sessionData is the data of a session's events.
@@ -114,12 +117,19 @@ func (s *Service) sessionData(ctx context.Context, r sessionRow) map[string]any 
 	if unattended != db.UnattendedYes && unattended != db.UnattendedNo {
 		unattended = SessionUnknown
 	}
+	from, user := r.peer, r.user
+	if strings.EqualFold(from, webRemotePeer) {
+		from = ""
+		if user == webRemoteUser {
+			user = ""
+		}
+	}
 	return map[string]any{
 		"session_id":   strconv.FormatInt(r.id, 10),
-		"from_id":      r.peer,
+		"from_id":      from,
 		"from_name":    r.peerName,
 		"from_ip":      r.peerIP,
-		"username":     r.user,
+		"username":     user,
 		"transport":    r.transport,
 		"kind":         sessionKind(r),
 		"relay":        sessionRelay(r),
@@ -175,7 +185,7 @@ func (s *Service) sessionEndEvent(ctx context.Context, r sessionRow) Event {
 	if ended.Before(r.started) {
 		ended = r.started
 	}
-	data["duration_s"] = int64(ended.Sub(r.started) / time.Second)
+	data["duration_seconds"] = int64(ended.Sub(r.started) / time.Second)
 	data["reason"] = r.endReason
 	return Event{ID: sessionEventID(ended, r.id, true), Type: SessionEnded, OccurredAt: httpx.TimeOf(ended),
 		Device: &Device{ID: r.host}, Link: DeviceLink(r.host), Data: data, Key: "session.ended:" + sid}

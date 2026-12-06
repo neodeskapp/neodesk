@@ -26739,6 +26739,10 @@
           "components": {
            "type": "object"
           },
+          "webhooks": {
+           "type": "object",
+           "description": "The payloads the integrations send, one per event type"
+          },
           "x-left-out": {
            "type": "array",
            "items": {
@@ -106439,7 +106443,7 @@
      },
      "from_name": {
       "type": "string",
-      "description": "Name of the operator's device, or Web Remote."
+      "description": "Name of the operator's device, or Web Remote for the console's web client."
      },
      "from_ip": {
       "type": "string",
@@ -106447,7 +106451,7 @@
      },
      "username": {
       "type": "string",
-      "description": "Account the operator signed in with, empty when not known."
+      "description": "Account the operator signed in with: for the console's web client the console account that opened it; empty when not known."
      },
      "transport": {
       "type": "string",
@@ -106472,11 +106476,12 @@
      },
      "relay": {
       "type": "string",
-      "description": "How the session was relayed: central or lan (the server's own relay), node:<id> or nodes:<a>,<b> (relay nodes of sites), direct (the device confirmed the session and no relay was handed out), empty when not known. The end's value is the final one."
+      "description": "How the server relayed the session: central or lan (the server's own relay), node:<id> or nodes:<a>,<b> (relay nodes of sites); empty when it admitted no relay for it (the server doesn't see a direct connection). The end's value is the final one.",
+      "pattern": "^(central|lan|node:[^,]+|nodes:[^,]+,[^,]+)?$"
      },
      "unattended": {
       "type": "string",
-      "description": "yes: the server vouched for the caller, or the device says nobody had to let the session in (the permanent password). no: the device says a person let it in. unknown: nothing says.",
+      "description": "What the device reported about how it let the session in: yes for the permanent password, no for a person's click or a switch of sides. yes also when the server vouched for the caller itself (a shell session or unattended access it confirmed). unknown when neither says.",
       "enum": [
        "yes",
        "no",
@@ -106515,7 +106520,7 @@
      },
      "from_name": {
       "type": "string",
-      "description": "Name of the operator's device, or Web Remote."
+      "description": "Name of the operator's device, or Web Remote for the console's web client."
      },
      "from_ip": {
       "type": "string",
@@ -106523,7 +106528,7 @@
      },
      "username": {
       "type": "string",
-      "description": "Account the operator signed in with, empty when not known."
+      "description": "Account the operator signed in with: for the console's web client the console account that opened it; empty when not known."
      },
      "transport": {
       "type": "string",
@@ -106548,11 +106553,12 @@
      },
      "relay": {
       "type": "string",
-      "description": "How the session was relayed: central or lan (the server's own relay), node:<id> or nodes:<a>,<b> (relay nodes of sites), direct (the device confirmed the session and no relay was handed out), empty when not known. The end's value is the final one."
+      "description": "How the server relayed the session: central or lan (the server's own relay), node:<id> or nodes:<a>,<b> (relay nodes of sites); empty when it admitted no relay for it (the server doesn't see a direct connection). The end's value is the final one.",
+      "pattern": "^(central|lan|node:[^,]+|nodes:[^,]+,[^,]+)?$"
      },
      "unattended": {
       "type": "string",
-      "description": "yes: the server vouched for the caller, or the device says nobody had to let the session in (the permanent password). no: the device says a person let it in. unknown: nothing says.",
+      "description": "What the device reported about how it let the session in: yes for the permanent password, no for a person's click or a switch of sides. yes also when the server vouched for the caller itself (a shell session or unattended access it confirmed). unknown when neither says.",
       "enum": [
        "yes",
        "no",
@@ -106563,7 +106569,7 @@
       "type": "string",
       "description": "Id of the session's recording, empty for none."
      },
-     "duration_s": {
+     "duration_seconds": {
       "type": "integer",
       "description": "How long the session ran, in seconds."
      },
@@ -106590,7 +106596,7 @@
      "relay",
      "unattended",
      "recording_id",
-     "duration_s",
+     "duration_seconds",
      "reason"
     ]
    },

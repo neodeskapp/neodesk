@@ -770,6 +770,7 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		sig.SetAuditLogger(auditLogger)
 		sig.SetBillingService(billingSvc)
 		sig.SetMetrics(mc.Rendezvous())
+		db.SetUnmatchedCloseCounter(mc.Rendezvous().UnmatchedClose)
 		mc.SetEventSource(sig.EventBus())
 		// Several instances share their relay tickets through Valkey, so a
 		// ticket issued here can be claimed by the relay of another pod

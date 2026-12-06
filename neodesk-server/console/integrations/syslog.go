@@ -731,7 +731,7 @@ func cefEventDetails(ev Event, add func(string, string), custom func(string, str
 		custom("flexString1", "recordingId", cefDataValue(d["recording_id"]))
 		custom("flexString2", "unattended", cefDataValue(d["unattended"]))
 		if ev.Type == SessionEnded {
-			custom("cn1", "durationSeconds", cefDataValue(d["duration_s"]))
+			custom("cn1", "durationSeconds", cefDataValue(d["duration_seconds"]))
 			add("reason", cefDataValue(d["reason"]))
 		}
 	}

@@ -27,6 +27,10 @@ func (s *SQLiteDB) InsertAuditConnection(a *AuditConnection) error {
 			return 0, err
 		}
 		return res.RowsAffected()
+	}, func(q string, args ...any) (int64, error) {
+		var n int64
+		err := s.db.QueryRow(q, args...).Scan(&n)
+		return n, err
 	}, false, a.report(), time.Now())
 }
 

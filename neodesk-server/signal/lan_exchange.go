@@ -120,6 +120,7 @@ func (s *Server) beginLANExchange(
 	relayServer string,
 	socketAddrV6 []byte,
 	permissions *pb.ControlPermissions,
+	controlled *pb.ControlledContext,
 ) (*pendingLAN, bool) {
 	if s == nil || target == nil || initiatorAddr == nil || target.ConnType == peer.ConnWS {
 		return nil, false
@@ -132,7 +133,7 @@ func (s *Server) beginLANExchange(
 				RelayServer:        relayServer,
 				SocketAddrV6:       copyBytes(socketAddrV6),
 				ControlPermissions: permissions,
-				ControlledContext:  s.controlledContext(targetID, initiatorID),
+				ControlledContext:  controlled,
 			},
 		},
 	}

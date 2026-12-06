@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/hex"
+	gdb "github.com/neodeskapp/neodesk/neodesk-server/db"
 	"strconv"
 	"testing"
 
@@ -121,8 +122,8 @@ func TestTheDevicesCloseRecordEndsItsConnectionSession(t *testing.T) {
 	})
 }
 
-// A client that names the session signal handed it (conn_audit_ref)
-// binds it to its connection: the report of how it let the connection in
+// A client that names the session signal handed it (conn_audit_ref, the
+// attempt's random reference) binds it to its connection: the report of how it let the connection in
 // sets the session's unattended, and the close of that connection ends
 // that session, not another open session of the same controller.
 func TestTheConnectionReportsFindTheirSessionByItsReference(t *testing.T) {
@@ -133,17 +134,18 @@ func TestTheConnectionReportsFindTheirSessionByItsReference(t *testing.T) {
 		mustExec(t, db, `INSERT INTO peers (id, uuid, hostname) VALUES ('900300013', ?, 'desk')`, hex.EncodeToString([]byte(machine)))
 		uuid := base64.StdEncoding.EncodeToString([]byte(machine))
 		ctx := context.Background()
-		open := func() int64 {
+		open := func(ref string) int64 {
 			t.Helper()
-			mustExec(t, db, `INSERT INTO peer_connection_sessions (host_id, peer_id, transport, started_at, source, reported)
-				VALUES ('900300013', '900200002', 'punch_hole', `+db.Pick(`datetime('now', '-1 minute')`, `NOW() - INTERVAL '1 minute'`)+`, 'signal', 0)`)
+			mustExec(t, db, `INSERT INTO peer_connection_sessions (host_id, peer_id, transport, started_at, source, reported, conn_ref)
+				VALUES ('900300013', '900200002', 'punch_hole', `+db.Pick(`datetime('now', '-1 minute')`, `NOW() - INTERVAL '1 minute'`)+`, 'signal', 0, ?)`, ref)
 			var id int64
 			if err := db.QueryRow(ctx, `SELECT MAX(id) FROM peer_connection_sessions`).Scan(&id); err != nil {
 				t.Fatal(err)
 			}
 			return id
 		}
-		first, second := open(), open()
+		refFirst, refSecond := gdb.NewConnRef(), gdb.NewConnRef()
+		first, second, third := open(refFirst), open(refSecond), open(gdb.NewConnRef())
 		agent := w.SignedOut()
 		post := func(body string) {
 			t.Helper()
@@ -151,8 +153,10 @@ func TestTheConnectionReportsFindTheirSessionByItsReference(t *testing.T) {
 				t.Fatalf("POST /api/audit/conn %s: %d %s", body, got.Status, got.Body)
 			}
 		}
-		post(`{"ip":"198.51.100.7","action":"new","id":"900300013","uuid":"` + uuid + `","conn_id":5,"session_id":11,"conn_audit_ref":"nds:` + itoa(first) + `","nonce":"r1"}`)
-		post(`{"ip":"198.51.100.7","action":"new","id":"900300013","uuid":"` + uuid + `","conn_id":6,"session_id":12,"conn_audit_ref":"nds:` + itoa(second) + `","nonce":"r2"}`)
+		post(`{"ip":"198.51.100.7","action":"new","id":"900300013","uuid":"` + uuid + `","conn_id":5,"session_id":11,"conn_audit_ref":"` + refFirst + `","nonce":"r1"}`)
+		post(`{"ip":"198.51.100.7","action":"new","id":"900300013","uuid":"` + uuid + `","conn_id":6,"session_id":12,"conn_audit_ref":"` + refSecond + `","nonce":"r2"}`)
+		// the old form of a row's id binds nothing
+		post(`{"ip":"198.51.100.7","action":"new","id":"900300013","uuid":"` + uuid + `","conn_id":7,"session_id":13,"conn_audit_ref":"nds:` + itoa(third) + `","nonce":"r6"}`)
 		post(`{"peer":["900200002","Front desk"],"type":0,"primary_auth":3,"id":"900300013","uuid":"` + uuid + `","conn_id":5,"session_id":11,"nonce":"r3"}`)
 		post(`{"peer":["900200002","Front desk"],"type":0,"primary_auth":1,"id":"900300013","uuid":"` + uuid + `","conn_id":6,"session_id":12,"nonce":"r4"}`)
 		post(`{"action":"close","id":"900300013","uuid":"` + uuid + `","conn_id":6,"session_id":12,"nonce":"r5"}`)
@@ -170,6 +174,9 @@ func TestTheConnectionReportsFindTheirSessionByItsReference(t *testing.T) {
 		}
 		if conn, u, isOpen := state(second); conn != "6" || u != "no" || isOpen {
 			t.Errorf("second session: connection %q, unattended %q, open %v; want 6, no, ended", conn, u, isOpen)
+		}
+		if conn, _, _ := state(third); conn != "" {
+			t.Errorf("the row's id bound the third session to connection %s", conn)
 		}
 	})
 }

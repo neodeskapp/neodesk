@@ -144,7 +144,11 @@ type panelClaims struct {
 	userID  int64
 	session string
 	tls     bool
-	// clientIP is the browser's address, "" when the proof names none
+	// clientIP is the browser's address, "" when the proof names none.
+	// No MAC of its own covers it: the proof bytes before it show the
+	// message comes from the console, and the console, which wrote the
+	// address from the browser's request, is trusted for it like for the
+	// account and the session
 	clientIP string
 }
 
@@ -287,6 +291,20 @@ func (s *Server) panelAccount(addr *net.UDPAddr) int64 {
 // browser's address the panel's connection named, "" when it named none;
 // raddr's own address for every other connection. The panel's connection
 // comes from the console, whose own address is never the operator's.
+// panelUsername is the name of the console account whose web client
+// holds the connection at raddr, "" when the proof named none or the
+// account is gone.
+func (s *Server) panelUsername(raddr *net.UDPAddr) string {
+	pc, ok := s.panelConnAt(raddr)
+	if !ok || pc.userID <= 0 || s.db == nil {
+		return ""
+	}
+	if u, err := s.db.GetUserByID(pc.userID); err == nil && u != nil {
+		return u.Username
+	}
+	return ""
+}
+
 func (s *Server) operatorIP(raddr *net.UDPAddr) string {
 	if raddr == nil {
 		return ""

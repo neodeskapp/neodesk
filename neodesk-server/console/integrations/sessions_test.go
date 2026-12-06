@@ -57,6 +57,17 @@ func queued(t *testing.T, sdb *store.DB) map[string]Event {
 	return out
 }
 
+// refOf is the reference of the session id, as signal hands it to the
+// device.
+func refOf(t *testing.T, sdb *store.DB, id string) string {
+	t.Helper()
+	var ref string
+	if err := sdb.QueryRow(context.Background(), `SELECT conn_ref FROM peer_connection_sessions WHERE id = ?`, id).Scan(&ref); err != nil || ref == "" {
+		t.Fatalf("reference of session %s: %q %v", id, ref, err)
+	}
+	return ref
+}
+
 func startSession(t *testing.T, gdb db.Database, s *db.PeerConnectionSession) string {
 	t.Helper()
 	id, err := gdb.StartPeerConnectionSession(s)
@@ -121,7 +132,7 @@ func sessionFields(id, from, name, ip, user, transport, kind, relay, unattended,
 }
 
 func ended(m map[string]any, seconds int, reason string) map[string]any {
-	out := map[string]any{"duration_s": seconds, "reason": reason}
+	out := map[string]any{"duration_seconds": seconds, "reason": reason}
 	for k, v := range m {
 		out[k] = v
 	}
@@ -160,8 +171,7 @@ func TestDirectSessionsEndInEveryWay(t *testing.T) {
 
 		// the device binds the session to its connection 9, says a person
 		// clicked to let it in, then closes connection 9
-		id, _ := strconv.ParseInt(bound, 10, 64)
-		report(t, gdb, db.AuditConnection{HostID: "111111111", Action: "new", SessionID: "77", ConnID: "9", AuditRef: db.ConnAuditRef(id)})
+		report(t, gdb, db.AuditConnection{HostID: "111111111", Action: "new", SessionID: "77", ConnID: "9", AuditRef: refOf(t, sdb, bound)})
 		report(t, gdb, db.AuditConnection{HostID: "111111111", PeerID: "222222222", Action: "connect", SessionID: "77", ConnID: "9", PrimaryAuth: 1})
 		report(t, gdb, db.AuditConnection{HostID: "111111111", Action: "close", SessionID: "77", ConnID: "9"})
 		// an older client: no conn_audit_ref; the permanent password
@@ -194,7 +204,7 @@ func TestDirectSessionsEndInEveryWay(t *testing.T) {
 			seconds            int
 			data               map[string]any
 		}{
-			{bound, "111111111", "closed", 61, sessionFields(bound, "222222222", "OPS-PC", "198.51.100.7", "alice", "punch_hole", "file", "direct", "no", "")},
+			{bound, "111111111", "closed", 61, sessionFields(bound, "222222222", "OPS-PC", "198.51.100.7", "alice", "punch_hole", "file", "", "no", "")},
 			{older, "777777777", "closed", 5, sessionFields(older, "222222222", "OPS-PC", "198.51.100.7", "", "punch_hole", "remote", "", "unknown", "")},
 			{offline, "333333333", "host_offline", 120, sessionFields(offline, "222222222", "OPS-PC", "198.51.100.7", "", "punch_hole", "remote", "", "unknown", "")},
 			{superseded, "444444444", "superseded", 180, sessionFields(superseded, "555555555", "", "203.0.113.9", "", "punch_hole", "terminal", "", "unknown", "")},
@@ -260,8 +270,7 @@ func TestSessionsAreConnections(t *testing.T) {
 			t.Fatal(err)
 		}
 		// the device confirms the connection
-		id, _ := strconv.ParseInt(first, 10, 64)
-		report(t, gdb, db.AuditConnection{HostID: "111111111", Action: "new", SessionID: "41", ConnID: "3", AuditRef: db.ConnAuditRef(id)})
+		report(t, gdb, db.AuditConnection{HostID: "111111111", Action: "new", SessionID: "41", ConnID: "3", AuditRef: refOf(t, sdb, first)})
 		// a second connection of the pair while the first is open
 		second := startSession(t, gdb, &db.PeerConnectionSession{HostID: "111111111", PeerID: "222222222", PeerIP: "198.51.100.7",
 			Transport: "punch_hole", ConnKind: db.ConnKindOf(1)})
@@ -346,21 +355,25 @@ func TestSessionEventsGoOutOnce(t *testing.T) {
 	})
 }
 
-// TestSessionsAcrossTheUpgrade: a row an older writer adds (the column's
-// default) sends its end without a start, also when it was open when the
-// column came; history pruning keeps rows that are open or have an event
-// to send.
+// TestSessionsAcrossTheUpgrade: rows from before the session events (the
+// column's default) send nothing and stay out of the feed's index; one that
+// was open then, or that an older writer adds, sends its end without a
+// start when this server ends it; history pruning keeps rows that are open
+// or have an event to send.
 func TestSessionsAcrossTheUpgrade(t *testing.T) {
 	eachWithSignal(t, func(t *testing.T, sdb *store.DB, gdb db.Database) {
-		mustExec(t, sdb, `INSERT INTO peer_connection_sessions (host_id, peer_id, transport, started_at) VALUES ('111111111', '222222222', 'punch_hole', ?)`,
-			sessionStamp(sdb, time.Now().Add(-100*24*time.Hour)))
+		ctx := context.Background()
+		old := sessionStamp(sdb, time.Now().Add(-100*24*time.Hour))
+		mustExec(t, sdb, `INSERT INTO peer_connection_sessions (host_id, peer_id, transport, started_at) VALUES ('111111111', '222222222', 'punch_hole', ?)`, old)
+		mustExec(t, sdb, `INSERT INTO peer_connection_sessions (host_id, peer_id, transport, started_at, ended_at) VALUES ('999999999', '222222222', 'punch_hole', ?, ?)`,
+			sessionStamp(sdb, time.Now().Add(-2*time.Hour)), sessionStamp(sdb, time.Now().Add(-time.Hour)))
 		var id string
 		var reported int
-		if err := sdb.QueryRow(context.Background(), `SELECT CAST(id AS TEXT), reported FROM peer_connection_sessions WHERE host_id = '111111111'`).Scan(&id, &reported); err != nil {
+		if err := sdb.QueryRow(ctx, `SELECT CAST(id AS TEXT), reported FROM peer_connection_sessions WHERE host_id = '111111111'`).Scan(&id, &reported); err != nil {
 			t.Fatal(err)
 		}
-		if reported != db.SessionReportedStart {
-			t.Fatalf("an older writer's row has reported %d, want %d", reported, db.SessionReportedStart)
+		if reported != db.SessionReportedBefore {
+			t.Fatalf("an older writer's row has reported %d, want %d", reported, db.SessionReportedBefore)
 		}
 		if _, err := gdb.CleanupOldPeerConnectionSessions(90 * 24 * time.Hour); err != nil {
 			t.Fatal(err)
@@ -368,7 +381,7 @@ func TestSessionsAcrossTheUpgrade(t *testing.T) {
 		s := newService(t, sdb, &clock{t: time.Now()}, &audit{})
 		forwardSessions(t, s)
 		if got := queued(t, sdb); len(got) != 0 {
-			t.Fatalf("an open session from before sent %v", keysOf(got))
+			t.Fatalf("sessions from before sent %v", keysOf(got))
 		}
 		if _, err := gdb.EndPeerConnectionSessionsOfHosts([]string{"111111111"}); err != nil {
 			t.Fatal(err)
@@ -380,16 +393,21 @@ func TestSessionsAcrossTheUpgrade(t *testing.T) {
 		forwardSessions(t, s)
 		got := queued(t, sdb)
 		if _, ok := got["session.started:"+id]; ok || len(got) != 1 {
-			t.Fatalf("queued %v, want the end alone", keysOf(got))
+			t.Fatalf("queued %v, want the end of the open one alone", keysOf(got))
 		}
 		if end := got["session.ended:"+id]; end.Data["reason"] != "host_offline" {
 			t.Errorf("end %+v", end.Data)
+		}
+		var waiting int
+		_ = sdb.QueryRow(ctx, `SELECT COUNT(*) FROM peer_connection_sessions WHERE reported < 2`).Scan(&waiting)
+		if waiting != 0 {
+			t.Errorf("%d rows still wait in the feed's index", waiting)
 		}
 		if _, err := gdb.CleanupOldPeerConnectionSessions(90 * 24 * time.Hour); err != nil {
 			t.Fatal(err)
 		}
 		var left int
-		_ = sdb.QueryRow(context.Background(), `SELECT COUNT(*) FROM peer_connection_sessions`).Scan(&left)
+		_ = sdb.QueryRow(ctx, `SELECT COUNT(*) FROM peer_connection_sessions WHERE host_id = '111111111'`).Scan(&left)
 		if left != 0 {
 			t.Errorf("a sent row past the retention is still there")
 		}

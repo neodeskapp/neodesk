@@ -476,7 +476,7 @@ func TestCEFOfASessionEnd(t *testing.T) {
 	ev := Event{ID: "evt_1", Type: SessionEnded, OccurredAt: httpx.TimeOf(time.Unix(1_800_000_000, 0)), Device: &Device{ID: "111111111", Name: "PC-7"},
 		Data: map[string]any{"session_id": "42", "from_id": "222222222", "from_name": "OPS-PC", "from_ip": "198.51.100.7", "username": "alice",
 			"transport": "request_relay", "kind": "file", "relay": "node:n1", "unattended": "yes", "recording_id": "rec-1",
-			"duration_s": float64(95), "reason": "host_offline"}}
+			"duration_seconds": float64(95), "reason": "host_offline"}}
 	line := cefLine(ev, "4.0.1", severityOf(ev))
 	for _, want := range []string{"|session.ended|session.ended|3|", "src=198.51.100.7", "shost=OPS-PC", "suser=alice",
 		"cs1Label=sessionId cs1=42", "cs2Label=sourceDeviceId cs2=222222222", "cs3Label=transport cs3=request_relay", "cs4Label=deviceId cs4=111111111",

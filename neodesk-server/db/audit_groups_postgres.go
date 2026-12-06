@@ -26,6 +26,10 @@ func (pg *PostgresDB) InsertAuditConnection(a *AuditConnection) error {
 	return ApplyConnectionReport(func(q string, args ...any) (int64, error) {
 		tag, err := pg.pool.Exec(pg.ctx, postgresPlaceholders(q), args...)
 		return tag.RowsAffected(), err
+	}, func(q string, args ...any) (int64, error) {
+		var n int64
+		err := pg.pool.QueryRow(pg.ctx, postgresPlaceholders(q), args...).Scan(&n)
+		return n, err
 	}, true, a.report(), time.Now())
 }
 

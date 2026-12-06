@@ -861,22 +861,17 @@ func (pg *PostgresDB) Migrate() error {
 		// peer_connection_sessions: what the integrations' events need (A2):
 		// the kind the controller asked for, whether the server let the
 		// caller in unattended, why the session ended, and which of its
-		// events went into the queue (SessionReported*). Rows from before
-		// count as reported, so an upgrade sends nothing about them.
+		// events went into the queue (SessionReported*).
 		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS conn_kind TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS unattended TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS end_reason TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS device_conn_id TEXT NOT NULL DEFAULT ''`,
-		// reported: a row an older writer adds counts its start as sent, so
-		// its end still goes out; rows that ended before the column existed
-		// count as sent whole, once, when it is added
-		`DO $$ BEGIN
-			IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
-				AND table_name = 'peer_connection_sessions' AND column_name = 'reported') THEN
-				ALTER TABLE peer_connection_sessions ADD COLUMN reported INTEGER NOT NULL DEFAULT 1;
-				UPDATE peer_connection_sessions SET reported = 2 WHERE ended_at IS NOT NULL;
-			END IF;
-		END $$`,
+		// conn_ref: the attempt's reference (db.NewConnRef)
+		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS conn_ref TEXT NOT NULL DEFAULT ''`,
+		// reported: a constant default (SessionReportedBefore), so adding
+		// it rewrites no row and holds the table only for the change of
+		// its definition; rows from before stay out of the feed's index
+		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS reported INTEGER NOT NULL DEFAULT 3`,
 		`CREATE INDEX IF NOT EXISTS idx_peer_conn_sess_due ON peer_connection_sessions(reported, started_at) WHERE reported < 2`,
 		// fleet tasks and workflows: who changed them last, whose device
 		// scope their runs keep to (#382)
@@ -1479,6 +1474,7 @@ func (pg *PostgresDB) StartPeerConnectionSession(sess *PeerConnectionSession) (i
 	defer cancel()
 
 	now := time.Now().UTC()
+	ref := NewConnRef()
 	if sess.StartedAt.IsZero() {
 		sess.StartedAt = httpx.TimeOf(now)
 	}
@@ -1504,6 +1500,9 @@ func (pg *PostgresDB) StartPeerConnectionSession(sess *PeerConnectionSession) (i
 			if err := pgFillSession(ctx, tx, id, sess); err != nil {
 				return 0, err
 			}
+			if sess.ConnRef, err = pgSessionRef(ctx, tx, id); err != nil {
+				return 0, err
+			}
 			return id, tx.Commit(ctx)
 		}
 		if err != pgx.ErrNoRows {
@@ -1517,9 +1516,9 @@ func (pg *PostgresDB) StartPeerConnectionSession(sess *PeerConnectionSession) (i
 	}
 	err = tx.QueryRow(ctx,
 		`SELECT id, started_at, relay_uuid, device_conn_id FROM peer_connection_sessions
-		 WHERE host_id = $1 AND peer_id = $2 AND ended_at IS NULL
+		 WHERE host_id = $1 AND peer_id = $2 AND ended_at IS NULL AND (username = '' OR $3 = '' OR username = $3)
 		 ORDER BY started_at DESC, id DESC LIMIT 1`,
-		sess.HostID, sess.PeerID,
+		sess.HostID, sess.PeerID, sess.Username,
 	).Scan(&open.id, &open.started, &open.relay, &open.connected)
 	if err != nil && err != pgx.ErrNoRows {
 		return 0, err
@@ -1528,28 +1527,43 @@ func (pg *PostgresDB) StartPeerConnectionSession(sess *PeerConnectionSession) (i
 		if err := pgFillSession(ctx, tx, open.id, sess); err != nil {
 			return 0, err
 		}
+		if sess.ConnRef, err = pgSessionRef(ctx, tx, open.id); err != nil {
+			return 0, err
+		}
 		return open.id, tx.Commit(ctx)
 	}
 	if _, err := tx.Exec(ctx,
-		`UPDATE peer_connection_sessions SET ended_at = $1, end_reason = $2
-		 WHERE host_id = $3 AND peer_id = $4 AND ended_at IS NULL AND device_conn_id = ''`,
-		now, SessionEndSuperseded, sess.HostID, sess.PeerID,
+		`UPDATE peer_connection_sessions SET ended_at = $1, end_reason = $2, `+endReported+`
+		 WHERE host_id = $3 AND peer_id = $4 AND ended_at IS NULL AND device_conn_id = ''
+		   AND (username = '' OR $5 = '' OR username = $5)`,
+		now, SessionEndSuperseded, sess.HostID, sess.PeerID, sess.Username,
 	); err != nil {
 		return 0, err
 	}
 	var id int64
 	err = tx.QueryRow(ctx,
 		`INSERT INTO peer_connection_sessions
-			(host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid, started_at, source, conn_kind, reported)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+			(host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid, started_at, source, conn_kind, reported, conn_ref)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
 		 RETURNING id`,
 		sess.HostID, sess.PeerID, sess.PeerName, sess.PeerIP, sess.Username,
-		sess.Transport, sess.RelayUUID, sess.StartedAt.UTC(), sess.Source, sess.ConnKind, SessionReportedNone,
+		sess.Transport, sess.RelayUUID, sess.StartedAt.UTC(), sess.Source, sess.ConnKind, SessionReportedNone, ref,
 	).Scan(&id)
 	if err != nil {
 		return 0, err
 	}
+	sess.ConnRef = ref
 	return id, tx.Commit(ctx)
+}
+
+// pgSessionRef is sqliteSessionRef on PostgreSQL.
+func pgSessionRef(ctx context.Context, tx pgx.Tx, id int64) (string, error) {
+	if _, err := tx.Exec(ctx, `UPDATE peer_connection_sessions SET conn_ref = $1 WHERE id = $2 AND conn_ref = ''`, NewConnRef(), id); err != nil {
+		return "", err
+	}
+	var ref string
+	err := tx.QueryRow(ctx, `SELECT conn_ref FROM peer_connection_sessions WHERE id = $1`, id).Scan(&ref)
+	return ref, err
 }
 
 // pgFillSession is sqliteFillSession on PostgreSQL.
@@ -1568,6 +1582,17 @@ func pgFillSession(ctx context.Context, tx pgx.Tx, id int64, sess *PeerConnectio
 	return err
 }
 
+func (pg *PostgresDB) AttachConnectionSessionRelay(id int64, relayUUID string) error {
+	relayUUID = strings.TrimSpace(relayUUID)
+	if id <= 0 || relayUUID == "" {
+		return nil
+	}
+	ctx, cancel := pg.opCtx()
+	defer cancel()
+	_, err := pg.pool.Exec(ctx, `UPDATE peer_connection_sessions SET relay_uuid = $1, transport = 'request_relay' WHERE id = $2 AND relay_uuid = ''`, relayUUID, id)
+	return err
+}
+
 func (pg *PostgresDB) EndPeerConnectionSessionByRelay(relayUUID string) error {
 	relayUUID = strings.TrimSpace(relayUUID)
 	if relayUUID == "" {
@@ -1576,7 +1601,7 @@ func (pg *PostgresDB) EndPeerConnectionSessionByRelay(relayUUID string) error {
 	ctx, cancel := pg.opCtx()
 	defer cancel()
 	_, err := pg.pool.Exec(ctx,
-		`UPDATE peer_connection_sessions SET ended_at = $3, end_reason = $2
+		`UPDATE peer_connection_sessions SET ended_at = $3, end_reason = $2, `+endReported+`
 		 WHERE relay_uuid = $1 AND ended_at IS NULL`,
 		relayUUID, SessionEndRelayClosed, time.Now().UTC(),
 	)
@@ -1590,7 +1615,7 @@ func (pg *PostgresDB) EndPeerConnectionSessionsOfHosts(hostIDs []string) (int64,
 	ctx, cancel := pg.opCtx()
 	defer cancel()
 	tag, err := pg.pool.Exec(ctx,
-		`UPDATE peer_connection_sessions SET ended_at = $3, end_reason = $2
+		`UPDATE peer_connection_sessions SET ended_at = $3, end_reason = $2, `+endReported+`
 		 WHERE ended_at IS NULL AND host_id = ANY($1)`,
 		hostIDs, SessionEndHostOffline, time.Now().UTC(),
 	)

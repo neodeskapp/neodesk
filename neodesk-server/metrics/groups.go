@@ -16,6 +16,9 @@ type RendezvousMetrics struct {
 	requests *prometheus.CounterVec
 	failures *prometheus.CounterVec
 	duration *prometheus.HistogramVec
+	// unmatched counts the close reports of older clients (no reference,
+	// no binding) that fit no open session or several
+	unmatched *prometheus.CounterVec
 }
 
 // Rendezvous request types (label "type").
@@ -40,8 +43,23 @@ func newRendezvousMetrics(reg prometheus.Registerer) *RendezvousMetrics {
 			Buckets: []float64{0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5},
 		}, []string{"type"}),
 	}
-	reg.MustRegister(m.requests, m.failures, m.duration)
+	m.unmatched = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Name: "neodesk_connection_reports_unmatched_total",
+		Help: "Close reports of devices without a session reference that fit no open session (none) or several (several), so no session was ended",
+	}, []string{"reason"})
+	m.unmatched.WithLabelValues("none")
+	m.unmatched.WithLabelValues("several")
+	reg.MustRegister(m.requests, m.failures, m.duration, m.unmatched)
 	return m
+}
+
+// UnmatchedClose counts a close report that ended no session: reason is
+// "none" or "several" (db.SetUnmatchedCloseCounter).
+func (m *RendezvousMetrics) UnmatchedClose(reason string) {
+	if m == nil {
+		return
+	}
+	m.unmatched.WithLabelValues(reason).Inc()
 }
 
 // Request counts a request of kind over transport ("udp", "tcp", "ws")
