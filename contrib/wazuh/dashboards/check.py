@@ -15,6 +15,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from browser import verify_browser
 from saved_objects import inventory
 
 HERE = Path(__file__).resolve().parent
@@ -63,17 +64,21 @@ def apis():
     user = os.environ["WAZUH_INDEXER_ADMIN_USER"]
     password = os.environ["WAZUH_INDEXER_ADMIN_PASSWORD"]
     dashboard = API(os.environ["WAZUH_DASHBOARD_URL"], user, password, context,
-                    **{"osd-xsrf": "true", "securitytenant": "global"})
+                    **{"osd-xsrf": "true"})
     indexer = API(os.environ["WAZUH_INDEXER_URL"], user, password, context)
     return dashboard, indexer
 
 
-def run_import(*args):
+def run_import(*args, expected_error=None):
     env = os.environ
     cmd = ["bash", HERE / "import.sh", "--url", env["WAZUH_DASHBOARD_URL"],
            "--user", env["WAZUH_INDEXER_ADMIN_USER"], "--cacert", env["WAZUH_CA_FILE"],
-           "--tenant", "global", *args]
-    subprocess.run(cmd, input=env["WAZUH_INDEXER_ADMIN_PASSWORD"] + "\n", text=True, check=True)
+           *args]
+    result = subprocess.run(cmd, input=env["WAZUH_INDEXER_ADMIN_PASSWORD"] + "\n", text=True,
+                            check=expected_error is None, capture_output=expected_error is not None)
+    if expected_error is not None:
+        require(result.returncode == 1 and expected_error in result.stderr,
+                f"expected import.sh to report {expected_error!r}: {result.stderr}")
 
 
 def find_objects(dashboard):
@@ -94,9 +99,15 @@ def establish_baseline(dashboard):
     # on the first visit. Seed that same external dependency on a fresh stack.
     objects = find_objects(dashboard)
     if f"index-pattern/{PATTERN}" not in objects:
-        dashboard.request(PATTERN_PATH, method="POST", body={"attributes": {
-            "title": PATTERN, "timeFieldName": "timestamp", "fields": json.dumps(fetch_fields(dashboard)),
-        }})
+        attributes = {"title": PATTERN, "timeFieldName": "timestamp", "fields": json.dumps(fetch_fields(dashboard))}
+        # A manually created pattern can have the correct title and a random ID.
+        manual_path = "/api/saved_objects/index-pattern/site-alerts"
+        dashboard.request(manual_path, method="POST", body={"attributes": attributes})
+        run_import(expected_error="missing index pattern with ID wazuh-alerts-*")
+        require(find_objects(dashboard).keys() == objects.keys() | {"index-pattern/site-alerts"},
+                "import changed saved objects when the default pattern was missing")
+        dashboard.request(manual_path, method="DELETE")
+        dashboard.request(PATTERN_PATH, method="POST", body={"attributes": attributes})
     pattern = dashboard.request(PATTERN_PATH)
     require(pattern["attributes"]["title"] == PATTERN and pattern["attributes"]["timeFieldName"] == "timestamp",
             "the existing alerts index pattern has an unexpected title or time field")
@@ -126,16 +137,8 @@ def samples():
                 nd["session"].setdefault("unattended", "no")
             if nd["event"]["type"] == "session.ended":
                 nd["session"].setdefault("duration_s", 42)
-            if nd["event"]["type"] == "fleet.run_finished":
-                nd.setdefault("task", {}).setdefault("status", "success")
             rule = {"groups": vector["groups"], "id": str(117000 + vector["offset"]), "level": vector["level"]}
             yield event, {"data": event, "rule": rule}
-
-
-def install_mapping(indexer):
-    template = json.loads((HERE / "neodesk-alerts-template.json").read_text(encoding="utf-8"))
-    indexer.request("/_template/neodesk-alerts", method="PUT", body=template)
-    indexer.request(f"/{PATTERN}/_mapping", method="PUT", body=template["mappings"])
 
 
 def wait_for_samples(manager, indexer, rows):
@@ -196,6 +199,14 @@ def field_types(mappings):
     return types
 
 
+def field_type(field):
+    if field == "timestamp":
+        return {"date"}
+    if field == "rule.level":
+        return NUMBERS
+    return {"keyword"}
+
+
 def check_field(field, expected, types, cached):
     actual = types.get(field)
     require(actual is not None, f"{field} is absent from the alerts mapping")
@@ -203,14 +214,11 @@ def check_field(field, expected, types, cached):
     require(field in cached, f"{field} is absent from the refreshed index pattern")
     record = cached[field]
     require(record["searchable"], f"{field} is not searchable in the index pattern")
-    if expected != {"keyword", "date"} | NUMBERS:
-        require(record["aggregatable"], f"{field} is not aggregatable in the index pattern")
+    require(record["aggregatable"], f"{field} is not aggregatable in the index pattern")
 
 
 def filter_matches(clause, doc):
     kind, term = next(iter(clause.items()))
-    if kind == "bool":
-        return any(filter_matches(child, doc) for child in term["should"])
     if kind == "exists":
         return value(doc, term["field"]) is not None
     field, test = next(iter(term.items()))
@@ -226,17 +234,14 @@ def filter_matches(clause, doc):
 
 def verify_filter(clause, types, cached):
     kind, term = next(iter(clause.items()))
-    if kind == "bool":
-        require(term["minimum_should_match"] == 1, "expected a one-of filter")
-        for child in term["should"]:
-            verify_filter(child, types, cached)
-    elif kind == "exists":
-        check_field(term["field"], {"keyword", "date"} | NUMBERS, types, cached)
+    if kind == "exists":
+        check_field(term["field"], field_type(term["field"]), types, cached)
     else:
         require(kind in {"terms", "range"}, f"unsupported filter {kind}")
         field = next(iter(term))
-        expected = {"keyword"} if kind == "terms" else ({"date"} if field == "timestamp" else NUMBERS)
-        check_field(field, expected, types, cached)
+        if kind == "range":
+            require(field in {"timestamp", "rule.level"}, f"range on unsupported field {field}")
+        check_field(field, field_type(field), types, cached)
 
 
 def source_filters(obj):
@@ -284,17 +289,23 @@ def visual_query(obj, filters, body, types, cached):
         field = params["field"]
         spec = {"field": field}
         if kind == "terms":
-            check_field(field, NUMBERS if field == "rule.level" else {"keyword"}, types, cached)
-            require(params["orderBy"] == "1", "expected terms sorted by count")
-            spec.update(size=params["size"], order={"_count": params["order"]})
+            check_field(field, field_type(field), types, cached)
+            order_by, order = ("_key", "asc") if field == "rule.level" else ("1", "desc")
+            require((params["orderBy"], params["order"]) == (order_by, order), "unexpected terms sorting")
+            spec.update(size=params["size"], order={"_count" if order_by == "1" else order_by: order})
         elif kind == "date_histogram":
             check_field(field, {"date"}, types, cached)
             require(params["interval"] == "auto", "expected an automatic date histogram")
             spec.update(fixed_interval="1m", min_doc_count=params["min_doc_count"])
-        elif kind == "avg":
-            check_field(field, NUMBERS, types, cached)
-            metric = {agg["id"]: {kind: spec}}
-            fields.append(field)
+        elif kind == "top_hits":
+            check_field(field, {"keyword"}, types, cached)
+            sort_field = params["sortField"]
+            check_field(sort_field, {"date"}, types, cached)
+            require(params["aggregate"] == "concat" and params["size"] == 1, "expected one string value per top hit")
+            metric[agg["id"]] = {kind: {
+                "_source": field, "size": params["size"], "sort": [{sort_field: {"order": params["sortOrder"]}}],
+                "docvalue_fields": [{"field": field}],
+            }}
             continue
         else:
             raise CheckError(f"unsupported aggregation {kind}")
@@ -320,7 +331,7 @@ def panel_query(obj, types, cached):
     if obj["type"] == "search":
         attrs = obj["attributes"]
         for field in attrs["columns"]:
-            check_field(field, {"keyword", "date"} | NUMBERS, types, cached)
+            check_field(field, field_type(field), types, cached)
         for field, _ in attrs["sort"]:
             check_field(field, {"date"}, types, cached)
         body["sort"] = [{field: order} for field, order in attrs["sort"]]
@@ -332,7 +343,7 @@ def panel_query(obj, types, cached):
 
 def populated(results):
     for cell in results.values():
-        if "value" in cell and cell["value"] is not None:
+        if "hits" in cell and cell["hits"]["hits"]:
             return True
         for bucket in cell.get("buckets", []):
             if bucket["doc_count"] > 0 and populated({
@@ -367,11 +378,11 @@ def validate_panels(indexer, imported, rows, refreshed):
             require(response["_shards"]["successful"] > 0 and response["_shards"]["failed"] == 0
                     and not response["timed_out"], "search failed or timed out")
             hits = response["hits"]["total"]["value"]
+            require(hits > 0, "query returned no sample alerts")
             require(hits == len(matches), f"query returned {hits} alerts, expected {len(matches)}")
             if any(all(value(sample, field) is not None for field in fields) for sample in matches):
                 require(populated(response.get("aggregations", {})), "search found sample alerts but no aggregation values")
-            suffix = "" if matches else " (no catalogue sample matches)"
-            print(f"  {key}: {hits} hits, no shard failures{suffix}")
+            print(f"  {key}: {hits} hits, no shard failures")
         except (CheckError, KeyError) as error:
             raise CheckError(f"{key}: {error}") from error
 
@@ -379,7 +390,8 @@ def validate_panels(indexer, imported, rows, refreshed):
     for field in ("data.neodesk.event.renamed_field", "full_log"):
         broken = copy.deepcopy(panel)
         vis = json.loads(broken["attributes"]["visState"])
-        vis["aggs"][1]["params"]["field"] = field
+        terms_agg = next(agg for agg in vis["aggs"] if agg["type"] == "terms")
+        terms_agg["params"]["field"] = field
         broken["attributes"]["visState"] = json.dumps(vis)
         try:
             panel_query(broken, types, cached)
@@ -415,7 +427,6 @@ def main():
     cached_before = baseline[f"index-pattern/{PATTERN}"]
     require(cached_before["attributes"].get("fields") and "data.neodesk." not in cached_before["attributes"]["fields"],
             "expected the existing cached field list to predate NeoDesk alerts")
-    install_mapping(indexer)
     rows = list(samples())
     wait_for_samples(manager, indexer, rows)
     run_import()
@@ -448,6 +459,7 @@ def main():
     imported = {key: dashboard.request("/api/saved_objects/" + key) for key in expected}
     validate_panels(indexer, imported, rows, refreshed)
     check_broken_ndjson(ndjson)
+    verify_browser(imported)
 
     before_remove = find_objects(dashboard)
     run_import("--remove")
@@ -462,6 +474,6 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (CheckError, OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
+    except (CheckError, OSError, ValueError, KeyError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f"dashboard check: {error}", file=sys.stderr)
         sys.exit(1)

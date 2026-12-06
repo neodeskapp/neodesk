@@ -28,3 +28,36 @@ func TestDashboardsAreCheckedIn(t *testing.T) {
 		t.Fatal("neodesk-dashboards.ndjson differs from the generator; run go test ./console/wazuh/dashboards -update")
 	}
 }
+
+func TestCatalogueFilters(t *testing.T) {
+	f := panelFields()
+	for _, filter := range []condition{
+		oneOf(eventType, "session.started"),
+		oneOf(category, "session"),
+		oneOf(action, "unattended_caller_refused"),
+	} {
+		if _, err := f.clause(filter); err != nil {
+			t.Fatal(err)
+		}
+		filter.values = []string{"renamed_in_the_catalogue"}
+		if _, err := f.clause(filter); err == nil {
+			t.Errorf("accepted a missing catalogue value for %s", filter.field)
+		}
+	}
+}
+
+func TestDurationIsKeyword(t *testing.T) {
+	f := panelFields()
+	const duration = "neodesk.session.duration_s"
+	if _, err := f.require(duration, "keyword"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.clause(condition{kind: "range", field: duration, minimum: 1}); err == nil {
+		t.Fatal("accepted a range on Wazuh's keyword duration")
+	}
+	for _, kind := range []string{"avg", "sum"} {
+		if _, err := f.visualization(panel{buckets: []bucket{{kind: kind, field: duration}}}); err == nil {
+			t.Errorf("accepted %s on Wazuh's keyword duration", kind)
+		}
+	}
+}

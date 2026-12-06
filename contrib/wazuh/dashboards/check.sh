@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run the dashboard checks on one Wazuh release. The contrib check calls
-# this once per version in .github/test-wazuh/versions.txt.
+# this once per version in .github/test-wazuh/versions.txt. For a standalone
+# run use Python with Playwright and its headless Chromium already installed.
 set -euo pipefail
 
 version="${1:?Wazuh version}"
@@ -51,4 +52,4 @@ XML
 /var/ossec/bin/wazuh-control restart
 MANAGER
 
-python3 "$here/check.py" "$manager"
+"${WZ_DASH_PYTHON:-python3}" "$here/check.py" "$manager"

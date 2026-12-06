@@ -60,8 +60,10 @@ fi
 helper="$here/saved_objects.py"
 ids="$("$python" "$helper" inventory "$ndjson")"
 
+password=""
 if [[ -n "$password_file" ]]; then
-    IFS= read -r password < "$password_file" || [[ -n "$password" ]] || die "could not read password"
+    IFS= read -r password 2>/dev/null < "$password_file" || [[ -n "$password" ]] ||
+        die "could not read password file: $password_file"
 elif [[ -t 0 ]]; then
     IFS= read -rs -p "Dashboard password: " password
     printf '\n' >&2
@@ -87,9 +89,11 @@ request() {
     local method="$1" path="$2"
     shift 2
     # Feed curl its credentials through stdin. They never enter its argv.
-    status="$(printf 'user = "%s"\n' "$credentials" | curl --disable --config - \
-        "${curl_options[@]}" --request "$method" "$url$path" "$@")" ||
-        die "$method $path failed"
+    if ! status="$(printf 'user = "%s"\n' "$credentials" | curl --disable --config - \
+        "${curl_options[@]}" --request "$method" "$url$path" "$@")"; then
+        echo "import.sh: $method $path failed" >&2
+        return 1
+    fi
 }
 
 successful() {
@@ -99,7 +103,11 @@ successful() {
 if "$remove"; then
     failed=0
     while IFS= read -r object; do
-        request DELETE "/api/saved_objects/$object"
+        if ! request DELETE "/api/saved_objects/$object"; then
+            echo "Could not confirm removal of $object" >&2
+            failed=1
+            continue
+        fi
         case "$status" in
             2??) echo "Removed $object" ;;
             404) echo "Already absent $object" ;;
@@ -109,12 +117,18 @@ if "$remove"; then
     exit "$failed"
 fi
 
+index_path='/api/saved_objects/index-pattern/wazuh-alerts-%2A'
+request GET "$index_path"
+if [[ "$status" == 404 ]]; then
+    die 'missing index pattern with ID wazuh-alerts-*. Open the Wazuh home page in the target tenant and run its health check to create the default pattern. A pattern created in the UI with the same title can have a different ID.'
+fi
+successful
+
 request POST '/api/saved_objects/_import?overwrite=true' --form "file=@$ndjson;type=application/ndjson"
 successful
 "$python" "$helper" imported "$ndjson" "$response"
 
 if "$link_format"; then
-    index_path='/api/saved_objects/index-pattern/wazuh-alerts-%2A'
     request GET "$index_path"
     successful
     "$python" "$helper" link-format "$response" > "$tmp/link-format"

@@ -33,35 +33,54 @@ type reference struct {
 
 type properties map[string]any
 
-type fields map[string]string
+type fields struct {
+	metadata  map[string]string
+	catalogue map[string]catalogue.Field
+	values    map[string]map[string]bool
+}
 
 func panelFields() fields {
-	// Wazuh alert metadata is outside the NeoDesk event catalogue.
-	f := fields{timestamp: "date", ruleGroup: "keyword", ruleID: "keyword", ruleLevel: "number"}
+	f := fields{
+		metadata:  map[string]string{timestamp: "date", ruleGroup: "keyword", ruleID: "keyword", ruleDescription: "keyword", ruleLevel: "number"},
+		catalogue: make(map[string]catalogue.Field),
+		values:    map[string]map[string]bool{eventType: {}, category: {}, action: {}},
+	}
 	for _, field := range catalogue.Fields() {
-		switch field.Type {
-		case catalogue.String:
-			f[field.Path] = "keyword"
-		case catalogue.Number:
-			f[field.Path] = "number"
+		f.catalogue[field.Path] = field
+	}
+	for _, row := range catalogue.Rows() {
+		if row.Type != "" {
+			f.values[eventType][row.Type] = true
+		}
+		f.values[category][string(row.Category)] = true
+		if row.Kind == catalogue.AuditAction {
+			f.values[action][row.Key] = true
 		}
 	}
 	return f
 }
 
-// require turns catalogue paths into alert paths. A missing or retyped field
-// fails generation even if the corresponding visualization would still import.
+// require turns catalogue paths into alert paths. Wazuh 4.x writes decoded
+// strings and numbers as keyword fields, including durations.
+
 func (f fields) require(path string, allowed ...string) (string, error) {
-	kind, ok := f[path]
+	name := path
+	kind, ok := f.metadata[path]
 	if !ok {
-		return "", fmt.Errorf("unknown field %q", path)
+		field, found := f.catalogue[path]
+		if !found {
+			return "", fmt.Errorf("unknown field %q", path)
+		}
+		switch field.Type {
+		case catalogue.String, catalogue.Number:
+			kind, name = "keyword", "data."+path
+		default:
+			return "", fmt.Errorf("unsupported catalogue type %s for %q", field.Type, path)
+		}
 	}
 	for _, want := range allowed {
 		if kind == want {
-			if path == timestamp || path == ruleGroup || path == ruleID || path == ruleLevel {
-				return path, nil
-			}
-			return "data." + path, nil
+			return name, nil
 		}
 	}
 	return "", fmt.Errorf("field %q has type %s, expected %v", path, kind, allowed)
@@ -69,19 +88,16 @@ func (f fields) require(path string, allowed ...string) (string, error) {
 
 func (f fields) clause(c condition) (properties, error) {
 	switch c.kind {
-	case "any":
-		clauses := make([]properties, 0, len(c.children))
-		for _, child := range c.children {
-			clause, err := f.clause(child)
-			if err != nil {
-				return nil, err
-			}
-			clauses = append(clauses, clause)
-		}
-		return properties{"bool": properties{"should": clauses, "minimum_should_match": 1}}, nil
 	case "terms":
 		if len(c.values) == 0 {
 			return nil, fmt.Errorf("filter for %q has no values", c.field)
+		}
+		if allowed, tracked := f.values[c.field]; tracked {
+			for _, value := range c.values {
+				if !allowed[value] {
+					return nil, fmt.Errorf("unknown catalogue filter value %q for %q", value, c.field)
+				}
+			}
 		}
 		field, err := f.require(c.field, "keyword")
 		return properties{"terms": properties{field: c.values}}, err
@@ -100,8 +116,22 @@ func (f fields) visualization(p panel) (properties, error) {
 	if p.buckets[0].kind == "date_histogram" {
 		kind = "histogram"
 	}
-	metric := properties{"id": "1", "enabled": true, "type": "count", "schema": "metric", "params": properties{}}
-	aggs := []properties{metric}
+	var aggs []properties
+	if p.latest != "" {
+		field, err := f.require(p.latest, "keyword")
+		if err != nil {
+			return nil, err
+		}
+		sortField, err := f.require(timestamp, "date")
+		if err != nil {
+			return nil, err
+		}
+		aggs = append(aggs, properties{"id": "latest", "type": "top_hits", "schema": "metric", "enabled": true,
+			"params": properties{"field": field, "sortField": sortField, "sortOrder": "desc",
+				"size": 1, "aggregate": "concat", "customLabel": "Latest rule description"},
+		})
+	}
+	aggs = append(aggs, properties{"id": "1", "enabled": true, "type": "count", "schema": "metric", "params": properties{}})
 	for i, b := range p.buckets {
 		params := properties{"customLabel": b.label}
 		schema := "bucket"
@@ -109,10 +139,11 @@ func (f fields) visualization(p panel) (properties, error) {
 		switch b.kind {
 		case "terms":
 			allowed = []string{"keyword"}
+			params["size"], params["orderBy"], params["order"] = b.size, "1", "desc"
 			if b.field == ruleLevel {
 				allowed = []string{"number"}
+				params["orderBy"], params["order"] = "_key", "asc"
 			}
-			params["size"], params["orderBy"], params["order"] = b.size, "1", "desc"
 			if kind == "histogram" {
 				schema = "group"
 			}
@@ -120,8 +151,6 @@ func (f fields) visualization(p panel) (properties, error) {
 			allowed = []string{"date"}
 			schema = "segment"
 			params["interval"], params["min_doc_count"] = "auto", 1
-		case "avg":
-			allowed = []string{"number"}
 		default:
 			return nil, fmt.Errorf("unsupported aggregation %q", b.kind)
 		}
@@ -130,10 +159,6 @@ func (f fields) visualization(p panel) (properties, error) {
 			return nil, err
 		}
 		params["field"] = field
-		if b.kind == "avg" {
-			metric["type"], metric["params"] = b.kind, params
-			continue
-		}
 		aggs = append(aggs, properties{
 			"id": fmt.Sprint(i + 2), "enabled": true, "type": b.kind, "schema": schema, "params": params,
 		})
@@ -262,11 +287,11 @@ func savedBoard(b board, refs []reference) (object, error) {
 	x, y := 0, 0
 	for i, p := range b.panels {
 		w, h := 24, 16
-		if len(p.columns) != 0 || p.hours {
+		if len(p.columns) != 0 || p.hours || p.wide {
 			w, h = 48, 18
 		}
 		if x+w > 48 {
-			x, y = 0, y+16
+			return object{}, fmt.Errorf("%s: incomplete row before %s", b.title, p.title)
 		}
 		id := fmt.Sprint(i + 1)
 		panels = append(panels, properties{
@@ -277,6 +302,9 @@ func savedBoard(b board, refs []reference) (object, error) {
 		if x == 48 {
 			x, y = 0, y+h
 		}
+	}
+	if x != 0 {
+		return object{}, fmt.Errorf("%s: incomplete last row", b.title)
 	}
 	rawPanels, err := json.Marshal(panels)
 	if err != nil {

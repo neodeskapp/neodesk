@@ -111,7 +111,7 @@ opensearch.hosts: ["https://wazuh.indexer:9200"]
 opensearch.ssl.verificationMode: full
 opensearch.ssl.certificateAuthorities: [$install/certs/root-ca.pem]
 opensearch.requestHeadersWhitelist: [authorization, securitytenant]
-opensearch_security.multitenancy.enabled: true
+opensearch_security.multitenancy.enabled: false
 YML
     chmod 0644 "$dir/opensearch_dashboards.yml"
     {
@@ -131,7 +131,7 @@ YML
         -v "$dir/opensearch_dashboards.yml:$install/config/opensearch_dashboards.yml:ro" \
         "wazuh/wazuh-dashboard:$version" >/dev/null
     wait_for "dashboard saved objects API" 300 curl -sf --cacert "$certs/root-ca.pem" -u "admin:$indexer_password" \
-        -H 'osd-xsrf: true' -H 'securitytenant: global' "https://$dashboard_ip:5601/api/saved_objects/_find?type=index-pattern"
+        -H 'osd-xsrf: true' "https://$dashboard_ip:5601/api/saved_objects/_find?type=index-pattern"
 }
 
 start() {
