@@ -2603,6 +2603,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh: verwijderen van inhoudspakket mislukt",
     "action_wazuh_pack_uninstalled": "Wazuh: inhoudspakket verwijderd",
     "action_wazuh_pack_staged": "Wazuh: inhoudspakket klaargezet, wacht op herstart",
+    "action_wazuh_alert_import_changed": "Instellingen voor het lezen van waarschuwingen uit Wazuh gewijzigd",
     "action_api_login_success_totp_bypassed": "Client aangemeld zonder verplichte tweefactorauthenticatie",
     "action_console_device_login_allowed": "Aanmelding in de desktop-app goedgekeurd",
     "action_console_device_login_denied": "Aanmelding in de desktop-app geweigerd",

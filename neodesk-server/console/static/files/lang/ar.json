@@ -2616,6 +2616,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh: فشلت إزالة حزمة المحتوى",
     "action_wazuh_pack_uninstalled": "Wazuh: أُزيلت حزمة المحتوى",
     "action_wazuh_pack_staged": "Wazuh: جُهّزت حزمة المحتوى وتنتظر إعادة التشغيل",
+    "action_wazuh_alert_import_changed": "تغيرت إعدادات قراءة التنبيهات من Wazuh",
     "action_api_login_success_totp_bypassed": "سجّل العميل الدخول دون المصادقة الثنائية المطلوبة",
     "action_console_device_login_allowed": "تمت الموافقة على تسجيل الدخول في تطبيق سطح المكتب",
     "action_console_device_login_denied": "تم رفض تسجيل الدخول في تطبيق سطح المكتب",

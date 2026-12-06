@@ -2607,6 +2607,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh: usunięcie pakietu treści nie powiodło się",
     "action_wazuh_pack_uninstalled": "Wazuh: usunięto pakiet treści",
     "action_wazuh_pack_staged": "Wazuh: przygotowano pakiet treści, czeka na ponowne uruchomienie",
+    "action_wazuh_alert_import_changed": "Zmieniono ustawienia odczytu alertów z Wazuh",
     "action_api_login_success_totp_bypassed": "Klient zalogował się bez wymaganego uwierzytelniania dwuskładnikowego",
     "action_console_device_login_allowed": "Zatwierdzono logowanie w aplikacji komputerowej",
     "action_console_device_login_denied": "Odrzucono logowanie w aplikacji komputerowej",

@@ -2609,6 +2609,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh: gỡ gói nội dung thất bại",
     "action_wazuh_pack_uninstalled": "Wazuh: đã gỡ gói nội dung",
     "action_wazuh_pack_staged": "Wazuh: đã chuẩn bị gói nội dung, chờ khởi động lại",
+    "action_wazuh_alert_import_changed": "Đã thay đổi cài đặt đọc cảnh báo từ Wazuh",
     "action_api_login_success_totp_bypassed": "Máy khách đã đăng nhập mà không qua xác thực hai yếu tố bắt buộc",
     "action_console_device_login_allowed": "Đã phê duyệt đăng nhập vào ứng dụng máy tính",
     "action_console_device_login_denied": "Đã từ chối đăng nhập vào ứng dụng máy tính",

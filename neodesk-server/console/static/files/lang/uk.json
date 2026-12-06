@@ -2615,6 +2615,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh: не вдалося видалити пакет вмісту",
     "action_wazuh_pack_uninstalled": "Wazuh: пакет вмісту видалено",
     "action_wazuh_pack_staged": "Wazuh: пакет вмісту підготовлено, чекає на перезапуск",
+    "action_wazuh_alert_import_changed": "Змінено налаштування читання сповіщень із Wazuh",
     "action_api_login_success_totp_bypassed": "Клієнт увійшов без обов’язкової двофакторної автентифікації",
     "action_console_device_login_allowed": "Вхід у настільний застосунок схвалено",
     "action_console_device_login_denied": "Вхід у настільний застосунок відхилено",

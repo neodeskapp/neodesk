@@ -2605,6 +2605,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh: odebrání obsahového balíčku selhalo",
     "action_wazuh_pack_uninstalled": "Wazuh: obsahový balíček odebrán",
     "action_wazuh_pack_staged": "Wazuh: obsahový balíček připraven, čeká na restart",
+    "action_wazuh_alert_import_changed": "Změnilo se nastavení čtení upozornění z Wazuh",
     "action_api_login_success_totp_bypassed": "Klient se přihlásil bez požadovaného dvoufaktorového ověření",
     "action_console_device_login_allowed": "Přihlášení v desktopové aplikaci schváleno",
     "action_console_device_login_denied": "Přihlášení v desktopové aplikaci zamítnuto",

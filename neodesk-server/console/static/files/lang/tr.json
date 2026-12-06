@@ -2609,6 +2609,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh: içerik paketi kaldırılamadı",
     "action_wazuh_pack_uninstalled": "Wazuh: içerik paketi kaldırıldı",
     "action_wazuh_pack_staged": "Wazuh: içerik paketi hazırlandı, yeniden başlatma bekliyor",
+    "action_wazuh_alert_import_changed": "Wazuh’tan uyarı okuma ayarları değiştirildi",
     "action_api_login_success_totp_bypassed": "İstemci zorunlu iki faktörlü kimlik doğrulama olmadan oturum açtı",
     "action_console_device_login_allowed": "Masaüstü uygulamasında oturum açma onaylandı",
     "action_console_device_login_denied": "Masaüstü uygulamasında oturum açma reddedildi",

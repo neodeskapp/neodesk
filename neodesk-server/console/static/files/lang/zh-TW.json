@@ -2607,6 +2607,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh：內容套件移除失敗",
     "action_wazuh_pack_uninstalled": "Wazuh：已移除內容套件",
     "action_wazuh_pack_staged": "Wazuh：內容套件已就緒，等待重新啟動",
+    "action_wazuh_alert_import_changed": "已變更從 Wazuh 讀取警示的設定",
     "action_api_login_success_totp_bypassed": "用戶端未經必要的雙因素驗證即登入",
     "action_console_device_login_allowed": "桌面應用程式登入已核准",
     "action_console_device_login_denied": "桌面應用程式登入遭拒",
