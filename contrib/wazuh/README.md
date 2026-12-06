@@ -325,16 +325,20 @@ transport offers below. Use `neodesk.event.id` to identify duplicates.
 ### File
 
 A delivery is acknowledged when NeoDesk has written and synced its line
-to `<data dir>/wazuh/neodesk.json`. The target's GET response reports the absolute path as `file_path`. On a
-native installation it is `wazuh/neodesk.json` under the console's
-`DATA_DIR`, which defaults to the `data` folder under `CONSOLE_DIR`. The
-Compose example puts it at `/app/data/wazuh/neodesk.json` in the
-container and `/var/lib/neodesk/wazuh/neodesk.json` on the host. The
-Wazuh agent on that host reads the
-file and Wazuh attributes the events to that agent. Use the fixed path
-in [localfile.xml](localfile.xml) and keep `only-future-events` set to
-`no`. Configure the agent on every host in a NeoDesk cluster with this
-path. One NeoDesk instance holds the `wazuh-file` lease and appends lines.
+to `<data dir>/wazuh/neodesk.json`. The target's GET response reports
+the absolute path as `file_path`. Wazuh attributes the events to the
+agent that reads the file.
+
+On a native installation, use `file_path` as the `location` in the
+[localfile.xml](localfile.xml) example. The path is `wazuh/neodesk.json`
+under the console's `DATA_DIR`, which defaults to `data` under
+`CONSOLE_DIR`. With the Compose example, NeoDesk writes
+`/app/data/wazuh/neodesk.json` in the container. The host agent uses
+`/var/lib/neodesk/wazuh/neodesk.json` as shown in the example.
+
+Keep `only-future-events` set to `no`. Configure the agent on every
+host in a NeoDesk cluster with the path it can read. One NeoDesk
+instance holds the `wazuh-file` lease and appends lines.
 
 Set `WAZUH_FILE_GID` on the NeoDesk server to the numeric group of the
 agent. The NeoDesk process must be allowed to assign that group, and the
