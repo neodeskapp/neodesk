@@ -2,8 +2,11 @@ package devicefields
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strings"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 // Fields an integration keeps. A field with a kept_by mark (Field.KeptBy)
@@ -52,33 +55,177 @@ func (s *Service) KeptFields(ctx context.Context, keptBy string) ([]*Field, erro
 	return out, nil
 }
 
+// ErrNotKeeper is a keeper's write that found it no longer keeps the
+// fields, or its guard said no.
+var ErrNotKeeper = errors.New("device fields: the integration no longer keeps these fields")
+
+// WriteKept is the keeper's own write: in one transaction, guard runs
+// first (the keeper locks and checks what makes it the keeper, such as
+// its sync switched on), each field must still carry the mark keptBy
+// (its row is locked doing so), and then the values are stored as the
+// server's. A release or a switch-off that commits first wins: the write
+// then changes nothing and answers ErrNotKeeper.
+func (s *Service) WriteKept(ctx context.Context, keptBy string, guard func(ctx context.Context, tx *store.Tx) error, sets []Set) ([]Changed, error) {
+	if keptBy == "" {
+		return nil, ErrNotKeeper
+	}
+	var changed []Changed
+	err := s.db.InTx(ctx, func(tx *store.Tx) error {
+		if guard != nil {
+			if err := guard(ctx, tx); err != nil {
+				return err
+			}
+		}
+		seen := map[int64]bool{}
+		for _, set := range sets {
+			if seen[set.Field.ID] {
+				continue
+			}
+			seen[set.Field.ID] = true
+			res, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = kept_by WHERE id = ? AND kept_by = ?`, set.Field.ID, keptBy)
+			if err != nil {
+				return err
+			}
+			if n, _ := res.RowsAffected(); n == 0 {
+				return ErrNotKeeper
+			}
+		}
+		var err error
+		changed, err = s.writeTx(ctx, tx, sets, 0)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return changed, nil
+}
+
 // ClearValues removes every stored value of the fields.
 func (s *Service) ClearValues(ctx context.Context, fields []*Field) error {
+	return ClearValuesIn(ctx, s.db, fields)
+}
+
+// ClearValuesIn removes every stored value of the fields with q, a
+// transaction of the caller's.
+func ClearValuesIn(ctx context.Context, q store.Querier, fields []*Field) error {
 	for _, f := range fields {
-		if _, err := s.db.Exec(ctx, `DELETE FROM device_field_values WHERE field_id = ?`, f.ID); err != nil {
+		if _, err := q.Exec(ctx, `DELETE FROM device_field_values WHERE field_id = ?`, f.ID); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// Release lets the fields of a kept_by mark go: their values are removed
-// and the mark taken off, the definitions stay. It answers how many
-// fields it released.
+// Release lets the fields of a kept_by mark go: in one transaction their
+// values are removed and the mark taken off, so nobody edits a field
+// whose old values are still to be cleared. The definitions stay. It
+// answers how many fields it released.
 func (s *Service) Release(ctx context.Context, keptBy string) (int, error) {
-	fields, err := s.KeptFields(ctx, keptBy)
+	if keptBy == "" {
+		return 0, nil
+	}
+	n := 0
+	err := s.db.InTx(ctx, func(tx *store.Tx) error {
+		rows, err := tx.Query(ctx, `SELECT id FROM device_field_defs WHERE kept_by = ?`, keptBy)
+		if err != nil {
+			return err
+		}
+		var ids []int64
+		for rows.Next() {
+			var id int64
+			if err := rows.Scan(&id); err != nil {
+				rows.Close()
+				return err
+			}
+			ids = append(ids, id)
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil {
+			return err
+		}
+		for _, id := range ids {
+			if _, err := tx.Exec(ctx, `DELETE FROM device_field_values WHERE field_id = ?`, id); err != nil {
+				return err
+			}
+			if _, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = '', updated_ms = ? WHERE id = ? AND kept_by = ?`, s.nowMS(), id, keptBy); err != nil {
+				return err
+			}
+		}
+		n = len(ids)
+		return nil
+	})
+	return n, err
+}
+
+// KeepField makes a field keptBy keeps, or takes one up: a field of the
+// same key in the same organization that keptBy keeps already is taken
+// as it is; one nobody keeps (released earlier) is adopted when its type
+// fits, and for a choice field when it is a single choice with every
+// value in.Choices names, so the groups and reports built on it keep
+// working. Anything else is the refusal kept_taken (another integration
+// keeps it) or kept_misfit (people's field, or one of another type or
+// other values).
+func (s *Service) KeepField(ctx context.Context, in Input, keptBy string) (*Field, error) {
+	key, org := "", ""
+	if in.Key != nil {
+		key = strings.TrimSpace(*in.Key)
+	}
+	if in.OrgID != nil {
+		org = strings.TrimSpace(*in.OrgID)
+	}
+	all, err := s.Fields(ctx)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
-	if err := s.ClearValues(ctx, fields); err != nil {
-		return 0, err
+	for _, f := range all {
+		if f.Key != key || (f.OrgID != org && f.OrgID != "" && org != "") {
+			continue
+		}
+		switch {
+		case f.KeptBy == keptBy && f.OrgID == org:
+			return f, nil
+		case f.KeptBy != "":
+			r := refuse(http.StatusConflict, "kept_taken", "Another integration keeps the field %s", key)
+			r.Key = key
+			return nil, r
+		case f.OrgID != org || !fits(f, in):
+			r := refuse(http.StatusConflict, "kept_misfit", "The field %s exists with another scope, type or values", key)
+			r.Key = key
+			return nil, r
+		}
+		res, err := s.db.Exec(ctx, `UPDATE device_field_defs SET kept_by = ?, updated_ms = ? WHERE id = ? AND kept_by = ''`, keptBy, s.nowMS(), f.ID)
+		if err != nil {
+			return nil, err
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			r := refuse(http.StatusConflict, "kept_taken", "Another integration keeps the field %s", key)
+			r.Key = key
+			return nil, r
+		}
+		return s.Field(ctx, f.ID)
 	}
-	for _, f := range fields {
-		if _, err := s.db.Exec(ctx, `UPDATE device_field_defs SET kept_by = '', updated_ms = ? WHERE id = ?`, s.nowMS(), f.ID); err != nil {
-			return 0, err
+	return s.create(ctx, in, keptBy)
+}
+
+// fits reports whether an existing field can stand for the one in
+// describes: the same type; for a choice a single choice that has every
+// value in names.
+func fits(f *Field, in Input) bool {
+	if in.Type == nil || f.Type != *in.Type {
+		return false
+	}
+	if f.Type != TypeChoice {
+		return true
+	}
+	if f.Multiple || in.Choices == nil {
+		return false
+	}
+	for _, want := range *in.Choices {
+		if f.choiceByLabel(want.Label) == nil {
+			return false
 		}
 	}
-	return len(fields), nil
+	return true
 }
 
 // FieldValue is a device that has a stored value of a field.

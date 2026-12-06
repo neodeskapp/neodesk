@@ -43,7 +43,9 @@ func TestKeptFieldsAreWrittenByTheSyncAndRefusedToPeople(t *testing.T) {
 		fl.device("100000003", "pc-03", "", "")
 		c, f := fl.connection(ScopeServer, "", active("001", "pc-01", ""),
 			Agent{ID: "002", Name: "pc-02", Status: "disconnected", Version: "Wazuh v4.10.5"})
-		f.labels["001"] = map[string]string{LabelDeviceID: "100000001"}
+		fl.sync(c)
+		fl.register(c, "001", "100000001")
+		fl.next()
 		fl.sync(c)
 		ctx := t.Context()
 		if _, err := fl.s.Link(ctx, c.ID, "002", "100000002", "admin"); err != nil {
@@ -54,7 +56,8 @@ func TestKeptFieldsAreWrittenByTheSyncAndRefusedToPeople(t *testing.T) {
 			t.Fatal(err)
 		}
 		if !view.Kept || len(view.Fields) != 2 || view.Fields[0].Key != FieldAgent || view.Fields[1].Key != FieldAgentVersion ||
-			view.Fields[0].KeptBy != keeperOf(c.ID) || view.Fields[0].OrgID != "" {
+			view.Fields[0].KeptBy != keeperOf(c.ID) || view.Fields[0].OrgID != "" || view.Fields[0].Help != keptHelp ||
+			strings.Contains(view.Fields[0].Help, c.Name) {
 			t.Fatalf("kept fields: %+v", view)
 		}
 		want := "100000001 wazuh_agent=Active,100000001 wazuh_agent_version=4.14.11,100000002 wazuh_agent=Disconnected," +
@@ -129,10 +132,12 @@ func TestKeptFieldsWhenTheSwitchTheLinkOrTheConnectionGoes(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		fl, df := fieldFleet(t, db)
 		fl.device("100000001", "pc-01", "", "acme")
-		c, f := fl.connection(ScopeServer, "", active("001", "pc-01", ""))
-		f.labels["001"] = map[string]string{LabelDeviceID: "100000001"}
+		c, _ := fl.connection(ScopeServer, "", active("001", "pc-01", ""))
 		fl.sync(c)
 		ctx := t.Context()
+		fl.register(c, "001", "100000001")
+		fl.next()
+		fl.sync(c)
 		if _, err := fl.s.KeepFields(ctx, c.ID); err != nil {
 			t.Fatal(err)
 		}
@@ -211,17 +216,35 @@ func TestKeptFieldsWhenTheSwitchTheLinkOrTheConnectionGoes(t *testing.T) {
 
 		// A connection of an organization keeps the organization's fields;
 		// once the organization is gone they are no longer kept
-		acme, fa := fl.connection(ScopeOrganization, "acme", active("001", "pc-01", ""))
-		fa.labels["001"] = map[string]string{LabelDeviceID: "100000001"}
+		acme, _ := fl.connection(ScopeOrganization, "acme", active("001", "pc-01", ""))
 		fl.sync(acme)
+		if _, err := fl.s.Link(ctx, acme.ID, "001", "100000001", "admin"); err != nil {
+			t.Fatal(err)
+		}
 		view, err := fl.s.KeepFields(ctx, acme.ID)
 		if err != nil || len(view.Fields) != 2 || view.Fields[0].OrgID != "acme" {
 			t.Fatalf("organization's fields: %+v %v", view, err)
+		}
+		if got := keptValuesText(t, df, acme.ID); len(got) == 0 {
+			t.Fatal("no values before the organization went")
 		}
 		fl.exec(`DELETE FROM org_devices WHERE org_id = 'acme'`)
 		fl.exec(`DELETE FROM organizations WHERE id = 'acme'`)
 		if !fl.s.Keeps(context.Background(), keeperOf(other.ID)) || fl.s.Keeps(ctx, keeperOf(acme.ID)) {
 			t.Error("an orphaned connection still keeps its fields")
+		}
+		// The minute's look at organizations releases them at once: values
+		// cleared and the mark off together, not a day later over people's
+		// edits
+		fl.s.PruneOrganizations(ctx)
+		for _, field := range view.Fields {
+			after, _ := df.Field(ctx, field.ID)
+			if after.KeptBy != "" {
+				t.Errorf("an orphaned connection's field is still marked: %+v", after)
+			}
+			if n, _ := df.CountValues(ctx, field.ID); n != 0 {
+				t.Errorf("an orphaned connection's field keeps %d values", n)
+			}
 		}
 		if _, err := df.Update(ctx, view.Fields[1].ID, devicefields.Input{Label: ptr("Version")}); err != nil {
 			t.Errorf("an orphaned connection's field can't be changed: %v", err)
@@ -243,4 +266,101 @@ func syncAgents(on bool) *struct {
 		SCA             *bool `json:"sca"`
 		Inventory       *bool `json:"inventory"`
 	}{Agents: &on}
+}
+
+// A keeper's write holds only while it is the keeper with the sync on:
+// a release or a switch-off that lands while a sync works wins. Nobody
+// but the keeper writes a kept field, not even the server for a preset.
+func TestKeptFieldsOnlyTheKeeperWritesAndALateSyncLoses(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, df := fieldFleet(t, db)
+		fl.device("100000001", "pc-01", "", "")
+		c, _ := fl.connection(ScopeServer, "", active("001", "pc-01", ""))
+		fl.sync(c)
+		ctx := t.Context()
+		if _, err := fl.s.Link(ctx, c.ID, "001", "100000001", "admin"); err != nil {
+			t.Fatal(err)
+		}
+		view, err := fl.s.KeepFields(ctx, c.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		agent := view.Fields[0]
+		parsed, _ := agent.Parse("Pending")
+		if _, err := df.Write(ctx, []devicefields.Set{{Field: agent, DeviceID: "100000001", Value: parsed}}, 0); !isKept(err) {
+			t.Errorf("the server wrote a kept field outside the keeper: %v", err)
+		}
+		// The sync switched off while a sync works: the sync writes nothing
+		fl.exec(`DELETE FROM device_field_values`)
+		fl.s.beforeFieldsWrite = func() {
+			if _, _, err := fl.s.Update(ctx, c.ID, Input{Sync: syncAgents(false)}); err != nil {
+				t.Errorf("switch off: %v", err)
+			}
+		}
+		fl.next()
+		fl.sync(c)
+		fl.s.beforeFieldsWrite = nil
+		if got := keptValuesText(t, df, c.ID); len(got) != 0 {
+			t.Errorf("a sync wrote after the switch-off: %v", got)
+		}
+		if _, _, err := fl.s.Update(ctx, c.ID, Input{Sync: syncAgents(true)}); err != nil {
+			t.Fatal(err)
+		}
+		// Released while a sync works: the values stay cleared, the
+		// field is people's
+		fl.s.beforeFieldsWrite = func() {
+			if _, err := fl.s.ReleaseFields(ctx, c.ID); err != nil {
+				t.Errorf("release: %v", err)
+			}
+		}
+		fl.next()
+		fl.sync(c)
+		fl.s.beforeFieldsWrite = nil
+		if n, _ := df.CountValues(ctx, agent.ID); n != 0 {
+			t.Errorf("a sync wrote %d values after the release", n)
+		}
+		if after, _ := df.Field(ctx, agent.ID); after.KeptBy != "" {
+			t.Errorf("the release lost: %+v", after)
+		}
+	})
+}
+
+// Taking up kept fields again adopts the released definition of the same
+// key when its type and values fit, so a group built on it keeps working;
+// a people's field of another type is refused with the reason.
+func TestKeepFieldsAdoptsAFittingReleasedDefinition(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, df := fieldFleet(t, db)
+		fl.device("100000001", "pc-01", "", "")
+		c, _ := fl.connection(ScopeServer, "", active("001", "pc-01", ""))
+		fl.sync(c)
+		ctx := t.Context()
+		first, err := fl.s.KeepFields(ctx, c.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := fl.s.ReleaseFields(ctx, c.ID); err != nil {
+			t.Fatal(err)
+		}
+		again, err := fl.s.KeepFields(ctx, c.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if again.Fields[0].ID != first.Fields[0].ID || again.Fields[1].ID != first.Fields[1].ID || again.Fields[0].KeptBy != keeperOf(c.ID) {
+			t.Errorf("not adopted: %+v then %+v", first.Fields, again.Fields)
+		}
+		// A people's field of another type under the key is refused
+		if _, err := fl.s.ReleaseFields(ctx, c.ID); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := df.Delete(ctx, first.Fields[0].ID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := df.Create(ctx, devicefields.Input{Key: ptr(FieldAgent), Label: ptr("Agent"), Type: ptr(devicefields.TypeText)}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := fl.s.KeepFields(ctx, c.ID); !errors.Is(err, ErrFieldsTaken) || TakenKey(err) != FieldAgent || TakenReason(err) != "kept_misfit" {
+			t.Errorf("a misfit was taken up: %v", err)
+		}
+	})
 }
