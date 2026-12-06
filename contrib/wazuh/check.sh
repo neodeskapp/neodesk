@@ -47,6 +47,9 @@
 #      uninstall refuse; a list with entries survives an update and an
 #      uninstall; a successful uninstall leaves ossec.conf as it was before
 #      the first install, no list it shipped unchanged and no state folder;
+#    - the correlation rules replaced by a site's own rules (overwrite) take
+#      other hours, days and time frames, and one switched off stays quiet
+#      (overrides.py), whatever the clock of the run;
 #    - no rule description of the pack is one of Wazuh's own.
 # 5. The dashboards match the generator and pass dashboards/check.sh on
 #    both versions, using the manager, indexer, dashboard and Chromium.
@@ -383,6 +386,9 @@ for i in "${!versions[@]}"; do
         --set-lists --threads 4 --quiet || fail "$v: the sequences of the correlation rules through logtest"
     docker exec "$c" "$py" /neodesk/deliver.py --sequences /neodesk/pack/neodesk_sequences.jsonl --rules 900,901,902 \
         --file /var/lib/neodesk/neodesk.json --syslog 127.0.0.1:514 || fail "$v: the sequences of rules 117900 to 117902 through the file and syslog"
+
+    echo "  correlation rules replaced by a site's own: other hours and days, one switched off, a short time frame"
+    docker exec "$c" "$py" /neodesk/overrides.py --pack /neodesk/pack || fail "$v: the correlation rules with a site's overrides"
 
     echo "  no rule description is one of Wazuh's own"
     docker exec "$c" "$py" -c '
