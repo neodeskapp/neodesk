@@ -2585,7 +2585,13 @@
     "action_wazuh_connection_set_up": "Wazuh: uživatelé NeoDesk nastaveni",
     "action_device_token_refused": "Tokeny zařízení opakovaně odmítnuty",
     "action_wazuh_events_changed": "Změnilo se nastavení odesílání událostí do Wazuh",
-    "action_wazuh_events_tested": "Odesílání událostí do Wazuh otestováno"
+    "action_wazuh_events_tested": "Odesílání událostí do Wazuh otestováno",
+    "action_wazuh_manager_restarted": "Wazuh: manager restartován",
+    "action_wazuh_pack_install_failed": "Wazuh: instalace obsahového balíčku selhala",
+    "action_wazuh_pack_installed": "Wazuh: obsahový balíček nainstalován",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: odebrání obsahového balíčku selhalo",
+    "action_wazuh_pack_uninstalled": "Wazuh: obsahový balíček odebrán",
+    "action_wazuh_pack_staged": "Wazuh: obsahový balíček připraven, čeká na restart"
   },
   "generator": {
     "errors": {
@@ -11823,7 +11829,8 @@
     "time_format": "{member} musí být čas ve formátu RFC 3339 s časovou zónou, například {example}",
     "min_version_whole_number": "min_version musí být celé číslo od 0 do {max}",
     "wazuh_setup_running": "Na tomto připojení právě probíhá nastavení nebo odebrání. Zkuste to znovu, až skončí.",
-    "wazuh_connection_changed_meanwhile": "Připojení se mezitím změnilo. Načtěte ho znovu a změnu zopakujte."
+    "wazuh_connection_changed_meanwhile": "Připojení se mezitím změnilo. Načtěte ho znovu a změnu zopakujte.",
+    "wazuh_manager_busy": "Jiné připojení k tomuto manageru Wazuh má nedokončenou změnu obsahového balíčku. Nejprve ji tam dokonči nebo vrať."
   },
   "wazuh": {
     "title": "Wazuh",

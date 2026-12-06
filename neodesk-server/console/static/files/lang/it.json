@@ -2583,7 +2583,13 @@
     "action_wazuh_connection_set_up": "Wazuh: utenti NeoDesk configurati",
     "action_device_token_refused": "Token dei dispositivi rifiutati ripetutamente",
     "action_wazuh_events_changed": "Impostazioni per l’invio di eventi a Wazuh modificate",
-    "action_wazuh_events_tested": "Invio di eventi a Wazuh verificato"
+    "action_wazuh_events_tested": "Invio di eventi a Wazuh verificato",
+    "action_wazuh_manager_restarted": "Wazuh: manager riavviato",
+    "action_wazuh_pack_install_failed": "Wazuh: installazione del pacchetto di contenuti non riuscita",
+    "action_wazuh_pack_installed": "Wazuh: pacchetto di contenuti installato",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: rimozione del pacchetto di contenuti non riuscita",
+    "action_wazuh_pack_uninstalled": "Wazuh: pacchetto di contenuti rimosso",
+    "action_wazuh_pack_staged": "Wazuh: pacchetto di contenuti pronto, in attesa di un riavvio"
   },
   "generator": {
     "errors": {
@@ -11758,7 +11764,8 @@
     "time_format": "{member} deve essere un orario in RFC 3339 con fuso orario, per esempio {example}",
     "min_version_whole_number": "min_version deve essere un numero intero da 0 a {max}",
     "wazuh_setup_running": "Una configurazione o una rimozione è in corso su questa connessione. Riprova quando è terminata.",
-    "wazuh_connection_changed_meanwhile": "Nel frattempo la connessione è cambiata. Ricaricala e ripeti la modifica."
+    "wazuh_connection_changed_meanwhile": "Nel frattempo la connessione è cambiata. Ricaricala e ripeti la modifica.",
+    "wazuh_manager_busy": "Un'altra connessione a questo manager Wazuh ha una modifica del pacchetto di contenuti non conclusa. Concludila o annullala prima lì."
   },
   "wazuh": {
     "title": "Wazuh",

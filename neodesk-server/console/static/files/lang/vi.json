@@ -2589,7 +2589,13 @@
     "action_wazuh_connection_set_up": "Wazuh: đã thiết lập người dùng NeoDesk",
     "action_device_token_refused": "Mã thông báo thiết bị bị từ chối nhiều lần",
     "action_wazuh_events_changed": "Đã thay đổi cài đặt gửi sự kiện đến Wazuh",
-    "action_wazuh_events_tested": "Đã kiểm tra việc gửi sự kiện đến Wazuh"
+    "action_wazuh_events_tested": "Đã kiểm tra việc gửi sự kiện đến Wazuh",
+    "action_wazuh_manager_restarted": "Wazuh: đã khởi động lại manager",
+    "action_wazuh_pack_install_failed": "Wazuh: cài gói nội dung thất bại",
+    "action_wazuh_pack_installed": "Wazuh: đã cài gói nội dung",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: gỡ gói nội dung thất bại",
+    "action_wazuh_pack_uninstalled": "Wazuh: đã gỡ gói nội dung",
+    "action_wazuh_pack_staged": "Wazuh: đã chuẩn bị gói nội dung, chờ khởi động lại"
   },
   "generator": {
     "errors": {
@@ -11764,7 +11770,8 @@
     "time_format": "{member} phải là thời gian theo RFC 3339 có múi giờ, ví dụ {example}",
     "min_version_whole_number": "min_version phải là số nguyên từ 0 đến {max}",
     "wazuh_setup_running": "Một thao tác thiết lập hoặc xóa đang chạy trên kết nối này. Hãy thử lại khi hoàn tất.",
-    "wazuh_connection_changed_meanwhile": "Kết nối đã thay đổi trong lúc đó. Hãy tải lại và thực hiện lại thay đổi."
+    "wazuh_connection_changed_meanwhile": "Kết nối đã thay đổi trong lúc đó. Hãy tải lại và thực hiện lại thay đổi.",
+    "wazuh_manager_busy": "Một kết nối khác tới manager Wazuh này có một thay đổi gói nội dung chưa xong. Hãy hoàn tất hoặc hoàn tác ở đó trước."
   },
   "wazuh": {
     "title": "Wazuh",

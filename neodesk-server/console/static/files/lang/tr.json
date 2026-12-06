@@ -2589,7 +2589,13 @@
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk kullanıcıları ayarlandı",
     "action_device_token_refused": "Cihaz belirteçleri tekrar tekrar reddedildi",
     "action_wazuh_events_changed": "Wazuh’a olay gönderme ayarları değiştirildi",
-    "action_wazuh_events_tested": "Wazuh’a olay gönderme test edildi"
+    "action_wazuh_events_tested": "Wazuh’a olay gönderme test edildi",
+    "action_wazuh_manager_restarted": "Wazuh: manager yeniden başlatıldı",
+    "action_wazuh_pack_install_failed": "Wazuh: içerik paketi kurulamadı",
+    "action_wazuh_pack_installed": "Wazuh: içerik paketi kuruldu",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: içerik paketi kaldırılamadı",
+    "action_wazuh_pack_uninstalled": "Wazuh: içerik paketi kaldırıldı",
+    "action_wazuh_pack_staged": "Wazuh: içerik paketi hazırlandı, yeniden başlatma bekliyor"
   },
   "generator": {
     "errors": {
@@ -11764,7 +11770,8 @@
     "time_format": "{member}, saat dilimi içeren RFC 3339 biçiminde bir zaman olmalıdır, örneğin {example}",
     "min_version_whole_number": "min_version 0 ile {max} arasında bir tam sayı olmalıdır",
     "wazuh_setup_running": "Bu bağlantıda bir kurulum veya kaldırma işlemi sürüyor. Bittiğinde tekrar dene.",
-    "wazuh_connection_changed_meanwhile": "Bağlantı bu arada değişti. Yeniden yükle ve değişikliği tekrarla."
+    "wazuh_connection_changed_meanwhile": "Bağlantı bu arada değişti. Yeniden yükle ve değişikliği tekrarla.",
+    "wazuh_manager_busy": "Bu Wazuh manager'a başka bir bağlantının tamamlanmamış bir içerik paketi değişikliği var. Önce onu orada bitir veya geri al."
   },
   "wazuh": {
     "title": "Wazuh",

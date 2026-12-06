@@ -2589,7 +2589,13 @@
     "action_wazuh_connection_set_up": "Wazuh: pengguna NeoDesk disiapkan",
     "action_device_token_refused": "Token perangkat berulang kali ditolak",
     "action_wazuh_events_changed": "Pengaturan pengiriman peristiwa ke Wazuh diubah",
-    "action_wazuh_events_tested": "Pengiriman peristiwa ke Wazuh diuji"
+    "action_wazuh_events_tested": "Pengiriman peristiwa ke Wazuh diuji",
+    "action_wazuh_manager_restarted": "Wazuh: manager dimulai ulang",
+    "action_wazuh_pack_install_failed": "Wazuh: pemasangan paket konten gagal",
+    "action_wazuh_pack_installed": "Wazuh: paket konten dipasang",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: penghapusan paket konten gagal",
+    "action_wazuh_pack_uninstalled": "Wazuh: paket konten dihapus",
+    "action_wazuh_pack_staged": "Wazuh: paket konten disiapkan, menunggu mulai ulang"
   },
   "generator": {
     "errors": {
@@ -11764,7 +11770,8 @@
     "time_format": "{member} harus berupa waktu dalam RFC 3339 dengan zona waktu, misalnya {example}",
     "min_version_whole_number": "min_version harus bilangan bulat dari 0 sampai {max}",
     "wazuh_setup_running": "Penyiapan atau penghapusan sedang berjalan pada koneksi ini. Coba lagi setelah selesai.",
-    "wazuh_connection_changed_meanwhile": "Koneksi telah berubah sementara itu. Muat ulang lalu ulangi perubahannya."
+    "wazuh_connection_changed_meanwhile": "Koneksi telah berubah sementara itu. Muat ulang lalu ulangi perubahannya.",
+    "wazuh_manager_busy": "Koneksi lain ke manager Wazuh ini memiliki perubahan paket konten yang belum selesai. Selesaikan atau batalkan di sana terlebih dahulu."
   },
   "wazuh": {
     "title": "Wazuh",

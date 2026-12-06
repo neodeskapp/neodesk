@@ -2591,7 +2591,13 @@
         "action_wazuh_connection_set_up": "Wazuh: NeoDesk users set up",
         "action_device_token_refused": "Device tokens refused repeatedly",
         "action_wazuh_events_changed": "Settings for sending events to Wazuh changed",
-        "action_wazuh_events_tested": "Delivery of events to Wazuh tested"
+        "action_wazuh_events_tested": "Delivery of events to Wazuh tested",
+        "action_wazuh_manager_restarted": "Wazuh: manager restarted",
+        "action_wazuh_pack_install_failed": "Wazuh: content pack install failed",
+        "action_wazuh_pack_installed": "Wazuh: content pack installed",
+        "action_wazuh_pack_uninstall_failed": "Wazuh: content pack removal failed",
+        "action_wazuh_pack_uninstalled": "Wazuh: content pack removed",
+        "action_wazuh_pack_staged": "Wazuh: content pack staged, waits for a restart"
     },
     "generator": {
         "errors": {
@@ -11758,7 +11764,8 @@
         "time_format": "{member} must be a time in RFC 3339 with a time zone, like {example}",
         "min_version_whole_number": "min_version must be a whole number from 0 to {max}",
         "wazuh_setup_running": "A setup or a removal is working on this connection. Try again when it is done.",
-        "wazuh_connection_changed_meanwhile": "The connection changed meanwhile. Load it again and repeat the change."
+        "wazuh_connection_changed_meanwhile": "The connection changed meanwhile. Load it again and repeat the change.",
+        "wazuh_manager_busy": "Another connection to this Wazuh manager has an unfinished change of the content pack. Finish or undo it there first."
     },
     "wazuh": {
         "title": "Wazuh",

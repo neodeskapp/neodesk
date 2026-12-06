@@ -2583,7 +2583,13 @@
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk-Benutzer eingerichtet",
     "action_device_token_refused": "Gerätetokens wiederholt abgelehnt",
     "action_wazuh_events_changed": "Einstellungen für den Ereignisversand an Wazuh geändert",
-    "action_wazuh_events_tested": "Ereignisversand an Wazuh getestet"
+    "action_wazuh_events_tested": "Ereignisversand an Wazuh getestet",
+    "action_wazuh_manager_restarted": "Wazuh: Manager neu gestartet",
+    "action_wazuh_pack_install_failed": "Wazuh: Installation des Inhaltspakets fehlgeschlagen",
+    "action_wazuh_pack_installed": "Wazuh: Inhaltspaket installiert",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: Entfernen des Inhaltspakets fehlgeschlagen",
+    "action_wazuh_pack_uninstalled": "Wazuh: Inhaltspaket entfernt",
+    "action_wazuh_pack_staged": "Wazuh: Inhaltspaket bereitgestellt, wartet auf Neustart"
   },
   "generator": {
     "errors": {
@@ -11758,7 +11764,8 @@
     "time_format": "{member} muss eine Zeit in RFC 3339 mit Zeitzone sein, zum Beispiel {example}",
     "min_version_whole_number": "min_version muss eine ganze Zahl von 0 bis {max} sein",
     "wazuh_setup_running": "Für diese Verbindung läuft gerade eine Einrichtung oder Entfernung. Versuche es erneut, wenn sie fertig ist.",
-    "wazuh_connection_changed_meanwhile": "Die Verbindung wurde inzwischen geändert. Lade sie neu und wiederhole die Änderung."
+    "wazuh_connection_changed_meanwhile": "Die Verbindung wurde inzwischen geändert. Lade sie neu und wiederhole die Änderung.",
+    "wazuh_manager_busy": "Eine andere Verbindung zu diesem Wazuh-Manager hat eine nicht abgeschlossene Änderung des Inhaltspakets. Schließe sie dort zuerst ab oder mache sie rückgängig."
   },
   "wazuh": {
     "title": "Wazuh",

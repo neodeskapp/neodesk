@@ -2587,7 +2587,13 @@
     "action_wazuh_connection_set_up": "Wazuh：已設定 NeoDesk 使用者",
     "action_device_token_refused": "裝置權杖多次被拒絕",
     "action_wazuh_events_changed": "已變更傳送事件至 Wazuh 的設定",
-    "action_wazuh_events_tested": "已測試傳送事件至 Wazuh"
+    "action_wazuh_events_tested": "已測試傳送事件至 Wazuh",
+    "action_wazuh_manager_restarted": "Wazuh：已重新啟動管理器",
+    "action_wazuh_pack_install_failed": "Wazuh：內容套件安裝失敗",
+    "action_wazuh_pack_installed": "Wazuh：已安裝內容套件",
+    "action_wazuh_pack_uninstall_failed": "Wazuh：內容套件移除失敗",
+    "action_wazuh_pack_uninstalled": "Wazuh：已移除內容套件",
+    "action_wazuh_pack_staged": "Wazuh：內容套件已就緒，等待重新啟動"
   },
   "generator": {
     "errors": {
@@ -11762,7 +11768,8 @@
     "time_format": "{member} 必須是含時區的 RFC 3339 時間，例如 {example}",
     "min_version_whole_number": "min_version 必須是 0 到 {max} 之間的整數",
     "wazuh_setup_running": "此連線正在進行設定或移除。完成後請再試一次。",
-    "wazuh_connection_changed_meanwhile": "在此期間連線已變更。請重新載入並重複變更。"
+    "wazuh_connection_changed_meanwhile": "在此期間連線已變更。請重新載入並重複變更。",
+    "wazuh_manager_busy": "連到此 Wazuh 管理器的另一個連線有尚未完成的內容套件變更。請先在那裡完成或復原它。"
   },
   "wazuh": {
     "title": "Wazuh",

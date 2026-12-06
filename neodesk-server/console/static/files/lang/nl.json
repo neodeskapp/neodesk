@@ -2583,7 +2583,13 @@
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk-gebruikers ingesteld",
     "action_device_token_refused": "Apparaattokens herhaaldelijk geweigerd",
     "action_wazuh_events_changed": "Instellingen voor het verzenden van gebeurtenissen naar Wazuh gewijzigd",
-    "action_wazuh_events_tested": "Verzending van gebeurtenissen naar Wazuh getest"
+    "action_wazuh_events_tested": "Verzending van gebeurtenissen naar Wazuh getest",
+    "action_wazuh_manager_restarted": "Wazuh: manager opnieuw gestart",
+    "action_wazuh_pack_install_failed": "Wazuh: installatie van inhoudspakket mislukt",
+    "action_wazuh_pack_installed": "Wazuh: inhoudspakket geïnstalleerd",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: verwijderen van inhoudspakket mislukt",
+    "action_wazuh_pack_uninstalled": "Wazuh: inhoudspakket verwijderd",
+    "action_wazuh_pack_staged": "Wazuh: inhoudspakket klaargezet, wacht op herstart"
   },
   "generator": {
     "errors": {
@@ -11758,7 +11764,8 @@
     "time_format": "{member} moet een tijd in RFC 3339 met tijdzone zijn, bijvoorbeeld {example}",
     "min_version_whole_number": "min_version moet een geheel getal van 0 tot {max} zijn",
     "wazuh_setup_running": "Er loopt een installatie of verwijdering voor deze verbinding. Probeer het opnieuw als die klaar is.",
-    "wazuh_connection_changed_meanwhile": "De verbinding is intussen gewijzigd. Laad haar opnieuw en herhaal de wijziging."
+    "wazuh_connection_changed_meanwhile": "De verbinding is intussen gewijzigd. Laad haar opnieuw en herhaal de wijziging.",
+    "wazuh_manager_busy": "Een andere verbinding met deze Wazuh-manager heeft een onvoltooide wijziging van het inhoudspakket. Rond die daar eerst af of draai die terug."
   },
   "wazuh": {
     "title": "Wazuh",

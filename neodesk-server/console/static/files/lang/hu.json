@@ -2589,7 +2589,13 @@
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk-felhasználók beállítva",
     "action_device_token_refused": "Eszköztokenek ismételten elutasítva",
     "action_wazuh_events_changed": "Megváltoztak az események Wazuhba küldésének beállításai",
-    "action_wazuh_events_tested": "Az események Wazuhba küldése tesztelve"
+    "action_wazuh_events_tested": "Az események Wazuhba küldése tesztelve",
+    "action_wazuh_manager_restarted": "Wazuh: manager újraindítva",
+    "action_wazuh_pack_install_failed": "Wazuh: a tartalomcsomag telepítése nem sikerült",
+    "action_wazuh_pack_installed": "Wazuh: tartalomcsomag telepítve",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: a tartalomcsomag eltávolítása nem sikerült",
+    "action_wazuh_pack_uninstalled": "Wazuh: tartalomcsomag eltávolítva",
+    "action_wazuh_pack_staged": "Wazuh: tartalomcsomag előkészítve, újraindításra vár"
   },
   "generator": {
     "errors": {
@@ -11764,7 +11770,8 @@
     "time_format": "A(z) {member} mezőnek RFC 3339 formátumú, időzónát tartalmazó időnek kell lennie, például {example}",
     "min_version_whole_number": "A min_version értéke 0 és {max} közötti egész szám lehet",
     "wazuh_setup_running": "Ezen a kapcsolaton éppen beállítás vagy eltávolítás fut. Próbáld újra, ha befejeződött.",
-    "wazuh_connection_changed_meanwhile": "A kapcsolat közben megváltozott. Töltsd be újra, és ismételd meg a módosítást."
+    "wazuh_connection_changed_meanwhile": "A kapcsolat közben megváltozott. Töltsd be újra, és ismételd meg a módosítást.",
+    "wazuh_manager_busy": "Egy másik kapcsolat ehhez a Wazuh managerhez befejezetlen tartalomcsomag-módosítást tartalmaz. Előbb fejezd be vagy vond vissza ott."
   },
   "wazuh": {
     "title": "Wazuh",

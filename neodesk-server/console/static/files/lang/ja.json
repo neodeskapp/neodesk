@@ -2583,7 +2583,13 @@
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk のユーザーを設定",
     "action_device_token_refused": "デバイストークンが繰り返し拒否されました",
     "action_wazuh_events_changed": "Wazuh へのイベント送信設定を変更しました",
-    "action_wazuh_events_tested": "Wazuh へのイベント送信をテストしました"
+    "action_wazuh_events_tested": "Wazuh へのイベント送信をテストしました",
+    "action_wazuh_manager_restarted": "Wazuh: マネージャーを再起動",
+    "action_wazuh_pack_install_failed": "Wazuh: コンテンツパックのインストールに失敗",
+    "action_wazuh_pack_installed": "Wazuh: コンテンツパックをインストール",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: コンテンツパックの削除に失敗",
+    "action_wazuh_pack_uninstalled": "Wazuh: コンテンツパックを削除",
+    "action_wazuh_pack_staged": "Wazuh: コンテンツパックを配置、再起動待ち"
   },
   "generator": {
     "errors": {
@@ -11758,7 +11764,8 @@
     "time_format": "{member} はタイムゾーン付きの RFC 3339 形式の時刻にしてください (例: {example})",
     "min_version_whole_number": "min_version は 0 から {max} までの整数にしてください",
     "wazuh_setup_running": "この接続ではセットアップまたは削除が実行中です。完了してから再試行してください。",
-    "wazuh_connection_changed_meanwhile": "その間に接続が変更されました。読み込み直して変更をやり直してください。"
+    "wazuh_connection_changed_meanwhile": "その間に接続が変更されました。読み込み直して変更をやり直してください。",
+    "wazuh_manager_busy": "この Wazuh マネージャーへの別の接続に、完了していないコンテンツパックの変更があります。先にそちらで完了するか取り消してください。"
   },
   "wazuh": {
     "title": "Wazuh",

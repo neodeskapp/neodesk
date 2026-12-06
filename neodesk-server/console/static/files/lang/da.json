@@ -2589,7 +2589,13 @@
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk-brugere sat op",
     "action_device_token_refused": "Enhedstokens afvist gentagne gange",
     "action_wazuh_events_changed": "Indstillingerne for at sende hændelser til Wazuh blev ændret",
-    "action_wazuh_events_tested": "Afsendelse af hændelser til Wazuh blev testet"
+    "action_wazuh_events_tested": "Afsendelse af hændelser til Wazuh blev testet",
+    "action_wazuh_manager_restarted": "Wazuh: manager genstartet",
+    "action_wazuh_pack_install_failed": "Wazuh: installation af indholdspakke mislykkedes",
+    "action_wazuh_pack_installed": "Wazuh: indholdspakke installeret",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: fjernelse af indholdspakke mislykkedes",
+    "action_wazuh_pack_uninstalled": "Wazuh: indholdspakke fjernet",
+    "action_wazuh_pack_staged": "Wazuh: indholdspakke klargjort, venter på genstart"
   },
   "generator": {
     "errors": {
@@ -11764,7 +11770,8 @@
     "time_format": "{member} skal være et tidspunkt i RFC 3339 med tidszone, f.eks. {example}",
     "min_version_whole_number": "min_version skal være et helt tal fra 0 til {max}",
     "wazuh_setup_running": "En opsætning eller fjernelse kører på denne forbindelse. Prøv igen, når den er færdig.",
-    "wazuh_connection_changed_meanwhile": "Forbindelsen er ændret i mellemtiden. Indlæs den igen, og gentag ændringen."
+    "wazuh_connection_changed_meanwhile": "Forbindelsen er ændret i mellemtiden. Indlæs den igen, og gentag ændringen.",
+    "wazuh_manager_busy": "En anden forbindelse til denne Wazuh-manager har en ufærdig ændring af indholdspakken. Gør den færdig eller fortryd den først."
   },
   "wazuh": {
     "title": "Wazuh",
