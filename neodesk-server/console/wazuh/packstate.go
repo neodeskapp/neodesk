@@ -246,8 +246,8 @@ const (
 	PackStageRecover  = "recover"   // the recovery job ended a run that stopped in the middle
 )
 
-// StateWaiting is a stage that waits for a person: a restart, or lists to
-// declare.
+// StateWaiting is a stage waiting for the admin or for the manager to
+// accept requests again.
 const StateWaiting = "waiting"
 
 // PackStage is one step of a run, in NeoDesk's words. Code is Wazuh's

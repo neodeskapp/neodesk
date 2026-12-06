@@ -565,6 +565,9 @@ func TestLivePack(t *testing.T) {
 		if st := status(); st.Restart == nil || st.Restart.Loaded != "loaded" {
 			t.Fatalf("%s, after the admin's restart: %+v", what, st.Restart)
 		}
+		if st := status(); st.Restart != nil {
+			t.Fatalf("%s, the next status still checks the restart: %+v", what, st.Restart)
+		}
 	}
 
 	// 1. The first install, at the default budget. The rule files that use

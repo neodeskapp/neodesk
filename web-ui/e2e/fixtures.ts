@@ -63,6 +63,24 @@ export const test = base.extend<{ problems: Problems; role: Role; allowProblems:
 
 export { expect };
 
+/** Playwright includes private request headers in network errors. */
+export async function safeRequestFetch(
+	page: { request: Pick<Page['request'], 'fetch'> },
+	...args: Parameters<Page['request']['fetch']>
+) {
+	try {
+		return await page.request.fetch(...args);
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error);
+		throw new Error(
+			message
+				.split(/\r?\n/)
+				.filter((line) => !/\b(?:cookie|set-cookie|x-csrf-token):/i.test(line))
+				.join('\n')
+		);
+	}
+}
+
 /** axe with the WCAG 2.2 AA rules (2.0 and 2.1 included); fails the test on any violation */
 export async function expectNoAxeViolations(page: Page, include?: string): Promise<void> {
 	await settledMotion(page);
