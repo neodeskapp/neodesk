@@ -320,10 +320,7 @@ func TestSamplesPassTheFieldTable(t *testing.T) {
 // notSentYet are the blocks of the field table no producer fills today,
 // with what will fill them (plan A2). The test fails when one shows up in
 // a sample, so the list stays true.
-var notSentYet = map[string]string{
-	"neodesk.task": "fleet.task_started and fleet.run_finished",
-	"neodesk.file": "session.file_transfer",
-}
+var notSentYet = map[string]string{}
 
 // Phase 2 tests the rules with the samples, so every block a producer
 // sends is in one of them.
@@ -481,5 +478,27 @@ func TestWalkIsStable(t *testing.T) {
 	}
 	if string(Sample(r)) != string(Sample(r)) {
 		t.Fatal("Sample is not the same twice")
+	}
+}
+
+// TestCarriedByNamesAnEventType: a server events action that an event type
+// of the queue carries names a row of that type, and only server events
+// rows name one.
+func TestCarriedByNamesAnEventType(t *testing.T) {
+	n := 0
+	for _, r := range Rows() {
+		if r.CarriedBy == "" {
+			continue
+		}
+		n++
+		if r.Kind != AuditAction || len(r.Feeds) == 0 || r.Feeds[0] != ServerEvents {
+			t.Errorf("%s: only server events actions are carried by an event type", r.Key)
+		}
+		if _, ok := Lookup(Event, r.CarriedBy); !ok {
+			t.Errorf("%s: carried by %s, which has no row", r.Key, r.CarriedBy)
+		}
+	}
+	if n == 0 {
+		t.Error("no action is carried by an event type")
 	}
 }

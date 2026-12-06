@@ -34,4 +34,9 @@ var eventRows = []def{
 	row(77, "maintenance.started", Alert, 3, tNone, "Maintenance window started"),
 	row(78, "maintenance.ended", Alert, 3, tNone, "Maintenance window ended"),
 	row(79, "webhook.test", Integration, 3, tNone, "Test delivery of an integration"),
+	row(80, "session.file_transfer", Session, 3, tData, "Files transferred in a remote session, as the device reported"),
+	row(81, "session.alarm", Session, 7, tDetect, "The device raised an alarm in a remote session"),
+	row(82, "session.refused", Session, 5, tDetect, "The server refused a remote session request"),
+	row(83, "fleet.task_started", Fleet, 5, tFleet, "A fleet task started on devices"),
+	row(84, "fleet.run_finished", Fleet, 3, tFleet, "A fleet task's run ended on a device"),
 }

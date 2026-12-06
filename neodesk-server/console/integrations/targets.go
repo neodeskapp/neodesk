@@ -331,6 +331,14 @@ func (s *Service) apply(ctx context.Context, t *Target, in Input, opened Opened)
 	if in.Enabled != nil {
 		t.Enabled = *in.Enabled
 	}
+	if v, ok := t.Settings[IncludeFileNames]; ok && v != nil {
+		if _, isBool := v.(bool); !isBool {
+			return invalid("settings", "include_file_names is true or false.")
+		}
+		if t.Kind != KindWebhook && t.Kind != KindSyslog {
+			return invalid("settings", "Only webhooks and syslog targets send file names.")
+		}
+	}
 	if v, ok := PresetFor(t.Kind).(Validator); ok {
 		if err := v.Validate(t, opened); err != nil {
 			return err

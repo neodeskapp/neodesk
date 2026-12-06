@@ -106299,6 +106299,226 @@
      }
     }
    }
+  },
+  "session.file_transfer": {
+   "post": {
+    "operationId": "webhookSessionFileTransfer",
+    "summary": "A device reported a file transfer of a session",
+    "tags": [
+     "integrations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/WebhookPayload"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "event": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "const": "session.file_transfer"
+             },
+             "data": {
+              "$ref": "#/components/schemas/WebhookSessionFileTransferData"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Delivered; any other answer is retried"
+     }
+    }
+   }
+  },
+  "session.alarm": {
+   "post": {
+    "operationId": "webhookSessionAlarm",
+    "summary": "A device reported an alarm of a session",
+    "tags": [
+     "integrations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/WebhookPayload"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "event": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "const": "session.alarm"
+             },
+             "data": {
+              "$ref": "#/components/schemas/WebhookSessionAlarmData"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Delivered; any other answer is retried"
+     }
+    }
+   }
+  },
+  "session.refused": {
+   "post": {
+    "operationId": "webhookSessionRefused",
+    "summary": "The server refused a session request",
+    "tags": [
+     "integrations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/WebhookPayload"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "event": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "const": "session.refused"
+             },
+             "data": {
+              "$ref": "#/components/schemas/WebhookSessionRefusedData"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Delivered; any other answer is retried"
+     }
+    }
+   }
+  },
+  "fleet.task_started": {
+   "post": {
+    "operationId": "webhookFleetTaskStarted",
+    "summary": "A run of a fleet task started",
+    "tags": [
+     "integrations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/WebhookPayload"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "event": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "const": "fleet.task_started"
+             },
+             "data": {
+              "$ref": "#/components/schemas/WebhookFleetTaskStartedData"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Delivered; any other answer is retried"
+     }
+    }
+   }
+  },
+  "fleet.run_finished": {
+   "post": {
+    "operationId": "webhookFleetRunFinished",
+    "summary": "A fleet task's run ended on one device",
+    "tags": [
+     "integrations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/WebhookPayload"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "event": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "const": "fleet.run_finished"
+             },
+             "data": {
+              "$ref": "#/components/schemas/WebhookFleetRunFinishedData"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Delivered; any other answer is retried"
+     }
+    }
+   }
   }
  },
  "components": {
@@ -106603,6 +106823,269 @@
      "recording_id",
      "duration_seconds",
      "reason"
+    ]
+   },
+   "WebhookSessionFileTransferData": {
+    "type": "object",
+    "description": "data of session.file_transfer. Text fields are always there, empty when not known; a number that isn't known is left out.",
+    "properties": {
+     "from_id": {
+      "type": "string",
+      "description": "NeoDesk ID of the operator's device, as the device reported it."
+     },
+     "from_ip": {
+      "type": "string",
+      "description": "Address of the operator's device as the device reported it; empty when it named none. Never the address the report came from."
+     },
+     "from_name": {
+      "type": "string",
+      "description": "Name of the operator's device as the device reported it."
+     },
+     "direction": {
+      "type": "string",
+      "description": "download: from the device to the operator; upload: to the device.",
+      "enum": [
+       "download",
+       "upload"
+      ]
+     },
+     "path": {
+      "type": "string",
+      "description": "Folder on the device; only for targets that send file names (include_file_names), empty otherwise."
+     },
+     "file_name": {
+      "type": "string",
+      "description": "Name of the largest file the report names; only for targets that send file names, empty otherwise."
+     },
+     "file_count": {
+      "type": "integer",
+      "description": "How many files the transfer had; left out when the report doesn't say."
+     },
+     "size": {
+      "type": "integer",
+      "description": "Bytes of all files together; left out when the report lists fewer files than it had (the client lists ten at most)."
+     },
+     "reported_by": {
+      "type": "string",
+      "description": "Always device: the device said so. The server checked the device's ID and uuid, not a signature.",
+      "enum": [
+       "device"
+      ]
+     }
+    },
+    "required": [
+     "from_id",
+     "from_name",
+     "from_ip",
+     "direction",
+     "path",
+     "file_name",
+     "reported_by"
+    ]
+   },
+   "WebhookSessionAlarmData": {
+    "type": "object",
+    "description": "data of session.alarm. Text fields are always there, empty when not known; a number that isn't known is left out.",
+    "properties": {
+     "from_id": {
+      "type": "string",
+      "description": "NeoDesk ID of the operator's device, as the device reported it."
+     },
+     "from_ip": {
+      "type": "string",
+      "description": "Address of the operator's device as the device reported it; empty when it named none. Never the address the report came from."
+     },
+     "alarm": {
+      "type": "string",
+      "description": "What the device refused or saw.",
+      "enum": [
+       "ip_not_allowed",
+       "too_many_attempts",
+       "attempts_in_a_minute",
+       "too_many_login_attempts",
+       "login_attempts_in_a_minute",
+       "login_attempts_in_an_hour",
+       "ipv6_prefix_attempts",
+       "terminal_login_backoff",
+       "terminal_login_concurrency",
+       "session_scope_violation",
+       "id_not_allowed"
+      ]
+     },
+     "details": {
+      "type": "string",
+      "description": "What the device added, as it sent it, cut at 1024 characters."
+     },
+     "reported_by": {
+      "type": "string",
+      "description": "Always device: the device said so. The server checked the device's ID and uuid, not a signature.",
+      "enum": [
+       "device"
+      ]
+     }
+    },
+    "required": [
+     "from_id",
+     "from_ip",
+     "alarm",
+     "details",
+     "reported_by"
+    ]
+   },
+   "WebhookSessionRefusedData": {
+    "type": "object",
+    "description": "data of session.refused. Text fields are always there, empty when not known; a number that isn't known is left out.",
+    "properties": {
+     "from_id": {
+      "type": "string",
+      "description": "NeoDesk ID the controller named or registered from; empty when it is none."
+     },
+     "from_ip": {
+      "type": "string",
+      "description": "Address the request came from."
+     },
+     "reason": {
+      "type": "string",
+      "description": "Why the server refused: a reason of the audit action connection_denied (initiator_not_registered, initiator_login_required, initiator_banned, initiator_feature_off and the others), or billing_suspended, billing_blocked, relay_ticket_rejected, relay_unavailable for a relay it didn't grant."
+     },
+     "feature": {
+      "type": "string",
+      "description": "The feature a policy switched off, for initiator_feature_off; empty otherwise."
+     },
+     "suppressed": {
+      "type": "integer",
+      "description": "Refusals of the same address and reason left out since the last event of them; one event per address and reason a minute."
+     }
+    },
+    "required": [
+     "from_id",
+     "from_ip",
+     "reason",
+     "feature",
+     "suppressed"
+    ]
+   },
+   "WebhookFleetTaskStartedData": {
+    "type": "object",
+    "description": "data of fleet.task_started. Text fields are always there, empty when not known; a number that isn't known is left out.",
+    "properties": {
+     "task_id": {
+      "type": "string",
+      "description": "Id of the fleet task."
+     },
+     "task": {
+      "type": "string",
+      "description": "Name of the task."
+     },
+     "type": {
+      "type": "string",
+      "description": "Kind of task.",
+      "enum": [
+       "script",
+       "restart",
+       "update",
+       "install",
+       "file_deploy",
+       "registry"
+      ]
+     },
+     "batch": {
+      "type": "string",
+      "description": "Number of the task's run."
+     },
+     "started_by": {
+      "type": "string",
+      "description": "Who started the run: an account's name, or the scheduler or a workflow."
+     },
+     "script_sha256": {
+      "type": "string",
+      "description": "SHA-256 of the script the run sends, hex; empty for a task without one."
+     },
+     "device_count": {
+      "type": "integer",
+      "description": "Devices the run was sent to."
+     },
+     "skipped_count": {
+      "type": "integer",
+      "description": "Devices left out: busy with an earlier run, or outside the starter's scope."
+     }
+    },
+    "required": [
+     "task_id",
+     "task",
+     "type",
+     "batch",
+     "started_by",
+     "script_sha256",
+     "device_count",
+     "skipped_count"
+    ]
+   },
+   "WebhookFleetRunFinishedData": {
+    "type": "object",
+    "description": "data of fleet.run_finished. Text fields are always there, empty when not known; a number that isn't known is left out.",
+    "properties": {
+     "task_id": {
+      "type": "string",
+      "description": "Id of the fleet task."
+     },
+     "task": {
+      "type": "string",
+      "description": "Name of the task when the run was sent."
+     },
+     "type": {
+      "type": "string",
+      "description": "Kind of task when the run was sent.",
+      "enum": [
+       "script",
+       "restart",
+       "update",
+       "install",
+       "file_deploy",
+       "registry"
+      ]
+     },
+     "batch": {
+      "type": "string",
+      "description": "Number of the task's run."
+     },
+     "run_id": {
+      "type": "string",
+      "description": "Id of the run on this device."
+     },
+     "attempt": {
+      "type": "integer",
+      "description": "Attempt of the run, 1 for the first."
+     },
+     "status": {
+      "type": "string",
+      "description": "How it ended: success, failed, timeout, unsupported, cancelled.",
+      "enum": [
+       "success",
+       "failed",
+       "timeout",
+       "unsupported",
+       "cancelled"
+      ]
+     },
+     "exit_code": {
+      "type": "integer",
+      "description": "Exit code of the run; left out when the device gave none."
+     },
+     "script_sha256": {
+      "type": "string",
+      "description": "SHA-256 of the script this attempt sent, hex; empty for a task without one."
+     }
+    },
+    "required": [
+     "task_id",
+     "task",
+     "type",
+     "batch",
+     "run_id",
+     "attempt",
+     "status",
+     "script_sha256"
     ]
    },
    "AccessPolicy": {
@@ -116435,6 +116918,11 @@
     "description": "Settings for a syslog target or notification channel. Unset syslog settings use their defaults. Explicit alert and workflow severity sets syslog and CEF severity. An alert summary uses the highest severity among its alerts. An alert acknowledgement is informational and carries the alert severity in event.data.severity (JSON) or cs6 labeled alertSeverity (CEF).",
     "additionalProperties": true,
     "properties": {
+     "include_file_names": {
+      "type": "boolean",
+      "default": false,
+      "description": "Webhooks and syslog targets only: send the folder and the name of the largest file of session.file_transfer (data.path and data.file_name). File names are personal data; off, both are empty. Notification channels never get them, and refuse the setting."
+     },
      "format": {
       "type": "string",
       "enum": [

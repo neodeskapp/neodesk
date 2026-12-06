@@ -38,12 +38,18 @@ const (
 	SessionEnded       Type = "session.ended"
 	// SessionFileTransfer and SessionAlarm are what a device reports
 	// about a remote session: files sent or received, an alarm (an
-	// address it refused, too many password attempts).
+	// address it refused, too many password attempts). They carry
+	// reported_by "device": the server checked the device's ID and uuid,
+	// not a signature.
 	SessionFileTransfer Type = "session.file_transfer"
 	SessionAlarm        Type = "session.alarm"
-	// SessionRefused is a session request the server refused: the
-	// controller isn't allowed, a policy switched the feature off, the
-	// relay wasn't granted.
+	// SessionRefused is a session request the signal server refused: the
+	// controller isn't allowed (the reasons of connection_denied), a
+	// policy switched the feature off, the relay wasn't granted. It is not
+	// every failed attempt: a device that is offline, a device that
+	// refuses the session itself and a console that doesn't vouch for an
+	// unattended caller are none. One event per address and reason a
+	// minute; suppressed counts the ones left out, per address and reason.
 	SessionRefused Type = "session.refused"
 	// FleetTaskStarted is a run of a fleet task that started,
 	// FleetRunFinished its end on one device.

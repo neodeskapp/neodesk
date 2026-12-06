@@ -267,6 +267,11 @@
 			{#if form.errors.events}
 				<p class="field-error" role="alert">{form.errors.events}</p>
 			{/if}
+			<Checkbox
+				label={t('webhooks.file_names')}
+				hint={t('webhooks.file_names_hint')}
+				bind:checked={form.values.fileNames}
+			/>
 		</FormSection>
 
 		<Disclosure title={t('auditforward.more')} level={3} open={moreOpen}>

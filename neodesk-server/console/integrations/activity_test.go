@@ -43,7 +43,7 @@ func TestActivityEventsAsTheQueueHoldsThem(t *testing.T) {
 		s := newService(t, sdb, &clock{t: time.Unix(1_800_000_000, 0)}, &audit{})
 		for _, ev := range []events.Event{
 			{Type: events.EventFileTransfer, Data: map[string]string{"host_id": "111111111", "peer_id": "222222222", "peer_name": "OPS-PC",
-				"ip": "198.51.100.7", "direction": "to_device", "path": `C:\Users\ann`, "file_name": "report.xlsx", "file_count": "3", "size": "5120"}},
+				"ip": "198.51.100.7", "direction": "upload", "path": `C:\Users\ann`, "file_name": "report.xlsx", "file_count": "3", "size": "5120"}},
 			{Type: events.EventSessionAlarm, Data: map[string]string{"host_id": "111111111", "peer_id": "", "ip": "203.0.113.9",
 				"alarm": "ip_not_allowed", "alarm_type": "0", "details": `{"ip":"203.0.113.9"}`}},
 			{Type: events.EventSessionRefused, Data: map[string]string{"target_id": "111111111", "initiator_id": "222222222", "ip": "198.51.100.7",
@@ -76,9 +76,9 @@ func TestActivityEventsAsTheQueueHoldsThem(t *testing.T) {
 			wantData(t, ev, want)
 		}
 		check(SessionFileTransfer, "111111111", "", "", map[string]any{"from_id": "222222222", "from_name": "OPS-PC", "from_ip": "198.51.100.7",
-			"direction": "to_device", "path": `C:\Users\ann`, "file_name": "report.xlsx", "file_count": 3, "size": 5120})
+			"direction": "upload", "path": `C:\Users\ann`, "file_name": "report.xlsx", "file_count": 3, "size": 5120, "reported_by": "device"})
 		check(SessionAlarm, "111111111", "", "ip_not_allowed", map[string]any{"alarm": "ip_not_allowed", "from_id": "", "from_ip": "203.0.113.9",
-			"details": `{"ip":"203.0.113.9"}`})
+			"details": `{"ip":"203.0.113.9"}`, "reported_by": "device"})
 		check(SessionRefused, "111111111", "", "initiator_feature_off", map[string]any{"from_id": "222222222", "from_ip": "198.51.100.7",
 			"reason": "initiator_feature_off", "feature": "file_transfer", "suppressed": 4})
 		check(FleetTaskStarted, "", "org-a", "Disk", map[string]any{"task_id": "7", "task": "Disk", "type": "script", "batch": "2",
@@ -86,8 +86,18 @@ func TestActivityEventsAsTheQueueHoldsThem(t *testing.T) {
 		check(FleetRunFinished, "111111111", "org-a", "Disk", map[string]any{"task_id": "7", "task": "Disk", "type": "script", "batch": "2",
 			"run_id": "41", "attempt": 1, "status": "failed", "exit_code": 2, "script_sha256": "abc123"})
 
+		// a transfer whose report gave no count and listed fewer files: no
+		// number at all, never 0
+		out, _ := s.translate(ctx, events.Event{Type: events.EventFileTransfer, Data: map[string]string{"host_id": "111111111",
+			"direction": "download", "file_name": "a.txt"}})
+		if _, has := out.Data["file_count"]; has {
+			t.Errorf("a transfer without a count: %v", out.Data)
+		}
+		if _, has := out.Data["size"]; has {
+			t.Errorf("a transfer without a size: %v", out.Data)
+		}
 		// a run the device gave no exit code for has none
-		out, _ := s.translate(ctx, events.Event{Type: events.EventFleetRunFinished, Data: map[string]string{"run_id": "42", "device_id": "111111111",
+		out, _ = s.translate(ctx, events.Event{Type: events.EventFleetRunFinished, Data: map[string]string{"run_id": "42", "device_id": "111111111",
 			"attempt": "1", "status": "timeout", "exit_code": ""}})
 		if _, has := out.Data["exit_code"]; has {
 			t.Errorf("a run without an exit code: %v", out.Data)
@@ -95,6 +105,57 @@ func TestActivityEventsAsTheQueueHoldsThem(t *testing.T) {
 		// a refusal of a request that named no device still goes out
 		if out, ok := s.translate(ctx, events.Event{Type: events.EventSessionRefused, Data: map[string]string{"ip": "192.0.2.1", "reason": "initiator_not_registered"}}); !ok || out.Device != nil {
 			t.Errorf("refusal without a device: %v %+v", ok, out)
+		}
+	})
+}
+
+// TestFileNamesOnlyWhereTheTargetAsks: a webhook gets a file transfer's
+// folder and file name only with include_file_names on; without it, and a
+// channel always, gets them empty; the setting is a boolean of webhooks and
+// syslog targets only.
+func TestFileNamesOnlyWhereTheTargetAsks(t *testing.T) {
+	each(t, func(t *testing.T, sdb *store.DB) {
+		ctx := context.Background()
+		s := newService(t, sdb, &clock{t: time.Unix(1_800_000_000, 0)}, &audit{})
+		plain, named := newReceiver(t, 200), newReceiver(t, 200)
+		webhook(t, s, plain.srv.URL, SessionFileTransfer)
+		tg, _ := webhook(t, s, named.srv.URL, SessionFileTransfer)
+		on := map[string]any{IncludeFileNames: true}
+		if _, _, err := s.Update(ctx, tg.ID, Input{Settings: &on}); err != nil {
+			t.Fatal(err)
+		}
+		ev, ok := s.translate(ctx, events.Event{Type: events.EventFileTransfer, Data: map[string]string{"host_id": "111111111",
+			"peer_id": "222222222", "direction": "download", "path": `C:\Users\ann`, "file_name": "salaries.xlsx", "file_count": "1", "size": "10"}})
+		if !ok {
+			t.Fatal("not taken")
+		}
+		s.Emit(ctx, ev)
+		step(s)
+		got := func(r *receiver) map[string]any {
+			t.Helper()
+			evs := r.events(t)
+			if len(evs) != 1 {
+				t.Fatalf("%d deliveries", len(evs))
+			}
+			return evs[0].Data
+		}
+		if d := got(plain); d["path"] != "" || d["file_name"] != "" || d["size"] != float64(10) {
+			t.Errorf("without the setting: %v", d)
+		}
+		if d := got(named); d["path"] != `C:\Users\ann` || d["file_name"] != "salaries.xlsx" {
+			t.Errorf("with the setting: %v", d)
+		}
+		bad := map[string]any{IncludeFileNames: "yes"}
+		if _, _, err := s.Update(ctx, tg.ID, Input{Settings: &bad}); err == nil {
+			t.Error("a text was taken for include_file_names")
+		}
+		ch, _, err := s.Create(ctx, Input{Kind: "ntfy", Name: ptr("Phone"), Events: &[]Type{SessionFileTransfer},
+			Settings: &map[string]any{"topic": "t", IncludeFileNames: true}}, "admin")
+		if err == nil {
+			t.Errorf("a channel took include_file_names: %+v", ch)
+		}
+		if d := fileNamesFor(&Target{Kind: "slack", Settings: on}, ev).Data; d["path"] != "" || d["file_name"] != "" {
+			t.Errorf("a channel's copy: %v", d)
 		}
 	})
 }

@@ -553,6 +553,7 @@ func syslogMessage(ctx context.Context, s *Service, t *Target, st SyslogSettings
 	if at.IsZero() {
 		at = httpx.TimeOf(time.Now())
 	}
+	ev = fileNamesFor(t, ev)
 	sev := severityOf(ev)
 	var body []byte
 	switch st.Format {

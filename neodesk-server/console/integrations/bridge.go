@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
 
@@ -39,6 +40,21 @@ func (s *Service) Bridge(ctx context.Context, bus *events.Bus) {
 				s.Emit(ctx, out)
 			}
 		}
+	}
+}
+
+// FromBus queues an event of the kind the server's bus carries, as the
+// bridge would: for a listener of the console that has no bus but makes
+// the same event as the server's API (a device's file and alarm reports).
+func (s *Service) FromBus(ctx context.Context, ev events.Event) {
+	if s == nil {
+		return
+	}
+	if ev.Timestamp.IsZero() {
+		ev.Timestamp = httpx.TimeOf(s.o.Now())
+	}
+	if out, ok := s.translate(ctx, ev); ok {
+		s.Emit(ctx, out)
 	}
 }
 
@@ -88,14 +104,19 @@ func (s *Service) translate(ctx context.Context, ev events.Event) (Event, bool) 
 		s.PokeSessions()
 		return out, false
 	case events.EventFileTransfer:
+		// what the device says: its address is one the device named, the
+		// count and size only when the report gives them
 		out.Type, out.Device, out.Link = SessionFileTransfer, device(d["host_id"]), DeviceLink(d["host_id"])
-		out.Data = map[string]any{"from_id": d["peer_id"], "from_name": d["peer_name"], "from_ip": d["ip"],
-			"direction": d["direction"], "path": d["path"], "file_name": d["file_name"],
-			"file_count": busNumber(d["file_count"]), "size": busNumber(d["size"])}
+		data := map[string]any{"from_id": d["peer_id"], "from_name": d["peer_name"], "from_ip": d["ip"],
+			"direction": d["direction"], "path": d["path"], "file_name": d["file_name"], "reported_by": "device"}
+		setNumber(data, "file_count", d["file_count"])
+		setNumber(data, "size", d["size"])
+		out.Data = data
 	case events.EventSessionAlarm:
 		out.Type, out.Device, out.Link = SessionAlarm, device(d["host_id"]), DeviceLink(d["host_id"])
 		out.Subject = d["alarm"]
-		out.Data = map[string]any{"alarm": d["alarm"], "from_id": d["peer_id"], "from_ip": d["ip"], "details": d["details"]}
+		out.Data = map[string]any{"alarm": d["alarm"], "from_id": d["peer_id"], "from_ip": d["ip"], "details": d["details"],
+			"reported_by": "device"}
 	case events.EventSessionRefused:
 		out.Type, out.Device = SessionRefused, device(d["target_id"])
 		if out.Device != nil {
@@ -116,9 +137,7 @@ func (s *Service) translate(ctx context.Context, ev events.Event) (Event, bool) 
 		out.Type, out.Device, out.Subject, out.OrganizationID, out.Link = FleetRunFinished, device(d["device_id"]), d["task"], d["org_id"], FleetLink()
 		data := map[string]any{"task_id": d["task_id"], "task": d["task"], "type": d["type"], "batch": d["batch"],
 			"run_id": d["run_id"], "attempt": busNumber(d["attempt"]), "status": d["status"], "script_sha256": d["script_sha256"]}
-		if d["exit_code"] != "" {
-			data["exit_code"] = busNumber(d["exit_code"])
-		}
+		setNumber(data, "exit_code", d["exit_code"])
 		out.Data = data
 		out.Key = "fleet.run_finished:" + d["run_id"] + ":" + d["attempt"]
 	case events.EventWorkflowAlert, events.EventWorkflowMessage:
@@ -144,6 +163,14 @@ func (s *Service) translate(ctx context.Context, ev events.Event) (Event, bool) 
 		return out, false
 	}
 	return out, true
+}
+
+// setNumber puts a number the bus carries as text into data under key;
+// text that is no number (a number nobody knows) leaves key out.
+func setNumber(data map[string]any, key, text string) {
+	if n, err := strconv.ParseInt(strings.TrimSpace(text), 10, 64); err == nil {
+		data[key] = n
+	}
 }
 
 // busNumber is a count or code the bus carries as text, as a number; 0 for

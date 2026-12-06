@@ -158,6 +158,10 @@ type FleetRun struct {
 	FinishedAt httpx.Time `json:"finished_at"`
 	CreatedAt  httpx.Time `json:"created_at"`
 	UpdatedAt  httpx.Time `json:"updated_at"`
+	// TaskType and ScriptSHA256 are what the attempt sent, noted when it
+	// was dispatched: an edit of the task afterwards doesn't change them.
+	TaskType     string `json:"-"`
+	ScriptSHA256 string `json:"-"`
 }
 
 // Open reports whether the run still waits for the device.
@@ -250,6 +254,8 @@ type FleetStore interface {
 
 	CreateFleetRun(r *FleetRun) error
 	UpdateFleetRun(r *FleetRun) error
+	// FinishFleetRun ends an open run (FinishFleetRun of fleetStore).
+	FinishFleetRun(r *FleetRun) (bool, error)
 	GetFleetRunByCommand(deviceID string, commandID int64) (*FleetRun, error)
 	// ListFleetRuns are the device runs of one run of the task (batch 0:
 	// the last one), in device order.
@@ -350,7 +356,9 @@ func fleetSchema(serial, bigint string) []string {
 			started_at TEXT NOT NULL DEFAULT '',
 			finished_at TEXT NOT NULL DEFAULT '',
 			created_at TEXT NOT NULL DEFAULT '',
-			updated_at TEXT NOT NULL DEFAULT ''
+			updated_at TEXT NOT NULL DEFAULT '',
+			task_type TEXT NOT NULL DEFAULT '',
+			script_sha256 TEXT NOT NULL DEFAULT ''
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_fleet_task_runs_task ON fleet_task_runs(task_id, batch)`,
 		`CREATE INDEX IF NOT EXISTS idx_fleet_task_runs_command ON fleet_task_runs(device_id, command_id)`,
@@ -867,14 +875,15 @@ func (f *fleetStore) RefreshFleetTaskStatus(id int64) (string, error) {
 	return status, err
 }
 
-const fleetRunColumns = `id, task_id, batch, device_id, command_id, attempt, status, exit_code, output, started_at, finished_at, created_at, updated_at`
+const fleetRunColumns = `id, task_id, batch, device_id, command_id, attempt, status, exit_code, output, started_at, finished_at, created_at, updated_at,
+	task_type, script_sha256`
 
 func scanFleetRun(scan func(dest ...any) error) (*FleetRun, error) {
 	r := &FleetRun{}
 	var batch, attempt int64
 	var exit sql.NullInt64
 	err := scan(&r.ID, &r.TaskID, &batch, &r.DeviceID, &r.CommandID, &attempt, &r.Status, &exit, &r.Output,
-		&r.StartedAt, &r.FinishedAt, &r.CreatedAt, &r.UpdatedAt)
+		&r.StartedAt, &r.FinishedAt, &r.CreatedAt, &r.UpdatedAt, &r.TaskType, &r.ScriptSHA256)
 	r.Batch, r.Attempt = int(batch), int(attempt)
 	if exit.Valid {
 		code := exit.Int64
@@ -916,10 +925,10 @@ func (f *fleetStore) CreateFleetRun(r *FleetRun) error {
 	}
 	r.Output = cutOutput(r.Output)
 	id, err := f.b.insert(`INSERT INTO fleet_task_runs (task_id, batch, device_id, command_id, attempt, status, exit_code, output,
-			started_at, finished_at, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+			started_at, finished_at, created_at, updated_at, task_type, script_sha256)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
 		r.TaskID, int64(r.Batch), r.DeviceID, r.CommandID, int64(r.Attempt), r.Status, exitArg(r.ExitCode), r.Output,
-		rfc3339Text(r.StartedAt), rfc3339Text(r.FinishedAt), now, now)
+		rfc3339Text(r.StartedAt), rfc3339Text(r.FinishedAt), now, now, r.TaskType, r.ScriptSHA256)
 	r.ID = id
 	return err
 }
@@ -928,12 +937,26 @@ func (f *fleetStore) UpdateFleetRun(r *FleetRun) error {
 	r.UpdatedAt = httpx.StoredTime(f.stamp())
 	r.Output = cutOutput(r.Output)
 	n, err := f.b.exec(`UPDATE fleet_task_runs SET command_id = ?, attempt = ?, status = ?, exit_code = ?, output = ?,
-			started_at = ?, finished_at = ?, updated_at = ? WHERE id = ?`,
-		r.CommandID, int64(r.Attempt), r.Status, exitArg(r.ExitCode), r.Output, rfc3339Text(r.StartedAt), rfc3339Text(r.FinishedAt), rfc3339Text(r.UpdatedAt), r.ID)
+			started_at = ?, finished_at = ?, updated_at = ?, task_type = ?, script_sha256 = ? WHERE id = ?`,
+		r.CommandID, int64(r.Attempt), r.Status, exitArg(r.ExitCode), r.Output, rfc3339Text(r.StartedAt), rfc3339Text(r.FinishedAt),
+		rfc3339Text(r.UpdatedAt), r.TaskType, r.ScriptSHA256, r.ID)
 	if err == nil && n == 0 {
 		err = ErrFleetNotFound
 	}
 	return err
+}
+
+// FinishFleetRun writes a run's end only while the run is open (pending or
+// running) and reports whether it did: of an answer, a timeout and a
+// cancel that race, one ends the run and the others change nothing.
+func (f *fleetStore) FinishFleetRun(r *FleetRun) (bool, error) {
+	r.UpdatedAt = httpx.StoredTime(f.stamp())
+	r.Output = cutOutput(r.Output)
+	n, err := f.b.exec(`UPDATE fleet_task_runs SET status = ?, exit_code = ?, output = ?, started_at = ?, finished_at = ?, updated_at = ?
+		WHERE id = ? AND attempt = ? AND status IN (?, ?)`,
+		r.Status, exitArg(r.ExitCode), r.Output, rfc3339Text(r.StartedAt), rfc3339Text(r.FinishedAt), rfc3339Text(r.UpdatedAt),
+		r.ID, int64(r.Attempt), FleetRunPending, FleetRunRunning)
+	return n > 0, err
 }
 
 func (f *fleetStore) GetFleetRunByCommand(deviceID string, commandID int64) (*FleetRun, error) {

@@ -243,6 +243,15 @@
 				</p>
 			{/if}
 			<Checkbox
+				id="webhook-file-names"
+				label={tf('webhooks.file_names', 'Send file names')}
+				hint={tf(
+					'webhooks.file_names_hint',
+					'File transfers then name the file and its folder. File names are personal data: send them only where you may keep them.'
+				)}
+				bind:checked={form.values.fileNames}
+			/>
+			<Checkbox
 				id="webhook-enabled"
 				label={tf('webhooks.enabled', 'On')}
 				hint={tf('webhooks.enabled_hint', 'Off, the server sends nothing and drops the events meant for it.')}

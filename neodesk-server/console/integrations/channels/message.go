@@ -370,8 +370,6 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 		fact("from", from)
 		fact("address", str(data["from_ip"]))
 		switch ev.Type {
-		case integrations.SessionFileTransfer:
-			m.Text = str(data["path"])
 		case integrations.SessionAlarm:
 			m.Text = str(data["details"])
 		case integrations.SessionRefused:

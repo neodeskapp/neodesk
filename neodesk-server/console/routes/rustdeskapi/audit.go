@@ -2,11 +2,13 @@ package rustdeskapi
 
 import (
 	"context"
+	"encoding/json"
 	"math"
 	"net/http"
 	"strconv"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/clientaudit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
@@ -26,11 +28,9 @@ import (
 // to the server's API, and the lists come from there (AUDIT_SOURCE_IS_GO);
 // the console's own tables answer when that call fails.
 
-// The connection types and alarm types a report may name.
-var (
-	connTypes  = map[float64]bool{0: true, 1: true, 2: true, 3: true, 4: true}
-	alarmTypes = map[float64]bool{0: true, 1: true, 2: true, 3: true, 4: true, 5: true, 6: true}
-)
+// The connection types a report may name; the alarm types are
+// clientaudit's.
+var connTypes = map[float64]bool{0: true, 1: true, 2: true, 3: true, 4: true}
 
 // reportedIP is sanitizeStr(body.ip || req.ip, 64).
 func reportedIP(r *http.Request, v any) string {
@@ -191,135 +191,113 @@ func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 	kit.JSON(w, r, http.StatusOK, struct{}{})
 }
 
-// reportFile answers POST /api/audit/file.
-func (h *handlers) reportFile(w http.ResponseWriter, r *http.Request) {
+// reportBody is a report's body as plain values, for the parser both
+// listeners share (clientaudit).
+func reportBody(r *http.Request) map[string]any {
 	body := kit.Body(r)
-	host, isText := member(body, "host_id").(string)
-	if !isText || host == "" {
-		fail(w, r, http.StatusBadRequest, "host_id is required")
+	raw := make(map[string]json.RawMessage, body.Len())
+	for _, k := range body.Keys() {
+		raw[k] = body.Raw(k)
+	}
+	return clientaudit.Values(raw)
+}
+
+// reportFile answers POST /api/audit/file. The report is read as the
+// server's API reads it (clientaudit.ParseFile).
+func (h *handlers) reportFile(w http.ResponseWriter, r *http.Request) {
+	values := reportBody(r)
+	f, problem := clientaudit.ParseFile(values)
+	if problem == "host_id is required" {
+		fail(w, r, http.StatusBadRequest, problem)
 		return
 	}
-	direction := 0.0
-	if f, ok := number(member(body, "direction")); ok && (f == 0 || f == 1) {
-		direction = f
+	if !h.fromKnownDevice(w, r, f.HostID, "[API:AUDIT/FILE]") {
+		return
 	}
-	numFiles := 0.0
-	if f, ok := number(member(body, "num_files")); ok {
-		numFiles = math.Max(0, math.Min(10000, f))
-	}
-	files := []any{}
-	if list, ok := member(body, "files").([]any); ok {
-		if len(list) > 100 {
-			list = list[:100]
-		}
-		for _, f := range list {
-			var name any
-			size := 0.0
-			switch x := f.(type) {
-			case *goapi.Object:
-				name = or(x.Get("name"), "")
-				if s, ok := number(x.Get("size")); ok {
-					size = math.Max(0, s)
-				}
-			case []any:
-				name = ""
-			default:
-				text, err := str(or(f, ""))
-				if err != nil {
-					h.log.Error("[API:AUDIT/FILE] Error:", err.Error())
-					fail(w, r, http.StatusInternalServerError, msgServerError)
-					return
-				}
-				name = text
-			}
-			files = append(files, goapi.NewObject("name", sanitize(name, maxPathLen), "size", size))
-		}
-	}
-	if !h.fromKnownDevice(w, r, host, "[API:AUDIT/FILE]") {
+	if problem != "" {
+		fail(w, r, http.StatusBadRequest, problem)
 		return
 	}
 	// is_file is a boolean in the console's own PostgreSQL table and an
 	// integer in the API server's and on SQLite: the flag is written as the
 	// table the store found takes it (DECISIONS D2)
-	isFile := member(body, "is_file") != false
 	var fileFlag jsbind.Value
 	switch {
 	case h.d.Store.Shape().Table("audit_files").Type("is_file") == store.TypeBoolean:
-		fileFlag = jsbind.Bool(isFile)
-	case isFile:
+		fileFlag = jsbind.Bool(f.IsFile)
+	case f.IsFile:
 		fileFlag = jsbind.Number(1)
 	default:
 		fileFlag = jsbind.Number(0)
+	}
+	ip := f.IP
+	if ip == "" {
+		ip = sanitize(kit.ClientIP(r), 64)
 	}
 	err := h.store.exec(r.Context(), `
                 INSERT INTO audit_files (host_id, host_uuid, peer_id, direction, path, is_file, num_files, files_json, ip, peer_name)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             `, 10,
-		jsbind.String(sanitize(host, maxIDLen)),
-		jsbind.String(sanitize(or(member(body, "host_uuid"), ""), maxIDLen)),
-		jsbind.String(sanitize(or(member(body, "peer_id"), ""), maxIDLen)),
-		jsbind.Number(orZero(direction)+0),
-		jsbind.String(sanitize(or(member(body, "path"), ""), maxPathLen)),
+		jsbind.String(f.HostID),
+		jsbind.String(f.HostUUID),
+		jsbind.String(f.PeerID),
+		jsbind.Number(float64(f.Direction)),
+		jsbind.String(f.Path),
 		fileFlag,
-		jsbind.Number(numFiles+0),
-		jsbind.String(stringify(files)),
-		jsbind.String(reportedIP(r, member(body, "ip"))),
-		jsbind.String(sanitize(or(member(body, "peer_name"), ""), maxHostnameLen)),
+		jsbind.Number(float64(f.NumFiles)),
+		jsbind.String(f.FilesJSON()),
+		jsbind.String(ip),
+		jsbind.String(f.PeerName),
 	)
 	if err != nil {
 		h.log.Error("[API:AUDIT/FILE] Error:", jsbind.Message(err))
 		fail(w, r, http.StatusInternalServerError, msgServerError)
 		return
 	}
+	h.d.Integrations.FromBus(r.Context(), f.Event())
 	kit.JSON(w, r, http.StatusOK, struct{}{})
 }
 
-// maxDetailsLen is the most UTF-16 units of an alarm's details, the limit
-// the system information has for its features.
-const maxDetailsLen = 4096
-
-// reportAlarm answers POST /api/audit/alarm.
+// reportAlarm answers POST /api/audit/alarm. The report is read as the
+// server's API reads it (clientaudit.ParseAlarm).
 func (h *handlers) reportAlarm(w http.ResponseWriter, r *http.Request) {
-	body := kit.Body(r)
-	alarmType := 0.0
-	if f, ok := number(member(body, "alarm_type")); ok {
-		alarmType = f
-	}
-	if !alarmTypes[alarmType] {
-		fail(w, r, http.StatusBadRequest, "Invalid alarm_type (0-6)")
+	values := reportBody(r)
+	a, problem := clientaudit.ParseAlarm(values)
+	if problem != "" {
+		fail(w, r, http.StatusBadRequest, problem)
 		return
 	}
-	details := or(member(body, "details"), goapi.NewObject())
-	detailsText, isText := details.(string)
-	if !isText {
-		detailsText = stringify(details)
+	if !h.fromKnownDevice(w, r, a.HostID, "[API:AUDIT/ALARM]") {
+		return
 	}
 	// Details longer than the limit are stored as {}, as the features of
 	// the system information are: a text cut short would no longer be the
 	// JSON the PostgreSQL column takes
-	if utf16Len(detailsText) > maxDetailsLen {
-		detailsText = "{}"
+	details := a.Details
+	if utf16Len(details) > clientaudit.MaxDetailsLen {
+		details = "{}"
 	}
-	host, _ := member(body, "host_id").(string)
-	if !h.fromKnownDevice(w, r, host, "[API:AUDIT/ALARM]") {
-		return
+	ip := a.Address()
+	if ip == "" {
+		ip = sanitize(kit.ClientIP(r), 64)
 	}
 	err := h.store.exec(r.Context(), `
                 INSERT INTO audit_alarms (alarm_type, alarm_name, host_id, peer_id, ip, details)
                 VALUES (?, ?, ?, ?, ?, ?)
             `, 6,
-		jsbind.Number(alarmType+0),
-		jsbind.String(sanitize(or(member(body, "alarm_name"), ""), maxStringLen)),
-		jsbind.String(sanitize(or(member(body, "host_id"), ""), maxIDLen)),
-		jsbind.String(sanitize(or(member(body, "peer_id"), ""), maxIDLen)),
-		jsbind.String(reportedIP(r, member(body, "ip"))),
-		jsbind.String(detailsText),
+		jsbind.Number(float64(a.Type)),
+		jsbind.String(sanitize(or(member(kit.Body(r), "alarm_name"), ""), maxStringLen)),
+		jsbind.String(a.HostID),
+		jsbind.String(a.PeerID),
+		jsbind.String(ip),
+		jsbind.String(details),
 	)
 	if err != nil {
 		h.log.Error("[API:AUDIT/ALARM] Error:", jsbind.Message(err))
 		fail(w, r, http.StatusInternalServerError, msgServerError)
 		return
 	}
+	h.d.Integrations.FromBus(r.Context(), a.Event())
 	kit.JSON(w, r, http.StatusOK, struct{}{})
 }
 

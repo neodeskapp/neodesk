@@ -898,10 +898,9 @@ func (s *Server) handleCancelFleetTask(w http.ResponseWriter, r *http.Request) {
 				note = out + "\n" + note
 			}
 			run.Output = note
-			if err = fleet.UpdateFleetRun(run); err != nil {
-				break
+			if s.finishFleetRun(task, run) {
+				cancelled++
 			}
-			cancelled++
 		}
 	}
 	s.fleet.mu.Unlock()

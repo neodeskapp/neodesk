@@ -240,6 +240,11 @@ type Row struct {
 	// Anonymous marks an action of the audit log whose entries name no
 	// acting account: a failed sign-in, a job of the server.
 	Anonymous bool
+	// CarriedBy is the event type of the queue that sends the incident an
+	// action of the server events records (session.refused for
+	// connection_denied), "" when none does. The content pack writes one
+	// rule for the incident: the event type's.
+	CarriedBy string
 }
 
 func (r Row) clone() Row {
@@ -331,6 +336,7 @@ type def struct {
 	historical bool
 	target     bool // About
 	noUser     bool // Anonymous
+	carried    string
 }
 
 // about marks an action whose entries always name the account they are
@@ -360,6 +366,13 @@ func (d def) bothFeeds() def {
 	return d
 }
 
+// carriedBy names the event type that sends the incident a server
+// events action records (Row.CarriedBy).
+func (d def) carriedBy(eventType string) def {
+	d.carried = eventType
+	return d
+}
+
 // historic marks an action no code writes any more.
 func (d def) historic() def {
 	d.historical = true
@@ -369,7 +382,8 @@ func (d def) historic() def {
 // row completes a def: its type, place in the tree and groups.
 func (d def) row(k Kind, types map[string]Row) Row {
 	r := Row{Offset: d.offset, Key: d.key, Kind: k, Category: d.category, Level: d.level,
-		Description: d.desc, MITRE: d.mitre, Compliance: d.tags, Historical: d.historical, About: d.target, Anonymous: d.noUser}
+		Description: d.desc, MITRE: d.mitre, Compliance: d.tags, Historical: d.historical, About: d.target, Anonymous: d.noUser,
+		CarriedBy: d.carried}
 	switch {
 	case k == Event && d.key == auditEntry:
 		r.Type, r.Parent = d.key, RootOffset

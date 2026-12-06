@@ -139,6 +139,8 @@ export interface SyslogForm {
 	hostname: string;
 	caPem: string;
 	tlsServerName: string;
+	/** Send the names of transferred files and their folder (include_file_names) */
+	fileNames: boolean;
 }
 
 const text = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -164,7 +166,8 @@ export function formFor(target: SyslogTarget | null): SyslogForm {
 			appName: 'neodesk',
 			hostname: '',
 			caPem: '',
-			tlsServerName: ''
+			tlsServerName: '',
+			fileNames: false
 		};
 	const s = target.settings;
 	const a = parseAddress(target.url);
@@ -181,7 +184,8 @@ export function formFor(target: SyslogTarget | null): SyslogForm {
 		appName: text(s.app_name) || 'neodesk',
 		hostname: text(s.hostname),
 		caPem: text(s.ca_pem),
-		tlsServerName: text(s.tls_server_name)
+		tlsServerName: text(s.tls_server_name),
+		fileNames: s.include_file_names === true
 	};
 }
 
@@ -227,8 +231,9 @@ export function formErrors(v: SyslogForm): Partial<Record<keyof SyslogForm, stri
 }
 
 /** The settings as the server stores them: empty values left out, the certificates only for TLS */
-export function settingsOf(v: SyslogForm): Record<string, string | number> {
-	const out: Record<string, string | number> = { format: v.format, facility: v.facility };
+export function settingsOf(v: SyslogForm): Record<string, string | number | boolean> {
+	const out: Record<string, string | number | boolean> = { format: v.format, facility: v.facility };
+	if (v.fileNames) out.include_file_names = true;
 	if (v.scheme !== 'udp' && v.framing !== 'octet') out.framing = v.framing;
 	if (v.header !== 'rfc5424') out.header = v.header;
 	const appName = v.appName.trim();
@@ -252,7 +257,7 @@ export interface CreateBody {
 	name: string;
 	url: string;
 	events: string[];
-	settings: Record<string, string | number>;
+	settings: Record<string, string | number | boolean>;
 }
 
 export type PatchBody = Partial<Omit<CreateBody, 'kind'>>;
@@ -279,6 +284,7 @@ function normal(settings: Readonly<Record<string, unknown>>): string {
 				val !== null &&
 				val !== undefined &&
 				!(key === 'framing' && val === 'octet') &&
+				!(key === 'include_file_names' && val === false) &&
 				!(key === 'header' && val === 'rfc5424')
 		)
 		.map(
