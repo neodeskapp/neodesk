@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
@@ -804,9 +805,14 @@ func TestAConfirmationIsSavedBeforeTheRestart(t *testing.T) {
 	if j := after.Pack.Journal; j == nil || j.Restart == nil || !j.Restart.Requested || j.Restart.AnalysisdStarted == "" {
 		t.Fatalf("journal: %+v", after.Pack.Journal)
 	}
-	if st, _ := s.PackStatus(t.Context(), c.ID, false); st.RestartRequested == nil {
+	if st, _ := s.PackStatus(t.Context(), c.ID, false); st.RestartPending != nil || st.RestartRequested == nil {
 		t.Errorf("status: %+v", st)
 	}
+	// The manager is back from its restart
+	m.mu.Lock()
+	back := m.down
+	m.mu.Unlock()
+	time.Sleep(time.Until(back) + 10*time.Millisecond)
 	done, err := s.ConfirmRestart(t.Context(), c.ID, run.RestartID, "olga")
 	if err != nil || done.Result != PackInstalled {
 		t.Fatalf("after the crash: %v %s%s", err, done.Result, dump(done))
