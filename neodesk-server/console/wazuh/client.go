@@ -3,6 +3,7 @@ package wazuh
 import (
 	"context"
 	"sort"
+	"time"
 )
 
 // Client is what NeoDesk asks of one Wazuh server. v4 implements it for
@@ -42,6 +43,9 @@ type Client interface {
 	IndexerLogin(ctx context.Context) (string, error)
 	// IndexerHealth reads the indexer cluster's health.
 	IndexerHealth(ctx context.Context) (IndexerHealth, error)
+	// FindEvent looks for a recent NeoDesk alert by heartbeat nonce.
+	// An empty nonce looks for any NeoDesk alert in the time range.
+	FindEvent(ctx context.Context, nonce string, from, to time.Time) (bool, error)
 	// ReadIndex checks that the indexer user may read an index pattern.
 	ReadIndex(ctx context.Context, p IndexPattern) (IndexAccess, error)
 

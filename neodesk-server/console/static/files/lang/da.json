@@ -2588,7 +2588,8 @@
     "action_wazuh_connection_tested": "Wazuh: forbindelse testet",
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk-brugere sat op",
     "action_device_token_refused": "Enhedstokens afvist gentagne gange",
-    "action_wazuh_events_changed": "Indstillingerne for at sende hændelser til Wazuh blev ændret"
+    "action_wazuh_events_changed": "Indstillingerne for at sende hændelser til Wazuh blev ændret",
+    "action_wazuh_events_tested": "Afsendelse af hændelser til Wazuh blev testet"
   },
   "generator": {
     "errors": {

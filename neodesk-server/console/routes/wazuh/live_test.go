@@ -465,6 +465,8 @@ func TestLiveConnection(t *testing.T) {
 		t.Error("the repair deleted someone else's policy")
 	}
 
+	t.Run("event delivery", func(t *testing.T) { liveEvents(t, w, a, env, made.ID) })
+
 	// A second connection whose objects would carry the same names: it
 	// owns nothing yet, so it takes another suffix and leaves ours alone
 	var other struct {

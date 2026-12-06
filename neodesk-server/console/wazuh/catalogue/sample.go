@@ -305,6 +305,8 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 			nd["alert"] = map[string]any{"severity": "warning", "message": "Disk check failed on 2 devices"}
 			ev["severity"] = "warning"
 		}
+	case "integration.heartbeat":
+		ev["nonce"] = "d70305f2023746e6b7b96af265a8c94e"
 	case "webhook.test":
 		ev["message"] = "This is a test delivery of the integration Wazuh."
 		// the test button names who pressed it, by user name

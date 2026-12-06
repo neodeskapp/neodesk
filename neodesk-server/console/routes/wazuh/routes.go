@@ -53,6 +53,7 @@ func Register(d *kit.Deps) {
 	const events = base + "/{id}/events"
 	r.Get(events, h.eventTarget, d.RequireAuth, perm)
 	r.Patch(events, h.updateEvents, d.RequireAuth, perm)
+	r.Post(events+"/test", h.testEvents, d.RequireAuth, perm)
 	r.Get(events+"/deliveries", h.eventDeliveries, d.RequireAuth, perm)
 	r.Get(events+"/deliveries/{deliveryId}", h.eventDelivery, d.RequireAuth, perm)
 	r.Get("/api/integrations/wazuh/roles", h.roles, d.RequireAuth, perm)

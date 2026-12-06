@@ -518,4 +518,5 @@ var auditRows = []def{
 	row(706, "wazuh_connection_tested", Admin, 3, tNone, "Wazuh connection tested"),
 	row(707, "device_token_refused", Security, 3, tDetect, "Device tokens refused again and again from one address, recorded").anonymous(),
 	row(708, "wazuh_events_changed", Admin, 7, tConfig, "Settings for sending events to Wazuh changed"),
+	row(709, "wazuh_events_tested", Admin, 3, tNone, "Delivery of events to Wazuh tested"),
 }

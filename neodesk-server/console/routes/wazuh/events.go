@@ -66,3 +66,16 @@ func (h *handlers) eventDelivery(w http.ResponseWriter, r *http.Request) {
 		kit.OK(w, r, map[string]any{"delivery": d, "event": ev})
 	}
 }
+
+func (h *handlers) testEvents(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	result, err := s.StartEventTest(r.Context(), c.ID)
+	if h.refused(w, r, err) {
+		return
+	}
+	_ = h.d.LogAction(r, "wazuh_events_tested", core.Label(c)+" ("+result.State+", "+result.Stage+")")
+	kit.OK(w, r, result)
+}

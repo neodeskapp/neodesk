@@ -941,6 +941,7 @@ console-http	POST /api/integrations/targets	console/routes/integrations/routes.g
 console-http	POST /api/integrations/targets/{id}/secret	console/routes/integrations/routes.go	tenant-resource
 console-http	POST /api/integrations/targets/{id}/test	console/routes/integrations/routes.go	tenant-resource
 console-http	POST /api/integrations/wazuh/connections	console/routes/wazuh/routes.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/events/test	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/setup	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/test	console/routes/wazuh/routes.go	platform
 console-http	POST /api/inventory/inventory	console/routes/inventory/routes.go	device
@@ -1763,6 +1764,7 @@ job	session cleanup	console/server	platform-job
 job	session events	console/server	tenant-job
 job	sign-in housekeeping	console/routes/auth/routes	platform-job
 job	wazuh file	console/server	tenant-job
+job	wazuh loopback	console/server	tenant-job
 job	wazuh organizations	console/server	tenant-job
 listener-http	api/metrics_listener.go: /	api/metrics_listener	public
 listener-http	api/metrics_listener.go: GET /metrics	api/metrics_listener	platform

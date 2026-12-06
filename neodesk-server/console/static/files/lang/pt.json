@@ -2582,7 +2582,8 @@
     "action_wazuh_connection_tested": "Wazuh: conexão testada",
     "action_wazuh_connection_set_up": "Wazuh: usuários do NeoDesk configurados",
     "action_device_token_refused": "Tokens de dispositivo recusados repetidamente",
-    "action_wazuh_events_changed": "Configurações de envio de eventos ao Wazuh alteradas"
+    "action_wazuh_events_changed": "Configurações de envio de eventos ao Wazuh alteradas",
+    "action_wazuh_events_tested": "Envio de eventos ao Wazuh testado"
   },
   "generator": {
     "errors": {

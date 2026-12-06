@@ -56,6 +56,7 @@ type EventTarget struct {
 	EligibleTypes        []integrations.Type `json:"eligible_event_types"`
 	ScopeHint            string              `json:"scope_hint"`
 	SyslogHint           string              `json:"syslog_hint"`
+	LastLoopback         *LoopbackResult     `json:"last_loopback"`
 }
 
 func ensureEventSettings(ctx context.Context, db *store.DB) error {
@@ -65,6 +66,10 @@ func ensureEventSettings(ctx context.Context, db *store.DB) error {
 			{"event_enabled", "INTEGER NOT NULL DEFAULT 0"},
 			{"event_file", "INTEGER NOT NULL DEFAULT 0"},
 			{"event_api_requests", "TEXT NOT NULL DEFAULT '[]'"},
+			{"event_loopback", "TEXT NOT NULL DEFAULT ''"},
+			{"event_loopback_at_ms", db.Pick("INTEGER", "BIGINT") + " NOT NULL DEFAULT 0"},
+			{"event_loopback_pending", "INTEGER NOT NULL DEFAULT 0"},
+			{"event_loopback_claim_ms", db.Pick("INTEGER", "BIGINT") + " NOT NULL DEFAULT 0"},
 		} {
 			if !db.IsPostgres() {
 				var n int
@@ -154,7 +159,13 @@ func (s *Service) EventTarget(ctx context.Context, id string) (EventTarget, erro
 	if err != nil {
 		return EventTarget{}, err
 	}
-	return s.eventView(ctx, c, st), nil
+	last, err := loadLoopback(ctx, s.o.DB, id)
+	if err != nil {
+		return EventTarget{}, err
+	}
+	view := s.eventView(ctx, c, st)
+	view.LastLoopback = last
+	return view, nil
 }
 
 // UpdateEventTarget applies the changed fields under the connection's
@@ -214,11 +225,12 @@ func (s *Service) UpdateEventTarget(ctx context.Context, c *Connection, in Event
 	}
 	raw, _ := json.Marshal(st)
 	if string(raw) == string(old) {
-		return s.eventView(ctx, c, st), false, nil
+		view, err := s.EventTarget(ctx, c.ID)
+		return view, false, err
 	}
 	file := boolInt(st.Enabled && st.Mode == ModeFile)
 	err = affected(s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET event_settings = ?, event_enabled = ?,
-		event_file = ?, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(s.o.DB),
+		event_file = ?, event_loopback = '', event_loopback_at_ms = 0, event_loopback_pending = 0, event_loopback_claim_ms = 0, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(s.o.DB),
 		string(raw), boolInt(st.Enabled), file, s.o.Now().UnixMilli(), c.ID, c.Revision))
 	if err != nil && file != 0 {
 		var other string

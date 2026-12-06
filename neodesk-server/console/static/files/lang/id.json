@@ -2588,7 +2588,8 @@
     "action_wazuh_connection_tested": "Wazuh: koneksi diuji",
     "action_wazuh_connection_set_up": "Wazuh: pengguna NeoDesk disiapkan",
     "action_device_token_refused": "Token perangkat berulang kali ditolak",
-    "action_wazuh_events_changed": "Pengaturan pengiriman peristiwa ke Wazuh diubah"
+    "action_wazuh_events_changed": "Pengaturan pengiriman peristiwa ke Wazuh diubah",
+    "action_wazuh_events_tested": "Pengiriman peristiwa ke Wazuh diuji"
   },
   "generator": {
     "errors": {

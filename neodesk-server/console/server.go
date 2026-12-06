@@ -749,6 +749,9 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	s.jobs.Add("wazuh organizations", s.deps.Wazuh.Run)
 	s.deps.Integrations.AddSink(s.deps.Wazuh.EventSink(s.deps.Integrations))
 	s.jobs.Add("wazuh file", s.deps.Wazuh.RunEventFile)
+	s.jobs.Add("wazuh loopback", func(ctx context.Context) {
+		s.deps.Wazuh.RunEventLoopback(ctx, s.deps.Integrations, lease(kit.LeaseWazuhLoopback))
+	})
 	// Whoever restarts a device from a remote session hears when it is
 	// back online
 	s.deps.RestartNotices = newRestartNotices(s.deps)

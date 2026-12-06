@@ -502,8 +502,8 @@ func (s *Service) FanOut(ctx context.Context) (int, error) {
 		}
 		targets := 0
 		for _, k := range s.allSinks() {
-			if ev.Type == WebhookTest {
-				break // a test goes to its one target, Test delivers it
+			if ev.Type == WebhookTest || ev.Type == IntegrationHeartbeat {
+				break // a test is queued for its own target
 			}
 			ids, err := k.Targets(ctx, ev)
 			if err != nil {

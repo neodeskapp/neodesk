@@ -47,4 +47,5 @@ var eventRows = []def{
 	row(90, "security.new_device", Security, 5, tDeviceChange, "A device joined without an admin's approval"),
 	row(91, "security.join_request_waiting", Security, 3, tDeviceChange, "A join request has waited longer than an hour"),
 	row(92, "security.device_token_refused", Security, 7, tDetect, "Device tokens refused again and again from one address"),
+	row(93, "integration.heartbeat", Integration, 3, tNone, "NeoDesk event delivery heartbeat"),
 }

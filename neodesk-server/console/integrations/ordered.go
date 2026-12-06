@@ -40,6 +40,38 @@ type DurableOrderedSink interface {
 	Ready(ctx context.Context, targetID string) bool
 }
 
+// QueueHeartbeat stores an internal check and routes it to just one
+// ordered target in the same commit.
+func (s *Service) QueueHeartbeat(ctx context.Context, sink, target, org, nonce string) (string, error) {
+	if _, ok := s.sink(sink).(DurableOrderedSink); !ok {
+		return "", ErrNotFound
+	}
+	id := "dlv_" + orderedID()
+	now := ms(s.o.Now())
+	ev := s.prepare(ctx, Event{Type: IntegrationHeartbeat, OrganizationID: org, Data: map[string]any{"nonce": nonce}})
+	err := s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		inserted, err := s.insertEvent(ctx, tx, ev)
+		if err != nil {
+			return err
+		}
+		if !inserted {
+			return errors.New("the heartbeat event already exists")
+		}
+		if _, err := tx.Exec(ctx, `UPDATE integration_events SET state = ? WHERE id = ?`, eventFannedOut, ev.ID); err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, `INSERT INTO integration_deliveries
+			(id, sink, target_id, event_id, event_type, status, next_ms, created_ms, updated_ms)
+			VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)`, id, sink, target, ev.ID, ev.Type, now, now, now)
+		return err
+	})
+	if err != nil {
+		return "", err
+	}
+	s.poke()
+	return id, nil
+}
+
 const (
 	// orderedBatch is how many deliveries of a target one round sends.
 	orderedBatch = 200

@@ -60,6 +60,8 @@ const (
 	LeaseWazuhOrganizations = "wazuh-organizations"
 	// LeaseWazuhFile owns writes to the Wazuh agent's event file.
 	LeaseWazuhFile = "wazuh-file"
+	// LeaseWazuhLoopback schedules the hourly heartbeat on enabled targets.
+	LeaseWazuhLoopback = "wazuh-loopback"
 	// LeaseCompanionImport: the automatic import of new Companion releases
 	// and the rebuild of embedded profiles it starts (companionupdates)
 	LeaseCompanionImport = "companion-import"

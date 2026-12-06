@@ -568,3 +568,5 @@
 92	event	security.device_token_refused
 707	audit_action	device_token_refused
 708	audit_action	wazuh_events_changed
+93	event	integration.heartbeat
+709	audit_action	wazuh_events_tested

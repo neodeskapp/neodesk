@@ -2582,7 +2582,8 @@
     "action_wazuh_connection_tested": "Wazuh: verbinding getest",
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk-gebruikers ingesteld",
     "action_device_token_refused": "Apparaattokens herhaaldelijk geweigerd",
-    "action_wazuh_events_changed": "Instellingen voor het verzenden van gebeurtenissen naar Wazuh gewijzigd"
+    "action_wazuh_events_changed": "Instellingen voor het verzenden van gebeurtenissen naar Wazuh gewijzigd",
+    "action_wazuh_events_tested": "Verzending van gebeurtenissen naar Wazuh getest"
   },
   "generator": {
     "errors": {
