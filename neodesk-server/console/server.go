@@ -24,7 +24,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"strconv"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
@@ -736,17 +735,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	s.jobs.Add("mail intake", s.deps.MailIntake.Run)
 	// The connections to Wazuh servers, through the integrations' Box and
 	// Guard
-	var wazuhFileGroup *int
-	if raw := getenv("WAZUH_FILE_GID"); raw != "" {
-		gid, err := strconv.ParseUint(raw, 10, 31)
-		if err != nil {
-			return nil, errors.New("WAZUH_FILE_GID must be a nonnegative numeric group ID")
-		}
-		n := int(gid)
-		wazuhFileGroup = &n
-	}
 	s.deps.Wazuh = wazuh.New(wazuh.Options{DB: opts.Store, Box: s.deps.Integrations.Box(), Guard: s.deps.Integrations.Guard,
-		Lease: lease(kit.LeaseWazuhOrganizations), DataDir: cfg.DataDir, FileGroup: wazuhFileGroup, FileLease: lease(kit.LeaseWazuhFile),
+		Lease: lease(kit.LeaseWazuhOrganizations), DataDir: cfg.DataDir, FileGroup: getenv("WAZUH_FILE_GID"), FileLease: lease(kit.LeaseWazuhFile),
 		Audit: func(ctx context.Context, action, details string) {
 			if s.deps.Audit != nil {
 				_ = s.deps.Audit.Write(ctx, 0, action, details, "")

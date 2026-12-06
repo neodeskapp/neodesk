@@ -407,3 +407,19 @@ func TestEventAPIBoundsTheEchoedBatchSize(t *testing.T) {
 		t.Fatalf("expected two bounded event requests")
 	}
 }
+
+func TestEventFileGroupErrorIsLocalToFileMode(t *testing.T) {
+	s := testService(t, nil)
+	s.o.FileGroup = "not-a-group-id"
+	s = New(s.o)
+	eventQueue(t, s)
+	c := connect(t, s, newFake(t))
+	view := setEvents(t, s, c.ID, EventInput{Enabled: ptr(true)})
+	if view.State != "unavailable" || !strings.Contains(view.Reason, "WAZUH_FILE_GID") {
+		t.Fatalf("invalid group did not pause file mode: %+v", view)
+	}
+	view = setEvents(t, s, c.ID, EventInput{Mode: ptr(ModeSyslog), SyslogAddress: ptr("tcp://syslog.example.org:514")})
+	if view.State != "ready" {
+		t.Fatalf("an invalid file group interfered with syslog: %+v", view)
+	}
+}

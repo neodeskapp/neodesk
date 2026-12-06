@@ -35,8 +35,9 @@ type Options struct {
 	Lease   func() bool
 	Now     func() time.Time
 	DataDir string
-	// FileGroup is the numeric Unix group of the Wazuh agent.
-	FileGroup *int
+	// FileGroup is the numeric Unix group of the Wazuh agent, as set
+	// by WAZUH_FILE_GID. Empty uses the process's group.
+	FileGroup string
 	FileLease func() bool
 }
 
@@ -60,6 +61,7 @@ func New(o Options) *Service {
 		o.Guard = func() *integrations.Guard { return integrations.DefaultGuard }
 	}
 	s := &Service{o: o, metrics: newMetrics(), buckets: map[string]*bucket{}}
+	s.file.group, s.file.groupErr = parseFileGroup(o.FileGroup)
 	s.tokens = newTokenCache(o.Now)
 	s.metrics.waiting = s.waiting
 	return s

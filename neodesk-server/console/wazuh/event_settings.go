@@ -123,6 +123,8 @@ func (s *Service) eventView(ctx context.Context, c *Connection, st EventSettings
 		out.State = "disabled"
 	case s.orgMissing(ctx, c):
 		out.State, out.Reason = "unavailable", errOrgGone.Message
+	case st.Mode == ModeFile && s.file.groupErr != nil:
+		out.State, out.Reason = "unavailable", s.file.groupErr.Error()
 	case st.Mode == ModeAPI && c.Version == "":
 		out.State = "checking_version"
 	case st.Mode == ModeAPI:

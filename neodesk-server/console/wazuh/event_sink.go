@@ -15,7 +15,21 @@ import (
 
 type eventFile struct {
 	sync.Mutex
-	writer *encode.FileWriter
+	writer   *encode.FileWriter
+	group    *int
+	groupErr error
+}
+
+func parseFileGroup(raw string) (*int, error) {
+	if raw == "" {
+		return nil, nil
+	}
+	gid, err := strconv.ParseUint(raw, 10, 31)
+	if err != nil {
+		return nil, errors.New("WAZUH_FILE_GID must be a nonnegative numeric group ID.")
+	}
+	value := int(gid)
+	return &value, nil
 }
 
 type eventSink struct {
@@ -94,7 +108,7 @@ func (k *eventSink) Ready(ctx context.Context, id string) bool {
 	}
 	st, err := k.wazuh.eventSettings(ctx, id)
 	return err == nil && st.Enabled &&
-		(st.Mode != ModeFile || k.wazuh.holdsEventFile()) &&
+		(st.Mode != ModeFile || k.wazuh.file.groupErr == nil && k.wazuh.holdsEventFile()) &&
 		(st.Mode != ModeAPI || c.Version == "" || eventAPIReason(c.Version) == "")
 }
 
@@ -239,11 +253,14 @@ func (s *Service) writeEventFile(ctx context.Context, lines [][]byte) []integrat
 	if !s.holdsEventFile() || ctx.Err() != nil {
 		return nil
 	}
+	if s.file.groupErr != nil {
+		return []integrations.Attempt{{Err: s.file.groupErr.Error()}}
+	}
 	if s.o.DataDir == "" {
 		return []integrations.Attempt{{Err: "the server has no data directory for the Wazuh event file"}}
 	}
 	if s.file.writer == nil {
-		w, err := encode.OpenFile(s.o.DataDir, encode.FileOptions{Group: s.o.FileGroup})
+		w, err := encode.OpenFile(s.o.DataDir, encode.FileOptions{Group: s.file.group})
 		if err != nil {
 			return []integrations.Attempt{{Err: "the Wazuh event file could not be opened"}}
 		}
