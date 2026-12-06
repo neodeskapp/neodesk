@@ -460,50 +460,90 @@ func replacePostgresTables(ctx context.Context, db *store.DB, jobs []*tableJob, 
 			}
 		}
 		kept := func(i int) string { return "backup_kept_" + strconv.Itoa(i) }
+		at := map[*tableJob]int{}
+		for i, j := range order {
+			at[j] = i
+		}
+		// A unit (audit_log with audit_refs) is replaced whole or not at
+		// all: its two deletes in one savepoint, at the place of its child
+		// in the order (audit_log goes before the accounts it names, whose
+		// delete would empty its user_id), and its two writes in one
+		// savepoint, at the place of its last member (after the accounts
+		// are back). When the writes fail, both tables get their rows back
+		// in one savepoint; when that fails too the restore stops and
+		// nothing of it is kept, so a unit never ends up half replaced.
+		unitOf := func(j *tableJob) []*tableJob {
+			if j.unit == nil {
+				return []*tableJob{j}
+			}
+			if at[j] < at[j.unit] {
+				return []*tableJob{j, j.unit}
+			}
+			return []*tableJob{j.unit, j}
+		}
+		save := func(unit []*tableJob) error {
+			for _, u := range unit {
+				if err := u.readCredentials(ctx, tx); err != nil {
+					return err
+				}
+				if _, err := tx.Exec(ctx, `CREATE TEMP TABLE `+kept(at[u])+` ON COMMIT DROP AS SELECT * FROM `+quoteIdent(u.name)+u.replaced()); err != nil {
+					return err
+				}
+				if _, err := tx.Exec(ctx, `DELETE FROM `+quoteIdent(u.name)+u.replaced()); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		fail := func(unit []*tableJob, err error) {
+			unit[0].err = err
+			for _, u := range unit[1:] {
+				u.err = fmt.Errorf("left as it was, as %s could not be restored: %w", unit[0].name, err)
+			}
+		}
+		saved := map[*tableJob]bool{}
 		for i := len(order) - 1; i >= 0; i-- {
 			j := order[i]
-			j.err = inSavepoint(ctx, tx, func() error {
-				if err := j.readCredentials(ctx, tx); err != nil {
-					return err
-				}
-				if _, err := tx.Exec(ctx, `CREATE TEMP TABLE `+kept(i)+` ON COMMIT DROP AS SELECT * FROM `+quoteIdent(j.name)+j.replaced()); err != nil {
-					return err
-				}
-				_, err := tx.Exec(ctx, `DELETE FROM `+quoteIdent(j.name)+j.replaced())
-				return err
-			})
-		}
-		for i, j := range order {
-			if j.err != nil {
+			if saved[j] {
 				continue
 			}
-			j.err = inSavepoint(ctx, tx, func() error {
-				if err := writeRows(ctx, tx, j); err != nil {
-					return err
-				}
-				return moveSequences(ctx, tx, j.name)
-			})
-			if j.err != nil {
-				_ = inSavepoint(ctx, tx, func() error {
-					_, err := tx.Exec(ctx, `INSERT INTO `+quoteIdent(j.name)+` SELECT * FROM `+kept(i))
-					return err
-				})
+			unit := unitOf(j)
+			for _, u := range unit {
+				saved[u] = true
+			}
+			if err := inSavepoint(ctx, tx, func() error { return save(unit) }); err != nil {
+				fail(unit, err)
 			}
 		}
-		// a table whose unit stayed as it was stays as it was too
-		for i, j := range order {
-			if j.err != nil || j.unit == nil || j.unit.err == nil {
+		for _, j := range order {
+			unit := unitOf(j)
+			if unit[len(unit)-1] != j || j.err != nil || unit[0].err != nil {
+				continue // a unit is written at its last member
+			}
+			err := inSavepoint(ctx, tx, func() error {
+				for _, u := range unit {
+					if err := writeRows(ctx, tx, u); err != nil {
+						return fmt.Errorf("%s: %w", u.name, err)
+					}
+					if err := moveSequences(ctx, tx, u.name); err != nil {
+						return fmt.Errorf("%s: %w", u.name, err)
+					}
+				}
+				return nil
+			})
+			if err == nil {
 				continue
 			}
-			j.err = inSavepoint(ctx, tx, func() error {
-				if _, err := tx.Exec(ctx, `DELETE FROM `+quoteIdent(j.name)+j.replaced()); err != nil {
-					return err
+			fail(unit, err)
+			if rerr := inSavepoint(ctx, tx, func() error {
+				for _, u := range unit {
+					if _, err := tx.Exec(ctx, `INSERT INTO `+quoteIdent(u.name)+` SELECT * FROM `+kept(at[u])); err != nil {
+						return err
+					}
 				}
-				_, err := tx.Exec(ctx, `INSERT INTO `+quoteIdent(j.name)+` SELECT * FROM `+kept(i))
-				return err
-			})
-			if j.err == nil {
-				j.err = fmt.Errorf("left as it was, as %s could not be restored", j.unit.name)
+				return nil
+			}); rerr != nil {
+				return fmt.Errorf("put back %s after a failed restore: %w", unit[0].name, errors.Join(err, rerr))
 			}
 		}
 		for _, j := range order {

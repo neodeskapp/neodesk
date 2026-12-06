@@ -302,6 +302,9 @@ func (k *syslogSink) DeliverBatch(ctx context.Context, targetID string, ds []*De
 		if ctx.Err() != nil {
 			return i, Attempt{Err: "stopped"}
 		}
+		if auditOutOfScope(t, ev) {
+			return i, Attempt{Err: errAuditOutOfScope, Final: true}
+		}
 		msg, err := syslogMessage(ctx, k.s, t, st, ds[i].ID, ev)
 		if err != nil {
 			return i, Attempt{Err: err.Error(), Final: true}

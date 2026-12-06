@@ -311,7 +311,10 @@ func (s *Service) prepare(ctx context.Context, ev Event) Event {
 		if ev.Device.Name == "" {
 			ev.Device.Name = s.deviceName(ctx, ev.Device.ID)
 		}
-		if ev.OrganizationID == "" {
+		// an audit entry or sign-in belongs to the organization its sealed
+		// reference names, or to none: never to the device's organization
+		// of today
+		if ev.OrganizationID == "" && !isAuditType(ev.Type) {
 			ev.OrganizationID = s.deviceOrg(ctx, ev.Device.ID)
 		}
 	}

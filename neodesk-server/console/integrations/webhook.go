@@ -234,7 +234,22 @@ func (e *endpoints) Deliver(ctx context.Context, d *Delivery, ev Event) Attempt 
 	if !t.Enabled && ev.Type != WebhookTest {
 		return Attempt{Err: "the integration is switched off", Final: true}
 	}
+	if auditOutOfScope(t, ev) {
+		return Attempt{Err: errAuditOutOfScope, Final: true}
+	}
 	return e.s.send(ctx, t, d.ID, ev)
+}
+
+// errAuditOutOfScope ends a delivery of an audit entry or sign-in to a
+// target that has a scope now.
+const errAuditOutOfScope = "the integration is limited to an organization or a device group now and gets no audit entries"
+
+// auditOutOfScope reports whether ev is an audit entry or a sign-in that
+// t may not get: audit events go to targets of the whole console only,
+// checked again as each delivery goes out, so one queued while the target
+// had no scope, or sent again later, doesn't reach it once it has one.
+func auditOutOfScope(t *Target, ev Event) bool {
+	return isAuditType(ev.Type) && t.ScopeType != ScopeAll
 }
 
 // Open opens a target's secrets.
