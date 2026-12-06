@@ -2613,7 +2613,7 @@
     "action_console_device_login_allowed": "Az asztali alkalmazásba való bejelentkezés jóváhagyva",
     "action_console_device_login_denied": "Az asztali alkalmazásba való bejelentkezés elutasítva",
     "action_device_revoked": "Az eszköz hozzáférése visszavonva",
-    "action_help_request": "Segítségkérés érkezett egy eszközről",
+    "action_help_request": "Egy eszköz segítségkérést küldött",
     "action_help_request_accept": "Segítségkérés elfogadva",
     "action_help_request_resolve": "Segítségkérés megoldva",
     "action_oidc_config_updated": "OIDC-konfiguráció frissítve",

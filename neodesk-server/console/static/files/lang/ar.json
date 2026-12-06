@@ -2620,7 +2620,7 @@
     "action_console_device_login_allowed": "تمت الموافقة على تسجيل الدخول في تطبيق سطح المكتب",
     "action_console_device_login_denied": "تم رفض تسجيل الدخول في تطبيق سطح المكتب",
     "action_device_revoked": "تم إلغاء وصول الجهاز",
-    "action_help_request": "تم طلب المساعدة من جهاز",
+    "action_help_request": "أرسل جهاز طلب مساعدة",
     "action_help_request_accept": "تم قبول طلب المساعدة",
     "action_help_request_resolve": "تم حل طلب المساعدة",
     "action_oidc_config_updated": "تم تحديث إعدادات OIDC",

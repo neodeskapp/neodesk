@@ -2607,7 +2607,7 @@
     "action_console_device_login_allowed": "Desktop-Anmeldung freigegeben",
     "action_console_device_login_denied": "Desktop-Anmeldung abgelehnt",
     "action_device_revoked": "Gerätezugriff widerrufen",
-    "action_help_request": "Hilfe von einem Gerät angefordert",
+    "action_help_request": "Gerät hat eine Hilfeanfrage gesendet",
     "action_help_request_accept": "Hilfeanfrage angenommen",
     "action_help_request_resolve": "Hilfeanfrage erledigt",
     "action_oidc_config_updated": "OIDC-Konfiguration aktualisiert",

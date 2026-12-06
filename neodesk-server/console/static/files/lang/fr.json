@@ -2611,7 +2611,7 @@
     "action_console_device_login_allowed": "Connexion à l’application de bureau approuvée",
     "action_console_device_login_denied": "Connexion à l’application de bureau refusée",
     "action_device_revoked": "Accès de l’appareil révoqué",
-    "action_help_request": "Aide demandée depuis un appareil",
+    "action_help_request": "Un appareil a envoyé une demande d’aide",
     "action_help_request_accept": "Demande d’aide acceptée",
     "action_help_request_resolve": "Demande d’aide résolue",
     "action_oidc_config_updated": "Configuration OIDC mise à jour",

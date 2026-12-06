@@ -2607,7 +2607,7 @@
     "action_console_device_login_allowed": "Aanmelding in de desktop-app goedgekeurd",
     "action_console_device_login_denied": "Aanmelding in de desktop-app geweigerd",
     "action_device_revoked": "Toegang van apparaat ingetrokken",
-    "action_help_request": "Hulp gevraagd vanaf een apparaat",
+    "action_help_request": "Een apparaat heeft een hulpverzoek verstuurd",
     "action_help_request_accept": "Hulpverzoek geaccepteerd",
     "action_help_request_resolve": "Hulpverzoek afgehandeld",
     "action_oidc_config_updated": "OIDC-configuratie bijgewerkt",

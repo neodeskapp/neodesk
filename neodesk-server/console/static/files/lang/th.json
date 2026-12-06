@@ -2613,7 +2613,7 @@
     "action_console_device_login_allowed": "อนุมัติการลงชื่อเข้าใช้ในแอปเดสก์ท็อปแล้ว",
     "action_console_device_login_denied": "ปฏิเสธการลงชื่อเข้าใช้ในแอปเดสก์ท็อปแล้ว",
     "action_device_revoked": "เพิกถอนสิทธิ์การเข้าถึงของอุปกรณ์แล้ว",
-    "action_help_request": "มีการขอความช่วยเหลือจากอุปกรณ์",
+    "action_help_request": "อุปกรณ์ส่งคำขอความช่วยเหลือแล้ว",
     "action_help_request_accept": "รับคำขอความช่วยเหลือแล้ว",
     "action_help_request_resolve": "ดำเนินการตามคำขอความช่วยเหลือเสร็จแล้ว",
     "action_oidc_config_updated": "อัปเดตการตั้งค่า OIDC แล้ว",

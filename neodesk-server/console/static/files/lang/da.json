@@ -2613,7 +2613,7 @@
     "action_console_device_login_allowed": "Login i desktopappen godkendt",
     "action_console_device_login_denied": "Login i desktopappen afvist",
     "action_device_revoked": "Enhedens adgang tilbagekaldt",
-    "action_help_request": "Der blev bedt om hjælp fra en enhed",
+    "action_help_request": "Enheden sendte en anmodning om hjælp",
     "action_help_request_accept": "Anmodning om hjælp accepteret",
     "action_help_request_resolve": "Anmodning om hjælp løst",
     "action_oidc_config_updated": "OIDC-konfiguration opdateret",

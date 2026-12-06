@@ -2607,7 +2607,7 @@
     "action_console_device_login_allowed": "デスクトップアプリのサインインを承認",
     "action_console_device_login_denied": "デスクトップアプリのサインインを拒否",
     "action_device_revoked": "デバイスのアクセス権を取り消し",
-    "action_help_request": "デバイスからヘルプをリクエスト",
+    "action_help_request": "デバイスがヘルプリクエストを送信",
     "action_help_request_accept": "ヘルプリクエストを受理",
     "action_help_request_resolve": "ヘルプリクエストを解決",
     "action_oidc_config_updated": "OIDC の設定を更新",

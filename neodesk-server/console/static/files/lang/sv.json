@@ -2613,7 +2613,7 @@
     "action_console_device_login_allowed": "Inloggning i skrivbordsappen godkänd",
     "action_console_device_login_denied": "Inloggning i skrivbordsappen nekad",
     "action_device_revoked": "Enhetens åtkomst återkallad",
-    "action_help_request": "Hjälp begärd från en enhet",
+    "action_help_request": "Enheten skickade en hjälpförfrågan",
     "action_help_request_accept": "Hjälpförfrågan accepterad",
     "action_help_request_resolve": "Hjälpförfrågan löst",
     "action_oidc_config_updated": "OIDC-konfiguration uppdaterad",

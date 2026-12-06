@@ -2613,7 +2613,7 @@
     "action_console_device_login_allowed": "Proses masuk ke aplikasi desktop disetujui",
     "action_console_device_login_denied": "Proses masuk ke aplikasi desktop ditolak",
     "action_device_revoked": "Akses perangkat dicabut",
-    "action_help_request": "Bantuan diminta dari perangkat",
+    "action_help_request": "Perangkat mengirim permintaan bantuan",
     "action_help_request_accept": "Permintaan bantuan diterima",
     "action_help_request_resolve": "Permintaan bantuan diselesaikan",
     "action_oidc_config_updated": "Konfigurasi OIDC diperbarui",

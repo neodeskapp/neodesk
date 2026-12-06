@@ -2607,7 +2607,7 @@
     "action_console_device_login_allowed": "Inicio de sesión en la aplicación de escritorio aprobado",
     "action_console_device_login_denied": "Inicio de sesión en la aplicación de escritorio denegado",
     "action_device_revoked": "Acceso del dispositivo revocado",
-    "action_help_request": "Se solicitó ayuda desde un dispositivo",
+    "action_help_request": "Un dispositivo envió una solicitud de ayuda",
     "action_help_request_accept": "Solicitud de ayuda aceptada",
     "action_help_request_resolve": "Solicitud de ayuda resuelta",
     "action_oidc_config_updated": "Configuración de OIDC actualizada",

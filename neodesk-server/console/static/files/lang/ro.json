@@ -2615,7 +2615,7 @@
     "action_console_device_login_allowed": "Autentificare în aplicația desktop aprobată",
     "action_console_device_login_denied": "Autentificare în aplicația desktop respinsă",
     "action_device_revoked": "Accesul dispozitivului a fost revocat",
-    "action_help_request": "Ajutor solicitat de pe un dispozitiv",
+    "action_help_request": "Un dispozitiv a trimis o cerere de ajutor",
     "action_help_request_accept": "Cerere de ajutor acceptată",
     "action_help_request_resolve": "Cerere de ajutor rezolvată",
     "action_oidc_config_updated": "Configurație OIDC actualizată",

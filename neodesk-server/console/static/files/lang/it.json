@@ -2607,7 +2607,7 @@
     "action_console_device_login_allowed": "Accesso all’app desktop approvato",
     "action_console_device_login_denied": "Accesso all’app desktop negato",
     "action_device_revoked": "Accesso del dispositivo revocato",
-    "action_help_request": "Aiuto richiesto da un dispositivo",
+    "action_help_request": "Un dispositivo ha inviato una richiesta di aiuto",
     "action_help_request_accept": "Richiesta di aiuto accettata",
     "action_help_request_resolve": "Richiesta di aiuto risolta",
     "action_oidc_config_updated": "Configurazione OIDC aggiornata",

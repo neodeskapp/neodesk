@@ -2607,7 +2607,7 @@
     "action_console_device_login_allowed": "데스크톱 앱 로그인 승인됨",
     "action_console_device_login_denied": "데스크톱 앱 로그인 거부됨",
     "action_device_revoked": "장치 접근 권한 취소됨",
-    "action_help_request": "장치에서 도움을 요청함",
+    "action_help_request": "장치가 도움 요청을 보냄",
     "action_help_request_accept": "도움 요청 수락됨",
     "action_help_request_resolve": "도움 요청 해결됨",
     "action_oidc_config_updated": "OIDC 구성 업데이트됨",

@@ -2613,7 +2613,7 @@
     "action_console_device_login_allowed": "Đã phê duyệt đăng nhập vào ứng dụng máy tính",
     "action_console_device_login_denied": "Đã từ chối đăng nhập vào ứng dụng máy tính",
     "action_device_revoked": "Đã thu hồi quyền truy cập của thiết bị",
-    "action_help_request": "Đã yêu cầu trợ giúp từ một thiết bị",
+    "action_help_request": "Một thiết bị đã gửi yêu cầu trợ giúp",
     "action_help_request_accept": "Đã chấp nhận yêu cầu trợ giúp",
     "action_help_request_resolve": "Đã giải quyết yêu cầu trợ giúp",
     "action_oidc_config_updated": "Đã cập nhật cấu hình OIDC",

@@ -2613,7 +2613,7 @@
     "action_console_device_login_allowed": "Masaüstü uygulamasında oturum açma onaylandı",
     "action_console_device_login_denied": "Masaüstü uygulamasında oturum açma reddedildi",
     "action_device_revoked": "Cihazın erişimi iptal edildi",
-    "action_help_request": "Bir cihazdan yardım istendi",
+    "action_help_request": "Bir cihaz yardım isteği gönderdi",
     "action_help_request_accept": "Yardım isteği kabul edildi",
     "action_help_request_resolve": "Yardım isteği çözüldü",
     "action_oidc_config_updated": "OIDC yapılandırması güncellendi",

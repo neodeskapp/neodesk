@@ -2607,7 +2607,7 @@
     "action_console_device_login_allowed": "Início de sessão na aplicação de computador aprovado",
     "action_console_device_login_denied": "Início de sessão na aplicação de computador recusado",
     "action_device_revoked": "Acesso do dispositivo revogado",
-    "action_help_request": "Foi pedida ajuda a partir de um dispositivo",
+    "action_help_request": "Um dispositivo enviou um pedido de ajuda",
     "action_help_request_accept": "Pedido de ajuda aceite",
     "action_help_request_resolve": "Pedido de ajuda resolvido",
     "action_oidc_config_updated": "Configuração OIDC atualizada",

@@ -2613,7 +2613,7 @@
     "action_console_device_login_allowed": "Pålogging i skrivebordsappen godkjent",
     "action_console_device_login_denied": "Pålogging i skrivebordsappen avvist",
     "action_device_revoked": "Enhetens tilgang trukket tilbake",
-    "action_help_request": "Hjelp forespurt fra en enhet",
+    "action_help_request": "Enheten sendte en hjelpeforespørsel",
     "action_help_request_accept": "Hjelpeforespørsel godtatt",
     "action_help_request_resolve": "Hjelpeforespørsel løst",
     "action_oidc_config_updated": "OIDC-konfigurasjon oppdatert",

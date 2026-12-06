@@ -2609,7 +2609,7 @@
     "action_console_device_login_allowed": "Přihlášení v desktopové aplikaci schváleno",
     "action_console_device_login_denied": "Přihlášení v desktopové aplikaci zamítnuto",
     "action_device_revoked": "Přístup zařízení odebrán",
-    "action_help_request": "Ze zařízení byla vyžádána pomoc",
+    "action_help_request": "Zařízení odeslalo žádost o pomoc",
     "action_help_request_accept": "Žádost o pomoc přijata",
     "action_help_request_resolve": "Žádost o pomoc vyřešena",
     "action_oidc_config_updated": "Konfigurace OIDC aktualizována",
