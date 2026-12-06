@@ -12161,7 +12161,7 @@
     "title": "حزمة محتوى Wazuh",
     "state_not_installed": "الحزمة غير مثبّتة.",
     "state_installed": "إصدار الحزمة {version} مثبّت.",
-    "state_update_available": "يمكن تحديث الحزمة من الإصدار {version} إلى {shipped}.",
+    "state_update_available": "الإصدار {version} مثبّت. الإصدار {shipped} متاح.",
     "state_unchanged": "إصدار الحزمة {version} مثبّت بالفعل.",
     "state_removed": "أُزيلت الحزمة.",
     "state_partial": "إصدار الحزمة {version} مثبّت جزئيًا.",
@@ -12186,6 +12186,7 @@
     "run_details": "تفاصيل العملية على الحزمة",
     "loopback_link": "فتح حزمة محتوى Wazuh",
     "confirm_write": "يكتب NeoDesk ملفات القواعد ووحدات فك الترميز المبيّنة أدناه. يؤدي استبدال ملف من الحزمة إلى فقدان التعديلات التي أُجريت داخله. ينشئ NeoDesk القوائم الناقصة ويترك القوائم الحالية وملف ossec.conf كما هي.",
+    "confirm_retired_files": "يزيل NeoDesk ملفات القواعد ووحدات فك الترميز من الحزمة التي لم تعد موجودة في الإصدار الجديد.",
     "confirm_remove": "يزيل NeoDesk ملفات القواعد ووحدات فك الترميز أدناه إذا كانت موجودة. تبقى ملفات القوائم وأسطر <list> الخاصة بها في ossec.conf.",
     "confirm_load_reload": "يعيد NeoDesk تحميل analysisd بعد تطبيق التغيير.",
     "confirm_load_restart": "بعد تطبيق التغيير، أعد تشغيل مدير Wazuh بنفسك لتحميله.",
@@ -12206,6 +12207,7 @@
     "stage_restore": "استعادة الملفات السابقة",
     "stage_record": "حفظ النتيجة",
     "stage_recover": "التعافي من العملية المتوقفة",
-    "stage_waiting": "بانتظار تدخّلك"
+    "stage_waiting": "قيد الانتظار",
+    "stage_waiting_for_you": "بانتظار تدخّلك"
   }
 }

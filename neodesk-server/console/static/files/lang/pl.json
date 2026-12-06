@@ -12071,7 +12071,7 @@
     "title": "Pakiet zawartości Wazuh",
     "state_not_installed": "Pakiet nie jest zainstalowany.",
     "state_installed": "Zainstalowano pakiet w wersji {version}.",
-    "state_update_available": "Możesz zaktualizować pakiet z wersji {version} do {shipped}.",
+    "state_update_available": "Zainstalowano wersję {version}. Dostępna jest wersja {shipped}.",
     "state_unchanged": "Pakiet w wersji {version} jest już zainstalowany.",
     "state_removed": "Pakiet usunięto.",
     "state_partial": "Pakiet w wersji {version} jest zainstalowany częściowo.",
@@ -12096,6 +12096,7 @@
     "run_details": "Szczegóły operacji na pakiecie",
     "loopback_link": "Otwórz pakiet zawartości Wazuh",
     "confirm_write": "NeoDesk zapisuje wymienione niżej pliki reguł i dekoderów. Zastąpienie pliku pakietu usuwa wprowadzone w nim zmiany. NeoDesk tworzy brakujące listy i zachowuje istniejące listy oraz plik ossec.conf.",
+    "confirm_retired_files": "NeoDesk usuwa pliki reguł i dekoderów pakietu, których nie zawiera nowa wersja.",
     "confirm_remove": "NeoDesk usuwa wymienione niżej pliki reguł i dekoderów, jeśli istnieją. Pliki list i ich wpisy <list> w ossec.conf pozostają na miejscu.",
     "confirm_load_reload": "Po zmianie NeoDesk przeładuje analysisd.",
     "confirm_load_restart": "Po zastosowaniu zmiany uruchom ponownie menedżera Wazuh, aby ją wczytać.",
@@ -12116,6 +12117,7 @@
     "stage_restore": "Przywracanie poprzednich plików",
     "stage_record": "Zapisywanie wyniku",
     "stage_recover": "Odzyskiwanie po przerwanej operacji",
-    "stage_waiting": "Oczekiwanie na Twoje działanie"
+    "stage_waiting": "Oczekiwanie",
+    "stage_waiting_for_you": "Oczekiwanie na Twoje działanie"
   }
 }

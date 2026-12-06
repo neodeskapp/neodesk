@@ -11941,7 +11941,7 @@
     "title": "Pacchetto di contenuti Wazuh",
     "state_not_installed": "Il pacchetto non è installato.",
     "state_installed": "È installata la versione {version} del pacchetto.",
-    "state_update_available": "Puoi aggiornare dalla versione {version} alla {shipped}.",
+    "state_update_available": "La versione {version} è installata. La versione {shipped} è disponibile.",
     "state_unchanged": "La versione {version} del pacchetto è già installata.",
     "state_removed": "Il pacchetto è stato rimosso.",
     "state_partial": "La versione {version} del pacchetto è installata solo in parte.",
@@ -11966,6 +11966,7 @@
     "run_details": "Dettagli dell’operazione sul pacchetto",
     "loopback_link": "Apri il pacchetto di contenuti Wazuh",
     "confirm_write": "NeoDesk scrive i file di regole e decoder indicati sotto. Sostituire un file del pacchetto cancella le modifiche al suo interno. NeoDesk crea le liste mancanti e lascia intatti le liste esistenti e ossec.conf.",
+    "confirm_retired_files": "NeoDesk rimuove i file delle regole e dei decoder del pacchetto che la nuova versione non include più.",
     "confirm_remove": "NeoDesk rimuove i file delle regole e dei decoder elencati sotto, se presenti. I file delle liste e le relative righe <list> in ossec.conf rimangono.",
     "confirm_load_reload": "NeoDesk ricarica analysisd dopo la modifica.",
     "confirm_load_restart": "Dopo la modifica, riavvia tu il gestore Wazuh per caricarla.",
@@ -11986,6 +11987,7 @@
     "stage_restore": "Ripristino dei file precedenti",
     "stage_record": "Salvataggio del risultato",
     "stage_recover": "Recupero dell’operazione interrotta",
-    "stage_waiting": "In attesa del tuo intervento"
+    "stage_waiting": "In attesa",
+    "stage_waiting_for_you": "In attesa del tuo intervento"
   }
 }

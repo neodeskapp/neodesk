@@ -11941,7 +11941,7 @@
         "title": "Wazuh content pack",
         "state_not_installed": "The pack is not installed.",
         "state_installed": "Pack version {version} is installed.",
-        "state_update_available": "Version {shipped} is available to update from {version}.",
+        "state_update_available": "Version {version} is installed. Version {shipped} is available.",
         "state_unchanged": "Pack version {version} is already installed.",
         "state_removed": "The pack was removed.",
         "state_partial": "Pack version {version} is partly installed.",
@@ -11966,6 +11966,7 @@
         "run_details": "Pack operation details",
         "loopback_link": "Open the Wazuh content pack",
         "confirm_write": "NeoDesk writes the rule and decoder files listed below. Replacing a pack file erases edits inside it. NeoDesk creates missing list files and leaves existing lists and ossec.conf untouched.",
+        "confirm_retired_files": "NeoDesk removes pack rule and decoder files that the new version no longer includes.",
         "confirm_remove": "NeoDesk removes the pack’s rule and decoder files listed below where present. The list files and their <list> lines in ossec.conf stay in place.",
         "confirm_load_reload": "NeoDesk reloads analysisd after applying the change.",
         "confirm_load_restart": "After the change, restart the Wazuh manager yourself to load it.",
@@ -11986,6 +11987,7 @@
         "stage_restore": "Restoring the previous files",
         "stage_record": "Saving the result",
         "stage_recover": "Recovering the interrupted operation",
-        "stage_waiting": "Waiting for you"
+        "stage_waiting": "Waiting",
+        "stage_waiting_for_you": "Waiting for you"
     }
 }

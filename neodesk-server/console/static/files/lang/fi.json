@@ -11947,7 +11947,7 @@
     "title": "Wazuhin sisältöpaketti",
     "state_not_installed": "Pakettia ei ole asennettu.",
     "state_installed": "Paketin versio {version} on asennettu.",
-    "state_update_available": "Versiosta {version} voi päivittää versioon {shipped}.",
+    "state_update_available": "Versio {version} on asennettu. Versio {shipped} on saatavilla.",
     "state_unchanged": "Paketin versio {version} on jo asennettu.",
     "state_removed": "Paketti poistettiin.",
     "state_partial": "Paketin versio {version} on asennettu osittain.",
@@ -11972,6 +11972,7 @@
     "run_details": "Pakettitoiminnon tiedot",
     "loopback_link": "Avaa Wazuhin sisältöpaketti",
     "confirm_write": "NeoDesk kirjoittaa alla luetellut sääntö- ja dekooderitiedostot. Pakettitiedoston korvaaminen poistaa siihen tehdyt muutokset. NeoDesk luo puuttuvat luettelot ja jättää olemassa olevat luettelot ja ossec.conf-tiedoston ennalleen.",
+    "confirm_retired_files": "NeoDesk poistaa paketin sääntö- ja dekooderitiedostot, jotka eivät sisälly uuteen versioon.",
     "confirm_remove": "NeoDesk poistaa alla luetellut paketin sääntö- ja dekooderitiedostot, jos ne löytyvät. Luettelotiedostot ja niiden <list>-rivit ossec.conf-tiedostossa säilyvät.",
     "confirm_load_reload": "NeoDesk lataa analysisd-prosessin uudelleen muutoksen jälkeen.",
     "confirm_load_restart": "Käynnistä Wazuh-hallintapalvelin itse uudelleen muutoksen jälkeen, jotta muutos latautuu.",
@@ -11992,6 +11993,7 @@
     "stage_restore": "Palautetaan aiempia tiedostoja",
     "stage_record": "Tallennetaan tulosta",
     "stage_recover": "Palautetaan keskeytynyttä toimintoa",
-    "stage_waiting": "Odotetaan toimiasi"
+    "stage_waiting": "Odottaa",
+    "stage_waiting_for_you": "Odotetaan toimiasi"
   }
 }
