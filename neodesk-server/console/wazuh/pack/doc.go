@@ -6,10 +6,15 @@
 //
 // # Files
 //
-//	neodesk_decoders.xml  -> /var/ossec/etc/decoders
-//	neodesk_rules.xml     -> /var/ossec/etc/rules
-//	neodesk_vectors.jsonl    one test event per line with the rule it must raise
-//	manifest.json            pack version, base, rule ids, files and their hashes
+//	0011-neodesk_decoders.xml  -> /var/ossec/etc/decoders
+//	0011-neodesk_rules.xml     -> /var/ossec/etc/rules
+//	neodesk_vectors.jsonl         one test event per line with the rule it must raise
+//	manifest.json                 pack version, base, rule ids, files and their hashes
+//
+// The 0011 makes Wazuh load the files right after its rule templates and
+// before a site's own files (see DecodersFile). Every XML file starts with
+// Marker, so the installer and the export can tell the pack's files from a
+// site's.
 //
 // JSON lines that a Wazuh agent reads from a file or that arrive through
 // POST /events are decoded by Wazuh's own JSON decoder. The decoder file
