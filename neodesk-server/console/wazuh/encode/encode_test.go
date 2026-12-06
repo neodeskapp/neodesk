@@ -79,7 +79,7 @@ func TestTypeWithoutMappingIsRefused(t *testing.T) {
 	saved := mappers[ev.Type]
 	delete(mappers, ev.Type)
 	defer func() { mappers[ev.Type] = saved }()
-	if _, err := Encode(ev, input()); !errors.Is(err, ErrRefused) || !strings.Contains(err.Error(), "no mapping") {
+	if _, err := Encode(ev, input()); !errors.Is(err, ErrFinal) || !strings.Contains(err.Error(), "no mapping") {
 		t.Fatalf("got %v", err)
 	}
 }
@@ -274,7 +274,7 @@ func TestLoopIsRefused(t *testing.T) {
 	ev.Source = "neodesk"
 	mustEncode(t, ev, input())
 	ev.Source = "elsewhere"
-	if _, err := Encode(ev, input()); !errors.Is(err, ErrRefused) || errors.Is(err, ErrLoop) {
+	if _, err := Encode(ev, input()); !errors.Is(err, ErrFinal) || errors.Is(err, ErrLoop) {
 		t.Fatalf("unknown source: %v", err)
 	}
 }
@@ -292,7 +292,7 @@ func TestRefusals(t *testing.T) {
 		ev := evs[integrations.AuditEntry]
 		change(&ev)
 		b, err := Encode(ev, input())
-		if b != nil || !errors.Is(err, ErrRefused) {
+		if b != nil || !errors.Is(err, ErrFinal) {
 			t.Errorf("%s: %s, %v", name, b, err)
 		}
 	}
@@ -306,7 +306,7 @@ func TestRefusals(t *testing.T) {
 func TestValues(t *testing.T) {
 	ev := producerEvents()[integrations.SessionEnded]
 	ev.Data = map[string]any{"session_id": "5501", "from_id": "", "from_name": "   ", "username": "olga",
-		"unattended": true, "duration_s": "754", "kind": map[string]any{"x": 1}, "relay": []any{"a"}, "from_ip": 12}
+		"unattended": true, "duration_seconds": "754", "kind": map[string]any{"x": 1}, "relay": []any{"a"}, "from_ip": 12}
 	v := leaves(t, mustEncode(t, ev, input()))
 	if v["neodesk.session.unattended"] != "yes" || v["neodesk.session.duration_s"] != json.Number("754") ||
 		v["neodesk.session.from_ip"] != "12" {
@@ -317,8 +317,16 @@ func TestValues(t *testing.T) {
 			t.Errorf("%s went out: %v", p, v[p])
 		}
 	}
-	for _, bad := range []any{"unknown", 7.5, -3, "x", nil, false} {
-		ev.Data = map[string]any{"session_id": "5501", "duration_s": bad, "unattended": bad}
+	for _, bad := range []any{7.5, -3, "1.5", "9007199254740993", json.Number("1.0000000000000001")} {
+		ev.Data = map[string]any{"session_id": "5501", "duration_seconds": bad}
+		_, err := Encode(ev, input())
+		var fe *FinalError
+		if !errors.As(err, &fe) || fe.Path != "neodesk.session.duration_s" || OutcomeOf(err) != Final {
+			t.Errorf("duration %v: %v", bad, err)
+		}
+	}
+	for _, bad := range []any{"unknown", "x", nil, false, map[string]any{}} {
+		ev.Data = map[string]any{"session_id": "5501", "duration_seconds": bad, "unattended": bad}
 		v := leaves(t, mustEncode(t, ev, input()))
 		if _, ok := v["neodesk.session.duration_s"]; ok {
 			t.Errorf("duration %v went out as %v", bad, v["neodesk.session.duration_s"])
@@ -343,7 +351,7 @@ func TestControlBytes(t *testing.T) {
 	ev.Data = map[string]any{"message": "line one\nline two\tend\xff\xfe"}
 	b := mustEncode(t, ev, input())
 	v := leaves(t, b)
-	if v["neodesk.event.subject"] != "a b c d e " {
+	if v["neodesk.event.subject"] != "a b c d e" {
 		t.Errorf("subject %q", v["neodesk.event.subject"])
 	}
 	if v["neodesk.event.message"] != "line one\nline two\tend��" {
@@ -384,5 +392,115 @@ func TestCustomFields(t *testing.T) {
 	b := mustEncode(t, producerEvents()[integrations.WorkflowMessage], in)
 	if strings.Contains(string(b), `"fields"`) {
 		t.Errorf("%s", b)
+	}
+}
+
+// Who acted: an account only where the producer names one.
+func TestActorKinds(t *testing.T) {
+	evs := producerEvents()
+	actor := func(ev integrations.Event) (any, any) {
+		v := leaves(t, mustEncode(t, queued(t, ev), input()))
+		return v["neodesk.actor.kind"], v["neodesk.actor.name"]
+	}
+	wf := evs[integrations.WorkflowMessage]
+	if k, n := actor(wf); k != "account" || n != "olga" {
+		t.Errorf("manual run: %v %v", k, n)
+	}
+	wf.Data["started_by"] = "schedule:olga"
+	if k, n := actor(wf); k != "schedule" || n != "olga" {
+		t.Errorf("scheduled run: %v %v", k, n)
+	}
+	s := evs[integrations.SessionStarted]
+	s.Data["username"] = "web_remote"
+	if k, n := actor(s); k != "system" || n != "web_remote" {
+		t.Errorf("Web Remote session: %v %v", k, n)
+	}
+	// a join request's address is the requester's, not a known device's
+	v := leaves(t, mustEncode(t, evs[integrations.JoinRequested], inputFor(integrations.JoinRequested)))
+	if v["neodesk.actor.kind"] != "device" || v["neodesk.actor.ip"] != "203.0.113.20" || v["neodesk.device.ip"] != nil {
+		t.Errorf("join request: %v", v)
+	}
+}
+
+// device.name comes from the inventory only: not from a help request's
+// host name, not from the name quick support's app gives itself.
+func TestDeviceNameFromTheInventory(t *testing.T) {
+	evs := producerEvents()
+	hr := evs[integrations.HelpRequestOpened]
+	hr.Device = &integrations.Device{ID: "123456789"}
+	hr.Data["hostname"] = "my-own-name"
+	in := input()
+	if v := leaves(t, mustEncode(t, hr, in)); v["neodesk.device.name"] != nil {
+		t.Errorf("help request's host name went out as device.name: %v", v["neodesk.device.name"])
+	}
+	in.Device.Name = "pc-01"
+	if v := leaves(t, mustEncode(t, hr, in)); v["neodesk.device.name"] != "pc-01" {
+		t.Errorf("inventory name: %v", v["neodesk.device.name"])
+	}
+	qs := evs[integrations.QuickSupportFeedback]
+	qs.Device = &integrations.Device{ID: "123456789", Name: "what-the-app-says"}
+	if v := leaves(t, mustEncode(t, qs, input())); v["neodesk.device.name"] != nil {
+		t.Errorf("quick support's own name went out: %v", v["neodesk.device.name"])
+	}
+	if v := leaves(t, mustEncode(t, qs, in)); v["neodesk.device.name"] != "pc-01" {
+		t.Errorf("quick support with an inventory name: %v", v["neodesk.device.name"])
+	}
+}
+
+// Numbers go out exactly or the event is refused: never a changed number.
+func TestNumbersAreExact(t *testing.T) {
+	body := func(seq string) integrations.Event {
+		b := []byte(`{"id":"evt_1","type":"audit.entry","occurred_at":"2026-12-05T10:15:00.123Z",` +
+			`"data":{"audit":{"action":"role_changed","seq":` + seq + `,"user_id":7}}}`)
+		var ev integrations.Event
+		if err := json.Unmarshal(b, &ev); err != nil {
+			t.Fatal(err)
+		}
+		return ev
+	}
+	v := leaves(t, mustEncode(t, body("9007199254740992"), input()))
+	if v["neodesk.audit.seq"] != json.Number("9007199254740992") {
+		t.Errorf("2^53: %v", v["neodesk.audit.seq"])
+	}
+	for _, bad := range []string{"9007199254740993", "-1", "0", "1.5", "1.0000000000000001", `"abc"`, "true", "1e3"} {
+		_, err := Encode(body(bad), input())
+		var fe *FinalError
+		if !errors.As(err, &fe) || fe.Path != "neodesk.audit.seq" || OutcomeOf(err) != Final || fe.ID != "evt_1" {
+			t.Errorf("seq %s: %v", bad, err)
+		}
+	}
+	ev := body("5")
+	ev.Data = map[string]any{"audit": map[string]any{"action": "role_changed", "seq": 5, "user_id": json.Number("7.5")}}
+	if _, err := Encode(ev, input()); OutcomeOf(err) != Final || !strings.Contains(err.Error(), "neodesk.actor.id") {
+		t.Errorf("user id 7.5: %v", err)
+	}
+	// an id beyond 2^53 keeps its digits: it is a string in the line
+	ev = body(`5,"target_user_id":12345678901234567890`)
+	if v := leaves(t, mustEncode(t, ev, input())); v["neodesk.target_user.id"] != "12345678901234567890" {
+		t.Errorf("big id %v", v["neodesk.target_user.id"])
+	}
+}
+
+func TestOutcomeOf(t *testing.T) {
+	for _, c := range []struct {
+		err  error
+		want Outcome
+	}{
+		{&LoopError{ID: "e"}, Skip},
+		{fmt.Errorf("wrapped: %w", &LoopError{ID: "e"}), Skip},
+		{final("e", "neodesk.audit.seq", "bad"), Final},
+		{&LineError{Index: 3, Err: ErrNotOneLine}, Final},
+		{ErrFull, Retry},
+		{errors.New("disk on fire"), Retry},
+	} {
+		if got := OutcomeOf(c.err); got != c.want {
+			t.Errorf("%v: %v, want %v", c.err, got, c.want)
+		}
+	}
+	// the encoder's own bug is final and says so
+	fe := final("e", "neodesk.x", "y")
+	fe.ownBug = true
+	if !errors.Is(fe, ErrOwnBug) || OutcomeOf(fe) != Final {
+		t.Error("own bug")
 	}
 }

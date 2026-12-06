@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sort"
 	"strings"
 	"sync/atomic"
 
@@ -20,12 +21,13 @@ type Server struct {
 	Instance string // the instance of a cluster
 }
 
-// Device is what the target knows of an event's device beyond the
-// event itself.
+// Device is what the server's inventory knows of an event's device.
 type Device struct {
 	// Known marks a device the server has: its events get device.link.
-	Known        bool
-	Name         string // used when the event names none
+	Known bool
+	// Name is the device's name in the inventory. It wins over the name
+	// the event carries.
+	Name         string
 	OS           string
 	OSVersion    string
 	IP           string
@@ -46,9 +48,48 @@ type Input struct {
 	// from integrations.Service.FieldsFor: never a restricted field, and
 	// for a target of an organization only the fields of the server and
 	// of that organization. The encoder adds its own rules on top: the
-	// catalogue's key form, and only values that are text, numbers, yes
-	// or no.
+	// catalogue's key form, values that are text, numbers, yes or no, and
+	// at most MaxCustomFields of them.
 	Fields map[string]any
+}
+
+// MaxCustomFields is how many custom device fields one line carries at
+// most, the first by key. Wazuh's JSON decoder keeps 256 fields of an
+// event; more custom fields would push out the fields after them.
+const MaxCustomFields = 50
+
+// MaxValue is the longest string value a line carries, in bytes before
+// JSON escaping. The Wazuh indexer maps strings as keywords, and Lucene
+// refuses a term over 32766 bytes, which drops the whole document.
+const MaxValue = 8000
+
+// Outcome is what a target does with an error of Encode or of the
+// FileWriter.
+type Outcome int
+
+const (
+	// Retry: try the event again later. The FileWriter's errors but
+	// LineError: the disk, the file, the rate.
+	Retry Outcome = iota
+	// Skip: the event is handled and never sent (*LoopError). Count it,
+	// don't retry it.
+	Skip
+	// Final: the event can't be sent, and trying again gives the same
+	// answer (*FinalError, *LineError). Count it and go on, so one bad
+	// event can't hold up an ordered target.
+	Final
+)
+
+// OutcomeOf sorts a non-nil error of Encode or of FileWriter.Write.
+func OutcomeOf(err error) Outcome {
+	var loop *LoopError
+	switch {
+	case errors.As(err, &loop):
+		return Skip
+	case errors.Is(err, ErrFinal), errors.Is(err, ErrNotOneLine):
+		return Final
+	}
+	return Retry
 }
 
 // ErrLoop is what Encode returns, wrapped in a *LoopError, for an event
@@ -67,15 +108,43 @@ func (e *LoopError) Error() string {
 
 func (e *LoopError) Unwrap() error { return ErrLoop }
 
-// ErrRefused is the reason of an event the encoder can't make a line of:
-// an unknown type or source, no id, no time, an audit entry without its
-// action, a line that can't be cut under the limit. The error says which.
-var ErrRefused = errors.New("event not encoded")
+// ErrFinal marks an event that can't be encoded: an unknown type or
+// source, no id or time, an audit entry without its action, a number that
+// isn't a valid value of its field, a value that is never cut but too
+// long, or a line the encoder made that fails catalogue.Check.
+var ErrFinal = errors.New("event can't be sent to Wazuh")
 
-// ErrOwnBug wraps a line the encoder made that fails catalogue.Check. It
-// is a bug in the encoder, never written anywhere; CheckFailures counts
-// them.
+// ErrOwnBug marks a line the encoder made that fails catalogue.Check: a
+// bug here. It is never written anywhere; CheckFailures counts it.
 var ErrOwnBug = errors.New("the encoder made a line that fails the catalogue's check")
+
+// FinalError is an event that can't be encoded, with the field of the
+// line it is about when there is one.
+type FinalError struct {
+	ID     string // the event's id
+	Path   string // the field of the line, "" when it is the event as a whole
+	Reason string
+	ownBug bool
+}
+
+func (e *FinalError) Error() string {
+	msg := "event " + clip(e.ID) + ": "
+	if e.Path != "" {
+		msg += e.Path + ": "
+	}
+	return msg + e.Reason
+}
+
+func (e *FinalError) Unwrap() []error {
+	if e.ownBug {
+		return []error{ErrFinal, ErrOwnBug}
+	}
+	return []error{ErrFinal}
+}
+
+func final(id, path, format string, args ...any) *FinalError {
+	return &FinalError{ID: id, Path: path, Reason: fmt.Sprintf(format, args...)}
+}
 
 var checkFailures atomic.Uint64
 
@@ -86,41 +155,47 @@ func CheckFailures() uint64 { return checkFailures.Load() }
 
 // Encode turns one event of the queue into the line Wazuh gets: one JSON
 // object in the catalogue's field table, without the newline. It returns
-// an error instead of a line that would fail catalogue.Check.
+// an error instead of a line that would fail catalogue.Check; OutcomeOf
+// says what to do with it.
 func Encode(ev integrations.Event, in Input) ([]byte, error) {
+	id := strings.TrimSpace(clean(ev.ID))
 	switch ev.Source {
 	case "", "neodesk":
 	case integrations.SourceWazuh:
 		return nil, &LoopError{ID: ev.ID, Source: ev.Source}
 	default:
-		return nil, fmt.Errorf("%w: event %s has the unknown source %q", ErrRefused, ev.ID, clip(ev.Source))
+		return nil, final(id, "", "unknown source %q", clip(ev.Source))
 	}
 	m, ok := mappers[ev.Type]
 	if !ok {
-		return nil, fmt.Errorf("%w: no mapping for the event type %q", ErrRefused, clip(string(ev.Type)))
+		return nil, final(id, "", "no mapping for the event type %q", clip(string(ev.Type)))
 	}
 	typeRow, ok := catalogue.Lookup(catalogue.Event, string(ev.Type))
 	if !ok {
-		return nil, fmt.Errorf("%w: the catalogue has no row for the event type %q", ErrRefused, ev.Type)
+		return nil, final(id, "", "the catalogue has no row for the event type %q", ev.Type)
 	}
-	id := clean(ev.ID)
-	if empty(id) {
-		return nil, fmt.Errorf("%w: event of type %s without an id", ErrRefused, ev.Type)
+	if id == "" {
+		return nil, final(id, "neodesk.event.id", "event of type %s without an id", ev.Type)
 	}
 	if ev.OccurredAt.IsZero() {
-		return nil, fmt.Errorf("%w: event %s without a time", ErrRefused, id)
+		return nil, final(id, "neodesk.event.time", "no time")
 	}
 	at := ev.OccurredAt.UTC()
 	if at.Year() < 1 || at.Year() > 9999 {
-		return nil, fmt.Errorf("%w: event %s has a time outside the years 1 to 9999", ErrRefused, id)
+		return nil, final(id, "neodesk.event.time", "a time outside the years 1 to 9999")
 	}
 
-	e := &event{in: in, ev: ev, data: normalize(ev.Data), l: newLine()}
+	e := &event{in: in, ev: ev, data: ev.ExactData(), l: newLine()}
 	e.action = strings.ReplaceAll(string(ev.Type), ".", "_")
 	e.category = string(typeRow.Category)
 	e.level = typeRow.Level
 	if err := m(e); err != nil {
-		return nil, fmt.Errorf("%w: event %s: %v", ErrRefused, id, err)
+		var fe *FinalError
+		if errors.As(err, &fe) {
+			fe.ID = id
+			return nil, fe
+		}
+		return nil, final(id, "", "%v", err)
 	}
 	severity := e.severity
 	if severity == "" {
@@ -155,33 +230,50 @@ func Encode(ev integrations.Event, in Input) ([]byte, error) {
 
 	out, err := l.encode()
 	if err != nil {
-		return nil, fmt.Errorf("%w: event %s: %v", ErrRefused, id, err)
+		var fe *FinalError
+		if errors.As(err, &fe) {
+			fe.ID = id
+			return nil, fe
+		}
+		return nil, final(id, "", "%v", err)
 	}
 	if err := catalogue.Check(out); err != nil {
 		checkFailures.Add(1)
-		return nil, fmt.Errorf("%w: event %s of type %s: %v", ErrOwnBug, id, ev.Type, err)
+		fe := final(id, checkPath(err), "the encoder made a line that fails the catalogue's check: %v", err)
+		fe.ownBug = true
+		return nil, fe
 	}
 	return out, nil
+}
+
+// checkPath is the field the first problem of catalogue.Check names.
+func checkPath(err error) string {
+	msg := err.Error()
+	if i := strings.Index(msg, ": "); i > 0 && !strings.ContainsAny(msg[:i], " \n") {
+		return msg[:i]
+	}
+	return ""
 }
 
 // event is one event while it is encoded.
 type event struct {
 	in       Input
 	ev       integrations.Event
-	data     map[string]any
+	data     map[string]any // ev.ExactData()
 	l        *line
 	action   string // event.action
 	category string // event.category
 	level    int    // the rule's level, for event.severity
 	severity string // event.severity when the event carries its own
 	subject  string // event.subject when it isn't the event's own
-	// deviceName is the device's name when the event has it elsewhere
-	// (a help request's host name)
-	deviceName string
+	// nameNotFromInventory marks an event whose device name is what the
+	// device said of itself (quick support feedback), not the inventory's
+	nameNotFromInventory bool
 }
 
 // device writes the device block: the event's device, with what the
-// target knows of it, and the custom fields when the target sends them.
+// inventory knows of it, and the custom fields when the target sends
+// them.
 func (e *event) device() {
 	d := e.ev.Device
 	if d == nil || empty(d.ID) {
@@ -189,12 +281,15 @@ func (e *event) device() {
 	}
 	l, in := e.l, e.in.Device
 	l.str("neodesk.device.id", d.ID)
-	l.str("neodesk.device.name", first(d.Name, in.Name, e.deviceName))
+	name := in.Name
+	if !e.nameNotFromInventory {
+		// Emit fills the event's device name from the inventory
+		name = first(in.Name, d.Name)
+	}
+	l.str("neodesk.device.name", name)
 	l.str("neodesk.device.os", in.OS)
 	l.str("neodesk.device.os_version", in.OSVersion)
-	if !l.has("neodesk.device.ip") {
-		l.str("neodesk.device.ip", in.IP)
-	}
+	l.str("neodesk.device.ip", in.IP)
 	l.str("neodesk.device.version", in.Version)
 	l.str("neodesk.device.wazuh_agent_id", in.WazuhAgentID)
 	if in.Known && !empty(e.in.Server.URL) {
@@ -203,13 +298,26 @@ func (e *event) device() {
 	if !e.in.SendFields {
 		return
 	}
-	for k, v := range normalize(e.in.Fields) {
-		if !customKey(k) {
+	fields := normalize(e.in.Fields)
+	keys := make([]string, 0, len(fields))
+	for k, v := range fields {
+		if _, ok := fieldValue(v); ok && customKey(k) {
+			keys = append(keys, k)
+		}
+	}
+	sort.Strings(keys)
+	sent := 0
+	for _, k := range keys {
+		s, _ := fieldValue(fields[k])
+		if empty(s) {
 			continue
 		}
-		if s, ok := fieldValue(v); ok {
-			l.str("neodesk.device.fields."+k, s)
+		if sent == MaxCustomFields {
+			l.cutSome = true
+			break
 		}
+		l.str("neodesk.device.fields."+k, s)
+		sent++
 	}
 }
 
@@ -238,10 +346,9 @@ func fieldValue(v any) (string, bool) {
 	return text(v)
 }
 
-// normalize gives the event's data as JSON gives it back, so a value
-// typed at the emit (integrations.AuditData, a []string) reads the same
-// as one decoded from the queue: objects as map[string]any, lists as
-// []any, numbers as json.Number. A value JSON can't hold is left out.
+// normalize gives values as JSON gives them back, numbers as json.Number:
+// a value typed in the process reads the same as one decoded. A value
+// JSON can't hold is left out.
 func normalize(data map[string]any) map[string]any {
 	out := make(map[string]any, len(data))
 	for k, v := range data {

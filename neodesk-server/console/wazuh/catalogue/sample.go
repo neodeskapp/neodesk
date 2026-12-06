@@ -168,7 +168,7 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 		// the device under its new id, which the server has
 		moved := "https://desk.example.com/devices?open=123456790"
 		nd["device"] = map[string]any{"id": "123456790", "name": "pc-01", "os": "windows", "link": moved, "previous_id": "123456789"}
-		nd["link"] = moved
+		nd["link"], nd["org"] = moved, org
 		ev["reason"] = "console"
 	case "device.join_requested":
 		ev["subject"] = "123456789"
@@ -183,7 +183,7 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 	case "help_request.closed":
 		ev["reason"] = "resolved"
 		nd["actor"] = map[string]any{"name": "olga", "kind": "account"}
-		nd["device"], nd["link"] = device, "https://desk.example.com/help-requests"
+		nd["org"], nd["device"], nd["link"] = org, device, "https://desk.example.com/help-requests"
 	case "ticket.created", "ticket.changed", "ticket.commented", "ticket.closed":
 		ev["subject"] = "Printer broken"
 		// Status and priority take the ticket routes' values
@@ -198,7 +198,7 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 		case "ticket.closed":
 			t["status"], t["previous_status"], t["changed"] = "resolved", "in_progress", "status"
 		}
-		nd["device"], nd["ticket"] = device, t
+		nd["org"], nd["device"], nd["ticket"] = org, device, t
 		nd["link"] = "https://desk.example.com/tickets?ticket=118"
 	case "session.started":
 		nd["org"], nd["device"], nd["link"] = org, device, deviceLink
@@ -214,7 +214,7 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 	case "chat.waiting":
 		ev["subject"] = "Is anyone there?"
 		ev["message"] = "Is anyone there?"
-		nd["device"], nd["link"] = device, "https://desk.example.com/chat?c=123456789"
+		nd["org"], nd["device"], nd["link"] = org, device, "https://desk.example.com/chat?c=123456789"
 	case "workflow.alert", "workflow.message":
 		// The "Send alert" and "Send message" steps: the workflow's name,
 		// the step's text and who started the run.

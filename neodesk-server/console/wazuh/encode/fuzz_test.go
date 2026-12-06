@@ -61,7 +61,7 @@ func (j junk) value(depth int) any {
 // keys the producers use, and keys no producer has
 var junkKeys = []string{"audit", "signin", "action", "seq", "hash", "prev_hash", "details", "user_id", "username",
 	"target_user_id", "target_username", "ip_address", "method", "second_factor", "channel", "session_id", "from_id",
-	"from_name", "from_ip", "transport", "kind", "relay", "unattended", "duration_s", "recording_id", "reason",
+	"from_name", "from_ip", "transport", "kind", "relay", "unattended", "duration_seconds", "recording_id", "reason",
 	"rule_id", "rule_name", "severity", "message", "alert_id", "acknowledged_by", "alerts", "text", "source", "ip",
 	"hostname", "status", "handled_by", "id", "title", "previous_status", "priority", "origin", "changed", "comment",
 	"body", "internal", "helper_name", "answers", "value", "started_by", "sent_by", "with.dot", "UPPER", "", "\x00"}
@@ -127,7 +127,7 @@ func encodeJunk(t *testing.T, ev integrations.Event, in Input) []byte {
 	b, err := Encode(ev, in)
 	if err != nil {
 		var loop *LoopError
-		if !errors.Is(err, ErrRefused) && !errors.As(err, &loop) {
+		if !errors.Is(err, ErrFinal) && !errors.As(err, &loop) {
 			t.Fatalf("%s: %v", ev.Type, err)
 		}
 		return nil
@@ -155,7 +155,7 @@ func TestJunkNeverMakesABadLine(t *testing.T) {
 				cut++
 			}
 		}
-		if _, err := Encode(queued(t, ev), in); err != nil && !errors.Is(err, ErrRefused) {
+		if _, err := Encode(queued(t, ev), in); err != nil && !errors.Is(err, ErrFinal) {
 			t.Fatalf("queued %s: %v", ev.Type, err)
 		}
 	}
@@ -171,7 +171,7 @@ func TestJunkNeverMakesABadLine(t *testing.T) {
 // text as its subject and a custom field.
 func FuzzEncode(f *testing.F) {
 	f.Add(uint8(0), `{"audit":{"action":"role_changed","seq":"5","details":"x"}}`, "subject", "value")
-	f.Add(uint8(13), `{"session_id":5501,"unattended":"unknown","duration_s":-1}`, "\x00", "\xff")
+	f.Add(uint8(13), `{"session_id":5501,"unattended":"unknown","duration_seconds":-1}`, "\x00", "\xff")
 	f.Add(uint8(20), `{"audit":{"action":["x"]},"signin":"password"}`, "", "")
 	f.Add(uint8(2), `{"alerts":[{"severity":{}},null,"x"],"text":1e400}`, strings.Repeat("€", 30000), "a\nb")
 	types := allTypes()

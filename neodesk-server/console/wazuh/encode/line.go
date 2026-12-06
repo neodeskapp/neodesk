@@ -3,6 +3,7 @@ package encode
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"math"
 	"sort"
 	"strconv"
@@ -25,6 +26,9 @@ type leaf struct {
 // table's order.
 type line struct {
 	leaves map[string]*leaf
+	// cutSome marks a line that lost something before encode: custom
+	// fields past MaxCustomFields
+	cutSome bool
 }
 
 func newLine() *line { return &line{leaves: map[string]*leaf{}} }
@@ -49,11 +53,11 @@ func orderOf(path string) int {
 	return len(order) // Check refuses it; the encoder never writes one
 }
 
-// str sets a text value, cleaned (clean); an empty one is left out and
-// leaves a value set before as it is.
+// str sets a text value, cleaned (clean) and without white space around
+// it; an empty one is left out and leaves a value set before as it is.
 func (l *line) str(path, v string) {
-	v = clean(v)
-	if empty(v) {
+	v = strings.TrimSpace(clean(v))
+	if v == "" {
 		return
 	}
 	l.leaves[path] = &leaf{path: path, s: v, order: orderOf(path)}
@@ -145,9 +149,24 @@ const keepIdentifying = 256
 
 const ellipsis = "…"
 
-// encode writes the line, cut under catalogue.MaxLine when it has to be,
-// with event.truncated set then.
+// encode writes the line, every value at most MaxValue bytes and the
+// line cut under catalogue.MaxLine when it has to be, with
+// event.truncated set when anything was cut.
 func (l *line) encode() ([]byte, error) {
+	for _, k := range l.sorted() {
+		if k.isNum || len(k.s) <= MaxValue {
+			continue
+		}
+		if fixed[k.path] || limited(k.path) {
+			return nil, &FinalError{Path: k.path,
+				Reason: fmt.Sprintf("%d bytes, more than the %d a value may have, and it is never cut", len(k.s), MaxValue)}
+		}
+		k.s = strings.TrimSpace(cutUTF8(k.s, MaxValue-len(ellipsis))) + ellipsis
+		l.cutSome = true
+	}
+	if l.cutSome {
+		l.str("neodesk.event.truncated", "yes")
+	}
 	b := l.marshal()
 	if len(b) < catalogue.MaxLine {
 		return b, nil
@@ -155,7 +174,7 @@ func (l *line) encode() ([]byte, error) {
 	l.str("neodesk.event.truncated", "yes")
 	size := len(l.marshal())
 	if l.fixedSize() >= catalogue.MaxLine {
-		return nil, errors.New("the line stays over the limit with every text cut")
+		return nil, &FinalError{Reason: "the line stays over the limit with every text cut"}
 	}
 	// size follows each cut by arithmetic; the line is written again only
 	// when it should fit
@@ -175,7 +194,7 @@ func (l *line) encode() ([]byte, error) {
 	}
 	b = l.marshal()
 	if len(b) >= catalogue.MaxLine {
-		return nil, errors.New("the line stays over the limit with every text cut")
+		return nil, &FinalError{Reason: "the line stays over the limit with every text cut"}
 	}
 	return b, nil
 }
@@ -435,39 +454,44 @@ func text(v any) (string, bool) {
 	return "", false
 }
 
-// maxSafe is the largest whole number a float64 holds exactly.
+// maxSafe is the largest whole number Wazuh, which reads numbers as
+// doubles, holds exactly.
 const maxSafe = 1 << 53
 
+// errNotANumber is a value that looks like a number but isn't a whole
+// number Wazuh can hold.
+var errNotANumber = errors.New("not a whole number between -2^53 and 2^53")
+
 // number reads a value as a whole number: a JSON number without a
-// fraction, or text of one ("754"). Anything else is no number, and a
-// number that isn't known is left out.
-func number(v any) (int64, bool) {
+// fraction, or text of one ("754"), between -2^53 and 2^53. ok is false
+// for a value that is no number at all (true, null, a list, other text):
+// a number that isn't known, left out. err is errNotANumber for a number
+// that isn't whole or is too big: written as it is it would change.
+func number(v any) (n int64, ok bool, err error) {
+	var digits string
 	switch v := v.(type) {
 	case json.Number:
-		if n, err := strconv.ParseInt(v.String(), 10, 64); err == nil {
-			return n, true
-		}
-		f, err := strconv.ParseFloat(v.String(), 64)
-		if err != nil || f != math.Trunc(f) || math.Abs(f) > maxSafe {
-			return 0, false
-		}
-		return int64(f), true
+		digits = v.String()
 	case string:
-		s := strings.TrimSpace(v)
-		if s == "" || len(s) > 20 {
-			return 0, false
+		digits = strings.TrimSpace(v)
+		if _, perr := strconv.ParseFloat(digits, 64); perr != nil {
+			return 0, false, nil
 		}
-		n, err := strconv.ParseInt(s, 10, 64)
-		return n, err == nil
 	case float64:
 		if v != math.Trunc(v) || math.Abs(v) > maxSafe {
-			return 0, false
+			return 0, true, errNotANumber
 		}
-		return int64(v), true
+		return int64(v), true, nil
 	case int:
-		return int64(v), true
+		digits = strconv.Itoa(v)
 	case int64:
-		return v, true
+		digits = strconv.FormatInt(v, 10)
+	default:
+		return 0, false, nil
 	}
-	return 0, false
+	n, perr := strconv.ParseInt(digits, 10, 64)
+	if perr != nil || n > maxSafe || n < -maxSafe {
+		return 0, true, errNotANumber
+	}
+	return n, true, nil
 }

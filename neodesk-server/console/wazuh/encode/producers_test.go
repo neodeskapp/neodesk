@@ -11,10 +11,21 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
 )
 
-// The events below are built the way their producers build them (the
-// file named on each), with the device's name and organization and the
+// The events below are copies of what their producers build (the file
+// named on each), with the device's name and organization and the
 // absolute link that Emit adds. Values follow the catalogue's samples so
 // the two can be compared field by field.
+//
+// The audit entries, sign-ins and the bridge's events (devices, join and
+// help requests, session.started, workflow steps) are also built by the
+// producers' own code in TestProducersMatchTheFixtures, which fails when
+// the copy and the producer differ. The others stay copies only, because
+// their producers need a running console to call: the alert engine and
+// the date field alerts (alert.raised), alert.acknowledged, alert.summary,
+// maintenance.*, the ticket routes, quick support feedback, chat.waiting,
+// session.ended (the bridge reads it from the session table) and
+// webhook.test (it needs a target). Check them against the producer when
+// it changes.
 
 var at = httpx.TimeOf(time.Date(2026, 12, 5, 10, 15, 0, 123_000_000, time.UTC))
 
@@ -119,7 +130,7 @@ func producerEvents() map[integrations.Type]integrations.Event {
 	e.Device, e.Data = &integrations.Device{ID: "123456789"}, map[string]any{"hard": true}
 	out[e.Type] = e
 	e = ev(integrations.DeviceIDChanged)
-	e.Device, e.Link = &integrations.Device{ID: "123456790", Name: "pc-01"}, base+"/devices?open=123456790"
+	e.Device, e.OrganizationID, e.Link = &integrations.Device{ID: "123456790", Name: "pc-01"}, "3", base+"/devices?open=123456790"
 	e.Data = map[string]any{"old_id": "123456789", "new_id": "123456790", "source": "console"}
 	out[e.Type] = e
 	e = ev(integrations.JoinRequested)
@@ -131,14 +142,14 @@ func producerEvents() map[integrations.Type]integrations.Event {
 	e.Data = map[string]any{"id": "hr1", "message": "Printer does not print", "hostname": "pc-01"}
 	out[e.Type] = e
 	e = ev(integrations.HelpRequestClosed)
-	e.Device, e.Link = dev(), base+"/help-requests"
+	e.Device, e.OrganizationID, e.Link = dev(), "3", base+"/help-requests"
 	e.Data = map[string]any{"id": "hr1", "status": "resolved", "handled_by": "olga"}
 	out[e.Type] = e
 
 	// routes/tickets/events.go and its callers
 	ticket := func(ty integrations.Type, extra map[string]any) integrations.Event {
 		e := ev(ty)
-		e.Device, e.Subject, e.Link = dev(), "Printer broken", base+"/tickets?ticket=118"
+		e.Device, e.OrganizationID, e.Subject, e.Link = dev(), "3", "Printer broken", base+"/tickets?ticket=118"
 		e.Data = map[string]any{"id": "118", "title": "Printer broken", "description": "It prints nothing since Monday.",
 			"status": "open", "priority": "medium", "category": "hardware", "assigned_to": "olga", "created_by": "olga",
 			"source": "staff", "reporter": "Kim", "origin": "console"}
@@ -176,7 +187,7 @@ func producerEvents() map[integrations.Type]integrations.Event {
 
 	// routes/chat/mail.go
 	e = ev(integrations.ChatWaiting)
-	e.Device, e.Subject, e.Link = dev(), "Is anyone there?", base+"/chat?c=123456789"
+	e.Device, e.OrganizationID, e.Subject, e.Link = dev(), "3", "Is anyone there?", base+"/chat?c=123456789"
 	e.Data = map[string]any{"conversation_id": "123456789", "waiting_since": "2026-12-05T10:10:00Z", "message": "Is anyone there?", "assignee_id": ""}
 	out[e.Type] = e
 

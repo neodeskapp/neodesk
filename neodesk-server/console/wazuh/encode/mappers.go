@@ -1,7 +1,9 @@
 package encode
 
 import (
+	"encoding/json"
 	"errors"
+	"fmt"
 	"strconv"
 	"strings"
 
@@ -58,13 +60,65 @@ var mappers = map[integrations.Type]mapper{
 	integrations.WebhookTest: webhookTest,
 }
 
-// account writes an acting account known by its name only.
-func (e *event) account(name string) {
-	if empty(name) {
+// schedulePrefix starts the actor of what a fleet schedule did, with the
+// schedule's owner after it (api/fleet_workflow.go).
+const schedulePrefix = "schedule:"
+
+// systemActors are names producers write where no account acted: the
+// console's Web Remote viewer as a session's user (signal/handler.go).
+var systemActors = map[string]bool{"web_remote": true}
+
+// actor writes who acted, known by a name only: a fleet schedule
+// ("schedule:<owner>") is kind schedule with its owner as name, a name of
+// the server's own is kind system, anything else names an account.
+func (e *event) actor(name string) {
+	name = strings.TrimSpace(name)
+	kind := "account"
+	switch {
+	case name == "":
 		return
+	case strings.HasPrefix(name, schedulePrefix):
+		kind, name = "schedule", strings.TrimPrefix(name, schedulePrefix)
+	case systemActors[name]:
+		kind = "system"
 	}
 	e.l.str("neodesk.actor.name", name)
-	e.l.str("neodesk.actor.kind", "account")
+	e.l.str("neodesk.actor.kind", kind)
+}
+
+// count reads a number field of the data. A value that is no number is
+// unknown and left out; a number that isn't a whole number Wazuh holds,
+// or is below min, is refused: written it would say something else.
+func (e *event) count(path string, min int64, key ...string) error {
+	n, ok, err := number(e.get(key...))
+	switch {
+	case !ok:
+		return nil
+	case err != nil:
+		return &FinalError{Path: path, Reason: fmt.Sprintf("%s: %v", strings.Join(key, "."), err)}
+	case n < min:
+		return &FinalError{Path: path, Reason: fmt.Sprintf("%s is %d, below %d", strings.Join(key, "."), n, min)}
+	}
+	e.l.num(path, n)
+	return nil
+}
+
+// id reads an id the data has as a number, as its digits; a number that
+// isn't whole is refused.
+func (e *event) id(path string, key ...string) (bool, error) {
+	v := e.get(key...)
+	switch v := v.(type) {
+	case json.Number:
+		if !wholeDigits(v.String()) {
+			return false, &FinalError{Path: path, Reason: strings.Join(key, ".") + " is not a whole number: " + clip(v.String())}
+		}
+		e.l.str(path, v.String())
+		return true, nil
+	case string:
+		e.l.str(path, v)
+		return !empty(v), nil
+	}
+	return false, nil
 }
 
 // ownSeverity takes the event's own severity when it is one of NeoDesk's
@@ -107,7 +161,7 @@ func alertAcknowledged(e *event) error {
 	e.l.str("neodesk.alert.rule_name", e.text("rule_name"))
 	e.alertSeverity(e.text("severity"))
 	e.l.str("neodesk.alert.message", e.text("message"))
-	e.account(e.text("acknowledged_by"))
+	e.actor(e.text("acknowledged_by"))
 	return nil
 }
 
@@ -134,33 +188,36 @@ func alertSummary(e *event) error {
 	return nil
 }
 
-// deviceIDChanged: the device under its new id; what changed it is the
-// reason (integrations/bridge.go).
+// deviceIDChanged: the device under its new id, the id it had, and what
+// changed it as the reason (integrations/bridge.go).
 func deviceIDChanged(e *event) error {
+	e.l.str("neodesk.device.previous_id", e.text("old_id"))
 	e.l.str("neodesk.event.reason", e.text("source"))
 	return nil
 }
 
-// joinRequested: the address the request came from (bridge.go).
+// joinRequested: the device that asks names itself; the address is the
+// requester's, not one of a device the server knows (bridge.go).
 func joinRequested(e *event) error {
-	if e.ev.Device != nil && !empty(e.ev.Device.ID) {
-		e.l.str("neodesk.device.ip", e.text("ip"))
+	if ip := e.text("ip"); !empty(ip) {
+		e.l.str("neodesk.actor.kind", "device")
+		e.l.str("neodesk.actor.ip", ip)
 	}
 	return nil
 }
 
-// helpRequestOpened: the person's message; the device's host name names
-// the device when nothing else does (bridge.go).
+// helpRequestOpened: the person's message (bridge.go). The host name the
+// app sends is the device's word for itself and stays out; the device's
+// name comes from the inventory.
 func helpRequestOpened(e *event) error {
 	e.l.str("neodesk.event.message", e.text("message"))
-	e.deviceName = e.text("hostname")
 	return nil
 }
 
 // helpRequestClosed: how it was closed and who handled it (bridge.go).
 func helpRequestClosed(e *event) error {
 	e.l.str("neodesk.event.reason", e.text("status"))
-	e.account(e.text("handled_by"))
+	e.actor(e.text("handled_by"))
 	return nil
 }
 
@@ -195,7 +252,7 @@ func ticket(e *event) error {
 
 // session: the remote session's ids, where it came from and how it ran
 // (bridge.go, and the session feed's fields: kind, relay, unattended,
-// from_ip, recording_id, duration_s, reason).
+// from_ip, recording_id, duration_seconds, reason).
 func session(e *event) error {
 	l := e.l
 	l.str("neodesk.session.id", e.text("session_id"))
@@ -214,12 +271,12 @@ func session(e *event) error {
 	l.str("neodesk.session.from_id", e.text("from_id"))
 	l.str("neodesk.session.from_name", e.text("from_name"))
 	l.str("neodesk.session.from_ip", e.text("from_ip"))
-	if n, ok := number(e.get("duration_s")); ok && n >= 0 {
-		l.num("neodesk.session.duration_s", n)
+	if err := e.count("neodesk.session.duration_s", 0, "duration_seconds"); err != nil {
+		return err
 	}
 	l.str("neodesk.session.recording_id", e.text("recording_id"))
 	l.str("neodesk.event.reason", e.text("reason"))
-	e.account(e.text("username"))
+	e.actor(e.text("username"))
 	return nil
 }
 
@@ -227,6 +284,8 @@ func session(e *event) error {
 // (routes/onboard/feedback.go). The person's name and mail address stay
 // in NeoDesk.
 func quickSupportFeedback(e *event) error {
+	// the device name in this event is the app's own host name
+	e.nameNotFromInventory = true
 	e.l.str("neodesk.session.id", e.text("session_id"))
 	e.l.str("neodesk.session.from_name", e.text("helper_name"))
 	if answers, ok := e.get("answers").([]any); ok {
@@ -235,7 +294,7 @@ func quickSupportFeedback(e *event) error {
 			if m["kind"] != "rating" {
 				continue
 			}
-			if n, ok := number(m["value"]); ok {
+			if n, ok, err := number(m["value"]); ok && err == nil {
 				e.l.str("neodesk.session.rating", itoa(n))
 			}
 			break
@@ -254,7 +313,7 @@ func chatWaiting(e *event) error {
 // step's severity is the event's (bridge.go).
 func workflow(e *event) error {
 	e.l.str("neodesk.event.message", e.text("message"))
-	e.account(e.text("started_by"))
+	e.actor(e.text("started_by"))
 	if e.ev.Type == integrations.WorkflowAlert {
 		e.alertSeverity(e.text("severity"))
 		e.l.str("neodesk.alert.message", e.text("message"))
@@ -266,7 +325,7 @@ func workflow(e *event) error {
 // webhookTest: the test text and who sent it (integrations/webhook.go).
 func webhookTest(e *event) error {
 	e.l.str("neodesk.event.message", e.text("message"))
-	e.account(e.text("sent_by"))
+	e.actor(e.text("sent_by"))
 	return nil
 }
 
@@ -287,7 +346,11 @@ func audit(e *event) error {
 		e.category, e.level, e.subject = string(row.Category), row.Level, row.Description
 	}
 	l := e.l
-	if n, ok := number(e.get("audit", "seq")); ok {
+	if v := e.get("audit", "seq"); v != nil {
+		n, ok, err := number(v)
+		if !ok || err != nil || n < 1 {
+			return &FinalError{Path: "neodesk.audit.seq", Reason: "the audit entry's place in the chain is not a positive whole number: " + clip(fmt.Sprint(v))}
+		}
 		l.num("neodesk.audit.seq", n)
 	}
 	l.str("neodesk.audit.hash", e.text("audit", "hash"))
@@ -295,14 +358,16 @@ func audit(e *event) error {
 	l.str("neodesk.audit.action", action)
 	l.str("neodesk.audit.details", e.text("audit", "details"))
 
-	if id, ok := number(e.get("audit", "user_id")); ok {
-		l.str("neodesk.actor.id", itoa(id))
+	if ok, err := e.id("neodesk.actor.id", "audit", "user_id"); err != nil {
+		return err
+	} else if ok {
 		l.str("neodesk.actor.name", e.text("audit", "username"))
 		l.str("neodesk.actor.kind", "account")
 	}
 	l.str("neodesk.actor.ip", e.text("audit", "ip_address"))
-	if id, ok := number(e.get("audit", "target_user_id")); ok {
-		l.str("neodesk.target_user.id", itoa(id))
+	if ok, err := e.id("neodesk.target_user.id", "audit", "target_user_id"); err != nil {
+		return err
+	} else if ok {
 		l.str("neodesk.target_user.name", e.text("audit", "target_username"))
 	}
 	if strings.HasPrefix(string(e.ev.Type), "signin.") {
@@ -311,6 +376,21 @@ func audit(e *event) error {
 		l.str("neodesk.signin.channel", e.text("signin", "channel"))
 	}
 	return nil
+}
+
+// wholeDigits reports a whole number written with digits only, of any
+// size.
+func wholeDigits(s string) bool {
+	s = strings.TrimPrefix(s, "-")
+	if s == "" {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 func itoa(n int64) string { return strconv.FormatInt(n, 10) }
