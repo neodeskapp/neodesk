@@ -2602,7 +2602,17 @@
     "action_wazuh_pack_installed": "Wazuh：已安装内容包",
     "action_wazuh_pack_uninstall_failed": "Wazuh：内容包移除失败",
     "action_wazuh_pack_uninstalled": "Wazuh：已移除内容包",
-    "action_wazuh_pack_staged": "Wazuh：内容包已就绪，等待重启"
+    "action_wazuh_pack_staged": "Wazuh：内容包已就绪，等待重启",
+    "action_api_login_success_totp_bypassed": "客户端未进行必需的双因素验证即登录",
+    "action_console_device_login_allowed": "桌面应用登录已批准",
+    "action_console_device_login_denied": "桌面应用登录被拒绝",
+    "action_device_revoked": "设备访问权限已撤销",
+    "action_help_request": "设备已发出求助请求",
+    "action_help_request_accept": "求助请求已受理",
+    "action_help_request_resolve": "求助请求已解决",
+    "action_oidc_config_updated": "OIDC 配置已更新",
+    "action_quick_support_allowed": "快速支持会话已允许",
+    "action_quick_support_declined": "快速支持会话已拒绝"
   },
   "generator": {
     "errors": {

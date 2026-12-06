@@ -2604,7 +2604,17 @@
     "action_wazuh_pack_installed": "Wazuh: obsahový balíček nainstalován",
     "action_wazuh_pack_uninstall_failed": "Wazuh: odebrání obsahového balíčku selhalo",
     "action_wazuh_pack_uninstalled": "Wazuh: obsahový balíček odebrán",
-    "action_wazuh_pack_staged": "Wazuh: obsahový balíček připraven, čeká na restart"
+    "action_wazuh_pack_staged": "Wazuh: obsahový balíček připraven, čeká na restart",
+    "action_api_login_success_totp_bypassed": "Klient se přihlásil bez požadovaného dvoufaktorového ověření",
+    "action_console_device_login_allowed": "Přihlášení v desktopové aplikaci schváleno",
+    "action_console_device_login_denied": "Přihlášení v desktopové aplikaci zamítnuto",
+    "action_device_revoked": "Přístup zařízení odebrán",
+    "action_help_request": "Ze zařízení byla vyžádána pomoc",
+    "action_help_request_accept": "Žádost o pomoc přijata",
+    "action_help_request_resolve": "Žádost o pomoc vyřešena",
+    "action_oidc_config_updated": "Konfigurace OIDC aktualizována",
+    "action_quick_support_allowed": "Relace rychlé podpory povolena",
+    "action_quick_support_declined": "Relace rychlé podpory odmítnuta"
   },
   "generator": {
     "errors": {

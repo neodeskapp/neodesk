@@ -2602,7 +2602,17 @@
     "action_wazuh_pack_installed": "Wazuh: inhoudspakket geïnstalleerd",
     "action_wazuh_pack_uninstall_failed": "Wazuh: verwijderen van inhoudspakket mislukt",
     "action_wazuh_pack_uninstalled": "Wazuh: inhoudspakket verwijderd",
-    "action_wazuh_pack_staged": "Wazuh: inhoudspakket klaargezet, wacht op herstart"
+    "action_wazuh_pack_staged": "Wazuh: inhoudspakket klaargezet, wacht op herstart",
+    "action_api_login_success_totp_bypassed": "Client aangemeld zonder verplichte tweefactorauthenticatie",
+    "action_console_device_login_allowed": "Aanmelding in de desktop-app goedgekeurd",
+    "action_console_device_login_denied": "Aanmelding in de desktop-app geweigerd",
+    "action_device_revoked": "Toegang van apparaat ingetrokken",
+    "action_help_request": "Hulp gevraagd vanaf een apparaat",
+    "action_help_request_accept": "Hulpverzoek geaccepteerd",
+    "action_help_request_resolve": "Hulpverzoek afgehandeld",
+    "action_oidc_config_updated": "OIDC-configuratie bijgewerkt",
+    "action_quick_support_allowed": "Sessie voor snelle hulp toegestaan",
+    "action_quick_support_declined": "Sessie voor snelle hulp geweigerd"
   },
   "generator": {
     "errors": {

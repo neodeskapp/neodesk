@@ -2608,7 +2608,17 @@
     "action_wazuh_pack_installed": "Wazuh: कंटेंट पैक इंस्टॉल किया गया",
     "action_wazuh_pack_uninstall_failed": "Wazuh: कंटेंट पैक नहीं हटा",
     "action_wazuh_pack_uninstalled": "Wazuh: कंटेंट पैक हटाया गया",
-    "action_wazuh_pack_staged": "Wazuh: कंटेंट पैक तैयार, रीस्टार्ट की प्रतीक्षा में"
+    "action_wazuh_pack_staged": "Wazuh: कंटेंट पैक तैयार, रीस्टार्ट की प्रतीक्षा में",
+    "action_api_login_success_totp_bypassed": "क्लाइंट ने ज़रूरी दो-कारक प्रमाणीकरण के बिना साइन इन किया",
+    "action_console_device_login_allowed": "डेस्कटॉप ऐप का साइन-इन मंज़ूर किया गया",
+    "action_console_device_login_denied": "डेस्कटॉप ऐप का साइन-इन अस्वीकार किया गया",
+    "action_device_revoked": "डिवाइस की पहुँच रद्द की गई",
+    "action_help_request": "डिवाइस से सहायता माँगी गई",
+    "action_help_request_accept": "सहायता अनुरोध स्वीकार किया गया",
+    "action_help_request_resolve": "सहायता अनुरोध हल किया गया",
+    "action_oidc_config_updated": "OIDC कॉन्फ़िगरेशन अपडेट किया गया",
+    "action_quick_support_allowed": "त्वरित सहायता सत्र की अनुमति दी गई",
+    "action_quick_support_declined": "त्वरित सहायता सत्र अस्वीकार किया गया"
   },
   "generator": {
     "errors": {

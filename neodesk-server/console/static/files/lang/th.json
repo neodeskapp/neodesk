@@ -2608,7 +2608,17 @@
     "action_wazuh_pack_installed": "Wazuh: ติดตั้งแพ็กเนื้อหาแล้ว",
     "action_wazuh_pack_uninstall_failed": "Wazuh: นำแพ็กเนื้อหาออกไม่สำเร็จ",
     "action_wazuh_pack_uninstalled": "Wazuh: นำแพ็กเนื้อหาออกแล้ว",
-    "action_wazuh_pack_staged": "Wazuh: เตรียมแพ็กเนื้อหาแล้ว รอการรีสตาร์ต"
+    "action_wazuh_pack_staged": "Wazuh: เตรียมแพ็กเนื้อหาแล้ว รอการรีสตาร์ต",
+    "action_api_login_success_totp_bypassed": "ไคลเอนต์ลงชื่อเข้าใช้โดยไม่ผ่านการยืนยันตัวตนแบบสองปัจจัยที่กำหนด",
+    "action_console_device_login_allowed": "อนุมัติการลงชื่อเข้าใช้ในแอปเดสก์ท็อปแล้ว",
+    "action_console_device_login_denied": "ปฏิเสธการลงชื่อเข้าใช้ในแอปเดสก์ท็อปแล้ว",
+    "action_device_revoked": "เพิกถอนสิทธิ์การเข้าถึงของอุปกรณ์แล้ว",
+    "action_help_request": "มีการขอความช่วยเหลือจากอุปกรณ์",
+    "action_help_request_accept": "รับคำขอความช่วยเหลือแล้ว",
+    "action_help_request_resolve": "ดำเนินการตามคำขอความช่วยเหลือเสร็จแล้ว",
+    "action_oidc_config_updated": "อัปเดตการตั้งค่า OIDC แล้ว",
+    "action_quick_support_allowed": "อนุญาตเซสชันความช่วยเหลือด่วนแล้ว",
+    "action_quick_support_declined": "ปฏิเสธเซสชันความช่วยเหลือด่วนแล้ว"
   },
   "generator": {
     "errors": {

@@ -2608,7 +2608,17 @@
     "action_wazuh_pack_installed": "Wazuh: sisältöpaketti asennettu",
     "action_wazuh_pack_uninstall_failed": "Wazuh: sisältöpaketin poisto epäonnistui",
     "action_wazuh_pack_uninstalled": "Wazuh: sisältöpaketti poistettu",
-    "action_wazuh_pack_staged": "Wazuh: sisältöpaketti valmisteltu, odottaa uudelleenkäynnistystä"
+    "action_wazuh_pack_staged": "Wazuh: sisältöpaketti valmisteltu, odottaa uudelleenkäynnistystä",
+    "action_api_login_success_totp_bypassed": "Asiakasohjelma kirjautui sisään ilman vaadittua kaksivaiheista tunnistautumista",
+    "action_console_device_login_allowed": "Työpöytäsovelluksen kirjautuminen hyväksytty",
+    "action_console_device_login_denied": "Työpöytäsovelluksen kirjautuminen evätty",
+    "action_device_revoked": "Laitteen käyttöoikeus peruttu",
+    "action_help_request": "Laitteelta pyydetty apua",
+    "action_help_request_accept": "Apupyyntö hyväksytty",
+    "action_help_request_resolve": "Apupyyntö ratkaistu",
+    "action_oidc_config_updated": "OIDC-asetukset päivitetty",
+    "action_quick_support_allowed": "Pikatuki-istunto sallittu",
+    "action_quick_support_declined": "Pikatuki-istunto hylätty"
   },
   "generator": {
     "errors": {

@@ -2614,7 +2614,17 @@
     "action_wazuh_pack_installed": "Wazuh: пакет вмісту встановлено",
     "action_wazuh_pack_uninstall_failed": "Wazuh: не вдалося видалити пакет вмісту",
     "action_wazuh_pack_uninstalled": "Wazuh: пакет вмісту видалено",
-    "action_wazuh_pack_staged": "Wazuh: пакет вмісту підготовлено, чекає на перезапуск"
+    "action_wazuh_pack_staged": "Wazuh: пакет вмісту підготовлено, чекає на перезапуск",
+    "action_api_login_success_totp_bypassed": "Клієнт увійшов без обов’язкової двофакторної автентифікації",
+    "action_console_device_login_allowed": "Вхід у настільний застосунок схвалено",
+    "action_console_device_login_denied": "Вхід у настільний застосунок відхилено",
+    "action_device_revoked": "Доступ пристрою відкликано",
+    "action_help_request": "З пристрою надійшов запит на допомогу",
+    "action_help_request_accept": "Запит на допомогу прийнято",
+    "action_help_request_resolve": "Запит на допомогу вирішено",
+    "action_oidc_config_updated": "Конфігурацію OIDC оновлено",
+    "action_quick_support_allowed": "Сеанс швидкої підтримки дозволено",
+    "action_quick_support_declined": "Сеанс швидкої підтримки відхилено"
   },
   "generator": {
     "errors": {

@@ -2606,7 +2606,17 @@
     "action_wazuh_pack_installed": "Wazuh : pack de contenu installé",
     "action_wazuh_pack_uninstall_failed": "Wazuh : échec de la suppression du pack de contenu",
     "action_wazuh_pack_uninstalled": "Wazuh : pack de contenu supprimé",
-    "action_wazuh_pack_staged": "Wazuh : pack de contenu préparé, en attente d'un redémarrage"
+    "action_wazuh_pack_staged": "Wazuh : pack de contenu préparé, en attente d'un redémarrage",
+    "action_api_login_success_totp_bypassed": "Client connecté sans l’authentification à deux facteurs requise",
+    "action_console_device_login_allowed": "Connexion à l’application de bureau approuvée",
+    "action_console_device_login_denied": "Connexion à l’application de bureau refusée",
+    "action_device_revoked": "Accès de l’appareil révoqué",
+    "action_help_request": "Aide demandée depuis un appareil",
+    "action_help_request_accept": "Demande d’aide acceptée",
+    "action_help_request_resolve": "Demande d’aide résolue",
+    "action_oidc_config_updated": "Configuration OIDC mise à jour",
+    "action_quick_support_allowed": "Session d’assistance rapide autorisée",
+    "action_quick_support_declined": "Session d’assistance rapide refusée"
   },
   "generator": {
     "errors": {

@@ -2602,7 +2602,17 @@
     "action_wazuh_pack_installed": "Wazuh: pacchetto di contenuti installato",
     "action_wazuh_pack_uninstall_failed": "Wazuh: rimozione del pacchetto di contenuti non riuscita",
     "action_wazuh_pack_uninstalled": "Wazuh: pacchetto di contenuti rimosso",
-    "action_wazuh_pack_staged": "Wazuh: pacchetto di contenuti pronto, in attesa di un riavvio"
+    "action_wazuh_pack_staged": "Wazuh: pacchetto di contenuti pronto, in attesa di un riavvio",
+    "action_api_login_success_totp_bypassed": "Accesso del client senza l’autenticazione a due fattori richiesta",
+    "action_console_device_login_allowed": "Accesso all’app desktop approvato",
+    "action_console_device_login_denied": "Accesso all’app desktop negato",
+    "action_device_revoked": "Accesso del dispositivo revocato",
+    "action_help_request": "Aiuto richiesto da un dispositivo",
+    "action_help_request_accept": "Richiesta di aiuto accettata",
+    "action_help_request_resolve": "Richiesta di aiuto risolta",
+    "action_oidc_config_updated": "Configurazione OIDC aggiornata",
+    "action_quick_support_allowed": "Sessione di assistenza rapida consentita",
+    "action_quick_support_declined": "Sessione di assistenza rapida rifiutata"
   },
   "generator": {
     "errors": {

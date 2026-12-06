@@ -2608,7 +2608,17 @@
     "action_wazuh_pack_installed": "Wazuh: indholdspakke installeret",
     "action_wazuh_pack_uninstall_failed": "Wazuh: fjernelse af indholdspakke mislykkedes",
     "action_wazuh_pack_uninstalled": "Wazuh: indholdspakke fjernet",
-    "action_wazuh_pack_staged": "Wazuh: indholdspakke klargjort, venter på genstart"
+    "action_wazuh_pack_staged": "Wazuh: indholdspakke klargjort, venter på genstart",
+    "action_api_login_success_totp_bypassed": "Klient logget ind uden påkrævet totrinsbekræftelse",
+    "action_console_device_login_allowed": "Login i desktopappen godkendt",
+    "action_console_device_login_denied": "Login i desktopappen afvist",
+    "action_device_revoked": "Enhedens adgang tilbagekaldt",
+    "action_help_request": "Der blev bedt om hjælp fra en enhed",
+    "action_help_request_accept": "Anmodning om hjælp accepteret",
+    "action_help_request_resolve": "Anmodning om hjælp løst",
+    "action_oidc_config_updated": "OIDC-konfiguration opdateret",
+    "action_quick_support_allowed": "Hurtig supportsession tilladt",
+    "action_quick_support_declined": "Hurtig supportsession afvist"
   },
   "generator": {
     "errors": {

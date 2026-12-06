@@ -2602,7 +2602,17 @@
     "action_wazuh_pack_installed": "Wazuh: paquete de contenido instalado",
     "action_wazuh_pack_uninstall_failed": "Wazuh: error al eliminar el paquete de contenido",
     "action_wazuh_pack_uninstalled": "Wazuh: paquete de contenido eliminado",
-    "action_wazuh_pack_staged": "Wazuh: paquete de contenido preparado, espera un reinicio"
+    "action_wazuh_pack_staged": "Wazuh: paquete de contenido preparado, espera un reinicio",
+    "action_api_login_success_totp_bypassed": "El cliente inició sesión sin la autenticación de doble factor requerida",
+    "action_console_device_login_allowed": "Inicio de sesión en la aplicación de escritorio aprobado",
+    "action_console_device_login_denied": "Inicio de sesión en la aplicación de escritorio denegado",
+    "action_device_revoked": "Acceso del dispositivo revocado",
+    "action_help_request": "Se solicitó ayuda desde un dispositivo",
+    "action_help_request_accept": "Solicitud de ayuda aceptada",
+    "action_help_request_resolve": "Solicitud de ayuda resuelta",
+    "action_oidc_config_updated": "Configuración de OIDC actualizada",
+    "action_quick_support_allowed": "Sesión de soporte rápido permitida",
+    "action_quick_support_declined": "Sesión de soporte rápido rechazada"
   },
   "generator": {
     "errors": {
