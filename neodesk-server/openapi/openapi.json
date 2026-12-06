@@ -23532,7 +23532,7 @@
    "patch": {
     "operationId": "wazuhAlertImportUpdate",
     "summary": "Change a connection's alert import",
-    "description": "Switch the import on or off and change its settings. Switching on needs the indexer's address, user and password, and starts from that moment, or backfill_hours before it; alerts read back are kept but raise no NeoDesk alert. Writes wazuh_alert_import_changed to the audit log.",
+    "description": "Switch the import on or off and change its settings. Switching on needs the indexer's address, user and password, and on an organization's connection the agent sync; it starts a new feed from that moment, or backfill_hours before it; alerts read back are kept but raise no NeoDesk alert. An organization's connection imports only its own agents' alerts. The reader misses an alert that reaches the indexer later than reach_minutes after its own time. Writes wazuh_alert_import_changed to the audit log.",
     "tags": [
      "wazuh"
     ],
@@ -23654,7 +23654,7 @@
    "post": {
     "operationId": "wazuhAlertImportPoll",
     "summary": "Read a connection's new alerts now",
-    "description": "Runs one poll as the job does every 15 seconds, within the poller's share of the connection's request budget, and answers what it did.",
+    "description": "Runs one poll as the job does every 15 seconds, within the reader's share of the connection's request budget, and answers what it did. The reader covers alerts from the switch-on (or up to a day before it) up to now, and alerts the indexer takes in up to the connection's reach_minutes after their own time; an alert that reaches the indexer later than that is missed.",
     "tags": [
      "wazuh"
     ],
@@ -128284,7 +128284,7 @@
    },
    "WazuhAlertImport": {
     "type": "object",
-    "description": "A connection's alert import and its poller",
+    "description": "A connection's alert import and its reader",
     "properties": {
      "connection_id": {
       "type": "string",
@@ -128304,15 +128304,27 @@
      },
      "backfill_hours": {
       "type": "integer",
-      "description": "How far back a switch-on reads, 0 to 24"
+      "description": "How far back a switch-on reads, 0 to 24; alerts read back are kept and never raised"
+     },
+     "reach_minutes": {
+      "type": "integer",
+      "description": "How far back the second walk rereads, 1 to 1440, 60 by default. An alert the indexer takes in later than this after its own time is missed"
      },
      "state": {
       "type": "string",
-      "description": "off, no_indexer, waiting (on, no poll yet), ok, behind (the poller used its share of the budget and catches up) or failing"
+      "description": "off, no_indexer, no_agents (an organization's connection without the agent sync), waiting (on, no poll yet), ok, behind (the reader used its share of the budget and catches up), raising (it waits for the alert rules), stalled (it can't follow the feed) or failing"
      },
      "reason": {
       "type": "string",
-      "description": "Why, for no_indexer, behind and failing, in NeoDesk's words"
+      "description": "Why, for every state but off, waiting and ok, in NeoDesk's words"
+     },
+     "stalled_since_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time since when the reader can't follow the feed; null when it can"
      },
      "last_run_at": {
       "type": [
@@ -128330,25 +128342,33 @@
       "format": "date-time",
       "description": "RFC 3339 time of the last poll that read everything without an error"
      },
-     "started_at": {
+     "start_at": {
       "type": [
        "string",
        "null"
       ],
       "format": "date-time",
-      "description": "RFC 3339 time the import was switched on"
+      "description": "RFC 3339 time the current feed reads from: the switch-on, or up to a day before it"
      },
-     "read_up_to": {
+     "live_at": {
       "type": [
        "string",
        "null"
       ],
       "format": "date-time",
-      "description": "RFC 3339 time of the last alert read, or where the reading starts"
+      "description": "RFC 3339 time from which the feed's alerts raise: the switch-on or the last change of address or group"
+     },
+     "read_up_to_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the last alert the main walk read, or where it starts"
      },
      "lag_seconds": {
       "type": "number",
-      "description": "Seconds since the poller last read everything the indexer had"
+      "description": "Seconds since the reader last read everything up to now"
      },
      "last_error": {
       "type": "string",
@@ -128358,33 +128378,77 @@
       "type": "integer",
       "description": "Requests the last poll sent"
      },
+     "requests_per_poll_count": {
+      "type": "integer",
+      "description": "The reader's share of the connection's request budget: requests a poll at most"
+     },
+     "page_size_count": {
+      "type": "integer",
+      "description": "Alerts one request reads: smaller after answers too large to read, larger again after 20 good polls"
+     },
      "imported_count": {
       "type": "integer",
-      "description": "Alerts kept since the switch-on, storms counted once"
+      "description": "Alerts kept since the feed began, storms counted once"
      },
      "collapsed_count": {
       "type": "integer",
-      "description": "Alerts that joined a storm's row since the switch-on"
+      "description": "Alerts that joined a storm's row"
      },
      "about_neodesk_count": {
       "type": "integer",
-      "description": "Rows about NeoDesk's own events since the switch-on"
+      "description": "Rows about NeoDesk's events (this installation's never raise)"
      },
-     "skipped_count": {
+     "unreadable_count": {
       "type": "integer",
-      "description": "Alerts passed by since the switch-on because they had no usable level"
+      "description": "Hits skipped because their types, sizes or sort values couldn't be read"
+     },
+     "skipped_foreign_count": {
+      "type": "integer",
+      "description": "Alerts of agents an organization's connection doesn't have, skipped"
+     },
+     "future_count": {
+      "type": "integer",
+      "description": "Hits timestamped more than two minutes ahead, skipped"
+     },
+     "late_count": {
+      "type": "integer",
+      "description": "Alerts the second walk found: taken in by the indexer after the main walk had passed their time"
      },
      "pruned_count": {
       "type": "integer",
-      "description": "Rows removed by the retention since the switch-on"
+      "description": "Rows removed after the days they are kept"
+     },
+     "capped_count": {
+      "type": "integer",
+      "description": "Rows removed by the row cap"
+     },
+     "expired_count": {
+      "type": "integer",
+      "description": "Rows that waited for the alert rules longer than a day and were never raised"
+     },
+     "unfit_count": {
+      "type": "integer",
+      "description": "Rows not raised because their device or organization no longer fit when it was their turn"
+     },
+     "raised_count": {
+      "type": "integer",
+      "description": "Alerts the alert rules raised from this feed"
+     },
+     "pending_count": {
+      "type": "integer",
+      "description": "Rows waiting for the alert rules; at 2,000 the reader waits"
      },
      "row_count": {
       "type": "integer",
       "description": "Rows kept now"
      },
-     "requests_per_poll_count": {
-      "type": "integer",
-      "description": "The poller's share of the connection's request budget: requests a poll at most"
+     "capped_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time the row cap last removed rows; null when never"
      }
     }
    },
@@ -128394,7 +128458,7 @@
     "properties": {
      "enabled": {
       "type": "boolean",
-      "description": "Read alerts from the indexer every 15 seconds"
+      "description": "Read alerts from the indexer every 15 seconds; needs the indexer's login, and on an organization's connection the agent sync"
      },
      "min_level": {
       "type": "integer",
@@ -128407,6 +128471,10 @@
      "backfill_hours": {
       "type": "integer",
       "description": "How far back the next switch-on reads, 0 to 24"
+     },
+     "reach_minutes": {
+      "type": "integer",
+      "description": "How far back the second walk rereads, 1 to 1440"
      }
     }
    },
@@ -128428,23 +128496,43 @@
      },
      "duplicate_count": {
       "type": "integer",
-      "description": "Alerts read before (the overlap)"
+      "description": "Alerts read before"
+     },
+     "late_count": {
+      "type": "integer",
+      "description": "New rows the second walk found"
      },
      "neodesk_count": {
       "type": "integer",
-      "description": "New rows about NeoDesk's own events"
+      "description": "New rows about NeoDesk's events"
      },
-     "skipped_count": {
+     "unreadable_count": {
       "type": "integer",
-      "description": "Alerts passed by because they had no usable level"
+      "description": "Hits that couldn't be read"
+     },
+     "skipped_foreign_count": {
+      "type": "integer",
+      "description": "Alerts of agents the organization's connection doesn't have"
+     },
+     "future_count": {
+      "type": "integer",
+      "description": "Hits timestamped more than two minutes ahead"
      },
      "hidden_count": {
       "type": "integer",
       "description": "Members of alerts left out because they were not of the expected form"
      },
-     "raised_count": {
+     "handed_count": {
       "type": "integer",
       "description": "Rows handed to the alert rules"
+     },
+     "raised_count": {
+      "type": "integer",
+      "description": "Alerts the rules raised"
+     },
+     "unfit_count": {
+      "type": "integer",
+      "description": "Rows not raised because their device or organization no longer fit"
      },
      "request_count": {
       "type": "integer",
@@ -128452,11 +128540,23 @@
      },
      "caught_up": {
       "type": "boolean",
-      "description": "The poll read everything the indexer had"
+      "description": "The main walk read everything up to now"
      },
      "behind": {
       "type": "boolean",
-      "description": "The poll stopped at its share of the request budget"
+      "description": "A walk stopped at the share of the request budget"
+     },
+     "raising": {
+      "type": "boolean",
+      "description": "The reader waited for the alert rules"
+     },
+     "rechecked": {
+      "type": "boolean",
+      "description": "The second walk had a turn"
+     },
+     "stalled": {
+      "type": "string",
+      "description": "Why the reader can't follow the feed; empty when it can"
      },
      "duration_ms": {
       "type": "integer",
@@ -128495,7 +128595,7 @@
    },
    "WazuhAlert": {
     "type": "object",
-    "description": "An imported Wazuh alert, or a storm of one rule on one agent",
+    "description": "An imported Wazuh alert, or a storm of one rule on one agent and device",
     "properties": {
      "id": {
       "type": "integer",
@@ -128511,19 +128611,19 @@
      },
      "manager": {
       "type": "string",
-      "description": "The Wazuh manager that raised the first alert of the row; empty when its name is not of the form Wazuh allows"
+      "description": "The Wazuh manager that raised the row's first alert; empty when its name is not of the form Wazuh allows"
      },
      "alert_id": {
       "type": "string",
-      "description": "Wazuh's ID of the first alert of the row, unique on its manager only; empty when not of Wazuh's form"
+      "description": "Wazuh's ID of the row's first alert, unique on its manager only; empty when not of Wazuh's form"
      },
-     "time": {
+     "occurred_at": {
       "type": [
        "string",
        "null"
       ],
       "format": "date-time",
-      "description": "RFC 3339 time of the first alert of the row as Wazuh stamped it"
+      "description": "RFC 3339 time of the row's first alert as Wazuh stamped it"
      },
      "first_at": {
       "type": [
@@ -128553,6 +128653,18 @@
       "format": "date-time",
       "description": "RFC 3339 time NeoDesk read the row's first alert"
      },
+     "live": {
+      "type": "boolean",
+      "description": "The alert is from after the switch-on; backfilled ones are false and never raise"
+     },
+     "late": {
+      "type": "boolean",
+      "description": "The second walk found it: the indexer took it in after the main walk had passed its time"
+     },
+     "current_feed": {
+      "type": "boolean",
+      "description": "The row belongs to the connection's current feed; rows of an earlier address, group or switch-on are history"
+     },
      "agent_id": {
       "type": "string",
       "description": "The Wazuh agent's ID; empty when the alert named none of Wazuh's form"
@@ -128563,11 +128675,11 @@
      },
      "device_id": {
       "type": "string",
-      "description": "The device the agent was linked to when the alert was read; empty for an agent linked to none"
+      "description": "The device the agent was linked to when the alert was read; empty for none. It follows the device's id; a deleted device's alerts go"
      },
      "org_id": {
       "type": "string",
-      "description": "The organization of the row: the connection's, or on a connection of the server the linked device's; empty for none"
+      "description": "The organization of the row: the connection's, or on a server-wide connection the device's; empty for none"
      },
      "level": {
       "type": "integer",
@@ -128601,19 +128713,19 @@
      },
      "about_neodesk": {
       "type": "boolean",
-      "description": "The alert is about an event NeoDesk sent to Wazuh; it raises a NeoDesk alert only through a rule that asks for such alerts"
+      "description": "The alert is about an event NeoDesk sent to Wazuh"
      },
      "own_event": {
       "type": "boolean",
-      "description": "The event was sent by this NeoDesk installation"
+      "description": "The event was sent by this NeoDesk installation: the alert never raises a NeoDesk alert"
      },
      "hidden_count": {
       "type": "integer",
       "description": "Members of the alert that were not of the expected form and were left out"
      },
-     "link": {
+     "raise_state": {
       "type": "string",
-      "description": "Opens the alert in the Wazuh dashboard; empty without the connection's dashboard address"
+      "description": "What the alert rules did with it: none (kept only), pending, done, unfit (its device or organization no longer fit) or expired"
      }
     }
    },

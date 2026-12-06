@@ -3,10 +3,15 @@ package wazuh
 // The alerts NeoDesk reads from a connection's indexer (B3).
 //
 //	GET    /api/integrations/wazuh/connections/{id}/alert-import       the import's settings and the poller's state
-//	PATCH  /api/integrations/wazuh/connections/{id}/alert-import       {enabled, min_level, keep_days, backfill_hours}
+//	PATCH  /api/integrations/wazuh/connections/{id}/alert-import       {enabled, min_level, keep_days, backfill_hours, reach_minutes}
 //	POST   /api/integrations/wazuh/connections/{id}/alert-import/poll  run a poll now
 //	GET    /api/integrations/wazuh/alerts                               ?connection_id=&device_id=&min_level=&rule_id=&group=&from=&to=&about_neodesk=&linked=&offset=&limit=
 //	GET    /api/devices/{id}/wazuh/alerts                               ?min_level=&from=&to=&about_neodesk=&offset=&limit=
+//
+// What the reader covers: alerts from the switch-on (or up to a day
+// before it) up to now, and alerts the indexer takes in up to the reach
+// (60 minutes unless set, at most a day) after their own time. An alert
+// that reaches the indexer later than that is missed.
 //
 // Who sees what: the routes under the connection and the list of all
 // imported alerts need server.config, like every connection route; that
@@ -70,8 +75,8 @@ func (h *handlers) updateAlertImport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(changed) > 0 {
-		_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_alert_import_changed", fmt.Sprintf("%s: changed %s; import %s, from level %d, kept %d days, backfill %d hours",
-			core.Label(c), strings.Join(changed, ", "), onOff(st.Enabled), st.MinLevel, st.KeepDays, st.BackfillHours))
+		_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_alert_import_changed", fmt.Sprintf("%s: changed %s; import %s, from level %d, kept %d days, backfill %d hours, reach %d minutes",
+			core.Label(c), strings.Join(changed, ", "), onOff(st.Enabled), st.MinLevel, st.KeepDays, st.BackfillHours, st.ReachMinutes))
 	}
 	kit.OK(w, r, st)
 }
