@@ -158,7 +158,7 @@ jobs:
             race=
             tests=$(jq -nc '{include: (
               [range(1;5) | {db: "sqlite", shard: ., shards: 4, set: "go-sqlite", packages: ""}] +
-              [{db: "postgres", shard: 1, shards: 1, set: "go-postgres", packages: "./console/store,./db,./migrate"}]
+              [{db: "postgres", shard: 1, shards: 1, set: "go-postgres", packages: "./console/store,./db,./migrate,./console/devicefields,./console/wazuh"}]
             )}')
           fi
           {
@@ -1076,16 +1076,16 @@ jobs:
       - name: Start Wazuh ${{ matrix.version }}
         env:
           VERSION: ${{ matrix.version }}
-        run: .github/test-wazuh/up.sh start "$VERSION" "$RUNNER_TEMP/wazuh"
+        run: .github/test-wazuh/up.sh start "$VERSION" "$RUNNER_TEMP/wazuh" --agent
 
       # NEODESK_WAZUH_REQUIRED makes a missing fixture a failure: a job that
       # lost its Wazuh fails instead of skipping the test
-      - name: Test a connection against it
+      - name: Test a connection and the agent sync against it
         working-directory: neodesk-server
         env:
           NEODESK_WAZUH_ENV: ${{ runner.temp }}/wazuh/env
           NEODESK_WAZUH_REQUIRED: '1'
-        run: go test ./console/routes/wazuh/ -run '^TestLiveConnection$' -count=1 -v -timeout 15m
+        run: go test ./console/routes/wazuh/ -run '^TestLive(Connection|Agents)$' -count=1 -v -timeout 15m
 
       # The content pack through NeoDesk's API with the connection's own
       # user: a partial install the test completes by declaring a list in
