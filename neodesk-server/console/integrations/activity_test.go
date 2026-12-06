@@ -76,7 +76,7 @@ func TestActivityEventsAsTheQueueHoldsThem(t *testing.T) {
 			wantData(t, ev, want)
 		}
 		check(SessionFileTransfer, "111111111", "", "", map[string]any{"from_id": "222222222", "from_name": "OPS-PC", "from_ip": "198.51.100.7",
-			"direction": "upload", "path": `C:\Users\ann`, "file_name": "report.xlsx", "file_count": 3, "size": 5120, "reported_by": "device"})
+			"direction": "upload", "path": `C:\Users\ann`, "file_name": "report.xlsx", "file_count": 3, "size_bytes": 5120, "reported_by": "device"})
 		check(SessionAlarm, "111111111", "", "ip_not_allowed", map[string]any{"alarm": "ip_not_allowed", "from_id": "", "from_ip": "203.0.113.9",
 			"details": `{"ip":"203.0.113.9"}`, "reported_by": "device"})
 		check(SessionRefused, "111111111", "", "initiator_feature_off", map[string]any{"from_id": "222222222", "from_ip": "198.51.100.7",
@@ -93,7 +93,7 @@ func TestActivityEventsAsTheQueueHoldsThem(t *testing.T) {
 		if _, has := out.Data["file_count"]; has {
 			t.Errorf("a transfer without a count: %v", out.Data)
 		}
-		if _, has := out.Data["size"]; has {
+		if _, has := out.Data["size_bytes"]; has {
 			t.Errorf("a transfer without a size: %v", out.Data)
 		}
 		// a run the device gave no exit code for has none
@@ -139,7 +139,7 @@ func TestFileNamesOnlyWhereTheTargetAsks(t *testing.T) {
 			}
 			return evs[0].Data
 		}
-		if d := got(plain); d["path"] != "" || d["file_name"] != "" || d["size"] != float64(10) {
+		if d := got(plain); d["path"] != "" || d["file_name"] != "" || d["size_bytes"] != float64(10) {
 			t.Errorf("without the setting: %v", d)
 		}
 		if d := got(named); d["path"] != `C:\Users\ann` || d["file_name"] != "salaries.xlsx" {

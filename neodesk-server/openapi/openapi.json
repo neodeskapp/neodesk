@@ -106861,7 +106861,7 @@
       "type": "integer",
       "description": "How many files the transfer had; left out when the report doesn't say."
      },
-     "size": {
+     "size_bytes": {
       "type": "integer",
       "description": "Bytes of all files together; left out when the report lists fewer files than it had (the client lists ten at most)."
      },

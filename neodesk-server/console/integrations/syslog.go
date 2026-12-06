@@ -746,7 +746,7 @@ func cefEventDetails(ev Event, add func(string, string), custom func(string, str
 			custom("cs3", "direction", cefDataValue(d["direction"]))
 			add("filePath", cefDataValue(d["path"]))
 			add("fname", cefDataValue(d["file_name"]))
-			add("fsize", cefDataValue(d["size"]))
+			add("fsize", cefDataValue(d["size_bytes"]))
 			custom("cn2", "fileCount", cefDataValue(d["file_count"]))
 			custom("cs5", "reportedBy", cefDataValue(d["reported_by"]))
 		case SessionAlarm:

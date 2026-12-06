@@ -110,7 +110,7 @@ func (s *Service) translate(ctx context.Context, ev events.Event) (Event, bool) 
 		data := map[string]any{"from_id": d["peer_id"], "from_name": d["peer_name"], "from_ip": d["ip"],
 			"direction": d["direction"], "path": d["path"], "file_name": d["file_name"], "reported_by": "device"}
 		setNumber(data, "file_count", d["file_count"])
-		setNumber(data, "size", d["size"])
+		setNumber(data, "size_bytes", d["size"])
 		out.Data = data
 	case events.EventSessionAlarm:
 		out.Type, out.Device, out.Link = SessionAlarm, device(d["host_id"]), DeviceLink(d["host_id"])
