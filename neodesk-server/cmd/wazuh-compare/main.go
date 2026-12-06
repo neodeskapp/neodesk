@@ -8,8 +8,15 @@
 //
 // The field table is Go code, so main's is read by building main's
 // catalogue sources in a scratch module (they import only the standard
-// library) and printing its Fields as JSON. Exit status 0 when nothing
-// breaks, 1 when something does, 2 when the comparison couldn't run.
+// library) and printing its Fields as JSON.
+//
+// With -vectors it also checks the pack's vector file against the
+// catalogue: every catalogue vector is in it as a row vector with its
+// offset, level and groups, and there are no others, so the check that
+// sends the file to Wazuh can't get shorter with the generator.
+//
+// Exit status 0 when nothing breaks, 1 when something does, 2 when the
+// comparison couldn't run.
 package main
 
 import (
@@ -30,6 +37,7 @@ import (
 func main() {
 	mainDir := flag.String("main", "", "main's console/wazuh/catalogue folder")
 	ledger := flag.String("ledger", "console/wazuh/catalogue/testdata/rule-ids.tsv", "this change's ledger")
+	vectors := flag.String("vectors", "", "the pack's vector file to hold to the catalogue")
 	flag.Parse()
 	if *mainDir == "" || flag.NArg() > 0 {
 		fmt.Fprintln(os.Stderr, "usage: wazuh-compare -main DIR [-ledger FILE]")
@@ -39,6 +47,15 @@ func main() {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "wazuh-compare:", err)
 		os.Exit(2)
+	}
+	if *vectors != "" {
+		more, line, err := compareVectors(*vectors)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "wazuh-compare:", err)
+			os.Exit(2)
+		}
+		problems = append(problems, more...)
+		summary += "\n" + line
 	}
 	for _, p := range problems {
 		fmt.Println("FAIL", p)
@@ -177,4 +194,53 @@ func copyFile(from, to string) error {
 		return err
 	}
 	return out.Close()
+}
+
+// compareVectors holds the row vectors of a vector file to the catalogue.
+func compareVectors(path string) ([]string, string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, "", err
+	}
+	type vector struct {
+		Name   string   `json:"name"`
+		Case   string   `json:"case"`
+		Offset int      `json:"offset"`
+		Level  int      `json:"level"`
+		Groups []string `json:"groups"`
+	}
+	inFile := map[string]vector{}
+	rows := 0
+	for i, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+		var v vector
+		if err := json.Unmarshal([]byte(line), &v); err != nil {
+			return nil, "", fmt.Errorf("%s line %d: %v", path, i+1, err)
+		}
+		if v.Case != "row" {
+			continue
+		}
+		rows++
+		inFile[v.Name] = v
+	}
+	var problems []string
+	want := catalogue.Vectors()
+	seen := map[string]bool{}
+	for _, cv := range want {
+		name := string(cv.Kind) + " " + cv.Key
+		seen[name] = true
+		v, ok := inFile[name]
+		switch {
+		case !ok:
+			problems = append(problems, fmt.Sprintf("vectors: %s is in the catalogue but not in %s", name, filepath.Base(path)))
+		case v.Offset != cv.Offset || v.Level != cv.Level || strings.Join(v.Groups, ",") != strings.Join(cv.Groups, ","):
+			problems = append(problems, fmt.Sprintf("vectors: %s expects offset %d level %d groups %v, the catalogue %d %d %v",
+				name, v.Offset, v.Level, v.Groups, cv.Offset, cv.Level, cv.Groups))
+		}
+	}
+	for name := range inFile {
+		if !seen[name] {
+			problems = append(problems, fmt.Sprintf("vectors: %s is in %s but not in the catalogue", name, filepath.Base(path)))
+		}
+	}
+	return problems, fmt.Sprintf("vectors: %d catalogue vectors in the file, %d in the catalogue", rows, len(want)), nil
 }

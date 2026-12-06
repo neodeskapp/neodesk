@@ -15,10 +15,12 @@ Each event goes in twice:
   one event per line.
 
 Then it reads the new lines of alerts.json and checks that each event
-raised its rule, through Wazuh's JSON decoder for the file and the pack's
-decoder for syslog. Logtest (analysisd.py) checks more cases; this checks
-that the two ways of arrival reach analysisd as logtest assumes. Exit
-status 0 when every event raised its rule, 1 otherwise.
+raised its rule (id, level, groups, compliance tags, MITRE ids) through
+Wazuh's JSON decoder for the file and the pack's decoder for syslog, and
+that the decoded data.neodesk is the same both ways. Logtest
+(neodesk_pack.py) checks more cases; this checks that the two ways of
+arrival reach analysisd as logtest assumes. Exit status 0 when every
+check passed, 1 otherwise.
 """
 
 import argparse
@@ -29,6 +31,18 @@ import sys
 import time
 
 ALERTS = "/var/ossec/logs/alerts/alerts.json"
+COMPLIANCE = ("pci_dss", "gdpr", "hipaa", "nist_800_53", "tsc")
+
+
+def flatten(obj, prefix=""):
+    """{dotted path: value} of a decoded object."""
+    out = {}
+    if isinstance(obj, dict):
+        for k, val in obj.items():
+            out.update(flatten(val, prefix + k + "."))
+    else:
+        out[prefix.rstrip(".")] = obj
+    return out
 FRAME = "<134>Dec  5 10:15:00 desk-01 neodesk: "
 
 
@@ -106,12 +120,34 @@ def main():
             lines_out.append("FAIL [%s] %s: want %s, groups %s; Wazuh wrote %d alert(s), the first rule %s level %s groups %s, decoder %s"
                   % (way, v["name"], expected, v["groups"], len(alerts), rule.get("id"), rule.get("level"),
                      rule.get("groups"), dec))
+            continue
+        for key in COMPLIANCE:
+            if list(rule.get(key, [])) != v.get(key, []):
+                failed += 1
+                lines_out.append("FAIL [%s] %s: want %s %s; the alert has %s" % (way, v["name"], key, v.get(key, []), rule.get(key, [])))
+                break
+        else:
+            if list(rule.get("mitre", {}).get("id", [])) != v.get("mitre", []):
+                failed += 1
+                lines_out.append("FAIL [%s] %s: want mitre %s; the alert has %s"
+                                 % (way, v["name"], v.get("mitre", []), rule.get("mitre", {}).get("id", [])))
+
+    # The decoded event must be the same whichever way it came
+    for event_id, v in sorted(by_id.items()):
+        f, sl = got.get(("file", event_id)), got.get(("syslog", event_id))
+        if not f or not sl:
+            continue
+        a, b = f[0].get("data", {}).get("neodesk"), sl[0].get("data", {}).get("neodesk")
+        if a != b:
+            failed += 1
+            diff = sorted(k for k in set(flatten(a)) | set(flatten(b)) if flatten(a).get(k) != flatten(b).get(k))
+            lines_out.append("FAIL [file/syslog] %s: data.neodesk differs between the file and syslog at %s" % (v["name"], ", ".join(diff[:5])))
     for line in lines_out[:args.max_failures]:
         print(line)
     if len(lines_out) > args.max_failures:
         print("FAIL and %d more" % (len(lines_out) - args.max_failures))
-    print("deliver: %d of %d events raised their rule through the file and syslog in %.1fs"
-          % (len(want) - failed, len(want), time.monotonic() - began))
+    print("deliver: %d failures over %d events through the file and syslog (rule, level, groups, compliance, MITRE, "
+          "decoder, the same data.neodesk both ways) in %.1fs" % (failed, len(want), time.monotonic() - began))
     return 1 if failed else 0
 
 
