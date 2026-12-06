@@ -31,13 +31,18 @@ const (
 type FileOptions struct {
 	// MaxBytes is the size at which the file is rotated: 50 MB.
 	MaxBytes int64
+	// HardMaxBytes is the size the file never passes: 200 MB. When a file
+	// reaches it before it may be rotated, Write returns ErrFull and the
+	// events wait in the queue.
+	HardMaxBytes int64
 	// Keep is how many rotated files stay (neodesk.json.1 is the newest):
 	// 5.
 	Keep int
-	// MinAge is how long a file is written before it may be rotated: 5
-	// minutes. The agent opens the new file only after it read the old one
-	// to its end; a second rename before that leaves the file between
-	// unread. A busy server's file grows past MaxBytes for that long.
+	// MinAge is how long after the last rotation the file may be rotated
+	// again: 5 minutes. The agent opens the new file only after it read
+	// the old one to its end; a second rename before that leaves the file
+	// between unread. The time of the last rotation is the time
+	// neodesk.json.1 was last written, so it survives a restart.
 	MinAge time.Duration
 	// Group, when not nil, is the group id the folder and the files get,
 	// the Wazuh agent's group. nil leaves the group the process gives
@@ -54,6 +59,12 @@ type FileOptions struct {
 func (o FileOptions) withDefaults() FileOptions {
 	if o.MaxBytes <= 0 {
 		o.MaxBytes = 50 << 20
+	}
+	if o.HardMaxBytes <= 0 {
+		o.HardMaxBytes = 200 << 20
+	}
+	if o.HardMaxBytes < o.MaxBytes {
+		o.HardMaxBytes = o.MaxBytes
 	}
 	if o.Keep <= 0 {
 		o.Keep = 5
@@ -74,9 +85,14 @@ func (o FileOptions) withDefaults() FileOptions {
 // break, or is too long for the agent.
 var ErrNotOneLine = errors.New("not exactly one line")
 
-// ErrInUse is the refusal of a second writer for a file this process
-// already writes.
-var ErrInUse = errors.New("another writer of this process writes the file")
+// ErrInUse is the refusal of a second writer for a file: another writer
+// of this process, or another process holding the file's lock.
+var ErrInUse = errors.New("another writer writes the file")
+
+// ErrFull is what Write returns when the file reached
+// FileOptions.HardMaxBytes before it may be rotated. The events wait in
+// the queue; Write takes them once the file was rotated.
+var ErrFull = errors.New("the Wazuh event file is full until it may be rotated")
 
 // LineError names the line of a batch that was refused.
 type LineError struct {
@@ -91,7 +107,6 @@ func (e *LineError) Unwrap() error { return e.Err }
 type file interface {
 	io.Writer
 	io.ReaderAt
-	Truncate(size int64) error
 	Sync() error
 	Stat() (os.FileInfo, error)
 	Chmod(mode os.FileMode) error
@@ -100,24 +115,31 @@ type file interface {
 }
 
 // FileWriter appends lines to the file the Wazuh agent reads. One writer
-// per file in a process; its methods may be called from several
-// goroutines.
+// per file; its methods may be called from several goroutines.
 type FileWriter struct {
-	path string
-	o    FileOptions
+	dataDir, dir, path string
+	o                  FileOptions
 
-	mu     sync.Mutex
-	f      file
-	size   int64     // bytes of whole lines in the file: what was confirmed
-	opened time.Time // when the file was opened or rotated in
-	tokens float64
-	filled time.Time // when tokens was last topped up
-	closed bool
+	mu   sync.Mutex
+	f    file
+	size int64 // bytes in the file as far as the writer knows
+	// rotatedAt is when the file was last rotated, zero for never
+	rotatedAt time.Time
+	// recheck: the file may hold lines of a write that failed, or end in
+	// half a line; the next write looks at its end first
+	recheck bool
+	// pendingSync and pendingDirSync are syncs that failed or are still
+	// due; nothing more is written before they succeed
+	pendingSync, pendingDirSync bool
+	tokens                      float64
+	filled                      time.Time // when tokens was last topped up
+	closed                      bool
 
 	// test hooks
 	now   func() time.Time
 	sleep func(ctx context.Context, d time.Duration) error
 	wrap  func(*os.File) file
+	sync  func(dir string) error
 }
 
 var (
@@ -126,34 +148,33 @@ var (
 )
 
 // OpenFile starts the writer of <dataDir>/wazuh/neodesk.json, making the
-// folder and the file when they are missing. A half line at the file's
-// end (a crash during a write) is cut off: it was never confirmed.
+// folder and the file when they are missing. It refuses a folder or file
+// that isn't this user's to write alone, a link in their place, and a
+// file another writer holds.
 func OpenFile(dataDir string, o FileOptions) (*FileWriter, error) {
 	return openFile(dataDir, o, nil)
 }
 
 // openFile is OpenFile with the test hooks of w already set.
 func openFile(dataDir string, o FileOptions, set func(w *FileWriter)) (*FileWriter, error) {
-	dir, err := filepath.Abs(filepath.Join(dataDir, "wazuh"))
+	dataDir, err := filepath.Abs(dataDir)
 	if err != nil {
 		return nil, err
 	}
+	dir := filepath.Join(dataDir, "wazuh")
 	path := filepath.Join(dir, FileName)
 	inUseMu.Lock()
 	defer inUseMu.Unlock()
 	if inUse[path] {
 		return nil, fmt.Errorf("%s: %w", path, ErrInUse)
 	}
-	w := &FileWriter{path: path, o: o.withDefaults(), now: time.Now, sleep: sleepCtx,
-		wrap: func(f *os.File) file { return f }}
+	w := &FileWriter{dataDir: dataDir, dir: dir, path: path, o: o.withDefaults(), now: time.Now, sleep: sleepCtx,
+		wrap: func(f *os.File) file { return f }, sync: syncDir}
 	if set != nil {
 		set(w)
 	}
 	w.tokens = float64(w.o.Burst)
 	w.filled = w.now()
-	if err := w.mkdir(dir); err != nil {
-		return nil, err
-	}
 	if err := w.open(); err != nil {
 		return nil, err
 	}
@@ -164,27 +185,27 @@ func openFile(dataDir string, o FileOptions, set func(w *FileWriter)) (*FileWrit
 // Path is the file's path.
 func (w *FileWriter) Path() string { return w.path }
 
-func (w *FileWriter) mkdir(dir string) error {
-	if err := os.MkdirAll(dir, FolderMode); err != nil {
-		return err
-	}
-	if w.o.Group != nil {
-		if err := os.Chown(dir, -1, *w.o.Group); err != nil {
-			return fmt.Errorf("group of %s: %w", dir, err)
-		}
-	}
-	return nil
-}
-
-// open opens the file at the path, making it when it is missing, with
-// the file mode and group, and finds where its last whole line ends.
+// open opens the file at the path in the checked folder, making both
+// when they are missing, with the modes and the group, and takes the
+// file's lock. The next write looks at the file's end first.
 func (w *FileWriter) open() error {
-	if err := w.mkdir(filepath.Dir(w.path)); err != nil {
-		return err
-	}
-	of, err := os.OpenFile(w.path, os.O_RDWR|os.O_CREATE|os.O_APPEND, FileMode)
+	created, err := prepareDir(w.dataDir, w.dir, w.o.Group)
 	if err != nil {
 		return err
+	}
+	if created {
+		// the folder's name in the data folder
+		if err := w.sync(w.dataDir); err != nil {
+			return fmt.Errorf("syncing %s: %w", w.dataDir, err)
+		}
+	}
+	of, made, err := openInDir(w.dir, FileName)
+	if err != nil {
+		return err
+	}
+	if err := lockFile(of); err != nil {
+		_ = of.Close()
+		return fmt.Errorf("%s: %w", w.path, err)
 	}
 	f := w.wrap(of)
 	fail := func(err error) error {
@@ -203,77 +224,48 @@ func (w *FileWriter) open() error {
 	if err != nil {
 		return fail(err)
 	}
-	size, err := wholeLines(f, fi.Size())
-	if err != nil {
-		return fail(err)
+	w.rotatedAt = time.Time{}
+	if old, err := os.Lstat(w.path + ".1"); err == nil {
+		// nothing writes a rotated file: it was last written when it was
+		// rotated
+		w.rotatedAt = old.ModTime()
 	}
-	if size != fi.Size() {
-		if err := f.Truncate(size); err != nil {
-			return fail(err)
-		}
-	}
-	w.f, w.size, w.opened = f, size, w.now()
-	syncDir(filepath.Dir(w.path))
+	w.f, w.size, w.recheck = f, fi.Size(), true
+	w.pendingDirSync = w.pendingDirSync || made || created
 	return nil
-}
-
-// wholeLines is where the last line break of a file of size bytes ends;
-// 0 when it has none.
-func wholeLines(f io.ReaderAt, size int64) (int64, error) {
-	buf := make([]byte, 64<<10)
-	for end := size; end > 0; {
-		start := max(end-int64(len(buf)), 0)
-		n, err := f.ReadAt(buf[:end-start], start)
-		if err != nil && !errors.Is(err, io.EOF) {
-			return 0, err
-		}
-		if i := bytes.LastIndexByte(buf[:n], '\n'); i >= 0 {
-			return start + int64(i) + 1, nil
-		}
-		end = start
-	}
-	return 0, nil
 }
 
 // current makes sure the writer writes to the file that is at the path
 // now: one that was deleted or replaced is let go and the path opened
-// again; a file that lost bytes it was told to keep is cut back to its
-// last whole line.
+// again.
 func (w *FileWriter) current() error {
 	if w.f == nil {
 		return w.open()
 	}
 	held, herr := w.f.Stat()
-	at, aerr := os.Stat(w.path)
+	at, aerr := os.Lstat(w.path)
 	if herr != nil || aerr != nil || !os.SameFile(held, at) {
 		_ = w.f.Close()
 		w.f = nil
 		return w.open()
 	}
 	if held.Size() != w.size {
-		// a failed write whose bytes could not be taken back, or someone
-		// else's: start again at a whole line
-		size, err := wholeLines(w.f, held.Size())
-		if err != nil {
-			return err
-		}
-		if size != held.Size() {
-			if err := w.f.Truncate(size); err != nil {
-				return err
-			}
-		}
-		w.size = size
+		w.recheck = true
 	}
 	return nil
 }
 
 // Write appends the lines, each with a line break, and returns how many
 // of them are on disk: written and synced, in order. An error says why
-// the rest isn't; the sink tries those again. A line that is empty,
-// holds a line break or is catalogue.MaxLine bytes or longer is refused
-// with a *LineError (ErrNotOneLine), after the lines before it. Write
-// waits while the lines would go out faster than the options' rate,
-// until ctx ends.
+// the rest isn't; OutcomeOf sorts it. A line that is empty, holds a line
+// break or is catalogue.MaxLine bytes or longer is refused with a
+// *LineError (ErrNotOneLine), after the lines before it. Write waits
+// while the lines would go out faster than the options' rate, and stops
+// when ctx ends.
+//
+// A batch that is tried again after a failure doesn't double the lines
+// that reached the file: the lines at the file's end that equal the
+// batch's first ones are counted as written.
 func (w *FileWriter) Write(ctx context.Context, lines [][]byte) (int, error) {
 	bad := -1
 	for i, l := range lines {
@@ -292,7 +284,7 @@ func (w *FileWriter) Write(ctx context.Context, lines [][]byte) (int, error) {
 		if err := w.take(ctx, n); err != nil {
 			return done, err
 		}
-		k, err := w.write(good[done : done+n])
+		k, err := w.write(ctx, good[done:done+n])
 		done += k
 		if err != nil {
 			return done, err
@@ -307,6 +299,9 @@ func (w *FileWriter) Write(ctx context.Context, lines [][]byte) (int, error) {
 // take waits until n lines may go out at the rate.
 func (w *FileWriter) take(ctx context.Context, n int) error {
 	for {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		w.mu.Lock()
 		now := w.now()
 		w.tokens = min(float64(w.o.Burst), w.tokens+now.Sub(w.filled).Seconds()*w.o.Rate)
@@ -336,22 +331,49 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 }
 
 // write appends lines, rotating the file between two lines when it
-// would pass MaxBytes and is old enough.
-func (w *FileWriter) write(lines [][]byte) (int, error) {
+// would pass MaxBytes and may be rotated.
+func (w *FileWriter) write(ctx context.Context, lines [][]byte) (int, error) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	if w.closed {
 		return 0, errors.New("the Wazuh event file is closed")
 	}
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
 	if err := w.current(); err != nil {
 		return 0, err
 	}
+	if err := w.settle(); err != nil {
+		return 0, err
+	}
 	done := 0
-	var buf []byte
+	var prefix []byte
+	if w.recheck {
+		skip, half, err := w.alreadyWritten(lines)
+		if err != nil {
+			return 0, err
+		}
+		if skip > 0 {
+			// they reached the file before a sync failed or the process
+			// stopped: sync them and count them
+			w.pendingSync = true
+			if err := w.settle(); err != nil {
+				return 0, err
+			}
+			done, lines = skip, lines[skip:]
+		}
+		if half {
+			// end the half line of a failed write; it reaches no rule
+			prefix = []byte{'\n'}
+		}
+		w.recheck = false
+	}
+	buf := prefix
 	pending := 0
 	for _, l := range lines {
 		grow := int64(len(buf) + len(l) + 1)
-		if w.size+int64(len(buf)) > 0 && w.size+grow > w.o.MaxBytes && w.now().Sub(w.opened) >= w.o.MinAge {
+		if w.size+int64(len(buf)) > 0 && w.size+grow > w.o.MaxBytes && w.mayRotate() {
 			if err := w.flush(buf); err != nil {
 				return done, err
 			}
@@ -360,6 +382,13 @@ func (w *FileWriter) write(lines [][]byte) (int, error) {
 			if err := w.rotate(); err != nil {
 				return done, err
 			}
+			grow = int64(len(l) + 1)
+		}
+		if w.size+grow > w.o.HardMaxBytes && !w.mayRotate() {
+			if err := w.flush(buf); err != nil {
+				return done, err
+			}
+			return done + pending, ErrFull
 		}
 		buf = append(append(buf, l...), '\n')
 		pending++
@@ -370,34 +399,113 @@ func (w *FileWriter) write(lines [][]byte) (int, error) {
 	return done + pending, nil
 }
 
-// flush appends buf and syncs it to disk. On any failure the file is cut
-// back to what it held before, so it never ends in half a line or holds
-// lines the sink was told failed.
+func (w *FileWriter) mayRotate() bool {
+	return w.rotatedAt.IsZero() || w.now().Sub(w.rotatedAt) >= w.o.MinAge
+}
+
+// settle runs the syncs that are due: the file's, then the folder's.
+func (w *FileWriter) settle() error {
+	if w.pendingSync {
+		if err := w.f.Sync(); err != nil {
+			return fmt.Errorf("syncing %s: %w", w.path, err)
+		}
+		w.pendingSync = false
+	}
+	if w.pendingDirSync {
+		if err := w.sync(w.dir); err != nil {
+			return fmt.Errorf("syncing %s: %w", w.dir, err)
+		}
+		w.pendingDirSync = false
+	}
+	return nil
+}
+
+// alreadyWritten looks at the end of the file: how many of lines, from
+// the first, are its last whole lines (written by a try that failed
+// later), and whether it ends in half a line. Every line carries its
+// event's id, so equal bytes are the same event.
+func (w *FileWriter) alreadyWritten(lines [][]byte) (int, bool, error) {
+	fi, err := w.f.Stat()
+	if err != nil {
+		return 0, false, err
+	}
+	w.size = fi.Size()
+	if w.size == 0 {
+		return 0, false, nil
+	}
+	want := int64(catalogue.MaxLine + 1)
+	for _, l := range lines {
+		want += int64(len(l) + 1)
+	}
+	start := max(w.size-want, 0)
+	tail := make([]byte, w.size-start)
+	if _, err := w.f.ReadAt(tail, start); err != nil && !errors.Is(err, io.EOF) {
+		return 0, false, err
+	}
+	half := tail[len(tail)-1] != '\n'
+	if i := bytes.LastIndexByte(tail, '\n'); i >= 0 {
+		tail = tail[:i]
+	} else {
+		return 0, half, nil
+	}
+	var whole [][]byte
+	if start > 0 {
+		// the first piece may be the end of an older line
+		if i := bytes.IndexByte(tail, '\n'); i >= 0 {
+			tail = tail[i+1:]
+		} else {
+			tail = nil
+		}
+	}
+	if len(tail) > 0 || start == 0 {
+		whole = bytes.Split(tail, []byte{'\n'})
+	}
+	for k := min(len(whole), len(lines)); k > 0; k-- {
+		match := true
+		for i := 0; i < k; i++ {
+			if !bytes.Equal(whole[len(whole)-k+i], lines[i]) {
+				match = false
+				break
+			}
+		}
+		if match {
+			return k, half, nil
+		}
+	}
+	return 0, half, nil
+}
+
+// flush appends buf and syncs it, and the folder when that is due. The
+// file is never cut back: Wazuh's logcollector reads a file that shrank
+// again from its start. After a failure the next write looks at the
+// file's end first.
 func (w *FileWriter) flush(buf []byte) error {
 	if len(buf) == 0 {
 		return nil
 	}
 	n, err := w.f.Write(buf)
+	w.size += int64(n)
 	if err == nil && n < len(buf) {
 		err = io.ErrShortWrite
 	}
-	if err == nil {
-		err = w.f.Sync()
+	if n > 0 {
+		w.pendingSync = true
 	}
 	if err != nil {
-		if terr := w.f.Truncate(w.size); terr != nil {
-			// current cuts it back before the next write
-			return fmt.Errorf("writing %s: %w (and cutting it back: %v)", w.path, err, terr)
-		}
+		w.recheck = true
 		return fmt.Errorf("writing %s: %w", w.path, err)
 	}
-	w.size += int64(len(buf))
+	if err := w.settle(); err != nil {
+		w.recheck = true
+		return err
+	}
 	return nil
 }
 
 // rotate renames the file to neodesk.json.1 and the older ones one
-// number up, which drops the one past Keep, and opens a new file. The agent reads the
-// renamed file to its end and then the new one from its start.
+// number up, which drops the one past Keep, and opens a new file. The
+// agent reads the renamed file to its end and then the new one from its
+// start.
 func (w *FileWriter) rotate() error {
 	_ = w.f.Close()
 	w.f = nil
@@ -411,16 +519,12 @@ func (w *FileWriter) rotate() error {
 	if err := os.Rename(w.path, old(1)); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	return w.open()
-}
-
-// syncDir makes a new or renamed file's name durable. Errors are left:
-// the lines themselves are synced, and some systems can't sync a folder.
-func syncDir(dir string) {
-	if d, err := os.Open(dir); err == nil {
-		_ = d.Sync()
-		_ = d.Close()
+	w.pendingDirSync = true
+	if err := w.open(); err != nil {
+		return err
 	}
+	w.rotatedAt = w.now()
+	return w.settle()
 }
 
 // Close syncs and closes the file and lets another writer open it.
