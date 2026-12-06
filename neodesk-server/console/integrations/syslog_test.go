@@ -514,3 +514,44 @@ func TestCEFOfActivityEvents(t *testing.T) {
 		t.Errorf("alarm %q", alarm)
 	}
 }
+
+// TestCEFOfSecurityEvents: a refusal is a failure with notice severity,
+// a key that doesn't match and refused device tokens are warnings, a new
+// device and a waiting join request are informational and no failure; the
+// claimed ID, a relay node and the counts have their own keys.
+func TestCEFOfSecurityEvents(t *testing.T) {
+	line := func(ty Type, data map[string]any) string {
+		ev := Event{ID: "evt_9", Type: ty, Subject: "s", Data: data}
+		return cefLine(ev, "4.0.1", severityOf(ev))
+	}
+	for _, c := range []struct {
+		ty      Type
+		data    map[string]any
+		sev     string
+		failure bool
+		want    []string
+	}{
+		{SecurityAddressBlocked, map[string]any{"from_ip": "198.51.100.7", "reason": "ip_blocked", "claimed_id": "111111111", "suppressed": float64(3)}, "5", true,
+			[]string{"src=198.51.100.7", "reason=ip_blocked", "cs2Label=claimedDeviceId cs2=111111111", "cn2Label=suppressed cn2=3"}},
+		{SecurityRelayRefused, map[string]any{"from_ip": "", "reason": "node_no_ticket", "claimed_id": "", "node_id": "n1", "count": float64(4)}, "5", true,
+			[]string{"cs3Label=relayNode cs3=n1", "cn1Label=count cn1=4"}},
+		{SecurityKeyMismatch, map[string]any{"from_ip": "203.0.113.9", "reason": "uuid_mismatch", "claimed_id": "111111111"}, "7", true, nil},
+		{SecurityDeviceTokenRefused, map[string]any{"from_ip": "203.0.113.9", "reason": "limit_reached", "claimed_id": "", "count": float64(10)}, "7", true, []string{"cn1Label=count cn1=10"}},
+		{SecurityNewDevice, map[string]any{"from_ip": "", "reason": "new_device", "claimed_id": ""}, "3", false, nil},
+		{SecurityJoinRequestWaiting, map[string]any{"from_ip": "", "reason": "join_request", "claimed_id": "333333333", "waiting_s": float64(3720)}, "3", false,
+			[]string{"cn3Label=waitingSeconds cn3=3720"}},
+	} {
+		got := line(c.ty, c.data)
+		if !strings.Contains(got, "|"+string(c.ty)+"|s|"+c.sev+"|") {
+			t.Errorf("%s: severity of %q, want %s", c.ty, got, c.sev)
+		}
+		if strings.Contains(got, "outcome=failure") != c.failure {
+			t.Errorf("%s: %q, failure %v", c.ty, got, c.failure)
+		}
+		for _, w := range c.want {
+			if !strings.Contains(got, w) {
+				t.Errorf("%s: %q lacks %q", c.ty, got, w)
+			}
+		}
+	}
+}
