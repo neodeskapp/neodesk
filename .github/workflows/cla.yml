@@ -1,0 +1,65 @@
+name: CLA
+
+# Asks the authors of a pull request to sign the Contributor License
+# Agreement (https://github.com/neodeskapp/cla) and fails until all of them
+# have. A signature is a comment on the pull request; the action records it
+# in neodeskapp/cla, so one signature covers every repository of the
+# organisation.
+#
+# The job runs on pull_request_target, so it has the repository's secrets on
+# pull requests from forks too. It never checks out or runs code from the
+# pull request: its only step is the pinned action, which reads the commit
+# authors through the API.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  # The action starts the failed run of the pull request again after a
+  # signature, which needs actions: write.
+  actions: write
+  contents: read
+  pull-requests: write
+  statuses: write
+
+jobs:
+  cla:
+    name: CLA signed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      (github.event.issue.pull_request &&
+       (github.event.comment.body == 'recheck' ||
+        github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA'))
+    steps:
+      - name: Check the signatures
+        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Fine-grained token with write access to the contents of
+          # neodeskapp/cla and nothing else. An organisation secret.
+          PERSONAL_ACCESS_TOKEN: ${{ secrets.CLA_SIGNATURES_TOKEN }}
+        with:
+          remote-organization-name: neodeskapp
+          remote-repository-name: cla
+          branch: main
+          path-to-signatures: signatures/version1/cla.json
+          path-to-document: https://github.com/neodeskapp/cla/blob/main/CLA.md
+          # The maintainer and bots sign nothing.
+          allowlist: rathlinus,*[bot]
+          lock-pullrequest-aftermerge: false
+          custom-notsigned-prcomment: >-
+            Before this pull request can be merged, every author of its
+            commits has to sign the
+            [Contributor License Agreement](https://github.com/neodeskapp/cla/blob/main/CLA.md).
+            You keep the copyright in your contribution; the agreement lets
+            the project license it under other terms than the AGPL-3.0 as
+            well. One signature covers all Neo projects. To sign, post a
+            comment with exactly this text:
+          custom-allsigned-prcomment: Every author of this pull request has signed the Contributor License Agreement.
+          create-file-commit-message: 'chore: create the signature file'
+          signed-commit-message: 'chore: $contributorName signed the CLA in $owner/$repo#$pullRequestNo'
