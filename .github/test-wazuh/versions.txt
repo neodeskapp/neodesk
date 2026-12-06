@@ -1,0 +1,6 @@
+# The Wazuh versions the Wazuh tests run against: one image tag of
+# wazuh/wazuh-manager and wazuh/wazuh-indexer per line. CI's Wazuh job
+# runs once per line; .github/test-wazuh/up.sh start <tag> <dir> starts
+# one by hand. A new Wazuh release is a one-line change here.
+4.14.11
+4.10.5

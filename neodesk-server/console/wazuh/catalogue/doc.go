@@ -42,9 +42,10 @@
 // its rule hangs under audit.entry. The audit.entry and signin.* rules
 // themselves catch actions without a rule of their own (from a newer
 // server, with an older pack). TestRuleTree walks every sample down the
-// tree. Whether Wazuh picks a child rule over its parent the way the tree
-// assumes is unproven until phase 2 runs every vector through logtest on
-// real managers, before any rule id is published.
+// tree, and contrib/wazuh/check.sh proves on real managers of every
+// version CI tests that Wazuh picks child over parent the way the tree
+// assumes: every vector, near misses of every key and events without a
+// type or from another integration go through logtest.
 //
 // For the generator: Wazuh tries a rule's children in order and takes the
 // first that matches before it falls back to the parent, and a field the

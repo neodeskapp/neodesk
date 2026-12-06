@@ -51,6 +51,9 @@ jobs:
       cdap: ${{ steps.parts.outputs.cdap }}
       contrib: ${{ steps.parts.outputs.contrib }}
       monitoring_metrics: ${{ steps.parts.outputs.monitoring_metrics }}
+      wazuh_pack: ${{ steps.parts.outputs.wazuh_pack }}
+      contrib_checks: ${{ steps.parts.outputs.contrib_checks }}
+      contrib_required: ${{ steps.parts.outputs.contrib_required }}
       full: ${{ steps.parts.outputs.full }}
       mode: ${{ steps.parts.outputs.mode }}
       race: ${{ steps.parts.outputs.race }}
@@ -67,9 +70,16 @@ jobs:
         run: |
           set -euo pipefail
           full=false
+          : > gone_checks
           case "$EVENT" in
             pull_request)
-              gh api "repos/$REPO/pulls/$PR/files" --paginate -q '.[].filename' > files ;;
+              # A renamed file counts with its old path too: moving a file
+              # out of a part changes that part
+              gh api "repos/$REPO/pulls/$PR/files" --paginate -q '.[] | .filename, (.previous_filename // empty)' > files
+              # The contrib checks the change deletes or moves away
+              gh api "repos/$REPO/pulls/$PR/files" --paginate \
+                -q '.[] | select(.status == "removed" or .status == "renamed") | (.previous_filename // .filename)' |
+                { grep -E '^contrib/[^/]+/check\.sh$' || true; } > gone_checks ;;
             schedule)
               full=true; echo "everything" > files ;;
             *)
@@ -94,6 +104,26 @@ jobs:
           contrib=$(part '^contrib/')
           # The monitoring queries also depend on the names the server exports.
           monitoring_metrics=$(part '^neodesk-server/(metrics/|metrics_start\.go$|main\.go$|api/server\.go$|relaynode/agent/agent\.go$|console/(maintenance/|metrics(_test)?\.go$|server\.go$)|go\.(mod|sum)$)')
+          # The Wazuh content pack is written from the catalogue by the pack
+          # package, exported by the server's wazuh command and checked on
+          # the pinned Wazuh versions
+          wazuh_pack=$(part '^(neodesk-server/(console/wazuh/(catalogue|pack)/|cmd/wazuh-compare/|wazuh_cmd\.go$|subcommands\.go$)|contrib/wazuh/|\.github/test-wazuh/versions\.txt$)')
+          # Which contrib/<name>/check.sh to run: every folder that changed,
+          # and monitoring and wazuh when their part changed. A selected
+          # folder without a check.sh fails the job when it is monitoring or
+          # wazuh or when the change deleted its check.sh; one that never
+          # had one is skipped
+          contrib_required=""
+          for d in $(cut -d/ -f2 gone_checks); do contrib_required="$contrib_required $d"; done
+          if [ "$monitoring_metrics" = true ] || has '^contrib/monitoring/'; then contrib_required="$contrib_required monitoring"; fi
+          if [ "$wazuh_pack" = true ] || has '^contrib/wazuh/'; then contrib_required="$contrib_required wazuh"; fi
+          if [ "$all" = true ]; then
+            contrib_checks=all
+          else
+            { grep -Eo '^contrib/[^/]+/' code | cut -d/ -f2 || true; } > checks
+            for d in $contrib_required; do echo "$d" >> checks; done
+            contrib_checks=$(sort -u checks | tr '\n' ' ')
+          fi
           # The console suite runs against the whole server, so any change
           # to what the server is made of runs it; tests of Go packages and
           # the repo's own tools do not
@@ -121,6 +151,7 @@ jobs:
             echo "go=$go"; echo "web=$web"; echo "console=$console"; echo "build=$build"
             echo "cdap=$cdap"; echo "full=$full"; echo "mode=$mode"; echo "race=$race"
             echo "contrib=$contrib"; echo "monitoring_metrics=$monitoring_metrics"
+            echo "wazuh_pack=$wazuh_pack"; echo "contrib_checks=$contrib_checks"; echo "contrib_required=$contrib_required"
             echo "tests=$tests"
           } | tee -a "$GITHUB_OUTPUT"
 
@@ -906,13 +937,15 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # What contrib/ ships: every contrib/<name>/check.sh
+  # What contrib/ ships: contrib/<name>/check.sh of each folder the change
+  # touches (all of them on main and at night)
   contrib:
     needs: changes
-    if: needs.changes.outputs.contrib == 'true' || needs.changes.outputs.monitoring_metrics == 'true'
+    if: needs.changes.outputs.contrib == 'true' || needs.changes.outputs.monitoring_metrics == 'true' || needs.changes.outputs.wazuh_pack == 'true'
     name: contrib
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The Wazuh check pulls a manager image per version and starts it
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -925,18 +958,36 @@ jobs:
         with:
           python-version: '3.12.13'
 
-      - name: Run each directory's check
+      - name: Run the check of each directory the change touches
+        env:
+          CHECKS: ${{ needs.changes.outputs.contrib_checks }}
+          REQUIRED: ${{ needs.changes.outputs.contrib_required }}
         run: |
           set -euo pipefail
-          found=0
-          for check in contrib/*/check.sh; do
-            [ -f "$check" ] || continue
-            found=1
+          if [ "$CHECKS" = all ]; then
+            dirs=$(for d in contrib/*/; do basename "$d"; done)
+          else
+            dirs=$CHECKS
+          fi
+          ran=0
+          for dir in $dirs; do
+            check="contrib/$dir/check.sh"
+            if [ ! -f "$check" ]; then
+              case " $REQUIRED " in
+                *" $dir "*) echo "$check is missing, but the change touches what it checks"; exit 1 ;;
+              esac
+              echo "No check for contrib/$dir"
+              continue
+            fi
             echo "::group::$check"
             bash "$check"
             echo "::endgroup::"
+            ran=$((ran + 1))
           done
-          [ "$found" = 1 ] || { echo "no contrib/*/check.sh found"; exit 1; }
+          for dir in $REQUIRED; do
+            [ -f "contrib/$dir/check.sh" ] || { echo "contrib/$dir/check.sh is missing"; exit 1; }
+          done
+          echo "$ran checks ran"
 
   # The CDAP SDKs (sdks/) and the reference bridges (bridges/) against the
   # gateway: neodesk-server/cdap/sdk_examples_test.go runs each SDK's
