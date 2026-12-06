@@ -273,7 +273,7 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 			ev["reason"], ev["subject"] = "node_no_ticket", "node_no_ticket"
 			delete(nd, "actor")
 			sec = map[string]any{"node_id": "node-fra-1", "count": 4}
-			ev["suppressed"], ev["reported_by"] = 14, "node"
+			ev["reported_by"] = "node"
 		}
 		if len(sec) > 0 {
 			nd["security"] = sec
