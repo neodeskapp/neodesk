@@ -22,7 +22,7 @@ project sends no analytics, crash reports or usage data anywhere
 ([Privacy](https://neode.sk/docs/project/privacy)).
 
 Try it without installing anything: the [demo](https://demo.neode.sk) is a console
-with the devices and people of a made-up company. Its sign-in page gives the account.
+with the devices and people of a made-up company. Its sign-in page shows the demo account.
 
 Getting help: ask on the [NeoDesk Discord](https://discord.gg/nwERSawufr) or in
 [GitHub Discussions](https://github.com/neodeskapp/neodesk/discussions).
