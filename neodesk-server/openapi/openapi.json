@@ -106879,6 +106879,50 @@
      }
     }
    }
+  },
+  "audit.entry": {
+   "post": {
+    "operationId": "webhookAuditEntry",
+    "summary": "An audit entry was sealed (audit events go only to targets of the whole console)",
+    "tags": [
+     "integrations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/WebhookPayload"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "event": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "const": "audit.entry"
+             },
+             "data": {
+              "$ref": "#/components/schemas/WebhookAuditEntryData"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Delivered; any other answer is retried"
+     }
+    }
+   }
   }
  },
  "components": {
@@ -107781,6 +107825,103 @@
      "from_ip",
      "reason",
      "claimed_id"
+    ]
+   },
+   "WebhookAuditEntryData": {
+    "type": "object",
+    "description": "data of audit.entry. Text fields are always there, empty when not known; a number that isn't known is left out.",
+    "properties": {
+     "audit": {
+      "type": "object",
+      "description": "The sealed audit entry.",
+      "properties": {
+       "id": {
+        "type": "integer",
+        "description": "Id of the entry."
+       },
+       "seq": {
+        "type": "integer",
+        "description": "Its number in the audit chain."
+       },
+       "hash": {
+        "type": "string",
+        "description": "Hash of the entry in the chain, hex."
+       },
+       "prev_hash": {
+        "type": "string",
+        "description": "Hash of the entry before it, hex."
+       },
+       "action": {
+        "type": "string",
+        "description": "The audit action, as in the audit log (settings_update, recording_started and the others)."
+       },
+       "details": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "The entry's details as written, free text; null for none."
+       },
+       "ip_address": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Address of the request that wrote it; null for none."
+       },
+       "created_at": {
+        "type": "string",
+        "description": "When it was written, UTC with microseconds."
+       },
+       "user_id": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Account that did it; null for the server itself."
+       },
+       "username": {
+        "type": "string",
+        "description": "Name of that account; left out when there is none."
+       },
+       "target_user_id": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Account it was done to; null for none."
+       },
+       "target_username": {
+        "type": "string",
+        "description": "Name of that account; left out when there is none."
+       },
+       "device_id": {
+        "type": "string",
+        "description": "NeoDesk ID of the device the entry is about, the same as the event's device; empty when it names none or the device only claimed the ID."
+       },
+       "org_id": {
+        "type": "string",
+        "description": "Organization the entry is about, the same as the event's organization_id; empty for none."
+       }
+      },
+      "required": [
+       "id",
+       "seq",
+       "hash",
+       "prev_hash",
+       "action",
+       "details",
+       "ip_address",
+       "created_at",
+       "user_id",
+       "target_user_id",
+       "device_id",
+       "org_id"
+      ]
+     }
+    },
+    "required": [
+     "audit"
     ]
    },
    "AccessPolicy": {
