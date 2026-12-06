@@ -414,9 +414,10 @@ var xmlName = regexp.MustCompile(`^\d{4}-neodesk_[a-z_]+\.xml$`)
 // manifest that names the pack, a vectors or sequences file whose first
 // line is one of its records, a list that holds only the pack's
 // placeholder (Wazuh's list format has no comments). The export replaces
-// only such files. A marker is text anyone can copy: the installer in
-// NeoDesk goes by the hashes it recorded and by the hashes of the pack it
-// ships, never by this.
+// only such files, and the installer in NeoDesk replaces or removes only
+// rule and decoder files that carry the marker (it compares the text as
+// Wazuh's API gives it back, with LF line ends). The pack's names and
+// this marker are NeoDesk's: a site's rules belong in files of its own.
 func Ours(name string, data []byte) bool {
 	first, _, _ := bytes.Cut(data, []byte("\n"))
 	for _, l := range catalogue.Lists() {

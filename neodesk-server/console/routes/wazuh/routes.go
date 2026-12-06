@@ -15,24 +15,22 @@
 //	POST   /api/integrations/wazuh/connections/{id}/test    every stage, every missing permission and unreadable index
 //	POST   /api/integrations/wazuh/connections/{id}/setup   {api_user, api_password, indexer_user, indexer_password} of a Wazuh admin
 //	GET    /api/integrations/wazuh/roles                    the API role and indexer role NeoDesk's users need
-//	GET    /api/integrations/wazuh/connections/{id}/pack           the content pack: shipped, installed, waiting; ?live=true reads the files on the manager
-//	POST   /api/integrations/wazuh/connections/{id}/pack/install   install or update the pack, stage by stage
-//	POST   /api/integrations/wazuh/connections/{id}/pack/restart   {restart_id, confirm: "restart"}: restart the manager for a change that waits for it
-//	POST   /api/integrations/wazuh/connections/{id}/pack/uninstall remove the pack's files
+//	GET    /api/integrations/wazuh/connections/{id}/pack           the content pack: shipped, installed, the run in work or the last one; ?live=true reads the files on the manager
+//	POST   /api/integrations/wazuh/connections/{id}/pack/install   start an install or update of the pack: 202 with the run
+//	POST   /api/integrations/wazuh/connections/{id}/pack/uninstall start the removal of the pack's rule and decoder files: 202 with the run
 //
-// The pack's runs answer 200 with their stages also when they fail or
-// are refused; the stages hold Wazuh's own words only after a strict
-// filter (wazuh_says), and the audit entries never do.
+// A run works in the server: its POST answers at once with the run's id,
+// and the pack's status shows its stage and, once it ended, its result.
+// The run writes its own audit entry when it ends, as the person who
+// started it. Stages and audit entries hold NeoDesk's words and Wazuh's
+// numbers, never Wazuh's text.
 package wazuh
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"net/http"
 	"strings"
-	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -70,7 +68,6 @@ func Register(d *kit.Deps) {
 	r.Get("/api/integrations/wazuh/roles", h.roles, d.RequireAuth, perm)
 	r.Get(base+"/{id}/pack", h.packStatus, d.RequireAuth, perm)
 	r.Post(base+"/{id}/pack/install", h.packInstall, d.RequireAuth, perm)
-	r.Post(base+"/{id}/pack/restart", h.packRestart, d.RequireAuth, perm)
 	r.Post(base+"/{id}/pack/uninstall", h.packUninstall, d.RequireAuth, perm)
 }
 
@@ -333,8 +330,10 @@ func (h *handlers) refused(w http.ResponseWriter, r *http.Request, err error) bo
 	switch {
 	case errors.Is(err, core.ErrNotFound):
 		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.integration_not_found", nil))
-	case errors.Is(err, core.ErrManagerBusy):
-		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_manager_busy", nil), "manager_busy")
+	case errors.Is(err, core.ErrPackBusy):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_pack_busy", nil), "pack_busy")
+	case errors.Is(err, core.ErrPackInWork):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_pack_in_work", nil), "pack_in_work")
 	case errors.Is(err, core.ErrBusy):
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_setup_running", nil), "busy")
 	case errors.Is(err, core.ErrChanged):
@@ -364,173 +363,48 @@ func (h *handlers) packStatus(w http.ResponseWriter, r *http.Request) {
 	kit.OK(w, r, st)
 }
 
-func userName(r *http.Request) string {
+// runActor is who starts a run, captured from the request: the run goes
+// on when its request ends, and writes its audit entry as them.
+func runActor(r *http.Request) core.RunActor {
+	who := core.RunActor{UserID: kit.UserID(r), ActorID: kit.ActorID(r), IP: kit.ClientIP(r)}
 	if u := kit.User(r); u != nil {
-		return u.Username
+		who.Name = u.Username
 	}
-	return ""
+	return who
 }
 
-// actor is who started a run, captured from the request before the run:
-// the run goes on when its request ends, and so does its audit entry.
-type actor struct {
-	user, actor int64
-	ip          string
-}
-
-func actorOf(r *http.Request) actor {
-	return actor{user: kit.UserID(r), actor: kit.ActorID(r), ip: kit.ClientIP(r)}
-}
-
-// auditAs writes an audit entry for a run with the captured actor, on a
-// bounded context of its own, and answers why it failed ("" when written).
-// A failure is logged too: the answer may not reach anyone.
-func (h *handlers) auditAs(who actor, action, details string) string {
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	var err error
-	if who.actor != who.user {
-		err = h.d.Audit.WriteAbout(ctx, who.actor, who.user, action, details, who.ip)
-	} else {
-		err = h.d.Audit.Write(ctx, who.user, action, details, who.ip)
+// noFields refuses a body other than an empty object: the pack's runs
+// take no settings.
+func (h *handlers) noFields(w http.ResponseWriter, r *http.Request) bool {
+	raw := middleware.BodyValue(r).Raw()
+	var fields map[string]json.RawMessage
+	if len(raw) > 0 && (len(raw) > 64 || json.Unmarshal(raw, &fields) != nil || len(fields) > 0) {
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_integration", kit.Vars("error", "this request takes no fields")), "invalid_body")
+		return false
 	}
-	if err != nil {
-		h.log.Error("Wazuh: the audit entry of a content pack run could not be written:", err)
-		return "The audit entry could not be written."
-	}
-	return ""
-}
-
-// runDetails is the audit entry's text for a run: what it did and how it
-// ended, in NeoDesk's words, never Wazuh's.
-func runDetails(c *core.Connection, run *core.PackRun) string {
-	d := core.Label(c) + ": " + run.Operation + " " + run.Result
-	if run.Version > 0 {
-		d += fmt.Sprintf(", pack version %d, rule ids from %d", run.Version, run.Base)
-	}
-	if run.RestartNeeded {
-		d += ", waits for a confirmed restart (restart id " + run.RestartID + ")"
-	}
-	if run.Error != "" {
-		d += "; " + run.Error
-	}
-	switch {
-	case run.RollbackFailed:
-		d += "; undoing the change failed in part, NeoDesk keeps its journal"
-	case run.RolledBack:
-		d += "; the change is undone"
-	}
-	if len(run.Conflicts) > 0 {
-		d += "; changed by someone else and left alone: " + strings.Join(run.Conflicts, ", ")
-	}
-	return d + fmt.Sprintf("; %d requests to Wazuh", run.Requests)
-}
-
-// installRequest names the SHA-256 of files under the pack's names that
-// NeoDesk didn't write and may take over.
-type installRequest struct {
-	Adopt []string `json:"adopt"`
+	return true
 }
 
 func (h *handlers) packInstall(w http.ResponseWriter, r *http.Request) {
 	s, c, ok := h.connection(w, r)
-	if !ok {
+	if !ok || !h.noFields(w, r) {
 		return
 	}
-	var in installRequest
-	if !h.body(w, r, &in) {
-		return
-	}
-	who := actorOf(r)
-	run, err := s.InstallPack(r.Context(), c.ID, userName(r), in.Adopt)
+	run, err := s.StartPackInstall(r.Context(), c.ID, runActor(r))
 	if h.refused(w, r, err) {
 		return
 	}
-	switch run.Result {
-	case core.PackInstalled, core.PackUnchanged, core.PackPartial:
-		run.AuditError = h.auditAs(who, "wazuh_pack_installed", runDetails(c, run))
-	case core.PackRestartNeeded:
-		run.AuditError = h.auditAs(who, "wazuh_pack_staged", runDetails(c, run))
-	default:
-		run.AuditError = h.auditAs(who, "wazuh_pack_install_failed", runDetails(c, run))
-	}
-	kit.OK(w, r, run)
+	kit.JSON(w, r, http.StatusAccepted, map[string]any{"success": true, "data": run})
 }
 
 func (h *handlers) packUninstall(w http.ResponseWriter, r *http.Request) {
 	s, c, ok := h.connection(w, r)
-	if !ok {
+	if !ok || !h.noFields(w, r) {
 		return
 	}
-	who := actorOf(r)
-	run, err := s.UninstallPack(r.Context(), c.ID, userName(r))
+	run, err := s.StartPackUninstall(r.Context(), c.ID, runActor(r))
 	if h.refused(w, r, err) {
 		return
 	}
-	switch run.Result {
-	case core.PackRemoved:
-		run.AuditError = h.auditAs(who, "wazuh_pack_uninstalled", runDetails(c, run))
-	case core.PackRestartNeeded:
-		run.AuditError = h.auditAs(who, "wazuh_pack_staged", runDetails(c, run))
-	default:
-		run.AuditError = h.auditAs(who, "wazuh_pack_uninstall_failed", runDetails(c, run))
-	}
-	kit.OK(w, r, run)
-}
-
-// restartRequest confirms a restart: the change's restart id, and the
-// word restart, so no stray request restarts a manager.
-type restartRequest struct {
-	RestartID string `json:"restart_id"`
-	Confirm   string `json:"confirm"`
-}
-
-func (h *handlers) packRestart(w http.ResponseWriter, r *http.Request) {
-	s, c, ok := h.connection(w, r)
-	if !ok {
-		return
-	}
-	var in restartRequest
-	if !h.body(w, r, &in) {
-		return
-	}
-	if in.Confirm != "restart" {
-		h.refused(w, r, core.ErrNoConfirm)
-		return
-	}
-	op := ""
-	if c.Pack.Journal != nil {
-		op = c.Pack.Journal.Op
-	}
-	who := actorOf(r)
-	run, err := s.ConfirmRestart(r.Context(), c.ID, strings.TrimSpace(in.RestartID), userName(r))
-	if h.refused(w, r, err) {
-		return
-	}
-	// The restart has its own entry, once Wazuh was asked
-	var errs []string
-	for _, st := range run.Stages {
-		if st.ID == core.PackStageRestart && (st.State == core.StateOK || st.Code == 0 && st.State == core.StateFailed) {
-			if e := h.auditAs(who, "wazuh_manager_restarted", core.Label(c)+": asked to restart to load the "+op+" of the content pack (restart id "+in.RestartID+")"); e != "" {
-				errs = append(errs, e)
-			}
-			break
-		}
-	}
-	var e string
-	switch {
-	case run.Result == core.PackInstalled || run.Result == core.PackPartial:
-		e = h.auditAs(who, "wazuh_pack_installed", runDetails(c, run))
-	case run.Result == core.PackRemoved:
-		e = h.auditAs(who, "wazuh_pack_uninstalled", runDetails(c, run))
-	case op == core.OpUninstall:
-		e = h.auditAs(who, "wazuh_pack_uninstall_failed", runDetails(c, run))
-	default:
-		e = h.auditAs(who, "wazuh_pack_install_failed", runDetails(c, run))
-	}
-	if e != "" {
-		errs = append(errs, e)
-	}
-	run.AuditError = strings.Join(errs, " ")
-	kit.OK(w, r, run)
+	kit.JSON(w, r, http.StatusAccepted, map[string]any{"success": true, "data": run})
 }

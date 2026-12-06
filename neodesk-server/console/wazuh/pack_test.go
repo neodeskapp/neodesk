@@ -8,29 +8,57 @@ import (
 	"net/http"
 	"slices"
 	"strings"
-	"sync/atomic"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
 
-func install(t *testing.T, s *Service, id string, adopt ...string) *PackRun {
+var olga = RunActor{UserID: 7, ActorID: 7, IP: "198.51.100.7", Name: "olga"}
+
+// runPack starts a run and waits for it; it answers the run as the
+// database keeps it.
+func runPack(t *testing.T, s *Service, id, op string) *PackRun {
 	t.Helper()
-	run, err := s.InstallPack(t.Context(), id, "olga", adopt)
-	if err != nil {
+	start := s.StartPackInstall
+	if op == OpUninstall {
+		start = s.StartPackUninstall
+	}
+	if _, err := start(t.Context(), id, olga); err != nil {
 		t.Fatal(err)
 	}
-	return run
+	s.runs.Wait()
+	return &record(t, s, id).PackRun
 }
 
-func uninstall(t *testing.T, s *Service, id string) *PackRun {
+func install(t *testing.T, s *Service, id string) *PackRun   { return runPack(t, s, id, OpInstall) }
+func uninstall(t *testing.T, s *Service, id string) *PackRun { return runPack(t, s, id, OpUninstall) }
+
+func record(t *testing.T, s *Service, id string) *runRecord {
 	t.Helper()
-	run, err := s.UninstallPack(t.Context(), id, "olga")
+	c, err := s.Connection(t.Context(), id)
+	if err != nil || c.PackRun == nil {
+		t.Fatalf("no run: %v", err)
+	}
+	return c.PackRun
+}
+
+func connOf(t *testing.T, s *Service, id string) *Connection {
+	t.Helper()
+	c, err := s.Connection(t.Context(), id)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return run
+	return c
+}
+
+// expireLease is the lease of a run that stopped running out.
+func expireLease(t *testing.T, s *Service) {
+	t.Helper()
+	if _, err := s.o.DB.Exec(t.Context(), `UPDATE wazuh_pack_lease SET until_ms = 0`); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // stage finds a run's stage by id and subject ("" for none).
@@ -55,6 +83,7 @@ func stageIDs(run *PackRun) []string {
 
 func dump(run *PackRun) string {
 	var b strings.Builder
+	fmt.Fprintf(&b, " [%s %s restored=%v error=%q]", run.State, run.Result, run.Restored, run.Error)
 	for _, st := range run.Stages {
 		fmt.Fprintf(&b, "\n  %s %s %s: %s", st.ID, st.Subject, st.State, st.Message)
 	}
@@ -77,10 +106,22 @@ func (m *manager) set(kind, name string, data []byte) {
 	m.files[kind+"/"+name] = data
 }
 
-func (m *manager) counts() (reloads, restarts, writes int) {
+func (m *manager) counts() (reloads, writes int) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return m.reloads, m.restarts, len(m.writes)
+	return m.reloads, len(m.writes)
+}
+
+func (m *manager) wrote() []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return append([]string(nil), m.writes...)
+}
+
+func (a *auditLog) all() string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return strings.Join(a.entries, "\n")
 }
 
 func shippedFile(t *testing.T, name string) []byte {
@@ -91,11 +132,11 @@ func shippedFile(t *testing.T, name string) []byte {
 	return f.Data
 }
 
-// packFiles is how many files the shipped pack puts on the manager.
-func packFiles(t *testing.T) int {
+// packXML is how many rule and decoder files the shipped pack has.
+func packXML(t *testing.T) int {
 	n := 0
 	for _, f := range shipped(t).Files {
-		if f.Dir != "" {
+		if f.Dir == "etc/rules" || f.Dir == "etc/decoders" {
 			n++
 		}
 	}
@@ -106,532 +147,223 @@ func levelEdit(b []byte) []byte {
 	return bytes.Replace(b, []byte(`<rule id="117063" level="3"`), []byte(`<rule id="117063" level="9"`), 1)
 }
 
-// An install on Wazuh 4.13 or later puts the pack's files on the
-// manager, reads them back, checks them, reloads analysisd once and
-// records the hashes it wrote; a second install changes nothing.
-func TestTheInstallPutsThePackOnAndRecordsIt(t *testing.T) {
+// brokenLevel gives rule 117063 a level the checks don't expect, other
+// than the one of older.
+func brokenLevel(b []byte) []byte {
+	return bytes.Replace(b, []byte(`<rule id="117063" level="3"`), []byte(`<rule id="117063" level="10"`), 1)
+}
+
+// older is the shipped rules file as an older pack had it: the pack's
+// header, another rule level.
+func older(t *testing.T) []byte { return levelEdit(shippedFile(t, pack.RulesFile)) }
+
+// An install on Wazuh 4.13 or later answers at once, then in the server
+// keeps the files of before, uploads, reads back, validates, checks and
+// only then reloads; analysisd runs the new files. The terminal write
+// drops the snapshot, and the run writes its audit entry as the person
+// who started it. A second install changes nothing.
+func TestTheInstallPutsThePackOn(t *testing.T) {
 	_, m, s, c := packWorld(t, "4.14.11")
 	run := install(t, s, c.ID)
-	if run.Result != PackInstalled || run.Error != "" {
-		t.Fatalf("result %s %q:%s", run.Result, run.Error, dump(run))
+	if run.Result != PackInstalled || run.State != RunDone || run.Error != "" || !run.AuditWritten {
+		t.Fatalf("run:%s", dump(run))
 	}
-	want := []string{PackStageVersion, PackStageRead, PackStageDeclare, PackStageBaseline, PackStageUpload, PackStageReadBack, PackStageValidate,
-		PackStageWarnings, PackStageLogtest, PackStageLoad, PackStageRecord}
+	want := []string{PackStageVersion, PackStageRead, PackStageDeclare, PackStageBaseline, PackStageSnapshot, PackStageUpload, PackStageReadBack,
+		PackStageValidate, PackStageWarnings, PackStageLogtest, PackStageLoad}
 	if got := stageIDs(run); !slices.Equal(got, want) {
 		t.Errorf("stages %v, want %v", got, want)
 	}
-	if !bytes.Equal(m.file("rules", pack.RulesFile), shippedFile(t, pack.RulesFile)) || m.writes[0] != "put decoders/"+pack.DecodersFile {
-		t.Errorf("writes %v", m.writes)
+	if !m.running("rules", pack.RulesFile, shippedFile(t, pack.RulesFile)) {
+		t.Error("analysisd doesn't run the new rules")
 	}
-	if reloads, restarts, _ := m.counts(); reloads != 1 || restarts != 0 {
-		t.Errorf("reloads %d restarts %d", reloads, restarts)
-	}
-	after, _ := s.Connection(t.Context(), c.ID)
-	in := after.Pack.Installed
-	if in == nil || in.Version != shipped(t).Version || len(in.Files) != packFiles(t) || after.Pack.Journal != nil || after.Pack.Running != nil ||
-		recordedHash(in, pack.RulesFile) != sum(shippedFile(t, pack.RulesFile)) {
-		t.Fatalf("record: %+v", after.Pack)
-	}
-	again := install(t, s, c.ID)
-	if again.Result != PackUnchanged || stage(again, PackStageLogtest, "") == nil {
-		t.Fatalf("second install: %s%s", again.Result, dump(again))
-	}
-	if reloads, _, writes := m.counts(); reloads != 1 || writes != packFiles(t) {
-		t.Errorf("the second install changed something: reloads %d writes %d", reloads, writes)
-	}
-}
-
-// A file under one of the pack's names that NeoDesk didn't write and that
-// isn't the pack's is refused, named with its hash, and left alone; an
-// install that names the hash takes it over.
-func TestAForeignFileIsRefusedUnlessAdopted(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.14.11")
-	mine := []byte(pack.Marker + "\n<!--\n  NeoDesk content pack for Wazuh 4.x, version 3: edited.\n  Rule ids 117000 to 117999.\n-->\n<group name=\"mine,\"></group>\n")
-	m.set("rules", pack.RulesFile, mine)
-	run := install(t, s, c.ID)
-	st := stage(run, PackStageRead, pack.RulesFile)
-	if run.Result != PackRefused || st == nil || st.State != StateFailed || !strings.Contains(st.Message, sum(mine)) {
-		t.Fatalf("result %s:%s", run.Result, dump(run))
-	}
-	if _, _, writes := m.counts(); writes != 0 {
-		t.Errorf("writes: %v", m.writes)
-	}
-	if run := uninstall(t, s, c.ID); run.Result != PackRemoved || !bytes.Equal(m.file("rules", pack.RulesFile), mine) {
-		t.Errorf("uninstall: %s", run.Result)
-	}
-	run = install(t, s, c.ID, sum(mine))
-	if run.Result != PackInstalled || !bytes.Equal(m.file("rules", pack.RulesFile), shippedFile(t, pack.RulesFile)) {
-		t.Fatalf("adopted: %s%s", run.Result, dump(run))
-	}
-	after, _ := s.Connection(t.Context(), c.ID)
-	if after.Pack.Installed.TookOver != 1 {
-		t.Errorf("took over %d", after.Pack.Installed.TookOver)
-	}
-}
-
-// The pack's own bytes on the manager without a record of NeoDesk's (a
-// hand install of the same version) are taken over without asking.
-func TestTheShippedBytesAreTakenOver(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.14.11")
-	took := 0
-	for _, f := range shipped(t).Files {
-		if kind, ok := fileKindOfDir(f.Dir); ok {
-			m.set(string(kind), f.Name, f.Data)
-			if kind != FileLists {
-				took++
-			}
-		}
-	}
-	st, _ := s.PackStatus(t.Context(), c.ID, true)
-	if st.ManagerFiles[0].Owner != OwnerPack {
-		t.Fatalf("status: %+v", st.ManagerFiles)
-	}
-	run := install(t, s, c.ID)
-	if run.Result != PackUnchanged {
-		t.Fatalf("result %s%s", run.Result, dump(run))
-	}
-	after, _ := s.Connection(t.Context(), c.ID)
-	if after.Pack.Installed == nil || after.Pack.Installed.TookOver != took || len(after.Pack.Installed.Files) != took {
-		t.Errorf("record: %+v", after.Pack.Installed)
-	}
-}
-
-// A pack the configuration doesn't load with is rolled back: the files of
-// before are back, the manager never reloaded, and the stage has Wazuh's
-// error number but none of its words.
-func TestAFailedValidationIsRolledBack(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.14.11")
-	install(t, s, c.ID)
-	before := m.file("rules", pack.RulesFile)
-	s.setPackSource(brokenPack(t, func(b []byte) []byte { return append(b, []byte("<!-- BROKEN-VALIDATION -->\n")...) }))
-	run := install(t, s, c.ID)
-	if run.Result != PackFailed || !run.RolledBack || run.RollbackFailed {
-		t.Fatalf("result %s:%s", run.Result, dump(run))
-	}
-	st := stage(run, PackStageValidate, "manager")
-	if st == nil || st.Code != 1908 || strings.Contains(st.Message, "Error loading") || !strings.Contains(st.Message, "ossec.log") {
-		t.Errorf("validate stage: %+v", st)
-	}
-	raw, _ := json.Marshal(run)
-	if strings.Contains(string(raw), "Error loading") || strings.Contains(string(raw), "wazuh_says") {
-		t.Errorf("Wazuh's words are in the run")
-	}
-	if !bytes.Equal(m.file("rules", pack.RulesFile), before) {
-		t.Error("the previous rules are not back")
-	}
-	if reloads, _, _ := m.counts(); reloads != 1 {
+	if reloads, _ := m.counts(); reloads != 1 {
 		t.Errorf("reloads %d", reloads)
 	}
-	after, _ := s.Connection(t.Context(), c.ID)
-	if after.Pack.Journal != nil || recordedHash(after.Pack.Installed, pack.RulesFile) != sum(before) {
-		t.Errorf("record: %+v", after.Pack)
+	after := connOf(t, s, c.ID)
+	in := after.Pack.Installed
+	if in == nil || in.Version != shipped(t).Version || len(in.Files) != packXML(t) || after.PackSnapshot != "" || after.Pack.Restart != nil {
+		t.Fatalf("state: %+v snapshot %q", after.Pack, after.PackSnapshot)
+	}
+	if log := m.audit.all(); !strings.Contains(log, "7/7 198.51.100.7 wazuh_pack_installed|") {
+		t.Errorf("audit: %s", log)
+	}
+	_, writes := m.counts()
+	again := install(t, s, c.ID)
+	if again.Result != PackUnchanged || stage(again, PackStageLogtest, "") == nil {
+		t.Fatalf("second install:%s", dump(again))
+	}
+	if reloads, w := m.counts(); reloads != 1 || w != writes {
+		t.Errorf("the second install changed something: reloads %d writes %d", reloads, w-writes)
 	}
 }
 
-// An upload Wazuh refuses: its error number, none of its words.
-func TestARefusedUploadKeepsNoUpstreamText(t *testing.T) {
-	_, _, s, c := packWorld(t, "4.14.11")
-	s.setPackSource(brokenPack(t, func(b []byte) []byte { return append(b, []byte("<!-- BROKEN-UPLOAD -->\n")...) }))
-	run := install(t, s, c.ID)
-	st := stage(run, PackStageUpload, pack.RulesFile)
-	if run.Result != PackFailed || st == nil || st.Code != 1113 || strings.Contains(dump(run), "bogus") || !strings.Contains(st.Message, "ossec.log") {
-		t.Fatalf("result %s:%s", run.Result, dump(run))
-	}
-}
-
-// A pack whose rules answer with another level than the vectors expect
-// fails the spot check and is rolled back.
-func TestAFailedVectorIsRolledBack(t *testing.T) {
+// The POST answers before the run is done: the run is saved as running
+// under its id, and the status follows it to its end.
+func TestARunIsItsOwnRecord(t *testing.T) {
 	_, m, s, c := packWorld(t, "4.14.11")
-	s.setPackSource(brokenPack(t, levelEdit))
-	run := install(t, s, c.ID)
-	if run.Result != PackFailed || !run.RolledBack {
-		t.Fatalf("result %s:%s", run.Result, dump(run))
+	m.block = make(chan struct{})
+	started, err := s.StartPackInstall(t.Context(), c.ID, olga)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if !strings.Contains(dump(run), "want rule 117063 level 3") {
-		t.Errorf("no failed check:%s", dump(run))
+	if started.ID == "" || started.State != RunRunning {
+		t.Fatalf("start: %+v", started)
 	}
-	if m.file("rules", pack.RulesFile) != nil || m.file("decoders", pack.DecodersFile) != nil {
-		t.Error("the files stayed on the manager")
-	}
-}
-
-// Uploads are read back: a manager that stores other bytes fails the
-// install; the changed file is not what NeoDesk wrote and is left alone.
-func TestUploadsAreReadBack(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.14.11")
-	m.corrupt = pack.RulesFile
-	run := install(t, s, c.ID)
-	if st := stage(run, PackStageReadBack, pack.RulesFile); run.Result != PackFailed || st == nil || st.State != StateFailed {
-		t.Fatalf("result %s:%s", run.Result, dump(run))
-	}
-	if !slices.Contains(run.Conflicts, pack.RulesFile) || m.file("decoders", pack.DecodersFile) != nil {
-		t.Errorf("conflicts %v", run.Conflicts)
-	}
-}
-
-// When undoing fails, the run says so, the journal stays, and the next
-// run undoes the rest first.
-func TestAFailedRollbackIsReported(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.14.11")
-	s.setPackSource(brokenPack(t, levelEdit))
-	m.fail = func(r *http.Request) (int, string, bool) {
-		if r.Method == http.MethodDelete && strings.HasPrefix(r.URL.Path, "/rules/files/") {
-			return 500, `{"title":"Internal Server Error"}`, true
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		st, err := s.PackStatus(t.Context(), c.ID, false)
+		if err != nil {
+			t.Fatal(err)
 		}
-		return 0, "", false
+		if st.Running && st.Run.ID == started.ID && st.Run.Stage == PackStageUpload {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the status doesn't follow the run: %+v", st.Run)
+		}
+		time.Sleep(5 * time.Millisecond)
 	}
-	run := install(t, s, c.ID)
-	if run.Result != PackFailed || run.RolledBack || !run.RollbackFailed {
-		t.Fatalf("result %s:%s", run.Result, dump(run))
+	before := connOf(t, s, c.ID).Revision
+	close(m.block)
+	s.runs.Wait()
+	st, _ := s.PackStatus(t.Context(), c.ID, false)
+	if st.Running || st.Run.Result != PackInstalled || st.Run.ID != started.ID || st.Installed == nil {
+		t.Fatalf("after: %+v", st.Run)
 	}
-	after, _ := s.Connection(t.Context(), c.ID)
-	if after.Pack.Journal == nil || len(after.Pack.Journal.Mutations) != packFiles(t) {
-		t.Fatalf("journal: %+v", after.Pack.Journal)
-	}
-	m.fail = nil
-	s.setPackSource(nil)
-	next := install(t, s, c.ID)
-	if st := stage(next, PackStageRecover, ""); st == nil || st.State != StateOK || next.Result != PackInstalled {
-		t.Fatalf("next: %s%s", next.Result, dump(next))
+	if connOf(t, s, c.ID).Revision != before {
+		t.Error("the run moved the settings revision")
 	}
 }
 
-// NeoDesk stops right after uploading (a crash). The journal holds only
-// what the run changed. The next run undoes a file only where the manager
-// still has what NeoDesk wrote; a file someone changed meanwhile is a
-// conflict, named and left alone.
-func TestACrashIsUndoneOnlyWhereNothingChanged(t *testing.T) {
+// A rule file under the pack's name without the generator's header is
+// someone else's: the install refuses, names it and writes nothing. A
+// file with the header is NeoDesk's, and an edited one is replaced.
+func TestOwnershipIsByNameAndHeader(t *testing.T) {
 	_, m, s, c := packWorld(t, "4.14.11")
-	install(t, s, c.ID)
-	oldRules, oldDecoders := m.file("rules", pack.RulesFile), m.file("decoders", pack.DecodersFile)
-	s.setPackSource(brokenPack(t, func(b []byte) []byte { return append(b, []byte("<!-- a newer pack -->\n")...) }))
-	s.crashAfter = PackStageUpload
-	install(t, s, c.ID)
-	s.crashAfter = ""
-	after, _ := s.Connection(t.Context(), c.ID)
-	j := after.Pack.Journal
-	if j == nil || len(j.Mutations) != 1 || j.Mutations[0].Name != pack.RulesFile || !bytes.Equal(j.Mutations[0].Previous, oldRules) {
-		t.Fatalf("journal: %+v", j)
+	foreign := []byte("<group name=\"local,\"><rule id=\"100001\" level=\"3\"><description>mine</description></rule></group>\n")
+	m.set("rules", pack.RulesFile, foreign)
+	run := install(t, s, c.ID)
+	if run.Result != PackRefused || !strings.Contains(run.Error, pack.RulesFile) {
+		t.Fatalf("run:%s", dump(run))
 	}
-	if st, _ := s.PackStatus(t.Context(), c.ID, false); st.Interrupted == nil {
-		t.Errorf("status: %+v", st)
+	if _, writes := m.counts(); writes != 0 || !bytes.Equal(m.file("rules", pack.RulesFile), foreign) {
+		t.Errorf("the refused install wrote: %v", m.wrote())
 	}
-	// An admin repairs the rules file by hand before the next run
-	repaired := append(append([]byte(nil), oldRules...), []byte("<!-- repaired by hand -->\n")...)
-	m.set("rules", pack.RulesFile, repaired)
-	s.setPackSource(nil)
-	run := install(t, s, c.ID, sum(repaired))
-	if st := stage(run, PackStageRecover, pack.RulesFile); st == nil || st.State != StateWarning || !slices.Contains(run.Conflicts, pack.RulesFile) {
-		t.Fatalf("recover:%s", dump(run))
-	}
-	if !bytes.Equal(m.file("decoders", pack.DecodersFile), oldDecoders) {
-		t.Error("a file the crashed run never touched changed")
-	}
+	m.set("rules", pack.RulesFile, older(t))
+	run = install(t, s, c.ID)
 	if run.Result != PackInstalled || !bytes.Equal(m.file("rules", pack.RulesFile), shippedFile(t, pack.RulesFile)) {
-		t.Errorf("result %s%s", run.Result, dump(run))
+		t.Fatalf("run:%s", dump(run))
+	}
+	if st := stage(run, PackStageRead, pack.RulesFile); st == nil || !strings.Contains(st.Message, "edits in it are lost") {
+		t.Errorf("read stage: %+v", st)
 	}
 }
 
-// Before Wazuh 4.13 an install uploads and checks, then waits; the manager
-// restarts only after a confirmation naming the change, and NeoDesk
-// records the change only after logtest confirms it.
-func TestTheRestartWaitsForAConfirmation(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.10.5")
-	run := install(t, s, c.ID)
-	if run.Result != PackRestartNeeded || run.RestartID == "" {
-		t.Fatalf("result %s:%s", run.Result, dump(run))
-	}
-	if reloads, restarts, _ := m.counts(); reloads != 0 || restarts != 0 {
-		t.Fatalf("reloads %d restarts %d", reloads, restarts)
-	}
-	if st, _ := s.PackStatus(t.Context(), c.ID, false); st.RestartPending == nil || st.RestartPending.RestartID != run.RestartID || st.Installed != nil {
-		t.Fatalf("status: %+v", st)
-	}
-	if _, err := s.ConfirmRestart(t.Context(), c.ID, "not-this-one", "olga"); !errors.Is(err, ErrNoRestart) {
-		t.Fatalf("a wrong id: %v", err)
-	}
-	done, err := s.ConfirmRestart(t.Context(), c.ID, run.RestartID, "olga")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if done.Result != PackInstalled || stage(done, PackStageBack, "") == nil || stage(done, PackStageLogtest, "") == nil {
-		t.Fatalf("restart: %s%s", done.Result, dump(done))
-	}
-	if _, restarts, _ := m.counts(); restarts != 1 {
-		t.Errorf("restarts %d", restarts)
-	}
-	after, _ := s.Connection(t.Context(), c.ID)
-	if after.Pack.Installed == nil || after.Pack.Journal != nil {
-		t.Errorf("record: %+v", after.Pack)
-	}
-}
-
-// A confirmation is used once: when Wazuh's answer to the restart is
-// lost and the manager is slow to come back, asking again with the same
-// id finds out whether the manager restarted and never restarts it again.
-func TestAConfirmationIsUsedOnce(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.10.5")
-	run := install(t, s, c.ID)
-	var restartedAt atomic.Bool
-	m.fail = func(r *http.Request) (int, string, bool) {
-		switch {
-		case r.URL.Path == "/manager/restart":
-			m.mu.Lock()
-			m.restarts++
-			m.mu.Unlock()
-			restartedAt.Store(true)
-			// The answer never arrives
-			panic(http.ErrAbortHandler)
-		case r.URL.Path == "/manager/daemons/stats" && restartedAt.Load():
-			// Still starting
-			return 503, `{}`, true
-		}
-		return 0, "", false
-	}
-	s.restartTiming.wait = 0
-	first, _ := s.ConfirmRestart(t.Context(), c.ID, run.RestartID, "olga")
-	if first.Result != PackFailed {
-		t.Fatalf("first: %s%s", first.Result, dump(first))
-	}
-	after, _ := s.Connection(t.Context(), c.ID)
-	if after.Pack.Journal == nil || !after.Pack.Journal.Restart.Requested {
-		t.Fatalf("the confirmation was not kept as used: %+v", after.Pack.Journal)
-	}
-	// The manager is back with a new start
-	m.fail = nil
-	m.mu.Lock()
-	m.started++
-	m.mu.Unlock()
-	second, err := s.ConfirmRestart(t.Context(), c.ID, run.RestartID, "olga")
-	if err != nil || second.Result != PackInstalled {
-		t.Fatalf("second: %v %s%s", err, second.Result, dump(second))
-	}
-	if _, restarts, _ := m.counts(); restarts != 1 {
-		t.Errorf("restarts %d, want 1", restarts)
-	}
-}
-
-// A manager that didn't restart: the change waits under a new id, nothing
-// is recorded as installed.
-func TestARestartThatDidNotHappen(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.10.5")
-	run := install(t, s, c.ID)
-	m.noRestart = true
-	s.restartTiming.wait = 0
-	done, _ := s.ConfirmRestart(t.Context(), c.ID, run.RestartID, "olga")
-	if done.Result != PackFailed || !done.RestartNeeded || done.RestartID == run.RestartID {
-		t.Fatalf("result %s id %q %q:%s", done.Result, done.RestartID, done.Error, dump(done))
-	}
-	after, _ := s.Connection(t.Context(), c.ID)
-	if after.Pack.Installed != nil || after.Pack.Journal == nil || after.Pack.Journal.Restart.Requested {
-		t.Errorf("record: %+v", after.Pack)
-	}
-}
-
-// After the restart the pack's rules don't answer: the files of before go
-// back and wait for a new confirmation; "installed" is never recorded.
-func TestAFailedCheckAfterTheRestartPutsTheFilesBack(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.10.5")
-	run := install(t, s, c.ID)
-	m.breakAfterRestart = true
-	done, _ := s.ConfirmRestart(t.Context(), c.ID, run.RestartID, "olga")
-	if done.Result != PackFailed || !done.RolledBack || !done.RestartNeeded || done.RestartID == run.RestartID {
-		t.Fatalf("result %s:%s", done.Result, dump(done))
-	}
-	if m.file("rules", pack.RulesFile) != nil {
-		t.Error("the new rules stayed")
-	}
-	after, _ := s.Connection(t.Context(), c.ID)
-	if after.Pack.Journal == nil || after.Pack.Journal.Restart == nil || after.Pack.Journal.ID != done.RestartID {
-		t.Errorf("journal: %+v", after.Pack.Journal)
-	}
-}
-
-// The manager doesn't come back: the journal stays, with what to put back
-// by hand.
-func TestAManagerThatDoesNotComeBack(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.10.5")
-	run := install(t, s, c.ID)
-	m.fail = func(r *http.Request) (int, string, bool) {
-		if r.URL.Path == "/manager/daemons/stats" {
-			m.mu.Lock()
-			restarted := m.restarts > 0
-			m.mu.Unlock()
-			if restarted {
-				return 503, `{}`, true
-			}
-		}
-		return 0, "", false
-	}
-	s.restartTiming.wait = 0
-	done, _ := s.ConfirmRestart(t.Context(), c.ID, run.RestartID, "olga")
-	if done.Result != PackFailed || !strings.Contains(done.Error, "remove rules file "+pack.RulesFile) {
-		t.Fatalf("result %s %q", done.Result, done.Error)
-	}
-	after, _ := s.Connection(t.Context(), c.ID)
-	if after.Pack.Journal == nil || !after.Pack.Journal.Restart.Requested {
-		t.Errorf("journal: %+v", after.Pack.Journal)
-	}
-}
-
-// A confirmation refuses when the files changed since they were checked.
-func TestARestartRefusesChangedFiles(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.10.5")
-	run := install(t, s, c.ID)
-	m.set("rules", pack.RulesFile, append(m.file("rules", pack.RulesFile), '\n'))
-	done, err := s.ConfirmRestart(t.Context(), c.ID, run.RestartID, "olga")
-	if err != nil || done.Result != PackRefused {
-		t.Fatalf("result %v %s", err, done.Result)
-	}
-	if _, restarts, _ := m.counts(); restarts != 0 {
-		t.Error("restarted")
-	}
-}
-
-// One run per connection at a time; the poller sees its operation and
-// stage; a second connection to the same manager waits while the first
-// has an unfinished change.
-func TestOneChangePerManager(t *testing.T) {
-	f, m, s, c := packWorld(t, "4.14.11")
-	entered, release := make(chan struct{}), make(chan struct{})
-	var blocked atomic.Bool
-	m.fail = func(r *http.Request) (int, string, bool) {
-		if r.Method == http.MethodPut && strings.Contains(r.URL.Path, "/files/") && blocked.CompareAndSwap(false, true) {
-			close(entered)
-			<-release
-		}
-		return 0, "", false
-	}
-	first := make(chan *PackRun)
-	go func() {
-		run, _ := s.InstallPack(t.Context(), c.ID, "olga", nil)
-		first <- run
-	}()
-	<-entered
-	if _, err := s.InstallPack(t.Context(), c.ID, "ines", nil); !errors.Is(err, ErrBusy) {
-		t.Errorf("a second install: %v", err)
-	}
-	if _, err := s.SetUp(t.Context(), c.ID, admin); !errors.Is(err, ErrBusy) {
-		t.Errorf("a setup: %v", err)
-	}
-	other := connectFor(t, s, f)
-	if _, err := s.InstallPack(t.Context(), other.ID, "ines", nil); !errors.Is(err, ErrManagerBusy) {
-		t.Errorf("another connection to the manager: %v", err)
-	}
-	if st, _ := s.PackStatus(t.Context(), c.ID, false); st.Running == nil || st.Running.Operation != OpInstall || st.Running.Stage != PackStageUpload {
-		t.Errorf("status while it runs: %+v", st.Running)
-	}
-	close(release)
-	if run := <-first; run.Result != PackInstalled {
-		t.Errorf("the first install: %s", run.Result)
-	}
-	if _, err := s.InstallPack(t.Context(), other.ID, "ines", nil); err != nil {
-		t.Errorf("the other connection afterwards: %v", err)
-	}
-}
-
-// A connection with an unfinished change can't be pointed at another
-// manager, and its deletion names what is left.
-func TestAnUnfinishedChangeIsNamedOnDelete(t *testing.T) {
-	_, _, s, c := packWorld(t, "4.10.5")
-	install(t, s, c.ID)
-	if _, _, err := s.Update(t.Context(), c.ID, Input{APIURL: ptr("https://other.example:55000"), APIUser: ptr("x"), APIPassword: ptr("y-Passw0rd.")}); err == nil {
-		t.Error("the connection was pointed elsewhere")
-	}
-	_, res, err := s.Delete(t.Context(), c.ID, AdminLogin{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(strings.Join(res.LeftInWazuh, "; "), "unfinished install of the content pack: rule file "+pack.RulesFile) {
-		t.Errorf("left: %v", res.LeftInWazuh)
-	}
-}
-
-// The removal deletes only the files whose bytes NeoDesk wrote; a file
-// changed since stays. It refuses and puts the files back when a site
-// rule hangs on one of the pack's.
-func TestUninstallTakesOnlyWhatNeoDeskWrote(t *testing.T) {
+// Wazuh's API reads files in text mode: a pack file the manager keeps
+// with CRLF line ends comes back with LF and is the pack's file as it is.
+// NeoDesk compares text that way too: a file given back with CRLF still
+// carries the pack's header and equals the pack's text.
+func TestFilesCompareAsTheAPIGivesThemBack(t *testing.T) {
 	_, m, s, c := packWorld(t, "4.14.11")
 	install(t, s, c.ID)
-	m.mu.Lock()
-	m.siteRules[100100] = 117575
-	m.mu.Unlock()
-	run := uninstall(t, s, c.ID)
-	st := stage(run, PackStageWarnings, "")
-	if run.Result != PackFailed || !run.RolledBack || st == nil || len(st.Warnings) != 2 || st.Warnings[0].Code != 7617 {
-		t.Fatalf("with a site rule:%s", dump(run))
+	crlf := bytes.ReplaceAll(shippedFile(t, pack.RulesFile), []byte("\n"), []byte("\r\n"))
+	m.set("rules", pack.RulesFile, crlf)
+	_, writes := m.counts()
+	if run := install(t, s, c.ID); run.Result != PackUnchanged {
+		t.Fatalf("run:%s", dump(run))
 	}
+	if _, w := m.counts(); w != writes {
+		t.Errorf("wrote %v", m.wrote()[writes:])
+	}
+	if owner, base := ownerOf(pack.RulesFile, crlf, true); owner != OwnerNeoDesk || base != 117000 {
+		t.Errorf("owner %s base %d", owner, base)
+	}
+	if text(crlf) != text(shippedFile(t, pack.RulesFile)) {
+		t.Error("the texts differ")
+	}
+}
+
+// Lists are the admin's: NeoDesk creates one only where none is, with an
+// upload that never overwrites; a list of the same name stays as it is,
+// also when a run fails and puts the files of before back, and on
+// removal. The removal names the lists and their <list> lines.
+func TestListsAreTheAdmins(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	s.setPackSource(listPack(t, nil))
 	m.mu.Lock()
-	delete(m.siteRules, 100100)
+	m.declared[""] = append(m.declared[""], "neodesk-test-list")
 	m.mu.Unlock()
-	edited := append(m.file("decoders", pack.DecodersFile), []byte("<!-- the site's -->\n")...)
-	m.set("decoders", pack.DecodersFile, edited)
+	mine := []byte("relay.example.com:relay\n")
+	m.set("lists", "neodesk-test-list", mine)
+	run := install(t, s, c.ID)
+	if run.Result != PackInstalled || !bytes.Equal(m.file("lists", "neodesk-test-list"), mine) {
+		t.Fatalf("run:%s", dump(run))
+	}
+	created := 0
+	for _, w := range m.wrote() {
+		if strings.HasPrefix(w, "overwrite lists/") {
+			t.Errorf("a list was overwritten: %s", w)
+		}
+		if strings.HasPrefix(w, "put lists/") {
+			created++
+		}
+	}
+	if created == 0 {
+		t.Error("no list was created")
+	}
 	run = uninstall(t, s, c.ID)
-	if run.Result != PackRemoved || m.file("rules", pack.RulesFile) != nil || !bytes.Equal(m.file("decoders", pack.DecodersFile), edited) {
-		t.Fatalf("result %s:%s", run.Result, dump(run))
+	st := stage(run, PackStageDeclare, "")
+	if run.Result != PackRemoved || st == nil || !strings.Contains(st.Message, "<list>etc/lists/neodesk-test-list</list>") {
+		t.Fatalf("removal:%s", dump(run))
+	}
+	if m.file("lists", "neodesk-test-list") == nil || m.file("rules", "0013-neodesk_test.xml") != nil {
+		t.Error("after the removal")
+	}
+	for _, w := range m.wrote() {
+		if strings.HasPrefix(w, "delete lists/") {
+			t.Errorf("a list was deleted: %s", w)
+		}
+	}
+
+	// A failed run that created a list leaves it
+	m.set("lists", "neodesk-test-list", nil)
+	s.setPackSource(func(base int) (*pack.Pack, error) {
+		p, err := listPack(t, levelEdit)(base)
+		return p, err
+	})
+	if run := install(t, s, c.ID); run.Result != PackFailed || !run.Restored || m.file("lists", "neodesk-test-list") == nil {
+		t.Fatalf("failed run:%s", dump(run))
 	}
 }
 
-// A site rule answers a check only when it hangs on the expected rule.
-func TestASiteRuleMustHangOnOurs(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.14.11")
-	checks, _ := spotChecks(shipped(t))
-	id := 117000 + checks[1].v.Offset
-	m.siteRules[100200] = id
-	if run := install(t, s, c.ID); run.Result != PackInstalled || !strings.Contains(dump(run), "site rule 100200 on") {
-		t.Fatalf("hanging on ours:%s", dump(run))
-	}
-	uninstall(t, s, c.ID)
-	delete(m.siteRules, 100200)
-	m.siteRules[100300] = 5715
-	m.stealer = map[int]int{id: 100300}
-	if run := install(t, s, c.ID); run.Result != PackFailed || !strings.Contains(dump(run), "doesn't hang on it") {
-		t.Fatalf("not hanging on ours:%s", dump(run))
-	}
-}
-
-// Lists: a list is uploaded only where the manager has none; a rule file
-// that uses a list the manager doesn't declare is left out, the install
-// is partial and names the lines to add; once they are there, the next
-// install completes it. A list a site filled is never touched, and a
-// rule file already there is never removed for a missing declaration.
-func TestListsAndPartialInstalls(t *testing.T) {
+// A rule file whose list the manager doesn't declare is left out, and
+// one the manager has already stays as it is: the run ends partial and
+// names the <list> lines. Declarations are compared without ".cdb".
+func TestPartialWhileListsAreNotDeclared(t *testing.T) {
 	_, m, s, c := packWorld(t, "4.14.11")
 	s.setPackSource(listPack(t, nil))
 	run := install(t, s, c.ID)
 	st := stage(run, PackStageDeclare, "")
 	if run.Result != PackPartial || st == nil || st.State != StateWaiting || !strings.Contains(st.Message, "<list>etc/lists/neodesk-test-list</list>") {
-		t.Fatalf("result %s:%s", run.Result, dump(run))
+		t.Fatalf("run:%s", dump(run))
 	}
-	if m.file("lists", "neodesk-test-list") == nil || m.file("rules", "0013-neodesk_test.xml") != nil || m.file("rules", pack.RulesFile) == nil {
+	if m.file("rules", "0013-neodesk_test.xml") != nil || m.file("rules", pack.RulesFile) == nil {
 		t.Error("files after the partial install")
 	}
-	if status, _ := s.PackStatus(t.Context(), c.ID, false); len(status.Installed.Partial) != 1 {
-		t.Errorf("partial: %+v", status.Installed)
+	if in := connOf(t, s, c.ID).Pack.Installed; len(in.Partial) != 1 || !slices.Equal(in.Missing, []string{"neodesk-test-list"}) {
+		t.Errorf("installed: %+v", in)
+	}
+	// An older correlation file is on the manager: it stays as it is
+	oldFile := []byte(pack.Marker + "\n<!--\n  Rule ids 117000 to 118999.\n-->\n<group name=\"neodesk,\"></group>\n")
+	m.set("rules", "0013-neodesk_test.xml", oldFile)
+	if run := install(t, s, c.ID); run.Result != PackPartial || !bytes.Equal(m.file("rules", "0013-neodesk_test.xml"), oldFile) {
+		t.Fatalf("existing file:%s", dump(run))
 	}
 	m.mu.Lock()
-	m.declared[""] = append(m.declared[""], "neodesk-test-list")
+	m.declared[""] = append(m.declared[""], "neodesk-test-list.cdb")
 	m.mu.Unlock()
-	filled := []byte("desk.example.com:server\nrelay.example.com:relay\n")
-	m.set("lists", "neodesk-test-list", filled)
-	run = install(t, s, c.ID)
-	if run.Result != PackInstalled || m.file("rules", "0013-neodesk_test.xml") == nil || !bytes.Equal(m.file("lists", "neodesk-test-list"), filled) {
-		t.Fatalf("completed: %s%s", run.Result, dump(run))
-	}
-	m.mu.Lock()
-	m.declared[""] = []string{"audit-keys"}
-	m.mu.Unlock()
-	install(t, s, c.ID)
-	if m.file("rules", "0013-neodesk_test.xml") == nil {
-		t.Error("the correlation file was removed for a missing declaration")
-	}
-	m.mu.Lock()
-	m.declared[""] = append(m.declared[""], "neodesk-test-list")
-	m.mu.Unlock()
-	run = uninstall(t, s, c.ID)
-	if m.file("lists", "neodesk-test-list") == nil || m.file("rules", "0013-neodesk_test.xml") != nil {
-		t.Errorf("after removal:%s", dump(run))
+	if run := install(t, s, c.ID); run.Result != PackInstalled || bytes.Equal(m.file("rules", "0013-neodesk_test.xml"), oldFile) {
+		t.Fatalf("declared as .cdb:%s", dump(run))
 	}
 }
 
@@ -645,28 +377,419 @@ func TestDeclarationsArePerNode(t *testing.T) {
 	run := install(t, s, c.ID)
 	st := stage(run, PackStageDeclare, "")
 	if run.Result != PackPartial || st == nil || !strings.Contains(st.Message, "missing on worker") {
-		t.Fatalf("result %s:%s", run.Result, dump(run))
+		t.Fatalf("run:%s", dump(run))
 	}
 }
 
-// The final save fails: the state of before stays and the change is
-// undone.
-func TestAFailedFinalSaveUndoesTheChange(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.14.11")
-	s.failCommit = true
-	run := install(t, s, c.ID)
-	s.failCommit = false
-	if run.Result != PackFailed || !run.RolledBack || m.file("rules", pack.RulesFile) != nil {
-		t.Fatalf("result %s:%s", run.Result, dump(run))
+// A failure before the reload puts the files of before back, and
+// analysisd never ran the new ones: a validation that fails, a rule that
+// doesn't answer as the pack expects, a file the manager stores changed,
+// a file Wazuh refuses.
+func TestAFailureBeforeTheReloadPutsTheFilesBack(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		edit  func([]byte) []byte
+		setup func(m *manager)
+		stage string
+	}{
+		{"validation", func(b []byte) []byte { return append(b, []byte("<!-- BROKEN-VALIDATION -->\n")...) }, nil, PackStageValidate},
+		{"check", brokenLevel, nil, PackStageLogtest},
+		{"read back", nil, func(m *manager) { m.corrupt = pack.DecodersFile }, PackStageReadBack},
+		{"upload", func(b []byte) []byte { return append(b, []byte("<!-- BROKEN-UPLOAD -->\n")...) }, nil, PackStageUpload},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, m, s, c := packWorld(t, "4.14.11")
+			m.set("rules", pack.RulesFile, older(t))
+			if tc.edit != nil {
+				s.setPackSource(brokenPack(t, tc.edit))
+			}
+			if tc.setup != nil {
+				tc.setup(m)
+			}
+			run := install(t, s, c.ID)
+			if run.Result != PackFailed || !run.Restored || stage(run, PackStageRestore, pack.RulesFile) == nil {
+				t.Fatalf("run:%s", dump(run))
+			}
+			failed := false
+			for _, st := range run.Stages {
+				failed = failed || st.ID == tc.stage && st.State == StateFailed
+			}
+			if !failed {
+				t.Errorf("no failed %s stage:%s", tc.stage, dump(run))
+			}
+			if !bytes.Equal(m.file("rules", pack.RulesFile), older(t)) || m.file("decoders", pack.DecodersFile) != nil {
+				t.Error("the files of before are not back")
+			}
+			if reloads, _ := m.counts(); reloads != 0 {
+				t.Errorf("reloads %d", reloads)
+			}
+			if after := connOf(t, s, c.ID); after.PackSnapshot != "" || after.Pack.Installed != nil {
+				t.Errorf("state %+v", after.Pack)
+			}
+			if strings.Contains(dump(run), "bogus") || strings.Contains(dump(run), "upstream words") {
+				t.Errorf("Wazuh's text is in the run:%s", dump(run))
+			}
+			if !strings.Contains(m.audit.all(), "wazuh_pack_install_failed|") {
+				t.Errorf("audit: %s", m.audit.all())
+			}
+		})
 	}
-	after, _ := s.Connection(t.Context(), c.ID)
-	if after.Pack.Installed != nil || after.Pack.Journal != nil {
-		t.Errorf("record: %+v", after.Pack)
+}
+
+// A reload that fails puts the files back and reloads once more; when
+// that reload fails too, the run says what to do and the snapshot stays
+// for the job.
+func TestAFailedReloadPutsTheFilesBack(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	m.set("rules", pack.RulesFile, older(t))
+	m.failReload = 1
+	run := install(t, s, c.ID)
+	if run.Result != PackFailed || !run.Restored || stage(run, PackStageLoad, "") == nil || stage(run, PackStageLoad, "").Code != 1914 {
+		t.Fatalf("run:%s", dump(run))
+	}
+	if reloads, _ := m.counts(); reloads != 2 || !m.running("rules", pack.RulesFile, older(t)) {
+		t.Errorf("reloads %d, analysisd runs the files of before: %v", reloads, m.running("rules", pack.RulesFile, older(t)))
+	}
+
+	m.failReload = 2
+	run = install(t, s, c.ID)
+	if run.Result != PackFailed || run.Restored || len(run.ToRestore) == 0 || !strings.Contains(run.Error, "by hand") {
+		t.Fatalf("run:%s", dump(run))
+	}
+	st, _ := s.PackStatus(t.Context(), c.ID, false)
+	if !st.Interrupted || connOf(t, s, c.ID).PackSnapshot == "" {
+		t.Errorf("status %+v", st)
+	}
+	// The job reloads the files of before
+	s.RecoverPackRuns(t.Context())
+	if after := record(t, s, c.ID); !after.Restored || !after.Recovered || connOf(t, s, c.ID).PackSnapshot != "" || !m.running("rules", pack.RulesFile, older(t)) {
+		t.Errorf("after the job:%s", dump(&after.PackRun))
+	}
+}
+
+// Before 4.13 the install uploads, validates and checks, then ends
+// restart_needed with the command for the admin: NeoDesk never restarts
+// a manager. The status shows the change loaded once analysisd started
+// after the last write.
+func TestBefore413TheAdminRestarts(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.10.5")
+	run := install(t, s, c.ID)
+	if run.Result != PackRestartNeeded || !run.RestartNeeded || run.RestartCommand != RestartCommand {
+		t.Fatalf("run:%s", dump(run))
+	}
+	if reloads, _ := m.counts(); reloads != 0 || m.running("rules", pack.RulesFile, shippedFile(t, pack.RulesFile)) {
+		t.Error("the manager loaded the change")
+	}
+	st, _ := s.PackStatus(t.Context(), c.ID, false)
+	if st.Restart == nil || st.Restart.Loaded != "waiting" || st.Restart.RunID != run.ID {
+		t.Fatalf("status %+v", st.Restart)
+	}
+	if !strings.Contains(m.audit.all(), "wazuh_pack_staged|") {
+		t.Errorf("audit: %s", m.audit.all())
+	}
+	if again := install(t, s, c.ID); again.Result != PackRestartNeeded {
+		t.Errorf("before the restart:%s", dump(again))
+	}
+	m.restartByAdmin()
+	if st, _ := s.PackStatus(t.Context(), c.ID, false); st.Restart == nil || st.Restart.Loaded != "loaded" {
+		t.Fatalf("after the restart: %+v", st.Restart)
+	}
+	if run := install(t, s, c.ID); run.Result != PackUnchanged || connOf(t, s, c.ID).Pack.Restart != nil {
+		t.Errorf("after the restart:%s", dump(run))
+	}
+}
+
+// A run that stops anywhere (NeoDesk ends, no cleanup runs) leaves its
+// record running, its snapshot and its lease. Once the lease ran out the
+// job puts the files of before back, reloads on 4.13 and later, ends the
+// run and writes its audit entry as the person who started it.
+func TestAnInterruptedRunIsRestoredByTheJob(t *testing.T) {
+	for _, point := range []string{crashSnapshot, crashBetween, crashWritten, crashReloaded} {
+		t.Run(point, func(t *testing.T) {
+			_, m, s, c := packWorld(t, "4.14.11")
+			m.set("rules", pack.RulesFile, older(t))
+			s.crashAt = point
+			if _, err := s.StartPackInstall(t.Context(), c.ID, olga); err != nil {
+				t.Fatal(err)
+			}
+			s.runs.Wait()
+			s.crashAt = ""
+			if rec := record(t, s, c.ID); rec.State != RunRunning || connOf(t, s, c.ID).PackSnapshot == "" {
+				t.Fatalf("after the stop:%s", dump(&rec.PackRun))
+			}
+			// The lease still holds: neither the job nor another run starts
+			s.RecoverPackRuns(t.Context())
+			if record(t, s, c.ID).State != RunRunning {
+				t.Fatal("the job ran while the lease held")
+			}
+			if _, err := s.StartPackInstall(t.Context(), c.ID, olga); !errors.Is(err, ErrPackBusy) {
+				t.Fatalf("a second run: %v", err)
+			}
+			if _, _, err := s.Delete(t.Context(), c.ID, AdminLogin{}); !errors.Is(err, ErrPackInWork) {
+				t.Errorf("delete: %v", err)
+			}
+			expireLease(t, s)
+			reloads, _ := m.counts()
+			s.RecoverPackRuns(t.Context())
+			rec := record(t, s, c.ID)
+			if rec.State != RunDone || rec.Result != PackFailed || !rec.Recovered || !rec.Restored || !rec.AuditWritten {
+				t.Fatalf("after the job:%s", dump(&rec.PackRun))
+			}
+			if !bytes.Equal(m.file("rules", pack.RulesFile), older(t)) || m.file("decoders", pack.DecodersFile) != nil {
+				t.Error("the files of before are not back")
+			}
+			if r, _ := m.counts(); r != reloads+1 || !m.running("rules", pack.RulesFile, older(t)) {
+				t.Errorf("reloads %d after %d", r, reloads)
+			}
+			after := connOf(t, s, c.ID)
+			if after.PackSnapshot != "" || after.Pack.Installed != nil {
+				t.Errorf("state %+v", after.Pack)
+			}
+			if !strings.Contains(m.audit.all(), "7/7 198.51.100.7 wazuh_pack_install_failed|") {
+				t.Errorf("audit: %s", m.audit.all())
+			}
+			if run := install(t, s, c.ID); run.Result != PackInstalled {
+				t.Errorf("the next run:%s", dump(run))
+			}
+		})
+	}
+}
+
+// A stop in the middle of putting files back, in the run and then in the
+// job: the next job finishes it.
+func TestAnInterruptedRestoreIsFinished(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	m.set("rules", pack.RulesFile, older(t))
+	s.setPackSource(brokenPack(t, brokenLevel))
+	s.crashAt = crashRestore
+	if _, err := s.StartPackInstall(t.Context(), c.ID, olga); err != nil {
+		t.Fatal(err)
+	}
+	s.runs.Wait()
+	if record(t, s, c.ID).State != RunRunning {
+		t.Fatal("the run ended")
+	}
+	expireLease(t, s)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		s.RecoverPackRuns(t.Context())
+	}()
+	<-done
+	s.crashAt = ""
+	if connOf(t, s, c.ID).PackSnapshot == "" {
+		t.Fatal("the stopped job dropped the snapshot")
+	}
+	expireLease(t, s)
+	s.RecoverPackRuns(t.Context())
+	if rec := record(t, s, c.ID); !rec.Restored || !bytes.Equal(m.file("rules", pack.RulesFile), older(t)) || m.file("decoders", pack.DecodersFile) != nil {
+		t.Fatalf("after the job:%s", dump(&rec.PackRun))
+	}
+}
+
+// The terminal write fails: the files of before go back and the run ends
+// failed. When that write fails too, the snapshot stays and the job ends
+// the run.
+func TestAFailedTerminalWrite(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	s.failTerminal = 1
+	run := install(t, s, c.ID)
+	if run.Result != PackFailed || !run.Restored || m.file("rules", pack.RulesFile) != nil || connOf(t, s, c.ID).Pack.Installed != nil {
+		t.Fatalf("run:%s", dump(run))
+	}
+	s.failTerminal = 2
+	runPack(t, s, c.ID, OpInstall)
+	if connOf(t, s, c.ID).PackSnapshot == "" {
+		t.Fatal("no snapshot after two failed writes")
+	}
+	s.RecoverPackRuns(t.Context())
+	if rec := record(t, s, c.ID); rec.State != RunDone || !rec.Restored || connOf(t, s, c.ID).PackSnapshot != "" || m.file("rules", pack.RulesFile) != nil {
+		t.Fatalf("after the job:%s", dump(&rec.PackRun))
+	}
+}
+
+// One run at a time per installation, whatever connection: of two runs
+// started at the same moment, one works and the other is refused. A
+// connection with a run in work can't be deleted or pointed elsewhere.
+func TestOneRunAtATime(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	f2 := newFake(t)
+	f2.handle = func(w http.ResponseWriter, r *http.Request, body []byte) bool { return m.handle(w, r, body) }
+	c2 := connectFor(t, s, f2)
+	m.block = make(chan struct{})
+	var wg sync.WaitGroup
+	errs := make([]error, 2)
+	gate := make(chan struct{})
+	for i, id := range []string{c.ID, c2.ID} {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-gate
+			_, errs[i] = s.StartPackInstall(t.Context(), id, olga)
+		}()
+	}
+	close(gate)
+	wg.Wait()
+	busy := 0
+	for _, err := range errs {
+		if errors.Is(err, ErrPackBusy) {
+			busy++
+		} else if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if busy != 1 {
+		t.Fatalf("errors %v", errs)
+	}
+	working := c.ID
+	if errs[0] != nil {
+		working = c2.ID
+	}
+	if _, _, err := s.Delete(t.Context(), working, AdminLogin{}); !errors.Is(err, ErrPackInWork) {
+		t.Errorf("delete: %v", err)
+	}
+	if _, _, err := s.Update(t.Context(), working, Input{APIURL: ptr("https://other.example:55000")}); !errors.Is(err, ErrPackInWork) {
+		t.Errorf("re-point: %v", err)
+	}
+	close(m.block)
+	s.runs.Wait()
+}
+
+// The lease is taken by one conditional write: of many takers at once,
+// one wins.
+func TestTheLeaseHasOneHolder(t *testing.T) {
+	s := testService(t, nil)
+	var wg sync.WaitGroup
+	won := make(chan string, 20)
+	for i := range 20 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			token := fmt.Sprintf("t%d", i)
+			if ok, err := acquirePackLease(t.Context(), s.o.DB, token, "wzc_x", time.Minute); err == nil && ok {
+				won <- token
+			}
+		}()
+	}
+	wg.Wait()
+	close(won)
+	if n := len(won); n != 1 {
+		t.Fatalf("%d holders", n)
+	}
+}
+
+// The removal takes the pack's rule and decoder files, also those of a
+// pack installed by hand (by their names and header), and leaves a file
+// of the same name without the header.
+func TestTheRemovalTakesThePacksFiles(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	m.set("decoders", pack.DecodersFile, shippedFile(t, pack.DecodersFile))
+	m.set("rules", pack.RulesFile, older(t))
+	foreign := []byte("<group name=\"local,\"></group>\n")
+	m.set("rules", pack.CorrelationFile, foreign)
+	run := uninstall(t, s, c.ID)
+	if run.Result != PackRemoved || m.file("rules", pack.RulesFile) != nil || m.file("decoders", pack.DecodersFile) != nil ||
+		!bytes.Equal(m.file("rules", pack.CorrelationFile), foreign) {
+		t.Fatalf("run:%s", dump(run))
+	}
+	if reloads, _ := m.counts(); reloads != 1 || !strings.Contains(m.audit.all(), "wazuh_pack_uninstalled|") {
+		t.Errorf("reloads %d audit %s", reloads, m.audit.all())
+	}
+}
+
+// A rule of the site that hangs on one of the pack's: the removal is
+// refused and the files go back before analysisd ever ran without them.
+func TestASiteRuleRefusesTheRemoval(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	install(t, s, c.ID)
+	m.mu.Lock()
+	m.siteRules[100100] = 117575
+	m.mu.Unlock()
+	reloads, _ := m.counts()
+	run := uninstall(t, s, c.ID)
+	if run.Result != PackRefused || !run.Restored || !strings.Contains(run.Error, "Rules of the site") {
+		t.Fatalf("run:%s", dump(run))
+	}
+	if st := stage(run, PackStageWarnings, ""); st == nil || len(st.Warnings) != 2 || st.Warnings[0].Code != 7617 {
+		t.Errorf("warnings: %+v", st)
+	}
+	if !bytes.Equal(m.file("rules", pack.RulesFile), shippedFile(t, pack.RulesFile)) || connOf(t, s, c.ID).Pack.Installed == nil {
+		t.Error("the pack is not back")
+	}
+	if r, _ := m.counts(); r != reloads {
+		t.Errorf("reloaded %d times", r-reloads)
+	}
+}
+
+// A site rule may answer a check instead of ours only when it hangs on
+// the expected rule. Diagnostics name only the pack's own rules: another
+// is "another rule" with its number.
+func TestASiteRuleMustHangOnOurs(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	id := 117000 + 63
+	m.siteRules[100200] = id
+	if run := install(t, s, c.ID); run.Result != PackInstalled || stage(run, PackStageLogtest, "").State != StateWarning {
+		t.Fatalf("hanging site rule:%s", dump(run))
+	}
+	m.mu.Lock()
+	delete(m.siteRules, 100200)
+	m.siteRules[100300] = 5715
+	m.stealer = map[int]int{id: 100300}
+	m.mu.Unlock()
+	m.set("rules", pack.RulesFile, older(t))
+	run := install(t, s, c.ID)
+	if run.Result != PackFailed || !strings.Contains(dump(run), "another rule (100300)") || strings.Contains(dump(run), "local") {
+		t.Fatalf("stealing site rule:%s", dump(run))
+	}
+}
+
+// What logtest answered is told in numbers and the pack's names only.
+func TestDiagnosticsNameOnlyThePack(t *testing.T) {
+	checks, err := spotChecks(shipped(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ch packCheck
+	for _, c := range checks {
+		if c.v.Offset >= 0 && c.mode == pack.ModeJSON && !c.v.AnyDecoder {
+			ch = c
+			break
+		}
+	}
+	p, _ := judge(ch, &LogtestResult{Decoder: "sshd", Rule: &LogtestRule{ID: 5715, Level: 3, Groups: []string{"syslog", "sshd"}}}, 117000)
+	if !strings.Contains(p, "another decoder") || strings.Contains(p, "sshd") || strings.Contains(p, "syslog") {
+		t.Errorf("decoder: %s", p)
+	}
+	p, _ = judge(ch, &LogtestResult{Decoder: "json", Rule: &LogtestRule{ID: 5715, Level: 3, Groups: []string{"syslog", "sshd"}}}, 117000)
+	if !strings.Contains(p, "another rule (5715, level 3)") || strings.Contains(p, "sshd") {
+		t.Errorf("rule: %s", p)
+	}
+}
+
+// Warnings without ids (two 1103s) are told apart by how many there are.
+func TestWarningsCompareByCount(t *testing.T) {
+	missing := Warning{Code: 1103, IDs: []int{}}
+	before := warnCounts([]Warning{missing})
+	if got := newWarnings(before, []Warning{missing, missing}); len(got) != 1 {
+		t.Errorf("new: %+v", got)
+	}
+	if got := newWarnings(before, []Warning{missing}); len(got) != 0 {
+		t.Errorf("same: %+v", got)
+	}
+}
+
+// The run's audit entry that can't be written is reported in the run.
+func TestAnAuditEntryThatFailsIsReported(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	m.audit.fail = true
+	run := install(t, s, c.ID)
+	if run.Result != PackInstalled || run.AuditWritten || run.AuditError == "" {
+		t.Fatalf("run:%s", dump(run))
 	}
 }
 
 // The rule id base is a setting of the connection; an installed pack of
-// another base is refused.
+// another base, or a file of the pack with another base, is refused.
 func TestTheBaseIsASetting(t *testing.T) {
 	_, m, s, c := packWorld(t, "4.14.11")
 	if _, _, err := s.Update(t.Context(), c.ID, Input{PackBase: ptr(119500)}); err == nil {
@@ -677,19 +800,27 @@ func TestTheBaseIsASetting(t *testing.T) {
 	}
 	m.base = 101000
 	if run := install(t, s, c.ID); run.Result != PackInstalled || !bytes.Contains(m.file("rules", pack.RulesFile), []byte(`<rule id="101063"`)) {
-		t.Fatalf("result %s:%s", run.Result, dump(run))
+		t.Fatalf("run:%s", dump(run))
 	}
 	if _, _, err := s.Update(t.Context(), c.ID, Input{PackBase: ptr(117000)}); err != nil {
 		t.Fatal(err)
 	}
 	if run := install(t, s, c.ID); run.Result != PackRefused || !strings.Contains(dump(run), "start at 101000") {
-		t.Errorf("result %s:%s", run.Result, dump(run))
+		t.Errorf("run:%s", dump(run))
+	}
+	_, m, s, c = packWorld(t, "4.14.11")
+	p, _ := pack.Generate(pack.Options{Base: 101000})
+	f, _ := p.File(pack.RulesFile)
+	m.set("rules", pack.RulesFile, f.Data)
+	if run := install(t, s, c.ID); run.Result != PackRefused || !strings.Contains(dump(run), "rule ids from 101000") {
+		t.Errorf("run:%s", dump(run))
 	}
 }
 
-// The role deletes only the pack's own files and reads every rule file
-// (for the parents of a site rule); it never writes the manager's
-// configuration. A role that still deletes every file is named.
+// The role deletes only the pack's own rule and decoder files, reads
+// every rule file (for the parents of a site rule) and the pack's lists,
+// and never deletes a list or writes the manager's configuration. A role
+// that still deletes every file is named.
 func TestTheRoleIsNarrowedToThePacksFiles(t *testing.T) {
 	roles := V4Roles()
 	var files []string
@@ -697,8 +828,8 @@ func TestTheRoleIsNarrowedToThePacksFiles(t *testing.T) {
 		if strings.Contains(p.Resource, ":file:") {
 			files = append(files, p.String())
 		}
-		if p.Action == "manager:update_config" {
-			t.Error("the role writes the manager's configuration")
+		if p.Action == "manager:update_config" || p.Action == "lists:delete" {
+			t.Errorf("the role has %s", p.Action)
 		}
 	}
 	want := []string{"rules:read on rule:file:*"}
@@ -713,7 +844,7 @@ func TestTheRoleIsNarrowedToThePacksFiles(t *testing.T) {
 	}
 	want = append(want, "decoders:read on decoder:file:0011-neodesk_decoders.xml", "decoders:delete on decoder:file:0011-neodesk_decoders.xml")
 	for _, l := range lists {
-		want = append(want, "lists:read on list:file:"+l, "lists:delete on list:file:"+l)
+		want = append(want, "lists:read on list:file:"+l)
 	}
 	if !slices.Equal(files, want) {
 		t.Errorf("file permissions %v", files)
@@ -790,64 +921,39 @@ func TestTheSpotCheckCoversThePack(t *testing.T) {
 	}
 }
 
-// The confirmation is saved as used before Wazuh is asked to restart: a
-// crash right after the request leaves it used, and the next call only
-// finds out what happened.
-func TestAConfirmationIsSavedBeforeTheRestart(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.10.5")
-	run := install(t, s, c.ID)
-	s.crashAfter = PackStageRestart
-	if _, err := s.ConfirmRestart(t.Context(), c.ID, run.RestartID, "olga"); err != nil {
-		t.Fatal(err)
+// A setup on a connection whose role a NeoDesk of before made, with
+// lists:delete on the pack's lists, takes that action away.
+func TestASetupTakesListDeletesAway(t *testing.T) {
+	_, sec, s := setupWorld(t)
+	f := newFake(t)
+	f.handle = sec.handle(f)
+	c := connectFor(t, s, f)
+	mustSetUp(t, s, c.ID)
+	actionsOf := func(p *secPolicy) []string {
+		var out []string
+		raw, _ := json.Marshal(p.body["actions"])
+		_ = json.Unmarshal(raw, &out)
+		return out
 	}
-	s.crashAfter = ""
-	after, _ := s.Connection(t.Context(), c.ID)
-	if j := after.Pack.Journal; j == nil || j.Restart == nil || !j.Restart.Requested || j.Restart.AnalysisdStarted == "" {
-		t.Fatalf("journal: %+v", after.Pack.Journal)
+	sec.mu.Lock()
+	widened := 0
+	for _, p := range sec.policies {
+		if slices.Contains(actionsOf(p), "lists:read") {
+			p.body["actions"] = append(actionsOf(p), "lists:delete")
+			widened++
+		}
 	}
-	if st, _ := s.PackStatus(t.Context(), c.ID, false); st.RestartPending != nil || st.RestartRequested == nil {
-		t.Errorf("status: %+v", st)
+	sec.mu.Unlock()
+	if widened == 0 {
+		t.Fatal("no policy reads the lists")
 	}
-	// The manager is back from its restart
-	m.mu.Lock()
-	back := m.down
-	m.mu.Unlock()
-	time.Sleep(time.Until(back) + 10*time.Millisecond)
-	done, err := s.ConfirmRestart(t.Context(), c.ID, run.RestartID, "olga")
-	if err != nil || done.Result != PackInstalled {
-		t.Fatalf("after the crash: %v %s%s", err, done.Result, dump(done))
-	}
-	if _, restarts, _ := m.counts(); restarts != 1 {
-		t.Errorf("restarts %d", restarts)
-	}
-}
-
-// A removal leaves a list the configuration declares (Wazuh would warn
-// 1103 on every load without it) and removes it once the line is gone.
-func TestADeclaredListOutlivesTheRemoval(t *testing.T) {
-	_, m, s, c := packWorld(t, "4.14.11")
-	s.setPackSource(listPack(t, nil))
-	m.mu.Lock()
-	m.declared[""] = append(m.declared[""], "neodesk-test-list")
-	m.mu.Unlock()
-	if run := install(t, s, c.ID); run.Result != PackInstalled {
-		t.Fatalf("install: %s%s", run.Result, dump(run))
-	}
-	run := uninstall(t, s, c.ID)
-	if st := stage(run, PackStageDeclare, "neodesk-test-list"); run.Result != PackRemoved || st == nil || st.State != StateWarning {
-		t.Fatalf("removal: %s%s", run.Result, dump(run))
-	}
-	if m.file("lists", "neodesk-test-list") == nil || m.file("rules", pack.RulesFile) != nil {
-		t.Error("files after the removal")
-	}
-	m.mu.Lock()
-	m.declared[""] = []string{"audit-keys"}
-	m.mu.Unlock()
-	if run := uninstall(t, s, c.ID); run.Result != PackRemoved || m.file("lists", "neodesk-test-list") != nil {
-		t.Fatalf("second removal: %s%s", run.Result, dump(run))
-	}
-	after, _ := s.Connection(t.Context(), c.ID)
-	if after.Pack.Installed != nil {
-		t.Errorf("record: %+v", after.Pack.Installed)
+	mustSetUp(t, s, c.ID)
+	sec.mu.Lock()
+	defer sec.mu.Unlock()
+	role := sec.roles[connOf(t, s, c.ID).APIUser]
+	for _, p := range sec.policies {
+		if slices.Contains(role.policies, p.id) && slices.Contains(actionsOf(p), "lists:delete") {
+			t.Errorf("the role still deletes lists: %v", p.body)
+		}
 	}
 }

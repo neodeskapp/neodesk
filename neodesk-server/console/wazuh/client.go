@@ -79,8 +79,6 @@ type Client interface {
 	// Reload has analysisd load the rules and decoders on disk, on every
 	// node of a cluster. Only for a version CanReload allows.
 	Reload(ctx context.Context, cluster bool) (*Reload, error)
-	// Restart restarts the manager, or every node of a cluster.
-	Restart(ctx context.Context, cluster bool) error
 	// Logtest runs one event through Wazuh's logtest. An event without a
 	// token starts a session, which loads the rules and decoders as they
 	// are on disk; the answer's token continues it.
@@ -95,6 +93,11 @@ type Client interface {
 	// RuleParents reads the parents (if_sid) of rules by id.
 	RuleParents(ctx context.Context, ids []int) (map[int][]int, error)
 }
+
+// ListName is a list's name as Wazuh goes by it: analysisd reads
+// etc/lists/NAME and etc/lists/NAME.cdb as the same list, so a
+// declaration and a rule's lookup compare without ".cdb".
+func ListName(name string) string { return strings.TrimSuffix(name, ".cdb") }
 
 // FileKind is a kind of content file Wazuh's API keeps by name.
 type FileKind string

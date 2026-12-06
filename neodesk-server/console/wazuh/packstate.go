@@ -4,141 +4,120 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
-// PackState is the content pack installer's record for one connection,
-// kept as JSON in pack_state. It holds no secret and no file of anyone
-// else: only hashes, and the previous bytes of pack files and lists a
-// run overwrote or deleted.
+// The content pack installer keeps three things per connection, in
+// columns of their own that no change of the connection's settings
+// touches (and that don't move its revision):
+//
+//	pack_state     PackState: what the manager runs of the pack, written
+//	               only by a run's terminal write
+//	pack_run       PackRun: the run in work, or the last one; progress
+//	               writes go here and nowhere else
+//	pack_snapshot  the pack's files as they were before the run in work,
+//	               sealed with the integrations' Box; dropped by the
+//	               terminal write
+//
+// One run at a time per NeoDesk installation holds the row of
+// wazuh_pack_lease.
+
+// PackState is what the connection's manager runs of the pack, as NeoDesk
+// installed it.
 type PackState struct {
-	// Installed is what this connection wrote to the manager and the
-	// manager runs: the pack's version and base, and each file with the
-	// hash of the bytes NeoDesk wrote. Removal deletes only such files.
 	Installed *InstalledPack `json:"installed,omitempty"`
-	// Journal is a change that is not verified yet: running, cut off by
-	// a crash, or waiting for a restart (Wazuh before 4.13). It lists
-	// the mutations the change made, nothing else.
-	Journal *Journal `json:"journal,omitempty"`
-	// Running is the run that holds the connection now, for the console
-	// to show its progress after a disconnect.
-	Running *RunningOp `json:"running,omitempty"`
-	// Last is the last run: its stages and how it ended.
-	Last *PackRun `json:"last,omitempty"`
+	// Restart is a change NeoDesk wrote that the manager loads only when
+	// someone restarts it (Wazuh before 4.13). NeoDesk never restarts a
+	// manager.
+	Restart *PendingRestart `json:"restart,omitempty"`
 }
 
-// IsEmpty reports whether nothing is recorded.
-func (p PackState) IsEmpty() bool {
-	return p.Installed == nil && p.Journal == nil && p.Running == nil && p.Last == nil
-}
+// IsEmpty: nothing installed and nothing waits.
+func (p PackState) IsEmpty() bool { return p.Installed == nil && p.Restart == nil }
 
-// InstalledPack is a pack on the manager as NeoDesk wrote it.
+// InstalledPack is the pack on the manager: its version and base, the
+// files NeoDesk wrote by name, the files left out until their lists are
+// declared, and when and by whom.
 type InstalledPack struct {
 	Version     int        `json:"version"`
 	SHA256      string     `json:"sha256"`
 	Base        int        `json:"base"`
 	Files       []PackFile `json:"files"`
+	Partial     []string   `json:"partial,omitempty"`
+	Missing     []string   `json:"missing_lists,omitempty"`
 	InstalledMS int64      `json:"installed_ms"`
 	InstalledBy string     `json:"installed_by"`
-	// Partial lists the pack's files left out because the lists they
-	// use are not declared; empty when the whole pack is on.
-	Partial []string `json:"partial,omitempty"`
-	// TookOver is how many files of a pack installed by hand this one
-	// took over, by their hashes.
-	TookOver int `json:"took_over,omitempty"`
 }
 
-// PackFile is one file NeoDesk wrote to the manager, with the hash of
-// the bytes it wrote.
+// PackFile is one file of the pack on the manager. NeoDesk owns the rule
+// and decoder files by their names (and the generator's header in them);
+// a list it created stays the admin's.
 type PackFile struct {
-	Name   string   `json:"name"`
-	Kind   FileKind `json:"kind"`
-	SHA256 string   `json:"sha256"`
+	Name string   `json:"name"`
+	Kind FileKind `json:"kind"`
+}
+
+// PendingRestart is a change that waits for the admin to restart the
+// manager: which run wrote it and when its last write was. The status
+// shows it loaded once analysisd started after that.
+type PendingRestart struct {
+	Operation   string `json:"operation"`
+	RunID       string `json:"run_id"`
+	LastWriteMS int64  `json:"last_write_ms"`
+	Command     string `json:"command"`
 }
 
 // The operations of the installer.
 const (
 	OpInstall   = "install"
 	OpUninstall = "uninstall"
-	OpRestart   = "restart"
 )
 
-// Journal is a change of the pack that is not verified yet.
-type Journal struct {
-	ID string `json:"id"`
-	Op string `json:"op"`
-	// Target is what Installed becomes once the change is verified (nil
-	// when nothing of NeoDesk's stays); Previous is what it was before.
-	Target   *InstalledPack `json:"target,omitempty"`
-	Previous *InstalledPack `json:"previous,omitempty"`
-	// Mutations are the writes the change made, in order. Each is saved
-	// before the write it describes.
-	Mutations []Mutation `json:"mutations"`
-	StartedMS int64      `json:"started_ms"`
-	By        string     `json:"by"`
-	// Restart is set when the change waits for a restart of the manager.
-	Restart *RestartState `json:"restart,omitempty"`
-}
-
-// Mutation is one write of a change: the file's hash before ("" for no
-// file) and the hash the change left (""  for deleted). Previous holds the
-// bytes before only when the change overwrote or deleted a file.
-type Mutation struct {
-	Name     string   `json:"name"`
-	Kind     FileKind `json:"kind"`
-	Before   string   `json:"before"`
-	After    string   `json:"after"`
-	Previous []byte   `json:"previous,omitempty"`
-}
-
-// RestartState is a change that waits for a confirmed restart, and what
-// the confirmation started.
-type RestartState struct {
-	// Requested is set, and saved, before NeoDesk asks Wazuh to restart:
-	// a confirmation is used once. AnalysisdStarted is analysisd's start
-	// as it was just before, which tells afterwards whether the manager
-	// restarted.
-	Requested        bool   `json:"requested"`
-	RequestedMS      int64  `json:"requested_ms,omitempty"`
-	AnalysisdStarted string `json:"analysisd_started,omitempty"`
-	RequestedBy      string `json:"requested_by,omitempty"`
-}
-
-// RunningOp is the run that holds the connection.
-type RunningOp struct {
-	ID        string `json:"id"`
-	Op        string `json:"op"`
-	Stage     string `json:"stage"`
-	StartedMS int64  `json:"started_ms"`
-	By        string `json:"by"`
-}
+// States of a run.
+const (
+	RunRunning = "running"
+	RunDone    = "done"
+)
 
 // Results of a run.
 const (
-	// The pack is installed and loaded.
+	// The pack is installed and analysisd reloaded it.
 	PackInstalled = "installed"
-	// The pack's files that need lists the manager doesn't declare are
-	// left out; the rest is installed and loaded. The next install after
-	// the lists are declared completes it.
+	// The pack's rule files that use lists the manager doesn't declare
+	// are not on the manager (or stay as they were); the rest is installed.
+	// The next install after the lists are declared completes it.
 	PackPartial = "partial"
-	// The pack was installed and loaded already; nothing changed.
+	// The manager had the pack's files already; the check ran.
 	PackUnchanged = "unchanged"
 	// The files are on the manager and checked; the manager loads them
-	// once it restarts, which needs a confirmation.
+	// when the admin restarts it (Wazuh before 4.13).
 	PackRestartNeeded = "restart_needed"
-	// The pack is removed and the manager runs without it.
+	// The pack's rule and decoder files are gone and analysisd reloaded.
 	PackRemoved = "removed"
-	// Nothing was changed: a file of someone else, a version NeoDesk
-	// can't install to, another base, another run on the same manager.
+	// Nothing was changed: a file under the pack's names without the
+	// generator's header, a pack of another base, a Wazuh version the
+	// pack isn't for, a configuration that doesn't load before the change,
+	// a rule of the site that needs one of the pack's.
 	PackRefused = "refused"
-	// A step failed; RolledBack says whether the change is undone.
+	// A step failed; Restored says whether the files of before are back.
 	PackFailed = "failed"
 )
 
-// PackRun is one run of the installer, as the routes answer it and as
-// the connection keeps the last one.
+// RunActor is who started a run: kept with the run so that its audit
+// entry names them also when the run ends long after the request, or in
+// the recovery job.
+type RunActor struct {
+	UserID  int64  `json:"user_id"`
+	ActorID int64  `json:"actor_id"`
+	IP      string `json:"ip"`
+	Name    string `json:"name"`
+}
+
+// PackRun is one run of the installer: the run in work, or the last one.
 type PackRun struct {
-	ID string `json:"id"`
-	// Operation is install, uninstall or restart.
+	ID        string `json:"id"`
 	Operation string `json:"operation"`
-	Result    string `json:"result"`
+	// State is running or done; Stage is the step a running run is at.
+	State  string `json:"state"`
+	Stage  string `json:"stage"`
+	Result string `json:"result"`
 	// Version and Base are the pack the run installs; 0 for a removal.
 	Version   int             `json:"version"`
 	Base      int             `json:"base_rule_id"`
@@ -146,58 +125,74 @@ type PackRun struct {
 	StartedAt httpx.MilliTime `json:"started_at"`
 	EndedAt   httpx.MilliTime `json:"ended_at"`
 	Stages    []PackStage     `json:"stages"`
-	// RestartNeeded: the change waits for a confirmed restart under
-	// RestartID.
-	RestartNeeded bool   `json:"restart_needed"`
-	RestartID     string `json:"restart_id"`
-	// RolledBack: a step failed after the first change and the change is
-	// undone. RollbackFailed: undoing it failed in part; the journal
-	// stays and the next run tries again; Conflicts names files that
-	// changed meanwhile and were left alone.
-	RolledBack     bool     `json:"rolled_back"`
-	RollbackFailed bool     `json:"rollback_failed"`
-	Conflicts      []string `json:"conflicts"`
+	// RestartNeeded: the change loads when the admin restarts the manager
+	// with RestartCommand.
+	RestartNeeded  bool   `json:"restart_needed"`
+	RestartCommand string `json:"restart_command"`
+	// Restored: the run failed after writing and the pack's files are back
+	// as they were before it. Recovered: the recovery job ended the run
+	// after it stopped half way. ToRestore names the files whose earlier
+	// text NeoDesk still has to put back (it keeps them, and its job tries
+	// every minute), with what to do by hand meanwhile.
+	Restored  bool     `json:"restored"`
+	Recovered bool     `json:"recovered"`
+	ToRestore []string `json:"to_restore"`
 	// Error is NeoDesk's sentence for why the run failed or was refused.
 	Error string `json:"error"`
 	// Requests is how many requests the run sent to Wazuh.
 	Requests int `json:"request_count"`
 	// Seconds is how long the run took.
 	Seconds float64 `json:"duration_seconds"`
-	// AuditError is set when the run's audit entry could not be written.
-	AuditError string `json:"audit_error,omitempty"`
+	// AuditWritten says whether the run's audit entry was written;
+	// AuditError why not.
+	AuditWritten bool   `json:"audit_written"`
+	AuditError   string `json:"audit_error"`
+}
+
+// runRecord is a PackRun as the database keeps it: with its actor and
+// the token of the lease it holds.
+type runRecord struct {
+	PackRun
+	Actor RunActor `json:"actor"`
+	Lease string   `json:"lease"`
+}
+
+// snapFile is one file of the snapshot: its text as the manager gave it,
+// or absent.
+type snapFile struct {
+	Name    string   `json:"name"`
+	Kind    FileKind `json:"kind"`
+	Present bool     `json:"present"`
+	Text    string   `json:"text,omitempty"`
 }
 
 // The stages of a run, in their order. A stage with a Subject appears
 // once per file, node or check.
 const (
-	PackStageResolve    = "resolve"   // a restart asked for earlier: did the manager restart?
-	PackStageRecover    = "recover"   // an earlier change that stopped half way is undone
-	PackStageVersion    = "version"   // the Wazuh version takes the pack
-	PackStageRead       = "read"      // what the manager has under the pack's names
-	PackStageDeclare    = "declare"   // which of the pack's lists the manager declares
-	PackStageBaseline   = "baseline"  // Wazuh's warnings before the change
-	PackStageUpload     = "upload"    // a file uploaded, kept or left out
-	PackStageRemove     = "remove"    // a file removed or left
-	PackStageReadBack   = "read_back" // the uploaded files are on the manager as sent
-	PackStageValidate   = "validate"  // the configuration and the ruleset load
-	PackStageWarnings   = "warnings"  // no new warning that a rule is dropped or skipped
-	PackStageLogtest    = "logtest"   // the spot check
-	PackStageLoad       = "load"      // reload requested, or a restart is needed
-	PackStageRestart    = "restart"   // the manager was asked to restart
-	PackStageBack       = "back"      // the manager restarted and answers
-	PackStageRecord     = "record"    // NeoDesk saved what is installed
-	PackStageRollback   = "rollback"  // a file put back
-	PackStageRollLoad   = "rollback_load"
-	PackStageRollRecord = "rollback_record"
+	PackStageVersion  = "version"   // the Wazuh version takes the pack
+	PackStageRead     = "read"      // a file under the pack's names, and what the run does with it
+	PackStageDeclare  = "declare"   // which lists the pack's rules use the manager declares
+	PackStageBaseline = "baseline"  // the configuration loads, and Wazuh's warnings before the change
+	PackStageSnapshot = "snapshot"  // the files of before are kept, sealed
+	PackStageUpload   = "upload"    // a file uploaded, created, kept or left out
+	PackStageRemove   = "remove"    // a file removed
+	PackStageReadBack = "read_back" // the uploaded files are on the manager as sent
+	PackStageValidate = "validate"  // the configuration and the ruleset load
+	PackStageWarnings = "warnings"  // no new warning that a rule is dropped or skipped
+	PackStageLogtest  = "logtest"   // the spot check
+	PackStageLoad     = "load"      // analysisd reloaded, or a restart by the admin is needed
+	PackStageRestore  = "restore"   // a file put back as it was before the run
+	PackStageRecord   = "record"    // NeoDesk saved the end of the run
+	PackStageRecover  = "recover"   // the recovery job ended a run that stopped in the middle
 )
 
-// StateWaiting is a stage that waits for a person: the restart, or lists
-// the admin declares.
+// StateWaiting is a stage that waits for a person: a restart, or lists to
+// declare.
 const StateWaiting = "waiting"
 
 // PackStage is one step of a run, in NeoDesk's words. Code is Wazuh's
-// error number of a failure; Wazuh's own text is never kept (its reason
-// is in the manager's log).
+// error number of a failure; Wazuh's own text is never kept, and of the
+// names a manager gives only those of NeoDesk's pack are.
 type PackStage struct {
 	ID       string    `json:"id"`
 	Subject  string    `json:"subject,omitempty"`

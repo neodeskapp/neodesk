@@ -33,6 +33,9 @@ type Options struct {
 	// Audit writes an entry the server makes on its own (a connection
 	// deleted with its organization); nil writes none.
 	Audit func(ctx context.Context, action, details string)
+	// AuditAs writes the entry of a content pack run as the person who
+	// started it; nil writes none and the run says so.
+	AuditAs func(ctx context.Context, who RunActor, action, details string) error
 	// Lease reports whether this instance runs the organization job; nil
 	// always does.
 	Lease   func() bool
@@ -56,13 +59,13 @@ type Service struct {
 	// The content pack by base, and how it is built (SetPackSource)
 	packs      map[int]*pack.Pack
 	packSource func(base int) (*pack.Pack, error)
-	// restartTiming is how a confirmed restart waits for the manager
-	restartTiming restartTiming
-	// crashAfter, in tests, ends an install right after that stage as a
-	// crash of NeoDesk would: no rollback, nothing more saved
-	crashAfter string
-	// failCommit, in tests, fails the final save of a change
-	failCommit bool
+	// runs are the installer's runs in work, for tests and a clean stop
+	runs sync.WaitGroup
+	// crashAt, in tests, stops a run at that point as NeoDesk's end would:
+	// nothing more written, the lease left to run out
+	crashAt string
+	// failTerminal, in tests, fails that many terminal writes of runs
+	failTerminal int
 }
 
 // New makes the service. Call Ensure on the database first.
@@ -73,7 +76,7 @@ func New(o Options) *Service {
 	if o.Guard == nil {
 		o.Guard = func() *integrations.Guard { return integrations.DefaultGuard }
 	}
-	s := &Service{o: o, metrics: newMetrics(), buckets: map[string]*bucket{}, packs: map[int]*pack.Pack{}, restartTiming: defaultRestartTiming}
+	s := &Service{o: o, metrics: newMetrics(), buckets: map[string]*bucket{}, packs: map[int]*pack.Pack{}}
 	s.file.group, s.file.groupErr = parseFileGroup(o.FileGroup)
 	s.tokens = newTokenCache(o.Now)
 	s.metrics.waiting = s.waiting
@@ -228,6 +231,11 @@ func IsInvalid(err error) (*InvalidError, bool) {
 	ok := errors.As(err, &e)
 	return e, ok
 }
+
+// ErrPackInWork is a deletion or a change of the address refused while a
+// run of the content pack works on the connection, or one that stopped
+// half way has not put the files of before back yet.
+var ErrPackInWork = errors.New("wazuh: a run of the content pack works on this connection or waits to put files back")
 
 // ErrBusy is a change refused because a setup or a removal is working on
 // the connection.
@@ -464,8 +472,11 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 			return user != nil && strings.TrimSpace(*user) != "" && pw != nil && *pw != "" && !integrations.Keep(*pw)
 		}
 		if c.APIURL != oldAPIURL {
-			if c.Pack.Installed != nil || c.Pack.Journal != nil {
-				return nil, invalid("api_url", "NeoDesk wrote content pack files to this Wazuh manager, or a change of them is not finished: remove the pack first, or make a new connection.")
+			if c.Pack.Installed != nil || c.Pack.Restart != nil {
+				return nil, invalid("api_url", "NeoDesk installed the content pack on this Wazuh manager: remove the pack first, or make a new connection.")
+			}
+			if packInWork(c) {
+				return nil, ErrPackInWork
 			}
 			if !c.Owned.APIEmpty() {
 				return nil, invalid("api_url", "The setup made objects on this Wazuh API: remove them first (delete the connection with an admin login), or make a new connection.")
@@ -602,6 +613,9 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 	}
 	now := s.o.Now().UnixMilli()
 	if c.ClaimToken != "" && c.ClaimUntilMS > now {
+		if packInWork(c) {
+			return nil, nil, ErrPackInWork
+		}
 		return nil, nil, ErrBusy
 	}
 	changed, err := s.apply(ctx, c, in, false)
@@ -639,8 +653,10 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 	if field := admin.Half(); field != "" {
 		return nil, nil, invalid(field, "Give the admin's user and password together, or neither.")
 	}
-	if _, err := loadConnection(ctx, s.o.DB, id); err != nil {
+	if c, err := loadConnection(ctx, s.o.DB, id); err != nil {
 		return nil, nil, err
+	} else if packInWork(c) {
+		return nil, nil, ErrPackInWork
 	}
 	token, err := newToken()
 	if err != nil {
@@ -657,6 +673,9 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 	c, err := loadConnection(work, s.o.DB, id)
 	if err != nil {
 		return nil, nil, err
+	}
+	if packInWork(c) {
+		return nil, nil, ErrPackInWork
 	}
 	res := &DeleteResult{Steps: []SetupStep{}, LeftInWazuh: []string{}}
 	if !admin.Empty() && !c.Owned.IsEmpty() {
@@ -692,17 +711,6 @@ func leftInWazuh(c *Connection) []string {
 	if in := c.Pack.Installed; in != nil {
 		for _, f := range in.Files {
 			out = append(out, strings.TrimSuffix(string(f.Kind), "s")+" file "+f.Name)
-		}
-	}
-	// A change that is not finished: what it wrote stays, and nobody
-	// will undo it once the connection is gone
-	if j := c.Pack.Journal; j != nil {
-		for _, m := range j.Mutations {
-			what := "written"
-			if m.After == "" {
-				what = "removed"
-			}
-			out = append(out, "unfinished "+j.Op+" of the content pack: "+strings.TrimSuffix(string(m.Kind), "s")+" file "+m.Name+" "+what)
 		}
 	}
 	return out

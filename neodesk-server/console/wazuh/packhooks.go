@@ -2,7 +2,11 @@
 
 package wazuh
 
-import "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
+import (
+	"context"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
+)
 
 // SetPackSource replaces how the installer builds the pack for a base,
 // and the pack files the API role names, for live tests that need a
@@ -27,4 +31,15 @@ func (s *Service) SetPackSource(fn func(base int) (*pack.Pack, error)) {
 		}
 		return out
 	}
+}
+
+// StopRunsAt has the next runs stop at a point as NeoDesk's end would
+// (snapshot, between_writes, written, reloaded, restoring); "" lets them
+// run. The live test uses it for a run the recovery job puts back.
+func (s *Service) StopRunsAt(point string) { s.crashAt = point }
+
+// ExpirePackLease lets the lease of a stopped run run out at once.
+func (s *Service) ExpirePackLease(ctx context.Context) error {
+	_, err := s.o.DB.Exec(ctx, `UPDATE wazuh_pack_lease SET until_ms = 0`)
+	return err
 }

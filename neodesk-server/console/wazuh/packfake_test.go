@@ -3,7 +3,9 @@ package wazuh
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"regexp"
@@ -20,8 +22,9 @@ import (
 
 // manager is a Wazuh manager's content API in memory, in the shapes a
 // real 4.14.11 answered (measured 2026-12-06): the files in etc/rules,
-// etc/decoders and etc/lists, validation, the analysisd reload, restart
-// and logtest. Logtest judges an event the way the pack's rules would,
+// etc/decoders and etc/lists, validation, the analysisd reload and
+// logtest. Files come back as Wazuh's API reads them, in Python's text
+// mode: CRLF as LF. Logtest judges an event the way the pack's rules would,
 // from the files on disk at the moment a session starts: the rule a
 // vector expects, with the level the rules file on disk gives that id,
 // none when the rules file is gone. Site rules hang on ids (siteRules:
@@ -32,7 +35,7 @@ type manager struct {
 	version string
 	files   map[string][]byte // "rules/<name>" and the like
 	// loaded is what analysisd runs: the files of the last reload or
-	// restart
+	// restart by the admin
 	loaded map[string][]byte
 	// siteRules are rules of the site: id -> the id they hang on
 	siteRules map[int]int
@@ -41,26 +44,22 @@ type manager struct {
 	base     int
 	sessions map[string]map[string][]byte
 	nextTok  int
-	reloads  int
-	restarts int
-	writes   []string
+	reloads int
+	// failReload fails that many reloads with Wazuh's error 1914
+	failReload int
+	writes     []string
 	// fail answers a request first when it returns true
 	fail func(r *http.Request) (status int, body string, ok bool)
 	// block, when set, holds every PUT of a file until it is closed
 	block chan struct{}
-	// down: the API doesn't answer (a restart in progress) until then
-	down time.Time
 	// declared are the lists ossec.conf declares, by node ("" for a
 	// single manager; a cluster has master and worker)
 	declared map[string][]string
 	cluster  bool
-	// started is analysisd's start, new at every restart unless
-	// noRestart; breakAfterRestart makes every rule answer level 1
-	// after the next restart
-	started           int
-	noRestart         bool
-	breakAfterRestart bool
-	broken            bool
+	// started is analysisd's start; the admin's restart moves it on
+	started time.Time
+	// audit is the audit log of the service of the test
+	audit *auditLog
 	// corrupt names a file whose upload the manager stores changed
 	corrupt string
 	// stealer: a site rule (value) answers the event of a pack rule (key)
@@ -71,7 +70,7 @@ type manager struct {
 func newManager(t *testing.T, version string) *manager {
 	m := &manager{t: t, version: version, files: map[string][]byte{}, loaded: map[string][]byte{}, siteRules: map[int]int{},
 		vectors: map[string]pack.Vector{}, base: catalogue.DefaultBase, sessions: map[string]map[string][]byte{},
-		declared: map[string][]string{}, started: 1}
+		declared: map[string][]string{}, started: time.Now().Add(-time.Hour), audit: &auditLog{}}
 	// The admin declared the shipped pack's lists, as the README asks
 	shippedLists := []string{"audit-keys"}
 	for _, l := range catalogue.Lists() {
@@ -115,7 +114,7 @@ func packWorld(t *testing.T, version string) (*fake, *manager, *Service, *Connec
 		return secHandle(w, r, body)
 	}
 	s := testService(t, nil)
-	s.restartTiming = restartTiming{first: 10 * time.Millisecond, poll: 10 * time.Millisecond, wait: 5 * time.Second}
+	s.o.AuditAs = m.audit.write
 	c := connectFor(t, s, f)
 	return f, m, s, c
 }
@@ -155,7 +154,7 @@ var missingCode = map[string]int{"rules": 1415, "decoders": 1503, "lists": 1802}
 
 func (m *manager) handle(w http.ResponseWriter, r *http.Request, body []byte) bool {
 	m.mu.Lock()
-	fail, block, down := m.fail, m.block, m.down
+	fail, block := m.fail, m.block
 	m.mu.Unlock()
 	if fail != nil {
 		if status, b, ok := fail(r); ok {
@@ -164,10 +163,6 @@ func (m *manager) handle(w http.ResponseWriter, r *http.Request, body []byte) bo
 			_, _ = w.Write([]byte(b))
 			return true
 		}
-	}
-	if time.Now().Before(down) && r.URL.Path != "/security/user/authenticate" {
-		w.WriteHeader(http.StatusServiceUnavailable)
-		return true
 	}
 	key := r.Method + " " + r.URL.Path
 	// A cluster's master answers the cluster's paths like its own
@@ -209,7 +204,7 @@ func (m *manager) handle(w http.ResponseWriter, r *http.Request, body []byte) bo
 				ct = "text/plain; charset=utf-8"
 			}
 			w.Header().Set("Content-Type", ct)
-			_, _ = w.Write(data)
+			_, _ = w.Write(bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n")))
 		case http.MethodPut:
 			if len(body) == 0 {
 				m.json(w, 400, map[string]any{"title": "Bad Request", "error": 1912})
@@ -227,7 +222,11 @@ func (m *manager) handle(w http.ResponseWriter, r *http.Request, body []byte) bo
 			if name == m.corrupt {
 				m.files[path] = append(m.files[path], '\n')
 			}
-			m.writes = append(m.writes, "put "+path)
+			what := "put "
+			if r.URL.Query().Get("overwrite") == "true" {
+				what = "overwrite "
+			}
+			m.writes = append(m.writes, what+path)
 			m.json(w, 200, items([]any{"etc/" + path}, nil))
 		case http.MethodDelete:
 			if _, ok := m.files[path]; !ok {
@@ -253,7 +252,7 @@ func (m *manager) handle(w http.ResponseWriter, r *http.Request, body []byte) bo
 	case "GET /cluster/nodes":
 		m.json(w, 200, items([]any{map[string]any{"name": "master"}, map[string]any{"name": "worker"}}, nil))
 	case "GET /manager/daemons/stats":
-		m.json(w, 200, items([]any{map[string]any{"name": "wazuh-analysisd", "uptime": fmt.Sprintf("2026-12-06T06:%02d:00+00:00", m.started)}}, nil))
+		m.json(w, 200, items([]any{map[string]any{"name": "wazuh-analysisd", "uptime": m.started.UTC().Format(time.RFC3339)}}, nil))
 	case "GET /rules":
 		var out []any
 		for _, f := range strings.Split(r.URL.Query().Get("rule_ids"), ",") {
@@ -276,21 +275,17 @@ func (m *manager) handle(w http.ResponseWriter, r *http.Request, body []byte) bo
 			return true
 		}
 		m.reloads++
+		if m.failReload > 0 {
+			m.failReload--
+			m.json(w, 200, items(nil, []any{failedItem(1914, "Error reloading ruleset", "manager")}))
+			return true
+		}
 		m.loaded = copyFiles(m.files)
 		msg := "Ruleset reload request sent successfully."
 		if ws := m.warningsOf(m.files); len(ws) > 0 {
 			msg = strings.Join(ws, ", ")
 		}
 		m.json(w, 200, items([]any{map[string]any{"name": "manager", "msg": msg}}, nil))
-	case "PUT /manager/restart":
-		m.restarts++
-		if !m.noRestart {
-			m.loaded = copyFiles(m.files)
-			m.started++
-			m.broken = m.breakAfterRestart
-			m.down = time.Now().Add(30 * time.Millisecond)
-		}
-		m.json(w, 200, items([]any{"manager"}, nil))
 	case "PUT /logtest":
 		var req struct {
 			Token, Event, LogFormat, Location string
@@ -322,6 +317,40 @@ func (m *manager) handle(w http.ResponseWriter, r *http.Request, body []byte) bo
 		return false
 	}
 	return true
+}
+
+// restartByAdmin is the admin restarting the manager: analysisd runs the
+// files on disk and has a new start.
+func (m *manager) restartByAdmin() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.loaded = copyFiles(m.files)
+	m.started = time.Now().Add(time.Second)
+}
+
+// running reports whether analysisd runs a file with this text.
+func (m *manager) running(kind, name string, data []byte) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	got, ok := m.loaded[kind+"/"+name]
+	return ok && bytes.Equal(got, data)
+}
+
+// auditLog keeps the entries the runs wrote, with their actors.
+type auditLog struct {
+	mu      sync.Mutex
+	entries []string
+	fail    bool
+}
+
+func (a *auditLog) write(_ context.Context, who RunActor, action, details string) error {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.fail {
+		return errors.New("the audit log is full")
+	}
+	a.entries = append(a.entries, fmt.Sprintf("%d/%d %s %s|%s", who.UserID, who.ActorID, who.IP, action, details))
+	return nil
 }
 
 func listPaths(names []string) []string {
@@ -367,7 +396,7 @@ func (m *manager) warningsOf(files map[string][]byte) []string {
 			continue
 		}
 		for _, ref := range listRef.FindAllStringSubmatch(string(data), -1) {
-			if !slices.Contains(m.declared[""], ref[1]) {
+			if !slices.ContainsFunc(m.declared[""], func(d string) bool { return ListName(d) == ListName(ref[1]) }) {
 				out = append(out, fmt.Sprintf("(7616): List 'etc/lists/%s' could not be loaded. Rule '117901' will be ignored.", ref[1]))
 			}
 		}
@@ -423,9 +452,6 @@ func (m *manager) judge(files map[string][]byte, event, format string) map[strin
 			out["rule"] = map[string]any{"id": strconv.Itoa(site), "level": 12, "groups": []string{"local"}}
 			return out
 		}
-	}
-	if m.broken {
-		lv = 1
 	}
 	rule := map[string]any{"id": strconv.Itoa(id), "level": lv, "groups": v.Groups}
 	for k, val := range map[string][]string{"pci_dss": v.PCIDSS, "gdpr": v.GDPR, "hipaa": v.HIPAA, "nist_800_53": v.NIST80053, "tsc": v.TSC} {

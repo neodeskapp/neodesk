@@ -57,7 +57,7 @@ var v4Capabilities = []struct {
 
 // restartNote is said next to the restart actions: they are broader than
 // what NeoDesk does with them.
-const restartNote = "Wazuh has no narrower action for reloading analysisd; NeoDesk restarts a manager only after a confirmation that names it."
+const restartNote = "Wazuh has no narrower action for reloading analysisd. NeoDesk never restarts a manager."
 
 // v4Permissions is the API role of NeoDesk's user on Wazuh 4.x: every
 // action the parts of NeoDesk's Wazuh support call, on the resource
@@ -68,7 +68,8 @@ const restartNote = "Wazuh has no narrower action for reloading analysisd; NeoDe
 // narrowed to the content pack's own file names; uploading (rules:update
 // and the like) can't be narrowed in Wazuh, and lets a user create a file
 // of any name but not replace one, which needs the delete action on that
-// file. The inventory comes from the indexer, so syscollector:read is not
+// file. Lists are the admin's: NeoDesk creates one only where none
+// exists, so the role reads them and never deletes one. The inventory comes from the indexer, so syscollector:read is not
 // here.
 func v4Permissions() []Permission { return buildV4Permissions(rolePackFiles()) }
 
@@ -107,29 +108,28 @@ func buildV4Permissions(files map[FileKind][]string) []Permission {
 	out = append(out, Permission{Action: "rules:read", Resource: "rule:file:*", Purpose: "Read the installed content pack's rules and the parents of a site's rules that hang on them"})
 	for _, f := range files[FileRules] {
 		out = append(out,
-			Permission{Action: "rules:delete", Resource: "rule:file:" + f, Purpose: "Replace, roll back and remove the content pack's rules"})
+			Permission{Action: "rules:delete", Resource: "rule:file:" + f, Purpose: "Replace, restore and remove the content pack's rules"})
 	}
 	out = append(out, Permission{Action: "rules:update", Resource: "*:*:*", Purpose: "Upload the content pack's rules"})
 	for _, f := range files[FileDecoders] {
 		out = append(out,
 			Permission{Action: "decoders:read", Resource: "decoder:file:" + f, Purpose: "Read the installed content pack's decoder"},
-			Permission{Action: "decoders:delete", Resource: "decoder:file:" + f, Purpose: "Replace, roll back and remove the content pack's decoder"})
+			Permission{Action: "decoders:delete", Resource: "decoder:file:" + f, Purpose: "Replace, restore and remove the content pack's decoder"})
 	}
 	out = append(out, Permission{Action: "decoders:update", Resource: "*:*:*", Purpose: "Upload the content pack's decoder"})
 	for _, f := range files[FileLists] {
 		out = append(out,
-			Permission{Action: "lists:read", Resource: "list:file:" + f, Purpose: "Read the lists NeoDesk keeps"},
-			Permission{Action: "lists:delete", Resource: "list:file:" + f, Purpose: "Replace and remove the lists NeoDesk keeps"})
+			Permission{Action: "lists:read", Resource: "list:file:" + f, Purpose: "Read the content pack's lists"})
 	}
 	return append(out,
-		Permission{Action: "lists:update", Resource: "*:*:*", Purpose: "Upload the lists NeoDesk keeps"},
+		Permission{Action: "lists:update", Resource: "*:*:*", Purpose: "Create the content pack's lists where the manager has none"},
 		Permission{Action: "logtest:run", Resource: "*:*:*", Purpose: "Check the content pack with Wazuh's logtest"},
 		Permission{Action: "event:ingest", Resource: "*:*:*", Purpose: "Send events through the API"},
 		Permission{Action: "manager:read", Resource: "*:*:*", Purpose: "Validate the configuration and read the manager's version"},
-		Permission{Action: "manager:restart", Resource: "*:*:*", Purpose: "Reload the rules (a restart before Wazuh 4.13)", Note: restartNote},
+		Permission{Action: "manager:restart", Resource: "*:*:*", Purpose: "Reload the rules (Wazuh 4.13 and later). NeoDesk never restarts a manager.", Note: restartNote},
 		Permission{Action: "cluster:status", Resource: "*:*:*", Purpose: "See whether Wazuh runs as a cluster"},
 		Permission{Action: "cluster:read", Resource: "node:id:*", Purpose: "Read the cluster's name and validate its configuration"},
-		Permission{Action: "cluster:restart", Resource: "node:id:*", Purpose: "Reload the rules on every node of a cluster", Note: restartNote},
+		Permission{Action: "cluster:restart", Resource: "node:id:*", Purpose: "Reload the rules on every node of a cluster (Wazuh 4.13 and later). NeoDesk never restarts a manager.", Note: restartNote},
 	)
 }
 
@@ -1683,8 +1683,12 @@ var v4Files = map[FileKind]struct {
 	FileLists:    {"/lists/files/", "", 1802},
 }
 
-// v4FileGone is the error number of a delete of a file that isn't there.
-const v4FileGone = 1906
+// v4FileGone is the error number of a delete of a file that isn't there,
+// v4FileExists of an upload without overwrite to a name that has a file.
+const (
+	v4FileGone   = 1906
+	v4FileExists = 1905
+)
 
 // v4ReloadSince is the first version whose analysisd reloads its rules
 // without a restart.
@@ -1870,15 +1874,6 @@ func (c *v4) Reload(ctx context.Context, cluster bool) (*Reload, error) {
 	return r, nil
 }
 
-func (c *v4) Restart(ctx context.Context, cluster bool) error {
-	path := "/manager/restart"
-	if cluster {
-		path = "/cluster/restart"
-	}
-	_, err := c.call(ctx, http.MethodPut, path, nil, nil, false)
-	return err
-}
-
 func (c *v4) Logtest(ctx context.Context, ev LogtestEvent) (*LogtestResult, error) {
 	body := map[string]string{"event": ev.Event, "log_format": ev.Format, "location": ev.Location}
 	if ev.Token != "" {
@@ -1964,7 +1959,7 @@ func (c *v4) CloseLogtest(ctx context.Context, token string) error {
 
 // DeclaredLists reads which CDB lists the <ruleset> section of each
 // node's ossec.conf declares, by node ("" for a single manager). Only
-// paths under etc/lists are kept, without the folder.
+// paths under etc/lists are kept, without the folder, by ListName.
 func (c *v4) DeclaredLists(ctx context.Context, cluster bool) (map[string][]string, error) {
 	q := url.Values{"section": {"ruleset"}, "field": {"list"}}
 	read := func(path string) ([]string, error) {
@@ -1985,7 +1980,7 @@ func (c *v4) DeclaredLists(ctx context.Context, cluster bool) (map[string][]stri
 		for _, it := range items {
 			for _, l := range it.Ruleset.List {
 				if name, ok := strings.CutPrefix(l, "etc/lists/"); ok && itemID.MatchString(name) {
-					out = append(out, name)
+					out = append(out, ListName(name))
 				}
 			}
 		}

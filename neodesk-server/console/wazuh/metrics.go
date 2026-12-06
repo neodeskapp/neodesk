@@ -42,7 +42,7 @@ var (
 	waitingDesc = prometheus.NewDesc("neodesk_wazuh_budget_waiting_requests",
 		"Requests to Wazuh waiting for their connection's request budget now", []string{"connection"}, nil)
 	packRunsDesc = prometheus.NewDesc("neodesk_wazuh_pack_runs_total",
-		"Runs of the content pack installer by connection, operation (install, uninstall, restart) and result (installed, unchanged, restart_needed, removed, refused, failed, rolled_back, rollback_failed)",
+		"Runs of the content pack installer by connection, operation (install, uninstall) and result (installed, partial, unchanged, restart_needed, removed, refused, failed, restored)",
 		[]string{"connection", "operation", "result"}, nil)
 	packInstalledDesc = prometheus.NewDesc("neodesk_wazuh_pack_installed_info",
 		"1 for each connection whose Wazuh runs the content pack NeoDesk installed, with its version and rule id base",
@@ -95,14 +95,11 @@ func newMetrics() *metrics {
 	}
 }
 
-// packRun counts one run of the installer; a failed run counts as
-// rolled_back or rollback_failed when it got that far.
-func (m *metrics) packRun(connection, operation, result string, rolledBack, rollbackFailed bool) {
-	switch {
-	case rollbackFailed:
-		result = "rollback_failed"
-	case rolledBack:
-		result = "rolled_back"
+// packRun counts one run of the installer; a failed run whose files of
+// before are back counts as restored.
+func (m *metrics) packRun(connection, operation, result string, restored bool) {
+	if restored && result == PackFailed {
+		result = "restored"
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
