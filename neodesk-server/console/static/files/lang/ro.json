@@ -1563,7 +1563,10 @@
       "allow_from_env_locked": "{name} din fișierul de mediu stabilește rețelele permise. Modifică-l acolo.",
       "totp_passkey_on": "Conectarea în doi pași este activată cu o cheie de acces",
       "totp_passkey_desc": "Conectarea cu parolă cere cheia ta de acces. Poți adăuga și o aplicație de autentificare, pentru când nu ai cheia la îndemână.",
-      "totp_add_app": "Adaugă o aplicație de autentificare"
+      "totp_add_app": "Adaugă o aplicație de autentificare",
+      "check_icon_type": "Alegeți o imagine SVG, PNG sau WebP.",
+      "check_icon_size": "Alegeți o imagine de cel mult {text}.",
+      "check_icon_script": "Această imagine SVG conține un script sau o rutină de tratare a evenimentelor. Alegeți una fără ele."
     },
     "backup_tab": {
       "create_title": "Creați o copie de rezervă",
@@ -1860,7 +1863,11 @@
       "roles_effect": "O persoană primește rolul la fiecare conectare prin furnizor.",
       "default_role_help": "Rolul persoanelor ale căror grupuri nu se potrivesc cu nicio intrare din maparea de mai jos.",
       "role_map_help": "O intrare pe grup: grupul așa cum îl numește furnizorul și rolul pe care îl primesc membrii lui. De exemplu neodesk-admins cu Administrator.",
-      "off_note_page": "Autentificarea unică este dezactivată, deci setările de pe această pagină nu au încă niciun efect. Le puteți completa și testa mai întâi descoperirea."
+      "off_note_page": "Autentificarea unică este dezactivată, deci setările de pe această pagină nu au încă niciun efect. Le puteți completa și testa mai întâi descoperirea.",
+      "button_icon": "Pictograma butonului",
+      "button_icon_help": "O pictogramă înaintea textului de pe butonul de conectare: SVG, PNG sau WebP, de cel mult {size}. Fără pictogramă, butonul arată doar textul.",
+      "button_icon_remove": "Elimină pictograma",
+      "button_icon_set": "setată"
     },
     "mesh": {
       "groups_effect": "Adăugarea, redenumirea și eliminarea unui grup se salvează imediat. Dispozitivele deja instalate rămân în grupul lor.",

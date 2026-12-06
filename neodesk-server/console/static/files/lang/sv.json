@@ -1561,7 +1561,10 @@
       "allow_from_env_locked": "{name} i miljöfilen anger de tillåtna nätverken. Ändra det där.",
       "totp_passkey_on": "Tvåstegsinloggning är på med en nyckel",
       "totp_passkey_desc": "Inloggning med lösenord ber om din nyckel. Du kan också lägga till en autentiseringsapp för när du inte har nyckeln till hands.",
-      "totp_add_app": "Lägg till en autentiseringsapp"
+      "totp_add_app": "Lägg till en autentiseringsapp",
+      "check_icon_type": "Välj en SVG-, PNG- eller WebP-bild.",
+      "check_icon_size": "Välj en bild på högst {text}.",
+      "check_icon_script": "Den här SVG-bilden innehåller ett skript eller en händelsehanterare. Välj en utan."
     },
     "backup_tab": {
       "create_title": "Skapa en säkerhetskopia",
@@ -1858,7 +1861,11 @@
       "roles_effect": "En person får rollen vid varje inloggning via leverantören.",
       "default_role_help": "Rollen för personer vars grupper inte matchar någon post i kartläggningen nedan.",
       "role_map_help": "En post per grupp: gruppen som leverantören kallar den, och rollen som dess medlemmar får. Till exempel neodesk-admins med Administratör.",
-      "off_note_page": "Enkel inloggning är avstängd, så inställningarna på den här sidan gör ingenting ännu. Du kan fylla i dem och testa identifieringen först."
+      "off_note_page": "Enkel inloggning är avstängd, så inställningarna på den här sidan gör ingenting ännu. Du kan fylla i dem och testa identifieringen först.",
+      "button_icon": "Ikon på knappen",
+      "button_icon_help": "En ikon före texten på inloggningsknappen: SVG, PNG eller WebP, högst {size}. Utan ikon visar knappen bara sin text.",
+      "button_icon_remove": "Ta bort ikonen",
+      "button_icon_set": "angiven"
     },
     "mesh": {
       "groups_effect": "Att lägga till, byta namn på och ta bort en grupp sparas direkt. Enheter som redan är installerade stannar i sin grupp.",

@@ -1555,7 +1555,10 @@
       "allow_from_env_locked": "允许的网络由环境文件中的 {name} 设置，请在那里修改。",
       "totp_passkey_on": "两步验证登录已通过通行密钥开启",
       "totp_passkey_desc": "使用密码登录时会要求你的通行密钥。你也可以添加身份验证器应用，以便在通行密钥不在身边时使用。",
-      "totp_add_app": "添加身份验证器应用"
+      "totp_add_app": "添加身份验证器应用",
+      "check_icon_type": "请选择 SVG、PNG 或 WebP 图片。",
+      "check_icon_size": "请选择不超过 {text} 的图片。",
+      "check_icon_script": "此 SVG 图片包含脚本或事件处理程序。请选择不含这些内容的图片。"
     },
     "backup_tab": {
       "create_title": "创建备份",
@@ -1852,7 +1855,11 @@
       "roles_effect": "用户每次通过提供商登录时获得角色。",
       "default_role_help": "分组与下方映射中任何条目都不匹配的用户所获得的角色。",
       "role_map_help": "每个分组一个条目：提供商命名的分组，以及其成员获得的角色。例如 neodesk-admins 对应 管理员。",
-      "off_note_page": "单点登录已关闭，因此此页面的设置暂时不起作用。您可以先填写并测试发现。"
+      "off_note_page": "单点登录已关闭，因此此页面的设置暂时不起作用。您可以先填写并测试发现。",
+      "button_icon": "按钮图标",
+      "button_icon_help": "登录按钮上文字前的图标：SVG、PNG 或 WebP，最大 {size}。没有图标时，按钮只显示文字。",
+      "button_icon_remove": "移除图标",
+      "button_icon_set": "已设置"
     },
     "mesh": {
       "groups_effect": "添加、重命名和删除分组会立即保存。已安装的设备留在原分组中。",

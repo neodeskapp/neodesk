@@ -1561,7 +1561,10 @@
       "allow_from_env_locked": "Sallitut verkot asetetaan ympäristötiedoston muuttujalla {name}. Muuta se siellä.",
       "totp_passkey_on": "Kaksivaiheinen kirjautuminen on käytössä pääsyavaimella",
       "totp_passkey_desc": "Salasanalla kirjauduttaessa sinulta pyydetään pääsyavainta. Voit lisätä myös todennussovelluksen siltä varalta, ettei avain ole käsillä.",
-      "totp_add_app": "Lisää todennussovellus"
+      "totp_add_app": "Lisää todennussovellus",
+      "check_icon_type": "Valitse SVG-, PNG- tai WebP-kuva.",
+      "check_icon_size": "Valitse kuva, jonka koko on enintään {text}.",
+      "check_icon_script": "Tässä SVG-kuvassa on skripti tai tapahtumankäsittelijä. Valitse kuva ilman niitä."
     },
     "backup_tab": {
       "create_title": "Luo varmuuskopio",
@@ -1858,7 +1861,11 @@
       "roles_effect": "Henkilö saa roolin jokaisella kirjautumisella palveluntarjoajan kautta.",
       "default_role_help": "Niiden henkilöiden rooli, joiden ryhmät eivät vastaa mitään alla olevan kartoituksen merkintää.",
       "role_map_help": "Yksi merkintä ryhmää kohden: ryhmä palveluntarjoajan antamalla nimellä ja rooli, jonka sen jäsenet saavat. Esimerkiksi neodesk-admins ja Järjestelmänvalvoja.",
-      "off_note_page": "Kertakirjautuminen on pois päältä, joten tämän sivun asetukset eivät vielä vaikuta mihinkään. Voit täyttää ne ja testata löytämisen ensin."
+      "off_note_page": "Kertakirjautuminen on pois päältä, joten tämän sivun asetukset eivät vielä vaikuta mihinkään. Voit täyttää ne ja testata löytämisen ensin.",
+      "button_icon": "Painikkeen kuvake",
+      "button_icon_help": "Kuvake kirjautumispainikkeen tekstin edessä: SVG, PNG tai WebP, enintään {size}. Ilman kuvaketta painikkeessa on vain teksti.",
+      "button_icon_remove": "Poista kuvake",
+      "button_icon_set": "asetettu"
     },
     "mesh": {
       "groups_effect": "Ryhmän lisääminen, nimeäminen uudelleen ja poistaminen tallentuu heti. Jo asennetut laitteet pysyvät ryhmässään.",

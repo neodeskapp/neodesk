@@ -11,6 +11,8 @@ import { api, Ok, wrapped } from './client';
 export const SamlStatus = v.looseObject({
 	enabled: v.optional(v.boolean(), false),
 	display_name: v.optional(v.string(), ''),
+	/** The button's icon, a data URL (#lib/util/button-icon.ts); missing without one */
+	button_icon: v.optional(v.string()),
 	/** Password sign-in works (servers before the switch say nothing: it does) */
 	password_signin: v.optional(v.boolean(), true)
 });
@@ -33,6 +35,7 @@ const Certificate = v.looseObject({ subject: v.string(), not_after: v.string() }
 export const SamlSettings = v.looseObject({
 	enabled: v.boolean(),
 	display_name: v.string(),
+	button_icon: v.optional(v.string(), ''),
 	metadata_url: v.string(),
 	attr_username: v.string(),
 	attr_email: v.string(),
@@ -66,6 +69,8 @@ export function getSamlSettings(signal?: AbortSignal): Promise<SamlSettings> {
 export type SamlSave = Partial<{
 	enabled: boolean;
 	display_name: string;
+	/** A data URL, '' removes the icon */
+	button_icon: string;
 	metadata_url: string;
 	metadata_xml: string;
 	attr_username: string;
