@@ -17,9 +17,16 @@ PANELS_READY = """(expected) => {
     const title = tile => tile.querySelector('.embPanel__titleText')?.textContent?.trim();
     return tiles.length === expected.length && expected.every(panel => {
         const tile = tiles.find(tile => title(tile) === panel.title);
-        return tile && tile.querySelector(
-            '[data-render-complete="true"], [data-error], [data-test-subj="embeddableStackError"], .euiCallOut--danger, .vgaVis__message--err'
-        );
+        const error = '[data-error], [data-test-subj="embeddableStackError"], .euiCallOut--danger, .vgaVis__message--err';
+        if (tile?.querySelector(error)) {
+            return true;
+        }
+        if (!tile?.querySelector('[data-render-complete="true"]')) {
+            return false;
+        }
+        // The expression wrapper can finish before React mounts the grid cells.
+        return !['table', 'recent', 'search'].includes(panel.kind) ||
+            !!tile.querySelector('[role="gridcell"], tbody tr, .visError');
     });
 }"""
 
