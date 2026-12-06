@@ -17,6 +17,7 @@ from pathlib import Path
 
 from browser import verify_browser
 from saved_objects import inventory
+from samples import BATCH_SECONDS, batches, lines_to_send
 
 HERE = Path(__file__).resolve().parent
 PATTERN = "wazuh-alerts-*"
@@ -122,50 +123,69 @@ def establish_baseline(dashboard):
     return find_objects(dashboard), formats
 
 
-def samples():
-    with (HERE.parent / "pack/neodesk_vectors.jsonl").open(encoding="utf-8") as file:
-        for line in file:
-            vector = json.loads(line)
-            if vector["case"] != "row":
-                continue
-            event = json.loads(vector["event"])
-            rule = {"groups": vector["groups"], "id": str(117000 + vector["offset"]), "level": vector["level"]}
-            yield event, {"data": event, "rule": rule}
-
-
-def wait_for_samples(manager, indexer, rows):
+def wait_for_samples(manager, indexer, pack):
     file = "/var/lib/neodesk/dashboard-samples.jsonl"
     marker = f"Analyzing file: '{file}'"
     subprocess.run(["docker", "exec", manager, "bash", "-ec",
                     'for ((i=0;i<60;i++)); do grep -Fq -- "$1" /var/ossec/logs/ossec.log && exit 0; sleep 1; done; exit 1',
                     "wait-logcollector", marker], check=True)
 
-    def send(events):
+    def send(rows):
         subprocess.run(["docker", "exec", "-i", manager, "sh", "-c", 'cat >> "$1"', "append", file],
-                       input="".join(json.dumps(event) + "\n" for event in events), text=True, check=True)
+                       input="".join(lines_to_send(rows)), text=True, check=True)
 
-    send(event for event, _ in rows)
     event_id = "data.neodesk.event.id"
-    expected = {value(sample, event_id) for _, sample in rows}
-    deadline = time.monotonic() + 150
-    while True:
-        response = indexer.request(f"/{PATTERN}/_search", method="POST", body={
-            "size": len(expected) + 1, "query": ALERT_GROUP, "_source": [event_id, "rule.id"],
+
+    def wait(rows, read):
+        expected = {value(sample, event_id): sample["rule"]["id"] for _, sample in rows}
+        deadline = time.monotonic() + 120
+        while True:
+            hits = read(expected)
+            found = {value(hit, event_id): value(hit, "rule.id") for hit in hits}
+            missing = expected.keys() - found.keys()
+            if not missing:
+                break
+            if time.monotonic() > deadline:
+                raise CheckError(f"missing {len(missing)} sample IDs: {sorted(missing)[:20]}")
+            time.sleep(0.5)
+        for key, rule in expected.items():
+            require(found[key] == rule, f"sample {key} reached rule {found[key]}, expected {rule}")
+
+    def manager_alerts(expected):
+        # Wait for each wave at analysisd before sending the next one.
+        # Filebeat can publish a whole batch together later.
+        output = subprocess.check_output(["docker", "exec", manager, "tail", "-n", "2000",
+                                          "/var/ossec/logs/alerts/alerts.json"], text=True)
+        return [alert for line in output.splitlines() if line.endswith("}")
+                and value(alert := json.loads(line), event_id) in expected]
+
+    rows = []
+    for i, (regular, waves) in enumerate(batches(pack)):
+        if i:
+            time.sleep(max(0, BATCH_SECONDS - (time.monotonic() - started)))
+        started = time.monotonic()
+        for step, wave in enumerate(waves):
+            # Spread the ordinary events across the same batch so the
+            # time charts include activity between correlation alerts.
+            send(regular[step::len(waves)] + wave)
+            wait(wave, manager_alerts)
+            rows.extend(wave)
+        rows.extend(regular)
+        print(f"  manager processed sample batch {i + 1}", flush=True)
+
+    def indexed_alerts(expected):
+        result = indexer.request(f"/{PATTERN}/_search", method="POST", body={
+            "size": len(expected) + 1, "query": ALERT_GROUP, "_source": [event_id, "rule.id", "timestamp"],
+            "sort": [{"timestamp": "asc"}],
         })
-        require(response["_shards"]["failed"] == 0, "shard failures while waiting for sample alerts")
-        hits = response["hits"]["hits"]
-        found = {value(hit["_source"], event_id): value(hit["_source"], "rule.id") for hit in hits}
-        missing = expected - found.keys()
-        if not missing:
-            break
-        if time.monotonic() > deadline:
-            raise CheckError(f"missing {len(missing)} sample IDs from the indexer: {sorted(missing)[:20]}")
-        time.sleep(2)
-    require(len(hits) == len(expected), f"expected {len(expected)} sample alerts, found {len(hits)}")
-    for _, sample in rows:
-        key = value(sample, event_id)
-        require(found.get(key) == sample["rule"]["id"], f"sample {key} reached the wrong rule")
-    print(f"  {len(hits)} catalogue samples reached the indexer through the manager", flush=True)
+        require(result["_shards"]["failed"] == 0, "shard failures while waiting for sample alerts")
+        return [hit["_source"] for hit in result["hits"]["hits"]]
+
+    wait(rows, indexed_alerts)
+    hits = indexed_alerts(rows)
+    require(len(hits) == len(rows), f"expected {len(rows)} sample alerts, found {len(hits)}")
+    print(f"  {len(hits)} sample alerts reached the indexer through the manager", flush=True)
+    return rows, hits[0]["timestamp"], hits[-1]["timestamp"]
 
 
 def value(document, path):
@@ -258,21 +278,21 @@ def source_filters(obj):
 def visual_query(obj, filters, body, types, cached):
     vis = json.loads(obj["attributes"]["visState"])
     if vis["type"] == "vega":
-        # Substitute the same empty dashboard context and time window as the
-        # legacy panels. The Vega chart only groups the returned date buckets.
+        # Reuse the actual Vega query with empty dashboard context and the
+        # same manager timestamp window as the other panels.
         url = json.loads(vis["params"]["spec"])["data"]["url"]
-        require(url["index"] == PATTERN, "hour chart points at a different index")
+        require(url["index"] == PATTERN, "Vega panel points at a different index")
         body = url["body"]
         condition = body["query"]["bool"]
         require(condition.pop("must") == ["%dashboard_context-must_clause%"] and
-                condition.pop("must_not") == ["%dashboard_context-must_not_clause%"], "invalid hour chart context")
+                condition.pop("must_not") == ["%dashboard_context-must_not_clause%"], "invalid Vega dashboard context")
         context, date, *clauses = condition["filter"]
         require(context == "%dashboard_context-filter_clause%" and
                 date == {"range": {"timestamp": {"%timefilter%": True}}} and clauses == filters,
-                "hour chart query differs from its panel filters")
+                "Vega query differs from its panel filters")
         condition["filter"] = [*clauses, TIME]
-        date_histogram = body["aggs"]["hours"]["date_histogram"]
-        check_field(date_histogram["field"], {"date"}, types, cached)
+        field = body["aggs"]["hours"]["date_histogram"]["field"]
+        check_field(field, {"date"}, types, cached)
         return body, []
 
     require(vis["type"] in {"histogram", "table"}, f"unsupported visualization type {vis['type']}")
@@ -284,19 +304,35 @@ def visual_query(obj, filters, body, types, cached):
         kind, params = agg["type"], agg["params"]
         if kind == "count":
             continue
+        if kind == "filters":
+            named = {}
+            for entry in params["filters"]:
+                query = entry["input"]
+                require(query["language"] == "kuery", "expected a KQL legend filter")
+                field, term = query["query"].split(": ", 1)
+                check_field(field, {"keyword"}, types, cached)
+                named[entry["label"]] = {"term": {field: json.loads(term)}}
+            buckets.append((agg["id"], kind, {"filters": named}))
+            continue
         field = params["field"]
         spec = {"field": field}
         if kind == "terms":
             check_field(field, field_type(field), types, cached)
-            order_by, order = ("_key", "asc") if field == "rule.level" else ("1", "desc")
+            order_by, order = {
+                "rule.level": ("_key", "asc"), "data.neodesk.event.id": ("time", "desc"),
+            }.get(field, ("1", "desc"))
             require((params["orderBy"], params["order"]) == (order_by, order), "unexpected terms sorting")
             spec.update(size=params["size"], order={"_count" if order_by == "1" else order_by: order})
         elif kind == "date_histogram":
             check_field(field, {"date"}, types, cached)
             require(params["interval"] == "auto", "expected an automatic date histogram")
             spec.update(fixed_interval="1m", min_doc_count=params["min_doc_count"])
+        elif kind == "max":
+            check_field(field, {"date"}, types, cached)
+            metric[agg["id"]] = {kind: spec}
+            continue
         elif kind == "top_hits":
-            check_field(field, {"keyword"}, types, cached)
+            check_field(field, field_type(field), types, cached)
             sort_field = params["sortField"]
             check_field(sort_field, {"date"}, types, cached)
             require(params["aggregate"] == "concat" and params["size"] == 1, "expected one string value per top hit")
@@ -326,15 +362,6 @@ def panel_query(obj, types, cached):
     for clause in [*filters, TIME]:
         verify_filter(clause, types, cached)
     body = {"size": 0, "query": {"bool": {"filter": [*filters, TIME]}}}
-    if obj["type"] == "search":
-        attrs = obj["attributes"]
-        for field in attrs["columns"]:
-            check_field(field, field_type(field), types, cached)
-        for field, _ in attrs["sort"]:
-            check_field(field, {"date"}, types, cached)
-        body["sort"] = [{field: order} for field, order in attrs["sort"]]
-        body["size"] = 20
-        return body, filters, []
     body, fields = visual_query(obj, filters, body, types, cached)
     return body, filters, fields
 
@@ -343,7 +370,8 @@ def populated(results):
     for cell in results.values():
         if "hits" in cell and cell["hits"]["hits"]:
             return True
-        for bucket in cell.get("buckets", []):
+        buckets = cell.get("buckets", [])
+        for bucket in buckets.values() if isinstance(buckets, dict) else buckets:
             if bucket["doc_count"] > 0 and populated({
                 key: value for key, value in bucket.items() if isinstance(value, dict)
             }):
@@ -425,8 +453,7 @@ def main():
     cached_before = baseline[f"index-pattern/{PATTERN}"]
     require(cached_before["attributes"].get("fields") and "data.neodesk." not in cached_before["attributes"]["fields"],
             "expected the existing cached field list to predate NeoDesk alerts")
-    rows = list(samples())
-    wait_for_samples(manager, indexer, rows)
+    rows, start, end = wait_for_samples(manager, indexer, Path(sys.argv[2]))
     run_import()
     first = find_objects(dashboard)
     require(first.keys() == baseline.keys() | expected.keys(), "first import did not create exactly our objects")
@@ -457,8 +484,13 @@ def main():
     imported = {key: dashboard.request("/api/saved_objects/" + key) for key in expected}
     validate_panels(indexer, imported, rows, refreshed)
     check_broken_ndjson(ndjson)
-    verify_browser(imported)
+    verify_browser(imported, dashboard, start, end)
 
+    # Updating changes the recent panels from search to visualization.
+    # Older saved searches can still be in the tenant when removing the pack.
+    dashboard.request("/api/saved_objects/search/neodesk-latest-events", method="POST", body={"attributes": {
+        "title": "Latest events from the previous pack",
+    }})
     before_remove = find_objects(dashboard)
     run_import("--remove")
     after_remove = find_objects(dashboard)

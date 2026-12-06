@@ -1,69 +1,240 @@
-"""Load every shipped panel through OpenSearch Dashboards in headless Chromium."""
+"""Check the populated saved objects in both OpenSearch Dashboards themes."""
 
+import json
 import os
+import re
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.parse import quote
 
-from playwright.sync_api import Error, sync_playwright
+from playwright.sync_api import Error, expect, sync_playwright
+
+from samples import INSTALLATIONS
 
 
 PANELS_READY = """(expected) => {
     const tiles = [...document.querySelectorAll('[data-test-subj="embeddablePanel"]')];
     const title = tile => tile.querySelector('.embPanel__titleText')?.textContent?.trim();
-    for (const tile of tiles) {
-        const error = tile.querySelector('[data-error], [data-test-subj="embeddableStackError"], .euiCallOut--danger');
-        if (error) {
-            throw Error((title(tile) || 'Panel') + ': ' + (error.textContent.trim() || tile.textContent.trim()));
-        }
-    }
     return tiles.length === expected.length && expected.every(panel => {
         const tile = tiles.find(tile => title(tile) === panel.title);
-        if (!tile || tile.querySelector('[data-loading]')) {
-            return false;
-        }
-        if (panel.type === 'search') {
-            return !!tile.querySelector('[data-test-subj="osdDocTableContainer"]');
-        }
-        return !!tile.querySelector('[data-render-complete="true"]');
+        return tile && tile.querySelector(
+            '[data-render-complete="true"], [data-error], [data-test-subj="embeddableStackError"], .euiCallOut--danger, .vgaVis__message--err'
+        );
     });
 }"""
 
+CHECK_PANELS = r"""(expected) => {
+    const tiles = [...document.querySelectorAll('[data-test-subj="embeddablePanel"]')];
+    const problems = [];
+    const rgb = color => (color.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+    const luminance = color => rgb(color).map(channel => {
+        const c = channel / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }).reduce((sum, channel, i) => sum + channel * [0.2126, 0.7152, 0.0722][i], 0);
+    const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const visible = el => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0;
+    const rawPath = /^(?:data\.|neodesk\.|rule\.|agent\.)|^timestamp$/;
+    const outside = (item, container) => {
+        const a = item.getBoundingClientRect();
+        const b = container.getBoundingClientRect();
+        return a.left < b.left - 2 || a.right > b.right + 2 ||
+               a.top < b.top - 2 || a.bottom > b.bottom + 2;
+    };
+    const clips = el => el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2;
+    for (const panel of expected) {
+        const tile = tiles.find(tile => tile.querySelector('.embPanel__titleText')?.textContent?.trim() === panel.title);
+        const fail = message => problems.push(`${panel.title}: ${message}`);
+        const error = tile.querySelector('[data-error], [data-test-subj="embeddableStackError"], .euiCallOut--danger, .vgaVis__message--err');
+        if (error) {
+            fail('panel error: ' + (error.textContent.trim() || tile.textContent.trim()));
+            continue;
+        }
+        const background = luminance(getComputedStyle(tile).backgroundColor);
+        const labels = [...tile.querySelectorAll(
+            '.embPanel__titleText, .axis-title text, .vgaVis__view svg text, [role="columnheader"]'
+        )].filter(el => visible(el) && el.textContent.trim());
+        if (labels.some(el => {
+            const style = getComputedStyle(el);
+            const color = el instanceof SVGElement ? style.fill : style.color;
+            return contrast(background, luminance(color)) < 3;
+        })) {
+            fail('text has low contrast against the panel');
+        }
+        const legend = tile.querySelector('.visLegend__list');
+        if (panel.legend && (!legend || !visible(legend))) {
+            fail('legend is missing');
+        }
+        if (legend) {
+            const labels = [...legend.querySelectorAll('.visLegend__button, .eui-textTruncate')].filter(visible);
+            if (clips(legend) || outside(legend, tile) ||
+                labels.some(el => el.scrollWidth > el.clientWidth + 2 || outside(el, legend))) {
+                fail('legend overflows its panel or clips a label');
+            }
+        }
+        const isTable = ['table', 'recent', 'search'].includes(panel.kind);
+        if (!isTable) {
+            const marks = [...tile.querySelectorAll('rect[data-label], .mark-rect.role-mark path, .mark-rect.role-mark rect')];
+            if (!marks.some(visible)) {
+                fail('chart has no data marks');
+            } else if (panel.kind === 'histogram' && new Set(marks.filter(visible).map(el => el.getBoundingClientRect().x)).size < 2) {
+                fail('time chart has fewer than two populated intervals');
+            }
+            continue;
+        }
+        const grid = tile.querySelector('.euiDataGrid, table');
+        const headers = grid ? [...grid.querySelectorAll('[role="columnheader"], th')] : [];
+        const rows = grid ? [...grid.querySelectorAll('[role="gridcell"], tbody tr')].filter(visible) : [];
+        if (panel.kind === 'recent' && !grid?.querySelector('a[href^="https://"]')) {
+            fail('recent table has no console links');
+        }
+        if (!rows.length) {
+            fail('table has no data rows');
+            continue;
+        }
+        if (!headers.length || headers.some(el => rawPath.test(el.textContent.trim()))) {
+            fail('missing plain column labels: ' + headers.map(el => el.textContent.trim()).join(', '));
+        }
+        const scroll = grid.querySelector('.euiDataGrid__verticalScroll');
+        if (outside(grid, tile) || (scroll && clips(scroll)) || rows.some(el => outside(el, scroll || tile))) {
+            fail('table overflows its panel');
+        }
+        const body = scroll || tile.querySelector('.embPanel__content') || tile;
+        const bounds = rows.map(row => row.getBoundingClientRect());
+        const rowHeight = Math.max(...bounds.map(rect => rect.bottom)) - Math.min(...bounds.map(rect => rect.top));
+        const firstRow = Math.min(...bounds.map(rect => rect.top));
+        const available = body.getBoundingClientRect().bottom - firstRow;
+        if (available > 0 && rowHeight / available < 0.67) {
+            fail(`table rows fill only ${Math.round(100 * rowHeight / available)}% of their space`);
+        }
+    }
+    return problems;
+}"""
 
-def open_dashboard(page, base, title):
+
+def open_dashboard(page, base, title, time_range):
     # The dashboard app can show its index before it handles a view URL on
     # the first visit. Wait for the list and follow the saved dashboard link.
     page.goto(f"{base}/app/dashboards#/list", wait_until="domcontentloaded", timeout=60000)
-    page.get_by_role("link", name=title, exact=True).click(timeout=60000)
+    link = page.get_by_role("link", name=title, exact=True)
+    href = link.get_attribute("href", timeout=60000)
+    from_time, to_time = time_range
+    state = f"(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:'{from_time}',to:'{to_time}'))"
+    page.goto(f"{base}/app/dashboards{href[href.index('#'):].split('?')[0]}?_g={quote(state)}",
+              wait_until="domcontentloaded", timeout=60000)
 
 
-def verify_browser(objects):
+def panel_specs(objects, board):
+    specs = []
+    for ref in board["references"]:
+        obj = objects[f"{ref['type']}/{ref['id']}"]
+        attrs = obj["attributes"]
+        kind = ref["type"]
+        legend = False
+        if kind == "visualization":
+            vis = json.loads(attrs["visState"])
+            kind = vis["type"]
+            legend = kind == "histogram" and len(vis["aggs"]) > 2
+            if kind == "table" and any(agg["type"] == "max" for agg in vis["aggs"]):
+                kind = "recent"
+        specs.append({"kind": kind, "title": attrs["title"], "legend": legend})
+    return specs
+
+
+def sample_window(start, end):
+    start = datetime.fromisoformat(start).astimezone(timezone.utc)
+    end = datetime.fromisoformat(end).astimezone(timezone.utc)
+    start -= timedelta(seconds=8)
+    end += timedelta(seconds=8)
+    return [value.isoformat(timespec="seconds").replace("+00:00", "Z") for value in (start, end)]
+
+
+def capture_grid(page, filename):
+    grid = page.locator(".react-grid-layout")
+    height = grid.evaluate("el => Math.ceil(el.getBoundingClientRect().height)")
+    page.set_viewport_size({"width": 1440, "height": height + 240})
+    grid.screenshot(path=filename, scale="css", animations="disabled")
+
+
+def tile(page, title):
+    return page.locator('[data-test-subj="embeddablePanel"]').filter(
+        has=page.locator(".embPanel__titleText", has_text=re.compile(f"^{re.escape(title)}$")))
+
+
+def capture_section(page, path, first, last):
+    grid = page.locator(".react-grid-layout").bounding_box()
+    top = tile(page, first).bounding_box()["y"] - 8
+    bottom = tile(page, last).bounding_box()
+    page.screenshot(path=path, scale="css", animations="disabled",
+                    clip={"x": grid["x"], "y": top, "width": grid["width"],
+                          "height": bottom["y"] + bottom["height"] - top + 8})
+
+
+def verify_installation_filter(page):
+    table = tile(page, "Alerts by installation")
+    first = table.get_by_text(INSTALLATIONS[0], exact=True)
+    other = table.get_by_text(INSTALLATIONS[1], exact=True)
+    expect(first).to_be_visible(timeout=5000)
+    expect(other).to_be_visible(timeout=5000)
+    first.locator('xpath=ancestor::div[@role="gridcell"]').focus()
+    page.keyboard.press("Enter")
+    page.locator('[data-test-subj="filterForValue"]').click(timeout=5000)
+    expect(other).to_have_count(0, timeout=10000)
+
+
+def verify_browser(objects, dashboard, start, end):
     base = os.environ["WAZUH_DASHBOARD_URL"]
+    time_range = sample_window(start, end)
+    output = os.environ.get("WZ_DASH_SCREENSHOTS")
+    if output:
+        output = Path(output)
+        output.mkdir(parents=True, exist_ok=True)
+    failures = []
     with sync_playwright() as playwright, playwright.chromium.launch() as browser:
-        # The test dashboard has a short-lived CA generated by up.sh.
-        context = browser.new_context(ignore_https_errors=True)
-        login = context.request.post(base + "/auth/login", headers={"osd-xsrf": "true"}, data={
-            "username": os.environ["WAZUH_INDEXER_ADMIN_USER"],
-            "password": os.environ["WAZUH_INDEXER_ADMIN_PASSWORD"],
-        })
-        if not login.ok:
-            raise RuntimeError(f"browser dashboard login returned HTTP {login.status}")
-        for obj in objects.values():
-            if obj["type"] != "dashboard":
-                continue
-            panels = [
-                {"type": ref["type"], "title": objects[f"{ref['type']}/{ref['id']}"]["attributes"]["title"]}
-                for ref in obj["references"]
-            ]
-            page = context.new_page()
-            errors = []
-            page.on("pageerror", lambda error: errors.append(error.message))
-            try:
-                open_dashboard(page, base, obj["attributes"]["title"])
-                page.wait_for_function(PANELS_READY, arg=panels, timeout=60000)
-                if errors:
-                    raise RuntimeError("; ".join(errors))
-            except (Error, RuntimeError) as error:
-                alerts = page.locator('[role="alert"]').all_text_contents()
-                raise RuntimeError(f"{obj['id']} browser render failed at {page.url}: {error}. Page alerts: {alerts}. "
-                                   f"Browser errors: {errors}") from error
-            finally:
-                page.close()
-            print(f"  Chromium rendered {len(panels)} panels on {obj['id']}", flush=True)
+        for theme in ("light", "dark"):
+            dashboard.request("/api/opensearch-dashboards/settings", method="POST",
+                              body={"changes": {"theme:darkMode": theme == "dark", "dateFormat:tz": "UTC"}})
+            # up.sh creates a short-lived CA for this test instance.
+            context = browser.new_context(ignore_https_errors=True, viewport={"width": 1440, "height": 1200})
+            login = context.request.post(base + "/auth/login", headers={"osd-xsrf": "true"}, data={
+                "username": os.environ["WAZUH_INDEXER_ADMIN_USER"],
+                "password": os.environ["WAZUH_INDEXER_ADMIN_PASSWORD"],
+            })
+            if not login.ok:
+                raise RuntimeError(f"browser dashboard login returned HTTP {login.status}")
+            for obj in objects.values():
+                if obj["type"] != "dashboard":
+                    continue
+                panels = panel_specs(objects, obj)
+                page = context.new_page()
+                errors = []
+                page.on("pageerror", lambda error: errors.append(error.message))
+                try:
+                    open_dashboard(page, base, obj["attributes"]["title"], time_range)
+                    page.wait_for_function(PANELS_READY, arg=panels, timeout=60000)
+                    problems = page.evaluate(CHECK_PANELS, panels)
+                    if problems or errors:
+                        failures.extend(f"{obj['id']} ({theme}): {problem}" for problem in problems + errors)
+                    else:
+                        print(f"  Chromium checked {len(panels)} populated panels on {obj['id']} in {theme}", flush=True)
+                    if output and not problems and not errors:
+                        name = obj["id"].removeprefix("neodesk-")
+                        capture_grid(page, output / f"wazuh-dashboard-{name}-{theme}.png")
+                        if name == "overview":
+                            capture_section(page, output / f"wazuh-dashboard-correlation-{theme}.png",
+                                            "Correlation alerts", "Latest correlation alerts")
+                            capture_section(page, output / f"wazuh-dashboard-overview-summary-{theme}.png",
+                                            "Events over time", "Alerts by level")
+                        if name == "security-events":
+                            capture_section(page, output / f"wazuh-dashboard-security-events-summary-{theme}.png",
+                                            "Security reports over time by type", "Security reports by reason")
+                    if obj["id"] == "neodesk-overview" and not problems:
+                        verify_installation_filter(page)
+                except (AssertionError, Error) as error:
+                    alerts = page.locator('[role="alert"]').all_text_contents()
+                    failures.append(f"{obj['id']} ({theme}) browser render failed: {error}. Page alerts: {alerts}. "
+                                    f"Browser errors: {errors}")
+                finally:
+                    page.close()
+            context.close()
+    if failures:
+        raise RuntimeError("\n  ".join(failures))

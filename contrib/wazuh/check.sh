@@ -611,7 +611,12 @@ if python3 -m venv "$tmp/dashboard-browser" &&
     "$WZ_DASH_PYTHON" -m pip install --quiet 'playwright==1.64.1' &&
     "$WZ_DASH_PYTHON" -m playwright install --only-shell chromium; then
     for v in "${versions[@]}"; do
-        bash "$here/dashboards/check.sh" "$v" || fail "$v: dashboards"
+        # The same saved objects must find correlation alerts at either base.
+        dashboard_pack="$here/pack"
+        if [[ "$v" == "${versions[0]}" && -f "$tmp/moved/manifest.json" ]]; then
+            dashboard_pack="$tmp/moved"
+        fi
+        WZ_DASH_PACK="$dashboard_pack" bash "$here/dashboards/check.sh" "$v" || fail "$v: dashboards"
     done
 else
     fail "installing Playwright and headless Chromium"

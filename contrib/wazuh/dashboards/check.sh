@@ -32,12 +32,21 @@ set -a
 source "$tmp/stack/env"
 set +a
 
-rules=/var/ossec/etc/rules/0011-neodesk_rules.xml
-docker cp "$here/../pack/0011-neodesk_rules.xml" "$manager:$rules"
-docker exec -i "$manager" bash -s -- "$rules" <<'MANAGER'
+pack="${WZ_DASH_PACK:-$here/../pack}"
+rules=/var/ossec/etc/rules
+lists=/var/ossec/etc/lists
+for file in 0011-neodesk_rules.xml 0012-neodesk_correlation.xml; do
+    docker cp "$pack/$file" "$manager:$rules/$file"
+done
+for file in neodesk-work-hours neodesk-critical-devices; do
+    docker cp "$pack/$file" "$manager:$lists/$file"
+done
+docker exec -i "$manager" bash -s <<'MANAGER'
 set -euo pipefail
-chown wazuh:wazuh "$1"
-chmod 0660 "$1"
+chown wazuh:wazuh /var/ossec/etc/rules/00*-neodesk_*.xml /var/ossec/etc/lists/neodesk-*
+chmod 0660 /var/ossec/etc/rules/00*-neodesk_*.xml /var/ossec/etc/lists/neodesk-*
+sed -i '/<rule_dir>etc\/rules<\/rule_dir>/a\    <list>etc/lists/neodesk-work-hours</list>\n    <list>etc/lists/neodesk-critical-devices</list>' /var/ossec/etc/ossec.conf
+echo 'vector-critical-device:Domain controller' >> /var/ossec/etc/lists/neodesk-critical-devices
 mkdir -p /var/lib/neodesk
 touch /var/lib/neodesk/dashboard-samples.jsonl
 cat >> /var/ossec/etc/ossec.conf <<'XML'
@@ -52,4 +61,4 @@ XML
 /var/ossec/bin/wazuh-control restart
 MANAGER
 
-"${WZ_DASH_PYTHON:-python3}" "$here/check.py" "$manager"
+"${WZ_DASH_PYTHON:-python3}" "$here/check.py" "$manager" "$pack"

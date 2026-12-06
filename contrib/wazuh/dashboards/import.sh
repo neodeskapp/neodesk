@@ -113,7 +113,22 @@ if "$remove"; then
             404) echo "Already absent $object" ;;
             *) echo "Could not remove $object (HTTP $status): $(cat "$response")" >&2; failed=1 ;;
         esac
-    done <<< "$ids"
+    done < <(printf '%s\n' "$ids"; cat <<'LEGACY'
+search/neodesk-latest-events
+search/neodesk-latest-sessions
+search/neodesk-latest-session-refusals
+search/neodesk-latest-session-transfers
+search/neodesk-latest-session-alarms
+search/neodesk-account-role-changes
+search/neodesk-high-level-audit
+search/neodesk-access-changes
+search/neodesk-latest-failed-fleet-runs
+search/neodesk-security-relay-node-reports
+search/neodesk-security-device-token-refusals
+search/neodesk-security-waiting-join-requests
+search/neodesk-security-suppression-summaries
+LEGACY
+    )
     exit "$failed"
 fi
 
