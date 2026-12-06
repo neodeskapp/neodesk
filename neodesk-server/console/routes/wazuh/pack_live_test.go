@@ -222,6 +222,36 @@ func declare(t *testing.T, env map[string]string, lists []string, remove bool) {
 	}
 }
 
+// reset takes every file of the pack and every list line of NeoDesk's out
+// of the manager inside the container and restarts it, as an admin
+// would: the tests before this one (the event delivery of
+// TestLiveConnection) install the pack with install.sh.
+func reset(t *testing.T, env map[string]string, adm *admin) {
+	t.Helper()
+	script := `cd /var/ossec/etc && rm -f rules/0011-neodesk_rules.xml rules/0012-neodesk_*.xml decoders/0011-neodesk_decoders.xml lists/neodesk-* && sed -i '/etc\/lists\/neodesk-/d' ossec.conf`
+	if out, err := exec.Command("docker", "exec", env["WAZUH_MANAGER_CONTAINER"], "sh", "-c", script).CombinedOutput(); err != nil {
+		t.Fatalf("clearing the manager: %v (%d bytes of output)", err, len(out))
+	}
+	adm.api("PUT", "/manager/restart", nil)
+	deadline := time.Now().Add(3 * time.Minute)
+	time.Sleep(10 * time.Second)
+	for {
+		adm.token = ""
+		req, _ := http.NewRequest("POST", env["WAZUH_API_URL"]+"/security/user/authenticate", nil)
+		req.SetBasicAuth(env["WAZUH_API_ADMIN_USER"], env["WAZUH_API_ADMIN_PASSWORD"])
+		if res, err := adm.http.Do(req); err == nil {
+			res.Body.Close()
+			if res.StatusCode == 200 {
+				return
+			}
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the manager didn't come back after the reset")
+		}
+		time.Sleep(5 * time.Second)
+	}
+}
+
 // packLayout is the files of the test's pack by what an install does with
 // them: the lists, the rule files that use lists and the lists they use,
 // and the rest.
@@ -308,13 +338,14 @@ func TestLivePack(t *testing.T) {
 	}
 	reload := v.AtLeast(core.V(4, 13, 0))
 	lay := layoutOf(t)
+	adm := newAdmin(t, env)
+	reset(t, env, adm)
 	w := routetest.New(t, routetest.Options{DB: storetest.Migrated(t)})
 	svc := w.Server.Deps().Wazuh
 	// The test's pack, and the role naming its files, before the setup
 	svc.SetPackSource(livePack(nil))
 	t.Cleanup(func() { svc.SetPackSource(nil) })
 	a := w.As("admin")
-	adm := newAdmin(t, env)
 	body, _ := json.Marshal(map[string]any{"name": "Wazuh " + v.String(), "api_url": env["WAZUH_API_URL"], "ca_certs": env["CA"]})
 	var made struct {
 		ID string `json:"id"`
