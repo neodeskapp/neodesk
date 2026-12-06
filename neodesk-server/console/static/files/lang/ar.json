@@ -12173,7 +12173,7 @@
     "test_ok": "استجاب NeoPBX خلال {ms} مللي ثانية ويقبل الرمز.",
     "saved": "تم حفظ ربط NeoPBX.",
     "change_title": "تغيير ربط NeoPBX",
-    "sheet_description": "أنشئ في NeoPBX رمز API بالصلاحيات extension.view وuser.view وcall.view وcall.control. يحتاج مزوّد البحث NeoDesk في NeoPBX إلى رمز من وحدة التحكم هذه بالصلاحيتين device.view وuser.view.",
+    "sheet_description": "أنشئ في NeoPBX رمز API بالصلاحيات extension.view وaccount.view وcall.view وcall.control. يحتاج مزوّد البحث NeoDesk في NeoPBX إلى رمز من وحدة التحكم هذه بالصلاحيتين device.view وuser.view.",
     "address_hint": "عنوان وحدة تحكم NeoPBX، مثل https://pbx.example.com.",
     "token_hint": "يُخزَّن مختومًا ولا يُرسل إلا إلى هذا العنوان.",
     "token_keep_hint": "يوجد رمز مخزّن. اترك الحقل فارغًا للإبقاء عليه؛ العنوان الجديد يحتاجه مرة أخرى.",

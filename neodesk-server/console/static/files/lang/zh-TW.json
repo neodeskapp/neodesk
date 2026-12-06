@@ -11957,7 +11957,7 @@
     "test_ok": "NeoPBX 在 {ms} 毫秒內回應並接受權杖。",
     "saved": "已儲存 NeoPBX 連結。",
     "change_title": "變更 NeoPBX 連結",
-    "sheet_description": "請在 NeoPBX 建立具有 extension.view、user.view、call.view 和 call.control 的 API 權杖。NeoPBX 的查詢提供者 NeoDesk 需要此主控台具有 device.view 和 user.view 的權杖。",
+    "sheet_description": "請在 NeoPBX 建立具有 extension.view、account.view、call.view 和 call.control 的 API 權杖。NeoPBX 的查詢提供者 NeoDesk 需要此主控台具有 device.view 和 user.view 的權杖。",
     "address_hint": "NeoPBX 主控台的位址，例如 https://pbx.example.com。",
     "token_hint": "以密封方式儲存，只會傳送到此位址。",
     "token_keep_hint": "已儲存權杖。留空即可保留；新位址需要重新輸入。",

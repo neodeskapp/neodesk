@@ -11959,7 +11959,7 @@
     "test_ok": "NeoPBX {ms} ms içinde yanıt verdi ve belirteci kabul ediyor.",
     "saved": "NeoPBX bağlantısı kaydedildi.",
     "change_title": "NeoPBX bağlantısını değiştir",
-    "sheet_description": "NeoPBX'te extension.view, user.view, call.view ve call.control izinli bir API belirteci oluşturun. NeoPBX'teki NeoDesk arama sağlayıcısı bu konsoldan device.view ve user.view izinli bir belirteç ister.",
+    "sheet_description": "NeoPBX'te extension.view, account.view, call.view ve call.control izinli bir API belirteci oluşturun. NeoPBX'teki NeoDesk arama sağlayıcısı bu konsoldan device.view ve user.view izinli bir belirteç ister.",
     "address_hint": "NeoPBX konsolunun adresi, örneğin https://pbx.example.com.",
     "token_hint": "Mühürlü saklanır ve yalnızca bu adrese gönderilir.",
     "token_keep_hint": "Bir belirteç kayıtlı. Korumak için alanı boş bırakın; yeni bir adres onu yeniden ister.",

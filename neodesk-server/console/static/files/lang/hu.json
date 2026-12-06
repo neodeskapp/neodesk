@@ -11959,7 +11959,7 @@
     "test_ok": "A NeoPBX {ms} ms alatt válaszolt, és elfogadja a tokent.",
     "saved": "A NeoPBX-kapcsolat mentve.",
     "change_title": "A NeoPBX-kapcsolat módosítása",
-    "sheet_description": "Hozzon létre a NeoPBX-ben egy API-tokent extension.view, user.view, call.view és call.control jogosultsággal. A NeoPBX NeoDesk keresési szolgáltatójának ennek a konzolnak egy device.view és user.view jogosultságú tokenje kell.",
+    "sheet_description": "Hozzon létre a NeoPBX-ben egy API-tokent extension.view, account.view, call.view és call.control jogosultsággal. A NeoPBX NeoDesk keresési szolgáltatójának ennek a konzolnak egy device.view és user.view jogosultságú tokenje kell.",
     "address_hint": "A NeoPBX-konzol címe, például https://pbx.example.com.",
     "token_hint": "Lezárva tárolódik, és csak erre a címre kerül elküldésre.",
     "token_keep_hint": "Egy token el van mentve. Hagyja üresen a mezőt a megtartásához; új címhez újra meg kell adni.",

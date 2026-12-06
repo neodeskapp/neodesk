@@ -11953,7 +11953,7 @@
     "test_ok": "NeoPBX 在 {ms} 毫秒内响应并接受令牌。",
     "saved": "已保存 NeoPBX 链接。",
     "change_title": "更改 NeoPBX 链接",
-    "sheet_description": "请在 NeoPBX 创建具有 extension.view、user.view、call.view 和 call.control 的 API 令牌。NeoPBX 的查询提供方 NeoDesk 需要此控制台具有 device.view 和 user.view 的令牌。",
+    "sheet_description": "请在 NeoPBX 创建具有 extension.view、account.view、call.view 和 call.control 的 API 令牌。NeoPBX 的查询提供方 NeoDesk 需要此控制台具有 device.view 和 user.view 的令牌。",
     "address_hint": "NeoPBX 控制台的地址，例如 https://pbx.example.com。",
     "token_hint": "以密封方式保存，只会发送到此地址。",
     "token_keep_hint": "已保存令牌。留空即可保留；新地址需要重新输入。",

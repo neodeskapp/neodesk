@@ -12018,7 +12018,7 @@
     "test_ok": "NeoPBX odpověděl za {ms} ms a přijímá token.",
     "saved": "Propojení s NeoPBX bylo uloženo.",
     "change_title": "Změnit propojení s NeoPBX",
-    "sheet_description": "V NeoPBX vytvořte token API s oprávněními extension.view, user.view, call.view a call.control. Poskytovatel vyhledávání NeoDesk v NeoPBX potřebuje token této konzole s device.view a user.view.",
+    "sheet_description": "V NeoPBX vytvořte token API s oprávněními extension.view, account.view, call.view a call.control. Poskytovatel vyhledávání NeoDesk v NeoPBX potřebuje token této konzole s device.view a user.view.",
     "address_hint": "Adresa konzole NeoPBX, například https://pbx.example.com.",
     "token_hint": "Uloží se zapečetěný a posílá se jen na tuto adresu.",
     "token_keep_hint": "Token je uložen. Ponechte pole prázdné, chcete-li ho zachovat; nová adresa ho potřebuje znovu.",

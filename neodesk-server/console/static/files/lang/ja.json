@@ -11953,7 +11953,7 @@
     "test_ok": "NeoPBX は {ms} ms で応答し、トークンを受け付けました。",
     "saved": "NeoPBX 連携を保存しました。",
     "change_title": "NeoPBX 連携を変更",
-    "sheet_description": "NeoPBX で extension.view、user.view、call.view、call.control 権限の API トークンを作成してください。NeoPBX の照会プロバイダー NeoDesk には、このコンソールの device.view と user.view 権限のトークンが必要です。",
+    "sheet_description": "NeoPBX で extension.view、account.view、call.view、call.control 権限の API トークンを作成してください。NeoPBX の照会プロバイダー NeoDesk には、このコンソールの device.view と user.view 権限のトークンが必要です。",
     "address_hint": "NeoPBX コンソールのアドレス (例: https://pbx.example.com)。",
     "token_hint": "封印して保存され、このアドレスにのみ送信されます。",
     "token_keep_hint": "トークンが保存されています。保持するには空のままにしてください。新しいアドレスでは再入力が必要です。",

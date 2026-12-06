@@ -11959,7 +11959,7 @@
     "test_ok": "NeoPBX vastasi {ms} ms:ssa ja hyväksyy tunnuksen.",
     "saved": "NeoPBX-yhteys tallennettiin.",
     "change_title": "Muuta NeoPBX-yhteyttä",
-    "sheet_description": "Luo NeoPBX:ssä API-tunnus oikeuksilla extension.view, user.view, call.view ja call.control. NeoPBX:n hakupalvelu NeoDesk tarvitsee tämän konsolin tunnuksen oikeuksilla device.view ja user.view.",
+    "sheet_description": "Luo NeoPBX:ssä API-tunnus oikeuksilla extension.view, account.view, call.view ja call.control. NeoPBX:n hakupalvelu NeoDesk tarvitsee tämän konsolin tunnuksen oikeuksilla device.view ja user.view.",
     "address_hint": "NeoPBX-konsolin osoite, esimerkiksi https://pbx.example.com.",
     "token_hint": "Tallennetaan sinetöitynä ja lähetetään vain tähän osoitteeseen.",
     "token_keep_hint": "Tunnus on tallennettu. Jätä kenttä tyhjäksi säilyttääksesi sen; uusi osoite tarvitsee sen uudelleen.",

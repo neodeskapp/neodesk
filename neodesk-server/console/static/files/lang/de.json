@@ -11953,7 +11953,7 @@
     "test_ok": "NeoPBX hat in {ms} ms geantwortet und nimmt das Token an.",
     "saved": "Die NeoPBX-Verbindung wurde gespeichert.",
     "change_title": "NeoPBX-Verbindung ändern",
-    "sheet_description": "Erstelle in NeoPBX ein API-Token mit extension.view, user.view, call.view und call.control. Der Lookup-Anbieter NeoDesk in NeoPBX braucht ein Token dieser Konsole mit device.view und user.view.",
+    "sheet_description": "Erstelle in NeoPBX ein API-Token mit extension.view, account.view, call.view und call.control. Der Lookup-Anbieter NeoDesk in NeoPBX braucht ein Token dieser Konsole mit device.view und user.view.",
     "address_hint": "Die Adresse der NeoPBX-Konsole, zum Beispiel https://pbx.example.com.",
     "token_hint": "Wird versiegelt gespeichert und nur an diese Adresse gesendet.",
     "token_keep_hint": "Ein Token ist gespeichert. Lass das Feld leer, um es zu behalten; eine neue Adresse braucht es noch einmal.",

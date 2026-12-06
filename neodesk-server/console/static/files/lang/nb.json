@@ -11959,7 +11959,7 @@
     "test_ok": "NeoPBX svarte på {ms} ms og godtar tokenet.",
     "saved": "NeoPBX-koblingen ble lagret.",
     "change_title": "Endre NeoPBX-koblingen",
-    "sheet_description": "Lag et API-token i NeoPBX med extension.view, user.view, call.view og call.control. Oppslagsleverandøren NeoDesk i NeoPBX trenger et token fra denne konsollen med device.view og user.view.",
+    "sheet_description": "Lag et API-token i NeoPBX med extension.view, account.view, call.view og call.control. Oppslagsleverandøren NeoDesk i NeoPBX trenger et token fra denne konsollen med device.view og user.view.",
     "address_hint": "Adressen til NeoPBX-konsollen, for eksempel https://pbx.example.com.",
     "token_hint": "Lagres forseglet og sendes bare til denne adressen.",
     "token_keep_hint": "Et token er lagret. La feltet stå tomt for å beholde det; en ny adresse trenger det igjen.",

@@ -11953,7 +11953,7 @@
         "test_ok": "NeoPBX answered in {ms} ms and accepts the token.",
         "saved": "The NeoPBX link was saved.",
         "change_title": "Change the NeoPBX link",
-        "sheet_description": "In NeoPBX, make an API token with extension.view, user.view, call.view and call.control. NeoPBX's lookup provider NeoDesk needs a token of this console with device.view and user.view.",
+        "sheet_description": "In NeoPBX, make an API token with extension.view, account.view, call.view and call.control. NeoPBX's lookup provider NeoDesk needs a token of this console with device.view and user.view.",
         "address_hint": "The NeoPBX console's address, such as https://pbx.example.com.",
         "token_hint": "Stored sealed and sent only to this address.",
         "token_keep_hint": "A token is stored. Leave the field empty to keep it; a new address needs it again.",

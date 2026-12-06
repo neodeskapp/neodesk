@@ -11953,7 +11953,7 @@
     "test_ok": "NeoPBX가 {ms}ms 만에 응답했고 토큰을 받아들입니다.",
     "saved": "NeoPBX 연결을 저장했습니다.",
     "change_title": "NeoPBX 연결 변경",
-    "sheet_description": "NeoPBX에서 extension.view, user.view, call.view, call.control 권한의 API 토큰을 만드세요. NeoPBX의 조회 제공자 NeoDesk에는 이 콘솔의 device.view 및 user.view 권한 토큰이 필요합니다.",
+    "sheet_description": "NeoPBX에서 extension.view, account.view, call.view, call.control 권한의 API 토큰을 만드세요. NeoPBX의 조회 제공자 NeoDesk에는 이 콘솔의 device.view 및 user.view 권한 토큰이 필요합니다.",
     "address_hint": "NeoPBX 콘솔 주소(예: https://pbx.example.com).",
     "token_hint": "봉인되어 저장되며 이 주소로만 전송됩니다.",
     "token_keep_hint": "토큰이 저장되어 있습니다. 유지하려면 비워 두세요. 새 주소에는 다시 입력해야 합니다.",

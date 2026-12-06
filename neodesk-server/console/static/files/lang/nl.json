@@ -11953,7 +11953,7 @@
     "test_ok": "NeoPBX antwoordde in {ms} ms en accepteert het token.",
     "saved": "De NeoPBX-koppeling is opgeslagen.",
     "change_title": "NeoPBX-koppeling wijzigen",
-    "sheet_description": "Maak in NeoPBX een API-token met extension.view, user.view, call.view en call.control. De opzoekprovider NeoDesk in NeoPBX heeft een token van deze console nodig met device.view en user.view.",
+    "sheet_description": "Maak in NeoPBX een API-token met extension.view, account.view, call.view en call.control. De opzoekprovider NeoDesk in NeoPBX heeft een token van deze console nodig met device.view en user.view.",
     "address_hint": "Het adres van de NeoPBX-console, zoals https://pbx.example.com.",
     "token_hint": "Wordt verzegeld opgeslagen en alleen naar dit adres gestuurd.",
     "token_keep_hint": "Er is een token opgeslagen. Laat het veld leeg om het te houden; een nieuw adres heeft het opnieuw nodig.",

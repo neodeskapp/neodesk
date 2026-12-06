@@ -11959,7 +11959,7 @@
     "test_ok": "NeoPBX ตอบกลับใน {ms} มิลลิวินาทีและยอมรับโทเค็น",
     "saved": "บันทึกการเชื่อมต่อ NeoPBX แล้ว",
     "change_title": "เปลี่ยนการเชื่อมต่อ NeoPBX",
-    "sheet_description": "ใน NeoPBX ให้สร้างโทเค็น API ที่มี extension.view, user.view, call.view และ call.control ผู้ให้บริการค้นหา NeoDesk ใน NeoPBX ต้องใช้โทเค็นของคอนโซลนี้ที่มี device.view และ user.view",
+    "sheet_description": "ใน NeoPBX ให้สร้างโทเค็น API ที่มี extension.view, account.view, call.view และ call.control ผู้ให้บริการค้นหา NeoDesk ใน NeoPBX ต้องใช้โทเค็นของคอนโซลนี้ที่มี device.view และ user.view",
     "address_hint": "ที่อยู่คอนโซล NeoPBX เช่น https://pbx.example.com",
     "token_hint": "จัดเก็บแบบปิดผนึกและส่งไปยังที่อยู่นี้เท่านั้น",
     "token_keep_hint": "มีโทเค็นบันทึกไว้แล้ว เว้นว่างไว้เพื่อเก็บไว้ ที่อยู่ใหม่ต้องป้อนอีกครั้ง",

@@ -11959,7 +11959,7 @@
     "test_ok": "NeoPBX svarade på {ms} ms och godtar token.",
     "saved": "NeoPBX-kopplingen sparades.",
     "change_title": "Ändra NeoPBX-kopplingen",
-    "sheet_description": "Skapa en API-token i NeoPBX med extension.view, user.view, call.view och call.control. Uppslagsleverantören NeoDesk i NeoPBX behöver en token från den här konsolen med device.view och user.view.",
+    "sheet_description": "Skapa en API-token i NeoPBX med extension.view, account.view, call.view och call.control. Uppslagsleverantören NeoDesk i NeoPBX behöver en token från den här konsolen med device.view och user.view.",
     "address_hint": "Adressen till NeoPBX-konsolen, till exempel https://pbx.example.com.",
     "token_hint": "Sparas förseglad och skickas bara till den här adressen.",
     "token_keep_hint": "En token är sparad. Lämna fältet tomt för att behålla den; en ny adress behöver den igen.",

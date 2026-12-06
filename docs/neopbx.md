@@ -1,0 +1,116 @@
+# The NeoPBX link
+
+NeoPBX is a self-hosted phone system (neodeskapp/neopbx). NeoDesk and NeoPBX stay separate
+products and neither needs the other. The link between them is built from generic parts on
+both sides:
+
+1. NeoPBX's lookup provider "NeoDesk" asks this console who a phone number belongs to. The
+   answer lists the people with that phone number and their computers, each with a link that
+   opens the remote session here. NeoPBX shows them on the phones, in its call log and in its
+   web caller.
+2. People here call a number from their own extension at NeoPBX (click to call).
+3. A person whose extension rings sees a notice in the console with the caller, the people of
+   this console with that number and their computers, each with Connect.
+4. Sign-in: both products are OpenID Connect clients, so one identity provider signs people into
+   both (below). NeoDesk is not an identity provider.
+
+The code:
+
+| Where | What |
+|---|---|
+| `neodesk-server/console/neopbx` | The settings, the client of NeoPBX's API, the people by phone number, NeoPBX's ringing calls |
+| `neodesk-server/console/routes/neopbx` | The routes |
+| `web-ui/src/lib/integrations/neopbx` | Settings › Integrations › NeoPBX |
+| `web-ui/src/lib/neopbx/IncomingCalls.svelte` | The incoming call notice |
+
+## Routes and commands
+
+| Route | Command | Permission |
+|---|---|---|
+| `GET /api/integrations/neopbx` | `neodesk neopbx show` | server.config |
+| `PUT /api/integrations/neopbx` | `neodesk neopbx set` | server.config |
+| `POST /api/integrations/neopbx/test` | `neodesk neopbx test` | server.config |
+| `GET /api/integrations/neopbx/contacts` | `neodesk neopbx contacts` | device.view and user.view |
+| `GET /api/integrations/neopbx/me` | `neodesk neopbx me` | a signed-in account |
+| `POST /api/integrations/neopbx/call` | `neodesk neopbx call` | a signed-in account |
+| `GET /api/integrations/neopbx/incoming` | `neodesk neopbx incoming` | a signed-in account |
+
+Changing the settings writes the audit entry `neopbx_link_changed`, each call made through the
+link `neopbx_call_started`.
+
+## The settings
+
+One row of the settings table (`neopbx_link`): whether the link is on, the NeoPBX console's
+address, NeoPBX's API token and extension numbers set by hand per account. The token is sealed
+with the integrations' key and bound to the address's host: it opens only for that host, a new
+host removes it, and the routes answer only whether one is stored (`token_set`). Requests to
+NeoPBX go through the integrations' address guard and follow no redirect, so the token never
+reaches another host.
+
+The token at NeoPBX needs `extension.view` and `account.view` (to find a person's extension),
+`call.control` (to call) and `call.view` (to read the ringing calls), in the departments of the
+people who use the link.
+
+## Who calls from which extension
+
+A person's extension is the one set for their account in `extensions` (`neodesk neopbx set
+--data '{"extensions":{"12":"201"}}'`), else the extension of the NeoPBX account with the same
+e-mail address. The console remembers it for five minutes.
+
+## The lookup
+
+`GET /api/integrations/neopbx/contacts?number=+493023125700` (or `?q=` with 2 to 100
+characters) answers at most 10 enabled accounts:
+
+```json
+{"success": true, "data": {"items": [{"id": "101", "kind": "person", "name": "Nora Vogel",
+  "company": "", "email": "nora.vogel@vogel-bau.example", "phone": "+49 30 23125700",
+  "open_url": "https://desk.example.com/users/101",
+  "devices": [{"id": "481516234", "name": "VOGEL-LAPTOP", "online": true,
+               "connect_url": "https://desk.example.com/remote/481516234"}]}], "total": 1}}
+```
+
+- An account's phone number matches when it is the same number in any spelling: with `+` and
+  the country, with `00`, or without the country and with a leading `0` (at least six digits
+  after it).
+- An account's computers are the devices whose user is the account's user name or e-mail
+  address, as far as the token's account may see them.
+- The links use the console's public address (`PANEL_PUBLIC_URL`), else the address the request
+  came to. Opening one needs the person to be signed in here as usual; no credentials cross.
+
+Set it up in NeoPBX: make an API token here for an account with `device.view` and `user.view`,
+then in NeoPBX open **Lookup providers**, add a provider from the template NeoDesk with this
+console's address and the token, and test it with a number.
+
+## Incoming calls
+
+`GET /api/integrations/neopbx/incoming` answers the calls that ring at the person's extension now,
+read from NeoPBX's live call state (`GET /api/call-control/state`). The console reads it at most
+every two seconds for everyone and shares the answer. The web app asks once whether the link is on
+for the person (`/me`) and then every three seconds while the tab is shown. The people of a call
+come only for an account with `user.view` and `device.view`.
+
+## Sign-in with one identity provider
+
+Both consoles sign people in with OpenID Connect. Register two applications at the identity
+provider, one per product, each with its own redirect address:
+
+- NeoDesk: Settings › Sign-in, OpenID Connect, with the callback this console shows there.
+- NeoPBX: `https://<pbx address>/api/auth/oidc/callback`.
+
+Map the same groups to roles on both sides. A person signs in to each console once; nothing is
+shared between them but the identity provider.
+
+## Tests
+
+`console/routes/neopbx/routes_test.go` runs the routes against a fake NeoPBX (users, extensions,
+the call route and the live state). NeoPBX's tests run its lookup provider against a fake of this
+console's contacts route. A test with both real servers is open (neodeskapp/neopbx#597).
+
+## Not built yet
+
+- Phone numbers on the people pages with a call button: the console does not show account phone
+  numbers yet, and organization users have no phone number field. Click to call works through
+  the API and the command line.
+- Setting extensions per account in the web app: `neodesk neopbx set --data` sets them.
+- Incoming calls through NeoPBX's webhooks or its events socket instead of reading the state.

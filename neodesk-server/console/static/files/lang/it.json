@@ -11953,7 +11953,7 @@
     "test_ok": "NeoPBX ha risposto in {ms} ms e accetta il token.",
     "saved": "Il collegamento a NeoPBX è stato salvato.",
     "change_title": "Modifica il collegamento a NeoPBX",
-    "sheet_description": "In NeoPBX crea un token API con extension.view, user.view, call.view e call.control. Il provider di ricerca NeoDesk di NeoPBX ha bisogno di un token di questa console con device.view e user.view.",
+    "sheet_description": "In NeoPBX crea un token API con extension.view, account.view, call.view e call.control. Il provider di ricerca NeoDesk di NeoPBX ha bisogno di un token di questa console con device.view e user.view.",
     "address_hint": "L'indirizzo della console NeoPBX, ad esempio https://pbx.example.com.",
     "token_hint": "Salvato sigillato e inviato solo a questo indirizzo.",
     "token_keep_hint": "È salvato un token. Lascia vuoto il campo per mantenerlo; un nuovo indirizzo lo richiede di nuovo.",

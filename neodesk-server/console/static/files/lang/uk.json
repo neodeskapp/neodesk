@@ -12117,7 +12117,7 @@
     "test_ok": "NeoPBX відповів за {ms} мс і приймає токен.",
     "saved": "Зв'язок із NeoPBX збережено.",
     "change_title": "Змінити зв'язок із NeoPBX",
-    "sheet_description": "У NeoPBX створіть токен API з extension.view, user.view, call.view і call.control. Постачальнику пошуку NeoDesk у NeoPBX потрібен токен цієї консолі з device.view і user.view.",
+    "sheet_description": "У NeoPBX створіть токен API з extension.view, account.view, call.view і call.control. Постачальнику пошуку NeoDesk у NeoPBX потрібен токен цієї консолі з device.view і user.view.",
     "address_hint": "Адреса консолі NeoPBX, наприклад https://pbx.example.com.",
     "token_hint": "Зберігається запечатаним і надсилається лише на цю адресу.",
     "token_keep_hint": "Токен збережено. Залиште поле порожнім, щоб зберегти його; нова адреса потребує його знову.",

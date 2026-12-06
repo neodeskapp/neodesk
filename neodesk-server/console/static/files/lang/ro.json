@@ -12024,7 +12024,7 @@
     "test_ok": "NeoPBX a răspuns în {ms} ms și acceptă tokenul.",
     "saved": "Legătura NeoPBX a fost salvată.",
     "change_title": "Modifică legătura NeoPBX",
-    "sheet_description": "În NeoPBX, creați un token API cu extension.view, user.view, call.view și call.control. Furnizorul de căutare NeoDesk din NeoPBX are nevoie de un token al acestei console cu device.view și user.view.",
+    "sheet_description": "În NeoPBX, creați un token API cu extension.view, account.view, call.view și call.control. Furnizorul de căutare NeoDesk din NeoPBX are nevoie de un token al acestei console cu device.view și user.view.",
     "address_hint": "Adresa consolei NeoPBX, de exemplu https://pbx.example.com.",
     "token_hint": "Este salvat sigilat și trimis doar la această adresă.",
     "token_keep_hint": "Un token este salvat. Lăsați câmpul gol pentru a-l păstra; o adresă nouă are nevoie de el din nou.",

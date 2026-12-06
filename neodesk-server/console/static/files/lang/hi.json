@@ -11959,7 +11959,7 @@
     "test_ok": "NeoPBX ने {ms} ms में उत्तर दिया और टोकन स्वीकार करता है।",
     "saved": "NeoPBX लिंक सहेजा गया।",
     "change_title": "NeoPBX लिंक बदलें",
-    "sheet_description": "NeoPBX में extension.view, user.view, call.view और call.control वाला API टोकन बनाएँ। NeoPBX के लुकअप प्रदाता NeoDesk को इस कंसोल का device.view और user.view वाला टोकन चाहिए।",
+    "sheet_description": "NeoPBX में extension.view, account.view, call.view और call.control वाला API टोकन बनाएँ। NeoPBX के लुकअप प्रदाता NeoDesk को इस कंसोल का device.view और user.view वाला टोकन चाहिए।",
     "address_hint": "NeoPBX कंसोल का पता, जैसे https://pbx.example.com।",
     "token_hint": "सील करके सहेजा जाता है और केवल इसी पते पर भेजा जाता है।",
     "token_keep_hint": "एक टोकन सहेजा हुआ है। उसे रखने के लिए फ़ील्ड खाली छोड़ें; नए पते के लिए फिर से चाहिए।",

@@ -11959,7 +11959,7 @@
     "test_ok": "NeoPBX svarede på {ms} ms og accepterer tokenet.",
     "saved": "NeoPBX-forbindelsen blev gemt.",
     "change_title": "Ændr NeoPBX-forbindelsen",
-    "sheet_description": "Opret i NeoPBX et API-token med extension.view, user.view, call.view og call.control. Opslagsudbyderen NeoDesk i NeoPBX skal bruge et token fra denne konsol med device.view og user.view.",
+    "sheet_description": "Opret i NeoPBX et API-token med extension.view, account.view, call.view og call.control. Opslagsudbyderen NeoDesk i NeoPBX skal bruge et token fra denne konsol med device.view og user.view.",
     "address_hint": "Adressen på NeoPBX-konsollen, f.eks. https://pbx.example.com.",
     "token_hint": "Gemmes forseglet og sendes kun til denne adresse.",
     "token_keep_hint": "Et token er gemt. Lad feltet være tomt for at beholde det; en ny adresse kræver det igen.",
