@@ -51,11 +51,11 @@
 // event doesn't have fails a match even with negate="yes", where the
 // predicates here count a missing field as a negated match. Every valid
 // event has event.type and event.category (Check requires them), so the
-// tree holds for valid events. The generator writes each match
-// case-sensitive, anchored and with the value escaped
-// (<field name="neodesk.audit.action">^role_changed$</field>): an action
-// keeps the case it is stored in (User_logged_in), which is what a rule
-// sees.
+// tree holds for valid events. The generator (package pack) writes each
+// match as PCRE2, case-sensitive, anchored and with the value escaped
+// (<field name="neodesk.audit.action" type="pcre2">^role_changed\z</field>):
+// an action keeps the case it is stored in (User_logged_in), which is
+// what a rule sees.
 //
 // # Feeds and historical rows
 //
