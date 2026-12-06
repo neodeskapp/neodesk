@@ -68,6 +68,9 @@ type TestResult struct {
 	// MissingPermissions and UnreadableIndices name what the users lack.
 	MissingPermissions []Permission `json:"missing_permissions"`
 	UnreadableIndices  []string     `json:"unreadable_indices"`
+	// HiddenValues names the values Wazuh gave that NeoDesk doesn't show
+	// because they aren't names Wazuh allows: "hostname", "cluster name".
+	HiddenValues []string `json:"hidden_values"`
 }
 
 func (r *TestResult) add(st Stage) {
@@ -114,7 +117,8 @@ func (s *Service) Test(ctx context.Context, id string) (*TestResult, error) {
 }
 
 func (s *Service) check(ctx context.Context, c *Connection, client Client) *TestResult {
-	res := &TestResult{OK: true, Capabilities: []Capability{}, Stages: []Stage{}, MissingPermissions: []Permission{}, UnreadableIndices: []string{}}
+	res := &TestResult{OK: true, Capabilities: []Capability{}, Stages: []Stage{}, MissingPermissions: []Permission{}, UnreadableIndices: []string{},
+		HiddenValues: []string{}}
 	roots, _ := CertPool(c.CACerts)
 	guard := s.o.Guard()
 
@@ -140,6 +144,7 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 		default:
 			version = info.Version
 			res.Version, res.Hostname, res.Cluster = info.Version.String(), info.Hostname, info.Cluster
+			res.HiddenValues = append(res.HiddenValues, info.Hidden...)
 			msg := "Wazuh " + info.Version.String()
 			if info.Cluster.Running && info.Cluster.Name != "" {
 				msg += ", cluster " + info.Cluster.Name
@@ -208,18 +213,22 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 		h, err := client.IndexerHealth(ctx)
 		switch {
 		case err != nil && Denied(err):
-			res.add(Stage{ID: StageIndexerHealth, State: StateFailed, Message: "The role of " + c.IndexerUser + " lacks cluster:monitor/health: " + err.Error()})
+			res.add(Stage{ID: StageIndexerHealth, State: StateFailed, Message: "The role of " + c.IndexerUser + " lacks a cluster permission of " +
+				strings.Join(roles.Indexer.Cluster, ", ") + ": " + err.Error()})
 		case err != nil:
 			res.add(Stage{ID: StageIndexerHealth, State: StateFailed, Message: err.Error()})
 		case h.Status == "red":
 			res.Indexer = &h
-			res.add(Stage{ID: StageIndexerHealth, State: StateFailed, Message: "The indexer cluster " + h.Cluster + " is red: some data can't be read."})
+			res.add(Stage{ID: StageIndexerHealth, State: StateFailed, Message: "The indexer cluster is red: some data can't be read."})
 		case h.Status == "yellow":
 			res.Indexer = &h
-			res.add(Stage{ID: StageIndexerHealth, State: StateWarning, Message: "The indexer cluster " + h.Cluster + " is yellow: every index can be read, some have no replica."})
+			res.add(Stage{ID: StageIndexerHealth, State: StateWarning, Message: "The indexer cluster is yellow: every index can be read, some have no replica."})
+		case h.Status == "":
+			res.Indexer = &h
+			res.add(Stage{ID: StageIndexerHealth, State: StateWarning, Message: "The indexer answered with a health NeoDesk doesn't know."})
 		default:
 			res.Indexer = &h
-			res.add(Stage{ID: StageIndexerHealth, State: StateOK, Message: fmt.Sprintf("The indexer cluster %s is %s, %d nodes.", h.Cluster, h.Status, h.Nodes)})
+			res.add(Stage{ID: StageIndexerHealth, State: StateOK, Message: fmt.Sprintf("The indexer cluster is %s, %d nodes.", h.Status, h.Nodes)})
 		}
 	} else {
 		res.add(Stage{ID: StageIndexerHealth, State: StateSkipped, Message: "The indexer user could not sign in."})
@@ -241,12 +250,15 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 			res.UnreadableIndices = append(res.UnreadableIndices, p.Pattern)
 			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateFailed,
 				Message: "The role of " + c.IndexerUser + " can't read " + p.Pattern + ": NeoDesk reads " + strings.ToLower(p.Purpose) + " there."})
+		case acc.Incomplete:
+			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateWarning,
+				Message: "The search over " + p.Pattern + " was incomplete (timed out or shards failed): read works on part of the indices that exist today."})
 		case !acc.Indices:
 			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateWarning,
-				Message: "Nothing to read yet: no index of " + p.Pattern + " exists. Read works on a name of the pattern no index has, so new indices should be readable."})
+				Message: "Nothing to read yet: no index of " + p.Pattern + " exists."})
 		default:
 			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateOK,
-				Message: fmt.Sprintf("Read works on the indices of %s that exist today (%d documents) and on a name of the pattern no index has yet.", p.Pattern, acc.Documents)})
+				Message: fmt.Sprintf("Read works on the indices of %s that exist today (%d documents).", p.Pattern, acc.Documents)})
 		}
 	}
 	return res
@@ -297,36 +309,21 @@ func (s *Service) reach(ctx context.Context, res *TestResult, guard *integration
 		res.add(Stage{ID: tlsID, State: StateFailed, Message: tlsMessage(err, u.Hostname(), roots != nil)})
 		return false
 	}
-	st := tc.ConnectionState()
-	msg := "The certificate is trusted."
-	if len(st.PeerCertificates) > 0 {
-		msg = "The certificate of " + st.PeerCertificates[0].Subject.CommonName + " is trusted until " + st.PeerCertificates[0].NotAfter.UTC().Format("2006-01-02") + "."
-	}
-	res.add(Stage{ID: tlsID, State: StateOK, Message: msg})
+	// Nothing of the certificate's own text: its names are the peer's
+	res.add(Stage{ID: tlsID, State: StateOK, Message: "The certificate is trusted for " + u.Hostname() + "."})
 	return true
 }
 
 func tlsMessage(err error, host string, ownCA bool) string {
-	var unknown x509.UnknownAuthorityError
-	var hostErr x509.HostnameError
-	var invalidErr x509.CertificateInvalidError
-	var verify *tls.CertificateVerificationError
-	if errors.As(err, &verify) && verify.Err != nil {
-		err = verify.Err
-	}
-	switch {
-	case errors.As(err, &unknown):
+	switch plain := plainNetError(err); plain {
+	case "the certificate is not trusted":
 		if ownCA {
 			return "The certificate is not signed by the connection's CA certificates."
 		}
 		return "The certificate is not signed by a CA the server trusts: add Wazuh's root CA (root-ca.pem) to the connection's CA certificates."
-	case errors.As(err, &hostErr):
-		return "The certificate is not for " + host + ": " + hostErr.Error() + "."
-	case errors.As(err, &invalidErr):
-		if invalidErr.Reason == x509.Expired {
-			return "The certificate has expired or is not valid yet."
-		}
-		return "The certificate is not valid: " + invalidErr.Error() + "."
+	case "the certificate is for another name":
+		return "The certificate is not for " + host + "."
+	default:
+		return "The TLS handshake failed: " + plain + "."
 	}
-	return "The TLS handshake failed: " + plainNetError(err)
 }

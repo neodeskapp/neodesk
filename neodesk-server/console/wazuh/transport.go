@@ -13,7 +13,9 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
@@ -95,12 +97,24 @@ func CertPool(caPEM string) (*x509.CertPool, error) {
 	rest := []byte(caPEM)
 	n := 0
 	for len(bytes.TrimSpace(rest)) > 0 {
-		trimmed := bytes.TrimLeft(rest, " \t\r\n")
-		if !bytes.HasPrefix(trimmed, []byte("-----BEGIN ")) {
+		// Each block is read from where the last one ended: a broken
+		// block is refused, never skipped for a good one after it
+		rest = bytes.TrimLeft(rest, " \t\r\n")
+		if !bytes.HasPrefix(rest, []byte("-----BEGIN ")) {
 			return nil, errors.New("the CA certificates hold text that is not part of a certificate")
 		}
-		block, after := pem.Decode(trimmed)
-		if block == nil {
+		end := bytes.Index(rest, []byte("\n-----END "))
+		if end < 0 {
+			return nil, errors.New("a CA certificate is not complete")
+		}
+		lineEnd := bytes.IndexByte(rest[end+1:], '\n')
+		if lineEnd < 0 {
+			lineEnd = len(rest)
+		} else {
+			lineEnd += end + 2
+		}
+		block, left := pem.Decode(rest[:lineEnd])
+		if block == nil || len(bytes.TrimSpace(left)) > 0 {
 			return nil, errors.New("a CA certificate is not complete")
 		}
 		if block.Type != "CERTIFICATE" {
@@ -108,11 +122,11 @@ func CertPool(caPEM string) (*x509.CertPool, error) {
 		}
 		c, err := x509.ParseCertificate(block.Bytes)
 		if err != nil {
-			return nil, fmt.Errorf("a CA certificate can't be read: %v", err)
+			return nil, errors.New("a CA certificate can't be read")
 		}
 		pool.AddCert(c)
 		n++
-		rest = after
+		rest = rest[lineEnd:]
 	}
 	if n == 0 {
 		return nil, errors.New("the CA certificates are not PEM certificates")
@@ -212,6 +226,16 @@ func (e *endpoint) send(ctx context.Context, method, path string, query url.Valu
 		return nil, &RequestError{Target: e.target, Kind: KindRedirect, Status: res.StatusCode,
 			Message: "it sent NeoDesk to another address, and NeoDesk follows no redirect: enter the address Wazuh answers on itself."}
 	}
+	if res.StatusCode == http.StatusTooManyRequests {
+		// Closed at once, before anything else is read
+		until := e.bucket.block(retryAfter(res.Header))
+		e.metrics.request(e.connection, e.target, ResultRateLimited)
+		e.metrics.limited(e.connection)
+		data, _ := io.ReadAll(io.LimitReader(res.Body, 64<<10))
+		return &answer{Status: res.StatusCode, Header: res.Header, Body: data}, &RequestError{Target: e.target, Kind: KindRateLimited,
+			Status: res.StatusCode, Code: codeOf(data), RetryAt: until,
+			Message: "Wazuh refused requests for the rest of its minute; NeoDesk waits for the minute to end before it asks again."}
+	}
 	data, err := io.ReadAll(io.LimitReader(res.Body, maxAnswer+1))
 	if err != nil {
 		e.metrics.request(e.connection, e.target, ResultError)
@@ -221,14 +245,6 @@ func (e *endpoint) send(ctx context.Context, method, path string, query url.Valu
 		e.metrics.request(e.connection, e.target, ResultFailed)
 		return nil, &RequestError{Target: e.target, Kind: KindTooLarge, Status: res.StatusCode,
 			Message: "the answer is larger than NeoDesk reads."}
-	}
-	if res.StatusCode == http.StatusTooManyRequests {
-		until := e.bucket.block(retryAfter(res.Header))
-		e.metrics.request(e.connection, e.target, ResultRateLimited)
-		e.metrics.limited(e.connection)
-		return &answer{Status: res.StatusCode, Header: res.Header, Body: data}, &RequestError{Target: e.target, Kind: KindRateLimited,
-			Status: res.StatusCode, Code: codeOf(data), RetryAt: until,
-			Message: "Wazuh refused requests for the rest of its minute; NeoDesk waits for the minute to end before it asks again."}
 	}
 	return &answer{Status: res.StatusCode, Header: res.Header, Body: data}, nil
 }
@@ -245,14 +261,14 @@ const (
 // retryAfter reads a Retry-After of seconds; Wazuh's minute without one,
 // at most maxBlock.
 func retryAfter(h http.Header) time.Duration {
-	var s int
 	if v := strings.TrimSpace(h.Get("Retry-After")); v != "" {
-		if _, err := fmt.Sscanf(v, "%d", &s); err == nil && s > 0 {
-			d := time.Duration(s) * time.Second
-			if d > maxBlock {
-				d = maxBlock
+		if s, err := strconv.ParseInt(v, 10, 64); err == nil && s > 0 {
+			// Capped before it becomes a duration, which a huge number
+			// would overflow
+			if s > int64(maxBlock/time.Second) {
+				s = int64(maxBlock / time.Second)
 			}
-			return d
+			return time.Duration(s) * time.Second
 		}
 	}
 	return defaultBlock
@@ -277,19 +293,42 @@ func codeOf(body []byte) int {
 	return 0
 }
 
-// plainNetError is a request's error without the address, which can hold
-// a query.
+// plainNetError sorts a request's error into one of NeoDesk's own
+// sentences: nothing of the peer's text (a certificate's names, a
+// malformed header) gets through. The guard's refusal is NeoDesk's own
+// and names the address the person typed.
 func plainNetError(err error) string {
 	var ue *url.Error
 	if errors.As(err, &ue) {
 		err = ue.Err
 	}
-	if integrations.IsBlocked(err) {
-		return err.Error()
-	}
+	var blocked *integrations.BlockedError
+	var dns *net.DNSError
+	var unknown x509.UnknownAuthorityError
+	var hostErr x509.HostnameError
+	var invalidErr x509.CertificateInvalidError
 	var ne net.Error
-	if errors.As(err, &ne) && ne.Timeout() {
+	switch {
+	case errors.As(err, &blocked):
+		return blocked.Message
+	case errors.Is(err, context.Canceled):
+		return "the request was cancelled"
+	case errors.Is(err, context.DeadlineExceeded) || (errors.As(err, &ne) && ne.Timeout()):
 		return "no answer in time"
+	case errors.As(err, &dns):
+		return "the name can't be resolved"
+	case errors.Is(err, syscall.ECONNREFUSED):
+		return "the connection was refused"
+	case errors.As(err, &unknown):
+		return "the certificate is not trusted"
+	case errors.As(err, &hostErr):
+		return "the certificate is for another name"
+	case errors.As(err, &invalidErr) && invalidErr.Reason == x509.Expired:
+		return "the certificate has expired or is not valid yet"
+	case errors.As(err, &invalidErr):
+		return "the certificate is not valid"
+	case strings.Contains(err.Error(), "redirect") || strings.Contains(err.Error(), "Location"):
+		return "a redirect was refused"
 	}
-	return err.Error()
+	return "the connection failed (protocol error)"
 }

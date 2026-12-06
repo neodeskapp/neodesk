@@ -51,11 +51,13 @@ type Client interface {
 	Teardown(ctx context.Context, admin AdminLogin, owned Owned, record Recorder) ([]SetupStep, error)
 }
 
-// Info is what the API says about the server.
+// Info is what the API says about the server. Names that aren't ones
+// Wazuh allows are left out; Hidden says which.
 type Info struct {
-	Version  Version `json:"-"`
-	Hostname string  `json:"hostname"`
-	Cluster  Cluster `json:"cluster"`
+	Version  Version  `json:"-"`
+	Hostname string   `json:"hostname"`
+	Cluster  Cluster  `json:"cluster"`
+	Hidden   []string `json:"-"`
 }
 
 // Cluster is whether Wazuh runs as a cluster, and its name and the
@@ -159,7 +161,8 @@ type Failure struct {
 // IndexerHealth is the indexer cluster's health.
 type IndexerHealth struct {
 	Cluster string `json:"cluster"`
-	// Status is green, yellow or red.
+	// Status is green, yellow or red; "" when the indexer said something
+	// else.
 	Status string `json:"status"`
 	Nodes  int    `json:"nodes"`
 }
@@ -170,6 +173,8 @@ type IndexAccess struct {
 	// Indices is false while no index matches the pattern yet.
 	Indices   bool  `json:"indices"`
 	Documents int64 `json:"documents"`
+	// Incomplete is true when the search timed out or shards failed.
+	Incomplete bool `json:"incomplete"`
 }
 
 // AdminLogin is the Wazuh admin login a setup or a teardown uses once.
@@ -181,8 +186,28 @@ type AdminLogin struct {
 	IndexerPassword string `json:"indexer_password"`
 }
 
-// Empty reports whether the login names no side.
-func (a AdminLogin) Empty() bool { return a.APIUser == "" && a.IndexerUser == "" }
+// Empty reports whether the login names no side: no user and no
+// password on either.
+func (a AdminLogin) Empty() bool {
+	return a.APIUser == "" && a.APIPassword == "" && a.IndexerUser == "" && a.IndexerPassword == ""
+}
+
+// Half names the field of a side given in part (a user without its
+// password or a password without its user), "" when every side is whole
+// or empty.
+func (a AdminLogin) Half() string {
+	switch {
+	case a.APIUser != "" && a.APIPassword == "":
+		return "api_password"
+	case a.APIUser == "" && a.APIPassword != "":
+		return "api_user"
+	case a.IndexerUser != "" && a.IndexerPassword == "":
+		return "indexer_password"
+	case a.IndexerUser == "" && a.IndexerPassword != "":
+		return "indexer_user"
+	}
+	return ""
+}
 
 // SetupPlan is what a setup makes: the names of the connection's own
 // objects, the passwords of its users, and what an earlier setup of the
@@ -213,23 +238,36 @@ type OwnedAPI struct {
 }
 
 // OwnedIndexer are the connection's objects on the indexer, all named
-// alike; the role mapping is the role's.
+// alike; the role mapping is the role's. The indexer gives them no ids:
+// NeoDesk treats the objects of its random name as its own.
 type OwnedIndexer struct {
-	Role    string `json:"role,omitempty"`
-	Mapping string `json:"mapping,omitempty"`
-	User    string `json:"user,omitempty"`
+	Role    *OwnedObject `json:"role,omitempty"`
+	Mapping *OwnedObject `json:"mapping,omitempty"`
+	User    *OwnedObject `json:"user,omitempty"`
 }
 
-// OwnedObject is one object on Wazuh's API.
+// OwnedObject is one object in Wazuh: its name and, on the API, Wazuh's
+// id. Pending marks an object the setup was about to make when it last
+// saved: a later setup adopts an object of that name.
 type OwnedObject struct {
-	Name string `json:"name"`
-	ID   int    `json:"id"`
+	Name    string `json:"name"`
+	ID      int    `json:"id,omitempty"`
+	Pending bool   `json:"pending,omitempty"`
 }
 
 // IsEmpty reports whether nothing is recorded.
 func (o Owned) IsEmpty() bool {
-	return (o.API == nil || (len(o.API.Policies) == 0 && o.API.Role == nil && o.API.User == nil)) &&
-		(o.Indexer == nil || *o.Indexer == OwnedIndexer{})
+	return o.APIEmpty() && o.IndexerEmpty()
+}
+
+// APIEmpty reports whether nothing is recorded on the API.
+func (o Owned) APIEmpty() bool {
+	return o.API == nil || (len(o.API.Policies) == 0 && o.API.Role == nil && o.API.User == nil)
+}
+
+// IndexerEmpty reports whether nothing is recorded on the indexer.
+func (o Owned) IndexerEmpty() bool {
+	return o.Indexer == nil || (o.Indexer.Role == nil && o.Indexer.Mapping == nil && o.Indexer.User == nil)
 }
 
 // Names lists the objects, "api policy neodesk-…" and the like, for
@@ -248,28 +286,32 @@ func (o Owned) Names() []string {
 		}
 	}
 	if i := o.Indexer; i != nil {
-		if i.Role != "" {
-			out = append(out, "indexer role "+i.Role)
+		if i.Role != nil {
+			out = append(out, "indexer role "+i.Role.Name)
 		}
-		if i.Mapping != "" {
-			out = append(out, "indexer role mapping "+i.Mapping)
+		if i.Mapping != nil {
+			out = append(out, "indexer role mapping "+i.Mapping.Name)
 		}
-		if i.User != "" {
-			out = append(out, "indexer user "+i.User)
+		if i.User != nil {
+			out = append(out, "indexer user "+i.User.Name)
 		}
 	}
 	return out
 }
 
-// Recorder takes what a setup did so far: the objects it owns now, and
-// a user whose password Wazuh took (target and name). It is called after
-// every change in Wazuh; an error stops the setup.
+// Recorder takes what a setup is about to do and what it did: the
+// objects it owns now (an object about to be made is recorded as
+// pending first), and a user whose password is about to change (Pending)
+// or changed. It is called before and after every change in Wazuh; an
+// error stops the setup before the change, or right after it.
 type Recorder func(owned Owned, user *SetupUser) error
 
-// SetupUser is a user whose password Wazuh confirmed.
+// SetupUser is a user whose password the setup is about to set
+// (Pending) or that Wazuh took.
 type SetupUser struct {
-	Target string
-	Name   string
+	Target  string
+	Name    string
+	Pending bool
 }
 
 // SetupStep is one thing the setup did, or failed to do.

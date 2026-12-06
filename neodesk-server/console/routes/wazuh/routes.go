@@ -73,7 +73,7 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]core.View, 0, len(all))
 	for _, c := range all {
-		out = append(out, s.ViewOf(c))
+		out = append(out, s.ViewOf(r.Context(), c))
 	}
 	kit.OK(w, r, map[string]any{"connections": out})
 }
@@ -109,7 +109,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = h.d.LogAction(r, "wazuh_connection_created", core.Label(c))
-	kit.OK(w, r, s.ViewOf(c))
+	kit.OK(w, r, s.ViewOf(r.Context(), c))
 }
 
 func (h *handlers) connection(w http.ResponseWriter, r *http.Request) (*core.Service, *core.Connection, bool) {
@@ -140,7 +140,7 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 	if c.LastTest != "" && json.Valid([]byte(c.LastTest)) {
 		last = json.RawMessage(c.LastTest)
 	}
-	kit.OK(w, r, detail{View: s.ViewOf(c), LastTest: last})
+	kit.OK(w, r, detail{View: s.ViewOf(r.Context(), c), LastTest: last})
 }
 
 func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
@@ -159,7 +159,7 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 	if len(changes) > 0 {
 		_ = h.d.LogAction(r, "wazuh_connection_changed", core.Label(after)+": "+strings.Join(changes, ", "))
 	}
-	kit.OK(w, r, s.ViewOf(after))
+	kit.OK(w, r, s.ViewOf(r.Context(), after))
 }
 
 func (h *handlers) remove(w http.ResponseWriter, r *http.Request) {
@@ -264,10 +264,11 @@ func (h *handlers) setup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) roles(w http.ResponseWriter, r *http.Request) {
-	if _, ok := h.svc(w, r); !ok {
+	s, ok := h.svc(w, r)
+	if !ok {
 		return
 	}
-	kit.OK(w, r, core.V4Roles())
+	kit.OK(w, r, s.Roles())
 }
 
 // refused answers 400 for settings that aren't valid, 404 for a

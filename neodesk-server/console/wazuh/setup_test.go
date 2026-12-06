@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 )
@@ -134,6 +135,20 @@ func (w *wazuhSecurity) handle(f *fake) func(http.ResponseWriter, *http.Request,
 				_, _ = rw.Write([]byte(body))
 				return true
 			}
+		}
+		// The users the setup made sign in with their own password only
+		if r.URL.Path == "/security/user/authenticate" {
+			if user, pw, ok := r.BasicAuth(); ok && strings.HasPrefix(user, "neodesk-") {
+				w.mu.Lock()
+				u := w.users[user]
+				w.mu.Unlock()
+				if u == nil || u.password != pw {
+					rw.WriteHeader(http.StatusUnauthorized)
+					_, _ = rw.Write([]byte(`{"title":"Unauthorized"}`))
+					return true
+				}
+			}
+			return false
 		}
 		w.mu.Lock()
 		defer w.mu.Unlock()
@@ -356,7 +371,7 @@ func TestTheSetupMakesTheConnectionsOwnObjects(t *testing.T) {
 	res := mustSetUp(t, s, c.ID)
 	after, _ := s.Connection(t.Context(), c.ID)
 	suffix := after.SetupSuffix
-	if !regexp.MustCompile(`^[0-9a-f]{8}$`).MatchString(suffix) {
+	if !regexp.MustCompile(`^[0-9a-f]{16}$`).MatchString(suffix) {
 		t.Fatalf("suffix %q", suffix)
 	}
 	name := "neodesk-" + suffix
@@ -457,23 +472,51 @@ func TestTwoConnectionsToOneWazuh(t *testing.T) {
 }
 
 // An object of the connection's names that the connection didn't make
-// stops the setup before its first write, on both sides, and is named.
+// stops the setup before its first write, on both sides, and is named,
+// when the connection owns something already. A connection that owns
+// nothing yet picks another suffix instead and takes nothing over.
 func TestTheSetupStopsAtAForeignObject(t *testing.T) {
 	f, sec, s := setupWorld(t)
 	a := connectFor(t, s, f)
 	mustSetUp(t, s, a.ID)
 	a, _ = s.Connection(t.Context(), a.ID)
-	// b names its objects like a: a second NeoDesk with the same suffix,
-	// or a record that was lost
+	aUser := *sec.users[a.APIUser]
+
+	// b names its objects like a and owns nothing: another suffix
 	b := connectFor(t, s, f)
 	b.SetupSuffix = a.SetupSuffix
-	if err := saveSetup(t.Context(), s.o.DB, b, 1); err != nil {
+	if err := claimSetup(t.Context(), s.o.DB, b.ID, "t", time.Minute); err != nil {
 		t.Fatal(err)
 	}
+	if err := saveSetup(t.Context(), s.o.DB, b, "t", 1); err != nil {
+		t.Fatal(err)
+	}
+	releaseSetup(t.Context(), s.o.DB, b.ID, "t")
+	res := mustSetUp(t, s, b.ID)
+	b, _ = s.Connection(t.Context(), b.ID)
+	if b.SetupSuffix == a.SetupSuffix || res.Collision {
+		t.Errorf("b kept a's suffix: %s", b.SetupSuffix)
+	}
+	if got := *sec.users[a.APIUser]; got.password != aUser.password || fmt.Sprint(got.roles) != fmt.Sprint(aUser.roles) {
+		t.Error("b's setup changed a's user")
+	}
+
+	// c owns a role it recorded under a's suffix, with another id: a's
+	// objects are foreign to it, and it stops
+	c := connectFor(t, s, f)
+	c.SetupSuffix = a.SetupSuffix
+	c.Owned = Owned{API: &OwnedAPI{Role: &OwnedObject{Name: a.APIUser, ID: 99999}}}
+	if err := claimSetup(t.Context(), s.o.DB, c.ID, "t", time.Minute); err != nil {
+		t.Fatal(err)
+	}
+	if err := saveSetup(t.Context(), s.o.DB, c, "t", 1); err != nil {
+		t.Fatal(err)
+	}
+	releaseSetup(t.Context(), s.o.DB, c.ID, "t")
 	before := sec.count()
-	res, err := s.SetUp(t.Context(), b.ID, admin)
+	res, err := s.SetUp(t.Context(), c.ID, admin)
 	if err != nil || res.OK || !res.Collision || sec.count() != before {
-		t.Fatalf("a foreign object: %+v %v, writes %d -> %d", res, err, before, sec.count())
+		t.Fatalf("a foreign object: ok %v collision %v %v, writes %d -> %d", res.OK, res.Collision, err, before, sec.count())
 	}
 	named := map[string]bool{}
 	for _, st := range res.Steps {
@@ -487,9 +530,59 @@ func TestTheSetupStopsAtAForeignObject(t *testing.T) {
 			t.Errorf("%s is not named in %v", want, res.Steps)
 		}
 	}
-	after, _ := s.Connection(t.Context(), b.ID)
-	if after.APIUser != "neodesk" || !after.Owned.IsEmpty() {
-		t.Errorf("b took something over: %+v", after)
+	after, _ := s.Connection(t.Context(), c.ID)
+	if after.APIUser != "neodesk" || after.SetupSuffix != a.SetupSuffix {
+		t.Errorf("c took something over or changed its suffix: %+v", after)
+	}
+}
+
+// A setup that stopped right after Wazuh took a new user and its password
+// (a crash, a lost claim) left both recorded as pending: the next setup
+// signs in with the pending password, adopts the user of the pending name
+// instead of calling it foreign, and finishes.
+func TestASetupThatStoppedLosesNothing(t *testing.T) {
+	f, sec, s := setupWorld(t)
+	c := connectFor(t, s, f)
+	sec.hook = func(r *http.Request) (int, string, bool) {
+		if r.Method == http.MethodPost && r.URL.Path == "/security/users" {
+			// Another instance took the claim over: the save after
+			// Wazuh's answer fails, as if the process had died
+			_, _ = s.o.DB.Exec(context.Background(), `UPDATE wazuh_connections SET setup_claim_token = 'other' WHERE id = ?`, c.ID)
+		}
+		return 0, "", false
+	}
+	res, err := s.SetUp(t.Context(), c.ID, admin)
+	if err != nil || res.OK || !strings.Contains(res.Error, "could not save") {
+		t.Fatalf("a lost save: ok %v %v", res.OK, err)
+	}
+	stopped, _ := s.Connection(t.Context(), c.ID)
+	if stopped.APIPasswordPending == "" || stopped.Owned.API == nil || stopped.Owned.API.User == nil || !stopped.Owned.API.User.Pending {
+		t.Fatalf("not recorded as pending: %+v", stopped.Owned.API)
+	}
+	name := stopped.Owned.API.User.Name
+	if sec.users[name] == nil {
+		t.Fatal("Wazuh has no user")
+	}
+	// The pending password is the one Wazuh holds
+	pending := *stopped
+	pending.APIPasswordSealed, pending.APIUser = stopped.APIPasswordPending, name
+	if cl := clientOf(t, s, &pending); cl.creds.apiPassword != sec.users[name].password {
+		t.Error("the pending password is not the one Wazuh took")
+	}
+
+	// The claim runs out; the next setup recovers
+	sec.hook = nil
+	if _, err := s.o.DB.Exec(t.Context(), `UPDATE wazuh_connections SET setup_claim_token = '', setup_claim_until_ms = 0 WHERE id = ?`, c.ID); err != nil {
+		t.Fatal(err)
+	}
+	res = mustSetUp(t, s, c.ID)
+	if res.Collision || len(sec.users) != 1 {
+		t.Fatalf("recovery: collision %v, %d users", res.Collision, len(sec.users))
+	}
+	after, _ := s.Connection(t.Context(), c.ID)
+	if after.APIPasswordPending != "" || after.Owned.API.User.Pending || after.APIUser != name ||
+		clientOf(t, s, after).creds.apiPassword != sec.users[name].password {
+		t.Errorf("after the recovery: %+v", after.Owned.API)
 	}
 }
 
@@ -518,11 +611,11 @@ func TestTheSetupSealsFirstAndSavesEachStep(t *testing.T) {
 	}
 	s.o.Box = box
 
-	// Someone else's write lands while the user is made: the user's
-	// password can't be saved, and the setup says so
+	// The claim is lost while the user is made: the user's password
+	// can't be saved after Wazuh's answer, and the setup says so
 	sec.hook = func(r *http.Request) (int, string, bool) {
 		if r.Method == http.MethodPost && r.URL.Path == "/security/users" {
-			_, _ = s.o.DB.Exec(context.Background(), `UPDATE wazuh_connections SET revision = revision + 10 WHERE id = ?`, c.ID)
+			_, _ = s.o.DB.Exec(context.Background(), `UPDATE wazuh_connections SET setup_claim_token = 'other' WHERE id = ?`, c.ID)
 		}
 		return 0, "", false
 	}
@@ -546,8 +639,7 @@ func TestTheSetupSealsFirstAndSavesEachStep(t *testing.T) {
 func TestOneSetupAtATime(t *testing.T) {
 	f, _, s := setupWorld(t)
 	c := connectFor(t, s, f)
-	now := s.o.Now().UnixMilli()
-	if err := claimSetup(t.Context(), s.o.DB, c.ID, now, now+60_000); err != nil {
+	if err := claimSetup(t.Context(), s.o.DB, c.ID, "other", time.Minute); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := s.SetUp(t.Context(), c.ID, admin); !errors.Is(err, ErrBusy) {
@@ -559,10 +651,16 @@ func TestOneSetupAtATime(t *testing.T) {
 	if _, _, err := s.Delete(t.Context(), c.ID, AdminLogin{}); !errors.Is(err, ErrBusy) {
 		t.Errorf("a delete during a setup: %v", err)
 	}
-	if v := s.ViewOf(c); v.SetupRunning {
+	if v := s.ViewOf(t.Context(), c); v.SetupRunning {
 		t.Error("the view read before the claim says running")
 	}
-	releaseSetup(t.Context(), s.o.DB, c.ID, now+60_000)
+	// A delete given half a login is refused before anything happens
+	if _, _, err := s.Delete(t.Context(), c.ID, AdminLogin{APIPassword: "pw"}); err == nil {
+		t.Error("a delete with a password and no user")
+	} else if bad, ok := IsInvalid(err); !ok || bad.Field != "api_user" {
+		t.Errorf("half a login: %v", err)
+	}
+	releaseSetup(t.Context(), s.o.DB, c.ID, "other")
 	mustSetUp(t, s, c.ID)
 }
 
@@ -583,7 +681,7 @@ func TestACancelledRequestDoesNotStopTheSetup(t *testing.T) {
 		t.Fatalf("after the cancel: %+v %v", res, err)
 	}
 	after, _ := s.Connection(t.Context(), c.ID)
-	if after.Owned.API == nil || after.Owned.API.User == nil || after.Owned.Indexer == nil || after.Owned.Indexer.Mapping == "" {
+	if after.Owned.API == nil || after.Owned.API.User == nil || after.Owned.Indexer == nil || after.Owned.Indexer.Mapping == nil {
 		t.Errorf("saved: %+v", after.Owned)
 	}
 }

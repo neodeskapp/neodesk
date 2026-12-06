@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -111,6 +112,26 @@ var v4IndexPatterns = []IndexPattern{
 	{Pattern: "wazuh-states-inventory-*", Purpose: "Inventory", Probe: "wazuh-states-inventory-neodesk-access-check", since: V(4, 13, 0)},
 }
 
+// What Wazuh allows as names, for the values NeoDesk shows: anything
+// else is left out, with a note that a value was not shown.
+var (
+	hostName     = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$`)
+	wazuhName    = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,128}$`)
+	resourceName = regexp.MustCompile(`^(\*|[a-z_-]{1,32}):(\*|[a-z_-]{1,32}):[A-Za-z0-9_.%*-]{1,128}$`)
+	itemID       = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,64}$`)
+)
+
+// HiddenResource stands for a resource whose name isn't one Wazuh allows.
+const HiddenResource = "(a resource whose name is not shown)"
+
+// v4SetupNotes say what the setup does, for the roles route and the docs.
+var v4SetupNotes = []string{
+	"The setup names every object neodesk-<suffix>, with a random suffix of 16 hex digits of the connection's own.",
+	"On the API it owns an object by its name and Wazuh's id. The indexer gives its objects no ids: there NeoDesk treats the role, the user and the role mapping of its random name as its own, and repairs or removes them.",
+	"A repeated setup takes policies off its own role and roles off its own user that it didn't put there.",
+	"An object of its names that the connection didn't make stops the setup before any change; a first setup then picks another suffix.",
+}
+
 // v4IndexerCluster are the cluster permissions of the indexer role:
 // reading with the multi-request APIs, and the health the test reads.
 var v4IndexerCluster = []string{"cluster_composite_ops_ro", "cluster:monitor/health"}
@@ -147,7 +168,7 @@ func v4Roles(suffix string) Roles {
 		p.Since = p.since.String()
 		idx.Indices = append(idx.Indices, p)
 	}
-	return Roles{API: role, Indexer: idx}
+	return Roles{API: role, Indexer: idx, Notes: v4SetupNotes}
 }
 
 type v4 struct {
@@ -188,11 +209,23 @@ type tokenCache struct {
 }
 
 type tokenEntry struct {
-	// mu is held while a token is read or a sign-in runs
-	mu      sync.Mutex
+	// lock is held while a token is read or a sign-in runs: a channel, so
+	// a waiter gives up at its own deadline
+	lock    chan struct{}
 	token   string
 	expires time.Time
 }
+
+func (e *tokenEntry) acquire(ctx context.Context) error {
+	select {
+	case e.lock <- struct{}{}:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func (e *tokenEntry) release() { <-e.lock }
 
 func newTokenCache(now func() time.Time) *tokenCache {
 	return &tokenCache{entries: map[string]*tokenEntry{}, now: now}
@@ -203,7 +236,7 @@ func (t *tokenCache) entry(key string) *tokenEntry {
 	defer t.mu.Unlock()
 	e := t.entries[key]
 	if e == nil {
-		e = &tokenEntry{}
+		e = &tokenEntry{lock: make(chan struct{}, 1)}
 		t.entries[key] = e
 	}
 	return e
@@ -213,8 +246,8 @@ func (t *tokenCache) entry(key string) *tokenEntry {
 // token another request signed in for stays.
 func (t *tokenCache) dropToken(key, token string) {
 	e := t.entry(key)
-	e.mu.Lock()
-	defer e.mu.Unlock()
+	e.lock <- struct{}{}
+	defer e.release()
 	if e.token == token {
 		e.token = ""
 	}
@@ -349,7 +382,9 @@ func (d *itemsData) failures() []Failure {
 	for _, f := range d.Failed {
 		ids := make([]string, 0, len(f.ID))
 		for _, id := range f.ID {
-			ids = append(ids, fmt.Sprint(id))
+			if s := fmt.Sprint(id); itemID.MatchString(s) {
+				ids = append(ids, s)
+			}
 		}
 		out = append(out, Failure{Code: f.Error.Code, Message: codeText(TargetAPI, f.Error.Code, http.StatusOK), IDs: ids})
 	}
@@ -405,8 +440,10 @@ func (c *v4) Login(ctx context.Context) error {
 // seconds before it ends. One sign-in per key runs at a time.
 func (c *v4) token(ctx context.Context) (string, error) {
 	e := c.tokens.entry(c.tokenKey())
-	e.mu.Lock()
-	defer e.mu.Unlock()
+	if err := e.acquire(ctx); err != nil {
+		return "", &RequestError{Target: TargetAPI, Kind: KindUnreachable, Message: "gave up waiting for another sign-in"}
+	}
+	defer e.release()
 	if e.token != "" && c.tokens.now().Before(e.expires) {
 		return e.token, nil
 	}
@@ -516,7 +553,12 @@ func (c *v4) Info(ctx context.Context) (Info, error) {
 	if !ok {
 		return info, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the version in the answer can't be read"}
 	}
-	info.Version, info.Hostname = v, clip(root.Hostname, 253)
+	info.Version = v
+	if hostName.MatchString(root.Hostname) {
+		info.Hostname = root.Hostname
+	} else if root.Hostname != "" {
+		info.Hidden = append(info.Hidden, "hostname")
+	}
 	// The cluster: without cluster:status it stays unknown, which the
 	// permission stage of the test names
 	if env, err := c.call(ctx, http.MethodGet, "/cluster/status", nil, nil, false); err == nil {
@@ -538,7 +580,16 @@ func (c *v4) Info(ctx context.Context) (Info, error) {
 				Cluster string `json:"cluster"`
 			}
 			if json.Unmarshal(env.Data, &d) == nil && json.Unmarshal(d.Affected, &nodes) == nil && len(nodes) > 0 {
-				info.Cluster.Name, info.Cluster.Node = clip(nodes[0].Cluster, 100), clip(nodes[0].Node, 100)
+				if wazuhName.MatchString(nodes[0].Cluster) {
+					info.Cluster.Name = nodes[0].Cluster
+				} else {
+					info.Hidden = append(info.Hidden, "cluster name")
+				}
+				if wazuhName.MatchString(nodes[0].Node) {
+					info.Cluster.Node = nodes[0].Node
+				} else {
+					info.Hidden = append(info.Hidden, "node name")
+				}
 			}
 		} else if !Denied(err) {
 			return info, err
@@ -573,7 +624,18 @@ func (c *v4) OwnPermissions(ctx context.Context) (Grants, error) {
 		}
 		var rules map[string]string
 		if json.Unmarshal(v, &rules) == nil {
-			g.Actions[action] = rules
+			// A resource that isn't one of Wazuh's names counts, but its
+			// text is not shown
+			clean := make(map[string]string, len(rules))
+			for res, effect := range rules {
+				if !resourceName.MatchString(res) {
+					res = HiddenResource
+				}
+				if effect == "deny" || clean[res] == "" {
+					clean[res] = effect
+				}
+			}
+			g.Actions[action] = clean
 		}
 	}
 	return g, nil
@@ -695,7 +757,15 @@ func (c *v4) IndexerHealth(ctx context.Context) (IndexerHealth, error) {
 	if _, err := c.indexerCall(ctx, http.MethodGet, "/_cluster/health", nil, nil, c.indexerAuth(), &h); err != nil {
 		return IndexerHealth{}, err
 	}
-	return IndexerHealth{Cluster: clip(h.ClusterName, 100), Status: clip(h.Status, 10), Nodes: h.Nodes}, nil
+	out := IndexerHealth{Nodes: h.Nodes}
+	if wazuhName.MatchString(h.ClusterName) {
+		out.Cluster = h.ClusterName
+	}
+	switch h.Status {
+	case "green", "yellow", "red":
+		out.Status = h.Status
+	}
+	return out, nil
 }
 
 // ReadIndex searches the pattern and its probe, a name of the pattern no
@@ -710,8 +780,10 @@ func (c *v4) ReadIndex(ctx context.Context, p IndexPattern) (IndexAccess, error)
 	q.Set("ignore_unavailable", "true")
 	q.Set("track_total_hits", "true")
 	var res struct {
-		Shards struct {
-			Total int `json:"total"`
+		TimedOut bool `json:"timed_out"`
+		Shards   struct {
+			Total  int `json:"total"`
+			Failed int `json:"failed"`
 		} `json:"_shards"`
 		Hits struct {
 			Total struct {
@@ -728,7 +800,8 @@ func (c *v4) ReadIndex(ctx context.Context, p IndexPattern) (IndexAccess, error)
 		}
 		return IndexAccess{}, err
 	}
-	return IndexAccess{Readable: true, Indices: res.Shards.Total > 0, Documents: res.Hits.Total.Value}, nil
+	return IndexAccess{Readable: true, Indices: res.Shards.Total > 0, Documents: res.Hits.Total.Value,
+		Incomplete: res.TimedOut || res.Shards.Failed > 0}, nil
 }
 
 // ---- the setup
@@ -880,45 +953,49 @@ func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record
 		collisions = true
 		steps = append(steps, SetupStep{Target: target, What: what, Error: "exists in Wazuh and was not made by this connection"})
 	}
+	// mine says whether an object found in Wazuh is the connection's own:
+	// recorded with the same id, or recorded as about to be made (a setup
+	// that stopped before it could save the id), which is adopted
+	mine := func(rec *OwnedObject, found named) bool {
+		return rec != nil && rec.Name == found.label() && (rec.Pending || rec.ID == found.ID)
+	}
 	if api != nil {
-		mine := map[string]int{}
-		if owned.API != nil {
-			for _, p := range owned.API.Policies {
-				mine["policy "+p.Name] = p.ID
-			}
-			if owned.API.Role != nil {
-				mine["role "+owned.API.Role.Name] = owned.API.Role.ID
-			}
-			if owned.API.User != nil {
-				mine["user "+owned.API.User.Name] = owned.API.User.ID
-			}
+		if owned.API == nil {
+			owned.API = &OwnedAPI{}
 		}
-		check := func(kind string, list map[string]named, name string) {
-			if found, ok := list[name]; ok {
-				if id, rec := mine[kind+" "+name]; !rec || id != found.ID {
-					collide(TargetAPI, kind+" "+name)
+		for _, p := range roles.API.Policies {
+			if found, ok := policies[p.Name]; ok {
+				var rec *OwnedObject
+				for i := range owned.API.Policies {
+					if owned.API.Policies[i].Name == p.Name {
+						rec = &owned.API.Policies[i]
+					}
+				}
+				if !mine(rec, found) {
+					collide(TargetAPI, "policy "+p.Name)
 				}
 			}
 		}
-		for _, p := range roles.API.Policies {
-			check("policy", policies, p.Name)
+		if found, ok := roleList[roles.API.Name]; ok && !mine(owned.API.Role, found) {
+			collide(TargetAPI, "role "+roles.API.Name)
 		}
-		check("role", roleList, roles.API.Name)
-		check("user", users, ObjectName(plan.Suffix, ""))
+		if found, ok := users[ObjectName(plan.Suffix, "")]; ok && !mine(owned.API.User, found) {
+			collide(TargetAPI, "user "+ObjectName(plan.Suffix, ""))
+		}
 	}
 	if idx != nil {
-		var rec OwnedIndexer
-		if owned.Indexer != nil {
-			rec = *owned.Indexer
+		if owned.Indexer == nil {
+			owned.Indexer = &OwnedIndexer{}
 		}
 		name := roles.Indexer.Name
-		if idxExists["roles"] && rec.Role != name {
+		ours := func(rec *OwnedObject) bool { return rec != nil && rec.Name == name }
+		if idxExists["roles"] && !ours(owned.Indexer.Role) {
 			collide(TargetIndexer, "role "+name)
 		}
-		if idxExists["rolesmapping"] && rec.Mapping != name {
+		if idxExists["rolesmapping"] && !ours(owned.Indexer.Mapping) {
 			collide(TargetIndexer, "role mapping "+name)
 		}
-		if idxExists["internalusers"] && rec.User != name {
+		if idxExists["internalusers"] && !ours(owned.Indexer.User) {
 			collide(TargetIndexer, "user "+name)
 		}
 	}
@@ -927,9 +1004,6 @@ func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record
 	}
 
 	if api != nil {
-		if owned.API == nil {
-			owned.API = &OwnedAPI{}
-		}
 		var policyIDs []int
 		for _, p := range roles.API.Policies {
 			what := "policy " + p.Name
@@ -938,9 +1012,17 @@ func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record
 				if _, err := api.call(ctx, http.MethodPut, "/security/policies/"+strconv.Itoa(found.ID), nil, map[string]any{"policy": body}, false); err != nil {
 					return fail(TargetAPI, what, err)
 				}
+				owned.API.Policies = append(dropObject(owned.API.Policies, p.Name), OwnedObject{Name: p.Name, ID: found.ID})
 				add(TargetAPI, what, "updated", nil)
+				if err := save(nil); err != nil {
+					return fail(TargetAPI, what, err)
+				}
 				policyIDs = append(policyIDs, found.ID)
 				continue
+			}
+			owned.API.Policies = append(dropObject(owned.API.Policies, p.Name), OwnedObject{Name: p.Name, Pending: true})
+			if err := save(nil); err != nil {
+				return fail(TargetAPI, what, err)
 			}
 			env, err := api.call(ctx, http.MethodPost, "/security/policies", nil, map[string]any{"name": p.Name, "policy": body}, false)
 			if err != nil {
@@ -961,8 +1043,16 @@ func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record
 		what := "role " + roles.API.Name
 		role, ok := roleList[roles.API.Name]
 		if ok {
+			owned.API.Role = &OwnedObject{Name: role.Name, ID: role.ID}
 			add(TargetAPI, what, "kept", nil)
+			if err := save(nil); err != nil {
+				return fail(TargetAPI, what, err)
+			}
 		} else {
+			owned.API.Role = &OwnedObject{Name: roles.API.Name, Pending: true}
+			if err := save(nil); err != nil {
+				return fail(TargetAPI, what, err)
+			}
 			env, err := api.call(ctx, http.MethodPost, "/security/roles", nil, map[string]any{"name": roles.API.Name}, false)
 			if err != nil {
 				return fail(TargetAPI, what, err)
@@ -998,6 +1088,17 @@ func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record
 		userName := ObjectName(plan.Suffix, "")
 		what = "user " + userName
 		user, ok := users[userName]
+		// The new password is saved as pending before Wazuh gets it, and
+		// the user recorded as about to be made: a setup that stops right
+		// after Wazuh's answer loses neither
+		if !ok {
+			owned.API.User = &OwnedObject{Name: userName, Pending: true}
+		} else {
+			owned.API.User = &OwnedObject{Name: userName, ID: user.ID}
+		}
+		if err := save(&SetupUser{Target: TargetAPI, Name: userName, Pending: true}); err != nil {
+			return fail(TargetAPI, what, err)
+		}
 		if ok {
 			if _, err := api.call(ctx, http.MethodPut, "/security/users/"+strconv.Itoa(user.ID), nil, map[string]any{"password": plan.APIPassword}, false); err != nil {
 				return fail(TargetAPI, what, err)
@@ -1039,10 +1140,15 @@ func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record
 
 	if idx != nil {
 		name := roles.Indexer.Name
-		if owned.Indexer == nil {
-			owned.Indexer = &OwnedIndexer{}
-		}
-		put := func(what, path string, body any) error {
+		put := func(what, path string, body any, slot **OwnedObject, user *SetupUser) error {
+			*slot = &OwnedObject{Name: name, Pending: true}
+			if user != nil {
+				user.Pending = true
+			}
+			if err := save(user); err != nil {
+				add(TargetIndexer, what, "", err)
+				return err
+			}
 			var res struct {
 				Status string `json:"status"`
 			}
@@ -1053,6 +1159,14 @@ func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record
 			done := "updated"
 			if strings.EqualFold(res.Status, "CREATED") {
 				done = "created"
+			}
+			*slot = &OwnedObject{Name: name}
+			if user != nil {
+				user.Pending = false
+			}
+			if err := save(user); err != nil {
+				add(TargetIndexer, what, "", err)
+				return err
 			}
 			add(TargetIndexer, what, done, nil)
 			return nil
@@ -1065,30 +1179,19 @@ func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record
 			"description":         "NeoDesk reads alerts and states",
 			"cluster_permissions": roles.Indexer.Cluster,
 			"index_permissions":   []map[string]any{{"index_patterns": patterns, "allowed_actions": roles.Indexer.Actions}},
-		}); err != nil {
+		}, &owned.Indexer.Role, nil); err != nil {
 			return steps, err
-		}
-		owned.Indexer.Role = name
-		if err := save(nil); err != nil {
-			return fail(TargetIndexer, "role "+name, err)
 		}
 		if err := put("user "+name, "internalusers/"+url.PathEscape(name), map[string]any{
 			"password":      plan.IndexerPassword,
 			"backend_roles": []string{},
 			"description":   "NeoDesk reads alerts and states",
-		}); err != nil {
+		}, &owned.Indexer.User, &SetupUser{Target: TargetIndexer, Name: name}); err != nil {
 			return steps, err
 		}
-		owned.Indexer.User = name
-		if err := save(&SetupUser{Target: TargetIndexer, Name: name}); err != nil {
-			return fail(TargetIndexer, "user "+name, err)
-		}
-		if err := put("role mapping "+name, "rolesmapping/"+url.PathEscape(name), map[string]any{"users": []string{name}}); err != nil {
+		if err := put("role mapping "+name, "rolesmapping/"+url.PathEscape(name), map[string]any{"users": []string{name}},
+			&owned.Indexer.Mapping, nil); err != nil {
 			return steps, err
-		}
-		owned.Indexer.Mapping = name
-		if err := save(nil); err != nil {
-			return fail(TargetIndexer, "role mapping "+name, err)
 		}
 	}
 	return steps, nil
@@ -1164,9 +1267,11 @@ func containsString(list []string, v string) bool {
 	return false
 }
 
-// Teardown removes what Owned names, after checking on the API that each
-// id still carries the recorded name: an object someone renamed or
-// replaced is left alone and reported.
+// Teardown removes what Owned names. On the API it checks that each id
+// still carries the recorded name (an object someone renamed or replaced
+// is left alone and reported) and finds an object recorded as about to be
+// made by its name. On the indexer, where objects have no id, it removes
+// the objects of the recorded names.
 func (c *v4) Teardown(ctx context.Context, admin AdminLogin, owned Owned, record Recorder) ([]SetupStep, error) {
 	var steps []SetupStep
 	add := func(target, what, done string, err error) {
@@ -1182,7 +1287,7 @@ func (c *v4) Teardown(ctx context.Context, admin AdminLogin, owned Owned, record
 		}
 		return nil
 	}
-	if owned.API != nil && admin.APIUser != "" {
+	if !owned.APIEmpty() && admin.APIUser != "" {
 		api := c.adminAPI(admin)
 		if err := api.Login(ctx); err != nil {
 			add(TargetAPI, "admin sign-in", "", err)
@@ -1204,9 +1309,32 @@ func (c *v4) Teardown(ctx context.Context, admin AdminLogin, owned Owned, record
 			name := p.Name
 			items = append(items, item{"policy", "/security/policies", "policy_ids", p, func() { owned.API.Policies = dropObject(owned.API.Policies, name) }})
 		}
+		lists := map[string]map[string]named{}
 		for _, it := range items {
 			what := it.kind + " " + it.obj.Name
-			q := url.Values{it.param: {strconv.Itoa(it.obj.ID)}}
+			id := it.obj.ID
+			if it.obj.Pending {
+				// Recorded as about to be made: Wazuh may or may not have it
+				if lists[it.list] == nil {
+					all, err := api.listAll(ctx, it.list)
+					if err != nil {
+						add(TargetAPI, what, "", err)
+						return steps, err
+					}
+					lists[it.list] = all
+				}
+				found, ok := lists[it.list][it.obj.Name]
+				if !ok {
+					it.drop()
+					add(TargetAPI, what, "gone", nil)
+					if err := save(); err != nil {
+						return steps, err
+					}
+					continue
+				}
+				id = found.ID
+			}
+			q := url.Values{it.param: {strconv.Itoa(id)}}
 			env, err := api.call(ctx, http.MethodGet, it.list, q, nil, false)
 			var re *RequestError
 			if errors.As(err, &re) && re.Kind == KindFailed && (re.Code == 5001 || re.Code == 4002 || re.Code == 4007) {
@@ -1238,21 +1366,22 @@ func (c *v4) Teardown(ctx context.Context, admin AdminLogin, owned Owned, record
 			}
 		}
 	}
-	if owned.Indexer != nil && admin.IndexerUser != "" {
+	if !owned.IndexerEmpty() && admin.IndexerUser != "" {
 		idx := c.adminIndexer(admin)
 		for _, it := range []struct {
 			kind, what string
-			name       *string
+			slot       **OwnedObject
 		}{
 			{"internalusers", "user", &owned.Indexer.User},
 			{"rolesmapping", "role mapping", &owned.Indexer.Mapping},
 			{"roles", "role", &owned.Indexer.Role},
 		} {
-			if *it.name == "" {
+			if *it.slot == nil {
 				continue
 			}
-			what := it.what + " " + *it.name
-			status, err := idx.indexerCall(ctx, http.MethodDelete, "/_plugins/_security/api/"+it.kind+"/"+url.PathEscape(*it.name), nil, nil, idx.indexerAuth(), nil)
+			name := (*it.slot).Name
+			what := it.what + " " + name
+			status, err := idx.indexerCall(ctx, http.MethodDelete, "/_plugins/_security/api/"+it.kind+"/"+url.PathEscape(name), nil, nil, idx.indexerAuth(), nil)
 			switch {
 			case status == http.StatusNotFound:
 				add(TargetIndexer, what, "gone", nil)
@@ -1262,7 +1391,7 @@ func (c *v4) Teardown(ctx context.Context, admin AdminLogin, owned Owned, record
 			default:
 				add(TargetIndexer, what, "removed", nil)
 			}
-			*it.name = ""
+			*it.slot = nil
 			if err := save(); err != nil {
 				return steps, err
 			}

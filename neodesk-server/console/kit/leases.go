@@ -55,6 +55,9 @@ const (
 	// LeaseMailIntake: reading the mailboxes of the mail intake
 	// (mailintake.Service.Run)
 	LeaseMailIntake = "mail-intake"
+	// LeaseWazuhOrganizations: marking and, after a day, deleting the
+	// Wazuh connections of deleted organizations (wazuh.Service.Run)
+	LeaseWazuhOrganizations = "wazuh-organizations"
 	// LeaseCompanionImport: the automatic import of new Companion releases
 	// and the rebuild of embedded profiles it starts (companionupdates)
 	LeaseCompanionImport = "companion-import"

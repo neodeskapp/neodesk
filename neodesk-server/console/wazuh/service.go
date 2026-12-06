@@ -30,6 +30,9 @@ type Options struct {
 	// Audit writes an entry the server makes on its own (a connection
 	// deleted with its organization); nil writes none.
 	Audit func(ctx context.Context, action, details string)
+	// Lease reports whether this instance runs the organization job; nil
+	// always does.
+	Lease func() bool
 	Now   func() time.Time
 }
 
@@ -115,6 +118,14 @@ func (s *Service) seal(c *Connection, field, value string) (string, error) {
 // there are more.
 func (s *Service) Client(c *Connection) (Client, error) { return s.client(c, s.tokens) }
 
+// Roles is what NeoDesk's users need on Wazuh, from the client of the
+// newest version NeoDesk knows: the setup makes it, the test checks it.
+func (s *Service) Roles() Roles { return newestClient().Roles(Version{}) }
+
+// newestClient is a client of no connection, for what doesn't depend on
+// one.
+func newestClient() Client { return &v4{} }
+
 // privateClient signs in afresh and keeps its token to itself: the test
 // sees the role as it is now, and the setup's admin login is never mixed
 // with the connection's.
@@ -123,6 +134,9 @@ func (s *Service) privateClient(c *Connection) (*v4, error) {
 }
 
 func (s *Service) client(c *Connection, tokens *tokenCache) (*v4, error) {
+	if s.orgMissing(context.Background(), c) {
+		return nil, errOrgGone
+	}
 	apiPassword, err := s.open(c, "api_password", c.APIPasswordSealed)
 	if err != nil {
 		return nil, err
@@ -235,21 +249,25 @@ type View struct {
 	// SetupObjects are the objects the setup made in Wazuh.
 	SetupObjects Owned `json:"setup_objects"`
 	// SetupRunning is true while a setup or a removal works on it.
-	SetupRunning bool            `json:"setup_running"`
-	CreatedBy    string          `json:"created_by"`
-	CreatedAt    httpx.MilliTime `json:"created_at"`
-	UpdatedAt    httpx.MilliTime `json:"updated_at"`
+	SetupRunning bool `json:"setup_running"`
+	// Orphaned is true when the connection's organization no longer
+	// exists: the connection refuses every use.
+	Orphaned  bool            `json:"orphaned"`
+	CreatedBy string          `json:"created_by"`
+	CreatedAt httpx.MilliTime `json:"created_at"`
+	UpdatedAt httpx.MilliTime `json:"updated_at"`
 }
 
 // ViewOf is the connection as it is answered.
-func (s *Service) ViewOf(c *Connection) View {
+func (s *Service) ViewOf(ctx context.Context, c *Connection) View {
 	return View{
 		ID: c.ID, Scope: c.Scope, OrgID: c.OrgID, Name: c.Name, Enabled: c.Enabled, APIURL: c.APIURL, APIUser: c.APIUser,
 		APIPassword: integrations.Masked(c.APIPasswordSealed), IndexerURL: c.IndexerURL, IndexerUser: c.IndexerUser,
 		IndexerPassword: integrations.Masked(c.IndexerPasswordSealed), CACerts: c.CACerts, DashboardURL: c.DashboardURL,
 		MinLevel: c.MinLevel, Sync: c.Sync, Budget: c.Budget, Version: c.Version, ClusterName: c.ClusterName,
 		DetectedAt: httpx.MilliTime(c.DetectedMS), LastTestAt: httpx.MilliTime(c.LastTestMS), LastTestOK: c.LastTestOK,
-		SetupObjects: c.Owned, SetupRunning: c.LockUntilMS > s.o.Now().UnixMilli(),
+		SetupObjects: c.Owned, SetupRunning: c.ClaimToken != "" && c.ClaimUntilMS > s.o.Now().UnixMilli(),
+		Orphaned:  s.orgMissing(ctx, c),
 		CreatedBy: c.CreatedBy, CreatedAt: httpx.MilliTime(c.CreatedMS), UpdatedAt: httpx.MilliTime(c.UpdatedMS),
 	}
 }
@@ -263,6 +281,7 @@ var userName = regexp.MustCompile(`^[A-Za-z0-9._-]{1,64}$`)
 // organization are then refused.
 func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating bool) ([]string, error) {
 	var changed []string
+	oldAPIURL, oldIndexerURL := c.APIURL, c.IndexerURL
 	text := func(field string, dst *string, src *string, max int) error {
 		if src == nil {
 			return nil
@@ -389,6 +408,32 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 	if err := secret("indexer_password", &c.IndexerPasswordSealed, in.IndexerPassword); err != nil {
 		return nil, err
 	}
+	// Another address is another server: its user and password come with
+	// it, so the old server's are never sent there, and the objects a
+	// setup made on the old one are removed first
+	if !creating {
+		given := func(user, pw *string) bool {
+			return user != nil && strings.TrimSpace(*user) != "" && pw != nil && *pw != "" && !integrations.Keep(*pw)
+		}
+		if c.APIURL != oldAPIURL {
+			if !c.Owned.APIEmpty() {
+				return nil, invalid("api_url", "The setup made objects on this Wazuh API: remove them first (delete the connection with an admin login), or make a new connection.")
+			}
+			if !given(in.APIUser, in.APIPassword) {
+				return nil, invalid("api_password", "A new API address needs its user and password in the same change.")
+			}
+		}
+		if c.IndexerURL != oldIndexerURL {
+			if !c.Owned.IndexerEmpty() {
+				return nil, invalid("indexer_url", "The setup made objects on this indexer: remove them first (delete the connection with an admin login), or make a new connection.")
+			}
+			if c.IndexerURL == "" {
+				c.IndexerUser, c.IndexerPasswordSealed = "", ""
+			} else if !given(in.IndexerUser, in.IndexerPassword) {
+				return nil, invalid("indexer_password", "A new indexer address needs its user and password in the same change.")
+			}
+		}
+	}
 	if in.CACerts != nil {
 		v := strings.TrimSpace(*in.CACerts)
 		if len(v) > 64<<10 {
@@ -463,7 +508,7 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 		return nil, nil, err
 	}
 	now := s.o.Now().UnixMilli()
-	if c.LockUntilMS > now {
+	if c.ClaimToken != "" && c.ClaimUntilMS > now {
 		return nil, nil, ErrBusy
 	}
 	changed, err := s.apply(ctx, c, in, false)
@@ -474,7 +519,7 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 		return c, nil, nil
 	}
 	c.UpdatedMS = now
-	if err := updateSettings(ctx, s.o.DB, c, now); err != nil {
+	if err := updateSettings(ctx, s.o.DB, c); err != nil {
 		return nil, nil, err
 	}
 	return c, changed, nil
@@ -491,32 +536,44 @@ type DeleteResult struct {
 	Error       string   `json:"error"`
 }
 
-// Delete removes a connection. With an admin login it first removes the
-// objects its setup made from Wazuh; when that fails the connection stays
-// with what is left recorded. Without one, those objects stay in Wazuh
-// and the result names them.
+// Delete removes a connection. It claims the connection first and then
+// reads it, so no setup can change its record meanwhile. With an admin
+// login it removes the objects its setup made from Wazuh; when that fails
+// the connection stays with what is left recorded. Without one, those
+// objects stay in Wazuh and the result names them. A login given in part
+// is refused before anything happens.
 func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Connection, *DeleteResult, error) {
-	c, err := loadConnection(ctx, s.o.DB, id)
+	if field := admin.Half(); field != "" {
+		return nil, nil, invalid(field, "Give the admin's user and password together, or neither.")
+	}
+	if _, err := loadConnection(ctx, s.o.DB, id); err != nil {
+		return nil, nil, err
+	}
+	token, err := newToken()
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := claimSetup(ctx, s.o.DB, id, token, setupClaim); err != nil {
+		return nil, nil, ErrBusy
+	}
+	// The remote cleanup and the local writes after it run on a context
+	// of their own, with a deadline
+	work, cancel := context.WithTimeout(context.WithoutCancel(ctx), setupDeadline)
+	defer cancel()
+	defer releaseSetup(work, s.o.DB, id, token)
+	c, err := loadConnection(work, s.o.DB, id)
 	if err != nil {
 		return nil, nil, err
 	}
 	res := &DeleteResult{Steps: []SetupStep{}, LeftInWazuh: []string{}}
-	now := s.o.Now()
-	claim := now.Add(setupClaim).UnixMilli()
-	if err := claimSetup(ctx, s.o.DB, id, now.UnixMilli(), claim); err != nil {
-		return nil, nil, ErrBusy
-	}
-	defer releaseSetup(context.WithoutCancel(ctx), s.o.DB, id, claim)
 	if !admin.Empty() && !c.Owned.IsEmpty() {
-		work, cancel := context.WithTimeout(context.WithoutCancel(ctx), setupDeadline)
-		defer cancel()
 		cl, err := s.privateClient(c)
 		if err != nil {
 			return nil, nil, err
 		}
 		steps, terr := cl.Teardown(work, admin, c.Owned, func(owned Owned, _ *SetupUser) error {
 			c.Owned = owned
-			return saveSetup(work, s.o.DB, c, s.o.Now().UnixMilli())
+			return saveSetup(work, s.o.DB, c, token, s.o.Now().UnixMilli())
 		})
 		res.Steps = append(res.Steps, steps...)
 		if terr != nil {
@@ -526,7 +583,7 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 		}
 	}
 	res.LeftInWazuh = c.Owned.Names()
-	if _, err := s.o.DB.Exec(ctx, `DELETE FROM wazuh_connections WHERE id = ? AND setup_lock_until_ms = ?`, id, claim); err != nil {
+	if err := affected(s.o.DB.Exec(work, `DELETE FROM wazuh_connections WHERE id = ? AND setup_claim_token = ?`, id, token)); err != nil {
 		return nil, nil, err
 	}
 	s.forget(id)
@@ -534,54 +591,84 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 	return c, res, nil
 }
 
-// PruneOrganizations deletes the connections of organizations that are
-// gone, with an audit entry each that names the objects left in Wazuh.
-// Organizations are deleted by the signal server, outside the console, so
-// this runs every minute (Run). Two instances delete a row once.
-func (s *Service) PruneOrganizations(ctx context.Context) {
-	var orgs int
-	if s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_connections WHERE scope = ?`, ScopeOrganization).Scan(&orgs) != nil || orgs == 0 {
-		return
+// OrgGraceDays is how long an organization must be missing, without a
+// break, before its connections are deleted: a restore that fills the
+// tables in stages must not cost anyone their connections.
+const orgGrace = 24 * time.Hour
+
+// errOrgGone is the refusal of every use of a connection whose
+// organization is missing.
+var errOrgGone = &InvalidError{Field: "org_id", Message: "The organization of this connection no longer exists."}
+
+// orgMissing reports whether a connection belongs to an organization that
+// is not there. An organizations table that can't be read counts as
+// missing for its connections: the connection then stops working, which
+// can't lose anything; deleting waits for a day of it.
+func (s *Service) orgMissing(ctx context.Context, c *Connection) bool {
+	if c.Scope != ScopeOrganization {
+		return false
 	}
-	rows, err := s.o.DB.Query(ctx, `SELECT `+columns+` FROM wazuh_connections c WHERE c.scope = ?
-		AND NOT EXISTS (SELECT 1 FROM organizations o WHERE o.id = c.org_id)`, ScopeOrganization)
+	var one int
+	return s.o.DB.QueryRow(ctx, `SELECT 1 FROM organizations WHERE id = ?`, c.OrgID).Scan(&one) != nil
+}
+
+// PruneOrganizations looks at the connections of organizations: one whose
+// organization is back loses its mark, one whose organization is missing
+// is marked with the time it was first seen missing, and one marked for
+// a day without a break is deleted, unless a setup holds it, with an
+// audit entry that names the objects left in Wazuh. Organizations are
+// deleted by the signal server, outside the console, so this runs every
+// minute (Run) under a lease.
+func (s *Service) PruneOrganizations(ctx context.Context) {
+	rows, err := s.o.DB.Query(ctx, `SELECT `+columns+` FROM wazuh_connections WHERE scope = ?`, ScopeOrganization)
 	if err != nil {
 		return
 	}
-	var gone []*Connection
+	var conns []*Connection
 	for rows.Next() {
 		if c, err := scanConnection(rows); err == nil {
-			gone = append(gone, c)
+			conns = append(conns, c)
 		}
 	}
 	rows.Close()
-	for _, c := range gone {
-		res, err := s.o.DB.Exec(ctx, `DELETE FROM wazuh_connections WHERE id = ? AND scope = ?
-			AND NOT EXISTS (SELECT 1 FROM organizations o WHERE o.id = wazuh_connections.org_id)`, c.ID, ScopeOrganization)
-		if err != nil {
-			continue
-		}
-		if n, _ := res.RowsAffected(); n == 0 {
-			continue
-		}
-		s.forget(c.ID)
-		if s.o.Audit != nil {
-			details := Label(c) + ": deleted with its organization " + c.OrgID
-			if names := c.Owned.Names(); len(names) > 0 {
-				details += "; left in Wazuh: " + strings.Join(names, ", ")
+	now := s.o.Now().UnixMilli()
+	for _, c := range conns {
+		missing := s.orgMissing(ctx, c)
+		switch {
+		case !missing && c.OrgMissingSinceMS != 0:
+			_, _ = s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET org_missing_since_ms = 0 WHERE id = ?`, c.ID)
+		case missing && c.OrgMissingSinceMS == 0:
+			_, _ = s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET org_missing_since_ms = ? WHERE id = ? AND org_missing_since_ms = 0`, now, c.ID)
+		case missing && now-c.OrgMissingSinceMS >= orgGrace.Milliseconds():
+			res, err := s.o.DB.Exec(ctx, `DELETE FROM wazuh_connections WHERE id = ? AND org_missing_since_ms = ? AND `+unclaimed(s.o.DB),
+				c.ID, c.OrgMissingSinceMS)
+			if err != nil {
+				continue
 			}
-			s.o.Audit(ctx, "wazuh_connection_deleted", details)
+			if n, _ := res.RowsAffected(); n == 0 {
+				continue
+			}
+			s.forget(c.ID)
+			if s.o.Audit != nil {
+				details := Label(c) + ": deleted with its organization " + c.OrgID + ", missing for a day"
+				if names := c.Owned.Names(); len(names) > 0 {
+					details += "; left in Wazuh: " + strings.Join(names, ", ")
+				}
+				s.o.Audit(ctx, "wazuh_connection_deleted", details)
+			}
 		}
 	}
 }
 
-// Run prunes the connections of deleted organizations every minute until
-// ctx ends.
+// Run looks at the connections of organizations every minute, on the
+// instance that holds the lease, until ctx ends.
 func (s *Service) Run(ctx context.Context) {
 	t := time.NewTicker(time.Minute)
 	defer t.Stop()
 	for {
-		s.PruneOrganizations(ctx)
+		if s.o.Lease == nil || s.o.Lease() {
+			s.PruneOrganizations(ctx)
+		}
 		select {
 		case <-ctx.Done():
 			return
@@ -606,10 +693,21 @@ func password() (string, error) {
 	return string(b) + "Aa1.", nil
 }
 
-// newSuffix names a connection's objects in Wazuh: 8 random hex digits,
-// so two NeoDesk servers with a connection each to one Wazuh don't meet.
+// newSuffix names a connection's objects in Wazuh: 16 random hex digits
+// (64 bits), so two NeoDesk servers with a connection each to one Wazuh
+// don't meet and nobody can guess or take the name beforehand: the
+// indexer gives its objects no ids, so there the name is the ownership.
 func newSuffix() (string, error) {
-	b := make([]byte, 4)
+	b := make([]byte, 8)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(b), nil
+}
+
+// newToken is a claim's token.
+func newToken() (string, error) {
+	b := make([]byte, 16)
 	if _, err := rand.Read(b); err != nil {
 		return "", err
 	}

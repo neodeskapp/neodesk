@@ -191,7 +191,7 @@ func TestConnectionsNeedServerConfigAndKeepPasswordsMasked(t *testing.T) {
 			!strings.Contains(res.Body, "make a new connection") {
 			t.Errorf("moving the connection: %d %s", res.Status, res.Body)
 		}
-		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET setup_lock_until_ms = ? WHERE id = ?`, int64(1)<<50, made.ID); err != nil {
+		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET setup_claim_token = 'other', setup_claim_until_ms = ? WHERE id = ?`, int64(1)<<50, made.ID); err != nil {
 			t.Fatal(err)
 		}
 		for _, req := range [][2]string{{"PATCH", `{"name":"x"}`}, {"DELETE", ""}} {
@@ -199,7 +199,7 @@ func TestConnectionsNeedServerConfigAndKeepPasswordsMasked(t *testing.T) {
 				t.Errorf("%s during a setup: %d %s", req[0], res.Status, res.Body)
 			}
 		}
-		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET setup_lock_until_ms = 0 WHERE id = ?`, made.ID); err != nil {
+		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET setup_claim_token = '', setup_claim_until_ms = 0 WHERE id = ?`, made.ID); err != nil {
 			t.Fatal(err)
 		}
 

@@ -124,4 +124,6 @@ type IndexerRole struct {
 type Roles struct {
 	API     APIRole     `json:"api"`
 	Indexer IndexerRole `json:"indexer"`
+	// Notes say how the setup makes and owns these objects.
+	Notes []string `json:"notes"`
 }

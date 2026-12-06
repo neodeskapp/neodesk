@@ -1,6 +1,7 @@
 package wazuh
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 // A redirect is never followed: not on the sign-in, which carries the
@@ -161,8 +163,14 @@ func TestTheTokenStaysWithItsAddress(t *testing.T) {
 		mu.Unlock()
 		return false
 	}
-	// The same CA, user and password; only the address changes
-	moved, _, err := s.Update(t.Context(), c.ID, Input{APIURL: ptr(second.srv.URL), IndexerURL: ptr(second.srv.URL)})
+	// The same CA, user and sealed password; only the address changes.
+	// A change through Update needs a new login (TestANewAddressNeedsItsOwnLogin);
+	// the token cache holds on its own, so the row is changed directly
+	if _, err := s.o.DB.Exec(t.Context(), `UPDATE wazuh_connections SET api_url = ?, indexer_url = ? WHERE id = ?`,
+		second.srv.URL, second.srv.URL, c.ID); err != nil {
+		t.Fatal(err)
+	}
+	moved, err := s.Connection(t.Context(), c.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,12 +201,56 @@ func TestTheTokenStaysWithItsAddress(t *testing.T) {
 	// A late 401 drops only the token it was given
 	key := cl.tokenKey()
 	e := s.tokens.entry(key)
-	e.mu.Lock()
+	_ = e.acquire(t.Context())
 	e.token = "newer"
-	e.mu.Unlock()
+	e.release()
 	s.tokens.dropToken(key, "older")
 	if e.token != "newer" {
 		t.Errorf("a 401 for an older token dropped %q", e.token)
+	}
+
+	// A request waiting behind someone else's sign-in gives up at its own
+	// deadline
+	e.token = ""
+	_ = e.acquire(t.Context())
+	ctx, cancel := context.WithTimeout(t.Context(), 100*time.Millisecond)
+	start := time.Now()
+	err = cl.Login(ctx)
+	cancel()
+	e.release()
+	if err == nil || time.Since(start) > 2*time.Second {
+		t.Errorf("waiting behind a sign-in: %v after %v", err, time.Since(start))
+	}
+}
+
+// A request queued for the budget looks again when it wakes: a 429 that
+// came meanwhile holds it too. Retry-After is capped before it becomes a
+// duration.
+func TestAQueuedRequestSeesALaterRateLimit(t *testing.T) {
+	b := newBucket(600, time.Now)
+	for range 600 {
+		b.reserve()
+	}
+	go func() {
+		time.Sleep(30 * time.Millisecond)
+		b.block(600 * time.Millisecond)
+	}()
+	start := time.Now()
+	if _, err := b.Wait(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if waited := time.Since(start); waited < 550*time.Millisecond {
+		t.Errorf("the queued request went out %v after it queued, inside the rate limit", waited)
+	}
+	for in, want := range map[string]time.Duration{"": time.Minute, "30": 30 * time.Second, "100000000000": maxBlock,
+		"99999999999999999999999": time.Minute, "-5": time.Minute, "soon": time.Minute} {
+		h := http.Header{}
+		if in != "" {
+			h.Set("Retry-After", in)
+		}
+		if got := retryAfter(h); got != want {
+			t.Errorf("Retry-After %q: %v, want %v", in, got, want)
+		}
 	}
 }
 

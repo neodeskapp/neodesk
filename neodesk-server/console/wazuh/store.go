@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -21,9 +22,18 @@ import (
 // A connection of the server has no organization, one of an organization
 // names it; a CHECK holds that on both databases. The organizations table
 // belongs to the signal server's schema, which a console can start
-// without, so there is no foreign key: Service.PruneOrganizations deletes
-// the connections of a deleted organization. revision grows with every
-// change, so a write that read an older row changes nothing.
+// without, so there is no foreign key: a connection whose organization is
+// missing refuses every use, and Service.PruneOrganizations deletes it
+// after the organization was missing for a day without a break
+// (org_missing_since_ms). revision grows with every change, so a write
+// that read an older row changes nothing.
+//
+// A setup or a removal claims the row with a token of its own until a
+// time of the database's clock (setup_claim_token, setup_claim_until_ms);
+// its saves check the token, other changes wait for the claim to end. A
+// password the setup is about to give a user is saved first as pending
+// (api_password_pending, indexer_password_pending) and promoted once
+// Wazuh took it.
 var tables = []struct{ sqlite, postgres string }{
 	{`CREATE TABLE IF NOT EXISTS wazuh_connections (
 			id TEXT PRIMARY KEY,
@@ -54,7 +64,11 @@ var tables = []struct{ sqlite, postgres string }{
 			last_test TEXT NOT NULL DEFAULT '',
 			setup_suffix TEXT NOT NULL DEFAULT '',
 			setup_objects TEXT NOT NULL DEFAULT '',
-			setup_lock_until_ms INTEGER NOT NULL DEFAULT 0,
+			api_password_pending TEXT NOT NULL DEFAULT '',
+			indexer_password_pending TEXT NOT NULL DEFAULT '',
+			setup_claim_token TEXT NOT NULL DEFAULT '',
+			setup_claim_until_ms INTEGER NOT NULL DEFAULT 0,
+			org_missing_since_ms INTEGER NOT NULL DEFAULT 0,
 			revision INTEGER NOT NULL DEFAULT 1,
 			created_by TEXT NOT NULL DEFAULT '',
 			created_ms INTEGER NOT NULL,
@@ -90,7 +104,11 @@ var tables = []struct{ sqlite, postgres string }{
 			last_test TEXT NOT NULL DEFAULT '',
 			setup_suffix TEXT NOT NULL DEFAULT '',
 			setup_objects TEXT NOT NULL DEFAULT '',
-			setup_lock_until_ms BIGINT NOT NULL DEFAULT 0,
+			api_password_pending TEXT NOT NULL DEFAULT '',
+			indexer_password_pending TEXT NOT NULL DEFAULT '',
+			setup_claim_token TEXT NOT NULL DEFAULT '',
+			setup_claim_until_ms BIGINT NOT NULL DEFAULT 0,
+			org_missing_since_ms BIGINT NOT NULL DEFAULT 0,
 			revision BIGINT NOT NULL DEFAULT 1,
 			created_by TEXT NOT NULL DEFAULT '',
 			created_ms BIGINT NOT NULL,
@@ -157,12 +175,19 @@ type Connection struct {
 	LastTest    string
 
 	// SetupSuffix names the objects the setup makes (neodesk-<suffix>),
-	// Owned records them; LockUntilMS is when a running setup's claim
-	// ends.
-	SetupSuffix string
-	Owned       Owned
-	LockUntilMS int64
-	Revision    int64
+	// Owned records them. The pending passwords are sealed values a
+	// setup was about to give its users.
+	SetupSuffix            string
+	Owned                  Owned
+	APIPasswordPending     string
+	IndexerPasswordPending string
+	// ClaimToken and ClaimUntilMS are a running setup's claim.
+	ClaimToken   string
+	ClaimUntilMS int64
+	// OrgMissingSinceMS is when the organization was first seen missing,
+	// 0 while it exists.
+	OrgMissingSinceMS int64
+	Revision          int64
 
 	CreatedBy string
 	CreatedMS int64
@@ -181,7 +206,8 @@ type SyncSwitches struct {
 const columns = `id, scope, org_id, name, enabled, api_url, api_user, api_password_sealed, indexer_url, indexer_user,
 	indexer_password_sealed, ca_certs, dashboard_url, min_level, sync_agents, sync_alerts, sync_vulnerabilities, sync_sca,
 	sync_inventory, request_budget, version, cluster_name, detected_ms, last_test_ms, last_test_ok, last_test, setup_suffix,
-	setup_objects, setup_lock_until_ms, revision, created_by, created_ms, updated_ms`
+	setup_objects, api_password_pending, indexer_password_pending, setup_claim_token, setup_claim_until_ms, org_missing_since_ms,
+	revision, created_by, created_ms, updated_ms`
 
 type scanner interface{ Scan(dest ...any) error }
 
@@ -193,7 +219,8 @@ func scanConnection(row scanner) (*Connection, error) {
 	err := row.Scan(&c.ID, &c.Scope, &org, &c.Name, &enabled, &c.APIURL, &c.APIUser, &c.APIPasswordSealed, &c.IndexerURL,
 		&c.IndexerUser, &c.IndexerPasswordSealed, &c.CACerts, &c.DashboardURL, &c.MinLevel, &agents, &alerts, &vulns, &sca,
 		&inventory, &c.Budget, &c.Version, &c.ClusterName, &c.DetectedMS, &c.LastTestMS, &ok, &c.LastTest, &c.SetupSuffix,
-		&owned, &c.LockUntilMS, &c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS)
+		&owned, &c.APIPasswordPending, &c.IndexerPasswordPending, &c.ClaimToken, &c.ClaimUntilMS, &c.OrgMissingSinceMS,
+		&c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS)
 	if err != nil {
 		return nil, err
 	}
@@ -260,12 +287,13 @@ func ownedJSON(o Owned) string {
 
 func insertConnection(ctx context.Context, q store.Querier, c *Connection) error {
 	_, err := q.Exec(ctx, `INSERT INTO wazuh_connections (`+columns+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		c.ID, c.Scope, nullable(c.OrgID), c.Name, boolInt(c.Enabled), c.APIURL, c.APIUser, c.APIPasswordSealed, c.IndexerURL,
 		c.IndexerUser, c.IndexerPasswordSealed, c.CACerts, c.DashboardURL, c.MinLevel, boolInt(c.Sync.Agents),
 		boolInt(c.Sync.Alerts), boolInt(c.Sync.Vulnerabilities), boolInt(c.Sync.SCA), boolInt(c.Sync.Inventory), c.Budget,
 		c.Version, c.ClusterName, c.DetectedMS, c.LastTestMS, boolInt(c.LastTestOK), c.LastTest, c.SetupSuffix,
-		ownedJSON(c.Owned), c.LockUntilMS, c.Revision, c.CreatedBy, c.CreatedMS, c.UpdatedMS)
+		ownedJSON(c.Owned), c.APIPasswordPending, c.IndexerPasswordPending, c.ClaimToken, c.ClaimUntilMS, c.OrgMissingSinceMS,
+		c.Revision, c.CreatedBy, c.CreatedMS, c.UpdatedMS)
 	return err
 }
 
@@ -283,17 +311,29 @@ func affected(res sql.Result, err error) error {
 	return nil
 }
 
+// dbNow is the database's clock in milliseconds since 1970, for claims:
+// instances whose clocks differ still agree when a claim ends.
+func dbNow(db *store.DB) string {
+	return db.Pick(`CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)`,
+		`CAST(EXTRACT(EPOCH FROM clock_timestamp()) * 1000 AS BIGINT)`)
+}
+
+// unclaimed is the condition of a row no setup holds now.
+func unclaimed(db *store.DB) string {
+	return `(setup_claim_token = '' OR setup_claim_until_ms < ` + dbNow(db) + `)`
+}
+
 // updateSettings writes what people set, when the row is still at
 // c.Revision and no setup holds it; it moves the revision on.
-func updateSettings(ctx context.Context, q store.Querier, c *Connection, nowMS int64) error {
-	err := affected(q.Exec(ctx, `UPDATE wazuh_connections SET name = ?, enabled = ?, api_url = ?, api_user = ?,
+func updateSettings(ctx context.Context, db *store.DB, c *Connection) error {
+	err := affected(db.Exec(ctx, `UPDATE wazuh_connections SET name = ?, enabled = ?, api_url = ?, api_user = ?,
 		api_password_sealed = ?, indexer_url = ?, indexer_user = ?, indexer_password_sealed = ?, ca_certs = ?, dashboard_url = ?,
 		min_level = ?, sync_agents = ?, sync_alerts = ?, sync_vulnerabilities = ?, sync_sca = ?, sync_inventory = ?,
-		request_budget = ?, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND setup_lock_until_ms < ?`,
+		request_budget = ?, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(db),
 		c.Name, boolInt(c.Enabled), c.APIURL, c.APIUser, c.APIPasswordSealed, c.IndexerURL, c.IndexerUser,
 		c.IndexerPasswordSealed, c.CACerts, c.DashboardURL, c.MinLevel, boolInt(c.Sync.Agents), boolInt(c.Sync.Alerts),
 		boolInt(c.Sync.Vulnerabilities), boolInt(c.Sync.SCA), boolInt(c.Sync.Inventory), c.Budget, c.UpdatedMS, c.ID,
-		c.Revision, nowMS))
+		c.Revision))
 	if err == nil {
 		c.Revision++
 	}
@@ -308,14 +348,15 @@ func updateFindings(ctx context.Context, q store.Querier, c *Connection) error {
 		c.Version, c.ClusterName, c.DetectedMS, c.LastTestMS, boolInt(c.LastTestOK), c.LastTest, c.ID, c.Revision))
 }
 
-// saveSetup writes what a running setup did: its suffix, its objects and
-// the users whose passwords Wazuh took. It moves the revision on.
-func saveSetup(ctx context.Context, q store.Querier, c *Connection, nowMS int64) error {
+// saveSetup writes what a running setup or removal did: its suffix, its
+// objects, the users and their passwords, pending and live. It needs the
+// claim's token; it moves the revision on.
+func saveSetup(ctx context.Context, q store.Querier, c *Connection, token string, nowMS int64) error {
 	err := affected(q.Exec(ctx, `UPDATE wazuh_connections SET api_user = ?, api_password_sealed = ?, indexer_user = ?,
-		indexer_password_sealed = ?, setup_suffix = ?, setup_objects = ?, updated_ms = ?, revision = revision + 1
-		WHERE id = ? AND revision = ?`,
-		c.APIUser, c.APIPasswordSealed, c.IndexerUser, c.IndexerPasswordSealed, c.SetupSuffix, ownedJSON(c.Owned), nowMS,
-		c.ID, c.Revision))
+		indexer_password_sealed = ?, api_password_pending = ?, indexer_password_pending = ?, setup_suffix = ?, setup_objects = ?,
+		updated_ms = ?, revision = revision + 1 WHERE id = ? AND setup_claim_token = ?`,
+		c.APIUser, c.APIPasswordSealed, c.IndexerUser, c.IndexerPasswordSealed, c.APIPasswordPending, c.IndexerPasswordPending,
+		c.SetupSuffix, ownedJSON(c.Owned), nowMS, c.ID, token))
 	if err == nil {
 		c.Revision++
 		c.UpdatedMS = nowMS
@@ -323,13 +364,14 @@ func saveSetup(ctx context.Context, q store.Querier, c *Connection, nowMS int64)
 	return err
 }
 
-// claimSetup takes the connection for a setup or a removal until
-// untilMS; ErrChanged when one runs already, on any instance.
-func claimSetup(ctx context.Context, q store.Querier, id string, nowMS, untilMS int64) error {
-	return affected(q.Exec(ctx, `UPDATE wazuh_connections SET setup_lock_until_ms = ? WHERE id = ? AND setup_lock_until_ms < ?`,
-		untilMS, id, nowMS))
+// claimSetup takes the connection for a setup or a removal, for d by the
+// database's clock, with token; ErrChanged when another claim holds, on
+// any instance.
+func claimSetup(ctx context.Context, db *store.DB, id, token string, d time.Duration) error {
+	return affected(db.Exec(ctx, `UPDATE wazuh_connections SET setup_claim_token = ?, setup_claim_until_ms = `+dbNow(db)+` + ?
+		WHERE id = ? AND `+unclaimed(db), token, d.Milliseconds(), id))
 }
 
-func releaseSetup(ctx context.Context, q store.Querier, id string, untilMS int64) {
-	_, _ = q.Exec(ctx, `UPDATE wazuh_connections SET setup_lock_until_ms = 0 WHERE id = ? AND setup_lock_until_ms = ?`, id, untilMS)
+func releaseSetup(ctx context.Context, q store.Querier, id, token string) {
+	_, _ = q.Exec(ctx, `UPDATE wazuh_connections SET setup_claim_token = '', setup_claim_until_ms = 0 WHERE id = ? AND setup_claim_token = ?`, id, token)
 }

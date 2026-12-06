@@ -114,16 +114,30 @@ func (b *bucket) giveBack() {
 // Wait takes a token, waiting for it when the budget is used up or a
 // rate limit closed the bucket, and answers how long it waited. It gives
 // up when ctx ends, and at once with a *limitedError when a rate limit
-// lasts longer than ctx may wait.
+// lasts longer than ctx may wait. A request that wakes looks again: a 429
+// that came while it waited closes the bucket for it too.
 func (b *bucket) Wait(ctx context.Context) (time.Duration, error) {
 	d, closed := b.reserve()
-	if d <= 0 {
-		return 0, nil
+	var waited time.Duration
+	for d > 0 {
+		if deadline, ok := ctx.Deadline(); ok && closed.After(b.now()) && deadline.Before(closed) {
+			b.giveBack()
+			return waited, &limitedError{until: closed}
+		}
+		if err := b.sleep(ctx, d); err != nil {
+			b.giveBack()
+			return waited, err
+		}
+		waited += d
+		b.mu.Lock()
+		closed = b.closed
+		d = closed.Sub(b.now())
+		b.mu.Unlock()
 	}
-	if deadline, ok := ctx.Deadline(); ok && closed.After(b.now()) && deadline.Before(closed) {
-		b.giveBack()
-		return 0, &limitedError{until: closed}
-	}
+	return waited, nil
+}
+
+func (b *bucket) sleep(ctx context.Context, d time.Duration) error {
 	b.mu.Lock()
 	b.waiting++
 	b.mu.Unlock()
@@ -136,10 +150,9 @@ func (b *bucket) Wait(ctx context.Context) (time.Duration, error) {
 	defer t.Stop()
 	select {
 	case <-t.C:
-		return d, nil
+		return nil
 	case <-ctx.Done():
-		b.giveBack()
-		return 0, ctx.Err()
+		return ctx.Err()
 	}
 }
 
