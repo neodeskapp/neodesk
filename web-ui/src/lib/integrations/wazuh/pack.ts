@@ -43,24 +43,23 @@ export function packView(status: PackStatus) {
 	const { installed, run, restart } = status;
 	const result = run?.result;
 	const listLines = installed?.missing_lists.map((name) => `<list>etc/lists/${name}</list>`).join('\n') ?? '';
-	const next: PackAction = !installed
-		? 'install'
-		: listLines
-			? 'install_again'
-			: status.update_available
-				? 'update'
-				: 'remove';
 	const view = (state: PackState, action: PackAction | null) => ({ state, action, listLines });
 
 	if (status.running) return view('running', null);
 	if (status.interrupted) return view('restore', null);
 	if (status.cluster || result === 'cluster') return view('cluster', 'docs');
 	if (restart && restart.loaded !== 'loaded') return view('restart', null);
-	if (result === 'failed' || result === 'refused') return view(result, next);
+	if (result === 'failed' || result === 'refused')
+		return view(result, installed ? 'install_again' : 'install');
 	if (listLines || installed?.partial.length) return view('partial', 'install_again');
 	if (status.update_available) return view('update_available', 'update');
 	if (installed) return view(result === 'unchanged' ? 'unchanged' : 'installed', 'remove');
-	if (result === 'removed' || restart?.operation === 'uninstall') return view('removed', 'install');
+	if (
+		result === 'removed' ||
+		(result === 'restart_needed' && run?.operation === 'uninstall') ||
+		restart?.operation === 'uninstall'
+	)
+		return view('removed', 'install');
 	return view('not_installed', 'install');
 }
 
@@ -73,7 +72,7 @@ export function packFiles(status: PackStatus, removing: boolean) {
 }
 
 // One request at a time. While idle, keep listening for runs started
-// elsewhere. The restart status checks Wazuh itself, so read it less often.
+// elsewhere. Only active runs need frequent updates.
 export function watchPack(
 	read: (signal: AbortSignal) => Promise<PackStatus>,
 	update: (status: PackStatus) => void,
@@ -82,7 +81,7 @@ export function watchPack(
 	let controller: AbortController | undefined;
 	let timer: ReturnType<typeof setTimeout>;
 	let stopped = false;
-	let delay = 10_000;
+	let delay = 30_000;
 
 	async function refresh() {
 		if (stopped) return;
@@ -94,7 +93,7 @@ export function watchPack(
 			const status = await read(request.signal);
 			if (request.signal.aborted) return;
 			update(status);
-			delay = status.running ? 2_000 : status.restart && status.restart.loaded !== 'loaded' ? 15_000 : 10_000;
+			delay = status.running ? 2_000 : 30_000;
 		} catch (error) {
 			if (!request.signal.aborted) failed(error);
 		} finally {
@@ -111,4 +110,11 @@ export function watchPack(
 			controller?.abort();
 		}
 	};
+}
+
+export function packStageLabel(stage: { id: string; state: string }) {
+	if (stage.state !== 'waiting') return `wazuh.stage_${stage.state}`;
+	return stage.id === 'declare' || stage.id === 'load'
+		? 'wazuh_pack.stage_waiting_for_you'
+		: 'wazuh_pack.stage_waiting';
 }

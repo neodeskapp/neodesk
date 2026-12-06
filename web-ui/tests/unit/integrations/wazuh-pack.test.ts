@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { PackStatus } from '#lib/api/wazuh.ts';
-import { packView, watchPack } from '#lib/integrations/wazuh/pack.ts';
+import { packStageLabel, packView, watchPack } from '#lib/integrations/wazuh/pack.ts';
 
 const installed = {
 	version: 12,
@@ -101,7 +101,19 @@ describe('Wazuh pack state', () => {
 		['cluster from test', status({ cluster: true }), 'cluster', 'docs'],
 		['cluster from run', status({}, 'cluster'), 'cluster', 'docs'],
 		['refused', status({}, 'refused'), 'refused', 'install'],
-		['failed without pending restore', status({ installed }, 'failed'), 'failed', 'remove']
+		['failed without pending restore', status({ installed }, 'failed'), 'failed', 'install_again'],
+		[
+			'refused with an installed pack',
+			status({ installed, update_available: true }, 'refused'),
+			'refused',
+			'install_again'
+		],
+		[
+			'confirmed removal restart with pending restart cleared',
+			status({ run: { ...status({}, 'restart_needed').run!, operation: 'uninstall' } }),
+			'removed',
+			'install'
+		]
 	] as const)('%s', (_, input, state, action) => {
 		expect(packView(input)).toMatchObject({ state, action });
 	});
@@ -111,6 +123,15 @@ describe('Wazuh pack state', () => {
 			'<list>etc/lists/neodesk-work-hours</list>'
 		);
 	});
+});
+
+test.each([
+	['restore', 'waiting', 'wazuh_pack.stage_waiting'],
+	['declare', 'waiting', 'wazuh_pack.stage_waiting_for_you'],
+	['load', 'waiting', 'wazuh_pack.stage_waiting_for_you'],
+	['load', 'ok', 'wazuh.stage_ok']
+] as const)('labels %s in state %s', (id, state, key) => {
+	expect(packStageLabel({ id, state })).toBe(key);
 });
 
 describe('Wazuh pack status polling', () => {
@@ -128,7 +149,9 @@ describe('Wazuh pack status polling', () => {
 
 		await vi.advanceTimersByTimeAsync(0);
 		expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ running: false }));
-		await vi.advanceTimersByTimeAsync(10_000);
+		await vi.advanceTimersByTimeAsync(29_999);
+		expect(read).toHaveBeenCalledTimes(1);
+		await vi.advanceTimersByTimeAsync(1);
 		expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ running: true }));
 		await vi.advanceTimersByTimeAsync(2_000);
 		expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ installed }));
@@ -158,16 +181,23 @@ describe('Wazuh pack status polling', () => {
 		const read = vi
 			.fn()
 			.mockResolvedValueOnce(status({ restart }))
-			.mockImplementationOnce(() => new Promise<PackStatus>((done) => (resolve = done)));
+			.mockImplementationOnce(() => new Promise<PackStatus>((done) => (resolve = done)))
+			.mockResolvedValueOnce(status({ installed }, 'restart_needed'));
 		const update = vi.fn();
 		const poll = watchPack(read, update, vi.fn());
-		await vi.advanceTimersByTimeAsync(15_000);
+		await vi.advanceTimersByTimeAsync(29_999);
+		expect(read).toHaveBeenCalledTimes(1);
+		await vi.advanceTimersByTimeAsync(1);
 		expect(read).toHaveBeenCalledTimes(2);
 		await vi.advanceTimersByTimeAsync(60_000);
 		expect(read).toHaveBeenCalledTimes(2);
 		resolve(loaded);
 		await vi.advanceTimersByTimeAsync(0);
 		expect(update).toHaveBeenLastCalledWith(loaded);
+		await vi.advanceTimersByTimeAsync(29_999);
+		expect(read).toHaveBeenCalledTimes(2);
+		await vi.advanceTimersByTimeAsync(1);
+		expect(read).toHaveBeenCalledTimes(3);
 		poll.stop();
 	});
 });

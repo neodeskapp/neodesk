@@ -1,5 +1,5 @@
 import type { APIResponse, Page } from '@playwright/test';
-import { expect, expectNoAxeViolations, test } from './fixtures.ts';
+import { expect, expectNoAxeViolations, safeRequestFetch, test } from './fixtures.ts';
 import { UI } from './roles.ts';
 import { ownAddresses } from './sinks.ts';
 import { wazuhFixture } from './wazuh-fixture.ts';
@@ -7,10 +7,13 @@ import { wazuhFixture } from './wazuh-fixture.ts';
 const base = '/api/integrations/wazuh/connections';
 
 async function api(page: Page) {
-	const boot = await page.request.get('/api/console/bootstrap', { headers: { Accept: 'application/json' } });
+	const boot = await safeRequestFetch(page, '/api/console/bootstrap', {
+		headers: { Accept: 'application/json' }
+	});
 	const { csrfToken } = (await boot.json()) as { csrfToken: string };
 	const headers = { Accept: 'application/json', 'X-CSRF-Token': csrfToken };
-	return (method: string, url: string, data?: object) => page.request.fetch(url, { method, headers, data });
+	return (method: string, url: string, data?: object) =>
+		safeRequestFetch(page, url, { method, headers, data });
 }
 
 async function data<T>(response: APIResponse): Promise<T> {
@@ -152,9 +155,28 @@ test.describe('Wazuh connection permission', () => {
 		await page.goto(`${UI}/settings?tab=integrations`);
 		await expect(page.getByRole('button', { name: 'Add Wazuh connection' })).toHaveCount(0);
 		await expect(page.getByRole('region', { name: 'Wazuh', exact: true })).toHaveCount(0);
-		const response = await page.request.get(base, { headers: { Accept: 'application/json' } });
+		const response = await safeRequestFetch(page, base, { headers: { Accept: 'application/json' } });
 		expect(response.status()).toBe(403);
 	});
+});
+
+test('redacts private headers in failed test requests', async () => {
+	const request = {
+		fetch: async () => {
+			throw new Error(
+				[
+					'Request timed out',
+					'    - Cookie: synthetic-cookie',
+					'    - set-cookie: synthetic-response-cookie',
+					'    - X-CSRF-Token: synthetic-csrf',
+					'    - Accept: application/json'
+				].join('\n')
+			);
+		}
+	};
+	await expect(safeRequestFetch({ request }, base)).rejects.toThrow(
+		/^Request timed out\n    - Accept: application\/json$/
+	);
 });
 
 test('follows a Wazuh pack run through a reload and links the event result to the pack', async ({
@@ -179,7 +201,11 @@ test('follows a Wazuh pack run through a reload and links the event result to th
 		operation: 'install',
 		stage: 'validate',
 		result: '',
-		stages: [{ id: 'upload', state: 'ok', message: 'Uploaded the pack files.' }],
+		stages: [
+			{ id: 'upload', state: 'ok', message: 'Uploaded the pack files.' },
+			{ id: 'declare', state: 'waiting', message: 'Add the missing list declarations.' },
+			{ id: 'restore', state: 'waiting', message: 'Wazuh refused requests for a while.' }
+		],
 		restored: false,
 		to_restore: [],
 		error: ''
@@ -232,7 +258,9 @@ test('follows a Wazuh pack run through a reload and links the event result to th
 		await route.fulfill({ status: 202, json: { success: true, data: run } });
 	});
 	await page.route(`**${base}/${id}/events`, async (route) => {
-		const response = await route.fetch();
+		const response = await safeRequestFetch(page, route.request().url(), {
+			headers: { Accept: 'application/json' }
+		});
 		const body = await response.json();
 		body.data.last_loopback = {
 			state: 'not_found',
@@ -243,6 +271,7 @@ test('follows a Wazuh pack run through a reload and links the event result to th
 		await route.fulfill({ response, json: body });
 	});
 	try {
+		await page.clock.install();
 		await page.goto(`${UI}/settings?tab=integrations#wazuh-section`);
 		await page.getByRole('button', { name: new RegExp(name) }).click();
 		const region = page.getByRole('region', { name: 'Wazuh content pack' });
@@ -253,13 +282,15 @@ test('follows a Wazuh pack run through a reload and links the event result to th
 		await expect(confirm).toContainText('0011-neodesk_rules.xml');
 		await expect(confirm).toContainText('analysisd');
 		await expectNoAxeViolations(page, '.modal');
-		await confirm.getByRole('button', { name: 'Confirm', exact: true }).click();
+		await confirm.getByRole('button', { name: 'Install pack', exact: true }).click();
 		await expect(region.getByText('Another pack run is in progress.')).toBeVisible();
 
 		await install.click();
-		await confirm.getByRole('button', { name: 'Confirm', exact: true }).click();
+		await confirm.getByRole('button', { name: 'Install pack', exact: true }).click();
 		await expect(region.getByText('Validating the configuration', { exact: true })).toBeVisible();
 		await expect(region.getByText('Uploaded the pack files.')).toBeVisible();
+		await expect(region.getByText('Waiting for you', { exact: true })).toBeVisible();
+		await expect(region.getByText('Waiting', { exact: true })).toBeVisible();
 		await expect(install).toHaveCount(0);
 
 		await page.reload();
@@ -272,12 +303,16 @@ test('follows a Wazuh pack run through a reload and links the event result to th
 		await expect(region).toBeFocused();
 		await expectNoAxeViolations(page, '.sheet');
 
-		await page.clock.install();
+		// Prove the fake clock controls the poll before exercising teardown.
+		const readWhileOpen = page.waitForResponse((response) => response.url().endsWith(path));
+		await page.clock.fastForward(31_000);
+		await readWhileOpen;
+
 		await page.getByRole('button', { name: 'Close', exact: true }).last().click();
 		await expect(region).toHaveCount(0);
 		const readsAtClose = reads;
-		// Advance past the idle poll interval without extending the wall-clock test.
-		await page.clock.fastForward(11_000);
+		const readAfterClose = page.waitForRequest((request) => request.url().endsWith(path), { timeout: 1_500 });
+		await Promise.all([expect(readAfterClose).rejects.toThrow('Timeout'), page.clock.fastForward(31_000)]);
 		expect(reads).toBe(readsAtClose);
 	} finally {
 		await call('DELETE', `${base}/${id}`);

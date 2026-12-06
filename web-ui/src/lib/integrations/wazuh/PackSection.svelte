@@ -16,6 +16,7 @@
 		packFiles,
 		packSectionID,
 		packStageIds,
+		packStageLabel,
 		packTones,
 		packView,
 		watchPack,
@@ -138,7 +139,7 @@
 		{/if}
 
 		{#if run && (view.state === 'failed' || view.state === 'refused' || view.state === 'restore')}
-			{#if run.error}<p translate="no">{run.error}</p>{/if}
+			{#if run.error && !run.to_restore.length}<p translate="no">{run.error}</p>{/if}
 			{#if run.restored}<p>{t('wazuh_pack.restored')}</p>{/if}
 			{#if !run.restored && restored.length}
 				<ul translate="no">
@@ -182,12 +183,7 @@
 				<ol class="stages">
 					{#each run.stages as stage, i (i)}
 						<li>
-							<Status
-								tone={stage.state}
-								label={t(
-									stage.state === 'waiting' ? 'wazuh_pack.stage_waiting' : `wazuh.stage_${stage.state}`
-								)}
-							/>
+							<Status tone={stage.state} label={t(packStageLabel(stage))} />
 							{#if stage.subject}
 								<code translate="no">{stage.subject}</code>{/if}
 							<p translate="no">{stage.message}</p>
@@ -212,11 +208,12 @@
 		<ul translate="no">
 			{#each packFiles(status, removing) as file (file)}<li><code>{file}</code></li>{/each}
 		</ul>
+		{#if !removing && status.update_available}<p>{t('wazuh_pack.confirm_retired_files')}</p>{/if}
 		<p>{t(`wazuh_pack.confirm_load_${status.reload}`)}</p>
 		{#snippet footer()}
 			<Button data-autofocus onclick={() => (confirm = null)}>{t('actions.cancel')}</Button>
 			<Button variant={removing ? 'danger' : 'primary'} disabled={!canConfirm} onclick={submit}
-				>{t('actions.confirm')}</Button
+				>{t(`wazuh_pack.action_${confirm}`)}</Button
 			>
 		{/snippet}
 	</Dialog>
