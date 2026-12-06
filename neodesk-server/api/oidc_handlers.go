@@ -44,6 +44,7 @@ func (s *Server) loadOIDCConfigFromDB() *auth.OIDCConfig {
 	if v := getString("oidc.display_name"); v != "" {
 		cfg.DisplayName = v
 	}
+	cfg.ButtonIcon = getString("oidc.button_icon")
 	if v := getString("oidc.issuer_url"); v != "" {
 		cfg.IssuerURL = v
 	}
@@ -128,6 +129,9 @@ func (s *Server) saveOIDCConfigToDB(cfg *auth.OIDCConfig) error {
 		return err
 	}
 	if err := set("oidc.display_name", cfg.DisplayName); err != nil {
+		return err
+	}
+	if err := set("oidc.button_icon", cfg.ButtonIcon); err != nil {
 		return err
 	}
 	if err := set("oidc.issuer_url", cfg.IssuerURL); err != nil {
@@ -276,7 +280,9 @@ func (s *Server) handleSaveOIDCConfig(w http.ResponseWriter, r *http.Request) {
 
 // handleOIDCLoginOptions returns OIDC status for the login page.
 // GET /api/auth/oidc/status
-// Public endpoint — used by login page to show/hide SSO button.
+// Public endpoint — used by login page to show/hide SSO button. With an
+// icon for the button set, button_icon is that icon as a data URL; the
+// answer names nothing else of the settings.
 func (s *Server) handleOIDCLoginStatus(w http.ResponseWriter, r *http.Request) {
 	if s.oidcProvider == nil || !s.oidcProvider.IsEnabled() {
 		writeJSON(w, http.StatusOK, map[string]interface{}{
@@ -286,14 +292,24 @@ func (s *Server) handleOIDCLoginStatus(w http.ResponseWriter, r *http.Request) {
 	}
 
 	preferSSO := false
+	icon := ""
 	if s.db != nil {
-		preferSSO = s.loadOIDCConfigFromDB().PreferSSO
+		cfg := s.loadOIDCConfigFromDB()
+		preferSSO = cfg.PreferSSO
+		// A stored icon is checked again: only an image leaves here
+		if checked, err := auth.NormalizeButtonIcon(cfg.ButtonIcon); err == nil {
+			icon = checked
+		}
 	}
-	writeJSON(w, http.StatusOK, map[string]interface{}{
+	answer := map[string]interface{}{
 		"enabled":      true,
 		"display_name": s.oidcProvider.GetDisplayName(),
 		"prefer_sso":   preferSSO,
-	})
+	}
+	if icon != "" {
+		answer["button_icon"] = icon
+	}
+	writeJSON(w, http.StatusOK, answer)
 }
 
 // handleSSOStatus reports whether any SSO provider (LDAP, OIDC) is enabled.
