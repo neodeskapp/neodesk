@@ -10800,7 +10800,12 @@
       "signin_second_factor_failed": "Toinen vaihe hylätty",
       "alert_summary": "Hiljaiset tunnit ohi: {subject}",
       "maintenance_started": "Huolto alkoi: {subject}",
-      "maintenance_ended": "Huolto päättyi: {subject}"
+      "maintenance_ended": "Huolto päättyi: {subject}",
+      "session_file_transfer": "Tiedostonsiirto laitteen {device} kanssa",
+      "session_alarm": "Turvahälytys laitteessa {device}: {subject}",
+      "session_refused": "Etäistunto laitteeseen {device} estettiin",
+      "fleet_task_started": "Tehtävä käynnistyi: {subject}",
+      "fleet_run_finished": "Tehtävä {subject} päättyi laitteessa {device}"
     },
     "pick": {
       "deleted": "Poistettu kanava",
@@ -11053,7 +11058,14 @@
     "test_title": "Testi: {name}",
     "title": "Webhookit",
     "url": "Osoite",
-    "url_hint": "Minne tapahtumat lähetetään, esimerkiksi https://hooks.example.com/neodesk. Oman verkkosi osoitteet toimivat; loopback- ja pilven metatieto-osoitteet hylätään."
+    "url_hint": "Minne tapahtumat lähetetään, esimerkiksi https://hooks.example.com/neodesk. Oman verkkosi osoitteet toimivat; loopback- ja pilven metatieto-osoitteet hylätään.",
+    "event_session_file_transfer": "Tiedostonsiirto",
+    "event_session_alarm": "Laitteen turvahälytys",
+    "event_session_refused": "Etäistunto estettiin",
+    "event_fleet_task_started": "Tehtävä käynnistyi",
+    "event_fleet_run_finished": "Tehtävä päättyi laitteessa",
+    "file_names": "Lähetä tiedostonimet",
+    "file_names_hint": "Tiedostonsiirrot kertovat silloin tiedoston ja sen kansion. Tiedostonimet ovat henkilötietoja: lähetä ne vain sinne, missä saat säilyttää niitä."
   },
   "maintenance": {
     "tab": "Huolto",

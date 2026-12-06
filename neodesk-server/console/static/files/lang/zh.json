@@ -10794,7 +10794,12 @@
       "signin_second_factor_failed": "第二重验证被拒绝",
       "alert_summary": "静默时段结束：{subject}",
       "maintenance_started": "维护已开始：{subject}",
-      "maintenance_ended": "维护已结束：{subject}"
+      "maintenance_ended": "维护已结束：{subject}",
+      "session_file_transfer": "与 {device} 的文件传输",
+      "session_alarm": "{device} 的安全警报：{subject}",
+      "session_refused": "到 {device} 的远程会话被拒绝",
+      "fleet_task_started": "任务已开始：{subject}",
+      "fleet_run_finished": "任务 {subject} 已在 {device} 上结束"
     },
     "pick": {
       "deleted": "已删除的渠道",
@@ -11047,7 +11052,14 @@
     "test_title": "{name} 的测试",
     "title": "Webhook",
     "url": "地址",
-    "url_hint": "事件的发送地址。可以使用您网络中的地址，但环回地址和云元数据地址会被拒绝。示例：https://hooks.example.com/neodesk"
+    "url_hint": "事件的发送地址。可以使用您网络中的地址，但环回地址和云元数据地址会被拒绝。示例：https://hooks.example.com/neodesk",
+    "event_session_file_transfer": "文件传输",
+    "event_session_alarm": "设备的安全警报",
+    "event_session_refused": "远程会话被拒绝",
+    "event_fleet_task_started": "任务已开始",
+    "event_fleet_run_finished": "任务已在设备上结束",
+    "file_names": "发送文件名",
+    "file_names_hint": "文件传输会因此列出文件及其文件夹。文件名属于个人数据：只发送到你可以保存它们的地方。"
   },
   "maintenance": {
     "tab": "维护",

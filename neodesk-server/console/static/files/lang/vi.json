@@ -10800,7 +10800,12 @@
       "signin_second_factor_failed": "Yếu tố thứ hai bị từ chối",
       "alert_summary": "Hết giờ yên lặng: {subject}",
       "maintenance_started": "Bắt đầu bảo trì: {subject}",
-      "maintenance_ended": "Kết thúc bảo trì: {subject}"
+      "maintenance_ended": "Kết thúc bảo trì: {subject}",
+      "session_file_transfer": "Truyền tệp với {device}",
+      "session_alarm": "Cảnh báo bảo mật trên {device}: {subject}",
+      "session_refused": "Phiên từ xa tới {device} bị từ chối",
+      "fleet_task_started": "Đã bắt đầu tác vụ: {subject}",
+      "fleet_run_finished": "Tác vụ {subject} đã kết thúc trên {device}"
     },
     "pick": {
       "deleted": "Kênh đã xóa",
@@ -11053,7 +11058,14 @@
     "test_title": "Thử {name}",
     "title": "Webhook",
     "url": "Địa chỉ",
-    "url_hint": "Nơi các sự kiện được gửi tới, ví dụ https://hooks.example.com/neodesk. Địa chỉ trong mạng của bạn vẫn dùng được; địa chỉ loopback và metadata đám mây bị từ chối."
+    "url_hint": "Nơi các sự kiện được gửi tới, ví dụ https://hooks.example.com/neodesk. Địa chỉ trong mạng của bạn vẫn dùng được; địa chỉ loopback và metadata đám mây bị từ chối.",
+    "event_session_file_transfer": "Truyền tệp",
+    "event_session_alarm": "Cảnh báo bảo mật từ thiết bị",
+    "event_session_refused": "Phiên từ xa bị từ chối",
+    "event_fleet_task_started": "Đã bắt đầu tác vụ",
+    "event_fleet_run_finished": "Tác vụ đã kết thúc trên thiết bị",
+    "file_names": "Gửi tên tệp",
+    "file_names_hint": "Khi đó các lần truyền tệp sẽ nêu tên tệp và thư mục. Tên tệp là dữ liệu cá nhân: chỉ gửi đến nơi bạn được phép lưu giữ."
   },
   "maintenance": {
     "tab": "Bảo trì",

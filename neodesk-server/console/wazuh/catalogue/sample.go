@@ -213,6 +213,40 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 			ev["reason"] = "closed"
 		}
 		nd["session"] = sess
+	case "session.file_transfer":
+		// what the device reported (integrations bridge): the operator's
+		// device and address as the device named them, the largest file,
+		// the folder, the count and size; the names only for a target that
+		// sends them
+		ev["reported_by"] = "device"
+		nd["org"], nd["device"], nd["link"] = org, device, deviceLink
+		nd["session"] = map[string]any{"from_id": "987654321", "from_name": "OPS-PC", "from_ip": "198.51.100.7"}
+		nd["file"] = map[string]any{"direction": "download", "path": `C:\Users\olga\Documents`, "name": "report.xlsx",
+			"count": 3, "size": 5120}
+	case "session.alarm":
+		ev["reported_by"] = "device"
+		ev["subject"] = "ip_not_allowed"
+		ev["message"] = `{"ip":"203.0.113.9"}`
+		nd["org"], nd["device"], nd["link"] = org, device, deviceLink
+		nd["session"] = map[string]any{"from_id": "987654321", "from_ip": "203.0.113.9", "alarm": "ip_not_allowed"}
+	case "session.refused":
+		ev["subject"] = "initiator_feature_off"
+		ev["reason"] = "initiator_feature_off"
+		ev["suppressed"] = 0
+		nd["org"], nd["device"], nd["link"] = org, device, deviceLink
+		nd["session"] = map[string]any{"from_id": "987654321", "from_ip": "198.51.100.7", "feature": "file_transfer"}
+	case "fleet.task_started":
+		ev["subject"] = "Disk check"
+		nd["org"], nd["link"] = org, "https://desk.example.com/fleet"
+		nd["actor"] = map[string]any{"name": "olga", "kind": "account"}
+		nd["task"] = map[string]any{"id": "7", "kind": "script", "name": "Disk check", "batch": "2",
+			"script_sha256": strings.Repeat("ef", 32), "device_count": 12, "skipped_count": 1}
+	case "fleet.run_finished":
+		ev["subject"] = "Disk check"
+		ev["outcome"] = "failure"
+		nd["org"], nd["device"], nd["link"] = org, device, "https://desk.example.com/fleet"
+		nd["task"] = map[string]any{"id": "7", "kind": "script", "name": "Disk check", "batch": "2", "run_id": "41",
+			"attempt": 1, "status": "failed", "exit_code": 2, "script_sha256": strings.Repeat("ef", 32)}
 	case "quick_support.feedback":
 		ev["subject"] = "Olga Operator"
 		nd["session"] = map[string]any{"id": "qs-0193a5b0", "from_name": "Olga Operator", "rating": "5"}

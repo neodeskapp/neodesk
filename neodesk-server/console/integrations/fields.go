@@ -46,3 +46,28 @@ func (s *Service) FieldsFor(ctx context.Context, t *Target, ev Event) Event {
 	}
 	return ev
 }
+
+// IncludeFileNames is the setting of a webhook or syslog target that sends
+// the names of transferred files and their folder (session.file_transfer's
+// path and file_name). File names are personal data: it is off unless set,
+// and a notification channel never gets them.
+const IncludeFileNames = "include_file_names"
+
+// fileNamesFor is ev as a target may see it: a file transfer's path and
+// file name are empty unless the target is a webhook or syslog target that
+// switched IncludeFileNames on. The queue keeps them.
+func fileNamesFor(t *Target, ev Event) Event {
+	if ev.Type != SessionFileTransfer || ev.Data == nil {
+		return ev
+	}
+	if (t.Kind == KindWebhook || t.Kind == KindSyslog) && t.Settings[IncludeFileNames] == true {
+		return ev
+	}
+	data := make(map[string]any, len(ev.Data))
+	for k, v := range ev.Data {
+		data[k] = v
+	}
+	data["path"], data["file_name"] = "", ""
+	ev.Data = data
+	return ev
+}

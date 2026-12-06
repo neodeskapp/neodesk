@@ -97,6 +97,10 @@ var fields = []Field{
 		Description: "yes when a long text of the event was cut to keep the line under the limit."},
 	{Path: "neodesk.event.message", Type: String, ECS: "message",
 		Description: "The text the event carries, such as the message of a workflow step."},
+	{Path: "neodesk.event.reported_by", Type: String, Values: []string{"device"},
+		Description: "device when the event is what a device reported about itself: the server checked the device's ID and uuid, not a signature."},
+	{Path: "neodesk.event.suppressed", Type: Number,
+		Description: "Events of the same kind and address left out by a cap since the last one sent."},
 
 	{Path: "neodesk.server.name", Type: String, ECS: "service.name",
 		Description: "Name of the NeoDesk server that sent the event."},
@@ -168,6 +172,10 @@ var fields = []Field{
 		Description: "Id of the session's recording."},
 	{Path: "neodesk.session.rating", Type: String,
 		Description: "The rating a quick support feedback gave, as text."},
+	{Path: "neodesk.session.alarm", Type: String,
+		Description: "What a device's alarm says it refused or saw, such as ip_not_allowed or session_scope_violation."},
+	{Path: "neodesk.session.feature", Type: String,
+		Description: "The feature a policy switched off, for a session refused because of it."},
 
 	{Path: "neodesk.link", Type: String,
 		Description: "Address in the NeoDesk console of what the event is about."},
@@ -232,6 +240,12 @@ var fields = []Field{
 		Description: "Exit code of the run on the device."},
 	{Path: "neodesk.task.script_sha256", Type: String,
 		Description: "SHA-256 of the script the task runs, hex."},
+	{Path: "neodesk.task.batch", Type: String,
+		Description: "Number of the task's run."},
+	{Path: "neodesk.task.attempt", Type: Number,
+		Description: "Attempt of the run on the device, 1 for the first."},
+	{Path: "neodesk.task.skipped_count", Type: Number,
+		Description: "Devices the run left out: busy with an earlier run, or outside the starter's scope."},
 
 	{Path: "neodesk.signin.method", Type: String,
 		Description: "How the person signed in: password, ldap, oidc, saml or passkey."},
@@ -250,6 +264,8 @@ var fields = []Field{
 		Description: "Size of the file in bytes."},
 	{Path: "neodesk.file.sha256", Type: String, ECS: "file.hash.sha256",
 		Description: "SHA-256 of the file, hex."},
+	{Path: "neodesk.file.count", Type: Number,
+		Description: "How many files the transfer had; neodesk.file.size is then their size together, sent only when the device listed every file."},
 }
 
 var fieldByPath = func() map[string]*Field {

@@ -10800,7 +10800,12 @@
       "signin_second_factor_failed": "Második faktor elutasítva",
       "alert_summary": "Csendes órák vége: {subject}",
       "maintenance_started": "Karbantartás elkezdődött: {subject}",
-      "maintenance_ended": "Karbantartás véget ért: {subject}"
+      "maintenance_ended": "Karbantartás véget ért: {subject}",
+      "session_file_transfer": "Fájlátvitel: {device}",
+      "session_alarm": "Biztonsági riasztás: {device}: {subject}",
+      "session_refused": "Távoli munkamenet elutasítva: {device}",
+      "fleet_task_started": "Feladat elindult: {subject}",
+      "fleet_run_finished": "A(z) {subject} feladat befejeződött: {device}"
     },
     "pick": {
       "deleted": "Törölt csatorna",
@@ -11053,7 +11058,14 @@
     "test_title": "Teszt: {name}",
     "title": "Webhookok",
     "url": "Cím",
-    "url_hint": "Ahová az események mennek, például https://hooks.example.com/neodesk. A saját hálózatán lévő címek működnek; a loopback és a felhőmetaadat-címeket a szerver elutasítja."
+    "url_hint": "Ahová az események mennek, például https://hooks.example.com/neodesk. A saját hálózatán lévő címek működnek; a loopback és a felhőmetaadat-címeket a szerver elutasítja.",
+    "event_session_file_transfer": "Fájlátvitel",
+    "event_session_alarm": "Biztonsági riasztás egy eszköztől",
+    "event_session_refused": "Távoli munkamenet elutasítva",
+    "event_fleet_task_started": "Feladat elindult",
+    "event_fleet_run_finished": "Feladat befejeződött egy eszközön",
+    "file_names": "Fájlnevek küldése",
+    "file_names_hint": "A fájlátvitelek ekkor megnevezik a fájlt és a mappáját. A fájlnevek személyes adatok: csak oda küldd őket, ahol megőrizheted őket."
   },
   "maintenance": {
     "tab": "Karbantartás",

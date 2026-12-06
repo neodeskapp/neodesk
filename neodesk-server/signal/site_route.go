@@ -189,7 +189,12 @@ func (s *Server) admitRoute(route *RelayRoute, req relayRouteRequest, relayUUID,
 
 // admitRouteSecret is admitRoute that also returns the ticket's caller
 // secret (caller_secret.go), "" for none.
-func (s *Server) admitRouteSecret(route *RelayRoute, req relayRouteRequest, relayUUID, initiatorID, targetID string, account int64, consoleSession string) (string, string) {
+func (s *Server) admitRouteSecret(route *RelayRoute, req relayRouteRequest, relayUUID, initiatorID, targetID string, account int64, consoleSession string) (reason, secret string) {
+	defer func() {
+		if reason != "" {
+			s.noteRouteRefusal(req.a, initiatorID, targetID, reason)
+		}
+	}()
 	if route.Blocked {
 		log.Printf("[signal] relay for uuid=%s refused: %s -> %s has a peer behind a relay node and no node route",
 			relayUUIDShort(relayUUID), initiatorID, targetID)

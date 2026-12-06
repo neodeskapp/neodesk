@@ -10800,7 +10800,12 @@
       "signin_second_factor_failed": "ปัจจัยที่สองถูกปฏิเสธ",
       "alert_summary": "ช่วงเวลาเงียบสิ้นสุด: {subject}",
       "maintenance_started": "เริ่มการบำรุงรักษา: {subject}",
-      "maintenance_ended": "สิ้นสุดการบำรุงรักษา: {subject}"
+      "maintenance_ended": "สิ้นสุดการบำรุงรักษา: {subject}",
+      "session_file_transfer": "การถ่ายโอนไฟล์กับ {device}",
+      "session_alarm": "การแจ้งเตือนความปลอดภัยบน {device}: {subject}",
+      "session_refused": "เซสชันระยะไกลไปยัง {device} ถูกปฏิเสธ",
+      "fleet_task_started": "เริ่มงานแล้ว: {subject}",
+      "fleet_run_finished": "งาน {subject} เสร็จสิ้นบน {device}"
     },
     "pick": {
       "deleted": "ช่องที่ถูกลบ",
@@ -11053,7 +11058,14 @@
     "test_title": "การทดสอบ {name}",
     "title": "Webhook",
     "url": "ที่อยู่",
-    "url_hint": "ที่อยู่ปลายทางของเหตุการณ์ เช่น https://hooks.example.com/neodesk ที่อยู่ในเครือข่ายของคุณใช้ได้ แต่ที่อยู่ลูปแบ็กและเมตาดาต้าของคลาวด์จะถูกปฏิเสธ"
+    "url_hint": "ที่อยู่ปลายทางของเหตุการณ์ เช่น https://hooks.example.com/neodesk ที่อยู่ในเครือข่ายของคุณใช้ได้ แต่ที่อยู่ลูปแบ็กและเมตาดาต้าของคลาวด์จะถูกปฏิเสธ",
+    "event_session_file_transfer": "การถ่ายโอนไฟล์",
+    "event_session_alarm": "การแจ้งเตือนความปลอดภัยจากอุปกรณ์",
+    "event_session_refused": "เซสชันระยะไกลถูกปฏิเสธ",
+    "event_fleet_task_started": "เริ่มงานแล้ว",
+    "event_fleet_run_finished": "งานเสร็จสิ้นบนอุปกรณ์",
+    "file_names": "ส่งชื่อไฟล์",
+    "file_names_hint": "การถ่ายโอนไฟล์จะระบุชื่อไฟล์และโฟลเดอร์ ชื่อไฟล์เป็นข้อมูลส่วนบุคคล: ส่งไปเฉพาะที่ที่คุณเก็บไว้ได้เท่านั้น"
   },
   "maintenance": {
     "tab": "การบำรุงรักษา",

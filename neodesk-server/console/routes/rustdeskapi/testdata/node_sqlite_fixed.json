@@ -252,6 +252,17 @@
   },
   "bug": "RV2"
  },
+ "416 POST /api/audit/file": {
+  "answer": {
+   "answer": "{\"error\":\"Device not found\"}",
+   "extra": {
+    "calls": [],
+    "type": "application/json; charset=utf-8"
+   },
+   "status": 404
+  },
+  "bug": "#860"
+ },
  "417 POST /api/audit/file": {
   "answer": {
    "answer": "{\"error\":\"Device not found\"}",
@@ -317,6 +328,28 @@
    "status": 404
   },
   "bug": "RV2"
+ },
+ "423 POST /api/audit/alarm": {
+  "answer": {
+   "answer": "{\"error\":\"Device not found\"}",
+   "extra": {
+    "calls": [],
+    "type": "application/json; charset=utf-8"
+   },
+   "status": 404
+  },
+  "bug": "#860"
+ },
+ "424 POST /api/audit/alarm": {
+  "answer": {
+   "answer": "{\"error\":\"Invalid alarm_type (0-10)\"}",
+   "extra": {
+    "calls": [],
+    "type": "application/json; charset=utf-8"
+   },
+   "status": 400
+  },
+  "bug": "#860"
  },
  "425 POST /api/audit/alarm": {
   "answer": {

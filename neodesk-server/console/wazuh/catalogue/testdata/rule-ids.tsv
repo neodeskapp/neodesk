@@ -553,3 +553,8 @@
 704	audit_action	wazuh_connection_deleted
 705	audit_action	wazuh_connection_set_up
 706	audit_action	wazuh_connection_tested
+80	event	session.file_transfer
+81	event	session.alarm
+82	event	session.refused
+83	event	fleet.task_started
+84	event	fleet.run_finished

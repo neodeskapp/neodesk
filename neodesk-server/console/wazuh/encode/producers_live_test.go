@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -118,7 +119,20 @@ func TestProducersMatchTheFixtures(t *testing.T) {
 		wfa[k] = v
 	}
 	publish(events.EventWorkflowAlert, wfa)
-	queuedEvents(t, db, 9)
+	// what devices report, what the signal server refused, fleet runs
+	publish(events.EventFileTransfer, map[string]string{"host_id": "123456789", "peer_id": "987654321", "peer_name": "OPS-PC",
+		"ip": "198.51.100.7", "direction": "download", "path": `C:\Users\olga\Documents`, "file_name": "report.xlsx",
+		"file_count": "3", "size": "5120"})
+	publish(events.EventSessionAlarm, map[string]string{"host_id": "123456789", "peer_id": "987654321", "ip": "203.0.113.9",
+		"alarm": "ip_not_allowed", "alarm_type": "0", "details": `{"ip":"203.0.113.9"}`})
+	publish(events.EventSessionRefused, map[string]string{"target_id": "123456789", "initiator_id": "987654321", "ip": "198.51.100.7",
+		"reason": "initiator_feature_off", "feature": "file_transfer", "suppressed": "0"})
+	publish(events.EventFleetTaskStarted, map[string]string{"task_id": "7", "task": "Disk check", "type": "script", "org_id": "3",
+		"batch": "2", "started_by": "olga", "script_sha256": strings.Repeat("ef", 32), "device_count": "12", "skipped_count": "1"})
+	publish(events.EventFleetRunFinished, map[string]string{"task_id": "7", "task": "Disk check", "type": "script", "org_id": "3",
+		"batch": "2", "device_id": "123456789", "run_id": "41", "attempt": "1", "status": "failed", "exit_code": "2",
+		"script_sha256": strings.Repeat("ef", 32)})
+	queuedEvents(t, db, 14)
 	// the session feed: a relayed session of 21 minutes from the session
 	// table, with its recording
 	exec(`INSERT INTO peer_connection_sessions (id, host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid, relay_via,
@@ -131,7 +145,7 @@ func TestProducersMatchTheFixtures(t *testing.T) {
 	if _, err := s.ForwardSessions(ctx); err != nil {
 		t.Fatal(err)
 	}
-	got = queuedEvents(t, db, 11)
+	got = queuedEvents(t, db, 16)
 
 	seen := map[integrations.Type]bool{}
 	for _, ev := range got {
@@ -140,7 +154,9 @@ func TestProducersMatchTheFixtures(t *testing.T) {
 	}
 	for _, ty := range []integrations.Type{integrations.DeviceDeleted, integrations.JoinRequested, integrations.DeviceOnline,
 		integrations.DeviceOffline, integrations.DeviceIDChanged, integrations.HelpRequestOpened, integrations.HelpRequestClosed,
-		integrations.SessionStarted, integrations.SessionEnded, integrations.WorkflowMessage, integrations.WorkflowAlert} {
+		integrations.SessionStarted, integrations.SessionEnded, integrations.WorkflowMessage, integrations.WorkflowAlert,
+		integrations.SessionFileTransfer, integrations.SessionAlarm, integrations.SessionRefused,
+		integrations.FleetTaskStarted, integrations.FleetRunFinished} {
 		if !seen[ty] {
 			t.Errorf("the producers queued no %s", ty)
 		}

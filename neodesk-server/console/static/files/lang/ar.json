@@ -10975,7 +10975,12 @@
       "signin_second_factor_failed": "رُفض العامل الثاني",
       "alert_summary": "انتهت ساعات الهدوء: {subject}",
       "maintenance_started": "بدأت الصيانة: {subject}",
-      "maintenance_ended": "انتهت الصيانة: {subject}"
+      "maintenance_ended": "انتهت الصيانة: {subject}",
+      "session_file_transfer": "نقل ملفات مع {device}",
+      "session_alarm": "إنذار أمني على {device}: {subject}",
+      "session_refused": "رُفضت الجلسة عن بُعد مع {device}",
+      "fleet_task_started": "بدأت المهمة: {subject}",
+      "fleet_run_finished": "انتهت المهمة {subject} على {device}"
     },
     "pick": {
       "deleted": "قناة محذوفة",
@@ -11237,7 +11242,14 @@
     "test_title": "اختبار {name}",
     "title": "Webhooks",
     "url": "العنوان",
-    "url_hint": "المكان الذي تذهب إليه الأحداث، مثل https://hooks.example.com/neodesk. تعمل العناوين على شبكتك، وتُرفض عناوين loopback وعناوين بيانات التعريف السحابية."
+    "url_hint": "المكان الذي تذهب إليه الأحداث، مثل https://hooks.example.com/neodesk. تعمل العناوين على شبكتك، وتُرفض عناوين loopback وعناوين بيانات التعريف السحابية.",
+    "event_session_file_transfer": "نقل ملفات",
+    "event_session_alarm": "إنذار أمني من جهاز",
+    "event_session_refused": "رُفضت جلسة عن بُعد",
+    "event_fleet_task_started": "بدأت مهمة",
+    "event_fleet_run_finished": "انتهت مهمة على جهاز",
+    "file_names": "إرسال أسماء الملفات",
+    "file_names_hint": "تسمّي عمليات نقل الملفات عندئذٍ الملف ومجلده. أسماء الملفات بيانات شخصية: أرسلها فقط حيث يُسمح لك بالاحتفاظ بها."
   },
   "maintenance": {
     "tab": "الصيانة",

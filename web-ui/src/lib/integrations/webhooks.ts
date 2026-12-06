@@ -210,10 +210,25 @@ export interface WebhookValues {
 	scope_id: string;
 	headers: HeaderRow[];
 	enabled: boolean;
+	/** Send the names of transferred files and their folder (settings.include_file_names) */
+	fileNames: boolean;
 }
 
+/** The setting that sends file names: off unless set, personal data */
+export const FILE_NAMES = 'include_file_names';
+
 export function webhookValues(t: Target | null): WebhookValues {
-	if (!t) return { name: '', url: '', events: [], scope_type: '', scope_id: '', headers: [], enabled: true };
+	if (!t)
+		return {
+			name: '',
+			url: '',
+			events: [],
+			scope_type: '',
+			scope_id: '',
+			headers: [],
+			enabled: true,
+			fileNames: false
+		};
 	const scope = t.scope_type === 'organization' || t.scope_type === 'device_group' ? t.scope_type : '';
 	return {
 		name: t.name,
@@ -222,7 +237,8 @@ export function webhookValues(t: Target | null): WebhookValues {
 		scope_type: scope,
 		scope_id: scope ? t.scope_id : '',
 		headers: headerRows(t.headers),
-		enabled: t.enabled
+		enabled: t.enabled,
+		fileNames: t.settings[FILE_NAMES] === true
 	};
 }
 
@@ -269,6 +285,8 @@ export function webhookBody(v: WebhookValues, creating: boolean): TargetInput {
 		enabled: v.enabled
 	};
 	if (creating) body.kind = KIND_WEBHOOK;
+	// the server replaces the settings: a change sends them whole
+	if (v.fileNames || !creating) body.settings = v.fileNames ? { [FILE_NAMES]: true } : {};
 	return body;
 }
 

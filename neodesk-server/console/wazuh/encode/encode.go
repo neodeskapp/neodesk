@@ -209,7 +209,7 @@ func Encode(ev integrations.Event, in Input) ([]byte, error) {
 	l.str("neodesk.event.type", string(ev.Type))
 	l.str("neodesk.event.category", e.category)
 	l.str("neodesk.event.action", e.action)
-	l.str("neodesk.event.outcome", catalogue.Outcome(string(ev.Type), e.action))
+	l.str("neodesk.event.outcome", first(e.outcome, catalogue.Outcome(string(ev.Type), e.action)))
 	l.str("neodesk.event.severity", severity)
 	l.str("neodesk.event.time", at.Format("2006-01-02T15:04:05.000Z"))
 	l.str("neodesk.event.origin", "server")
@@ -266,6 +266,7 @@ type event struct {
 	level    int    // the rule's level, for event.severity
 	severity string // event.severity when the event carries its own
 	subject  string // event.subject when it isn't the event's own
+	outcome  string // event.outcome when the event says it (a run's status)
 	// nameNotFromInventory marks an event whose device name is what the
 	// device said of itself (quick support feedback), not the inventory's
 	nameNotFromInventory bool

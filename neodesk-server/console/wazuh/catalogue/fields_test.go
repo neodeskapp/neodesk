@@ -7,8 +7,9 @@ import (
 	"testing"
 )
 
-// The numbers of the field table are the fixed list of the plan (A1) and
-// the schema version; every other field is a string.
+// The numbers of the field table are the fixed list of the plan (A1), the
+// counts the A2 events added (left out when not known) and the schema
+// version; every other field is a string.
 func TestOnlyTheFixedListIsNumbers(t *testing.T) {
 	var numbers []string
 	for _, f := range Fields() {
@@ -17,8 +18,8 @@ func TestOnlyTheFixedListIsNumbers(t *testing.T) {
 		}
 	}
 	sort.Strings(numbers)
-	want := []string{"neodesk.audit.seq", "neodesk.file.size", "neodesk.schema", "neodesk.session.duration_s",
-		"neodesk.task.device_count", "neodesk.task.exit_code"}
+	want := []string{"neodesk.audit.seq", "neodesk.event.suppressed", "neodesk.file.count", "neodesk.file.size", "neodesk.schema",
+		"neodesk.session.duration_s", "neodesk.task.attempt", "neodesk.task.device_count", "neodesk.task.exit_code", "neodesk.task.skipped_count"}
 	if strings.Join(numbers, " ") != strings.Join(want, " ") {
 		t.Fatalf("numbers %v, want %v", numbers, want)
 	}

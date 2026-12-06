@@ -11,6 +11,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/clientaudit"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -19,16 +20,12 @@ import (
 const (
 	maxIDLen       = 32
 	maxHostnameLen = 256
-	maxFilesPerOp  = 100
 	// maxGUIDLen bounds a GUID in a path: strategy and device GUIDs are
 	// 36-character UUIDs, which maxIDLen would cut
 	maxGUIDLen = 64
 )
 
-var (
-	connTypes  = map[int]bool{0: true, 1: true, 2: true, 3: true, 4: true}
-	alarmTypes = map[int]bool{0: true, 1: true, 2: true, 3: true, 4: true, 5: true, 6: true}
-)
+var connTypes = map[int]bool{0: true, 1: true, 2: true, 3: true, 4: true}
 
 // truncStr cuts s to at most max characters, never inside a letter.
 func truncStr(s string, max int) string {
@@ -217,69 +214,52 @@ func (s *Server) handleAuditConnGet(w http.ResponseWriter, r *http.Request) {
 
 // ── Audit: File Transfers ─────────────────────────────────────────────
 
-// handleAuditFilePost records a file-transfer event. Public endpoint.
+// handleAuditFilePost records a file-transfer event. Public endpoint. The
+// report is read as the console's port reads it (clientaudit.ParseFile).
 func (s *Server) handleAuditFilePost(w http.ResponseWriter, r *http.Request) {
 	var body map[string]any
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
 		return
 	}
-	hostID := truncStr(coerceStr(body["host_id"]), maxIDLen)
-	if hostID == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "host_id is required"})
+	f, problem := clientaudit.ParseFile(body)
+	if problem == "host_id is required" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": problem})
 		return
 	}
-	if !s.auditFromKnownDevice(w, hostID, body) {
+	if !s.auditFromKnownDevice(w, f.HostID, body) {
 		return
 	}
-	direction := 0
-	if v, ok := body["direction"].(float64); ok {
-		direction = int(v)
-	}
-	if direction != 0 && direction != 1 {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid direction"})
+	if problem != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": problem})
 		return
 	}
-	isFile := 1
-	if v, ok := body["is_file"].(float64); ok {
-		isFile = int(v)
-	}
-	numFiles := 0
-	if v, ok := body["num_files"].(float64); ok {
-		numFiles = int(v)
-	}
-	if numFiles < 0 || numFiles > 10000 {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid num_files"})
-		return
-	}
-	filesJSON := "[]"
-	if arr, ok := body["files"].([]any); ok {
-		if len(arr) > maxFilesPerOp {
-			arr = arr[:maxFilesPerOp]
-		}
-		if b, err := json.Marshal(arr); err == nil {
-			filesJSON = string(b)
-		}
-	}
-	ip := truncStr(coerceStr(body["ip"]), 64)
+	ip := f.IP
 	if ip == "" {
 		ip = s.remoteIP(r)
 	}
+	isFile := 0
+	if f.IsFile {
+		isFile = 1
+	}
 	rec := &db.AuditFile{
-		HostID:    hostID,
-		HostUUID:  truncStr(coerceStr(body["host_uuid"]), maxIDLen),
-		PeerID:    truncStr(coerceStr(body["peer_id"]), maxIDLen),
-		Direction: direction,
-		Path:      truncStr(coerceStr(body["path"]), 1024),
+		HostID:    f.HostID,
+		HostUUID:  f.HostUUID,
+		PeerID:    f.PeerID,
+		Direction: f.Direction,
+		Path:      f.Path,
 		IsFile:    isFile,
-		NumFiles:  numFiles,
-		FilesJSON: filesJSON,
+		NumFiles:  f.NumFiles,
+		FilesJSON: f.FilesJSON(),
 		IP:        ip,
-		PeerName:  truncStr(coerceStr(body["peer_name"]), maxHostnameLen),
+		PeerName:  f.PeerName,
 	}
 	if err := s.db.InsertAuditFile(rec); err != nil {
 		writeInternalError(w, err, "InsertAuditFile")
 		return
+	}
+	if s.eventBus != nil {
+		s.eventBus.Publish(f.Event())
 	}
 	writeJSON(w, http.StatusOK, map[string]any{})
 }
@@ -308,52 +288,40 @@ func (s *Server) handleAuditFileGet(w http.ResponseWriter, r *http.Request) {
 
 // ── Audit: Security Alarms ────────────────────────────────────────────
 
-// handleAuditAlarmPost records a security alarm. Public endpoint.
+// handleAuditAlarmPost records a security alarm. Public endpoint. The
+// report is read as the console's port reads it (clientaudit.ParseAlarm).
 func (s *Server) handleAuditAlarmPost(w http.ResponseWriter, r *http.Request) {
 	var body map[string]any
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
 		return
 	}
-	alarmType := 0
-	if v, ok := body["alarm_type"].(float64); ok {
-		alarmType = int(v)
-	}
-	if !alarmTypes[alarmType] {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid alarm_type"})
+	a, problem := clientaudit.ParseAlarm(body)
+	if problem != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": problem})
 		return
 	}
-	if !s.auditFromKnownDevice(w, truncStr(coerceStr(body["host_id"]), maxIDLen), body) {
+	if !s.auditFromKnownDevice(w, a.HostID, body) {
 		return
 	}
-	details := "{}"
-	if raw, ok := body["details"]; ok && raw != nil {
-		switch t := raw.(type) {
-		case string:
-			if t != "" {
-				details = t
-			}
-		default:
-			if b, err := json.Marshal(t); err == nil {
-				details = string(b)
-			}
-		}
-	}
-	ip := truncStr(coerceStr(body["ip"]), 64)
+	ip := a.Address()
 	if ip == "" {
 		ip = s.remoteIP(r)
 	}
 	rec := &db.AuditAlarm{
-		AlarmType: alarmType,
+		AlarmType: a.Type,
 		AlarmName: truncStr(coerceStr(body["alarm_name"]), 64),
-		HostID:    truncStr(coerceStr(body["host_id"]), maxIDLen),
-		PeerID:    truncStr(coerceStr(body["peer_id"]), maxIDLen),
+		HostID:    a.HostID,
+		PeerID:    a.PeerID,
 		IP:        ip,
-		Details:   truncStr(details, 4096),
+		Details:   truncStr(a.Details, clientaudit.MaxDetailsLen),
 	}
 	if err := s.db.InsertAuditAlarm(rec); err != nil {
 		writeInternalError(w, err, "InsertAuditAlarm")
 		return
+	}
+	if s.eventBus != nil {
+		s.eventBus.Publish(a.Event())
 	}
 	writeJSON(w, http.StatusOK, map[string]any{})
 }

@@ -21,21 +21,40 @@ const (
 	AlertSummary Type = "alert.summary"
 	// MaintenanceStarted and MaintenanceEnded are the start and end of a
 	// run of a maintenance window.
-	MaintenanceStarted   Type = "maintenance.started"
-	MaintenanceEnded     Type = "maintenance.ended"
-	DeviceOnline         Type = "device.online"
-	DeviceOffline        Type = "device.offline"
-	DeviceDeleted        Type = "device.deleted"
-	DeviceIDChanged      Type = "device.id_changed"
-	JoinRequested        Type = "device.join_requested"
-	HelpRequestOpened    Type = "help_request.opened"
-	HelpRequestClosed    Type = "help_request.closed"
-	TicketCreated        Type = "ticket.created"
-	TicketChanged        Type = "ticket.changed"
-	TicketCommented      Type = "ticket.commented"
-	TicketClosed         Type = "ticket.closed"
-	SessionStarted       Type = "session.started"
-	SessionEnded         Type = "session.ended"
+	MaintenanceStarted Type = "maintenance.started"
+	MaintenanceEnded   Type = "maintenance.ended"
+	DeviceOnline       Type = "device.online"
+	DeviceOffline      Type = "device.offline"
+	DeviceDeleted      Type = "device.deleted"
+	DeviceIDChanged    Type = "device.id_changed"
+	JoinRequested      Type = "device.join_requested"
+	HelpRequestOpened  Type = "help_request.opened"
+	HelpRequestClosed  Type = "help_request.closed"
+	TicketCreated      Type = "ticket.created"
+	TicketChanged      Type = "ticket.changed"
+	TicketCommented    Type = "ticket.commented"
+	TicketClosed       Type = "ticket.closed"
+	SessionStarted     Type = "session.started"
+	SessionEnded       Type = "session.ended"
+	// SessionFileTransfer and SessionAlarm are what a device reports
+	// about a remote session: files sent or received, an alarm (an
+	// address it refused, too many password attempts). They carry
+	// reported_by "device": the server checked the device's ID and uuid,
+	// not a signature.
+	SessionFileTransfer Type = "session.file_transfer"
+	SessionAlarm        Type = "session.alarm"
+	// SessionRefused is a session request the signal server refused: the
+	// controller isn't allowed (the reasons of connection_denied), a
+	// policy switched the feature off, the relay wasn't granted. It is not
+	// every failed attempt: a device that is offline, a device that
+	// refuses the session itself and a console that doesn't vouch for an
+	// unattended caller are none. One event per address and reason a
+	// minute; suppressed counts the ones left out, per address and reason.
+	SessionRefused Type = "session.refused"
+	// FleetTaskStarted is a run of a fleet task that started,
+	// FleetRunFinished its end on one device.
+	FleetTaskStarted     Type = "fleet.task_started"
+	FleetRunFinished     Type = "fleet.run_finished"
 	QuickSupportFeedback Type = "quick_support.feedback"
 	ChatWaiting          Type = "chat.waiting"
 	// WorkflowAlert and WorkflowMessage are the "Send alert" and "Send
@@ -65,9 +84,10 @@ var Types = []Type{
 	DeviceOnline, DeviceOffline, DeviceDeleted, DeviceIDChanged, JoinRequested,
 	HelpRequestOpened, HelpRequestClosed,
 	TicketCreated, TicketChanged, TicketCommented, TicketClosed,
-	SessionStarted, SessionEnded,
+	SessionStarted, SessionEnded, SessionFileTransfer, SessionAlarm, SessionRefused,
 	QuickSupportFeedback, ChatWaiting,
 	WorkflowAlert, WorkflowMessage,
+	FleetTaskStarted, FleetRunFinished,
 	AuditEntry,
 	SignInSucceeded, SignInFailed, SignInBlocked, SignInLockedOut,
 	SignInSecondFactorRequired, SignInSecondFactorFailed,
@@ -249,6 +269,7 @@ func HelpRequestsLink() string    { return "/help-requests" }
 func RegistrationsLink() string   { return "/registrations" }
 func AlertsLink() string          { return "/automation" }
 func WorkflowsLink() string       { return "/fleet?tab=builder" }
+func FleetLink() string           { return "/fleet" }
 func AuditLink() string           { return "/security-audit" }
 func MaintenanceLink() string     { return "/automation?tab=maintenance" }
 

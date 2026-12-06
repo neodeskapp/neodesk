@@ -3368,10 +3368,10 @@ func (s *Server) logUnauthorizedInitiator(raddr *net.UDPAddr, initiatorID, targe
 }
 
 func (s *Server) logUnauthorizedInitiatorDetails(raddr *net.UDPAddr, initiatorID, targetID, reason string, extra map[string]string) {
-	clientHost := ""
-	if raddr != nil {
-		clientHost = raddr.IP.String()
-	}
+	// the operator's address: the browser's for the console's web client,
+	// so each browser counts on its own and the console's socket is never
+	// named
+	clientHost := s.operatorIP(raddr)
 	details := map[string]string{"reason": reason}
 	record, suppressed := s.noteRefusal(audit.ActionConnectionDenied, clientHost, details)
 	if !record {
@@ -3379,6 +3379,7 @@ func (s *Server) logUnauthorizedInitiatorDetails(raddr *net.UDPAddr, initiatorID
 	}
 	log.Printf("[signal] Rejected outbound from %s (initiator=%q target=%q reason=%s, %d more since the last)",
 		clientHost, initiatorID, targetID, reason, suppressed)
+	s.publishRefusal(clientHost, initiatorID, targetID, reason, extra["feature"], suppressed)
 	if s.auditLog == nil {
 		return
 	}

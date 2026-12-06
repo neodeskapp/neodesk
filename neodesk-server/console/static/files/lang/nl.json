@@ -10794,7 +10794,12 @@
       "signin_second_factor_failed": "Tweede factor geweigerd",
       "alert_summary": "Stille uren voorbij: {subject}",
       "maintenance_started": "Onderhoud gestart: {subject}",
-      "maintenance_ended": "Onderhoud beëindigd: {subject}"
+      "maintenance_ended": "Onderhoud beëindigd: {subject}",
+      "session_file_transfer": "Bestandsoverdracht met {device}",
+      "session_alarm": "Beveiligingsalarm op {device}: {subject}",
+      "session_refused": "Externe sessie met {device} geweigerd",
+      "fleet_task_started": "Taak gestart: {subject}",
+      "fleet_run_finished": "Taak {subject} voltooid op {device}"
     },
     "pick": {
       "deleted": "Verwijderd kanaal",
@@ -11047,7 +11052,14 @@
     "test_title": "Test van {name}",
     "title": "Webhooks",
     "url": "Adres",
-    "url_hint": "Waar de gebeurtenissen naartoe gaan, zoals https://hooks.example.com/neodesk. Adressen in uw netwerk werken; loopback- en cloudmetadata-adressen worden geweigerd."
+    "url_hint": "Waar de gebeurtenissen naartoe gaan, zoals https://hooks.example.com/neodesk. Adressen in uw netwerk werken; loopback- en cloudmetadata-adressen worden geweigerd.",
+    "event_session_file_transfer": "Bestandsoverdracht",
+    "event_session_alarm": "Beveiligingsalarm van een apparaat",
+    "event_session_refused": "Externe sessie geweigerd",
+    "event_fleet_task_started": "Taak gestart",
+    "event_fleet_run_finished": "Taak voltooid op een apparaat",
+    "file_names": "Bestandsnamen verzenden",
+    "file_names_hint": "Bestandsoverdrachten noemen dan het bestand en de map. Bestandsnamen zijn persoonsgegevens: stuur ze alleen naar plekken waar je ze mag bewaren."
   },
   "maintenance": {
     "tab": "Onderhoud",

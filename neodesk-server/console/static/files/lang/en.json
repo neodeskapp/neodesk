@@ -10794,7 +10794,12 @@
             "signin_second_factor_failed": "Second factor refused",
             "alert_summary": "Quiet hours over: {subject}",
             "maintenance_started": "Maintenance started: {subject}",
-            "maintenance_ended": "Maintenance ended: {subject}"
+            "maintenance_ended": "Maintenance ended: {subject}",
+            "session_file_transfer": "File transfer with {device}",
+            "session_alarm": "Security alarm on {device}: {subject}",
+            "session_refused": "Remote session to {device} refused",
+            "fleet_task_started": "Task started: {subject}",
+            "fleet_run_finished": "Task {subject} finished on {device}"
         },
         "pick": {
             "deleted": "Deleted channel",
@@ -11047,7 +11052,14 @@
         "test_title": "Test of {name}",
         "title": "Webhooks",
         "url": "Address",
-        "url_hint": "Where the events go, such as https://hooks.example.com/neodesk. Addresses on your network work; loopback and cloud metadata addresses are refused."
+        "url_hint": "Where the events go, such as https://hooks.example.com/neodesk. Addresses on your network work; loopback and cloud metadata addresses are refused.",
+        "event_session_file_transfer": "File transfer",
+        "event_session_alarm": "Security alarm from a device",
+        "event_session_refused": "Remote session refused",
+        "event_fleet_task_started": "Task started",
+        "event_fleet_run_finished": "Task finished on a device",
+        "file_names": "Send file names",
+        "file_names_hint": "File transfers then name the file and its folder. File names are personal data: send them only where you may keep them."
     },
     "maintenance": {
         "tab": "Maintenance",

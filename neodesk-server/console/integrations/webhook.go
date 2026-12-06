@@ -272,6 +272,8 @@ func (s *Service) send(ctx context.Context, t *Target, deliveryID string, ev Eve
 	if snd, ok := preset.(Sender); ok {
 		return snd.Send(ctx, s, t, opened, deliveryID, ev)
 	}
+	// file names only to a target that asked for them; never to a channel
+	ev = fileNamesFor(t, ev)
 	if t.Kind == KindWebhook {
 		// the notification channels' messages leave the fields out
 		ev = s.FieldsFor(ctx, t, ev)

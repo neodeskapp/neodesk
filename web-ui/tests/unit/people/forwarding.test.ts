@@ -362,3 +362,20 @@ describe('chain check request', () => {
 		await expect(verifyAudit()).rejects.toThrow('no hash chain yet');
 	});
 });
+
+describe('file names', () => {
+	test('a target sends them only when switched on, and a change of the switch is a change', () => {
+		const off = formFor(target());
+		expect(off.fileNames).toBe(false);
+		expect(createBody(off).settings).not.toHaveProperty('include_file_names');
+		const on = { ...off, fileNames: true };
+		expect(createBody(on).settings.include_file_names).toBe(true);
+		expect(patchBody(target(), on).settings?.include_file_names).toBe(true);
+		const saved = target({ settings: { format: 'json', facility: 13, include_file_names: true } });
+		expect(formFor(saved).fileNames).toBe(true);
+		expect(patchBody(saved, formFor(saved))).toEqual({});
+		expect(patchBody(saved, { ...formFor(saved), fileNames: false }).settings).not.toHaveProperty(
+			'include_file_names'
+		);
+	});
+});

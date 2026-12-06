@@ -10800,7 +10800,12 @@
       "signin_second_factor_failed": "Andre faktor avvist",
       "alert_summary": "Stille timer over: {subject}",
       "maintenance_started": "Vedlikehold startet: {subject}",
-      "maintenance_ended": "Vedlikehold avsluttet: {subject}"
+      "maintenance_ended": "Vedlikehold avsluttet: {subject}",
+      "session_file_transfer": "Filoverføring med {device}",
+      "session_alarm": "Sikkerhetsalarm på {device}: {subject}",
+      "session_refused": "Fjernøkt til {device} avvist",
+      "fleet_task_started": "Oppgave startet: {subject}",
+      "fleet_run_finished": "Oppgaven {subject} fullført på {device}"
     },
     "pick": {
       "deleted": "Slettet kanal",
@@ -11053,7 +11058,14 @@
     "test_title": "Test av {name}",
     "title": "Webhooker",
     "url": "Adresse",
-    "url_hint": "Hvor hendelsene sendes, for eksempel https://hooks.example.com/neodesk. Adresser på nettverket ditt virker; loopback- og skymetadata-adresser avvises."
+    "url_hint": "Hvor hendelsene sendes, for eksempel https://hooks.example.com/neodesk. Adresser på nettverket ditt virker; loopback- og skymetadata-adresser avvises.",
+    "event_session_file_transfer": "Filoverføring",
+    "event_session_alarm": "Sikkerhetsalarm fra en enhet",
+    "event_session_refused": "Ekstern økt avvist",
+    "event_fleet_task_started": "Oppgave startet",
+    "event_fleet_run_finished": "Oppgave fullført på en enhet",
+    "file_names": "Send filnavn",
+    "file_names_hint": "Filoverføringer nevner da filen og mappen. Filnavn er personopplysninger: send dem bare dit du har lov til å lagre dem."
   },
   "maintenance": {
     "tab": "Vedlikehold",

@@ -40,8 +40,14 @@ var mappers = map[integrations.Type]mapper{
 	integrations.TicketCommented: ticket,
 	integrations.TicketClosed:    ticket,
 
-	integrations.SessionStarted: session,
-	integrations.SessionEnded:   session,
+	integrations.SessionStarted:      session,
+	integrations.SessionEnded:        session,
+	integrations.SessionFileTransfer: fileTransfer,
+	integrations.SessionAlarm:        sessionAlarm,
+	integrations.SessionRefused:      sessionRefused,
+
+	integrations.FleetTaskStarted: fleetTask,
+	integrations.FleetRunFinished: fleetTask,
 
 	integrations.QuickSupportFeedback: quickSupportFeedback,
 	integrations.ChatWaiting:          chatWaiting,
@@ -277,6 +283,91 @@ func session(e *event) error {
 	l.str("neodesk.session.recording_id", e.text("recording_id"))
 	l.str("neodesk.event.reason", e.text("reason"))
 	e.actor(e.text("username"))
+	return nil
+}
+
+// fileTransfer: what the device reported of a session's files
+// (integrations/bridge.go): the operator's device as the device named it,
+// the direction, the folder and the largest file (empty unless the target
+// sends file names), the count and size only when the report knows them.
+func fileTransfer(e *event) error {
+	l := e.l
+	l.str("neodesk.session.from_id", e.text("from_id"))
+	l.str("neodesk.session.from_name", e.text("from_name"))
+	l.str("neodesk.session.from_ip", e.text("from_ip"))
+	l.str("neodesk.file.direction", e.text("direction"))
+	l.str("neodesk.file.path", e.text("path"))
+	l.str("neodesk.file.name", e.text("file_name"))
+	if err := e.count("neodesk.file.count", 0, "file_count"); err != nil {
+		return err
+	}
+	if err := e.count("neodesk.file.size", 0, "size_bytes"); err != nil {
+		return err
+	}
+	l.str("neodesk.event.reported_by", e.text("reported_by"))
+	return nil
+}
+
+// sessionAlarm: an alarm the device reported (integrations/bridge.go):
+// which, the operator's device and address as the device named them, and
+// what the device added.
+func sessionAlarm(e *event) error {
+	l := e.l
+	l.str("neodesk.session.alarm", e.text("alarm"))
+	l.str("neodesk.session.from_id", e.text("from_id"))
+	l.str("neodesk.session.from_ip", e.text("from_ip"))
+	l.str("neodesk.event.message", e.text("details"))
+	l.str("neodesk.event.reported_by", e.text("reported_by"))
+	return nil
+}
+
+// sessionRefused: a session request the signal server refused
+// (integrations/bridge.go): who asked from where, why, the feature a
+// policy switched off, and how many of the address and reason the cap
+// left out.
+func sessionRefused(e *event) error {
+	l := e.l
+	l.str("neodesk.session.from_id", e.text("from_id"))
+	l.str("neodesk.session.from_ip", e.text("from_ip"))
+	l.str("neodesk.session.feature", e.text("feature"))
+	l.str("neodesk.event.reason", e.text("reason"))
+	return e.count("neodesk.event.suppressed", 0, "suppressed")
+}
+
+// fleetTask: a fleet task's run that started, or its end on one device
+// (api/fleet_queue.go through integrations/bridge.go): the task, its run,
+// the script's hash, the counts of the start, the attempt, status and
+// exit code of the end, and who started it.
+func fleetTask(e *event) error {
+	l := e.l
+	l.str("neodesk.task.id", e.text("task_id"))
+	l.str("neodesk.task.kind", e.text("type"))
+	l.str("neodesk.task.name", e.text("task"))
+	l.str("neodesk.task.batch", e.text("batch"))
+	l.str("neodesk.task.run_id", e.text("run_id"))
+	switch status := e.text("status"); status {
+	case "":
+	case "success":
+		e.outcome = "success"
+	default:
+		e.outcome = "failure" // failed, timeout, unsupported, cancelled
+	}
+	l.str("neodesk.task.status", e.text("status"))
+	l.str("neodesk.task.script_sha256", e.text("script_sha256"))
+	for _, c := range []struct {
+		path, key string
+		min       int64
+	}{
+		{"neodesk.task.device_count", "device_count", 0},
+		{"neodesk.task.skipped_count", "skipped_count", 0},
+		{"neodesk.task.attempt", "attempt", 1},
+		{"neodesk.task.exit_code", "exit_code", -(1 << 53)},
+	} {
+		if err := e.count(c.path, c.min, c.key); err != nil {
+			return err
+		}
+	}
+	e.actor(e.text("started_by"))
 	return nil
 }
 

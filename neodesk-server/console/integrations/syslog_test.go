@@ -487,3 +487,30 @@ func TestCEFOfASessionEnd(t *testing.T) {
 		}
 	}
 }
+
+// TestCEFOfActivityEvents: a refused session and a device's task run in
+// CEF carry the address, the reason, the script's hash and the exit code.
+func TestCEFOfActivityEvents(t *testing.T) {
+	line := func(ev Event) string { return cefLine(ev, "4.0.1", severityOf(ev)) }
+	refused := line(Event{ID: "evt_2", Type: SessionRefused, Device: &Device{ID: "111111111"},
+		Data: map[string]any{"from_id": "222222222", "from_ip": "198.51.100.7", "reason": "initiator_feature_off", "feature": "file_transfer", "suppressed": float64(4)}})
+	for _, want := range []string{"|session.refused|session.refused|5|", "src=198.51.100.7", "cs2Label=sourceDeviceId cs2=222222222",
+		"reason=initiator_feature_off", "cs3Label=feature cs3=file_transfer", "cn2Label=suppressed cn2=4", "outcome=failure"} {
+		if !strings.Contains(refused, want) {
+			t.Errorf("%q lacks %q", refused, want)
+		}
+	}
+	run := line(Event{ID: "evt_3", Type: FleetRunFinished, Device: &Device{ID: "111111111"},
+		Data: map[string]any{"task_id": "7", "task": "Disk", "type": "script", "run_id": "41", "status": "failed", "exit_code": float64(2), "script_sha256": "abc123"}})
+	for _, want := range []string{"cs1Label=taskId cs1=7", "cs3Label=runId cs3=41", "cs5Label=task cs5=Disk", "fileHash=abc123", "cn3Label=exitCode cn3=2",
+		"cs6Label=status cs6=failed", "outcome=failure"} {
+		if !strings.Contains(run, want) {
+			t.Errorf("%q lacks %q", run, want)
+		}
+	}
+	alarm := line(Event{ID: "evt_4", Type: SessionAlarm, Data: map[string]any{"alarm": "ip_not_allowed", "from_ip": "203.0.113.9", "reported_by": "device"}})
+	if !strings.Contains(alarm, "|7|") || !strings.Contains(alarm, "act=ip_not_allowed") || !strings.Contains(alarm, "src=203.0.113.9") ||
+		!strings.Contains(alarm, "cs5Label=reportedBy cs5=device") {
+		t.Errorf("alarm %q", alarm)
+	}
+}
