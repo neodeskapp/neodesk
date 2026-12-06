@@ -82,19 +82,27 @@ type Command struct {
 	// one setting leaves the others alone.
 	Merge string `json:"merge,omitempty"`
 	// Follow is for a command whose route starts work the server does on
-	// its own and answers 202: the command then reads Follow.Route (a GET
-	// with the same path arguments) every two seconds until the field
-	// Follow.Until of the answer ("data.running") is no longer true, at
-	// most Follow.Seconds, and shows that last answer.
+	// its own and answers 202 with the work's id: the command then reads
+	// Follow.Route (a GET with the same path arguments) every two seconds
+	// until that work ended, at most Follow.Seconds, and shows that last
+	// answer (see Follow).
 	Follow   *Follow  `json:"follow,omitempty"`
 	Examples []string `json:"examples,omitempty"`
 }
 
-// Follow is how a command waits for work the server does on its own.
+// Follow is how a command waits for work the server does on its own. ID
+// is where the 202 names the work ("data.id"); Run is where the state
+// names the last work ("data.run"), with its id, its state ("done" once
+// it ended) and its result; Interrupted is where the state says the work
+// stopped half way ("data.interrupted"). Failures are the results that
+// end the command with a failure.
 type Follow struct {
-	Route   string `json:"route"`
-	Until   string `json:"until"`
-	Seconds int    `json:"seconds"`
+	Route       string   `json:"route"`
+	ID          string   `json:"id"`
+	Run         string   `json:"run"`
+	Interrupted string   `json:"interrupted"`
+	Failures    []string `json:"failures"`
+	Seconds     int      `json:"seconds"`
 }
 
 // Arg is a positional argument.
