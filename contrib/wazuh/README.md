@@ -7,20 +7,24 @@ entry) becomes a Wazuh alert with its own rule id, a level, groups,
 compliance tags and, for what looks like an attack, a MITRE ATT&CK
 technique.
 
-The pack is for Wazuh 4.x. CI checks every rule on Wazuh 4.10 and 4.14;
-older versions are not supported. Wazuh 5.0 has no XML rules and needs a
-pack of its own.
+The pack is for Wazuh 4.x. It is tested with Wazuh 4.10.5 and 4.14.11:
+CI checks every rule on both. Older versions are not supported.
 
 ## Files
 
 | File | What it is | Where it goes |
 |---|---|---|
-| `pack/neodesk_rules.xml` | The rules | `/var/ossec/etc/rules/` |
-| `pack/neodesk_decoders.xml` | A decoder for events that arrive over syslog | `/var/ossec/etc/decoders/` |
+| `pack/0011-neodesk_rules.xml` | The rules | `/var/ossec/etc/rules/` |
+| `pack/0011-neodesk_decoders.xml` | A decoder for events that arrive over syslog | `/var/ossec/etc/decoders/` |
 | `pack/neodesk_vectors.jsonl` | Test events, one per line, with the rule each must raise | stays here |
 | `pack/manifest.json` | Pack version, rule ids, minimum Wazuh version, the files' hashes | stays here |
 | `install.sh` | Installs, updates and removes the pack | run on the manager |
-| `analysisd.py` | Sends the test events through Wazuh's logtest and reloads the rules; `install.sh` uses it | stays here |
+| `neodesk_pack.py` | Does the work of `install.sh` with Wazuh's own Python; also sends the test events through logtest on its own | stays here |
+
+The names start with 0011 because Wazuh loads its own rule files and
+yours sorted together by name, and a rule can only hang on a rule loaded
+before it: 0011 comes right after Wazuh's rule templates and before your
+files, such as `local_rules.xml`.
 
 The files in `pack/` are generated from NeoDesk's list of events. Don't
 edit them: an update replaces them. The NeoDesk server writes the same
@@ -46,38 +50,48 @@ NeoDesk sends each event as one line of JSON that starts with
 
 ## Install
 
-On the Wazuh manager (on a cluster: the master, which copies the files to
-the workers), as root:
+On the Wazuh manager, as root, with Bash:
 
 ```sh
-sudo ./install.sh
+sudo bash install.sh
 ```
 
 The script:
 
 1. Checks the pack against its manifest and the Wazuh version.
-2. Copies `neodesk_rules.xml` and `neodesk_decoders.xml` into
+2. Copies `0011-neodesk_rules.xml` and `0011-neodesk_decoders.xml` into
    `/var/ossec/etc/rules` and `/var/ossec/etc/decoders`.
-3. Checks the configuration with `wazuh-analysisd -t`.
+3. Checks the configuration with `wazuh-analysisd -t`. A rule of yours
+   that would be dropped because it hangs on a rule the pack doesn't have
+   counts as a failure.
 4. Sends every test event through Wazuh's logtest, once as a JSON line and
    once as a syslog line, and checks the rule id, level, groups and
-   decoder of each.
+   decoder of each. Where a rule of yours hangs on the expected rule and
+   answers instead, the script lists it and counts it as passed.
 5. Has the manager load the new rules: Wazuh 4.13 and later reload them
    without a restart; older versions need a restart of the manager, which
    the script asks for first (`--yes` skips the question, `--no-reload`
-   leaves it to you).
+   leaves it to you, `--restart` restarts also on 4.13 and later).
 
-When a step fails, the script puts the previous files back. It only ever
-writes or removes files whose names start with `neodesk`.
+When a step fails, the script puts the previous files back. It writes only
+the pack's two file names, and only over files the pack wrote: it keeps a
+record of what it installed in `/var/ossec/var/neodesk-pack`. It refuses a
+file of that name the pack didn't write, and a pack file that was edited
+since the install unless you add `--force`, which keeps a copy of the
+edited file in the same folder. One run at a time.
 
 To install a pack the server exported, name its folder:
-`sudo ./install.sh --pack /path/to/neodesk-wazuh-pack`.
+`sudo bash install.sh --pack /path/to/neodesk-wazuh-pack`.
+
+On a cluster, install on the master, which copies the files to the
+workers. Workers of Wazuh 4.13 and later reload the rules after that copy;
+on older versions, restart the workers as well.
 
 By hand, without the script:
 
 ```sh
-sudo install -m 0660 -o wazuh -g wazuh pack/neodesk_rules.xml /var/ossec/etc/rules/
-sudo install -m 0660 -o wazuh -g wazuh pack/neodesk_decoders.xml /var/ossec/etc/decoders/
+sudo install -m 0660 -o wazuh -g wazuh pack/0011-neodesk_rules.xml /var/ossec/etc/rules/
+sudo install -m 0660 -o wazuh -g wazuh pack/0011-neodesk_decoders.xml /var/ossec/etc/decoders/
 sudo /var/ossec/bin/wazuh-analysisd -t
 sudo systemctl restart wazuh-manager
 ```
@@ -101,7 +115,7 @@ the pack with another base. Every id moves by the same amount, and the
 
 ```sh
 neodesk-server wazuh pack export --base 101000 --out neodesk-wazuh-pack
-sudo ./install.sh --pack neodesk-wazuh-pack
+sudo bash install.sh --pack neodesk-wazuh-pack
 ```
 
 ## Levels and groups
@@ -114,7 +128,7 @@ sudo ./install.sh --pack neodesk-wazuh-pack
 | 7 to 8 | Strong changes to access | A role or API token created, two-factor sign-in reset by an admin, a backup restored |
 | 10 | Something that looks like an attack | Locked out after failed sign-ins, a banned device signing in |
 
-Wazuh stores alerts from level 3, so every event with a rule of its own
+Wazuh stores alerts from level 3 by default, so every event with a rule of its own
 shows up. MITRE ATT&CK techniques are only on rules of level 8 and up.
 
 Every rule is in the group `neodesk` and in one group of its kind:
@@ -153,13 +167,14 @@ To check every rule at once, run the test events through logtest, as the
 install does:
 
 ```sh
-sudo /var/ossec/framework/python/bin/python3 analysisd.py logtest --vectors pack/neodesk_vectors.jsonl
+sudo /var/ossec/framework/python/bin/python3 neodesk_pack.py logtest --vectors pack/neodesk_vectors.jsonl
 ```
 
 ## Rules of your own
 
 Hang them on the pack's ids with `if_sid`, in a file of your own (not in
-`neodesk_rules.xml`, which an update replaces). For example, a louder alert
+`0011-neodesk_rules.xml`, which an update replaces; `local_rules.xml` works,
+since it loads after the pack). For example, a louder alert
 when a role changes outside office hours:
 
 ```xml
@@ -183,7 +198,7 @@ version; the header of each XML file names it too.
 ## Remove
 
 ```sh
-sudo ./install.sh --uninstall
+sudo bash install.sh --uninstall
 ```
 
 It removes the two files, checks the configuration and reloads or
