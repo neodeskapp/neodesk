@@ -113,29 +113,8 @@
      "code": "de",
      "extra": [],
      "missing": [],
-     "total": 11392,
-     "untranslated": [
-      {
-       "en_value": "Wazuh",
-       "key": "wazuh.title"
-      },
-      {
-       "en_value": "Indexer",
-       "key": "wazuh.side_indexer"
-      },
-      {
-       "en_value": "Cluster",
-       "key": "wazuh.cluster"
-      },
-      {
-       "en_value": "Wazuh {version}",
-       "key": "wazuh.detected_version"
-      },
-      {
-       "en_value": "Cluster {cluster}",
-       "key": "wazuh.detected_cluster"
-      }
-     ]
+     "total": 11397,
+     "untranslated": []
     }
    }
   }
