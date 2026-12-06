@@ -74,7 +74,7 @@ const used = usedKeys();
 const NAMES =
 	/NeoDesk|MeshAgent|MeshCentral|MeshID|RustDesk|Google Fonts|Wake-on-LAN|Windows|macOS|Linux|Docker|Base64|StartTLS|NameID|Entity ID|Assertion Consumer Service|Common Event Format/;
 
-/** Words German writes the same as English, as the console uses them */
+/** Words German writes the same as English, including the Wazuh product name and the terms Cluster and Indexer. */
 const SAME_IN_GERMAN = new Set(
 	`adapter alias app auto branding bucket chat claims client code codec companions compliance computer container cron
 	dashboards demo details display domain downloads emoji export facility firmware format gateway hardware hash
@@ -82,7 +82,7 @@ const SAME_IN_GERMAN = new Set(
 	normal offline online operator optional organisation passkey pause payload person ping port ports position
 	region relay scopes server software status support system tag tags team teams terminal test text ticket
 	tickets token tokens tooltip touch touchpad transport updates version webhooks website workflow workflows
-	zoom mbit indigo cyan`.split(/\s+/)
+	zoom mbit indigo cyan wazuh cluster indexer`.split(/\s+/)
 );
 const languages = fs.readdirSync(langDir).filter((f) => f.endsWith('.json'));
 

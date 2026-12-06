@@ -28,7 +28,9 @@
 			<ul>
 				{#each report.permissions as permission, i (i)}
 					<li>
-						<code>{permission.action}</code> <code>{permission.resource}</code>
+						<code
+							>{t('wazuh.permission_on', { action: permission.action, resource: permission.resource })}</code
+						>
 						<p>{permission.purpose}</p>
 						{#if permission.note}<p>{permission.note}</p>{/if}
 						{#if permission.denied?.length}

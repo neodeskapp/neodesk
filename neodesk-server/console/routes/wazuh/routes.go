@@ -95,9 +95,6 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	out := make([]listEntry, 0, len(all))
 	for _, c := range all {
 		target, err := s.EventTargetOf(r.Context(), c)
-		if errors.Is(err, core.ErrNotFound) {
-			continue
-		}
 		if h.refused(w, r, err) {
 			return
 		}

@@ -69,15 +69,26 @@ export async function pollLoopback(
 	read: (signal: AbortSignal) => Promise<EventTarget>,
 	update: (target: EventTarget) => void,
 	signal: AbortSignal,
-	interval = 2000
+	interval = 2000,
+	maxWait = 180_000
 ) {
-	let state = initial;
-	while (state?.state === 'pending') {
-		await delay(interval, signal);
-		const target = await read(signal);
-		signal.throwIfAborted();
-		update(target);
-		state = target.last_loopback;
+	if (initial?.state !== 'pending') return initial;
+	const deadline = new AbortController();
+	const timer = setTimeout(() => deadline.abort(), maxWait);
+	const reading = AbortSignal.any([signal, deadline.signal]);
+	let state: Loopback | null = initial;
+	try {
+		while (state?.state === 'pending') {
+			await delay(interval, reading);
+			const target = await read(reading);
+			reading.throwIfAborted();
+			update(target);
+			state = target.last_loopback;
+		}
+	} catch (error) {
+		if (!deadline.signal.aborted || signal.aborted) throw error;
+	} finally {
+		clearTimeout(timer);
 	}
 	return state;
 }

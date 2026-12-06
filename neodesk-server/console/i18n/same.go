@@ -16,7 +16,7 @@ var (
 	// placeholders are {name} and {{name}}.
 	placeholders = regexp.MustCompile(`\{\{?\w+\}?\}`)
 	// productNames are names that stay as they are in every language.
-	productNames = regexp.MustCompile(`NeoDesk(?: (?:Companion|Desktop|Viewer|Server|Console|Agent))?|RustDesk|MeshCentral|Mesh ?Agent|MeshID|Google Fonts|Wake-on-LAN|Common Event Format|Assertion Consumer Service|Entity ID|NameID|Windows Server|Rocky Linux|SDK Studio|Print Screen`)
+	productNames = regexp.MustCompile(`NeoDesk(?: (?:Companion|Desktop|Viewer|Server|Console|Agent))?|RustDesk|MeshCentral|Mesh ?Agent|MeshID|Google Fonts|Wake-on-LAN|Wazuh|Common Event Format|Assertion Consumer Service|Entity ID|NameID|Windows Server|Rocky Linux|SDK Studio|Print Screen`)
 	// emailAddresses are example addresses such as operator@example.com.
 	emailAddresses = regexp.MustCompile(`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`)
 	// textWords are the words of a text, digits ("Base64"), apostrophes
@@ -47,7 +47,7 @@ var sameInLanguage = map[string]map[string]bool{
 		header images import info intel internet layout link links live mail mails name normal
 		operator optional organisation passkey passkeys pause payload person position region
 		scopes status support system tag tags team teams test text tooltip touch touchpad
-		transport updates version workflow workflows zoom mbit indigo cyan admin administrator
+		transport updates version workflow workflows zoom mbit indigo cyan admin administrator cluster indexer
 		agent audio backup bit bronze debug desktop filter heartbeat information obsidian
 		original remote scan sign-on signal single slug standard start`),
 	"fr": wordSet(`actions action description version type message messages session sessions options
@@ -60,7 +60,7 @@ var sameInLanguage = map[string]map[string]bool{
 		sites sources standard table test violet workflow workflows`),
 	"nl": wordSet(`status details type platform open tags processor operator account accounts filter
 		database transport camera code passkeys adapter agent amber app auto client companions
-		compliance computer computers console container dashboard dashboards debounce desktop
+		compliance computer computers console container cluster dashboard dashboards debounce desktop
 		direct downloads feedback gateway images indigo label link machine mailbox media metrics
 		node passkey printer protocol scan score slug subnet tag team teams test titanium
 		toolkit tooltip updates uptime violet workflow workflows`),
@@ -83,7 +83,7 @@ var sameInLanguage = map[string]map[string]bool{
 	"cs": wordSet(`text server role monitoring interval agent bearer disk docker-compose export heartbeat
 		import program test workflow yml`),
 	"ro": wordSet(`status folder text system operator general transport format administrator agent audio
-		client computer container desktop direct experimental generic gradient indigo link local
+		client cluster computer container desktop direct experimental generic gradient indigo link local
 		manual normal obsidian prefix program protocol separator standard test valid violet`),
 	"id": wordSet(`status folder target system platform operator filter transport admin administrator audio
 		bit data debounce debug disk display domain file format header info label log manual

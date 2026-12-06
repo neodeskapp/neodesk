@@ -661,7 +661,7 @@ func (s *Service) orgMissing(ctx context.Context, c *Connection) bool {
 // deleted by the signal server, outside the console, so this runs every
 // minute (Run) under a lease.
 func (s *Service) PruneOrganizations(ctx context.Context) {
-	rows, err := s.o.DB.Query(ctx, `SELECT `+columns+` FROM wazuh_connections WHERE scope = ?`, ScopeOrganization)
+	rows, err := s.o.DB.Query(ctx, `SELECT `+connectionSelectColumns+` FROM wazuh_connections WHERE scope = ?`, ScopeOrganization)
 	if err != nil {
 		return
 	}

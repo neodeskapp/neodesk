@@ -8,13 +8,15 @@
 
     1. Webhooks                     lib/integrations/WebhooksSection.svelte
     2. Notification channels        lib/integrations/ChannelsSection.svelte
-    3. Ticket sync and mail intake  (part 3)
-    4. Inventory sync               (part 4)
+    3. Wazuh                        lib/integrations/wazuh/WazuhSection.svelte
+    4. Ticket sync and mail intake  (part 3)
+    5. Inventory sync               (part 4)
 
   A section gets `targets` and reads its own kinds with targets.ofKind();
   after a change it calls targets.put() or targets.drop(), so the notice
   follows. Nothing is drawn for a part that isn't there. The organizations
-  and device groups the sheets scope to load once here too.
+  and device groups the sheets scope to load once here too. Wazuh loads
+  its connections from its own list route.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';

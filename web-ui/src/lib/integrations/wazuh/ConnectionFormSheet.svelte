@@ -95,6 +95,7 @@
 				else if (Object.keys(body).length) connection = await updateConnection(connection.id, body);
 				onchange();
 			} catch (error) {
+				clearAdmin();
 				throw refused(error, values);
 			}
 			if (method === 'manual') {

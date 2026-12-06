@@ -107,12 +107,23 @@
 		}
 	}
 
+	const dashboardHref = $derived.by(() => {
+		const address = connection?.dashboard_url;
+		if (!address || !URL.canParse(address)) return null;
+		return new URL(address).protocol === 'https:' ? address : null;
+	});
+
 	const scopeName = $derived(
 		connection?.scope === 'server'
 			? t('recordings.scope_server')
 			: (organizations.find((org) => org.id === connection?.org_id)?.name ?? connection?.org_id)
 	);
 </script>
+
+{#snippet dashboardLink()}
+	{#if dashboardHref}<a href={dashboardHref} target="_blank" rel="noopener noreferrer">{dashboardHref}</a
+		>{/if}
+{/snippet}
 
 <Sheet wide title={connection?.name ?? name} subtitle={t('wazuh.title')} {onclose}>
 	{#if error}
@@ -125,6 +136,11 @@
 				items={[
 					{ label: t('wazuh.scope'), value: scopeName },
 					{ label: t('wazuh.api_address'), value: connection.api_url },
+					{ label: t('wazuh.indexer_address'), value: connection.indexer_url },
+					{
+						label: t('wazuh.dashboard_address'),
+						value: dashboardHref ? dashboardLink : connection.dashboard_url
+					},
 					{ label: t('wazuh.version'), value: connection.version },
 					...(connection.cluster_name ? [{ label: t('wazuh.cluster'), value: connection.cluster_name }] : [])
 				]}

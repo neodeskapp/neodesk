@@ -45,6 +45,7 @@
 		/>
 		<p><strong>{t(`wazuh.loopback_stage_${result.stage}`)}</strong></p>
 		<p>{result.message}</p>
+		{#if result.state === 'not_found'}<p>{t('wazuh.loopback_install_rules')}</p>{/if}
 	</div>
 {/if}
 

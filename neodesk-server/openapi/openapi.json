@@ -21711,13 +21711,19 @@
              "description": "The connections, oldest first",
              "items": {
               "allOf": [
-               {"$ref": "#/components/schemas/WazuhConnection"},
+               {
+                "$ref": "#/components/schemas/WazuhConnection"
+               },
                {
                 "type": "object",
                 "properties": {
-                 "events": {"$ref": "#/components/schemas/WazuhEventStatus"}
+                 "events": {
+                  "$ref": "#/components/schemas/WazuhEventStatus"
+                 }
                 },
-                "required": ["events"]
+                "required": [
+                 "events"
+                ]
                }
               ]
              }
@@ -21728,10 +21734,17 @@
              "items": {
               "type": "object",
               "properties": {
-               "id": {"type": "string"},
-               "name": {"type": "string"}
+               "id": {
+                "type": "string"
+               },
+               "name": {
+                "type": "string"
+               }
               },
-              "required": ["id", "name"]
+              "required": [
+               "id",
+               "name"
+              ]
              }
             }
            },
@@ -122736,7 +122749,7 @@
         "type": "null"
        }
       ],
-      "description": "Latest stored heartbeat check, or null until one completes."
+      "description": "Latest stored heartbeat check, including a pending check, or null before a check runs."
      }
     },
     "required": [

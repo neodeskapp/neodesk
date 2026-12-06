@@ -92,19 +92,21 @@
 						{/snippet}
 						{#snippet end()}
 							{@const state = testState(entry)}
-							<span class="states">
-								<Status
-									tone={state === 'ok' ? 'good' : state === 'failed' ? 'danger' : 'neutral'}
-									label={t(`wazuh.test_${state}`)}
-								/>
-								{#if entry.orphaned}<Status tone="warning" label={t('wazuh.orphaned_short')} />{/if}
-								{#if entry.setup_running}<Status tone="waiting" label={t('wazuh.busy_short')} />{/if}
-							</span>
-							<span class="events">
-								{#if !entry.events.enabled || entry.events.state === 'disabled'}<span
-										>{t('wazuh.events_off')}</span
-									>
-								{:else}<EventResult target={entry.events} compact />{/if}
+							<span class="row-status">
+								<span class="states">
+									<Status
+										tone={state === 'ok' ? 'good' : state === 'failed' ? 'danger' : 'neutral'}
+										label={t(`wazuh.test_${state}`)}
+									/>
+									{#if entry.orphaned}<Status tone="warning" label={t('wazuh.orphaned_short')} />{/if}
+									{#if entry.setup_running}<Status tone="waiting" label={t('wazuh.busy_short')} />{/if}
+								</span>
+								<span class="events">
+									{#if !entry.events.enabled || entry.events.state === 'disabled'}<span
+											>{t('wazuh.events_off')}</span
+										>
+									{:else}<EventResult target={entry.events} compact />{/if}
+								</span>
 							</span>
 						{/snippet}
 					</ListRow>
@@ -149,17 +151,14 @@
 	.scope {
 		display: block;
 	}
+	.row-status {
+		min-inline-size: min(12rem, 100%);
+	}
+	.row-status,
 	.states,
 	.events {
 		display: grid;
 		gap: var(--space-1);
-		min-width: 0;
 		text-align: start;
-	}
-	.states {
-		min-inline-size: min(9rem, 100%);
-	}
-	.events {
-		min-inline-size: min(12rem, 100%);
 	}
 </style>

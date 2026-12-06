@@ -141,6 +141,9 @@ const (
 
 // Connection is a row of wazuh_connections.
 type Connection struct {
+	eventSettingsJSON string
+	loopbackJSON      string
+
 	ID string
 	// Scope is ScopeServer or ScopeOrganization; OrgID names the
 	// organization of the second. Both are fixed when the connection is
@@ -212,6 +215,8 @@ const columns = `id, scope, org_id, name, enabled, api_url, api_user, api_passwo
 	setup_objects, api_password_pending, indexer_password_pending, setup_claim_token, setup_claim_until_ms, org_missing_since_ms,
 	revision, created_by, created_ms, updated_ms`
 
+const connectionSelectColumns = columns + `, event_settings, event_loopback`
+
 type scanner interface{ Scan(dest ...any) error }
 
 func scanConnection(row scanner) (*Connection, error) {
@@ -223,7 +228,7 @@ func scanConnection(row scanner) (*Connection, error) {
 		&c.IndexerUser, &c.IndexerPasswordSealed, &c.CACerts, &c.DashboardURL, &c.MinLevel, &agents, &alerts, &vulns, &sca,
 		&inventory, &c.Budget, &c.Version, &c.ClusterName, &c.DetectedMS, &c.LastTestMS, &ok, &c.LastTest, &c.SetupSuffix,
 		&owned, &c.APIPasswordPending, &c.IndexerPasswordPending, &c.ClaimToken, &c.ClaimUntilMS, &c.OrgMissingSinceMS,
-		&c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS)
+		&c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS, &c.eventSettingsJSON, &c.loopbackJSON)
 	if err != nil {
 		return nil, err
 	}
@@ -242,7 +247,7 @@ func scanConnection(row scanner) (*Connection, error) {
 var ErrNotFound = errors.New("wazuh: connection not found")
 
 func loadConnection(ctx context.Context, q store.Querier, id string) (*Connection, error) {
-	c, err := scanConnection(q.QueryRow(ctx, `SELECT `+columns+` FROM wazuh_connections WHERE id = ?`, id))
+	c, err := scanConnection(q.QueryRow(ctx, `SELECT `+connectionSelectColumns+` FROM wazuh_connections WHERE id = ?`, id))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -250,7 +255,7 @@ func loadConnection(ctx context.Context, q store.Querier, id string) (*Connectio
 }
 
 func listConnections(ctx context.Context, q store.Querier) ([]*Connection, error) {
-	rows, err := q.Query(ctx, `SELECT `+columns+` FROM wazuh_connections ORDER BY created_ms, id`)
+	rows, err := q.Query(ctx, `SELECT `+connectionSelectColumns+` FROM wazuh_connections ORDER BY created_ms, id`)
 	if err != nil {
 		return nil, err
 	}

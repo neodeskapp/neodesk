@@ -123,7 +123,7 @@ test('creates a Wazuh connection, reports failed and repeated tests, and enables
 		await page.keyboard.press('Escape');
 		await expect(detail).toHaveCount(0);
 		const row = section.getByRole('button', { name: new RegExp(name) });
-		await expect(row.getByText('Events on (File)')).toBeVisible();
+		await expect(row.getByText('Sending events (File)')).toBeVisible();
 		expect(
 			await section.locator('.connections').evaluate((list) => list.scrollWidth <= list.clientWidth)
 		).toBe(true);

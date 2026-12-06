@@ -13,7 +13,7 @@ import {
 	fileConfig,
 	loginBody
 } from '#lib/integrations/wazuh/forms.ts';
-import { eventState, pollLoopback, testDetails } from '#lib/integrations/wazuh/results.ts';
+import { eventState, loopbackTone, pollLoopback, testDetails } from '#lib/integrations/wazuh/results.ts';
 
 const saved: Connection = {
 	id: 'wzc_a',
@@ -206,6 +206,50 @@ describe('Wazuh test results', () => {
 		read.mockResolvedValueOnce(stopped);
 		await expect(pollLoopback(initial, read, update, signal, 0)).resolves.toBeNull();
 		expect(update).toHaveBeenLastCalledWith(stopped);
+	});
+
+	it('stops polling when the test event is not found', async () => {
+		const result = check('not_found', 'pipeline');
+		const read = vi.fn().mockResolvedValue({ ...target, last_loopback: result });
+		const update = vi.fn();
+		await expect(
+			pollLoopback(check('pending', 'queued'), read, update, new AbortController().signal, 0, 1000)
+		).resolves.toEqual(result);
+		expect(read).toHaveBeenCalledTimes(1);
+		expect(update).toHaveBeenCalledOnce();
+	});
+
+	it('limits polling even when a read is still in flight', async () => {
+		vi.useFakeTimers();
+		try {
+			const pending = check('pending', 'delivery');
+			const read = vi.fn(
+				(signal: AbortSignal) =>
+					new Promise<EventTarget>((_, reject) => {
+						signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+					})
+			);
+			const update = vi.fn();
+			const finished = pollLoopback(pending, read, update, new AbortController().signal, 2, 10);
+			await vi.advanceTimersByTimeAsync(10);
+			await expect(finished).resolves.toEqual(pending);
+			expect(read).toHaveBeenCalledOnce();
+			expect(read.mock.calls[0]?.[0].aborted).toBe(true);
+			expect(update).not.toHaveBeenCalled();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('uses the right tone for each test event state', () => {
+		expect(loopbackTone).toEqual({
+			pending: 'waiting',
+			not_checked: 'neutral',
+			not_sent: 'danger',
+			indexer_unreadable: 'danger',
+			not_found: 'warning',
+			found: 'good'
+		});
 	});
 
 	it('cancels the delay or an in-flight read when closing the connection', async () => {

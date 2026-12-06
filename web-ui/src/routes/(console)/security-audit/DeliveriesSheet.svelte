@@ -1,3 +1,9 @@
+<!--
+  A SIEM target's delivery log: its last 50 messages, newest first, with
+  time, event, result, attempts and what went wrong
+  (GET /api/integrations/targets/{id}/deliveries?limit=50). A wide details
+  sheet with Refresh and Close; opened from the target's row menu.
+-->
 <script lang="ts">
 	import { listDeliveries, type SyslogTarget } from '#lib/api/forwarding.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';

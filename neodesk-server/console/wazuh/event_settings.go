@@ -159,16 +159,13 @@ func (s *Service) EventTarget(ctx context.Context, id string) (EventTarget, erro
 	return s.EventTargetOf(ctx, c)
 }
 
-// EventTargetOf reads the event target for an already loaded connection.
+// EventTargetOf builds the event target from the same row as the connection.
 func (s *Service) EventTargetOf(ctx context.Context, c *Connection) (EventTarget, error) {
-	st, err := s.eventSettings(ctx, c.ID)
+	st, err := readEventSettings(c.eventSettingsJSON)
 	if err != nil {
 		return EventTarget{}, err
 	}
-	last, err := loadLoopback(ctx, s.o.DB, c.ID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return EventTarget{}, ErrNotFound
-	}
+	last, err := parseLoopback(c.loopbackJSON)
 	if err != nil {
 		return EventTarget{}, err
 	}

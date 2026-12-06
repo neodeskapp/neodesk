@@ -46,6 +46,7 @@
 	let target = $state.raw(untrack(() => initial));
 	let command = $state<'send' | 'reload' | null>(null);
 	let testError = $state('');
+	let pollExpired = $state(false);
 	let conflict = $state<'busy' | 'changed' | null>(null);
 	let logOpen = $state(false);
 	let logLoading = $state(false);
@@ -109,6 +110,7 @@
 	}
 
 	async function follow(initialResult: EventTarget['last_loopback'], current = controller()) {
+		pollExpired = false;
 		try {
 			const result = await pollLoopback(
 				initialResult,
@@ -116,7 +118,9 @@
 				(next) => (target = next),
 				current.signal
 			);
-			if (!current.signal.aborted && initialResult?.state === 'pending' && result?.state !== 'pending') {
+			if (current.signal.aborted) return;
+			pollExpired = result?.state === 'pending';
+			if (initialResult?.state === 'pending' && !pollExpired) {
 				if (!form.dirty && !form.busy) {
 					saved = target;
 					form.reset(eventForm(target));
@@ -215,6 +219,7 @@
 					<p><strong>{t('wazuh.file_path')}</strong></p>
 					{#if saved.file_path}
 						<ValueCopy value={saved.file_path} label={t('wazuh.file_path')} />
+						<p class="note">{t('wazuh.file_docker_hint')}</p>
 						<p class="note">{t('wazuh.agent_config_hint')}</p>
 						<CopyBlock value={fileConfig(saved.file_path)} label={t('wazuh.agent_config')} />
 					{:else}
@@ -297,17 +302,24 @@
 
 	<div class="commands">
 		<Button
-			busy={command === 'send' || (target.last_loopback?.state === 'pending' && !testError)}
-			disabled={target.state === 'disabled' || form.dirty || form.busy || disabled}
+			busy={command === 'send' || (target.last_loopback?.state === 'pending' && !testError && !pollExpired)}
+			disabled={target.state === 'disabled' ||
+				target.last_loopback?.state === 'pending' ||
+				form.dirty ||
+				form.busy ||
+				disabled}
 			onclick={send}>{t('wazuh.send_test_event')}</Button
 		>
-		{#if testError || conflict}
-			<Button busy={command === 'reload'} onclick={reload}>{t('wazuh.reload')}</Button>
+		{#if testError || conflict || pollExpired}
+			<Button busy={command === 'reload'} onclick={reload}>
+				{t(conflict ? 'wazuh.reload' : 'wazuh.loopback_refresh')}
+			</Button>
 		{/if}
 	</div>
 	{#if testError}<Notice tone="danger" message={testError} role="alert" />{/if}
 	<div class="live" aria-live="polite">
 		<EventResult {target} />
+		{#if pollExpired}<p class="note">{t('wazuh.loopback_wait_expired')}</p>{/if}
 	</div>
 
 	<Disclosure title={t('auditforward.deliveries')} level={4} bind:open={logOpen}>
@@ -333,6 +345,11 @@
 		margin: 0;
 		padding: 0;
 		border: 0;
+	}
+	fieldset > :global(.form-group),
+	fieldset > :global(.form-section) {
+		margin-block-start: 0;
+		margin-block-end: 0;
 	}
 	.file {
 		min-width: 0;
