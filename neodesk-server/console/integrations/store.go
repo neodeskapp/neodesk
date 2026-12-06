@@ -52,6 +52,8 @@ var tables = []struct{ sqlite, postgres string }{
 		`CREATE UNIQUE INDEX IF NOT EXISTS idx_integration_events_key ON integration_events(dedupe_key)`},
 	{`CREATE INDEX IF NOT EXISTS idx_integration_events_state ON integration_events(state, created_ms)`,
 		`CREATE INDEX IF NOT EXISTS idx_integration_events_state ON integration_events(state, created_ms)`},
+	{`CREATE INDEX IF NOT EXISTS idx_integration_events_unfanned ON integration_events(id) WHERE state IN (0, 1)`,
+		`CREATE INDEX IF NOT EXISTS idx_integration_events_unfanned ON integration_events(id) WHERE state IN (0, 1)`},
 	{`CREATE TABLE IF NOT EXISTS integration_targets (
 			id TEXT PRIMARY KEY,
 			kind TEXT NOT NULL,
@@ -138,6 +140,8 @@ var tables = []struct{ sqlite, postgres string }{
 		`CREATE INDEX IF NOT EXISTS idx_integration_deliveries_due ON integration_deliveries(status, next_ms)`},
 	{`CREATE INDEX IF NOT EXISTS idx_integration_deliveries_target ON integration_deliveries(target_id, created_ms)`,
 		`CREATE INDEX IF NOT EXISTS idx_integration_deliveries_target ON integration_deliveries(target_id, created_ms)`},
+	{`CREATE INDEX IF NOT EXISTS idx_integration_deliveries_wazuh_waiting ON integration_deliveries(target_id, created_ms) WHERE sink = 'wazuh' AND status = 'pending'`,
+		`CREATE INDEX IF NOT EXISTS idx_integration_deliveries_wazuh_waiting ON integration_deliveries(target_id, created_ms) WHERE sink = 'wazuh' AND status = 'pending'`},
 	// how far a feed of events got: the audit log's chain number
 	{`CREATE TABLE IF NOT EXISTS integration_cursors (
 			name TEXT PRIMARY KEY,

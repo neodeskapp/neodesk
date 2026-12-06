@@ -148,7 +148,7 @@ func (s *Service) sendOrdered(ctx context.Context, k OrderedSink, target string)
 	if keepPending {
 		// Workers fan out events concurrently. Wait until older events
 		// have all been routed before delivering this one.
-		query += ` AND NOT EXISTS (SELECT 1 FROM integration_events WHERE state <> 2 AND id < ?)`
+		query += ` AND NOT EXISTS (SELECT 1 FROM integration_events WHERE state IN (0, 1) AND id < ?)`
 		args = append(args, head.EventID)
 	}
 	res, err := s.o.DB.Exec(ctx, query, args...)
@@ -167,7 +167,7 @@ func (s *Service) sendOrdered(ctx context.Context, k OrderedSink, target string)
 			AND (locked_until_ms >= ? OR next_ms > ?)), 'z')`
 	args = []any{until, lock, k.Name(), target, head.EventID, k.Name(), target, head.EventID, now, now}
 	if keepPending {
-		tail += ` AND event_id < COALESCE((SELECT MIN(id) FROM integration_events WHERE state <> 2), 'z')`
+		tail += ` AND event_id < COALESCE((SELECT MIN(id) FROM integration_events WHERE state IN (0, 1)), 'z')`
 	}
 	tail += ` ORDER BY event_id, id LIMIT ?`
 	args = append(args, orderedBatch-1, now)

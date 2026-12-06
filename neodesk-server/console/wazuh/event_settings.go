@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"path/filepath"
 	"slices"
 	"time"
 
@@ -20,36 +21,41 @@ const (
 
 	DefaultEventBudget = 20
 	MaxEventBudget     = 30
+	EventBudgetReserve = 5
 )
 
 // EventSettings are the one event target of a connection. An empty
 // subscription receives every eligible event, including new types.
 type EventSettings struct {
-	Enabled       bool                `json:"enabled"`
-	Mode          string              `json:"mode"`
-	Events        []integrations.Type `json:"events"`
-	CustomFields  bool                `json:"custom_fields"`
-	RequestBudget int                 `json:"request_budget_count"`
-	SyslogAddress string              `json:"syslog_address"`
+	Enabled          bool                `json:"enabled"`
+	Mode             string              `json:"mode"`
+	Events           []integrations.Type `json:"events"`
+	IncludeFileNames bool                `json:"include_file_names"`
+	CustomFields     bool                `json:"custom_fields"`
+	RequestBudget    int                 `json:"request_budget_count"`
+	SyslogAddress    string              `json:"syslog_address"`
 }
 
 type EventInput struct {
-	Enabled       *bool                `json:"enabled"`
-	Mode          *string              `json:"mode"`
-	Events        *[]integrations.Type `json:"events"`
-	CustomFields  *bool                `json:"custom_fields"`
-	RequestBudget *int                 `json:"request_budget_count"`
-	SyslogAddress *string              `json:"syslog_address"`
+	Enabled          *bool                `json:"enabled"`
+	Mode             *string              `json:"mode"`
+	Events           *[]integrations.Type `json:"events"`
+	IncludeFileNames *bool                `json:"include_file_names"`
+	CustomFields     *bool                `json:"custom_fields"`
+	RequestBudget    *int                 `json:"request_budget_count"`
+	SyslogAddress    *string              `json:"syslog_address"`
 }
 
 type EventTarget struct {
 	EventSettings
-	ConnectionID  string              `json:"connection_id"`
-	State         string              `json:"state"`
-	Reason        string              `json:"reason"`
-	EligibleTypes []integrations.Type `json:"eligible_event_types"`
-	ScopeHint     string              `json:"scope_hint"`
-	SyslogHint    string              `json:"syslog_hint"`
+	FilePath             string              `json:"file_path"`
+	EffectiveEventBudget int                 `json:"effective_request_budget_count"`
+	ConnectionID         string              `json:"connection_id"`
+	State                string              `json:"state"`
+	Reason               string              `json:"reason"`
+	EligibleTypes        []integrations.Type `json:"eligible_event_types"`
+	ScopeHint            string              `json:"scope_hint"`
+	SyslogHint           string              `json:"syslog_hint"`
 }
 
 func ensureEventSettings(ctx context.Context, db *store.DB) error {
@@ -98,25 +104,27 @@ func (s *Service) eventSettings(ctx context.Context, id string) (EventSettings, 
 	return readEventSettings(raw)
 }
 
-func auditEvent(t integrations.Type) bool {
-	switch t {
-	case integrations.AuditEntry, integrations.SignInSucceeded, integrations.SignInFailed, integrations.SignInBlocked,
-		integrations.SignInLockedOut, integrations.SignInSecondFactorRequired, integrations.SignInSecondFactorFailed:
-		return true
-	}
-	return false
+func eventBudgetLimit(c *Connection) int {
+	return max(0, min(MaxEventBudget, c.Budget-EventBudgetReserve))
 }
 
 func (s *Service) eventView(ctx context.Context, c *Connection, st EventSettings) EventTarget {
 	out := EventTarget{EventSettings: st, ConnectionID: c.ID, State: "ready",
-		SyslogHint: "Wazuh's syslog input supports TCP and UDP without TLS."}
+		SyslogHint:           "Wazuh's syslog input supports TCP and UDP without TLS.",
+		EffectiveEventBudget: min(st.RequestBudget, eventBudgetLimit(c))}
+	if st.Mode == ModeFile && s.o.DataDir != "" {
+		out.FilePath, _ = filepath.Abs(filepath.Join(s.o.DataDir, "wazuh", "neodesk.json"))
+	}
 	for _, t := range integrations.Types {
-		if c.Scope != ScopeOrganization || !auditEvent(t) {
+		if c.Scope != ScopeOrganization || !integrations.IsAuditType(t) {
 			out.EligibleTypes = append(out.EligibleTypes, t)
 		}
 	}
 	if c.Scope == ScopeOrganization {
 		out.ScopeHint = "This target only receives events from its organization. Audit entries and sign-ins are unavailable for organization targets."
+		if st.Mode == ModeFile {
+			out.ScopeHint += " The host agent sends these events to the manager it is enrolled with."
+		}
 	}
 	switch {
 	case !st.Enabled || !c.Enabled:
@@ -125,6 +133,8 @@ func (s *Service) eventView(ctx context.Context, c *Connection, st EventSettings
 		out.State, out.Reason = "unavailable", errOrgGone.Message
 	case st.Mode == ModeFile && s.file.groupErr != nil:
 		out.State, out.Reason = "unavailable", s.file.groupErr.Error()
+	case st.Mode == ModeAPI && out.EffectiveEventBudget == 0:
+		out.State, out.Reason = "unavailable", "Increase the connection's request budget above five per minute to send API events."
 	case st.Mode == ModeAPI && c.Version == "":
 		out.State = "checking_version"
 	case st.Mode == ModeAPI:
@@ -172,7 +182,7 @@ func (s *Service) UpdateEventTarget(ctx context.Context, c *Connection, in Event
 	if in.Events != nil {
 		st.Events = []integrations.Type{}
 		for _, t := range *in.Events {
-			if !integrations.KnownType(t) || (c.Scope == ScopeOrganization && auditEvent(t)) {
+			if !integrations.KnownType(t) || (c.Scope == ScopeOrganization && integrations.IsAuditType(t)) {
 				return EventTarget{}, false, invalid("events", "Choose event types available to this connection.")
 			}
 			if !slices.Contains(st.Events, t) {
@@ -180,14 +190,18 @@ func (s *Service) UpdateEventTarget(ctx context.Context, c *Connection, in Event
 			}
 		}
 	}
+	if in.IncludeFileNames != nil {
+		st.IncludeFileNames = *in.IncludeFileNames
+	}
 	if in.CustomFields != nil {
 		st.CustomFields = *in.CustomFields
 	}
 	if in.RequestBudget != nil {
 		st.RequestBudget = *in.RequestBudget
 	}
-	if st.RequestBudget < 1 || st.RequestBudget > MaxEventBudget {
-		return EventTarget{}, false, invalid("request_budget_count", "Set an events request budget between 1 and 30 per minute.")
+	if st.RequestBudget < 1 || st.RequestBudget > MaxEventBudget ||
+		(in.RequestBudget != nil && st.RequestBudget > eventBudgetLimit(c)) {
+		return EventTarget{}, false, invalid("request_budget_count", "Set an events request budget between 1 and 30 per minute, leaving at least five requests per minute in the connection's budget.")
 	}
 	if in.SyslogAddress != nil {
 		st.SyslogAddress = *in.SyslogAddress
@@ -230,6 +244,10 @@ func (s *Service) wakeEventTarget(ctx context.Context, id string) {
 // restarts. Every request to the ingest endpoint counts, including
 // refused requests, the two halves of a 413, and an auth retry.
 func (s *Service) reserveEventRequest(ctx context.Context, c *Connection, limit int) error {
+	limit = min(limit, eventBudgetLimit(c))
+	if limit == 0 {
+		return &RequestError{Target: TargetAPI, Kind: KindRateLimited, Message: "The connection's request budget has no room for API events."}
+	}
 	for {
 		var raw string
 		var now int64

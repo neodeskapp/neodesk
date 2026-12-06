@@ -553,12 +553,10 @@ func (c *v4) sendAPI(ctx context.Context, method, path string, q url.Values, bod
 
 func eventAPIReason(raw string) string {
 	v, ok := ParseVersion(raw)
-	for _, cap := range v4Capabilities {
-		if cap.id == "events_api" && (!ok || v.Major != cap.since.Major || !v.AtLeast(cap.since)) {
-			return "Sending events through the API requires Wazuh 4.6 or later in the 4.x series."
-		}
+	if !ok {
+		return "NeoDesk could not determine the Wazuh version."
 	}
-	return ""
+	return (&v4{}).Supported(v)
 }
 
 // IngestEvents matches Wazuh's echoed lines against exactly the request

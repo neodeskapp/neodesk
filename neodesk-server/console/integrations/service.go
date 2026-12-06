@@ -318,7 +318,7 @@ func (s *Service) prepare(ctx context.Context, ev Event) Event {
 		// an audit entry or sign-in belongs to the organization its sealed
 		// reference names, or to none: never to the device's organization
 		// of today
-		if ev.OrganizationID == "" && !isAuditType(ev.Type) {
+		if ev.OrganizationID == "" && !IsAuditType(ev.Type) {
 			ev.OrganizationID = s.deviceOrg(ctx, ev.Device.ID)
 		}
 	}
@@ -381,7 +381,7 @@ func (s *Service) deviceOrg(ctx context.Context, id string) string {
 // sign-in events reach only targets without a scope, also when the entry
 // names a device or an organization.
 func (s *Service) InScope(ctx context.Context, scopeType, scopeID string, ev Event) bool {
-	if isAuditType(ev.Type) && scopeType != ScopeAll {
+	if IsAuditType(ev.Type) && scopeType != ScopeAll {
 		return false
 	}
 	switch scopeType {

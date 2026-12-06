@@ -324,6 +324,9 @@ func TestEventTargetRoutes(t *testing.T) {
 	if len(log.Deliveries) != 1 || log.Deliveries[0].Status != integrations.StatusSucceeded {
 		t.Fatalf("delivery log: %+v", log)
 	}
+	if replay := admin.Do("POST", "/api/integrations/deliveries/"+log.Deliveries[0].ID+"/redeliver", ""); replay.Status != http.StatusNotFound {
+		t.Fatalf("manual replay of a Wazuh delivery returned HTTP %d", replay.Status)
+	}
 	var detail struct {
 		Event integrations.Event `json:"event"`
 	}

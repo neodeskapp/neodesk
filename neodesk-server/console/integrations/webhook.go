@@ -209,7 +209,7 @@ func (e *endpoints) Targets(ctx context.Context, ev Event) ([]string, error) {
 		if _, own := PresetFor(t.Kind).(OwnSink); own {
 			continue // its own sink delivers to it
 		}
-		if isAuditType(ev.Type) && t.ScopeType != ScopeAll {
+		if IsAuditType(ev.Type) && t.ScopeType != ScopeAll {
 			continue
 		}
 		if named[t.ID] || t.Wants(ev.Type) && e.s.InScope(ctx, t.ScopeType, t.ScopeID, ev) {
@@ -249,7 +249,7 @@ const errAuditOutOfScope = "the integration is limited to an organization or a d
 // checked again as each delivery goes out, so one queued while the target
 // had no scope, or sent again later, doesn't reach it once it has one.
 func auditOutOfScope(t *Target, ev Event) bool {
-	return isAuditType(ev.Type) && t.ScopeType != ScopeAll
+	return IsAuditType(ev.Type) && t.ScopeType != ScopeAll
 }
 
 // Open opens a target's secrets.

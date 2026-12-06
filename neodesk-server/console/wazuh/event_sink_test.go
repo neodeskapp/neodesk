@@ -423,3 +423,30 @@ func TestEventFileGroupErrorIsLocalToFileMode(t *testing.T) {
 		t.Fatalf("an invalid file group interfered with syslog: %+v", view)
 	}
 }
+
+func TestEventFileNamesRequireOptIn(t *testing.T) {
+	s := testService(t, nil)
+	s.o.DataDir = t.TempDir()
+	t.Cleanup(s.closeEventFile)
+	q := eventQueue(t, s)
+	c := connect(t, s, newFake(t))
+	setEvents(t, s, c.ID, EventInput{Enabled: ptr(true)})
+	ev := integrations.Event{Type: integrations.SessionFileTransfer, Data: map[string]any{
+		"path": "/private/records", "file_name": "personal.txt", "size_bytes": int64(3221225477),
+	}}
+	q.Emit(t.Context(), ev)
+	q.Step(t.Context(), nil, nil)
+	setEvents(t, s, c.ID, EventInput{IncludeFileNames: ptr(true)})
+	q.Emit(t.Context(), ev)
+	q.Step(t.Context(), nil, nil)
+	lines := readEventFile(t, s.o.DataDir)
+	if len(lines) != 2 || strings.Contains(lines[0], "/private/records") || strings.Contains(lines[0], "personal.txt") ||
+		!strings.Contains(lines[1], "/private/records") || !strings.Contains(lines[1], "personal.txt") {
+		t.Fatalf("file names with and without opt-in: %v", lines)
+	}
+	for _, line := range lines {
+		if !strings.Contains(line, `"size":3221225477`) {
+			t.Fatalf("file size changed: %s", line)
+		}
+	}
+}

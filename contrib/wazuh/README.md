@@ -311,7 +311,8 @@ The target starts switched off. To enable it in the default file mode, run
 `neodesk wazuh events-update <id> -F enabled=true`. An empty event list
 subscribes to every eligible type. An organization connection receives
 only its organization's events and excludes audit entries and sign-ins.
-Custom device fields are off by default. When enabled, restricted fields
+File paths and file names are off by default. Enable them explicitly
+with `--include-file-names=true`. Custom device fields are off by default. When enabled, restricted fields
 and fields from other organizations are excluded.
 
 Pending deliveries keep their order and use the current settings when
@@ -324,7 +325,12 @@ transport offers below. Use `neodesk.event.id` to identify duplicates.
 ### File
 
 A delivery is acknowledged when NeoDesk has written and synced its line
-to `<data dir>/wazuh/neodesk.json`. The Wazuh agent on that host reads the
+to `<data dir>/wazuh/neodesk.json`. The target's GET response reports the absolute path as `file_path`. On a
+native installation it is `wazuh/neodesk.json` under the console's
+`DATA_DIR`, which defaults to the `data` folder under `CONSOLE_DIR`. The
+Compose example puts it at `/app/data/wazuh/neodesk.json` in the
+container and `/var/lib/neodesk/wazuh/neodesk.json` on the host. The
+Wazuh agent on that host reads the
 file and Wazuh attributes the events to that agent. Use the fixed path
 in [localfile.xml](localfile.xml) and keep `only-future-events` set to
 `no`. Configure the agent on every host in a NeoDesk cluster with this
@@ -340,7 +346,8 @@ installation, use NeoDesk's current `PGID` as `WAZUH_FILE_GID`. Point the
 agent at the host path and restart it after changing its configuration.
 
 Only one connection can enable file mode. The agent reading this path
-has a single destination. Before moving the file to a different Wazuh
+has a single destination. Even for a connection scoped to an organization,
+the file goes to the manager the host agent is enrolled with. Before moving the file to a different Wazuh
 server, account for the events already in the current and rotated files.
 
 The writer rotates by rename at 50 MB and keeps five rotated files.
@@ -352,10 +359,11 @@ separately.
 
 ### API and syslog
 
-Use API mode with Wazuh 4.6 or later in the 4.x series and a Wazuh API
+Use API mode with Wazuh 4.8 or later in the 4.x series and a Wazuh API
 user with `event:ingest`. NeoDesk sends at most 100 lines per request,
 defaulting to 20 requests per minute and allowing up to 30. The
-connection's own request budget also applies. Wazuh's answer confirms
+connection's own request budget also applies and reserves five requests
+per minute for other operations. Wazuh's answer confirms
 which lines it passed to analysisd. NeoDesk retries transient refusals
 and keeps confirmed lines out of subsequent attempts. This mode attributes
 events to the manager.

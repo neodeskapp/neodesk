@@ -64,7 +64,8 @@ func AuditType(action string) Type {
 	return AuditEntry
 }
 
-func isAuditType(t Type) bool {
+// IsAuditType reports whether a type comes from the audit or sign-in feed.
+func IsAuditType(t Type) bool {
 	return t == AuditEntry || strings.HasPrefix(string(t), "signin.")
 }
 
@@ -265,7 +266,7 @@ func (s *Service) wantedAuditTypes(ctx context.Context) (map[Type]bool, error) {
 			continue // audit entries belong to no organization or group
 		}
 		for _, e := range t.Events {
-			if isAuditType(e) {
+			if IsAuditType(e) {
 				out[e] = true
 			}
 		}
@@ -285,7 +286,7 @@ func (s *Service) wantedAuditTypes(ctx context.Context) (map[Type]bool, error) {
 			return nil, err
 		}
 		for _, t := range types {
-			if isAuditType(t) {
+			if IsAuditType(t) {
 				out[t] = true
 			}
 		}

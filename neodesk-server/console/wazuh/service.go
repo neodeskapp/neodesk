@@ -68,7 +68,7 @@ func New(o Options) *Service {
 }
 
 // Collector is the service's metrics.
-func (s *Service) Collector() *Collector { return &Collector{m: s.metrics} }
+func (s *Service) Collector() *Collector { return &Collector{m: s.metrics, service: s} }
 
 func (s *Service) waiting() map[string]int {
 	s.mu.Lock()

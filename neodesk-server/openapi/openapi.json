@@ -19591,7 +19591,7 @@
    "post": {
     "operationId": "integrationsRedeliver",
     "summary": "Send a delivery again",
-    "description": "Queues the same delivery again, due now: a delivery that ended starts over as pending with 0 attempts, a pending one becomes due now. The sending happens in the background; the answer is the delivery as queued. Writes integration_redelivered to the audit log.",
+    "description": "Queues the same delivery again, due now: a delivery that ended starts over as pending with 0 attempts, a pending one becomes due now. The sending happens in the background; the answer is the delivery as queued. Wazuh deliveries are retried by their ordered queue and this operation returns 404 for them. Writes integration_redelivered to the audit log.",
     "tags": [
      "integrations"
     ],
@@ -122447,7 +122447,7 @@
      },
      "mode": {
       "type": "string",
-      "description": "The destination: the host agent's file, Wazuh's API, or the manager's syslog input.",
+      "description": "The destination. In file mode the host agent sends these events to its enrolled manager, including events scoped to one organization. API mode works with Wazuh 4.8 and later 4.x releases. Syslog sends to the manager input.",
       "enum": [
        "file",
        "api",
@@ -122462,6 +122462,11 @@
        "type": "string"
       }
      },
+     "include_file_names": {
+      "type": "boolean",
+      "description": "Include the folder path and file name in session.file_transfer events.",
+      "default": false
+     },
      "custom_fields": {
       "type": "boolean",
       "description": "Send eligible custom device fields as strings. Restricted fields stay private.",
@@ -122469,7 +122474,7 @@
      },
      "request_budget_count": {
       "type": "integer",
-      "description": "Maximum API events requests in any minute, within the connection's request budget.",
+      "description": "Requested API events calls per minute. At most 30 and at least five requests below the connection's request budget. A later reduction to the connection budget also reduces the effective events budget.",
       "minimum": 1,
       "maximum": 30,
       "default": 20
@@ -122490,7 +122495,7 @@
      },
      "mode": {
       "type": "string",
-      "description": "The destination: the host agent's file, Wazuh's API, or the manager's syslog input.",
+      "description": "The destination. In file mode the host agent sends these events to its enrolled manager, including events scoped to one organization. API mode works with Wazuh 4.8 and later 4.x releases. Syslog sends to the manager input.",
       "enum": [
        "file",
        "api",
@@ -122505,6 +122510,11 @@
        "type": "string"
       }
      },
+     "include_file_names": {
+      "type": "boolean",
+      "description": "Include the folder path and file name in session.file_transfer events.",
+      "default": false
+     },
      "custom_fields": {
       "type": "boolean",
       "description": "Send eligible custom device fields as strings. Restricted fields stay private.",
@@ -122512,7 +122522,7 @@
      },
      "request_budget_count": {
       "type": "integer",
-      "description": "Maximum API events requests in any minute, within the connection's request budget.",
+      "description": "Requested API events calls per minute. At most 30 and at least five requests below the connection's request budget. A later reduction to the connection budget also reduces the effective events budget.",
       "minimum": 1,
       "maximum": 30,
       "default": 20
@@ -122520,6 +122530,16 @@
      "syslog_address": {
       "type": "string",
       "description": "Wazuh manager's syslog address, tcp:// or udp://. Required for syslog mode. Wazuh's syslog input uses no TLS."
+     },
+     "file_path": {
+      "type": "string",
+      "description": "The absolute path of the file the agent reads in file mode, or empty in other modes."
+     },
+     "effective_request_budget_count": {
+      "type": "integer",
+      "description": "The effective rate of API events requests per minute, after reserving five of the connection's requests per minute for other operations.",
+      "minimum": 0,
+      "maximum": 30
      },
      "connection_id": {
       "type": "string",
@@ -122560,9 +122580,12 @@
      "enabled",
      "mode",
      "events",
+     "include_file_names",
      "custom_fields",
      "request_budget_count",
      "syslog_address",
+     "file_path",
+     "effective_request_budget_count",
      "connection_id",
      "state",
      "reason",

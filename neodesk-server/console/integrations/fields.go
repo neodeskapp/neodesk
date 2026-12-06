@@ -2,6 +2,7 @@ package integrations
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 )
@@ -53,14 +54,17 @@ func (s *Service) FieldsFor(ctx context.Context, t *Target, ev Event) Event {
 // and a notification channel never gets them.
 const IncludeFileNames = "include_file_names"
 
-// fileNamesFor is ev as a target may see it: a file transfer's path and
-// file name are empty unless the target is a webhook or syslog target that
-// switched IncludeFileNames on. The queue keeps them.
+// fileNamesFor applies the subscription settings of a webhook, syslog
+// target or notification channel.
 func fileNamesFor(t *Target, ev Event) Event {
-	if ev.Type != SessionFileTransfer || ev.Data == nil {
-		return ev
-	}
-	if (t.Kind == KindWebhook || t.Kind == KindSyslog) && t.Settings[IncludeFileNames] == true {
+	include := (t.Kind == KindWebhook || t.Kind == KindSyslog) && t.Settings[IncludeFileNames] == true
+	return FileNamesFor(ev, include)
+}
+
+// FileNamesFor filters a file-transfer event for a particular receiver.
+// It preserves the exact numbers read from the queue.
+func FileNamesFor(ev Event, include bool) Event {
+	if include || ev.Type != SessionFileTransfer || ev.Data == nil {
 		return ev
 	}
 	data := make(map[string]any, len(ev.Data))
@@ -69,5 +73,14 @@ func fileNamesFor(t *Target, ev Event) Event {
 	}
 	data["path"], data["file_name"] = "", ""
 	ev.Data = data
+	if ev.rawData != nil {
+		var exact map[string]json.RawMessage
+		if err := json.Unmarshal(ev.rawData, &exact); err == nil && exact != nil {
+			exact["path"], exact["file_name"] = json.RawMessage(`""`), json.RawMessage(`""`)
+			ev.rawData, _ = json.Marshal(exact)
+		} else {
+			ev.rawData = nil
+		}
+	}
 	return ev
 }

@@ -12508,7 +12508,16 @@
     }
    ],
    "description": "Pass the fields to change with -f key=value, -F key=json or --data JSON. Pending deliveries keep their place when the mode changes. One connection can reserve the server's event file. Organization targets receive only events from their organization and exclude audit entries and sign-ins. Writes wazuh_events_changed to the audit log.",
-   "permission": "server.config"
+   "permission": "server.config",
+   "flags": [
+    {
+     "name": "include-file-names",
+     "in": "body",
+     "type": "bool",
+     "field": "include_file_names",
+     "help": "Include transferred file names and paths"
+    }
+   ]
   },
   {
    "name": "wazuh events-deliveries",

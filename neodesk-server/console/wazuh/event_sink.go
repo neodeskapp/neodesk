@@ -74,7 +74,7 @@ func (k *eventSink) Targets(ctx context.Context, ev integrations.Event) ([]strin
 	}
 	var out []string
 	for _, c := range candidates {
-		if c.scope == ScopeOrganization && (auditEvent(ev.Type) || s.orgMissing(ctx, &Connection{Scope: c.scope, OrgID: c.org})) {
+		if c.scope == ScopeOrganization && (integrations.IsAuditType(ev.Type) || s.orgMissing(ctx, &Connection{Scope: c.scope, OrgID: c.org})) {
 			continue
 		}
 		st, err := readEventSettings(c.raw)
@@ -109,7 +109,7 @@ func (k *eventSink) Ready(ctx context.Context, id string) bool {
 	st, err := k.wazuh.eventSettings(ctx, id)
 	return err == nil && st.Enabled &&
 		(st.Mode != ModeFile || k.wazuh.file.groupErr == nil && k.wazuh.holdsEventFile()) &&
-		(st.Mode != ModeAPI || c.Version == "" || eventAPIReason(c.Version) == "")
+		(st.Mode != ModeAPI || eventBudgetLimit(c) > 0 && (c.Version == "" || eventAPIReason(c.Version) == ""))
 }
 
 func (k *eventSink) SendOrdered(ctx context.Context, id string, evs []integrations.Event, _ []*integrations.Delivery) []integrations.Attempt {
@@ -162,7 +162,7 @@ func (k *eventSink) send(ctx context.Context, c *Connection, st EventSettings, e
 
 	lines := make([][]byte, 0, size)
 	for _, ev := range evs[:size] {
-		if c.Scope == ScopeOrganization && (ev.OrganizationID != c.OrgID || auditEvent(ev.Type)) {
+		if c.Scope == ScopeOrganization && (ev.OrganizationID != c.OrgID || integrations.IsAuditType(ev.Type)) {
 			if len(lines) == 0 {
 				return []integrations.Attempt{{Skipped: true, Err: "the event is outside this connection's scope"}}
 			}
@@ -218,7 +218,7 @@ func (k *eventSink) encode(ctx context.Context, c *Connection, st EventSettings,
 			in.Fields = q.FieldsFor(ctx, t, ev).Device.Fields
 		}
 	}
-	return encode.Encode(ev, in)
+	return encode.Encode(integrations.FileNamesFor(ev, st.IncludeFileNames), in)
 }
 
 func eventEncodeError(err error) integrations.Attempt {
