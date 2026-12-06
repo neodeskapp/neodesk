@@ -23,17 +23,22 @@ type fakeWazuhJobs struct {
 	answered []WazuhAgentRun
 	// deviceKeys are the signing keys the enrolments were asked with
 	deviceKeys [][]byte
+	// decide replaces the decision when set
+	decide func(runID int64) EnrolmentDecision
 }
 
-func (f *fakeWazuhJobs) Enrolment(deviceID string, runID int64, job json.RawMessage, deviceKey []byte) json.RawMessage {
+func (f *fakeWazuhJobs) Enrolment(deviceID string, runID int64, job json.RawMessage, deviceKey []byte) (json.RawMessage, EnrolmentDecision) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.deviceKeys = append(f.deviceKeys, deviceKey)
+	if f.decide != nil {
+		return nil, f.decide(runID)
+	}
 	if runID != f.runID || f.key == "" {
-		return nil
+		return nil, EnrolmentHold
 	}
 	raw, _ := json.Marshal(map[string]string{"agent_id": "017", "agent_name": "host-" + deviceID, "key": f.key})
-	return raw
+	return raw, EnrolmentSend
 }
 
 func (f *fakeWazuhJobs) RunAnswered(deviceID string, run WazuhAgentRun) {
@@ -233,5 +238,54 @@ func TestWazuhAgentRunEndsReachTheService(t *testing.T) {
 	}
 	if srv.WithdrawWazuhAgentRun(taskID, runID, "again") {
 		t.Error("an ended run was withdrawn twice")
+	}
+}
+
+// A command the Wazuh service holds back stays queued; one it withdraws
+// never goes out and its run ends. Without the service nothing goes out.
+func TestWazuhAgentCommandsHeldAndWithdrawn(t *testing.T) {
+	srv, deviceID, deviceUUID, devicePriv, responsePub, responsePriv := newConnectionModeFixture(t)
+	if err := srv.db.CreateOrganization(&db.Organization{ID: "org-w", Name: "W", Slug: "w", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
+		t.Fatal(err)
+	}
+	if err := srv.db.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-w", DeviceID: deviceID}); err != nil {
+		t.Fatal(err)
+	}
+	payload := desktopIdentity(deviceID, deviceUUID, "")
+	_, runID, err := srv.QueueWazuhAgentTask("", "org-w", deviceID, "Install the Wazuh agent", json.RawMessage(wazuhTestJob))
+	if err != nil {
+		t.Fatal(err)
+	}
+	seq := uint64(0)
+	answer := func() []any {
+		seq++
+		resp := postHeartbeat(t, srv, deviceID, deviceUUID, sealClientHeartbeat(t, srv, deviceID, devicePriv, seq, payload, responsePub))
+		commands, _ := openSealedHeartbeat(t, srv, resp, responsePriv)["telemetry_commands"].([]any)
+		return commands
+	}
+	if got := answer(); len(got) != 0 {
+		t.Fatalf("without the Wazuh service: %v", got)
+	}
+	jobs := &fakeWazuhJobs{decide: func(int64) EnrolmentDecision { return EnrolmentHold }}
+	srv.SetWazuhAgentJobs(jobs)
+	if got := answer(); len(got) != 0 {
+		t.Fatalf("held: %v", got)
+	}
+	if len(commandsNamed(t, srv.db, deviceID, fleetRunCommand)) != 1 {
+		t.Fatal("a held command left the queue")
+	}
+	jobs.mu.Lock()
+	jobs.decide = func(id int64) EnrolmentDecision {
+		if id != runID {
+			t.Errorf("asked about run %d", id)
+		}
+		return EnrolmentWithdraw
+	}
+	jobs.mu.Unlock()
+	if got := answer(); len(got) != 0 {
+		t.Fatalf("withdrawn: %v", got)
+	}
+	if n := len(commandsNamed(t, srv.db, deviceID, fleetRunCommand)); n != 0 {
+		t.Fatalf("%d commands still wait after the withdrawal", n)
 	}
 }

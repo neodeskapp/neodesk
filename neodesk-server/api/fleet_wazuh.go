@@ -49,16 +49,30 @@ type WazuhAgentRun struct {
 
 // WazuhAgentJobs is what the console's Wazuh service gives the fleet.
 type WazuhAgentJobs interface {
-	// Enrolment is the enrolment object for run runID of the device, for
-	// a sealed answer only; nil when there is none. job is the run's
-	// wazuh_agent object, deviceKey the signing key the device's
-	// heartbeat was verified with.
-	Enrolment(deviceID string, runID int64, job json.RawMessage, deviceKey []byte) json.RawMessage
+	// Enrolment decides on the command of run runID of the device for a
+	// sealed answer: send it (with the enrolment object when there is
+	// one), hold it back for now, or withdraw the run. job is the run's
+	// wazuh_agent object, deviceKey the signing key the server pinned for
+	// the device, which verified its heartbeat.
+	Enrolment(deviceID string, runID int64, job json.RawMessage, deviceKey []byte) (json.RawMessage, EnrolmentDecision)
 	// RunAnswered is told of each answer of a wazuh_agent run and of its
 	// end by a cancel or a timeout (Answer empty), after the
 	// run was updated. It must not block: the heartbeat waits for it.
 	RunAnswered(deviceID string, run WazuhAgentRun)
 }
+
+// EnrolmentDecision is what becomes of a wazuh_agent command in a sealed
+// answer.
+type EnrolmentDecision int
+
+const (
+	// EnrolmentSend sends the command.
+	EnrolmentSend EnrolmentDecision = iota
+	// EnrolmentHold leaves it queued for a later answer.
+	EnrolmentHold
+	// EnrolmentWithdraw ends its run: the command never goes out.
+	EnrolmentWithdraw
+)
 
 type wazuhJobsHolder struct{ jobs WazuhAgentJobs }
 
@@ -166,52 +180,69 @@ func fleetCommandArgs(task *db.FleetTask, run *db.FleetRun, timeout int) (any, t
 // that goes out in clear, and never in the stored command.
 func (s *Server) wazuhEnrolments(deviceID string, commands []queuedTelemetryCommand) []queuedTelemetryCommand {
 	jobs := s.wazuhJobs()
-	if jobs == nil {
-		return commands
-	}
 	var deviceKey []byte
-	out := make([]queuedTelemetryCommand, len(commands))
-	copy(out, commands)
-	for i, c := range out {
-		if c.Command != fleetRunCommand {
+	out := make([]queuedTelemetryCommand, 0, len(commands))
+	for _, c := range commands {
+		args, runID, taskID, ok := wazuhCommand(c)
+		if !ok {
+			out = append(out, c)
 			continue
 		}
-		var args map[string]json.RawMessage
-		if json.Unmarshal(c.Args, &args) != nil {
-			continue
-		}
-		var typ string
-		var runID int64
-		if json.Unmarshal(args["type"], &typ) != nil || typ != FleetTypeWazuhAgent || json.Unmarshal(args["run_id"], &runID) != nil {
+		// Without the Wazuh service, or without the device's pinned key,
+		// the command waits
+		if jobs == nil {
 			continue
 		}
 		if deviceKey == nil {
 			peer, err := s.db.GetPeer(deviceID)
 			if err != nil || peer == nil || len(peer.PK) == 0 {
-				return commands
+				continue
 			}
 			deviceKey = peer.PK
 		}
-		enrolment := jobs.Enrolment(deviceID, runID, args["wazuh_agent"], deviceKey)
-		if enrolment == nil {
+		enrolment, decision := jobs.Enrolment(deviceID, runID, args["wazuh_agent"], deviceKey)
+		switch decision {
+		case EnrolmentHold:
+			continue
+		case EnrolmentWithdraw:
+			// A stale ensure must not reach the device at all
+			s.WithdrawWazuhAgentRun(taskID, runID, "Withdrawn: the device, its organization or the connection changed since the task was made.")
 			continue
 		}
-		var job map[string]json.RawMessage
-		if json.Unmarshal(args["wazuh_agent"], &job) != nil || job == nil {
-			continue
+		if enrolment != nil {
+			var job map[string]json.RawMessage
+			if json.Unmarshal(args["wazuh_agent"], &job) != nil || job == nil {
+				continue
+			}
+			job["enrolment"] = enrolment
+			raw, err := json.Marshal(job)
+			if err != nil {
+				continue
+			}
+			args["wazuh_agent"] = raw
+			if c.Args, err = json.Marshal(args); err != nil {
+				continue
+			}
 		}
-		job["enrolment"] = enrolment
-		raw, err := json.Marshal(job)
-		if err != nil {
-			continue
-		}
-		args["wazuh_agent"] = raw
-		if raw, err = json.Marshal(args); err != nil {
-			continue
-		}
-		out[i].Args = raw
+		out = append(out, c)
 	}
 	return out
+}
+
+// wazuhCommand reads a fleet.run command of a wazuh_agent task: its
+// arguments, run and task; ok is false for any other command.
+func wazuhCommand(c queuedTelemetryCommand) (args map[string]json.RawMessage, runID, taskID int64, ok bool) {
+	if c.Command != fleetRunCommand || json.Unmarshal(c.Args, &args) != nil {
+		return nil, 0, 0, false
+	}
+	var typ string
+	if json.Unmarshal(args["type"], &typ) != nil || typ != FleetTypeWazuhAgent {
+		return nil, 0, 0, false
+	}
+	if json.Unmarshal(args["run_id"], &runID) != nil || json.Unmarshal(args["task_id"], &taskID) != nil {
+		return nil, 0, 0, false
+	}
+	return args, runID, taskID, true
 }
 
 // wazuhRunAnswered tells the Wazuh service of an answer to a run.
