@@ -136,8 +136,8 @@ type Sequence struct {
 	// sequence that must not fire ends in a row's own rule.
 	Fires bool
 	// Lists sets lists for the sequence: nil leaves them as they are
-	// (the sequence doesn't depend on them), an entry with no lines needs
-	// that list empty. Entries are lines "key:value".
+	// (the sequence doesn't depend on them); each named list gets exactly
+	// these lines "key:value" (Placeholder alone: the list as shipped).
 	Lists map[string][]string
 	Steps []Step
 }
@@ -208,14 +208,30 @@ type List struct {
 
 // Key and value patterns of the lists. A CDB key ends at the first colon
 // unless the whole key is in double quotes, and a double quote inside a
-// key breaks the lookup (measured on 4.14.11); a line without a colon is
-// skipped, which is what the header lines use.
+// key breaks the lookup (measured on 4.14.11). Wazuh's API takes a list
+// (PUT /lists/files) only when every line is key:value with an unquoted
+// key free of spaces, colons and quotes or a quoted one of letters,
+// digits, _, -, : and spaces, and a value free of colons and quotes
+// (validate_cdb_list in framework/wazuh/core/cdb_list.py at v4.14.11 and
+// v4.10.5; APIListLine). The patterns stay inside that.
 const (
 	idPattern     = `^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$`
 	digitsPattern = `^[0-9]{1,20}$`
-	hostPattern   = `^(?:[a-z0-9][a-z0-9.-]{0,252}|[0-9.]{7,15}|"[0-9a-f:.]{2,45}")$`
-	namePattern   = `^[^"\x00-\x1f\x7f]{0,200}$`
+	hostPattern   = `^(?:[a-z0-9][a-z0-9.-]{0,252}|[0-9.]{7,15}|"[0-9a-f:]{2,39}")$`
+	namePattern   = `^[^:"\x00-\x1f\x7f]{0,200}$`
 )
+
+// Placeholder is the one entry every list ships with. Wazuh's API refuses
+// an empty list (error 1112) and lines without a colon (1800), so a list
+// can't ship with a header or no lines. Its key starts with an underscore,
+// which no key pattern of the lists allows: no device id, account id, host
+// name or agent id can match it, and the rules stay quiet. NeoDesk drops
+// it when it fills a list.
+const Placeholder = "_neodesk_none:no entries yet"
+
+// APIListLine is the pattern Wazuh's API holds every line of a list to
+// (validate_cdb_list at v4.14.11 and v4.10.5), written for Go.
+const APIListLine = `^(?:"[\w\-: ]+?"|[^:"\s]+):(?:"[\w\-: ]*?"|[^:"]*)$`
 
 var lists = []List{
 	{Name: ListServers, Key: "host name or address of a NeoDesk server or relay (IPv6 in double quotes)", Value: "server or relay",
@@ -656,7 +672,7 @@ func sequencesOf(c CorrelationRow) []Sequence {
 		return []Sequence{
 			{Name: "a session to a device of the list, by the manager's clock", Fires: true, Lists: hours, Steps: []Step{listed}},
 			{Name: "a session to a device not in the list", Lists: hours, Steps: []Step{session(seqOther)}},
-			{Name: "a session while the list is empty", Lists: map[string][]string{ListWorkHours: {}}, Steps: []Step{session(seqWorkHours)}},
+			{Name: "a session while the list holds only its placeholder", Lists: map[string][]string{ListWorkHours: {Placeholder}}, Steps: []Step{session(seqWorkHours)}},
 		}
 	case 906:
 		session := func(device string, offset int) Step {
@@ -664,11 +680,11 @@ func sequencesOf(c CorrelationRow) []Sequence {
 		}
 		return []Sequence{
 			{Name: "a session to a critical device", Fires: true,
-				Lists: map[string][]string{ListCriticalDevices: {seqCritical + ":Domain controller"}, ListWorkHours: {}},
+				Lists: map[string][]string{ListCriticalDevices: {seqCritical + ":Domain controller"}, ListWorkHours: {Placeholder}},
 				Steps: []Step{session(seqCritical, c.Offset)}},
 			{Name: "a session to a device not in the list", Lists: map[string][]string{ListCriticalDevices: {seqCritical + ":Domain controller"}},
 				Steps: []Step{session(seqOther, none)}},
-			{Name: "a session while the list is empty", Lists: map[string][]string{ListCriticalDevices: {}}, Steps: []Step{session(seqCritical, none)}},
+			{Name: "a session while the list holds only its placeholder", Lists: map[string][]string{ListCriticalDevices: {Placeholder}}, Steps: []Step{session(seqCritical, none)}},
 		}
 	case 907:
 		entry := func(seq int, hash, server string, offset int) Step {

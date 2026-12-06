@@ -381,6 +381,33 @@ func TestLists(t *testing.T) {
 			}
 		}
 	}
+	// The placeholder: a line Wazuh's API takes, and a key no list's key
+	// pattern allows, so it never meets a real device, account, address or
+	// agent; not the marker that NeoDesk keeps a list
+	api := regexp.MustCompile(APIListLine)
+	pk, _, _ := strings.Cut(Placeholder, ":")
+	if !api.MatchString(Placeholder) || Placeholder == ListMaintained || pk == "neodesk" {
+		t.Errorf("placeholder %q", Placeholder)
+	}
+	for _, l := range Lists() {
+		if regexp.MustCompile(l.KeyPattern).MatchString(pk) {
+			t.Errorf("list %s: its key pattern takes the placeholder's key %q", l.Name, pk)
+		}
+	}
+	// What NeoDesk may write fits what the API takes: a value with a colon
+	// or a quote would be refused
+	for _, l := range Lists() {
+		for _, v := range []string{"a:b", `a"b`} {
+			if regexp.MustCompile(l.ValuePattern).MatchString(v) {
+				t.Errorf("list %s: value pattern takes %q, which Wazuh's API refuses", l.Name, v)
+			}
+		}
+		for _, line := range []string{"123456789:Domain controller", `"2001:db8::10":relay`, ListMaintained} {
+			if !api.MatchString(line) {
+				t.Errorf("Wazuh's API pattern refuses %q", line)
+			}
+		}
+	}
 	for _, want := range []string{ListServers, ListCriticalDevices, ListOperators, ListDeviceAgents, ListWorkHours} {
 		if !names[want] {
 			t.Errorf("no list %s", want)
@@ -391,7 +418,7 @@ func TestLists(t *testing.T) {
 		for _, s := range c.Sequences {
 			for list, lines := range s.Lists {
 				for _, line := range lines {
-					if line == ListMaintained {
+					if line == ListMaintained || line == Placeholder {
 						continue
 					}
 					k, v, _ := strings.Cut(line, ":")

@@ -91,6 +91,7 @@ def event():
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--base", type=int, default=117000)
+    p.add_argument("--pack", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "pack"))
     args = p.parse_args()
     b = args.base
     real_now = time.time() - current_offset()
@@ -130,7 +131,9 @@ def main():
     failed = 0
     try:
         write(os.path.join(LISTS, "neodesk-work-hours"), DEVICE + ":Front desk\n")
-        write(os.path.join(LISTS, "neodesk-critical-devices"), "")
+        # the list as shipped: its placeholder alone
+        write(os.path.join(LISTS, "neodesk-critical-devices"),
+              open(os.path.join(args.pack, "neodesk-critical-devices")).read())
         for f in ("neodesk-work-hours.cdb", "neodesk-critical-devices.cdb"):
             if os.path.exists(os.path.join(LISTS, f)):
                 os.unlink(os.path.join(LISTS, f))

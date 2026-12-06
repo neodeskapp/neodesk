@@ -165,29 +165,50 @@ func TestRulesHangOnlyOnThePack(t *testing.T) {
 	}
 }
 
-// A list ships with a header and no entries: every header line has no
-// colon, which is what makes Wazuh skip it (a CDB list has no comments).
+// A list ships as one placeholder line Wazuh's API takes (no header, not
+// empty), and the manifest says which lists each rule file needs.
 func TestListFiles(t *testing.T) {
 	p := generate(t, 0)
+	api := regexp.MustCompile(catalogue.APIListLine)
 	for _, l := range catalogue.Lists() {
 		data := string(file(t, p, l.Name))
-		if !strings.HasSuffix(data, "\n") {
-			t.Errorf("%s doesn't end in a line break", l.Name)
+		if data != catalogue.Placeholder+"\n" {
+			t.Errorf("%s ships %q", l.Name, data)
 		}
-		for i, line := range strings.Split(strings.TrimSuffix(data, "\n"), "\n") {
-			if strings.Contains(line, ":") {
-				t.Errorf("%s line %d %q has a colon: Wazuh would read it as an entry", l.Name, i+1, line)
+		for _, line := range strings.Split(strings.TrimSuffix(data, "\n"), "\n") {
+			if !api.MatchString(line) {
+				t.Errorf("%s: Wazuh's API refuses the line %q", l.Name, line)
 			}
-			if !strings.HasPrefix(line, "# ") {
-				t.Errorf("%s line %d %q is no header line", l.Name, i+1, line)
-			}
-		}
-		if l.Maintained != strings.Contains(data, "neodesk with the value maintained") {
-			t.Errorf("%s: maintained %v, header %q", l.Name, l.Maintained, data)
 		}
 	}
-	if catalogue.ListMaintained != "neodesk:maintained" {
-		t.Errorf("the maintained entry is %q; the headers name neodesk and maintained", catalogue.ListMaintained)
+	var m manifest
+	if err := json.Unmarshal(file(t, p, ManifestFile), &m); err != nil {
+		t.Fatal(err)
+	}
+	needs := map[string][]string{}
+	for _, f := range m.Files {
+		needs[f.Name] = f.NeedsLists
+	}
+	if len(needs[RulesFile]) != 0 {
+		t.Errorf("the rules file needs lists %v", needs[RulesFile])
+	}
+	want := map[string]bool{}
+	for _, ml := range m.Lists {
+		if ml.Placeholder != catalogue.Placeholder {
+			t.Errorf("list %s: placeholder %q", ml.Name, ml.Placeholder)
+		}
+		if len(ml.UsedBy) > 0 {
+			want[ml.Name] = true
+		}
+	}
+	for _, n := range needs[CorrelationFile] {
+		if !want[n] {
+			t.Errorf("the correlation file needs %s, which no rule uses", n)
+		}
+		delete(want, n)
+	}
+	if len(want) > 0 || len(needs[CorrelationFile]) == 0 {
+		t.Errorf("the correlation file doesn't name the lists %v it needs", want)
 	}
 }
 

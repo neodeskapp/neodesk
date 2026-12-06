@@ -245,28 +245,15 @@ func contentHash(b bodies) string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
-// listBodies are the entries the pack ships in each list: none. NeoDesk
-// fills them through Wazuh's API; people by hand (README).
+// listBodies are what the pack ships in each list: the placeholder
+// alone. Wazuh's API takes no empty list and no header lines; NeoDesk
+// fills the lists through it, people by hand (README).
 func listBodies() [][]byte {
-	return make([][]byte, len(catalogue.Lists()))
-}
-
-// listHeader is the top of a list file. A CDB list has no comments, but
-// Wazuh skips a line without a colon, so no header line has one
-// (TestLists holds it to that).
-func listHeader(l catalogue.List, version int) string {
-	lines := []string{
-		fmt.Sprintf("# NeoDesk content pack for Wazuh 4.x, version %d. List %s.", version, l.Name),
-		"# " + l.Description,
-		"# One entry per line, the key, then a colon, then the value.",
-		"# Key " + l.Key + ". Value " + l.Value + ".",
+	out := make([][]byte, len(catalogue.Lists()))
+	for i := range out {
+		out[i] = []byte(catalogue.Placeholder + "\n")
 	}
-	if l.Maintained {
-		lines = append(lines, "# NeoDesk adds the entry neodesk with the value maintained when it keeps this list.",
-			"# Until that entry is there the rules that use the list stay quiet.")
-	}
-	lines = append(lines, "# NeoDesk fills this list through the Wazuh API. Wazuh skips lines without a colon, like these.")
-	return strings.Join(lines, "\n") + "\n"
+	return out
 }
 
 // header is the comment at the top of an XML file of the pack.
@@ -297,6 +284,9 @@ type manifestList struct {
 	Maintained   bool   `json:"maintained"`
 	Description  string `json:"description"`
 	UsedBy       []int  `json:"used_by"`
+	// Placeholder is the one line the pack ships in the list; NeoDesk
+	// drops it when it fills the list.
+	Placeholder string `json:"placeholder"`
 }
 
 type manifestFile struct {
@@ -305,6 +295,10 @@ type manifestFile struct {
 	Dir    string `json:"dir,omitempty"`
 	SHA256 string `json:"sha256"`
 	Size   int    `json:"size"`
+	// NeedsLists names the lists a rule file looks up: Wazuh reads them only
+	// when ossec.conf declares them (<list>etc/lists/NAME</list>), and drops
+	// the rules that use an undeclared one with warning 7616.
+	NeedsLists []string `json:"needs_lists,omitempty"`
 }
 
 type manifest struct {
@@ -347,8 +341,7 @@ func assemble(b bodies, base, version int, sum string, src *source) (*Pack, erro
 			Data: append([]byte(header("correlation rules over several NeoDesk events and the lists NeoDesk keeps", version, base)), b.correlation...)},
 	}
 	for i, l := range catalogue.Lists() {
-		files = append(files, File{Name: l.Name, Kind: List, Dir: "etc/lists",
-			Data: append([]byte(listHeader(l, version)), b.lists[i]...)})
+		files = append(files, File{Name: l.Name, Kind: List, Dir: "etc/lists", Data: b.lists[i]})
 	}
 	files = append(files, File{Name: VectorsFile, Kind: Vectors, Data: b.vectors},
 		File{Name: SequencesFile, Kind: Sequences, Data: b.sequences})
@@ -368,7 +361,8 @@ func assemble(b bodies, base, version int, sum string, src *source) (*Pack, erro
 	m.Vectors, m.Sequences = len(src.vectors), len(src.sequences)
 	for _, l := range catalogue.Lists() {
 		ml := manifestList{Name: l.Name, Path: "etc/lists/" + l.Name, Key: l.Key, KeyPattern: l.KeyPattern, Value: l.Value,
-			ValuePattern: l.ValuePattern, Maintained: l.Maintained, Description: l.Description, UsedBy: []int{}}
+			ValuePattern: l.ValuePattern, Maintained: l.Maintained, Description: l.Description, UsedBy: []int{},
+			Placeholder: catalogue.Placeholder}
 		for _, r := range src.rules {
 			for _, c := range r.lists {
 				if c.List == l.Name && (len(ml.UsedBy) == 0 || ml.UsedBy[len(ml.UsedBy)-1] != base+r.offset) {
@@ -378,9 +372,29 @@ func assemble(b bodies, base, version int, sum string, src *source) (*Pack, erro
 		}
 		m.Lists = append(m.Lists, ml)
 	}
+	needs := map[Kind][]string{}
+	for _, l := range catalogue.Lists() {
+		for _, r := range src.rules {
+			used := false
+			for _, c := range r.lists {
+				used = used || c.List == l.Name
+			}
+			kind := Rules
+			if r.correlation {
+				kind = Correlation
+			}
+			if used && (len(needs[kind]) == 0 || needs[kind][len(needs[kind])-1] != l.Name) {
+				needs[kind] = append(needs[kind], l.Name)
+			}
+		}
+	}
 	for _, f := range files {
 		s := sha256.Sum256(f.Data)
-		m.Files = append(m.Files, manifestFile{Name: f.Name, Kind: f.Kind, Dir: f.Dir, SHA256: hex.EncodeToString(s[:]), Size: len(f.Data)})
+		mf := manifestFile{Name: f.Name, Kind: f.Kind, Dir: f.Dir, SHA256: hex.EncodeToString(s[:]), Size: len(f.Data)}
+		if f.Kind == Rules || f.Kind == Correlation {
+			mf.NeedsLists = needs[f.Kind]
+		}
+		m.Files = append(m.Files, mf)
 	}
 	data, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {
@@ -398,7 +412,7 @@ func Ours(name string, data []byte) bool {
 	first, _, _ := bytes.Cut(data, []byte("\n"))
 	for _, l := range catalogue.Lists() {
 		if name == l.Name {
-			return strings.HasPrefix(string(first), "# NeoDesk content pack for Wazuh 4.x, version ")
+			return string(data) == catalogue.Placeholder+"\n"
 		}
 	}
 	switch name {

@@ -327,7 +327,10 @@ def check_manifest(m):
         raise Refused("%s must list exactly %s" % (what, ", ".join(sorted(KINDS))))
     seen = set()
     for f in files:
-        shape(f, ("name", "kind", "sha256", "size"), what + ": a file", optional=("dir",))
+        shape(f, ("name", "kind", "sha256", "size"), what + ": a file", optional=("dir", "needs_lists"))
+        if "needs_lists" in f and (f.get("kind") not in ("rules", "correlation") or not isinstance(f["needs_lists"], list)
+                                   or any(n not in LISTS for n in f["needs_lists"])):
+            raise Refused("%s: %s names needs_lists %r" % (what, f.get("name"), f["needs_lists"]))
         name = f["name"]
         if name not in KINDS or name in seen:
             raise Refused("%s must list exactly %s, once each" % (what, ", ".join(sorted(KINDS))))
@@ -343,11 +346,11 @@ def check_manifest(m):
     if not isinstance(lists, list) or [l.get("name") if isinstance(l, dict) else None for l in lists] != list(LISTS):
         raise Refused("%s must describe exactly the lists %s, in that order" % (what, ", ".join(LISTS)))
     for l in lists:
-        shape(l, ("name", "path", "key", "key_pattern", "value", "value_pattern", "maintained", "description", "used_by"),
-              what + ": the list " + l["name"])
+        shape(l, ("name", "path", "key", "key_pattern", "value", "value_pattern", "maintained", "description", "used_by",
+                  "placeholder"), what + ": the list " + l["name"])
         if l["path"] != "etc/lists/" + l["name"] or not isinstance(l["maintained"], bool):
             raise Refused("%s: the list %s has path %r" % (what, l["name"], l["path"]))
-        for key in ("key", "key_pattern", "value", "value_pattern", "description"):
+        for key in ("key", "key_pattern", "value", "value_pattern", "description", "placeholder"):
             if not isinstance(l[key], str):
                 raise Refused("%s: the list %s: %s is not a text" % (what, l["name"], key))
         if not isinstance(l["used_by"], list) or not all(is_int(i) and base <= i < base + SIZE for i in l["used_by"]):
@@ -1553,7 +1556,8 @@ def selftest():
             "rules": 444, "vectors": 1799, "correlation_rules": 7, "sequences": 27, "installer": 2,
             "files": [{"name": n, "kind": KINDS[n][0], "sha256": "b" * 64, "size": 1} for n in sorted(KINDS)],
             "lists": [{"name": n, "path": "etc/lists/" + n, "key": "k", "key_pattern": "^k$", "value": "v",
-                       "value_pattern": "^v$", "maintained": False, "description": "d", "used_by": [117907]} for n in LISTS]}
+                       "value_pattern": "^v$", "maintained": False, "description": "d", "used_by": [117906],
+                       "placeholder": "_neodesk_none:no entries yet"} for n in LISTS]}
     for f in good["files"]:
         if KINDS[f["name"]][1]:
             f["dir"] = KINDS[f["name"]][1]
@@ -1593,6 +1597,7 @@ def selftest():
     expect_refused("a manifest with a list in another folder", variant(lambda m: m["lists"][0].update(path="etc/neodesk-servers")))
     expect_refused("a manifest with a list left out", variant(lambda m: m["lists"].pop()))
     expect_refused("a manifest with a list used by a foreign rule", variant(lambda m: m["lists"][0].update(used_by=[5716])))
+    expect_refused("a rule file that needs an unknown list", variant(lambda m: [f.update(needs_lists=["other"]) for f in m["files"] if f["kind"] == "correlation"]))
     expect_refused("a manifest that is a list", lambda: check_manifest(strict_json(b"[]", "m")))
     expect_refused("JSON with a key twice", lambda: strict_json(b'{"name": "a", "name": "b"}', "m"))
     expect_refused("JSON with NaN", lambda: strict_json(b'{"base": NaN}', "m"))
