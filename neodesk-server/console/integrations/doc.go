@@ -14,11 +14,14 @@
 //
 // Remote sessions come from the signal server's table
 // (peer_connection_sessions) through the session feed (sessions.go): one
-// session.started per session once it settled on its transport, and one
-// session.ended however it ended (relay closed, the device's close
-// report, the device offline, replaced by the next session), with the
-// operator's address, the kind, the relay, whether the server let the
-// caller in unattended, the recording, how long it ran and why it ended.
+// session per connection (the device names the session signal handed it
+// in its report), one session.started once it settled, 10 s after the
+// attempt at the latest, and one session.ended however it ended (relay
+// closed, the device's close report, the device offline, replaced by the
+// next attempt), with the operator's address, the kind, the relay, how the
+// session was let in, the recording, how long it ran and why it ended.
+// The end's transport and relay are the final ones. Each event is queued
+// in one transaction with its row's change, so none goes out twice.
 // One instance hands them out (the session-events lease).
 //
 // Service.Run (on every instance of a cluster) hands each new event to

@@ -62,7 +62,7 @@ func (s *SQLiteDB) MarkConnectionSessionKind(relayUUID, hostID, kind, username s
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	res, err := s.db.Exec(`UPDATE peer_connection_sessions SET kind = ?, unattended = 1,
+	res, err := s.db.Exec(`UPDATE peer_connection_sessions SET kind = ?, unattended = 'yes',
 			username = CASE WHEN ? != '' THEN ? ELSE username END
 		WHERE relay_uuid = ?`, kind, username, username, relayUUID)
 	if err != nil {
@@ -73,7 +73,7 @@ func (s *SQLiteDB) MarkConnectionSessionKind(relayUUID, hostID, kind, username s
 	}
 	_, err = s.db.Exec(`INSERT INTO peer_connection_sessions
 			(host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid, started_at, source, kind, unattended, reported)
-		VALUES (?, '', '', '', ?, 'request_relay', ?, ?, 'shell', ?, 1, ?)`,
+		VALUES (?, '', '', '', ?, 'request_relay', ?, ?, 'shell', ?, 'yes', ?)`,
 		hostID, username, relayUUID, time.Now().UTC().Format("2006-01-02 15:04:05"), kind, SessionReportedNone)
 	if err != nil {
 		return fmt.Errorf("db: add connection session: %w", err)
@@ -131,7 +131,7 @@ func (pg *PostgresDB) MarkConnectionSessionKind(relayUUID, hostID, kind, usernam
 	}
 	ctx, cancel := pg.opCtx()
 	defer cancel()
-	tag, err := pg.pool.Exec(ctx, `UPDATE peer_connection_sessions SET kind = $1, unattended = 1,
+	tag, err := pg.pool.Exec(ctx, `UPDATE peer_connection_sessions SET kind = $1, unattended = 'yes',
 			username = CASE WHEN $2 != '' THEN $2 ELSE username END
 		WHERE relay_uuid = $3`, kind, username, relayUUID)
 	if err != nil {
@@ -142,8 +142,8 @@ func (pg *PostgresDB) MarkConnectionSessionKind(relayUUID, hostID, kind, usernam
 	}
 	_, err = pg.pool.Exec(ctx, `INSERT INTO peer_connection_sessions
 			(host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid, started_at, source, kind, unattended, reported)
-		VALUES ($1, '', '', '', $2, 'request_relay', $3, NOW(), 'shell', $4, 1, $5)`,
-		hostID, username, relayUUID, kind, SessionReportedNone)
+		VALUES ($1, '', '', '', $2, 'request_relay', $3, $6, 'shell', $4, 'yes', $5)`,
+		hostID, username, relayUUID, kind, SessionReportedNone, time.Now().UTC())
 	if err != nil {
 		return fmt.Errorf("db: add connection session: %w", err)
 	}

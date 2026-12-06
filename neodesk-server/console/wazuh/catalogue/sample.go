@@ -200,14 +200,19 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 		}
 		nd["org"], nd["device"], nd["ticket"] = org, device, t
 		nd["link"] = "https://desk.example.com/tickets?ticket=118"
-	case "session.started":
+	case "session.started", "session.ended":
+		// integrations.sessionData: the operator, how the session was asked
+		// for and relayed, how it was let in, its recording; the end adds
+		// how long it ran and why it ended
 		nd["org"], nd["device"], nd["link"] = org, device, deviceLink
 		nd["actor"] = map[string]any{"name": "olga", "kind": "account"}
-		nd["session"] = map[string]any{"id": "5501", "from_id": "987654321", "from_name": "Olga Operator", "transport": "relay"}
-	case "session.ended":
-		nd["org"], nd["device"], nd["link"] = org, device, deviceLink
-		nd["actor"] = map[string]any{"name": "olga", "kind": "account"}
-		nd["session"] = map[string]any{"id": "5501", "from_id": "987654321"}
+		sess := map[string]any{"id": "5501", "from_id": "987654321", "from_name": "OPS-PC", "from_ip": "198.51.100.7",
+			"transport": "request_relay", "kind": "remote", "relay": "central", "unattended": "no", "recording_id": "rec-0193a5b0"}
+		if r.Key == "session.ended" {
+			sess["duration_s"] = 1260
+			ev["reason"] = "closed"
+		}
+		nd["session"] = sess
 	case "quick_support.feedback":
 		ev["subject"] = "Olga Operator"
 		nd["session"] = map[string]any{"id": "qs-0193a5b0", "from_name": "Olga Operator", "rating": "5"}

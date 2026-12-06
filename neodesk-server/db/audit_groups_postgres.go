@@ -3,6 +3,7 @@ package db
 import (
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -19,11 +20,13 @@ func (pg *PostgresDB) InsertAuditConnection(a *AuditConnection) error {
 		`INSERT INTO audit_connections (host_id, host_uuid, peer_id, peer_name, action, conn_type, session_id, ip)
 		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
 		a.HostID, a.HostUUID, a.PeerID, a.PeerName, a.Action, a.ConnType, a.SessionID, a.IP)
-	if err != nil || !EndsSession(a.Action, a.SessionID) {
+	if err != nil {
 		return err
 	}
-	_, err = pg.pool.Exec(pg.ctx, postgresPlaceholders(EndSessionOnCloseSQL), a.HostID, a.SessionID, a.HostID)
-	return err
+	return ApplyConnectionReport(func(q string, args ...any) (int64, error) {
+		tag, err := pg.pool.Exec(pg.ctx, postgresPlaceholders(q), args...)
+		return tag.RowsAffected(), err
+	}, true, a.report(), time.Now())
 }
 
 // postgresPlaceholders numbers the "?" placeholders of a statement for

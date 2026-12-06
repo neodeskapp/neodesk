@@ -5,6 +5,7 @@ import (
 	"math"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
@@ -162,12 +163,25 @@ func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 		serverError(err)
 		return
 	}
-	// The device closed the connection: its session ends here, also a
-	// direct one without a relay whose close would end it
-	if db.EndsSession(action, sessionID) {
-		if _, err := h.d.Store.Exec(r.Context(), db.EndSessionOnCloseSQL, host, sessionID, host); err != nil {
-			h.log.Warn("[API:AUDIT/CONN] Ending the connection session failed:", err)
+	// The report binds the connection session to the device's connection,
+	// says how it was let in, or ends it: also a direct one without a relay
+	// whose close would end it
+	primaryAuth := 0
+	if f, ok := number(member(body, "primary_auth")); ok && f == math.Trunc(f) && math.Abs(f) < 1<<31 {
+		primaryAuth = int(f)
+	}
+	report := db.ConnectionReport{HostID: host, Action: action, SessionID: sessionID,
+		ConnID: sessionIDText(member(body, "conn_id")), AuditRef: sanitize(or(member(body, "conn_audit_ref"), ""), 64),
+		PrimaryAuth: primaryAuth}
+	exec := func(q string, args ...any) (int64, error) {
+		res, err := h.d.Store.Exec(r.Context(), q, args...)
+		if err != nil {
+			return 0, err
 		}
+		return res.RowsAffected()
+	}
+	if err := db.ApplyConnectionReport(exec, h.d.Store.IsPostgres(), report, time.Now()); err != nil {
+		h.log.Warn("[API:AUDIT/CONN] Changing the connection session failed:", err)
 	}
 	kit.JSON(w, r, http.StatusOK, struct{}{})
 }

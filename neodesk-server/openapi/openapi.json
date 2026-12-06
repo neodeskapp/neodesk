@@ -106202,6 +106202,96 @@
    }
   }
  },
+ "webhooks": {
+  "session.started": {
+   "post": {
+    "operationId": "webhookSessionStarted",
+    "summary": "A remote session started",
+    "tags": [
+     "integrations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/WebhookPayload"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "event": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "const": "session.started"
+             },
+             "data": {
+              "$ref": "#/components/schemas/WebhookSessionStartedData"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Delivered; any other answer is retried"
+     }
+    }
+   }
+  },
+  "session.ended": {
+   "post": {
+    "operationId": "webhookSessionEnded",
+    "summary": "A remote session ended",
+    "tags": [
+     "integrations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/WebhookPayload"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "event": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "const": "session.ended"
+             },
+             "data": {
+              "$ref": "#/components/schemas/WebhookSessionEndedData"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Delivered; any other answer is retried"
+     }
+    }
+   }
+  }
+ },
  "components": {
   "securitySchemes": {
    "apiToken": {
@@ -106241,6 +106331,269 @@
    }
   },
   "schemas": {
+   "WebhookPayload": {
+    "type": "object",
+    "description": "The body of a webhook delivery (and of a syslog target's JSON). Payload version 1: fields are added, none renamed or removed.",
+    "properties": {
+     "version": {
+      "type": "integer",
+      "description": "Payload version, 1."
+     },
+     "delivery_id": {
+      "type": "string",
+      "description": "Id of the delivery; a redelivery has a new one."
+     },
+     "event": {
+      "$ref": "#/components/schemas/WebhookEvent"
+     },
+     "server": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Name of the server."
+       },
+       "url": {
+        "type": "string",
+        "description": "Address of the console."
+       }
+      }
+     }
+    },
+    "required": [
+     "version",
+     "delivery_id",
+     "event",
+     "server"
+    ]
+   },
+   "WebhookEvent": {
+    "type": "object",
+    "description": "An event. data depends on the type.",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Id of the event; the same event sent twice has the same id."
+     },
+     "type": {
+      "type": "string",
+      "description": "The event type."
+     },
+     "occurred_at": {
+      "type": "string",
+      "description": "When it happened.",
+      "format": "date-time"
+     },
+     "organization_id": {
+      "type": "string",
+      "description": "Organization the event belongs to, when known."
+     },
+     "device": {
+      "type": "object",
+      "description": "The device the event is about.",
+      "properties": {
+       "id": {
+        "type": "string",
+        "description": "NeoDesk ID of the device."
+       },
+       "name": {
+        "type": "string",
+        "description": "Name of the device."
+       },
+       "fields": {
+        "type": "object",
+        "description": "The device's custom fields, when the target sends them."
+       }
+      }
+     },
+     "subject": {
+      "type": "string",
+      "description": "What it is about in a few words."
+     },
+     "link": {
+      "type": "string",
+      "description": "Address in the console."
+     },
+     "data": {
+      "type": "object",
+      "description": "The details of that type of event."
+     }
+    },
+    "required": [
+     "id",
+     "type",
+     "occurred_at"
+    ]
+   },
+   "WebhookSessionStartedData": {
+    "type": "object",
+    "description": "data of session.started. Text fields are always there, empty when not known; a number that isn't known is left out.",
+    "properties": {
+     "session_id": {
+      "type": "string",
+      "description": "Id of the remote session."
+     },
+     "from_id": {
+      "type": "string",
+      "description": "NeoDesk ID of the device the session came from; empty for the console's web client."
+     },
+     "from_name": {
+      "type": "string",
+      "description": "Name of the operator's device, or Web Remote."
+     },
+     "from_ip": {
+      "type": "string",
+      "description": "The operator's address: where the request came from, or for the console's web client the browser's address the console read; empty when not known."
+     },
+     "username": {
+      "type": "string",
+      "description": "Account the operator signed in with, empty when not known."
+     },
+     "transport": {
+      "type": "string",
+      "description": "How the controller asked for the session: punch_hole (a direct connection first) or request_relay. The end's value is the final one.",
+      "enum": [
+       "punch_hole",
+       "request_relay",
+       ""
+      ]
+     },
+     "kind": {
+      "type": "string",
+      "description": "What the controller asked for.",
+      "enum": [
+       "remote",
+       "file",
+       "terminal",
+       "port_forward",
+       "camera",
+       ""
+      ]
+     },
+     "relay": {
+      "type": "string",
+      "description": "How the session was relayed: central or lan (the server's own relay), node:<id> or nodes:<a>,<b> (relay nodes of sites), direct (the device confirmed the session and no relay was handed out), empty when not known. The end's value is the final one."
+     },
+     "unattended": {
+      "type": "string",
+      "description": "yes: the server vouched for the caller, or the device says nobody had to let the session in (the permanent password). no: the device says a person let it in. unknown: nothing says.",
+      "enum": [
+       "yes",
+       "no",
+       "unknown"
+      ]
+     },
+     "recording_id": {
+      "type": "string",
+      "description": "Id of the session's recording, empty for none."
+     }
+    },
+    "required": [
+     "session_id",
+     "from_id",
+     "from_name",
+     "from_ip",
+     "username",
+     "transport",
+     "kind",
+     "relay",
+     "unattended",
+     "recording_id"
+    ]
+   },
+   "WebhookSessionEndedData": {
+    "type": "object",
+    "description": "data of session.ended. Text fields are always there, empty when not known; a number that isn't known is left out.",
+    "properties": {
+     "session_id": {
+      "type": "string",
+      "description": "Id of the remote session."
+     },
+     "from_id": {
+      "type": "string",
+      "description": "NeoDesk ID of the device the session came from; empty for the console's web client."
+     },
+     "from_name": {
+      "type": "string",
+      "description": "Name of the operator's device, or Web Remote."
+     },
+     "from_ip": {
+      "type": "string",
+      "description": "The operator's address: where the request came from, or for the console's web client the browser's address the console read; empty when not known."
+     },
+     "username": {
+      "type": "string",
+      "description": "Account the operator signed in with, empty when not known."
+     },
+     "transport": {
+      "type": "string",
+      "description": "How the controller asked for the session: punch_hole (a direct connection first) or request_relay. The end's value is the final one.",
+      "enum": [
+       "punch_hole",
+       "request_relay",
+       ""
+      ]
+     },
+     "kind": {
+      "type": "string",
+      "description": "What the controller asked for.",
+      "enum": [
+       "remote",
+       "file",
+       "terminal",
+       "port_forward",
+       "camera",
+       ""
+      ]
+     },
+     "relay": {
+      "type": "string",
+      "description": "How the session was relayed: central or lan (the server's own relay), node:<id> or nodes:<a>,<b> (relay nodes of sites), direct (the device confirmed the session and no relay was handed out), empty when not known. The end's value is the final one."
+     },
+     "unattended": {
+      "type": "string",
+      "description": "yes: the server vouched for the caller, or the device says nobody had to let the session in (the permanent password). no: the device says a person let it in. unknown: nothing says.",
+      "enum": [
+       "yes",
+       "no",
+       "unknown"
+      ]
+     },
+     "recording_id": {
+      "type": "string",
+      "description": "Id of the session's recording, empty for none."
+     },
+     "duration_s": {
+      "type": "integer",
+      "description": "How long the session ran, in seconds."
+     },
+     "reason": {
+      "type": "string",
+      "description": "Why it ended: closed (the device reported the connection closed), relay_closed, host_offline, superseded (the next attempt of the controller replaced one the device never confirmed).",
+      "enum": [
+       "closed",
+       "relay_closed",
+       "host_offline",
+       "superseded",
+       ""
+      ]
+     }
+    },
+    "required": [
+     "session_id",
+     "from_id",
+     "from_name",
+     "from_ip",
+     "username",
+     "transport",
+     "kind",
+     "relay",
+     "unattended",
+     "recording_id",
+     "duration_s",
+     "reason"
+    ]
+   },
    "AccessPolicy": {
     "type": "object",
     "description": "Who may connect to a device without someone accepting, and when. A device without its own policy answers the defaults, all off.",

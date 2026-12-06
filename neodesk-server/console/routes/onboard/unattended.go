@@ -175,7 +175,7 @@ func (h *handlers) unattendedCaller(w http.ResponseWriter, r *http.Request) {
 	})
 	// The connection session's events say it was let in unattended
 	if h.d.Store != nil {
-		if _, err := h.d.Store.Exec(ctx, `UPDATE peer_connection_sessions SET unattended = 1 WHERE relay_uuid = ? AND host_id = ?`,
+		if _, err := h.d.Store.Exec(ctx, `UPDATE peer_connection_sessions SET unattended = 'yes' WHERE relay_uuid = ? AND host_id = ?`,
 			relaySession, device); err != nil {
 			h.log.Warn("Marking the connection session unattended failed:", err)
 		}

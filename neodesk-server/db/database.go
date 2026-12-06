@@ -510,6 +510,11 @@ type AuditConnection struct {
 	SessionID string     `json:"session_id"`
 	IP        string     `json:"ip"`
 	CreatedAt httpx.Time `json:"created_at"`
+	// ConnID, AuditRef and PrimaryAuth are what the report says about its
+	// connection session (ConnectionReport); they aren't stored.
+	ConnID      string `json:"-"`
+	AuditRef    string `json:"-"`
+	PrimaryAuth int    `json:"-"`
 }
 
 // AuditFile records a file-transfer event reported by a RustDesk client.

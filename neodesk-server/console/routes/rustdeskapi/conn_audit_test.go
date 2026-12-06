@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/hex"
+	"strconv"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
@@ -119,3 +120,58 @@ func TestTheDevicesCloseRecordEndsItsConnectionSession(t *testing.T) {
 		}
 	})
 }
+
+// A client that names the session signal handed it (conn_audit_ref)
+// binds it to its connection: the report of how it let the connection in
+// sets the session's unattended, and the close of that connection ends
+// that session, not another open session of the same controller.
+func TestTheConnectionReportsFindTheirSessionByItsReference(t *testing.T) {
+	storetest.Each(t, func(t *testing.T, db *store.DB) {
+		db = storetest.Prepare(t, db, storetest.GoServerFirst)
+		w := routetest.New(t, routetest.Options{DB: db, Env: map[string]string{"RATE_LIMIT_MAX": "1000"}})
+		machine := "4c4c4544-0042-3510-8048-b4c04f4d4c34"
+		mustExec(t, db, `INSERT INTO peers (id, uuid, hostname) VALUES ('900300013', ?, 'desk')`, hex.EncodeToString([]byte(machine)))
+		uuid := base64.StdEncoding.EncodeToString([]byte(machine))
+		ctx := context.Background()
+		open := func() int64 {
+			t.Helper()
+			mustExec(t, db, `INSERT INTO peer_connection_sessions (host_id, peer_id, transport, started_at, source, reported)
+				VALUES ('900300013', '900200002', 'punch_hole', `+db.Pick(`datetime('now', '-1 minute')`, `NOW() - INTERVAL '1 minute'`)+`, 'signal', 0)`)
+			var id int64
+			if err := db.QueryRow(ctx, `SELECT MAX(id) FROM peer_connection_sessions`).Scan(&id); err != nil {
+				t.Fatal(err)
+			}
+			return id
+		}
+		first, second := open(), open()
+		agent := w.SignedOut()
+		post := func(body string) {
+			t.Helper()
+			if got := agent.Do("POST", "/api/audit/conn", body); got.Status != 200 || got.Body != "{}" {
+				t.Fatalf("POST /api/audit/conn %s: %d %s", body, got.Status, got.Body)
+			}
+		}
+		post(`{"ip":"198.51.100.7","action":"new","id":"900300013","uuid":"` + uuid + `","conn_id":5,"session_id":11,"conn_audit_ref":"nds:` + itoa(first) + `","nonce":"r1"}`)
+		post(`{"ip":"198.51.100.7","action":"new","id":"900300013","uuid":"` + uuid + `","conn_id":6,"session_id":12,"conn_audit_ref":"nds:` + itoa(second) + `","nonce":"r2"}`)
+		post(`{"peer":["900200002","Front desk"],"type":0,"primary_auth":3,"id":"900300013","uuid":"` + uuid + `","conn_id":5,"session_id":11,"nonce":"r3"}`)
+		post(`{"peer":["900200002","Front desk"],"type":0,"primary_auth":1,"id":"900300013","uuid":"` + uuid + `","conn_id":6,"session_id":12,"nonce":"r4"}`)
+		post(`{"action":"close","id":"900300013","uuid":"` + uuid + `","conn_id":6,"session_id":12,"nonce":"r5"}`)
+		state := func(id int64) (string, string, bool) {
+			t.Helper()
+			var conn, unattended string
+			var open int
+			if err := db.QueryRow(ctx, `SELECT device_conn_id, unattended, CASE WHEN ended_at IS NULL THEN 1 ELSE 0 END FROM peer_connection_sessions WHERE id = ?`, id).Scan(&conn, &unattended, &open); err != nil {
+				t.Fatal(err)
+			}
+			return conn, unattended, open == 1
+		}
+		if conn, u, isOpen := state(first); conn != "5" || u != "yes" || !isOpen {
+			t.Errorf("first session: connection %q, unattended %q, open %v; want 5, yes, open", conn, u, isOpen)
+		}
+		if conn, u, isOpen := state(second); conn != "6" || u != "no" || isOpen {
+			t.Errorf("second session: connection %q, unattended %q, open %v; want 6, no, ended", conn, u, isOpen)
+		}
+	})
+}
+
+func itoa(n int64) string { return strconv.FormatInt(n, 10) }

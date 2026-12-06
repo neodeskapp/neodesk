@@ -132,6 +132,7 @@ func (s *Server) beginLANExchange(
 				RelayServer:        relayServer,
 				SocketAddrV6:       copyBytes(socketAddrV6),
 				ControlPermissions: permissions,
+				ControlledContext:  s.controlledContext(targetID, initiatorID),
 			},
 		},
 	}

@@ -13,7 +13,7 @@ import (
 // testProof is the proof frame of an account in these tests: a fixed
 // prefix, the account's id (0 for a guest), its console session, and "+s"
 // when the browser came over HTTPS.
-func testProof(userID int64, consoleSession string, https bool) []byte {
+func testProof(userID int64, consoleSession string, https bool, _ string) []byte {
 	proof := append([]byte{0x8c, 0xc2, 0x3e, 0x20, 0x01, 0x02, 0x03, byte(userID)}, consoleSession...)
 	if https {
 		proof = append(proof, "+s"...)
@@ -51,7 +51,7 @@ func TestTheSignalServerGetsTheProofFirst(t *testing.T) {
 			h.api.mu.Unlock()
 			c := h.dial(who.path, who.header)
 			_ = c.Binary(punch)
-			want := append(testProof(who.userID, "", false), punch...)
+			want := append(testProof(who.userID, "", false, ""), punch...)
 			waitFor(t, "the proof and the punch", func() bool { return bytes.Equal(h.sig.received(1), want) })
 			c.Close(1000)
 		})
@@ -87,7 +87,7 @@ func TestTheProofNamesTheConsoleSession(t *testing.T) {
 	c := h.dial("/ws/rendezvous", header)
 	punch := framedBytes(rendezvousBytes(8, "TARGET01"))
 	_ = c.Binary(punch)
-	want := append(testProof(1, session.Handle("sid-of-the-first-browser"), false), punch...)
+	want := append(testProof(1, session.Handle("sid-of-the-first-browser"), false, ""), punch...)
 	waitFor(t, "the proof with the console session", func() bool { return bytes.Equal(h.sig.received(1), want) })
 	c.Close(1000)
 }
@@ -146,7 +146,7 @@ func TestTheProofSaysWhetherTheBrowserCameOverHTTPS(t *testing.T) {
 		}
 		c := h.dial("/ws/rendezvous", header)
 		_ = c.Binary(punch)
-		want := append(testProof(1, "", https), punch...)
+		want := append(testProof(1, "", https, ""), punch...)
 		waitFor(t, "the proof and the punch", func() bool { return bytes.Equal(h.sig.received(1), want) })
 		c.Close(1000)
 		h.close()

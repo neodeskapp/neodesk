@@ -3,12 +3,16 @@ package integrations
 import (
 	"context"
 	"database/sql"
+	"encoding/binary"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -17,18 +21,27 @@ import (
 // table says which of a session's events are queued (reported, see
 // db.SessionReported*), so every way a session ends gives its event:
 // the relay closed, the device reported the connection closed, the
-// device went offline, or the next session of the same device and
-// controller replaced it. Direct sessions end the same way as relayed
-// ones.
+// device went offline, or the next attempt of the same device and
+// controller replaced one the device never confirmed. Direct sessions
+// end the same way as relayed ones.
 //
-// A session's start goes out once, SessionSettle after the signal server
-// saw it or at its end, whichever comes first: a controller that tries
-// a direct connection first and then the relay makes one row, and the
-// start then names the transport and relay the session settled on.
+// A session is one connection (db.SameAttempt): the retries and the
+// relay fall-back of one attempt are one session, a second connection of
+// the same controller to the same device is a session of its own. Its
+// start goes out once, SessionSettle after the signal server saw it at
+// the latest, with what is known then; a session that ends sooner sends
+// its start and its end together. When the transport or the relay change
+// after the start (a late fall-back to the relay), no second start goes
+// out: the end carries the final transport and relay and is the one to
+// believe. A session that was open when the server was upgraded to this
+// feed sends its end without a start.
 //
-// One instance hands them out (the session-events lease); each event's
-// key (session.started:<id>, session.ended:<id>) keeps one from being
-// queued twice when the lease moves.
+// Each event goes into the queue in one transaction with the change of
+// its row, which only one writer can make (it is conditional on the row's
+// state): a pass that overlaps with another instance's, or a crash between
+// the two, can't send an event twice or lose one. The events' ids are
+// made of the session's id and times (sessionEventID), so a session's end
+// sorts after its start whichever instance queued which.
 
 // SessionSettle is how long after its first report a session's start
 // waits for the relay.
@@ -37,10 +50,9 @@ const SessionSettle = 10 * time.Second
 // sessionBatch is how many sessions one pass looks at.
 const sessionBatch = 200
 
-// The data of session events. The values are text except duration_s; a
-// field is there also when it is empty.
+// The kinds of session (data "kind"): what the controller asked for, or
+// the shell kind a session to a device without a desktop was vouched for.
 const (
-	// SessionKind values: what the controller asked for.
 	SessionKindRemote      = "remote"
 	SessionKindFile        = "file"
 	SessionKindTerminal    = "terminal"
@@ -48,13 +60,24 @@ const (
 	SessionKindCamera      = "camera"
 )
 
+// SessionUnknown is the value of "unattended" when nothing says: neither
+// did the server vouch for the caller nor does the device's report say how
+// it let the session in.
+const SessionUnknown = "unknown"
+
+// SessionRelayDirect is the value of "relay" for a session the device
+// confirmed (its report named the session's conn_audit_ref) without the
+// server ever handing out a relay for it.
+const SessionRelayDirect = "direct"
+
 // sessionRow is a row of peer_connection_sessions as the feed reads it.
 type sessionRow struct {
 	id                                 int64
 	host, peer, peerName, peerIP, user string
 	transport, relayUUID, relayVia     string
 	kind, connKind, endReason          string
-	unattended, reported               int64
+	unattended, deviceConn             string
+	reported                           int64
 	started                            time.Time
 	ended                              *time.Time
 }
@@ -72,15 +95,25 @@ func sessionKind(r sessionRow) string {
 	return r.connKind
 }
 
-func yesNo(b bool) string {
-	if b {
-		return "yes"
+// sessionRelay is how a session was relayed: the route signal recorded,
+// direct when the device confirmed it and no relay was handed out, "" when
+// not known.
+func sessionRelay(r sessionRow) string {
+	switch {
+	case r.relayVia != "":
+		return r.relayVia
+	case r.relayUUID == "" && r.deviceConn != "":
+		return SessionRelayDirect
 	}
-	return "no"
+	return ""
 }
 
 // sessionData is the data of a session's events.
 func (s *Service) sessionData(ctx context.Context, r sessionRow) map[string]any {
+	unattended := r.unattended
+	if unattended != db.UnattendedYes && unattended != db.UnattendedNo {
+		unattended = SessionUnknown
+	}
 	return map[string]any{
 		"session_id":   strconv.FormatInt(r.id, 10),
 		"from_id":      r.peer,
@@ -89,8 +122,8 @@ func (s *Service) sessionData(ctx context.Context, r sessionRow) map[string]any 
 		"username":     r.user,
 		"transport":    r.transport,
 		"kind":         sessionKind(r),
-		"relay":        r.relayVia,
-		"unattended":   yesNo(r.unattended != 0),
+		"relay":        sessionRelay(r),
+		"unattended":   unattended,
 		"recording_id": s.sessionRecording(ctx, r.id),
 	}
 }
@@ -104,36 +137,66 @@ func (s *Service) sessionRecording(ctx context.Context, session int64) string {
 	return id.String
 }
 
-// SessionStartEvent is the session.started event of a session row.
+// sessionEventID is the id of a session's start (end false) or end: a
+// UUIDv7 with the time at and, where the random bits go, the session's id
+// and which event it is. Every instance makes the same id, and an end,
+// whose time is never before its start's, sorts after the start.
+func sessionEventID(at time.Time, session int64, end bool) string {
+	var u uuid.UUID
+	ms := at.UnixMilli()
+	if ms < 0 {
+		ms = 0
+	}
+	for i := 0; i < 6; i++ {
+		u[i] = byte(uint64(ms) >> (40 - 8*i))
+	}
+	u[6] = 0x70 // version 7, rand_a 0
+	low := uint64(session) << 1
+	if end {
+		low |= 1
+	}
+	binary.BigEndian.PutUint64(u[8:], low&(1<<62-1))
+	u[8] |= 0x80 // RFC 4122 variant
+	return "evt_" + u.String()
+}
+
+// sessionStartEvent is the session.started event of a session row.
 func (s *Service) sessionStartEvent(ctx context.Context, r sessionRow) Event {
 	sid := strconv.FormatInt(r.id, 10)
-	return Event{Type: SessionStarted, OccurredAt: httpx.TimeOf(r.started), Device: &Device{ID: r.host},
-		Link: DeviceLink(r.host), Data: s.sessionData(ctx, r), Key: "session.started:" + sid}
+	return Event{ID: sessionEventID(r.started, r.id, false), Type: SessionStarted, OccurredAt: httpx.TimeOf(r.started),
+		Device: &Device{ID: r.host}, Link: DeviceLink(r.host), Data: s.sessionData(ctx, r), Key: "session.started:" + sid}
 }
 
 // sessionEndEvent is the session.ended event of a session row that ended.
 func (s *Service) sessionEndEvent(ctx context.Context, r sessionRow) Event {
 	sid := strconv.FormatInt(r.id, 10)
 	data := s.sessionData(ctx, r)
-	seconds := int64(r.ended.Sub(r.started) / time.Second)
-	if seconds < 0 {
-		seconds = 0
+	ended := *r.ended
+	if ended.Before(r.started) {
+		ended = r.started
 	}
-	data["duration_s"] = seconds
+	data["duration_s"] = int64(ended.Sub(r.started) / time.Second)
 	data["reason"] = r.endReason
-	return Event{Type: SessionEnded, OccurredAt: httpx.TimeOf(*r.ended), Device: &Device{ID: r.host},
-		Link: DeviceLink(r.host), Data: data, Key: "session.ended:" + sid}
+	return Event{ID: sessionEventID(ended, r.id, true), Type: SessionEnded, OccurredAt: httpx.TimeOf(ended),
+		Device: &Device{ID: r.host}, Link: DeviceLink(r.host), Data: data, Key: "session.ended:" + sid}
 }
 
 const sessionColumns = `id, host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid, relay_via,
-	kind, conn_kind, end_reason, unattended, reported, started_at, ended_at`
+	kind, conn_kind, end_reason, unattended, device_conn_id, reported, started_at, ended_at`
+
+// sessionDueSQL finds the sessions with an event to send: a start whose
+// session settled or ended, an end. Its first condition is the one of the
+// partial index idx_peer_conn_sess_due and its order the index's, so it
+// only reads what waits, oldest first.
+const sessionDueSQL = `SELECT ` + sessionColumns + ` FROM peer_connection_sessions
+	WHERE reported < 2 AND ((reported = 0 AND (ended_at IS NOT NULL OR started_at <= ?)) OR (reported = 1 AND ended_at IS NOT NULL))
+	ORDER BY reported, started_at LIMIT ?`
 
 // ForwardSessions queues the starts and ends of the sessions that are due
 // and returns how many sessions it went through.
 func (s *Service) ForwardSessions(ctx context.Context) (int, error) {
-	rows, err := s.o.DB.Query(ctx, `SELECT `+sessionColumns+` FROM peer_connection_sessions
-		WHERE reported = ? OR (reported = ? AND ended_at IS NOT NULL) ORDER BY id LIMIT ?`,
-		db.SessionReportedNone, db.SessionReportedStart, sessionBatch)
+	cutoff := s.o.Now().Add(-SessionSettle)
+	rows, err := s.o.DB.Query(ctx, sessionDueSQL, db.SessionStamp(s.o.DB.IsPostgres(), cutoff), sessionBatch)
 	if err != nil {
 		if missingTable(err) {
 			return 0, nil // the signal server hasn't run on this database
@@ -145,7 +208,7 @@ func (s *Service) ForwardSessions(ctx context.Context) (int, error) {
 		var r sessionRow
 		var started, ended any
 		if err := rows.Scan(&r.id, &r.host, &r.peer, &r.peerName, &r.peerIP, &r.user, &r.transport, &r.relayUUID, &r.relayVia,
-			&r.kind, &r.connKind, &r.endReason, &r.unattended, &r.reported, &started, &ended); err != nil {
+			&r.kind, &r.connKind, &r.endReason, &r.unattended, &r.deviceConn, &r.reported, &started, &ended); err != nil {
 			rows.Close()
 			return 0, err
 		}
@@ -164,32 +227,59 @@ func (s *Service) ForwardSessions(ctx context.Context) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	now := s.o.Now()
 	n := 0
 	for _, r := range due {
-		reported := r.reported
-		if reported == db.SessionReportedNone && (r.ended != nil || !r.started.After(now.Add(-SessionSettle))) {
-			if _, err := s.emit(ctx, s.sessionStartEvent(ctx, r)); err != nil {
-				return n, err
-			}
-			reported = db.SessionReportedStart
+		var evs []Event
+		to := r.reported
+		if r.reported == db.SessionReportedNone {
+			evs, to = append(evs, s.prepare(ctx, s.sessionStartEvent(ctx, r))), db.SessionReportedStart
 		}
-		if r.ended != nil && reported == db.SessionReportedStart {
-			if _, err := s.emit(ctx, s.sessionEndEvent(ctx, r)); err != nil {
-				return n, err
-			}
-			reported = db.SessionReportedAll
+		if r.ended != nil {
+			evs, to = append(evs, s.prepare(ctx, s.sessionEndEvent(ctx, r))), db.SessionReportedAll
 		}
-		if reported == r.reported {
-			continue // waits for the relay
+		if len(evs) == 0 {
+			continue
 		}
-		if _, err := s.o.DB.Exec(ctx, `UPDATE peer_connection_sessions SET reported = ? WHERE id = ? AND reported < ?`,
-			reported, r.id, reported); err != nil {
+		queued, err := s.queueSession(ctx, r, to, evs)
+		if err != nil {
 			return n, err
 		}
-		n++
+		if queued {
+			n++
+		}
+	}
+	if n > 0 {
+		s.poke()
 	}
 	return n, nil
+}
+
+// errSessionTaken ends a transaction whose row another pass changed.
+var errSessionTaken = errors.New("the session was handed out already")
+
+// queueSession puts a session's events into the queue and moves its row
+// from its state to to, in one transaction; false when another pass moved
+// the row first, and nothing is queued then.
+func (s *Service) queueSession(ctx context.Context, r sessionRow, to int64, evs []Event) (bool, error) {
+	err := s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		res, err := tx.Exec(ctx, `UPDATE peer_connection_sessions SET reported = ? WHERE id = ? AND reported = ?`, to, r.id, r.reported)
+		if err != nil {
+			return err
+		}
+		if changed, _ := res.RowsAffected(); changed == 0 {
+			return errSessionTaken
+		}
+		for _, ev := range evs {
+			if _, err := s.insertEvent(ctx, tx, ev); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if errors.Is(err, errSessionTaken) {
+		return false, nil
+	}
+	return err == nil, err
 }
 
 // PokeSessions says a session started or ended, so the feed looks soon.

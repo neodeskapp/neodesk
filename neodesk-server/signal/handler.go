@@ -1285,6 +1285,7 @@ func (s *Server) handlePunchHoleRequest(msg *pb.PunchHoleRequest, raddr *net.UDP
 				// the peer verbatim or two new peers cannot establish a session.
 				WebrtcSdpOffer:     msg.WebrtcSdpOffer,
 				ControlPermissions: permissions,
+				ControlledContext:  s.controlledContext(targetID, initiatorID),
 			},
 		},
 	}
@@ -1551,6 +1552,7 @@ func (s *Server) punchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.UDPAdd
 				SocketAddrV6:       msg.SocketAddrV6,
 				WebrtcSdpOffer:     msg.WebrtcSdpOffer,
 				ControlPermissions: permissions,
+				ControlledContext:  s.controlledContext(targetID, initiatorID),
 			},
 		},
 	}
@@ -1882,11 +1884,11 @@ func (s *Server) handleRequestRelay(msg *pb.RequestRelay, raddr *net.UDPAddr) {
 				// Target validates this against its own relay (see
 				// relayAdvertisedToTarget); prefer what it reported.
 				RelayServer:        route.TargetAddr,
-				ControlledContext:  msg.ControlledContext,
 				SwitchCode:         msg.SwitchCode,
 				Secure:             msg.Secure,
 				ConnType:           msg.ConnType,
 				ControlPermissions: permissions,
+				ControlledContext:  s.controlledContext(targetID, initiatorID),
 			},
 		},
 	}
@@ -2071,11 +2073,11 @@ func (s *Server) requestRelayTCP(msg *pb.RequestRelay, raddr *net.UDPAddr, initi
 				// silently drops a mismatch, so prefer the endpoint the target
 				// itself reported before falling back to the server's value.
 				RelayServer:        route.TargetAddr,
-				ControlledContext:  msg.ControlledContext,
 				SwitchCode:         msg.SwitchCode,
 				Secure:             msg.Secure,
 				ConnType:           msg.ConnType,
 				ControlPermissions: permissions,
+				ControlledContext:  s.controlledContext(targetID, initiatorID),
 			},
 		},
 	}
@@ -2773,6 +2775,7 @@ func (s *Server) sendRelayResponse(target *peer.Entry, raddr *net.UDPAddr, msg *
 				Secure:             len(signedPk) > 0,
 				ConnType:           msg.ConnType,
 				ControlPermissions: permissions,
+				ControlledContext:  s.controlledContext(target.ID, initiatorID),
 			},
 		},
 	}
@@ -3434,9 +3437,9 @@ func (s *Server) recordConnectionSession(raddr *net.UDPAddr, initiatorID, target
 		StartedAt: httpx.TimeOf(time.Now().UTC()),
 		ConnKind:  db.ConnKindOf(connType),
 	}
-	if raddr != nil {
-		sess.PeerIP = raddr.IP.String()
-	}
+	// the operator's address: the browser's for the console's web client,
+	// never the console's own
+	sess.PeerIP = s.operatorIP(raddr)
 	if strings.EqualFold(initiatorID, panelWebRemoteInitiatorID) {
 		sess.PeerName = "Web Remote"
 		sess.Username = "web_remote"
@@ -3460,6 +3463,7 @@ func (s *Server) recordConnectionSession(raddr *net.UDPAddr, initiatorID, target
 		log.Printf("[signal] connection session record failed: %v", err)
 		return
 	}
+	s.noteSessionRef(targetID, initiatorID, sessionID)
 	if s.eventBus != nil && sessionID > 0 {
 		s.eventBus.Publish(events.Event{Type: events.EventConnectionStarted, Data: map[string]string{
 			"session_id": strconv.FormatInt(sessionID, 10), "host_id": sess.HostID, "peer_id": sess.PeerID,

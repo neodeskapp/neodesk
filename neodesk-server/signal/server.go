@@ -793,7 +793,7 @@ func (s *Server) handlePlainTCPConn(conn net.Conn, addrKey string, firstMsg *pb.
 		if s.panelSourceAllowed(conn.RemoteAddr()) {
 			pc.panel = true
 			pc.panelTLS = claims.tls
-			pc := &panelConn{conn: conn, userID: userID, session: session}
+			pc := &panelConn{conn: conn, userID: userID, session: session, clientIP: claims.clientIP}
 			s.panelConns.Store(addrKey, pc)
 			defer s.panelConns.CompareAndDelete(addrKey, pc)
 			log.Printf("[signal] TCP session %s is the console's web client", addrKey)
