@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -21,7 +22,9 @@ func TestEventLoopbackStages(t *testing.T) {
 		{"indexer denied", "indexer_unreadable", "indexer"},
 		{"timed out", "indexer_unreadable", "indexer"},
 		{"failed shard", "indexer_unreadable", "indexer"},
+		{"no completed search", "indexer_unreadable", "indexer"},
 		{"not found", "not_found", "pipeline"},
+		{"last poll expired", "not_found", "pipeline"},
 		{"found", "found", "complete"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -46,7 +49,8 @@ func TestEventLoopbackStages(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			var probe, searched bool
+			var probe atomic.Bool
+			var searches atomic.Int32
 			f.handle = func(w http.ResponseWriter, r *http.Request, body []byte) bool {
 				if r.URL.Path != "/wazuh-alerts-*/_search" {
 					return false
@@ -68,7 +72,15 @@ func TestEventLoopbackStages(t *testing.T) {
 				if !isProbe && !strings.Contains(string(body), "data.neodesk.event.nonce") {
 					t.Errorf("search used no nonce in an exact term: %s", body)
 				}
-				probe, searched = probe || isProbe, searched || !isProbe
+				if isProbe {
+					probe.Store(true)
+				} else {
+					n := searches.Add(1)
+					if tc.name == "no completed search" || tc.name == "last poll expired" && n > 1 {
+						<-r.Context().Done()
+						return true
+					}
+				}
 				switch tc.name {
 				case "indexer denied":
 					w.WriteHeader(403)
@@ -110,7 +122,7 @@ func TestEventLoopbackStages(t *testing.T) {
 			if err != nil || recorded.LastLoopback == nil || recorded.LastLoopback.State != result.State || recorded.LastLoopback.CheckedAt != result.CheckedAt {
 				t.Fatalf("stored: %+v (%v)", recorded.LastLoopback, err)
 			}
-			if tc.name == "not found" && (!probe || !searched || result.RecentNeoDeskAlerts == nil || !*result.RecentNeoDeskAlerts) {
+			if tc.state == "not_found" && (!probe.Load() || searches.Load() == 0 || result.RecentNeoDeskAlerts == nil || !*result.RecentNeoDeskAlerts) {
 				t.Fatalf("other recent NeoDesk alert should aid diagnosis: %+v", result)
 			}
 			if tc.name == "found" {

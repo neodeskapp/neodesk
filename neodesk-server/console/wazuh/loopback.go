@@ -151,9 +151,15 @@ func (s *Service) loopback(ctx context.Context, queue *integrations.Service, c *
 	readCtx, stopRead := context.WithTimeout(ctx, timing.search)
 	defer stopRead()
 	from, to := eventTime.Add(-loopbackClockWindow), eventTime.Add(loopbackClockWindow)
+	searched := false
 	for {
 		found, err := client.FindEvent(readCtx, nonce, from, to)
 		if err != nil {
+			// A completed search with no hits still tells us something if
+			// our wait ends before a later request can complete.
+			if searched && errors.Is(err, context.DeadlineExceeded) {
+				break
+			}
 			indexerFailed.Message = "The heartbeat was sent, but the indexer search did not complete successfully."
 			return indexerFailed
 		}
@@ -161,6 +167,7 @@ func (s *Service) loopback(ctx context.Context, queue *integrations.Service, c *
 			return LoopbackResult{State: "found", Stage: "complete", Message: "The heartbeat arrived in Wazuh.",
 				Delay: max(0, s.o.Now().Sub(start).Seconds())}
 		}
+		searched = true
 		if !waitForPoll(readCtx, timing.poll) {
 			break
 		}

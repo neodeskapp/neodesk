@@ -912,6 +912,10 @@ func (c *v4) FindEvent(ctx context.Context, nonce string, from, to time.Time) (b
 	q := url.Values{"ignore_unavailable": {"true"}}
 	_, err := c.indexerCall(ctx, http.MethodPost, "/wazuh-alerts-*/_search", q, body, c.indexerAuth(), &res)
 	if err != nil {
+		var req *RequestError
+		if ctx.Err() != nil && errors.As(err, &req) && req.Kind == KindUnreachable {
+			return false, ctx.Err()
+		}
 		return false, err
 	}
 	if res.TimedOut == nil || *res.TimedOut || res.Shards == nil || res.Shards.Failed != 0 || res.Hits == nil || res.Hits.Items == nil {
