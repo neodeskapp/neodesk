@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"net/http"
 	"os/exec"
+	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -200,22 +202,79 @@ func (a *admin) logtest(event, format string) (int, int) {
 	return id, out.Data.Output.Rule.Level
 }
 
-// declare puts a <list> line into the <ruleset> section of the manager's
+// declare puts <list> lines into the <ruleset> section of the manager's
 // ossec.conf inside the container, as an admin does by hand; remove takes
-// it out again.
-func declare(t *testing.T, env map[string]string, remove bool) {
+// them out again.
+func declare(t *testing.T, env map[string]string, lists []string, remove bool) {
 	t.Helper()
 	container := env["WAZUH_MANAGER_CONTAINER"]
 	if container == "" {
 		t.Fatal("the fixture names no manager container (WAZUH_MANAGER_CONTAINER)")
 	}
-	script := `0,/<\/ruleset>/s//  <list>etc\/lists\/` + liveList + `<\/list>\n  <\/ruleset>/`
-	if remove {
-		script = `/<list>etc\/lists\/` + liveList + `<\/list>/d`
+	for _, l := range lists {
+		script := `0,/<\/ruleset>/s//  <list>etc\/lists\/` + l + `<\/list>\n  <\/ruleset>/`
+		if remove {
+			script = `/<list>etc\/lists\/` + l + `<\/list>/d`
+		}
+		if out, err := exec.Command("docker", "exec", container, "sed", "-i", script, "/var/ossec/etc/ossec.conf").CombinedOutput(); err != nil {
+			t.Fatalf("editing ossec.conf in the container: %v (%d bytes of output)", err, len(out))
+		}
 	}
-	if out, err := exec.Command("docker", "exec", container, "sed", "-i", script, "/var/ossec/etc/ossec.conf").CombinedOutput(); err != nil {
-		t.Fatalf("editing ossec.conf in the container: %v (%d bytes of output)", err, len(out))
+}
+
+// packLayout is the files of the test's pack by what an install does with
+// them: the lists, the rule files that use lists and the lists they use,
+// and the rest.
+type packLayout struct {
+	all, lists, plain, needy, used []string
+}
+
+var listRef = regexp.MustCompile(`etc/lists/([A-Za-z0-9_.-]+)`)
+
+func layoutOf(t *testing.T) packLayout {
+	t.Helper()
+	p, err := livePack(nil)(117000)
+	if err != nil {
+		t.Fatal(err)
 	}
+	var l packLayout
+	used := map[string]bool{}
+	for _, f := range p.Files {
+		switch f.Dir {
+		case "":
+			continue
+		case "etc/lists":
+			l.lists = append(l.lists, f.Name)
+		case "etc/rules":
+			refs := listRef.FindAllStringSubmatch(string(f.Data), -1)
+			if len(refs) == 0 {
+				l.plain = append(l.plain, f.Name)
+				break
+			}
+			l.needy = append(l.needy, f.Name)
+			for _, r := range refs {
+				used[r[1]] = true
+			}
+		default:
+			l.plain = append(l.plain, f.Name)
+		}
+		l.all = append(l.all, f.Name)
+	}
+	for n := range used {
+		l.used = append(l.used, n)
+	}
+	sort.Strings(l.used)
+	return l
+}
+
+func (l packLayout) unused() []string {
+	var out []string
+	for _, n := range l.lists {
+		if !slices.Contains(l.used, n) {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 // TestLivePack installs the content pack through NeoDesk's API on a fresh
@@ -248,6 +307,7 @@ func TestLivePack(t *testing.T) {
 		t.Fatalf("WAZUH_VERSION %q", env["WAZUH_VERSION"])
 	}
 	reload := v.AtLeast(core.V(4, 13, 0))
+	lay := layoutOf(t)
 	w := routetest.New(t, routetest.Options{DB: storetest.Migrated(t)})
 	svc := w.Server.Deps().Wazuh
 	// The test's pack, and the role naming its files, before the setup
@@ -299,19 +359,27 @@ func TestLivePack(t *testing.T) {
 			}
 		}
 	}
-	reads := func(want map[string]string) {
-		for _, f := range []string{pack.DecodersFile, pack.RulesFile, liveList, liveRules} {
-			want["read "+f] = core.StateOK
+	set := func(want map[string]string, prefix, state string, names ...[]string) {
+		for _, list := range names {
+			for _, n := range list {
+				want[prefix+" "+n] = state
+			}
 		}
 	}
-	// restarted holds a confirmed restart to its stages and result
+	// load sets the stages of the end of a change by version
+	load := func(want map[string]string, done string) string {
+		if reload {
+			want["load"], want["record"] = "ok", "ok"
+			return done
+		}
+		want["load"] = "waiting"
+		return "restart_needed"
+	}
 	restarted := func(what string, r liveRun, files []string, result string, checks bool) {
 		t.Helper()
 		done := restart(r)
 		want := map[string]string{"validate": "ok", "restart": "ok", "back": "ok", "record": "ok"}
-		for _, f := range files {
-			want["read "+f] = "ok"
-		}
+		set(want, "read", "ok", files)
 		if checks {
 			want["warnings"], want["logtest"] = "ok", "ok"
 		}
@@ -320,7 +388,8 @@ func TestLivePack(t *testing.T) {
 	}
 
 	// 1. The first install, at the default budget, through the service: it
-	// takes longer than the test client waits for an answer
+	// takes longer than the test client waits for an answer. The rule
+	// files that use lists stay out: the manager declares none of them
 	firstRun, err := svc.InstallPack(t.Context(), made.ID, "admin", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -328,57 +397,51 @@ func TestLivePack(t *testing.T) {
 	raw, _ := json.Marshal(firstRun)
 	var first liveRun
 	_ = json.Unmarshal(raw, &first)
-	want := map[string]string{"version": "ok", "declare": "waiting", "baseline": "ok",
-		"upload " + pack.DecodersFile: "ok", "upload " + liveList: "ok", "upload " + pack.RulesFile: "ok",
-		"read_back": "ok", "validate": "ok", "warnings": "ok", "logtest": "ok"}
-	reads(want)
-	result := "partial"
-	if reload {
-		want["load"], want["record"] = "ok", "ok"
-	} else {
-		want["load"], result = "waiting", "restart_needed"
-	}
+	want := map[string]string{"version": "ok", "declare": "waiting", "baseline": "ok", "read_back": "ok", "validate": "ok", "warnings": "ok", "logtest": "ok"}
+	set(want, "read", "ok", lay.all)
+	set(want, "upload", "ok", lay.plain, lay.lists)
+	result := load(want, "partial")
 	expect(t, "the first install", first, result, want, false)
-	if declared := first.lines(); !strings.Contains(declared, "<list>etc/lists/"+liveList+"</list>") {
-		t.Errorf("the declare stage doesn't name the line:\n%s", declared)
+	for _, l := range lay.used {
+		if !strings.Contains(first.lines(), "<list>etc/lists/"+l+"</list>") {
+			t.Errorf("the declare stage doesn't name %s", l)
+		}
 	}
 	t.Logf("Wazuh %s: install of pack version %d took %.1f s and %d requests at 30 requests a minute", v, first.Version, first.Seconds, first.Requests)
 	data(t, a.Do("PATCH", base+"/"+made.ID, `{"request_budget_count":200}`), nil)
 	if !reload {
-		restarted("the first install", first, []string{pack.DecodersFile, liveList, pack.RulesFile}, "partial", true)
+		restarted("the first install", first, append(append([]string(nil), lay.plain...), lay.lists...), "partial", true)
 	}
-	if !adm.present("lists", liveList) || adm.present("rules", liveRules) {
-		t.Error("after the partial install: the list must be there, the rule file that uses it not")
+	for _, f := range lay.needy {
+		if adm.present("rules", f) {
+			t.Errorf("%s went up although its lists are not declared", f)
+		}
 	}
 	sample("after the first install")
 
 	// 2. Again: nothing changes, nothing restarts
-	want = map[string]string{"version": "ok", "declare": "waiting", "baseline": "ok",
-		"upload " + pack.DecodersFile: "skipped", "upload " + liveList: "skipped", "upload " + pack.RulesFile: "skipped",
-		"warnings": "ok", "logtest": "ok", "load": "skipped", "record": "ok"}
-	reads(want)
+	want = map[string]string{"version": "ok", "declare": "waiting", "baseline": "ok", "warnings": "ok", "logtest": "ok", "load": "skipped", "record": "ok"}
+	set(want, "read", "ok", lay.all)
+	set(want, "upload", "skipped", lay.plain, lay.lists)
 	expect(t, "the second install", run("install"), "partial", want, false)
 
-	// 3. The admin declares the list; the next install completes the pack
-	declare(t, env, false)
-	t.Cleanup(func() { declare(t, env, true) })
-	want = map[string]string{"version": "ok", "declare": "ok", "baseline": "ok",
-		"upload " + pack.DecodersFile: "skipped", "upload " + liveList: "skipped", "upload " + pack.RulesFile: "skipped",
-		"upload " + liveRules: "ok", "read_back": "ok", "validate": "ok", "warnings": "ok", "logtest": "ok"}
-	reads(want)
-	result = "installed"
-	if reload {
-		want["load"], want["record"] = "ok", "ok"
-	} else {
-		want["load"], result = "waiting", "restart_needed"
-	}
+	// 3. The admin declares the lists; the next install completes the pack
+	declare(t, env, lay.used, false)
+	t.Cleanup(func() { declare(t, env, lay.used, true) })
+	want = map[string]string{"version": "ok", "declare": "ok", "baseline": "ok", "read_back": "ok", "validate": "ok", "warnings": "ok", "logtest": "ok"}
+	set(want, "read", "ok", lay.all)
+	set(want, "upload", "skipped", lay.plain, lay.lists)
+	set(want, "upload", "ok", lay.needy)
+	result = load(want, "installed")
 	completed := run("install")
 	expect(t, "the install after the declaration", completed, result, want, false)
 	if !reload {
-		restarted("the completing install", completed, []string{liveRules}, "installed", true)
+		restarted("the completing install", completed, lay.needy, "installed", true)
 	}
-	if !adm.present("rules", liveRules) {
-		t.Error("the rule file that uses the list is not there")
+	for _, f := range lay.needy {
+		if !adm.present("rules", f) {
+			t.Errorf("%s is not there", f)
+		}
 	}
 
 	// 4. A dropped request: the run ends without it, with its audit entry
@@ -410,7 +473,8 @@ func TestLivePack(t *testing.T) {
 		time.Sleep(200 * time.Millisecond)
 	}
 
-	// 5. A site rule on one of the pack's rules: the removal refuses
+	// 5. A site rule on one of the pack's rules: the removal refuses. The
+	// declared lists stay in any case
 	site := []byte(`<group name="local,">
   <rule id="100100" level="12">
     <if_sid>117575</if_sid>
@@ -422,12 +486,11 @@ func TestLivePack(t *testing.T) {
 		t.Fatalf("site rule upload: %d", e)
 	}
 	refused := run("uninstall")
-	// The list stays while the configuration declares it
-	want = map[string]string{"version": "ok", "declare " + liveList: "warning", "baseline": "ok", "validate": "ok", "warnings": "failed", "rollback_load": "skipped"}
-	reads(want)
-	for _, f := range []string{pack.DecodersFile, pack.RulesFile, liveRules} {
-		want["remove "+f], want["rollback "+f] = "ok", "ok"
-	}
+	want = map[string]string{"version": "ok", "baseline": "ok", "validate": "ok", "warnings": "failed", "rollback_load": "skipped"}
+	set(want, "read", "ok", lay.all)
+	set(want, "declare", "warning", lay.used)
+	set(want, "remove", "ok", lay.plain, lay.needy, lay.unused())
+	set(want, "rollback", "ok", lay.plain, lay.needy, lay.unused())
 	expect(t, "the removal under a site rule", refused, "failed", want, false)
 	var codes []int
 	for _, st := range refused.Stages {
@@ -449,11 +512,14 @@ func TestLivePack(t *testing.T) {
 		return bytes.Replace(b, []byte(`<rule id="117063" level="3"`), []byte(`<rule id="117063" level="9"`), 1)
 	}))
 	broken := run("install")
-	want = map[string]string{"version": "ok", "declare": "ok", "baseline": "ok",
-		"upload " + pack.DecodersFile: "skipped", "upload " + liveList: "skipped", "upload " + liveRules: "skipped",
-		"upload " + pack.RulesFile: "ok", "read_back": "ok", "validate": "ok", "warnings": "ok",
-		"rollback " + pack.RulesFile: "ok", "rollback_load": "skipped"}
-	reads(want)
+	want = map[string]string{"version": "ok", "declare": "ok", "baseline": "ok", "read_back": "ok", "validate": "ok", "warnings": "ok",
+		"upload " + pack.RulesFile: "ok", "rollback " + pack.RulesFile: "ok", "rollback_load": "skipped"}
+	set(want, "read", "ok", lay.all)
+	for _, f := range lay.all {
+		if f != pack.RulesFile {
+			want["upload "+f] = "skipped"
+		}
+	}
 	expect(t, "the broken pack", broken, "failed", want, true)
 	if !broken.RolledBack || broken.Failed || !strings.Contains(broken.lines(), "rule 117063 level 9") {
 		t.Errorf("broken pack: rolled back %v, failed %v\n%s", broken.RolledBack, broken.Failed, broken.lines())
@@ -461,45 +527,43 @@ func TestLivePack(t *testing.T) {
 	sample("after the rollback")
 	svc.SetPackSource(livePack(nil))
 
-	// 7. The removal: every file NeoDesk wrote goes, but the list only
-	// once the admin took its line out of the configuration
+	// 7. The removal: every file NeoDesk wrote goes, the declared lists
+	// only once the admin took their lines out
 	removed := run("uninstall")
-	want = map[string]string{"version": "ok", "declare " + liveList: "warning", "baseline": "ok", "validate": "ok", "warnings": "ok"}
-	reads(want)
-	for _, f := range []string{pack.DecodersFile, pack.RulesFile, liveRules} {
-		want["remove "+f] = "ok"
-	}
-	result = "removed"
-	if reload {
-		want["load"], want["record"] = "ok", "ok"
-	} else {
-		want["load"], result = "waiting", "restart_needed"
-	}
+	want = map[string]string{"version": "ok", "baseline": "ok", "validate": "ok", "warnings": "ok"}
+	set(want, "read", "ok", lay.all)
+	set(want, "declare", "warning", lay.used)
+	set(want, "remove", "ok", lay.plain, lay.needy, lay.unused())
+	result = load(want, "removed")
 	expect(t, "the removal", removed, result, want, false)
 	if !reload {
-		restarted("the removal", removed, []string{liveRules, pack.RulesFile, pack.DecodersFile}, "removed", false)
+		restarted("the removal", removed, append(append(append([]string(nil), lay.plain...), lay.needy...), lay.unused()...), "removed", false)
 	}
-	if !adm.present("lists", liveList) {
-		t.Error("the declared list went")
+	for _, l := range lay.used {
+		if !adm.present("lists", l) {
+			t.Errorf("the declared list %s went", l)
+		}
 	}
-	declare(t, env, true)
+	declare(t, env, lay.used, true)
 	last := run("uninstall")
-	want = map[string]string{"version": "ok", "read " + liveList: "ok", "baseline": "ok", "remove " + liveList: "ok", "validate": "ok", "warnings": "ok"}
-	result = "removed"
-	if reload {
-		want["load"], want["record"] = "ok", "ok"
-	} else {
-		want["load"], result = "waiting", "restart_needed"
-	}
-	expect(t, "the removal of the list", last, result, want, false)
+	want = map[string]string{"version": "ok", "baseline": "ok", "validate": "ok", "warnings": "ok"}
+	set(want, "read", "ok", lay.used)
+	set(want, "remove", "ok", lay.used)
+	result = load(want, "removed")
+	expect(t, "the removal of the lists", last, result, want, false)
 	if !reload {
-		restarted("the removal of the list", last, []string{liveList}, "removed", false)
+		restarted("the removal of the lists", last, lay.used, "removed", false)
 	}
-	for kind, names := range map[string][]string{"rules": {pack.RulesFile, liveRules}, "decoders": {pack.DecodersFile}, "lists": {liveList}} {
-		for _, name := range names {
-			if adm.present(kind, name) {
-				t.Errorf("%s is still on the manager", name)
-			}
+	for _, f := range lay.all {
+		kind := "rules"
+		switch {
+		case f == pack.DecodersFile:
+			kind = "decoders"
+		case slices.Contains(lay.lists, f):
+			kind = "lists"
+		}
+		if adm.present(kind, f) {
+			t.Errorf("%s is still on the manager", f)
 		}
 	}
 	if id, _ := adm.logtest(`{"integration":"neodesk","neodesk":{"schema":1}}`, "json"); id >= 117000 && id < 118000 {
