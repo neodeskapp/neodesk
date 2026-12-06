@@ -80,8 +80,21 @@ type Command struct {
 	// this place in the answer ("settings", "config"), and sends the ones
 	// of its body flags that were not given as they are, so a change of
 	// one setting leaves the others alone.
-	Merge    string   `json:"merge,omitempty"`
+	Merge string `json:"merge,omitempty"`
+	// Follow is for a command whose route starts work the server does on
+	// its own and answers 202: the command then reads Follow.Route (a GET
+	// with the same path arguments) every two seconds until the field
+	// Follow.Until of the answer ("data.running") is no longer true, at
+	// most Follow.Seconds, and shows that last answer.
+	Follow   *Follow  `json:"follow,omitempty"`
 	Examples []string `json:"examples,omitempty"`
+}
+
+// Follow is how a command waits for work the server does on its own.
+type Follow struct {
+	Route   string `json:"route"`
+	Until   string `json:"until"`
+	Seconds int    `json:"seconds"`
 }
 
 // Arg is a positional argument.

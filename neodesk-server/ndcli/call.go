@@ -7,10 +7,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"net/url"
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // buildRequest turns a command and its options into a request. stdin
@@ -234,7 +236,70 @@ func callCommand(cmd *Command, o *options, env *Env) int {
 	if err != nil {
 		return reportConnError(env, err)
 	}
+	if cmd.Follow != nil && res.status == http.StatusAccepted && res.ok() {
+		return follow(env, cmd, o, c, res)
+	}
 	return show(env, cmd, o, res)
+}
+
+// followEvery is how often a followed command reads the work's state.
+var followEvery = 2 * time.Second
+
+// follow reads the state of work the server started (Command.Follow)
+// until it ended or the wait is over, and shows the last answer. A wait
+// that ran out says how to look again and fails.
+func follow(env *Env, cmd *Command, o *options, c *conn, started *response) int {
+	f := cmd.Follow
+	_, tmpl, _ := strings.Cut(f.Route, " ")
+	path := tmpl
+	// Each filled parameter leaves the pattern: the next is the first
+	for i := range pathParams(tmpl) {
+		if i < len(o.positional) {
+			path = strings.Replace(path, paramAt(path, 0), url.PathEscape(o.positional[i]), 1)
+		}
+	}
+	deadline := time.Now().Add(time.Duration(f.Seconds) * time.Second)
+	last := started
+	for {
+		time.Sleep(followEvery)
+		res, err := c.do(context.Background(), request{method: "GET", path: path, query: url.Values{}})
+		if err != nil {
+			return reportConnError(env, err)
+		}
+		if !res.ok() {
+			return show(env, cmd, o, res)
+		}
+		last = res
+		var answer any
+		if json.Unmarshal(res.body, &answer) != nil {
+			return show(env, cmd, o, res)
+		}
+		for _, key := range strings.Split(f.Until, ".") {
+			obj, _ := answer.(map[string]any)
+			answer = obj[key]
+		}
+		if working, _ := answer.(bool); !working {
+			return show(env, cmd, o, res)
+		}
+		if time.Now().After(deadline) {
+			show(env, cmd, o, last)
+			fmt.Fprintf(env.Stderr, "neodesk: %s is still working after %d s; it goes on in the server, follow it with: neodesk %s\n",
+				cmd.Name, f.Seconds, strings.Join(append([]string{followCommand(cmd)}, o.positional...), " "))
+			return ExitFailed
+		}
+	}
+}
+
+// followCommand names the command that reads a followed command's state.
+func followCommand(cmd *Command) string {
+	if t, err := Load(); err == nil {
+		for _, other := range t.Commands {
+			if other.Route == cmd.Follow.Route {
+				return other.Name
+			}
+		}
+	}
+	return cmd.Name
 }
 
 // mergeCurrent fills the body of a command that merges (Command.Merge)

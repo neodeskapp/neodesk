@@ -12573,7 +12573,7 @@
   },
   {
    "name": "wazuh pack",
-   "summary": "Show the content pack of a connection: the version this server ships, the one the connection's Wazuh runs, an update, a change that waits for a restart or broke off, and the last run's stages.",
+   "summary": "Show the content pack of a connection: the version this server ships, the one the connection's Wazuh runs, an update, the run in work or the last one with its stages, and a change that waits for the admin's restart.",
    "route": "GET /api/integrations/wazuh/connections/{id}/pack",
    "args": [
     {
@@ -12586,14 +12586,14 @@
      "name": "live",
      "in": "query",
      "type": "bool",
-     "help": "also read the files under the pack's names from Wazuh and say whose they are (a pack installed by hand shows as hand)"
+     "help": "also read the files under the pack's names from Wazuh and say whose they are (neodesk: the pack's header; other: someone else's file; admin: a list)"
     }
    ],
    "permission": "server.config"
   },
   {
    "name": "wazuh pack-install",
-   "summary": "Install or update the content pack on the connection's Wazuh, stage by stage, and roll back when a stage fails.",
+   "summary": "Install or update the content pack on the connection's Wazuh and wait for the run to end (at most 3 minutes; it goes on in the server).",
    "route": "POST /api/integrations/wazuh/connections/{id}/pack/install",
    "args": [
     {
@@ -12601,52 +12601,17 @@
      "help": "The connection's ID (see wazuh list)"
     }
    ],
-   "description": "Reads what the manager has under the pack's names: a file NeoDesk didn't write stops it unless it holds the shipped pack's bytes or --adopt names its hash. A list is uploaded only where the manager has none. A rule file that uses a list the manager doesn't declare is left out and the run ends partial with the <list> lines to add to ossec.conf; install again after adding them. Then it checks the configuration, uploads, reads the files back, validates, runs a spot check through logtest and reloads analysisd. Wazuh before 4.13 loads changed rules only when the manager restarts: the run then ends with restart_needed and a restart_id for wazuh pack-restart. A failure undoes the change where the manager still has what NeoDesk wrote. The rule ids start at the connection's pack_base_rule_id (wazuh update <id> -F pack_base_rule_id=101000).",
+   "description": "The rule and decoder files under the pack's names are NeoDesk's: an update replaces them and edits in them are lost; a file of such a name without the pack's header stops the run. A list is created only where the manager has none, and never changed or removed. A rule file that uses a list the manager doesn't declare is left out and the run ends partial with the <list> lines to add to ossec.conf; install again after adding them. Before anything changes NeoDesk keeps the files it replaces; it uploads, reads the files back, validates, runs a spot check through logtest and only then reloads analysisd. A failure puts the files of before back. Wazuh before 4.13 loads changed rules only when the admin restarts the manager: the run then ends restart_needed with the command, and NeoDesk never restarts a manager. The rule ids start at the connection's pack_base_rule_id (wazuh update <id> -F pack_base_rule_id=101000).",
    "permission": "server.config",
-   "flags": [
-    {
-     "name": "adopt",
-     "in": "body",
-     "type": "list",
-     "help": "SHA-256 of a file under the pack's names that NeoDesk didn't write and may replace (see wazuh pack <id> --live); repeat for several",
-     "field": "adopt"
-    }
-   ]
-  },
-  {
-   "name": "wazuh pack-restart",
-   "summary": "Restart the Wazuh manager (every node of a cluster) to load a change of the content pack that waits for it.",
-   "route": "POST /api/integrations/wazuh/connections/{id}/pack/restart",
-   "args": [
-    {
-     "name": "id",
-     "help": "The connection's ID (see wazuh list)"
-    }
-   ],
-   "flags": [
-    {
-     "name": "restart-id",
-     "in": "body",
-     "type": "string",
-     "help": "the restart_id the install or removal answered",
-     "field": "restart_id"
-    },
-    {
-     "name": "confirm",
-     "in": "body",
-     "type": "string",
-     "help": "the word restart",
-     "field": "confirm"
-    }
-   ],
-   "examples": [
-    "neodesk wazuh pack-restart <id> --restart-id <restart_id> --confirm restart"
-   ],
-   "permission": "server.config"
+   "follow": {
+    "route": "GET /api/integrations/wazuh/connections/{id}/pack",
+    "until": "data.running",
+    "seconds": 180
+   }
   },
   {
    "name": "wazuh pack-uninstall",
-   "summary": "Remove the content pack's files NeoDesk wrote and that still have its bytes; refused while a rule of the site hangs on one of the pack's.",
+   "summary": "Remove the content pack's rule and decoder files and wait for the run to end; lists stay. Refused while a rule of the site hangs on one of the pack's.",
    "route": "POST /api/integrations/wazuh/connections/{id}/pack/uninstall",
    "args": [
     {
@@ -12654,7 +12619,12 @@
      "help": "The connection's ID (see wazuh list)"
     }
    ],
-   "permission": "server.config"
+   "permission": "server.config",
+   "follow": {
+    "route": "GET /api/integrations/wazuh/connections/{id}/pack",
+    "until": "data.running",
+    "seconds": 120
+   }
   },
   {
    "name": "wazuh roles",

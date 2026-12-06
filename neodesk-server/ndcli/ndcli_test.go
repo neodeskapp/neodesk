@@ -723,3 +723,59 @@ func TestTokenListShowsWhichTokensAreFull(t *testing.T) {
 		}
 	}
 }
+
+// A command whose route starts work in the server (202) reads the work's
+// state until it ended and shows that last answer; a wait that runs out
+// names the command to look again and fails.
+func TestACommandFollowsWorkItStarted(t *testing.T) {
+	followEvery = time.Millisecond
+	t.Cleanup(func() { followEvery = 2 * time.Second })
+	f := newFake(t)
+	polls := 0
+	f.answer = func(r *http.Request) (int, string) {
+		if r.Method == http.MethodPost {
+			return 202, `{"success":true,"data":{"id":"run1","state":"running"}}`
+		}
+		polls++
+		if polls < 3 {
+			return 200, `{"success":true,"data":{"running":true,"run":{"id":"run1","state":"running","stage":"upload"}}}`
+		}
+		return 200, `{"success":true,"data":{"running":false,"run":{"id":"run1","state":"done","result":"installed"}}}`
+	}
+	env := map[string]string{"NEODESK_URL": f.srv.URL, "NEODESK_TOKEN": testToken}
+	code, stdout, stderr := runCLI(t, env, "", "wazuh", "pack-install", "wzc_1", "--json")
+	if code != ExitOK || polls != 3 || !strings.Contains(stdout, `"installed"`) {
+		t.Fatalf("exit %d after %d polls: %s %s", code, polls, stdout, stderr)
+	}
+	if last := f.reqs[len(f.reqs)-1]; last.Method != http.MethodGet || last.URL.Path != "/api/integrations/wazuh/connections/wzc_1/pack" {
+		t.Errorf("polled %s %s", last.Method, last.URL.Path)
+	}
+	// Work that doesn't end within the wait
+	f.answer = func(r *http.Request) (int, string) {
+		if r.Method == http.MethodPost {
+			return 202, `{"success":true,"data":{"id":"run2","state":"running"}}`
+		}
+		return 200, `{"success":true,"data":{"running":true}}`
+	}
+	cmd := mustFind(t, "wazuh", "pack-uninstall")
+	seconds := cmd.Follow.Seconds
+	cmd.Follow.Seconds = 0
+	t.Cleanup(func() { cmd.Follow.Seconds = seconds })
+	code, _, stderr = runCLI(t, env, "", "wazuh", "pack-uninstall", "wzc_1")
+	if code != ExitFailed || !strings.Contains(stderr, "neodesk wazuh pack wzc_1") {
+		t.Errorf("exit %d: %s", code, stderr)
+	}
+}
+
+func mustFind(t *testing.T, group, action string) *Command {
+	t.Helper()
+	tbl, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := tbl.Find(group, action)
+	if cmd == nil {
+		t.Fatalf("no %s %s", group, action)
+	}
+	return cmd
+}
