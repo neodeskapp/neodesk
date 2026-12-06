@@ -21886,6 +21886,16 @@
        }
       }
      },
+     "400": {
+      "description": "An admin login given in part, a user without its password or a password without its user: code is then invalid_ and the missing field's name",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
      "401": {
       "$ref": "#/components/responses/ConsoleUnauthorized"
      },
@@ -22174,7 +22184,7 @@
    "post": {
     "operationId": "wazuhSetup",
     "summary": "Create NeoDesk's API user and indexer user on the Wazuh server",
-    "description": "With an admin login used for this request only: on the API the policies, the role and the user, on the indexer the role, the user and its mapping, all named neodesk-<suffix> with a suffix of the connection's own. Each user gets a new random password, sealed into the connection as soon as Wazuh took it. Running it again repairs exactly the objects it made; an object of the same name it didn't make stops it before any change. One setup per connection at a time; it finishes even when the request is cancelled. A setup that fails answers 200 with ok false and the steps done. Writes wazuh_connection_set_up to the audit log, saying with which kind of admin login, never whose.",
+    "description": "With an admin login used for this request only: on the API the policies, the role and the user, on the indexer the role, the user and its mapping, all named neodesk-<suffix> with a random suffix of 16 hex digits of the connection's own. Each user gets a new random password; before each change NeoDesk saves what it is about to do (the object and the password as pending) and promotes it once Wazuh took it, so a setup that stops half way loses nothing. On the API NeoDesk owns an object by name and Wazuh's id; on the indexer, which gives its objects no ids, it treats the objects of its random name as its own and repairs or removes them. Running it again repairs exactly the objects it made and takes policies and roles off its own role and user that it didn't put there; an object of the same name it didn't make stops it before any change, and a first setup then picks another suffix. One setup per connection at a time; it finishes even when the request is cancelled. A setup that fails answers 200 with ok false and the steps done. Writes wazuh_connection_set_up to the audit log, saying with which kind of admin login, never whose.",
     "tags": [
      "wazuh"
     ],
@@ -22223,7 +22233,7 @@
       }
      },
      "400": {
-      "description": "No admin login, a password missing, or an indexer login for a connection without indexer: code is then invalid_ and the field's name",
+      "description": "No admin login, a side given in part (a user without its password or the other way round), an indexer login for a connection without indexer, or a connection whose organization no longer exists: code is then invalid_ and the field's name",
       "content": {
        "application/json": {
         "schema": {
@@ -119334,7 +119344,7 @@
           "description": "The policies, one per kind of resource",
           "items": {
            "type": "object",
-           "description": "An object on Wazuh's API, by name and Wazuh's id",
+           "description": "An object in Wazuh, by name and, on the API, Wazuh's id",
            "properties": {
             "name": {
              "type": "string",
@@ -119342,18 +119352,21 @@
             },
             "id": {
              "type": "integer",
-             "description": "Wazuh's id of it"
+             "description": "Wazuh's id of it, on the API; absent on the indexer and while pending"
+            },
+            "pending": {
+             "type": "boolean",
+             "description": "True when the setup was about to make it when it last saved: a later setup adopts an object of this name; absent otherwise"
             }
            },
            "required": [
-            "name",
-            "id"
+            "name"
            ]
           }
          },
          "role": {
           "type": "object",
-          "description": "An object on Wazuh's API, by name and Wazuh's id",
+          "description": "An object in Wazuh, by name and, on the API, Wazuh's id",
           "properties": {
            "name": {
             "type": "string",
@@ -119361,17 +119374,20 @@
            },
            "id": {
             "type": "integer",
-            "description": "Wazuh's id of it"
+            "description": "Wazuh's id of it, on the API; absent on the indexer and while pending"
+           },
+           "pending": {
+            "type": "boolean",
+            "description": "True when the setup was about to make it when it last saved: a later setup adopts an object of this name; absent otherwise"
            }
           },
           "required": [
-           "name",
-           "id"
+           "name"
           ]
          },
          "user": {
           "type": "object",
-          "description": "An object on Wazuh's API, by name and Wazuh's id",
+          "description": "An object in Wazuh, by name and, on the API, Wazuh's id",
           "properties": {
            "name": {
             "type": "string",
@@ -119379,12 +119395,15 @@
            },
            "id": {
             "type": "integer",
-            "description": "Wazuh's id of it"
+            "description": "Wazuh's id of it, on the API; absent on the indexer and while pending"
+           },
+           "pending": {
+            "type": "boolean",
+            "description": "True when the setup was about to make it when it last saved: a later setup adopts an object of this name; absent otherwise"
            }
           },
           "required": [
-           "name",
-           "id"
+           "name"
           ]
          }
         },
@@ -119392,19 +119411,70 @@
        },
        "indexer": {
         "type": "object",
-        "description": "The connection's objects on the indexer, all named alike; absent before a setup of the indexer",
+        "description": "The connection's objects on the indexer, all named alike; absent before a setup of the indexer. The indexer gives them no ids: NeoDesk treats the objects of its random name as its own.",
         "properties": {
          "role": {
-          "type": "string",
-          "description": "The indexer role"
+          "type": "object",
+          "description": "An object in Wazuh, by name and, on the API, Wazuh's id",
+          "properties": {
+           "name": {
+            "type": "string",
+            "description": "Its name"
+           },
+           "id": {
+            "type": "integer",
+            "description": "Wazuh's id of it, on the API; absent on the indexer and while pending"
+           },
+           "pending": {
+            "type": "boolean",
+            "description": "True when the setup was about to make it when it last saved: a later setup adopts an object of this name; absent otherwise"
+           }
+          },
+          "required": [
+           "name"
+          ]
          },
          "mapping": {
-          "type": "string",
-          "description": "The role mapping, which is the role's"
+          "type": "object",
+          "description": "An object in Wazuh, by name and, on the API, Wazuh's id",
+          "properties": {
+           "name": {
+            "type": "string",
+            "description": "Its name"
+           },
+           "id": {
+            "type": "integer",
+            "description": "Wazuh's id of it, on the API; absent on the indexer and while pending"
+           },
+           "pending": {
+            "type": "boolean",
+            "description": "True when the setup was about to make it when it last saved: a later setup adopts an object of this name; absent otherwise"
+           }
+          },
+          "required": [
+           "name"
+          ]
          },
          "user": {
-          "type": "string",
-          "description": "The internal user"
+          "type": "object",
+          "description": "An object in Wazuh, by name and, on the API, Wazuh's id",
+          "properties": {
+           "name": {
+            "type": "string",
+            "description": "Its name"
+           },
+           "id": {
+            "type": "integer",
+            "description": "Wazuh's id of it, on the API; absent on the indexer and while pending"
+           },
+           "pending": {
+            "type": "boolean",
+            "description": "True when the setup was about to make it when it last saved: a later setup adopts an object of this name; absent otherwise"
+           }
+          },
+          "required": [
+           "name"
+          ]
          }
         },
         "required": []
@@ -119415,6 +119485,10 @@
      "setup_running": {
       "type": "boolean",
       "description": "Whether a setup or a removal works on the connection now; changes wait for it"
+     },
+     "orphaned": {
+      "type": "boolean",
+      "description": "Whether the connection's organization no longer exists: the connection refuses every use, and is deleted after a day of absence"
      },
      "created_by": {
       "type": "string",
@@ -119455,6 +119529,7 @@
      "last_test_ok",
      "setup_objects",
      "setup_running",
+     "orphaned",
      "created_by",
      "created_at",
      "updated_at"
@@ -119633,6 +119708,14 @@
     "type": "object",
     "description": "What NeoDesk's two Wazuh users need: the test checks it and the setup creates it, named neodesk-<suffix> with a suffix of the connection's own. People who make the users by hand may name them anything.",
     "properties": {
+     "notes": {
+      "type": "array",
+      "description": "How the setup makes and owns these objects: the names, ownership by name and id on the API and by the random name on the indexer, and that a repeated setup takes foreign policies and roles off its own role and user",
+      "items": {
+       "type": "string",
+       "description": "A note"
+      }
+     },
      "api": {
       "type": "object",
       "description": "The API role",
@@ -119783,6 +119866,7 @@
      }
     },
     "required": [
+     "notes",
      "api",
      "indexer"
     ]
@@ -120001,7 +120085,7 @@
         },
         "state": {
          "type": "string",
-         "description": "How it went: ok; failed; warning, which doesn't fail the test (a Wazuh older than the oldest version NeoDesk is tested with, 4.10; an indexer that is yellow; an index pattern with nothing to read yet); skipped, when an earlier stage failed or it doesn't apply to this version",
+         "description": "How it went: ok; failed; warning, which doesn't fail the test (a Wazuh older than the oldest version NeoDesk is tested with, 4.10; an indexer that is yellow or whose health NeoDesk doesn't know; an index pattern with nothing to read yet, or whose search was incomplete); skipped, when an earlier stage failed or it doesn't apply to this version",
          "enum": [
           "ok",
           "failed",
@@ -120011,7 +120095,7 @@
         },
         "message": {
          "type": "string",
-         "description": "What the stage found, in NeoDesk's own English words: nothing Wazuh wrote"
+         "description": "What the stage found, in NeoDesk's own English words: nothing Wazuh wrote; names Wazuh gave only when they pass Wazuh's own rules for names"
         }
        },
        "required": [
@@ -120067,6 +120151,14 @@
        "type": "string",
        "description": "An index pattern"
       }
+     },
+     "hidden_values": {
+      "type": "array",
+      "description": "The values Wazuh gave that NeoDesk doesn't show because they aren't names Wazuh allows, like hostname or cluster name",
+      "items": {
+       "type": "string",
+       "description": "What was left out"
+      }
      }
     },
     "required": [
@@ -120080,7 +120172,8 @@
      "capabilities",
      "stages",
      "missing_permissions",
-     "unreadable_indices"
+     "unreadable_indices",
+     "hidden_values"
     ]
    }
   },

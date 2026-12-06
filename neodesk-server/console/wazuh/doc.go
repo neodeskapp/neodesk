@@ -22,8 +22,12 @@
 // address for links, the lowest alert level that is read, the switches of
 // what is kept in sync, what the last test found, and the objects its
 // setup made in Wazuh. It belongs to the whole server or to one
-// organization, fixed when it is made; the connections of a deleted
-// organization are deleted with it (Service.Run). The passwords are
+// organization, fixed when it is made. A connection whose organization is
+// missing refuses every use at once and is deleted after a day of absence
+// without a break (Service.Run), so a restore that fills the tables in
+// stages costs nobody their connections. A new address needs the login
+// for it in the same change, and is refused while that side owns objects
+// in Wazuh. The passwords are
 // sealed with the integrations' Box, answered masked, and a mask sent
 // back keeps the stored value. Every write names the revision it read, so
 // a write from an older read changes nothing.
@@ -65,13 +69,18 @@
 // The setup (setup.go) makes NeoDesk's users from an admin login that is
 // used once and never stored, not even its name: on the API the policies,
 // the role and the user, on the indexer the role, the user and the role
-// mapping, all named neodesk-<suffix> with a random suffix of the
-// connection's own. It records what it made, by name and Wazuh id, and a
-// later setup repairs exactly that; an object of one of those names that
-// it did not make stops it before its first write. One setup per
-// connection runs at a time across a cluster (a claim in the row), the
-// passwords are sealed before anything is written to Wazuh, each step is
-// saved as soon as Wazuh confirmed it, and a cancelled request doesn't
-// stop it half way. Deleting a connection with an admin login removes
+// mapping, all named neodesk-<suffix> with a random suffix of 16 hex
+// digits of the connection's own. It records what it made, on the API by
+// name and Wazuh id; the indexer gives its objects no ids, so there the
+// objects of its random name are its own. A later setup repairs exactly
+// that, and takes policies and roles off its own role and user that it
+// didn't put there; an object of one of those names that it did not make
+// stops it before its first write (a first setup picks another suffix).
+// One setup per connection runs at a time across a cluster (a claim with
+// a token, ending by the database's clock). Before each change in Wazuh
+// it saves what it is about to do (the object and the new password as
+// pending) and promotes it once Wazuh confirmed, so a setup that stops
+// half way loses nothing: the next one tries the pending password and
+// adopts the pending object. A cancelled request doesn't stop it. Deleting a connection with an admin login removes
 // exactly the recorded objects; without one they stay and are named.
 package wazuh

@@ -12417,7 +12417,7 @@
      "secret": true
     }
    ],
-   "description": "Without an admin login the objects the setup made stay in Wazuh, and the answer names them (left_in_wazuh). With one, exactly those objects are removed first; when that fails the connection stays.",
+   "description": "Without an admin login the objects the setup made stay in Wazuh, and the answer names them (left_in_wazuh). With one, exactly those objects are removed first; when that fails the connection stays. Give each admin with its password, or neither.",
    "examples": [
     "neodesk wazuh delete <id> --api-admin wazuh-wui --api-admin-password-stdin < api-admin.txt"
    ]
@@ -12480,7 +12480,7 @@
    "examples": [
     "neodesk wazuh setup <id> --api-admin wazuh-wui --api-admin-password-stdin < api-admin.txt"
    ],
-   "description": "On the API it creates or repairs the policies, the role and the user, on the indexer the role, the user and its mapping, all named neodesk-<suffix> with a suffix of the connection's own (see wazuh roles). Each user gets a new random password that only the connection keeps. An object of those names the connection didn't make stops the setup before any change (collision). Give the API admin, the indexer admin or both; run wazuh test afterwards.",
+   "description": "On the API it creates or repairs the policies, the role and the user, on the indexer the role, the user and its mapping, all named neodesk-<suffix> with a random suffix of the connection's own (see wazuh roles). Each user gets a new random password that only the connection keeps. On the API NeoDesk owns an object by name and id; on the indexer, which has no ids, it treats the objects of its random name as its own. A repeated setup takes policies and roles off its own role and user that it didn't put there. An object of those names the connection didn't make stops the setup before any change (collision). Give the API admin, the indexer admin or both, each with its password; run wazuh test afterwards.",
    "permission": "server.config"
   },
   {
