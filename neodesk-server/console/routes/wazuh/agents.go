@@ -66,7 +66,7 @@ func queryInt(r *http.Request, name string, def, lo, hi int) (int, bool) {
 }
 
 func (h *handlers) badQuery(w http.ResponseWriter, r *http.Request, name string) {
-	kit.FailCode(w, r, http.StatusBadRequest, "The query parameter "+name+" is not valid.", "invalid_"+name)
+	kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_bad_query", kit.Vars("name", name)), "invalid_"+name)
 }
 
 func (h *handlers) agents(w http.ResponseWriter, r *http.Request) {
@@ -220,12 +220,12 @@ func (h *handlers) pairs(w http.ResponseWriter, r *http.Request) ([]core.Pair, b
 		return nil, false
 	}
 	if len(in.Pairs) == 0 || len(in.Pairs) > maxPairs {
-		kit.FailCode(w, r, http.StatusBadRequest, fmt.Sprintf("Send between 1 and %d pairs of agent_id and device_id.", maxPairs), "invalid_pairs")
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_bad_pairs", kit.Vars("max", maxPairs)), "invalid_pairs")
 		return nil, false
 	}
 	for _, p := range in.Pairs {
 		if !core.DeviceIDPattern.MatchString(p.DeviceID) || !core.DeviceIDPattern.MatchString(p.AgentID) {
-			kit.FailCode(w, r, http.StatusBadRequest, "Each pair names an agent_id and a device_id.", "invalid_pairs")
+			kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_bad_pairs", kit.Vars("max", maxPairs)), "invalid_pairs")
 			return nil, false
 		}
 	}

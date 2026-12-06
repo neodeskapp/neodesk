@@ -955,7 +955,8 @@ func (c *v4) AgentLabels(ctx context.Context, id string) (map[string]string, err
 	if !agentIDPattern.MatchString(id) {
 		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent id is not one Wazuh gives"}
 	}
-	env, err := c.call(ctx, http.MethodGet, "/agents/"+id+"/config/agent/labels", nil, nil, false)
+	path := "/agents/" + id + "/config/agent/labels"
+	env, err := c.call(ctx, http.MethodGet, path, nil, nil, false)
 	if err != nil {
 		var re *RequestError
 		if errors.As(err, &re) && (re.Code == 1740 || re.Code == 1707 || re.Code == 1703) {
