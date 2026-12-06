@@ -156,6 +156,10 @@ var addedColumns = []struct{ name, definition string }{
 	{"pack_run", "TEXT NOT NULL DEFAULT ''"},
 	{"pack_snapshot", "TEXT NOT NULL DEFAULT ''"},
 	{"pack_audit", "TEXT NOT NULL DEFAULT ''"},
+	// The group whose agents the agent sync reads, and the generation of
+	// what it read (syncRun)
+	{"agent_group", "TEXT NOT NULL DEFAULT ''"},
+	{"inventory_gen", "BIGINT NOT NULL DEFAULT 1"},
 }
 
 // Ensure creates the table when it is missing and adds the columns a

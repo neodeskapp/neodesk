@@ -404,28 +404,10 @@ func writeLink(ctx context.Context, q store.Querier, a *AgentRow) error {
 	return nil
 }
 
-// ensureAgents creates the agent tables when they are missing, and the
-// connection's agent_group and inventory_gen columns.
+// ensureAgents creates the agent tables when they are missing.
 func ensureAgents(ctx context.Context, db *store.DB) error {
 	for _, t := range agentTables {
 		if _, err := db.Exec(ctx, db.Pick(t.sqlite, t.postgres)); err != nil {
-			return fmt.Errorf("wazuh: %w", err)
-		}
-	}
-	for _, col := range []struct{ name, definition string }{
-		{"agent_group", "TEXT NOT NULL DEFAULT ''"},
-		{"inventory_gen", db.Pick("INTEGER", "BIGINT") + " NOT NULL DEFAULT 1"},
-	} {
-		if !db.IsPostgres() {
-			var n int
-			if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM pragma_table_info('wazuh_connections') WHERE name = ?`, col.name).Scan(&n); err != nil {
-				return fmt.Errorf("wazuh: %w", err)
-			}
-			if n != 0 {
-				continue
-			}
-		}
-		if _, err := db.Exec(ctx, `ALTER TABLE wazuh_connections ADD COLUMN `+db.Pick("", "IF NOT EXISTS ")+col.name+" "+col.definition); err != nil {
 			return fmt.Errorf("wazuh: %w", err)
 		}
 	}
