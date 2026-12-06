@@ -584,3 +584,8 @@
 713	audit_action	wazuh_pack_uninstall_failed
 714	audit_action	wazuh_pack_uninstalled
 715	audit_action	wazuh_pack_staged
+716	audit_action	wazuh_agent_linked
+717	audit_action	wazuh_agent_unlinked
+718	audit_action	wazuh_suggestion_confirmed
+719	audit_action	wazuh_suggestion_rejected
+720	audit_action	wazuh_agents_synced
