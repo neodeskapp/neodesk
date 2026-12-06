@@ -1197,6 +1197,16 @@ func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record
 		if err := api.Login(ctx); err != nil {
 			return fail(TargetAPI, "admin sign-in", err)
 		}
+		// The role depends on the version (manager:restart only from
+		// 4.13): a setup before any test reads it itself
+		if plan.Version.IsZero() {
+			v, _, err := api.apiVersion(ctx)
+			if err != nil {
+				return fail(TargetAPI, "version", err)
+			}
+			plan.Version = v
+			roles = v4Roles(plan.Suffix, v)
+		}
 		if err := api.knowsRole(ctx, roles.API); err != nil {
 			return fail(TargetAPI, "role "+roles.API.Name, err)
 		}

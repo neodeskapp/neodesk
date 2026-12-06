@@ -1045,6 +1045,13 @@ func TestASetupFitsTheRoleToTheVersion(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// Before any test the setup reads the version itself (the recorded
+	// manager is 4.14.11)
+	setVersion("")
+	mustSetUp(t, s, c.ID)
+	if !restarts() {
+		t.Fatal("a setup before any test gave no manager:restart on 4.14")
+	}
 	setVersion("4.14.11")
 	mustSetUp(t, s, c.ID)
 	if !restarts() {

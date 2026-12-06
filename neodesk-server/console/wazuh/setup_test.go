@@ -388,8 +388,9 @@ func TestTheSetupMakesTheConnectionsOwnObjects(t *testing.T) {
 	if after.APIUser != name || after.IndexerUser != name {
 		t.Errorf("users %q %q", after.APIUser, after.IndexerUser)
 	}
-	version, _ := ParseVersion(after.Version)
-	roles := v4Roles(suffix, version)
+	// The role of the recorded manager's version: the setup reads it
+	// when no test did
+	roles := v4Roles(suffix, V(4, 14, 11))
 	var policyIDs []int
 	for _, pol := range roles.API.Policies {
 		p := sec.policies[pol.Name]
