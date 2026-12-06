@@ -29,6 +29,8 @@ type verifiedDeviceIdentity struct {
 	ConnMode     string   `json:"conn_mode"`
 	Capabilities []string `json:"capabilities"`
 	Schema       int      `json:"schema"`
+	Companion    *bool    `json:"companion,omitempty"`
+	FleetAdmin   *bool    `json:"fleet_admin,omitempty"`
 	// ShellUser and ShellRoot of a device without a desktop (A283)
 	ShellUser string `json:"shell_user,omitempty"`
 	ShellRoot bool   `json:"shell_root,omitempty"`
@@ -192,6 +194,8 @@ func (s *Server) rememberVerifiedIdentity(deviceID string, body clientHeartbeatR
 		ConnMode:     body.ConnMode,
 		Capabilities: body.Capabilities,
 		Schema:       body.TelemetrySchema,
+		Companion:    body.Companion,
+		FleetAdmin:   body.FleetAdmin,
 	}
 	if body.ProductSKU == headlessSKU {
 		identity.ShellUser, identity.ShellRoot = shellUserOf(body.ShellUser), body.ShellRoot

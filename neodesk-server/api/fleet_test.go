@@ -824,9 +824,102 @@ func TestFleetAuditsActionsNotDevices(t *testing.T) {
 	}
 }
 
-// The Companion reports neodesk-companion since the rename and
-// neodesk-support before; both are the Companion, which takes no fleet
-// tasks. NeoDesk Desktop is not.
+func TestManagedCompanionFleetTasksAndTelemetry(t *testing.T) {
+	srv, device, uuid, priv, responsePub, responsePriv := newConnectionModeFixture(t)
+	identity := desktopIdentity(device, uuid, "incoming-only")
+	identity["product_sku"] = "neodesk-support"
+	identity["companion"] = true
+	identity["fleet_admin"] = true
+	heartbeat := func(seq uint64) map[string]any {
+		t.Helper()
+		sealed := sealClientHeartbeat(t, srv, device, priv, seq, identity, responsePub)
+		return openSealedHeartbeat(t, srv, postHeartbeat(t, srv, device, uuid, sealed), responsePriv)
+	}
+	heartbeat(1)
+	taskScripts := map[string]string{
+		"script": "whoami", "restart": "", "update": "", "install": "htop",
+		"file_deploy": `{"url":"https://example.com/file","path":"C:\\Test\\file"}`,
+		"registry":    "Windows Registry Editor Version 5.00",
+	}
+	for kind, script := range taskScripts {
+		t.Run(kind, func(t *testing.T) {
+			status, out := createTask(t, srv, map[string]any{
+				"name": kind, "type": kind, "script": script, "targets": device,
+			})
+			if status != http.StatusCreated || out["queued"] != float64(1) {
+				t.Fatalf("create task: %d %v", status, out)
+			}
+		})
+	}
+	status, response := asConsole(t, srv, http.MethodPost, "/api/peers/"+device+"/telemetry/command",
+		`{"command":"collect.hardware"}`)
+	if status != http.StatusAccepted {
+		t.Errorf("queue telemetry: %d %s", status, response)
+	}
+	status, response = asConsole(t, srv, http.MethodPost, "/api/fleet/compliance/"+device+"/scan", "{}")
+	if status != http.StatusAccepted {
+		t.Errorf("queue compliance: %d %s", status, response)
+	}
+	delivered := heartbeat(2)
+	commands, _ := delivered["telemetry_commands"].([]any)
+	for _, raw := range commands {
+		command := raw.(map[string]any)
+		if command["command"] == fleetRunCommand {
+			args := command["args"].(map[string]any)
+			delete(taskScripts, args["type"].(string))
+		}
+	}
+	if len(taskScripts) != 0 || !strings.Contains(fmt.Sprint(commands), "collect.hardware") ||
+		!strings.Contains(fmt.Sprint(commands), fleetComplianceCommand) {
+		t.Errorf("sealed heartbeat missed tasks %v or telemetry: %v", taskScripts, commands)
+	}
+
+	status, response = asConsole(t, srv, http.MethodGet, "/api/peers/"+device+"/telemetry", "")
+	if status != http.StatusOK || !strings.Contains(response, `"companion":true`) ||
+		!strings.Contains(response, `"fleet_admin":true`) {
+		t.Errorf("telemetry identity: %d %s", status, response)
+	}
+}
+
+func TestIncomingOnlyFleetRefusals(t *testing.T) {
+	for _, test := range []struct {
+		name, product, message string
+		generic                bool
+	}{
+		{"generic", "neodesk-support", "Incoming-only builds cannot run fleet tasks", true},
+		{"old support", "neodesk-support", "Update NeoDesk Companion to run fleet tasks", false},
+		{"old companion", "neodesk-companion", "Update NeoDesk Companion to run fleet tasks", false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			srv, device, uuid, priv, responsePub, _ := newConnectionModeFixture(t)
+			identity := desktopIdentity(device, uuid, "incoming-only")
+			identity["product_sku"] = test.product
+			if test.generic {
+				identity["companion"] = false
+			}
+			postHeartbeat(t, srv, device, uuid, sealClientHeartbeat(t, srv, device, priv, 1, identity, responsePub))
+			status, out := createTask(t, srv, map[string]any{
+				"name": "Script", "type": "script", "script": "whoami", "targets": device,
+			})
+			if status != http.StatusForbidden || out["code"] != "support_agent_restricted" ||
+				!strings.Contains(fmt.Sprint(out["error"]), test.message) {
+				t.Errorf("create task: %d %v", status, out)
+			}
+			url := "/api/peers/" + device + "/telemetry/command"
+			status, body := asConsole(t, srv, http.MethodPost, url, `{"command":"collect.hardware"}`)
+			if status != http.StatusForbidden || !strings.Contains(body, "support_agent_restricted") ||
+				!strings.Contains(body, test.message) {
+				t.Errorf("queue telemetry: %d %s", status, body)
+			}
+			status, body = asConsole(t, srv, http.MethodPost, url, `{"command":"collect.metrics"}`)
+			if status != http.StatusAccepted {
+				t.Errorf("queue metrics: %d %s", status, body)
+			}
+		})
+	}
+}
+
+// Incoming-only SKUs from old clients require an update to take fleet work.
 func TestCompanionUnderBothProductNames(t *testing.T) {
 	srv, database := fleetServer(t)
 	for device, sku := range map[string]string{"COMPOLD01": "neodesk-support", "COMPNEW01": "neodesk-companion", "DESKTOP01": "neodesk-desktop"} {
@@ -838,9 +931,9 @@ func TestCompanionUnderBothProductNames(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for device, want := range map[string]bool{"COMPOLD01": true, "COMPNEW01": true, "DESKTOP01": false} {
-		if got := srv.isCompanion(device); got != want {
-			t.Errorf("%s: Companion %v, want %v", device, got, want)
+	for device, want := range map[string]string{"COMPOLD01": fleetUpdateNeeded, "COMPNEW01": fleetUpdateNeeded, "DESKTOP01": ""} {
+		if got := srv.fleetRestriction(device); got != want {
+			t.Errorf("%s: restriction %q, want %q", device, got, want)
 		}
 	}
 }

@@ -13,7 +13,7 @@
 	import { APP_NAMES } from '#lib/util/app-links.ts';
 	import { ICONS } from '#lib/util/display.ts';
 	import * as actions from '../actions.svelte.ts';
-	import { panelActions, type ActionId, type PanelDevice } from '../panel-logic.ts';
+	import { identityOf, panelActions, type ActionId, type PanelDevice } from '../panel-logic.ts';
 	import PanelSection from './PanelSection.svelte';
 
 	interface Props {
@@ -37,6 +37,11 @@
 
 	const d = $derived(device);
 	const defs = $derived<Record<ActionId, Def>>({
+		'run-task': {
+			label: t('fleet.create_task'),
+			icon: ICONS.run,
+			go: () => actions.runTask(d)
+		},
 		'connect-web': {
 			label: t('device_detail.action_connect_web'),
 			desc: t('device_detail.action_connect_web_desc'),
@@ -278,7 +283,9 @@
 			<Facts
 				items={[
 					{ label: t('device_detail.support_scope_label'), value: t('device_detail.support_scope') },
-					{ label: t('device_detail.support_limits_label'), value: t('device_detail.support_limits') }
+					...(identityOf(device).companion === true
+						? []
+						: [{ label: t('device_detail.support_limits_label'), value: t('device_detail.support_limits') }])
 				]}
 			/>
 		</PanelSection>

@@ -9844,9 +9844,18 @@
                   "schema": {
                    "type": "integer"
                   },
+                  "fleet_restriction": {
+                   "type": "string",
+                   "description": "Why this incoming-only client cannot take fleet tasks, when restricted."
+                  },
                   "snapshots": {
                    "type": "object",
-                   "properties": {}
+                   "properties": {
+                    "identity": {
+                     "$ref": "#/components/schemas/DeviceIdentitySnapshot"
+                    }
+                   },
+                   "additionalProperties": true
                   }
                  },
                  "description": "Only when the server has telemetry of the device"
@@ -30102,7 +30111,7 @@
       "$ref": "#/components/responses/ConsoleUnauthorized"
      },
      "403": {
-      "description": "The account may not do this, or the device is not in the caller's scope, or is NeoDesk Companion (error support_agent_restricted)",
+      "description": "The account may not do this, or the device is not in the caller's scope, or is incoming-only without managed Companion support (error support_agent_restricted)",
       "content": {
        "application/json": {
         "schema": {
@@ -30199,7 +30208,7 @@
       "$ref": "#/components/responses/ConsoleUnauthorized"
      },
      "403": {
-      "description": "The account may not do this, or the device is not in the caller's scope, or is NeoDesk Companion (error support_agent_restricted)",
+      "description": "The account may not do this, or the device is not in the caller's scope, or is incoming-only without managed Companion support (error support_agent_restricted)",
       "content": {
        "application/json": {
         "schema": {
@@ -30952,7 +30961,7 @@
       "$ref": "#/components/responses/ConsoleUnauthorized"
      },
      "403": {
-      "description": "The account may not do this, or a device is NeoDesk Companion (code support_agent_restricted)",
+      "description": "The account may not do this, or a device is incoming-only without managed Companion support (code support_agent_restricted)",
       "content": {
        "application/json": {
         "schema": {
@@ -81614,7 +81623,7 @@
       "$ref": "#/components/responses/ServerUnauthorized"
      },
      "403": {
-      "description": "The account may not do this, or the device is not in the caller's scope, or is NeoDesk Companion (error support_agent_restricted)",
+      "description": "The account may not do this, or the device is not in the caller's scope, or is incoming-only without managed Companion support (error support_agent_restricted)",
       "content": {
        "application/json": {
         "schema": {
@@ -81728,7 +81737,7 @@
       "$ref": "#/components/responses/ServerUnauthorized"
      },
      "403": {
-      "description": "The account may not do this, or the device is not in the caller's scope, or is NeoDesk Companion (error support_agent_restricted)",
+      "description": "The account may not do this, or the device is not in the caller's scope, or is incoming-only without managed Companion support (error support_agent_restricted)",
       "content": {
        "application/json": {
         "schema": {
@@ -82543,7 +82552,7 @@
       "$ref": "#/components/responses/ServerUnauthorized"
      },
      "403": {
-      "description": "The account may not do this, or a device is NeoDesk Companion (code support_agent_restricted)",
+      "description": "The account may not do this, or a device is incoming-only without managed Companion support (code support_agent_restricted)",
       "content": {
        "application/json": {
         "schema": {
@@ -96171,9 +96180,18 @@
           "schema": {
            "const": 1
           },
+          "fleet_restriction": {
+           "type": "string",
+           "description": "Why this incoming-only client cannot take fleet tasks, when restricted."
+          },
           "snapshots": {
            "type": "object",
            "description": "The snapshots by kind",
+           "properties": {
+            "identity": {
+             "$ref": "#/components/schemas/DeviceIdentitySnapshot"
+            }
+           },
            "additionalProperties": {
             "type": "object",
             "properties": {
@@ -109372,6 +109390,10 @@
      "success": {
       "const": false
      },
+     "message": {
+      "type": "string",
+      "description": "Why a device's incoming-only client refused a fleet or telemetry command, when the error is support_agent_restricted."
+     },
      "error": {
       "type": "string",
       "description": "What went wrong, in English"
@@ -110246,10 +110268,69 @@
      }
     }
    },
+   "DeviceIdentitySnapshot": {
+    "type": "object",
+    "properties": {
+     "sample_id": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "collected_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "received_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "data": {
+      "type": "object",
+      "properties": {
+       "product_sku": {
+        "type": "string"
+       },
+       "conn_mode": {
+        "type": "string"
+       },
+       "capabilities": {
+        "type": ["array", "null"],
+        "items": {
+         "type": "string"
+        }
+       },
+       "schema": {
+        "type": "integer"
+       },
+       "shell_user": {
+        "type": "string"
+       },
+       "shell_root": {
+        "type": "boolean"
+       },
+       "companion": {
+        "type": "boolean",
+        "description": "True for a managed Companion, false otherwise. Omitted if the verified heartbeat did not report it."
+       },
+       "fleet_admin": {
+        "type": "boolean",
+        "description": "Whether the client can run fleet tasks with administrator rights. Omitted if the verified heartbeat did not report it."
+       }
+      },
+      "additionalProperties": true
+     }
+    },
+    "additionalProperties": true
+   },
    "FleetAreaError": {
     "type": "object",
     "description": "An error of the automation, network, scaling and cross-platform routes: only the error member, without success.",
     "properties": {
+     "message": {
+      "type": "string",
+      "description": "Why a device's incoming-only client refused a fleet or telemetry command, when the error is support_agent_restricted."
+     },
      "error": {
       "type": "string",
       "description": "What went wrong, in English"
@@ -113748,6 +113829,10 @@
     "type": "object",
     "description": "A server API error.",
     "properties": {
+     "message": {
+      "type": "string",
+      "description": "Why a device's incoming-only client refused a fleet or telemetry command, when the error is support_agent_restricted."
+     },
      "error": {
       "type": "string",
       "description": "What went wrong, in English"

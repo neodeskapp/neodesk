@@ -237,7 +237,7 @@ func (s *Server) savePeerUsage(deviceID, status string, raw json.RawMessage) {
 // verified identity is the server's record of a verified heartbeat, so a
 // device never writes it.
 func (s *Server) saveDeviceSnapshot(deviceID string, snapshot clientTelemetrySnapshot) {
-	if snapshot.Kind == db.VerifiedIdentityKind {
+	if snapshot.Kind == "identity" || snapshot.Kind == db.VerifiedIdentityKind {
 		return
 	}
 	s.saveTelemetrySnapshot(deviceID, snapshot.Kind, snapshot.SampleID,
@@ -311,11 +311,11 @@ func (s *Server) handleGetPeerTelemetry(w http.ResponseWriter, r *http.Request) 
 			"data":         payload,
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
-		"device_id": deviceID,
-		"schema":    1,
-		"snapshots": snapshots,
-	})
+	out := map[string]any{"device_id": deviceID, "schema": 1, "snapshots": snapshots}
+	if reason := s.fleetRestriction(deviceID); reason != "" {
+		out["fleet_restriction"] = reason
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // handleRefreshPeerHardware queues a bounded inventory refresh command.
@@ -357,9 +357,11 @@ func (s *Server) queueTelemetryCommand(w http.ResponseWriter, r *http.Request, c
 		writeJSON(w, http.StatusNotFound, map[string]any{"error": "device_not_found"})
 		return
 	}
-	if command != "collect.metrics" && s.isCompanion(deviceID) {
-		writeJSON(w, http.StatusForbidden, map[string]any{"error": "support_agent_restricted"})
-		return
+	if command != "collect.metrics" {
+		if reason := s.fleetRestriction(deviceID); reason != "" {
+			writeFleetRestriction(w, reason)
+			return
+		}
 	}
 	if len(args) == 0 {
 		args = json.RawMessage(`{}`)

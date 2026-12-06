@@ -56,11 +56,27 @@ export function identityOf(d: PanelDevice): Obj {
 	return snapshot(d, 'identity')?.data ?? {};
 }
 
-/** NeoDesk Companion (sku neodesk-support before the rename): incoming connections only, no administration */
+/** The incoming-only Companion SKU, including builds without the managed flag. */
 export function isCompanion(identity: Obj): boolean {
 	if (identity.product_sku === 'neodesk-companion' || identity.product_sku === 'neodesk-support') return true;
 	if (identity.product_sku === 'neodesk-desktop') return false;
 	return identity.conn_mode === 'incoming-only';
+}
+
+export function fleetRestrictionOf(d: PanelDevice): string {
+	return str(obj(d.telemetry).fleet_restriction);
+}
+
+export function canRunManagedFleetTask(d: PanelDevice, can: Can): boolean {
+	const identity = identityOf(d);
+	return (
+		isCompanion(identity) &&
+		identity.companion === true &&
+		!d.soft_deleted &&
+		!d.banned &&
+		!d.remote_target &&
+		can('org.manage_devices')
+	);
 }
 
 /* ── Status ── */
@@ -112,12 +128,13 @@ export type PanelTab = 'overview' | 'hardware' | 'metrics' | 'live' | 'tags' | '
 export type LiveView = 'services' | 'processes' | 'events' | 'activity' | 'files';
 
 /**
- * The agent's views. None for the Companion, RDP/VNC targets (no
- * agent) and deleted devices (the server no longer answers for them);
+ * The agent's views. Available on a managed Companion and the full client.
+ * RDP/VNC targets and deleted devices have no live views.
  * Files needs agent.files, Files on NeoDesk agents (its route does).
  */
 export function liveViews(d: PanelDevice, can: Can): LiveView[] {
-	if (d.remote_target || d.soft_deleted || isCompanion(identityOf(d))) return [];
+	const identity = identityOf(d);
+	if (d.remote_target || d.soft_deleted || (isCompanion(identity) && identity.companion !== true)) return [];
 	const views: LiveView[] = ['services', 'processes', 'events', 'activity'];
 	if (can('agent.files')) views.push('files');
 	return views;
@@ -160,6 +177,7 @@ export type ActionId =
 	| 'mesh-power-off'
 	| 'edit'
 	| 'edit-target'
+	| 'run-task'
 	| 'groups'
 	| 'access-policy'
 	| 'signin'
@@ -221,8 +239,8 @@ export function panelActions(d: PanelDevice, can: Can): PanelActions {
 
 	if (isCompanion(identityOf(d))) {
 		out.support = true;
-		// Who may connect without asking is the Companion's one setting here (A279)
 		if (can('org.edit') && OFFER_ACCESS_POLICY) out.manage.push('access-policy');
+		if (canRunManagedFleetTask(d, can)) out.manage.push('run-task');
 		return out;
 	}
 

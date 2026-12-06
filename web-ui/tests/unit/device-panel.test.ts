@@ -194,8 +194,23 @@ describe('permission gates per role', () => {
 		});
 	});
 
+	test('a managed Companion offers live views and a fleet task shortcut', () => {
+		const d = device({
+			device_type: 'neodesk-support',
+			telemetry: {
+				snapshots: { identity: { data: { product_sku: 'neodesk-support', companion: true } } }
+			}
+		});
+		const admin = canFor('admin');
+		expect(liveViews(d, admin)).toContain('services');
+		expect(panelActions(d, admin).manage).toContain('run-task');
+		expect(panelActions(d, canFor('viewer')).manage).not.toContain('run-task');
+		expect(panelActions({ ...d, banned: true }, admin).manage).not.toContain('run-task');
+		expect(footerSlots(d, admin).edit).toBe(false);
+	});
+
 	test.each(['neodesk-companion', 'neodesk-support'])(
-		'NeoDesk Companion (sku %s): no live data, no editing, its limits instead of management',
+		'Incoming-only build without managed support (sku %s): live views and fleet stay closed',
 		(sku) => {
 			const d = device({
 				telemetry: { snapshots: { identity: { data: { product_sku: sku } } } }
