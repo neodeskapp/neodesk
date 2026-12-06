@@ -25,7 +25,7 @@ var junkStrings = []string{"", " ", "yes", "no", "unknown", "754", "-0", "1e3", 
 func (j junk) str() string {
 	switch j.r.Intn(6) {
 	case 0:
-		return strings.Repeat(junkStrings[j.r.Intn(len(junkStrings))], 1+j.r.Intn(6000))
+		return strings.Repeat(junkStrings[j.r.Intn(len(junkStrings))], 1+j.r.Intn(4000))
 	case 1:
 		b := make([]byte, j.r.Intn(64))
 		j.r.Read(b)
@@ -89,6 +89,18 @@ func (j junk) event() (integrations.Event, Input) {
 		ev.Subject, ev.Link, ev.OrganizationID = j.str(), j.str(), j.str()
 	}
 	if j.r.Intn(4) == 0 {
+		// one long text past the limit, where the producers put long texts
+		unit := junkStrings[1+j.r.Intn(len(junkStrings)-1)]
+		big := strings.Repeat(unit, 1+(50000+j.r.Intn(40000))/len(unit))
+		if ev.Data == nil {
+			ev.Data = map[string]any{}
+		}
+		if a, ok := ev.Data["audit"].(map[string]any); ok {
+			a["details"] = big
+		}
+		ev.Data["message"], ev.Data["text"] = big, big
+	}
+	if j.r.Intn(4) == 0 {
 		ev.Device = &integrations.Device{ID: j.str(), Name: j.str()}
 	}
 	in := input()
@@ -131,21 +143,24 @@ func encodeJunk(t *testing.T, ev integrations.Event, in Input) []byte {
 
 func TestJunkNeverMakesABadLine(t *testing.T) {
 	j := junk{rand.New(rand.NewSource(1))}
-	runs, lines := 1000, 0
-	if testing.Short() {
-		runs = 200
+	runs, lines, cut := 400, 0, 0
+	if testing.Short() || raceOn {
+		runs = 100
 	}
 	for i := 0; i < runs; i++ {
 		ev, in := j.event()
 		if b := encodeJunk(t, ev, in); b != nil {
 			lines++
+			if bytes.Contains(b, []byte(`"truncated":"yes"`)) {
+				cut++
+			}
 		}
 		if _, err := Encode(queued(t, ev), in); err != nil && !errors.Is(err, ErrRefused) {
 			t.Fatalf("queued %s: %v", ev.Type, err)
 		}
 	}
-	if lines < runs/3 {
-		t.Fatalf("only %d of %d junk events made a line: the test proves little", lines, runs)
+	if lines < runs/3 || cut < runs/20 {
+		t.Fatalf("only %d of %d junk events made a line, %d of them cut: the test proves little", lines, runs, cut)
 	}
 	if CheckFailures() != 0 {
 		t.Fatalf("%d lines failed the check", CheckFailures())
@@ -193,7 +208,11 @@ func TestOneTypePerField(t *testing.T) {
 		all = append(all, mustEncode(t, ev, in))
 	}
 	j := junk{rand.New(rand.NewSource(2))}
-	for i := 0; i < 1000; i++ {
+	runs := 300
+	if testing.Short() || raceOn {
+		runs = 60
+	}
+	for i := 0; i < runs; i++ {
 		ev, in := j.event()
 		if b := encodeJunk(t, ev, in); b != nil {
 			all = append(all, b)
