@@ -1,0 +1,293 @@
+package wazuh_test
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"strings"
+	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+)
+
+// agentWorld is a console with organizations Acme and Globex: device
+// 123456789 (pc-one) and PC4 in Acme, PC3 (pc-label-01) in Globex. The
+// operator is an admin of Acme, the viewer a member of Globex; the device
+// scope of the console comes from device groups and folders, which a test
+// adds itself. A Wazuh
+// replays 4.14.11's answers: agent 000 (the manager), 001 pc-label-01
+// never connected, 002 pc-label-02 connected with the label
+// neodesk.device_id=123456789.
+func agentWorld(t *testing.T, roles routetest.Overrides) (*routetest.World, string) {
+	t.Helper()
+	api := routetest.NewAPI()
+	devices := map[string]string{"123456789": "pc-one", "PC3": "pc-label-01", "PC4": "pc-four"}
+	api.Fallback = func(c routetest.Call) routetest.Reply {
+		if id, ok := strings.CutPrefix(c.Target, "/api/peers/"); ok {
+			if host, known := devices[id]; known {
+				return routetest.Reply{Status: 200, Body: `{"id":"` + id + `","hostname":"` + host + `"}`}
+			}
+		}
+		return routetest.Reply{Status: 404, Body: `{"error":"not found"}`}
+	}
+	db := storetest.Prepare(t, storetest.SQLite(t), storetest.GoServerFirst)
+	w := routetest.New(t, routetest.Options{DB: db, API: api, Roles: roles})
+	w.Server.Deps().Integrations.UseGuard(&integrations.Guard{AllowLoopback: true})
+	for _, q := range []string{
+		`INSERT INTO organizations (id, name, slug) VALUES ('acme', 'Acme', 'acme'), ('globex', 'Globex', 'globex')`,
+		`INSERT INTO peers (id, hostname, ip) VALUES ('123456789', 'pc-one', ''), ('PC3', 'pc-label-01', ''), ('PC4', 'pc-four', '')`,
+		`INSERT INTO org_devices (org_id, device_id) VALUES ('acme', '123456789'), ('acme', 'PC4'), ('globex', 'PC3')`,
+		`INSERT INTO org_users (id, org_id, username, password_hash, role, server_user_id) VALUES ('u1', 'acme', 'e2e_operator', 'x', 'admin', 5), ('u2', 'globex', 'e2e_viewer', 'x', 'user', 6)`,
+	} {
+		if _, err := db.Exec(context.Background(), q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	srv := recordedWazuh(t, map[string]string{"GET /agents": "agents_three", "GET /agents/002/config/agent/labels": "agent_labels"})
+	body, _ := json.Marshal(map[string]any{"name": "Fernhill", "api_url": srv.URL, "ca_certs": caOf(srv), "api_user": "neodesk", "api_password": "Api-Passw0rd."})
+	var made view
+	data(t, w.As("super_admin").Do("POST", base, string(body)), &made)
+	return w, made.ID
+}
+
+func auditActions(w *routetest.World, prefix string) []string {
+	var out []string
+	for _, row := range w.AuditRows() {
+		if strings.HasPrefix(row, prefix) {
+			out = append(out, row)
+		}
+	}
+	return out
+}
+
+// The agent routes need server.config; a sync stores what Wazuh 4.14.11
+// answered, links by the label, suggests by the host name, and each
+// person's step writes its audit entry.
+func TestAgentRoutes(t *testing.T) {
+	w, id := agentWorld(t, nil)
+	conn := base + "/" + id
+	for _, role := range []string{"viewer", "operator"} {
+		for _, req := range [][2]string{{"GET", conn + "/agents"}, {"GET", conn + "/agents/002"}, {"PUT", conn + "/agents/002/link"},
+			{"DELETE", conn + "/agents/002/link"}, {"GET", conn + "/suggestions"}, {"POST", conn + "/suggestions/confirm"},
+			{"POST", conn + "/suggestions/reject"}, {"POST", conn + "/sync"}, {"GET", conn + "/coverage"}} {
+			if res := w.As(role).Do(req[0], req[1], "{}"); res.Status != http.StatusForbidden {
+				t.Errorf("%s %s %s: %d", role, req[0], req[1], res.Status)
+			}
+		}
+	}
+	admin := w.As("super_admin")
+	var res struct {
+		Complete  bool `json:"complete"`
+		Agents    int  `json:"agent_count"`
+		Linked    int  `json:"linked_count"`
+		Suggested int  `json:"suggested_count"`
+		Requests  int  `json:"request_count"`
+	}
+	data(t, admin.Do("POST", conn+"/sync", "{}"), &res)
+	// the sign-in, one page of agents and the labels of the one
+	// connected agent; the label is a suggestion, nothing is linked
+	if !res.Complete || res.Agents != 3 || res.Linked != 0 || res.Suggested != 2 || res.Requests != 3 {
+		t.Errorf("sync: %+v", res)
+	}
+	var list struct {
+		Agents []struct {
+			AgentID  string `json:"agent_id"`
+			Status   string `json:"status"`
+			DeviceID string `json:"device_id"`
+			LinkKind string `json:"link_kind"`
+			OrgID    string `json:"org_id"`
+			Manager  bool   `json:"manager"`
+		} `json:"agents"`
+		Total int `json:"total_count"`
+	}
+	data(t, admin.Do("GET", conn+"/agents", ""), &list)
+	if list.Total != 3 || !list.Agents[0].Manager || list.Agents[1].Status != "never_connected" || list.Agents[2].DeviceID != "" {
+		t.Errorf("agents: %+v", list)
+	}
+	data(t, admin.Do("GET", conn+"/agents?linked=no&status=never_connected", ""), &list)
+	if list.Total != 1 || list.Agents[0].AgentID != "001" {
+		t.Errorf("filtered: %+v", list)
+	}
+	if got := admin.Do("GET", conn+"/agents?status=sleeping", ""); got.Status != http.StatusBadRequest || !strings.Contains(got.Body, "invalid_status") {
+		t.Errorf("bad status filter: %d %s", got.Status, got.Body)
+	}
+	if got := admin.Do("GET", conn+"/agents/999", ""); got.Status != http.StatusNotFound || !strings.Contains(got.Body, "agent_not_found") {
+		t.Errorf("unknown agent: %d %s", got.Status, got.Body)
+	}
+	var sugg struct {
+		Suggestions []struct {
+			AgentID  string   `json:"agent_id"`
+			DeviceID string   `json:"device_id"`
+			Reasons  []string `json:"reasons"`
+		} `json:"suggestions"`
+	}
+	data(t, admin.Do("GET", conn+"/suggestions", ""), &sugg)
+	// the label first, then the host name
+	if len(sugg.Suggestions) != 2 || sugg.Suggestions[0].AgentID != "002" || sugg.Suggestions[0].DeviceID != "123456789" ||
+		strings.Join(sugg.Suggestions[0].Reasons, ",") != "label" || sugg.Suggestions[1].AgentID != "001" || sugg.Suggestions[1].DeviceID != "PC3" {
+		t.Fatalf("suggestions: %+v", sugg)
+	}
+	var out struct {
+		Outcomes []struct {
+			AgentID string `json:"agent_id"`
+			Outcome string `json:"outcome"`
+		} `json:"outcomes"`
+	}
+	data(t, admin.Do("POST", conn+"/suggestions/confirm", `{"pairs":[{"agent_id":"001","device_id":"PC3"},{"agent_id":"002","device_id":"PC3"},{"agent_id":"002","device_id":"123456789"}]}`), &out)
+	if len(out.Outcomes) != 3 || out.Outcomes[0].Outcome != "confirmed" || out.Outcomes[1].Outcome != "not_found" || out.Outcomes[2].Outcome != "confirmed" {
+		t.Errorf("confirm: %+v", out)
+	}
+	if got := admin.Do("POST", conn+"/suggestions/confirm", `{"pairs":[]}`); got.Status != http.StatusBadRequest {
+		t.Errorf("no pairs: %d", got.Status)
+	}
+	data(t, admin.Do("DELETE", conn+"/agents/001/link", "{}"), nil)
+	if got := admin.Do("PUT", conn+"/agents/000/link", `{"device_id":"123456789"}`); got.Status != http.StatusConflict || !strings.Contains(got.Body, "link_conflict") {
+		t.Errorf("link to a taken device: %d %s", got.Status, got.Body)
+	}
+	if got := admin.Do("PUT", conn+"/agents/000/link", `{"device_id":"nope"}`); got.Status != http.StatusBadRequest || !strings.Contains(got.Body, "invalid_device_id") {
+		t.Errorf("link to an unknown device: %d %s", got.Status, got.Body)
+	}
+	data(t, admin.Do("PUT", conn+"/agents/000/link", `{"device_id":"PC3"}`), nil)
+	data(t, admin.Do("POST", conn+"/suggestions/reject", `{"pairs":[{"agent_id":"001","device_id":"PC3"}]}`), &out)
+	if out.Outcomes[0].Outcome != "not_found" {
+		t.Errorf("reject after unlink (the unlink rejected it already): %+v", out)
+	}
+	var cov struct {
+		Devices        int    `json:"device_count"`
+		Without        int    `json:"devices_without_agent_count"`
+		Agents         int    `json:"agent_count"`
+		NeverConnected int    `json:"never_connected_count"`
+		ManagerVersion string `json:"manager_version"`
+	}
+	data(t, admin.Do("GET", conn+"/coverage", ""), &cov)
+	if cov.Devices != 3 || cov.Without != 1 || cov.Agents != 3 || cov.NeverConnected != 1 || cov.ManagerVersion != "4.14.11" {
+		t.Errorf("coverage: %+v", cov)
+	}
+	// The bulk confirm wrote one entry per organization: globex's PC3
+	// and acme's 123456789
+	if rows := auditActions(w, "wazuh_suggestion_confirmed|"); len(rows) != 2 {
+		t.Errorf("confirm entries: %v", rows)
+	}
+	for _, want := range []string{
+		"wazuh_agents_synced|" + id + " (Fernhill, ",
+		"wazuh_agent_unlinked|" + id + " (Fernhill, ",
+		"wazuh_agent_linked|" + id + " (Fernhill, ",
+	} {
+		if len(auditActions(w, want)) != 1 {
+			t.Errorf("audit entry %q: %v", want, w.AuditRows())
+		}
+	}
+	if rows := auditActions(w, "wazuh_suggestion_rejected"); len(rows) != 0 {
+		t.Errorf("a reject that rejected nothing wrote %v", rows)
+	}
+	if row := auditActions(w, "wazuh_agent_linked")[0]; !strings.Contains(row, "agent 000 linked to device PC3") {
+		t.Errorf("link entry: %s", row)
+	}
+}
+
+// The device's own route needs device.security_view and answers only for
+// a device the account may see: someone who may not see the device gets
+// the same refusal whether an agent is linked to it or not.
+func TestDeviceWazuhRouteNeedsThePermissionAndTheDevice(t *testing.T) {
+	w, id := agentWorld(t, routetest.Overrides{"viewer": {"device.security_view": true}})
+	admin := w.As("super_admin")
+	// Acme's two devices are in a folder only the operator may see
+	data(t, admin.Do("POST", "/api/folders", `{"name":"Acme","allowed_users":["e2e_operator"]}`), nil)
+	for _, dev := range []string{"123456789", "PC4"} {
+		data(t, admin.Do("PATCH", "/api/devices/"+dev+"/folder", `{"folderId":1}`), nil)
+	}
+	data(t, admin.Do("POST", base+"/"+id+"/sync", "{}"), nil)
+	data(t, admin.Do("PUT", base+"/"+id+"/agents/001/link", `{"device_id":"PC3"}`), nil)
+	data(t, admin.Do("PUT", base+"/"+id+"/agents/002/link", `{"device_id":"123456789"}`), nil)
+
+	type deviceAgents struct {
+		DeviceID string `json:"device_id"`
+		Agents   []struct {
+			AgentID        string `json:"agent_id"`
+			ConnectionName string `json:"connection_name"`
+			Status         string `json:"status"`
+			Version        string `json:"version"`
+			LinkKind       string `json:"link_kind"`
+		} `json:"agents"`
+	}
+	var got deviceAgents
+	data(t, admin.Do("GET", "/api/devices/123456789/wazuh", ""), &got)
+	if len(got.Agents) != 1 || got.Agents[0].AgentID != "002" || got.Agents[0].ConnectionName != "Fernhill" || got.Agents[0].Status != "active" ||
+		got.Agents[0].Version != "4.14.11" || got.Agents[0].LinkKind != "manual" {
+		t.Errorf("admin: %+v", got)
+	}
+	// The operator may see Acme's devices but lacks the permission
+	if res := w.As("operator").Do("GET", "/api/devices/123456789/wazuh", ""); res.Status != http.StatusForbidden {
+		t.Errorf("operator without the permission: %d %s", res.Status, res.Body)
+	}
+	viewer := w.As("viewer")
+	data(t, viewer.Do("GET", "/api/devices/PC3/wazuh", ""), &got)
+	if len(got.Agents) != 1 || got.Agents[0].AgentID != "001" {
+		t.Errorf("viewer, own device: %+v", got)
+	}
+	// Acme's devices: one with an agent, one without; the same answer
+	linked := viewer.Do("GET", "/api/devices/123456789/wazuh", "")
+	bare := viewer.Do("GET", "/api/devices/PC4/wazuh", "")
+	if linked.Status != http.StatusForbidden || linked.Status != bare.Status || linked.Body != bare.Body || strings.Contains(linked.Body, "002") {
+		t.Errorf("another organization's devices: %d %s / %d %s", linked.Status, linked.Body, bare.Status, bare.Body)
+	}
+	if res := admin.Do("GET", "/api/devices/nope/wazuh", ""); res.Status != http.StatusNotFound {
+		t.Errorf("unknown device: %d", res.Status)
+	}
+	if res := w.SignedOut().Do("GET", "/api/devices/PC3/wazuh", ""); res.Status != http.StatusUnauthorized && res.Status != http.StatusForbidden {
+		t.Errorf("signed out: %d", res.Status)
+	}
+}
+
+// The device's route is as strict as GET /api/devices/{id}: with an open
+// device scope (no private folders) a member of another organization gets
+// the same answer from both (the console's device scope doesn't look at
+// organizations; a gap of the device routes, not of this one). A link
+// shows only while the device stays in the organization the link was made
+// for: a device moved with the sync switched off shows no agent at once.
+func TestDeviceWazuhRouteFollowsTheDeviceRouteAndTheOrganization(t *testing.T) {
+	w, id := agentWorld(t, routetest.Overrides{"viewer": {"device.security_view": true}})
+	admin := w.As("super_admin")
+	conn := base + "/" + id
+	data(t, admin.Do("POST", conn+"/sync", "{}"), nil)
+	data(t, admin.Do("PUT", conn+"/agents/002/link", `{"device_id":"123456789"}`), nil)
+	data(t, admin.Do("PATCH", conn, `{"sync":{"agents":false}}`), nil)
+	viewer := w.As("viewer")
+	for _, dev := range []string{"123456789", "PC3", "PC4"} {
+		device := viewer.Do("GET", "/api/devices/"+dev, "")
+		wazuh := viewer.Do("GET", "/api/devices/"+dev+"/wazuh", "")
+		if device.Status != wazuh.Status {
+			t.Errorf("device %s: the device route answers %d, the Wazuh route %d", dev, device.Status, wazuh.Status)
+		}
+	}
+	type answer struct {
+		Agents []struct {
+			AgentID string `json:"agent_id"`
+		} `json:"agents"`
+	}
+	var got answer
+	data(t, admin.Do("GET", "/api/devices/123456789/wazuh", ""), &got)
+	if len(got.Agents) != 1 || got.Agents[0].AgentID != "002" {
+		t.Fatalf("before the move: %+v", got)
+	}
+	// The device moves to Globex while the sync is off
+	if _, err := w.DB.Exec(context.Background(), `UPDATE org_devices SET org_id = 'globex' WHERE device_id = '123456789'`); err != nil {
+		t.Fatal(err)
+	}
+	data(t, admin.Do("GET", "/api/devices/123456789/wazuh", ""), &got)
+	if len(got.Agents) != 0 {
+		t.Errorf("after the move: %+v", got)
+	}
+	data(t, viewer.Do("GET", "/api/devices/123456789/wazuh", ""), &got)
+	if len(got.Agents) != 0 {
+		t.Errorf("Globex sees Acme's agent after the move: %+v", got)
+	}
+	// The link's audit entry names the device and its organization
+	var refs string
+	if err := w.DB.QueryRow(context.Background(), `SELECT r.device_id || '|' || r.org_id FROM audit_refs r JOIN audit_log l ON l.chain_seq = r.seq
+		WHERE l.action = 'wazuh_agent_linked'`).Scan(&refs); err != nil || refs != "123456789|acme" {
+		t.Errorf("refs of the link entry: %q %v", refs, err)
+	}
+}

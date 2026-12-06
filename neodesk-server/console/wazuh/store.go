@@ -156,6 +156,10 @@ var addedColumns = []struct{ name, definition string }{
 	{"pack_run", "TEXT NOT NULL DEFAULT ''"},
 	{"pack_snapshot", "TEXT NOT NULL DEFAULT ''"},
 	{"pack_audit", "TEXT NOT NULL DEFAULT ''"},
+	// The group whose agents the agent sync reads, and the generation of
+	// what it read (syncRun)
+	{"agent_group", "TEXT NOT NULL DEFAULT ''"},
+	{"inventory_gen", "BIGINT NOT NULL DEFAULT 1"},
 }
 
 // Ensure creates the table when it is missing and adds the columns a
@@ -184,7 +188,7 @@ func Ensure(ctx context.Context, db *store.DB) error {
 			return err
 		}
 	}
-	return nil
+	return ensureAgents(ctx, db)
 }
 
 // addColumn adds a column another instance may be adding at the same
@@ -233,6 +237,15 @@ type Connection struct {
 	// certificates are checked against; "" is the system's.
 	CACerts      string
 	DashboardURL string
+
+	// AgentGroup is the Wazuh group whose agents the sync reads; "" all
+	// agents. For a connection of an organization on a manager shared by
+	// several.
+	AgentGroup string
+	// InventoryGen moves on when the API address or the agent group
+	// changes: a sync that started under another generation writes
+	// nothing.
+	InventoryGen int64
 
 	// MinLevel is the lowest level of the alerts NeoDesk reads.
 	MinLevel int
@@ -294,7 +307,7 @@ const columns = `id, scope, org_id, name, enabled, api_url, api_user, api_passwo
 	setup_objects, api_password_pending, indexer_password_pending, setup_claim_token, setup_claim_until_ms, org_missing_since_ms,
 	pack_base, pack_state, pack_run, pack_snapshot, pack_audit, revision, created_by, created_ms, updated_ms`
 
-const connectionSelectColumns = columns + `, event_settings, event_loopback`
+const connectionSelectColumns = columns + `, event_settings, event_loopback, agent_group, inventory_gen`
 
 type scanner interface{ Scan(dest ...any) error }
 
@@ -307,7 +320,7 @@ func scanConnection(row scanner) (*Connection, error) {
 		&c.IndexerUser, &c.IndexerPasswordSealed, &c.CACerts, &c.DashboardURL, &c.MinLevel, &agents, &alerts, &vulns, &sca,
 		&inventory, &c.Budget, &c.Version, &c.ClusterName, &c.DetectedMS, &c.LastTestMS, &ok, &c.LastTest, &c.SetupSuffix,
 		&owned, &c.APIPasswordPending, &c.IndexerPasswordPending, &c.ClaimToken, &c.ClaimUntilMS, &c.OrgMissingSinceMS,
-		&c.PackBase, &packState, &packRun, &c.PackSnapshot, &c.PackAudit, &c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS, &c.eventSettingsJSON, &c.loopbackJSON)
+		&c.PackBase, &packState, &packRun, &c.PackSnapshot, &c.PackAudit, &c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS, &c.eventSettingsJSON, &c.loopbackJSON, &c.AgentGroup, &c.InventoryGen)
 	if err != nil {
 		return nil, err
 	}
@@ -439,17 +452,23 @@ func updateSettings(ctx context.Context, db *store.DB, c *Connection) error {
 }
 
 func updateSettingsIf(ctx context.Context, db *store.DB, c *Connection, addressChanged bool) error {
+	return updateSettingsIn(ctx, db, db, c, addressChanged)
+}
+
+// updateSettingsIn is updateSettingsIf with q, a transaction of the
+// caller's.
+func updateSettingsIn(ctx context.Context, db *store.DB, q store.Querier, c *Connection, addressChanged bool) error {
 	cond := ""
 	if addressChanged {
 		cond = ` AND pack_snapshot = ''`
 	}
-	err := affected(db.Exec(ctx, `UPDATE wazuh_connections SET name = ?, enabled = ?, api_url = ?, api_user = ?,
+	err := affected(q.Exec(ctx, `UPDATE wazuh_connections SET name = ?, enabled = ?, api_url = ?, api_user = ?,
 		api_password_sealed = ?, indexer_url = ?, indexer_user = ?, indexer_password_sealed = ?, ca_certs = ?, dashboard_url = ?,
 		min_level = ?, sync_agents = ?, sync_alerts = ?, sync_vulnerabilities = ?, sync_sca = ?, sync_inventory = ?,
-		request_budget = ?, pack_base = ?, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(db)+cond,
+		request_budget = ?, pack_base = ?, agent_group = ?, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(db)+cond,
 		c.Name, boolInt(c.Enabled), c.APIURL, c.APIUser, c.APIPasswordSealed, c.IndexerURL, c.IndexerUser,
 		c.IndexerPasswordSealed, c.CACerts, c.DashboardURL, c.MinLevel, boolInt(c.Sync.Agents), boolInt(c.Sync.Alerts),
-		boolInt(c.Sync.Vulnerabilities), boolInt(c.Sync.SCA), boolInt(c.Sync.Inventory), c.Budget, c.PackBase, c.UpdatedMS, c.ID,
+		boolInt(c.Sync.Vulnerabilities), boolInt(c.Sync.SCA), boolInt(c.Sync.Inventory), c.Budget, c.PackBase, c.AgentGroup, c.UpdatedMS, c.ID,
 		c.Revision))
 	if err == nil {
 		c.Revision++

@@ -2584,6 +2584,11 @@
     "action_device_token_refused": "Token dei dispositivi rifiutati ripetutamente",
     "action_wazuh_events_changed": "Impostazioni per l’invio di eventi a Wazuh modificate",
     "action_wazuh_events_tested": "Invio di eventi a Wazuh verificato",
+    "action_wazuh_agent_linked": "Wazuh: agente collegato a un dispositivo",
+    "action_wazuh_agent_unlinked": "Wazuh: agente scollegato dal suo dispositivo",
+    "action_wazuh_suggestion_confirmed": "Wazuh: collegamenti suggeriti confermati",
+    "action_wazuh_suggestion_rejected": "Wazuh: collegamenti suggeriti rifiutati",
+    "action_wazuh_agents_synced": "Wazuh: agenti sincronizzati",
     "action_wazuh_pack_install_failed": "Wazuh: installazione del pacchetto di contenuti non riuscita",
     "action_wazuh_pack_installed": "Wazuh: pacchetto di contenuti installato",
     "action_wazuh_pack_uninstall_failed": "Wazuh: rimozione del pacchetto di contenuti non riuscita",
@@ -3421,7 +3426,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, revocato nel frattempo",
     "token_expired": "{token}, scaduto nel frattempo",
-    "token_deleted": "{hint}, eliminato nel frattempo"
+    "token_deleted": "{hint}, eliminato nel frattempo",
+    "can_device_security_view": "Può vedere i dati di sicurezza dei dispositivi"
   },
   "folders": {
     "title": "Cartelle",
@@ -7604,7 +7610,9 @@
     "perm_device_fields_edit": "Modificare i campi dispositivo",
     "help_device_fields_edit": "Impostare e cancellare i valori dei campi dispositivo, su uno o più dispositivi. Con un ruolo a livello di server, o come proprietario o amministratore di un'organizzazione, anche definirne i campi.",
     "perm_device_fields_restricted": "Vedere i campi dispositivo riservati",
-    "help_device_fields_restricted": "Vedere i campi contrassegnati come riservati, come prezzi di contratto o note interne, e i loro valori."
+    "help_device_fields_restricted": "Vedere i campi contrassegnati come riservati, come prezzi di contratto o note interne, e i loro valori.",
+    "perm_device_security_view": "Vedere i dati di sicurezza dei dispositivi",
+    "help_device_security_view": "Vedere i dati di sicurezza dei dispositivi che l'account può vedere: l'agente Wazuh collegato a un dispositivo, con stato, versione e ultimo contatto."
   },
   "notifications": {
     "title": "Notifiche",
@@ -11764,6 +11772,14 @@
     "min_version_whole_number": "min_version deve essere un numero intero da 0 a {max}",
     "wazuh_setup_running": "Una configurazione o una rimozione è in corso su questa connessione. Riprova quando è terminata.",
     "wazuh_connection_changed_meanwhile": "Nel frattempo la connessione è cambiata. Ricaricala e ripeti la modifica.",
+    "wazuh_agent_not_found": "Questa connessione non ha alcun agente con questo ID.",
+    "wazuh_agent_gone": "Wazuh non elenca più questo agente.",
+    "wazuh_link_conflict": "Il dispositivo o l'agente è già collegato. Rimuovi prima quel collegamento.",
+    "wazuh_device_not_visible": "Questa connessione non può collegarsi a quel dispositivo: non esiste o appartiene a un'altra organizzazione.",
+    "wazuh_sync_off": "La sincronizzazione degli agenti è disattivata per questa connessione, oppure la connessione è disattivata.",
+    "wazuh_sync_running": "È in corso una sincronizzazione di questa connessione. Riprova quando è terminata.",
+    "wazuh_bad_query": "Il parametro di query {name} non è valido.",
+    "wazuh_bad_pairs": "Invia da 1 a {max} coppie, ognuna con un agent_id e un device_id.",
     "wazuh_pack_busy": "Un'altra esecuzione del pacchetto di contenuti è in corso, oppure ne viene ripristinata una che si è fermata a metà. Riprova quando è terminata.",
     "wazuh_pack_in_work": "Un'esecuzione del pacchetto di contenuti sta lavorando su questa connessione o deve ancora rimettere i file di prima. Attendi che sia terminata."
   },

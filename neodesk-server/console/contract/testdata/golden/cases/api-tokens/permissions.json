@@ -144,6 +144,7 @@
        "device.password_set",
        "device.password_use",
        "device.password_view",
+       "device.security_view",
        "device.shell",
        "device.signin_manage",
        "device.signin_use",
@@ -235,7 +236,8 @@
        "device.shell",
        "device.fields_edit",
        "device.fields_restricted",
-       "audit.verify"
+       "audit.verify",
+       "device.security_view"
       ]
      },
      "success": true
@@ -307,6 +309,7 @@
        "device.password_set",
        "device.password_use",
        "device.password_view",
+       "device.security_view",
        "device.shell",
        "device.signin_manage",
        "device.signin_use",
@@ -355,7 +358,8 @@
        "metrics.view",
        "blocklist.edit",
        "enrollment.manage",
-       "audit.verify"
+       "audit.verify",
+       "device.security_view"
       ]
      },
      "success": true
@@ -428,6 +432,7 @@
        "device.password_set",
        "device.password_use",
        "device.password_view",
+       "device.security_view",
        "device.shell",
        "device.signin_manage",
        "device.signin_use",
@@ -531,7 +536,8 @@
        "recording.hold",
        "device.fields_edit",
        "device.fields_restricted",
-       "audit.verify"
+       "audit.verify",
+       "device.security_view"
       ]
      },
      "success": true

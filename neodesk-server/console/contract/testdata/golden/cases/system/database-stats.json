@@ -830,11 +830,23 @@
       },
       {
        "count": 0,
+       "name": "wazuh_agents"
+      },
+      {
+       "count": 0,
        "name": "wazuh_connections"
       },
       {
        "count": 0,
+       "name": "wazuh_link_suggestions"
+      },
+      {
+       "count": 0,
        "name": "wazuh_pack_lease"
+      },
+      {
+       "count": 0,
+       "name": "wazuh_syncs"
       }
      ],
      "type": "SQLite"

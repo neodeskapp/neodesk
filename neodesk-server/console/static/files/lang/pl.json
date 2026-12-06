@@ -2588,6 +2588,11 @@
     "action_device_token_refused": "Tokeny urządzeń wielokrotnie odrzucone",
     "action_wazuh_events_changed": "Zmieniono ustawienia wysyłania zdarzeń do Wazuh",
     "action_wazuh_events_tested": "Przetestowano wysyłanie zdarzeń do Wazuh",
+    "action_wazuh_agent_linked": "Wazuh: agent powiązany z urządzeniem",
+    "action_wazuh_agent_unlinked": "Wazuh: agent odłączony od swojego urządzenia",
+    "action_wazuh_suggestion_confirmed": "Wazuh: proponowane powiązania potwierdzone",
+    "action_wazuh_suggestion_rejected": "Wazuh: proponowane powiązania odrzucone",
+    "action_wazuh_agents_synced": "Wazuh: agenci zsynchronizowani",
     "action_wazuh_pack_install_failed": "Wazuh: instalacja pakietu treści nie powiodła się",
     "action_wazuh_pack_installed": "Wazuh: zainstalowano pakiet treści",
     "action_wazuh_pack_uninstall_failed": "Wazuh: usunięcie pakietu treści nie powiodło się",
@@ -3484,7 +3489,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, od tego czasu unieważniony",
     "token_expired": "{token}, od tego czasu wygasły",
-    "token_deleted": "{hint}, od tego czasu usunięty"
+    "token_deleted": "{hint}, od tego czasu usunięty",
+    "can_device_security_view": "Może widzieć dane bezpieczeństwa urządzeń"
   },
   "folders": {
     "title": "Foldery",
@@ -5558,7 +5564,9 @@
     "perm_device_fields_edit": "Edytowanie pól urządzeń",
     "help_device_fields_edit": "Ustawianie i czyszczenie wartości pól urządzeń, dla jednego lub wielu urządzeń. Z rolą na poziomie serwera albo jako właściciel lub administrator organizacji także definiowanie jej pól.",
     "perm_device_fields_restricted": "Widok pól urządzeń z ograniczeniem",
-    "help_device_fields_restricted": "Widzieć pola oznaczone jako ograniczone, na przykład ceny umów lub notatki wewnętrzne, i ich wartości."
+    "help_device_fields_restricted": "Widzieć pola oznaczone jako ograniczone, na przykład ceny umów lub notatki wewnętrzne, i ich wartości.",
+    "perm_device_security_view": "Wyświetlanie danych bezpieczeństwa urządzeń",
+    "help_device_security_view": "Wyświetlanie danych bezpieczeństwa urządzeń, które konto może widzieć: agenta Wazuh powiązanego z urządzeniem, jego stanu, wersji i ostatniego kontaktu."
   },
   "tokens": {
     "title": "Tokeny urządzeń",
@@ -11894,6 +11902,14 @@
     "min_version_whole_number": "min_version musi być liczbą całkowitą od 0 do {max}",
     "wazuh_setup_running": "Na tym połączeniu trwa konfiguracja lub usuwanie. Spróbuj ponownie, gdy się zakończy.",
     "wazuh_connection_changed_meanwhile": "Połączenie zmieniło się w międzyczasie. Wczytaj je ponownie i powtórz zmianę.",
+    "wazuh_agent_not_found": "To połączenie nie ma agenta o tym identyfikatorze.",
+    "wazuh_agent_gone": "Wazuh nie wyświetla już tego agenta.",
+    "wazuh_link_conflict": "Urządzenie lub agent jest już powiązany. Najpierw usuń to powiązanie.",
+    "wazuh_device_not_visible": "To połączenie nie może powiązać tego urządzenia: nie istnieje lub należy do innej organizacji.",
+    "wazuh_sync_off": "Synchronizacja agentów jest wyłączona dla tego połączenia albo samo połączenie jest wyłączone.",
+    "wazuh_sync_running": "Trwa synchronizacja tego połączenia. Spróbuj ponownie, gdy się zakończy.",
+    "wazuh_bad_query": "Parametr zapytania {name} jest nieprawidłowy.",
+    "wazuh_bad_pairs": "Wyślij od 1 do {max} par, każdą z agent_id i device_id.",
     "wazuh_pack_busy": "Trwa inne uruchomienie pakietu treści albo przywracane jest uruchomienie, które zatrzymało się w połowie. Spróbuj ponownie, gdy się zakończy.",
     "wazuh_pack_in_work": "Uruchomienie pakietu treści pracuje na tym połączeniu albo musi jeszcze przywrócić wcześniejsze pliki. Poczekaj, aż się zakończy."
   },

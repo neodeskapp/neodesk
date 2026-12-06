@@ -215,6 +215,7 @@ console-http	DELETE /api/i18n/{code}	console/routes/i18n/routes.go	public
 console-http	DELETE /api/integrations/mail-intake/mailboxes/{id}	console/routes/mailintake/routes.go	tenant-resource
 console-http	DELETE /api/integrations/targets/{id}	console/routes/integrations/routes.go	tenant-resource
 console-http	DELETE /api/integrations/wazuh/connections/{id}	console/routes/wazuh/routes.go	platform
+console-http	DELETE /api/integrations/wazuh/connections/{id}/agents/{agent}/link	console/routes/wazuh/agents.go	platform
 console-http	DELETE /api/maintenance/windows/{id}	console/routes/maintenance/routes.go	tenant-resource
 console-http	DELETE /api/nd/api/panel/fleet/resources/{orgId}/{resourceId}	console/routes/fleet/routes.go	tenant-resource
 console-http	DELETE /api/nd/api/panel/fleet/tasks/{taskId}	console/routes/fleet/routes.go	tenant-resource
@@ -389,6 +390,7 @@ console-http	GET /api/devices/{id}/reach	console/routes/devices/routes.go	device
 console-http	GET /api/devices/{id}/services	console/routes/devices/routes.go	device
 console-http	GET /api/devices/{id}/shell	console/routes/devices/routes.go	device
 console-http	GET /api/devices/{id}/signin	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/wazuh	console/routes/wazuh/agents.go	device
 console-http	GET /api/docker/containers	console/routes/system/routes.go	platform
 console-http	GET /api/enrollment/history	console/routes/registration/routes.go	history
 console-http	GET /api/enrollment/pending	console/routes/registration/routes.go	credential
@@ -425,10 +427,14 @@ console-http	GET /api/integrations/targets/{id}	console/routes/integrations/rout
 console-http	GET /api/integrations/targets/{id}/deliveries	console/routes/integrations/routes.go	tenant-resource
 console-http	GET /api/integrations/wazuh/connections	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}	console/routes/wazuh/routes.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}/agents	console/routes/wazuh/agents.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}/agents/{agent}	console/routes/wazuh/agents.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}/coverage	console/routes/wazuh/agents.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/events	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries/{deliveryId}	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/pack	console/routes/wazuh/routes.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}/suggestions	console/routes/wazuh/agents.go	platform
 console-http	GET /api/integrations/wazuh/roles	console/routes/wazuh/routes.go	platform
 console-http	GET /api/inventory	console/routes/inventory/routes.go	device
 console-http	GET /api/inventory/inventory/{id}	console/routes/inventory/routes.go	device
@@ -946,6 +952,9 @@ console-http	POST /api/integrations/wazuh/connections/{id}/events/test	console/r
 console-http	POST /api/integrations/wazuh/connections/{id}/pack/install	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/pack/uninstall	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/setup	console/routes/wazuh/routes.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/suggestions/confirm	console/routes/wazuh/agents.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/suggestions/reject	console/routes/wazuh/agents.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/sync	console/routes/wazuh/agents.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/test	console/routes/wazuh/routes.go	platform
 console-http	POST /api/inventory/inventory	console/routes/inventory/routes.go	device
 console-http	POST /api/inventory/telemetry	console/routes/inventory/routes.go	device
@@ -1202,6 +1211,7 @@ console-http	PUT /api/devices/{id}/signin	console/routes/devices/routes.go	devic
 console-http	PUT /api/devices/{id}/tags	console/routes/devices/routes.go	device
 console-http	PUT /api/generator/bundles/{bundleId}	console/routes/generator/routes.go	tenant-resource
 console-http	PUT /api/integrations/rule-channels/{ruleId}	console/routes/integrations/routes.go	tenant-resource
+console-http	PUT /api/integrations/wazuh/connections/{id}/agents/{agent}/link	console/routes/wazuh/agents.go	platform
 console-http	PUT /api/nd/api/panel/fleet/resources/{orgId}/{resourceId}	console/routes/fleet/routes.go	tenant-resource
 console-http	PUT /api/nd/api/panel/fleet/tasks/{taskId}	console/routes/fleet/routes.go	tenant-resource
 console-http	PUT /api/nd/api/panel/fleet/workflows/{workflowId}	console/routes/fleet/routes.go	tenant-resource
@@ -1766,6 +1776,7 @@ job	server attestation runs	console/routes/serverattestation/routes	platform-job
 job	session cleanup	console/server	platform-job
 job	session events	console/server	tenant-job
 job	sign-in housekeeping	console/routes/auth/routes	platform-job
+job	wazuh agents	console/server	tenant-job
 job	wazuh file	console/server	tenant-job
 job	wazuh loopback	console/server	tenant-job
 job	wazuh organizations	console/server	tenant-job
@@ -2095,5 +2106,8 @@ table	tenant_role_assignments	db/tenant_schema	identity
 table	tenant_role_permissions	db/tenant_schema	identity
 table	tenant_roles	db/tenant_schema	identity
 table	tenant_history_owners	db/tenant_schema	history
+table	wazuh_agents	console/wazuh/agents_store	tenant-resource
 table	wazuh_connections	console/wazuh/store	tenant-resource
+table	wazuh_link_suggestions	console/wazuh/agents_store	tenant-resource
 table	wazuh_pack_lease	console/wazuh/store	cluster
+table	wazuh_syncs	console/wazuh/agents_store	tenant-resource

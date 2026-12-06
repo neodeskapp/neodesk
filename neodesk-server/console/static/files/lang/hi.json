@@ -2590,6 +2590,11 @@
     "action_device_token_refused": "डिवाइस टोकन बार-बार अस्वीकार किए गए",
     "action_wazuh_events_changed": "Wazuh को इवेंट भेजने की सेटिंग बदली गई",
     "action_wazuh_events_tested": "Wazuh को इवेंट भेजने का परीक्षण किया गया",
+    "action_wazuh_agent_linked": "Wazuh: एजेंट को डिवाइस से जोड़ा गया",
+    "action_wazuh_agent_unlinked": "Wazuh: एजेंट को उसके डिवाइस से अलग किया गया",
+    "action_wazuh_suggestion_confirmed": "Wazuh: सुझाए गए लिंक की पुष्टि की गई",
+    "action_wazuh_suggestion_rejected": "Wazuh: सुझाए गए लिंक अस्वीकार किए गए",
+    "action_wazuh_agents_synced": "Wazuh: एजेंट सिंक किए गए",
     "action_wazuh_pack_install_failed": "Wazuh: कंटेंट पैक इंस्टॉल नहीं हुआ",
     "action_wazuh_pack_installed": "Wazuh: कंटेंट पैक इंस्टॉल किया गया",
     "action_wazuh_pack_uninstall_failed": "Wazuh: कंटेंट पैक नहीं हटा",
@@ -3427,7 +3432,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, बाद में रद्द किया गया",
     "token_expired": "{token}, बाद में समाप्त हो गया",
-    "token_deleted": "{hint}, बाद में हटाया गया"
+    "token_deleted": "{hint}, बाद में हटाया गया",
+    "can_device_security_view": "डिवाइस का सुरक्षा डेटा देख सकता है"
   },
   "folders": {
     "title": "फ़ोल्डर",
@@ -7610,7 +7616,9 @@
     "perm_device_fields_edit": "डिवाइस फ़ील्ड संपादित करें",
     "help_device_fields_edit": "एक या कई डिवाइस पर डिवाइस फ़ील्ड के मान सेट करें और साफ़ करें। सर्वर-स्तरीय भूमिका के साथ, या किसी संगठन के स्वामी या एडमिन के रूप में, उसके फ़ील्ड भी तय करें।",
     "perm_device_fields_restricted": "प्रतिबंधित डिवाइस फ़ील्ड देखें",
-    "help_device_fields_restricted": "प्रतिबंधित चिह्नित फ़ील्ड, जैसे अनुबंध मूल्य या आंतरिक नोट, और उनके मान देखें।"
+    "help_device_fields_restricted": "प्रतिबंधित चिह्नित फ़ील्ड, जैसे अनुबंध मूल्य या आंतरिक नोट, और उनके मान देखें।",
+    "perm_device_security_view": "डिवाइस का सुरक्षा डेटा देखें",
+    "help_device_security_view": "उन डिवाइस का सुरक्षा डेटा देखें जिन्हें खाता देख सकता है: डिवाइस से जुड़ा Wazuh एजेंट, उसकी स्थिति, संस्करण और अंतिम संपर्क के साथ।"
   },
   "notifications": {
     "title": "सूचनाएं",
@@ -11770,6 +11778,14 @@
     "min_version_whole_number": "min_version 0 से {max} तक की पूर्ण संख्या होनी चाहिए",
     "wazuh_setup_running": "इस कनेक्शन पर अभी सेटअप या हटाना चल रहा है। पूरा होने पर फिर से कोशिश करें।",
     "wazuh_connection_changed_meanwhile": "इस बीच कनेक्शन बदल गया। इसे फिर से लोड करें और बदलाव दोहराएँ।",
+    "wazuh_agent_not_found": "इस कनेक्शन में इस ID वाला कोई एजेंट नहीं है।",
+    "wazuh_agent_gone": "Wazuh अब इस एजेंट को सूची में नहीं दिखाता।",
+    "wazuh_link_conflict": "डिवाइस या एजेंट पहले से जुड़ा है। पहले वह लिंक हटाएँ।",
+    "wazuh_device_not_visible": "यह कनेक्शन उस डिवाइस से नहीं जुड़ सकता: वह मौजूद नहीं है या किसी दूसरे संगठन का है।",
+    "wazuh_sync_off": "इस कनेक्शन के लिए एजेंट सिंक बंद है, या कनेक्शन ही बंद है।",
+    "wazuh_sync_running": "इस कनेक्शन का एक सिंक चल रहा है। उसके पूरा होने पर फिर से कोशिश करें।",
+    "wazuh_bad_query": "क्वेरी पैरामीटर {name} मान्य नहीं है।",
+    "wazuh_bad_pairs": "1 से {max} जोड़े भेजें, हर एक में agent_id और device_id हो।",
     "wazuh_pack_busy": "कंटेंट पैक का एक और रन चल रहा है, या बीच में रुका एक रन वापस किया जा रहा है। उसके खत्म होने पर फिर से कोशिश करें।",
     "wazuh_pack_in_work": "इस कनेक्शन पर कंटेंट पैक का एक रन चल रहा है, या उसे अभी पहले की फ़ाइलें वापस रखनी हैं। उसके खत्म होने तक प्रतीक्षा करें।"
   },

@@ -1264,6 +1264,9 @@ func (s *SQLiteDB) DeletePeer(id string) error {
 	if err := sqliteEndDeviceTokens(tx, id); err != nil {
 		return err
 	}
+	if err := sqliteWazuh(tx, wazuhDeviceDeleted, id); err != nil {
+		return err
+	}
 	return tx.Commit()
 }
 
@@ -1286,6 +1289,9 @@ func (s *SQLiteDB) HardDeletePeer(id string) error {
 		return err
 	}
 	if err := sqliteEndDeviceTokens(tx, id); err != nil {
+		return err
+	}
+	if err := sqliteWazuh(tx, wazuhDeviceDeleted, id); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(
@@ -2130,6 +2136,9 @@ func (s *SQLiteDB) ChangePeerID(oldID, newID, reason string) error {
 		return fmt.Errorf("db: ChangePeerID delete: %w", err)
 	}
 
+	if err := sqliteWazuh(tx, wazuhDeviceRenamed, newID, oldID); err != nil {
+		return err
+	}
 	if err := s.cascadePeerIDInTx(tx, oldID, newID); err != nil {
 		return err
 	}

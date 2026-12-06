@@ -200,7 +200,8 @@
        "recording.hold",
        "device.fields_edit",
        "device.fields_restricted",
-       "audit.verify"
+       "audit.verify",
+       "device.security_view"
       ],
       "requires": {
        "agent.files": [
@@ -282,6 +283,12 @@
         }
        ],
        "device.password_view": [
+        {
+         "permission": "device.view",
+         "reason": "devices_page"
+        }
+       ],
+       "device.security_view": [
         {
          "permission": "device.view",
          "reason": "devices_page"
@@ -428,6 +435,7 @@
          "device.password_set",
          "device.password_use",
          "device.password_view",
+         "device.security_view",
          "device.shell",
          "device.signin_manage",
          "device.signin_use",
@@ -503,6 +511,7 @@
          "device.password_set",
          "device.password_use",
          "device.password_view",
+         "device.security_view",
          "device.shell",
          "device.signin_manage",
          "device.signin_use",
@@ -554,6 +563,7 @@
          "audit.verify",
          "audit.view",
          "blocklist.edit",
+         "device.security_view",
          "device.view",
          "enrollment.manage",
          "metrics.view",
@@ -597,6 +607,7 @@
          "device.edit",
          "device.fields_edit",
          "device.fields_restricted",
+         "device.security_view",
          "device.shell",
          "device.view",
          "enrollment.approve",
@@ -706,6 +717,7 @@
          "device.password_set": "pro_devices",
          "device.password_use": "pro_devices",
          "device.password_view": "pro_devices",
+         "device.security_view": "pro_devices",
          "device.shell": "pro_devices",
          "device.signin_manage": "pro_devices",
          "device.signin_use": "pro_devices",

@@ -2584,6 +2584,11 @@
     "action_device_token_refused": "Tokens de dispositivo recusados repetidamente",
     "action_wazuh_events_changed": "Configurações de envio de eventos ao Wazuh alteradas",
     "action_wazuh_events_tested": "Envio de eventos ao Wazuh testado",
+    "action_wazuh_agent_linked": "Wazuh: agente associado a um dispositivo",
+    "action_wazuh_agent_unlinked": "Wazuh: agente desassociado do seu dispositivo",
+    "action_wazuh_suggestion_confirmed": "Wazuh: associações sugeridas confirmadas",
+    "action_wazuh_suggestion_rejected": "Wazuh: associações sugeridas rejeitadas",
+    "action_wazuh_agents_synced": "Wazuh: agentes sincronizados",
     "action_wazuh_pack_install_failed": "Wazuh: falha ao instalar o pacote de conteúdo",
     "action_wazuh_pack_installed": "Wazuh: pacote de conteúdo instalado",
     "action_wazuh_pack_uninstall_failed": "Wazuh: falha ao remover o pacote de conteúdo",
@@ -3421,7 +3426,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, entretanto revogado",
     "token_expired": "{token}, entretanto expirado",
-    "token_deleted": "{hint}, entretanto eliminado"
+    "token_deleted": "{hint}, entretanto eliminado",
+    "can_device_security_view": "Pode ver os dados de segurança dos dispositivos"
   },
   "folders": {
     "title": "Pastas",
@@ -7604,7 +7610,9 @@
     "perm_device_fields_edit": "Editar campos de dispositivo",
     "help_device_fields_edit": "Definir e limpar os valores dos campos de dispositivo, em um ou vários dispositivos. Com uma função de nível de servidor, ou como proprietário ou administrador de uma organização, também definir os seus campos.",
     "perm_device_fields_restricted": "Ver campos de dispositivo restritos",
-    "help_device_fields_restricted": "Ver os campos marcados como restritos, como preços de contrato ou notas internas, e os seus valores."
+    "help_device_fields_restricted": "Ver os campos marcados como restritos, como preços de contrato ou notas internas, e os seus valores.",
+    "perm_device_security_view": "Ver os dados de segurança dos dispositivos",
+    "help_device_security_view": "Ver os dados de segurança dos dispositivos que a conta pode ver: o agente Wazuh associado a um dispositivo, com o seu estado, versão e último contacto."
   },
   "notifications": {
     "title": "Notificações",
@@ -11764,6 +11772,14 @@
     "min_version_whole_number": "min_version tem de ser um número inteiro de 0 a {max}",
     "wazuh_setup_running": "Uma configuração ou remoção está em andamento nesta conexão. Tente novamente quando terminar.",
     "wazuh_connection_changed_meanwhile": "A conexão mudou nesse meio-tempo. Carregue-a novamente e repita a alteração.",
+    "wazuh_agent_not_found": "Esta ligação não tem nenhum agente com este ID.",
+    "wazuh_agent_gone": "O Wazuh já não lista este agente.",
+    "wazuh_link_conflict": "O dispositivo ou o agente já está associado. Remova primeiro essa associação.",
+    "wazuh_device_not_visible": "Esta ligação não pode ser associada a esse dispositivo: não existe ou pertence a outra organização.",
+    "wazuh_sync_off": "A sincronização de agentes está desativada para esta ligação, ou a ligação está desativada.",
+    "wazuh_sync_running": "Está em curso uma sincronização desta ligação. Tente novamente quando terminar.",
+    "wazuh_bad_query": "O parâmetro de consulta {name} não é válido.",
+    "wazuh_bad_pairs": "Envie entre 1 e {max} pares, cada um com um agent_id e um device_id.",
     "wazuh_pack_busy": "Outra execução do pacote de conteúdo está em andamento, ou uma que parou no meio está sendo restaurada. Tente novamente quando terminar.",
     "wazuh_pack_in_work": "Uma execução do pacote de conteúdo está trabalhando nesta conexão ou ainda precisa repor arquivos anteriores. Aguarde até terminar."
   },
