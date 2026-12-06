@@ -356,3 +356,54 @@ func TestEventOrganizationAndFields(t *testing.T) {
 		}
 	})
 }
+
+func TestEventAPIBoundsTheEchoedBatchSize(t *testing.T) {
+	s := testService(t, nil)
+	f := newFake(t)
+	c := connect(t, s, f)
+	ctx := t.Context()
+	st := EventSettings{RequestBudget: DefaultEventBudget}
+	f.handle = func(w http.ResponseWriter, r *http.Request, raw []byte) bool {
+		if r.URL.Path != "/events" {
+			return false
+		}
+		var req struct{ Events []string }
+		if err := json.Unmarshal(raw, &req); err != nil {
+			t.Error(err)
+			w.WriteHeader(400)
+			return true
+		}
+		// Wazuh's Python encoder writes each non-ASCII 'é' as six bytes.
+		var size int
+		for _, line := range req.Events {
+			size += len(line) + 4*strings.Count(line, "é")
+		}
+		if size >= maxAnswer {
+			t.Errorf("the echoed acceptance would exceed the answer limit: %d", size)
+			w.WriteHeader(500)
+			return true
+		}
+		replyEvents(w, req.Events, nil, 0)
+		return true
+	}
+	lines := make([][]byte, MaxEventBatch)
+	text := strings.Repeat("é", 29950)
+	for i := range lines {
+		lines[i] = fmt.Appendf(nil, `{"id":%d,"message":%q}`, i, text)
+	}
+	for len(lines) > 0 {
+		attempts := s.writeEventAPI(ctx, c, st, lines)
+		for _, a := range attempts {
+			if !a.OK {
+				t.Fatalf("delivery: %+v", a)
+			}
+		}
+		if len(attempts) == 0 {
+			t.Fatal("sent no events")
+		}
+		lines = lines[len(attempts):]
+	}
+	if f.count("POST /events") != 2 {
+		t.Fatalf("expected two bounded event requests")
+	}
+}

@@ -312,9 +312,17 @@ func (s *Service) writeEventAPI(ctx context.Context, c *Connection, st EventSett
 	if eventAPIReason(c.Version) != "" {
 		return nil
 	}
-	payload := make([]string, len(lines))
-	for i, line := range lines {
-		payload[i] = string(line)
+	// Wazuh can expand a two-byte UTF-8 character to six bytes in
+	// the echoed JSON. Leave room for that expansion and the envelope.
+	const maxBatchBytes = maxAnswer / 4
+	payload := make([]string, 0, len(lines))
+	bytes := 0
+	for _, line := range lines {
+		if len(payload) > 0 && bytes+len(line) > maxBatchBytes {
+			break
+		}
+		bytes += len(line)
+		payload = append(payload, string(line))
 	}
 	return s.ingest(ctx, cl, payload, func(ctx context.Context) error {
 		return s.reserveEventRequest(ctx, c, st.RequestBudget)
