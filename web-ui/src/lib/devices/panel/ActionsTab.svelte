@@ -278,14 +278,12 @@
 	{#if list.connect.length}
 		<PanelSection title={t('device_detail.section_connect')}>{@render group(list.connect)}</PanelSection>
 	{/if}
-	{#if list.support}
+	{#if list.support && identityOf(device).companion !== true}
 		<PanelSection title={t('device_detail.support_mode_title')}>
 			<Facts
 				items={[
 					{ label: t('device_detail.support_scope_label'), value: t('device_detail.support_scope') },
-					...(identityOf(device).companion === true
-						? []
-						: [{ label: t('device_detail.support_limits_label'), value: t('device_detail.support_limits') }])
+					{ label: t('device_detail.support_limits_label'), value: t('device_detail.support_limits') }
 				]}
 			/>
 		</PanelSection>
