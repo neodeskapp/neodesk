@@ -27,6 +27,7 @@ test('creates a Wazuh connection, reports failed and repeated tests, and enables
 	test.setTimeout(110_000);
 	const call = await api(page);
 	const hosts = ownAddresses();
+	const candidates = hosts.slice(0, process.env.E2E_CALLBACK_HOST ? 1 : 6);
 	expect(hosts.length, 'the stack needs a callback host for the HTTPS fixture').toBeGreaterThan(0);
 	const sink = await wazuhFixture(hosts);
 	const name = `Wazuh office ${Date.now().toString(36)}`;
@@ -34,7 +35,7 @@ test('creates a Wazuh connection, reports failed and repeated tests, and enables
 	let host: string | undefined;
 	try {
 		// Choose an address the stack can reach, as for other outgoing integrations.
-		for (const candidate of hosts) {
+		for (const candidate of candidates) {
 			const probe = await data<{ id: string }>(
 				await call('POST', base, {
 					name: 'Wazuh fixture probe',
@@ -92,22 +93,41 @@ test('creates a Wazuh connection, reports failed and repeated tests, and enables
 		await expect(detail.getByRole('heading', { name: 'Missing permissions' })).toHaveCount(0);
 
 		const events = detail.getByRole('region', { name: 'Events to Wazuh', exact: true });
-		await expect(events.getByRole('radio', { name: 'File', exact: true })).toBeChecked();
+		const fileMode = events.getByRole('radio', { name: 'File', exact: true });
+		await expect(fileMode).toBeChecked();
+		await fileMode.focus();
+		await page.keyboard.press('ArrowDown');
+		await expect(events.getByRole('radio', { name: 'API', exact: true })).toBeChecked();
+		await page.keyboard.press('ArrowUp');
+		await expect(fileMode).toBeChecked();
 		await events.getByRole('checkbox', { name: 'Send events to Wazuh', exact: true }).check();
 		await events.getByRole('button', { name: 'Save event settings' }).click();
 		await expect(events.getByText('Saved', { exact: true })).toBeVisible();
-		await expect(events.getByText(/wazuh[\\/]neodesk\.json/)).toBeVisible();
+		await expect(events.getByText(/wazuh[\\/]neodesk\.json$/)).toBeVisible();
+		await expect(events.getByRole('button', { name: 'Copy Event file path' })).toBeVisible();
 		await expect(events.getByRole('button', { name: 'Copy Agent configuration' })).toBeVisible();
 		await expectNoAxeViolations(page, '.sheet');
 		expect(await detail.evaluate((sheet) => sheet.scrollWidth <= sheet.clientWidth)).toBe(true);
 		expect(await detail.locator('.sheet-body').evaluate((body) => body.scrollWidth <= body.clientWidth)).toBe(
 			true
 		);
+		await page.emulateMedia({ colorScheme: 'dark' });
+		await expectNoAxeViolations(page, '.sheet');
+
+		await events.getByRole('button', { name: 'Send a test event' }).click();
+		await expect(events.getByText('Waiting for the test event', { exact: true })).toBeVisible();
+		await expect(events.getByText('Arrival could not be checked', { exact: true })).toBeVisible({
+			timeout: 20000
+		});
 
 		await page.keyboard.press('Escape');
 		await expect(detail).toHaveCount(0);
 		const row = section.getByRole('button', { name: new RegExp(name) });
 		await expect(row.getByText('Events on (File)')).toBeVisible();
+		expect(
+			await section.locator('.connections').evaluate((list) => list.scrollWidth <= list.clientWidth)
+		).toBe(true);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 	} finally {
 		try {
 			const list = await data<{ connections: { name: string; id: string }[] }>(await call('GET', base));
@@ -126,6 +146,7 @@ test.describe('Wazuh connection permission', () => {
 	test('hides the section and refuses the API without server settings permission', async ({ page }) => {
 		await page.goto(`${UI}/settings?tab=integrations`);
 		await expect(page.getByRole('button', { name: 'Add Wazuh connection' })).toHaveCount(0);
+		await expect(page.getByRole('region', { name: 'Wazuh', exact: true })).toHaveCount(0);
 		const response = await page.request.get(base, { headers: { Accept: 'application/json' } });
 		expect(response.status()).toBe(403);
 	});
