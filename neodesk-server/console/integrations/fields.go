@@ -57,7 +57,7 @@ const IncludeFileNames = "include_file_names"
 // fileNamesFor applies the subscription settings of a webhook, syslog
 // target or notification channel.
 func fileNamesFor(t *Target, ev Event) Event {
-	include := (t.Kind == KindWebhook || t.Kind == KindSyslog) && t.Settings[IncludeFileNames] == true
+	include := t != nil && (t.Kind == KindWebhook || t.Kind == KindSyslog) && t.Settings[IncludeFileNames] == true
 	return FileNamesFor(ev, include)
 }
 
