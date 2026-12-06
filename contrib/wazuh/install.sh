@@ -19,6 +19,7 @@
 #   --uninstall     remove the pack's files instead
 #   --yes           restart the manager without asking where a restart is needed
 #   --no-reload     install and check, but leave the reload or restart to you
+#   --restart       restart the manager even where a reload would do
 #   --wazuh-dir DIR Wazuh's install folder (default /var/ossec)
 set -euo pipefail
 
@@ -28,6 +29,7 @@ wazuh_dir=/var/ossec
 uninstall=no
 yes=no
 reload=yes
+force_restart=no
 
 usage() {
     sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed '$d; s/^# \{0,1\}//'
@@ -42,6 +44,7 @@ while [ $# -gt 0 ]; do
         --uninstall) uninstall=yes; shift ;;
         --yes|-y) yes=yes; shift ;;
         --no-reload) reload=no; shift ;;
+        --restart) force_restart=yes; shift ;;
         -h|--help) usage; exit 0 ;;
         *) echo "install.sh: unknown option $1 (see --help)" >&2; exit 2 ;;
     esac
@@ -216,11 +219,11 @@ restart_manager() {
     if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet wazuh-manager 2>/dev/null; then
         systemctl restart wazuh-manager
     else
-        "$wazuh_dir/bin/wazuh-control" restart >/dev/null
+        "$wazuh_dir/bin/wazuh-control" restart >/dev/null 2>&1
     fi
 }
 
-if version_at_least "$version" 4.13.0; then
+if [ "$force_restart" = no ] && version_at_least "$version" 4.13.0; then
     if ! "$python" "$script_dir/analysisd.py" reload; then
         rollback
         "$python" "$script_dir/analysisd.py" reload >/dev/null 2>&1 || true
@@ -236,7 +239,7 @@ else
             say "or run this again with --yes to restart now. The files are installed and checked."
             exit 0
         fi
-        printf 'Wazuh %s reads new rules only when the manager restarts. Restart the Wazuh manager now? [y/N] ' "$version"
+        printf 'This needs a restart of the Wazuh manager (Wazuh %s). Restart it now? [y/N] ' "$version"
         read -r answer
         case "$answer" in
             y|Y|yes|Yes) ;;
