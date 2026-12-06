@@ -1559,7 +1559,10 @@
       "allow_from_env_locked": "允許的網路由環境檔案中的 {name} 設定，請在那裡修改。",
       "totp_passkey_on": "兩步驟登入已透過通行金鑰開啟",
       "totp_passkey_desc": "使用密碼登入時會要求你的通行金鑰。你也可以新增驗證器應用程式，以便在通行金鑰不在身邊時使用。",
-      "totp_add_app": "新增驗證器應用程式"
+      "totp_add_app": "新增驗證器應用程式",
+      "check_icon_type": "請選擇 SVG、PNG 或 WebP 圖片。",
+      "check_icon_size": "請選擇不超過 {text} 的圖片。",
+      "check_icon_script": "此 SVG 圖片包含指令碼或事件處理常式。請選擇不含這些內容的圖片。"
     },
     "backup_tab": {
       "create_title": "建立備份",
@@ -1856,7 +1859,11 @@
       "roles_effect": "使用者每次透過提供者登入時取得角色。",
       "default_role_help": "群組與下方映射中任何項目都不相符的使用者所取得的角色。",
       "role_map_help": "每個群組一個項目：提供者命名的群組，以及其成員取得的角色。例如 neodesk-admins 對應 管理員。",
-      "off_note_page": "單一登入已關閉，因此此頁面的設定暫時不起作用。您可以先填寫並測試探索。"
+      "off_note_page": "單一登入已關閉，因此此頁面的設定暫時不起作用。您可以先填寫並測試探索。",
+      "button_icon": "按鈕圖示",
+      "button_icon_help": "登入按鈕上文字前的圖示：SVG、PNG 或 WebP，最大 {size}。沒有圖示時，按鈕只顯示文字。",
+      "button_icon_remove": "移除圖示",
+      "button_icon_set": "已設定"
     },
     "mesh": {
       "groups_effect": "新增、重新命名和移除群組會立即儲存。已安裝的裝置留在原群組中。",

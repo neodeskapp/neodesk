@@ -116,6 +116,7 @@
       "attr_groups": "groups",
       "attr_name": "displayName",
       "attr_username": "",
+      "button_icon": "",
       "console": {
        "acs_url": "<base>/api/auth/saml/acs",
        "entity_id": "<base>/api/auth/saml/metadata",

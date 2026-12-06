@@ -1561,7 +1561,10 @@
       "allow_from_env_locked": "{name} di file lingkungan menetapkan jaringan yang diizinkan. Ubah di sana.",
       "totp_passkey_on": "Masuk dua langkah aktif dengan passkey",
       "totp_passkey_desc": "Masuk dengan kata sandi akan meminta passkey Anda. Anda juga bisa menambahkan aplikasi autentikator untuk saat passkey tidak ada di dekat Anda.",
-      "totp_add_app": "Tambahkan aplikasi autentikator"
+      "totp_add_app": "Tambahkan aplikasi autentikator",
+      "check_icon_type": "Pilih gambar SVG, PNG, atau WebP.",
+      "check_icon_size": "Pilih gambar berukuran paling besar {text}.",
+      "check_icon_script": "Gambar SVG ini berisi skrip atau penangan peristiwa. Pilih gambar tanpa keduanya."
     },
     "backup_tab": {
       "create_title": "Buat cadangan",
@@ -1858,7 +1861,11 @@
       "roles_effect": "Seseorang mendapat peran setiap kali masuk lewat penyedia.",
       "default_role_help": "Peran orang yang grupnya tidak cocok dengan entri mana pun di pemetaan di bawah.",
       "role_map_help": "Satu entri per grup: grup sesuai nama dari penyedia, dan peran yang didapat anggotanya. Misalnya neodesk-admins dengan Administrator.",
-      "off_note_page": "Single sign-on mati, jadi pengaturan di halaman ini belum berpengaruh. Anda dapat mengisinya dan menguji discovery dulu."
+      "off_note_page": "Single sign-on mati, jadi pengaturan di halaman ini belum berpengaruh. Anda dapat mengisinya dan menguji discovery dulu.",
+      "button_icon": "Ikon tombol",
+      "button_icon_help": "Ikon di depan teks pada tombol masuk: SVG, PNG, atau WebP, paling besar {size}. Tanpa ikon, tombol hanya menampilkan teksnya.",
+      "button_icon_remove": "Hapus ikon",
+      "button_icon_set": "diatur"
     },
     "mesh": {
       "groups_effect": "Menambah, mengganti nama, dan menghapus grup langsung tersimpan. Perangkat yang sudah terpasang tetap di grupnya.",

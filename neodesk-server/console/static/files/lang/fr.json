@@ -1559,7 +1559,10 @@
       "allow_from_env_locked": "{name} dans le fichier d'environnement définit les réseaux autorisés. Modifiez-le là.",
       "totp_passkey_on": "La connexion à deux facteurs est activée avec une clé d’accès",
       "totp_passkey_desc": "La connexion par mot de passe demande votre clé d’accès. Vous pouvez aussi ajouter une application d’authentification, pour les moments où la clé n’est pas à portée de main.",
-      "totp_add_app": "Ajouter une application d’authentification"
+      "totp_add_app": "Ajouter une application d’authentification",
+      "check_icon_type": "Choisissez une image SVG, PNG ou WebP.",
+      "check_icon_size": "Choisissez une image de {text} au maximum.",
+      "check_icon_script": "Cette image SVG contient un script ou un gestionnaire d'événements. Choisissez-en une sans."
     },
     "backup_tab": {
       "create_title": "Créer une sauvegarde",
@@ -1856,7 +1859,11 @@
       "roles_effect": "Une personne reçoit le rôle à chaque connexion par le fournisseur.",
       "default_role_help": "Le rôle des personnes dont les groupes ne correspondent à aucune entrée ci-dessous.",
       "role_map_help": "Une entrée par groupe : le groupe tel que le fournisseur le nomme, et le rôle que reçoivent ses membres. Par exemple neodesk-admins avec Administrateur.",
-      "off_note_page": "L'authentification unique est désactivée, les réglages de cette page n'ont donc encore aucun effet. Vous pouvez d'abord les remplir et tester la découverte."
+      "off_note_page": "L'authentification unique est désactivée, les réglages de cette page n'ont donc encore aucun effet. Vous pouvez d'abord les remplir et tester la découverte.",
+      "button_icon": "Icône du bouton",
+      "button_icon_help": "Une icône devant le texte du bouton de connexion : SVG, PNG ou WebP, {size} au maximum. Sans icône, le bouton n'affiche que son texte.",
+      "button_icon_remove": "Retirer l'icône",
+      "button_icon_set": "définie"
     },
     "mesh": {
       "groups_effect": "Ajouter, renommer et supprimer un groupe s'enregistre tout de suite. Les appareils déjà installés restent dans leur groupe.",

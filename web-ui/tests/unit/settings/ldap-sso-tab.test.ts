@@ -8,7 +8,7 @@
  * role map and the private networks are lists with a message per wrong
  * row; wrong values are said at their field before anything is sent.
  */
-import { cleanup, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Reply, serve } from './serve.ts';
@@ -163,6 +163,13 @@ describe('Directory (LDAP)', () => {
 });
 
 describe('Single sign-on', () => {
+	/** Picks a file in a row's file picker (jsdom can't set files itself) */
+	async function pick(row: HTMLElement, file: File) {
+		const input = within(row).getByLabelText<HTMLInputElement>('settings.sso.button_icon');
+		Object.defineProperty(input, 'files', { value: [file], writable: true, configurable: true });
+		await fireEvent.change(input);
+	}
+
 	const oidc = (o: Record<string, unknown> = {}) => ({
 		enabled: true,
 		client_id: 'neodesk',
@@ -224,6 +231,50 @@ describe('Single sign-on', () => {
 		expect(screen.getByRole('textbox', { name: 'settings.oidc_token_url' })).toHaveValue(
 			'https://idp.example.com/token'
 		);
+	});
+
+	test('the button icon: preview with the button text, a picked file goes with Save, Remove clears it', async () => {
+		const stored = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==';
+		const server = serve({
+			...ROLES,
+			[`GET ${OIDC}`]: new Reply(oidc({ display_name: 'NeoStack ID', button_icon: stored }))
+		});
+		const user = userEvent.setup();
+		render(SsoTab);
+		await screen.findByRole('textbox', { name: 'settings.oidc_issuer_url' });
+		const row = document.getElementById('oidc-button-icon')!;
+		expect(row.querySelector('img')).toHaveAttribute('src', stored);
+		expect(row.textContent).toContain('auth.login_sso_with');
+
+		const svg = '<svg xmlns="http://www.w3.org/2000/svg"/>';
+		await pick(row, new File([svg], 'mark.png', { type: 'image/png' }));
+		const picked = 'data:image/svg+xml;base64,' + btoa(svg);
+		await vi.waitFor(() => expect(row.querySelector('img')).toHaveAttribute('src', picked));
+		await user.click(screen.getByRole('button', { name: 'Save changes' }));
+		await vi.waitFor(() => expect(server.sent('PUT', OIDC)).toHaveLength(1));
+		expect(server.sent('PUT', OIDC)[0]).toMatchObject({ button_icon: picked, display_name: 'NeoStack ID' });
+
+		await user.click(
+			within(row).getByRole('button', { name: /Remove icon|settings\.sso\.button_icon_remove/ })
+		);
+		expect(row.querySelector('img')).toBeNull();
+		await user.click(screen.getByRole('button', { name: 'Save changes' }));
+		await vi.waitFor(() => expect(server.sent('PUT', OIDC)).toHaveLength(2));
+		expect(server.sent('PUT', OIDC)[1]).toMatchObject({ button_icon: '' });
+	});
+
+	test('a file that is no SVG, PNG or WebP image is said at the row and not taken', async () => {
+		serve({ ...ROLES, [`GET ${OIDC}`]: new Reply(oidc()) });
+		render(SsoTab);
+		await screen.findByRole('textbox', { name: 'settings.oidc_issuer_url' });
+		const row = document.getElementById('oidc-button-icon')!;
+		await pick(row, new File(['<html></html>'], 'icon.svg', { type: 'image/svg+xml' }));
+		await vi.waitFor(() =>
+			expect(document.getElementById('oidc-button-icon-error')?.textContent).toMatch(
+				/SVG, PNG or WebP|check_icon_type/
+			)
+		);
+		expect(row.querySelector('img')).toBeNull();
 	});
 
 	test('without auto-discovery the endpoints are needed, said at their fields', async () => {

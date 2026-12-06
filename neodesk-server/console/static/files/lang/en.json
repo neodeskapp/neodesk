@@ -1563,7 +1563,10 @@
             "allow_from_env_locked": "{name} in the environment file sets the allowed networks. Change it there.",
             "totp_passkey_on": "Two-factor sign-in is on with a passkey",
             "totp_passkey_desc": "Password sign-in asks for your passkey. You can add an authenticator app as well, for when the passkey isn't at hand.",
-            "totp_add_app": "Add an authenticator app"
+            "totp_add_app": "Add an authenticator app",
+            "check_icon_type": "Pick an SVG, PNG or WebP image.",
+            "check_icon_size": "Pick an image of at most {text}.",
+            "check_icon_script": "This SVG image contains a script or an event handler. Pick one without them."
         },
         "backup_tab": {
             "create_title": "Create a backup",
@@ -1860,7 +1863,11 @@
             "roles_effect": "A person gets the role at each sign-in through the provider.",
             "default_role_help": "The role of people whose groups match no entry of the map below.",
             "role_map_help": "One entry per group: the group as the provider names it, and the role its people get. For example neodesk-admins with Administrator.",
-            "off_note_page": "Single sign-on is off, so the settings on this page do nothing yet. You can fill them in and test discovery first."
+            "off_note_page": "Single sign-on is off, so the settings on this page do nothing yet. You can fill them in and test discovery first.",
+            "button_icon": "Button icon",
+            "button_icon_help": "An icon before the text on the sign-in button: SVG, PNG or WebP, at most {size}. Without one the button shows only its text.",
+            "button_icon_remove": "Remove icon",
+            "button_icon_set": "set"
         },
         "mesh": {
             "groups_effect": "Adding, renaming and removing a group saves at once. Devices already installed stay in their group.",

@@ -1559,7 +1559,10 @@
       "allow_from_env_locked": "Dozwolone sieci ustawia {name} w pliku środowiska. Zmień to tam.",
       "totp_passkey_on": "Logowanie dwuetapowe jest włączone z kluczem dostępu",
       "totp_passkey_desc": "Przy logowaniu hasłem konsola prosi o klucz dostępu. Możesz też dodać aplikację uwierzytelniającą na wypadek, gdy klucza nie ma pod ręką.",
-      "totp_add_app": "Dodaj aplikację uwierzytelniającą"
+      "totp_add_app": "Dodaj aplikację uwierzytelniającą",
+      "check_icon_type": "Wybierz obraz SVG, PNG lub WebP.",
+      "check_icon_size": "Wybierz obraz o rozmiarze najwyżej {text}.",
+      "check_icon_script": "Ten obraz SVG zawiera skrypt lub procedurę obsługi zdarzeń. Wybierz obraz bez nich."
     },
     "backup_tab": {
       "create_title": "Utwórz kopię zapasową",
@@ -1856,7 +1859,11 @@
       "roles_effect": "Osoba dostaje rolę przy każdym logowaniu przez dostawcę.",
       "default_role_help": "Rola osób, których grupy nie pasują do żadnego wpisu mapowania poniżej.",
       "role_map_help": "Jeden wpis na grupę: grupa tak, jak nazywa ją dostawca, i rola, którą dostają jej członkowie. Na przykład neodesk-admins z rolą Administrator.",
-      "off_note_page": "Logowanie jednokrotne jest wyłączone, więc ustawienia na tej stronie jeszcze nic nie robią. Możesz je najpierw wypełnić i przetestować wykrywanie."
+      "off_note_page": "Logowanie jednokrotne jest wyłączone, więc ustawienia na tej stronie jeszcze nic nie robią. Możesz je najpierw wypełnić i przetestować wykrywanie.",
+      "button_icon": "Ikona przycisku",
+      "button_icon_help": "Ikona przed tekstem na przycisku logowania: SVG, PNG lub WebP, najwyżej {size}. Bez ikony przycisk pokazuje tylko tekst.",
+      "button_icon_remove": "Usuń ikonę",
+      "button_icon_set": "ustawiona"
     },
     "mesh": {
       "groups_effect": "Dodanie, zmiana nazwy i usunięcie grupy zapisuje się od razu. Zainstalowane już urządzenia zostają w swojej grupie.",
