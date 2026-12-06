@@ -12372,7 +12372,7 @@
    "examples": [
     "neodesk wazuh update <id> -F min_level=10"
    ],
-   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30) and sync (agents, alerts, vulnerabilities, sca, inventory). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30), pack_base_rule_id (the rule id the content pack starts at, 117000; 100000 to 119001) and sync (agents, alerts, vulnerabilities, sca, inventory). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
    "permission": "server.config"
   },
   {
@@ -12570,6 +12570,75 @@
    ],
    "description": "Schedules a heartbeat and returns the pending state. Run wazuh events-show to read the result in last_loopback. Writes wazuh_events_tested to the audit log.",
    "permission": "server.config"
+  },
+  {
+   "name": "wazuh pack",
+   "summary": "Show the content pack of a connection: the version this server ships, the one the connection's Wazuh runs, an update, the run in work or the last one with its stages, and a change that waits for the admin's restart.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/pack",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "live",
+     "in": "query",
+     "type": "bool",
+     "help": "also read the files under the pack's names from Wazuh and say whose they are (neodesk: the pack's header; other: someone else's file; admin: a list)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh pack-install",
+   "summary": "Install or update the content pack on the connection's Wazuh and wait for the run to end (at most 3 minutes; it goes on in the server).",
+   "route": "POST /api/integrations/wazuh/connections/{id}/pack/install",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "The rule and decoder files under the pack's names are NeoDesk's: an update replaces them and edits in them are lost; a file of such a name without the pack's header stops the run. A list is created only where the manager has none, and never changed or removed. A rule file that uses a list the manager doesn't declare is left out and the run ends partial with the <list> lines to add to ossec.conf; install again after adding them. Before anything changes NeoDesk keeps the files it replaces; it uploads, reads the files back, validates, runs a spot check through logtest and only then reloads analysisd. A failure puts the files of before back. Wazuh before 4.13 loads changed rules only when the admin restarts the manager: the run then ends restart_needed with the command, and NeoDesk never restarts a manager. A manager that runs as a cluster is refused (result cluster): install the pack there with contrib/wazuh/install.sh on the master. The command exits with a failure when the run ends failed, refused or cluster, or stops half way. The rule ids start at the connection's pack_base_rule_id (wazuh update <id> -F pack_base_rule_id=101000).",
+   "permission": "server.config",
+   "follow": {
+    "route": "GET /api/integrations/wazuh/connections/{id}/pack",
+    "id": "data.id",
+    "run": "data.run",
+    "interrupted": "data.interrupted",
+    "failures": [
+     "failed",
+     "refused",
+     "cluster"
+    ],
+    "seconds": 180
+   }
+  },
+  {
+   "name": "wazuh pack-uninstall",
+   "summary": "Remove the content pack's rule and decoder files and wait for the run to end; lists stay. Refused while a rule of the site hangs on one of the pack's.",
+   "route": "POST /api/integrations/wazuh/connections/{id}/pack/uninstall",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "permission": "server.config",
+   "follow": {
+    "route": "GET /api/integrations/wazuh/connections/{id}/pack",
+    "id": "data.id",
+    "run": "data.run",
+    "interrupted": "data.interrupted",
+    "failures": [
+     "failed",
+     "refused",
+     "cluster"
+    ],
+    "seconds": 120
+   }
   },
   {
    "name": "wazuh roles",

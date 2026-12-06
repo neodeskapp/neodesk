@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"sort"
+	"strconv"
 	"sync"
 	"time"
 
@@ -40,6 +41,14 @@ var (
 		"Time requests to Wazuh waited for their connection's request budget", []string{"connection"}, nil)
 	waitingDesc = prometheus.NewDesc("neodesk_wazuh_budget_waiting_requests",
 		"Requests to Wazuh waiting for their connection's request budget now", []string{"connection"}, nil)
+	packRunsDesc = prometheus.NewDesc("neodesk_wazuh_pack_runs_total",
+		"Runs of the content pack installer by connection, operation (install, uninstall) and result (installed, partial, unchanged, restart_needed, removed, refused, failed, restored)",
+		[]string{"connection", "operation", "result"}, nil)
+	packInstalledDesc = prometheus.NewDesc("neodesk_wazuh_pack_installed_info",
+		"1 for each connection whose Wazuh runs the content pack NeoDesk installed, with its version and rule id base",
+		[]string{"connection", "version", "base"}, nil)
+	packShippedDesc = prometheus.NewDesc("neodesk_wazuh_pack_shipped_version",
+		"Version of the content pack this server ships", nil, nil)
 )
 
 // Results of a request in neodesk_wazuh_requests_total.
@@ -55,6 +64,14 @@ const (
 
 type requestKey struct{ connection, target, result string }
 
+type packRunKey struct{ connection, operation, result string }
+
+// installedPack is a connection's installed pack, for the gauge.
+type installedPack struct {
+	connection    string
+	version, base int
+}
+
 // metrics counts in memory; the collector reads it on every scrape.
 type metrics struct {
 	mu       sync.Mutex
@@ -64,13 +81,29 @@ type metrics struct {
 	waiting  func() map[string]int
 	events   map[requestKey]float64
 	eventLag map[[2]string]float64
+	packRuns map[packRunKey]float64
+	// installed reads the installed packs from the connections, shipped
+	// is the version this server ships (0 when its pack doesn't build)
+	installed func() []installedPack
+	shipped   func() int
 }
 
 func newMetrics() *metrics {
 	return &metrics{
 		requests: map[requestKey]float64{}, waited: map[string]float64{}, limits: map[string]float64{},
-		events: map[requestKey]float64{}, eventLag: map[[2]string]float64{},
+		events: map[requestKey]float64{}, eventLag: map[[2]string]float64{}, packRuns: map[packRunKey]float64{},
 	}
+}
+
+// packRun counts one run of the installer; a failed run whose files of
+// before are back counts as restored.
+func (m *metrics) packRun(connection, operation, result string, restored bool) {
+	if restored && result == PackFailed {
+		result = "restored"
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.packRuns[packRunKey{connection, operation, result}]++
 }
 
 func (m *metrics) request(connection, target, result string) {
@@ -136,6 +169,9 @@ func (c *Collector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- encodeChecksDesc
 	ch <- loopbackStateDesc
 	ch <- loopbackDelayDesc
+	ch <- packRunsDesc
+	ch <- packInstalledDesc
+	ch <- packShippedDesc
 }
 
 // Collect implements prometheus.Collector.
@@ -171,8 +207,21 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 		ch <- prometheus.MustNewConstMetric(eventLagDesc, prometheus.GaugeValue, lag, k[0], k[1])
 	}
 	ch <- prometheus.MustNewConstMetric(encodeChecksDesc, prometheus.CounterValue, float64(encode.CheckFailures()))
-	waiting := c.m.waiting
+	for k, n := range c.m.packRuns {
+		ch <- prometheus.MustNewConstMetric(packRunsDesc, prometheus.CounterValue, n, k.connection, k.operation, k.result)
+	}
+	waiting, installed, shipped := c.m.waiting, c.m.installed, c.m.shipped
 	c.m.mu.Unlock()
+	if installed != nil {
+		for _, p := range installed() {
+			ch <- prometheus.MustNewConstMetric(packInstalledDesc, prometheus.GaugeValue, 1, p.connection, strconv.Itoa(p.version), strconv.Itoa(p.base))
+		}
+	}
+	if shipped != nil {
+		if v := shipped(); v > 0 {
+			ch <- prometheus.MustNewConstMetric(packShippedDesc, prometheus.GaugeValue, float64(v))
+		}
+	}
 	if waiting != nil {
 		for conn, n := range waiting() {
 			ch <- prometheus.MustNewConstMetric(waitingDesc, prometheus.GaugeValue, float64(n), conn)

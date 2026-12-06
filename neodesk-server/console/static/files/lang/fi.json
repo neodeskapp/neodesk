@@ -2589,7 +2589,12 @@
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk-käyttäjät määritetty",
     "action_device_token_refused": "Laitetunnuksia hylätty toistuvasti",
     "action_wazuh_events_changed": "Tapahtumien Wazuhiin lähettämisen asetuksia muutettiin",
-    "action_wazuh_events_tested": "Tapahtumien lähetys Wazuhiin testattiin"
+    "action_wazuh_events_tested": "Tapahtumien lähetys Wazuhiin testattiin",
+    "action_wazuh_pack_install_failed": "Wazuh: sisältöpaketin asennus epäonnistui",
+    "action_wazuh_pack_installed": "Wazuh: sisältöpaketti asennettu",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: sisältöpaketin poisto epäonnistui",
+    "action_wazuh_pack_uninstalled": "Wazuh: sisältöpaketti poistettu",
+    "action_wazuh_pack_staged": "Wazuh: sisältöpaketti valmisteltu, odottaa uudelleenkäynnistystä"
   },
   "generator": {
     "errors": {
@@ -11764,7 +11769,9 @@
     "time_format": "Kentän {member} on oltava aika RFC 3339 -muodossa aikavyöhykkeen kanssa, esimerkiksi {example}",
     "min_version_whole_number": "min_version on oltava kokonaisluku väliltä 0–{max}",
     "wazuh_setup_running": "Tälle yhteydelle on käynnissä määritys tai poisto. Yritä uudelleen, kun se on valmis.",
-    "wazuh_connection_changed_meanwhile": "Yhteys on muuttunut sillä välin. Lataa se uudelleen ja toista muutos."
+    "wazuh_connection_changed_meanwhile": "Yhteys on muuttunut sillä välin. Lataa se uudelleen ja toista muutos.",
+    "wazuh_pack_busy": "Sisältöpaketin toinen ajo on käynnissä, tai kesken pysähtynyttä ajoa palautetaan. Yritä uudelleen, kun se on päättynyt.",
+    "wazuh_pack_in_work": "Sisältöpaketin ajo työskentelee tällä yhteydellä tai sen on vielä palautettava aiemmat tiedostot. Odota, kunnes se on päättynyt."
   },
   "wazuh": {
     "title": "Wazuh",

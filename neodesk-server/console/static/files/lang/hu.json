@@ -2589,7 +2589,12 @@
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk-felhasználók beállítva",
     "action_device_token_refused": "Eszköztokenek ismételten elutasítva",
     "action_wazuh_events_changed": "Megváltoztak az események Wazuhba küldésének beállításai",
-    "action_wazuh_events_tested": "Az események Wazuhba küldése tesztelve"
+    "action_wazuh_events_tested": "Az események Wazuhba küldése tesztelve",
+    "action_wazuh_pack_install_failed": "Wazuh: a tartalomcsomag telepítése nem sikerült",
+    "action_wazuh_pack_installed": "Wazuh: tartalomcsomag telepítve",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: a tartalomcsomag eltávolítása nem sikerült",
+    "action_wazuh_pack_uninstalled": "Wazuh: tartalomcsomag eltávolítva",
+    "action_wazuh_pack_staged": "Wazuh: tartalomcsomag előkészítve, újraindításra vár"
   },
   "generator": {
     "errors": {
@@ -11764,7 +11769,9 @@
     "time_format": "A(z) {member} mezőnek RFC 3339 formátumú, időzónát tartalmazó időnek kell lennie, például {example}",
     "min_version_whole_number": "A min_version értéke 0 és {max} közötti egész szám lehet",
     "wazuh_setup_running": "Ezen a kapcsolaton éppen beállítás vagy eltávolítás fut. Próbáld újra, ha befejeződött.",
-    "wazuh_connection_changed_meanwhile": "A kapcsolat közben megváltozott. Töltsd be újra, és ismételd meg a módosítást."
+    "wazuh_connection_changed_meanwhile": "A kapcsolat közben megváltozott. Töltsd be újra, és ismételd meg a módosítást.",
+    "wazuh_pack_busy": "A tartalomcsomag egy másik futása éppen dolgozik, vagy egy félúton leállt futás visszaállítása zajlik. Próbáld újra, ha befejeződött.",
+    "wazuh_pack_in_work": "A tartalomcsomag egy futása ezen a kapcsolaton dolgozik, vagy még vissza kell tennie korábbi fájlokat. Várj, amíg befejeződik."
   },
   "wazuh": {
     "title": "Wazuh",

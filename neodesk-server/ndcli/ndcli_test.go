@@ -723,3 +723,71 @@ func TestTokenListShowsWhichTokensAreFull(t *testing.T) {
 		}
 	}
 }
+
+// A command whose route starts work in the server (202) follows that
+// work by the id the 202 named: an older run in the state doesn't end
+// it, and it waits for the run's end, not for "running" to turn false. A
+// failed, refused or cluster result, a run that stopped half way, and a
+// wait that runs out end it with a failure.
+func TestACommandFollowsWorkItStarted(t *testing.T) {
+	followEvery = time.Millisecond
+	t.Cleanup(func() { followEvery = 2 * time.Second })
+	f := newFake(t)
+	var states []string
+	polls := 0
+	f.answer = func(r *http.Request) (int, string) {
+		if r.Method == http.MethodPost {
+			return 202, `{"success":true,"data":{"id":"run1","state":"running"}}`
+		}
+		state := states[min(polls, len(states)-1)]
+		polls++
+		return 200, state
+	}
+	env := map[string]string{"NEODESK_URL": f.srv.URL, "NEODESK_TOKEN": testToken}
+	older := `{"success":true,"data":{"running":false,"interrupted":false,"run":{"id":"run0","state":"done","result":"installed"}}}`
+	working := `{"success":true,"data":{"running":false,"interrupted":false,"run":{"id":"run1","state":"running","stage":"upload"}}}`
+	done := func(result string) string {
+		return `{"success":true,"data":{"running":false,"interrupted":false,"run":{"id":"run1","state":"done","result":"` + result + `"}}}`
+	}
+	states, polls = []string{older, working, done("installed")}, 0
+	code, stdout, stderr := runCLI(t, env, "", "wazuh", "pack-install", "wzc_1", "--json")
+	if code != ExitOK || polls != 3 || !strings.Contains(stdout, `"run1"`) {
+		t.Fatalf("exit %d after %d polls: %s %s", code, polls, stdout, stderr)
+	}
+	if last := f.reqs[len(f.reqs)-1]; last.Method != http.MethodGet || last.URL.Path != "/api/integrations/wazuh/connections/wzc_1/pack" {
+		t.Errorf("polled %s %s", last.Method, last.URL.Path)
+	}
+	for _, result := range []string{"failed", "refused", "cluster"} {
+		states, polls = []string{working, done(result)}, 0
+		if code, _, stderr := runCLI(t, env, "", "wazuh", "pack-install", "wzc_1"); code != ExitFailed || !strings.Contains(stderr, result) {
+			t.Errorf("%s: exit %d: %s", result, code, stderr)
+		}
+	}
+	states, polls = []string{`{"success":true,"data":{"running":false,"interrupted":true,"run":{"id":"run1","state":"running"}}}`}, 0
+	if code, _, stderr := runCLI(t, env, "", "wazuh", "pack-install", "wzc_1"); code != ExitFailed || !strings.Contains(stderr, "half way") {
+		t.Errorf("interrupted: exit %d: %s", code, stderr)
+	}
+	// Work that doesn't end within the wait
+	cmd := mustFind(t, "wazuh", "pack-uninstall")
+	seconds := cmd.Follow.Seconds
+	cmd.Follow.Seconds = 0
+	t.Cleanup(func() { cmd.Follow.Seconds = seconds })
+	states, polls = []string{working}, 0
+	code, _, stderr = runCLI(t, env, "", "wazuh", "pack-uninstall", "wzc_1")
+	if code != ExitFailed || !strings.Contains(stderr, "neodesk wazuh pack wzc_1") {
+		t.Errorf("exit %d: %s", code, stderr)
+	}
+}
+
+func mustFind(t *testing.T, group, action string) *Command {
+	t.Helper()
+	tbl, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := tbl.Find(group, action)
+	if cmd == nil {
+		t.Fatalf("no %s %s", group, action)
+	}
+	return cmd
+}

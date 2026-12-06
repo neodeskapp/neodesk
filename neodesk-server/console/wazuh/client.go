@@ -3,6 +3,8 @@ package wazuh
 import (
 	"context"
 	"sort"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -57,6 +59,121 @@ type Client interface {
 	SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record Recorder) ([]SetupStep, error)
 	// Teardown removes the objects a setup made, with an admin login.
 	Teardown(ctx context.Context, admin AdminLogin, owned Owned, record Recorder) ([]SetupStep, error)
+
+	// ReadFile reads a content file of the manager's own folder for its
+	// kind (etc/rules, etc/decoders, etc/lists); found is false when there
+	// is none of that name.
+	ReadFile(ctx context.Context, kind FileKind, name string) (data []byte, found bool, err error)
+	// PutFile uploads a content file; overwrite replaces one of the same
+	// name. Wazuh checks a rule or decoder file before it takes it.
+	PutFile(ctx context.Context, kind FileKind, name string, data []byte, overwrite bool) error
+	// DeleteFile removes a content file; found is false when there was
+	// none.
+	DeleteFile(ctx context.Context, kind FileKind, name string) (found bool, err error)
+	// Validate checks the manager's configuration and ruleset as they are
+	// on disk. The installer doesn't work on a cluster yet (#916).
+	Validate(ctx context.Context) (*Validation, error)
+	// CanReload reports whether version v loads changed rules without a
+	// restart of the manager.
+	CanReload(v Version) bool
+	// Reload has analysisd load the rules and decoders on disk, on every
+	// manager; only for a version CanReload allows.
+	Reload(ctx context.Context) (*Reload, error)
+	// Logtest runs one event through Wazuh's logtest. An event without a
+	// token starts a session, which loads the rules and decoders as they
+	// are on disk; the answer's token continues it.
+	Logtest(ctx context.Context, ev LogtestEvent) (*LogtestResult, error)
+	// CloseLogtest ends a logtest session.
+	CloseLogtest(ctx context.Context, token string) error
+	// DeclaredLists reads which CDB lists the manager's configuration
+	// declares, by node ("" for a single manager), by file name.
+	DeclaredLists(ctx context.Context) ([]string, error)
+	// AnalysisdStarted reads when analysisd started: a restart changes it.
+	AnalysisdStarted(ctx context.Context) (string, error)
+	// RuleParents reads the parents (if_sid) of rules by id.
+	RuleParents(ctx context.Context, ids []int) (map[int][]int, error)
+}
+
+// ListName is a list's name as Wazuh goes by it: analysisd reads
+// etc/lists/NAME and etc/lists/NAME.cdb as the same list, so a
+// declaration and a rule's lookup compare without ".cdb".
+func ListName(name string) string { return strings.TrimSuffix(name, ".cdb") }
+
+// FileKind is a kind of content file Wazuh's API keeps by name.
+type FileKind string
+
+// The kinds of content file.
+const (
+	FileRules    FileKind = "rules"
+	FileDecoders FileKind = "decoders"
+	FileLists    FileKind = "lists"
+)
+
+// Warning is a warning Wazuh gave while it loaded the rules and decoders:
+// its number, the numbers it names (rule ids), and NeoDesk's own sentence
+// for it. Wazuh's text is not kept.
+type Warning struct {
+	Code    int    `json:"code"`
+	IDs     []int  `json:"ids"`
+	Message string `json:"message"`
+}
+
+// Key tells two warnings apart: the number and the ids.
+func (w Warning) Key() string {
+	b := strings.Builder{}
+	b.WriteString(strconv.Itoa(w.Code))
+	for _, id := range w.IDs {
+		b.WriteByte(':')
+		b.WriteString(strconv.Itoa(id))
+	}
+	return b.String()
+}
+
+// Validation is what checking the configuration found: whether it
+// loads, and Wazuh's error numbers when it doesn't. Wazuh's text is not
+// kept (the reason is in the manager's log), nor a node's name.
+type Validation struct {
+	OK    bool  `json:"ok"`
+	Codes []int `json:"codes"`
+}
+
+// Reload is what reloading analysisd said: the warnings of the rules it
+// loaded.
+type Reload struct {
+	Warnings []Warning `json:"warnings"`
+}
+
+// LogtestEvent is one event for logtest: the line, Wazuh's log format
+// (json, syslog), the location it is said to come from, and the session.
+type LogtestEvent struct {
+	Token    string
+	Event    string
+	Format   string
+	Location string
+}
+
+// LogtestResult is what logtest made of an event. Rule is nil when no
+// rule matched; Errors is true when the session could not load the rules
+// (Warnings then holds the numbers Wazuh gave).
+type LogtestResult struct {
+	Token    string
+	Warnings []Warning
+	Errors   bool
+	Rule     *LogtestRule
+	Decoder  string
+}
+
+// LogtestRule is the rule logtest matched.
+type LogtestRule struct {
+	ID        int      `json:"id"`
+	Level     int      `json:"level"`
+	Groups    []string `json:"groups"`
+	PCIDSS    []string `json:"pci_dss,omitempty"`
+	GDPR      []string `json:"gdpr,omitempty"`
+	HIPAA     []string `json:"hipaa,omitempty"`
+	NIST80053 []string `json:"nist_800_53,omitempty"`
+	TSC       []string `json:"tsc,omitempty"`
+	MITRE     []string `json:"mitre,omitempty"`
 }
 
 // MaxEventBatch is the largest batch the event endpoint accepts.
@@ -109,7 +226,13 @@ func (g Grants) Check(p Permission) (ok bool, denied []string) {
 		}
 	}
 	sort.Strings(denied)
+	// The resource itself, every resource of its kind, every resource
 	effect := rules[p.Resource]
+	if effect == "" {
+		if i := strings.LastIndexByte(p.Resource, ':'); i > 0 {
+			effect = rules[p.Resource[:i]+":*"]
+		}
+	}
 	if effect == "" {
 		effect = rules["*:*:*"]
 	}
@@ -122,6 +245,23 @@ func (g Grants) Check(p Permission) (ok bool, denied []string) {
 		ok = g.Black
 	}
 	return ok && len(denied) == 0, denied
+}
+
+// Wider names the resources broader than p's own on which the grants
+// allow p's action: "rule:file:*" for a permission on one rule file. A
+// role made before NeoDesk narrowed it shows here.
+func (g Grants) Wider(p Permission) []string {
+	i := strings.LastIndexByte(p.Resource, ':')
+	if i < 0 || strings.HasSuffix(p.Resource, ":*") {
+		return nil
+	}
+	var out []string
+	for _, res := range []string{p.Resource[:i] + ":*", "*:*:*"} {
+		if g.Actions[p.Action][res] == "allow" {
+			out = append(out, res)
+		}
+	}
+	return out
 }
 
 // AgentQuery is which agents a page holds.

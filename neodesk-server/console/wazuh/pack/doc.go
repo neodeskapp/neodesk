@@ -2,7 +2,8 @@
 // the decoder and the rules for the events NeoDesk sends to Wazuh, the
 // test vectors and a manifest. `neodesk-server wazuh pack export` writes
 // it to a folder, contrib/wazuh/pack holds the default build, and the
-// installer in NeoDesk will upload the same files through Wazuh's API.
+// installer in NeoDesk (console/wazuh) uploads the same files through
+// Wazuh's API.
 //
 // # Files
 //

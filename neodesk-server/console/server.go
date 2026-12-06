@@ -742,11 +742,33 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 			if s.deps.Audit != nil {
 				_ = s.deps.Audit.Write(ctx, 0, action, details, "")
 			}
+		},
+		// A content pack run writes its entry when it ends, as the person
+		// who started it, also long after the request
+		AuditAs: func(ctx context.Context, who wazuh.RunActor, action, details string) error {
+			if s.deps.Audit == nil {
+				return errors.New("no audit log")
+			}
+			if who.ActorID != 0 && who.ActorID != who.UserID {
+				return s.deps.Audit.WriteAbout(ctx, who.ActorID, who.UserID, action, details, who.IP)
+			}
+			return s.deps.Audit.Write(ctx, who.UserID, action, details, who.IP)
+		},
+		AuditHas: func(ctx context.Context, mark string) (bool, error) {
+			var one int
+			err := opts.Store.QueryRow(ctx, `SELECT 1 FROM audit_log WHERE details LIKE ? LIMIT 1`, "%"+mark+"%").Scan(&one)
+			if errors.Is(err, sql.ErrNoRows) {
+				return false, nil
+			}
+			return err == nil, err
 		}})
 	// The connections of a deleted organization stop at once and go after
 	// a day: the signal server deletes organizations, so the console looks
 	// every minute
 	s.jobs.Add("wazuh organizations", s.deps.Wazuh.Run)
+	// A content pack run that stopped half way gets its files of before
+	// back once its lease ran out
+	s.jobs.Add("wazuh pack recovery", s.deps.Wazuh.RunPackRecovery)
 	s.deps.Integrations.AddSink(s.deps.Wazuh.EventSink(s.deps.Integrations))
 	s.jobs.Add("wazuh file", s.deps.Wazuh.RunEventFile)
 	s.jobs.Add("wazuh loopback", func(ctx context.Context) {

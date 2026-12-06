@@ -21961,7 +21961,7 @@
       }
      },
      "409": {
-      "description": "A setup or a removal is working on the connection (code busy), or the connection changed between reading and writing (code changed)",
+      "description": "A setup or a removal is working on the connection (code busy), or the connection changed between reading and writing (code changed), or a run of the content pack works on the connection or waits to put files back (code pack_in_work)",
       "content": {
        "application/json": {
         "schema": {
@@ -22185,7 +22185,7 @@
       }
      },
      "409": {
-      "description": "A setup or a removal is working on the connection (code busy), or the connection changed between reading and writing (code changed)",
+      "description": "A setup or a removal is working on the connection (code busy), or the connection changed between reading and writing (code changed), or a run of the content pack works on the connection or waits to put files back (code pack_in_work)",
       "content": {
        "application/json": {
         "schema": {
@@ -22226,6 +22226,367 @@
     ],
     "x-permission": "server.config",
     "x-command": "neodesk wazuh update"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/pack": {
+   "get": {
+    "operationId": "wazuhPackStatus",
+    "summary": "Show a connection's content pack",
+    "description": "The pack this server ships, the one the connection's Wazuh runs as NeoDesk installed it, whether the shipped one is newer, the run in work or the last one with its stages, a run that stopped half way, and a change that waits for the admin's restart (one request to Wazuh reads whether analysisd started since). With live=true it also reads the files under the pack's names from Wazuh (one request each) and says whose each is.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "live",
+      "in": "query",
+      "required": false,
+      "description": "true reads the files under the pack's names from Wazuh",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhPackStatus"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A connection whose organization no longer exists (code invalid_org_id)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server, or the server can't open the stored passwords because the key file for integrations could not be loaded",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh pack"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/pack/install": {
+   "post": {
+    "operationId": "wazuhPackInstall",
+    "summary": "Install or update the content pack on the connection's Wazuh",
+    "description": "Starts the run and answers at once with it (202); the run works in the server, and GET the pack's status shows its stage and, once running is false, its result. One run at a time on this NeoDesk, whatever connection, and none while a run on any connection left files to put back or an audit entry to write. A manager that runs as a cluster is refused (result cluster). From Wazuh 4.13 the connection's user needs manager:restart for the reload; a run without it is refused and names it. The rule and decoder files under the pack's names are NeoDesk's, like a package's files: an update replaces them and edits in them are lost; a file of such a name without the pack's header refuses the run and is named. A list is created only where the manager has none, with an upload that never overwrites; NeoDesk never changes or removes a list. A rule file that uses a list the manager doesn't declare is left out (one already there stays as it is), the run ends partial and names the <list> lines to add; NeoDesk never writes the manager's configuration. Then it checks that the configuration loads and reads Wazuh's warnings, keeps the files it replaces in a sealed snapshot, uploads, reads them back, validates, sends a spot check of the pack's test events through logtest (which reads the files from disk) and fails on a new warning that a rule is dropped or skipped, and only then reloads analysisd. A failure puts the files of before back (and reloads again when the reload had started); the snapshot goes only after the configuration validated. Putting back leaves a file that has no pack header now, and keeps the snapshot. Every change of the manager goes out only while the run's lease is confirmed recently enough that the change ends before the lease could run out. Wazuh before 4.13 loads changed rules only when the admin restarts the manager: the run ends restart_needed with the command; NeoDesk never restarts a manager. A run that stops half way is put back by NeoDesk's job once its lease ran out. The run writes wazuh_pack_installed, wazuh_pack_staged (waits for the admin's restart) or wazuh_pack_install_failed to the audit log, as the person who started it.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "The run started; follow it with GET …/pack",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhPackRun"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A body with fields (code invalid_body), or a connection whose organization no longer exists (code invalid_org_id)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "A setup works on the connection (code busy), another run of the content pack works on this NeoDesk or a run on any connection left files to put back or an audit entry to write (code pack_busy), or the connection's own run is in work (code pack_in_work)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server, or the server can't open the stored passwords because the key file for integrations could not be loaded",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh pack-install",
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "description": "Nothing: the run takes no fields",
+        "properties": {},
+        "additionalProperties": false
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/pack/uninstall": {
+   "post": {
+    "operationId": "wazuhPackUninstall",
+    "summary": "Remove the content pack from the connection's Wazuh",
+    "description": "Starts the run and answers at once with it (202), like an install. It removes the rule and decoder files under the pack's names that carry the pack's header; a file of such a name without it refuses the whole removal before anything is deleted, and is named. A manager that runs as a cluster is refused (result cluster). Lists stay, and so do their <list> lines in ossec.conf: the run names both. Then it checks that the configuration loads and that Wazuh drops no rule of the site that hangs on one of the pack's (new warnings 7617, 7619, 7616); when it would, the files go back and the run ends refused with the rules named. Then it reloads analysisd, or on Wazuh before 4.13 ends restart_needed. Writes wazuh_pack_uninstalled, wazuh_pack_staged or wazuh_pack_uninstall_failed to the audit log.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "The run started; follow it with GET …/pack",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhPackRun"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A body with fields (code invalid_body), or a connection whose organization no longer exists (code invalid_org_id)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "A setup works on the connection (code busy), another run of the content pack works on this NeoDesk or a run on any connection left files to put back or an audit entry to write (code pack_busy), or the connection's own run is in work (code pack_in_work)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server, or the server can't open the stored passwords because the key file for integrations could not be loaded",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh pack-uninstall",
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "description": "Nothing: the run takes no fields",
+        "properties": {},
+        "additionalProperties": false
+       }
+      }
+     }
+    }
    }
   },
   "/api/integrations/wazuh/connections/{id}/setup": {
@@ -22307,7 +22668,7 @@
       }
      },
      "409": {
-      "description": "A setup or a removal is working on the connection (code busy), or the connection changed between reading and writing (code changed)",
+      "description": "A setup or a removal is working on the connection (code busy), or the connection changed between reading and writing (code changed), or a run of the content pack left files to put back on the connection (code pack_in_work)",
       "content": {
        "application/json": {
         "schema": {
@@ -123193,6 +123554,12 @@
       "type": "string",
       "description": "RFC 3339 time of the last change",
       "format": "date-time"
+     },
+     "pack_base_rule_id": {
+      "type": "integer",
+      "description": "The rule id the content pack starts at on this Wazuh: its 1000 rule ids must lie in Wazuh's range for custom rules, 100000 to 120000. An install refuses while a pack of another base is installed.",
+      "minimum": 100000,
+      "maximum": 119001
      }
     },
     "required": [
@@ -123222,7 +123589,8 @@
      "orphaned",
      "created_by",
      "created_at",
-     "updated_at"
+     "updated_at",
+     "pack_base_rule_id"
     ]
    },
    "WazuhConnectionInput": {
@@ -123318,6 +123686,12 @@
         "description": "Read the inventory"
        }
       }
+     },
+     "pack_base_rule_id": {
+      "type": "integer",
+      "description": "The rule id the content pack starts at on this Wazuh: its 1000 rule ids must lie in Wazuh's range for custom rules, 100000 to 120000. An install refuses while a pack of another base is installed.",
+      "minimum": 100000,
+      "maximum": 119001
      }
     }
    },
@@ -123392,6 +123766,501 @@
      "steps",
      "left_in_wazuh",
      "error"
+    ]
+   },
+   "WazuhPackRun": {
+    "type": "object",
+    "description": "A run of the content pack installer, an install or a removal: it works in the server, and its record says where it is and how it ended",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "The run's id"
+     },
+     "operation": {
+      "type": "string",
+      "description": "What runs",
+      "enum": [
+       "install",
+       "uninstall"
+      ]
+     },
+     "state": {
+      "type": "string",
+      "description": "running while it works or waits for its files of before to be put back, done once it ended",
+      "enum": [
+       "running",
+       "done"
+      ]
+     },
+     "stage": {
+      "type": "string",
+      "description": "The stage it is at, or the last one (see the stages)"
+     },
+     "result": {
+      "type": "string",
+      "description": "How it ended, empty while it runs and while it waits for its files of before to be put back: installed; partial (rule files that use lists the manager doesn't declare are left out or left as they are, the rest is installed; the next install after the lists are declared completes it); unchanged (the manager had the pack's files, the check ran); restart_needed (the change is on the manager and checked; the manager loads it when the admin restarts it, Wazuh before 4.13); removed; refused (a file under the pack's names without the pack's header, also on removal, which then removes nothing; a user that lacks manager:restart from Wazuh 4.13 on (a setup adds it), a pack of another base, a Wazuh version the pack isn't for, a configuration that doesn't load before the change, a rule of the site that hangs on the pack's; the files are as before); failed (see restored); cluster (Wazuh runs as a cluster here: NeoDesk doesn't install the pack on a cluster yet, install it with contrib/wazuh/install.sh on the master)",
+      "enum": [
+       "",
+       "installed",
+       "partial",
+       "unchanged",
+       "restart_needed",
+       "removed",
+       "refused",
+       "failed",
+       "cluster"
+      ]
+     },
+     "version": {
+      "type": "integer",
+      "description": "The pack version the run installs; for a removal the installed one, 0 when none"
+     },
+     "base_rule_id": {
+      "type": "integer",
+      "description": "The rule id base of that pack"
+     },
+     "by": {
+      "type": "string",
+      "description": "Who started it"
+     },
+     "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 time when it started"
+     },
+     "ended_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 time when it ended; 1970 while it runs"
+     },
+     "stages": {
+      "type": "array",
+      "description": "The stages in order",
+      "items": {
+       "$ref": "#/components/schemas/WazuhPackStage"
+      }
+     },
+     "restart_needed": {
+      "type": "boolean",
+      "description": "True when the change loads only when the admin restarts the manager (Wazuh before 4.13); NeoDesk never restarts a manager"
+     },
+     "restart_command": {
+      "type": "string",
+      "description": "The command the admin runs on the manager, on every node of a cluster; empty unless restart_needed"
+     },
+     "restored": {
+      "type": "boolean",
+      "description": "True when the run failed or was refused after it wrote, and the files of before are back"
+     },
+     "recovered": {
+      "type": "boolean",
+      "description": "True when the recovery job ended the run after it stopped half way"
+     },
+     "to_restore": {
+      "type": "array",
+      "description": "What NeoDesk could not put back yet, and what to do by hand meanwhile; NeoDesk keeps the files of before and tries every minute",
+      "items": {
+       "type": "string"
+      }
+     },
+     "restore_pending_since": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 time when NeoDesk first could not put the files of before back; 1970 when it never failed to"
+     },
+     "error": {
+      "type": "string",
+      "description": "Why it failed or was refused, in NeoDesk's words; empty when it went through"
+     },
+     "request_count": {
+      "type": "integer",
+      "description": "How many requests the run sent to Wazuh's API"
+     },
+     "duration_seconds": {
+      "type": "number",
+      "description": "How long the run took, in seconds"
+     },
+     "audit_written": {
+      "type": "boolean",
+      "description": "True once the run's audit entry is written, as the person who started it; written once per run id, and the recovery job writes one still owed"
+     },
+     "audit_error": {
+      "type": "string",
+      "description": "Says that the audit entry is still owed; empty otherwise"
+     }
+    },
+    "required": [
+     "id",
+     "operation",
+     "state",
+     "stage",
+     "result",
+     "version",
+     "base_rule_id",
+     "by",
+     "started_at",
+     "ended_at",
+     "stages",
+     "restart_needed",
+     "restart_command",
+     "restored",
+     "recovered",
+     "to_restore",
+     "restore_pending_since",
+     "error",
+     "request_count",
+     "duration_seconds",
+     "audit_written",
+     "audit_error"
+    ]
+   },
+   "WazuhPackStage": {
+    "type": "object",
+    "description": "One step of a run of the content pack installer, in NeoDesk's words: Wazuh's own text is never kept, and of the names a manager gives only the pack's own are",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "The stage: version, read (a file under the pack's names, whose it is and what happens to it), declare (which of the lists the pack's rules use the manager declares; waiting names the <list> lines the admin adds; on removal, the lists and lines that stay), baseline (the configuration loads, and Wazuh's warnings before the change), snapshot (the files the run replaces or removes are kept, sealed), upload (a list created or left as the admin's, a file uploaded), remove, read_back (the uploaded files are on the manager as sent), validate, warnings (no new warning that a rule is dropped or skipped), logtest (the spot check, which reads the files from disk before analysisd runs them), load (analysisd reloaded, or waiting for the admin's restart before Wazuh 4.13), restore (a file put back as it was before the run), record (NeoDesk could not save the end of the run), recover (the recovery job ended a run that stopped half way)",
+      "enum": [
+       "version",
+       "read",
+       "declare",
+       "baseline",
+       "snapshot",
+       "upload",
+       "remove",
+       "read_back",
+       "validate",
+       "warnings",
+       "logtest",
+       "load",
+       "restore",
+       "record",
+       "recover"
+      ]
+     },
+     "subject": {
+      "type": "string",
+      "description": "The file or the check ([json] or [syslog] and the vector's name) of the stage; absent for the others. Never a name the manager gave"
+     },
+     "state": {
+      "type": "string",
+      "description": "How it went: ok, failed, warning (a file of the pack's name left alone; a rule of the site that hangs on the pack's answered a check instead; lists that stay), skipped, or waiting (lists need declaring, or the admin restarts the manager)",
+      "enum": [
+       "ok",
+       "failed",
+       "warning",
+       "skipped",
+       "waiting"
+      ]
+     },
+     "message": {
+      "type": "string",
+      "description": "What happened, with the HTTP status and Wazuh's error number where Wazuh refused; for a reason only the manager knows it points to the manager's log (ossec.log). A rule or decoder that isn't the pack's is \"another rule\" or \"another decoder\", with its number"
+     },
+     "wazuh_error_code": {
+      "type": "integer",
+      "description": "Wazuh's error number of a failure (1113 a file Wazuh refused, 1800 a list it can't read, 1908 a configuration that doesn't load, 1914 a failed reload); absent when there is none"
+     },
+     "warnings": {
+      "type": "array",
+      "description": "The warnings of a warnings, baseline or load stage; absent when there are none",
+      "items": {
+       "$ref": "#/components/schemas/WazuhWarning"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "state",
+     "message"
+    ]
+   },
+   "WazuhPackStatus": {
+    "type": "object",
+    "description": "The content pack of a connection",
+    "properties": {
+     "shipped": {
+      "type": "object",
+      "description": "The pack this server ships",
+      "properties": {
+       "version": {
+        "type": "integer",
+        "description": "Its version; it goes up whenever the pack's rules, decoder or vectors change"
+       },
+       "sha256": {
+        "type": "string",
+        "description": "SHA-256 of the pack at the default base, which the version stands for"
+       },
+       "min_wazuh_version": {
+        "type": "string",
+        "description": "The oldest Wazuh version the pack is proven on"
+       },
+       "below_wazuh_version": {
+        "type": "string",
+        "description": "The first Wazuh version the pack is not for (5.0 has no XML rules)"
+       },
+       "files": {
+        "type": "array",
+        "description": "The files an install puts on the manager",
+        "items": {
+         "type": "string"
+        }
+       },
+       "vector_count": {
+        "type": "integer",
+        "description": "How many test events the pack has; CI runs all of them on the tested Wazuh versions"
+       },
+       "check_count": {
+        "type": "integer",
+        "description": "How many of them an install sends through Wazuh's logtest, each request one event"
+       }
+      },
+      "required": [
+       "version",
+       "sha256",
+       "min_wazuh_version",
+       "below_wazuh_version",
+       "files",
+       "vector_count",
+       "check_count"
+      ]
+     },
+     "base_rule_id": {
+      "type": "integer",
+      "description": "The connection's rule id base, which an install uses"
+     },
+     "installed": {
+      "oneOf": [
+       {
+        "type": "object",
+        "description": "The pack the connection's Wazuh runs, as NeoDesk installed it",
+        "properties": {
+         "version": {
+          "type": "integer",
+          "description": "Its version"
+         },
+         "sha256": {
+          "type": "string",
+          "description": "SHA-256 of the pack at the default base"
+         },
+         "base_rule_id": {
+          "type": "integer",
+          "description": "Its rule id base"
+         },
+         "files": {
+          "type": "array",
+          "description": "Its rule and decoder files on the manager",
+          "items": {
+           "type": "object",
+           "description": "A rule or decoder file of the pack on the manager: NeoDesk's by its name and the pack's header",
+           "properties": {
+            "name": {
+             "type": "string",
+             "description": "The file's name, like 0011-neodesk_rules.xml"
+            },
+            "kind": {
+             "type": "string",
+             "description": "rules or decoders",
+             "enum": [
+              "rules",
+              "decoders"
+             ]
+            }
+           },
+           "required": [
+            "name",
+            "kind"
+           ]
+          }
+         },
+         "partial": {
+          "type": "array",
+          "description": "Rule files left out, or left as they were, because the lists they use are not declared; empty when the whole pack is on",
+          "items": {
+           "type": "string"
+          }
+         },
+         "missing_lists": {
+          "type": "array",
+          "description": "The lists the manager doesn't declare yet (add <list>etc/lists/NAME</list> to the <ruleset> section)",
+          "items": {
+           "type": "string"
+          }
+         },
+         "installed_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "RFC 3339 time when NeoDesk installed it"
+         },
+         "installed_by": {
+          "type": "string",
+          "description": "Who installed it"
+         }
+        },
+        "required": [
+         "version",
+         "sha256",
+         "base_rule_id",
+         "files",
+         "partial",
+         "missing_lists",
+         "installed_at",
+         "installed_by"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The pack the connection's Wazuh runs; null when NeoDesk installed none"
+     },
+     "update_available": {
+      "type": "boolean",
+      "description": "True when the shipped pack is newer than the installed one"
+     },
+     "run": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/WazuhPackRun"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The run in work or the last one, with its stages; null before the first"
+     },
+     "running": {
+      "type": "boolean",
+      "description": "True while the run works; poll until false"
+     },
+     "cluster": {
+      "type": "boolean",
+      "description": "True when the connection's last test found that Wazuh runs as a cluster: NeoDesk doesn't install the pack there yet; install it by hand with contrib/wazuh/install.sh on the master"
+     },
+     "interrupted": {
+      "type": "boolean",
+      "description": "True when a run stopped half way or could not put the files of before back: NeoDesk's job puts them back within minutes of the run's lease running out and keeps trying; the run's to_restore says what to do by hand meanwhile. The connection can't be deleted or pointed elsewhere until then"
+     },
+     "restart": {
+      "oneOf": [
+       {
+        "type": "object",
+        "description": "A change written to Wazuh before 4.13 that loads when the admin restarts the manager",
+        "properties": {
+         "operation": {
+          "type": "string",
+          "description": "install or uninstall",
+          "enum": [
+           "install",
+           "uninstall"
+          ]
+         },
+         "run_id": {
+          "type": "string",
+          "description": "The run that wrote it"
+         },
+         "last_write_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "RFC 3339 time when the run last wrote to the manager"
+         },
+         "command": {
+          "type": "string",
+          "description": "The command the admin runs on the manager"
+         },
+         "loaded": {
+          "type": "string",
+          "description": "loaded once analysisd started after the last write, waiting before that, unknown when its start can't be read",
+          "enum": [
+           "loaded",
+           "waiting",
+           "unknown"
+          ]
+         }
+        },
+        "required": [
+         "operation",
+         "run_id",
+         "last_write_at",
+         "command",
+         "loaded"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "A change that waits for the admin's restart; null for none"
+     },
+     "reload": {
+      "type": "string",
+      "description": "How the connection's Wazuh loads changed rules, by the version its last test found",
+      "enum": [
+       "reload",
+       "restart",
+       "unknown"
+      ]
+     },
+     "manager_files": {
+      "oneOf": [
+       {
+        "type": "array",
+        "description": "The files",
+        "items": {
+         "type": "object",
+         "description": "A file under one of the pack's names on the manager",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The file's name"
+          },
+          "kind": {
+           "type": "string",
+           "description": "rules, decoders or lists",
+           "enum": [
+            "rules",
+            "decoders",
+            "lists"
+           ]
+          },
+          "owner": {
+           "type": "string",
+           "description": "Whose it is: absent (no such file), neodesk (a rule or decoder file with the pack's header: an update replaces it), other (a rule or decoder file without the header: an install refuses and a removal leaves it), admin (a list: NeoDesk never changes or removes it)",
+           "enum": [
+            "absent",
+            "neodesk",
+            "other",
+            "admin"
+           ]
+          }
+         },
+         "required": [
+          "name",
+          "kind",
+          "owner"
+         ]
+        }
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The files under the pack's names on the manager, with live=true; null otherwise"
+     }
+    },
+    "required": [
+     "shipped",
+     "base_rule_id",
+     "installed",
+     "update_available",
+     "run",
+     "running",
+     "cluster",
+     "interrupted",
+     "restart",
+     "reload",
+     "manager_files"
     ]
    },
    "WazuhRoles": {
@@ -123755,13 +124624,14 @@
        "properties": {
         "id": {
          "type": "string",
-         "description": "The stage",
+         "description": "The stage; api.role_scope warns when the API user's role allows reading or deleting more files than the content pack's own",
          "enum": [
           "api.reachable",
           "api.tls",
           "api.login",
           "api.version",
           "api.permission",
+          "api.role_scope",
           "indexer.reachable",
           "indexer.tls",
           "indexer.login",
@@ -123864,6 +124734,32 @@
      "missing_permissions",
      "unreadable_indices",
      "hidden_values"
+    ]
+   },
+   "WazuhWarning": {
+    "type": "object",
+    "description": "A warning Wazuh gave while it loaded the rules and decoders, read by its number; Wazuh's text is not kept",
+    "properties": {
+     "code": {
+      "type": "integer",
+      "description": "Wazuh's warning number: 7617 a rule hangs on a rule that is not there, 7619 a rule with no parent left, 7612 a rule id twice, 7616 a rule's list is not loaded, 1103 a declared file is missing"
+     },
+     "ids": {
+      "type": "array",
+      "description": "The numbers the warning names, in Wazuh's order (for 7617 the missing parent, then the rule)",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "message": {
+      "type": "string",
+      "description": "NeoDesk's sentence for it"
+     }
+    },
+    "required": [
+     "code",
+     "ids",
+     "message"
     ]
    }
   },

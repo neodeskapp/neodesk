@@ -2587,7 +2587,12 @@
     "action_wazuh_connection_set_up": "Wazuh: skonfigurowano użytkowników NeoDesk",
     "action_device_token_refused": "Tokeny urządzeń wielokrotnie odrzucone",
     "action_wazuh_events_changed": "Zmieniono ustawienia wysyłania zdarzeń do Wazuh",
-    "action_wazuh_events_tested": "Przetestowano wysyłanie zdarzeń do Wazuh"
+    "action_wazuh_events_tested": "Przetestowano wysyłanie zdarzeń do Wazuh",
+    "action_wazuh_pack_install_failed": "Wazuh: instalacja pakietu treści nie powiodła się",
+    "action_wazuh_pack_installed": "Wazuh: zainstalowano pakiet treści",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: usunięcie pakietu treści nie powiodło się",
+    "action_wazuh_pack_uninstalled": "Wazuh: usunięto pakiet treści",
+    "action_wazuh_pack_staged": "Wazuh: przygotowano pakiet treści, czeka na ponowne uruchomienie"
   },
   "generator": {
     "errors": {
@@ -11888,7 +11893,9 @@
     "time_format": "{member} musi być czasem w formacie RFC 3339 ze strefą czasową, na przykład {example}",
     "min_version_whole_number": "min_version musi być liczbą całkowitą od 0 do {max}",
     "wazuh_setup_running": "Na tym połączeniu trwa konfiguracja lub usuwanie. Spróbuj ponownie, gdy się zakończy.",
-    "wazuh_connection_changed_meanwhile": "Połączenie zmieniło się w międzyczasie. Wczytaj je ponownie i powtórz zmianę."
+    "wazuh_connection_changed_meanwhile": "Połączenie zmieniło się w międzyczasie. Wczytaj je ponownie i powtórz zmianę.",
+    "wazuh_pack_busy": "Trwa inne uruchomienie pakietu treści albo przywracane jest uruchomienie, które zatrzymało się w połowie. Spróbuj ponownie, gdy się zakończy.",
+    "wazuh_pack_in_work": "Uruchomienie pakietu treści pracuje na tym połączeniu albo musi jeszcze przywrócić wcześniejsze pliki. Poczekaj, aż się zakończy."
   },
   "wazuh": {
     "title": "Wazuh",

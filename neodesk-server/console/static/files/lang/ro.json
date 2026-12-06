@@ -2591,7 +2591,12 @@
     "action_wazuh_connection_set_up": "Wazuh: utilizatori NeoDesk configurați",
     "action_device_token_refused": "Tokenuri de dispozitiv refuzate în mod repetat",
     "action_wazuh_events_changed": "Setările pentru trimiterea evenimentelor către Wazuh au fost modificate",
-    "action_wazuh_events_tested": "Trimiterea evenimentelor către Wazuh a fost testată"
+    "action_wazuh_events_tested": "Trimiterea evenimentelor către Wazuh a fost testată",
+    "action_wazuh_pack_install_failed": "Wazuh: instalarea pachetului de conținut a eșuat",
+    "action_wazuh_pack_installed": "Wazuh: pachet de conținut instalat",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: eliminarea pachetului de conținut a eșuat",
+    "action_wazuh_pack_uninstalled": "Wazuh: pachet de conținut eliminat",
+    "action_wazuh_pack_staged": "Wazuh: pachet de conținut pregătit, așteaptă o repornire"
   },
   "generator": {
     "errors": {
@@ -11829,7 +11834,9 @@
     "time_format": "{member} trebuie să fie o oră în RFC 3339 cu fus orar, de exemplu {example}",
     "min_version_whole_number": "min_version trebuie să fie un număr întreg de la 0 la {max}",
     "wazuh_setup_running": "O configurare sau o eliminare rulează pe această conexiune. Încearcă din nou după ce se termină.",
-    "wazuh_connection_changed_meanwhile": "Conexiunea s-a schimbat între timp. Încarc-o din nou și repetă modificarea."
+    "wazuh_connection_changed_meanwhile": "Conexiunea s-a schimbat între timp. Încarc-o din nou și repetă modificarea.",
+    "wazuh_pack_busy": "O altă rulare a pachetului de conținut este în curs sau una oprită la jumătate este readusă. Încearcă din nou după ce s-a încheiat.",
+    "wazuh_pack_in_work": "O rulare a pachetului de conținut lucrează pe această conexiune sau mai are de pus la loc fișiere de dinainte. Așteaptă până se încheie."
   },
   "wazuh": {
     "title": "Wazuh",

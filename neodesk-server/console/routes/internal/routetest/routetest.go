@@ -249,11 +249,18 @@ func (a *Agent) Do(method, target, body string, header ...string) Answer {
 // Try is Do for a request that may get no answer: the error says why.
 func (a *Agent) Try(method, target, body string, header ...string) (Answer, error) {
 	a.w.T.Helper()
+	return a.TryContext(context.Background(), method, target, body, header...)
+}
+
+// TryContext is Try with a context: a request whose context ends is
+// dropped by the client, as a browser that goes away drops it.
+func (a *Agent) TryContext(ctx context.Context, method, target, body string, header ...string) (Answer, error) {
+	a.w.T.Helper()
 	var reader io.Reader
 	if body != "" {
 		reader = strings.NewReader(body)
 	}
-	req, err := http.NewRequest(method, a.w.front.URL+target, reader)
+	req, err := http.NewRequestWithContext(ctx, method, a.w.front.URL+target, reader)
 	if err != nil {
 		a.w.T.Fatal(err)
 	}

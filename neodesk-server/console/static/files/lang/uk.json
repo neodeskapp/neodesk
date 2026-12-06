@@ -2595,7 +2595,12 @@
     "action_wazuh_connection_set_up": "Wazuh: користувачів NeoDesk налаштовано",
     "action_device_token_refused": "Токени пристроїв неодноразово відхилено",
     "action_wazuh_events_changed": "Змінено налаштування надсилання подій до Wazuh",
-    "action_wazuh_events_tested": "Перевірено надсилання подій до Wazuh"
+    "action_wazuh_events_tested": "Перевірено надсилання подій до Wazuh",
+    "action_wazuh_pack_install_failed": "Wazuh: не вдалося встановити пакет вмісту",
+    "action_wazuh_pack_installed": "Wazuh: пакет вмісту встановлено",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: не вдалося видалити пакет вмісту",
+    "action_wazuh_pack_uninstalled": "Wazuh: пакет вмісту видалено",
+    "action_wazuh_pack_staged": "Wazuh: пакет вмісту підготовлено, чекає на перезапуск"
   },
   "generator": {
     "errors": {
@@ -11922,7 +11927,9 @@
     "time_format": "{member} має бути часом у форматі RFC 3339 із часовим поясом, наприклад {example}",
     "min_version_whole_number": "min_version має бути цілим числом від 0 до {max}",
     "wazuh_setup_running": "Для цього підключення зараз виконується налаштування або видалення. Спробуйте знову, коли воно завершиться.",
-    "wazuh_connection_changed_meanwhile": "Тим часом підключення змінилося. Завантажте його знову й повторіть зміну."
+    "wazuh_connection_changed_meanwhile": "Тим часом підключення змінилося. Завантажте його знову й повторіть зміну.",
+    "wazuh_pack_busy": "Зараз працює інший запуск пакета вмісту або відновлюється запуск, що зупинився на півдорозі. Спробуй ще раз, коли він завершиться.",
+    "wazuh_pack_in_work": "Запуск пакета вмісту працює з цим підключенням або ще має повернути попередні файли. Зачекай, поки він завершиться."
   },
   "wazuh": {
     "title": "Wazuh",

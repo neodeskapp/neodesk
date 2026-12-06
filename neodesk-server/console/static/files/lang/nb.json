@@ -2589,7 +2589,12 @@
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk-brukere satt opp",
     "action_device_token_refused": "Enhetstokener avvist gjentatte ganger",
     "action_wazuh_events_changed": "Innstillingene for sending av hendelser til Wazuh ble endret",
-    "action_wazuh_events_tested": "Sending av hendelser til Wazuh ble testet"
+    "action_wazuh_events_tested": "Sending av hendelser til Wazuh ble testet",
+    "action_wazuh_pack_install_failed": "Wazuh: installasjon av innholdspakke mislyktes",
+    "action_wazuh_pack_installed": "Wazuh: innholdspakke installert",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: fjerning av innholdspakke mislyktes",
+    "action_wazuh_pack_uninstalled": "Wazuh: innholdspakke fjernet",
+    "action_wazuh_pack_staged": "Wazuh: innholdspakke klargjort, venter på omstart"
   },
   "generator": {
     "errors": {
@@ -11764,7 +11769,9 @@
     "time_format": "{member} må være et tidspunkt i RFC 3339 med tidssone, for eksempel {example}",
     "min_version_whole_number": "min_version må være et heltall fra 0 til {max}",
     "wazuh_setup_running": "Et oppsett eller en fjerning pågår for denne tilkoblingen. Prøv igjen når det er ferdig.",
-    "wazuh_connection_changed_meanwhile": "Tilkoblingen er endret i mellomtiden. Last den inn på nytt og gjenta endringen."
+    "wazuh_connection_changed_meanwhile": "Tilkoblingen er endret i mellomtiden. Last den inn på nytt og gjenta endringen.",
+    "wazuh_pack_busy": "En annen kjøring av innholdspakken pågår, eller en som stoppet halvveis blir satt tilbake. Prøv igjen når den er ferdig.",
+    "wazuh_pack_in_work": "En kjøring av innholdspakken arbeider på denne tilkoblingen eller må fortsatt legge tilbake tidligere filer. Vent til den er ferdig."
   },
   "wazuh": {
     "title": "Wazuh",

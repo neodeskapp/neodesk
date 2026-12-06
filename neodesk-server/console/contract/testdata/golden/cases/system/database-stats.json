@@ -831,6 +831,10 @@
       {
        "count": 0,
        "name": "wazuh_connections"
+      },
+      {
+       "count": 0,
+       "name": "wazuh_pack_lease"
       }
      ],
      "type": "SQLite"

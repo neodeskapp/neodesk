@@ -2583,7 +2583,12 @@
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk 사용자 설정됨",
     "action_device_token_refused": "장치 토큰이 반복해서 거부됨",
     "action_wazuh_events_changed": "Wazuh로 이벤트를 보내는 설정이 변경되었습니다",
-    "action_wazuh_events_tested": "Wazuh로 이벤트를 보내는 기능을 테스트했습니다"
+    "action_wazuh_events_tested": "Wazuh로 이벤트를 보내는 기능을 테스트했습니다",
+    "action_wazuh_pack_install_failed": "Wazuh: 콘텐츠 팩 설치 실패",
+    "action_wazuh_pack_installed": "Wazuh: 콘텐츠 팩 설치됨",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: 콘텐츠 팩 제거 실패",
+    "action_wazuh_pack_uninstalled": "Wazuh: 콘텐츠 팩 제거됨",
+    "action_wazuh_pack_staged": "Wazuh: 콘텐츠 팩 준비됨, 재시작 대기 중"
   },
   "generator": {
     "errors": {
@@ -11758,7 +11763,9 @@
     "time_format": "{member}은(는) 시간대가 포함된 RFC 3339 형식의 시간이어야 합니다(예: {example})",
     "min_version_whole_number": "min_version은 0부터 {max}까지의 정수여야 합니다",
     "wazuh_setup_running": "이 연결에서 설정 또는 제거가 진행 중입니다. 완료된 후 다시 시도하세요.",
-    "wazuh_connection_changed_meanwhile": "그 사이에 연결이 변경되었습니다. 다시 불러온 후 변경을 반복하세요."
+    "wazuh_connection_changed_meanwhile": "그 사이에 연결이 변경되었습니다. 다시 불러온 후 변경을 반복하세요.",
+    "wazuh_pack_busy": "콘텐츠 팩의 다른 실행이 진행 중이거나, 중간에 멈춘 실행을 되돌리는 중입니다. 끝난 후 다시 시도하세요.",
+    "wazuh_pack_in_work": "이 연결에서 콘텐츠 팩 실행이 진행 중이거나, 이전 파일을 아직 되돌려야 합니다. 끝날 때까지 기다리세요."
   },
   "wazuh": {
     "title": "Wazuh",

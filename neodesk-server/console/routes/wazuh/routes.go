@@ -15,9 +15,19 @@
 //	POST   /api/integrations/wazuh/connections/{id}/test    every stage, every missing permission and unreadable index
 //	POST   /api/integrations/wazuh/connections/{id}/setup   {api_user, api_password, indexer_user, indexer_password} of a Wazuh admin
 //	GET    /api/integrations/wazuh/roles                    the API role and indexer role NeoDesk's users need
+//	GET    /api/integrations/wazuh/connections/{id}/pack           the content pack: shipped, installed, the run in work or the last one; ?live=true reads the files on the manager
+//	POST   /api/integrations/wazuh/connections/{id}/pack/install   start an install or update of the pack: 202 with the run
+//	POST   /api/integrations/wazuh/connections/{id}/pack/uninstall start the removal of the pack's rule and decoder files: 202 with the run
+//
+// A run works in the server: its POST answers at once with the run's id,
+// and the pack's status shows its stage and, once it ended, its result.
+// The run writes its own audit entry when it ends, as the person who
+// started it. Stages and audit entries hold NeoDesk's words and Wazuh's
+// numbers, never Wazuh's text.
 package wazuh
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -57,6 +67,9 @@ func Register(d *kit.Deps) {
 	r.Get(events+"/deliveries", h.eventDeliveries, d.RequireAuth, perm)
 	r.Get(events+"/deliveries/{deliveryId}", h.eventDelivery, d.RequireAuth, perm)
 	r.Get("/api/integrations/wazuh/roles", h.roles, d.RequireAuth, perm)
+	r.Get(base+"/{id}/pack", h.packStatus, d.RequireAuth, perm)
+	r.Post(base+"/{id}/pack/install", h.packInstall, d.RequireAuth, perm)
+	r.Post(base+"/{id}/pack/uninstall", h.packUninstall, d.RequireAuth, perm)
 }
 
 func (h *handlers) svc(w http.ResponseWriter, r *http.Request) (*core.Service, bool) {
@@ -318,6 +331,10 @@ func (h *handlers) refused(w http.ResponseWriter, r *http.Request, err error) bo
 	switch {
 	case errors.Is(err, core.ErrNotFound):
 		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.integration_not_found", nil))
+	case errors.Is(err, core.ErrPackBusy):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_pack_busy", nil), "pack_busy")
+	case errors.Is(err, core.ErrPackInWork):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_pack_in_work", nil), "pack_in_work")
 	case errors.Is(err, core.ErrBusy):
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_setup_running", nil), "busy")
 	case errors.Is(err, core.ErrChanged):
@@ -333,4 +350,62 @@ func (h *handlers) refused(w http.ResponseWriter, r *http.Request, err error) bo
 func (h *handlers) fail(w http.ResponseWriter, r *http.Request, err error) {
 	h.log.Error("Wazuh error:", err)
 	kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "errors.server_error", nil))
+}
+
+func (h *handlers) packStatus(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	st, err := s.PackStatus(r.Context(), c.ID, r.URL.Query().Get("live") == "true")
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, st)
+}
+
+// runActor is who starts a run, captured from the request: the run goes
+// on when its request ends, and writes its audit entry as them.
+func runActor(r *http.Request) core.RunActor {
+	who := core.RunActor{UserID: kit.UserID(r), ActorID: kit.ActorID(r), IP: kit.ClientIP(r)}
+	if u := kit.User(r); u != nil {
+		who.Name = u.Username
+	}
+	return who
+}
+
+// noFields refuses a body other than none or an empty object ({}): the
+// pack's runs take no settings.
+func (h *handlers) noFields(w http.ResponseWriter, r *http.Request) bool {
+	raw := bytes.TrimSpace(middleware.BodyValue(r).Raw())
+	var fields map[string]json.RawMessage
+	if len(raw) == 0 || (len(raw) <= 64 && raw[0] == '{' && json.Unmarshal(raw, &fields) == nil && fields != nil && len(fields) == 0) {
+		return true
+	}
+	kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_integration", kit.Vars("error", "this request takes no fields")), "invalid_body")
+	return false
+}
+
+func (h *handlers) packInstall(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok || !h.noFields(w, r) {
+		return
+	}
+	run, err := s.StartPackInstall(r.Context(), c.ID, runActor(r))
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.JSON(w, r, http.StatusAccepted, map[string]any{"success": true, "data": run})
+}
+
+func (h *handlers) packUninstall(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok || !h.noFields(w, r) {
+		return
+	}
+	run, err := s.StartPackUninstall(r.Context(), c.ID, runActor(r))
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.JSON(w, r, http.StatusAccepted, map[string]any{"success": true, "data": run})
 }

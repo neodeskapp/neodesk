@@ -181,24 +181,41 @@ var (
 		"active-response:command on agent:id:*",
 		"sca:read on agent:id:*",
 		"rules:read on rule:file:*",
+		"rules:delete on rule:file:0011-neodesk_rules.xml",
+		"rules:delete on rule:file:0012-neodesk_correlation.xml",
 		"rules:update on *:*:*",
-		"rules:delete on rule:file:*",
-		"decoders:read on decoder:file:*",
+		"decoders:read on decoder:file:0011-neodesk_decoders.xml",
+		"decoders:delete on decoder:file:0011-neodesk_decoders.xml",
 		"decoders:update on *:*:*",
-		"decoders:delete on decoder:file:*",
-		"lists:read on list:file:*",
+		"lists:read on list:file:neodesk-servers",
+		"lists:read on list:file:neodesk-critical-devices",
+		"lists:read on list:file:neodesk-operators",
+		"lists:read on list:file:neodesk-device-agents",
+		"lists:read on list:file:neodesk-work-hours",
 		"lists:update on *:*:*",
-		"lists:delete on list:file:*",
 		"logtest:run on *:*:*",
 		"event:ingest on *:*:*",
 		"manager:read on *:*:*",
 		"manager:restart on *:*:*",
 		"cluster:status on *:*:*",
 		"cluster:read on node:id:*",
-		"cluster:restart on node:id:*",
 	}
+	// manager:restart only from 4.13, where the reload needs it
+	restartSince = core.V(4, 13, 0)
 	wantPatterns = []string{"wazuh-alerts-*", "wazuh-states-vulnerabilities-*", "wazuh-states-inventory-*"}
 )
+
+// permissionsFor is the role for a manager of version v.
+func permissionsFor(v core.Version) []string {
+	var out []string
+	for _, p := range wantPermissions {
+		if p == "manager:restart on *:*:*" && !v.AtLeast(restartSince) {
+			continue
+		}
+		out = append(out, p)
+	}
+	return out
+}
 
 // wantStages is every stage of a green test on version v and its state:
 // nothing more, nothing less. On a fresh install the vulnerability index
@@ -207,7 +224,7 @@ var (
 // skipped.
 func wantStages(v core.Version) map[string]string {
 	want := map[string]string{
-		"api.reachable": "ok", "api.tls": "ok", "api.login": "ok", "api.version": "ok",
+		"api.reachable": "ok", "api.tls": "ok", "api.login": "ok", "api.version": "ok", "api.role_scope": "ok",
 		"indexer.reachable": "ok", "indexer.tls": "ok", "indexer.login": "ok", "indexer.health": "ok",
 		"indexer.index wazuh-alerts-*":                 "ok",
 		"indexer.index wazuh-states-vulnerabilities-*": "warning",
@@ -216,7 +233,7 @@ func wantStages(v core.Version) map[string]string {
 	if !v.AtLeast(core.V(4, 13, 0)) {
 		want["indexer.index wazuh-states-inventory-*"] = "skipped"
 	}
-	for _, p := range wantPermissions {
+	for _, p := range permissionsFor(v) {
 		want["api.permission "+p] = "ok"
 	}
 	return want
@@ -365,7 +382,7 @@ func TestLiveConnection(t *testing.T) {
 		}
 	}
 	sort.Strings(inWazuh)
-	wantSorted := append([]string(nil), wantPermissions...)
+	wantSorted := permissionsFor(want)
 	sort.Strings(wantSorted)
 	if strings.Join(inWazuh, "\n") != strings.Join(wantSorted, "\n") {
 		t.Errorf("the setup's policies hold:\n%s\nwant:\n%s", strings.Join(inWazuh, "\n"), strings.Join(wantSorted, "\n"))

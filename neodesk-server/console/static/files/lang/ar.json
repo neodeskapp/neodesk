@@ -2596,7 +2596,12 @@
     "action_wazuh_connection_set_up": "Wazuh: أُعدّ مستخدمو NeoDesk",
     "action_device_token_refused": "رُفضت رموز الأجهزة مرارًا",
     "action_wazuh_events_changed": "تغيرت إعدادات إرسال الأحداث إلى Wazuh",
-    "action_wazuh_events_tested": "تم اختبار إرسال الأحداث إلى Wazuh"
+    "action_wazuh_events_tested": "تم اختبار إرسال الأحداث إلى Wazuh",
+    "action_wazuh_pack_install_failed": "Wazuh: فشل تثبيت حزمة المحتوى",
+    "action_wazuh_pack_installed": "Wazuh: ثُبّتت حزمة المحتوى",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: فشلت إزالة حزمة المحتوى",
+    "action_wazuh_pack_uninstalled": "Wazuh: أُزيلت حزمة المحتوى",
+    "action_wazuh_pack_staged": "Wazuh: جُهّزت حزمة المحتوى وتنتظر إعادة التشغيل"
   },
   "generator": {
     "errors": {
@@ -11978,7 +11983,9 @@
     "time_format": "يجب أن يكون {member} وقتًا بصيغة RFC 3339 مع منطقة زمنية، مثل {example}",
     "min_version_whole_number": "يجب أن يكون min_version عددًا صحيحًا من 0 إلى {max}",
     "wazuh_setup_running": "يعمل إعداد أو إزالة على هذا الاتصال الآن. حاول مجددًا عند انتهائه.",
-    "wazuh_connection_changed_meanwhile": "تغيّر الاتصال في هذه الأثناء. حمّله مجددًا وكرّر التغيير."
+    "wazuh_connection_changed_meanwhile": "تغيّر الاتصال في هذه الأثناء. حمّله مجددًا وكرّر التغيير.",
+    "wazuh_pack_busy": "تعمل الآن عملية أخرى لحزمة المحتوى، أو تُستعاد عملية توقفت في منتصفها. حاول مرة أخرى عندما تنتهي.",
+    "wazuh_pack_in_work": "تعمل عملية لحزمة المحتوى على هذا الاتصال، أو لا تزال لديها ملفات سابقة يجب إرجاعها. انتظر حتى تنتهي."
   },
   "wazuh": {
     "title": "Wazuh",

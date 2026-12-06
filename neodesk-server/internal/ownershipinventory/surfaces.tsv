@@ -428,6 +428,7 @@ console-http	GET /api/integrations/wazuh/connections/{id}	console/routes/wazuh/r
 console-http	GET /api/integrations/wazuh/connections/{id}/events	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries/{deliveryId}	console/routes/wazuh/routes.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}/pack	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/roles	console/routes/wazuh/routes.go	platform
 console-http	GET /api/inventory	console/routes/inventory/routes.go	device
 console-http	GET /api/inventory/inventory/{id}	console/routes/inventory/routes.go	device
@@ -942,6 +943,8 @@ console-http	POST /api/integrations/targets/{id}/secret	console/routes/integrati
 console-http	POST /api/integrations/targets/{id}/test	console/routes/integrations/routes.go	tenant-resource
 console-http	POST /api/integrations/wazuh/connections	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/events/test	console/routes/wazuh/routes.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/pack/install	console/routes/wazuh/routes.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/pack/uninstall	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/setup	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/test	console/routes/wazuh/routes.go	platform
 console-http	POST /api/inventory/inventory	console/routes/inventory/routes.go	device
@@ -1766,6 +1769,7 @@ job	sign-in housekeeping	console/routes/auth/routes	platform-job
 job	wazuh file	console/server	tenant-job
 job	wazuh loopback	console/server	tenant-job
 job	wazuh organizations	console/server	tenant-job
+job	wazuh pack recovery	console/server	tenant-job
 listener-http	api/metrics_listener.go: /	api/metrics_listener	public
 listener-http	api/metrics_listener.go: GET /metrics	api/metrics_listener	platform
 listener-http	cdap/gateway.go: /cdap	cdap/gateway	transport
@@ -2092,3 +2096,4 @@ table	tenant_role_permissions	db/tenant_schema	identity
 table	tenant_roles	db/tenant_schema	identity
 table	tenant_history_owners	db/tenant_schema	history
 table	wazuh_connections	console/wazuh/store	tenant-resource
+table	wazuh_pack_lease	console/wazuh/store	cluster

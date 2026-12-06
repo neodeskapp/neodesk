@@ -46,7 +46,7 @@ func TestTheTestIsGreenWithTheRecordedAnswers(t *testing.T) {
 		}
 	}
 	roles := V4Roles()
-	if want := 4 + len(roles.API.Permissions) + 4 + len(roles.Indexer.Indices); len(res.Stages) != want {
+	if want := 4 + len(roles.API.Permissions) + 1 + 4 + len(roles.Indexer.Indices); len(res.Stages) != want {
 		t.Errorf("%d stages, want %d", len(res.Stages), want)
 	}
 	if !res.OK || res.Version != "4.14.11" || len(res.MissingPermissions) != 0 || len(res.UnreadableIndices) != 0 ||
@@ -86,7 +86,8 @@ func TestTheTestNamesEachMissingPermissionAndUnreadableIndex(t *testing.T) {
 	}
 	policies = answer.Data
 	delete(policies, "agent:upgrade")
-	policies["lists:delete"] = json.RawMessage(`{"list:file:neodesk-servers": "allow"}`)
+	// Allowed on another file than the pack's: the pack's file is named
+	policies["rules:delete"] = json.RawMessage(`{"rule:file:local_rules.xml": "allow"}`)
 	// Allowed on every agent but one: that agent is named
 	policies["agent:delete"] = json.RawMessage(`{"agent:id:*": "allow", "agent:id:003": "deny"}`)
 	narrowed, _ := json.Marshal(map[string]any{"data": policies, "error": 0})
@@ -112,7 +113,7 @@ func TestTheTestNamesEachMissingPermissionAndUnreadableIndex(t *testing.T) {
 	for _, p := range res.MissingPermissions {
 		missing = append(missing, p.String())
 	}
-	if strings.Join(missing, "; ") != "agent:delete on agent:id:*; agent:upgrade on agent:id:*; lists:delete on list:file:*" ||
+	if strings.Join(missing, "; ") != "agent:delete on agent:id:*; agent:upgrade on agent:id:*; rules:delete on rule:file:0011-neodesk_rules.xml; rules:delete on rule:file:0012-neodesk_correlation.xml" ||
 		strings.Join(res.MissingPermissions[0].Denied, ",") != "agent:id:003" {
 		t.Errorf("missing: %v", missing)
 	}
@@ -138,8 +139,8 @@ func TestTheTestNamesEachMissingPermissionAndUnreadableIndex(t *testing.T) {
 			failed++
 		}
 	}
-	if failed != 4 {
-		t.Errorf("%d stages failed, want 4", failed)
+	if failed != 5 {
+		t.Errorf("%d stages failed, want 5", failed)
 	}
 	after, _ := s.Connection(t.Context(), c.ID)
 	if after.LastTestOK || after.Version != "4.14.11" {

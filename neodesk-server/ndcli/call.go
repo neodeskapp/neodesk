@@ -7,10 +7,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // buildRequest turns a command and its options into a request. stdin
@@ -234,7 +237,99 @@ func callCommand(cmd *Command, o *options, env *Env) int {
 	if err != nil {
 		return reportConnError(env, err)
 	}
+	if cmd.Follow != nil && res.status == http.StatusAccepted && res.ok() {
+		return follow(env, cmd, o, c, res)
+	}
 	return show(env, cmd, o, res)
+}
+
+// followEvery is how often a followed command reads the work's state.
+var followEvery = 2 * time.Second
+
+// follow reads the state of the work the server started (Command.Follow)
+// until that work, by the id the 202 named, ended or the wait is over,
+// and shows the last answer. A result among the failures, work that
+// stopped half way, and a wait that ran out end the command with a
+// failure; the last says how to look again.
+func follow(env *Env, cmd *Command, o *options, c *conn, started *response) int {
+	f := cmd.Follow
+	var first any
+	_ = json.Unmarshal(started.body, &first)
+	id, _ := valueAt(first, f.ID).(string)
+	if id == "" {
+		return show(env, cmd, o, started)
+	}
+	_, tmpl, _ := strings.Cut(f.Route, " ")
+	path := tmpl
+	// Each filled parameter leaves the pattern: the next is the first
+	for i := range pathParams(tmpl) {
+		if i < len(o.positional) {
+			path = strings.Replace(path, paramAt(path, 0), url.PathEscape(o.positional[i]), 1)
+		}
+	}
+	deadline := time.Now().Add(time.Duration(f.Seconds) * time.Second)
+	last := started
+	for {
+		time.Sleep(followEvery)
+		res, err := c.do(context.Background(), request{method: "GET", path: path, query: url.Values{}})
+		if err != nil {
+			return reportConnError(env, err)
+		}
+		if !res.ok() {
+			return show(env, cmd, o, res)
+		}
+		last = res
+		var answer any
+		if json.Unmarshal(res.body, &answer) != nil {
+			return show(env, cmd, o, res)
+		}
+		run, _ := valueAt(answer, f.Run).(map[string]any)
+		if run != nil && run["id"] == id {
+			stopped, _ := valueAt(answer, f.Interrupted).(bool)
+			result, _ := run["result"].(string)
+			switch {
+			case stopped:
+				show(env, cmd, o, res)
+				fmt.Fprintf(env.Stderr, "neodesk: %s stopped half way; NeoDesk puts back the files of before (see neodesk %s)\n",
+					cmd.Name, strings.Join(append([]string{followCommand(cmd)}, o.positional...), " "))
+				return ExitFailed
+			case run["state"] == "done" && slices.Contains(f.Failures, result):
+				show(env, cmd, o, res)
+				fmt.Fprintf(env.Stderr, "neodesk: %s ended %s\n", cmd.Name, result)
+				return ExitFailed
+			case run["state"] == "done":
+				return show(env, cmd, o, res)
+			}
+		}
+		if time.Now().After(deadline) {
+			show(env, cmd, o, last)
+			fmt.Fprintf(env.Stderr, "neodesk: %s is still working after %d s; it goes on in the server, follow it with: neodesk %s\n",
+				cmd.Name, f.Seconds, strings.Join(append([]string{followCommand(cmd)}, o.positional...), " "))
+			return ExitFailed
+		}
+	}
+}
+
+// valueAt is the value at a dotted path of a JSON answer, nil when there is
+// none.
+func valueAt(v any, path string) any {
+	for _, key := range strings.Split(path, ".") {
+		obj, _ := v.(map[string]any)
+		v = obj[key]
+	}
+	return v
+}
+
+// followCommand names the command that reads a followed command's state.
+func followCommand(cmd *Command) string {
+	if t, err := Load(); err == nil {
+		for _, other := range t.Commands {
+			if other.Route == cmd.Follow.Route {
+				return other.Name
+			}
+		}
+	}
+	return cmd.Name
 }
 
 // mergeCurrent fills the body of a command that merges (Command.Merge)

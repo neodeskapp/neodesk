@@ -2587,7 +2587,12 @@
     "action_wazuh_connection_set_up": "Wazuh : utilisateurs NeoDesk configurés",
     "action_device_token_refused": "Jetons d'appareil refusés à répétition",
     "action_wazuh_events_changed": "Paramètres d’envoi des événements à Wazuh modifiés",
-    "action_wazuh_events_tested": "Envoi des événements à Wazuh testé"
+    "action_wazuh_events_tested": "Envoi des événements à Wazuh testé",
+    "action_wazuh_pack_install_failed": "Wazuh : échec de l'installation du pack de contenu",
+    "action_wazuh_pack_installed": "Wazuh : pack de contenu installé",
+    "action_wazuh_pack_uninstall_failed": "Wazuh : échec de la suppression du pack de contenu",
+    "action_wazuh_pack_uninstalled": "Wazuh : pack de contenu supprimé",
+    "action_wazuh_pack_staged": "Wazuh : pack de contenu préparé, en attente d'un redémarrage"
   },
   "generator": {
     "errors": {
@@ -11762,7 +11767,9 @@
     "time_format": "{member} doit être une heure au format RFC 3339 avec un fuseau horaire, par exemple {example}",
     "min_version_whole_number": "min_version doit être un nombre entier de 0 à {max}",
     "wazuh_setup_running": "Une configuration ou une suppression est en cours sur cette connexion. Réessayez quand elle sera terminée.",
-    "wazuh_connection_changed_meanwhile": "La connexion a changé entre-temps. Rechargez-la et refaites la modification."
+    "wazuh_connection_changed_meanwhile": "La connexion a changé entre-temps. Rechargez-la et refaites la modification.",
+    "wazuh_pack_busy": "Une autre exécution du pack de contenu est en cours, ou une exécution arrêtée à mi-chemin est en cours de restauration. Réessayez quand elle sera terminée.",
+    "wazuh_pack_in_work": "Une exécution du pack de contenu travaille sur cette connexion ou doit encore remettre des fichiers d'avant. Attendez qu'elle soit terminée."
   },
   "wazuh": {
     "title": "Wazuh",

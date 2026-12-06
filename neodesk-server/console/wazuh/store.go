@@ -34,6 +34,11 @@ import (
 // password the setup is about to give a user is saved first as pending
 // (api_password_pending, indexer_password_pending) and promoted once
 // Wazuh took it.
+//
+// pack_base is the rule id the content pack starts at on this Wazuh, a
+// setting; pack_state, pack_run and pack_snapshot are the content pack
+// installer's (packstate.go), and wazuh_pack_lease holds its one run at a
+// time per installation.
 var tables = []struct{ sqlite, postgres string }{
 	{`CREATE TABLE IF NOT EXISTS wazuh_connections (
 			id TEXT PRIMARY KEY,
@@ -69,6 +74,11 @@ var tables = []struct{ sqlite, postgres string }{
 			setup_claim_token TEXT NOT NULL DEFAULT '',
 			setup_claim_until_ms INTEGER NOT NULL DEFAULT 0,
 			org_missing_since_ms INTEGER NOT NULL DEFAULT 0,
+			pack_base INTEGER NOT NULL DEFAULT 117000,
+			pack_state TEXT NOT NULL DEFAULT '',
+			pack_run TEXT NOT NULL DEFAULT '',
+			pack_snapshot TEXT NOT NULL DEFAULT '',
+			pack_audit TEXT NOT NULL DEFAULT '',
 			revision INTEGER NOT NULL DEFAULT 1,
 			created_by TEXT NOT NULL DEFAULT '',
 			created_ms INTEGER NOT NULL,
@@ -109,6 +119,11 @@ var tables = []struct{ sqlite, postgres string }{
 			setup_claim_token TEXT NOT NULL DEFAULT '',
 			setup_claim_until_ms BIGINT NOT NULL DEFAULT 0,
 			org_missing_since_ms BIGINT NOT NULL DEFAULT 0,
+			pack_base INTEGER NOT NULL DEFAULT 117000,
+			pack_state TEXT NOT NULL DEFAULT '',
+			pack_run TEXT NOT NULL DEFAULT '',
+			pack_snapshot TEXT NOT NULL DEFAULT '',
+			pack_audit TEXT NOT NULL DEFAULT '',
 			revision BIGINT NOT NULL DEFAULT 1,
 			created_by TEXT NOT NULL DEFAULT '',
 			created_ms BIGINT NOT NULL,
@@ -117,10 +132,34 @@ var tables = []struct{ sqlite, postgres string }{
 		)`},
 	{`CREATE INDEX IF NOT EXISTS idx_wazuh_connections_org ON wazuh_connections(org_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_wazuh_connections_org ON wazuh_connections(org_id)`},
+	// One run of the content pack installer at a time per installation:
+	// the one row of this table, taken with a token until a time
+	{`CREATE TABLE IF NOT EXISTS wazuh_pack_lease (
+			name TEXT PRIMARY KEY,
+			token TEXT NOT NULL DEFAULT '',
+			connection_id TEXT NOT NULL DEFAULT '',
+			until_ms INTEGER NOT NULL DEFAULT 0
+		)`,
+		`CREATE TABLE IF NOT EXISTS wazuh_pack_lease (
+			name TEXT PRIMARY KEY,
+			token TEXT NOT NULL DEFAULT '',
+			connection_id TEXT NOT NULL DEFAULT '',
+			until_ms BIGINT NOT NULL DEFAULT 0
+		)`},
 }
 
-// Ensure creates the table when it is missing. Running it again changes
-// nothing.
+// addedColumns came after the table was first made: Ensure adds them to
+// a table from before.
+var addedColumns = []struct{ name, definition string }{
+	{"pack_base", "INTEGER NOT NULL DEFAULT 117000"},
+	{"pack_state", "TEXT NOT NULL DEFAULT ''"},
+	{"pack_run", "TEXT NOT NULL DEFAULT ''"},
+	{"pack_snapshot", "TEXT NOT NULL DEFAULT ''"},
+	{"pack_audit", "TEXT NOT NULL DEFAULT ''"},
+}
+
+// Ensure creates the table when it is missing and adds the columns a
+// table from before lacks. Running it again changes nothing.
 func Ensure(ctx context.Context, db *store.DB) error {
 	for _, t := range tables {
 		if _, err := db.Exec(ctx, db.Pick(t.sqlite, t.postgres)); err != nil {
@@ -129,6 +168,35 @@ func Ensure(ctx context.Context, db *store.DB) error {
 	}
 	if err := ensureEventSettings(ctx, db); err != nil {
 		return fmt.Errorf("wazuh events: %w", err)
+	}
+	for _, col := range addedColumns {
+		var n int
+		if err := db.QueryRow(ctx, db.Pick(
+			`SELECT COUNT(*) FROM pragma_table_info('wazuh_connections') WHERE name = ?`,
+			`SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'wazuh_connections' AND column_name = ?`),
+			col.name).Scan(&n); err != nil {
+			return fmt.Errorf("wazuh: %w", err)
+		}
+		if n > 0 {
+			continue
+		}
+		if err := addColumn(ctx, db, col.name, col.definition); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// addColumn adds a column another instance may be adding at the same
+// moment: PostgreSQL skips a column that is there, and on SQLite a failed
+// add counts when the column is there afterwards.
+func addColumn(ctx context.Context, db *store.DB, name, definition string) error {
+	if _, err := db.Exec(ctx, db.Pick(`ALTER TABLE wazuh_connections ADD COLUMN `, `ALTER TABLE wazuh_connections ADD COLUMN IF NOT EXISTS `)+
+		name+` `+definition); err != nil {
+		var again int
+		if qerr := db.QueryRow(ctx, `SELECT COUNT(*) FROM pragma_table_info('wazuh_connections') WHERE name = ?`, name).Scan(&again); qerr != nil || again == 0 {
+			return fmt.Errorf("wazuh: add %s: %w", name, err)
+		}
 	}
 	return nil
 }
@@ -193,7 +261,18 @@ type Connection struct {
 	// OrgMissingSinceMS is when the organization was first seen missing,
 	// 0 while it exists.
 	OrgMissingSinceMS int64
-	Revision          int64
+	// PackBase is the rule id the content pack starts at on this Wazuh;
+	// Pack is what the manager runs of the pack (pack_state), PackRun the
+	// installer's run in work or its last one (pack_run), PackSnapshot
+	// the sealed files of before the run in work (pack_snapshot),
+	// PackAudit the id of the last run whose audit entry is written
+	// (pack_audit).
+	PackBase     int
+	Pack         PackState
+	PackRun      *runRecord
+	PackSnapshot string
+	PackAudit    string
+	Revision int64
 
 	CreatedBy string
 	CreatedMS int64
@@ -213,7 +292,7 @@ const columns = `id, scope, org_id, name, enabled, api_url, api_user, api_passwo
 	indexer_password_sealed, ca_certs, dashboard_url, min_level, sync_agents, sync_alerts, sync_vulnerabilities, sync_sca,
 	sync_inventory, request_budget, version, cluster_name, detected_ms, last_test_ms, last_test_ok, last_test, setup_suffix,
 	setup_objects, api_password_pending, indexer_password_pending, setup_claim_token, setup_claim_until_ms, org_missing_since_ms,
-	revision, created_by, created_ms, updated_ms`
+	pack_base, pack_state, pack_run, pack_snapshot, pack_audit, revision, created_by, created_ms, updated_ms`
 
 const connectionSelectColumns = columns + `, event_settings, event_loopback`
 
@@ -223,12 +302,12 @@ func scanConnection(row scanner) (*Connection, error) {
 	var c Connection
 	var org sql.NullString
 	var enabled, agents, alerts, vulns, sca, inventory, ok int
-	var owned string
+	var owned, packState, packRun string
 	err := row.Scan(&c.ID, &c.Scope, &org, &c.Name, &enabled, &c.APIURL, &c.APIUser, &c.APIPasswordSealed, &c.IndexerURL,
 		&c.IndexerUser, &c.IndexerPasswordSealed, &c.CACerts, &c.DashboardURL, &c.MinLevel, &agents, &alerts, &vulns, &sca,
 		&inventory, &c.Budget, &c.Version, &c.ClusterName, &c.DetectedMS, &c.LastTestMS, &ok, &c.LastTest, &c.SetupSuffix,
 		&owned, &c.APIPasswordPending, &c.IndexerPasswordPending, &c.ClaimToken, &c.ClaimUntilMS, &c.OrgMissingSinceMS,
-		&c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS, &c.eventSettingsJSON, &c.loopbackJSON)
+		&c.PackBase, &packState, &packRun, &c.PackSnapshot, &c.PackAudit, &c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS, &c.eventSettingsJSON, &c.loopbackJSON)
 	if err != nil {
 		return nil, err
 	}
@@ -238,6 +317,17 @@ func scanConnection(row scanner) (*Connection, error) {
 	if owned != "" {
 		if err := json.Unmarshal([]byte(owned), &c.Owned); err != nil {
 			return nil, fmt.Errorf("wazuh: the setup's record of %s can't be read: %w", c.ID, err)
+		}
+	}
+	if packRun != "" {
+		c.PackRun = &runRecord{}
+		if err := json.Unmarshal([]byte(packRun), c.PackRun); err != nil {
+			return nil, fmt.Errorf("wazuh: the pack installer's run of %s can't be read: %w", c.ID, err)
+		}
+	}
+	if packState != "" {
+		if err := json.Unmarshal([]byte(packState), &c.Pack); err != nil {
+			return nil, fmt.Errorf("wazuh: the pack installer's record of %s can't be read: %w", c.ID, err)
 		}
 	}
 	return &c, nil
@@ -295,14 +385,22 @@ func ownedJSON(o Owned) string {
 
 func insertConnection(ctx context.Context, q store.Querier, c *Connection) error {
 	_, err := q.Exec(ctx, `INSERT INTO wazuh_connections (`+columns+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		c.ID, c.Scope, nullable(c.OrgID), c.Name, boolInt(c.Enabled), c.APIURL, c.APIUser, c.APIPasswordSealed, c.IndexerURL,
 		c.IndexerUser, c.IndexerPasswordSealed, c.CACerts, c.DashboardURL, c.MinLevel, boolInt(c.Sync.Agents),
 		boolInt(c.Sync.Alerts), boolInt(c.Sync.Vulnerabilities), boolInt(c.Sync.SCA), boolInt(c.Sync.Inventory), c.Budget,
 		c.Version, c.ClusterName, c.DetectedMS, c.LastTestMS, boolInt(c.LastTestOK), c.LastTest, c.SetupSuffix,
 		ownedJSON(c.Owned), c.APIPasswordPending, c.IndexerPasswordPending, c.ClaimToken, c.ClaimUntilMS, c.OrgMissingSinceMS,
-		c.Revision, c.CreatedBy, c.CreatedMS, c.UpdatedMS)
+		c.PackBase, packJSON(c.Pack), runJSON(c.PackRun), c.PackSnapshot, c.PackAudit, c.Revision, c.CreatedBy, c.CreatedMS, c.UpdatedMS)
 	return err
+}
+
+func packJSON(p PackState) string {
+	if p.IsEmpty() {
+		return ""
+	}
+	raw, _ := json.Marshal(p)
+	return string(raw)
 }
 
 // ErrChanged is a write to a connection that changed since it was read,
@@ -332,15 +430,26 @@ func unclaimed(db *store.DB) string {
 }
 
 // updateSettings writes what people set, when the row is still at
-// c.Revision and no setup holds it; it moves the revision on.
+// c.Revision and no setup holds it; it moves the revision on. A change of
+// the API address holds only while no run of the content pack left files
+// to put back (pack_snapshot): that check is in the write itself, since
+// a run can leave its snapshot after the row was read.
 func updateSettings(ctx context.Context, db *store.DB, c *Connection) error {
+	return updateSettingsIf(ctx, db, c, false)
+}
+
+func updateSettingsIf(ctx context.Context, db *store.DB, c *Connection, addressChanged bool) error {
+	cond := ""
+	if addressChanged {
+		cond = ` AND pack_snapshot = ''`
+	}
 	err := affected(db.Exec(ctx, `UPDATE wazuh_connections SET name = ?, enabled = ?, api_url = ?, api_user = ?,
 		api_password_sealed = ?, indexer_url = ?, indexer_user = ?, indexer_password_sealed = ?, ca_certs = ?, dashboard_url = ?,
 		min_level = ?, sync_agents = ?, sync_alerts = ?, sync_vulnerabilities = ?, sync_sca = ?, sync_inventory = ?,
-		request_budget = ?, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(db),
+		request_budget = ?, pack_base = ?, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(db)+cond,
 		c.Name, boolInt(c.Enabled), c.APIURL, c.APIUser, c.APIPasswordSealed, c.IndexerURL, c.IndexerUser,
 		c.IndexerPasswordSealed, c.CACerts, c.DashboardURL, c.MinLevel, boolInt(c.Sync.Agents), boolInt(c.Sync.Alerts),
-		boolInt(c.Sync.Vulnerabilities), boolInt(c.Sync.SCA), boolInt(c.Sync.Inventory), c.Budget, c.UpdatedMS, c.ID,
+		boolInt(c.Sync.Vulnerabilities), boolInt(c.Sync.SCA), boolInt(c.Sync.Inventory), c.Budget, c.PackBase, c.UpdatedMS, c.ID,
 		c.Revision))
 	if err == nil {
 		c.Revision++
@@ -378,6 +487,97 @@ func saveSetup(ctx context.Context, q store.Querier, c *Connection, token string
 func claimSetup(ctx context.Context, db *store.DB, id, token string, d time.Duration) error {
 	return affected(db.Exec(ctx, `UPDATE wazuh_connections SET setup_claim_token = ?, setup_claim_until_ms = `+dbNow(db)+` + ?
 		WHERE id = ? AND `+unclaimed(db), token, d.Milliseconds(), id))
+}
+
+func runJSON(r *runRecord) string {
+	if r == nil {
+		return ""
+	}
+	raw, _ := json.Marshal(r)
+	return string(raw)
+}
+
+// The writes of a pack run. Each holds only while the writer's token is
+// the lease's: a run the recovery job took over writes nothing more. None
+// moves the connection's revision, so the event target's and the
+// loopback's saves against that revision never collide with a run.
+const packLeaseName = "pack"
+
+func leaseHeld(db *store.DB) string {
+	return `EXISTS (SELECT 1 FROM wazuh_pack_lease WHERE name = '` + packLeaseName + `' AND token = ? AND until_ms >= ` + dbNow(db) + `)`
+}
+
+// savePackRun writes a run's progress: pack_run and nothing else. It
+// takes a runInWork, which has no end: a progress write can't say that a
+// run ended.
+func savePackRun(ctx context.Context, db *store.DB, id string, w *runInWork) error {
+	raw, _ := json.Marshal(w)
+	return affected(db.Exec(ctx, `UPDATE wazuh_connections SET pack_run = ? WHERE id = ? AND `+leaseHeld(db), string(raw), id, w.Lease))
+}
+
+// saveSnapshot writes the run's progress and its sealed snapshot in one
+// write.
+func saveSnapshot(ctx context.Context, db *store.DB, id string, w *runInWork, sealed string) error {
+	raw, _ := json.Marshal(w)
+	return affected(db.Exec(ctx, `UPDATE wazuh_connections SET pack_run = ?, pack_snapshot = ? WHERE id = ? AND `+leaseHeld(db),
+		string(raw), sealed, id, w.Lease))
+}
+
+// terminalWrite ends a run: what the manager runs, the run with its end,
+// and the snapshot dropped, in one write. The run's audit entry is owed
+// from then on until pack_audit names the run.
+func terminalWrite(ctx context.Context, db *store.DB, id string, st PackState, w *runInWork, end runEnd) error {
+	return affected(db.Exec(ctx, `UPDATE wazuh_connections SET pack_state = ?, pack_run = ?, pack_snapshot = '' WHERE id = ? AND `+leaseHeld(db),
+		packJSON(st), runJSON(&runRecord{runInWork: *w, End: &end}), id, w.Lease))
+}
+
+// saveAudited records that the audit entry of run is written.
+func saveAudited(ctx context.Context, db *store.DB, id, run, lease string) error {
+	return affected(db.Exec(ctx, `UPDATE wazuh_connections SET pack_audit = ? WHERE id = ? AND `+leaseHeld(db), run, id, lease))
+}
+
+// acquirePackLease takes the installation's pack lease for d with token,
+// for a run on a connection: a free lease, or one that ran out more than
+// margin ago (a holder that stopped renewing has stopped sending by then,
+// see packTiming); false when another holder has it.
+func acquirePackLease(ctx context.Context, db *store.DB, token, connection string, d, margin time.Duration) (bool, error) {
+	if _, err := db.Exec(ctx, db.Pick(`INSERT OR IGNORE INTO wazuh_pack_lease (name) VALUES (?)`,
+		`INSERT INTO wazuh_pack_lease (name) VALUES (?) ON CONFLICT (name) DO NOTHING`), packLeaseName); err != nil {
+		return false, err
+	}
+	err := affected(db.Exec(ctx, `UPDATE wazuh_pack_lease SET token = ?, connection_id = ?, until_ms = `+dbNow(db)+` + ?
+		WHERE name = ? AND (token = '' OR until_ms + ? < `+dbNow(db)+`)`, token, connection, d.Milliseconds(), packLeaseName, margin.Milliseconds()))
+	if errors.Is(err, ErrChanged) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+// renewPackLease extends the lease while its token holds it.
+func renewPackLease(ctx context.Context, db *store.DB, token string, d time.Duration) error {
+	return affected(db.Exec(ctx, `UPDATE wazuh_pack_lease SET until_ms = `+dbNow(db)+` + ? WHERE name = ? AND token = ?`,
+		d.Milliseconds(), packLeaseName, token))
+}
+
+func releasePackLease(ctx context.Context, db *store.DB, token string) {
+	_, _ = db.Exec(ctx, `UPDATE wazuh_pack_lease SET token = '', connection_id = '', until_ms = 0 WHERE name = ? AND token = ?`, packLeaseName, token)
+}
+
+// claimClean takes the connection for a setup or a deletion, like
+// claimSetup, but only while no run of the content pack left files to put
+// back on it: the check is in the claim's own write. A run in work holds
+// the claim itself.
+// ErrPackInWork when that is what stops it.
+func claimClean(ctx context.Context, db *store.DB, id, token string, d time.Duration) error {
+	err := affected(db.Exec(ctx, `UPDATE wazuh_connections SET setup_claim_token = ?, setup_claim_until_ms = `+dbNow(db)+` + ?
+		WHERE id = ? AND `+unclaimed(db)+` AND pack_snapshot = ''`, token, d.Milliseconds(), id))
+	if !errors.Is(err, ErrChanged) {
+		return err
+	}
+	if c, lerr := loadConnection(ctx, db, id); lerr == nil && packInWork(c) {
+		return ErrPackInWork
+	}
+	return ErrBusy
 }
 
 func releaseSetup(ctx context.Context, q store.Querier, id, token string) {

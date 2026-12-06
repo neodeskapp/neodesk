@@ -519,4 +519,9 @@ var auditRows = []def{
 	row(707, "device_token_refused", Security, 3, tDetect, "Device tokens refused again and again from one address, recorded").anonymous(),
 	row(708, "wazuh_events_changed", Admin, 7, tConfig, "Settings for sending events to Wazuh changed"),
 	row(709, "wazuh_events_tested", Admin, 3, tNone, "Delivery of events to Wazuh tested"),
+	row(711, "wazuh_pack_install_failed", Admin, 4, tNone, "Wazuh content pack install failed"),
+	row(712, "wazuh_pack_installed", Admin, 7, tConfig, "Wazuh content pack installed"),
+	row(713, "wazuh_pack_uninstall_failed", Admin, 4, tNone, "Wazuh content pack removal failed"),
+	row(714, "wazuh_pack_uninstalled", Admin, 7, tConfig, "Wazuh content pack removed"),
+	row(715, "wazuh_pack_staged", Admin, 5, tConfig, "Wazuh content pack staged, waiting for a restart"),
 }

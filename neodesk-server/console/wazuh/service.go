@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"math/big"
 	"net/url"
 	"regexp"
@@ -17,6 +18,8 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
 
 // Options configure a Service.
@@ -30,6 +33,12 @@ type Options struct {
 	// Audit writes an entry the server makes on its own (a connection
 	// deleted with its organization); nil writes none.
 	Audit func(ctx context.Context, action, details string)
+	// AuditAs writes the entry of a content pack run as the person who
+	// started it; nil writes none and the run says so.
+	AuditAs func(ctx context.Context, who RunActor, action, details string) error
+	// AuditHas reports whether the audit log has an entry whose details
+	// hold mark: a content pack run's entry is written once per run id.
+	AuditHas func(ctx context.Context, mark string) (bool, error)
 	// Lease reports whether this instance runs the organization job; nil
 	// always does.
 	Lease   func() bool
@@ -50,6 +59,27 @@ type Service struct {
 	mu      sync.Mutex
 	buckets map[string]*bucket
 	file    eventFile
+	// The content pack by base, and how it is built (SetPackSource)
+	packs      map[int]*pack.Pack
+	packSource func(base int) (*pack.Pack, error)
+	// runs are the installer's runs in work, for tests and a clean stop
+	runs sync.WaitGroup
+	// timing are the installer's clocks (packTiming)
+	timing packTiming
+	// In tests: crashAt stops a run at that point as NeoDesk's end would
+	// (nothing more written, the lease left to run out); failTerminal
+	// fails that many terminal writes; loseTerminalAnswer makes that many
+	// go through and report an error; beforeMutation runs before each
+	// change of the manager; renewFails makes renewals of the lease fail
+	// while it answers true.
+	crashAt            string
+	failTerminal       int
+	loseTerminalAnswer int
+	beforeMutation     func()
+	renewFails         func() bool
+	// beforeSettingsWrite runs in Update between reading the row and
+	// writing it (tests)
+	beforeSettingsWrite func()
 }
 
 // New makes the service. Call Ensure on the database first.
@@ -60,15 +90,40 @@ func New(o Options) *Service {
 	if o.Guard == nil {
 		o.Guard = func() *integrations.Guard { return integrations.DefaultGuard }
 	}
-	s := &Service{o: o, metrics: newMetrics(), buckets: map[string]*bucket{}}
+	s := &Service{o: o, metrics: newMetrics(), buckets: map[string]*bucket{}, packs: map[int]*pack.Pack{}, timing: defaultPackTiming}
 	s.file.group, s.file.groupErr = parseFileGroup(o.FileGroup)
 	s.tokens = newTokenCache(o.Now)
 	s.metrics.waiting = s.waiting
+	s.metrics.installed = s.installedPacks
+	s.metrics.shipped = func() int {
+		if p, err := s.packOf(pack.DefaultBase); err == nil {
+			return p.Version
+		}
+		return 0
+	}
 	return s
 }
 
 // Collector is the service's metrics.
 func (s *Service) Collector() *Collector { return &Collector{m: s.metrics, service: s} }
+
+// installedPacks reads the installed packs for the metrics; nothing when
+// the connections can't be read.
+func (s *Service) installedPacks() []installedPack {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	all, err := listConnections(ctx, s.o.DB)
+	if err != nil {
+		return nil
+	}
+	var out []installedPack
+	for _, c := range all {
+		if in := c.Pack.Installed; in != nil {
+			out = append(out, installedPack{connection: c.ID, version: in.Version, base: in.Base})
+		}
+	}
+	return out
+}
 
 func (s *Service) waiting() map[string]int {
 	s.mu.Lock()
@@ -127,7 +182,7 @@ func (s *Service) Client(c *Connection) (Client, error) { return s.client(c, s.t
 
 // Roles is what NeoDesk's users need on Wazuh, from the client of the
 // newest version NeoDesk knows: the setup makes it, the test checks it.
-func (s *Service) Roles() Roles { return newestClient().Roles(Version{}) }
+func (s *Service) Roles() Roles { return newestClient().Roles(v4ReloadSince) }
 
 // newestClient is a client of no connection, for what doesn't depend on
 // one.
@@ -140,10 +195,21 @@ func (s *Service) privateClient(c *Connection) (*v4, error) {
 	return s.client(c, newTokenCache(s.o.Now))
 }
 
+// storedClient is the client of a connection as it is stored, also when
+// its organization is gone: the recovery job puts back the files a run of
+// the content pack left, whatever happened to the organization.
+func (s *Service) storedClient(c *Connection) (*v4, error) {
+	return s.clientOf(c, newTokenCache(s.o.Now))
+}
+
 func (s *Service) client(c *Connection, tokens *tokenCache) (*v4, error) {
 	if s.orgMissing(context.Background(), c) {
 		return nil, errOrgGone
 	}
+	return s.clientOf(c, tokens)
+}
+
+func (s *Service) clientOf(c *Connection, tokens *tokenCache) (*v4, error) {
 	apiPassword, err := s.open(c, "api_password", c.APIPasswordSealed)
 	if err != nil {
 		return nil, err
@@ -191,6 +257,11 @@ func IsInvalid(err error) (*InvalidError, bool) {
 	return e, ok
 }
 
+// ErrPackInWork is a deletion or a change of the address refused while a
+// run of the content pack works on the connection, or one that stopped
+// half way has not put the files of before back yet.
+var ErrPackInWork = errors.New("wazuh: a run of the content pack works on this connection or waits to put files back")
+
 // ErrBusy is a change refused because a setup or a removal is working on
 // the connection.
 var ErrBusy = errors.New("wazuh: a setup is working on the connection")
@@ -218,7 +289,9 @@ type Input struct {
 	DashboardURL *string `json:"dashboard_url"`
 	MinLevel     *int    `json:"min_level"`
 	Budget       *int    `json:"request_budget_count"`
-	Sync         *struct {
+	// PackBase is the rule id the content pack starts at on this Wazuh.
+	PackBase *int `json:"pack_base_rule_id"`
+	Sync     *struct {
 		Agents          *bool `json:"agents"`
 		Alerts          *bool `json:"alerts"`
 		Vulnerabilities *bool `json:"vulnerabilities"`
@@ -245,6 +318,7 @@ type View struct {
 	MinLevel        int          `json:"min_level"`
 	Sync            SyncSwitches `json:"sync"`
 	Budget          int          `json:"request_budget_count"`
+	PackBase        int          `json:"pack_base_rule_id"`
 	// Version and ClusterName are what the last test found; "" before.
 	Version     string `json:"version"`
 	ClusterName string `json:"cluster_name"`
@@ -271,7 +345,7 @@ func (s *Service) ViewOf(ctx context.Context, c *Connection) View {
 		ID: c.ID, Scope: c.Scope, OrgID: c.OrgID, Name: c.Name, Enabled: c.Enabled, APIURL: c.APIURL, APIUser: c.APIUser,
 		APIPassword: integrations.Masked(c.APIPasswordSealed), IndexerURL: c.IndexerURL, IndexerUser: c.IndexerUser,
 		IndexerPassword: integrations.Masked(c.IndexerPasswordSealed), CACerts: c.CACerts, DashboardURL: c.DashboardURL,
-		MinLevel: c.MinLevel, Sync: c.Sync, Budget: c.Budget, Version: c.Version, ClusterName: c.ClusterName,
+		MinLevel: c.MinLevel, Sync: c.Sync, Budget: c.Budget, PackBase: c.PackBase, Version: c.Version, ClusterName: c.ClusterName,
 		DetectedAt: httpx.MilliTime(c.DetectedMS), LastTestAt: httpx.MilliTime(c.LastTestMS), LastTestOK: c.LastTestOK,
 		SetupObjects: c.Owned, SetupRunning: c.ClaimToken != "" && c.ClaimUntilMS > s.o.Now().UnixMilli(),
 		Orphaned:  s.orgMissing(ctx, c),
@@ -423,6 +497,12 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 			return user != nil && strings.TrimSpace(*user) != "" && pw != nil && *pw != "" && !integrations.Keep(*pw)
 		}
 		if c.APIURL != oldAPIURL {
+			if c.Pack.Installed != nil || c.Pack.Restart != nil {
+				return nil, invalid("api_url", "NeoDesk installed the content pack on this Wazuh manager: remove the pack first, or make a new connection.")
+			}
+			if packInWork(c) {
+				return nil, ErrPackInWork
+			}
 			if !c.Owned.APIEmpty() {
 				return nil, invalid("api_url", "The setup made objects on this Wazuh API: remove them first (delete the connection with an admin login), or make a new connection.")
 			}
@@ -467,6 +547,14 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 		}
 		c.Budget = *in.Budget
 		changed = append(changed, "request_budget_count")
+	}
+	if in.PackBase != nil && *in.PackBase != c.PackBase {
+		if err := pack.CheckBase(*in.PackBase); err != nil {
+			return nil, invalid("pack_base_rule_id", fmt.Sprintf("The rule id base is a number from %d to %d: the pack's %d rule ids must lie in Wazuh's range for custom rules, %d to %d.",
+				pack.CustomFirst, pack.CustomLast-catalogue.Size+1, catalogue.Size, pack.CustomFirst, pack.CustomLast))
+		}
+		c.PackBase = *in.PackBase
+		changed = append(changed, "pack_base_rule_id")
 	}
 	if in.Sync != nil {
 		flag("sync.agents", &c.Sync.Agents, in.Sync.Agents)
@@ -526,7 +614,7 @@ func (s *Service) Connection(ctx context.Context, id string) (*Connection, error
 func (s *Service) Create(ctx context.Context, in Input, by string) (*Connection, error) {
 	now := s.o.Now().UnixMilli()
 	c := &Connection{
-		ID: "wzc_" + uuid.NewString(), Scope: ScopeServer, Enabled: true, MinLevel: 7, Budget: DefaultBudget,
+		ID: "wzc_" + uuid.NewString(), Scope: ScopeServer, Enabled: true, MinLevel: 7, Budget: DefaultBudget, PackBase: pack.DefaultBase,
 		Sync:      SyncSwitches{Agents: true, Alerts: true, Vulnerabilities: true, SCA: true, Inventory: true},
 		Revision:  1,
 		CreatedBy: by, CreatedMS: now, UpdatedMS: now,
@@ -550,8 +638,12 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 	}
 	now := s.o.Now().UnixMilli()
 	if c.ClaimToken != "" && c.ClaimUntilMS > now {
+		if packInWork(c) {
+			return nil, nil, ErrPackInWork
+		}
 		return nil, nil, ErrBusy
 	}
+	oldAPIURL := c.APIURL
 	changed, err := s.apply(ctx, c, in, false)
 	if err != nil {
 		return nil, nil, err
@@ -560,7 +652,17 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 		return c, nil, nil
 	}
 	c.UpdatedMS = now
-	if err := updateSettings(ctx, s.o.DB, c); err != nil {
+	if hook := s.beforeSettingsWrite; hook != nil {
+		hook()
+	}
+	// A run can leave files to put back after the row was read: the write
+	// itself checks for that when the address changes
+	if err := updateSettingsIf(ctx, s.o.DB, c, c.APIURL != oldAPIURL); err != nil {
+		if errors.Is(err, ErrChanged) {
+			if now, lerr := loadConnection(ctx, s.o.DB, id); lerr == nil && packInWork(now) {
+				return nil, nil, ErrPackInWork
+			}
+		}
 		return nil, nil, err
 	}
 	return c, changed, nil
@@ -594,8 +696,8 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 	if err != nil {
 		return nil, nil, err
 	}
-	if err := claimSetup(ctx, s.o.DB, id, token, setupClaim); err != nil {
-		return nil, nil, ErrBusy
+	if err := claimClean(ctx, s.o.DB, id, token, setupClaim); err != nil {
+		return nil, nil, err
 	}
 	// The remote cleanup and the local writes after it run on a context
 	// of their own, with a deadline
@@ -605,6 +707,9 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 	c, err := loadConnection(work, s.o.DB, id)
 	if err != nil {
 		return nil, nil, err
+	}
+	if packInWork(c) {
+		return nil, nil, ErrPackInWork
 	}
 	res := &DeleteResult{Steps: []SetupStep{}, LeftInWazuh: []string{}}
 	if !admin.Empty() && !c.Owned.IsEmpty() {
@@ -619,17 +724,30 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 		res.Steps = append(res.Steps, steps...)
 		if terr != nil {
 			res.Error = terr.Error()
-			res.LeftInWazuh = c.Owned.Names()
+			res.LeftInWazuh = leftInWazuh(c)
 			return c, res, nil
 		}
 	}
-	res.LeftInWazuh = c.Owned.Names()
+	res.LeftInWazuh = leftInWazuh(c)
 	if err := affected(s.o.DB.Exec(work, `DELETE FROM wazuh_connections WHERE id = ? AND setup_claim_token = ?`, id, token)); err != nil {
 		return nil, nil, err
 	}
 	s.forget(id)
 	res.Deleted = id
 	return c, res, nil
+}
+
+// leftInWazuh names what stays in Wazuh when a connection goes: the
+// setup's objects and the content pack's files, which a removal of the
+// connection doesn't touch (uninstall the pack first to take them away).
+func leftInWazuh(c *Connection) []string {
+	out := c.Owned.Names()
+	if in := c.Pack.Installed; in != nil {
+		for _, f := range in.Files {
+			out = append(out, strings.TrimSuffix(string(f.Kind), "s")+" file "+f.Name)
+		}
+	}
+	return out
 }
 
 // OrgGraceDays is how long an organization must be missing, without a
@@ -681,7 +799,12 @@ func (s *Service) PruneOrganizations(ctx context.Context) {
 		case missing && c.OrgMissingSinceMS == 0:
 			_, _ = s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET org_missing_since_ms = ? WHERE id = ? AND org_missing_since_ms = 0`, now, c.ID)
 		case missing && now-c.OrgMissingSinceMS >= orgGrace.Milliseconds():
-			res, err := s.o.DB.Exec(ctx, `DELETE FROM wazuh_connections WHERE id = ? AND org_missing_since_ms = ? AND `+unclaimed(s.o.DB),
+			// A connection whose content pack run left files to put back
+			// stays until the recovery job put them back
+			if packInWork(c) || auditOwed(c) {
+				continue
+			}
+			res, err := s.o.DB.Exec(ctx, `DELETE FROM wazuh_connections WHERE id = ? AND org_missing_since_ms = ? AND pack_snapshot = '' AND `+unclaimed(s.o.DB),
 				c.ID, c.OrgMissingSinceMS)
 			if err != nil {
 				continue

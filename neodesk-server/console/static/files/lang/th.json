@@ -2589,7 +2589,12 @@
     "action_wazuh_connection_set_up": "Wazuh: ตั้งค่าผู้ใช้ NeoDesk แล้ว",
     "action_device_token_refused": "โทเค็นอุปกรณ์ถูกปฏิเสธซ้ำหลายครั้ง",
     "action_wazuh_events_changed": "เปลี่ยนการตั้งค่าการส่งเหตุการณ์ไปยัง Wazuh แล้ว",
-    "action_wazuh_events_tested": "ทดสอบการส่งเหตุการณ์ไปยัง Wazuh แล้ว"
+    "action_wazuh_events_tested": "ทดสอบการส่งเหตุการณ์ไปยัง Wazuh แล้ว",
+    "action_wazuh_pack_install_failed": "Wazuh: ติดตั้งแพ็กเนื้อหาไม่สำเร็จ",
+    "action_wazuh_pack_installed": "Wazuh: ติดตั้งแพ็กเนื้อหาแล้ว",
+    "action_wazuh_pack_uninstall_failed": "Wazuh: นำแพ็กเนื้อหาออกไม่สำเร็จ",
+    "action_wazuh_pack_uninstalled": "Wazuh: นำแพ็กเนื้อหาออกแล้ว",
+    "action_wazuh_pack_staged": "Wazuh: เตรียมแพ็กเนื้อหาแล้ว รอการรีสตาร์ต"
   },
   "generator": {
     "errors": {
@@ -11764,7 +11769,9 @@
     "time_format": "{member} ต้องเป็นเวลาในรูปแบบ RFC 3339 พร้อมเขตเวลา เช่น {example}",
     "min_version_whole_number": "min_version ต้องเป็นจำนวนเต็มตั้งแต่ 0 ถึง {max}",
     "wazuh_setup_running": "กำลังตั้งค่าหรือลบการเชื่อมต่อนี้อยู่ ลองอีกครั้งเมื่อเสร็จแล้ว",
-    "wazuh_connection_changed_meanwhile": "การเชื่อมต่อเปลี่ยนไปในระหว่างนี้ โหลดใหม่แล้วทำการเปลี่ยนแปลงอีกครั้ง"
+    "wazuh_connection_changed_meanwhile": "การเชื่อมต่อเปลี่ยนไปในระหว่างนี้ โหลดใหม่แล้วทำการเปลี่ยนแปลงอีกครั้ง",
+    "wazuh_pack_busy": "มีการรันแพ็กเนื้อหาอีกรายการกำลังทำงาน หรือกำลังคืนค่ารายการที่หยุดกลางคัน ลองอีกครั้งเมื่อเสร็จแล้ว",
+    "wazuh_pack_in_work": "มีการรันแพ็กเนื้อหากำลังทำงานกับการเชื่อมต่อนี้ หรือยังต้องคืนไฟล์ก่อนหน้า รอจนกว่าจะเสร็จ"
   },
   "wazuh": {
     "title": "Wazuh",
