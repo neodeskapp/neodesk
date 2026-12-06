@@ -558,7 +558,10 @@ func TestLivePack(t *testing.T) {
 		t.Errorf("installed: %+v", st.Installed)
 	}
 	if !reload {
-		active("before the admin's restart, the stock rules")
+		// The manager runs the rules of before until the admin restarts it
+		if id := alerted(t, env, adm); id >= 117000 && id < 119000 {
+			t.Errorf("before the admin's restart analysisd already raises the pack's rule %d", id)
+		}
 	}
 	restarted("the first install")
 	for _, f := range lay.needy {
