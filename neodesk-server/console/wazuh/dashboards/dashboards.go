@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
 )
@@ -135,6 +136,19 @@ func (f fields) clause(c condition) (properties, error) {
 	case "range":
 		field, err := f.require(c.field, "number")
 		return properties{"range": properties{field: properties{"gte": c.minimum}}}, err
+	case "and", "or":
+		var clauses []properties
+		for _, child := range c.children {
+			clause, err := f.clause(child)
+			if err != nil {
+				return nil, err
+			}
+			clauses = append(clauses, clause)
+		}
+		if c.kind == "or" {
+			return properties{"bool": properties{"should": clauses, "minimum_should_match": 1}}, nil
+		}
+		return properties{"bool": properties{"filter": clauses}}, nil
 	}
 	return nil, fmt.Errorf("unsupported filter %q", c.kind)
 }
@@ -185,7 +199,12 @@ func (f fields) visualization(p panel) (properties, error) {
 				schema = "group"
 			}
 		case "filters":
+			field, err := f.require(b.field, "keyword")
+			if err != nil {
+				return nil, err
+			}
 			var named []properties
+			var values []string
 			for _, series := range b.series {
 				if series.label == "" {
 					return nil, fmt.Errorf("no legend label for %q", series.value)
@@ -193,12 +212,15 @@ func (f fields) visualization(p panel) (properties, error) {
 				if _, err := f.clause(oneOf(b.field, series.value)); err != nil {
 					return nil, err
 				}
-				field, err := f.require(b.field, "keyword")
-				if err != nil {
-					return nil, err
-				}
+				value := fmt.Sprintf("%q", series.value)
+				values = append(values, value)
 				named = append(named, properties{"label": series.label, "input": properties{
-					"language": "kuery", "query": fmt.Sprintf("%s: %q", field, series.value),
+					"language": "kuery", "query": field + ": " + value,
+				}})
+			}
+			if b.other != "" {
+				named = append(named, properties{"label": b.other, "input": properties{
+					"language": "kuery", "query": "not " + field + ": (" + strings.Join(values, " or ") + ")",
 				}})
 			}
 			aggs = append(aggs, properties{"id": fmt.Sprint(i + 2), "enabled": true, "type": b.kind,
@@ -387,7 +409,7 @@ func panelUI(p panel) properties {
 			widths[0]["width"] = 325
 		}
 	case len(p.columns) != 0:
-		widths = []properties{{"colIndex": 0, "width": 87}, {"colIndex": 1, "width": 149}}
+		widths = []properties{{"colIndex": 0, "width": 87}, {"colIndex": 1, "width": 262}}
 		for i, column := range p.columns {
 			if column.width > 0 {
 				widths = append(widths, properties{"colIndex": i + 2, "width": column.width})
@@ -403,6 +425,9 @@ func panelUI(p panel) properties {
 		colors := make(map[string]string)
 		for i, series := range p.buckets[1].series {
 			colors[series.label] = chartPalette[i%len(chartPalette)]
+		}
+		if other := p.buckets[1].other; other != "" {
+			colors[other] = chartPalette[len(p.buckets[1].series)%len(chartPalette)]
 		}
 		return properties{"vis": properties{"colors": colors}}
 	default:

@@ -11,6 +11,9 @@ import (
 // events, or over one event and a list NeoDesk keeps in Wazuh.
 const Correlation Kind = "correlation"
 
+// CorrelationGroup selects correlation alerts at any rule base.
+const CorrelationGroup = "neodesk_correlation"
+
 // Ref names a row by kind and key. Children also takes the rows that hang
 // under it in the rule tree (the actions of a sign-in type).
 type Ref struct {
@@ -73,8 +76,8 @@ type CorrelationRow struct {
 	Description string
 	MITRE       []string
 	Compliance  Compliance
-	// Groups are the rule's groups: neodesk, neodesk_<category>, then its
-	// own.
+	// Groups are the shared NeoDesk and correlation groups, the category
+	// group and the rule's own groups.
 	Groups []string
 	// On are the rows whose rules the rule hangs on (if_sid): an event
 	// that reaches one of them is checked against this rule.
@@ -481,7 +484,7 @@ func buildCorrelations() []CorrelationRow {
 	out := make([]CorrelationRow, len(correlationRows))
 	for i, c := range correlationRows {
 		c = c.clone()
-		c.Groups = append([]string{"neodesk", "neodesk_" + string(c.Category)}, c.Groups...)
+		c.Groups = append([]string{"neodesk", "neodesk_" + string(c.Category), CorrelationGroup}, c.Groups...)
 		_, m1 := Resolve(c.On)
 		_, m2 := Resolve(c.Counts)
 		c.Pending = append(m1, m2...)

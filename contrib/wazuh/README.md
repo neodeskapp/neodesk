@@ -470,6 +470,11 @@ when a role changes outside office hours:
 
 ## Correlation rules
 
+The shipped correlation rules carry the `neodesk_correlation` group at
+every rule base. Select it in your own Wazuh rules and dashboards. The
+shipped dashboards also match the original descriptions so that alerts
+already indexed before the group was added still appear.
+
 These rules look at more than one event, or at one event and a list.
 Wazuh keeps the earlier events in its memory for the time frame (a restart
 of the manager forgets them) and counts per agent: NeoDesk's events come

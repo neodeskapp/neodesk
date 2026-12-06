@@ -74,7 +74,7 @@ CHECK_PANELS = r"""(expected) => {
         if (legend) {
             const labels = [...legend.querySelectorAll('.visLegend__button, .eui-textTruncate')].filter(visible);
             if (clips(legend) || outside(legend, tile) ||
-                labels.some(el => el.scrollWidth > el.clientWidth + 2 || outside(el, legend))) {
+                labels.some(el => el.scrollWidth > el.clientWidth || outside(el, legend))) {
                 fail('legend overflows its panel or clips a label');
             }
         }
@@ -177,7 +177,7 @@ def panel_specs(objects, board):
             kind = vis["type"]
             legend = kind == "histogram" and len(vis["aggs"]) > 2
             if kind == "table":
-                fields = {"rule.description"}
+                fields = {"rule.description", "data.neodesk.event.id", "data.neodesk.device.name"}
                 if obj["id"] == "neodesk-latest-events":
                     fields.add("data.neodesk.event.type")
                 if obj["id"] == "neodesk-alerts-by-installation":

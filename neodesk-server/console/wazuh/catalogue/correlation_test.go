@@ -82,7 +82,8 @@ func TestCorrelationRowsAreWellFormed(t *testing.T) {
 				}
 			}
 		}
-		if len(c.Groups) < 2 || c.Groups[0] != "neodesk" || c.Groups[1] != "neodesk_"+string(c.Category) {
+		if len(c.Groups) < 3 || c.Groups[0] != "neodesk" || c.Groups[1] != "neodesk_"+string(c.Category) ||
+			!contains(c.Groups, "neodesk_correlation") {
 			t.Errorf("%s: groups %v", what, c.Groups)
 		}
 		if len(c.On) == 0 {

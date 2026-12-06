@@ -233,7 +233,10 @@ def check_field(field, expected, types, cached):
 def filter_matches(clause, doc):
     kind, term = next(iter(clause.items()))
     if kind == "bool":
-        return not any(filter_matches(filter_, doc) for filter_ in term["must_not"])
+        return (all(filter_matches(child, doc) for child in term.get("filter", []))
+                and not any(filter_matches(child, doc) for child in term.get("must_not", []))
+                and sum(filter_matches(child, doc) for child in term.get("should", []))
+                >= term.get("minimum_should_match", 0))
     if kind == "exists":
         return value(doc, term["field"]) is not None
     field, test = next(iter(term.items()))
@@ -250,9 +253,16 @@ def filter_matches(clause, doc):
 def verify_filter(clause, types, cached):
     kind, term = next(iter(clause.items()))
     if kind == "bool":
-        require(term.keys() == {"must_not"} and term["must_not"], "expected a nonempty negated filter")
-        for filter_ in term["must_not"]:
-            verify_filter(filter_, types, cached)
+        filters = [key for key in ("filter", "must_not", "should") if term.get(key)]
+        require(len(filters) == 1, "expected one nonempty Boolean filter")
+        operator = filters[0]
+        expected = {operator}
+        if operator == "should":
+            expected.add("minimum_should_match")
+            require(term.get("minimum_should_match") == 1, "expected at least one alternative")
+        require(term.keys() == expected, "unexpected keys on Boolean filter")
+        for child in term[operator]:
+            verify_filter(child, types, cached)
     elif kind == "exists":
         check_field(term["field"], field_type(term["field"]), types, cached)
     else:
@@ -274,6 +284,26 @@ def source_filters(obj):
         require(not meta["disabled"] and not meta["negate"] and refs[meta["indexRefName"]]["id"] == PATTERN,
                 "expected an enabled, positive filter on the alerts index pattern")
     return [item["query"] for item in raw["filter"]]
+
+
+def verify_correlation_scope(objects):
+    signin = "NeoDesk: Many failed sign-ins from one address"
+    removal = "NeoDesk: Many devices deleted or banned by one account (a bulk delete counts once)"
+    examples = (
+        ("current sign-in with a site description", ["neodesk", "neodesk_correlation", "neodesk_signin"], "Site rule", True, True),
+        ("current non-sign-in correlation", ["neodesk", "neodesk_correlation", "neodesk_device"], "Site rule", True, False),
+        ("legacy sign-in", ["neodesk", "neodesk_signin"], signin, True, True),
+        ("legacy device removal", ["neodesk", "neodesk_device"], removal, True, False),
+        ("routine sign-in", ["neodesk", "neodesk_signin"], "Successful sign-in", False, False),
+        ("another product", ["neodesk_correlation", "neodesk_signin"], signin, False, False),
+    )
+    for panel in ("correlation-alerts", "latest-correlation-alerts", "brute-force-alerts", "latest-brute-force-alerts"):
+        filters = source_filters(objects[f"visualization/neodesk-{panel}"])
+        for name, groups, description, overview, brute_force in examples:
+            doc = {"rule": {"groups": groups, "description": description}}
+            matched = all(filter_matches(clause, doc) for clause in filters)
+            want = brute_force if "brute-force" in panel else overview
+            require(matched == want, f"{panel}: {name} matched {matched}, expected {want}")
 
 
 def visual_query(obj, filters, body, types, cached):
@@ -311,6 +341,13 @@ def visual_query(obj, filters, body, types, cached):
                 query = entry["input"]
                 require(query["language"] == "kuery", "expected a KQL legend filter")
                 field, term = query["query"].split(": ", 1)
+                if field.startswith("not "):
+                    field = field.removeprefix("not ")
+                    check_field(field, {"keyword"}, types, cached)
+                    quoted = re.findall(r'"(?:[^"\\]|\\.)*"', term)
+                    require(quoted and term == "(" + " or ".join(quoted) + ")", "unsupported KQL exclusion")
+                    named[entry["label"]] = {"bool": {"must_not": {"terms": {field: [json.loads(item) for item in quoted]}}}}
+                    continue
                 check_field(field, {"keyword"}, types, cached)
                 named[entry["label"]] = {"term": {field: json.loads(term)}}
             buckets.append((agg["id"], kind, {"filters": named}))
@@ -493,6 +530,7 @@ def main():
     print("  field refresh found the NeoDesk fields; setting the link format preserved the site's other format")
 
     imported = {key: dashboard.request("/api/saved_objects/" + key) for key in expected}
+    verify_correlation_scope(imported)
     validate_panels(indexer, imported, rows, refreshed)
     check_broken_ndjson(ndjson)
     verify_browser(imported, dashboard, start, end)
