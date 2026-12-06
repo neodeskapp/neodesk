@@ -3,10 +3,11 @@
 # images, for the Wazuh tests: CI runs it once per line of
 # versions.txt, and it runs the same way on a developer's machine.
 #
-#   up.sh start <version> <dir> [--dashboard | --cluster]
+#   up.sh start <version> <dir> [--dashboard] [--cluster | --agent]
 #                                 start the manager and indexer, optionally
-#                                 a dashboard or a manager worker, and
-#                                 write <dir>/env
+#                                 a dashboard, a manager worker, or an
+#                                 agent that carries the label
+#                                 neodesk.device_id, and write <dir>/env
 #   up.sh stop <dir>              remove the containers, the network and <dir>
 #   up.sh logs <dir>              print the containers' logs
 #
@@ -32,11 +33,15 @@ manager_ip="$net_base.10"
 indexer_ip="$net_base.11"
 dashboard_ip="$net_base.12"
 worker_ip="$net_base.13"
+agent_ip="$net_base.14"
 network="$prefix-net"
 manager="$prefix-manager"
 indexer="$prefix-indexer"
 dashboard="$prefix-dashboard"
 worker="$prefix-worker"
+agent="$prefix-agent"
+agent_name="nd-live-agent"
+agent_device="${WZ_AGENT_DEVICE_ID:-990000001}"
 
 logs() {
     for c in "$indexer" "$manager"; do
@@ -49,6 +54,11 @@ logs() {
             docker logs --tail 200 "$c" 2>&1 || true
         fi
     done
+    if docker inspect "$agent" >/dev/null 2>&1; then
+        echo "=== $agent"
+        docker logs --tail 100 "$agent" 2>&1 || true
+        docker exec "$agent" tail -50 /var/ossec/logs/ossec.log 2>&1 || true
+    fi
 }
 
 # stop removes the containers, their volumes and the network, and <dir>
@@ -56,7 +66,7 @@ logs() {
 # start that failed half way.
 stop() {
     local dir="$1"
-    docker rm -f -v "$dashboard" "$worker" "$manager" "$indexer" >/dev/null 2>&1 || true
+    docker rm -f -v "$agent" "$dashboard" "$worker" "$manager" "$indexer" >/dev/null 2>&1 || true
     docker network rm "$network" >/dev/null 2>&1 || true
     if [ -n "$dir" ] && [ -f "$dir/.wz-up" ]; then
         rm -rf "$dir"
@@ -160,10 +170,68 @@ cluster_ready() {
             [{"name":"master","type":"master"},{"name":"worker","type":"worker"}]'
 }
 
+# agent_connected, add_label and start_agent run a Wazuh agent of the
+# manager's version that enrols with the manager and carries the label
+# neodesk.device_id, for the agent sync's live test. Wazuh publishes agent
+# images from 4.13 on; for an older version the agent package from
+# Wazuh's apt repository goes into a plain Ubuntu container. The label is
+# in the agent's own ossec.conf, as NeoDesk's rollout writes it: the API
+# can't set labels.
+agent_connected() {
+    docker exec "$agent" grep -q "status='connected'" /var/ossec/var/run/wazuh-agentd.state
+}
+
+add_label() {
+    docker exec "$agent" sed -i "0,/<\/client>/s|</client>|</client>\n  <labels>\n    <label key=\"neodesk.device_id\">$agent_device</label>\n  </labels>|" \
+        /var/ossec/etc/ossec.conf
+    docker exec "$agent" grep -q "neodesk.device_id" /var/ossec/etc/ossec.conf
+}
+
+start_agent() {
+    local version="$1"
+    if docker manifest inspect "wazuh/wazuh-agent:$version" >/dev/null 2>&1; then
+        # The image starts the agent itself: the label comes with a restart
+        docker run -d --name "$agent" --hostname "$agent_name" --network "$network" --ip "$agent_ip" \
+            -e WAZUH_MANAGER_SERVER="$manager_ip" -e WAZUH_AGENT_NAME="$agent_name" "wazuh/wazuh-agent:$version" >/dev/null
+        wait_for "agent $agent_name" 300 agent_connected
+        add_label
+        # wazuh-control exits 1 while any daemon is still coming up: the state
+        # file is what tells
+        docker exec "$agent" /var/ossec/bin/wazuh-control restart >/dev/null 2>&1 || true
+        sleep 5
+    else
+        # The package doesn't start the agent in a container: the label goes
+        # in before the first start (a restart there doesn't reload it)
+        docker run -d --name "$agent" --hostname "$agent_name" --network "$network" --ip "$agent_ip" ubuntu:24.04 sleep infinity >/dev/null
+        docker exec -e DEBIAN_FRONTEND=noninteractive "$agent" bash -c '
+            set -e
+            apt-get update -qq && apt-get install -y -qq curl gnupg ca-certificates >/dev/null
+            curl -fsS https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --dearmor -o /usr/share/keyrings/wazuh.gpg
+            echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list
+            apt-get update -qq
+            WAZUH_MANAGER='"$manager_ip"' WAZUH_AGENT_NAME='"$agent_name"' apt-get install -y -qq wazuh-agent='"$version"'-1 >/dev/null'
+        docker exec "$agent" /var/ossec/bin/wazuh-control stop >/dev/null 2>&1 || true
+        add_label
+        docker exec "$agent" /var/ossec/bin/wazuh-control start >/dev/null 2>&1 || true
+    fi
+    wait_for "agent $agent_name with its label" 300 agent_connected
+}
+
 start() {
-    local version="$1" dir="$2" mode="${3:-}"
-    if [[ -n "$mode" && "$mode" != --dashboard && "$mode" != --cluster ]]; then
-        echo "up.sh: expected --dashboard or --cluster, got $mode" >&2
+    local version="$1" dir="$2" with_dashboard="" with_cluster="" with_agent=""
+    shift 2
+    for opt in "$@"; do
+        case "$opt" in
+            --dashboard) with_dashboard=1 ;;
+            --cluster) with_cluster=1 ;;
+            --agent) with_agent=1 ;;
+            *) echo "up.sh: expected --dashboard, --cluster or --agent, got $opt" >&2; return 2 ;;
+        esac
+    done
+    # The agent test reads one manager's agents; nothing needs an agent on
+    # a cluster
+    if [[ -n "$with_cluster" && -n "$with_agent" ]]; then
+        echo "up.sh: --cluster and --agent don't go together: start one of them" >&2
         return 2
     fi
     start=$SECONDS
@@ -185,9 +253,10 @@ start() {
     cert admin "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=admin" ""
     cert indexer "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=wazuh.indexer" "DNS:wazuh.indexer,IP:$indexer_ip"
     cert manager "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=wazuh.manager" "DNS:wazuh.manager,IP:$manager_ip"
-    if [[ "$mode" == --dashboard ]]; then
+    if [[ -n "$with_dashboard" ]]; then
         cert dashboard "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=wazuh.dashboard" "DNS:wazuh.dashboard,IP:$dashboard_ip"
-    elif [[ "$mode" == --cluster ]]; then
+    fi
+    if [[ -n "$with_cluster" ]]; then
         cert worker "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=wazuh.worker" "DNS:wazuh.worker,IP:$worker_ip"
     fi
     # The containers read the files as their own users
@@ -213,7 +282,7 @@ admin:
   - "admin"
   description: "Admin of the test run"
 EOF
-    if [[ "$mode" == --dashboard ]]; then
+    if [[ -n "$with_dashboard" ]]; then
         dashboard_password="$(password)"
         hash="$(indexer_hash "$version" "$dashboard_password")"
         cat >> "$dir/internal_users.yml" <<EOF
@@ -302,7 +371,7 @@ sed -i 's|/etc/filebeat/certs/root-ca.pem|/etc/ssl/neodesk/root-ca.pem|; s|/etc/
 install -o wazuh -g wazuh -m 0400 /etc/ssl/neodesk/manager.pem /var/ossec/api/configuration/ssl/server.crt
 install -o wazuh -g wazuh -m 0400 /etc/ssl/neodesk/manager-key.pem /var/ossec/api/configuration/ssl/server.key
 EOF
-    if [[ "$mode" == --cluster ]]; then
+    if [[ -n "$with_cluster" ]]; then
         cat > "$dir/scripts/20-neodesk-cluster.sh" <<'EOF'
 #!/bin/bash
 set -e
@@ -334,7 +403,7 @@ EOF
         echo "API_PASSWORD=$api_password"
     } > "$dir/manager.env"
     chmod 0600 "$dir/manager.env"
-    if [[ "$mode" == --cluster ]]; then
+    if [[ -n "$with_cluster" ]]; then
         printf 'WZ_CLUSTER_KEY=%s\nWZ_CLUSTER_SUBNET=%s\n' "$(openssl rand -hex 16)" "$subnet" >> "$dir/manager.env"
         start_manager "$version" "$dir" "$manager" wazuh.manager "$manager_ip" manager -e WZ_NODE_TYPE=master
         start_manager "$version" "$dir" "$worker" wazuh.worker "$worker_ip" worker -e WZ_NODE_TYPE=worker
@@ -344,7 +413,7 @@ EOF
 
     wait_for "manager API" 420 curl -sf --cacert "$certs/root-ca.pem" -u "wazuh-wui:$api_password" -X POST \
         "https://$manager_ip:55000/security/user/authenticate"
-    if [[ "$mode" == --cluster ]]; then
+    if [[ -n "$with_cluster" ]]; then
         wait_for "worker API" 420 curl -sf --cacert "$certs/root-ca.pem" -u "wazuh-wui:$api_password" -X POST \
             "https://$worker_ip:55000/security/user/authenticate"
         wait_for "two manager nodes" 120 cluster_ready
@@ -354,8 +423,11 @@ EOF
     wait_for "alerts index" 420 sh -c "curl -sf --cacert '$certs/root-ca.pem' -u 'admin:$indexer_password' \
         'https://$indexer_ip:9200/_cat/indices/wazuh-alerts-*' | grep -q wazuh-alerts"
 
-    if [[ "$mode" == --dashboard ]]; then
+    if [[ -n "$with_dashboard" ]]; then
         start_dashboard "$version" "$dir" "$dashboard_password"
+    fi
+    if [[ -n "$with_agent" ]]; then
+        start_agent "$version"
     fi
     {
         echo "WAZUH_VERSION=$version"
@@ -367,9 +439,15 @@ EOF
         echo "WAZUH_API_ADMIN_PASSWORD=$api_password"
         echo "WAZUH_INDEXER_ADMIN_USER=admin"
         echo "WAZUH_INDEXER_ADMIN_PASSWORD=$indexer_password"
-        if [[ "$mode" == --dashboard ]]; then
+        if [[ -n "$with_dashboard" ]]; then
             echo "WAZUH_DASHBOARD_URL=https://$dashboard_ip:5601"
-        elif [[ "$mode" == --cluster ]]; then
+        fi
+        if [[ -n "$with_agent" ]]; then
+            echo "WAZUH_AGENT_NAME=$agent_name"
+            echo "WAZUH_AGENT_IP=$agent_ip"
+            echo "WAZUH_AGENT_DEVICE_ID=$agent_device"
+        fi
+        if [[ -n "$with_cluster" ]]; then
             echo "WAZUH_MASTER_NODE=master"
             echo "WAZUH_WORKER_NODE=worker"
             echo "WAZUH_WORKER_CONTAINER=$worker"
@@ -382,7 +460,7 @@ EOF
 }
 
 case "$cmd" in
-    start) start "${2:?version}" "${3:?dir}" "${4:-}" ;;
+    start) start "${2:?version}" "${3:?dir}" "${@:4}" ;;
     stop) stop "${2:-}" ;;
     logs) logs ;;
     *) echo "up.sh: start, stop or logs" >&2; exit 2 ;;
