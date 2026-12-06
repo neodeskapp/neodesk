@@ -13,8 +13,8 @@
 //
 // The 0011 makes Wazuh load the files right after its rule templates and
 // before a site's own files (see DecodersFile). Every XML file starts with
-// Marker, so the installer and the export can tell the pack's files from a
-// site's.
+// Marker, a line for people; the export uses it not to overwrite a file it
+// didn't write. The installer trusts only its record of what it installed.
 //
 // JSON lines that a Wazuh agent reads from a file or that arrive through
 // POST /events are decoded by Wazuh's own JSON decoder. The decoder file

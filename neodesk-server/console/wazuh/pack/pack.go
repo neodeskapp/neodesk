@@ -33,9 +33,10 @@ const (
 	ManifestFile = "manifest.json"
 )
 
-// Marker is the first line of every XML file of the pack. A file with a
-// pack file's name that lacks it is someone else's: the installer and
-// the export leave it alone.
+// Marker is the first line of every XML file of the pack, for people
+// reading the file. The export doesn't overwrite a file with a pack file's
+// name that lacks it; the installer goes by its record instead, since
+// anyone can copy a line.
 const Marker = "<!-- neodesk-content-pack: generated from NeoDesk's event catalogue -->"
 
 // ManifestName is the name field of the pack's manifest.
