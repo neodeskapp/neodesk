@@ -112,7 +112,7 @@ func (g *general) getSAML(w http.ResponseWriter, r *http.Request) {
 }
 
 // samlFields are what PUT /api/settings/saml takes.
-var samlFields = []string{"enabled", "display_name", "metadata_url", "metadata_xml", "attr_username", "attr_email",
+var samlFields = []string{"enabled", "display_name", "button_icon", "metadata_url", "metadata_xml", "attr_username", "attr_email",
 	"attr_name", "attr_groups", "default_role", "group_role_map", "allow_signup"}
 
 // saveSAML answers PUT /api/settings/saml with any of samlFields:
@@ -170,6 +170,19 @@ func (g *general) saveSAML(w http.ResponseWriter, r *http.Request) {
 		!text("metadata_xml", &metaXML, saml.MaxMetadataBytes) || !flag("enabled", &c.Enabled) ||
 		!flag("allow_signup", &c.AllowSignup) {
 		return
+	}
+	if v := jsreq.Prop(body, "button_icon"); v != nil {
+		s, ok := v.(string)
+		if !ok {
+			bad("settings.saml_invalid_value")
+			return
+		}
+		icon, err := auth.NormalizeButtonIcon(s)
+		if err != nil {
+			kit.JSON(w, r, http.StatusBadRequest, settingRefusal(r, err))
+			return
+		}
+		c.ButtonIcon = icon
 	}
 	if c.DefaultRole != "" && (!auth.ValidRole(c.DefaultRole) || c.DefaultRole == auth.RolePro) {
 		bad("settings.saml_invalid_role")

@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -105,12 +106,15 @@ type samlStatusAnswer struct {
 	Success     bool   `json:"success"`
 	Enabled     bool   `json:"enabled"`
 	DisplayName string `json:"display_name"`
+	// ButtonIcon is the button's icon as a data URL, when one is set.
+	ButtonIcon string `json:"button_icon,omitempty"`
 	// PasswordSignIn: the password form works (A286).
 	PasswordSignIn bool `json:"password_signin"`
 }
 
 // samlStatus answers GET /api/auth/saml/status: whether the sign-in page
-// offers SAML, the button's name, and whether the password form works.
+// offers SAML, the button's name and icon, and whether the password form
+// works.
 func (h *handlers) samlStatus(w http.ResponseWriter, r *http.Request) {
 	c, err := h.samlService().Load(r.Context())
 	if err != nil {
@@ -122,7 +126,9 @@ func (h *handlers) samlStatus(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "SAML status error:", err)
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, samlStatusAnswer{Success: true, Enabled: c.Enabled && c.MetadataXML != "", DisplayName: c.DisplayName, PasswordSignIn: !off})
+	// A stored icon is checked again: only an image leaves here
+	icon, _ := auth.NormalizeButtonIcon(c.ButtonIcon)
+	kit.JSON(w, r, http.StatusOK, samlStatusAnswer{Success: true, Enabled: c.Enabled && c.MetadataXML != "", DisplayName: c.DisplayName, ButtonIcon: icon, PasswordSignIn: !off})
 }
 
 // samlLogin answers GET /api/auth/saml/login?return=: off to the
