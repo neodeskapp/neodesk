@@ -1,6 +1,7 @@
 package integrations
 
 import (
+	"bytes"
 	"encoding/json"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
@@ -127,6 +128,80 @@ type Event struct {
 	// Key, when set, makes Emit keep only the first event with this key
 	// (a session row the signal server reports twice).
 	Key string `json:"-"`
+
+	// rawData is data as the queue stored it, for ExactData.
+	rawData json.RawMessage
+}
+
+// UnmarshalJSON reads an event as the queue stores it and keeps its data
+// as written too, for ExactData. Data itself holds numbers as float64,
+// as the readers of events expect.
+func (e *Event) UnmarshalJSON(b []byte) error {
+	type plain Event
+	var p struct {
+		plain
+		Data json.RawMessage `json:"data,omitempty"`
+	}
+	if err := json.Unmarshal(b, &p); err != nil {
+		return err
+	}
+	*e = Event(p.plain)
+	e.Data, e.rawData = nil, nil
+	if len(p.Data) > 0 && string(p.Data) != "null" {
+		if err := json.Unmarshal(p.Data, &e.Data); err != nil {
+			return err
+		}
+		e.rawData = append(json.RawMessage(nil), p.Data...)
+	}
+	return nil
+}
+
+// ExactData is the event's data with every number as it was written
+// (json.Number): a float64 can't hold every whole number above 2^53, and
+// Data read from the queue has float64. Objects are map[string]any and
+// lists []any. An event that was not read from the queue gives Data
+// written as JSON and read back the same way; a value JSON can't hold is
+// left out.
+func (e Event) ExactData() map[string]any {
+	if e.rawData != nil {
+		if m, err := decodeExact(e.rawData); err == nil {
+			// data changed after it was read: the raw copy is stale
+			if obj, ok := m.(map[string]any); ok && sameKeys(obj, e.Data) {
+				return obj
+			}
+		}
+	}
+	out := make(map[string]any, len(e.Data))
+	for k, v := range e.Data {
+		b, err := json.Marshal(v)
+		if err != nil {
+			continue
+		}
+		if x, err := decodeExact(b); err == nil {
+			out[k] = x
+		}
+	}
+	return out
+}
+
+func sameKeys(a, b map[string]any) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for k := range a {
+		if _, ok := b[k]; !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func decodeExact(b []byte) (any, error) {
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.UseNumber()
+	var x any
+	err := dec.Decode(&x)
+	return x, err
 }
 
 // SourceWazuh marks an event made of data imported from Wazuh

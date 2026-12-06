@@ -1,6 +1,7 @@
 package integrations
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"reflect"
@@ -233,4 +234,42 @@ func TestFieldsForAnotherSink(t *testing.T) {
 			t.Errorf("N gets %v", f)
 		}
 	})
+}
+
+// A sink that needs numbers exactly (the Wazuh target) reads them from
+// ExactData; Data keeps float64 for the other readers.
+func TestExactDataKeepsNumbersAsWritten(t *testing.T) {
+	body := []byte(`{"id":"e1","type":"audit.entry","occurred_at":"2026-12-05T10:15:00.123Z",` +
+		`"data":{"audit":{"seq":9007199254740993,"x":1.0000000000000001},"n":7}}`)
+	var ev Event
+	if err := json.Unmarshal(body, &ev); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := ev.Data["n"].(float64); !ok {
+		t.Fatalf("Data has %T", ev.Data["n"])
+	}
+	exact := ev.ExactData()
+	audit := exact["audit"].(map[string]any)
+	if audit["seq"] != json.Number("9007199254740993") || audit["x"] != json.Number("1.0000000000000001") || exact["n"] != json.Number("7") {
+		t.Fatalf("exact data %v", exact)
+	}
+	// a copy keeps it; data changed after the read is not answered from
+	// the stale copy
+	cp := ev
+	if cp.ExactData()["audit"].(map[string]any)["seq"] != json.Number("9007199254740993") {
+		t.Fatal("a copy lost the exact data")
+	}
+	cp.Data = map[string]any{"other": int64(1) << 60}
+	if got := cp.ExactData(); got["other"] != json.Number("1152921504606846976") || got["audit"] != nil {
+		t.Fatalf("changed data gives %v", got)
+	}
+	// an event that never went through the queue
+	if got := (Event{Data: map[string]any{"seq": int64(9007199254740993)}}).ExactData(); got["seq"] != json.Number("9007199254740993") {
+		t.Fatalf("emitted event gives %v", got)
+	}
+	// the stored form is unchanged
+	again, _ := json.Marshal(ev)
+	if !bytes.Contains(again, []byte(`"data":{"audit":{`)) || bytes.Contains(again, []byte("rawData")) {
+		t.Fatalf("marshalled %s", again)
+	}
 }
