@@ -1,7 +1,7 @@
 {
   "name": "neodesk-wazuh-content-pack",
-  "version": 10,
-  "sha256": "fdf85126ce58ae02f4573a02e1cd622124990fa323cce767b1c5eee49205dcfd",
+  "version": 11,
+  "sha256": "5895f9b0495d47dbd46920c132f3a061c6066a3ad3ffe9f0c3045dff04383f48",
   "event_schema": 1,
   "wazuh": {
     "min": "4.10.0",
@@ -19,21 +19,143 @@
       "name": "0011-neodesk_decoders.xml",
       "kind": "decoders",
       "dir": "etc/decoders",
-      "sha256": "8dbc399db36d959993a5baa96ba9ce4105e7bc2406d4f3a2c60405fd24ce26a2",
+      "sha256": "ff19be7c9dc765036b3aaafdc3501f88390ca435345cadc4ca6894e88d3f68ab",
       "size": 754
     },
     {
       "name": "0011-neodesk_rules.xml",
       "kind": "rules",
       "dir": "etc/rules",
-      "sha256": "2ba618a1abbfe3ca3a76f62742b310d393daa4093db6fba22fca0dda852f4a9e",
-      "size": 135736
+      "sha256": "9580bcc578b06c78eb9c8b0bd49184da2b1cf03a79fd7bb08902b9680b6b2519",
+      "size": 144111
+    },
+    {
+      "name": "0012-neodesk_correlation.xml",
+      "kind": "correlation",
+      "dir": "etc/rules",
+      "sha256": "98425034c6a3655515f005f6a9e890b59eacfd88b30b8dc7b498eca3edd07630",
+      "size": 4098,
+      "needs_lists": [
+        "neodesk-critical-devices",
+        "neodesk-work-hours"
+      ]
+    },
+    {
+      "name": "neodesk-servers",
+      "kind": "list",
+      "dir": "etc/lists",
+      "sha256": "87679fc486d4f64cca34cef93950fd34289832b54697f50323247c58a0988052",
+      "size": 29
+    },
+    {
+      "name": "neodesk-critical-devices",
+      "kind": "list",
+      "dir": "etc/lists",
+      "sha256": "87679fc486d4f64cca34cef93950fd34289832b54697f50323247c58a0988052",
+      "size": 29
+    },
+    {
+      "name": "neodesk-operators",
+      "kind": "list",
+      "dir": "etc/lists",
+      "sha256": "87679fc486d4f64cca34cef93950fd34289832b54697f50323247c58a0988052",
+      "size": 29
+    },
+    {
+      "name": "neodesk-device-agents",
+      "kind": "list",
+      "dir": "etc/lists",
+      "sha256": "87679fc486d4f64cca34cef93950fd34289832b54697f50323247c58a0988052",
+      "size": 29
+    },
+    {
+      "name": "neodesk-work-hours",
+      "kind": "list",
+      "dir": "etc/lists",
+      "sha256": "87679fc486d4f64cca34cef93950fd34289832b54697f50323247c58a0988052",
+      "size": 29
     },
     {
       "name": "neodesk_vectors.jsonl",
       "kind": "vectors",
-      "sha256": "3bf08f3712acb70090e20458e92f76beeded72cbc218725f842f3730e0769c65",
-      "size": 1975816
+      "sha256": "8c7a1bde2f2eb75b48b18dc576e8c13bf6f9acb81039e3c658b052e4a7390f2d",
+      "size": 2028568
+    },
+    {
+      "name": "neodesk_sequences.jsonl",
+      "kind": "sequences",
+      "sha256": "7ba6e78560c639275eca0f84c7931de391d3ebf607015430740c2dd11e90ff82",
+      "size": 138614
     }
-  ]
+  ],
+  "correlation_rules": 7,
+  "sequences": 26,
+  "lists": [
+    {
+      "name": "neodesk-servers",
+      "path": "etc/lists/neodesk-servers",
+      "key": "host name or address of a NeoDesk server or relay (IPv6 in double quotes)",
+      "key_pattern": "^(?:[a-z0-9][a-z0-9.-]{0,252}|[0-9.]{7,15}|\"[0-9a-f:]{2,39}\")$",
+      "value": "server or relay",
+      "value_pattern": "^(?:server|relay)$",
+      "maintained": false,
+      "description": "The NeoDesk servers and relays of this installation, for the endpoint rules of the device audit file.",
+      "used_by": [],
+      "placeholder": "_neodesk_none:no entries yet"
+    },
+    {
+      "name": "neodesk-critical-devices",
+      "path": "etc/lists/neodesk-critical-devices",
+      "key": "NeoDesk device id",
+      "key_pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$",
+      "value": "device name, for people reading the list",
+      "value_pattern": "^[^:\"\\x00-\\x1f\\x7f]{0,200}$",
+      "maintained": false,
+      "description": "Devices whose remote sessions always raise an alert.",
+      "used_by": [
+        117906
+      ],
+      "placeholder": "_neodesk_none:no entries yet"
+    },
+    {
+      "name": "neodesk-operators",
+      "path": "etc/lists/neodesk-operators",
+      "key": "NeoDesk account id",
+      "key_pattern": "^[0-9]{1,20}$",
+      "value": "user name, for people reading the list",
+      "value_pattern": "^[^:\"\\x00-\\x1f\\x7f]{0,200}$",
+      "maintained": true,
+      "description": "Accounts that already started fleet tasks; a large task by an account not in it raises an alert.",
+      "used_by": [],
+      "placeholder": "_neodesk_none:no entries yet"
+    },
+    {
+      "name": "neodesk-device-agents",
+      "path": "etc/lists/neodesk-device-agents",
+      "key": "Wazuh agent id",
+      "key_pattern": "^[0-9]{1,20}$",
+      "value": "NeoDesk device id",
+      "value_pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$",
+      "maintained": false,
+      "description": "Which Wazuh agent runs on which NeoDesk device.",
+      "used_by": [],
+      "placeholder": "_neodesk_none:no entries yet"
+    },
+    {
+      "name": "neodesk-work-hours",
+      "path": "etc/lists/neodesk-work-hours",
+      "key": "NeoDesk device id",
+      "key_pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$",
+      "value": "device name, for people reading the list",
+      "value_pattern": "^[^:\"\\x00-\\x1f\\x7f]{0,200}$",
+      "maintained": false,
+      "description": "Devices that are used only in working hours; a session outside them raises an alert.",
+      "used_by": [
+        117904,
+        117905
+      ],
+      "placeholder": "_neodesk_none:no entries yet"
+    }
+  ],
+  "installer": 2
 }
