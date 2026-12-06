@@ -333,9 +333,11 @@ path. One NeoDesk instance holds the `wazuh-file` lease and appends lines.
 Set `WAZUH_FILE_GID` on the NeoDesk server to the numeric group of the
 agent. The NeoDesk process must be allowed to assign that group, and the
 agent must be able to traverse the host data directory. For Docker,
-[compose.file.yml](compose.file.yml) shows the server data directory bind
-mounted where the host agent can read it. Point the agent at the host
-path and restart it after changing its configuration.
+[compose.file.yml](compose.file.yml) bind mounts just the event directory.
+Create `/var/lib/neodesk/wazuh` on the host with the NeoDesk process's UID
+and group, and give the Wazuh agent access to that group. On an existing
+installation, use NeoDesk's current `PGID` as `WAZUH_FILE_GID`. Point the
+agent at the host path and restart it after changing its configuration.
 
 Only one connection can enable file mode. The agent reading this path
 has a single destination. Before moving the file to a different Wazuh
