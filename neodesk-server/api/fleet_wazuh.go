@@ -1,0 +1,233 @@
+package api
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log"
+	"net/http"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/db"
+)
+
+// The wazuh_agent fleet task (docs/wazuh-agent-job.md): the console's
+// Wazuh service registers the agent and makes one task per device
+// (QueueWazuhAgentTask); the fleet delivers it like any task, adds the
+// enrolment while it seals the answer for the device (wazuhEnrolments),
+// and tells the service of every answer (WazuhAgentJobs.RunAnswered).
+// People can't create, change, run again or retry such a task through
+// the fleet's own routes: what it needs (the registration, the key) is
+// the Wazuh service's.
+
+const (
+	// FleetTypeWazuhAgent is the task type.
+	FleetTypeWazuhAgent = "wazuh_agent"
+	// WazuhAgentCapability is what a client lists in its identity when it
+	// takes the task.
+	WazuhAgentCapability = "wazuh_agent_v1"
+	// WazuhAgentWait is how long a wazuh_agent task waits for its device:
+	// as long as the enrolment key is kept.
+	WazuhAgentWait = 24 * time.Hour
+	// WazuhAgentTimeout is the device's time limit for the job.
+	WazuhAgentTimeout = 900
+)
+
+// WazuhAgentRun is a wazuh_agent run as an answer of its device left it.
+type WazuhAgentRun struct {
+	RunID  int64
+	TaskID int64
+	// Status is the run's state after the answer (db.FleetRun*), Answer
+	// the device's status ("running", "ok", "error", ...)
+	Status string
+	Answer string
+	Result json.RawMessage
+}
+
+// WazuhAgentJobs is what the console's Wazuh service gives the fleet.
+type WazuhAgentJobs interface {
+	// Enrolment is the enrolment object for run runID of the device, for
+	// a sealed answer only; nil when there is none. job is the run's
+	// wazuh_agent object.
+	Enrolment(deviceID string, runID int64, job json.RawMessage) json.RawMessage
+	// RunAnswered is told of each answer of a wazuh_agent run, after the
+	// run was updated. It must not block: the heartbeat waits for it.
+	RunAnswered(deviceID string, run WazuhAgentRun)
+}
+
+type wazuhJobsHolder struct{ jobs WazuhAgentJobs }
+
+// SetWazuhAgentJobs names the console's Wazuh service; nil for none
+// (wazuh_agent tasks then go out without an enrolment).
+func (s *Server) SetWazuhAgentJobs(jobs WazuhAgentJobs) {
+	if jobs == nil {
+		s.fleet.wazuh.Store(nil)
+		return
+	}
+	s.fleet.wazuh.Store(&wazuhJobsHolder{jobs: jobs})
+}
+
+func (s *Server) wazuhJobs() WazuhAgentJobs {
+	if h := s.fleet.wazuh.Load(); h != nil {
+		return h.jobs
+	}
+	return nil
+}
+
+// DeviceCapable reports whether the device's last verified identity
+// lists capability.
+func (s *Server) DeviceCapable(deviceID, capability string) bool {
+	return slices.Contains(s.verifiedIdentity(deviceID).Capabilities, capability)
+}
+
+// FleetRestriction is why the device takes no fleet task, "" when it
+// takes them.
+func (s *Server) FleetRestriction(deviceID string) string {
+	return s.fleetRestriction(deviceID)
+}
+
+// ErrWazuhAgentBusy is a device with a wazuh_agent run still open.
+var ErrWazuhAgentBusy = errors.New("a Wazuh agent task of this device is still open")
+
+// QueueWazuhAgentTask makes a wazuh_agent task for one device and runs
+// it: job is the task's wazuh_agent object without the enrolment.
+// account is the console account it runs for (its device scope holds,
+// as for every task). It answers the task's and the run's ids; a run
+// that was left out (outside the account's scope) is an error.
+func (s *Server) QueueWazuhAgentTask(account, orgID, deviceID, name string, job json.RawMessage) (taskID, runID int64, err error) {
+	if !json.Valid(job) || len(job) > maxScriptBytes {
+		return 0, 0, fmt.Errorf("fleet: the Wazuh agent job is not valid")
+	}
+	fleet := s.db.Fleet()
+	task := &db.FleetTask{Name: name, Type: FleetTypeWazuhAgent, Targets: deviceID, ScheduleType: "immediate",
+		Script: string(job), Timeout: WazuhAgentTimeout, CreatedBy: account, OrgID: orgID}
+	if err := fleet.CreateFleetTask(task); err != nil {
+		return 0, 0, err
+	}
+	queued, skipped, err := s.runFleetTask(account, task, "", &fleetTargets{Devices: []string{deviceID}})
+	if err != nil {
+		return task.ID, 0, err
+	}
+	if queued != 1 || len(skipped) > 0 {
+		runs, _ := fleet.ListFleetRuns(task.ID, 0)
+		reason := "the device was left out"
+		for _, r := range runs {
+			if r.DeviceID == deviceID && r.Output != "" {
+				reason = r.Output
+			}
+		}
+		return task.ID, 0, fmt.Errorf("fleet: %s", strings.TrimSuffix(reason, "."))
+	}
+	runs, err := fleet.ListFleetRuns(task.ID, 0)
+	if err != nil {
+		return task.ID, 0, err
+	}
+	for _, r := range runs {
+		if r.DeviceID == deviceID {
+			return task.ID, r.ID, nil
+		}
+	}
+	return task.ID, 0, fmt.Errorf("fleet: the run was not made")
+}
+
+// fleetWazuhArgs are the arguments of fleet.run for a wazuh_agent task:
+// the job instead of a script.
+type fleetWazuhArgs struct {
+	RunID   int64           `json:"run_id"`
+	TaskID  int64           `json:"task_id"`
+	Type    string          `json:"type"`
+	Timeout int             `json:"timeout_seconds"`
+	Job     json.RawMessage `json:"wazuh_agent"`
+}
+
+// fleetCommandArgs are the arguments of fleet.run for the task's type,
+// and how long the command waits for its device.
+func fleetCommandArgs(task *db.FleetTask, run *db.FleetRun, timeout int) (any, time.Duration) {
+	if task.Type == FleetTypeWazuhAgent {
+		job := json.RawMessage(task.Script)
+		if !json.Valid(job) {
+			job = json.RawMessage(`{}`)
+		}
+		return fleetWazuhArgs{RunID: run.ID, TaskID: task.ID, Type: task.Type, Timeout: timeout, Job: job},
+			WazuhAgentWait + time.Duration(timeout)*time.Second
+	}
+	return fleetRunArgs{RunID: run.ID, TaskID: task.ID, Type: task.Type, Script: task.Script, Shell: "auto", Timeout: timeout},
+		fleetDeliveryWait + time.Duration(timeout)*time.Second
+}
+
+// wazuhEnrolments gives the wazuh_agent commands of a sealed answer
+// their enrolment: a copy of commands with the enrolment in each job that
+// has one. Only the sealed answer calls it, so the key is in no answer
+// that goes out in clear, and never in the stored command.
+func (s *Server) wazuhEnrolments(deviceID string, commands []queuedTelemetryCommand) []queuedTelemetryCommand {
+	jobs := s.wazuhJobs()
+	if jobs == nil {
+		return commands
+	}
+	out := make([]queuedTelemetryCommand, len(commands))
+	copy(out, commands)
+	for i, c := range out {
+		if c.Command != fleetRunCommand {
+			continue
+		}
+		var args map[string]json.RawMessage
+		if json.Unmarshal(c.Args, &args) != nil {
+			continue
+		}
+		var typ string
+		var runID int64
+		if json.Unmarshal(args["type"], &typ) != nil || typ != FleetTypeWazuhAgent || json.Unmarshal(args["run_id"], &runID) != nil {
+			continue
+		}
+		enrolment := jobs.Enrolment(deviceID, runID, args["wazuh_agent"])
+		if enrolment == nil {
+			continue
+		}
+		var job map[string]json.RawMessage
+		if json.Unmarshal(args["wazuh_agent"], &job) != nil || job == nil {
+			continue
+		}
+		job["enrolment"] = enrolment
+		raw, err := json.Marshal(job)
+		if err != nil {
+			continue
+		}
+		args["wazuh_agent"] = raw
+		if raw, err = json.Marshal(args); err != nil {
+			continue
+		}
+		out[i].Args = raw
+	}
+	return out
+}
+
+// wazuhRunAnswered tells the Wazuh service of an answer to a run.
+func (s *Server) wazuhRunAnswered(deviceID string, run *db.FleetRun, answer string, raw json.RawMessage) {
+	jobs := s.wazuhJobs()
+	if jobs == nil || run == nil || run.TaskType != FleetTypeWazuhAgent {
+		return
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			log.Printf("[fleet] the Wazuh service failed on run %d: %v", run.ID, r)
+		}
+	}()
+	jobs.RunAnswered(deviceID, WazuhAgentRun{RunID: run.ID, TaskID: run.TaskID, Status: run.Status, Answer: answer,
+		Result: append(json.RawMessage(nil), raw...)})
+}
+
+// wazuhAgentTaskRefusal is the answer to a change, a run or a retry of a
+// wazuh_agent task through the fleet's routes.
+const wazuhAgentTaskRefusal = "Tasks that install the Wazuh agent are made and started through the device's Wazuh agent action"
+
+// refuseWazuhAgentTask refuses a run or retry of a wazuh_agent task:
+// its enrolment belongs to the Wazuh service. It reports whether it did.
+func refuseWazuhAgentTask(w http.ResponseWriter, task *db.FleetTask) bool {
+	if task.Type != FleetTypeWazuhAgent {
+		return false
+	}
+	writeJSON(w, http.StatusConflict, map[string]any{"error": wazuhAgentTaskRefusal, "code": "wazuh_agent_task"})
+	return true
+}
