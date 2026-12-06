@@ -473,3 +473,5 @@
 | 117718 | 5 | `audit.entry` | `wazuh_suggestion_confirmed` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
 | 117719 | 3 | `audit.entry` | `wazuh_suggestion_rejected` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | – | – |
 | 117720 | 3 | `audit.entry` | `wazuh_agents_synced` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | – | – |
+| 117721 | 7 | `audit.entry` | `neopbx_link_changed` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `gdpr_IV_32.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
+| 117722 | 3 | `audit.entry` | `neopbx_call_started` | `neodesk`, `neodesk_support`, `neodesk_audit_chain` | – | – |

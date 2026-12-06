@@ -529,4 +529,6 @@ var auditRows = []def{
 	row(718, "wazuh_suggestion_confirmed", Admin, 5, tChange, "Suggested links of Wazuh agents confirmed"),
 	row(719, "wazuh_suggestion_rejected", Admin, 3, tNone, "Suggested links of Wazuh agents rejected"),
 	row(720, "wazuh_agents_synced", Admin, 3, tNone, "Wazuh agents synced by hand"),
+	row(721, "neopbx_link_changed", Admin, 7, tConfig, "NeoPBX link changed"),
+	row(722, "neopbx_call_started", Support, 3, tNone, "Call started through NeoPBX"),
 }
