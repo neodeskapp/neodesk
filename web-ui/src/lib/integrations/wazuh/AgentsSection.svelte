@@ -125,7 +125,13 @@
 				}))
 			)
 				return;
-			kept = (await setKeptFields(saved.id, !kept)).kept;
+			try {
+				kept = (await setKeptFields(saved.id, !kept)).kept;
+			} catch (error) {
+				// A refusal can arrive after the server took up one field.
+				await load(saved.id);
+				throw error;
+			}
 		});
 	}
 </script>
