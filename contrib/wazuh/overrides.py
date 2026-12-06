@@ -5,11 +5,11 @@ the pack installed:
 
     /var/ossec/framework/python/bin/python3 overrides.py --pack /neodesk/pack
 
-- The working hours of 117905 and the days of 117906, replaced by hours
+- The working hours of 117904 and the days of 117905, replaced by hours
   around the manager's clock and away from it, and by today and another
   day: the rule that holds is the one Wazuh raises, whatever the time
   of the run (the sequences can only take the clock as it is).
-- 117907 switched off with a condition no event meets: a session to a
+- 117906 switched off with a condition no event meets: a session to a
   critical device raises the session's own rule.
 - 117900 with a time frame of 2 seconds: five failed sign-ins, a pause of
   4 seconds, and the sixth raises nothing; without the pause it raises
@@ -104,16 +104,16 @@ def main():
     away_start = (h + 3) % 22
     away = "!%02d:00 - %02d:00" % (away_start, away_start + 1)  # outside of an hour that isn't now's: now
     today, other = DAYS[now.tm_wday], DAYS[(now.tm_wday + 3) % 7]
-    hours, days = rule_text(args.pack, b + 905), rule_text(args.pack, b + 906)
-    critical, burst = rule_text(args.pack, b + 907), rule_text(args.pack, b + 900)
+    hours, days = rule_text(args.pack, b + 904), rule_text(args.pack, b + 905)
+    critical, burst = rule_text(args.pack, b + 906), rule_text(args.pack, b + 900)
     cases = [
-        ("117905 with hours that hold now, 117906 with another day", [overwrite(hours, time=away), overwrite(days, weekday=other)],
+        ("117904 with hours that hold now, 117905 with another day", [overwrite(hours, time=away), overwrite(days, weekday=other)],
+         [("session", b + 904)]),
+        ("117904 with hours that don't hold now, 117905 with today", [overwrite(hours, time=around), overwrite(days, weekday=today)],
          [("session", b + 905)]),
-        ("117905 with hours that don't hold now, 117906 with today", [overwrite(hours, time=around), overwrite(days, weekday=today)],
-         [("session", b + 906)]),
-        ("117905 and 117906 with hours and a day that don't hold now", [overwrite(hours, time=around), overwrite(days, weekday=other)],
+        ("117904 and 117905 with hours and a day that don't hold now", [overwrite(hours, time=around), overwrite(days, weekday=other)],
          [("session", b + 63)]),
-        ("117907 switched off", [overwrite(critical, off=True), overwrite(hours, time=around), overwrite(days, weekday=other)],
+        ("117906 switched off", [overwrite(critical, off=True), overwrite(hours, time=around), overwrite(days, weekday=other)],
          [("critical", b + 63)]),
         ("117900 with a time frame of 2 s, six failures in a row", [overwrite(burst, timeframe=2)],
          [("fail", None)] * 5 + [("fail", b + 900)]),
