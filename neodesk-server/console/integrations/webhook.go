@@ -194,7 +194,10 @@ func (e *endpoints) Targets(ctx context.Context, ev Event) ([]string, error) {
 	}
 	rows.Close()
 	// targets an event names (Router) get it without subscribing, and
-	// whatever their scope: someone picked them for exactly this
+	// whatever their scope: someone picked them for exactly this. Audit
+	// entries and sign-ins are the exception: they name accounts and
+	// actions of the whole console, so they go to a target of the whole
+	// console only, named or not.
 	named := map[string]bool{}
 	for _, route := range e.s.routers() {
 		for _, id := range route(ctx, ev) {
@@ -205,6 +208,9 @@ func (e *endpoints) Targets(ctx context.Context, ev Event) ([]string, error) {
 	for _, t := range all {
 		if _, own := PresetFor(t.Kind).(OwnSink); own {
 			continue // its own sink delivers to it
+		}
+		if isAuditType(ev.Type) && t.ScopeType != ScopeAll {
+			continue
 		}
 		if named[t.ID] || t.Wants(ev.Type) && e.s.InScope(ctx, t.ScopeType, t.ScopeID, ev) {
 			out = append(out, t.ID)

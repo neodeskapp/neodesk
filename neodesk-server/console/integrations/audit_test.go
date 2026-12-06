@@ -3,6 +3,7 @@ package integrations
 import (
 	"context"
 	"encoding/json"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -339,6 +340,46 @@ func TestAuditEventsCarryTheirDeviceAndOrganization(t *testing.T) {
 		}
 		if !s.InScope(ctx, all.ScopeType, all.ScopeID, dev) || s.InScope(ctx, ScopeOrganization, "org-a", dev) {
 			t.Error("an audit entry of org-a must reach only the target without a scope")
+		}
+	})
+}
+
+// A target an event names gets it whatever its scope, except an audit
+// entry or a sign-in: the webhook sink hands those to targets of the whole
+// console only, also when a router names a scoped one.
+func TestNamedTargetsGetAuditEntriesOnlyWithoutAScope(t *testing.T) {
+	eachWithServer(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		s := newService(t, db, &clock{t: time.Unix(1_800_000_000, 0)}, &audit{})
+		mustExec(t, db, `INSERT INTO organizations (id, name, slug) VALUES ('org1', 'Org 1', 'org1')`)
+		r := newReceiver(t, 200)
+		create := func(name string, scope *string, scopeID *string) string {
+			t.Helper()
+			tg, _, err := s.Create(ctx, Input{Kind: KindWebhook, Name: ptr(name), URL: ptr(r.srv.URL), Events: &[]Type{DeviceOffline},
+				ScopeType: scope, ScopeID: scopeID}, "a")
+			if err != nil {
+				t.Fatal(err)
+			}
+			return tg.ID
+		}
+		whole, scoped := create("whole", nil, nil), create("org", ptr(ScopeOrganization), ptr("org1"))
+		s.AddRouter(func(context.Context, Event) []string { return []string{whole, scoped} })
+		sink := &endpoints{s: s}
+		for ty, want := range map[Type]string{
+			AuditEntry:      whole,
+			SignInFailed:    whole,
+			WorkflowMessage: whole + "," + scoped,
+		} {
+			got, err := sink.Targets(ctx, Event{Type: ty, OrganizationID: "org1"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			sort.Strings(got)
+			w := strings.Split(want, ",")
+			sort.Strings(w)
+			if strings.Join(got, ",") != strings.Join(w, ",") {
+				t.Errorf("%s goes to %v, want %v", ty, got, w)
+			}
 		}
 	})
 }
