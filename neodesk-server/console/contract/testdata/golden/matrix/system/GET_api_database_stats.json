@@ -834,7 +834,19 @@
       },
       {
        "count": 0,
+       "name": "wazuh_alert_keys"
+      },
+      {
+       "count": 0,
+       "name": "wazuh_alerts"
+      },
+      {
+       "count": 0,
        "name": "wazuh_connections"
+      },
+      {
+       "count": 0,
+       "name": "wazuh_cursors"
       },
       {
        "count": 0,
