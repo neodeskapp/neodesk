@@ -182,7 +182,7 @@ func TestARateLimitStopsTheConnection(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
 	defer cancel()
 	_, err = cl.Agents(ctx, AgentQuery{})
-	if !errors.As(err, &re) || re.Kind != KindRateLimited || !strings.Contains(err.Error(), "rest of its minute") {
+	if !errors.As(err, &re) || re.Kind != KindRateLimited || !strings.Contains(err.Error(), "rest of its minute") || re.RetryAt.IsZero() {
 		t.Errorf("a request during the limit: %v", err)
 	}
 	if len(f.calls) != before {

@@ -286,9 +286,9 @@ func (h *handlers) refused(w http.ResponseWriter, r *http.Request, err error) bo
 	case errors.Is(err, core.ErrNotFound):
 		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.integration_not_found", nil))
 	case errors.Is(err, core.ErrBusy):
-		kit.FailCode(w, r, http.StatusConflict, "A setup or a removal is working on this connection; try again when it is done.", "busy")
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_setup_running", nil), "busy")
 	case errors.Is(err, core.ErrChanged):
-		kit.FailCode(w, r, http.StatusConflict, "The connection changed meanwhile; load it again and repeat the change.", "changed")
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_connection_changed_meanwhile", nil), "changed")
 	case errors.Is(err, integrations.ErrNoKey):
 		kit.Fail(w, r, http.StatusServiceUnavailable, kit.T(r, "api_errors.server_cannot_store_secrets_key_file", nil))
 	default:

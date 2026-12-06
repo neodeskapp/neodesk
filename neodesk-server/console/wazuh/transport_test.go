@@ -137,7 +137,7 @@ func TestAnAnswerTooLargeIsAnError(t *testing.T) {
 	}
 	_, err := clientOf(t, s, c).Info(t.Context())
 	var re *RequestError
-	if !errors.As(err, &re) || re.Kind != KindTooLarge || !strings.Contains(err.Error(), "larger than 16 MiB") {
+	if !errors.As(err, &re) || re.Kind != KindTooLarge || !strings.Contains(err.Error(), "larger than NeoDesk reads") {
 		t.Errorf("a large answer: %v", err)
 	}
 }

@@ -59,6 +59,8 @@ type RequestError struct {
 	// Failed are the items Wazuh could not do, for KindPartial and a
 	// request that did none of its items.
 	Failed []Failure
+	// RetryAt is when a rate limit ends, for KindRateLimited.
+	RetryAt time.Time
 }
 
 func (e *RequestError) Error() string {
@@ -169,8 +171,8 @@ func (e *endpoint) send(ctx context.Context, method, path string, query url.Valu
 	if err != nil {
 		var limited *limitedError
 		if errors.As(err, &limited) {
-			return nil, &RequestError{Target: e.target, Kind: KindRateLimited,
-				Message: fmt.Sprintf("Wazuh refused requests for the rest of its minute; NeoDesk waits until %s before it asks again.", limited.until.UTC().Format("15:04:05 UTC"))}
+			return nil, &RequestError{Target: e.target, Kind: KindRateLimited, RetryAt: limited.until,
+				Message: "Wazuh refused requests for the rest of its minute; NeoDesk waits for the minute to end before it asks again."}
 		}
 		return nil, &RequestError{Target: e.target, Kind: KindUnreachable, Message: "gave up waiting for the connection's request budget"}
 	}
@@ -218,15 +220,15 @@ func (e *endpoint) send(ctx context.Context, method, path string, query url.Valu
 	if len(data) > maxAnswer {
 		e.metrics.request(e.connection, e.target, ResultFailed)
 		return nil, &RequestError{Target: e.target, Kind: KindTooLarge, Status: res.StatusCode,
-			Message: fmt.Sprintf("the answer is larger than %d MiB, more than NeoDesk reads.", maxAnswer>>20)}
+			Message: "the answer is larger than NeoDesk reads."}
 	}
 	if res.StatusCode == http.StatusTooManyRequests {
 		until := e.bucket.block(retryAfter(res.Header))
 		e.metrics.request(e.connection, e.target, ResultRateLimited)
 		e.metrics.limited(e.connection)
 		return &answer{Status: res.StatusCode, Header: res.Header, Body: data}, &RequestError{Target: e.target, Kind: KindRateLimited,
-			Status: res.StatusCode, Code: codeOf(data),
-			Message: fmt.Sprintf("Wazuh refused requests for the rest of its minute; NeoDesk waits until %s before it asks again.", until.UTC().Format("15:04:05 UTC"))}
+			Status: res.StatusCode, Code: codeOf(data), RetryAt: until,
+			Message: "Wazuh refused requests for the rest of its minute; NeoDesk waits for the minute to end before it asks again."}
 	}
 	return &answer{Status: res.StatusCode, Header: res.Header, Body: data}, nil
 }
