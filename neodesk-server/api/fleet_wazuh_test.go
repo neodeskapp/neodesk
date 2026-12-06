@@ -92,7 +92,7 @@ func TestWazuhAgentTaskCarriesItsKeyOnlyInTheSealedAnswer(t *testing.T) {
 	if !strings.Contains(stored[0].Args, `"type":"wazuh_agent"`) || strings.Contains(stored[0].Args, `"script"`) {
 		t.Fatalf("stored args %s", stored[0].Args)
 	}
-	if exp := stored[0].ExpiresAt.Std(); exp == nil || time.Until(*exp) > WazuhAgentWait+time.Hour {
+	if exp := stored[0].ExpiresAt.Std(); exp == nil || time.Until(*exp) > WazuhAgentWait+time.Minute {
 		t.Errorf("the command waits until %v, longer than the enrolment is kept", exp)
 	}
 

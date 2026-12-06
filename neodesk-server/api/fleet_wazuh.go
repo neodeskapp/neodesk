@@ -30,7 +30,7 @@ const (
 	// takes the task.
 	WazuhAgentCapability = "wazuh_agent_v1"
 	// WazuhAgentWait is how long a wazuh_agent task waits for its device:
-	// as long as the enrolment key is kept.
+	// as long as the enrolment key is kept (wazuh.EnrolmentWait).
 	WazuhAgentWait = 24 * time.Hour
 	// WazuhAgentTimeout is the device's time limit for the job.
 	WazuhAgentTimeout = 900
@@ -167,8 +167,9 @@ func fleetCommandArgs(task *db.FleetTask, run *db.FleetRun, timeout int) (any, t
 		if !json.Valid(job) {
 			job = json.RawMessage(`{}`)
 		}
-		return fleetWazuhArgs{RunID: run.ID, TaskID: task.ID, Type: task.Type, Timeout: timeout, Job: job},
-			WazuhAgentWait + time.Duration(timeout)*time.Second
+		// Delivered within the time the key is kept; a run that started
+		// keeps its command open for its own time limit (fleetRunAnswer)
+		return fleetWazuhArgs{RunID: run.ID, TaskID: task.ID, Type: task.Type, Timeout: timeout, Job: job}, WazuhAgentWait
 	}
 	return fleetRunArgs{RunID: run.ID, TaskID: task.ID, Type: task.Type, Script: task.Script, Shell: "auto", Timeout: timeout},
 		fleetDeliveryWait + time.Duration(timeout)*time.Second
