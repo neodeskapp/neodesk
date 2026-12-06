@@ -177,7 +177,7 @@ def verify_installation_filter(page):
     expect(other).to_be_visible(timeout=5000)
     first.locator('xpath=ancestor::div[@role="gridcell"]').focus()
     page.keyboard.press("Enter")
-    page.locator('[data-test-subj="filterForValue"]').click(timeout=5000)
+    page.get_by_role("button", name=f"Filter for value: {INSTALLATIONS[0]}", exact=True).click(timeout=5000)
     expect(other).to_have_count(0, timeout=10000)
 
 
