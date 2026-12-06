@@ -510,12 +510,31 @@ func TestBefore413TheAdminRestarts(t *testing.T) {
 	if !strings.Contains(m.audit.all(), "wazuh_pack_staged|") {
 		t.Errorf("audit: %s", m.audit.all())
 	}
-	if again := install(t, s, c.ID); again.Result != PackRestartNeeded {
+	again := install(t, s, c.ID)
+	if again.Result != PackRestartNeeded {
 		t.Errorf("before the restart:%s", dump(again))
 	}
 	m.restartByAdmin()
+	// A new run can already hold the lease before its progress is saved.
+	if ok, err := acquirePackLease(t.Context(), s.o.DB, "starting", c.ID, time.Minute, 0); err != nil || !ok {
+		t.Fatalf("claim for the next run: %v (%v)", ok, err)
+	}
+	if st, err := s.PackStatus(t.Context(), c.ID, false); err != nil || st.Restart == nil || st.Restart.Loaded != "loaded" {
+		t.Fatalf("read during the new claim: %+v (%v)", st, err)
+	}
+	if got := connOf(t, s, c.ID).Pack.Restart; got == nil {
+		t.Fatal("status changed the restart record while another run held the lease")
+	}
+	releasePackLease(t.Context(), s.o.DB, "starting")
 	if st, _ := s.PackStatus(t.Context(), c.ID, false); st.Restart == nil || st.Restart.Loaded != "loaded" {
 		t.Fatalf("after the restart: %+v", st.Restart)
+	}
+	if got := connOf(t, s, c.ID).Pack.Restart; got != nil {
+		t.Fatalf("the observed restart still waits in storage: %+v", got)
+	}
+	st, err := s.PackStatus(t.Context(), c.ID, false)
+	if err != nil || st.Restart != nil || st.Run == nil || st.Run.ID != again.ID || st.Run.Result != PackRestartNeeded {
+		t.Fatalf("subsequent status lost the run or still asks about the restart: %+v (%v)", st, err)
 	}
 	if run := install(t, s, c.ID); run.Result != PackUnchanged || connOf(t, s, c.ID).Pack.Restart != nil {
 		t.Errorf("after the restart:%s", dump(run))

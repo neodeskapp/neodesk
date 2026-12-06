@@ -272,11 +272,14 @@ type Connection struct {
 	PackRun      *runRecord
 	PackSnapshot string
 	PackAudit    string
-	Revision int64
+	Revision     int64
 
 	CreatedBy string
 	CreatedMS int64
 	UpdatedMS int64
+
+	// Exact stored values for the restart confirmation compare-and-swap.
+	packStateJSON, packRunJSON string
 }
 
 // SyncSwitches say what NeoDesk keeps in sync with a connection.
@@ -302,12 +305,12 @@ func scanConnection(row scanner) (*Connection, error) {
 	var c Connection
 	var org sql.NullString
 	var enabled, agents, alerts, vulns, sca, inventory, ok int
-	var owned, packState, packRun string
+	var owned string
 	err := row.Scan(&c.ID, &c.Scope, &org, &c.Name, &enabled, &c.APIURL, &c.APIUser, &c.APIPasswordSealed, &c.IndexerURL,
 		&c.IndexerUser, &c.IndexerPasswordSealed, &c.CACerts, &c.DashboardURL, &c.MinLevel, &agents, &alerts, &vulns, &sca,
 		&inventory, &c.Budget, &c.Version, &c.ClusterName, &c.DetectedMS, &c.LastTestMS, &ok, &c.LastTest, &c.SetupSuffix,
 		&owned, &c.APIPasswordPending, &c.IndexerPasswordPending, &c.ClaimToken, &c.ClaimUntilMS, &c.OrgMissingSinceMS,
-		&c.PackBase, &packState, &packRun, &c.PackSnapshot, &c.PackAudit, &c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS, &c.eventSettingsJSON, &c.loopbackJSON)
+		&c.PackBase, &c.packStateJSON, &c.packRunJSON, &c.PackSnapshot, &c.PackAudit, &c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS, &c.eventSettingsJSON, &c.loopbackJSON)
 	if err != nil {
 		return nil, err
 	}
@@ -319,14 +322,14 @@ func scanConnection(row scanner) (*Connection, error) {
 			return nil, fmt.Errorf("wazuh: the setup's record of %s can't be read: %w", c.ID, err)
 		}
 	}
-	if packRun != "" {
+	if c.packRunJSON != "" {
 		c.PackRun = &runRecord{}
-		if err := json.Unmarshal([]byte(packRun), c.PackRun); err != nil {
+		if err := json.Unmarshal([]byte(c.packRunJSON), c.PackRun); err != nil {
 			return nil, fmt.Errorf("wazuh: the pack installer's run of %s can't be read: %w", c.ID, err)
 		}
 	}
-	if packState != "" {
-		if err := json.Unmarshal([]byte(packState), &c.Pack); err != nil {
+	if c.packStateJSON != "" {
+		if err := json.Unmarshal([]byte(c.packStateJSON), &c.Pack); err != nil {
 			return nil, fmt.Errorf("wazuh: the pack installer's record of %s can't be read: %w", c.ID, err)
 		}
 	}
