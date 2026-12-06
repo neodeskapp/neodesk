@@ -14,6 +14,7 @@ import (
 const (
 	indexPattern = "wazuh-alerts-*"
 	indexRef     = "kibanaSavedObjectMeta.searchSourceJSON.index"
+	panelVersion = "2.19.6" // Oldest supported OpenSearch Dashboards panel format.
 )
 
 type object struct {
@@ -269,7 +270,7 @@ func savedBoard(b board, refs []reference) (object, error) {
 		}
 		id := fmt.Sprint(i + 1)
 		panels = append(panels, properties{
-			"panelIndex": id, "panelRefName": refs[i].Name, "embeddableConfig": properties{},
+			"version": panelVersion, "panelIndex": id, "panelRefName": refs[i].Name, "embeddableConfig": properties{},
 			"gridData": properties{"i": id, "x": x, "y": y, "w": w, "h": h},
 		})
 		x += w

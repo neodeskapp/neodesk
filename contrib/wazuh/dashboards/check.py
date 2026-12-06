@@ -4,6 +4,7 @@ import base64
 import copy
 import json
 import os
+import re
 import ssl
 import subprocess
 import sys
@@ -351,6 +352,8 @@ def validate_panels(indexer, imported, rows, refreshed):
         layout = json.loads(obj["attributes"]["panelsJSON"])
         refs = {ref["name"]: ref for ref in obj["references"]}
         for panel in layout:
+            require(re.fullmatch(r"\d+\.\d+\.\d+", panel.get("version", "")),
+                    f"{obj['id']}: panel {panel['panelIndex']} has no version for the dashboard's browser migration")
             ref = refs[panel["panelRefName"]]
             panels.add(f"{ref['type']}/{ref['id']}")
     require(panels == {key for key, obj in imported.items() if obj["type"] != "dashboard"},
