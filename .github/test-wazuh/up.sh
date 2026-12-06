@@ -3,9 +3,9 @@
 # images, single node, for the Wazuh tests: CI runs it once per line of
 # versions.txt, and it runs the same way on a developer's machine.
 #
-#   up.sh start <version> <dir>   start both, wait until the API takes a
-#                                 sign-in and the alerts index exists, and
-#                                 write <dir>/env for the Go test
+#   up.sh start <version> <dir> [--dashboard]
+#                                 start the manager and indexer, with an
+#                                 optional dashboard, and write <dir>/env
 #   up.sh stop <dir>              remove the containers, the network and <dir>
 #   up.sh logs <dir>              print the containers' logs
 #
@@ -21,8 +21,6 @@
 # connection's CA certificates. WZ_PREFIX (wz-conn) names the containers
 # and the network, so two runs on one machine don't meet.
 #
-# The dashboard joins in phase 2 of the Wazuh build: its container goes
-# after the manager's below, with its own certificate from the same CA.
 set -euo pipefail
 
 cmd="${1:?start, stop or logs}"
@@ -31,15 +29,21 @@ subnet="${WZ_SUBNET:-10.213.0.0/24}"
 net_base="${subnet%.*}"
 manager_ip="$net_base.10"
 indexer_ip="$net_base.11"
+dashboard_ip="$net_base.12"
 network="$prefix-net"
 manager="$prefix-manager"
 indexer="$prefix-indexer"
+dashboard="$prefix-dashboard"
 
 logs() {
     for c in "$indexer" "$manager"; do
         echo "=== $c"
         docker logs --tail 200 "$c" 2>&1 || true
     done
+    if docker inspect "$dashboard" >/dev/null 2>&1; then
+        echo "=== $dashboard"
+        docker logs --tail 200 "$dashboard" 2>&1 || true
+    fi
 }
 
 # stop removes the containers, their volumes and the network, and <dir>
@@ -47,7 +51,7 @@ logs() {
 # start that failed half way.
 stop() {
     local dir="$1"
-    docker rm -f -v "$manager" "$indexer" >/dev/null 2>&1 || true
+    docker rm -f -v "$dashboard" "$manager" "$indexer" >/dev/null 2>&1 || true
     docker network rm "$network" >/dev/null 2>&1 || true
     if [ -n "$dir" ] && [ -f "$dir/.wz-up" ]; then
         rm -rf "$dir"
@@ -88,8 +92,54 @@ wait_for() {
     echo "up.sh: $what ready after $((SECONDS - start))s"
 }
 
+indexer_hash() {
+    docker run --rm --name "$prefix-password" -e JAVA_HOME=/usr/share/wazuh-indexer/jdk \
+        -e WZ_PASSWORD="$2" --entrypoint /usr/share/wazuh-indexer/plugins/opensearch-security/tools/hash.sh \
+        "wazuh/wazuh-indexer:$1" -env WZ_PASSWORD | tail -n1
+}
+
+start_dashboard() {
+    local version="$1" dir="$2" dashboard_password="$3"
+    local install=/usr/share/wazuh-dashboard
+    cat > "$dir/opensearch_dashboards.yml" <<YML
+server.host: "0.0.0.0"
+server.port: 5601
+server.ssl.enabled: true
+server.ssl.key: $install/certs/wazuh-dashboard-key.pem
+server.ssl.certificate: $install/certs/wazuh-dashboard.pem
+opensearch.hosts: ["https://wazuh.indexer:9200"]
+opensearch.ssl.verificationMode: full
+opensearch.ssl.certificateAuthorities: [$install/certs/root-ca.pem]
+opensearch.requestHeadersWhitelist: [authorization, securitytenant]
+opensearch_security.multitenancy.enabled: false
+YML
+    chmod 0644 "$dir/opensearch_dashboards.yml"
+    {
+        echo "DASHBOARD_USERNAME=kibanaserver"
+        echo "DASHBOARD_PASSWORD=$dashboard_password"
+        echo "WAZUH_API_URL=https://wazuh.manager"
+        echo "API_USERNAME=wazuh-wui"
+        echo "API_PASSWORD=$api_password"
+        echo "INDEXER_USERNAME=admin"
+        echo "INDEXER_PASSWORD=$indexer_password"
+    } > "$dir/dashboard.env"
+    docker run -d --name "$dashboard" --hostname wazuh.dashboard --network "$network" --ip "$dashboard_ip" \
+        --env-file "$dir/dashboard.env" \
+        -v "$certs/root-ca.pem:$install/certs/root-ca.pem:ro" \
+        -v "$certs/dashboard.pem:$install/certs/wazuh-dashboard.pem:ro" \
+        -v "$certs/dashboard-key.pem:$install/certs/wazuh-dashboard-key.pem:ro" \
+        -v "$dir/opensearch_dashboards.yml:$install/config/opensearch_dashboards.yml:ro" \
+        "wazuh/wazuh-dashboard:$version" >/dev/null
+    wait_for "dashboard saved objects API" 300 curl -sf --cacert "$certs/root-ca.pem" -u "admin:$indexer_password" \
+        -H 'osd-xsrf: true' "https://$dashboard_ip:5601/api/saved_objects/_find?type=index-pattern"
+}
+
 start() {
-    local version="$1" dir="$2"
+    local version="$1" dir="$2" with_dashboard="${3:-}"
+    if [[ -n "$with_dashboard" && "$with_dashboard" != --dashboard ]]; then
+        echo "up.sh: expected --dashboard, got $with_dashboard" >&2
+        return 2
+    fi
     start=$SECONDS
     stop "$dir"
     # Keys and passwords: nobody else on the machine reads the folder. The
@@ -109,18 +159,20 @@ start() {
     cert admin "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=admin" ""
     cert indexer "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=wazuh.indexer" "DNS:wazuh.indexer,IP:$indexer_ip"
     cert manager "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=wazuh.manager" "DNS:wazuh.manager,IP:$manager_ip"
+    if [[ "$with_dashboard" == --dashboard ]]; then
+        cert dashboard "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=wazuh.dashboard" "DNS:wazuh.dashboard,IP:$dashboard_ip"
+    fi
     # The containers read the files as their own users
     chmod 0644 "$certs"/*.pem
 
-    local api_password indexer_password
+    local api_password indexer_password dashboard_password
     api_password="$(password)"
     indexer_password="$(password)"
 
-    # The indexer's users: only the admin, with the run's password
+    # Give the dashboard service its own password and preserve its standard
+    # security role mapping for kibanaserver.
     local hash
-    hash="$(docker run --rm -e JAVA_HOME=/usr/share/wazuh-indexer/jdk -e WZ_PASSWORD="$indexer_password" \
-        --entrypoint /usr/share/wazuh-indexer/plugins/opensearch-security/tools/hash.sh "wazuh/wazuh-indexer:$version" \
-        -env WZ_PASSWORD | tail -n1)"
+    hash="$(indexer_hash "$version" "$indexer_password")"
     cat > "$dir/internal_users.yml" <<EOF
 _meta:
   type: "internalusers"
@@ -133,12 +185,23 @@ admin:
   - "admin"
   description: "Admin of the test run"
 EOF
+    if [[ "$with_dashboard" == --dashboard ]]; then
+        dashboard_password="$(password)"
+        hash="$(indexer_hash "$version" "$dashboard_password")"
+        cat >> "$dir/internal_users.yml" <<EOF
+
+kibanaserver:
+  hash: "$hash"
+  reserved: true
+  description: "Dashboard server of the test run"
+EOF
+    fi
     chmod 0644 "$dir/internal_users.yml"
 
     # The image's settings folder: config/ in 4.14, the install folder itself
     # in 4.10
     local conf
-    conf="$(docker run --rm --entrypoint sh "wazuh/wazuh-indexer:$version" -c \
+    conf="$(docker run --rm --name "$prefix-config" --entrypoint sh "wazuh/wazuh-indexer:$version" -c \
         'if [ -f /usr/share/wazuh-indexer/config/opensearch.yml ]; then echo /usr/share/wazuh-indexer/config; else echo /usr/share/wazuh-indexer; fi')"
     cat > "$dir/opensearch.yml" <<YML
 network.host: "0.0.0.0"
@@ -238,6 +301,9 @@ EOF
     wait_for "alerts index" 420 sh -c "curl -sf --cacert '$certs/root-ca.pem' -u 'admin:$indexer_password' \
         'https://$indexer_ip:9200/_cat/indices/wazuh-alerts-*' | grep -q wazuh-alerts"
 
+    if [[ "$with_dashboard" == --dashboard ]]; then
+        start_dashboard "$version" "$dir" "$dashboard_password"
+    fi
     {
         echo "WAZUH_VERSION=$version"
         echo "WAZUH_API_URL=https://$manager_ip:55000"
@@ -247,13 +313,16 @@ EOF
         echo "WAZUH_API_ADMIN_PASSWORD=$api_password"
         echo "WAZUH_INDEXER_ADMIN_USER=admin"
         echo "WAZUH_INDEXER_ADMIN_PASSWORD=$indexer_password"
+        if [[ "$with_dashboard" == --dashboard ]]; then
+            echo "WAZUH_DASHBOARD_URL=https://$dashboard_ip:5601"
+        fi
     } > "$dir/env"
     chmod 0600 "$dir/env"
     echo "up.sh: Wazuh $version is up; settings in $dir/env"
 }
 
 case "$cmd" in
-    start) start "${2:?version}" "${3:?dir}" ;;
+    start) start "${2:?version}" "${3:?dir}" "${4:-}" ;;
     stop) stop "${2:-}" ;;
     logs) logs ;;
     *) echo "up.sh: start, stop or logs" >&2; exit 2 ;;

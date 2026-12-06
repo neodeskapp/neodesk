@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Prove the content pack for Wazuh 4.x on real Wazuh managers. CI's
-# contrib job runs it; it runs the same way by hand (Docker, Go and git).
+# Prove the content pack for Wazuh 4.x on real Wazuh services. CI's
+# contrib job runs it; it runs the same way by hand (Docker, Go, git and Python).
 #
-# 1. install.sh and this script pass shellcheck.
+# 1. The installer and test scripts pass shellcheck.
 # 2. The pack package's tests pass, pack/ is what the generator writes
 #    now, and the server binary's `wazuh pack export` writes the same files.
 # 3. The catalogue's ledger of rule ids and its field table keep
@@ -34,6 +34,8 @@
 #      NEODESK_PACK_TEST_FAULT);
 #    - install.sh --uninstall removes the pack. On the first version also
 #      a pack exported with --base 101000, at the moved ids.
+# 5. The dashboards match the generator and pass dashboards/check.sh on
+#    both versions, using the manager, indexer, dashboard and Chromium.
 #
 # A failed step doesn't stop the others; the script exits 1 at the end
 # and lists what failed. WAZUH_VERSIONS="4.14.11" runs only the versions
@@ -78,11 +80,12 @@ for v in "${versions[@]}"; do
     pulls+=("$!")
 done
 
-echo "Checking install.sh and check.sh with shellcheck"
+echo "Checking the pack and dashboard scripts with shellcheck"
 shellcheck_image=koalaman/shellcheck:v0.10.0
 shellcheck_digest=sha256:2097951f02e735b613f4a34de20c40f937a6c8f18ecb170612c88c34517221fb
-docker run --rm --name "$run-shellcheck" --network none --mount "type=bind,source=$here,target=/mnt,readonly" \
-    "$shellcheck_image@$shellcheck_digest" /mnt/install.sh /mnt/check.sh || fail "shellcheck"
+docker run --rm --name "$run-shellcheck" --network none --mount "type=bind,source=$repo,target=/mnt,readonly" \
+    "$shellcheck_image@$shellcheck_digest" /mnt/contrib/wazuh/{install,check}.sh \
+    /mnt/contrib/wazuh/dashboards/{import,check}.sh /mnt/.github/test-wazuh/up.sh || fail "shellcheck"
 
 echo "Running the installer's own tests"
 python3 "$here/neodesk_pack.py" selftest || fail "neodesk_pack.py selftest"
@@ -90,6 +93,10 @@ python3 "$here/neodesk_pack.py" selftest || fail "neodesk_pack.py selftest"
 echo "Running the pack package's tests (pack/ is what the generator writes)"
 (cd "$server" && go test -mod=readonly ./console/wazuh/pack -count=1) ||
     fail "the pack package's tests (pack/ differs from the generator? go test ./console/wazuh/pack -run TestPackIsCheckedIn -update)"
+
+echo "Checking the generated dashboard file"
+(cd "$server" && go test -mod=readonly ./console/wazuh/dashboards -count=1) ||
+    fail "the dashboards package's tests"
 
 echo "Building the server to export the pack"
 if (cd "$server" && go build -mod=readonly -o "$tmp/neodesk-server" .); then
@@ -397,6 +404,18 @@ sys.exit(0 if ok else 1)' || fail "$v: a line for the site's child decoder didn'
     docker rm -f -v "$c" >/dev/null 2>&1 || true
     echo "  Wazuh $v took $((SECONDS - started))s"
 done
+
+echo "Installing Playwright and headless Chromium for both dashboard checks"
+export WZ_DASH_PYTHON="$tmp/dashboard-browser/bin/python"
+if python3 -m venv "$tmp/dashboard-browser" &&
+    "$WZ_DASH_PYTHON" -m pip install --quiet 'playwright==1.64.1' &&
+    "$WZ_DASH_PYTHON" -m playwright install --only-shell chromium; then
+    for v in "${versions[@]}"; do
+        bash "$here/dashboards/check.sh" "$v" || fail "$v: dashboards"
+    done
+else
+    fail "installing Playwright and headless Chromium"
+fi
 
 if [ "${#failures[@]}" -gt 0 ]; then
     echo

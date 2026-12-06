@@ -113,6 +113,78 @@ sudo /var/ossec/bin/wazuh-analysisd -t
 sudo systemctl restart wazuh-manager
 ```
 
+## Dashboards
+
+Open these dashboards under **Dashboard Management → Dashboards** after
+installing the rules and sending NeoDesk events.
+
+| Dashboard | What it shows |
+|---|---|
+| NeoDesk overview | Events by category and alert level, top rules, devices and actors, and the latest events with links to NeoDesk |
+| NeoDesk remote sessions | Starts by time, kind, transport and attendance, top operators and devices, starts by UTC hour, unattended refusals and recent sessions with their duration |
+| NeoDesk sign-ins and accounts | Successes and failures, failures by address and by account when recorded, lockouts, second-factor events and account or role changes |
+| NeoDesk administration and fleet | Audit entries by category, audit entries at level 7 or higher, access changes, and backup and recording activity |
+
+The time picker uses the alert timestamp, when Wazuh handled the event.
+Panels for specific event types fill in as those events reach the alerts index.
+The dashboard file references your tenant's existing `wazuh-alerts-*`
+index pattern.
+
+### Prepare the alert fields
+
+Session duration is shown only in the latest sessions table, in seconds, since
+Wazuh 4.x indexes decoded numbers as keywords.
+
+Open the Wazuh home page once in the tenant that will hold the dashboards.
+Its health check creates the default index pattern with the ID
+`wazuh-alerts-*`, which these saved objects reference. A pattern created
+by hand can have the same title with a different ID. If that prevents the
+health check from creating the default, a dashboard administrator can
+create the default in that tenant through the Saved Objects API. Send
+`POST /api/saved_objects/index-pattern/wazuh-alerts-%2A` with
+`{"attributes":{"title":"wazuh-alerts-*","timeFieldName":"timestamp"}}`.
+
+After alerts arrive, open **Dashboard Management → Index patterns** and
+select `wazuh-alerts-*` in the tenant that will hold the dashboards. Select
+**Refresh field list** and confirm. This makes the indexed
+`data.neodesk.*` fields available to panels. Refresh again if fields are
+added later. The same step is needed on OpenSearch Dashboards 2.19.6
+(Wazuh 4.10.5) and 2.19.7 (Wazuh 4.14.11).
+
+### Import or update
+
+In the dashboard UI, open **Dashboard Management →
+Saved objects → Import** and select
+[`neodesk-dashboards.ndjson`](dashboards/neodesk-dashboards.ndjson). Enable
+overwrite for updates. The four dashboards appear under **Dashboards**.
+
+To import with the script, run this from `contrib/wazuh/` with the dashboard
+URL and a login that can write saved objects in your tenant.
+
+```sh
+bash dashboards/import.sh --url https://dashboard.example.com --user analyst \
+  --password-file /path/to/password
+```
+
+If multitenancy is enabled, select the target tenant in the UI or pass
+`--tenant TENANT` to the script. Leave out `--password-file` to read one
+password line from stdin. Use `--cacert` if the dashboard uses a private
+CA. The script requires HTTPS unless you pass `--allow-http`.
+
+To make the NeoDesk links clickable, edit `data.neodesk.link` on
+`wazuh-alerts-*`. Set the format to **Url** and type to **Link**, use
+`{{rawValue}}` as the URL template and **Open in NeoDesk** as the label,
+then save. The optional `--link-format` import flag applies those settings
+to that field in the selected tenant and preserves the other field
+formats.
+
+### Remove
+
+Run the same import command with `--remove` to delete these dashboards
+and their panels by saved object ID. In the UI, you can delete the four
+dashboards and their NeoDesk searches and visualizations under **Saved
+objects**. The alerts index pattern and its field formats stay in place.
+
 ## Rule ids
 
 The pack uses the 1000 rule ids from 117000 to 117999:
