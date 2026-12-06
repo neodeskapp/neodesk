@@ -2594,7 +2594,8 @@
     "action_wazuh_connection_tested": "Wazuh: підключення перевірено",
     "action_wazuh_connection_set_up": "Wazuh: користувачів NeoDesk налаштовано",
     "action_device_token_refused": "Токени пристроїв неодноразово відхилено",
-    "action_wazuh_events_changed": "Змінено налаштування надсилання подій до Wazuh"
+    "action_wazuh_events_changed": "Змінено налаштування надсилання подій до Wazuh",
+    "action_wazuh_events_tested": "Перевірено надсилання подій до Wazuh"
   },
   "generator": {
     "errors": {

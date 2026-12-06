@@ -2588,7 +2588,8 @@
     "action_wazuh_connection_tested": "Wazuh: đã kiểm tra kết nối",
     "action_wazuh_connection_set_up": "Wazuh: đã thiết lập người dùng NeoDesk",
     "action_device_token_refused": "Mã thông báo thiết bị bị từ chối nhiều lần",
-    "action_wazuh_events_changed": "Đã thay đổi cài đặt gửi sự kiện đến Wazuh"
+    "action_wazuh_events_changed": "Đã thay đổi cài đặt gửi sự kiện đến Wazuh",
+    "action_wazuh_events_tested": "Đã kiểm tra việc gửi sự kiện đến Wazuh"
   },
   "generator": {
     "errors": {

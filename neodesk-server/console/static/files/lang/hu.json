@@ -2588,7 +2588,8 @@
     "action_wazuh_connection_tested": "Wazuh: kapcsolat tesztelve",
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk-felhasználók beállítva",
     "action_device_token_refused": "Eszköztokenek ismételten elutasítva",
-    "action_wazuh_events_changed": "Megváltoztak az események Wazuhba küldésének beállításai"
+    "action_wazuh_events_changed": "Megváltoztak az események Wazuhba küldésének beállításai",
+    "action_wazuh_events_tested": "Az események Wazuhba küldése tesztelve"
   },
   "generator": {
     "errors": {

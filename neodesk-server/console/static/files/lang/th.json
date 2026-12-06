@@ -2588,7 +2588,8 @@
     "action_wazuh_connection_tested": "Wazuh: ทดสอบการเชื่อมต่อแล้ว",
     "action_wazuh_connection_set_up": "Wazuh: ตั้งค่าผู้ใช้ NeoDesk แล้ว",
     "action_device_token_refused": "โทเค็นอุปกรณ์ถูกปฏิเสธซ้ำหลายครั้ง",
-    "action_wazuh_events_changed": "เปลี่ยนการตั้งค่าการส่งเหตุการณ์ไปยัง Wazuh แล้ว"
+    "action_wazuh_events_changed": "เปลี่ยนการตั้งค่าการส่งเหตุการณ์ไปยัง Wazuh แล้ว",
+    "action_wazuh_events_tested": "ทดสอบการส่งเหตุการณ์ไปยัง Wazuh แล้ว"
   },
   "generator": {
     "errors": {

@@ -2586,7 +2586,8 @@
     "action_wazuh_connection_tested": "Wazuh : connexion testée",
     "action_wazuh_connection_set_up": "Wazuh : utilisateurs NeoDesk configurés",
     "action_device_token_refused": "Jetons d'appareil refusés à répétition",
-    "action_wazuh_events_changed": "Paramètres d’envoi des événements à Wazuh modifiés"
+    "action_wazuh_events_changed": "Paramètres d’envoi des événements à Wazuh modifiés",
+    "action_wazuh_events_tested": "Envoi des événements à Wazuh testé"
   },
   "generator": {
     "errors": {
