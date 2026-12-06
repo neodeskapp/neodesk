@@ -18,6 +18,9 @@ type Client interface {
 	// Supported says why NeoDesk can't work with version v, "" when it
 	// can.
 	Supported(v Version) string
+	// Untested says that version v is older than the oldest version
+	// NeoDesk is tested with, "" when it isn't: a warning, not a refusal.
+	Untested(v Version) string
 	// Capabilities says what NeoDesk can do with a server of version v,
 	// and why not where it can't.
 	Capabilities(v Version) []Capability

@@ -167,6 +167,7 @@ func TestTheTestFollowsTheVersion(t *testing.T) {
 		message string
 	}{
 		{"4.10.5", true, ""},
+		{"4.9.2", true, "Wazuh 4.9.2 is older than the oldest version NeoDesk is tested with (4.10): it should work, but nothing proves it."},
 		{"4.7.5", false, "Wazuh 4.7.5 is too old: NeoDesk works with Wazuh 4.8.0 and later."},
 		{"5.0.0", false, "Wazuh 5.0.0 is not supported yet: NeoDesk works with Wazuh 4.x from 4.8.0 on."},
 	} {
@@ -189,7 +190,21 @@ func TestTheTestFollowsTheVersion(t *testing.T) {
 		if res.OK != tc.ok || res.Version != tc.version {
 			t.Errorf("%s: ok %v version %q", tc.version, res.OK, res.Version)
 		}
+		if tc.ok && tc.message != "" {
+			// Older than tested: a warning on the version, the test still passes
+			if st := stages["api.version"]; st.State != StateWarning || st.Message != tc.message || stages["api.permission agent:read on agent:id:*"].State != StateOK {
+				t.Errorf("%s version: %+v", tc.version, st)
+			}
+			after, _ := s.Connection(t.Context(), c.ID)
+			if !after.LastTestOK {
+				t.Errorf("%s: the warning failed the test", tc.version)
+			}
+			continue
+		}
 		if tc.ok {
+			if st := stages["api.version"]; st.State != StateOK {
+				t.Errorf("%s version: %+v", tc.version, st)
+			}
 			inv := stages["indexer.index wazuh-states-inventory-*"]
 			if inv.State != StateSkipped || inv.Message != "Wazuh has inventory from version 4.13 on." {
 				t.Errorf("%s inventory: %+v", tc.version, inv)

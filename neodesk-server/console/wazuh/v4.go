@@ -26,6 +26,11 @@ import (
 // Wazuh's support.
 var v4Min = V(4, 8, 0)
 
+// v4Tested is the oldest version CI tests NeoDesk with
+// (.github/test-wazuh/versions.txt) and the content pack's minimum. 4.8
+// and 4.9 still work; the test warns that they are untested.
+var v4Tested = V(4, 10, 0)
+
 // v4Capabilities are the 4.x features that not every 4.x has.
 var v4Capabilities = []struct {
 	id, name string
@@ -223,6 +228,14 @@ func (c *v4) Supported(v Version) string {
 		return fmt.Sprintf("Wazuh %s is too old: NeoDesk works with Wazuh %s and later.", v, v4Min)
 	}
 	return ""
+}
+
+func (c *v4) Untested(v Version) string {
+	if v.AtLeast(v4Tested) {
+		return ""
+	}
+	return fmt.Sprintf("Wazuh %s is older than the oldest version NeoDesk is tested with (%d.%d): it should work, but nothing proves it.",
+		v, v4Tested.Major, v4Tested.Minor)
 }
 
 func (c *v4) Capabilities(v Version) []Capability {

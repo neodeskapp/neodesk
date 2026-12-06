@@ -144,7 +144,11 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 			if info.Cluster.Running && info.Cluster.Name != "" {
 				msg += ", cluster " + info.Cluster.Name
 			}
-			res.add(Stage{ID: StageAPIVersion, State: StateOK, Message: msg + "."})
+			if warn := client.Untested(info.Version); warn != "" {
+				res.add(Stage{ID: StageAPIVersion, State: StateWarning, Message: warn})
+			} else {
+				res.add(Stage{ID: StageAPIVersion, State: StateOK, Message: msg + "."})
+			}
 			res.Capabilities = client.Capabilities(version)
 		}
 	} else {

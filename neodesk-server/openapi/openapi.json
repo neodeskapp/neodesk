@@ -120001,7 +120001,7 @@
         },
         "state": {
          "type": "string",
-         "description": "How it went: ok; failed; warning, which doesn't fail the test (an indexer that is yellow, an index pattern with nothing to read yet); skipped, when an earlier stage failed or it doesn't apply to this version",
+         "description": "How it went: ok; failed; warning, which doesn't fail the test (a Wazuh older than the oldest version NeoDesk is tested with, 4.10; an indexer that is yellow; an index pattern with nothing to read yet); skipped, when an earlier stage failed or it doesn't apply to this version",
          "enum": [
           "ok",
           "failed",

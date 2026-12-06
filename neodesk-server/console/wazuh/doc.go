@@ -56,7 +56,7 @@
 //
 // The connection test (check.go) runs stage by stage: the API is
 // reachable, its certificate is trusted, the user signs in, the version is
-// supported, the user holds each permission of the role the client names
+// supported (a version older than the oldest one CI tests is a warning), the user holds each permission of the role the client names
 // and is denied none of them on a narrower resource; then the same for the
 // indexer, and that each index pattern NeoDesk reads is readable. It names
 // every missing permission and every unreadable index pattern. Its
