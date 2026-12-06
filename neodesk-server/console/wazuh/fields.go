@@ -141,7 +141,7 @@ func (s *Service) KeepFields(ctx context.Context, connID string) (*FieldsView, e
 			return nil, err
 		}
 	}
-	if err := s.writeFields(ctx, c); err != nil {
+	if err := s.writeFields(ctx, c, nil); err != nil && !errors.Is(err, errFieldsChanged) {
 		return nil, err
 	}
 	return s.Fields(ctx, connID)
@@ -195,7 +195,28 @@ func (s *Service) ReleaseFields(ctx context.Context, connID string) (int, error)
 	if s.o.Fields == nil {
 		return 0, ErrNoFields
 	}
-	return s.o.Fields.Release(ctx, keeperOf(connID))
+	return s.o.Fields.Release(ctx, keeperOf(connID), lockConnection(connID))
+}
+
+// lockConnection is the guard of a release: it locks the connection's
+// row first, the head of the lock order of kept fields (connection,
+// definitions, values), which a keeper's write takes too (stillKeeper).
+func lockConnection(connID string) func(ctx context.Context, tx *store.Tx) error {
+	return func(ctx context.Context, tx *store.Tx) error {
+		_, err := tx.Exec(ctx, `UPDATE wazuh_connections SET revision = revision WHERE id = ?`, connID)
+		return err
+	}
+}
+
+// errFieldsChanged is a keeper's write that found a link or a device of
+// the connection changed since it computed the values: it writes
+// nothing, and the next sync writes them from what is there then.
+var errFieldsChanged = errors.New("wazuh: the kept device fields were not written: a link or a device changed meanwhile; the next sync writes them")
+
+// linkSeen is a link as writeFields read it.
+type linkSeen struct {
+	deviceID, rowKey string
+	rev              int64
 }
 
 // writeFields writes the kept fields of every device the connection
@@ -204,7 +225,11 @@ func (s *Service) ReleaseFields(ctx context.Context, connID string) (int, error)
 // still the keeper with the agent sync on: a release, a switch-off or an
 // orphaned organization that commits first wins, and the write changes
 // nothing. A link counts only while it fits the device's organization.
-func (s *Service) writeFields(ctx context.Context, c *Connection) error {
+// Under the connection's lock the write checks that the links (each by
+// its row and revision) and, for a connection of an organization, its
+// devices are still the ones it computed from; errFieldsChanged when
+// not. A sync's write (run) also needs the sync's generation and claim.
+func (s *Service) writeFields(ctx context.Context, c *Connection, run *syncRun) error {
 	if s.o.Fields == nil {
 		return nil
 	}
@@ -222,6 +247,10 @@ func (s *Service) writeFields(ctx context.Context, c *Connection) error {
 	linked, err := loadAgents(ctx, s.o.DB, `connection_id = ? AND gone_ms = 0 AND device_id <> ''`, c.ID)
 	if err != nil {
 		return err
+	}
+	seen := map[string]linkSeen{}
+	for _, a := range linked {
+		seen[a.AgentID] = linkSeen{a.DeviceID, a.RowKey, a.Rev}
 	}
 	byDevice := map[string]*AgentRow{}
 	for _, a := range linked {
@@ -276,12 +305,81 @@ func (s *Service) writeFields(ctx context.Context, c *Connection) error {
 		s.beforeFieldsWrite()
 	}
 	_, err = s.o.Fields.WriteKept(ctx, keeperOf(c.ID), func(ctx context.Context, tx *store.Tx) error {
-		return stillKeeper(ctx, tx, c.ID)
+		if err := run.guard(ctx, tx); err != nil {
+			return err
+		}
+		if err := stillKeeper(ctx, tx, c.ID); err != nil {
+			return err
+		}
+		return s.sameLinks(ctx, tx, c, seen, devices)
 	}, sets)
 	if errors.Is(err, devicefields.ErrNotKeeper) {
 		return nil
 	}
 	return err
+}
+
+// sameLinks checks in tx, under shared locks of the rows on PostgreSQL,
+// that the connection's links are the ones seen, each on the row and at
+// the revision read (a device that changed organization or was deleted
+// ended its link and moved the revision), and for a connection of an
+// organization that its devices are the ones read (a device moving out
+// waits for this write and then clears its values).
+func (s *Service) sameLinks(ctx context.Context, tx *store.Tx, c *Connection, seen map[string]linkSeen, devices map[string]device) error {
+	share := s.o.DB.Pick("", " FOR SHARE")
+	rows, err := tx.Query(ctx, `SELECT agent_id, device_id, row_key, rev FROM wazuh_agents
+		WHERE connection_id = ? AND gone_ms = 0 AND device_id <> ''`+share, c.ID)
+	if err != nil {
+		return err
+	}
+	now := map[string]linkSeen{}
+	for rows.Next() {
+		var id string
+		var l linkSeen
+		if err := rows.Scan(&id, &l.deviceID, &l.rowKey, &l.rev); err != nil {
+			rows.Close()
+			return err
+		}
+		now[id] = l
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	if len(now) != len(seen) {
+		return errFieldsChanged
+	}
+	for id, l := range seen {
+		if now[id] != l {
+			return errFieldsChanged
+		}
+	}
+	if c.Scope != ScopeOrganization {
+		return nil
+	}
+	rows, err = tx.Query(ctx, `SELECT device_id FROM org_devices WHERE org_id = ?`+share, c.OrgID)
+	if err != nil {
+		return err
+	}
+	in := map[string]bool{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return err
+		}
+		in[id] = true
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for id := range devices {
+		if !in[id] {
+			return errFieldsChanged
+		}
+	}
+	return nil
 }
 
 // stillKeeper locks the connection's row in tx and checks that it keeps

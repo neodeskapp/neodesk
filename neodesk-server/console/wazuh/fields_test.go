@@ -364,3 +364,58 @@ func TestKeepFieldsAdoptsAFittingReleasedDefinition(t *testing.T) {
 		}
 	})
 }
+
+// Kept values follow the link and the organization: a keeper's write
+// computed before a person unlinked the agent, or before a device left
+// the connection's organization, writes nothing; the next sync writes
+// what is there then.
+func TestKeptValuesFollowTheLinkAndTheOrganization(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, df := fieldFleet(t, db)
+		ctx := t.Context()
+		fl.device("100000001", "pc-01", "", "acme")
+		fl.device("100000002", "pc-02", "", "acme")
+		c, f := fl.connection(ScopeOrganization, "acme", active("001", "pc-01", ""))
+		fl.sync(c)
+		if _, err := fl.s.Link(ctx, c.ID, "001", "100000001", "admin"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := fl.s.KeepFields(ctx, c.ID); err != nil {
+			t.Fatal(err)
+		}
+		// A person unlinks the agent while the sync computes its values
+		newer := active("001", "pc-01", "")
+		newer.Version = "Wazuh v4.14.12"
+		f.set(newer)
+		fl.s.beforeFieldsWrite = func() {
+			if _, _, err := fl.s.Unlink(ctx, c.ID, "001", "admin"); err != nil {
+				t.Errorf("unlink: %v", err)
+			}
+		}
+		fl.next()
+		res := fl.sync(c)
+		fl.s.beforeFieldsWrite = nil
+		want := "100000001 wazuh_agent=No agent,100000002 wazuh_agent=No agent"
+		if got := strings.Join(keptValuesText(t, df, c.ID), ","); got != want {
+			t.Errorf("after the unlink:\n got  %s\n want %s", got, want)
+		}
+		if len(res.Notes) != 1 || !strings.Contains(res.Notes[0], "kept device fields were not written") {
+			t.Errorf("notes: %q", res.Notes)
+		}
+		// Device 2 moves to globex while the sync computes: what the move
+		// does in its transaction (db package), values cleared
+		fl.s.beforeFieldsWrite = func() {
+			fl.exec(`UPDATE org_devices SET org_id = 'globex' WHERE device_id = '100000002'`)
+			fl.exec(`DELETE FROM device_field_values WHERE device_id = '100000002'`)
+		}
+		fl.next()
+		fl.sync(c)
+		fl.s.beforeFieldsWrite = nil
+		if got := strings.Join(keptValuesText(t, df, c.ID), ","); got != "100000001 wazuh_agent=No agent" {
+			t.Errorf("after the move: %s", got)
+		}
+		if n, _ := countRows(t, db, `SELECT COUNT(*) FROM device_field_values WHERE device_id = '100000002'`); n != 0 {
+			t.Errorf("the moved device has %d values of acme's connection", n)
+		}
+	})
+}

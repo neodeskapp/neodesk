@@ -709,7 +709,9 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 		if err := updateSettingsIn(ctx, s.o.DB, tx, c, c.APIURL != oldAPIURL); err != nil {
 			return err
 		}
-		if off {
+		// Another manager or group: the values read from the old one go
+		// too; the next sync writes them from the new one
+		if off || repoint {
 			if err := s.clearFields(ctx, tx, c.ID); err != nil {
 				return fmt.Errorf("wazuh: the kept device fields can't be cleared: %w", err)
 			}
@@ -730,9 +732,6 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 			}
 		}
 		return nil, nil, err
-	}
-	if repoint {
-		_ = s.writeFields(ctx, c)
 	}
 	return c, changed, nil
 }
@@ -801,7 +800,7 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 	// The kept fields go back to people first; if that fails the
 	// connection stays and the error is the answer
 	if s.o.Fields != nil {
-		if _, err := s.o.Fields.Release(work, keeperOf(id)); err != nil {
+		if _, err := s.o.Fields.Release(work, keeperOf(id), lockConnection(id)); err != nil {
 			return nil, nil, fmt.Errorf("wazuh: the kept device fields can't be released: %w", err)
 		}
 	}
@@ -878,7 +877,7 @@ func (s *Service) PruneOrganizations(ctx context.Context) {
 			// before anyone may edit them; marked only once that worked, so
 			// a failure is tried again a minute later
 			if s.o.Fields != nil {
-				if _, err := s.o.Fields.Release(ctx, keeperOf(c.ID)); err != nil {
+				if _, err := s.o.Fields.Release(ctx, keeperOf(c.ID), lockConnection(c.ID)); err != nil {
 					continue
 				}
 			}
@@ -899,7 +898,7 @@ func (s *Service) PruneOrganizations(ctx context.Context) {
 			}
 			forgetConnectionRows(ctx, s.o.DB, c.ID)
 			if s.o.Fields != nil {
-				_, _ = s.o.Fields.Release(ctx, keeperOf(c.ID))
+				_, _ = s.o.Fields.Release(ctx, keeperOf(c.ID), nil)
 			}
 			s.forget(c.ID)
 			if s.o.Audit != nil {

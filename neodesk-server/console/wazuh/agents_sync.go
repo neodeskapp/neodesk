@@ -309,7 +309,13 @@ func (s *Service) syncAgents(wazuhCtx, dbCtx context.Context, c *Connection, run
 	if stop(s.relink(dbCtx, c, run, now, res)) {
 		return res
 	}
-	if err := s.writeFields(dbCtx, c); err != nil && res.Error == "" {
+	switch err := s.writeFields(dbCtx, c, run); {
+	case err == nil:
+	case errors.Is(err, errFieldsChanged):
+		res.Notes = append(res.Notes, "the kept device fields were not written: a link or a device changed meanwhile; the next sync writes them")
+	case errors.Is(err, errSuperseded):
+		stop(err)
+	case res.Error == "":
 		res.Error = "the kept device fields can't be written: " + err.Error()
 	}
 	return res
