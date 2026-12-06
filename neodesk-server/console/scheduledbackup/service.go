@@ -30,6 +30,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/backup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
@@ -62,6 +63,8 @@ type Backups interface {
 type Options struct {
 	Store   *store.DB
 	Backups Backups
+	// Audit records backups made by the timer.
+	Audit *auditlog.Log
 	// DataDir is DATA_DIR; the default destination is
 	// DATA_DIR/scheduled-backups.
 	DataDir string
@@ -803,7 +806,12 @@ func (s *Service) Run(ctx context.Context) {
 			if s.o.Lease != nil && !s.o.Lease() {
 				continue
 			}
-			skip, _, err := s.RunIfDue(ctx)
+			skip, result, err := s.RunIfDue(ctx)
+			if result != nil && s.o.Audit != nil {
+				if auditErr := s.o.Audit.Write(ctx, 0, "backup_created", "Scheduled full backup created ("+filepath.Base(result.Filename)+")", ""); auditErr != nil {
+					logging.Logf("backup", "Scheduled backup audit: %s", auditErr.Error())
+				}
+			}
 			if skip == nil || err != nil {
 				jobs.Ran(ctx, err)
 			}

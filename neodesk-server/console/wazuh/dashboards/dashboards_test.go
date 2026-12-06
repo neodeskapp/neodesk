@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"flag"
 	"os"
+	"slices"
 	"testing"
 )
 
@@ -52,6 +53,27 @@ func TestCatalogueFilters(t *testing.T) {
 			t.Errorf("accepted a missing catalogue value for %s", filter.field)
 		}
 	}
+}
+
+func TestBackupActivityIncludesBackupActions(t *testing.T) {
+	for _, board := range boards() {
+		for _, panel := range board.panels {
+			if panel.id != "backups" {
+				continue
+			}
+			actions := panel.filters[0].values
+			for _, action := range []string{"backup_created", "backup_downloaded"} {
+				if !slices.Contains(actions, action) {
+					t.Errorf("Backup activity omits %s", action)
+				}
+			}
+			if panel.pageSize < len(actions) {
+				t.Errorf("Backup activity has room for %d of its %d actions", panel.pageSize, len(actions))
+			}
+			return
+		}
+	}
+	t.Fatal("Backup activity panel is missing")
 }
 
 func TestDurationIsKeyword(t *testing.T) {

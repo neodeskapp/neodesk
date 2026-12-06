@@ -78,15 +78,14 @@ func (g *general) verifyAudit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	details := "Hash chain checked: " + strconv.FormatInt(rep.Checked, 10) + " entries"
-	if rep.OK {
-		details += ", whole up to chain number " + strconv.FormatInt(rep.Head.Seq, 10)
-	} else {
-		details += ", broken: " + rep.Problem.Message
-	}
-	_ = g.d.LogAction(r, "audit_verified", details)
 	if !rep.OK {
+		details += ", broken at chain number " + strconv.FormatInt(rep.Problem.Seq, 10) + " (" + rep.Problem.Reason + ")"
+		if err := g.d.LogAction(r, "audit_chain_broken", details); err != nil {
+			g.log.Error("Write broken audit chain entry:", err)
+		}
 		kit.JSON(w, r, http.StatusConflict, map[string]any{"success": false, "error": rep.Problem.Message, "code": "audit_chain_broken", "data": rep})
 		return
 	}
+	_ = g.d.LogAction(r, "audit_verified", details+", whole up to chain number "+strconv.FormatInt(rep.Head.Seq, 10))
 	kit.OK(w, r, rep)
 }

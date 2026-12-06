@@ -75,6 +75,7 @@ func TestOutcomeAndSeverity(t *testing.T) {
 		{"signin.failed", "anything", "failure"},
 		{"signin.locked_out", "login_locked_out", "failure"},
 		{"audit.entry", "api_token_refused", "failure"},
+		{"audit.entry", "audit_chain_broken", "failure"},
 		{"audit.entry", "role_changed", "success"},
 		{"session.started", "session_started", "success"},
 	} {

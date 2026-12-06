@@ -141,7 +141,7 @@ func TestDownloads(t *testing.T) {
 			t.Errorf("entries %s", names)
 		}
 		// the size in decimal units, as humanize writes it
-		mb := regexp.MustCompile(`^backup_created\|Full backup downloaded \(\d+(\.\d)? (kB|MB)\)\|127\.0\.0\.1\|1$`)
+		mb := regexp.MustCompile(`^backup_downloaded\|Full backup downloaded \(\d+(\.\d)? (kB|MB)\)\|127\.0\.0\.1\|1$`)
 		if rows := w.AuditRows(); len(rows) != 1 || !mb.MatchString(rows[0]) {
 			t.Errorf("audit %q", rows)
 		}
@@ -158,7 +158,7 @@ func TestDownloads(t *testing.T) {
 			!strings.Contains(res.Body, "\n  \"_backend\": \"neodesk\",\n  \"console\": {\n    \"settings\": ") {
 			t.Errorf("snapshot does not start the way Node's does (%d bytes)", len(res.Body))
 		}
-		kb := regexp.MustCompile(`^backup_created\|Config snapshot downloaded \(\d+ kB\)\|127\.0\.0\.1\|1$`)
+		kb := regexp.MustCompile(`^backup_downloaded\|Config snapshot downloaded \(\d+ kB\)\|127\.0\.0\.1\|1$`)
 		if rows := w.AuditRows(); len(rows) != 2 || !kb.MatchString(rows[1]) {
 			t.Errorf("audit %q", rows)
 		}

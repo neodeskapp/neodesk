@@ -2,6 +2,7 @@ package settings_test
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -72,8 +73,8 @@ func TestAuditVerifyAnswersTheFirstEntryThatDoesNotFit(t *testing.T) {
 		if got := lastAudit(t, s.World); !strings.HasPrefix(got, "audit_verified|Hash chain checked: ") || !strings.Contains(got, "whole up to chain number") {
 			t.Fatalf("audit entry %q", got)
 		}
-		var id int64
-		if err := db.QueryRow(ctx, `SELECT id FROM audit_log WHERE details = 'two'`).Scan(&id); err != nil {
+		var id, seq int64
+		if err := db.QueryRow(ctx, `SELECT id, chain_seq FROM audit_log WHERE details = 'two'`).Scan(&id, &seq); err != nil {
 			t.Fatal(err)
 		}
 		exec(t, db, `UPDATE audit_log SET details = 'nothing' WHERE details = 'two'`)
@@ -84,6 +85,9 @@ func TestAuditVerifyAnswersTheFirstEntryThatDoesNotFit(t *testing.T) {
 		if res.Status != http.StatusConflict || body["code"] != "audit_chain_broken" || problem == nil ||
 			problem["id"] != float64(id) || problem["reason"] != "changed" {
 			t.Fatalf("changed entry: %d %s", res.Status, res.Body)
+		}
+		if got := lastAudit(t, s.World); got != fmt.Sprintf("audit_chain_broken|Hash chain checked: %.0f entries, broken at chain number %d (changed)|127.0.0.1|2", data["checked"], seq) {
+			t.Errorf("broken chain audit entry: %q", got)
 		}
 		if res := s.As("guest_issuer").Do(http.MethodPost, "/api/settings/audit/verify", "{}"); res.Status != http.StatusForbidden {
 			t.Fatalf("without audit.view: %d %s", res.Status, res.Body)

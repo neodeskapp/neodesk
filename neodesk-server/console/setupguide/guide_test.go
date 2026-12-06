@@ -331,7 +331,7 @@ func TestStepsTickFromTheServer(t *testing.T) {
 			t.Error("directory sign-in does not tick")
 		}
 
-		exec(t, db, `INSERT INTO audit_log (user_id, action, details) VALUES (1, 'backup_created', 'Full backup downloaded (1 MB)')`)
+		exec(t, db, `INSERT INTO audit_log (user_id, action, details) VALUES (1, 'backup_downloaded', 'Full backup downloaded (1 MB)')`)
 		if !done(t, status(t, s, admin), StepBackup) {
 			t.Error("a downloaded backup does not tick")
 		}

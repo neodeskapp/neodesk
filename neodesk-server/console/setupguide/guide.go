@@ -316,10 +316,10 @@ func (s *Service) sessionSeen(ctx context.Context) (bool, error) {
 	return false, nil
 }
 
-// backupSeen looks for a backup: a download or a run made by hand (the
-// audit log's backup_created), or a scheduled run that succeeded.
+// backupSeen looks for a download or creation in the audit log, or a
+// successful scheduled run recorded in the schedule's status.
 func (s *Service) backupSeen(ctx context.Context) (bool, error) {
-	found, err := exists(ctx, s.o.DB, `SELECT 1 FROM audit_log WHERE action = 'backup_created' LIMIT 1`)
+	found, err := exists(ctx, s.o.DB, `SELECT 1 FROM audit_log WHERE action IN ('backup_created', 'backup_downloaded') LIMIT 1`)
 	if err != nil || found {
 		return found, err
 	}
