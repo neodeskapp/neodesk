@@ -1,0 +1,7 @@
+# Versions of the content pack for Wazuh 4.x: the number and the SHA-256
+# of the pack built at the default base (decoder, rules and vectors
+# without their header lines). The pack a build makes must be the last
+# line; when it changes, go test ./console/wazuh/pack -run
+# TestPackIsCheckedIn -update appends the next number. Lines are only
+# appended.
+1	bc6b58988335d7c37d87c4502fb58d4a6a9b50a205ca64b29343bf7c37985d52
