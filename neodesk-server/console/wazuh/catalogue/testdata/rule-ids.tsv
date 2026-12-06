@@ -570,3 +570,11 @@
 708	audit_action	wazuh_events_changed
 93	event	integration.heartbeat
 709	audit_action	wazuh_events_tested
+900	correlation	signin.failures_from_one_address
+901	correlation	signin.success_after_failures
+902	correlation	device.mass_removal
+903	correlation	fleet.large_task_by_new_account
+904	correlation	session.outside_work_hours
+905	correlation	session.on_weekend
+906	correlation	session.critical_device
+907	correlation	audit.sequence_reused
