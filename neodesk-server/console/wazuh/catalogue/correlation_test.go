@@ -1,0 +1,410 @@
+package catalogue
+
+import (
+	"regexp"
+	"sort"
+	"strings"
+	"testing"
+	"unicode"
+)
+
+var (
+	clockTime    = regexp.MustCompile(`^!?[0-2][0-9]:[0-5][0-9] - [0-2][0-9]:[0-5][0-9]$`)
+	clockWeekday = regexp.MustCompile(`^(?:weekends|weekdays|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?: - (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))?)$`)
+	listName     = regexp.MustCompile(`^neodesk-[a-z]+(?:-[a-z]+)*$`)
+)
+
+// Offsets are unique, inside the correlation block and in the ledger like
+// every other (TestRuleIDsAreGivenOnce); levels, MITRE and compliance
+// follow decision W14; every field, list and clock condition is one
+// Wazuh reads; every threshold has its reason.
+func TestCorrelationRowsAreWellFormed(t *testing.T) {
+	fields := map[string]bool{}
+	for _, f := range Fields() {
+		fields[f.Path] = true
+	}
+	listed := map[string]bool{}
+	for _, l := range Lists() {
+		listed[l.Name] = true
+	}
+	offsets, keys := map[int]bool{}, map[string]bool{}
+	rows := Correlations()
+	if len(rows) == 0 {
+		t.Fatal("no correlation rules")
+	}
+	for i, c := range rows {
+		what := c.Key
+		if i > 0 && rows[i-1].Offset >= c.Offset {
+			t.Errorf("%s: offsets not in order", what)
+		}
+		if !CorrelationBlock().Contains(c.Offset) || offsets[c.Offset] {
+			t.Errorf("%s: offset %d twice or outside %d to %d", what, c.Offset, CorrelationBlock().First, CorrelationBlock().Last)
+		}
+		offsets[c.Offset] = true
+		if keys[c.Key] || !regexp.MustCompile(`^[a-z]+\.[a-z_]+$`).MatchString(c.Key) {
+			t.Errorf("%s: key twice or not category.words", what)
+		}
+		keys[c.Key] = true
+		if categoryOffset(c.Category) == NoParent {
+			t.Errorf("%s: category %q", what, c.Category)
+		}
+		d := c.Description
+		if d == "" || !unicode.IsUpper([]rune(d)[0]) || strings.HasSuffix(d, ".") || len(d) > 100 || strings.ContainsAny(d, "<>&") || strings.Contains(d, "$(") {
+			t.Errorf("%s: description %q", what, d)
+		}
+		// W14: a detection (level 10 and up) carries MITRE; a rule that
+		// only points at a situation stays below 10 without MITRE.
+		switch {
+		case c.Level < 3 || c.Level > 15:
+			t.Errorf("%s: level %d", what, c.Level)
+		case c.Level >= 10 && len(c.MITRE) == 0:
+			t.Errorf("%s: a detection of level %d without a MITRE technique", what, c.Level)
+		case c.Level < 10 && len(c.MITRE) > 0:
+			t.Errorf("%s: MITRE %v below level 10", what, c.MITRE)
+		}
+		for _, m := range c.MITRE {
+			if !mitreID.MatchString(m) {
+				t.Errorf("%s: MITRE id %q", what, m)
+			}
+		}
+		if c.Compliance.Empty() {
+			t.Errorf("%s: no compliance tags", what)
+		}
+		for name, tags := range map[string][]string{"pci_dss": c.Compliance.PCIDSS, "gdpr": c.Compliance.GDPR,
+			"hipaa": c.Compliance.HIPAA, "nist_800_53": c.Compliance.NIST80053, "tsc": c.Compliance.TSC} {
+			for _, tag := range tags {
+				if !contains(knownTags[name], tag) {
+					t.Errorf("%s: %s tag %q is not known", what, name, tag)
+				}
+			}
+		}
+		if len(c.Groups) < 2 || c.Groups[0] != "neodesk" || c.Groups[1] != "neodesk_"+string(c.Category) {
+			t.Errorf("%s: groups %v", what, c.Groups)
+		}
+		if len(c.On) == 0 {
+			t.Errorf("%s: hangs on nothing", what)
+		}
+		counts := c.Frequency > 0 || c.CountGroup != "" || len(c.Counts) > 0 || c.After != NoParent
+		switch {
+		case c.Frequency == 1 || c.Frequency < 0:
+			t.Errorf("%s: frequency %d", what, c.Frequency)
+		case c.Frequency > 0 && len(c.Counts) == 0:
+			t.Errorf("%s: frequency without counted rows", what)
+		case len(c.Counts) > 0 && c.After != NoParent:
+			t.Errorf("%s: counts rows and follows a rule", what)
+		case counts && c.Timeframe <= 0:
+			t.Errorf("%s: counts without a time frame", what)
+		case !counts && (c.Timeframe != 0 || len(c.Same) > 0 || len(c.Different) > 0):
+			t.Errorf("%s: a time frame or same and different fields without counting", what)
+		}
+		if c.After != NoParent && (c.After >= c.Offset || !offsets[c.After]) {
+			t.Errorf("%s: follows %d, which is no earlier correlation rule", what, c.After)
+		}
+		if on, _ := Resolve(c.Counts); len(on) > 1 && c.CountGroup == "" {
+			t.Errorf("%s: counts %d rules without a group (if_matched_sid takes one id)", what, len(on))
+		}
+		for _, f := range append(append([]string(nil), c.Same...), c.Different...) {
+			if !fields[f] || !strings.HasPrefix(f, "neodesk.") {
+				t.Errorf("%s: same or different field %q is not in the field table", what, f)
+			}
+		}
+		for _, p := range c.Patterns {
+			if !fields[p.Field] || strings.ContainsAny(p.Pattern, "<>&") || !strings.HasPrefix(p.Pattern, "^") || !strings.HasSuffix(p.Pattern, `\z`) {
+				t.Errorf("%s: pattern %q on %q", what, p.Pattern, p.Field)
+			}
+			if _, err := regexp.Compile(strings.TrimSuffix(p.Pattern, `\z`) + "$"); err != nil {
+				t.Errorf("%s: pattern %q: %v", what, p.Pattern, err)
+			}
+		}
+		for _, l := range c.Lists {
+			if !listed[l.List] || (l.Lookup != MatchKey && l.Lookup != NotMatchKey) || (!fields[l.Field] && l.Field != "integration") {
+				t.Errorf("%s: list check %+v", what, l)
+			}
+			// A lookup for absence alerts on every event while the list
+			// is empty, unless the rule also needs the list kept
+			if l.Lookup == NotMatchKey {
+				maintained := false
+				for _, m := range c.Lists {
+					maintained = maintained || (m.List == l.List && m.Field == "integration" && m.Lookup == MatchKey)
+				}
+				if !maintained {
+					t.Errorf("%s: looks for absence in %s without checking that NeoDesk keeps the list", what, l.List)
+				}
+			}
+		}
+		if c.Time != "" && !clockTime.MatchString(c.Time) || c.Weekday != "" && !clockWeekday.MatchString(c.Weekday) {
+			t.Errorf("%s: time %q or weekday %q", what, c.Time, c.Weekday)
+		}
+		if (c.Frequency > 0 || c.Timeframe > 0 || c.Time != "" || c.Weekday != "" || len(c.Patterns) > 0) && len(c.Constants) == 0 {
+			t.Errorf("%s: thresholds without the reason for their value", what)
+		}
+		for _, k := range c.Constants {
+			if k.Name == "" || k.Value == "" || k.Reason == "" {
+				t.Errorf("%s: constant %+v", what, k)
+			}
+		}
+		if c.Catches == "" || c.Misses == "" {
+			t.Errorf("%s: no word on what it catches and misses", what)
+		}
+	}
+}
+
+// A rule hangs only on rows it can be reached from: Wazuh tries the
+// children of a rule highest level first and, of the same level, the one
+// loaded first, so a row's own action rule of the same or a higher level
+// would take every event before the correlation rule unless the
+// correlation rule also hangs on it.
+func TestCorrelationRulesAreReachable(t *testing.T) {
+	for _, c := range Correlations() {
+		if !c.Active() {
+			continue
+		}
+		parents, _ := Resolve(c.On)
+		on := map[int]bool{}
+		for _, p := range parents {
+			on[p] = true
+		}
+		for _, r := range Rows() {
+			if on[r.Parent] && !on[r.Offset] && r.Level >= c.Level {
+				t.Errorf("%s (level %d) hangs on %d, whose child %s %s has level %d and takes its events first",
+					c.Key, c.Level, r.Parent, r.Kind, r.Key, r.Level)
+			}
+		}
+		if len(parents) == 0 {
+			t.Errorf("%s: active, but hangs on no rule", c.Key)
+		}
+	}
+}
+
+// The group a rule counts by is on exactly the rows it counts, so
+// if_matched_group sees no other events of the pack.
+func TestCountGroupsAreOnTheCountedRows(t *testing.T) {
+	for _, c := range Correlations() {
+		if c.CountGroup == "" {
+			continue
+		}
+		counted, _ := Resolve(c.Counts)
+		want := map[int]bool{}
+		for _, o := range counted {
+			want[o] = true
+		}
+		var extra, missing []string
+		for _, r := range Rows() {
+			if r.Parent == NoParent {
+				continue // no rule yet; the group is ready for it
+			}
+			has := contains(r.Groups, c.CountGroup)
+			switch {
+			case has && !want[r.Offset]:
+				extra = append(extra, r.Key)
+			case !has && want[r.Offset]:
+				missing = append(missing, r.Key)
+			}
+		}
+		if len(extra) > 0 || len(missing) > 0 {
+			t.Errorf("%s: group %s is on rows it doesn't count %v and missing on rows it counts %v", c.Key, c.CountGroup, extra, missing)
+		}
+		if len(counted) == 0 {
+			t.Errorf("%s: counts no row", c.Key)
+		}
+	}
+}
+
+// A rule is pending only for rows the catalogue lacks: the event types of
+// plan A2 not merged yet. When they come, the rule and its sequences are
+// written.
+func TestPendingCorrelations(t *testing.T) {
+	for _, c := range Correlations() {
+		for _, p := range c.Pending {
+			if _, ok := Lookup(p.Kind, p.Key); ok {
+				t.Errorf("%s: pending on %s %s, which has a row", c.Key, p.Kind, p.Key)
+			}
+		}
+		if c.Active() != (len(c.Sequences) > 0) {
+			t.Errorf("%s: active %v with %d sequences", c.Key, c.Active(), len(c.Sequences))
+		}
+	}
+}
+
+// Every active rule has a sequence that ends in it and near misses that
+// don't; every step's event passes the field table and expects a rule
+// the pack has.
+func TestSequences(t *testing.T) {
+	correlations := map[int]CorrelationRow{}
+	for _, c := range Correlations() {
+		correlations[c.Offset] = c
+	}
+	rules := map[int]bool{}
+	for _, r := range Rows() {
+		if r.Parent != NoParent {
+			rules[r.Offset] = true
+		}
+	}
+	listed := map[string]bool{}
+	for _, l := range Lists() {
+		listed[l.Name] = true
+	}
+	for _, c := range Correlations() {
+		if !c.Active() {
+			continue
+		}
+		var fires, quiet int
+		names := map[string]bool{}
+		for _, s := range c.Sequences {
+			what := c.Key + ": " + s.Name
+			if names[s.Name] || s.Name == "" {
+				t.Errorf("%s: name twice or empty", what)
+			}
+			names[s.Name] = true
+			if len(s.Steps) == 0 {
+				t.Errorf("%s: no steps", what)
+				continue
+			}
+			for list, lines := range s.Lists {
+				if !listed[list] {
+					t.Errorf("%s: list %s", what, list)
+				}
+				for _, line := range lines {
+					if !strings.Contains(line, ":") {
+						t.Errorf("%s: list line %q has no colon", what, line)
+					}
+				}
+			}
+			for i, st := range s.Steps {
+				if err := Check(st.Event); err != nil {
+					t.Errorf("%s step %d: %v", what, i+1, err)
+				}
+				for _, o := range append([]int{st.Offset}, clockOffsets(st)...) {
+					if _, ok := correlations[o]; !ok && !rules[o] {
+						t.Errorf("%s step %d: expects offset %d, which is no rule", what, i+1, o)
+					}
+				}
+			}
+			last := s.Steps[len(s.Steps)-1]
+			ends := last.Offset == c.Offset || contains(clockStrings(last, c.Offset), "x")
+			if ends != s.Fires {
+				t.Errorf("%s: fires %v, but the last step expects %d", what, s.Fires, last.Offset)
+			}
+			if s.Fires {
+				fires++
+			} else {
+				quiet++
+			}
+			// Only the last step of a sequence that fires raises the rule
+			for i, st := range s.Steps[:len(s.Steps)-1] {
+				if st.Offset == c.Offset {
+					t.Errorf("%s step %d: raises the rule before the last step", what, i+1)
+				}
+			}
+		}
+		if fires == 0 || quiet == 0 {
+			t.Errorf("%s: %d sequences that fire and %d that must not; want both", c.Key, fires, quiet)
+		}
+	}
+}
+
+func clockOffsets(s Step) []int {
+	var out []int
+	for _, c := range s.Clocks {
+		out = append(out, c.Offset)
+	}
+	return out
+}
+
+// clockStrings marks with "x" a clock case that names offset.
+func clockStrings(s Step, offset int) []string {
+	var out []string
+	for _, c := range s.Clocks {
+		if c.Offset == offset {
+			out = append(out, "x")
+		}
+	}
+	return out
+}
+
+// The lists have names Wazuh's API takes and patterns that keep their
+// lines to what a CDB list reads back.
+func TestLists(t *testing.T) {
+	names := map[string]bool{}
+	for _, l := range Lists() {
+		if !listName.MatchString(l.Name) || names[l.Name] {
+			t.Errorf("list %q: name twice or not neodesk-words", l.Name)
+		}
+		names[l.Name] = true
+		if l.Key == "" || l.Value == "" || l.Description == "" {
+			t.Errorf("list %s: key, value or description missing", l.Name)
+		}
+		for _, p := range []string{l.KeyPattern, l.ValuePattern} {
+			re, err := regexp.Compile(p)
+			if err != nil || !strings.HasPrefix(p, "^") || !strings.HasSuffix(p, "$") {
+				t.Errorf("list %s: pattern %q: %v", l.Name, p, err)
+				continue
+			}
+			// No pattern lets through a line break, and a key no colon
+			// outside double quotes or a quote inside
+			for _, bad := range []string{"a\nb", "a\rb"} {
+				if re.MatchString(bad) {
+					t.Errorf("list %s: pattern %q takes %q", l.Name, p, bad)
+				}
+			}
+		}
+		key := regexp.MustCompile(l.KeyPattern)
+		for _, bad := range []string{"a:b", `a"b`, "", " a"} {
+			if key.MatchString(bad) {
+				t.Errorf("list %s: key pattern takes %q", l.Name, bad)
+			}
+		}
+	}
+	for _, want := range []string{ListServers, ListCriticalDevices, ListOperators, ListDeviceAgents, ListWorkHours} {
+		if !names[want] {
+			t.Errorf("no list %s", want)
+		}
+	}
+	// The test entries of the sequences fit the patterns NeoDesk writes by
+	for _, c := range Correlations() {
+		for _, s := range c.Sequences {
+			for list, lines := range s.Lists {
+				for _, line := range lines {
+					if line == ListMaintained {
+						continue
+					}
+					k, v, _ := strings.Cut(line, ":")
+					for _, l := range Lists() {
+						if l.Name == list && (!regexp.MustCompile(l.KeyPattern).MatchString(k) || !regexp.MustCompile(l.ValuePattern).MatchString(v)) {
+							t.Errorf("%s %s: line %q doesn't fit list %s", c.Key, s.Name, line, list)
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// Rule 904 counts as use what the catalogue rates sensitiveMin or higher,
+// and never the role changes it follows.
+func TestRoleChangeUse(t *testing.T) {
+	var c CorrelationRow
+	for _, x := range Correlations() {
+		if x.Offset == 904 {
+			c = x
+		}
+	}
+	on, _ := Resolve(c.On)
+	if len(on) < 10 {
+		t.Fatalf("rule 904 hangs on %d rules", len(on))
+	}
+	roles, _ := Resolve(roleChanges)
+	for _, o := range roles {
+		if sort.SearchInts(on, o) < len(on) && on[sort.SearchInts(on, o)] == o {
+			t.Errorf("rule 904 hangs on the role change %d it follows", o)
+		}
+	}
+	for _, r := range Rows() {
+		if r.Level >= sensitiveMin && r.Type == auditEntry && !contains(r.Groups, "neodesk_role_change") {
+			i := sort.SearchInts(on, r.Offset)
+			if i == len(on) || on[i] != r.Offset {
+				t.Errorf("%s (level %d) is no use of a role for rule 904", r.Key, r.Level)
+			}
+		}
+	}
+}

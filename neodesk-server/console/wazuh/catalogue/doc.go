@@ -101,9 +101,10 @@
 //
 // The offsets are cut into blocks (Blocks): 0 to 49 for the root rule and
 // the category rules, 50 to 199 for event types, 200 to 899 for audit
-// actions, 900 to 999 for correlation rules. An offset is given once and
-// never again: people write their own rules on top of ours, so an id must
-// mean the same in every release. testdata/rule-ids.tsv records every
+// actions, 900 to 999 for correlation rules (Correlations). An offset is
+// given once and never again: people write their own rules on top of
+// ours, so an id must mean the same in every release. testdata/rule-ids.tsv
+// records every
 // offset ever given; a line is never changed or removed, and an event type
 // or action that comes back gets its old offset. CompareLedgers holds a
 // changed ledger to the one on main.
@@ -138,6 +139,33 @@
 //
 // When an event type or audit action is gone, TestNoRowForWhatIsGone
 // fails: delete its row. Its offset stays in the ledger.
+//
+// # Correlation rules
+//
+// CorrelationRow describes a rule over several events, or over one event
+// and a list (correlation.go): what it hangs on (On, written as if_sid on
+// the rules of those rows and, with Ref.Children, the rows under them),
+// what it counts (Frequency, Counts, CountGroup, Timeframe, Same,
+// Different), the rule it follows (After), the lists it looks up and the
+// manager's clock. Each states its thresholds with their reason
+// (Constants), what it catches and misses, and its Sequences: events in
+// order with the rule each must raise, one sequence that ends in the rule
+// and near misses that must not. A rule whose rows aren't in the
+// catalogue yet is Pending: it keeps its offset in the ledger and the
+// pack writes it when the rows come.
+//
+// What Wazuh 4.x does with them, measured on 4.14.11 (the content job
+// proves 4.10 too): a frequency rule fires on the Frequency-th event,
+// the current one included, and the events it counted don't count again;
+// if_matched_sid takes one rule id, so a rule that counts several rules
+// counts by a group, which build adds to the counted rows (CountGroup);
+// the children of a rule are tried highest level first and, of the same
+// level, in load order, so a correlation rule hangs on the rows that end
+// up as the alert (TestCorrelationRulesAreReachable); same_field and
+// different_field compare a field of the current event with each counted
+// one; a list must be declared in ossec.conf, and a lookup for absence
+// alerts on every event while the list is empty, so such a rule also
+// needs ListMaintained in the list.
 //
 // # Walking the catalogue
 //

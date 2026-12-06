@@ -168,8 +168,11 @@ func CorrelationBlock() Block { return blocks[3] }
 
 // BlockOf is the block of a kind's rows.
 func BlockOf(k Kind) Block {
-	if k == Event {
+	switch k {
+	case Event:
 		return EventBlock()
+	case Correlation:
+		return CorrelationBlock()
 	}
 	return AuditActionBlock()
 }
@@ -317,6 +320,7 @@ func build() ([]Row, map[Kind]map[string]Row) {
 		rows = append(rows, d.row(AuditAction, idx[Event]))
 	}
 	sort.SliceStable(rows, func(i, j int) bool { return rows[i].Offset < rows[j].Offset })
+	addCountGroups(rows)
 	for _, r := range rows {
 		idx[r.Kind][r.Key] = r
 	}
