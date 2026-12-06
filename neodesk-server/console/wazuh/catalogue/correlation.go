@@ -111,15 +111,17 @@ type CorrelationRow struct {
 	// Sequences are its test cases: events in order with the rule each
 	// must raise.
 	Sequences []Sequence
-	// Pending lists the rows of On and Counts that have no rule yet (the
-	// event types of plan A2 that aren't in the catalogue). A pending
-	// rule is in the ledger but not in the pack.
+	// Pending lists the rows of On and Counts that have no rule yet. A
+	// pending rule is in the ledger but not in the pack.
 	Pending []Ref
+	// Held, when set, says what the rule still needs: it stays out of the
+	// pack even when its rows exist.
+	Held string
 }
 
-// Active reports whether the pack writes the rule: every row it hangs on
-// and counts has a rule.
-func (c CorrelationRow) Active() bool { return len(c.Pending) == 0 }
+// Active reports whether the pack writes the rule: it isn't held and
+// every row it hangs on and counts has a rule.
+func (c CorrelationRow) Active() bool { return len(c.Pending) == 0 && c.Held == "" }
 
 // Sequence is a test of a correlation rule: events sent in order through
 // one logtest session, each with the rule it must raise.
@@ -157,18 +159,15 @@ type ClockCase struct {
 // The correlation rules' thresholds. Each is stated with its reason in
 // the rule's Constants and in contrib/wazuh/README.md.
 const (
-	failedSignIns         = 6
-	failedSignInWindow    = 300
-	successAfterWindow    = 900
-	removedDevices        = 10
-	removedDevicesWindow  = 600
-	taskDevicesPattern    = `^(?:[5-9][0-9]|[1-9][0-9]{2,})\z`
-	roleThenUseWindow     = 600
-	workHours             = "!07:00 - 19:00"
-	weekend               = "weekends"
-	operatorDevices       = 10
-	operatorDevicesWindow = 600
-	auditReuseWindow      = 21600
+	failedSignIns        = 6
+	failedSignInWindow   = 300
+	successAfterWindow   = 900
+	removedDevices       = 10
+	removedDevicesWindow = 600
+	taskDevicesPattern   = `^(?:[5-9][0-9]|[1-9][0-9]{2,})\z`
+	workHours            = "!07:00 - 19:00"
+	weekend              = "weekends"
+	auditReuseWindow     = 21600
 )
 
 // The lists the pack ships. NeoDesk fills them through Wazuh's API later;
@@ -245,6 +244,11 @@ const (
 
 // correlationRows are the correlation rules, in offset order. Offsets
 // come from CorrelationBlock (900 to 999).
+//
+// Every counting rule is scoped to one NeoDesk server: it compares
+// neodesk.server.instance (same_field), so two NeoDesk servers that send
+// to one Wazuh never add up. A field the event lacks fails same_field, so
+// these rules need the target to send the instance with every event.
 var correlationRows = []CorrelationRow{
 	{
 		Offset: 900, Key: "signin.failures_from_one_address", Category: SignIn, Level: 10,
@@ -252,37 +256,41 @@ var correlationRows = []CorrelationRow{
 		Groups:    []string{"authentication_failures"},
 		On:        []Ref{evTree("signin.failed"), evTree("signin.blocked"), evTree("signin.second_factor_failed")},
 		Frequency: failedSignIns, Counts: signInFailures, CountGroup: "authentication_failed", Timeframe: failedSignInWindow,
-		Same: []string{"neodesk.actor.ip"}, After: NoParent,
+		Same: []string{"neodesk.actor.ip", instance}, After: NoParent,
+		Patterns: []FieldPattern{{Field: "neodesk.actor.ip", Pattern: nonEmpty}},
 		Constants: []Constant{
 			{"failed sign-ins", fmt.Sprint(failedSignIns), "more than a person mistyping a password a few times, and below NeoDesk's own limits (10 per account and address, 30 per address in 15 minutes), so Wazuh sees the attempt while NeoDesk still lets it through"},
 			{"time frame", fmt.Sprint(failedSignInWindow, " s"), "a burst of guesses, not a day of typos"},
 		},
-		Catches: "Password guessing from one address, also across several accounts (spraying), at the console, the client and the second factor.",
-		Misses:  "Guessing spread over many addresses, and slower than six tries in five minutes. Wazuh counts again after each alert: the 12th failure raises it again.",
+		Catches: "Password guessing from one address, also across several accounts (spraying): failed passwords, sign-ins blocked while an account or address is locked, and wrong second factors, at the console and the client, counted per NeoDesk server.",
+		Misses:  "Guessing spread over many addresses (each IPv6 address counts on its own, not by /64), and slower than six tries in five minutes. Wazuh counts again after each alert: the 12th failure raises it again. Events without an address don't count.",
 	},
 	{
-		Offset: 901, Key: "signin.success_after_failures", Category: SignIn, Level: 12,
+		Offset: 901, Key: "signin.success_after_failures", Category: SignIn, Level: 11,
 		Description: "Signed in from an address right after many failed sign-ins from it", MITRE: []string{"T1110"}, Compliance: tAuthFail,
-		Groups: []string{"authentication_success"},
-		On:     []Ref{evTree("signin.succeeded")},
-		After:  900, Timeframe: successAfterWindow, Same: []string{"neodesk.actor.ip"},
+		Groups:    []string{"authentication_success"},
+		On:        []Ref{evTree("signin.succeeded")},
+		Frequency: failedSignIns, Counts: signInFailures, CountGroup: "authentication_failed", Timeframe: successAfterWindow,
+		Same: []string{"neodesk.actor.ip", instance}, After: NoParent,
+		Patterns: []FieldPattern{{Field: "neodesk.actor.ip", Pattern: nonEmpty}},
 		Constants: []Constant{
+			{"failed sign-ins before it", fmt.Sprint(failedSignIns - 1), "the sign-in and the five failures before it make the six of rule 900"},
 			{"time frame", fmt.Sprint(successAfterWindow, " s"), "NeoDesk's own window for failed sign-ins (15 minutes)"},
 		},
-		Catches: "A guessed password: a sign-in that works from an address that just raised the failed sign-in rule.",
-		Misses:  "A success after fewer than six failures, or from another address than the failures. Every sign-in from that address in the 15 minutes raises it, also the owner's own.",
+		Catches: "A guessed password: the first sign-in that works from an address with five or more failed sign-ins in the 15 minutes before, on the same NeoDesk server. It fires once: the failures it counted don't count again, so the colleagues signing in from the same office address afterwards stay quiet.",
+		Misses:  "A success after fewer than five failures, from another address than the failures, or more than 15 minutes later. The level is 11 because Wazuh doesn't look at earlier events whose alert is at or above the rule's own level, and rule 900 rates the failures it counted 10.",
 	},
 	{
-		Offset: 902, Key: "device.mass_removal", Category: Device, Level: 12,
-		Description: "Many devices deleted or banned by one account", MITRE: []string{"T1531"}, Compliance: tDevice,
+		Offset: 902, Key: "device.mass_removal", Category: Device, Level: 7,
+		Description: "Many devices deleted or banned by one account (a bulk delete counts once)", Compliance: tDevice,
 		On:        removals,
 		Frequency: removedDevices, Counts: removals, CountGroup: "neodesk_device_removal", Timeframe: removedDevicesWindow,
-		Same: []string{"neodesk.actor.id"}, After: NoParent,
+		Same: []string{"neodesk.actor.id", instance}, After: NoParent,
 		Constants: []Constant{
 			{"deletions and bans", fmt.Sprint(removedDevices), "more than cleaning up a few old devices by hand"},
-			{"time frame", fmt.Sprint(removedDevicesWindow, " s"), "an account cutting the IT team off from many devices at once"},
+			{"time frame", fmt.Sprint(removedDevicesWindow, " s"), "an account removing many devices at once"},
 		},
-		Catches: "One account (or API token) deleting or banning devices one after another.",
+		Catches: "One account (or API token) deleting or banning devices one after another on one NeoDesk server.",
 		Misses:  "A bulk delete is one audit entry and counts once, whatever number of devices it removed (its own rule raises it). Removals by several accounts are counted per account.",
 	},
 	{
@@ -295,112 +303,78 @@ var correlationRows = []CorrelationRow{
 			{Field: "neodesk.actor.id", List: ListOperators, Lookup: NotMatchKey},
 		},
 		After: NoParent,
+		// Held: the fleet.task_started event names its account by name and
+		// kind, without a stable id to look up in neodesk-operators, and
+		// NeoDesk has no rule yet for keeping the list so that a new
+		// account's first task stays visible. Both come with a later part.
+		Held: "needs a stable account id on fleet.task_started and the synchronisation of neodesk-operators",
 		Constants: []Constant{
 			{"devices", "50 or more", "a task larger than the trials and small groups a new admin starts with"},
 		},
 		Catches: "A large script run by an account NeoDesk hasn't seen start a fleet task: NeoDesk keeps neodesk-operators filled with the accounts that did, which is the memory Wazuh's rules don't have.",
-		Misses:  "Accounts in the list, tasks for fewer than 50 devices, and everything while the list is empty or NeoDesk doesn't keep it (no neodesk:maintained line). Written once the fleet.task_started events are in the catalogue.",
+		Misses:  "Not written yet: it needs a stable account id on the fleet events and NeoDesk keeping the list.",
 	},
 	{
-		Offset: 904, Key: "admin.role_changed_then_used", Category: Admin, Level: 10,
-		Description: "Role changed, then the same account made a change to access within minutes", MITRE: []string{"T1098"}, Compliance: tPrivilege,
-		On:     sensitiveActions(),
-		Counts: roleChanges, CountGroup: "neodesk_role_change", Timeframe: roleThenUseWindow,
-		Same: []string{"neodesk.actor.id"}, After: NoParent,
+		Offset: 904, Key: "session.outside_work_hours", Category: Session, Level: 7, Compliance: tSession,
+		Description: "Remote session outside working hours to a device used only in them",
+		On:          []Ref{ev("session.started")},
+		Lists:       []ListCheck{{Field: "neodesk.device.id", List: ListWorkHours, Lookup: MatchKey}},
+		Time:        workHours, After: NoParent,
 		Constants: []Constant{
-			{"time frame", fmt.Sprint(roleThenUseWindow, " s"), "an account that raises a role and uses it at once, before anyone notices"},
+			{"working hours", "07:01 to 18:59", "a working day with room at both ends, on the Wazuh manager's clock and time zone; Wazuh counts 07:00 and 19:00 as outside"},
 		},
-		Catches: "An account that changes a role (its own or a role's permissions) and then, within ten minutes, makes one of the changes the catalogue rates 7 or higher: an API token, two-factor sign-in turned off, advanced settings, impersonation and the like.",
-		Misses:  "Wazuh can't compare two fields of different events, so a role raised by one account and used by the account it was given to is not linked; neither can it tell a raised role from a lowered one. That is left to a correlation in NeoDesk.",
+		Catches: "A session to a device in neodesk-work-hours before 07:01 or after 18:59 on the manager's clock. When a session is at night on a weekend, this rule answers.",
+		Misses:  "Devices not in the list (the list ships empty). The hours are the manager's local time when it processes the event, not the device's time zone. A device that is also in neodesk-critical-devices raises rule 906, which has the higher level.",
 	},
 	{
-		Offset: 905, Key: "session.outside_work_hours", Category: Session, Level: 10,
-		Description: "Remote session outside working hours to a device used only in them", MITRE: []string{"T1219"}, Compliance: tSession,
-		On:    []Ref{ev("session.started")},
-		Lists: []ListCheck{{Field: "neodesk.device.id", List: ListWorkHours, Lookup: MatchKey}},
-		Time:  workHours, After: NoParent,
-		Constants: []Constant{
-			{"working hours", "07:00 to 19:00", "a working day with room at both ends, on the Wazuh manager's clock and time zone"},
-		},
-		Catches: "A session to a device in neodesk-work-hours before 07:00 or after 19:00 on the manager's clock.",
-		Misses:  "Devices not in the list (the list ships empty). The hours are the manager's local time when it processes the event, not the device's time zone.",
-	},
-	{
-		Offset: 906, Key: "session.on_weekend", Category: Session, Level: 10,
-		Description: "Remote session on a weekend to a device used only in working hours", MITRE: []string{"T1219"}, Compliance: tSession,
-		On:      []Ref{ev("session.started")},
-		Lists:   []ListCheck{{Field: "neodesk.device.id", List: ListWorkHours, Lookup: MatchKey}},
-		Weekday: weekend, After: NoParent,
+		Offset: 905, Key: "session.on_weekend", Category: Session, Level: 7, Compliance: tSession,
+		Description: "Remote session on a weekend to a device used only in working hours",
+		On:          []Ref{ev("session.started")},
+		Lists:       []ListCheck{{Field: "neodesk.device.id", List: ListWorkHours, Lookup: MatchKey}},
+		Weekday:     weekend, After: NoParent,
 		Constants: []Constant{
 			{"working days", "Monday to Friday", "Wazuh's weekday option, on the manager's clock"},
 		},
-		Catches: "A session to a device in neodesk-work-hours on a Saturday or Sunday on the manager's clock.",
-		Misses:  "Devices not in the list, and public holidays.",
+		Catches: "A session to a device in neodesk-work-hours on a Saturday or Sunday during the day on the manager's clock.",
+		Misses:  "Devices not in the list, public holidays, and weekend nights, which rule 904 takes. A device that is also in neodesk-critical-devices raises rule 906.",
 	},
 	{
-		Offset: 907, Key: "session.critical_device", Category: Session, Level: 8, Compliance: tSession,
+		Offset: 906, Key: "session.critical_device", Category: Session, Level: 8, Compliance: tSession,
 		Description: "Remote session to a critical device",
 		On:          []Ref{ev("session.started")},
 		Lists:       []ListCheck{{Field: "neodesk.device.id", List: ListCriticalDevices, Lookup: MatchKey}},
 		After:       NoParent,
 		Catches:     "Every session to a device in neodesk-critical-devices, the device group the connection names.",
-		Misses:      "Nothing while the list is empty. A session that also falls outside working hours raises that rule instead.",
+		Misses:      "Nothing while the list is empty. For a device also in neodesk-work-hours it answers outside working hours too: its level is higher than rules 904 and 905.",
 	},
 	{
-		Offset: 908, Key: "session.operator_to_many_devices", Category: Session, Level: 10,
-		Description: "One account started remote sessions to many devices in a row", MITRE: []string{"T1219"}, Compliance: tSession,
-		On:        []Ref{ev("session.started")},
-		Frequency: operatorDevices, Counts: []Ref{ev("session.started")}, Timeframe: operatorDevicesWindow,
-		Same: []string{"neodesk.actor.name"}, Different: []string{"neodesk.device.id"}, After: NoParent,
-		Constants: []Constant{
-			{"sessions", fmt.Sprint(operatorDevices), "more devices than one support case touches"},
-			{"time frame", fmt.Sprint(operatorDevicesWindow, " s"), "a sweep across devices, not a working day"},
-		},
-		Catches: "A stolen account going from device to device: ten session starts of one account in ten minutes.",
-		Misses:  "Wazuh counts the earlier sessions that went to another device than the last one, not distinct devices: nine sessions to one device and a tenth to another raise it, and a patch day of one technician can too. Sessions without an account name aren't counted.",
-	},
-	{
-		Offset: 909, Key: "audit.sequence_reused", Category: Admin, Level: 12,
-		Description: "Two different audit entries with the same sequence number", MITRE: []string{"T1070"}, Compliance: tAuditCheck,
-		On:        []Ref{ev("audit.entry"), ev("signin.succeeded"), ev("signin.failed"), ev("signin.blocked"), ev("signin.locked_out"), ev("signin.second_factor_required"), ev("signin.second_factor_failed")},
-		Frequency: 2, Counts: auditChain, CountGroup: "neodesk_audit_chain", Timeframe: auditReuseWindow,
-		Same: []string{"neodesk.audit.seq", "neodesk.server.url"}, Different: []string{"neodesk.audit.hash"}, After: NoParent,
+		Offset: 907, Key: "audit.sequence_reused", Category: Admin, Level: 7, Compliance: tAuditCheck,
+		Description: "Two different audit entries with the same sequence number: check the audit log",
+		On:          auditChain,
+		Frequency:   2, Counts: auditChain, CountGroup: "neodesk_audit_chain", Timeframe: auditReuseWindow,
+		Same: []string{"neodesk.audit.seq", "neodesk.server.url", instance}, Different: []string{"neodesk.audit.hash"}, After: NoParent,
 		Constants: []Constant{
 			{"time frame", fmt.Sprint(auditReuseWindow, " s"), "a database put back to a backup of the same working day; Wazuh keeps every audit entry of the window in memory"},
 		},
-		Catches: "An audit log that went backwards: entries written again under numbers Wazuh already got with other contents, after a database was put back or a chain rewritten.",
-		Misses:  "Wazuh can't compare numbers, so a log that only lost entries at its end, or went back further than six hours, isn't seen. The same entry sent twice (delivery is at least once) has the same hash and doesn't count.",
+		Catches: "An audit log of one NeoDesk server that went backwards: an entry under a number Wazuh already got with other contents. It is an integrity anomaly to look at, not proof of tampering: a restore from a backup followed by new entries produces it too.",
+		Misses:  "Wazuh can't compare numbers, so a log that only lost entries at its end, or went back further than six hours, isn't seen. The same entry delivered twice has the same hash and doesn't count. Entries another correlation rule already counted (the failed sign-ins of rule 900, the removals of rule 902) aren't compared: Wazuh hides an event from rules at or below the level of the rule that counted it.",
 	},
 }
+
+// instance is the field that scopes the counting rules to one NeoDesk
+// server.
+const instance = "neodesk.server.instance"
+
+// nonEmpty is a pattern a field with any value passes: explicit empty
+// strings don't count together.
+const nonEmpty = `^.+\z`
 
 var (
 	signInFailures = []Ref{evTree("signin.failed"), evTree("signin.blocked"), evTree("signin.locked_out"), evTree("signin.second_factor_failed")}
 	removals       = acts("device_deleted", "devices_bulk_deleted", "device_banned", "device_delete", "device_ban", "peer_deleted", "peer_banned")
-	roleChanges    = acts("role_changed", "role_permissions_changed", "user_role_changed")
 	auditChain     = []Ref{evTree("audit.entry"), evTree("signin.succeeded"), evTree("signin.failed"), evTree("signin.blocked"),
 		evTree("signin.locked_out"), evTree("signin.second_factor_required"), evTree("signin.second_factor_failed")}
 )
-
-// sensitiveMin is the level from which an audit action counts as a change
-// to access for rule 904.
-const sensitiveMin = 7
-
-// sensitiveActions are the audit entries the catalogue rates sensitiveMin
-// or higher, but the role changes themselves: what "using" a raised role
-// means for rule 904.
-func sensitiveActions() []Ref {
-	skip := map[string]bool{}
-	for _, r := range roleChanges {
-		skip[r.Key] = true
-	}
-	var out []Ref
-	for _, d := range auditRows {
-		if d.level >= sensitiveMin && !skip[d.key] && (d.feeds == nil || d.feeds[0] == AuditLog) && auditType(d.key) == auditEntry {
-			out = append(out, act(d.key))
-		}
-	}
-	return out
-}
 
 // Resolve gives the offsets of the rules a list of rows has: each row
 // with a rule, and with Children the rows that hang under it. Rows
@@ -602,99 +576,84 @@ func ip(n int) string { return fmt.Sprintf("203.0.113.%d", n) }
 // fires, and the near misses that must not.
 func sequencesOf(c CorrelationRow) []Sequence {
 	none := NoParent
+	at := func(addr, server string) map[string]any {
+		return map[string]any{"neodesk.actor.ip": addr, instance: server}
+	}
+	failKeys := []string{"login_failed", "api_login_failed", "totp_failed", "api_login_blocked"}
+	// failures are n failed sign-ins; the last of six raises 900
+	failures := func(n int, set func(i int) map[string]any) []Step {
+		return repeat(n, func(i int) Step {
+			if i == failedSignIns-1 && set(0)["neodesk.actor.ip"] == set(i)["neodesk.actor.ip"] && set(0)[instance] == set(i)[instance] && set(i)["neodesk.actor.ip"] != nil {
+				return step(AuditAction, failKeys[i%4], set(i), 900)
+			}
+			return step(AuditAction, failKeys[i%4], set(i), none)
+		})
+	}
+	one := func(addr string) func(int) map[string]any {
+		return func(int) map[string]any { return at(addr, "nd-1") }
+	}
 	switch c.Offset {
 	case 900:
-		fail := func(addr string, fires bool) func(int) Step {
-			return func(i int) Step {
-				key := []string{"login_failed", "api_login_failed", "totp_failed", "api_login_blocked"}[i%4]
-				if fires && i == failedSignIns-1 {
-					return step(AuditAction, key, map[string]any{"neodesk.actor.ip": addr}, c.Offset)
-				}
-				return step(AuditAction, key, map[string]any{"neodesk.actor.ip": addr}, none)
-			}
-		}
 		return []Sequence{
-			{Name: "failed sign-ins from one address", Fires: true, Steps: repeat(failedSignIns, fail(ip(10), true))},
-			{Name: "one failed sign-in short", Steps: repeat(failedSignIns-1, fail(ip(11), false))},
-			{Name: "as many failed sign-ins from different addresses", Steps: repeat(failedSignIns, func(i int) Step {
-				return fail(ip(20+i), false)(i)
+			{Name: "failed sign-ins from one address", Fires: true, Steps: failures(failedSignIns, one(ip(10)))},
+			{Name: "one failed sign-in short", Steps: failures(failedSignIns-1, one(ip(11)))},
+			{Name: "as many failed sign-ins from different addresses", Steps: failures(failedSignIns, func(i int) map[string]any { return at(ip(20+i), "nd-1") })},
+			{Name: "as many failed sign-ins from one address on two NeoDesk servers", Steps: failures(failedSignIns, func(i int) map[string]any {
+				return at(ip(12), []string{"nd-1", "nd-2"}[i%2])
+			})},
+			{Name: "as many failed sign-ins without an address", Steps: failures(failedSignIns, func(int) map[string]any {
+				return map[string]any{"neodesk.actor": nil}
 			})},
 		}
 	case 901:
-		failures := func(addr string, n int) []Step {
-			return repeat(n, func(i int) Step {
-				if i == failedSignIns-1 {
-					return step(AuditAction, "login_failed", map[string]any{"neodesk.actor.ip": addr}, 900)
-				}
-				return step(AuditAction, "login_failed", map[string]any{"neodesk.actor.ip": addr}, none)
-			})
-		}
-		success := func(addr string, offset int) Step {
-			return step(AuditAction, "login", map[string]any{"neodesk.actor.ip": addr}, offset)
+		success := func(addr, server string, offset int) Step {
+			return step(AuditAction, "login", at(addr, server), offset)
 		}
 		return []Sequence{
+			{Name: "sign-ins after failed sign-ins from the same address: only the first raises it", Fires: true,
+				Steps: append(failures(failedSignIns, one(ip(30))), success(ip(30), "nd-1", c.Offset), success(ip(30), "nd-1", none))},
 			{Name: "a sign-in after failed sign-ins from the same address", Fires: true,
-				Steps: append(failures(ip(30), failedSignIns), success(ip(30), c.Offset))},
-			{Name: "a sign-in after one failed sign-in too few", Steps: append(failures(ip(31), failedSignIns-1), success(ip(31), none))},
-			{Name: "a sign-in from another address than the failed ones", Steps: append(failures(ip(32), failedSignIns), success(ip(33), none))},
+				Steps: append(failures(failedSignIns, one(ip(34))), success(ip(34), "nd-1", c.Offset))},
+			{Name: "a sign-in after one failed sign-in too few", Steps: append(failures(failedSignIns-2, one(ip(31))), success(ip(31), "nd-1", none))},
+			{Name: "a sign-in from another address than the failed ones", Steps: append(failures(failedSignIns, one(ip(32))), success(ip(33), "nd-1", none))},
+			{Name: "a sign-in on another NeoDesk server than the failed ones", Steps: append(failures(failedSignIns, one(ip(35))), success(ip(35), "nd-2", none))},
 		}
 	case 902:
-		removal := func(actor func(i int) string, fires bool) func(int) Step {
+		removal := func(actor func(i int) string, server func(i int) string, fires bool) func(int) Step {
 			return func(i int) Step {
 				key := []string{"device_deleted", "device_banned", "devices_bulk_deleted"}[i%3]
-				set := map[string]any{"neodesk.actor.id": actor(i), "neodesk.actor.ip": ip(40)}
+				set := map[string]any{"neodesk.actor.id": actor(i), "neodesk.actor.ip": ip(40), instance: server(i)}
 				if fires && i == removedDevices-1 {
 					return step(AuditAction, key, set, c.Offset)
 				}
 				return step(AuditAction, key, set, none)
 			}
 		}
-		one := func(int) string { return "41" }
+		account := func(int) string { return "41" }
+		nd1 := func(int) string { return "nd-1" }
 		return []Sequence{
-			{Name: "devices deleted and banned by one account", Fires: true, Steps: repeat(removedDevices, removal(one, true))},
-			{Name: "one removal short", Steps: repeat(removedDevices-1, removal(one, false))},
-			{Name: "as many removals by different accounts", Steps: repeat(removedDevices, removal(func(i int) string { return fmt.Sprint(50 + i) }, false))},
+			{Name: "devices deleted and banned by one account", Fires: true, Steps: repeat(removedDevices, removal(account, nd1, true))},
+			{Name: "one removal short", Steps: repeat(removedDevices-1, removal(account, nd1, false))},
+			{Name: "as many removals by different accounts", Steps: repeat(removedDevices, removal(func(i int) string { return fmt.Sprint(50 + i) }, nd1, false))},
+			{Name: "as many removals by one account on two NeoDesk servers", Steps: repeat(removedDevices, removal(account, func(i int) string {
+				return []string{"nd-1", "nd-2"}[i%2]
+			}, false))},
 		}
-	case 903:
-		task := func(actor string, devices int, offset int) Step {
-			return step(Event, "fleet.task_started", map[string]any{"neodesk.actor.id": actor, "neodesk.task.device_count": devices}, offset)
-		}
-		known := map[string][]string{ListOperators: {ListMaintained, "72:kim"}}
-		return []Sequence{
-			{Name: "a large task by an account not in the list", Fires: true, Lists: known, Steps: []Step{task("71", 50, c.Offset)}},
-			{Name: "a task for one device too few", Lists: known, Steps: []Step{task("71", 49, none)}},
-			{Name: "a large task by an account in the list", Lists: known, Steps: []Step{task("72", 500, none)}},
-			{Name: "a large task while NeoDesk doesn't keep the list", Lists: map[string][]string{ListOperators: {}}, Steps: []Step{task("71", 500, none)}},
-		}
-	case 904:
-		role := func(actor string) Step {
-			return step(AuditAction, "user_role_changed", map[string]any{"neodesk.actor.id": actor}, none)
-		}
-		token := func(actor string, offset int) Step {
-			return step(AuditAction, "api_token_created", map[string]any{"neodesk.actor.id": actor}, offset)
-		}
-		return []Sequence{
-			{Name: "a role changed, then an API token made by the same account", Fires: true, Steps: []Step{role("61"), token("61", c.Offset)}},
-			{Name: "a role changed, then an API token made by another account", Steps: []Step{role("62"), token("63", none)}},
-			{Name: "an API token without a role change before", Steps: []Step{token("64", none)}},
-			{Name: "a role changed, then a routine change by the same account", Steps: []Step{role("65"),
-				step(AuditAction, "address_book_created", map[string]any{"neodesk.actor.id": "65"}, none)}},
-		}
-	case 905, 906:
+	case 904, 905:
 		session := func(device string) Step {
 			return step(Event, "session.started", map[string]any{"neodesk.device.id": device, "neodesk.actor.name": "vector-hours"}, none)
 		}
-		// A session at night on a weekend raises 905: of two rules of
+		// A session at night on a weekend raises 904: of two rules of
 		// the same level, Wazuh tries the one loaded first
 		listed := session(seqWorkHours)
-		listed.Clocks = []ClockCase{{Clock: "time " + workHours, Offset: 905}, {Clock: "weekday " + weekend, Offset: 906}}
+		listed.Clocks = []ClockCase{{Clock: "time " + workHours, Offset: 904}, {Clock: "weekday " + weekend, Offset: 905}}
 		hours := map[string][]string{ListWorkHours: {seqWorkHours + ":Front desk"}}
 		return []Sequence{
 			{Name: "a session to a device of the list, by the manager's clock", Fires: true, Lists: hours, Steps: []Step{listed}},
 			{Name: "a session to a device not in the list", Lists: hours, Steps: []Step{session(seqOther)}},
 			{Name: "a session while the list is empty", Lists: map[string][]string{ListWorkHours: {}}, Steps: []Step{session(seqWorkHours)}},
 		}
-	case 907:
+	case 906:
 		session := func(device string, offset int) Step {
 			return step(Event, "session.started", map[string]any{"neodesk.device.id": device, "neodesk.actor.name": "vector-critical"}, offset)
 		}
@@ -706,37 +665,16 @@ func sequencesOf(c CorrelationRow) []Sequence {
 				Steps: []Step{session(seqOther, none)}},
 			{Name: "a session while the list is empty", Lists: map[string][]string{ListCriticalDevices: {}}, Steps: []Step{session(seqCritical, none)}},
 		}
-	case 908:
-		session := func(name string, device string, offset int) Step {
-			return step(Event, "session.started", map[string]any{"neodesk.device.id": device, "neodesk.actor.name": name}, offset)
-		}
-		sweep := func(name func(i int) string, device func(i int) string, fires bool, n int) []Step {
-			return repeat(n, func(i int) Step {
-				if fires && i == n-1 {
-					return session(name(i), device(i), c.Offset)
-				}
-				return session(name(i), device(i), none)
-			})
-		}
-		olga := func(int) string { return "vector-sweep" }
-		devices := func(i int) string { return fmt.Sprintf("10000%04d", i) }
-		return []Sequence{
-			{Name: "sessions of one account to many devices", Fires: true, Steps: sweep(olga, devices, true, operatorDevices)},
-			{Name: "one session short", Steps: sweep(olga, devices, false, operatorDevices-1)},
-			{Name: "as many sessions by different accounts", Steps: sweep(func(i int) string { return fmt.Sprint("vector-sweep-", i) }, devices, false, operatorDevices)},
-			{Name: "as many sessions of one account to one device", Steps: sweep(olga, func(int) string { return "100009999" }, false, operatorDevices)},
-		}
-	case 909:
+	case 907:
 		entry := func(seq int, hash, server string, offset int) Step {
 			return step(AuditAction, "audit_log_exported", map[string]any{"neodesk.audit.seq": seq,
-				"neodesk.audit.hash": strings.Repeat(hash, 32), "neodesk.server.url": server}, offset)
+				"neodesk.audit.hash": strings.Repeat(hash, 32), "neodesk.server.url": "https://desk.example.com", instance: server}, offset)
 		}
-		a, b := "https://desk.example.com", "https://desk2.example.com"
 		return []Sequence{
 			{Name: "the same sequence number with another hash", Fires: true,
-				Steps: []Step{entry(9001, "a1", a, none), entry(9002, "a2", a, none), entry(9001, "b1", a, c.Offset)}},
-			{Name: "the same entry sent twice", Steps: []Step{entry(9101, "c1", a, none), entry(9101, "c1", a, none)}},
-			{Name: "the same sequence number from another server", Steps: []Step{entry(9201, "d1", a, none), entry(9201, "d2", b, none)}},
+				Steps: []Step{entry(9001, "a1", "nd-1", none), entry(9002, "a2", "nd-1", none), entry(9001, "b1", "nd-1", c.Offset)}},
+			{Name: "the same entry sent twice", Steps: []Step{entry(9101, "c1", "nd-1", none), entry(9101, "c1", "nd-1", none)}},
+			{Name: "the same sequence number from another NeoDesk server behind the same address", Steps: []Step{entry(9201, "d1", "nd-1", none), entry(9201, "d2", "nd-2", none)}},
 		}
 	}
 	return nil

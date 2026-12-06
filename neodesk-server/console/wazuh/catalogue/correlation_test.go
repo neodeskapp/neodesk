@@ -2,7 +2,6 @@ package catalogue
 
 import (
 	"regexp"
-	"sort"
 	"strings"
 	"testing"
 	"unicode"
@@ -52,15 +51,19 @@ func TestCorrelationRowsAreWellFormed(t *testing.T) {
 		if d == "" || !unicode.IsUpper([]rune(d)[0]) || strings.HasSuffix(d, ".") || len(d) > 100 || strings.ContainsAny(d, "<>&") || strings.Contains(d, "$(") {
 			t.Errorf("%s: description %q", what, d)
 		}
-		// W14: a detection (level 10 and up) carries MITRE; a rule that
-		// only points at a situation stays below 10 without MITRE.
+		// W14 and W48: a detection (level 10 and up) carries MITRE; MITRE
+		// only from level 8; a policy signal stays below 8 without it.
 		switch {
 		case c.Level < 3 || c.Level > 15:
 			t.Errorf("%s: level %d", what, c.Level)
 		case c.Level >= 10 && len(c.MITRE) == 0:
 			t.Errorf("%s: a detection of level %d without a MITRE technique", what, c.Level)
-		case c.Level < 10 && len(c.MITRE) > 0:
-			t.Errorf("%s: MITRE %v below level 10", what, c.MITRE)
+		case c.Level < 8 && len(c.MITRE) > 0:
+			t.Errorf("%s: MITRE %v below level 8", what, c.MITRE)
+		}
+		// Every counting rule is scoped to one NeoDesk server
+		if (c.Frequency > 0 || c.After != NoParent) && !contains(c.Same, instance) {
+			t.Errorf("%s: counts without same_field %s", what, instance)
 		}
 		for _, m := range c.MITRE {
 			if !mitreID.MatchString(m) {
@@ -214,7 +217,14 @@ func TestCountGroupsAreOnTheCountedRows(t *testing.T) {
 // plan A2 not merged yet. When they come, the rule and its sequences are
 // written.
 func TestPendingCorrelations(t *testing.T) {
+	held := 0
 	for _, c := range Correlations() {
+		if c.Held != "" {
+			held++
+			if c.Active() {
+				t.Errorf("%s: held but active", c.Key)
+			}
+		}
 		for _, p := range c.Pending {
 			if _, ok := Lookup(p.Kind, p.Key); ok {
 				t.Errorf("%s: pending on %s %s, which has a row", c.Key, p.Kind, p.Key)
@@ -223,6 +233,16 @@ func TestPendingCorrelations(t *testing.T) {
 		if c.Active() != (len(c.Sequences) > 0) {
 			t.Errorf("%s: active %v with %d sequences", c.Key, c.Active(), len(c.Sequences))
 		}
+	}
+	// 903 waits for a stable account id on the fleet events (W48), also
+	// now that fleet.task_started is in the catalogue
+	for _, c := range Correlations() {
+		if c.Offset == 903 && (c.Held == "" || len(c.Pending) > 0) {
+			t.Errorf("903: held %q, pending %v", c.Held, c.Pending)
+		}
+	}
+	if held == 0 {
+		t.Error("no held rule")
 	}
 }
 
@@ -280,21 +300,17 @@ func TestSequences(t *testing.T) {
 					}
 				}
 			}
-			last := s.Steps[len(s.Steps)-1]
-			ends := last.Offset == c.Offset || contains(clockStrings(last, c.Offset), "x")
-			if ends != s.Fires {
-				t.Errorf("%s: fires %v, but the last step expects %d", what, s.Fires, last.Offset)
+			raises := false
+			for _, st := range s.Steps {
+				raises = raises || st.Offset == c.Offset || contains(clockStrings(st, c.Offset), "x")
+			}
+			if raises != s.Fires {
+				t.Errorf("%s: fires %v, but a step raising the rule: %v", what, s.Fires, raises)
 			}
 			if s.Fires {
 				fires++
 			} else {
 				quiet++
-			}
-			// Only the last step of a sequence that fires raises the rule
-			for i, st := range s.Steps[:len(s.Steps)-1] {
-				if st.Offset == c.Offset {
-					t.Errorf("%s step %d: raises the rule before the last step", what, i+1)
-				}
 			}
 		}
 		if fires == 0 || quiet == 0 {
@@ -375,35 +391,6 @@ func TestLists(t *testing.T) {
 						}
 					}
 				}
-			}
-		}
-	}
-}
-
-// Rule 904 counts as use what the catalogue rates sensitiveMin or higher,
-// and never the role changes it follows.
-func TestRoleChangeUse(t *testing.T) {
-	var c CorrelationRow
-	for _, x := range Correlations() {
-		if x.Offset == 904 {
-			c = x
-		}
-	}
-	on, _ := Resolve(c.On)
-	if len(on) < 10 {
-		t.Fatalf("rule 904 hangs on %d rules", len(on))
-	}
-	roles, _ := Resolve(roleChanges)
-	for _, o := range roles {
-		if sort.SearchInts(on, o) < len(on) && on[sort.SearchInts(on, o)] == o {
-			t.Errorf("rule 904 hangs on the role change %d it follows", o)
-		}
-	}
-	for _, r := range Rows() {
-		if r.Level >= sensitiveMin && r.Type == auditEntry && !contains(r.Groups, "neodesk_role_change") {
-			i := sort.SearchInts(on, r.Offset)
-			if i == len(on) || on[i] != r.Offset {
-				t.Errorf("%s (level %d) is no use of a role for rule 904", r.Key, r.Level)
 			}
 		}
 	}

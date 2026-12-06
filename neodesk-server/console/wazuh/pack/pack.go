@@ -49,6 +49,14 @@ const Marker = "<!-- neodesk-content-pack: generated from NeoDesk's event catalo
 // ManifestName is the name field of the pack's manifest.
 const ManifestName = "neodesk-wazuh-content-pack"
 
+// Installer is the generation of contrib/wazuh/install.sh (and of the
+// installer in NeoDesk) a pack needs: 2 reads lists, correlation rules,
+// sequences and the marked block in ossec.conf. An installer refuses a
+// pack whose number is higher than its own, with a message that names the
+// install.sh to use; the installer of generation 1 (pack versions 3 to 8)
+// refuses this manifest's new keys.
+const Installer = 2
+
 // MinWazuh is the oldest Wazuh version the pack is proven on: CI runs
 // every vector on the versions in .github/test-wazuh/versions.txt.
 const MinWazuh = "4.10.0"
@@ -316,11 +324,13 @@ type manifest struct {
 	Rules   int            `json:"rules"`
 	Vectors int            `json:"vectors"`
 	Files   []manifestFile `json:"files"`
-	// Added with the correlation rules (version 5); the keys above keep
-	// their meaning: rules counts the rules of RulesFile.
+	// Added with the correlation rules; the keys above keep their
+	// meaning: rules counts the rules of RulesFile.
 	CorrelationRules int            `json:"correlation_rules"`
 	Sequences        int            `json:"sequences"`
 	Lists            []manifestList `json:"lists"`
+	// Installer is the generation of the installer the pack needs.
+	Installer int `json:"installer"`
 }
 
 // EventSchema is the neodesk.schema of the events the pack's rules are
@@ -346,6 +356,7 @@ func assemble(b bodies, base, version int, sum string, src *source) (*Pack, erro
 	m.Name, m.Version, m.SHA256, m.EventSchema = ManifestName, version, sum, EventSchema
 	m.Wazuh.Min, m.Wazuh.Below = MinWazuh, BelowWazuh
 	m.Base = base
+	m.Installer = Installer
 	m.RuleIDs.First, m.RuleIDs.Last = base, base+catalogue.Size-1
 	for _, r := range src.rules {
 		if r.correlation {

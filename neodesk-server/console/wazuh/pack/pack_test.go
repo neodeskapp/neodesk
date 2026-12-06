@@ -480,7 +480,10 @@ func TestManifest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if m.Rules+m.CorrelationRules != len(src.rules) || m.CorrelationRules < 9 || m.Vectors != len(src.vectors) || m.Sequences != len(src.sequences) {
+	if m.Installer != Installer || m.Installer < 2 {
+		t.Errorf("installer %d", m.Installer)
+	}
+	if m.Rules+m.CorrelationRules != len(src.rules) || m.CorrelationRules < 7 || m.Vectors != len(src.vectors) || m.Sequences != len(src.sequences) {
 		t.Errorf("rules %d, correlation rules %d, vectors %d, sequences %d", m.Rules, m.CorrelationRules, m.Vectors, m.Sequences)
 	}
 	if len(m.Lists) != len(catalogue.Lists()) {
