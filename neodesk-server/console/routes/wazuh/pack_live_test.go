@@ -1,10 +1,15 @@
+//go:build wazuhtesthooks
+
 package wazuh_test
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os/exec"
+	"sort"
 	"strconv"
 	"strings"
 	"testing"
@@ -16,6 +21,43 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
 
+// The live test's own files beside the pack's: a list and a rule file
+// that uses it, as the correlation rules bring them.
+const (
+	liveList  = "neodesk-live-list"
+	liveRules = "0012-neodesk_live.xml"
+)
+
+// livePack is the shipped pack with the test's list and rule file; edit
+// changes the pack's rules file (for the broken pack).
+func livePack(edit func([]byte) []byte) func(int) (*pack.Pack, error) {
+	return func(base int) (*pack.Pack, error) {
+		p, err := pack.Generate(pack.Options{Base: base})
+		if err != nil {
+			return nil, err
+		}
+		out := *p
+		out.Files = append([]pack.File(nil), p.Files...)
+		for i, f := range out.Files {
+			if f.Name == pack.RulesFile && edit != nil {
+				out.Files[i].Data = edit(append([]byte(nil), f.Data...))
+			}
+		}
+		rule := fmt.Sprintf(`<group name="neodesk,">
+  <rule id="%d" level="10">
+    <if_sid>%d</if_sid>
+    <list field="neodesk.server.name" lookup="match_key">etc/lists/%s</list>
+    <description>NeoDesk: live test rule on a list</description>
+  </rule>
+</group>
+`, base+990, base, liveList)
+		out.Files = append(out.Files,
+			pack.File{Name: liveList, Kind: "list", Dir: "etc/lists", Data: []byte("neodesk-live-placeholder:\n")},
+			pack.File{Name: liveRules, Kind: "correlation", Dir: "etc/rules", Data: []byte(pack.Marker + "\n" + rule)})
+		return &out, nil
+	}
+}
+
 // liveRun is a run of the installer as the routes answer it.
 type liveRun struct {
 	Operation     string           `json:"operation"`
@@ -26,29 +68,71 @@ type liveRun struct {
 	RestartID     string           `json:"restart_id"`
 	RolledBack    bool             `json:"rolled_back"`
 	Failed        bool             `json:"rollback_failed"`
+	Conflicts     []string         `json:"conflicts"`
 	Error         string           `json:"error"`
 	Requests      int              `json:"request_count"`
 	Seconds       float64          `json:"duration_seconds"`
+	AuditError    string           `json:"audit_error"`
 }
 
-// states maps "id subject" to a run's stage states, "id subject=state"
-// joined for a failure message, without Wazuh's words.
-func (r liveRun) states() (map[string]string, string) {
+// stages is "id subject" to state, and the stages that came twice.
+func (r liveRun) stages() (map[string]string, []string) {
 	got := map[string]string{}
-	var lines []string
+	var twice []string
 	for _, st := range r.Stages {
 		key := st.ID
 		if st.Subject != "" {
 			key += " " + st.Subject
 		}
+		if _, dup := got[key]; dup {
+			twice = append(twice, key)
+		}
 		got[key] = st.State
-		lines = append(lines, key+"="+st.State+": "+st.Message)
 	}
-	return got, strings.Join(lines, "\n")
+	return got, twice
 }
 
-// adminRules uploads or removes a rule file as Wazuh's admin, as a person
-// does on the Wazuh side.
+// lines is the stages for a failure message: NeoDesk's words only.
+func (r liveRun) lines() string {
+	var out []string
+	for _, st := range r.Stages {
+		out = append(out, fmt.Sprintf("  %s %s %s: %s", st.ID, st.Subject, st.State, st.Message))
+	}
+	return strings.Join(out, "\n")
+}
+
+// expect holds a run to exactly the stages of want, and to no stage
+// twice; failed logtest checks with a subject may come on top when
+// extraChecks.
+func expect(t *testing.T, what string, r liveRun, result string, want map[string]string, extraChecks bool) {
+	t.Helper()
+	got, twice := r.stages()
+	var diff []string
+	for _, k := range twice {
+		diff = append(diff, k+": twice")
+	}
+	for k, v := range want {
+		if got[k] != v {
+			diff = append(diff, fmt.Sprintf("%s: %q, want %q", k, got[k], v))
+		}
+	}
+	for k, v := range got {
+		if _, ok := want[k]; ok {
+			continue
+		}
+		if extraChecks && strings.HasPrefix(k, "logtest [") && v == core.StateFailed {
+			continue
+		}
+		diff = append(diff, fmt.Sprintf("%s: %q, not expected", k, v))
+	}
+	sort.Strings(diff)
+	if r.Result != result || len(diff) > 0 {
+		t.Fatalf("%s: result %s, want %s; %s\n%s\nstages:\n%s", what, r.Result, result, r.Error, strings.Join(diff, "\n"), r.lines())
+	}
+}
+
+// rawFile uploads or removes a rule file as Wazuh's admin, as a person
+// does on the Wazuh side, and answers Wazuh's error number (0 for none).
 func (a *admin) rawFile(method, path string, data []byte) int {
 	a.t.Helper()
 	a.api("GET", "/", nil) // signs in
@@ -57,7 +141,7 @@ func (a *admin) rawFile(method, path string, data []byte) int {
 	req.Header.Set("Content-Type", "application/octet-stream")
 	res, err := a.http.Do(req)
 	if err != nil {
-		a.t.Fatalf("%s %s: no answer", method, path)
+		a.t.Fatalf("%s %s: no answer", method, strings.SplitN(path, "?", 2)[0])
 	}
 	defer res.Body.Close()
 	var env struct {
@@ -70,8 +154,31 @@ func (a *admin) rawFile(method, path string, data []byte) int {
 	return env.Error
 }
 
+// present reports whether the manager has a content file, as its admin
+// reads it.
+func (a *admin) present(kind, name string) bool {
+	a.t.Helper()
+	a.api("GET", "/", nil)
+	q := "?raw=true"
+	switch kind {
+	case "rules":
+		q += "&relative_dirname=etc/rules"
+	case "decoders":
+		q += "&relative_dirname=etc/decoders"
+	}
+	req, _ := http.NewRequest("GET", a.env["WAZUH_API_URL"]+"/"+kind+"/files/"+name+q, nil)
+	req.Header.Set("Authorization", "Bearer "+a.token)
+	res, err := a.http.Do(req)
+	if err != nil {
+		a.t.Fatalf("GET %s: no answer", name)
+	}
+	defer res.Body.Close()
+	return res.StatusCode == 200 && !strings.HasPrefix(res.Header.Get("Content-Type"), "application/json")
+}
+
 // logtest runs one event through Wazuh's logtest as the admin, in a new
-// session, and answers the rule id and level (0, 0 for none).
+// session, and answers the rule id and level (0, 0 for none). The
+// session's token stays in this function.
 func (a *admin) logtest(event, format string) (int, int) {
 	a.t.Helper()
 	var out struct {
@@ -93,20 +200,44 @@ func (a *admin) logtest(event, format string) (int, int) {
 	return id, out.Data.Output.Rule.Level
 }
 
+// declare puts a <list> line into the <ruleset> section of the manager's
+// ossec.conf inside the container, as an admin does by hand; remove takes
+// it out again.
+func declare(t *testing.T, env map[string]string, remove bool) {
+	t.Helper()
+	container := env["WAZUH_MANAGER_CONTAINER"]
+	if container == "" {
+		t.Fatal("the fixture names no manager container (WAZUH_MANAGER_CONTAINER)")
+	}
+	script := `0,/<\/ruleset>/s//  <list>etc\/lists\/` + liveList + `<\/list>\n  <\/ruleset>/`
+	if remove {
+		script = `/<list>etc\/lists\/` + liveList + `<\/list>/d`
+	}
+	if out, err := exec.Command("docker", "exec", container, "sed", "-i", script, "/var/ossec/etc/ossec.conf").CombinedOutput(); err != nil {
+		t.Fatalf("editing ossec.conf in the container: %v (%d bytes of output)", err, len(out))
+	}
+}
+
 // TestLivePack installs the content pack through NeoDesk's API on a fresh
 // Wazuh that up.sh started (CI does for every version of versions.txt),
-// with the connection's own narrow user:
+// with the connection's own narrow user, and holds each run to exactly
+// its stages:
 //
-//   - the install goes through every stage; on 4.13 and later analysisd
-//     reloads, before that the run waits and a confirmed restart loads
-//     the files; events sent through the manager's logtest then raise
-//     the pack's rules;
+//   - the first install is partial: the test's rule file uses a list the
+//     manager doesn't declare; the list goes up, the rule file stays out,
+//     the stage names the line to add (before 4.13 a confirmed restart
+//     loads the rest);
 //   - a second install changes nothing and restarts nothing;
-//   - a site rule that hangs on one of the pack's rules makes the removal
-//     refuse and leaves the pack working;
-//   - a pack whose rules file has a wrong level fails the spot check and
-//     the files of before stay loaded and working;
-//   - the removal takes the pack's files away.
+//   - after the test declares the list inside the container, the next
+//     install completes the pack;
+//   - an install whose request the client drops still ends, with its
+//     audit entry;
+//   - a site rule on one of the pack's rules makes the removal refuse and
+//     undo itself, and the pack keeps working;
+//   - a pack whose rules file has a wrong level fails the spot check, is
+//     undone, and the pack of before keeps working;
+//   - the removal takes every file NeoDesk wrote away, the list only once
+//     the test took its line out of the configuration.
 //
 // It logs how long the first install took and how many requests it sent,
 // at the default budget of 30 requests a minute.
@@ -118,6 +249,10 @@ func TestLivePack(t *testing.T) {
 	}
 	reload := v.AtLeast(core.V(4, 13, 0))
 	w := routetest.New(t, routetest.Options{DB: storetest.Migrated(t)})
+	svc := w.Server.Deps().Wazuh
+	// The test's pack, and the role naming its files, before the setup
+	svc.SetPackSource(livePack(nil))
+	t.Cleanup(func() { svc.SetPackSource(nil) })
 	a := w.As("admin")
 	adm := newAdmin(t, env)
 	body, _ := json.Marshal(map[string]any{"name": "Wazuh " + v.String(), "api_url": env["WAZUH_API_URL"], "ca_certs": env["CA"]})
@@ -137,6 +272,9 @@ func TestLivePack(t *testing.T) {
 		t.Helper()
 		var r liveRun
 		data(t, a.Do("POST", base+"/"+made.ID+"/pack/"+op, "{}"), &r)
+		if r.AuditError != "" {
+			t.Errorf("%s: %s", op, r.AuditError)
+		}
 		return r
 	}
 	restart := func(r liveRun) liveRun {
@@ -145,12 +283,6 @@ func TestLivePack(t *testing.T) {
 		data(t, a.Do("POST", base+"/"+made.ID+"/pack/restart", `{"restart_id":"`+r.RestartID+`","confirm":"restart"}`), &done)
 		return done
 	}
-	p, err := pack.Generate(pack.Options{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	// A few events through the manager's logtest as the admin: the root
-	// rule, a session, a sign-in failure as JSON and as a syslog line
 	sample := func(when string) {
 		t.Helper()
 		adm.token = "" // a restart may have ended the admin's token
@@ -167,70 +299,118 @@ func TestLivePack(t *testing.T) {
 			}
 		}
 	}
+	reads := func(want map[string]string) {
+		for _, f := range []string{pack.DecodersFile, pack.RulesFile, liveList, liveRules} {
+			want["read "+f] = core.StateOK
+		}
+	}
+	// restarted holds a confirmed restart to its stages and result
+	restarted := func(what string, r liveRun, files []string, result string, checks bool) {
+		t.Helper()
+		done := restart(r)
+		want := map[string]string{"validate": "ok", "restart": "ok", "back": "ok", "record": "ok"}
+		for _, f := range files {
+			want["read "+f] = "ok"
+		}
+		if checks {
+			want["warnings"], want["logtest"] = "ok", "ok"
+		}
+		expect(t, what+", the confirmed restart", done, result, want, false)
+		t.Logf("Wazuh %s: %s: the confirmed restart took %.1f s and %d requests", v, what, done.Seconds, done.Requests)
+	}
 
-	// The install, at the default budget: through the service, because it
-	// takes longer than the test client waits for an answer (the route's
-	// run goes on when its request ends; the status shows it)
-	firstRun, err := w.Server.Deps().Wazuh.InstallPack(t.Context(), made.ID, "admin")
+	// 1. The first install, at the default budget, through the service: it
+	// takes longer than the test client waits for an answer
+	firstRun, err := svc.InstallPack(t.Context(), made.ID, "admin", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	raw, _ := json.Marshal(firstRun)
 	var first liveRun
 	_ = json.Unmarshal(raw, &first)
-	got, all := first.states()
-	want := map[string]string{
-		"version": "ok", "read " + pack.DecodersFile: "ok", "read " + pack.RulesFile: "ok", "baseline": "ok", "save": "ok",
-		"upload " + pack.DecodersFile: "ok", "upload " + pack.RulesFile: "ok", "validate": "ok", "warnings": "ok", "logtest": "ok",
-	}
+	want := map[string]string{"version": "ok", "declare": "waiting", "baseline": "ok",
+		"upload " + pack.DecodersFile: "ok", "upload " + liveList: "ok", "upload " + pack.RulesFile: "ok",
+		"read_back": "ok", "validate": "ok", "warnings": "ok", "logtest": "ok"}
+	reads(want)
+	result := "partial"
 	if reload {
 		want["load"], want["record"] = "ok", "ok"
 	} else {
-		want["load"] = "waiting"
+		want["load"], result = "waiting", "restart_needed"
 	}
-	for k, s := range want {
-		if got[k] != s {
-			t.Errorf("install stage %s: %q, want %q", k, got[k], s)
-		}
+	expect(t, "the first install", first, result, want, false)
+	if declared := first.lines(); !strings.Contains(declared, "<list>etc/lists/"+liveList+"</list>") {
+		t.Errorf("the declare stage doesn't name the line:\n%s", declared)
 	}
-	if len(got) != len(want) {
-		t.Errorf("install: %d stages, want %d", len(got), len(want))
-	}
-	wantResult := "installed"
-	if !reload {
-		wantResult = "restart_needed"
-	}
-	if first.Result != wantResult || first.Version != p.Version {
-		t.Fatalf("install on %s: %s %q\n%s", v, first.Result, first.Error, all)
-	}
-	t.Logf("Wazuh %s: install of pack version %d took %.1f s and %d requests at 30 requests a minute", v, p.Version, first.Seconds, first.Requests)
-
-	// The rest at a larger budget, to keep the job short
+	t.Logf("Wazuh %s: install of pack version %d took %.1f s and %d requests at 30 requests a minute", v, first.Version, first.Seconds, first.Requests)
 	data(t, a.Do("PATCH", base+"/"+made.ID, `{"request_budget_count":200}`), nil)
 	if !reload {
-		// The files are on disk and checked, but the manager runs without
-		// them until the confirmed restart
-		if id, _ := adm.logtest(`{"integration":"neodesk","neodesk":{"schema":1}}`, "json"); id != 117000 {
-			t.Errorf("a new logtest session doesn't read the files on disk: rule %d", id)
-		}
-		started := time.Now()
-		done := restart(first)
-		if done.Result != "installed" {
-			_, all := done.states()
-			t.Fatalf("restart: %s %q\n%s", done.Result, done.Error, all)
-		}
-		t.Logf("Wazuh %s: the confirmed restart took %.1f s and %d requests", v, time.Since(started).Seconds(), done.Requests)
+		restarted("the first install", first, []string{pack.DecodersFile, liveList, pack.RulesFile}, "partial", true)
 	}
-	sample("after the install")
+	if !adm.present("lists", liveList) || adm.present("rules", liveRules) {
+		t.Error("after the partial install: the list must be there, the rule file that uses it not")
+	}
+	sample("after the first install")
 
-	// Again: nothing changes, nothing restarts
-	again := run("install")
-	got, all = again.states()
-	if again.Result != "unchanged" || got["load"] != "skipped" || again.RestartNeeded {
-		t.Errorf("second install: %s\n%s", again.Result, all)
+	// 2. Again: nothing changes, nothing restarts
+	want = map[string]string{"version": "ok", "declare": "waiting", "baseline": "ok",
+		"upload " + pack.DecodersFile: "skipped", "upload " + liveList: "skipped", "upload " + pack.RulesFile: "skipped",
+		"warnings": "ok", "logtest": "ok", "load": "skipped", "record": "ok"}
+	reads(want)
+	expect(t, "the second install", run("install"), "partial", want, false)
+
+	// 3. The admin declares the list; the next install completes the pack
+	declare(t, env, false)
+	t.Cleanup(func() { declare(t, env, true) })
+	want = map[string]string{"version": "ok", "declare": "ok", "baseline": "ok",
+		"upload " + pack.DecodersFile: "skipped", "upload " + liveList: "skipped", "upload " + pack.RulesFile: "skipped",
+		"upload " + liveRules: "ok", "read_back": "ok", "validate": "ok", "warnings": "ok", "logtest": "ok"}
+	reads(want)
+	result = "installed"
+	if reload {
+		want["load"], want["record"] = "ok", "ok"
+	} else {
+		want["load"], result = "waiting", "restart_needed"
+	}
+	completed := run("install")
+	expect(t, "the install after the declaration", completed, result, want, false)
+	if !reload {
+		restarted("the completing install", completed, []string{liveRules}, "installed", true)
+	}
+	if !adm.present("rules", liveRules) {
+		t.Error("the rule file that uses the list is not there")
 	}
 
-	// A site rule on one of the pack's rules: the removal refuses
+	// 4. A dropped request: the run ends without it, with its audit entry
+	before := strings.Count(strings.Join(w.AuditRows(), "\n"), "wazuh_pack_installed|")
+	ctx, cancel := context.WithTimeout(t.Context(), 1500*time.Millisecond)
+	_, err = a.Copy().TryContext(ctx, "POST", base+"/"+made.ID+"/pack/install", "{}")
+	cancel()
+	if err == nil {
+		t.Log("the install answered before the client dropped it")
+	}
+	deadline := time.Now().Add(3 * time.Minute)
+	for {
+		var st struct {
+			Running *struct{ Operation, Stage string } `json:"running"`
+		}
+		data(t, a.Do("GET", base+"/"+made.ID+"/pack", ""), &st)
+		if st.Running == nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the dropped install didn't end")
+		}
+		time.Sleep(time.Second)
+	}
+	for strings.Count(strings.Join(w.AuditRows(), "\n"), "wazuh_pack_installed|") == before {
+		if time.Now().After(deadline) {
+			t.Fatal("the dropped install wrote no audit entry")
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+
+	// 5. A site rule on one of the pack's rules: the removal refuses
 	site := []byte(`<group name="local,">
   <rule id="100100" level="12">
     <if_sid>117575</if_sid>
@@ -242,10 +422,13 @@ func TestLivePack(t *testing.T) {
 		t.Fatalf("site rule upload: %d", e)
 	}
 	refused := run("uninstall")
-	got, all = refused.states()
-	if refused.Result != "failed" || !refused.RolledBack || got["warnings"] != "failed" {
-		t.Errorf("uninstall with a site rule: %s\n%s", refused.Result, all)
+	// The list stays while the configuration declares it
+	want = map[string]string{"version": "ok", "declare " + liveList: "warning", "baseline": "ok", "validate": "ok", "warnings": "failed", "rollback_load": "skipped"}
+	reads(want)
+	for _, f := range []string{pack.DecodersFile, pack.RulesFile, liveRules} {
+		want["remove "+f], want["rollback "+f] = "ok", "ok"
 	}
+	expect(t, "the removal under a site rule", refused, "failed", want, false)
 	var codes []int
 	for _, st := range refused.Stages {
 		for _, wn := range st.Warnings {
@@ -260,54 +443,66 @@ func TestLivePack(t *testing.T) {
 		t.Fatalf("site rule removal: %d", e)
 	}
 
-	// A broken pack: rule 117063 with another level fails the spot check,
-	// and the pack of before stays loaded
-	w.Server.Deps().Wazuh.SetPackSource(func(base int) (*pack.Pack, error) {
-		good, err := pack.Generate(pack.Options{Base: base})
-		if err != nil {
-			return nil, err
-		}
-		out := *good
-		out.Files = append([]pack.File(nil), good.Files...)
-		for i, f := range out.Files {
-			if f.Name == pack.RulesFile {
-				out.Files[i].Data = bytes.Replace(f.Data, []byte(`<rule id="117063" level="3"`), []byte(`<rule id="117063" level="9"`), 1)
-			}
-		}
-		return &out, nil
-	})
+	// 6. A broken pack: rule 117063 with another level fails the check and
+	// the change is undone
+	svc.SetPackSource(livePack(func(b []byte) []byte {
+		return bytes.Replace(b, []byte(`<rule id="117063" level="3"`), []byte(`<rule id="117063" level="9"`), 1)
+	}))
 	broken := run("install")
-	got, all = broken.states()
-	if broken.Result != "failed" || !broken.RolledBack || broken.Failed || got["rollback "+pack.RulesFile] != "ok" {
-		t.Errorf("broken pack: %s rolled back %v\n%s", broken.Result, broken.RolledBack, all)
-	}
-	failedCheck := false
-	for _, st := range broken.Stages {
-		if st.ID == "logtest" && st.State == "failed" && strings.Contains(st.Message, "rule 117063 level 9") {
-			failedCheck = true
-		}
-	}
-	if !failedCheck {
-		t.Errorf("no failed check names rule 117063 level 9:\n%s", all)
+	want = map[string]string{"version": "ok", "declare": "ok", "baseline": "ok",
+		"upload " + pack.DecodersFile: "skipped", "upload " + liveList: "skipped", "upload " + liveRules: "skipped",
+		"upload " + pack.RulesFile: "ok", "read_back": "ok", "validate": "ok", "warnings": "ok",
+		"rollback " + pack.RulesFile: "ok", "rollback_load": "skipped"}
+	reads(want)
+	expect(t, "the broken pack", broken, "failed", want, true)
+	if !broken.RolledBack || broken.Failed || !strings.Contains(broken.lines(), "rule 117063 level 9") {
+		t.Errorf("broken pack: rolled back %v, failed %v\n%s", broken.RolledBack, broken.Failed, broken.lines())
 	}
 	sample("after the rollback")
-	w.Server.Deps().Wazuh.SetPackSource(nil)
+	svc.SetPackSource(livePack(nil))
 
-	// The removal
+	// 7. The removal: every file NeoDesk wrote goes, but the list only
+	// once the admin took its line out of the configuration
 	removed := run("uninstall")
-	if !reload && removed.Result == "restart_needed" {
-		removed = restart(removed)
+	want = map[string]string{"version": "ok", "declare " + liveList: "warning", "baseline": "ok", "validate": "ok", "warnings": "ok"}
+	reads(want)
+	for _, f := range []string{pack.DecodersFile, pack.RulesFile, liveRules} {
+		want["remove "+f] = "ok"
 	}
-	if removed.Result != "removed" {
-		_, all := removed.states()
-		t.Fatalf("uninstall: %s %q\n%s", removed.Result, removed.Error, all)
+	result = "removed"
+	if reload {
+		want["load"], want["record"] = "ok", "ok"
+	} else {
+		want["load"], result = "waiting", "restart_needed"
+	}
+	expect(t, "the removal", removed, result, want, false)
+	if !reload {
+		restarted("the removal", removed, []string{liveRules, pack.RulesFile, pack.DecodersFile}, "removed", false)
+	}
+	if !adm.present("lists", liveList) {
+		t.Error("the declared list went")
+	}
+	declare(t, env, true)
+	last := run("uninstall")
+	want = map[string]string{"version": "ok", "read " + liveList: "ok", "baseline": "ok", "remove " + liveList: "ok", "validate": "ok", "warnings": "ok"}
+	result = "removed"
+	if reload {
+		want["load"], want["record"] = "ok", "ok"
+	} else {
+		want["load"], result = "waiting", "restart_needed"
+	}
+	expect(t, "the removal of the list", last, result, want, false)
+	if !reload {
+		restarted("the removal of the list", last, []string{liveList}, "removed", false)
+	}
+	for kind, names := range map[string][]string{"rules": {pack.RulesFile, liveRules}, "decoders": {pack.DecodersFile}, "lists": {liveList}} {
+		for _, name := range names {
+			if adm.present(kind, name) {
+				t.Errorf("%s is still on the manager", name)
+			}
+		}
 	}
 	if id, _ := adm.logtest(`{"integration":"neodesk","neodesk":{"schema":1}}`, "json"); id >= 117000 && id < 118000 {
 		t.Errorf("after the removal logtest still answers rule %d", id)
-	}
-	var st core.PackStatus
-	data(t, a.Do("GET", base+"/"+made.ID+"/pack?live=true", ""), &st)
-	if st.Installed != nil || len(st.ManagerFiles) != 2 || st.ManagerFiles[0].Owner != core.OwnerNone {
-		t.Errorf("status after the removal: %+v", st)
 	}
 }

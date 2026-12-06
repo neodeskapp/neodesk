@@ -306,6 +306,7 @@ EOF
     fi
     {
         echo "WAZUH_VERSION=$version"
+        echo "WAZUH_MANAGER_CONTAINER=$manager"
         echo "WAZUH_API_URL=https://$manager_ip:55000"
         echo "WAZUH_INDEXER_URL=https://$indexer_ip:9200"
         echo "WAZUH_CA_FILE=$certs/root-ca.pem"
