@@ -2059,7 +2059,7 @@
     "action_user_created": "Gebruiker aangemaakt",
     "action_user_deleted": "Gebruiker verwijderd",
     "action_settings_change": "Instellingen gewijzigd",
-    "action_backup_created": "Back-up gedownload",
+    "action_backup_created": "Back-up gemaakt",
     "action_remote_connect": "Externe sessie gestart",
     "action_server_terminal_open": "Serverterminal geopend",
     "action_server_terminal_close": "Serverterminal gesloten",
@@ -2612,7 +2612,9 @@
     "action_help_request_resolve": "Hulpverzoek afgehandeld",
     "action_oidc_config_updated": "OIDC-configuratie bijgewerkt",
     "action_quick_support_allowed": "Sessie voor snelle hulp toegestaan",
-    "action_quick_support_declined": "Sessie voor snelle hulp geweigerd"
+    "action_quick_support_declined": "Sessie voor snelle hulp geweigerd",
+    "action_audit_chain_broken": "Hashketen van het auditlogboek is verbroken",
+    "action_backup_downloaded": "Back-up gedownload"
   },
   "generator": {
     "errors": {

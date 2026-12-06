@@ -2059,7 +2059,7 @@
     "action_user_created": "用户已创建",
     "action_user_deleted": "用户已删除",
     "action_settings_change": "设置已更改",
-    "action_backup_created": "备份已下载",
+    "action_backup_created": "备份已创建",
     "action_remote_connect": "远程会话已开始",
     "action_server_terminal_open": "服务器终端已打开",
     "action_server_terminal_close": "服务器终端已关闭",
@@ -2612,7 +2612,9 @@
     "action_help_request_resolve": "求助请求已解决",
     "action_oidc_config_updated": "OIDC 配置已更新",
     "action_quick_support_allowed": "快速支持会话已允许",
-    "action_quick_support_declined": "快速支持会话已拒绝"
+    "action_quick_support_declined": "快速支持会话已拒绝",
+    "action_audit_chain_broken": "审计日志的哈希链已断裂",
+    "action_backup_downloaded": "备份已下载"
   },
   "generator": {
     "errors": {

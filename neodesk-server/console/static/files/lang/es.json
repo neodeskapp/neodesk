@@ -2059,7 +2059,7 @@
     "action_user_created": "Usuario creado",
     "action_user_deleted": "Usuario eliminado",
     "action_settings_change": "Configuración cambiada",
-    "action_backup_created": "Copia de seguridad descargada",
+    "action_backup_created": "Copia de seguridad creada",
     "action_remote_connect": "Sesión remota iniciada",
     "action_server_terminal_open": "Terminal del servidor abierto",
     "action_server_terminal_close": "Terminal del servidor cerrado",
@@ -2612,7 +2612,9 @@
     "action_help_request_resolve": "Solicitud de ayuda resuelta",
     "action_oidc_config_updated": "Configuración de OIDC actualizada",
     "action_quick_support_allowed": "Sesión de soporte rápido permitida",
-    "action_quick_support_declined": "Sesión de soporte rápido rechazada"
+    "action_quick_support_declined": "Sesión de soporte rápido rechazada",
+    "action_audit_chain_broken": "Cadena de hashes del registro de auditoría rota",
+    "action_backup_downloaded": "Copia de seguridad descargada"
   },
   "generator": {
     "errors": {

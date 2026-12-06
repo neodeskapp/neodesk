@@ -2071,7 +2071,7 @@
     "action_user_created": "Користувача створено",
     "action_user_deleted": "Користувача видалено",
     "action_settings_change": "Налаштування змінено",
-    "action_backup_created": "Резервну копію завантажено",
+    "action_backup_created": "Резервну копію створено",
     "action_remote_connect": "Віддалений сеанс розпочато",
     "action_server_terminal_open": "Термінал сервера відкрито",
     "action_server_terminal_close": "Термінал сервера закрито",
@@ -2624,7 +2624,9 @@
     "action_help_request_resolve": "Запит на допомогу вирішено",
     "action_oidc_config_updated": "Конфігурацію OIDC оновлено",
     "action_quick_support_allowed": "Сеанс швидкої підтримки дозволено",
-    "action_quick_support_declined": "Сеанс швидкої підтримки відхилено"
+    "action_quick_support_declined": "Сеанс швидкої підтримки відхилено",
+    "action_audit_chain_broken": "Ланцюжок хешів журналу аудиту порушено",
+    "action_backup_downloaded": "Резервну копію завантажено"
   },
   "generator": {
     "errors": {

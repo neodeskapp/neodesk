@@ -2059,7 +2059,7 @@
     "action_user_created": "Benutzer erstellt",
     "action_user_deleted": "Benutzer gelöscht",
     "action_settings_change": "Einstellungen geändert",
-    "action_backup_created": "Sicherung heruntergeladen",
+    "action_backup_created": "Sicherung erstellt",
     "action_remote_connect": "Fernsitzung gestartet",
     "action_server_terminal_open": "Server-Terminal geöffnet",
     "action_server_terminal_close": "Server-Terminal geschlossen",
@@ -2612,7 +2612,9 @@
     "action_help_request_resolve": "Hilfeanfrage erledigt",
     "action_oidc_config_updated": "OIDC-Konfiguration aktualisiert",
     "action_quick_support_allowed": "Schnellhilfe-Sitzung erlaubt",
-    "action_quick_support_declined": "Schnellhilfe-Sitzung abgelehnt"
+    "action_quick_support_declined": "Schnellhilfe-Sitzung abgelehnt",
+    "action_audit_chain_broken": "Hash-Kette des Audit-Protokolls unterbrochen",
+    "action_backup_downloaded": "Sicherung heruntergeladen"
   },
   "generator": {
     "errors": {

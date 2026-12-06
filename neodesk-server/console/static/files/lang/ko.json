@@ -2059,7 +2059,7 @@
     "action_user_created": "사용자 생성됨",
     "action_user_deleted": "사용자 삭제됨",
     "action_settings_change": "설정 변경됨",
-    "action_backup_created": "백업 다운로드됨",
+    "action_backup_created": "백업 생성됨",
     "action_remote_connect": "원격 세션 시작됨",
     "action_server_terminal_open": "서버 터미널 열림",
     "action_server_terminal_close": "서버 터미널 닫힘",
@@ -2612,7 +2612,9 @@
     "action_help_request_resolve": "도움 요청 해결됨",
     "action_oidc_config_updated": "OIDC 구성 업데이트됨",
     "action_quick_support_allowed": "빠른 지원 세션 허용됨",
-    "action_quick_support_declined": "빠른 지원 세션 거절됨"
+    "action_quick_support_declined": "빠른 지원 세션 거절됨",
+    "action_audit_chain_broken": "감사 로그 해시 체인이 끊어짐",
+    "action_backup_downloaded": "백업 다운로드됨"
   },
   "generator": {
     "errors": {

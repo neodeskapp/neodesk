@@ -2065,7 +2065,7 @@
     "action_user_created": "Användare skapad",
     "action_user_deleted": "Användare borttagen",
     "action_settings_change": "Inställningar ändrade",
-    "action_backup_created": "Säkerhetskopia nedladdad",
+    "action_backup_created": "Säkerhetskopia skapad",
     "action_remote_connect": "Fjärrsession startad",
     "action_server_terminal_open": "Serverterminal öppnad",
     "action_server_terminal_close": "Serverterminal stängd",
@@ -2618,7 +2618,9 @@
     "action_help_request_resolve": "Hjälpförfrågan löst",
     "action_oidc_config_updated": "OIDC-konfiguration uppdaterad",
     "action_quick_support_allowed": "Snabbhjälpssession tillåten",
-    "action_quick_support_declined": "Snabbhjälpssession avböjd"
+    "action_quick_support_declined": "Snabbhjälpssession avböjd",
+    "action_audit_chain_broken": "Granskningsloggens hashkedja är bruten",
+    "action_backup_downloaded": "Säkerhetskopia nedladdad"
   },
   "generator": {
     "errors": {

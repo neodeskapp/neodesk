@@ -2063,7 +2063,7 @@
     "action_user_created": "Utworzono użytkownika",
     "action_user_deleted": "Usunięto użytkownika",
     "action_settings_change": "Zmieniono ustawienia",
-    "action_backup_created": "Pobrano kopię zapasową",
+    "action_backup_created": "Utworzono kopię zapasową",
     "action_remote_connect": "Rozpoczęto sesję zdalną",
     "action_server_terminal_open": "Otwarto terminal serwera",
     "action_server_terminal_close": "Zamknięto terminal serwera",
@@ -2616,7 +2616,9 @@
     "action_help_request_resolve": "Rozwiązano prośbę o pomoc",
     "action_oidc_config_updated": "Zaktualizowano konfigurację OIDC",
     "action_quick_support_allowed": "Zezwolono na sesję szybkiej pomocy",
-    "action_quick_support_declined": "Odrzucono sesję szybkiej pomocy"
+    "action_quick_support_declined": "Odrzucono sesję szybkiej pomocy",
+    "action_audit_chain_broken": "Łańcuch skrótów dziennika audytu jest przerwany",
+    "action_backup_downloaded": "Pobrano kopię zapasową"
   },
   "generator": {
     "errors": {

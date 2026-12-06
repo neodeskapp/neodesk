@@ -2067,7 +2067,7 @@
     "action_user_created": "Utilizator creat",
     "action_user_deleted": "Utilizator șters",
     "action_settings_change": "Setări modificate",
-    "action_backup_created": "Backup descărcat",
+    "action_backup_created": "Backup creat",
     "action_remote_connect": "Sesiune la distanță pornită",
     "action_server_terminal_open": "Terminalul serverului deschis",
     "action_server_terminal_close": "Terminalul serverului închis",
@@ -2620,7 +2620,9 @@
     "action_help_request_resolve": "Cerere de ajutor rezolvată",
     "action_oidc_config_updated": "Configurație OIDC actualizată",
     "action_quick_support_allowed": "Sesiune de asistență rapidă permisă",
-    "action_quick_support_declined": "Sesiune de asistență rapidă refuzată"
+    "action_quick_support_declined": "Sesiune de asistență rapidă refuzată",
+    "action_audit_chain_broken": "Lanțul de hashuri al jurnalului de audit este rupt",
+    "action_backup_downloaded": "Backup descărcat"
   },
   "generator": {
     "errors": {

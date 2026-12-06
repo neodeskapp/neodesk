@@ -2065,7 +2065,7 @@
     "action_user_created": "สร้างผู้ใช้แล้ว",
     "action_user_deleted": "ลบผู้ใช้แล้ว",
     "action_settings_change": "เปลี่ยนการตั้งค่าแล้ว",
-    "action_backup_created": "ดาวน์โหลดข้อมูลสำรองแล้ว",
+    "action_backup_created": "สร้างข้อมูลสำรองแล้ว",
     "action_remote_connect": "เริ่มเซสชันระยะไกลแล้ว",
     "action_server_terminal_open": "เปิดเทอร์มินัลเซิร์ฟเวอร์แล้ว",
     "action_server_terminal_close": "ปิดเทอร์มินัลเซิร์ฟเวอร์แล้ว",
@@ -2618,7 +2618,9 @@
     "action_help_request_resolve": "ดำเนินการตามคำขอความช่วยเหลือเสร็จแล้ว",
     "action_oidc_config_updated": "อัปเดตการตั้งค่า OIDC แล้ว",
     "action_quick_support_allowed": "อนุญาตเซสชันความช่วยเหลือด่วนแล้ว",
-    "action_quick_support_declined": "ปฏิเสธเซสชันความช่วยเหลือด่วนแล้ว"
+    "action_quick_support_declined": "ปฏิเสธเซสชันความช่วยเหลือด่วนแล้ว",
+    "action_audit_chain_broken": "สายโซ่แฮชของบันทึกการตรวจสอบขาด",
+    "action_backup_downloaded": "ดาวน์โหลดข้อมูลสำรองแล้ว"
   },
   "generator": {
     "errors": {

@@ -2067,7 +2067,7 @@
         "action_user_created": "User created",
         "action_user_deleted": "User deleted",
         "action_settings_change": "Settings changed",
-        "action_backup_created": "Backup downloaded",
+        "action_backup_created": "Backup created",
         "action_remote_connect": "Remote session started",
         "action_server_terminal_open": "Server terminal opened",
         "action_server_terminal_close": "Server terminal closed",
@@ -2620,7 +2620,9 @@
         "action_help_request_resolve": "Help request resolved",
         "action_oidc_config_updated": "OIDC configuration updated",
         "action_quick_support_allowed": "Quick Support session allowed",
-        "action_quick_support_declined": "Quick Support session declined"
+        "action_quick_support_declined": "Quick Support session declined",
+        "action_audit_chain_broken": "Audit log hash chain broken",
+        "action_backup_downloaded": "Backup downloaded"
     },
     "generator": {
         "errors": {

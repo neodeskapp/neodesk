@@ -2059,7 +2059,7 @@
     "action_user_created": "ユーザーを作成",
     "action_user_deleted": "ユーザーを削除",
     "action_settings_change": "設定を変更",
-    "action_backup_created": "バックアップをダウンロード",
+    "action_backup_created": "バックアップを作成",
     "action_remote_connect": "リモートセッションを開始",
     "action_server_terminal_open": "サーバーターミナルを開始",
     "action_server_terminal_close": "サーバーターミナルを終了",
@@ -2612,7 +2612,9 @@
     "action_help_request_resolve": "ヘルプリクエストを解決",
     "action_oidc_config_updated": "OIDC の設定を更新",
     "action_quick_support_allowed": "クイックサポートのセッションを許可",
-    "action_quick_support_declined": "クイックサポートのセッションを拒否"
+    "action_quick_support_declined": "クイックサポートのセッションを拒否",
+    "action_audit_chain_broken": "監査ログのハッシュチェーンが破損",
+    "action_backup_downloaded": "バックアップをダウンロード"
   },
   "generator": {
     "errors": {

@@ -2065,7 +2065,7 @@
     "action_user_created": "Kullanıcı oluşturuldu",
     "action_user_deleted": "Kullanıcı silindi",
     "action_settings_change": "Ayarlar değiştirildi",
-    "action_backup_created": "Yedek indirildi",
+    "action_backup_created": "Yedek oluşturuldu",
     "action_remote_connect": "Uzak oturum başlatıldı",
     "action_server_terminal_open": "Sunucu terminali açıldı",
     "action_server_terminal_close": "Sunucu terminali kapatıldı",
@@ -2618,7 +2618,9 @@
     "action_help_request_resolve": "Yardım isteği çözüldü",
     "action_oidc_config_updated": "OIDC yapılandırması güncellendi",
     "action_quick_support_allowed": "Hızlı destek oturumuna izin verildi",
-    "action_quick_support_declined": "Hızlı destek oturumu reddedildi"
+    "action_quick_support_declined": "Hızlı destek oturumu reddedildi",
+    "action_audit_chain_broken": "Denetim günlüğünün karma zinciri bozuldu",
+    "action_backup_downloaded": "Yedek indirildi"
   },
   "generator": {
     "errors": {

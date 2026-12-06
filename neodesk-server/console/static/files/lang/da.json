@@ -2065,7 +2065,7 @@
     "action_user_created": "Bruger oprettet",
     "action_user_deleted": "Bruger slettet",
     "action_settings_change": "Indstillinger ændret",
-    "action_backup_created": "Sikkerhedskopi downloadet",
+    "action_backup_created": "Sikkerhedskopi oprettet",
     "action_remote_connect": "Fjernsession startet",
     "action_server_terminal_open": "Serverterminal åbnet",
     "action_server_terminal_close": "Serverterminal lukket",
@@ -2618,7 +2618,9 @@
     "action_help_request_resolve": "Anmodning om hjælp løst",
     "action_oidc_config_updated": "OIDC-konfiguration opdateret",
     "action_quick_support_allowed": "Hurtig supportsession tilladt",
-    "action_quick_support_declined": "Hurtig supportsession afvist"
+    "action_quick_support_declined": "Hurtig supportsession afvist",
+    "action_audit_chain_broken": "Revisionsloggens hashkæde er brudt",
+    "action_backup_downloaded": "Sikkerhedskopi downloadet"
   },
   "generator": {
     "errors": {

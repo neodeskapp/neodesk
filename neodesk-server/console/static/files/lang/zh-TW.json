@@ -2063,7 +2063,7 @@
     "action_user_created": "使用者已建立",
     "action_user_deleted": "使用者已刪除",
     "action_settings_change": "設定已變更",
-    "action_backup_created": "備份已下載",
+    "action_backup_created": "備份已建立",
     "action_remote_connect": "遠端工作階段已開始",
     "action_server_terminal_open": "伺服器終端機已開啟",
     "action_server_terminal_close": "伺服器終端機已關閉",
@@ -2616,7 +2616,9 @@
     "action_help_request_resolve": "求助請求已處理完畢",
     "action_oidc_config_updated": "OIDC 設定已更新",
     "action_quick_support_allowed": "快速支援工作階段已允許",
-    "action_quick_support_declined": "快速支援工作階段遭拒"
+    "action_quick_support_declined": "快速支援工作階段遭拒",
+    "action_audit_chain_broken": "稽核記錄的雜湊鏈已中斷",
+    "action_backup_downloaded": "備份已下載"
   },
   "generator": {
     "errors": {
