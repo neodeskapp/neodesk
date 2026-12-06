@@ -929,6 +929,7 @@ console-http	POST /api/devices/{id}/telemetry/refresh	console/routes/devices/rou
 console-http	POST /api/devices/{id}/terminal/execute	console/routes/devices/routes.go	transport
 console-http	POST /api/devices/{id}/unban	console/routes/devices/routes.go	device
 console-http	POST /api/devices/{id}/unblock	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/wazuh/agent	console/routes/wazuh/agents.go	device
 console-http	POST /api/enrollment/approve/{id}	console/routes/registration/routes.go	credential
 console-http	POST /api/enrollment/clear-rejection/{id}	console/routes/registration/routes.go	credential
 console-http	POST /api/enrollment/reject/{id}	console/routes/registration/routes.go	credential
@@ -1800,6 +1801,7 @@ job	wazuh alert retention	console/server	tenant-job
 job	wazuh alert work	console/server	tenant-job
 job	wazuh alerts	console/server	tenant-job
 job	wazuh device state	console/server	tenant-job
+job	wazuh enrolments	console/server	tenant-job
 job	wazuh file	console/server	tenant-job
 job	wazuh loopback	console/server	tenant-job
 job	wazuh organizations	console/server	tenant-job
@@ -2133,11 +2135,13 @@ table	tenant_role_permissions	db/tenant_schema	identity
 table	tenant_roles	db/tenant_schema	identity
 table	tenant_history_owners	db/tenant_schema	history
 table	wazuh_agents	console/wazuh/agents_store	tenant-resource
+table	wazuh_agent_jobs	console/wazuh/agent_rollout	tenant-resource
 table	wazuh_alert_keys	console/wazuh/alerts_store	tenant-resource
 table	wazuh_alerts	console/wazuh/alerts_store	tenant-resource
 table	wazuh_connections	console/wazuh/store	tenant-resource
 table	wazuh_cursors	console/wazuh/alerts_store	tenant-resource
 table	wazuh_device_state	console/wazuh/device_state	tenant-resource
+table	wazuh_enrolments	console/wazuh/agent_rollout	tenant-resource
 table	wazuh_link_suggestions	console/wazuh/agents_store	tenant-resource
 table	wazuh_pack_lease	console/wazuh/store	cluster
 table	wazuh_syncs	console/wazuh/agents_store	tenant-resource

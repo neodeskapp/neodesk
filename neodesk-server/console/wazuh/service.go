@@ -102,6 +102,13 @@ type Service struct {
 	stateCache        stateListCache
 	// raiser decides on imported alerts (SetAlertRaiser)
 	raiser AlertRaiser
+	// packages are the agent packages read of each version
+	// (agent_packages.go); fetchPackageFile replaces the download of
+	// Wazuh's files in tests.
+	packages         packageCache
+	fetchPackageFile func(ctx context.Context, url string, max int64) ([]byte, error)
+	// fleet queues the wazuh_agent tasks (SetAgentFleet); nil: none
+	fleet AgentFleet
 }
 
 // New makes the service. Call Ensure on the database first.

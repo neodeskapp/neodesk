@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -37,6 +38,8 @@ type fakeAgents struct {
 	groups []string
 	// info is what Info answers instead of a single manager wazuh.manager
 	info *Info
+	// reg is what the registration calls did (agent_rollout_test.go)
+	reg fakeRegistry
 }
 
 func newFakeAgents(agents ...Agent) *fakeAgents {
@@ -82,6 +85,15 @@ func (f *fakeAgents) Agents(ctx context.Context, q AgentQuery) (*AgentPage, erro
 					in = append(in, a)
 					break
 				}
+			}
+		}
+		list = in
+	}
+	if q.Name != "" || len(q.IDs) > 0 {
+		var in []Agent
+		for _, a := range list {
+			if (q.Name == "" || a.Name == q.Name) && (len(q.IDs) == 0 || slices.Contains(q.IDs, a.ID)) {
+				in = append(in, a)
 			}
 		}
 		list = in
@@ -233,6 +245,22 @@ func (fl *fleet) register(c *Connection, agentID, deviceID string) {
 }
 
 func (fl *fleet) next() { fl.now = fl.now.Add(AgentSyncEvery) }
+
+// report stores a device's wazuh_agent report as its verified heartbeat
+// does, received now; an empty agentID reports no agent.
+func (fl *fleet) report(deviceID, agentID string) {
+	fl.t.Helper()
+	fl.reportAt(deviceID, agentID, fl.now)
+}
+
+func (fl *fleet) reportAt(deviceID, agentID string, at time.Time) {
+	fl.t.Helper()
+	payload := fmt.Sprintf(`{"v":1,"supported":true,"readable":true,"installed":%t,"managed":true,"agent_id":%q}`, agentID != "", agentID)
+	fl.exec(`DELETE FROM device_telemetry_snapshots WHERE device_id = ? AND kind = 'wazuh_agent'`, deviceID)
+	received := fl.db.Pick(at.UTC().Format("2006-01-02 15:04:05"), at.UTC().Format(time.RFC3339))
+	fl.exec(`INSERT INTO device_telemetry_snapshots (device_id, kind, sample_id, status, payload, collected_at, received_at)
+		VALUES (?, 'wazuh_agent', 's', 'ok', `+fl.db.Pick("?", "CAST(? AS JSONB)")+`, ?, ?)`, deviceID, payload, received, received)
+}
 
 // The sync stores every agent with its fields as Wazuh sent them, paged.
 // An agent Wazuh stops listing is gone only after two complete syncs in a
@@ -438,8 +466,8 @@ func TestLabelIsASuggestionNeverALink(t *testing.T) {
 	})
 }
 
-// NeoDesk's registration and the device's own report link exactly
-// (rows made by hand until parts C1 and C3 write them), the report beats
+// NeoDesk's registration and the device's own report link exactly, the
+// report beats
 // the registration; two agents with the same proof link neither unless
 // one is connected and the other isn't. A proof that replaces a person's
 // link says so: an audit entry and a note of the sync.
@@ -463,9 +491,7 @@ func TestProofsLinkAndSayWhichLinkTheyReplaced(t *testing.T) {
 			t.Fatal(err)
 		}
 		fl.register(c, "004", "100000002")
-		if err := fl.s.DeviceReportsAgent(ctx, c.ID, "100000001", "001"); err != nil {
-			t.Fatal(err)
-		}
+		fl.report("100000001", "001")
 		fl.next()
 		res := fl.sync(c)
 		if a := fl.agent(c, "004"); a.DeviceID != "100000002" || a.LinkKind != LinkRegistered {
@@ -488,7 +514,7 @@ func TestProofsLinkAndSayWhichLinkTheyReplaced(t *testing.T) {
 			t.Errorf("stored notes: %+v", st.Notes)
 		}
 		// Without the report, 002 disconnects: the connected 001 wins
-		_ = fl.s.DeviceReportsAgent(ctx, c.ID, "100000001", "")
+		fl.report("100000001", "")
 		f.set(active("001", "x1", ""), Agent{ID: "002", Name: "x2", Status: "disconnected"}, active("003", "x3", ""), active("004", "x4", ""))
 		fl.next()
 		fl.sync(c)

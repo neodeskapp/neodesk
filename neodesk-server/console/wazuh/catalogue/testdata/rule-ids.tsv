@@ -596,3 +596,5 @@
 725	audit_action	neopbx_link_changed
 726	audit_action	neopbx_call_started
 727	audit_action	wazuh_alert_import_changed
+728	audit_action	wazuh_agent_install_requested
+729	audit_action	wazuh_agent_install_finished

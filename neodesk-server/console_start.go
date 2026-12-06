@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -10,6 +11,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/api"
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
@@ -21,6 +23,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/fleet"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/signal"
@@ -160,6 +163,12 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	apiSrv.SetFleetScope(srv.FleetScope)
 	// Each run of a fleet task that holds alerts, whatever started it,
 	// gets a maintenance window for its devices (#618)
+	// The Wazuh agent's task: the console registers and queues, the fleet
+	// delivers with the enrolment and reports the answers
+	if w := srv.Deps().Wazuh; w != nil {
+		w.SetAgentFleet(wazuhAgentFleet{api: apiSrv})
+		apiSrv.SetWazuhAgentJobs(wazuhAgentJobs{w: w})
+	}
 	apiSrv.SetFleetHolds(func(h api.FleetHold) {
 		fleet.OpenHold(context.Background(), srv.Deps(), strconv.FormatInt(h.TaskID, 10), h.Name, h.CreatedBy, h.Devices, h.GraceMin)
 	})
@@ -168,6 +177,7 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		// A stopped console gives no scopes: nothing scheduled runs
 		apiSrv.HoldFleetSchedules()
 		apiSrv.SetFleetHolds(nil)
+		apiSrv.SetWazuhAgentJobs(nil)
 		apiSrv.SetConsoleAddress(nil)
 		apiSrv.SetRelayEnded(nil)
 		apiSrv.SetDevicePasswordEvents(nil)
@@ -253,4 +263,36 @@ func companionUpdateAnswer(updates *companionupdates.Service) func(context.Conte
 		return &api.CompanionUpdate{Kind: update.Kind, Version: update.Version, Base: update.Base,
 			From: update.From, Digest: update.Digest, Rollback: update.Rollback}
 	}
+}
+
+// wazuhAgentFleet is the API server's fleet as the Wazuh service uses it
+// for the wazuh_agent task.
+type wazuhAgentFleet struct{ api *api.Server }
+
+func (f wazuhAgentFleet) Capable(deviceID string) bool {
+	return f.api.DeviceCapable(deviceID, api.WazuhAgentCapability)
+}
+
+func (f wazuhAgentFleet) Restriction(deviceID string) string { return f.api.FleetRestriction(deviceID) }
+
+func (f wazuhAgentFleet) Queue(account, orgID, deviceID, name string, job json.RawMessage) (int64, int64, error) {
+	return f.api.QueueWazuhAgentTask(account, orgID, deviceID, name, job)
+}
+
+// wazuhAgentJobs is the Wazuh service as the fleet asks it for the
+// enrolment of a sealed answer and tells it of answers.
+type wazuhAgentJobs struct{ w *wazuh.Service }
+
+func (j wazuhAgentJobs) Enrolment(deviceID string, runID int64, job json.RawMessage) json.RawMessage {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	return j.w.Enrolment(ctx, deviceID, job)
+}
+
+func (j wazuhAgentJobs) RunAnswered(deviceID string, run api.WazuhAgentRun) {
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		j.w.RunAnswered(ctx, deviceID, run.RunID, run.Status, run.Result)
+	}()
 }

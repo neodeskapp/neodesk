@@ -29,7 +29,9 @@ import (
 // Only two proofs link without a person, both ones NeoDesk can
 // authenticate: the device reports the agent as its own over its sealed
 // channel (reported_device_id, part C3), and NeoDesk registered the agent
-// for the device (registered_device_id, C1). The device's report is the
+// for the device (registered_device_id, C1). A report counts only for an
+// agent whose own data fits the device (reportFits in agent_rollout.go):
+// a device can name any agent id in its report. The device's report is the
 // stronger. A proof naming a device the connection can't see, or one that
 // isn't there, links nothing. When several live agents prove the same
 // device, the stronger proof wins, then the connected agent; agents still
@@ -205,6 +207,10 @@ func linkFits(c *Connection, devices map[string]device, a *AgentRow) bool {
 func (s *Service) relink(ctx context.Context, c *Connection, run *syncRun, now int64, res *SyncResult) error {
 	devices, err := s.visibleDevices(ctx, c)
 	if err != nil {
+		return err
+	}
+	// The devices' own reports first: they are the strongest proof
+	if err := s.applyReports(ctx, c, run, devices); err != nil {
 		return err
 	}
 	agents, err := loadAgents(ctx, s.o.DB, `connection_id = ? AND gone_ms = 0 ORDER BY agent_id`, c.ID)
@@ -966,21 +972,6 @@ func (s *Service) deviceOrgOf(ctx context.Context, c *Connection, id string) str
 	var org string
 	_ = s.o.DB.QueryRow(ctx, `SELECT `+deviceOrg+` FROM peers p WHERE p.id = ?`, id).Scan(&org)
 	return org
-}
-
-// DeviceReportsAgent records that a device reports an agent of the
-// connection as its own (part C3 calls it from the device's report); the
-// next sync links them. An empty agentID clears what the device reported.
-func (s *Service) DeviceReportsAgent(ctx context.Context, connID, deviceID, agentID string) error {
-	if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_agents SET reported_device_id = '', rev = rev + 1 WHERE connection_id = ? AND reported_device_id = ? AND agent_id <> ?`,
-		connID, deviceID, agentID); err != nil {
-		return err
-	}
-	if agentID == "" {
-		return nil
-	}
-	_, err := s.o.DB.Exec(ctx, `UPDATE wazuh_agents SET reported_device_id = ?, rev = rev + 1 WHERE connection_id = ? AND agent_id = ?`, deviceID, connID, agentID)
-	return err
 }
 
 // AgentRegistered records that NeoDesk registered an agent of the
