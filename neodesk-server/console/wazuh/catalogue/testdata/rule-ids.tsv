@@ -589,3 +589,5 @@
 718	audit_action	wazuh_suggestion_confirmed
 719	audit_action	wazuh_suggestion_rejected
 720	audit_action	wazuh_agents_synced
+721	audit_action	wazuh_fields_kept
+722	audit_action	wazuh_fields_released
