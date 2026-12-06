@@ -59,7 +59,8 @@ func TestTheOlderFileReport(t *testing.T) {
 		`{"direction":0}`:                "host_id is required",
 		`{"host_id":"1","direction":2}`:  "Invalid direction",
 		`{"host_id":"1","num_files":-1}`: "Invalid num_files",
-		`{"host_id":"1","type":"x"}`:     "Invalid direction",
+		`{"host_id":"1","type":"x"}`:     "",
+		`{"host_id":"1","direction":1.5}`: "Invalid direction",
 	} {
 		if _, got := ParseFile(body(t, text)); got != want {
 			t.Errorf("%s: %q, want %q", text, got, want)
@@ -81,7 +82,7 @@ func TestAlarmReports(t *testing.T) {
 			t.Errorf("type %d: %v", typ, d)
 		}
 	}
-	if _, problem := ParseAlarm(map[string]any{"id": "1", "typ": float64(11)}); problem != "Invalid alarm_type" {
+	if _, problem := ParseAlarm(map[string]any{"id": "1", "typ": float64(11)}); problem != "Invalid alarm_type (0-10)" {
 		t.Errorf("type 11: %q", problem)
 	}
 	a, _ := ParseAlarm(map[string]any{"host_id": "1", "alarm_type": float64(1), "details": map[string]any{"attempts": float64(31)}})

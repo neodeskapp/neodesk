@@ -21,6 +21,12 @@ import (
 // Look at their diff before a commit: only what the fixes change may
 // differ from Node's answer.
 var fixedSteps = []fixedStep{
+	// The device reports are read as the server's API reads them
+	// (clientaudit, #860): a host_id that is a number is the device's ID,
+	// and the alarm types are the client's, 0 to 10.
+	{"node", "416 POST /api/audit/file", "#860"},
+	{"node", "423 POST /api/audit/alarm", "#860"},
+	{"node", "424 POST /api/audit/alarm", "#860"},
 	// The apps' empty probe of POST /api/ab/personal gets the own book's
 	// GUID, so they use shared address books as with the server's API,
 	// where Node answered 404 (#486).

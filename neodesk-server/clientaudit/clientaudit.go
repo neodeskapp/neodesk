@@ -156,7 +156,9 @@ func ParseFile(body map[string]any) (File, string) {
 	if f.HostID == "" {
 		return f, "host_id is required"
 	}
-	if v := first(body["direction"], body["type"]); v != nil {
+	// a value that is no number counts as none, as both listeners always
+	// took it; a number that is no direction is refused
+	if v, isNumber := first(body["direction"], body["type"]).(float64); isNumber {
 		d, ok := wholeNumber(v)
 		if !ok || (d != 0 && d != 1) {
 			return f, "Invalid direction"
@@ -169,7 +171,7 @@ func ParseFile(body map[string]any) (File, string) {
 	case float64:
 		f.IsFile = v != 0
 	}
-	if v, ok := body["num_files"]; ok && v != nil {
+	if v, isNumber := body["num_files"].(float64); isNumber {
 		n, ok := wholeNumber(v)
 		if !ok || n < 0 || n > MaxNumFiles {
 			return f, "Invalid num_files"
@@ -248,10 +250,10 @@ func ParseAlarm(body map[string]any) (Alarm, string) {
 		HostID: Cut(Text(first(body["host_id"], body["id"])), MaxIDLen),
 		PeerID: Cut(Text(body["peer_id"]), MaxIDLen),
 	}
-	if v := first(body["alarm_type"], body["typ"]); v != nil {
+	if v, isNumber := first(body["alarm_type"], body["typ"]).(float64); isNumber {
 		t, ok := wholeNumber(v)
 		if !ok || alarmNames[t] == "" {
-			return a, "Invalid alarm_type"
+			return a, "Invalid alarm_type (0-10)"
 		}
 		a.Type = t
 	}
