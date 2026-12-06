@@ -158,7 +158,7 @@ jobs:
             race=
             tests=$(jq -nc '{include: (
               [range(1;5) | {db: "sqlite", shard: ., shards: 4, set: "go-sqlite", packages: ""}] +
-              [{db: "postgres", shard: 1, shards: 1, set: "go-postgres", packages: "./console/store,./db,./migrate"}]
+              [{db: "postgres", shard: 1, shards: 1, set: "go-postgres", packages: "./console/store,./db,./migrate,./console/devicefields,./console/wazuh"}]
             )}')
           fi
           {
