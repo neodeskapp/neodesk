@@ -11057,7 +11057,9 @@
     "event_session_alarm": "Allarme di sicurezza da un dispositivo",
     "event_session_refused": "Sessione remota rifiutata",
     "event_fleet_task_started": "Attività avviata",
-    "event_fleet_run_finished": "Attività terminata su un dispositivo"
+    "event_fleet_run_finished": "Attività terminata su un dispositivo",
+    "file_names": "Invia i nomi dei file",
+    "file_names_hint": "I trasferimenti di file indicano allora il file e la sua cartella. I nomi dei file sono dati personali: inviali solo dove puoi conservarli."
   },
   "maintenance": {
     "tab": "Manutenzione",

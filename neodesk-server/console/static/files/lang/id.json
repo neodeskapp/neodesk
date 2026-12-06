@@ -11063,7 +11063,9 @@
     "event_session_alarm": "Alarm keamanan dari perangkat",
     "event_session_refused": "Sesi jarak jauh ditolak",
     "event_fleet_task_started": "Tugas dimulai",
-    "event_fleet_run_finished": "Tugas selesai di perangkat"
+    "event_fleet_run_finished": "Tugas selesai di perangkat",
+    "file_names": "Kirim nama file",
+    "file_names_hint": "Transfer file lalu menyebut file dan foldernya. Nama file adalah data pribadi: kirim hanya ke tempat Anda boleh menyimpannya."
   },
   "maintenance": {
     "tab": "Pemeliharaan",

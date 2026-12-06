@@ -11057,7 +11057,9 @@
     "event_session_alarm": "Alarme de segurança de um dispositivo",
     "event_session_refused": "Sessão remota recusada",
     "event_fleet_task_started": "Tarefa iniciada",
-    "event_fleet_run_finished": "Tarefa terminada num dispositivo"
+    "event_fleet_run_finished": "Tarefa terminada num dispositivo",
+    "file_names": "Enviar nomes de ficheiros",
+    "file_names_hint": "As transferências de ficheiros indicam então o ficheiro e a sua pasta. Os nomes de ficheiros são dados pessoais: envia-os apenas para onde os possas guardar."
   },
   "maintenance": {
     "tab": "Manutenção",

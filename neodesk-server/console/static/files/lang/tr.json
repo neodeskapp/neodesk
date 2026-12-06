@@ -11063,7 +11063,9 @@
     "event_session_alarm": "Bir cihazdan güvenlik alarmı",
     "event_session_refused": "Uzak oturum reddedildi",
     "event_fleet_task_started": "Görev başladı",
-    "event_fleet_run_finished": "Görev bir cihazda bitti"
+    "event_fleet_run_finished": "Görev bir cihazda bitti",
+    "file_names": "Dosya adlarını gönder",
+    "file_names_hint": "Dosya aktarımları o zaman dosyayı ve klasörünü adlandırır. Dosya adları kişisel veridir: onları yalnızca saklayabileceğin yere gönder."
   },
   "maintenance": {
     "tab": "Bakım",

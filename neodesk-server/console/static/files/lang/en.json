@@ -11057,7 +11057,9 @@
         "event_session_alarm": "Security alarm from a device",
         "event_session_refused": "Remote session refused",
         "event_fleet_task_started": "Task started",
-        "event_fleet_run_finished": "Task finished on a device"
+        "event_fleet_run_finished": "Task finished on a device",
+        "file_names": "Send file names",
+        "file_names_hint": "File transfers then name the file and its folder. File names are personal data: send them only where you may keep them."
     },
     "maintenance": {
         "tab": "Maintenance",

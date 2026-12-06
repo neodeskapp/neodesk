@@ -11063,7 +11063,9 @@
     "event_session_alarm": "Laitteen turvahälytys",
     "event_session_refused": "Etäistunto estettiin",
     "event_fleet_task_started": "Tehtävä käynnistyi",
-    "event_fleet_run_finished": "Tehtävä päättyi laitteessa"
+    "event_fleet_run_finished": "Tehtävä päättyi laitteessa",
+    "file_names": "Lähetä tiedostonimet",
+    "file_names_hint": "Tiedostonsiirrot kertovat silloin tiedoston ja sen kansion. Tiedostonimet ovat henkilötietoja: lähetä ne vain sinne, missä saat säilyttää niitä."
   },
   "maintenance": {
     "tab": "Huolto",

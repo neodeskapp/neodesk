@@ -11063,7 +11063,9 @@
     "event_session_alarm": "Sikkerhetsalarm fra en enhet",
     "event_session_refused": "Ekstern økt avvist",
     "event_fleet_task_started": "Oppgave startet",
-    "event_fleet_run_finished": "Oppgave fullført på en enhet"
+    "event_fleet_run_finished": "Oppgave fullført på en enhet",
+    "file_names": "Send filnavn",
+    "file_names_hint": "Filoverføringer nevner da filen og mappen. Filnavn er personopplysninger: send dem bare dit du har lov til å lagre dem."
   },
   "maintenance": {
     "tab": "Vedlikehold",

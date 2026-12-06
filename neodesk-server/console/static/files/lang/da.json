@@ -11063,7 +11063,9 @@
     "event_session_alarm": "Sikkerhedsalarm fra en enhed",
     "event_session_refused": "Fjernsession afvist",
     "event_fleet_task_started": "Opgave startet",
-    "event_fleet_run_finished": "Opgave afsluttet på en enhed"
+    "event_fleet_run_finished": "Opgave afsluttet på en enhed",
+    "file_names": "Send filnavne",
+    "file_names_hint": "Filoverførsler nævner så filen og dens mappe. Filnavne er personoplysninger: send dem kun dertil, hvor du må gemme dem."
   },
   "maintenance": {
     "tab": "Vedligeholdelse",

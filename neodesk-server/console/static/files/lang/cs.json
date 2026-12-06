@@ -11112,7 +11112,9 @@
     "event_session_alarm": "Bezpečnostní poplach ze zařízení",
     "event_session_refused": "Vzdálená relace odmítnuta",
     "event_fleet_task_started": "Úloha spuštěna",
-    "event_fleet_run_finished": "Úloha na zařízení skončila"
+    "event_fleet_run_finished": "Úloha na zařízení skončila",
+    "file_names": "Odesílat názvy souborů",
+    "file_names_hint": "Přenosy souborů pak uvádějí soubor a jeho složku. Názvy souborů jsou osobní údaje: posílej je jen tam, kde je smíš uchovávat."
   },
   "maintenance": {
     "tab": "Údržba",

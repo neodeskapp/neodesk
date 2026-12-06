@@ -11057,7 +11057,9 @@
     "event_session_alarm": "デバイスからのセキュリティアラーム",
     "event_session_refused": "リモートセッション拒否",
     "event_fleet_task_started": "タスク開始",
-    "event_fleet_run_finished": "デバイスでタスク終了"
+    "event_fleet_run_finished": "デバイスでタスク終了",
+    "file_names": "ファイル名を送信",
+    "file_names_hint": "ファイル転送にファイル名とフォルダーが含まれます。ファイル名は個人データです。保存してよい送信先にだけ送ってください。"
   },
   "maintenance": {
     "tab": "メンテナンス",

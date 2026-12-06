@@ -11057,7 +11057,9 @@
     "event_session_alarm": "Sicherheitsalarm eines Geräts",
     "event_session_refused": "Fernsitzung abgelehnt",
     "event_fleet_task_started": "Aufgabe gestartet",
-    "event_fleet_run_finished": "Aufgabe auf einem Gerät beendet"
+    "event_fleet_run_finished": "Aufgabe auf einem Gerät beendet",
+    "file_names": "Dateinamen senden",
+    "file_names_hint": "Dateiübertragungen nennen dann die Datei und ihren Ordner. Dateinamen sind personenbezogene Daten: Sende sie nur dorthin, wo du sie aufbewahren darfst."
   },
   "maintenance": {
     "tab": "Wartung",

@@ -11057,7 +11057,9 @@
     "event_session_alarm": "Beveiligingsalarm van een apparaat",
     "event_session_refused": "Externe sessie geweigerd",
     "event_fleet_task_started": "Taak gestart",
-    "event_fleet_run_finished": "Taak voltooid op een apparaat"
+    "event_fleet_run_finished": "Taak voltooid op een apparaat",
+    "file_names": "Bestandsnamen verzenden",
+    "file_names_hint": "Bestandsoverdrachten noemen dan het bestand en de map. Bestandsnamen zijn persoonsgegevens: stuur ze alleen naar plekken waar je ze mag bewaren."
   },
   "maintenance": {
     "tab": "Onderhoud",

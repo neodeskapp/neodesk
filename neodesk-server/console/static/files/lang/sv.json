@@ -11063,7 +11063,9 @@
     "event_session_alarm": "Säkerhetslarm från en enhet",
     "event_session_refused": "Fjärrsession nekad",
     "event_fleet_task_started": "Uppgift startad",
-    "event_fleet_run_finished": "Uppgift klar på en enhet"
+    "event_fleet_run_finished": "Uppgift klar på en enhet",
+    "file_names": "Skicka filnamn",
+    "file_names_hint": "Filöverföringar nämner då filen och dess mapp. Filnamn är personuppgifter: skicka dem bara dit du får spara dem."
   },
   "maintenance": {
     "tab": "Underhåll",

@@ -11061,7 +11061,9 @@
     "event_session_alarm": "裝置的安全警報",
     "event_session_refused": "遠端工作階段被拒絕",
     "event_fleet_task_started": "任務已開始",
-    "event_fleet_run_finished": "任務已在裝置上結束"
+    "event_fleet_run_finished": "任務已在裝置上結束",
+    "file_names": "傳送檔案名稱",
+    "file_names_hint": "檔案傳輸會因此列出檔案及其資料夾。檔案名稱屬於個人資料：只傳送到你可以保存它們的地方。"
   },
   "maintenance": {
     "tab": "維護",

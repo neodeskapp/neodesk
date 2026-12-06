@@ -11063,7 +11063,9 @@
     "event_session_alarm": "Cảnh báo bảo mật từ thiết bị",
     "event_session_refused": "Phiên từ xa bị từ chối",
     "event_fleet_task_started": "Đã bắt đầu tác vụ",
-    "event_fleet_run_finished": "Tác vụ đã kết thúc trên thiết bị"
+    "event_fleet_run_finished": "Tác vụ đã kết thúc trên thiết bị",
+    "file_names": "Gửi tên tệp",
+    "file_names_hint": "Khi đó các lần truyền tệp sẽ nêu tên tệp và thư mục. Tên tệp là dữ liệu cá nhân: chỉ gửi đến nơi bạn được phép lưu giữ."
   },
   "maintenance": {
     "tab": "Bảo trì",

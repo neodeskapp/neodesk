@@ -11057,7 +11057,9 @@
     "event_session_alarm": "设备的安全警报",
     "event_session_refused": "远程会话被拒绝",
     "event_fleet_task_started": "任务已开始",
-    "event_fleet_run_finished": "任务已在设备上结束"
+    "event_fleet_run_finished": "任务已在设备上结束",
+    "file_names": "发送文件名",
+    "file_names_hint": "文件传输会因此列出文件及其文件夹。文件名属于个人数据：只发送到你可以保存它们的地方。"
   },
   "maintenance": {
     "tab": "维护",

@@ -11057,7 +11057,9 @@
     "event_session_alarm": "장치의 보안 경보",
     "event_session_refused": "원격 세션 거부됨",
     "event_fleet_task_started": "작업 시작됨",
-    "event_fleet_run_finished": "장치에서 작업 완료"
+    "event_fleet_run_finished": "장치에서 작업 완료",
+    "file_names": "파일 이름 보내기",
+    "file_names_hint": "파일 전송에 파일과 폴더 이름이 포함됩니다. 파일 이름은 개인 정보이므로 보관해도 되는 곳에만 보내세요."
   },
   "maintenance": {
     "tab": "유지 관리",

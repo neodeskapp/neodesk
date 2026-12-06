@@ -11063,7 +11063,9 @@
     "event_session_alarm": "Biztonsági riasztás egy eszköztől",
     "event_session_refused": "Távoli munkamenet elutasítva",
     "event_fleet_task_started": "Feladat elindult",
-    "event_fleet_run_finished": "Feladat befejeződött egy eszközön"
+    "event_fleet_run_finished": "Feladat befejeződött egy eszközön",
+    "file_names": "Fájlnevek küldése",
+    "file_names_hint": "A fájlátvitelek ekkor megnevezik a fájlt és a mappáját. A fájlnevek személyes adatok: csak oda küldd őket, ahol megőrizheted őket."
   },
   "maintenance": {
     "tab": "Karbantartás",

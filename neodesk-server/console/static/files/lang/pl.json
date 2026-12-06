@@ -11167,7 +11167,9 @@
     "event_session_alarm": "Alarm bezpieczeństwa z urządzenia",
     "event_session_refused": "Sesja zdalna odrzucona",
     "event_fleet_task_started": "Zadanie uruchomione",
-    "event_fleet_run_finished": "Zadanie zakończone na urządzeniu"
+    "event_fleet_run_finished": "Zadanie zakończone na urządzeniu",
+    "file_names": "Wysyłaj nazwy plików",
+    "file_names_hint": "Przesyłanie plików podaje wtedy plik i jego folder. Nazwy plików to dane osobowe: wysyłaj je tylko tam, gdzie możesz je przechowywać."
   },
   "maintenance": {
     "tab": "Konserwacja",

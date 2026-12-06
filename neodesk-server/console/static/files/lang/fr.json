@@ -11061,7 +11061,9 @@
     "event_session_alarm": "Alarme de sécurité d'un appareil",
     "event_session_refused": "Session à distance refusée",
     "event_fleet_task_started": "Tâche lancée",
-    "event_fleet_run_finished": "Tâche terminée sur un appareil"
+    "event_fleet_run_finished": "Tâche terminée sur un appareil",
+    "file_names": "Envoyer les noms de fichier",
+    "file_names_hint": "Les transferts de fichiers indiquent alors le fichier et son dossier. Les noms de fichier sont des données personnelles : envoie-les seulement là où tu peux les conserver."
   },
   "maintenance": {
     "tab": "Maintenance",

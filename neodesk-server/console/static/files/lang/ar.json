@@ -11247,7 +11247,9 @@
     "event_session_alarm": "إنذار أمني من جهاز",
     "event_session_refused": "رُفضت جلسة عن بُعد",
     "event_fleet_task_started": "بدأت مهمة",
-    "event_fleet_run_finished": "انتهت مهمة على جهاز"
+    "event_fleet_run_finished": "انتهت مهمة على جهاز",
+    "file_names": "إرسال أسماء الملفات",
+    "file_names_hint": "تسمّي عمليات نقل الملفات عندئذٍ الملف ومجلده. أسماء الملفات بيانات شخصية: أرسلها فقط حيث يُسمح لك بالاحتفاظ بها."
   },
   "maintenance": {
     "tab": "الصيانة",
