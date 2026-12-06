@@ -1039,7 +1039,8 @@ func (c *v4) AgentKey(ctx context.Context, id, name string) (*Registration, erro
 	if !agentIDPattern.MatchString(id) {
 		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent id is not one Wazuh gives"}
 	}
-	env, err := c.call(ctx, http.MethodGet, "/agents/"+id+"/key", nil, nil, false)
+	path := "/agents/" + id + "/key"
+	env, err := c.call(ctx, http.MethodGet, path, nil, nil, false)
 	if err != nil {
 		return nil, err
 	}
@@ -1079,7 +1080,8 @@ func (c *v4) AssignAgentGroup(ctx context.Context, id, group string) error {
 	if !agentIDPattern.MatchString(id) || !wazuhName.MatchString(group) {
 		return &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent or group is not one Wazuh allows"}
 	}
-	_, err := c.call(ctx, http.MethodPut, "/agents/"+id+"/group/"+group, nil, nil, false)
+	path := "/agents/" + id + "/group/" + group
+	_, err := c.call(ctx, http.MethodPut, path, nil, nil, false)
 	return err
 }
 

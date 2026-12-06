@@ -201,7 +201,7 @@ type AgentJobView struct {
 // enrolment (docs/wazuh-agent-job.md).
 type agentJobJSON struct {
 	V              int               `json:"v"`
-	Action         string            `json:"action"`
+	Do             string            `json:"action"`
 	Connection     string            `json:"connection"`
 	Manager        agentManager      `json:"manager"`
 	Packages       []AgentPackage    `json:"packages"`
@@ -377,7 +377,7 @@ func (s *Service) InstallAgent(ctx context.Context, req InstallRequest) (*AgentJ
 	if err != nil {
 		return nil, err
 	}
-	job := agentJobJSON{V: 1, Action: "ensure", Connection: c.ID,
+	job := agentJobJSON{V: 1, Do: "ensure", Connection: c.ID,
 		Manager:  agentManager{Address: address, Port: port, Protocol: "tcp", Version: v.String()},
 		Packages: packages, Labels: map[string]string{"neodesk.device_id": d.ID}, AuditFile: true, ManageExisting: req.ManageExisting}
 	if u := strings.TrimRight(req.PublicURL, "/"); strings.HasPrefix(u, "https://") {
