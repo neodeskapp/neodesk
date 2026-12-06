@@ -2,13 +2,16 @@ package alerts
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
@@ -25,6 +28,10 @@ type wazuhWorld struct {
 	tickets []WazuhTicket
 	mu      sync.Mutex
 	scopes  map[string][]string
+	// failTickets fails that many ticket calls
+	failTickets int
+	paused      []int64
+	audits      []string
 }
 
 func eachWazuhWorld(t *testing.T, fn func(t *testing.T, w *wazuhWorld)) {
@@ -43,8 +50,21 @@ func eachWazuhWorld(t *testing.T, fn func(t *testing.T, w *wazuhWorld)) {
 			Ticket: func(_ context.Context, tk WazuhTicket) (int64, error) {
 				w.mu.Lock()
 				defer w.mu.Unlock()
+				if w.failTickets > 0 {
+					w.failTickets--
+					return 0, errors.New("tickets down")
+				}
 				w.tickets = append(w.tickets, tk)
 				return int64(len(w.tickets)), nil
+			},
+			// A paused rule: the gate drops what it raises from then on
+			Pause: func(_ context.Context, id int64) error {
+				w.paused = append(w.paused, id)
+				w.gate.set(Decision{Drop: true})
+				return nil
+			},
+			Audit: func(ctx context.Context, action, details string) {
+				w.audits = append(w.audits, action+" "+auditlog.SourceOf(ctx)+": "+details)
 			},
 		})
 		fn(t, w)
@@ -66,12 +86,14 @@ func (w *wazuhWorld) rule(wr WazuhRule, more map[string]any) int64 {
 	return id
 }
 
-func (w *wazuhWorld) raise(alerts ...WazuhAlert) {
+func (w *wazuhWorld) raise(alerts ...WazuhAlert) int {
 	w.t.Helper()
-	if err := w.engine.RaiseWazuh(context.Background(), alerts); err != nil {
+	n, err := w.engine.RaiseWazuh(context.Background(), alerts)
+	if err != nil {
 		w.t.Fatal(err)
 	}
 	w.engine.Wait()
+	return n
 }
 
 // history is alert_history as "rule device source external org", oldest
@@ -97,9 +119,11 @@ func (w *wazuhWorld) history() []string {
 }
 
 // events are the queued alert.raised events.
-func (w *wazuhWorld) events() []integrations.Event {
+func (w *wazuhWorld) events() []integrations.Event { return w.eventsOf("alert.raised") }
+
+func (w *wazuhWorld) eventsOf(typ string) []integrations.Event {
 	w.t.Helper()
-	rows, err := w.db.Query(context.Background(), `SELECT body FROM integration_events WHERE type = 'alert.raised' ORDER BY created_ms, id`)
+	rows, err := w.db.Query(context.Background(), `SELECT body FROM integration_events WHERE type = ? ORDER BY created_ms, id`, typ)
 	if err != nil {
 		w.t.Fatal(err)
 	}
@@ -138,7 +162,9 @@ func TestWazuhAlertIsRaisedOnceWithItsSource(t *testing.T) {
 		id := w.rule(WazuhRule{MinLevel: 10, Groups: []string{"authentication_failures"}, OpenTicket: true},
 			map[string]any{"notify_emails": "soc@example.com"})
 		a := wazuhAlert("1.1", "100000001", 10)
-		w.raise(a)
+		if n := w.raise(a); n != 1 {
+			t.Fatalf("raised %d", n)
+		}
 		want := []string{strconv.FormatInt(id, 10) + " 100000001 wazuh wazuh|wzc_1|001|wazuh.manager|1.1 acme"}
 		if got := w.history(); strings.Join(got, ";") != strings.Join(want, ";") {
 			t.Fatalf("history %v, want %v", got, want)
@@ -162,7 +188,9 @@ func TestWazuhAlertIsRaisedOnceWithItsSource(t *testing.T) {
 		// The same alert again: refused by its external id, even after the
 		// cooldown
 		w.exec(`UPDATE alert_history SET triggered_at = ?`, "2000-01-01T00:00:00.000Z")
-		w.raise(a)
+		if n := w.raise(a); n != 0 {
+			t.Fatalf("raised %d again", n)
+		}
 		if got := w.history(); len(got) != 1 || len(w.events()) != 1 || len(w.tickets) != 1 {
 			t.Fatalf("raised again: %v", got)
 		}
@@ -208,16 +236,17 @@ func TestWazuhRuleMatches(t *testing.T) {
 	}
 }
 
-// The loop guard: an alert about NeoDesk's own events raises nothing
+// An alert about another NeoDesk installation's events raises nothing
 // through a rule that doesn't ask for them, also the default rule; a rule
-// that asks raises an alert whose event carries the source wazuh.
+// that asks raises an alert whose event carries the source wazuh. (This
+// installation's own events never get here: the reader keeps them back.)
 func TestWazuhAlertAboutNeoDeskRaisesOnlyWhenAsked(t *testing.T) {
 	eachWazuhWorld(t, func(t *testing.T, w *wazuhWorld) {
 		if _, err := EnsureDefaultWazuhRule(context.Background(), w.db); err != nil {
 			t.Fatal(err)
 		}
 		own := wazuhAlert("2.1", "", 12, "neodesk", "neodesk_signin")
-		own.AboutNeoDesk, own.OwnEvent, own.RuleID, own.AgentID = true, true, "117900", "000"
+		own.AboutNeoDesk, own.RuleID, own.AgentID = true, "117900", "000"
 		w.raise(own)
 		if got := w.history(); len(got) != 0 {
 			t.Fatalf("raised without asking: %v", got)
@@ -312,13 +341,15 @@ func TestDefaultWazuhRuleIsMadeOnce(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if p := parts[strconv.FormatInt(id, 10)]; p == nil || p.MinLevel != 12 || !p.Unlinked || p.NeoDeskEvents {
+		if p := parts[strconv.FormatInt(id, 10)]; p == nil || p.MinLevel != 12 || !p.Unlinked || p.NeoDeskEvents || p.OpenTicket || p.BrakePerHour != 60 {
 			t.Fatalf("its part: %+v", p)
 		}
-		var name, sev, typ string
-		_ = w.db.QueryRow(context.Background(), `SELECT name, severity, condition_type FROM alert_rules WHERE id = ?`, id).Scan(&name, &sev, &typ)
-		if name != DefaultWazuhRuleName || sev != "critical" || typ != RuleTypeWazuh {
-			t.Fatalf("rule: %s %s %s", name, sev, typ)
+		var name, sev, typ, emails string
+		var cooldown int
+		_ = w.db.QueryRow(context.Background(), `SELECT name, severity, condition_type, cooldown_secs, COALESCE(notify_emails, '') FROM alert_rules WHERE id = ?`, id).
+			Scan(&name, &sev, &typ, &cooldown, &emails)
+		if name != DefaultWazuhRuleName || sev != "critical" || typ != RuleTypeWazuh || cooldown != 900 || emails != "" {
+			t.Fatalf("rule: %s %s %s %d %q", name, sev, typ, cooldown, emails)
 		}
 		w.exec(`DELETE FROM alert_rules WHERE id = ?`, id)
 		if again, err := EnsureDefaultWazuhRule(context.Background(), w.db); err != nil || again != 0 {
@@ -328,6 +359,119 @@ func TestDefaultWazuhRuleIsMadeOnce(t *testing.T) {
 		w.raise(wazuhAlert("5.1", "D", 11))
 		if len(w.history()) != 0 {
 			t.Fatal("a deleted rule raised")
+		}
+	})
+}
+
+// open_ticket opens a ticket only for an alert with a device: an alert
+// of an agent linked to none is raised and sent, and opens nothing.
+func TestWazuhTicketOnlyOnADevice(t *testing.T) {
+	eachWazuhWorld(t, func(t *testing.T, w *wazuhWorld) {
+		w.rule(WazuhRule{MinLevel: 7, Unlinked: true, OpenTicket: true}, nil)
+		w.raise(wazuhAlert("6.1", "", 10))
+		if len(w.history()) != 1 || len(w.events()) != 1 || len(w.tickets) != 0 {
+			t.Fatalf("history %v, %d events, tickets %+v", w.history(), len(w.events()), w.tickets)
+		}
+		w.raise(wazuhAlert("6.2", "D1", 10))
+		if len(w.tickets) != 1 || w.tickets[0].DeviceID != "D1" {
+			t.Fatalf("tickets %+v", w.tickets)
+		}
+	})
+}
+
+// What a raised alert has to send is stored with its row: a ticket that
+// fails stays to do, the event isn't queued twice, and a run that stopped
+// after sending and before clearing (a crash) hands the same alert in
+// again, which the event's key and the ticket's alert id make one.
+func TestWazuhWorkIsDurable(t *testing.T) {
+	eachWazuhWorld(t, func(t *testing.T, w *wazuhWorld) {
+		ctx := context.Background()
+		w.rule(WazuhRule{MinLevel: 7, OpenTicket: true}, nil)
+		w.failTickets = 1
+		n, err := w.engine.RaiseWazuh(ctx, []WazuhAlert{wazuhAlert("7.1", "D1", 10)})
+		if n != 1 || err == nil {
+			t.Fatalf("raised %d, %v", n, err)
+		}
+		var work sql.NullString
+		_ = w.db.QueryRow(ctx, `SELECT work FROM alert_history`).Scan(&work)
+		if len(w.events()) != 1 || len(w.tickets) != 0 || !strings.Contains(work.String, `"ticket"`) || strings.Contains(work.String, `"event"`) {
+			t.Fatalf("after the failed ticket: %d events, %d tickets, work %q", len(w.events()), len(w.tickets), work.String)
+		}
+		if err := w.engine.RunWazuhWorkOnce(ctx); err != nil {
+			t.Fatal(err)
+		}
+		_ = w.db.QueryRow(ctx, `SELECT work FROM alert_history`).Scan(&work)
+		if len(w.events()) != 1 || len(w.tickets) != 1 || work.Valid {
+			t.Fatalf("after the retry: %d events, %d tickets, work %q", len(w.events()), len(w.tickets), work.String)
+		}
+		// A crash between the sending and the clearing: the whole work again
+		var id int64
+		_ = w.db.QueryRow(ctx, `SELECT id FROM alert_history`).Scan(&id)
+		again := wazuhWork{Event: w.engine.wazuhEvent(id, Rule{}, "Rule", "critical", "m", "t", wazuhAlert("7.1", "D1", 10)),
+			Key: "alert.raised:" + strconv.FormatInt(id, 10), Ticket: &WazuhTicket{AlertID: id, DeviceID: "D1"}}
+		raw, _ := json.Marshal(again)
+		w.exec(`UPDATE alert_history SET work = ?`, string(raw))
+		if err := w.engine.RunWazuhWorkOnce(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if len(w.events()) != 1 || len(w.tickets) != 2 || w.tickets[0].AlertID != id || w.tickets[1].AlertID != id {
+			t.Fatalf("after the crash: %d events, tickets %+v", len(w.events()), w.tickets)
+		}
+	})
+}
+
+// A failed read of the rules is an error, so the reader keeps its rows
+// waiting instead of taking them as raised by none.
+func TestWazuhRulesThatCantBeReadAreAnError(t *testing.T) {
+	eachWazuhWorld(t, func(t *testing.T, w *wazuhWorld) {
+		w.rule(WazuhRule{MinLevel: 7}, nil)
+		w.exec(`DROP TABLE alert_rule_wazuh`)
+		if n, err := w.engine.RaiseWazuh(context.Background(), []WazuhAlert{wazuhAlert("8.1", "D1", 10)}); err == nil || n != 0 {
+			t.Fatalf("raised %d, %v", n, err)
+		}
+	})
+}
+
+// The brake: a feed that hands every raised alert back as a new one (a
+// loop through some other system) raises brake_per_hour alerts and one
+// more, then the rule pauses itself, writes alert_rule_paused and raises
+// one alert about that, which is NeoDesk's own (no source).
+func TestWazuhRuleBrakes(t *testing.T) {
+	eachWazuhWorld(t, func(t *testing.T, w *wazuhWorld) {
+		id := w.rule(WazuhRule{MinLevel: 7, BrakePerHour: 3}, nil)
+		raised := 0
+		// each alert on a device of its own, past the cooldown per device
+		next := wazuhAlert("9.0", "D0", 10)
+		for i := 1; i <= 20; i++ {
+			n := w.raise(next)
+			if n == 0 {
+				break
+			}
+			raised += n
+			next = wazuhAlert("9."+strconv.Itoa(i), "D"+strconv.Itoa(i), 10)
+		}
+		if raised != 4 || len(w.paused) != 1 || w.paused[0] != id {
+			t.Fatalf("raised %d, paused %v", raised, w.paused)
+		}
+		if len(w.audits) != 1 || !strings.HasPrefix(w.audits[0], "alert_rule_paused : ") || !strings.Contains(w.audits[0], "brake of 3") {
+			t.Fatalf("audits %q", w.audits)
+		}
+		fromWazuh, brakes := 0, 0
+		for _, ev := range w.events() {
+			switch {
+			case ev.Source == integrations.SourceWazuh && ev.Data["metric"] == RuleTypeWazuh:
+				fromWazuh++
+			case ev.Source == "" && ev.Data["metric"] == "wazuh_alert_brake":
+				brakes++
+			default:
+				t.Errorf("event %s %v", ev.Source, ev.Data["metric"])
+			}
+		}
+		if fromWazuh != 4 || brakes != 1 {
+			t.Fatalf("%d events from Wazuh, %d of the brake", fromWazuh, brakes)
+		}
+		if got := w.history(); len(got) != 5 || !strings.Contains(got[4], " - - - ") {
+			t.Fatalf("history %v", got)
 		}
 	})
 }

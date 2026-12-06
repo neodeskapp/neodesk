@@ -672,6 +672,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		// and can open a ticket on the device
 		Resolve: s.deps.Maintenance.Resolve,
 		Ticket:  s.openAlertTicket,
+		Pause:   s.pauseAlertRule,
+		Audit:   s.serverAudit,
 	})
 	s.jobs.Add("alert engine", func(ctx context.Context) {
 		<-ctx.Done()

@@ -3,6 +3,7 @@ package alerts
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"regexp"
@@ -10,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
@@ -17,29 +19,41 @@ import (
 )
 
 // A rule of the type wazuh_alert raises a NeoDesk alert for the alerts
-// NeoDesk imports from Wazuh (package console/wazuh, B4). What it
+// NeoDesk imports from Wazuh (package console/wazuh, B4, W67). What it
 // matches is in alert_rule_wazuh: the lowest Wazuh level, Wazuh rule
 // groups (any of them), Wazuh rule ids, MITRE technique ids (a technique
 // matches its sub-techniques too), the devices as a scope like a
 // maintenance window's (empty for all), optionally one connection, and
-// two switches:
+// switches:
 //
 //   - unlinked: alerts of agents linked to no device match too. Such an
 //     alert has no device: no maintenance window holds it and no mute of
 //     a device drops it (a pause of the rule does), and its cooldown runs
 //     per rule and Wazuh agent instead of per rule and device. A rule
 //     whose devices name a scope never matches such an alert.
-//   - neodesk_events: alerts about events NeoDesk sent to Wazuh match
-//     too. Without it they never do (the loop guard).
+//   - neodesk_events: alerts about events another NeoDesk installation
+//     sent to Wazuh match too. An alert about an event this installation
+//     sent never reaches the rules at all, whatever a rule says: the
+//     reader keeps it and never hands it over.
+//   - open_ticket: an alert the rule sends opens a ticket on its device;
+//     an alert without a device opens none.
+//   - brake_per_hour (60): a rule that raises more than that many alerts
+//     within an hour pauses itself, writes an audit entry and raises one
+//     NeoDesk alert about it. A person resumes it. This is what stops a
+//     loop through a system NeoDesk can't see.
 //
 // A match goes through the Gate like every other alert (pause, mute,
-// maintenance, quiet hours) and the rule's cooldown per device, is
-// written to alert_history with source "wazuh", the Wazuh alert's
-// external id (unique per rule: an alert is raised once by a rule however
-// often a poll hands it over) and the organization, and when it is sent:
-// alert.raised with Source wazuh (the Wazuh event target never sends it
-// back, and the channels of the rule get it), the rule's mail, and, when
-// the rule asks, a ticket on the device.
+// maintenance, quiet hours) and the rule's cooldown, is written to
+// alert_history with source "wazuh", the Wazuh alert's external id
+// (unique per rule: an alert is raised once by a rule however often it is
+// handed over) and the organization. What it has to send (alert.raised
+// and the ticket) is written in the same transaction (alert_history.work)
+// and done by RunWazuhWork, which retries until each is done and does
+// each once: the event by its key in the queue, the ticket by the alert
+// it was opened for. The mail goes once, after the transaction. Everything
+// that follows carries the source wazuh (auditlog.WithSource): the event,
+// the ticket's event and audit entry; the Wazuh event target never sends
+// any of them.
 
 // RuleTypeWazuh is the condition type of the rules on Wazuh alerts.
 const RuleTypeWazuh = "wazuh_alert"
@@ -47,17 +61,28 @@ const RuleTypeWazuh = "wazuh_alert"
 // SourceWazuh is alert_history.source of an alert raised from Wazuh.
 const SourceWazuh = "wazuh"
 
+// DefaultBrakePerHour is how many alerts a Wazuh alert rule may raise
+// within an hour before it pauses itself.
+const DefaultBrakePerHour = 60
+
 // WazuhRule is a row of alert_rule_wazuh.
 type WazuhRule struct {
-	MinLevel      int      `json:"min_level"`
-	Groups        []string `json:"groups"`
-	RuleIDs       []string `json:"rule_ids"`
-	MITRE         []string `json:"mitre_ids"`
-	Devices       string   `json:"devices"`
-	ConnectionID  string   `json:"connection_id"`
-	Unlinked      bool     `json:"unlinked"`
-	NeoDeskEvents bool     `json:"neodesk_events"`
-	OpenTicket    bool     `json:"open_ticket"`
+	MinLevel     int      `json:"min_level"`
+	Groups       []string `json:"groups"`
+	RuleIDs      []string `json:"rule_ids"`
+	MITRE        []string `json:"mitre_ids"`
+	Devices      string   `json:"devices"`
+	ConnectionID string   `json:"connection_id"`
+	Unlinked     bool     `json:"unlinked"`
+	// NeoDeskEvents lets alerts about other NeoDesk installations' events
+	// match; alerts about this installation's own events never raise.
+	NeoDeskEvents bool `json:"neodesk_events"`
+	// OpenTicket opens a ticket on the alert's device; an alert without a
+	// device opens nothing.
+	OpenTicket bool `json:"open_ticket"`
+	// BrakePerHour is how many alerts the rule may raise within an hour
+	// before it pauses itself (DefaultBrakePerHour).
+	BrakePerHour int `json:"brake_per_hour"`
 }
 
 // What a rule's lists hold, at most.
@@ -71,6 +96,7 @@ var (
 const (
 	maxWazuhList    = 50
 	maxWazuhDevices = 4000
+	maxBrakePerHour = 10_000
 )
 
 // CheckWazuhRule says what is wrong with a rule's Wazuh part, "" when
@@ -99,6 +125,9 @@ func CheckWazuhRule(r WazuhRule) string {
 	if r.ConnectionID != "" && !wazuhConnPattern.MatchString(r.ConnectionID) {
 		return "Invalid wazuh.connection_id"
 	}
+	if r.BrakePerHour < 1 || r.BrakePerHour > maxBrakePerHour {
+		return "Invalid wazuh.brake_per_hour: alerts an hour from 1 to 10000"
+	}
 	return ""
 }
 
@@ -121,13 +150,16 @@ func splitNames(s string) []string {
 
 // SetWazuhRule writes the Wazuh part of a rule.
 func SetWazuhRule(ctx context.Context, q store.Querier, ruleID int64, r WazuhRule) error {
+	if r.BrakePerHour == 0 {
+		r.BrakePerHour = DefaultBrakePerHour
+	}
 	_, err := q.Exec(ctx, `INSERT INTO alert_rule_wazuh (rule_id, min_level, rule_groups, rule_ids, mitre, devices, connection_id, unlinked,
-		neodesk_events, open_ticket) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		neodesk_events, open_ticket, brake_per_hour) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (rule_id) DO UPDATE SET min_level = excluded.min_level, rule_groups = excluded.rule_groups, rule_ids = excluded.rule_ids,
 		mitre = excluded.mitre, devices = excluded.devices, connection_id = excluded.connection_id, unlinked = excluded.unlinked,
-		neodesk_events = excluded.neodesk_events, open_ticket = excluded.open_ticket`,
+		neodesk_events = excluded.neodesk_events, open_ticket = excluded.open_ticket, brake_per_hour = excluded.brake_per_hour`,
 		ruleID, r.MinLevel, joinNames(r.Groups), joinNames(r.RuleIDs), joinNames(r.MITRE), r.Devices, r.ConnectionID,
-		b2i(r.Unlinked), b2i(r.NeoDeskEvents), b2i(r.OpenTicket))
+		b2i(r.Unlinked), b2i(r.NeoDeskEvents), b2i(r.OpenTicket), r.BrakePerHour)
 	if err != nil {
 		return fmt.Errorf("set the Wazuh part of alert rule %d: %w", ruleID, err)
 	}
@@ -152,7 +184,7 @@ func b2i(b bool) int {
 // WazuhRules reads the Wazuh part of every rule, by rule id as text.
 func WazuhRules(ctx context.Context, q store.Querier) (map[string]*WazuhRule, error) {
 	rows, err := q.Query(ctx, `SELECT rule_id, min_level, rule_groups, rule_ids, mitre, devices, connection_id, unlinked, neodesk_events,
-		open_ticket FROM alert_rule_wazuh`)
+		open_ticket, brake_per_hour FROM alert_rule_wazuh`)
 	if err != nil {
 		return nil, fmt.Errorf("read the Wazuh alert rules: %w", err)
 	}
@@ -163,7 +195,8 @@ func WazuhRules(ctx context.Context, q store.Querier) (map[string]*WazuhRule, er
 		var r WazuhRule
 		var groups, ids, mitre string
 		var unlinked, neodesk, ticket int
-		if err := rows.Scan(&id, &r.MinLevel, &groups, &ids, &mitre, &r.Devices, &r.ConnectionID, &unlinked, &neodesk, &ticket); err != nil {
+		if err := rows.Scan(&id, &r.MinLevel, &groups, &ids, &mitre, &r.Devices, &r.ConnectionID, &unlinked, &neodesk, &ticket,
+			&r.BrakePerHour); err != nil {
 			return nil, fmt.Errorf("read the Wazuh alert rules: %w", err)
 		}
 		r.Groups, r.RuleIDs, r.MITRE = splitNames(groups), splitNames(ids), splitNames(mitre)
@@ -174,7 +207,8 @@ func WazuhRules(ctx context.Context, q store.Querier) (map[string]*WazuhRule, er
 }
 
 // WazuhAlert is an alert imported from Wazuh as the rules see it: the
-// first alert of a row of wazuh_alerts.
+// first alert of a row of wazuh_alerts, never one about an event this
+// installation sent (the reader keeps those back).
 type WazuhAlert struct {
 	ConnectionID   string
 	ConnectionName string
@@ -183,8 +217,8 @@ type WazuhAlert struct {
 	TimeMS         int64
 	AgentID        string
 	AgentName      string
-	// DeviceID is the device the agent was linked to when the alert was
-	// read; "" for an agent linked to none.
+	// DeviceID is the device the agent is linked to, checked just before
+	// the alert was handed over; "" for an agent linked to none.
 	DeviceID     string
 	OrgID        string
 	Level        int
@@ -193,9 +227,6 @@ type WazuhAlert struct {
 	Groups       []string
 	MITRE        []string
 	AboutNeoDesk bool
-	OwnEvent     bool
-	// Link opens the alert in the Wazuh dashboard; "" without one.
-	Link string
 }
 
 // ExternalID names the alert in alert_history: the connection, the
@@ -205,13 +236,15 @@ func (a WazuhAlert) ExternalID() string { return a.agentKey() + a.Manager + "|" 
 
 func (a WazuhAlert) agentKey() string { return "wazuh|" + a.ConnectionID + "|" + a.AgentID + "|" }
 
-// WazuhTicket is the ticket a rule opens for an alert it sent.
+// WazuhTicket is the ticket a rule opens for an alert it sent: AlertID is
+// the alert's row in alert_history, which makes it once.
 type WazuhTicket struct {
-	RuleID, RuleName  string
-	DeviceID          string
-	Title             string
-	Description       string
-	Priority          string
+	AlertID          int64  `json:"alert_id"`
+	RuleID, RuleName string `json:"-"`
+	DeviceID         string `json:"device_id"`
+	Title            string `json:"title"`
+	Description      string `json:"description"`
+	Priority         string `json:"priority"`
 }
 
 // Matches reports whether the rule's Wazuh part takes the alert, before
@@ -271,26 +304,38 @@ func allDevices(scope string) bool {
 }
 
 // RaiseWazuh decides on imported alerts: every enabled rule of the type
-// wazuh_alert that matches one raises an alert for it, through the Gate
-// and the cooldown. An error leaves the rest to the caller's next try;
-// an alert a rule raised already is refused by its external id.
-func (e *Engine) RaiseWazuh(ctx context.Context, list []WazuhAlert) error {
-	rules := e.loadRules(ctx, RuleTypeWazuh)
-	if len(rules) == 0 || len(list) == 0 {
-		return nil
+// wazuh_alert that matches one raises an alert for it, through the Gate,
+// the cooldown and the brake. It answers how many alerts it raised. An
+// error, also a failed read of the rules, leaves the rest to the
+// caller's next try; an alert a rule raised already is refused by its
+// external id.
+func (e *Engine) RaiseWazuh(ctx context.Context, list []WazuhAlert) (int, error) {
+	ctx = auditlog.WithSource(ctx, SourceWazuh)
+	if len(list) == 0 {
+		return 0, nil
+	}
+	rules, err := e.store.enabledRules(ctx, RuleTypeWazuh)
+	if err != nil {
+		return 0, err
+	}
+	if len(rules) == 0 {
+		return 0, nil
 	}
 	parts, err := WazuhRules(ctx, e.opts.DB)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	scopes := map[string]map[string]bool{}
+	raised := 0
+	braked := map[string]bool{}
 	for _, a := range list {
 		for _, rule := range rules {
 			if err := ctx.Err(); err != nil {
-				return err
+				return raised, err
 			}
-			wr := parts[rule.ID.ToString()]
-			if wr == nil || !wr.Matches(a) {
+			id := rule.ID.ToString()
+			wr := parts[id]
+			if wr == nil || braked[id] || !wr.Matches(a) {
 				continue
 			}
 			if rule.ScopeDeviceID.Truthy() && rule.ScopeDeviceID.ToString() != a.DeviceID {
@@ -304,7 +349,7 @@ func (e *Engine) RaiseWazuh(ctx context.Context, list []WazuhAlert) error {
 				if !ok {
 					in, err = e.resolveScope(ctx, wr.Devices)
 					if err != nil {
-						return err
+						return raised, err
 					}
 					scopes[wr.Devices] = in
 				}
@@ -312,12 +357,22 @@ func (e *Engine) RaiseWazuh(ctx context.Context, list []WazuhAlert) error {
 					continue
 				}
 			}
-			if _, err := e.raiseWazuh(ctx, rule, wr, a); err != nil {
-				return err
+			ok, err := e.raiseWazuh(ctx, rule, wr, a)
+			if err != nil {
+				return raised, err
+			}
+			if !ok {
+				continue
+			}
+			raised++
+			if stop, err := e.brake(ctx, rule, wr); err != nil {
+				return raised, err
+			} else if stop {
+				braked[id] = true
 			}
 		}
 	}
-	return nil
+	return raised, e.RunWazuhWorkOnce(ctx)
 }
 
 // resolveScope names the devices of a rule's scope.
@@ -348,6 +403,15 @@ func WazuhMessage(rule string, a WazuhAlert) string {
 	return rule + ": Wazuh rule " + a.RuleID + ", level " + strconv.Itoa(a.Level) + ", on " + agent + ": " + a.Description
 }
 
+// wazuhWork is what an alert raised from Wazuh still has to send
+// (alert_history.work): the event for the queue and the ticket.
+type wazuhWork struct {
+	Event *integrations.Event `json:"event,omitempty"`
+	// Key is the event's key, which its JSON leaves out
+	Key    string       `json:"key,omitempty"`
+	Ticket *WazuhTicket `json:"ticket,omitempty"`
+}
+
 // raiseWazuh raises one alert of a rule. ok is false when it raised
 // none: the Gate dropped it, the cooldown held it, or the rule raised it
 // before.
@@ -372,6 +436,7 @@ func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a Waz
 		return false, nil
 	}
 	message := WazuhMessage(name, a)
+	sent := decision.Hold == nil && !decision.Quiet
 	db := e.opts.DB
 	var triggeredAt string
 	err = db.InTx(ctx, func(tx *store.Tx) error {
@@ -410,8 +475,17 @@ func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a Waz
 			return fmt.Errorf("write the alert: %w", err)
 		}
 		ok = true
-		if decision.Hold == nil && !decision.Quiet {
-			return nil
+		if sent {
+			// What has to be sent goes with the row: done by
+			// RunWazuhWorkOnce, once each, also after a crash
+			work := wazuhWork{Event: e.wazuhEvent(id, rule, name, sev, message, triggeredAt, a)}
+			work.Key = work.Event.Key
+			if wr.OpenTicket && a.DeviceID != "" {
+				work.Ticket = wazuhTicket(id, rule.ID.ToString(), name, sev, a)
+			}
+			raw, _ := json.Marshal(work)
+			_, err = tx.Exec(ctx, `UPDATE alert_history SET work = ? WHERE id = ?`, string(raw), id)
+			return err
 		}
 		kind, windowID, windowName := "quiet", "", ""
 		if decision.Hold != nil {
@@ -433,26 +507,7 @@ func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a Waz
 		return true, nil
 	}
 	e.log.Info("ALERT fired: " + message)
-	if e.opts.Integrations != nil {
-		ev := integrations.Event{
-			Type: integrations.AlertRaised, Subject: name, Source: integrations.SourceWazuh, OrganizationID: a.OrgID,
-			Link: integrations.AlertsLink(),
-			Data: map[string]any{
-				"rule_id": rule.ID.ToString(), "rule_name": name, "severity": sev, "message": message, "metric": RuleTypeWazuh,
-				"triggered_at": triggeredAt, "source": SourceWazuh,
-				"wazuh": map[string]any{
-					"connection_id": a.ConnectionID, "connection_name": a.ConnectionName, "manager": a.Manager, "alert_id": a.AlertID,
-					"agent_id": a.AgentID, "agent_name": a.AgentName, "level": a.Level, "rule_id": a.RuleID,
-					"description": a.Description, "groups": a.Groups, "mitre_ids": a.MITRE, "about_neodesk": a.AboutNeoDesk,
-					"time": time.UnixMilli(a.TimeMS).UTC().Format(time.RFC3339Nano), "link": a.Link,
-				},
-			},
-		}
-		if a.DeviceID != "" {
-			ev.Device, ev.Link = &integrations.Device{ID: a.DeviceID}, integrations.DeviceLink(a.DeviceID)
-		}
-		e.opts.Integrations.Emit(ctx, ev)
-	}
+	// The mail goes once, after the row is written: at most once
 	if rule.NotifyEmails.Truthy() && e.opts.Mail != nil {
 		device := jsbind.Null
 		if a.DeviceID != "" {
@@ -465,26 +520,46 @@ func (e *Engine) raiseWazuh(ctx context.Context, rule Rule, wr *WazuhRule, a Waz
 				ConditionOp: rule.ConditionOp, ConditionValue: rule.ConditionValue, NotifyEmails: rule.NotifyEmails,
 			})
 	}
-	if wr.OpenTicket && e.opts.Ticket != nil {
-		priority := map[string]string{"critical": "high", "warning": "medium", "info": "low"}[sev]
-		if priority == "" {
-			priority = "medium"
-		}
-		agent := a.AgentName
-		if agent == "" {
-			agent = a.AgentID
-		}
-		desc := "Wazuh raised rule " + a.RuleID + " (level " + strconv.Itoa(a.Level) + ") on agent " + agent + " at " +
-			time.UnixMilli(a.TimeMS).UTC().Format(time.RFC3339) + ":\n" + a.Description + "\n\nNeoDesk alert rule: " + name + "."
-		if a.Link != "" {
-			desc += "\nIn Wazuh: " + a.Link
-		}
-		if _, err := e.opts.Ticket(ctx, WazuhTicket{RuleID: rule.ID.ToString(), RuleName: name, DeviceID: a.DeviceID,
-			Title: "Wazuh: " + clipText(a.Description, 120), Description: desc, Priority: priority}); err != nil {
-			e.log.Error("Ticket for a Wazuh alert not opened: " + err.Error())
-		}
-	}
 	return true, nil
+}
+
+// wazuhEvent is the alert.raised of an alert raised from Wazuh: the
+// source wazuh, the organization, and a key that makes it one event in
+// the queue however often it is handed in.
+func (e *Engine) wazuhEvent(id int64, rule Rule, name, sev, message, triggeredAt string, a WazuhAlert) *integrations.Event {
+	ev := &integrations.Event{
+		Type: integrations.AlertRaised, Subject: name, Source: integrations.SourceWazuh, OrganizationID: a.OrgID,
+		Link: integrations.AlertsLink(), Key: "alert.raised:" + strconv.FormatInt(id, 10),
+		Data: map[string]any{
+			"alert_id": strconv.FormatInt(id, 10), "rule_id": rule.ID.ToString(), "rule_name": name, "severity": sev, "message": message,
+			"metric": RuleTypeWazuh, "triggered_at": triggeredAt, "source": SourceWazuh,
+			"wazuh": map[string]any{
+				"connection_id": a.ConnectionID, "connection_name": a.ConnectionName, "manager": a.Manager, "alert_id": a.AlertID,
+				"agent_id": a.AgentID, "agent_name": a.AgentName, "level": a.Level, "rule_id": a.RuleID,
+				"description": a.Description, "groups": a.Groups, "mitre_ids": a.MITRE, "about_neodesk": a.AboutNeoDesk,
+				"time": time.UnixMilli(a.TimeMS).UTC().Format(time.RFC3339Nano),
+			},
+		},
+	}
+	if a.DeviceID != "" {
+		ev.Device, ev.Link = &integrations.Device{ID: a.DeviceID}, integrations.DeviceLink(a.DeviceID)
+	}
+	return ev
+}
+
+func wazuhTicket(alertID int64, ruleID, ruleName, sev string, a WazuhAlert) *WazuhTicket {
+	priority := map[string]string{"critical": "high", "warning": "medium", "info": "low"}[sev]
+	if priority == "" {
+		priority = "medium"
+	}
+	agent := a.AgentName
+	if agent == "" {
+		agent = a.AgentID
+	}
+	desc := "Wazuh raised rule " + a.RuleID + " (level " + strconv.Itoa(a.Level) + ") on agent " + agent + " at " +
+		time.UnixMilli(a.TimeMS).UTC().Format(time.RFC3339) + ":\n" + a.Description + "\n\nNeoDesk alert rule: " + ruleName + "."
+	return &WazuhTicket{AlertID: alertID, RuleID: ruleID, RuleName: ruleName, DeviceID: a.DeviceID,
+		Title: "Wazuh: " + clipText(a.Description, 120), Description: desc, Priority: priority}
 }
 
 func clipText(s string, n int) string {
@@ -492,6 +567,119 @@ func clipText(s string, n int) string {
 		return string(r[:n-1]) + "…"
 	}
 	return s
+}
+
+// RunWazuhWorkOnce does what alerts raised from Wazuh still have to send,
+// oldest first, each step once: the event into the queue (its key makes
+// a second hand-in a no-op), then the ticket (made once per alert by the
+// ticket door), then the row's work is cleared. A step that fails leaves
+// the row for the next run. Everything it does carries the source wazuh.
+func (e *Engine) RunWazuhWorkOnce(ctx context.Context) error {
+	ctx = auditlog.WithSource(ctx, SourceWazuh)
+	rows, err := e.opts.DB.Query(ctx, `SELECT id, work FROM alert_history WHERE work IS NOT NULL ORDER BY id LIMIT 200`)
+	if err != nil {
+		return err
+	}
+	type item struct {
+		id   int64
+		work wazuhWork
+	}
+	var items []item
+	for rows.Next() {
+		var it item
+		var raw string
+		if err := rows.Scan(&it.id, &raw); err != nil {
+			rows.Close()
+			return err
+		}
+		_ = json.Unmarshal([]byte(raw), &it.work)
+		items = append(items, it)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	var errs []error
+	for _, it := range items {
+		if ev := it.work.Event; ev != nil && e.opts.Integrations != nil {
+			ev.Key = it.work.Key
+			if err := e.opts.Integrations.EmitChecked(ctx, *ev); err != nil {
+				errs = append(errs, err)
+				continue
+			}
+			it.work.Event = nil
+			raw, _ := json.Marshal(it.work)
+			if _, err := e.opts.DB.Exec(ctx, `UPDATE alert_history SET work = ? WHERE id = ?`, string(raw), it.id); err != nil {
+				errs = append(errs, err)
+				continue
+			}
+		}
+		if tk := it.work.Ticket; tk != nil && e.opts.Ticket != nil {
+			if _, err := e.opts.Ticket(ctx, *tk); err != nil {
+				errs = append(errs, err)
+				e.log.Error("Ticket for a Wazuh alert not opened: " + err.Error())
+				continue
+			}
+		}
+		if _, err := e.opts.DB.Exec(ctx, `UPDATE alert_history SET work = NULL WHERE id = ?`, it.id); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// brake pauses a rule that raised more than its brake_per_hour alerts
+// within the last hour, writes the audit entry and raises one NeoDesk
+// alert about it, without the source wazuh (it is NeoDesk's own). stop
+// is true when it did.
+func (e *Engine) brake(ctx context.Context, rule Rule, wr *WazuhRule) (stop bool, err error) {
+	limit := wr.BrakePerHour
+	if limit < 1 {
+		limit = DefaultBrakePerHour
+	}
+	db := e.opts.DB
+	var n int
+	if err := db.QueryRow(ctx, db.Pick(
+		`SELECT COUNT(*) FROM alert_history WHERE rule_id = ? AND source = 'wazuh' AND datetime(triggered_at) > datetime('now', '-1 hours')`,
+		`SELECT COUNT(*) FROM alert_history WHERE rule_id = ? AND source = 'wazuh' AND triggered_at > NOW() - INTERVAL '1 hour'`),
+		int64(rule.ID.ToNumber())).Scan(&n); err != nil {
+		return false, fmt.Errorf("count the rule's alerts: %w", err)
+	}
+	if n <= limit {
+		return false, nil
+	}
+	var t texts
+	name := t.of(rule.Name)
+	if e.opts.Pause == nil {
+		return false, errors.New("a Wazuh alert rule can't be paused here")
+	}
+	// NeoDesk's own: not the source wazuh
+	own := auditlog.WithSource(ctx, "")
+	if err := e.opts.Pause(own, int64(rule.ID.ToNumber())); err != nil {
+		return false, fmt.Errorf("pause the rule: %w", err)
+	}
+	details := "Rule #" + rule.ID.ToString() + ": " + name + ", paused by the server: it raised " + strconv.Itoa(n) +
+		" alerts from Wazuh within an hour, more than its brake of " + strconv.Itoa(limit)
+	if e.opts.Audit != nil {
+		e.opts.Audit(own, "alert_rule_paused", details)
+	}
+	message := name + ": paused itself after " + strconv.Itoa(n) + " alerts from Wazuh within an hour (brake " + strconv.Itoa(limit) + "). Resume it once the cause is found."
+	triggeredAt, err := CreateAlert(own, db, NewAlert{RuleID: rule.ID, Severity: jsbind.String("critical"), Message: jsbind.String(message)})
+	if err != nil {
+		return true, err
+	}
+	e.log.Error("ALERT fired: " + message)
+	if e.opts.Integrations != nil {
+		e.opts.Integrations.Emit(own, integrations.Event{Type: integrations.AlertRaised, Subject: name, Link: integrations.AlertsLink(),
+			Data: map[string]any{"rule_id": rule.ID.ToString(), "rule_name": name, "severity": "critical", "message": message,
+				"metric": "wazuh_alert_brake", "triggered_at": triggeredAt}})
+	}
+	if rule.NotifyEmails.Truthy() && e.opts.Mail != nil {
+		e.mailAlert(mail.Alert{Severity: jsbind.String("critical"), DeviceID: jsbind.Null, Message: jsbind.String(message), TriggeredAt: jsbind.String(triggeredAt)},
+			mail.AlertRule{Name: rule.Name, Description: rule.Description, ConditionType: rule.ConditionType,
+				ConditionOp: rule.ConditionOp, ConditionValue: rule.ConditionValue, NotifyEmails: rule.NotifyEmails})
+	}
+	return true, nil
 }
 
 // recentWazuh is the cooldown: an alert of the rule for the device (or,
@@ -525,15 +713,20 @@ func (e *Engine) recentWazuh(ctx context.Context, tx *store.Tx, rule Rule, a Waz
 // DefaultWazuhRuleName is the rule made with the first import.
 const DefaultWazuhRuleName = "Wazuh alert of level 12 or higher"
 
+// DefaultWazuhCooldownSecs is the default rule's cooldown: 15 minutes per
+// device, or per agent for an agent linked to none.
+const DefaultWazuhCooldownSecs = 15 * 60
+
 // defaultWazuhRuleKey in settings records that the rule was made once: an
 // admin who deletes it doesn't get it back.
 const defaultWazuhRuleKey = "wazuh_default_alert_rule"
 
 // EnsureDefaultWazuhRule makes the rule "Wazuh alert of level 12 or
-// higher" the first time an import starts, on any connection: critical,
+// higher" the first time an import runs, on any connection: critical,
 // for every device and for agents linked to none, without alerts about
-// NeoDesk's own events. It answers the new rule's id, 0 when it was made
-// before.
+// other installations' events, no recipients, a cooldown of 15 minutes.
+// It answers the new rule's id, 0 when it was made before. A failure
+// leaves nothing behind, so the next poll tries again.
 func EnsureDefaultWazuhRule(ctx context.Context, db *store.DB) (int64, error) {
 	var id int64
 	err := db.InTx(ctx, func(tx *store.Tx) error {
@@ -547,10 +740,10 @@ func EnsureDefaultWazuhRule(ctx context.Context, db *store.DB) (int64, error) {
 		if err := tx.QueryRow(ctx, `INSERT INTO alert_rules (name, description, enabled, condition_type, condition_op, condition_value,
 			severity, scope_device_id, cooldown_secs, notify_emails, created_by)
 			VALUES (?, ?, `+tx.Pick("1", "TRUE")+`, ?, 'gte', 12, 'critical', NULL, ?, '', 'system') RETURNING id`,
-			DefaultWazuhRuleName, "Made when the first Wazuh connection started reading alerts.", RuleTypeWazuh, DefaultCooldownSecs).Scan(&id); err != nil {
+			DefaultWazuhRuleName, "Made when the first Wazuh connection started reading alerts.", RuleTypeWazuh, DefaultWazuhCooldownSecs).Scan(&id); err != nil {
 			return err
 		}
-		if err := SetWazuhRule(ctx, tx, id, WazuhRule{MinLevel: 12, Unlinked: true}); err != nil {
+		if err := SetWazuhRule(ctx, tx, id, WazuhRule{MinLevel: 12, Unlinked: true, BrakePerHour: DefaultBrakePerHour}); err != nil {
 			return err
 		}
 		_, err = tx.Exec(ctx, `UPDATE settings SET value = ? WHERE key = ?`, strconv.FormatInt(id, 10), defaultWazuhRuleKey)

@@ -145,9 +145,13 @@ type Options struct {
 	// Resolve names the devices of a Wazuh alert rule's scope, as a
 	// maintenance window's scope is resolved; nil resolves none.
 	Resolve func(ctx context.Context, scope string) ([]string, error)
-	// Ticket opens the ticket of a Wazuh alert rule that asks for one;
-	// nil opens none.
+	// Ticket opens the ticket of a Wazuh alert rule that asks for one,
+	// once per alert (t.AlertID); nil opens none.
 	Ticket func(ctx context.Context, t WazuhTicket) (int64, error)
+	// Pause pauses a rule until a person resumes it: the brake of a Wazuh
+	// alert rule (wazuh.go). Audit writes the server's own audit entry.
+	Pause func(ctx context.Context, ruleID int64) error
+	Audit func(ctx context.Context, action, details string)
 }
 
 // Gate decides what happens to an alert that is due.

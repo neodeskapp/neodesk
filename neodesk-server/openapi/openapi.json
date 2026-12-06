@@ -2199,11 +2199,15 @@
            },
            "neodesk_events": {
             "type": "boolean",
-            "description": "Alerts about events NeoDesk sent to Wazuh match too; without it they never do"
+            "description": "Alerts about events other NeoDesk installations sent to Wazuh match too; without it they never do. Alerts about this installation's own events never raise, whatever the rule says"
            },
            "open_ticket": {
             "type": "boolean",
-            "description": "An alert the rule sends opens a ticket on the device"
+            "description": "An alert the rule sends opens a ticket on its device; an alert without a device opens nothing"
+           },
+           "brake_per_hour": {
+            "type": "integer",
+            "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself, writes alert_rule_paused to the audit log and raises one alert about that; a person unpauses it"
            }
           }
          },
@@ -2528,11 +2532,15 @@
            },
            "neodesk_events": {
             "type": "boolean",
-            "description": "Alerts about events NeoDesk sent to Wazuh match too; without it they never do"
+            "description": "Alerts about events other NeoDesk installations sent to Wazuh match too; without it they never do. Alerts about this installation's own events never raise, whatever the rule says"
            },
            "open_ticket": {
             "type": "boolean",
-            "description": "An alert the rule sends opens a ticket on the device"
+            "description": "An alert the rule sends opens a ticket on its device; an alert without a device opens nothing"
+           },
+           "brake_per_hour": {
+            "type": "integer",
+            "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself, writes alert_rule_paused to the audit log and raises one alert about that; a person unpauses it"
            }
           }
          },
@@ -113924,11 +113932,15 @@
        },
        "neodesk_events": {
         "type": "boolean",
-        "description": "Alerts about events NeoDesk sent to Wazuh match too; without it they never do"
+        "description": "Alerts about events other NeoDesk installations sent to Wazuh match too; without it they never do. Alerts about this installation's own events never raise, whatever the rule says"
        },
        "open_ticket": {
         "type": "boolean",
-        "description": "An alert the rule sends opens a ticket on the device"
+        "description": "An alert the rule sends opens a ticket on its device; an alert without a device opens nothing"
+       },
+       "brake_per_hour": {
+        "type": "integer",
+        "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself, writes alert_rule_paused to the audit log and raises one alert about that; a person unpauses it"
        }
       }
      },

@@ -28,16 +28,16 @@ func TestWazuhRuleRoutes(t *testing.T) {
 		got := do("POST", "/api/automation/rules", `{"name":"SSH","condition_type":"wazuh_alert","condition_value":3,"severity":"critical",
 			"wazuh":{"min_level":10,"groups":["sshd","sshd"],"mitre_ids":["T1110"],"unlinked":true,"open_ticket":true}}`)
 		if got.Status != 201 || !strings.Contains(got.Body, `"condition_op":"gte"`) || !strings.Contains(got.Body, `"condition_value":10`) ||
-			!strings.Contains(got.Body, `"wazuh":{"min_level":10,"groups":["sshd"],"rule_ids":[],"mitre_ids":["T1110"],"devices":"","connection_id":"","unlinked":true,"neodesk_events":false,"open_ticket":true}`) {
+			!strings.Contains(got.Body, `"wazuh":{"min_level":10,"groups":["sshd"],"rule_ids":[],"mitre_ids":["T1110"],"devices":"","connection_id":"","unlinked":true,"neodesk_events":false,"open_ticket":true,"brake_per_hour":60}`) {
 			t.Fatalf("new rule: %d %s", got.Status, got.Body)
 		}
-		got = do("PATCH", "/api/automation/rules/1", `{"wazuh":{"min_level":12,"rule_ids":["5763"]}}`)
+		got = do("PATCH", "/api/automation/rules/1", `{"wazuh":{"min_level":12,"rule_ids":["5763"],"brake_per_hour":20}}`)
 		if got.Status != 200 {
 			t.Fatalf("change: %d %s", got.Status, got.Body)
 		}
 		got = do("GET", "/api/automation/rules/1", "")
 		if !strings.Contains(got.Body, `"condition_value":12`) || !strings.Contains(got.Body, `"min_level":12,"groups":["sshd"],"rule_ids":["5763"]`) ||
-			!strings.Contains(got.Body, `"open_ticket":true`) {
+			!strings.Contains(got.Body, `"open_ticket":true,"brake_per_hour":20`) {
 			t.Fatalf("after the change: %s", got.Body)
 		}
 		if list := do("GET", "/api/automation/rules", ""); !strings.Contains(list.Body, `"rule_ids":["5763"]`) {
@@ -51,6 +51,8 @@ func TestWazuhRuleRoutes(t *testing.T) {
 			{"POST", "/api/automation/rules", `{"name":"R","condition_type":"wazuh_alert","wazuh":[1]}`},
 			{"POST", "/api/automation/rules", `{"name":"R","condition_type":"cpu_usage","wazuh":{}}`},
 			{"PATCH", "/api/automation/rules/1", `{"wazuh":{"rule_ids":["abc"]}}`},
+			{"PATCH", "/api/automation/rules/1", `{"wazuh":{"brake_per_hour":0}}`},
+			{"POST", "/api/automation/rules", `{"name":"R","condition_type":"wazuh_alert","wazuh":{"brake_per_hour":10001}}`},
 		} {
 			if got := do(c.method, c.path, c.body); got.Status != 400 || !strings.Contains(got.Body, "Invalid wazuh") {
 				t.Errorf("%s: %d %s", c.body, got.Status, got.Body)

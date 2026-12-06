@@ -307,6 +307,7 @@ func sqliteSteps() []step {
 		"source", "TEXT DEFAULT NULL",
 		"external_id", "TEXT DEFAULT NULL",
 		"org_id", "TEXT DEFAULT NULL",
+		"work", "TEXT DEFAULT NULL",
 	)...)
 	s = append(s, runScript("indexes_alert_sources"), createTable("alert_rule_wazuh"))
 	return s
@@ -417,6 +418,7 @@ func postgresSteps() []step {
 		"source", "TEXT DEFAULT NULL",
 		"external_id", "TEXT DEFAULT NULL",
 		"org_id", "TEXT DEFAULT NULL",
+		"work", "TEXT DEFAULT NULL",
 	)...)
 	s = append(s, runScript("indexes_alert_sources"), createTable("alert_rule_wazuh"))
 	return s

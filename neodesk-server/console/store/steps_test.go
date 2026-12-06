@@ -8,6 +8,7 @@ import (
 	"log"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -59,10 +60,10 @@ func dropColumn(t *testing.T, db *store.DB, table, column string) {
 				continue
 			}
 			columns := strings.Split(strings.TrimSuffix(strings.SplitN(strings.SplitN(entry, "columns=(", 2)[1], ")", 2)[0], ")"), ",")
-			for _, c := range columns {
-				if c == column {
-					mustExec(t, db, `DROP INDEX "`+strings.TrimPrefix(key, "index:"+table+".")+`"`)
-				}
+			// a partial index names the column in its WHERE only
+			_, where, _ := strings.Cut(entry, " WHERE ")
+			if slices.Contains(columns, column) || regexp.MustCompile(`\b`+regexp.QuoteMeta(column)+`\b`).MatchString(where) {
+				mustExec(t, db, `DROP INDEX "`+strings.TrimPrefix(key, "index:"+table+".")+`"`)
 			}
 		}
 	}

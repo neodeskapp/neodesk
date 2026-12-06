@@ -6,8 +6,9 @@
 -- group:, org:, tag:, site:), empty for every device. unlinked: the rule
 -- matches alerts of agents linked to no device too; neodesk_events: it
 -- matches alerts about NeoDesk's own events, which no rule does unless it
--- asks; open_ticket: an alert it sends opens a ticket. The row goes with
--- its rule.
+-- asks; open_ticket: an alert it sends opens a ticket on its device;
+-- brake_per_hour: more alerts than that within an hour pause the rule.
+-- The row goes with its rule.
 CREATE TABLE IF NOT EXISTS alert_rule_wazuh (
     rule_id INTEGER PRIMARY KEY REFERENCES alert_rules(id) ON DELETE CASCADE,
     min_level INTEGER NOT NULL DEFAULT 7,
@@ -18,5 +19,6 @@ CREATE TABLE IF NOT EXISTS alert_rule_wazuh (
     connection_id TEXT NOT NULL DEFAULT '',
     unlinked INTEGER NOT NULL DEFAULT 0,
     neodesk_events INTEGER NOT NULL DEFAULT 0,
-    open_ticket INTEGER NOT NULL DEFAULT 0
+    open_ticket INTEGER NOT NULL DEFAULT 0,
+    brake_per_hour INTEGER NOT NULL DEFAULT 60
 );
