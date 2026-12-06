@@ -16,12 +16,20 @@ const NoRule = -1
 
 // The cases of the vectors.
 const (
-	CaseRow      = "row"       // a catalogue row's sample
-	CaseNearMiss = "near_miss" // a key changed by one byte or its case: the parent's rule
-	CaseRegex    = "regex"     // a value with regex characters: the parent's rule
-	CaseNoAction = "no_action" // an audit entry or sign-in without an action: its type's rule
-	CaseNoType   = "no_type"   // an event without event.type: the root rule only
-	CaseForeign  = "foreign"   // another integration's event: none of the pack's rules
+	CaseRow      = "row"        // a catalogue row's sample
+	CaseNearMiss = "near_miss"  // a key changed by one byte or its case: the parent's rule
+	CaseRegex    = "regex"      // a value with regex characters: the parent's rule
+	CaseNoAction = "no_action"  // an audit entry or sign-in without an action: its type's rule
+	CaseNoType   = "no_type"    // an event without event.type: the root rule only
+	CaseForeign  = "foreign"    // another integration's event: none of the pack's rules
+	CaseTag      = "syslog_tag" // a syslog program name other than neodesk, or with a pid
+	CaseNUL      = "nul"        // a value with a NUL in it, which Wazuh's decoder cuts there
+)
+
+// The ways a vector is sent: as the JSON line, and in an RFC 3164 frame.
+const (
+	ModeJSON   = "json"
+	ModeSyslog = "syslog"
 )
 
 // Vector is one test event and the rule Wazuh must raise for it. The
@@ -40,6 +48,13 @@ type Vector struct {
 	NIST80053 []string `json:"nist_800_53,omitempty"`
 	TSC       []string `json:"tsc,omitempty"`
 	MITRE     []string `json:"mitre,omitempty"`
+	// Modes are the ways the vector is sent; empty for both.
+	Modes []string `json:"modes,omitempty"`
+	// Program is the program name of the syslog frame; empty for neodesk.
+	Program string `json:"program,omitempty"`
+	// AnyDecoder: the decoder that takes the line is not checked, for a
+	// line no decoder of the pack is meant to take.
+	AnyDecoder bool `json:"any_decoder,omitempty"`
 	// Event is the line to send, JSON without the newline.
 	Event string `json:"event"`
 }
@@ -199,6 +214,31 @@ func buildVectors(rules []rule) ([]Vector, error) {
 		out = append(out, Vector{Name: fmt.Sprintf("%s %s from another integration", row.Kind, row.Key), Case: CaseForeign,
 			Offset: NoRule, Groups: []string{}, Event: ev})
 	}
+
+	// The syslog program name: the pack's decoder takes neodesk with a
+	// pid, as the pre-decoder drops it, and not NeoDesk, which Wazuh's
+	// default matcher would take.
+	audit := firstOf(rows, catalogue.AuditAction)
+	r, err := at(audit.Offset)
+	if err != nil {
+		return nil, err
+	}
+	sample := string(catalogue.Sample(audit))
+	out = append(out, expect(Vector{Name: fmt.Sprintf("%s %s from program neodesk[47]", audit.Kind, audit.Key), Case: CaseTag,
+		Modes: []string{ModeSyslog}, Program: "neodesk[47]", Event: sample}, r))
+	out = append(out, Vector{Name: fmt.Sprintf("%s %s from program NeoDesk", audit.Kind, audit.Key), Case: CaseTag,
+		Offset: NoRule, Groups: []string{}, Modes: []string{ModeSyslog}, Program: "NeoDesk", AnyDecoder: true, Event: sample})
+
+	// A NUL in a value: Wazuh's JSON decoder keeps the part before it, so
+	// the action reaches its exact rule. NeoDesk never sends one (the
+	// field table refuses control bytes); the vector notices when Wazuh
+	// changes how it reads one.
+	ev, err := withField(catalogue.Sample(audit), "neodesk.audit.action", audit.Key+"\x00tail")
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, expect(Vector{Name: fmt.Sprintf("%s %s with a NUL and more after it", audit.Kind, audit.Key), Case: CaseNUL,
+		Event: ev}, r))
 	return out, nil
 }
 

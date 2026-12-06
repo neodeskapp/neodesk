@@ -15,13 +15,31 @@ import (
 )
 
 // The file names of the pack. Wazuh's API takes rule, decoder and list
-// files by name, and NeoDesk touches only names with the neodesk prefix.
+// files by name, and NeoDesk touches only these names.
+//
+// Wazuh 4.x loads the files of its own ruleset folder and of etc/rules
+// sorted together by name, and a rule's if_sid can only name a rule
+// loaded before it (warning 7617 drops the rule otherwise; the same holds
+// for a decoder's parent). 0011 puts the pack right after Wazuh's rule
+// templates (0010-rules_config.xml, which the root rule needs) and before
+// every file of a site whose name starts with a letter, such as
+// local_rules.xml, so a site's own rules can hang on the pack's ids. A
+// name before 0010 breaks the pack: its rules load before the template
+// rule 1 they hang on.
 const (
-	DecodersFile = "neodesk_decoders.xml"
-	RulesFile    = "neodesk_rules.xml"
+	DecodersFile = "0011-neodesk_decoders.xml"
+	RulesFile    = "0011-neodesk_rules.xml"
 	VectorsFile  = "neodesk_vectors.jsonl"
 	ManifestFile = "manifest.json"
 )
+
+// Marker is the first line of every XML file of the pack. A file with a
+// pack file's name that lacks it is someone else's: the installer and
+// the export leave it alone.
+const Marker = "<!-- neodesk-content-pack: generated from NeoDesk's event catalogue -->"
+
+// ManifestName is the name field of the pack's manifest.
+const ManifestName = "neodesk-wazuh-content-pack"
 
 // MinWazuh is the oldest Wazuh version the pack is proven on: CI runs
 // every vector on the versions in .github/test-wazuh/versions.txt.
@@ -91,10 +109,10 @@ type Options struct {
 // CheckBase reports whether a base keeps every id of the pack in
 // Wazuh's range for custom rules.
 func CheckBase(base int) error {
-	last := base + catalogue.Size - 1
-	if base < CustomFirst || last > CustomLast {
-		return fmt.Errorf("base %d puts the rule ids at %d to %d; they must lie from %d to %d, so the base must be from %d to %d",
-			base, base, last, CustomFirst, CustomLast, CustomFirst, CustomLast-catalogue.Size+1)
+	// Compared before anything is added, so a huge base can't wrap around
+	if base < CustomFirst || base > CustomLast-catalogue.Size+1 {
+		return fmt.Errorf("base %d is outside the range for custom rules: the pack's %d ids must lie from %d to %d, so the base must be from %d to %d",
+			base, catalogue.Size, CustomFirst, CustomLast, CustomFirst, CustomLast-catalogue.Size+1)
 	}
 	return nil
 }
@@ -198,7 +216,7 @@ func contentHash(b bodies) string {
 
 // header is the comment at the top of an XML file of the pack.
 func header(what string, version, base int) string {
-	return fmt.Sprintf(`<!--
+	return Marker + "\n" + fmt.Sprintf(`<!--
   NeoDesk content pack for Wazuh 4.x, version %d: %s.
   Rule ids %d to %d.
 
@@ -251,7 +269,7 @@ func assemble(b bodies, base, version int, sum string, rules, vectors int) (*Pac
 		{Name: VectorsFile, Kind: Vectors, Data: b.vectors},
 	}
 	var m manifest
-	m.Name, m.Version, m.SHA256, m.EventSchema = "neodesk", version, sum, EventSchema
+	m.Name, m.Version, m.SHA256, m.EventSchema = ManifestName, version, sum, EventSchema
 	m.Wazuh.Min, m.Wazuh.Below = MinWazuh, BelowWazuh
 	m.Base = base
 	m.RuleIDs.First, m.RuleIDs.Last = base, base+catalogue.Size-1
@@ -266,4 +284,25 @@ func assemble(b bodies, base, version int, sum string, rules, vectors int) (*Pac
 	}
 	files = append(files, File{Name: ManifestFile, Kind: Manifest, Data: append(data, '\n')})
 	return &Pack{Version: version, SHA256: sum, Base: base, Files: files}, nil
+}
+
+// Ours reports whether a file with one of the pack's names was written by
+// the pack: an XML file that starts with Marker, a manifest that names
+// the pack, a vectors file whose first line is a vector. The export and
+// the installer replace only such files unless told to.
+func Ours(name string, data []byte) bool {
+	first, _, _ := bytes.Cut(data, []byte("\n"))
+	switch name {
+	case DecodersFile, RulesFile:
+		return string(first) == Marker
+	case ManifestFile:
+		var m struct {
+			Name string `json:"name"`
+		}
+		return json.Unmarshal(data, &m) == nil && m.Name == ManifestName
+	case VectorsFile:
+		var v Vector
+		return json.Unmarshal(first, &v) == nil && v.Name != "" && v.Case != "" && v.Event != ""
+	}
+	return false
 }

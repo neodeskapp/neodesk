@@ -240,10 +240,12 @@ func rulesXML(rules []rule, base int) []byte {
 
 // decodersXML writes the decoder file without its header. The program
 // name comes from Wazuh's pre-decoder, which reads the RFC 3164 header
-// (remoted has taken the <PRI> off before).
+// (remoted has taken the <PRI> off before) and drops a pid ("neodesk[47]").
+// PCRE2 matches case-sensitively; Wazuh's default matcher would also take
+// "NeoDesk".
 func decodersXML() []byte {
 	return []byte(`<decoder name="neodesk">
-  <program_name>^neodesk$</program_name>
+  <program_name type="pcre2">^neodesk$</program_name>
   <plugin_decoder>JSON_Decoder</plugin_decoder>
 </decoder>
 `)

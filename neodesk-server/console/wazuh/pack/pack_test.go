@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -378,7 +379,7 @@ func TestBase(t *testing.T) {
 		t.Error("the header doesn't name the moved ids")
 	}
 
-	for _, base := range []int{99999, 119002, 120000, 1, -5, 200000} {
+	for _, base := range []int{99999, 119002, 120000, 1, -5, 200000, math.MaxInt, math.MinInt} {
 		if _, err := Generate(Options{Base: base}); err == nil {
 			t.Errorf("base %d was taken", base)
 		}
@@ -387,6 +388,35 @@ func TestBase(t *testing.T) {
 		if _, err := Generate(Options{Base: base}); err != nil {
 			t.Errorf("base %d: %v", base, err)
 		}
+	}
+}
+
+// Every XML file starts with the marker that tells the installer and the
+// export the file is the pack's, and the manifest names the pack.
+func TestMarker(t *testing.T) {
+	p := generate(t, 0)
+	for _, f := range p.Files {
+		first, _, _ := strings.Cut(string(f.Data), "\n")
+		if f.Kind == Rules || f.Kind == Decoders {
+			if first != Marker {
+				t.Errorf("%s starts with %q", f.Name, first)
+			}
+			if !strings.HasPrefix(f.Name, "0011-neodesk_") {
+				t.Errorf("%s doesn't load right after Wazuh's rule templates", f.Name)
+			}
+		}
+	}
+	var m manifest
+	if err := json.Unmarshal(file(t, p, ManifestFile), &m); err != nil || m.Name != ManifestName {
+		t.Errorf("manifest name %q %v", m.Name, err)
+	}
+}
+
+// The decoder matches the program name neodesk case-sensitively.
+func TestDecoder(t *testing.T) {
+	d := string(file(t, generate(t, 0), DecodersFile))
+	if !strings.Contains(d, `<program_name type="pcre2">^neodesk$</program_name>`) {
+		t.Errorf("decoder:\n%s", d)
 	}
 }
 
@@ -470,7 +500,7 @@ func TestVectors(t *testing.T) {
 			rowsSeen[v.Offset] = true
 		}
 		if v.Offset == NoRule {
-			if v.Case != CaseForeign {
+			if v.Case != CaseForeign && v.Case != CaseTag {
 				t.Errorf("%s: no rule", v.Name)
 			}
 			continue
@@ -500,7 +530,7 @@ func TestVectors(t *testing.T) {
 			t.Errorf("catalogue vector %s %s is missing", cv.Kind, cv.Key)
 		}
 	}
-	for _, c := range []string{CaseRow, CaseNearMiss, CaseRegex, CaseNoAction, CaseNoType, CaseForeign} {
+	for _, c := range []string{CaseRow, CaseNearMiss, CaseRegex, CaseNoAction, CaseNoType, CaseForeign, CaseTag, CaseNUL} {
 		if cases[c] == 0 {
 			t.Errorf("no vector of case %s", c)
 		}

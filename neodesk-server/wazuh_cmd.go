@@ -11,7 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
 
-const wazuhUsage = "wazuh pack export [--base N] [--out DIR]   write the rules and decoder for Wazuh 4.x to a folder"
+const wazuhUsage = "wazuh pack export [--base N] [--out DIR] [--force]   write the rules and decoder for Wazuh 4.x to a folder"
 
 // runWazuh is "wazuh pack export": the content pack for Wazuh 4.x from
 // the catalogue built into this binary, the same files as
@@ -29,6 +29,7 @@ func runWazuh(args []string, _ io.Reader, stdout, stderr io.Writer) int {
 	base := fs.Int("base", pack.DefaultBase, fmt.Sprintf("rule id of the root rule; the pack uses this id and the next 999 (%d to %d)",
 		pack.CustomFirst, pack.CustomLast))
 	out := fs.String("out", "neodesk-wazuh-pack", "folder to write the files to; made when missing")
+	force := fs.Bool("force", false, "replace files with the pack's names that the pack didn't write")
 	if err := fs.Parse(args[2:]); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
@@ -45,6 +46,38 @@ func runWazuh(args []string, _ io.Reader, stdout, stderr io.Writer) int {
 	p, err := pack.Generate(pack.Options{Base: *base})
 	if err != nil {
 		fmt.Fprintf(stderr, "neodesk-server: %v\n", err)
+		return 1
+	}
+	// Every destination is checked before the first is written: a file
+	// with a pack file's name that the pack didn't write stays
+	var foreign []string
+	for _, f := range p.Files {
+		path := filepath.Join(*out, f.Name)
+		fi, err := os.Lstat(path)
+		switch {
+		case errors.Is(err, os.ErrNotExist):
+			continue
+		case err != nil:
+			fmt.Fprintf(stderr, "neodesk-server: %v\n", err)
+			return 1
+		case !fi.Mode().IsRegular():
+			fmt.Fprintf(stderr, "neodesk-server: %s is not a regular file; not touching it\n", path)
+			return 1
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			fmt.Fprintf(stderr, "neodesk-server: %v\n", err)
+			return 1
+		}
+		if !pack.Ours(f.Name, data) {
+			foreign = append(foreign, path)
+		}
+	}
+	if len(foreign) > 0 && !*force {
+		for _, path := range foreign {
+			fmt.Fprintf(stderr, "neodesk-server: %s exists and is not a file of the pack\n", path)
+		}
+		fmt.Fprintln(stderr, "neodesk-server: nothing written; pick another --out, or --force to replace them")
 		return 1
 	}
 	if err := os.MkdirAll(*out, 0o755); err != nil {
