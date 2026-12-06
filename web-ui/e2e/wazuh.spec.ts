@@ -128,6 +128,11 @@ test('creates a Wazuh connection, reports failed and repeated tests, and enables
 			await section.locator('.connections').evaluate((list) => list.scrollWidth <= list.clientWidth)
 		).toBe(true);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+		await row.click();
+		await expect(detail.getByText('Connection test passed', { exact: true })).toBeVisible();
+		await expect(detail.getByText('The connection changed during the test.', { exact: false })).toHaveCount(
+			0
+		);
 	} finally {
 		try {
 			const list = await data<{ connections: { name: string; id: string }[] }>(await call('GET', base));

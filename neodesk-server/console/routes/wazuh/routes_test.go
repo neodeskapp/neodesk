@@ -49,7 +49,8 @@ type view struct {
 	Version         string `json:"version"`
 	LastTestOK      bool   `json:"last_test_ok"`
 	LastTest        *struct {
-		OK bool `json:"ok"`
+		OK     bool `json:"ok"`
+		Stored bool `json:"stored"`
 	} `json:"last_test"`
 }
 
@@ -164,8 +165,21 @@ func TestConnectionsNeedServerConfigAndKeepPasswordsMasked(t *testing.T) {
 			t.Errorf("test: %+v", tested)
 		}
 		data(t, a.Do("GET", base+"/"+made.ID, ""), &got)
-		if got.Version != "4.14.11" || !got.LastTestOK || got.LastTest == nil || !got.LastTest.OK {
+		if got.Version != "4.14.11" || !got.LastTestOK || got.LastTest == nil || !got.LastTest.OK || !got.LastTest.Stored {
 			t.Errorf("after the test: %+v", got)
+		}
+		c, err = w.Server.Deps().Wazuh.Connection(t.Context(), made.ID)
+		if err != nil || !strings.Contains(c.LastTest, `"stored":true`) {
+			t.Fatalf("the stored test needs its Stored flag: %v", err)
+		}
+		legacy := strings.Replace(c.LastTest, `"stored":true`, `"stored":false`, 1)
+		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET last_test = ? WHERE id = ?`, legacy, made.ID); err != nil {
+			t.Fatal(err)
+		}
+		got.LastTest = nil
+		data(t, a.Do("GET", base+"/"+made.ID, ""), &got)
+		if got.LastTest == nil || !got.LastTest.Stored {
+			t.Errorf("an earlier report loaded from storage: %+v", got.LastTest)
 		}
 
 		var roles struct {

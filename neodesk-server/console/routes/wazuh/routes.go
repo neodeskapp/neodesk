@@ -159,7 +159,7 @@ func (h *handlers) connection(w http.ResponseWriter, r *http.Request) (*core.Ser
 // the first.
 type detail struct {
 	core.View
-	LastTest json.RawMessage `json:"last_test"`
+	LastTest *core.TestResult `json:"last_test"`
 }
 
 func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
@@ -167,9 +167,13 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	last := json.RawMessage("null")
-	if c.LastTest != "" && json.Valid([]byte(c.LastTest)) {
-		last = json.RawMessage(c.LastTest)
+	var last *core.TestResult
+	if json.Unmarshal([]byte(c.LastTest), &last) != nil {
+		last = nil
+	}
+	if last != nil {
+		// Older rows were encoded before the test set Stored on its reply.
+		last.Stored = true
 	}
 	kit.OK(w, r, detail{View: s.ViewOf(r.Context(), c), LastTest: last})
 }
