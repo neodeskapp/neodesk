@@ -16,15 +16,15 @@ import (
 // absolute link that Emit adds. Values follow the catalogue's samples so
 // the two can be compared field by field.
 //
-// The audit entries, sign-ins and the bridge's events (devices, join and
-// help requests, session.started, workflow steps) are also built by the
-// producers' own code in TestProducersMatchTheFixtures, which fails when
-// the copy and the producer differ. The others stay copies only, because
-// their producers need a running console to call: the alert engine and
-// the date field alerts (alert.raised), alert.acknowledged, alert.summary,
-// maintenance.*, the ticket routes, quick support feedback, chat.waiting,
-// session.ended (the bridge reads it from the session table) and
-// webhook.test (it needs a target). Check them against the producer when
+// The audit entries, sign-ins, the bridge's events (devices, join and
+// help requests, workflow steps) and the session feed's (session.started,
+// session.ended) are also built by the producers' own code in
+// TestProducersMatchTheFixtures, which fails when the copy and the
+// producer differ. The others stay copies only, because their producers
+// need a running console to call: the alert engine and the date field
+// alerts (alert.raised), alert.acknowledged, alert.summary,
+// maintenance.*, the ticket routes, quick support feedback, chat.waiting
+// and webhook.test (it needs a target). Check them against the producer when
 // it changes.
 
 var at = httpx.TimeOf(time.Date(2026, 12, 5, 10, 15, 0, 123_000_000, time.UTC))
@@ -166,14 +166,20 @@ func producerEvents() map[integrations.Type]integrations.Event {
 	out[integrations.TicketClosed] = ticket(integrations.TicketClosed, map[string]any{"status": "resolved",
 		"changed": []string{"status"}, "previous_status": "in_progress"})
 
-	// integrations/bridge.go
+	// integrations/sessions.go: the session feed (sessionData)
+	session := func() map[string]any {
+		return map[string]any{"session_id": "5501", "from_id": "987654321", "from_name": "OPS-PC", "from_ip": "198.51.100.7",
+			"username": "olga", "transport": "request_relay", "kind": "remote", "relay": "central", "unattended": "no",
+			"recording_id": "rec-0193a5b0"}
+	}
 	e = ev(integrations.SessionStarted)
 	e.Device, e.OrganizationID, e.Link = dev(), "3", deviceLink
-	e.Data = map[string]any{"session_id": "5501", "from_id": "987654321", "from_name": "Olga Operator", "username": "olga", "transport": "relay"}
+	e.Data = session()
 	out[e.Type] = e
 	e = ev(integrations.SessionEnded)
 	e.Device, e.OrganizationID, e.Link = dev(), "3", deviceLink
-	e.Data = map[string]any{"session_id": "5501", "from_id": "987654321", "username": "olga"}
+	e.Data = session()
+	e.Data["duration_seconds"], e.Data["reason"] = int64(1260), "closed"
 	out[e.Type] = e
 
 	// routes/onboard/feedback.go: a quick support session has no device

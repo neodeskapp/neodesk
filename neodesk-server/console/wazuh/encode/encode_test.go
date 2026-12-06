@@ -152,7 +152,7 @@ func TestKeysFollowTheFieldTable(t *testing.T) {
 		`"org":{"id":"3","name":"Acme"},"actor":{"name":"olga","kind":"account"},` +
 		`"device":{"id":"123456789","name":"pc-01","os":"windows","link":"https://desk.example.com/devices?open=123456789",` +
 		`"fields":{"alpha":"a","zeta":"z"}},` +
-		`"session":{"id":"5501","transport":"relay","from_id":"987654321","from_name":"Olga Operator"},` +
+		`"session":{"id":"5501","kind":"remote","transport":"request_relay","relay":"central","unattended":"no","from_id":"987654321","from_name":"OPS-PC","from_ip":"198.51.100.7","recording_id":"rec-0193a5b0"},` +
 		`"link":"https://desk.example.com/devices?open=123456789"}}`
 	if string(b) != want {
 		t.Fatalf("got\n%s\nwant\n%s", b, want)
