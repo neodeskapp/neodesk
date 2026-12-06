@@ -937,10 +937,10 @@ func TestTheRoleIsNarrowedToThePacksFiles(t *testing.T) {
 // loses the race still counts.
 func TestColumnsAreAddedOnce(t *testing.T) {
 	s := testService(t, nil)
-	if err := addColumn(t.Context(), s.o.DB, "pack_state", "TEXT NOT NULL DEFAULT ''"); err != nil {
+	if err := addColumn(t.Context(), s.o.DB, "wazuh_connections", "pack_state", "TEXT NOT NULL DEFAULT ''"); err != nil {
 		t.Errorf("adding a column that is there: %v", err)
 	}
-	if err := addColumn(t.Context(), s.o.DB, "pack_bogus", "TEXT NOT NULL DEFAULT ''"); err != nil {
+	if err := addColumn(t.Context(), s.o.DB, "wazuh_connections", "pack_bogus", "TEXT NOT NULL DEFAULT ''"); err != nil {
 		t.Errorf("adding a new column: %v", err)
 	}
 }

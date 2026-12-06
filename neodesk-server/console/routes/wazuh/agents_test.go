@@ -4,6 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/url"
+	"os"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -11,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 )
 
 // agentWorld is a console with organizations Acme and Globex: device
@@ -214,7 +218,9 @@ func TestDeviceWazuhRouteNeedsThePermissionAndTheDevice(t *testing.T) {
 		} `json:"agents"`
 	}
 	var got deviceAgents
-	data(t, admin.Do("GET", "/api/devices/123456789/wazuh", ""), &got)
+	linkedAnswer := admin.Do("GET", "/api/devices/123456789/wazuh", "")
+	checkLinkedDeviceGolden(t, linkedAnswer, id)
+	data(t, linkedAnswer, &got)
 	if len(got.Agents) != 1 || got.Agents[0].AgentID != "002" || got.Agents[0].ConnectionName != "Fernhill" || got.Agents[0].Status != "active" ||
 		got.Agents[0].Version != "4.14.11" || got.Agents[0].LinkKind != "manual" {
 		t.Errorf("admin: %+v", got)
@@ -239,6 +245,49 @@ func TestDeviceWazuhRouteNeedsThePermissionAndTheDevice(t *testing.T) {
 	}
 	if res := w.SignedOut().Do("GET", "/api/devices/PC3/wazuh", ""); res.Status != http.StatusUnauthorized && res.Status != http.StatusForbidden {
 		t.Errorf("signed out: %d", res.Status)
+	}
+}
+
+func checkLinkedDeviceGolden(t *testing.T, res routetest.Answer, connectionID string) {
+	t.Helper()
+	var got map[string]any
+	data(t, res, &got)
+	rows, ok := got["agents"].([]any)
+	if !ok || len(rows) != 1 {
+		t.Fatalf("wanted one linked agent: %+v", got)
+	}
+	agent := rows[0].(map[string]any)
+	if agent["connection_id"] != connectionID || agent["agent_version"] == "" || agent["agent_version"] == nil {
+		t.Fatalf("unexpected agent connection or version: %+v", agent)
+	}
+	agent["connection_id"] = "<connection>"
+	agent["agent_version"] = "<agent version>"
+	for _, key := range []string{"linked_at", "first_seen_at", "last_seen_at", "label_read_at"} {
+		if value, ok := agent[key].(string); !ok || value == "" {
+			t.Fatalf("missing timestamp %s: %+v", key, agent)
+		}
+		agent[key] = "<time>"
+	}
+	const file = "testdata/device-wazuh-linked.json"
+	if os.Getenv("UPDATE_GOLDEN") == "1" {
+		raw, err := json.MarshalIndent(got, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(file, append(raw, '\n'), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want map[string]any
+	if err := json.Unmarshal(raw, &want); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("linked device response differs from %s: %+v", file, got)
 	}
 }
 
@@ -370,5 +419,132 @@ func TestKeptFieldRoutes(t *testing.T) {
 	}
 	if len(auditActions(w, "wazuh_fields_kept|"+id)) != 1 || len(auditActions(w, "wazuh_fields_released|"+id)) != 1 {
 		t.Errorf("audit: %v", w.AuditRows())
+	}
+}
+
+func TestWazuhReviewVersions(t *testing.T) {
+	w, id := agentWorld(t, nil)
+	conn := base + "/" + id
+	admin := w.As("super_admin")
+	data(t, admin.Do("POST", conn+"/sync", "{}"), nil)
+	version := func(agent string) string {
+		t.Helper()
+		var row struct {
+			Version string `json:"agent_version"`
+		}
+		data(t, admin.Do("GET", conn+"/agents/"+agent, ""), &row)
+		if row.Version == "" {
+			t.Fatal("agent has no version")
+		}
+		return row.Version
+	}
+	stale := func(t *testing.T, res routetest.Answer) {
+		t.Helper()
+		if res.Status != http.StatusConflict || !strings.Contains(res.Body, `"code":"wazuh_review_changed"`) {
+			t.Fatalf("wanted stale review conflict: %d %s", res.Status, res.Body)
+		}
+	}
+	exec := func(statement string, args ...any) {
+		t.Helper()
+		if _, err := w.DB.Exec(t.Context(), statement, args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Run("unlink after relink", func(t *testing.T) {
+		path := conn + "/agents/002/link"
+		data(t, admin.Do("PUT", path, `{"device_id":"123456789"}`), nil)
+		opened := version("002")
+		data(t, admin.Do("DELETE", path, ""), nil)
+		data(t, admin.Do("PUT", path, `{"device_id":"PC4"}`), nil)
+		stale(t, admin.Do("DELETE", path+"?agent_version="+url.QueryEscape(opened), ""))
+		var row struct {
+			Device string `json:"device_id"`
+		}
+		data(t, admin.Do("GET", conn+"/agents/002", ""), &row)
+		if row.Device != "PC4" {
+			t.Fatalf("new link was changed: %+v", row)
+		}
+	})
+	t.Run("link after id reuse", func(t *testing.T) {
+		opened := version("001")
+		// A new registration at the same id has a new row key and starts at revision 1.
+		exec(`UPDATE wazuh_agents SET row_key = 'new-registration', rev = 1 WHERE connection_id = ? AND agent_id = '001'`, id)
+		body, _ := json.Marshal(map[string]string{"device_id": "PC3", "agent_version": opened})
+		stale(t, admin.Do("PUT", conn+"/agents/001/link", string(body)))
+	})
+	t.Run("decide after suggestion rebuilt", func(t *testing.T) {
+		var page struct {
+			Suggestions []core.Pair `json:"suggestions"`
+		}
+		data(t, admin.Do("GET", conn+"/suggestions?device_id=PC3", ""), &page)
+		if len(page.Suggestions) != 1 || page.Suggestions[0].SuggestionVersion == "" {
+			t.Fatalf("suggestions: %+v", page)
+		}
+		// Remove and rebuild the same pair with the same evidence.
+		exec(`DELETE FROM wazuh_link_suggestions WHERE connection_id = ? AND device_id = 'PC3'`, id)
+		data(t, admin.Do("POST", conn+"/sync", "{}"), nil)
+		var fresh struct {
+			Suggestions []core.Pair `json:"suggestions"`
+		}
+		data(t, admin.Do("GET", conn+"/suggestions?device_id=PC3", ""), &fresh)
+		if len(fresh.Suggestions) != 1 || fresh.Suggestions[0].AgentVersion != page.Suggestions[0].AgentVersion {
+			t.Fatalf("rebuilt suggestion should have the same agent: %+v / %+v", page, fresh)
+		}
+		body, _ := json.Marshal(map[string][]core.Pair{"pairs": page.Suggestions})
+		for _, verb := range []string{"confirm", "reject"} {
+			stale(t, admin.Do("POST", conn+"/suggestions/"+verb, string(body)))
+		}
+		body, _ = json.Marshal(map[string][]core.Pair{"pairs": fresh.Suggestions})
+		data(t, admin.Do("POST", conn+"/suggestions/confirm", string(body)), nil)
+	})
+}
+
+func TestWazuhSuggestionsFollowCurrentScope(t *testing.T) {
+	w, id := agentWorld(t, nil)
+	conn := base + "/" + id
+	admin := w.As("super_admin")
+	data(t, admin.Do("POST", conn+"/sync", "{}"), nil)
+	var page core.SuggestionList
+	data(t, admin.Do("GET", conn+"/suggestions?device_id=123456789&limit=1", ""), &page)
+	if page.Total != 1 || len(page.Suggestions) != 1 || page.Suggestions[0].DeviceID != "123456789" {
+		t.Fatalf("device filter: %+v", page)
+	}
+	// A move outside Acme can leave a legacy suggestion. The two read
+	// paths must apply the current scope even when that row is present.
+	for _, q := range []string{
+		`UPDATE wazuh_connections SET scope = 'organization', org_id = 'acme'`,
+		`UPDATE org_devices SET org_id = 'globex' WHERE device_id = '123456789'`,
+	} {
+		if _, err := w.DB.Exec(t.Context(), q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	data(t, admin.Do("GET", conn+"/suggestions", ""), &page)
+	if page.Total != 0 || len(page.Suggestions) != 0 {
+		t.Errorf("suggestion outside current scope: %+v", page)
+	}
+	var coverage core.Coverage
+	data(t, admin.Do("GET", conn+"/coverage", ""), &coverage)
+	if coverage.SuggestionsOpen != 0 {
+		t.Errorf("coverage counted out-of-scope suggestions: %d", coverage.SuggestionsOpen)
+	}
+}
+
+func TestWazuhKeepsFieldsAtomically(t *testing.T) {
+	w, id := agentWorld(t, nil)
+	admin := w.As("super_admin")
+	conn := base + "/" + id
+	if got := admin.Do("POST", "/api/device-fields", `{"key":"wazuh_agent_version","label":"Wrong type","type":"number"}`); got.Status != http.StatusCreated {
+		t.Fatalf("creating field: %d %s", got.Status, got.Body)
+	}
+	got := admin.Do("POST", conn+"/fields", "{}")
+	if got.Status != http.StatusConflict || !strings.Contains(got.Body, `"key":"wazuh_agent_version"`) ||
+		!strings.Contains(got.Body, `"reason":"kept_misfit"`) {
+		t.Errorf("wanted refusal for the incompatible version field: %d %s", got.Status, got.Body)
+	}
+	var fields core.FieldsView
+	data(t, admin.Do("GET", conn+"/fields", ""), &fields)
+	if fields.Kept || len(fields.Fields) != 0 {
+		t.Errorf("the first field was kept after refusing the second: %+v", fields)
 	}
 }

@@ -28,14 +28,15 @@ type statusData struct {
 	Hbbr          service `json:"hbbr"`
 	Signal        service `json:"signal"`
 
-	APIPort       int `json:"api_port"`
-	SignalPort    int `json:"signal_port"`
-	RelayPort     int `json:"relay_port"`
-	NATPort       int `json:"nat_port"`
-	WSSignalPort  int `json:"ws_signal_port"`
-	WSRelayPort   int `json:"ws_relay_port"`
-	ClientAPIPort int `json:"client_api_port"`
-	ConsolePort   int `json:"console_port"`
+	APIPort        int  `json:"api_port"`
+	SignalPort     int  `json:"signal_port"`
+	RelayPort      int  `json:"relay_port"`
+	NATPort        int  `json:"nat_port"`
+	WSSignalPort   int  `json:"ws_signal_port"`
+	WSRelayPort    int  `json:"ws_relay_port"`
+	ClientAPIPort  int  `json:"client_api_port"`
+	ConsolePort    int  `json:"console_port"`
+	WazuhAgentSync bool `json:"wazuh_agent_sync,omitempty"`
 }
 
 // serverStatus answers GET /api/server/status: whether the API, the
@@ -76,20 +77,25 @@ func (h *handlers) serverStatus(w http.ResponseWriter, r *http.Request) {
 		clientAPIPort = cfg.APIPort
 	}
 
+	wazuhAgentSync := false
+	if h.d.Wazuh != nil && kit.HasPermission(r, "device.security_view") && kit.HasPermission(r, "server.config") {
+		wazuhAgentSync, _ = h.d.Wazuh.AgentSyncAvailable(r.Context())
+	}
 	kit.OK(w, r, statusData{
-		Backend:       "neodesk",
-		UptimeSeconds: int64(h.now().Sub(h.started) / time.Second),
-		Hbbs:          api,
-		Hbbr:          relay,
-		Signal:        signal,
-		APIPort:       apiPort,
-		SignalPort:    cfg.SignalPort,
-		RelayPort:     cfg.RelayPort,
-		NATPort:       cfg.SignalPort - 1,
-		WSSignalPort:  cfg.SignalPort + 2,
-		WSRelayPort:   cfg.RelayPort + 2,
-		ClientAPIPort: clientAPIPort,
-		ConsolePort:   cfg.Port,
+		WazuhAgentSync: wazuhAgentSync,
+		Backend:        "neodesk",
+		UptimeSeconds:  int64(h.now().Sub(h.started) / time.Second),
+		Hbbs:           api,
+		Hbbr:           relay,
+		Signal:         signal,
+		APIPort:        apiPort,
+		SignalPort:     cfg.SignalPort,
+		RelayPort:      cfg.RelayPort,
+		NATPort:        cfg.SignalPort - 1,
+		WSSignalPort:   cfg.SignalPort + 2,
+		WSRelayPort:    cfg.RelayPort + 2,
+		ClientAPIPort:  clientAPIPort,
+		ConsolePort:    cfg.Port,
 	})
 }
 

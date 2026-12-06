@@ -94,8 +94,9 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "Get devices error:", err)
 		return
 	}
+	var wazuhAgentPresets bool
 	if fields != nil {
-		if devices, err = h.withFields(r, viewer, devices, conds, fieldSort, filters.SortOrder == "desc"); err != nil {
+		if devices, wazuhAgentPresets, err = h.withFields(r, viewer, devices, conds, fieldSort, filters.SortOrder == "desc"); err != nil {
 			fieldroutes.Refuse(h.d, w, r, err)
 			return
 		}
@@ -119,13 +120,13 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 			device.Set("site", siteValue(find(ids[i], device.Str("ip"))))
 		}
 	}
-	answer(w, r, http.StatusOK, devicesAnswer{Success: true, Data: deviceList{Devices: devices, Total: len(devices)}})
+	answer(w, r, http.StatusOK, devicesAnswer{Success: true, Data: deviceList{Devices: devices, Total: len(devices), WazuhAgentPresets: wazuhAgentPresets}})
 }
 
 // withFields keeps the devices whose field values meet conds, gives each
 // its values ("fields", when the viewer sees any field) and orders them by
 // the field sortKey when it names one the viewer sees.
-func (h *handlers) withFields(r *http.Request, v *devicefields.Viewer, devices []*goapi.Object, conds []devicefields.Condition, sortKey string, descending bool) ([]*goapi.Object, error) {
+func (h *handlers) withFields(r *http.Request, v *devicefields.Viewer, devices []*goapi.Object, conds []devicefields.Condition, sortKey string, descending bool) ([]*goapi.Object, bool, error) {
 	ctx := r.Context()
 	byID := make(map[string]*goapi.Object, len(devices))
 	ids := make([]string, 0, len(devices))
@@ -139,7 +140,7 @@ func (h *handlers) withFields(r *http.Request, v *devicefields.Viewer, devices [
 	if len(conds) > 0 {
 		kept, err := h.d.DeviceFields.Match(ctx, v, conds, ids)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		ids = kept
 		devices = make([]*goapi.Object, len(ids))
@@ -149,10 +150,10 @@ func (h *handlers) withFields(r *http.Request, v *devicefields.Viewer, devices [
 	}
 	values, visible, err := h.d.DeviceFields.ListValues(ctx, v, ids)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	if len(visible) == 0 {
-		return devices, nil
+		return devices, false, nil
 	}
 	for _, device := range devices {
 		m := values[idText(device)]
@@ -161,9 +162,17 @@ func (h *handlers) withFields(r *http.Request, v *devicefields.Viewer, devices [
 		}
 		device.Set("fields", m)
 	}
+	presets := false
+	if h.d.Wazuh != nil && kit.HasPermission(r, "device.security_view") {
+		presets, err = h.wazuhPresets(r, visible, devices, ids)
+		if err != nil {
+			return nil, false, err
+		}
+	}
+
 	f := devicefields.ByKey(visible, sortKey)
 	if sortKey == "" || f == nil {
-		return devices, nil
+		return devices, presets, nil
 	}
 	order := make([]string, len(devices))
 	for i, device := range devices {
@@ -174,7 +183,53 @@ func (h *handlers) withFields(r *http.Request, v *devicefields.Viewer, devices [
 	for i, id := range order {
 		sorted[i] = byID[id]
 	}
-	return sorted, nil
+	return sorted, presets, nil
+}
+
+// wazuhPresets projects the two shortcuts from stored values of active kept
+// fields. Ordinary values and defaults from a paused or released field do not match.
+func (h *handlers) wazuhPresets(r *http.Request, visible []*devicefields.Field, devices []*goapi.Object, ids []string) (bool, error) {
+	ctx := r.Context()
+	fields, err := h.d.Wazuh.ActiveAgentPresetFields(ctx, visible)
+	if err != nil || len(fields) == 0 {
+		return false, err
+	}
+	stored, err := h.d.DeviceFields.StoredValues(ctx, fields, ids)
+	if err != nil {
+		return false, err
+	}
+	defs := make(map[int64]*devicefields.Field, len(fields))
+	for _, field := range fields {
+		defs[field.ID] = field
+	}
+	for _, d := range devices {
+		if d.Bool("soft_deleted") {
+			continue
+		}
+		seen := map[string]bool{}
+		for fieldID, value := range stored[idText(d)] {
+			var match string
+			switch defs[fieldID].Value(value.Value) {
+			case "No agent":
+				match = "no_agent"
+			case "Disconnected":
+				match = "disconnected"
+			}
+			if match != "" {
+				seen[match] = true
+			}
+		}
+		var matches []string
+		for _, preset := range []string{"no_agent", "disconnected"} {
+			if seen[preset] {
+				matches = append(matches, preset)
+			}
+		}
+		if len(matches) > 0 {
+			d.Set("wazuh_agent_presets", matches)
+		}
+	}
+	return true, nil
 }
 
 type devicesAnswer struct {
@@ -183,8 +238,9 @@ type devicesAnswer struct {
 }
 
 type deviceList struct {
-	Devices []*goapi.Object `json:"devices"`
-	Total   int             `json:"total"`
+	Devices           []*goapi.Object `json:"devices"`
+	Total             int             `json:"total"`
+	WazuhAgentPresets bool            `json:"wazuh_agent_presets,omitempty"`
 }
 
 // rowsOf is a list of rows as a JSON list, never null.
@@ -295,6 +351,12 @@ func (h *handlers) device(w http.ResponseWriter, r *http.Request) {
 			h.serverError(w, r, "Get device error:", err)
 		}
 		return
+	}
+
+	if h.d.Wazuh != nil && !devicefields.Fieldless(id) && !device.Bool("soft_deleted") && kit.HasPermission(r, "device.security_view") {
+		if enabled, err := h.d.Wazuh.DeviceAgentSync(ctx, id); err == nil && enabled {
+			device.Set("agent_sync_enabled", true)
+		}
 	}
 
 	// The server keeps the device's basics; they stand in for system

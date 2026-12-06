@@ -9496,6 +9496,10 @@
             "total": {
              "type": "integer",
              "description": "How many devices the list holds"
+            },
+            "wazuh_agent_presets": {
+             "type": "boolean",
+             "description": "True when the account can use the Wazuh agent list presets."
             }
            },
            "required": [
@@ -9913,6 +9917,10 @@
                   "null"
                  ],
                  "description": "Only on servers with sites: the relay node it comes through"
+                },
+                "agent_sync_enabled": {
+                 "type": "boolean",
+                 "description": "Present and true when an active connection syncs Wazuh agents for this device and the account has device.security_view."
                 }
                }
               }
@@ -22554,6 +22562,14 @@
       "schema": {
        "type": "string"
       }
+     },
+     {
+      "name": "agent_version",
+      "in": "query",
+      "description": "Opaque version of the registration and link revision reviewed by the caller.",
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -22587,6 +22603,16 @@
      },
      "404": {
       "description": "There is no such connection, or it has no agent of that ID (code agent_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The agent or suggestion changed since the caller reviewed it (code wazuh_review_changed).",
       "content": {
        "application/json": {
         "schema": {
@@ -22666,6 +22692,10 @@
          "device_id": {
           "type": "string",
           "description": "The device ID"
+         },
+         "agent_version": {
+          "type": "string",
+          "description": "Opaque version of the registration and link revision reviewed by the caller."
          }
         },
         "required": [
@@ -22725,7 +22755,7 @@
       }
      },
      "409": {
-      "description": "The device has another linked agent or the agent is linked already (code link_conflict), or Wazuh no longer lists the agent (code agent_gone)",
+      "description": "The device has another linked agent or the agent is linked already (code link_conflict), or Wazuh no longer lists the agent (code agent_gone). The agent or suggestion changed since the caller reviewed it (code wazuh_review_changed).",
       "content": {
        "application/json": {
         "schema": {
@@ -22911,6 +22941,14 @@
        "maximum": 500,
        "default": 50
       }
+     },
+     {
+      "name": "device_id",
+      "in": "query",
+      "description": "Only suggestions naming this device. The result count uses the same filter.",
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -23074,6 +23112,36 @@
        }
       }
      },
+     "409": {
+      "description": "The agent or suggestion changed since the caller reviewed it (code wazuh_review_changed). The response lists all pair outcomes, including successful writes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": false
+          },
+          "error": {
+           "type": "string"
+          },
+          "code": {
+           "const": "wazuh_review_changed"
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhPairOutcomes"
+          }
+         },
+         "required": [
+          "success",
+          "error",
+          "code",
+          "data"
+         ]
+        }
+       }
+      }
+     },
      "500": {
       "description": "Something failed on the server (the text of errors.server_error)",
       "content": {
@@ -23182,6 +23250,36 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The agent or suggestion changed since the caller reviewed it (code wazuh_review_changed). The response lists all pair outcomes, including successful writes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": false
+          },
+          "error": {
+           "type": "string"
+          },
+          "code": {
+           "const": "wazuh_review_changed"
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhPairOutcomes"
+          }
+         },
+         "required": [
+          "success",
+          "error",
+          "code",
+          "data"
+         ]
         }
        }
       }
@@ -23581,11 +23679,39 @@
       }
      },
      "409": {
-      "description": "A device field of one of the keys exists that the connection can't take up (code fields_taken): another integration keeps it, or it is people's field of another type or with other values",
+      "description": "A device field of one of the keys exists that the connection can't take up (code fields_taken): another integration keeps it, or it is people's field of another type or with other values. Neither field is taken up if either is refused.",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ConsoleError"
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": false
+          },
+          "error": {
+           "type": "string"
+          },
+          "code": {
+           "const": "fields_taken"
+          },
+          "key": {
+           "type": "string"
+          },
+          "reason": {
+           "enum": [
+            "kept_taken",
+            "kept_misfit",
+            "key_taken"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "error",
+          "code",
+          "key",
+          "reason"
+         ]
         }
        }
       }
@@ -51061,6 +51187,10 @@
             },
             "console_port": {
              "type": "integer"
+            },
+            "wazuh_agent_sync": {
+             "type": "boolean",
+             "description": "Present and true when the account can read connection coverage and a Wazuh connection syncs agents."
             }
            }
           }
@@ -115782,6 +115912,17 @@
       "additionalProperties": {
        "$ref": "#/components/schemas/DeviceFieldValue"
       }
+     },
+     "wazuh_agent_presets": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "no_agent",
+        "disconnected"
+       ]
+      },
+      "description": "Wazuh agent presets this device matches, from the stored state fields of active connections."
      }
     }
    },
@@ -124633,6 +124774,10 @@
       ],
       "format": "date-time",
       "description": "RFC 3339 time from which Wazuh no longer listed the agent (missed by two complete syncs in a row); null while it does. Gone agents have no link and are removed after 7 days"
+     },
+     "agent_version": {
+      "type": "string",
+      "description": "Opaque version of the registration and link revision reviewed by the caller."
      }
     },
     "required": [
@@ -124662,7 +124807,8 @@
      "org_id",
      "first_seen_at",
      "last_seen_at",
-     "gone_at"
+     "gone_at",
+     "agent_version"
     ]
    },
    "WazuhAgentList": {
@@ -124797,6 +124943,10 @@
        "type": "string"
       },
       "description": "What the last sync named for people: a link a proof replaced"
+     },
+     "has_agent_data": {
+      "type": "boolean",
+      "description": "True after this connection has read and stored agent data, including an empty successful sync."
      }
     },
     "required": [
@@ -124819,7 +124969,8 @@
      "last_sync_error",
      "last_sync_complete",
      "organizations",
-     "last_sync_notes"
+     "last_sync_notes",
+     "has_agent_data"
     ]
    },
    "WazuhDeviceAgents": {
@@ -125025,6 +125176,10 @@
          ],
          "format": "date-time",
          "description": "RFC 3339 time from which Wazuh no longer listed the agent; null while it does. Gone agents are removed after 7 days"
+        },
+        "agent_version": {
+         "type": "string",
+         "description": "Opaque version of the registration and link revision reviewed by the caller."
         }
        },
        "required": [
@@ -125049,7 +125204,6 @@
         "label_device_id",
         "label_read_at",
         "device_id",
-     "agent_sync_enabled",
         "device_name",
         "link_kind",
         "linked_at",
@@ -125057,14 +125211,16 @@
         "org_id",
         "first_seen_at",
         "last_seen_at",
-        "gone_at"
+        "gone_at",
+        "agent_version"
        ]
       }
      }
     },
     "required": [
      "device_id",
-     "agents"
+     "agents",
+     "agent_sync_enabled"
     ]
    },
    "WazuhOrgCoverage": {
@@ -125145,6 +125301,14 @@
      "device_id": {
       "type": "string",
       "description": "The device ID"
+     },
+     "agent_version": {
+      "type": "string",
+      "description": "Opaque version of the registration and link revision reviewed by the caller."
+     },
+     "suggestion_version": {
+      "type": "string",
+      "description": "Opaque version of the reviewed suggestion. Changes if the suggestion is rebuilt or its evidence changes."
      }
     },
     "required": [
@@ -125173,14 +125337,15 @@
         },
         "outcome": {
          "type": "string",
-         "description": "confirmed or rejected; conflict: the device or the agent is linked meanwhile; not_found: no open suggestion of that pair; gone: Wazuh no longer lists the agent; not_visible: the device left the connection's scope",
+         "description": "confirmed or rejected; conflict: the device or the agent is linked meanwhile; not_found: no open suggestion of that pair; gone: Wazuh no longer lists the agent; not_visible: the device left the connection's scope; review_changed: the agent or suggestion changed since it was reviewed",
          "enum": [
           "confirmed",
           "rejected",
           "conflict",
           "not_found",
           "gone",
-          "not_visible"
+          "not_visible",
+          "review_changed"
          ]
         }
        },
@@ -125291,6 +125456,14 @@
      "decided_by": {
       "type": "string",
       "description": "The account that rejected it"
+     },
+     "agent_version": {
+      "type": "string",
+      "description": "Opaque version of the registration and link revision reviewed by the caller."
+     },
+     "suggestion_version": {
+      "type": "string",
+      "description": "Opaque version of the reviewed suggestion. Changes if the suggestion is rebuilt or its evidence changes."
      }
     },
     "required": [
@@ -125306,7 +125479,9 @@
      "state",
      "created_at",
      "decided_at",
-     "decided_by"
+     "decided_by",
+     "agent_version",
+     "suggestion_version"
     ]
    },
    "WazuhSuggestionList": {

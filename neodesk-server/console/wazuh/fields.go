@@ -92,6 +92,42 @@ type FieldsView struct {
 	Fields []*devicefields.Field `json:"fields"`
 }
 
+// ActiveAgentPresetFields finds visible state fields still maintained by an active
+// connection. No connection lookup is needed on servers without a kept state field.
+func (s *Service) ActiveAgentPresetFields(ctx context.Context, visible []*devicefields.Field) ([]*devicefields.Field, error) {
+	var candidates []*devicefields.Field
+	for _, f := range visible {
+		if f.Key == FieldAgent && strings.HasPrefix(f.KeptBy, keeperPrefix) {
+			candidates = append(candidates, f)
+		}
+	}
+	if len(candidates) == 0 {
+		return nil, nil
+	}
+	rows, err := s.o.DB.Query(ctx, `SELECT c.id FROM wazuh_connections c
+		WHERE c.enabled = 1 AND c.sync_agents = 1 AND (c.scope = 'server' OR EXISTS (
+			SELECT 1 FROM organizations o WHERE o.id = c.org_id))`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	active := map[string]bool{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		active[keeperOf(id)] = true
+	}
+	var fields []*devicefields.Field
+	for _, f := range candidates {
+		if active[f.KeptBy] {
+			fields = append(fields, f)
+		}
+	}
+	return fields, rows.Err()
+}
+
 func (s *Service) fieldsOf(ctx context.Context, connID string) ([]*devicefields.Field, error) {
 	if s.o.Fields == nil {
 		return nil, ErrNoFields
@@ -133,13 +169,12 @@ func (s *Service) KeepFields(ctx context.Context, connID string) (*FieldsView, e
 	if c.Scope == ScopeOrganization {
 		org = c.OrgID
 	}
-	for _, spec := range []devicefields.Input{agentFieldInput(org, keptHelp), versionFieldInput(org, keptHelp)} {
-		if _, err := s.o.Fields.KeepField(ctx, spec, keeperOf(connID)); err != nil {
-			if r := devicefields.IsRefusal(err); r != nil && (r.Code == "kept_taken" || r.Code == "kept_misfit" || r.Code == "key_taken") {
-				return nil, &fieldsTakenError{key: *spec.Key, reason: r.Code}
-			}
-			return nil, err
+	specs := []devicefields.Input{agentFieldInput(org, keptHelp), versionFieldInput(org, keptHelp)}
+	if _, err := s.o.Fields.KeepFields(ctx, specs, keeperOf(connID), lockConnection(connID)); err != nil {
+		if r := devicefields.IsRefusal(err); r != nil && (r.Code == "kept_taken" || r.Code == "kept_misfit" || r.Code == "key_taken" || r.Code == "too_many_fields") {
+			return nil, &fieldsTakenError{key: r.Key, reason: r.Code}
 		}
+		return nil, err
 	}
 	if err := s.writeFields(ctx, c, nil); err != nil && !errors.Is(err, errFieldsChanged) {
 		return nil, err
@@ -203,8 +238,14 @@ func (s *Service) ReleaseFields(ctx context.Context, connID string) (int, error)
 // definitions, values), which a keeper's write takes too (stillKeeper).
 func lockConnection(connID string) func(ctx context.Context, tx *store.Tx) error {
 	return func(ctx context.Context, tx *store.Tx) error {
-		_, err := tx.Exec(ctx, `UPDATE wazuh_connections SET revision = revision WHERE id = ?`, connID)
-		return err
+		res, err := tx.Exec(ctx, `UPDATE wazuh_connections SET revision = revision WHERE id = ?`, connID)
+		if err != nil {
+			return err
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			return ErrNotFound
+		}
+		return nil
 	}
 }
 

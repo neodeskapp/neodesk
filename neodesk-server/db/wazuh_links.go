@@ -64,7 +64,11 @@ const wazuhKeptValues = `DELETE FROM device_field_values WHERE field_id IN (SELE
 
 // wazuhDeviceMoved ends the links of a device whose organization changed
 // and clears its kept values ($1 its id).
-var wazuhDeviceMoved = []string{wazuhEndLinks + `device_id = $1`, wazuhKeptValues + `device_id = $1`}
+var wazuhDeviceMoved = []string{
+	wazuhEndLinks + `device_id = $1`,
+	wazuhKeptValues + `device_id = $1`,
+	`DELETE FROM wazuh_link_suggestions WHERE state = 'open' AND device_id = $1`,
+}
 
 // wazuhOrgDevicesMoved ends the links of an organization's devices and
 // clears their kept values ($1 the organization), before the
@@ -72,6 +76,7 @@ var wazuhDeviceMoved = []string{wazuhEndLinks + `device_id = $1`, wazuhKeptValue
 var wazuhOrgDevicesMoved = []string{
 	wazuhEndLinks + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 	wazuhKeptValues + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
+	`DELETE FROM wazuh_link_suggestions WHERE state = 'open' AND device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 }
 
 // sqliteWazuh runs statements in a SQLite transaction; a missing table

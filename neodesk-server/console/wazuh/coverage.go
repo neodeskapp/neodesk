@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 // ---- views of agents, suggestions and coverage, as the routes answer
@@ -22,6 +23,7 @@ type AgentOSView struct {
 
 // AgentView is an agent as the routes answer it.
 type AgentView struct {
+	AgentVersion string      `json:"agent_version"`
 	ConnectionID string      `json:"connection_id"`
 	AgentID      string      `json:"agent_id"`
 	Name         string      `json:"name"`
@@ -79,6 +81,7 @@ func (s *Service) managerAgentOf(c *Connection) string {
 
 func (s *Service) viewOf(a *AgentRow, managerNum int64, managerID, deviceName string) AgentView {
 	return AgentView{
+		AgentVersion: agentReviewVersion(a.RowKey, a.Rev),
 		ConnectionID: a.ConnectionID, AgentID: a.AgentID, Name: a.Name, IP: a.IP, RegisterIP: a.RegisterIP,
 		OS:      AgentOSView{Name: a.OSName, Platform: a.OSPlatform, Version: a.OSVersion, Arch: a.OSArch},
 		Version: a.Version, Outdated: a.VersionNum > 0 && managerNum > 0 && a.VersionNum < managerNum,
@@ -240,14 +243,16 @@ func (s *Service) Agent(ctx context.Context, connID, agentID string) (*AgentView
 
 // SuggestionView is a suggestion as the routes answer it.
 type SuggestionView struct {
-	AgentID    string   `json:"agent_id"`
-	AgentName  string   `json:"agent_name"`
-	AgentIP    string   `json:"agent_ip"`
-	DeviceID   string   `json:"device_id"`
-	DeviceName string   `json:"device_name"`
-	OrgID      string   `json:"org_id"`
-	Score      int      `json:"score"`
-	Reasons    []string `json:"reasons"`
+	AgentVersion      string   `json:"agent_version"`
+	SuggestionVersion string   `json:"suggestion_version"`
+	AgentID           string   `json:"agent_id"`
+	AgentName         string   `json:"agent_name"`
+	AgentIP           string   `json:"agent_ip"`
+	DeviceID          string   `json:"device_id"`
+	DeviceName        string   `json:"device_name"`
+	OrgID             string   `json:"org_id"`
+	Score             int      `json:"score"`
+	Reasons           []string `json:"reasons"`
 	// Candidates is how many open suggestions the agent has: more than
 	// one needs a person's choice.
 	Candidates int             `json:"candidate_count"`
@@ -265,13 +270,30 @@ type SuggestionList struct {
 	Limit       int              `json:"limit"`
 }
 
+// scopeSuggestions limits candidates to live devices in their current scope.
+func scopeSuggestions(db *store.DB, c *Connection, alias string) (string, []any) {
+	cond, args := scopeCondition(c)
+	org := "COALESCE(" + alias + ".org_id, '') = " + deviceOrg
+	if c.Scope == ScopeOrganization {
+		org = "1 = 1"
+	}
+	return ` AND EXISTS (SELECT 1 FROM peers p WHERE p.id = ` + alias + `.device_id AND ` + peersAlive(db) + cond + ` AND ` + org + `) `, args
+}
+
 // Suggestions lists a connection's suggestions in a state (open by
 // default, rejected, or all), best first.
-func (s *Service) Suggestions(ctx context.Context, connID, state string, offset, limit int) (*SuggestionList, error) {
-	if _, err := loadConnection(ctx, s.o.DB, connID); err != nil {
+func (s *Service) Suggestions(ctx context.Context, connID, state string, offset, limit int, forDevice ...string) (*SuggestionList, error) {
+	c, err := loadConnection(ctx, s.o.DB, connID)
+	if err != nil {
 		return nil, err
 	}
 	cond, args := `s.connection_id = ?`, []any{connID}
+	scope, scopeArgs := scopeSuggestions(s.o.DB, c, "s")
+	cond, args = cond+scope, append(args, scopeArgs...)
+	if len(forDevice) > 0 && forDevice[0] != "" {
+		cond, args = cond+" AND s.device_id = ?", append(args, forDevice[0])
+	}
+	otherScope, otherArgs := scopeSuggestions(s.o.DB, c, "o")
 	switch state {
 	case "all":
 	case "rejected":
@@ -288,10 +310,10 @@ func (s *Service) Suggestions(ctx context.Context, connID, state string, offset,
 		return nil, err
 	}
 	rows, err := s.o.DB.Query(ctx, `SELECT s.agent_id, COALESCE(a.name, ''), COALESCE(a.ip, ''), s.device_id, COALESCE(s.org_id, ''), s.score,
-		s.reasons, s.state, s.created_ms, s.decided_ms, s.decided_by,
-		(SELECT COUNT(*) FROM wazuh_link_suggestions o WHERE o.connection_id = s.connection_id AND o.agent_id = s.agent_id AND o.state = 'open')
+		s.reasons, s.state, s.created_ms, s.decided_ms, s.decided_by, s.review_key, COALESCE(a.row_key, ''), COALESCE(a.rev, 0),
+		(SELECT COUNT(*) FROM wazuh_link_suggestions o WHERE o.connection_id = s.connection_id AND o.agent_id = s.agent_id AND o.state = 'open'`+otherScope+`)
 		FROM wazuh_link_suggestions s LEFT JOIN wazuh_agents a ON a.connection_id = s.connection_id AND a.agent_id = s.agent_id
-		WHERE `+cond+` ORDER BY s.score DESC, s.agent_id, s.device_id LIMIT ? OFFSET ?`, append(args, out.Limit, out.Offset)...)
+		WHERE `+cond+` ORDER BY s.score DESC, s.agent_id, s.device_id LIMIT ? OFFSET ?`, append(append(otherArgs, args...), out.Limit, out.Offset)...)
 	if err != nil {
 		return nil, err
 	}
@@ -300,11 +322,13 @@ func (s *Service) Suggestions(ctx context.Context, connID, state string, offset,
 	for rows.Next() {
 		var v SuggestionView
 		var reasons string
-		var created, decided int64
+		var created, decided, rev int64
+		var rowKey string
 		if err := rows.Scan(&v.AgentID, &v.AgentName, &v.AgentIP, &v.DeviceID, &v.OrgID, &v.Score, &reasons, &v.State, &created, &decided,
-			&v.DecidedBy, &v.Candidates); err != nil {
+			&v.DecidedBy, &v.SuggestionVersion, &rowKey, &rev, &v.Candidates); err != nil {
 			return nil, err
 		}
+		v.AgentVersion = agentReviewVersion(rowKey, rev)
 		v.Reasons = splitGroups(reasons)
 		v.CreatedAt, v.DecidedAt = httpx.MilliTime(created), httpx.MilliTime(decided)
 		out.Suggestions = append(out.Suggestions, v)
@@ -361,6 +385,8 @@ type Coverage struct {
 	LastSyncOKAt     httpx.MilliTime `json:"last_sync_ok_at"`
 	LastSyncError    string          `json:"last_sync_error"`
 	LastSyncComplete bool            `json:"last_sync_complete"`
+	// HasAgentData guards changes that clear inventory and its sync history.
+	HasAgentData bool `json:"has_agent_data"`
 	// LastSyncNotes are what the last sync named for people: a link a
 	// proof replaced.
 	LastSyncNotes []string      `json:"last_sync_notes"`
@@ -408,7 +434,8 @@ func (s *Service) Coverage(ctx context.Context, connID string) (*Coverage, error
 			SELECT `+orgExpr+` AS org, CASE WHEN EXISTS (SELECT 1 FROM wazuh_agents a WHERE a.connection_id = ? AND a.device_id = p.id
 				AND a.gone_ms = 0 AND `+fitsSQL+`) THEN 1 ELSE 0 END AS linked
 			FROM peers p WHERE `+peersAlive(s.o.DB)+cond+`) d GROUP BY org`, args...)
-	if err == nil {
+	haveDevices := err == nil
+	if haveDevices {
 		for rows.Next() {
 			var id string
 			var n, without int
@@ -470,7 +497,20 @@ func (s *Service) Coverage(ctx context.Context, connID string) (*Coverage, error
 		out.Organizations = append(out.Organizations, *o)
 	}
 	sort.Slice(out.Organizations, func(i, j int) bool { return out.Organizations[i].OrgID < out.Organizations[j].OrgID })
-	_ = s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_link_suggestions WHERE connection_id = ? AND state = 'open'`, c.ID).Scan(&out.SuggestionsOpen)
+	if haveDevices {
+		scope, args := scopeSuggestions(s.o.DB, c, "s")
+		if err := s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_link_suggestions s WHERE s.connection_id = ? AND s.state = 'open'`+scope,
+			append([]any{c.ID}, args...)...).Scan(&out.SuggestionsOpen); err != nil {
+			return nil, err
+		}
+	}
+
+	if err := s.o.DB.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM wazuh_agents WHERE connection_id = ?
+		UNION ALL SELECT 1 FROM wazuh_link_suggestions WHERE connection_id = ?
+		UNION ALL SELECT 1 FROM wazuh_syncs WHERE connection_id = ? AND kind = ? AND last_ok_ms > 0)`,
+		c.ID, c.ID, c.ID, SyncAgents).Scan(&out.HasAgentData); err != nil {
+		return nil, err
+	}
 	st, err := s.SyncStateOf(ctx, c.ID, SyncAgents)
 	if err != nil {
 		return nil, err
@@ -485,6 +525,15 @@ type DeviceAgent struct {
 	ConnectionName string `json:"connection_name"`
 	ConnectionURL  string `json:"dashboard_url"`
 	AgentView
+}
+
+// AgentSyncAvailable reports whether an active connection syncs Wazuh agents.
+func (s *Service) AgentSyncAvailable(ctx context.Context) (bool, error) {
+	var enabled bool
+	err := s.o.DB.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM wazuh_connections c
+		WHERE c.enabled = 1 AND c.sync_agents = 1 AND (c.scope = 'server' OR EXISTS (
+			SELECT 1 FROM organizations o WHERE o.id = c.org_id)))`).Scan(&enabled)
+	return enabled, err
 }
 
 // DeviceAgentSync reports whether an enabled connection syncs agents for this device.

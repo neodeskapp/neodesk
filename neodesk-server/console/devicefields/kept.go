@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -219,6 +220,61 @@ func (s *Service) Release(ctx context.Context, keptBy string, guard func(ctx con
 // keeps it) or kept_misfit (people's field, or one of another type or
 // other values).
 func (s *Service) KeepField(ctx context.Context, in Input, keptBy string) (*Field, error) {
+	fields, err := s.KeepFields(ctx, []Input{in}, keptBy, nil)
+	if err != nil {
+		return nil, err
+	}
+	return fields[0], nil
+}
+
+// KeepFields takes up a set of definitions in one transaction. If a
+// definition is refused, all changes in the set roll back.
+func (s *Service) KeepFields(ctx context.Context, specs []Input, keptBy string, guard func(context.Context, *store.Tx) error) ([]*Field, error) {
+	out := make([]*Field, 0, len(specs))
+	err := s.db.InTx(ctx, func(tx *store.Tx) error {
+		if guard != nil {
+			if err := guard(ctx, tx); err != nil {
+				return err
+			}
+		}
+		// Lock existing definitions in the same order used by value writes and release.
+		all, err := fieldsOf(ctx, tx)
+		if err != nil {
+			return err
+		}
+		var ids []int64
+		for _, f := range all {
+			for _, in := range specs {
+				if in.Key != nil && f.Key == strings.TrimSpace(*in.Key) {
+					ids = append(ids, f.ID)
+					break
+				}
+			}
+		}
+		for _, id := range sortedIDs(ids) {
+			if _, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = kept_by WHERE id = ?`, id); err != nil {
+				return err
+			}
+		}
+		for _, in := range specs {
+			field, err := s.keepFieldIn(ctx, tx, in, keptBy)
+			if err != nil {
+				if r := IsRefusal(err); r != nil && r.Key == "" && in.Key != nil {
+					r.Key = strings.TrimSpace(*in.Key)
+				}
+				return err
+			}
+			out = append(out, field)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (s *Service) keepFieldIn(ctx context.Context, tx *store.Tx, in Input, keptBy string) (*Field, error) {
 	key, org := "", ""
 	if in.Key != nil {
 		key = strings.TrimSpace(*in.Key)
@@ -226,7 +282,7 @@ func (s *Service) KeepField(ctx context.Context, in Input, keptBy string) (*Fiel
 	if in.OrgID != nil {
 		org = strings.TrimSpace(*in.OrgID)
 	}
-	all, err := s.Fields(ctx)
+	all, err := fieldsOf(ctx, tx)
 	if err != nil {
 		return nil, err
 	}
@@ -246,7 +302,8 @@ func (s *Service) KeepField(ctx context.Context, in Input, keptBy string) (*Fiel
 			r.Key = key
 			return nil, r
 		}
-		res, err := s.db.Exec(ctx, `UPDATE device_field_defs SET kept_by = ?, updated_ms = ? WHERE id = ? AND kept_by = ''`, keptBy, s.nowMS(), f.ID)
+		updated := s.nowMS()
+		res, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = ?, updated_ms = ? WHERE id = ? AND kept_by = ''`, keptBy, updated, f.ID)
 		if err != nil {
 			return nil, err
 		}
@@ -255,9 +312,11 @@ func (s *Service) KeepField(ctx context.Context, in Input, keptBy string) (*Fiel
 			r.Key = key
 			return nil, r
 		}
-		return s.Field(ctx, f.ID)
+		f.KeptBy = keptBy
+		f.UpdatedMS = httpx.MilliTime(updated)
+		return f, nil
 	}
-	return s.create(ctx, in, keptBy)
+	return s.createIn(ctx, tx, in, keptBy)
 }
 
 // fits reports whether an existing field can stand for the one in
