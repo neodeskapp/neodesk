@@ -69,13 +69,6 @@
     "list:file:neodesk-device-agents": "allow",
     "list:file:neodesk-work-hours": "allow"
    },
-   "lists:delete": {
-    "list:file:neodesk-servers": "allow",
-    "list:file:neodesk-critical-devices": "allow",
-    "list:file:neodesk-operators": "allow",
-    "list:file:neodesk-device-agents": "allow",
-    "list:file:neodesk-work-hours": "allow"
-   },
    "rules:delete": {
     "rule:file:0011-neodesk_rules.xml": "allow",
     "rule:file:0012-neodesk_correlation.xml": "allow"
