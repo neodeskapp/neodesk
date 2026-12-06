@@ -25,6 +25,9 @@ type Config struct {
 	Message any
 	// Key names who a request counts against.
 	Key func(r *http.Request) string
+	// Refused, when set, is told about every request the limiter refuses,
+	// with the limiter's name (the console logs and counts them).
+	Refused func(r *http.Request, name string)
 	// Skip is true for requests that are not counted. apiPath is the
 	// request's path as the client sent it.
 	Skip func(r *http.Request, apiPath string) bool
@@ -195,6 +198,9 @@ func (l *Limiter) allow(w http.ResponseWriter, r *http.Request, apiPath string) 
 		return true
 	}
 	h.Set("Retry-After", strconv.FormatInt(resetSeconds, 10))
+	if l.cfg.Refused != nil {
+		l.cfg.Refused(r, l.cfg.Name)
+	}
 	httpx.WriteJSON(w, r, http.StatusTooManyRequests, l.cfg.Message)
 	return false
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -31,11 +32,23 @@ func TestRefusedDeviceTokensLeaveATrace(t *testing.T) {
 		now := time.Unix(1_800_000_000, 0)
 		var lines []string
 		log := &Logger{level: "info", out: func(level, line string) { mu.Lock(); lines = append(lines, level+" "+line); mu.Unlock() }}
-		counted := 0
+		counted, failed := 0, 0
 		var limits []string
 		refusals := NewTokenRefusals(log, func() time.Time { mu.Lock(); defer mu.Unlock(); return now },
-			func() { mu.Lock(); counted++; mu.Unlock() },
-			func(_ context.Context, address string, n int) { mu.Lock(); limits = append(limits, address); mu.Unlock() })
+			func(lookup bool) {
+				mu.Lock()
+				defer mu.Unlock()
+				if lookup {
+					failed++
+				} else {
+					counted++
+				}
+			},
+			func(_ context.Context, address string, n int, overflow bool) {
+				mu.Lock()
+				limits = append(limits, address)
+				mu.Unlock()
+			})
 		d := &Deps{Authn: service, TokenRefusals: refusals}
 		h := d.RequireDeviceToken(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { t.Error("a wrong token passed") }))
 		send := func(ip string) {
@@ -82,10 +95,63 @@ func TestRefusedDeviceTokensLeaveATrace(t *testing.T) {
 		for i := 0; i < DeviceTokenRefusalLimit; i++ {
 			send("198.51.100.7")
 		}
+		// a lookup that failed is counted apart and never reaches the limit
+		for i := 0; i < DeviceTokenRefusalLimit+1; i++ {
+			refusals.Note(context.Background(), "192.0.2.9", errDeviceTokenLookup, true)
+		}
 		mu.Lock()
 		defer mu.Unlock()
 		if len(limits) != 2 {
 			t.Errorf("the next window told the limit %d times in all, want 2", len(limits))
 		}
+		if failed != DeviceTokenRefusalLimit+1 || counted != DeviceTokenRefusalLimit+6+1+DeviceTokenRefusalLimit {
+			t.Errorf("counted %d refusals and %d failed lookups", counted, failed)
+		}
 	})
+}
+
+// TestManyAddressesStillReachTheLimit: with more addresses than the
+// tracker keeps apart, a new address counts in the overflow bucket, so a
+// spray of addresses still reaches the limit, and is told as overflow.
+func TestManyAddressesStillReachTheLimit(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	var limits []string
+	var overflowed bool
+	r := NewTokenRefusals(nil, func() time.Time { return now }, nil, func(_ context.Context, address string, n int, overflow bool) {
+		limits, overflowed = append(limits, address), overflow
+	})
+	for i := 0; i < maxTokenAddresses; i++ {
+		r.Note(context.Background(), "10."+strconv.Itoa(i/65536)+"."+strconv.Itoa(i/256%256)+"."+strconv.Itoa(i%256), "x", false)
+	}
+	if len(limits) != 0 {
+		t.Fatalf("one refusal each told the limit: %v", limits)
+	}
+	for i := 0; i < DeviceTokenRefusalLimit; i++ {
+		r.Note(context.Background(), "172.16.0."+strconv.Itoa(i), "x", false)
+	}
+	if len(limits) != 1 || !overflowed || limits[0] != "172.16.0.9" {
+		t.Errorf("the overflow bucket told %v (overflow %v), want the tenth new address", limits, overflowed)
+	}
+}
+
+// TestRefusedRateLimitsAreLogged: a 429 of a rate limit is counted every
+// time and logged once a minute per address and limiter.
+func TestRefusedRateLimitsAreLogged(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	var lines []string
+	log := &Logger{level: "info", out: func(level, line string) { lines = append(lines, line) }}
+	counts := map[string]int{}
+	r := NewRateRefusals(log, func() time.Time { return now }, func(l string) { counts[l]++ })
+	for i := 0; i < 5; i++ {
+		r.Note("198.51.100.7", "api")
+	}
+	r.Note("198.51.100.7", "signin")
+	now = now.Add(time.Minute)
+	r.Note("198.51.100.7", "api")
+	if counts["api"] != 6 || counts["signin"] != 1 {
+		t.Errorf("counts %v", counts)
+	}
+	if len(lines) != 3 || !strings.Contains(lines[2], "(4 more since the last line)") {
+		t.Errorf("lines %q", lines)
+	}
 }

@@ -32,8 +32,8 @@ func securityEvents(t *testing.T, srv *Server) func() []map[string]string {
 }
 
 // TestRefusedRegistrationsReachTheBus: a registration from a blocked
-// address, of a banned device and with another uuid than the device
-// registered with goes to the bus as a security event with the address,
+// address, of a banned device (over UDP and over the WebSocket) and with
+// another uuid than the device registered with goes to the bus as a security event with the address,
 // the device and the reason.
 func TestRefusedRegistrationsReachTheBus(t *testing.T) {
 	srv, database := newTestSignalServer(t, config.EnrollmentModeOpen)
@@ -58,11 +58,16 @@ func TestRefusedRegistrationsReachTheBus(t *testing.T) {
 		t.Fatal(err)
 	}
 	srv.handleRegisterPeer(&pb.RegisterPeer{Id: "SECUUID1"}, udpAddr("198.51.100.42", 40003))
+	// the same banned device over the WebSocket
+	if _, ok := srv.handleRegisterPeerWS(&pb.RegisterPeer{Id: "SECUUID1"}, "198.51.100.43:40004"); ok {
+		t.Error("a banned device registered over the WebSocket")
+	}
 
 	want := []map[string]string{
 		{"kind": "address_blocked", "ip": "192.0.2.66", "device_id": "SECBLK01", "reason": "ip_blocked"},
 		{"kind": "key_mismatch", "ip": "203.0.113.70", "device_id": "SECUUID1", "reason": "uuid_mismatch"},
 		{"kind": "banned_device", "ip": "198.51.100.42", "device_id": "SECUUID1", "reason": "banned"},
+		{"kind": "banned_device", "ip": "198.51.100.43", "device_id": "SECUUID1", "reason": "banned"},
 	}
 	list := got()
 	if len(list) != len(want) {

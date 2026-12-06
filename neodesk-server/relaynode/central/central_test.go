@@ -1,10 +1,12 @@
 package central
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/wire"
 )
 
 func TestViaHasNode(t *testing.T) {
@@ -58,3 +60,25 @@ func TestNodeSessionEndsReachTheHook(t *testing.T) {
 type noEnds struct{ db.Database }
 
 func (noEnds) EndPeerConnectionSessionByRelay(string) error { return nil }
+
+// TestNodeRefusalsReachTheHookOnce: the legs a node refused since its last
+// stats reach who listens, by reason; the first stats of a node are where
+// counting starts, and a node that started again counts from nothing.
+func TestNodeRefusalsReachTheHookOnce(t *testing.T) {
+	g := &Glue{DB: noEnds{}}
+	var got []string
+	g.OnLegsRefused(func(node, reason string, n int64) { got = append(got, fmt.Sprintf("%s %s %d", node, reason, n)) })
+	stats := func(node string, refused map[string]int64) {
+		g.NodeStats(node, wire.Stats{LegsRefused: refused})
+	}
+	stats("n1", map[string]int64{wire.LegRefusedNoTicket: 40}) // from before this process
+	stats("n2", nil)
+	stats("n1", map[string]int64{wire.LegRefusedNoTicket: 43})
+	stats("n1", map[string]int64{wire.LegRefusedNoTicket: 43, wire.LegRefusedWrongKey: 2})
+	stats("n2", map[string]int64{wire.LegRefusedRate: 5})
+	stats("n1", map[string]int64{wire.LegRefusedNoTicket: 1}) // n1 started again
+	want := "n1 no_ticket 3,n1 wrong_key 2,n2 rate_limited 5,n1 no_ticket 1"
+	if strings.Join(got, ",") != want {
+		t.Fatalf("the hook heard %v, want %s", got, want)
+	}
+}

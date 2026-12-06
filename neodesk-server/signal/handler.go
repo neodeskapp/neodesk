@@ -645,18 +645,14 @@ func (s *Server) handleRegisterPeer(msg *pb.RegisterPeer, raddr *net.UDPAddr) {
 	if existing != nil {
 		// Reject banned peers — do not heartbeat or respond
 		if existing.Banned {
-			log.Printf("[signal] Rejected banned peer heartbeat: %s from %s", id, raddr.IP)
-			s.securityEvent(events.SecurityBannedDevice, clientHost, id, "banned")
-			s.revokeBannedPeerAccess(id, nil)
+			s.refuseBannedPeer("heartbeat", id, clientHost)
 			return
 		}
 		if banned, err := s.db.IsPeerBanned(id); err != nil || banned {
 			if err != nil {
 				log.Printf("[signal] Failed ban check for peer heartbeat %s: %v", id, err)
 			} else {
-				log.Printf("[signal] Rejected banned peer heartbeat: %s from %s", id, raddr.IP)
-				s.securityEvent(events.SecurityBannedDevice, clientHost, id, "banned")
-				s.revokeBannedPeerAccess(id, nil)
+				s.refuseBannedPeer("heartbeat", id, clientHost)
 			}
 			return
 		}
@@ -728,9 +724,7 @@ func (s *Server) handleRegisterPeer(msg *pb.RegisterPeer, raddr *net.UDPAddr) {
 			log.Printf("[signal] Failed ban check for peer registration %s: %v", id, err)
 			return
 		}
-		log.Printf("[signal] Rejected banned peer registration: %s from %s", id, raddr.IP)
-		s.securityEvent(events.SecurityBannedDevice, raddr.IP.String(), id, "banned")
-		s.revokeBannedPeerAccess(id, nil)
+		s.refuseBannedPeer("registration", id, raddr.IP.String())
 		s.auditRefusal(audit.ActionPeerRegistrationRejected, raddr.IP.String(), id, map[string]string{
 			"reason": "banned",
 		})
@@ -954,9 +948,7 @@ func (s *Server) processRegisterPk(msg *pb.RegisterPk, addrStr string) *pb.Rende
 		return registerPkResponse(pb.RegisterPkResponse_SERVER_ERROR)
 	}
 	if banned {
-		log.Printf("[signal] Rejected banned peer: %s", id)
-		s.securityEvent(events.SecurityBannedDevice, clientHost, id, "banned")
-		s.revokeBannedPeerAccess(id, nil)
+		s.refuseBannedPeer("RegisterPk", id, clientHost)
 		return registerPkResponse(pb.RegisterPkResponse_NOT_SUPPORT)
 	}
 

@@ -158,6 +158,16 @@ func (s *Server) securityEvent(kind, host, deviceID, reason string) {
 	}})
 }
 
+// refuseBannedPeer refuses a banned device's heartbeat or registration,
+// on whichever transport (what says which): the log line, the security
+// event and the end of what the device still holds. Every transport's
+// check of a ban ends here.
+func (s *Server) refuseBannedPeer(what, id, host string) {
+	log.Printf("[signal] Rejected banned peer %s: %s from %s", what, id, host)
+	s.securityEvent(events.SecurityBannedDevice, host, id, "banned")
+	s.revokeBannedPeerAccess(id, nil)
+}
+
 func withSuppressed(details map[string]string, suppressed int) map[string]string {
 	if suppressed > 0 {
 		details["suppressed_since_last"] = strconv.Itoa(suppressed)

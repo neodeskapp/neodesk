@@ -247,6 +247,41 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 		nd["org"], nd["device"], nd["link"] = org, device, "https://desk.example.com/fleet"
 		nd["task"] = map[string]any{"id": "7", "kind": "script", "name": "Disk check", "batch": "2", "run_id": "41",
 			"attempt": 1, "status": "failed", "exit_code": 2, "script_sha256": strings.Repeat("ef", 32)}
+	case "security.address_blocked", "security.banned_device", "security.key_mismatch", "security.rate_limited",
+		"security.relay_refused", "security.device_token_refused":
+		// a refusal (integrations.securityEventOf): where it came from, why,
+		// the ID it named, how often; no device, nobody proved it
+		ev["outcome"] = "failure"
+		reasons := map[string]string{"security.address_blocked": "ip_blocked", "security.banned_device": "banned",
+			"security.key_mismatch": "uuid_mismatch", "security.rate_limited": "registration",
+			"security.relay_refused": "unknown_session", "security.device_token_refused": "limit_reached"}
+		ev["reason"] = reasons[r.Key]
+		ev["subject"] = reasons[r.Key]
+		nd["actor"] = map[string]any{"ip": "203.0.113.9"}
+		nd["link"] = "https://desk.example.com/security-audit"
+		sec := map[string]any{"claimed_id": "123456789"}
+		switch r.Key {
+		case "security.device_token_refused":
+			sec = map[string]any{"count": 10}
+		case "security.relay_refused":
+			// a relay node's refusals: counted by the node, no address
+			ev["reason"], ev["subject"] = "node_no_ticket", "node_no_ticket"
+			delete(nd, "actor")
+			sec = map[string]any{"node_id": "node-fra-1", "count": 4}
+			ev["suppressed"] = 14
+		}
+		if len(sec) > 0 {
+			nd["security"] = sec
+		}
+	case "security.new_device":
+		ev["reason"] = "new_device"
+		ev["subject"] = "pc-01"
+		nd["org"], nd["device"], nd["link"] = org, device, deviceLink
+	case "security.join_request_waiting":
+		ev["reason"] = "join_request"
+		ev["subject"] = "pc-02"
+		nd["link"] = "https://desk.example.com/registrations"
+		nd["security"] = map[string]any{"claimed_id": "123456790", "waiting_s": 3720}
 	case "quick_support.feedback":
 		ev["subject"] = "Olga Operator"
 		nd["session"] = map[string]any{"id": "qs-0193a5b0", "from_name": "Olga Operator", "rating": "5"}

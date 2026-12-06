@@ -56,7 +56,6 @@ const EVENTS: Readonly<Record<string, () => string>> = {
 	'security.new_device': () => tf('webhooks.event_security_new_device', 'New device'),
 	'security.join_request_waiting': () =>
 		tf('webhooks.event_security_join_request_waiting', 'Join request waiting'),
-	'security.signin_lockout': () => tf('webhooks.event_security_signin_lockout', 'Sign-in lockout'),
 	'security.device_token_refused': () =>
 		tf('webhooks.event_security_device_token_refused', 'Device tokens refused repeatedly')
 };

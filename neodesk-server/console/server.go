@@ -385,6 +385,10 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 			ClientIP: cfg.TrustProxy.ClientIP,
 			UserKey:  userKey,
 			Getenv:   getenv,
+			// s.deps is made by now when a request comes
+			Refused: func(r *http.Request, limiter string) {
+				s.deps.RateRefusals.Note(cfg.TrustProxy.ClientIP(r), limiter)
+			},
 		}),
 		I18n:  languages,
 		WebUI: host,
@@ -583,18 +587,30 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// Refused device tokens: a log line per address and minute, the
 	// metrics, and at the limit an audit entry and a security event (#861)
 	s.deps.TokenRefusals = kit.NewTokenRefusals(s.deps.Log.Child("DEVICE-AUTH"), nil,
-		func() { s.metrics.Auth().DeviceTokenRefused() },
-		func(ctx context.Context, address string, refusals int) {
+		func(failed bool) { s.metrics.Auth().DeviceTokenRefused(failed) },
+		func(ctx context.Context, address string, refusals int, overflow bool) {
 			window := strconv.Itoa(int(kit.DeviceTokenRefusalWindow / time.Minute))
+			reason := "limit_reached"
+			details := "Device tokens refused from " + address + ": " + strconv.Itoa(refusals) + " in " + window + " minutes"
+			if overflow {
+				// more addresses than the tracker tells apart: they count together
+				reason = "limit_reached_many_addresses"
+				details = "Device tokens refused from many addresses, the last " + address + ": " + strconv.Itoa(refusals) + " in " + window + " minutes"
+			}
 			if s.deps.Audit != nil {
-				details := "Device tokens refused from " + address + ": " + strconv.Itoa(refusals) + " in " + window + " minutes"
 				if err := s.deps.Audit.Write(ctx, 0, "device_token_refused", details, address); err != nil {
 					s.deps.Log.Child("DEVICE-AUTH").Warn("Audit entry device_token_refused failed:", err)
 				}
 			}
-			s.deps.Integrations.EmitSecurity(ctx, integrations.Security{Type: integrations.SecurityDeviceTokenRefused,
-				Address: address, Count: int64(refusals), Reason: "limit_reached"})
+			if _, err := s.deps.Integrations.EmitSecurity(ctx, integrations.Security{Type: integrations.SecurityDeviceTokenRefused,
+				Address: address, Count: int64(refusals), Reason: reason}); err != nil {
+				s.deps.Log.Child("DEVICE-AUTH").Warn("Security event of refused device tokens failed:", err)
+			}
 		})
+	// Requests the rate limits refuse (429): a log line per address and
+	// limiter a minute, and the metrics (#861)
+	s.deps.RateRefusals = kit.NewRateRefusals(s.deps.Log.Child("RATE-LIMIT"), nil,
+		func(limiter string) { s.metrics.Auth().RateLimited(limiter) })
 	// The notification channels: Slack, Teams, Discord, ntfy, Gotify, Pushover
 	channels.Register(channels.Options{
 		Texts: func() *i18n.Bundle {

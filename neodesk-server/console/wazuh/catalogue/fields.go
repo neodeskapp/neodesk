@@ -266,6 +266,15 @@ var fields = []Field{
 		Description: "SHA-256 of the file, hex."},
 	{Path: "neodesk.file.count", Type: Number,
 		Description: "How many files the transfer had; neodesk.file.size is then their size together, sent only when the device listed every file."},
+
+	{Path: "neodesk.security.claimed_id", Type: String,
+		Description: "A device ID the request named that nobody proved; the event's device is set only for a device the server knows."},
+	{Path: "neodesk.security.count", Type: Number,
+		Description: "How often it happened where it is counted, such as device tokens refused in the window."},
+	{Path: "neodesk.security.node_id", Type: String,
+		Description: "The relay node that refused legs from other nodes (security.relay_refused); nodes count them without the address."},
+	{Path: "neodesk.security.waiting_s", Type: Number,
+		Description: "How long a join request has waited, in seconds."},
 }
 
 var fieldByPath = func() map[string]*Field {

@@ -767,6 +767,7 @@ func cefEventDetails(ev Event, add func(string, string), custom func(string, str
 		}
 		add("reason", cefDataValue(d["reason"]))
 		custom("cs2", "claimedDeviceId", cefDataValue(d["claimed_id"]))
+		custom("cs3", "relayNode", cefDataValue(d["node_id"]))
 		custom("cn1", "count", cefDataValue(d["count"]))
 		custom("cn2", "suppressed", cefDataValue(d["suppressed"]))
 		custom("cn3", "waitingSeconds", cefDataValue(d["waiting_s"]))

@@ -39,4 +39,12 @@ var eventRows = []def{
 	row(82, "session.refused", Session, 5, tDetect, "The server refused a remote session request"),
 	row(83, "fleet.task_started", Fleet, 5, tFleet, "A fleet task started on devices"),
 	row(84, "fleet.run_finished", Fleet, 3, tFleet, "A fleet task's run ended on a device"),
+	row(85, "security.address_blocked", Security, 5, tDetect, "A blocked address or device ID tried to register"),
+	row(86, "security.banned_device", Security, 7, tDetect, "A banned device tried to register"),
+	row(87, "security.key_mismatch", Security, 8, tDetect, "A device's key or uuid didn't match what it registered with"),
+	row(88, "security.rate_limited", Security, 5, tDetect, "Registrations of an address went past the limit"),
+	row(89, "security.relay_refused", Security, 5, tDetect, "The relay refused a connection"),
+	row(90, "security.new_device", Security, 5, tDeviceChange, "A device joined without an admin's approval"),
+	row(91, "security.join_request_waiting", Security, 3, tDeviceChange, "A join request has waited longer than an hour"),
+	row(92, "security.device_token_refused", Security, 7, tDetect, "Device tokens refused again and again from one address"),
 }

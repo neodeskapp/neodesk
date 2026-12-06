@@ -535,8 +535,7 @@ func (s *Server) handleRegisterPeerWS(msg *pb.RegisterPeer, remoteAddr string) (
 	if existing != nil {
 		// Reject banned peers — do not heartbeat or respond
 		if existing.Banned {
-			log.Printf("[signal] Rejected banned WS peer heartbeat: %s from %s", id, remoteAddr)
-			s.revokeBannedPeerAccess(id, nil)
+			s.refuseBannedPeer("WS heartbeat", id, clientHost)
 			return nil, false
 		}
 		if s.rejectIfPeerSoftDeleted(id, clientHost) {
@@ -547,8 +546,7 @@ func (s *Server) handleRegisterPeerWS(msg *pb.RegisterPeer, remoteAddr string) (
 				log.Printf("[signal] Failed ban check for WS peer heartbeat %s: %v", id, err)
 				return nil, false
 			}
-			log.Printf("[signal] Rejected banned WS peer heartbeat: %s from %s", id, remoteAddr)
-			s.revokeBannedPeerAccess(id, nil)
+			s.refuseBannedPeer("WS heartbeat", id, clientHost)
 			return nil, false
 		}
 
@@ -593,8 +591,7 @@ func (s *Server) handleRegisterPeerWS(msg *pb.RegisterPeer, remoteAddr string) (
 			log.Printf("[signal] Failed ban check for WS peer registration %s: %v", id, err)
 			return nil, false
 		}
-		log.Printf("[signal] Rejected banned WS peer registration: %s from %s", id, remoteAddr)
-		s.revokeBannedPeerAccess(id, nil)
+		s.refuseBannedPeer("WS registration", id, clientHost)
 		return nil, false
 	}
 

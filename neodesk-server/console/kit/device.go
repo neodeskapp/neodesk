@@ -34,6 +34,10 @@ func Device(r *http.Request) *authn.DeviceAuth {
 // which TokenRefusals doesn't count.
 const errNoDeviceToken = "Bearer access token required"
 
+// errDeviceTokenLookup is the refusal of a token the server could not look
+// up (its database failed), which TokenRefusals counts apart.
+const errDeviceTokenLookup = "Invalid or expired access token"
+
 // deviceRefusal is the answer of a refused device request: {"error":"..."},
 // without success.
 type deviceRefusal struct {
@@ -63,7 +67,7 @@ func (d *Deps) RequireDeviceToken(next http.Handler) http.Handler {
 		if errors.As(err, &refused) {
 			// a request without a token is no try of one
 			if refused.Text != errNoDeviceToken {
-				d.TokenRefusals.Note(r.Context(), ClientIP(r), refused.Text)
+				d.TokenRefusals.Note(r.Context(), ClientIP(r), refused.Text, refused.Text == errDeviceTokenLookup)
 			}
 			httpx.WriteJSON(w, r, refused.Status, deviceRefusal{Error: refused.Text})
 			return

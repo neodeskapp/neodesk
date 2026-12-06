@@ -114,7 +114,11 @@ func capAddress(address string) string {
 // capKey is the key of an event in the cap.
 func capKey(sec Security) string {
 	who := capAddress(sec.Address)
-	if who == "" {
+	switch {
+	case who != "":
+	case sec.NodeID != "":
+		who = "node:" + sec.NodeID
+	default:
 		who = "id:" + sec.ClaimedID + sec.DeviceID
 	}
 	return string(sec.Type) + "|" + sec.Reason + "|" + who
@@ -214,6 +218,9 @@ type Security struct {
 	// device; ClaimedID a device ID the request only named.
 	DeviceID  string
 	ClaimedID string
+	// NodeID is the relay node that refused, for a relay_refused of a
+	// node; "" for the central relay.
+	NodeID string
 	// Reason says more in a word ("ip_blocked", "uuid_mismatch").
 	Reason string
 	// Count is how many times it happened (refused tokens in the window),
@@ -275,6 +282,9 @@ func securityEventOf(sec Security, suppressed int) Event {
 	}
 	if suppressed > 0 {
 		data["suppressed"] = int64(suppressed)
+	}
+	if sec.Type == SecurityRelayRefused {
+		data["node_id"] = sec.NodeID
 	}
 	if sec.Type == SecurityJoinRequestWaiting && sec.WaitingS > 0 {
 		data["waiting_s"] = sec.WaitingS

@@ -6,8 +6,10 @@ package central
 import (
 	"errors"
 	"log"
+	"maps"
 	"net"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -51,6 +53,11 @@ type Glue struct {
 	probes probes
 	// sessionEnded hears of a node session's end (OnSessionEnded)
 	sessionEnded atomic.Pointer[func(uuid string)]
+	// legsRefused hears of the legs nodes refused (OnLegsRefused);
+	// lastRefused is each node's last count by reason
+	legsRefused atomic.Pointer[func(nodeID, reason string, n int64)]
+	refusedMu   sync.Mutex
+	lastRefused map[string]map[string]int64
 }
 
 // OnSessionEnded names who hears that a node ended a session, as the
@@ -250,8 +257,54 @@ func viaHasNode(via, nodeID string) bool {
 	return false
 }
 
-// NodeStats needs nothing here: the hub keeps the counts for the console.
-func (g *Glue) NodeStats(string, wire.Stats) {}
+// NodeStats hands the legs a node refused since its last stats to
+// OnLegsRefused; the hub keeps the other counts for the console.
+func (g *Glue) NodeStats(nodeID string, st wire.Stats) {
+	fn := g.legsRefused.Load()
+	if fn == nil {
+		return
+	}
+	// A node counts its refused legs by reason since it started, and says
+	// nothing about when that was. The first stats this process gets from
+	// a node are where it starts counting: after a restart of the central
+	// server they hold refusals already told. A count lower than the last
+	// one means the node started again, and counts from nothing.
+	g.refusedMu.Lock()
+	if g.lastRefused == nil {
+		g.lastRefused = map[string]map[string]int64{}
+	}
+	last, seen := g.lastRefused[nodeID]
+	news := map[string]int64{}
+	for reason, n := range st.LegsRefused {
+		delta := n - last[reason]
+		if delta < 0 {
+			delta = n
+		}
+		if seen && delta > 0 {
+			news[reason] = delta
+		}
+	}
+	now := maps.Clone(st.LegsRefused)
+	if now == nil {
+		now = map[string]int64{}
+	}
+	g.lastRefused[nodeID] = now
+	g.refusedMu.Unlock()
+	for reason, n := range news {
+		(*fn)(nodeID, reason, n)
+	}
+}
+
+// OnLegsRefused names who hears of the legs a relay node refused, by node,
+// reason (wire.LegRefused*) and how many since the node's last stats; nil
+// for nobody. Nodes count them without the addresses they came from.
+func (g *Glue) OnLegsRefused(fn func(nodeID, reason string, n int64)) {
+	if fn == nil {
+		g.legsRefused.Store(nil)
+		return
+	}
+	g.legsRefused.Store(&fn)
+}
 
 // ---- signal.SiteRouter ----
 
