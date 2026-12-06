@@ -1,20 +1,26 @@
 #!/usr/bin/env bash
 # Install, update or remove the NeoDesk content pack on a Wazuh 4.x
-# manager: rules and a decoder for the events NeoDesk sends to Wazuh.
+# manager: rules, correlation rules, a decoder and lists for the events
+# NeoDesk sends to Wazuh.
 #
 #   sudo bash install.sh [--pack DIR] [--yes] [--no-reload] [--restart]
 #   sudo bash install.sh --uninstall [--yes] [--no-reload] [--restart]
 #
 # It checks the pack against its manifest, installs
-# 0011-neodesk_decoders.xml and 0011-neodesk_rules.xml into
-# /var/ossec/etc/decoders and /var/ossec/etc/rules, checks the
-# configuration with wazuh-analysisd -t, sends every vector of the pack
+# 0011-neodesk_decoders.xml, 0011-neodesk_rules.xml and
+# 0012-neodesk_correlation.xml into /var/ossec/etc/decoders and
+# /var/ossec/etc/rules, the lists neodesk-* into /var/ossec/etc/lists
+# where none are yet (a list with entries is kept), and declares the
+# lists in ossec.conf between two marked lines inside the ruleset section.
+# It checks the configuration with wazuh-analysisd -t, sends every vector
+# and the sequences of the correlation rules that need no list entries
 # through logtest, and then has the manager load the rules: a reload on
 # Wazuh 4.13 and later, a restart of the manager before (it asks first
-# unless --yes). When any step fails it puts the previous files and its
-# record back. It replaces or removes only files its record of the last
-# install (/var/ossec/var/neodesk-pack) names with their hash, and refuses
-# any other file under those names.
+# unless --yes). When any step fails it puts the previous files,
+# ossec.conf and its record back. It replaces or removes only files and
+# lines its record of the last install (/var/ossec/var/neodesk-pack)
+# names with their hash, and refuses any other file under those names and
+# marked lines edited by hand.
 #
 # Options:
 #   --pack DIR      the pack to install (default: pack/ next to this script,
