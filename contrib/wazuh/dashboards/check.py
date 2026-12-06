@@ -70,9 +70,9 @@ def apis():
     return dashboard, indexer
 
 
-def run_import(*args, expected_error=None):
+def run_import(*args, expected_error=None, directory=HERE):
     env = os.environ
-    cmd = ["bash", HERE / "import.sh", "--url", env["WAZUH_DASHBOARD_URL"],
+    cmd = ["bash", directory / "import.sh", "--url", env["WAZUH_DASHBOARD_URL"],
            "--user", env["WAZUH_INDEXER_ADMIN_USER"], "--cacert", env["WAZUH_CA_FILE"],
            *args]
     result = subprocess.run(cmd, input=env["WAZUH_INDEXER_ADMIN_PASSWORD"] + "\n", text=True,
@@ -320,7 +320,7 @@ def visual_query(obj, filters, body, types, cached):
         if kind == "terms":
             check_field(field, field_type(field), types, cached)
             order_by, order = {
-                "rule.level": ("_key", "asc"), "data.neodesk.event.id": ("time", "desc"),
+                "rule.level": ("_key", "desc"), "data.neodesk.event.id": ("time", "desc"),
             }.get(field, ("1", "desc"))
             require((params["orderBy"], params["order"]) == (order_by, order), "unexpected terms sorting")
             spec.update(size=params["size"], order={"_count" if order_by == "1" else order_by: order})
@@ -455,9 +455,19 @@ def main():
     require(cached_before["attributes"].get("fields") and "data.neodesk." not in cached_before["attributes"]["fields"],
             "expected the existing cached field list to predate NeoDesk alerts")
     rows, start, end = wait_for_samples(manager, indexer, Path(sys.argv[2]))
+    previous = os.environ.get("WZ_DASH_PREVIOUS")
+    if previous:
+        older = Path(previous)
+        old_file = older / ndjson.name
+        if old_file.is_file():
+            old_objects = inventory(old_file)
+            run_import(directory=older)
+            require(find_objects(dashboard).keys() == baseline.keys() | old_objects.keys(),
+                    "could not seed the previous dashboards from main")
+            print(f"  seeded {len(old_objects)} previous saved objects from main")
     run_import()
     first = find_objects(dashboard)
-    require(first.keys() == baseline.keys() | expected.keys(), "first import did not create exactly our objects")
+    require(first.keys() == baseline.keys() | expected.keys(), "import did not leave exactly the current dashboards and site objects")
     run_import()
     second = find_objects(dashboard)
     require(second.keys() == first.keys(), "second import changed the set of object IDs")

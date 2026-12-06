@@ -30,6 +30,7 @@ const (
 
 type panel struct {
 	id, title, description string
+	count                  string
 	buckets                []bucket
 	latest                 column
 	filters                []condition
@@ -70,6 +71,12 @@ func terms(field, label string, size int) bucket {
 }
 func overTime() bucket { return bucket{kind: "date_histogram", field: timestamp, label: "Alert time"} }
 
+func alertTime(context string) bucket {
+	b := overTime()
+	b.label += " · " + context
+	return b
+}
+
 type condition struct {
 	kind, field string
 	values      []string
@@ -96,16 +103,43 @@ func auditActions(prefixes ...string) condition {
 	return oneOf(action, actions...)
 }
 
-// Exact catalogue descriptions identify correlation alerts at any rule base,
-// including alerts already indexed by a pack installed before these dashboards.
-func correlationRules(category catalogue.Category) condition {
+// Palette colors have at least 3:1 contrast on white and OpenSearch's
+// dark panel background. Category colors stay fixed across dashboards.
+var chartPalette = [...]string{
+	"#2f7b72", "#426fa8", "#a05591", "#b65865", "#8b6828",
+	"#805ca6", "#4e793f", "#a66142", "#537381", "#787545",
+}
+
+var categoryColors = map[string]string{
+	string(catalogue.Session): chartPalette[0], string(catalogue.SignIn): chartPalette[1],
+	string(catalogue.Admin): chartPalette[4], string(catalogue.Fleet): chartPalette[7],
+	string(catalogue.Device): chartPalette[8], string(catalogue.Security): chartPalette[3],
+	string(catalogue.Response): chartPalette[9], string(catalogue.Alert): chartPalette[2],
+	string(catalogue.Support): chartPalette[6], string(catalogue.Integration): chartPalette[5],
+}
+
+// The named buckets match the full catalogue descriptions. Short legend
+// labels fit the space OpenSearch gives each series, even at another rule base.
+func correlationSeries(category catalogue.Category) (bucket, condition) {
+	labels := map[string]string{
+		"signin.failures_from_one_address": "Repeated failures",
+		"signin.success_after_failures":    "Sign-in after failures",
+		"device.mass_removal":              "Mass device removal",
+		"session.outside_work_hours":       "After-hours session",
+		"session.on_weekend":               "Weekend session",
+		"session.critical_device":          "Critical device",
+		"audit.sequence_reused":            "Audit seq. reused",
+	}
+	var series []seriesLabel
 	var descriptions []string
 	for _, rule := range catalogue.Correlations() {
 		if rule.Active() && (category == "" || rule.Category == category) {
-			descriptions = append(descriptions, "NeoDesk: "+rule.Description)
+			description := "NeoDesk: " + rule.Description
+			series = append(series, seriesLabel{description, labels[rule.Key]})
+			descriptions = append(descriptions, description)
 		}
 	}
-	return oneOf(ruleDescription, descriptions...)
+	return namedSeries(ruleDescription, series...), oneOf(ruleDescription, descriptions...)
 }
 
 func boards() []board {
@@ -122,60 +156,66 @@ func boards() []board {
 		"security.relay_refused", "security.new_device", "security.join_request_waiting", "security.device_token_refused",
 	)
 	securityReports := []condition{securityTypes, missing(summary)}
-	correlations := correlationRules("")
-	bruteForce := correlationRules(catalogue.SignIn)
+	correlationBuckets, correlations := correlationSeries("")
+	bruteForceBuckets, bruteForce := correlationSeries(catalogue.SignIn)
 	correlationColumns := []column{
-		{field: ruleID, label: "Rule ID", width: 90},
-		{field: ruleDescription, label: "Rule", width: 340},
-		{field: device, label: "Device", width: 136},
-		{field: actor, label: "Account", width: 99},
-		col(address, "Address"),
-		{field: link, label: "Console", width: 143},
+		{field: ruleDescription, label: "Rule", width: 607},
+		{field: device, label: "Device", width: 133},
+		{field: actor, label: "Account", width: 92},
 	}
-	latestCorrelations := slices.Insert(slices.Clone(correlationColumns), len(correlationColumns)-1,
-		col("neodesk.session.from_ip", "Session IP"))
+	console := column{field: link, label: "Console", width: 137}
+	latestCorrelations := append(slices.Clone(correlationColumns),
+		column{field: address, label: "Address", width: 93},
+		column{field: "neodesk.session.from_ip", label: "Session IP", width: 105},
+		console)
+	latestBruteForce := append(correlationColumns, col(address, "Address"), console)
 
 	return []board{
 		{"overview", "NeoDesk overview", "Event volume, correlation alerts and recent activity across NeoDesk.", []panel{
-			{id: "correlation-alerts", wide: true, title: "Correlation alerts", description: "Correlation alert counts by rule ID and Wazuh alert time.", buckets: []bucket{overTime(), terms(ruleID, "Rule ID", len(correlations.values))}, filters: []condition{correlations}},
+			{id: "correlation-alerts", wide: true, title: "Correlation alerts", description: "Correlation alert counts by rule and Wazuh alert time.", buckets: []bucket{overTime(), correlationBuckets}, filters: []condition{correlations}},
 			{id: "latest-correlation-alerts", title: "Latest correlation alerts", columns: latestCorrelations, pageSize: 5, filters: []condition{correlations}},
-			{id: "events-over-time", wide: true, title: "Events over time", description: "Alert counts by NeoDesk event category and Wazuh alert time.", buckets: []bucket{overTime(), terms(category, "Category", 15)}},
+			{id: "events-over-time", wide: true, title: "Events over time", count: "Events", description: "Counts NeoDesk events by category and Wazuh alert time.", buckets: []bucket{overTime(), terms(category, "Category", 15)}},
 			{id: "alert-levels", title: "Alerts by level", buckets: []bucket{terms(ruleLevel, "Level", 16)}, pageSize: 7},
-			{id: "alerts-by-installation", title: "Alerts by installation", description: "Filter by an installation ID to narrow the overview to that NeoDesk installation.", buckets: []bucket{terms(installation, "Installation ID", 20)}, pageSize: 2},
-			{id: "top-rules", wide: true, title: "Top rules", description: "The ten rule IDs with the most alerts, with the description from each rule’s latest alert.", buckets: []bucket{terms(ruleID, "Rule ID", 10)}, pageSize: 7, latest: col(ruleDescription, "Rule")},
+			{id: "alerts-by-installation", title: "Alerts by installation", description: "Shows the latest console URL for each installation. Filter by ID to narrow the overview.", buckets: []bucket{terms(installation, "Installation ID", 20)}, latest: col("neodesk.server.url", "Console URL"), pageSize: 2},
+			{id: "top-rules", wide: true, title: "Top rules", description: "The ten rule IDs with the most alerts, with the description from each rule's latest alert.", buckets: []bucket{terms(ruleID, "Rule ID", 10)}, pageSize: 7, latest: col(ruleDescription, "Rule")},
 			{id: "top-devices", title: "Top devices", buckets: []bucket{terms(deviceID, "Device ID", 10)}, latest: col(device, "Device"), pageSize: 5},
-			{id: "top-actors", title: "Top actors", buckets: []bucket{terms(actor, "Actor", 10)}, pageSize: 5},
-			{id: "latest-events", title: "Latest events", columns: []column{col(eventType, "Event"), {field: ruleDescription, label: "Rule", width: 350}, col(device, "Device"), col(actor, "Account"), col(link, "Console")}, pageSize: 6},
+			{id: "top-actors", title: "Top accounts", buckets: []bucket{terms(actor, "Account", 10)}, pageSize: 5},
+			{id: "latest-events", title: "Latest events", columns: []column{
+				{field: eventType, label: "Event", width: 216}, {field: ruleDescription, label: "Rule", width: 607},
+				{field: device, label: "Device", width: 122}, {field: actor, label: "Account", width: 91},
+				{field: link, label: "Console", width: 131},
+			}, pageSize: 6},
 		}},
 		{"remote-sessions", "NeoDesk remote sessions", "Session starts, connection details, duration, refusals, file transfers and alarms.", []panel{
-			{id: "session-starts", title: "Session starts over time", buckets: []bucket{overTime()}, filters: []condition{starts}},
-			{id: "session-refusals", title: "Unattended session refusals", description: "Unattended refusals recorded in the audit log.", buckets: []bucket{overTime()}, filters: []condition{oneOf(action, "unattended_caller_refused")}},
-			{id: "session-kind", pageSize: 5, title: "Sessions by kind", buckets: []bucket{terms("neodesk.session.kind", "Kind", 10)}, filters: []condition{starts}},
-			{id: "session-transport", pageSize: 2, title: "Sessions by transport", description: "Transport as recorded when the session started.", buckets: []bucket{terms("neodesk.session.transport", "Transport", 5)}, filters: []condition{starts}},
-			{id: "session-attendance", pageSize: 3, title: "Attended and unattended sessions", description: "Yes means unattended. Unknown means the device and server could not tell how the session was accepted.", buckets: []bucket{terms("neodesk.session.unattended", "Unattended", 3)}, filters: []condition{starts}},
-			{id: "session-operators", pageSize: 5, title: "Top session operators", buckets: []bucket{terms("neodesk.session.from_name", "Operator", 10)}, filters: []condition{starts}},
-			{id: "session-devices", pageSize: 5, title: "Top session devices", buckets: []bucket{terms(deviceID, "Device ID", 10)}, latest: col(device, "Device"), filters: []condition{starts}},
+			{id: "session-starts", count: "Session starts", title: "Session starts over time", buckets: []bucket{overTime()}, filters: []condition{starts}},
+			{id: "session-refusals", count: "Refusals", title: "Unattended session refusals", description: "Counts audit entries for denied unattended callers.", buckets: []bucket{alertTime("Unattended callers in the audit log")}, filters: []condition{oneOf(action, "unattended_caller_refused")}},
+			{id: "session-kind", count: "Sessions", pageSize: 5, title: "Sessions by kind", buckets: []bucket{terms("neodesk.session.kind", "Kind", 10)}, filters: []condition{starts}},
+			{id: "session-transport", count: "Sessions", pageSize: 2, title: "Sessions by transport", description: "Transport as recorded when the session started.", buckets: []bucket{terms("neodesk.session.transport", "Transport", 5)}, filters: []condition{starts}},
+			{id: "session-attendance", count: "Sessions", pageSize: 3, title: "Attended and unattended sessions", description: "Yes means unattended. Unknown means the device and server could not tell how the session was accepted.", buckets: []bucket{terms("neodesk.session.unattended", "Unattended", 3)}, filters: []condition{starts}},
+			{id: "session-operators", count: "Sessions", pageSize: 5, title: "Top session operators", buckets: []bucket{terms("neodesk.session.from_name", "Operator", 10)}, filters: []condition{starts}},
+			{id: "session-devices", count: "Sessions", pageSize: 5, title: "Top session devices", buckets: []bucket{terms(deviceID, "Device ID", 10)}, latest: col(device, "Device"), filters: []condition{starts}},
 			{
-				id: "session-refused-reasons", pageSize: 4, title: "Refused sessions by reason",
+				id: "session-refused-reasons", count: "Refusals", pageSize: 4, title: "Refused sessions by reason",
 				buckets: []bucket{terms(reason, "Reason", 10)}, filters: []condition{refused},
 			},
 			{id: "session-hours", title: "Session starts by hour (UTC)", description: "Counts across the selected time range, grouped by the UTC hour when the alert was processed.", hours: true, filters: []condition{starts}},
 			{id: "latest-sessions", title: "Latest session events", columns: []column{col(eventType, "Event"), col(device, "Device"), col("neodesk.session.from_name", "Operator"), col("neodesk.session.transport", "Transport"), col("neodesk.session.duration_s", "Duration (s)"), col(link, "Console")}, pageSize: 5, filters: []condition{sessions}},
 			{
-				id: "session-refused-over-time", title: "Refused sessions over time",
-				buckets: []bucket{overTime()}, filters: []condition{refused},
+				id: "session-refused-over-time", count: "Refusals", title: "Refused sessions over time",
+				description: "Counts session and relay refusal reports.",
+				buckets:     []bucket{alertTime("Session and relay refusal reports")}, filters: []condition{refused},
 			},
 			{
-				id: "session-transfers-over-time", title: "File transfers over time",
+				id: "session-transfers-over-time", count: "Transfer reports", title: "File transfers over time",
 				description: "Counts transfer reports from devices by Wazuh alert time.",
 				buckets:     []bucket{overTime()}, filters: []condition{transfers},
 			},
 			{
-				id: "session-transfer-directions", pageSize: 2, title: "File transfers by direction",
+				id: "session-transfer-directions", count: "Transfer reports", pageSize: 2, title: "File transfers by direction",
 				buckets: []bucket{terms("neodesk.file.direction", "Direction", 2)}, filters: []condition{transfers},
 			},
 			{
-				id: "session-alarm-kinds", pageSize: 2, title: "Session alarms by kind",
+				id: "session-alarm-kinds", count: "Alarms", pageSize: 2, title: "Session alarms by kind",
 				buckets: []bucket{terms("neodesk.session.alarm", "Alarm kind", 10)}, filters: []condition{alarms},
 			},
 			{
@@ -195,34 +235,36 @@ func boards() []board {
 			},
 		}},
 		{"sign-ins-and-accounts", "NeoDesk sign-ins and accounts", "Sign-in outcomes, second-factor checks, and changes to accounts and roles.", []panel{
-			{id: "signin-outcomes", wide: true, title: "Successful and failed sign-ins", buckets: []bucket{overTime(), namedSeries(eventType, seriesLabel{"signin.succeeded", "Successful"}, seriesLabel{"signin.failed", "Failed"})}, filters: []condition{oneOf(eventType, "signin.succeeded", "signin.failed")}},
-			{id: "brute-force-alerts", wide: true, title: "Brute-force alerts", description: "Repeated sign-in failures and sign-ins after failures, by Wazuh alert time.", buckets: []bucket{overTime(), terms(ruleID, "Rule ID", len(bruteForce.values))}, filters: []condition{bruteForce}},
-			{id: "latest-brute-force-alerts", title: "Latest brute-force alerts", columns: correlationColumns, pageSize: 5, filters: []condition{bruteForce}},
-			{id: "signin-failure-addresses", pageSize: 5, title: "Sign-in failures by address", buckets: []bucket{terms(address, "Address", 10)}, filters: []condition{failures}},
-			{id: "signin-failure-accounts", pageSize: 5, title: "Sign-in failures by account", description: "Shows failures with a recorded acting account, including failures at the second factor.", buckets: []bucket{terms(actor, "Account", 10)}, filters: []condition{failures, has(actor)}},
-			{id: "signin-lockouts", title: "Lockouts and blocked sign-ins", buckets: []bucket{overTime(), namedSeries(eventType, seriesLabel{"signin.locked_out", "Locked out"}, seriesLabel{"signin.blocked", "Blocked"})}, filters: []condition{oneOf(eventType, "signin.locked_out", "signin.blocked")}},
-			{id: "signin-second-factor", title: "Second-factor events", buckets: []bucket{overTime(), namedSeries(eventType, seriesLabel{"signin.second_factor_required", "Required"}, seriesLabel{"signin.second_factor_failed", "Failed"})}, filters: []condition{oneOf(eventType, "signin.second_factor_required", "signin.second_factor_failed")}},
+			{id: "signin-outcomes", count: "Sign-ins", colors: map[string]string{"Successful": chartPalette[0], "Failed": chartPalette[3]}, wide: true, title: "Successful and failed sign-ins", buckets: []bucket{overTime(), namedSeries(eventType, seriesLabel{"signin.succeeded", "Successful"}, seriesLabel{"signin.failed", "Failed"})}, filters: []condition{oneOf(eventType, "signin.succeeded", "signin.failed")}},
+			{id: "brute-force-alerts", wide: true, title: "Brute-force alerts", description: "Repeated sign-in failures and sign-ins after failures, by Wazuh alert time.", buckets: []bucket{overTime(), bruteForceBuckets}, filters: []condition{bruteForce}},
+			{id: "latest-brute-force-alerts", title: "Latest brute-force alerts", columns: latestBruteForce, pageSize: 5, filters: []condition{bruteForce}},
+			{id: "signin-failure-addresses", count: "Failures", pageSize: 5, title: "Sign-in failures by address", buckets: []bucket{terms(address, "Address", 10)}, filters: []condition{failures}},
+			{id: "signin-failure-accounts", count: "Failures", pageSize: 5, title: "Sign-in failures by account", description: "Shows failures with a recorded acting account, including failures at the second factor.", buckets: []bucket{terms(actor, "Account", 10)}, filters: []condition{failures, has(actor)}},
+			{id: "signin-lockouts", count: "Events", title: "Lockouts and blocked sign-ins", buckets: []bucket{overTime(), namedSeries(eventType, seriesLabel{"signin.locked_out", "Locked out"}, seriesLabel{"signin.blocked", "Blocked"})}, filters: []condition{oneOf(eventType, "signin.locked_out", "signin.blocked")}},
+			{id: "signin-second-factor", count: "Events", colors: map[string]string{"Required": chartPalette[1], "Failed": chartPalette[3]}, title: "Second-factor events", buckets: []bucket{overTime(), namedSeries(eventType, seriesLabel{"signin.second_factor_required", "Required"}, seriesLabel{"signin.second_factor_failed", "Failed"})}, filters: []condition{oneOf(eventType, "signin.second_factor_required", "signin.second_factor_failed")}},
 			{id: "account-role-changes", title: "Account and role changes", columns: []column{col(action, "Action"), col(actor, "Account"), col("neodesk.target_user.name", "Target account"), col(link, "Console")}, pageSize: 5, filters: []condition{auditActions("role_", "scim_user_", "org_account_", "user_create", "user_delete", "user_enabled", "user_disabled", "user_renamed", "user_role_", "user_unlocked")}},
 		}},
 		{"administration-and-fleet", "NeoDesk administration and fleet", "Audit records, access changes, backups, recordings and fleet activity.", []panel{
-			{id: "audit-volume", wide: true, title: "Audit entries over time", buckets: []bucket{overTime(), terms(category, "Category", 15)}, filters: []condition{has(action)}},
+			{id: "audit-volume", count: "Audit entries", wide: true, title: "Audit entries over time", buckets: []bucket{overTime(), terms(category, "Category", 15)}, filters: []condition{has(action)}},
 			{id: "high-level-audit", title: "Audit entries at level 7 or higher", columns: []column{col(ruleLevel, "Level"), col(action, "Action"), col(actor, "Account"), col(link, "Console")}, pageSize: 5, filters: []condition{has(action), {kind: "range", field: ruleLevel, minimum: 7}}},
 			{id: "access-changes", title: "Access changes", columns: []column{col(action, "Action"), col(actor, "Account"), col("neodesk.target_user.name", "Target account"), col(link, "Console")}, pageSize: 5, filters: []condition{auditActions("role_", "user_role_", "api_token_create", "api_token_delete", "api_token_revoke", "api_token_expire", "2fa_", "totp_enable", "totp_disable", "totp_recovery_codes", "access_policy_", "user_access_policy_", "user_group_access_policy_", "org_policy_", "passkey_policy_", "console_sessions_policy_")}},
-			{id: "backups", pageSize: 5, title: "Backup activity", buckets: []bucket{terms(action, "Action", 12)}, filters: []condition{auditActions("backup_")}},
-			{id: "recordings", pageSize: 5, title: "Recording activity", buckets: []bucket{terms(action, "Action", 15)}, filters: []condition{auditActions("recording_")}},
+			{id: "backups", count: "Audit entries", pageSize: 5, title: "Backup activity", buckets: []bucket{terms(action, "Action", 12)}, filters: []condition{auditActions("backup_")}},
+			{id: "recordings", count: "Audit entries", pageSize: 5, title: "Recording activity", buckets: []bucket{terms(action, "Action", 15)}, filters: []condition{auditActions("recording_")}},
 			{
-				id: "fleet-task-starts-by-kind", pageSize: 5, title: "Fleet tasks started by type",
+				id: "fleet-task-starts-by-kind", count: "Tasks", pageSize: 5, title: "Fleet tasks started by type",
 				buckets: []bucket{terms("neodesk.task.kind", "Task type", 10)}, filters: []condition{taskStarts},
 			},
 			{
-				id: "fleet-task-starts-by-actor", pageSize: 5, title: "Fleet tasks started by account",
+				id: "fleet-task-starts-by-actor", count: "Tasks", pageSize: 5, title: "Fleet tasks started by account",
 				buckets: []bucket{terms(actor, "Started by", 10)}, filters: []condition{taskStarts, has(actor)},
 			},
 			{
-				id: "fleet-run-status", title: "Fleet runs by status over time", wide: true,
+				id: "fleet-run-status", count: "Runs", title: "Fleet runs by status over time", wide: true,
 				buckets: []bucket{overTime(), terms("neodesk.task.status", "Run status", 10)}, filters: []condition{runEnds},
-				// These two default series colors fade into the dark plot.
-				colors: map[string]string{"unsupported": "#3e806e", "cancelled": "#5279ad"},
+				colors: map[string]string{
+					"success": chartPalette[6], "failed": chartPalette[3], "timed_out": chartPalette[7],
+					"unsupported": "#3e806e", "cancelled": "#5279ad",
+				},
 			},
 			{
 				id: "latest-failed-fleet-runs", title: "Latest failed fleet runs",
@@ -233,7 +275,7 @@ func boards() []board {
 		}},
 		{"security-events", "NeoDesk security events", "Registration and connection refusals, device trust events, and summaries from event limits.", []panel{
 			{
-				id: "security-events-over-time", title: "Security reports over time by type", wide: true,
+				id: "security-events-over-time", count: "Reports", title: "Security reports over time by type", wide: true,
 				description: "Counts security reports by Wazuh alert time. Each report can describe several occurrences.",
 				buckets: []bucket{overTime(), namedSeries(eventType,
 					seriesLabel{"security.address_blocked", "Address blocked"},
@@ -247,11 +289,11 @@ func boards() []board {
 				)}, filters: securityReports,
 			},
 			{
-				id: "security-event-reasons", pageSize: 6, title: "Security reports by reason",
+				id: "security-event-reasons", count: "Reports", pageSize: 6, title: "Security reports by reason",
 				buckets: []bucket{terms(reason, "Reason", 12)}, filters: securityReports,
 			},
 			{
-				id: "security-top-addresses", pageSize: 6, title: "Top addresses in security reports",
+				id: "security-top-addresses", count: "Reports", pageSize: 6, title: "Top addresses in security reports",
 				buckets: []bucket{terms(address, "Address", 10)}, filters: []condition{securityTypes, missing(summary), has(address)},
 			},
 			{

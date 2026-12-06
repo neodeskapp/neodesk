@@ -80,11 +80,25 @@ CHECK_PANELS = r"""(expected) => {
         }
         const isTable = ['table', 'recent', 'search'].includes(panel.kind);
         if (!isTable) {
-            const marks = [...tile.querySelectorAll('rect[data-label], .mark-rect.role-mark path, .mark-rect.role-mark rect')];
-            if (!marks.some(visible)) {
+            const marks = [...tile.querySelectorAll(
+                'rect[data-label], .mark-rect.role-mark path, .mark-rect.role-mark rect'
+            )].filter(visible);
+            if (!marks.length) {
                 fail('chart has no data marks');
-            } else if (panel.kind === 'histogram' && new Set(marks.filter(visible).map(el => el.getBoundingClientRect().x)).size < 2) {
+            } else if (panel.kind === 'histogram' && new Set(marks.map(el => el.getBoundingClientRect().x)).size < 2) {
                 fail('time chart has fewer than two populated intervals');
+            }
+            const faint = new Map();
+            for (const mark of marks) {
+                const fill = getComputedStyle(mark).fill;
+                const series = mark.getAttribute('data-label') || 'bars';
+                const ratio = contrast(background, luminance(fill));
+                if (ratio < 3) {
+                    faint.set(series, ratio.toFixed(2));
+                }
+            }
+            if (faint.size) {
+                fail('bar contrast below 3:1 for ' + [...faint].map(([series, ratio]) => `${series} (${ratio}:1)`).join(', '));
             }
             continue;
         }
@@ -104,6 +118,22 @@ CHECK_PANELS = r"""(expected) => {
         const header = [...grid.querySelectorAll('.euiDataGridHeaderCell__content')];
         if (header.some(el => el.scrollWidth > el.clientWidth + 2)) {
             fail('table clips a column label');
+        }
+        for (const heading of headers.filter(el => panel.checkedColumns.includes(el.textContent.trim()))) {
+            const left = heading.getBoundingClientRect().left;
+            const cells = rows.filter(el => Math.abs(el.getBoundingClientRect().left - left) < 2);
+            if (!cells.length) {
+                fail('could not check cells in ' + heading.textContent.trim());
+                continue;
+            }
+            const clipped = cells.find(cell => {
+                const text = cell.querySelector('.euiDataGridRowCell__truncate');
+                return [cell, text, text?.firstElementChild].some(el => el && el.scrollWidth > el.clientWidth + 2);
+            });
+            if (clipped) {
+                const text = clipped.querySelector('.euiDataGridRowCell__truncate > div') || clipped;
+                fail(heading.textContent.trim() + ' cell clips ' + text.textContent.trim());
+            }
         }
         const scroll = grid.querySelector('.euiDataGrid__verticalScroll');
         if (outside(grid, tile) || (scroll && clips(scroll)) || rows.some(el => outside(el, scroll || tile))) {
@@ -141,13 +171,23 @@ def panel_specs(objects, board):
         attrs = obj["attributes"]
         kind = ref["type"]
         legend = False
+        checked_columns = []
         if kind == "visualization":
             vis = json.loads(attrs["visState"])
             kind = vis["type"]
             legend = kind == "histogram" and len(vis["aggs"]) > 2
-            if kind == "table" and any(agg["type"] == "max" for agg in vis["aggs"]):
-                kind = "recent"
-        specs.append({"kind": kind, "title": attrs["title"], "legend": legend})
+            if kind == "table":
+                fields = {"rule.description"}
+                if obj["id"] == "neodesk-latest-events":
+                    fields.add("data.neodesk.event.type")
+                if obj["id"] == "neodesk-alerts-by-installation":
+                    fields.update({"data.neodesk.server.instance", "data.neodesk.server.url"})
+                checked_columns = [agg["params"]["customLabel"] for agg in vis["aggs"]
+                                       if agg["params"].get("field") in fields]
+                if any(agg["type"] == "max" for agg in vis["aggs"]):
+                    kind = "recent"
+        specs.append({"kind": kind, "title": attrs["title"], "legend": legend,
+                      "checkedColumns": checked_columns})
     return specs
 
 
@@ -186,6 +226,8 @@ def verify_installation_filter(page):
     other = table.get_by_text(INSTALLATIONS[1], exact=True)
     expect(first).to_be_visible(timeout=5000)
     expect(other).to_be_visible(timeout=5000)
+    expect(table.get_by_text("https://desk.example.com", exact=True)).to_be_visible(timeout=5000)
+    expect(table.get_by_text("https://support.example.com", exact=True)).to_be_visible(timeout=5000)
     first.locator('xpath=ancestor::div[@role="gridcell"]').focus()
     page.keyboard.press("Enter")
     page.get_by_role("button", name=f"Filter for value: {INSTALLATIONS[0]}", exact=True).click(timeout=5000)
@@ -203,7 +245,8 @@ def verify_browser(objects, dashboard, start, end):
     with sync_playwright() as playwright, playwright.chromium.launch() as browser:
         for theme in ("light", "dark"):
             dashboard.request("/api/opensearch-dashboards/settings", method="POST",
-                              body={"changes": {"theme:darkMode": theme == "dark", "dateFormat:tz": "UTC"}})
+                              body={"changes": {"theme:darkMode": theme == "dark", "dateFormat:tz": "UTC",
+                                                "dateFormat": "MMM D HH:mm:ss"}})
             # up.sh creates a short-lived CA for this test instance.
             context = browser.new_context(ignore_https_errors=True, viewport={"width": 1440, "height": 1200})
             login = context.request.post(base + "/auth/login", headers={"osd-xsrf": "true"}, data={
@@ -231,10 +274,11 @@ def verify_browser(objects, dashboard, start, end):
                         name = obj["id"].removeprefix("neodesk-")
                         capture_grid(page, output / f"wazuh-dashboard-{name}-{theme}.png")
                         if name == "overview":
-                            capture_section(page, output / f"wazuh-dashboard-correlation-{theme}.png",
-                                            "Correlation alerts", "Latest correlation alerts")
                             capture_section(page, output / f"wazuh-dashboard-overview-summary-{theme}.png",
                                             "Events over time", "Alerts by level")
+                        if name == "sign-ins-and-accounts":
+                            capture_section(page, output / f"wazuh-dashboard-sign-ins-and-accounts-summary-{theme}.png",
+                                            "Successful and failed sign-ins", "Latest brute-force alerts")
                         if name == "security-events":
                             capture_section(page, output / f"wazuh-dashboard-security-events-summary-{theme}.png",
                                             "Security reports over time by type", "Security reports by reason")

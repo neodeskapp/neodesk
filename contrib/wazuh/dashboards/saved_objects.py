@@ -27,6 +27,15 @@ def inventory(path):
     return objects
 
 
+def retired_objects(path, current):
+    ids = set()
+    for key in Path(path).read_text(encoding="utf-8").splitlines():
+        if not re.fullmatch(r"(?:dashboard|visualization|search)/neodesk-[a-z][a-z0-9-]*", key) or key in ids:
+            raise ValueError(f"{path}: invalid or duplicate retired ID {key!r}")
+        ids.add(key)
+    return ids - current.keys()
+
+
 def print_imported(objects, response):
     if response.get("success") is not True:
         raise ValueError(f"saved object import failed: {json.dumps(response)}")
@@ -62,6 +71,8 @@ def main():
         if cmd == "inventory":
             # Remove dashboards before their referenced panels.
             print(*sorted(inventory(path)), sep="\n")
+        elif cmd == "retired":
+            print(*sorted(retired_objects(args[0], inventory(path))), sep="\n")
         elif cmd == "imported":
             print_imported(inventory(path), json.loads(Path(args[0]).read_text(encoding="utf-8")))
         elif cmd == "link-format":

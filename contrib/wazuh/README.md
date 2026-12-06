@@ -185,7 +185,7 @@ installing the rules and sending NeoDesk events.
 
 | Dashboard | What it shows |
 |---|---|
-| NeoDesk overview | Events by category and alert level, correlation alerts by rule and time, recent correlation alerts with details and console links, counts by installation, top rules, devices and actors, and recent events |
+| NeoDesk overview | Events by category and alert level (highest first), correlation alerts by rule and time, recent correlation alerts with details and console links, installation counts and console URLs, top rules, devices and accounts, and recent events |
 | NeoDesk remote sessions | Starts by time, kind, transport and attendance, top operators and devices, starts by UTC hour, refusals by time and reason, file transfers by time and direction, alarms by kind, and recent session activity |
 | NeoDesk sign-ins and accounts | Successes and failures, brute-force alerts and their latest matches, failures by address and account, lockouts, second-factor events, and account and role changes |
 | NeoDesk administration and fleet | Audit entries by category, audit entries at level 7 or higher, access changes, backup and recording activity, task starts by type and account, and fleet run status and failures |
@@ -198,13 +198,15 @@ same Wazuh index, open a cell in **Alerts by installation** and use **Filter
 for value** to narrow the overview to that installation. The installation ID
 is the one NeoDesk includes with each event. Correlation panels recognize the
 pack's rule descriptions at any exported rule base. If you replace a
-correlation rule's description locally, update the panel’s filter to match.
+correlation rule's description locally, update the panel's filter and chart
+series query to match.
 The dashboard file references your tenant's existing `wazuh-alerts-*`
 index pattern.
 
 File transfer charts count reports from devices. The latest transfers show
-direction, file count and size when recorded. Open a cell to read its full value. Recent tables show the latest alert per
-NeoDesk event ID. File names and paths are
+direction, file count and size when recorded. Open a cell to read its full
+value. Recent tables show the latest alert per NeoDesk event ID. Charts count
+a resent event again if Wazuh writes another alert. File names and paths are
 available in the underlying event only when the forwarding target enables them.
 
 The security charts count alert records. Relay nodes and device token checks
@@ -237,7 +239,8 @@ added later. The same step is needed on OpenSearch Dashboards 2.19.6
 In the dashboard UI, open **Dashboard Management →
 Saved objects → Import** and select
 [`neodesk-dashboards.ndjson`](dashboards/neodesk-dashboards.ndjson). Enable
-overwrite for updates. The five dashboards appear under **Dashboards**.
+overwrite for updates. The five dashboards appear under **Dashboards**. Use
+the import script to clean up saved searches from earlier versions.
 
 To import with the script, run this from `contrib/wazuh/` with the dashboard
 URL and a login that can write saved objects in your tenant.
@@ -252,7 +255,9 @@ If multitenancy is enabled, select the target tenant in the UI or pass
 password line from stdin. Use `--cacert` if the dashboard uses a private
 CA. The script requires HTTPS unless you pass `--allow-http`.
 
-To make console links clickable in the recent alert tables and Discover, edit `data.neodesk.link` on `wazuh-alerts-*`. Set the format to **Url** and type to **Link**, use
+To make console links clickable in the recent alert tables and Discover, edit
+`data.neodesk.link` on `wazuh-alerts-*`. Set the format to **Url** and type to
+**Link**, use
 `{{rawValue}}` as the URL template and **Open in NeoDesk** as the label,
 then save. The optional `--link-format` import flag applies those settings
 to that field in the selected tenant and preserves the other field

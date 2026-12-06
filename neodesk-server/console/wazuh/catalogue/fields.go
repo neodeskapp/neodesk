@@ -114,7 +114,7 @@ var fields = []Field{
 	{Path: "neodesk.server.version", Type: String, ECS: "service.version",
 		Description: "Version of the NeoDesk server."},
 	{Path: "neodesk.server.instance", Type: String, ECS: "service.node.name",
-		Description: "The instance of a NeoDesk cluster that sent the event."},
+		Description: "UUID of the NeoDesk installation, shared by every node in its cluster."},
 
 	{Path: "neodesk.org.id", Type: String, ECS: "organization.id",
 		Description: "Id of the organization the event belongs to."},

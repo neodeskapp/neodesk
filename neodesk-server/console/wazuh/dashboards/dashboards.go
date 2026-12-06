@@ -17,6 +17,23 @@ const (
 	panelVersion = "2.19.6" // Oldest supported OpenSearch Dashboards panel format.
 )
 
+// Earlier versions shipped these recent-event panels as saved searches.
+// The current visualizations reuse their IDs under a different object type.
+const retiredObjects = `search/neodesk-account-role-changes
+search/neodesk-access-changes
+search/neodesk-high-level-audit
+search/neodesk-latest-events
+search/neodesk-latest-failed-fleet-runs
+search/neodesk-latest-session-alarms
+search/neodesk-latest-session-refusals
+search/neodesk-latest-session-transfers
+search/neodesk-latest-sessions
+search/neodesk-security-device-token-refusals
+search/neodesk-security-relay-node-reports
+search/neodesk-security-suppression-summaries
+search/neodesk-security-waiting-join-requests
+`
+
 type object struct {
 	Type             string            `json:"type"`
 	ID               string            `json:"id"`
@@ -127,6 +144,10 @@ func (f fields) visualization(p panel) (properties, error) {
 	if p.buckets[0].kind == "date_histogram" {
 		kind = "histogram"
 	}
+	count := p.count
+	if count == "" {
+		count = "Alerts"
+	}
 	params := properties{"perPage": p.pageSize}
 	if kind == "histogram" {
 		params = properties{
@@ -135,12 +156,12 @@ func (f fields) visualization(p panel) (properties, error) {
 				"id": "ValueAxis-1", "name": "LeftAxis-1", "type": "value", "position": "left", "show": true,
 				"style": properties{}, "scale": properties{"type": "linear", "mode": "normal"},
 				"labels": properties{"show": true, "rotate": 0, "filter": false, "truncate": 100},
-				"title":  properties{"text": "Alerts"},
+				"title":  properties{"text": count},
 			}},
 		}
 	}
 	aggs := []properties{{"id": "1", "enabled": true, "type": "count", "schema": "metric",
-		"params": properties{"customLabel": "Alerts"}}}
+		"params": properties{"customLabel": count}}}
 	if p.latest.field != "" {
 		latest, err := f.topHit("latest", p.latest)
 		if err != nil {
@@ -158,7 +179,7 @@ func (f fields) visualization(p panel) (properties, error) {
 			params["size"], params["orderBy"], params["order"] = b.size, "1", "desc"
 			if b.field == ruleLevel {
 				allowed = []string{"number"}
-				params["orderBy"], params["order"] = "_key", "asc"
+				params["orderBy"], params["order"] = "_key", "desc"
 			}
 			if kind == "histogram" {
 				schema = "group"
@@ -166,6 +187,9 @@ func (f fields) visualization(p panel) (properties, error) {
 		case "filters":
 			var named []properties
 			for _, series := range b.series {
+				if series.label == "" {
+					return nil, fmt.Errorf("no legend label for %q", series.value)
+				}
 				if _, err := f.clause(oneOf(b.field, series.value)); err != nil {
 					return nil, err
 				}
@@ -263,9 +287,9 @@ func (f fields) hourChart(p panel, filters []properties) (properties, error) {
 			"format": properties{"property": "aggregations.hours.buckets"},
 		},
 		"transform": []properties{{"calculate": "utchours(toDate(datum.key))", "as": "hour"}},
-		"mark":      "bar",
+		"mark":      properties{"type": "bar", "color": chartPalette[0]},
 		"encoding": properties{
-			"x": properties{"field": "hour", "type": "ordinal", "title": "Hour (UTC)", "scale": properties{
+			"x": properties{"field": "hour", "type": "ordinal", "title": "Hour (UTC)", "axis": properties{"labelAngle": 0}, "scale": properties{
 				"domain": []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23},
 			}},
 			"y": properties{"field": "doc_count", "aggregate": "sum", "type": "quantitative", "title": "Session starts"},
@@ -290,6 +314,12 @@ func (f fields) savedPanel(p panel) (object, error) {
 		default:
 			description = "Counts matching alerts in the selected time range."
 		}
+	}
+	switch {
+	case len(p.columns) != 0:
+		description += " One row per NeoDesk event ID."
+	case p.hours || p.buckets[0].kind == "date_histogram":
+		description += " Resent events count again if Wazuh writes another alert."
 	}
 	obj := object{
 		Type: "visualization", ID: "neodesk-" + p.id,
@@ -353,13 +383,28 @@ func panelUI(p panel) properties {
 		return properties{"vis": properties{"colors": p.colors}}
 	case p.latest.field != "":
 		widths = []properties{{"colIndex": 0, "width": 112}, {"colIndex": 1, "width": 96}}
+		if p.latest.field == "neodesk.server.url" {
+			widths[0]["width"] = 325
+		}
 	case len(p.columns) != 0:
-		widths = []properties{{"colIndex": 0, "width": 160}, {"colIndex": 1, "width": 208}}
+		widths = []properties{{"colIndex": 0, "width": 87}, {"colIndex": 1, "width": 149}}
 		for i, column := range p.columns {
 			if column.width > 0 {
 				widths = append(widths, properties{"colIndex": i + 2, "width": column.width})
 			}
 		}
+	case len(p.buckets) == 1 && p.buckets[0].kind == "date_histogram":
+		return properties{"vis": properties{"colors": map[string]string{
+			"Count": chartPalette[0], "Alerts": chartPalette[0], p.count: chartPalette[0],
+		}}}
+	case len(p.buckets) > 1 && p.buckets[1].field == category:
+		return properties{"vis": properties{"colors": categoryColors}}
+	case len(p.buckets) > 1 && len(p.buckets[1].series) > 0:
+		colors := make(map[string]string)
+		for i, series := range p.buckets[1].series {
+			colors[series.label] = chartPalette[i%len(chartPalette)]
+		}
+		return properties{"vis": properties{"colors": colors}}
 	default:
 		return properties{}
 	}
