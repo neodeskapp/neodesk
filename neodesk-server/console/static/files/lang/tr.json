@@ -2595,6 +2595,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: önerilen bağlantılar onaylandı",
     "action_wazuh_suggestion_rejected": "Wazuh: önerilen bağlantılar reddedildi",
     "action_wazuh_agents_synced": "Wazuh: ajanlar eşitlendi",
+    "action_wazuh_fields_kept": "Wazuh: cihaz alanları yönetiliyor",
+    "action_wazuh_fields_released": "Wazuh: cihaz alanları artık yönetilmiyor",
     "action_wazuh_pack_install_failed": "Wazuh: içerik paketi kurulamadı",
     "action_wazuh_pack_installed": "Wazuh: içerik paketi kuruldu",
     "action_wazuh_pack_uninstall_failed": "Wazuh: içerik paketi kaldırılamadı",
@@ -11554,7 +11556,8 @@
     "alert_days_unit": "gün",
     "alert_checked": "Günde bir kez ve kuralı kaydettikten hemen sonra kontrol edilir. Her cihaz her tarih için bir kez uyarır.",
     "alert_no_fields": "Henüz görebileceğiniz bir tarih alanı yok.",
-    "alert_fields_failed": "Tarih alanları yüklenemedi."
+    "alert_fields_failed": "Tarih alanları yüklenemedi.",
+    "err_kept": "Bu alanı bir entegrasyon yönetiyor ve değerlerini yazıyor. Önce orada durdurun."
   },
   "demo": {
     "label": "Demo",
@@ -11786,6 +11789,7 @@
     "wazuh_sync_running": "Bu bağlantının bir eşitlemesi sürüyor. Bittiğinde yeniden deneyin.",
     "wazuh_bad_query": "{name} sorgu parametresi geçerli değil.",
     "wazuh_bad_pairs": "Her biri agent_id ve device_id içeren 1 ile {max} arasında çift gönderin.",
+    "wazuh_fields_taken": "{key} anahtarlı bir cihaz alanı zaten var. Silin ya da alanları başka bir bağlantı yönetsin.",
     "wazuh_pack_busy": "İçerik paketinin başka bir çalıştırması sürüyor veya yarıda kalan bir çalıştırma geri alınıyor. Bittiğinde tekrar dene.",
     "wazuh_pack_in_work": "Bu bağlantıda içerik paketinin bir çalıştırması sürüyor veya hâlâ önceki dosyaları geri koyması gerekiyor. Bitene kadar bekle."
   },

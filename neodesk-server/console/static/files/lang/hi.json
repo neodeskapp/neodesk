@@ -2595,6 +2595,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: सुझाए गए लिंक की पुष्टि की गई",
     "action_wazuh_suggestion_rejected": "Wazuh: सुझाए गए लिंक अस्वीकार किए गए",
     "action_wazuh_agents_synced": "Wazuh: एजेंट सिंक किए गए",
+    "action_wazuh_fields_kept": "Wazuh: डिवाइस फ़ील्ड संभाले जा रहे हैं",
+    "action_wazuh_fields_released": "Wazuh: डिवाइस फ़ील्ड अब नहीं संभाले जाते",
     "action_wazuh_pack_install_failed": "Wazuh: कंटेंट पैक इंस्टॉल नहीं हुआ",
     "action_wazuh_pack_installed": "Wazuh: कंटेंट पैक इंस्टॉल किया गया",
     "action_wazuh_pack_uninstall_failed": "Wazuh: कंटेंट पैक नहीं हटा",
@@ -11554,7 +11556,8 @@
     "alert_days_unit": "दिन",
     "alert_checked": "दिन में एक बार और नियम सहेजने के ठीक बाद जाँचा जाता है। हर डिवाइस हर तारीख के लिए एक बार अलर्ट देता है।",
     "alert_no_fields": "अभी कोई ऐसा तारीख फ़ील्ड नहीं है जिसे आप देख सकें।",
-    "alert_fields_failed": "तारीख फ़ील्ड लोड नहीं हो सके।"
+    "alert_fields_failed": "तारीख फ़ील्ड लोड नहीं हो सके।",
+    "err_kept": "एक इंटीग्रेशन इस फ़ील्ड को संभालता है और इसके मान लिखता है। पहले वहाँ इसे बंद करें।"
   },
   "demo": {
     "label": "डेमो",
@@ -11786,6 +11789,7 @@
     "wazuh_sync_running": "इस कनेक्शन का एक सिंक चल रहा है। उसके पूरा होने पर फिर से कोशिश करें।",
     "wazuh_bad_query": "क्वेरी पैरामीटर {name} मान्य नहीं है।",
     "wazuh_bad_pairs": "1 से {max} जोड़े भेजें, हर एक में agent_id और device_id हो।",
+    "wazuh_fields_taken": "{key} कुंजी वाला डिवाइस फ़ील्ड पहले से मौजूद है। उसे हटाएँ, या फ़ील्ड किसी दूसरे कनेक्शन से संभालें।",
     "wazuh_pack_busy": "कंटेंट पैक का एक और रन चल रहा है, या बीच में रुका एक रन वापस किया जा रहा है। उसके खत्म होने पर फिर से कोशिश करें।",
     "wazuh_pack_in_work": "इस कनेक्शन पर कंटेंट पैक का एक रन चल रहा है, या उसे अभी पहले की फ़ाइलें वापस रखनी हैं। उसके खत्म होने तक प्रतीक्षा करें।"
   },

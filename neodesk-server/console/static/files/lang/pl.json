@@ -2593,6 +2593,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: proponowane powiązania potwierdzone",
     "action_wazuh_suggestion_rejected": "Wazuh: proponowane powiązania odrzucone",
     "action_wazuh_agents_synced": "Wazuh: agenci zsynchronizowani",
+    "action_wazuh_fields_kept": "Wazuh: pola urządzeń utrzymywane",
+    "action_wazuh_fields_released": "Wazuh: pola urządzeń nie są już utrzymywane",
     "action_wazuh_pack_install_failed": "Wazuh: instalacja pakietu treści nie powiodła się",
     "action_wazuh_pack_installed": "Wazuh: zainstalowano pakiet treści",
     "action_wazuh_pack_uninstall_failed": "Wazuh: usunięcie pakietu treści nie powiodło się",
@@ -11678,7 +11680,8 @@
     "alert_days_unit": "dni",
     "alert_checked": "Sprawdzana raz dziennie i zaraz po zapisaniu reguły. Każde urządzenie zgłasza alert raz na datę.",
     "alert_no_fields": "Nie ma jeszcze pól daty, które możesz zobaczyć.",
-    "alert_fields_failed": "Nie udało się wczytać pól daty."
+    "alert_fields_failed": "Nie udało się wczytać pól daty.",
+    "err_kept": "To pole utrzymuje integracja i zapisuje jego wartości. Najpierw zakończ to tam."
   },
   "demo": {
     "label": "Demo",
@@ -11910,6 +11913,7 @@
     "wazuh_sync_running": "Trwa synchronizacja tego połączenia. Spróbuj ponownie, gdy się zakończy.",
     "wazuh_bad_query": "Parametr zapytania {name} jest nieprawidłowy.",
     "wazuh_bad_pairs": "Wyślij od 1 do {max} par, każdą z agent_id i device_id.",
+    "wazuh_fields_taken": "Pole urządzenia z kluczem {key} już istnieje. Usuń je albo pozwól innemu połączeniu utrzymywać pola.",
     "wazuh_pack_busy": "Trwa inne uruchomienie pakietu treści albo przywracane jest uruchomienie, które zatrzymało się w połowie. Spróbuj ponownie, gdy się zakończy.",
     "wazuh_pack_in_work": "Uruchomienie pakietu treści pracuje na tym połączeniu albo musi jeszcze przywrócić wcześniejsze pliki. Poczekaj, aż się zakończy."
   },

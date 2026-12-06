@@ -2595,6 +2595,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: đã xác nhận các liên kết được đề xuất",
     "action_wazuh_suggestion_rejected": "Wazuh: đã từ chối các liên kết được đề xuất",
     "action_wazuh_agents_synced": "Wazuh: đã đồng bộ agent",
+    "action_wazuh_fields_kept": "Wazuh: đang quản lý trường thiết bị",
+    "action_wazuh_fields_released": "Wazuh: không còn quản lý trường thiết bị",
     "action_wazuh_pack_install_failed": "Wazuh: cài gói nội dung thất bại",
     "action_wazuh_pack_installed": "Wazuh: đã cài gói nội dung",
     "action_wazuh_pack_uninstall_failed": "Wazuh: gỡ gói nội dung thất bại",
@@ -11554,7 +11556,8 @@
     "alert_days_unit": "ngày",
     "alert_checked": "Được kiểm tra mỗi ngày một lần và ngay sau khi bạn lưu quy tắc. Mỗi thiết bị cảnh báo một lần cho mỗi ngày.",
     "alert_no_fields": "Chưa có trường ngày nào mà bạn có thể xem.",
-    "alert_fields_failed": "Không tải được các trường ngày."
+    "alert_fields_failed": "Không tải được các trường ngày.",
+    "err_kept": "Một tích hợp đang quản lý trường này và ghi giá trị của nó. Hãy dừng việc đó ở đó trước."
   },
   "demo": {
     "label": "Bản demo",
@@ -11786,6 +11789,7 @@
     "wazuh_sync_running": "Một lần đồng bộ của kết nối này đang chạy. Hãy thử lại khi xong.",
     "wazuh_bad_query": "Tham số truy vấn {name} không hợp lệ.",
     "wazuh_bad_pairs": "Gửi từ 1 đến {max} cặp, mỗi cặp có agent_id và device_id.",
+    "wazuh_fields_taken": "Đã có một trường thiết bị với khóa {key}. Hãy xóa nó, hoặc để một kết nối khác quản lý các trường.",
     "wazuh_pack_busy": "Một lần chạy khác của gói nội dung đang hoạt động, hoặc một lần chạy dừng giữa chừng đang được khôi phục. Hãy thử lại khi nó kết thúc.",
     "wazuh_pack_in_work": "Một lần chạy của gói nội dung đang hoạt động trên kết nối này, hoặc vẫn phải đặt lại các tệp trước đó. Hãy đợi đến khi nó kết thúc."
   },

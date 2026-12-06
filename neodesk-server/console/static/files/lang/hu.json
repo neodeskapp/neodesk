@@ -2595,6 +2595,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: javasolt kapcsolatok megerősítve",
     "action_wazuh_suggestion_rejected": "Wazuh: javasolt kapcsolatok elutasítva",
     "action_wazuh_agents_synced": "Wazuh: ügynökök szinkronizálva",
+    "action_wazuh_fields_kept": "Wazuh: eszközmezők kezelése",
+    "action_wazuh_fields_released": "Wazuh: eszközmezők kezelése leállítva",
     "action_wazuh_pack_install_failed": "Wazuh: a tartalomcsomag telepítése nem sikerült",
     "action_wazuh_pack_installed": "Wazuh: tartalomcsomag telepítve",
     "action_wazuh_pack_uninstall_failed": "Wazuh: a tartalomcsomag eltávolítása nem sikerült",
@@ -11554,7 +11556,8 @@
     "alert_days_unit": "nap",
     "alert_checked": "Naponta egyszer ellenőrizzük, és rögtön a szabály mentése után. Minden eszköz dátumonként egyszer riaszt.",
     "alert_no_fields": "Még nincs olyan dátummező, amelyet láthatsz.",
-    "alert_fields_failed": "A dátummezőket nem sikerült betölteni."
+    "alert_fields_failed": "A dátummezőket nem sikerült betölteni.",
+    "err_kept": "Ezt a mezőt egy integráció kezeli, és ő írja az értékeit. Előbb ott állítsd le."
   },
   "demo": {
     "label": "Demó",
@@ -11786,6 +11789,7 @@
     "wazuh_sync_running": "Ennek a kapcsolatnak éppen fut egy szinkronizálása. Próbáld újra, ha befejeződött.",
     "wazuh_bad_query": "A(z) {name} lekérdezési paraméter érvénytelen.",
     "wazuh_bad_pairs": "Küldj 1 és {max} közötti párt, mindegyikben agent_id és device_id legyen.",
+    "wazuh_fields_taken": "Már van {key} kulcsú eszközmező. Töröld, vagy egy másik kapcsolat kezelje a mezőket.",
     "wazuh_pack_busy": "A tartalomcsomag egy másik futása éppen dolgozik, vagy egy félúton leállt futás visszaállítása zajlik. Próbáld újra, ha befejeződött.",
     "wazuh_pack_in_work": "A tartalomcsomag egy futása ezen a kapcsolaton dolgozik, vagy még vissza kell tennie korábbi fájlokat. Várj, amíg befejeződik."
   },
