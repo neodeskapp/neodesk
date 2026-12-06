@@ -25,6 +25,7 @@ CI checks every rule on both. Older versions are not supported.
 | `pack/manifest.json` | Pack version, rule ids, minimum Wazuh version, the files' hashes | stays here |
 | `install.sh` | Installs, updates and removes the pack | run on the manager |
 | `neodesk_pack.py` | Does the work of `install.sh` with Wazuh's own Python; also sends the test events through logtest on its own | stays here |
+| `check.sh`, `deliver.py`, `overrides.py`, `clock.py`, `test-clock.c`, `check_install.py` | CI's check of the pack on real managers; `check_install.py` holds the faults it injects, `test-clock.c` the clock it moves | stays here, never on a manager |
 
 The names start with 0011 and 0012 because Wazuh loads its own rule files
 and yours sorted together by name, and a rule can only hang on a rule
@@ -108,24 +109,37 @@ The script:
    (`--yes` skips the question, `--no-reload` leaves it to you,
    `--restart` restarts also on 4.13 and later).
 
-When a step fails, the script puts the previous files, `ossec.conf` and its
-record back and has the manager load them again.
+When a step fails, the script takes back what it wrote (files, its lines in
+`ossec.conf`, its record) and has the manager load the previous files
+again. It takes back only what still holds what it wrote: a list NeoDesk or
+someone filled while the install checked, or another change in
+`ossec.conf`, stays as it is, and the script says so.
 
 Members of the `wazuh` group can change every rule, decoder and list of the
 manager anyway, so the script doesn't protect `etc/rules`, `etc/decoders`
-and `etc/lists` from them. What it promises, running as root: it writes and
-deletes only in those three folders, in `/var/ossec/var/neodesk-pack`, and
-in `ossec.conf` only its own marked lines; it follows no link, and replaces
-or removes a file or those lines only when its record of the last install
-names them with their hash. `ossec.conf` is replaced in one step and keeps
-its owner and mode.
+and `etc/lists` from them. What it promises, running as root:
+
+- It writes and deletes files only in those three folders and in
+  `/var/ossec/var/neodesk-pack`, only under the pack's names, and follows
+  no link.
+- In `ossec.conf` it changes only the lines between its two marks inside
+  the one `<ruleset>` section; it never changes another line, never adds a
+  section, and replaces the file in one step with its owner and mode.
+- It replaces or removes a file or those lines only when its record of the
+  last install names them with their hash.
+- It never deletes a `.cdb` file; Wazuh makes those from the lists.
+- No environment variable or option skips its checks.
 
 So a file under one of the pack's names that the record doesn't confirm
 (someone else's, or the pack's but edited since) stops the install and the
 removal, and the message names it: move it away, or put back the pack's
 file. The same goes for the marked lines in `ossec.conf` when they were
 edited, removed or copied by hand, and for one of the pack's lists declared
-outside them. The record and the lock live in
+outside them (also as its `.cdb` or by its full path, which Wazuh reads as
+the same list). A pack names the installer it needs (`installer` in
+`pack/manifest.json`): a pack for a newer `install.sh` is refused with the
+one to use, and the `install.sh` of pack versions up to 8 refuses this
+pack's manifest. The record and the lock live in
 `/var/ossec/var/neodesk-pack`, which must belong to root and not be
 writable by others. The rule ids stay where they were installed: to
 install a pack exported with another `--base`, remove the installed one
@@ -137,8 +151,7 @@ To install a pack the server exported, name its folder:
 On a cluster, install on the master, which copies the files to the
 workers. Workers of Wazuh 4.13 and later reload the rules after that copy;
 on older versions, restart the workers as well. The master doesn't copy
-`ossec.conf`: add the marked `<list>` lines to each worker's `ossec.conf`
-by hand.
+`ossec.conf`: see "Lists" for what each worker needs.
 
 By hand, without the script:
 
@@ -263,7 +276,7 @@ sudo bash install.sh --pack neodesk-wazuh-pack
 | 5 to 6 | Access starts, ends or widens | A sign-in failed, a device password shown, an access policy changed |
 | 7 to 8 | Strong changes to access | A role or API token created, two-factor sign-in reset by an admin, a backup restored |
 | 10 | Something that looks like an attack | Locked out after failed sign-ins, a banned device signing in, many failed sign-ins from one address |
-| 12 | An attack that likely worked or does damage | A sign-in that works right after many failed ones, many devices deleted |
+| 11 | An attack that likely worked | A sign-in that works right after many failed ones from the same address |
 
 Wazuh stores alerts from level 3 by default, so every event with a rule of its own
 shows up. MITRE ATT&CK techniques are only on rules of level 8 and up.
@@ -331,75 +344,109 @@ when a role changes outside office hours:
 
 ## Correlation rules
 
-These rules look at more than one event. Wazuh counts the earlier events
-in its memory for the time frame (a restart of the manager forgets them),
-per agent: NeoDesk's events come from the agent on the NeoDesk host or
-from the manager, so they count together. Each rule hangs on the rules of
-the events it looks at, and the alert it raises takes the place of that
-event's own alert.
+These rules look at more than one event, or at one event and a list.
+Wazuh keeps the earlier events in its memory for the time frame (a restart
+of the manager forgets them) and counts per agent: NeoDesk's events come
+from the agent on the NeoDesk host or from the manager, so they count
+together. Every counting rule also counts per NeoDesk server: it compares
+`neodesk.server.instance`, so two NeoDesk servers that send to one Wazuh
+never add up. Each rule hangs on the rules of the events it looks at, and
+when its condition holds its alert takes the place of that event's own.
 
-| Id | Raises an alert when | Thresholds | MITRE |
-|---|---|---|---|
-| 117900 | 6 sign-ins fail from one address within 300 s (console, client or second factor, also for different accounts) | 6 failures, 300 s | T1110 |
-| 117901 | A sign-in works from an address within 900 s after that address raised 117900 | 900 s | T1110 |
-| 117902 | One account (or API token) deletes or bans 10 devices within 600 s | 10 removals, 600 s | T1531 |
-| 117903 | A fleet task for 50 or more devices starts by an account not in `neodesk-operators` | 50 or more devices | T1072 |
-| 117904 | An account changes a role and then, within 600 s, makes a change the pack rates 7 or higher (an API token, two-factor sign-in turned off, advanced settings and the like) | 600 s | T1098 |
-| 117905 | A remote session starts to a device in `neodesk-work-hours` outside 07:00 to 19:00 on the manager's clock | 07:00 to 19:00 | T1219 |
-| 117906 | A remote session starts to a device in `neodesk-work-hours` on a Saturday or Sunday (working days Monday to Friday) | Monday to Friday | T1219 |
-| 117907 | A remote session starts to a device in `neodesk-critical-devices` (level 8) | none | |
-| 117908 | One account starts sessions to 10 devices within 600 s | 10 sessions, 600 s | T1219 |
-| 117909 | Two audit entries of one NeoDesk server arrive with the same sequence number and different contents within 21600 s (six hours) | 21600 s | T1070 |
+| Id | Level | Raises an alert when | Thresholds | MITRE |
+|---|---|---|---|---|
+| 117900 | 10 | 6 sign-ins fail from one address within 300 s: failed passwords, sign-ins blocked while an account or address is locked, and wrong second factors, at the console and the client, also for different accounts | 6 failures, 300 s | T1110 |
+| 117901 | 11 | A sign-in works from an address after 5 or more failed ones from it within 900 s; once, not for every later sign-in | 5 failures before it, 900 s | T1110 |
+| 117902 | 7 | One account (or API token) deletes or bans 10 devices within 600 s; a bulk delete counts once | 10 removals, 600 s | |
+| 117903 | | Kept for a large fleet task by an account that never started one; not in the pack yet | 50 or more devices | |
+| 117904 | 7 | A remote session starts to a device in `neodesk-work-hours` before 07:00 or after 19:00 on the manager's clock | 07:00 to 19:00 | |
+| 117905 | 7 | A remote session starts to a device in `neodesk-work-hours` on a Saturday or Sunday by day (working days Monday to Friday) | Monday to Friday | |
+| 117906 | 8 | A remote session starts to a device in `neodesk-critical-devices` | none | |
+| 117907 | 7 | Two audit entries of one NeoDesk server arrive with the same sequence number and different contents within 21600 s (six hours) | 21600 s | |
 
 Why these values: six failures is more than a person mistyping a password
 and below NeoDesk's own limits (10 per account and address, 30 per address
 in 15 minutes), so Wazuh sees the attempt while NeoDesk still lets it
 through; 900 s is NeoDesk's own window for failed sign-ins; ten removals
-or sessions is more than one support case or a cleanup by hand touches;
-50 devices is larger than the trials and small groups a new admin starts
-with; six hours of audit entries covers a database put back to a backup of
-the same working day, and Wazuh keeps every audit entry of that window in
-memory.
+is more than a cleanup by hand; six hours of audit entries covers a
+database put back to a backup of the same working day, and Wazuh keeps
+every audit entry of that window in memory.
 
-What they don't catch:
+What they catch and don't:
 
-- 117900 doesn't see guessing spread over many addresses or slower than
-  six tries in five minutes. Wazuh doesn't count the same failures twice:
-  after an alert it starts again, so the 12th failure raises it again.
-- 117901 fires for every sign-in from that address in the 15 minutes,
-  the owner's own too, and not after fewer than six failures.
-- 117902 counts a bulk delete as one audit entry, whatever number of
-  devices it removed (its own rule raises it), and counts per account.
+- 117900 counts per address and NeoDesk server. Guessing spread over many
+  addresses, or slower than six tries in five minutes, isn't seen; each
+  IPv6 address counts on its own, not by /64 as NeoDesk's own limit does.
+  Events without an address don't count. After an alert Wazuh starts
+  again: the 12th failure raises it again.
+- 117901 raises once per run of failures: the failures it counted don't
+  count again, so colleagues signing in from the same office address
+  afterwards stay quiet. It misses a sign-in after fewer than five
+  failures, from another address or server, or more than 15 minutes
+  later. It is level 11, not lower, because Wazuh doesn't show a rule the
+  events another counting rule already counted at its own level or above:
+  117900 counts the failures at level 10.
+- 117902 counts per account and server; a bulk delete is one audit entry,
+  whatever number of devices it removed (its own rule raises it).
 - 117903 needs memory Wazuh's rules don't have ("an account that never
-  started a task"), so NeoDesk keeps it: it fills `neodesk-operators`
-  with the accounts that already started fleet tasks. While the list has
-  no `neodesk:maintained` line the rule stays quiet. The rule is written
-  once NeoDesk sends the fleet task events (`fleet.task_started`); until
-  then the pack doesn't contain it.
-- 117904 can't link a role raised by one account to its use by the
-  account it was given to: Wazuh compares the same field across events,
-  never two different ones. It also can't tell a raised role from a
-  lowered one. It catches an account that changes a role and then uses
-  power itself. The rest needs a correlation in NeoDesk, which is not
-  built yet.
-- 117905 and 117906 use the manager's local time when it processes the
-  event, not the device's time zone, and know no public holidays.
-- 117908 counts the earlier sessions that went to another device than the
-  last one, not distinct devices: nine sessions to one device and a tenth
-  to another raise it, and so can a technician's patch day. Sessions
-  without an account name aren't counted.
-- 117909 can't compare numbers, so a log that only lost entries at its
-  end, or went back further than six hours, isn't seen. The same entry
-  delivered twice has the same hash and doesn't count.
+  started a task"): NeoDesk will keep `neodesk-operators` filled with the
+  accounts that did. It waits for a stable account id on the fleet events
+  and for that synchronisation, and isn't in the pack until then.
+- 117904 and 117905 are a policy signal for devices you put on the list,
+  not proof of an attack. They use the manager's local time when it
+  processes the event, not the device's time zone; Wazuh counts 07:00 and
+  19:00 as working hours, 19:01 is the first minute outside. At night on
+  a weekend 117904 answers: of two rules of the same level Wazuh tries the
+  one loaded first. 117905 takes the weekday from when analysisd last
+  received an event, which on a manager that gets events is now. Public
+  holidays aren't known.
+- 117906 answers for every session to a listed device; for a device that
+  is also in `neodesk-work-hours` it answers outside working hours too,
+  since its level is higher than 117904 and 117905.
+- 117907 is an integrity anomaly to look at, not proof of tampering: a
+  restore from a backup followed by new entries produces it too. Wazuh
+  can't compare numbers, so a log that only lost entries at its end, or
+  went back further than six hours, isn't seen. The same entry delivered
+  twice has the same hash and doesn't count. Entries another counting rule
+  already counted (the failures of 117900, the removals of 117902) aren't
+  compared.
+
+What Wazuh's rules can't express (whose role was raised and whether it was
+raised, whether an account ever started a task, distinct devices of one
+operator) is left to a correlation in NeoDesk, a later part, which will
+send its own detection events for the pack to rate.
+
+### Which rule answers
+
+The rule id a single event raises (the tables above and the test events in
+`pack/neodesk_vectors.jsonl`) is what it raises on its own. In a stream of
+events, a correlation rule answers instead when its condition holds: the
+sixth failed sign-in from one address raises 117900, not the failure's
+own rule. A rule of your own that hangs on the session rule (117063) at
+level 7 answers for an ordinary session, 117906 still takes over for a
+critical device (level 8 is tried first), and a time rule takes over from
+both of yours for a listed device outside working hours. Wazuh tries the
+children of a rule highest level first and, of the same level, the one
+loaded first.
+
+analysisd decodes events in several threads, so events that arrive in one
+burst can reach the rules in another order than they were sent. A
+follow-up can then be seen before its trigger, and a correlation is missed
+or fires on another event of the burst. NeoDesk sends events as they
+happen, which keeps this rare; the CI check sends each step after the
+alert of the one before.
+
+The counting rules need `neodesk.server.instance` in every event; NeoDesk
+sends it. An event without it isn't counted.
 
 ### Change or switch off a correlation rule
 
 Don't edit `0012-neodesk_correlation.xml`; an update replaces it. Replace
 a rule in a file of your own with `overwrite="yes"` and the same id. Wazuh
-keeps the rule's place (`if_sid`, `if_matched_sid` and `if_matched_group`
-stay as the pack wrote them) and takes the rest from yours. Copy the rule
-from the pack's file and change what you need, for example eight failures
-in ten minutes:
+keeps the rule's place (`if_sid`, `if_group`, `if_matched_sid` and
+`if_matched_group` stay as the pack wrote them) and takes the rest from
+yours. Copy the rule from the pack's file and change what you need, for
+example eight failures in ten minutes:
 
 ```xml
 <group name="local,">
@@ -407,6 +454,8 @@ in ten minutes:
     <if_sid>117071, 117072, 117075, 117227, 117228, 117229, 117439, 117440, 117664, 117666</if_sid>
     <if_matched_group>authentication_failed</if_matched_group>
     <same_field>neodesk.actor.ip</same_field>
+    <same_field>neodesk.server.instance</same_field>
+    <field name="neodesk.actor.ip" type="pcre2">^.+\z</field>
     <description>NeoDesk: Many failed sign-ins from one address</description>
     <mitre>
       <id>T1110</id>
@@ -419,9 +468,11 @@ in ten minutes:
 To switch one rule off, overwrite it with a condition no event meets, such
 as `<field name="integration" type="pcre2">^off\z</field>`: the event then
 raises its own rule as if the correlation rule weren't there. A rule that
-looks at a list is off while its list is empty. The working hours of 117905
+looks at a list is off while its list is empty. The working hours of 117904
 are its `<time>`; overwrite it with other hours (`<time>!06:00 - 22:00</time>`
-means outside 06:00 to 22:00).
+means before 06:00 and after 22:00). The days of 117905 are its
+`<weekday>` (`weekends`, `weekdays`, a day or a range such as
+`saturday - sunday`).
 
 To switch all of them off, leave the file out in `ossec.conf`, next to
 Wazuh's own `<rule_exclude>` lines:
@@ -438,17 +489,19 @@ check its tests, and with the file left out it checks none of them.
 | List | Key | Value | Used by |
 |---|---|---|---|
 | `neodesk-servers` | Host name or address of a NeoDesk server or relay | `server` or `relay` | the rules for the NeoDesk app's own audit file (later) |
-| `neodesk-critical-devices` | NeoDesk device id | Device name | 117907 |
-| `neodesk-operators` | NeoDesk account id | User name | 117903 |
+| `neodesk-critical-devices` | NeoDesk device id | Device name | 117906 |
+| `neodesk-operators` | NeoDesk account id | User name | 117903, when it ships |
 | `neodesk-device-agents` | Wazuh agent id | NeoDesk device id | dashboards and later rules |
-| `neodesk-work-hours` | NeoDesk device id | Device name | 117905, 117906 |
+| `neodesk-work-hours` | NeoDesk device id | Device name | 117904, 117905 |
 
 The pack ships every list without entries, so the rules that use them
 raise nothing until a list is filled. NeoDesk keeps them in sync through
-Wazuh's API once it is connected to Wazuh (the device group you pick for
-critical devices and working hours, the accounts that started fleet tasks,
-the agents linked to devices). An update of the pack keeps a list with
-entries as it is; `install.sh --uninstall` keeps it too and says so.
+Wazuh's API once it is connected to Wazuh (the device groups you pick for
+critical devices and working hours, the agents linked to devices). An
+update of the pack keeps a list with entries as it is. `install.sh
+--uninstall` keeps it too and says so, and it never deletes the `.cdb`
+files Wazuh compiles from the lists: it names them, and you may remove
+lists and `.cdb` files you don't need by hand.
 
 To fill a list by hand, add one line per entry, the key, a colon and the
 value, then have Wazuh read it again (`sudo bash install.sh` again, a
@@ -458,20 +511,28 @@ manager):
 ```
 123456789:Domain controller
 "2001:db8::10":relay
-neodesk:maintained
 ```
 
 A list has no comments; Wazuh skips the header lines because they have no
-colon. A key ends at its first colon, so a key with a colon (an IPv6
-address) goes in double quotes; a double quote inside a key breaks the
-lookup, and spaces at either end belong to the key. Keys are matched
-exactly, in the case given: write host names in lower case. The patterns
-of what NeoDesk writes are in `pack/manifest.json` under `lists`.
+colon. Each key appears once. A key ends at its first colon, so a key with
+a colon (an IPv6 address) goes in double quotes; a double quote inside a
+key breaks the lookup, and spaces at either end belong to the key. Keys
+are matched exactly, in the case given: write host names in lower case.
+`pack/manifest.json` gives, under `lists`, what NeoDesk writes into each
+list (`key_pattern`, `value_pattern`), and keys and values outside them
+are not supported.
 
 `neodesk-operators` is the one list a rule checks for a missing entry. An
-empty list would make every large fleet task look new, so the rule also
+empty list would make every large fleet task look new, so that rule also
 needs the line `neodesk:maintained`, which NeoDesk writes when it keeps the
-list. Add it yourself when you fill the list by hand.
+list.
+
+On a cluster, the master copies the lists and rule files to the workers,
+not `ossec.conf`. Add the pack's marked `<list>` lines to each worker's
+`ossec.conf`, check it with `wazuh-analysisd -t` and reload or restart the
+worker; take them out again after an uninstall. A worker without them
+drops the rules that use the lists with a warning only (7616), and those
+rules then never answer there.
 
 ## Update
 
@@ -489,10 +550,10 @@ sudo bash install.sh --uninstall
 ```
 
 It removes the rule and decoder files, the lists it installed that nobody
-changed since (with the `.cdb` files Wazuh compiled from them) and its lines
-in `ossec.conf`, checks the configuration and reloads or restarts the
+changed since and its lines in `ossec.conf`, checks the configuration and reloads or restarts the
 manager like the install. Lists with entries stay, and the script names
-them. When rules of your own still hang on the pack's ids or use its lists,
+them, and names the `.cdb` files Wazuh compiled, which it leaves. When
+rules of your own still hang on the pack's ids or use its lists,
 Wazuh would drop them without an error, so the script names them, keeps the
 pack and stops; remove or change those rules first. Afterwards
 `/var/ossec/var/neodesk-pack` is gone.
