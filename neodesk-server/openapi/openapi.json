@@ -119617,21 +119617,24 @@
     "description": "One delivery of an event to a webhook, channel, syslog target or Wazuh target.",
     "properties": {
      "id": {
-      "type": "string"
+      "type": "string",
+      "description": "Unique delivery ID."
      },
      "sink": {
       "type": "string",
       "description": "The queue that sends it: endpoints for webhooks and channels, syslog for syslog targets, wazuh for Wazuh targets"
      },
      "target_id": {
-      "type": "string"
+      "type": "string",
+      "description": "ID of the target. For Wazuh, this is the connection ID."
      },
      "event_id": {
-      "type": "string"
+      "type": "string",
+      "description": "ID of the queued event."
      },
      "event_type": {
       "type": "string",
-      "description": "The event, or webhook.test for a test"
+      "description": "Type of the queued event. Tests use webhook.test or integration.heartbeat."
      },
      "status": {
       "type": "string",
@@ -119645,7 +119648,8 @@
       "description": "pending: waiting for its next attempt; failed: given up after the last attempt or refused for good; skipped: handled without sending; cancelled: the target was switched off or deleted first"
      },
      "attempts": {
-      "type": "integer"
+      "type": "integer",
+      "description": "Number of delivery attempts recorded."
      },
      "next_attempt_at": {
       "type": "string",
@@ -119657,22 +119661,26 @@
       "description": "The receiver's HTTP status of the last attempt; 0 for none and for syslog"
      },
      "last_error": {
-      "type": "string"
+      "type": "string",
+      "description": "NeoDesk's reason for the last refusal, failure or skip. Empty when there is no reason to report."
      },
      "response_excerpt": {
       "type": "string",
       "description": "The start of the receiver's answer, at most 1000 bytes. Wazuh replies are kept out of this field"
      },
      "duration_ms": {
-      "type": "integer"
+      "type": "integer",
+      "description": "Time spent on the last delivery attempt in milliseconds."
      },
      "created_at": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "When the delivery was queued."
      },
      "updated_at": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "When the delivery was last updated."
      }
     },
     "required": [
@@ -119690,17 +119698,21 @@
     "description": "An event as webhooks receive it.",
     "properties": {
      "id": {
-      "type": "string"
+      "type": "string",
+      "description": "Unique event ID. The same event keeps this ID across deliveries."
      },
      "type": {
-      "type": "string"
+      "type": "string",
+      "description": "Type of the queued event. integration.heartbeat is internal to Wazuh event delivery checks."
      },
      "occurred_at": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "When the event happened."
      },
      "organization_id": {
-      "type": "string"
+      "type": "string",
+      "description": "ID of the organization the event belongs to, when known."
      },
      "device": {
       "type": "object",
@@ -119727,7 +119739,7 @@
      },
      "data": {
       "type": "object",
-      "description": "More about it; the members depend on the type"
+      "description": "Event details. A Wazuh heartbeat carries its lookup nonce here."
      },
      "source": {
       "type": "string",
