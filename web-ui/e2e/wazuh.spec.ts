@@ -175,7 +175,7 @@ test('redacts private headers in failed test requests', async () => {
 		}
 	};
 	await expect(safeRequestFetch({ request }, base)).rejects.toThrow(
-		/^Request timed out\n    - Accept: application\/json$/
+		/^Request timed out\n {4}- Accept: application\/json$/
 	);
 });
 

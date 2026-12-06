@@ -72,6 +72,7 @@ export async function safeRequestFetch(
 		return await page.request.fetch(...args);
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);
+		// eslint-disable-next-line preserve-caught-error -- The original error and stack contain private headers.
 		throw new Error(
 			message
 				.split(/\r?\n/)
