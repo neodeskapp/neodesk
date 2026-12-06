@@ -155,9 +155,10 @@ def wait_for_samples(manager, indexer, pack):
         # Wait for each wave at analysisd before sending the next one.
         # Filebeat can publish a whole batch together later.
         output = subprocess.check_output(["docker", "exec", manager, "tail", "-n", "2000",
-                                          "/var/ossec/logs/alerts/alerts.json"], text=True)
-        return [alert for line in output.splitlines() if line.endswith("}")
-                and value(alert := json.loads(line), event_id) in expected]
+                                          "/var/ossec/logs/alerts/alerts.json"])
+        # The manager can be halfway through writing the last JSON line.
+        return [alert for line in output.split(b"\n")[:-1]
+                if value(alert := json.loads(line), event_id) in expected]
 
     rows = []
     for i, (regular, waves) in enumerate(batches(pack)):
