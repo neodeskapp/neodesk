@@ -2581,7 +2581,8 @@
     "action_wazuh_connection_deleted": "Wazuh: 接続を削除",
     "action_wazuh_connection_tested": "Wazuh: 接続をテスト",
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk のユーザーを設定",
-    "action_device_token_refused": "デバイストークンが繰り返し拒否されました"
+    "action_device_token_refused": "デバイストークンが繰り返し拒否されました",
+    "action_wazuh_events_changed": "Wazuh へのイベント送信設定を変更しました"
   },
   "generator": {
     "errors": {

@@ -2594,7 +2594,8 @@
     "action_wazuh_connection_deleted": "Wazuh: حُذف اتصال",
     "action_wazuh_connection_tested": "Wazuh: اختُبر الاتصال",
     "action_wazuh_connection_set_up": "Wazuh: أُعدّ مستخدمو NeoDesk",
-    "action_device_token_refused": "رُفضت رموز الأجهزة مرارًا"
+    "action_device_token_refused": "رُفضت رموز الأجهزة مرارًا",
+    "action_wazuh_events_changed": "تغيرت إعدادات إرسال الأحداث إلى Wazuh"
   },
   "generator": {
     "errors": {

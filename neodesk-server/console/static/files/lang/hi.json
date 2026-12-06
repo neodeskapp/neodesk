@@ -2587,7 +2587,8 @@
     "action_wazuh_connection_deleted": "Wazuh: कनेक्शन हटाया गया",
     "action_wazuh_connection_tested": "Wazuh: कनेक्शन जाँचा गया",
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk उपयोगकर्ता सेट किए गए",
-    "action_device_token_refused": "डिवाइस टोकन बार-बार अस्वीकार किए गए"
+    "action_device_token_refused": "डिवाइस टोकन बार-बार अस्वीकार किए गए",
+    "action_wazuh_events_changed": "Wazuh को इवेंट भेजने की सेटिंग बदली गई"
   },
   "generator": {
     "errors": {

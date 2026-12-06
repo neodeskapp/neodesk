@@ -2583,7 +2583,8 @@
     "action_wazuh_connection_deleted": "Wazuh: připojení smazáno",
     "action_wazuh_connection_tested": "Wazuh: připojení otestováno",
     "action_wazuh_connection_set_up": "Wazuh: uživatelé NeoDesk nastaveni",
-    "action_device_token_refused": "Tokeny zařízení opakovaně odmítnuty"
+    "action_device_token_refused": "Tokeny zařízení opakovaně odmítnuty",
+    "action_wazuh_events_changed": "Změnilo se nastavení odesílání událostí do Wazuh"
   },
   "generator": {
     "errors": {

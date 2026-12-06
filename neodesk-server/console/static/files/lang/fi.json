@@ -2587,7 +2587,8 @@
     "action_wazuh_connection_deleted": "Wazuh: yhteys poistettu",
     "action_wazuh_connection_tested": "Wazuh: yhteys testattu",
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk-käyttäjät määritetty",
-    "action_device_token_refused": "Laitetunnuksia hylätty toistuvasti"
+    "action_device_token_refused": "Laitetunnuksia hylätty toistuvasti",
+    "action_wazuh_events_changed": "Tapahtumien Wazuhiin lähettämisen asetuksia muutettiin"
   },
   "generator": {
     "errors": {

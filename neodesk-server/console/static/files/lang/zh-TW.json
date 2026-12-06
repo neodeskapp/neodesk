@@ -2585,7 +2585,8 @@
     "action_wazuh_connection_deleted": "Wazuh：已刪除連線",
     "action_wazuh_connection_tested": "Wazuh：已測試連線",
     "action_wazuh_connection_set_up": "Wazuh：已設定 NeoDesk 使用者",
-    "action_device_token_refused": "裝置權杖多次被拒絕"
+    "action_device_token_refused": "裝置權杖多次被拒絕",
+    "action_wazuh_events_changed": "已變更傳送事件至 Wazuh 的設定"
   },
   "generator": {
     "errors": {

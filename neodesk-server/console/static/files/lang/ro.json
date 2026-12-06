@@ -2589,7 +2589,8 @@
     "action_wazuh_connection_deleted": "Wazuh: conexiune ștearsă",
     "action_wazuh_connection_tested": "Wazuh: conexiune testată",
     "action_wazuh_connection_set_up": "Wazuh: utilizatori NeoDesk configurați",
-    "action_device_token_refused": "Tokenuri de dispozitiv refuzate în mod repetat"
+    "action_device_token_refused": "Tokenuri de dispozitiv refuzate în mod repetat",
+    "action_wazuh_events_changed": "Setările pentru trimiterea evenimentelor către Wazuh au fost modificate"
   },
   "generator": {
     "errors": {

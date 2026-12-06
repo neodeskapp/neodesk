@@ -2581,7 +2581,8 @@
     "action_wazuh_connection_deleted": "Wazuh: 연결 삭제됨",
     "action_wazuh_connection_tested": "Wazuh: 연결 테스트됨",
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk 사용자 설정됨",
-    "action_device_token_refused": "장치 토큰이 반복해서 거부됨"
+    "action_device_token_refused": "장치 토큰이 반복해서 거부됨",
+    "action_wazuh_events_changed": "Wazuh로 이벤트를 보내는 설정이 변경되었습니다"
   },
   "generator": {
     "errors": {
