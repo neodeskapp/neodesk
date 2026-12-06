@@ -374,6 +374,8 @@ describe('file names', () => {
 		const saved = target({ settings: { format: 'json', facility: 13, include_file_names: true } });
 		expect(formFor(saved).fileNames).toBe(true);
 		expect(patchBody(saved, formFor(saved))).toEqual({});
-		expect(patchBody(saved, { ...formFor(saved), fileNames: false }).settings).not.toHaveProperty('include_file_names');
+		expect(patchBody(saved, { ...formFor(saved), fileNames: false }).settings).not.toHaveProperty(
+			'include_file_names'
+		);
 	});
 });

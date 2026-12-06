@@ -234,7 +234,12 @@ describe('the delivery log', () => {
 
 describe('file names', () => {
 	test('a webhook sends them only when switched on; a save of an existing one sends the setting', () => {
-		const v = { ...webhookValues(null), name: 'Hook', url: 'https://hooks.example.com', events: ['session.file_transfer'] };
+		const v = {
+			...webhookValues(null),
+			name: 'Hook',
+			url: 'https://hooks.example.com',
+			events: ['session.file_transfer']
+		};
 		expect(webhookBody(v, true)).not.toHaveProperty('settings');
 		expect(webhookBody({ ...v, fileNames: true }, true).settings).toEqual({ include_file_names: true });
 		expect(webhookBody(v, false).settings).toEqual({});
