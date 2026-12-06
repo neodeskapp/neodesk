@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
+	import { untrack } from 'svelte';
 	import {
 		listConnections,
 		type Connection,
@@ -27,6 +30,7 @@
 	let organizations = $state.raw<OrganizationScope[]>([]);
 	let error = $state('');
 	let view = $state.raw<View | null>(null);
+	const connectionParam = 'wazuhConnection';
 	let pending: AbortController | undefined;
 
 	async function load() {
@@ -38,6 +42,11 @@
 			const list = await listConnections(request.signal);
 			if (request.signal.aborted) return;
 			entries = list.connections;
+			if (view?.page === 'connection') {
+				const { id } = view;
+				const name = list.connections.find((entry) => entry.id === id)?.name;
+				if (name && name !== view.name) view = { ...view, name };
+			}
 			organizations = list.organizations;
 		} catch (err) {
 			if (!request.signal.aborted) error = err instanceof Error ? err.message : t('errors.server_error');
@@ -45,16 +54,35 @@
 	}
 
 	$effect(() => {
-		void load();
+		untrack(() => {
+			const id = page.url.searchParams.get(connectionParam);
+			if (id) showConnection(id);
+			void load();
+		});
 		return () => pending?.abort();
 	});
 
-	function open(id: string) {
+	function rememberConnection(id?: string) {
+		const url = new URL(location.href);
+		if (id) url.searchParams.set(connectionParam, id);
+		else url.searchParams.delete(connectionParam);
+		// Keep the opened connection on this Settings page.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		replaceState(url, page.state);
+	}
+
+	function showConnection(id: string) {
 		const name = entries?.find((entry) => entry.id === id)?.name ?? t('wazuh.title');
 		view = { page: 'connection', id, name };
 	}
 
+	function open(id: string) {
+		showConnection(id);
+		rememberConnection(id);
+	}
+
 	function close() {
+		rememberConnection();
 		view = null;
 		void load();
 	}
