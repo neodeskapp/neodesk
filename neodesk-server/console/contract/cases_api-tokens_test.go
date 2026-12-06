@@ -52,7 +52,8 @@ func init() {
 			Headers: map[string]string{"Authorization": "Bearer ndt_made_up_token_of_the_wrong_length"},
 		},
 		// The OpenAPI description, for anyone: the golden keeps its frame,
-		// not the operations (neodesk-server/openapi has their tests)
-		contract.Case{Name: "openapi", Path: "/api/openapi.json", Volatile: []string{"info", "tags", "paths", "components", "x-left-out"}},
+		// not the operations or the webhook payloads (neodesk-server/openapi
+		// has their tests)
+		contract.Case{Name: "openapi", Path: "/api/openapi.json", Volatile: []string{"info", "tags", "paths", "components", "webhooks", "x-left-out"}},
 	)
 }
