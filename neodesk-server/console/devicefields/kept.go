@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"sort"
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -18,6 +19,12 @@ import (
 // reports, alert rules and webhooks. Once the integration lets it go
 // (Release), its values are gone and the mark with them; the definition
 // stays until an admin deletes it.
+//
+// Every transaction that touches kept fields locks in one order: the
+// keeper's own row (its guard), then the field definitions in id order,
+// then the values. A value write by anyone else reads the mark under a
+// lock of the definition (lockDefsShared), so an adoption or a release
+// waits for it, and it waits for them.
 
 // SetKeeper sets what says whether an integration still keeps the fields
 // of a kept_by mark: a mark of an integration that is gone keeps nothing.
@@ -76,13 +83,8 @@ func (s *Service) WriteKept(ctx context.Context, keptBy string, guard func(ctx c
 				return err
 			}
 		}
-		seen := map[int64]bool{}
-		for _, set := range sets {
-			if seen[set.Field.ID] {
-				continue
-			}
-			seen[set.Field.ID] = true
-			res, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = kept_by WHERE id = ? AND kept_by = ?`, set.Field.ID, keptBy)
+		for _, id := range fieldIDs(sets) {
+			res, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = kept_by WHERE id = ? AND kept_by = ?`, id, keptBy)
 			if err != nil {
 				return err
 			}
@@ -106,27 +108,66 @@ func (s *Service) ClearValues(ctx context.Context, fields []*Field) error {
 }
 
 // ClearValuesIn removes every stored value of the fields with q, a
-// transaction of the caller's.
+// transaction of the caller's that locked the keeper's row first: it
+// locks the definitions in id order, then deletes.
 func ClearValuesIn(ctx context.Context, q store.Querier, fields []*Field) error {
+	ids := make([]int64, 0, len(fields))
 	for _, f := range fields {
-		if _, err := q.Exec(ctx, `DELETE FROM device_field_values WHERE field_id = ?`, f.ID); err != nil {
+		ids = append(ids, f.ID)
+	}
+	ids = sortedIDs(ids)
+	for _, id := range ids {
+		if _, err := q.Exec(ctx, `UPDATE device_field_defs SET kept_by = kept_by WHERE id = ?`, id); err != nil {
+			return err
+		}
+	}
+	for _, id := range ids {
+		if _, err := q.Exec(ctx, `DELETE FROM device_field_values WHERE field_id = ?`, id); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// Release lets the fields of a kept_by mark go: in one transaction their
-// values are removed and the mark taken off, so nobody edits a field
-// whose old values are still to be cleared. The definitions stay. It
-// answers how many fields it released.
-func (s *Service) Release(ctx context.Context, keptBy string) (int, error) {
+// fieldIDs are the fields of sets, each once, in id order.
+func fieldIDs(sets []Set) []int64 {
+	ids := make([]int64, 0, len(sets))
+	for _, set := range sets {
+		ids = append(ids, set.Field.ID)
+	}
+	return sortedIDs(ids)
+}
+
+func sortedIDs(ids []int64) []int64 {
+	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	out := ids[:0]
+	for i, id := range ids {
+		if i == 0 || id != ids[i-1] {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// Release lets the fields of a kept_by mark go: in one transaction,
+// after guard (the keeper locks its own row, nil for none), the
+// definitions are locked in id order, their values removed and then the
+// mark taken off. The fields stay protected until it commits, so nobody
+// edits a field whose old values are still to be cleared, and a keeper's
+// write that commits first is removed with the rest. The definitions
+// stay. It answers how many fields it released.
+func (s *Service) Release(ctx context.Context, keptBy string, guard func(ctx context.Context, tx *store.Tx) error) (int, error) {
 	if keptBy == "" {
 		return 0, nil
 	}
 	n := 0
 	err := s.db.InTx(ctx, func(tx *store.Tx) error {
-		rows, err := tx.Query(ctx, `SELECT id FROM device_field_defs WHERE kept_by = ?`, keptBy)
+		if guard != nil {
+			if err := guard(ctx, tx); err != nil {
+				return err
+			}
+		}
+		rows, err := tx.Query(ctx, `SELECT id FROM device_field_defs WHERE kept_by = ? ORDER BY id`, keptBy)
 		if err != nil {
 			return err
 		}
@@ -143,15 +184,27 @@ func (s *Service) Release(ctx context.Context, keptBy string) (int, error) {
 		if err := rows.Err(); err != nil {
 			return err
 		}
+		var locked []int64
 		for _, id := range ids {
+			res, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = kept_by WHERE id = ? AND kept_by = ?`, id, keptBy)
+			if err != nil {
+				return err
+			}
+			if k, _ := res.RowsAffected(); k > 0 {
+				locked = append(locked, id)
+			}
+		}
+		for _, id := range locked {
 			if _, err := tx.Exec(ctx, `DELETE FROM device_field_values WHERE field_id = ?`, id); err != nil {
 				return err
 			}
-			if _, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = '', updated_ms = ? WHERE id = ? AND kept_by = ?`, s.nowMS(), id, keptBy); err != nil {
+		}
+		for _, id := range locked {
+			if _, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = '', updated_ms = ? WHERE id = ?`, s.nowMS(), id); err != nil {
 				return err
 			}
 		}
-		n = len(ids)
+		n = len(locked)
 		return nil
 	})
 	return n, err

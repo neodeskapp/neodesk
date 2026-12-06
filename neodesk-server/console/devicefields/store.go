@@ -818,20 +818,23 @@ func (s *Service) Write(ctx context.Context, sets []Set, by int64) ([]Changed, e
 		// A field an integration keeps is written by the integration only
 		// (WriteKept): not by a person, a preset, an import or the server
 		// on anyone else's behalf. Checked on the stored definition, which
-		// may have become kept since the caller read it
-		seen := map[int64]bool{}
+		// may have become kept since the caller read it, under a shared
+		// lock of it taken in id order: an adoption or a release waits for
+		// this write, and this write for them. A mark refuses until its
+		// release commits, also when the keeper is gone: the release
+		// clears the values, and would take what was written meanwhile
+		byID := map[int64]*Field{}
 		for _, set := range sets {
-			if seen[set.Field.ID] {
-				continue
-			}
-			seen[set.Field.ID] = true
+			byID[set.Field.ID] = set.Field
+		}
+		for _, id := range fieldIDs(sets) {
 			var keptBy string
-			if err := tx.QueryRow(ctx, `SELECT kept_by FROM device_field_defs WHERE id = ?`, set.Field.ID).Scan(&keptBy); err != nil &&
+			if err := tx.QueryRow(ctx, `SELECT kept_by FROM device_field_defs WHERE id = ?`+s.db.Pick("", " FOR SHARE"), id).Scan(&keptBy); err != nil &&
 				!errors.Is(err, sql.ErrNoRows) {
 				return err
 			}
-			if keptBy != "" && (s.keeps == nil || s.keeps(ctx, keptBy)) {
-				return keptRefusal(set.Field)
+			if keptBy != "" {
+				return keptRefusal(byID[id])
 			}
 		}
 		var err error
