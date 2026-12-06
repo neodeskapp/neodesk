@@ -282,7 +282,9 @@ func waitClusterDisk(t *testing.T, env map[string]string, present bool) {
 		match := true
 		for _, f := range clusterProbeFiles {
 			path := "/var/ossec/" + f.dir + "/" + f.file
-			got := manager(t, env, "if test -f "+path+"; then cat "+path+"; fi")
+			// The cluster can remove the file between a test for it and
+			// the read: a file that is gone reads as empty
+			got := manager(t, env, "cat "+path+" 2>/dev/null || true")
 			want := ""
 			if present {
 				want = f.text
