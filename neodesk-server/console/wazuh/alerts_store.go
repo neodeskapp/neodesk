@@ -128,6 +128,7 @@ var alertTables = []struct{ sqlite, postgres string }{
 			epoch INTEGER NOT NULL DEFAULT 0,
 			indexer_url TEXT NOT NULL DEFAULT '',
 			started_ms INTEGER NOT NULL DEFAULT 0,
+			start_ms INTEGER NOT NULL DEFAULT 0,
 			pos_ms INTEGER NOT NULL DEFAULT 0,
 			pos_manager TEXT NOT NULL DEFAULT '',
 			pos_id TEXT NOT NULL DEFAULT '',
@@ -146,6 +147,7 @@ var alertTables = []struct{ sqlite, postgres string }{
 			epoch BIGINT NOT NULL DEFAULT 0,
 			indexer_url TEXT NOT NULL DEFAULT '',
 			started_ms BIGINT NOT NULL DEFAULT 0,
+			start_ms BIGINT NOT NULL DEFAULT 0,
 			pos_ms BIGINT NOT NULL DEFAULT 0,
 			pos_manager TEXT NOT NULL DEFAULT '',
 			pos_id TEXT NOT NULL DEFAULT '',
@@ -284,8 +286,12 @@ func (s *Service) alertSettings(ctx context.Context, q store.Querier, id string)
 type cursor struct {
 	Epoch      int64
 	IndexerURL string
-	StartedMS  int64
-	Pos        AlertPos
+	// StartedMS is when the import was switched on, StartMS the time it
+	// reads from: StartedMS, or BackfillHours before it. Nothing before
+	// StartMS is read, also not by the overlap's walk.
+	StartedMS int64
+	StartMS   int64
+	Pos       AlertPos
 	// Recheck is where the walk over the overlap is; zero when it starts
 	// at the overlap's beginning with the next poll.
 	Recheck    AlertPos
@@ -299,9 +305,9 @@ type cursor struct {
 
 func loadCursor(ctx context.Context, q store.Querier, connID string) (*cursor, error) {
 	var c cursor
-	err := q.QueryRow(ctx, `SELECT epoch, indexer_url, started_ms, pos_ms, pos_manager, pos_id, recheck_ms, recheck_manager, recheck_id,
+	err := q.QueryRow(ctx, `SELECT epoch, indexer_url, started_ms, start_ms, pos_ms, pos_manager, pos_id, recheck_ms, recheck_manager, recheck_id,
 		caught_up_ms, imported_count, collapsed_count, neodesk_count, skipped_count, pruned_count FROM wazuh_cursors WHERE connection_id = ?`, connID).
-		Scan(&c.Epoch, &c.IndexerURL, &c.StartedMS, &c.Pos.TimeMS, &c.Pos.Manager, &c.Pos.ID, &c.Recheck.TimeMS, &c.Recheck.Manager, &c.Recheck.ID,
+		Scan(&c.Epoch, &c.IndexerURL, &c.StartedMS, &c.StartMS, &c.Pos.TimeMS, &c.Pos.Manager, &c.Pos.ID, &c.Recheck.TimeMS, &c.Recheck.Manager, &c.Recheck.ID,
 			&c.CaughtUpMS, &c.Imported, &c.Collapsed, &c.NeoDesk, &c.Skipped, &c.Pruned)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil

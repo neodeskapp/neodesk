@@ -254,18 +254,18 @@ var errPollShare = errors.New("the poll used its share of the request budget")
 // now, or BackfillHours back.
 func (s *Service) startCursor(ctx context.Context, c *Connection, run *syncRun, st AlertSettings, now time.Time) (*cursor, error) {
 	start := now.Add(-time.Duration(st.BackfillHours) * time.Hour)
-	cur := &cursor{Epoch: st.Epoch, IndexerURL: c.IndexerURL, StartedMS: now.UnixMilli(), Pos: AlertPos{TimeMS: start.UnixMilli()}}
+	cur := &cursor{Epoch: st.Epoch, IndexerURL: c.IndexerURL, StartedMS: now.UnixMilli(), StartMS: start.UnixMilli(), Pos: AlertPos{TimeMS: start.UnixMilli()}}
 	err := s.o.DB.InTx(ctx, func(tx *store.Tx) error {
 		if err := run.guard(ctx, tx); err != nil {
 			return err
 		}
-		_, err := tx.Exec(ctx, `INSERT INTO wazuh_cursors (connection_id, epoch, indexer_url, started_ms, pos_ms, pos_manager, pos_id,
+		_, err := tx.Exec(ctx, `INSERT INTO wazuh_cursors (connection_id, epoch, indexer_url, started_ms, start_ms, pos_ms, pos_manager, pos_id,
 			recheck_ms, recheck_manager, recheck_id, caught_up_ms, imported_count, collapsed_count, neodesk_count, skipped_count, pruned_count)
-			VALUES (?, ?, ?, ?, ?, '', '', 0, '', '', 0, 0, 0, 0, 0, 0)
+			VALUES (?, ?, ?, ?, ?, ?, '', '', 0, '', '', 0, 0, 0, 0, 0, 0)
 			ON CONFLICT (connection_id) DO UPDATE SET epoch = excluded.epoch, indexer_url = excluded.indexer_url,
-			started_ms = excluded.started_ms, pos_ms = excluded.pos_ms, pos_manager = '', pos_id = '', recheck_ms = 0,
-			recheck_manager = '', recheck_id = '', caught_up_ms = 0`,
-			c.ID, cur.Epoch, cur.IndexerURL, cur.StartedMS, cur.Pos.TimeMS)
+			started_ms = excluded.started_ms, start_ms = excluded.start_ms, pos_ms = excluded.pos_ms, pos_manager = '', pos_id = '',
+			recheck_ms = 0, recheck_manager = '', recheck_id = '', caught_up_ms = 0`,
+			c.ID, cur.Epoch, cur.IndexerURL, cur.StartedMS, cur.StartMS, cur.Pos.TimeMS)
 		return err
 	})
 	return cur, err
@@ -397,7 +397,9 @@ func (w *alertWalk) main(wazuhCtx, dbCtx context.Context) error {
 // poll left it, while the share lasts. The walk starts again at the
 // overlap's beginning once it reached the cursor.
 func (w *alertWalk) recheck(wazuhCtx, dbCtx context.Context) error {
-	from := time.UnixMilli(w.cur.Pos.TimeMS).Add(-AlertOverlap)
+	// Never before where the import started: an alert from before the
+	// switch-on is not read, however late the overlap looks
+	from := time.UnixMilli(max(w.cur.Pos.TimeMS-AlertOverlap.Milliseconds(), w.cur.StartMS))
 	for w.budgetLeft() {
 		was := w.cur.Recheck
 		var after *AlertPos
@@ -523,7 +525,7 @@ func (w *alertWalk) storeOne(ctx context.Context, tx *store.Tx, doc AlertDoc, pa
 		}
 		raise := RaiseNone
 		// Alerts from before the switch-on (a backfill) are kept, not raised
-		if w.s.alertRaiser() != nil && t >= w.cur.StartedMS-AlertOverlap.Milliseconds() {
+		if w.s.alertRaiser() != nil && t >= w.cur.StartedMS {
 			raise = RaisePending
 		}
 		err = tx.QueryRow(ctx, `INSERT INTO wazuh_alerts (connection_id, manager, alert_id, time_ms, first_ms, last_ms, alert_count,

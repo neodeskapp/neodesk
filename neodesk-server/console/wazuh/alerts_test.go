@@ -615,9 +615,14 @@ func TestAlertSwitchOnStartsNowOrBackfills(t *testing.T) {
 		if _, err := af.s.PollAlertsNow(t.Context(), af.c.ID); !errors.Is(err, ErrAlertsOff) {
 			t.Fatalf("off: %v", err)
 		}
+		// An alert a minute before the switch-on: never read, also not by
+		// the overlap's walk of the polls after it
+		af.idx.add(alertDoc(t0.Add(-time.Minute), "master", "8.0", "001", 10, "5760"))
 		af.switchOn(0)
-		if res := af.poll(); res.New != 0 {
-			t.Fatalf("from now: %+v", res)
+		for range 3 {
+			if res := af.poll(); res.New != 0 {
+				t.Fatalf("from now: %+v", res)
+			}
 		}
 		af.idx.add(alertDoc(af.now.Add(time.Second), "master", "8.2", "001", 10, "5760"))
 		if res := af.poll(); res.New != 1 {
@@ -631,7 +636,9 @@ func TestAlertSwitchOnStartsNowOrBackfills(t *testing.T) {
 		af.now = af.now.Add(time.Hour)
 		af.switchOn(24)
 		res := af.poll()
-		if res.New != 2 || len(af.rows()) != 3 {
+		// 8.0 and 8.1 from before the first switch-on and 8.3 from while
+		// it was off; 8.2 was read before
+		if res.New != 3 || len(af.rows()) != 4 {
 			t.Fatalf("backfill: %+v", res)
 		}
 		// Backfilled alerts are kept, not raised
