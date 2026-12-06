@@ -3,38 +3,56 @@ package api
 import (
 	"context"
 	"encoding/json"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"net/http"
 	"sort"
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
-// companionSKU is the product NeoDesk Companion reports, which takes no
-// command but collect.metrics; oldCompanionSKU is what it reported before
-// the rename, which installed apps still send.
+// Either SKU can identify a managed Companion or a generic incoming-only build.
 const (
 	companionSKU    = "neodesk-companion"
 	oldCompanionSKU = "neodesk-support"
+
+	fleetRestrictedCode = "support_agent_restricted"
+	fleetIncomingOnly   = "Incoming-only builds cannot run fleet tasks or telemetry commands"
+	fleetUpdateNeeded   = "Update NeoDesk Companion to run fleet tasks or telemetry commands"
 )
 
-// isCompanionSKU reports whether a reported product is the Companion's,
-// under either name.
 func isCompanionSKU(sku string) bool { return sku == companionSKU || sku == oldCompanionSKU }
 
-// isCompanion reports whether the device last identified itself as the
-// Companion.
-func (s *Server) isCompanion(deviceID string) bool {
-	snapshot, err := s.db.GetTelemetrySnapshot(deviceID, "identity")
-	if err != nil || snapshot == nil {
-		return false
+// fleetRestriction returns the reason a device cannot receive fleet work.
+// A legacy identity can identify an incoming-only build but only a verified
+// heartbeat can affirm that a device is managed.
+func (s *Server) fleetRestriction(deviceID string) string {
+	identity := s.verifiedIdentity(deviceID)
+	if identity.ProductSKU == "" {
+		snapshot, err := s.db.GetTelemetrySnapshot(deviceID, "identity")
+		if err != nil || snapshot == nil {
+			return ""
+		}
+		if err := json.Unmarshal([]byte(snapshot.Payload), &identity); err != nil {
+			return ""
+		}
+		identity.Companion = nil
 	}
-	var identity struct {
-		ProductSKU string `json:"product_sku"`
+	if !isCompanionSKU(identity.ProductSKU) {
+		return ""
 	}
-	return json.Unmarshal([]byte(snapshot.Payload), &identity) == nil && isCompanionSKU(identity.ProductSKU)
+	if identity.Companion == nil {
+		return fleetUpdateNeeded
+	}
+	if !*identity.Companion {
+		return fleetIncomingOnly
+	}
+	return ""
+}
+
+func writeFleetRestriction(w http.ResponseWriter, message string) {
+	writeJSON(w, http.StatusForbidden, map[string]string{"error": fleetRestrictedCode, "message": message})
 }
 
 // fleetTargetError is a target text that names something unknown or a
@@ -61,9 +79,10 @@ func (e *fleetTargetError) write(w http.ResponseWriter) {
 type fleetTargets struct {
 	// Devices are the device ids, each once, in the order they came.
 	Devices []string
-	// Skipped are Companions a group, tag or organization named:
-	// they take no fleet work and are left out.
+	// Skipped are restricted devices named by a group, tag or organization.
 	Skipped []string
+	// SkipReasons records why each device was skipped.
+	SkipReasons map[string]string
 	// Orgs are the organizations of the devices ("" for a device without one).
 	Orgs map[string]bool
 }
@@ -174,8 +193,8 @@ func (s *Server) handleResolveFleetTargets(w http.ResponseWriter, r *http.Reques
 // doesn't see is refused like one on a field that doesn't exist. A
 // scheduled run (no request) judges with every field, as it does with
 // every device. A name that is nothing
-// the caller may see is refused (400), and so is a Companion named by
-// its id (403); one a group, tag or organization brings in is skipped.
+// the caller may see is refused (400). A restricted device named by its
+// id is refused (403), and one a group, tag or organization brings in is skipped.
 func (s *Server) resolveFleetTargets(r *http.Request, text string, opts ...fleetTargetOptions) (*fleetTargets, *fleetTargetError) {
 	var opt fleetTargetOptions
 	if len(opts) > 0 {
@@ -291,6 +310,7 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string, opts ...fleet
 	out := &fleetTargets{Orgs: map[string]bool{}}
 	seen := map[string]bool{}
 	var restricted []string
+	reasons := make(map[string][]string)
 	for _, p := range picks {
 		if seen[p.id] {
 			continue
@@ -306,13 +326,20 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string, opts ...fleet
 		if opt.org != "" && org != opt.org {
 			continue
 		}
-		if !opt.keepCompanions && s.isCompanion(p.id) {
-			if p.explicit {
-				restricted = append(restricted, p.id)
-			} else {
-				out.Skipped = append(out.Skipped, p.id)
+		if !opt.keepCompanions {
+			if reason := s.fleetRestriction(p.id); reason != "" {
+				if p.explicit {
+					restricted = append(restricted, p.id)
+					reasons[reason] = append(reasons[reason], p.id)
+				} else {
+					out.Skipped = append(out.Skipped, p.id)
+					if out.SkipReasons == nil {
+						out.SkipReasons = make(map[string]string)
+					}
+					out.SkipReasons[p.id] = reason
+				}
+				continue
 			}
-			continue
 		}
 		out.Devices = append(out.Devices, p.id)
 		out.Orgs[org] = true
@@ -321,9 +348,27 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string, opts ...fleet
 		return nil, &fleetTargetError{status: http.StatusBadRequest,
 			message: "Unknown devices or groups: " + strings.Join(unknown, ", "), code: "unknown_targets", names: unknown}
 	}
+	allSkipped := len(restricted) == 0 && len(out.Devices) == 0 && !opt.allowEmpty && len(out.Skipped) > 0
+	if allSkipped {
+		for _, id := range out.Skipped {
+			reason := out.SkipReasons[id]
+			restricted = append(restricted, id)
+			reasons[reason] = append(reasons[reason], id)
+		}
+	}
 	if len(restricted) > 0 {
-		return nil, &fleetTargetError{status: http.StatusForbidden,
-			message: "NeoDesk Companion takes no fleet tasks: " + strings.Join(restricted, ", "), code: "support_agent_restricted", names: restricted}
+		var messages []string
+		for _, reason := range []string{fleetIncomingOnly, fleetUpdateNeeded} {
+			if ids := reasons[reason]; len(ids) > 0 {
+				messages = append(messages, reason+": "+strings.Join(ids, ", "))
+			}
+		}
+		status, code := http.StatusForbidden, fleetRestrictedCode
+		if allSkipped {
+			status, code = http.StatusBadRequest, "no_devices"
+		}
+		return nil, &fleetTargetError{status: status,
+			message: strings.Join(messages, ". "), code: code, names: restricted}
 	}
 	if len(out.Devices) == 0 && !opt.allowEmpty {
 		return nil, &fleetTargetError{status: http.StatusBadRequest, message: "The devices and groups named have no devices", code: "no_devices"}

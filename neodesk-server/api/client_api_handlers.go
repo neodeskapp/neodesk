@@ -59,6 +59,8 @@ type clientHeartbeatRequest struct {
 	ModifiedAt        int64           `json:"modified_at"`
 	TelemetrySchema   int             `json:"telemetry_schema"`
 	ProductSKU        string          `json:"product_sku"`
+	Companion         *bool           `json:"companion"`
+	FleetAdmin        *bool           `json:"fleet_admin"`
 	ConnMode          string          `json:"conn_mode"`
 	Capabilities      []string        `json:"capabilities"`
 	EffectiveConnMode string          `json:"effective_conn_mode"`

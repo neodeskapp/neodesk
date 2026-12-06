@@ -53,7 +53,7 @@ func (c *Client) GetPeerTelemetry(ctx context.Context, id string) *Object {
 // RefreshPeerHardware calls POST /api/peers/{id}/telemetry/refresh. W or
 // F2.
 func (c *Client) RefreshPeerHardware(ctx context.Context, id string) *Object {
-	return c.wrapped(ctx, f2, http.MethodPost, "/peers/"+seg(id)+"/telemetry/refresh")
+	return c.telemetryCommand(ctx, "/peers/"+seg(id)+"/telemetry/refresh")
 }
 
 // QueuePeerTelemetryCommand calls POST /api/peers/{id}/telemetry/command
@@ -62,8 +62,22 @@ func (c *Client) QueuePeerTelemetryCommand(ctx context.Context, id string, comma
 	if args == nil {
 		args = NewObject()
 	}
-	return c.wrapped(ctx, f2, http.MethodPost, "/peers/"+seg(id)+"/telemetry/command",
+	return c.telemetryCommand(ctx, "/peers/"+seg(id)+"/telemetry/command",
 		Body(NewObject("command", command, "args", args)))
+}
+
+func (c *Client) telemetryCommand(ctx context.Context, path string, opts ...CallOption) *Object {
+	data, err := c.data(ctx, http.MethodPost, path, opts...)
+	if err == nil {
+		return wrap(data)
+	}
+	out := fail(f2, err)
+	if out.Str("error") == "support_agent_restricted" && err.Response != nil {
+		if body, ok := err.Response.Data().(*Object); ok && body.Str("message") != "" {
+			out.Set("message", body.Str("message"))
+		}
+	}
+	return out
 }
 
 // GetPeerAvailability calls GET /api/peers/{id}/availability with day when

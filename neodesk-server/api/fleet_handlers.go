@@ -815,7 +815,7 @@ func (s *Server) handleRetryFleetTask(w http.ResponseWriter, r *http.Request) {
 			if run.Status != db.FleetRunFailed && run.Status != db.FleetRunTimeout {
 				continue
 			}
-			if s.isCompanion(run.DeviceID) {
+			if s.fleetRestriction(run.DeviceID) != "" {
 				continue
 			}
 			if s.retryFleetRun(s.eventActor(r), task, run) == nil {
@@ -1058,8 +1058,8 @@ func (s *Server) fleetScan(w http.ResponseWriter, r *http.Request, remediate boo
 	if p == nil {
 		return
 	}
-	if s.isCompanion(p.ID) {
-		writeJSON(w, http.StatusForbidden, map[string]any{"error": "support_agent_restricted"})
+	if reason := s.fleetRestriction(p.ID); reason != "" {
+		writeFleetRestriction(w, reason)
 		return
 	}
 	id, err := s.queueFleetScan(s.eventActor(r), p.ID, remediate)

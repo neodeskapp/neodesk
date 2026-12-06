@@ -7,10 +7,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Folder } from '#lib/api/devices.ts';
+	import { TASK_TYPES } from '#lib/api/fleet.ts';
 	import { formatBitRate, formatDateTime } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { placementKey, viaNodeLabel } from '#lib/serverarea/sites.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
+	import { platformId } from '#lib/util/display.ts';
 	import BooleanStatus from '#lib/ui/BooleanStatus.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Empty from '#lib/ui/Empty.svelte';
@@ -28,6 +30,7 @@
 	import {
 		banLine,
 		connectionModeOf,
+		fleetRestrictionOf,
 		identityOf,
 		liveLoad,
 		USAGE_SOURCE_TEXT,
@@ -63,6 +66,15 @@
 	const capabilities = $derived(
 		Array.isArray(identity.capabilities) ? identity.capabilities.map(text).filter(Boolean).join(', ') : ''
 	);
+	const fleetTasks = $derived.by(() => {
+		const restriction = fleetRestrictionOf(device);
+		if (restriction) return restriction;
+		if (identity.fleet_admin === false) return t('fleet.task_type_script');
+		if (identity.fleet_admin !== true) return '';
+		return TASK_TYPES.filter((type) => type !== 'registry' || platformId(device.platform) === 'windows')
+			.map((type) => t(`fleet.task_type_${type}`))
+			.join(', ');
+	});
 	const tier = $derived(String(device.status_tier ?? '').toLowerCase());
 	const folderName = $derived.by(() => {
 		if (!device.folder_id) return t('folders.unassigned');
@@ -122,7 +134,8 @@
 		...(identity.conn_mode
 			? [{ label: t('device_detail.client_mode'), value: text(identity.conn_mode) }]
 			: []),
-		...(capabilities ? [{ label: t('device_detail.capabilities'), value: capabilities }] : [])
+		...(capabilities ? [{ label: t('device_detail.capabilities'), value: capabilities }] : []),
+		...(fleetTasks ? [{ label: t('nav.fleet'), value: fleetTasks }] : [])
 	]);
 
 	const targetFacts = $derived<Fact[]>([

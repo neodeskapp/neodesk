@@ -149,6 +149,9 @@ function errorMessage(
 				? obj.message
 				: '';
 	const code = obj && typeof obj.code === 'string' ? obj.code : null;
+	if (message === 'support_agent_restricted' && typeof obj?.message === 'string') {
+		message = obj.message;
+	}
 	let permission: string | null = null;
 	if (status === 403 && (!message || /^Permission denied\b/i.test(message))) {
 		const m = message.match(/^Permission denied:\s*(.+)$/i);

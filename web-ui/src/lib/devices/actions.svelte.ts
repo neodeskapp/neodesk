@@ -101,6 +101,7 @@ import { wakeRouteText } from '#lib/util/wake-route.ts';
 import { ask } from './ask.svelte.ts';
 import * as signinApi from '#lib/api/savedSignin.ts';
 import { OFFER_ACCESS_POLICY, deviceLabel, isHeadless, isMesh, watchable, type DeviceLike } from './model.ts';
+import { canRunManagedFleetTask, type PanelDevice } from './panel-logic.ts';
 import { newTaskUrl } from '#lib/canvas/fleet.ts';
 import { EXTEND_MINUTES, heldFor, lengthText, refusalText } from '#lib/maintenance/model.ts';
 
@@ -170,19 +171,14 @@ export const may = {
 	 * right: the server lets only admins with org.edit change it
 	 */
 	accessPolicy: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('org.edit'),
-	/**
-	 * Fleet tasks (install, copy a file, script, registry, update, restart)
-	 * reach NeoDesk Desktop in its check-in, and only that app runs them:
-	 * not stock RustDesk, MeshAgent or mobile devices, and the server refuses
-	 * them for the Companion. A banned device gets
-	 * no commands.
-	 */
-	runTask: (d: DeviceLike) =>
-		!d.soft_deleted &&
-		!d.banned &&
-		!d.remote_target &&
-		NEODESK_APP_TYPES.has(String(d.device_type ?? '').toLowerCase()) &&
-		can('org.manage_devices'),
+	/** Fleet commands go to NeoDesk Desktop and managed Companions. */
+	runTask: (d: PanelDevice) =>
+		canRunManagedFleetTask(d, can) ||
+		(!d.soft_deleted &&
+			!d.banned &&
+			!d.remote_target &&
+			NEODESK_APP_TYPES.has(String(d.device_type ?? '').toLowerCase()) &&
+			can('org.manage_devices')),
 	/** A maintenance window holds the alerts of devices; RDP/VNC targets raise none */
 	maintenance: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && canWrite('org.manage_devices')
 };
@@ -294,7 +290,7 @@ export async function createGuestLink(devices: readonly DeviceLike[]): Promise<b
  * (install software, copy a file, run a script, ...). Resolves false when
  * the device takes no fleet tasks or the role can't add one.
  */
-export async function runTask(d: DeviceLike): Promise<boolean> {
+export async function runTask(d: PanelDevice): Promise<boolean> {
 	if (!may.runTask(d)) return false;
 	// eslint-disable-next-line svelte/no-navigation-without-resolve -- link() adds the base
 	await goto(link(newTaskUrl(d.id)));

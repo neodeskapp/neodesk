@@ -250,8 +250,8 @@ func (p *wfPlan) planGraph(name string, g *wfGraph, onlyTrigger string, depth in
 		}
 		devices, outside := splitByScope(resolved.Devices, p.allowed)
 		p.say(depth, "%s: %s", stepName(n), countDevices(devices))
-		if len(resolved.Skipped) > 0 {
-			p.say(depth+1, "Left out, NeoDesk Companion takes no fleet tasks: %s", strings.Join(resolved.Skipped, ", "))
+		for _, id := range resolved.Skipped {
+			p.say(depth+1, "Left out %s. %s.", id, resolved.SkipReasons[id])
 		}
 		if len(outside) > 0 {
 			p.say(depth+1, "Left out, %s: %s", p.outside, strings.Join(outside, ", "))
