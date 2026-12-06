@@ -2584,6 +2584,11 @@
     "action_device_token_refused": "Apparaattokens herhaaldelijk geweigerd",
     "action_wazuh_events_changed": "Instellingen voor het verzenden van gebeurtenissen naar Wazuh gewijzigd",
     "action_wazuh_events_tested": "Verzending van gebeurtenissen naar Wazuh getest",
+    "action_wazuh_agent_linked": "Wazuh: agent aan een apparaat gekoppeld",
+    "action_wazuh_agent_unlinked": "Wazuh: agent van zijn apparaat ontkoppeld",
+    "action_wazuh_suggestion_confirmed": "Wazuh: voorgestelde koppelingen bevestigd",
+    "action_wazuh_suggestion_rejected": "Wazuh: voorgestelde koppelingen afgewezen",
+    "action_wazuh_agents_synced": "Wazuh: agents gesynchroniseerd",
     "action_wazuh_pack_install_failed": "Wazuh: installatie van inhoudspakket mislukt",
     "action_wazuh_pack_installed": "Wazuh: inhoudspakket geïnstalleerd",
     "action_wazuh_pack_uninstall_failed": "Wazuh: verwijderen van inhoudspakket mislukt",
@@ -3423,7 +3428,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, inmiddels ingetrokken",
     "token_expired": "{token}, inmiddels verlopen",
-    "token_deleted": "{hint}, inmiddels verwijderd"
+    "token_deleted": "{hint}, inmiddels verwijderd",
+    "can_device_security_view": "Kan de beveiligingsgegevens van apparaten zien"
   },
   "folders": {
     "title": "Mappen",
@@ -7606,7 +7612,9 @@
     "perm_device_fields_edit": "Apparaatvelden bewerken",
     "help_device_fields_edit": "Waarden van apparaatvelden instellen en wissen, voor één of meer apparaten. Met een rol op serverniveau, of als eigenaar of beheerder van een organisatie, ook de velden ervan bepalen.",
     "perm_device_fields_restricted": "Beperkte apparaatvelden zien",
-    "help_device_fields_restricted": "De velden zien die als beperkt zijn gemarkeerd, zoals contractprijzen of interne notities, en hun waarden."
+    "help_device_fields_restricted": "De velden zien die als beperkt zijn gemarkeerd, zoals contractprijzen of interne notities, en hun waarden.",
+    "perm_device_security_view": "Beveiligingsgegevens van apparaten zien",
+    "help_device_security_view": "De beveiligingsgegevens zien van de apparaten die het account mag zien: de Wazuh-agent die aan een apparaat is gekoppeld, met status, versie en laatste contact."
   },
   "notifications": {
     "title": "Meldingen",
@@ -11766,6 +11774,14 @@
     "min_version_whole_number": "min_version moet een geheel getal van 0 tot {max} zijn",
     "wazuh_setup_running": "Er loopt een installatie of verwijdering voor deze verbinding. Probeer het opnieuw als die klaar is.",
     "wazuh_connection_changed_meanwhile": "De verbinding is intussen gewijzigd. Laad haar opnieuw en herhaal de wijziging.",
+    "wazuh_agent_not_found": "Deze verbinding heeft geen agent met deze ID.",
+    "wazuh_agent_gone": "Wazuh vermeldt deze agent niet meer.",
+    "wazuh_link_conflict": "Het apparaat of de agent is al gekoppeld. Verwijder eerst die koppeling.",
+    "wazuh_device_not_visible": "Deze verbinding kan niet aan dat apparaat koppelen: het bestaat niet of hoort bij een andere organisatie.",
+    "wazuh_sync_off": "De synchronisatie van agents staat uit voor deze verbinding, of de verbinding staat uit.",
+    "wazuh_sync_running": "Er loopt een synchronisatie van deze verbinding. Probeer het opnieuw als die klaar is.",
+    "wazuh_bad_query": "De queryparameter {name} is niet geldig.",
+    "wazuh_bad_pairs": "Stuur 1 tot {max} paren, elk met een agent_id en een device_id.",
     "wazuh_pack_busy": "Er loopt een andere run van het inhoudspakket, of een run die halverwege stopte wordt teruggezet. Probeer het opnieuw als die klaar is.",
     "wazuh_pack_in_work": "Een run van het inhoudspakket werkt aan deze verbinding of moet nog eerdere bestanden terugzetten. Wacht tot die klaar is.",
     "neopbx_failed": "De NeoPBX-koppeling kon niet worden gelezen of opgeslagen.",

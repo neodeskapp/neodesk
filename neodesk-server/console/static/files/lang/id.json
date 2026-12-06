@@ -2590,6 +2590,11 @@
     "action_device_token_refused": "Token perangkat berulang kali ditolak",
     "action_wazuh_events_changed": "Pengaturan pengiriman peristiwa ke Wazuh diubah",
     "action_wazuh_events_tested": "Pengiriman peristiwa ke Wazuh diuji",
+    "action_wazuh_agent_linked": "Wazuh: agen ditautkan ke perangkat",
+    "action_wazuh_agent_unlinked": "Wazuh: tautan agen ke perangkatnya dilepas",
+    "action_wazuh_suggestion_confirmed": "Wazuh: tautan yang disarankan dikonfirmasi",
+    "action_wazuh_suggestion_rejected": "Wazuh: tautan yang disarankan ditolak",
+    "action_wazuh_agents_synced": "Wazuh: agen disinkronkan",
     "action_wazuh_pack_install_failed": "Wazuh: pemasangan paket konten gagal",
     "action_wazuh_pack_installed": "Wazuh: paket konten dipasang",
     "action_wazuh_pack_uninstall_failed": "Wazuh: penghapusan paket konten gagal",
@@ -3429,7 +3434,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, sudah dicabut",
     "token_expired": "{token}, sudah kedaluwarsa",
-    "token_deleted": "{hint}, sudah dihapus"
+    "token_deleted": "{hint}, sudah dihapus",
+    "can_device_security_view": "Dapat melihat data keamanan perangkat"
   },
   "folders": {
     "title": "Folder",
@@ -7612,7 +7618,9 @@
     "perm_device_fields_edit": "Edit kolom perangkat",
     "help_device_fields_edit": "Mengatur dan mengosongkan nilai kolom perangkat, untuk satu atau banyak perangkat. Dengan peran tingkat server, atau sebagai pemilik atau admin organisasi, juga menentukan kolomnya.",
     "perm_device_fields_restricted": "Lihat kolom perangkat terbatas",
-    "help_device_fields_restricted": "Melihat kolom yang ditandai terbatas, seperti harga kontrak atau catatan internal, beserta nilainya."
+    "help_device_fields_restricted": "Melihat kolom yang ditandai terbatas, seperti harga kontrak atau catatan internal, beserta nilainya.",
+    "perm_device_security_view": "Lihat data keamanan perangkat",
+    "help_device_security_view": "Lihat data keamanan perangkat yang boleh dilihat akun: agen Wazuh yang ditautkan ke perangkat, beserta status, versi, dan kontak terakhirnya."
   },
   "notifications": {
     "title": "Pemberitahuan",
@@ -11772,6 +11780,14 @@
     "min_version_whole_number": "min_version harus bilangan bulat dari 0 sampai {max}",
     "wazuh_setup_running": "Penyiapan atau penghapusan sedang berjalan pada koneksi ini. Coba lagi setelah selesai.",
     "wazuh_connection_changed_meanwhile": "Koneksi telah berubah sementara itu. Muat ulang lalu ulangi perubahannya.",
+    "wazuh_agent_not_found": "Koneksi ini tidak memiliki agen dengan ID ini.",
+    "wazuh_agent_gone": "Wazuh tidak lagi mencantumkan agen ini.",
+    "wazuh_link_conflict": "Perangkat atau agen sudah ditautkan. Hapus tautan itu terlebih dahulu.",
+    "wazuh_device_not_visible": "Koneksi ini tidak dapat ditautkan ke perangkat itu: perangkat tidak ada atau milik organisasi lain.",
+    "wazuh_sync_off": "Sinkronisasi agen nonaktif untuk koneksi ini, atau koneksinya dinonaktifkan.",
+    "wazuh_sync_running": "Sinkronisasi koneksi ini sedang berjalan. Coba lagi setelah selesai.",
+    "wazuh_bad_query": "Parameter kueri {name} tidak valid.",
+    "wazuh_bad_pairs": "Kirim 1 sampai {max} pasangan, masing-masing dengan agent_id dan device_id.",
     "wazuh_pack_busy": "Proses lain paket konten sedang berjalan, atau proses yang berhenti di tengah jalan sedang dikembalikan. Coba lagi setelah selesai.",
     "wazuh_pack_in_work": "Proses paket konten sedang berjalan pada koneksi ini, atau masih harus mengembalikan berkas sebelumnya. Tunggu hingga selesai.",
     "neopbx_failed": "Tautan NeoPBX tidak dapat dibaca atau disimpan.",

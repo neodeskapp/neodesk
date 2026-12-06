@@ -1111,10 +1111,51 @@ jobs:
         if: always()
         run: .github/test-wazuh/up.sh stop "$RUNNER_TEMP/wazuh"
 
+  # A separate runner for each two-node cluster. The live test compares
+  # the API's synchronization and validation answers with the worker's
+  # alerts, and checks that NeoDesk refuses cluster writes.
+  wazuh-cluster:
+    needs: changes
+    if: needs.changes.outputs.wazuh == 'true'
+    name: Wazuh cluster ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.changes.outputs.wazuh_versions) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: neodesk-server/go.mod
+          cache-dependency-path: neodesk-server/go.sum
+
+      - name: Start the Wazuh cluster
+        env:
+          VERSION: ${{ matrix.version }}
+        run: .github/test-wazuh/up.sh start "$VERSION" "$RUNNER_TEMP/wazuh" --cluster
+
+      - name: Check cluster content and activation
+        working-directory: neodesk-server
+        env:
+          NEODESK_WAZUH_ENV: ${{ runner.temp }}/wazuh/env
+          NEODESK_WAZUH_REQUIRED: '1'
+        run: go test -tags wazuhtesthooks ./console/routes/wazuh/ -run '^TestLivePackCluster$' -count=1 -v -timeout 10m
+
+      - name: Wazuh's logs
+        if: failure()
+        run: .github/test-wazuh/up.sh logs
+
+      - name: Remove Wazuh
+        if: always()
+        run: .github/test-wazuh/up.sh stop "$RUNNER_TEMP/wazuh"
+
   # Green when every part that ran passed; parts the change did not touch
   # are skipped and count as passed
   passed:
-    needs: [changes, checks, kubernetes, go-checks, go-test, go-test-cache, shared-state, web, build, contract, e2e, e2e-fresh, cdap, contrib, wazuh]
+    needs: [changes, checks, kubernetes, go-checks, go-test, go-test-cache, shared-state, web, build, contract, e2e, e2e-fresh, cdap, contrib, wazuh, wazuh-cluster]
     if: always()
     name: CI passed
     runs-on: ubuntu-latest

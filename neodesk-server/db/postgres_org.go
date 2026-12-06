@@ -90,6 +90,9 @@ func (pg *PostgresDB) DeleteOrganization(id string) error {
 	tx.Exec(pg.ctx, `DELETE FROM org_address_books WHERE org_id = $1`, id)
 	tx.Exec(pg.ctx, `DELETE FROM org_settings WHERE org_id = $1`, id)
 	tx.Exec(pg.ctx, `DELETE FROM org_invitations WHERE org_id = $1`, id)
+	if err := pgWazuh(pg.ctx, tx, wazuhOrgDevicesMoved, id); err != nil {
+		return err
+	}
 	tx.Exec(pg.ctx, `DELETE FROM org_devices WHERE org_id = $1`, id)
 	tx.Exec(pg.ctx, `DELETE FROM org_users WHERE org_id = $1`, id)
 	if _, err := tx.Exec(pg.ctx, `DELETE FROM organizations WHERE id = $1`, id); err != nil {
@@ -208,7 +211,18 @@ func (pg *PostgresDB) UpdateOrgUserLogin(id string) error {
 // ---------------------------------------------------------------------------
 
 func (pg *PostgresDB) AssignDeviceToOrg(d *OrgDevice) error {
-	_, err := pg.pool.Exec(pg.ctx,
+	tx, err := pg.pool.Begin(pg.ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(pg.ctx)
+	// A device that wasn't of this organization before changes
+	// organization: its Wazuh links end (wazuh_links.go)
+	var had int
+	if err := tx.QueryRow(pg.ctx, `SELECT COUNT(*) FROM org_devices WHERE org_id = $1 AND device_id = $2`, d.OrgID, d.DeviceID).Scan(&had); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(pg.ctx,
 		`INSERT INTO org_devices (org_id, device_id, assigned_user_id, department, location, building, tags)
 		 VALUES ($1, $2, $3, $4, $5, $6, $7)
 		 ON CONFLICT (org_id, device_id) DO UPDATE SET
@@ -218,15 +232,33 @@ func (pg *PostgresDB) AssignDeviceToOrg(d *OrgDevice) error {
 			building = EXCLUDED.building,
 			tags = EXCLUDED.tags`,
 		d.OrgID, d.DeviceID, d.AssignedUserID, d.Department, d.Location, d.Building, d.Tags,
-	)
-	return err
+	); err != nil {
+		return err
+	}
+	if had == 0 {
+		if err := pgWazuh(pg.ctx, tx, wazuhDeviceMoved, d.DeviceID); err != nil {
+			return err
+		}
+	}
+	return tx.Commit(pg.ctx)
 }
 
 func (pg *PostgresDB) UnassignDeviceFromOrg(orgID, deviceID string) error {
-	_, err := pg.pool.Exec(pg.ctx,
-		`DELETE FROM org_devices WHERE org_id = $1 AND device_id = $2`, orgID, deviceID,
-	)
-	return err
+	tx, err := pg.pool.Begin(pg.ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(pg.ctx)
+	tag, err := tx.Exec(pg.ctx, `DELETE FROM org_devices WHERE org_id = $1 AND device_id = $2`, orgID, deviceID)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() > 0 {
+		if err := pgWazuh(pg.ctx, tx, wazuhDeviceMoved, deviceID); err != nil {
+			return err
+		}
+	}
+	return tx.Commit(pg.ctx)
 }
 
 func (pg *PostgresDB) GetOrgDevice(orgID, deviceID string) (*OrgDevice, error) {

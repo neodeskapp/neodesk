@@ -227,6 +227,7 @@ func (e *endpoint) sendBefore(ctx context.Context, method, path string, query ur
 	if err != nil {
 		return nil, err
 	}
+	countRequest(ctx)
 	req.Header.Set("Accept", "application/json")
 	if contentType != "" {
 		req.Header.Set("Content-Type", contentType)
@@ -357,4 +358,19 @@ func plainNetError(err error) string {
 		return "a redirect was refused"
 	}
 	return "the connection failed (protocol error)"
+}
+
+// requestCounterKey carries a counter of the HTTP requests sent under a
+// context: a sync counts what it cost, sign-ins and repeats after a 401
+// included.
+type requestCounterKey struct{}
+
+func withRequestCounter(ctx context.Context, n *int64) context.Context {
+	return context.WithValue(ctx, requestCounterKey{}, n)
+}
+
+func countRequest(ctx context.Context) {
+	if n, ok := ctx.Value(requestCounterKey{}).(*int64); ok {
+		atomic.AddInt64(n, 1)
+	}
 }

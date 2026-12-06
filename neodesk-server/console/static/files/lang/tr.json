@@ -2590,6 +2590,11 @@
     "action_device_token_refused": "Cihaz belirteçleri tekrar tekrar reddedildi",
     "action_wazuh_events_changed": "Wazuh’a olay gönderme ayarları değiştirildi",
     "action_wazuh_events_tested": "Wazuh’a olay gönderme test edildi",
+    "action_wazuh_agent_linked": "Wazuh: ajan bir cihaza bağlandı",
+    "action_wazuh_agent_unlinked": "Wazuh: ajanın cihaz bağlantısı kaldırıldı",
+    "action_wazuh_suggestion_confirmed": "Wazuh: önerilen bağlantılar onaylandı",
+    "action_wazuh_suggestion_rejected": "Wazuh: önerilen bağlantılar reddedildi",
+    "action_wazuh_agents_synced": "Wazuh: ajanlar eşitlendi",
     "action_wazuh_pack_install_failed": "Wazuh: içerik paketi kurulamadı",
     "action_wazuh_pack_installed": "Wazuh: içerik paketi kuruldu",
     "action_wazuh_pack_uninstall_failed": "Wazuh: içerik paketi kaldırılamadı",
@@ -3429,7 +3434,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, sonradan iptal edildi",
     "token_expired": "{token}, sonradan süresi doldu",
-    "token_deleted": "{hint}, sonradan silindi"
+    "token_deleted": "{hint}, sonradan silindi",
+    "can_device_security_view": "Cihazların güvenlik verilerini görebilir"
   },
   "folders": {
     "title": "Klasörler",
@@ -7612,7 +7618,9 @@
     "perm_device_fields_edit": "Cihaz alanlarını düzenle",
     "help_device_fields_edit": "Bir veya birçok cihazda cihaz alanlarının değerlerini ayarla ve temizle. Sunucu düzeyinde bir rolle ya da bir kuruluşun sahibi veya yöneticisi olarak alanlarını da tanımla.",
     "perm_device_fields_restricted": "Kısıtlı cihaz alanlarını gör",
-    "help_device_fields_restricted": "Sözleşme fiyatları veya iç notlar gibi kısıtlı olarak işaretlenmiş alanları ve değerlerini gör."
+    "help_device_fields_restricted": "Sözleşme fiyatları veya iç notlar gibi kısıtlı olarak işaretlenmiş alanları ve değerlerini gör.",
+    "perm_device_security_view": "Cihazların güvenlik verilerini görme",
+    "help_device_security_view": "Hesabın görebildiği cihazların güvenlik verilerini görme: bir cihaza bağlı Wazuh ajanı, durumu, sürümü ve son temasıyla."
   },
   "notifications": {
     "title": "Bildirimler",
@@ -11772,6 +11780,14 @@
     "min_version_whole_number": "min_version 0 ile {max} arasında bir tam sayı olmalıdır",
     "wazuh_setup_running": "Bu bağlantıda bir kurulum veya kaldırma işlemi sürüyor. Bittiğinde tekrar dene.",
     "wazuh_connection_changed_meanwhile": "Bağlantı bu arada değişti. Yeniden yükle ve değişikliği tekrarla.",
+    "wazuh_agent_not_found": "Bu bağlantıda bu kimliğe sahip bir ajan yok.",
+    "wazuh_agent_gone": "Wazuh bu ajanı artık listelemiyor.",
+    "wazuh_link_conflict": "Cihaz veya ajan zaten bağlı. Önce o bağlantıyı kaldırın.",
+    "wazuh_device_not_visible": "Bu bağlantı o cihaza bağlanamaz: cihaz yok veya başka bir kuruluşa ait.",
+    "wazuh_sync_off": "Bu bağlantı için ajan eşitlemesi kapalı veya bağlantı kapalı.",
+    "wazuh_sync_running": "Bu bağlantının bir eşitlemesi sürüyor. Bittiğinde yeniden deneyin.",
+    "wazuh_bad_query": "{name} sorgu parametresi geçerli değil.",
+    "wazuh_bad_pairs": "Her biri agent_id ve device_id içeren 1 ile {max} arasında çift gönderin.",
     "wazuh_pack_busy": "İçerik paketinin başka bir çalıştırması sürüyor veya yarıda kalan bir çalıştırma geri alınıyor. Bittiğinde tekrar dene.",
     "wazuh_pack_in_work": "Bu bağlantıda içerik paketinin bir çalıştırması sürüyor veya hâlâ önceki dosyaları geri koyması gerekiyor. Bitene kadar bekle.",
     "neopbx_failed": "NeoPBX bağlantısı okunamadı veya kaydedilemedi.",

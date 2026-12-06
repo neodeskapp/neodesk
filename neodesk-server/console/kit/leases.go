@@ -62,6 +62,9 @@ const (
 	LeaseWazuhFile = "wazuh-file"
 	// LeaseWazuhLoopback schedules the hourly heartbeat on enabled targets.
 	LeaseWazuhLoopback = "wazuh-loopback"
+	// LeaseWazuhSync: reading Wazuh's agents into NeoDesk and linking
+	// them to devices (wazuh.Service.RunAgentSync); later the alerts
+	LeaseWazuhSync = "wazuh-sync"
 	// LeaseCompanionImport: the automatic import of new Companion releases
 	// and the rebuild of embedded profiles it starts (companionupdates)
 	LeaseCompanionImport = "companion-import"

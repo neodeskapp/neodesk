@@ -15,8 +15,10 @@ import (
 )
 
 // The neodesk_wazuh_* metrics: the requests each connection sent and how
-// they ended, and how long its requests waited for its budget. Later
-// parts add lag, imported alerts, agents by state and links.
+// they ended, how long its requests waited for its budget, its agents by
+// state, their links by kind, the suggestions waiting, and the agent
+// sync's duration, last success and failures. Later parts add lag and
+// imported alerts.
 var (
 	eventsDesc = prometheus.NewDesc("neodesk_wazuh_events_total",
 		"Event delivery attempts by connection, mode and result", []string{"connection", "mode", "result"}, nil)
@@ -49,7 +51,37 @@ var (
 		[]string{"connection", "version", "base"}, nil)
 	packShippedDesc = prometheus.NewDesc("neodesk_wazuh_pack_shipped_version",
 		"Version of the content pack this server ships", nil, nil)
+	agentsDesc = prometheus.NewDesc("neodesk_wazuh_agents",
+		"Wazuh agents NeoDesk keeps, by connection and state (active, disconnected, pending, never_connected, gone, unknown)",
+		[]string{"connection", "status"}, nil)
+	linksDesc = prometheus.NewDesc("neodesk_wazuh_agent_links",
+		"Wazuh agents linked to a NeoDesk device, by connection and how they were linked (reported, registered, label, confirmed, manual)",
+		[]string{"connection", "kind"}, nil)
+	suggestionsDesc = prometheus.NewDesc("neodesk_wazuh_link_suggestions_open",
+		"Suggested links of Wazuh agents to devices waiting for a person, by connection", []string{"connection"}, nil)
+	syncDurationDesc = prometheus.NewDesc("neodesk_wazuh_agent_sync_duration_seconds",
+		"How long the last agent sync of a connection took", []string{"connection"}, nil)
+	syncSuccessDesc = prometheus.NewDesc("neodesk_wazuh_agent_sync_last_success_timestamp_seconds",
+		"When the agent sync of a connection last ended without an error, in seconds since 1970", []string{"connection"}, nil)
+	syncFailuresDesc = prometheus.NewDesc("neodesk_wazuh_agent_sync_failures_total",
+		"Agent syncs of a connection that ended with an error", []string{"connection"}, nil)
 )
+
+// agentGauges are the numbers the collector reads from the database on
+// every scrape.
+type agentGauges struct {
+	agents      map[[2]string]float64 // connection, status
+	links       map[[2]string]float64 // connection, kind
+	suggestions map[string]float64
+}
+
+// syncStat is what the last agent sync of a connection did in this
+// process.
+type syncStat struct {
+	duration float64
+	success  time.Time
+	failures float64
+}
 
 // Results of a request in neodesk_wazuh_requests_total.
 const (
@@ -86,12 +118,14 @@ type metrics struct {
 	// is the version this server ships (0 when its pack doesn't build)
 	installed func() []installedPack
 	shipped   func() int
+	syncs     map[string]*syncStat
+	gauges    func() *agentGauges
 }
 
 func newMetrics() *metrics {
 	return &metrics{
 		requests: map[requestKey]float64{}, waited: map[string]float64{}, limits: map[string]float64{},
-		events: map[requestKey]float64{}, eventLag: map[[2]string]float64{}, packRuns: map[packRunKey]float64{},
+		events: map[requestKey]float64{}, eventLag: map[[2]string]float64{}, packRuns: map[packRunKey]float64{}, syncs: map[string]*syncStat{},
 	}
 }
 
@@ -150,6 +184,22 @@ func (s *Service) countEvents(id, mode string, events []integrations.Event, atte
 	}
 }
 
+func (m *metrics) agentSync(connection string, ok bool, seconds float64, now time.Time) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	st := m.syncs[connection]
+	if st == nil {
+		st = &syncStat{}
+		m.syncs[connection] = st
+	}
+	st.duration = seconds
+	if ok {
+		st.success = now
+	} else {
+		st.failures++
+	}
+}
+
 // Collector is the package's metrics for a Prometheus registry.
 type Collector struct {
 	m       *metrics
@@ -172,6 +222,12 @@ func (c *Collector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- packRunsDesc
 	ch <- packInstalledDesc
 	ch <- packShippedDesc
+	ch <- agentsDesc
+	ch <- linksDesc
+	ch <- suggestionsDesc
+	ch <- syncDurationDesc
+	ch <- syncSuccessDesc
+	ch <- syncFailuresDesc
 }
 
 // Collect implements prometheus.Collector.
@@ -210,7 +266,14 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 	for k, n := range c.m.packRuns {
 		ch <- prometheus.MustNewConstMetric(packRunsDesc, prometheus.CounterValue, n, k.connection, k.operation, k.result)
 	}
-	waiting, installed, shipped := c.m.waiting, c.m.installed, c.m.shipped
+	for conn, st := range c.m.syncs {
+		ch <- prometheus.MustNewConstMetric(syncDurationDesc, prometheus.GaugeValue, st.duration, conn)
+		ch <- prometheus.MustNewConstMetric(syncFailuresDesc, prometheus.CounterValue, st.failures, conn)
+		if !st.success.IsZero() {
+			ch <- prometheus.MustNewConstMetric(syncSuccessDesc, prometheus.GaugeValue, float64(st.success.UnixMilli())/1000, conn)
+		}
+	}
+	waiting, installed, shipped, gauges := c.m.waiting, c.m.installed, c.m.shipped, c.m.gauges
 	c.m.mu.Unlock()
 	if installed != nil {
 		for _, p := range installed() {
@@ -220,6 +283,19 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 	if shipped != nil {
 		if v := shipped(); v > 0 {
 			ch <- prometheus.MustNewConstMetric(packShippedDesc, prometheus.GaugeValue, float64(v))
+		}
+	}
+	if gauges != nil {
+		if g := gauges(); g != nil {
+			for k, n := range g.agents {
+				ch <- prometheus.MustNewConstMetric(agentsDesc, prometheus.GaugeValue, n, k[0], k[1])
+			}
+			for k, n := range g.links {
+				ch <- prometheus.MustNewConstMetric(linksDesc, prometheus.GaugeValue, n, k[0], k[1])
+			}
+			for conn, n := range g.suggestions {
+				ch <- prometheus.MustNewConstMetric(suggestionsDesc, prometheus.GaugeValue, n, conn)
+			}
 		}
 	}
 	if waiting != nil {

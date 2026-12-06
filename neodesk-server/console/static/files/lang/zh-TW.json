@@ -2588,6 +2588,11 @@
     "action_device_token_refused": "裝置權杖多次被拒絕",
     "action_wazuh_events_changed": "已變更傳送事件至 Wazuh 的設定",
     "action_wazuh_events_tested": "已測試傳送事件至 Wazuh",
+    "action_wazuh_agent_linked": "Wazuh：代理程式已連結到裝置",
+    "action_wazuh_agent_unlinked": "Wazuh：代理程式已取消與裝置的連結",
+    "action_wazuh_suggestion_confirmed": "Wazuh：已確認建議的連結",
+    "action_wazuh_suggestion_rejected": "Wazuh：已拒絕建議的連結",
+    "action_wazuh_agents_synced": "Wazuh：已同步代理程式",
     "action_wazuh_pack_install_failed": "Wazuh：內容套件安裝失敗",
     "action_wazuh_pack_installed": "Wazuh：已安裝內容套件",
     "action_wazuh_pack_uninstall_failed": "Wazuh：內容套件移除失敗",
@@ -3444,7 +3449,8 @@
     "token_name_hint": "{name}（{hint}）",
     "token_revoked": "{token}，之後已撤銷",
     "token_expired": "{token}，之後已過期",
-    "token_deleted": "{hint}，之後已刪除"
+    "token_deleted": "{hint}，之後已刪除",
+    "can_device_security_view": "可以檢視裝置的安全資料"
   },
   "folders": {
     "title": "資料夾",
@@ -5494,7 +5500,9 @@
     "perm_device_fields_edit": "編輯裝置欄位",
     "help_device_fields_edit": "為一台或多台裝置設定和清除裝置欄位的值。擁有伺服器層級角色，或身為組織的擁有者或管理員時，也可定義其欄位。",
     "perm_device_fields_restricted": "檢視受限裝置欄位",
-    "help_device_fields_restricted": "檢視標示為受限的欄位（如合約價格或內部備註）及其值。"
+    "help_device_fields_restricted": "檢視標示為受限的欄位（如合約價格或內部備註）及其值。",
+    "perm_device_security_view": "檢視裝置的安全資料",
+    "help_device_security_view": "檢視此帳戶可見裝置的安全資料：與裝置連結的 Wazuh 代理程式，及其狀態、版本和最後聯絡時間。"
   },
   "tokens": {
     "title": "設備令牌",
@@ -11770,6 +11778,14 @@
     "min_version_whole_number": "min_version 必須是 0 到 {max} 之間的整數",
     "wazuh_setup_running": "此連線正在進行設定或移除。完成後請再試一次。",
     "wazuh_connection_changed_meanwhile": "在此期間連線已變更。請重新載入並重複變更。",
+    "wazuh_agent_not_found": "此連線沒有此 ID 的代理程式。",
+    "wazuh_agent_gone": "Wazuh 已不再列出此代理程式。",
+    "wazuh_link_conflict": "裝置或代理程式已有連結。請先移除該連結。",
+    "wazuh_device_not_visible": "此連線無法連結到該裝置：裝置不存在或屬於其他組織。",
+    "wazuh_sync_off": "此連線的代理程式同步已關閉，或連線本身已關閉。",
+    "wazuh_sync_running": "此連線正在同步。請在完成後重試。",
+    "wazuh_bad_query": "查詢參數 {name} 無效。",
+    "wazuh_bad_pairs": "請傳送 1 到 {max} 對，每對包含 agent_id 和 device_id。",
     "wazuh_pack_busy": "內容套件的另一次執行正在進行，或正在還原中途停止的執行。請在它結束後再試一次。",
     "wazuh_pack_in_work": "內容套件的執行正在此連線上進行，或仍需放回先前的檔案。請等到它結束。",
     "neopbx_failed": "無法讀取或儲存 NeoPBX 連結。",

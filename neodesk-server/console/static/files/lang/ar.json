@@ -2597,6 +2597,11 @@
     "action_device_token_refused": "رُفضت رموز الأجهزة مرارًا",
     "action_wazuh_events_changed": "تغيرت إعدادات إرسال الأحداث إلى Wazuh",
     "action_wazuh_events_tested": "تم اختبار إرسال الأحداث إلى Wazuh",
+    "action_wazuh_agent_linked": "Wazuh: رُبط وكيل بجهاز",
+    "action_wazuh_agent_unlinked": "Wazuh: أُلغي ربط وكيل بجهازه",
+    "action_wazuh_suggestion_confirmed": "Wazuh: أُكّدت الروابط المقترحة",
+    "action_wazuh_suggestion_rejected": "Wazuh: رُفضت الروابط المقترحة",
+    "action_wazuh_agents_synced": "Wazuh: تمت مزامنة الوكلاء",
     "action_wazuh_pack_install_failed": "Wazuh: فشل تثبيت حزمة المحتوى",
     "action_wazuh_pack_installed": "Wazuh: ثُبّتت حزمة المحتوى",
     "action_wazuh_pack_uninstall_failed": "Wazuh: فشلت إزالة حزمة المحتوى",
@@ -3516,7 +3521,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}، أُلغي منذ ذلك الحين",
     "token_expired": "{token}، انتهت صلاحيته منذ ذلك الحين",
-    "token_deleted": "{hint}، حُذف منذ ذلك الحين"
+    "token_deleted": "{hint}، حُذف منذ ذلك الحين",
+    "can_device_security_view": "يمكنه رؤية بيانات أمان الأجهزة"
   },
   "folders": {
     "title": "المجلدات",
@@ -7774,7 +7780,9 @@
     "perm_device_fields_edit": "تعديل حقول الأجهزة",
     "help_device_fields_edit": "تعيين قيم حقول الأجهزة ومسحها، لجهاز واحد أو لأجهزة كثيرة. مع دور على مستوى الخادم، أو كمالك أو مسؤول لمؤسسة، تحديد حقولها أيضًا.",
     "perm_device_fields_restricted": "عرض حقول الأجهزة المقيّدة",
-    "help_device_fields_restricted": "عرض الحقول المعلّمة كمقيّدة، مثل أسعار العقود أو الملاحظات الداخلية، وقيمها."
+    "help_device_fields_restricted": "عرض الحقول المعلّمة كمقيّدة، مثل أسعار العقود أو الملاحظات الداخلية، وقيمها.",
+    "perm_device_security_view": "رؤية بيانات أمان الأجهزة",
+    "help_device_security_view": "رؤية بيانات أمان الأجهزة التي يُسمح للحساب برؤيتها: وكيل Wazuh المرتبط بالجهاز مع حالته وإصداره وآخر اتصال له."
   },
   "notifications": {
     "title": "إشعارات",
@@ -11986,6 +11994,14 @@
     "min_version_whole_number": "يجب أن يكون min_version عددًا صحيحًا من 0 إلى {max}",
     "wazuh_setup_running": "يعمل إعداد أو إزالة على هذا الاتصال الآن. حاول مجددًا عند انتهائه.",
     "wazuh_connection_changed_meanwhile": "تغيّر الاتصال في هذه الأثناء. حمّله مجددًا وكرّر التغيير.",
+    "wazuh_agent_not_found": "لا يوجد لهذا الاتصال وكيل بهذا المعرّف.",
+    "wazuh_agent_gone": "لم يعد Wazuh يدرج هذا الوكيل.",
+    "wazuh_link_conflict": "الجهاز أو الوكيل مرتبط بالفعل. أزل ذلك الربط أولًا.",
+    "wazuh_device_not_visible": "لا يمكن لهذا الاتصال الربط بذلك الجهاز: فهو غير موجود أو يتبع مؤسسة أخرى.",
+    "wazuh_sync_off": "مزامنة الوكلاء متوقفة لهذا الاتصال، أو أن الاتصال نفسه متوقف.",
+    "wazuh_sync_running": "تجري الآن مزامنة لهذا الاتصال. حاول مرة أخرى عند انتهائها.",
+    "wazuh_bad_query": "معامل الاستعلام {name} غير صالح.",
+    "wazuh_bad_pairs": "أرسل ما بين 1 و{max} من الأزواج، لكل منها agent_id وdevice_id.",
     "wazuh_pack_busy": "تعمل الآن عملية أخرى لحزمة المحتوى، أو تُستعاد عملية توقفت في منتصفها. حاول مرة أخرى عندما تنتهي.",
     "wazuh_pack_in_work": "تعمل عملية لحزمة المحتوى على هذا الاتصال، أو لا تزال لديها ملفات سابقة يجب إرجاعها. انتظر حتى تنتهي.",
     "neopbx_failed": "تعذّرت قراءة ربط NeoPBX أو حفظه.",

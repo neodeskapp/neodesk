@@ -17,6 +17,7 @@ var PermissionsAfter360 = []string{
 	"device.shell",
 	"device.fields_edit", "device.fields_restricted",
 	"audit.verify",
+	"device.security_view",
 }
 
 // AccountHolds returns what an account holds now: holds reports whether

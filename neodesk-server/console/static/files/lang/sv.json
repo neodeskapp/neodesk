@@ -2590,6 +2590,11 @@
     "action_device_token_refused": "Enhetstoken nekade upprepade gånger",
     "action_wazuh_events_changed": "Inställningarna för att skicka händelser till Wazuh ändrades",
     "action_wazuh_events_tested": "Sändning av händelser till Wazuh testades",
+    "action_wazuh_agent_linked": "Wazuh: agent länkad till en enhet",
+    "action_wazuh_agent_unlinked": "Wazuh: agentens länk till enheten borttagen",
+    "action_wazuh_suggestion_confirmed": "Wazuh: föreslagna länkar bekräftade",
+    "action_wazuh_suggestion_rejected": "Wazuh: föreslagna länkar avvisade",
+    "action_wazuh_agents_synced": "Wazuh: agenter synkroniserade",
     "action_wazuh_pack_install_failed": "Wazuh: installation av innehållspaket misslyckades",
     "action_wazuh_pack_installed": "Wazuh: innehållspaket installerat",
     "action_wazuh_pack_uninstall_failed": "Wazuh: borttagning av innehållspaket misslyckades",
@@ -3429,7 +3434,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, återkallat sedan dess",
     "token_expired": "{token}, har upphört sedan dess",
-    "token_deleted": "{hint}, borttagen sedan dess"
+    "token_deleted": "{hint}, borttagen sedan dess",
+    "can_device_security_view": "Kan se enheters säkerhetsdata"
   },
   "folders": {
     "title": "Mappar",
@@ -7612,7 +7618,9 @@
     "perm_device_fields_edit": "Redigera enhetsfält",
     "help_device_fields_edit": "Ange och rensa värden i enhetsfält, för en eller flera enheter. Med en roll på servernivå, eller som ägare eller administratör för en organisation, även definiera dess fält.",
     "perm_device_fields_restricted": "Se begränsade enhetsfält",
-    "help_device_fields_restricted": "Se fält som är markerade som begränsade, till exempel avtalspriser eller interna anteckningar, och deras värden."
+    "help_device_fields_restricted": "Se fält som är markerade som begränsade, till exempel avtalspriser eller interna anteckningar, och deras värden.",
+    "perm_device_security_view": "Se enheters säkerhetsdata",
+    "help_device_security_view": "Se säkerhetsdata för de enheter kontot får se: Wazuh-agenten som är länkad till en enhet, med dess tillstånd, version och senaste kontakt."
   },
   "notifications": {
     "title": "Aviseringar",
@@ -11772,6 +11780,14 @@
     "min_version_whole_number": "min_version måste vara ett heltal från 0 till {max}",
     "wazuh_setup_running": "En konfiguration eller borttagning pågår för den här anslutningen. Försök igen när den är klar.",
     "wazuh_connection_changed_meanwhile": "Anslutningen har ändrats under tiden. Läs in den igen och gör om ändringen.",
+    "wazuh_agent_not_found": "Den här anslutningen har ingen agent med detta ID.",
+    "wazuh_agent_gone": "Wazuh listar inte längre den här agenten.",
+    "wazuh_link_conflict": "Enheten eller agenten är redan länkad. Ta bort den länken först.",
+    "wazuh_device_not_visible": "Den här anslutningen kan inte länkas till den enheten: den finns inte eller tillhör en annan organisation.",
+    "wazuh_sync_off": "Synkronisering av agenter är avstängd för den här anslutningen, eller så är anslutningen avstängd.",
+    "wazuh_sync_running": "En synkronisering av den här anslutningen pågår. Försök igen när den är klar.",
+    "wazuh_bad_query": "Frågeparametern {name} är inte giltig.",
+    "wazuh_bad_pairs": "Skicka mellan 1 och {max} par, vart och ett med ett agent_id och ett device_id.",
     "wazuh_pack_busy": "En annan körning av innehållspaketet pågår, eller en som stannade halvvägs återställs. Försök igen när den är klar.",
     "wazuh_pack_in_work": "En körning av innehållspaketet arbetar på den här anslutningen eller måste fortfarande lägga tillbaka tidigare filer. Vänta tills den är klar.",
     "neopbx_failed": "NeoPBX-kopplingen kunde inte läsas eller sparas.",

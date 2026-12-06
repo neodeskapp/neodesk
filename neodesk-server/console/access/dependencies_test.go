@@ -43,6 +43,7 @@ func TestPermissionNeedsNameWhatTheCodeMakesTrue(t *testing.T) {
 		"device.fields_edit":       view,
 		"device.fields_restricted": view,
 		"audit.verify":             {{"audit.view", "audit_page"}},
+		"device.security_view":     view,
 	}
 	if got := PermissionNeeds(); !reflect.DeepEqual(got, want) {
 		t.Errorf("permission needs:\n got  %v\n want %v", got, want)

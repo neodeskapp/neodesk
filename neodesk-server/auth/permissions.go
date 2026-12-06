@@ -149,6 +149,13 @@ const (
 	// (POST /api/settings/audit/verify), which also needs audit.view. The
 	// admin roles hold it: super admins, server admins and global admins.
 	PermAuditVerify = "audit.verify"
+
+	// PermDeviceSecurityView sees the security data of the devices an
+	// account may see: the Wazuh agent linked to a device and its state
+	// (GET /api/devices/{id}/wazuh), later its alerts, vulnerabilities and
+	// configuration checks. The admin roles hold it: super admins, server
+	// admins and global admins.
+	PermDeviceSecurityView = "device.security_view"
 )
 
 // AllPermissions is the complete list of permission strings for validation.
@@ -176,6 +183,7 @@ var AllPermissions = []string{
 	PermRecordingHold,
 	PermDeviceFieldsEdit, PermDeviceFieldsRestricted,
 	PermAuditVerify,
+	PermDeviceSecurityView,
 }
 
 // DefaultRolePermissions maps each built-in role to its default set of permissions.
@@ -205,6 +213,7 @@ var DefaultRolePermissions = map[string]map[string]bool{
 		PermAuditView, PermAuditVerify,
 		PermMetricsView,
 		PermEnrollmentManage,
+		PermDeviceSecurityView,
 	}),
 
 	// Global Admin: all user/org management, NO server config/keys.
@@ -228,6 +237,7 @@ var DefaultRolePermissions = map[string]map[string]bool{
 		PermDeviceShell,
 		PermDeviceFieldsEdit, PermDeviceFieldsRestricted,
 		PermAuditVerify,
+		PermDeviceSecurityView,
 	}),
 
 	RoleOperator: buildPermMap([]string{

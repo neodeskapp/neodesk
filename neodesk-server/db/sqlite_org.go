@@ -113,6 +113,9 @@ func (s *SQLiteDB) DeleteOrganization(id string) error {
 	tx.Exec(`DELETE FROM org_address_books WHERE org_id = ?`, id)
 	tx.Exec(`DELETE FROM org_settings WHERE org_id = ?`, id)
 	tx.Exec(`DELETE FROM org_invitations WHERE org_id = ?`, id)
+	if err := sqliteWazuh(tx, wazuhOrgDevicesMoved, id); err != nil {
+		return err
+	}
 	tx.Exec(`DELETE FROM org_devices WHERE org_id = ?`, id)
 	tx.Exec(`DELETE FROM org_users WHERE org_id = ?`, id)
 	if _, err := tx.Exec(`DELETE FROM organizations WHERE id = ?`, id); err != nil {
@@ -288,20 +291,51 @@ func (s *SQLiteDB) AssignDeviceToOrg(d *OrgDevice) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	_, err := s.db.Exec(
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	// A device that wasn't of this organization before changes
+	// organization: its Wazuh links end (wazuh_links.go)
+	var had int
+	if err := tx.QueryRow(`SELECT COUNT(*) FROM org_devices WHERE org_id = ? AND device_id = ?`, d.OrgID, d.DeviceID).Scan(&had); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(
 		`INSERT OR REPLACE INTO org_devices (org_id, device_id, assigned_user_id, department, location, building, tags)
 		 VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		d.OrgID, d.DeviceID, d.AssignedUserID, d.Department, d.Location, d.Building, d.Tags,
-	)
-	return err
+	); err != nil {
+		return err
+	}
+	if had == 0 {
+		if err := sqliteWazuh(tx, wazuhDeviceMoved, d.DeviceID); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
 }
 
 func (s *SQLiteDB) UnassignDeviceFromOrg(orgID, deviceID string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	_, err := s.db.Exec(`DELETE FROM org_devices WHERE org_id = ? AND device_id = ?`, orgID, deviceID)
-	return err
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	res, err := tx.Exec(`DELETE FROM org_devices WHERE org_id = ? AND device_id = ?`, orgID, deviceID)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		if err := sqliteWazuh(tx, wazuhDeviceMoved, deviceID); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
 }
 
 func (s *SQLiteDB) GetOrgDevice(orgID, deviceID string) (*OrgDevice, error) {

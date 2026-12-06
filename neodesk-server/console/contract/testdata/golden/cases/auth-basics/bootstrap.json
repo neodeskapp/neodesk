@@ -711,7 +711,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=d39a5ae0c5a97adb"
+      "stringsUrl": "/api/console/strings/en?v=67b218f7e8972740"
      },
      "nav": [
       {
@@ -1605,7 +1605,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=d39a5ae0c5a97adb"
+      "stringsUrl": "/api/console/strings/en?v=67b218f7e8972740"
      },
      "nav": [
       {
@@ -2571,7 +2571,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=d39a5ae0c5a97adb"
+      "stringsUrl": "/api/console/strings/en?v=67b218f7e8972740"
      },
      "nav": [
       {
@@ -3638,7 +3638,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=d39a5ae0c5a97adb"
+      "stringsUrl": "/api/console/strings/en?v=67b218f7e8972740"
      },
      "nav": [
       {
@@ -4098,6 +4098,7 @@
       "device.fields_edit",
       "device.fields_restricted",
       "audit.verify",
+      "device.security_view",
       "agent.files",
       "device.shell"
      ],
@@ -4794,7 +4795,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=d39a5ae0c5a97adb"
+      "stringsUrl": "/api/console/strings/en?v=67b218f7e8972740"
      },
      "nav": [
       {
@@ -5300,7 +5301,8 @@
       "user.view",
       "metrics.view",
       "remote_target.view",
-      "audit.verify"
+      "audit.verify",
+      "device.security_view"
      ],
      "server_time_zone": "UTC",
      "sessionPolicy": {
@@ -5995,7 +5997,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=d39a5ae0c5a97adb"
+      "stringsUrl": "/api/console/strings/en?v=67b218f7e8972740"
      },
      "nav": [
       {
@@ -6684,6 +6686,7 @@
       "device.fields_edit",
       "device.fields_restricted",
       "audit.verify",
+      "device.security_view",
       "agent.files",
       "device.shell"
      ],
@@ -7380,7 +7383,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=d39a5ae0c5a97adb"
+      "stringsUrl": "/api/console/strings/en?v=67b218f7e8972740"
      },
      "nav": [
       {
@@ -8069,6 +8072,7 @@
       "device.fields_edit",
       "device.fields_restricted",
       "audit.verify",
+      "device.security_view",
       "agent.files",
       "device.shell"
      ],

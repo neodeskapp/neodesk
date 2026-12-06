@@ -468,3 +468,8 @@
 | 117713 | 4 | `audit.entry` | `wazuh_pack_uninstall_failed` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | – | – |
 | 117714 | 7 | `audit.entry` | `wazuh_pack_uninstalled` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `gdpr_IV_32.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
 | 117715 | 5 | `audit.entry` | `wazuh_pack_staged` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `gdpr_IV_32.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
+| 117716 | 5 | `audit.entry` | `wazuh_agent_linked` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
+| 117717 | 5 | `audit.entry` | `wazuh_agent_unlinked` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
+| 117718 | 5 | `audit.entry` | `wazuh_suggestion_confirmed` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
+| 117719 | 3 | `audit.entry` | `wazuh_suggestion_rejected` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | – | – |
+| 117720 | 3 | `audit.entry` | `wazuh_agents_synced` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | – | – |

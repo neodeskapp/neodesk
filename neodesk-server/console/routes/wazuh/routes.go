@@ -24,6 +24,8 @@
 // The run writes its own audit entry when it ends, as the person who
 // started it. Stages and audit entries hold NeoDesk's words and Wazuh's
 // numbers, never Wazuh's text.
+//
+// The agents, links, suggestions, sync and coverage are in agents.go.
 package wazuh
 
 import (
@@ -70,6 +72,7 @@ func Register(d *kit.Deps) {
 	r.Get(base+"/{id}/pack", h.packStatus, d.RequireAuth, perm)
 	r.Post(base+"/{id}/pack/install", h.packInstall, d.RequireAuth, perm)
 	r.Post(base+"/{id}/pack/uninstall", h.packUninstall, d.RequireAuth, perm)
+	registerAgents(d, h)
 }
 
 func (h *handlers) svc(w http.ResponseWriter, r *http.Request) (*core.Service, bool) {
@@ -323,6 +326,9 @@ func (h *handlers) roles(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) refused(w http.ResponseWriter, r *http.Request, err error) bool {
 	if err == nil {
 		return false
+	}
+	if h.agentRefused(w, r, err) {
+		return true
 	}
 	if bad, ok := core.IsInvalid(err); ok {
 		kit.FailCode(w, r, http.StatusBadRequest, bad.Message, "invalid_"+bad.Field)

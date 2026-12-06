@@ -1,0 +1,397 @@
+package wazuh
+
+// The agents of a connection, their links to devices, the suggestions,
+// the sync and the coverage. Every route under the connection needs
+// server.config; the device's own route needs device.security_view and
+// sits behind the device scope check, so an account that may not see the
+// device learns nothing, not even whether an agent is linked to it.
+//
+//	GET    /api/integrations/wazuh/connections/{id}/agents                 ?status=&linked=&link_kind=&org_id=&outdated=&gone=&search=&offset=&limit=
+//	GET    /api/integrations/wazuh/connections/{id}/agents/{agent}
+//	PUT    /api/integrations/wazuh/connections/{id}/agents/{agent}/link    {device_id}
+//	DELETE /api/integrations/wazuh/connections/{id}/agents/{agent}/link
+//	GET    /api/integrations/wazuh/connections/{id}/suggestions            ?state=open|rejected|all&offset=&limit=
+//	POST   /api/integrations/wazuh/connections/{id}/suggestions/confirm    {pairs: [{agent_id, device_id}]}
+//	POST   /api/integrations/wazuh/connections/{id}/suggestions/reject     {pairs: [{agent_id, device_id}]}
+//	POST   /api/integrations/wazuh/connections/{id}/sync                   run the agent sync now
+//	GET    /api/integrations/wazuh/connections/{id}/coverage
+//	GET    /api/devices/{id}/wazuh                                         the device's linked agents
+
+import (
+	"errors"
+	"fmt"
+	"net/http"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
+)
+
+// SecurityViewPermission is what the device's route needs.
+const SecurityViewPermission = auth.PermDeviceSecurityView
+
+// maxPairs is how many pairs one confirm or reject takes.
+const maxPairs = 500
+
+func registerAgents(d *kit.Deps, h *handlers) {
+	r := d.Router
+	perm := d.RequirePermission(Permission)
+	const base = "/api/integrations/wazuh/connections/{id}"
+	r.Get(base+"/agents", h.agents, d.RequireAuth, perm)
+	r.Get(base+"/agents/{agent}", h.agent, d.RequireAuth, perm)
+	r.Put(base+"/agents/{agent}/link", h.link, d.RequireAuth, perm)
+	r.Delete(base+"/agents/{agent}/link", h.unlink, d.RequireAuth, perm)
+	r.Get(base+"/suggestions", h.suggestions, d.RequireAuth, perm)
+	r.Post(base+"/suggestions/confirm", h.confirm, d.RequireAuth, perm)
+	r.Post(base+"/suggestions/reject", h.reject, d.RequireAuth, perm)
+	r.Post(base+"/sync", h.sync, d.RequireAuth, perm)
+	r.Get(base+"/coverage", h.coverage, d.RequireAuth, perm)
+	r.Get("/api/devices/{id}/wazuh", h.device, d.RequireAuth, d.RequirePermission(SecurityViewPermission))
+}
+
+// queryInt reads a whole number of the query, def when it is missing;
+// ok is false for anything else.
+func queryInt(r *http.Request, name string, def, lo, hi int) (int, bool) {
+	raw := r.URL.Query().Get(name)
+	if raw == "" {
+		return def, true
+	}
+	n, err := strconv.Atoi(raw)
+	if err != nil || n < lo || n > hi {
+		return 0, false
+	}
+	return n, true
+}
+
+func (h *handlers) badQuery(w http.ResponseWriter, r *http.Request, name string) {
+	kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_bad_query", kit.Vars("name", name)), "invalid_"+name)
+}
+
+func (h *handlers) agents(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	q := r.URL.Query()
+	f := core.AgentFilter{Linked: q.Get("linked"), LinkKind: q.Get("link_kind"), OrgID: q.Get("org_id"), Gone: q.Get("gone"),
+		Search: q.Get("search"), Outdated: q.Get("outdated")}
+	if raw := q.Get("status"); raw != "" {
+		for _, st := range strings.Split(raw, ",") {
+			if !oneOf(st, core.AgentStates...) {
+				h.badQuery(w, r, "status")
+				return
+			}
+			f.Status = append(f.Status, st)
+		}
+	}
+	for name, v := range map[string]string{"linked": f.Linked, "outdated": q.Get("outdated")} {
+		if !oneOf(v, "", "yes", "no") {
+			h.badQuery(w, r, name)
+			return
+		}
+	}
+	if !oneOf(f.Gone, "", "no", "yes", "all") {
+		h.badQuery(w, r, "gone")
+		return
+	}
+	if f.LinkKind != "" && !oneOf(f.LinkKind, core.LinkKinds...) {
+		h.badQuery(w, r, "link_kind")
+		return
+	}
+	if len(f.Search) > 200 || len(f.OrgID) > 100 {
+		h.badQuery(w, r, "search")
+		return
+	}
+	var okOffset, okLimit bool
+	f.Offset, okOffset = queryInt(r, "offset", 0, 0, 1<<30)
+	f.Limit, okLimit = queryInt(r, "limit", 50, 1, core.MaxAgentList)
+	if !okOffset || !okLimit {
+		h.badQuery(w, r, "limit")
+		return
+	}
+	list, err := s.Agents(r.Context(), c.ID, f)
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, list)
+}
+
+func oneOf(v string, set ...string) bool {
+	for _, s := range set {
+		if v == s {
+			return true
+		}
+	}
+	return false
+}
+
+func (h *handlers) agent(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	a, err := s.Agent(r.Context(), c.ID, r.PathValue("agent"))
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, a)
+}
+
+func by(r *http.Request) string {
+	if u := kit.User(r); u != nil {
+		return u.Username
+	}
+	return ""
+}
+
+func (h *handlers) link(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	var in struct {
+		DeviceID string `json:"device_id"`
+	}
+	if !h.body(w, r, &in) {
+		return
+	}
+	a, err := s.Link(r.Context(), c.ID, r.PathValue("agent"), strings.TrimSpace(in.DeviceID), by(r))
+	if h.refused(w, r, err) {
+		return
+	}
+	_ = h.d.LogAction(withRefs(r, a.DeviceID, a.OrgID), "wazuh_agent_linked", fmt.Sprintf("%s: agent %s linked to device %s by hand", core.Label(c), a.AgentID, a.DeviceID))
+	v, err := s.Agent(r.Context(), c.ID, a.AgentID)
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, v)
+}
+
+func (h *handlers) unlink(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	a, was, err := s.Unlink(r.Context(), c.ID, r.PathValue("agent"), by(r))
+	if h.refused(w, r, err) {
+		return
+	}
+	if was != "" {
+		_ = h.d.LogAction(withRefs(r, was, s.DeviceOrg(r.Context(), c, was)), "wazuh_agent_unlinked", fmt.Sprintf("%s: agent %s unlinked from device %s", core.Label(c), a.AgentID, was))
+	}
+	v, err := s.Agent(r.Context(), c.ID, a.AgentID)
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, v)
+}
+
+func (h *handlers) suggestions(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	state := r.URL.Query().Get("state")
+	if !oneOf(state, "", "open", "rejected", "all") {
+		h.badQuery(w, r, "state")
+		return
+	}
+	offset, okOffset := queryInt(r, "offset", 0, 0, 1<<30)
+	limit, okLimit := queryInt(r, "limit", 50, 1, core.MaxAgentList)
+	if !okOffset || !okLimit {
+		h.badQuery(w, r, "limit")
+		return
+	}
+	list, err := s.Suggestions(r.Context(), c.ID, state, offset, limit)
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, list)
+}
+
+// pairs reads {pairs: [...]} of a confirm or a reject.
+func (h *handlers) pairs(w http.ResponseWriter, r *http.Request) ([]core.Pair, bool) {
+	var in struct {
+		Pairs []core.Pair `json:"pairs"`
+	}
+	if !h.body(w, r, &in) {
+		return nil, false
+	}
+	if len(in.Pairs) == 0 || len(in.Pairs) > maxPairs {
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_bad_pairs", kit.Vars("max", maxPairs)), "invalid_pairs")
+		return nil, false
+	}
+	for _, p := range in.Pairs {
+		if !core.DeviceIDPattern.MatchString(p.DeviceID) || !core.DeviceIDPattern.MatchString(p.AgentID) {
+			kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_bad_pairs", kit.Vars("max", maxPairs)), "invalid_pairs")
+			return nil, false
+		}
+	}
+	return in.Pairs, true
+}
+
+// withRefs is the request with the audit entry's structured references:
+// the device and its organization.
+func withRefs(r *http.Request, deviceID, orgID string) *http.Request {
+	return r.WithContext(auditlog.WithRefs(r.Context(), deviceID, orgID))
+}
+
+// logPairs writes the audit entries of a bulk action: one per
+// organization of the devices, each naming its pairs and carrying the
+// organization (and the device, when it is one) as references.
+func (h *handlers) logPairs(r *http.Request, c *core.Connection, out []core.Outcome, outcome, action, verb string) {
+	byOrg := map[string][]core.Outcome{}
+	var orgs []string
+	for _, o := range out {
+		if o.Outcome != outcome {
+			continue
+		}
+		if _, ok := byOrg[o.OrgID]; !ok {
+			orgs = append(orgs, o.OrgID)
+		}
+		byOrg[o.OrgID] = append(byOrg[o.OrgID], o)
+	}
+	sort.Strings(orgs)
+	for _, org := range orgs {
+		list := byOrg[org]
+		device := ""
+		if len(list) == 1 {
+			device = list[0].DeviceID
+		}
+		_ = h.d.LogAction(withRefs(r, device, org), action, core.Label(c)+": "+verb+" "+strings.Join(pairList(list, outcome), ", "))
+	}
+}
+
+// pairList names the pairs of one outcome for the audit entry.
+func pairList(out []core.Outcome, outcome string) []string {
+	var list []string
+	for _, o := range out {
+		if o.Outcome == outcome {
+			list = append(list, "agent "+o.AgentID+" to device "+o.DeviceID)
+		}
+	}
+	return list
+}
+
+func (h *handlers) confirm(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	pairs, ok := h.pairs(w, r)
+	if !ok {
+		return
+	}
+	out, err := s.Confirm(r.Context(), c.ID, pairs, by(r))
+	h.logPairs(r, c, out, "confirmed", "wazuh_suggestion_confirmed", "linked")
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, map[string]any{"outcomes": out})
+}
+
+func (h *handlers) reject(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	pairs, ok := h.pairs(w, r)
+	if !ok {
+		return
+	}
+	out, err := s.Reject(r.Context(), c.ID, pairs, by(r))
+	h.logPairs(r, c, out, "rejected", "wazuh_suggestion_rejected", "rejected")
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, map[string]any{"outcomes": out})
+}
+
+func (h *handlers) sync(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	res, err := s.SyncAgentsNow(r.Context(), c.ID)
+	if h.refused(w, r, err) {
+		return
+	}
+	outcome := "ok"
+	switch {
+	case res.Error != "":
+		outcome = "failed: " + res.Error
+	case !res.Complete:
+		outcome = "read part of the list"
+	}
+	_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_agents_synced", fmt.Sprintf("%s: %s; %d agents, %d new, %d gone, %d linked, %d unlinked, %d requests",
+		core.Label(c), outcome, res.Agents, res.New, res.Gone, res.Linked, res.Unlinked, res.Requests))
+	kit.OK(w, r, res)
+}
+
+func (h *handlers) coverage(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	cov, err := s.Coverage(r.Context(), c.ID)
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, cov)
+}
+
+// device answers the agents linked to a device. The device scope check
+// in front of every /api/devices/{id} route refuses a device the account
+// may not see; it is checked here again.
+func (h *handlers) device(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.svc(w, r)
+	if !ok {
+		return
+	}
+	ctx := r.Context()
+	id := r.PathValue("id")
+	dev := h.d.Backend.GetDeviceByID(ctx, id, false)
+	if dev == nil {
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "devices.not_found", nil))
+		return
+	}
+	if allowed, err := h.d.DeviceGroups.UserCanAccessDevice(ctx, kit.User(r), dev); err != nil {
+		h.fail(w, r, err)
+		return
+	} else if !allowed {
+		kit.Fail(w, r, http.StatusForbidden, kit.T(r, "errors.forbidden", nil))
+		return
+	}
+	agents, err := s.DeviceAgents(ctx, id)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	kit.OK(w, r, map[string]any{"device_id": id, "agents": agents})
+}
+
+// agentRefused answers the errors of the agent routes; false when err is
+// none of them.
+func (h *handlers) agentRefused(w http.ResponseWriter, r *http.Request, err error) bool {
+	switch {
+	case errors.Is(err, core.ErrAgentNotFound):
+		kit.FailCode(w, r, http.StatusNotFound, kit.T(r, "api_errors.wazuh_agent_not_found", nil), "agent_not_found")
+	case errors.Is(err, core.ErrAgentGone):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_gone", nil), "agent_gone")
+	case errors.Is(err, core.ErrLinkConflict):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_link_conflict", nil), "link_conflict")
+	case errors.Is(err, core.ErrDeviceNotVisible):
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_device_not_visible", nil), "invalid_device_id")
+	case errors.Is(err, core.ErrSyncRunning):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_sync_running", nil), "busy")
+	case errors.Is(err, core.ErrSyncOff):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_sync_off", nil), "sync_off")
+	default:
+		return false
+	}
+	return true
+}

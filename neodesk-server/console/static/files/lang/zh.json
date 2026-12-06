@@ -2584,6 +2584,11 @@
     "action_device_token_refused": "设备令牌多次被拒绝",
     "action_wazuh_events_changed": "已更改向 Wazuh 发送事件的设置",
     "action_wazuh_events_tested": "已测试向 Wazuh 发送事件",
+    "action_wazuh_agent_linked": "Wazuh：代理已关联到设备",
+    "action_wazuh_agent_unlinked": "Wazuh：代理已取消与设备的关联",
+    "action_wazuh_suggestion_confirmed": "Wazuh：已确认建议的关联",
+    "action_wazuh_suggestion_rejected": "Wazuh：已拒绝建议的关联",
+    "action_wazuh_agents_synced": "Wazuh：已同步代理",
     "action_wazuh_pack_install_failed": "Wazuh：内容包安装失败",
     "action_wazuh_pack_installed": "Wazuh：已安装内容包",
     "action_wazuh_pack_uninstall_failed": "Wazuh：内容包移除失败",
@@ -3423,7 +3428,8 @@
     "token_name_hint": "{name}（{hint}）",
     "token_revoked": "{token}，之后已吊销",
     "token_expired": "{token}，之后已过期",
-    "token_deleted": "{hint}，之后已删除"
+    "token_deleted": "{hint}，之后已删除",
+    "can_device_security_view": "可以查看设备的安全数据"
   },
   "folders": {
     "title": "文件夹",
@@ -5473,7 +5479,9 @@
     "perm_device_fields_edit": "编辑设备字段",
     "help_device_fields_edit": "为一台或多台设备设置和清除设备字段的值。拥有服务器级角色，或作为组织的所有者或管理员时，还可定义其字段。",
     "perm_device_fields_restricted": "查看受限设备字段",
-    "help_device_fields_restricted": "查看标记为受限的字段（如合同价格或内部备注）及其值。"
+    "help_device_fields_restricted": "查看标记为受限的字段（如合同价格或内部备注）及其值。",
+    "perm_device_security_view": "查看设备的安全数据",
+    "help_device_security_view": "查看该账户可见设备的安全数据：与设备关联的 Wazuh 代理及其状态、版本和最后联系时间。"
   },
   "tokens": {
     "title": "设备令牌",
@@ -11766,6 +11774,14 @@
     "min_version_whole_number": "min_version 必须是 0 到 {max} 之间的整数",
     "wazuh_setup_running": "此连接正在进行设置或删除。完成后请重试。",
     "wazuh_connection_changed_meanwhile": "在此期间连接已更改。请重新加载并重复更改。",
+    "wazuh_agent_not_found": "此连接没有该 ID 的代理。",
+    "wazuh_agent_gone": "Wazuh 已不再列出此代理。",
+    "wazuh_link_conflict": "设备或代理已有关联。请先移除该关联。",
+    "wazuh_device_not_visible": "此连接无法关联到该设备：设备不存在或属于其他组织。",
+    "wazuh_sync_off": "此连接的代理同步已关闭，或连接本身已关闭。",
+    "wazuh_sync_running": "此连接正在同步。请在完成后重试。",
+    "wazuh_bad_query": "查询参数 {name} 无效。",
+    "wazuh_bad_pairs": "请发送 1 到 {max} 对，每对包含 agent_id 和 device_id。",
     "wazuh_pack_busy": "内容包的另一次运行正在进行，或正在还原中途停止的运行。请在其结束后重试。",
     "wazuh_pack_in_work": "内容包的运行正在此连接上进行，或仍需放回之前的文件。请等待其结束。",
     "neopbx_failed": "无法读取或保存 NeoPBX 链接。",

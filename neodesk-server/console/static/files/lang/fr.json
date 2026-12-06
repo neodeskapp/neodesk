@@ -2588,6 +2588,11 @@
     "action_device_token_refused": "Jetons d'appareil refusés à répétition",
     "action_wazuh_events_changed": "Paramètres d’envoi des événements à Wazuh modifiés",
     "action_wazuh_events_tested": "Envoi des événements à Wazuh testé",
+    "action_wazuh_agent_linked": "Wazuh : agent lié à un appareil",
+    "action_wazuh_agent_unlinked": "Wazuh : agent délié de son appareil",
+    "action_wazuh_suggestion_confirmed": "Wazuh : liens suggérés confirmés",
+    "action_wazuh_suggestion_rejected": "Wazuh : liens suggérés refusés",
+    "action_wazuh_agents_synced": "Wazuh : agents synchronisés",
     "action_wazuh_pack_install_failed": "Wazuh : échec de l'installation du pack de contenu",
     "action_wazuh_pack_installed": "Wazuh : pack de contenu installé",
     "action_wazuh_pack_uninstall_failed": "Wazuh : échec de la suppression du pack de contenu",
@@ -3444,7 +3449,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, révoqué depuis",
     "token_expired": "{token}, expiré depuis",
-    "token_deleted": "{hint}, supprimé depuis"
+    "token_deleted": "{hint}, supprimé depuis",
+    "can_device_security_view": "Peut voir les données de sécurité des appareils"
   },
   "folders": {
     "title": "Dossiers",
@@ -5494,7 +5500,9 @@
     "perm_device_fields_edit": "Modifier les champs d'appareil",
     "help_device_fields_edit": "Définir et effacer les valeurs des champs d'appareil, pour un ou plusieurs appareils. Avec un rôle au niveau du serveur, ou en tant que propriétaire ou administrateur d'une organisation, définir aussi ses champs.",
     "perm_device_fields_restricted": "Voir les champs d'appareil restreints",
-    "help_device_fields_restricted": "Voir les champs marqués comme restreints, comme les prix de contrat ou les notes internes, et leurs valeurs."
+    "help_device_fields_restricted": "Voir les champs marqués comme restreints, comme les prix de contrat ou les notes internes, et leurs valeurs.",
+    "perm_device_security_view": "Voir les données de sécurité des appareils",
+    "help_device_security_view": "Voir les données de sécurité des appareils que le compte peut voir : l'agent Wazuh lié à un appareil, avec son état, sa version et son dernier contact."
   },
   "tokens": {
     "title": "Jetons d'appareil",
@@ -11770,6 +11778,14 @@
     "min_version_whole_number": "min_version doit être un nombre entier de 0 à {max}",
     "wazuh_setup_running": "Une configuration ou une suppression est en cours sur cette connexion. Réessayez quand elle sera terminée.",
     "wazuh_connection_changed_meanwhile": "La connexion a changé entre-temps. Rechargez-la et refaites la modification.",
+    "wazuh_agent_not_found": "Cette connexion n'a aucun agent avec cet ID.",
+    "wazuh_agent_gone": "Wazuh ne liste plus cet agent.",
+    "wazuh_link_conflict": "L'appareil ou l'agent est déjà lié. Supprimez d'abord ce lien.",
+    "wazuh_device_not_visible": "Cette connexion ne peut pas être liée à cet appareil : il n'existe pas ou appartient à une autre organisation.",
+    "wazuh_sync_off": "La synchronisation des agents est désactivée pour cette connexion, ou la connexion est désactivée.",
+    "wazuh_sync_running": "Une synchronisation de cette connexion est en cours. Réessayez quand elle sera terminée.",
+    "wazuh_bad_query": "Le paramètre de requête {name} n'est pas valide.",
+    "wazuh_bad_pairs": "Envoyez entre 1 et {max} paires, chacune avec un agent_id et un device_id.",
     "wazuh_pack_busy": "Une autre exécution du pack de contenu est en cours, ou une exécution arrêtée à mi-chemin est en cours de restauration. Réessayez quand elle sera terminée.",
     "wazuh_pack_in_work": "Une exécution du pack de contenu travaille sur cette connexion ou doit encore remettre des fichiers d'avant. Attendez qu'elle soit terminée.",
     "neopbx_failed": "La liaison NeoPBX n'a pas pu être lue ni enregistrée.",
