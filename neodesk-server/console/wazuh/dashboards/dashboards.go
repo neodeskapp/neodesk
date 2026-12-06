@@ -47,6 +47,13 @@ func panelFields() fields {
 	}
 	for _, field := range catalogue.Fields() {
 		f.catalogue[field.Path] = field
+		if len(field.Values) != 0 {
+			allowed := make(map[string]bool, len(field.Values))
+			for _, value := range field.Values {
+				allowed[value] = true
+			}
+			f.values[field.Path] = allowed
+		}
 	}
 	for _, row := range catalogue.Rows() {
 		if row.Type != "" {
@@ -101,9 +108,13 @@ func (f fields) clause(c condition) (properties, error) {
 		}
 		field, err := f.require(c.field, "keyword")
 		return properties{"terms": properties{field: c.values}}, err
-	case "exists":
+	case "exists", "missing":
 		field, err := f.require(c.field, "keyword", "number", "date")
-		return properties{"exists": properties{"field": field}}, err
+		clause := properties{"exists": properties{"field": field}}
+		if c.kind == "missing" {
+			return properties{"bool": properties{"must_not": []properties{clause}}}, err
+		}
+		return clause, err
 	case "range":
 		field, err := f.require(c.field, "number")
 		return properties{"range": properties{field: properties{"gte": c.minimum}}}, err

@@ -129,14 +129,6 @@ def samples():
             if vector["case"] != "row":
                 continue
             event = json.loads(vector["event"])
-            nd = event["neodesk"]
-            # The older catalogue's vectors omit these optional fields. Use
-            # the real rules with realistic payloads that exercise the panels.
-            if nd["event"]["type"] == "session.started":
-                nd["session"].setdefault("kind", "remote")
-                nd["session"].setdefault("unattended", "no")
-            if nd["event"]["type"] == "session.ended":
-                nd["session"].setdefault("duration_s", 42)
             rule = {"groups": vector["groups"], "id": str(117000 + vector["offset"]), "level": vector["level"]}
             yield event, {"data": event, "rule": rule}
 
@@ -219,6 +211,8 @@ def check_field(field, expected, types, cached):
 
 def filter_matches(clause, doc):
     kind, term = next(iter(clause.items()))
+    if kind == "bool":
+        return not any(filter_matches(filter_, doc) for filter_ in term["must_not"])
     if kind == "exists":
         return value(doc, term["field"]) is not None
     field, test = next(iter(term.items()))
@@ -234,7 +228,11 @@ def filter_matches(clause, doc):
 
 def verify_filter(clause, types, cached):
     kind, term = next(iter(clause.items()))
-    if kind == "exists":
+    if kind == "bool":
+        require(term.keys() == {"must_not"} and term["must_not"], "expected a nonempty negated filter")
+        for filter_ in term["must_not"]:
+            verify_filter(filter_, types, cached)
+    elif kind == "exists":
         check_field(term["field"], field_type(term["field"]), types, cached)
     else:
         require(kind in {"terms", "range"}, f"unsupported filter {kind}")

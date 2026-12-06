@@ -35,6 +35,8 @@ func TestCatalogueFilters(t *testing.T) {
 		oneOf(eventType, "session.started"),
 		oneOf(category, "session"),
 		oneOf(action, "unattended_caller_refused"),
+		oneOf("neodesk.event.outcome", "failure"),
+		oneOf(summary, "yes"),
 	} {
 		if _, err := f.clause(filter); err != nil {
 			t.Fatal(err)

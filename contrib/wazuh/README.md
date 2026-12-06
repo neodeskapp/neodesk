@@ -121,14 +121,23 @@ installing the rules and sending NeoDesk events.
 | Dashboard | What it shows |
 |---|---|
 | NeoDesk overview | Events by category and alert level, top rules, devices and actors, and the latest events with links to NeoDesk |
-| NeoDesk remote sessions | Starts by time, kind, transport and attendance, top operators and devices, starts by UTC hour, unattended refusals and recent sessions with their duration |
+| NeoDesk remote sessions | Starts by time, kind, transport and attendance, top operators and devices, starts by UTC hour, refusals by time and reason, file transfers by time and direction, alarms by kind, and recent session activity |
 | NeoDesk sign-ins and accounts | Successes and failures, failures by address and by account when recorded, lockouts, second-factor events and account or role changes |
-| NeoDesk administration and fleet | Audit entries by category, audit entries at level 7 or higher, access changes, and backup and recording activity |
+| NeoDesk administration and fleet | Audit entries by category, audit entries at level 7 or higher, access changes, backup and recording activity, task starts by type and account, and fleet run status and failures |
+| NeoDesk security events | Security reports over time by type, by reason and by address, relay node reports, device token refusals, waiting join requests, and suppression summaries |
 
 The time picker uses the alert timestamp, when Wazuh handled the event.
 Panels for specific event types fill in as those events reach the alerts index.
 The dashboard file references your tenant's existing `wazuh-alerts-*`
 index pattern.
+
+File transfer charts count reports from devices. The latest transfers show
+direction, file count and size when recorded. File names and paths are
+available in the underlying event only when the forwarding target enables them.
+
+The security charts count alert records. Relay nodes and device token checks
+can report several occurrences in one alert. The **Security event suppression
+summaries** table shows separately how many reports a cap omitted.
 
 ### Prepare the alert fields
 
@@ -156,7 +165,7 @@ added later. The same step is needed on OpenSearch Dashboards 2.19.6
 In the dashboard UI, open **Dashboard Management →
 Saved objects → Import** and select
 [`neodesk-dashboards.ndjson`](dashboards/neodesk-dashboards.ndjson). Enable
-overwrite for updates. The four dashboards appear under **Dashboards**.
+overwrite for updates. The five dashboards appear under **Dashboards**.
 
 To import with the script, run this from `contrib/wazuh/` with the dashboard
 URL and a login that can write saved objects in your tenant.
@@ -181,7 +190,7 @@ formats.
 ### Remove
 
 Run the same import command with `--remove` to delete these dashboards
-and their panels by saved object ID. In the UI, you can delete the four
+and their panels by saved object ID. In the UI, you can delete the five
 dashboards and their NeoDesk searches and visualizations under **Saved
 objects**. The alerts index pattern and its field formats stay in place.
 
