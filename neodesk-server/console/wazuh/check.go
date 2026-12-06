@@ -102,15 +102,16 @@ func (s *Service) Test(ctx context.Context, id string) (*TestResult, error) {
 		c.Version, c.ClusterName, c.DetectedMS = res.Version, res.Cluster.Name, now.UnixMilli()
 	}
 	c.LastTestMS, c.LastTestOK = now.UnixMilli(), res.OK
-	if raw, err := json.Marshal(res); err == nil {
-		c.LastTest = string(raw)
+	res.Stored = true
+	raw, err := json.Marshal(res)
+	if err != nil {
+		return nil, err
 	}
+	c.LastTest = string(raw)
 	switch err := updateFindings(ctx, s.o.DB, c); {
-	case err == nil:
-		res.Stored = true
 	case errors.Is(err, ErrChanged):
 		res.Stored = false
-	default:
+	case err != nil:
 		return nil, err
 	}
 	return res, nil

@@ -8,13 +8,15 @@
 
     1. Webhooks                     lib/integrations/WebhooksSection.svelte
     2. Notification channels        lib/integrations/ChannelsSection.svelte
-    3. Ticket sync and mail intake  (part 3)
-    4. Inventory sync               (part 4)
+    3. Wazuh                        lib/integrations/wazuh/WazuhSection.svelte
+    4. Ticket sync and mail intake  (part 3)
+    5. Inventory sync               (part 4)
 
   A section gets `targets` and reads its own kinds with targets.ofKind();
   after a change it calls targets.put() or targets.drop(), so the notice
   follows. Nothing is drawn for a part that isn't there. The organizations
-  and device groups the sheets scope to load once here too.
+  and device groups the sheets scope to load once here too. Wazuh loads
+  its connections from its own list route.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -22,6 +24,7 @@
 	import ChannelsSection from '#lib/integrations/ChannelsSection.svelte';
 	import { IntegrationTargets } from '#lib/integrations/targets.svelte.ts';
 	import { switchedOff } from '#lib/integrations/webhooks.ts';
+	import WazuhSection from '#lib/integrations/wazuh/WazuhSection.svelte';
 	import WebhooksSection from '#lib/integrations/WebhooksSection.svelte';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Notice from '#lib/ui/Notice.svelte';
@@ -43,7 +46,8 @@
 
 	const sections = $derived([
 		{ id: 'webhooks-section', label: tf('webhooks.title', 'Webhooks') },
-		{ id: 'channels-section', label: tf('channels.ui.title', 'Notification channels') }
+		{ id: 'channels-section', label: tf('channels.ui.title', 'Notification channels') },
+		{ id: 'wazuh-section', label: t('wazuh.title') }
 		// part 3 and 4 add their section's link here
 	]);
 </script>
@@ -89,6 +93,7 @@
 			<!-- part 3: <TicketSyncSection /> and <MailIntakeSection /> -->
 			<!-- part 4: <InventorySyncSection /> -->
 		{/if}
+		<WazuhSection />
 	</SettingsBody>
 {/if}
 

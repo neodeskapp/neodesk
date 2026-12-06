@@ -483,6 +483,40 @@ func (s *Service) Connections(ctx context.Context) ([]*Connection, error) {
 	return listConnections(ctx, s.o.DB)
 }
 
+// OrganizationScope is the name and ID needed to choose a connection's scope.
+type OrganizationScope struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// OrganizationScopes lists the eligible owners. The signal server owns the
+// organizations table, so a standalone console may have only server scope.
+func (s *Service) OrganizationScopes(ctx context.Context) ([]OrganizationScope, error) {
+	db := s.o.DB
+	var exists bool
+	err := db.QueryRow(ctx, db.Pick(
+		`SELECT EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'organizations')`,
+		`SELECT to_regclass('organizations') IS NOT NULL`,
+	)).Scan(&exists)
+	scopes := []OrganizationScope{}
+	if err != nil || !exists {
+		return scopes, err
+	}
+	rows, err := db.Query(ctx, `SELECT id, name FROM organizations ORDER BY name, id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var scope OrganizationScope
+		if err := rows.Scan(&scope.ID, &scope.Name); err != nil {
+			return nil, err
+		}
+		scopes = append(scopes, scope)
+	}
+	return scopes, rows.Err()
+}
+
 // Connection loads one; ErrNotFound when it is not there.
 func (s *Service) Connection(ctx context.Context, id string) (*Connection, error) {
 	return loadConnection(ctx, s.o.DB, id)
@@ -627,7 +661,7 @@ func (s *Service) orgMissing(ctx context.Context, c *Connection) bool {
 // deleted by the signal server, outside the console, so this runs every
 // minute (Run) under a lease.
 func (s *Service) PruneOrganizations(ctx context.Context) {
-	rows, err := s.o.DB.Query(ctx, `SELECT `+columns+` FROM wazuh_connections WHERE scope = ?`, ScopeOrganization)
+	rows, err := s.o.DB.Query(ctx, `SELECT `+connectionSelectColumns+` FROM wazuh_connections WHERE scope = ?`, ScopeOrganization)
 	if err != nil {
 		return
 	}

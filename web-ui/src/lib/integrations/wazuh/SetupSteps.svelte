@@ -1,0 +1,36 @@
+<script lang="ts">
+	import type { SetupStep } from '#lib/api/wazuh.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import Status from '#lib/ui/Status.svelte';
+
+	let { steps }: { steps: SetupStep[] } = $props();
+</script>
+
+{#if steps.length}
+	<ol>
+		{#each steps as step, i (i)}
+			<li>
+				<span>{t(`wazuh.side_${step.target}`)} <code>{step.what}</code></span>
+				<Status tone={step.error ? 'danger' : 'good'} label={t(`wazuh.step_${step.done || 'failed'}`)} />
+				{#if step.error}<p>{step.error}</p>{/if}
+			</li>
+		{/each}
+	</ol>
+{/if}
+
+<style>
+	ol {
+		margin: 0;
+		padding-inline-start: var(--space-5);
+		overflow-wrap: anywhere;
+	}
+	li {
+		margin-block: var(--space-2);
+	}
+	li > span {
+		margin-inline-end: var(--space-2);
+	}
+	p {
+		margin: 0;
+	}
+</style>

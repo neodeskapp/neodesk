@@ -236,6 +236,10 @@ func loadLoopback(ctx context.Context, q store.Querier, id string) (*LoopbackRes
 	if err := q.QueryRow(ctx, `SELECT event_loopback FROM wazuh_connections WHERE id = ?`, id).Scan(&raw); err != nil {
 		return nil, err
 	}
+	return parseLoopback(raw)
+}
+
+func parseLoopback(raw string) (*LoopbackResult, error) {
 	if raw == "" {
 		return nil, nil
 	}

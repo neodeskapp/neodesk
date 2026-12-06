@@ -21710,12 +21710,47 @@
              "type": "array",
              "description": "The connections, oldest first",
              "items": {
-              "$ref": "#/components/schemas/WazuhConnection"
+              "allOf": [
+               {
+                "$ref": "#/components/schemas/WazuhConnection"
+               },
+               {
+                "type": "object",
+                "properties": {
+                 "events": {
+                  "$ref": "#/components/schemas/WazuhEventStatus"
+                 }
+                },
+                "required": [
+                 "events"
+                ]
+               }
+              ]
+             }
+            },
+            "organizations": {
+             "type": "array",
+             "description": "Organization scopes available to a Wazuh connection, ordered by name. This list requires server.config.",
+             "items": {
+              "type": "object",
+              "properties": {
+               "id": {
+                "type": "string"
+               },
+               "name": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "id",
+               "name"
+              ]
              }
             }
            },
            "required": [
-            "connections"
+            "connections",
+            "organizations"
            ]
           }
          },
@@ -122670,6 +122705,60 @@
       "description": "Wazuh manager's syslog address, tcp:// or udp://. Required for syslog mode. Wazuh's syslog input uses no TLS."
      }
     }
+   },
+   "WazuhEventStatus": {
+    "type": "object",
+    "description": "The state of event delivery and of the last loopback check for a connection.",
+    "properties": {
+     "enabled": {
+      "type": "boolean",
+      "description": "Whether new events are queued. Switching off pauses deliveries already queued.",
+      "default": false
+     },
+     "mode": {
+      "type": "string",
+      "description": "The destination. In file mode the host agent sends these events to its enrolled manager, including events scoped to one organization. API mode works with Wazuh 4.8 and later 4.x releases. Syslog sends to the manager input.",
+      "enum": [
+       "file",
+       "api",
+       "syslog"
+      ],
+      "default": "file"
+     },
+     "state": {
+      "type": "string",
+      "description": "Current readiness of the target.",
+      "enum": [
+       "disabled",
+       "ready",
+       "checking_version",
+       "unsupported",
+       "unavailable"
+      ]
+     },
+     "reason": {
+      "type": "string",
+      "description": "Why the target is unavailable or unsupported, or empty."
+     },
+     "last_loopback": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/WazuhLoopbackResult"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Latest stored heartbeat check, including a pending check, or null before a check runs."
+     }
+    },
+    "required": [
+     "enabled",
+     "mode",
+     "state",
+     "reason",
+     "last_loopback"
+    ]
    },
    "WazuhEventTarget": {
     "type": "object",

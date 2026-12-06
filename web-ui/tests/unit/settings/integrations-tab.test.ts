@@ -72,6 +72,7 @@ const slack = {
 function routes(extra: Record<string, unknown> = {}) {
 	return serve({
 		'GET /api/integrations/events': { events: EVENTS, payload_version: 1 },
+		'GET /api/integrations/wazuh/connections': { connections: [], organizations: [] },
 		[`GET ${TARGETS}`]: { targets: [hook, slack] },
 		'GET /api/panel/org': { organizations: [{ id: 'org_1', name: 'Fernhill' }] },
 		'GET /api/device-groups': { groups: [] },

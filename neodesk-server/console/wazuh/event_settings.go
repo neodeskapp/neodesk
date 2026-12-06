@@ -156,20 +156,28 @@ func (s *Service) EventTarget(ctx context.Context, id string) (EventTarget, erro
 	if err != nil {
 		return EventTarget{}, err
 	}
-	st, err := s.eventSettings(ctx, id)
+	target, err := s.EventTargetOf(ctx, c)
 	if err != nil {
 		return EventTarget{}, err
 	}
-	last, err := loadLoopback(ctx, s.o.DB, id)
+	target.ServerInstance, err = s.installationID(ctx)
 	if err != nil {
 		return EventTarget{}, err
 	}
-	instance, err := s.installationID(ctx)
+	return target, nil
+}
+
+// EventTargetOf builds the event target from the same row as the connection.
+func (s *Service) EventTargetOf(ctx context.Context, c *Connection) (EventTarget, error) {
+	st, err := readEventSettings(c.eventSettingsJSON)
+	if err != nil {
+		return EventTarget{}, err
+	}
+	last, err := parseLoopback(c.loopbackJSON)
 	if err != nil {
 		return EventTarget{}, err
 	}
 	view := s.eventView(ctx, c, st)
-	view.ServerInstance = instance
 	view.LastLoopback = last
 	return view, nil
 }

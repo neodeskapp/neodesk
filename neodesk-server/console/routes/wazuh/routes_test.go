@@ -49,7 +49,8 @@ type view struct {
 	Version         string `json:"version"`
 	LastTestOK      bool   `json:"last_test_ok"`
 	LastTest        *struct {
-		OK bool `json:"ok"`
+		OK     bool `json:"ok"`
+		Stored bool `json:"stored"`
 	} `json:"last_test"`
 }
 
@@ -164,8 +165,21 @@ func TestConnectionsNeedServerConfigAndKeepPasswordsMasked(t *testing.T) {
 			t.Errorf("test: %+v", tested)
 		}
 		data(t, a.Do("GET", base+"/"+made.ID, ""), &got)
-		if got.Version != "4.14.11" || !got.LastTestOK || got.LastTest == nil || !got.LastTest.OK {
+		if got.Version != "4.14.11" || !got.LastTestOK || got.LastTest == nil || !got.LastTest.OK || !got.LastTest.Stored {
 			t.Errorf("after the test: %+v", got)
+		}
+		c, err = w.Server.Deps().Wazuh.Connection(t.Context(), made.ID)
+		if err != nil || !strings.Contains(c.LastTest, `"stored":true`) {
+			t.Fatalf("the stored test needs its Stored flag: %v", err)
+		}
+		legacy := strings.Replace(c.LastTest, `"stored":true`, `"stored":false`, 1)
+		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET last_test = ? WHERE id = ?`, legacy, made.ID); err != nil {
+			t.Fatal(err)
+		}
+		got.LastTest = nil
+		data(t, a.Do("GET", base+"/"+made.ID, ""), &got)
+		if got.LastTest == nil || !got.LastTest.Stored {
+			t.Errorf("an earlier report loaded from storage: %+v", got.LastTest)
 		}
 
 		var roles struct {
@@ -360,4 +374,47 @@ func TestEventLoopbackRouteStoresTheResult(t *testing.T) {
 	if target.LastLoopback == nil || target.LastLoopback.CheckedAt != result.CheckedAt {
 		t.Fatalf("stored check: %+v", target.LastLoopback)
 	}
+}
+
+func TestConnectionListIncludesScopesAndEventState(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := routetest.New(t, routetest.Options{DB: db})
+		ctx := t.Context()
+		if _, err := db.Exec(ctx, `CREATE TABLE IF NOT EXISTS organizations (id TEXT PRIMARY KEY, name TEXT NOT NULL)`); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(ctx, `INSERT INTO organizations (id, name) VALUES (?, ?)`, "e2e-wazuh-org", "Wazuh branch office"); err != nil {
+			t.Fatal(err)
+		}
+		a := w.As("admin")
+		var made view
+		data(t, a.Do("POST", base, `{"name":"Branch","scope":"organization","org_id":"e2e-wazuh-org","api_url":"https://wazuh.example.com:55000"}`), &made)
+		events := base + "/" + made.ID + "/events"
+		data(t, a.Do("PATCH", events, `{"enabled":true,"mode":"syslog","syslog_address":"tcp://wazuh.example.com:514"}`), nil)
+		data(t, a.Do("POST", events+"/test", "{}"), nil)
+
+		var listed struct {
+			Connections []struct {
+				ID     string `json:"id"`
+				Events struct {
+					Enabled      bool                 `json:"enabled"`
+					Mode         string               `json:"mode"`
+					State        string               `json:"state"`
+					LastLoopback *core.LoopbackResult `json:"last_loopback"`
+				} `json:"events"`
+			} `json:"connections"`
+			Organizations []core.OrganizationScope `json:"organizations"`
+		}
+		data(t, a.Do("GET", base, ""), &listed)
+		if len(listed.Organizations) != 1 || listed.Organizations[0] != (core.OrganizationScope{ID: "e2e-wazuh-org", Name: "Wazuh branch office"}) {
+			t.Fatalf("organization scopes = %+v", listed.Organizations)
+		}
+		if len(listed.Connections) != 1 || listed.Connections[0].ID != made.ID {
+			t.Fatalf("connections = %+v", listed.Connections)
+		}
+		status := listed.Connections[0].Events
+		if !status.Enabled || status.Mode != "syslog" || status.State != "ready" || status.LastLoopback == nil || status.LastLoopback.State != "pending" {
+			t.Fatalf("event status = %+v", status)
+		}
+	})
 }
