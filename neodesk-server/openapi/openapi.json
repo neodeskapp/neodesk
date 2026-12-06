@@ -22848,7 +22848,7 @@
    "post": {
     "operationId": "wazuhEventsTest",
     "summary": "Check that events reach Wazuh",
-    "description": "Queues an internal heartbeat through this target and looks for it in the indexer with the connection's read-only user. Reports the stage that reached the end of the check. Writes wazuh_events_tested to the audit log.",
+    "description": "Schedules an internal heartbeat through this target and returns its pending state immediately. Poll GET on the event target for the result in last_loopback. Writes wazuh_events_tested to the audit log.",
     "tags": [
      "wazuh"
     ],
@@ -122573,6 +122573,8 @@
       "type": "string",
       "description": "Result of the check.",
       "enum": [
+       "pending",
+       "not_checked",
        "not_sent",
        "indexer_unreadable",
        "not_found",
@@ -122581,9 +122583,11 @@
      },
      "stage": {
       "type": "string",
-      "description": "Stage that determined the result.",
+      "description": "Stage in progress or the stage that determined the result. Indexer_login means a reader address or login has not been configured.",
       "enum": [
+       "queued",
        "delivery",
+       "indexer_login",
        "indexer",
        "pipeline",
        "complete"

@@ -72,7 +72,7 @@ func (h *handlers) testEvents(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	result, err := s.TestEvents(r.Context(), h.d.Integrations, c.ID)
+	result, err := s.StartEventTest(r.Context(), c.ID)
 	if h.refused(w, r, err) {
 		return
 	}

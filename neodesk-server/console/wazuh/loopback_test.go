@@ -17,7 +17,7 @@ func TestEventLoopbackStages(t *testing.T) {
 	}{
 		{"disabled", "not_sent", "delivery"},
 		{"writer failed", "not_sent", "delivery"},
-		{"no indexer login", "indexer_unreadable", "indexer"},
+		{"no indexer login", "not_checked", "indexer_login"},
 		{"indexer denied", "indexer_unreadable", "indexer"},
 		{"timed out", "indexer_unreadable", "indexer"},
 		{"failed shard", "indexer_unreadable", "indexer"},
@@ -94,6 +94,14 @@ func TestEventLoopbackStages(t *testing.T) {
 				}
 			}()
 			t.Cleanup(func() { stop(); <-stopped })
+			pending, err := s.StartEventTest(ctx, c.ID)
+			if err != nil || pending.State != "pending" || pending.Stage != "queued" {
+				t.Fatalf("start check: %+v (%v)", pending, err)
+			}
+			repeat, err := s.StartEventTest(ctx, c.ID)
+			if err != nil || repeat.CheckedAt != pending.CheckedAt {
+				t.Fatalf("duplicate check: %+v (%v)", repeat, err)
+			}
 			result, err := s.testEvents(ctx, q, c.ID, loopbackTiming{delivery: 10 * time.Second, search: 750 * time.Millisecond, poll: 25 * time.Millisecond})
 			if err != nil || result.State != tc.state || result.Stage != tc.stage || result.Message == "" {
 				t.Fatalf("loopback = %+v (%v), want %s %s", result, err, tc.state, tc.stage)

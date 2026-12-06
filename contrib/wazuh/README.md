@@ -382,10 +382,12 @@ TCP sends a newline after each frame and UDP sends one frame per datagram.
 ### Checking the delivery path
 
 Run `neodesk wazuh events-test <id>` to send a heartbeat through the
-ordered queue and look for it in the indexer. A cluster checks each
-enabled target hourly. The result appears on the event target and in
-Prometheus metrics.
+ordered queue and look for it in the indexer. The command returns a
+pending check. Read the result with `neodesk wazuh events-show <id>`.
+A cluster checks enabled targets hourly, up to four at a time. The
+result appears on the event target and in Prometheus metrics.
 
+A connection with no indexer reader is reported as `not_checked`.
 The check distinguishes a heartbeat that was never sent, a failed or
 incomplete indexer search, a heartbeat missing after the wait, and an
 alert found with its elapsed time. When the search works but the

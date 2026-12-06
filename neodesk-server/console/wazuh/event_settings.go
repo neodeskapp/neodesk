@@ -68,6 +68,8 @@ func ensureEventSettings(ctx context.Context, db *store.DB) error {
 			{"event_api_requests", "TEXT NOT NULL DEFAULT '[]'"},
 			{"event_loopback", "TEXT NOT NULL DEFAULT ''"},
 			{"event_loopback_at_ms", db.Pick("INTEGER", "BIGINT") + " NOT NULL DEFAULT 0"},
+			{"event_loopback_pending", "INTEGER NOT NULL DEFAULT 0"},
+			{"event_loopback_claim_ms", db.Pick("INTEGER", "BIGINT") + " NOT NULL DEFAULT 0"},
 		} {
 			if !db.IsPostgres() {
 				var n int
@@ -228,7 +230,7 @@ func (s *Service) UpdateEventTarget(ctx context.Context, c *Connection, in Event
 	}
 	file := boolInt(st.Enabled && st.Mode == ModeFile)
 	err = affected(s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET event_settings = ?, event_enabled = ?,
-		event_file = ?, event_loopback = '', event_loopback_at_ms = 0, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(s.o.DB),
+		event_file = ?, event_loopback = '', event_loopback_at_ms = 0, event_loopback_pending = 0, event_loopback_claim_ms = 0, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(s.o.DB),
 		string(raw), boolInt(st.Enabled), file, s.o.Now().UnixMilli(), c.ID, c.Revision))
 	if err != nil && file != 0 {
 		var other string

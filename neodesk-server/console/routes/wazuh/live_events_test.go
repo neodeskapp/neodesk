@@ -119,14 +119,20 @@ func liveEvents(t *testing.T, w *routetest.World, a *routetest.Agent, env map[st
 	ctx, stop := context.WithCancel(t.Context())
 	q := w.Server.Deps().Integrations
 	doneQueue := make(chan struct{})
+	doneLoopback := make(chan struct{})
 	doneCopy := make(chan error, 1)
 	go func() { defer close(doneQueue); q.Run(ctx) }()
+	go func() {
+		defer close(doneLoopback)
+		w.Server.Deps().Wazuh.RunEventLoopback(ctx, q, nil)
+	}()
 	go func() {
 		doneCopy <- liveCopyEventFile(ctx, manager, filepath.Join(w.DataDir, "wazuh", encode.FileName))
 	}()
 	defer func() {
 		stop()
 		<-doneQueue
+		<-doneLoopback
 		if err := <-doneCopy; err != nil && !errors.Is(err, context.Canceled) {
 			t.Errorf("copy the event file to the Wazuh logcollector: %v", err)
 		}
@@ -171,6 +177,18 @@ func liveEvents(t *testing.T, w *routetest.World, a *routetest.Agent, env map[st
 			}
 			var result core.LoopbackResult
 			data(t, a.Do("POST", path+"/test", "{}"), &result)
+			if result.State != "pending" {
+				t.Fatalf("starting the heartbeat: %+v", result)
+			}
+			deadline := time.Now().Add(65 * time.Second)
+			for result.State == "pending" && time.Now().Before(deadline) {
+				time.Sleep(500 * time.Millisecond)
+				var target core.EventTarget
+				data(t, a.Do("GET", path, ""), &target)
+				if target.LastLoopback != nil {
+					result = *target.LastLoopback
+				}
+			}
 			if result.State != "found" {
 				t.Fatalf("heartbeat using %s: %s (%s)", mode, result.State, result.Message)
 			}
@@ -209,6 +227,7 @@ func liveSamples(t *testing.T) []integrations.Event {
 	for _, ev := range []integrations.Event{
 		{Type: integrations.DeviceOnline, Device: &integrations.Device{ID: "123456789"}},
 		{Type: integrations.AlertRaised, Data: map[string]any{"rule_id": 1, "message": "Test alert", "severity": "warning"}},
+		{Type: integrations.SessionFileTransfer, Data: map[string]any{"size_bytes": int64(3221225477), "direction": "upload"}},
 		{Type: integrations.SessionEnded, Data: map[string]any{"session_id": "42", "transport": "relay", "duration_seconds": 19}},
 		{Type: integrations.HelpRequestOpened, Data: map[string]any{"reason": "printer"}},
 		{Type: integrations.WorkflowMessage, Data: map[string]any{"message": "Test workflow", "started_by": "admin"}},
@@ -299,7 +318,7 @@ func readLiveEventAlerts(t *testing.T, adm *admin, q *integrations.Service, vers
 		if alert.Agent.ID != "000" || mode == core.ModeAPI && alert.Location != "API-Webhook" || mode == core.ModeFile && alert.Location != liveEventFile {
 			t.Errorf("%s %s %s: agent %q location %q", version, mode, ev.Type, alert.Agent.ID, alert.Location)
 		}
-		line, err := encode.Encode(ev, encode.Input{Server: encode.Server{Name: q.ServerName(), URL: q.BaseURL(), Version: q.Version()}})
+		line, err := encode.Encode(integrations.FileNamesFor(ev, false), encode.Input{Server: encode.Server{Name: q.ServerName(), URL: q.BaseURL(), Version: q.Version()}})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -308,7 +327,9 @@ func readLiveEventAlerts(t *testing.T, adm *admin, q *integrations.Service, vers
 			t.Errorf("%s %s %s: got rule %s, want offset %d (%v)", version, mode, ev.Type, alert.Rule.ID, offset, err)
 		}
 		var payload map[string]any
-		if err := json.Unmarshal(line, &payload); err != nil {
+		decoder := json.NewDecoder(bytes.NewReader(line))
+		decoder.UseNumber()
+		if err := decoder.Decode(&payload); err != nil {
 			t.Fatal(err)
 		}
 		got := flatFields(alert.Data)
@@ -320,24 +341,30 @@ func readLiveEventAlerts(t *testing.T, adm *admin, q *integrations.Service, vers
 		sort.Strings(paths)
 		var types []string
 		for _, field := range paths {
-			actual := "missing"
-			switch got[field].(type) {
+			actual, stringField := got[field].(string)
+			var expected string
+			switch value := want[field].(type) {
 			case string:
-				actual = "string"
-			case float64:
-				actual = "number"
-			default:
-				if _, exists := got[field]; exists {
-					actual = fmt.Sprintf("%T", got[field])
+				expected = value
+			case json.Number:
+				n, err := value.Int64()
+				if err != nil {
+					t.Fatalf("%s: %v", field, err)
 				}
+				expected = value.String()
+				if n > 2147483647 || n < -2147483648 {
+					expected += ".000000"
+				}
+				if field == "neodesk.file.size" {
+					t.Logf("Wazuh %s mode %s stored file size %s as %q", version, mode, value, actual)
+				}
+			default:
+				t.Fatalf("unknown catalogue value %T for %s", value, field)
 			}
-			declared := string(table[field])
-			types = append(types, field+"="+actual+" (catalogue "+declared+")")
-			// Wazuh's JSON decoder returns number values as strings in
-			// 4.x. Record the observed representation without changing it.
-			if actual != declared && (declared != "number" || actual != "string") {
-				t.Errorf("%s %s %s: %s = %s, catalogue %s", version, mode, ev.Type, field, actual, declared)
+			if !stringField || actual != expected {
+				t.Errorf("%s %s %s: %s = %#v, want keyword string %q", version, mode, ev.Type, field, got[field], expected)
 			}
+			types = append(types, field+"=string (catalogue "+string(table[field])+")")
 		}
 		for field := range got {
 			if _, expected := want[field]; !expected {

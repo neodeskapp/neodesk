@@ -886,12 +886,6 @@ func (c *v4) IndexerHealth(ctx context.Context) (IndexerHealth, error) {
 	return out, nil
 }
 
-// ReadIndex searches the pattern and its probe, a name of the pattern no
-// index has. A plain indexer user can't read its own index permissions
-// (OpenSearch shows it only its role names), so this is the proof there
-// is: the indexer refuses the search with 403 unless the user may read
-// every index that exists and that name too, which a grant of only some
-// of today's indices doesn't cover.
 func (c *v4) FindEvent(ctx context.Context, nonce string, from, to time.Time) (bool, error) {
 	terms := map[string]string{"data.integration": "neodesk"}
 	if nonce != "" {
@@ -926,6 +920,12 @@ func (c *v4) FindEvent(ctx context.Context, nonce string, from, to time.Time) (b
 	return len(res.Hits.Items) != 0, nil
 }
 
+// ReadIndex searches the pattern and its probe, a name of the pattern no
+// index has. A plain indexer user can't read its own index permissions
+// (OpenSearch shows it only its role names), so this is the proof there
+// is: the indexer refuses the search with 403 unless the user may read
+// every index that exists and that name too, which a grant of only some
+// of today's indices doesn't cover.
 func (c *v4) ReadIndex(ctx context.Context, p IndexPattern) (IndexAccess, error) {
 	q := url.Values{}
 	q.Set("size", "0")

@@ -350,8 +350,8 @@ func TestEventLoopbackRouteStoresTheResult(t *testing.T) {
 	}
 	var result core.LoopbackResult
 	data(t, admin.Do("POST", path+"/test", "{}"), &result)
-	if result.State != "not_sent" || result.Stage != "delivery" || result.CheckedAt == 0 {
-		t.Fatalf("disabled target check: %+v", result)
+	if result.State != "pending" || result.Stage != "queued" || result.CheckedAt == 0 {
+		t.Fatalf("queued target check: %+v", result)
 	}
 	var target core.EventTarget
 	data(t, admin.Do("GET", path, ""), &target)
