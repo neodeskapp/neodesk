@@ -19,6 +19,9 @@ import (
 type Service struct {
 	db  *store.DB
 	now func() time.Time
+	// keeps reports whether the integration a kept_by mark names still
+	// keeps its fields (SetKeeper); nil: every mark keeps.
+	keeps func(ctx context.Context, keptBy string) bool
 }
 
 // New returns the service on a migrated database.
@@ -38,14 +41,14 @@ type querier interface {
 	Exec(ctx context.Context, query string, args ...any) (sql.Result, error)
 }
 
-const fieldColumns = `id, org_id, field_key, label, type, help, default_value, required, restricted, personal, multiple, choices, next_choice, position, created_ms, updated_ms`
+const fieldColumns = `id, org_id, field_key, label, type, help, default_value, required, restricted, personal, multiple, choices, next_choice, position, created_ms, updated_ms, kept_by`
 
 func scanField(scan func(dest ...any) error) (*Field, error) {
 	var f Field
 	var required, restricted, personal, multiple flag
 	var choices string
 	if err := scan(&f.ID, &f.OrgID, &f.Key, &f.Label, &f.Type, &f.Help, &f.stored,
-		&required, &restricted, &personal, &multiple, &choices, &f.nextChoice, &f.Position, &f.CreatedMS, &f.UpdatedMS); err != nil {
+		&required, &restricted, &personal, &multiple, &choices, &f.nextChoice, &f.Position, &f.CreatedMS, &f.UpdatedMS, &f.KeptBy); err != nil {
 		return nil, err
 	}
 	f.Required, f.Restricted, f.Personal, f.Multiple = bool(required), bool(restricted), bool(personal), bool(multiple)
@@ -258,7 +261,11 @@ func (f *Field) setChoices(list []ChoiceInput) error {
 // Create stores a new field at the end of its scope's order. The viewer
 // must manage the scope (checked by the caller).
 func (s *Service) Create(ctx context.Context, in Input) (*Field, error) {
-	f := &Field{Choices: []Choice{}, nextChoice: 1}
+	return s.create(ctx, in, "")
+}
+
+func (s *Service) create(ctx context.Context, in Input, keptBy string) (*Field, error) {
+	f := &Field{Choices: []Choice{}, nextChoice: 1, KeptBy: keptBy}
 	if in.OrgID != nil {
 		f.OrgID = strings.TrimSpace(*in.OrgID)
 	}
@@ -294,10 +301,10 @@ func (s *Service) Create(ctx context.Context, in Input) (*Field, error) {
 		f.CreatedMS = httpx.MilliTime(s.nowMS())
 		f.UpdatedMS = f.CreatedMS
 		choices, _ := json.Marshal(f.Choices)
-		id, err := tx.Insert(ctx, `INSERT INTO device_field_defs (org_id, field_key, label, type, help, default_value, required, restricted, personal, multiple, choices, next_choice, position, created_ms, updated_ms)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		id, err := tx.Insert(ctx, `INSERT INTO device_field_defs (org_id, field_key, label, type, help, default_value, required, restricted, personal, multiple, choices, next_choice, position, created_ms, updated_ms, kept_by)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			f.OrgID, f.Key, f.Label, f.Type, f.Help, f.stored, dbBool(tx, f.Required), dbBool(tx, f.Restricted), dbBool(tx, f.Personal), dbBool(tx, f.Multiple),
-			string(choices), f.nextChoice, f.Position, f.CreatedMS, f.UpdatedMS)
+			string(choices), f.nextChoice, f.Position, f.CreatedMS, f.UpdatedMS, f.KeptBy)
 		if err != nil {
 			return err
 		}
@@ -365,6 +372,9 @@ func (s *Service) Update(ctx context.Context, id int64, in Input) (*Change, erro
 		before, err := fieldOf(ctx, tx, id)
 		if err != nil {
 			return err
+		}
+		if s.kept(ctx, before) {
+			return keptRefusal(before)
 		}
 		if in.Key != nil && strings.TrimSpace(*in.Key) != before.Key {
 			return bad("key_fixed", "A field's key can't change")
@@ -538,6 +548,9 @@ func (s *Service) Delete(ctx context.Context, id int64) (*Field, int, error) {
 		var err error
 		if f, err = fieldOf(ctx, tx, id); err != nil {
 			return err
+		}
+		if s.kept(ctx, f) {
+			return keptRefusal(f)
 		}
 		if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM device_field_values WHERE field_id = ?`, id).Scan(&n); err != nil {
 			return err
@@ -801,42 +814,75 @@ type Changed struct {
 // server.
 func (s *Service) Write(ctx context.Context, sets []Set, by int64) ([]Changed, error) {
 	var changed []Changed
-	now := s.nowMS()
 	err := s.db.InTx(ctx, func(tx *store.Tx) error {
+		// A field an integration keeps is written by the integration only
+		// (WriteKept): not by a person, a preset, an import or the server
+		// on anyone else's behalf. Checked on the stored definition, which
+		// may have become kept since the caller read it, under a shared
+		// lock of it taken in id order: an adoption or a release waits for
+		// this write, and this write for them. A mark refuses until its
+		// release commits, also when the keeper is gone: the release
+		// clears the values, and would take what was written meanwhile
+		byID := map[int64]*Field{}
 		for _, set := range sets {
-			var old string
-			err := tx.QueryRow(ctx, `SELECT value FROM device_field_values WHERE field_id = ? AND device_id = ?`, set.Field.ID, set.DeviceID).Scan(&old)
-			if err != nil && !errors.Is(err, sql.ErrNoRows) {
-				return err
-			}
-			if set.Value.Empty {
-				if old == "" {
-					continue
-				}
-				if _, err := tx.Exec(ctx, `DELETE FROM device_field_values WHERE field_id = ? AND device_id = ?`, set.Field.ID, set.DeviceID); err != nil {
-					return err
-				}
-				changed = append(changed, Changed{Field: set.Field, DeviceID: set.DeviceID, Old: old})
-				continue
-			}
-			if old == set.Value.Stored {
-				continue
-			}
-			var byArg any
-			if by > 0 {
-				byArg = by
-			}
-			if _, err := tx.Exec(ctx, `INSERT INTO device_field_values (field_id, device_id, value, value_num, updated_ms, updated_by_id) VALUES (?, ?, ?, ?, ?, ?)
-				ON CONFLICT (field_id, device_id) DO UPDATE SET value = excluded.value, value_num = excluded.value_num, updated_ms = excluded.updated_ms, updated_by_id = excluded.updated_by_id`,
-				set.Field.ID, set.DeviceID, set.Value.Stored, numArg(set.Value.Num), now, byArg); err != nil {
-				return err
-			}
-			changed = append(changed, Changed{Field: set.Field, DeviceID: set.DeviceID, Old: old, New: set.Value.Stored})
+			byID[set.Field.ID] = set.Field
 		}
-		return nil
+		for _, id := range fieldIDs(sets) {
+			var keptBy string
+			if err := tx.QueryRow(ctx, `SELECT kept_by FROM device_field_defs WHERE id = ?`+s.db.Pick("", " FOR SHARE"), id).Scan(&keptBy); err != nil &&
+				!errors.Is(err, sql.ErrNoRows) {
+				return err
+			}
+			if keptBy != "" {
+				return keptRefusal(byID[id])
+			}
+		}
+		var err error
+		changed, err = s.writeTx(ctx, tx, sets, by)
+		return err
 	})
 	if err != nil {
+		if IsRefusal(err) != nil {
+			return nil, err
+		}
 		return nil, fmt.Errorf("device fields: write values: %w", err)
+	}
+	return changed, nil
+}
+
+// writeTx stores values in tx and returns those that changed.
+func (s *Service) writeTx(ctx context.Context, tx *store.Tx, sets []Set, by int64) ([]Changed, error) {
+	var changed []Changed
+	now := s.nowMS()
+	for _, set := range sets {
+		var old string
+		err := tx.QueryRow(ctx, `SELECT value FROM device_field_values WHERE field_id = ? AND device_id = ?`, set.Field.ID, set.DeviceID).Scan(&old)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return nil, err
+		}
+		if set.Value.Empty {
+			if old == "" {
+				continue
+			}
+			if _, err := tx.Exec(ctx, `DELETE FROM device_field_values WHERE field_id = ? AND device_id = ?`, set.Field.ID, set.DeviceID); err != nil {
+				return nil, err
+			}
+			changed = append(changed, Changed{Field: set.Field, DeviceID: set.DeviceID, Old: old})
+			continue
+		}
+		if old == set.Value.Stored {
+			continue
+		}
+		var byArg any
+		if by > 0 {
+			byArg = by
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO device_field_values (field_id, device_id, value, value_num, updated_ms, updated_by_id) VALUES (?, ?, ?, ?, ?, ?)
+			ON CONFLICT (field_id, device_id) DO UPDATE SET value = excluded.value, value_num = excluded.value_num, updated_ms = excluded.updated_ms, updated_by_id = excluded.updated_by_id`,
+			set.Field.ID, set.DeviceID, set.Value.Stored, numArg(set.Value.Num), now, byArg); err != nil {
+			return nil, err
+		}
+		changed = append(changed, Changed{Field: set.Field, DeviceID: set.DeviceID, Old: old, New: set.Value.Stored})
 	}
 	return changed, nil
 }

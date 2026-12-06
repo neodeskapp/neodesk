@@ -308,6 +308,7 @@ and does not have the column. Existing rows get the column's default.
 | `add users.disabled` | `INTEGER NOT NULL DEFAULT 0` | `BOOLEAN NOT NULL DEFAULT FALSE` | after `keep device tokens without an expiry` | after `keep device tokens without an expiry` | not in Node (L107) |
 | `add audit_log.target_user_id` | `INTEGER DEFAULT NULL` | `BIGINT DEFAULT NULL` | after `move device tokens out of access_tokens` | after `move device tokens out of access_tokens` | not in Node: the account an entry is about, next to the account that acted (`user_id`) |
 | `add alert_history.reading` | `TEXT DEFAULT NULL` | same | last step | last step | not in Node: what an alert rule saw (`alertreading.Stored`, JSON), so the summary mail of quiet hours and the Alerts tab write it in their reader's language; NULL for older alerts, which show their stored message |
+| `add device_field_defs.kept_by` | `TEXT NOT NULL DEFAULT ''` | same | last step | last step | not in Node: the integration that keeps a device field and writes its values (`devicefields.Field.KeptBy`, like `wazuh:<connection id>`); empty for the fields people keep |
 
 `users.disabled` marks an account that may not sign in and whose tokens are
 refused; the row and its history stay. Every account that is there when the

@@ -2595,6 +2595,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: foreslåtte koblinger bekreftet",
     "action_wazuh_suggestion_rejected": "Wazuh: foreslåtte koblinger avvist",
     "action_wazuh_agents_synced": "Wazuh: agenter synkronisert",
+    "action_wazuh_fields_kept": "Wazuh: enhetsfelt vedlikeholdes",
+    "action_wazuh_fields_released": "Wazuh: enhetsfelt vedlikeholdes ikke lenger",
     "action_wazuh_pack_install_failed": "Wazuh: installasjon av innholdspakke mislyktes",
     "action_wazuh_pack_installed": "Wazuh: innholdspakke installert",
     "action_wazuh_pack_uninstall_failed": "Wazuh: fjerning av innholdspakke mislyktes",
@@ -11554,7 +11556,8 @@
     "alert_days_unit": "dager",
     "alert_checked": "Sjekkes én gang om dagen og rett etter at du lagrer regelen. Hver enhet varsler én gang per dato.",
     "alert_no_fields": "Det finnes ingen datofelt du kan se ennå.",
-    "alert_fields_failed": "Datofeltene kunne ikke lastes inn."
+    "alert_fields_failed": "Datofeltene kunne ikke lastes inn.",
+    "err_kept": "En integrasjon vedlikeholder dette feltet og skriver verdiene. Stopp det der først."
   },
   "demo": {
     "label": "Demo",
@@ -11786,6 +11789,7 @@
     "wazuh_sync_running": "En synkronisering av denne tilkoblingen pågår. Prøv igjen når den er ferdig.",
     "wazuh_bad_query": "Spørreparameteren {name} er ikke gyldig.",
     "wazuh_bad_pairs": "Send mellom 1 og {max} par, hvert med en agent_id og en device_id.",
+    "wazuh_fields_taken": "Det finnes allerede et enhetsfelt med nøkkelen {key}. Slett det, eller la en annen tilkobling vedlikeholde feltene.",
     "wazuh_pack_busy": "En annen kjøring av innholdspakken pågår, eller en som stoppet halvveis blir satt tilbake. Prøv igjen når den er ferdig.",
     "wazuh_pack_in_work": "En kjøring av innholdspakken arbeider på denne tilkoblingen eller må fortsatt legge tilbake tidligere filer. Vent til den er ferdig."
   },

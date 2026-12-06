@@ -738,6 +738,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// Guard
 	s.deps.Wazuh = wazuh.New(wazuh.Options{DB: opts.Store, Box: s.deps.Integrations.Box(), Guard: s.deps.Integrations.Guard,
 		Lease: lease(kit.LeaseWazuhOrganizations), DataDir: cfg.DataDir, FileGroup: getenv("WAZUH_FILE_GID"), FileLease: lease(kit.LeaseWazuhFile), SyncLease: lease(kit.LeaseWazuhSync),
+		Fields: s.deps.DeviceFields,
 		Audit: func(ctx context.Context, action, details string) {
 			if s.deps.Audit != nil {
 				_ = s.deps.Audit.Write(ctx, 0, action, details, "")
@@ -765,6 +766,9 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// The connections of a deleted organization stop at once and go after
 	// a day: the signal server deletes organizations, so the console looks
 	// every minute
+	// The device fields a connection keeps can't be changed by hand while
+	// it keeps them
+	s.deps.DeviceFields.SetKeeper(s.deps.Wazuh.Keeps)
 	s.jobs.Add("wazuh organizations", s.deps.Wazuh.Run)
 	// A content pack run that stopped half way gets its files of before
 	// back once its lease ran out

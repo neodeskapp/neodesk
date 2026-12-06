@@ -216,6 +216,7 @@ console-http	DELETE /api/integrations/mail-intake/mailboxes/{id}	console/routes/
 console-http	DELETE /api/integrations/targets/{id}	console/routes/integrations/routes.go	tenant-resource
 console-http	DELETE /api/integrations/wazuh/connections/{id}	console/routes/wazuh/routes.go	platform
 console-http	DELETE /api/integrations/wazuh/connections/{id}/agents/{agent}/link	console/routes/wazuh/agents.go	platform
+console-http	DELETE /api/integrations/wazuh/connections/{id}/fields	console/routes/wazuh/agents.go	platform
 console-http	DELETE /api/maintenance/windows/{id}	console/routes/maintenance/routes.go	tenant-resource
 console-http	DELETE /api/nd/api/panel/fleet/resources/{orgId}/{resourceId}	console/routes/fleet/routes.go	tenant-resource
 console-http	DELETE /api/nd/api/panel/fleet/tasks/{taskId}	console/routes/fleet/routes.go	tenant-resource
@@ -433,6 +434,7 @@ console-http	GET /api/integrations/wazuh/connections/{id}/coverage	console/route
 console-http	GET /api/integrations/wazuh/connections/{id}/events	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries/{deliveryId}	console/routes/wazuh/routes.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}/fields	console/routes/wazuh/agents.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/pack	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/suggestions	console/routes/wazuh/agents.go	platform
 console-http	GET /api/integrations/wazuh/roles	console/routes/wazuh/routes.go	platform
@@ -949,6 +951,7 @@ console-http	POST /api/integrations/targets/{id}/secret	console/routes/integrati
 console-http	POST /api/integrations/targets/{id}/test	console/routes/integrations/routes.go	tenant-resource
 console-http	POST /api/integrations/wazuh/connections	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/events/test	console/routes/wazuh/routes.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/fields	console/routes/wazuh/agents.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/pack/install	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/pack/uninstall	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/setup	console/routes/wazuh/routes.go	platform

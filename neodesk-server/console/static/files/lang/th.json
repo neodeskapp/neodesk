@@ -2595,6 +2595,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: ยืนยันลิงก์ที่แนะนำแล้ว",
     "action_wazuh_suggestion_rejected": "Wazuh: ปฏิเสธลิงก์ที่แนะนำแล้ว",
     "action_wazuh_agents_synced": "Wazuh: ซิงก์เอเจนต์แล้ว",
+    "action_wazuh_fields_kept": "Wazuh: เริ่มดูแลฟิลด์อุปกรณ์",
+    "action_wazuh_fields_released": "Wazuh: หยุดดูแลฟิลด์อุปกรณ์",
     "action_wazuh_pack_install_failed": "Wazuh: ติดตั้งแพ็กเนื้อหาไม่สำเร็จ",
     "action_wazuh_pack_installed": "Wazuh: ติดตั้งแพ็กเนื้อหาแล้ว",
     "action_wazuh_pack_uninstall_failed": "Wazuh: นำแพ็กเนื้อหาออกไม่สำเร็จ",
@@ -11554,7 +11556,8 @@
     "alert_days_unit": "วัน",
     "alert_checked": "ตรวจวันละครั้ง และทันทีหลังบันทึกกฎ แต่ละอุปกรณ์แจ้งเตือนครั้งเดียวต่อหนึ่งวันที่",
     "alert_no_fields": "ยังไม่มีฟิลด์วันที่ที่คุณมองเห็นได้",
-    "alert_fields_failed": "โหลดฟิลด์วันที่ไม่ได้"
+    "alert_fields_failed": "โหลดฟิลด์วันที่ไม่ได้",
+    "err_kept": "การเชื่อมต่อระบบหนึ่งดูแลฟิลด์นี้และเขียนค่าให้ ให้หยุดที่นั่นก่อน"
   },
   "demo": {
     "label": "เดโม",
@@ -11786,6 +11789,7 @@
     "wazuh_sync_running": "กำลังซิงก์การเชื่อมต่อนี้อยู่ ลองอีกครั้งเมื่อเสร็จแล้ว",
     "wazuh_bad_query": "พารามิเตอร์คิวรี {name} ไม่ถูกต้อง",
     "wazuh_bad_pairs": "ส่ง 1 ถึง {max} คู่ แต่ละคู่มี agent_id และ device_id",
+    "wazuh_fields_taken": "มีฟิลด์อุปกรณ์ที่ใช้คีย์ {key} อยู่แล้ว ให้ลบออก หรือให้การเชื่อมต่ออื่นดูแลฟิลด์แทน",
     "wazuh_pack_busy": "มีการรันแพ็กเนื้อหาอีกรายการกำลังทำงาน หรือกำลังคืนค่ารายการที่หยุดกลางคัน ลองอีกครั้งเมื่อเสร็จแล้ว",
     "wazuh_pack_in_work": "มีการรันแพ็กเนื้อหากำลังทำงานกับการเชื่อมต่อนี้ หรือยังต้องคืนไฟล์ก่อนหน้า รอจนกว่าจะเสร็จ"
   },

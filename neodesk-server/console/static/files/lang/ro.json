@@ -2597,6 +2597,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: legături sugerate confirmate",
     "action_wazuh_suggestion_rejected": "Wazuh: legături sugerate respinse",
     "action_wazuh_agents_synced": "Wazuh: agenți sincronizați",
+    "action_wazuh_fields_kept": "Wazuh: câmpuri de dispozitiv întreținute",
+    "action_wazuh_fields_released": "Wazuh: câmpuri de dispozitiv nu mai sunt întreținute",
     "action_wazuh_pack_install_failed": "Wazuh: instalarea pachetului de conținut a eșuat",
     "action_wazuh_pack_installed": "Wazuh: pachet de conținut instalat",
     "action_wazuh_pack_uninstall_failed": "Wazuh: eliminarea pachetului de conținut a eșuat",
@@ -11619,7 +11621,8 @@
     "alert_days_unit": "zile",
     "alert_checked": "Se verifică o dată pe zi și imediat după ce salvezi regula. Fiecare dispozitiv alertează o dată pentru fiecare dată.",
     "alert_no_fields": "Încă nu există câmpuri de dată pe care să le poți vedea.",
-    "alert_fields_failed": "Câmpurile de dată nu au putut fi încărcate."
+    "alert_fields_failed": "Câmpurile de dată nu au putut fi încărcate.",
+    "err_kept": "O integrare întreține acest câmp și îi scrie valorile. Oprește mai întâi acest lucru acolo."
   },
   "demo": {
     "label": "Demo",
@@ -11851,6 +11854,7 @@
     "wazuh_sync_running": "Rulează o sincronizare a acestei conexiuni. Încearcă din nou după ce se termină.",
     "wazuh_bad_query": "Parametrul de interogare {name} nu este valid.",
     "wazuh_bad_pairs": "Trimite între 1 și {max} perechi, fiecare cu un agent_id și un device_id.",
+    "wazuh_fields_taken": "Există deja un câmp de dispozitiv cu cheia {key}. Șterge-l sau lasă altă conexiune să întrețină câmpurile.",
     "wazuh_pack_busy": "O altă rulare a pachetului de conținut este în curs sau una oprită la jumătate este readusă. Încearcă din nou după ce s-a încheiat.",
     "wazuh_pack_in_work": "O rulare a pachetului de conținut lucrează pe această conexiune sau mai are de pus la loc fișiere de dinainte. Așteaptă până se încheie."
   },

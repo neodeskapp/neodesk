@@ -2589,6 +2589,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: vorgeschlagene Verknüpfungen bestätigt",
     "action_wazuh_suggestion_rejected": "Wazuh: vorgeschlagene Verknüpfungen abgelehnt",
     "action_wazuh_agents_synced": "Wazuh: Agenten abgeglichen",
+    "action_wazuh_fields_kept": "Wazuh: Gerätefelder werden gepflegt",
+    "action_wazuh_fields_released": "Wazuh: Gerätefelder werden nicht mehr gepflegt",
     "action_wazuh_pack_install_failed": "Wazuh: Installation des Inhaltspakets fehlgeschlagen",
     "action_wazuh_pack_installed": "Wazuh: Inhaltspaket installiert",
     "action_wazuh_pack_uninstall_failed": "Wazuh: Entfernen des Inhaltspakets fehlgeschlagen",
@@ -11548,7 +11550,8 @@
     "alert_days_unit": "Tage",
     "alert_checked": "Wird einmal am Tag geprüft und direkt nachdem du die Regel speicherst. Jedes Gerät meldet sich einmal pro Datum.",
     "alert_no_fields": "Es gibt noch keine Datumsfelder, die du sehen kannst.",
-    "alert_fields_failed": "Die Datumsfelder konnten nicht geladen werden."
+    "alert_fields_failed": "Die Datumsfelder konnten nicht geladen werden.",
+    "err_kept": "Eine Integration pflegt dieses Feld und schreibt seine Werte. Beende das zuerst dort."
   },
   "demo": {
     "label": "Demo",
@@ -11780,6 +11783,7 @@
     "wazuh_sync_running": "Für diese Verbindung läuft gerade ein Abgleich. Versuche es erneut, wenn er fertig ist.",
     "wazuh_bad_query": "Der Abfrageparameter {name} ist ungültig.",
     "wazuh_bad_pairs": "Sende zwischen 1 und {max} Paare, jedes mit einer agent_id und einer device_id.",
+    "wazuh_fields_taken": "Es gibt schon ein Gerätefeld mit dem Schlüssel {key}. Lösche es oder lass die Felder von einer anderen Verbindung pflegen.",
     "wazuh_pack_busy": "Ein anderer Lauf des Inhaltspakets arbeitet gerade, oder einer, der mittendrin angehalten hat, wird zurückgesetzt. Versuche es erneut, wenn er beendet ist.",
     "wazuh_pack_in_work": "Ein Lauf des Inhaltspakets arbeitet an dieser Verbindung oder muss noch Dateien von vorher zurücklegen. Warte, bis er beendet ist."
   },

@@ -2591,6 +2591,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: navržená propojení potvrzena",
     "action_wazuh_suggestion_rejected": "Wazuh: navržená propojení odmítnuta",
     "action_wazuh_agents_synced": "Wazuh: agenti synchronizováni",
+    "action_wazuh_fields_kept": "Wazuh: pole zařízení spravována",
+    "action_wazuh_fields_released": "Wazuh: pole zařízení už nejsou spravována",
     "action_wazuh_pack_install_failed": "Wazuh: instalace obsahového balíčku selhala",
     "action_wazuh_pack_installed": "Wazuh: obsahový balíček nainstalován",
     "action_wazuh_pack_uninstall_failed": "Wazuh: odebrání obsahového balíčku selhalo",
@@ -11613,7 +11615,8 @@
     "alert_days_unit": "dní",
     "alert_checked": "Kontroluje se jednou denně a hned po uložení pravidla. Každé zařízení upozorní jednou pro každé datum.",
     "alert_no_fields": "Zatím tu nejsou žádná pole s datem, která můžete vidět.",
-    "alert_fields_failed": "Pole s datem se nepodařilo načíst."
+    "alert_fields_failed": "Pole s datem se nepodařilo načíst.",
+    "err_kept": "Toto pole spravuje integrace a zapisuje jeho hodnoty. Nejprve to ukončete tam."
   },
   "demo": {
     "label": "Demo",
@@ -11845,6 +11848,7 @@
     "wazuh_sync_running": "Pro toto připojení právě běží synchronizace. Zkuste to znovu, až skončí.",
     "wazuh_bad_query": "Parametr dotazu {name} není platný.",
     "wazuh_bad_pairs": "Pošlete 1 až {max} dvojic, každou s agent_id a device_id.",
+    "wazuh_fields_taken": "Pole zařízení s klíčem {key} už existuje. Smažte ho, nebo nechte pole spravovat jiné připojení.",
     "wazuh_pack_busy": "Právě běží jiný běh obsahového balíčku, nebo se vrací běh, který se zastavil v polovině. Zkus to znovu, až skončí.",
     "wazuh_pack_in_work": "Na tomto připojení běží běh obsahového balíčku, nebo ještě musí vrátit dřívější soubory. Počkej, až skončí."
   },

@@ -2595,6 +2595,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: tautan yang disarankan dikonfirmasi",
     "action_wazuh_suggestion_rejected": "Wazuh: tautan yang disarankan ditolak",
     "action_wazuh_agents_synced": "Wazuh: agen disinkronkan",
+    "action_wazuh_fields_kept": "Wazuh: bidang perangkat dikelola",
+    "action_wazuh_fields_released": "Wazuh: bidang perangkat tidak lagi dikelola",
     "action_wazuh_pack_install_failed": "Wazuh: pemasangan paket konten gagal",
     "action_wazuh_pack_installed": "Wazuh: paket konten dipasang",
     "action_wazuh_pack_uninstall_failed": "Wazuh: penghapusan paket konten gagal",
@@ -11554,7 +11556,8 @@
     "alert_days_unit": "hari",
     "alert_checked": "Diperiksa sekali sehari dan tepat setelah aturan disimpan. Setiap perangkat memberi peringatan sekali per tanggal.",
     "alert_no_fields": "Belum ada kolom tanggal yang bisa Anda lihat.",
-    "alert_fields_failed": "Kolom tanggal tidak dapat dimuat."
+    "alert_fields_failed": "Kolom tanggal tidak dapat dimuat.",
+    "err_kept": "Sebuah integrasi mengelola bidang ini dan menulis nilainya. Hentikan dulu di sana."
   },
   "demo": {
     "label": "Demo",
@@ -11786,6 +11789,7 @@
     "wazuh_sync_running": "Sinkronisasi koneksi ini sedang berjalan. Coba lagi setelah selesai.",
     "wazuh_bad_query": "Parameter kueri {name} tidak valid.",
     "wazuh_bad_pairs": "Kirim 1 sampai {max} pasangan, masing-masing dengan agent_id dan device_id.",
+    "wazuh_fields_taken": "Bidang perangkat dengan kunci {key} sudah ada. Hapus, atau biarkan koneksi lain mengelola bidangnya.",
     "wazuh_pack_busy": "Proses lain paket konten sedang berjalan, atau proses yang berhenti di tengah jalan sedang dikembalikan. Coba lagi setelah selesai.",
     "wazuh_pack_in_work": "Proses paket konten sedang berjalan pada koneksi ini, atau masih harus mengembalikan berkas sebelumnya. Tunggu hingga selesai."
   },
