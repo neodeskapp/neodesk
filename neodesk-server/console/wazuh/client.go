@@ -71,14 +71,14 @@ type Client interface {
 	// none.
 	DeleteFile(ctx context.Context, kind FileKind, name string) (found bool, err error)
 	// Validate checks the manager's configuration and ruleset as they are
-	// on disk, on every node of a cluster.
-	Validate(ctx context.Context, cluster bool) (*Validation, error)
+	// on disk. The installer doesn't work on a cluster yet (#916).
+	Validate(ctx context.Context) (*Validation, error)
 	// CanReload reports whether version v loads changed rules without a
 	// restart of the manager.
 	CanReload(v Version) bool
 	// Reload has analysisd load the rules and decoders on disk, on every
-	// node of a cluster. Only for a version CanReload allows.
-	Reload(ctx context.Context, cluster bool) (*Reload, error)
+	// manager; only for a version CanReload allows.
+	Reload(ctx context.Context) (*Reload, error)
 	// Logtest runs one event through Wazuh's logtest. An event without a
 	// token starts a session, which loads the rules and decoders as they
 	// are on disk; the answer's token continues it.
@@ -87,7 +87,7 @@ type Client interface {
 	CloseLogtest(ctx context.Context, token string) error
 	// DeclaredLists reads which CDB lists the manager's configuration
 	// declares, by node ("" for a single manager), by file name.
-	DeclaredLists(ctx context.Context, cluster bool) (map[string][]string, error)
+	DeclaredLists(ctx context.Context) ([]string, error)
 	// AnalysisdStarted reads when analysisd started: a restart changes it.
 	AnalysisdStarted(ctx context.Context) (string, error)
 	// RuleParents reads the parents (if_sid) of rules by id.
@@ -129,24 +129,17 @@ func (w Warning) Key() string {
 	return b.String()
 }
 
-// Validation is what checking the configuration found, per node.
+// Validation is what checking the configuration found: whether it
+// loads, and Wazuh's error numbers when it doesn't. Wazuh's text is not
+// kept (the reason is in the manager's log), nor a node's name.
 type Validation struct {
-	OK    bool             `json:"ok"`
-	Nodes []NodeValidation `json:"nodes"`
-}
-
-// NodeValidation is one node's result and Wazuh's error number when it
-// failed; Wazuh's text is not kept (its reason is in the manager's log).
-type NodeValidation struct {
-	Node string `json:"node"`
-	OK   bool   `json:"ok"`
-	Code int    `json:"code,omitempty"`
+	OK    bool  `json:"ok"`
+	Codes []int `json:"codes"`
 }
 
 // Reload is what reloading analysisd said: the warnings of the rules it
-// loaded, on every node that answered.
+// loaded.
 type Reload struct {
-	Nodes    []string  `json:"nodes"`
 	Warnings []Warning `json:"warnings"`
 }
 

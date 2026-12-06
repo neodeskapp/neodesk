@@ -22343,7 +22343,7 @@
    "post": {
     "operationId": "wazuhPackInstall",
     "summary": "Install or update the content pack on the connection's Wazuh",
-    "description": "Starts the run and answers at once with it (202); the run works in the server, and GET the pack's status shows its stage and, once running is false, its result. One run at a time on this NeoDesk, whatever connection. The rule and decoder files under the pack's names are NeoDesk's, like a package's files: an update replaces them and edits in them are lost; a file of such a name without the pack's header refuses the run and is named. A list is created only where the manager has none, with an upload that never overwrites; NeoDesk never changes or removes a list. A rule file that uses a list the manager doesn't declare is left out (one already there stays as it is), the run ends partial and names the <list> lines to add; NeoDesk never writes the manager's configuration. Then it checks that the configuration loads and reads Wazuh's warnings, keeps the files it replaces in a sealed snapshot, uploads, reads them back, validates, sends a spot check of the pack's test events through logtest (which reads the files from disk) and fails on a new warning that a rule is dropped or skipped, and only then reloads analysisd. A failure puts the files of before back (and reloads again when the reload had started). Wazuh before 4.13 loads changed rules only when the admin restarts the manager: the run ends restart_needed with the command; NeoDesk never restarts a manager. A run that stops half way is put back by NeoDesk's job once its lease ran out. The run writes wazuh_pack_installed, wazuh_pack_staged (waits for the admin's restart) or wazuh_pack_install_failed to the audit log, as the person who started it.",
+    "description": "Starts the run and answers at once with it (202); the run works in the server, and GET the pack's status shows its stage and, once running is false, its result. One run at a time on this NeoDesk, whatever connection, and none while a run on any connection left files to put back or an audit entry to write. A manager that runs as a cluster is refused (result cluster). From Wazuh 4.13 the connection's user needs manager:restart for the reload; a run without it is refused and names it. The rule and decoder files under the pack's names are NeoDesk's, like a package's files: an update replaces them and edits in them are lost; a file of such a name without the pack's header refuses the run and is named. A list is created only where the manager has none, with an upload that never overwrites; NeoDesk never changes or removes a list. A rule file that uses a list the manager doesn't declare is left out (one already there stays as it is), the run ends partial and names the <list> lines to add; NeoDesk never writes the manager's configuration. Then it checks that the configuration loads and reads Wazuh's warnings, keeps the files it replaces in a sealed snapshot, uploads, reads them back, validates, sends a spot check of the pack's test events through logtest (which reads the files from disk) and fails on a new warning that a rule is dropped or skipped, and only then reloads analysisd. A failure puts the files of before back (and reloads again when the reload had started); the snapshot goes only after the configuration validated. Putting back leaves a file that has no pack header now, and keeps the snapshot. Every change of the manager goes out only while the run's lease is confirmed recently enough that the change ends before the lease could run out. Wazuh before 4.13 loads changed rules only when the admin restarts the manager: the run ends restart_needed with the command; NeoDesk never restarts a manager. A run that stops half way is put back by NeoDesk's job once its lease ran out. The run writes wazuh_pack_installed, wazuh_pack_staged (waits for the admin's restart) or wazuh_pack_install_failed to the audit log, as the person who started it.",
     "tags": [
      "wazuh"
     ],
@@ -22408,7 +22408,7 @@
       }
      },
      "409": {
-      "description": "A setup works on the connection (code busy), another run of the content pack works on this NeoDesk or one that stopped half way waits to be put back (code pack_busy), or the connection's own run is in work (code pack_in_work)",
+      "description": "A setup works on the connection (code busy), another run of the content pack works on this NeoDesk or a run on any connection left files to put back or an audit entry to write (code pack_busy), or the connection's own run is in work (code pack_in_work)",
       "content": {
        "application/json": {
         "schema": {
@@ -22468,7 +22468,7 @@
    "post": {
     "operationId": "wazuhPackUninstall",
     "summary": "Remove the content pack from the connection's Wazuh",
-    "description": "Starts the run and answers at once with it (202), like an install. It removes the rule and decoder files under the pack's names that carry the pack's header; a file of such a name without it stays and is named. Lists stay, and so do their <list> lines in ossec.conf: the run names both. Then it checks that the configuration loads and that Wazuh drops no rule of the site that hangs on one of the pack's (new warnings 7617, 7619, 7616); when it would, the files go back and the run ends refused with the rules named. Then it reloads analysisd, or on Wazuh before 4.13 ends restart_needed. Writes wazuh_pack_uninstalled, wazuh_pack_staged or wazuh_pack_uninstall_failed to the audit log.",
+    "description": "Starts the run and answers at once with it (202), like an install. It removes the rule and decoder files under the pack's names that carry the pack's header; a file of such a name without it refuses the whole removal before anything is deleted, and is named. A manager that runs as a cluster is refused (result cluster). Lists stay, and so do their <list> lines in ossec.conf: the run names both. Then it checks that the configuration loads and that Wazuh drops no rule of the site that hangs on one of the pack's (new warnings 7617, 7619, 7616); when it would, the files go back and the run ends refused with the rules named. Then it reloads analysisd, or on Wazuh before 4.13 ends restart_needed. Writes wazuh_pack_uninstalled, wazuh_pack_staged or wazuh_pack_uninstall_failed to the audit log.",
     "tags": [
      "wazuh"
     ],
@@ -22533,7 +22533,7 @@
       }
      },
      "409": {
-      "description": "A setup works on the connection (code busy), another run of the content pack works on this NeoDesk or one that stopped half way waits to be put back (code pack_busy), or the connection's own run is in work (code pack_in_work)",
+      "description": "A setup works on the connection (code busy), another run of the content pack works on this NeoDesk or a run on any connection left files to put back or an audit entry to write (code pack_busy), or the connection's own run is in work (code pack_in_work)",
       "content": {
        "application/json": {
         "schema": {
@@ -22668,7 +22668,7 @@
       }
      },
      "409": {
-      "description": "A setup or a removal is working on the connection (code busy), or the connection changed between reading and writing (code changed)",
+      "description": "A setup or a removal is working on the connection (code busy), or the connection changed between reading and writing (code changed), or a run of the content pack left files to put back on the connection (code pack_in_work)",
       "content": {
        "application/json": {
         "schema": {
@@ -123786,7 +123786,7 @@
      },
      "state": {
       "type": "string",
-      "description": "running while it works, done once it ended",
+      "description": "running while it works or waits for its files of before to be put back, done once it ended",
       "enum": [
        "running",
        "done"
@@ -123798,7 +123798,7 @@
      },
      "result": {
       "type": "string",
-      "description": "How it ended, empty while it runs: installed; partial (rule files that use lists the manager doesn't declare are left out or left as they are, the rest is installed; the next install after the lists are declared completes it); unchanged (the manager had the pack's files, the check ran); restart_needed (the change is on the manager and checked; the manager loads it when the admin restarts it, Wazuh before 4.13); removed; refused (a file under the pack's names without the pack's header, a pack of another base, a Wazuh version the pack isn't for, a configuration that doesn't load before the change, a rule of the site that hangs on the pack's; the files are as before); failed (see restored)",
+      "description": "How it ended, empty while it runs and while it waits for its files of before to be put back: installed; partial (rule files that use lists the manager doesn't declare are left out or left as they are, the rest is installed; the next install after the lists are declared completes it); unchanged (the manager had the pack's files, the check ran); restart_needed (the change is on the manager and checked; the manager loads it when the admin restarts it, Wazuh before 4.13); removed; refused (a file under the pack's names without the pack's header, also on removal, which then removes nothing; a user that lacks manager:restart from Wazuh 4.13 on (a setup adds it), a pack of another base, a Wazuh version the pack isn't for, a configuration that doesn't load before the change, a rule of the site that hangs on the pack's; the files are as before); failed (see restored); cluster (Wazuh runs as a cluster here: NeoDesk doesn't install the pack on a cluster yet, install it with contrib/wazuh/install.sh on the master)",
       "enum": [
        "",
        "installed",
@@ -123807,7 +123807,8 @@
        "restart_needed",
        "removed",
        "refused",
-       "failed"
+       "failed",
+       "cluster"
       ]
      },
      "version": {
@@ -123862,6 +123863,11 @@
        "type": "string"
       }
      },
+     "restore_pending_since": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 time when NeoDesk first could not put the files of before back; 1970 when it never failed to"
+     },
      "error": {
       "type": "string",
       "description": "Why it failed or was refused, in NeoDesk's words; empty when it went through"
@@ -123876,11 +123882,11 @@
      },
      "audit_written": {
       "type": "boolean",
-      "description": "True once the run wrote its audit entry, as the person who started it"
+      "description": "True once the run's audit entry is written, as the person who started it; written once per run id, and the recovery job writes one still owed"
      },
      "audit_error": {
       "type": "string",
-      "description": "Why the audit entry could not be written; empty otherwise"
+      "description": "Says that the audit entry is still owed; empty otherwise"
      }
     },
     "required": [
@@ -123900,6 +123906,7 @@
      "restored",
      "recovered",
      "to_restore",
+     "restore_pending_since",
      "error",
      "request_count",
      "duration_seconds",
@@ -123934,7 +123941,7 @@
      },
      "subject": {
       "type": "string",
-      "description": "The file, the node or the check ([json] or [syslog] and the vector's name) of the stage; absent for the others"
+      "description": "The file or the check ([json] or [syslog] and the vector's name) of the stage; absent for the others. Never a name the manager gave"
      },
      "state": {
       "type": "string",
@@ -124127,6 +124134,10 @@
       "type": "boolean",
       "description": "True while the run works; poll until false"
      },
+     "cluster": {
+      "type": "boolean",
+      "description": "True when the connection's last test found that Wazuh runs as a cluster: NeoDesk doesn't install the pack there yet; install it by hand with contrib/wazuh/install.sh on the master"
+     },
      "interrupted": {
       "type": "boolean",
       "description": "True when a run stopped half way or could not put the files of before back: NeoDesk's job puts them back within minutes of the run's lease running out and keeps trying; the run's to_restore says what to do by hand meanwhile. The connection can't be deleted or pointed elsewhere until then"
@@ -124245,6 +124256,7 @@
      "update_available",
      "run",
      "running",
+     "cluster",
      "interrupted",
      "restart",
      "reload",

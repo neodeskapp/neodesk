@@ -50,8 +50,11 @@ type manager struct {
 	writes     []string
 	// fail answers a request first when it returns true
 	fail func(r *http.Request) (status int, body string, ok bool)
-	// block, when set, holds every PUT of a file until it is closed
+	// block, when set, holds every PUT of a file until it is closed or
+	// its client gives up; limit answers a request ("PUT /rules/files/x")
+	// once with 429 and a Retry-After of that many seconds
 	block chan struct{}
+	limit map[string]int
 	// declared are the lists ossec.conf declares, by node ("" for a
 	// single manager; a cluster has master and worker)
 	declared map[string][]string
@@ -70,7 +73,7 @@ type manager struct {
 func newManager(t *testing.T, version string) *manager {
 	m := &manager{t: t, version: version, files: map[string][]byte{}, loaded: map[string][]byte{}, siteRules: map[int]int{},
 		vectors: map[string]pack.Vector{}, base: catalogue.DefaultBase, sessions: map[string]map[string][]byte{},
-		declared: map[string][]string{}, started: time.Now().Add(-time.Hour), audit: &auditLog{}}
+		declared: map[string][]string{}, limit: map[string]int{}, started: time.Now().Add(-time.Hour), audit: &auditLog{}}
 	// The admin declared the shipped pack's lists, as the README asks
 	shippedLists := []string{"audit-keys"}
 	for _, l := range catalogue.Lists() {
@@ -114,7 +117,7 @@ func packWorld(t *testing.T, version string) (*fake, *manager, *Service, *Connec
 		return secHandle(w, r, body)
 	}
 	s := testService(t, nil)
-	s.o.AuditAs = m.audit.write
+	s.o.AuditAs, s.o.AuditHas = m.audit.write, m.audit.has
 	c := connectFor(t, s, f)
 	return f, m, s, c
 }
@@ -186,7 +189,21 @@ func (m *manager) handle(w http.ResponseWriter, r *http.Request, body []byte) bo
 	}
 	if fm := filePathRe.FindStringSubmatch(r.URL.Path); fm != nil {
 		if r.Method == http.MethodPut && block != nil {
-			<-block
+			// A request whose client gave up lands nowhere
+			select {
+			case <-block:
+			case <-r.Context().Done():
+				return true
+			}
+		}
+		m.mu.Lock()
+		limit := m.limit[r.Method+" "+r.URL.Path]
+		delete(m.limit, r.Method+" "+r.URL.Path)
+		m.mu.Unlock()
+		if limit > 0 {
+			w.Header().Set("Retry-After", strconv.Itoa(limit))
+			m.json(w, 429, map[string]any{"title": "Too Many Requests", "error": 6000})
+			return true
 		}
 		m.mu.Lock()
 		defer m.mu.Unlock()
@@ -341,6 +358,30 @@ type auditLog struct {
 	mu      sync.Mutex
 	entries []string
 	fail    bool
+}
+
+func (a *auditLog) has(_ context.Context, mark string) (bool, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	for _, e := range a.entries {
+		if strings.Contains(e, mark) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// count is how many entries hold mark.
+func (a *auditLog) count(mark string) int {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	n := 0
+	for _, e := range a.entries {
+		if strings.Contains(e, mark) {
+			n++
+		}
+	}
+	return n
 }
 
 func (a *auditLog) write(_ context.Context, who RunActor, action, details string) error {

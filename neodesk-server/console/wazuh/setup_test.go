@@ -388,7 +388,8 @@ func TestTheSetupMakesTheConnectionsOwnObjects(t *testing.T) {
 	if after.APIUser != name || after.IndexerUser != name {
 		t.Errorf("users %q %q", after.APIUser, after.IndexerUser)
 	}
-	roles := v4Roles(suffix)
+	version, _ := ParseVersion(after.Version)
+	roles := v4Roles(suffix, version)
 	var policyIDs []int
 	for _, pol := range roles.API.Policies {
 		p := sec.policies[pol.Name]
@@ -802,7 +803,7 @@ func TestTheSetupRefusesWhatWouldBreakWazuh(t *testing.T) {
 		Error int                        `json:"error"`
 	}
 	_ = json.Unmarshal(load(t, "actions").Body, &actions)
-	delete(actions.Data, "cluster:restart")
+	delete(actions.Data, "cluster:read")
 	short, _ := json.Marshal(actions)
 	sec.hook = func(r *http.Request) (int, string, bool) {
 		if r.URL.Path == "/security/actions" {
@@ -812,7 +813,7 @@ func TestTheSetupRefusesWhatWouldBreakWazuh(t *testing.T) {
 	}
 	c := connectFor(t, s, f)
 	res, err := s.SetUp(t.Context(), c.ID, admin)
-	if err != nil || res.OK || !strings.Contains(res.Error, "this Wazuh does not know cluster:restart on node:id:*") || sec.count() != 0 {
+	if err != nil || res.OK || !strings.Contains(res.Error, "this Wazuh does not know cluster:read on node:id:*") || sec.count() != 0 {
 		t.Errorf("unknown action: %+v %v, writes %d", res, err, sec.count())
 	}
 	for _, tc := range []struct {

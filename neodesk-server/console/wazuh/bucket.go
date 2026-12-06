@@ -156,6 +156,14 @@ func (b *bucket) sleep(ctx context.Context, d time.Duration) error {
 	}
 }
 
+// closedUntil is when a rate limit Wazuh set ends; in the past when none
+// holds.
+func (b *bucket) closedUntil() time.Time {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.closed
+}
+
 // Waiting is how many requests wait for a token now.
 func (b *bucket) Waiting() int {
 	b.mu.Lock()

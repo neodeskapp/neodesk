@@ -157,7 +157,7 @@ func judge(ch packCheck, out *LogtestResult, base int) (problem string, site int
 		want = "neodesk"
 	}
 	ours := func(id int) bool { return id >= base && id < base+catalogue.Size }
-	got := describeAnswer(out, want, ours)
+	got := describeAnswer(out, want, ours, ch.v.Groups)
 	if !ch.v.AnyDecoder && out.Decoder != want {
 		return "want decoder " + want + "; Wazuh answered " + got, 0
 	}
@@ -195,10 +195,12 @@ func nonNil(s []string) []string {
 }
 
 // describeAnswer says what logtest answered in numbers and the pack's own
-// names: a rule of the pack with its groups, any other rule by its id and
-// level only, the expected decoder by name and any other as "another
-// decoder".
-func describeAnswer(out *LogtestResult, want string, ours func(int) bool) string {
+// names: a rule of the pack by its id and level, its groups as the
+// expected ones (named from the shipped vector) or as "other groups (n)",
+// any other rule by its id and level only; the expected decoder by name
+// and any other as "another decoder". Nothing the manager names reaches
+// the text.
+func describeAnswer(out *LogtestResult, want string, ours func(int) bool, expected []string) string {
 	dec := "decoder " + want
 	switch out.Decoder {
 	case want:
@@ -211,7 +213,11 @@ func describeAnswer(out *LogtestResult, want string, ours func(int) bool) string
 	case out.Rule == nil:
 		return "no rule, " + dec
 	case ours(out.Rule.ID):
-		return fmt.Sprintf("rule %d level %d groups %s, %s", out.Rule.ID, out.Rule.Level, strings.Join(out.Rule.Groups, ","), dec)
+		groups := "the expected groups " + strings.Join(expected, ",")
+		if !slices.Equal(nonNil(out.Rule.Groups), nonNil(expected)) {
+			groups = fmt.Sprintf("other groups (%d)", len(out.Rule.Groups))
+		}
+		return fmt.Sprintf("rule %d level %d, %s, %s", out.Rule.ID, out.Rule.Level, groups, dec)
 	default:
 		return fmt.Sprintf("another rule (%d, level %d), %s", out.Rule.ID, out.Rule.Level, dec)
 	}
@@ -256,7 +262,7 @@ func warningSentences(ws []Warning) string {
 // change and reads the warnings of its ruleset as it is: a change is
 // judged by the warnings it adds, not by those a site has already.
 func (r *packRun) baseline(ev LogtestEvent) (map[string]int, bool) {
-	v, err := r.cl.Validate(r.ctx, r.cluster)
+	v, err := r.cl.Validate(r.ctx)
 	if err != nil {
 		r.fail(PackStageBaseline, "", "NeoDesk could not check the configuration", err)
 		r.rec.Error = "NeoDesk could not check the configuration before the change."
@@ -301,17 +307,12 @@ func (r *packRun) session(ev LogtestEvent) ([]Warning, bool, error) {
 }
 
 func (r *packRun) validationStages(id string, v *Validation, msg string) {
-	for _, n := range v.Nodes {
-		if n.OK {
-			continue
-		}
-		st := PackStage{ID: id, Subject: n.Node, State: StateFailed, Code: n.Code,
-			Message: msg + ". The reason is in the manager's log (/var/ossec/logs/ossec.log)."}
-		if n.Code != 0 {
-			st.Message = fmt.Sprintf("%s (Wazuh error %d: %s). The reason is in the manager's log (/var/ossec/logs/ossec.log).", msg, n.Code, codeText(TargetAPI, n.Code, 200))
-		}
-		r.add(st)
+	st := PackStage{ID: id, State: StateFailed, Message: msg + ". The reason is in the manager's log (/var/ossec/logs/ossec.log)."}
+	if len(v.Codes) > 0 {
+		st.Code = v.Codes[0]
+		st.Message = fmt.Sprintf("%s (Wazuh error %d: %s). The reason is in the manager's log (/var/ossec/logs/ossec.log).", msg, st.Code, codeText(TargetAPI, st.Code, 200))
 	}
+	r.add(st)
 }
 
 // descends reports whether a site's rule hangs on want through site

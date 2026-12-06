@@ -166,8 +166,13 @@ func TestThePackRoutes(t *testing.T) {
 
 	// Someone else's file under the pack's name: refused, nothing written
 	id := connect(packWazuh(t, true, nil))
-	if res := a.Do("POST", base+"/"+id+"/pack/install", `{"adopt":["x"]}`); res.Status != http.StatusBadRequest || !strings.Contains(res.Body, "invalid_body") {
-		t.Errorf("a field: %d %s", res.Status, res.Body)
+	for _, body := range []string{`{"adopt":["x"]}`, `null`, `[]`, `"x"`, `{} {}`} {
+		if res := a.Do("POST", base+"/"+id+"/pack/install", body); res.Status != http.StatusBadRequest {
+			t.Errorf("body %s: %d %s", body, res.Status, res.Body)
+		}
+	}
+	if res := a.Do("POST", base+"/"+id+"/pack/install", `[]`); !strings.Contains(res.Body, "invalid_body") {
+		t.Errorf("an array: %s", res.Body)
 	}
 	if res := a.Do("POST", base+"/"+id+"/pack/restart", `{}`); res.Status != http.StatusNotFound && res.Status != http.StatusMethodNotAllowed {
 		t.Errorf("restart: %d", res.Status)
@@ -177,10 +182,10 @@ func TestThePackRoutes(t *testing.T) {
 	if st.Run.Result != "refused" || st.Run.Operation != "install" || !strings.Contains(st.Run.Error, "0011-neodesk_rules.xml") {
 		t.Fatalf("install: %+v", st.Run)
 	}
-	// Nothing of NeoDesk's on that manager: the removal has nothing to
-	// take, and the foreign file stays
+	// The removal refuses as a whole while a file without the pack's
+	// header stands under one of the pack's names
 	run = started(t, a.Do("POST", base+"/"+id+"/pack/uninstall", "{}"))
-	if st = ended(t, a, id, run.ID); st.Run.Result != "removed" {
+	if st = ended(t, a, id, run.ID); st.Run.Result != "refused" || !strings.Contains(st.Run.Error, "0011-neodesk_rules.xml") {
 		t.Fatalf("uninstall: %+v", st.Run)
 	}
 	data(t, a.Do("GET", base+"/"+id+"/pack?live=true", ""), &st)
@@ -214,7 +219,7 @@ func TestThePackRoutes(t *testing.T) {
 	}
 
 	rows := strings.Join(w.AuditRows(), "\n")
-	for _, want := range []string{"wazuh_pack_install_failed|", "wazuh_pack_uninstalled|", "refused", "the files of before are back"} {
+	for _, want := range []string{"wazuh_pack_install_failed|", "wazuh_pack_uninstall_failed|", "refused", "the files of before are back", "(run "} {
 		if !strings.Contains(rows, want) {
 			t.Errorf("no %q in the audit log:\n%s", want, rows)
 		}

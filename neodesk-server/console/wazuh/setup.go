@@ -73,11 +73,10 @@ func (s *Service) SetUp(ctx context.Context, id string, admin AdminLogin) (*Setu
 	if err != nil {
 		return nil, err
 	}
-	if err := claimSetup(ctx, s.o.DB, id, token, setupClaim); err != nil {
-		if packInWork(c) {
-			return nil, ErrPackInWork
-		}
-		return nil, ErrBusy
+	// No setup while a run of the content pack left files to put back:
+	// the claim's own write checks it
+	if err := claimClean(ctx, s.o.DB, id, token, setupClaim); err != nil {
+		return nil, err
 	}
 	work, cancel := context.WithTimeout(context.WithoutCancel(ctx), setupDeadline)
 	defer cancel()

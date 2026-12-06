@@ -5,50 +5,19 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
-	"runtime"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
-	"sync/atomic"
 	"time"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
 
-// A run works for at most packDeadline, in the server on a context of its
-// own: the request that started it answers at once with the run's id.
-// Putting files back, the terminal write and the audit entry get a
-// context of their own (tailBudget), since the work's deadline may have
-// passed by then. A run holds the installation's pack lease (leaseTTL,
-// renewed every leaseEvery) and the connection's claim, the one the
-// setup takes, so no setup, deletion or change of the address comes
-// between.
-const (
-	packDeadline = 10 * time.Minute
-	tailBudget   = 5 * time.Minute
-	packClaim    = packDeadline + tailBudget + 5*time.Minute
-	leaseTTL     = 2 * time.Minute
-	leaseEvery   = 30 * time.Second
-)
-
 // ErrPackBusy is a run refused because another run of the content pack
-// works now, on any connection of this NeoDesk, or one that stopped half
-// way waits for its files to be put back.
+// works now, on any connection of this NeoDesk, or one left files to put
+// back or an audit entry to write.
 var ErrPackBusy = errors.New("wazuh: another run of the content pack works now, or one that stopped half way waits to be restored")
-
-// The points at which a test stops a run as if NeoDesk ended there: after
-// the snapshot is saved and before the first write, between two writes,
-// after the last write and before the validation, after the reload and
-// before the terminal write, and in the middle of putting files back.
-const (
-	crashSnapshot = "snapshot"
-	crashBetween  = "between_writes"
-	crashWritten  = "written"
-	crashReloaded = "reloaded"
-	crashRestore  = "restoring"
-)
 
 // RestartCommand is what the admin runs on the manager (on every node of
 // a cluster) to load a change on Wazuh before 4.13. NeoDesk never
@@ -155,404 +124,19 @@ func sortTargets(ts []*packTarget, reverse bool) {
 	})
 }
 
-// ---- a run
-
-type packRun struct {
-	s   *Service
-	c   *Connection
-	cl  *v4
-	rec *runRecord
-	// parent is the run's context without a deadline; ctx is the work's,
-	// with packDeadline, and ends when the lease is lost
-	parent  context.Context
-	ctx     context.Context
-	cancel  context.CancelFunc
-	start   time.Time
-	info    Info
-	cluster bool
-	// lost: another holder took the lease (the recovery job, after this
-	// run stopped renewing it); the run writes nothing more anywhere
-	lost atomic.Bool
-	// crashed: a test stopped the run as NeoDesk's end would
-	crashed bool
-	// snap is the snapshot saved before the first write; reloaded says
-	// analysisd was asked to load the new files
-	snap     []snapFile
-	reloaded bool
-	// lastWrite is when the run last wrote a file to the manager
-	lastWrite time.Time
-}
-
-// crash stops the run here when a test asks for it: no cleanup, the
-// lease and the claim are left to run out.
-func (r *packRun) crash(point string) {
-	if r.s.crashAt == point {
-		r.crashed = true
-		runtime.Goexit()
-	}
-}
-
-// add appends a stage; a new stage is saved for the status.
-func (r *packRun) add(st PackStage) {
-	r.rec.Stages = append(r.rec.Stages, st)
-	if r.rec.Stage != st.ID {
-		r.rec.Stage = st.ID
-		r.progress()
-	}
-}
-
-// at marks the stage a step that takes a while is in, for the status.
-func (r *packRun) at(id string) {
-	if r.rec.Stage != id {
-		r.rec.Stage = id
-		r.progress()
-	}
-}
-
-// progress saves the run's record (pack_run only). A lost lease stops the
-// run.
-func (r *packRun) progress() {
-	if r.lost.Load() {
-		return
-	}
-	ctx, cancel := context.WithTimeout(r.parent, 30*time.Second)
-	defer cancel()
-	if err := savePackRun(ctx, r.s.o.DB, r.c.ID, r.rec); errors.Is(err, ErrChanged) {
-		r.lose()
-	}
-}
-
-func (r *packRun) lose() {
-	r.lost.Store(true)
-	r.cancel()
-}
-
-func (r *packRun) fail(id, subject, msg string, err error) {
-	st := PackStage{ID: id, Subject: subject, State: StateFailed, Message: msg + "."}
-	var re *RequestError
-	switch {
-	case errors.As(err, &re):
-		st.Code = re.Code
-		st.Message = msg + ": " + re.Error() + "."
-	case err != nil:
-		st.Message = msg + ": " + err.Error() + "."
-	}
-	r.add(st)
-}
-
-// failLog is fail for Wazuh's refusals whose reason only the manager's
-// log has: NeoDesk keeps none of Wazuh's text.
-func (r *packRun) failLog(id, subject, msg string, err error) {
-	r.fail(id, subject, msg, err)
-	st := &r.rec.Stages[len(r.rec.Stages)-1]
-	st.Message += " The reason is in the manager's log (/var/ossec/logs/ossec.log)."
-}
-
-// readInfo reads the version and whether Wazuh runs as a cluster.
-func (r *packRun) readInfo() bool {
-	info, err := r.cl.Info(r.ctx)
-	if err != nil {
-		r.fail(PackStageVersion, "", "NeoDesk could not read Wazuh's version", err)
-		r.rec.Error = "NeoDesk could not read Wazuh's version."
-		return false
-	}
-	r.info = info
-	r.cluster = info.Cluster.Running
-	return true
-}
-
-// StartPackInstall starts an install or update of the content pack this
-// server ships on the connection's Wazuh, at the connection's rule id
-// base, and answers the run as it starts: it works in the server, and
-// the pack's status follows it. See the package doc for its stages.
-func (s *Service) StartPackInstall(ctx context.Context, id string, who RunActor) (*PackRun, error) {
-	return s.startPack(ctx, id, OpInstall, who)
-}
-
-// StartPackUninstall starts the removal of the pack's rule and decoder
-// files from the connection's Wazuh. Lists stay.
-func (s *Service) StartPackUninstall(ctx context.Context, id string, who RunActor) (*PackRun, error) {
-	return s.startPack(ctx, id, OpUninstall, who)
-}
-
-// startPack takes the installation's lease and the connection's claim,
-// saves the run as running and starts it.
-func (s *Service) startPack(ctx context.Context, id, op string, who RunActor) (*PackRun, error) {
-	c, err := loadConnection(ctx, s.o.DB, id)
-	if err != nil {
-		return nil, err
-	}
-	if s.orgMissing(ctx, c) {
-		return nil, errOrgGone
-	}
-	token, err := newToken()
-	if err != nil {
-		return nil, err
-	}
-	ok, err := acquirePackLease(ctx, s.o.DB, token, id, leaseTTL)
-	if err != nil {
-		return nil, err
-	}
-	if !ok {
-		return nil, ErrPackBusy
-	}
-	parent := context.WithoutCancel(ctx)
-	letGo := func(claimed bool) {
-		tail, end := context.WithTimeout(parent, 30*time.Second)
-		defer end()
-		if claimed {
-			releaseSetup(tail, s.o.DB, id, token)
-		}
-		releasePackLease(tail, s.o.DB, token)
-	}
-	if err := claimSetup(ctx, s.o.DB, id, token, packClaim); err != nil {
-		letGo(false)
-		return nil, ErrBusy
-	}
-	// The connection as the claim found it
-	if c, err = loadConnection(ctx, s.o.DB, id); err != nil {
-		letGo(true)
-		return nil, err
-	}
-	if c.PackSnapshot != "" {
-		letGo(true)
-		return nil, ErrPackBusy
-	}
-	cl, err := s.privateClient(c)
-	if err != nil {
-		letGo(true)
-		return nil, err
-	}
-	runID, err := newToken()
-	if err != nil {
-		letGo(true)
-		return nil, err
-	}
-	start := s.o.Now()
-	rec := &runRecord{PackRun: PackRun{ID: runID[:16], Operation: op, State: RunRunning, Stage: "start", By: who.Name,
-		StartedAt: httpx.MilliTimeOf(start), Stages: []PackStage{}, ToRestore: []string{}}, Actor: who, Lease: token}
-	if err := savePackRun(ctx, s.o.DB, id, rec); err != nil {
-		letGo(true)
-		return nil, err
-	}
-	work, cancel := context.WithTimeout(parent, packDeadline)
-	r := &packRun{s: s, c: c, cl: cl, rec: rec, parent: parent, ctx: work, cancel: cancel, start: start}
-	answer := rec.PackRun
-	answer.Stages = []PackStage{}
-	s.runs.Add(1)
-	go r.main(func() { letGo(true) })
-	return &answer, nil
-}
-
-// main is the run in the server.
-func (r *packRun) main(letGo func()) {
-	defer r.s.runs.Done()
-	stop := r.keepLease()
-	defer func() {
-		stop()
-		r.cancel()
-		if r.crashed {
-			return
-		}
-		if p := recover(); p != nil {
-			// A run that broke: its snapshot and record stay for the
-			// recovery job, the lease goes so the job can start
-			letGo()
-			panic(p)
-		}
-		letGo()
-	}()
-	if r.rec.Operation == OpUninstall {
-		r.uninstall()
-		return
-	}
-	r.install()
-}
-
-// keepLease renews the lease until stop; a lease another holder took
-// ends the run's work.
-func (r *packRun) keepLease() (stop func()) {
-	done := make(chan struct{})
-	var once atomic.Bool
-	go func() {
-		t := time.NewTicker(leaseEvery)
-		defer t.Stop()
-		for {
-			select {
-			case <-done:
-				return
-			case <-t.C:
-				ctx, cancel := context.WithTimeout(r.parent, 10*time.Second)
-				err := renewPackLease(ctx, r.s.o.DB, r.rec.Lease, leaseTTL)
-				cancel()
-				if errors.Is(err, ErrChanged) {
-					r.lose()
-					return
-				}
-			}
-		}
-	}()
-	return func() {
-		if once.CompareAndSwap(false, true) {
-			close(done)
-		}
-	}
-}
-
-// ---- the end of a run
-
-// fill ends the run's own record.
-func (r *packRun) fill(result string) {
-	r.rec.Result = result
-	r.rec.State = RunDone
-	now := r.s.o.Now()
-	r.rec.EndedAt = httpx.MilliTimeOf(now)
-	r.rec.Seconds = now.Sub(r.start).Seconds()
-	r.rec.Requests = int(r.cl.api.sent.Load())
-}
-
-// terminal is the terminal write: what the manager runs, the run's end
-// and the snapshot dropped, at once.
-func (r *packRun) terminal(st PackState) error {
-	if r.lost.Load() {
-		return ErrChanged
-	}
-	if r.s.failTerminal > 0 {
-		r.s.failTerminal--
-		return errors.New("the database refused the write (test)")
-	}
-	ctx, cancel := context.WithTimeout(r.parent, 30*time.Second)
-	defer cancel()
-	return terminalWrite(ctx, r.s.o.DB, r.c.ID, st, r.rec)
-}
-
-// finish ends a run with a result and the state the manager runs now,
-// then writes its audit entry. When the terminal write fails after the
-// run wrote to the manager, the files of before go back and the run ends
-// failed; when that write fails too, the snapshot stays for the recovery
-// job.
-func (r *packRun) finish(result string, st PackState) {
-	r.fill(result)
-	err := r.terminal(st)
-	if err != nil && r.snap != nil && !r.lost.Load() {
-		r.add(PackStage{ID: PackStageRecord, State: StateFailed, Message: "NeoDesk could not save the end of the run, so it puts the files of before back: " + err.Error() + "."})
-		r.rec.Error = "NeoDesk could not save the end of the run, so it put the files of before back."
-		if r.restore() {
-			r.rec.Restored = true
-			r.fill(PackFailed)
-			err = r.terminal(r.c.Pack)
-		} else {
-			r.fill(PackFailed)
-			r.keepSnapshot()
-			err = nil
-		}
-	}
-	if err != nil {
-		// Nothing more can be saved: the record stays running and the
-		// recovery job ends it
-		return
-	}
-	r.audit()
-}
-
-// refuse ends a run that changed nothing.
-func (r *packRun) refuse(msg string) {
-	if msg != "" {
-		r.rec.Error = msg
-	}
-	r.finish(PackRefused, r.c.Pack)
-}
-
-// failed ends a run that failed, after putting back the files of before
-// when it wrote any.
-func (r *packRun) failed(msg, result string) {
-	r.rec.Error = msg
-	if r.snap != nil && !r.restore() {
-		r.fill(PackFailed)
-		r.keepSnapshot()
-		r.audit()
-		return
-	}
-	r.rec.Restored = r.snap != nil
-	r.finish(result, r.c.Pack)
-}
-
-// keepSnapshot ends a run whose files could not all be put back: the
-// record says which, and the snapshot stays for the recovery job.
-func (r *packRun) keepSnapshot() {
-	r.rec.State = RunDone
-	r.rec.Error = strings.TrimSpace(r.rec.Error + " NeoDesk could not put back every file of before; it keeps them and tries again every minute. Meanwhile, by hand: " +
-		strings.Join(r.rec.ToRestore, "; ") + ".")
-	r.progress()
-}
-
-// audit writes the run's audit entry as the person who started it, and
-// saves whether that worked.
-func (r *packRun) audit() {
-	if r.lost.Load() {
-		return
-	}
-	details := runDetails(r.c, &r.rec.PackRun)
-	var err error
-	switch {
-	case r.s.o.AuditAs == nil:
-		err = errors.New("this NeoDesk writes no audit entries for the content pack")
-	case r.rec.Operation == OpInstall && slices.Contains([]string{PackInstalled, PackPartial, PackUnchanged}, r.rec.Result):
-		err = r.auditAs("wazuh_pack_installed", details)
-	case r.rec.Result == PackRestartNeeded:
-		err = r.auditAs("wazuh_pack_staged", details)
-	case r.rec.Operation == OpInstall:
-		err = r.auditAs("wazuh_pack_install_failed", details)
-	case r.rec.Result == PackRemoved:
-		err = r.auditAs("wazuh_pack_uninstalled", details)
-	default:
-		err = r.auditAs("wazuh_pack_uninstall_failed", details)
-	}
-	r.rec.AuditWritten, r.rec.AuditError = err == nil, ""
-	if err != nil {
-		r.rec.AuditError = "The audit entry could not be written."
-	}
-	r.progress()
-	r.s.metrics.packRun(r.c.ID, r.rec.Operation, r.rec.Result, r.rec.Restored)
-}
-
-func (r *packRun) auditAs(action, details string) error {
-	ctx, cancel := context.WithTimeout(r.parent, 30*time.Second)
-	defer cancel()
-	return r.s.o.AuditAs(ctx, r.rec.Actor, action, details)
-}
-
-// runDetails is the audit entry's text for a run: what it did and how it
-// ended, in NeoDesk's words, never Wazuh's.
-func runDetails(c *Connection, run *PackRun) string {
-	d := Label(c) + ": " + run.Operation + " " + run.Result
-	if run.Version > 0 {
-		d += fmt.Sprintf(", pack version %d, rule ids from %d", run.Version, run.Base)
-	}
-	if run.RestartNeeded {
-		d += ", loads when the admin restarts the manager"
-	}
-	if run.Error != "" {
-		d += "; " + run.Error
-	}
-	switch {
-	case run.Recovered && run.Restored:
-		d += "; it stopped half way and NeoDesk put the files of before back"
-	case run.Restored:
-		d += "; the files of before are back"
-	}
-	return d + fmt.Sprintf("; %d requests to Wazuh", run.Requests)
-}
-
 // ---- writes
 
 // write uploads a file (overwriting one that is there) or deletes it.
 func (r *packRun) write(t *packTarget) error {
-	var err error
+	ctx, cancel, err := r.mutation()
+	if err != nil {
+		return err
+	}
+	defer cancel()
 	if t.remove {
-		_, err = r.cl.DeleteFile(r.ctx, t.kind, t.name)
+		_, err = r.cl.DeleteFile(ctx, t.kind, t.name)
 	} else {
-		err = r.cl.PutFile(r.ctx, t.kind, t.name, t.next, t.present)
+		err = r.cl.PutFile(ctx, t.kind, t.name, t.next, t.present)
 	}
 	r.lastWrite = r.s.o.Now()
 	return err
@@ -574,7 +158,7 @@ func (r *packRun) saveSnap(targets []*packTarget) bool {
 	sealed, err := r.s.sealSnapshot(r.c, snap)
 	if err == nil {
 		r.rec.Stage = PackStageSnapshot
-		ctx, cancel := context.WithTimeout(r.parent, 30*time.Second)
+		ctx, cancel := context.WithTimeout(r.alive, 30*time.Second)
 		err = saveSnapshot(ctx, r.s.o.DB, r.c.ID, r.rec, sealed)
 		cancel()
 	}
@@ -617,7 +201,7 @@ func (r *packRun) readBack(targets []*packTarget) bool {
 // validate checks the configuration and the ruleset as they are on disk.
 func (r *packRun) validate(with string) bool {
 	r.at(PackStageValidate)
-	val, err := r.cl.Validate(r.ctx, r.cluster)
+	val, err := r.cl.Validate(r.ctx)
 	if err != nil {
 		r.fail(PackStageValidate, "", "NeoDesk could not check the configuration", err)
 		return false
@@ -637,19 +221,20 @@ func (r *packRun) validate(with string) bool {
 // restart when the change waits for the admin.
 func (r *packRun) load(before map[string]int) (ok, restart bool) {
 	if !r.cl.CanReload(r.info.Version) {
-		r.rec.RestartNeeded, r.rec.RestartCommand = true, RestartCommand
-		where := "the manager"
-		if r.cluster {
-			where = "every node of the cluster"
-		}
+		r.out.restartNeeded = true
 		r.add(PackStage{ID: PackStageLoad, State: StateWaiting, Message: fmt.Sprintf(
-			"Wazuh %s loads changed rules only when it restarts, and NeoDesk never restarts a manager. Run %s on %s (or restart its container); until then it runs the rules of before. The pack's status shows when analysisd started with the new files.",
-			r.info.Version, RestartCommand, where)})
+			"Wazuh %s loads changed rules only when it restarts, and NeoDesk never restarts a manager. Run %s on the manager (or restart its container); until then it runs the rules of before. The pack's status shows when analysisd started with the new files.",
+			r.info.Version, RestartCommand)})
 		return true, true
 	}
 	r.at(PackStageLoad)
-	r.reloaded = true
-	rl, err := r.cl.Reload(r.ctx, r.cluster)
+	ctx, cancel, err := r.mutation()
+	var rl *Reload
+	if err == nil {
+		r.reloaded = true
+		rl, err = r.cl.Reload(ctx)
+		cancel()
+	}
 	r.crash(crashReloaded)
 	if err != nil {
 		r.failLog(PackStageLoad, "", "analysisd could not reload the rules", err)
@@ -660,11 +245,7 @@ func (r *packRun) load(before map[string]int) (ok, restart bool) {
 			Message: "analysisd reloaded and drops or skips rules it didn't before: " + warningSentences(added)})
 		return false, false
 	}
-	msg := "analysisd reloaded the rules and decoders."
-	if r.cluster {
-		msg = fmt.Sprintf("analysisd reloaded the rules and decoders on %d nodes of the cluster.", len(rl.Nodes))
-	}
-	r.add(PackStage{ID: PackStageLoad, State: StateOK, Message: msg})
+	r.add(PackStage{ID: PackStageLoad, State: StateOK, Message: "analysisd reloaded the rules and decoders."})
 	return true, false
 }
 
@@ -784,22 +365,16 @@ func (r *packRun) declared(targets []*packTarget) (left, missing []string, ok bo
 	}
 	sort.Strings(need)
 	r.at(PackStageDeclare)
-	byNode, err := r.cl.DeclaredLists(r.ctx, r.cluster)
+	lists, err := r.cl.DeclaredLists(r.ctx)
 	if err != nil {
 		r.fail(PackStageDeclare, "", "NeoDesk could not read which lists the manager declares", err)
 		r.rec.Error = "NeoDesk could not read which lists the manager declares."
 		return nil, nil, false
 	}
 	gone := map[string]bool{}
-	var where []string
-	for node, lists := range byNode {
-		for _, n := range need {
-			if !slices.Contains(lists, n) {
-				gone[n] = true
-				if node != "" && !slices.Contains(where, node) {
-					where = append(where, node)
-				}
-			}
+	for _, n := range need {
+		if !slices.Contains(lists, n) {
+			gone[n] = true
 		}
 	}
 	if len(gone) == 0 {
@@ -826,11 +401,7 @@ func (r *packRun) declared(targets []*packTarget) (left, missing []string, ok bo
 			lines = append(lines, "<list>etc/lists/"+n+"</list>")
 		}
 	}
-	sort.Strings(where)
 	place := "the <ruleset> section of the manager's /var/ossec/etc/ossec.conf"
-	if r.cluster {
-		place = "the <ruleset> section of ossec.conf on every node of the cluster (missing on " + strings.Join(where, ", ") + ")"
-	}
 	msg := fmt.Sprintf("Wazuh loads a list only when its configuration declares it. Add %s to %s, then install again: that install completes the pack.",
 		strings.Join(lines, " "), place)
 	if len(left) > 0 {
@@ -849,7 +420,11 @@ func (r *packRun) createLists(p *pack.Pack) (created bool, ok bool) {
 		if kind, k := fileKindOfDir(f.Dir); !k || kind != FileLists {
 			continue
 		}
-		err := r.cl.PutFile(r.ctx, FileLists, f.Name, f.Data, false)
+		ctx, cancel, err := r.mutation()
+		if err == nil {
+			err = r.cl.PutFile(ctx, FileLists, f.Name, f.Data, false)
+			cancel()
+		}
 		switch {
 		case failedWith(err, v4FileExists):
 			r.add(PackStage{ID: PackStageUpload, Subject: f.Name, State: StateSkipped, Message: "The manager has a list of this name: it is the admin's, and NeoDesk leaves it as it is."})
@@ -868,6 +443,9 @@ func (r *packRun) createLists(p *pack.Pack) (created bool, ok bool) {
 func (r *packRun) install() {
 	if !r.readInfo() {
 		r.finish(PackFailed, r.c.Pack)
+		return
+	}
+	if r.onCluster() {
 		return
 	}
 	v := r.info.Version
@@ -944,6 +522,9 @@ func (r *packRun) install() {
 	before, ok := r.baseline(checks[0].event())
 	if !ok {
 		r.refuse("")
+		return
+	}
+	if !r.reloadAllowed() {
 		return
 	}
 
@@ -1028,7 +609,7 @@ func (r *packRun) install() {
 			if loaded, err := loadedSince(r.ctx, r.cl, w.LastWriteMS); err == nil && loaded {
 				state.Restart = nil
 			} else {
-				r.rec.RestartNeeded, r.rec.RestartCommand = true, w.Command
+				r.out.restartNeeded = true
 				result = PackRestartNeeded
 			}
 		}
@@ -1062,6 +643,9 @@ func (r *packRun) uninstall() {
 		r.finish(PackFailed, r.c.Pack)
 		return
 	}
+	if r.onCluster() {
+		return
+	}
 	r.add(PackStage{ID: PackStageVersion, State: StateOK, Message: "Wazuh " + r.info.Version.String() + "."})
 	in := r.c.Pack.Installed
 	if in != nil {
@@ -1093,6 +677,7 @@ func (r *packRun) uninstall() {
 	}
 	r.at(PackStageRead)
 	var targets []*packTarget
+	var foreign []string
 	for _, name := range order {
 		t := &packTarget{name: name, kind: names[name]}
 		data, found, err := r.cl.ReadFile(r.ctx, t.kind, name)
@@ -1108,12 +693,17 @@ func (r *packRun) uninstall() {
 		case OwnerNone:
 			r.add(PackStage{ID: PackStageRead, Subject: name, State: StateOK, Message: "Not on the manager."})
 		case OwnerOther:
-			r.add(PackStage{ID: PackStageRead, Subject: name, State: StateWarning, Message: "A file of this name without the pack's header: it isn't NeoDesk's and stays."})
+			foreign = append(foreign, name)
+			r.add(PackStage{ID: PackStageRead, Subject: name, State: StateFailed, Message: "A file of this name without the pack's header: it isn't NeoDesk's. NeoDesk removes nothing while it stands under a name of the pack: move it to a name of your own."})
 		default:
 			t.remove = true
 			targets = append(targets, t)
 			r.add(PackStage{ID: PackStageRead, Subject: name, State: StateOK, Message: "A file of the pack; it is removed."})
 		}
+	}
+	if len(foreign) > 0 {
+		r.refuse("The manager has files under the pack's names without the pack's header: " + strings.Join(foreign, ", ") + ". NeoDesk removed nothing.")
+		return
 	}
 	r.listsStay(lists)
 	sortTargets(targets, true)
@@ -1127,6 +717,9 @@ func (r *packRun) uninstall() {
 	before, ok := r.baseline(probe)
 	if !ok {
 		r.refuse("")
+		return
+	}
+	if !r.reloadAllowed() {
 		return
 	}
 	if !r.saveSnap(targets) {
@@ -1192,18 +785,15 @@ func (r *packRun) listsStay(lists []string) {
 	}
 	sort.Strings(lists)
 	msg := "NeoDesk never removes a list: etc/lists/" + strings.Join(lists, ", etc/lists/") + " stay on the manager where they are."
-	byNode, err := r.cl.DeclaredLists(r.ctx, r.cluster)
+	declared, err := r.cl.DeclaredLists(r.ctx)
 	if err != nil {
 		r.add(PackStage{ID: PackStageDeclare, State: StateWarning, Message: msg + " NeoDesk could not read which of them the configuration declares."})
 		return
 	}
 	var lines []string
-	for _, declared := range byNode {
-		for _, n := range lists {
-			line := "<list>etc/lists/" + n + "</list>"
-			if slices.Contains(declared, n) && !slices.Contains(lines, line) {
-				lines = append(lines, line)
-			}
+	for _, n := range lists {
+		if slices.Contains(declared, n) {
+			lines = append(lines, "<list>etc/lists/"+n+"</list>")
 		}
 	}
 	sort.Strings(lines)

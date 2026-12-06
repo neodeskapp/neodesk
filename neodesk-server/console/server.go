@@ -753,6 +753,14 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 				return s.deps.Audit.WriteAbout(ctx, who.ActorID, who.UserID, action, details, who.IP)
 			}
 			return s.deps.Audit.Write(ctx, who.UserID, action, details, who.IP)
+		},
+		AuditHas: func(ctx context.Context, mark string) (bool, error) {
+			var one int
+			err := opts.Store.QueryRow(ctx, `SELECT 1 FROM audit_log WHERE details LIKE ? LIMIT 1`, "%"+mark+"%").Scan(&one)
+			if errors.Is(err, sql.ErrNoRows) {
+				return false, nil
+			}
+			return err == nil, err
 		}})
 	// The connections of a deleted organization stop at once and go after
 	// a day: the signal server deletes organizations, so the console looks

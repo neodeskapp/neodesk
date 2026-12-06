@@ -15,6 +15,7 @@ import (
 //	pack_snapshot  the pack's files as they were before the run in work,
 //	               sealed with the integrations' Box; dropped by the
 //	               terminal write
+//	pack_audit     the id of the last run whose audit entry is written
 //
 // One run at a time per NeoDesk installation holds the row of
 // wazuh_pack_lease.
@@ -98,6 +99,9 @@ const (
 	PackRefused = "refused"
 	// A step failed; Restored says whether the files of before are back.
 	PackFailed = "failed"
+	// Wazuh runs as a cluster here: NeoDesk doesn't install the pack on a
+	// cluster yet, the admin installs it with install.sh on the master.
+	PackCluster = "cluster"
 )
 
 // RunActor is who started a run: kept with the run so that its audit
@@ -137,6 +141,9 @@ type PackRun struct {
 	Restored  bool     `json:"restored"`
 	Recovered bool     `json:"recovered"`
 	ToRestore []string `json:"to_restore"`
+	// RestoreSince is when NeoDesk first could not put the files of
+	// before back; 0 when it never failed to.
+	RestoreSince httpx.MilliTime `json:"restore_pending_since"`
 	// Error is NeoDesk's sentence for why the run failed or was refused.
 	Error string `json:"error"`
 	// Requests is how many requests the run sent to Wazuh.
@@ -149,12 +156,65 @@ type PackRun struct {
 	AuditError   string `json:"audit_error"`
 }
 
-// runRecord is a PackRun as the database keeps it: with its actor and
-// the token of the lease it holds.
+// runInWork is a run's record as progress writes save it: what it does,
+// with its actor and the token of the lease it holds. It has no state,
+// result or end, so no progress write can say that a run ended: only the
+// terminal write adds a runEnd.
+type runInWork struct {
+	ID           string          `json:"id"`
+	Operation    string          `json:"operation"`
+	Stage        string          `json:"stage"`
+	Version      int             `json:"version"`
+	Base         int             `json:"base_rule_id"`
+	By           string          `json:"by"`
+	StartedAt    httpx.MilliTime `json:"started_at"`
+	Stages       []PackStage     `json:"stages"`
+	Recovered    bool            `json:"recovered"`
+	ToRestore    []string        `json:"to_restore"`
+	RestoreSince httpx.MilliTime `json:"restore_pending_since"`
+	Error        string          `json:"error"`
+	Requests     int             `json:"request_count"`
+	Actor        RunActor        `json:"actor"`
+	Lease        string          `json:"lease"`
+}
+
+// runEnd is how a run ended: only in the terminal write.
+type runEnd struct {
+	Result         string          `json:"result"`
+	EndedAt        httpx.MilliTime `json:"ended_at"`
+	Seconds        float64         `json:"duration_seconds"`
+	RestartNeeded  bool            `json:"restart_needed"`
+	RestartCommand string          `json:"restart_command"`
+	Restored       bool            `json:"restored"`
+}
+
+// runRecord is a run as the database keeps it (pack_run): in work, or
+// with its end. Whether its audit entry is written is in pack_audit.
 type runRecord struct {
-	PackRun
-	Actor RunActor `json:"actor"`
-	Lease string   `json:"lease"`
+	runInWork
+	End *runEnd `json:"end,omitempty"`
+}
+
+// view is the run as the routes answer it; audited says whether its
+// audit entry is written.
+func (r *runRecord) view(audited bool) PackRun {
+	v := PackRun{ID: r.ID, Operation: r.Operation, State: RunRunning, Stage: r.Stage, Version: r.Version, Base: r.Base, By: r.By,
+		StartedAt: r.StartedAt, Stages: r.Stages, Recovered: r.Recovered, ToRestore: r.ToRestore, RestoreSince: r.RestoreSince,
+		Error: r.Error, Requests: r.Requests, AuditWritten: audited}
+	if v.Stages == nil {
+		v.Stages = []PackStage{}
+	}
+	if v.ToRestore == nil {
+		v.ToRestore = []string{}
+	}
+	if e := r.End; e != nil {
+		v.State, v.Result, v.EndedAt, v.Seconds = RunDone, e.Result, e.EndedAt, e.Seconds
+		v.RestartNeeded, v.RestartCommand, v.Restored = e.RestartNeeded, e.RestartCommand, e.Restored
+		if !audited {
+			v.AuditError = "The audit entry is not written yet; NeoDesk tries again every minute."
+		}
+	}
+	return v
 }
 
 // snapFile is one file of the snapshot: its text as the manager gave it,

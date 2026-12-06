@@ -199,10 +199,23 @@ var (
 		"manager:restart on *:*:*",
 		"cluster:status on *:*:*",
 		"cluster:read on node:id:*",
-		"cluster:restart on node:id:*",
 	}
+	// manager:restart only from 4.13, where the reload needs it
+	restartSince = core.V(4, 13, 0)
 	wantPatterns = []string{"wazuh-alerts-*", "wazuh-states-vulnerabilities-*", "wazuh-states-inventory-*"}
 )
+
+// permissionsFor is the role for a manager of version v.
+func permissionsFor(v core.Version) []string {
+	var out []string
+	for _, p := range wantPermissions {
+		if p == "manager:restart on *:*:*" && !v.AtLeast(restartSince) {
+			continue
+		}
+		out = append(out, p)
+	}
+	return out
+}
 
 // wantStages is every stage of a green test on version v and its state:
 // nothing more, nothing less. On a fresh install the vulnerability index
@@ -220,7 +233,7 @@ func wantStages(v core.Version) map[string]string {
 	if !v.AtLeast(core.V(4, 13, 0)) {
 		want["indexer.index wazuh-states-inventory-*"] = "skipped"
 	}
-	for _, p := range wantPermissions {
+	for _, p := range permissionsFor(v) {
 		want["api.permission "+p] = "ok"
 	}
 	return want
@@ -369,7 +382,7 @@ func TestLiveConnection(t *testing.T) {
 		}
 	}
 	sort.Strings(inWazuh)
-	wantSorted := append([]string(nil), wantPermissions...)
+	wantSorted := permissionsFor(want)
 	sort.Strings(wantSorted)
 	if strings.Join(inWazuh, "\n") != strings.Join(wantSorted, "\n") {
 		t.Errorf("the setup's policies hold:\n%s\nwant:\n%s", strings.Join(inWazuh, "\n"), strings.Join(wantSorted, "\n"))

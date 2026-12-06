@@ -14,7 +14,9 @@ import (
 // as absent. Putting it back is by name and idempotent (a file already
 // as it was is left), so a run that stopped anywhere goes forward to the
 // same target: the files of before. Lists are never in it: NeoDesk never
-// changes or removes a list, also not to undo a run.
+// changes or removes a list, also not to undo a run. A file that now
+// stands under one of the names without the pack's header is not
+// NeoDesk's: putting back leaves it, keeps the snapshot and says so.
 
 const snapshotField = "pack_snapshot"
 
@@ -41,28 +43,34 @@ func (s *Service) openSnapshot(c *Connection) ([]snapFile, error) {
 	return snap, nil
 }
 
+func kindWord(k FileKind) string {
+	if k == FileDecoders {
+		return "decoder"
+	}
+	return "rule"
+}
+
 // byHand is what a person does on the manager for a file NeoDesk could
 // not put back.
 func byHand(f snapFile) string {
-	what := "rule"
-	if f.Kind == FileDecoders {
-		what = "decoder"
-	}
 	if f.Present {
-		return "put back " + what + " file " + f.Name + " as it was before the run (NeoDesk does it itself once the manager takes it)"
+		return "put back " + kindWord(f.Kind) + " file " + f.Name + " as it was before the run (NeoDesk does it itself once the manager takes it)"
 	}
-	return "remove " + what + " file " + f.Name + " (it wasn't there before the run)"
+	return "remove " + kindWord(f.Kind) + " file " + f.Name + " (it wasn't there before the run)"
 }
 
-// restore puts the snapshot's files back, then checks the configuration,
-// and reloads analysisd when the run asked it to load the new files (the
-// recovery job always does, from Wazuh 4.13 on). It reports whether all
-// is as before; ToRestore names what isn't.
+// restore puts the snapshot's files back after a rate limit Wazuh set has
+// ended, within the window t.tail, each change inside the lease (see
+// packTiming). Then the configuration must validate, and analysisd
+// reloads when the run asked it to load the new files (the recovery job
+// always does, from Wazuh 4.13 on). Only then is all as before; anything
+// short of that keeps the snapshot, and ToRestore says what is left.
 func (r *packRun) restore() bool {
 	if r.lost.Load() {
 		return false
 	}
-	ctx, cancel := context.WithTimeout(r.parent, tailBudget)
+	r.waitOutRateLimit()
+	ctx, cancel := context.WithTimeout(r.alive, r.t.tail)
 	defer cancel()
 	r.at(PackStageRestore)
 	r.rec.ToRestore = []string{}
@@ -72,14 +80,27 @@ func (r *packRun) restore() bool {
 		}
 		data, found, err := r.cl.ReadFile(ctx, f.Kind, f.Name)
 		if err == nil {
+			owner, _ := ownerOf(f.Name, data, found)
 			switch {
+			case owner == OwnerOther:
+				r.add(PackStage{ID: PackStageRestore, Subject: f.Name, State: StateFailed,
+					Message: "A file without the pack's header stands under this name now: it isn't NeoDesk's, and NeoDesk leaves it."})
+				r.rec.ToRestore = append(r.rec.ToRestore, kindWord(f.Kind)+" file "+f.Name+" has no pack header now: move it to a name of your own, or remove it, so NeoDesk can put back the file of before")
+				continue
 			case f.Present && found && text(data) == f.Text, !f.Present && !found:
 				r.add(PackStage{ID: PackStageRestore, Subject: f.Name, State: StateOK, Message: "As it was before."})
 				continue
-			case f.Present:
-				err = r.cl.PutFile(ctx, f.Kind, f.Name, []byte(f.Text), found)
-			default:
-				_, err = r.cl.DeleteFile(ctx, f.Kind, f.Name)
+			}
+			mctx, mcancel, ferr := r.mutation()
+			if ferr != nil {
+				err = ferr
+			} else {
+				if f.Present {
+					err = r.cl.PutFile(mctx, f.Kind, f.Name, []byte(f.Text), found)
+				} else {
+					_, err = r.cl.DeleteFile(mctx, f.Kind, f.Name)
+				}
+				mcancel()
 			}
 		}
 		if err != nil {
@@ -99,11 +120,24 @@ func (r *packRun) restore() bool {
 		}
 		return false
 	}
-	if v, err := r.cl.Validate(ctx, r.cluster); err == nil && !v.OK {
+	v, err := r.cl.Validate(ctx)
+	switch {
+	case err != nil:
+		r.fail(PackStageRestore, "", "The files of before are back, but NeoDesk could not check the configuration", err)
+		r.rec.ToRestore = append(r.rec.ToRestore, "NeoDesk checks the configuration again on its next round; nothing to do unless the manager stays down")
+		return false
+	case !v.OK:
 		r.validationStages(PackStageRestore, v, "The files of before are back, but the configuration doesn't load with them")
+		r.rec.ToRestore = append(r.rec.ToRestore, "fix what keeps the configuration from loading (the manager's log says what); NeoDesk checks again every minute")
+		return false
 	}
 	if r.reloaded && r.cl.CanReload(r.info.Version) {
-		if _, err := r.cl.Reload(ctx, r.cluster); err != nil {
+		mctx, mcancel, err := r.mutation()
+		if err == nil {
+			_, err = r.cl.Reload(mctx)
+			mcancel()
+		}
+		if err != nil {
 			r.failLog(PackStageRestore, "", "The files of before are back, but analysisd could not reload them", err)
 			r.rec.ToRestore = append(r.rec.ToRestore, "reload analysisd or restart the manager: it may run the files NeoDesk wrote, which are gone from disk")
 			return false
@@ -127,21 +161,23 @@ func (s *Service) RunPackRecovery(ctx context.Context) {
 	}
 }
 
-// RecoverPackRuns ends the runs that stopped half way: a run whose record
-// still says running while no run holds the lease (NeoDesk stopped, or
-// the run lost its lease), or that left its snapshot because files could
-// not be put back. For each it takes the lease, puts the snapshot back,
-// checks the configuration, reloads on Wazuh 4.13 and later, writes the
+// RecoverPackRuns ends the runs that stopped half way: a run still in
+// work while no run holds the lease (NeoDesk stopped, or the run lost or
+// couldn't confirm its lease), a run that left its snapshot because files
+// could not be put back, and a run whose audit entry is still owed. For
+// each it takes the lease (only margin after it ran out), puts the
+// snapshot back, validates, reloads on Wazuh 4.13 and later, writes the
 // terminal state and the audit entry, and drops the snapshot. When the
 // files can't be put back the snapshot stays, the run's record says what
-// to do by hand, and the next minute tries again.
+// to do by hand and since when, and the next minute tries again. The
+// connection's stored record is used also when its organization is gone.
 func (s *Service) RecoverPackRuns(ctx context.Context) {
 	all, err := listConnections(ctx, s.o.DB)
 	if err != nil {
 		return
 	}
 	for _, c := range all {
-		if packInWork(c) {
+		if packInWork(c) || auditOwed(c) {
 			s.recoverRun(ctx, c.ID)
 		}
 	}
@@ -150,7 +186,12 @@ func (s *Service) RecoverPackRuns(ctx context.Context) {
 // packInWork: a run works on the connection, stopped half way, or left
 // files to put back.
 func packInWork(c *Connection) bool {
-	return c.PackSnapshot != "" || (c.PackRun != nil && c.PackRun.State == RunRunning)
+	return c.PackSnapshot != "" || (c.PackRun != nil && c.PackRun.End == nil)
+}
+
+// auditOwed: the last run ended and its audit entry is not written yet.
+func auditOwed(c *Connection) bool {
+	return c.PackRun != nil && c.PackRun.End != nil && c.PackAudit != c.PackRun.ID
 }
 
 func (s *Service) recoverRun(ctx context.Context, id string) {
@@ -158,17 +199,17 @@ func (s *Service) recoverRun(ctx context.Context, id string) {
 	if err != nil {
 		return
 	}
-	if ok, err := acquirePackLease(ctx, s.o.DB, token, id, leaseTTL); err != nil || !ok {
+	confirmed := time.Now()
+	if ok, err := acquirePackLease(ctx, s.o.DB, token, id, s.timing.lease, s.timing.margin); err != nil || !ok {
 		return
 	}
-	parent := context.WithoutCancel(ctx)
 	var r *packRun
 	claimed := false
 	defer func() {
-		if r != nil && r.crashed {
+		if r != nil && r.gone {
 			return
 		}
-		tail, end := context.WithTimeout(parent, 30*time.Second)
+		tail, end := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
 		defer end()
 		if claimed {
 			releaseSetup(tail, s.o.DB, id, token)
@@ -176,7 +217,7 @@ func (s *Service) recoverRun(ctx context.Context, id string) {
 		releasePackLease(tail, s.o.DB, token)
 	}()
 	c, err := loadConnection(ctx, s.o.DB, id)
-	if err != nil || !packInWork(c) {
+	if err != nil || !(packInWork(c) || auditOwed(c)) {
 		return
 	}
 	old := ""
@@ -184,20 +225,36 @@ func (s *Service) recoverRun(ctx context.Context, id string) {
 		old = c.PackRun.Lease
 	}
 	// The stopped run's claim is taken over; a setup's is waited for
-	if takeClaim(ctx, s.o.DB, id, token, old, packClaim) != nil {
+	if takeClaim(ctx, s.o.DB, id, token, old, s.timing.claim()) != nil {
 		return
 	}
 	claimed = true
-	if c, err = loadConnection(ctx, s.o.DB, id); err != nil || !packInWork(c) {
+	if c, err = loadConnection(ctx, s.o.DB, id); err != nil || !(packInWork(c) || auditOwed(c)) {
 		return
 	}
-	cl, err := s.privateClient(c)
+	cl, err := s.storedClient(c)
 	if err != nil {
 		return
 	}
-	rec := c.PackRun
-	if rec == nil {
-		rec = &runRecord{PackRun: PackRun{ID: "unknown", Operation: OpInstall}}
+	rec := &runInWork{ID: "unknown", Operation: OpInstall}
+	var end *runEnd
+	if c.PackRun != nil {
+		w := c.PackRun.runInWork
+		rec, end = &w, c.PackRun.End
+	}
+	rec.Lease = token
+	r = s.newRun(ctx, c, cl, rec, confirmed)
+	keep := r.keepLease()
+	defer func() {
+		keep()
+		r.stop()
+		r.kill()
+	}()
+	if end != nil && c.PackSnapshot == "" {
+		// The run ended; only its audit entry is owed
+		r.out = runOutcome{restored: end.Restored, restartNeeded: end.RestartNeeded}
+		r.audit(end.Result)
+		return
 	}
 	// One attempt's stages: those of an earlier attempt go
 	for i, st := range rec.Stages {
@@ -209,21 +266,12 @@ func (s *Service) recoverRun(ctx context.Context, id string) {
 	if rec.Stages == nil {
 		rec.Stages = []PackStage{}
 	}
-	rec.Lease, rec.State, rec.Recovered = token, RunRunning, true
-	work, cancel := context.WithTimeout(parent, packDeadline)
-	r = &packRun{s: s, c: c, cl: cl, rec: rec, parent: parent, ctx: work, cancel: cancel, start: s.o.Now()}
-	stop := r.keepLease()
-	defer func() {
-		stop()
-		cancel()
-	}()
-	r.add(PackStage{ID: PackStageRecover, State: StateOK, Message: "The run stopped half way (NeoDesk stopped, or the run lost its lease): NeoDesk puts back the files of before."})
-	audited := rec.AuditWritten
+	rec.Recovered = true
+	r.add(PackStage{ID: PackStageRecover, State: StateOK, Message: "The run stopped half way (NeoDesk stopped, or the run could not confirm its lease): NeoDesk puts back the files of before."})
 	if r.snap, err = s.openSnapshot(c); err != nil {
 		r.fail(PackStageRecover, "", "NeoDesk can't open the files of before it kept", err)
 		r.rec.Error = "NeoDesk can't open the files of before it kept."
-		r.fill(PackFailed)
-		r.progress()
+		r.keep()
 		return
 	}
 	if r.snap == nil {
@@ -237,25 +285,16 @@ func (s *Service) recoverRun(ctx context.Context, id string) {
 		for _, f := range r.snap {
 			r.rec.ToRestore = append(r.rec.ToRestore, byHand(f))
 		}
-		r.fill(PackFailed)
-		r.keepSnapshot()
-		if !audited {
-			r.audit()
-		}
+		r.keep()
 		return
 	}
 	// The run may have asked for the reload before it stopped
 	r.reloaded = true
-	r.rec.RestartNeeded, r.rec.RestartCommand = false, ""
 	if !r.restore() {
-		r.fill(PackFailed)
-		r.keepSnapshot()
-		if !audited {
-			r.audit()
-		}
+		r.keep()
 		return
 	}
-	r.rec.Restored = true
+	r.out.restored = true
 	r.rec.Error = "The run stopped half way; the files of before are back."
 	r.finish(PackFailed, c.Pack)
 }

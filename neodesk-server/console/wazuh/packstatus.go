@@ -24,6 +24,10 @@ type PackStatus struct {
 	// the first. Running says it works now.
 	Run     *PackRun `json:"run"`
 	Running bool     `json:"running"`
+	// Cluster: the connection's last test found that Wazuh runs as a
+	// cluster. NeoDesk doesn't install the pack there yet: the admin
+	// installs it by hand, with contrib/wazuh/install.sh on the master.
+	Cluster bool `json:"cluster"`
 	// Interrupted: the run stopped half way, or could not put the files of
 	// before back. NeoDesk's job puts them back within a minute or two of
 	// the run's lease running out, and keeps trying; the run's to_restore
@@ -116,15 +120,16 @@ func (s *Service) PackStatus(ctx context.Context, id string, live bool) (*PackSt
 		Shipped: ShippedPack{Version: p.Version, SHA256: p.SHA256, MinWazuh: pack.MinWazuh, BelowWazuh: pack.BelowWazuh,
 			Files: []string{}, Checks: len(checks)}}
 	if rec := c.PackRun; rec != nil {
-		run := rec.PackRun
+		run := rec.view(c.PackAudit == rec.ID)
 		st.Run = &run
 		holder := ""
-		if rec.State == RunRunning {
+		if rec.End == nil {
 			holder = leaseHolder(ctx, s.o.DB)
 		}
-		st.Running = rec.State == RunRunning && holder != "" && holder == rec.Lease
+		st.Running = rec.End == nil && holder != "" && holder == rec.Lease
 	}
 	st.Interrupted = !st.Running && packInWork(c)
+	st.Cluster = c.ClusterName != ""
 	for _, f := range p.Files {
 		if f.Dir != "" {
 			st.Shipped.Files = append(st.Shipped.Files, f.Name)

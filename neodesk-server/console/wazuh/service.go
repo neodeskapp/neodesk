@@ -36,6 +36,9 @@ type Options struct {
 	// AuditAs writes the entry of a content pack run as the person who
 	// started it; nil writes none and the run says so.
 	AuditAs func(ctx context.Context, who RunActor, action, details string) error
+	// AuditHas reports whether the audit log has an entry whose details
+	// hold mark: a content pack run's entry is written once per run id.
+	AuditHas func(ctx context.Context, mark string) (bool, error)
 	// Lease reports whether this instance runs the organization job; nil
 	// always does.
 	Lease   func() bool
@@ -61,11 +64,22 @@ type Service struct {
 	packSource func(base int) (*pack.Pack, error)
 	// runs are the installer's runs in work, for tests and a clean stop
 	runs sync.WaitGroup
-	// crashAt, in tests, stops a run at that point as NeoDesk's end would:
-	// nothing more written, the lease left to run out
-	crashAt string
-	// failTerminal, in tests, fails that many terminal writes of runs
-	failTerminal int
+	// timing are the installer's clocks (packTiming)
+	timing packTiming
+	// In tests: crashAt stops a run at that point as NeoDesk's end would
+	// (nothing more written, the lease left to run out); failTerminal
+	// fails that many terminal writes; loseTerminalAnswer makes that many
+	// go through and report an error; beforeMutation runs before each
+	// change of the manager; renewFails makes renewals of the lease fail
+	// while it answers true.
+	crashAt            string
+	failTerminal       int
+	loseTerminalAnswer int
+	beforeMutation     func()
+	renewFails         func() bool
+	// beforeSettingsWrite runs in Update between reading the row and
+	// writing it (tests)
+	beforeSettingsWrite func()
 }
 
 // New makes the service. Call Ensure on the database first.
@@ -76,7 +90,7 @@ func New(o Options) *Service {
 	if o.Guard == nil {
 		o.Guard = func() *integrations.Guard { return integrations.DefaultGuard }
 	}
-	s := &Service{o: o, metrics: newMetrics(), buckets: map[string]*bucket{}, packs: map[int]*pack.Pack{}}
+	s := &Service{o: o, metrics: newMetrics(), buckets: map[string]*bucket{}, packs: map[int]*pack.Pack{}, timing: defaultPackTiming}
 	s.file.group, s.file.groupErr = parseFileGroup(o.FileGroup)
 	s.tokens = newTokenCache(o.Now)
 	s.metrics.waiting = s.waiting
@@ -168,7 +182,7 @@ func (s *Service) Client(c *Connection) (Client, error) { return s.client(c, s.t
 
 // Roles is what NeoDesk's users need on Wazuh, from the client of the
 // newest version NeoDesk knows: the setup makes it, the test checks it.
-func (s *Service) Roles() Roles { return newestClient().Roles(Version{}) }
+func (s *Service) Roles() Roles { return newestClient().Roles(v4ReloadSince) }
 
 // newestClient is a client of no connection, for what doesn't depend on
 // one.
@@ -181,10 +195,21 @@ func (s *Service) privateClient(c *Connection) (*v4, error) {
 	return s.client(c, newTokenCache(s.o.Now))
 }
 
+// storedClient is the client of a connection as it is stored, also when
+// its organization is gone: the recovery job puts back the files a run of
+// the content pack left, whatever happened to the organization.
+func (s *Service) storedClient(c *Connection) (*v4, error) {
+	return s.clientOf(c, newTokenCache(s.o.Now))
+}
+
 func (s *Service) client(c *Connection, tokens *tokenCache) (*v4, error) {
 	if s.orgMissing(context.Background(), c) {
 		return nil, errOrgGone
 	}
+	return s.clientOf(c, tokens)
+}
+
+func (s *Service) clientOf(c *Connection, tokens *tokenCache) (*v4, error) {
 	apiPassword, err := s.open(c, "api_password", c.APIPasswordSealed)
 	if err != nil {
 		return nil, err
@@ -618,6 +643,7 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 		}
 		return nil, nil, ErrBusy
 	}
+	oldAPIURL := c.APIURL
 	changed, err := s.apply(ctx, c, in, false)
 	if err != nil {
 		return nil, nil, err
@@ -626,7 +652,17 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 		return c, nil, nil
 	}
 	c.UpdatedMS = now
-	if err := updateSettings(ctx, s.o.DB, c); err != nil {
+	if hook := s.beforeSettingsWrite; hook != nil {
+		hook()
+	}
+	// A run can leave files to put back after the row was read: the write
+	// itself checks for that when the address changes
+	if err := updateSettingsIf(ctx, s.o.DB, c, c.APIURL != oldAPIURL); err != nil {
+		if errors.Is(err, ErrChanged) {
+			if now, lerr := loadConnection(ctx, s.o.DB, id); lerr == nil && packInWork(now) {
+				return nil, nil, ErrPackInWork
+			}
+		}
 		return nil, nil, err
 	}
 	return c, changed, nil
@@ -653,17 +689,15 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 	if field := admin.Half(); field != "" {
 		return nil, nil, invalid(field, "Give the admin's user and password together, or neither.")
 	}
-	if c, err := loadConnection(ctx, s.o.DB, id); err != nil {
+	if _, err := loadConnection(ctx, s.o.DB, id); err != nil {
 		return nil, nil, err
-	} else if packInWork(c) {
-		return nil, nil, ErrPackInWork
 	}
 	token, err := newToken()
 	if err != nil {
 		return nil, nil, err
 	}
-	if err := claimSetup(ctx, s.o.DB, id, token, setupClaim); err != nil {
-		return nil, nil, ErrBusy
+	if err := claimClean(ctx, s.o.DB, id, token, setupClaim); err != nil {
+		return nil, nil, err
 	}
 	// The remote cleanup and the local writes after it run on a context
 	// of their own, with a deadline
@@ -765,7 +799,12 @@ func (s *Service) PruneOrganizations(ctx context.Context) {
 		case missing && c.OrgMissingSinceMS == 0:
 			_, _ = s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET org_missing_since_ms = ? WHERE id = ? AND org_missing_since_ms = 0`, now, c.ID)
 		case missing && now-c.OrgMissingSinceMS >= orgGrace.Milliseconds():
-			res, err := s.o.DB.Exec(ctx, `DELETE FROM wazuh_connections WHERE id = ? AND org_missing_since_ms = ? AND `+unclaimed(s.o.DB),
+			// A connection whose content pack run left files to put back
+			// stays until the recovery job put them back
+			if packInWork(c) || auditOwed(c) {
+				continue
+			}
+			res, err := s.o.DB.Exec(ctx, `DELETE FROM wazuh_connections WHERE id = ? AND org_missing_since_ms = ? AND pack_snapshot = '' AND `+unclaimed(s.o.DB),
 				c.ID, c.OrgMissingSinceMS)
 			if err != nil {
 				continue

@@ -86,7 +86,10 @@
 //
 // The API role reads and deletes only the content pack's own rule and
 // decoder files (rule:file:0011-neodesk_rules.xml and the like) and reads
-// its lists; it deletes no list. Uploading can't be narrowed in Wazuh and
+// its lists; it deletes no list. It has manager:restart only for Wazuh
+// 4.13 and later, where reloading analysisd needs it: a setup builds the
+// role for the version the last test found, and takes the action away on
+// an older manager. Uploading can't be narrowed in Wazuh and
 // lets a user create a file of any name but not replace one. The test
 // warns (api.role_scope) when the role still allows those actions on
 // every file, as the role of an older setup does; a repeated setup
@@ -104,17 +107,29 @@
 // it ended, its result. Progress writes touch that record only, never the
 // settings revision; the run's end is one terminal write of what the
 // manager runs, the run's end and the snapshot's removal. The run writes
-// its audit entry itself, as the person who started it, and records
-// whether that worked. One run works at a time on a NeoDesk installation,
-// held by a database lease (wazuh_pack_lease) whatever the connections'
-// addresses; a connection with a run in work, or files still to put back,
-// can't be deleted or pointed elsewhere.
+// its audit entry itself, as the person who started it, once per run id
+// (pack_audit names the last run audited; the recovery job writes an
+// entry still owed). A progress write takes a runInWork, which has no
+// end: only the terminal write can say that a run ended, and a terminal
+// write whose answer got lost is read back before anything is undone.
+// One run works at a time on a NeoDesk installation, held by a database
+// lease (wazuh_pack_lease) whatever the connections' addresses, and none
+// starts while a run on any connection left files to put back or an
+// audit entry to write. A request that changes the manager goes out only
+// while the lease was confirmed recently enough that the request ends
+// before the lease can run out (packTiming); the recovery job takes the
+// lease only a margin after it ran out. A connection with a run in work,
+// or files still to put back, can't be deleted, pointed elsewhere or set
+// up again (each checks in its own write), and outlives its organization
+// until the recovery job put the files back. A manager that runs as a
+// cluster is refused (#916).
 //
 // Ownership is by name, like a package's files: the rule and decoder
 // files under the pack's names are NeoDesk's when they start with the
 // generator's header, and an update replaces them (edits in them are
 // lost). A file of such a name without the header refuses the run and is
-// named. Lists are the admin's: NeoDesk creates one only where the
+// named, and a removal that finds one removes nothing. Lists are the
+// admin's: NeoDesk creates one only where the
 // manager has none, with an upload that never overwrites, and never
 // changes or removes one. NeoDesk never writes the manager's ossec.conf: a
 // rule file that uses a CDB list the manager doesn't declare is left out
@@ -127,7 +142,10 @@
 // runs a spot check through logtest (a new session reads the files from
 // disk), and only then reloads analysisd. A failure before the reload
 // puts the snapshot back and the running ruleset was never touched; a
-// failed reload puts it back and reloads again. Putting back is by name
+// failed reload puts it back and reloads again. The snapshot goes only
+// after the configuration validated with the files of before, and from
+// 4.13 after a reload that answered without error. Putting back leaves a
+// file that has no pack header now, and keeps the snapshot. Putting back is by name
 // and idempotent, so a run that stopped anywhere goes forward to the
 // files of before: the recovery job (RunPackRecovery) takes the lease
 // once the stopped run's ran out, puts the snapshot back, validates,

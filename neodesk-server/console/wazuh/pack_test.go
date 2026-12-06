@@ -9,9 +9,11 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
 
@@ -29,20 +31,25 @@ func runPack(t *testing.T, s *Service, id, op string) *PackRun {
 		t.Fatal(err)
 	}
 	s.runs.Wait()
-	return &record(t, s, id).PackRun
+	return viewOf(t, s, id)
+}
+
+// viewOf is the connection's last run as the status shows it.
+func viewOf(t *testing.T, s *Service, id string) *PackRun {
+	t.Helper()
+	c := connOf(t, s, id)
+	if c.PackRun == nil {
+		t.Fatal("no run")
+	}
+	v := c.PackRun.view(c.PackAudit == c.PackRun.ID)
+	return &v
 }
 
 func install(t *testing.T, s *Service, id string) *PackRun   { return runPack(t, s, id, OpInstall) }
 func uninstall(t *testing.T, s *Service, id string) *PackRun { return runPack(t, s, id, OpUninstall) }
 
-func record(t *testing.T, s *Service, id string) *runRecord {
-	t.Helper()
-	c, err := s.Connection(t.Context(), id)
-	if err != nil || c.PackRun == nil {
-		t.Fatalf("no run: %v", err)
-	}
-	return c.PackRun
-}
+// record is the connection's last run as the status shows it.
+func record(t *testing.T, s *Service, id string) *PackRun { return viewOf(t, s, id) }
 
 func connOf(t *testing.T, s *Service, id string) *Connection {
 	t.Helper()
@@ -367,17 +374,26 @@ func TestPartialWhileListsAreNotDeclared(t *testing.T) {
 	}
 }
 
-// On a cluster the declarations are read per node and the missing node is
-// named.
-func TestDeclarationsArePerNode(t *testing.T) {
+// A manager that runs as a cluster is refused by install and removal
+// with a result of its own, before anything is written. The status of a
+// cluster's connection says the pack is installed by hand there.
+func TestAClusterIsRefused(t *testing.T) {
 	_, m, s, c := packWorld(t, "4.14.11")
 	m.cluster = true
-	m.declared["master"] = append(m.declared["master"], "neodesk-test-list")
-	s.setPackSource(listPack(t, nil))
-	run := install(t, s, c.ID)
-	st := stage(run, PackStageDeclare, "")
-	if run.Result != PackPartial || st == nil || !strings.Contains(st.Message, "missing on worker") {
-		t.Fatalf("run:%s", dump(run))
+	for _, op := range []string{OpInstall, OpUninstall} {
+		run := runPack(t, s, c.ID, op)
+		if run.Result != PackCluster || !strings.Contains(run.Error, "install.sh") || connOf(t, s, c.ID).PackSnapshot != "" {
+			t.Fatalf("%s:%s", op, dump(run))
+		}
+	}
+	if reloads, writes := m.counts(); reloads != 0 || writes != 0 {
+		t.Errorf("reloads %d writes %d", reloads, writes)
+	}
+	if _, err := s.o.DB.Exec(t.Context(), `UPDATE wazuh_connections SET cluster_name = 'wazuh' WHERE id = ?`, c.ID); err != nil {
+		t.Fatal(err)
+	}
+	if st, _ := s.PackStatus(t.Context(), c.ID, false); !st.Cluster {
+		t.Error("the status doesn't say the pack goes on by hand")
 	}
 }
 
@@ -453,8 +469,11 @@ func TestAFailedReloadPutsTheFilesBack(t *testing.T) {
 
 	m.failReload = 2
 	run = install(t, s, c.ID)
-	if run.Result != PackFailed || run.Restored || len(run.ToRestore) == 0 || !strings.Contains(run.Error, "by hand") {
+	if run.State != RunRunning || run.Result != "" || run.Restored || len(run.ToRestore) == 0 || !strings.Contains(run.Error, "by hand") || run.RestoreSince == 0 {
 		t.Fatalf("run:%s", dump(run))
+	}
+	if n := m.audit.count(runMark(run.ID)); n != 1 {
+		t.Errorf("%d audit entries of the run that kept its snapshot", n)
 	}
 	st, _ := s.PackStatus(t.Context(), c.ID, false)
 	if !st.Interrupted || connOf(t, s, c.ID).PackSnapshot == "" {
@@ -463,7 +482,11 @@ func TestAFailedReloadPutsTheFilesBack(t *testing.T) {
 	// The job reloads the files of before
 	s.RecoverPackRuns(t.Context())
 	if after := record(t, s, c.ID); !after.Restored || !after.Recovered || connOf(t, s, c.ID).PackSnapshot != "" || !m.running("rules", pack.RulesFile, older(t)) {
-		t.Errorf("after the job:%s", dump(&after.PackRun))
+		t.Errorf("after the job:%s", dump(viewOf(t, s, c.ID)))
+	}
+	// Audited when it kept its snapshot, not again when the job ended it
+	if n := m.audit.count(runMark(run.ID)); n != 1 {
+		t.Errorf("%d audit entries of the run", n)
 	}
 }
 
@@ -515,7 +538,7 @@ func TestAnInterruptedRunIsRestoredByTheJob(t *testing.T) {
 			s.runs.Wait()
 			s.crashAt = ""
 			if rec := record(t, s, c.ID); rec.State != RunRunning || connOf(t, s, c.ID).PackSnapshot == "" {
-				t.Fatalf("after the stop:%s", dump(&rec.PackRun))
+				t.Fatalf("after the stop:%s", dump(viewOf(t, s, c.ID)))
 			}
 			// The lease still holds: neither the job nor another run starts
 			s.RecoverPackRuns(t.Context())
@@ -533,7 +556,7 @@ func TestAnInterruptedRunIsRestoredByTheJob(t *testing.T) {
 			s.RecoverPackRuns(t.Context())
 			rec := record(t, s, c.ID)
 			if rec.State != RunDone || rec.Result != PackFailed || !rec.Recovered || !rec.Restored || !rec.AuditWritten {
-				t.Fatalf("after the job:%s", dump(&rec.PackRun))
+				t.Fatalf("after the job:%s", dump(viewOf(t, s, c.ID)))
 			}
 			if !bytes.Equal(m.file("rules", pack.RulesFile), older(t)) || m.file("decoders", pack.DecodersFile) != nil {
 				t.Error("the files of before are not back")
@@ -583,7 +606,7 @@ func TestAnInterruptedRestoreIsFinished(t *testing.T) {
 	expireLease(t, s)
 	s.RecoverPackRuns(t.Context())
 	if rec := record(t, s, c.ID); !rec.Restored || !bytes.Equal(m.file("rules", pack.RulesFile), older(t)) || m.file("decoders", pack.DecodersFile) != nil {
-		t.Fatalf("after the job:%s", dump(&rec.PackRun))
+		t.Fatalf("after the job:%s", dump(viewOf(t, s, c.ID)))
 	}
 }
 
@@ -604,7 +627,7 @@ func TestAFailedTerminalWrite(t *testing.T) {
 	}
 	s.RecoverPackRuns(t.Context())
 	if rec := record(t, s, c.ID); rec.State != RunDone || !rec.Restored || connOf(t, s, c.ID).PackSnapshot != "" || m.file("rules", pack.RulesFile) != nil {
-		t.Fatalf("after the job:%s", dump(&rec.PackRun))
+		t.Fatalf("after the job:%s", dump(viewOf(t, s, c.ID)))
 	}
 }
 
@@ -666,7 +689,7 @@ func TestTheLeaseHasOneHolder(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			token := fmt.Sprintf("t%d", i)
-			if ok, err := acquirePackLease(t.Context(), s.o.DB, token, "wzc_x", time.Minute); err == nil && ok {
+			if ok, err := acquirePackLease(t.Context(), s.o.DB, token, "wzc_x", time.Minute, 0); err == nil && ok {
 				won <- token
 			}
 		}()
@@ -679,8 +702,9 @@ func TestTheLeaseHasOneHolder(t *testing.T) {
 }
 
 // The removal takes the pack's rule and decoder files, also those of a
-// pack installed by hand (by their names and header), and leaves a file
-// of the same name without the header.
+// pack installed by hand (by their names and header). A file under one
+// of the names without the header refuses the removal as a whole, before
+// anything is deleted.
 func TestTheRemovalTakesThePacksFiles(t *testing.T) {
 	_, m, s, c := packWorld(t, "4.14.11")
 	m.set("decoders", pack.DecodersFile, shippedFile(t, pack.DecodersFile))
@@ -688,8 +712,16 @@ func TestTheRemovalTakesThePacksFiles(t *testing.T) {
 	foreign := []byte("<group name=\"local,\"></group>\n")
 	m.set("rules", pack.CorrelationFile, foreign)
 	run := uninstall(t, s, c.ID)
-	if run.Result != PackRemoved || m.file("rules", pack.RulesFile) != nil || m.file("decoders", pack.DecodersFile) != nil ||
-		!bytes.Equal(m.file("rules", pack.CorrelationFile), foreign) {
+	if run.Result != PackRefused || !strings.Contains(run.Error, pack.CorrelationFile) || m.file("rules", pack.RulesFile) == nil ||
+		m.file("decoders", pack.DecodersFile) == nil || !bytes.Equal(m.file("rules", pack.CorrelationFile), foreign) {
+		t.Fatalf("with a foreign file:%s", dump(run))
+	}
+	if _, writes := m.counts(); writes != 0 {
+		t.Errorf("the refused removal wrote: %v", m.wrote())
+	}
+	m.set("rules", pack.CorrelationFile, nil)
+	run = uninstall(t, s, c.ID)
+	if run.Result != PackRemoved || m.file("rules", pack.RulesFile) != nil || m.file("decoders", pack.DecodersFile) != nil {
 		t.Fatalf("run:%s", dump(run))
 	}
 	if reloads, _ := m.counts(); reloads != 1 || !strings.Contains(m.audit.all(), "wazuh_pack_uninstalled|") {
@@ -763,6 +795,15 @@ func TestDiagnosticsNameOnlyThePack(t *testing.T) {
 	p, _ = judge(ch, &LogtestResult{Decoder: "json", Rule: &LogtestRule{ID: 5715, Level: 3, Groups: []string{"syslog", "sshd"}}}, 117000)
 	if !strings.Contains(p, "another rule (5715, level 3)") || strings.Contains(p, "sshd") {
 		t.Errorf("rule: %s", p)
+	}
+	// The expected rule with a group the pack doesn't have: the groups
+	// are named from the shipped vector, the answer's only counted
+	secret := "AKIAIOSFODNN7EXAMPLE"
+	groups := append(append([]string(nil), ch.v.Groups...), secret)
+	p, _ = judge(ch, &LogtestResult{Decoder: "json", Rule: &LogtestRule{ID: 117000 + ch.v.Offset, Level: ch.v.Level, Groups: groups}}, 117000)
+	if p == "" || strings.Contains(p, secret) || !strings.Contains(p, fmt.Sprintf("other groups (%d)", len(groups))) ||
+		!strings.Contains(p, strings.Join(ch.v.Groups, ",")) {
+		t.Errorf("unexpected group: %s", p)
 	}
 }
 
@@ -955,5 +996,438 @@ func TestASetupTakesListDeletesAway(t *testing.T) {
 		if slices.Contains(role.policies, p.id) && slices.Contains(actionsOf(p), "lists:delete") {
 			t.Errorf("the role still deletes lists: %v", p.body)
 		}
+	}
+}
+
+// The role fits the version: manager:restart only from 4.13, where the
+// reload needs it; never cluster:restart.
+func TestTheRoleFitsTheVersion(t *testing.T) {
+	has := func(v Version, action string) bool {
+		for _, p := range v4Roles("x", v).API.Permissions {
+			if p.Action == action {
+				return true
+			}
+		}
+		return false
+	}
+	if has(V(4, 10, 5), "manager:restart") || !has(V(4, 13, 0), "manager:restart") || !has(V(4, 14, 11), "manager:restart") || has(Version{}, "manager:restart") {
+		t.Error("manager:restart is not exactly from 4.13 on")
+	}
+	if has(V(4, 14, 11), "cluster:restart") {
+		t.Error("the role restarts cluster nodes")
+	}
+}
+
+// A setup on a manager before 4.13 takes manager:restart off an existing
+// role; one on 4.13 or later adds it back.
+func TestASetupFitsTheRoleToTheVersion(t *testing.T) {
+	_, sec, s := setupWorld(t)
+	f := newFake(t)
+	f.handle = sec.handle(f)
+	c := connectFor(t, s, f)
+	restarts := func() bool {
+		sec.mu.Lock()
+		defer sec.mu.Unlock()
+		role := sec.roles[connOf(t, s, c.ID).APIUser]
+		if role == nil {
+			t.Fatal("no role")
+		}
+		for _, p := range sec.policies {
+			raw, _ := json.Marshal(p.body["actions"])
+			if slices.Contains(role.policies, p.id) && strings.Contains(string(raw), `"manager:restart"`) {
+				return true
+			}
+		}
+		return false
+	}
+	setVersion := func(v string) {
+		if _, err := s.o.DB.Exec(t.Context(), `UPDATE wazuh_connections SET version = ? WHERE id = ?`, v, c.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setVersion("4.14.11")
+	mustSetUp(t, s, c.ID)
+	if !restarts() {
+		t.Fatal("a 4.14 setup gave no manager:restart")
+	}
+	setVersion("4.10.5")
+	mustSetUp(t, s, c.ID)
+	if restarts() {
+		t.Error("a 4.10 setup left manager:restart in the role")
+	}
+	setVersion("4.13.0")
+	mustSetUp(t, s, c.ID)
+	if !restarts() {
+		t.Error("a setup after the upgrade to 4.13 didn't add manager:restart")
+	}
+}
+
+// From 4.13 an install whose user can't reload analysisd says which
+// permission is missing and that a setup adds it, and writes nothing.
+func TestAnInstallNamesAMissingReloadPermission(t *testing.T) {
+	f, m, s, c := packWorld(t, "4.14.11")
+	var answer map[string]any
+	_ = json.Unmarshal(load(t, "me_policies").Body, &answer)
+	delete(answer["data"].(map[string]any), "manager:restart")
+	narrow, _ := json.Marshal(answer)
+	inner := f.handle
+	f.handle = func(w http.ResponseWriter, r *http.Request, body []byte) bool {
+		if r.URL.Path == "/security/users/me/policies" {
+			f.reply(w, recorded{Status: 200, Body: narrow})
+			return true
+		}
+		return inner(w, r, body)
+	}
+	run := install(t, s, c.ID)
+	if run.Result != PackRefused || !strings.Contains(run.Error, "manager:restart") || !strings.Contains(run.Error, "setup") {
+		t.Fatalf("run:%s", dump(run))
+	}
+	if _, writes := m.counts(); writes != 0 {
+		t.Errorf("wrote %v", m.wrote())
+	}
+}
+
+// Putting files back leaves a file that now stands under a snapshotted
+// name without the pack's header: the snapshot stays, and the run names
+// the file and what to do.
+func TestRestoreLeavesAFileWithoutTheHeader(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	m.set("rules", pack.RulesFile, older(t))
+	s.crashAt = crashBetween
+	if _, err := s.StartPackInstall(t.Context(), c.ID, olga); err != nil {
+		t.Fatal(err)
+	}
+	s.runs.Wait()
+	s.crashAt = ""
+	// The decoder file was absent before the run: putting back would
+	// delete what stands there now
+	foreign := []byte("<decoder name=\"site\"><prematch>x</prematch></decoder>\n")
+	m.set("decoders", pack.DecodersFile, foreign)
+	expireLease(t, s)
+	s.RecoverPackRuns(t.Context())
+	run := record(t, s, c.ID)
+	if !bytes.Equal(m.file("decoders", pack.DecodersFile), foreign) {
+		t.Fatal("the job touched a file without the pack's header")
+	}
+	if connOf(t, s, c.ID).PackSnapshot == "" || run.State != RunRunning || !strings.Contains(strings.Join(run.ToRestore, " "), pack.DecodersFile) {
+		t.Fatalf("run:%s %v", dump(run), run.ToRestore)
+	}
+	if st, _ := s.PackStatus(t.Context(), c.ID, false); !st.Interrupted || st.Run.RestoreSince == 0 {
+		t.Errorf("status: %+v", st)
+	}
+}
+
+// The three numbers of the lease in one place: a request sent right after
+// a confirmation ends before the lease can run out, also when the next
+// renewal fails.
+func TestTheLeaseFencesByTime(t *testing.T) {
+	d := defaultPackTiming
+	if !d.fenced() || d.request > requestTimeout || d.margin <= 0 {
+		t.Errorf("lease %v, renewal every %v (%v each), request %v, margin %v", d.lease, d.renew, d.renewTimeout, d.request, d.margin)
+	}
+	d.request = d.lease
+	if d.fenced() {
+		t.Error("a request as long as the lease counts as fenced")
+	}
+}
+
+// fast are clocks a test can wait out.
+var fast = packTiming{lease: 1500 * time.Millisecond, renew: 100 * time.Millisecond, renewTimeout: 100 * time.Millisecond,
+	request: 400 * time.Millisecond, margin: 300 * time.Millisecond, work: time.Minute, tail: 10 * time.Second}
+
+// A run that can't confirm its lease (renewals fail, the process pauses)
+// sends nothing more once its last confirmation is too old: another
+// instance's recovery job puts the files back, and the stale run doesn't
+// change them afterwards.
+func TestAStaleRunSendsNothingAfterRecovery(t *testing.T) {
+	_, m, a, c := packWorld(t, "4.14.11")
+	b := New(a.o)
+	a.timing, b.timing = fast, fast
+	m.set("rules", pack.RulesFile, older(t))
+	var calls atomic.Int32
+	var stale atomic.Bool
+	paused, release := make(chan struct{}), make(chan struct{})
+	a.renewFails = stale.Load
+	a.beforeMutation = func() {
+		// The first change of a rule file: from here the renewals fail and
+		// the process pauses past its lease
+		if calls.Add(1) == 7 {
+			stale.Store(true)
+			close(paused)
+			<-release
+		}
+	}
+	if _, err := a.StartPackInstall(t.Context(), c.ID, olga); err != nil {
+		t.Fatal(err)
+	}
+	<-paused
+	time.Sleep(fast.lease + fast.margin + 200*time.Millisecond)
+	b.RecoverPackRuns(t.Context())
+	if !record(t, b, c.ID).Recovered || !bytes.Equal(m.file("rules", pack.RulesFile), older(t)) {
+		t.Fatalf("the job didn't put the files back:%s", dump(record(t, b, c.ID)))
+	}
+	_, writes := m.counts()
+	close(release)
+	a.runs.Wait()
+	if _, w := m.counts(); w != writes {
+		t.Errorf("the stale run wrote after the recovery: %v", m.wrote()[writes:])
+	}
+	if !bytes.Equal(m.file("rules", pack.RulesFile), older(t)) || m.file("decoders", pack.DecodersFile) != nil {
+		t.Error("the files of before are not what the manager has")
+	}
+}
+
+// A run that left its snapshot and gave up its lease (its restore was
+// blocked until its request timed out) blocks a new run on every
+// connection, also another connection to the same manager on another
+// instance.
+func TestALeftSnapshotBlocksEveryConnection(t *testing.T) {
+	f, m, a, c := packWorld(t, "4.14.11")
+	b := New(a.o)
+	a.timing, b.timing = fast, fast
+	m.set("rules", pack.RulesFile, older(t))
+	m.failReload = 1
+	var calls atomic.Int32
+	a.beforeMutation = func() {
+		// After the reload failed: every change of the restore hangs
+		if calls.Add(1) == 10 {
+			m.mu.Lock()
+			m.block = make(chan struct{})
+			m.mu.Unlock()
+		}
+	}
+	run := install(t, a, c.ID)
+	if run.State != RunRunning || connOf(t, a, c.ID).PackSnapshot == "" {
+		t.Fatalf("run:%s", dump(run))
+	}
+	c2 := connectFor(t, b, f)
+	if _, err := b.StartPackInstall(t.Context(), c2.ID, olga); !errors.Is(err, ErrPackBusy) {
+		t.Fatalf("a run on the other connection: %v", err)
+	}
+	if _, err := a.StartPackUninstall(t.Context(), c.ID, olga); !errors.Is(err, ErrPackBusy) {
+		t.Fatalf("a run on the same connection: %v", err)
+	}
+}
+
+// An address change that read the row before a run left its snapshot is
+// refused by its own write; a setup and a deletion are refused by their
+// claim.
+func TestASnapshotHoldsTheConnection(t *testing.T) {
+	_, _, s, c := packWorld(t, "4.14.11")
+	s.beforeSettingsWrite = func() {
+		if _, err := s.o.DB.Exec(t.Context(), `UPDATE wazuh_connections SET pack_snapshot = 'sealed' WHERE id = ?`, c.ID); err != nil {
+			t.Error(err)
+		}
+	}
+	if _, _, err := s.Update(t.Context(), c.ID, Input{APIURL: ptr("https://other.example:55000"), APIUser: ptr("x"), APIPassword: ptr("Other-Passw0rd.")}); !errors.Is(err, ErrPackInWork) {
+		t.Errorf("address change: %v", err)
+	}
+	s.beforeSettingsWrite = nil
+	if after := connOf(t, s, c.ID); after.APIURL == "https://other.example:55000" {
+		t.Error("the address changed")
+	}
+	if _, err := s.SetUp(t.Context(), c.ID, admin); !errors.Is(err, ErrPackInWork) {
+		t.Errorf("setup: %v", err)
+	}
+	if _, _, err := s.Delete(t.Context(), c.ID, AdminLogin{}); !errors.Is(err, ErrPackInWork) {
+		t.Errorf("delete: %v", err)
+	}
+}
+
+// A connection whose organization is gone keeps its row while a run left
+// files to put back, and the recovery job puts them back with the stored
+// connection.
+func TestAnOrphanedConnectionIsRecovered(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	m.set("rules", pack.RulesFile, older(t))
+	s.crashAt = crashBetween
+	if _, err := s.StartPackInstall(t.Context(), c.ID, olga); err != nil {
+		t.Fatal(err)
+	}
+	s.runs.Wait()
+	s.crashAt = ""
+	// A day later: the organization is gone, and the stopped run's claim
+	// ran out long ago
+	long := s.o.Now().Add(-48 * time.Hour).UnixMilli()
+	if _, err := s.o.DB.Exec(t.Context(), `UPDATE wazuh_connections SET scope = ?, org_id = 'gone', org_missing_since_ms = ?, setup_claim_until_ms = 0 WHERE id = ?`,
+		ScopeOrganization, long, c.ID); err != nil {
+		t.Fatal(err)
+	}
+	expireLease(t, s)
+	s.PruneOrganizations(t.Context())
+	if _, err := s.Connection(t.Context(), c.ID); err != nil {
+		t.Fatalf("the prune deleted the connection: %v", err)
+	}
+	s.RecoverPackRuns(t.Context())
+	if run := record(t, s, c.ID); !run.Restored || connOf(t, s, c.ID).PackSnapshot != "" || !bytes.Equal(m.file("rules", pack.RulesFile), older(t)) {
+		t.Fatalf("after the job:%s", dump(run))
+	}
+	s.PruneOrganizations(t.Context())
+	if _, err := s.Connection(t.Context(), c.ID); !errors.Is(err, ErrNotFound) {
+		t.Errorf("the prune kept the connection after the recovery: %v", err)
+	}
+}
+
+// The snapshot goes only after the configuration validated: a validation
+// that doesn't answer, or answers that it doesn't load, keeps it for the
+// next round. A manager that stays down keeps it too, and the status says
+// since when.
+func TestTheSnapshotGoesOnlyAfterAValidation(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	m.set("rules", pack.RulesFile, older(t))
+	s.crashAt = crashBetween
+	if _, err := s.StartPackInstall(t.Context(), c.ID, olga); err != nil {
+		t.Fatal(err)
+	}
+	s.runs.Wait()
+	s.crashAt = ""
+	answers := []struct {
+		name string
+		fail func(r *http.Request) (int, string, bool)
+	}{
+		{"the manager is down", func(*http.Request) (int, string, bool) { return 503, `{"title":"down"}`, true }},
+		{"validation doesn't answer", func(r *http.Request) (int, string, bool) {
+			return 500, `{"title":"x"}`, r.URL.Path == "/manager/configuration/validation"
+		}},
+		{"validation fails", func(r *http.Request) (int, string, bool) {
+			raw, _ := json.Marshal(items(nil, []any{failedItem(1908, "upstream words", "manager")}))
+			return 200, string(raw), r.URL.Path == "/manager/configuration/validation"
+		}},
+	}
+	var since httpx.MilliTime
+	for _, a := range answers {
+		m.mu.Lock()
+		m.fail = a.fail
+		m.mu.Unlock()
+		expireLease(t, s)
+		s.RecoverPackRuns(t.Context())
+		run := record(t, s, c.ID)
+		if connOf(t, s, c.ID).PackSnapshot == "" || run.State != RunRunning || run.RestoreSince == 0 || len(run.ToRestore) == 0 {
+			t.Fatalf("%s:%s", a.name, dump(run))
+		}
+		if since != 0 && run.RestoreSince != since {
+			t.Errorf("%s: since %v, was %v", a.name, run.RestoreSince, since)
+		}
+		since = run.RestoreSince
+	}
+	m.mu.Lock()
+	m.fail = nil
+	m.mu.Unlock()
+	expireLease(t, s)
+	s.RecoverPackRuns(t.Context())
+	if run := record(t, s, c.ID); !run.Restored || connOf(t, s, c.ID).PackSnapshot != "" {
+		t.Fatalf("after the manager answered:%s", dump(run))
+	}
+}
+
+// While a failed terminal write is followed by putting files back, no
+// write says that the run ended.
+func TestNoProgressSaysTheRunEnded(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	m.set("rules", pack.RulesFile, older(t))
+	s.failTerminal = 1
+	var seen []string
+	var calls atomic.Int32
+	s.beforeMutation = func() {
+		// The restore's changes (after the nine of the install)
+		if calls.Add(1) > 9 {
+			if run := connOf(t, s, c.ID).PackRun; run != nil && run.End != nil {
+				seen = append(seen, run.End.Result)
+			}
+		}
+	}
+	run := install(t, s, c.ID)
+	if run.Result != PackFailed || !run.Restored || calls.Load() <= 9 {
+		t.Fatalf("run (%d changes):%s", calls.Load(), dump(run))
+	}
+	if len(seen) > 0 {
+		t.Errorf("the record said the run ended (%v) while it put the files back", seen)
+	}
+}
+
+// A terminal write that went through but whose answer got lost is read
+// back: the run is installed and nothing is undone.
+func TestATerminalWriteIsReadBack(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	s.loseTerminalAnswer = 1
+	run := install(t, s, c.ID)
+	if run.Result != PackInstalled || run.Restored || !bytes.Equal(m.file("rules", pack.RulesFile), shippedFile(t, pack.RulesFile)) {
+		t.Fatalf("run:%s", dump(run))
+	}
+	if n := m.audit.count(runMark(run.ID)); n != 1 {
+		t.Errorf("%d audit entries", n)
+	}
+}
+
+// NeoDesk stopping between the terminal write and the audit entry: the
+// job writes the entry, once; an entry found in the audit log isn't
+// written again.
+func TestAnOwedAuditEntryIsWrittenOnce(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	s.crashAt = crashTerminal
+	if _, err := s.StartPackInstall(t.Context(), c.ID, olga); err != nil {
+		t.Fatal(err)
+	}
+	s.runs.Wait()
+	s.crashAt = ""
+	run := record(t, s, c.ID)
+	if run.Result != PackInstalled || run.AuditWritten || m.audit.count(runMark(run.ID)) != 0 {
+		t.Fatalf("after the stop:%s", dump(run))
+	}
+	if _, err := s.StartPackInstall(t.Context(), c.ID, olga); !errors.Is(err, ErrPackBusy) {
+		t.Errorf("a new run while an entry is owed: %v", err)
+	}
+	expireLease(t, s)
+	s.RecoverPackRuns(t.Context())
+	s.RecoverPackRuns(t.Context())
+	if n := m.audit.count(runMark(run.ID)); n != 1 || !record(t, s, c.ID).AuditWritten {
+		t.Fatalf("%d entries after the job", n)
+	}
+	if !strings.Contains(m.audit.all(), "7/7 198.51.100.7 wazuh_pack_installed|") {
+		t.Errorf("audit: %s", m.audit.all())
+	}
+	// The entry is in the log but the record of it was lost: not again
+	if _, err := s.o.DB.Exec(t.Context(), `UPDATE wazuh_connections SET pack_audit = '' WHERE id = ?`, c.ID); err != nil {
+		t.Fatal(err)
+	}
+	expireLease(t, s)
+	s.RecoverPackRuns(t.Context())
+	if n := m.audit.count(runMark(run.ID)); n != 1 || !record(t, s, c.ID).AuditWritten {
+		t.Errorf("%d entries after the second job", n)
+	}
+}
+
+// Putting files back starts its window after a rate limit Wazuh set has
+// ended: a 429 longer than the window doesn't eat it.
+func TestRestoreWaitsOutARateLimit(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	s.timing.tail, s.timing.request = time.Second, 500*time.Millisecond
+	m.set("rules", pack.RulesFile, older(t))
+	m.mu.Lock()
+	m.limit["PUT /rules/files/"+pack.RulesFile] = 2
+	m.mu.Unlock()
+	run := install(t, s, c.ID)
+	if run.Result != PackFailed || !run.Restored || !bytes.Equal(m.file("rules", pack.RulesFile), older(t)) || m.file("decoders", pack.DecodersFile) != nil {
+		t.Fatalf("run:%s", dump(run))
+	}
+}
+
+// A reload answer that doesn't carry the manager's own item is no proof
+// that analysisd reloaded: the run puts the files back.
+func TestAReloadWithoutAnAnswerFails(t *testing.T) {
+	_, m, s, c := packWorld(t, "4.14.11")
+	m.set("rules", pack.RulesFile, older(t))
+	once := true
+	m.fail = func(r *http.Request) (int, string, bool) {
+		if r.URL.Path == "/manager/analysisd/reload" && once {
+			once = false
+			raw, _ := json.Marshal(items(nil, nil))
+			return 200, string(raw), true
+		}
+		return 0, "", false
+	}
+	run := install(t, s, c.ID)
+	if run.Result != PackFailed || !run.Restored || !bytes.Equal(m.file("rules", pack.RulesFile), older(t)) {
+		t.Fatalf("run:%s", dump(run))
 	}
 }

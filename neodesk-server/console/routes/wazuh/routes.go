@@ -27,6 +27,7 @@
 package wazuh
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -373,16 +374,16 @@ func runActor(r *http.Request) core.RunActor {
 	return who
 }
 
-// noFields refuses a body other than an empty object: the pack's runs
-// take no settings.
+// noFields refuses a body other than none or an empty object ({}): the
+// pack's runs take no settings.
 func (h *handlers) noFields(w http.ResponseWriter, r *http.Request) bool {
-	raw := middleware.BodyValue(r).Raw()
+	raw := bytes.TrimSpace(middleware.BodyValue(r).Raw())
 	var fields map[string]json.RawMessage
-	if len(raw) > 0 && (len(raw) > 64 || json.Unmarshal(raw, &fields) != nil || len(fields) > 0) {
-		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_integration", kit.Vars("error", "this request takes no fields")), "invalid_body")
-		return false
+	if len(raw) == 0 || (len(raw) <= 64 && raw[0] == '{' && json.Unmarshal(raw, &fields) == nil && fields != nil && len(fields) == 0) {
+		return true
 	}
-	return true
+	kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_integration", kit.Vars("error", "this request takes no fields")), "invalid_body")
+	return false
 }
 
 func (h *handlers) packInstall(w http.ResponseWriter, r *http.Request) {

@@ -57,7 +57,7 @@ var v4Capabilities = []struct {
 
 // restartNote is said next to the restart actions: they are broader than
 // what NeoDesk does with them.
-const restartNote = "Wazuh has no narrower action for reloading analysisd. NeoDesk never restarts a manager."
+const restartNote = "Only from Wazuh 4.13, where reloading analysisd needs it: Wazuh has no narrower action. NeoDesk never restarts a manager."
 
 // v4Permissions is the API role of NeoDesk's user on Wazuh 4.x: every
 // action the parts of NeoDesk's Wazuh support call, on the resource
@@ -71,7 +71,7 @@ const restartNote = "Wazuh has no narrower action for reloading analysisd. NeoDe
 // file. Lists are the admin's: NeoDesk creates one only where none
 // exists, so the role reads them and never deletes one. The inventory comes from the indexer, so syscollector:read is not
 // here.
-func v4Permissions() []Permission { return buildV4Permissions(rolePackFiles()) }
+func v4Permissions(v Version) []Permission { return buildV4Permissions(rolePackFiles(), v.AtLeast(v4ReloadSince)) }
 
 // rolePackFiles are the pack's files the role names: the shipped pack's,
 // read once, unless a test hook gave others.
@@ -89,7 +89,9 @@ func rolePackFiles() map[FileKind][]string {
 	return shippedFiles
 }
 
-func buildV4Permissions(files map[FileKind][]string) []Permission {
+// buildV4Permissions is the role for the pack's files; reload adds
+// manager:restart, which only Wazuh 4.13 and later need (for the reload).
+func buildV4Permissions(files map[FileKind][]string, reload bool) []Permission {
 	out := []Permission{
 		{Action: "agent:read", Resource: "agent:id:*", Purpose: "List the agents and link them to devices"},
 		{Action: "agent:create", Resource: "*:*:*", Purpose: "Register the agents NeoDesk installs"},
@@ -121,15 +123,18 @@ func buildV4Permissions(files map[FileKind][]string) []Permission {
 		out = append(out,
 			Permission{Action: "lists:read", Resource: "list:file:" + f, Purpose: "Read the content pack's lists"})
 	}
-	return append(out,
+	out = append(out,
 		Permission{Action: "lists:update", Resource: "*:*:*", Purpose: "Create the content pack's lists where the manager has none"},
 		Permission{Action: "logtest:run", Resource: "*:*:*", Purpose: "Check the content pack with Wazuh's logtest"},
 		Permission{Action: "event:ingest", Resource: "*:*:*", Purpose: "Send events through the API"},
 		Permission{Action: "manager:read", Resource: "*:*:*", Purpose: "Validate the configuration and read the manager's version"},
-		Permission{Action: "manager:restart", Resource: "*:*:*", Purpose: "Reload the rules (Wazuh 4.13 and later). NeoDesk never restarts a manager.", Note: restartNote},
+	)
+	if reload {
+		out = append(out, Permission{Action: "manager:restart", Resource: "*:*:*", Purpose: "Reload the rules (Wazuh 4.13 and later). NeoDesk never restarts a manager.", Note: restartNote})
+	}
+	return append(out,
 		Permission{Action: "cluster:status", Resource: "*:*:*", Purpose: "See whether Wazuh runs as a cluster"},
-		Permission{Action: "cluster:read", Resource: "node:id:*", Purpose: "Read the cluster's name and validate its configuration"},
-		Permission{Action: "cluster:restart", Resource: "node:id:*", Purpose: "Reload the rules on every node of a cluster (Wazuh 4.13 and later). NeoDesk never restarts a manager.", Note: restartNote},
+		Permission{Action: "cluster:read", Resource: "node:id:*", Purpose: "Read the cluster's name"},
 	)
 }
 
@@ -227,10 +232,12 @@ func ObjectName(suffix, key string) string {
 // V4Roles is what NeoDesk's users need on Wazuh 4.x, for the docs and the
 // roles route. The names are the setup's pattern; people who make the
 // users by hand may call them anything.
-func V4Roles() Roles { return v4Roles("<suffix>") }
+func V4Roles() Roles { return v4Roles("<suffix>", v4ReloadSince) }
 
-func v4Roles(suffix string) Roles {
-	perms := v4Permissions()
+// v4Roles is the role for a manager of version v (manager:restart only
+// from 4.13; an unknown version doesn't get it).
+func v4Roles(suffix string, v Version) Roles {
+	perms := v4Permissions(v)
 	role := APIRole{Name: ObjectName(suffix, ""), Permissions: perms}
 	// One policy per kind of resource, in the order the kinds first
 	// appear, with every action and resource of that kind
@@ -386,7 +393,7 @@ func (c *v4) Capabilities(v Version) []Capability {
 	return out
 }
 
-func (c *v4) Roles(Version) Roles { return V4Roles() }
+func (c *v4) Roles(v Version) Roles { return v4Roles("<suffix>", v) }
 
 func (c *v4) PatternAvailable(p IndexPattern, v Version) (bool, string) {
 	if v.IsZero() || v.AtLeast(p.since) {
@@ -1160,7 +1167,7 @@ func (c *v4) indexerExists(ctx context.Context, kind, name string) (bool, error)
 }
 
 func (c *v4) SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record Recorder) ([]SetupStep, error) {
-	roles := v4Roles(plan.Suffix)
+	roles := v4Roles(plan.Suffix, plan.Version)
 	owned := plan.Owned
 	var steps []SetupStep
 	add := func(target, what, done string, err error) {
@@ -1791,15 +1798,15 @@ func (c *v4) DeleteFile(ctx context.Context, kind FileKind, name string) (bool, 
 	return err == nil, err
 }
 
-// nodeItems reads the per-node answers of validation and reload: the
-// nodes that answered and the ones that failed with their error.
-func nodeItems(env *envelope) (ok []struct{ Name, Status, Msg string }, failed []NodeValidation, err error) {
+// validationItems reads the answers of validation and reload: the items that
+// answered (their status and message) and the error numbers of those
+// that failed. Names of nodes are not read.
+func validationItems(env *envelope) (ok []struct{ Status, Msg string }, failed []int, err error) {
 	var d itemsData
 	if json.Unmarshal(env.Data, &d) != nil {
 		return nil, nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the answer can't be read"}
 	}
 	var items []struct {
-		Name   string `json:"name"`
 		Status string `json:"status"`
 		Msg    string `json:"msg"`
 	}
@@ -1807,68 +1814,57 @@ func nodeItems(env *envelope) (ok []struct{ Name, Status, Msg string }, failed [
 		return nil, nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the answer can't be read"}
 	}
 	for _, it := range items {
-		name := it.Name
-		if !wazuhName.MatchString(name) {
-			name = ""
-		}
-		ok = append(ok, struct{ Name, Status, Msg string }{name, it.Status, it.Msg})
+		ok = append(ok, struct{ Status, Msg string }{it.Status, it.Msg})
 	}
 	for _, f := range d.Failed {
-		node := ""
-		if len(f.ID) > 0 {
-			if s := fmt.Sprint(f.ID[0]); wazuhName.MatchString(s) {
-				node = s
-			}
-		}
-		failed = append(failed, NodeValidation{Node: node, Code: f.Error.Code})
+		failed = append(failed, f.Error.Code)
 	}
 	return ok, failed, nil
 }
 
-func (c *v4) Validate(ctx context.Context, cluster bool) (*Validation, error) {
-	path := "/manager/configuration/validation"
-	if cluster {
-		path = "/cluster/configuration/validation"
-	}
-	// A node that failed comes as a failed item, with "error" 1 when no
-	// node passed: both are answers here
-	env, err := c.call(ctx, http.MethodGet, path, nil, nil, true)
+// Validate checks the manager's configuration. Only an answer that names
+// the manager as OK and nothing failed is a pass.
+func (c *v4) Validate(ctx context.Context) (*Validation, error) {
+	// A failed validation comes as a failed item with "error" 1: an answer
+	env, err := c.call(ctx, http.MethodGet, "/manager/configuration/validation", nil, nil, true)
 	var re *RequestError
 	if err != nil && (env == nil || !errors.As(err, &re) || re.Kind != KindFailed) {
 		return nil, err
 	}
-	ok, failed, perr := nodeItems(env)
+	ok, failed, perr := validationItems(env)
 	if perr != nil {
 		return nil, perr
 	}
-	v := &Validation{OK: len(failed) == 0, Nodes: []NodeValidation{}}
-	for _, it := range ok {
-		good := strings.EqualFold(it.Status, "OK")
-		v.OK = v.OK && good
-		v.Nodes = append(v.Nodes, NodeValidation{Node: it.Name, OK: good})
+	v := &Validation{OK: len(failed) == 0 && len(ok) > 0, Codes: failed}
+	if v.Codes == nil {
+		v.Codes = []int{}
 	}
-	v.Nodes = append(v.Nodes, failed...)
+	for _, it := range ok {
+		v.OK = v.OK && strings.EqualFold(it.Status, "OK")
+	}
 	return v, nil
 }
 
 func (c *v4) CanReload(v Version) bool { return v.AtLeast(v4ReloadSince) }
 
-func (c *v4) Reload(ctx context.Context, cluster bool) (*Reload, error) {
-	path := "/manager/analysisd/reload"
-	if cluster {
-		path = "/cluster/analysisd/reload"
-	}
-	env, err := c.call(ctx, http.MethodPut, path, nil, nil, false)
+// Reload has analysisd load the rules on disk. On a single manager the
+// API waits for analysisd's answer and reports a failure as error 1914;
+// an answer without the manager's item is no proof and counts as a
+// failure.
+func (c *v4) Reload(ctx context.Context) (*Reload, error) {
+	env, err := c.call(ctx, http.MethodPut, "/manager/analysisd/reload", nil, nil, false)
 	if err != nil {
 		return nil, err
 	}
-	ok, _, err := nodeItems(env)
+	ok, failed, err := validationItems(env)
 	if err != nil {
 		return nil, err
 	}
-	r := &Reload{Nodes: []string{}, Warnings: []Warning{}}
+	if len(ok) != 1 || len(failed) > 0 {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the reload's answer doesn't confirm it"}
+	}
+	r := &Reload{Warnings: []Warning{}}
 	for _, it := range ok {
-		r.Nodes = append(r.Nodes, it.Name)
 		r.Warnings = append(r.Warnings, parseWarnings(it.Msg)...)
 	}
 	return r, nil
@@ -1957,63 +1953,31 @@ func (c *v4) CloseLogtest(ctx context.Context, token string) error {
 	return err
 }
 
-// DeclaredLists reads which CDB lists the <ruleset> section of each
-// node's ossec.conf declares, by node ("" for a single manager). Only
-// paths under etc/lists are kept, without the folder, by ListName.
-func (c *v4) DeclaredLists(ctx context.Context, cluster bool) (map[string][]string, error) {
+// DeclaredLists reads which CDB lists the <ruleset> section of the
+// manager's ossec.conf declares. Only paths under etc/lists are kept,
+// without the folder, by ListName.
+func (c *v4) DeclaredLists(ctx context.Context) ([]string, error) {
 	q := url.Values{"section": {"ruleset"}, "field": {"list"}}
-	read := func(path string) ([]string, error) {
-		env, err := c.call(ctx, http.MethodGet, path, q, nil, false)
-		if err != nil {
-			return nil, err
-		}
-		var d itemsData
-		var items []struct {
-			Ruleset struct {
-				List []string `json:"list"`
-			} `json:"ruleset"`
-		}
-		if json.Unmarshal(env.Data, &d) != nil || (len(d.Affected) > 0 && json.Unmarshal(d.Affected, &items) != nil) {
-			return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the ruleset section can't be read"}
-		}
-		out := []string{}
-		for _, it := range items {
-			for _, l := range it.Ruleset.List {
-				if name, ok := strings.CutPrefix(l, "etc/lists/"); ok && itemID.MatchString(name) {
-					out = append(out, ListName(name))
-				}
-			}
-		}
-		return out, nil
-	}
-	if !cluster {
-		lists, err := read("/manager/configuration")
-		if err != nil {
-			return nil, err
-		}
-		return map[string][]string{"": lists}, nil
-	}
-	env, err := c.call(ctx, http.MethodGet, "/cluster/nodes", url.Values{"select": {"name"}}, nil, false)
+	env, err := c.call(ctx, http.MethodGet, "/manager/configuration", q, nil, false)
 	if err != nil {
 		return nil, err
 	}
 	var d itemsData
-	var nodes []struct {
-		Name string `json:"name"`
+	var items []struct {
+		Ruleset struct {
+			List []string `json:"list"`
+		} `json:"ruleset"`
 	}
-	if json.Unmarshal(env.Data, &d) != nil || json.Unmarshal(d.Affected, &nodes) != nil || len(nodes) == 0 {
-		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the cluster's nodes can't be read"}
+	if json.Unmarshal(env.Data, &d) != nil || (len(d.Affected) > 0 && json.Unmarshal(d.Affected, &items) != nil) {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the ruleset section can't be read"}
 	}
-	out := map[string][]string{}
-	for _, n := range nodes {
-		if !wazuhName.MatchString(n.Name) {
-			return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "a node's name is not one Wazuh allows"}
+	out := []string{}
+	for _, it := range items {
+		for _, l := range it.Ruleset.List {
+			if name, ok := strings.CutPrefix(l, "etc/lists/"); ok && itemID.MatchString(name) {
+				out = append(out, ListName(name))
+			}
 		}
-		lists, err := read("/cluster/" + url.PathEscape(n.Name) + "/configuration")
-		if err != nil {
-			return nil, err
-		}
-		out[n.Name] = lists
 	}
 	return out, nil
 }
