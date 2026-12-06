@@ -294,7 +294,8 @@ func TestProofColumnsAreIndexed(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		newFleet(t, db)
 		q := db.Pick(`SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = ?`,
-			`SELECT COUNT(*) FROM pg_indexes WHERE indexname = ?`)
+			// Other tests run in schemas of their own on the same database
+			`SELECT COUNT(*) FROM pg_indexes WHERE schemaname = current_schema() AND indexname = ?`)
 		for _, name := range []string{"idx_wazuh_agents_registered", "idx_wazuh_agents_reported"} {
 			if n, _ := countRows(t, db, q, name); n != 1 {
 				t.Errorf("%s: %d", name, n)
