@@ -1,7 +1,7 @@
 {
   "name": "neodesk-wazuh-content-pack",
-  "version": 2,
-  "sha256": "d4e2477846cb95213764ccb7aa9326d969d3841cd1ae7660c3ee2cf04848fe72",
+  "version": 3,
+  "sha256": "825182b4043771daef0c5c46bb1fba6f3e059ad7251b302042a3512bf1f4fa9e",
   "event_schema": 1,
   "wazuh": {
     "min": "4.10.0",
@@ -19,14 +19,14 @@
       "name": "0011-neodesk_decoders.xml",
       "kind": "decoders",
       "dir": "etc/decoders",
-      "sha256": "d91cb3583739f1eb66f86cfcd4a312b2dd0895e85bac885ec73e6a161e70e65c",
-      "size": 645
+      "sha256": "56b90b210d91a07d59c629f7eb419931c5504d8d994370ef18e4cd2befedb3d0",
+      "size": 753
     },
     {
       "name": "0011-neodesk_rules.xml",
       "kind": "rules",
       "dir": "etc/rules",
-      "sha256": "e49793860a7cb54c03fa0d5efb0f8a5a1d610dc422efae84ba90794c19b68712",
+      "sha256": "4dfdbae7854d45e49b256984cff4f7d614c06623fd2ffe915ad8e71f1b57a972",
       "size": 128782
     },
     {

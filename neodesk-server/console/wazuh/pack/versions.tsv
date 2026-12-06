@@ -3,6 +3,8 @@
 # without their header lines). The pack a build makes must be the last
 # line; when it changes, go test ./console/wazuh/pack -run
 # TestPackIsCheckedIn -update appends the next number. Lines are only
-# appended.
+# appended. Versions 1 and 2 were never released: they were the packs of
+# the pull requests that introduced the pack.
 1	bc6b58988335d7c37d87c4502fb58d4a6a9b50a205ca64b29343bf7c37985d52
 2	d4e2477846cb95213764ccb7aa9326d969d3841cd1ae7660c3ee2cf04848fe72
+3	825182b4043771daef0c5c46bb1fba6f3e059ad7251b302042a3512bf1f4fa9e
