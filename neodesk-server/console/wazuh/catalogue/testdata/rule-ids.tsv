@@ -566,4 +566,4 @@
 90	event	security.new_device
 91	event	security.join_request_waiting
 92	event	security.device_token_refused
-702	audit_action	device_token_refused
+707	audit_action	device_token_refused
