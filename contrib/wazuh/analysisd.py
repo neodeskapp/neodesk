@@ -178,6 +178,7 @@ def main():
     lt.add_argument("--socket", default=SOCKET)
     lt.add_argument("--modes", default="json,syslog", help="json, syslog or both, comma separated")
     lt.add_argument("--quiet", action="store_true", help="print failures and the summary only")
+    lt.add_argument("--max-failures", type=int, default=40, help="print at most this many failures per mode")
     rl = sub.add_parser("reload", help="have analysisd load the rules and decoders again (Wazuh 4.13 and later)")
     rl.add_argument("--socket", default=ANALYSIS_SOCKET)
     args = p.parse_args()
@@ -208,14 +209,19 @@ def logtest(args):
     try:
         for m in wanted:
             log_format, decoder, location, frame = modes[m]
+            failed_here = 0
             for v in vectors:
                 out = session.process(frame(v["event"]), log_format, location)
                 problem = check(v, out, args.base, decoder)
                 if problem:
-                    failed += 1
-                    print("FAIL [%s] %s: %s" % (m, v["name"], problem))
+                    failed_here += 1
+                    if failed_here <= args.max_failures:
+                        print("FAIL [%s] %s: %s" % (m, v["name"], problem))
                 elif not args.quiet:
                     print("ok   [%s] %s" % (m, v["name"]))
+            if failed_here > args.max_failures:
+                print("FAIL [%s] and %d more" % (m, failed_here - args.max_failures))
+            failed += failed_here
     except (LogtestError, OSError, ValueError) as e:
         print("analysisd.py: %s" % e, file=sys.stderr)
         return 2
