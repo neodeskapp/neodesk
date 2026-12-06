@@ -76,7 +76,7 @@ func labelKey(action string) string { return notLabelChar.ReplaceAllString(actio
 var notLabelChar = regexp.MustCompile(`[^a-zA-Z0-9_]`)
 
 func TestEveryAuditActionHasALabel(t *testing.T) {
-	actions := readSources(t).actions
+	actions := auditLabelKeys()
 	paths, err := filepath.Glob(filepath.Join(serverRoot, "console", "static", "files", "lang", "*.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -89,12 +89,16 @@ func TestEveryAuditActionHasALabel(t *testing.T) {
 	for _, path := range paths {
 		lang := filepath.Base(path)
 		labels := readAuditLabels(t, path)
-		for _, action := range keys {
-			key := labelKey(action)
+		for _, key := range keys {
 			if strings.TrimSpace(labels[key]) == "" {
-				t.Errorf("%s is missing audit.action_%s (written in %s)", lang, key, actions[action].where[0])
+				t.Errorf("%s is missing audit.action_%s", lang, key)
 			} else if lang == "de.json" && labels[key] == english[key] {
 				t.Errorf("%s audit.action_%s is English", lang, key)
+			}
+		}
+		for _, key := range sorted(labels) {
+			if !actions[key] {
+				t.Errorf("%s audit.action_%s has no catalogue row", lang, key)
 			}
 		}
 	}
@@ -145,18 +149,23 @@ func TestEveryAuditActionHasARow(t *testing.T) {
 				a, src.actions[a].where[0], nextFree(t, catalogue.AuditActionBlock()))
 		}
 	}
-	covered := map[string]bool{}
-	for _, r := range catalogue.Rows() {
-		if r.Kind == catalogue.AuditAction {
-			covered[labelKey(r.Key)] = true
-		}
-	}
+	covered := auditLabelKeys()
 	for _, a := range sorted(labelledActions(t)) {
 		if !covered[a] {
 			t.Errorf("audit action %s (audit.action_%s in en.json) has no row in auditRows (audit.go); add one with offset %d,"+
 				" under the action as the code wrote it (with a dot where it had one)", a, a, nextFree(t, catalogue.AuditActionBlock()))
 		}
 	}
+}
+
+func auditLabelKeys() map[string]bool {
+	keys := map[string]bool{}
+	for _, r := range catalogue.Rows() {
+		if r.Kind == catalogue.AuditAction {
+			keys[labelKey(r.Key)] = true
+		}
+	}
+	return keys
 }
 
 // A row whose event type or audit action is gone would keep a rule that

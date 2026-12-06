@@ -43,7 +43,7 @@ import (
 var auditKinds = map[string][]string{
 	// "ban" or "unban" at the start or after an underscore, and every
 	// action about banned peers, the blocklist and blocked addresses
-	"bans":    {`ban%`, `unban%`, `%\_ban%`, `%\_unban%`, `%banned%`, `%blocklist%`, `%ip\_block%`},
+	"bans":    {`ban%`, `unban%`, `%\_ban%`, `%\_unban%`, `%banned%`, `%blocklist%`, `%ip\_block%`, `device\_revoked`},
 	"signins": prefixes("login", "logout", "auth_", "session_", "2fa_", "password_", "api_login_", "console_device_login_"),
 	"failed":  {`%login\_failed%`, `%auth\_failed%`, `%token\_refused%`, `console\_device\_login\_denied`},
 	"devices": prefixes("device_", "devices_", "enrollment_", "folder_", "peer_", "remote_",

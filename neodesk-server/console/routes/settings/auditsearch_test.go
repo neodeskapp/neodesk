@@ -240,7 +240,7 @@ func TestAuditKindsTakeTheActionsTheServerWrites(t *testing.T) {
 	kinds := map[string][]string{
 		"people":   people,
 		"settings": {"audit_retention_changed", "integration_created", "settings_update", "wazuh_events_changed", "wazuh_events_tested", "oidc_config_updated"},
-		"bans":     {"device_banned", "ip_unban", "blocklist_added"},
+		"bans":     {"device_banned", "device_revoked", "ip_unban", "blocklist_added"},
 		"signins":  {"login", "logout", "2fa_enabled", "session_ended", "api_login_success_totp_bypassed", "console_device_login_allowed", "console_device_login_denied"},
 		"failed":   {"login_failed", "auth_login_failed", "device_token_refused", "console_device_login_denied"},
 		"devices": {"device_deleted", "enrollment_approved", "recording_refused_by_device", "device_revoked",
