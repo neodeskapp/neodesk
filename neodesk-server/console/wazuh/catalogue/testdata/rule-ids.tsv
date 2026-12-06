@@ -578,3 +578,9 @@
 905	correlation	session.on_weekend
 906	correlation	session.critical_device
 907	correlation	audit.sequence_reused
+710	audit_action	wazuh_manager_restarted
+711	audit_action	wazuh_pack_install_failed
+712	audit_action	wazuh_pack_installed
+713	audit_action	wazuh_pack_uninstall_failed
+714	audit_action	wazuh_pack_uninstalled
+715	audit_action	wazuh_pack_staged
