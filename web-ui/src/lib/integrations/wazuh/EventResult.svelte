@@ -3,6 +3,7 @@
 	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Status from '#lib/ui/Status.svelte';
+	import { packSectionID } from './pack.ts';
 	import { eventState, loopbackTone } from './results.ts';
 
 	let { target, compact = false }: { target: EventStatus; compact?: boolean } = $props();
@@ -45,7 +46,19 @@
 		/>
 		<p><strong>{t(`wazuh.loopback_stage_${result.stage}`)}</strong></p>
 		<p>{result.message}</p>
-		{#if result.state === 'not_found'}<p>{t('wazuh.loopback_install_rules')}</p>{/if}
+		{#if result.state === 'not_found'}<p>
+				<a
+					href="#{packSectionID}"
+					onclick={(event) => {
+						event.preventDefault();
+						const section = document.getElementById(packSectionID);
+						if (!section) return;
+						section.tabIndex = -1;
+						section.focus({ preventScroll: true });
+						section.scrollIntoView({ block: 'start' });
+					}}>{t('wazuh_pack.loopback_link')}</a
+				>
+			</p>{/if}
 	</div>
 {/if}
 

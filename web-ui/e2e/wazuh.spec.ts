@@ -156,3 +156,130 @@ test.describe('Wazuh connection permission', () => {
 		expect(response.status()).toBe(403);
 	});
 });
+
+test('follows a Wazuh pack run through a reload and links the event result to the pack', async ({
+	page,
+	problems
+}) => {
+	problems.allow.push(/http 409: POST .*\/pack\/install$/, /status of 409/);
+	const call = await api(page);
+	const name = `Pack manager ${Date.now().toString(36)}`;
+	const { id } = await data<{ id: string }>(
+		await call('POST', base, {
+			name,
+			api_url: 'https://wazuh.example.com:55000',
+			api_user: 'fixture',
+			api_password: 'fixture-password'
+		})
+	);
+	const path = `${base}/${id}/pack`;
+	const declarations = '<list>etc/lists/neodesk-work-hours</list>';
+	const run = {
+		id: 'one',
+		operation: 'install',
+		stage: 'validate',
+		result: '',
+		stages: [{ id: 'upload', state: 'ok', message: 'Uploaded the pack files.' }],
+		restored: false,
+		to_restore: [],
+		error: ''
+	};
+	const pack = {
+		shipped: { version: 12, files: ['0011-neodesk_rules.xml', 'neodesk-work-hours'] },
+		reload: 'reload',
+		restart: null,
+		cluster: false,
+		interrupted: false,
+		update_available: false
+	};
+	let started = false;
+	let complete = false;
+	let refused = false;
+	let reads = 0;
+	await page.route(`**${path}`, async (route) => {
+		reads++;
+		await route.fulfill({
+			json: {
+				success: true,
+				data: {
+					...pack,
+					running: started && !complete,
+					installed: complete
+						? {
+								version: 12,
+								files: [],
+								partial: ['0012-neodesk_correlation.xml'],
+								missing_lists: ['neodesk-work-hours'],
+								installed_at: '2026-12-06T09:00:00.000Z',
+								installed_by: ''
+							}
+						: null,
+					run: started ? { ...run, result: complete ? 'partial' : '' } : null
+				}
+			}
+		});
+	});
+	await page.route(`**${path}/install`, async (route) => {
+		if (!refused) {
+			refused = true;
+			await route.fulfill({
+				status: 409,
+				json: { success: false, code: 'pack_busy', error: 'Another pack run is in progress.' }
+			});
+			return;
+		}
+		started = true;
+		await route.fulfill({ status: 202, json: { success: true, data: run } });
+	});
+	await page.route(`**${base}/${id}/events`, async (route) => {
+		const response = await route.fetch();
+		const body = await response.json();
+		body.data.last_loopback = {
+			state: 'not_found',
+			stage: 'pipeline',
+			message: 'The test event did not arrive.',
+			delay_seconds: 0
+		};
+		await route.fulfill({ response, json: body });
+	});
+	try {
+		await page.goto(`${UI}/settings?tab=integrations#wazuh-section`);
+		await page.getByRole('button', { name: new RegExp(name) }).click();
+		const region = page.getByRole('region', { name: 'Wazuh content pack' });
+		const install = region.getByRole('button', { name: 'Install pack', exact: true });
+		const confirm = page.getByRole('dialog', { name: 'Install pack', exact: true });
+		await expect(install).toBeVisible();
+		await install.click();
+		await expect(confirm).toContainText('0011-neodesk_rules.xml');
+		await expect(confirm).toContainText('analysisd');
+		await expectNoAxeViolations(page, '.modal');
+		await confirm.getByRole('button', { name: 'Confirm', exact: true }).click();
+		await expect(region.getByText('Another pack run is in progress.')).toBeVisible();
+
+		await install.click();
+		await confirm.getByRole('button', { name: 'Confirm', exact: true }).click();
+		await expect(region.getByText('Validating the configuration', { exact: true })).toBeVisible();
+		await expect(region.getByText('Uploaded the pack files.')).toBeVisible();
+		await expect(install).toHaveCount(0);
+
+		await page.reload();
+		await expect(region.getByText('Validating the configuration', { exact: true })).toBeVisible();
+		complete = true;
+		await expect(region.locator('pre')).toHaveText(declarations);
+		await expect(region.getByRole('button', { name: 'Copy list declarations' })).toBeVisible();
+		await expect(region.getByRole('button', { name: 'Install again' })).toBeVisible();
+		await page.getByRole('link', { name: 'Open the Wazuh content pack' }).click();
+		await expect(region).toBeFocused();
+		await expectNoAxeViolations(page, '.sheet');
+
+		await page.clock.install();
+		await page.getByRole('button', { name: 'Close', exact: true }).last().click();
+		await expect(region).toHaveCount(0);
+		const readsAtClose = reads;
+		// Advance past the idle poll interval without extending the wall-clock test.
+		await page.clock.fastForward(11_000);
+		expect(reads).toBe(readsAtClose);
+	} finally {
+		await call('DELETE', `${base}/${id}`);
+	}
+});
