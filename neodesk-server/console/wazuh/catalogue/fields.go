@@ -104,6 +104,9 @@ var fields = []Field{
 	{Path: "neodesk.event.summary", Type: String, Values: []string{"yes"},
 		Description: "yes on the summary of events a cap left out with nothing after them: neodesk.event.suppressed counts them, and the event names only what the cap's key names."},
 
+	{Path: "neodesk.event.nonce", Type: String,
+		Description: "Random nonce on a delivery heartbeat, matched exactly in the indexer."},
+
 	{Path: "neodesk.server.name", Type: String, ECS: "service.name",
 		Description: "Name of the NeoDesk server that sent the event."},
 	{Path: "neodesk.server.url", Type: String, ECS: "service.address",

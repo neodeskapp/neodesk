@@ -289,6 +289,10 @@ func producerEvents() map[integrations.Type]integrations.Event {
 	e.Subject, e.Link = "Test from NeoDesk", base+"/settings?tab=integrations"
 	e.Data = map[string]any{"message": "This is a test delivery of the integration Wazuh.", "sent_by": "olga"}
 	out[e.Type] = e
+	e = ev(integrations.IntegrationHeartbeat)
+	e.Data = map[string]any{"nonce": "d70305f2023746e6b7b96af265a8c94e"}
+	out[e.Type] = e
+
 	return out
 }
 
@@ -309,5 +313,5 @@ func queued(t *testing.T, ev integrations.Event) integrations.Event {
 
 // allTypes is integrations.Types and the test event.
 func allTypes() []integrations.Type {
-	return append(append([]integrations.Type(nil), integrations.Types...), integrations.WebhookTest)
+	return append(append([]integrations.Type(nil), integrations.Types...), integrations.WebhookTest, integrations.IntegrationHeartbeat)
 }

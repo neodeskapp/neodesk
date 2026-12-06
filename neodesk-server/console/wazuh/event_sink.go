@@ -137,6 +137,13 @@ func (k *eventSink) SendOrdered(ctx context.Context, id string, evs []integratio
 		if len(result) == 0 {
 			break
 		}
+		for i := range result {
+			// A check reports its first failure and never holds up later
+			// events while the target recovers.
+			if evs[len(out)+i].Type == integrations.IntegrationHeartbeat && !result[i].Unattempted && eventWaiting(result[i]) {
+				result[i].Final = true
+			}
+		}
 		k.wazuh.countEvents(c.ID, st.Mode, evs[len(out):], result, time.Since(start))
 		out = append(out, result...)
 		if slices.ContainsFunc(result, eventWaiting) {
@@ -162,6 +169,12 @@ func (k *eventSink) send(ctx context.Context, c *Connection, st EventSettings, e
 
 	lines := make([][]byte, 0, size)
 	for _, ev := range evs[:size] {
+		if heartbeatExpired(k.wazuh.o.Now(), ev) {
+			if len(lines) == 0 {
+				return []integrations.Attempt{{Skipped: true, Err: "the heartbeat expired while waiting for delivery"}}
+			}
+			break
+		}
 		if c.Scope == ScopeOrganization && (ev.OrganizationID != c.OrgID || integrations.IsAuditType(ev.Type)) {
 			if len(lines) == 0 {
 				return []integrations.Attempt{{Skipped: true, Err: "the event is outside this connection's scope"}}

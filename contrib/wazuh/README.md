@@ -378,3 +378,17 @@ addresses. Set `mode=syslog` and `syslog_address=tcp://manager:514` or
 with the RFC 3164 header, a UTC timestamp and the tag `neodesk`. A
 successful write confirms that the local socket accepted the frame.
 TCP sends a newline after each frame and UDP sends one frame per datagram.
+
+### Checking the delivery path
+
+Run `neodesk wazuh events-test <id>` to send a heartbeat through the
+ordered queue and look for it in the indexer. A cluster checks each
+enabled target hourly. The result appears on the event target and in
+Prometheus metrics.
+
+The check distinguishes a heartbeat that was never sent, a failed or
+incomplete indexer search, a heartbeat missing after the wait, and an
+alert found with its elapsed time. When the search works but the
+heartbeat is missing, the check also looks for any recent NeoDesk alert.
+If other events are arriving, verify the heartbeat rule from the
+current content pack.

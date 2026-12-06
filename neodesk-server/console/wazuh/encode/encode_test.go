@@ -66,7 +66,7 @@ func TestEveryTypeHasAMapping(t *testing.T) {
 		}
 	}
 	for ty := range mappers {
-		if !integrations.KnownType(ty) && ty != integrations.WebhookTest {
+		if !integrations.KnownType(ty) && ty != integrations.WebhookTest && ty != integrations.IntegrationHeartbeat {
 			t.Errorf("mappers has %s, which integrations doesn't know", ty)
 		}
 	}

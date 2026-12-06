@@ -2,6 +2,7 @@ package wazuh
 
 import (
 	"context"
+	"encoding/json"
 	"sort"
 	"sync"
 	"time"
@@ -26,6 +27,10 @@ var (
 		"Time the oldest waiting delivery has spent in the queue, or zero when empty", []string{"connection"}, nil)
 	encodeChecksDesc = prometheus.NewDesc("neodesk_wazuh_encode_check_failures_total",
 		"Encoded events refused by the Wazuh field catalogue", nil, nil)
+	loopbackStateDesc = prometheus.NewDesc("neodesk_wazuh_loopback_state",
+		"Latest Wazuh heartbeat check result", []string{"connection", "state"}, nil)
+	loopbackDelayDesc = prometheus.NewDesc("neodesk_wazuh_loopback_delay_seconds",
+		"Elapsed time for the last Wazuh heartbeat check that found its event", []string{"connection"}, nil)
 	requestsDesc = prometheus.NewDesc("neodesk_wazuh_requests_total",
 		"Requests to Wazuh by connection, target (api or indexer) and result (ok, partial, failed, denied, rate_limited, error)",
 		[]string{"connection", "target", "result"}, nil)
@@ -129,6 +134,8 @@ func (c *Collector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- eventsWaitingDesc
 	ch <- oldestWaitingDesc
 	ch <- encodeChecksDesc
+	ch <- loopbackStateDesc
+	ch <- loopbackDelayDesc
 }
 
 // Collect implements prometheus.Collector.
@@ -171,6 +178,7 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 			ch <- prometheus.MustNewConstMetric(waitingDesc, prometheus.GaugeValue, float64(n), conn)
 		}
 	}
+	c.collectLoopback(ch)
 	c.collectEventBacklog(ch)
 }
 
@@ -202,4 +210,30 @@ func (c *Collector) collectEventBacklog(ch chan<- prometheus.Metric) {
 		ch <- prometheus.MustNewConstMetric(eventsWaitingDesc, prometheus.GaugeValue, float64(waiting), id)
 		ch <- prometheus.MustNewConstMetric(oldestWaitingDesc, prometheus.GaugeValue, age, id)
 	}
+}
+
+// The most recent check is shared by the cluster and survives a restart.
+func (c *Collector) collectLoopback(ch chan<- prometheus.Metric) {
+	if c.service == nil || c.service.o.DB == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	rows, err := c.service.o.DB.Query(ctx, `SELECT id, event_loopback FROM wazuh_connections WHERE event_loopback <> ''`)
+	if err != nil {
+		return
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id, raw string
+		var result LoopbackResult
+		if rows.Scan(&id, &raw) != nil || json.Unmarshal([]byte(raw), &result) != nil {
+			continue
+		}
+		ch <- prometheus.MustNewConstMetric(loopbackStateDesc, prometheus.GaugeValue, 1, id, result.State)
+		if result.State == "found" {
+			ch <- prometheus.MustNewConstMetric(loopbackDelayDesc, prometheus.GaugeValue, result.Delay, id)
+		}
+	}
+
 }

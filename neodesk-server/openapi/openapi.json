@@ -22844,6 +22844,118 @@
     "x-command": "neodesk wazuh events-delivery"
    }
   },
+  "/api/integrations/wazuh/connections/{id}/events/test": {
+   "post": {
+    "operationId": "wazuhEventsTest",
+    "summary": "Check that events reach Wazuh",
+    "description": "Queues an internal heartbeat through this target and looks for it in the indexer with the connection's read-only user. Reports the stage that reached the end of the check. Writes wazuh_events_tested to the audit log.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhLoopbackResult"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "400": {
+      "description": "The settings are invalid or the connection's organization is missing.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "There is no matching connection or delivery.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The connection changed or its setup is running.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "The server could not complete the request.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Connections to Wazuh servers are unavailable.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh events-test"
+   }
+  },
   "/api/integrations/wazuh/roles": {
    "get": {
     "operationId": "wazuhRoles",
@@ -122437,6 +122549,64 @@
     },
     "required": []
    },
+   "WazuhLoopbackResult": {
+    "type": "object",
+    "properties": {
+     "checked_at": {
+      "type": "string",
+      "description": "When NeoDesk started the check.",
+      "format": "date-time"
+     },
+     "state": {
+      "type": "string",
+      "description": "Result of the check.",
+      "enum": [
+       "not_sent",
+       "indexer_unreadable",
+       "not_found",
+       "found"
+      ]
+     },
+     "stage": {
+      "type": "string",
+      "description": "Stage that determined the result.",
+      "enum": [
+       "delivery",
+       "indexer",
+       "pipeline",
+       "complete"
+      ]
+     },
+     "message": {
+      "type": "string",
+      "description": "NeoDesk's description of which stage passed or failed."
+     },
+     "delay_seconds": {
+      "type": "number",
+      "description": "Seconds from the start of the check until NeoDesk found the alert. Zero for other results.",
+      "minimum": 0
+     },
+     "recent_neodesk_alerts": {
+      "description": "Whether the indexer also holds NeoDesk alerts from the last hour. Null when the check did not establish this.",
+      "oneOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "checked_at",
+     "state",
+     "stage",
+     "message",
+     "delay_seconds",
+     "recent_neodesk_alerts"
+    ]
+   },
    "WazuhEventTargetInput": {
     "type": "object",
     "properties": {
@@ -122571,6 +122741,17 @@
       "type": "string",
       "description": "The subscription limit for an organization connection, or empty."
      },
+     "last_loopback": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/WazuhLoopbackResult"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Latest stored heartbeat check, or null until one completes."
+     },
      "syslog_hint": {
       "type": "string",
       "description": "Explains which syslog transports the manager accepts."
@@ -122591,7 +122772,8 @@
      "reason",
      "eligible_event_types",
      "scope_hint",
-     "syslog_hint"
+     "syslog_hint",
+     "last_loopback"
     ]
    },
    "WazuhConnection": {

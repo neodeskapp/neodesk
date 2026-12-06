@@ -892,6 +892,40 @@ func (c *v4) IndexerHealth(ctx context.Context) (IndexerHealth, error) {
 // is: the indexer refuses the search with 403 unless the user may read
 // every index that exists and that name too, which a grant of only some
 // of today's indices doesn't cover.
+func (c *v4) FindEvent(ctx context.Context, nonce string, from, to time.Time) (bool, error) {
+	terms := map[string]string{"data.integration": "neodesk"}
+	if nonce != "" {
+		terms = map[string]string{"data.neodesk.event.nonce": nonce}
+	}
+	body := map[string]any{
+		"size": 1, "_source": false, "track_total_hits": false,
+		"query": map[string]any{"bool": map[string]any{"filter": []any{
+			map[string]any{"term": terms},
+			map[string]any{"range": map[string]any{"timestamp": map[string]string{
+				"gte": from.UTC().Format(time.RFC3339Nano), "lte": to.UTC().Format(time.RFC3339Nano),
+			}}},
+		}}},
+	}
+	var res struct {
+		TimedOut *bool `json:"timed_out"`
+		Shards   *struct {
+			Failed int `json:"failed"`
+		} `json:"_shards"`
+		Hits *struct {
+			Items []json.RawMessage `json:"hits"`
+		} `json:"hits"`
+	}
+	q := url.Values{"ignore_unavailable": {"true"}}
+	_, err := c.indexerCall(ctx, http.MethodPost, "/wazuh-alerts-*/_search", q, body, c.indexerAuth(), &res)
+	if err != nil {
+		return false, err
+	}
+	if res.TimedOut == nil || *res.TimedOut || res.Shards == nil || res.Shards.Failed != 0 || res.Hits == nil || res.Hits.Items == nil {
+		return false, &RequestError{Target: TargetIndexer, Kind: KindPartial, Message: "the alert search did not complete on every shard"}
+	}
+	return len(res.Hits.Items) != 0, nil
+}
+
 func (c *v4) ReadIndex(ctx context.Context, p IndexPattern) (IndexAccess, error) {
 	q := url.Values{}
 	q.Set("size", "0")

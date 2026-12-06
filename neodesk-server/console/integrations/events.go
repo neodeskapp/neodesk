@@ -75,6 +75,9 @@ const (
 	// WebhookTest is what the test button sends. It goes to the one
 	// integration tested and can't be subscribed to.
 	WebhookTest Type = "webhook.test"
+	// IntegrationHeartbeat is an internal event sent only to the Wazuh
+	// target being tested.
+	IntegrationHeartbeat Type = "integration.heartbeat"
 )
 
 // Types are the events an integration can subscribe to, in the order the

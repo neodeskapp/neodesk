@@ -72,7 +72,8 @@ var mappers = map[integrations.Type]mapper{
 	integrations.SignInSecondFactorRequired: audit,
 	integrations.SignInSecondFactorFailed:   audit,
 
-	integrations.WebhookTest: webhookTest,
+	integrations.WebhookTest:          webhookTest,
+	integrations.IntegrationHeartbeat: heartbeat,
 }
 
 // schedulePrefix starts the actor of what a fleet schedule did, with the
@@ -459,6 +460,15 @@ func workflow(e *event) error {
 func webhookTest(e *event) error {
 	e.l.str("neodesk.event.message", e.text("message"))
 	e.actor(e.text("sent_by"))
+	return nil
+}
+
+func heartbeat(e *event) error {
+	nonce := e.text("nonce")
+	if nonce == "" {
+		return final("", "neodesk.event.nonce", "heartbeat has no nonce")
+	}
+	e.l.str("neodesk.event.nonce", nonce)
 	return nil
 }
 
