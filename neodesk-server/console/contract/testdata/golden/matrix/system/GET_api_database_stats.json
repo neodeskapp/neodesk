@@ -194,6 +194,10 @@
       },
       {
        "count": 0,
+       "name": "alert_rule_wazuh"
+      },
+      {
+       "count": 0,
        "name": "alert_rules"
       },
       {
