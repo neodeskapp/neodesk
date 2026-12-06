@@ -2610,7 +2610,17 @@
     "action_wazuh_pack_installed": "Wazuh: pachet de conținut instalat",
     "action_wazuh_pack_uninstall_failed": "Wazuh: eliminarea pachetului de conținut a eșuat",
     "action_wazuh_pack_uninstalled": "Wazuh: pachet de conținut eliminat",
-    "action_wazuh_pack_staged": "Wazuh: pachet de conținut pregătit, așteaptă o repornire"
+    "action_wazuh_pack_staged": "Wazuh: pachet de conținut pregătit, așteaptă o repornire",
+    "action_api_login_success_totp_bypassed": "Client autentificat fără autentificarea cu doi factori obligatorie",
+    "action_console_device_login_allowed": "Autentificare în aplicația desktop aprobată",
+    "action_console_device_login_denied": "Autentificare în aplicația desktop respinsă",
+    "action_device_revoked": "Accesul dispozitivului a fost revocat",
+    "action_help_request": "Un dispozitiv a trimis o cerere de ajutor",
+    "action_help_request_accept": "Cerere de ajutor acceptată",
+    "action_help_request_resolve": "Cerere de ajutor rezolvată",
+    "action_oidc_config_updated": "Configurație OIDC actualizată",
+    "action_quick_support_allowed": "Sesiune de asistență rapidă permisă",
+    "action_quick_support_declined": "Sesiune de asistență rapidă refuzată"
   },
   "generator": {
     "errors": {

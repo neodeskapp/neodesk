@@ -2610,7 +2610,17 @@
         "action_wazuh_pack_installed": "Wazuh: content pack installed",
         "action_wazuh_pack_uninstall_failed": "Wazuh: content pack removal failed",
         "action_wazuh_pack_uninstalled": "Wazuh: content pack removed",
-        "action_wazuh_pack_staged": "Wazuh: content pack staged, waits for a restart"
+        "action_wazuh_pack_staged": "Wazuh: content pack staged, waits for a restart",
+        "action_api_login_success_totp_bypassed": "Client signed in without required two-factor authentication",
+        "action_console_device_login_allowed": "Desktop sign-in approved",
+        "action_console_device_login_denied": "Desktop sign-in denied",
+        "action_device_revoked": "Device access revoked",
+        "action_help_request": "Help request sent by a device",
+        "action_help_request_accept": "Help request accepted",
+        "action_help_request_resolve": "Help request resolved",
+        "action_oidc_config_updated": "OIDC configuration updated",
+        "action_quick_support_allowed": "Quick Support session allowed",
+        "action_quick_support_declined": "Quick Support session declined"
     },
     "generator": {
         "errors": {

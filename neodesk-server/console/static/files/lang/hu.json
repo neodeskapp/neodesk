@@ -2608,7 +2608,17 @@
     "action_wazuh_pack_installed": "Wazuh: tartalomcsomag telepítve",
     "action_wazuh_pack_uninstall_failed": "Wazuh: a tartalomcsomag eltávolítása nem sikerült",
     "action_wazuh_pack_uninstalled": "Wazuh: tartalomcsomag eltávolítva",
-    "action_wazuh_pack_staged": "Wazuh: tartalomcsomag előkészítve, újraindításra vár"
+    "action_wazuh_pack_staged": "Wazuh: tartalomcsomag előkészítve, újraindításra vár",
+    "action_api_login_success_totp_bypassed": "A kliens a kötelező kétfaktoros hitelesítés nélkül jelentkezett be",
+    "action_console_device_login_allowed": "Az asztali alkalmazásba való bejelentkezés jóváhagyva",
+    "action_console_device_login_denied": "Az asztali alkalmazásba való bejelentkezés elutasítva",
+    "action_device_revoked": "Az eszköz hozzáférése visszavonva",
+    "action_help_request": "Egy eszköz segítségkérést küldött",
+    "action_help_request_accept": "Segítségkérés elfogadva",
+    "action_help_request_resolve": "Segítségkérés megoldva",
+    "action_oidc_config_updated": "OIDC-konfiguráció frissítve",
+    "action_quick_support_allowed": "Gyorstámogatási munkamenet engedélyezve",
+    "action_quick_support_declined": "Gyorstámogatási munkamenet elutasítva"
   },
   "generator": {
     "errors": {

@@ -2608,7 +2608,17 @@
     "action_wazuh_pack_installed": "Wazuh: đã cài gói nội dung",
     "action_wazuh_pack_uninstall_failed": "Wazuh: gỡ gói nội dung thất bại",
     "action_wazuh_pack_uninstalled": "Wazuh: đã gỡ gói nội dung",
-    "action_wazuh_pack_staged": "Wazuh: đã chuẩn bị gói nội dung, chờ khởi động lại"
+    "action_wazuh_pack_staged": "Wazuh: đã chuẩn bị gói nội dung, chờ khởi động lại",
+    "action_api_login_success_totp_bypassed": "Máy khách đã đăng nhập mà không qua xác thực hai yếu tố bắt buộc",
+    "action_console_device_login_allowed": "Đã phê duyệt đăng nhập vào ứng dụng máy tính",
+    "action_console_device_login_denied": "Đã từ chối đăng nhập vào ứng dụng máy tính",
+    "action_device_revoked": "Đã thu hồi quyền truy cập của thiết bị",
+    "action_help_request": "Một thiết bị đã gửi yêu cầu trợ giúp",
+    "action_help_request_accept": "Đã chấp nhận yêu cầu trợ giúp",
+    "action_help_request_resolve": "Đã giải quyết yêu cầu trợ giúp",
+    "action_oidc_config_updated": "Đã cập nhật cấu hình OIDC",
+    "action_quick_support_allowed": "Đã cho phép phiên hỗ trợ nhanh",
+    "action_quick_support_declined": "Đã từ chối phiên hỗ trợ nhanh"
   },
   "generator": {
     "errors": {

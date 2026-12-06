@@ -2602,7 +2602,17 @@
     "action_wazuh_pack_installed": "Wazuh: 콘텐츠 팩 설치됨",
     "action_wazuh_pack_uninstall_failed": "Wazuh: 콘텐츠 팩 제거 실패",
     "action_wazuh_pack_uninstalled": "Wazuh: 콘텐츠 팩 제거됨",
-    "action_wazuh_pack_staged": "Wazuh: 콘텐츠 팩 준비됨, 재시작 대기 중"
+    "action_wazuh_pack_staged": "Wazuh: 콘텐츠 팩 준비됨, 재시작 대기 중",
+    "action_api_login_success_totp_bypassed": "클라이언트가 필수 2단계 인증 없이 로그인함",
+    "action_console_device_login_allowed": "데스크톱 앱 로그인 승인됨",
+    "action_console_device_login_denied": "데스크톱 앱 로그인 거부됨",
+    "action_device_revoked": "장치 접근 권한 취소됨",
+    "action_help_request": "장치가 도움 요청을 보냄",
+    "action_help_request_accept": "도움 요청 수락됨",
+    "action_help_request_resolve": "도움 요청 해결됨",
+    "action_oidc_config_updated": "OIDC 구성 업데이트됨",
+    "action_quick_support_allowed": "빠른 지원 세션 허용됨",
+    "action_quick_support_declined": "빠른 지원 세션 거절됨"
   },
   "generator": {
     "errors": {

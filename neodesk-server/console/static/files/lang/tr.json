@@ -2608,7 +2608,17 @@
     "action_wazuh_pack_installed": "Wazuh: içerik paketi kuruldu",
     "action_wazuh_pack_uninstall_failed": "Wazuh: içerik paketi kaldırılamadı",
     "action_wazuh_pack_uninstalled": "Wazuh: içerik paketi kaldırıldı",
-    "action_wazuh_pack_staged": "Wazuh: içerik paketi hazırlandı, yeniden başlatma bekliyor"
+    "action_wazuh_pack_staged": "Wazuh: içerik paketi hazırlandı, yeniden başlatma bekliyor",
+    "action_api_login_success_totp_bypassed": "İstemci zorunlu iki faktörlü kimlik doğrulama olmadan oturum açtı",
+    "action_console_device_login_allowed": "Masaüstü uygulamasında oturum açma onaylandı",
+    "action_console_device_login_denied": "Masaüstü uygulamasında oturum açma reddedildi",
+    "action_device_revoked": "Cihazın erişimi iptal edildi",
+    "action_help_request": "Bir cihaz yardım isteği gönderdi",
+    "action_help_request_accept": "Yardım isteği kabul edildi",
+    "action_help_request_resolve": "Yardım isteği çözüldü",
+    "action_oidc_config_updated": "OIDC yapılandırması güncellendi",
+    "action_quick_support_allowed": "Hızlı destek oturumuna izin verildi",
+    "action_quick_support_declined": "Hızlı destek oturumu reddedildi"
   },
   "generator": {
     "errors": {

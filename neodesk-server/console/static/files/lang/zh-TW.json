@@ -2606,7 +2606,17 @@
     "action_wazuh_pack_installed": "Wazuh：已安裝內容套件",
     "action_wazuh_pack_uninstall_failed": "Wazuh：內容套件移除失敗",
     "action_wazuh_pack_uninstalled": "Wazuh：已移除內容套件",
-    "action_wazuh_pack_staged": "Wazuh：內容套件已就緒，等待重新啟動"
+    "action_wazuh_pack_staged": "Wazuh：內容套件已就緒，等待重新啟動",
+    "action_api_login_success_totp_bypassed": "用戶端未經必要的雙因素驗證即登入",
+    "action_console_device_login_allowed": "桌面應用程式登入已核准",
+    "action_console_device_login_denied": "桌面應用程式登入遭拒",
+    "action_device_revoked": "裝置的存取權已撤銷",
+    "action_help_request": "裝置已發出求助請求",
+    "action_help_request_accept": "求助請求已受理",
+    "action_help_request_resolve": "求助請求已處理完畢",
+    "action_oidc_config_updated": "OIDC 設定已更新",
+    "action_quick_support_allowed": "快速支援工作階段已允許",
+    "action_quick_support_declined": "快速支援工作階段遭拒"
   },
   "generator": {
     "errors": {

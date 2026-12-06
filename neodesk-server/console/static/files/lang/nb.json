@@ -2608,7 +2608,17 @@
     "action_wazuh_pack_installed": "Wazuh: innholdspakke installert",
     "action_wazuh_pack_uninstall_failed": "Wazuh: fjerning av innholdspakke mislyktes",
     "action_wazuh_pack_uninstalled": "Wazuh: innholdspakke fjernet",
-    "action_wazuh_pack_staged": "Wazuh: innholdspakke klargjort, venter på omstart"
+    "action_wazuh_pack_staged": "Wazuh: innholdspakke klargjort, venter på omstart",
+    "action_api_login_success_totp_bypassed": "Klient logget på uten påkrevd tofaktorautentisering",
+    "action_console_device_login_allowed": "Pålogging i skrivebordsappen godkjent",
+    "action_console_device_login_denied": "Pålogging i skrivebordsappen avvist",
+    "action_device_revoked": "Enhetens tilgang trukket tilbake",
+    "action_help_request": "Enheten sendte en hjelpeforespørsel",
+    "action_help_request_accept": "Hjelpeforespørsel godtatt",
+    "action_help_request_resolve": "Hjelpeforespørsel løst",
+    "action_oidc_config_updated": "OIDC-konfigurasjon oppdatert",
+    "action_quick_support_allowed": "Hurtighjelpøkt tillatt",
+    "action_quick_support_declined": "Hurtighjelpøkt avvist"
   },
   "generator": {
     "errors": {

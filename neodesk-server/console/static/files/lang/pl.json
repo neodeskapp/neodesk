@@ -2606,7 +2606,17 @@
     "action_wazuh_pack_installed": "Wazuh: zainstalowano pakiet treści",
     "action_wazuh_pack_uninstall_failed": "Wazuh: usunięcie pakietu treści nie powiodło się",
     "action_wazuh_pack_uninstalled": "Wazuh: usunięto pakiet treści",
-    "action_wazuh_pack_staged": "Wazuh: przygotowano pakiet treści, czeka na ponowne uruchomienie"
+    "action_wazuh_pack_staged": "Wazuh: przygotowano pakiet treści, czeka na ponowne uruchomienie",
+    "action_api_login_success_totp_bypassed": "Klient zalogował się bez wymaganego uwierzytelniania dwuskładnikowego",
+    "action_console_device_login_allowed": "Zatwierdzono logowanie w aplikacji komputerowej",
+    "action_console_device_login_denied": "Odrzucono logowanie w aplikacji komputerowej",
+    "action_device_revoked": "Cofnięto dostęp urządzenia",
+    "action_help_request": "Urządzenie wysłało prośbę o pomoc",
+    "action_help_request_accept": "Przyjęto prośbę o pomoc",
+    "action_help_request_resolve": "Rozwiązano prośbę o pomoc",
+    "action_oidc_config_updated": "Zaktualizowano konfigurację OIDC",
+    "action_quick_support_allowed": "Zezwolono na sesję szybkiej pomocy",
+    "action_quick_support_declined": "Odrzucono sesję szybkiej pomocy"
   },
   "generator": {
     "errors": {

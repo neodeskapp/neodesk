@@ -2615,7 +2615,17 @@
     "action_wazuh_pack_installed": "Wazuh: ثُبّتت حزمة المحتوى",
     "action_wazuh_pack_uninstall_failed": "Wazuh: فشلت إزالة حزمة المحتوى",
     "action_wazuh_pack_uninstalled": "Wazuh: أُزيلت حزمة المحتوى",
-    "action_wazuh_pack_staged": "Wazuh: جُهّزت حزمة المحتوى وتنتظر إعادة التشغيل"
+    "action_wazuh_pack_staged": "Wazuh: جُهّزت حزمة المحتوى وتنتظر إعادة التشغيل",
+    "action_api_login_success_totp_bypassed": "سجّل العميل الدخول دون المصادقة الثنائية المطلوبة",
+    "action_console_device_login_allowed": "تمت الموافقة على تسجيل الدخول في تطبيق سطح المكتب",
+    "action_console_device_login_denied": "تم رفض تسجيل الدخول في تطبيق سطح المكتب",
+    "action_device_revoked": "تم إلغاء وصول الجهاز",
+    "action_help_request": "أرسل جهاز طلب مساعدة",
+    "action_help_request_accept": "تم قبول طلب المساعدة",
+    "action_help_request_resolve": "تم حل طلب المساعدة",
+    "action_oidc_config_updated": "تم تحديث إعدادات OIDC",
+    "action_quick_support_allowed": "تم السماح بجلسة دعم سريع",
+    "action_quick_support_declined": "تم رفض جلسة دعم سريع"
   },
   "generator": {
     "errors": {

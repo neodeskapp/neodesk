@@ -2602,7 +2602,17 @@
     "action_wazuh_pack_installed": "Wazuh: コンテンツパックをインストール",
     "action_wazuh_pack_uninstall_failed": "Wazuh: コンテンツパックの削除に失敗",
     "action_wazuh_pack_uninstalled": "Wazuh: コンテンツパックを削除",
-    "action_wazuh_pack_staged": "Wazuh: コンテンツパックを配置、再起動待ち"
+    "action_wazuh_pack_staged": "Wazuh: コンテンツパックを配置、再起動待ち",
+    "action_api_login_success_totp_bypassed": "クライアントが必須の二要素認証なしでサインイン",
+    "action_console_device_login_allowed": "デスクトップアプリのサインインを承認",
+    "action_console_device_login_denied": "デスクトップアプリのサインインを拒否",
+    "action_device_revoked": "デバイスのアクセス権を取り消し",
+    "action_help_request": "デバイスがヘルプリクエストを送信",
+    "action_help_request_accept": "ヘルプリクエストを受理",
+    "action_help_request_resolve": "ヘルプリクエストを解決",
+    "action_oidc_config_updated": "OIDC の設定を更新",
+    "action_quick_support_allowed": "クイックサポートのセッションを許可",
+    "action_quick_support_declined": "クイックサポートのセッションを拒否"
   },
   "generator": {
     "errors": {

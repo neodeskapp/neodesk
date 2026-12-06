@@ -2608,7 +2608,17 @@
     "action_wazuh_pack_installed": "Wazuh: paket konten dipasang",
     "action_wazuh_pack_uninstall_failed": "Wazuh: penghapusan paket konten gagal",
     "action_wazuh_pack_uninstalled": "Wazuh: paket konten dihapus",
-    "action_wazuh_pack_staged": "Wazuh: paket konten disiapkan, menunggu mulai ulang"
+    "action_wazuh_pack_staged": "Wazuh: paket konten disiapkan, menunggu mulai ulang",
+    "action_api_login_success_totp_bypassed": "Klien masuk tanpa autentikasi dua faktor yang diwajibkan",
+    "action_console_device_login_allowed": "Proses masuk ke aplikasi desktop disetujui",
+    "action_console_device_login_denied": "Proses masuk ke aplikasi desktop ditolak",
+    "action_device_revoked": "Akses perangkat dicabut",
+    "action_help_request": "Perangkat mengirim permintaan bantuan",
+    "action_help_request_accept": "Permintaan bantuan diterima",
+    "action_help_request_resolve": "Permintaan bantuan diselesaikan",
+    "action_oidc_config_updated": "Konfigurasi OIDC diperbarui",
+    "action_quick_support_allowed": "Sesi dukungan cepat diizinkan",
+    "action_quick_support_declined": "Sesi dukungan cepat ditolak"
   },
   "generator": {
     "errors": {

@@ -2602,7 +2602,17 @@
     "action_wazuh_pack_installed": "Wazuh: Inhaltspaket installiert",
     "action_wazuh_pack_uninstall_failed": "Wazuh: Entfernen des Inhaltspakets fehlgeschlagen",
     "action_wazuh_pack_uninstalled": "Wazuh: Inhaltspaket entfernt",
-    "action_wazuh_pack_staged": "Wazuh: Inhaltspaket bereitgestellt, wartet auf Neustart"
+    "action_wazuh_pack_staged": "Wazuh: Inhaltspaket bereitgestellt, wartet auf Neustart",
+    "action_api_login_success_totp_bypassed": "Client ohne erforderliche Zwei-Faktor-Authentifizierung angemeldet",
+    "action_console_device_login_allowed": "Desktop-Anmeldung freigegeben",
+    "action_console_device_login_denied": "Desktop-Anmeldung abgelehnt",
+    "action_device_revoked": "Gerätezugriff widerrufen",
+    "action_help_request": "Gerät hat eine Hilfeanfrage gesendet",
+    "action_help_request_accept": "Hilfeanfrage angenommen",
+    "action_help_request_resolve": "Hilfeanfrage erledigt",
+    "action_oidc_config_updated": "OIDC-Konfiguration aktualisiert",
+    "action_quick_support_allowed": "Schnellhilfe-Sitzung erlaubt",
+    "action_quick_support_declined": "Schnellhilfe-Sitzung abgelehnt"
   },
   "generator": {
     "errors": {
