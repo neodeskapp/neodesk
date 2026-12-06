@@ -254,6 +254,10 @@ type FleetStore interface {
 
 	CreateFleetRun(r *FleetRun) error
 	UpdateFleetRun(r *FleetRun) error
+	// ProgressFleetRun writes a "running" answer of the run's command:
+	// only while the run is open and still on that command and attempt,
+	// and reports whether it did.
+	ProgressFleetRun(r *FleetRun) (bool, error)
 	// FinishFleetRun ends an open run (FinishFleetRun of fleetStore).
 	FinishFleetRun(r *FleetRun) (bool, error)
 	GetFleetRunByCommand(deviceID string, commandID int64) (*FleetRun, error)
@@ -944,6 +948,19 @@ func (f *fleetStore) UpdateFleetRun(r *FleetRun) error {
 		err = ErrFleetNotFound
 	}
 	return err
+}
+
+// ProgressFleetRun writes a "running" answer only while the run is open
+// (pending or running) and still on the command and attempt the answer
+// is about: a late or repeated answer never reopens a run that ended.
+func (f *fleetStore) ProgressFleetRun(r *FleetRun) (bool, error) {
+	r.UpdatedAt = httpx.StoredTime(f.stamp())
+	r.Output = cutOutput(r.Output)
+	n, err := f.b.exec(`UPDATE fleet_task_runs SET status = ?, output = ?, started_at = ?, updated_at = ?
+		WHERE id = ? AND command_id = ? AND attempt = ? AND status IN (?, ?)`,
+		FleetRunRunning, r.Output, rfc3339Text(r.StartedAt), rfc3339Text(r.UpdatedAt),
+		r.ID, r.CommandID, int64(r.Attempt), FleetRunPending, FleetRunRunning)
+	return n > 0, err
 }
 
 // FinishFleetRun writes a run's end only while the run is open (pending or

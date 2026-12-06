@@ -106,6 +106,34 @@ func TestActivityEventsAsTheQueueHoldsThem(t *testing.T) {
 		if out, ok := s.translate(ctx, events.Event{Type: events.EventSessionRefused, Data: map[string]string{"ip": "192.0.2.1", "reason": "initiator_not_registered"}}); !ok || out.Device != nil {
 			t.Errorf("refusal without a device: %v %+v", ok, out)
 		}
+		// numbers the bus left out or sent as no number are left out, and
+		// a zero it sent stays
+		for _, c := range []struct {
+			ev      events.Event
+			absent  []string
+			present map[string]int64
+		}{
+			{events.Event{Type: events.EventSessionRefused, Data: map[string]string{"ip": "192.0.2.1", "reason": "billing_blocked"}},
+				[]string{"suppressed"}, nil},
+			{events.Event{Type: events.EventSessionRefused, Data: map[string]string{"ip": "192.0.2.1", "reason": "billing_blocked", "suppressed": "0"}},
+				nil, map[string]int64{"suppressed": 0}},
+			{events.Event{Type: events.EventFleetTaskStarted, Data: map[string]string{"task_id": "7", "device_count": "x", "skipped_count": "0"}},
+				[]string{"device_count"}, map[string]int64{"skipped_count": 0}},
+			{events.Event{Type: events.EventFleetRunFinished, Data: map[string]string{"run_id": "43", "device_id": "111111111", "status": "success", "exit_code": "0"}},
+				[]string{"attempt"}, map[string]int64{"exit_code": 0}},
+		} {
+			out, _ := s.translate(ctx, c.ev)
+			for _, k := range c.absent {
+				if _, has := out.Data[k]; has {
+					t.Errorf("%s: %s is %v, want it left out", c.ev.Type, k, out.Data[k])
+				}
+			}
+			for k, v := range c.present {
+				if got, has := out.Data[k]; !has || got != v {
+					t.Errorf("%s: %s is %v (%v), want %d", c.ev.Type, k, got, has, v)
+				}
+			}
+		}
 	})
 }
 
@@ -157,5 +185,43 @@ func TestFileNamesOnlyWhereTheTargetAsks(t *testing.T) {
 		if d := fileNamesFor(&Target{Kind: "slack", Settings: on}, ev).Data; d["path"] != "" || d["file_name"] != "" {
 			t.Errorf("a channel's copy: %v", d)
 		}
+		// the delivery log shows the event as its target gets it: the names
+		// only to the target that sends them, none once the target is gone
+		names := func(target string) (string, string) {
+			t.Helper()
+			ds, err := s.Deliveries(ctx, target, 10)
+			if err != nil || len(ds) != 1 {
+				t.Fatalf("deliveries of %s: %v %v", target, ds, err)
+			}
+			_, shown, err := s.Delivery(ctx, ds[0].ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			path, _ := shown.Data["path"].(string)
+			file, _ := shown.Data["file_name"].(string)
+			return path, file
+		}
+		plainID := plainTarget(t, s, tg.ID)
+		if p, f := names(plainID); p != "" || f != "" {
+			t.Errorf("the delivery of the target without the setting shows %q %q", p, f)
+		}
+		if _, f := names(tg.ID); f != "salaries.xlsx" {
+			t.Errorf("the delivery of the target with the setting shows %q", f)
+		}
+		ds, _ := s.Deliveries(ctx, tg.ID, 10)
+		mustExec(t, sdb, `DELETE FROM integration_targets WHERE id = ?`, tg.ID)
+		if _, shown, err := s.Delivery(ctx, ds[0].ID); err != nil || shown.Data["file_name"] != "" {
+			t.Errorf("the delivery of a deleted target shows %v %v", shown.Data, err)
+		}
 	})
+}
+
+// plainTarget is the id of the one target besides other.
+func plainTarget(t *testing.T, s *Service, other string) string {
+	t.Helper()
+	var id string
+	if err := s.o.DB.QueryRow(context.Background(), `SELECT id FROM integration_targets WHERE id <> ?`, other).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	return id
 }

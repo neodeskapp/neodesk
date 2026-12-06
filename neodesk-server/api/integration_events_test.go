@@ -3,6 +3,7 @@ package api
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -171,8 +172,9 @@ func busEvents(t *testing.T, srv *Server, types ...eventsModule.EventType) func(
 // TestFleetRunEndsTellWhatTheAttemptSent: a run's end names the script and
 // kind its attempt sent, also when the task was edited after it went out;
 // a cancel ends the open runs with status cancelled; an end that loses the
-// race to another (an answer after a timeout) says nothing; a run whose
-// command can't be queued ends after the run's start.
+// race to another (an answer after a timeout) says nothing, and a late
+// "running" answer doesn't reopen it; a run whose command can't be queued
+// ends after the run's start.
 func TestFleetRunEndsTellWhatTheAttemptSent(t *testing.T) {
 	srv, database := fleetServer(t)
 	got := busEvents(t, srv, eventsModule.EventFleetTaskStarted, eventsModule.EventFleetRunFinished)
@@ -213,6 +215,14 @@ func TestFleetRunEndsTellWhatTheAttemptSent(t *testing.T) {
 	if evs := got(); len(evs) != 0 {
 		t.Errorf("a second end said %+v", evs)
 	}
+	// B's run as an answer read it, before the cancel below
+	var stale *db.FleetRun
+	runs, _ = database.Fleet().ListFleetRuns(taskID, 0)
+	for _, r := range runs {
+		if r.DeviceID == "PEERBBB2" {
+			stale = r
+		}
+	}
 	// cancel: B's open run ends as cancelled
 	if status, body := asConsole(t, srv, http.MethodPost, "/api/fleet/tasks/"+strconv.FormatInt(taskID, 10)+"/cancel", ""); status != http.StatusOK {
 		t.Fatalf("cancel: %d %s", status, body)
@@ -220,6 +230,20 @@ func TestFleetRunEndsTellWhatTheAttemptSent(t *testing.T) {
 	evs = got()
 	if len(evs) != 1 || evs[0].Data["device_id"] != "PEERBBB2" || evs[0].Data["status"] != "cancelled" || evs[0].Data["exit_code"] != "" {
 		t.Fatalf("the cancel said %+v", evs)
+	}
+	// a "running" answer of the cancelled command comes late: the run stays
+	// cancelled
+	srv.fleetRunAnswer("PEERBBB2", stale.CommandID, "running", json.RawMessage(`{"output":"half"}`))
+	// the write of a "running" answer that read the run before the cancel
+	stale.Status, stale.Output = db.FleetRunRunning, "half"
+	if ok, err := database.Fleet().ProgressFleetRun(stale); ok || err != nil {
+		t.Errorf("a running answer read before the cancel was written: %v %v", ok, err)
+	}
+	runs, _ = database.Fleet().ListFleetRuns(taskID, 0)
+	for _, r := range runs {
+		if r.DeviceID == "PEERBBB2" && r.Status != db.FleetRunCancelled {
+			t.Errorf("a late running answer made the cancelled run %s", r.Status)
+		}
 	}
 
 	// a command too large for the queue: the start, then the end
@@ -230,7 +254,7 @@ func TestFleetRunEndsTellWhatTheAttemptSent(t *testing.T) {
 	}
 	evs = got()
 	if len(evs) < 2 || evs[0].Type != eventsModule.EventFleetTaskStarted || evs[1].Type != eventsModule.EventFleetRunFinished ||
-		evs[1].Data["status"] != "failed" || evs[0].Data["device_count"] != "0" {
+		evs[1].Data["status"] != "failed" || evs[0].Data["device_count"] != "2" {
 		t.Fatalf("a run that couldn't be queued: %+v", evs)
 	}
 }

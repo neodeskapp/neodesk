@@ -731,7 +731,20 @@ func (s *Service) Delivery(ctx context.Context, id string) (*Delivery, Event, er
 	if errors.Is(err, ErrNotFound) {
 		return d, Event{ID: d.EventID, Type: d.EventType}, nil
 	}
-	return d, ev, err
+	if err != nil {
+		return d, ev, err
+	}
+	// the event as its target would get it now: the queue keeps a file
+	// transfer's names, a target that doesn't send them (or is gone)
+	// doesn't show them
+	t, err := loadTarget(ctx, s.o.DB, d.TargetID)
+	if errors.Is(err, ErrNotFound) {
+		t, err = &Target{}, nil
+	}
+	if err != nil {
+		return d, Event{}, err
+	}
+	return d, fileNamesFor(t, ev), nil
 }
 
 // Prune deletes deliveries that ended more than 30 days ago and the events

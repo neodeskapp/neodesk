@@ -43,6 +43,9 @@ const (
 type FileEntry struct {
 	Name string `json:"name"`
 	Size int64  `json:"size"`
+	// sizeKnown says whether the report gave the size as a whole number
+	// of bytes; Size is 0 when it didn't
+	sizeKnown bool
 }
 
 // File is a device's report of a file transfer.
@@ -60,6 +63,8 @@ type File struct {
 	NumFiles int
 	NumKnown bool
 	Files    []FileEntry
+	// listed is how many files the report listed, also past MaxFiles
+	listed int
 }
 
 // Alarm is a device's report of an alarm.
@@ -188,6 +193,7 @@ func ParseFile(body map[string]any) (File, string) {
 			list = append(list, any(pair))
 		}
 	}
+	f.listed = len(list)
 	for _, e := range list {
 		if len(f.Files) == MaxFiles {
 			break
@@ -196,13 +202,13 @@ func ParseFile(body map[string]any) (File, string) {
 		switch x := e.(type) {
 		case map[string]any:
 			entry.Name = Text(x["name"])
-			entry.Size = size(x["size"])
+			entry.Size, entry.sizeKnown = size(x["size"])
 		case []any:
 			if len(x) > 0 {
 				entry.Name = Text(x[0])
 			}
 			if len(x) > 1 {
-				entry.Size = size(x[1])
+				entry.Size, entry.sizeKnown = size(x[1])
 			}
 		case string:
 			entry.Name = x
@@ -212,20 +218,34 @@ func ParseFile(body map[string]any) (File, string) {
 		entry.Name = Cut(entry.Name, MaxPathLen)
 		f.Files = append(f.Files, entry)
 	}
-	if !f.NumKnown && len(list) > 0 {
-		f.NumFiles, f.NumKnown = len(list), len(list) <= MaxFiles
-	}
 	return f, ""
 }
 
-// size is a file size of a report: a whole number of bytes, 0 for anything
-// else and for less than nothing.
-func size(v any) int64 {
+// size is a file size of a report and whether it is one: a whole number
+// of bytes from 0 up; 0 and false for anything else.
+func size(v any) (int64, bool) {
 	f, ok := v.(float64)
-	if !ok || f < 0 || f != math.Trunc(f) || f > math.MaxInt64/2 {
-		return 0
+	if !ok || f < 0 || f != math.Trunc(f) || f >= math.MaxInt64 {
+		return 0, false
 	}
-	return int64(f)
+	return int64(f), true
+}
+
+// TotalSize is the size of all files of the transfer and whether it is
+// known: only when the report gave how many files there were, listed
+// every one of them with its size, and their sum fits.
+func (f File) TotalSize() (int64, bool) {
+	if !f.NumKnown || f.listed != f.NumFiles || len(f.Files) != f.NumFiles || f.NumFiles == 0 {
+		return 0, false
+	}
+	var total int64
+	for _, e := range f.Files {
+		if !e.sizeKnown || e.Size > math.MaxInt64-total {
+			return 0, false
+		}
+		total += e.Size
+	}
+	return total, true
 }
 
 // FilesJSON is the files as the listeners store them (files_json).
@@ -286,18 +306,14 @@ func (a Alarm) Address() string {
 
 // Event is the bus event of a file transfer the listener stored
 // (events.EventFileTransfer): the largest file it names, how many there
-// were and their size together when the report lists every file, and the
-// folder. A count or size the report doesn't give is left out.
+// were when the report says so (never counted from its list), their size
+// together when it is known exactly (TotalSize), and the folder. A count
+// or size the report doesn't give is left out.
 func (f File) Event() events.Event {
 	largest, most := "", int64(-1)
-	var total uint64
 	for _, e := range f.Files {
 		if e.Size > most {
 			largest, most = e.Name, e.Size
-		}
-		total += uint64(e.Size)
-		if total > math.MaxInt64 {
-			total = math.MaxInt64
 		}
 	}
 	direction := "download"
@@ -310,9 +326,9 @@ func (f File) Event() events.Event {
 	}
 	if f.NumKnown {
 		data["file_count"] = strconv.Itoa(f.NumFiles)
-		if len(f.Files) > 0 && len(f.Files) == f.NumFiles {
-			data["size"] = strconv.FormatUint(total, 10)
-		}
+	}
+	if total, ok := f.TotalSize(); ok {
+		data["size"] = strconv.FormatInt(total, 10)
 	}
 	return events.Event{Type: events.EventFileTransfer, Data: data}
 }

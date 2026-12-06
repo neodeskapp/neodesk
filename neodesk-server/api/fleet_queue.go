@@ -275,6 +275,7 @@ func (s *Server) runFleetTask(actor string, task *db.FleetTask, nextRun string, 
 			return queued, skipped, err
 		}
 	}
+	var planned []*db.FleetRun
 	for _, device := range devices {
 		if busy[device] {
 			skipped = append(skipped, device)
@@ -284,16 +285,20 @@ func (s *Server) runFleetTask(actor string, task *db.FleetTask, nextRun string, 
 		if err := fleet.CreateFleetRun(run); err != nil {
 			return queued, skipped, err
 		}
+		planned = append(planned, run)
+	}
+	// the start goes out before any device can see a command of the run,
+	// so no end comes before it
+	s.publishFleetStarted(actor, task, len(planned), len(skipped))
+	for _, run := range planned {
 		if err := s.queueFleetRun(actor, task, run); err == nil {
 			queued++
-			holding = append(holding, device)
+			holding = append(holding, run.DeviceID)
 		} else {
 			failed = append(failed, run)
 		}
 	}
 	_, err = fleet.RefreshFleetTaskStatus(task.ID)
-	// the start before any end
-	s.publishFleetStarted(actor, task, queued, len(skipped))
 	for _, run := range failed {
 		s.fleetQueueFailed(task, run)
 	}
@@ -414,7 +419,9 @@ func (s *Server) fleetRunAnswer(deviceID string, commandID int64, status string,
 		if result.Output != "" {
 			run.Output = result.Output
 		}
-		_ = fleet.UpdateFleetRun(run)
+		if ok, err := fleet.ProgressFleetRun(run); err != nil || !ok {
+			return telemetryCommandTTL // the run ended meanwhile
+		}
 		_, _ = fleet.RefreshFleetTaskStatus(task.ID)
 		return time.Duration(fleetTimeout(task.Timeout))*time.Second + fleetRunSlack
 	}

@@ -123,20 +123,24 @@ func (s *Service) translate(ctx context.Context, ev events.Event) (Event, bool) 
 			out.Link = DeviceLink(d["target_id"])
 		}
 		out.Subject = d["reason"]
-		out.Data = map[string]any{"from_id": d["initiator_id"], "from_ip": d["ip"], "reason": d["reason"],
-			"feature": d["feature"], "suppressed": busNumber(d["suppressed"])}
+		data := map[string]any{"from_id": d["initiator_id"], "from_ip": d["ip"], "reason": d["reason"], "feature": d["feature"]}
+		setNumber(data, "suppressed", d["suppressed"])
+		out.Data = data
 		return out, true
 	case events.EventFleetTaskStarted:
 		out.Type, out.Subject, out.OrganizationID, out.Link = FleetTaskStarted, d["task"], d["org_id"], FleetLink()
-		out.Data = map[string]any{"task_id": d["task_id"], "task": d["task"], "type": d["type"], "batch": d["batch"],
-			"started_by": d["started_by"], "script_sha256": d["script_sha256"],
-			"device_count": busNumber(d["device_count"]), "skipped_count": busNumber(d["skipped_count"])}
+		data := map[string]any{"task_id": d["task_id"], "task": d["task"], "type": d["type"], "batch": d["batch"],
+			"started_by": d["started_by"], "script_sha256": d["script_sha256"]}
+		setNumber(data, "device_count", d["device_count"])
+		setNumber(data, "skipped_count", d["skipped_count"])
+		out.Data = data
 		out.Key = "fleet.task_started:" + d["task_id"] + ":" + d["batch"]
 		return out, true
 	case events.EventFleetRunFinished:
 		out.Type, out.Device, out.Subject, out.OrganizationID, out.Link = FleetRunFinished, device(d["device_id"]), d["task"], d["org_id"], FleetLink()
 		data := map[string]any{"task_id": d["task_id"], "task": d["task"], "type": d["type"], "batch": d["batch"],
-			"run_id": d["run_id"], "attempt": busNumber(d["attempt"]), "status": d["status"], "script_sha256": d["script_sha256"]}
+			"run_id": d["run_id"], "status": d["status"], "script_sha256": d["script_sha256"]}
+		setNumber(data, "attempt", d["attempt"])
 		setNumber(data, "exit_code", d["exit_code"])
 		out.Data = data
 		out.Key = "fleet.run_finished:" + d["run_id"] + ":" + d["attempt"]
@@ -167,6 +171,10 @@ func (s *Service) translate(ctx context.Context, ev events.Event) (Event, bool) 
 
 // setNumber puts a number the bus carries as text into data under key;
 // text that is no number (a number nobody knows) leaves key out.
+//
+// Every number of an event goes through it: a number the bus left out or
+// sent as text that is none is left out of the event, never sent as 0; a
+// zero the bus sent stays (an exit code of 0, no devices skipped).
 func setNumber(data map[string]any, key, text string) {
 	if n, err := strconv.ParseInt(strings.TrimSpace(text), 10, 64); err == nil {
 		data[key] = n

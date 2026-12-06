@@ -197,7 +197,7 @@ var auditRows = []def{
 	row(385, "fleet_scan_requested", Fleet, 3, tNone, "Compliance scan requested").serverEvents(),
 	row(386, "fleet_task_cancelled", Fleet, 3, tFleet, "Fleet task run cancelled").serverEvents(),
 	row(387, "fleet_task_changed", Fleet, 5, tFleet, "Fleet task changed").serverEvents(),
-	row(388, "fleet_task_created", Fleet, 5, tFleet, "Fleet task created").serverEvents().carriedBy("fleet.task_started"),
+	row(388, "fleet_task_created", Fleet, 5, tFleet, "Fleet task created").serverEvents(),
 	row(389, "fleet_task_deleted", Fleet, 3, tFleet, "Fleet task deleted").serverEvents(),
 	row(390, "fleet_task_retried", Fleet, 5, tFleet, "Fleet task run again").serverEvents(),
 	row(391, "fleet_task_started", Fleet, 5, tFleet, "Fleet task started").serverEvents().carriedBy("fleet.task_started"),

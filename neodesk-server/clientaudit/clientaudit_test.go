@@ -2,6 +2,8 @@ package clientaudit
 
 import (
 	"encoding/json"
+	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -26,7 +28,7 @@ func TestTheClientsFileReport(t *testing.T) {
 		t.Fatalf("refused: %s", problem)
 	}
 	if f.HostID != "1340238749" || f.PeerID != "222222222" || f.PeerName != "OPS-PC" || f.IP != "198.51.100.7" || f.Direction != 1 ||
-		f.IsFile || f.NumFiles != 3 || !f.NumKnown || len(f.Files) != 2 || f.Files[0] != (FileEntry{"report.xlsx", 5000}) {
+		f.IsFile || f.NumFiles != 3 || !f.NumKnown || len(f.Files) != 2 || f.Files[0].Name != "report.xlsx" || f.Files[0].Size != 5000 {
 		t.Fatalf("parsed %+v", f)
 	}
 	d := f.Event().Data
@@ -36,15 +38,34 @@ func TestTheClientsFileReport(t *testing.T) {
 	if _, has := d["size"]; has {
 		t.Errorf("two of three files listed, and the event has a size: %v", d)
 	}
-	// every file listed: the size is theirs together
-	f, _ = ParseFile(body(t, `{"id":"1","type":0,"info":"{\"num\":2,\"files\":[[\"a\",7],[\"b\",-5]]}"}`))
-	if d := f.Event().Data; d["size"] != "7" || d["direction"] != "download" || d["ip"] != "" {
+	// every file listed with its size: the size is theirs together
+	f, _ = ParseFile(body(t, `{"id":"1","type":0,"info":"{\"num\":2,\"files\":[[\"a\",7],[\"b\",5]]}"}`))
+	if d := f.Event().Data; d["size"] != "12" || d["direction"] != "download" || d["ip"] != "" {
 		t.Errorf("all files listed: %v", d)
 	}
-	// sizes that would overflow stay at the largest number
-	f, _ = ParseFile(body(t, `{"id":"1","info":"{\"num\":2,\"files\":[[\"a\",4e18],[\"b\",4e18]]}"}`))
-	if d := f.Event().Data; d["size"] != "8000000000000000000" && d["size"] != "9223372036854775807" {
-		t.Errorf("large sizes: %v", d)
+	// no size when one isn't known, the sum doesn't fit, the count isn't
+	// given (it is never counted from the list) or the list is longer
+	// than what is kept
+	long := `[` + strings.Repeat(`[\"x\",1],`, MaxFiles) + `[\"x\",1]]`
+	for name, text := range map[string]string{
+		"a negative size": `{"id":"1","info":"{\"num\":2,\"files\":[[\"a\",7],[\"b\",-5]]}"}`,
+		"a missing size":  `{"id":"1","info":"{\"num\":2,\"files\":[[\"a\",7],[\"b\"]]}"}`,
+		"a text size":     `{"id":"1","info":"{\"num\":2,\"files\":[[\"a\",7],[\"b\",\"5\"]]}"}`,
+		"an overflow":     `{"id":"1","info":"{\"num\":2,\"files\":[[\"a\",9e18],[\"b\",9e18]]}"}`,
+		"no count":        `{"id":"1","info":"{\"files\":[[\"a\",7],[\"b\",5]]}"}`,
+		"a long list":     `{"id":"1","info":"{\"num\":` + strconv.Itoa(MaxFiles+1) + `,\"files\":` + long + `}"}`,
+	} {
+		f, problem := ParseFile(body(t, text))
+		if problem != "" {
+			t.Fatalf("%s refused: %s", name, problem)
+		}
+		d := f.Event().Data
+		if _, has := d["size"]; has {
+			t.Errorf("%s: size %s", name, d["size"])
+		}
+		if _, has := d["file_count"]; has && name == "no count" {
+			t.Errorf("no count: the list's length became the count: %v", d)
+		}
 	}
 }
 
@@ -56,10 +77,10 @@ func TestTheOlderFileReport(t *testing.T) {
 		t.Fatalf("%+v %q", f, problem)
 	}
 	for text, want := range map[string]string{
-		`{"direction":0}`:                "host_id is required",
-		`{"host_id":"1","direction":2}`:  "Invalid direction",
-		`{"host_id":"1","num_files":-1}`: "Invalid num_files",
-		`{"host_id":"1","type":"x"}`:     "",
+		`{"direction":0}`:                 "host_id is required",
+		`{"host_id":"1","direction":2}`:   "Invalid direction",
+		`{"host_id":"1","num_files":-1}`:  "Invalid num_files",
+		`{"host_id":"1","type":"x"}`:      "",
 		`{"host_id":"1","direction":1.5}`: "Invalid direction",
 	} {
 		if _, got := ParseFile(body(t, text)); got != want {

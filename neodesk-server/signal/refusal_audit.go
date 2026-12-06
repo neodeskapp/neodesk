@@ -5,6 +5,7 @@ import (
 	"log"
 	"net"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -110,6 +111,9 @@ func (s *Server) publishRefusal(host, initiatorID, targetID, reason, feature str
 	if s.eventBus == nil {
 		return
 	}
+	if strings.EqualFold(initiatorID, panelWebRemoteInitiatorID) {
+		initiatorID = "" // the server's name for the console's web client stays inside
+	}
 	s.eventBus.Publish(events.Event{Type: events.EventSessionRefused, Data: map[string]string{
 		"target_id": targetID, "initiator_id": initiatorID, "ip": host, "reason": reason, "feature": feature,
 		"suppressed": strconv.Itoa(suppressed),
@@ -134,10 +138,7 @@ func (s *Server) noteRouteRefusal(addr *net.UDPAddr, initiatorID, targetID, refu
 	if reason == "" {
 		reason = "relay_refused"
 	}
-	host := ""
-	if addr != nil {
-		host = addr.IP.String()
-	}
+	host := s.operatorIP(addr)
 	record, suppressed := s.refusals.note("session_refused|"+host+"|"+reason, time.Now())
 	if record {
 		s.publishRefusal(host, initiatorID, targetID, reason, "", suppressed)
