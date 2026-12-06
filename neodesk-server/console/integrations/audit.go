@@ -64,7 +64,8 @@ func AuditType(action string) Type {
 	return AuditEntry
 }
 
-func isAuditType(t Type) bool {
+// IsAuditType reports whether a type comes from the audit or sign-in feed.
+func IsAuditType(t Type) bool {
 	return t == AuditEntry || strings.HasPrefix(string(t), "signin.")
 }
 
@@ -241,6 +242,12 @@ func (s *Service) account(ctx context.Context, id int64) (name, provider string)
 	return n.String, strings.ToLower(strings.TrimSpace(p.String))
 }
 
+// AuditSubscriber is a sink with audit subscriptions outside the
+// integration_targets table.
+type AuditSubscriber interface {
+	AuditTypes(ctx context.Context) ([]Type, error)
+}
+
 // wantedAuditTypes are the audit and sign-in types some switched-on
 // target subscribed to.
 func (s *Service) wantedAuditTypes(ctx context.Context) (map[Type]bool, error) {
@@ -259,12 +266,32 @@ func (s *Service) wantedAuditTypes(ctx context.Context) (map[Type]bool, error) {
 			continue // audit entries belong to no organization or group
 		}
 		for _, e := range t.Events {
-			if isAuditType(e) {
+			if IsAuditType(e) {
 				out[e] = true
 			}
 		}
 	}
-	return out, rows.Err()
+	err = rows.Err()
+	rows.Close()
+	if err != nil {
+		return nil, err
+	}
+	for _, sink := range s.allSinks() {
+		sub, ok := sink.(AuditSubscriber)
+		if !ok {
+			continue
+		}
+		types, err := sub.AuditTypes(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, t := range types {
+			if IsAuditType(t) {
+				out[t] = true
+			}
+		}
+	}
+	return out, nil
 }
 
 // ForwardAudit hands out the audit entries sealed since the last pass, up

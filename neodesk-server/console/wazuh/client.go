@@ -34,6 +34,10 @@ type Client interface {
 	// Agents reads a page of the agents.
 	Agents(ctx context.Context, q AgentQuery) (*AgentPage, error)
 
+	// IngestEvents submits a batch and identifies the lines Wazuh could
+	// not accept. reserve is called for every POST that uses the event
+	// target's separate budget.
+	IngestEvents(ctx context.Context, lines []string, reserve func(context.Context) error) ([]EventReceipt, error)
 	// IndexerLogin signs the indexer user in and answers its name.
 	IndexerLogin(ctx context.Context) (string, error)
 	// IndexerHealth reads the indexer cluster's health.
@@ -49,6 +53,17 @@ type Client interface {
 	SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record Recorder) ([]SetupStep, error)
 	// Teardown removes the objects a setup made, with an admin login.
 	Teardown(ctx context.Context, admin AdminLogin, owned Owned, record Recorder) ([]SetupStep, error)
+}
+
+// MaxEventBatch is the largest batch the event endpoint accepts.
+const MaxEventBatch = 100
+
+// EventReceipt is the answer for one submitted line. Accepted means
+// analysisd took it. A refused line may be retried unless Final is set.
+type EventReceipt struct {
+	Accepted bool
+	Final    bool
+	Code     int
 }
 
 // Info is what the API says about the server. Names that aren't ones

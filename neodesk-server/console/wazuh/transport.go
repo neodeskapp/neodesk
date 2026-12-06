@@ -180,6 +180,10 @@ type answer struct {
 // the connection's budget for the rest of Wazuh's minute. Otherwise the
 // caller reads the status and counts the result.
 func (e *endpoint) send(ctx context.Context, method, path string, query url.Values, body any, auth func(*http.Request)) (*answer, error) {
+	return e.sendBefore(ctx, method, path, query, body, auth, nil)
+}
+
+func (e *endpoint) sendBefore(ctx context.Context, method, path string, query url.Values, body any, auth func(*http.Request), before func(context.Context) error) (*answer, error) {
 	waited, err := e.bucket.Wait(ctx)
 	e.metrics.wait(e.connection, waited)
 	if err != nil {
@@ -214,6 +218,12 @@ func (e *endpoint) send(ctx context.Context, method, path string, query url.Valu
 	}
 	if auth != nil {
 		auth(req)
+	}
+	if before != nil {
+		if err := before(ctx); err != nil {
+			e.bucket.giveBack()
+			return nil, err
+		}
 	}
 	res, err := e.http.Do(req)
 	if err != nil {

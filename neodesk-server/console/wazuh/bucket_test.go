@@ -102,6 +102,7 @@ func TestWaitingEndsWithTheContextAndIsCounted(t *testing.T) {
 	got := gather(t, &Collector{m: m})
 	want := map[string]float64{
 		`neodesk_wazuh_budget_wait_seconds_total{connection="wzc_1"}`:                       1.5,
+		`neodesk_wazuh_encode_check_failures_total{}`:                                       0,
 		`neodesk_wazuh_budget_waiting_requests{connection="wzc_1"}`:                         2,
 		`neodesk_wazuh_rate_limited_total{connection="wzc_1"}`:                              1,
 		`neodesk_wazuh_requests_total{connection="wzc_1",result="denied",target="indexer"}`: 1,

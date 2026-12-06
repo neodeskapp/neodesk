@@ -303,3 +303,78 @@ It removes the two files, checks the configuration and reloads or
 restarts the manager like the install. When rules of your own still hang
 on the pack's ids, Wazuh would drop them without an error, so the script
 names them, keeps the pack and stops; remove or change those rules first.
+
+## Sending events to Wazuh
+
+Open the event settings of a connection with `neodesk wazuh events-show <id>`.
+The target starts switched off. To enable it in the default file mode, run
+`neodesk wazuh events-update <id> -F enabled=true`. An empty event list
+subscribes to every eligible type. An organization connection receives
+only its organization's events and excludes audit entries and sign-ins.
+File paths and file names are off by default. Enable them explicitly
+with `--include-file-names=true`. Custom device fields are off by default. When enabled, restricted fields
+and fields from other organizations are excluded.
+
+Pending deliveries keep their order and use the current settings when
+sent. Switching off pauses the backlog. A known unsupported Wazuh version
+pauses API delivery. Pending deliveries survive a NeoDesk restart or an
+extended receiver outage. Use `neodesk wazuh events-deliveries <id>` to
+see the queue. A delivery is at least once up to the acknowledgment each
+transport offers below. Use `neodesk.event.id` to identify duplicates.
+
+### File
+
+A delivery is acknowledged when NeoDesk has written and synced its line
+to `<data dir>/wazuh/neodesk.json`. The target's GET response reports
+the absolute path as `file_path`. Wazuh attributes the events to the
+agent that reads the file.
+
+On a native installation, use `file_path` as the `location` in the
+[localfile.xml](localfile.xml) example. The path is `wazuh/neodesk.json`
+under the console's `DATA_DIR`, which defaults to `data` under
+`CONSOLE_DIR`. With the Compose example, NeoDesk writes
+`/app/data/wazuh/neodesk.json` in the container. The host agent uses
+`/var/lib/neodesk/wazuh/neodesk.json` as shown in the example.
+
+Keep `only-future-events` set to `no`. Configure the agent on every
+host in a NeoDesk cluster with the path it can read. One NeoDesk
+instance holds the `wazuh-file` lease and appends lines.
+
+Set `WAZUH_FILE_GID` on the NeoDesk server to the numeric group of the
+agent. The NeoDesk process must be allowed to assign that group, and the
+agent must be able to traverse the host data directory. For Docker,
+[compose.file.yml](compose.file.yml) bind mounts just the event directory.
+Create `/var/lib/neodesk/wazuh` on the host with the NeoDesk process's UID
+and group, and give the Wazuh agent access to that group. On an existing
+installation, use NeoDesk's current `PGID` as `WAZUH_FILE_GID`. Point the
+agent at the host path and restart it after changing its configuration.
+
+Only one connection can enable file mode. The agent reading this path
+has a single destination. Even for a connection scoped to an organization,
+the file goes to the manager the host agent is enrolled with. Before moving the file to a different Wazuh
+server, account for the events already in the current and rotated files.
+
+The writer rotates by rename at 50 MB and keeps five rotated files.
+It waits five minutes between rotations and pauses delivery if the
+current file reaches 200 MB during that wait. An agent that is down
+across a rotation never reads the lines in the file it missed. A write
+acknowledgment confirms the sync to disk. The agent's uptake is checked
+separately.
+
+### API and syslog
+
+Use API mode with Wazuh 4.8 or later in the 4.x series and a Wazuh API
+user with `event:ingest`. NeoDesk sends at most 100 lines per request,
+defaulting to 20 requests per minute and allowing up to 30. The
+connection's own request budget also applies and reserves five requests
+per minute for other operations. Wazuh's answer confirms
+which lines it passed to analysisd. NeoDesk retries transient refusals
+and keeps confirmed lines out of subsequent attempts. This mode attributes
+events to the manager.
+
+For syslog, configure the manager's input to accept the NeoDesk server
+addresses. Set `mode=syslog` and `syslog_address=tcp://manager:514` or
+`udp://manager:514`. The input accepts no TLS. NeoDesk sends the JSON line
+with the RFC 3164 header, a UTC timestamp and the tag `neodesk`. A
+successful write confirms that the local socket accepted the frame.
+TCP sends a newline after each frame and UDP sends one frame per datagram.

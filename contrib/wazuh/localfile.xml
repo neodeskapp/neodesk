@@ -1,0 +1,6 @@
+<!-- Add this block inside <ossec_config> on the agent that reads NeoDesk's file. -->
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/lib/neodesk/wazuh/neodesk.json</location>
+  <only-future-events>no</only-future-events>
+</localfile>

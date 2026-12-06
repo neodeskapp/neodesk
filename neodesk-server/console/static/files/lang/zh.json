@@ -2581,7 +2581,8 @@
     "action_wazuh_connection_deleted": "Wazuh：已删除连接",
     "action_wazuh_connection_tested": "Wazuh：已测试连接",
     "action_wazuh_connection_set_up": "Wazuh：已设置 NeoDesk 用户",
-    "action_device_token_refused": "设备令牌多次被拒绝"
+    "action_device_token_refused": "设备令牌多次被拒绝",
+    "action_wazuh_events_changed": "已更改向 Wazuh 发送事件的设置"
   },
   "generator": {
     "errors": {

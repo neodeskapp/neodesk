@@ -737,7 +737,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// The connections to Wazuh servers, through the integrations' Box and
 	// Guard
 	s.deps.Wazuh = wazuh.New(wazuh.Options{DB: opts.Store, Box: s.deps.Integrations.Box(), Guard: s.deps.Integrations.Guard,
-		Lease: lease(kit.LeaseWazuhOrganizations),
+		Lease: lease(kit.LeaseWazuhOrganizations), DataDir: cfg.DataDir, FileGroup: getenv("WAZUH_FILE_GID"), FileLease: lease(kit.LeaseWazuhFile),
 		Audit: func(ctx context.Context, action, details string) {
 			if s.deps.Audit != nil {
 				_ = s.deps.Audit.Write(ctx, 0, action, details, "")
@@ -747,6 +747,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// a day: the signal server deletes organizations, so the console looks
 	// every minute
 	s.jobs.Add("wazuh organizations", s.deps.Wazuh.Run)
+	s.deps.Integrations.AddSink(s.deps.Wazuh.EventSink(s.deps.Integrations))
+	s.jobs.Add("wazuh file", s.deps.Wazuh.RunEventFile)
 	// Whoever restarts a device from a remote session hears when it is
 	// back online
 	s.deps.RestartNotices = newRestartNotices(s.deps)

@@ -2587,7 +2587,8 @@
     "action_wazuh_connection_deleted": "Wazuh: bağlantı silindi",
     "action_wazuh_connection_tested": "Wazuh: bağlantı test edildi",
     "action_wazuh_connection_set_up": "Wazuh: NeoDesk kullanıcıları ayarlandı",
-    "action_device_token_refused": "Cihaz belirteçleri tekrar tekrar reddedildi"
+    "action_device_token_refused": "Cihaz belirteçleri tekrar tekrar reddedildi",
+    "action_wazuh_events_changed": "Wazuh’a olay gönderme ayarları değiştirildi"
   },
   "generator": {
     "errors": {

@@ -38,6 +38,10 @@ type Sink interface {
 // Attempt is the outcome of one delivery attempt.
 type Attempt struct {
 	OK bool
+	// Skipped records an event handled without sending it.
+	Skipped bool
+	// Unattempted leaves this delivery unchanged.
+	Unattempted bool
 	// Status is the HTTP status of the answer, 0 for none.
 	Status int
 	// Excerpt is the start of the answer's body, for the log.
@@ -314,7 +318,7 @@ func (s *Service) prepare(ctx context.Context, ev Event) Event {
 		// an audit entry or sign-in belongs to the organization its sealed
 		// reference names, or to none: never to the device's organization
 		// of today
-		if ev.OrganizationID == "" && !isAuditType(ev.Type) {
+		if ev.OrganizationID == "" && !IsAuditType(ev.Type) {
 			ev.OrganizationID = s.deviceOrg(ctx, ev.Device.ID)
 		}
 	}
@@ -377,7 +381,7 @@ func (s *Service) deviceOrg(ctx context.Context, id string) string {
 // sign-in events reach only targets without a scope, also when the entry
 // names a device or an organization.
 func (s *Service) InScope(ctx context.Context, scopeType, scopeID string, ev Event) bool {
-	if isAuditType(ev.Type) && scopeType != ScopeAll {
+	if IsAuditType(ev.Type) && scopeType != ScopeAll {
 		return false
 	}
 	switch scopeType {
@@ -691,6 +695,9 @@ func (s *Service) Redeliver(ctx context.Context, id string) (*Delivery, error) {
 	d, err := loadDelivery(ctx, s.o.DB, id)
 	if err != nil {
 		return nil, err
+	}
+	if _, durable := s.sink(d.Sink).(DurableOrderedSink); durable {
+		return nil, ErrNotFound
 	}
 	if d.Status == StatusPending {
 		now := ms(s.o.Now())

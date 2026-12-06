@@ -1,0 +1,10 @@
+# Merge this service configuration with your NeoDesk Compose file.
+# Set WAZUH_FILE_GID to the numeric group shared by NeoDesk and the host's Wazuh agent.
+services:
+  neodesk:
+    environment:
+      DATA_DIR: /app/data
+      PGID: ${WAZUH_FILE_GID:?Set the numeric group shared with the Wazuh agent}
+      WAZUH_FILE_GID: ${WAZUH_FILE_GID}
+    volumes:
+      - /var/lib/neodesk/wazuh:/app/data/wazuh

@@ -12485,6 +12485,79 @@
    "permission": "server.config"
   },
   {
+   "name": "wazuh events-show",
+   "summary": "Show the event target of a Wazuh connection.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/events",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "Includes the target settings, readiness and which event types the connection can subscribe to.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh events-update",
+   "summary": "Change the event target of a Wazuh connection.",
+   "route": "PATCH /api/integrations/wazuh/connections/{id}/events",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "Pass the fields to change with -f key=value, -F key=json or --data JSON. Pending deliveries keep their place when the mode changes. One connection can reserve the server's event file. Organization targets receive only events from their organization and exclude audit entries and sign-ins. Writes wazuh_events_changed to the audit log.",
+   "permission": "server.config",
+   "flags": [
+    {
+     "name": "include-file-names",
+     "in": "body",
+     "type": "bool",
+     "field": "include_file_names",
+     "help": "Include transferred file names and paths"
+    }
+   ]
+  },
+  {
+   "name": "wazuh events-deliveries",
+   "summary": "List deliveries to the Wazuh event target.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/events/deliveries",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "Lists the newest deliveries, including attempts that are waiting, succeeded, skipped or failed.",
+   "permission": "server.config",
+   "flags": [
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "Maximum number of rows (default 50)"
+    }
+   ]
+  },
+  {
+   "name": "wazuh events-delivery",
+   "summary": "Show a Wazuh delivery and its event.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/events/deliveries/{deliveryId}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    },
+    {
+     "name": "deliveryId",
+     "help": "The delivery's ID (see wazuh events-deliveries)"
+    }
+   ],
+   "description": "The delivery record and the event that was queued for it.",
+   "permission": "server.config"
+  },
+  {
    "name": "wazuh roles",
    "summary": "Show the API role and the indexer role NeoDesk's Wazuh users need, to create them by hand.",
    "route": "GET /api/integrations/wazuh/roles",

@@ -567,3 +567,4 @@
 91	event	security.join_request_waiting
 92	event	security.device_token_refused
 707	audit_action	device_token_refused
+708	audit_action	wazuh_events_changed
