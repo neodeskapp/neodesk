@@ -2593,6 +2593,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh : liens suggérés confirmés",
     "action_wazuh_suggestion_rejected": "Wazuh : liens suggérés refusés",
     "action_wazuh_agents_synced": "Wazuh : agents synchronisés",
+    "action_wazuh_fields_kept": "Wazuh : champs d'appareil gérés",
+    "action_wazuh_fields_released": "Wazuh : champs d'appareil plus gérés",
     "action_wazuh_pack_install_failed": "Wazuh : échec de l'installation du pack de contenu",
     "action_wazuh_pack_installed": "Wazuh : pack de contenu installé",
     "action_wazuh_pack_uninstall_failed": "Wazuh : échec de la suppression du pack de contenu",
@@ -11552,7 +11554,8 @@
     "alert_days_unit": "jours",
     "alert_checked": "Vérifiée une fois par jour, et juste après l'enregistrement de la règle. Chaque appareil déclenche une alerte une fois par date.",
     "alert_no_fields": "Il n'y a encore aucun champ de date visible pour vous.",
-    "alert_fields_failed": "Impossible de charger les champs de date."
+    "alert_fields_failed": "Impossible de charger les champs de date.",
+    "err_kept": "Une intégration gère ce champ et écrit ses valeurs. Arrêtez d'abord cela là-bas."
   },
   "demo": {
     "label": "Démo",
@@ -11784,6 +11787,7 @@
     "wazuh_sync_running": "Une synchronisation de cette connexion est en cours. Réessayez quand elle sera terminée.",
     "wazuh_bad_query": "Le paramètre de requête {name} n'est pas valide.",
     "wazuh_bad_pairs": "Envoyez entre 1 et {max} paires, chacune avec un agent_id et un device_id.",
+    "wazuh_fields_taken": "Un champ d'appareil avec la clé {key} existe déjà. Supprimez-le ou laissez une autre connexion gérer les champs.",
     "wazuh_pack_busy": "Une autre exécution du pack de contenu est en cours, ou une exécution arrêtée à mi-chemin est en cours de restauration. Réessayez quand elle sera terminée.",
     "wazuh_pack_in_work": "Une exécution du pack de contenu travaille sur cette connexion ou doit encore remettre des fichiers d'avant. Attendez qu'elle soit terminée."
   },

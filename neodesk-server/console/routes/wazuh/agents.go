@@ -15,6 +15,9 @@ package wazuh
 //	POST   /api/integrations/wazuh/connections/{id}/suggestions/reject     {pairs: [{agent_id, device_id}]}
 //	POST   /api/integrations/wazuh/connections/{id}/sync                   run the agent sync now
 //	GET    /api/integrations/wazuh/connections/{id}/coverage
+//	GET    /api/integrations/wazuh/connections/{id}/fields                 the device fields the connection keeps
+//	POST   /api/integrations/wazuh/connections/{id}/fields                 make them, or take them up again, and write them
+//	DELETE /api/integrations/wazuh/connections/{id}/fields                 stop keeping them: values cleared, definitions stay
 //	GET    /api/devices/{id}/wazuh                                         the device's linked agents
 
 import (
@@ -50,6 +53,9 @@ func registerAgents(d *kit.Deps, h *handlers) {
 	r.Post(base+"/suggestions/reject", h.reject, d.RequireAuth, perm)
 	r.Post(base+"/sync", h.sync, d.RequireAuth, perm)
 	r.Get(base+"/coverage", h.coverage, d.RequireAuth, perm)
+	r.Get(base+"/fields", h.fields, d.RequireAuth, perm)
+	r.Post(base+"/fields", h.keepFields, d.RequireAuth, perm)
+	r.Delete(base+"/fields", h.releaseFields, d.RequireAuth, perm)
 	r.Get("/api/devices/{id}/wazuh", h.device, d.RequireAuth, d.RequirePermission(SecurityViewPermission))
 }
 
@@ -388,10 +394,70 @@ func (h *handlers) agentRefused(w http.ResponseWriter, r *http.Request, err erro
 		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_device_not_visible", nil), "invalid_device_id")
 	case errors.Is(err, core.ErrSyncRunning):
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_sync_running", nil), "busy")
+	case errors.Is(err, core.ErrFieldsTaken):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_fields_taken", kit.Vars("key", core.TakenKey(err))), "fields_taken")
+	case errors.Is(err, core.ErrNoFields):
+		kit.Fail(w, r, http.StatusServiceUnavailable, kit.T(r, "api_errors.integrations_not_available_server", nil))
 	case errors.Is(err, core.ErrSyncOff):
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_sync_off", nil), "sync_off")
 	default:
 		return false
 	}
 	return true
+}
+
+func (h *handlers) fields(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	v, err := s.Fields(r.Context(), c.ID)
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, v)
+}
+
+func fieldKeys(v *core.FieldsView) string {
+	keys := make([]string, 0, len(v.Fields))
+	for _, f := range v.Fields {
+		keys = append(keys, f.Key)
+	}
+	return strings.Join(keys, ", ")
+}
+
+func (h *handlers) keepFields(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	v, err := s.KeepFields(r.Context(), c.ID)
+	if h.refused(w, r, err) {
+		return
+	}
+	_ = h.d.LogAction(r, "wazuh_fields_kept", core.Label(c)+": keeps the device fields "+fieldKeys(v))
+	kit.OK(w, r, v)
+}
+
+func (h *handlers) releaseFields(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	before, err := s.Fields(r.Context(), c.ID)
+	if h.refused(w, r, err) {
+		return
+	}
+	n, err := s.ReleaseFields(r.Context(), c.ID)
+	if h.refused(w, r, err) {
+		return
+	}
+	if n > 0 {
+		_ = h.d.LogAction(r, "wazuh_fields_released", core.Label(c)+": no longer keeps the device fields "+fieldKeys(before)+"; their values were cleared")
+	}
+	v, err := s.Fields(r.Context(), c.ID)
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, v)
 }

@@ -12911,6 +12911,44 @@
    ],
    "description": "For the connection and for each organization (org_id empty: agents a connection of the server has not linked yet). oldest_disconnected_at is the oldest last contact of a disconnected agent.",
    "permission": "server.config"
+  },
+  {
+   "name": "wazuh fields",
+   "summary": "Show the device fields a connection keeps.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/fields",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh fields-keep",
+   "summary": "Make the device fields Wazuh agent and Wazuh agent version, kept by the connection and written after each agent sync.",
+   "route": "POST /api/integrations/wazuh/connections/{id}/fields",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "The fields belong to the connection's scope (the server's or the organization's). While the connection keeps them, nobody can change, delete or write them by hand; device groups by field, list columns, alert rules and webhooks work on them as on any field. A field of one of their keys that the connection didn't make is a conflict (409, fields_taken). Asking again takes up the fields it made.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh fields-release",
+   "summary": "Stop keeping the device fields: their values are cleared, the definitions stay and people may change or delete them.",
+   "route": "DELETE /api/integrations/wazuh/connections/{id}/fields",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "permission": "server.config",
+   "destructive": true
   }
  ],
  "excluded": [

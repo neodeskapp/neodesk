@@ -2589,6 +2589,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh：已确认建议的关联",
     "action_wazuh_suggestion_rejected": "Wazuh：已拒绝建议的关联",
     "action_wazuh_agents_synced": "Wazuh：已同步代理",
+    "action_wazuh_fields_kept": "Wazuh：开始维护设备字段",
+    "action_wazuh_fields_released": "Wazuh：已停止维护设备字段",
     "action_wazuh_pack_install_failed": "Wazuh：内容包安装失败",
     "action_wazuh_pack_installed": "Wazuh：已安装内容包",
     "action_wazuh_pack_uninstall_failed": "Wazuh：内容包移除失败",
@@ -11548,7 +11550,8 @@
     "alert_days_unit": "天",
     "alert_checked": "每天检查一次，保存规则后也会立即检查。每台设备每个日期只提醒一次。",
     "alert_no_fields": "还没有你能看到的日期字段。",
-    "alert_fields_failed": "无法加载日期字段。"
+    "alert_fields_failed": "无法加载日期字段。",
+    "err_kept": "此字段由集成维护并写入其值。请先在那里停止维护。"
   },
   "demo": {
     "label": "演示",
@@ -11780,6 +11783,7 @@
     "wazuh_sync_running": "此连接正在同步。请在完成后重试。",
     "wazuh_bad_query": "查询参数 {name} 无效。",
     "wazuh_bad_pairs": "请发送 1 到 {max} 对，每对包含 agent_id 和 device_id。",
+    "wazuh_fields_taken": "已有键为 {key} 的设备字段。请删除它，或让另一个连接维护这些字段。",
     "wazuh_pack_busy": "内容包的另一次运行正在进行，或正在还原中途停止的运行。请在其结束后重试。",
     "wazuh_pack_in_work": "内容包的运行正在此连接上进行，或仍需放回之前的文件。请等待其结束。"
   },

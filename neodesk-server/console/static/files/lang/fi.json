@@ -2595,6 +2595,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: ehdotetut linkitykset vahvistettu",
     "action_wazuh_suggestion_rejected": "Wazuh: ehdotetut linkitykset hylätty",
     "action_wazuh_agents_synced": "Wazuh: agentit synkronoitu",
+    "action_wazuh_fields_kept": "Wazuh: laitekenttiä ylläpidetään",
+    "action_wazuh_fields_released": "Wazuh: laitekenttiä ei enää ylläpidetä",
     "action_wazuh_pack_install_failed": "Wazuh: sisältöpaketin asennus epäonnistui",
     "action_wazuh_pack_installed": "Wazuh: sisältöpaketti asennettu",
     "action_wazuh_pack_uninstall_failed": "Wazuh: sisältöpaketin poisto epäonnistui",
@@ -11554,7 +11556,8 @@
     "alert_days_unit": "päivää",
     "alert_checked": "Tarkistetaan kerran päivässä ja heti, kun tallennat säännön. Jokainen laite hälyttää kerran kustakin päivämäärästä.",
     "alert_no_fields": "Näkyviä päivämääräkenttiä ei vielä ole.",
-    "alert_fields_failed": "Päivämääräkenttiä ei voitu ladata."
+    "alert_fields_failed": "Päivämääräkenttiä ei voitu ladata.",
+    "err_kept": "Integraatio ylläpitää tätä kenttää ja kirjoittaa sen arvot. Lopeta se ensin siellä."
   },
   "demo": {
     "label": "Demo",
@@ -11786,6 +11789,7 @@
     "wazuh_sync_running": "Tämän yhteyden synkronointi on käynnissä. Yritä uudelleen, kun se on valmis.",
     "wazuh_bad_query": "Kyselyparametri {name} ei kelpaa.",
     "wazuh_bad_pairs": "Lähetä 1–{max} paria, kussakin agent_id ja device_id.",
+    "wazuh_fields_taken": "Laitekenttä avaimella {key} on jo olemassa. Poista se tai anna toisen yhteyden ylläpitää kenttiä.",
     "wazuh_pack_busy": "Sisältöpaketin toinen ajo on käynnissä, tai kesken pysähtynyttä ajoa palautetaan. Yritä uudelleen, kun se on päättynyt.",
     "wazuh_pack_in_work": "Sisältöpaketin ajo työskentelee tällä yhteydellä tai sen on vielä palautettava aiemmat tiedostot. Odota, kunnes se on päättynyt."
   },

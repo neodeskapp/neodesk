@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -289,5 +290,56 @@ func TestDeviceWazuhRouteFollowsTheDeviceRouteAndTheOrganization(t *testing.T) {
 	if err := w.DB.QueryRow(context.Background(), `SELECT r.device_id || '|' || r.org_id FROM audit_refs r JOIN audit_log l ON l.chain_seq = r.seq
 		WHERE l.action = 'wazuh_agent_linked'`).Scan(&refs); err != nil || refs != "123456789|acme" {
 		t.Errorf("refs of the link entry: %q %v", refs, err)
+	}
+}
+
+// A connection keeps its device fields on request: the fields list marks
+// them, people get 409 kept when they change, delete or write them, and
+// releasing them makes them people's again. Each step writes its audit
+// entry.
+func TestKeptFieldRoutes(t *testing.T) {
+	w, id := agentWorld(t, nil)
+	conn := base + "/" + id
+	admin := w.As("super_admin")
+	data(t, admin.Do("POST", conn+"/sync", "{}"), nil)
+	if res := w.As("operator").Do("POST", conn+"/fields", "{}"); res.Status != http.StatusForbidden {
+		t.Errorf("operator keeps fields: %d", res.Status)
+	}
+	var kept struct {
+		Kept   bool `json:"kept"`
+		Fields []struct {
+			ID     int64  `json:"id"`
+			Key    string `json:"key"`
+			KeptBy string `json:"kept_by"`
+		} `json:"fields"`
+	}
+	data(t, admin.Do("POST", conn+"/fields", "{}"), &kept)
+	if !kept.Kept || len(kept.Fields) != 2 || kept.Fields[0].Key != "wazuh_agent" || kept.Fields[0].KeptBy != "wazuh:"+id {
+		t.Fatalf("kept: %+v", kept)
+	}
+	list := admin.Do("GET", "/api/device-fields", "")
+	if !strings.Contains(list.Body, `"kept_by":"wazuh:`+id+`"`) {
+		t.Errorf("the fields list doesn't mark them: %s", list.Body)
+	}
+	field := strconv.FormatInt(kept.Fields[0].ID, 10)
+	for _, req := range [][3]string{
+		{"PATCH", "/api/device-fields/" + field, `{"label":"Mine"}`},
+		{"DELETE", "/api/device-fields/" + field, "{}"},
+		{"PUT", "/api/devices/PC4/fields", `{"values":{"wazuh_agent":"Active"}}`},
+	} {
+		res := admin.Do(req[0], req[1], req[2])
+		if res.Status != http.StatusConflict || !strings.Contains(res.Body, "device_field_kept") {
+			t.Errorf("%s %s: %d %s", req[0], req[1], res.Status, res.Body)
+		}
+	}
+	data(t, admin.Do("DELETE", conn+"/fields", "{}"), &kept)
+	if kept.Kept || len(kept.Fields) != 0 {
+		t.Errorf("after release: %+v", kept)
+	}
+	if res := admin.Do("PATCH", "/api/device-fields/"+field, `{"label":"Mine"}`); res.Status != http.StatusOK {
+		t.Errorf("a released field can't be changed: %d %s", res.Status, res.Body)
+	}
+	if len(auditActions(w, "wazuh_fields_kept|"+id)) != 1 || len(auditActions(w, "wazuh_fields_released|"+id)) != 1 {
+		t.Errorf("audit: %v", w.AuditRows())
 	}
 }

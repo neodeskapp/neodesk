@@ -100,6 +100,10 @@ func (s *Service) CheckPresets(ctx context.Context, v *Viewer, orgID string, val
 		if f == nil {
 			return nil, unknownField(key)
 		}
+		// A field an integration keeps has no presets: only it writes it
+		if f.KeptBy != "" {
+			return nil, keptRefusal(f)
+		}
 		p, err := f.Parse(values[key])
 		if err != nil {
 			return nil, err
@@ -184,7 +188,8 @@ func (s *Service) PrunePresets(ctx context.Context, tokenID int64, orgID string)
 // ApplyPresets gives a device that joined with a token of the
 // organization orgID the token's presets: each field that applies (a
 // field of the server, or of orgID) and has no stored value on the device
-// gets the preset. by 0 is the server. It returns what it changed.
+// gets the preset; a field an integration keeps gets none. by 0 is the
+// server. It returns what it changed.
 func (s *Service) ApplyPresets(ctx context.Context, tokenID int64, deviceID, orgID string) ([]Changed, error) {
 	presets, err := s.TokenPresets(ctx, tokenID)
 	if err != nil || len(presets) == 0 {
@@ -202,6 +207,10 @@ func (s *Service) ApplyPresets(ctx context.Context, tokenID int64, deviceID, org
 	for _, p := range presets {
 		f := p.Field
 		if f.OrgID != "" && f.OrgID != orgID {
+			continue
+		}
+		// A preset made before an integration kept the field is skipped
+		if f.KeptBy != "" {
 			continue
 		}
 		if _, ok := stored[deviceID][f.ID]; ok {
