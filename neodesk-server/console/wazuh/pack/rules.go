@@ -262,7 +262,6 @@ func decodersXML() []byte {
 `)
 }
 
-
 // build writes the files for a base and the hash of what it wrote.
 func (s *source) build(base int) (bodies, string, error) {
 	vectors, err := vectorsJSONL(s.vectors)
