@@ -190,12 +190,19 @@ new files from disk, and fails the run on a new warning 7617, 7619, 7616,
 7612 or 1103. CI sends every test event to both tested Wazuh versions; at
 a connection's request budget the whole set would take hours.
 
-On Wazuh 4.13 and later NeoDesk then reloads analysisd. Before 4.13 Wazuh
-loads changed rules only when the manager restarts, and NeoDesk never
-restarts a manager: the run ends with `restart_needed` and the command to
-run (`systemctl restart wazuh-manager`, on every node of a cluster).
+On Wazuh 4.13 and later NeoDesk then reloads analysisd; for that its
+user needs `manager:restart`, which the connection's setup grants only
+from 4.13 on (run the setup again after an upgrade to 4.13). Before 4.13
+Wazuh loads changed rules only when the manager restarts, and NeoDesk
+never restarts a manager: the run ends with `restart_needed` and the
+command to run (`systemctl restart wazuh-manager`).
 `neodesk wazuh pack <connection>` shows the change as loaded once
 analysisd started after it.
+
+NeoDesk doesn't install the pack on a Wazuh cluster yet: a run against a
+manager that runs as a cluster ends with `cluster` and changes nothing.
+Install the pack there with `install.sh` on the master. Lifting this
+needs a cluster in NeoDesk's tests (neodeskapp/neodesk#916).
 
 | Who | What it changes on the manager |
 |---|---|
@@ -208,15 +215,18 @@ The rule and decoder files under the pack's names
 NeoDesk's, like the files of a package: an update replaces them, and
 edits in them are lost. Put rules of your own in a file of your own (see
 [Rules of your own](#rules-of-your-own)). A file under one of these names
-that doesn't start with the pack's header is not NeoDesk's: the run
-refuses, names it and changes nothing. Its role may delete only these
-files.
+that doesn't start with the pack's header is not NeoDesk's: an install
+or a removal refuses, names it and changes nothing, and putting files
+back after a failed run leaves it. Its role may delete only these files.
 
 Before its first write the run keeps the files it replaces, sealed in
 NeoDesk's database. A step that fails puts them back, and when the reload
-had started, reloads again. A run that stops half way, because NeoDesk
-stopped, is put back by NeoDesk within minutes. One run works at a time
-on a NeoDesk server. Two NeoDesk servers installing the pack on the same
+had started, reloads again; NeoDesk drops the kept files only after the
+configuration validated with the files of before. A run that stops half
+way, because NeoDesk stopped, is put back by NeoDesk within minutes; while
+the manager doesn't answer, `neodesk wazuh pack <connection>` says since
+when and what to put back by hand. One run works at a time on a NeoDesk
+server, and none starts while a run left files to put back. Two NeoDesk servers installing the pack on the same
 manager at the same moment are not covered: run one at a time.
 
 ### Lists
