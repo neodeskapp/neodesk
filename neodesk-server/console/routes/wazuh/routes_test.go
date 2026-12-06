@@ -276,12 +276,12 @@ func TestConnectionSettingsAreRefusedByField(t *testing.T) {
 	for body, code := range map[string]string{
 		`{"api_url":"https://wazuh.example.org:55000"}`: "invalid_name",
 		`{"name":"x"}`: "invalid_api_url",
-		`{"name":"x","api_url":"http://wazuh.example.org:55000"}`:               "invalid_api_url",
-		`{"name":"x","api_url":"https://127.0.0.1:55000"}`:                      "invalid_api_url",
-		`{"name":"x","api_url":"https://169.254.169.254"}`:                      "invalid_api_url",
-		`{"name":"x","api_url":"https://w.example.org","ca_certs":"nope"}`:      "invalid_ca_certs",
-		`{"name":"x","api_url":"https://w.example.org","request_budget_count":1000}`:  "invalid_request_budget_count",
-		`{"name":"x","api_url":"https://w.example.org","scope":"organization"}`: "invalid_org_id",
+		`{"name":"x","api_url":"http://wazuh.example.org:55000"}`:                    "invalid_api_url",
+		`{"name":"x","api_url":"https://127.0.0.1:55000"}`:                           "invalid_api_url",
+		`{"name":"x","api_url":"https://169.254.169.254"}`:                           "invalid_api_url",
+		`{"name":"x","api_url":"https://w.example.org","ca_certs":"nope"}`:           "invalid_ca_certs",
+		`{"name":"x","api_url":"https://w.example.org","request_budget_count":1000}`: "invalid_request_budget_count",
+		`{"name":"x","api_url":"https://w.example.org","scope":"organization"}`:      "invalid_org_id",
 	} {
 		if res := a.Do("POST", base, body); res.Status != http.StatusBadRequest || !strings.Contains(res.Body, `"`+code+`"`) {
 			t.Errorf("%s: %d %s", body, res.Status, res.Body)
