@@ -23332,6 +23332,298 @@
     "x-command": "neodesk wazuh sync"
    }
   },
+  "/api/integrations/wazuh/connections/{id}/fields": {
+   "delete": {
+    "operationId": "wazuhFieldsRelease",
+    "summary": "Stop keeping the device fields",
+    "description": "Their values are cleared and the mark taken off; the definitions stay, and people may change or delete them from then on. Writes wazuh_fields_released to the audit log when fields were kept.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhFields"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections or device fields are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh fields-release"
+   },
+   "get": {
+    "operationId": "wazuhFields",
+    "summary": "Show the kept device fields",
+    "description": "The device fields the connection keeps.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhFields"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections or device fields are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh fields"
+   },
+   "post": {
+    "operationId": "wazuhFieldsKeep",
+    "summary": "Keep device fields",
+    "description": "Makes the fields Wazuh agent and Wazuh agent version in the connection's scope, or takes up the ones it made, and writes them for every device it sees; the agent sync writes them after each run. While the agent sync or the connection is off their values are cleared. Writes wazuh_fields_kept to the audit log.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhFields"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The connection's organization no longer exists (code invalid_org_id)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "A device field of one of the keys exists that the connection didn't make (code fields_taken)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections or device fields are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh fields-keep"
+   }
+  },
   "/api/integrations/wazuh/connections/{id}/pack": {
    "get": {
     "operationId": "wazuhPackStatus",
@@ -123346,6 +123638,10 @@
      "value_count": {
       "type": "integer",
       "description": "How many devices have a value for the field; only GET /api/device-fields/{id} gives it, to an account that may manage the field"
+     },
+     "kept_by": {
+      "type": "string",
+      "description": "The integration that keeps the field and writes its values, like wazuh:<connection id>; left out for a field people keep. While it keeps the field, changes, deletion and values by hand are refused with 409 (code device_field_kept)"
      }
     },
     "required": [
@@ -125116,6 +125412,32 @@
      "capped",
      "reregistered_count",
      "notes"
+    ]
+   },
+   "WazuhFields": {
+    "type": "object",
+    "description": "The device fields a connection keeps",
+    "properties": {
+     "connection_id": {
+      "type": "string",
+      "description": "The connection"
+     },
+     "kept": {
+      "type": "boolean",
+      "description": "Whether the connection keeps device fields now"
+     },
+     "fields": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/DeviceField"
+      },
+      "description": "The fields it keeps: wazuh_agent (a choice: Active, Disconnected, Pending, Never connected, No agent) and wazuh_agent_version"
+     }
+    },
+    "required": [
+     "connection_id",
+     "kept",
+     "fields"
     ]
    },
    "WazuhAdminLogin": {

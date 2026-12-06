@@ -309,6 +309,9 @@ func (s *Service) syncAgents(wazuhCtx, dbCtx context.Context, c *Connection, run
 	if stop(s.relink(dbCtx, c, run, now, res)) {
 		return res
 	}
+	if err := s.writeFields(dbCtx, c); err != nil && res.Error == "" {
+		res.Error = "the kept device fields can't be written: " + err.Error()
+	}
 	return res
 }
 

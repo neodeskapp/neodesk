@@ -19,6 +19,9 @@ import (
 type Service struct {
 	db  *store.DB
 	now func() time.Time
+	// keeps reports whether the integration a kept_by mark names still
+	// keeps its fields (SetKeeper); nil: every mark keeps.
+	keeps func(ctx context.Context, keptBy string) bool
 }
 
 // New returns the service on a migrated database.
@@ -38,14 +41,14 @@ type querier interface {
 	Exec(ctx context.Context, query string, args ...any) (sql.Result, error)
 }
 
-const fieldColumns = `id, org_id, field_key, label, type, help, default_value, required, restricted, personal, multiple, choices, next_choice, position, created_ms, updated_ms`
+const fieldColumns = `id, org_id, field_key, label, type, help, default_value, required, restricted, personal, multiple, choices, next_choice, position, created_ms, updated_ms, kept_by`
 
 func scanField(scan func(dest ...any) error) (*Field, error) {
 	var f Field
 	var required, restricted, personal, multiple flag
 	var choices string
 	if err := scan(&f.ID, &f.OrgID, &f.Key, &f.Label, &f.Type, &f.Help, &f.stored,
-		&required, &restricted, &personal, &multiple, &choices, &f.nextChoice, &f.Position, &f.CreatedMS, &f.UpdatedMS); err != nil {
+		&required, &restricted, &personal, &multiple, &choices, &f.nextChoice, &f.Position, &f.CreatedMS, &f.UpdatedMS, &f.KeptBy); err != nil {
 		return nil, err
 	}
 	f.Required, f.Restricted, f.Personal, f.Multiple = bool(required), bool(restricted), bool(personal), bool(multiple)
@@ -258,7 +261,17 @@ func (f *Field) setChoices(list []ChoiceInput) error {
 // Create stores a new field at the end of its scope's order. The viewer
 // must manage the scope (checked by the caller).
 func (s *Service) Create(ctx context.Context, in Input) (*Field, error) {
-	f := &Field{Choices: []Choice{}, nextChoice: 1}
+	return s.create(ctx, in, "")
+}
+
+// CreateKept makes a field an integration keeps: keptBy names it, like
+// wazuh:<connection id>.
+func (s *Service) CreateKept(ctx context.Context, in Input, keptBy string) (*Field, error) {
+	return s.create(ctx, in, keptBy)
+}
+
+func (s *Service) create(ctx context.Context, in Input, keptBy string) (*Field, error) {
+	f := &Field{Choices: []Choice{}, nextChoice: 1, KeptBy: keptBy}
 	if in.OrgID != nil {
 		f.OrgID = strings.TrimSpace(*in.OrgID)
 	}
@@ -294,10 +307,10 @@ func (s *Service) Create(ctx context.Context, in Input) (*Field, error) {
 		f.CreatedMS = httpx.MilliTime(s.nowMS())
 		f.UpdatedMS = f.CreatedMS
 		choices, _ := json.Marshal(f.Choices)
-		id, err := tx.Insert(ctx, `INSERT INTO device_field_defs (org_id, field_key, label, type, help, default_value, required, restricted, personal, multiple, choices, next_choice, position, created_ms, updated_ms)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		id, err := tx.Insert(ctx, `INSERT INTO device_field_defs (org_id, field_key, label, type, help, default_value, required, restricted, personal, multiple, choices, next_choice, position, created_ms, updated_ms, kept_by)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			f.OrgID, f.Key, f.Label, f.Type, f.Help, f.stored, dbBool(tx, f.Required), dbBool(tx, f.Restricted), dbBool(tx, f.Personal), dbBool(tx, f.Multiple),
-			string(choices), f.nextChoice, f.Position, f.CreatedMS, f.UpdatedMS)
+			string(choices), f.nextChoice, f.Position, f.CreatedMS, f.UpdatedMS, f.KeptBy)
 		if err != nil {
 			return err
 		}
@@ -365,6 +378,9 @@ func (s *Service) Update(ctx context.Context, id int64, in Input) (*Change, erro
 		before, err := fieldOf(ctx, tx, id)
 		if err != nil {
 			return err
+		}
+		if s.kept(ctx, before) {
+			return keptRefusal(before)
 		}
 		if in.Key != nil && strings.TrimSpace(*in.Key) != before.Key {
 			return bad("key_fixed", "A field's key can't change")
@@ -538,6 +554,9 @@ func (s *Service) Delete(ctx context.Context, id int64) (*Field, int, error) {
 		var err error
 		if f, err = fieldOf(ctx, tx, id); err != nil {
 			return err
+		}
+		if s.kept(ctx, f) {
+			return keptRefusal(f)
 		}
 		if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM device_field_values WHERE field_id = ?`, id).Scan(&n); err != nil {
 			return err
@@ -800,6 +819,13 @@ type Changed struct {
 // An empty value deletes the stored one. by is the account, 0 for the
 // server.
 func (s *Service) Write(ctx context.Context, sets []Set, by int64) ([]Changed, error) {
+	if by != 0 {
+		for _, set := range sets {
+			if s.kept(ctx, set.Field) {
+				return nil, keptRefusal(set.Field)
+			}
+		}
+	}
 	var changed []Changed
 	now := s.nowMS()
 	err := s.db.InTx(ctx, func(tx *store.Tx) error {
