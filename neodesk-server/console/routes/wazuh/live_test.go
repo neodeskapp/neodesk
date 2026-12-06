@@ -354,6 +354,11 @@ func TestLiveConnection(t *testing.T) {
 		if strings.HasPrefix(p.Name, name+"-") {
 			for _, act := range p.Policy.Actions {
 				for _, res := range p.Policy.Resources {
+					// The resource of the connection's own name keeps two
+					// connections' policies apart and grants nothing
+					if strings.HasSuffix(res, ":"+name) {
+						continue
+					}
 					inWazuh = append(inWazuh, act+" on "+res)
 				}
 			}
