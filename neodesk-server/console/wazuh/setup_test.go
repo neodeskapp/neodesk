@@ -226,6 +226,16 @@ func (w *wazuhSecurity) handle(f *fake) func(http.ResponseWriter, *http.Request,
 				reply(answerItems(nil, 0, 1, 4009))
 				return true
 			}
+			// Wazuh also refuses a second policy with the same body
+			if key == "POST /security/policies" {
+				raw, _ := json.Marshal(body["policy"])
+				for _, other := range w.policies {
+					if o, _ := json.Marshal(other.body); string(o) == string(raw) {
+						reply(answerItems(nil, 0, 1, 4009))
+						return true
+					}
+				}
+			}
 			w.nextID++
 			switch key {
 			case "POST /security/policies":

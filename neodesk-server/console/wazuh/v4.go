@@ -129,6 +129,7 @@ var v4SetupNotes = []string{
 	"The setup names every object neodesk-<suffix>, with a random suffix of 16 hex digits of the connection's own.",
 	"On the API it owns an object by its name and Wazuh's id. The indexer gives its objects no ids: there NeoDesk treats the role, the user and the role mapping of its random name as its own, and repairs or removes them.",
 	"A repeated setup takes policies off its own role and roles off its own user that it didn't put there.",
+	"Each policy also lists a resource of the connection's name (agent:id:neodesk-<suffix> and the like): it grants nothing more, and keeps the policies of two connections to one Wazuh apart, because Wazuh refuses two policies with the same body.",
 	"An object of its names that the connection didn't make stops the setup before any change; a first setup then picks another suffix.",
 }
 
@@ -159,7 +160,12 @@ func v4Roles(suffix string) Roles {
 		if !ok {
 			i = len(role.Policies)
 			at[p.Resource] = i
-			role.Policies = append(role.Policies, Policy{Name: ObjectName(suffix, v4PolicyKeys[p.Resource]), Resources: []string{p.Resource}})
+			// Wazuh refuses a second policy whose body equals one it has, so
+			// each policy also names its connection: a resource of the
+			// connection's name, which grants nothing the * doesn't
+			kind := p.Resource[:strings.LastIndexByte(p.Resource, ':')]
+			role.Policies = append(role.Policies, Policy{Name: ObjectName(suffix, v4PolicyKeys[p.Resource]),
+				Resources: []string{p.Resource, kind + ":" + ObjectName(suffix, "")}})
 		}
 		role.Policies[i].Actions = append(role.Policies[i].Actions, p.Action)
 	}

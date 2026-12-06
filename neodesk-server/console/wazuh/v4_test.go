@@ -238,7 +238,10 @@ func TestTheRoleIsWhatWazuhKnows(t *testing.T) {
 	}
 	n := 0
 	for _, pol := range roles.API.Policies {
-		if pol.Name == "" || len(pol.Resources) != 1 {
+		// Its resource, and one of the connection's name that keeps two
+		// connections' policies apart (Wazuh refuses equal bodies)
+		if pol.Name == "" || len(pol.Resources) != 2 ||
+			pol.Resources[1] != pol.Resources[0][:strings.LastIndexByte(pol.Resources[0], ':')]+":neodesk-<suffix>" {
 			t.Errorf("policy %+v", pol)
 		}
 		for _, a := range pol.Actions {
