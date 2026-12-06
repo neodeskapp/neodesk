@@ -90,6 +90,23 @@ fail() {
     echo "FAILED: $1"
 }
 
+check_pack_version() {
+    local main_pack="$1" this_pack="$2" rc main_version this_version
+    if diff -qr "$main_pack" "$this_pack" >/dev/null; then
+        return 0
+    else
+        rc=$?
+    fi
+    if [ "$rc" -ne 1 ]; then
+        fail "comparing this pack with main's"
+        return
+    fi
+    main_version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$main_pack/manifest.json")"
+    this_version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$this_pack/manifest.json")"
+    [ "$this_version" -gt "$main_version" ] ||
+        fail "the pack's version $this_version is not higher than main's $main_version (go test ./console/wazuh/pack -run TestPackIsCheckedIn -update)"
+}
+
 if [ -n "${WAZUH_VERSIONS:-}" ]; then
     read -r -a versions <<<"$WAZUH_VERSIONS"
 else
@@ -155,6 +172,9 @@ if [ -n "$main_ref" ]; then
     (cd "$server" && go run -mod=readonly ./cmd/wazuh-compare -main "$tmp/main/neodesk-server/console/wazuh/catalogue" \
         -vectors "$here/pack/neodesk_vectors.jsonl") ||
         fail "the ledger or the field table breaks what main has, or the vectors are not the catalogue's"
+    if [ -d "$tmp/main/contrib/wazuh/pack" ]; then
+        check_pack_version "$tmp/main/contrib/wazuh/pack" "$here/pack"
+    fi
 else
     fail "fetching main"
 fi
@@ -388,10 +408,6 @@ for i in "${!versions[@]}"; do
     if [ -d "$tmp/main/contrib/wazuh/pack" ]; then
         echo "  main's pack, then the update"
         docker cp "$tmp/main/contrib/wazuh" "$c:/neodesk-main" >/dev/null
-        main_version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$tmp/main/contrib/wazuh/pack/manifest.json")"
-        this_version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$here/pack/manifest.json")"
-        [ "$this_version" -gt "$main_version" ] ||
-            fail "the pack's version $this_version is not higher than main's $main_version (go test ./console/wazuh/pack -run TestPackIsCheckedIn -update)"
         if docker exec "$c" bash /neodesk-main/install.sh --yes >"$tmp/main-install.log" 2>&1; then
             FAULT=record-save,skip-checks refused "$c" "an update over main's pack whose record can't be saved" update-record-save --yes
             ready "$c" 180 || fail "$v: logtest didn't answer after the failed update over main's pack"
@@ -611,7 +627,13 @@ if python3 -m venv "$tmp/dashboard-browser" &&
     "$WZ_DASH_PYTHON" -m pip install --quiet 'playwright==1.64.1' &&
     "$WZ_DASH_PYTHON" -m playwright install --only-shell chromium; then
     for v in "${versions[@]}"; do
-        bash "$here/dashboards/check.sh" "$v" || fail "$v: dashboards"
+        # The same saved objects must find correlation alerts at either base.
+        dashboard_pack="$here/pack"
+        if [[ "$v" == "${versions[0]}" && -f "$tmp/moved/manifest.json" ]]; then
+            dashboard_pack="$tmp/moved"
+        fi
+        WZ_DASH_PACK="$dashboard_pack" WZ_DASH_PREVIOUS="$tmp/main/contrib/wazuh/dashboards" \
+            bash "$here/dashboards/check.sh" "$v" || fail "$v: dashboards"
     done
 else
     fail "installing Playwright and headless Chromium"

@@ -9,8 +9,9 @@ Usage: import.sh --url URL --user USER [--password-file FILE] [--tenant TENANT]
                  [--cacert FILE] [--allow-http] [--link-format | --remove]
 
 Reads one password line from stdin by default. Import replaces the saved
-objects with the same IDs in the selected tenant. --link-format also sets
-the NeoDesk link formatter on the existing alerts index pattern.
+objects with the same IDs in the selected tenant and removes retired
+NeoDesk objects. --link-format also sets the NeoDesk link formatter on the
+existing alerts index pattern.
 HELP
 }
 
@@ -59,6 +60,7 @@ fi
 [[ -x "$(command -v "$python")" ]] || die "Python 3 could not be found"
 helper="$here/saved_objects.py"
 ids="$("$python" "$helper" inventory "$ndjson")"
+retired="$("$python" "$helper" retired "$ndjson" "$here/retired-objects.txt")"
 
 password=""
 if [[ -n "$password_file" ]]; then
@@ -100,9 +102,10 @@ successful() {
     [[ "$status" == 2?? ]] || die "HTTP $status from the dashboard: $(cat "$response")"
 }
 
-if "$remove"; then
-    failed=0
+remove_objects() {
+    local failed=0 object
     while IFS= read -r object; do
+        [[ -n "$object" ]] || continue
         if ! request DELETE "/api/saved_objects/$object"; then
             echo "Could not confirm removal of $object" >&2
             failed=1
@@ -110,11 +113,16 @@ if "$remove"; then
         fi
         case "$status" in
             2??) echo "Removed $object" ;;
-            404) echo "Already absent $object" ;;
+            404) ;;
             *) echo "Could not remove $object (HTTP $status): $(cat "$response")" >&2; failed=1 ;;
         esac
-    done <<< "$ids"
-    exit "$failed"
+    done <<< "$1"
+    return "$failed"
+}
+
+if "$remove"; then
+    remove_objects "$ids"$'\n'"$retired"
+    exit
 fi
 
 index_path='/api/saved_objects/index-pattern/wazuh-alerts-%2A'
@@ -136,3 +144,5 @@ if "$link_format"; then
     successful
     echo "Set Url format on data.neodesk.link in wazuh-alerts-*"
 fi
+
+remove_objects "$retired"

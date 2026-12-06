@@ -17,6 +17,23 @@ const (
 	panelVersion = "2.19.6" // Oldest supported OpenSearch Dashboards panel format.
 )
 
+// Earlier versions shipped these recent-event panels as saved searches.
+// The current visualizations reuse their IDs under a different object type.
+const retiredObjects = `search/neodesk-account-role-changes
+search/neodesk-access-changes
+search/neodesk-high-level-audit
+search/neodesk-latest-events
+search/neodesk-latest-failed-fleet-runs
+search/neodesk-latest-session-alarms
+search/neodesk-latest-session-refusals
+search/neodesk-latest-session-transfers
+search/neodesk-latest-sessions
+search/neodesk-security-device-token-refusals
+search/neodesk-security-relay-node-reports
+search/neodesk-security-suppression-summaries
+search/neodesk-security-waiting-join-requests
+`
+
 type object struct {
 	Type             string            `json:"type"`
 	ID               string            `json:"id"`
@@ -127,22 +144,31 @@ func (f fields) visualization(p panel) (properties, error) {
 	if p.buckets[0].kind == "date_histogram" {
 		kind = "histogram"
 	}
-	var aggs []properties
-	if p.latest != "" {
-		field, err := f.require(p.latest, "keyword")
-		if err != nil {
-			return nil, err
-		}
-		sortField, err := f.require(timestamp, "date")
-		if err != nil {
-			return nil, err
-		}
-		aggs = append(aggs, properties{"id": "latest", "type": "top_hits", "schema": "metric", "enabled": true,
-			"params": properties{"field": field, "sortField": sortField, "sortOrder": "desc",
-				"size": 1, "aggregate": "concat", "customLabel": "Latest rule description"},
-		})
+	count := p.count
+	if count == "" {
+		count = "Alerts"
 	}
-	aggs = append(aggs, properties{"id": "1", "enabled": true, "type": "count", "schema": "metric", "params": properties{}})
+	params := properties{"perPage": p.pageSize}
+	if kind == "histogram" {
+		params = properties{
+			"addLegend": len(p.buckets) > 1, "legendPosition": "bottom",
+			"valueAxes": []properties{{
+				"id": "ValueAxis-1", "name": "LeftAxis-1", "type": "value", "position": "left", "show": true,
+				"style": properties{}, "scale": properties{"type": "linear", "mode": "normal"},
+				"labels": properties{"show": true, "rotate": 0, "filter": false, "truncate": 100},
+				"title":  properties{"text": count},
+			}},
+		}
+	}
+	aggs := []properties{{"id": "1", "enabled": true, "type": "count", "schema": "metric",
+		"params": properties{"customLabel": count}}}
+	if p.latest.field != "" {
+		latest, err := f.topHit("latest", p.latest)
+		if err != nil {
+			return nil, err
+		}
+		aggs = append(aggs, latest)
+	}
 	for i, b := range p.buckets {
 		params := properties{"customLabel": b.label}
 		schema := "bucket"
@@ -153,11 +179,31 @@ func (f fields) visualization(p panel) (properties, error) {
 			params["size"], params["orderBy"], params["order"] = b.size, "1", "desc"
 			if b.field == ruleLevel {
 				allowed = []string{"number"}
-				params["orderBy"], params["order"] = "_key", "asc"
+				params["orderBy"], params["order"] = "_key", "desc"
 			}
 			if kind == "histogram" {
 				schema = "group"
 			}
+		case "filters":
+			var named []properties
+			for _, series := range b.series {
+				if series.label == "" {
+					return nil, fmt.Errorf("no legend label for %q", series.value)
+				}
+				if _, err := f.clause(oneOf(b.field, series.value)); err != nil {
+					return nil, err
+				}
+				field, err := f.require(b.field, "keyword")
+				if err != nil {
+					return nil, err
+				}
+				named = append(named, properties{"label": series.label, "input": properties{
+					"language": "kuery", "query": fmt.Sprintf("%s: %q", field, series.value),
+				}})
+			}
+			aggs = append(aggs, properties{"id": fmt.Sprint(i + 2), "enabled": true, "type": b.kind,
+				"schema": "group", "params": properties{"filters": named}})
+			continue
 		case "date_histogram":
 			allowed = []string{"date"}
 			schema = "segment"
@@ -174,7 +220,42 @@ func (f fields) visualization(p panel) (properties, error) {
 			"id": fmt.Sprint(i + 2), "enabled": true, "type": b.kind, "schema": schema, "params": params,
 		})
 	}
-	return properties{"title": p.title, "type": kind, "params": properties{}, "aggs": aggs}, nil
+	return properties{"title": p.title, "type": kind, "params": params, "aggs": aggs}, nil
+}
+
+func (f fields) topHit(id string, c column) (properties, error) {
+	field, err := f.require(c.field, "keyword", "number", "date")
+	if err != nil {
+		return nil, err
+	}
+	return properties{"id": id, "type": "top_hits", "schema": "metric", "enabled": true,
+		"params": properties{"field": field, "sortField": timestamp, "sortOrder": "desc",
+			"size": 1, "aggregate": "concat", "customLabel": c.label},
+	}, nil
+}
+
+// Group by the event identifier so that two alerts processed in the same
+// millisecond still get individual rows. Duplicate deliveries of one event
+// occupy one row, showing the most recent copy.
+func (f fields) recentTable(p panel) (properties, error) {
+	event, err := f.require(eventID, "keyword")
+	if err != nil {
+		return nil, err
+	}
+	aggs := []properties{
+		{"id": "time", "enabled": true, "type": "max", "schema": "metric",
+			"params": properties{"field": timestamp, "customLabel": "Alert time"}},
+		{"id": "event", "enabled": true, "type": "terms", "schema": "bucket",
+			"params": properties{"field": event, "size": p.pageSize, "orderBy": "time", "order": "desc", "customLabel": "Event ID"}},
+	}
+	for i, c := range p.columns {
+		agg, err := f.topHit(fmt.Sprint(i+1), c)
+		if err != nil {
+			return nil, err
+		}
+		aggs = append(aggs, agg)
+	}
+	return properties{"title": p.title, "type": "table", "params": properties{"perPage": p.pageSize}, "aggs": aggs}, nil
 }
 
 // hourChart groups hourly date buckets in the browser so that it does not
@@ -184,33 +265,31 @@ func (f fields) hourChart(p panel, filters []properties) (properties, error) {
 	if err != nil {
 		return nil, err
 	}
-	var contextFilters = []any{
+	contextFilters := []any{
 		"%dashboard_context-filter_clause%",
 		properties{"range": properties{field: properties{"%timefilter%": true}}},
 	}
 	for _, filter := range filters {
 		contextFilters = append(contextFilters, filter)
 	}
-	search := properties{
-		"size": 0,
-		"query": properties{"bool": properties{
-			"filter": contextFilters, "must": []string{"%dashboard_context-must_clause%"},
-			"must_not": []string{"%dashboard_context-must_not_clause%"},
-		}},
-		"aggs": properties{"hours": properties{"date_histogram": properties{
-			"field": field, "fixed_interval": "1h", "time_zone": "UTC", "min_doc_count": 1,
-		}}},
-	}
+	search := properties{"size": 0, "query": properties{"bool": properties{
+		"filter": contextFilters, "must": []string{"%dashboard_context-must_clause%"},
+		"must_not": []string{"%dashboard_context-must_not_clause%"},
+	}}}
+	search["aggs"] = properties{"hours": properties{"date_histogram": properties{
+		"field": field, "fixed_interval": "1h", "time_zone": "UTC", "min_doc_count": 1,
+	}}}
 	spec := properties{
 		"$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+		"config":  properties{"kibana": properties{"renderer": "svg"}},
 		"data": properties{
 			"url":    properties{"index": indexPattern, "body": search},
 			"format": properties{"property": "aggregations.hours.buckets"},
 		},
 		"transform": []properties{{"calculate": "utchours(toDate(datum.key))", "as": "hour"}},
-		"mark":      "bar",
+		"mark":      properties{"type": "bar", "color": chartPalette[0]},
 		"encoding": properties{
-			"x": properties{"field": "hour", "type": "ordinal", "title": "Hour (UTC)", "scale": properties{
+			"x": properties{"field": "hour", "type": "ordinal", "title": "Hour (UTC)", "axis": properties{"labelAngle": 0}, "scale": properties{
 				"domain": []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23},
 			}},
 			"y": properties{"field": "doc_count", "aggregate": "sum", "type": "quantitative", "title": "Session starts"},
@@ -225,9 +304,26 @@ func (f fields) hourChart(p panel, filters []properties) (properties, error) {
 
 func (f fields) savedPanel(p panel) (object, error) {
 	r := reference{Name: indexRef, Type: "index-pattern", ID: indexPattern}
+	description := p.description
+	if description == "" {
+		switch {
+		case len(p.columns) != 0:
+			description = "Most recent matching NeoDesk events, ordered by Wazuh alert time."
+		case p.hours || p.buckets[0].kind == "date_histogram":
+			description = "Counts matching alerts by the time Wazuh processed them."
+		default:
+			description = "Counts matching alerts in the selected time range."
+		}
+	}
+	switch {
+	case len(p.columns) != 0:
+		description += " One row per NeoDesk event ID."
+	case p.hours || p.buckets[0].kind == "date_histogram":
+		description += " Resent events count again if Wazuh writes another alert."
+	}
 	obj := object{
 		Type: "visualization", ID: "neodesk-" + p.id,
-		Attributes: properties{"title": p.title, "description": p.description},
+		Attributes: properties{"title": p.title, "description": description},
 		References: []reference{r},
 	}
 	var filters, clauses []properties
@@ -255,30 +351,13 @@ func (f fields) savedPanel(p panel) (object, error) {
 		return object{}, err
 	}
 	obj.Attributes["kibanaSavedObjectMeta"] = properties{"searchSourceJSON": string(query)}
-	if len(p.columns) != 0 {
-		columns := make([]string, 0, len(p.columns))
-		for _, path := range p.columns {
-			field, err := f.require(path, "keyword", "number", "date")
-			if err != nil {
-				return object{}, err
-			}
-			columns = append(columns, field)
-		}
-		timeField, err := f.require(timestamp, "date")
-		if err != nil {
-			return object{}, err
-		}
-		obj.Type = "search"
-		obj.MigrationVersion = map[string]string{"search": "7.9.3"}
-		obj.Attributes["columns"] = columns
-		obj.Attributes["sort"] = [][]string{{timeField, "desc"}}
-		return obj, nil
-	}
-
 	var vis properties
-	if p.hours {
+	switch {
+	case len(p.columns) != 0:
+		vis, err = f.recentTable(p)
+	case p.hours:
 		vis, err = f.hourChart(p, clauses)
-	} else {
+	default:
 		vis, err = f.visualization(p)
 	}
 	if err != nil {
@@ -288,34 +367,76 @@ func (f fields) savedPanel(p panel) (object, error) {
 	if err != nil {
 		return object{}, err
 	}
-	obj.Attributes["visState"], obj.Attributes["uiStateJSON"] = string(state), "{}"
+	uiState, err := json.Marshal(panelUI(p))
+	if err != nil {
+		return object{}, err
+	}
+	obj.Attributes["visState"], obj.Attributes["uiStateJSON"] = string(state), string(uiState)
 	obj.MigrationVersion = map[string]string{"visualization": "7.10.0"}
 	return obj, nil
 }
 
+func panelUI(p panel) properties {
+	var widths []properties
+	switch {
+	case len(p.colors) > 0:
+		return properties{"vis": properties{"colors": p.colors}}
+	case p.latest.field != "":
+		widths = []properties{{"colIndex": 0, "width": 112}, {"colIndex": 1, "width": 96}}
+		if p.latest.field == "neodesk.server.url" {
+			widths[0]["width"] = 325
+		}
+	case len(p.columns) != 0:
+		widths = []properties{{"colIndex": 0, "width": 87}, {"colIndex": 1, "width": 149}}
+		for i, column := range p.columns {
+			if column.width > 0 {
+				widths = append(widths, properties{"colIndex": i + 2, "width": column.width})
+			}
+		}
+	case len(p.buckets) == 1 && p.buckets[0].kind == "date_histogram":
+		return properties{"vis": properties{"colors": map[string]string{
+			"Count": chartPalette[0], "Alerts": chartPalette[0], p.count: chartPalette[0],
+		}}}
+	case len(p.buckets) > 1 && p.buckets[1].field == category:
+		return properties{"vis": properties{"colors": categoryColors}}
+	case len(p.buckets) > 1 && len(p.buckets[1].series) > 0:
+		colors := make(map[string]string)
+		for i, series := range p.buckets[1].series {
+			colors[series.label] = chartPalette[i%len(chartPalette)]
+		}
+		return properties{"vis": properties{"colors": colors}}
+	default:
+		return properties{}
+	}
+	return properties{"vis": properties{"columnsWidth": widths}}
+}
+
 func savedBoard(b board, refs []reference) (object, error) {
 	var panels []properties
-	x, y := 0, 0
+	x, y, rowHeight := 0, 0, 0
 	for i, p := range b.panels {
-		w, h := 24, 16
-		if len(p.columns) != 0 || p.hours || p.wide {
-			w, h = 48, 18
+		w, h := 24, 13
+		switch {
+		case p.hours:
+			w, h = 48, 10
+		case p.pageSize > 0:
+			// A grid unit is 28 px with margins. Native rows use 34 px
+			// and the panel title, toolbar, header and pager need their own space.
+			h = (154 + 34*p.pageSize + 27) / 28
+		}
+		if p.wide || len(p.columns) != 0 {
+			w = 48
 		}
 		if x+w > 48 {
-			return object{}, fmt.Errorf("%s: incomplete row before %s", b.title, p.title)
+			x, y, rowHeight = 0, y+rowHeight, 0
 		}
 		id := fmt.Sprint(i + 1)
 		panels = append(panels, properties{
-			"version": panelVersion, "panelIndex": id, "panelRefName": refs[i].Name, "embeddableConfig": properties{},
+			"version": panelVersion, "panelIndex": id, "panelRefName": refs[i].Name, "embeddableConfig": panelUI(p),
 			"gridData": properties{"i": id, "x": x, "y": y, "w": w, "h": h},
 		})
 		x += w
-		if x == 48 {
-			x, y = 0, y+h
-		}
-	}
-	if x != 0 {
-		return object{}, fmt.Errorf("%s: incomplete last row", b.title)
+		rowHeight = max(rowHeight, h)
 	}
 	rawPanels, err := json.Marshal(panels)
 	if err != nil {

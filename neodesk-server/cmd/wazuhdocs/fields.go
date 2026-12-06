@@ -45,7 +45,7 @@ var fieldNotes = map[string]fieldNote{
 	"neodesk.server.name":            field("all", "Name des NeoDesk-Servers."),
 	"neodesk.server.url":             field("all", "Öffentliche Adresse der NeoDesk-Konsole."),
 	"neodesk.server.version":         field("all", "Version des NeoDesk-Servers."),
-	"neodesk.server.instance":        {"all", wording{"UUID of the NeoDesk installation. Every node sharing its database uses the same ID.", "UUID der NeoDesk-Installation. Alle Knoten mit derselben Datenbank verwenden dieselbe ID."}},
+	"neodesk.server.instance":        {"all", wording{"UUID of the NeoDesk installation. All nodes in the cluster share it.", "UUID der NeoDesk-Installation. Alle Knoten im Cluster verwenden dieselbe ID."}},
 	"neodesk.org.id":                 field("org", "ID der Organisation, zu der das Ereignis gehört."),
 	"neodesk.org.name":               field("org", "Name der Organisation."),
 	"neodesk.actor.id":               {"audit.entry signin.*", wording{"ID of the account that acted, when the audit entry names one.", "ID des Kontos, das gehandelt hat, falls der Audit-Eintrag ein Konto nennt."}},

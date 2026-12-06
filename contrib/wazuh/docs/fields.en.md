@@ -24,7 +24,7 @@
 | `data.neodesk.server.name` | String | `keyword` | Name of the NeoDesk server that sent the event. | All |
 | `data.neodesk.server.url` | String | `keyword` | Address of the NeoDesk console. | All |
 | `data.neodesk.server.version` | String | `keyword` | Version of the NeoDesk server. | All |
-| `data.neodesk.server.instance` | String | `keyword` | UUID of the NeoDesk installation. Every node sharing its database uses the same ID. | All |
+| `data.neodesk.server.instance` | String | `keyword` | UUID of the NeoDesk installation. All nodes in the cluster share it. | All |
 | `data.neodesk.org.id` | String | `keyword` | Id of the organization the event belongs to. | Events with an organization |
 | `data.neodesk.org.name` | String | `keyword` | Name of the organization. | Events with an organization |
 | `data.neodesk.actor.id` | String | `keyword` | ID of the account that acted, when the audit entry names one. | `audit.entry`, `signin.*` |
