@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -111,6 +113,12 @@ func (s *Server) sendQuietSummary(ctx context.Context, sum *maintenance.Summary)
 	}
 	if len(lines) > 20 {
 		lines = append(lines[:20], "…")
+	}
+	// the summary of a Wazuh alert rule is made of alerts raised from
+	// Wazuh: it keeps the source and never goes back to a Wazuh target
+	var kind string
+	if err := d.Store.QueryRow(ctx, `SELECT condition_type FROM alert_rules WHERE id = ?`, sum.RuleID).Scan(&kind); err == nil && kind == alerts.RuleTypeWazuh {
+		ctx = auditlog.WithSource(ctx, integrations.SourceWazuh)
 	}
 	d.Integrations.Emit(ctx, integrations.Event{
 		Type: integrations.AlertSummary, Subject: sum.RuleName, Link: integrations.AlertsLink(),

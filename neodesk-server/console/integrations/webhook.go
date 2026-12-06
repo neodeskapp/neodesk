@@ -212,6 +212,12 @@ func (e *endpoints) Targets(ctx context.Context, ev Event) ([]string, error) {
 		if IsAuditType(ev.Type) && t.ScopeType != ScopeAll {
 			continue
 		}
+		// An event from another system's data (a Wazuh alert) goes to a
+		// named target only within its scope too: an alert of one
+		// organization never reaches another's channel
+		if named[t.ID] && ev.Source != "" && !e.s.InScope(ctx, t.ScopeType, t.ScopeID, ev) {
+			continue
+		}
 		if named[t.ID] || t.Wants(ev.Type) && e.s.InScope(ctx, t.ScopeType, t.ScopeID, ev) {
 			out = append(out, t.ID)
 		}

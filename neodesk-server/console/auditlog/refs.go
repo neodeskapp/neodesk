@@ -23,13 +23,34 @@ import (
 // entry written another way (the server's own writer, a database without
 // the chain's columns) has none.
 
-// Refs are the device and organization of an entry; either may be empty.
+// Refs are the device and organization of an entry, and the source of
+// its data; each may be empty.
 type Refs struct {
 	DeviceID string
 	OrgID    string
+	// Source is "" for NeoDesk's own, "wazuh" for an entry that follows
+	// from an alert raised from Wazuh (WithSource): its event is never
+	// sent to a Wazuh target.
+	Source string
 }
 
-func (r Refs) empty() bool { return r.DeviceID == "" && r.OrgID == "" }
+func (r Refs) empty() bool { return r.DeviceID == "" && r.OrgID == "" && r.Source == "" }
+
+type sourceKey struct{}
+
+// WithSource marks everything written and emitted with ctx as following
+// from another system's data: audit entries keep it in audit_refs, and
+// the integrations give their events the source (integrations.Event's
+// Source), so nothing that follows from a Wazuh alert goes back to Wazuh.
+func WithSource(ctx context.Context, source string) context.Context {
+	return context.WithValue(ctx, sourceKey{}, source)
+}
+
+// SourceOf is the source WithSource put on ctx, "" for none.
+func SourceOf(ctx context.Context) string {
+	s, _ := ctx.Value(sourceKey{}).(string)
+	return s
+}
 
 type refsKey struct{}
 
@@ -47,6 +68,7 @@ func refsOf(ctx context.Context, db *store.DB, e Entry) Refs {
 	if r.empty() {
 		r, _ = ctx.Value(refsKey{}).(Refs)
 	}
+	r.Source = SourceOf(ctx)
 	if r.OrgID == "" && r.DeviceID != "" {
 		var org sql.NullString
 		// a console without organizations has no table: no organization
@@ -61,7 +83,7 @@ func refsOf(ctx context.Context, db *store.DB, e Entry) Refs {
 // when it has none.
 func RefsOf(ctx context.Context, db store.Querier, seq int64) (Refs, error) {
 	var r Refs
-	err := db.QueryRow(ctx, `SELECT device_id, org_id FROM audit_refs WHERE seq = ?`, seq).Scan(&r.DeviceID, &r.OrgID)
+	err := db.QueryRow(ctx, `SELECT device_id, org_id, source FROM audit_refs WHERE seq = ?`, seq).Scan(&r.DeviceID, &r.OrgID, &r.Source)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Refs{}, nil
 	}

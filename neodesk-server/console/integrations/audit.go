@@ -162,11 +162,12 @@ func (s *Service) AuditEvent(ctx context.Context, e auditlog.Stored) Event {
 	if e.TargetUserID != nil {
 		data.TargetUsername, _ = s.account(ctx, *e.TargetUserID)
 	}
+	source := ""
 	if refs, err := auditlog.RefsOf(ctx, s.o.DB, e.Seq); err == nil {
-		data.DeviceID, data.OrgID = refs.DeviceID, refs.OrgID
+		data.DeviceID, data.OrgID, source = refs.DeviceID, refs.OrgID, refs.Source
 	}
 	ev := Event{Type: ty, Subject: auditSubject(ty, e.Action), Link: AuditLink(),
-		Data: map[string]any{"audit": data}, Key: "audit:" + chainKey(e), OrganizationID: data.OrgID}
+		Data: map[string]any{"audit": data}, Key: "audit:" + chainKey(e), OrganizationID: data.OrgID, Source: source}
 	if data.DeviceID != "" {
 		ev.Device = &Device{ID: data.DeviceID}
 	}

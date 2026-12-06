@@ -12,6 +12,7 @@ import (
 	"reflect"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -530,5 +531,101 @@ func TestEventBacklogMetricsDuringAnOutage(t *testing.T) {
 		if vals["neodesk_wazuh_events_waiting"] != 2 || vals["neodesk_wazuh_oldest_waiting_seconds"] != seconds {
 			t.Fatalf("backlog gauges after %.0f seconds: %v", seconds, vals)
 		}
+	}
+}
+
+// Everything that follows from a Wazuh alert carries the source wazuh: the
+// alert, its acknowledgment, the quiet-hour summary, the ticket it opened
+// and the audit entries written for them. The Wazuh event target skips
+// all of them in file, API and syslog mode and sends NeoDesk's own.
+func TestEventTargetSkipsWhatFollowsFromWazuh(t *testing.T) {
+	types := []integrations.Type{integrations.AlertRaised, integrations.AlertAcknowledged, integrations.AlertSummary,
+		integrations.TicketCreated, integrations.AuditEntry}
+	for _, mode := range []string{ModeFile, ModeAPI, ModeSyslog} {
+		t.Run(mode, func(t *testing.T) {
+			s := testService(t, nil)
+			s.o.DataDir = t.TempDir()
+			s.o.FileLease = func() bool { return true }
+			t.Cleanup(s.closeEventFile)
+			q := eventQueue(t, s)
+			ctx := t.Context()
+			f := newFake(t)
+			c := connect(t, s, f)
+			var mu sync.Mutex
+			var sent []string
+			f.handle = func(w http.ResponseWriter, r *http.Request, raw []byte) bool {
+				if r.URL.Path != "/events" {
+					return false
+				}
+				var req struct{ Events []string }
+				_ = json.Unmarshal(raw, &req)
+				mu.Lock()
+				for _, line := range req.Events {
+					sent = append(sent, eventName(t, line))
+				}
+				mu.Unlock()
+				replyEvents(w, req.Events, nil, 0)
+				return true
+			}
+			in := EventInput{Enabled: ptr(true), Mode: ptr(mode), Events: ptr(append([]integrations.Type{integrations.DeviceOnline}, types...))}
+			if mode == ModeSyslog {
+				l, err := net.Listen("tcp", "127.0.0.1:0")
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() { _ = l.Close() })
+				go func() {
+					conn, err := l.Accept()
+					if err != nil {
+						return
+					}
+					defer conn.Close()
+					r := bufio.NewReader(conn)
+					for {
+						frame, err := r.ReadString('\n')
+						if err != nil {
+							return
+						}
+						if _, line, ok := strings.Cut(frame, " neodesk: "); ok {
+							mu.Lock()
+							sent = append(sent, eventName(t, strings.TrimSuffix(line, "\n")))
+							mu.Unlock()
+						}
+					}
+				}()
+				in.SyslogAddress = ptr("tcp://" + l.Addr().String())
+			}
+			setEvents(t, s, c.ID, in)
+			for _, ty := range types {
+				q.Emit(ctx, integrations.Event{Type: ty, Subject: string(ty), Source: integrations.SourceWazuh})
+			}
+			q.Emit(ctx, integrations.Event{Type: integrations.DeviceOnline, Subject: "own"})
+			q.Step(ctx, nil, nil)
+			if mode == ModeFile {
+				for _, line := range readEventFile(t, s.o.DataDir) {
+					sent = append(sent, eventName(t, line))
+				}
+			}
+			deadline := time.Now().Add(2 * time.Second)
+			for {
+				mu.Lock()
+				n := len(sent)
+				mu.Unlock()
+				if n > 0 || time.Now().After(deadline) {
+					break
+				}
+				time.Sleep(20 * time.Millisecond)
+			}
+			time.Sleep(100 * time.Millisecond)
+			mu.Lock()
+			defer mu.Unlock()
+			if !slices.Equal(sent, []string{"own"}) {
+				t.Fatalf("sent %v, want only own", sent)
+			}
+			want := []string{"skipped", "skipped", "skipped", "skipped", "skipped", "succeeded"}
+			if status := statusOf(t, q, c.ID); !reflect.DeepEqual(status, want) {
+				t.Fatalf("deliveries %v, want %v", status, want)
+			}
+		})
 	}
 }

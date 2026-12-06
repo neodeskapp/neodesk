@@ -461,3 +461,97 @@ func TestAuditEventsKeepTheOrganizationTheyWereSealedWith(t *testing.T) {
 		}
 	})
 }
+
+// What follows from data of another system (auditlog.WithSource) keeps
+// the source: an audit entry written with it (kept in audit_refs) and an
+// event emitted with it go out with Source set, so the Wazuh target skips
+// them; the same without it are NeoDesk's own.
+func TestEventsFromWazuhDataKeepTheirSource(t *testing.T) {
+	eachAudited(t, func(t *testing.T, db *store.DB, log *auditlog.Log) {
+		ctx := context.Background()
+		s := newService(t, db, &clock{t: time.Unix(1_800_000_000, 0)}, &audit{})
+		forward(t, s)
+		webhook(t, s, "https://siem.example/all", AuditEntry)
+		wz := auditlog.WithSource(ctx, SourceWazuh)
+		if err := log.Write(wz, 0, "ticket_created", "Ticket #1 by alert #1", ""); err != nil {
+			t.Fatal(err)
+		}
+		if err := log.Write(ctx, 0, "settings_update", "Settings changed", ""); err != nil {
+			t.Fatal(err)
+		}
+		s.Emit(wz, Event{Type: TicketCreated, Subject: "from wazuh", Key: "t1"})
+		s.Emit(ctx, Event{Type: TicketCreated, Subject: "own", Key: "t2"})
+		forward(t, s)
+		rows, err := db.Query(ctx, `SELECT body FROM integration_events ORDER BY created_ms, id`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := map[string]string{}
+		for rows.Next() {
+			var body string
+			_ = rows.Scan(&body)
+			ev, _ := unmarshalEvent([]byte(body))
+			name := ev.Subject
+			if IsAuditType(ev.Type) {
+				name = auditOf(t, ev).Action
+			}
+			got[name] = ev.Source
+		}
+		rows.Close()
+		want := map[string]string{"ticket_created": SourceWazuh, "settings_update": "", "from wazuh": SourceWazuh, "own": ""}
+		if len(got) != len(want) {
+			t.Fatalf("events %v", got)
+		}
+		for name, source := range want {
+			if src, ok := got[name]; !ok || src != source {
+				t.Errorf("%s: source %q, want %q", name, src, source)
+			}
+		}
+	})
+}
+
+// A rule names its channels (a Router), and a named target gets an event
+// whatever its scope; an event of another system's data (a Wazuh alert)
+// reaches a named target only within its scope, so one organization's
+// alert never reaches another's channel.
+func TestNamedTargetsGetSourcedEventsOnlyInTheirScope(t *testing.T) {
+	eachWithServer(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		s := newService(t, db, &clock{t: time.Unix(1_800_000_000, 0)}, &audit{})
+		mustExec(t, db, `INSERT INTO organizations (id, name, slug) VALUES ('org1', 'Org 1', 'org1'), ('org2', 'Org 2', 'org2')`)
+		r := newReceiver(t, 200)
+		create := func(name string, scope *string, scopeID *string) string {
+			t.Helper()
+			tg, _, err := s.Create(ctx, Input{Kind: KindWebhook, Name: ptr(name), URL: ptr(r.srv.URL), Events: &[]Type{DeviceOffline},
+				ScopeType: scope, ScopeID: scopeID}, "a")
+			if err != nil {
+				t.Fatal(err)
+			}
+			return tg.ID
+		}
+		whole, scoped := create("whole", nil, nil), create("org", ptr(ScopeOrganization), ptr("org1"))
+		s.AddRouter(func(context.Context, Event) []string { return []string{whole, scoped} })
+		sink := &endpoints{s: s}
+		for _, tc := range []struct {
+			name string
+			ev   Event
+			want string
+		}{
+			{"from Wazuh, the target's organization", Event{Type: AlertRaised, OrganizationID: "org1", Source: SourceWazuh}, whole + "," + scoped},
+			{"from Wazuh, another organization", Event{Type: AlertRaised, OrganizationID: "org2", Source: SourceWazuh}, whole},
+			{"from Wazuh, no organization", Event{Type: AlertRaised, Source: SourceWazuh}, whole},
+			{"NeoDesk's own, another organization", Event{Type: AlertRaised, OrganizationID: "org2"}, whole + "," + scoped},
+		} {
+			got, err := sink.Targets(ctx, tc.ev)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sort.Strings(got)
+			w := strings.Split(tc.want, ",")
+			sort.Strings(w)
+			if strings.Join(got, ",") != strings.Join(w, ",") {
+				t.Errorf("%s goes to %v, want %v", tc.name, got, w)
+			}
+		}
+	})
+}
