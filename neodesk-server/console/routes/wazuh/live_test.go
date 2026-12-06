@@ -247,6 +247,18 @@ func TestLiveConnection(t *testing.T) {
 		data(t, a.Do("POST", base+"/"+made.ID+"/test", "{}"), &res)
 		return res
 	}
+	// Right after a change of a role, Wazuh can answer with the old
+	// permissions for a moment (seen in CI, not locally): ask again for up
+	// to half a minute until the change shows
+	testUntil := func(done func(liveResult) bool) liveResult {
+		t.Helper()
+		res := test()
+		for i := 0; i < 30 && !done(res); i++ {
+			time.Sleep(time.Second)
+			res = test()
+		}
+		return res
+	}
 
 	if res := setUp(made.ID); !res.OK {
 		t.Fatalf("setup: %+v", res)
@@ -322,11 +334,16 @@ func TestLiveConnection(t *testing.T) {
 		"index_permissions":   []map[string]any{{"index_patterns": patterns, "allowed_actions": roles.Indexer.Actions}},
 	})
 
-	res = test()
-	var missing []string
-	for _, p := range res.Missing {
-		missing = append(missing, p.String()+strings.Join(p.Denied, ""))
+	missingOf := func(res liveResult) string {
+		var missing []string
+		for _, p := range res.Missing {
+			missing = append(missing, p.String()+strings.Join(p.Denied, ""))
+		}
+		return strings.Join(missing, ",")
 	}
+	const wantMissing = "agent:read on agent:id:*agent:id:001,agent:upgrade on agent:id:*"
+	res = testUntil(func(r liveResult) bool { return missingOf(r) == wantMissing })
+	missing := strings.Split(missingOf(res), ",")
 	if res.OK || strings.Join(missing, ",") != "agent:read on agent:id:*agent:id:001,agent:upgrade on agent:id:*" ||
 		strings.Join(res.Unreadable, ",") != "wazuh-states-vulnerabilities-*" {
 		t.Errorf("narrowed: ok %v missing %v unreadable %v", res.OK, missing, res.Unreadable)
@@ -336,7 +353,7 @@ func TestLiveConnection(t *testing.T) {
 	if r := setUp(made.ID); !r.OK {
 		t.Fatalf("repair: %+v", r)
 	}
-	if res = test(); !res.OK || len(res.Missing) != 0 || len(res.Unreadable) != 0 {
+	if res = testUntil(func(r liveResult) bool { return r.OK }); !res.OK || len(res.Missing) != 0 || len(res.Unreadable) != 0 {
 		t.Errorf("after the repair: ok %v missing %v unreadable %v", res.OK, res.Missing, res.Unreadable)
 	}
 	if adm.find("policies", "ops-deny-001") == nil {
