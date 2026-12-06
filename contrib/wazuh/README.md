@@ -296,10 +296,13 @@ Panels for specific event types fill in as those events reach the alerts index.
 Panel titles and labels are in English. When several installations share the
 same Wazuh index, open a cell in **Alerts by installation** and use **Filter
 for value** to narrow the overview to that installation. The installation ID
-is the one NeoDesk includes with each event. Correlation panels recognize the
-pack's rule descriptions at any exported rule base. If you replace a
-correlation rule's description locally, update the panel's filter and chart
-series query to match.
+is the one NeoDesk includes with each event. Correlation panels recognize
+`neodesk_correlation` at any exported rule base and match the original
+descriptions for alerts already in the index. You can rename an overridden
+rule and keep it in the panels by retaining `neodesk` and `neodesk_correlation`,
+plus `neodesk_signin` for the two brute-force rules. Import the dashboards
+with overwrite enabled before updating the pack and your overrides, or
+update in either order if you use the shipped descriptions.
 The dashboard file references your tenant's existing `wazuh-alerts-*`
 index pattern.
 
@@ -600,7 +603,7 @@ example eight failures in ten minutes:
     <mitre>
       <id>T1110</id>
     </mitre>
-    <group>neodesk_signin,authentication_failures,</group>
+    <group>neodesk,neodesk_correlation,neodesk_signin,authentication_failures,</group>
   </rule>
 </group>
 ```
