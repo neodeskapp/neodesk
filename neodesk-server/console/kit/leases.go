@@ -58,6 +58,8 @@ const (
 	// LeaseWazuhOrganizations: marking and, after a day, deleting the
 	// Wazuh connections of deleted organizations (wazuh.Service.Run)
 	LeaseWazuhOrganizations = "wazuh-organizations"
+	// LeaseWazuhFile owns writes to the Wazuh agent's event file.
+	LeaseWazuhFile = "wazuh-file"
 	// LeaseCompanionImport: the automatic import of new Companion releases
 	// and the rebuild of embedded profiles it starts (companionupdates)
 	LeaseCompanionImport = "companion-import"

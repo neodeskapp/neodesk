@@ -14,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 )
 
 func data(t *testing.T, res routetest.Answer, into any) {
@@ -292,5 +293,45 @@ func TestConnectionSettingsAreRefusedByField(t *testing.T) {
 	}
 	if res := a.Do("POST", base+"/wzc_gone/test", `{}`); res.Status != http.StatusNotFound {
 		t.Errorf("a connection that is not there: %d", res.Status)
+	}
+}
+
+func TestEventTargetRoutes(t *testing.T) {
+	w := routetest.New(t, routetest.Options{})
+	admin := w.As("admin")
+	var c core.View
+	data(t, admin.Do("POST", base, `{"name":"Target","api_url":"https://wazuh.example.org"}`), &c)
+	path := base + "/" + c.ID + "/events"
+	var target core.EventTarget
+	data(t, admin.Do("GET", path, ""), &target)
+	if target.Mode != core.ModeFile || target.Enabled {
+		t.Fatalf("default target: %+v", target)
+	}
+	data(t, admin.Do("PATCH", path, `{"enabled":true,"events":["device.online"]}`), &target)
+	if !target.Enabled || len(target.Events) != 1 || target.Events[0] != integrations.DeviceOnline {
+		t.Fatalf("updated target: %+v", target)
+	}
+	if bad := admin.Do("PATCH", path, `{"mode":"syslog","syslog_address":"tls://wazuh.example.org:514"}`); bad.Status != http.StatusBadRequest {
+		t.Fatalf("TLS syslog setting: HTTP %d", bad.Status)
+	}
+	q := w.Server.Deps().Integrations
+	q.Emit(t.Context(), integrations.Event{Type: integrations.DeviceOnline, Subject: "Test event"})
+	q.Step(t.Context(), nil, nil)
+	var log struct {
+		Deliveries []integrations.Delivery `json:"deliveries"`
+	}
+	data(t, admin.Do("GET", path+"/deliveries?limit=1", ""), &log)
+	if len(log.Deliveries) != 1 || log.Deliveries[0].Status != integrations.StatusSucceeded {
+		t.Fatalf("delivery log: %+v", log)
+	}
+	var detail struct {
+		Event integrations.Event `json:"event"`
+	}
+	data(t, admin.Do("GET", path+"/deliveries/"+log.Deliveries[0].ID, ""), &detail)
+	if detail.Event.Subject != "Test event" {
+		t.Fatalf("delivery event: %+v", detail.Event)
+	}
+	if denied := w.As("viewer").Do("GET", path, ""); denied.Status != http.StatusForbidden {
+		t.Fatalf("viewer got HTTP %d", denied.Status)
 	}
 }

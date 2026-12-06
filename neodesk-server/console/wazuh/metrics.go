@@ -6,12 +6,21 @@ import (
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/encode"
 )
 
 // The neodesk_wazuh_* metrics: the requests each connection sent and how
 // they ended, and how long its requests waited for its budget. Later
 // parts add lag, imported alerts, agents by state and links.
 var (
+	eventsDesc = prometheus.NewDesc("neodesk_wazuh_events_total",
+		"Event delivery attempts by connection, mode and result", []string{"connection", "mode", "result"}, nil)
+	eventLagDesc = prometheus.NewDesc("neodesk_wazuh_event_lag_seconds",
+		"Age of the most recently acknowledged Wazuh event", []string{"connection", "mode"}, nil)
+	encodeChecksDesc = prometheus.NewDesc("neodesk_wazuh_encode_check_failures_total",
+		"Encoded events refused by the Wazuh field catalogue", nil, nil)
 	requestsDesc = prometheus.NewDesc("neodesk_wazuh_requests_total",
 		"Requests to Wazuh by connection, target (api or indexer) and result (ok, partial, failed, denied, rate_limited, error)",
 		[]string{"connection", "target", "result"}, nil)
@@ -43,10 +52,15 @@ type metrics struct {
 	waited   map[string]float64
 	limits   map[string]float64
 	waiting  func() map[string]int
+	events   map[requestKey]float64
+	eventLag map[[2]string]float64
 }
 
 func newMetrics() *metrics {
-	return &metrics{requests: map[requestKey]float64{}, waited: map[string]float64{}, limits: map[string]float64{}}
+	return &metrics{
+		requests: map[requestKey]float64{}, waited: map[string]float64{}, limits: map[string]float64{},
+		events: map[requestKey]float64{}, eventLag: map[[2]string]float64{},
+	}
 }
 
 func (m *metrics) request(connection, target, result string) {
@@ -70,6 +84,29 @@ func (m *metrics) limited(connection string) {
 	m.limits[connection]++
 }
 
+func (s *Service) countEvents(id, mode string, events []integrations.Event, attempts []integrations.Attempt, took time.Duration) {
+	m := s.metrics
+	now := s.o.Now()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for i, a := range attempts {
+		result := "retry"
+		switch {
+		case a.Unattempted:
+			continue
+		case a.OK:
+			result = "delivered"
+			m.eventLag[[2]string{id, mode}] = max(0, now.Sub(events[i].OccurredAt.Time).Seconds())
+		case a.Skipped:
+			result = "skipped"
+		case a.Final:
+			result = "failed"
+		}
+		attempts[i].Duration = took / time.Duration(len(attempts))
+		m.events[requestKey{id, mode, result}]++
+	}
+}
+
 // Collector is the package's metrics for a Prometheus registry.
 type Collector struct{ m *metrics }
 
@@ -79,6 +116,9 @@ func (c *Collector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- waitDesc
 	ch <- waitingDesc
 	ch <- limitedDesc
+	ch <- eventsDesc
+	ch <- eventLagDesc
+	ch <- encodeChecksDesc
 }
 
 // Collect implements prometheus.Collector.
@@ -107,6 +147,13 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 	for conn, n := range c.m.limits {
 		ch <- prometheus.MustNewConstMetric(limitedDesc, prometheus.CounterValue, n, conn)
 	}
+	for k, n := range c.m.events {
+		ch <- prometheus.MustNewConstMetric(eventsDesc, prometheus.CounterValue, n, k.connection, k.target, k.result)
+	}
+	for k, lag := range c.m.eventLag {
+		ch <- prometheus.MustNewConstMetric(eventLagDesc, prometheus.GaugeValue, lag, k[0], k[1])
+	}
+	ch <- prometheus.MustNewConstMetric(encodeChecksDesc, prometheus.CounterValue, float64(encode.CheckFailures()))
 	waiting := c.m.waiting
 	c.m.mu.Unlock()
 	if waiting != nil {

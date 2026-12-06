@@ -494,75 +494,189 @@ func resultOf(status int) string {
 // (nothing done) is an error; "error" 2 (part done) is a KindPartial
 // error unless partialOK, when the caller reads the failed items itself.
 func (c *v4) call(ctx context.Context, method, path string, q url.Values, body any, partialOK bool) (*envelope, error) {
+	res, err := c.sendAPI(ctx, method, path, q, body, nil)
+	if err != nil {
+		return nil, err
+	}
+	if res.Status < 200 || res.Status >= 300 {
+		c.api.count(resultOf(res.Status))
+		return nil, apiError(res.Status, res.Body)
+	}
+	var env envelope
+	if err := json.Unmarshal(res.Body, &env); err != nil {
+		c.api.count(ResultFailed)
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: res.Status, Message: "the answer is not JSON"}
+	}
+	if env.Error == 0 {
+		c.api.count(ResultOK)
+		return &env, nil
+	}
+	var d itemsData
+	_ = json.Unmarshal(env.Data, &d)
+	failed := d.failures()
+	code := 0
+	if len(failed) > 0 {
+		code = failed[0].Code
+	}
+	if env.Error == 2 {
+		c.api.count(ResultPartial)
+		if partialOK {
+			return &env, nil
+		}
+		return &env, &RequestError{Target: TargetAPI, Kind: KindPartial, Status: res.Status, Code: code, Failed: failed,
+			Message: fmt.Sprintf("Wazuh did only part of it: %d of %d failed (%s)", d.TotalFailed, d.Total+d.TotalFailed, codeText(TargetAPI, code, res.Status))}
+	}
+	c.api.count(ResultFailed)
+	return &env, &RequestError{Target: TargetAPI, Kind: KindFailed, Status: res.Status, Code: code, Failed: failed,
+		Message: codeText(TargetAPI, code, res.Status)}
+}
+
+// sendAPI renews a stale token once. It charges the event budget at
+// each actual attempt when the caller provides a reservation function.
+func (c *v4) sendAPI(ctx context.Context, method, path string, q url.Values, body any, reserve func(context.Context) error) (*answer, error) {
 	for attempt := 0; ; attempt++ {
 		token, err := c.token(ctx)
 		if err != nil {
 			return nil, err
 		}
-		res, err := c.api.send(ctx, method, path, q, body, bearer(token))
+		res, err := c.api.sendBefore(ctx, method, path, q, body, bearer(token), reserve)
 		if err != nil {
 			return nil, err
 		}
-		if res.Status == http.StatusUnauthorized && attempt == 0 && !c.admin {
-			c.api.count(ResultDenied)
-			c.tokens.dropToken(c.tokenKey(), token)
-			continue
+		if res.Status != http.StatusUnauthorized || attempt > 0 || c.admin {
+			return res, nil
 		}
-		if res.Status < 200 || res.Status >= 300 {
-			c.api.count(resultOf(res.Status))
-			return nil, apiError(res.Status, res.Body)
-		}
-		var env envelope
-		if err := json.Unmarshal(res.Body, &env); err != nil {
-			c.api.count(ResultFailed)
-			return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: res.Status, Message: "the answer is not JSON"}
-		}
-		if env.Error == 0 {
-			c.api.count(ResultOK)
-			return &env, nil
-		}
-		var d itemsData
-		_ = json.Unmarshal(env.Data, &d)
-		failed := d.failures()
-		code := 0
-		if len(failed) > 0 {
-			code = failed[0].Code
-		}
-		if env.Error == 2 {
-			c.api.count(ResultPartial)
-			if partialOK {
-				return &env, nil
-			}
-			return &env, &RequestError{Target: TargetAPI, Kind: KindPartial, Status: res.Status, Code: code, Failed: failed,
-				Message: fmt.Sprintf("Wazuh did only part of it: %d of %d failed (%s)", d.TotalFailed, d.Total+d.TotalFailed, codeText(TargetAPI, code, res.Status))}
-		}
-		c.api.count(ResultFailed)
-		return &env, &RequestError{Target: TargetAPI, Kind: KindFailed, Status: res.Status, Code: code, Failed: failed,
-			Message: codeText(TargetAPI, code, res.Status)}
+		c.api.count(ResultDenied)
+		c.tokens.dropToken(c.tokenKey(), token)
 	}
 }
 
-func (c *v4) Info(ctx context.Context) (Info, error) {
-	var info Info
+func eventAPIReason(raw string) string {
+	v, ok := ParseVersion(raw)
+	for _, cap := range v4Capabilities {
+		if cap.id == "events_api" && (!ok || v.Major != cap.since.Major || !v.AtLeast(cap.since)) {
+			return "Sending events through the API requires Wazuh 4.6 or later in the 4.x series."
+		}
+	}
+	return ""
+}
+
+// IngestEvents matches Wazuh's echoed lines against exactly the request
+// sent. Neither the echoed lines nor Wazuh's error text leave this method.
+func (c *v4) IngestEvents(ctx context.Context, lines []string, reserve func(context.Context) error) ([]EventReceipt, error) {
+	if len(lines) == 0 || len(lines) > MaxEventBatch {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "send between 1 and 100 lines"}
+	}
+	body := struct {
+		Events []string `json:"events"`
+	}{lines}
+	res, err := c.sendAPI(ctx, http.MethodPost, "/events", nil, body, reserve)
+	if err != nil {
+		return nil, err
+	}
+	if res.Status != http.StatusOK {
+		c.api.count(resultOf(res.Status))
+		return nil, apiError(res.Status, res.Body)
+	}
+	invalid := func() ([]EventReceipt, error) {
+		c.api.count(ResultFailed)
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: res.Status, Message: "the answer does not account for the submitted lines"}
+	}
+	var env struct {
+		Error *int `json:"error"`
+		Data  struct {
+			Affected []string `json:"affected_items"`
+			Failed   []struct {
+				ID    []string `json:"id"`
+				Error struct {
+					Code int `json:"code"`
+				} `json:"error"`
+			} `json:"failed_items"`
+			TotalAffected int `json:"total_affected_items"`
+			TotalFailed   int `json:"total_failed_items"`
+		} `json:"data"`
+	}
+	if json.Unmarshal(res.Body, &env) != nil || env.Error == nil || *env.Error < 0 || *env.Error > 2 {
+		return invalid()
+	}
+	d := env.Data
+	if len(d.Affected) != d.TotalAffected || d.TotalAffected+d.TotalFailed != len(lines) {
+		return invalid()
+	}
+	positions := make(map[string]int, len(lines))
+	for i, line := range lines {
+		if _, duplicate := positions[line]; duplicate {
+			return invalid()
+		}
+		positions[line] = i
+	}
+	receipts := make([]EventReceipt, len(lines))
+	match := func(line string, receipt EventReceipt) bool {
+		i, ok := positions[line]
+		if ok {
+			receipts[i] = receipt
+			delete(positions, line)
+		}
+		return ok
+	}
+	for _, line := range d.Affected {
+		if !match(line, EventReceipt{Accepted: true}) {
+			return invalid()
+		}
+	}
+	for _, failed := range d.Failed {
+		code := failed.Error.Code
+		for _, line := range failed.ID {
+			// 1012 means analysisd can't fit this line. Socket errors and
+			// unexpected error codes can clear when the receiver recovers.
+			if !match(line, EventReceipt{Final: code == 1012, Code: code}) {
+				return invalid()
+			}
+		}
+	}
+	if len(positions) != 0 {
+		return invalid()
+	}
+	switch {
+	case d.TotalFailed == 0:
+		c.api.count(ResultOK)
+	case d.TotalAffected == 0:
+		c.api.count(ResultFailed)
+	default:
+		c.api.count(ResultPartial)
+	}
+	return receipts, nil
+}
+
+func (c *v4) apiVersion(ctx context.Context) (Version, string, error) {
 	env, err := c.call(ctx, http.MethodGet, "/", nil, nil, false)
 	if err != nil {
-		return info, err
+		return Version{}, "", err
 	}
 	var root struct {
 		APIVersion string `json:"api_version"`
 		Hostname   string `json:"hostname"`
 	}
 	if err := json.Unmarshal(env.Data, &root); err != nil {
-		return info, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the answer names no version"}
+		return Version{}, "", &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the answer names no version"}
 	}
 	v, ok := ParseVersion(root.APIVersion)
 	if !ok {
-		return info, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the version in the answer can't be read"}
+		return Version{}, "", &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the version in the answer can't be read"}
+	}
+	return v, root.Hostname, nil
+}
+
+func (c *v4) Info(ctx context.Context) (Info, error) {
+	var info Info
+	v, host, err := c.apiVersion(ctx)
+	if err != nil {
+		return info, err
 	}
 	info.Version = v
-	if hostName.MatchString(root.Hostname) {
-		info.Hostname = root.Hostname
-	} else if root.Hostname != "" {
+	if hostName.MatchString(host) {
+		info.Hostname = host
+	} else if host != "" {
 		info.Hidden = append(info.Hidden, "hostname")
 	}
 	// The cluster: without cluster:status it stays unknown, which the

@@ -127,6 +127,9 @@ func Ensure(ctx context.Context, db *store.DB) error {
 			return fmt.Errorf("wazuh: %w", err)
 		}
 	}
+	if err := ensureEventSettings(ctx, db); err != nil {
+		return fmt.Errorf("wazuh events: %w", err)
+	}
 	return nil
 }
 

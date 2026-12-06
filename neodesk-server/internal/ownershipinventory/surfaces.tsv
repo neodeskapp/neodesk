@@ -425,6 +425,9 @@ console-http	GET /api/integrations/targets/{id}	console/routes/integrations/rout
 console-http	GET /api/integrations/targets/{id}/deliveries	console/routes/integrations/routes.go	tenant-resource
 console-http	GET /api/integrations/wazuh/connections	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}	console/routes/wazuh/routes.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}/events	console/routes/wazuh/routes.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries	console/routes/wazuh/routes.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries/{deliveryId}	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/roles	console/routes/wazuh/routes.go	platform
 console-http	GET /api/inventory	console/routes/inventory/routes.go	device
 console-http	GET /api/inventory/inventory/{id}	console/routes/inventory/routes.go	device
@@ -798,6 +801,7 @@ console-http	PATCH /api/folders/{id}/site	console/routes/sites/routes.go	tenant-
 console-http	PATCH /api/integrations/mail-intake/mailboxes/{id}	console/routes/mailintake/routes.go	tenant-resource
 console-http	PATCH /api/integrations/targets/{id}	console/routes/integrations/routes.go	tenant-resource
 console-http	PATCH /api/integrations/wazuh/connections/{id}	console/routes/wazuh/routes.go	platform
+console-http	PATCH /api/integrations/wazuh/connections/{id}/events	console/routes/wazuh/routes.go	platform
 console-http	PATCH /api/maintenance/windows/{id}	console/routes/maintenance/routes.go	tenant-resource
 console-http	PATCH /api/nd/policies/{id}	console/routes/dataguard/routes.go	tenant-resource
 console-http	PATCH /api/nd/rules/{id}	console/routes/automation/routes.go	tenant-resource
@@ -1758,6 +1762,7 @@ job	server attestation runs	console/routes/serverattestation/routes	platform-job
 job	session cleanup	console/server	platform-job
 job	session events	console/server	tenant-job
 job	sign-in housekeeping	console/routes/auth/routes	platform-job
+job	wazuh file	console/server	tenant-job
 job	wazuh organizations	console/server	tenant-job
 listener-http	api/metrics_listener.go: /	api/metrics_listener	public
 listener-http	api/metrics_listener.go: GET /metrics	api/metrics_listener	platform

@@ -2,11 +2,14 @@ package integrations
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"sync"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 // OrderedSink is a sink whose targets take their events one after the
@@ -24,10 +27,17 @@ import (
 // feed emits the audit log in the order of its chain.
 type OrderedSink interface {
 	Sink
-	// DeliverBatch hands the events to the target in order, one delivery
-	// each. It returns how many the target took, and for the one after
-	// them that it didn't take, the attempt (unused when all went).
-	DeliverBatch(ctx context.Context, targetID string, ds []*Delivery, evs []Event) (int, Attempt)
+	// SendOrdered sends the batch in order. Each returned result belongs
+	// to the corresponding event. A batch can end early or contain a
+	// retry among acknowledgments when the receiver accepts only part.
+	SendOrdered(ctx context.Context, targetID string, evs []Event, ds []*Delivery) []Attempt
+}
+
+// DurableOrderedSink retains pending deliveries until they are handled.
+// Ready lets it pause a target without changing the pending deliveries.
+type DurableOrderedSink interface {
+	OrderedSink
+	Ready(ctx context.Context, targetID string) bool
 }
 
 const (
@@ -104,6 +114,10 @@ func (s *Service) orderedTargets(ctx context.Context, sink string) ([]string, er
 // target, and the ones after it are locked before anything is sent.
 func (s *Service) sendOrdered(ctx context.Context, k OrderedSink, target string) {
 	now := ms(s.o.Now())
+	durable, keepPending := k.(DurableOrderedSink)
+	if keepPending && !durable.Ready(ctx, target) {
+		return
+	}
 	head, err := scanDelivery(s.o.DB.QueryRow(ctx, `SELECT `+deliveryColumns+` FROM integration_deliveries
 		WHERE sink = ? AND target_id = ? AND status = 'pending' ORDER BY event_id, id LIMIT 1`, k.Name(), target))
 	if err != nil {
@@ -112,19 +126,32 @@ func (s *Service) sendOrdered(ctx context.Context, k OrderedSink, target string)
 	if int64(head.Next) > now {
 		return
 	}
-	if now-int64(head.Created) > keepDeliveries.Milliseconds() {
+	lock := s.id + ":" + uuid.NewString()
+	if !keepPending && now-int64(head.Created) > keepDeliveries.Milliseconds() {
 		// a target down for longer than the log is kept: this one goes,
 		// the next one is tried
-		if s.claimOne(ctx, head.ID, now) {
-			s.recordOrdered(ctx, head, Attempt{Err: "not delivered within 30 days", Final: true}, false)
+		if s.claimOne(ctx, head.ID, now, lock) {
+			s.finishOrdered(ctx, k.Name(), []*Delivery{head}, []Attempt{{Err: "not delivered within 30 days", Final: true}}, lock, false)
+			s.unlock(ctx, lock)
 			s.poke()
 		}
 		return
 	}
-	lock := s.id + ":" + uuid.NewString()
 	until := now + lockFor.Milliseconds()
-	res, err := s.o.DB.Exec(ctx, `UPDATE integration_deliveries SET locked_until_ms = ?, locked_by = ?
-		WHERE id = ? AND status = 'pending' AND locked_until_ms < ?`, until, lock, head.ID, now)
+	// Recheck the head in the claim. Another worker may have finished it
+	// between our SELECT and UPDATE, or moved its next attempt back.
+	query := `UPDATE integration_deliveries SET locked_until_ms = ?, locked_by = ?
+		WHERE id = ? AND status = 'pending' AND next_ms <= ? AND locked_until_ms < ?
+		AND NOT EXISTS (SELECT 1 FROM integration_deliveries earlier WHERE earlier.sink = ?
+			AND earlier.target_id = ? AND earlier.status = 'pending' AND earlier.event_id < ?)`
+	args := []any{until, lock, head.ID, now, now, k.Name(), target, head.EventID}
+	if keepPending {
+		// Workers fan out events concurrently. Wait until older events
+		// have all been routed before delivering this one.
+		query += ` AND NOT EXISTS (SELECT 1 FROM integration_events WHERE state <> 2 AND id < ?)`
+		args = append(args, head.EventID)
+	}
+	res, err := s.o.DB.Exec(ctx, query, args...)
 	if err != nil {
 		s.logError("Locking an ordered delivery:", err)
 		return
@@ -132,13 +159,23 @@ func (s *Service) sendOrdered(ctx context.Context, k OrderedSink, target string)
 	if n, _ := res.RowsAffected(); n == 0 {
 		return // another instance sends to this target
 	}
+	// Stop the batch at any hole, including an event an earlier fan-out
+	// still owns or a refused line whose retry is not due.
+	tail := `SELECT id FROM integration_deliveries WHERE sink = ? AND target_id = ? AND status = 'pending'
+		AND event_id > ? AND event_id < COALESCE((SELECT MIN(event_id) FROM integration_deliveries
+			WHERE sink = ? AND target_id = ? AND status = 'pending' AND event_id > ?
+			AND (locked_until_ms >= ? OR next_ms > ?)), 'z')`
+	args = []any{until, lock, k.Name(), target, head.EventID, k.Name(), target, head.EventID, now, now}
+	if keepPending {
+		tail += ` AND event_id < COALESCE((SELECT MIN(id) FROM integration_events WHERE state <> 2), 'z')`
+	}
+	tail += ` ORDER BY event_id, id LIMIT ?`
+	args = append(args, orderedBatch-1, now)
 	if _, err := s.o.DB.Exec(ctx, `UPDATE integration_deliveries SET locked_until_ms = ?, locked_by = ?
-		WHERE id IN (SELECT id FROM integration_deliveries WHERE sink = ? AND target_id = ? AND status = 'pending'
-			AND locked_until_ms < ? AND event_id > ? ORDER BY event_id, id LIMIT ?)
-		AND status = 'pending' AND locked_until_ms < ?`,
-		until, lock, k.Name(), target, now, head.EventID, orderedBatch-1, now); err != nil {
+		WHERE id IN (`+tail+`) AND status = 'pending' AND locked_until_ms < ?`, args...); err != nil {
 		s.logError("Locking ordered deliveries:", err)
 	}
+
 	rows, err := s.o.DB.Query(ctx, `SELECT `+deliveryColumns+` FROM integration_deliveries WHERE locked_by = ? ORDER BY event_id, id`, lock)
 	if err != nil {
 		s.unlock(ctx, lock)
@@ -163,47 +200,51 @@ func (s *Service) sendOrdered(ctx context.Context, k OrderedSink, target string)
 	for i, d := range ds {
 		ev, err := loadEvent(ctx, s.o.DB, d.EventID)
 		if err != nil {
-			// an event that is gone can't go out: give up on it alone
-			if i == 0 {
-				s.recordOrdered(ctx, d, Attempt{Err: "the event is gone", Final: true}, false)
-				s.unlock(ctx, lock)
+			if i == 0 && errors.Is(err, ErrNotFound) {
+				s.finishOrdered(ctx, k.Name(), []*Delivery{d}, []Attempt{{Err: "the event is gone", Final: true}}, lock, false)
 				s.poke()
-				return
 			}
 			ds = ds[:i]
 			break
 		}
 		evs = append(evs, ev)
 	}
+	if len(ds) == 0 {
+		s.unlock(ctx, lock)
+		return
+	}
 	sendCtx, cancel := context.WithTimeout(ctx, orderedTime)
-	start := time.Now()
-	n, a := k.DeliverBatch(sendCtx, target, ds, evs)
-	// a round that ran out of time is no failure of the target
+	results := k.SendOrdered(sendCtx, target, evs, ds)
 	outOfTime := sendCtx.Err() != nil
 	cancel()
-	if n > len(ds) {
-		n = len(ds)
+	if len(results) > len(ds) {
+		results = results[:len(ds)]
 	}
 	wctx := context.WithoutCancel(ctx)
-	if n > 0 {
-		took := time.Since(start) / time.Duration(n)
-		for i, d := range ds[:n] {
-			s.recordOrdered(wctx, d, Attempt{OK: true, Duration: took}, i == n-1)
+	if len(results) > 0 {
+		if outOfTime {
+			// A round that ran out of time is no failure of the target.
+			for i := range results {
+				if !results[i].OK && !results[i].Final && !results[i].Skipped {
+					results[i].Unattempted = true
+				}
+			}
 		}
-	}
-	if n < len(ds) && ctx.Err() == nil && !outOfTime {
-		s.recordOrdered(wctx, ds[n], a, true)
+		s.finishOrdered(wctx, k.Name(), ds, results, lock, !keepPending)
 	}
 	s.unlock(wctx, lock)
-	if n > 0 {
-		s.poke() // the next ones of this target may go now
+	for _, result := range results {
+		if result.OK || result.Final || result.Skipped {
+			s.poke()
+			break
+		}
 	}
 }
 
 // claimOne locks one delivery for this instance; false when another has it.
-func (s *Service) claimOne(ctx context.Context, id string, now int64) bool {
+func (s *Service) claimOne(ctx context.Context, id string, now int64, lock string) bool {
 	res, err := s.o.DB.Exec(ctx, `UPDATE integration_deliveries SET locked_until_ms = ?, locked_by = ?
-		WHERE id = ? AND status = 'pending' AND locked_until_ms < ?`, now+lockFor.Milliseconds(), s.id, id, now)
+		WHERE id = ? AND status = 'pending' AND locked_until_ms < ?`, now+lockFor.Milliseconds(), lock, id, now)
 	if err != nil {
 		return false
 	}
@@ -215,10 +256,44 @@ func (s *Service) unlock(ctx context.Context, lock string) {
 	_, _ = s.o.DB.Exec(context.WithoutCancel(ctx), `UPDATE integration_deliveries SET locked_until_ms = 0, locked_by = '' WHERE locked_by = ?`, lock)
 }
 
-// recordOrdered records one attempt of an ordered delivery.
-// note says to keep the outcome on the target too (once per round).
-func (s *Service) recordOrdered(ctx context.Context, d *Delivery, a Attempt, note bool) {
+// finishOrdered saves acknowledgments together while the head is still
+// locked. A partial batch can acknowledge lines after one that must retry.
+func (s *Service) finishOrdered(ctx context.Context, sink string, ds []*Delivery, results []Attempt, lock string, note bool) {
 	now := s.o.Now()
+	err := s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		for i, a := range results {
+			if a.Unattempted {
+				continue
+			}
+			if err := s.recordOrdered(ctx, tx, ds[i], a, now, lock); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		s.logError("Recording ordered "+sink+" deliveries:", err)
+		return
+	}
+	if note {
+		// Syslog records a successful prefix before an error in the
+		// same round, which starts a fresh run of failures.
+		ok, failed := false, false
+		for _, a := range results {
+			if !a.Unattempted {
+				ok, failed = ok || a.OK, failed || !a.OK
+			}
+		}
+		if ok {
+			s.noteOutcome(ctx, ds[0].TargetID, true, now)
+		}
+		if failed {
+			s.noteOutcome(ctx, ds[0].TargetID, false, now)
+		}
+	}
+}
+
+func (s *Service) recordOrdered(ctx context.Context, q store.Querier, d *Delivery, a Attempt, now time.Time, lock string) error {
 	d.Attempts++
 	d.LastStatus = a.Status
 	d.LastError = clip(a.Err, 500)
@@ -227,6 +302,8 @@ func (s *Service) recordOrdered(ctx context.Context, d *Delivery, a Attempt, not
 	switch {
 	case a.OK:
 		d.Status = StatusSucceeded
+	case a.Skipped:
+		d.Status = StatusSkipped
 	case a.Final:
 		d.Status = StatusFailed
 	default:
@@ -237,13 +314,15 @@ func (s *Service) recordOrdered(ctx context.Context, d *Delivery, a Attempt, not
 		}
 		d.Next = httpx.MilliTime(ms(now.Add(wait)))
 	}
-	if _, err := s.o.DB.Exec(ctx, `UPDATE integration_deliveries SET status = ?, attempts = ?, next_ms = ?, locked_until_ms = 0,
-		locked_by = '', last_status = ?, last_error = ?, response_excerpt = ?, duration_ms = ?, updated_ms = ? WHERE id = ?`,
-		d.Status, d.Attempts, d.Next, d.LastStatus, d.LastError, d.ResponseExcerpt, d.DurationMS, ms(now), d.ID); err != nil {
-		s.logError("Recording delivery "+d.ID+":", err)
-		return
+	res, err := q.Exec(ctx, `UPDATE integration_deliveries SET status = ?, attempts = ?, next_ms = ?,
+		last_status = ?, last_error = ?, response_excerpt = ?, duration_ms = ?, updated_ms = ?
+		WHERE id = ? AND locked_by = ?`,
+		d.Status, d.Attempts, d.Next, d.LastStatus, d.LastError, d.ResponseExcerpt, d.DurationMS, ms(now), d.ID, lock)
+	if err != nil {
+		return err
 	}
-	if note {
-		s.noteOutcome(ctx, d.TargetID, a.OK, now)
+	if n, err := res.RowsAffected(); err != nil || n != 1 {
+		return sql.ErrNoRows
 	}
+	return nil
 }

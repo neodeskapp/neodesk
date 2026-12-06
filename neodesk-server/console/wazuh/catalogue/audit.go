@@ -517,4 +517,5 @@ var auditRows = []def{
 	row(705, "wazuh_connection_set_up", Admin, 7, tAuthChange, "NeoDesk's users set up on a Wazuh server"),
 	row(706, "wazuh_connection_tested", Admin, 3, tNone, "Wazuh connection tested"),
 	row(707, "device_token_refused", Security, 3, tDetect, "Device tokens refused again and again from one address, recorded").anonymous(),
+	row(708, "wazuh_events_changed", Admin, 7, tConfig, "Settings for sending events to Wazuh changed"),
 }

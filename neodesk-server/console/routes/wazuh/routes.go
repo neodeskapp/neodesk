@@ -50,6 +50,11 @@ func Register(d *kit.Deps) {
 	r.Delete(base+"/{id}", h.remove, d.RequireAuth, perm)
 	r.Post(base+"/{id}/test", h.test, d.RequireAuth, perm)
 	r.Post(base+"/{id}/setup", h.setup, d.RequireAuth, perm)
+	const events = base + "/{id}/events"
+	r.Get(events, h.eventTarget, d.RequireAuth, perm)
+	r.Patch(events, h.updateEvents, d.RequireAuth, perm)
+	r.Get(events+"/deliveries", h.eventDeliveries, d.RequireAuth, perm)
+	r.Get(events+"/deliveries/{deliveryId}", h.eventDelivery, d.RequireAuth, perm)
 	r.Get("/api/integrations/wazuh/roles", h.roles, d.RequireAuth, perm)
 }
 

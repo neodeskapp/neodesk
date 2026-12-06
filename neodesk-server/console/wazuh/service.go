@@ -32,8 +32,12 @@ type Options struct {
 	Audit func(ctx context.Context, action, details string)
 	// Lease reports whether this instance runs the organization job; nil
 	// always does.
-	Lease func() bool
-	Now   func() time.Time
+	Lease   func() bool
+	Now     func() time.Time
+	DataDir string
+	// FileGroup is the numeric Unix group of the Wazuh agent.
+	FileGroup *int
+	FileLease func() bool
 }
 
 // Service keeps the connections and makes their clients.
@@ -44,6 +48,7 @@ type Service struct {
 
 	mu      sync.Mutex
 	buckets map[string]*bucket
+	file    eventFile
 }
 
 // New makes the service. Call Ensure on the database first.

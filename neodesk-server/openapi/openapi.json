@@ -22407,6 +22407,443 @@
     "x-command": "neodesk wazuh test"
    }
   },
+  "/api/integrations/wazuh/connections/{id}/events": {
+   "get": {
+    "operationId": "wazuhEventsShow",
+    "summary": "Show the event target of a Wazuh connection",
+    "description": "Includes the target settings, readiness and which event types the connection can subscribe to.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhEventTarget"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no matching connection or delivery.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "The server could not complete the request.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Connections to Wazuh servers are unavailable.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh events-show"
+   },
+   "patch": {
+    "operationId": "wazuhEventsUpdate",
+    "summary": "Change the event target of a Wazuh connection",
+    "description": "Pass the fields to change with -f key=value, -F key=json or --data JSON. Pending deliveries keep their place when the mode changes. One connection can reserve the server's event file. Organization targets receive only events from their organization and exclude audit entries and sign-ins. Writes wazuh_events_changed to the audit log.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhEventTarget"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "400": {
+      "description": "The settings are invalid or the connection's organization is missing.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "There is no matching connection or delivery.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The connection changed or its setup is running.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "The server could not complete the request.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Connections to Wazuh servers are unavailable.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh events-update",
+    "requestBody": {
+     "description": "The fields to change. Omitted fields keep their saved values.",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WazuhEventTargetInput"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/events/deliveries": {
+   "get": {
+    "operationId": "wazuhEventsDeliveries",
+    "summary": "List deliveries to the Wazuh event target",
+    "description": "Lists the newest deliveries, including attempts that are waiting, succeeded, skipped or failed.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "description": "Maximum number of rows. The default is 50.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 200,
+       "default": 50
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "deliveries": {
+             "type": "array",
+             "description": "The newest delivery rows.",
+             "items": {
+              "$ref": "#/components/schemas/IntegrationDelivery"
+             }
+            }
+           },
+           "required": [
+            "deliveries"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no matching connection or delivery.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "The server could not complete the request.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Connections to Wazuh servers are unavailable.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh events-deliveries"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/events/deliveries/{deliveryId}": {
+   "get": {
+    "operationId": "wazuhEventsDelivery",
+    "summary": "Show a Wazuh delivery and its event",
+    "description": "The delivery record and the event that was queued for it.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "deliveryId",
+      "in": "path",
+      "required": true,
+      "description": "The delivery's ID (see wazuh events-deliveries)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "delivery": {
+             "$ref": "#/components/schemas/IntegrationDelivery"
+            },
+            "event": {
+             "$ref": "#/components/schemas/IntegrationEvent"
+            }
+           },
+           "required": [
+            "delivery",
+            "event"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no matching connection or delivery.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "The server could not complete the request.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Connections to Wazuh servers are unavailable.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh events-delivery"
+   }
+  },
   "/api/integrations/wazuh/roles": {
    "get": {
     "operationId": "wazuhRoles",
@@ -119065,14 +119502,14 @@
    },
    "IntegrationDelivery": {
     "type": "object",
-    "description": "One delivery of an event to a webhook, syslog target or channel.",
+    "description": "One delivery of an event to a webhook, channel, syslog target or Wazuh target.",
     "properties": {
      "id": {
       "type": "string"
      },
      "sink": {
       "type": "string",
-      "description": "The queue that sends it: endpoints for webhooks and channels, syslog for syslog targets"
+      "description": "The queue that sends it: endpoints for webhooks and channels, syslog for syslog targets, wazuh for Wazuh targets"
      },
      "target_id": {
       "type": "string"
@@ -119090,9 +119527,10 @@
        "pending",
        "succeeded",
        "failed",
+       "skipped",
        "cancelled"
       ],
-      "description": "pending: waiting for its next attempt; failed: given up after the last attempt or refused for good; cancelled: the target was switched off or deleted first"
+      "description": "pending: waiting for its next attempt; failed: given up after the last attempt or refused for good; skipped: handled without sending; cancelled: the target was switched off or deleted first"
      },
      "attempts": {
       "type": "integer"
@@ -119111,7 +119549,7 @@
      },
      "response_excerpt": {
       "type": "string",
-      "description": "The start of the receiver's answer, at most 1024 bytes"
+      "description": "The start of the receiver's answer, at most 1000 bytes. Wazuh replies are kept out of this field"
      },
      "duration_ms": {
       "type": "integer"
@@ -121998,6 +122436,140 @@
      }
     },
     "required": []
+   },
+   "WazuhEventTargetInput": {
+    "type": "object",
+    "properties": {
+     "enabled": {
+      "type": "boolean",
+      "description": "Whether new events are queued. Switching off pauses deliveries already queued.",
+      "default": false
+     },
+     "mode": {
+      "type": "string",
+      "description": "The destination: the host agent's file, Wazuh's API, or the manager's syslog input.",
+      "enum": [
+       "file",
+       "api",
+       "syslog"
+      ],
+      "default": "file"
+     },
+     "events": {
+      "type": "array",
+      "description": "Subscribed event types. An empty list includes every eligible event type.",
+      "items": {
+       "type": "string"
+      }
+     },
+     "custom_fields": {
+      "type": "boolean",
+      "description": "Send eligible custom device fields as strings. Restricted fields stay private.",
+      "default": false
+     },
+     "request_budget_count": {
+      "type": "integer",
+      "description": "Maximum API events requests in any minute, within the connection's request budget.",
+      "minimum": 1,
+      "maximum": 30,
+      "default": 20
+     },
+     "syslog_address": {
+      "type": "string",
+      "description": "Wazuh manager's syslog address, tcp:// or udp://. Required for syslog mode. Wazuh's syslog input uses no TLS."
+     }
+    }
+   },
+   "WazuhEventTarget": {
+    "type": "object",
+    "properties": {
+     "enabled": {
+      "type": "boolean",
+      "description": "Whether new events are queued. Switching off pauses deliveries already queued.",
+      "default": false
+     },
+     "mode": {
+      "type": "string",
+      "description": "The destination: the host agent's file, Wazuh's API, or the manager's syslog input.",
+      "enum": [
+       "file",
+       "api",
+       "syslog"
+      ],
+      "default": "file"
+     },
+     "events": {
+      "type": "array",
+      "description": "Subscribed event types. An empty list includes every eligible event type.",
+      "items": {
+       "type": "string"
+      }
+     },
+     "custom_fields": {
+      "type": "boolean",
+      "description": "Send eligible custom device fields as strings. Restricted fields stay private.",
+      "default": false
+     },
+     "request_budget_count": {
+      "type": "integer",
+      "description": "Maximum API events requests in any minute, within the connection's request budget.",
+      "minimum": 1,
+      "maximum": 30,
+      "default": 20
+     },
+     "syslog_address": {
+      "type": "string",
+      "description": "Wazuh manager's syslog address, tcp:// or udp://. Required for syslog mode. Wazuh's syslog input uses no TLS."
+     },
+     "connection_id": {
+      "type": "string",
+      "description": "ID of the connection whose target this is."
+     },
+     "state": {
+      "type": "string",
+      "description": "Current readiness of the target.",
+      "enum": [
+       "disabled",
+       "ready",
+       "checking_version",
+       "unsupported",
+       "unavailable"
+      ]
+     },
+     "reason": {
+      "type": "string",
+      "description": "Why the target is unavailable or unsupported, or empty."
+     },
+     "eligible_event_types": {
+      "type": "array",
+      "description": "Events the connection can subscribe to. Organization connections exclude audit entries and sign-ins.",
+      "items": {
+       "type": "string"
+      }
+     },
+     "scope_hint": {
+      "type": "string",
+      "description": "The subscription limit for an organization connection, or empty."
+     },
+     "syslog_hint": {
+      "type": "string",
+      "description": "Explains which syslog transports the manager accepts."
+     }
+    },
+    "required": [
+     "enabled",
+     "mode",
+     "events",
+     "custom_fields",
+     "request_budget_count",
+     "syslog_address",
+     "connection_id",
+     "state",
+     "reason",
+     "eligible_event_types",
+     "scope_hint",
+     "syslog_hint"
+    ]
    },
    "WazuhConnection": {
     "type": "object",

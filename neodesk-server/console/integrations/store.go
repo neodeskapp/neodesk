@@ -174,6 +174,7 @@ const (
 	StatusPending   = "pending"   // waiting for its next attempt
 	StatusSucceeded = "succeeded" // the target took it
 	StatusFailed    = "failed"    // gave up after the last attempt, or refused for good
+	StatusSkipped   = "skipped"   // intentionally handled without sending
 	StatusCancelled = "cancelled" // the target was switched off or deleted first
 )
 

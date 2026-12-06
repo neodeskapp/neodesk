@@ -38,6 +38,10 @@ type Sink interface {
 // Attempt is the outcome of one delivery attempt.
 type Attempt struct {
 	OK bool
+	// Skipped records an event handled without sending it.
+	Skipped bool
+	// Unattempted leaves this delivery unchanged.
+	Unattempted bool
 	// Status is the HTTP status of the answer, 0 for none.
 	Status int
 	// Excerpt is the start of the answer's body, for the log.
@@ -691,6 +695,9 @@ func (s *Service) Redeliver(ctx context.Context, id string) (*Delivery, error) {
 	d, err := loadDelivery(ctx, s.o.DB, id)
 	if err != nil {
 		return nil, err
+	}
+	if _, durable := s.sink(d.Sink).(DurableOrderedSink); durable {
+		return nil, ErrNotFound
 	}
 	if d.Status == StatusPending {
 		now := ms(s.o.Now())

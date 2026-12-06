@@ -278,6 +278,18 @@ func (k *syslogSink) Deliver(ctx context.Context, d *Delivery, ev Event) Attempt
 	return a
 }
 
+func (k *syslogSink) SendOrdered(ctx context.Context, id string, evs []Event, ds []*Delivery) []Attempt {
+	n, last := k.DeliverBatch(ctx, id, ds, evs)
+	out := make([]Attempt, n, len(evs))
+	for i := range out {
+		out[i] = Attempt{OK: true, Duration: last.Duration / time.Duration(n)}
+	}
+	if n < len(evs) {
+		out = append(out, last)
+	}
+	return out
+}
+
 func (k *syslogSink) DeliverBatch(ctx context.Context, targetID string, ds []*Delivery, evs []Event) (int, Attempt) {
 	t, err := loadTarget(ctx, k.s.o.DB, targetID)
 	if errors.Is(err, ErrNotFound) {
@@ -573,12 +585,47 @@ func syslogMessage(ctx context.Context, s *Service, t *Target, st SyslogSettings
 	}
 	pri := st.Facility*8 + sev
 	if st.Header == syslogRFC3164 {
-		head := fmt.Sprintf("<%d>%s %s neodesk: ", pri, at.UTC().Format(time.Stamp), host) // formatscan:ok the RFC 3164 TIMESTAMP field, a machine value
-		return append([]byte(head), body...), nil
+		return syslog3164(pri, at.Time, host, body), nil
 	}
 	head := fmt.Sprintf("<%d>1 %s %s %s - %s - ", pri, at.UTC().Format("2006-01-02T15:04:05.000000Z"),
 		host, headerField(st.AppName, 48), headerField(string(ev.Type), 32))
 	return append([]byte(head), body...), nil
+}
+
+func syslog3164(pri int, at time.Time, host string, body []byte) []byte {
+	head := fmt.Sprintf("<%d>%s %s neodesk: ", pri, at.UTC().Format(time.Stamp), host) // formatscan:ok RFC 3164 TIMESTAMP field
+	return append([]byte(head), body...)
+}
+
+// CheckWazuhSyslog checks the manager's TCP or UDP input address.
+func CheckWazuhSyslog(g *Guard, raw string) (string, error) {
+	raw = strings.TrimSpace(raw)
+	if !strings.HasPrefix(raw, "tcp://") && !strings.HasPrefix(raw, "udp://") {
+		return "", errors.New("Enter a tcp:// or udp:// address. Wazuh's syslog input does not support TLS.")
+	}
+	return (syslogPreset{}).CheckAddress(g, raw)
+}
+
+// SendWazuhSyslog sends encoded JSON through the syslog sender using
+// RFC 3164 and a newline on TCP. The first unacknowledged line can retry.
+func (s *Service) SendWazuhSyslog(ctx context.Context, address string, evs []Event, lines [][]byte) (int, Attempt) {
+	c, err := dialSyslog(ctx, guardOf(s), &Target{URL: address}, SyslogSettings{})
+	if err != nil {
+		return 0, Attempt{Err: err.Error()}
+	}
+	defer c.Close()
+	host := headerField(s.ServerName(), 255)
+	for i, line := range lines {
+		if ctx.Err() != nil {
+			return i, Attempt{Unattempted: true}
+		}
+		ev := evs[i]
+		frame := syslog3164(16*8+severityOf(ev), ev.OccurredAt.Time, host, line)
+		if err := c.write(frame, syslogNewline); err != nil {
+			return i, Attempt{Err: err.Error(), Final: syslogSizeError(err)}
+		}
+	}
+	return len(lines), Attempt{}
 }
 
 // headerField is s as a header field of RFC 5424: printable ASCII without
