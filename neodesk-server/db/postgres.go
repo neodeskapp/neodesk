@@ -1178,6 +1178,9 @@ func (pg *PostgresDB) DeletePeer(id string) error {
 	if err := pgEndDeviceTokens(pg.ctx, tx, id); err != nil {
 		return err
 	}
+	if err := pgWazuh(pg.ctx, tx, wazuhDeviceDeleted, id); err != nil {
+		return err
+	}
 	return tx.Commit(pg.ctx)
 }
 
@@ -1197,6 +1200,9 @@ func (pg *PostgresDB) HardDeletePeer(id string) error {
 		return err
 	}
 	if err := pgEndDeviceTokens(pg.ctx, tx, id); err != nil {
+		return err
+	}
+	if err := pgWazuh(pg.ctx, tx, wazuhDeviceDeleted, id); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(pg.ctx,
@@ -1911,6 +1917,9 @@ func (pg *PostgresDB) ChangePeerID(oldID, newID, reason string) error {
 		return fmt.Errorf("db: ChangePeerID delete: %w", err)
 	}
 
+	if err := pgWazuh(pg.ctx, tx, wazuhDeviceRenamed, newID, oldID); err != nil {
+		return err
+	}
 	if err := pg.cascadePeerIDInTx(pg.ctx, tx, oldID, newID); err != nil {
 		return err
 	}

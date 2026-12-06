@@ -2592,6 +2592,11 @@
     "action_device_token_refused": "Tokenuri de dispozitiv refuzate în mod repetat",
     "action_wazuh_events_changed": "Setările pentru trimiterea evenimentelor către Wazuh au fost modificate",
     "action_wazuh_events_tested": "Trimiterea evenimentelor către Wazuh a fost testată",
+    "action_wazuh_agent_linked": "Wazuh: agent legat de un dispozitiv",
+    "action_wazuh_agent_unlinked": "Wazuh: agent dezlegat de dispozitivul său",
+    "action_wazuh_suggestion_confirmed": "Wazuh: legături sugerate confirmate",
+    "action_wazuh_suggestion_rejected": "Wazuh: legături sugerate respinse",
+    "action_wazuh_agents_synced": "Wazuh: agenți sincronizați",
     "action_wazuh_pack_install_failed": "Wazuh: instalarea pachetului de conținut a eșuat",
     "action_wazuh_pack_installed": "Wazuh: pachet de conținut instalat",
     "action_wazuh_pack_uninstall_failed": "Wazuh: eliminarea pachetului de conținut a eșuat",
@@ -3450,7 +3455,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, revocat între timp",
     "token_expired": "{token}, expirat între timp",
-    "token_deleted": "{hint}, șters între timp"
+    "token_deleted": "{hint}, șters între timp",
+    "can_device_security_view": "Poate vedea datele de securitate ale dispozitivelor"
   },
   "folders": {
     "title": "Foldere",
@@ -7658,7 +7664,9 @@
     "perm_device_fields_edit": "Editare câmpuri de dispozitiv",
     "help_device_fields_edit": "Setarea și golirea valorilor câmpurilor de dispozitiv, pentru unul sau mai multe dispozitive. Cu un rol la nivel de server, sau ca proprietar ori administrator al unei organizații, și definirea câmpurilor ei.",
     "perm_device_fields_restricted": "Vizualizare câmpuri de dispozitiv restricționate",
-    "help_device_fields_restricted": "Vezi câmpurile marcate ca restricționate, cum ar fi prețuri de contract sau note interne, și valorile lor."
+    "help_device_fields_restricted": "Vezi câmpurile marcate ca restricționate, cum ar fi prețuri de contract sau note interne, și valorile lor.",
+    "perm_device_security_view": "Vizualizarea datelor de securitate ale dispozitivelor",
+    "help_device_security_view": "Vizualizarea datelor de securitate ale dispozitivelor pe care contul le poate vedea: agentul Wazuh legat de un dispozitiv, cu starea, versiunea și ultimul contact."
   },
   "notifications": {
     "title": "Notificări",
@@ -11835,6 +11843,14 @@
     "min_version_whole_number": "min_version trebuie să fie un număr întreg de la 0 la {max}",
     "wazuh_setup_running": "O configurare sau o eliminare rulează pe această conexiune. Încearcă din nou după ce se termină.",
     "wazuh_connection_changed_meanwhile": "Conexiunea s-a schimbat între timp. Încarc-o din nou și repetă modificarea.",
+    "wazuh_agent_not_found": "Această conexiune nu are niciun agent cu acest ID.",
+    "wazuh_agent_gone": "Wazuh nu mai listează acest agent.",
+    "wazuh_link_conflict": "Dispozitivul sau agentul este deja legat. Elimină mai întâi acea legătură.",
+    "wazuh_device_not_visible": "Această conexiune nu se poate lega de acel dispozitiv: nu există sau aparține altei organizații.",
+    "wazuh_sync_off": "Sincronizarea agenților este oprită pentru această conexiune sau conexiunea este oprită.",
+    "wazuh_sync_running": "Rulează o sincronizare a acestei conexiuni. Încearcă din nou după ce se termină.",
+    "wazuh_bad_query": "Parametrul de interogare {name} nu este valid.",
+    "wazuh_bad_pairs": "Trimite între 1 și {max} perechi, fiecare cu un agent_id și un device_id.",
     "wazuh_pack_busy": "O altă rulare a pachetului de conținut este în curs sau una oprită la jumătate este readusă. Încearcă din nou după ce s-a încheiat.",
     "wazuh_pack_in_work": "O rulare a pachetului de conținut lucrează pe această conexiune sau mai are de pus la loc fișiere de dinainte. Așteaptă până se încheie."
   },

@@ -22228,6 +22228,1110 @@
     "x-command": "neodesk wazuh update"
    }
   },
+  "/api/integrations/wazuh/connections/{id}/agents": {
+   "get": {
+    "operationId": "wazuhAgents",
+    "summary": "List a connection's agents",
+    "description": "The agents as the last sync read them from Wazuh, with the device each is linked to, by agent ID.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "description": "Keep these states, comma separated: active, disconnected, pending, never_connected",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "linked",
+      "in": "query",
+      "description": "yes: only linked agents; no: only agents without a device",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "yes",
+        "no"
+       ]
+      }
+     },
+     {
+      "name": "link_kind",
+      "in": "query",
+      "description": "Only agents linked this way",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "reported",
+        "registered",
+        "confirmed",
+        "manual"
+       ]
+      }
+     },
+     {
+      "name": "org_id",
+      "in": "query",
+      "description": "Only the rows of this organization; none: the rows of no organization",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "outdated",
+      "in": "query",
+      "description": "yes: only agents older than the manager; no: only the others",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "yes",
+        "no"
+       ]
+      }
+     },
+     {
+      "name": "gone",
+      "in": "query",
+      "description": "no (default): agents Wazuh lists; yes: only those it no longer lists; all",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "no",
+        "yes",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "description": "Part of the agent's ID, name or address, or of the device's ID",
+      "schema": {
+       "type": "string",
+       "maxLength": 200
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "description": "How many to skip",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "description": "How many, at most 500",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 500,
+       "default": 50
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhAgentList"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A query parameter is not valid: code invalid_ and its name",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh agents"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/agents/{agent}": {
+   "get": {
+    "operationId": "wazuhAgent",
+    "summary": "Show one agent",
+    "description": "One agent of the connection and its link.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "agent",
+      "in": "path",
+      "required": true,
+      "description": "The agent's ID in Wazuh, like 001",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhAgent"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection, or it has no agent of that ID (code agent_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh agent"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/agents/{agent}/link": {
+   "delete": {
+    "operationId": "wazuhUnlink",
+    "summary": "Unlink an agent from its device",
+    "description": "A link the sync made from a proof (the label, NeoDesk's registration, the device's report) is not made again while the proof stays the same, and the device is not suggested for the agent again. Writes wazuh_agent_unlinked to the audit log when there was a link.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "agent",
+      "in": "path",
+      "required": true,
+      "description": "The agent's ID in Wazuh, like 001",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhAgent"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection, or it has no agent of that ID (code agent_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh unlink"
+   },
+   "put": {
+    "operationId": "wazuhLink",
+    "summary": "Link an agent to a device by hand",
+    "description": "Only to a device the connection may see. Writes wazuh_agent_linked to the audit log.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "agent",
+      "in": "path",
+      "required": true,
+      "description": "The agent's ID in Wazuh, like 001",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "description": "The device to link to",
+        "properties": {
+         "device_id": {
+          "type": "string",
+          "description": "The device ID"
+         }
+        },
+        "required": [
+         "device_id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhAgent"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body is not valid, or the connection can't link to that device: it doesn't exist or is outside the connection's organization (code invalid_device_id)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection, or it has no agent of that ID (code agent_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The device has another linked agent or the agent is linked already (code link_conflict), or Wazuh no longer lists the agent (code agent_gone)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh link"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/coverage": {
+   "get": {
+    "operationId": "wazuhCoverage",
+    "summary": "Count the coverage of a connection",
+    "description": "Devices without an agent, agents without a device, disconnected, outdated, pending and never-connected agents, for the connection and per organization. Counted in the database at each request.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhCoverage"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh coverage"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/suggestions": {
+   "get": {
+    "operationId": "wazuhSuggestions",
+    "summary": "List suggested links",
+    "description": "Devices suggested for agents without a link, best first. A suggestion never links by itself and never names a device outside the connection's scope.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "description": "open (default), rejected or all",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "open",
+        "rejected",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "description": "How many to skip",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "description": "How many, at most 500",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 500,
+       "default": 50
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhSuggestionList"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A query parameter is not valid: code invalid_ and its name",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh suggestions"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/suggestions/confirm": {
+   "post": {
+    "operationId": "wazuhConfirm",
+    "summary": "Confirm suggested links",
+    "description": "Links each pair's agent to its device, one after the other; a conflict in one leaves the others done. Writes wazuh_suggestion_confirmed to the audit log for the pairs linked.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WazuhPairs"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhPairOutcomes"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body names no pairs, more than 500, or a pair without agent_id or device_id (code invalid_pairs)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh confirm"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/suggestions/reject": {
+   "post": {
+    "operationId": "wazuhReject",
+    "summary": "Reject suggested links",
+    "description": "A rejected suggestion stays rejected while the agent exists. Writes wazuh_suggestion_rejected to the audit log for the pairs rejected.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WazuhPairs"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhPairOutcomes"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body names no pairs, more than 500, or a pair without agent_id or device_id (code invalid_pairs)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh reject"
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/sync": {
+   "post": {
+    "operationId": "wazuhSync",
+    "summary": "Sync the agents now",
+    "description": "Reads the connection's agents from Wazuh (of its agent_group when set), page by page within the connection's request budget, reads the labels of connected agents that are due with what the listing left of it, links by the two proofs NeoDesk authenticates and suggests the rest. The sync also runs every 5 minutes by itself. Writes wazuh_agents_synced to the audit log.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhSyncResult"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The connection's organization no longer exists (code invalid_org_id)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "A sync of the connection is running (code busy), or the agent sync is off for the connection or the connection is switched off (code sync_off)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh sync"
+   }
+  },
   "/api/integrations/wazuh/connections/{id}/pack": {
    "get": {
     "operationId": "wazuhPackStatus",
@@ -105646,6 +106750,98 @@
     "x-command": "neodesk device-fields delete"
    }
   },
+  "/api/devices/{id}/wazuh": {
+   "get": {
+    "operationId": "wazuhDeviceAgents",
+    "summary": "Show a device's Wazuh agents",
+    "description": "The agents linked to the device over every connection, with their state, version and last contact: the device panel's Security tab. An account that may not see the device gets 403, whether an agent is linked or not.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The device ID (see devices list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhDeviceAgents"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such device (the text of devices.not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.security_view",
+    "x-command": "neodesk devices wazuh"
+   }
+  },
   "/api/devices/{id}/fields": {
    "get": {
     "operationId": "deviceFieldsOfDevice",
@@ -122934,6 +124130,994 @@
      "to"
     ]
    },
+   "WazuhAgent": {
+    "type": "object",
+    "description": "A Wazuh agent as NeoDesk's last sync read it, and its link to a device. Values from Wazuh that are not of the expected form are left out.",
+    "properties": {
+     "connection_id": {
+      "type": "string",
+      "description": "The connection the agent is read from"
+     },
+     "agent_id": {
+      "type": "string",
+      "description": "The agent's ID in Wazuh, like 001; 000 is the manager's own agent"
+     },
+     "name": {
+      "type": "string",
+      "description": "The agent's name in Wazuh; empty when Wazuh sent a name that is not of the form Wazuh allows (counted in hidden_count)"
+     },
+     "ip": {
+      "type": "string",
+      "description": "The address the manager sees the agent at, any, or empty"
+     },
+     "register_ip": {
+      "type": "string",
+      "description": "The address the agent was registered with: any, an address or a network"
+     },
+     "os": {
+      "type": "object",
+      "description": "The agent's operating system as Wazuh reports it; empty before the agent first connected",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Like Microsoft Windows 11 Pro"
+       },
+       "platform": {
+        "type": "string",
+        "description": "Like windows, ubuntu or darwin"
+       },
+       "version": {
+        "type": "string",
+        "description": "The system's version"
+       },
+       "arch": {
+        "type": "string",
+        "description": "Like x86_64 or arm64"
+       }
+      },
+      "required": [
+       "name",
+       "platform",
+       "version",
+       "arch"
+      ]
+     },
+     "version": {
+      "type": "string",
+      "description": "The agent's Wazuh version, like 4.14.11; empty before it first connected"
+     },
+     "outdated": {
+      "type": "boolean",
+      "description": "True when the agent is older than the manager"
+     },
+     "manager": {
+      "type": "boolean",
+      "description": "True for the manager's own agent"
+     },
+     "status": {
+      "type": "string",
+      "description": "The agent's state in Wazuh; empty when Wazuh sent another value",
+      "enum": [
+       "active",
+       "disconnected",
+       "pending",
+       "never_connected",
+       ""
+      ]
+     },
+     "last_keepalive_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the agent's last contact with the manager; null before the first and for the manager's own agent"
+     },
+     "registered_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time the agent was registered in Wazuh"
+     },
+     "groups": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The agent's Wazuh groups"
+     },
+     "node": {
+      "type": "string",
+      "description": "The Wazuh cluster node the agent reports to; unknown before it connected"
+     },
+     "group_config": {
+      "type": "string",
+      "description": "Whether the agent has its groups' configuration: synced, not synced, or empty"
+     },
+     "hidden_count": {
+      "type": "integer",
+      "description": "How many values Wazuh sent for this agent were left out because they were not of the form expected"
+     },
+     "label_device_id": {
+      "type": "string",
+      "description": "The device ID the agent's label neodesk.device_id names, as last read from the agent; a suggestion, not a proof, since whoever is root on the endpoint writes it; empty without one"
+     },
+     "label_read_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time the agent's labels were last read; null before (only connected agents can be asked)"
+     },
+     "device_id": {
+      "type": "string",
+      "description": "The NeoDesk device the agent is linked to; empty when it is linked to none"
+     },
+     "device_name": {
+      "type": "string",
+      "description": "That device's host name"
+     },
+     "link_kind": {
+      "type": "string",
+      "description": "How the agent was linked: reported (the device reports it as its own) or registered (NeoDesk registered it for the device), the two proofs the sync applies; confirmed (a person confirmed a suggestion) or manual (a person linked it); empty without a link",
+      "enum": [
+       "reported",
+       "registered",
+       "confirmed",
+       "manual",
+       ""
+      ]
+     },
+     "linked_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the link; null without one"
+     },
+     "linked_by": {
+      "type": "string",
+      "description": "The account that linked it by hand; empty for a link the sync made"
+     },
+     "org_id": {
+      "type": "string",
+      "description": "The organization of the row: the connection's, or for a connection of the server the linked device's when the link was made; empty while an agent of a server connection is not linked"
+     },
+     "first_seen_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time NeoDesk first read the agent"
+     },
+     "last_seen_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the last sync that listed the agent"
+     },
+     "gone_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time from which Wazuh no longer listed the agent (missed by two complete syncs in a row); null while it does. Gone agents have no link and are removed after 7 days"
+     }
+    },
+    "required": [
+     "connection_id",
+     "agent_id",
+     "name",
+     "ip",
+     "register_ip",
+     "os",
+     "version",
+     "outdated",
+     "manager",
+     "status",
+     "last_keepalive_at",
+     "registered_at",
+     "groups",
+     "node",
+     "group_config",
+     "hidden_count",
+     "label_device_id",
+     "label_read_at",
+     "device_id",
+     "device_name",
+     "link_kind",
+     "linked_at",
+     "linked_by",
+     "org_id",
+     "first_seen_at",
+     "last_seen_at",
+     "gone_at"
+    ]
+   },
+   "WazuhAgentList": {
+    "type": "object",
+    "description": "A page of agents",
+    "properties": {
+     "agents": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/WazuhAgent"
+      },
+      "description": "The agents of this page"
+     },
+     "total_count": {
+      "type": "integer",
+      "description": "How many match"
+     },
+     "offset": {
+      "type": "integer",
+      "description": "How many were skipped"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "The page's size"
+     }
+    },
+    "required": [
+     "agents",
+     "total_count",
+     "offset",
+     "limit"
+    ]
+   },
+   "WazuhCoverage": {
+    "type": "object",
+    "description": "A connection's coverage: devices without an agent, agents without a device, and the agents by state",
+    "properties": {
+     "connection_id": {
+      "type": "string",
+      "description": "The connection"
+     },
+     "device_count": {
+      "type": "integer",
+      "description": "Devices the connection may link to: every device for a connection of the server, the organization's for one of an organization; deleted devices and quick support sessions not counted"
+     },
+     "devices_without_agent_count": {
+      "type": "integer",
+      "description": "Of those, the devices no agent of the connection is linked to"
+     },
+     "agent_count": {
+      "type": "integer",
+      "description": "Agents Wazuh lists (gone ones not counted), the manager's own agent included"
+     },
+     "agents_without_device_count": {
+      "type": "integer",
+      "description": "Of those, the agents linked to no device"
+     },
+     "active_count": {
+      "type": "integer",
+      "description": "Agents in the state active"
+     },
+     "disconnected_count": {
+      "type": "integer",
+      "description": "Agents in the state disconnected"
+     },
+     "oldest_disconnected_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the oldest last contact of a disconnected agent: the longest disconnected since then; null when none is disconnected"
+     },
+     "pending_count": {
+      "type": "integer",
+      "description": "Agents in the state pending"
+     },
+     "never_connected_count": {
+      "type": "integer",
+      "description": "Agents registered that never connected"
+     },
+     "outdated_count": {
+      "type": "integer",
+      "description": "Agents older than the manager"
+     },
+     "manager_version": {
+      "type": "string",
+      "description": "The manager's version the agents are compared with; empty before it is known"
+     },
+     "manager_agent_id": {
+      "type": "string",
+      "description": "The ID of the manager's own agent (000 on Wazuh 4.x)"
+     },
+     "suggestions_open_count": {
+      "type": "integer",
+      "description": "Suggested links waiting for a person"
+     },
+     "last_sync_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time the agent sync last ran; null before the first"
+     },
+     "last_sync_ok_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the last sync that read the whole list without an error; null before"
+     },
+     "last_sync_error": {
+      "type": "string",
+      "description": "The last sync's error in NeoDesk's words; empty when it had none"
+     },
+     "last_sync_complete": {
+      "type": "boolean",
+      "description": "Whether the last sync read the whole list of agents"
+     },
+     "organizations": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/WazuhOrgCoverage"
+      },
+      "description": "The coverage per organization"
+     },
+     "last_sync_notes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "What the last sync named for people: a link a proof replaced"
+     }
+    },
+    "required": [
+     "connection_id",
+     "device_count",
+     "devices_without_agent_count",
+     "agent_count",
+     "agents_without_device_count",
+     "active_count",
+     "disconnected_count",
+     "oldest_disconnected_at",
+     "pending_count",
+     "never_connected_count",
+     "outdated_count",
+     "manager_version",
+     "manager_agent_id",
+     "suggestions_open_count",
+     "last_sync_at",
+     "last_sync_ok_at",
+     "last_sync_error",
+     "last_sync_complete",
+     "organizations",
+     "last_sync_notes"
+    ]
+   },
+   "WazuhDeviceAgents": {
+    "type": "object",
+    "description": "The Wazuh agents linked to a device",
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "description": "The device"
+     },
+     "agents": {
+      "type": "array",
+      "description": "The linked agents, over every connection; left out: agents Wazuh no longer lists, and links whose device moved out of the connection's scope or to another organization",
+      "items": {
+       "type": "object",
+       "description": "A linked agent with its connection",
+       "properties": {
+        "connection_name": {
+         "type": "string",
+         "description": "The connection's name"
+        },
+        "dashboard_url": {
+         "type": "string",
+         "description": "The Wazuh dashboard's address of the connection; empty when none is set"
+        },
+        "connection_id": {
+         "type": "string",
+         "description": "The connection the agent is read from"
+        },
+        "agent_id": {
+         "type": "string",
+         "description": "The agent's ID in Wazuh, like 001; 000 is the manager's own agent"
+        },
+        "name": {
+         "type": "string",
+         "description": "The agent's name in Wazuh; empty when Wazuh sent a name that is not of the form Wazuh allows (counted in hidden_count)"
+        },
+        "ip": {
+         "type": "string",
+         "description": "The address the manager sees the agent at, any, or empty"
+        },
+        "register_ip": {
+         "type": "string",
+         "description": "The address the agent was registered with: any, an address or a network"
+        },
+        "os": {
+         "type": "object",
+         "description": "The agent's operating system as Wazuh reports it; empty before the agent first connected",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "Like Microsoft Windows 11 Pro"
+          },
+          "platform": {
+           "type": "string",
+           "description": "Like windows, ubuntu or darwin"
+          },
+          "version": {
+           "type": "string",
+           "description": "The system's version"
+          },
+          "arch": {
+           "type": "string",
+           "description": "Like x86_64 or arm64"
+          }
+         },
+         "required": [
+          "name",
+          "platform",
+          "version",
+          "arch"
+         ]
+        },
+        "version": {
+         "type": "string",
+         "description": "The agent's Wazuh version, like 4.14.11; empty before it first connected"
+        },
+        "outdated": {
+         "type": "boolean",
+         "description": "True when the agent is older than the manager"
+        },
+        "manager": {
+         "type": "boolean",
+         "description": "True for the manager's own agent"
+        },
+        "status": {
+         "type": "string",
+         "description": "The agent's state in Wazuh; empty when Wazuh sent another value",
+         "enum": [
+          "active",
+          "disconnected",
+          "pending",
+          "never_connected",
+          ""
+         ]
+        },
+        "last_keepalive_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "RFC 3339 time of the agent's last contact with the manager; null before the first and for the manager's own agent"
+        },
+        "registered_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "RFC 3339 time the agent was registered in Wazuh"
+        },
+        "groups": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "The agent's Wazuh groups"
+        },
+        "node": {
+         "type": "string",
+         "description": "The Wazuh cluster node the agent reports to; unknown before it connected"
+        },
+        "group_config": {
+         "type": "string",
+         "description": "Whether the agent has its groups' configuration: synced, not synced, or empty"
+        },
+        "hidden_count": {
+         "type": "integer",
+         "description": "How many values Wazuh sent for this agent were left out because they were not of the form expected"
+        },
+        "label_device_id": {
+         "type": "string",
+         "description": "The device ID the agent's label neodesk.device_id names, as last read from the agent; empty without one"
+        },
+        "label_read_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "RFC 3339 time the agent's labels were last read; null before (only connected agents can be asked)"
+        },
+        "device_id": {
+         "type": "string",
+         "description": "The NeoDesk device the agent is linked to; empty when it is linked to none"
+        },
+        "device_name": {
+         "type": "string",
+         "description": "That device's host name"
+        },
+        "link_kind": {
+         "type": "string",
+         "description": "How the agent was linked: reported (the device reports it as its own) or registered (NeoDesk registered it for the device), the two proofs the sync applies; confirmed (a person confirmed a suggestion) or manual (a person linked it); empty without a link",
+         "enum": [
+          "reported",
+          "registered",
+          "confirmed",
+          "manual",
+          ""
+         ]
+        },
+        "linked_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "RFC 3339 time of the link; null without one"
+        },
+        "linked_by": {
+         "type": "string",
+         "description": "The account that linked it by hand; empty for a link the sync made"
+        },
+        "org_id": {
+         "type": "string",
+         "description": "The organization of the row: the connection's, or for a connection of the server the linked device's; empty while an agent of a server connection is not linked"
+        },
+        "first_seen_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "RFC 3339 time NeoDesk first read the agent"
+        },
+        "last_seen_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "RFC 3339 time of the last sync that listed the agent"
+        },
+        "gone_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "RFC 3339 time from which Wazuh no longer listed the agent; null while it does. Gone agents are removed after 7 days"
+        }
+       },
+       "required": [
+        "connection_name",
+        "dashboard_url",
+        "connection_id",
+        "agent_id",
+        "name",
+        "ip",
+        "register_ip",
+        "os",
+        "version",
+        "outdated",
+        "manager",
+        "status",
+        "last_keepalive_at",
+        "registered_at",
+        "groups",
+        "node",
+        "group_config",
+        "hidden_count",
+        "label_device_id",
+        "label_read_at",
+        "device_id",
+        "device_name",
+        "link_kind",
+        "linked_at",
+        "linked_by",
+        "org_id",
+        "first_seen_at",
+        "last_seen_at",
+        "gone_at"
+       ]
+      }
+     }
+    },
+    "required": [
+     "device_id",
+     "agents"
+    ]
+   },
+   "WazuhOrgCoverage": {
+    "type": "object",
+    "description": "The coverage of one organization",
+    "properties": {
+     "org_id": {
+      "type": "string",
+      "description": "The organization; empty for the agents a connection of the server has not linked yet and the devices of no organization"
+     },
+     "device_count": {
+      "type": "integer",
+      "description": "Devices the connection may link to: every device for a connection of the server, the organization's for one of an organization; deleted devices and quick support sessions not counted"
+     },
+     "devices_without_agent_count": {
+      "type": "integer",
+      "description": "Of those, the devices no agent of the connection is linked to"
+     },
+     "agent_count": {
+      "type": "integer",
+      "description": "Agents Wazuh lists (gone ones not counted), the manager's own agent included"
+     },
+     "agents_without_device_count": {
+      "type": "integer",
+      "description": "Of those, the agents linked to no device"
+     },
+     "active_count": {
+      "type": "integer",
+      "description": "Agents in the state active"
+     },
+     "disconnected_count": {
+      "type": "integer",
+      "description": "Agents in the state disconnected"
+     },
+     "oldest_disconnected_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the oldest last contact of a disconnected agent: the longest disconnected since then; null when none is disconnected"
+     },
+     "pending_count": {
+      "type": "integer",
+      "description": "Agents in the state pending"
+     },
+     "never_connected_count": {
+      "type": "integer",
+      "description": "Agents registered that never connected"
+     },
+     "outdated_count": {
+      "type": "integer",
+      "description": "Agents older than the manager"
+     }
+    },
+    "required": [
+     "org_id",
+     "device_count",
+     "devices_without_agent_count",
+     "agent_count",
+     "agents_without_device_count",
+     "active_count",
+     "disconnected_count",
+     "oldest_disconnected_at",
+     "pending_count",
+     "never_connected_count",
+     "outdated_count"
+    ]
+   },
+   "WazuhPair": {
+    "type": "object",
+    "description": "An agent and a device",
+    "properties": {
+     "agent_id": {
+      "type": "string",
+      "description": "The agent's ID in Wazuh"
+     },
+     "device_id": {
+      "type": "string",
+      "description": "The device ID"
+     }
+    },
+    "required": [
+     "agent_id",
+     "device_id"
+    ]
+   },
+   "WazuhPairOutcomes": {
+    "type": "object",
+    "description": "What was done with each pair, in the order given",
+    "properties": {
+     "outcomes": {
+      "type": "array",
+      "description": "One per pair",
+      "items": {
+       "type": "object",
+       "description": "One pair's outcome",
+       "properties": {
+        "agent_id": {
+         "type": "string",
+         "description": "The agent"
+        },
+        "device_id": {
+         "type": "string",
+         "description": "The device"
+        },
+        "outcome": {
+         "type": "string",
+         "description": "confirmed or rejected; conflict: the device or the agent is linked meanwhile; not_found: no open suggestion of that pair; gone: Wazuh no longer lists the agent; not_visible: the device left the connection's scope",
+         "enum": [
+          "confirmed",
+          "rejected",
+          "conflict",
+          "not_found",
+          "gone",
+          "not_visible"
+         ]
+        }
+       },
+       "required": [
+        "agent_id",
+        "device_id",
+        "outcome"
+       ]
+      }
+     }
+    },
+    "required": [
+     "outcomes"
+    ]
+   },
+   "WazuhPairs": {
+    "type": "object",
+    "description": "The suggestions to confirm or reject",
+    "properties": {
+     "pairs": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/WazuhPair"
+      },
+      "minItems": 1,
+      "maxItems": 500,
+      "description": "Each an agent and a device"
+     }
+    },
+    "required": [
+     "pairs"
+    ]
+   },
+   "WazuhSuggestion": {
+    "type": "object",
+    "description": "A device suggested for an agent without a link. It is never applied by itself.",
+    "properties": {
+     "agent_id": {
+      "type": "string",
+      "description": "The agent"
+     },
+     "agent_name": {
+      "type": "string",
+      "description": "The agent's name"
+     },
+     "agent_ip": {
+      "type": "string",
+      "description": "The agent's address"
+     },
+     "device_id": {
+      "type": "string",
+      "description": "The suggested device"
+     },
+     "device_name": {
+      "type": "string",
+      "description": "The device's host name"
+     },
+     "org_id": {
+      "type": "string",
+      "description": "The device's organization"
+     },
+     "score": {
+      "type": "integer",
+      "description": "How likely the device is the agent's: label 100 (the agent's label names the device), neodesk_name 60, host_name 50 or short_name 40, plus 30 for an address in common"
+     },
+     "reasons": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "label",
+        "neodesk_name",
+        "host_name",
+        "short_name",
+        "address"
+       ]
+      },
+      "description": "Why: label (the agent's label neodesk.device_id names the device: the agent says so, nothing proves it), neodesk_name (the agent is named <host name>-<device id>), host_name (the same host name), short_name (the same first part of the host name), address (an address in common)"
+     },
+     "candidate_count": {
+      "type": "integer",
+      "description": "How many open suggestions the agent has; above 1 a person has to choose"
+     },
+     "state": {
+      "type": "string",
+      "description": "open or rejected",
+      "enum": [
+       "open",
+       "rejected"
+      ]
+     },
+     "created_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time the suggestion was made"
+     },
+     "decided_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time it was rejected; null while open"
+     },
+     "decided_by": {
+      "type": "string",
+      "description": "The account that rejected it"
+     }
+    },
+    "required": [
+     "agent_id",
+     "agent_name",
+     "agent_ip",
+     "device_id",
+     "device_name",
+     "org_id",
+     "score",
+     "reasons",
+     "candidate_count",
+     "state",
+     "created_at",
+     "decided_at",
+     "decided_by"
+    ]
+   },
+   "WazuhSuggestionList": {
+    "type": "object",
+    "description": "A page of suggestions",
+    "properties": {
+     "suggestions": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/WazuhSuggestion"
+      },
+      "description": "The suggestions of this page"
+     },
+     "total_count": {
+      "type": "integer",
+      "description": "How many match"
+     },
+     "offset": {
+      "type": "integer",
+      "description": "How many were skipped"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "The page's size"
+     }
+    },
+    "required": [
+     "suggestions",
+     "total_count",
+     "offset",
+     "limit"
+    ]
+   },
+   "WazuhSyncResult": {
+    "type": "object",
+    "description": "What one agent sync did",
+    "properties": {
+     "connection_id": {
+      "type": "string",
+      "description": "The connection"
+     },
+     "complete": {
+      "type": "boolean",
+      "description": "Whether the whole list was read; only then does an agent Wazuh doesn't list count as missed, and it is gone after two such runs in a row"
+     },
+     "agent_count": {
+      "type": "integer",
+      "description": "Agents read"
+     },
+     "total_count": {
+      "type": "integer",
+      "description": "Agents Wazuh said it has"
+     },
+     "new_count": {
+      "type": "integer",
+      "description": "Agents read for the first time"
+     },
+     "gone_count": {
+      "type": "integer",
+      "description": "Agents marked gone: missed by two complete runs in a row; their links end"
+     },
+     "removed_count": {
+      "type": "integer",
+      "description": "Agents removed after 7 days gone"
+     },
+     "labels_read_count": {
+      "type": "integer",
+      "description": "Agents whose labels were read"
+     },
+     "labels_left_count": {
+      "type": "integer",
+      "description": "Agents whose labels are due but wait for the next sync, to keep within the request budget"
+     },
+     "linked_count": {
+      "type": "integer",
+      "description": "Links the sync made"
+     },
+     "unlinked_count": {
+      "type": "integer",
+      "description": "Links the sync removed"
+     },
+     "suggested_count": {
+      "type": "integer",
+      "description": "Suggestions it added"
+     },
+     "hidden_count": {
+      "type": "integer",
+      "description": "Values from Wazuh left out because they were not of the form expected"
+     },
+     "request_count": {
+      "type": "integer",
+      "description": "HTTP requests the sync sent to Wazuh, sign-ins and repeats after a refused token included"
+     },
+     "duration_ms": {
+      "type": "integer",
+      "description": "How long it took, in milliseconds"
+     },
+     "error": {
+      "type": "string",
+      "description": "What failed, in NeoDesk's words; empty when nothing did"
+     },
+     "capped": {
+      "type": "boolean",
+      "description": "True when Wazuh lists more agents than one connection keeps (50,000): the rest are not read and the run is not complete"
+     },
+     "reregistered_count": {
+      "type": "integer",
+      "description": "Agents whose id Wazuh gave to a new registration: their rows start afresh, without link, proofs, refusals or label"
+     },
+     "notes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "What the sync did that a person may want to know: a link a proof replaced, naming both"
+     }
+    },
+    "required": [
+     "connection_id",
+     "complete",
+     "agent_count",
+     "total_count",
+     "new_count",
+     "gone_count",
+     "removed_count",
+     "labels_read_count",
+     "labels_left_count",
+     "linked_count",
+     "unlinked_count",
+     "suggested_count",
+     "hidden_count",
+     "request_count",
+     "duration_ms",
+     "error",
+     "capped",
+     "reregistered_count",
+     "notes"
+    ]
+   },
    "WazuhAdminLogin": {
     "type": "object",
     "description": "A Wazuh admin login, used for this request only and stored nowhere. Give the API admin, the indexer admin or both.",
@@ -123555,6 +125739,10 @@
       "description": "RFC 3339 time of the last change",
       "format": "date-time"
      },
+     "agent_group": {
+      "type": "string",
+      "description": "The Wazuh group whose agents the agent sync reads, for a connection of an organization on a manager shared by several; empty reads every agent. A change drops what was read before"
+     },
      "pack_base_rule_id": {
       "type": "integer",
       "description": "The rule id the content pack starts at on this Wazuh: its 1000 rule ids must lie in Wazuh's range for custom rules, 100000 to 120000. An install refuses while a pack of another base is installed.",
@@ -123590,7 +125778,8 @@
      "created_by",
      "created_at",
      "updated_at",
-     "pack_base_rule_id"
+     "pack_base_rule_id",
+     "agent_group"
     ]
    },
    "WazuhConnectionInput": {
@@ -123686,6 +125875,10 @@
         "description": "Read the inventory"
        }
       }
+     },
+     "agent_group": {
+      "type": "string",
+      "description": "The Wazuh group whose agents the agent sync reads, for a connection of an organization on a manager shared by several; empty reads every agent. A change drops what was read before"
      },
      "pack_base_rule_id": {
       "type": "integer",

@@ -1,0 +1,20 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "labels": [
+    {
+     "value": "123456789",
+     "key": "neodesk.device_id",
+     "hidden": "no"
+    },
+    {
+     "value": "https://desk.example/devices?open=123456789",
+     "key": "neodesk.url",
+     "hidden": "no"
+    }
+   ]
+  },
+  "error": 0
+ }
+}

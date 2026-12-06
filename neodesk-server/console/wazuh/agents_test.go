@@ -1,0 +1,870 @@
+package wazuh
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"sort"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+)
+
+// fakeAgents is a Wazuh 4.x that answers the agent list in pages of
+// pageSize and the labels of active agents; everything else of Client is
+// not called by the sync.
+type fakeAgents struct {
+	Client
+	mu       sync.Mutex
+	agents   []Agent
+	labels   map[string]map[string]string
+	pageSize int
+	// failPage makes that page (from 0) fail; -1 none.
+	failPage int
+	// dropAfterFirst removes the first agent after the first page, as
+	// when an agent is deleted while the sync pages.
+	dropAfterFirst bool
+	// hideManager leaves agent 000 out, as for a role narrowed to some
+	// agents.
+	hideManager bool
+	pages       int
+	labelReads  []string
+	// groups are the groups the pages were asked for
+	groups []string
+}
+
+func newFakeAgents(agents ...Agent) *fakeAgents {
+	f := &fakeAgents{pageSize: 2, failPage: -1, labels: map[string]map[string]string{}}
+	f.agents = append([]Agent{{ID: "000", Name: "wazuh.manager", Status: "active", Version: "Wazuh v4.14.11", IP: "127.0.0.1"}}, agents...)
+	return f
+}
+
+func (f *fakeAgents) ManagerAgent() string { return "000" }
+
+func (f *fakeAgents) Agents(ctx context.Context, q AgentQuery) (*AgentPage, error) {
+	countRequest(ctx)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.groups = append(f.groups, q.Group)
+	page := f.pages
+	f.pages++
+	if page == f.failPage {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindFailed, Status: 500, Message: "Wazuh failed with an internal error."}
+	}
+	list := f.agents
+	if f.hideManager {
+		list = list[1:]
+	}
+	if f.dropAfterFirst && page == 1 {
+		f.agents = append(f.agents[:1:1], f.agents[2:]...)
+		list = f.agents
+	}
+	if q.Group != "" {
+		var in []Agent
+		for _, a := range list {
+			for _, g := range a.Groups {
+				if g == q.Group {
+					in = append(in, a)
+					break
+				}
+			}
+		}
+		list = in
+	}
+	sort.Slice(list, func(i, j int) bool { return list[i].ID < list[j].ID })
+	end := min(q.Offset+f.pageSize, len(list))
+	out := &AgentPage{Total: len(list)}
+	if q.Offset < len(list) {
+		out.Agents = append([]Agent{}, list[q.Offset:end]...)
+	}
+	return out, nil
+}
+
+func (f *fakeAgents) AgentLabels(ctx context.Context, id string) (map[string]string, error) {
+	countRequest(ctx)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.labelReads = append(f.labelReads, id)
+	for _, a := range f.agents {
+		if a.ID == id && a.Status != "active" {
+			return nil, ErrAgentNotActive
+		}
+	}
+	return f.labels[id], nil
+}
+
+func (f *fakeAgents) set(agents ...Agent) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.agents = append(f.agents[:1:1], agents...)
+}
+
+func (f *fakeAgents) reset() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.pages, f.failPage, f.dropAfterFirst, f.labelReads = 0, -1, false, nil
+}
+
+// fleet is a test server with organizations acme and globex and their
+// devices, a service and a fake Wazuh per connection.
+type fleet struct {
+	t     *testing.T
+	db    *store.DB
+	s     *Service
+	now   time.Time
+	fakes map[string]*fakeAgents
+	// audit holds the entries the service wrote on its own, as
+	// action|details
+	audit []string
+}
+
+func newFleet(t *testing.T, db *store.DB) *fleet {
+	t.Helper()
+	fl := &fleet{t: t, db: db, s: testService(t, db), now: time.UnixMilli(1_800_000_000_000), fakes: map[string]*fakeAgents{}}
+	fl.s.o.Now = func() time.Time { return fl.now }
+	fl.s.o.Audit = func(ctx context.Context, action, details string) {
+		fl.audit = append(fl.audit, action+"|"+details)
+	}
+	fl.s.clientFor = func(c *Connection) (Client, error) {
+		f := fl.fakes[c.ID]
+		if f == nil {
+			return nil, errors.New("no fake for " + c.ID)
+		}
+		return f, nil
+	}
+	fl.exec(`INSERT INTO organizations (id, name, slug) VALUES ('acme', 'Acme', 'acme'), ('globex', 'Globex', 'globex')`)
+	return fl
+}
+
+func (fl *fleet) exec(q string, args ...any) {
+	fl.t.Helper()
+	if _, err := fl.db.Exec(fl.t.Context(), q, args...); err != nil {
+		fl.t.Fatalf("%s: %v", q, err)
+	}
+}
+
+// device adds a device of an organization ("" for none).
+func (fl *fleet) device(id, host, ip, org string) {
+	fl.t.Helper()
+	fl.exec(`INSERT INTO peers (id, hostname, ip) VALUES (?, ?, ?)`, id, host, ip)
+	if org != "" {
+		fl.exec(`INSERT INTO org_devices (org_id, device_id) VALUES (?, ?)`, org, id)
+	}
+}
+
+func (fl *fleet) connection(scope, org string, agents ...Agent) (*Connection, *fakeAgents) {
+	fl.t.Helper()
+	in := Input{Name: ptr("Wazuh " + scope + org), APIURL: ptr("https://wazuh.example.org:55000"), Scope: ptr(scope)}
+	if org != "" {
+		in.OrgID = ptr(org)
+	}
+	c, err := fl.s.Create(fl.t.Context(), in, "test")
+	if err != nil {
+		fl.t.Fatal(err)
+	}
+	f := newFakeAgents(agents...)
+	fl.fakes[c.ID] = f
+	return c, f
+}
+
+func (fl *fleet) sync(c *Connection) *SyncResult {
+	fl.t.Helper()
+	res, err := fl.s.SyncAgentsNow(fl.t.Context(), c.ID)
+	if err != nil {
+		fl.t.Fatal(err)
+	}
+	return res
+}
+
+func (fl *fleet) agent(c *Connection, id string) *AgentRow {
+	fl.t.Helper()
+	a, err := loadAgent(fl.t.Context(), fl.db, c.ID, id)
+	if err != nil {
+		fl.t.Fatalf("agent %s: %v", id, err)
+	}
+	return a
+}
+
+func (fl *fleet) suggestions(c *Connection) map[string]string {
+	fl.t.Helper()
+	rows, err := fl.db.Query(fl.t.Context(), `SELECT agent_id, device_id, state FROM wazuh_link_suggestions WHERE connection_id = ?`, c.ID)
+	if err != nil {
+		fl.t.Fatal(err)
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	for rows.Next() {
+		var a, d, st string
+		if err := rows.Scan(&a, &d, &st); err != nil {
+			fl.t.Fatal(err)
+		}
+		out[a+">"+d] = st
+	}
+	return out
+}
+
+func active(id, name, ip string) Agent {
+	return Agent{ID: id, Name: name, IP: ip, RegisterIP: "any", Status: "active", Version: "Wazuh v4.14.11",
+		LastKeepAlive: "2027-01-15T08:00:00+00:00", DateAdd: "2026-12-01T08:00:00+00:00", Groups: []string{"default"}, Node: "node01"}
+}
+
+// register records that NeoDesk registered an agent for a device, as
+// part C1 will.
+func (fl *fleet) register(c *Connection, agentID, deviceID string) {
+	fl.t.Helper()
+	if err := fl.s.AgentRegistered(fl.t.Context(), c.ID, agentID, deviceID); err != nil {
+		fl.t.Fatal(err)
+	}
+}
+
+func (fl *fleet) next() { fl.now = fl.now.Add(AgentSyncEvery) }
+
+// The sync stores every agent with its fields as Wazuh sent them, paged.
+// An agent Wazuh stops listing is gone only after two complete syncs in a
+// row missed it; its link ends then; it is removed after the grace
+// period.
+func TestAgentSyncStoresAgentsAndMarksThemGoneAfterTwoMisses(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		fl.device("100000001", "pc-01", "203.0.113.5:40000", "")
+		a1 := active("001", "pc-01", "203.0.113.5")
+		a1.OS = AgentOS{Name: "Microsoft Windows 11 Pro", Platform: "windows", Version: "10.0.26100", Arch: "x86_64"}
+		c, f := fl.connection(ScopeServer, "", a1, active("002", "pc-02", "198.51.100.2"),
+			Agent{ID: "003", Name: "pc-03", IP: "any", RegisterIP: "any", Status: "never_connected", DateAdd: "2026-12-01T08:00:00+00:00"})
+		fl.sync(c)
+		fl.register(c, "001", "100000001")
+		fl.next()
+		res := fl.sync(c)
+		if !res.Complete || res.Agents != 4 || res.Total != 4 || res.Error != "" || res.Linked != 1 {
+			t.Fatalf("sync: %+v", res)
+		}
+		got := fl.agent(c, "001")
+		if got.Name != "pc-01" || got.IP != "203.0.113.5" || got.RegisterIP != "any" || got.Version != "4.14.11" || got.VersionNum != 4014011 ||
+			got.Status != "active" || got.OSName != "Microsoft Windows 11 Pro" || got.OSPlatform != "windows" || got.OSArch != "x86_64" ||
+			strings.Join(got.Groups, ",") != "default" || got.Node != "node01" || got.LastKeepAliveMS != time.Date(2027, 1, 15, 8, 0, 0, 0, time.UTC).UnixMilli() ||
+			got.DeviceID != "100000001" || got.LinkKind != LinkRegistered || got.HiddenCount != 0 {
+			t.Errorf("agent 001: %+v", got)
+		}
+		// 001 and 002 are deleted in Wazuh: one complete sync missing them
+		// marks nothing
+		f.set(Agent{ID: "003", Name: "pc-03", IP: "any", RegisterIP: "any", Status: "never_connected", DateAdd: "2026-12-01T08:00:00+00:00"})
+		fl.next()
+		if res := fl.sync(c); res.Gone != 0 || fl.agent(c, "001").GoneMS != 0 || fl.agent(c, "001").DeviceID != "100000001" {
+			t.Fatalf("one miss: %+v", res)
+		}
+		// an incomplete run in between doesn't count
+		f.reset()
+		f.failPage = 0
+		fl.next()
+		if res := fl.sync(c); res.Complete {
+			t.Fatalf("the failing run was complete: %+v", res)
+		}
+		f.reset()
+		if fl.agent(c, "001").Missed != 1 {
+			t.Errorf("an incomplete run counted as a miss: %+v", fl.agent(c, "001"))
+		}
+		fl.next()
+		res = fl.sync(c)
+		if res.Gone != 2 || res.Unlinked != 1 {
+			t.Errorf("second miss: %+v", res)
+		}
+		if g := fl.agent(c, "001"); g.GoneMS != fl.now.UnixMilli() || g.DeviceID != "" {
+			t.Errorf("001 gone: %+v", g)
+		}
+		fl.now = fl.now.Add(AgentGrace - time.Minute)
+		fl.sync(c)
+		if _, err := loadAgent(t.Context(), db, c.ID, "002"); err != nil {
+			t.Errorf("002 within grace: %v", err)
+		}
+		fl.now = fl.now.Add(2 * time.Minute)
+		if res := fl.sync(c); res.Removed != 2 {
+			t.Errorf("after grace: %+v", res)
+		}
+		if _, err := loadAgent(t.Context(), db, c.ID, "002"); !errors.Is(err, ErrAgentNotFound) {
+			t.Errorf("002 after its grace period: %v", err)
+		}
+	})
+}
+
+// A sync that read only part of the list counts no agent as missed, and
+// its record keeps the last success: a failed page, a total that changed
+// between pages, a list without the manager's own agent, a list over the
+// cap of one connection.
+func TestAgentSyncThatReadPartOfTheListMarksNothing(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		all := []Agent{active("001", "a1", ""), active("002", "a2", ""), active("003", "a3", ""), active("004", "a4", "")}
+		c, f := fl.connection(ScopeServer, "", all...)
+		if res := fl.sync(c); !res.Complete {
+			t.Fatalf("first: %+v", res)
+		}
+		first, _ := fl.s.SyncStateOf(t.Context(), c.ID, SyncAgents)
+		for name, prepare := range map[string]func(){
+			"failed page":      func() { f.failPage = 1 },
+			"total changed":    func() { f.dropAfterFirst = true },
+			"no manager agent": func() { f.hideManager = true },
+			"over the cap":     func() { maxAgentsPerConnection = 3 },
+		} {
+			f.reset()
+			f.hideManager = false
+			maxAgentsPerConnection = MaxAgentsPerConnection
+			f.set(all...)
+			prepare()
+			fl.next()
+			res := fl.sync(c)
+			maxAgentsPerConnection = MaxAgentsPerConnection
+			if res.Complete || res.Gone != 0 || (name == "over the cap") != res.Capped {
+				t.Errorf("%s: %+v", name, res)
+			}
+			for _, id := range []string{"000", "001", "002", "003", "004"} {
+				if a := fl.agent(c, id); a.GoneMS != 0 || a.Missed != 0 {
+					t.Errorf("%s: agent %s counted as missed: %+v", name, id, a)
+				}
+			}
+			st, _ := fl.s.SyncStateOf(t.Context(), c.ID, SyncAgents)
+			if st.LastOKMS != first.LastOKMS || st.Complete {
+				t.Errorf("%s: the record of the last success moved: %+v", name, st)
+			}
+		}
+	})
+}
+
+// Values from Wazuh that fail their pattern are stored empty and
+// counted, never stored raw: markup, control bytes, 10 kB.
+func TestAgentSyncStoresNoHostileValues(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		long := strings.Repeat("A", 10<<10)
+		c, f := fl.connection(ScopeServer, "", Agent{
+			ID: "001", Name: "<script>alert(1)</script>", IP: "10.0.0.1\x00evil", RegisterIP: long, Status: "active\r\nX-Evil: 1",
+			Version: "Wazuh v4.14.11<b>", LastKeepAlive: long, DateAdd: "yesterday", Node: "node\x1b[31m",
+			OS:     AgentOS{Name: "<img src=x onerror=alert(1)>", Platform: long, Version: "1\n2", Arch: "x86_64;rm -rf"},
+			Groups: []string{"default", "<b>g</b>", long},
+		}, Agent{ID: "../etc", Name: "bad-id", Status: "active"}, Agent{ID: "002", Name: long, Status: "active"})
+		f.labels["002"] = map[string]string{LabelDeviceID: "<script>"}
+		res := fl.sync(c)
+		a := fl.agent(c, "001")
+		if a.Name != "" || a.IP != "" || a.RegisterIP != "" || a.Status != "" || a.Version != "" || a.LastKeepAliveMS != 0 ||
+			a.RegisteredMS != 0 || a.Node != "" || a.OSName != "" || a.OSPlatform != "" || a.OSVersion != "" || a.OSArch != "" ||
+			strings.Join(a.Groups, ",") != "default" || a.HiddenCount != 14 {
+			t.Errorf("stored: %+v", a)
+		}
+		if b := fl.agent(c, "002"); b.Name != "" || b.HiddenCount != 1 || b.LabelDeviceID != "" {
+			t.Errorf("10 kB name: %+v", b)
+		}
+		if _, err := loadAgent(t.Context(), db, c.ID, "../etc"); !errors.Is(err, ErrAgentNotFound) {
+			t.Errorf("an agent with an id Wazuh doesn't give is stored: %v", err)
+		}
+		if res.Hidden != 17 || res.LabelsRead != 1 {
+			t.Errorf("sync: %+v", res)
+		}
+	})
+}
+
+// The label is no proof (W60): it is the strongest suggestion, for a
+// device the connection sees only, never applied by the sync and never
+// displacing a person's link. Confirming it links.
+func TestLabelIsASuggestionNeverALink(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		fl.device("100000001", "acme-pc", "", "acme")
+		fl.device("100000002", "globex-pc", "", "globex")
+		fl.device("100000003", "deleted-pc", "", "acme")
+		fl.device("100000004", "other-acme-pc", "", "acme")
+		fl.exec(db.Pick(`UPDATE peers SET soft_deleted = 1 WHERE id = '100000003'`, `UPDATE peers SET soft_deleted = TRUE WHERE id = '100000003'`))
+		labels := map[string]map[string]string{
+			"001": {LabelDeviceID: "100000001"}, // acme's own
+			"002": {LabelDeviceID: "100000002"}, // globex's
+			"003": {LabelDeviceID: "100000003"}, // deleted
+			"004": {LabelDeviceID: "999999999"}, // unknown
+			"005": {LabelDeviceID: "100000004"}, // linked by a person to 006
+		}
+		agents := []Agent{active("001", "a1", ""), active("002", "a2", ""), active("003", "a3", ""), active("004", "a4", ""),
+			active("005", "a5", ""), active("006", "other-acme-pc", "")}
+		acme, fa := fl.connection(ScopeOrganization, "acme", agents...)
+		fa.labels = labels
+		fl.sync(acme)
+		if _, err := fl.s.Link(t.Context(), acme.ID, "006", "100000004", "admin"); err != nil {
+			t.Fatal(err)
+		}
+		for range 2 {
+			fl.next()
+			if res := fl.sync(acme); res.Linked != 0 {
+				t.Fatalf("the sync linked by a label: %+v", res)
+			}
+		}
+		got := fl.suggestions(acme)
+		if got["001>100000001"] != "open" || len(got) != 1 {
+			t.Errorf("acme's suggestions: %v", got)
+		}
+		if a := fl.agent(acme, "006"); a.DeviceID != "100000004" || a.LinkKind != LinkManual {
+			t.Errorf("a label displaced a person's link: %+v", a)
+		}
+		list, _ := fl.s.Suggestions(t.Context(), acme.ID, "", 0, 0)
+		if sg := list.Suggestions[0]; sg.Score != LabelScore || strings.Join(sg.Reasons, ",") != ReasonLabel || sg.OrgID != "acme" {
+			t.Errorf("label suggestion: %+v", sg)
+		}
+		out, err := fl.s.Confirm(t.Context(), acme.ID, []Pair{{"001", "100000001"}}, "admin")
+		if err != nil || out[0].Outcome != "confirmed" {
+			t.Fatalf("confirm: %+v %v", out, err)
+		}
+		if a := fl.agent(acme, "001"); a.DeviceID != "100000001" || a.LinkKind != LinkConfirmed || a.OrgID != "acme" {
+			t.Errorf("confirmed label: %+v", a)
+		}
+
+		// On a connection of the server the label of an agent can name any
+		// device, but it stays a suggestion there too
+		server, fs := fl.connection(ScopeServer, "", agents...)
+		fs.labels = labels
+		fl.sync(server)
+		if got := fl.suggestions(server); got["002>100000002"] != "open" || fl.agent(server, "002").DeviceID != "" {
+			t.Errorf("server's connection: %v, %+v", got, fl.agent(server, "002"))
+		}
+	})
+}
+
+// NeoDesk's registration and the device's own report link exactly
+// (rows made by hand until parts C1 and C3 write them), the report beats
+// the registration; two agents with the same proof link neither unless
+// one is connected and the other isn't. A proof that replaces a person's
+// link says so: an audit entry and a note of the sync.
+func TestProofsLinkAndSayWhichLinkTheyReplaced(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		fl.device("100000001", "pc-01", "", "acme")
+		fl.device("100000002", "pc-02", "", "")
+		c, f := fl.connection(ScopeServer, "", active("001", "x1", ""), active("002", "x2", ""), active("003", "x3", ""), active("004", "x4", ""))
+		fl.sync(c)
+		fl.register(c, "001", "100000001")
+		fl.register(c, "002", "100000001")
+		fl.next()
+		fl.sync(c)
+		if fl.agent(c, "001").DeviceID != "" || fl.agent(c, "002").DeviceID != "" {
+			t.Error("two connected agents with one registration: one was linked")
+		}
+		// A person links 003 to device 2; then NeoDesk registers 004 for it
+		ctx := t.Context()
+		if _, err := fl.s.Link(ctx, c.ID, "003", "100000002", "admin"); err != nil {
+			t.Fatal(err)
+		}
+		fl.register(c, "004", "100000002")
+		if err := fl.s.DeviceReportsAgent(ctx, c.ID, "100000001", "001"); err != nil {
+			t.Fatal(err)
+		}
+		fl.next()
+		res := fl.sync(c)
+		if a := fl.agent(c, "004"); a.DeviceID != "100000002" || a.LinkKind != LinkRegistered {
+			t.Errorf("registered: %+v", a)
+		}
+		if a := fl.agent(c, "003"); a.DeviceID != "" {
+			t.Errorf("the person's link stayed next to the proof: %+v", a)
+		}
+		if a := fl.agent(c, "001"); a.DeviceID != "100000001" || a.LinkKind != LinkReported || a.OrgID != "acme" {
+			t.Errorf("reported beats registered: %+v", a)
+		}
+		want := "agent 004 linked to device 100000002 by NeoDesk's registration; it replaced the manual link of agent 003"
+		if len(res.Notes) != 1 || res.Notes[0] != want {
+			t.Errorf("notes: %q", res.Notes)
+		}
+		if len(fl.audit) != 1 || !strings.HasPrefix(fl.audit[0], "wazuh_agent_linked|") || !strings.HasSuffix(fl.audit[0], want) {
+			t.Errorf("audit: %q", fl.audit)
+		}
+		if st, _ := fl.s.SyncStateOf(ctx, c.ID, SyncAgents); len(st.Notes) != 1 || st.Notes[0] != want {
+			t.Errorf("stored notes: %+v", st.Notes)
+		}
+		// Without the report, 002 disconnects: the connected 001 wins
+		_ = fl.s.DeviceReportsAgent(ctx, c.ID, "100000001", "")
+		f.set(active("001", "x1", ""), Agent{ID: "002", Name: "x2", Status: "disconnected"}, active("003", "x3", ""), active("004", "x4", ""))
+		fl.next()
+		fl.sync(c)
+		if a := fl.agent(c, "001"); a.DeviceID != "100000001" || a.LinkKind != LinkRegistered {
+			t.Errorf("connected agent of two with one registration: %+v", a)
+		}
+	})
+}
+
+// An agent is its id together with its registration: a new registration
+// under the same id starts afresh, without the old link, proofs,
+// refusals, label or suggestions. Pointing the connection at another
+// manager, or another group, drops what was read.
+func TestAgentIdentityAndRepoint(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		fl.device("100000001", "pc-01", "", "")
+		fl.device("100000002", "pc-02", "", "")
+		c, f := fl.connection(ScopeServer, "", active("001", "pc-01", ""), active("002", "pc-02", ""))
+		f.labels["001"] = map[string]string{LabelDeviceID: "100000001"}
+		fl.sync(c)
+		ctx := t.Context()
+		if _, err := fl.s.Link(ctx, c.ID, "001", "100000001", "admin"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := fl.s.Reject(ctx, c.ID, []Pair{{"002", "100000002"}}, "admin"); err != nil {
+			t.Fatal(err)
+		}
+		// Wazuh gives both ids to new registrations
+		re1, re2 := active("001", "pc-01", ""), active("002", "pc-02", "")
+		re1.DateAdd, re2.DateAdd = "2026-12-20T08:00:00+00:00", "2026-12-20T08:00:00+00:00"
+		f.set(re1, re2)
+		f.labels = map[string]map[string]string{}
+		fl.next()
+		res := fl.sync(c)
+		if res.Reregistered != 2 {
+			t.Errorf("sync: %+v", res)
+		}
+		if a := fl.agent(c, "001"); a.DeviceID != "" || a.LabelDeviceID != "" || a.LinkKind != "" ||
+			a.RegisteredMS != time.Date(2026, 12, 20, 8, 0, 0, 0, time.UTC).UnixMilli() {
+			t.Errorf("the new 001 inherited: %+v", a)
+		}
+		if got := fl.suggestions(c); got["002>100000002"] != "open" || got["001>100000001"] != "open" {
+			t.Errorf("the new agents' suggestions: %v", got)
+		}
+		// Another group: what was read goes
+		if _, _, err := fl.s.Update(ctx, c.ID, Input{AgentGroup: ptr("acme")}); err != nil {
+			t.Fatal(err)
+		}
+		if n, _ := countRows(t, db, `SELECT COUNT(*) FROM wazuh_agents WHERE connection_id = ?`, c.ID); n != 0 {
+			t.Errorf("rows after the group changed: %d", n)
+		}
+		if n, _ := countRows(t, db, `SELECT COUNT(*) FROM wazuh_link_suggestions WHERE connection_id = ?`, c.ID); n != 0 {
+			t.Errorf("suggestions after the group changed: %d", n)
+		}
+		// Another manager: the same
+		fl.next()
+		fl.sync(c)
+		if _, _, err := fl.s.Update(ctx, c.ID, Input{APIURL: ptr("https://other.example.org:55000"), APIUser: ptr("neodesk"), APIPassword: ptr("Other-Passw0rd.")}); err != nil {
+			t.Fatal(err)
+		}
+		if n, _ := countRows(t, db, `SELECT COUNT(*) FROM wazuh_agents WHERE connection_id = ?`, c.ID); n != 0 {
+			t.Errorf("rows after the address changed: %d", n)
+		}
+	})
+}
+
+func countRows(t *testing.T, db *store.DB, q string, args ...any) (int, error) {
+	t.Helper()
+	var n int
+	err := db.QueryRow(t.Context(), q, args...).Scan(&n)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return n, err
+}
+
+// The sync reads only the agents of the connection's group, and a list
+// of a group is complete without the manager's own agent.
+func TestAgentGroupNarrowsTheSync(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		in, out := active("001", "a1", ""), active("002", "a2", "")
+		in.Groups = []string{"default", "acme"}
+		c, f := fl.connection(ScopeServer, "", in, out)
+		if _, _, err := fl.s.Update(t.Context(), c.ID, Input{AgentGroup: ptr("acme")}); err != nil {
+			t.Fatal(err)
+		}
+		res := fl.sync(c)
+		if !res.Complete || res.Agents != 1 || f.groups[0] != "acme" {
+			t.Errorf("group sync: %+v, asked %v", res, f.groups)
+		}
+		if _, err := loadAgent(t.Context(), db, c.ID, "002"); !errors.Is(err, ErrAgentNotFound) {
+			t.Errorf("an agent outside the group was stored: %v", err)
+		}
+		if _, _, err := fl.s.Update(t.Context(), c.ID, Input{AgentGroup: ptr("<b>")}); err == nil {
+			t.Error("a group name with markup was taken")
+		}
+	})
+}
+
+// A person's change that lands while the sync works stays: the sync
+// writes only rows that are as it read them. One linked agent per device
+// is a constraint of the database.
+func TestPersonsChangeDuringASyncSurvives(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		fl.device("100000001", "pc-01", "", "")
+		fl.device("100000002", "pc-02", "", "")
+		c, _ := fl.connection(ScopeServer, "", active("001", "x1", ""), active("002", "x2", ""))
+		fl.sync(c)
+		fl.register(c, "001", "100000001")
+		fl.next()
+		fl.sync(c)
+		ctx := t.Context()
+		// NeoDesk registers 001 for device 2 now; while the next sync works
+		// a person unlinks 001
+		fl.register(c, "001", "100000002")
+		fl.s.beforeRelinkWrite = func() {
+			if _, _, err := fl.s.Unlink(ctx, c.ID, "001", "admin"); err != nil {
+				t.Errorf("unlink during the sync: %v", err)
+			}
+		}
+		fl.next()
+		fl.sync(c)
+		fl.s.beforeRelinkWrite = nil
+		if a := fl.agent(c, "001"); a.DeviceID != "" || a.RefusedProof != "registered:100000002" {
+			t.Errorf("the sync undid the person's unlink: %+v", a)
+		}
+		fl.next()
+		fl.sync(c)
+		if a := fl.agent(c, "001"); a.DeviceID != "" {
+			t.Errorf("a refused proof was applied again: %+v", a)
+		}
+		// The database refuses a second link to one device
+		if _, err := fl.s.Link(ctx, c.ID, "002", "100000001", "admin"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(ctx, `UPDATE wazuh_agents SET device_id = '100000001' WHERE connection_id = ? AND agent_id = '001'`, c.ID); err == nil {
+			t.Error("two agents linked to one device")
+		}
+	})
+}
+
+// Suggestions never link by themselves and never cross the scope: two
+// organizations with machines of the same name each get only their own.
+// Two candidates both wait for a person.
+func TestSuggestionsNeverLinkAndNeverCrossOrganizations(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		fl.device("100000001", "PC-01.acme.local", "203.0.113.5:4000", "acme")
+		fl.device("100000002", "pc-01", "198.51.100.9:4000", "globex")
+		fl.device("100000003", "pc-01", "", "globex")
+		agents := []Agent{active("001", "pc-01", "203.0.113.5")}
+		acme, _ := fl.connection(ScopeOrganization, "acme", agents...)
+		if res := fl.sync(acme); res.Linked != 0 || fl.agent(acme, "001").DeviceID != "" {
+			t.Fatalf("a suggestion was applied: %+v", res)
+		}
+		if got := fl.suggestions(acme); len(got) != 1 || got["001>100000001"] != "open" {
+			t.Errorf("acme's suggestions: %v", got)
+		}
+		list, err := fl.s.Suggestions(t.Context(), acme.ID, "", 0, 0)
+		if err != nil || len(list.Suggestions) != 1 {
+			t.Fatalf("list: %+v %v", list, err)
+		}
+		if sg := list.Suggestions[0]; sg.Score != ShortNameScore+AddressScore || strings.Join(sg.Reasons, ",") != "short_name,address" ||
+			sg.OrgID != "acme" || sg.Candidates != 1 || sg.DeviceName != "PC-01.acme.local" {
+			t.Errorf("acme's suggestion: %+v", sg)
+		}
+		globex, _ := fl.connection(ScopeOrganization, "globex", agents...)
+		fl.sync(globex)
+		got := fl.suggestions(globex)
+		if len(got) != 2 || got["001>100000002"] != "open" || got["001>100000003"] != "open" {
+			t.Errorf("globex's suggestions: %v", got)
+		}
+		for range 3 {
+			fl.next()
+			fl.sync(globex)
+		}
+		if fl.agent(globex, "001").DeviceID != "" {
+			t.Error("two candidates linked by themselves")
+		}
+	})
+}
+
+// Bulk confirm links each pair on its own: a conflict (the device of
+// another pair in the same request) leaves the rest done. A rejected
+// suggestion stays rejected; unlinking a proven link keeps it unlinked.
+func TestBulkConfirmWithAConflictRejectAndUnlink(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		fl.device("100000001", "pc-01", "", "acme")
+		fl.device("100000002", "pc-02", "", "acme")
+		fl.device("100000003", "pc-03", "", "acme")
+		c, _ := fl.connection(ScopeServer, "", active("001", "pc-01", ""), active("002", "pc-02", ""), active("003", "pc-03", ""),
+			active("004", "pc-01", ""), active("005", "pc-05", ""))
+		fl.sync(c)
+		fl.register(c, "005", "100000003")
+		fl.next()
+		fl.sync(c)
+		ctx := t.Context()
+		out, err := fl.s.Confirm(ctx, c.ID, []Pair{{"001", "100000001"}, {"004", "100000001"}, {"002", "100000002"}, {"003", "100000003"}, {"002", "999"}}, "admin")
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := []string{}
+		for _, o := range out {
+			got = append(got, o.AgentID+":"+o.Outcome+":"+o.OrgID)
+		}
+		if strings.Join(got, ",") != "001:confirmed:acme,004:conflict:acme,002:confirmed:acme,003:not_found:acme,002:not_found:" {
+			t.Errorf("outcomes: %v", got)
+		}
+		if a := fl.agent(c, "001"); a.DeviceID != "100000001" || a.LinkKind != LinkConfirmed || a.LinkedBy != "admin" || a.OrgID != "acme" {
+			t.Errorf("001: %+v", a)
+		}
+		if _, was, err := fl.s.Unlink(ctx, c.ID, "005", "admin"); err != nil || was != "100000003" {
+			t.Fatalf("unlink: %q %v", was, err)
+		}
+		fl.next()
+		fl.sync(c)
+		if a := fl.agent(c, "005"); a.DeviceID != "" || a.RefusedProof != "registered:100000003" {
+			t.Errorf("an unlinked proof came back: %+v", a)
+		}
+		if st := fl.suggestions(c)["003>100000003"]; st != "open" {
+			t.Fatalf("pc-03 is free again, 003 should be suggested: %v", fl.suggestions(c))
+		}
+		out, _ = fl.s.Reject(ctx, c.ID, []Pair{{"003", "100000003"}}, "admin")
+		if out[0].Outcome != "rejected" || out[0].OrgID != "acme" {
+			t.Errorf("reject: %+v", out)
+		}
+		for range 2 {
+			fl.next()
+			fl.sync(c)
+		}
+		if st := fl.suggestions(c)["003>100000003"]; st != "rejected" {
+			t.Errorf("rejected suggestion: %q", st)
+		}
+		if _, err := fl.s.Link(ctx, c.ID, "004", "100000001", "admin"); !errors.Is(err, ErrLinkConflict) {
+			t.Errorf("manual link to a taken device: %v", err)
+		}
+		if _, err := fl.s.Link(ctx, c.ID, "004", "123", "admin"); !errors.Is(err, ErrDeviceNotVisible) {
+			t.Errorf("manual link to an unknown device: %v", err)
+		}
+	})
+}
+
+// A link holds only while the device's organization fits: a device moved
+// to another organization shows nothing on the device read, also with the
+// sync off; the next sync ends the link.
+func TestLinkOfAMovedDeviceIsNotShown(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		fl.device("100000001", "pc-01", "", "acme")
+		acme, _ := fl.connection(ScopeOrganization, "acme", active("001", "pc-01", ""))
+		server, _ := fl.connection(ScopeServer, "", active("001", "pc-01", ""))
+		ctx := t.Context()
+		for _, c := range []*Connection{acme, server} {
+			fl.sync(c)
+			if _, err := fl.s.Link(ctx, c.ID, "001", "100000001", "admin"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got, _ := fl.s.DeviceAgents(ctx, "100000001"); len(got) != 2 {
+			t.Fatalf("before the move: %+v", got)
+		}
+		// The device moves to globex behind the console's back (no hook ran)
+		fl.exec(`UPDATE org_devices SET org_id = 'globex' WHERE device_id = '100000001'`)
+		if got, _ := fl.s.DeviceAgents(ctx, "100000001"); len(got) != 0 {
+			t.Errorf("after the move: %+v", got)
+		}
+		cov, _ := fl.s.Coverage(ctx, server.ID)
+		if cov.DevicesWithoutAgent != 1 {
+			t.Errorf("coverage counts the moved device's link: %+v", cov.CoverageNumbers)
+		}
+		fl.next()
+		fl.sync(acme)
+		fl.sync(server)
+		if fl.agent(acme, "001").DeviceID != "" || fl.agent(server, "001").DeviceID != "" {
+			t.Error("the sync kept a link of a moved device")
+		}
+	})
+}
+
+// The coverage numbers of a hand-made fleet, per connection and per
+// organization; the outdated filter both ways.
+func TestCoverageNumbers(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		fl.device("100000001", "acme-1", "", "acme")
+		fl.device("100000002", "acme-2", "", "acme")
+		fl.device("100000003", "acme-3", "", "acme")
+		fl.device("100000004", "globex-1", "", "globex")
+		fl.device("100000005", "loose-1", "", "")
+		fl.device("100000006", "gone-1", "", "acme")
+		fl.exec(db.Pick(`UPDATE peers SET soft_deleted = 1 WHERE id = '100000006'`, `UPDATE peers SET soft_deleted = TRUE WHERE id = '100000006'`))
+		old := active("002", "acme-2", "")
+		old.Version = "Wazuh v4.10.5"
+		disc1 := Agent{ID: "003", Name: "x3", Status: "disconnected", Version: "Wazuh v4.14.11", LastKeepAlive: "2027-01-10T00:00:00+00:00"}
+		disc2 := Agent{ID: "004", Name: "globex-1", Status: "disconnected", Version: "Wazuh v4.9.0", LastKeepAlive: "2027-01-12T00:00:00+00:00"}
+		c, _ := fl.connection(ScopeServer, "", active("001", "acme-1", ""), old, disc1, disc2,
+			Agent{ID: "005", Name: "x5", Status: "never_connected"}, Agent{ID: "006", Name: "x6", Status: "pending"})
+		fl.sync(c)
+		fl.register(c, "001", "100000001")
+		fl.register(c, "002", "100000002")
+		fl.next()
+		fl.sync(c)
+		if _, err := fl.s.Link(t.Context(), c.ID, "004", "100000004", "admin"); err != nil {
+			t.Fatal(err)
+		}
+		cov, err := fl.s.Coverage(t.Context(), c.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cov.Devices != 5 || cov.DevicesWithoutAgent != 2 || cov.Agents != 7 || cov.AgentsWithoutDevice != 4 || cov.Active != 3 ||
+			cov.Disconnected != 2 || cov.Pending != 1 || cov.NeverConnected != 1 || cov.Outdated != 2 || cov.ManagerVersion != "4.14.11" ||
+			int64(cov.DisconnectedSince) != time.Date(2027, 1, 10, 0, 0, 0, 0, time.UTC).UnixMilli() || cov.ManagerAgentID != "000" ||
+			cov.LastSyncOKAt == 0 || !cov.LastSyncComplete {
+			t.Errorf("coverage: %+v", cov)
+		}
+		byOrg := map[string]OrgCoverage{}
+		for _, o := range cov.Organizations {
+			byOrg[o.OrgID] = o
+		}
+		if a := byOrg["acme"]; a.Devices != 3 || a.DevicesWithoutAgent != 1 || a.Agents != 2 || a.AgentsWithoutDevice != 0 || a.Outdated != 1 {
+			t.Errorf("acme: %+v", a)
+		}
+		if g := byOrg["globex"]; g.Devices != 1 || g.DevicesWithoutAgent != 0 || g.Agents != 1 || g.Disconnected != 1 || g.Outdated != 1 {
+			t.Errorf("globex: %+v", g)
+		}
+		if n := byOrg[""]; n.Devices != 1 || n.DevicesWithoutAgent != 1 || n.Agents != 4 || n.AgentsWithoutDevice != 4 || n.NeverConnected != 1 || n.Pending != 1 {
+			t.Errorf("no organization: %+v", n)
+		}
+		if list, _ := fl.s.Agents(t.Context(), c.ID, AgentFilter{Outdated: "yes"}); list.Total != 2 {
+			t.Errorf("outdated=yes: %+v", list)
+		}
+		if list, _ := fl.s.Agents(t.Context(), c.ID, AgentFilter{Outdated: "no"}); list.Total != 5 {
+			t.Errorf("outdated=no: %+v", list)
+		}
+		list, _ := fl.s.Agents(t.Context(), c.ID, AgentFilter{Linked: "no", Status: []string{"disconnected"}})
+		if list.Total != 1 || list.Agents[0].AgentID != "003" {
+			t.Errorf("unlinked disconnected: %+v", list)
+		}
+		devs, err := fl.s.DeviceAgents(t.Context(), "100000004")
+		if err != nil || len(devs) != 1 || devs[0].AgentID != "004" || !devs[0].Outdated || devs[0].LinkKind != LinkManual {
+			t.Errorf("device agents: %+v %v", devs, err)
+		}
+		var org sql.NullString
+		_ = db.QueryRow(t.Context(), `SELECT org_id FROM wazuh_syncs WHERE connection_id = ?`, c.ID).Scan(&org)
+		if org.Valid {
+			t.Errorf("a server connection's sync record names an organization: %v", org)
+		}
+	})
+}
+
+// The label reads of one sync share half the connection's budget for the
+// time between two syncs with the listing; the rest wait for the next
+// sync, and a read label is read again only after LabelRecheck. The
+// request count is what went out (the fake counts like the transport).
+func TestLabelReadsStayWithinTheBudget(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		var agents []Agent
+		for i := range 30 {
+			agents = append(agents, active(fmt.Sprintf("1%03d", i), fmt.Sprintf("h%03d", i), ""))
+		}
+		c, f := fl.connection(ScopeServer, "", agents...)
+		f.pageSize = 500
+		budget := 4
+		if _, _, err := fl.s.Update(t.Context(), c.ID, Input{Budget: &budget}); err != nil {
+			t.Fatal(err)
+		}
+		res := fl.sync(c)
+		if res.LabelsRead != 9 || res.LabelsLeft != 21 || res.Requests != 10 {
+			t.Errorf("first: %+v", res)
+		}
+		total := res.LabelsRead
+		for range 3 {
+			fl.next()
+			total += fl.sync(c).LabelsRead
+		}
+		fl.next()
+		if res := fl.sync(c); total != 30 || res.LabelsRead != 0 || res.Requests != 1 {
+			t.Errorf("later: %d read, %+v", total, res)
+		}
+		fl.now = fl.now.Add(LabelRecheck)
+		if res := fl.sync(c); res.LabelsRead != 9 {
+			t.Errorf("after the recheck time: %+v", res)
+		}
+	})
+}

@@ -318,3 +318,80 @@ func TestTokenExpiry(t *testing.T) {
 		}
 	}
 }
+
+// The labels of a connected agent, the refusal for one that is not
+// connected, and the list with a never-connected agent, as Wazuh 4.14.11
+// answered them; the sync stores the list's values as they are.
+func TestV4AgentLabelsAndANeverConnectedAgent(t *testing.T) {
+	f := newFake(t)
+	s := testService(t, nil)
+	c := clientOf(t, s, connect(t, s, f))
+	ctx := t.Context()
+	f.routes["GET /agents/002/config/agent/labels"] = "agent_labels"
+	f.routes["GET /agents/001/config/agent/labels"] = "agent_labels_inactive"
+	labels, err := c.AgentLabels(ctx, "002")
+	if err != nil || labels[LabelDeviceID] != "123456789" || len(labels) != 2 {
+		t.Errorf("labels: %v %v", labels, err)
+	}
+	if _, err := c.AgentLabels(ctx, "001"); !errors.Is(err, ErrAgentNotActive) {
+		t.Errorf("not connected: %v", err)
+	}
+	if _, err := c.AgentLabels(ctx, "../security"); err == nil || f.count("GET /security") != 0 {
+		t.Errorf("an id Wazuh doesn't give reached Wazuh: %v", err)
+	}
+	if c.ManagerAgent() != "000" {
+		t.Error("manager agent")
+	}
+	f.routes["GET /agents"] = "agents_three"
+	page, err := c.Agents(ctx, AgentQuery{})
+	if err != nil || len(page.Agents) != 3 || page.Total != 3 {
+		t.Fatalf("list: %+v %v", page, err)
+	}
+	never, ok := cleanAgent(page.Agents[1])
+	if !ok || never.Status != "never_connected" || never.IP != "any" || never.Version != "" || never.LastKeepAliveMS != 0 ||
+		never.OSName != "" || len(never.Groups) != 0 || never.Node != "unknown" || never.HiddenCount != 0 || never.RegisteredMS == 0 {
+		t.Errorf("never connected: %+v", never)
+	}
+	manager, _ := cleanAgent(page.Agents[0])
+	if manager.LastKeepAliveMS != 0 || manager.Version != "4.14.11" || manager.HiddenCount != 0 {
+		t.Errorf("manager: %+v", manager)
+	}
+	live, _ := cleanAgent(page.Agents[2])
+	if live.Status != "active" || live.IP != "10.213.0.20" || live.LastKeepAliveMS == 0 || strings.Join(live.Groups, ",") != "default" || live.HiddenCount != 0 {
+		t.Errorf("connected: %+v", live)
+	}
+}
+
+// A page with more agents than asked for is refused, not kept; the group
+// filter goes to Wazuh as group=; the request counter of a context counts
+// every HTTP request, the sign-in included.
+func TestV4AgentPagesGroupsAndTheRequestCount(t *testing.T) {
+	f := newFake(t)
+	s := testService(t, nil)
+	c := clientOf(t, s, connect(t, s, f))
+	var n int64
+	ctx := withRequestCounter(t.Context(), &n)
+	f.routes["GET /agents"] = "agents_three"
+	if _, err := c.Agents(ctx, AgentQuery{Limit: 2}); err == nil {
+		t.Error("a page of 3 for a limit of 2 was taken")
+	}
+	if n != 2 {
+		t.Errorf("requests counted: %d, want the sign-in and the page", n)
+	}
+	var query string
+	f.handle = func(w http.ResponseWriter, r *http.Request, _ []byte) bool {
+		if r.URL.Path == "/agents" {
+			query = r.URL.RawQuery
+		}
+		return false
+	}
+	if _, err := c.Agents(ctx, AgentQuery{Group: "acme"}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(query, "group=acme") || n != 3 {
+		t.Errorf("query %q, %d requests", query, n)
+	}
+	if _, err := c.Agents(ctx, AgentQuery{Group: "a,b"}); err == nil {
+		t.Error("a group name Wazuh doesn't allow was sent")
+	}
+}

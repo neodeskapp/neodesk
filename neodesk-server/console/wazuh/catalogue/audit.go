@@ -524,4 +524,9 @@ var auditRows = []def{
 	row(713, "wazuh_pack_uninstall_failed", Admin, 4, tNone, "Wazuh content pack removal failed"),
 	row(714, "wazuh_pack_uninstalled", Admin, 7, tConfig, "Wazuh content pack removed"),
 	row(715, "wazuh_pack_staged", Admin, 5, tConfig, "Wazuh content pack staged, waiting for a restart"),
+	row(716, "wazuh_agent_linked", Admin, 5, tChange, "Wazuh agent linked to a device by hand"),
+	row(717, "wazuh_agent_unlinked", Admin, 5, tChange, "Wazuh agent unlinked from its device"),
+	row(718, "wazuh_suggestion_confirmed", Admin, 5, tChange, "Suggested links of Wazuh agents confirmed"),
+	row(719, "wazuh_suggestion_rejected", Admin, 3, tNone, "Suggested links of Wazuh agents rejected"),
+	row(720, "wazuh_agents_synced", Admin, 3, tNone, "Wazuh agents synced by hand"),
 }

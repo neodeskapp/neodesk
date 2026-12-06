@@ -737,7 +737,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// The connections to Wazuh servers, through the integrations' Box and
 	// Guard
 	s.deps.Wazuh = wazuh.New(wazuh.Options{DB: opts.Store, Box: s.deps.Integrations.Box(), Guard: s.deps.Integrations.Guard,
-		Lease: lease(kit.LeaseWazuhOrganizations), DataDir: cfg.DataDir, FileGroup: getenv("WAZUH_FILE_GID"), FileLease: lease(kit.LeaseWazuhFile),
+		Lease: lease(kit.LeaseWazuhOrganizations), DataDir: cfg.DataDir, FileGroup: getenv("WAZUH_FILE_GID"), FileLease: lease(kit.LeaseWazuhFile), SyncLease: lease(kit.LeaseWazuhSync),
 		Audit: func(ctx context.Context, action, details string) {
 			if s.deps.Audit != nil {
 				_ = s.deps.Audit.Write(ctx, 0, action, details, "")
@@ -774,6 +774,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	s.jobs.Add("wazuh loopback", func(ctx context.Context) {
 		s.deps.Wazuh.RunEventLoopback(ctx, s.deps.Integrations, lease(kit.LeaseWazuhLoopback))
 	})
+	// Each connection's agents every 5 minutes, linked to devices
+	s.jobs.Add("wazuh agents", s.deps.Wazuh.RunAgentSync)
 	// Whoever restarts a device from a remote session hears when it is
 	// back online
 	s.deps.RestartNotices = newRestartNotices(s.deps)

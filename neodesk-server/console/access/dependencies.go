@@ -120,6 +120,9 @@ var permissionNeeds = map[string][]PermissionNeed{
 	// settings/routes.go: the hash chain check also asks audit.view, and
 	// its button is on the audit log page (Forwarding)
 	auth.PermAuditVerify: {{auth.PermAuditView, "audit_page"}},
+	// routes/wazuh: GET /api/devices/{id}/wazuh is behind the device scope
+	// check; the Security tab is in the device panel on All devices
+	auth.PermDeviceSecurityView: {{auth.PermDeviceView, "devices_page"}},
 }
 
 // PermissionNeeds returns a copy of the table: for each permission that

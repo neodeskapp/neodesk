@@ -1,0 +1,14 @@
+{
+ "status": 400,
+ "body": {
+  "title": "Bad Request",
+  "detail": "Action only available for active agents",
+  "remediation": "Please activate the agent to synchronize it",
+  "dapi_errors": {
+   "node01": {
+    "error": "Action only available for active agents"
+   }
+  },
+  "error": 1740
+ }
+}

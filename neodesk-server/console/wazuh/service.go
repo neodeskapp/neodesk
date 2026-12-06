@@ -48,6 +48,9 @@ type Options struct {
 	// by WAZUH_FILE_GID. Empty uses the process's group.
 	FileGroup string
 	FileLease func() bool
+	// SyncLease reports whether this instance runs the syncs (lease
+	// wazuh-sync); nil always does.
+	SyncLease func() bool
 }
 
 // Service keeps the connections and makes their clients.
@@ -80,6 +83,15 @@ type Service struct {
 	// beforeSettingsWrite runs in Update between reading the row and
 	// writing it (tests)
 	beforeSettingsWrite func()
+	// clientFor makes a connection's client for the syncs; tests replace
+	// it.
+	clientFor func(c *Connection) (Client, error)
+	// beforeRelinkWrite, when set, runs after the relink read the agents and
+	// before it writes: tests make a person act there.
+	beforeRelinkWrite func()
+	// afterAgentList, when set, runs after a sync read the agent list and
+	// before it writes anything: tests change the connection there.
+	afterAgentList func()
 }
 
 // New makes the service. Call Ensure on the database first.
@@ -101,6 +113,8 @@ func New(o Options) *Service {
 		}
 		return 0
 	}
+	s.clientFor = s.Client
+	s.metrics.gauges = s.agentGauges
 	return s
 }
 
@@ -291,7 +305,9 @@ type Input struct {
 	Budget       *int    `json:"request_budget_count"`
 	// PackBase is the rule id the content pack starts at on this Wazuh.
 	PackBase *int `json:"pack_base_rule_id"`
-	Sync     *struct {
+	// AgentGroup is the Wazuh group whose agents the sync reads; "" all.
+	AgentGroup *string `json:"agent_group"`
+	Sync       *struct {
 		Agents          *bool `json:"agents"`
 		Alerts          *bool `json:"alerts"`
 		Vulnerabilities *bool `json:"vulnerabilities"`
@@ -316,6 +332,7 @@ type View struct {
 	CACerts         string       `json:"ca_certs"`
 	DashboardURL    string       `json:"dashboard_url"`
 	MinLevel        int          `json:"min_level"`
+	AgentGroup      string       `json:"agent_group"`
 	Sync            SyncSwitches `json:"sync"`
 	Budget          int          `json:"request_budget_count"`
 	PackBase        int          `json:"pack_base_rule_id"`
@@ -345,7 +362,7 @@ func (s *Service) ViewOf(ctx context.Context, c *Connection) View {
 		ID: c.ID, Scope: c.Scope, OrgID: c.OrgID, Name: c.Name, Enabled: c.Enabled, APIURL: c.APIURL, APIUser: c.APIUser,
 		APIPassword: integrations.Masked(c.APIPasswordSealed), IndexerURL: c.IndexerURL, IndexerUser: c.IndexerUser,
 		IndexerPassword: integrations.Masked(c.IndexerPasswordSealed), CACerts: c.CACerts, DashboardURL: c.DashboardURL,
-		MinLevel: c.MinLevel, Sync: c.Sync, Budget: c.Budget, PackBase: c.PackBase, Version: c.Version, ClusterName: c.ClusterName,
+		MinLevel: c.MinLevel, AgentGroup: c.AgentGroup, Sync: c.Sync, Budget: c.Budget, PackBase: c.PackBase, Version: c.Version, ClusterName: c.ClusterName,
 		DetectedAt: httpx.MilliTime(c.DetectedMS), LastTestAt: httpx.MilliTime(c.LastTestMS), LastTestOK: c.LastTestOK,
 		SetupObjects: c.Owned, SetupRunning: c.ClaimToken != "" && c.ClaimUntilMS > s.o.Now().UnixMilli(),
 		Orphaned:  s.orgMissing(ctx, c),
@@ -556,6 +573,16 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 		c.PackBase = *in.PackBase
 		changed = append(changed, "pack_base_rule_id")
 	}
+	if in.AgentGroup != nil {
+		g := strings.TrimSpace(*in.AgentGroup)
+		if g != "" && !wazuhName.MatchString(g) {
+			return nil, invalid("agent_group", "A Wazuh group name has letters, digits, dots, dashes and underscores, at most 128.")
+		}
+		if g != c.AgentGroup {
+			c.AgentGroup = g
+			changed = append(changed, "agent_group")
+		}
+	}
 	if in.Sync != nil {
 		flag("sync.agents", &c.Sync.Agents, in.Sync.Agents)
 		flag("sync.alerts", &c.Sync.Alerts, in.Sync.Alerts)
@@ -625,6 +652,11 @@ func (s *Service) Create(ctx context.Context, in Input, by string) (*Connection,
 	if err := insertConnection(ctx, s.o.DB, c); err != nil {
 		return nil, err
 	}
+	if c.AgentGroup != "" {
+		if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET agent_group = ? WHERE id = ?`, c.AgentGroup, c.ID); err != nil {
+			return nil, err
+		}
+	}
 	return c, nil
 }
 
@@ -655,9 +687,27 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 	if hook := s.beforeSettingsWrite; hook != nil {
 		hook()
 	}
-	// A run can leave files to put back after the row was read: the write
-	// itself checks for that when the address changes
-	if err := updateSettingsIf(ctx, s.o.DB, c, c.APIURL != oldAPIURL); err != nil {
+	// Another manager or another group of its agents: in the transaction
+	// that saves it, the inventory generation moves on and what was read
+	// before goes with the sync's record and claim, so a sync still under
+	// way for the old ones writes nothing (syncRun.guard). A run of the
+	// content pack can leave files to put back after the row was read:
+	// the write itself checks for that when the address changes
+	repoint := contains(changed, "api_url") || contains(changed, "agent_group")
+	err = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		if err := updateSettingsIn(ctx, s.o.DB, tx, c, c.APIURL != oldAPIURL); err != nil {
+			return err
+		}
+		if !repoint {
+			return nil
+		}
+		if _, err := tx.Exec(ctx, `UPDATE wazuh_connections SET inventory_gen = inventory_gen + 1 WHERE id = ?`, c.ID); err != nil {
+			return err
+		}
+		c.InventoryGen++
+		return forgetAgents(ctx, tx, c.ID)
+	})
+	if err != nil {
 		if errors.Is(err, ErrChanged) {
 			if now, lerr := loadConnection(ctx, s.o.DB, id); lerr == nil && packInWork(now) {
 				return nil, nil, ErrPackInWork
@@ -732,6 +782,7 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 	if err := affected(s.o.DB.Exec(work, `DELETE FROM wazuh_connections WHERE id = ? AND setup_claim_token = ?`, id, token)); err != nil {
 		return nil, nil, err
 	}
+	forgetConnectionRows(work, s.o.DB, id)
 	s.forget(id)
 	res.Deleted = id
 	return c, res, nil
@@ -812,6 +863,7 @@ func (s *Service) PruneOrganizations(ctx context.Context) {
 			if n, _ := res.RowsAffected(); n == 0 {
 				continue
 			}
+			forgetConnectionRows(ctx, s.o.DB, c.ID)
 			s.forget(c.ID)
 			if s.o.Audit != nil {
 				details := Label(c) + ": deleted with its organization " + c.OrgID + ", missing for a day"
@@ -888,3 +940,12 @@ func hostOf(raw string) string {
 
 // Label names a connection in the audit log: never a password.
 func Label(c *Connection) string { return c.ID + " (" + c.Name + ", " + hostOf(c.APIURL) + ")" }
+
+func contains(list []string, v string) bool {
+	for _, x := range list {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}
