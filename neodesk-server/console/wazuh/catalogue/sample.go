@@ -167,12 +167,14 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 	case "device.id_changed":
 		// the device under its new id, which the server has
 		moved := "https://desk.example.com/devices?open=123456790"
-		nd["device"] = map[string]any{"id": "123456790", "name": "pc-01", "os": "windows", "link": moved}
+		nd["device"] = map[string]any{"id": "123456790", "name": "pc-01", "os": "windows", "link": moved, "previous_id": "123456789"}
 		nd["link"] = moved
 		ev["reason"] = "console"
 	case "device.join_requested":
 		ev["subject"] = "123456789"
-		nd["device"] = map[string]any{"id": "123456789", "ip": "203.0.113.20"}
+		// the device asking names itself; its address is the requester's
+		nd["device"] = map[string]any{"id": "123456789"}
+		nd["actor"] = map[string]any{"kind": "device", "ip": "203.0.113.20"}
 		nd["link"] = "https://desk.example.com/registrations"
 	case "help_request.opened":
 		ev["subject"] = "Printer does not print"

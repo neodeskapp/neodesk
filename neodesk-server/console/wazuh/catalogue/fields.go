@@ -119,7 +119,7 @@ var fields = []Field{
 	{Path: "neodesk.actor.full_name", Type: String, ECS: "user.full_name", ECSWhen: "neodesk.actor.kind=account",
 		Description: "Display name of the account that acted."},
 	{Path: "neodesk.actor.kind", Type: String,
-		Description: "What acted: account, api_token, device, operator or system."},
+		Description: "What acted: account, api_token, device, operator, schedule (a fleet schedule, named by its owner) or system."},
 	{Path: "neodesk.actor.ip", Type: String, ECS: "source.ip",
 		Description: "Address the action came from."},
 	{Path: "neodesk.actor.user_agent", Type: String, ECS: "user_agent.original",
@@ -143,6 +143,8 @@ var fields = []Field{
 		Description: "Address of the device in the NeoDesk console."},
 	{Path: FieldsWildcard, Type: String,
 		Description: "A custom device field by its key, when the target sends them; never a restricted field."},
+	{Path: "neodesk.device.previous_id", Type: String,
+		Description: "The device's NeoDesk id before it changed, in device.id_changed."},
 
 	{Path: "neodesk.session.id", Type: String,
 		Description: "Id of the remote session."},

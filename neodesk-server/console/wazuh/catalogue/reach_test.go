@@ -88,3 +88,32 @@ func TestOutcomeAndSeverity(t *testing.T) {
 		}
 	}
 }
+
+// Wazuh takes the first child that matches and fails a negated match on
+// a missing field; a tree with overlapping children shows both.
+func TestWalkTakesTheFirstMatchingChild(t *testing.T) {
+	root := Rule{Offset: 0, Parent: NoParent, Match: []Predicate{{Field: "integration", Value: "neodesk"}}}
+	children := map[int][]Rule{0: {
+		{Offset: 1, Parent: 0, Match: []Predicate{{Field: "a", Value: "x"}}},
+		{Offset: 2, Parent: 0, Match: []Predicate{{Field: "b", Value: "y"}}},
+		{Offset: 3, Parent: 0, Match: []Predicate{{Field: "missing", Value: "z", Negate: true}}},
+	}}
+	for _, c := range []struct {
+		values map[string]string
+		want   int
+	}{
+		{map[string]string{"integration": "neodesk", "a": "x", "b": "y"}, 1},
+		{map[string]string{"integration": "neodesk", "b": "y"}, 2},
+		// "missing" is not in the line: the negated predicate fails
+		{map[string]string{"integration": "neodesk"}, 0},
+		{map[string]string{"integration": "neodesk", "missing": "q"}, 3},
+	} {
+		got, err := walk(c.values, root, children)
+		if err != nil || got != c.want {
+			t.Errorf("%v: reaches %d (%v), want %d", c.values, got, err, c.want)
+		}
+	}
+	if _, err := walk(map[string]string{"integration": "other"}, root, children); err == nil {
+		t.Error("the root rule took another integration")
+	}
+}

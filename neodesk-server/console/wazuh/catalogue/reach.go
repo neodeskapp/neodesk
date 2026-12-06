@@ -58,9 +58,8 @@ var children = func() map[int][]Rule {
 // rule it ends at: from the root, at every rule the first child in offset
 // order whose predicates all hold, until no child holds. A line that
 // fails Check is an error; so is one the root rule doesn't take. A field
-// the line doesn't have counts as a negated match, as in TestRuleTree;
-// Wazuh fails such a match, which makes no difference for a line that
-// passes Check, because event.type and event.category are in every one.
+// the line doesn't have fails a predicate even when it is negated, as in
+// Wazuh.
 //
 // Use RowAt to see which row the offset belongs to. An audit action
 // without a row of its own ends at its type's rule (audit.entry or a
@@ -73,7 +72,11 @@ func Reach(line []byte) (int, error) {
 	if err != nil {
 		return NoParent, err
 	}
-	root := Root()
+	return walk(values, Root(), children)
+}
+
+// walk goes from root down children as Reach describes.
+func walk(values map[string]string, root Rule, children map[int][]Rule) (int, error) {
 	if !holdsAll(root.Match, values) {
 		return NoParent, fmt.Errorf("the root rule doesn't take the line")
 	}
@@ -105,10 +108,12 @@ func RowAt(offset int) (Row, bool) {
 	return Row{}, false
 }
 
+// holdsAll reports whether every predicate holds, as Wazuh reads them: a
+// field the line doesn't have fails the predicate, negated or not.
 func holdsAll(m []Predicate, values map[string]string) bool {
 	for _, p := range m {
 		v, ok := values[p.Field]
-		if (ok && v == p.Value) == p.Negate {
+		if !ok || (v == p.Value) == p.Negate {
 			return false
 		}
 	}
