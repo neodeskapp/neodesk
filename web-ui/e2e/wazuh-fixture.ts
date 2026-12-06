@@ -15,7 +15,7 @@ async function recorded(name: string) {
 }
 
 /** The Wazuh API used by a connection test. NeoDesk calls it over verified HTTPS. */
-export async function wazuhFixture(hosts: string[]) {
+export async function wazuhFixture(hosts: string[], labelDeviceId?: string) {
 	const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'e2e-wazuh-'));
 	let missingPermission = true;
 	try {
@@ -55,6 +55,12 @@ export async function wazuhFixture(hosts: string[]) {
 			['GET /cluster/status', await recorded('cluster_status')],
 			['GET /security/users/me/policies', await recorded('me_policies')]
 		]);
+		if (labelDeviceId) {
+			const labels = await recorded('agent_labels');
+			labels.body.data.labels = [{ key: 'neodesk.device_id', value: labelDeviceId, hidden: 'no' }];
+			routes.set('GET /agents', await recorded('agents_three'));
+			routes.set('GET /agents/002/config/agent/labels', labels);
+		}
 		const server = https.createServer({ cert, key }, (request, response) => {
 			const route = `${request.method} ${request.url?.split('?')[0]}`;
 			const record = routes.get(route);

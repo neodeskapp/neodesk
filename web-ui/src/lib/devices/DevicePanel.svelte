@@ -35,6 +35,7 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import { getDevice, type DeviceDetail } from '#lib/api/devices.ts';
+	import { getDeviceAgents, type DeviceAgents } from '#lib/api/wazuh.ts';
 	import { heldDevices, type HeldDevice } from '#lib/api/maintenance.ts';
 	import { EXTEND_MINUTES, heldFor, heldText, lengthText } from '#lib/maintenance/model.ts';
 	import { link } from '#lib/nav.ts';
@@ -87,6 +88,7 @@
 	import LiveTab from './panel/LiveTab.svelte';
 	import MetricsTab from './panel/MetricsTab.svelte';
 	import OverviewTab from './panel/OverviewTab.svelte';
+	import SecurityTab from './panel/SecurityTab.svelte';
 	import TagsTab from './panel/TagsTab.svelte';
 
 	let { id }: { id: string } = $props();
@@ -100,12 +102,14 @@
 		live: 'device_detail.tab_live',
 		tags: 'device_detail.tab_tags',
 		fields: 'customfields.fields_title',
+		security: 'wazuh_agents.security',
 		actions: 'device_detail.tab_actions'
 	};
 	const NO_SLOTS: FooterSlots = { edit: false, editTarget: false, connect: false };
 
 	const data = $derived(new PanelData(id));
 	let device = $state.raw<DeviceDetail | null>(null);
+	let security = $state.raw<DeviceAgents>();
 	let loadError = $state('');
 	let sheetOpen = $state(true);
 	let sheetEl = $state<HTMLElement | null>(null);
@@ -120,7 +124,7 @@
 
 	const slots = $derived(device ? footerSlots(device, can) : NO_SLOTS);
 	const hasFields = $derived((data.fields.value?.length ?? 0) > 0);
-	const tabIds = $derived(device ? panelTabs(device, can, hasFields) : []);
+	const tabIds = $derived(device ? panelTabs(device, can, hasFields, security?.agent_sync_enabled) : []);
 	const current = $derived<PanelTab>(tabIds.includes(tab) ? tab : 'overview');
 	const tabItems = $derived<TabItem[]>(tabIds.map((x) => ({ id: x, label: t(TAB_KEYS[x]) })));
 	const views = $derived(device ? liveViews(device, can) : []);
@@ -150,8 +154,19 @@
 			if (n !== seq) return;
 			device = d;
 			loadError = '';
+			if (can('device.security_view') && !d.remote_target && !d.soft_deleted) {
+				void getDeviceAgents(id).then(
+					(result) => {
+						if (n === seq) security = result;
+					},
+					() => {
+						if (n === seq) security = undefined;
+					}
+				);
+			} else security = undefined;
 		} catch (err) {
 			if (n !== seq) return;
+			security = undefined;
 			// A failed reload keeps what is shown; only the first load shows the error
 			if (!device)
 				loadError = err instanceof Error && err.message ? err.message : t('errors.load_device_failed');
@@ -443,6 +458,8 @@
 							<TagsTab device={d} {data} />
 						{:else if cur === 'fields'}
 							<FieldsTab device={d} {data} />
+						{:else if cur === 'security' && security}
+							<SecurityTab {id} agents={security.agents} />
 						{:else if cur === 'actions'}
 							<ActionsTab device={d} {run} onedit={startEdit} />
 						{/if}

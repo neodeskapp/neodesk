@@ -1,6 +1,6 @@
 import type { APIResponse, Page } from '@playwright/test';
 import { expect, expectNoAxeViolations, safeRequestFetch, test } from './fixtures.ts';
-import { UI } from './roles.ts';
+import { authFile, UI } from './roles.ts';
 import { ownAddresses } from './sinks.ts';
 import { wazuhFixture } from './wazuh-fixture.ts';
 
@@ -316,5 +316,90 @@ test('follows a Wazuh pack run through a reload and links the event result to th
 		expect(reads).toBe(readsAtClose);
 	} finally {
 		await call('DELETE', `${base}/${id}`);
+	}
+});
+
+test('reviews a Wazuh agent suggestion and shows the linked agent only with the security permission', async ({
+	page,
+	browser,
+	browserName,
+	baseURL
+}) => {
+	test.skip(
+		browserName !== 'chromium',
+		'the Wazuh agent sync exercises both account permissions in Chromium'
+	);
+	test.setTimeout(75_000);
+	const device = '900100001';
+	const hosts = ownAddresses();
+	const sink = await wazuhFixture(hosts, device);
+	const call = await api(page);
+	let connection = '';
+	let syncError = '';
+	try {
+		for (const host of hosts.slice(0, process.env.E2E_CALLBACK_HOST ? 1 : 6)) {
+			const { id } = await data<{ id: string }>(
+				await call('POST', base, {
+					name: 'Endpoint lab',
+					api_url: `https://${host}:${sink.port}`,
+					api_user: 'test-reader',
+					api_password: 'fixture-password',
+					ca_certs: sink.cert,
+					sync: { agents: true }
+				})
+			);
+			connection = id;
+			const sync = await data<{ complete: boolean; error: string }>(
+				await call('POST', `${base}/${id}/sync`, {})
+			);
+			if (sync.complete && !sync.error) break;
+			syncError = sync.error;
+			await call('DELETE', `${base}/${id}`);
+			connection = '';
+		}
+		expect(connection, `the stack must reach the HTTPS Wazuh fixture (${syncError})`).not.toBe('');
+
+		await page.goto(`${UI}/devices?open=${device}`);
+		const panel = page.getByRole('dialog');
+		await panel.getByRole('tab', { name: 'Security', exact: true }).click();
+		await expect(panel.getByText('This device has no linked Wazuh agent.')).toBeVisible();
+		await panel.getByRole('link', { name: 'Review suggestions for this device' }).click();
+		await page.getByLabel('Wazuh connection', { exact: true }).selectOption(connection);
+		const suggestion = page.getByRole('row').filter({ hasText: 'pc-label-02' });
+		await expect(suggestion).toContainText('The agent’s label names this device');
+		const selectPage = page.getByRole('checkbox', { name: 'Select all suggestions on this page' });
+		await selectPage.focus();
+		await page.keyboard.press('Space');
+		await page.getByRole('button', { name: 'Confirm selected', exact: true }).click();
+		await expect(page.getByText('Links confirmed: 1')).toBeVisible();
+
+		await page.goto(`${UI}/devices?open=${device}`);
+		await panel.getByRole('tab', { name: 'Security', exact: true }).click();
+		await expect(panel.getByRole('heading', { name: 'pc-label-02' })).toBeVisible();
+		await expect(panel.getByText('Connected', { exact: true })).toBeVisible();
+		await expect(panel.getByText('Confirmed suggestion')).toBeVisible();
+
+		const operator = await browser.newContext({ baseURL, storageState: authFile('operator') });
+		try {
+			const restricted = await operator.newPage();
+			const requests: string[] = [];
+			restricted.on('request', (request) => {
+				if (new URL(request.url()).pathname === `/api/devices/${device}/wazuh`) requests.push(request.url());
+			});
+			await restricted.goto(`${UI}/devices?open=${device}`);
+			await expect(
+				restricted.getByRole('dialog').getByRole('tab', { name: 'Overview', exact: true })
+			).toBeVisible();
+			await expect(restricted.getByRole('tab', { name: 'Security', exact: true })).toHaveCount(0);
+			expect(requests).toEqual([]);
+		} finally {
+			await operator.close();
+		}
+	} finally {
+		try {
+			if (connection) await call('DELETE', `${base}/${connection}`);
+		} finally {
+			await sink.close();
+		}
 	}
 });

@@ -34,6 +34,7 @@
 	import Note from './widgets/Note.svelte';
 	import ServerStatus from './widgets/ServerStatus.svelte';
 	import Stat from './widgets/Stat.svelte';
+	import WazuhCoverage from './widgets/WazuhCoverage.svelte';
 	import Trends from './widgets/Trends.svelte';
 	import type { WidgetProps } from './widgets/types.ts';
 
@@ -65,6 +66,7 @@
 		devices: Devices,
 		stat: Stat,
 		trends: Trends,
+		'wazuh-coverage': WazuhCoverage,
 		'client-setup': ClientSetup,
 		'server-status': ServerStatus,
 		note: Note,
@@ -72,7 +74,9 @@
 		boards: Boards
 	};
 
-	const shown = $derived(editing ? board.widgets : board.widgets.filter((w) => visibleTo(w, can)));
+	const shown = $derived(
+		editing ? board.widgets : board.widgets.filter((w) => visibleTo(w, can, data.wazuhConnections.length > 0))
+	);
 
 	function nameOf(w: Widget): string {
 		const kind = kindOf(w.type);
@@ -159,7 +163,7 @@
 		{#each shown as w, i (w.id)}
 			{@const kind = kindOf(w.type)}
 			{@const View = COMPONENTS[w.type]}
-			{@const allowed = visibleTo(w, can)}
+			{@const allowed = visibleTo(w, can, data.wazuhConnections.length > 0)}
 			<div
 				class={[
 					'board-item',

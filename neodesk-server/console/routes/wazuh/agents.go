@@ -372,12 +372,17 @@ func (h *handlers) device(w http.ResponseWriter, r *http.Request) {
 		kit.Fail(w, r, http.StatusForbidden, kit.T(r, "errors.forbidden", nil))
 		return
 	}
+	syncEnabled, err := s.DeviceAgentSync(ctx, id)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
 	agents, err := s.DeviceAgents(ctx, id)
 	if err != nil {
 		h.fail(w, r, err)
 		return
 	}
-	kit.OK(w, r, map[string]any{"device_id": id, "agents": agents})
+	kit.OK(w, r, map[string]any{"device_id": id, "agent_sync_enabled": syncEnabled, "agents": agents})
 }
 
 // agentRefused answers the errors of the agent routes; false when err is

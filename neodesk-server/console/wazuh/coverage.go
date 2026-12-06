@@ -487,6 +487,16 @@ type DeviceAgent struct {
 	AgentView
 }
 
+// DeviceAgentSync reports whether an enabled connection syncs agents for this device.
+func (s *Service) DeviceAgentSync(ctx context.Context, deviceID string) (bool, error) {
+	var enabled bool
+	err := s.o.DB.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM wazuh_connections c
+		WHERE c.enabled = 1 AND c.sync_agents = 1 AND (c.scope = 'server' OR EXISTS (
+			SELECT 1 FROM org_devices od JOIN organizations o ON o.id = od.org_id
+			WHERE od.device_id = ? AND od.org_id = c.org_id)))`, deviceID).Scan(&enabled)
+	return enabled, err
+}
+
 // DeviceAgents lists the live agents linked to a device, over every
 // connection. Only linked agents: a suggestion is no proof that an agent
 // runs on the device, and on a connection of the server it may be

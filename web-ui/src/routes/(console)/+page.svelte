@@ -65,7 +65,12 @@
 
 	const data = new DashboardData(
 		// The help request list needs Support chat (DECISIONS.md P17, A242)
-		{ devices: canDevices, approve: canApprove, help: canDevices && can('chat.support') },
+		{
+			devices: canDevices,
+			approve: canApprove,
+			help: canDevices && can('chat.support'),
+			wazuh: can('device.security_view') && can('server.config')
+		},
 		untrack(() => pageData.early)
 	);
 
@@ -408,7 +413,12 @@
 </div>
 
 {#if adding && editing}
-	<AddWidgetDialog board={editing.draft} onadd={add} onclose={() => (adding = false)} />
+	<AddWidgetDialog
+		board={editing.draft}
+		wazuhAvailable={data.wazuhConnections.length > 0}
+		onadd={add}
+		onclose={() => (adding = false)}
+	/>
 {/if}
 
 {#if configWidget}

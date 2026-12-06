@@ -1,0 +1,103 @@
+import {
+	agentStates,
+	type AgentCoverage,
+	type AgentFilters,
+	type Connection,
+	type SuggestionOutcome,
+	type SuggestionPair
+} from '#lib/api/wazuh.ts';
+
+export const agentPageSize = 50;
+
+export function agentSyncOn(connection: Pick<Connection, 'enabled' | 'orphaned' | 'sync'>): boolean {
+	return connection.enabled && !connection.orphaned && connection.sync.agents;
+}
+
+export const coverageFilters = {
+	linked: { linked: 'yes' },
+	unlinked: { linked: 'no' },
+	disconnected: { status: 'disconnected' },
+	outdated: { outdated: 'yes' },
+	never_connected: { status: 'never_connected' }
+} as const satisfies Record<string, AgentFilters>;
+
+export function agentFilters(params: Pick<URLSearchParams, 'get'>): AgentFilters {
+	const linked = params.get('linked');
+	const outdated = params.get('outdated');
+	const gone = params.get('gone');
+	const statuses = new Set(params.get('status')?.split(','));
+	const search = new TextDecoder()
+		.decode(new TextEncoder().encode(params.get('search')?.trim() ?? '').slice(0, 200))
+		.replace(/\uFFFD$/, '');
+	return {
+		status: agentStates.filter((status) => statuses.has(status)).join(',') || undefined,
+		linked: linked === 'yes' || linked === 'no' ? linked : undefined,
+		outdated: outdated === 'yes' || outdated === 'no' ? outdated : undefined,
+		gone: gone === 'yes' || gone === 'all' ? gone : undefined,
+		search: search || undefined
+	};
+}
+
+export function agentsHref(id = '', params: Record<string, string> = {}): string {
+	const query = new URLSearchParams(params);
+	if (id) query.set('connection', id);
+	return `/settings/wazuh${query.size ? `?${query}` : ''}`;
+}
+
+export function coverageItems(c: AgentCoverage) {
+	return {
+		linked: c.device_count - c.devices_without_agent_count,
+		without_agent: c.devices_without_agent_count,
+		unlinked: c.agents_without_device_count,
+		disconnected: c.disconnected_count,
+		outdated: c.outdated_count,
+		never_connected: c.never_connected_count
+	};
+}
+
+export type CoverageItem = keyof ReturnType<typeof coverageItems>;
+
+export function coverageHref(id: string, item: CoverageItem): string {
+	return agentsHref(id, item === 'without_agent' ? { view: 'devices' } : coverageFilters[item]);
+}
+
+export function pairKey(pair: SuggestionPair): string {
+	return `${pair.agent_id}:${pair.device_id}`;
+}
+
+export function suggestionReason(reasons: readonly string[]): string {
+	if (reasons.includes('label')) return 'label';
+	const name = ['neodesk_name', 'host_name', 'short_name'].find((reason) => reasons.includes(reason));
+	return name ? `${name}${reasons.includes('address') ? '_address' : ''}` : 'unknown';
+}
+
+/** Each submitted pair has its own outcome, even when another pair conflicted. */
+export function applySuggestionOutcomes<T extends SuggestionPair>(
+	rows: readonly T[],
+	submitted: readonly SuggestionPair[],
+	outcomes: readonly SuggestionOutcome[]
+) {
+	const result = new Map(outcomes.map((outcome) => [pairKey(outcome), outcome.outcome]));
+	const finished = new Set<string>();
+	const failures: Record<string, string> = {};
+	for (const pair of submitted) {
+		const key = pairKey(pair);
+		const outcome = result.get(key);
+		if (outcome === 'confirmed' || outcome === 'rejected') finished.add(key);
+		else failures[key] = outcome ?? 'error';
+	}
+	return { rows: rows.filter((row) => !finished.has(pairKey(row))), failures, completed: finished.size };
+}
+
+export function wazuhDashboardHref(address: string, agentID: string): string {
+	try {
+		const url = new URL(address);
+		if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return '';
+		url.pathname = `${url.pathname.replace(/\/$/, '')}/app/endpoints-summary`;
+		url.search = '';
+		url.hash = `/agents?tab=welcome&agent=${encodeURIComponent(agentID)}`;
+		return url.href;
+	} catch {
+		return '';
+	}
+}

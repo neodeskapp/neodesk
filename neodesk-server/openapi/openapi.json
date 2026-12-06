@@ -124830,6 +124830,10 @@
       "type": "string",
       "description": "The device"
      },
+     "agent_sync_enabled": {
+      "type": "boolean",
+      "description": "Whether an enabled Wazuh connection in the device's scope syncs agents"
+     },
      "agents": {
       "type": "array",
       "description": "The linked agents, over every connection; left out: agents Wazuh no longer lists, and links whose device moved out of the connection's scope or to another organization",
@@ -125045,6 +125049,7 @@
         "label_device_id",
         "label_read_at",
         "device_id",
+     "agent_sync_enabled",
         "device_name",
         "link_kind",
         "linked_at",

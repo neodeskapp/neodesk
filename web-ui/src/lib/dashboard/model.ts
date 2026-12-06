@@ -146,6 +146,19 @@ export const KINDS: readonly WidgetKind[] = [
 		single: true
 	},
 	{
+		type: 'wazuh-coverage',
+		group: 'overview',
+		nameKey: 'wazuh_agents.coverage_widget',
+		name: 'Wazuh coverage',
+		hintKey: 'wazuh_agents.coverage_widget_hint',
+		hint: 'Linked devices, devices without an agent, and disconnected and outdated agents',
+		icon: 'shield',
+		size: 'm',
+		sizes: ['s', 'm', 'l', 'full'],
+		needs: 'device.security_view',
+		single: true
+	},
+	{
 		type: 'stat',
 		group: 'overview',
 		nameKey: 'dashboard.widget.stat',
@@ -238,16 +251,31 @@ export function kindOf(type: string): WidgetKind | undefined {
 }
 
 /** Kinds this account may add to a board right now: allowed, and not a single one that is already there */
-export function addable(board: Board, can: (permission: string) => boolean): WidgetKind[] {
+export function addable(
+	board: Board,
+	can: (permission: string) => boolean,
+	wazuhAvailable = false
+): WidgetKind[] {
 	return KINDS.filter(
-		(k) => (!k.needs || can(k.needs)) && !(k.single && board.widgets.some((w) => w.type === k.type))
+		(k) => allowedKind(k, can, wazuhAvailable) && !(k.single && board.widgets.some((w) => w.type === k.type))
 	);
 }
 
 /** Whether a widget shows for this account: a known type it may see. Unknown types show as unavailable in edit mode only. */
-export function visibleTo(w: Widget, can: (permission: string) => boolean): boolean {
+export function visibleTo(w: Widget, can: (permission: string) => boolean, wazuhAvailable = false): boolean {
 	const kind = kindOf(w.type);
-	return !!kind && (!kind.needs || can(kind.needs));
+	return !!kind && allowedKind(kind, can, wazuhAvailable);
+}
+
+function allowedKind(
+	kind: WidgetKind,
+	can: (permission: string) => boolean,
+	wazuhAvailable: boolean
+): boolean {
+	return (
+		(!kind.needs || can(kind.needs)) &&
+		(kind.type !== 'wazuh-coverage' || (wazuhAvailable && can('server.config')))
+	);
 }
 
 /* ── The built-in dashboard: the overview as it was ── */

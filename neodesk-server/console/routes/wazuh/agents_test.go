@@ -242,6 +242,35 @@ func TestDeviceWazuhRouteNeedsThePermissionAndTheDevice(t *testing.T) {
 	}
 }
 
+func TestDeviceWazuhAgentSyncAvailability(t *testing.T) {
+	w, id := agentWorld(t, routetest.Overrides{"viewer": {"device.security_view": true}})
+	admin := w.As("super_admin")
+	data(t, admin.Do("DELETE", base+"/"+id, ""), nil)
+	var got struct {
+		Enabled bool `json:"agent_sync_enabled"`
+	}
+	viewer := w.As("viewer")
+	data(t, viewer.Do("GET", "/api/devices/PC3/wazuh", ""), &got)
+	if got.Enabled {
+		t.Fatal("sync enabled without a connection")
+	}
+	var made view
+	data(t, admin.Do("POST", base, `{"name":"Acme","scope":"organization","org_id":"acme","api_url":"https://manager.example","sync":{"agents":true}}`), &made)
+	data(t, viewer.Do("GET", "/api/devices/PC3/wazuh", ""), &got)
+	if got.Enabled {
+		t.Fatal("sync enabled for a device outside the connection's scope")
+	}
+	data(t, admin.Do("GET", "/api/devices/PC4/wazuh", ""), &got)
+	if !got.Enabled {
+		t.Fatal("sync disabled for an unlinked device inside the connection's scope")
+	}
+	data(t, admin.Do("PATCH", base+"/"+made.ID, `{"sync":{"agents":false}}`), nil)
+	data(t, admin.Do("GET", "/api/devices/PC4/wazuh", ""), &got)
+	if got.Enabled {
+		t.Fatal("sync enabled after switching it off")
+	}
+}
+
 // The device's route is as strict as GET /api/devices/{id}: with an open
 // device scope (no private folders) a member of another organization gets
 // the same answer from both (the console's device scope doesn't look at

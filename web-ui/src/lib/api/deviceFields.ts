@@ -43,6 +43,7 @@ const FieldDef = v.object({
 	multiple: v.optional(v.boolean(), false),
 	choices: v.optional(v.nullable(v.array(Choice)), []),
 	position: v.optional(v.number(), 0),
+	kept_by: v.optional(v.string(), ''),
 	can_manage: v.optional(v.boolean(), false),
 	value_count: v.optional(v.number())
 });
@@ -160,7 +161,7 @@ const DeviceAnswer = wrapped(v.object({ device_id: v.string(), fields: v.array(D
 /** A device's fields the account sees, in order, with the values (the default where none is stored) */
 export async function getDeviceFields(deviceId: string, signal?: AbortSignal): Promise<DeviceField[]> {
 	const a = await api(DeviceAnswer, `/api/devices/${encodeURIComponent(deviceId)}/fields`, { signal });
-	return a.fields.map(fixChoices) as DeviceField[];
+	return a.fields.map((field) => ({ ...fixChoices(field), can_edit: field.can_edit && !field.kept_by }));
 }
 
 /** Sets and clears values by key (null clears); the answer is the device's fields after it */
@@ -172,7 +173,7 @@ export async function setDeviceFields(
 		method: 'PUT',
 		body: { values }
 	});
-	return a.fields.map(fixChoices) as DeviceField[];
+	return a.fields.map((field) => ({ ...fixChoices(field), can_edit: field.can_edit && !field.kept_by }));
 }
 
 const ValuesAnswer = wrapped(
