@@ -178,6 +178,77 @@ sudo /var/ossec/bin/wazuh-analysisd -t
 sudo systemctl restart wazuh-manager
 ```
 
+## Install from NeoDesk
+
+NeoDesk installs the same files through Wazuh's API, with the user its
+connection setup made: in the console, or with
+`neodesk wazuh pack-install <connection>`. It checks them through the API:
+it validates the configuration, sends a sample of the test events through
+Wazuh's logtest, and fails the install on a new warning 7617, 7619, 7616,
+7612 or 1103. CI sends every test event to both tested Wazuh versions; at
+a connection's request budget the whole set would take hours. On Wazuh
+4.13 and later NeoDesk reloads analysisd. Before that, the manager
+restarts only after a second step that confirms the restart
+(`neodesk wazuh pack-restart`).
+
+| Who | What it changes on the manager |
+|---|---|
+| `install.sh`, run as root on the manager | The pack's files, its record in `var/neodesk-pack`, and a marked block of `<list>` lines in `ossec.conf` |
+| NeoDesk, through the API | Only the pack's files: rules and decoders it wrote, lists the manager didn't have. Never `ossec.conf` |
+
+NeoDesk records the hash of every file it writes, and removes or replaces
+only files that still have those bytes. A file under the pack's names
+that it didn't write stops the install and is named with its hash, unless
+it holds exactly the bytes of the pack that NeoDesk ships. To have NeoDesk
+replace it anyway, install again and name that hash. Its role may delete
+only the pack's own files.
+
+### Lists
+
+Wazuh loads a CDB list only when the `<ruleset>` section of `ossec.conf`
+declares it, and an upload through the API doesn't declare it. NeoDesk
+uploads the pack's lists where the manager has none and never changes a
+list's contents. It reads which lists the manager declares. A rule file
+that uses an undeclared list is left out (one that is already there
+stays), and the install ends as partial with the exact lines to add, for
+example:
+
+```xml
+<ruleset>
+  ...
+  <list>etc/lists/neodesk-servers</list>
+</ruleset>
+```
+
+Add them (on every node of a cluster), reload or restart the manager, and
+install again: that install completes the pack. `install.sh` writes these
+lines itself.
+
+### A pack installed with install.sh
+
+NeoDesk can't read the record `install.sh` keeps in
+`/var/ossec/var/neodesk-pack/installed.json`. A file with exactly the
+bytes of the pack NeoDesk ships counts as the pack's, and NeoDesk takes it
+over. A file of another version, or one edited since, needs its hash named
+in the install.
+
+The record of `install.sh` stays on the manager and NeoDesk doesn't touch
+it. While the files are the bytes `install.sh` installed, `install.sh`
+still accepts them. Once NeoDesk installed another version, `install.sh`
+refuses the files, because they differ from its record, and changes
+nothing. Use one of the two:
+
+- To stay with NeoDesk, delete the record on the manager:
+  `sudo rm /var/ossec/var/neodesk-pack/installed.json`. The block of
+  `<list>` lines `install.sh` wrote stays; NeoDesk needs those lines.
+- To go back to `install.sh`, remove the pack in NeoDesk
+  (`neodesk wazuh pack-uninstall <connection>`), then run `install.sh`.
+  With the files gone it installs again and writes a new record.
+
+The rule id base must match: NeoDesk refuses a pack of another base. Set
+the connection's base to the one installed (`pack_base_rule_id`), or remove the
+installed pack first.
+
 ## Dashboards
 
 Open these dashboards under **Dashboard Management → Dashboards** after

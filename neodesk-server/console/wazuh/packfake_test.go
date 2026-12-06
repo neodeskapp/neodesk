@@ -1,0 +1,493 @@
+package wazuh
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
+)
+
+// manager is a Wazuh manager's content API in memory, in the shapes a
+// real 4.14.11 answered (measured 2026-12-06): the files in etc/rules,
+// etc/decoders and etc/lists, validation, the analysisd reload, restart
+// and logtest. Logtest judges an event the way the pack's rules would,
+// from the files on disk at the moment a session starts: the rule a
+// vector expects, with the level the rules file on disk gives that id,
+// none when the rules file is gone. Site rules hang on ids (siteRules:
+// rule id to parent id); one whose parent is missing gives warning 7617.
+type manager struct {
+	t       *testing.T
+	mu      sync.Mutex
+	version string
+	files   map[string][]byte // "rules/<name>" and the like
+	// loaded is what analysisd runs: the files of the last reload or
+	// restart
+	loaded map[string][]byte
+	// siteRules are rules of the site: id -> the id they hang on
+	siteRules map[int]int
+	// vectors by event line, from the shipped pack
+	vectors  map[string]pack.Vector
+	base     int
+	sessions map[string]map[string][]byte
+	nextTok  int
+	reloads  int
+	restarts int
+	writes   []string
+	// fail answers a request first when it returns true
+	fail func(r *http.Request) (status int, body string, ok bool)
+	// block, when set, holds every PUT of a file until it is closed
+	block chan struct{}
+	// down: the API doesn't answer (a restart in progress) until then
+	down time.Time
+	// declared are the lists ossec.conf declares, by node ("" for a
+	// single manager; a cluster has master and worker)
+	declared map[string][]string
+	cluster  bool
+	// started is analysisd's start, new at every restart unless
+	// noRestart; breakAfterRestart makes every rule answer level 1
+	// after the next restart
+	started           int
+	noRestart         bool
+	breakAfterRestart bool
+	broken            bool
+	// corrupt names a file whose upload the manager stores changed
+	corrupt string
+	// stealer: a site rule (value) answers the event of a pack rule (key)
+	// without hanging on it
+	stealer map[int]int
+}
+
+func newManager(t *testing.T, version string) *manager {
+	m := &manager{t: t, version: version, files: map[string][]byte{}, loaded: map[string][]byte{}, siteRules: map[int]int{},
+		vectors: map[string]pack.Vector{}, base: catalogue.DefaultBase, sessions: map[string]map[string][]byte{},
+		declared: map[string][]string{}, started: 1}
+	// The admin declared the shipped pack's lists, as the README asks
+	shippedLists := []string{"audit-keys"}
+	for _, l := range catalogue.Lists() {
+		shippedLists = append(shippedLists, l.Name)
+	}
+	for _, node := range []string{"", "master", "worker"} {
+		m.declared[node] = append([]string(nil), shippedLists...)
+	}
+	p, err := pack.Generate(pack.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, _ := p.File(pack.VectorsFile)
+	sc := bufio.NewScanner(bytes.NewReader(f.Data))
+	sc.Buffer(make([]byte, 0, 64<<10), 1<<20)
+	for sc.Scan() {
+		// Vectors that differ only in how they are sent share an event:
+		// the rule is the event's, the program name decides the decoder
+		var v pack.Vector
+		if json.Unmarshal(sc.Bytes(), &v) == nil {
+			if old, ok := m.vectors[v.Event]; !ok || old.Offset == pack.NoRule {
+				m.vectors[v.Event] = v
+			}
+		}
+	}
+	return m
+}
+
+// world is a fake Wazuh with the security API of the setup tests and a
+// manager, and a service with a connection to it.
+func packWorld(t *testing.T, version string) (*fake, *manager, *Service, *Connection) {
+	t.Helper()
+	f := newFake(t)
+	sec := newWazuhSecurity()
+	m := newManager(t, version)
+	secHandle := sec.handle(f)
+	f.handle = func(w http.ResponseWriter, r *http.Request, body []byte) bool {
+		if m.handle(w, r, body) {
+			return true
+		}
+		return secHandle(w, r, body)
+	}
+	s := testService(t, nil)
+	s.restartTiming = restartTiming{first: 10 * time.Millisecond, poll: 10 * time.Millisecond, wait: 5 * time.Second}
+	c := connectFor(t, s, f)
+	return f, m, s, c
+}
+
+func (m *manager) json(w http.ResponseWriter, status int, v any) {
+	raw, _ := json.Marshal(v)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_, _ = w.Write(raw)
+}
+
+func items(affected []any, failed []any) map[string]any {
+	if affected == nil {
+		affected = []any{}
+	}
+	if failed == nil {
+		failed = []any{}
+	}
+	e := 0
+	if len(failed) > 0 {
+		e = 2
+		if len(affected) == 0 {
+			e = 1
+		}
+	}
+	return map[string]any{"data": map[string]any{"affected_items": affected, "total_affected_items": len(affected),
+		"total_failed_items": len(failed), "failed_items": failed}, "message": "upstream words", "error": e}
+}
+
+func failedItem(code int, msg, id string) any {
+	return map[string]any{"error": map[string]any{"code": code, "message": msg, "remediation": "upstream words"}, "id": []any{id}}
+}
+
+var filePathRe = regexp.MustCompile(`^/(rules|decoders|lists)/files/([A-Za-z0-9_.-]+)$`)
+
+var missingCode = map[string]int{"rules": 1415, "decoders": 1503, "lists": 1802}
+
+func (m *manager) handle(w http.ResponseWriter, r *http.Request, body []byte) bool {
+	m.mu.Lock()
+	fail, block, down := m.fail, m.block, m.down
+	m.mu.Unlock()
+	if fail != nil {
+		if status, b, ok := fail(r); ok {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(status)
+			_, _ = w.Write([]byte(b))
+			return true
+		}
+	}
+	if time.Now().Before(down) && r.URL.Path != "/security/user/authenticate" {
+		w.WriteHeader(http.StatusServiceUnavailable)
+		return true
+	}
+	key := r.Method + " " + r.URL.Path
+	// A cluster's master answers the cluster's paths like its own
+	if m.cluster {
+		switch key {
+		case "GET /cluster/status":
+			m.json(w, 200, map[string]any{"data": map[string]any{"enabled": "yes", "running": "yes"}, "error": 0})
+			return true
+		case "GET /cluster/local/info":
+			m.json(w, 200, items([]any{map[string]any{"node": "master", "cluster": "wazuh"}}, nil))
+			return true
+		case "GET /cluster/configuration/validation":
+			key = "GET /manager/configuration/validation"
+		case "PUT /cluster/analysisd/reload":
+			key = "PUT /manager/analysisd/reload"
+		}
+	}
+	if key == "GET /" {
+		m.json(w, 200, map[string]any{"data": map[string]any{"api_version": m.version, "hostname": "wazuh.manager"}, "error": 0})
+		return true
+	}
+	if fm := filePathRe.FindStringSubmatch(r.URL.Path); fm != nil {
+		if r.Method == http.MethodPut && block != nil {
+			<-block
+		}
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		kind, name := fm[1], fm[2]
+		path := kind + "/" + name
+		switch r.Method {
+		case http.MethodGet:
+			data, ok := m.files[path]
+			if !ok {
+				m.json(w, 200, items(nil, []any{failedItem(missingCode[kind], "upstream words", name)}))
+				return true
+			}
+			ct := "application/xml; charset=utf-8"
+			if kind == "lists" {
+				ct = "text/plain; charset=utf-8"
+			}
+			w.Header().Set("Content-Type", ct)
+			_, _ = w.Write(data)
+		case http.MethodPut:
+			if len(body) == 0 {
+				m.json(w, 400, map[string]any{"title": "Bad Request", "error": 1912})
+				return true
+			}
+			if _, ok := m.files[path]; ok && r.URL.Query().Get("overwrite") != "true" {
+				m.json(w, 200, items(nil, []any{failedItem(1905, "File could not be updated, it already exists", path)}))
+				return true
+			}
+			if bytes.Contains(body, []byte("BROKEN-UPLOAD")) {
+				m.json(w, 200, items(nil, []any{failedItem(1113, "XML syntax error: (5107): Syntax error on tag 'bogus' in rule 117000", "etc/"+path)}))
+				return true
+			}
+			m.files[path] = append([]byte(nil), body...)
+			if name == m.corrupt {
+				m.files[path] = append(m.files[path], '\n')
+			}
+			m.writes = append(m.writes, "put "+path)
+			m.json(w, 200, items([]any{"etc/" + path}, nil))
+		case http.MethodDelete:
+			if _, ok := m.files[path]; !ok {
+				m.json(w, 200, items(nil, []any{failedItem(1906, "File does not exist", "etc/"+path)}))
+				return true
+			}
+			delete(m.files, path)
+			m.writes = append(m.writes, "delete "+path)
+			m.json(w, 200, items([]any{"etc/" + path}, nil))
+		}
+		return true
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if node, ok := strings.CutPrefix(key, "GET /cluster/"); ok && strings.HasSuffix(node, "/configuration") && m.cluster {
+		node = strings.TrimSuffix(node, "/configuration")
+		m.json(w, 200, items([]any{map[string]any{"ruleset": map[string]any{"list": listPaths(m.declared[node])}}}, nil))
+		return true
+	}
+	switch key {
+	case "GET /manager/configuration":
+		m.json(w, 200, items([]any{map[string]any{"ruleset": map[string]any{"list": listPaths(m.declared[""])}}}, nil))
+	case "GET /cluster/nodes":
+		m.json(w, 200, items([]any{map[string]any{"name": "master"}, map[string]any{"name": "worker"}}, nil))
+	case "GET /manager/daemons/stats":
+		m.json(w, 200, items([]any{map[string]any{"name": "wazuh-analysisd", "uptime": fmt.Sprintf("2026-12-06T06:%02d:00+00:00", m.started)}}, nil))
+	case "GET /rules":
+		var out []any
+		for _, f := range strings.Split(r.URL.Query().Get("rule_ids"), ",") {
+			id, _ := strconv.Atoi(f)
+			if parent, ok := m.siteRules[id]; ok {
+				out = append(out, map[string]any{"id": id, "details": map[string]any{"if_sid": strconv.Itoa(parent)}})
+			}
+		}
+		m.json(w, 200, items(out, nil))
+	case "GET /manager/configuration/validation":
+		if bytes.Contains(m.files["rules/"+pack.RulesFile], []byte("BROKEN-VALIDATION")) {
+			m.json(w, 200, items(nil, []any{failedItem(1908, "Error validating configuration: (1220): Error loading the rules: 'etc/rules/0011-neodesk_rules.xml'.", "manager")}))
+			return true
+		}
+		m.json(w, 200, items([]any{map[string]any{"name": "manager", "status": "OK"}}, nil))
+	case "PUT /manager/analysisd/reload":
+		v, _ := ParseVersion(m.version)
+		if !v.AtLeast(V(4, 13, 0)) {
+			m.json(w, 404, map[string]any{"title": "Not Found"})
+			return true
+		}
+		m.reloads++
+		m.loaded = copyFiles(m.files)
+		msg := "Ruleset reload request sent successfully."
+		if ws := m.warningsOf(m.files); len(ws) > 0 {
+			msg = strings.Join(ws, ", ")
+		}
+		m.json(w, 200, items([]any{map[string]any{"name": "manager", "msg": msg}}, nil))
+	case "PUT /manager/restart":
+		m.restarts++
+		if !m.noRestart {
+			m.loaded = copyFiles(m.files)
+			m.started++
+			m.broken = m.breakAfterRestart
+			m.down = time.Now().Add(30 * time.Millisecond)
+		}
+		m.json(w, 200, items([]any{"manager"}, nil))
+	case "PUT /logtest":
+		var req struct {
+			Token, Event, LogFormat, Location string
+		}
+		var raw map[string]string
+		_ = json.Unmarshal(body, &raw)
+		req.Token, req.Event, req.LogFormat = raw["token"], raw["event"], raw["log_format"]
+		files, ok := m.sessions[req.Token]
+		var messages []string
+		if !ok {
+			// A new session loads the files on disk
+			m.nextTok++
+			req.Token = fmt.Sprintf("%08x", m.nextTok)
+			files = copyFiles(m.files)
+			m.sessions[req.Token] = files
+			for _, w := range m.warningsOf(files) {
+				messages = append(messages, "WARNING: "+w)
+			}
+			messages = append(messages, "INFO: (7202): Session initialized with token '"+req.Token+"'")
+		}
+		out := m.judge(files, req.Event, req.LogFormat)
+		m.json(w, 200, map[string]any{"error": 0, "data": map[string]any{"messages": messages, "token": req.Token, "output": out, "alert": false, "codemsg": 0}})
+	default:
+		if strings.HasPrefix(key, "DELETE /logtest/sessions/") {
+			delete(m.sessions, strings.TrimPrefix(r.URL.Path, "/logtest/sessions/"))
+			m.json(w, 200, map[string]any{"error": 0, "data": map[string]any{"messages": []string{"INFO: (7206): closed"}, "codemsg": 0}})
+			return true
+		}
+		return false
+	}
+	return true
+}
+
+func listPaths(names []string) []string {
+	out := []string{}
+	for _, n := range names {
+		out = append(out, "etc/lists/"+n)
+	}
+	return out
+}
+
+func copyFiles(in map[string][]byte) map[string][]byte {
+	out := make(map[string][]byte, len(in))
+	for k, v := range in {
+		out[k] = v
+	}
+	return out
+}
+
+var syslogLine = regexp.MustCompile(`^[A-Z][a-z]{2} [ 0-9]\d \d\d:\d\d:\d\d \S+ ([^:\[ ]+)(?:\[\d+\])?: (.*)$`)
+
+var ruleLevel = regexp.MustCompile(`<rule id="(\d+)" level="(\d+)"`)
+
+func (m *manager) levels(files map[string][]byte) map[int]int {
+	out := map[int]int{}
+	for _, mm := range ruleLevel.FindAllSubmatch(files["rules/"+pack.RulesFile], -1) {
+		id, _ := strconv.Atoi(string(mm[1]))
+		lv, _ := strconv.Atoi(string(mm[2]))
+		out[id] = lv
+	}
+	return out
+}
+
+var listRef = regexp.MustCompile(`etc/lists/([A-Za-z0-9_.-]+)`)
+
+// warningsOf are Wazuh's warnings for the site rules whose parent is gone,
+// for rules that use a list ossec.conf doesn't declare (7616) and for a
+// declared list that is missing (1103).
+func (m *manager) warningsOf(files map[string][]byte) []string {
+	lv := m.levels(files)
+	var out []string
+	for path, data := range files {
+		if !strings.HasPrefix(path, "rules/") {
+			continue
+		}
+		for _, ref := range listRef.FindAllStringSubmatch(string(data), -1) {
+			if !slices.Contains(m.declared[""], ref[1]) {
+				out = append(out, fmt.Sprintf("(7616): List 'etc/lists/%s' could not be loaded. Rule '117901' will be ignored.", ref[1]))
+			}
+		}
+	}
+	for _, name := range m.declared[""] {
+		if _, ok := files["lists/"+name]; !ok && strings.HasPrefix(name, "neodesk") {
+			out = append(out, fmt.Sprintf("(1103): Could not open file 'etc/lists/%s' due to [(2)-(No such file or directory)].", name))
+		}
+	}
+	for id, parent := range m.siteRules {
+		if _, ok := lv[parent]; !ok {
+			out = append(out, fmt.Sprintf("(7617): Signature ID '%d' was not found and will be ignored in the 'if_sid' option of rule '%d'.", parent, id),
+				fmt.Sprintf("(7619): Empty 'if_sid' value. Rule '%d' will be ignored.", id))
+		}
+	}
+	return out
+}
+
+// judge answers an event as the pack on disk would.
+func (m *manager) judge(files map[string][]byte, event, format string) map[string]any {
+	decoder := "json"
+	line := event
+	if format == "syslog" {
+		// The pre-decoder takes the program name and strips a pid; the
+		// pack's decoder takes the program neodesk
+		m := syslogLine.FindStringSubmatch(event)
+		if m == nil || m[1] != "neodesk" {
+			return map[string]any{"decoder": map[string]any{}}
+		}
+		line = m[2]
+		if _, ok := files["decoders/"+pack.DecodersFile]; !ok {
+			return map[string]any{"decoder": map[string]any{}}
+		}
+		decoder = "neodesk"
+	}
+	out := map[string]any{"decoder": map[string]any{"name": decoder}}
+	v, ok := m.vectors[line]
+	if !ok || v.Offset == pack.NoRule {
+		return out
+	}
+	id := m.base + v.Offset
+	lv, ok := m.levels(files)[id]
+	if !ok {
+		return out
+	}
+	if site, ok := m.stealer[id]; ok {
+		out["rule"] = map[string]any{"id": strconv.Itoa(site), "level": 12, "groups": []string{"local"}}
+		return out
+	}
+	// A site rule that hangs on the expected rule answers instead
+	for site, parent := range m.siteRules {
+		if parent == id {
+			out["rule"] = map[string]any{"id": strconv.Itoa(site), "level": 12, "groups": []string{"local"}}
+			return out
+		}
+	}
+	if m.broken {
+		lv = 1
+	}
+	rule := map[string]any{"id": strconv.Itoa(id), "level": lv, "groups": v.Groups}
+	for k, val := range map[string][]string{"pci_dss": v.PCIDSS, "gdpr": v.GDPR, "hipaa": v.HIPAA, "nist_800_53": v.NIST80053, "tsc": v.TSC} {
+		if len(val) > 0 {
+			rule[k] = val
+		}
+	}
+	if len(v.MITRE) > 0 {
+		rule["mitre"] = map[string]any{"id": v.MITRE}
+	}
+	out["rule"] = rule
+	return out
+}
+
+// shipped is the pack the server ships, at the default base.
+func shipped(t *testing.T) *pack.Pack {
+	t.Helper()
+	p, err := pack.Generate(pack.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+// brokenPack is the shipped pack with its rules file changed by edit.
+func brokenPack(t *testing.T, edit func([]byte) []byte) func(int) (*pack.Pack, error) {
+	return func(base int) (*pack.Pack, error) {
+		p, err := pack.Generate(pack.Options{Base: base})
+		if err != nil {
+			return nil, err
+		}
+		out := *p
+		out.Files = append([]pack.File(nil), p.Files...)
+		for i, f := range out.Files {
+			if f.Name == pack.RulesFile {
+				out.Files[i].Data = edit(append([]byte(nil), f.Data...))
+			}
+		}
+		return &out, nil
+	}
+}
+
+// listPack is the shipped pack with a list and a correlation rule file
+// that uses it, as the correlation rules bring them.
+func listPack(t *testing.T, edit func([]byte) []byte) func(int) (*pack.Pack, error) {
+	return func(base int) (*pack.Pack, error) {
+		p, err := pack.Generate(pack.Options{Base: base})
+		if err != nil {
+			return nil, err
+		}
+		out := *p
+		out.Files = append([]pack.File(nil), p.Files...)
+		for i, f := range out.Files {
+			if f.Name == pack.RulesFile && edit != nil {
+				out.Files[i].Data = edit(append([]byte(nil), f.Data...))
+			}
+		}
+		out.Files = append(out.Files,
+			pack.File{Name: "neodesk-test-list", Kind: "list", Dir: "etc/lists", Data: []byte("desk.example.com:server\n")},
+			pack.File{Name: "0013-neodesk_test.xml", Kind: "correlation", Dir: "etc/rules",
+				Data: []byte(pack.Marker + "\n<!--\n  NeoDesk content pack for Wazuh 4.x, version 6: correlation.\n  Rule ids 117000 to 117999.\n-->\n" +
+					"<group name=\"neodesk,\"><rule id=\"117990\" level=\"10\"><if_sid>117000</if_sid><list field=\"x\" lookup=\"match_key\">etc/lists/neodesk-test-list</list><description>NeoDesk: x</description></rule></group>\n")})
+		return &out, nil
+	}
+}

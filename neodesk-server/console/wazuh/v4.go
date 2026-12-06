@@ -20,6 +20,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
 
 // v4Min is the oldest Wazuh NeoDesk supports: from 4.8 on the
@@ -60,50 +62,126 @@ const restartNote = "Wazuh has no narrower action for reloading analysisd; NeoDe
 // v4Permissions is the API role of NeoDesk's user on Wazuh 4.x: every
 // action the parts of NeoDesk's Wazuh support call, on the resource
 // Wazuh checks it against (the x-rbac-actions of the API's spec.yaml).
-// Each action is on every resource of its kind: the agents NeoDesk
-// manages are not known in advance, and Wazuh's resources take a name or
-// "*", no prefix. The inventory comes from the indexer, so
-// syscollector:read is not here.
-var v4Permissions = []Permission{
-	{Action: "agent:read", Resource: "agent:id:*", Purpose: "List the agents and link them to devices"},
-	{Action: "agent:create", Resource: "*:*:*", Purpose: "Register the agents NeoDesk installs"},
-	{Action: "agent:delete", Resource: "agent:id:*", Purpose: "Remove the agent of a device NeoDesk uninstalls it from"},
-	{Action: "agent:modify_group", Resource: "agent:id:*", Purpose: "Put agents into the group of their organization"},
-	{Action: "agent:upgrade", Resource: "agent:id:*", Purpose: "Upgrade agents and read the results"},
-	{Action: "group:read", Resource: "group:id:*", Purpose: "Read the agent groups"},
-	{Action: "group:create", Resource: "*:*:*", Purpose: "Create the group of an organization"},
-	{Action: "group:modify_assignments", Resource: "group:id:*", Purpose: "Put agents into the group of their organization"},
-	{Action: "active-response:command", Resource: "agent:id:*", Purpose: "Run Wazuh's active response from NeoDesk"},
-	{Action: "sca:read", Resource: "agent:id:*", Purpose: "Read an agent's configuration checks"},
-	{Action: "rules:read", Resource: "rule:file:*", Purpose: "Read the installed content pack"},
-	{Action: "rules:update", Resource: "*:*:*", Purpose: "Install the content pack's rules"},
-	{Action: "rules:delete", Resource: "rule:file:*", Purpose: "Replace and roll back the content pack's rules"},
-	{Action: "decoders:read", Resource: "decoder:file:*", Purpose: "Read the installed content pack"},
-	{Action: "decoders:update", Resource: "*:*:*", Purpose: "Install the content pack's decoders"},
-	{Action: "decoders:delete", Resource: "decoder:file:*", Purpose: "Replace and roll back the content pack's decoders"},
-	{Action: "lists:read", Resource: "list:file:*", Purpose: "Read the lists NeoDesk keeps"},
-	{Action: "lists:update", Resource: "*:*:*", Purpose: "Keep NeoDesk's lists up to date"},
-	{Action: "lists:delete", Resource: "list:file:*", Purpose: "Replace NeoDesk's lists"},
-	{Action: "logtest:run", Resource: "*:*:*", Purpose: "Check the content pack with Wazuh's logtest"},
-	{Action: "event:ingest", Resource: "*:*:*", Purpose: "Send events through the API"},
-	{Action: "manager:read", Resource: "*:*:*", Purpose: "Validate the configuration and read the manager's version"},
-	{Action: "manager:restart", Resource: "*:*:*", Purpose: "Reload the rules (a restart before Wazuh 4.13)", Note: restartNote},
-	{Action: "cluster:status", Resource: "*:*:*", Purpose: "See whether Wazuh runs as a cluster"},
-	{Action: "cluster:read", Resource: "node:id:*", Purpose: "Read the cluster's name and validate its configuration"},
-	{Action: "cluster:restart", Resource: "node:id:*", Purpose: "Reload the rules on every node of a cluster", Note: restartNote},
+// Actions on agents and groups are on every resource of their kind: the
+// agents NeoDesk manages are not known in advance, and Wazuh's resources
+// take a name or "*", no prefix. Reading and deleting content files is
+// narrowed to the content pack's own file names; uploading (rules:update
+// and the like) can't be narrowed in Wazuh, and lets a user create a file
+// of any name but not replace one, which needs the delete action on that
+// file. The inventory comes from the indexer, so syscollector:read is not
+// here.
+func v4Permissions() []Permission { return buildV4Permissions(rolePackFiles()) }
+
+// rolePackFiles are the pack's files the role names: the shipped pack's,
+// read once, unless a test hook gave others.
+var (
+	shippedFilesOnce sync.Once
+	shippedFiles     map[FileKind][]string
+	rolePackHook     func() map[FileKind][]string
+)
+
+func rolePackFiles() map[FileKind][]string {
+	if rolePackHook != nil {
+		return rolePackHook()
+	}
+	shippedFilesOnce.Do(func() { shippedFiles = packFileNames() })
+	return shippedFiles
 }
 
-// v4PolicyKeys name the policies of the role, one per resource: the
-// setup calls them neodesk-<suffix>-<key>.
-var v4PolicyKeys = map[string]string{
-	"agent:id:*":     "agents",
-	"group:id:*":     "groups",
-	"rule:file:*":    "rules",
-	"decoder:file:*": "decoders",
-	"list:file:*":    "lists",
-	"node:id:*":      "cluster",
-	"*:*:*":          "server",
+func buildV4Permissions(files map[FileKind][]string) []Permission {
+	out := []Permission{
+		{Action: "agent:read", Resource: "agent:id:*", Purpose: "List the agents and link them to devices"},
+		{Action: "agent:create", Resource: "*:*:*", Purpose: "Register the agents NeoDesk installs"},
+		{Action: "agent:delete", Resource: "agent:id:*", Purpose: "Remove the agent of a device NeoDesk uninstalls it from"},
+		{Action: "agent:modify_group", Resource: "agent:id:*", Purpose: "Put agents into the group of their organization"},
+		{Action: "agent:upgrade", Resource: "agent:id:*", Purpose: "Upgrade agents and read the results"},
+		{Action: "group:read", Resource: "group:id:*", Purpose: "Read the agent groups"},
+		{Action: "group:create", Resource: "*:*:*", Purpose: "Create the group of an organization"},
+		{Action: "group:modify_assignments", Resource: "group:id:*", Purpose: "Put agents into the group of their organization"},
+		{Action: "active-response:command", Resource: "agent:id:*", Purpose: "Run Wazuh's active response from NeoDesk"},
+		{Action: "sca:read", Resource: "agent:id:*", Purpose: "Read an agent's configuration checks"},
+	}
+	// Reading rules is on every rule file: the check of an install reads
+	// the parents of a site's rule that answers instead of the pack's,
+	// to see that it hangs on the pack's rule
+	out = append(out, Permission{Action: "rules:read", Resource: "rule:file:*", Purpose: "Read the installed content pack's rules and the parents of a site's rules that hang on them"})
+	for _, f := range files[FileRules] {
+		out = append(out,
+			Permission{Action: "rules:delete", Resource: "rule:file:" + f, Purpose: "Replace, roll back and remove the content pack's rules"})
+	}
+	out = append(out, Permission{Action: "rules:update", Resource: "*:*:*", Purpose: "Upload the content pack's rules"})
+	for _, f := range files[FileDecoders] {
+		out = append(out,
+			Permission{Action: "decoders:read", Resource: "decoder:file:" + f, Purpose: "Read the installed content pack's decoder"},
+			Permission{Action: "decoders:delete", Resource: "decoder:file:" + f, Purpose: "Replace, roll back and remove the content pack's decoder"})
+	}
+	out = append(out, Permission{Action: "decoders:update", Resource: "*:*:*", Purpose: "Upload the content pack's decoder"})
+	for _, f := range files[FileLists] {
+		out = append(out,
+			Permission{Action: "lists:read", Resource: "list:file:" + f, Purpose: "Read the lists NeoDesk keeps"},
+			Permission{Action: "lists:delete", Resource: "list:file:" + f, Purpose: "Replace and remove the lists NeoDesk keeps"})
+	}
+	return append(out,
+		Permission{Action: "lists:update", Resource: "*:*:*", Purpose: "Upload the lists NeoDesk keeps"},
+		Permission{Action: "logtest:run", Resource: "*:*:*", Purpose: "Check the content pack with Wazuh's logtest"},
+		Permission{Action: "event:ingest", Resource: "*:*:*", Purpose: "Send events through the API"},
+		Permission{Action: "manager:read", Resource: "*:*:*", Purpose: "Validate the configuration and read the manager's version"},
+		Permission{Action: "manager:restart", Resource: "*:*:*", Purpose: "Reload the rules (a restart before Wazuh 4.13)", Note: restartNote},
+		Permission{Action: "cluster:status", Resource: "*:*:*", Purpose: "See whether Wazuh runs as a cluster"},
+		Permission{Action: "cluster:read", Resource: "node:id:*", Purpose: "Read the cluster's name and validate its configuration"},
+		Permission{Action: "cluster:restart", Resource: "node:id:*", Purpose: "Reload the rules on every node of a cluster", Note: restartNote},
+	)
 }
+
+// packFileNames are the content pack's files that Wazuh keeps, by kind,
+// from the pack this server ships. The pack's names don't depend on its
+// base.
+func packFileNames() map[FileKind][]string {
+	out := map[FileKind][]string{}
+	p, err := pack.Generate(pack.Options{})
+	if err != nil {
+		// A server whose pack doesn't build still names the two files
+		out[FileRules], out[FileDecoders] = []string{pack.RulesFile}, []string{pack.DecodersFile}
+		return out
+	}
+	for _, f := range p.Files {
+		if k, ok := fileKindOfDir(f.Dir); ok {
+			out[k] = append(out[k], f.Name)
+		}
+	}
+	return out
+}
+
+// fileKindOfDir is the kind of content file Wazuh 4.x reads from a folder
+// of its install, as the pack's files name it.
+func fileKindOfDir(dir string) (FileKind, bool) {
+	switch dir {
+	case "etc/rules":
+		return FileRules, true
+	case "etc/decoders":
+		return FileDecoders, true
+	case "etc/lists":
+		return FileLists, true
+	}
+	return "", false
+}
+
+// v4PolicyKeys name the policies of the role, one per kind of resource:
+// the setup calls them neodesk-<suffix>-<key>.
+var v4PolicyKeys = map[string]string{
+	"agent:id":     "agents",
+	"group:id":     "groups",
+	"rule:file":    "rules",
+	"decoder:file": "decoders",
+	"list:file":    "lists",
+	"node:id":      "cluster",
+	"*:*":          "server",
+}
+
+// v4WideResources are the resources of the role from before NeoDesk
+// narrowed its file permissions: a role that still allows its actions
+// there lets NeoDesk read and delete every file of that kind.
+var v4WideResources = []string{"rule:file:*", "decoder:file:*", "list:file:*"}
 
 // v4IndexPatterns are what NeoDesk's indexer user reads.
 var v4IndexPatterns = []IndexPattern{
@@ -152,22 +230,41 @@ func ObjectName(suffix, key string) string {
 func V4Roles() Roles { return v4Roles("<suffix>") }
 
 func v4Roles(suffix string) Roles {
-	role := APIRole{Name: ObjectName(suffix, ""), Permissions: append([]Permission(nil), v4Permissions...)}
-	// One policy per resource, in the order the resources first appear
+	perms := v4Permissions()
+	role := APIRole{Name: ObjectName(suffix, ""), Permissions: perms}
+	// One policy per kind of resource, in the order the kinds first
+	// appear, with every action and resource of that kind
+	// A policy holds every action on every resource it lists, so actions
+	// on every file of a kind (reading rules) get a policy apart from
+	// those on the pack's own files
 	at := map[string]int{}
-	for _, p := range v4Permissions {
-		i, ok := at[p.Resource]
+	for _, p := range perms {
+		kind := p.Resource[:strings.LastIndexByte(p.Resource, ':')]
+		key := v4PolicyKeys[kind]
+		if strings.HasSuffix(kind, ":file") && strings.HasSuffix(p.Resource, ":*") {
+			key += "-all"
+		}
+		i, ok := at[key]
 		if !ok {
 			i = len(role.Policies)
-			at[p.Resource] = i
-			// Wazuh refuses a second policy whose body equals one it has, so
-			// each policy also names its connection: a resource of the
-			// connection's name, which grants nothing the * doesn't
-			kind := p.Resource[:strings.LastIndexByte(p.Resource, ':')]
-			role.Policies = append(role.Policies, Policy{Name: ObjectName(suffix, v4PolicyKeys[p.Resource]),
-				Resources: []string{p.Resource, kind + ":" + ObjectName(suffix, "")}})
+			at[key] = i
+			role.Policies = append(role.Policies, Policy{Name: ObjectName(suffix, key)})
 		}
-		role.Policies[i].Actions = append(role.Policies[i].Actions, p.Action)
+		pol := &role.Policies[i]
+		if !containsString(pol.Actions, p.Action) {
+			pol.Actions = append(pol.Actions, p.Action)
+		}
+		if !containsString(pol.Resources, p.Resource) {
+			pol.Resources = append(pol.Resources, p.Resource)
+		}
+	}
+	// Wazuh refuses a second policy whose body equals one it has, so each
+	// policy also names its connection: a resource of the connection's
+	// name, which grants nothing more
+	for i := range role.Policies {
+		pol := &role.Policies[i]
+		kind := pol.Resources[0][:strings.LastIndexByte(pol.Resources[0], ':')]
+		pol.Resources = append(pol.Resources, kind+":"+ObjectName(suffix, ""))
 	}
 	idx := IndexerRole{Name: ObjectName(suffix, ""), Cluster: append([]string(nil), v4IndexerCluster...), Actions: []string{"read"}}
 	for _, p := range v4IndexPatterns {
@@ -486,6 +583,21 @@ func resultOf(status int) string {
 		return ResultDenied
 	}
 	return ResultFailed
+}
+
+// rawCall sends one API request with the token and answers a 2xx answer
+// as it is (a file, the manager's answer to a raw read). Another status is
+// an error, counted.
+func (c *v4) rawCall(ctx context.Context, method, path string, q url.Values, body any) (*answer, error) {
+	res, err := c.sendAPI(ctx, method, path, q, body, nil)
+	if err != nil {
+		return nil, err
+	}
+	if res.Status < 200 || res.Status >= 300 {
+		c.api.count(resultOf(res.Status))
+		return nil, apiError(res.Status, res.Body)
+	}
+	return res, nil
 }
 
 // call sends one API request with the token. A 401 (a token Wazuh ended
@@ -1554,4 +1666,484 @@ func (c *v4) Teardown(ctx context.Context, admin AdminLogin, owned Owned, record
 		}
 	}
 	return steps, nil
+}
+
+// ---- content files, validation, reload, restart, logtest
+
+// v4Files is where Wazuh 4.x keeps each kind of content file: the API's
+// path and the manager's own folder for it (a file of the same name in
+// ruleset/ is Wazuh's and never touched), and the error numbers that mean
+// "no such file".
+var v4Files = map[FileKind]struct {
+	path, dir string
+	missing   int
+}{
+	FileRules:    {"/rules/files/", "etc/rules", 1415},
+	FileDecoders: {"/decoders/files/", "etc/decoders", 1503},
+	FileLists:    {"/lists/files/", "", 1802},
+}
+
+// v4FileGone is the error number of a delete of a file that isn't there.
+const v4FileGone = 1906
+
+// v4ReloadSince is the first version whose analysisd reloads its rules
+// without a restart.
+var v4ReloadSince = V(4, 13, 0)
+
+func init() {
+	for code, text := range map[int]string{
+		1113: "Wazuh refused the file: it doesn't load.",
+		1415: "The rule file does not exist.",
+		1503: "The decoder file does not exist.",
+		1802: "The list file does not exist.",
+		1905: "The file exists already.",
+		1906: "The file does not exist.",
+		1908: "The configuration or the ruleset doesn't load.",
+		1912: "The file is empty.",
+		1914: "analysisd could not reload the ruleset.",
+		1103: "A declared file can't be opened.",
+		1112: "The list is empty.",
+		1800: "The list is not in the format Wazuh reads (key:value lines, no comments).",
+	} {
+		v4Codes[code] = text
+	}
+}
+
+// filePath is the API path of a content file. The names are the pack's
+// own: letters, digits, dots, dashes and underscores.
+func filePath(kind FileKind, name string) (string, url.Values, error) {
+	f, ok := v4Files[kind]
+	if !ok || !itemID.MatchString(name) {
+		return "", nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "NeoDesk can't name that file"}
+	}
+	q := url.Values{}
+	if f.dir != "" {
+		q.Set("relative_dirname", f.dir)
+	}
+	return f.path + url.PathEscape(name), q, nil
+}
+
+// failedWith reports whether err is Wazuh's error number code.
+func failedWith(err error, code int) bool {
+	var re *RequestError
+	return errors.As(err, &re) && re.Kind == KindFailed && re.Code == code
+}
+
+func (c *v4) ReadFile(ctx context.Context, kind FileKind, name string) ([]byte, bool, error) {
+	path, q, err := filePath(kind, name)
+	if err != nil {
+		return nil, false, err
+	}
+	q.Set("raw", "true")
+	res, err := c.rawCall(ctx, http.MethodGet, path, q, nil)
+	if err != nil {
+		return nil, false, err
+	}
+	// The file comes as XML or text; an error comes as Wazuh's envelope
+	if strings.HasPrefix(res.Header.Get("Content-Type"), "application/json") {
+		var env envelope
+		var d itemsData
+		if json.Unmarshal(res.Body, &env) != nil || json.Unmarshal(env.Data, &d) != nil {
+			c.api.count(ResultFailed)
+			return nil, false, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: res.Status, Message: "the answer is not the file"}
+		}
+		code := 0
+		if f := d.failures(); len(f) > 0 {
+			code = f[0].Code
+		}
+		if env.Error != 0 && code == v4Files[kind].missing {
+			c.api.count(ResultOK)
+			return nil, false, nil
+		}
+		c.api.count(ResultFailed)
+		return nil, false, &RequestError{Target: TargetAPI, Kind: KindFailed, Status: res.Status, Code: code, Message: codeText(TargetAPI, code, res.Status)}
+	}
+	c.api.count(ResultOK)
+	return res.Body, true, nil
+}
+
+func (c *v4) PutFile(ctx context.Context, kind FileKind, name string, data []byte, overwrite bool) error {
+	path, _, err := filePath(kind, name)
+	if err != nil {
+		return err
+	}
+	q := url.Values{}
+	if overwrite {
+		q.Set("overwrite", "true")
+	}
+	_, err = c.call(ctx, http.MethodPut, path, q, rawBody{contentType: "application/octet-stream", data: data}, false)
+	return err
+}
+
+func (c *v4) DeleteFile(ctx context.Context, kind FileKind, name string) (bool, error) {
+	path, _, err := filePath(kind, name)
+	if err != nil {
+		return false, err
+	}
+	_, err = c.call(ctx, http.MethodDelete, path, nil, nil, false)
+	if failedWith(err, v4FileGone) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+// nodeItems reads the per-node answers of validation and reload: the
+// nodes that answered and the ones that failed with their error.
+func nodeItems(env *envelope) (ok []struct{ Name, Status, Msg string }, failed []NodeValidation, err error) {
+	var d itemsData
+	if json.Unmarshal(env.Data, &d) != nil {
+		return nil, nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the answer can't be read"}
+	}
+	var items []struct {
+		Name   string `json:"name"`
+		Status string `json:"status"`
+		Msg    string `json:"msg"`
+	}
+	if len(d.Affected) > 0 && json.Unmarshal(d.Affected, &items) != nil {
+		return nil, nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the answer can't be read"}
+	}
+	for _, it := range items {
+		name := it.Name
+		if !wazuhName.MatchString(name) {
+			name = ""
+		}
+		ok = append(ok, struct{ Name, Status, Msg string }{name, it.Status, it.Msg})
+	}
+	for _, f := range d.Failed {
+		node := ""
+		if len(f.ID) > 0 {
+			if s := fmt.Sprint(f.ID[0]); wazuhName.MatchString(s) {
+				node = s
+			}
+		}
+		failed = append(failed, NodeValidation{Node: node, Code: f.Error.Code})
+	}
+	return ok, failed, nil
+}
+
+func (c *v4) Validate(ctx context.Context, cluster bool) (*Validation, error) {
+	path := "/manager/configuration/validation"
+	if cluster {
+		path = "/cluster/configuration/validation"
+	}
+	// A node that failed comes as a failed item, with "error" 1 when no
+	// node passed: both are answers here
+	env, err := c.call(ctx, http.MethodGet, path, nil, nil, true)
+	var re *RequestError
+	if err != nil && (env == nil || !errors.As(err, &re) || re.Kind != KindFailed) {
+		return nil, err
+	}
+	ok, failed, perr := nodeItems(env)
+	if perr != nil {
+		return nil, perr
+	}
+	v := &Validation{OK: len(failed) == 0, Nodes: []NodeValidation{}}
+	for _, it := range ok {
+		good := strings.EqualFold(it.Status, "OK")
+		v.OK = v.OK && good
+		v.Nodes = append(v.Nodes, NodeValidation{Node: it.Name, OK: good})
+	}
+	v.Nodes = append(v.Nodes, failed...)
+	return v, nil
+}
+
+func (c *v4) CanReload(v Version) bool { return v.AtLeast(v4ReloadSince) }
+
+func (c *v4) Reload(ctx context.Context, cluster bool) (*Reload, error) {
+	path := "/manager/analysisd/reload"
+	if cluster {
+		path = "/cluster/analysisd/reload"
+	}
+	env, err := c.call(ctx, http.MethodPut, path, nil, nil, false)
+	if err != nil {
+		return nil, err
+	}
+	ok, _, err := nodeItems(env)
+	if err != nil {
+		return nil, err
+	}
+	r := &Reload{Nodes: []string{}, Warnings: []Warning{}}
+	for _, it := range ok {
+		r.Nodes = append(r.Nodes, it.Name)
+		r.Warnings = append(r.Warnings, parseWarnings(it.Msg)...)
+	}
+	return r, nil
+}
+
+func (c *v4) Restart(ctx context.Context, cluster bool) error {
+	path := "/manager/restart"
+	if cluster {
+		path = "/cluster/restart"
+	}
+	_, err := c.call(ctx, http.MethodPut, path, nil, nil, false)
+	return err
+}
+
+func (c *v4) Logtest(ctx context.Context, ev LogtestEvent) (*LogtestResult, error) {
+	body := map[string]string{"event": ev.Event, "log_format": ev.Format, "location": ev.Location}
+	if ev.Token != "" {
+		body["token"] = ev.Token
+	}
+	env, err := c.call(ctx, http.MethodPut, "/logtest", nil, body, false)
+	if err != nil {
+		return nil, err
+	}
+	var d struct {
+		Messages []string `json:"messages"`
+		Token    string   `json:"token"`
+		CodeMsg  int      `json:"codemsg"`
+		Output   struct {
+			Rule *struct {
+				ID        json.RawMessage `json:"id"`
+				Level     int             `json:"level"`
+				Groups    []string        `json:"groups"`
+				PCIDSS    []string        `json:"pci_dss"`
+				GDPR      []string        `json:"gdpr"`
+				HIPAA     []string        `json:"hipaa"`
+				NIST80053 []string        `json:"nist_800_53"`
+				TSC       []string        `json:"tsc"`
+				MITRE     struct {
+					ID []string `json:"id"`
+				} `json:"mitre"`
+			} `json:"rule"`
+			Decoder struct {
+				Name string `json:"name"`
+			} `json:"decoder"`
+		} `json:"output"`
+	}
+	if err := json.Unmarshal(env.Data, &d); err != nil {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the logtest answer can't be read"}
+	}
+	res := &LogtestResult{Errors: d.CodeMsg < 0, Warnings: []Warning{}}
+	if itemID.MatchString(d.Token) {
+		res.Token = d.Token
+	}
+	for _, m := range d.Messages {
+		res.Warnings = append(res.Warnings, parseWarnings(m)...)
+	}
+	if wazuhName.MatchString(d.Output.Decoder.Name) {
+		res.Decoder = d.Output.Decoder.Name
+	}
+	if r := d.Output.Rule; r != nil {
+		// Wazuh writes the id as a string
+		var raw string
+		if json.Unmarshal(r.ID, &raw) != nil {
+			raw = string(r.ID)
+		}
+		id, err := strconv.Atoi(raw)
+		if err != nil {
+			return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the logtest answer names no rule id"}
+		}
+		res.Rule = &LogtestRule{ID: id, Level: r.Level, Groups: names(r.Groups), PCIDSS: names(r.PCIDSS), GDPR: names(r.GDPR),
+			HIPAA: names(r.HIPAA), NIST80053: names(r.NIST80053), TSC: names(r.TSC), MITRE: names(r.MITRE.ID)}
+	}
+	return res, nil
+}
+
+// names keeps the values that are names Wazuh allows, as an empty list
+// rather than nil.
+func names(in []string) []string {
+	out := []string{}
+	for _, s := range in {
+		if wazuhName.MatchString(s) {
+			out = append(out, s)
+		} else {
+			out = append(out, HiddenResource)
+		}
+	}
+	return out
+}
+
+func (c *v4) CloseLogtest(ctx context.Context, token string) error {
+	if !itemID.MatchString(token) {
+		return nil
+	}
+	_, err := c.call(ctx, http.MethodDelete, "/logtest/sessions/"+url.PathEscape(token), nil, nil, false)
+	return err
+}
+
+// DeclaredLists reads which CDB lists the <ruleset> section of each
+// node's ossec.conf declares, by node ("" for a single manager). Only
+// paths under etc/lists are kept, without the folder.
+func (c *v4) DeclaredLists(ctx context.Context, cluster bool) (map[string][]string, error) {
+	q := url.Values{"section": {"ruleset"}, "field": {"list"}}
+	read := func(path string) ([]string, error) {
+		env, err := c.call(ctx, http.MethodGet, path, q, nil, false)
+		if err != nil {
+			return nil, err
+		}
+		var d itemsData
+		var items []struct {
+			Ruleset struct {
+				List []string `json:"list"`
+			} `json:"ruleset"`
+		}
+		if json.Unmarshal(env.Data, &d) != nil || (len(d.Affected) > 0 && json.Unmarshal(d.Affected, &items) != nil) {
+			return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the ruleset section can't be read"}
+		}
+		out := []string{}
+		for _, it := range items {
+			for _, l := range it.Ruleset.List {
+				if name, ok := strings.CutPrefix(l, "etc/lists/"); ok && itemID.MatchString(name) {
+					out = append(out, name)
+				}
+			}
+		}
+		return out, nil
+	}
+	if !cluster {
+		lists, err := read("/manager/configuration")
+		if err != nil {
+			return nil, err
+		}
+		return map[string][]string{"": lists}, nil
+	}
+	env, err := c.call(ctx, http.MethodGet, "/cluster/nodes", url.Values{"select": {"name"}}, nil, false)
+	if err != nil {
+		return nil, err
+	}
+	var d itemsData
+	var nodes []struct {
+		Name string `json:"name"`
+	}
+	if json.Unmarshal(env.Data, &d) != nil || json.Unmarshal(d.Affected, &nodes) != nil || len(nodes) == 0 {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the cluster's nodes can't be read"}
+	}
+	out := map[string][]string{}
+	for _, n := range nodes {
+		if !wazuhName.MatchString(n.Name) {
+			return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "a node's name is not one Wazuh allows"}
+		}
+		lists, err := read("/cluster/" + url.PathEscape(n.Name) + "/configuration")
+		if err != nil {
+			return nil, err
+		}
+		out[n.Name] = lists
+	}
+	return out, nil
+}
+
+// AnalysisdStarted reads when analysisd started, as Wazuh writes it: a
+// restart shows as a new value.
+func (c *v4) AnalysisdStarted(ctx context.Context) (string, error) {
+	env, err := c.call(ctx, http.MethodGet, "/manager/daemons/stats", url.Values{"daemons_list": {"wazuh-analysisd"}}, nil, false)
+	if err != nil {
+		return "", err
+	}
+	var d itemsData
+	var items []struct {
+		Uptime string `json:"uptime"`
+	}
+	if json.Unmarshal(env.Data, &d) != nil || json.Unmarshal(d.Affected, &items) != nil || len(items) != 1 {
+		return "", &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "analysisd's start can't be read"}
+	}
+	if _, err := time.Parse(time.RFC3339, items[0].Uptime); err != nil {
+		return "", &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "analysisd's start can't be read"}
+	}
+	return items[0].Uptime, nil
+}
+
+// RuleParents reads the if_sid parents of rules, by rule id. A rule the
+// user may not read, or that is not there, is left out.
+func (c *v4) RuleParents(ctx context.Context, ruleIDs []int) (map[int][]int, error) {
+	out := map[int][]int{}
+	if len(ruleIDs) == 0 {
+		return out, nil
+	}
+	env, err := c.call(ctx, http.MethodGet, "/rules", url.Values{"rule_ids": {ids(ruleIDs)}, "select": {"id,details"}, "limit": {"500"}}, nil, true)
+	if err != nil {
+		return nil, err
+	}
+	var d itemsData
+	var items []struct {
+		ID      int `json:"id"`
+		Details struct {
+			IfSid json.RawMessage `json:"if_sid"`
+		} `json:"details"`
+	}
+	if json.Unmarshal(env.Data, &d) != nil || (len(d.Affected) > 0 && json.Unmarshal(d.Affected, &items) != nil) {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the rules can't be read"}
+	}
+	for _, it := range items {
+		var text string
+		if json.Unmarshal(it.Details.IfSid, &text) != nil {
+			text = string(it.Details.IfSid)
+		}
+		parents := []int{}
+		for _, f := range strings.FieldsFunc(text, func(r rune) bool { return r == ',' || r == ' ' || r == '"' || r == '[' || r == ']' }) {
+			if n, err := strconv.Atoi(f); err == nil {
+				parents = append(parents, n)
+			}
+		}
+		out[it.ID] = parents
+	}
+	return out, nil
+}
+
+// Wazuh's messages while it loads rules: "WARNING: (7617): Signature ID
+// '117575' was not found and will be ignored in the 'if_sid' option of
+// rule '100100'." Only the number in brackets and the numbers in quotes
+// are read; the words are Wazuh's and stay out.
+var (
+	warningCode = regexp.MustCompile(`\((\d{4})\):`)
+	quotedID    = regexp.MustCompile(`'(\d{1,9})'`)
+)
+
+// v4WarningText is NeoDesk's sentence for a warning, filled with its ids.
+var v4WarningText = map[int]func(ids []int) string{
+	7612: func(ids []int) string {
+		if len(ids) < 1 {
+			return ""
+		}
+		return fmt.Sprintf("Rule id %d is there twice: Wazuh keeps the first one.", ids[0])
+	},
+	7617: func(ids []int) string {
+		if len(ids) < 2 {
+			return ""
+		}
+		return fmt.Sprintf("Rule %d hangs on rule %d, which is not there: Wazuh drops it.", ids[1], ids[0])
+	},
+	1103: func([]int) string { return "A file the configuration declares, such as a list, is missing." },
+	7616: func(ids []int) string {
+		if len(ids) < 1 {
+			return "A rule uses a list that is not loaded: Wazuh drops it."
+		}
+		return fmt.Sprintf("Rule %d uses a list that is not loaded: Wazuh drops it.", ids[0])
+	},
+	7619: func(ids []int) string {
+		if len(ids) < 1 {
+			return ""
+		}
+		return fmt.Sprintf("Rule %d has no parent rule left: Wazuh drops it.", ids[0])
+	},
+}
+
+// parseWarnings reads the numbered warnings and errors of one message;
+// "(7202)" and the other notes of a session that went well are left out.
+func parseWarnings(msg string) []Warning {
+	var out []Warning
+	at := warningCode.FindAllStringSubmatchIndex(msg, -1)
+	for i, m := range at {
+		code, _ := strconv.Atoi(msg[m[2]:m[3]])
+		end := len(msg)
+		if i+1 < len(at) {
+			end = at[i+1][0]
+		}
+		if code == 7202 || code == 7206 || code == 7003 {
+			continue
+		}
+		w := Warning{Code: code, IDs: []int{}}
+		for _, q := range quotedID.FindAllStringSubmatch(msg[m[1]:end], -1) {
+			n, _ := strconv.Atoi(q[1])
+			w.IDs = append(w.IDs, n)
+		}
+		if f := v4WarningText[code]; f != nil {
+			w.Message = f(w.IDs)
+		}
+		if w.Message == "" {
+			w.Message = fmt.Sprintf("Wazuh warning %d.", code)
+		}
+		out = append(out, w)
+	}
+	return out
 }

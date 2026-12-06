@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"math/big"
 	"net/url"
 	"regexp"
@@ -17,6 +18,8 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
 
 // Options configure a Service.
@@ -50,6 +53,16 @@ type Service struct {
 	mu      sync.Mutex
 	buckets map[string]*bucket
 	file    eventFile
+	// The content pack by base, and how it is built (SetPackSource)
+	packs      map[int]*pack.Pack
+	packSource func(base int) (*pack.Pack, error)
+	// restartTiming is how a confirmed restart waits for the manager
+	restartTiming restartTiming
+	// crashAfter, in tests, ends an install right after that stage as a
+	// crash of NeoDesk would: no rollback, nothing more saved
+	crashAfter string
+	// failCommit, in tests, fails the final save of a change
+	failCommit bool
 }
 
 // New makes the service. Call Ensure on the database first.
@@ -60,15 +73,40 @@ func New(o Options) *Service {
 	if o.Guard == nil {
 		o.Guard = func() *integrations.Guard { return integrations.DefaultGuard }
 	}
-	s := &Service{o: o, metrics: newMetrics(), buckets: map[string]*bucket{}}
+	s := &Service{o: o, metrics: newMetrics(), buckets: map[string]*bucket{}, packs: map[int]*pack.Pack{}, restartTiming: defaultRestartTiming}
 	s.file.group, s.file.groupErr = parseFileGroup(o.FileGroup)
 	s.tokens = newTokenCache(o.Now)
 	s.metrics.waiting = s.waiting
+	s.metrics.installed = s.installedPacks
+	s.metrics.shipped = func() int {
+		if p, err := s.packOf(pack.DefaultBase); err == nil {
+			return p.Version
+		}
+		return 0
+	}
 	return s
 }
 
 // Collector is the service's metrics.
 func (s *Service) Collector() *Collector { return &Collector{m: s.metrics, service: s} }
+
+// installedPacks reads the installed packs for the metrics; nothing when
+// the connections can't be read.
+func (s *Service) installedPacks() []installedPack {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	all, err := listConnections(ctx, s.o.DB)
+	if err != nil {
+		return nil
+	}
+	var out []installedPack
+	for _, c := range all {
+		if in := c.Pack.Installed; in != nil {
+			out = append(out, installedPack{connection: c.ID, version: in.Version, base: in.Base})
+		}
+	}
+	return out
+}
 
 func (s *Service) waiting() map[string]int {
 	s.mu.Lock()
@@ -218,7 +256,9 @@ type Input struct {
 	DashboardURL *string `json:"dashboard_url"`
 	MinLevel     *int    `json:"min_level"`
 	Budget       *int    `json:"request_budget_count"`
-	Sync         *struct {
+	// PackBase is the rule id the content pack starts at on this Wazuh.
+	PackBase *int `json:"pack_base_rule_id"`
+	Sync     *struct {
 		Agents          *bool `json:"agents"`
 		Alerts          *bool `json:"alerts"`
 		Vulnerabilities *bool `json:"vulnerabilities"`
@@ -245,6 +285,7 @@ type View struct {
 	MinLevel        int          `json:"min_level"`
 	Sync            SyncSwitches `json:"sync"`
 	Budget          int          `json:"request_budget_count"`
+	PackBase        int          `json:"pack_base_rule_id"`
 	// Version and ClusterName are what the last test found; "" before.
 	Version     string `json:"version"`
 	ClusterName string `json:"cluster_name"`
@@ -271,7 +312,7 @@ func (s *Service) ViewOf(ctx context.Context, c *Connection) View {
 		ID: c.ID, Scope: c.Scope, OrgID: c.OrgID, Name: c.Name, Enabled: c.Enabled, APIURL: c.APIURL, APIUser: c.APIUser,
 		APIPassword: integrations.Masked(c.APIPasswordSealed), IndexerURL: c.IndexerURL, IndexerUser: c.IndexerUser,
 		IndexerPassword: integrations.Masked(c.IndexerPasswordSealed), CACerts: c.CACerts, DashboardURL: c.DashboardURL,
-		MinLevel: c.MinLevel, Sync: c.Sync, Budget: c.Budget, Version: c.Version, ClusterName: c.ClusterName,
+		MinLevel: c.MinLevel, Sync: c.Sync, Budget: c.Budget, PackBase: c.PackBase, Version: c.Version, ClusterName: c.ClusterName,
 		DetectedAt: httpx.MilliTime(c.DetectedMS), LastTestAt: httpx.MilliTime(c.LastTestMS), LastTestOK: c.LastTestOK,
 		SetupObjects: c.Owned, SetupRunning: c.ClaimToken != "" && c.ClaimUntilMS > s.o.Now().UnixMilli(),
 		Orphaned:  s.orgMissing(ctx, c),
@@ -423,6 +464,9 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 			return user != nil && strings.TrimSpace(*user) != "" && pw != nil && *pw != "" && !integrations.Keep(*pw)
 		}
 		if c.APIURL != oldAPIURL {
+			if c.Pack.Installed != nil || c.Pack.Journal != nil {
+				return nil, invalid("api_url", "NeoDesk wrote content pack files to this Wazuh manager, or a change of them is not finished: remove the pack first, or make a new connection.")
+			}
 			if !c.Owned.APIEmpty() {
 				return nil, invalid("api_url", "The setup made objects on this Wazuh API: remove them first (delete the connection with an admin login), or make a new connection.")
 			}
@@ -467,6 +511,14 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 		}
 		c.Budget = *in.Budget
 		changed = append(changed, "request_budget_count")
+	}
+	if in.PackBase != nil && *in.PackBase != c.PackBase {
+		if err := pack.CheckBase(*in.PackBase); err != nil {
+			return nil, invalid("pack_base_rule_id", fmt.Sprintf("The rule id base is a number from %d to %d: the pack's %d rule ids must lie in Wazuh's range for custom rules, %d to %d.",
+				pack.CustomFirst, pack.CustomLast-catalogue.Size+1, catalogue.Size, pack.CustomFirst, pack.CustomLast))
+		}
+		c.PackBase = *in.PackBase
+		changed = append(changed, "pack_base_rule_id")
 	}
 	if in.Sync != nil {
 		flag("sync.agents", &c.Sync.Agents, in.Sync.Agents)
@@ -526,7 +578,7 @@ func (s *Service) Connection(ctx context.Context, id string) (*Connection, error
 func (s *Service) Create(ctx context.Context, in Input, by string) (*Connection, error) {
 	now := s.o.Now().UnixMilli()
 	c := &Connection{
-		ID: "wzc_" + uuid.NewString(), Scope: ScopeServer, Enabled: true, MinLevel: 7, Budget: DefaultBudget,
+		ID: "wzc_" + uuid.NewString(), Scope: ScopeServer, Enabled: true, MinLevel: 7, Budget: DefaultBudget, PackBase: pack.DefaultBase,
 		Sync:      SyncSwitches{Agents: true, Alerts: true, Vulnerabilities: true, SCA: true, Inventory: true},
 		Revision:  1,
 		CreatedBy: by, CreatedMS: now, UpdatedMS: now,
@@ -619,17 +671,41 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 		res.Steps = append(res.Steps, steps...)
 		if terr != nil {
 			res.Error = terr.Error()
-			res.LeftInWazuh = c.Owned.Names()
+			res.LeftInWazuh = leftInWazuh(c)
 			return c, res, nil
 		}
 	}
-	res.LeftInWazuh = c.Owned.Names()
+	res.LeftInWazuh = leftInWazuh(c)
 	if err := affected(s.o.DB.Exec(work, `DELETE FROM wazuh_connections WHERE id = ? AND setup_claim_token = ?`, id, token)); err != nil {
 		return nil, nil, err
 	}
 	s.forget(id)
 	res.Deleted = id
 	return c, res, nil
+}
+
+// leftInWazuh names what stays in Wazuh when a connection goes: the
+// setup's objects and the content pack's files, which a removal of the
+// connection doesn't touch (uninstall the pack first to take them away).
+func leftInWazuh(c *Connection) []string {
+	out := c.Owned.Names()
+	if in := c.Pack.Installed; in != nil {
+		for _, f := range in.Files {
+			out = append(out, strings.TrimSuffix(string(f.Kind), "s")+" file "+f.Name)
+		}
+	}
+	// A change that is not finished: what it wrote stays, and nobody
+	// will undo it once the connection is gone
+	if j := c.Pack.Journal; j != nil {
+		for _, m := range j.Mutations {
+			what := "written"
+			if m.After == "" {
+				what = "removed"
+			}
+			out = append(out, "unfinished "+j.Op+" of the content pack: "+strings.TrimSuffix(string(m.Kind), "s")+" file "+m.Name+" "+what)
+		}
+	}
+	return out
 }
 
 // OrgGraceDays is how long an organization must be missing, without a

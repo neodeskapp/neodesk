@@ -15,6 +15,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -144,6 +145,8 @@ type endpoint struct {
 	http       *http.Client
 	bucket     *bucket
 	metrics    *metrics
+	// sent counts the requests this endpoint sent
+	sent atomic.Int64
 }
 
 // newEndpoint checks the address (https, allowed by the guard) and makes
@@ -165,6 +168,13 @@ func newEndpoint(target, connection, rawURL string, guard *integrations.Guard, r
 	}
 	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	return &endpoint{target: target, connection: connection, base: u, http: c, bucket: b, metrics: m}, nil
+}
+
+// rawBody is a request body sent as it is, such as a rule file, instead
+// of as JSON.
+type rawBody struct {
+	contentType string
+	data        []byte
 }
 
 // answer is what a target answered.
@@ -201,20 +211,25 @@ func (e *endpoint) sendBefore(ctx context.Context, method, path string, query ur
 		return nil, &RequestError{Target: e.target, Kind: KindInvalid, Message: "the address is not https://"}
 	}
 	var reader io.Reader
-	if body != nil {
+	contentType := ""
+	switch b := body.(type) {
+	case nil:
+	case rawBody:
+		reader, contentType = bytes.NewReader(b.data), b.contentType
+	default:
 		raw, err := json.Marshal(body)
 		if err != nil {
 			return nil, err
 		}
-		reader = bytes.NewReader(raw)
+		reader, contentType = bytes.NewReader(raw), "application/json"
 	}
 	req, err := http.NewRequestWithContext(ctx, method, u.String(), reader)
 	if err != nil {
 		return nil, err
 	}
 	req.Header.Set("Accept", "application/json")
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
 	}
 	if auth != nil {
 		auth(req)
@@ -225,6 +240,7 @@ func (e *endpoint) sendBefore(ctx context.Context, method, path string, query ur
 			return nil, err
 		}
 	}
+	e.sent.Add(1)
 	res, err := e.http.Do(req)
 	if err != nil {
 		e.metrics.request(e.connection, e.target, ResultError)

@@ -24,6 +24,7 @@ const (
 	StageAPILogin         = "api.login"
 	StageAPIVersion       = "api.version"
 	StageAPIPermission    = "api.permission"
+	StageAPIRoleScope     = "api.role_scope"
 	StageIndexerReachable = "indexer.reachable"
 	StageIndexerTLS       = "indexer.tls"
 	StageIndexerLogin     = "indexer.login"
@@ -168,7 +169,15 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 		}
 	} else {
 		grants, err := client.OwnPermissions(ctx)
+		var wide []string
 		for _, p := range roles.API.Permissions {
+			if err == nil {
+				for _, res := range grants.Wider(p) {
+					if w := p.Action + " on " + res; !containsString(wide, w) {
+						wide = append(wide, w)
+					}
+				}
+			}
 			if err != nil {
 				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateFailed, Message: "The permissions could not be read: " + err.Error()})
 				continue
@@ -188,6 +197,18 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateFailed,
 					Message: "The role of " + c.APIUser + " lacks " + p.Action + " on " + p.Resource + ": NeoDesk needs it to " + lowerFirst(p.Purpose) + "."})
 			}
+		}
+		// A role wider than the one NeoDesk needs: the one of an older
+		// setup, or one made by hand
+		switch {
+		case err != nil:
+			res.add(Stage{ID: StageAPIRoleScope, State: StateSkipped, Message: "The permissions could not be read."})
+		case len(wide) > 0:
+			res.add(Stage{ID: StageAPIRoleScope, State: StateWarning,
+				Message: "The role of " + c.APIUser + " allows more than NeoDesk needs: " + strings.Join(wide, ", ") +
+					". NeoDesk needs these only on its own files; run the setup again to narrow the role, or narrow it by hand."})
+		default:
+			res.add(Stage{ID: StageAPIRoleScope, State: StateOK, Message: "The role allows NeoDesk's file actions only on its own files."})
 		}
 	}
 

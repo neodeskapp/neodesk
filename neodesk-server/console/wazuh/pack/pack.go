@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -404,10 +405,18 @@ func assemble(b bodies, base, version int, sum string, src *source) (*Pack, erro
 	return &Pack{Version: version, SHA256: sum, Base: base, Files: files}, nil
 }
 
+// xmlName is the name of every XML file the pack can have: the decoders,
+// the rules and further rule files such as the correlation rules.
+var xmlName = regexp.MustCompile(`^\d{4}-neodesk_[a-z_]+\.xml$`)
+
 // Ours reports whether a file with one of the pack's names was written by
-// the pack: an XML file that starts with Marker, a manifest that names
-// the pack, a vectors file whose first line is a vector. The export and
-// the installer replace only such files unless told to.
+// the pack: an XML file of the pack's names that starts with Marker, a
+// manifest that names the pack, a vectors or sequences file whose first
+// line is one of its records, a list that holds only the pack's
+// placeholder (Wazuh's list format has no comments). The export replaces
+// only such files. A marker is text anyone can copy: the installer in
+// NeoDesk goes by the hashes it recorded and by the hashes of the pack it
+// ships, never by this.
 func Ours(name string, data []byte) bool {
 	first, _, _ := bytes.Cut(data, []byte("\n"))
 	for _, l := range catalogue.Lists() {
@@ -415,18 +424,18 @@ func Ours(name string, data []byte) bool {
 			return string(data) == catalogue.Placeholder+"\n"
 		}
 	}
-	switch name {
-	case DecodersFile, RulesFile, CorrelationFile:
+	switch {
+	case xmlName.MatchString(name):
 		return string(first) == Marker
-	case ManifestFile:
+	case name == ManifestFile:
 		var m struct {
 			Name string `json:"name"`
 		}
 		return json.Unmarshal(data, &m) == nil && m.Name == ManifestName
-	case VectorsFile:
+	case name == VectorsFile:
 		var v Vector
 		return json.Unmarshal(first, &v) == nil && v.Name != "" && v.Case != "" && v.Event != ""
-	case SequencesFile:
+	case name == SequencesFile:
 		var s Sequence
 		return json.Unmarshal(first, &s) == nil && s.Name != "" && len(s.Steps) > 0
 	}

@@ -428,6 +428,7 @@ console-http	GET /api/integrations/wazuh/connections/{id}	console/routes/wazuh/r
 console-http	GET /api/integrations/wazuh/connections/{id}/events	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries/{deliveryId}	console/routes/wazuh/routes.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}/pack	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/roles	console/routes/wazuh/routes.go	platform
 console-http	GET /api/inventory	console/routes/inventory/routes.go	device
 console-http	GET /api/inventory/inventory/{id}	console/routes/inventory/routes.go	device
@@ -942,6 +943,9 @@ console-http	POST /api/integrations/targets/{id}/secret	console/routes/integrati
 console-http	POST /api/integrations/targets/{id}/test	console/routes/integrations/routes.go	tenant-resource
 console-http	POST /api/integrations/wazuh/connections	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/events/test	console/routes/wazuh/routes.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/pack/install	console/routes/wazuh/routes.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/pack/restart	console/routes/wazuh/routes.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/pack/uninstall	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/setup	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/test	console/routes/wazuh/routes.go	platform
 console-http	POST /api/inventory/inventory	console/routes/inventory/routes.go	device

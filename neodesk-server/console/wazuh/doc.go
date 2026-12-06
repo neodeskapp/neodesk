@@ -83,4 +83,53 @@
 // half way loses nothing: the next one tries the pending password and
 // adopts the pending object. A cancelled request doesn't stop it. Deleting a connection with an admin login removes
 // exactly the recorded objects; without one they stay and are named.
+//
+// The API role reads and deletes only the content pack's own files
+// (rule:file:0011-neodesk_rules.xml and the like); uploading can't be
+// narrowed in Wazuh and lets a user create a file of any name but not
+// replace one. The test warns (api.role_scope) when the role still allows
+// those actions on every file, as the role of an older setup does.
+//
+// # The content pack
+//
+// The server ships the pack it was built with: pack.Generate builds it
+// from the compiled-in catalogue for the connection's rule id base
+// (pack_base_rule_id, 117000 unless set), byte for byte the files of
+// contrib/wazuh/pack at the default base. InstallPack (packinstall.go)
+// installs or updates it through the API in stages a person can read.
+//
+// Ownership is by hash. NeoDesk records the hash of every file it writes
+// (PackState.Installed) and replaces or removes only files that still
+// have those bytes. A file under the pack's names that it didn't write is
+// taken over only when it holds the bytes of the pack this server ships,
+// or when the install names its hash (adopt); anything else refuses the
+// install. A list is uploaded only where the manager has none: its
+// contents are the site's.
+//
+// NeoDesk never writes the manager's ossec.conf. A rule file that uses a
+// CDB list the manager doesn't declare is left out (one already there
+// stays), and the install ends partial with the <list> lines the admin
+// adds; the next install completes it.
+//
+// Every write goes into a journal (PackState.Journal) before it is made:
+// the hash before and after, and the previous bytes only of a file it
+// overwrites or deletes. Undoing a change, after a failure or for a run
+// that stopped half way, restores a file only where the manager still has
+// what NeoDesk wrote; a file someone changed meanwhile is a conflict,
+// named and left alone. The stages after the writes: read back, validate,
+// a spot check through logtest in one session (a new session loads the
+// files as they are on disk, before any reload), then analysisd's reload,
+// or on Wazuh before 4.13 a stop until a second call confirms the restart
+// by the change's restart id. The confirmation is saved as used before
+// Wazuh is asked; whether the manager restarted is read from analysisd's
+// start, and the change is recorded only after logtest confirms it. A new
+// warning 7617, 7619, 7616, 7612 or 1103 fails a change. Wazuh's own text
+// is never kept: a stage has NeoDesk's words, Wazuh's error number and
+// points to the manager's log.
+//
+// The final save records the installed pack, the run and the journal's
+// end at once; undoing and the end of a run work on a context of their
+// own. Install, removal, restart and the setup hold the same claim, one
+// unfinished change per manager across connections (by API address), and
+// the status names the running operation and its stage.
 package wazuh

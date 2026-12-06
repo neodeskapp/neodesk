@@ -12372,7 +12372,7 @@
    "examples": [
     "neodesk wazuh update <id> -F min_level=10"
    ],
-   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30) and sync (agents, alerts, vulnerabilities, sca, inventory). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30), pack_base_rule_id (the rule id the content pack starts at, 117000; 100000 to 119001) and sync (agents, alerts, vulnerabilities, sca, inventory). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
    "permission": "server.config"
   },
   {
@@ -12569,6 +12569,91 @@
     }
    ],
    "description": "Schedules a heartbeat and returns the pending state. Run wazuh events-show to read the result in last_loopback. Writes wazuh_events_tested to the audit log.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh pack",
+   "summary": "Show the content pack of a connection: the version this server ships, the one the connection's Wazuh runs, an update, a change that waits for a restart or broke off, and the last run's stages.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/pack",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "live",
+     "in": "query",
+     "type": "bool",
+     "help": "also read the files under the pack's names from Wazuh and say whose they are (a pack installed by hand shows as hand)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh pack-install",
+   "summary": "Install or update the content pack on the connection's Wazuh, stage by stage, and roll back when a stage fails.",
+   "route": "POST /api/integrations/wazuh/connections/{id}/pack/install",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "Reads what the manager has under the pack's names: a file NeoDesk didn't write stops it unless it holds the shipped pack's bytes or --adopt names its hash. A list is uploaded only where the manager has none. A rule file that uses a list the manager doesn't declare is left out and the run ends partial with the <list> lines to add to ossec.conf; install again after adding them. Then it checks the configuration, uploads, reads the files back, validates, runs a spot check through logtest and reloads analysisd. Wazuh before 4.13 loads changed rules only when the manager restarts: the run then ends with restart_needed and a restart_id for wazuh pack-restart. A failure undoes the change where the manager still has what NeoDesk wrote. The rule ids start at the connection's pack_base_rule_id (wazuh update <id> -F pack_base_rule_id=101000).",
+   "permission": "server.config",
+   "flags": [
+    {
+     "name": "adopt",
+     "in": "body",
+     "type": "list",
+     "help": "SHA-256 of a file under the pack's names that NeoDesk didn't write and may replace (see wazuh pack <id> --live); repeat for several",
+     "field": "adopt"
+    }
+   ]
+  },
+  {
+   "name": "wazuh pack-restart",
+   "summary": "Restart the Wazuh manager (every node of a cluster) to load a change of the content pack that waits for it.",
+   "route": "POST /api/integrations/wazuh/connections/{id}/pack/restart",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "restart-id",
+     "in": "body",
+     "type": "string",
+     "help": "the restart_id the install or removal answered",
+     "field": "restart_id"
+    },
+    {
+     "name": "confirm",
+     "in": "body",
+     "type": "string",
+     "help": "the word restart",
+     "field": "confirm"
+    }
+   ],
+   "examples": [
+    "neodesk wazuh pack-restart <id> --restart-id <restart_id> --confirm restart"
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh pack-uninstall",
+   "summary": "Remove the content pack's files NeoDesk wrote and that still have its bytes; refused while a rule of the site hangs on one of the pack's.",
+   "route": "POST /api/integrations/wazuh/connections/{id}/pack/uninstall",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
    "permission": "server.config"
   },
   {

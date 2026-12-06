@@ -238,17 +238,24 @@ func TestTheRoleIsWhatWazuhKnows(t *testing.T) {
 	}
 	n := 0
 	for _, pol := range roles.API.Policies {
-		// Its resource, and one of the connection's name that keeps two
-		// connections' policies apart (Wazuh refuses equal bodies)
-		if pol.Name == "" || len(pol.Resources) != 2 ||
-			pol.Resources[1] != pol.Resources[0][:strings.LastIndexByte(pol.Resources[0], ':')]+":neodesk-<suffix>" {
+		// Its resources of one kind, and last one of the connection's name
+		// that keeps two connections' policies apart (Wazuh refuses equal
+		// bodies)
+		last := len(pol.Resources) - 1
+		if pol.Name == "" || last < 1 ||
+			pol.Resources[last] != pol.Resources[0][:strings.LastIndexByte(pol.Resources[0], ':')]+":neodesk-<suffix>" {
 			t.Errorf("policy %+v", pol)
+			continue
 		}
+		// Every action on every resource it lists is one the role names:
+		// a policy grants them all together
 		for _, a := range pol.Actions {
-			if !seen[a+" on "+pol.Resources[0]] {
-				t.Errorf("policy %s holds %s, which the role does not list", pol.Name, a)
+			for _, res := range pol.Resources[:last] {
+				if !seen[a+" on "+res] {
+					t.Errorf("policy %s holds %s on %s, which the role does not list", pol.Name, a, res)
+				}
+				n++
 			}
-			n++
 		}
 	}
 	if n != len(roles.API.Permissions) {
