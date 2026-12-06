@@ -20,6 +20,7 @@
 	import { announce } from '#lib/ui/announce.svelte.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import Shell from '#lib/shell/Shell.svelte';
+	import IncomingCalls from '#lib/neopbx/IncomingCalls.svelte';
 	import { goLogin } from '#lib/shell/session-guard.svelte.ts';
 
 	let { children }: { children: Snippet } = $props();
@@ -72,6 +73,7 @@
 	<Shell
 		>{#if denied}<NoAccess />{:else}{@render children()}{/if}</Shell
 	>
+	<IncomingCalls />
 {:else if session.error}
 	<div class="start-error" role="alert">
 		<p>{session.error}</p>
