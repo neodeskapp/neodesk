@@ -95,6 +95,15 @@ func TestDeviceLifecycleActsOnWazuhLinks(t *testing.T) {
 				first_seen_ms, last_seen_ms) VALUES ($1, $2, 'acme', $3, 'registered', $3, 1, 1)`, conn, "00"+n, dev(n))
 			wazuhExec(t, database, `INSERT INTO wazuh_link_suggestions (connection_id, agent_id, device_id) VALUES ($1, $2, $3)`, conn, "10"+n, dev(n))
 		}
+		// Rows that only name a device in a proof: their revision moves
+		// too when the device goes or changes its id
+		wazuhExec(t, database, `INSERT INTO wazuh_agents (connection_id, agent_id, reported_device_id, first_seen_ms, last_seen_ms)
+			VALUES ($1, '004', $2, 1, 1)`, conn, dev("1"))
+		wazuhExec(t, database, `INSERT INTO wazuh_agents (connection_id, agent_id, label_device_id, first_seen_ms, last_seen_ms)
+			VALUES ($1, '005', $2, 1, 1)`, conn, dev("2"))
+		rev := func(agent string) string {
+			return wazuhRow(t, database, `SELECT CAST(rev AS TEXT) FROM wazuh_agents WHERE connection_id = $1 AND agent_id = $2`, conn, agent)
+		}
 		link := func(agent string) string {
 			return wazuhRow(t, database, `SELECT device_id || '|' || link_kind || '|' || registered_device_id || '|' || COALESCE(org_id, '')
 				FROM wazuh_agents WHERE connection_id = $1 AND agent_id = $2`, conn, agent)
@@ -108,6 +117,11 @@ func TestDeviceLifecycleActsOnWazuhLinks(t *testing.T) {
 		if got := link("001"); got != "|||" {
 			t.Errorf("after delete: %q", got)
 		}
+		for _, a := range []string{"001", "004"} {
+			if rev(a) == "1" {
+				t.Errorf("agent %s: the delete left its revision", a)
+			}
+		}
 		if got := count(`SELECT CAST(COUNT(*) AS TEXT) FROM wazuh_link_suggestions WHERE device_id = $1`, dev("1")); got != "0" {
 			t.Errorf("suggestions of the deleted device: %s", got)
 		}
@@ -117,6 +131,11 @@ func TestDeviceLifecycleActsOnWazuhLinks(t *testing.T) {
 		}
 		if got := link("002"); got != dev("9")+"|registered|"+dev("9")+"|acme" {
 			t.Errorf("after the id changed: %q", got)
+		}
+		for _, a := range []string{"002", "005"} {
+			if rev(a) == "1" {
+				t.Errorf("agent %s: the new id left its revision", a)
+			}
 		}
 		if got := count(`SELECT CAST(COUNT(*) AS TEXT) FROM wazuh_link_suggestions WHERE device_id = $1`, dev("9")); got != "1" {
 			t.Errorf("suggestions after the id changed: %s", got)

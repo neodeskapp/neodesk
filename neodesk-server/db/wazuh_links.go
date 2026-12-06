@@ -21,6 +21,10 @@ import (
 //	changed         organization it was made in (the console checks
 //	                that again when it reads them)
 //
+// Every statement that changes an agent's row moves its revision on, so
+// a console write that read the row before (it writes only against the
+// revision it read) changes nothing.
+//
 // A database the console never set up has no such tables: then nothing
 // happens.
 
@@ -34,18 +38,18 @@ const wazuhEndLinks = `UPDATE wazuh_agents SET device_id = '', link_kind = '', l
 // wazuhDeviceDeleted are the statements for a deleted device ($1 its id).
 var wazuhDeviceDeleted = []string{
 	wazuhEndLinks + `device_id = $1`,
-	`UPDATE wazuh_agents SET registered_device_id = '' WHERE registered_device_id = $1`,
-	`UPDATE wazuh_agents SET reported_device_id = '' WHERE reported_device_id = $1`,
+	`UPDATE wazuh_agents SET registered_device_id = '', rev = rev + 1 WHERE registered_device_id = $1`,
+	`UPDATE wazuh_agents SET reported_device_id = '', rev = rev + 1 WHERE reported_device_id = $1`,
 	`DELETE FROM wazuh_link_suggestions WHERE device_id = $1`,
 }
 
 // wazuhDeviceRenamed are the statements for a changed id ($1 the new id,
 // $2 the old one).
 var wazuhDeviceRenamed = []string{
-	`UPDATE wazuh_agents SET device_id = $1 WHERE device_id = $2`,
-	`UPDATE wazuh_agents SET registered_device_id = $1 WHERE registered_device_id = $2`,
-	`UPDATE wazuh_agents SET reported_device_id = $1 WHERE reported_device_id = $2`,
-	`UPDATE wazuh_agents SET label_device_id = $1 WHERE label_device_id = $2`,
+	`UPDATE wazuh_agents SET device_id = $1, rev = rev + 1 WHERE device_id = $2`,
+	`UPDATE wazuh_agents SET registered_device_id = $1, rev = rev + 1 WHERE registered_device_id = $2`,
+	`UPDATE wazuh_agents SET reported_device_id = $1, rev = rev + 1 WHERE reported_device_id = $2`,
+	`UPDATE wazuh_agents SET label_device_id = $1, rev = rev + 1 WHERE label_device_id = $2`,
 	`DELETE FROM wazuh_link_suggestions WHERE device_id = $1`,
 	`UPDATE wazuh_link_suggestions SET device_id = $1 WHERE device_id = $2`,
 }
