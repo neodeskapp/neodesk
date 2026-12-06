@@ -146,10 +146,12 @@ type Options struct {
 	// SweepEvery is the time between two sweeps of Run. Zero means
 	// SweepInterval.
 	SweepEvery time.Duration
-	// OnNew is told about each item when it is noted the first time,
-	// before its digest: the integrations' security events. Nil tells
-	// nobody.
-	OnNew func(ctx context.Context, kind string, it Item)
+	// Tell queues the integrations' security event of an item (Security):
+	// a new device once it is noted, a join request once it has waited
+	// integrations.JoinRequestWaitingAfter and still waits. An item counts
+	// as told only when Tell returns nil; until then every sweep tries
+	// again. Nil tells nobody.
+	Tell func(ctx context.Context, kind string, it Item, waited time.Duration) error
 }
 
 // Service notes items and sends the digests. It is safe for concurrent
@@ -192,7 +194,8 @@ var tables = []struct{ sqlite, postgres string }{
 			label TEXT NOT NULL DEFAULT '',
 			detail TEXT NOT NULL DEFAULT '',
 			created_ms INTEGER NOT NULL,
-			sent_ms INTEGER
+			sent_ms INTEGER,
+			told_ms INTEGER
 		)`,
 		`CREATE TABLE IF NOT EXISTS security_alert_items (
 			id BIGSERIAL PRIMARY KEY,
@@ -201,7 +204,8 @@ var tables = []struct{ sqlite, postgres string }{
 			label TEXT NOT NULL DEFAULT '',
 			detail TEXT NOT NULL DEFAULT '',
 			created_ms BIGINT NOT NULL,
-			sent_ms BIGINT
+			sent_ms BIGINT,
+			told_ms BIGINT
 		)`},
 	{`CREATE UNIQUE INDEX IF NOT EXISTS idx_security_alert_items_key ON security_alert_items(kind, item_key)`,
 		`CREATE UNIQUE INDEX IF NOT EXISTS idx_security_alert_items_key ON security_alert_items(kind, item_key)`},
@@ -217,7 +221,29 @@ func Ensure(ctx context.Context, db *store.DB) error {
 			return fmt.Errorf("security alerts: %w", err)
 		}
 	}
+	// told_ms: when the item's integrations event was queued. Items from
+	// before the column count as told, so an upgrade tells nothing old.
+	if !hasColumn(ctx, db, "security_alert_items", "told_ms") {
+		if _, err := db.Exec(ctx, `ALTER TABLE security_alert_items ADD COLUMN told_ms `+db.Pick("INTEGER", "BIGINT")); err != nil {
+			return fmt.Errorf("security alerts: %w", err)
+		}
+		if _, err := db.Exec(ctx, `UPDATE security_alert_items SET told_ms = created_ms`); err != nil {
+			return fmt.Errorf("security alerts: %w", err)
+		}
+	}
 	return nil
+}
+
+func hasColumn(ctx context.Context, db *store.DB, table, column string) bool {
+	var n int
+	var err error
+	if db.IsPostgres() {
+		err = db.QueryRow(ctx, `SELECT COUNT(*) FROM information_schema.columns
+			WHERE table_schema = current_schema() AND table_name = ? AND column_name = ?`, table, column).Scan(&n)
+	} else {
+		err = db.QueryRow(ctx, `SELECT COUNT(*) FROM pragma_table_info(?) WHERE name = ?`, table, column).Scan(&n)
+	}
+	return err == nil && n > 0
 }
 
 // startedKey is the settings row that holds when the alerts began, in
@@ -252,47 +278,87 @@ func Started(ctx context.Context, db *store.DB, now time.Time) time.Time {
 // Note notes an item of a kind for the next digest. An item whose key was
 // noted before is not noted again; while it waits for its digest, its
 // label and detail change to the new ones (a growing count of failures).
+// Whether it is new is what the insert says, so two instances that note it
+// at once note it once.
 func (s *Service) Note(ctx context.Context, kind string, it Item) error {
 	if it.Key == "" {
 		return nil
 	}
-	var seen int
-	known := s.opts.DB.QueryRow(ctx, `SELECT 1 FROM security_alert_items WHERE kind = ? AND item_key = ?`, kind, it.Key).Scan(&seen) == nil
-	_, err := s.opts.DB.Exec(ctx, `INSERT INTO security_alert_items (kind, item_key, label, detail, created_ms)
-		VALUES (?, ?, ?, ?, ?)
-		ON CONFLICT (kind, item_key) DO UPDATE SET label = excluded.label, detail = excluded.detail
-		WHERE security_alert_items.sent_ms IS NULL`,
+	res, err := s.opts.DB.Exec(ctx, `INSERT INTO security_alert_items (kind, item_key, label, detail, created_ms)
+		VALUES (?, ?, ?, ?, ?) ON CONFLICT (kind, item_key) DO NOTHING`,
 		kind, it.Key, it.Label, it.Detail, s.now().UnixMilli())
 	if err != nil {
 		return fmt.Errorf("note a security alert: %w", err)
 	}
-	if !known && s.opts.OnNew != nil {
-		s.opts.OnNew(ctx, kind, it)
+	if n, _ := res.RowsAffected(); n > 0 {
+		return nil
+	}
+	if _, err := s.opts.DB.Exec(ctx, `UPDATE security_alert_items SET label = ?, detail = ?
+		WHERE kind = ? AND item_key = ? AND sent_ms IS NULL`, it.Label, it.Detail, kind, it.Key); err != nil {
+		return fmt.Errorf("note a security alert: %w", err)
 	}
 	return nil
 }
 
-// Security is the integrations' security event of a newly noted item:
-// security.new_device and security.join_request_waiting name the
-// device, security.signin_lockout the account name or the address and
-// how many sign-ins failed.
-func Security(kind string, it Item) (integrations.Security, bool) {
+// Security is the integrations' security event of an item:
+// security.new_device names the device that got in (one the server
+// registered), security.join_request_waiting the ID the request names
+// (claimed: nobody approved it) and how long it has waited. A failed
+// sign-in has none: signin.locked_out says it.
+func Security(kind string, it Item, waited time.Duration) (integrations.Security, bool) {
 	switch kind {
 	case KindNewDevice:
-		return integrations.Security{Type: integrations.SecurityNewDevice, DeviceID: it.Detail, Subject: it.Label, Reason: "new_device", At: it.At}, true
+		return integrations.Security{Type: integrations.SecurityNewDevice, DeviceID: it.Detail, Subject: it.Label,
+			Reason: "new_device", At: it.At, Key: "security.new_device:" + it.Key}, true
 	case KindJoinRequest:
-		return integrations.Security{Type: integrations.SecurityJoinRequestWaiting, DeviceID: it.Detail, Subject: it.Label, Reason: "join_request", At: it.At}, true
-	case KindFailedSignIn:
-		sec := integrations.Security{Type: integrations.SecuritySignInLockout, Subject: it.Label, At: it.At}
-		sec.Count, _ = strconv.ParseInt(it.Detail, 10, 64)
-		if strings.HasPrefix(it.Key, "account:") {
-			sec.Account, sec.Reason = it.Label, "account"
-		} else {
-			sec.Address, sec.Reason = it.Label, "address"
-		}
-		return sec, true
+		return integrations.Security{Type: integrations.SecurityJoinRequestWaiting, ClaimedID: it.Detail, Subject: it.Label,
+			Reason: "join_request", WaitingS: int64(waited / time.Second), Key: "security.join_request_waiting:" + it.Key}, true
 	}
 	return integrations.Security{}, false
+}
+
+// tell tells the integrations about the items of a kind that are due and
+// not told yet (told_ms), and marks each told once its event is queued.
+// keep says whether an item is due, with how long it has waited.
+func (s *Service) tell(ctx context.Context, kind string, now time.Time, keep func(it Item, created time.Time) (bool, time.Duration)) {
+	if s.opts.Tell == nil {
+		return
+	}
+	rows, err := s.opts.DB.Query(ctx, `SELECT item_key, label, detail, created_ms FROM security_alert_items
+		WHERE kind = ? AND told_ms IS NULL ORDER BY id LIMIT 500`, kind)
+	if err != nil {
+		s.log.Warn("Reading the security alert items to tell failed:", err.Error())
+		return
+	}
+	type pending struct {
+		it      Item
+		created time.Time
+	}
+	var due []pending
+	for rows.Next() {
+		var it Item
+		var created int64
+		if err := rows.Scan(&it.Key, &it.Label, &it.Detail, &created); err != nil {
+			s.log.Warn("Reading the security alert items to tell failed:", err.Error())
+			break
+		}
+		due = append(due, pending{it, time.UnixMilli(created)})
+	}
+	rows.Close()
+	for _, p := range due {
+		ok, waited := keep(p.it, p.created)
+		if !ok {
+			continue
+		}
+		if err := s.opts.Tell(ctx, kind, p.it, waited); err != nil {
+			s.log.Warn("Telling the integrations about a security alert failed:", err.Error())
+			continue
+		}
+		if _, err := s.opts.DB.Exec(ctx, `UPDATE security_alert_items SET told_ms = ? WHERE kind = ? AND item_key = ?`,
+			now.UnixMilli(), kind, p.it.Key); err != nil {
+			s.log.Warn("Marking a security alert told failed:", err.Error())
+		}
+	}
 }
 
 // FailedSignIns notes an account name or an address whose failed sign-ins
@@ -396,6 +462,7 @@ func (s *Service) scan(ctx context.Context, now time.Time) {
 		s.noteNew(ctx, KindNewDevice, devices, now.Add(-2*DeviceLookback), func(it Item) bool {
 			return s.opts.ApprovedJoin == nil || !s.opts.ApprovedJoin(ctx, it.Detail)
 		})
+		s.tell(ctx, KindNewDevice, now, func(Item, time.Time) (bool, time.Duration) { return true, 0 })
 	}
 	if s.opts.JoinRequests != nil {
 		requests, err := s.opts.JoinRequests(ctx)
@@ -404,6 +471,22 @@ func (s *Service) scan(ctx context.Context, now time.Time) {
 		}
 		s.noteNew(ctx, KindJoinRequest, requests, time.Time{}, func(it Item) bool {
 			return it.At.IsZero() || !it.At.Before(s.opts.Since)
+		})
+		// a request that still waits, an hour after it was made
+		waiting := map[string]time.Time{}
+		for _, it := range requests {
+			waiting[it.Key] = it.At
+		}
+		s.tell(ctx, KindJoinRequest, now, func(it Item, created time.Time) (bool, time.Duration) {
+			at, still := waiting[it.Key]
+			if !still || err != nil {
+				return false, 0
+			}
+			if at.IsZero() || at.After(created) {
+				at = created
+			}
+			waited := now.Sub(at)
+			return waited >= integrations.JoinRequestWaitingAfter, waited
 		})
 	}
 }

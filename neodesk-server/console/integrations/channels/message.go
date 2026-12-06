@@ -89,7 +89,6 @@ var english = map[string]string{
 	"channels.msg.security_relay_refused":        "The relay refused a connection",
 	"channels.msg.security_new_device":           "New device: {device}",
 	"channels.msg.security_join_request_waiting": "{device} waits under Join requests",
-	"channels.msg.security_signin_lockout":       "Sign-in lockout: {subject}",
 	"channels.msg.security_device_token_refused": "Device tokens refused repeatedly",
 	"channels.msg.quick_support_feedback":        "Quick support feedback for {subject}",
 	"channels.msg.chat_waiting":                  "Someone is waiting in the chat",
@@ -205,7 +204,6 @@ var titles = map[integrations.Type]string{
 	integrations.SecurityRelayRefused:       "security_relay_refused",
 	integrations.SecurityNewDevice:          "security_new_device",
 	integrations.SecurityJoinRequestWaiting: "security_join_request_waiting",
-	integrations.SecuritySignInLockout:      "security_signin_lockout",
 	integrations.SecurityDeviceTokenRefused: "security_device_token_refused",
 }
 
@@ -281,6 +279,9 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 		}
 	} else if host := str(data["hostname"]); host != "" {
 		device = host
+	} else if claimed := str(data["claimed_id"]); claimed != "" {
+		// a security event names the ID a request claimed, not a device
+		device = claimed
 	}
 	titleDevice := device
 	if titleDevice == "" {
@@ -399,12 +400,9 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 	case integrations.FleetRunFinished:
 		deviceFact()
 		fact("status", str(data["status"]))
-	case integrations.SecurityAddressBlocked, integrations.SecurityBannedDevice, integrations.SecurityKeyMismatch, integrations.SecurityRateLimited, integrations.SecurityRelayRefused, integrations.SecurityNewDevice, integrations.SecurityJoinRequestWaiting, integrations.SecuritySignInLockout, integrations.SecurityDeviceTokenRefused:
+	case integrations.SecurityAddressBlocked, integrations.SecurityBannedDevice, integrations.SecurityKeyMismatch, integrations.SecurityRateLimited, integrations.SecurityRelayRefused, integrations.SecurityNewDevice, integrations.SecurityJoinRequestWaiting, integrations.SecurityDeviceTokenRefused:
 		deviceFact()
 		fact("address", str(data["from_ip"]))
-		if account := str(data["account"]); account != "" {
-			fact("by", account)
-		}
 		m.Text = str(data["reason"])
 	case integrations.QuickSupportFeedback:
 		fact("from", str(data["name"]))

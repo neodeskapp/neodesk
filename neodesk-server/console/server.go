@@ -749,11 +749,15 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Since:  securityalerts.Started(ctx, opts.Store, time.Now()),
 		Logger: s.deps.Log.Child("SecurityAlerts"),
 		Lease:  lease(kit.LeaseSecurityAlerts),
-		// each new item is a security event for the integrations too
-		OnNew: func(ctx context.Context, kind string, it securityalerts.Item) {
-			if sec, ok := securityalerts.Security(kind, it); ok {
-				s.deps.Integrations.EmitSecurity(ctx, sec)
+		// a new device, and a join request that has waited an hour, are
+		// security events for the integrations too
+		Tell: func(ctx context.Context, kind string, it securityalerts.Item, waited time.Duration) error {
+			sec, ok := securityalerts.Security(kind, it, waited)
+			if !ok {
+				return nil
 			}
+			_, err := s.deps.Integrations.EmitSecurity(ctx, sec)
+			return err
 		},
 	})
 	s.deps.Authn.OnFailureLimit(func(ctx context.Context, l authn.FailureLimit) {

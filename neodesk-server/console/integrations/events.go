@@ -92,7 +92,7 @@ var Types = []Type{
 	SignInSucceeded, SignInFailed, SignInBlocked, SignInLockedOut,
 	SignInSecondFactorRequired, SignInSecondFactorFailed,
 	SecurityAddressBlocked, SecurityBannedDevice, SecurityKeyMismatch, SecurityRateLimited, SecurityRelayRefused,
-	SecurityNewDevice, SecurityJoinRequestWaiting, SecuritySignInLockout, SecurityDeviceTokenRefused,
+	SecurityNewDevice, SecurityJoinRequestWaiting, SecurityDeviceTokenRefused,
 	AlertSummary,
 	MaintenanceStarted, MaintenanceEnded,
 }
