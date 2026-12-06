@@ -9,7 +9,17 @@ name: CLA
 # The job runs on pull_request_target, so it has the repository's secrets on
 # pull requests from forks too. It never checks out or runs code from the
 # pull request: its only step is the pinned action, which reads the commit
-# authors through the API.
+# authors through the API. Keep it that way.
+#
+# GitHub blocks pull_request_target in public repositories unless an Actions
+# policy allows it. The organisation has two policies for the repositories
+# that carry this workflow: one allows pull_request_target and issue_comment
+# for .github/workflows/cla.yml, the other allows every event except
+# pull_request_target for all other workflow files. A new workflow on
+# pull_request_target would not start.
+#
+# The action is StepSecurity's maintained copy of
+# contributor-assistant/github-action, which was archived in March 2026.
 
 on:
   pull_request_target:
@@ -37,7 +47,7 @@ jobs:
         github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA'))
     steps:
       - name: Check the signatures
-        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
+        uses: step-security/contributor-assistant-github-action@b9bd60bf1b766fa48dae03427059187137236239 # v2.6.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Fine-grained token with write access to the contents of
