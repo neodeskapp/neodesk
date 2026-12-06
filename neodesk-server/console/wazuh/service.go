@@ -109,6 +109,8 @@ type Service struct {
 	fetchPackageFile func(ctx context.Context, url string, max int64) ([]byte, error)
 	// fleet queues the wazuh_agent tasks (SetAgentFleet); nil: none
 	fleet AgentFleet
+	// syncAfterAnswer replaces the sync a device's answer starts (tests)
+	syncAfterAnswer func(connID string)
 }
 
 // New makes the service. Call Ensure on the database first.

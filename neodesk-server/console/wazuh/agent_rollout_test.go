@@ -170,6 +170,8 @@ func rolloutFleet(t *testing.T, db *store.DB) (*fleet, *Connection, *fakeAgents,
 	fl.sync(c)
 	ro := &fakeRollout{capable: true}
 	fl.s.SetAgentFleet(ro)
+	// The tests sync themselves
+	fl.s.syncAfterAnswer = func(string) {}
 	fl.s.fetchPackageFile = fakePackageFiles(nil)
 	return fl, c, f, ro
 }
@@ -242,10 +244,17 @@ func TestInstallAgentRegistersSealsAndForgetsTheKey(t *testing.T) {
 		if n != 0 || fl.s.Enrolment(ctx, "100000001", ro.jobs[0]) != nil {
 			t.Fatalf("%d enrolments left after the confirmation", n)
 		}
+		// Wazuh was last read before the device's answer: the answer stands
 		states, err := fl.s.DeviceAgentStates(ctx, "100000001")
-		if err != nil || len(states) != 1 || states[0].State != AgentDisconnected || states[0].Version != "4.14.11" {
-			// connected by the job, but Wazuh hasn't seen the agent connect yet
+		if err != nil || len(states) != 1 || states[0].State != AgentConnected || states[0].Version != "4.14.11" {
 			t.Errorf("states %+v %v", states, err)
+		}
+		// Read after it, Wazuh's word counts, both ways
+		f.set(Agent{ID: "101", Name: "PC-01-100000001", Status: "disconnected", Version: "Wazuh v4.14.11", DateAdd: "2027-01-01T00:00:00+00:00"})
+		fl.next()
+		fl.sync(c)
+		if states, _ = fl.s.DeviceAgentStates(ctx, "100000001"); len(states) != 1 || states[0].State != AgentDisconnected {
+			t.Errorf("Wazuh says disconnected after the answer: %+v", states)
 		}
 		f.set(Agent{ID: "101", Name: "PC-01-100000001", Status: "active", Version: "Wazuh v4.14.11", DateAdd: "2027-01-01T00:00:00+00:00"})
 		fl.next()

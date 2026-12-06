@@ -614,6 +614,10 @@ func (s *Service) RunAnswered(ctx context.Context, deviceID string, runID int64,
 			fmt.Sprintf("%s: device %s, run %d: %s", label, deviceID, runID, outcome))
 	}
 	// The device's report links its agent: the sync reads it now
+	if s.syncAfterAnswer != nil {
+		s.syncAfterAnswer(connID)
+		return
+	}
 	go func() {
 		sctx, cancel := context.WithTimeout(context.Background(), agentSyncDeadline)
 		defer cancel()
@@ -702,7 +706,8 @@ func (s *Service) agentStates(ctx context.Context, deviceID string, conns map[st
 		}
 		v.RequestedAt, v.UpdatedAt = httpx.MilliTime(requested), httpx.MilliTime(updated)
 		// A linked agent says how it is now, unless an install waits or
-		// failed
+		// failed. The device's own answer that its agent connected stands
+		// until Wazuh was read after it: the sync runs every few minutes
 		if v.State != AgentInstalling && v.State != AgentFailed && v.State != AgentUnmanaged {
 			linked, lerr := loadAgents(ctx, s.o.DB, `connection_id = ? AND device_id = ? AND gone_ms = 0`, c.ID, deviceID)
 			if lerr != nil {
@@ -714,17 +719,15 @@ func (s *Service) agentStates(ctx context.Context, deviceID string, conns map[st
 				if a.Version != "" {
 					v.Version = a.Version
 				}
+				deviceNewer := v.State == AgentConnected && updated >= a.LastSeenMS
 				switch {
 				case a.Status == "active" && a.VersionNum > 0 && a.VersionNum < s.managerVersion(ctx, c):
 					v.State = AgentOutdated
-				case a.Status == "active":
+				case a.Status == "active" || deviceNewer:
 					v.State = AgentConnected
 				default:
 					v.State = AgentDisconnected
 				}
-			} else if v.State == AgentConnected {
-				// Installed, but the link isn't there (yet)
-				v.State = AgentDisconnected
 			}
 		}
 		out = append(out, v)
