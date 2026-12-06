@@ -205,13 +205,22 @@ fi
 ready() {
     local c="$1" end=$((SECONDS + $2))
     # wazuh-control status exits 1 while any daemon is off, also the ones
-    # this setup never starts
+    # this setup never starts. The logtest socket can exist while analysisd
+    # still refuses connections (seen on 4.10.5 right after a restart), so
+    # the last test is a real logtest request
     until docker exec "$c" sh -c 'test -S /var/ossec/queue/sockets/logtest || exit 1
             st="$(/var/ossec/bin/wazuh-control status || true)"
             for d in analysisd remoted logcollector; do echo "$st" | grep -q "wazuh-$d is running" || exit 1; done' \
-            >/dev/null 2>&1; do
+            >/dev/null 2>&1 &&
+        docker exec "$c" "$py" -c 'import sys
+sys.path.insert(0, "/neodesk")
+import neodesk_pack as n
+s = n.Session("/var/ossec/queue/sockets/logtest")
+s.process("Dec  5 10:15:00 desk-01 check: ready", "syslog", "check")
+s.close()' >/dev/null 2>&1; do
         if [ "$SECONDS" -ge "$end" ]; then
             docker logs --tail 80 "$c" 2>&1 || true
+            echo "  the manager's logtest didn't answer within $2 s"
             return 1
         fi
         sleep 3
@@ -385,7 +394,7 @@ for i in "${!versions[@]}"; do
             fail "the pack's version $this_version is not higher than main's $main_version (go test ./console/wazuh/pack -run TestPackIsCheckedIn -update)"
         if docker exec "$c" bash /neodesk-main/install.sh --yes >"$tmp/main-install.log" 2>&1; then
             FAULT=record-save,skip-checks refused "$c" "an update over main's pack whose record can't be saved" update-record-save --yes
-            ready "$c" 180 || true
+            ready "$c" 180 || fail "$v: logtest didn't answer after the failed update over main's pack"
         else
             sed 's/^/  [main] /' "$tmp/main-install.log"
             fail "$v: main's install.sh"
@@ -408,6 +417,19 @@ for i in "${!versions[@]}"; do
         docker exec "$c" grep -qF "<list>etc/lists/$l</list>" "$conf" || fail "$v: ossec.conf doesn't declare $l"
         docker exec "$c" test -f "$lists/$l" || fail "$v: $l isn't installed"
     done
+
+    echo "  the lists as shipped pass the validator of Wazuh's API"
+    docker exec "$c" "$py" -c '
+import glob, sys
+from wazuh.core.cdb_list import validate_cdb_list
+bad = 0
+for f in sorted(glob.glob("/neodesk/pack/neodesk-*")):
+    try:
+        validate_cdb_list(open(f).read())
+    except Exception as e:
+        bad += 1
+        print("  %s: %s" % (f, e))
+sys.exit(1 if bad else 0)' || fail "$v: Wazuh's API (PUT /lists/files) would refuse a list the pack ships"
 
     echo "  every sequence of the correlation rules, with the lists each needs"
     docker exec "$c" "$py" /neodesk/neodesk_pack.py logtest --sequences /neodesk/pack/neodesk_sequences.jsonl \
@@ -439,7 +461,7 @@ sys.exit(1 if same else 0)' || fail "$v: a rule description of the pack is one o
     # JSON child. The install again loads it and runs the vectors with it.
     put "$c" "$decoders/local_decoder.xml" "$site_decoder"
     FAULT=skip-checks install "$c" with-site-decoder --yes || fail "$v: install.sh with a site child decoder loaded"
-    ready "$c" 180 || true
+    ready "$c" 180 || fail "$v: logtest didn't answer after the install with a site's child decoder"
     docker exec "$c" sh -c '/var/ossec/bin/wazuh-analysisd -t 2>&1 | grep -v INFO: || true; /var/ossec/bin/wazuh-analysisd -t >/dev/null 2>&1' ||
         fail "$v: wazuh-analysisd -t"
     docker exec "$c" "$py" /neodesk/neodesk_pack.py logtest --vectors /neodesk/pack/neodesk_vectors.jsonl --quiet ||
@@ -473,7 +495,7 @@ sys.exit(0 if ok else 1)' || fail "$v: a line for the site's child decoder didn'
     else
         fail "$v: install.sh with a site rule on the pack's ids"
     fi
-    ready "$c" 180 || true
+    ready "$c" 180 || fail "$v: logtest didn't answer after the install with a site's rules"
     refused "$c" "--uninstall while a site rule hangs on the pack" uninstall-with-site-rules --uninstall --yes
     docker exec "$c" rm -f "$rules/local_rules.xml"
 
@@ -502,7 +524,7 @@ sys.exit(0 if ok else 1)' || fail "$v: a line for the site's child decoder didn'
     FAULT=skip-checks install "$c" variant --pack /packs/variant --yes || fail "$v: installing a changed pack over the installed one"
     docker exec "$c" grep -q vector-kept-device "$lists/neodesk-critical-devices" || fail "$v: the update replaced a list with entries"
     grep -q 'keeping etc/lists/neodesk-critical-devices' <<<"$out" || fail "$v: the update didn't say it keeps the list with entries"
-    ready "$c" 180 || true
+    ready "$c" 180 || fail "$v: logtest didn't answer after installing a changed pack"
 
     echo "  files the record doesn't confirm"
     docker exec "$c" sh -c "echo '<!-- edited -->' >> $rules/0011-neodesk_rules.xml"
@@ -548,7 +570,7 @@ sys.exit(0 if ok else 1)' || fail "$v: a line for the site's child decoder didn'
     done
     docker exec "$c" sh -c "rm -f $lists/neodesk-*; sed -i '/added by someone else while the install checked/d' $conf"
     [ "$(docker exec "$c" sha256sum "$conf")" = "$conf_before" ] || fail "$v: ossec.conf isn't back to how it was after the rollback test"
-    ready "$c" 180 || true
+    ready "$c" 180 || fail "$v: logtest didn't answer after the uninstall and the rollback test"
     put "$c" "$rules/local_rules.xml" "$site_duplicate"
     refused "$c" "an install while a site rule takes one of the pack's ids" duplicate-id --yes
     grep -q '(7612)' <<<"$out" || fail "$v: the refusal of a duplicate id doesn't name warning 7612"
@@ -575,7 +597,7 @@ sys.exit(0 if ok else 1)' || fail "$v: a line for the site's child decoder didn'
     if [ "${#clock_env[@]}" -gt 0 ]; then
         echo "  the time rules on a moved clock"
         FAULT=skip-checks install "$c" clock-install --yes || fail "$v: installing the pack for the clock test"
-        ready "$c" 180 || true
+        ready "$c" 180 || fail "$v: logtest didn't answer after installing the pack for the clock test"
         docker exec "$c" "$py" /neodesk/clock.py || fail "$v: the time rules on a moved clock"
     fi
 

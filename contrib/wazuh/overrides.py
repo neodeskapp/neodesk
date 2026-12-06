@@ -76,7 +76,7 @@ def event(kind, ip="203.0.113.99", device="vector-override-device"):
     nd["schema"] = 1
     nd["event"].update({"id": "x", "outcome": "success", "severity": "info", "time": "2026-12-05T10:15:00.123Z",
                         "origin": "server", "source": "neodesk"})
-    nd["server"] = {"url": "https://desk.example.com"}
+    nd["server"] = {"url": "https://desk.example.com", "instance": "nd-1"}
     return json.dumps({"integration": "neodesk", "neodesk": nd})
 
 
