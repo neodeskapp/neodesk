@@ -113,6 +113,95 @@ sudo /var/ossec/bin/wazuh-analysisd -t
 sudo systemctl restart wazuh-manager
 ```
 
+## Dashboards
+
+Open these dashboards under **Dashboard Management → Dashboards** after
+installing the rules and sending NeoDesk events.
+
+| Dashboard | What it shows |
+|---|---|
+| NeoDesk overview | Events by category and alert level, top rules, devices and actors, and the latest events with links to NeoDesk |
+| NeoDesk remote sessions | Starts by time, kind, transport and attendance, top operators and devices, starts by UTC hour, average duration, refusals and recent sessions |
+| NeoDesk sign-ins and accounts | Successes and failures, failures by address and by account when recorded, lockouts, second-factor events and account or role changes |
+| NeoDesk administration and fleet | Audit entries by category, audit entries at level 7 or higher, access changes, fleet starts and run status, and backup and recording activity |
+
+The time picker uses the alert timestamp, when Wazuh handled the event.
+Panels for specific event types fill in as those events reach the alerts index.
+The dashboard file references your tenant's existing `wazuh-alerts-*`
+index pattern.
+
+### Prepare the alert fields
+
+Wazuh 4.x writes decoded values, including the duration, as strings in its
+alerts. Install the supplied mapping on the indexer before the first
+NeoDesk session with a duration. The mapping lets the indexer store the
+duration as a number and makes the optional session and fleet fields
+available to the dashboard before the first event that carries them.
+
+An indexer administrator can run the following from the `dashboards/`
+directory. Use your indexer's address, CA and admin login. Curl prompts
+for the password. The first request adds the mapping for future daily
+indices alongside the stock Wazuh template. The second applies it to
+existing Wazuh 4.x alert indices.
+
+```sh
+curl --fail-with-body --cacert indexer-ca.pem --user admin \
+  -X PUT 'https://indexer.example.com:9200/_template/neodesk-alerts' \
+  -H 'Content-Type: application/json' --data-binary @neodesk-alerts-template.json
+
+python3 -c 'import json; print(json.dumps(json.load(open("neodesk-alerts-template.json"))["mappings"]))' |
+  curl --fail-with-body --cacert indexer-ca.pem --user admin \
+    -X PUT 'https://indexer.example.com:9200/wazuh-alerts-4.x-*/_mapping' \
+    -H 'Content-Type: application/json' --data-binary @-
+```
+
+If an older alert index already mapped `data.neodesk.session.duration_s`
+as a keyword, OpenSearch will reject the type change on that index. The
+new template takes effect on the next daily index. For duration to work
+across the pattern, the older incompatible indices need to age out or
+be reindexed with the numeric mapping.
+
+After alerts arrive, open **Dashboard Management → Index patterns →
+wazuh-alerts-*** in the tenant that will hold the dashboards. Select
+**Refresh field list** and confirm. This makes the indexed
+`data.neodesk.*` fields available to panels. Refresh again if fields are
+added later. The same step is needed on OpenSearch Dashboards 2.19.6
+(Wazuh 4.10.5) and 2.19.7 (Wazuh 4.14.11).
+
+### Import or update
+
+In the dashboard UI, select your tenant, then open **Dashboard Management →
+Saved objects → Import** and select
+[`neodesk-dashboards.ndjson`](dashboards/neodesk-dashboards.ndjson). Enable
+overwrite for updates. The four dashboards appear under **Dashboards**.
+
+To import with the script, run this from `contrib/wazuh/` with the dashboard
+URL and a login that can write saved objects in your tenant.
+
+```sh
+bash dashboards/import.sh --url https://dashboard.example.com --user analyst \
+  --tenant global --password-file /path/to/password
+```
+
+Leave out `--tenant` to use the user's default tenant, or
+`--password-file` to read one password line from stdin. Use `--cacert` if
+the dashboard uses a private CA. The script requires HTTPS unless you
+pass `--allow-http`.
+
+To make the NeoDesk links clickable, edit `data.neodesk.link` on
+`wazuh-alerts-*`. Set the format to **Url** and type to **Link**, use
+`{{rawValue}}` as the URL template and **Open in NeoDesk** as the label,
+then save. The optional `--link-format` import flag applies those settings
+to that field in the selected tenant and preserves the other field
+formats.
+
+### Remove
+
+Run the same import command with `--remove` to delete these dashboards
+and their panels by saved object ID. In the UI, you can delete the four
+dashboards and their NeoDesk searches and visualizations under **Saved
+objects**. The alerts index pattern and its field formats stay in place.
+
 ## Rule ids
 
 The pack uses the 1000 rule ids from 117000 to 117999:
