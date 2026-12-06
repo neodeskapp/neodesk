@@ -1141,6 +1141,7 @@
        "action_wazuh_agent_linked": "Wazuh: Agent mit einem Gerät verknüpft",
        "action_wazuh_agent_unlinked": "Wazuh: Agent von seinem Gerät getrennt",
        "action_wazuh_agents_synced": "Wazuh: Agenten abgeglichen",
+       "action_wazuh_alert_import_changed": "Einstellungen für das Lesen von Alarmen aus Wazuh geändert",
        "action_wazuh_connection_changed": "Wazuh: Verbindung geändert",
        "action_wazuh_connection_created": "Wazuh: Verbindung hinzugefügt",
        "action_wazuh_connection_deleted": "Wazuh: Verbindung gelöscht",
