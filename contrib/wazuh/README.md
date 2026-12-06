@@ -41,6 +41,20 @@ files for its own version:
 neodesk-server wazuh pack export --out neodesk-wazuh-pack
 ```
 
+## Website reference tables
+
+Run these commands from `neodesk-server/` when the field or rule catalogue
+changes. The test compares the checked-in Markdown with the generator.
+
+```sh
+go generate ./cmd/wazuhdocs
+go test ./cmd/wazuhdocs
+```
+
+Copy the six Markdown fragments from `contrib/wazuh/docs/` to
+`content/wazuh-reference/` in neodeskapp/website. The English and German
+pages use them at build time.
+
 ## How the events reach Wazuh
 
 NeoDesk sends each event as one line of JSON that starts with
