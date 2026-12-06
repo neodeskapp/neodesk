@@ -37,25 +37,12 @@ func Sample(r Row) []byte {
 		"type":     r.Type,
 		"category": string(r.Category),
 		"action":   action,
-		"outcome":  "success",
-		"severity": "info",
+		"outcome":  Outcome(r.Type, action),
+		"severity": Severity(r.Level),
 		"time":     "2026-12-05T10:15:00.123Z",
 		"origin":   "server",
 		"source":   "neodesk",
 		"subject":  r.Description,
-	}
-	switch {
-	case r.Type == "signin.second_factor_required":
-		ev["outcome"] = "unknown"
-	case failed.MatchString(action) || r.Type == "signin.failed" || r.Type == "signin.blocked" ||
-		r.Type == "signin.locked_out" || r.Type == "signin.second_factor_failed":
-		ev["outcome"] = "failure"
-	}
-	switch {
-	case r.Level >= 10:
-		ev["severity"] = "critical"
-	case r.Level >= 7:
-		ev["severity"] = "warning"
 	}
 	nd := map[string]any{
 		"schema": 1,
@@ -158,6 +145,9 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 		if r.Key == "alert.acknowledged" {
 			a["id"] = "42"
 			nd["actor"] = map[string]any{"name": "olga", "kind": "account"}
+		} else {
+			// a raised alert's severity is the event's
+			ev["severity"] = "warning"
 		}
 		nd["alert"] = a
 	case "alert.summary":
@@ -175,7 +165,10 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 	case "device.deleted":
 		nd["device"] = map[string]any{"id": "123456789"}
 	case "device.id_changed":
-		nd["device"], nd["link"] = map[string]any{"id": "123456790"}, "https://desk.example.com/devices?open=123456790"
+		// the device under its new id, which the server has
+		moved := "https://desk.example.com/devices?open=123456790"
+		nd["device"] = map[string]any{"id": "123456790", "name": "pc-01", "os": "windows", "link": moved}
+		nd["link"] = moved
 		ev["reason"] = "console"
 	case "device.join_requested":
 		ev["subject"] = "123456789"
@@ -229,10 +222,12 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 		nd["actor"] = map[string]any{"name": "olga", "kind": "account"}
 		if r.Key == "workflow.alert" {
 			nd["alert"] = map[string]any{"severity": "warning", "message": "Disk check failed on 2 devices"}
+			ev["severity"] = "warning"
 		}
 	case "webhook.test":
 		ev["message"] = "This is a test delivery of the integration Wazuh."
-		nd["actor"] = account
+		// the test button names who pressed it, by user name
+		nd["actor"] = map[string]any{"name": "olga", "kind": "account"}
 		nd["link"] = "https://desk.example.com/settings?tab=integrations"
 	}
 }
