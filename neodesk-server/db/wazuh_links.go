@@ -19,7 +19,8 @@ import (
 //	id changed      links, proofs and suggestions follow the new id
 //	organization    its links end: a link is only good for the
 //	changed         organization it was made in (the console checks
-//	                that again when it reads them)
+//	                that again when it reads them); the values of the
+//	                device fields Wazuh keeps go with them
 //
 // Every statement that changes an agent's row moves its revision on, so
 // a console write that read the row before (it writes only against the
@@ -54,13 +55,24 @@ var wazuhDeviceRenamed = []string{
 	`UPDATE wazuh_link_suggestions SET device_id = $1 WHERE device_id = $2`,
 }
 
-// wazuhDeviceMoved ends the links of a device whose organization changed
-// ($1 its id).
-var wazuhDeviceMoved = []string{wazuhEndLinks + `device_id = $1`}
+// wazuhKeptValues are the values of the device fields Wazuh connections
+// keep (console/devicefields, kept_by 'wazuh:<connection>'): a device
+// that changes organization loses them with its links, so nothing a
+// connection read under the old organization shows in the new one. The
+// next sync writes them again from the links that fit.
+const wazuhKeptValues = `DELETE FROM device_field_values WHERE field_id IN (SELECT id FROM device_field_defs WHERE kept_by LIKE 'wazuh:%') AND `
 
-// wazuhOrgDevicesMoved ends the links of an organization's devices ($1
-// the organization), before the organization lets them go.
-var wazuhOrgDevicesMoved = []string{wazuhEndLinks + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`}
+// wazuhDeviceMoved ends the links of a device whose organization changed
+// and clears its kept values ($1 its id).
+var wazuhDeviceMoved = []string{wazuhEndLinks + `device_id = $1`, wazuhKeptValues + `device_id = $1`}
+
+// wazuhOrgDevicesMoved ends the links of an organization's devices and
+// clears their kept values ($1 the organization), before the
+// organization lets them go.
+var wazuhOrgDevicesMoved = []string{
+	wazuhEndLinks + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
+	wazuhKeptValues + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
+}
 
 // sqliteWazuh runs statements in a SQLite transaction; a missing table
 // is no error.

@@ -99,7 +99,8 @@ func leaseHolder(ctx context.Context, db *store.DB) string {
 // PackStatus reads a connection's pack state. With live it also reads the
 // files under the pack's names from Wazuh (one request each) and says
 // whose they are. A change that waits for a restart costs one request:
-// analysisd's start time.
+// analysisd's start time. Once the restart is confirmed, later reads
+// use the saved state without calling the manager again.
 func (s *Service) PackStatus(ctx context.Context, id string, live bool) (*PackStatus, error) {
 	c, err := loadConnection(ctx, s.o.DB, id)
 	if err != nil {
@@ -175,6 +176,11 @@ func (s *Service) PackStatus(ctx context.Context, id string, live bool) (*PackSt
 			case err != nil:
 			case loaded:
 				st.Restart.Loaded = "loaded"
+				if !packInWork(c) {
+					if err := s.clearLoadedRestart(ctx, c); err != nil {
+						return nil, err
+					}
+				}
 			default:
 				st.Restart.Loaded = "waiting"
 			}
@@ -206,4 +212,18 @@ func (s *Service) PackStatus(ctx context.Context, id string, live bool) (*PackSt
 		}
 	}
 	return st, nil
+}
+
+// A pack run can start or finish while the status request is on the manager.
+// Clear only the record we read, and leave the state to a run that holds
+// the lease but hasn't saved its progress yet.
+func (s *Service) clearLoadedRestart(ctx context.Context, c *Connection) error {
+	db := s.o.DB
+	state := c.Pack
+	state.Restart = nil
+	_, err := db.Exec(ctx, `UPDATE wazuh_connections SET pack_state = ?
+		WHERE id = ? AND pack_state = ? AND pack_run = ? AND NOT EXISTS (
+			SELECT 1 FROM wazuh_pack_lease WHERE name = ? AND connection_id = ? AND until_ms >= `+dbNow(db)+`
+		)`, packJSON(state), c.ID, c.packStateJSON, c.packRunJSON, packLeaseName, c.ID)
+	return err
 }

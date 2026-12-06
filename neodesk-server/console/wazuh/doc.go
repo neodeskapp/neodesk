@@ -157,4 +157,14 @@
 // warning 7617, 7619, 7616, 7612 or 1103 fails a change. Wazuh's own text
 // is never kept: a stage has NeoDesk's words, Wazuh's numbers and the
 // pack's own names, and points to the manager's log.
+//
+// # Agents, links and kept fields
+//
+// The agent sync (agents_sync.go, tables in agents_store.go) reads each
+// connection's agents every 5 minutes and links them to devices
+// (links.go): by the device's own report, NeoDesk's registration or the
+// label neodesk.device_id, otherwise by a suggestion a person confirms.
+// coverage.go counts devices without an agent and agents without a
+// device. On request a connection keeps device fields with its agents'
+// state (fields.go), which people can't change while it keeps them.
 package wazuh

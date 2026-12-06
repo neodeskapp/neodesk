@@ -299,6 +299,8 @@ func sqliteSteps() []step {
 	// What an alert rule saw, for the summary mail and the Alerts tab to
 	// write in their reader's language (alertreading.Stored)
 	s = append(s, addColumns(strict, "alert_history", "reading", "TEXT DEFAULT NULL")...)
+	// The integration that keeps a device field (devicefields.Field.KeptBy)
+	s = append(s, addColumns(strict, "device_field_defs", "kept_by", "TEXT NOT NULL DEFAULT ''")...)
 	return s
 }
 
@@ -399,6 +401,8 @@ func postgresSteps() []step {
 	// What an alert rule saw, for the summary mail and the Alerts tab to
 	// write in their reader's language (alertreading.Stored)
 	s = append(s, addColumns(strict, "alert_history", "reading", "TEXT DEFAULT NULL")...)
+	// The integration that keeps a device field (devicefields.Field.KeptBy)
+	s = append(s, addColumns(strict, "device_field_defs", "kept_by", "TEXT NOT NULL DEFAULT ''")...)
 	return s
 }
 

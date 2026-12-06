@@ -410,6 +410,13 @@ func (h *handlers) remove(w http.ResponseWriter, r *http.Request) {
 		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "errors.forbidden", nil), "device_field_forbidden")
 		return
 	}
+	// A field an integration keeps is refused before its values are
+	// counted: confirming wouldn't help
+	if h.fields.Kept(r.Context(), f) {
+		_, _, err := h.fields.Delete(r.Context(), f.ID)
+		h.refuse(w, r, err)
+		return
+	}
 	if r.URL.Query().Get("confirm") != "true" {
 		n, err := h.fields.CountValues(r.Context(), f.ID)
 		if err != nil {

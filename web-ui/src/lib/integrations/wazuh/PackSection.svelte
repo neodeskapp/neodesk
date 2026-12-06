@@ -1,0 +1,259 @@
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import { getPackStatus, startPack, type PackStatus } from '#lib/api/wazuh.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
+	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import Dialog from '#lib/ui/Dialog.svelte';
+	import Disclosure from '#lib/ui/Disclosure.svelte';
+	import FormSection from '#lib/ui/FormSection.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
+	import States from '#lib/ui/States.svelte';
+	import Status from '#lib/ui/Status.svelte';
+	import Time from '#lib/ui/Time.svelte';
+	import CopyBlock from './CopyBlock.svelte';
+	import {
+		packFiles,
+		packSectionID,
+		packStageIds,
+		packStageLabel,
+		packTones,
+		packView,
+		watchPack,
+		type PackAction
+	} from './pack.ts';
+
+	let { id, disabled, onbusy }: { id: string; disabled: boolean; onbusy: (busy: boolean) => void } = $props();
+	let status = $state.raw<PackStatus>();
+	let readError = $state('');
+	let actionError = $state('');
+	let sending = $state(false);
+	let confirm = $state<Exclude<PackAction, 'docs'> | null>(null);
+	let poll: ReturnType<typeof watchPack> | undefined;
+	let pageLifetime: AbortController | undefined;
+
+	const view = $derived(status && packView(status));
+	const run = $derived(status?.run);
+	const canChange = $derived(!disabled && !sending && !readError && !!view?.action && view.action !== 'docs');
+	const removing = $derived(confirm === 'remove');
+	const canConfirm = $derived(canChange && (removing ? !!status?.installed : view?.action === confirm));
+	const docs = $derived(
+		`https://docs.neode.sk${i18n.lang === 'de' ? '/de' : ''}/operations/wazuh/#install-with-the-script`
+	);
+	const currentStage = $derived(packStageIds.find((stage) => stage === run?.stage));
+	const restored = $derived(
+		run?.stages.filter((stage) => stage.id === 'restore' && stage.state === 'ok' && stage.subject) ?? []
+	);
+
+	$effect(() => {
+		const connection = id;
+		const lifetime = new AbortController();
+		pageLifetime = lifetime;
+		const watching = untrack(() =>
+			watchPack(
+				(signal) => getPackStatus(connection, signal),
+				(next) => {
+					status = next;
+					onbusy(next.running || next.interrupted);
+					readError = '';
+				},
+				(error) => {
+					readError = error instanceof Error ? error.message : t('errors.server_error');
+				}
+			)
+		);
+		poll = watching;
+		return () => {
+			lifetime.abort();
+			watching.stop();
+		};
+	});
+
+	export function refresh() {
+		void poll?.refresh();
+	}
+
+	async function submit() {
+		if (!confirm || !status || !canConfirm || !pageLifetime) return;
+		const signal = pageLifetime.signal;
+		const operation = removing ? 'uninstall' : 'install';
+		confirm = null;
+		actionError = '';
+		sending = true;
+		try {
+			const started = await startPack(id, operation, signal);
+			if (!signal.aborted) {
+				status = { ...status, run: started, running: true };
+				onbusy(true);
+			}
+		} catch (error) {
+			if (!signal.aborted) actionError = error instanceof Error ? error.message : t('errors.server_error');
+		} finally {
+			if (!signal.aborted) {
+				sending = false;
+				refresh();
+			}
+		}
+	}
+</script>
+
+<FormSection title={t('wazuh_pack.title')} id={packSectionID}>
+	{#if readError && !status}
+		<States kind="error" message={readError} onretry={refresh} />
+	{:else if status && view}
+		<div aria-live="polite">
+			<Status
+				tone={packTones[view.state]}
+				label={t(`wazuh_pack.state_${view.state}`, {
+					version: formatNumber(status.installed?.version ?? status.shipped.version),
+					shipped: formatNumber(status.shipped.version)
+				})}
+			/>
+			{#if view.state === 'running' && currentStage}
+				<p class="stage">{t(`wazuh_pack.stage_${currentStage}`)}</p>
+			{/if}
+		</div>
+		{#if status.installed && view.state !== 'running'}
+			{#if status.installed.installed_at || status.installed.installed_by}
+				<dl>
+					{#if status.installed.installed_at}
+						<dt>{t('wazuh_pack.installed_at')}</dt>
+						<dd><Time value={status.installed.installed_at} relative={false} /></dd>
+					{/if}
+					{#if status.installed.installed_by}
+						<dt>{t('wazuh_pack.installed_by')}</dt>
+						<dd>{status.installed.installed_by}</dd>
+					{/if}
+				</dl>
+			{/if}
+		{/if}
+		{#if view.state === 'cluster'}
+			<div><CopyBlock value="sudo bash install.sh" label={t('wazuh_pack.command')} /></div>
+		{:else if view.state === 'restart' && status.restart}
+			<div><CopyBlock value={status.restart.command} label={t('wazuh_pack.command')} /></div>
+		{:else if view.action === 'install_again' && view.listLines}
+			<div>
+				<p>{t('wazuh_pack.declare_lists')}</p>
+				<CopyBlock value={view.listLines} label={t('wazuh_pack.list_lines')} />
+			</div>
+		{/if}
+
+		{#if run && (view.state === 'failed' || view.state === 'refused' || view.state === 'restore')}
+			{#if run.error && !run.to_restore.length}<p translate="no">{run.error}</p>{/if}
+			{#if run.restored}<p>{t('wazuh_pack.restored')}</p>{/if}
+			{#if !run.restored && restored.length}
+				<ul translate="no">
+					{#each restored as stage, i (i)}
+						<li><code>{stage.subject}</code> {stage.message}</li>
+					{/each}
+				</ul>
+			{/if}
+			{#if run.to_restore.length}
+				<div>
+					<h4>{t('wazuh_pack.manual_restore')}</h4>
+					<ul translate="no">
+						{#each run.to_restore as task, i (i)}<li>{task}</li>{/each}
+					</ul>
+				</div>
+			{/if}
+		{/if}
+
+		{#if view.action === 'docs'}
+			<div><a href={docs} target="_blank" rel="noopener noreferrer">{t('wazuh_pack.script_docs')}</a></div>
+		{:else if view.action}
+			<div class="commands">
+				<Button
+					variant={view.action === 'remove' ? 'secondary' : 'primary'}
+					disabled={!canChange}
+					busy={sending}
+					onclick={() => {
+						if (view?.action && view.action !== 'docs') confirm = view.action;
+					}}>{t(`wazuh_pack.action_${view.action}`)}</Button
+				>
+				{#if status.installed && view.action !== 'remove'}
+					<Button disabled={!canChange} onclick={() => (confirm = 'remove')}
+						>{t('wazuh_pack.action_remove')}</Button
+					>
+				{/if}
+			</div>
+		{/if}
+
+		{#if run?.stages.length}
+			<Disclosure title={t('wazuh_pack.run_details')} level={4} open={view.state === 'running'}>
+				<ol class="stages">
+					{#each run.stages as stage, i (i)}
+						<li>
+							<Status tone={stage.state} label={t(packStageLabel(stage))} />
+							{#if stage.subject}
+								<code translate="no">{stage.subject}</code>{/if}
+							<p translate="no">{stage.message}</p>
+						</li>
+					{/each}
+				</ol>
+			</Disclosure>
+		{/if}
+		{#if readError}<Notice tone="warning" message={readError} />{/if}
+		{#if actionError}<Notice tone="danger" message={actionError} />{/if}
+	{:else}
+		<States kind="loading" />
+	{/if}
+</FormSection>
+
+{#if confirm && status}
+	<Dialog
+		title={t(`wazuh_pack.action_${confirm}`)}
+		message={t(removing ? 'wazuh_pack.confirm_remove' : 'wazuh_pack.confirm_write')}
+		onclose={() => (confirm = null)}
+	>
+		<ul translate="no">
+			{#each packFiles(status, removing) as file (file)}<li><code>{file}</code></li>{/each}
+		</ul>
+		{#if !removing && status.update_available}<p>{t('wazuh_pack.confirm_retired_files')}</p>{/if}
+		<p>{t(`wazuh_pack.confirm_load_${status.reload}`)}</p>
+		{#snippet footer()}
+			<Button data-autofocus onclick={() => (confirm = null)}>{t('actions.cancel')}</Button>
+			<Button variant={removing ? 'danger' : 'primary'} disabled={!canConfirm} onclick={submit}
+				>{t(`wazuh_pack.action_${confirm}`)}</Button
+			>
+		{/snippet}
+	</Dialog>
+{/if}
+
+<style>
+	p,
+	h4,
+	ul,
+	ol,
+	dl,
+	dd {
+		margin: 0;
+	}
+	p,
+	dd,
+	li {
+		overflow-wrap: anywhere;
+	}
+	p + ul,
+	ul + p,
+	p + :global(pre) {
+		margin-top: var(--space-2);
+	}
+	dl,
+	.commands {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-3);
+	}
+	dt,
+	.stages p,
+	.stage {
+		color: var(--text-muted);
+	}
+	.stages {
+		padding-inline-start: var(--space-5);
+	}
+	.stages li {
+		padding-block: var(--space-2);
+		border-top: 1px solid var(--rule);
+	}
+</style>

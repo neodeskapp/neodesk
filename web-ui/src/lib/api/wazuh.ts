@@ -35,6 +35,61 @@ const eventStatus = v.object({
 });
 export type EventStatus = v.InferOutput<typeof eventStatus>;
 
+const packOperation = v.picklist(['install', 'uninstall']);
+const packStage = v.object({
+	id: text,
+	subject: v.optional(text),
+	state: v.picklist(['ok', 'failed', 'warning', 'skipped', 'waiting']),
+	message: text
+});
+const packRun = v.object({
+	id: text,
+	operation: packOperation,
+	stage: text,
+	result: v.picklist([
+		'',
+		'installed',
+		'partial',
+		'unchanged',
+		'restart_needed',
+		'removed',
+		'refused',
+		'cluster',
+		'failed'
+	]),
+	stages: v.array(packStage),
+	restored: flag,
+	to_restore: texts,
+	error: text
+});
+const packStatus = v.object({
+	shipped: v.object({ version: v.number(), files: texts }),
+	installed: v.nullable(
+		v.object({
+			version: v.number(),
+			files: v.array(v.object({ name: text, kind: text })),
+			partial: texts,
+			missing_lists: texts,
+			installed_at: TimeMsOr0,
+			installed_by: text
+		})
+	),
+	run: v.nullable(packRun),
+	running: flag,
+	cluster: flag,
+	interrupted: flag,
+	reload: v.picklist(['reload', 'restart', 'unknown']),
+	restart: v.nullable(
+		v.object({
+			operation: packOperation,
+			loaded: v.picklist(['waiting', 'loaded', 'unknown']),
+			command: text
+		})
+	),
+	update_available: flag
+});
+export type PackStatus = v.InferOutput<typeof packStatus>;
+
 const org = v.object({ id: text, name: text });
 export type OrganizationScope = v.InferOutput<typeof org>;
 const ownedObject = v.object({ name: text });
@@ -233,4 +288,11 @@ export async function listEventDeliveries(id: string, options: RequestOptions = 
 		}
 	);
 	return out.deliveries;
+}
+
+export function getPackStatus(id: string, signal?: AbortSignal) {
+	return api(wrapped(packStatus), `${connectionPath(id)}/pack`, { signal });
+}
+export function startPack(id: string, operation: v.InferOutput<typeof packOperation>, signal?: AbortSignal) {
+	return api(wrapped(packRun), `${connectionPath(id)}/pack/${operation}`, { method: 'POST', signal });
 }
