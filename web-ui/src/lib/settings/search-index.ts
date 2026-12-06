@@ -2062,6 +2062,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		'server.config'
 	],
 	['integrations', 'channels-section', 'channels.ui.title', '', ['channels.ui.description'], 'server.config'],
+	['integrations', 'wazuh-section', 'wazuh.title', '', ['wazuh.section_description'], 'server.config'],
 	[
 		'device-fields',
 		'device-fields-server',
@@ -2152,7 +2153,8 @@ export const TAB_IDS: Readonly<Record<string, string>> = {
 		'update-alerts update-available-heading update-backup-toggle update-changelog update-channel-active-badge update-channel-branch update-channel-development update-channel-docker-hint update-channel-effect update-channel-panel update-channel-select update-channel-stable update-channel-panel-title update-check-btn update-details-section update-docker-commands update-docker-desc update-docker-images update-docker-info update-docker-install-note update-files-summary update-install-blocked-hint update-install-btn update-local-version update-progress update-progress-fill update-progress-text update-rebuild-server-btn update-remote-version update-stale-detail update-stale-warning update-status-badge update-status-desc update-status-headline update-status-row updates-side-title',
 	recordings:
 		'rec-cap rec-check rec-encrypt rec-folder rec-rule-add rec-rules-list rec-rules-section rec-s3 rec-s3-access-key rec-s3-bucket rec-s3-endpoint rec-s3-path-style rec-s3-prefix rec-s3-region rec-s3-secret rec-storage-kind rec-storage-section rec-usage rec-warn',
-	integrations: 'channels-add channels-section integrations-notice webhooks-add webhooks-section',
+	integrations:
+		'channels-add channels-section integrations-notice wazuh-add wazuh-section webhooks-add webhooks-section',
 	'device-fields': 'device-fields-server device-fields-server-add device-fields-tags',
 	permissions: PERMISSION_ROWS.map((r) => r[1]).join(' '),
 	'server-config-files':

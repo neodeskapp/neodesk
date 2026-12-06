@@ -12333,6 +12333,7 @@
   {
    "name": "wazuh list",
    "summary": "List the connections to Wazuh servers, with the passwords masked and what the last test found.",
+   "description": "Includes event delivery state and the last loopback result for each connection, and the available organization names and IDs.",
    "route": "GET /api/integrations/wazuh/connections",
    "permission": "server.config"
   },

@@ -1,0 +1,201 @@
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import {
+		getConnection,
+		getEventTarget,
+		testConnection,
+		type ConnectionDetail,
+		type EventTarget,
+		type OrganizationScope,
+		type TestResult
+	} from '#lib/api/wazuh.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import Facts from '#lib/ui/Facts.svelte';
+	import FormSection from '#lib/ui/FormSection.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
+	import Sheet from '#lib/ui/Sheet.svelte';
+	import States from '#lib/ui/States.svelte';
+	import EventsSection from './EventsSection.svelte';
+	import TestDetails from './TestDetails.svelte';
+
+	let {
+		id,
+		name,
+		organizations,
+		onclose,
+		onedit,
+		ondelete,
+		onchange
+	}: {
+		id: string;
+		name: string;
+		organizations: OrganizationScope[];
+		onclose: () => void;
+		onedit: (connection: ConnectionDetail) => void;
+		ondelete: (connection: ConnectionDetail) => void;
+		onchange: () => void;
+	} = $props();
+	let connection = $state.raw<ConnectionDetail>();
+	let events = $state.raw<EventTarget>();
+	let test = $state.raw<TestResult | null>(null);
+	let error = $state('');
+	let eventError = $state('');
+	let testError = $state('');
+	let testing = $state(false);
+	let reloading = $state(false);
+	let lifetime = new AbortController();
+
+	async function loadConnection() {
+		reloading = true;
+		error = '';
+		try {
+			const next = await getConnection(id, lifetime.signal);
+			if (lifetime.signal.aborted) return;
+			connection = next;
+			test = next.last_test;
+		} catch (err) {
+			if (!lifetime.signal.aborted) error = err instanceof Error ? err.message : t('errors.server_error');
+		} finally {
+			reloading = false;
+		}
+	}
+
+	async function loadEvents() {
+		eventError = '';
+		try {
+			const next = await getEventTarget(id, lifetime.signal);
+			if (!lifetime.signal.aborted) events = next;
+		} catch (err) {
+			if (!lifetime.signal.aborted)
+				eventError = err instanceof Error ? err.message : t('errors.server_error');
+		}
+	}
+
+	$effect(() => {
+		untrack(() => {
+			lifetime = new AbortController();
+			void loadConnection();
+			void loadEvents();
+		});
+		return () => lifetime.abort();
+	});
+
+	async function runTest() {
+		if (testing) return;
+		testing = true;
+		testError = '';
+		test = null;
+		try {
+			const result = await testConnection(id, lifetime.signal);
+			if (lifetime.signal.aborted) return;
+			test = result;
+			onchange();
+			// A new version may change API delivery readiness. Keep the form's edits
+			// while refreshing the server status in the Events section.
+			const [detail, target] = await Promise.allSettled([
+				getConnection(id, lifetime.signal),
+				getEventTarget(id, lifetime.signal)
+			]);
+			if (lifetime.signal.aborted) return;
+			if (detail.status === 'fulfilled') connection = detail.value;
+			if (target.status === 'fulfilled') events = target.value;
+		} catch (err) {
+			if (!lifetime.signal.aborted) testError = err instanceof Error ? err.message : t('errors.server_error');
+		} finally {
+			testing = false;
+		}
+	}
+
+	const scopeName = $derived(
+		connection?.scope === 'server'
+			? t('recordings.scope_server')
+			: (organizations.find((org) => org.id === connection?.org_id)?.name ?? connection?.org_id)
+	);
+</script>
+
+<Sheet wide title={connection?.name ?? name} subtitle={t('wazuh.title')} {onclose}>
+	{#if error}
+		<States kind="error" message={error} onretry={loadConnection} />
+	{:else if !connection}
+		<States kind="loading" />
+	{:else}
+		<div class="overview">
+			<Facts
+				items={[
+					{ label: t('wazuh.scope'), value: scopeName },
+					{ label: t('wazuh.api_address'), value: connection.api_url },
+					{ label: t('wazuh.version'), value: connection.version },
+					...(connection.cluster_name ? [{ label: t('wazuh.cluster'), value: connection.cluster_name }] : [])
+				]}
+			/>
+			{#if connection.orphaned}<Notice tone="warning" message={t('wazuh.orphaned')} />{/if}
+			{#if connection.setup_running}
+				<Notice tone="warning" message={t('wazuh.busy_help')} />
+				<div>
+					<Button
+						busy={reloading}
+						onclick={() => {
+							void loadConnection();
+							void loadEvents();
+							onchange();
+						}}>{t('actions.refresh')}</Button
+					>
+				</div>
+			{/if}
+		</div>
+
+		<FormSection title={t('wazuh.test_title')} id="wazuh-test">
+			<div>
+				<Button busy={testing} disabled={connection.orphaned || connection.setup_running} onclick={runTest}
+					>{t('wazuh.run_test')}</Button
+				>
+			</div>
+			<div aria-live="polite">
+				{#if testError}
+					<Notice tone="danger" message={testError} />
+				{:else if test}
+					<TestDetails result={test} />
+				{:else if testing}
+					<p>{t('auditforward.testing')}</p>
+				{:else}
+					<p>{t('wazuh.test_untested')}</p>
+				{/if}
+			</div>
+		</FormSection>
+
+		{#if eventError}
+			<FormSection title={t('wazuh.events_title')}>
+				<States kind="error" message={eventError} onretry={loadEvents} />
+			</FormSection>
+		{:else if events}
+			<EventsSection {connection} initial={events} {onchange} />
+		{:else}
+			<States kind="loading" />
+		{/if}
+	{/if}
+
+	{#snippet footer()}
+		<Button class="sheet-footer-start" onclick={onclose}>{t('actions.close')}</Button>
+		{#if connection}
+			<Button
+				disabled={connection.setup_running || testing}
+				onclick={() => connection && ondelete(connection)}>{t('actions.delete')}</Button
+			>
+			<Button disabled={connection.setup_running || testing} onclick={() => connection && onedit(connection)}
+				>{t('actions.edit')}</Button
+			>
+		{/if}
+	{/snippet}
+</Sheet>
+
+<style>
+	.overview {
+		display: grid;
+		gap: var(--space-2);
+		overflow-wrap: anywhere;
+	}
+	p {
+		margin: 0;
+	}
+</style>

@@ -77,11 +77,36 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, r, err)
 		return
 	}
-	out := make([]core.View, 0, len(all))
-	for _, c := range all {
-		out = append(out, s.ViewOf(r.Context(), c))
+	type eventStatus struct {
+		Enabled      bool                 `json:"enabled"`
+		Mode         string               `json:"mode"`
+		State        string               `json:"state"`
+		Reason       string               `json:"reason"`
+		LastLoopback *core.LoopbackResult `json:"last_loopback"`
 	}
-	kit.OK(w, r, map[string]any{"connections": out})
+	type listEntry struct {
+		core.View
+		Events eventStatus `json:"events"`
+	}
+	scopes, err := s.OrganizationScopes(r.Context())
+	if h.refused(w, r, err) {
+		return
+	}
+	out := make([]listEntry, 0, len(all))
+	for _, c := range all {
+		target, err := s.EventTargetOf(r.Context(), c)
+		if errors.Is(err, core.ErrNotFound) {
+			continue
+		}
+		if h.refused(w, r, err) {
+			return
+		}
+		out = append(out, listEntry{
+			View:   s.ViewOf(r.Context(), c),
+			Events: eventStatus{target.Enabled, target.Mode, target.State, target.Reason, target.LastLoopback},
+		})
+	}
+	kit.OK(w, r, map[string]any{"connections": out, "organizations": scopes})
 }
 
 // body reads the request's JSON into v; an empty body leaves v as it is.

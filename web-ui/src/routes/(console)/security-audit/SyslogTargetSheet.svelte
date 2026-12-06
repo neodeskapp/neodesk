@@ -26,7 +26,6 @@
 		SCHEMES,
 		SIGNIN_EVENTS,
 		createBody,
-		eventLabel,
 		facilityLabel,
 		fieldOfCode,
 		formErrors,
@@ -40,6 +39,7 @@
 		type Header,
 		type Scheme
 	} from '#lib/people/forwarding.ts';
+	import ForwardedEventPicker from '#lib/integrations/ForwardedEventPicker.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
@@ -124,12 +124,6 @@
 		} else form.values.host = form.values.host.trim();
 	}
 
-	function toggle(type: string, on: boolean) {
-		const has = form.values.events.includes(type);
-		if (on && !has) form.values.events = [...form.values.events, type];
-		if (!on && has) form.values.events = form.values.events.filter((e) => e !== type);
-	}
-
 	const schemeOptions = $derived(SCHEMES.map((s) => ({ value: s, label: t(`auditforward.scheme_${s}`) })));
 	const formatOptions = $derived<{ value: Format; label: string }[]>([
 		{ value: 'json', label: t('auditforward.format_json_long') },
@@ -145,11 +139,6 @@
 	];
 	const facilityOptions = FACILITY_NAMES.map((_, n) => ({ value: n, label: facilityLabel(n) }));
 
-	const groups = $derived([
-		{ id: 'audit', title: t('auditforward.group_audit'), types: [AUDIT_EVENT] },
-		{ id: 'signins', title: t('auditforward.group_signins'), types: [...SIGNIN_EVENTS] },
-		{ id: 'other', title: t('auditforward.group_other'), types: others }
-	]);
 	/** More opens by itself when a setting in it differs from its default */
 	const moreOpen = untrack(
 		() =>
@@ -245,28 +234,11 @@
 
 		<FormSection title={t('auditforward.section_events')}>
 			<p class="note">{t('auditforward.order_note')}</p>
-			{#each groups as g (g.id)}
-				{#if g.types.length}
-					<fieldset class="group">
-						<legend>{g.title}</legend>
-						<ul class="pick">
-							{#each g.types as type (type)}
-								<li>
-									<Checkbox
-										label={eventLabel(type, t)}
-										hint={type === AUDIT_EVENT ? t('auditforward.event_audit_entry_hint') : undefined}
-										checked={form.values.events.includes(type)}
-										onchange={(e) => toggle(type, (e.currentTarget as HTMLInputElement).checked)}
-									/>
-								</li>
-							{/each}
-						</ul>
-					</fieldset>
-				{/if}
-			{/each}
-			{#if form.errors.events}
-				<p class="field-error" role="alert">{form.errors.events}</p>
-			{/if}
+			<ForwardedEventPicker
+				events={[AUDIT_EVENT, ...SIGNIN_EVENTS, ...others]}
+				bind:selected={form.values.events}
+				error={form.errors.events}
+			/>
 			<Checkbox
 				label={t('webhooks.file_names')}
 				hint={t('webhooks.file_names_hint')}
@@ -354,33 +326,6 @@
 	.note {
 		margin: 0 0 var(--space-3);
 		color: var(--text-muted);
-	}
-	.group {
-		min-width: 0;
-		margin: 0 0 var(--space-4);
-		padding: 0;
-		border: 0;
-	}
-	.group legend {
-		margin-bottom: var(--space-1);
-		padding: 0;
-		font-weight: 600;
-	}
-	.pick {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		border-top: 1px solid var(--rule);
-	}
-	.pick > li {
-		border-bottom: 1px solid var(--rule);
-	}
-	.pick > li > :global(.check-field) {
-		padding-block: var(--row-pad-y);
-	}
-	.field-error {
-		margin: 0;
-		color: var(--danger);
 	}
 	.more {
 		padding-top: var(--space-3);
