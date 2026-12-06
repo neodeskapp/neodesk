@@ -338,3 +338,24 @@ func TestEventTargetRoutes(t *testing.T) {
 		t.Fatalf("viewer got HTTP %d", denied.Status)
 	}
 }
+
+func TestEventLoopbackRouteStoresTheResult(t *testing.T) {
+	w := routetest.New(t, routetest.Options{})
+	admin := w.As("admin")
+	var c core.View
+	data(t, admin.Do("POST", base, `{"name":"Target","api_url":"https://wazuh.example.org"}`), &c)
+	path := base + "/" + c.ID + "/events"
+	if denied := w.As("viewer").Do("POST", path+"/test", "{}"); denied.Status != http.StatusForbidden {
+		t.Fatalf("viewer got HTTP %d", denied.Status)
+	}
+	var result core.LoopbackResult
+	data(t, admin.Do("POST", path+"/test", "{}"), &result)
+	if result.State != "not_sent" || result.Stage != "delivery" || result.CheckedAt == 0 {
+		t.Fatalf("disabled target check: %+v", result)
+	}
+	var target core.EventTarget
+	data(t, admin.Do("GET", path, ""), &target)
+	if target.LastLoopback == nil || target.LastLoopback.CheckedAt != result.CheckedAt {
+		t.Fatalf("stored check: %+v", target.LastLoopback)
+	}
+}
