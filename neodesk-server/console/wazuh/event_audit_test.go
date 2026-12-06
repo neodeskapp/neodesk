@@ -12,6 +12,9 @@ func TestEventTargetSubscribesToTheAuditFeed(t *testing.T) {
 	t.Cleanup(s.closeEventFile)
 	q := eventQueue(t, s)
 	ctx := t.Context()
+	if err := auditlog.Ensure(ctx, s.o.DB); err != nil {
+		t.Fatal(err)
+	}
 	log := auditlog.New(s.o.DB)
 	if err := log.Write(ctx, 0, "server_started", "before startup of the feed", ""); err != nil {
 		t.Fatal(err)
