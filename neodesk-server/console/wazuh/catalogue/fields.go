@@ -97,10 +97,12 @@ var fields = []Field{
 		Description: "yes when a long text of the event was cut to keep the line under the limit."},
 	{Path: "neodesk.event.message", Type: String, ECS: "message",
 		Description: "The text the event carries, such as the message of a workflow step."},
-	{Path: "neodesk.event.reported_by", Type: String, Values: []string{"device"},
-		Description: "device when the event is what a device reported about itself: the server checked the device's ID and uuid, not a signature."},
+	{Path: "neodesk.event.reported_by", Type: String, Values: []string{"device", "node", "server"},
+		Description: "Who says so: device for what a device reported about itself (the server checked the device's ID and uuid, not a signature), node for what a relay node counted itself (its identity is proven, its counts are its own), server for what the server saw."},
 	{Path: "neodesk.event.suppressed", Type: Number,
 		Description: "Events of the same kind and address left out by a cap since the last one sent."},
+	{Path: "neodesk.event.summary", Type: String, Values: []string{"yes"},
+		Description: "yes on the summary of events a cap left out with nothing after them: neodesk.event.suppressed counts them, and the event names only what the cap's key names."},
 
 	{Path: "neodesk.server.name", Type: String, ECS: "service.name",
 		Description: "Name of the NeoDesk server that sent the event."},
@@ -266,6 +268,15 @@ var fields = []Field{
 		Description: "SHA-256 of the file, hex."},
 	{Path: "neodesk.file.count", Type: Number,
 		Description: "How many files the transfer had; neodesk.file.size is then their size together, sent only when the device listed every file."},
+
+	{Path: "neodesk.security.claimed_id", Type: String,
+		Description: "A device ID the request named that nobody proved; the event's device is set only for a device the server knows."},
+	{Path: "neodesk.security.count", Type: Number,
+		Description: "How often it happened where it is counted, such as device tokens refused in the window."},
+	{Path: "neodesk.security.node_id", Type: String,
+		Description: "The relay node that refused legs from other nodes (security.relay_refused); nodes count them without the address."},
+	{Path: "neodesk.security.waiting_s", Type: Number,
+		Description: "How long a join request has waited, in seconds."},
 }
 
 var fieldByPath = func() map[string]*Field {

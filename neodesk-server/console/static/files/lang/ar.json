@@ -2593,7 +2593,8 @@
     "action_wazuh_connection_changed": "Wazuh: عُدّل اتصال",
     "action_wazuh_connection_deleted": "Wazuh: حُذف اتصال",
     "action_wazuh_connection_tested": "Wazuh: اختُبر الاتصال",
-    "action_wazuh_connection_set_up": "Wazuh: أُعدّ مستخدمو NeoDesk"
+    "action_wazuh_connection_set_up": "Wazuh: أُعدّ مستخدمو NeoDesk",
+    "action_device_token_refused": "رُفضت رموز الأجهزة مرارًا"
   },
   "generator": {
     "errors": {
@@ -10980,7 +10981,15 @@
       "session_alarm": "إنذار أمني على {device}: {subject}",
       "session_refused": "رُفضت الجلسة عن بُعد مع {device}",
       "fleet_task_started": "بدأت المهمة: {subject}",
-      "fleet_run_finished": "انتهت المهمة {subject} على {device}"
+      "fleet_run_finished": "انتهت المهمة {subject} على {device}",
+      "security_address_blocked": "{device} حاول التسجيل وهو محظور",
+      "security_banned_device": "الجهاز المحظور {device} حاول التسجيل",
+      "security_key_mismatch": "مفتاح {device} غير مطابق",
+      "security_rate_limited": "تقييد التسجيلات لـ {device}",
+      "security_relay_refused": "رفض المرحِّل اتصالًا",
+      "security_new_device": "جهاز جديد: {device}",
+      "security_join_request_waiting": "{device} ينتظر في طلبات الانضمام",
+      "security_device_token_refused": "رُفضت رموز الأجهزة مرارًا"
     },
     "pick": {
       "deleted": "قناة محذوفة",
@@ -11249,7 +11258,16 @@
     "event_fleet_task_started": "بدأت مهمة",
     "event_fleet_run_finished": "انتهت مهمة على جهاز",
     "file_names": "إرسال أسماء الملفات",
-    "file_names_hint": "تسمّي عمليات نقل الملفات عندئذٍ الملف ومجلده. أسماء الملفات بيانات شخصية: أرسلها فقط حيث يُسمح لك بالاحتفاظ بها."
+    "file_names_hint": "تسمّي عمليات نقل الملفات عندئذٍ الملف ومجلده. أسماء الملفات بيانات شخصية: أرسلها فقط حيث يُسمح لك بالاحتفاظ بها.",
+    "group_security": "الأمان",
+    "event_security_address_blocked": "جهاز أو عنوان محظور",
+    "event_security_banned_device": "محاولة تسجيل جهاز محظور",
+    "event_security_key_mismatch": "مفتاح الجهاز غير مطابق",
+    "event_security_rate_limited": "تقييد معدل التسجيلات",
+    "event_security_relay_refused": "رفض المرحِّل اتصالًا",
+    "event_security_new_device": "جهاز جديد",
+    "event_security_join_request_waiting": "طلب انضمام بانتظار القرار",
+    "event_security_device_token_refused": "رُفضت رموز الأجهزة مرارًا"
   },
   "maintenance": {
     "tab": "الصيانة",

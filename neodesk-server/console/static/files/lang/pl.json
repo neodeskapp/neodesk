@@ -2584,7 +2584,8 @@
     "action_wazuh_connection_changed": "Wazuh: zmieniono połączenie",
     "action_wazuh_connection_deleted": "Wazuh: usunięto połączenie",
     "action_wazuh_connection_tested": "Wazuh: przetestowano połączenie",
-    "action_wazuh_connection_set_up": "Wazuh: skonfigurowano użytkowników NeoDesk"
+    "action_wazuh_connection_set_up": "Wazuh: skonfigurowano użytkowników NeoDesk",
+    "action_device_token_refused": "Tokeny urządzeń wielokrotnie odrzucone"
   },
   "generator": {
     "errors": {
@@ -10903,7 +10904,15 @@
       "session_alarm": "Alarm bezpieczeństwa na {device}: {subject}",
       "session_refused": "Odrzucono sesję zdalną z {device}",
       "fleet_task_started": "Zadanie uruchomione: {subject}",
-      "fleet_run_finished": "Zadanie {subject} zakończone na {device}"
+      "fleet_run_finished": "Zadanie {subject} zakończone na {device}",
+      "security_address_blocked": "{device} próbował się zarejestrować i jest zablokowany",
+      "security_banned_device": "Zbanowane urządzenie {device} próbowało się zarejestrować",
+      "security_key_mismatch": "Klucz {device} się nie zgadza",
+      "security_rate_limited": "Rejestracje {device} ograniczone",
+      "security_relay_refused": "Przekaźnik odrzucił połączenie",
+      "security_new_device": "Nowe urządzenie: {device}",
+      "security_join_request_waiting": "{device} czeka w prośbach o dołączenie",
+      "security_device_token_refused": "Tokeny urządzeń wielokrotnie odrzucone"
     },
     "pick": {
       "deleted": "Usunięty kanał",
@@ -11169,7 +11178,16 @@
     "event_fleet_task_started": "Zadanie uruchomione",
     "event_fleet_run_finished": "Zadanie zakończone na urządzeniu",
     "file_names": "Wysyłaj nazwy plików",
-    "file_names_hint": "Przesyłanie plików podaje wtedy plik i jego folder. Nazwy plików to dane osobowe: wysyłaj je tylko tam, gdzie możesz je przechowywać."
+    "file_names_hint": "Przesyłanie plików podaje wtedy plik i jego folder. Nazwy plików to dane osobowe: wysyłaj je tylko tam, gdzie możesz je przechowywać.",
+    "group_security": "Bezpieczeństwo",
+    "event_security_address_blocked": "Zablokowane urządzenie lub adres",
+    "event_security_banned_device": "Zbanowane urządzenie próbowało się zarejestrować",
+    "event_security_key_mismatch": "Klucz urządzenia się nie zgadza",
+    "event_security_rate_limited": "Rejestracje ograniczone",
+    "event_security_relay_refused": "Przekaźnik odrzucił połączenie",
+    "event_security_new_device": "Nowe urządzenie",
+    "event_security_join_request_waiting": "Prośba o dołączenie czeka",
+    "event_security_device_token_refused": "Tokeny urządzeń wielokrotnie odrzucone"
   },
   "maintenance": {
     "tab": "Konserwacja",

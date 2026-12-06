@@ -45,7 +45,19 @@ const EVENTS: Readonly<Record<string, () => string>> = {
 	'signin.second_factor_required': () =>
 		tf('auditforward.event_signin_second_factor_required', 'Second factor asked for'),
 	'signin.second_factor_failed': () =>
-		tf('auditforward.event_signin_second_factor_failed', 'Second factor failed')
+		tf('auditforward.event_signin_second_factor_failed', 'Second factor failed'),
+	'security.address_blocked': () =>
+		tf('webhooks.event_security_address_blocked', 'Blocked device or address'),
+	'security.banned_device': () =>
+		tf('webhooks.event_security_banned_device', 'Banned device tried to register'),
+	'security.key_mismatch': () => tf('webhooks.event_security_key_mismatch', "Device key doesn't match"),
+	'security.rate_limited': () => tf('webhooks.event_security_rate_limited', 'Registrations rate-limited'),
+	'security.relay_refused': () => tf('webhooks.event_security_relay_refused', 'Relay refused a connection'),
+	'security.new_device': () => tf('webhooks.event_security_new_device', 'New device'),
+	'security.join_request_waiting': () =>
+		tf('webhooks.event_security_join_request_waiting', 'Join request waiting'),
+	'security.device_token_refused': () =>
+		tf('webhooks.event_security_device_token_refused', 'Device tokens refused repeatedly')
 };
 
 const GROUPS: Readonly<Record<string, () => string>> = {
@@ -60,7 +72,8 @@ const GROUPS: Readonly<Record<string, () => string>> = {
 	fleet: () => tf('nav.fleet', 'Fleet tasks'),
 	maintenance: () => tf('maintenance.tab', 'Maintenance'),
 	audit: () => tf('auditforward.group_audit', 'Audit log'),
-	signin: () => tf('auditforward.group_signins', 'Sign-ins')
+	signin: () => tf('auditforward.group_signins', 'Sign-ins'),
+	security: () => tf('webhooks.group_security', 'Security')
 };
 
 export function eventLabel(type: string): string {

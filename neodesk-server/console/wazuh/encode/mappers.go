@@ -49,6 +49,15 @@ var mappers = map[integrations.Type]mapper{
 	integrations.FleetTaskStarted: fleetTask,
 	integrations.FleetRunFinished: fleetTask,
 
+	integrations.SecurityAddressBlocked:     security,
+	integrations.SecurityBannedDevice:       security,
+	integrations.SecurityKeyMismatch:        security,
+	integrations.SecurityRateLimited:        security,
+	integrations.SecurityRelayRefused:       security,
+	integrations.SecurityNewDevice:          security,
+	integrations.SecurityJoinRequestWaiting: security,
+	integrations.SecurityDeviceTokenRefused: security,
+
 	integrations.QuickSupportFeedback: quickSupportFeedback,
 	integrations.ChatWaiting:          chatWaiting,
 
@@ -368,6 +377,39 @@ func fleetTask(e *event) error {
 		}
 	}
 	e.actor(e.text("started_by"))
+	return nil
+}
+
+// security: what the server refused or noticed (integrations/security.go,
+// securityEventOf): the address it came from as the actor's, why, the
+// device ID a request only named, a relay node and who counted, the
+// counts, how long a join request waited, and whether it is a summary of
+// what the cap left out. A refusal failed; a new device and a waiting
+// join request are no failure.
+func security(e *event) error {
+	l := e.l
+	if ip := e.text("from_ip"); ip != "" {
+		l.str("neodesk.actor.ip", ip)
+	}
+	l.str("neodesk.event.reason", e.text("reason"))
+	l.str("neodesk.security.claimed_id", e.text("claimed_id"))
+	l.str("neodesk.security.node_id", e.text("node_id"))
+	l.str("neodesk.event.reported_by", e.text("reported_by"))
+	l.str("neodesk.event.summary", e.text("summary"))
+	for _, c := range []struct{ path, key string }{
+		{"neodesk.security.count", "count"},
+		{"neodesk.event.suppressed", "suppressed"},
+		{"neodesk.security.waiting_s", "waiting_seconds"},
+	} {
+		if err := e.count(c.path, 0, c.key); err != nil {
+			return err
+		}
+	}
+	switch e.ev.Type {
+	case integrations.SecurityNewDevice, integrations.SecurityJoinRequestWaiting:
+	default:
+		e.outcome = "failure"
+	}
 	return nil
 }
 

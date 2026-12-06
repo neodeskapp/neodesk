@@ -2586,7 +2586,8 @@
     "action_wazuh_connection_changed": "Wazuh: kapcsolat módosítva",
     "action_wazuh_connection_deleted": "Wazuh: kapcsolat törölve",
     "action_wazuh_connection_tested": "Wazuh: kapcsolat tesztelve",
-    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-felhasználók beállítva"
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-felhasználók beállítva",
+    "action_device_token_refused": "Eszköztokenek ismételten elutasítva"
   },
   "generator": {
     "errors": {
@@ -10805,7 +10806,15 @@
       "session_alarm": "Biztonsági riasztás: {device}: {subject}",
       "session_refused": "Távoli munkamenet elutasítva: {device}",
       "fleet_task_started": "Feladat elindult: {subject}",
-      "fleet_run_finished": "A(z) {subject} feladat befejeződött: {device}"
+      "fleet_run_finished": "A(z) {subject} feladat befejeződött: {device}",
+      "security_address_blocked": "{device} regisztrálni próbált, de le van tiltva",
+      "security_banned_device": "A kitiltott {device} eszköz regisztrálni próbált",
+      "security_key_mismatch": "{device} kulcsa nem egyezik",
+      "security_rate_limited": "{device} regisztrációi korlátozva",
+      "security_relay_refused": "A relay elutasított egy kapcsolatot",
+      "security_new_device": "Új eszköz: {device}",
+      "security_join_request_waiting": "{device} a csatlakozási kérések között vár",
+      "security_device_token_refused": "Eszköztokenek ismételten elutasítva"
     },
     "pick": {
       "deleted": "Törölt csatorna",
@@ -11065,7 +11074,16 @@
     "event_fleet_task_started": "Feladat elindult",
     "event_fleet_run_finished": "Feladat befejeződött egy eszközön",
     "file_names": "Fájlnevek küldése",
-    "file_names_hint": "A fájlátvitelek ekkor megnevezik a fájlt és a mappáját. A fájlnevek személyes adatok: csak oda küldd őket, ahol megőrizheted őket."
+    "file_names_hint": "A fájlátvitelek ekkor megnevezik a fájlt és a mappáját. A fájlnevek személyes adatok: csak oda küldd őket, ahol megőrizheted őket.",
+    "group_security": "Biztonság",
+    "event_security_address_blocked": "Letiltott eszköz vagy cím",
+    "event_security_banned_device": "Kitiltott eszköz próbált regisztrálni",
+    "event_security_key_mismatch": "Az eszköz kulcsa nem egyezik",
+    "event_security_rate_limited": "Regisztrációk korlátozva",
+    "event_security_relay_refused": "A relay elutasított egy kapcsolatot",
+    "event_security_new_device": "Új eszköz",
+    "event_security_join_request_waiting": "Csatlakozási kérés vár",
+    "event_security_device_token_refused": "Eszköztokenek ismételten elutasítva"
   },
   "maintenance": {
     "tab": "Karbantartás",

@@ -84,6 +84,11 @@ const (
 	// script_sha256.
 	EventFleetRunFinished EventType = "fleet_run_finished"
 
+	// EventSecurity: something the server refused or noticed that a SIEM
+	// should see. Data: kind (one of the Security* kinds), ip, device_id,
+	// reason. The integrations cap these per address.
+	EventSecurity EventType = "security"
+
 	// EventWorkflowAlert and EventWorkflowMessage are the "Send alert"
 	// and "Send message" steps of a fleet workflow that ran. Data:
 	// workflow_id, workflow (its name), step, message, severity (alerts),
@@ -267,3 +272,23 @@ func MarshalEvent(evt Event) []byte {
 	data, _ := json.Marshal(evt)
 	return data
 }
+
+// The kinds of EventSecurity the signal and relay servers publish.
+const (
+	// SecurityAddressBlocked: an address or device ID on the blocklist
+	// tried to register (reason ip_blocked or id_blocked).
+	SecurityAddressBlocked = "address_blocked"
+	// SecurityBannedDevice: a banned device tried to register.
+	SecurityBannedDevice = "banned_device"
+	// SecurityKeyMismatch: a device's key or uuid doesn't match what it
+	// registered with (reason key_mismatch, uuid_mismatch,
+	// id_change_key_mismatch).
+	SecurityKeyMismatch = "key_mismatch"
+	// SecurityRateLimited: an address went past the registration limit.
+	SecurityRateLimited = "rate_limited"
+	// SecurityRelayRefused: the relay refused a leg (reason no_server_key,
+	// connection_limit, unknown_session), or a relay node refused legs
+	// from other nodes (reason node_<wire reason>, data node_id, count and
+	// reported_by "node", no address: nodes count them without one).
+	SecurityRelayRefused = "relay_refused"
+)

@@ -132,7 +132,13 @@ func TestProducersMatchTheFixtures(t *testing.T) {
 	publish(events.EventFleetRunFinished, map[string]string{"task_id": "7", "task": "Disk check", "type": "script", "org_id": "3",
 		"batch": "2", "device_id": "123456789", "run_id": "41", "attempt": "1", "status": "failed", "exit_code": "2",
 		"script_sha256": strings.Repeat("ef", 32)})
-	queuedEvents(t, db, 14)
+	// the security events the signal server and the relay publish
+	for kind, reason := range map[string]string{"address_blocked": "ip_blocked", "banned_device": "banned", "key_mismatch": "uuid_mismatch"} {
+		publish(events.EventSecurity, map[string]string{"kind": kind, "ip": "203.0.113.9", "device_id": "123456789", "reason": reason})
+	}
+	publish(events.EventSecurity, map[string]string{"kind": "relay_refused", "reason": "node_no_ticket", "node_id": "node-fra-1",
+		"count": "4", "reported_by": "node"})
+	queuedEvents(t, db, 18)
 	// the session feed: a relayed session of 21 minutes from the session
 	// table, with its recording
 	exec(`INSERT INTO peer_connection_sessions (id, host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid, relay_via,
@@ -145,7 +151,7 @@ func TestProducersMatchTheFixtures(t *testing.T) {
 	if _, err := s.ForwardSessions(ctx); err != nil {
 		t.Fatal(err)
 	}
-	got = queuedEvents(t, db, 16)
+	got = queuedEvents(t, db, 20)
 
 	seen := map[integrations.Type]bool{}
 	for _, ev := range got {
@@ -156,7 +162,9 @@ func TestProducersMatchTheFixtures(t *testing.T) {
 		integrations.DeviceOffline, integrations.DeviceIDChanged, integrations.HelpRequestOpened, integrations.HelpRequestClosed,
 		integrations.SessionStarted, integrations.SessionEnded, integrations.WorkflowMessage, integrations.WorkflowAlert,
 		integrations.SessionFileTransfer, integrations.SessionAlarm, integrations.SessionRefused,
-		integrations.FleetTaskStarted, integrations.FleetRunFinished} {
+		integrations.FleetTaskStarted, integrations.FleetRunFinished,
+		integrations.SecurityAddressBlocked, integrations.SecurityBannedDevice, integrations.SecurityKeyMismatch,
+		integrations.SecurityRelayRefused} {
 		if !seen[ty] {
 			t.Errorf("the producers queued no %s", ty)
 		}

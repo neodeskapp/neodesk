@@ -2584,7 +2584,8 @@
     "action_wazuh_connection_changed": "Wazuh : connexion modifiée",
     "action_wazuh_connection_deleted": "Wazuh : connexion supprimée",
     "action_wazuh_connection_tested": "Wazuh : connexion testée",
-    "action_wazuh_connection_set_up": "Wazuh : utilisateurs NeoDesk configurés"
+    "action_wazuh_connection_set_up": "Wazuh : utilisateurs NeoDesk configurés",
+    "action_device_token_refused": "Jetons d'appareil refusés à répétition"
   },
   "generator": {
     "errors": {
@@ -10803,7 +10804,15 @@
       "session_alarm": "Alarme de sécurité sur {device} : {subject}",
       "session_refused": "Session à distance vers {device} refusée",
       "fleet_task_started": "Tâche lancée : {subject}",
-      "fleet_run_finished": "Tâche {subject} terminée sur {device}"
+      "fleet_run_finished": "Tâche {subject} terminée sur {device}",
+      "security_address_blocked": "{device} a tenté de s'enregistrer et est bloqué",
+      "security_banned_device": "L'appareil banni {device} a tenté de s'enregistrer",
+      "security_key_mismatch": "La clé de {device} ne correspond pas",
+      "security_rate_limited": "Enregistrements de {device} limités",
+      "security_relay_refused": "Le relais a refusé une connexion",
+      "security_new_device": "Nouvel appareil : {device}",
+      "security_join_request_waiting": "{device} attend dans les demandes d'adhésion",
+      "security_device_token_refused": "Jetons d'appareil refusés à répétition"
     },
     "pick": {
       "deleted": "Canal supprimé",
@@ -11063,7 +11072,16 @@
     "event_fleet_task_started": "Tâche lancée",
     "event_fleet_run_finished": "Tâche terminée sur un appareil",
     "file_names": "Envoyer les noms de fichier",
-    "file_names_hint": "Les transferts de fichiers indiquent alors le fichier et son dossier. Les noms de fichier sont des données personnelles : envoie-les seulement là où tu peux les conserver."
+    "file_names_hint": "Les transferts de fichiers indiquent alors le fichier et son dossier. Les noms de fichier sont des données personnelles : envoie-les seulement là où tu peux les conserver.",
+    "group_security": "Sécurité",
+    "event_security_address_blocked": "Appareil ou adresse bloqués",
+    "event_security_banned_device": "Un appareil banni a tenté de s'enregistrer",
+    "event_security_key_mismatch": "La clé de l'appareil ne correspond pas",
+    "event_security_rate_limited": "Enregistrements limités",
+    "event_security_relay_refused": "Le relais a refusé une connexion",
+    "event_security_new_device": "Nouvel appareil",
+    "event_security_join_request_waiting": "Demande d'adhésion en attente",
+    "event_security_device_token_refused": "Jetons d'appareil refusés à répétition"
   },
   "maintenance": {
     "tab": "Maintenance",

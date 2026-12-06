@@ -1056,3 +1056,23 @@ func TestClientAPILog(t *testing.T) {
 		t.Errorf("log lines\n got  %v\n want %v", lines, want)
 	}
 }
+
+// TestRefusalsAreTold: every request a limiter refuses is told to Refused
+// with the limiter's name, and only those.
+func TestRefusalsAreTold(t *testing.T) {
+	var told []string
+	l := New(Config{Name: "test", WindowMs: 60_000, Max: 2, Message: message{}, Key: httpx.SocketIP,
+		Refused: func(r *http.Request, name string) { told = append(told, name+" "+httpx.SocketIP(r)) }})
+	h := l.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	codes := ""
+	for i := 0; i < 4; i++ {
+		w := httptest.NewRecorder()
+		r := httptest.NewRequest(http.MethodGet, "/x", nil)
+		r.RemoteAddr = "198.51.100.7:1234"
+		h.ServeHTTP(w, r)
+		codes += fmt.Sprint(w.Code, " ")
+	}
+	if codes != "200 200 429 429 " || len(told) != 2 || told[0] != "test 198.51.100.7" {
+		t.Errorf("answers %s, told %q", codes, told)
+	}
+}

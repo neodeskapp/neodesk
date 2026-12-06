@@ -2580,7 +2580,8 @@
     "action_wazuh_connection_changed": "Wazuh: 接続を変更",
     "action_wazuh_connection_deleted": "Wazuh: 接続を削除",
     "action_wazuh_connection_tested": "Wazuh: 接続をテスト",
-    "action_wazuh_connection_set_up": "Wazuh: NeoDesk のユーザーを設定"
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk のユーザーを設定",
+    "action_device_token_refused": "デバイストークンが繰り返し拒否されました"
   },
   "generator": {
     "errors": {
@@ -10799,7 +10800,15 @@
       "session_alarm": "{device} のセキュリティアラーム: {subject}",
       "session_refused": "{device} へのリモートセッションを拒否しました",
       "fleet_task_started": "タスクを開始しました: {subject}",
-      "fleet_run_finished": "{device} でタスク {subject} が終了しました"
+      "fleet_run_finished": "{device} でタスク {subject} が終了しました",
+      "security_address_blocked": "{device} が登録を試みましたがブロックされています",
+      "security_banned_device": "禁止されたデバイス {device} が登録を試みました",
+      "security_key_mismatch": "{device} のキーが一致しません",
+      "security_rate_limited": "{device} の登録を制限しました",
+      "security_relay_refused": "リレーが接続を拒否しました",
+      "security_new_device": "新しいデバイス: {device}",
+      "security_join_request_waiting": "{device} が参加リクエストで待機しています",
+      "security_device_token_refused": "デバイストークンが繰り返し拒否されました"
     },
     "pick": {
       "deleted": "削除されたチャンネル",
@@ -11059,7 +11068,16 @@
     "event_fleet_task_started": "タスク開始",
     "event_fleet_run_finished": "デバイスでタスク終了",
     "file_names": "ファイル名を送信",
-    "file_names_hint": "ファイル転送にファイル名とフォルダーが含まれます。ファイル名は個人データです。保存してよい送信先にだけ送ってください。"
+    "file_names_hint": "ファイル転送にファイル名とフォルダーが含まれます。ファイル名は個人データです。保存してよい送信先にだけ送ってください。",
+    "group_security": "セキュリティ",
+    "event_security_address_blocked": "ブロックされたデバイスまたはアドレス",
+    "event_security_banned_device": "禁止されたデバイスが登録を試みました",
+    "event_security_key_mismatch": "デバイスキーが一致しません",
+    "event_security_rate_limited": "登録を制限しました",
+    "event_security_relay_refused": "リレーが接続を拒否しました",
+    "event_security_new_device": "新しいデバイス",
+    "event_security_join_request_waiting": "参加リクエストが待機中",
+    "event_security_device_token_refused": "デバイストークンが繰り返し拒否されました"
   },
   "maintenance": {
     "tab": "メンテナンス",

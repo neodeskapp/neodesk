@@ -185,7 +185,7 @@ var auditRows = []def{
 	row(373, "email_changed", SignIn, 5, tAuthChange, "Email address changed").about(),
 	row(374, "enrollment_approved", Device, 5, tDevice, "Enrollment approved"),
 	row(375, "enrollment_mode_changed", Admin, 7, tConfig, "Enrollment mode changed").serverEvents(),
-	row(376, "enrollment_pending", Device, 3, tDeviceChange, "Enrollment pending").serverEvents(),
+	row(376, "enrollment_pending", Device, 3, tDeviceChange, "Enrollment pending").serverEvents().carriedBy("security.join_request_waiting"),
 	row(377, "enrollment_rejected", Device, 3, tDeviceChange, "Enrollment rejected"),
 	row(378, "enrollment_rejection_cleared", Device, 5, tDeviceChange, "Enrollment rejection cleared").bothFeeds(),
 	row(379, "enrollment_settings_changed", Admin, 6, tConfig, "Enrollment settings changed"),
@@ -319,7 +319,7 @@ var auditRows = []def{
 	row(507, "peer_banned", Device, 5, tDeviceAccess, "Device banned").serverEvents(),
 	row(508, "peer_deleted", Device, 5, tDevice, "Device deleted").serverEvents(),
 	row(509, "peer_id_changed", Device, 5, tDeviceChange, "Device ID changed").serverEvents(),
-	row(510, "peer_registration_rejected", Security, 5, tDetect, "Device registration rejected").serverEvents(),
+	row(510, "peer_registration_rejected", Security, 5, tDetect, "Device registration rejected (a banned device also raises security.banned_device)").serverEvents(),
 	row(511, "peer_restored", Device, 5, tDevice, "Device restored").serverEvents(),
 	row(512, "peer_revoked", Device, 5, tDeviceAccess, "Device access revoked").serverEvents(),
 	row(513, "peer_tags_updated", Device, 3, tNone, "Device tags changed").serverEvents(),
@@ -516,4 +516,5 @@ var auditRows = []def{
 	row(704, "wazuh_connection_deleted", Admin, 7, tConfig, "Wazuh connection deleted"),
 	row(705, "wazuh_connection_set_up", Admin, 7, tAuthChange, "NeoDesk's users set up on a Wazuh server"),
 	row(706, "wazuh_connection_tested", Admin, 3, tNone, "Wazuh connection tested"),
+	row(707, "device_token_refused", Security, 3, tDetect, "Device tokens refused again and again from one address, recorded").anonymous(),
 }

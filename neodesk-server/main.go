@@ -14,6 +14,7 @@ import (
 	"os"
 	osSignal "os/signal"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"syscall"
@@ -820,6 +821,12 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		if sessionLimiter != nil {
 			relaySrv.SetSessionLimiter(sessionLimiter)
 		}
+		// A refused relay leg goes to the integrations as a security event
+		relaySrv.SetRefusalReporter(func(addr, reason string) {
+			sig.EventBus().Publish(events.Event{Type: events.EventSecurity, Data: map[string]string{
+				"kind": events.SecurityRelayRefused, "ip": addr, "reason": reason,
+			}})
+		})
 		// The API server comes after the relay; a session that ends
 		// before it is there has nobody to tell
 		var relayEndedTo atomic.Pointer[api.Server]
@@ -850,6 +857,14 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		if relayNodes != nil {
 			apiSrv.SetNodeLive(relayNodes.Live)
 			relayNodes.OnSessionEnded(apiSrv.RelayEnded)
+			// the legs a node refused go to the integrations like the
+			// central relay's, without the address (nodes count them so)
+			relayNodes.OnLegsRefused(func(nodeID, reason string, n int64) {
+				sig.EventBus().Publish(events.Event{Type: events.EventSecurity, Data: map[string]string{
+					"kind": events.SecurityRelayRefused, "reason": "node_" + reason, "node_id": nodeID, "count": strconv.FormatInt(n, 10),
+					"reported_by": "node",
+				}})
+			})
 		}
 		// Short-lived sign-in state (2FA steps, OIDC, sign-in codes, nonces)
 		// is shared when several pods serve the installation

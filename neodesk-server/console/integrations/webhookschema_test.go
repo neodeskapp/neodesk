@@ -60,7 +60,31 @@ func webhookCases(t *testing.T, s *Service) map[Type][]Event {
 			"started_by": "olga", "script_sha256": strings.Repeat("ab", 32), "device_count": "3", "skipped_count": "0", "org_id": "org-a"})},
 		FleetRunFinished: {bus(events.EventFleetRunFinished, map[string]string{"task_id": "7", "task": "Disk", "type": "script", "batch": "2",
 			"run_id": "41", "attempt": "1", "status": "failed", "exit_code": "0", "script_sha256": strings.Repeat("ab", 32), "device_id": "111111111"})},
+		SecurityAddressBlocked: {securityBus(t, s, "address_blocked", "ip_blocked")},
+		SecurityBannedDevice:   {securityBus(t, s, "banned_device", "banned")},
+		SecurityKeyMismatch:    {securityBus(t, s, "key_mismatch", "uuid_mismatch")},
+		SecurityRateLimited: {securityBus(t, s, "rate_limited", "registration"),
+			securityEventOf(summaryOf(Security{Type: SecurityRateLimited, Address: "198.51.100.7", Reason: "registration"}, false), 37)},
+		SecurityRelayRefused: {securityBus(t, s, "relay_refused", "unknown_session"),
+			bus(events.EventSecurity, map[string]string{"kind": "relay_refused", "reason": "node_no_ticket", "node_id": "fra-1", "count": "4", "reported_by": "node"})},
+		SecurityNewDevice: {securityEventOf(Security{Type: SecurityNewDevice, DeviceID: "222222222", Subject: "OFFICE-PC", Reason: "new_device", Key: "k"}, 0)},
+		SecurityJoinRequestWaiting: {securityEventOf(Security{Type: SecurityJoinRequestWaiting, ClaimedID: "333333333", Reason: "join_request",
+			WaitingS: 3720, Key: "k2"}, 0)},
+		SecurityDeviceTokenRefused: {securityEventOf(Security{Type: SecurityDeviceTokenRefused, Address: "203.0.113.9", Count: 10, Reason: "limit_reached"}, 0),
+			securityEventOf(summaryOf(Security{Type: SecurityDeviceTokenRefused, Reason: "limit_reached"}, true), 5)},
 	}
+}
+
+// securityBus is the security event the bridge makes of a kind the
+// signal server or the relay publishes.
+func securityBus(t *testing.T, s *Service, kind, reason string) Event {
+	t.Helper()
+	ev, ok := s.translate(context.Background(), events.Event{Type: events.EventSecurity, Data: map[string]string{
+		"kind": kind, "ip": "198.51.100.7", "device_id": "111111111", "reason": reason}})
+	if !ok {
+		t.Fatalf("%s was not taken", kind)
+	}
+	return ev
 }
 
 // TestWebhookSchemasHoldWhatTheProducersBuild: for every webhook of

@@ -45,7 +45,7 @@ var auditKinds = map[string][]string{
 	// action about banned peers, the blocklist and blocked addresses
 	"bans":    {`ban%`, `unban%`, `%\_ban%`, `%\_unban%`, `%banned%`, `%blocklist%`, `%ip\_block%`},
 	"signins": prefixes("login", "logout", "auth_", "session_", "2fa_", "password_"),
-	"failed":  {`%login\_failed%`, `%auth\_failed%`},
+	"failed":  {`%login\_failed%`, `%auth\_failed%`, `%token\_refused%`},
 	"devices": prefixes("device_", "devices_", "enrollment_", "folder_", "peer_", "remote_",
 		"registration", "unattended_", "recording_"),
 	"people": prefixes("user_", "role_", "permission", "group_", "org_", "organization_", "tenant_",

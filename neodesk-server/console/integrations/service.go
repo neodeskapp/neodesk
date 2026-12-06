@@ -132,6 +132,8 @@ type Service struct {
 	auditNudge chan struct{}
 	// sessionNudge wakes the session feed (PokeSessions)
 	sessionNudge chan struct{}
+	// secCap caps the security events per address (security.go)
+	secCap securityCap
 	// idleAdvanced is when the audit feed last moved its cursor with no
 	// target wanting the entries
 	idleAdvanced time.Time

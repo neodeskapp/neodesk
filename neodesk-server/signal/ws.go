@@ -15,6 +15,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/codec"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 )
@@ -497,10 +498,12 @@ func (s *Server) handleRegisterPeerWS(msg *pb.RegisterPeer, remoteAddr string) (
 	if s.blocklist != nil {
 		if s.blocklist.IsIPBlocked(clientHost) {
 			log.Printf("[signal] Blocked IP %s tried WS registration", clientHost)
+			s.securityEvent(events.SecurityAddressBlocked, clientHost, id, "ip_blocked")
 			return nil, false
 		}
 		if s.blocklist.IsIDBlocked(id) {
 			log.Printf("[signal] Blocked ID %s tried WS registration", id)
+			s.securityEvent(events.SecurityAddressBlocked, clientHost, id, "id_blocked")
 			return nil, false
 		}
 	}
@@ -526,13 +529,13 @@ func (s *Server) handleRegisterPeerWS(msg *pb.RegisterPeer, remoteAddr string) (
 		} else {
 			log.Printf("[signal] Rate limited new WS registration from %s for peer %s", clientHost, id)
 		}
+		s.securityEvent(events.SecurityRateLimited, clientHost, id, "registration")
 		return nil, false
 	}
 	if existing != nil {
 		// Reject banned peers — do not heartbeat or respond
 		if existing.Banned {
-			log.Printf("[signal] Rejected banned WS peer heartbeat: %s from %s", id, remoteAddr)
-			s.revokeBannedPeerAccess(id, nil)
+			s.refuseBannedPeer("WS heartbeat", id, clientHost)
 			return nil, false
 		}
 		if s.rejectIfPeerSoftDeleted(id, clientHost) {
@@ -543,8 +546,7 @@ func (s *Server) handleRegisterPeerWS(msg *pb.RegisterPeer, remoteAddr string) (
 				log.Printf("[signal] Failed ban check for WS peer heartbeat %s: %v", id, err)
 				return nil, false
 			}
-			log.Printf("[signal] Rejected banned WS peer heartbeat: %s from %s", id, remoteAddr)
-			s.revokeBannedPeerAccess(id, nil)
+			s.refuseBannedPeer("WS heartbeat", id, clientHost)
 			return nil, false
 		}
 
@@ -589,8 +591,7 @@ func (s *Server) handleRegisterPeerWS(msg *pb.RegisterPeer, remoteAddr string) (
 			log.Printf("[signal] Failed ban check for WS peer registration %s: %v", id, err)
 			return nil, false
 		}
-		log.Printf("[signal] Rejected banned WS peer registration: %s from %s", id, remoteAddr)
-		s.revokeBannedPeerAccess(id, nil)
+		s.refuseBannedPeer("WS registration", id, clientHost)
 		return nil, false
 	}
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
@@ -25,10 +26,17 @@ func (s *Service) Bridge(ctx context.Context, bus *events.Bus) {
 	}
 	sub := bus.SubscribeBuffered("", bridgeBuffer)
 	defer bus.Unsubscribe(sub)
+	// the security events left out by the cap: their summaries now and
+	// then, and all of them before the instance stops
+	flush := time.NewTicker(securityFlushEvery)
+	defer flush.Stop()
+	defer s.FlushSecurity(context.WithoutCancel(ctx), true)
 	for {
 		select {
 		case <-ctx.Done():
 			return
+		case <-flush.C:
+			s.FlushSecurity(ctx, false)
 		case ev, ok := <-sub.Ch:
 			if !ok {
 				return
@@ -144,6 +152,16 @@ func (s *Service) translate(ctx context.Context, ev events.Event) (Event, bool) 
 		setNumber(data, "exit_code", d["exit_code"])
 		out.Data = data
 		out.Key = "fleet.run_finished:" + d["run_id"] + ":" + d["attempt"]
+	case events.EventSecurity:
+		ty, known := securityKinds[d["kind"]]
+		if !known {
+			return out, false
+		}
+		// the signal server's IDs are what a registration named: claimed
+		sec := Security{Type: ty, Address: d["ip"], ClaimedID: d["device_id"], NodeID: d["node_id"], ReportedBy: d["reported_by"], Reason: d["reason"], At: ev.Timestamp.Time}
+		sec.Count = busNumber(d["count"])
+		ev, ok := s.securityEvent(sec)
+		return ev, ok
 	case events.EventWorkflowAlert, events.EventWorkflowMessage:
 		out.Type = WorkflowMessage
 		if ev.Type == events.EventWorkflowAlert {

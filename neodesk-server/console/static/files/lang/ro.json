@@ -2588,7 +2588,8 @@
     "action_wazuh_connection_changed": "Wazuh: conexiune modificată",
     "action_wazuh_connection_deleted": "Wazuh: conexiune ștearsă",
     "action_wazuh_connection_tested": "Wazuh: conexiune testată",
-    "action_wazuh_connection_set_up": "Wazuh: utilizatori NeoDesk configurați"
+    "action_wazuh_connection_set_up": "Wazuh: utilizatori NeoDesk configurați",
+    "action_device_token_refused": "Tokenuri de dispozitiv refuzate în mod repetat"
   },
   "generator": {
     "errors": {
@@ -10857,7 +10858,15 @@
       "session_alarm": "Alarmă de securitate pe {device}: {subject}",
       "session_refused": "Sesiunea la distanță către {device} a fost refuzată",
       "fleet_task_started": "Sarcină pornită: {subject}",
-      "fleet_run_finished": "Sarcina {subject} s-a încheiat pe {device}"
+      "fleet_run_finished": "Sarcina {subject} s-a încheiat pe {device}",
+      "security_address_blocked": "{device} a încercat să se înregistreze și este blocat",
+      "security_banned_device": "Dispozitivul interzis {device} a încercat să se înregistreze",
+      "security_key_mismatch": "Cheia {device} nu se potrivește",
+      "security_rate_limited": "Înregistrări ale {device} limitate",
+      "security_relay_refused": "Releul a refuzat o conexiune",
+      "security_new_device": "Dispozitiv nou: {device}",
+      "security_join_request_waiting": "{device} așteaptă la cererile de alăturare",
+      "security_device_token_refused": "Tokenuri de dispozitiv refuzate în mod repetat"
     },
     "pick": {
       "deleted": "Canal șters",
@@ -11120,7 +11129,16 @@
     "event_fleet_task_started": "Sarcină pornită",
     "event_fleet_run_finished": "Sarcină încheiată pe un dispozitiv",
     "file_names": "Trimite numele fișierelor",
-    "file_names_hint": "Transferurile de fișiere numesc atunci fișierul și dosarul lui. Numele fișierelor sunt date personale: trimite-le doar acolo unde ai voie să le păstrezi."
+    "file_names_hint": "Transferurile de fișiere numesc atunci fișierul și dosarul lui. Numele fișierelor sunt date personale: trimite-le doar acolo unde ai voie să le păstrezi.",
+    "group_security": "Securitate",
+    "event_security_address_blocked": "Dispozitiv sau adresă blocată",
+    "event_security_banned_device": "Un dispozitiv interzis a încercat să se înregistreze",
+    "event_security_key_mismatch": "Cheia dispozitivului nu se potrivește",
+    "event_security_rate_limited": "Înregistrări limitate",
+    "event_security_relay_refused": "Releul a refuzat o conexiune",
+    "event_security_new_device": "Dispozitiv nou",
+    "event_security_join_request_waiting": "Cerere de alăturare în așteptare",
+    "event_security_device_token_refused": "Tokenuri de dispozitiv refuzate în mod repetat"
   },
   "maintenance": {
     "tab": "Mentenanță",

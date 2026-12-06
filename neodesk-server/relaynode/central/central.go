@@ -8,6 +8,7 @@ import (
 	"log"
 	"net"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -51,6 +52,11 @@ type Glue struct {
 	probes probes
 	// sessionEnded hears of a node session's end (OnSessionEnded)
 	sessionEnded atomic.Pointer[func(uuid string)]
+	// legsRefused hears of the legs nodes refused (OnLegsRefused);
+	// lastRefused is each node's last count by reason
+	legsRefused atomic.Pointer[func(nodeID, reason string, n int64)]
+	refusedMu   sync.Mutex
+	lastRefused map[string]map[string]int64
 }
 
 // OnSessionEnded names who hears that a node ended a session, as the
@@ -250,8 +256,66 @@ func viaHasNode(via, nodeID string) bool {
 	return false
 }
 
-// NodeStats needs nothing here: the hub keeps the counts for the console.
-func (g *Glue) NodeStats(string, wire.Stats) {}
+// nodeLegReasons are the reasons a node may count refused legs by
+// (wire.LegRefused*); counts of any other reason are not taken.
+var nodeLegReasons = map[string]bool{
+	wire.LegRefusedNoTicket: true, wire.LegRefusedWrongKey: true, wire.LegRefusedRate: true,
+	wire.LegRefusedHandshake: true, wire.LegRefusedBadFrame: true,
+}
+
+// maxLegRefusalsPerReport is the most refused legs one stats report may
+// add for a reason; more is no plausible count and is not told.
+const maxLegRefusalsPerReport = 100_000
+
+// NodeStats hands the legs a node refused since its last stats to
+// OnLegsRefused; the hub keeps the other counts for the console.
+//
+// The counts are the node's own word: its identity is proven (its key),
+// what it counts is not. So only the reasons of wire.LegRefused* are
+// taken, and only growth from 1 to maxLegRefusalsPerReport per report. A
+// node counts since it started and says nothing about when that was: the
+// first stats this process gets from a node, and a count lower than the
+// last one (a node that started again, or one that says so), are where
+// counting starts again, and tell nothing.
+func (g *Glue) NodeStats(nodeID string, st wire.Stats) {
+	fn := g.legsRefused.Load()
+	if fn == nil {
+		return
+	}
+	g.refusedMu.Lock()
+	if g.lastRefused == nil {
+		g.lastRefused = map[string]map[string]int64{}
+	}
+	last, seen := g.lastRefused[nodeID]
+	now := map[string]int64{}
+	news := map[string]int64{}
+	for reason, n := range st.LegsRefused {
+		if !nodeLegReasons[reason] || n < 0 {
+			continue
+		}
+		now[reason] = n
+		delta := n - last[reason]
+		if seen && delta > 0 && delta <= maxLegRefusalsPerReport {
+			news[reason] = delta
+		}
+	}
+	g.lastRefused[nodeID] = now
+	g.refusedMu.Unlock()
+	for reason, n := range news {
+		(*fn)(nodeID, reason, n)
+	}
+}
+
+// OnLegsRefused names who hears of the legs a relay node refused, by node,
+// reason (wire.LegRefused*) and how many since the node's last stats; nil
+// for nobody. Nodes count them without the addresses they came from.
+func (g *Glue) OnLegsRefused(fn func(nodeID, reason string, n int64)) {
+	if fn == nil {
+		g.legsRefused.Store(nil)
+		return
+	}
+	g.legsRefused.Store(&fn)
+}
 
 // ---- signal.SiteRouter ----
 

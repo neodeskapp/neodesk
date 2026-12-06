@@ -2582,7 +2582,8 @@
     "action_wazuh_connection_changed": "Wazuh: připojení změněno",
     "action_wazuh_connection_deleted": "Wazuh: připojení smazáno",
     "action_wazuh_connection_tested": "Wazuh: připojení otestováno",
-    "action_wazuh_connection_set_up": "Wazuh: uživatelé NeoDesk nastaveni"
+    "action_wazuh_connection_set_up": "Wazuh: uživatelé NeoDesk nastaveni",
+    "action_device_token_refused": "Tokeny zařízení opakovaně odmítnuty"
   },
   "generator": {
     "errors": {
@@ -10851,7 +10852,15 @@
       "session_alarm": "Bezpečnostní poplach na {device}: {subject}",
       "session_refused": "Vzdálená relace s {device} odmítnuta",
       "fleet_task_started": "Úloha spuštěna: {subject}",
-      "fleet_run_finished": "Úloha {subject} na {device} skončila"
+      "fleet_run_finished": "Úloha {subject} na {device} skončila",
+      "security_address_blocked": "{device} se pokusil registrovat, ale je blokován",
+      "security_banned_device": "Zakázané zařízení {device} se pokusilo registrovat",
+      "security_key_mismatch": "Klíč zařízení {device} nesouhlasí",
+      "security_rate_limited": "Registrace {device} omezeny limitem",
+      "security_relay_refused": "Relay odmítl připojení",
+      "security_new_device": "Nové zařízení: {device}",
+      "security_join_request_waiting": "{device} čeká v žádostech o připojení",
+      "security_device_token_refused": "Tokeny zařízení opakovaně odmítnuty"
     },
     "pick": {
       "deleted": "Smazaný kanál",
@@ -11114,7 +11123,16 @@
     "event_fleet_task_started": "Úloha spuštěna",
     "event_fleet_run_finished": "Úloha na zařízení skončila",
     "file_names": "Odesílat názvy souborů",
-    "file_names_hint": "Přenosy souborů pak uvádějí soubor a jeho složku. Názvy souborů jsou osobní údaje: posílej je jen tam, kde je smíš uchovávat."
+    "file_names_hint": "Přenosy souborů pak uvádějí soubor a jeho složku. Názvy souborů jsou osobní údaje: posílej je jen tam, kde je smíš uchovávat.",
+    "group_security": "Zabezpečení",
+    "event_security_address_blocked": "Blokované zařízení nebo adresa",
+    "event_security_banned_device": "Zakázané zařízení se pokusilo registrovat",
+    "event_security_key_mismatch": "Klíč zařízení nesouhlasí",
+    "event_security_rate_limited": "Registrace omezeny limitem",
+    "event_security_relay_refused": "Relay odmítl připojení",
+    "event_security_new_device": "Nové zařízení",
+    "event_security_join_request_waiting": "Žádost o připojení čeká",
+    "event_security_device_token_refused": "Tokeny zařízení opakovaně odmítnuty"
   },
   "maintenance": {
     "tab": "Údržba",

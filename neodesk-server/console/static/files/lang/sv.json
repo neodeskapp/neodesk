@@ -2586,7 +2586,8 @@
     "action_wazuh_connection_changed": "Wazuh: anslutning ändrad",
     "action_wazuh_connection_deleted": "Wazuh: anslutning borttagen",
     "action_wazuh_connection_tested": "Wazuh: anslutning testad",
-    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-användare konfigurerade"
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-användare konfigurerade",
+    "action_device_token_refused": "Enhetstoken nekade upprepade gånger"
   },
   "generator": {
     "errors": {
@@ -10805,7 +10806,15 @@
       "session_alarm": "Säkerhetslarm på {device}: {subject}",
       "session_refused": "Fjärrsession till {device} nekad",
       "fleet_task_started": "Uppgift startad: {subject}",
-      "fleet_run_finished": "Uppgiften {subject} klar på {device}"
+      "fleet_run_finished": "Uppgiften {subject} klar på {device}",
+      "security_address_blocked": "{device} försökte registrera sig och är blockerad",
+      "security_banned_device": "Bannlyst enhet {device} försökte registrera sig",
+      "security_key_mismatch": "Nyckeln för {device} stämmer inte",
+      "security_rate_limited": "Registreringar av {device} begränsade",
+      "security_relay_refused": "Reläet nekade en anslutning",
+      "security_new_device": "Ny enhet: {device}",
+      "security_join_request_waiting": "{device} väntar bland anslutningsbegäranden",
+      "security_device_token_refused": "Enhetstoken nekade upprepade gånger"
     },
     "pick": {
       "deleted": "Borttagen kanal",
@@ -11065,7 +11074,16 @@
     "event_fleet_task_started": "Uppgift startad",
     "event_fleet_run_finished": "Uppgift klar på en enhet",
     "file_names": "Skicka filnamn",
-    "file_names_hint": "Filöverföringar nämner då filen och dess mapp. Filnamn är personuppgifter: skicka dem bara dit du får spara dem."
+    "file_names_hint": "Filöverföringar nämner då filen och dess mapp. Filnamn är personuppgifter: skicka dem bara dit du får spara dem.",
+    "group_security": "Säkerhet",
+    "event_security_address_blocked": "Blockerad enhet eller adress",
+    "event_security_banned_device": "Bannlyst enhet försökte registrera sig",
+    "event_security_key_mismatch": "Enhetens nyckel stämmer inte",
+    "event_security_rate_limited": "Registreringar begränsade",
+    "event_security_relay_refused": "Reläet nekade en anslutning",
+    "event_security_new_device": "Ny enhet",
+    "event_security_join_request_waiting": "Anslutningsbegäran väntar",
+    "event_security_device_token_refused": "Enhetstoken nekade upprepade gånger"
   },
   "maintenance": {
     "tab": "Underhåll",

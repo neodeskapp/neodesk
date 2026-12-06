@@ -242,7 +242,7 @@ func TestAuditKindsTakeTheActionsTheServerWrites(t *testing.T) {
 		"settings": {"audit_retention_changed", "integration_created", "settings_update"},
 		"bans":     {"device_banned", "ip_unban", "blocklist_added"},
 		"signins":  {"login", "logout", "2fa_enabled", "session_ended"},
-		"failed":   {"login_failed", "auth_login_failed"},
+		"failed":   {"login_failed", "auth_login_failed", "device_token_refused"},
 		"devices":  {"device_deleted", "enrollment_approved", "recording_refused_by_device"},
 	}
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {

@@ -2580,7 +2580,8 @@
     "action_wazuh_connection_changed": "Wazuh: Verbindung geändert",
     "action_wazuh_connection_deleted": "Wazuh: Verbindung gelöscht",
     "action_wazuh_connection_tested": "Wazuh: Verbindung getestet",
-    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-Benutzer eingerichtet"
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-Benutzer eingerichtet",
+    "action_device_token_refused": "Gerätetokens wiederholt abgelehnt"
   },
   "generator": {
     "errors": {
@@ -10799,7 +10800,15 @@
       "session_alarm": "Sicherheitsalarm auf {device}: {subject}",
       "session_refused": "Fernsitzung zu {device} abgelehnt",
       "fleet_task_started": "Aufgabe gestartet: {subject}",
-      "fleet_run_finished": "Aufgabe {subject} auf {device} beendet"
+      "fleet_run_finished": "Aufgabe {subject} auf {device} beendet",
+      "security_address_blocked": "{device} wollte sich registrieren und ist gesperrt",
+      "security_banned_device": "Gebanntes Gerät {device} wollte sich registrieren",
+      "security_key_mismatch": "Schlüssel von {device} passt nicht",
+      "security_rate_limited": "Registrierungen von {device} begrenzt",
+      "security_relay_refused": "Relay hat eine Verbindung abgelehnt",
+      "security_new_device": "Neues Gerät: {device}",
+      "security_join_request_waiting": "{device} wartet unter Beitrittsanfragen",
+      "security_device_token_refused": "Gerätetokens wiederholt abgelehnt"
     },
     "pick": {
       "deleted": "Gelöschter Kanal",
@@ -11059,7 +11068,16 @@
     "event_fleet_task_started": "Aufgabe gestartet",
     "event_fleet_run_finished": "Aufgabe auf einem Gerät beendet",
     "file_names": "Dateinamen senden",
-    "file_names_hint": "Dateiübertragungen nennen dann die Datei und ihren Ordner. Dateinamen sind personenbezogene Daten: Sende sie nur dorthin, wo du sie aufbewahren darfst."
+    "file_names_hint": "Dateiübertragungen nennen dann die Datei und ihren Ordner. Dateinamen sind personenbezogene Daten: Sende sie nur dorthin, wo du sie aufbewahren darfst.",
+    "group_security": "Sicherheit",
+    "event_security_address_blocked": "Gesperrtes Gerät oder gesperrte Adresse",
+    "event_security_banned_device": "Gebanntes Gerät wollte sich registrieren",
+    "event_security_key_mismatch": "Geräteschlüssel passt nicht",
+    "event_security_rate_limited": "Registrierungen begrenzt",
+    "event_security_relay_refused": "Relay hat eine Verbindung abgelehnt",
+    "event_security_new_device": "Neues Gerät",
+    "event_security_join_request_waiting": "Beitrittsanfrage wartet",
+    "event_security_device_token_refused": "Gerätetokens wiederholt abgelehnt"
   },
   "maintenance": {
     "tab": "Wartung",

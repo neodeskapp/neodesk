@@ -202,6 +202,8 @@ func (c dbPoolCollector) Collect(ch chan<- prometheus.Metric) {
 type AuthMetrics struct {
 	logins       *prometheus.CounterVec
 	twoFAFailure prometheus.Counter
+	deviceTokens *prometheus.CounterVec
+	rateLimited  *prometheus.CounterVec
 }
 
 // Sign-in results (label "result").
@@ -221,11 +223,21 @@ func newAuthMetrics(reg prometheus.Registerer) *AuthMetrics {
 			Name: "neodesk_auth_2fa_failures_total",
 			Help: "Second-factor codes that were refused",
 		}),
+		deviceTokens: prometheus.NewCounterVec(prometheus.CounterOpts{
+			Name: "neodesk_auth_device_token_refusals_total",
+			Help: "Device requests whose access token was refused (result refused: wrong, expired or unbound) or couldn't be looked up (result lookup_failed)",
+		}, []string{"result"}),
+		rateLimited: prometheus.NewCounterVec(prometheus.CounterOpts{
+			Name: "neodesk_console_rate_limited_total",
+			Help: "Requests to the console a rate limit refused with 429, by limiter",
+		}, []string{"limiter"}),
 	}
+	m.deviceTokens.WithLabelValues("refused")
+	m.deviceTokens.WithLabelValues("lookup_failed")
 	for _, r := range []string{LoginSuccess, LoginFailure, LoginLocked} {
 		m.logins.WithLabelValues(r)
 	}
-	reg.MustRegister(m.logins, m.twoFAFailure)
+	reg.MustRegister(m.logins, m.twoFAFailure, m.deviceTokens, m.rateLimited)
 	return m
 }
 
@@ -234,6 +246,26 @@ func newAuthMetrics(reg prometheus.Registerer) *AuthMetrics {
 func (m *AuthMetrics) Login(result string) {
 	if m != nil {
 		m.logins.WithLabelValues(result).Inc()
+	}
+}
+
+// DeviceTokenRefused counts a device request whose token was refused, or
+// with failed true one whose token couldn't be looked up.
+func (m *AuthMetrics) DeviceTokenRefused(failed bool) {
+	if m == nil {
+		return
+	}
+	if failed {
+		m.deviceTokens.WithLabelValues("lookup_failed").Inc()
+		return
+	}
+	m.deviceTokens.WithLabelValues("refused").Inc()
+}
+
+// RateLimited counts a console request a rate limit refused.
+func (m *AuthMetrics) RateLimited(limiter string) {
+	if m != nil {
+		m.rateLimited.WithLabelValues(limiter).Inc()
 	}
 }
 

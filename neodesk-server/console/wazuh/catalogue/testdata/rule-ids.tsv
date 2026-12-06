@@ -558,3 +558,12 @@
 82	event	session.refused
 83	event	fleet.task_started
 84	event	fleet.run_finished
+85	event	security.address_blocked
+86	event	security.banned_device
+87	event	security.key_mismatch
+88	event	security.rate_limited
+89	event	security.relay_refused
+90	event	security.new_device
+91	event	security.join_request_waiting
+92	event	security.device_token_refused
+707	audit_action	device_token_refused

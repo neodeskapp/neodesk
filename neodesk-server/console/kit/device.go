@@ -30,6 +30,14 @@ func Device(r *http.Request) *authn.DeviceAuth {
 	return device
 }
 
+// errNoDeviceToken is the refusal of a request that carries no token,
+// which TokenRefusals doesn't count.
+const errNoDeviceToken = "Bearer access token required"
+
+// errDeviceTokenLookup is the refusal of a token the server could not look
+// up (its database failed), which TokenRefusals counts apart.
+const errDeviceTokenLookup = "Invalid or expired access token"
+
 // deviceRefusal is the answer of a refused device request: {"error":"..."},
 // without success.
 type deviceRefusal struct {
@@ -47,13 +55,20 @@ type deviceRefusal struct {
 //	bound to no device id
 //
 // It answers JSON on every path and does not look at the session: a
-// signed-in account without a device token is refused too.
+// signed-in account without a device token is refused too. Each refused
+// token, wrong or expired, goes to TokenRefusals (a log line, the
+// metrics, and at the limit an audit entry and a security event); a
+// request without one doesn't.
 func (d *Deps) RequireDeviceToken(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// authn refuses with a *DeviceAuthError, and with nothing else
 		device, err := d.Authn.RequireDeviceToken(r.Context(), httpx.Latin1(r.Header.Get("Authorization")))
 		var refused *authn.DeviceAuthError
 		if errors.As(err, &refused) {
+			// a request without a token is no try of one
+			if refused.Text != errNoDeviceToken {
+				d.TokenRefusals.Note(r.Context(), ClientIP(r), refused.Text, refused.Text == errDeviceTokenLookup)
+			}
 			httpx.WriteJSON(w, r, refused.Status, deviceRefusal{Error: refused.Text})
 			return
 		}

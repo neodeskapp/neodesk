@@ -2586,7 +2586,8 @@
     "action_wazuh_connection_changed": "Wazuh: แก้ไขการเชื่อมต่อแล้ว",
     "action_wazuh_connection_deleted": "Wazuh: ลบการเชื่อมต่อแล้ว",
     "action_wazuh_connection_tested": "Wazuh: ทดสอบการเชื่อมต่อแล้ว",
-    "action_wazuh_connection_set_up": "Wazuh: ตั้งค่าผู้ใช้ NeoDesk แล้ว"
+    "action_wazuh_connection_set_up": "Wazuh: ตั้งค่าผู้ใช้ NeoDesk แล้ว",
+    "action_device_token_refused": "โทเค็นอุปกรณ์ถูกปฏิเสธซ้ำหลายครั้ง"
   },
   "generator": {
     "errors": {
@@ -10805,7 +10806,15 @@
       "session_alarm": "การแจ้งเตือนความปลอดภัยบน {device}: {subject}",
       "session_refused": "เซสชันระยะไกลไปยัง {device} ถูกปฏิเสธ",
       "fleet_task_started": "เริ่มงานแล้ว: {subject}",
-      "fleet_run_finished": "งาน {subject} เสร็จสิ้นบน {device}"
+      "fleet_run_finished": "งาน {subject} เสร็จสิ้นบน {device}",
+      "security_address_blocked": "{device} พยายามลงทะเบียนและถูกบล็อก",
+      "security_banned_device": "อุปกรณ์ที่ถูกแบน {device} พยายามลงทะเบียน",
+      "security_key_mismatch": "คีย์ของ {device} ไม่ตรงกัน",
+      "security_rate_limited": "จำกัดการลงทะเบียนของ {device}",
+      "security_relay_refused": "รีเลย์ปฏิเสธการเชื่อมต่อ",
+      "security_new_device": "อุปกรณ์ใหม่: {device}",
+      "security_join_request_waiting": "{device} กำลังรอในคำขอเข้าร่วม",
+      "security_device_token_refused": "โทเค็นอุปกรณ์ถูกปฏิเสธซ้ำหลายครั้ง"
     },
     "pick": {
       "deleted": "ช่องที่ถูกลบ",
@@ -11065,7 +11074,16 @@
     "event_fleet_task_started": "เริ่มงานแล้ว",
     "event_fleet_run_finished": "งานเสร็จสิ้นบนอุปกรณ์",
     "file_names": "ส่งชื่อไฟล์",
-    "file_names_hint": "การถ่ายโอนไฟล์จะระบุชื่อไฟล์และโฟลเดอร์ ชื่อไฟล์เป็นข้อมูลส่วนบุคคล: ส่งไปเฉพาะที่ที่คุณเก็บไว้ได้เท่านั้น"
+    "file_names_hint": "การถ่ายโอนไฟล์จะระบุชื่อไฟล์และโฟลเดอร์ ชื่อไฟล์เป็นข้อมูลส่วนบุคคล: ส่งไปเฉพาะที่ที่คุณเก็บไว้ได้เท่านั้น",
+    "group_security": "ความปลอดภัย",
+    "event_security_address_blocked": "อุปกรณ์หรือที่อยู่ที่ถูกบล็อก",
+    "event_security_banned_device": "อุปกรณ์ที่ถูกแบนพยายามลงทะเบียน",
+    "event_security_key_mismatch": "คีย์ของอุปกรณ์ไม่ตรงกัน",
+    "event_security_rate_limited": "จำกัดอัตราการลงทะเบียน",
+    "event_security_relay_refused": "รีเลย์ปฏิเสธการเชื่อมต่อ",
+    "event_security_new_device": "อุปกรณ์ใหม่",
+    "event_security_join_request_waiting": "คำขอเข้าร่วมกำลังรอ",
+    "event_security_device_token_refused": "โทเค็นอุปกรณ์ถูกปฏิเสธซ้ำหลายครั้ง"
   },
   "maintenance": {
     "tab": "การบำรุงรักษา",

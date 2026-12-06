@@ -2580,7 +2580,8 @@
     "action_wazuh_connection_changed": "Wazuh: connessione modificata",
     "action_wazuh_connection_deleted": "Wazuh: connessione eliminata",
     "action_wazuh_connection_tested": "Wazuh: connessione testata",
-    "action_wazuh_connection_set_up": "Wazuh: utenti NeoDesk configurati"
+    "action_wazuh_connection_set_up": "Wazuh: utenti NeoDesk configurati",
+    "action_device_token_refused": "Token dei dispositivi rifiutati ripetutamente"
   },
   "generator": {
     "errors": {
@@ -10799,7 +10800,15 @@
       "session_alarm": "Allarme di sicurezza su {device}: {subject}",
       "session_refused": "Sessione remota verso {device} rifiutata",
       "fleet_task_started": "Attività avviata: {subject}",
-      "fleet_run_finished": "Attività {subject} terminata su {device}"
+      "fleet_run_finished": "Attività {subject} terminata su {device}",
+      "security_address_blocked": "{device} ha tentato di registrarsi ed è bloccato",
+      "security_banned_device": "Il dispositivo bandito {device} ha tentato di registrarsi",
+      "security_key_mismatch": "La chiave di {device} non corrisponde",
+      "security_rate_limited": "Registrazioni di {device} limitate",
+      "security_relay_refused": "Il relay ha rifiutato una connessione",
+      "security_new_device": "Nuovo dispositivo: {device}",
+      "security_join_request_waiting": "{device} attende tra le richieste di adesione",
+      "security_device_token_refused": "Token dei dispositivi rifiutati ripetutamente"
     },
     "pick": {
       "deleted": "Canale eliminato",
@@ -11059,7 +11068,16 @@
     "event_fleet_task_started": "Attività avviata",
     "event_fleet_run_finished": "Attività terminata su un dispositivo",
     "file_names": "Invia i nomi dei file",
-    "file_names_hint": "I trasferimenti di file indicano allora il file e la sua cartella. I nomi dei file sono dati personali: inviali solo dove puoi conservarli."
+    "file_names_hint": "I trasferimenti di file indicano allora il file e la sua cartella. I nomi dei file sono dati personali: inviali solo dove puoi conservarli.",
+    "group_security": "Sicurezza",
+    "event_security_address_blocked": "Dispositivo o indirizzo bloccato",
+    "event_security_banned_device": "Un dispositivo bandito ha tentato di registrarsi",
+    "event_security_key_mismatch": "La chiave del dispositivo non corrisponde",
+    "event_security_rate_limited": "Registrazioni limitate",
+    "event_security_relay_refused": "Il relay ha rifiutato una connessione",
+    "event_security_new_device": "Nuovo dispositivo",
+    "event_security_join_request_waiting": "Richiesta di adesione in attesa",
+    "event_security_device_token_refused": "Token dei dispositivi rifiutati ripetutamente"
   },
   "maintenance": {
     "tab": "Manutenzione",

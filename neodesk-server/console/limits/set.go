@@ -22,6 +22,9 @@ type Options struct {
 	Getenv func(name string) string
 	// Now is the clock. nil means time.Now.
 	Now func() time.Time
+	// Refused is told about every request a limiter refuses (429), with
+	// the limiter's name; nil tells nobody.
+	Refused func(r *http.Request, limiter string)
 }
 
 // message is the body of a 429 answer of the console.
@@ -208,7 +211,8 @@ func NewSet(opts Options) *Set {
 	s := &Set{opts: opts}
 	signedInRead := func(r *http.Request) bool { return isRead(r) && opts.UserKey(r) != "" }
 	limiter := func(name string, windowMs, maximum int64, text string, key func(*http.Request) string, skip func(*http.Request, string) bool) *Limiter {
-		return New(Config{Name: name, WindowMs: windowMs, Max: maximum, Message: message{Error: text}, Key: key, Skip: skip, Now: opts.Now})
+		return New(Config{Name: name, WindowMs: windowMs, Max: maximum, Message: message{Error: text}, Key: key, Skip: skip, Now: opts.Now,
+			Refused: opts.Refused})
 	}
 
 	s.API = limiter("apiLimiter", window, env("RATE_LIMIT_MAX", 100), "Too many requests. Please try again later.", s.addressKey,

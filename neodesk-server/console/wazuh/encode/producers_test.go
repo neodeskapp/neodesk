@@ -213,6 +213,35 @@ func producerEvents() map[integrations.Type]integrations.Event {
 		"script_sha256": strings.Repeat("ef", 32), "attempt": int64(1), "exit_code": int64(2)}
 	out[e.Type] = e
 
+	// integrations/security.go (securityEventOf): refusals name where they
+	// came from and the ID the request named, never a device
+	refusal := func(ty integrations.Type, reason string, data map[string]any) {
+		e := ev(ty)
+		e.Subject, e.Link = reason, base+"/security-audit"
+		e.Data = map[string]any{"from_ip": "203.0.113.9", "reason": reason, "claimed_id": "123456789"}
+		for k, v := range data {
+			e.Data[k] = v
+		}
+		out[ty] = e
+	}
+	refusal(integrations.SecurityAddressBlocked, "ip_blocked", nil)
+	refusal(integrations.SecurityBannedDevice, "banned", nil)
+	refusal(integrations.SecurityKeyMismatch, "uuid_mismatch", nil)
+	// a summary of what the cap left out of one address
+	refusal(integrations.SecurityRateLimited, "registration", map[string]any{"claimed_id": "", "summary": "yes", "suppressed": int64(37)})
+	// a relay node's own count, without an address
+	refusal(integrations.SecurityRelayRefused, "node_no_ticket", map[string]any{"from_ip": "", "claimed_id": "", "node_id": "node-fra-1",
+		"reported_by": "node", "count": int64(4)})
+	refusal(integrations.SecurityDeviceTokenRefused, "limit_reached", map[string]any{"claimed_id": "", "count": int64(10)})
+	e = ev(integrations.SecurityNewDevice)
+	e.Device, e.OrganizationID, e.Link, e.Subject = dev(), "3", deviceLink, "pc-01"
+	e.Data = map[string]any{"from_ip": "", "reason": "new_device", "claimed_id": ""}
+	out[e.Type] = e
+	e = ev(integrations.SecurityJoinRequestWaiting)
+	e.Link, e.Subject = base+"/security-audit", "pc-02"
+	e.Data = map[string]any{"from_ip": "", "reason": "join_request", "claimed_id": "123456790", "waiting_seconds": int64(3720)}
+	out[e.Type] = e
+
 	// routes/onboard/feedback.go: a quick support session has no device
 	e = ev(integrations.QuickSupportFeedback)
 	e.Subject = "Olga Operator"
