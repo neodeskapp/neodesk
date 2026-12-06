@@ -1,0 +1,13 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "affected_items": [],
+   "total_affected_items": 0,
+   "total_failed_items": 0,
+   "failed_items": []
+  },
+  "message": "No user was returned",
+  "error": 0
+ }
+}

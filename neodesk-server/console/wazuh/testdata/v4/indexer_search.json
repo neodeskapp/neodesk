@@ -1,0 +1,21 @@
+{
+ "status": 200,
+ "body": {
+  "took": 5,
+  "timed_out": false,
+  "_shards": {
+   "total": 3,
+   "successful": 3,
+   "skipped": 0,
+   "failed": 0
+  },
+  "hits": {
+   "total": {
+    "value": 186,
+    "relation": "eq"
+   },
+   "max_score": null,
+   "hits": []
+  }
+ }
+}

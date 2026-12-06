@@ -1,0 +1,326 @@
+package wazuh
+
+import (
+	"context"
+	"sort"
+)
+
+// Client is what NeoDesk asks of one Wazuh server. v4 implements it for
+// Wazuh 4.x; nothing outside that file names a 4.x endpoint, index,
+// error number or version rule. Later parts add alerts by cursor,
+// states, groups, enrolment, active response and content files to it.
+type Client interface {
+	// Login signs the API user in, or keeps the token it has while that
+	// is valid. Every API call signs in by itself; Login is for the test.
+	Login(ctx context.Context) error
+	// Info reads the version and whether Wazuh is a cluster.
+	Info(ctx context.Context) (Info, error)
+	// Supported says why NeoDesk can't work with version v, "" when it
+	// can.
+	Supported(v Version) string
+	// Untested says that version v is older than the oldest version
+	// NeoDesk is tested with, "" when it isn't: a warning, not a refusal.
+	Untested(v Version) string
+	// Capabilities says what NeoDesk can do with a server of version v,
+	// and why not where it can't.
+	Capabilities(v Version) []Capability
+	// Roles is what NeoDesk's API and indexer users need on version v.
+	Roles(v Version) Roles
+	// PatternAvailable says whether version v has an index pattern's
+	// indices, and why not.
+	PatternAvailable(p IndexPattern, v Version) (bool, string)
+	// OwnPermissions reads what the connection's API user may do.
+	OwnPermissions(ctx context.Context) (Grants, error)
+	// Agents reads a page of the agents.
+	Agents(ctx context.Context, q AgentQuery) (*AgentPage, error)
+
+	// IndexerLogin signs the indexer user in and answers its name.
+	IndexerLogin(ctx context.Context) (string, error)
+	// IndexerHealth reads the indexer cluster's health.
+	IndexerHealth(ctx context.Context) (IndexerHealth, error)
+	// ReadIndex checks that the indexer user may read an index pattern.
+	ReadIndex(ctx context.Context, p IndexPattern) (IndexAccess, error)
+
+	// SetUp creates or repairs, with an admin login it does not keep,
+	// the objects of plan on the sides the login names. It writes nothing
+	// before it has checked that no object of the plan's names exists
+	// that the connection did not make; each object made or changed is
+	// reported to record at once.
+	SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record Recorder) ([]SetupStep, error)
+	// Teardown removes the objects a setup made, with an admin login.
+	Teardown(ctx context.Context, admin AdminLogin, owned Owned, record Recorder) ([]SetupStep, error)
+}
+
+// Info is what the API says about the server. Names that aren't ones
+// Wazuh allows are left out; Hidden says which.
+type Info struct {
+	Version  Version  `json:"-"`
+	Hostname string   `json:"hostname"`
+	Cluster  Cluster  `json:"cluster"`
+	Hidden   []string `json:"-"`
+}
+
+// Cluster is whether Wazuh runs as a cluster, and its name and the
+// answering node when it does.
+type Cluster struct {
+	Enabled bool   `json:"enabled"`
+	Running bool   `json:"running"`
+	Name    string `json:"name"`
+	Node    string `json:"node"`
+}
+
+// Grants is what Wazuh says an API user may do: per action, the
+// resources and whether each is allowed. In the white mode (Wazuh's
+// default) what is not allowed is denied; in the black mode what is not
+// denied is allowed.
+type Grants struct {
+	Black   bool
+	Actions map[string]map[string]string
+}
+
+// Check reports whether the grants hold the permission: the action
+// allowed on that resource or on every resource, and denied nowhere. A
+// deny on a narrower resource (one agent, one group) means the action
+// works only in part; those resources come back in denied.
+func (g Grants) Check(p Permission) (ok bool, denied []string) {
+	rules := g.Actions[p.Action]
+	for res, effect := range rules {
+		if effect == "deny" {
+			denied = append(denied, res)
+		}
+	}
+	sort.Strings(denied)
+	effect := rules[p.Resource]
+	if effect == "" {
+		effect = rules["*:*:*"]
+	}
+	switch effect {
+	case "allow":
+		ok = true
+	case "deny":
+		ok = false
+	default:
+		ok = g.Black
+	}
+	return ok && len(denied) == 0, denied
+}
+
+// AgentQuery is which agents a page holds.
+type AgentQuery struct {
+	Offset, Limit int
+	// Status keeps the agents in these states: active, pending,
+	// never_connected, disconnected.
+	Status []string
+}
+
+// MaxAgentPage is the largest page of agents Wazuh answers.
+const MaxAgentPage = 500
+
+// Agent is a Wazuh agent.
+type Agent struct {
+	ID            string   `json:"id"`
+	Name          string   `json:"name"`
+	IP            string   `json:"ip"`
+	RegisterIP    string   `json:"register_ip"`
+	Status        string   `json:"status"`
+	Version       string   `json:"version"`
+	LastKeepAlive string   `json:"last_keepalive"`
+	DateAdd       string   `json:"date_add"`
+	OS            AgentOS  `json:"os"`
+	Groups        []string `json:"groups"`
+	Node          string   `json:"node"`
+	GroupConfig   string   `json:"group_config_status"`
+}
+
+// AgentOS is an agent's operating system.
+type AgentOS struct {
+	Name     string `json:"name"`
+	Platform string `json:"platform"`
+	Version  string `json:"version"`
+	Arch     string `json:"arch"`
+}
+
+// AgentPage is a page of agents, how many there are, and what Wazuh could
+// not read when it answered only part.
+type AgentPage struct {
+	Agents  []Agent   `json:"agents"`
+	Total   int       `json:"total"`
+	Failed  []Failure `json:"failed"`
+	Partial bool      `json:"partial"`
+}
+
+// Failure is what Wazuh could not do for some items of a request it did
+// in part or not at all: its error number, NeoDesk's own sentence for
+// it, and the items.
+type Failure struct {
+	Code    int      `json:"code"`
+	Message string   `json:"message"`
+	IDs     []string `json:"ids"`
+}
+
+// IndexerHealth is the indexer cluster's health.
+type IndexerHealth struct {
+	Cluster string `json:"cluster"`
+	// Status is green, yellow or red; "" when the indexer said something
+	// else.
+	Status string `json:"status"`
+	Nodes  int    `json:"nodes"`
+}
+
+// IndexAccess is what reading an index pattern showed.
+type IndexAccess struct {
+	Readable bool `json:"readable"`
+	// Indices is false while no index matches the pattern yet.
+	Indices   bool  `json:"indices"`
+	Documents int64 `json:"documents"`
+	// Incomplete is true when the search timed out or shards failed.
+	Incomplete bool `json:"incomplete"`
+}
+
+// AdminLogin is the Wazuh admin login a setup or a teardown uses once.
+// Either half may be empty: that side is then left alone.
+type AdminLogin struct {
+	APIUser         string `json:"api_user"`
+	APIPassword     string `json:"api_password"`
+	IndexerUser     string `json:"indexer_user"`
+	IndexerPassword string `json:"indexer_password"`
+}
+
+// Empty reports whether the login names no side: no user and no
+// password on either.
+func (a AdminLogin) Empty() bool {
+	return a.APIUser == "" && a.APIPassword == "" && a.IndexerUser == "" && a.IndexerPassword == ""
+}
+
+// Half names the field of a side given in part (a user without its
+// password or a password without its user), "" when every side is whole
+// or empty.
+func (a AdminLogin) Half() string {
+	switch {
+	case a.APIUser != "" && a.APIPassword == "":
+		return "api_password"
+	case a.APIUser == "" && a.APIPassword != "":
+		return "api_user"
+	case a.IndexerUser != "" && a.IndexerPassword == "":
+		return "indexer_password"
+	case a.IndexerUser == "" && a.IndexerPassword != "":
+		return "indexer_user"
+	}
+	return ""
+}
+
+// SetupPlan is what a setup makes: the names of the connection's own
+// objects, the passwords of its users, and what an earlier setup of the
+// connection recorded.
+type SetupPlan struct {
+	Version Version
+	// Suffix names the connection's objects: neodesk-<suffix>.
+	Suffix          string
+	APIPassword     string
+	IndexerPassword string
+	Owned           Owned
+}
+
+// Owned are the objects a setup made in Wazuh for one connection, by
+// name and, on the API, by Wazuh's id. A later setup repairs exactly
+// these; an object of one of their names that is not recorded here
+// belongs to someone else.
+type Owned struct {
+	API     *OwnedAPI     `json:"api,omitempty"`
+	Indexer *OwnedIndexer `json:"indexer,omitempty"`
+}
+
+// OwnedAPI are the connection's objects on Wazuh's API.
+type OwnedAPI struct {
+	Policies []OwnedObject `json:"policies,omitempty"`
+	Role     *OwnedObject  `json:"role,omitempty"`
+	User     *OwnedObject  `json:"user,omitempty"`
+}
+
+// OwnedIndexer are the connection's objects on the indexer, all named
+// alike; the role mapping is the role's. The indexer gives them no ids:
+// NeoDesk treats the objects of its random name as its own.
+type OwnedIndexer struct {
+	Role    *OwnedObject `json:"role,omitempty"`
+	Mapping *OwnedObject `json:"mapping,omitempty"`
+	User    *OwnedObject `json:"user,omitempty"`
+}
+
+// OwnedObject is one object in Wazuh: its name and, on the API, Wazuh's
+// id. Pending marks an object the setup was about to make when it last
+// saved: a later setup adopts an object of that name.
+type OwnedObject struct {
+	Name    string `json:"name"`
+	ID      int    `json:"id,omitempty"`
+	Pending bool   `json:"pending,omitempty"`
+}
+
+// IsEmpty reports whether nothing is recorded.
+func (o Owned) IsEmpty() bool {
+	return o.APIEmpty() && o.IndexerEmpty()
+}
+
+// APIEmpty reports whether nothing is recorded on the API.
+func (o Owned) APIEmpty() bool {
+	return o.API == nil || (len(o.API.Policies) == 0 && o.API.Role == nil && o.API.User == nil)
+}
+
+// IndexerEmpty reports whether nothing is recorded on the indexer.
+func (o Owned) IndexerEmpty() bool {
+	return o.Indexer == nil || (o.Indexer.Role == nil && o.Indexer.Mapping == nil && o.Indexer.User == nil)
+}
+
+// Names lists the objects, "api policy neodesk-…" and the like, for
+// answers and audit entries.
+func (o Owned) Names() []string {
+	out := []string{}
+	if a := o.API; a != nil {
+		for _, p := range a.Policies {
+			out = append(out, "api policy "+p.Name)
+		}
+		if a.Role != nil {
+			out = append(out, "api role "+a.Role.Name)
+		}
+		if a.User != nil {
+			out = append(out, "api user "+a.User.Name)
+		}
+	}
+	if i := o.Indexer; i != nil {
+		if i.Role != nil {
+			out = append(out, "indexer role "+i.Role.Name)
+		}
+		if i.Mapping != nil {
+			out = append(out, "indexer role mapping "+i.Mapping.Name)
+		}
+		if i.User != nil {
+			out = append(out, "indexer user "+i.User.Name)
+		}
+	}
+	return out
+}
+
+// Recorder takes what a setup is about to do and what it did: the
+// objects it owns now (an object about to be made is recorded as
+// pending first), and a user whose password is about to change (Pending)
+// or changed. It is called before and after every change in Wazuh; an
+// error stops the setup before the change, or right after it.
+type Recorder func(owned Owned, user *SetupUser) error
+
+// SetupUser is a user whose password the setup is about to set
+// (Pending) or that Wazuh took.
+type SetupUser struct {
+	Target  string
+	Name    string
+	Pending bool
+}
+
+// SetupStep is one thing the setup did, or failed to do.
+type SetupStep struct {
+	Target string `json:"target"`
+	// What names the object: "policy neodesk-1a2b3c4d-agents".
+	What string `json:"what"`
+	// Done is created, updated, linked, unlinked, kept, removed, found
+	// or gone; "" when it failed.
+	Done  string `json:"done"`
+	Error string `json:"error,omitempty"`
+}

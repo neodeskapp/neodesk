@@ -2581,7 +2581,12 @@
     "field_pictures_deleted": "Törölt képek",
     "action_usb_storage_plugged_in": "USB-meghajtó csatlakoztatva",
     "action_disc_drive_used": "Lemezmeghajtó használva",
-    "action_key_exchange_minimum_changed": "Legrégebbi kulcscsere módosítva"
+    "action_key_exchange_minimum_changed": "Legrégebbi kulcscsere módosítva",
+    "action_wazuh_connection_created": "Wazuh: kapcsolat hozzáadva",
+    "action_wazuh_connection_changed": "Wazuh: kapcsolat módosítva",
+    "action_wazuh_connection_deleted": "Wazuh: kapcsolat törölve",
+    "action_wazuh_connection_tested": "Wazuh: kapcsolat tesztelve",
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-felhasználók beállítva"
   },
   "generator": {
     "errors": {
@@ -11725,6 +11730,8 @@
     "unsupported_shell": "Nem támogatott shell. Engedélyezett: {shells}",
     "input_too_large": "A bemenet túl nagy (max. {size})",
     "time_format": "A(z) {member} mezőnek RFC 3339 formátumú, időzónát tartalmazó időnek kell lennie, például {example}",
-    "min_version_whole_number": "A min_version értéke 0 és {max} közötti egész szám lehet"
+    "min_version_whole_number": "A min_version értéke 0 és {max} közötti egész szám lehet",
+    "wazuh_setup_running": "Ezen a kapcsolaton éppen beállítás vagy eltávolítás fut. Próbáld újra, ha befejeződött.",
+    "wazuh_connection_changed_meanwhile": "A kapcsolat közben megváltozott. Töltsd be újra, és ismételd meg a módosítást."
   }
 }

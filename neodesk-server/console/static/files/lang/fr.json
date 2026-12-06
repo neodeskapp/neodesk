@@ -2579,7 +2579,12 @@
     "field_pictures_deleted": "Images supprimées",
     "action_usb_storage_plugged_in": "Lecteur USB branché",
     "action_disc_drive_used": "Lecteur de disques utilisé",
-    "action_key_exchange_minimum_changed": "Échange de clés le plus ancien modifié"
+    "action_key_exchange_minimum_changed": "Échange de clés le plus ancien modifié",
+    "action_wazuh_connection_created": "Wazuh : connexion ajoutée",
+    "action_wazuh_connection_changed": "Wazuh : connexion modifiée",
+    "action_wazuh_connection_deleted": "Wazuh : connexion supprimée",
+    "action_wazuh_connection_tested": "Wazuh : connexion testée",
+    "action_wazuh_connection_set_up": "Wazuh : utilisateurs NeoDesk configurés"
   },
   "generator": {
     "errors": {
@@ -11723,6 +11728,8 @@
     "unsupported_shell": "Shell non pris en charge. Autorisés : {shells}",
     "input_too_large": "Entrée trop grande ({size} max.)",
     "time_format": "{member} doit être une heure au format RFC 3339 avec un fuseau horaire, par exemple {example}",
-    "min_version_whole_number": "min_version doit être un nombre entier de 0 à {max}"
+    "min_version_whole_number": "min_version doit être un nombre entier de 0 à {max}",
+    "wazuh_setup_running": "Une configuration ou une suppression est en cours sur cette connexion. Réessayez quand elle sera terminée.",
+    "wazuh_connection_changed_meanwhile": "La connexion a changé entre-temps. Rechargez-la et refaites la modification."
   }
 }

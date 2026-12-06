@@ -1,0 +1,32 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "affected_items": [
+    {
+     "os": {
+      "arch": "x86_64",
+      "name": "Amazon Linux",
+      "platform": "amzn",
+      "version": "2023"
+     },
+     "version": "Wazuh v4.14.11",
+     "id": "000",
+     "node_name": "node01",
+     "registerIP": "127.0.0.1",
+     "status": "active",
+     "dateAdd": "2026-12-05T21:36:24+00:00",
+     "ip": "127.0.0.1",
+     "group_config_status": "synced",
+     "lastKeepAlive": "9999-12-31T23:59:59+00:00",
+     "name": "wazuh.manager"
+    }
+   ],
+   "total_affected_items": 1,
+   "total_failed_items": 0,
+   "failed_items": []
+  },
+  "message": "All selected agents information was returned",
+  "error": 0
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "status": 403,
+ "body": {
+  "title": "Permission Denied",
+  "detail": "Permission denied: Resource type: *:*",
+  "remediation": "Please, make sure you have permissions to execute the current request. For more information on how to set up permissions, please visit https://documentation.wazuh.com/4.14/user-manual/api/rbac/configuration.html",
+  "dapi_errors": {
+   "node01": {
+    "error": "Permission denied: Resource type: *:*"
+   }
+  },
+  "error": 4000
+ }
+}

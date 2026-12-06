@@ -214,6 +214,7 @@ console-http	DELETE /api/guest/access-links/{id}	console/routes/guest/routes.go	
 console-http	DELETE /api/i18n/{code}	console/routes/i18n/routes.go	public
 console-http	DELETE /api/integrations/mail-intake/mailboxes/{id}	console/routes/mailintake/routes.go	tenant-resource
 console-http	DELETE /api/integrations/targets/{id}	console/routes/integrations/routes.go	tenant-resource
+console-http	DELETE /api/integrations/wazuh/connections/{id}	console/routes/wazuh/routes.go	platform
 console-http	DELETE /api/maintenance/windows/{id}	console/routes/maintenance/routes.go	tenant-resource
 console-http	DELETE /api/nd/api/panel/fleet/resources/{orgId}/{resourceId}	console/routes/fleet/routes.go	tenant-resource
 console-http	DELETE /api/nd/api/panel/fleet/tasks/{taskId}	console/routes/fleet/routes.go	tenant-resource
@@ -422,6 +423,9 @@ console-http	GET /api/integrations/rule-channels/{ruleId}	console/routes/integra
 console-http	GET /api/integrations/targets	console/routes/integrations/routes.go	tenant-resource
 console-http	GET /api/integrations/targets/{id}	console/routes/integrations/routes.go	tenant-resource
 console-http	GET /api/integrations/targets/{id}/deliveries	console/routes/integrations/routes.go	tenant-resource
+console-http	GET /api/integrations/wazuh/connections	console/routes/wazuh/routes.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}	console/routes/wazuh/routes.go	platform
+console-http	GET /api/integrations/wazuh/roles	console/routes/wazuh/routes.go	platform
 console-http	GET /api/inventory	console/routes/inventory/routes.go	device
 console-http	GET /api/inventory/inventory/{id}	console/routes/inventory/routes.go	device
 console-http	GET /api/inventory/{id}	console/routes/inventory/routes.go	device
@@ -793,6 +797,7 @@ console-http	PATCH /api/folders/{id}	console/routes/folders/routes.go	tenant-res
 console-http	PATCH /api/folders/{id}/site	console/routes/sites/routes.go	tenant-resource
 console-http	PATCH /api/integrations/mail-intake/mailboxes/{id}	console/routes/mailintake/routes.go	tenant-resource
 console-http	PATCH /api/integrations/targets/{id}	console/routes/integrations/routes.go	tenant-resource
+console-http	PATCH /api/integrations/wazuh/connections/{id}	console/routes/wazuh/routes.go	platform
 console-http	PATCH /api/maintenance/windows/{id}	console/routes/maintenance/routes.go	tenant-resource
 console-http	PATCH /api/nd/policies/{id}	console/routes/dataguard/routes.go	tenant-resource
 console-http	PATCH /api/nd/rules/{id}	console/routes/automation/routes.go	tenant-resource
@@ -931,6 +936,9 @@ console-http	POST /api/integrations/mail-intake/mailboxes/{id}/test	console/rout
 console-http	POST /api/integrations/targets	console/routes/integrations/routes.go	tenant-resource
 console-http	POST /api/integrations/targets/{id}/secret	console/routes/integrations/routes.go	tenant-resource
 console-http	POST /api/integrations/targets/{id}/test	console/routes/integrations/routes.go	tenant-resource
+console-http	POST /api/integrations/wazuh/connections	console/routes/wazuh/routes.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/setup	console/routes/wazuh/routes.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/test	console/routes/wazuh/routes.go	platform
 console-http	POST /api/inventory/inventory	console/routes/inventory/routes.go	device
 console-http	POST /api/inventory/telemetry	console/routes/inventory/routes.go	device
 console-http	POST /api/invitations/lookup	console/routes/organizations/routes.go	credential
@@ -1743,6 +1751,7 @@ job	security alerts	console/server	tenant-job
 job	server attestation runs	console/routes/serverattestation/routes	platform-job
 job	session cleanup	console/server	platform-job
 job	sign-in housekeeping	console/routes/auth/routes	platform-job
+job	wazuh organizations	console/server	tenant-job
 listener-http	api/metrics_listener.go: /	api/metrics_listener	public
 listener-http	api/metrics_listener.go: GET /metrics	api/metrics_listener	platform
 listener-http	cdap/gateway.go: /cdap	cdap/gateway	transport
@@ -2067,3 +2076,4 @@ table	tenant_role_assignments	db/tenant_schema	identity
 table	tenant_role_permissions	db/tenant_schema	identity
 table	tenant_roles	db/tenant_schema	identity
 table	tenant_history_owners	db/tenant_schema	history
+table	wazuh_connections	console/wazuh/store	tenant-resource

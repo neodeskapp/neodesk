@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "token": "recorded-wazuh-token"
+  },
+  "error": 0
+ }
+}

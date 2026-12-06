@@ -29,6 +29,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securityalerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 )
 
 // step is one feature's part of the schema.
@@ -52,6 +53,8 @@ var steps = []step{
 	// what the tickets of NeoDesk Companion add to the tickets tables (A277)
 	{"tickets", tickets.Ensure},
 	{"mail intake", mailintake.Ensure},
+	// the connections to Wazuh servers
+	{"wazuh", wazuh.Ensure},
 	{"password links", passwordlinks.Ensure},
 	{"account tables", authn.EnsureAccountTables},
 	{"passkeys", passkeys.Ensure},

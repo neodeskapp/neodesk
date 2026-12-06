@@ -823,6 +823,10 @@
       {
        "count": 0,
        "name": "users"
+      },
+      {
+       "count": 0,
+       "name": "wazuh_connections"
       }
      ],
      "type": "SQLite"

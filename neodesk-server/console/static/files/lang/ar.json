@@ -2588,7 +2588,12 @@
     "field_pictures_deleted": "الصور المحذوفة",
     "action_usb_storage_plugged_in": "تم توصيل محرك USB",
     "action_disc_drive_used": "تم استخدام محرك أقراص",
-    "action_key_exchange_minimum_changed": "تم تغيير أقدم تبادل للمفاتيح"
+    "action_key_exchange_minimum_changed": "تم تغيير أقدم تبادل للمفاتيح",
+    "action_wazuh_connection_created": "Wazuh: أُضيف اتصال",
+    "action_wazuh_connection_changed": "Wazuh: عُدّل اتصال",
+    "action_wazuh_connection_deleted": "Wazuh: حُذف اتصال",
+    "action_wazuh_connection_tested": "Wazuh: اختُبر الاتصال",
+    "action_wazuh_connection_set_up": "Wazuh: أُعدّ مستخدمو NeoDesk"
   },
   "generator": {
     "errors": {
@@ -11939,6 +11944,8 @@
     "unsupported_shell": "الصدفة غير مدعومة. المسموح: {shells}",
     "input_too_large": "الإدخال كبير جدًا (الحد الأقصى {size})",
     "time_format": "يجب أن يكون {member} وقتًا بصيغة RFC 3339 مع منطقة زمنية، مثل {example}",
-    "min_version_whole_number": "يجب أن يكون min_version عددًا صحيحًا من 0 إلى {max}"
+    "min_version_whole_number": "يجب أن يكون min_version عددًا صحيحًا من 0 إلى {max}",
+    "wazuh_setup_running": "يعمل إعداد أو إزالة على هذا الاتصال الآن. حاول مجددًا عند انتهائه.",
+    "wazuh_connection_changed_meanwhile": "تغيّر الاتصال في هذه الأثناء. حمّله مجددًا وكرّر التغيير."
   }
 }

@@ -2581,7 +2581,12 @@
     "field_pictures_deleted": "Poistetut kuvat",
     "action_usb_storage_plugged_in": "USB-asema liitetty",
     "action_disc_drive_used": "Levyasemaa käytetty",
-    "action_key_exchange_minimum_changed": "Vanhin avaintenvaihto muutettu"
+    "action_key_exchange_minimum_changed": "Vanhin avaintenvaihto muutettu",
+    "action_wazuh_connection_created": "Wazuh: yhteys lisätty",
+    "action_wazuh_connection_changed": "Wazuh: yhteyttä muutettu",
+    "action_wazuh_connection_deleted": "Wazuh: yhteys poistettu",
+    "action_wazuh_connection_tested": "Wazuh: yhteys testattu",
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk-käyttäjät määritetty"
   },
   "generator": {
     "errors": {
@@ -11725,6 +11730,8 @@
     "unsupported_shell": "Komentotulkkia ei tueta. Sallitut: {shells}",
     "input_too_large": "Syöte on liian suuri (enintään {size})",
     "time_format": "Kentän {member} on oltava aika RFC 3339 -muodossa aikavyöhykkeen kanssa, esimerkiksi {example}",
-    "min_version_whole_number": "min_version on oltava kokonaisluku väliltä 0–{max}"
+    "min_version_whole_number": "min_version on oltava kokonaisluku väliltä 0–{max}",
+    "wazuh_setup_running": "Tälle yhteydelle on käynnissä määritys tai poisto. Yritä uudelleen, kun se on valmis.",
+    "wazuh_connection_changed_meanwhile": "Yhteys on muuttunut sillä välin. Lataa se uudelleen ja toista muutos."
   }
 }

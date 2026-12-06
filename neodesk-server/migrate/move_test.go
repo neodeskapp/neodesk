@@ -334,6 +334,10 @@ func fill(t *testing.T, sdb *store.DB, shape *store.Shape, ref reference) {
 					v = []string{"direct", "hold"}[i]
 				case "tenant_history_owners.disposition":
 					v = "direct"
+				// A Wazuh connection of an organization names it, one of
+				// the server names none (row 1's org_id is NULL)
+				case "wazuh_connections.scope":
+					v = []string{"organization", "server"}[i]
 				}
 				row[c.Name] = v
 				cols = append(cols, quoteIdent(c.Name))

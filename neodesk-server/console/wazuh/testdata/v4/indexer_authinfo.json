@@ -1,0 +1,21 @@
+{
+ "status": 200,
+ "body": {
+  "user": "User [name=neodesk, backend_roles=[], requestedTenant=null]",
+  "user_name": "neodesk",
+  "user_requested_tenant": null,
+  "remote_address": "10.213.0.1:36740",
+  "backend_roles": [],
+  "custom_attribute_names": [],
+  "roles": [
+   "own_index",
+   "neodesk_read"
+  ],
+  "tenants": {
+   "neodesk": true
+  },
+  "principal": null,
+  "peer_certificates": "0",
+  "sso_logout_url": null
+ }
+}

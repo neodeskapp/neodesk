@@ -267,6 +267,10 @@
   {
    "name": "users",
    "summary": "Console accounts: create, change, disable, delete"
+  },
+  {
+   "name": "wazuh",
+   "summary": "Connections to Wazuh servers: their test, the setup of NeoDesk's users and the roles they need"
   }
  ],
  "commands": [
@@ -12324,6 +12328,166 @@
    "route": "GET /api/reports/device-fields",
    "permission": "audit.view",
    "description": "Only the fields you see: restricted fields need \"See restricted device fields\", an organization's fields membership of it or a server-level role."
+  },
+  {
+   "name": "wazuh list",
+   "summary": "List the connections to Wazuh servers, with the passwords masked and what the last test found.",
+   "route": "GET /api/integrations/wazuh/connections",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh create",
+   "summary": "Connect a Wazuh server: its API, its indexer and the CA certificates both are checked against.",
+   "route": "POST /api/integrations/wazuh/connections",
+   "examples": [
+    "neodesk wazuh create -f name=Wazuh -f api_url=https://wazuh.example.com:55000 -f indexer_url=https://wazuh.example.com:9200 -f ca_certs=\"$(cat root-ca.pem)\""
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30) and sync (agents, alerts, vulnerabilities, sca, inventory). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh show",
+   "summary": "Show one connection with the result of its last test, the passwords masked.",
+   "route": "GET /api/integrations/wazuh/connections/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh update",
+   "summary": "Change a connection. Give the fields to change; a password sent as ******** stays as it is.",
+   "route": "PATCH /api/integrations/wazuh/connections/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "examples": [
+    "neodesk wazuh update <id> -F min_level=10"
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30) and sync (agents, alerts, vulnerabilities, sca, inventory). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh delete",
+   "summary": "Delete a connection; with an admin login, first remove the users and roles its setup made in Wazuh.",
+   "route": "DELETE /api/integrations/wazuh/connections/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "permission": "server.config",
+   "destructive": true,
+   "flags": [
+    {
+     "name": "api-admin",
+     "in": "body",
+     "type": "string",
+     "help": "a Wazuh API admin, like wazuh-wui",
+     "field": "api_user"
+    },
+    {
+     "name": "api-admin-password",
+     "in": "body",
+     "type": "string",
+     "help": "that admin's password",
+     "field": "api_password",
+     "secret": true
+    },
+    {
+     "name": "indexer-admin",
+     "in": "body",
+     "type": "string",
+     "help": "an indexer admin, like admin",
+     "field": "indexer_user"
+    },
+    {
+     "name": "indexer-admin-password",
+     "in": "body",
+     "type": "string",
+     "help": "that admin's password",
+     "field": "indexer_password",
+     "secret": true
+    }
+   ],
+   "description": "Without an admin login the objects the setup made stay in Wazuh, and the answer names them (left_in_wazuh). With one, exactly those objects are removed first; when that fails the connection stays. Give each admin with its password, or neither.",
+   "examples": [
+    "neodesk wazuh delete <id> --api-admin wazuh-wui --api-admin-password-stdin < api-admin.txt"
+   ]
+  },
+  {
+   "name": "wazuh test",
+   "summary": "Test a connection stage by stage: address, certificate, sign-in, version, each permission of the API user and each index the indexer user reads.",
+   "route": "POST /api/integrations/wazuh/connections/{id}/test",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "The answer lists every stage with ok, failed, warning or skipped, and names each missing or partly denied permission (missing_permissions) and each index pattern the indexer user can't read (unreadable_indices). It also says what this Wazuh version can do (capabilities) and why not where it can't. stored is false when the connection changed while the test ran.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh setup",
+   "summary": "Create NeoDesk's API user and indexer user on the Wazuh server with an admin login that is used once and not stored.",
+   "route": "POST /api/integrations/wazuh/connections/{id}/setup",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "api-admin",
+     "in": "body",
+     "type": "string",
+     "help": "a Wazuh API admin, like wazuh-wui",
+     "field": "api_user"
+    },
+    {
+     "name": "api-admin-password",
+     "in": "body",
+     "type": "string",
+     "help": "that admin's password",
+     "field": "api_password",
+     "secret": true
+    },
+    {
+     "name": "indexer-admin",
+     "in": "body",
+     "type": "string",
+     "help": "an indexer admin, like admin",
+     "field": "indexer_user"
+    },
+    {
+     "name": "indexer-admin-password",
+     "in": "body",
+     "type": "string",
+     "help": "that admin's password",
+     "field": "indexer_password",
+     "secret": true
+    }
+   ],
+   "examples": [
+    "neodesk wazuh setup <id> --api-admin wazuh-wui --api-admin-password-stdin < api-admin.txt"
+   ],
+   "description": "On the API it creates or repairs the policies, the role and the user, on the indexer the role, the user and its mapping, all named neodesk-<suffix> with a random suffix of the connection's own (see wazuh roles). Each user gets a new random password that only the connection keeps. On the API NeoDesk owns an object by name and id; on the indexer, which has no ids, it treats the objects of its random name as its own. A repeated setup takes policies and roles off its own role and user that it didn't put there. An object of those names the connection didn't make stops the setup before any change (collision). Give the API admin, the indexer admin or both, each with its password; run wazuh test afterwards.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh roles",
+   "summary": "Show the API role and the indexer role NeoDesk's Wazuh users need, to create them by hand.",
+   "route": "GET /api/integrations/wazuh/roles",
+   "permission": "server.config"
   }
  ],
  "excluded": [

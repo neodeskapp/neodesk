@@ -2575,7 +2575,12 @@
     "field_pictures_deleted": "삭제된 이미지",
     "action_usb_storage_plugged_in": "USB 드라이브 연결됨",
     "action_disc_drive_used": "디스크 드라이브 사용됨",
-    "action_key_exchange_minimum_changed": "가장 오래된 키 교환 변경됨"
+    "action_key_exchange_minimum_changed": "가장 오래된 키 교환 변경됨",
+    "action_wazuh_connection_created": "Wazuh: 연결 추가됨",
+    "action_wazuh_connection_changed": "Wazuh: 연결 변경됨",
+    "action_wazuh_connection_deleted": "Wazuh: 연결 삭제됨",
+    "action_wazuh_connection_tested": "Wazuh: 연결 테스트됨",
+    "action_wazuh_connection_set_up": "Wazuh: NeoDesk 사용자 설정됨"
   },
   "generator": {
     "errors": {
@@ -11719,6 +11724,8 @@
     "unsupported_shell": "지원되지 않는 셸입니다. 허용: {shells}",
     "input_too_large": "입력이 너무 큽니다(최대 {size})",
     "time_format": "{member}은(는) 시간대가 포함된 RFC 3339 형식의 시간이어야 합니다(예: {example})",
-    "min_version_whole_number": "min_version은 0부터 {max}까지의 정수여야 합니다"
+    "min_version_whole_number": "min_version은 0부터 {max}까지의 정수여야 합니다",
+    "wazuh_setup_running": "이 연결에서 설정 또는 제거가 진행 중입니다. 완료된 후 다시 시도하세요.",
+    "wazuh_connection_changed_meanwhile": "그 사이에 연결이 변경되었습니다. 다시 불러온 후 변경을 반복하세요."
   }
 }

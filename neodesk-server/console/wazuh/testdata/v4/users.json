@@ -1,0 +1,38 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "affected_items": [
+    {
+     "id": 1,
+     "username": "wazuh",
+     "allow_run_as": true,
+     "roles": [
+      1
+     ]
+    },
+    {
+     "id": 2,
+     "username": "wazuh-wui",
+     "allow_run_as": true,
+     "roles": [
+      1
+     ]
+    },
+    {
+     "id": 100,
+     "username": "neodesk",
+     "allow_run_as": false,
+     "roles": [
+      100
+     ]
+    }
+   ],
+   "total_affected_items": 3,
+   "total_failed_items": 0,
+   "failed_items": []
+  },
+  "message": "All specified users were returned",
+  "error": 0
+ }
+}

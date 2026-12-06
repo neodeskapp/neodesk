@@ -511,4 +511,9 @@ var auditRows = []def{
 	row(699, "user_update", Admin, 5, tAccount, "User changed (written by older versions)").historic(),
 	row(700, "user_updated", Admin, 5, tAccount, "User changed").bothFeeds(),
 	row(701, "wake_on_lan", Fleet, 3, tNone, "Wake-up packet sent"),
+	row(702, "wazuh_connection_changed", Admin, 7, tConfig, "Wazuh connection changed"),
+	row(703, "wazuh_connection_created", Admin, 7, tConfig, "Wazuh connection added"),
+	row(704, "wazuh_connection_deleted", Admin, 7, tConfig, "Wazuh connection deleted"),
+	row(705, "wazuh_connection_set_up", Admin, 7, tAuthChange, "NeoDesk's users set up on a Wazuh server"),
+	row(706, "wazuh_connection_tested", Admin, 3, tNone, "Wazuh connection tested"),
 }

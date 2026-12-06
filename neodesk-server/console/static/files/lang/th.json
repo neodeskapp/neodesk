@@ -2581,7 +2581,12 @@
     "field_pictures_deleted": "รูปภาพที่ลบ",
     "action_usb_storage_plugged_in": "เสียบไดรฟ์ USB",
     "action_disc_drive_used": "ใช้ไดรฟ์แผ่นดิสก์",
-    "action_key_exchange_minimum_changed": "เปลี่ยนการแลกเปลี่ยนคีย์ที่เก่าที่สุดแล้ว"
+    "action_key_exchange_minimum_changed": "เปลี่ยนการแลกเปลี่ยนคีย์ที่เก่าที่สุดแล้ว",
+    "action_wazuh_connection_created": "Wazuh: เพิ่มการเชื่อมต่อแล้ว",
+    "action_wazuh_connection_changed": "Wazuh: แก้ไขการเชื่อมต่อแล้ว",
+    "action_wazuh_connection_deleted": "Wazuh: ลบการเชื่อมต่อแล้ว",
+    "action_wazuh_connection_tested": "Wazuh: ทดสอบการเชื่อมต่อแล้ว",
+    "action_wazuh_connection_set_up": "Wazuh: ตั้งค่าผู้ใช้ NeoDesk แล้ว"
   },
   "generator": {
     "errors": {
@@ -11725,6 +11730,8 @@
     "unsupported_shell": "ไม่รองรับเชลล์นี้ ที่อนุญาต: {shells}",
     "input_too_large": "ข้อมูลที่ป้อนใหญ่เกินไป (สูงสุด {size})",
     "time_format": "{member} ต้องเป็นเวลาในรูปแบบ RFC 3339 พร้อมเขตเวลา เช่น {example}",
-    "min_version_whole_number": "min_version ต้องเป็นจำนวนเต็มตั้งแต่ 0 ถึง {max}"
+    "min_version_whole_number": "min_version ต้องเป็นจำนวนเต็มตั้งแต่ 0 ถึง {max}",
+    "wazuh_setup_running": "กำลังตั้งค่าหรือลบการเชื่อมต่อนี้อยู่ ลองอีกครั้งเมื่อเสร็จแล้ว",
+    "wazuh_connection_changed_meanwhile": "การเชื่อมต่อเปลี่ยนไปในระหว่างนี้ โหลดใหม่แล้วทำการเปลี่ยนแปลงอีกครั้ง"
   }
 }

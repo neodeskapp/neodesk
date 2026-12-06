@@ -1,0 +1,16 @@
+{
+ "status": 403,
+ "body": {
+  "error": {
+   "root_cause": [
+    {
+     "type": "security_exception",
+     "reason": "no permissions for [indices:data/read/search] and User [name=neodesk, backend_roles=[], requestedTenant=null]"
+    }
+   ],
+   "type": "security_exception",
+   "reason": "no permissions for [indices:data/read/search] and User [name=neodesk, backend_roles=[], requestedTenant=null]"
+  },
+  "status": 403
+ }
+}

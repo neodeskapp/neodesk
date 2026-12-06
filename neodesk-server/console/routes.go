@@ -76,6 +76,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/trends"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/uishell"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/users"
+	wazuhroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/wazuh"
 )
 
 // The route groups of the client API port (API_PORT), on a router of its
@@ -193,6 +194,7 @@ func registerRoutes(d *kit.Deps, backups *backup.Service) {
 	dashboardroutes.Register(d)               // the overview's boards: each account's own and the shared ones
 	integrationroutes.Register(d)             // webhooks, notification channels and their delivery log
 	mailintakeroutes.Register(d)              // the mailboxes that open tickets from mails
+	wazuhroutes.Register(d)                   // the connections to Wazuh servers, their test and setup
 	devicelogin.Register(d)                   // NeoDesk Desktop's sign-in through the console (Allow page)
 	sitesroutes.Register(d)                   // sites and relay nodes; after the device group, whose scope check guards /api/devices/{id}/site
 	addressbookroutes.Register(d)             // shared address books, their members and rules

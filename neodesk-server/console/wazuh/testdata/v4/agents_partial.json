@@ -1,0 +1,47 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "affected_items": [
+    {
+     "os": {
+      "arch": "x86_64",
+      "major": "2023",
+      "name": "Amazon Linux",
+      "platform": "amzn",
+      "uname": "Linux |wazuh.manager |6.8.0-137-generic |#137-Ubuntu SMP PREEMPT_DYNAMIC Fri Jul 17 20:28:23 UTC 2026 |x86_64",
+      "version": "2023"
+     },
+     "id": "000",
+     "registerIP": "127.0.0.1",
+     "dateAdd": "2026-12-05T21:36:24+00:00",
+     "status_code": 0,
+     "lastKeepAlive": "9999-12-31T23:59:59+00:00",
+     "version": "Wazuh v4.14.11",
+     "manager": "wazuh.manager",
+     "node_name": "node01",
+     "status": "active",
+     "ip": "127.0.0.1",
+     "group_config_status": "synced",
+     "name": "wazuh.manager"
+    }
+   ],
+   "total_affected_items": 1,
+   "total_failed_items": 1,
+   "failed_items": [
+    {
+     "error": {
+      "code": 1701,
+      "message": "Agent does not exist",
+      "remediation": "Please, use `GET /agents?select=id,name` to find all available agents"
+     },
+     "id": [
+      "999"
+     ]
+    }
+   ]
+  },
+  "message": "Some agents information was not returned",
+  "error": 2
+ }
+}
