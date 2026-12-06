@@ -182,6 +182,11 @@ func TestSignInOf(t *testing.T) {
 		{"api_login_failed", "Client: abc", "", SignIn{Method: "password", Channel: "client"}},
 		{"api_login_success_totp_bypassed", "Client: abc (RUSTDESK_API_DISABLE_TOTP=true)", "", SignIn{Method: "password", Channel: "client"}},
 		{"operator_login", "Operator login from NeoDesk Desktop (x)", "", SignIn{Method: "password", Channel: "operator"}},
+		// a user name, address or browser that holds the letters names no method
+		{"api_login_failed", "User: samlee", "", SignIn{Method: "password", Channel: "client"}},
+		{"api_login_failed", "Account disabled: oidcfan", "", SignIn{Method: "password", Channel: "client"}},
+		{"login_failed", "Username collision: passkeyuser; ip=1.2.3.4", "", SignIn{Method: "password", Channel: "console"}},
+		{"login", "User logged in; ip=1.2.3.4; ua=SAMLBrowser/1.0 oidc", "", SignIn{Method: "password", Channel: "console"}},
 	} {
 		if got := signInOf(tc.action, tc.details, tc.provider); got != tc.want {
 			t.Errorf("%s %q %q: %+v, want %+v", tc.action, tc.details, tc.provider, got, tc.want)

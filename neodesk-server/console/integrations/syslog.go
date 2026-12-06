@@ -538,7 +538,7 @@ func summarySeverity(v any) (int, bool) {
 }
 
 // syslogMessage is the header and the payload as JSON or CEF. The JSON
-// carries the device's field values (fieldsFor); a CEF line has no place
+// carries the device's field values (FieldsFor); a CEF line has no place
 // for keys of its own and leaves them out.
 func syslogMessage(ctx context.Context, s *Service, t *Target, st SyslogSettings, deliveryID string, ev Event) ([]byte, error) {
 	host := st.Hostname
@@ -559,7 +559,7 @@ func syslogMessage(ctx context.Context, s *Service, t *Target, st SyslogSettings
 	case "cef":
 		body = []byte(cefLine(ev, version, sev))
 	default:
-		ev = s.fieldsFor(ctx, t, ev)
+		ev = s.FieldsFor(ctx, t, ev)
 		var err error
 		body, err = json.Marshal(Payload{Version: PayloadVersion, DeliveryID: deliveryID, Event: ev, Server: ServerRef{Name: name, URL: base}})
 		if err != nil {

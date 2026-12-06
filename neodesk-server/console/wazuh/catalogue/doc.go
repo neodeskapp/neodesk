@@ -49,8 +49,8 @@
 //
 // For the generator: Wazuh tries a rule's children in order and takes the
 // first that matches before it falls back to the parent, and a field the
-// event doesn't have fails a match even with negate="yes", where the
-// predicates here count a missing field as a negated match. Every valid
+// event doesn't have fails a match even with negate="yes"; Reach walks a
+// line the same way. Every valid
 // event has event.type and event.category (Check requires them), so the
 // tree holds for valid events. The generator (package pack) writes each
 // match as PCRE2, case-sensitive, anchored and with the value escaped

@@ -274,7 +274,7 @@ func (s *Service) send(ctx context.Context, t *Target, deliveryID string, ev Eve
 	}
 	if t.Kind == KindWebhook {
 		// the notification channels' messages leave the fields out
-		ev = s.fieldsFor(ctx, t, ev)
+		ev = s.FieldsFor(ctx, t, ev)
 	}
 	p := Payload{Version: PayloadVersion, DeliveryID: deliveryID, Event: ev, Server: ServerRef{Name: s.ServerName(), URL: s.BaseURL()}}
 	body, err := json.Marshal(p)

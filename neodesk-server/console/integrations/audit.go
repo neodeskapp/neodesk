@@ -91,14 +91,22 @@ func signInOf(action, details, provider string) SignIn {
 	case action == "operator_login":
 		s.Channel = "operator"
 	}
+	// The method is named before the first ": " or "; " ("SAML: no
+	// account for ...", "User logged in via OIDC; ip=..."). What follows
+	// can be a user name, an address or a browser, which may hold the
+	// same letters ("User: samlee").
+	head := d
+	if i := strings.IndexAny(head, ":;"); i >= 0 {
+		head = head[:i]
+	}
 	switch {
-	case strings.Contains(d, "saml"):
+	case strings.Contains(head, "saml"):
 		s.Method = "saml"
-	case strings.Contains(d, "oidc"):
+	case strings.Contains(head, "oidc"):
 		s.Method = "oidc"
-	case strings.Contains(d, "(passkey") || strings.HasPrefix(d, "passkey") || strings.Contains(d, "(passkey)"):
+	case strings.Contains(head, "passkey"):
 		s.Method = "passkey"
-	case provider == "ldap" || strings.HasPrefix(d, "directory"):
+	case provider == "ldap" || strings.HasPrefix(head, "directory"):
 		s.Method = "ldap"
 	}
 	for _, marker := range []string{"(2fa: ", "method: "} {

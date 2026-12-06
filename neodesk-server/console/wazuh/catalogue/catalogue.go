@@ -58,7 +58,8 @@ const (
 )
 
 // Predicate is one condition of a rule on a field of the event: the field
-// has the value, or with Negate has another value or is missing.
+// has the value, or with Negate has another value. A field the event
+// doesn't have fails both, as in Wazuh.
 type Predicate struct {
 	Field  string
 	Value  string

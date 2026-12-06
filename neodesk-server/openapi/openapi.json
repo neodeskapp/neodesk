@@ -116384,6 +116384,13 @@
      "data": {
       "type": "object",
       "description": "More about it; the members depend on the type"
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "wazuh"
+      ],
+      "description": "Where the event's data came from when it isn't NeoDesk itself: wazuh for what NeoDesk made of data it read from Wazuh. Left out for NeoDesk's own events."
      }
     },
     "required": [

@@ -1,7 +1,9 @@
 package integrations
 
 import (
+	"bytes"
 	"encoding/json"
+	"reflect"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
@@ -94,7 +96,7 @@ type Device struct {
 	// Fields are the device's values of the fields admins defined, by key
 	// as JSON gives them ("customer": "Acme", "warranty_until":
 	// "2027-01-31"). Only webhooks and syslog targets with JSON get them,
-	// filled per target when it is delivered (fieldsFor): never a
+	// filled per target when it is delivered (FieldsFor): never a
 	// restricted field, and for a target of an organization only the
 	// fields of the server and of that organization. The queue never
 	// stores them.
@@ -118,11 +120,104 @@ type Event struct {
 	// console; Emit makes it absolute.
 	Link string         `json:"link,omitempty"`
 	Data map[string]any `json:"data,omitempty"`
+	// Source is where the event's data came from: "" for NeoDesk itself,
+	// SourceWazuh for what NeoDesk imported from Wazuh (a Wazuh alert
+	// raised as a NeoDesk alert). The Wazuh target never sends an event of
+	// SourceWazuh back, so nothing loops between the two.
+	Source string `json:"source,omitempty"`
 
 	// Key, when set, makes Emit keep only the first event with this key
 	// (a session row the signal server reports twice).
 	Key string `json:"-"`
+
+	// rawData is data as the queue stored it, for ExactData.
+	rawData json.RawMessage
 }
+
+// UnmarshalJSON reads an event as the queue stores it and keeps its data
+// as written too, for ExactData. Data itself holds numbers as float64,
+// as the readers of events expect.
+func (e *Event) UnmarshalJSON(b []byte) error {
+	type plain Event
+	var p struct {
+		plain
+		Data json.RawMessage `json:"data,omitempty"`
+	}
+	if err := json.Unmarshal(b, &p); err != nil {
+		return err
+	}
+	*e = Event(p.plain)
+	e.Data, e.rawData = nil, nil
+	if len(p.Data) > 0 && string(p.Data) != "null" {
+		if err := json.Unmarshal(p.Data, &e.Data); err != nil {
+			return err
+		}
+		e.rawData = append(json.RawMessage(nil), p.Data...)
+	}
+	return nil
+}
+
+// ExactData is the event's data with every number as it was written
+// (json.Number): a float64 can't hold every whole number above 2^53, and
+// Data read from the queue has float64. Objects are map[string]any and
+// lists []any. An event that was not read from the queue gives Data
+// written as JSON and read back the same way; a value JSON can't hold is
+// left out.
+func (e Event) ExactData() map[string]any {
+	if e.rawData != nil {
+		if m, err := decodeExact(e.rawData); err == nil {
+			// data changed after it was read: the raw copy is stale
+			if obj, ok := m.(map[string]any); ok && reflect.DeepEqual(asRead(obj), any(e.Data)) {
+				return obj
+			}
+		}
+	}
+	out := make(map[string]any, len(e.Data))
+	for k, v := range e.Data {
+		b, err := json.Marshal(v)
+		if err != nil {
+			continue
+		}
+		if x, err := decodeExact(b); err == nil {
+			out[k] = x
+		}
+	}
+	return out
+}
+
+// asRead is exact data as Data holds it: numbers as float64.
+func asRead(v any) any {
+	switch v := v.(type) {
+	case json.Number:
+		f, _ := v.Float64()
+		return f
+	case map[string]any:
+		out := make(map[string]any, len(v))
+		for k, x := range v {
+			out[k] = asRead(x)
+		}
+		return out
+	case []any:
+		out := make([]any, len(v))
+		for i, x := range v {
+			out[i] = asRead(x)
+		}
+		return out
+	}
+	return v
+}
+
+func decodeExact(b []byte) (any, error) {
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.UseNumber()
+	var x any
+	err := dec.Decode(&x)
+	return x, err
+}
+
+// SourceWazuh marks an event made of data imported from Wazuh
+// (Event.Source).
+const SourceWazuh = "wazuh"
 
 // Payload is the JSON body of a webhook delivery.
 type Payload struct {

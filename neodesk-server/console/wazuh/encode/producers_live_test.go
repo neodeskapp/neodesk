@@ -1,0 +1,172 @@
+package encode
+
+import (
+	"context"
+	"encoding/json"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/events"
+)
+
+// The producers that are cheap to run in a test build their events here
+// with their own code: the audit feed's AuditEvent and the bridge from
+// the server's bus, through Emit and the queue. The encoder must make the
+// same line of each as of the hand-written copy in producerEvents, but
+// for the event's id and time, so a producer that renames a key fails
+// this test instead of leaving the copies green.
+func TestProducersMatchTheFixtures(t *testing.T) {
+	ctx := context.Background()
+	db := storetest.Prepare(t, storetest.SQLite(t), storetest.GoServerFirst)
+	if err := integrations.Ensure(ctx, db); err != nil {
+		t.Fatal(err)
+	}
+	exec := func(q string, args ...any) {
+		t.Helper()
+		if _, err := db.Exec(ctx, q, args...); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	exec(`INSERT INTO users (id, username, password_hash, role) VALUES (7, 'olga', 'x', 'admin'), (12, 'kbviewer', 'x', 'viewer')`)
+	s := integrations.New(integrations.Options{DB: db, BaseURL: func() string { return base }})
+	fixtures := producerEvents()
+
+	compare := func(ty integrations.Type, got integrations.Event) {
+		t.Helper()
+		want := leaves(t, mustEncode(t, queued(t, fixtures[ty]), inputFor(ty)))
+		have := leaves(t, mustEncode(t, got, inputFor(ty)))
+		for _, m := range []map[string]any{want, have} {
+			delete(m, "neodesk.event.id")
+			delete(m, "neodesk.event.time")
+		}
+		if !reflect.DeepEqual(want, have) {
+			t.Errorf("%s: the producer's event encodes to\n%v\nthe fixture to\n%v", ty, have, want)
+		}
+	}
+
+	// the audit feed
+	for ty, fx := range fixtures {
+		if ty != integrations.AuditEntry && ty[:min(len(ty), 7)] != "signin." {
+			continue
+		}
+		d := fx.Data["audit"].(integrations.AuditData)
+		e := auditlog.Stored{ID: d.ID, CreatedAt: d.CreatedAt, UserID: d.UserID, Action: d.Action, Details: d.Details,
+			IP: d.IP, TargetUserID: d.TargetUserID, Seq: d.Seq, PrevHash: d.PrevHash, Hash: d.Hash}
+		ev := s.AuditEvent(ctx, e)
+		ev.Link = base + ev.Link // as Emit makes it absolute
+		compare(ty, ev)
+		compare(ty, queued(t, ev))
+	}
+
+	// The audit fixtures use the feed's own AuditData, so a renamed key
+	// changes both sides: hold every field the encoder reads from the feed
+	// to its value.
+	ev := s.AuditEvent(ctx, auditlog.Stored{ID: 1, CreatedAt: "2026-12-05T10:15:00.123000Z", UserID: ptr(int64(7)),
+		Action: "role_changed", Details: ptr("viewer to admin"), IP: ptr("198.51.100.7"), TargetUserID: ptr(int64(12)),
+		Seq: 4711, PrevHash: "cd", Hash: "ab"})
+	v := leaves(t, mustEncode(t, queued(t, ev), input()))
+	for p, want := range map[string]any{"neodesk.actor.id": "7", "neodesk.actor.name": "olga", "neodesk.actor.ip": "198.51.100.7",
+		"neodesk.target_user.id": "12", "neodesk.target_user.name": "kbviewer", "neodesk.audit.seq": json.Number("4711"),
+		"neodesk.audit.hash": "ab", "neodesk.audit.prev_hash": "cd", "neodesk.audit.action": "role_changed",
+		"neodesk.audit.details": "viewer to admin", "neodesk.event.time": "2026-12-05T10:15:00.123Z"} {
+		if v[p] != want {
+			t.Errorf("audit feed: %s is %v, want %v", p, v[p], want)
+		}
+	}
+	ev = s.AuditEvent(ctx, auditlog.Stored{ID: 2, CreatedAt: "2026-12-05T10:15:00.123000Z", UserID: ptr(int64(7)),
+		Action: "totp_failed", Details: ptr("Method: recovery"), Seq: 4712, PrevHash: "ab", Hash: "ef"})
+	v = leaves(t, mustEncode(t, queued(t, ev), input()))
+	if v["neodesk.signin.second_factor"] != "recovery" || v["neodesk.signin.channel"] != "console" || v["neodesk.signin.method"] != "password" {
+		t.Errorf("audit feed sign-in: %v", v)
+	}
+
+	// the bridge: devices the server doesn't have first, then the rest
+	bus := events.NewBus()
+	bctx, cancel := context.WithCancel(ctx)
+	done := make(chan struct{})
+	go func() { s.Bridge(bctx, bus); close(done) }()
+	defer func() { cancel(); <-done }()
+	for bus.Count() == 0 {
+		time.Sleep(time.Millisecond)
+	}
+	publish := func(ty events.EventType, data map[string]string) {
+		bus.Publish(events.Event{Type: ty, Data: data})
+	}
+	publish(events.EventPeerDeleted, map[string]string{"id": "123456789", "hard": "true"})
+	publish(events.EventEnrollmentPending, map[string]string{"device_id": "123456789", "ip": "203.0.113.20"})
+	got := queuedEvents(t, db, 2)
+
+	exec(`INSERT INTO peers (id, hostname) VALUES ('123456789', 'pc-01'), ('123456790', 'pc-01')`)
+	exec(`INSERT INTO organizations (id, name, slug) VALUES ('3', 'Acme', 'acme')`)
+	exec(`INSERT INTO org_devices (org_id, device_id) VALUES ('3', '123456789'), ('3', '123456790')`)
+	publish(events.EventPeerOnline, map[string]string{"id": "123456789"})
+	publish(events.EventPeerOffline, map[string]string{"id": "123456789"})
+	publish(events.EventPeerIDChanged, map[string]string{"old_id": "123456789", "new_id": "123456790", "source": "console"})
+	publish("help_request", map[string]string{"id": "hr1", "device_id": "123456789", "status": "pending",
+		"message": "Printer does not print", "hostname": "pc-01", "org_id": "3"})
+	publish("help_request", map[string]string{"id": "hr1", "device_id": "123456789", "status": "resolved", "handled_by": "olga"})
+	publish(events.EventConnectionStarted, map[string]string{"host_id": "123456789", "session_id": "5501", "peer_id": "987654321",
+		"peer_name": "Olga Operator", "username": "olga", "transport": "relay"})
+	wf := map[string]string{"workflow_id": "wf1", "workflow": "Nightly checks", "step": "s3", "message": "Disk check failed on 2 devices",
+		"devices": "123456789,123456790", "started_by": "olga", "org_id": "3"}
+	publish(events.EventWorkflowMessage, wf)
+	wfa := map[string]string{"severity": "warning"}
+	for k, v := range wf {
+		wfa[k] = v
+	}
+	publish(events.EventWorkflowAlert, wfa)
+	got = queuedEvents(t, db, 10)
+
+	seen := map[integrations.Type]bool{}
+	for _, ev := range got {
+		seen[ev.Type] = true
+		compare(ev.Type, ev)
+	}
+	for _, ty := range []integrations.Type{integrations.DeviceDeleted, integrations.JoinRequested, integrations.DeviceOnline,
+		integrations.DeviceOffline, integrations.DeviceIDChanged, integrations.HelpRequestOpened, integrations.HelpRequestClosed,
+		integrations.SessionStarted, integrations.WorkflowMessage, integrations.WorkflowAlert} {
+		if !seen[ty] {
+			t.Errorf("the bridge queued no %s", ty)
+		}
+	}
+}
+
+// queuedEvents waits until the queue holds n events and reads them as a
+// sink gets them.
+func queuedEvents(t *testing.T, db *store.DB, n int) []integrations.Event {
+	t.Helper()
+	var out []integrations.Event
+	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(10 * time.Millisecond) {
+		out = nil
+		rows, err := db.Query(context.Background(), `SELECT body FROM integration_events ORDER BY id`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for rows.Next() {
+			var body string
+			if err := rows.Scan(&body); err != nil {
+				t.Fatal(err)
+			}
+			var ev integrations.Event
+			if err := json.Unmarshal([]byte(body), &ev); err != nil {
+				t.Fatal(err)
+			}
+			out = append(out, ev)
+		}
+		rows.Close()
+		if len(out) >= n {
+			return out
+		}
+	}
+	var types []integrations.Type
+	for _, ev := range out {
+		types = append(types, ev.Type)
+	}
+	t.Fatalf("the queue holds %d events (%v), want %d", len(out), types, n)
+	return nil
+}

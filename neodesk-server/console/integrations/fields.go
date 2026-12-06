@@ -18,10 +18,11 @@ func fieldViewer(t *Target) *devicefields.Viewer {
 	return devicefields.Outside
 }
 
-// fieldsFor is ev with its device's field values as the target may see
-// them, read now. An event without a device, a server without the fields
+// FieldsFor is ev with its device's field values as the target may see
+// them, read now. Sinks of other packages (the Wazuh target) call it as
+// the webhooks and syslog targets do. An event without a device, a server without the fields
 // service, or a device without values gives ev without fields.
-func (s *Service) fieldsFor(ctx context.Context, t *Target, ev Event) Event {
+func (s *Service) FieldsFor(ctx context.Context, t *Target, ev Event) Event {
 	if ev.Device == nil {
 		return ev
 	}
