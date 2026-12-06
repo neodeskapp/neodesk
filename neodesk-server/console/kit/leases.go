@@ -65,6 +65,9 @@ const (
 	// events, in the order of the audit log's chain
 	// (integrations.Service.RunAuditFeed)
 	LeaseAuditForward = "audit-forward"
+	// LeaseSessionEvents: turning the starts and ends of remote sessions
+	// into integration events (integrations.Service.RunSessionFeed)
+	LeaseSessionEvents = "session-events"
 )
 
 // Held reports whether this instance runs the job of the lease name now.

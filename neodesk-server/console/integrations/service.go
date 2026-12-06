@@ -130,6 +130,8 @@ type Service struct {
 	nudge chan struct{}
 	// auditNudge wakes the audit feed (PokeAudit)
 	auditNudge chan struct{}
+	// sessionNudge wakes the session feed (PokeSessions)
+	sessionNudge chan struct{}
 	// idleAdvanced is when the audit feed last moved its cursor with no
 	// target wanting the entries
 	idleAdvanced time.Time
@@ -164,7 +166,7 @@ func New(o Options) *Service {
 		o.Version = func() string { return "" }
 	}
 	s := &Service{
-		o: o, id: uuid.NewString(), nudge: make(chan struct{}, 1), auditNudge: make(chan struct{}, 1), sinks: map[string]Sink{},
+		o: o, id: uuid.NewString(), nudge: make(chan struct{}, 1), auditNudge: make(chan struct{}, 1), sessionNudge: make(chan struct{}, 1), sinks: map[string]Sink{},
 		jitter: func() float64 { return rand.Float64()*2 - 1 },
 	}
 	s.AddSink(&endpoints{s: s})
@@ -277,6 +279,17 @@ func (s *Service) Emit(ctx context.Context, ev Event) {
 
 func (s *Service) emit(ctx context.Context, ev Event) (Event, error) {
 	ctx = context.WithoutCancel(ctx)
+	ev = s.prepare(ctx, ev)
+	if _, err := s.insertEvent(ctx, s.o.DB, ev); err != nil {
+		return ev, err
+	}
+	s.poke()
+	return ev, nil
+}
+
+// prepare fills what Emit fills: the id, the time, the device's name and
+// organization, the absolute link.
+func (s *Service) prepare(ctx context.Context, ev Event) Event {
 	if ev.ID == "" {
 		// time-ordered: events emitted one after the other sort in that
 		// order (the ordered sinks deliver by it)
@@ -307,9 +320,16 @@ func (s *Service) emit(ctx context.Context, ev Event) (Event, error) {
 			ev.Link = ""
 		}
 	}
+	return ev
+}
+
+// insertEvent writes a prepared event into the queue with q (the database
+// or a transaction) and reports whether it was new: an event whose id or
+// key the queue has is left out.
+func (s *Service) insertEvent(ctx context.Context, q store.Querier, ev Event) (bool, error) {
 	body, err := ev.marshal()
 	if err != nil {
-		return ev, err
+		return false, err
 	}
 	deviceID := ""
 	if ev.Device != nil {
@@ -319,14 +339,14 @@ func (s *Service) emit(ctx context.Context, ev Event) (Event, error) {
 	if ev.Key != "" {
 		key = ev.Key
 	}
-	_, err = s.o.DB.Exec(ctx, `INSERT INTO integration_events (id, type, occurred_ms, org_id, device_id, body, dedupe_key, state, created_ms)
+	res, err := q.Exec(ctx, `INSERT INTO integration_events (id, type, occurred_ms, org_id, device_id, body, dedupe_key, state, created_ms)
 		VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?) ON CONFLICT DO NOTHING`,
 		ev.ID, string(ev.Type), ms(ev.OccurredAt.Time), ev.OrganizationID, deviceID, string(body), key, ms(s.o.Now()))
 	if err != nil {
-		return ev, err
+		return false, err
 	}
-	s.poke()
-	return ev, nil
+	n, _ := res.RowsAffected()
+	return n > 0, nil
 }
 
 func (s *Service) deviceName(ctx context.Context, id string) string {

@@ -306,7 +306,9 @@ func grantLabel(g *guestGrant) string {
 // of the bridge's account, for a guest the one of the account that made
 // the link, so its client features hold the guest's session as well, and
 // a guest's without an account for a link that names none. The proof says
-// whether the browser came over HTTPS, which a caller secret needs.
+// whether the browser came over HTTPS, which a caller secret needs, and the
+// browser's address as the console read it, which the sessions record as
+// the operator's.
 func (b *bridge) dialAndRead(ctx context.Context) {
 	defer b.wg.Done()
 	tcp, err := b.s.opts.Dial(ctx, "tcp", b.target)
@@ -319,7 +321,7 @@ func (b *bridge) dialAndRead(ctx context.Context) {
 		case b.guest != nil:
 			userID = b.guest.creatorID()
 		}
-		if proof := b.s.opts.SignalProof(userID, consoleSession, b.https); len(proof) > 0 {
+		if proof := b.s.opts.SignalProof(userID, consoleSession, b.https, b.ip); len(proof) > 0 {
 			if _, err = tcp.Write(proof); err != nil {
 				_ = tcp.Close()
 			}

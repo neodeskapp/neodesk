@@ -2,8 +2,6 @@ package integrations
 
 import (
 	"context"
-	"database/sql"
-	"strconv"
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
@@ -16,7 +14,7 @@ import (
 const bridgeBuffer = 8192
 
 // Bridge puts the events of the server's bus (devices online and offline,
-// join requests, help requests, remote sessions) into the queue until ctx
+// join requests, help requests) into the queue until ctx
 // ends. Only events this instance published are taken: in a cluster each
 // instance queues its own. A nil bus does nothing.
 func (s *Service) Bridge(ctx context.Context, bus *events.Bus) {
@@ -84,25 +82,10 @@ func (s *Service) translate(ctx context.Context, ev events.Event) (Event, bool) 
 		}
 		out.Device, out.Link = device(d["device_id"]), HelpRequestsLink()
 		out.Key = string(out.Type) + ":" + d["id"]
-	case events.EventConnectionStarted:
-		out.Type, out.Device, out.Link = SessionStarted, device(d["host_id"]), DeviceLink(d["host_id"])
-		out.Data = map[string]any{
-			"session_id": d["session_id"], "from_id": d["peer_id"], "from_name": d["peer_name"],
-			"username": d["username"], "transport": d["transport"],
-		}
-		out.Key = "session.started:" + d["session_id"]
-	case events.EventConnectionEnded:
-		var id int64
-		var host, peer, user string
-		err := s.o.DB.QueryRow(ctx, `SELECT id, host_id, peer_id, COALESCE(username, '') FROM peer_connection_sessions
-			WHERE relay_uuid = ? ORDER BY id DESC LIMIT 1`, d["relay_uuid"]).Scan(&id, &host, &peer, &user)
-		if err == sql.ErrNoRows || err != nil {
-			return out, false // a relay session with no session row (a file transfer, a probe)
-		}
-		sid := strconv.FormatInt(id, 10)
-		out.Type, out.Device, out.Link = SessionEnded, device(host), DeviceLink(host)
-		out.Data = map[string]any{"session_id": sid, "from_id": peer, "username": user}
-		out.Key = "session.ended:" + sid
+	case events.EventConnectionStarted, events.EventConnectionEnded:
+		// the session feed reads the session's row (sessions.go)
+		s.PokeSessions()
+		return out, false
 	case events.EventWorkflowAlert, events.EventWorkflowMessage:
 		out.Type = WorkflowMessage
 		if ev.Type == events.EventWorkflowAlert {

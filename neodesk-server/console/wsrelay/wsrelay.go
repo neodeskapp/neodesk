@@ -121,8 +121,9 @@ type Options struct {
 	// the bridge as any client. https says whether the browser's upgrade
 	// came over HTTPS (ws.Upgrade.Secure): the signal server hands a
 	// caller secret to the bridge, which passes it on to the browser, only
-	// then.
-	SignalProof func(userID int64, consoleSession string, https bool) []byte
+	// then. clientIP is the browser's address as the console read it
+	// (TRUST_PROXY), which the signal server records as the operator's.
+	SignalProof func(userID int64, consoleSession string, https bool, clientIP string) []byte
 	// RelayHost and RelayPort are the relay server's TCP address
 	// (WS_HBBR_HOST, default localhost; WS_HBBR_PORT, default 21117). A
 	// loopback host is replaced at New by the first IPv4 address of

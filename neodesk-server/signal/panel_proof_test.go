@@ -205,9 +205,9 @@ func TestTheBridgeGetsTheSecretOnlyForASignedInViewerOnHTTPS(t *testing.T) {
 		proof  []byte
 		secret bool
 	}{
-		{"signed-in viewer on HTTPS", srv.PanelProofForBrowser(9, handle, true), true},
-		{"signed-in viewer without HTTPS", srv.PanelProofForBrowser(9, handle, false), false},
-		{"guest on HTTPS", srv.PanelProofForBrowser(7, "", true), false},
+		{"signed-in viewer on HTTPS", srv.PanelProofForBrowser(9, handle, true, ""), true},
+		{"signed-in viewer without HTTPS", srv.PanelProofForBrowser(9, handle, false, ""), false},
+		{"guest on HTTPS", srv.PanelProofForBrowser(7, "", true, ""), false},
 	} {
 		rr, err := relayRequestOverTCPWithUUID(t, addr, c.proof, "WEBSECR01", fmt.Sprintf("panel-proof-secret-%d-WEBSECR01", i))
 		if err != nil || rr.RefuseReason != "" {
@@ -242,17 +242,20 @@ func TestTheProofSaysWhetherTheBrowserCameOverHTTPS(t *testing.T) {
 		want panelClaims
 		ok   bool
 	}{
-		{"account, session and HTTPS", message(srv.PanelProofForBrowser(9, handle, true)), panelClaims{9, handle, true}, true},
-		{"account and HTTPS", message(srv.PanelProofForBrowser(9, "", true)), panelClaims{9, "", true}, true},
-		{"guest on HTTPS", message(srv.PanelProofForBrowser(0, "", true)), panelClaims{0, "", true}, true},
-		{"without HTTPS", message(srv.PanelProofForBrowser(9, handle, false)), panelClaims{9, handle, false}, true},
+		{"account, session and HTTPS", message(srv.PanelProofForBrowser(9, handle, true, "")), panelClaims{9, handle, true, ""}, true},
+		{"account and HTTPS", message(srv.PanelProofForBrowser(9, "", true, "")), panelClaims{9, "", true, ""}, true},
+		{"guest on HTTPS", message(srv.PanelProofForBrowser(0, "", true, "")), panelClaims{0, "", true, ""}, true},
+		{"without HTTPS", message(srv.PanelProofForBrowser(9, handle, false, "")), panelClaims{9, handle, false, ""}, true},
+		{"browser address", message(srv.PanelProofForBrowser(9, handle, true, "198.51.100.7")), panelClaims{9, handle, true, "198.51.100.7"}, true},
+		{"browser address without HTTPS", message(srv.PanelProofForBrowser(0, "", false, "2001:db8::7")), panelClaims{0, "", false, "2001:db8::7"}, true},
+		{"no address", message(srv.PanelProofForBrowser(9, "", true, "not-an-ip")), panelClaims{9, "", true, ""}, true},
 	} {
 		got, ok := srv.readPanel(c.msg)
 		if ok != c.ok || got != c.want {
 			t.Errorf("%s: %+v %v, want %+v %v", c.name, got, ok, c.want, c.ok)
 		}
 	}
-	bad := message(srv.PanelProofForBrowser(9, handle, false))
+	bad := message(srv.PanelProofForBrowser(9, handle, false, ""))
 	unknown := append([]byte(nil), bad.ProtoReflect().GetUnknown()...)
 	unknown = protowire.AppendTag(unknown, panelTLSField, protowire.VarintType)
 	unknown = protowire.AppendVarint(unknown, 2)
@@ -260,7 +263,7 @@ func TestTheProofSaysWhetherTheBrowserCameOverHTTPS(t *testing.T) {
 	if _, ok := srv.readPanel(bad); ok {
 		t.Error("an HTTPS flag of 2 made a proof")
 	}
-	after := message(srv.PanelProofForBrowser(9, handle, true))
+	after := message(srv.PanelProofForBrowser(9, handle, true, ""))
 	unknown = append([]byte(nil), after.ProtoReflect().GetUnknown()...)
 	unknown = protowire.AppendTag(unknown, panelSessionField, protowire.BytesType)
 	unknown = protowire.AppendBytes(unknown, []byte(handle))

@@ -771,6 +771,19 @@ func (s *SQLiteDB) migrateSchema() error {
 		// peer_connection_sessions: "terminal" or "files" for a session a
 		// device without a desktop let in (A284), "" for the others
 		{"peer_connection_sessions", "kind", `ALTER TABLE peer_connection_sessions ADD COLUMN kind TEXT NOT NULL DEFAULT ''`},
+		// peer_connection_sessions: what the integrations' events need (A2):
+		// the kind the controller asked for, whether the server let the
+		// caller in unattended, why the session ended, and which of its
+		// events went into the queue (SessionReported*).
+		{"peer_connection_sessions", "conn_kind", `ALTER TABLE peer_connection_sessions ADD COLUMN conn_kind TEXT NOT NULL DEFAULT ''`},
+		{"peer_connection_sessions", "unattended", `ALTER TABLE peer_connection_sessions ADD COLUMN unattended TEXT NOT NULL DEFAULT ''`},
+		{"peer_connection_sessions", "end_reason", `ALTER TABLE peer_connection_sessions ADD COLUMN end_reason TEXT NOT NULL DEFAULT ''`},
+		{"peer_connection_sessions", "device_conn_id", `ALTER TABLE peer_connection_sessions ADD COLUMN device_conn_id TEXT NOT NULL DEFAULT ''`},
+		// conn_ref: the attempt's reference (db.NewConnRef)
+		{"peer_connection_sessions", "conn_ref", `ALTER TABLE peer_connection_sessions ADD COLUMN conn_ref TEXT NOT NULL DEFAULT ''`},
+		// reported: a constant default (SessionReportedBefore), so adding
+		// it rewrites no row; rows from before stay out of the feed's index
+		{"peer_connection_sessions", "reported", `ALTER TABLE peer_connection_sessions ADD COLUMN reported INTEGER NOT NULL DEFAULT 3`},
 		// fleet tasks and workflows: who changed them last, whose device
 		// scope their runs keep to (#382)
 		{"fleet_tasks", "updated_by", `ALTER TABLE fleet_tasks ADD COLUMN updated_by TEXT NOT NULL DEFAULT ''`},
@@ -815,6 +828,7 @@ func (s *SQLiteDB) migrateSchema() error {
 		`CREATE INDEX IF NOT EXISTS idx_peers_soft_deleted ON peers(soft_deleted)`,
 		`CREATE INDEX IF NOT EXISTS idx_peers_linked_peer ON peers(linked_peer_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_peer_metrics_peer_created ON peer_metrics(peer_id, created_at DESC)`,
+		`CREATE INDEX IF NOT EXISTS idx_peer_conn_sess_due ON peer_connection_sessions(reported, started_at) WHERE reported < 2`,
 	}
 	for _, idx := range deferredIndexes {
 		if _, err := s.db.Exec(idx); err != nil {
@@ -1644,79 +1658,128 @@ func (s *SQLiteDB) StartPeerConnectionSession(sess *PeerConnectionSession) (int6
 	if sess.Source == "" {
 		sess.Source = "signal"
 	}
-	debounceCutoff := now.Add(-ConnectionSessionDebounce).Format("2006-01-02 15:04:05")
-
-	var existingID int64
-	var existingStarted string
-	err := s.db.QueryRow(
-		`SELECT id, started_at FROM peer_connection_sessions
-		 WHERE host_id = ? AND peer_id = ? AND ended_at IS NULL
-		 ORDER BY started_at DESC, id DESC LIMIT 1`,
-		sess.HostID, sess.PeerID,
-	).Scan(&existingID, &existingStarted)
-	if err == nil && existingID > 0 {
-		started := parseSQLiteDateTime(existingStarted)
-		if !started.IsZero() && started.After(now.Add(-ConnectionSessionDebounce)) {
-			if sess.RelayUUID != "" {
-				_, _ = s.db.Exec(
-					`UPDATE peer_connection_sessions SET
-						relay_uuid = CASE WHEN relay_uuid = '' OR relay_uuid IS NULL THEN ? ELSE relay_uuid END,
-						peer_ip = CASE WHEN ? != '' THEN ? ELSE peer_ip END,
-						peer_name = CASE WHEN ? != '' THEN ? ELSE peer_name END,
-						username = CASE WHEN ? != '' THEN ? ELSE username END,
-						transport = CASE WHEN ? != '' THEN ? ELSE transport END
-					 WHERE id = ?`,
-					sess.RelayUUID,
-					sess.PeerIP, sess.PeerIP,
-					sess.PeerName, sess.PeerName,
-					sess.Username, sess.Username,
-					sess.Transport, sess.Transport,
-					existingID,
-				)
-			} else {
-				_, _ = s.db.Exec(
-					`UPDATE peer_connection_sessions SET
-						peer_ip = CASE WHEN ? != '' THEN ? ELSE peer_ip END,
-						peer_name = CASE WHEN ? != '' THEN ? ELSE peer_name END,
-						username = CASE WHEN ? != '' THEN ? ELSE username END,
-						transport = CASE WHEN ? != '' THEN ? ELSE transport END
-					 WHERE id = ?`,
-					sess.PeerIP, sess.PeerIP,
-					sess.PeerName, sess.PeerName,
-					sess.Username, sess.Username,
-					sess.Transport, sess.Transport,
-					existingID,
-				)
-			}
-			return existingID, nil
-		}
-		// Stale open session — close it before inserting a new one.
-		_, _ = s.db.Exec(
-			`UPDATE peer_connection_sessions SET ended_at = ? WHERE id = ? AND ended_at IS NULL`,
-			now.Format("2006-01-02 15:04:05"), existingID,
-		)
-	} else if err != nil && err != sql.ErrNoRows {
+	stamp := now.Format("2006-01-02 15:04:05")
+	ref := NewConnRef()
+	tx, err := s.db.Begin()
+	if err != nil {
 		return 0, err
 	}
+	defer func() { _ = tx.Rollback() }()
 
-	// Close any other open sessions for this pair older than the debounce window.
-	_, _ = s.db.Exec(
-		`UPDATE peer_connection_sessions SET ended_at = ?
-		 WHERE host_id = ? AND peer_id = ? AND ended_at IS NULL AND started_at < ?`,
-		now.Format("2006-01-02 15:04:05"), sess.HostID, sess.PeerID, debounceCutoff,
-	)
-
-	res, err := s.db.Exec(
+	// the relay leg of an attempt the server knows already
+	if sess.RelayUUID != "" {
+		var id int64
+		err := tx.QueryRow(`SELECT id FROM peer_connection_sessions WHERE relay_uuid = ? AND host_id = ? ORDER BY id DESC LIMIT 1`,
+			sess.RelayUUID, sess.HostID).Scan(&id)
+		if err == nil {
+			if err := sqliteFillSession(tx, id, sess); err != nil {
+				return 0, err
+			}
+			if sess.ConnRef, err = sqliteSessionRef(tx, id); err != nil {
+				return 0, err
+			}
+			return id, tx.Commit()
+		}
+		if err != sql.ErrNoRows {
+			return 0, err
+		}
+	}
+	var open struct {
+		id               int64
+		started          string
+		relay, connected string
+	}
+	err = tx.QueryRow(
+		`SELECT id, started_at, relay_uuid, device_conn_id FROM peer_connection_sessions
+		 WHERE host_id = ? AND peer_id = ? AND ended_at IS NULL AND (username = '' OR ? = '' OR username = ?)
+		 ORDER BY started_at DESC, id DESC LIMIT 1`,
+		sess.HostID, sess.PeerID, sess.Username, sess.Username,
+	).Scan(&open.id, &open.started, &open.relay, &open.connected)
+	if err != nil && err != sql.ErrNoRows {
+		return 0, err
+	}
+	if err == nil && SameAttempt(parseSQLiteDateTime(open.started), open.relay, open.connected, sess.RelayUUID, now) {
+		if err := sqliteFillSession(tx, open.id, sess); err != nil {
+			return 0, err
+		}
+		if sess.ConnRef, err = sqliteSessionRef(tx, open.id); err != nil {
+			return 0, err
+		}
+		return open.id, tx.Commit()
+	}
+	// attempts of the pair (of the same account) that never connected end
+	// here; a session the device confirmed ends by its own close report,
+	// relay or offline
+	if _, err := tx.Exec(
+		`UPDATE peer_connection_sessions SET ended_at = ?, end_reason = ?, `+endReported+`
+		 WHERE host_id = ? AND peer_id = ? AND ended_at IS NULL AND device_conn_id = ''
+		   AND (username = '' OR ? = '' OR username = ?)`,
+		stamp, SessionEndSuperseded, sess.HostID, sess.PeerID, sess.Username, sess.Username,
+	); err != nil {
+		return 0, err
+	}
+	res, err := tx.Exec(
 		`INSERT INTO peer_connection_sessions
-			(host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid, started_at, source)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			(host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid, started_at, source, conn_kind, reported, conn_ref)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		sess.HostID, sess.PeerID, sess.PeerName, sess.PeerIP, sess.Username,
 		sess.Transport, sess.RelayUUID, sess.StartedAt.UTC().Format("2006-01-02 15:04:05"), sess.Source,
+		sess.ConnKind, SessionReportedNone, ref,
 	)
 	if err != nil {
 		return 0, err
 	}
-	return res.LastInsertId()
+	id, err := res.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+	sess.ConnRef = ref
+	return id, tx.Commit()
+}
+
+// sqliteSessionRef is the reference of the attempt id, made now when the
+// row has none (a row from before the references).
+func sqliteSessionRef(tx *sql.Tx, id int64) (string, error) {
+	if _, err := tx.Exec(`UPDATE peer_connection_sessions SET conn_ref = ? WHERE id = ? AND conn_ref = ''`, NewConnRef(), id); err != nil {
+		return "", err
+	}
+	var ref string
+	err := tx.QueryRow(`SELECT conn_ref FROM peer_connection_sessions WHERE id = ?`, id).Scan(&ref)
+	return ref, err
+}
+
+// sqliteFillSession adds what a later report of the same attempt knows to
+// its row: the relay uuid when it had none, the names and the transport,
+// the kind when it had none.
+func sqliteFillSession(tx *sql.Tx, id int64, sess *PeerConnectionSession) error {
+	_, err := tx.Exec(
+		`UPDATE peer_connection_sessions SET
+			relay_uuid = CASE WHEN relay_uuid = '' AND ? != '' THEN ? ELSE relay_uuid END,
+			peer_ip = CASE WHEN ? != '' THEN ? ELSE peer_ip END,
+			peer_name = CASE WHEN ? != '' THEN ? ELSE peer_name END,
+			username = CASE WHEN ? != '' THEN ? ELSE username END,
+			transport = CASE WHEN ? != '' THEN ? ELSE transport END,
+			conn_kind = CASE WHEN conn_kind = '' THEN ? ELSE conn_kind END
+		 WHERE id = ?`,
+		sess.RelayUUID, sess.RelayUUID,
+		sess.PeerIP, sess.PeerIP,
+		sess.PeerName, sess.PeerName,
+		sess.Username, sess.Username,
+		sess.Transport, sess.Transport,
+		sess.ConnKind, id,
+	)
+	return err
+}
+
+func (s *SQLiteDB) AttachConnectionSessionRelay(id int64, relayUUID string) error {
+	relayUUID = strings.TrimSpace(relayUUID)
+	if id <= 0 || relayUUID == "" {
+		return nil
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, err := s.db.Exec(`UPDATE peer_connection_sessions SET relay_uuid = ?, transport = 'request_relay' WHERE id = ? AND relay_uuid = ''`, relayUUID, id)
+	return err
 }
 
 func (s *SQLiteDB) EndPeerConnectionSessionByRelay(relayUUID string) error {
@@ -1728,9 +1791,9 @@ func (s *SQLiteDB) EndPeerConnectionSessionByRelay(relayUUID string) error {
 	defer s.mu.Unlock()
 	now := time.Now().UTC().Format("2006-01-02 15:04:05")
 	_, err := s.db.Exec(
-		`UPDATE peer_connection_sessions SET ended_at = ?
+		`UPDATE peer_connection_sessions SET ended_at = ?, end_reason = ?, `+endReported+`
 		 WHERE relay_uuid = ? AND ended_at IS NULL`,
-		now, relayUUID,
+		now, SessionEndRelayClosed, relayUUID,
 	)
 	return err
 }
@@ -1741,12 +1804,12 @@ func (s *SQLiteDB) EndPeerConnectionSessionsOfHosts(hostIDs []string) (int64, er
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	args := []any{time.Now().UTC().Format("2006-01-02 15:04:05")}
+	args := []any{time.Now().UTC().Format("2006-01-02 15:04:05"), SessionEndHostOffline}
 	for _, id := range hostIDs {
 		args = append(args, id)
 	}
 	res, err := s.db.Exec(
-		`UPDATE peer_connection_sessions SET ended_at = ?
+		`UPDATE peer_connection_sessions SET ended_at = ?, end_reason = ?, `+endReported+`
 		 WHERE ended_at IS NULL AND host_id IN (?`+strings.Repeat(", ?", len(hostIDs)-1)+`)`,
 		args...,
 	)
@@ -1811,7 +1874,8 @@ func (s *SQLiteDB) CleanupOldPeerConnectionSessions(maxAge time.Duration) (int64
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	cutoff := time.Now().UTC().Add(-maxAge).Format("2006-01-02 15:04:05")
-	res, err := s.db.Exec(`DELETE FROM peer_connection_sessions WHERE started_at < ?`, cutoff)
+	res, err := s.db.Exec(`DELETE FROM peer_connection_sessions WHERE started_at < ? AND ended_at IS NOT NULL AND reported >= ?`,
+		cutoff, SessionReportedAll)
 	if err != nil {
 		return 0, err
 	}

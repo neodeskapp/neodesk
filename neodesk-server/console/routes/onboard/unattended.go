@@ -173,6 +173,13 @@ func (h *handlers) unattendedCaller(w http.ResponseWriter, r *http.Request) {
 		Session: relaySession, DeviceID: device, Account: account, Actor: account,
 		Helper: who(acct.Username), Via: pair.Via, Since: now,
 	})
+	// The connection session's events say it was let in unattended
+	if h.d.Store != nil {
+		if _, err := h.d.Store.Exec(ctx, `UPDATE peer_connection_sessions SET unattended = 'yes' WHERE relay_uuid = ? AND host_id = ?`,
+			relaySession, device); err != nil {
+			h.log.Warn("Marking the connection session unattended failed:", err)
+		}
+	}
 	kit.JSON(w, r, http.StatusOK, unattendedAnswer{
 		Success: true, Vouched: true, DeviceID: device, Session: relaySession,
 		Helper: name, HelperUsername: acct.Username, HelperAvatar: h.helperAvatar(ctx, account), Via: pair.Via,

@@ -42,7 +42,7 @@ import (
 // API port when it has one (setAPIProxy, signal.Server.SetAPIProxy).
 // rt hands the console the installation's leases and whether it runs
 // clustered; nil runs it alone.
-func startConsole(ctx context.Context, cfg *config.Config, database db.Database, apiSrv *api.Server, bus *events.Bus, signalProof func(userID int64, consoleSession string, https bool) []byte, setFeatures func(signal.ControllerFeatures), setAPIProxy func(http.Handler), requestRestart func(), rt *clusterRuntime) (func(), error) {
+func startConsole(ctx context.Context, cfg *config.Config, database db.Database, apiSrv *api.Server, bus *events.Bus, signalProof func(userID int64, consoleSession string, https bool, clientIP string) []byte, setFeatures func(signal.ControllerFeatures), setAPIProxy func(http.Handler), requestRestart func(), rt *clusterRuntime) (func(), error) {
 	// Until the console runs, a computer's chat at the API port answers
 	// "starting" (503); a server that ends up without one answers 404
 	// (L536)

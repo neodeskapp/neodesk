@@ -110,8 +110,6 @@ func TestProducersMatchTheFixtures(t *testing.T) {
 	publish("help_request", map[string]string{"id": "hr1", "device_id": "123456789", "status": "pending",
 		"message": "Printer does not print", "hostname": "pc-01", "org_id": "3"})
 	publish("help_request", map[string]string{"id": "hr1", "device_id": "123456789", "status": "resolved", "handled_by": "olga"})
-	publish(events.EventConnectionStarted, map[string]string{"host_id": "123456789", "session_id": "5501", "peer_id": "987654321",
-		"peer_name": "Olga Operator", "username": "olga", "transport": "relay"})
 	wf := map[string]string{"workflow_id": "wf1", "workflow": "Nightly checks", "step": "s3", "message": "Disk check failed on 2 devices",
 		"devices": "123456789,123456790", "started_by": "olga", "org_id": "3"}
 	publish(events.EventWorkflowMessage, wf)
@@ -120,7 +118,20 @@ func TestProducersMatchTheFixtures(t *testing.T) {
 		wfa[k] = v
 	}
 	publish(events.EventWorkflowAlert, wfa)
-	got = queuedEvents(t, db, 10)
+	queuedEvents(t, db, 9)
+	// the session feed: a relayed session of 21 minutes from the session
+	// table, with its recording
+	exec(`INSERT INTO peer_connection_sessions (id, host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid, relay_via,
+			started_at, ended_at, source, conn_kind, unattended, end_reason, reported)
+		VALUES (5501, '123456789', '987654321', 'OPS-PC', '198.51.100.7', 'olga', 'request_relay', 'r1', 'central',
+			'2026-12-05 09:54:00', '2026-12-05 10:15:00', 'signal', 'remote', 'no', 'closed', 0)`)
+	// the recordings' table as far as the feed reads it
+	exec(`CREATE TABLE IF NOT EXISTS recording_recordings (id TEXT PRIMARY KEY, session_id INTEGER, started_ms INTEGER NOT NULL DEFAULT 0)`)
+	exec(`INSERT INTO recording_recordings (id, session_id, started_ms) VALUES ('rec-0193a5b0', 5501, 1)`)
+	if _, err := s.ForwardSessions(ctx); err != nil {
+		t.Fatal(err)
+	}
+	got = queuedEvents(t, db, 11)
 
 	seen := map[integrations.Type]bool{}
 	for _, ev := range got {
@@ -129,9 +140,9 @@ func TestProducersMatchTheFixtures(t *testing.T) {
 	}
 	for _, ty := range []integrations.Type{integrations.DeviceDeleted, integrations.JoinRequested, integrations.DeviceOnline,
 		integrations.DeviceOffline, integrations.DeviceIDChanged, integrations.HelpRequestOpened, integrations.HelpRequestClosed,
-		integrations.SessionStarted, integrations.WorkflowMessage, integrations.WorkflowAlert} {
+		integrations.SessionStarted, integrations.SessionEnded, integrations.WorkflowMessage, integrations.WorkflowAlert} {
 		if !seen[ty] {
-			t.Errorf("the bridge queued no %s", ty)
+			t.Errorf("the producers queued no %s", ty)
 		}
 	}
 }

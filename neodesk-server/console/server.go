@@ -130,7 +130,7 @@ type Options struct {
 	// of the account with the id, 0 for a guest, and whether the browser's
 	// upgrade came over HTTPS (signal.Server.PanelProofForBrowser). nil:
 	// the bridge sends none, and the signal server treats it as any client.
-	SignalProof func(userID int64, consoleSession string, https bool) []byte
+	SignalProof func(userID int64, consoleSession string, https bool, clientIP string) []byte
 	// PublicRelay is told the relay the console's settings name after each
 	// save of the public endpoints, so the signal server of this process
 	// gives devices that relay (config.Config.SetPublicRelayServer). nil
@@ -608,6 +608,11 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	}
 	s.jobs.Add("audit forwarding", func(ctx context.Context) {
 		s.deps.Integrations.RunAuditFeed(ctx, lease(kit.LeaseAuditForward))
+	})
+	// the starts and ends of remote sessions, from the signal server's
+	// table; one instance hands them out
+	s.jobs.Add("session events", func(ctx context.Context) {
+		s.deps.Integrations.RunSessionFeed(ctx, lease(kit.LeaseSessionEvents))
 	})
 	// Alert mails and evaluations beside a request end with the console:
 	// the job below cancels them and waits for them when the jobs stop.

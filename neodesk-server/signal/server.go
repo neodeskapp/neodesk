@@ -80,6 +80,11 @@ type pendingUUID struct {
 	// connection alone, never to whatever holds the address later. Like
 	// the account it is never inherited, and it stays on this pod
 	secretConn *tcpPunchConn
+	// attempt is the connection session the punch request recorded
+	// (notePendingAttempt), 0 for none: a relay the target answers with is
+	// recorded on it. A later entry for the same endpoint keeps it only
+	// for the same initiator
+	attempt atomic.Int64
 }
 
 // pendingPunch tracks a scheduled P2P-first fallback for an initiator that is
@@ -793,7 +798,7 @@ func (s *Server) handlePlainTCPConn(conn net.Conn, addrKey string, firstMsg *pb.
 		if s.panelSourceAllowed(conn.RemoteAddr()) {
 			pc.panel = true
 			pc.panelTLS = claims.tls
-			pc := &panelConn{conn: conn, userID: userID, session: session}
+			pc := &panelConn{conn: conn, userID: userID, session: session, clientIP: claims.clientIP}
 			s.panelConns.Store(addrKey, pc)
 			defer s.panelConns.CompareAndDelete(addrKey, pc)
 			log.Printf("[signal] TCP session %s is the console's web client", addrKey)
@@ -1446,6 +1451,9 @@ func (s *Server) storePendingRelayFor(targetID string, correlationAddr, advertis
 			}
 			if entry.advertisedAddr == "" {
 				entry.advertisedAddr = old.advertisedAddr
+			}
+			if entry.initiatorID == old.initiatorID {
+				entry.attempt.Store(old.attempt.Load())
 			}
 			if old.uuid != "" && old.uuid != entry.uuid {
 				s.pendingRelayByUUID.Delete(old.uuid)

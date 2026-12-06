@@ -1750,6 +1750,7 @@ job	scheduled backups	console/routes/settingsbackup/routes	platform-job
 job	security alerts	console/server	tenant-job
 job	server attestation runs	console/routes/serverattestation/routes	platform-job
 job	session cleanup	console/server	platform-job
+job	session events	console/server	tenant-job
 job	sign-in housekeeping	console/routes/auth/routes	platform-job
 job	wazuh organizations	console/server	tenant-job
 listener-http	api/metrics_listener.go: /	api/metrics_listener	public

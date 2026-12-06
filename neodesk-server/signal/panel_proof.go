@@ -18,10 +18,13 @@ import (
 // after it field panelSessionField with the handle of the account's
 // console session (A239: an account may be signed in on several
 // browsers, and saved sign-in binds its use to the one that opened the
-// relay session). Last comes field panelTLSField with 1 when the
+// relay session). Then comes field panelTLSField with 1 when the
 // browser's upgrade came over HTTPS (as the console's TRUST_PROXY setting
 // reads it): a caller secret goes on such a bridge only then, since the
-// bridge passes it on to the browser. The
+// bridge passes it on to the browser. Last comes field panelClientIPField
+// with the browser's address as the console read it: the bridge's own
+// connection comes from the console, so the sessions it opens record this
+// address as the operator's, or none when the proof names none. The
 // secret stays in memory; it is never logged or written anywhere. A
 // connection whose first frame is the proof, from an address in
 // PANEL_SIGNAL_PROXY_CIDRS, is the panel's web client ("panel-web-remote"):
@@ -40,6 +43,7 @@ const (
 	panelAccountField protowire.Number = 1001
 	panelSessionField protowire.Number = 1002
 	panelTLSField     protowire.Number = 1003
+	panelClientField  protowire.Number = 1004
 )
 
 // panelSessionSize is the length of a console session's handle: 32 hex
@@ -75,12 +79,14 @@ func (s *Server) PanelProofFor(userID int64) []byte { return s.PanelProofForSess
 // console session (its handle); a guest (userID 0) names none, and a
 // handle of another form is left out.
 func (s *Server) PanelProofForSession(userID int64, session string) []byte {
-	return s.PanelProofForBrowser(userID, session, false)
+	return s.PanelProofForBrowser(userID, session, false, "")
 }
 
 // PanelProofForBrowser is PanelProofForSession that also says whether the
-// browser's upgrade came over HTTPS (tls), which a caller secret needs.
-func (s *Server) PanelProofForBrowser(userID int64, session string, tls bool) []byte {
+// browser's upgrade came over HTTPS (tls), which a caller secret needs,
+// and the browser's address (clientIP, "" or one that is no address for
+// none).
+func (s *Server) PanelProofForBrowser(userID int64, session string, tls bool, clientIP string) []byte {
 	payload := append([]byte(nil), s.panelProof...)
 	if userID > 0 {
 		payload = protowire.AppendTag(payload, panelAccountField, protowire.VarintType)
@@ -93,6 +99,10 @@ func (s *Server) PanelProofForBrowser(userID int64, session string, tls bool) []
 	if tls {
 		payload = protowire.AppendTag(payload, panelTLSField, protowire.VarintType)
 		payload = protowire.AppendVarint(payload, 1)
+	}
+	if ip := net.ParseIP(clientIP); ip != nil {
+		payload = protowire.AppendTag(payload, panelClientField, protowire.BytesType)
+		payload = protowire.AppendBytes(payload, []byte(ip.String()))
 	}
 	// A frame of up to 63 bytes has a one-byte header (length*4); the
 	// proof with a session is longer and takes the two-byte one
@@ -134,6 +144,12 @@ type panelClaims struct {
 	userID  int64
 	session string
 	tls     bool
+	// clientIP is the browser's address, "" when the proof names none.
+	// No MAC of its own covers it: the proof bytes before it show the
+	// message comes from the console, and the console, which wrote the
+	// address from the browser's request, is trusted for it like for the
+	// account and the session
+	clientIP string
 }
 
 // readPanel reports whether msg is the proof message: no message kind,
@@ -192,6 +208,20 @@ func (s *Server) readPanel(msg *pb.RendezvousMessage) (panelClaims, bool) {
 		}
 		c.tls = true
 		rest = rest[n+m:]
+		num, typ, n = next()
+	}
+	if n > 0 && num == panelClientField {
+		if typ != protowire.BytesType {
+			return panelClaims{}, false
+		}
+		raw, m := protowire.ConsumeBytes(rest[n:])
+		ip := net.ParseIP(string(raw))
+		if m < 0 || ip == nil {
+			return panelClaims{}, false
+		}
+		c.clientIP = ip.String()
+		rest = rest[n+m:]
+		num, typ, n = next()
 	}
 	if n < 0 || len(rest) != 0 {
 		return panelClaims{}, false
@@ -215,6 +245,8 @@ type panelConn struct {
 	conn    net.Conn
 	userID  int64
 	session string
+	// clientIP is the browser's address the proof named, "" for none
+	clientIP string
 }
 
 // isPanelConnAddr reports whether addr is the address of an open TCP
@@ -253,4 +285,32 @@ func (s *Server) panelAccount(addr *net.UDPAddr) int64 {
 		return pc.userID
 	}
 	return 0
+}
+
+// operatorIP is the address of the operator of a request from raddr: the
+// browser's address the panel's connection named, "" when it named none;
+// raddr's own address for every other connection. The panel's connection
+// comes from the console, whose own address is never the operator's.
+// panelUsername is the name of the console account whose web client
+// holds the connection at raddr, "" when the proof named none or the
+// account is gone.
+func (s *Server) panelUsername(raddr *net.UDPAddr) string {
+	pc, ok := s.panelConnAt(raddr)
+	if !ok || pc.userID <= 0 || s.db == nil {
+		return ""
+	}
+	if u, err := s.db.GetUserByID(pc.userID); err == nil && u != nil {
+		return u.Username
+	}
+	return ""
+}
+
+func (s *Server) operatorIP(raddr *net.UDPAddr) string {
+	if raddr == nil {
+		return ""
+	}
+	if pc, ok := s.panelConnAt(raddr); ok {
+		return pc.clientIP
+	}
+	return raddr.IP.String()
 }

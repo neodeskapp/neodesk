@@ -346,6 +346,7 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 			}
 		}
 		fact("from", from)
+		fact("address", str(data["from_ip"]))
 		fact("by", str(data["username"]))
 	case integrations.QuickSupportFeedback:
 		fact("from", str(data["name"]))

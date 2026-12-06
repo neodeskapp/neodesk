@@ -291,6 +291,22 @@ func TestEveryEventHasAMessage(t *testing.T) {
 	}
 }
 
+// TestSessionMessageNamesTheAddress: a session's message says from which
+// computer and address, and by whom.
+func TestSessionMessageNamesTheAddress(t *testing.T) {
+	p := alert()
+	p.Event.Type = integrations.SessionStarted
+	p.Event.Data = map[string]any{"from_id": "222222222", "from_name": "OPS-PC", "from_ip": "198.51.100.7", "username": "alice"}
+	m := Options{Local: time.UTC}.Compose(&integrations.Target{Name: "Ops"}, p)
+	got := map[string]string{}
+	for _, f := range m.Facts {
+		got[f.Label] = f.Value
+	}
+	if got["From"] != "OPS-PC (222222222)" || got["IP address"] != "198.51.100.7" || got["By"] != "alice" {
+		t.Errorf("facts %#v", m.Facts)
+	}
+}
+
 // TestLanguageFilesHoldEveryText: the English texts built into the
 // package are a net; every language file has each key itself.
 func TestLanguageFilesHoldEveryText(t *testing.T) {

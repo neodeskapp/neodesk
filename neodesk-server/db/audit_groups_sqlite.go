@@ -3,6 +3,7 @@ package db
 import (
 	"database/sql"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -17,11 +18,26 @@ func (s *SQLiteDB) InsertAuditConnection(a *AuditConnection) error {
 		`INSERT INTO audit_connections (host_id, host_uuid, peer_id, peer_name, action, conn_type, session_id, ip)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
 		a.HostID, a.HostUUID, a.PeerID, a.PeerName, a.Action, a.ConnType, a.SessionID, a.IP)
-	if err != nil || !EndsSession(a.Action, a.SessionID) {
+	if err != nil {
 		return err
 	}
-	_, err = s.db.Exec(EndSessionOnCloseSQL, a.HostID, a.SessionID, a.HostID)
-	return err
+	return ApplyConnectionReport(func(q string, args ...any) (int64, error) {
+		res, err := s.db.Exec(q, args...)
+		if err != nil {
+			return 0, err
+		}
+		return res.RowsAffected()
+	}, func(q string, args ...any) (int64, error) {
+		var n int64
+		err := s.db.QueryRow(q, args...).Scan(&n)
+		return n, err
+	}, false, a.report(), time.Now())
+}
+
+// report is what an audit record says about its connection session.
+func (a *AuditConnection) report() ConnectionReport {
+	return ConnectionReport{HostID: a.HostID, Action: a.Action, SessionID: a.SessionID, ConnID: a.ConnID,
+		AuditRef: a.AuditRef, PrimaryAuth: a.PrimaryAuth}
 }
 
 // ListAuditConnections returns connection audit records matching the filter.

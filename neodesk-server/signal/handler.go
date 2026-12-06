@@ -1235,11 +1235,12 @@ func (s *Server) handlePunchHoleRequest(msg *pb.PunchHoleRequest, raddr *net.UDP
 	log.Printf("[signal] PunchHole: target %s found (addr=%s, status=%s, lastReg=%v ago), relay=%s",
 		targetID, target.UDPAddr, target.StatusTier, time.Since(target.LastReg), relayServer)
 
-	s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "punch_hole", "")
+	att := s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "punch_hole", "", int32(msg.GetConnType()))
 
 	// Correlate initiator identity (and the account behind the request)
 	// for a later RelayResponse on shared NAT.
 	s.storePendingRelayFor(targetID, raddr, raddr, "", initiatorID, policy.account, policy.consoleSession, nil)
+	s.notePendingAttempt(targetID, raddr, att.id)
 
 	// If force relay or always use relay
 	if msg.ForceRelay || connection.AlwaysUseRelay || hairpin || route.ForceRelay ||
@@ -1247,7 +1248,7 @@ func (s *Server) handlePunchHoleRequest(msg *pb.PunchHoleRequest, raddr *net.UDP
 		s.shouldForceRelayForPeers(initiatorID, targetID) ||
 		s.requiresRelayOnlyCompatibility(targetID) {
 		log.Printf("[signal] PunchHole: force relay for %s", targetID)
-		s.sendRelayResponse(target, raddr, msg, route, routeReq, initiatorID, policy)
+		s.sendRelayResponse(target, raddr, msg, route, routeReq, initiatorID, policy, att)
 		return
 	}
 
@@ -1257,7 +1258,7 @@ func (s *Server) handlePunchHoleRequest(msg *pb.PunchHoleRequest, raddr *net.UDP
 	if sameNetwork && target.ConnType != peer.ConnWS {
 		pending, started := s.beginLANExchange(
 			targetID, target, initiatorID, raddr, peer.ConnUDP,
-			relayServer, msg.SocketAddrV6, permissions,
+			relayServer, msg.SocketAddrV6, permissions, att.context(),
 		)
 		if started {
 			return
@@ -1285,6 +1286,7 @@ func (s *Server) handlePunchHoleRequest(msg *pb.PunchHoleRequest, raddr *net.UDP
 				// the peer verbatim or two new peers cannot establish a session.
 				WebrtcSdpOffer:     msg.WebrtcSdpOffer,
 				ControlPermissions: permissions,
+				ControlledContext:  att.context(),
 			},
 		},
 	}
@@ -1455,11 +1457,12 @@ func (s *Server) punchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.UDPAdd
 	log.Printf("[signal] PunchHole (TCP): target %s found (addr=%s, status=%s), relay=%s",
 		targetID, target.UDPAddr, target.StatusTier, relayServer)
 
-	s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "punch_hole", "")
+	att := s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "punch_hole", "", int32(msg.GetConnType()))
 
 	// Correlate initiator identity for a later RelayResponse on shared NAT,
 	// and the address the target sees for a later PunchHoleSent.
 	s.storePendingRelayFor(targetID, raddr, relayAdvertisedAddr(s, raddr, initiatorID, initiatorHint), "", initiatorID, policy.account, policy.consoleSession, from)
+	s.notePendingAttempt(targetID, raddr, att.id)
 
 	// ForceRelay or AlwaysUseRelay: return PunchHoleResponse with SYMMETRIC NAT
 	// type instead of RelayResponse. This tells the client that direct P2P is
@@ -1523,7 +1526,7 @@ func (s *Server) punchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.UDPAdd
 	if sameNetwork && initiatorHint != peer.ConnWS && target.ConnType != peer.ConnWS {
 		pending, started := s.beginLANExchange(
 			targetID, target, initiatorID, raddr, peer.ConnTCP,
-			relayServer, msg.SocketAddrV6, permissions,
+			relayServer, msg.SocketAddrV6, permissions, att.context(),
 		)
 		if started {
 			return nil
@@ -1551,6 +1554,7 @@ func (s *Server) punchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.UDPAdd
 				SocketAddrV6:       msg.SocketAddrV6,
 				WebrtcSdpOffer:     msg.WebrtcSdpOffer,
 				ControlPermissions: permissions,
+				ControlledContext:  att.context(),
 			},
 		},
 	}
@@ -1865,7 +1869,7 @@ func (s *Server) handleRequestRelay(msg *pb.RequestRelay, raddr *net.UDPAddr) {
 		log.Printf("[signal] RequestRelay shared public IP %s detected (NAT hairpin) → keeping public relay=%s", raddr.IP, relayServer)
 	}
 
-	s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "request_relay", relayUUID)
+	att := s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "request_relay", relayUUID, int32(msg.GetConnType()))
 
 	// Forward relay request to target peer (supports UDP, TCP, and WebSocket targets).
 	// NOTE: Must use RequestRelay type, not RelayResponse — RustDesk client's
@@ -1882,11 +1886,11 @@ func (s *Server) handleRequestRelay(msg *pb.RequestRelay, raddr *net.UDPAddr) {
 				// Target validates this against its own relay (see
 				// relayAdvertisedToTarget); prefer what it reported.
 				RelayServer:        route.TargetAddr,
-				ControlledContext:  msg.ControlledContext,
 				SwitchCode:         msg.SwitchCode,
 				Secure:             msg.Secure,
 				ConnType:           msg.ConnType,
 				ControlPermissions: permissions,
+				ControlledContext:  att.context(),
 			},
 		},
 	}
@@ -2034,7 +2038,7 @@ func (s *Server) requestRelayTCP(msg *pb.RequestRelay, raddr *net.UDPAddr, initi
 		return relayRefusedResponse(refuse, relayServer)
 	}
 
-	s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "request_relay", relayUUID)
+	att := s.recordConnectionSession(raddr, initiatorID, targetID, msg.GetToken(), "request_relay", relayUUID, int32(msg.GetConnType()))
 
 	relayServer, sameNetwork, hairpin := route.Addr, route.SameNetwork, route.Hairpin
 	if sameNetwork {
@@ -2071,11 +2075,11 @@ func (s *Server) requestRelayTCP(msg *pb.RequestRelay, raddr *net.UDPAddr, initi
 				// silently drops a mismatch, so prefer the endpoint the target
 				// itself reported before falling back to the server's value.
 				RelayServer:        route.TargetAddr,
-				ControlledContext:  msg.ControlledContext,
 				SwitchCode:         msg.SwitchCode,
 				Secure:             msg.Secure,
 				ConnType:           msg.ConnType,
 				ControlPermissions: permissions,
+				ControlledContext:  att.context(),
 			},
 		},
 	}
@@ -2334,6 +2338,9 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 		return
 	} else {
 		callerSecret = secret
+	}
+	if pending != nil {
+		s.attachRelay(pending.attempt.Load(), rr.Uuid)
 	}
 
 	var signedPk []byte
@@ -2711,7 +2718,7 @@ func (s *Server) onlineRequester(id, host string) bool {
 // The target's public key is signed with the server's Ed25519 key (NaCl combined format)
 // so the initiator can verify the target's identity for E2E encryption.
 // The target's RequestRelay carries permissions (sessionPermissions).
-func (s *Server) sendRelayResponse(target *peer.Entry, raddr *net.UDPAddr, msg *pb.PunchHoleRequest, route RelayRoute, routeReq relayRouteRequest, initiatorID string, policy sessionPolicy) {
+func (s *Server) sendRelayResponse(target *peer.Entry, raddr *net.UDPAddr, msg *pb.PunchHoleRequest, route RelayRoute, routeReq relayRouteRequest, initiatorID string, policy sessionPolicy, att sessionAttempt) {
 	permissions := policy.permissions
 	// Generate a relay session UUID for pairing both peers at hbbr.
 	relayUUID := uuid.New().String()
@@ -2719,6 +2726,8 @@ func (s *Server) sendRelayResponse(target *peer.Entry, raddr *net.UDPAddr, msg *
 		s.sendUDP(relayRefusedResponse(refuse, route.Addr), raddr)
 		return
 	}
+	// the attempt is relayed from here: before the device hears of it
+	s.attachRelay(att.id, relayUUID)
 	relay := route.Addr
 	// RustDesk 1.5.3 validates the relay in the target-bound RequestRelay
 	// against the relay address that target previously reported (#16858).
@@ -2773,6 +2782,7 @@ func (s *Server) sendRelayResponse(target *peer.Entry, raddr *net.UDPAddr, msg *
 				Secure:             len(signedPk) > 0,
 				ConnType:           msg.ConnType,
 				ControlPermissions: permissions,
+				ControlledContext:  att.context(),
 			},
 		},
 	}
@@ -3419,9 +3429,11 @@ func (s *Server) logAuthorizedInitiator(raddr *net.UDPAddr, initiatorID, targetI
 
 // recordConnectionSession persists a Metrics-tab session row after the target
 // is confirmed online. Debounced in the DB layer for PunchHole retries.
-func (s *Server) recordConnectionSession(raddr *net.UDPAddr, initiatorID, targetID, token, transport, relayUUID string) {
+// connType is the ConnType the controller sent (remote, file transfer,
+// port forward, camera, terminal).
+func (s *Server) recordConnectionSession(raddr *net.UDPAddr, initiatorID, targetID, token, transport, relayUUID string, connType int32) sessionAttempt {
 	if s.db == nil || strings.TrimSpace(targetID) == "" {
-		return
+		return sessionAttempt{}
 	}
 	sess := &db.PeerConnectionSession{
 		HostID:    targetID,
@@ -3430,13 +3442,17 @@ func (s *Server) recordConnectionSession(raddr *net.UDPAddr, initiatorID, target
 		RelayUUID: strings.TrimSpace(relayUUID),
 		Source:    "signal",
 		StartedAt: httpx.TimeOf(time.Now().UTC()),
+		ConnKind:  db.ConnKindOf(connType),
 	}
-	if raddr != nil {
-		sess.PeerIP = raddr.IP.String()
-	}
+	// the operator's address: the browser's for the console's web client,
+	// never the console's own
+	sess.PeerIP = s.operatorIP(raddr)
 	if strings.EqualFold(initiatorID, panelWebRemoteInitiatorID) {
+		// the console's web client: the console account that opened it,
+		// from the proof of its connection; the server's own names for
+		// the web client stay inside the server
 		sess.PeerName = "Web Remote"
-		sess.Username = "web_remote"
+		sess.Username = s.panelUsername(raddr)
 	} else if s.db != nil {
 		if p, err := s.db.GetPeer(initiatorID); err == nil && p != nil {
 			sess.PeerName = strings.TrimSpace(p.Hostname)
@@ -3455,7 +3471,7 @@ func (s *Server) recordConnectionSession(raddr *net.UDPAddr, initiatorID, target
 	sessionID, err := s.db.StartPeerConnectionSession(sess)
 	if err != nil {
 		log.Printf("[signal] connection session record failed: %v", err)
-		return
+		return sessionAttempt{}
 	}
 	if s.eventBus != nil && sessionID > 0 {
 		s.eventBus.Publish(events.Event{Type: events.EventConnectionStarted, Data: map[string]string{
@@ -3469,6 +3485,7 @@ func (s *Server) recordConnectionSession(raddr *net.UDPAddr, initiatorID, target
 			log.Printf("[signal] relay via not recorded for uuid=%s: %v", relayUUIDShort(sess.RelayUUID), err)
 		}
 	}
+	return sessionAttempt{id: sessionID, ref: sess.ConnRef}
 }
 
 func (s *Server) shouldForceRelayForPeers(peerIDs ...string) bool {

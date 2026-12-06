@@ -180,6 +180,10 @@ func (s *Server) handleAuditConnPost(w http.ResponseWriter, r *http.Request) {
 		ConnType:  connType,
 		SessionID: truncStr(coerceStr(body["session_id"]), 64),
 		IP:        ip,
+		// what ties the record to its connection session
+		ConnID:      truncStr(coerceStr(body["conn_id"]), 32),
+		AuditRef:    truncStr(coerceStr(body["conn_audit_ref"]), 64),
+		PrimaryAuth: intOf(body["primary_auth"]),
 	}
 	if err := s.db.InsertAuditConnection(rec); err != nil {
 		writeInternalError(w, err, "InsertAuditConnection")
@@ -454,4 +458,14 @@ func defaultStr(s, def string) string {
 		return def
 	}
 	return s
+}
+
+// intOf is a JSON number that is a whole number as an int, 0 for anything
+// else.
+func intOf(v any) int {
+	f, ok := v.(float64)
+	if !ok || f != float64(int64(f)) || f < -1<<31 || f > 1<<31-1 {
+		return 0
+	}
+	return int(f)
 }

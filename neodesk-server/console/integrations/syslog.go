@@ -723,6 +723,17 @@ func cefEventDetails(ev Event, add func(string, string), custom func(string, str
 		custom("cs1", "sessionId", cefDataValue(d["session_id"]))
 		custom("cs2", "sourceDeviceId", cefDataValue(d["from_id"]))
 		custom("cs3", "transport", cefDataValue(d["transport"]))
+		if ip := net.ParseIP(cefDataValue(d["from_ip"])); ip != nil {
+			add("src", ip.String())
+		}
+		custom("cs5", "sessionKind", cefDataValue(d["kind"]))
+		custom("cs6", "relay", cefDataValue(d["relay"]))
+		custom("flexString1", "recordingId", cefDataValue(d["recording_id"]))
+		custom("flexString2", "unattended", cefDataValue(d["unattended"]))
+		if ev.Type == SessionEnded {
+			custom("cn1", "durationSeconds", cefDataValue(d["duration_seconds"]))
+			add("reason", cefDataValue(d["reason"]))
+		}
 	}
 }
 

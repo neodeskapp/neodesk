@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -465,4 +466,24 @@ func testTLS(t *testing.T, name string) (string, *tls.Config) {
 	}
 	return string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: caDER})),
 		&tls.Config{Certificates: []tls.Certificate{{Certificate: [][]byte{leafDER}, PrivateKey: key}}}
+}
+
+// TestCEFOfASessionEnd: a session's end in CEF names the operator's
+// address, computer and account, the session, its kind, relay, recording,
+// how long it ran and why it ended.
+func TestCEFOfASessionEnd(t *testing.T) {
+	// as the queue gives the event back: numbers are float64
+	ev := Event{ID: "evt_1", Type: SessionEnded, OccurredAt: httpx.TimeOf(time.Unix(1_800_000_000, 0)), Device: &Device{ID: "111111111", Name: "PC-7"},
+		Data: map[string]any{"session_id": "42", "from_id": "222222222", "from_name": "OPS-PC", "from_ip": "198.51.100.7", "username": "alice",
+			"transport": "request_relay", "kind": "file", "relay": "node:n1", "unattended": "yes", "recording_id": "rec-1",
+			"duration_seconds": float64(95), "reason": "host_offline"}}
+	line := cefLine(ev, "4.0.1", severityOf(ev))
+	for _, want := range []string{"|session.ended|session.ended|3|", "src=198.51.100.7", "shost=OPS-PC", "suser=alice",
+		"cs1Label=sessionId cs1=42", "cs2Label=sourceDeviceId cs2=222222222", "cs3Label=transport cs3=request_relay", "cs4Label=deviceId cs4=111111111",
+		"cs5Label=sessionKind cs5=file", "cs6Label=relay cs6=node:n1", "flexString1Label=recordingId flexString1=rec-1", "flexString2Label=unattended flexString2=yes",
+		"cn1Label=durationSeconds cn1=95", "reason=host_offline"} {
+		if !strings.Contains(line, want) {
+			t.Errorf("%q lacks %q", line, want)
+		}
+	}
 }
