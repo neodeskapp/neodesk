@@ -44,16 +44,16 @@ var auditKinds = map[string][]string{
 	// "ban" or "unban" at the start or after an underscore, and every
 	// action about banned peers, the blocklist and blocked addresses
 	"bans":    {`ban%`, `unban%`, `%\_ban%`, `%\_unban%`, `%banned%`, `%blocklist%`, `%ip\_block%`},
-	"signins": prefixes("login", "logout", "auth_", "session_", "2fa_", "password_"),
-	"failed":  {`%login\_failed%`, `%auth\_failed%`, `%token\_refused%`},
+	"signins": prefixes("login", "logout", "auth_", "session_", "2fa_", "password_", "api_login_", "console_device_login_"),
+	"failed":  {`%login\_failed%`, `%auth\_failed%`, `%token\_refused%`, `console\_device\_login\_denied`},
 	"devices": prefixes("device_", "devices_", "enrollment_", "folder_", "peer_", "remote_",
-		"registration", "unattended_", "recording_"),
+		"registration", "unattended_", "recording_", "help_request", "quick_support_"),
 	"people": prefixes("user_", "role_", "permission", "group_", "org_", "organization_", "tenant_",
 		"invite", "impersonation_", "email_", "password_", "temporary_password", "two_factor_",
 		"recovery_codes_"),
 	"settings": prefixes("settings", "setting_", "config", "theme_", "branding_", "backup_", "restore",
 		"server_", "update", "smtp", "commercialization_", "billing_", "key_", "token_", "policy",
-		"audit_retention", "integration_", "wazuh_"),
+		"audit_retention", "integration_", "wazuh_", "oidc_"),
 }
 
 func prefixes(starts ...string) []string {

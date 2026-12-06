@@ -60,28 +60,13 @@ func TestEveryEventTypeHasARow(t *testing.T) {
 
 // labelledActions are the audit actions with a label in the console's
 // English language file (audit.action_*), as their keys name them.
-func labelledActions(t *testing.T) map[string]bool {
+func labelledActions(t *testing.T) map[string]string {
 	t.Helper()
-	b, err := os.ReadFile(filepath.Join(serverRoot, "console", "static", "files", "lang", "en.json"))
-	if err != nil {
-		t.Fatal(err)
+	labels := readAuditLabels(t, filepath.Join(serverRoot, "console", "static", "files", "lang", "en.json"))
+	if len(labels) < 400 {
+		t.Fatalf("found only %d labelled actions", len(labels))
 	}
-	var en struct {
-		Audit map[string]any `json:"audit"`
-	}
-	if err := json.Unmarshal(b, &en); err != nil {
-		t.Fatal(err)
-	}
-	out := map[string]bool{}
-	for k := range en.Audit {
-		if a, ok := strings.CutPrefix(k, "action_"); ok {
-			out[a] = true
-		}
-	}
-	if len(out) < 400 {
-		t.Fatalf("found only %d labelled actions", len(out))
-	}
-	return out
+	return labels
 }
 
 // labelKey is an action as its label's key names it: what is not a
@@ -89,6 +74,58 @@ func labelledActions(t *testing.T) map[string]bool {
 func labelKey(action string) string { return notLabelChar.ReplaceAllString(action, "_") }
 
 var notLabelChar = regexp.MustCompile(`[^a-zA-Z0-9_]`)
+
+func TestEveryAuditActionHasALabel(t *testing.T) {
+	actions := readSources(t).actions
+	paths, err := filepath.Glob(filepath.Join(serverRoot, "console", "static", "files", "lang", "*.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(paths) < 26 {
+		t.Fatalf("found only %d language files", len(paths))
+	}
+	english := labelledActions(t)
+	keys := sorted(actions)
+	for _, path := range paths {
+		lang := filepath.Base(path)
+		labels := readAuditLabels(t, path)
+		for _, action := range keys {
+			key := labelKey(action)
+			if strings.TrimSpace(labels[key]) == "" {
+				t.Errorf("%s is missing audit.action_%s (written in %s)", lang, key, actions[action].where[0])
+			} else if lang == "de.json" && labels[key] == english[key] {
+				t.Errorf("%s audit.action_%s is English", lang, key)
+			}
+		}
+	}
+}
+
+func readAuditLabels(t *testing.T, path string) map[string]string {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lang struct {
+		Audit map[string]json.RawMessage `json:"audit"`
+	}
+	if err := json.Unmarshal(b, &lang); err != nil {
+		t.Fatal(err)
+	}
+	labels := make(map[string]string)
+	for key, raw := range lang.Audit {
+		action, ok := strings.CutPrefix(key, "action_")
+		if !ok {
+			continue
+		}
+		var label string
+		if err := json.Unmarshal(raw, &label); err != nil {
+			t.Fatalf("%s audit.%s: %v", path, key, err)
+		}
+		labels[action] = label
+	}
+	return labels
+}
 
 // The scan follows every audit write; one it can't follow needs its
 // actions named at the call.
@@ -132,7 +169,7 @@ func TestNoRowForWhatIsGone(t *testing.T) {
 		case r.Kind == catalogue.Event && src.eventTypes[r.Key] == nil:
 			t.Errorf("event type %s has a row but the code doesn't name it: delete the row; its offset %d stays in the ledger",
 				r.Key, r.Offset)
-		case r.Kind == catalogue.AuditAction && src.actions[r.Key] == nil && !labelled[labelKey(r.Key)]:
+		case r.Kind == catalogue.AuditAction && src.actions[r.Key] == nil && labelled[labelKey(r.Key)] == "":
 			t.Errorf("audit action %s has a row but neither the code nor en.json has it: delete the row; its offset %d stays in the ledger",
 				r.Key, r.Offset)
 		}
