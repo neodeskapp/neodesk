@@ -249,7 +249,14 @@ func TestInstallAgentRegistersSealsAndForgetsTheKey(t *testing.T) {
 		if err != nil || len(states) != 1 || states[0].State != AgentConnected || states[0].Version != "4.14.11" {
 			t.Errorf("states %+v %v", states, err)
 		}
-		// Read after it, Wazuh's word counts, both ways
+		// Read after it, Wazuh's pending is an agent that is connecting
+		f.set(Agent{ID: "101", Name: "PC-01-100000001", Status: "pending", Version: "Wazuh v4.14.11", DateAdd: "2027-01-01T00:00:00+00:00"})
+		fl.next()
+		fl.sync(c)
+		if states, _ = fl.s.DeviceAgentStates(ctx, "100000001"); len(states) != 1 || states[0].State != AgentConnected {
+			t.Errorf("Wazuh says pending after the answer: %+v", states)
+		}
+		// and its disconnected counts, as does its active
 		f.set(Agent{ID: "101", Name: "PC-01-100000001", Status: "disconnected", Version: "Wazuh v4.14.11", DateAdd: "2027-01-01T00:00:00+00:00"})
 		fl.next()
 		fl.sync(c)

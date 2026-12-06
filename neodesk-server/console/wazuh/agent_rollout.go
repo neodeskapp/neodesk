@@ -618,10 +618,16 @@ func (s *Service) RunAnswered(ctx context.Context, deviceID string, runID int64,
 		s.syncAfterAnswer(connID)
 		return
 	}
+	// and once more when Wazuh has had the agent's first keepalive
 	go func() {
-		sctx, cancel := context.WithTimeout(context.Background(), agentSyncDeadline)
-		defer cancel()
-		_, _ = s.SyncAgentsNow(sctx, connID)
+		for i, wait := range []time.Duration{0, time.Minute} {
+			if i > 0 {
+				time.Sleep(wait)
+			}
+			sctx, cancel := context.WithTimeout(context.Background(), agentSyncDeadline)
+			_, _ = s.SyncAgentsNow(sctx, connID)
+			cancel()
+		}
 	}()
 }
 
@@ -719,7 +725,9 @@ func (s *Service) agentStates(ctx context.Context, deviceID string, conns map[st
 				if a.Version != "" {
 					v.Version = a.Version
 				}
-				deviceNewer := v.State == AgentConnected && updated >= a.LastSeenMS
+				// Wazuh lists an agent that just connected as pending until
+				// its first keepalive
+				deviceNewer := v.State == AgentConnected && (updated >= a.LastSeenMS || a.Status == "pending")
 				switch {
 				case a.Status == "active" && a.VersionNum > 0 && a.VersionNum < s.managerVersion(ctx, c):
 					v.State = AgentOutdated
