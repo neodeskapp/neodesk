@@ -114,6 +114,7 @@
      "allowed_private_cidrs": "",
      "authorization_url": "",
      "auto_discovery": true,
+     "button_icon": "",
      "claim_email": "email",
      "claim_groups": "groups",
      "claim_name": "name",

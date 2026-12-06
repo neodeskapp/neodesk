@@ -22,6 +22,9 @@
   use); a role an admin requires a passkey of adds one before the sign-in
   ends.
 
+  The single sign-on buttons (SAML, OIDC) show the icon set for them in
+  Settings, when there is one, before their label.
+
   SAML: a button to the identity provider when it is on. While a super
   admin has turned password sign-in off (A286), the password form is not
   shown: single sign-on and passkeys sign in.
@@ -58,6 +61,7 @@
 	import Field from '#lib/ui/Field.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
+	import { buttonIconSrc } from '#lib/util/button-icon.ts';
 	import AttestBadge from './AttestBadge.svelte';
 	import LoginBrand from './LoginBrand.svelte';
 	import PromoPanel from './PromoPanel.svelte';
@@ -469,6 +473,12 @@
 	}
 </script>
 
+<!-- A single sign-on button's own icon, set in Settings; the label names the provider -->
+{#snippet ssoIcon(icon: string | undefined)}
+	{@const src = buttonIconSrc(icon)}
+	{#if src}<img class="sso-icon" {src} alt="" />{/if}
+{/snippet}
+
 <svelte:head>
 	<title>{t('auth.login_title')} - {page.appName}</title>
 </svelte:head>
@@ -589,7 +599,7 @@
 					<div class="login-sso">
 						{#if passwordOn || canPasskey}<p class="login-divider"><span>{t('auth.or')}</span></p>{/if}
 						<Button href={samlStartUrl(query.returnPath)} block
-							>{saml.display_name
+							>{@render ssoIcon(saml.button_icon)}{saml.display_name
 								? t('auth.login_sso_with', { provider: saml.display_name })
 								: t('auth.login_sso')}</Button
 						>
@@ -599,7 +609,7 @@
 				{#if !compact && oidc?.enabled}
 					<div class="login-sso">
 						<p class="login-divider"><span>{t('auth.or')}</span></p>
-						<Button href={ssoHref} block>{ssoLabel}</Button>
+						<Button href={ssoHref} block>{@render ssoIcon(oidc.button_icon)}{ssoLabel}</Button>
 					</div>
 				{/if}
 			{:else if step === 'change'}
@@ -920,6 +930,13 @@
 		inset-inline-end: 0;
 		min-height: 0;
 		height: auto;
+	}
+	/* A logo, so larger than the glyph icons of the other buttons; at the start of the label (the right in RTL) */
+	.sso-icon {
+		flex: none;
+		width: 24px;
+		height: 24px;
+		object-fit: contain;
 	}
 	.login-divider {
 		display: flex;

@@ -1561,7 +1561,10 @@
       "allow_from_env_locked": "{name} i miljøfilen angir de tillatte nettverkene. Endre det der.",
       "totp_passkey_on": "Totrinnspålogging er på med en passnøkkel",
       "totp_passkey_desc": "Pålogging med passord ber om passnøkkelen din. Du kan også legge til en autentiseringsapp for når du ikke har passnøkkelen for hånden.",
-      "totp_add_app": "Legg til en autentiseringsapp"
+      "totp_add_app": "Legg til en autentiseringsapp",
+      "check_icon_type": "Velg et SVG-, PNG- eller WebP-bilde.",
+      "check_icon_size": "Velg et bilde på høyst {text}.",
+      "check_icon_script": "Dette SVG-bildet inneholder et skript eller en hendelsesbehandler. Velg et uten."
     },
     "backup_tab": {
       "create_title": "Lag en sikkerhetskopi",
@@ -1858,7 +1861,11 @@
       "roles_effect": "En person får rollen ved hver pålogging gjennom leverandøren.",
       "default_role_help": "Rollen til personer der ingen av gruppene passer med en oppføring i kartleggingen nedenfor.",
       "role_map_help": "Én oppføring per gruppe: gruppen slik leverandøren kaller den, og rollen medlemmene får. For eksempel neodesk-admins med Administrator.",
-      "off_note_page": "Enkel pålogging er av, så innstillingene på denne siden gjør ingenting ennå. Du kan fylle dem ut og teste oppdagelsen først."
+      "off_note_page": "Enkel pålogging er av, så innstillingene på denne siden gjør ingenting ennå. Du kan fylle dem ut og teste oppdagelsen først.",
+      "button_icon": "Ikon på knappen",
+      "button_icon_help": "Et ikon foran teksten på påloggingsknappen: SVG, PNG eller WebP, høyst {size}. Uten ikon viser knappen bare teksten.",
+      "button_icon_remove": "Fjern ikonet",
+      "button_icon_set": "angitt"
     },
     "mesh": {
       "groups_effect": "Å legge til, gi nytt navn til og fjerne en gruppe lagres med en gang. Enheter som allerede er installert, blir i gruppen sin.",

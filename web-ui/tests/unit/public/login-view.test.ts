@@ -224,6 +224,45 @@ describe('single sign-on', () => {
 		expect(sso).toHaveAttribute('href', '/api/auth/oidc/authorize?return_url=%2Fchat');
 	});
 
+	const ICON = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=';
+
+	test('the SSO button shows the icon set for it, without a text of its own', async () => {
+		reply('/api/auth/oidc/status', {
+			body: { enabled: true, display_name: 'NeoStack ID', button_icon: ICON }
+		});
+		render(LoginView, { page: page(), query: readLoginQuery(''), go: vi.fn() });
+		const sso = await screen.findByRole('link', { name: 'auth.login_sso_with' });
+		const img = sso.querySelector('img');
+		expect(img).not.toBeNull();
+		expect(img).toHaveAttribute('src', ICON);
+		expect(img).toHaveAttribute('alt', '');
+		expect(sso.firstElementChild).toBe(img);
+	});
+
+	test('without an icon, or with one that is no image data URL, the SSO button has none', async () => {
+		for (const button_icon of [
+			undefined,
+			'',
+			'https://idp.example.com/icon.svg',
+			'data:text/html;base64,PGI+'
+		]) {
+			reply('/api/auth/oidc/status', { body: { enabled: true, display_name: 'Keycloak', button_icon } });
+			render(LoginView, { page: page(), query: readLoginQuery(''), go: vi.fn() });
+			const sso = await screen.findByRole('link', { name: 'auth.login_sso_with' });
+			expect(sso.querySelector('img'), String(button_icon)).toBeNull();
+			cleanup();
+		}
+	});
+
+	test('the SAML button shows its own icon', async () => {
+		reply('/api/auth/oidc/status', { body: { enabled: false } });
+		reply('/api/auth/saml/status', { body: { enabled: true, display_name: 'Entra', button_icon: ICON } });
+		render(LoginView, { page: page(), query: readLoginQuery(''), go: vi.fn() });
+		const sso = await screen.findByRole('link', { name: 'auth.login_sso_with' });
+		expect(sso).toHaveAttribute('href', '/api/auth/saml/login');
+		expect(sso.querySelector('img')).toHaveAttribute('src', ICON);
+	});
+
 	test('"Prefer SSO" leaves for the identity provider right away', async () => {
 		reply('/api/auth/oidc/status', { body: { enabled: true, prefer_sso: true, local_bypass: false } });
 		const go = vi.fn();

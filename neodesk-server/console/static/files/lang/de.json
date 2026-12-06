@@ -1555,7 +1555,10 @@
       "allow_from_env_locked": "{name} in der Umgebungsdatei legt die erlaubten Netzwerke fest. Ändere es dort.",
       "totp_passkey_on": "Zwei-Faktor-Anmeldung ist mit einem Passkey aktiv",
       "totp_passkey_desc": "Bei der Anmeldung mit Passwort fragt die Konsole nach deinem Passkey. Du kannst zusätzlich eine Authenticator-App einrichten, falls du den Passkey mal nicht zur Hand hast.",
-      "totp_add_app": "Authenticator-App hinzufügen"
+      "totp_add_app": "Authenticator-App hinzufügen",
+      "check_icon_type": "Wähle ein Bild im Format SVG, PNG oder WebP.",
+      "check_icon_size": "Wähle ein Bild mit höchstens {text}.",
+      "check_icon_script": "Dieses SVG-Bild enthält ein Skript oder einen Event-Handler. Wähle eines ohne."
     },
     "backup_tab": {
       "create_title": "Sicherung erstellen",
@@ -1852,7 +1855,11 @@
       "roles_effect": "Eine Person bekommt die Rolle bei jeder Anmeldung über den Anbieter.",
       "default_role_help": "Die Rolle von Leuten, deren Gruppen zu keinem Eintrag der Zuordnung unten passen.",
       "role_map_help": "Ein Eintrag pro Gruppe: die Gruppe, wie der Anbieter sie nennt, und die Rolle, die ihre Leute bekommen. Zum Beispiel neodesk-admins mit Administrator.",
-      "off_note_page": "Single Sign-on ist aus, deshalb haben die Einstellungen auf dieser Seite noch keine Wirkung. Du kannst sie vorher ausfüllen und die Discovery testen."
+      "off_note_page": "Single Sign-on ist aus, deshalb haben die Einstellungen auf dieser Seite noch keine Wirkung. Du kannst sie vorher ausfüllen und die Discovery testen.",
+      "button_icon": "Symbol auf dem Knopf",
+      "button_icon_help": "Ein Symbol vor dem Text auf dem Anmeldeknopf: SVG, PNG oder WebP, höchstens {size}. Ohne Symbol zeigt der Knopf nur seinen Text.",
+      "button_icon_remove": "Symbol entfernen",
+      "button_icon_set": "gesetzt"
     },
     "mesh": {
       "groups_effect": "Hinzufügen, Umbenennen und Entfernen einer Gruppe wird sofort gespeichert. Schon installierte Geräte bleiben in ihrer Gruppe.",

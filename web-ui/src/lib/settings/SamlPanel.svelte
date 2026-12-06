@@ -2,7 +2,8 @@
   Settings › Single sign-on › SAML (server.config): the identity provider's
   metadata, imported from a URL or a file; the addresses to give the
   identity provider; which attributes name the person and their groups;
-  the role map (the same rule as OIDC); and a test sign-in that shows the
+  the role map (the same rule as OIDC); the sign-in button's name and icon
+  (ButtonIconPicker, as for OIDC); and a test sign-in that shows the
   attributes the identity provider sent, without signing anyone in. SAML
   needs the console at an HTTPS address; the part says so otherwise.
   Its own Save: the identity provider is one record, saved at once.
@@ -19,7 +20,7 @@
 		type SamlTest
 	} from '#lib/api/saml.ts';
 	import { around } from '#lib/clients/text.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
+	import { formatBytes, formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
@@ -33,6 +34,8 @@
 	import Time from '#lib/ui/Time.svelte';
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
 	import type { PickOption } from '#lib/ui/settings/RecordPicker.svelte';
+	import { BUTTON_ICON_MAX } from '#lib/util/button-icon.ts';
+	import ButtonIconPicker from './ButtonIconPicker.svelte';
 	import RoleMapEditor from './RoleMapEditor.svelte';
 	import { formatRoleMap, parseRoleMap, roleMapProblems, type RoleMapRow } from './signin.ts';
 
@@ -49,6 +52,8 @@
 
 	let enabled = $state(false);
 	let displayName = $state('');
+	let buttonIcon = $state('');
+	let iconProblem = $state('');
 	let source = $state<'url' | 'file'>('url');
 	let metadataUrl = $state('');
 	let metadataXml = $state('');
@@ -68,6 +73,8 @@
 		loaded = s;
 		enabled = s.enabled;
 		displayName = s.display_name;
+		buttonIcon = s.button_icon;
+		iconProblem = '';
 		metadataUrl = s.metadata_url;
 		source = s.metadata_url || !s.idp ? 'url' : 'file';
 		metadataXml = '';
@@ -120,6 +127,8 @@
 			group_role_map: formatRoleMap(roleMap, '|'),
 			allow_signup: allowSignup
 		};
+		// Sent only when it changed: a save keeps what it does not name
+		if (buttonIcon !== loaded.button_icon) body.button_icon = buttonIcon;
 		if (source === 'file' && metadataXml) body.metadata_xml = metadataXml;
 		if (source === 'url' && metadataUrl.trim() && metadataUrl.trim() !== loaded.metadata_url)
 			body.metadata_url = metadataUrl.trim();
@@ -197,6 +206,24 @@
 				hint={t('settings.saml_display_name_hint')}
 			>
 				{#snippet children(f)}<Input {...f} maxlength={100} bind:value={displayName} />{/snippet}
+			</Field>
+			<Field
+				label={t('settings.sso.button_icon')}
+				id="saml-button-icon"
+				hint={t('settings.sso.button_icon_help', { size: formatBytes(BUTTON_ICON_MAX) })}
+				error={iconProblem || undefined}
+			>
+				{#snippet children(f)}<ButtonIconPicker
+						id={f.id}
+						describedby={f.describedby}
+						invalid={f.invalid}
+						value={buttonIcon}
+						label={displayName.trim()
+							? t('auth.login_sso_with', { provider: displayName.trim() })
+							: t('auth.login_sso')}
+						onchange={(icon) => (buttonIcon = icon)}
+						onproblem={(message) => (iconProblem = message)}
+					/>{/snippet}
 			</Field>
 
 			<fieldset class="saml-source" id="saml-metadata">

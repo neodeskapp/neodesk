@@ -54,6 +54,7 @@ import (
 const (
 	KeyEnabled      = "saml.enabled"
 	KeyDisplayName  = "saml.display_name"
+	KeyButtonIcon   = "saml.button_icon"
 	KeyMetadataURL  = "saml.metadata_url"
 	KeyMetadataXML  = "saml.metadata_xml"
 	KeyAttrUsername = "saml.attr_username"
@@ -77,6 +78,9 @@ const RequestLifetime = 10 * time.Minute
 type Config struct {
 	Enabled     bool   `json:"enabled"`
 	DisplayName string `json:"display_name"`
+	// ButtonIcon is the icon on the sign-in button, a data URL
+	// (auth.NormalizeButtonIcon); "" for none.
+	ButtonIcon string `json:"button_icon"`
 	// MetadataURL is where the metadata was imported from; "" for a file.
 	MetadataURL string `json:"metadata_url"`
 	// MetadataXML is the identity provider's metadata.
@@ -161,7 +165,7 @@ func (s *Service) Load(ctx context.Context) (Config, error) {
 		key string
 		dst *string
 	}{
-		{KeyEnabled, &enabled}, {KeyDisplayName, &c.DisplayName}, {KeyMetadataURL, &c.MetadataURL},
+		{KeyEnabled, &enabled}, {KeyDisplayName, &c.DisplayName}, {KeyButtonIcon, &c.ButtonIcon}, {KeyMetadataURL, &c.MetadataURL},
 		{KeyMetadataXML, &c.MetadataXML}, {KeyAttrUsername, &c.AttrUsername}, {KeyAttrEmail, &c.AttrEmail},
 		{KeyAttrName, &c.AttrName}, {KeyAttrGroups, &c.AttrGroups}, {KeyDefaultRole, &c.DefaultRole},
 		{KeyGroupRoleMap, &c.GroupRoleMap}, {KeyAllowSignup, &signup},
@@ -190,7 +194,7 @@ func (s *Service) Load(ctx context.Context) (Config, error) {
 func (s *Service) Save(ctx context.Context, c Config) error {
 	return s.db.InTx(ctx, func(tx *store.Tx) error {
 		for _, kv := range [][2]string{
-			{KeyEnabled, strconv.FormatBool(c.Enabled)}, {KeyDisplayName, c.DisplayName}, {KeyMetadataURL, c.MetadataURL},
+			{KeyEnabled, strconv.FormatBool(c.Enabled)}, {KeyDisplayName, c.DisplayName}, {KeyButtonIcon, c.ButtonIcon}, {KeyMetadataURL, c.MetadataURL},
 			{KeyMetadataXML, c.MetadataXML}, {KeyAttrUsername, c.AttrUsername}, {KeyAttrEmail, c.AttrEmail},
 			{KeyAttrName, c.AttrName}, {KeyAttrGroups, c.AttrGroups}, {KeyDefaultRole, c.DefaultRole},
 			{KeyGroupRoleMap, c.GroupRoleMap}, {KeyAllowSignup, strconv.FormatBool(c.AllowSignup)},

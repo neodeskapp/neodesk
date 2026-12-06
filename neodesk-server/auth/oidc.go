@@ -37,6 +37,7 @@ type OIDCConfig struct {
 	Enabled             bool   `json:"enabled"`
 	PreferSSO           bool   `json:"prefer_sso"`            // launch SSO automatically when enabled
 	DisplayName         string `json:"display_name"`          // Button label, e.g. "Google", "Azure AD"
+	ButtonIcon          string `json:"button_icon"`           // icon on the sign-in button: a data URL (NormalizeButtonIcon), "" for none
 	IssuerURL           string `json:"issuer_url"`            // e.g. "https://accounts.google.com"
 	ClientID            string `json:"client_id"`             // OAuth2 client ID
 	ClientSecret        string `json:"client_secret"`         // OAuth2 client secret
