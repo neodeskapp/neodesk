@@ -412,10 +412,13 @@ func TestMarker(t *testing.T) {
 	}
 }
 
-// The decoder matches the program name neodesk case-sensitively.
+// The parent decoder matches the program name neodesk case-sensitively
+// and nothing else; the JSON plugin is in a child, so a site's own child
+// of neodesk can't switch it off.
 func TestDecoder(t *testing.T) {
 	d := string(file(t, generate(t, 0), DecodersFile))
-	if !strings.Contains(d, `<program_name type="pcre2">^neodesk$</program_name>`) {
+	if !strings.Contains(d, "<decoder name=\"neodesk\">\n  <program_name type=\"pcre2\">^neodesk$</program_name>\n</decoder>") ||
+		!strings.Contains(d, "<parent>neodesk</parent>\n  <prematch type=\"pcre2\">^{</prematch>\n  <plugin_decoder>JSON_Decoder</plugin_decoder>") {
 		t.Errorf("decoder:\n%s", d)
 	}
 }

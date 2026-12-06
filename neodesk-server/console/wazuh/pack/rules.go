@@ -238,18 +238,30 @@ func rulesXML(rules []rule, base int) []byte {
 	return []byte(b.String())
 }
 
-// decodersXML writes the decoder file without its header. The program
+// decodersXML writes the decoder file without its header.
+//
+// The parent decoder neodesk matches the program name only. The program
 // name comes from Wazuh's pre-decoder, which reads the RFC 3164 header
-// (remoted has taken the <PRI> off before) and drops a pid ("neodesk[47]").
-// PCRE2 matches case-sensitively; Wazuh's default matcher would also take
-// "NeoDesk".
+// (remoted has taken the <PRI> off before) and drops a pid
+// ("neodesk[47]"); PCRE2 matches case-sensitively, where Wazuh's default
+// matcher would also take "NeoDesk". The JSON plugin sits in a child,
+// neodesk-json, on lines that start with "{": once a decoder has
+// children, Wazuh runs only them, so a site's own child of neodesk would
+// otherwise switch off the JSON decoding of every NeoDesk line. Alerts
+// name the parent: decoder.name is neodesk either way.
 func decodersXML() []byte {
 	return []byte(`<decoder name="neodesk">
   <program_name type="pcre2">^neodesk$</program_name>
+</decoder>
+
+<decoder name="neodesk-json">
+  <parent>neodesk</parent>
+  <prematch type="pcre2">^{</prematch>
   <plugin_decoder>JSON_Decoder</plugin_decoder>
 </decoder>
 `)
 }
+
 
 // build writes the files for a base and the hash of what it wrote.
 func (s *source) build(base int) (bodies, string, error) {
