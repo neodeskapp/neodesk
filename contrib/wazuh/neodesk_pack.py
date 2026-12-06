@@ -13,52 +13,67 @@ install.sh starts it. As root:
 What it guards against. Members of the wazuh group can already change
 every rule, decoder and list of the manager, so this program doesn't
 defend the contents of etc/rules, etc/decoders and etc/lists against them.
-What it guarantees, running as root: it writes and deletes only in those
-three folders, in its own state folder var/neodesk-pack, and in
-etc/ossec.conf only the lines between its own two marks inside the
-ruleset section; it never follows a link inside the Wazuh folder, and
-never replaces or removes a file or those lines unless it can prove it
-put them there. It reads, besides those, only the pack folder and what
-wazuh-analysisd and logtest answer.
+What it guarantees, running as root:
 
-A rule or decoder file is the pack's only when the record of the last
-install (var/neodesk-pack/installed.json) names it with its hash. Any
-other file under one of the pack's names (someone else's, or the pack's
-but edited since, or there is no valid record) is refused by install and
-uninstall, and nothing is changed. The state folder and its parents up to
-the Wazuh folder must be root's and not writable by group or others. One
-base per installation: a pack with another base than the installed one is
-refused until the installed one is removed.
+- It writes and deletes files only in etc/rules, etc/decoders, etc/lists
+  and its own state folder var/neodesk-pack, and only under the pack's
+  names there. It never follows a link inside the Wazuh folder.
+- In etc/ossec.conf it changes only the lines between its two marks
+  inside the one ruleset section. It never changes another line of that
+  file, never adds a second ruleset section, and replaces the file in one
+  step with its owner and mode kept.
+- It replaces or removes a rule or decoder file, a list or the marked
+  lines only when it can prove it put them there: the record of the last
+  install (var/neodesk-pack/installed.json) names them with their hash.
+- It never deletes a .cdb file: Wazuh compiles those from the lists, the
+  record doesn't name them, and uninstall lists the ones it leaves.
+- A rollback takes back only what this run wrote, and only while it still
+  holds what this run wrote: a list or ossec.conf someone changed
+  meanwhile stays as it is, and the run says so.
+
+It reads, besides those, only the pack folder and what wazuh-analysisd
+and logtest answer. Nothing in the environment can switch a check off:
+check.sh's faults and shortcuts live in check_install.py, which wraps this
+program in the test manager only.
+
+Any rule or decoder file under one of the pack's names that the record
+doesn't confirm (someone else's, or the pack's but edited since, or there
+is no valid record) is refused by install and uninstall, and nothing is
+changed. The state folder and its parents up to the Wazuh folder must be
+root's and not writable by group or others. One base per installation: a
+pack with another base than the installed one is refused until the
+installed one is removed. A pack names the installer generation it needs
+(manifest key installer); a pack for a newer one is refused with the
+install.sh to use.
 
 Lists are the site's data: NeoDesk, or people, fill them. install writes a
 list from the pack only where none is, or where the one there is still
 the pack's own as the record names it; any other list under the pack's
 names is kept as it is. uninstall removes the lists the record says it
-wrote and nobody changed since (and the .cdb files Wazuh compiled from
-them), and keeps the others with a note.
+wrote and nobody changed since, and keeps the others with a note.
 
 Wazuh 4.x reads only lists ossec.conf declares, and a second ruleset
 section replaces the first one's lists (measured on 4.14.11), so install
 adds the pack's <list> lines inside the one ruleset section, between two
 marks, and uninstall takes them out. The record keeps the hash of those
 lines; lines edited or removed by hand, marks without a record, a second
-ruleset section or a pack list declared outside the marks are refused.
-Before ossec.conf changes, its previous bytes are saved in
-var/neodesk-pack/ossec.conf.backup; the file is replaced atomically with
-its owner and mode kept.
+ruleset section or one of the pack's lists declared outside the marks
+(also as its .cdb or by its full path, which Wazuh reads as the same list)
+are refused. Before ossec.conf changes, its previous bytes are saved in
+var/neodesk-pack/ossec.conf.backup, inside the same rollback.
 
 install checks the pack folder's manifest and files (exact shape, sizes
 and hashes), copies them into the state folder and installs those copies.
 It runs wazuh-analysisd -t before and after writing (a new warning 7617,
 a rule whose parent is missing, 7612, an id twice, 7616, a list that
-can't be loaded, or 1103, a declared file that can't be opened, fails the
-install), sends every vector and the sequences that need no list entries
+can't be loaded, 1103, a declared file that can't be opened, or 1104, a
+value Wazuh cuts, fails the install), sends every vector and the sequences that need no list entries
 through logtest, saves the record, then reloads analysisd (4.13 and
 later, which also reads ossec.conf's lists again) or restarts the manager
-(asked first unless --yes). Everything after the first write is undone
-when a later step fails, the record and ossec.conf included, and the
-manager loads the previous files again. A successful uninstall leaves no
-state folder behind.
+(asked first unless --yes). Everything this run wrote is undone when a
+later step fails, as far as nobody changed it meanwhile, and the manager
+loads the previous files again. A successful uninstall leaves no state
+folder behind.
 
 logtest sends every vector through analysisd's logtest socket, the one
 wazuh-logtest and the API's PUT /logtest use, with one session. A new
@@ -127,6 +142,8 @@ KINDS.update({name: ("list", "etc/lists") for name in LISTS})
 RECORD = "installed.json"
 BACKUP = "ossec.conf.backup"
 RECORD_SCHEMA = 2
+# The generation of installer this is: a pack names the one it needs
+INSTALLER = 2
 # The files of a record of schema 1 (pack versions 3 and 4)
 SCHEMA1_FILES = ("0011-neodesk_decoders.xml", "0011-neodesk_rules.xml")
 CONF_BEGIN = "<!-- neodesk-content-pack lists: begin. install.sh adds and removes the lines up to the end mark; don't edit them -->"
@@ -139,10 +156,6 @@ COMPLIANCE = ("pci_dss", "gdpr", "hipaa", "nist_800_53", "tsc")
 MAX_FILE = 64 << 20
 MAX_MANIFEST = 1 << 20
 RESTART_TIMEOUT = 600
-# check.sh injects faults through this variable to prove the rollback,
-# and skip-checks for installs whose point is elsewhere and whose files
-# it checks with logtest on its own; nothing sets it otherwise
-FAULTS = set(filter(None, os.environ.get("NEODESK_PACK_TEST_FAULT", "").split(",")))
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 VERSION = re.compile(r"^\d+\.\d+\.\d+$")
 
@@ -165,14 +178,6 @@ def sha256(data):
 
 def version_tuple(v):
     return tuple(int(x) for x in re.findall(r"\d+", v)[:3])
-
-
-def fault(name):
-    """Whether check.sh asked for this fault (once each)."""
-    if name in FAULTS:
-        FAULTS.discard(name)
-        return True
-    return False
 
 
 # ---------------------------------------------------------------- files
@@ -283,8 +288,18 @@ def shape(obj, keys, what, optional=()):
 def check_manifest(m):
     """Refuse a manifest that isn't exactly the shape the export writes."""
     what = "the manifest"
+    if isinstance(m, dict) and m.get("name") == MANIFEST_NAME:
+        need = m.get("installer")
+        if need is None:
+            raise Refused("this pack (version %r) is for the install.sh that came with it, an older one; use that, or export "
+                          "the pack from a newer NeoDesk server" % m.get("version"))
+        if is_int(need) and need > INSTALLER:
+            raise Refused("this pack (version %r) needs a newer install.sh (installer generation %d, this one is %d); use "
+                          "the install.sh that came with the pack" % (m.get("version"), need, INSTALLER))
     shape(m, ("name", "version", "sha256", "event_schema", "wazuh", "base", "rule_ids", "rules", "vectors", "files",
-              "correlation_rules", "sequences", "lists"), what)
+              "correlation_rules", "sequences", "lists", "installer"), what)
+    if not is_int(m["installer"]) or m["installer"] < 2:
+        raise Refused("%s: installer %r is not a generation this install.sh knows" % (what, m["installer"]))
     if m["name"] != MANIFEST_NAME:
         raise Refused("%s names %r, not NeoDesk's content pack" % (what, m["name"]))
     if not is_int(m["version"]) or m["version"] < 1:
@@ -426,6 +441,18 @@ def conf_block(lists=LISTS):
                    [CONF_INDENT + CONF_END + "\n"])
 
 
+def list_path(path, root="/var/ossec"):
+    """A <list> path as Wazuh resolves it: relative to its folder, the
+    compiled .cdb naming the same list."""
+    p = path.strip()
+    if p.startswith(root.rstrip("/") + "/"):
+        p = p[len(root.rstrip("/")) + 1:]
+    p = os.path.normpath(p)
+    if p.endswith(".cdb"):
+        p = p[:-4]
+    return p
+
+
 def conf_find(text):
     """Where the pack's lines are in ossec.conf: (ruleset_close, block)
     with the position of the line of </ruleset> and (start, end) of the
@@ -452,11 +479,14 @@ def conf_find(text):
     else:
         raise Refused("etc/ossec.conf has the NeoDesk marks %d and %d times; it was edited by hand. Put the lines back "
                       "as install.sh wrote them, then run this again" % (begins, ends))
-    for name in LISTS:
-        for i in tags_outside(text, "<list>etc/lists/%s</list>" % name, spans):
-            if block is None or not block[0] <= i < block[1]:
-                raise Refused("etc/ossec.conf declares etc/lists/%s outside the NeoDesk lines; take that line out "
-                              "(install.sh declares the pack's lists itself), then run this again" % name)
+    ours = {"etc/lists/" + n for n in LISTS}
+    for m in re.finditer(r"<list>([^<]*)</list>", text):
+        if in_comment(spans, m.start()) or (block is not None and block[0] <= m.start() < block[1]):
+            continue
+        if list_path(m.group(1)) in ours:
+            raise Refused("etc/ossec.conf declares %s outside the NeoDesk lines, which Wazuh reads as one of the pack's "
+                          "lists; take that line out (install.sh declares the pack's lists itself), then run this again"
+                          % m.group(1).strip())
     return line_start, block
 
 
@@ -483,8 +513,21 @@ def conf_change(text, record_block_sha, want):
     return text
 
 
+class Conflict(Exception):
+    """A file changed by someone else since this run wrote it."""
+
+
+def block_of(text):
+    """The marked lines of ossec.conf text, or None."""
+    _, block = conf_find(text)
+    return text[block[0]:block[1]] if block else None
+
+
 class ConfTarget:
-    """etc/ossec.conf as it was before the run; writes keep owner and mode."""
+    """etc/ossec.conf. The run changes only the marked lines, and a
+    rollback takes back only those: it reads the file again and puts the
+    lines that were there back, as long as the lines this run wrote are
+    still there; whatever else changed in the file meanwhile stays."""
 
     def __init__(self, wazuh):
         self.name = "ossec.conf"
@@ -494,27 +537,44 @@ class ConfTarget:
         if got is None:
             raise Refused("there is no %s" % self.path)
         self.old, self.old_st = got
+        self.text = self.decode(self.old)
+        self.old_block = block_of(self.text)
+        self.new_block = None
+        self.wrote = False
+
+    def decode(self, data):
         try:
-            self.text = self.old.decode("utf-8")
+            return data.decode("utf-8")
         except UnicodeDecodeError:
             raise Refused("%s is not UTF-8; install.sh doesn't change it" % self.path)
-        self.written = None
 
     def write(self, data):
         st = self.old_st
         write_at(self.dir_fd, self.name, data, stat.S_IMODE(st.st_mode), st.st_uid, st.st_gid)
-        self.written = data
+        self.new_block = block_of(data.decode("utf-8"))
+        self.wrote = True
 
     def put_back(self):
-        if self.written is None:
+        if not self.wrote:
             return
         got = read_at(self.dir_fd, self.name)
-        if got is None or got[0] != self.written:
-            raise OSError(errno.EBUSY, "%s changed since install.sh wrote it; not putting it back "
-                                       "(the version before is in var/neodesk-pack/%s)" % (self.path, BACKUP))
-        st = self.old_st
-        write_at(self.dir_fd, self.name, self.old, stat.S_IMODE(st.st_mode), st.st_uid, st.st_gid)
-        self.written = None
+        if got is None:
+            raise Conflict("%s is gone; not making a new one" % self.path)
+        text = self.decode(got[0])
+        try:
+            line_start, block = conf_find(text)
+        except Refused as e:
+            raise Conflict("%s changed since this run wrote it (%s); the NeoDesk lines stay as they are" % (self.path, e))
+        if (text[block[0]:block[1]] if block else None) != self.new_block:
+            raise Conflict("the NeoDesk lines in %s changed since this run wrote them; they stay as they are" % self.path)
+        if block:
+            text = text[:block[0]] + text[block[1]:]
+            line_start -= block[1] - block[0]
+        if self.old_block:
+            text = text[:line_start] + self.old_block + text[line_start:]
+        st = got[1]
+        write_at(self.dir_fd, self.name, text.encode("utf-8"), stat.S_IMODE(st.st_mode), st.st_uid, st.st_gid)
+        self.wrote = False
 
 
 # ---------------------------------------------------------------- sockets
@@ -612,7 +672,7 @@ def unit_executables(execstart, environment):
 
 # ---------------------------------------------------------------- Wazuh
 
-WARNING = re.compile(r"\((7617|7612|7616|1103)\): (.*)$")
+WARNING = re.compile(r"\((7617|7612|7616|1103|1104)\): (.*)$")
 
 
 class Wazuh:
@@ -690,8 +750,6 @@ class Wazuh:
 
     def reload(self):
         """(ok, message) of a reload-ruleset request to analysisd."""
-        if fault("reload-fail"):
-            return False, "analysisd refused to reload: (fault injected by the test)"
         try:
             answer = ask(self.analysis_socket, {"version": 1, "origin": {"module": "neodesk-pack"},
                                                 "command": "reload-ruleset"}, data_only=False)
@@ -720,8 +778,6 @@ class Wazuh:
         """(ok, message): restart this installation's manager, through its
         systemd unit when the unit runs this folder's wazuh-control."""
         try:
-            if fault("restart-timeout"):
-                raise subprocess.TimeoutExpired("restart", RESTART_TIMEOUT)
             if self.systemd_unit():
                 p = subprocess.run(["systemctl", "restart", "wazuh-manager"], timeout=RESTART_TIMEOUT)
             else:
@@ -787,15 +843,10 @@ class State:
 
     def put_record(self, raw):
         """Write the record's bytes, or remove it for None."""
-        if fault("record-save"):
-            raise OSError(errno.EIO, "can't save the record (fault injected by the test)")
         if raw is None:
             remove_at(self.fd, RECORD)
         else:
             write_at(self.fd, RECORD, raw, 0o600, 0, 0)
-
-    def put_backup(self, raw):
-        write_at(self.fd, BACKUP, raw, 0o600, 0, 0)
 
     def remove(self):
         """After an uninstall: the lock, the backup and the folder. The
@@ -862,30 +913,51 @@ def load_pack(pack_dir, staging_fd):
 
 
 class Target:
-    """One of the pack's files on the manager, as it was before the run."""
+    """One file the run may write, as it was before the run. A rollback
+    puts back only a file this run wrote, and only while it still holds
+    what this run wrote there: a list NeoDesk or someone changed meanwhile
+    stays as it is."""
 
-    def __init__(self, wazuh, name, folder=None):
+    def __init__(self, wazuh, name, folder=None, dir_fd=None, path=None):
         self.name = name
-        folder = folder or TARGETS[name]
-        self.path = os.path.join(wazuh.root, *folder, name)
-        self.dir_fd = wazuh.folder(*folder)
+        if dir_fd is None:
+            folder = folder or TARGETS[name]
+            dir_fd = wazuh.folder(*folder)
+            path = os.path.join(wazuh.root, *folder, name)
+        self.path = path
+        self.dir_fd = dir_fd
         got = read_at(self.dir_fd, name)
         self.old, self.old_st = got if got else (None, None)
+        self.wrote = False
+        self.written = None
 
-    def write(self, data):
-        # The folder's group, as Wazuh's own files have it; read by analysisd
-        st = os.fstat(self.dir_fd)
+    def write(self, data, mode=0o660, uid=0, gid=None):
         if data is None:
             remove_at(self.dir_fd, self.name)
         else:
-            write_at(self.dir_fd, self.name, data, 0o660, 0, st.st_gid)
+            # The folder's group, as Wazuh's own files have it; read by analysisd
+            write_at(self.dir_fd, self.name, data, mode, uid, os.fstat(self.dir_fd).st_gid if gid is None else gid)
+        self.wrote, self.written = True, data
 
     def put_back(self):
+        if not self.wrote:
+            return
+        got = read_at(self.dir_fd, self.name)
+        if (got[0] if got else None) != self.written:
+            raise Conflict("%s changed since this run wrote it; it stays as it is" % self.path)
         if self.old is None:
             remove_at(self.dir_fd, self.name)
         else:
             write_at(self.dir_fd, self.name, self.old, stat.S_IMODE(self.old_st.st_mode),
                      self.old_st.st_uid, self.old_st.st_gid)
+        self.wrote = False
+
+
+class BackupTarget(Target):
+    """var/neodesk-pack/ossec.conf.backup: root's, 0600."""
+
+    def write(self, data, **kw):
+        Target.write(self, data, mode=0o600, uid=0, gid=0)
 
 
 def confirm(targets, record):
@@ -1085,7 +1157,9 @@ def clock_holds(clock, now):
         minute = now.tm_hour * 60 + now.tm_min
         start = int(a[:2]) * 60 + int(a[3:5])
         end = int(b[:2]) * 60 + int(b[3:5])
-        inside = start <= minute < end if start <= end else (minute >= start or minute < end)
+        # Wazuh counts both ends as inside (OS_IsonTime compares hh:mm with
+        # >= and <=): 07:00 and 19:00 are inside "07:00 - 19:00"
+        inside = start <= minute <= end if start <= end else (minute >= start or minute <= end)
         return inside != neg
     if kind == "weekday":
         if expr == "weekends":
@@ -1303,14 +1377,24 @@ def transaction(args, wazuh, version, state, targets, writes, record_raw, old_re
         return True
     except BaseException as e:
         warn(str(e) or type(e).__name__)
-        warn("putting the previous files, ossec.conf and the record back")
-        try:
-            for t in targets:
+        warn("putting back what this run wrote: files, the NeoDesk lines in ossec.conf and the record")
+        failed = []
+        for t in targets:
+            try:
                 t.put_back()
+            except Conflict as c:
+                warn("  " + str(c))
+            except BaseException as e2:
+                warn("  putting %s back failed: %s" % (t.path, e2))
+                failed.append(e2)
+        try:
             state.put_record(old_record_raw)
         except BaseException as e2:
-            warn("putting them back failed too: %s; look at %s and var/neodesk-pack" % (e2, wazuh.root))
-            raise
+            warn("  putting the record back failed: %s" % e2)
+            failed.append(e2)
+        if failed:
+            warn("look at %s and var/neodesk-pack" % wazuh.root)
+            raise failed[0]
         ok, lines, _ = wazuh.test_config()
         warn("the previous files are back; wazuh-analysisd -t %s" % ("passes" if ok else "fails:\n  " + "\n  ".join(lines)))
         if loaded:
@@ -1341,6 +1425,7 @@ def install(args):
     confirm(targets, record)
     lists = [Target(wazuh, n, ("etc", "lists")) for n in LISTS]
     conf = ConfTarget(wazuh)
+    backup = BackupTarget(wazuh, BACKUP, dir_fd=state.fd, path=os.path.join(wazuh.root, "var", "neodesk-pack", BACKUP))
     block_sha = record["ossec_conf"]["block_sha256"] if record and record["ossec_conf"] else None
 
     if args.uninstall:
@@ -1352,7 +1437,7 @@ def install(args):
             return 0
         args.base = record["base"] if record else 0
         writes = [(t, None) for t in present]
-        removed, kept, cdbs = [], [], []
+        removed, kept = [], []
         for t in lists:
             entry = record["lists"][t.name] if record else {"created": False, "sha256": None}
             if t.old is None:
@@ -1360,23 +1445,26 @@ def install(args):
             if entry["created"] and sha256(t.old) == entry["sha256"]:
                 writes.append((t, None))
                 removed.append(t.name)
-                cdb = Target(wazuh, t.name + ".cdb", ("etc", "lists"))
-                if cdb.old is not None:
-                    cdbs.append(cdb)
-                    writes.append((cdb, None))
             else:
                 kept.append(t.name)
         new_conf = conf_change(conf.text, block_sha, False)
         if new_conf != conf.text:
-            state.put_backup(conf.old)
-            writes.append((conf, new_conf.encode()))
+            writes = [(backup, conf.old)] + writes + [(conf, new_conf.encode())]
         say("removing %s" % (", ".join([t.path for t in present] + ["etc/lists/" + n for n in removed] +
                                        (["the pack's lines in etc/ossec.conf"] if new_conf != conf.text else []))
                              or "the record of the install"))
-        if transaction(args, wazuh, version, state, targets + lists + cdbs + [conf], writes, None, record_raw, None):
+        if transaction(args, wazuh, version, state, targets + lists + [conf, backup], writes, None, record_raw, None):
             for name in kept:
                 say("kept etc/lists/%s: it holds entries the pack didn't ship (NeoDesk's or yours); remove it by hand "
                     "if you don't need it" % name)
+            lists_fd = wazuh.folder("etc", "lists")
+            try:
+                for name in LISTS:
+                    if os.path.lexists(os.path.join(wazuh.root, "etc", "lists", name + ".cdb")):
+                        say("left etc/lists/%s.cdb: Wazuh compiled it from the list and the record doesn't name it; "
+                            "remove it by hand if you like" % name)
+            finally:
+                os.close(lists_fd)
             state.remove()
             say("done; the pack is removed")
             return 0
@@ -1406,8 +1494,7 @@ def install(args):
                 list_record[t.name] = entry
         new_conf = conf_change(conf.text, block_sha, True)
         if new_conf != conf.text:
-            state.put_backup(conf.old)
-            writes.append((conf, new_conf.encode()))
+            writes = [(backup, conf.old)] + writes + [(conf, new_conf.encode())]
         new_record = {"schema": RECORD_SCHEMA, "version": m["version"], "base": m["base"], "sha256": m["sha256"],
                       "files": {n: sha256(files[n]) for n in sorted(TARGETS)}, "lists": list_record,
                       "ossec_conf": {"block_sha256": sha256(conf_block().encode())},
@@ -1417,17 +1504,14 @@ def install(args):
             say("keeping etc/lists/%s as it is: it holds entries (NeoDesk's or yours)" % name)
 
         def check():
-            if "skip-checks" in FAULTS:
-                say("not sending the vectors through logtest (skip-checks, set by the test)")
-                return
             say("sending the pack's vectors and sequences through logtest")
             failed = run_logtest(wazuh, files[VECTORS], args.base, ["json", "syslog"], True, 40)
             failed += run_sequences(wazuh, files[SEQUENCES], args.base, ["json"], True, 40, threads=rule_test_threads(wazuh))
             if failed:
                 raise Refused("logtest doesn't raise the rules the pack expects")
 
-        if transaction(args, wazuh, version, state, targets + lists + [conf], writes, record_bytes(new_record), record_raw,
-                       check):
+        if transaction(args, wazuh, version, state, targets + lists + [conf, backup], writes, record_bytes(new_record),
+                       record_raw, check):
             say("done; pack version %d is installed" % m["version"])
             return 0
         return 1
@@ -1466,7 +1550,7 @@ def selftest():
 
     good = {"name": MANIFEST_NAME, "version": 5, "sha256": "a" * 64, "event_schema": 1,
             "wazuh": {"min": "4.10.0", "below": "5.0.0"}, "base": 117000, "rule_ids": {"first": 117000, "last": 117999},
-            "rules": 444, "vectors": 1799, "correlation_rules": 9, "sequences": 30,
+            "rules": 444, "vectors": 1799, "correlation_rules": 7, "sequences": 27, "installer": 2,
             "files": [{"name": n, "kind": KINDS[n][0], "sha256": "b" * 64, "size": 1} for n in sorted(KINDS)],
             "lists": [{"name": n, "path": "etc/lists/" + n, "key": "k", "key_pattern": "^k$", "value": "v",
                        "value_pattern": "^v$", "maintained": False, "description": "d", "used_by": [117907]} for n in LISTS]}
@@ -1484,7 +1568,20 @@ def selftest():
         return lambda: check_manifest(strict_json(json.dumps(m).encode(), "m"))
     expect_refused("a manifest with an unknown key", variant(lambda m: m.update(extra=1)))
     expect_refused("a manifest without a name", variant(lambda m: m.pop("name")))
-    expect_refused("a manifest of version 4 (no lists)", variant(lambda m: [m.pop(k) for k in ("lists", "sequences", "correlation_rules")]))
+    expect_refused("a manifest of version 4 (no lists)", variant(lambda m: [m.pop(k) for k in ("lists", "sequences", "correlation_rules", "installer")]))
+    for need, words in ((3, "needs a newer install.sh"), (None, "for the install.sh that came with it")):
+        m = json.loads(json.dumps(good))
+        if need is None:
+            m.pop("installer")
+        else:
+            m["installer"] = need
+            m["unknown_key_of_a_newer_pack"] = 1
+        try:
+            check_manifest(m)
+            problems.append("a manifest for installer %r was taken" % need)
+        except Refused as e:
+            if words not in str(e):
+                problems.append("the refusal of a manifest for installer %r doesn't say %r: %s" % (need, words, e))
     expect_refused("a manifest whose wazuh is no object", variant(lambda m: m.update(wazuh="4.10")))
     expect_refused("a manifest with a string base", variant(lambda m: m.update(base="117000")))
     expect_refused("a manifest with a fractional base", variant(lambda m: m.update(base=117000.5)))
@@ -1542,6 +1639,12 @@ def selftest():
     expect_refused("no ruleset section", lambda: conf_change("<ossec_config></ossec_config>\n", None, True))
     expect_refused("a pack list declared by hand", lambda: conf_change(
         conf.replace("<rule_dir>", "<list>etc/lists/neodesk-servers</list>\n    <rule_dir>"), None, True))
+    expect_refused("a pack list declared by hand as its .cdb", lambda: conf_change(
+        conf.replace("<rule_dir>", "<list>etc/lists/neodesk-critical-devices.cdb</list>\n    <rule_dir>"), None, True))
+    expect_refused("a pack list declared by hand with the full path", lambda: conf_change(
+        conf.replace("<rule_dir>", "<list>/var/ossec/etc/lists/./neodesk-work-hours</list>\n    <rule_dir>"), None, True))
+    if conf_change(conf.replace("<rule_dir>", "<list>etc/lists/site-list</list>\n    <rule_dir>"), None, True).count("site-list") != 1:
+        problems.append("a site's own list declaration was not left alone")
     expect_refused("</ruleset> on the line of other text", lambda: conf_change(conf.replace("\n  </ruleset>", " </ruleset>"), None, True))
     expect_refused("the end mark twice", lambda: conf_change(with_block.replace(CONF_END, CONF_END + CONF_END), block_sha, True))
 
@@ -1550,7 +1653,11 @@ def selftest():
     for clock, at, want in (("time !07:00 - 19:00", night, True), ("time !07:00 - 19:00", noon, False),
                             ("time 07:00 - 19:00", noon, True), ("time 19:00 - 07:00", night, True),
                             ("weekday weekends", night, True), ("weekday weekends", noon, False),
-                            ("weekday weekdays", noon, True), ("weekday monday - friday", night, False)):
+                            ("weekday weekdays", noon, True), ("weekday monday - friday", night, False),
+                            ("time !07:00 - 19:00", time.struct_time((2026, 12, 7, 6, 59, 30, 0, 341, 0)), True),
+                            ("time !07:00 - 19:00", time.struct_time((2026, 12, 7, 7, 0, 0, 0, 341, 0)), False),
+                            ("time !07:00 - 19:00", time.struct_time((2026, 12, 7, 19, 0, 59, 0, 341, 0)), False),
+                            ("time !07:00 - 19:00", time.struct_time((2026, 12, 7, 19, 1, 0, 0, 341, 0)), True)):
         if clock_holds(clock, at) != want:
             problems.append("clock %r at %s: want %s" % (clock, time.strftime("%a %H:%M", at), want))
 
