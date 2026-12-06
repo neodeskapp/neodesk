@@ -24,6 +24,7 @@ type xmlCorrelation struct {
 		Frequency    int      `xml:"frequency,attr"`
 		Timeframe    int      `xml:"timeframe,attr"`
 		IfSID        string   `xml:"if_sid"`
+		IfGroup      string   `xml:"if_group"`
 		MatchedSID   string   `xml:"if_matched_sid"`
 		MatchedGroup string   `xml:"if_matched_group"`
 		Same         []string `xml:"same_field"`
@@ -82,7 +83,14 @@ func TestCorrelationRulesFollowTheCatalogue(t *testing.T) {
 			for _, o := range parents {
 				ids = append(ids, strconv.Itoa(base+o))
 			}
-			if r.IfSID != strings.Join(ids, ", ") || r.Level != c.Level || r.Frequency != c.Frequency || r.Timeframe != c.Timeframe {
+			wantSID, wantGroup := strings.Join(ids, ", "), ""
+			if c.OnGroup != "" {
+				wantSID, wantGroup = "", c.OnGroup
+			}
+			if len(r.IfSID) > maxIfSID {
+				t.Errorf("%s: if_sid of %d bytes", what, len(r.IfSID))
+			}
+			if r.IfSID != wantSID || r.IfGroup != wantGroup || r.Level != c.Level || r.Frequency != c.Frequency || r.Timeframe != c.Timeframe {
 				t.Errorf("%s: if_sid %q level %d frequency %d timeframe %d", what, r.IfSID, r.Level, r.Frequency, r.Timeframe)
 			}
 			switch {

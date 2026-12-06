@@ -1,6 +1,7 @@
 package catalogue
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
 	"testing"
@@ -86,6 +87,15 @@ func TestCorrelationRowsAreWellFormed(t *testing.T) {
 		}
 		if len(c.On) == 0 {
 			t.Errorf("%s: hangs on nothing", what)
+		}
+		// A group to hang on is the one the rule counts by, which build
+		// puts on exactly the counted rows; they must be the rows of On
+		if c.OnGroup != "" {
+			on, _ := Resolve(c.On)
+			counted, _ := Resolve(c.Counts)
+			if c.OnGroup != c.CountGroup || fmt.Sprint(on) != fmt.Sprint(counted) {
+				t.Errorf("%s: hangs on group %s, which is not on exactly the rows of On", what, c.OnGroup)
+			}
 		}
 		counts := c.Frequency > 0 || c.CountGroup != "" || len(c.Counts) > 0 || c.After != NoParent
 		switch {

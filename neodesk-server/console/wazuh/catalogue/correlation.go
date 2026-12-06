@@ -79,6 +79,11 @@ type CorrelationRow struct {
 	// On are the rows whose rules the rule hangs on (if_sid): an event
 	// that reaches one of them is checked against this rule.
 	On []Ref
+	// OnGroup, when set, is a group every rule of On carries: the rule
+	// hangs on them with if_group instead of a list of ids. Wazuh cuts an
+	// if_sid longer than its string limit (error 1104 in logtest, a
+	// warning on reload), which a rule on all audit actions would reach.
+	OnGroup string
 	// Frequency is how many events, the current one included, must have
 	// matched within Timeframe; 0 for a rule that doesn't count.
 	Frequency int
@@ -321,9 +326,9 @@ var correlationRows = []CorrelationRow{
 		Lists:       []ListCheck{{Field: "neodesk.device.id", List: ListWorkHours, Lookup: MatchKey}},
 		Time:        workHours, After: NoParent,
 		Constants: []Constant{
-			{"working hours", "07:01 to 18:59", "a working day with room at both ends, on the Wazuh manager's clock and time zone; Wazuh counts 07:00 and 19:00 as outside"},
+			{"working hours", "07:00 to 19:00", "a working day with room at both ends, on the Wazuh manager's clock and time zone; Wazuh counts both ends as inside, so 19:01 is the first minute outside"},
 		},
-		Catches: "A session to a device in neodesk-work-hours before 07:01 or after 18:59 on the manager's clock. When a session is at night on a weekend, this rule answers.",
+		Catches: "A session to a device in neodesk-work-hours before 07:00 or after 19:00 on the manager's clock. When a session is at night on a weekend, this rule answers.",
 		Misses:  "Devices not in the list (the list ships empty). The hours are the manager's local time when it processes the event, not the device's time zone. A device that is also in neodesk-critical-devices raises rule 906, which has the higher level.",
 	},
 	{
@@ -335,7 +340,7 @@ var correlationRows = []CorrelationRow{
 		Constants: []Constant{
 			{"working days", "Monday to Friday", "Wazuh's weekday option, on the manager's clock"},
 		},
-		Catches: "A session to a device in neodesk-work-hours on a Saturday or Sunday during the day on the manager's clock.",
+		Catches: "A session to a device in neodesk-work-hours on a Saturday or Sunday during the day on the manager's clock (Wazuh takes the weekday from when it last received an event, which is now on a manager that gets events).",
 		Misses:  "Devices not in the list, public holidays, and weekend nights, which rule 904 takes. A device that is also in neodesk-critical-devices raises rule 906.",
 	},
 	{
@@ -350,8 +355,8 @@ var correlationRows = []CorrelationRow{
 	{
 		Offset: 907, Key: "audit.sequence_reused", Category: Admin, Level: 7, Compliance: tAuditCheck,
 		Description: "Two different audit entries with the same sequence number: check the audit log",
-		On:          auditChain,
-		Frequency:   2, Counts: auditChain, CountGroup: "neodesk_audit_chain", Timeframe: auditReuseWindow,
+		On:          auditChain, OnGroup: "neodesk_audit_chain",
+		Frequency: 2, Counts: auditChain, CountGroup: "neodesk_audit_chain", Timeframe: auditReuseWindow,
 		Same: []string{"neodesk.audit.seq", "neodesk.server.url", instance}, Different: []string{"neodesk.audit.hash"}, After: NoParent,
 		Constants: []Constant{
 			{"time frame", fmt.Sprint(auditReuseWindow, " s"), "a database put back to a backup of the same working day; Wazuh keeps every audit entry of the window in memory"},

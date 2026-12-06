@@ -33,11 +33,13 @@ type rule struct {
 	// none; matchedGroup is if_matched_group.
 	matchedSID   int
 	matchedGroup string
-	same, diff   []string
-	patterns     []catalogue.FieldPattern
-	lists        []catalogue.ListCheck
-	time         string
-	weekday      string
+	// onGroup replaces the if_sid list with if_group
+	onGroup    string
+	same, diff []string
+	patterns   []catalogue.FieldPattern
+	lists      []catalogue.ListCheck
+	time       string
+	weekday    string
 }
 
 // ruleSources make the pack's rules: the catalogue's rule tree and the
@@ -56,7 +58,7 @@ func correlationRules() []rule {
 		r := rule{offset: c.Offset, parent: catalogue.NoParent, level: c.Level, description: "NeoDesk: " + c.Description,
 			groups: c.Groups, compliance: c.Compliance, mitre: c.MITRE, correlation: true, parents: parents,
 			frequency: c.Frequency, timeframe: c.Timeframe, matchedSID: catalogue.NoParent, same: c.Same, diff: c.Different,
-			patterns: c.Patterns, lists: c.Lists, time: c.Time, weekday: c.Weekday}
+			patterns: c.Patterns, lists: c.Lists, time: c.Time, weekday: c.Weekday, onGroup: c.OnGroup}
 		switch {
 		case c.After != catalogue.NoParent:
 			r.matchedSID = c.After
@@ -197,6 +199,10 @@ func checkRules(rules []rule) error {
 	return nil
 }
 
+// maxIfSID is the longest if_sid the pack writes, well below where Wazuh
+// cuts it.
+const maxIfSID = 1000
+
 var (
 	clockTime    = regexp.MustCompile(`^!?[0-2][0-9]:[0-5][0-9] - [0-2][0-9]:[0-5][0-9]$`)
 	clockWeekday = regexp.MustCompile(`^[a-z]+(?: - [a-z]+)?$`)
@@ -223,6 +229,14 @@ func checkCorrelation(r rule, byOffset map[int]rule) error {
 		if _, ok := byOffset[m]; !ok || m >= r.offset {
 			return fmt.Errorf("follows %d, which is no earlier rule of the pack", m)
 		}
+	}
+	// Wazuh cuts a longer if_sid (error 1104, measured on 4.14.11 with
+	// about 2000 bytes); hang on a group instead
+	if r.onGroup == "" && len(r.parents)*8 > maxIfSID {
+		return fmt.Errorf("an if_sid of %d rules is longer than %d bytes: hang on a group (OnGroup)", len(r.parents), maxIfSID)
+	}
+	if r.onGroup != "" && !groupName.MatchString(r.onGroup) {
+		return fmt.Errorf("group %q", r.onGroup)
 	}
 	if r.frequency == 1 || r.frequency < 0 || r.frequency > 9999 || r.timeframe < 0 {
 		return fmt.Errorf("frequency %d, time frame %d", r.frequency, r.timeframe)
@@ -386,11 +400,15 @@ func writeCorrelation(b *strings.Builder, r rule, base int) {
 		attrs += fmt.Sprintf(" timeframe=\"%d\"", r.timeframe)
 	}
 	fmt.Fprintf(b, "  <rule id=\"%d\" level=\"%d\"%s>\n", base+r.offset, r.level, attrs)
-	ids := make([]string, len(r.parents))
-	for i, p := range r.parents {
-		ids[i] = strconv.Itoa(base + p)
+	if r.onGroup != "" {
+		fmt.Fprintf(b, "    <if_group>%s</if_group>\n", r.onGroup)
+	} else {
+		ids := make([]string, len(r.parents))
+		for i, p := range r.parents {
+			ids[i] = strconv.Itoa(base + p)
+		}
+		fmt.Fprintf(b, "    <if_sid>%s</if_sid>\n", strings.Join(ids, ", "))
 	}
-	fmt.Fprintf(b, "    <if_sid>%s</if_sid>\n", strings.Join(ids, ", "))
 	if r.matchedSID != catalogue.NoParent {
 		fmt.Fprintf(b, "    <if_matched_sid>%d</if_matched_sid>\n", base+r.matchedSID)
 	}

@@ -156,16 +156,20 @@
 //
 // What Wazuh 4.x does with them, measured on 4.14.11 (the content job
 // proves 4.10 too): a frequency rule fires on the Frequency-th event,
-// the current one included, and the events it counted don't count again;
-// if_matched_sid takes one rule id, so a rule that counts several rules
-// counts by a group, which build adds to the counted rows (CountGroup);
-// the children of a rule are tried highest level first and, of the same
-// level, in load order, so a correlation rule hangs on the rows that end
-// up as the alert (TestCorrelationRulesAreReachable); same_field and
-// different_field compare a field of the current event with each counted
-// one; a list must be declared in ossec.conf, and a lookup for absence
-// alerts on every event while the list is empty, so such a rule also
-// needs ListMaintained in the list.
+// the current one included when it is counted itself, and the events it
+// counted don't count again; a rule doesn't see events another counting
+// rule counted at or above its own level; if_matched_sid takes one rule
+// id, so a rule that counts several rules counts by a group, which build
+// adds to the counted rows (CountGroup); an if_sid longer than Wazuh's
+// string limit is cut (error 1104), so a rule on many rules hangs on a
+// group (OnGroup); the children of a rule are tried highest level first
+// and, of the same level, in load order, so a correlation rule hangs on
+// the rows that end up as the alert (TestCorrelationRulesAreReachable);
+// same_field and different_field compare a field of the current event
+// with each counted one; a list must be declared in ossec.conf, and a
+// lookup for absence alerts on every event while the list is empty, so
+// such a rule also needs ListMaintained in the list. Held rows (Held)
+// stay out of the pack until what they need exists.
 //
 // # Walking the catalogue
 //
