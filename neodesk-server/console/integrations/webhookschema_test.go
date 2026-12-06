@@ -11,7 +11,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/clientaudit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/openapi"
 )
 
@@ -29,9 +32,34 @@ func webhookCases(t *testing.T, s *Service) map[Type][]Event {
 		endReason: "closed", started: start, ended: &end}
 	web := sessionRow{id: 42, host: "111111111", peer: webRemotePeer, peerName: "Web Remote", user: webRemoteUser,
 		transport: "punch_hole", connKind: "file", started: start, ended: &end, endReason: "host_offline"}
+	bus := func(ty events.EventType, data map[string]string) Event {
+		t.Helper()
+		ev, ok := s.translate(ctx, events.Event{Type: ty, Timestamp: httpx.TimeOf(start), Data: data})
+		if !ok {
+			t.Fatalf("%s was not taken: %v", ty, data)
+		}
+		return ev
+	}
 	return map[Type][]Event{
 		SessionStarted: {s.sessionStartEvent(ctx, relayed), s.sessionStartEvent(ctx, web)},
 		SessionEnded:   {s.sessionEndEvent(ctx, relayed), s.sessionEndEvent(ctx, web)},
+		SessionFileTransfer: {
+			bus(events.EventFileTransfer, clientaudit.File{HostID: "111111111", PeerID: "222222222", PeerName: "OPS-PC", IP: "198.51.100.7",
+				Path: `C:\Users\ann`, NumFiles: 0}.Event().Data),
+			bus(events.EventFileTransfer, map[string]string{"host_id": "111111111", "direction": "upload", "path": "/tmp", "file_name": "a",
+				"file_count": "2", "size": "12"}),
+		},
+		SessionAlarm: {bus(events.EventSessionAlarm, clientaudit.Alarm{HostID: "111111111", Type: 10, Details: `{"ip":"203.0.113.9"}`}.Event().Data)},
+		SessionRefused: {
+			bus(events.EventSessionRefused, map[string]string{"target_id": "111111111", "initiator_id": "", "ip": "198.51.100.8",
+				"reason": "billing_suspended", "feature": "", "suppressed": "3"}),
+			bus(events.EventSessionRefused, map[string]string{"target_id": "", "initiator_id": "222222222", "ip": "203.0.113.9",
+				"reason": "initiator_feature_off", "feature": "file_transfer"}),
+		},
+		FleetTaskStarted: {bus(events.EventFleetTaskStarted, map[string]string{"task_id": "7", "task": "Disk", "type": "script", "batch": "2",
+			"started_by": "olga", "script_sha256": strings.Repeat("ab", 32), "device_count": "3", "skipped_count": "0", "org_id": "org-a"})},
+		FleetRunFinished: {bus(events.EventFleetRunFinished, map[string]string{"task_id": "7", "task": "Disk", "type": "script", "batch": "2",
+			"run_id": "41", "attempt": "1", "status": "failed", "exit_code": "0", "script_sha256": strings.Repeat("ab", 32), "device_id": "111111111"})},
 	}
 }
 

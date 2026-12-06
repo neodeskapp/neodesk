@@ -106859,11 +106859,11 @@
      },
      "file_count": {
       "type": "integer",
-      "description": "How many files the transfer had; left out when the report doesn't say."
+      "description": "How many files the transfer had, as the report says; left out when it doesn't (never counted from the list)."
      },
      "size_bytes": {
       "type": "integer",
-      "description": "Bytes of all files together; left out when the report lists fewer files than it had (the client lists ten at most)."
+      "description": "Bytes of all files together; only when the report gives the count, lists every file with its size and the sum is exact (the client lists ten files at most), left out otherwise."
      },
      "reported_by": {
       "type": "string",
@@ -106938,15 +106938,37 @@
     "properties": {
      "from_id": {
       "type": "string",
-      "description": "NeoDesk ID the controller named or registered from; empty when it is none."
+      "description": "NeoDesk ID the controller named or registered from; empty when it is none and for the console's web client."
      },
      "from_ip": {
       "type": "string",
-      "description": "Address the request came from."
+      "description": "Address the request came from; for the console's web client the browser's address the console read."
      },
      "reason": {
       "type": "string",
-      "description": "Why the server refused: a reason of the audit action connection_denied (initiator_not_registered, initiator_login_required, initiator_banned, initiator_feature_off and the others), or billing_suspended, billing_blocked, relay_ticket_rejected, relay_unavailable for a relay it didn't grant."
+      "description": "Why the server refused: a reason of the audit action connection_denied (the initiator_* values), or for a relay it didn't grant billing_suspended, billing_blocked, relay_ticket_rejected, relay_unavailable, relay_refused.",
+      "enum": [
+       "initiator_ambiguous_same_nat",
+       "initiator_ban_check_failed",
+       "initiator_banned",
+       "initiator_feature_off",
+       "initiator_inbound_only_device",
+       "initiator_login_required",
+       "initiator_not_enrolled",
+       "initiator_not_registered",
+       "initiator_pending_enrollment",
+       "initiator_role_denied",
+       "initiator_session_no_device",
+       "initiator_soft_deleted",
+       "initiator_token_rejected",
+       "initiator_type_lookup_failed",
+       "initiator_user_rejected",
+       "billing_suspended",
+       "billing_blocked",
+       "relay_ticket_rejected",
+       "relay_unavailable",
+       "relay_refused"
+      ]
      },
      "feature": {
       "type": "string",
@@ -106954,15 +106976,14 @@
      },
      "suppressed": {
       "type": "integer",
-      "description": "Refusals of the same address and reason left out since the last event of them; one event per address and reason a minute."
+      "description": "Refusals of the same address and reason left out since the last event of them (one event per address and reason a minute, per server process); left out when the signal server didn't say."
      }
     },
     "required": [
      "from_id",
      "from_ip",
      "reason",
-     "feature",
-     "suppressed"
+     "feature"
     ]
    },
    "WebhookFleetTaskStartedData": {
@@ -107003,11 +107024,11 @@
      },
      "device_count": {
       "type": "integer",
-      "description": "Devices the run was sent to."
+      "description": "Devices the run started on, one run each; a run whose command couldn't be queued ends at once as failed."
      },
      "skipped_count": {
       "type": "integer",
-      "description": "Devices left out: busy with an earlier run, or outside the starter's scope."
+      "description": "Devices left out: left out when the targets were resolved, busy with an earlier run, or outside the starter's scope."
      }
     },
     "required": [
@@ -107016,9 +107037,7 @@
      "type",
      "batch",
      "started_by",
-     "script_sha256",
-     "device_count",
-     "skipped_count"
+     "script_sha256"
     ]
    },
    "WebhookFleetRunFinishedData": {
@@ -107031,11 +107050,11 @@
      },
      "task": {
       "type": "string",
-      "description": "Name of the task when the run was sent."
+      "description": "Name of the task when the run ended."
      },
      "type": {
       "type": "string",
-      "description": "Kind of task when the run was sent.",
+      "description": "Kind of task this attempt sent.",
       "enum": [
        "script",
        "restart",
@@ -107083,7 +107102,6 @@
      "type",
      "batch",
      "run_id",
-     "attempt",
      "status",
      "script_sha256"
     ]

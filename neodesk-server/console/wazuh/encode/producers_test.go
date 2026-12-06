@@ -2,6 +2,7 @@ package encode
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -17,7 +18,8 @@ import (
 // the two can be compared field by field.
 //
 // The audit entries, sign-ins, the bridge's events (devices, join and
-// help requests, workflow steps) and the session feed's (session.started,
+// help requests, workflow steps, what devices report of sessions, refused
+// sessions, fleet runs) and the session feed's (session.started,
 // session.ended) are also built by the producers' own code in
 // TestProducersMatchTheFixtures, which fails when the copy and the
 // producer differ. The others stay copies only, because their producers
@@ -180,6 +182,35 @@ func producerEvents() map[integrations.Type]integrations.Event {
 	e.Device, e.OrganizationID, e.Link = dev(), "3", deviceLink
 	e.Data = session()
 	e.Data["duration_seconds"], e.Data["reason"] = int64(1260), "closed"
+	out[e.Type] = e
+
+	// integrations/bridge.go: what devices report about sessions
+	e = ev(integrations.SessionFileTransfer)
+	e.Device, e.OrganizationID, e.Link = dev(), "3", deviceLink
+	e.Data = map[string]any{"from_id": "987654321", "from_name": "OPS-PC", "from_ip": "198.51.100.7", "direction": "download",
+		"path": `C:\Users\olga\Documents`, "file_name": "report.xlsx", "file_count": int64(3), "size_bytes": int64(5120), "reported_by": "device"}
+	out[e.Type] = e
+	e = ev(integrations.SessionAlarm)
+	e.Device, e.OrganizationID, e.Link, e.Subject = dev(), "3", deviceLink, "ip_not_allowed"
+	e.Data = map[string]any{"alarm": "ip_not_allowed", "from_id": "987654321", "from_ip": "203.0.113.9", "details": `{"ip":"203.0.113.9"}`,
+		"reported_by": "device"}
+	out[e.Type] = e
+	// integrations/bridge.go: what the signal server refused
+	e = ev(integrations.SessionRefused)
+	e.Device, e.OrganizationID, e.Link, e.Subject = dev(), "3", deviceLink, "initiator_feature_off"
+	e.Data = map[string]any{"from_id": "987654321", "from_ip": "198.51.100.7", "reason": "initiator_feature_off", "feature": "file_transfer",
+		"suppressed": int64(0)}
+	out[e.Type] = e
+	// api/fleet_queue.go through integrations/bridge.go
+	e = ev(integrations.FleetTaskStarted)
+	e.OrganizationID, e.Subject, e.Link = "3", "Disk check", base+"/fleet"
+	e.Data = map[string]any{"task_id": "7", "task": "Disk check", "type": "script", "batch": "2", "started_by": "olga",
+		"script_sha256": strings.Repeat("ef", 32), "device_count": int64(12), "skipped_count": int64(1)}
+	out[e.Type] = e
+	e = ev(integrations.FleetRunFinished)
+	e.Device, e.OrganizationID, e.Subject, e.Link = dev(), "3", "Disk check", base+"/fleet"
+	e.Data = map[string]any{"task_id": "7", "task": "Disk check", "type": "script", "batch": "2", "run_id": "41", "status": "failed",
+		"script_sha256": strings.Repeat("ef", 32), "attempt": int64(1), "exit_code": int64(2)}
 	out[e.Type] = e
 
 	// routes/onboard/feedback.go: a quick support session has no device
