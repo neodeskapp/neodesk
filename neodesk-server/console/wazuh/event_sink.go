@@ -168,6 +168,8 @@ func (k *eventSink) send(ctx context.Context, c *Connection, st EventSettings, e
 	}
 
 	lines := make([][]byte, 0, size)
+	q := k.queue
+	server := encode.Server{Name: q.ServerName(), URL: q.BaseURL(), Version: q.Version()}
 	for _, ev := range evs[:size] {
 		if heartbeatExpired(k.wazuh.o.Now(), ev) {
 			if len(lines) == 0 {
@@ -181,7 +183,14 @@ func (k *eventSink) send(ctx context.Context, c *Connection, st EventSettings, e
 			}
 			break
 		}
-		line, err := k.encode(ctx, c, st, ev)
+		if server.Instance == "" && ev.Source != integrations.SourceWazuh {
+			id, err := k.wazuh.installationID(ctx)
+			if err != nil {
+				return []integrations.Attempt{{Err: "NeoDesk could not read its Wazuh installation ID"}}
+			}
+			server.Instance = id
+		}
+		line, err := k.encode(ctx, c, st, ev, server)
 		if err != nil {
 			if len(lines) == 0 {
 				return []integrations.Attempt{eventEncodeError(err)}
@@ -203,9 +212,8 @@ func (k *eventSink) send(ctx context.Context, c *Connection, st EventSettings, e
 	}
 }
 
-func (k *eventSink) encode(ctx context.Context, c *Connection, st EventSettings, ev integrations.Event) ([]byte, error) {
-	q := k.queue
-	in := encode.Input{Server: encode.Server{Name: q.ServerName(), URL: q.BaseURL(), Version: q.Version()}}
+func (k *eventSink) encode(ctx context.Context, c *Connection, st EventSettings, ev integrations.Event, server encode.Server) ([]byte, error) {
+	in := encode.Input{Server: server}
 	if ev.Source == integrations.SourceWazuh {
 		return encode.Encode(ev, in)
 	}
@@ -228,7 +236,7 @@ func (k *eventSink) encode(ctx context.Context, c *Connection, st EventSettings,
 				t.ScopeType = integrations.ScopeOrganization
 			}
 			in.SendFields = true
-			in.Fields = q.FieldsFor(ctx, t, ev).Device.Fields
+			in.Fields = k.queue.FieldsFor(ctx, t, ev).Device.Fields
 		}
 	}
 	return encode.Encode(integrations.FileNamesFor(ev, st.IncludeFileNames), in)

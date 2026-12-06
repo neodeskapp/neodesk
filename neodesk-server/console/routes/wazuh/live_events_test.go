@@ -19,6 +19,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
@@ -75,7 +76,7 @@ func liveManager(t *testing.T, env map[string]string) string {
 		{[]string{"exec", "-i", name, "sh", "-c",
 			"mkdir -p /var/lib/neodesk && touch " + liveEventFile + " && chmod 0644 " + liveEventFile + " && cat >> /var/ossec/etc/ossec.conf"}, []byte(config)},
 		{[]string{"cp", "../../../../contrib/wazuh", name + ":/tmp/neodesk-event-pack"}, nil},
-		{[]string{"exec", name, "/var/ossec/framework/python/bin/python3", "/tmp/neodesk-event-pack/neodesk_pack.py", "install", "--yes", "--restart"}, nil},
+		{[]string{"exec", name, "bash", "/tmp/neodesk-event-pack/install.sh", "--yes", "--restart"}, nil},
 	} {
 		if out, err := liveDocker(ctx, op.in, op.args...); err != nil {
 			t.Fatalf("prepare the Wazuh event fixture (%v): %s", err, out)
@@ -155,13 +156,19 @@ func liveEvents(t *testing.T, w *routetest.World, a *routetest.Agent, env map[st
 	}
 	t.Logf("Wazuh %s acknowledges the accepted line and identifies the refused line with code 1012", env["WAZUH_VERSION"])
 	path := base + "/" + id + "/events"
+	var target core.EventTarget
+	data(t, a.Do("GET", path, ""), &target)
+	instance := target.ServerInstance
+	if _, err := uuid.Parse(instance); err != nil {
+		t.Fatal("event target returned no installation UUID")
+	}
 	for _, mode := range []string{core.ModeAPI, core.ModeSyslog, core.ModeFile} {
 		t.Run(mode, func(t *testing.T) {
 			body, _ := json.Marshal(map[string]any{"enabled": true, "mode": mode,
 				"syslog_address": "tcp://" + net.JoinHostPort(apiURL.Hostname(), "5514")})
 			var cfg core.EventTarget
 			data(t, a.Do("PATCH", path, string(body)), &cfg)
-			if cfg.Mode != mode || cfg.State != "ready" {
+			if cfg.Mode != mode || cfg.State != "ready" || cfg.ServerInstance != instance {
 				t.Fatalf("mode %s: %s (%s)", mode, cfg.State, cfg.Reason)
 			}
 			cases := liveSamples(t)
@@ -215,8 +222,62 @@ func liveEvents(t *testing.T, w *routetest.World, a *routetest.Agent, env map[st
 			if len(sent) != len(ids)+1 {
 				t.Fatalf("got %d queued events, want %d including heartbeat", len(sent), len(ids)+1)
 			}
-			readLiveEventAlerts(t, adm, q, env["WAZUH_VERSION"], mode, sent)
+			readLiveEventAlerts(t, adm, q, env["WAZUH_VERSION"], mode, instance, sent, 0)
 		})
+	}
+	t.Run("correlation", func(t *testing.T) {
+		liveSignInCorrelation(t, ctx, w, a, adm, path, instance)
+	})
+}
+
+func liveSignInCorrelation(t *testing.T, ctx context.Context, w *routetest.World, a *routetest.Agent, adm *admin, path, instance string) {
+	t.Helper()
+	var cfg core.EventTarget
+	data(t, a.Do("PATCH", path, `{"mode":"api","events":["signin.failed"]}`), &cfg)
+	if cfg.State != "ready" || cfg.ServerInstance != instance {
+		t.Fatalf("correlation target: %+v", cfg)
+	}
+	deps := w.Server.Deps()
+	q := deps.Integrations
+	if _, err := q.ForwardAudit(ctx); err != nil {
+		t.Fatal(err)
+	}
+	head, err := auditlog.Head(ctx, w.DB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seq := head.Seq
+	for i := 1; i <= 7; i++ {
+		ip := "192.0.2.61"
+		if i == 7 {
+			ip = "192.0.2.62"
+		}
+		if err := deps.Audit.Write(ctx, 0, "login_failed", "Username: t***t; ip="+ip, ip); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := q.ForwardAudit(ctx); err != nil {
+			t.Fatal(err)
+		}
+		entries, err := auditlog.Entries(ctx, w.DB, seq, 1)
+		if err != nil || len(entries) != 1 || entries[0].Action != "login_failed" {
+			t.Fatalf("expected a sealed sign-in failure after sequence %d (%v)", seq, err)
+		}
+		entry := entries[0]
+		seq = entry.Seq
+		ev := q.AuditEvent(ctx, entry)
+		if baseURL := q.BaseURL(); baseURL != "" {
+			ev.Link = baseURL + ev.Link
+		} else {
+			ev.Link = ""
+		}
+		wantRule := 117440
+		if i == 6 {
+			wantRule = 117900
+		}
+		// Wait for one alert before sending the next step. A burst can
+		// reach analysisd's rule matcher in a different order.
+		readLiveEventAlerts(t, adm, q, adm.env["WAZUH_VERSION"], core.ModeAPI, instance,
+			map[string]integrations.Event{ev.ID: ev}, wantRule)
 	}
 }
 
@@ -269,7 +330,7 @@ type eventAlert struct {
 	Location string              `json:"location"`
 }
 
-func readLiveEventAlerts(t *testing.T, adm *admin, q *integrations.Service, version, mode string, sent map[string]integrations.Event) {
+func readLiveEventAlerts(t *testing.T, adm *admin, q *integrations.Service, version, mode, instance string, sent map[string]integrations.Event, rule int) {
 	t.Helper()
 	ids := make([]string, 0, len(sent))
 	for id := range sent {
@@ -318,13 +379,22 @@ func readLiveEventAlerts(t *testing.T, adm *admin, q *integrations.Service, vers
 		if alert.Agent.ID != "000" || mode == core.ModeAPI && alert.Location != "API-Webhook" || mode == core.ModeFile && alert.Location != liveEventFile {
 			t.Errorf("%s %s %s: agent %q location %q", version, mode, ev.Type, alert.Agent.ID, alert.Location)
 		}
-		line, err := encode.Encode(integrations.FileNamesFor(ev, false), encode.Input{Server: encode.Server{Name: q.ServerName(), URL: q.BaseURL(), Version: q.Version()}})
+		line, err := encode.Encode(integrations.FileNamesFor(ev, false), encode.Input{Server: encode.Server{
+			Name: q.ServerName(), URL: q.BaseURL(), Version: q.Version(), Instance: instance,
+		}})
 		if err != nil {
 			t.Fatal(err)
 		}
 		offset, err := catalogue.Reach(line)
-		if err != nil || alert.Rule.ID != strconv.Itoa(catalogue.DefaultBase+offset) {
-			t.Errorf("%s %s %s: got rule %s, want offset %d (%v)", version, mode, ev.Type, alert.Rule.ID, offset, err)
+		wantRule := catalogue.DefaultBase + offset
+		if rule != 0 {
+			wantRule = rule
+		}
+		if err != nil || alert.Rule.ID != strconv.Itoa(wantRule) {
+			t.Errorf("%s %s %s: got rule %s, want %d (%v)", version, mode, ev.Type, alert.Rule.ID, wantRule, err)
+		}
+		if rule != 0 {
+			t.Logf("Wazuh %s delivered sign-in %s as rule %s", version, id, alert.Rule.ID)
 		}
 		var payload map[string]any
 		decoder := json.NewDecoder(bytes.NewReader(line))

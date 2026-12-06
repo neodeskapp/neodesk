@@ -122731,6 +122731,12 @@
       "type": "string",
       "description": "ID of the connection whose target this is."
      },
+     "server_instance": {
+      "type": "string",
+      "format": "uuid",
+      "readOnly": true,
+      "description": "Stable ID of the NeoDesk installation, shared by its cluster and sent in neodesk.server.instance."
+     },
      "state": {
       "type": "string",
       "description": "Current readiness of the target.",
@@ -122784,6 +122790,7 @@
      "file_path",
      "effective_request_budget_count",
      "connection_id",
+     "server_instance",
      "state",
      "reason",
      "eligible_event_types",

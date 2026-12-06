@@ -436,8 +436,17 @@ or fires on another event of the burst. NeoDesk sends events as they
 happen, which keeps this rare; the CI check sends each step after the
 alert of the one before.
 
-The counting rules need `neodesk.server.instance` in every event; NeoDesk
-sends it. An event without it isn't counted.
+NeoDesk sends the installation's UUID as `neodesk.server.instance`.
+All nodes sharing the database use the same value. Read it as
+`server_instance` in the event target's GET response. The ID travels
+with the database through backups, restores and database moves. A
+parallel copy restored from the same database uses the same ID. NeoDesk
+has no reset command for this ID. To keep their events distinct, send
+the copy's events to a separate Wazuh manager.
+
+The audit-chain rule also compares `neodesk.server.url`. Give the
+cluster one public console URL so the field is present and consistent
+across its nodes.
 
 ### Change or switch off a correlation rule
 
