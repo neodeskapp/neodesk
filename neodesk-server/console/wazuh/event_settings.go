@@ -51,6 +51,7 @@ type EventTarget struct {
 	FilePath             string              `json:"file_path"`
 	EffectiveEventBudget int                 `json:"effective_request_budget_count"`
 	ConnectionID         string              `json:"connection_id"`
+	ServerInstance       string              `json:"server_instance"`
 	State                string              `json:"state"`
 	Reason               string              `json:"reason"`
 	EligibleTypes        []integrations.Type `json:"eligible_event_types"`
@@ -163,7 +164,12 @@ func (s *Service) EventTarget(ctx context.Context, id string) (EventTarget, erro
 	if err != nil {
 		return EventTarget{}, err
 	}
+	instance, err := s.installationID(ctx)
+	if err != nil {
+		return EventTarget{}, err
+	}
 	view := s.eventView(ctx, c, st)
+	view.ServerInstance = instance
 	view.LastLoopback = last
 	return view, nil
 }
@@ -228,6 +234,10 @@ func (s *Service) UpdateEventTarget(ctx context.Context, c *Connection, in Event
 		view, err := s.EventTarget(ctx, c.ID)
 		return view, false, err
 	}
+	instance, err := s.installationID(ctx)
+	if err != nil {
+		return EventTarget{}, false, err
+	}
 	file := boolInt(st.Enabled && st.Mode == ModeFile)
 	err = affected(s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET event_settings = ?, event_enabled = ?,
 		event_file = ?, event_loopback = '', event_loopback_at_ms = 0, event_loopback_pending = 0, event_loopback_claim_ms = 0, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(s.o.DB),
@@ -243,7 +253,9 @@ func (s *Service) UpdateEventTarget(ctx context.Context, c *Connection, in Event
 	}
 	// A paused head can proceed immediately after a settings change.
 	s.wakeEventTarget(ctx, c.ID)
-	return s.eventView(ctx, c, st), true, nil
+	view := s.eventView(ctx, c, st)
+	view.ServerInstance = instance
+	return view, true, nil
 }
 
 func (s *Service) wakeEventTarget(ctx context.Context, id string) {

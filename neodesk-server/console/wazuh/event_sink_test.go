@@ -68,6 +68,14 @@ func eventName(t *testing.T, line string) string {
 	return checkedFields(t, line)["event"].(map[string]any)["subject"].(string)
 }
 
+func checkEventInstance(t *testing.T, line, want string) {
+	t.Helper()
+	server, _ := checkedFields(t, line)["server"].(map[string]any)
+	if want == "" || server["instance"] != want {
+		t.Errorf("event instance = %v, want the installation ID %q", server["instance"], want)
+	}
+}
+
 func readEventFile(t *testing.T, dir string) []string {
 	t.Helper()
 	file, err := os.Open(filepath.Join(dir, "wazuh", encode.FileName))
@@ -151,6 +159,9 @@ func TestEventFileLeaseOrderRestartAndModeChange(t *testing.T) {
 	if len(lines) != 3 || eventName(t, lines[2]) != "after restart" {
 		t.Fatalf("lease handoff: %v", lines)
 	}
+	for _, line := range lines {
+		checkEventInstance(t, line, view.ServerInstance)
+	}
 
 	l, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -181,6 +192,7 @@ func TestEventFileLeaseOrderRestartAndModeChange(t *testing.T) {
 			!strings.Contains(header, "Test_NeoDesk") || eventName(t, strings.TrimSuffix(line, "\n")) != "queued before change" {
 			t.Fatalf("syslog frame: %q", frame)
 		}
+		checkEventInstance(t, strings.TrimSuffix(line, "\n"), view.ServerInstance)
 	case <-time.After(time.Second):
 		t.Fatal("syslog input received no newline frame")
 	}
@@ -197,7 +209,7 @@ func TestEventAPIOutagePartialAndBudget(t *testing.T) {
 	f := newFake(t)
 	c := connect(t, s, f)
 	ctx := t.Context()
-	setEvents(t, s, c.ID, EventInput{Enabled: ptr(true), Mode: ptr(ModeAPI), RequestBudget: ptr(4)})
+	view := setEvents(t, s, c.ID, EventInput{Enabled: ptr(true), Mode: ptr(ModeAPI), RequestBudget: ptr(4)})
 	var received []string
 	var failedOnce bool
 	f.handle = func(w http.ResponseWriter, r *http.Request, raw []byte) bool {
@@ -217,6 +229,9 @@ func TestEventAPIOutagePartialAndBudget(t *testing.T) {
 		var req struct{ Events []string }
 		if err := json.Unmarshal(raw, &req); err != nil || len(req.Events) == 0 || len(req.Events) > MaxEventBatch {
 			t.Errorf("event request: %d lines, %v", len(req.Events), err)
+		}
+		for _, line := range req.Events {
+			checkEventInstance(t, line, view.ServerInstance)
 		}
 		if len(req.Events) > 4 {
 			w.WriteHeader(413)

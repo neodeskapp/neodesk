@@ -304,11 +304,13 @@ func TestEventTargetRoutes(t *testing.T) {
 	path := base + "/" + c.ID + "/events"
 	var target core.EventTarget
 	data(t, admin.Do("GET", path, ""), &target)
-	if target.Mode != core.ModeFile || target.Enabled {
+	if target.Mode != core.ModeFile || target.Enabled || target.ServerInstance == "" {
 		t.Fatalf("default target: %+v", target)
 	}
-	data(t, admin.Do("PATCH", path, `{"enabled":true,"events":["device.online"]}`), &target)
-	if !target.Enabled || len(target.Events) != 1 || target.Events[0] != integrations.DeviceOnline {
+	instance := target.ServerInstance
+	target = core.EventTarget{}
+	data(t, admin.Do("PATCH", path, `{"enabled":true,"events":["device.online"],"server_instance":"override"}`), &target)
+	if !target.Enabled || len(target.Events) != 1 || target.Events[0] != integrations.DeviceOnline || target.ServerInstance != instance {
 		t.Fatalf("updated target: %+v", target)
 	}
 	if bad := admin.Do("PATCH", path, `{"mode":"syslog","syslog_address":"tls://wazuh.example.org:514"}`); bad.Status != http.StatusBadRequest {
