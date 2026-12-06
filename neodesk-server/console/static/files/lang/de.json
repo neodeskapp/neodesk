@@ -2584,6 +2584,11 @@
     "action_device_token_refused": "Gerätetokens wiederholt abgelehnt",
     "action_wazuh_events_changed": "Einstellungen für den Ereignisversand an Wazuh geändert",
     "action_wazuh_events_tested": "Ereignisversand an Wazuh getestet",
+    "action_wazuh_agent_linked": "Wazuh: Agent mit einem Gerät verknüpft",
+    "action_wazuh_agent_unlinked": "Wazuh: Agent von seinem Gerät getrennt",
+    "action_wazuh_suggestion_confirmed": "Wazuh: vorgeschlagene Verknüpfungen bestätigt",
+    "action_wazuh_suggestion_rejected": "Wazuh: vorgeschlagene Verknüpfungen abgelehnt",
+    "action_wazuh_agents_synced": "Wazuh: Agenten abgeglichen",
     "action_wazuh_pack_install_failed": "Wazuh: Installation des Inhaltspakets fehlgeschlagen",
     "action_wazuh_pack_installed": "Wazuh: Inhaltspaket installiert",
     "action_wazuh_pack_uninstall_failed": "Wazuh: Entfernen des Inhaltspakets fehlgeschlagen",
@@ -3421,7 +3426,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, inzwischen widerrufen",
     "token_expired": "{token}, inzwischen abgelaufen",
-    "token_deleted": "{hint}, inzwischen gelöscht"
+    "token_deleted": "{hint}, inzwischen gelöscht",
+    "can_device_security_view": "Kann die Sicherheitsdaten von Geräten sehen"
   },
   "folders": {
     "title": "Ordner",
@@ -7604,7 +7610,9 @@
     "perm_device_fields_edit": "Gerätefelder bearbeiten",
     "help_device_fields_edit": "Werte von Gerätefeldern setzen und leeren, für ein Gerät oder viele. Mit einer Rolle auf Serverebene oder als Inhaber oder Admin einer Organisation auch deren Felder festlegen.",
     "perm_device_fields_restricted": "Eingeschränkte Gerätefelder sehen",
-    "help_device_fields_restricted": "Felder sehen, die als eingeschränkt markiert sind, etwa Vertragspreise oder interne Notizen, und ihre Werte."
+    "help_device_fields_restricted": "Felder sehen, die als eingeschränkt markiert sind, etwa Vertragspreise oder interne Notizen, und ihre Werte.",
+    "perm_device_security_view": "Sicherheitsdaten von Geräten sehen",
+    "help_device_security_view": "Die Sicherheitsdaten der Geräte sehen, die das Konto sehen darf: den mit einem Gerät verknüpften Wazuh-Agenten mit Zustand, Version und letztem Kontakt."
   },
   "notifications": {
     "title": "Benachrichtigungen",
@@ -11764,6 +11772,14 @@
     "min_version_whole_number": "min_version muss eine ganze Zahl von 0 bis {max} sein",
     "wazuh_setup_running": "Für diese Verbindung läuft gerade eine Einrichtung oder Entfernung. Versuche es erneut, wenn sie fertig ist.",
     "wazuh_connection_changed_meanwhile": "Die Verbindung wurde inzwischen geändert. Lade sie neu und wiederhole die Änderung.",
+    "wazuh_agent_not_found": "Diese Verbindung hat keinen Agenten mit dieser ID.",
+    "wazuh_agent_gone": "Wazuh führt diesen Agenten nicht mehr.",
+    "wazuh_link_conflict": "Das Gerät oder der Agent ist schon verknüpft. Entferne zuerst diese Verknüpfung.",
+    "wazuh_device_not_visible": "Diese Verbindung kann nicht mit diesem Gerät verknüpfen: Es gibt es nicht, oder es gehört zu einer anderen Organisation.",
+    "wazuh_sync_off": "Der Abgleich der Agenten ist für diese Verbindung aus, oder die Verbindung ist ausgeschaltet.",
+    "wazuh_sync_running": "Für diese Verbindung läuft gerade ein Abgleich. Versuche es erneut, wenn er fertig ist.",
+    "wazuh_bad_query": "Der Abfrageparameter {name} ist ungültig.",
+    "wazuh_bad_pairs": "Sende zwischen 1 und {max} Paare, jedes mit einer agent_id und einer device_id.",
     "wazuh_pack_busy": "Ein anderer Lauf des Inhaltspakets arbeitet gerade, oder einer, der mittendrin angehalten hat, wird zurückgesetzt. Versuche es erneut, wenn er beendet ist.",
     "wazuh_pack_in_work": "Ein Lauf des Inhaltspakets arbeitet an dieser Verbindung oder muss noch Dateien von vorher zurücklegen. Warte, bis er beendet ist."
   },

@@ -2592,6 +2592,11 @@
         "action_device_token_refused": "Device tokens refused repeatedly",
         "action_wazuh_events_changed": "Settings for sending events to Wazuh changed",
         "action_wazuh_events_tested": "Delivery of events to Wazuh tested",
+        "action_wazuh_agent_linked": "Wazuh: agent linked to a device",
+        "action_wazuh_agent_unlinked": "Wazuh: agent unlinked from its device",
+        "action_wazuh_suggestion_confirmed": "Wazuh: suggested links confirmed",
+        "action_wazuh_suggestion_rejected": "Wazuh: suggested links rejected",
+        "action_wazuh_agents_synced": "Wazuh: agents synced",
         "action_wazuh_pack_install_failed": "Wazuh: content pack install failed",
         "action_wazuh_pack_installed": "Wazuh: content pack installed",
         "action_wazuh_pack_uninstall_failed": "Wazuh: content pack removal failed",
@@ -3446,7 +3451,8 @@
         "token_name_hint": "{name} ({hint})",
         "token_revoked": "{token}, revoked since",
         "token_expired": "{token}, expired since",
-        "token_deleted": "{hint}, deleted since"
+        "token_deleted": "{hint}, deleted since",
+        "can_device_security_view": "Can see the security data of devices"
     },
     "folders": {
         "title": "Folders",
@@ -5538,7 +5544,9 @@
         "perm_device_fields_edit": "Edit device fields",
         "help_device_fields_edit": "Set and clear the values of device fields, on one device or many. With a server-level role, or as an owner or admin of an organization, also define its fields.",
         "perm_device_fields_restricted": "See restricted device fields",
-        "help_device_fields_restricted": "See the fields marked restricted, such as contract prices or internal notes, and their values."
+        "help_device_fields_restricted": "See the fields marked restricted, such as contract prices or internal notes, and their values.",
+        "perm_device_security_view": "See security data of devices",
+        "help_device_security_view": "See the security data of the devices the account may see: the Wazuh agent linked to a device, with its state, version and last contact."
     },
     "tokens": {
         "title": "Device Tokens",
@@ -11764,6 +11772,14 @@
         "min_version_whole_number": "min_version must be a whole number from 0 to {max}",
         "wazuh_setup_running": "A setup or a removal is working on this connection. Try again when it is done.",
         "wazuh_connection_changed_meanwhile": "The connection changed meanwhile. Load it again and repeat the change.",
+        "wazuh_agent_not_found": "This connection has no agent with this ID.",
+        "wazuh_agent_gone": "Wazuh no longer lists this agent.",
+        "wazuh_link_conflict": "The device or the agent is linked already. Remove that link first.",
+        "wazuh_device_not_visible": "This connection can't link to that device: it doesn't exist or belongs to another organization.",
+        "wazuh_sync_off": "The agent sync is off for this connection, or the connection is switched off.",
+        "wazuh_sync_running": "A sync of this connection is running. Try again when it is done.",
+        "wazuh_bad_query": "The query parameter {name} is not valid.",
+        "wazuh_bad_pairs": "Send between 1 and {max} pairs, each with an agent_id and a device_id.",
         "wazuh_pack_busy": "Another run of the content pack is working, or one that stopped half way is being put back. Try again when it has ended.",
         "wazuh_pack_in_work": "A run of the content pack is working on this connection, or still has files of before to put back. Wait until it has ended."
     },

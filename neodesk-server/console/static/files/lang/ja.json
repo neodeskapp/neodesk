@@ -2584,6 +2584,11 @@
     "action_device_token_refused": "デバイストークンが繰り返し拒否されました",
     "action_wazuh_events_changed": "Wazuh へのイベント送信設定を変更しました",
     "action_wazuh_events_tested": "Wazuh へのイベント送信をテストしました",
+    "action_wazuh_agent_linked": "Wazuh: エージェントをデバイスにリンク",
+    "action_wazuh_agent_unlinked": "Wazuh: エージェントとデバイスのリンクを解除",
+    "action_wazuh_suggestion_confirmed": "Wazuh: 提案されたリンクを承認",
+    "action_wazuh_suggestion_rejected": "Wazuh: 提案されたリンクを却下",
+    "action_wazuh_agents_synced": "Wazuh: エージェントを同期",
     "action_wazuh_pack_install_failed": "Wazuh: コンテンツパックのインストールに失敗",
     "action_wazuh_pack_installed": "Wazuh: コンテンツパックをインストール",
     "action_wazuh_pack_uninstall_failed": "Wazuh: コンテンツパックの削除に失敗",
@@ -3421,7 +3426,8 @@
     "token_name_hint": "{name}（{hint}）",
     "token_revoked": "{token}、その後取り消し済み",
     "token_expired": "{token}、その後期限切れ",
-    "token_deleted": "{hint}、その後削除済み"
+    "token_deleted": "{hint}、その後削除済み",
+    "can_device_security_view": "デバイスのセキュリティデータを表示できる"
   },
   "folders": {
     "title": "フォルダー",
@@ -7604,7 +7610,9 @@
     "perm_device_fields_edit": "デバイスフィールドの編集",
     "help_device_fields_edit": "1台または複数のデバイスでデバイスフィールドの値を設定・消去します。サーバーレベルのロール、または組織のオーナーや管理者であれば、その組織のフィールドも定義できます。",
     "perm_device_fields_restricted": "制限付きデバイスフィールドの表示",
-    "help_device_fields_restricted": "契約価格や社内メモなど、制限付きとしてマークされたフィールドとその値を表示します。"
+    "help_device_fields_restricted": "契約価格や社内メモなど、制限付きとしてマークされたフィールドとその値を表示します。",
+    "perm_device_security_view": "デバイスのセキュリティデータを表示",
+    "help_device_security_view": "アカウントが表示できるデバイスのセキュリティデータを表示します。デバイスにリンクされた Wazuh エージェントと、その状態、バージョン、最終接続です。"
   },
   "notifications": {
     "title": "通知",
@@ -11764,6 +11772,14 @@
     "min_version_whole_number": "min_version は 0 から {max} までの整数にしてください",
     "wazuh_setup_running": "この接続ではセットアップまたは削除が実行中です。完了してから再試行してください。",
     "wazuh_connection_changed_meanwhile": "その間に接続が変更されました。読み込み直して変更をやり直してください。",
+    "wazuh_agent_not_found": "この接続にはこの ID のエージェントがありません。",
+    "wazuh_agent_gone": "Wazuh はこのエージェントをもう一覧に表示していません。",
+    "wazuh_link_conflict": "デバイスまたはエージェントはすでにリンクされています。先にそのリンクを解除してください。",
+    "wazuh_device_not_visible": "この接続はそのデバイスにリンクできません。デバイスが存在しないか、別の組織に属しています。",
+    "wazuh_sync_off": "この接続ではエージェントの同期がオフになっているか、接続自体がオフになっています。",
+    "wazuh_sync_running": "この接続の同期を実行中です。完了してからもう一度お試しください。",
+    "wazuh_bad_query": "クエリパラメーター {name} が正しくありません。",
+    "wazuh_bad_pairs": "agent_id と device_id を持つペアを 1～{max} 個送ってください。",
     "wazuh_pack_busy": "コンテンツパックの別の実行が進行中か、途中で止まった実行を元に戻しています。終わってからもう一度試してください。",
     "wazuh_pack_in_work": "この接続でコンテンツパックの実行が進行中か、以前のファイルをまだ戻す必要があります。終わるまで待ってください。"
   },

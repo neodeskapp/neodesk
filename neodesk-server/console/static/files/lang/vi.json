@@ -2590,6 +2590,11 @@
     "action_device_token_refused": "Mã thông báo thiết bị bị từ chối nhiều lần",
     "action_wazuh_events_changed": "Đã thay đổi cài đặt gửi sự kiện đến Wazuh",
     "action_wazuh_events_tested": "Đã kiểm tra việc gửi sự kiện đến Wazuh",
+    "action_wazuh_agent_linked": "Wazuh: đã liên kết agent với thiết bị",
+    "action_wazuh_agent_unlinked": "Wazuh: đã hủy liên kết agent với thiết bị",
+    "action_wazuh_suggestion_confirmed": "Wazuh: đã xác nhận các liên kết được đề xuất",
+    "action_wazuh_suggestion_rejected": "Wazuh: đã từ chối các liên kết được đề xuất",
+    "action_wazuh_agents_synced": "Wazuh: đã đồng bộ agent",
     "action_wazuh_pack_install_failed": "Wazuh: cài gói nội dung thất bại",
     "action_wazuh_pack_installed": "Wazuh: đã cài gói nội dung",
     "action_wazuh_pack_uninstall_failed": "Wazuh: gỡ gói nội dung thất bại",
@@ -3427,7 +3432,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, sau đó đã bị thu hồi",
     "token_expired": "{token}, sau đó đã hết hạn",
-    "token_deleted": "{hint}, sau đó đã bị xóa"
+    "token_deleted": "{hint}, sau đó đã bị xóa",
+    "can_device_security_view": "Có thể xem dữ liệu bảo mật của thiết bị"
   },
   "folders": {
     "title": "Thư mục",
@@ -7610,7 +7616,9 @@
     "perm_device_fields_edit": "Sửa trường thiết bị",
     "help_device_fields_edit": "Đặt và xóa giá trị của các trường thiết bị, cho một hoặc nhiều thiết bị. Với vai trò cấp máy chủ, hoặc là chủ sở hữu hay quản trị viên của một tổ chức, cũng định nghĩa các trường của tổ chức đó.",
     "perm_device_fields_restricted": "Xem các trường thiết bị bị hạn chế",
-    "help_device_fields_restricted": "Xem các trường được đánh dấu là hạn chế, như giá hợp đồng hoặc ghi chú nội bộ, và giá trị của chúng."
+    "help_device_fields_restricted": "Xem các trường được đánh dấu là hạn chế, như giá hợp đồng hoặc ghi chú nội bộ, và giá trị của chúng.",
+    "perm_device_security_view": "Xem dữ liệu bảo mật của thiết bị",
+    "help_device_security_view": "Xem dữ liệu bảo mật của các thiết bị mà tài khoản được phép xem: agent Wazuh liên kết với thiết bị, cùng trạng thái, phiên bản và lần liên lạc cuối."
   },
   "notifications": {
     "title": "Thông báo",
@@ -11770,6 +11778,14 @@
     "min_version_whole_number": "min_version phải là số nguyên từ 0 đến {max}",
     "wazuh_setup_running": "Một thao tác thiết lập hoặc xóa đang chạy trên kết nối này. Hãy thử lại khi hoàn tất.",
     "wazuh_connection_changed_meanwhile": "Kết nối đã thay đổi trong lúc đó. Hãy tải lại và thực hiện lại thay đổi.",
+    "wazuh_agent_not_found": "Kết nối này không có agent nào với ID này.",
+    "wazuh_agent_gone": "Wazuh không còn liệt kê agent này.",
+    "wazuh_link_conflict": "Thiết bị hoặc agent đã được liên kết. Hãy xóa liên kết đó trước.",
+    "wazuh_device_not_visible": "Kết nối này không thể liên kết với thiết bị đó: thiết bị không tồn tại hoặc thuộc tổ chức khác.",
+    "wazuh_sync_off": "Đồng bộ agent đang tắt cho kết nối này, hoặc kết nối đang bị tắt.",
+    "wazuh_sync_running": "Một lần đồng bộ của kết nối này đang chạy. Hãy thử lại khi xong.",
+    "wazuh_bad_query": "Tham số truy vấn {name} không hợp lệ.",
+    "wazuh_bad_pairs": "Gửi từ 1 đến {max} cặp, mỗi cặp có agent_id và device_id.",
     "wazuh_pack_busy": "Một lần chạy khác của gói nội dung đang hoạt động, hoặc một lần chạy dừng giữa chừng đang được khôi phục. Hãy thử lại khi nó kết thúc.",
     "wazuh_pack_in_work": "Một lần chạy của gói nội dung đang hoạt động trên kết nối này, hoặc vẫn phải đặt lại các tệp trước đó. Hãy đợi đến khi nó kết thúc."
   },

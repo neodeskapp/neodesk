@@ -2586,6 +2586,11 @@
     "action_device_token_refused": "Tokeny zařízení opakovaně odmítnuty",
     "action_wazuh_events_changed": "Změnilo se nastavení odesílání událostí do Wazuh",
     "action_wazuh_events_tested": "Odesílání událostí do Wazuh otestováno",
+    "action_wazuh_agent_linked": "Wazuh: agent propojen se zařízením",
+    "action_wazuh_agent_unlinked": "Wazuh: agent odpojen od svého zařízení",
+    "action_wazuh_suggestion_confirmed": "Wazuh: navržená propojení potvrzena",
+    "action_wazuh_suggestion_rejected": "Wazuh: navržená propojení odmítnuta",
+    "action_wazuh_agents_synced": "Wazuh: agenti synchronizováni",
     "action_wazuh_pack_install_failed": "Wazuh: instalace obsahového balíčku selhala",
     "action_wazuh_pack_installed": "Wazuh: obsahový balíček nainstalován",
     "action_wazuh_pack_uninstall_failed": "Wazuh: odebrání obsahového balíčku selhalo",
@@ -3444,7 +3449,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, mezitím odvolán",
     "token_expired": "{token}, mezitím vypršel",
-    "token_deleted": "{hint}, mezitím smazán"
+    "token_deleted": "{hint}, mezitím smazán",
+    "can_device_security_view": "Může vidět bezpečnostní data zařízení"
   },
   "folders": {
     "title": "Složky",
@@ -7652,7 +7658,9 @@
     "perm_device_fields_edit": "Upravovat pole zařízení",
     "help_device_fields_edit": "Nastavovat a mazat hodnoty polí zařízení, pro jedno nebo více zařízení. S rolí na úrovni serveru nebo jako vlastník či správce organizace také definovat její pole.",
     "perm_device_fields_restricted": "Vidět omezená pole zařízení",
-    "help_device_fields_restricted": "Vidět pole označená jako omezená, například ceny smluv nebo interní poznámky, a jejich hodnoty."
+    "help_device_fields_restricted": "Vidět pole označená jako omezená, například ceny smluv nebo interní poznámky, a jejich hodnoty.",
+    "perm_device_security_view": "Zobrazit bezpečnostní data zařízení",
+    "help_device_security_view": "Zobrazit bezpečnostní data zařízení, která účet smí vidět: agenta Wazuh propojeného se zařízením, jeho stav, verzi a poslední kontakt."
   },
   "notifications": {
     "title": "Oznámení",
@@ -11829,6 +11837,14 @@
     "min_version_whole_number": "min_version musí být celé číslo od 0 do {max}",
     "wazuh_setup_running": "Na tomto připojení právě probíhá nastavení nebo odebrání. Zkuste to znovu, až skončí.",
     "wazuh_connection_changed_meanwhile": "Připojení se mezitím změnilo. Načtěte ho znovu a změnu zopakujte.",
+    "wazuh_agent_not_found": "Toto připojení nemá agenta s tímto ID.",
+    "wazuh_agent_gone": "Wazuh tohoto agenta už neuvádí.",
+    "wazuh_link_conflict": "Zařízení nebo agent je už propojen. Nejprve toto propojení odeberte.",
+    "wazuh_device_not_visible": "Toto připojení nemůže propojit toto zařízení: neexistuje, nebo patří jiné organizaci.",
+    "wazuh_sync_off": "Synchronizace agentů je pro toto připojení vypnutá, nebo je vypnuté samotné připojení.",
+    "wazuh_sync_running": "Pro toto připojení právě běží synchronizace. Zkuste to znovu, až skončí.",
+    "wazuh_bad_query": "Parametr dotazu {name} není platný.",
+    "wazuh_bad_pairs": "Pošlete 1 až {max} dvojic, každou s agent_id a device_id.",
     "wazuh_pack_busy": "Právě běží jiný běh obsahového balíčku, nebo se vrací běh, který se zastavil v polovině. Zkus to znovu, až skončí.",
     "wazuh_pack_in_work": "Na tomto připojení běží běh obsahového balíčku, nebo ještě musí vrátit dřívější soubory. Počkej, až skončí."
   },

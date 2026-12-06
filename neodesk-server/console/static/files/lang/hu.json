@@ -2590,6 +2590,11 @@
     "action_device_token_refused": "Eszköztokenek ismételten elutasítva",
     "action_wazuh_events_changed": "Megváltoztak az események Wazuhba küldésének beállításai",
     "action_wazuh_events_tested": "Az események Wazuhba küldése tesztelve",
+    "action_wazuh_agent_linked": "Wazuh: ügynök eszközhöz kapcsolva",
+    "action_wazuh_agent_unlinked": "Wazuh: ügynök leválasztva az eszközéről",
+    "action_wazuh_suggestion_confirmed": "Wazuh: javasolt kapcsolatok megerősítve",
+    "action_wazuh_suggestion_rejected": "Wazuh: javasolt kapcsolatok elutasítva",
+    "action_wazuh_agents_synced": "Wazuh: ügynökök szinkronizálva",
     "action_wazuh_pack_install_failed": "Wazuh: a tartalomcsomag telepítése nem sikerült",
     "action_wazuh_pack_installed": "Wazuh: tartalomcsomag telepítve",
     "action_wazuh_pack_uninstall_failed": "Wazuh: a tartalomcsomag eltávolítása nem sikerült",
@@ -3427,7 +3432,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, azóta visszavonva",
     "token_expired": "{token}, azóta lejárt",
-    "token_deleted": "{hint}, azóta törölve"
+    "token_deleted": "{hint}, azóta törölve",
+    "can_device_security_view": "Láthatja az eszközök biztonsági adatait"
   },
   "folders": {
     "title": "Mappák",
@@ -7610,7 +7616,9 @@
     "perm_device_fields_edit": "Eszközmezők szerkesztése",
     "help_device_fields_edit": "Eszközmezők értékeinek beállítása és törlése egy vagy több eszközön. Szerverszintű szerepkörrel, vagy egy szervezet tulajdonosaként vagy adminjaként a mezőinek meghatározása is.",
     "perm_device_fields_restricted": "Korlátozott eszközmezők megtekintése",
-    "help_device_fields_restricted": "A korlátozottként megjelölt mezők, például szerződéses árak vagy belső jegyzetek, és értékeik megtekintése."
+    "help_device_fields_restricted": "A korlátozottként megjelölt mezők, például szerződéses árak vagy belső jegyzetek, és értékeik megtekintése.",
+    "perm_device_security_view": "Eszközök biztonsági adatainak megtekintése",
+    "help_device_security_view": "Azoknak az eszközöknek a biztonsági adatai, amelyeket a fiók láthat: az eszközhöz kapcsolt Wazuh-ügynök az állapotával, verziójával és utolsó kapcsolatával."
   },
   "notifications": {
     "title": "Értesítések",
@@ -11770,6 +11778,14 @@
     "min_version_whole_number": "A min_version értéke 0 és {max} közötti egész szám lehet",
     "wazuh_setup_running": "Ezen a kapcsolaton éppen beállítás vagy eltávolítás fut. Próbáld újra, ha befejeződött.",
     "wazuh_connection_changed_meanwhile": "A kapcsolat közben megváltozott. Töltsd be újra, és ismételd meg a módosítást.",
+    "wazuh_agent_not_found": "Ennek a kapcsolatnak nincs ilyen azonosítójú ügynöke.",
+    "wazuh_agent_gone": "A Wazuh már nem listázza ezt az ügynököt.",
+    "wazuh_link_conflict": "Az eszköz vagy az ügynök már kapcsolva van. Előbb szüntesd meg azt a kapcsolatot.",
+    "wazuh_device_not_visible": "Ez a kapcsolat nem kapcsolhatja ezt az eszközt: nem létezik, vagy egy másik szervezethez tartozik.",
+    "wazuh_sync_off": "Ennél a kapcsolatnál ki van kapcsolva az ügynökök szinkronizálása, vagy maga a kapcsolat van kikapcsolva.",
+    "wazuh_sync_running": "Ennek a kapcsolatnak éppen fut egy szinkronizálása. Próbáld újra, ha befejeződött.",
+    "wazuh_bad_query": "A(z) {name} lekérdezési paraméter érvénytelen.",
+    "wazuh_bad_pairs": "Küldj 1 és {max} közötti párt, mindegyikben agent_id és device_id legyen.",
     "wazuh_pack_busy": "A tartalomcsomag egy másik futása éppen dolgozik, vagy egy félúton leállt futás visszaállítása zajlik. Próbáld újra, ha befejeződött.",
     "wazuh_pack_in_work": "A tartalomcsomag egy futása ezen a kapcsolaton dolgozik, vagy még vissza kell tennie korábbi fájlokat. Várj, amíg befejeződik."
   },

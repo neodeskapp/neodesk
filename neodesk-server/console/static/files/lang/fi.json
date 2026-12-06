@@ -2590,6 +2590,11 @@
     "action_device_token_refused": "Laitetunnuksia hylätty toistuvasti",
     "action_wazuh_events_changed": "Tapahtumien Wazuhiin lähettämisen asetuksia muutettiin",
     "action_wazuh_events_tested": "Tapahtumien lähetys Wazuhiin testattiin",
+    "action_wazuh_agent_linked": "Wazuh: agentti linkitetty laitteeseen",
+    "action_wazuh_agent_unlinked": "Wazuh: agentin linkitys laitteeseen poistettu",
+    "action_wazuh_suggestion_confirmed": "Wazuh: ehdotetut linkitykset vahvistettu",
+    "action_wazuh_suggestion_rejected": "Wazuh: ehdotetut linkitykset hylätty",
+    "action_wazuh_agents_synced": "Wazuh: agentit synkronoitu",
     "action_wazuh_pack_install_failed": "Wazuh: sisältöpaketin asennus epäonnistui",
     "action_wazuh_pack_installed": "Wazuh: sisältöpaketti asennettu",
     "action_wazuh_pack_uninstall_failed": "Wazuh: sisältöpaketin poisto epäonnistui",
@@ -3427,7 +3432,8 @@
     "token_name_hint": "{name} ({hint})",
     "token_revoked": "{token}, sittemmin peruttu",
     "token_expired": "{token}, sittemmin vanhentunut",
-    "token_deleted": "{hint}, sittemmin poistettu"
+    "token_deleted": "{hint}, sittemmin poistettu",
+    "can_device_security_view": "Voi nähdä laitteiden tietoturvatiedot"
   },
   "folders": {
     "title": "Kansiot",
@@ -7610,7 +7616,9 @@
     "perm_device_fields_edit": "Muokkaa laitekenttiä",
     "help_device_fields_edit": "Aseta ja tyhjennä laitekenttien arvoja yhdelle tai monelle laitteelle. Palvelintason roolilla tai organisaation omistajana tai ylläpitäjänä myös määritä sen kentät.",
     "perm_device_fields_restricted": "Näe rajoitetut laitekentät",
-    "help_device_fields_restricted": "Näe rajoitetuiksi merkityt kentät, kuten sopimushinnat tai sisäiset muistiinpanot, ja niiden arvot."
+    "help_device_fields_restricted": "Näe rajoitetuiksi merkityt kentät, kuten sopimushinnat tai sisäiset muistiinpanot, ja niiden arvot.",
+    "perm_device_security_view": "Näe laitteiden tietoturvatiedot",
+    "help_device_security_view": "Näe niiden laitteiden tietoturvatiedot, jotka tili saa nähdä: laitteeseen linkitetty Wazuh-agentti, sen tila, versio ja viimeisin yhteys."
   },
   "notifications": {
     "title": "Ilmoitukset",
@@ -11770,6 +11778,14 @@
     "min_version_whole_number": "min_version on oltava kokonaisluku väliltä 0–{max}",
     "wazuh_setup_running": "Tälle yhteydelle on käynnissä määritys tai poisto. Yritä uudelleen, kun se on valmis.",
     "wazuh_connection_changed_meanwhile": "Yhteys on muuttunut sillä välin. Lataa se uudelleen ja toista muutos.",
+    "wazuh_agent_not_found": "Tällä yhteydellä ei ole agenttia tällä tunnuksella.",
+    "wazuh_agent_gone": "Wazuh ei enää listaa tätä agenttia.",
+    "wazuh_link_conflict": "Laite tai agentti on jo linkitetty. Poista se linkitys ensin.",
+    "wazuh_device_not_visible": "Tämä yhteys ei voi linkittää kyseistä laitetta: sitä ei ole, tai se kuuluu toiselle organisaatiolle.",
+    "wazuh_sync_off": "Agenttien synkronointi on pois päältä tältä yhteydeltä, tai yhteys on pois päältä.",
+    "wazuh_sync_running": "Tämän yhteyden synkronointi on käynnissä. Yritä uudelleen, kun se on valmis.",
+    "wazuh_bad_query": "Kyselyparametri {name} ei kelpaa.",
+    "wazuh_bad_pairs": "Lähetä 1–{max} paria, kussakin agent_id ja device_id.",
     "wazuh_pack_busy": "Sisältöpaketin toinen ajo on käynnissä, tai kesken pysähtynyttä ajoa palautetaan. Yritä uudelleen, kun se on päättynyt.",
     "wazuh_pack_in_work": "Sisältöpaketin ajo työskentelee tällä yhteydellä tai sen on vielä palautettava aiemmat tiedostot. Odota, kunnes se on päättynyt."
   },
