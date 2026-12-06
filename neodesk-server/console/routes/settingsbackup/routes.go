@@ -46,6 +46,7 @@ func RegisterWith(d *kit.Deps, backups *backup.Service) {
 	scheduled := scheduledbackup.New(scheduledbackup.Options{
 		Store:   d.Store,
 		Backups: backups,
+		Audit:   d.Audit,
 		DataDir: cfg.DataDir,
 		AppDir:  cfg.ConsoleDir,
 		Lease:   d.LeaseFunc(kit.LeaseScheduledBackups),

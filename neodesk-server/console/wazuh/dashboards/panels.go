@@ -248,7 +248,7 @@ func boards() []board {
 			{id: "audit-volume", count: "Audit entries", wide: true, title: "Audit entries over time", buckets: []bucket{overTime(), terms(category, "Category", 15)}, filters: []condition{has(action)}},
 			{id: "high-level-audit", title: "Audit entries at level 7 or higher", columns: []column{col(ruleLevel, "Level"), col(action, "Action"), col(actor, "Account"), col(link, "Console")}, pageSize: 5, filters: []condition{has(action), {kind: "range", field: ruleLevel, minimum: 7}}},
 			{id: "access-changes", title: "Access changes", columns: []column{col(action, "Action"), col(actor, "Account"), col("neodesk.target_user.name", "Target account"), col(link, "Console")}, pageSize: 5, filters: []condition{auditActions("role_", "user_role_", "api_token_create", "api_token_delete", "api_token_revoke", "api_token_expire", "2fa_", "totp_enable", "totp_disable", "totp_recovery_codes", "access_policy_", "user_access_policy_", "user_group_access_policy_", "org_policy_", "passkey_policy_", "console_sessions_policy_")}},
-			{id: "backups", count: "Audit entries", pageSize: 5, title: "Backup activity", buckets: []bucket{terms(action, "Action", 12)}, filters: []condition{auditActions("backup_")}},
+			{id: "backups", count: "Audit entries", pageSize: 6, title: "Backup activity", buckets: []bucket{terms(action, "Action", 12)}, filters: []condition{auditActions("backup_")}},
 			{id: "recordings", count: "Audit entries", pageSize: 5, title: "Recording activity", buckets: []bucket{terms(action, "Action", 15)}, filters: []condition{auditActions("recording_")}},
 			{
 				id: "fleet-task-starts-by-kind", count: "Tasks", pageSize: 5, title: "Fleet tasks started by type",

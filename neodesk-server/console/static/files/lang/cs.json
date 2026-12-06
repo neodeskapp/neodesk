@@ -2061,7 +2061,7 @@
     "action_user_created": "Uživatel vytvořen",
     "action_user_deleted": "Uživatel smazán",
     "action_settings_change": "Nastavení změněno",
-    "action_backup_created": "Záloha stažena",
+    "action_backup_created": "Záloha vytvořena",
     "action_remote_connect": "Vzdálená relace zahájena",
     "action_server_terminal_open": "Terminál serveru otevřen",
     "action_server_terminal_close": "Terminál serveru zavřen",
@@ -2614,7 +2614,9 @@
     "action_help_request_resolve": "Žádost o pomoc vyřešena",
     "action_oidc_config_updated": "Konfigurace OIDC aktualizována",
     "action_quick_support_allowed": "Relace rychlé podpory povolena",
-    "action_quick_support_declined": "Relace rychlé podpory odmítnuta"
+    "action_quick_support_declined": "Relace rychlé podpory odmítnuta",
+    "action_audit_chain_broken": "Řetězec hashů auditního protokolu je porušen",
+    "action_backup_downloaded": "Záloha stažena"
   },
   "generator": {
     "errors": {

@@ -2072,7 +2072,7 @@
     "action_user_created": "تم إنشاء مستخدم",
     "action_user_deleted": "تم حذف مستخدم",
     "action_settings_change": "تم تغيير الإعدادات",
-    "action_backup_created": "تم تنزيل نسخة احتياطية",
+    "action_backup_created": "تم إنشاء نسخة احتياطية",
     "action_remote_connect": "بدأت جلسة عن بُعد",
     "action_server_terminal_open": "تم فتح طرفية الخادم",
     "action_server_terminal_close": "تم إغلاق طرفية الخادم",
@@ -2625,7 +2625,9 @@
     "action_help_request_resolve": "تم حل طلب المساعدة",
     "action_oidc_config_updated": "تم تحديث إعدادات OIDC",
     "action_quick_support_allowed": "تم السماح بجلسة دعم سريع",
-    "action_quick_support_declined": "تم رفض جلسة دعم سريع"
+    "action_quick_support_declined": "تم رفض جلسة دعم سريع",
+    "action_audit_chain_broken": "انقطعت سلسلة التجزئة في سجل التدقيق",
+    "action_backup_downloaded": "تم تنزيل نسخة احتياطية"
   },
   "generator": {
     "errors": {

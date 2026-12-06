@@ -2065,7 +2065,7 @@
     "action_user_created": "Bruker opprettet",
     "action_user_deleted": "Bruker slettet",
     "action_settings_change": "Innstillinger endret",
-    "action_backup_created": "Sikkerhetskopi lastet ned",
+    "action_backup_created": "Sikkerhetskopi opprettet",
     "action_remote_connect": "Fjernøkt startet",
     "action_server_terminal_open": "Serverterminal åpnet",
     "action_server_terminal_close": "Serverterminal lukket",
@@ -2618,7 +2618,9 @@
     "action_help_request_resolve": "Hjelpeforespørsel løst",
     "action_oidc_config_updated": "OIDC-konfigurasjon oppdatert",
     "action_quick_support_allowed": "Hurtighjelpøkt tillatt",
-    "action_quick_support_declined": "Hurtighjelpøkt avvist"
+    "action_quick_support_declined": "Hurtighjelpøkt avvist",
+    "action_audit_chain_broken": "Revisjonsloggens hashkjede er brutt",
+    "action_backup_downloaded": "Sikkerhetskopi lastet ned"
   },
   "generator": {
     "errors": {

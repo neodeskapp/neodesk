@@ -2063,7 +2063,7 @@
     "action_user_created": "Utilisateur créé",
     "action_user_deleted": "Utilisateur supprimé",
     "action_settings_change": "Paramètres modifiés",
-    "action_backup_created": "Sauvegarde téléchargée",
+    "action_backup_created": "Sauvegarde créée",
     "action_remote_connect": "Session à distance démarrée",
     "action_server_terminal_open": "Terminal du serveur ouvert",
     "action_server_terminal_close": "Terminal du serveur fermé",
@@ -2616,7 +2616,9 @@
     "action_help_request_resolve": "Demande d’aide résolue",
     "action_oidc_config_updated": "Configuration OIDC mise à jour",
     "action_quick_support_allowed": "Session d’assistance rapide autorisée",
-    "action_quick_support_declined": "Session d’assistance rapide refusée"
+    "action_quick_support_declined": "Session d’assistance rapide refusée",
+    "action_audit_chain_broken": "Chaîne de hachage du journal d’audit rompue",
+    "action_backup_downloaded": "Sauvegarde téléchargée"
   },
   "generator": {
     "errors": {

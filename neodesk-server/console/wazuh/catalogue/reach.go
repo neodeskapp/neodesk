@@ -18,7 +18,7 @@ func Outcome(typ, action string) string {
 	case typ == "signin.second_factor_required":
 		return "unknown"
 	case typ == "signin.failed", typ == "signin.blocked", typ == "signin.locked_out", typ == "signin.second_factor_failed",
-		failed.MatchString(action):
+		action == "audit_chain_broken", failed.MatchString(action):
 		return "failure"
 	}
 	return "success"

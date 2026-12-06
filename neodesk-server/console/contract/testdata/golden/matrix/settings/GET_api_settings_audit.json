@@ -5482,7 +5482,7 @@
        "username": "e2e_super_admin"
       },
       {
-       "action": "backup_created",
+       "action": "backup_downloaded",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",

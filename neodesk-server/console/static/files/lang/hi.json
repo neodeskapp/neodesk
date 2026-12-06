@@ -2065,7 +2065,7 @@
     "action_user_created": "उपयोगकर्ता बनाया गया",
     "action_user_deleted": "उपयोगकर्ता हटाया गया",
     "action_settings_change": "सेटिंग बदली गई",
-    "action_backup_created": "बैकअप डाउनलोड किया गया",
+    "action_backup_created": "बैकअप बनाया गया",
     "action_remote_connect": "रिमोट सत्र शुरू हुआ",
     "action_server_terminal_open": "सर्वर टर्मिनल खोला गया",
     "action_server_terminal_close": "सर्वर टर्मिनल बंद किया गया",
@@ -2618,7 +2618,9 @@
     "action_help_request_resolve": "सहायता अनुरोध हल किया गया",
     "action_oidc_config_updated": "OIDC कॉन्फ़िगरेशन अपडेट किया गया",
     "action_quick_support_allowed": "त्वरित सहायता सत्र की अनुमति दी गई",
-    "action_quick_support_declined": "त्वरित सहायता सत्र अस्वीकार किया गया"
+    "action_quick_support_declined": "त्वरित सहायता सत्र अस्वीकार किया गया",
+    "action_audit_chain_broken": "ऑडिट लॉग की हैश शृंखला टूट गई",
+    "action_backup_downloaded": "बैकअप डाउनलोड किया गया"
   },
   "generator": {
     "errors": {

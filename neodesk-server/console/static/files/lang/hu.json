@@ -2065,7 +2065,7 @@
     "action_user_created": "Felhasználó létrehozva",
     "action_user_deleted": "Felhasználó törölve",
     "action_settings_change": "Beállítások módosítva",
-    "action_backup_created": "Biztonsági mentés letöltve",
+    "action_backup_created": "Biztonsági mentés létrehozva",
     "action_remote_connect": "Távoli munkamenet elindítva",
     "action_server_terminal_open": "Szerverterminál megnyitva",
     "action_server_terminal_close": "Szerverterminál bezárva",
@@ -2618,7 +2618,9 @@
     "action_help_request_resolve": "Segítségkérés megoldva",
     "action_oidc_config_updated": "OIDC-konfiguráció frissítve",
     "action_quick_support_allowed": "Gyorstámogatási munkamenet engedélyezve",
-    "action_quick_support_declined": "Gyorstámogatási munkamenet elutasítva"
+    "action_quick_support_declined": "Gyorstámogatási munkamenet elutasítva",
+    "action_audit_chain_broken": "Az auditnapló hash-lánca megszakadt",
+    "action_backup_downloaded": "Biztonsági mentés letöltve"
   },
   "generator": {
     "errors": {
