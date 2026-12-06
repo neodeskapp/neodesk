@@ -56827,6 +56827,10 @@
            "type": "string",
            "description": "The button label, like Google"
           },
+          "button_icon": {
+           "type": "string",
+           "description": "The icon on the sign-in button as a data URL of an SVG, PNG or WebP image; empty without one."
+          },
           "issuer_url": {
            "type": "string"
           },
@@ -56955,6 +56959,11 @@
          "display_name": {
           "type": "string",
           "description": "The button label, like Google"
+         },
+         "button_icon": {
+          "type": "string",
+          "maxLength": 200000,
+          "description": "The icon on the sign-in button: a data URL (data:image/...;base64,...) of an SVG, PNG or WebP image of at most 64,000 bytes. The type comes from the bytes, not the declared one; an SVG with scripts or event handlers is refused. Empty removes the icon; left out, the stored one stays."
          },
          "issuer_url": {
           "type": "string"
@@ -58548,6 +58557,11 @@
           "type": "string",
           "maxLength": 100,
           "description": "The name on the sign-in button"
+         },
+         "button_icon": {
+          "type": "string",
+          "maxLength": 200000,
+          "description": "The icon on the sign-in button: a data URL (data:image/...;base64,...) of an SVG, PNG or WebP image of at most 64,000 bytes. The type comes from the bytes, not the declared one; an SVG with scripts or event handlers is refused. Empty removes the icon; left out, the stored one stays."
          },
          "metadata_url": {
           "type": "string",
@@ -75472,6 +75486,10 @@
            "type": "string",
            "description": "The button label"
           },
+          "button_icon": {
+           "type": "string",
+           "description": "The icon on the sign-in button as a data URL of an SVG, PNG or WebP image; empty without one."
+          },
           "issuer_url": {
            "type": "string"
           },
@@ -75581,6 +75599,11 @@
          "display_name": {
           "type": "string",
           "description": "The button label"
+         },
+         "button_icon": {
+          "type": "string",
+          "maxLength": 200000,
+          "description": "The icon on the sign-in button: a data URL (data:image/...;base64,...) of an SVG, PNG or WebP image of at most 64,000 bytes. The type comes from the bytes, not the declared one; an SVG with scripts or event handlers is refused. Empty removes the icon; left out, the stored one stays."
          },
          "issuer_url": {
           "type": "string"
@@ -121300,6 +121323,10 @@
      "display_name": {
       "type": "string",
       "description": "The name on the sign-in button"
+     },
+     "button_icon": {
+      "type": "string",
+      "description": "The icon on the sign-in button as a data URL of an SVG, PNG or WebP image; empty without one."
      },
      "metadata_url": {
       "type": "string",
