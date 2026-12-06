@@ -595,3 +595,4 @@
 724	audit_action	backup_downloaded
 725	audit_action	neopbx_link_changed
 726	audit_action	neopbx_call_started
+727	audit_action	wazuh_alert_import_changed

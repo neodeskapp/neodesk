@@ -20,6 +20,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
 )
@@ -2175,4 +2176,185 @@ func parseWarnings(msg string) []Warning {
 		out = append(out, w)
 	}
 	return out
+}
+
+// ---- alerts
+
+// v4AlertIndex is where Wazuh 4.x keeps its alerts, one index a day.
+const v4AlertIndex = "wazuh-alerts-*"
+
+// v4AlertFields are the members of an alert the poller reads, by shape.
+var v4AlertFields = map[AlertShape][]string{
+	AlertFull: {"timestamp", "id", "manager.name", "agent.id", "agent.name", "rule.level", "rule.id", "rule.description",
+		"rule.groups", "rule.mitre.id", "data"},
+	AlertLight: {"timestamp", "id", "manager.name", "agent.id", "agent.name", "rule.level", "rule.id", "rule.groups",
+		"rule.mitre.id", "data.integration", "data.neodesk.server.instance"},
+}
+
+// maxSortText bounds the manager name and the alert id the poller keeps
+// as its position: a longer one is no Wazuh name and stops the page.
+const maxSortText = 256
+
+// Alerts searches wazuh-alerts-* in the order timestamp, manager.name,
+// id with search_after. The search counts no total, so a page costs the
+// same with millions of alerts; an answer that timed out or missed a
+// shard is an error, because what it left out would never be read.
+func (c *v4) Alerts(ctx context.Context, q AlertQuery) (*AlertPage, error) {
+	size := q.Size
+	if size < 1 {
+		size = 1
+	}
+	body := map[string]any{
+		"size": size, "track_total_hits": false, "timeout": "20s",
+		"sort": []any{
+			map[string]any{"timestamp": map[string]any{"order": "asc"}},
+			map[string]any{"manager.name": map[string]any{"order": "asc"}},
+			map[string]any{"id": map[string]any{"order": "asc"}},
+		},
+		"query": map[string]any{"bool": map[string]any{"filter": []any{
+			map[string]any{"range": map[string]any{"timestamp": map[string]any{
+				"gte": q.From.UTC().Format("2006-01-02T15:04:05.000Z"), "lte": q.To.UTC().Format("2006-01-02T15:04:05.000Z"),
+				"format": "strict_date_optional_time"}}},
+			map[string]any{"range": map[string]any{"rule.level": map[string]any{"gte": q.MinLevel}}},
+			map[string]any{"exists": map[string]any{"field": "manager.name"}},
+			map[string]any{"exists": map[string]any{"field": "id"}},
+		}}},
+	}
+	if fields, ok := v4AlertFields[q.Shape]; ok {
+		body["_source"] = map[string]any{"includes": fields}
+	} else {
+		body["_source"] = false
+	}
+	if q.After != nil {
+		body["search_after"] = []any{q.After.TimeMS, q.After.Manager, q.After.ID}
+	}
+	var res struct {
+		TimedOut *bool `json:"timed_out"`
+		Shards   *struct {
+			Failed int `json:"failed"`
+		} `json:"_shards"`
+		Hits *struct {
+			Items []struct {
+				Index  string            `json:"_index"`
+				ID     string            `json:"_id"`
+				Sort   []json.RawMessage `json:"sort"`
+				Source json.RawMessage   `json:"_source"`
+			} `json:"hits"`
+		} `json:"hits"`
+	}
+	query := url.Values{"ignore_unavailable": {"true"}, "allow_no_indices": {"true"}}
+	if _, err := c.indexerCall(ctx, http.MethodPost, "/"+v4AlertIndex+"/_search", query, body, c.indexerAuth(), &res); err != nil {
+		var req *RequestError
+		if ctx.Err() != nil && errors.As(err, &req) && req.Kind == KindUnreachable {
+			return nil, ctx.Err()
+		}
+		return nil, err
+	}
+	if res.TimedOut == nil || *res.TimedOut || res.Shards == nil || res.Shards.Failed != 0 || res.Hits == nil || res.Hits.Items == nil {
+		return nil, &RequestError{Target: TargetIndexer, Kind: KindPartial, Message: "the alert search did not complete on every shard"}
+	}
+	if len(res.Hits.Items) > size {
+		return nil, &RequestError{Target: TargetIndexer, Kind: KindInvalid, Message: "the indexer answered more alerts than NeoDesk asked for"}
+	}
+	page := &AlertPage{Alerts: make([]AlertDoc, 0, len(res.Hits.Items))}
+	for _, h := range res.Hits.Items {
+		pos, ok := v4SortPos(h.Sort)
+		if !ok {
+			return nil, &RequestError{Target: TargetIndexer, Kind: KindInvalid, Message: "the indexer answered an alert whose place in the order NeoDesk can't read"}
+		}
+		doc := AlertDoc{Pos: pos}
+		if len(h.Index) <= 255 && v4IndexName.MatchString(h.Index) {
+			doc.Index = h.Index
+		}
+		if len(h.ID) <= 128 && v4DocID.MatchString(h.ID) {
+			doc.DocID = h.ID
+		}
+		if len(h.Source) > 0 && q.Shape != AlertKeyOnly {
+			var src struct {
+				Timestamp json.RawMessage `json:"timestamp"`
+				Agent     struct {
+					ID   json.RawMessage `json:"id"`
+					Name json.RawMessage `json:"name"`
+				} `json:"agent"`
+				Rule struct {
+					Level       json.RawMessage `json:"level"`
+					ID          json.RawMessage `json:"id"`
+					Description json.RawMessage `json:"description"`
+					Groups      json.RawMessage `json:"groups"`
+					MITRE       struct {
+						ID json.RawMessage `json:"id"`
+					} `json:"mitre"`
+				} `json:"rule"`
+				Data json.RawMessage `json:"data"`
+			}
+			// A member of another type than the shapes above (an agent
+			// that is a text, say) leaves the alert as unread as the rest
+			// of its members: the poller counts it and keeps the place
+			if err := json.Unmarshal(h.Source, &src); err == nil {
+				doc.Time, doc.AgentID, doc.AgentName = src.Timestamp, src.Agent.ID, src.Agent.Name
+				doc.Level, doc.RuleID, doc.Description = src.Rule.Level, src.Rule.ID, src.Rule.Description
+				doc.Groups, doc.MITRE, doc.Data = src.Rule.Groups, src.Rule.MITRE.ID, src.Data
+				doc.Integration, doc.Instance = v4LoopMarks(src.Data)
+				if q.Shape == AlertLight {
+					doc.Data = nil
+				}
+			}
+		}
+		page.Alerts = append(page.Alerts, doc)
+	}
+	return page, nil
+}
+
+var (
+	v4IndexName = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*$`)
+	v4DocID     = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
+)
+
+// v4SortPos reads the sort values of a hit: a whole number of
+// milliseconds, then two texts without control bytes.
+func v4SortPos(sort []json.RawMessage) (AlertPos, bool) {
+	if len(sort) != 3 {
+		return AlertPos{}, false
+	}
+	// A number, not a text that reads as one
+	if len(sort[0]) == 0 || (sort[0][0] < '0' || sort[0][0] > '9') {
+		return AlertPos{}, false
+	}
+	var ms json.Number
+	dec := json.NewDecoder(strings.NewReader(string(sort[0])))
+	dec.UseNumber()
+	if err := dec.Decode(&ms); err != nil {
+		return AlertPos{}, false
+	}
+	n, err := ms.Int64()
+	if err != nil || n < 0 || n > 1<<53 {
+		return AlertPos{}, false
+	}
+	var manager, id string
+	if json.Unmarshal(sort[1], &manager) != nil || json.Unmarshal(sort[2], &id) != nil {
+		return AlertPos{}, false
+	}
+	for _, s := range []string{manager, id} {
+		if s == "" || len(s) > maxSortText || strings.IndexFunc(s, func(r rune) bool { return r < 0x20 || r == 0x7f || r == utf8.RuneError }) >= 0 {
+			return AlertPos{}, false
+		}
+	}
+	return AlertPos{TimeMS: n, Manager: manager, ID: id}, true
+}
+
+// v4LoopMarks reads data.integration and data.neodesk.server.instance of
+// an alert: what NeoDesk's own events carry.
+func v4LoopMarks(data json.RawMessage) (integration, instance json.RawMessage) {
+	var d struct {
+		Integration json.RawMessage `json:"integration"`
+		NeoDesk     struct {
+			Server struct {
+				Instance json.RawMessage `json:"instance"`
+			} `json:"server"`
+		} `json:"neodesk"`
+	}
+	if len(data) == 0 || json.Unmarshal(data, &d) != nil {
+		return nil, nil
+	}
+	return d.Integration, d.NeoDesk.Server.Instance
 }

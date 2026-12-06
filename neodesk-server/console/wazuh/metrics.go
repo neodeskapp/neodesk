@@ -65,7 +65,25 @@ var (
 		"When the agent sync of a connection last ended without an error, in seconds since 1970", []string{"connection"}, nil)
 	syncFailuresDesc = prometheus.NewDesc("neodesk_wazuh_agent_sync_failures_total",
 		"Agent syncs of a connection that ended with an error", []string{"connection"}, nil)
+	alertsImportedDesc = prometheus.NewDesc("neodesk_wazuh_alerts_imported_total",
+		"Wazuh alerts NeoDesk read and kept, by connection (each alert once, also when it joined a storm's row)", []string{"connection"}, nil)
+	alertsCollapsedDesc = prometheus.NewDesc("neodesk_wazuh_alerts_collapsed_total",
+		"Wazuh alerts that joined the row of a storm of the same rule on the same agent instead of a row of their own", []string{"connection"}, nil)
+	alertsLoopDesc = prometheus.NewDesc("neodesk_wazuh_alerts_about_neodesk_total",
+		"Wazuh alerts about events NeoDesk sent to Wazuh (the loop guard keeps them away from alert rules that don't ask for them)", []string{"connection"}, nil)
+	alertsSkippedDesc = prometheus.NewDesc("neodesk_wazuh_alerts_skipped_total",
+		"Wazuh alerts passed by because they had no usable level", []string{"connection"}, nil)
+	alertPollErrorsDesc = prometheus.NewDesc("neodesk_wazuh_alert_poll_errors_total",
+		"Alert polls of a connection that ended with an error", []string{"connection"}, nil)
+	alertLagDesc = prometheus.NewDesc("neodesk_wazuh_alert_lag_seconds",
+		"Time since the alert poller of a connection last read everything the indexer had", []string{"connection"}, nil)
 )
+
+// alertStat counts what the alert polls of a connection did in this
+// process.
+type alertStat struct {
+	imported, collapsed, loop, skipped, errors float64
+}
 
 // agentGauges are the numbers the collector reads from the database on
 // every scrape.
@@ -121,6 +139,11 @@ type metrics struct {
 	syncs                      map[string]*syncStat
 	gauges                     func() *agentGauges
 	stateLists, stateCacheHits map[[2]string]float64
+	installed                  func() []installedPack
+	shipped                    func() int
+	syncs                      map[string]*syncStat
+	gauges                     func() *agentGauges
+	alerts                     map[string]*alertStat
 }
 
 func newMetrics() *metrics {
@@ -128,6 +151,7 @@ func newMetrics() *metrics {
 		requests: map[requestKey]float64{}, waited: map[string]float64{}, limits: map[string]float64{},
 		events: map[requestKey]float64{}, eventLag: map[[2]string]float64{}, packRuns: map[packRunKey]float64{}, syncs: map[string]*syncStat{},
 		stateLists: map[[2]string]float64{}, stateCacheHits: map[[2]string]float64{},
+		alerts: map[string]*alertStat{},
 	}
 }
 
@@ -202,6 +226,24 @@ func (m *metrics) agentSync(connection string, ok bool, seconds float64, now tim
 	}
 }
 
+// alertPoll counts what one alert poll did.
+func (m *metrics) alertPoll(connection string, res *AlertPollResult) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	st := m.alerts[connection]
+	if st == nil {
+		st = &alertStat{}
+		m.alerts[connection] = st
+	}
+	st.imported += float64(res.New + res.Collapsed)
+	st.collapsed += float64(res.Collapsed)
+	st.loop += float64(res.NeoDesk)
+	st.skipped += float64(res.Skipped)
+	if res.Error != "" {
+		st.errors++
+	}
+}
+
 // Collector is the package's metrics for a Prometheus registry.
 type Collector struct {
 	m       *metrics
@@ -236,6 +278,12 @@ func (c *Collector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- stateFailuresDesc
 	ch <- stateReadsDesc
 	ch <- stateCacheDesc
+	ch <- alertsImportedDesc
+	ch <- alertsCollapsedDesc
+	ch <- alertsLoopDesc
+	ch <- alertsSkippedDesc
+	ch <- alertPollErrorsDesc
+	ch <- alertLagDesc
 }
 
 // Collect implements prometheus.Collector.
@@ -285,6 +333,13 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 		ch <- prometheus.MustNewConstMetric(stateReadsDesc, prometheus.CounterValue, n, k[0], k[1])
 		ch <- prometheus.MustNewConstMetric(stateCacheDesc, prometheus.CounterValue, c.m.stateCacheHits[k], k[0], k[1])
 	}
+	for conn, st := range c.m.alerts {
+		ch <- prometheus.MustNewConstMetric(alertsImportedDesc, prometheus.CounterValue, st.imported, conn)
+		ch <- prometheus.MustNewConstMetric(alertsCollapsedDesc, prometheus.CounterValue, st.collapsed, conn)
+		ch <- prometheus.MustNewConstMetric(alertsLoopDesc, prometheus.CounterValue, st.loop, conn)
+		ch <- prometheus.MustNewConstMetric(alertsSkippedDesc, prometheus.CounterValue, st.skipped, conn)
+		ch <- prometheus.MustNewConstMetric(alertPollErrorsDesc, prometheus.CounterValue, st.errors, conn)
+	}
 	waiting, installed, shipped, gauges := c.m.waiting, c.m.installed, c.m.shipped, c.m.gauges
 	c.m.mu.Unlock()
 	if installed != nil {
@@ -318,6 +373,22 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 	c.collectLoopback(ch)
 	c.collectEventBacklog(ch)
 	c.collectDeviceState(ch)
+	c.collectAlertLag(ch)
+}
+
+// collectAlertLag reads how far behind each connection's alert poller
+// is: the time since a poll last read everything, or since the import
+// was switched on before the first such poll. The cursor is shared by the
+// cluster, so every instance answers the same.
+func (c *Collector) collectAlertLag(ch chan<- prometheus.Metric) {
+	if c.service == nil || c.service.o.DB == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	for _, l := range c.service.alertLags(ctx) {
+		ch <- prometheus.MustNewConstMetric(alertLagDesc, prometheus.GaugeValue, l.seconds, l.connection)
+	}
 }
 
 func (c *Collector) collectEventBacklog(ch chan<- prometheus.Metric) {

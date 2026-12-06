@@ -1,0 +1,54 @@
+{
+ "status": 200,
+ "body": {
+  "took": 27,
+  "timed_out": false,
+  "_shards": {
+   "total": 3,
+   "successful": 3,
+   "skipped": 0,
+   "failed": 0
+  },
+  "hits": {
+   "max_score": null,
+   "hits": [
+    {
+     "_index": "wazuh-alerts-4.x-2026.12.06",
+     "_id": "ZfkoTaIBrSwuux53_2cz",
+     "_score": null,
+     "_source": {
+      "agent": {
+       "name": "nd-live-agent",
+       "id": "001"
+      },
+      "data": {
+       "srcip": "198.51.100.7",
+       "dstuser": "root",
+       "srcport": "48"
+      },
+      "manager": {
+       "name": "wazuh.manager"
+      },
+      "rule": {
+       "level": 10,
+       "description": "sshd: brute force trying to get access to the system. Authentication failed.",
+       "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failures"
+       ],
+       "id": "5763"
+      },
+      "id": "1796590855.1412867",
+      "timestamp": "2026-12-06T21:00:55.816+0000"
+     },
+     "sort": [
+      1796590855816,
+      "wazuh.manager",
+      "1796590855.1412867"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -654,11 +654,17 @@ func (s *Service) ensureSyncRow(ctx context.Context, connID, kind string) {
 }
 
 func (s *Service) claimSync(ctx context.Context, connID, kind, token string) bool {
+	return s.claimSyncFor(ctx, connID, kind, token, agentSyncClaim)
+}
+
+// claimSyncFor takes the claim of a connection's sync of a kind for d by
+// the database's clock, unless another run holds it.
+func (s *Service) claimSyncFor(ctx context.Context, connID, kind, token string, d time.Duration) bool {
 	s.ensureSyncRow(ctx, connID, kind)
 	db := s.o.DB
 	err := affected(db.Exec(ctx, `UPDATE wazuh_syncs SET claim_token = ?, claim_until_ms = `+dbNow(db)+` + ?
 		WHERE connection_id = ? AND kind = ? AND (claim_token = '' OR claim_until_ms < `+dbNow(db)+`)`,
-		token, agentSyncClaim.Milliseconds(), connID, kind))
+		token, d.Milliseconds(), connID, kind))
 	return err == nil
 }
 

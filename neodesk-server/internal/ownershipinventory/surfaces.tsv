@@ -392,6 +392,7 @@ console-http	GET /api/devices/{id}/services	console/routes/devices/routes.go	dev
 console-http	GET /api/devices/{id}/shell	console/routes/devices/routes.go	device
 console-http	GET /api/devices/{id}/signin	console/routes/devices/routes.go	device
 console-http	GET /api/devices/{id}/wazuh	console/routes/wazuh/agents.go	device
+console-http	GET /api/devices/{id}/wazuh/alerts	console/routes/wazuh/alerts.go	device
 console-http	GET /api/devices/{id}/wazuh/inventory/{kind}	console/routes/wazuh/state.go	device
 console-http	GET /api/devices/{id}/wazuh/sca/{policy}/checks	console/routes/wazuh/state.go	device
 console-http	GET /api/devices/{id}/wazuh/vulnerabilities	console/routes/wazuh/state.go	device
@@ -433,10 +434,12 @@ console-http	GET /api/integrations/rule-channels/{ruleId}	console/routes/integra
 console-http	GET /api/integrations/targets	console/routes/integrations/routes.go	tenant-resource
 console-http	GET /api/integrations/targets/{id}	console/routes/integrations/routes.go	tenant-resource
 console-http	GET /api/integrations/targets/{id}/deliveries	console/routes/integrations/routes.go	tenant-resource
+console-http	GET /api/integrations/wazuh/alerts	console/routes/wazuh/alerts.go	platform
 console-http	GET /api/integrations/wazuh/connections	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/agents	console/routes/wazuh/agents.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/agents/{agent}	console/routes/wazuh/agents.go	platform
+console-http	GET /api/integrations/wazuh/connections/{id}/alert-import	console/routes/wazuh/alerts.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/coverage	console/routes/wazuh/agents.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/events	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}/events/deliveries	console/routes/wazuh/routes.go	platform
@@ -818,6 +821,7 @@ console-http	PATCH /api/folders/{id}/site	console/routes/sites/routes.go	tenant-
 console-http	PATCH /api/integrations/mail-intake/mailboxes/{id}	console/routes/mailintake/routes.go	tenant-resource
 console-http	PATCH /api/integrations/targets/{id}	console/routes/integrations/routes.go	tenant-resource
 console-http	PATCH /api/integrations/wazuh/connections/{id}	console/routes/wazuh/routes.go	platform
+console-http	PATCH /api/integrations/wazuh/connections/{id}/alert-import	console/routes/wazuh/alerts.go	platform
 console-http	PATCH /api/integrations/wazuh/connections/{id}/events	console/routes/wazuh/routes.go	platform
 console-http	PATCH /api/maintenance/windows/{id}	console/routes/maintenance/routes.go	tenant-resource
 console-http	PATCH /api/nd/policies/{id}	console/routes/dataguard/routes.go	tenant-resource
@@ -960,6 +964,7 @@ console-http	POST /api/integrations/targets	console/routes/integrations/routes.g
 console-http	POST /api/integrations/targets/{id}/secret	console/routes/integrations/routes.go	tenant-resource
 console-http	POST /api/integrations/targets/{id}/test	console/routes/integrations/routes.go	tenant-resource
 console-http	POST /api/integrations/wazuh/connections	console/routes/wazuh/routes.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/alert-import/poll	console/routes/wazuh/alerts.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/events/test	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/fields	console/routes/wazuh/agents.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/pack/install	console/routes/wazuh/routes.go	platform
@@ -1791,6 +1796,8 @@ job	session cleanup	console/server	platform-job
 job	session events	console/server	tenant-job
 job	sign-in housekeeping	console/routes/auth/routes	platform-job
 job	wazuh agents	console/server	tenant-job
+job	wazuh alert retention	console/server	tenant-job
+job	wazuh alerts	console/server	tenant-job
 job	wazuh device state	console/server	tenant-job
 job	wazuh file	console/server	tenant-job
 job	wazuh loopback	console/server	tenant-job
@@ -2123,7 +2130,10 @@ table	tenant_role_permissions	db/tenant_schema	identity
 table	tenant_roles	db/tenant_schema	identity
 table	tenant_history_owners	db/tenant_schema	history
 table	wazuh_agents	console/wazuh/agents_store	tenant-resource
+table	wazuh_alert_keys	console/wazuh/alerts_store	tenant-resource
+table	wazuh_alerts	console/wazuh/alerts_store	tenant-resource
 table	wazuh_connections	console/wazuh/store	tenant-resource
+table	wazuh_cursors	console/wazuh/alerts_store	tenant-resource
 table	wazuh_device_state	console/wazuh/device_state	tenant-resource
 table	wazuh_link_suggestions	console/wazuh/agents_store	tenant-resource
 table	wazuh_pack_lease	console/wazuh/store	cluster

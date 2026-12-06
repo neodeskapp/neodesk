@@ -23438,6 +23438,512 @@
     "x-command": "neodesk wazuh sync"
    }
   },
+  "/api/integrations/wazuh/connections/{id}/alert-import": {
+   "get": {
+    "operationId": "wazuhAlertImport",
+    "summary": "Show a connection's alert import",
+    "description": "The import's settings and how the poller is doing: its state, when it last ran and succeeded, how far behind it is and what it counted since the import was switched on.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhAlertImport"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh alert-import"
+   },
+   "patch": {
+    "operationId": "wazuhAlertImportUpdate",
+    "summary": "Change a connection's alert import",
+    "description": "Switch the import on or off and change its settings. Switching on needs the indexer's address, user and password, and starts from that moment, or backfill_hours before it; alerts read back are kept but raise no NeoDesk alert. Writes wazuh_alert_import_changed to the audit log.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhAlertImport"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A setting is out of range, the import was switched on without an indexer login (code invalid_enabled), or the connection's organization no longer exists (code invalid_org_id)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "A setup works on the connection (code busy), or it changed meanwhile (code changed)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh alert-import-update",
+    "requestBody": {
+     "description": "The fields to change. Omitted fields keep their saved values.",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WazuhAlertImportInput"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/integrations/wazuh/connections/{id}/alert-import/poll": {
+   "post": {
+    "operationId": "wazuhAlertImportPoll",
+    "summary": "Read a connection's new alerts now",
+    "description": "Runs one poll as the job does every 15 seconds, within the poller's share of the connection's request budget, and answers what it did.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The connection's ID (see wazuh list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhAlertPollResult"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The connection's organization no longer exists (code invalid_org_id)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "A poll of the connection is running (code busy), or the import is off, the connection switched off or it has no indexer login (code alerts_off)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh alert-import-poll"
+   }
+  },
+  "/api/integrations/wazuh/alerts": {
+   "get": {
+    "operationId": "wazuhAlerts",
+    "summary": "List the imported Wazuh alerts",
+    "description": "Newest first. One row holds a storm: the alerts of one Wazuh rule on one agent that came at most a minute apart, for at most ten minutes. Holds the alerts of agents linked to no device too. A connection of an organization hides the rows of a device that is no longer in that organization; a connection of the server follows the device.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "connection_id",
+      "in": "query",
+      "required": false,
+      "description": "The alerts of one connection",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "device_id",
+      "in": "query",
+      "required": false,
+      "description": "The alerts of one device",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "rule_id",
+      "in": "query",
+      "required": false,
+      "description": "The alerts of one Wazuh rule",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "group",
+      "in": "query",
+      "required": false,
+      "description": "The alerts of one Wazuh rule group",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "linked",
+      "in": "query",
+      "required": false,
+      "description": "yes: only alerts of agents linked to a device, no: only of agents without one",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "min_level",
+      "in": "query",
+      "required": false,
+      "description": "Only alerts of this level or higher, 0 to 16",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Only rows whose last alert is at or after this RFC 3339 time",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Only rows whose first alert is at or before this RFC 3339 time",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "about_neodesk",
+      "in": "query",
+      "required": false,
+      "description": "yes: only alerts about NeoDesk's own events, no: only the others",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "description": "Skip this many rows",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "How many rows, 1 to 200 (default 50)",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhAlertList"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A filter is not valid (code invalid_<name>)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk wazuh alerts"
+   }
+  },
   "/api/integrations/wazuh/connections/{id}/fields": {
    "delete": {
     "operationId": "wazuhFieldsRelease",
@@ -107857,6 +108363,162 @@
     "x-command": "neodesk devices wazuh"
    }
   },
+  "/api/devices/{id}/wazuh/alerts": {
+   "get": {
+    "operationId": "wazuhDeviceAlerts",
+    "summary": "List a device's Wazuh alerts",
+    "description": "The imported alerts of the agents linked to the device when the alerts were read, newest first: the device panel's Security tab. An account that may not see the device gets 403, whether it has alerts or not.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The device ID (see devices list)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "min_level",
+      "in": "query",
+      "required": false,
+      "description": "Only alerts of this level or higher, 0 to 16",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Only rows whose last alert is at or after this RFC 3339 time",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Only rows whose first alert is at or before this RFC 3339 time",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "about_neodesk",
+      "in": "query",
+      "required": false,
+      "description": "yes: only alerts about NeoDesk's own events, no: only the others",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "description": "Skip this many rows",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "How many rows, 1 to 200 (default 50)",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhAlertList"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A filter is not valid (code invalid_<name>)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such device (the text of devices.not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.security_view",
+    "x-command": "neodesk devices wazuh-alerts"
+   }
+  },
   "/api/devices/{id}/wazuh/vulnerabilities": {
    "get": {
     "operationId": "wazuhDeviceVulnerabilities",
@@ -127620,6 +128282,341 @@
      "notes"
     ]
    },
+   "WazuhAlertImport": {
+    "type": "object",
+    "description": "A connection's alert import and its poller",
+    "properties": {
+     "connection_id": {
+      "type": "string",
+      "description": "The connection"
+     },
+     "enabled": {
+      "type": "boolean",
+      "description": "Whether alerts are read (the connection's sync.alerts)"
+     },
+     "min_level": {
+      "type": "integer",
+      "description": "The lowest level read (the connection's min_level), 7 by default"
+     },
+     "keep_days": {
+      "type": "integer",
+      "description": "How long imported alerts are kept, 1 to 365, 30 by default"
+     },
+     "backfill_hours": {
+      "type": "integer",
+      "description": "How far back a switch-on reads, 0 to 24"
+     },
+     "state": {
+      "type": "string",
+      "description": "off, no_indexer, waiting (on, no poll yet), ok, behind (the poller used its share of the budget and catches up) or failing"
+     },
+     "reason": {
+      "type": "string",
+      "description": "Why, for no_indexer, behind and failing, in NeoDesk's words"
+     },
+     "last_run_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the last poll; null before the first"
+     },
+     "last_ok_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the last poll that read everything without an error"
+     },
+     "started_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time the import was switched on"
+     },
+     "read_up_to": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the last alert read, or where the reading starts"
+     },
+     "lag_seconds": {
+      "type": "number",
+      "description": "Seconds since the poller last read everything the indexer had"
+     },
+     "last_error": {
+      "type": "string",
+      "description": "The last poll's error in NeoDesk's words, with Wazuh's status and error number; empty when it had none"
+     },
+     "request_count": {
+      "type": "integer",
+      "description": "Requests the last poll sent"
+     },
+     "imported_count": {
+      "type": "integer",
+      "description": "Alerts kept since the switch-on, storms counted once"
+     },
+     "collapsed_count": {
+      "type": "integer",
+      "description": "Alerts that joined a storm's row since the switch-on"
+     },
+     "about_neodesk_count": {
+      "type": "integer",
+      "description": "Rows about NeoDesk's own events since the switch-on"
+     },
+     "skipped_count": {
+      "type": "integer",
+      "description": "Alerts passed by since the switch-on because they had no usable level"
+     },
+     "pruned_count": {
+      "type": "integer",
+      "description": "Rows removed by the retention since the switch-on"
+     },
+     "row_count": {
+      "type": "integer",
+      "description": "Rows kept now"
+     },
+     "requests_per_poll_count": {
+      "type": "integer",
+      "description": "The poller's share of the connection's request budget: requests a poll at most"
+     }
+    }
+   },
+   "WazuhAlertImportInput": {
+    "type": "object",
+    "description": "The alert import's settings to change",
+    "properties": {
+     "enabled": {
+      "type": "boolean",
+      "description": "Read alerts from the indexer every 15 seconds"
+     },
+     "min_level": {
+      "type": "integer",
+      "description": "The lowest level read, 0 to 16"
+     },
+     "keep_days": {
+      "type": "integer",
+      "description": "How long imported alerts are kept, 1 to 365"
+     },
+     "backfill_hours": {
+      "type": "integer",
+      "description": "How far back the next switch-on reads, 0 to 24"
+     }
+    }
+   },
+   "WazuhAlertPollResult": {
+    "type": "object",
+    "description": "What one alert poll did",
+    "properties": {
+     "connection_id": {
+      "type": "string",
+      "description": "The connection"
+     },
+     "new_count": {
+      "type": "integer",
+      "description": "New rows"
+     },
+     "collapsed_count": {
+      "type": "integer",
+      "description": "Alerts that joined a storm's row"
+     },
+     "duplicate_count": {
+      "type": "integer",
+      "description": "Alerts read before (the overlap)"
+     },
+     "neodesk_count": {
+      "type": "integer",
+      "description": "New rows about NeoDesk's own events"
+     },
+     "skipped_count": {
+      "type": "integer",
+      "description": "Alerts passed by because they had no usable level"
+     },
+     "hidden_count": {
+      "type": "integer",
+      "description": "Members of alerts left out because they were not of the expected form"
+     },
+     "raised_count": {
+      "type": "integer",
+      "description": "Rows handed to the alert rules"
+     },
+     "request_count": {
+      "type": "integer",
+      "description": "Requests sent"
+     },
+     "caught_up": {
+      "type": "boolean",
+      "description": "The poll read everything the indexer had"
+     },
+     "behind": {
+      "type": "boolean",
+      "description": "The poll stopped at its share of the request budget"
+     },
+     "duration_ms": {
+      "type": "integer",
+      "description": "How long the poll took, in milliseconds"
+     },
+     "error": {
+      "type": "string",
+      "description": "What failed, in NeoDesk's words; empty when nothing did"
+     }
+    }
+   },
+   "WazuhAlertList": {
+    "type": "object",
+    "description": "A page of imported Wazuh alerts",
+    "properties": {
+     "alerts": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/WazuhAlert"
+      },
+      "description": "The rows, newest first"
+     },
+     "total_count": {
+      "type": "integer",
+      "description": "Rows that match the filters"
+     },
+     "offset": {
+      "type": "integer",
+      "description": "Rows skipped"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Rows asked for"
+     }
+    }
+   },
+   "WazuhAlert": {
+    "type": "object",
+    "description": "An imported Wazuh alert, or a storm of one rule on one agent",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "description": "The row's ID"
+     },
+     "connection_id": {
+      "type": "string",
+      "description": "The connection the alert was read from"
+     },
+     "connection_name": {
+      "type": "string",
+      "description": "The connection's name"
+     },
+     "manager": {
+      "type": "string",
+      "description": "The Wazuh manager that raised the first alert of the row; empty when its name is not of the form Wazuh allows"
+     },
+     "alert_id": {
+      "type": "string",
+      "description": "Wazuh's ID of the first alert of the row, unique on its manager only; empty when not of Wazuh's form"
+     },
+     "time": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the first alert of the row as Wazuh stamped it"
+     },
+     "first_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the row's first alert"
+     },
+     "last_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time of the row's last alert"
+     },
+     "alert_count": {
+      "type": "integer",
+      "description": "Alerts in the row: more than 1 for a storm"
+     },
+     "imported_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time NeoDesk read the row's first alert"
+     },
+     "agent_id": {
+      "type": "string",
+      "description": "The Wazuh agent's ID; empty when the alert named none of Wazuh's form"
+     },
+     "agent_name": {
+      "type": "string",
+      "description": "The agent's name"
+     },
+     "device_id": {
+      "type": "string",
+      "description": "The device the agent was linked to when the alert was read; empty for an agent linked to none"
+     },
+     "org_id": {
+      "type": "string",
+      "description": "The organization of the row: the connection's, or on a connection of the server the linked device's; empty for none"
+     },
+     "level": {
+      "type": "integer",
+      "description": "Wazuh's rule level, 0 to 16"
+     },
+     "rule_id": {
+      "type": "string",
+      "description": "Wazuh's rule ID"
+     },
+     "description": {
+      "type": "string",
+      "description": "The rule's description, at most 300 characters"
+     },
+     "groups": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The rule's groups, at most 32"
+     },
+     "mitre_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "MITRE ATT&CK technique IDs of the rule, at most 16"
+     },
+     "data": {
+      "type": "object",
+      "description": "At most 4 KB of the alert's data: texts cut, lists and objects shortened; _truncated is true when members were left out"
+     },
+     "about_neodesk": {
+      "type": "boolean",
+      "description": "The alert is about an event NeoDesk sent to Wazuh; it raises a NeoDesk alert only through a rule that asks for such alerts"
+     },
+     "own_event": {
+      "type": "boolean",
+      "description": "The event was sent by this NeoDesk installation"
+     },
+     "hidden_count": {
+      "type": "integer",
+      "description": "Members of the alert that were not of the expected form and were left out"
+     },
+     "link": {
+      "type": "string",
+      "description": "Opens the alert in the Wazuh dashboard; empty without the connection's dashboard address"
+     }
+    }
+   },
    "WazuhFields": {
     "type": "object",
     "description": "The device fields a connection keeps",
@@ -128050,7 +129047,7 @@
        },
        "alerts": {
         "type": "boolean",
-        "description": "Read Wazuh's alerts"
+        "description": "Read Wazuh's alerts from the indexer (the alert import, off on a new connection; see wazuh alert-import). Switching it on needs the indexer's login and starts the import afresh from that moment"
        },
        "vulnerabilities": {
         "type": "boolean",
@@ -128401,7 +129398,7 @@
        },
        "alerts": {
         "type": "boolean",
-        "description": "Read Wazuh's alerts"
+        "description": "Read Wazuh's alerts from the indexer (the alert import, off on a new connection; see wazuh alert-import). Switching it on needs the indexer's login and starts the import afresh from that moment"
        },
        "vulnerabilities": {
         "type": "boolean",

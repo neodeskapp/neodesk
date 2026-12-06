@@ -2,6 +2,7 @@ package wazuh
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"sort"
 	"strconv"
@@ -58,6 +59,9 @@ type Client interface {
 	FindEvent(ctx context.Context, nonce string, from, to time.Time) (bool, error)
 	// ReadIndex checks that the indexer user may read an index pattern.
 	ReadIndex(ctx context.Context, p IndexPattern) (IndexAccess, error)
+	// Alerts reads one page of the alerts of level MinLevel or higher
+	// whose time is in [From, To], oldest first, after a position.
+	Alerts(ctx context.Context, q AlertQuery) (*AlertPage, error)
 
 	DeviceStateAvailable(v Version, kind string) bool
 	VulnerabilitySummary(context.Context, string, []stateAgent) (map[string]VulnerabilityState, error)
@@ -503,4 +507,81 @@ type SetupStep struct {
 	// or gone; "" when it failed.
 	Done  string `json:"done"`
 	Error string `json:"error,omitempty"`
+}
+
+// AlertPos is a place in the alerts, in the order the alert poller reads
+// them: the alert's time, the manager that raised it and its id there.
+// Wazuh's alert id is unique on one manager only, so the three together
+// name an alert.
+type AlertPos struct {
+	TimeMS  int64  `json:"time_ms"`
+	Manager string `json:"manager"`
+	ID      string `json:"id"`
+}
+
+// Less orders positions as the poller reads alerts.
+func (p AlertPos) Less(q AlertPos) bool {
+	if p.TimeMS != q.TimeMS {
+		return p.TimeMS < q.TimeMS
+	}
+	if p.Manager != q.Manager {
+		return p.Manager < q.Manager
+	}
+	return p.ID < q.ID
+}
+
+// AlertQuery is one page of alerts the poller asks for.
+type AlertQuery struct {
+	// After is the position the page starts after; nil starts at From.
+	After *AlertPos
+	// From and To bound the alerts' time.
+	From, To time.Time
+	MinLevel int
+	// Size is how many alerts the page holds at most.
+	Size int
+	// Shape is how much of each alert is read: AlertFull, AlertLight
+	// (no data and no description) or AlertKeyOnly (the position only),
+	// for alerts too large to read whole.
+	Shape AlertShape
+}
+
+// AlertShape is how much of each alert a page reads.
+type AlertShape int
+
+// The shapes of a page.
+const (
+	AlertFull AlertShape = iota
+	AlertLight
+	AlertKeyOnly
+)
+
+// AlertPage is a page of alerts. A page shorter than the size asked for
+// is the end for now.
+type AlertPage struct {
+	Alerts []AlertDoc
+}
+
+// AlertDoc is an alert as the indexer holds it, each member as the raw
+// JSON it was, nil when missing: the poller checks every type and length
+// before it keeps anything (alerts_clean.go). Pos is the alert's place
+// in the order, read from the indexer's sort values, which the client
+// checked.
+type AlertDoc struct {
+	Pos AlertPos
+	// Index and DocID are where the indexer keeps the alert, for the link
+	// into the dashboard.
+	Index, DocID string
+	Time         json.RawMessage
+	AgentID      json.RawMessage
+	AgentName    json.RawMessage
+	Level        json.RawMessage
+	RuleID       json.RawMessage
+	Description  json.RawMessage
+	Groups       json.RawMessage
+	MITRE        json.RawMessage
+	Data         json.RawMessage
+	// Integration and Instance are data.integration and the NeoDesk
+	// installation that sent the event, for the loop guard.
+	Integration json.RawMessage
+	Instance    json.RawMessage
 }
