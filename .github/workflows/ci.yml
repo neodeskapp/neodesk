@@ -115,8 +115,8 @@ jobs:
           monitoring_metrics=$(part '^neodesk-server/(metrics/|metrics_start\.go$|main\.go$|api/server\.go$|relaynode/agent/agent\.go$|console/(maintenance/|metrics(_test)?\.go$|server\.go$)|go\.(mod|sum)$)')
           # The Wazuh content pack is written from the catalogue by the pack
           # package, exported by the server's wazuh command and checked on
-          # the pinned Wazuh versions
-          wazuh_pack=$(part '^(neodesk-server/(console/wazuh/(catalogue|pack)/|cmd/wazuh-compare/|wazuh_cmd\.go$|subcommands\.go$)|contrib/wazuh/|\.github/test-wazuh/versions\.txt$)')
+          # the pinned Wazuh versions, including dashboard import and rendering
+          wazuh_pack=$(part '^(neodesk-server/(console/wazuh/(catalogue|pack|dashboards)/|cmd/wazuh-compare/|wazuh_cmd\.go$|subcommands\.go$)|contrib/wazuh/|\.github/test-wazuh/(up\.sh|versions\.txt)$)')
           # Which contrib/<name>/check.sh to run: every folder that changed,
           # and monitoring and wazuh when their part changed. A selected
           # folder without a check.sh fails the job when it is monitoring or
