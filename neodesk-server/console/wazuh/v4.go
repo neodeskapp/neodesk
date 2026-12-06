@@ -2253,14 +2253,19 @@ func (c *v4) Alerts(ctx context.Context, q AlertQuery) (*AlertPage, error) {
 	if res.TimedOut == nil || *res.TimedOut || res.Shards == nil || res.Shards.Failed != 0 || res.Hits == nil || res.Hits.Items == nil {
 		return nil, &RequestError{Target: TargetIndexer, Kind: KindPartial, Message: "the alert search did not complete on every shard"}
 	}
-	if len(res.Hits.Items) > size {
-		return nil, &RequestError{Target: TargetIndexer, Kind: KindInvalid, Message: "the indexer answered more alerts than NeoDesk asked for"}
+	// More hits than asked for: the rest is the next page's
+	items := res.Hits.Items
+	if len(items) > size {
+		items = items[:size]
 	}
-	page := &AlertPage{Alerts: make([]AlertDoc, 0, len(res.Hits.Items))}
-	for _, h := range res.Hits.Items {
+	page := &AlertPage{Alerts: make([]AlertDoc, 0, len(items))}
+	for _, h := range items {
 		pos, ok := v4SortPos(h.Sort)
 		if !ok {
-			return nil, &RequestError{Target: TargetIndexer, Kind: KindInvalid, Message: "the indexer answered an alert whose place in the order NeoDesk can't read"}
+			// A hit whose place in the order can't be read: the reader
+			// skips it and counts it
+			page.Alerts = append(page.Alerts, AlertDoc{BadSort: true})
+			continue
 		}
 		doc := AlertDoc{Pos: pos}
 		if len(h.Index) <= 255 && v4IndexName.MatchString(h.Index) {

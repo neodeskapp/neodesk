@@ -214,3 +214,86 @@ func TestDeviceLifecycleActsOnWazuhLinks(t *testing.T) {
 		}
 	})
 }
+
+// The alerts imported from Wazuh belong to the device row too: a deleted
+// device's alerts go (a new device with the id inherits none), a changed
+// id is followed, and a device that changes organization loses the
+// alerts of organizations' connections while those of server-wide
+// connections take its new organization, or none when it leaves.
+func TestDeviceLifecycleActsOnWazuhAlerts(t *testing.T) {
+	panelGroupStores(t, func(t *testing.T, database Database) {
+		suffix := strings.NewReplacer("/", "", "_", "").Replace(t.Name())
+		if len(suffix) > 20 {
+			suffix = suffix[len(suffix)-20:]
+		}
+		dev := func(n string) string { return "wa" + n + suffix }
+		wazuhExec(t, database, `CREATE TABLE IF NOT EXISTS wazuh_agents (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, org_id TEXT,
+			device_id TEXT NOT NULL DEFAULT '', link_kind TEXT NOT NULL DEFAULT '', linked_ms BIGINT NOT NULL DEFAULT 0,
+			linked_by TEXT NOT NULL DEFAULT '', registered_device_id TEXT NOT NULL DEFAULT '', reported_device_id TEXT NOT NULL DEFAULT '',
+			label_device_id TEXT NOT NULL DEFAULT '', rev BIGINT NOT NULL DEFAULT 1, first_seen_ms BIGINT NOT NULL DEFAULT 0,
+			last_seen_ms BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (connection_id, agent_id))`)
+		wazuhExec(t, database, `CREATE TABLE IF NOT EXISTS wazuh_link_suggestions (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL,
+			device_id TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'open', PRIMARY KEY (connection_id, agent_id, device_id))`)
+		wazuhExec(t, database, `CREATE TABLE IF NOT EXISTS wazuh_alerts (connection_id TEXT NOT NULL, manager TEXT NOT NULL, alert_id TEXT NOT NULL,
+			time_ms BIGINT NOT NULL, first_ms BIGINT NOT NULL, last_ms BIGINT NOT NULL, imported_ms BIGINT NOT NULL, level INTEGER NOT NULL,
+			device_id TEXT NOT NULL DEFAULT '', org_id TEXT, org_scope INTEGER NOT NULL DEFAULT 0)`)
+		conn := "wza" + suffix
+		t.Cleanup(func() { wazuhExec(t, database, `DELETE FROM wazuh_alerts WHERE connection_id = $1`, conn) })
+		org := &Organization{ID: "oa" + suffix, Name: "Org a " + suffix, Slug: "oa" + strings.ToLower(suffix), Settings: "{}",
+			CreatedAt: httpx.TimeOf(time.Now().UTC())}
+		if err := database.CreateOrganization(org); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() {
+			_ = database.DeleteOrganization(org.ID)
+			for _, n := range []string{"1", "2", "3", "9"} {
+				_ = database.HardDeletePeer(dev(n))
+			}
+		})
+		alert := func(id, device string, orgScope int, orgID any) {
+			wazuhExec(t, database, `INSERT INTO wazuh_alerts (connection_id, manager, alert_id, time_ms, first_ms, last_ms, imported_ms, level,
+				device_id, org_id, org_scope) VALUES ($1, 'm', $2, 1, 1, 1, 1, 10, $3, $4, $5)`, conn, id, device, orgID, orgScope)
+		}
+		rows := func(device string) string {
+			return wazuhRow(t, database, `SELECT CAST(COUNT(*) AS TEXT) || '/' || COALESCE(MAX(org_id), '-') FROM wazuh_alerts
+				WHERE connection_id = $1 AND device_id = $2`, conn, device)
+		}
+		for _, n := range []string{"1", "2", "3"} {
+			if err := database.UpsertPeer(&Peer{ID: dev(n), UUID: "ua" + n + suffix}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		alert("1.1", dev("1"), 0, nil)
+		alert("2.1", dev("2"), 0, nil)
+		alert("3.1", dev("3"), 1, "old-org")
+		alert("3.2", dev("3"), 0, nil)
+		// Deleted: its alerts go; a new device with the id inherits none
+		if err := database.DeletePeer(dev("1")); err != nil {
+			t.Fatal(err)
+		}
+		if got := rows(dev("1")); got != "0/-" {
+			t.Errorf("after delete: %s", got)
+		}
+		// Changed id: its alerts follow
+		if err := database.ChangePeerID(dev("2"), dev("9"), "test"); err != nil {
+			t.Fatal(err)
+		}
+		if got := rows(dev("9")); got != "1/-" {
+			t.Errorf("after the id changed: %s (old id %s)", got, rows(dev("2")))
+		}
+		// A new organization: the organization connection's alert goes,
+		// the server-wide one takes the organization
+		if err := database.AssignDeviceToOrg(&OrgDevice{OrgID: org.ID, DeviceID: dev("3")}); err != nil {
+			t.Fatal(err)
+		}
+		if got := rows(dev("3")); got != "1/"+org.ID {
+			t.Errorf("after the move: %s", got)
+		}
+		if err := database.UnassignDeviceFromOrg(org.ID, dev("3")); err != nil {
+			t.Fatal(err)
+		}
+		if got := rows(dev("3")); got != "1/-" {
+			t.Errorf("after leaving the organization: %s", got)
+		}
+	})
+}

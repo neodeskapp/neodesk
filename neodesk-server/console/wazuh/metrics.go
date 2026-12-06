@@ -72,7 +72,10 @@ var (
 	alertsLoopDesc = prometheus.NewDesc("neodesk_wazuh_alerts_about_neodesk_total",
 		"Wazuh alerts about events NeoDesk sent to Wazuh (the loop guard keeps them away from alert rules that don't ask for them)", []string{"connection"}, nil)
 	alertsSkippedDesc = prometheus.NewDesc("neodesk_wazuh_alerts_skipped_total",
-		"Wazuh alerts passed by because they had no usable level", []string{"connection"}, nil)
+		"Wazuh alerts passed by, by reason: unreadable (types, sizes or sort values NeoDesk can't read), foreign (an agent an organization's connection doesn't have), future (timestamped more than two minutes ahead)",
+		[]string{"connection", "reason"}, nil)
+	alertsLateDesc = prometheus.NewDesc("neodesk_wazuh_alerts_late_total",
+		"Wazuh alerts the second walk found: the indexer took them in after the main walk had passed their time", []string{"connection"}, nil)
 	alertPollErrorsDesc = prometheus.NewDesc("neodesk_wazuh_alert_poll_errors_total",
 		"Alert polls of a connection that ended with an error", []string{"connection"}, nil)
 	alertLagDesc = prometheus.NewDesc("neodesk_wazuh_alert_lag_seconds",
@@ -82,7 +85,8 @@ var (
 // alertStat counts what the alert polls of a connection did in this
 // process.
 type alertStat struct {
-	imported, collapsed, loop, skipped, errors float64
+	imported, collapsed, loop, late, errors float64
+	skipped                                 map[string]float64
 }
 
 // agentGauges are the numbers the collector reads from the database on
@@ -232,13 +236,16 @@ func (m *metrics) alertPoll(connection string, res *AlertPollResult) {
 	defer m.mu.Unlock()
 	st := m.alerts[connection]
 	if st == nil {
-		st = &alertStat{}
+		st = &alertStat{skipped: map[string]float64{}}
 		m.alerts[connection] = st
 	}
 	st.imported += float64(res.New + res.Collapsed)
 	st.collapsed += float64(res.Collapsed)
 	st.loop += float64(res.NeoDesk)
-	st.skipped += float64(res.Skipped)
+	st.late += float64(res.Late)
+	st.skipped["unreadable"] += float64(res.Unreadable)
+	st.skipped["foreign"] += float64(res.Foreign)
+	st.skipped["future"] += float64(res.Future)
 	if res.Error != "" {
 		st.errors++
 	}
@@ -282,6 +289,7 @@ func (c *Collector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- alertsCollapsedDesc
 	ch <- alertsLoopDesc
 	ch <- alertsSkippedDesc
+	ch <- alertsLateDesc
 	ch <- alertPollErrorsDesc
 	ch <- alertLagDesc
 }
@@ -337,7 +345,10 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 		ch <- prometheus.MustNewConstMetric(alertsImportedDesc, prometheus.CounterValue, st.imported, conn)
 		ch <- prometheus.MustNewConstMetric(alertsCollapsedDesc, prometheus.CounterValue, st.collapsed, conn)
 		ch <- prometheus.MustNewConstMetric(alertsLoopDesc, prometheus.CounterValue, st.loop, conn)
-		ch <- prometheus.MustNewConstMetric(alertsSkippedDesc, prometheus.CounterValue, st.skipped, conn)
+		for reason, n := range st.skipped {
+			ch <- prometheus.MustNewConstMetric(alertsSkippedDesc, prometheus.CounterValue, n, conn, reason)
+		}
+		ch <- prometheus.MustNewConstMetric(alertsLateDesc, prometheus.CounterValue, st.late, conn)
 		ch <- prometheus.MustNewConstMetric(alertPollErrorsDesc, prometheus.CounterValue, st.errors, conn)
 	}
 	waiting, installed, shipped, gauges := c.m.waiting, c.m.installed, c.m.shipped, c.m.gauges

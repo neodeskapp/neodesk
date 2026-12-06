@@ -537,7 +537,8 @@ type AlertQuery struct {
 	// From and To bound the alerts' time.
 	From, To time.Time
 	MinLevel int
-	// Size is how many alerts the page holds at most.
+	// Size is how many alerts the page holds at most; the client cuts a
+	// longer answer to it.
 	Size int
 	// Shape is how much of each alert is read: AlertFull, AlertLight
 	// (no data and no description) or AlertKeyOnly (the position only),
@@ -568,6 +569,9 @@ type AlertPage struct {
 // checked.
 type AlertDoc struct {
 	Pos AlertPos
+	// BadSort is a hit whose sort values aren't a time, a manager and an
+	// id NeoDesk can follow: it has no position and nothing else.
+	BadSort bool
 	// Index and DocID are where the indexer keeps the alert, for the link
 	// into the dashboard.
 	Index, DocID string

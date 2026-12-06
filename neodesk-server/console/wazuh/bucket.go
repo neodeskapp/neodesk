@@ -30,8 +30,10 @@ type bucket struct {
 	tokens    float64
 	last      time.Time
 	now       func() time.Time
-	// closed is when a 429 lets requests through again
-	closed time.Time
+	// closed is when a 429 lets requests through again, per target: a 429
+	// of the indexer doesn't close the manager's API, nor the other way
+	// round. The tokens are shared.
+	closed map[string]time.Time
 	// waiting is how many requests wait for a token now
 	waiting int
 }
@@ -46,7 +48,7 @@ func newBucket(perMinute int, now func() time.Time) *bucket {
 	if perMinute <= 0 {
 		perMinute = DefaultBudget
 	}
-	return &bucket{perMinute: perMinute, tokens: float64(perMinute), last: now(), now: now}
+	return &bucket{perMinute: perMinute, tokens: float64(perMinute), last: now(), now: now, closed: map[string]time.Time{}}
 }
 
 // setRate changes the budget; the tokens kept stay, up to the new size.
@@ -76,20 +78,25 @@ func (b *bucket) refill() {
 
 // block closes the bucket for d (a 429) and answers until when. A
 // shorter block than one already there changes nothing.
-func (b *bucket) block(d time.Duration) time.Time {
+func (b *bucket) block(d time.Duration) time.Time { return b.blockFor(TargetAPI, d) }
+
+// blockFor closes the bucket for one target.
+func (b *bucket) blockFor(target string, d time.Duration) time.Time {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	until := b.now().Add(d)
-	if until.After(b.closed) {
-		b.closed = until
+	if until.After(b.closed[target]) {
+		b.closed[target] = until
 	}
-	return b.closed
+	return b.closed[target]
 }
 
 // reserve takes a token and says how long to wait before using it: zero
 // when one was there and the bucket is open. The token is taken either
 // way, so requests that wait are served in order.
-func (b *bucket) reserve() (time.Duration, time.Time) {
+func (b *bucket) reserve() (time.Duration, time.Time) { return b.reserveFor(TargetAPI) }
+
+func (b *bucket) reserveFor(target string) (time.Duration, time.Time) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.refill()
@@ -98,10 +105,10 @@ func (b *bucket) reserve() (time.Duration, time.Time) {
 	if b.tokens < 0 {
 		d = time.Duration(-b.tokens / float64(b.perMinute) * float64(time.Minute))
 	}
-	if shut := b.closed.Sub(b.now()); shut > d {
+	if shut := b.closed[target].Sub(b.now()); shut > d {
 		d = shut
 	}
-	return d, b.closed
+	return d, b.closed[target]
 }
 
 // giveBack returns a token a request that waited did not use.
@@ -116,8 +123,12 @@ func (b *bucket) giveBack() {
 // up when ctx ends, and at once with a *limitedError when a rate limit
 // lasts longer than ctx may wait. A request that wakes looks again: a 429
 // that came while it waited closes the bucket for it too.
-func (b *bucket) Wait(ctx context.Context) (time.Duration, error) {
-	d, closed := b.reserve()
+func (b *bucket) Wait(ctx context.Context) (time.Duration, error) { return b.WaitFor(ctx, TargetAPI) }
+
+// WaitFor is Wait for a request to one target: only that target's rate
+// limit holds it.
+func (b *bucket) WaitFor(ctx context.Context, target string) (time.Duration, error) {
+	d, closed := b.reserveFor(target)
 	var waited time.Duration
 	for d > 0 {
 		if deadline, ok := ctx.Deadline(); ok && closed.After(b.now()) && deadline.Before(closed) {
@@ -130,7 +141,7 @@ func (b *bucket) Wait(ctx context.Context) (time.Duration, error) {
 		}
 		waited += d
 		b.mu.Lock()
-		closed = b.closed
+		closed = b.closed[target]
 		d = closed.Sub(b.now())
 		b.mu.Unlock()
 	}
@@ -161,7 +172,7 @@ func (b *bucket) sleep(ctx context.Context, d time.Duration) error {
 func (b *bucket) closedUntil() time.Time {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	return b.closed
+	return b.closed[TargetAPI]
 }
 
 // Waiting is how many requests wait for a token now.

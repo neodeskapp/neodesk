@@ -22,6 +22,12 @@ import (
 //	                that again when it reads them); the values of the
 //	                device fields Wazuh keeps go with them
 //
+// The alerts the console imported from Wazuh (wazuh_alerts) belong to
+// the device row the same way: a deleted device's alerts go, a changed id
+// is followed, and a device that changes organization loses the alerts of
+// organizations' connections (it leaves their scope) while those of
+// server-wide connections take its new organization.
+//
 // Every statement that changes an agent's row moves its revision on, so
 // a console write that read the row before (it writes only against the
 // revision it read) changes nothing.
@@ -44,6 +50,7 @@ var wazuhDeviceDeleted = []string{
 	`UPDATE wazuh_agents SET registered_device_id = '', rev = rev + 1 WHERE registered_device_id = $1`,
 	`UPDATE wazuh_agents SET reported_device_id = '', rev = rev + 1 WHERE reported_device_id = $1`,
 	`DELETE FROM wazuh_link_suggestions WHERE device_id = $1`,
+	`DELETE FROM wazuh_alerts WHERE device_id = $1`,
 }
 
 // wazuhDeviceRenamed are the statements for a changed id ($1 the new id,
@@ -56,6 +63,7 @@ var wazuhDeviceRenamed = []string{
 	`UPDATE wazuh_agents SET label_device_id = $1, rev = rev + 1 WHERE label_device_id = $2`,
 	`DELETE FROM wazuh_link_suggestions WHERE device_id = $1`,
 	`UPDATE wazuh_link_suggestions SET device_id = $1 WHERE device_id = $2`,
+	`UPDATE wazuh_alerts SET device_id = $1 WHERE device_id = $2`,
 }
 
 // wazuhKeptValues are the values of the device fields Wazuh connections
@@ -65,13 +73,26 @@ var wazuhDeviceRenamed = []string{
 // next sync writes them again from the links that fit.
 const wazuhKeptValues = `DELETE FROM device_field_values WHERE field_id IN (SELECT id FROM device_field_defs WHERE kept_by LIKE 'wazuh:%') AND `
 
-// wazuhDeviceMoved ends the links of a device whose organization changed
-// and clears its kept values ($1 its id).
+// wazuhOrgAlerts and wazuhServerAlerts select the imported alerts of
+// organizations' connections and of server-wide ones (the row's
+// org_scope).
+const (
+	wazuhOrgAlerts    = `org_scope = 1 AND `
+	wazuhServerAlerts = `org_scope = 0 AND `
+)
+
+// wazuhDeviceMoved ends the links of a device whose organization changed,
+// clears its kept values and open suggestions, removes its alerts of
+// organizations' connections and gives those of server-wide connections
+// its organization now ($1 its id; org_devices holds the new organization
+// or none when the statements run).
 var wazuhDeviceMoved = []string{
 	wazuhEndLinks + `device_id = $1`,
 	`DELETE FROM wazuh_device_state WHERE device_id = $1`,
 	wazuhKeptValues + `device_id = $1`,
 	`DELETE FROM wazuh_link_suggestions WHERE state = 'open' AND device_id = $1`,
+	`DELETE FROM wazuh_alerts WHERE ` + wazuhOrgAlerts + `device_id = $1`,
+	`UPDATE wazuh_alerts SET org_id = (SELECT MIN(org_id) FROM org_devices WHERE device_id = $1) WHERE ` + wazuhServerAlerts + `device_id = $1`,
 }
 
 // wazuhOrgDevicesMoved ends the links of an organization's devices and
@@ -82,6 +103,8 @@ var wazuhOrgDevicesMoved = []string{
 	`DELETE FROM wazuh_device_state WHERE device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 	wazuhKeptValues + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 	`DELETE FROM wazuh_link_suggestions WHERE state = 'open' AND device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
+	`DELETE FROM wazuh_alerts WHERE ` + wazuhOrgAlerts + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
+	`UPDATE wazuh_alerts SET org_id = NULL WHERE ` + wazuhServerAlerts + `device_id IN (SELECT device_id FROM org_devices WHERE org_id = $1)`,
 }
 
 // sqliteWazuh runs statements in a SQLite transaction; a missing table

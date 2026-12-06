@@ -11,29 +11,30 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
-// noIndexerForAlerts is the refusal of a switch-on without an indexer.
-const noIndexerForAlerts = "Alerts are read from Wazuh's indexer: enter its address, user and password first."
+// The refusals of a switch-on.
+const (
+	noIndexerForAlerts = "Alerts are read from Wazuh's indexer: enter its address, user and password first."
+	noAgentsForAlerts  = "A connection of an organization imports only the alerts of its own agents: switch the agent sync on first."
+)
 
 func hasIndexerLogin(c *Connection) bool {
 	return c.IndexerURL != "" && c.IndexerUser != "" && c.IndexerPasswordSealed != ""
 }
 
-// bumpAlertEpoch starts the import afresh: the next poll makes a new
-// cursor from now (or the backfill).
-func bumpAlertEpoch(ctx context.Context, q store.Querier, id string) error {
-	var raw string
-	if err := q.QueryRow(ctx, `SELECT alert_settings FROM wazuh_connections WHERE id = ?`, id).Scan(&raw); err != nil {
-		return err
+// switchOnRefusal says why the import can't be switched on, "" when it
+// can.
+func switchOnRefusal(c *Connection) string {
+	switch {
+	case !hasIndexerLogin(c):
+		return noIndexerForAlerts
+	case c.Scope == ScopeOrganization && !c.Sync.Agents:
+		return noAgentsForAlerts
 	}
-	st := readAlertSettings(raw)
-	st.Epoch++
-	b, _ := json.Marshal(st)
-	_, err := q.Exec(ctx, `UPDATE wazuh_connections SET alert_settings = ? WHERE id = ?`, string(b), id)
-	return err
+	return ""
 }
 
 // AlertImport is a connection's alert import as the routes answer it:
-// its settings and the poller's state.
+// its settings and the reader's state.
 type AlertImport struct {
 	ConnectionID string `json:"connection_id"`
 	Enabled      bool   `json:"enabled"`
@@ -41,26 +42,32 @@ type AlertImport struct {
 	MinLevel      int `json:"min_level"`
 	KeepDays      int `json:"keep_days"`
 	BackfillHours int `json:"backfill_hours"`
-	// State is off, no_indexer, waiting (on, no poll yet), ok, behind or
-	// failing, with Reason in NeoDesk's words for the last two.
-	State  string `json:"state"`
-	Reason string `json:"reason"`
-	// The poller: when it last ran and last succeeded, since when it reads,
-	// how far behind it is, and what it counted since the switch-on.
+	ReachMinutes  int `json:"reach_minutes"`
+	// State is off, no_indexer, no_agents, waiting (on, no poll yet), ok,
+	// behind (the reader used its share of the budget), raising (it waits
+	// for the alert rules), stalled (it can't follow the feed) or failing,
+	// with Reason in NeoDesk's words for all but off, waiting and ok.
+	State        string          `json:"state"`
+	Reason       string          `json:"reason"`
+	StalledSince httpx.MilliTime `json:"stalled_since_at"`
+	// The reader: when it last ran and last read everything without an
+	// error, from when it reads and its alerts raise, how far the main
+	// walk is, how far behind it is, what it counted since the feed began.
 	LastRunAt     httpx.MilliTime `json:"last_run_at"`
 	LastOKAt      httpx.MilliTime `json:"last_ok_at"`
-	StartedAt     httpx.MilliTime `json:"started_at"`
-	ReadUpTo      httpx.MilliTime `json:"read_up_to"`
+	StartAt       httpx.MilliTime `json:"start_at"`
+	LiveAt        httpx.MilliTime `json:"live_at"`
+	ReadUpToAt    httpx.MilliTime `json:"read_up_to_at"`
 	LagSeconds    float64         `json:"lag_seconds"`
 	LastError     string          `json:"last_error"`
 	Requests      int             `json:"request_count"`
-	Imported      int64           `json:"imported_count"`
-	Collapsed     int64           `json:"collapsed_count"`
-	AboutNeoDesk  int64           `json:"about_neodesk_count"`
-	Skipped       int64           `json:"skipped_count"`
-	Pruned        int64           `json:"pruned_count"`
-	Rows          int64           `json:"row_count"`
 	RequestsShare int             `json:"requests_per_poll_count"`
+	PageSize      int             `json:"page_size_count"`
+	AlertCounts
+	Pending int64 `json:"pending_count"`
+	Rows    int64 `json:"row_count"`
+	// CappedAt is when the row cap last removed rows; null when never.
+	CappedAt httpx.MilliTime `json:"capped_at"`
 }
 
 // AlertImportInput changes the import; a nil member stays.
@@ -69,16 +76,17 @@ type AlertImportInput struct {
 	MinLevel      *int  `json:"min_level"`
 	KeepDays      *int  `json:"keep_days"`
 	BackfillHours *int  `json:"backfill_hours"`
+	ReachMinutes  *int  `json:"reach_minutes"`
 }
 
 // AlertImportOf reads a connection's import.
 func (s *Service) AlertImportOf(ctx context.Context, c *Connection) (*AlertImport, error) {
-	st, err := s.alertSettings(ctx, s.o.DB, c.ID)
+	st, feed, err := s.alertSettings(ctx, s.o.DB, c.ID)
 	if err != nil {
 		return nil, err
 	}
 	out := &AlertImport{ConnectionID: c.ID, Enabled: c.Sync.Alerts, MinLevel: c.MinLevel, KeepDays: st.KeepDays,
-		BackfillHours: st.BackfillHours, RequestsShare: alertPages(c)}
+		BackfillHours: st.BackfillHours, ReachMinutes: st.ReachMinutes, RequestsShare: alertPages(c)}
 	sync, err := s.SyncStateOf(ctx, c.ID, SyncAlerts)
 	if err != nil {
 		return nil, err
@@ -91,34 +99,48 @@ func (s *Service) AlertImportOf(ctx context.Context, c *Connection) (*AlertImpor
 	if err := s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_alerts WHERE connection_id = ?`, c.ID).Scan(&out.Rows); err != nil {
 		return nil, err
 	}
+	n, err := pendingAlerts(ctx, s.o.DB, c.ID)
+	if err != nil {
+		return nil, err
+	}
+	out.Pending = int64(n)
+	current := cur != nil && cur.Feed == feed
 	switch {
 	case !c.Sync.Alerts || !c.Enabled:
 		out.State = "off"
 	case !hasIndexerLogin(c):
 		out.State, out.Reason = "no_indexer", noIndexerForAlerts
-	case cur == nil || cur.Epoch != st.Epoch || sync.LastRunMS == 0:
+	case c.Scope == ScopeOrganization && !c.Sync.Agents:
+		out.State, out.Reason = "no_agents", noAgentsForAlerts
+	case !current || sync.LastRunMS == 0:
 		out.State = "waiting"
+	case cur.Stalled != "":
+		out.State, out.Reason, out.StalledSince = "stalled", cur.Stalled, httpx.MilliTime(cur.StalledMS)
+	case out.Pending >= int64(maxPendingAlerts):
+		out.State, out.Reason = "raising", "More alerts wait for the alert rules than the reader lets wait; it reads again once they are raised."
 	case sync.Error != "":
 		out.State, out.Reason = "failing", sync.Error
 	case !sync.Complete:
-		out.State, out.Reason = "behind", "The indexer has more alerts than the poller's share of the request budget reads in one poll; it catches up when they slow down."
+		out.State, out.Reason = "behind", "The indexer has more alerts than the reader's share of the request budget reads in one poll; it catches up when they slow down."
 	default:
 		out.State = "ok"
 	}
-	if cur != nil && (cur.Epoch == st.Epoch) {
-		out.StartedAt, out.ReadUpTo = httpx.MilliTime(cur.StartedMS), httpx.MilliTime(cur.Pos.TimeMS)
-		out.Imported, out.Collapsed, out.AboutNeoDesk, out.Skipped, out.Pruned = cur.Imported, cur.Collapsed, cur.NeoDesk, cur.Skipped, cur.Pruned
+	if current {
+		out.StartAt, out.LiveAt, out.ReadUpToAt = httpx.MilliTime(cur.StartMS), httpx.MilliTime(cur.LiveMS), httpx.MilliTime(cur.Pos.TimeMS)
+		out.AlertCounts, out.PageSize, out.CappedAt = cur.Counts, cur.PageSize, httpx.MilliTime(cur.CappedMS)
 		if out.State != "off" {
-			out.LagSeconds = lagSeconds(s.o.Now().UnixMilli(), cur.CaughtUpMS, cur.StartedMS)
+			out.LagSeconds = lagSeconds(s.o.Now().UnixMilli(), cur.CaughtUpMS, cur.StartMS)
 		}
 	}
 	return out, nil
 }
 
 // UpdateAlertImport changes a connection's import and answers the
-// changed fields. Switching it on needs an indexer login and starts the
-// poller afresh (from now, or BackfillHours back). It is refused while a
-// setup works on the connection and when the row changed meanwhile.
+// changed fields. Switching it on needs an indexer login, on an
+// organization's connection also the agents sync, and starts a new feed:
+// from now, or BackfillHours back; only alerts from now on raise. It is
+// refused while a setup works on the connection and when the row changed
+// meanwhile.
 func (s *Service) UpdateAlertImport(ctx context.Context, id string, in AlertImportInput) (*Connection, []string, error) {
 	c, err := loadConnection(ctx, s.o.DB, id)
 	if err != nil {
@@ -127,15 +149,17 @@ func (s *Service) UpdateAlertImport(ctx context.Context, id string, in AlertImpo
 	if s.orgMissing(ctx, c) {
 		return nil, nil, errOrgGone
 	}
-	st, err := s.alertSettings(ctx, s.o.DB, id)
+	st, _, err := s.alertSettings(ctx, s.o.DB, id)
 	if err != nil {
 		return nil, nil, err
 	}
 	var changed []string
 	switchedOn := false
 	if in.Enabled != nil && *in.Enabled != c.Sync.Alerts {
-		if *in.Enabled && !hasIndexerLogin(c) {
-			return nil, nil, invalid("enabled", noIndexerForAlerts)
+		if *in.Enabled {
+			if why := switchOnRefusal(c); why != "" {
+				return nil, nil, invalid("enabled", why)
+			}
 		}
 		c.Sync.Alerts, switchedOn = *in.Enabled, *in.Enabled
 		changed = append(changed, "enabled")
@@ -161,17 +185,29 @@ func (s *Service) UpdateAlertImport(ctx context.Context, id string, in AlertImpo
 		st.BackfillHours = *in.BackfillHours
 		changed = append(changed, "backfill_hours")
 	}
+	if in.ReachMinutes != nil && *in.ReachMinutes != st.ReachMinutes {
+		if *in.ReachMinutes < 1 || *in.ReachMinutes > MaxReachMinutes {
+			return nil, nil, invalid("reach_minutes", "The reader rereads from 1 to 1440 minutes back.")
+		}
+		st.ReachMinutes = *in.ReachMinutes
+		changed = append(changed, "reach_minutes")
+	}
 	if len(changed) == 0 {
 		return c, nil, nil
 	}
-	if switchedOn {
-		st.Epoch++
-	}
-	raw, _ := json.Marshal(st)
 	now := s.o.Now().UnixMilli()
-	err = affected(s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET sync_alerts = ?, min_level = ?, alert_settings = ?, updated_ms = ?,
-		revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(s.o.DB),
-		boolInt(c.Sync.Alerts), c.MinLevel, string(raw), now, c.ID, c.Revision))
+	raw, _ := json.Marshal(st)
+	err = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		if err := affected(tx.Exec(ctx, `UPDATE wazuh_connections SET sync_alerts = ?, min_level = ?, alert_settings = ?, updated_ms = ?,
+			revision = revision + 1 WHERE id = ? AND revision = ? AND `+unclaimed(s.o.DB),
+			boolInt(c.Sync.Alerts), c.MinLevel, string(raw), now, c.ID, c.Revision)); err != nil {
+			return err
+		}
+		if !switchedOn {
+			return nil
+		}
+		return newFeed(ctx, tx, c.ID, now-int64(st.BackfillHours)*time.Hour.Milliseconds(), now)
+	})
 	if err != nil {
 		return nil, nil, err
 	}
@@ -190,8 +226,8 @@ type AlertFilter struct {
 	Group        string
 	// From and To bound the time of a row's last alert.
 	FromMS, ToMS int64
-	// AboutNeoDesk is "yes" for the alerts about NeoDesk's own events,
-	// "no" for the others, "" for both.
+	// AboutNeoDesk is "yes" for the alerts about NeoDesk's events, "no"
+	// for the others, "" for both.
 	AboutNeoDesk string
 	// Linked is "yes" for alerts of agents linked to a device, "no" for
 	// the others, "" for both.
@@ -209,11 +245,14 @@ type AlertView struct {
 	ConnectionName string          `json:"connection_name"`
 	Manager        string          `json:"manager"`
 	AlertID        string          `json:"alert_id"`
-	Time           httpx.MilliTime `json:"time"`
+	OccurredAt     httpx.MilliTime `json:"occurred_at"`
 	FirstAt        httpx.MilliTime `json:"first_at"`
 	LastAt         httpx.MilliTime `json:"last_at"`
 	Count          int64           `json:"alert_count"`
 	ImportedAt     httpx.MilliTime `json:"imported_at"`
+	Live           bool            `json:"live"`
+	Late           bool            `json:"late"`
+	CurrentFeed    bool            `json:"current_feed"`
 	AgentID        string          `json:"agent_id"`
 	AgentName      string          `json:"agent_name"`
 	DeviceID       string          `json:"device_id"`
@@ -227,7 +266,8 @@ type AlertView struct {
 	AboutNeoDesk   bool            `json:"about_neodesk"`
 	OwnEvent       bool            `json:"own_event"`
 	HiddenCount    int             `json:"hidden_count"`
-	Link           string          `json:"link"`
+	// RaiseState is none, pending, done, unfit or expired.
+	RaiseState string `json:"raise_state"`
 }
 
 // AlertList is a page of imported alerts and how many match.
@@ -240,10 +280,18 @@ type AlertList struct {
 
 // visibleAlerts is the condition every list holds to (W60): on a
 // connection of an organization, a row of a device that is no longer in
-// that organization is hidden; on a connection of the server a row
-// follows its device wherever it is.
+// that organization is hidden (the device's lifecycle removes such rows;
+// this holds until it ran); on a connection of the server a row follows
+// its device.
 const visibleAlerts = `(c.scope = 'server' OR a.device_id = ''
 	OR EXISTS (SELECT 1 FROM org_devices od WHERE od.device_id = a.device_id AND od.org_id = c.org_id))`
+
+var raiseStates = map[int]string{RaiseNone: "none", RaisePending: "pending", RaiseDone: "done", RaiseUnfit: "unfit", RaiseExpired: "expired"}
+
+// likeEscape escapes % and _ for LIKE ... ESCAPE '\'.
+func likeEscape(s string) string {
+	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
+}
 
 // Alerts lists imported alerts, newest first.
 func (s *Service) Alerts(ctx context.Context, f AlertFilter) (*AlertList, error) {
@@ -266,7 +314,7 @@ func (s *Service) Alerts(ctx context.Context, f AlertFilter) (*AlertList, error)
 		add(`a.rule_id = ?`, f.RuleID)
 	}
 	if f.Group != "" {
-		add(`a.rule_groups LIKE ?`, "%,"+f.Group+",%")
+		add(`a.rule_groups LIKE ? ESCAPE '\'`, "%,"+likeEscape(f.Group)+",%")
 	}
 	if f.FromMS > 0 {
 		add(`a.last_ms >= ?`, f.FromMS)
@@ -295,20 +343,23 @@ func (s *Service) Alerts(ctx context.Context, f AlertFilter) (*AlertList, error)
 	if err := s.o.DB.QueryRow(ctx, `SELECT COUNT(*)`+from, args...).Scan(&out.Total); err != nil {
 		return nil, err
 	}
-	cols := "a." + strings.ReplaceAll(alertColumns, ", ", ", a.")
-	rows, err := s.o.DB.Query(ctx, `SELECT `+cols+`, c.name, c.dashboard_url`+from+` ORDER BY a.last_ms DESC, a.id DESC LIMIT ? OFFSET ?`,
+	cols := "a." + strings.ReplaceAll(strings.ReplaceAll(alertColumns, "\n\t", " "), ", ", ", a.")
+	rows, err := s.o.DB.Query(ctx, `SELECT `+cols+`, c.name, c.alert_feed`+from+` ORDER BY a.last_ms DESC, a.id DESC LIMIT ? OFFSET ?`,
 		append(args, f.Limit, f.Offset)...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var name, dashboard string
-		a, err := scanAlert(extraScanner{rows, []any{&name, &dashboard}})
+		var name string
+		var feed int64
+		a, err := scanAlert(extraScanner{rows, []any{&name, &feed}})
 		if err != nil {
 			return nil, err
 		}
-		out.Alerts = append(out.Alerts, alertView(a, &Connection{Name: name, DashboardURL: dashboard}))
+		v := alertView(a, name)
+		v.CurrentFeed = a.Feed == feed
+		out.Alerts = append(out.Alerts, v)
 	}
 	return out, rows.Err()
 }
@@ -321,12 +372,13 @@ type extraScanner struct {
 
 func (e extraScanner) Scan(dest ...any) error { return e.row.Scan(append(dest, e.extra...)...) }
 
-func alertView(a *AlertRow, c *Connection) AlertView {
-	v := AlertView{ID: a.ID, ConnectionID: a.ConnectionID, ConnectionName: c.Name, Manager: a.Manager, AlertID: a.AlertID,
-		Time: httpx.MilliTime(a.TimeMS), FirstAt: httpx.MilliTime(a.FirstMS), LastAt: httpx.MilliTime(a.LastMS), Count: a.Count,
-		ImportedAt: httpx.MilliTime(a.ImportedMS), AgentID: a.AgentID, AgentName: a.AgentName, DeviceID: a.DeviceID, OrgID: a.OrgID,
-		Level: a.Level, RuleID: a.RuleID, Description: a.Description, Groups: a.Groups, MITRE: a.MITRE, AboutNeoDesk: a.AboutNeoDesk,
-		OwnEvent: a.OwnEvent, HiddenCount: a.Hidden, Link: dashboardLink(c, a), Data: json.RawMessage("{}")}
+func alertView(a *AlertRow, connName string) AlertView {
+	v := AlertView{ID: a.ID, ConnectionID: a.ConnectionID, ConnectionName: connName, Manager: a.Manager, AlertID: a.AlertID,
+		OccurredAt: httpx.MilliTime(a.TimeMS), FirstAt: httpx.MilliTime(a.FirstMS), LastAt: httpx.MilliTime(a.LastMS), Count: a.Count,
+		ImportedAt: httpx.MilliTime(a.ImportedMS), Live: a.Live, Late: a.Late, AgentID: a.AgentID, AgentName: a.AgentName, DeviceID: a.DeviceID,
+		OrgID: a.OrgID, Level: a.Level, RuleID: a.RuleID, Description: a.Description, Groups: a.Groups, MITRE: a.MITRE,
+		AboutNeoDesk: a.AboutNeoDesk, OwnEvent: a.OwnEvent, HiddenCount: a.Hidden, RaiseState: raiseStates[a.RaiseState],
+		Data: json.RawMessage("{}")}
 	if a.Data != "" && json.Valid([]byte(a.Data)) {
 		v.Data = json.RawMessage(a.Data)
 	}
@@ -349,10 +401,68 @@ func orgDevicesExist(ctx context.Context, db *store.DB) bool {
 	return err == nil && exists
 }
 
+// WazuhNamePattern is what Wazuh allows in a name (a group, a node), for
+// the routes' filters.
+var WazuhNamePattern = wazuhName
+
 // ---- retention
 
-// PruneAlerts removes rows older than their connection keeps them, the
-// oldest rows beyond MaxAlertRows, and keys older than AlertKeyKeep.
+// deleteBatched runs a DELETE of at most pruneBatch rows of a table by a
+// condition until fewer go, and answers how many went.
+func deleteBatched(ctx context.Context, db *store.DB, table, key, where string, args ...any) (int64, error) {
+	var total int64
+	for {
+		res, err := db.Exec(ctx, `DELETE FROM `+table+` WHERE `+key+` IN (SELECT `+key+` FROM `+table+` WHERE `+where+` LIMIT ?)`,
+			append(args, pruneBatch)...)
+		if err != nil {
+			return total, err
+		}
+		n, _ := res.RowsAffected()
+		total += n
+		if n < int64(pruneBatch) || ctx.Err() != nil {
+			return total, ctx.Err()
+		}
+	}
+}
+
+// capAlerts removes the oldest rows of a connection beyond the cap, never
+// one that waits for the rules, and says so in the cursor.
+func (s *Service) capAlerts(ctx context.Context, connID string, now time.Time) error {
+	var rows int64
+	if err := s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_alerts WHERE connection_id = ?`, connID).Scan(&rows); err != nil {
+		return err
+	}
+	over := rows - int64(maxAlertRows)
+	if over <= 0 {
+		return nil
+	}
+	var gone int64
+	for over > 0 {
+		n := min(over, int64(pruneBatch))
+		res, err := s.o.DB.Exec(ctx, `DELETE FROM wazuh_alerts WHERE id IN (SELECT id FROM wazuh_alerts WHERE connection_id = ? AND raise_state <> ?
+			ORDER BY last_ms, id LIMIT ?)`, connID, RaisePending, n)
+		if err != nil {
+			return err
+		}
+		d, _ := res.RowsAffected()
+		gone += d
+		over -= n
+		if d == 0 {
+			break
+		}
+	}
+	if gone > 0 {
+		_, err := s.o.DB.Exec(ctx, `UPDATE wazuh_cursors SET capped_count = capped_count + ?, capped_ms = ? WHERE connection_id = ?`,
+			gone, now.UnixMilli(), connID)
+		return err
+	}
+	return nil
+}
+
+// PruneAlerts removes, in batches, rows older than their connection keeps
+// them (never one that waits for the rules), the oldest rows beyond
+// MaxAlertRows, keys older than the second walk's reach plus a margin, and
+// keys of earlier feeds.
 func (s *Service) PruneAlerts(ctx context.Context) error {
 	conns, err := listConnections(ctx, s.o.DB)
 	if err != nil {
@@ -361,41 +471,55 @@ func (s *Service) PruneAlerts(ctx context.Context) error {
 	now := s.o.Now()
 	var errs []error
 	for _, c := range conns {
-		st, err := s.alertSettings(ctx, s.o.DB, c.ID)
+		st, feed, err := s.alertSettings(ctx, s.o.DB, c.ID)
 		if err != nil {
 			errs = append(errs, err)
 			continue
 		}
 		cutoff := now.Add(-time.Duration(st.KeepDays) * 24 * time.Hour).UnixMilli()
-		res, err := s.o.DB.Exec(ctx, `DELETE FROM wazuh_alerts WHERE connection_id = ? AND last_ms < ?`, c.ID, cutoff)
+		pruned, err := deleteBatched(ctx, s.o.DB, "wazuh_alerts", "id", `connection_id = ? AND last_ms < ? AND raise_state <> ?`, c.ID, cutoff, RaisePending)
 		if err != nil {
 			errs = append(errs, err)
-			continue
-		}
-		pruned, _ := res.RowsAffected()
-		var rows int64
-		if err := s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_alerts WHERE connection_id = ?`, c.ID).Scan(&rows); err != nil {
-			errs = append(errs, err)
-			continue
-		}
-		if over := rows - int64(maxAlertRows); over > 0 {
-			res, err := s.o.DB.Exec(ctx, `DELETE FROM wazuh_alerts WHERE id IN (SELECT id FROM wazuh_alerts WHERE connection_id = ?
-				ORDER BY last_ms, id LIMIT ?)`, c.ID, over)
-			if err != nil {
-				errs = append(errs, err)
-				continue
-			}
-			n, _ := res.RowsAffected()
-			pruned += n
 		}
 		if pruned > 0 {
-			_, _ = s.o.DB.Exec(ctx, `UPDATE wazuh_cursors SET pruned_count = pruned_count + ? WHERE connection_id = ?`, pruned, c.ID)
+			_ = count(ctx, s.o.DB, c.ID, "pruned_count", pruned)
+		}
+		if err := s.capAlerts(ctx, c.ID, now); err != nil {
+			errs = append(errs, err)
+		}
+		keys := now.Add(-time.Duration(st.ReachMinutes)*time.Minute - keyMargin).UnixMilli()
+		if err := s.pruneKeys(ctx, c.ID, `feed = ? AND time_ms < ?`, feed, keys); err != nil {
+			errs = append(errs, err)
+		}
+		if err := s.pruneKeys(ctx, c.ID, `feed <> ?`, feed); err != nil {
+			errs = append(errs, err)
 		}
 	}
-	if _, err := s.o.DB.Exec(ctx, `DELETE FROM wazuh_alert_keys WHERE time_ms < ?`, now.Add(-AlertKeyKeep).UnixMilli()); err != nil {
-		errs = append(errs, err)
-	}
 	return errors.Join(errs...)
+}
+
+// pruneKeys removes a connection's keys a condition selects, at most
+// pruneBatch at a time: each statement takes the keys up to the time of
+// the pruneBatch-th oldest one.
+func (s *Service) pruneKeys(ctx context.Context, connID, where string, args ...any) error {
+	cond := `connection_id = ? AND ` + where
+	all := append([]any{connID}, args...)
+	for ctx.Err() == nil {
+		var bound int64
+		err := s.o.DB.QueryRow(ctx, `SELECT time_ms FROM wazuh_alert_keys WHERE `+cond+` ORDER BY time_ms LIMIT 1 OFFSET ?`,
+			append(all, pruneBatch)...).Scan(&bound)
+		if isNoRows(err) {
+			_, err = s.o.DB.Exec(ctx, `DELETE FROM wazuh_alert_keys WHERE `+cond, all...)
+			return err
+		}
+		if err != nil {
+			return err
+		}
+		if _, err := s.o.DB.Exec(ctx, `DELETE FROM wazuh_alert_keys WHERE `+cond+` AND time_ms <= ?`, append(all, bound)...); err != nil {
+			return err
+		}
+	}
+	return ctx.Err()
 }
 
 // maxAlertRows is MaxAlertRows; tests lower it.
@@ -417,7 +541,3 @@ func (s *Service) RunAlertRetention(ctx context.Context) {
 		}
 	}
 }
-
-// WazuhNamePattern is what Wazuh allows in a name (a group, a node), for
-// the routes' filters.
-var WazuhNamePattern = wazuhName

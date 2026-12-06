@@ -61,19 +61,25 @@ func TestV4AlertsReadsARecordedPage(t *testing.T) {
 }
 
 // What the client refuses in an answer: a search that timed out or
-// missed a shard (its alerts would never be read), a hit whose sort
-// values aren't a time, a manager and an id, and more hits than asked.
+// missed a shard (its alerts would never be read). A hit whose sort
+// values aren't a time, a manager and an id comes back marked, without a
+// position, for the reader to skip and count; more hits than asked are
+// cut to the size.
 func TestV4AlertsRefusesWhatItCantFollow(t *testing.T) {
-	for _, tc := range []struct{ name, answer string }{
-		{"timed out", `{"timed_out":true,"_shards":{"failed":0},"hits":{"hits":[]}}`},
-		{"shard failed", `{"timed_out":false,"_shards":{"failed":1},"hits":{"hits":[]}}`},
-		{"no hits", `{"timed_out":false,"_shards":{"failed":0}}`},
-		{"sort is text", `{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[{"_id":"a","sort":["1796590855816","m","1.1"]}]}}`},
-		{"sort too short", `{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[{"_id":"a","sort":[1796590855816,"m"]}]}}`},
-		{"manager with a control byte", `{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[{"_id":"a","sort":[1796590855816,"m\u0000","1.1"]}]}}`},
-		{"id too long", `{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[{"_id":"a","sort":[1796590855816,"m","` + strings.Repeat("1", 300) + `"]}]}}`},
-		{"negative time", `{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[{"_id":"a","sort":[-5,"m","1.1"]}]}}`},
-		{"more than asked", `{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[{"sort":[1,"m","1.1"]},{"sort":[2,"m","1.2"]}]}}`},
+	for _, tc := range []struct {
+		name, answer string
+		bad          int // -1: an error
+		hits         int
+	}{
+		{"timed out", `{"timed_out":true,"_shards":{"failed":0},"hits":{"hits":[]}}`, -1, 0},
+		{"shard failed", `{"timed_out":false,"_shards":{"failed":1},"hits":{"hits":[]}}`, -1, 0},
+		{"no hits", `{"timed_out":false,"_shards":{"failed":0}}`, -1, 0},
+		{"sort is text", `{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[{"_id":"a","sort":["1796590855816","m","1.1"]}]}}`, 1, 1},
+		{"sort too short", `{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[{"_id":"a","sort":[1796590855816,"m"]}]}}`, 1, 1},
+		{"manager with a control byte", `{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[{"_id":"a","sort":[1796590855816,"m\u0000","1.1"]}]}}`, 1, 1},
+		{"id too long", `{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[{"_id":"a","sort":[1796590855816,"m","` + strings.Repeat("1", 300) + `"]}]}}`, 1, 1},
+		{"negative time", `{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[{"_id":"a","sort":[-5,"m","1.1"]}]}}`, 1, 1},
+		{"more than asked", `{"timed_out":false,"_shards":{"failed":0},"hits":{"hits":[{"sort":[1,"m","1.1"]},{"sort":[2,"m","1.2"]}]}}`, 0, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newFake(t)
@@ -87,10 +93,25 @@ func TestV4AlertsRefusesWhatItCantFollow(t *testing.T) {
 			}
 			s := testService(t, nil)
 			cl := clientOf(t, s, connect(t, s, f))
-			_, err := cl.Alerts(t.Context(), AlertQuery{From: time.Unix(0, 0), To: time.Now(), MinLevel: 7, Size: 1})
-			var req *RequestError
-			if !errors.As(err, &req) || req.Target != TargetIndexer {
-				t.Fatalf("err: %v", err)
+			p, err := cl.Alerts(t.Context(), AlertQuery{From: time.Unix(0, 0), To: time.Now(), MinLevel: 7, Size: 1})
+			if tc.bad < 0 {
+				var req *RequestError
+				if !errors.As(err, &req) || req.Target != TargetIndexer {
+					t.Fatalf("err: %v", err)
+				}
+				return
+			}
+			if err != nil || len(p.Alerts) != tc.hits {
+				t.Fatalf("page %+v, err %v", p, err)
+			}
+			bad := 0
+			for _, a := range p.Alerts {
+				if a.BadSort {
+					bad++
+				}
+			}
+			if bad != tc.bad {
+				t.Fatalf("%d hits marked, want %d", bad, tc.bad)
 			}
 		})
 	}

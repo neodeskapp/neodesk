@@ -194,7 +194,7 @@ func (e *endpoint) send(ctx context.Context, method, path string, query url.Valu
 }
 
 func (e *endpoint) sendBefore(ctx context.Context, method, path string, query url.Values, body any, auth func(*http.Request), before func(context.Context) error) (*answer, error) {
-	waited, err := e.bucket.Wait(ctx)
+	waited, err := e.bucket.WaitFor(ctx, e.target)
 	e.metrics.wait(e.connection, waited)
 	if err != nil {
 		var limited *limitedError
@@ -255,7 +255,7 @@ func (e *endpoint) sendBefore(ctx context.Context, method, path string, query ur
 	}
 	if res.StatusCode == http.StatusTooManyRequests {
 		// Closed at once, before anything else is read
-		until := e.bucket.block(retryAfter(res.Header))
+		until := e.bucket.blockFor(e.target, retryAfter(res.Header))
 		e.metrics.request(e.connection, e.target, ResultRateLimited)
 		e.metrics.limited(e.connection)
 		data, _ := io.ReadAll(io.LimitReader(res.Body, 64<<10))

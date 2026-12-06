@@ -597,8 +597,8 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 	if in.Sync != nil {
 		flag("sync.agents", &c.Sync.Agents, in.Sync.Agents)
 		flag("sync.alerts", &c.Sync.Alerts, in.Sync.Alerts)
-		if in.Sync.Alerts != nil && *in.Sync.Alerts && contains(changed, "sync.alerts") && !hasIndexerLogin(c) {
-			return nil, invalid("sync.alerts", noIndexerForAlerts)
+		if in.Sync.Alerts != nil && *in.Sync.Alerts && contains(changed, "sync.alerts") && switchOnRefusal(c) != "" {
+			return nil, invalid("sync.alerts", switchOnRefusal(c))
 		}
 		flag("sync.vulnerabilities", &c.Sync.Vulnerabilities, in.Sync.Vulnerabilities)
 		flag("sync.sca", &c.Sync.SCA, in.Sync.SCA)
@@ -751,9 +751,20 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 				}
 			}
 		}
-		// The alert import switched on: the poller starts afresh from now
-		if contains(changed, "sync.alerts") && c.Sync.Alerts {
-			if err := bumpAlertEpoch(ctx, tx, c.ID); err != nil {
+		// The alert import switched on: a new feed, from now or the
+		// backfill. Another API address, indexer address or agent group:
+		// a new feed from now, so nothing of the old one is mixed in
+		switch {
+		case contains(changed, "sync.alerts") && c.Sync.Alerts:
+			st, _, err := s.alertSettings(ctx, tx, c.ID)
+			if err != nil {
+				return err
+			}
+			if err := newFeed(ctx, tx, c.ID, now-int64(st.BackfillHours)*time.Hour.Milliseconds(), now); err != nil {
+				return err
+			}
+		case repoint || contains(changed, "indexer_url"):
+			if err := newFeed(ctx, tx, c.ID, now, now); err != nil {
 				return err
 			}
 		}

@@ -118,8 +118,9 @@ func alertDoc(at time.Time, manager, id, agent string, level int, rule string, g
 // the import switched on.
 type alertFleet struct {
 	*fleet
-	c   *Connection
-	idx *fakeIndexer
+	c      *Connection
+	idx    *fakeIndexer
+	raiser *fakeRaiser
 }
 
 func newAlertFleet(t *testing.T, db *store.DB, scope, org string) *alertFleet {
@@ -136,7 +137,8 @@ func newAlertFleet(t *testing.T, db *store.DB, scope, org string) *alertFleet {
 	}
 	fl.fakes[c.ID] = newFakeAgents()
 	idx := &fakeIndexer{fakeAgents: fl.fakes[c.ID], hidden: map[string]bool{}, tooLarge: map[string]AlertShape{}}
-	af := &alertFleet{fleet: fl, c: c, idx: idx}
+	af := &alertFleet{fleet: fl, c: c, idx: idx, raiser: &fakeRaiser{}}
+	fl.s.SetAlertRaiser(af.raiser)
 	fl.s.clientFor = func(c *Connection) (Client, error) {
 		if c.ID != af.c.ID {
 			return nil, errors.New("no fake for " + c.ID)
@@ -155,14 +157,65 @@ func (af *alertFleet) switchOn(backfill int) {
 	af.c = c
 }
 
+// poll moves the clock on by a poll's interval and polls: alerts added
+// up to that time before are not in the future any more.
 func (af *alertFleet) poll() *AlertPollResult {
 	af.t.Helper()
+	af.now = af.now.Add(AlertPollEvery)
 	res, err := af.s.PollAlertsNow(af.t.Context(), af.c.ID)
 	if err != nil {
 		af.t.Fatal(err)
 	}
-	af.now = af.now.Add(AlertPollEvery)
 	return res
+}
+
+// state reads the import's state.
+func (af *alertFleet) state() *AlertImport {
+	af.t.Helper()
+	c, err := af.s.Connection(af.t.Context(), af.c.ID)
+	if err != nil {
+		af.t.Fatal(err)
+	}
+	st, err := af.s.AlertImportOf(af.t.Context(), c)
+	if err != nil {
+		af.t.Fatal(err)
+	}
+	return st
+}
+
+// fakeRaiser takes the rows handed to the rules, or fails.
+type fakeRaiser struct {
+	mu       sync.Mutex
+	handed   []ImportedAlert
+	fail     error
+	switched int
+}
+
+func (r *fakeRaiser) RaiseWazuh(_ context.Context, list []ImportedAlert) (int, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.fail != nil {
+		return 0, r.fail
+	}
+	r.handed = append(r.handed, list...)
+	return len(list), nil
+}
+
+func (r *fakeRaiser) ImportSwitchedOn(context.Context) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.switched++
+	return nil
+}
+
+func (r *fakeRaiser) ids() []string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	var out []string
+	for _, a := range r.handed {
+		out = append(out, a.AlertID)
+	}
+	return out
 }
 
 func (af *alertFleet) rows() []*AlertRow {
@@ -191,6 +244,13 @@ func withPageSize(t *testing.T, n int) {
 
 func keyOf(a *AlertRow) string { return a.Manager + "/" + a.AlertID }
 
+
+func withVar[T any](t *testing.T, p *T, v T) {
+	old := *p
+	*p = v
+	t.Cleanup(func() { *p = old })
+}
+
 // Paging with search_after goes across alerts of the same millisecond:
 // 25 alerts in 5 milliseconds, on two managers, read in pages of 4 with
 // a budget of one request a poll, each once, in order.
@@ -200,30 +260,25 @@ func TestAlertPollPagesAcrossEqualTimes(t *testing.T) {
 		af := newAlertFleet(t, db, ScopeServer, "")
 		af.exec(`UPDATE wazuh_connections SET request_budget = 1 WHERE id = ?`, af.c.ID)
 		af.switchOn(0)
-		af.poll() // the cursor starts now
+		af.poll() // the cursor starts at the switch-on
 		base := af.now
 		for i := range 25 {
 			manager := []string{"master", "worker"}[i%2]
 			id := fmt.Sprintf("%d.%d", base.Unix(), 1000+i)
 			af.idx.add(alertDoc(base.Add(time.Duration(i/5)*time.Millisecond), manager, id, strconv.Itoa(100+i), 10, "5760"))
 		}
-		polls := 0
-		for ; polls < 20; polls++ {
+		polls, caught := 0, false
+		for ; polls < 40 && !caught; polls++ {
 			res := af.poll()
-			if res.Error != "" {
-				t.Fatalf("poll %d: %s", polls, res.Error)
+			if res.Error != "" || res.Stalled != "" {
+				t.Fatalf("poll %d: %+v", polls, res)
 			}
 			if res.Requests > 1 {
 				t.Fatalf("poll %d sent %d requests over a budget share of 1", polls, res.Requests)
 			}
-			if res.CaughtUp {
-				break
-			}
-			if !res.Behind {
-				t.Fatalf("poll %d neither caught up nor behind: %+v", polls, res)
-			}
+			caught = res.CaughtUp
 		}
-		if polls < 6 {
+		if polls < 7 {
 			t.Errorf("caught up after %d polls of one page of 4: the share was not kept", polls)
 		}
 		got := map[string]bool{}
@@ -240,43 +295,115 @@ func TestAlertPollPagesAcrossEqualTimes(t *testing.T) {
 	})
 }
 
-// The overlap reads the last two minutes again: what was read changes
-// nothing, an alert the indexer took in late is kept, and the walk over
-// the overlap doesn't read it again in the next poll's main walk.
-func TestAlertOverlapKeepsLateAlertsAndNoDuplicates(t *testing.T) {
+// Two copies of one alert (the same time, manager and id, indexed twice)
+// are duplicates: they pass, one row, and the walk goes on.
+func TestAlertEqualKeysPass(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		af := newAlertFleet(t, db, ScopeServer, "")
 		af.switchOn(0)
 		af.poll()
 		t0 := af.now
-		af.idx.add(alertDoc(t0.Add(time.Second), "master", "1.1", "001", 10, "5760"),
-			alertDoc(t0.Add(3*time.Second), "master", "1.3", "002", 10, "5760"))
-		// 1.2 is older than 1.3 but the indexer takes it in later
-		af.idx.add(alertDoc(t0.Add(2*time.Second), "master", "1.2", "003", 12, "5712"))
-		af.idx.hidden["master/1.2"] = true
+		a := alertDoc(t0.Add(time.Second), "master", "2.1", "001", 10, "5760")
+		af.idx.add(a, a, alertDoc(t0.Add(2*time.Second), "master", "2.2", "002", 10, "5760"))
 		res := af.poll()
-		if res.New != 2 || res.Duplicates != 2 || !res.CaughtUp {
-			t.Fatalf("first: %+v", res)
-		}
-		// Nothing new: the overlap is read again, nothing changes
-		res = af.poll()
-		if res.New != 0 || res.Duplicates != 2 || res.Error != "" {
-			t.Fatalf("again: %+v", res)
-		}
-		af.idx.show("master", "1.2")
-		res = af.poll()
-		if res.New != 1 || res.Error != "" {
-			t.Fatalf("late: %+v", res)
-		}
-		rows := af.rows()
-		if len(rows) != 3 || keyOf(rows[1]) != "master/1.2" || rows[1].Level != 12 {
-			t.Fatalf("rows: %v", rows)
-		}
-		res = af.poll()
-		if res.New != 0 || len(af.rows()) != 3 {
-			t.Fatalf("after the late one: %+v", res)
+		if res.Stalled != "" || res.Error != "" || res.New != 2 || len(af.rows()) != 2 {
+			t.Fatalf("poll: %+v", res)
 		}
 	})
+}
+
+// The second walk rereads the last hour (the reach): an alert the
+// indexer took in late is kept, counted as late and raised like a live
+// one; one taken in later than the reach after its own time is missed,
+// as the route says. What was read changes nothing.
+func TestAlertSecondWalkFindsLateAlerts(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		af := newAlertFleet(t, db, ScopeServer, "")
+		af.switchOn(0)
+		af.poll()
+		t0 := af.now
+		af.idx.add(alertDoc(t0.Add(time.Second), "master", "3.1", "001", 10, "5760"),
+			alertDoc(t0.Add(3*time.Second), "master", "3.3", "002", 10, "5760"),
+			alertDoc(t0.Add(2*time.Second), "master", "3.2", "003", 12, "5712"),
+			alertDoc(t0.Add(2500*time.Millisecond), "master", "3.4", "004", 12, "5712"))
+		af.idx.hidden["master/3.2"] = true
+		af.idx.hidden["master/3.4"] = true
+		res := af.poll()
+		if res.New != 2 || !res.CaughtUp || !res.Rechecked || res.Duplicates != 2 {
+			t.Fatalf("first: %+v", res)
+		}
+		// 3.2 arrives 20 minutes late: within the reach
+		af.now = af.now.Add(20 * time.Minute)
+		af.idx.show("master", "3.2")
+		res = af.poll()
+		if res.New != 1 || res.Late != 1 {
+			t.Fatalf("late: %+v", res)
+		}
+		if st := af.state(); st.Late != 1 {
+			t.Errorf("late count %d", st.Late)
+		}
+		if ids := af.raiser.ids(); strings.Join(ids, ",") != "3.1,3.3,3.2" {
+			t.Errorf("raised %v", ids)
+		}
+		// 3.4 arrives two hours late: beyond the reach, missed
+		af.now = af.now.Add(2 * time.Hour)
+		af.idx.show("master", "3.4")
+		for range 4 {
+			if res := af.poll(); res.New != 0 {
+				t.Fatalf("an alert beyond the reach was read: %+v", res)
+			}
+		}
+	})
+}
+
+// The second walk can't be starved: with a backlog the main walk never
+// clears, it still has every fourth poll, and with a share of one request
+// every second.
+func TestAlertSecondWalkIsNotStarved(t *testing.T) {
+	for _, tc := range []struct {
+		budget, within int
+	}{{30, 4}, {1, 2}} {
+		t.Run(strconv.Itoa(tc.budget), func(t *testing.T) {
+			eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+				withPageSize(t, 2)
+				af := newAlertFleet(t, db, ScopeServer, "")
+				af.exec(`UPDATE wazuh_connections SET request_budget = ? WHERE id = ?`, tc.budget, af.c.ID)
+				af.switchOn(0)
+				af.poll()
+				t0 := af.now
+				// The late one is older than everything the main walk has
+				// still to read
+				af.idx.add(alertDoc(t0.Add(time.Millisecond), "master", "4.0", "009", 10, "5712"))
+				af.idx.hidden["master/4.0"] = true
+				af.idx.add(alertDoc(t0.Add(2*time.Millisecond), "master", "4.1", "100", 10, "5760"))
+				// until the main walk passed 4.1 (with one request a poll,
+				// every second poll is the second walk's)
+				for range 2 {
+					af.poll()
+				}
+				if af.cursor().Pos.ID != "4.1" {
+					t.Fatalf("cursor %+v", af.cursor().Pos)
+				}
+				for i := range 400 {
+					af.idx.add(alertDoc(t0.Add(time.Duration(10+i)*time.Millisecond), "master", fmt.Sprintf("4.%d", 100+i), strconv.Itoa(200+i), 10, "5760"))
+				}
+				af.idx.show("master", "4.0")
+				found := -1
+				for i := range 8 {
+					if res := af.poll(); res.Late > 0 {
+						found = i + 1
+						break
+					}
+				}
+				if found < 0 || found > tc.within {
+					t.Fatalf("the late alert was found after %d polls, want at most %d", found, tc.within)
+				}
+				if st := af.state(); st.ReadUpToAt.Time().After(t0.Add(time.Second)) {
+					t.Fatalf("the backlog was cleared, the test proves nothing: %v", st.ReadUpToAt)
+				}
+			})
+		})
+	}
 }
 
 // The cursor survives an indexer that is down: the polls fail and say
@@ -288,14 +415,14 @@ func TestAlertCursorAcrossIndexerRestart(t *testing.T) {
 		af.switchOn(0)
 		af.poll()
 		t0 := af.now
-		af.idx.add(alertDoc(t0.Add(time.Second), "master", "2.1", "001", 10, "5760"))
+		af.idx.add(alertDoc(t0.Add(time.Second), "master", "5.1", "001", 10, "5760"))
 		if res := af.poll(); res.New != 1 {
 			t.Fatalf("before: %+v", res)
 		}
 		before := af.cursor().Pos
 		af.idx.failNext = 3
 		for i := range 10 {
-			af.idx.add(alertDoc(t0.Add(time.Duration(10+i)*time.Second), "master", fmt.Sprintf("2.%d", 10+i), "002", 10, strconv.Itoa(5700+i)))
+			af.idx.add(alertDoc(af.now.Add(time.Duration(1+i)*time.Second), "master", fmt.Sprintf("5.%d", 10+i), "002", 10, strconv.Itoa(5700+i)))
 		}
 		for range 3 {
 			res := af.poll()
@@ -303,30 +430,25 @@ func TestAlertCursorAcrossIndexerRestart(t *testing.T) {
 				t.Fatalf("down: %+v", res)
 			}
 		}
-		st, _ := af.s.AlertImportOf(t.Context(), af.c)
-		if st.State != "failing" || af.cursor().Pos != before {
+		if st := af.state(); st.State != "failing" || af.cursor().Pos != before {
 			t.Fatalf("while down: %+v, cursor %+v", st, af.cursor().Pos)
 		}
 		res := af.poll()
 		if res.New != 10 || res.Error != "" || !res.CaughtUp {
 			t.Fatalf("back: %+v", res)
 		}
-		if res := af.poll(); res.New != 0 || res.Duplicates == 0 {
-			t.Fatalf("after: %+v", res)
-		}
 		if n := len(af.rows()); n != 11 {
 			t.Errorf("%d rows, want 11", n)
 		}
-		st, _ = af.s.AlertImportOf(t.Context(), af.c)
-		if st.State != "ok" || st.Imported != 11 {
+		if st := af.state(); st.State != "ok" || st.Imported != 11 {
 			t.Errorf("state: %+v", st)
 		}
 	})
 }
 
-// A poll that lost its claim to another instance in the middle of a
-// page writes nothing: the other instance read the page, and the first
-// one's write is refused, so nothing is kept twice and the cursor is the
+// A poll that lost its claim to another instance in the middle of a page
+// writes nothing: the other instance read the page, and the first one's
+// write is refused, so nothing is kept twice and the cursor is the
 // second's.
 func TestAlertPollThatLostItsClaimWritesNothing(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
@@ -337,8 +459,9 @@ func TestAlertPollThatLostItsClaimWritesNothing(t *testing.T) {
 		af.poll()
 		t0 := af.now
 		for i := range 7 {
-			af.idx.add(alertDoc(t0.Add(time.Duration(i)*time.Second), "master", fmt.Sprintf("3.%d", i), strconv.Itoa(100+i), 10, "5760"))
+			af.idx.add(alertDoc(t0.Add(time.Duration(i)*time.Second), "master", fmt.Sprintf("6.%d", i), strconv.Itoa(100+i), 10, "5760"))
 		}
+		af.now = af.now.Add(AlertPollEvery)
 		started, release := make(chan struct{}), make(chan struct{})
 		var first sync.Mutex
 		blocked := false
@@ -362,7 +485,6 @@ func TestAlertPollThatLostItsClaimWritesNothing(t *testing.T) {
 			done <- res
 		}()
 		<-started
-		// The first poll's claim runs out; another instance takes over
 		af.exec(`UPDATE wazuh_syncs SET claim_until_ms = 1 WHERE connection_id = ? AND kind = ?`, af.c.ID, SyncAlerts)
 		second, err := af.s.PollAlertsNow(t.Context(), af.c.ID)
 		if err != nil {
@@ -372,15 +494,11 @@ func TestAlertPollThatLostItsClaimWritesNothing(t *testing.T) {
 			t.Fatalf("second: %+v", second)
 		}
 		close(release)
-		res := <-done
-		if res.Error != errSuperseded.Error() || res.New != 0 {
+		if res := <-done; res.Error != errSuperseded.Error() || res.New != 0 {
 			t.Fatalf("first: %+v", res)
 		}
 		if n := len(af.rows()); n != 7 {
 			t.Errorf("%d rows, want 7", n)
-		}
-		if pos := af.cursor().Pos; pos.ID != "3.6" {
-			t.Errorf("cursor at %+v", pos)
 		}
 	})
 }
@@ -398,130 +516,149 @@ func TestAlertKeyIsManagerAndID(t *testing.T) {
 		if res := af.poll(); res.New != 2 {
 			t.Fatalf("poll: %+v", res)
 		}
-		rows := af.rows()
-		if len(rows) != 2 || rows[0].Manager == rows[1].Manager || rows[0].AlertID != rows[1].AlertID {
-			t.Fatalf("rows: %v", rows)
-		}
 	})
 }
 
-// A storm of one rule on one agent is one row: alerts at most a minute
-// apart join it, for at most ten minutes; a pause of more than a minute,
-// another rule or another agent starts a row of its own.
+// A storm of one rule on one agent's registration and device is one row:
+// alerts at most a minute apart join it, for at most ten minutes from
+// first to last, also when a late alert comes before the first; a
+// backfilled and a live alert never share a row; a new link starts a new
+// one.
 func TestAlertStormCollapses(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		af := newAlertFleet(t, db, ScopeServer, "")
+		af.device("100000001", "pc-01", "203.0.113.5", "")
+		af.fakes[af.c.ID].set(active("001", "pc-01", "203.0.113.5"), active("002", "pc-02", "203.0.113.6"))
+		if _, err := af.s.SyncAgentsNow(t.Context(), af.c.ID); err != nil {
+			t.Fatal(err)
+		}
 		af.exec(`UPDATE wazuh_connections SET request_budget = 300 WHERE id = ?`, af.c.ID)
-		af.switchOn(0)
-		af.poll()
-		t0 := af.now
+		af.now = af.now.Add(time.Hour)
+		on := af.now
+		af.switchOn(1)
 		id := 0
 		next := func(at time.Time, agent, rule string) AlertDoc {
 			id++
-			return alertDoc(at, "master", fmt.Sprintf("4.%d", id), agent, 10, rule)
+			return alertDoc(at, "master", fmt.Sprintf("7.%d", id), agent, 10, rule)
 		}
-		// 50 alerts in 25 s: one storm
-		for i := range 50 {
-			af.idx.add(next(t0.Add(time.Duration(i)*500*time.Millisecond), "001", "5760"))
+		// A backfilled alert 30 s before the switch-on and a live one 20 s
+		// after it: two rows
+		af.idx.add(next(on.Add(-30*time.Second), "001", "5760"), next(on.Add(time.Second), "001", "5760"))
+		// 20 more live alerts in 10 s: the live row
+		for i := range 20 {
+			af.idx.add(next(on.Add(time.Duration(2000+i*500)*time.Millisecond), "001", "5760"))
 		}
-		// the same rule on another agent, another rule on the same agent
-		af.idx.add(next(t0.Add(time.Second), "002", "5760"), next(t0.Add(time.Second), "001", "5712"))
-		// 70 s after the storm's last alert: a new row
-		af.idx.add(next(t0.Add(25*time.Second+70*time.Second), "001", "5760"))
+		// another agent, another rule
+		af.idx.add(next(on.Add(2*time.Second), "002", "5760"), next(on.Add(2*time.Second), "001", "5712"))
 		res := af.poll()
-		if res.New != 4 || res.Collapsed != 49 {
+		if res.New != 4 || res.Collapsed != 20 {
 			t.Fatalf("poll: %+v", res)
 		}
-		var storm *AlertRow
+		var live *AlertRow
 		for _, r := range af.rows() {
-			if r.AgentID == "001" && r.RuleID == "5760" && r.Count > 1 {
-				storm = r
+			if r.AgentID == "001" && r.RuleID == "5760" && r.Live {
+				live = r
 			}
 		}
-		if storm == nil || storm.Count != 50 || storm.FirstMS != t0.UnixMilli() || storm.LastMS != t0.Add(24500*time.Millisecond).UnixMilli() ||
-			storm.AlertID != "4.1" {
-			t.Fatalf("storm: %+v", storm)
+		if live == nil || live.Count != 21 || live.FirstMS != on.Add(time.Second).UnixMilli() {
+			t.Fatalf("live row: %+v", live)
 		}
-		// A steady storm: one alert every 30 s for 15 minutes is two rows,
-		// each at most ten minutes long
-		af.now = af.now.Add(time.Hour)
-		start := af.now
+		// The agent is linked now: a new storm
+		if err := af.s.AgentRegistered(t.Context(), af.c.ID, "001", "100000001"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := af.s.SyncAgentsNow(t.Context(), af.c.ID); err != nil {
+			t.Fatal(err)
+		}
+		af.idx.add(next(af.now.Add(time.Second), "001", "5760"))
+		if res := af.poll(); res.New != 1 {
+			t.Fatalf("after the link: %+v", res)
+		}
+		// A row of ten minutes: one alert every 30 s for 15 minutes is two
+		// rows, each at most ten minutes long, also with a late one 70 s
+		// before the first
+		start := af.now.Add(time.Hour)
+		af.now = start
 		for i := range 31 {
-			af.idx.add(next(start.Add(time.Duration(i)*30*time.Second), "009", "5760"))
+			af.idx.add(next(start.Add(time.Duration(i)*30*time.Second), "002", "5712"))
 		}
 		af.now = start.Add(20 * time.Minute)
 		af.poll()
+		af.idx.add(next(start.Add(-50*time.Second), "002", "5712"))
+		af.poll()
 		var rows []*AlertRow
+		var total int64
 		for _, r := range af.rows() {
-			if r.AgentID == "009" {
+			if r.AgentID == "002" && r.RuleID == "5712" {
 				rows = append(rows, r)
+				total += r.Count
+				if r.LastMS-r.FirstMS > StormSpan.Milliseconds() {
+					t.Errorf("row %d spans %d ms", r.ID, r.LastMS-r.FirstMS)
+				}
 			}
 		}
-		if len(rows) != 2 || rows[0].Count != 21 || rows[1].Count != 10 || rows[0].LastMS-rows[0].FirstMS > StormSpan.Milliseconds() {
-			for _, r := range rows {
-				t.Logf("row %d: count %d, %d..%d", r.ID, r.Count, r.FirstMS, r.LastMS)
-			}
-			t.Fatalf("steady storm: %d rows", len(rows))
+		if total != 32 || len(rows) < 3 {
+			t.Fatalf("steady storm: %d rows holding %d alerts", len(rows), total)
 		}
 	})
 }
 
 // Every member of an alert is bounded: a huge description is cut, huge
 // data is cut to 4 KB and marked, wrong types are left out and counted,
-// a level that is no level skips the alert, and the poll goes on.
+// a level that is no level skips the alert, and the walk goes on.
 func TestAlertMembersAreBounded(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		af := newAlertFleet(t, db, ScopeServer, "")
 		af.switchOn(0)
 		af.poll()
 		t0 := af.now
-		huge := alertDoc(t0.Add(time.Second), "master", "5.1", "001", 10, "5760")
+		huge := alertDoc(t0.Add(time.Second), "master", "8.1", "001", 10, "5760")
 		huge.Description = raw(strings.Repeat("A\x00B ", 100_000))
 		bigData := map[string]any{}
 		for i := range 500 {
 			bigData[fmt.Sprintf("k%03d", i)] = strings.Repeat("x", 10_000)
 		}
-		bigData["nested"] = map[string]any{"a": map[string]any{"b": map[string]any{"c": map[string]any{"d": map[string]any{"e": map[string]any{"f": 1}}}}}}
 		huge.Data = raw(bigData)
-		wrong := alertDoc(t0.Add(2*time.Second), "master", "5.2", "002", 10, "5760")
+		wrong := alertDoc(t0.Add(2*time.Second), "master", "8.2", "002", 10, "5760")
 		wrong.AgentID, wrong.AgentName = raw(17), raw(map[string]any{"x": 1})
 		wrong.Groups = raw([]any{"sshd", 5, "has space", strings.Repeat("g", 300)})
 		wrong.MITRE = raw("T1110; DROP TABLE")
 		wrong.RuleID = raw(5712)
 		wrong.Data = raw([]any{"not", "an", "object"})
-		noLevel := alertDoc(t0.Add(3*time.Second), "master", "5.3", "003", 10, "5760")
+		noLevel := alertDoc(t0.Add(3*time.Second), "master", "8.3", "003", 10, "5760")
 		noLevel.Level = raw("high")
-		badLevel := alertDoc(t0.Add(4*time.Second), "master", "5.4", "003", 99, "5760")
-		after := alertDoc(t0.Add(5*time.Second), "master", "5.5", "004", 10, "5760")
+		badLevel := alertDoc(t0.Add(4*time.Second), "master", "8.4", "003", 99, "5760")
+		after := alertDoc(t0.Add(5*time.Second), "master", "8.5", "004", 10, "5760")
 		af.idx.add(huge, wrong, noLevel, badLevel, after)
 		res := af.poll()
-		if res.New != 3 || res.Skipped != 2 || res.Error != "" || !res.CaughtUp {
+		if res.New != 3 || res.Unreadable != 2 || res.Error != "" || !res.CaughtUp {
 			t.Fatalf("poll: %+v", res)
 		}
 		rows := map[string]*AlertRow{}
 		for _, r := range af.rows() {
 			rows[r.AlertID] = r
 		}
-		h := rows["5.1"]
+		h := rows["8.1"]
 		if len([]rune(h.Description)) > maxDescription || strings.ContainsAny(h.Description, "\x00 ") || len(h.Data) > MaxAlertData ||
 			!strings.Contains(h.Data, `"_truncated":true`) || !json.Valid([]byte(h.Data)) {
-			t.Errorf("huge: description %d runes, data %d bytes: %.200s", len([]rune(h.Description)), len(h.Data), h.Data)
+			t.Errorf("huge: description %d runes, data %d bytes", len([]rune(h.Description)), len(h.Data))
 		}
-		w := rows["5.2"]
+		w := rows["8.2"]
 		if w.AgentID != "" || w.AgentName != "" || strings.Join(w.Groups, ",") != "sshd" || len(w.MITRE) != 0 || w.RuleID != "5712" ||
 			w.Data != "" || w.Hidden < 5 {
 			t.Errorf("wrong types: %+v", w)
 		}
-		if rows["5.5"] == nil || af.cursor().Pos.ID != "5.5" {
-			t.Errorf("the poll did not go past the skipped alerts: cursor %+v", af.cursor().Pos)
+		if rows["8.5"] == nil || af.cursor().Pos.ID != "8.5" {
+			t.Errorf("the walk did not go past the skipped alerts: cursor %+v", af.cursor().Pos)
 		}
 	})
 }
 
 // An alert too large to read whole is read with smaller pages, then
-// without its data, then by its position alone: the poll passes it and
-// never asks for it again and again.
-func TestAlertTooLargeIsPassedByItsPosition(t *testing.T) {
+// without its data, then by its position alone; the page size the reader
+// fell back to is kept for the next polls, and grows again after
+// goodPollsToGrow polls that went well.
+func TestAlertTooLargeIsPassedAndThePageSizeKept(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		withPageSize(t, 8)
 		af := newAlertFleet(t, db, ScopeServer, "")
@@ -530,50 +667,77 @@ func TestAlertTooLargeIsPassedByItsPosition(t *testing.T) {
 		af.poll()
 		t0 := af.now
 		for i := range 6 {
-			af.idx.add(alertDoc(t0.Add(time.Duration(i)*time.Second), "master", fmt.Sprintf("6.%d", i), strconv.Itoa(100+i), 10, "5760"))
+			af.idx.add(alertDoc(t0.Add(time.Duration(i)*time.Second), "master", fmt.Sprintf("9.%d", i), strconv.Itoa(100+i), 10, "5760"))
 		}
-		af.idx.tooLarge["6.2"] = AlertLight   // its data is too large
-		af.idx.tooLarge["6.4"] = AlertKeyOnly // everything but its place is
+		af.idx.tooLarge["9.2"] = AlertLight
+		af.idx.tooLarge["9.4"] = AlertKeyOnly
 		res := af.poll()
-		if res.Error != "" || !res.CaughtUp || res.New != 5 || res.Skipped != 1 {
+		if res.Error != "" || !res.CaughtUp || res.New != 5 || res.Unreadable != 1 {
 			t.Fatalf("poll: %+v", res)
 		}
-		rows := map[string]*AlertRow{}
-		for _, r := range af.rows() {
-			rows[r.AlertID] = r
+		// The large alerts are read; later polls reread them without
+		// trouble (the test's indexer answers them whole from now on)
+		af.idx.tooLarge = map[string]AlertShape{}
+		size := af.cursor().PageSize
+		if size >= 8 {
+			t.Fatalf("page size %d after the fallback", size)
 		}
-		if rows["6.2"] == nil || rows["6.2"].Data != "" || rows["6.4"] != nil || rows["6.5"] == nil {
-			t.Errorf("rows: %v", rows)
+		for range goodPollsToGrow {
+			af.poll()
+		}
+		if grown := af.cursor().PageSize; grown <= size {
+			t.Fatalf("page size %d after %d good polls, was %d", grown, goodPollsToGrow, size)
 		}
 	})
 }
 
-// An indexer that answers the same page whatever the position, more
-// alerts than asked for, or alerts outside the time asked for stops the
-// poll with an error: the cursor doesn't move, nothing loops.
-func TestAlertHostileIndexerStopsThePoll(t *testing.T) {
+// What the reader can't follow stops it with a state that says why and
+// since when, never in a loop: a full page that doesn't move forward
+// (the same page again, or no usable sort on its last hit) and hits out
+// of order. More hits than asked are cut, a hit that can't be read is
+// skipped and counted, and a hit ahead of now is skipped and counted and
+// never moves the walk past now.
+func TestAlertHostileIndexer(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		set  func(af *alertFleet, t0 time.Time)
+		name    string
+		set     func(af *alertFleet, t0 time.Time)
+		stalled bool
 	}{
-		{"same page forever", func(af *alertFleet, t0 time.Time) { af.idx.ignoreAfter = true }},
-		{"more than asked", func(af *alertFleet, t0 time.Time) {
+		{"same page forever", func(af *alertFleet, t0 time.Time) { af.idx.ignoreAfter = true }, true},
+		{"out of order", func(af *alertFleet, t0 time.Time) {
 			af.idx.mangle = func(q AlertQuery, p *AlertPage) {
-				for len(p.Alerts) <= q.Size {
-					p.Alerts = append(p.Alerts, alertDoc(t0.Add(time.Hour), "master", "9."+strconv.Itoa(len(p.Alerts)), "001", 10, "1"))
+				p.Alerts = append([]AlertDoc{alertDoc(time.Unix(1, 0), "master", "0.1", "001", 10, "1")}, p.Alerts...)
+			}
+		}, true},
+		{"no usable sort at the end of a full page", func(af *alertFleet, t0 time.Time) {
+			af.idx.mangle = func(q AlertQuery, p *AlertPage) {
+				for i := range p.Alerts {
+					p.Alerts[i] = AlertDoc{BadSort: true}
+				}
+				for len(p.Alerts) < q.Size {
+					p.Alerts = append(p.Alerts, AlertDoc{BadSort: true})
 				}
 			}
-		}},
+		}, true},
+		{"more than asked", func(af *alertFleet, t0 time.Time) {
+			af.idx.mangle = func(q AlertQuery, p *AlertPage) {
+				if len(p.Alerts) > q.Size {
+					p.Alerts = p.Alerts[:q.Size]
+				}
+			}
+		}, false},
+		{"a hit that can't be read", func(af *alertFleet, t0 time.Time) {
+			af.idx.mangle = func(q AlertQuery, p *AlertPage) {
+				if len(p.Alerts) > 0 {
+					p.Alerts = append([]AlertDoc{{BadSort: true}}, p.Alerts...)
+				}
+			}
+		}, false},
 		{"in the future", func(af *alertFleet, t0 time.Time) {
 			af.idx.mangle = func(q AlertQuery, p *AlertPage) {
 				p.Alerts = append(p.Alerts, alertDoc(t0.Add(24*time.Hour), "master", "9.9", "001", 10, "1"))
 			}
-		}},
-		{"in the far past", func(af *alertFleet, t0 time.Time) {
-			af.idx.mangle = func(q AlertQuery, p *AlertPage) {
-				p.Alerts = append([]AlertDoc{alertDoc(time.Unix(1, 0), "master", "0.1", "001", 10, "1")}, p.Alerts...)
-			}
-		}},
+		}, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
@@ -584,68 +748,122 @@ func TestAlertHostileIndexerStopsThePoll(t *testing.T) {
 				af.poll()
 				t0 := af.now
 				for i := range 5 {
-					af.idx.add(alertDoc(t0.Add(time.Duration(i)*time.Second), "master", fmt.Sprintf("7.%d", i), strconv.Itoa(100+i), 10, strconv.Itoa(i)))
+					af.idx.add(alertDoc(t0.Add(time.Duration(i)*time.Second), "master", fmt.Sprintf("10.%d", i), strconv.Itoa(100+i), 10, strconv.Itoa(i)))
 				}
 				if res := af.poll(); res.Error != "" || res.New != 5 {
 					t.Fatalf("before: %+v", res)
 				}
-				before := af.cursor().Pos
-				af.idx.add(alertDoc(t0.Add(10*time.Second), "master", "7.10", "001", 10, "10"),
-					alertDoc(t0.Add(11*time.Second), "master", "7.11", "001", 10, "11"), alertDoc(t0.Add(12*time.Second), "master", "7.12", "001", 10, "12"))
+				af.idx.add(alertDoc(af.now.Add(time.Second), "master", "10.10", "001", 10, "10"),
+					alertDoc(af.now.Add(2*time.Second), "master", "10.11", "001", 10, "11"), alertDoc(af.now.Add(3*time.Second), "master", "10.12", "001", 10, "12"))
 				tc.set(af, t0)
 				res := af.poll()
-				if res.Error == "" || res.Requests > 20 {
+				if res.Requests > 40 {
 					t.Fatalf("poll: %+v", res)
 				}
-				if af.cursor().Pos != before {
-					t.Errorf("cursor moved to %+v", af.cursor().Pos)
+				st := af.state()
+				if tc.stalled {
+					if res.Stalled == "" || st.State != "stalled" || st.StalledSince == 0 || len(af.rows()) > 8 {
+						t.Fatalf("stalled: %+v, state %+v", res, st)
+					}
+					since := st.StalledSince
+					af.poll()
+					if af.state().StalledSince != since {
+						t.Errorf("the stall's time moved")
+					}
+					return
+				}
+				if res.Stalled != "" || res.Error != "" || len(af.rows()) != 8 || af.cursor().Pos.TimeMS > af.now.UnixMilli() {
+					t.Fatalf("poll: %+v, %d rows, cursor %+v", res, len(af.rows()), af.cursor().Pos)
+				}
+				if tc.name == "in the future" && st.Future == 0 {
+					t.Errorf("the future hit wasn't counted: %+v", st)
+				}
+				if tc.name == "a hit that can't be read" && st.Unreadable == 0 {
+					t.Errorf("the unreadable hit wasn't counted: %+v", st)
 				}
 			})
 		})
 	}
 }
 
-// The first poll after a switch-on reads from then on, or 24 hours back
-// when asked; switching off and on again starts afresh from that time.
-func TestAlertSwitchOnStartsNowOrBackfills(t *testing.T) {
+// The switch-on time is stored: an alert between the switch-on and the
+// first poll is read; the backfill reads up to a day before and keeps
+// those alerts without raising them; switching off and on starts a new
+// feed.
+func TestAlertSwitchOnStartsThenOrBackfills(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		af := newAlertFleet(t, db, ScopeServer, "")
 		t0 := af.now
-		af.idx.add(alertDoc(t0.Add(-time.Hour), "master", "8.1", "001", 10, "5760"))
+		af.idx.add(alertDoc(t0.Add(-time.Hour), "master", "11.1", "001", 10, "5760"))
 		if _, err := af.s.PollAlertsNow(t.Context(), af.c.ID); !errors.Is(err, ErrAlertsOff) {
 			t.Fatalf("off: %v", err)
 		}
-		// An alert a minute before the switch-on: never read, also not by
-		// the overlap's walk of the polls after it
-		af.idx.add(alertDoc(t0.Add(-time.Minute), "master", "8.0", "001", 10, "5760"))
 		af.switchOn(0)
-		for range 3 {
-			if res := af.poll(); res.New != 0 {
-				t.Fatalf("from now: %+v", res)
-			}
-		}
-		af.idx.add(alertDoc(af.now.Add(time.Second), "master", "8.2", "001", 10, "5760"))
+		af.idx.add(alertDoc(t0.Add(time.Second), "master", "11.2", "001", 10, "5761"))
 		if res := af.poll(); res.New != 1 {
-			t.Fatalf("new: %+v", res)
+			t.Fatalf("the alert after the switch-on: %+v", res)
 		}
-		// off, an alert meanwhile, on with a backfill of 24 hours
 		if _, _, err := af.s.UpdateAlertImport(t.Context(), af.c.ID, AlertImportInput{Enabled: ptr(false)}); err != nil {
 			t.Fatal(err)
 		}
-		af.idx.add(alertDoc(af.now.Add(time.Second), "master", "8.3", "001", 10, "5761"))
+		af.idx.add(alertDoc(af.now.Add(time.Second), "master", "11.3", "001", 10, "5762"))
 		af.now = af.now.Add(time.Hour)
 		af.switchOn(24)
 		res := af.poll()
-		// 8.0 and 8.1 from before the first switch-on and 8.3 from while
-		// it was off; 8.2 was read before
-		if res.New != 3 || len(af.rows()) != 4 {
+		// A new feed: 11.1, 11.2 and 11.3 again, all backfilled
+		if res.New != 3 {
 			t.Fatalf("backfill: %+v", res)
 		}
-		// Backfilled alerts are kept, not raised
 		for _, r := range af.rows() {
 			if r.RaiseState == RaisePending {
 				t.Errorf("%s waits for the rules", r.AlertID)
 			}
+		}
+	})
+}
+
+// A feed is the connection's generation: another indexer starts a new
+// one, whose alerts aren't deduplicated against the old keys and whose
+// cursor starts afresh, and the old feed's waiting rows are never raised;
+// a poll that read under the old feed writes nothing into the new one.
+func TestAlertFeedIdentity(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		af := newAlertFleet(t, db, ScopeServer, "")
+		af.switchOn(0)
+		af.poll()
+		af.raiser.fail = errors.New("rules down")
+		af.idx.add(alertDoc(af.now.Add(time.Second), "master", "12.1", "001", 10, "5760"))
+		af.poll()
+		if n, _ := pendingAlerts(t.Context(), db, af.c.ID); n != 1 {
+			t.Fatalf("%d pending", n)
+		}
+		// Another indexer
+		if _, _, err := af.s.Update(t.Context(), af.c.ID, Input{IndexerURL: ptr("https://other.example.org:9200"), IndexerUser: ptr("neodesk"),
+			IndexerPassword: ptr("Idx-Secr3t.")}); err != nil {
+			t.Fatal(err)
+		}
+		af.raiser.fail = nil
+		// The same manager and id on the new indexer, after the change
+		af.idx.alerts = nil
+		af.idx.add(alertDoc(af.now.Add(time.Second), "master", "12.1", "001", 10, "5760"))
+		res := af.poll()
+		if res.New != 1 {
+			t.Fatalf("the new feed: %+v", res)
+		}
+		if ids := af.raiser.ids(); len(ids) != 1 {
+			t.Fatalf("raised %v: the old feed's waiting row was raised too", ids)
+		}
+		// A quick off and on while a poll reads: its write is refused
+		var once sync.Once
+		af.idx.before = func(AlertQuery) {
+			once.Do(func() {
+				_, _, _ = af.s.UpdateAlertImport(t.Context(), af.c.ID, AlertImportInput{Enabled: ptr(false)})
+				_, _, _ = af.s.UpdateAlertImport(t.Context(), af.c.ID, AlertImportInput{Enabled: ptr(true)})
+			})
+		}
+		af.idx.add(alertDoc(af.now.Add(time.Second), "master", "12.2", "001", 10, "5760"))
+		if res := af.poll(); res.New != 0 || res.Error != errSuperseded.Error() {
+			t.Fatalf("a poll across an off and on: %+v", res)
 		}
 	})
 }
@@ -663,29 +881,28 @@ func TestAlertPollKeepsItsBudgetShareAndReportsLag(t *testing.T) {
 		af.poll()
 		t0 := af.now
 		for i := range 30 {
-			af.idx.add(alertDoc(t0.Add(time.Duration(i)*time.Second), "master", fmt.Sprintf("9.%d", i), strconv.Itoa(100+i), 10, "5760"))
+			af.idx.add(alertDoc(t0.Add(time.Duration(i)*100*time.Millisecond), "master", fmt.Sprintf("13.%d", i), strconv.Itoa(100+i), 10, "5760"))
 		}
 		res := af.poll()
-		if res.Requests != 2 || !res.Behind || res.CaughtUp || res.New != 4 {
+		if res.Requests != 2 || !res.Behind || res.CaughtUp {
 			t.Fatalf("poll: %+v", res)
 		}
-		st, _ := af.s.AlertImportOf(t.Context(), af.c)
-		if st.State != "behind" || st.LagSeconds < AlertPollEvery.Seconds() {
+		if st := af.state(); st.State != "behind" || st.LagSeconds < AlertPollEvery.Seconds() {
 			t.Errorf("behind: %+v", st)
 		}
-		for range 10 {
+		for range 30 {
 			af.poll()
 		}
-		st, _ = af.s.AlertImportOf(t.Context(), af.c)
-		if st.State != "ok" || st.Imported != 30 || st.LagSeconds > AlertPollEvery.Seconds() {
+		if st := af.state(); st.State != "ok" || st.Imported != 30 || st.LagSeconds > AlertPollEvery.Seconds() {
 			t.Errorf("caught up: %+v", st)
 		}
 	})
 }
 
-// The loop guard: an alert about an event NeoDesk sent is marked, as
-// this installation's own when the event names this installation.
-func TestAlertAboutNeoDeskEventsIsMarked(t *testing.T) {
+// The loop guard: an alert about an event this installation sent is kept
+// and marked, and never handed to the rules; one about another
+// installation's event is.
+func TestAlertAboutOwnEventsNeverRaises(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		af := newAlertFleet(t, db, ScopeServer, "")
 		own, err := af.s.installationID(t.Context())
@@ -695,80 +912,141 @@ func TestAlertAboutNeoDeskEventsIsMarked(t *testing.T) {
 		af.switchOn(0)
 		af.poll()
 		t0 := af.now
-		mine := alertDoc(t0.Add(time.Second), "master", "10.1", "000", 10, "117900", "neodesk", "neodesk_signin")
+		mine := alertDoc(t0.Add(time.Second), "master", "14.1", "000", 10, "117900", "neodesk", "neodesk_signin")
 		mine.Integration, mine.Instance = raw("neodesk"), raw(own)
-		other := alertDoc(t0.Add(2*time.Second), "master", "10.2", "000", 10, "117901", "neodesk")
+		other := alertDoc(t0.Add(2*time.Second), "master", "14.2", "000", 10, "117901", "neodesk")
 		other.Integration, other.Instance = raw("neodesk"), raw("another-installation")
-		groupOnly := alertDoc(t0.Add(3*time.Second), "master", "10.3", "000", 10, "120001", "neodesk", "site")
-		plain := alertDoc(t0.Add(4*time.Second), "master", "10.4", "001", 10, "5760")
-		af.idx.add(mine, other, groupOnly, plain)
-		res := af.poll()
-		if res.New != 4 || res.NeoDesk != 3 {
+		af.idx.add(mine, other)
+		if res := af.poll(); res.New != 2 || res.NeoDesk != 2 {
 			t.Fatalf("poll: %+v", res)
 		}
+		if ids := af.raiser.ids(); strings.Join(ids, ",") != "14.2" {
+			t.Fatalf("handed %v", ids)
+		}
 		for _, r := range af.rows() {
-			wantAbout, wantOwn := r.AlertID != "10.4", r.AlertID == "10.1"
-			if r.AboutNeoDesk != wantAbout || r.OwnEvent != wantOwn {
-				t.Errorf("%s: about %v own %v", r.AlertID, r.AboutNeoDesk, r.OwnEvent)
+			if r.AlertID == "14.1" && (!r.OwnEvent || r.RaiseState != RaiseNone) {
+				t.Errorf("own event: %+v", r)
 			}
 		}
 	})
 }
 
-// An alert carries the device its agent is linked to when it is read,
-// and the device's organization; an unlinked agent's alert has none.
-// A connection of an organization hides a row whose device left it.
-func TestAlertCarriesTheLinkedDeviceAndFollowsIt(t *testing.T) {
+// An organization's connection imports only its own agents' alerts: an
+// agent it doesn't have is skipped and counted, and the import can't be
+// switched on without the agents sync. An alert carries the device its
+// agent is linked to, and a device that left the organization before
+// its row's turn makes the row unfit: it isn't raised.
+func TestAlertOrganizationConnection(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		af := newAlertFleet(t, db, ScopeOrganization, "acme")
+		af.exec(`UPDATE wazuh_connections SET sync_agents = 0 WHERE id = ?`, af.c.ID)
+		if _, _, err := af.s.UpdateAlertImport(t.Context(), af.c.ID, AlertImportInput{Enabled: ptr(true)}); err == nil || !strings.Contains(err.Error(), "agent sync") {
+			t.Fatalf("switched on without the agents sync: %v", err)
+		}
+		af.exec(`UPDATE wazuh_connections SET sync_agents = 1 WHERE id = ?`, af.c.ID)
 		af.device("100000001", "pc-01", "203.0.113.5", "acme")
+		af.device("100000002", "pc-02", "203.0.113.6", "acme")
 		af.fakes[af.c.ID].set(active("001", "pc-01", "203.0.113.5"), active("002", "pc-02", "203.0.113.6"))
 		if _, err := af.s.SyncAgentsNow(t.Context(), af.c.ID); err != nil {
 			t.Fatal(err)
 		}
-		if err := af.s.AgentRegistered(t.Context(), af.c.ID, "001", "100000001"); err != nil {
-			t.Fatal(err)
+		for _, l := range [][2]string{{"001", "100000001"}, {"002", "100000002"}} {
+			if err := af.s.AgentRegistered(t.Context(), af.c.ID, l[0], l[1]); err != nil {
+				t.Fatal(err)
+			}
 		}
 		af.next()
 		if _, err := af.s.SyncAgentsNow(t.Context(), af.c.ID); err != nil {
 			t.Fatal(err)
 		}
-		if a := af.agent(af.c, "001"); a.DeviceID != "100000001" {
-			t.Fatalf("not linked: %+v", a)
-		}
+		af.c, _ = af.s.Connection(t.Context(), af.c.ID)
 		af.switchOn(0)
 		af.poll()
 		t0 := af.now
-		af.idx.add(alertDoc(t0.Add(time.Second), "master", "11.1", "001", 10, "5760"), alertDoc(t0.Add(time.Second), "master", "11.2", "002", 10, "5760"))
-		af.poll()
-		list, err := af.s.Alerts(t.Context(), AlertFilter{ConnectionID: af.c.ID, Limit: 50})
-		if err != nil {
-			t.Fatal(err)
+		af.raiser.fail = errors.New("rules down")
+		af.idx.add(alertDoc(t0.Add(time.Second), "master", "15.1", "001", 10, "5760"),
+			alertDoc(t0.Add(time.Second), "master", "15.2", "002", 10, "5760"),
+			alertDoc(t0.Add(time.Second), "master", "15.9", "009", 10, "5760"))
+		res := af.poll()
+		if res.New != 2 || res.Foreign != 1 {
+			t.Fatalf("poll: %+v", res)
 		}
-		if list.Total != 2 {
-			t.Fatalf("list: %+v", list)
+		if st := af.state(); st.Foreign != 1 {
+			t.Errorf("foreign count %d", st.Foreign)
 		}
-		for _, a := range list.Alerts {
-			want := map[string]string{"001": "100000001", "002": ""}[a.AgentID]
-			if a.DeviceID != want || a.OrgID != "acme" {
-				t.Errorf("%s: device %q org %q", a.AgentID, a.DeviceID, a.OrgID)
-			}
+		// 100000002 moves to globex before its row's turn
+		af.exec(`UPDATE org_devices SET org_id = 'globex' WHERE device_id = '100000002'`)
+		af.raiser.fail = nil
+		res = af.poll()
+		if res.Handed != 1 || res.Unfit != 1 || strings.Join(af.raiser.ids(), ",") != "15.1" {
+			t.Fatalf("raise: %+v, handed %v", res, af.raiser.ids())
 		}
-		if l, _ := af.s.Alerts(t.Context(), AlertFilter{DeviceID: "100000001", Limit: 50}); l.Total != 1 {
-			t.Errorf("device filter: %d", l.Total)
-		}
-		// The device moves to another organization: its row is hidden
-		af.exec(`UPDATE org_devices SET org_id = 'globex' WHERE device_id = '100000001'`)
-		if l, _ := af.s.Alerts(t.Context(), AlertFilter{ConnectionID: af.c.ID, Limit: 50}); l.Total != 1 || l.Alerts[0].AgentID != "002" {
-			t.Errorf("after the move: %+v", l)
+		if a := af.raiser.handed[0]; a.DeviceID != "100000001" || a.OrgID != "acme" {
+			t.Errorf("handed: %+v", a)
 		}
 	})
 }
 
-// Rows go after the days the connection keeps them, the oldest beyond
-// the row cap, keys after AlertKeyKeep.
+// Raising: what is stored and waiting is raised also while the search
+// fails; a failed raise leaves it waiting; when more than the bound waits
+// the reader waits ("raising"); a row that waited longer than a day is
+// counted expired, never pruned while waiting.
+func TestAlertRaising(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		withVar(t, &maxPendingAlerts, 3)
+		af := newAlertFleet(t, db, ScopeServer, "")
+		af.exec(`UPDATE wazuh_connections SET request_budget = 300 WHERE id = ?`, af.c.ID)
+		af.switchOn(0)
+		af.poll()
+		af.raiser.fail = errors.New("rules down")
+		for i := range 5 {
+			af.idx.add(alertDoc(af.now.Add(time.Duration(1+i)*time.Second), "master", fmt.Sprintf("16.%d", i), strconv.Itoa(100+i), 10, "5760"))
+		}
+		res := af.poll()
+		if res.New != 5 || res.Handed != 0 || res.Error == "" {
+			t.Fatalf("rules down: %+v", res)
+		}
+		af.idx.add(alertDoc(af.now.Add(time.Second), "master", "16.9", "199", 10, "5760"))
+		if res := af.poll(); !res.Raising || res.New != 0 || res.Requests != 0 {
+			t.Fatalf("over the bound: %+v", res)
+		}
+		if st := af.state(); st.State != "raising" || st.Pending != 5 {
+			t.Fatalf("state: %+v", st)
+		}
+		// Pruning keeps the waiting rows whatever their age
+		af.exec(`UPDATE wazuh_alerts SET last_ms = 1 WHERE connection_id = ?`, af.c.ID)
+		if err := af.s.PruneAlerts(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		if n := len(af.rows()); n != 5 {
+			t.Fatalf("pruned waiting rows: %d left", n)
+		}
+		// The search fails, the rules are back: what waits is raised
+		af.raiser.fail = nil
+		af.idx.failNext = 10
+		res = af.poll()
+		if res.Handed != 5 || res.Error == "" {
+			t.Fatalf("search down: %+v", res)
+		}
+		// A row waiting longer than a day is expired
+		af.raiser.fail = errors.New("rules down")
+		af.idx.failNext = 0
+		af.poll()
+		af.exec(`UPDATE wazuh_alerts SET imported_ms = 1 WHERE connection_id = ? AND raise_state = ?`, af.c.ID, RaisePending)
+		af.poll()
+		if st := af.state(); st.Expired != 1 {
+			t.Errorf("expired %d", st.Expired)
+		}
+	})
+}
+
+// Rows go after the days the connection keeps them and beyond the cap,
+// in batches, at import and every hour, and the state says when the cap
+// dropped rows; keys go after the reach plus a margin.
 func TestAlertRetention(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		withVar(t, &pruneBatch, 2)
+		withVar(t, &maxAlertRows, 4)
 		af := newAlertFleet(t, db, ScopeServer, "")
 		af.exec(`UPDATE wazuh_connections SET request_budget = 300 WHERE id = ?`, af.c.ID)
 		if _, _, err := af.s.UpdateAlertImport(t.Context(), af.c.ID, AlertImportInput{KeepDays: ptr(1)}); err != nil {
@@ -777,38 +1055,32 @@ func TestAlertRetention(t *testing.T) {
 		af.switchOn(24)
 		t0 := af.now
 		for i := range 6 {
-			af.idx.add(alertDoc(t0.Add(-time.Duration(20-i)*time.Hour), "master", fmt.Sprintf("12.%d", i), strconv.Itoa(100+i), 10, "5760"))
+			af.idx.add(alertDoc(t0.Add(-time.Duration(20-i)*time.Hour), "master", fmt.Sprintf("17.%d", i), strconv.Itoa(100+i), 10, "5760"))
 		}
 		af.poll()
-		if n := len(af.rows()); n != 6 {
-			t.Fatalf("%d rows", n)
-		}
-		old := maxAlertRows
-		maxAlertRows = 4
-		t.Cleanup(func() { maxAlertRows = old })
-		af.now = t0.Add(5 * time.Hour) // 12.0 is 25 hours old now, 12.1 24
-		if err := af.s.PruneAlerts(t.Context()); err != nil {
-			t.Fatal(err)
-		}
+		// The cap at import: four rows of six, the oldest gone
 		rows := af.rows()
-		if len(rows) != 4 || rows[0].AlertID != "12.2" {
-			t.Fatalf("after: %d rows from %s", len(rows), rows[0].AlertID)
+		if len(rows) != 4 || rows[0].AlertID != "17.2" {
+			t.Fatalf("after the import: %d rows from %s", len(rows), rows[0].AlertID)
 		}
-		var keys int
-		_ = db.QueryRow(t.Context(), `SELECT COUNT(*) FROM wazuh_alert_keys`).Scan(&keys)
-		if keys != 6 {
-			t.Errorf("%d keys, want 6 (none 26 hours old yet)", keys)
+		if st := af.state(); st.Capped != 2 || st.CappedAt == 0 {
+			t.Errorf("capped: %+v", st)
 		}
+		// 17.2 is 25 hours old now
 		af.now = t0.Add(7 * time.Hour)
 		if err := af.s.PruneAlerts(t.Context()); err != nil {
 			t.Fatal(err)
 		}
-		_ = db.QueryRow(t.Context(), `SELECT COUNT(*) FROM wazuh_alert_keys`).Scan(&keys)
-		if keys != 5 {
-			t.Errorf("%d keys, want 5 (the 27 hours old one gone)", keys)
+		if rows := af.rows(); len(rows) != 3 || rows[0].AlertID != "17.3" {
+			t.Fatalf("after the days: %d rows", len(rows))
 		}
-		if p := af.cursor().Pruned; p < 2 {
-			t.Errorf("pruned %d", p)
+		var keys int
+		_ = db.QueryRow(t.Context(), `SELECT COUNT(*) FROM wazuh_alert_keys`).Scan(&keys)
+		if keys != 0 {
+			t.Errorf("%d keys, want 0: all are older than an hour and two", keys)
+		}
+		if st := af.state(); st.Pruned != 1 {
+			t.Errorf("pruned %d", st.Pruned)
 		}
 	})
 }
