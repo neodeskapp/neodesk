@@ -110315,7 +110315,7 @@
        },
        "fleet_admin": {
         "type": "boolean",
-        "description": "Whether the client can run fleet tasks with administrator rights. Omitted if the verified heartbeat did not report it."
+        "description": "Whether the client can run fleet tasks with administrator rights. On macOS this is false. A managed macOS Companion can run scripts as the signed-in user and take compliance scans. Install, update, restart and file deployment report a failure with an administrator-rights reason. Omitted if the verified heartbeat did not report it."
        }
       },
       "additionalProperties": true
