@@ -469,7 +469,6 @@ func (s *Service) link(ctx context.Context, connID, agentID, deviceID, by, kind 
 		return nil, ErrLinkConflict
 	}
 	_, _ = s.o.DB.Exec(ctx, `DELETE FROM wazuh_link_suggestions WHERE connection_id = ? AND agent_id = ? AND state = 'open'`, connID, agentID)
-	_, _ = s.o.DB.Exec(ctx, `DELETE FROM wazuh_link_suggestions WHERE connection_id = ? AND device_id = ? AND state = 'open'`, connID, d.ID)
 	return a, nil
 }
 

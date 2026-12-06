@@ -71,10 +71,16 @@ func cleanAgent(a Agent) (row AgentRow, ok bool) {
 		}
 	}
 	keep(&row.Name, a.Name, agentNamePattern.MatchString(a.Name))
-	ip, ipOK := cleanAddress(a.IP)
-	keep(&row.IP, ip, ipOK)
-	rip, ripOK := cleanAddress(a.RegisterIP)
-	keep(&row.RegisterIP, rip, ripOK)
+	for _, addr := range []struct {
+		dst *string
+		raw string
+	}{{&row.IP, a.IP}, {&row.RegisterIP, a.RegisterIP}} {
+		if clean, ok := cleanAddress(addr.raw); ok {
+			*addr.dst = clean
+		} else {
+			row.HiddenCount++
+		}
+	}
 	keep(&row.OSName, a.OS.Name, osNamePattern.MatchString(a.OS.Name))
 	keep(&row.OSPlatform, a.OS.Platform, osPlatformPattern.MatchString(a.OS.Platform))
 	keep(&row.OSVersion, a.OS.Version, osVersionPattern.MatchString(a.OS.Version))
