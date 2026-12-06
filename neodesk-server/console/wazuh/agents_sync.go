@@ -3,10 +3,12 @@ package wazuh
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"net/netip"
 	"regexp"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -157,18 +159,25 @@ func versionNum(v Version) int64 {
 // SyncResult is what one agent sync did.
 type SyncResult struct {
 	ConnectionID string `json:"connection_id"`
-	// Complete is true when the whole list was read: only then are
-	// agents Wazuh no longer lists marked gone.
+	// Complete is true when the whole list was read: only then do
+	// agents Wazuh no longer lists count as missed.
 	Complete bool `json:"complete"`
+	// Capped is true when Wazuh lists more agents than one connection
+	// keeps (MaxAgentsPerConnection): the rest are not read, and the run
+	// is not complete.
+	Capped bool `json:"capped"`
 	// Agents is how many agents were read, Total how many Wazuh said it
 	// has.
 	Agents int `json:"agent_count"`
 	Total  int `json:"total_count"`
-	// New, Gone and Removed count agents seen for the first time, marked
-	// gone, and removed after their grace period.
-	New     int `json:"new_count"`
-	Gone    int `json:"gone_count"`
-	Removed int `json:"removed_count"`
+	// New counts agents seen for the first time, Reregistered agents
+	// whose id Wazuh gave to a new registration (their rows start
+	// afresh), Gone agents marked gone, Removed agents removed after
+	// their grace period.
+	New          int `json:"new_count"`
+	Reregistered int `json:"reregistered_count"`
+	Gone         int `json:"gone_count"`
+	Removed      int `json:"removed_count"`
 	// LabelsRead is how many agents' labels were read, LabelsLeft how
 	// many still wait for the next sync because of the budget.
 	LabelsRead int `json:"labels_read_count"`
@@ -181,10 +190,14 @@ type SyncResult struct {
 	// Hidden counts values Wazuh sent that failed their pattern and were
 	// left out.
 	Hidden int `json:"hidden_count"`
-	// Requests is what the sync sent to Wazuh.
+	// Requests is how many HTTP requests the sync sent to Wazuh,
+	// sign-ins and repeats included.
 	Requests   int    `json:"request_count"`
 	DurationMS int64  `json:"duration_ms"`
 	Error      string `json:"error"`
+	// Notes name what the sync did that a person may want to know: a
+	// link a proof replaced.
+	Notes []string `json:"notes"`
 }
 
 // ErrSyncOff is a sync asked of a connection that is switched off, has
@@ -193,6 +206,18 @@ var ErrSyncOff = errors.New("wazuh: the agent sync is off for this connection")
 
 // ErrSyncRunning is a sync asked while one of the same kind runs.
 var ErrSyncRunning = errors.New("wazuh: a sync of this connection is running")
+
+// syncReserve is the part of a sync's time kept for the database work
+// after the last request to Wazuh: storing, linking, the record and the
+// claim's release never run on an expired context.
+const syncReserve = 45 * time.Second
+
+// MaxAgentsPerConnection bounds what one connection keeps: a bigger list
+// is read up to it and the run counts as not complete.
+const MaxAgentsPerConnection = 50_000
+
+// maxAgentsPerConnection is MaxAgentsPerConnection; tests lower it.
+var maxAgentsPerConnection = MaxAgentsPerConnection
 
 // SyncAgentsNow runs the agent sync of one connection unless one is
 // running already (ErrSyncRunning), and stores its outcome.
@@ -214,78 +239,77 @@ func (s *Service) SyncAgentsNow(ctx context.Context, connID string) (*SyncResult
 	if !s.claimSync(ctx, connID, SyncAgents, token) {
 		return nil, ErrSyncRunning
 	}
-	work, cancel := context.WithTimeout(context.WithoutCancel(ctx), agentSyncDeadline)
-	defer cancel()
-	defer s.releaseSync(work, connID, SyncAgents, token)
+	// Wazuh gets the sync's time but a reserve; the database work after
+	// it has a context of its own
+	base := context.WithoutCancel(ctx)
+	wazuhCtx, cancelWazuh := context.WithTimeout(base, agentSyncDeadline-syncReserve)
+	defer cancelWazuh()
+	var requests int64
+	wazuhCtx = withRequestCounter(wazuhCtx, &requests)
+	dbCtx, cancelDB := context.WithTimeout(base, agentSyncDeadline)
+	defer cancelDB()
 	started := s.o.Now()
-	res := s.syncAgents(work, c)
+	res := s.syncAgents(wazuhCtx, dbCtx, c, &requests)
+	res.Requests = int(atomic.LoadInt64(&requests))
 	res.DurationMS = s.o.Now().Sub(started).Milliseconds()
-	s.storeSync(work, c.ID, SyncAgents, started, res)
-	s.metrics.agentSync(c.ID, res.Error == "", float64(res.DurationMS)/1000, s.o.Now())
+	// The record and the claim's release have a short context of their
+	// own, also when the sync used all of its time
+	final, cancelFinal := context.WithTimeout(base, 15*time.Second)
+	defer cancelFinal()
+	s.storeSync(final, c, SyncAgents, started, res)
+	s.releaseSync(final, connID, SyncAgents, token)
+	s.metrics.agentSync(c.ID, res.Error == "" && res.Complete, float64(res.DurationMS)/1000, s.o.Now())
 	return res, nil
 }
 
-// counting is a Client that counts the requests its caller sent.
-type counting struct {
-	Client
-	n int
-}
-
-func (c *counting) Agents(ctx context.Context, q AgentQuery) (*AgentPage, error) {
-	c.n++
-	return c.Client.Agents(ctx, q)
-}
-
-func (c *counting) AgentLabels(ctx context.Context, id string) (map[string]string, error) {
-	c.n++
-	return c.Client.AgentLabels(ctx, id)
-}
-
-// syncAgents reads the agents, writes them, reads due labels within the
-// budget, and then links and suggests from what is stored.
-func (s *Service) syncAgents(ctx context.Context, c *Connection) *SyncResult {
-	res := &SyncResult{ConnectionID: c.ID}
-	base, err := s.clientFor(c)
+// syncAgents reads the agents with wazuhCtx, writes them with dbCtx,
+// reads due labels within what is left of the budget, and then links and
+// suggests from what is stored.
+func (s *Service) syncAgents(wazuhCtx, dbCtx context.Context, c *Connection, requests *int64) *SyncResult {
+	res := &SyncResult{ConnectionID: c.ID, Notes: []string{}}
+	cl, err := s.clientFor(c)
 	if err != nil {
 		res.Error = err.Error()
 		return res
 	}
-	cl := &counting{Client: base}
-	defer func() { res.Requests = cl.n }()
-
-	seen, complete, err := listAgents(ctx, cl, res)
+	seen, complete, err := listAgents(wazuhCtx, cl, c.AgentGroup, res)
 	if err != nil {
 		res.Error = err.Error()
 	}
 	res.Complete = complete && err == nil
 	now := s.o.Now().UnixMilli()
-	if err := s.writeAgents(ctx, c, seen, res.Complete, now, res); err != nil {
+	if err := s.writeAgents(dbCtx, c, seen, res.Complete, now, res); err != nil {
 		res.Error = err.Error()
 		return res
 	}
-	if err := s.readLabels(ctx, c, cl, now, res); err != nil && res.Error == "" {
+	left := labelCap(c) - int(atomic.LoadInt64(requests))
+	if err := s.readLabels(wazuhCtx, dbCtx, c, cl, left, now, res); err != nil && res.Error == "" {
 		res.Error = err.Error()
 	}
-	if err := s.relink(ctx, c, now, res); err != nil && res.Error == "" {
+	if err := s.relink(dbCtx, c, now, res); err != nil && res.Error == "" {
 		res.Error = err.Error()
 	}
 	return res
 }
 
-// listAgents pages through the agents. Wazuh's total can change between
-// pages (an agent added or removed meanwhile shifts the pages), so the
-// list counts as complete only when no page failed or came back in part,
-// every page said the same total, as many distinct agents were read as
-// that total, and the manager's own agent is among them: a role narrowed
-// to some agents answers with fewer items instead of refusing.
-func listAgents(ctx context.Context, cl Client, res *SyncResult) (map[string]Agent, bool, error) {
+// listAgents pages through the agents (of one group when group is set).
+// Wazuh's total can change between pages (an agent added or removed
+// meanwhile shifts the pages), so the list counts as complete only when
+// no page failed or came back in part, every page said the same total, as
+// many distinct agents were read as that total, nothing was left out for
+// MaxAgentsPerConnection, and, without a group, the manager's own agent
+// is among them: a role narrowed to some agents answers with fewer items
+// instead of refusing. A list that is complete by these rules can still
+// miss an agent that moved between pages, so an agent counts as gone only
+// after two complete lists in a row (writeAgents).
+func listAgents(ctx context.Context, cl Client, group string, res *SyncResult) (map[string]Agent, bool, error) {
 	seen := map[string]Agent{}
 	complete, total, offset := true, -1, 0
 	for page := 0; ; page++ {
 		if page >= maxAgentPages {
 			return seen, false, nil
 		}
-		p, err := cl.Agents(ctx, AgentQuery{Offset: offset, Limit: MaxAgentPage})
+		p, err := cl.Agents(ctx, AgentQuery{Offset: offset, Limit: MaxAgentPage, Group: group})
 		if err != nil {
 			return seen, false, err
 		}
@@ -300,10 +324,14 @@ func listAgents(ctx context.Context, cl Client, res *SyncResult) (map[string]Age
 			if _, dup := seen[a.ID]; dup {
 				complete = false
 			}
+			if len(seen) >= maxAgentsPerConnection {
+				res.Capped, complete = true, false
+				break
+			}
 			seen[a.ID] = a
 		}
 		offset += len(p.Agents)
-		if len(p.Agents) == 0 || offset >= p.Total {
+		if res.Capped || len(p.Agents) == 0 || offset >= p.Total {
 			break
 		}
 	}
@@ -312,7 +340,7 @@ func listAgents(ctx context.Context, cl Client, res *SyncResult) (map[string]Age
 	if len(seen) != res.Total {
 		complete = false
 	}
-	if m := cl.ManagerAgent(); m != "" {
+	if m := cl.ManagerAgent(); m != "" && group == "" {
 		if _, ok := seen[m]; !ok {
 			complete = false
 		}
@@ -320,9 +348,13 @@ func listAgents(ctx context.Context, cl Client, res *SyncResult) (map[string]Age
 	return seen, complete, nil
 }
 
-// writeAgents stores the agents read. After a complete read it marks the
-// ones Wazuh no longer lists as gone and removes those gone longer than
-// AgentGrace.
+// writeAgents stores the agents read. An agent is its id together with
+// its registration: when Wazuh gave the id to a new registration, the old
+// row goes with its link, proofs, refusals, label and suggestions, and the
+// agent starts afresh. Rows whose values didn't change are only marked
+// seen. After a complete read, an agent Wazuh doesn't list counts as
+// missed; missed in two complete reads in a row it is gone and its link
+// ends; gone longer than AgentGrace it is removed.
 func (s *Service) writeAgents(ctx context.Context, c *Connection, seen map[string]Agent, complete bool, now int64, res *SyncResult) error {
 	db := s.o.DB
 	known, err := loadAgents(ctx, db, `connection_id = ?`, c.ID)
@@ -333,6 +365,7 @@ func (s *Service) writeAgents(ctx context.Context, c *Connection, seen map[strin
 	for _, a := range known {
 		byID[a.AgentID] = a
 	}
+	var unchanged []string
 	for _, a := range seen {
 		row, ok := cleanAgent(a)
 		if !ok {
@@ -341,7 +374,19 @@ func (s *Service) writeAgents(ctx context.Context, c *Connection, seen map[strin
 		}
 		res.Hidden += row.HiddenCount
 		row.ConnectionID, row.LastSeenMS = c.ID, now
-		if old := byID[row.AgentID]; old != nil {
+		old := byID[row.AgentID]
+		if old != nil && old.RegisteredMS != 0 && row.RegisteredMS != 0 && old.RegisteredMS != row.RegisteredMS {
+			if err := removeAgent(ctx, db, c.ID, old.AgentID); err != nil {
+				return err
+			}
+			res.Reregistered++
+			old = nil
+		}
+		if old != nil {
+			if old.GoneMS == 0 && old.Missed == 0 && sameFromWazuh(old, &row) {
+				unchanged = append(unchanged, row.AgentID)
+				continue
+			}
 			if err := updateSeen(ctx, db, &row); err != nil {
 				return err
 			}
@@ -363,6 +408,9 @@ func (s *Service) writeAgents(ctx context.Context, c *Connection, seen map[strin
 		}
 		res.New++
 	}
+	if err := touchSeen(ctx, db, c.ID, unchanged, now); err != nil {
+		return err
+	}
 	if !complete {
 		return nil
 	}
@@ -370,15 +418,24 @@ func (s *Service) writeAgents(ctx context.Context, c *Connection, seen map[strin
 		if _, ok := seen[a.AgentID]; ok {
 			continue
 		}
-		if a.GoneMS == 0 {
-			if _, err := db.Exec(ctx, `UPDATE wazuh_agents SET gone_ms = ? WHERE connection_id = ? AND agent_id = ? AND gone_ms = 0`,
-				now, c.ID, a.AgentID); err != nil {
+		switch {
+		case a.GoneMS == 0 && a.Missed+1 < 2:
+			if _, err := db.Exec(ctx, `UPDATE wazuh_agents SET missed = missed + 1 WHERE connection_id = ? AND agent_id = ? AND gone_ms = 0`,
+				c.ID, a.AgentID); err != nil {
+				return err
+			}
+		case a.GoneMS == 0:
+			// Gone: its link ends with it
+			if _, err := db.Exec(ctx, `UPDATE wazuh_agents SET gone_ms = ?, missed = missed + 1, device_id = '', link_kind = '', linked_ms = 0,
+				linked_by = '', org_id = ?, rev = rev + 1 WHERE connection_id = ? AND agent_id = ? AND gone_ms = 0`,
+				now, nullable(rowOrg(c, nil, "")), c.ID, a.AgentID); err != nil {
 				return err
 			}
 			res.Gone++
-			continue
-		}
-		if now-a.GoneMS >= AgentGrace.Milliseconds() {
+			if a.DeviceID != "" {
+				res.Unlinked++
+			}
+		case now-a.GoneMS >= AgentGrace.Milliseconds():
 			if err := removeAgent(ctx, db, c.ID, a.AgentID); err != nil {
 				return err
 			}
@@ -389,16 +446,19 @@ func (s *Service) writeAgents(ctx context.Context, c *Connection, seen map[strin
 }
 
 func removeAgent(ctx context.Context, db *store.DB, connID, agentID string) error {
-	if _, err := db.Exec(ctx, `DELETE FROM wazuh_link_suggestions WHERE connection_id = ? AND agent_id = ?`, connID, agentID); err != nil {
+	return db.InTx(ctx, func(tx *store.Tx) error {
+		if _, err := tx.Exec(ctx, `DELETE FROM wazuh_link_suggestions WHERE connection_id = ? AND agent_id = ?`, connID, agentID); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, `DELETE FROM wazuh_agents WHERE connection_id = ? AND agent_id = ?`, connID, agentID)
 		return err
-	}
-	_, err := db.Exec(ctx, `DELETE FROM wazuh_agents WHERE connection_id = ? AND agent_id = ?`, connID, agentID)
-	return err
+	})
 }
 
-// labelCap is how many label reads one sync may send: half of what the
-// connection's budget allows between two syncs, the other half staying
-// free for the rest of NeoDesk's requests.
+// labelCap is how many requests one sync may send for listing and
+// labels together: half of what the connection's budget allows between
+// two syncs, the other half staying free for the rest of NeoDesk's
+// requests. The label reads get what the listing left of it.
 func labelCap(c *Connection) int {
 	n := c.Budget * int(AgentSyncEvery/time.Minute) / 2
 	return max(n, 1)
@@ -407,21 +467,20 @@ func labelCap(c *Connection) int {
 // readLabels reads the labels of the connected agents that are due: never
 // read, read before their name changed, or read longer ago than
 // LabelRecheck. Wazuh answers only for connected agents, so an agent that
-// is not keeps the label last read. At most labelCap reads, oldest first.
-func (s *Service) readLabels(ctx context.Context, c *Connection, cl Client, now int64, res *SyncResult) error {
-	due, err := loadAgents(ctx, s.o.DB, `connection_id = ? AND gone_ms = 0 AND status = 'active' AND agent_id <> ?
+// is not keeps the label last read. At most limit reads, oldest first.
+func (s *Service) readLabels(wazuhCtx, dbCtx context.Context, c *Connection, cl Client, limit int, now int64, res *SyncResult) error {
+	due, err := loadAgents(dbCtx, s.o.DB, `connection_id = ? AND gone_ms = 0 AND status = 'active' AND agent_id <> ?
 		AND (label_read_ms = 0 OR label_read_ms < ?) ORDER BY label_read_ms, agent_id`,
 		c.ID, cl.ManagerAgent(), now-LabelRecheck.Milliseconds())
 	if err != nil {
 		return err
 	}
-	limit := labelCap(c)
 	for i, a := range due {
 		if i >= limit {
 			res.LabelsLeft = len(due) - i
 			break
 		}
-		labels, err := cl.AgentLabels(ctx, a.AgentID)
+		labels, err := cl.AgentLabels(wazuhCtx, a.AgentID)
 		if errors.Is(err, ErrAgentNotActive) {
 			continue
 		}
@@ -434,7 +493,7 @@ func (s *Service) readLabels(ctx context.Context, c *Connection, cl Client, now 
 			id = ""
 			res.Hidden++
 		}
-		if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_agents SET label_device_id = ?, label_read_ms = ? WHERE connection_id = ? AND agent_id = ?`,
+		if _, err := s.o.DB.Exec(dbCtx, `UPDATE wazuh_agents SET label_device_id = ?, label_read_ms = ? WHERE connection_id = ? AND agent_id = ?`,
 			id, now, c.ID, a.AgentID); err != nil {
 			return err
 		}
@@ -455,6 +514,9 @@ type SyncState struct {
 	Hidden     int
 	Error      string
 	Running    bool
+	Capped     bool
+	// Notes are what the last run named for people (SyncResult.Notes)
+	Notes []string
 }
 
 func (s *Service) ensureSyncRow(ctx context.Context, connID, kind string) {
@@ -475,36 +537,48 @@ func (s *Service) releaseSync(ctx context.Context, connID, kind, token string) {
 		connID, kind, token)
 }
 
-func (s *Service) storeSync(ctx context.Context, connID, kind string, started time.Time, res *SyncResult) {
+func (s *Service) storeSync(ctx context.Context, c *Connection, kind string, started time.Time, res *SyncResult) {
+	// The last success moves on only for a run that read the whole list
+	// without an error
 	okMS := "last_ok_ms"
-	if res.Error == "" {
+	ok := res.Error == "" && res.Complete
+	if ok {
 		okMS = "?"
 	}
-	args := []any{started.UnixMilli(), res.DurationMS, res.Requests, boolInt(res.Complete), res.Hidden, clip(res.Error, 500)}
-	if res.Error == "" {
+	notes, _ := json.Marshal(res.Notes)
+	if len(res.Notes) == 0 {
+		notes = []byte("[]")
+	}
+	args := []any{nullable(c.OrgID), started.UnixMilli(), res.DurationMS, res.Requests, boolInt(res.Complete), boolInt(res.Capped),
+		res.Hidden, clip(res.Error, 500), clip(string(notes), 8000)}
+	if ok {
 		args = append([]any{s.o.Now().UnixMilli()}, args...)
 	}
-	_, _ = s.o.DB.Exec(ctx, `UPDATE wazuh_syncs SET last_ok_ms = `+okMS+`, last_run_ms = ?, duration_ms = ?, requests = ?, complete = ?,
-		hidden_count = ?, error = ? WHERE connection_id = ? AND kind = ?`, append(args, connID, kind)...)
+	_, _ = s.o.DB.Exec(ctx, `UPDATE wazuh_syncs SET last_ok_ms = `+okMS+`, org_id = ?, last_run_ms = ?, duration_ms = ?, requests = ?,
+		complete = ?, capped = ?, hidden_count = ?, error = ?, notes = ? WHERE connection_id = ? AND kind = ?`, append(args, c.ID, kind)...)
 }
 
 // SyncStateOf reads the record of a connection's sync of a kind; the
 // zero state before the first.
 func (s *Service) SyncStateOf(ctx context.Context, connID, kind string) (SyncState, error) {
 	var st SyncState
-	var complete int
-	var token string
+	var complete, capped int
+	var token, notes string
 	var until int64
-	err := s.o.DB.QueryRow(ctx, `SELECT last_run_ms, last_ok_ms, duration_ms, requests, complete, hidden_count, error, claim_token,
-		claim_until_ms FROM wazuh_syncs WHERE connection_id = ? AND kind = ?`, connID, kind).Scan(&st.LastRunMS, &st.LastOKMS,
-		&st.DurationMS, &st.Requests, &complete, &st.Hidden, &st.Error, &token, &until)
+	err := s.o.DB.QueryRow(ctx, `SELECT last_run_ms, last_ok_ms, duration_ms, requests, complete, capped, hidden_count, error, notes,
+		claim_token, claim_until_ms FROM wazuh_syncs WHERE connection_id = ? AND kind = ?`, connID, kind).Scan(&st.LastRunMS, &st.LastOKMS,
+		&st.DurationMS, &st.Requests, &complete, &capped, &st.Hidden, &st.Error, &notes, &token, &until)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return st, nil
 		}
 		return st, err
 	}
-	st.Complete = complete != 0
+	st.Complete, st.Capped = complete != 0, capped != 0
+	st.Notes = []string{}
+	if notes != "" {
+		_ = json.Unmarshal([]byte(notes), &st.Notes)
+	}
 	st.Running = token != "" && until > s.o.Now().UnixMilli()
 	return st, nil
 }

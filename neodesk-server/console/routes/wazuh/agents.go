@@ -21,10 +21,12 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 )
@@ -76,7 +78,7 @@ func (h *handlers) agents(w http.ResponseWriter, r *http.Request) {
 	}
 	q := r.URL.Query()
 	f := core.AgentFilter{Linked: q.Get("linked"), LinkKind: q.Get("link_kind"), OrgID: q.Get("org_id"), Gone: q.Get("gone"),
-		Search: q.Get("search"), Outdated: q.Get("outdated") == "yes"}
+		Search: q.Get("search"), Outdated: q.Get("outdated")}
 	if raw := q.Get("status"); raw != "" {
 		for _, st := range strings.Split(raw, ",") {
 			if !oneOf(st, core.AgentStates...) {
@@ -161,7 +163,7 @@ func (h *handlers) link(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
-	_ = h.d.LogAction(r, "wazuh_agent_linked", fmt.Sprintf("%s: agent %s linked to device %s by hand", core.Label(c), a.AgentID, a.DeviceID))
+	_ = h.d.LogAction(withRefs(r, a.DeviceID, a.OrgID), "wazuh_agent_linked", fmt.Sprintf("%s: agent %s linked to device %s by hand", core.Label(c), a.AgentID, a.DeviceID))
 	v, err := s.Agent(r.Context(), c.ID, a.AgentID)
 	if h.refused(w, r, err) {
 		return
@@ -179,7 +181,7 @@ func (h *handlers) unlink(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if was != "" {
-		_ = h.d.LogAction(r, "wazuh_agent_unlinked", fmt.Sprintf("%s: agent %s unlinked from device %s", core.Label(c), a.AgentID, was))
+		_ = h.d.LogAction(withRefs(r, was, s.DeviceOrg(r.Context(), c, was)), "wazuh_agent_unlinked", fmt.Sprintf("%s: agent %s unlinked from device %s", core.Label(c), a.AgentID, was))
 	}
 	v, err := s.Agent(r.Context(), c.ID, a.AgentID)
 	if h.refused(w, r, err) {
@@ -232,6 +234,38 @@ func (h *handlers) pairs(w http.ResponseWriter, r *http.Request) ([]core.Pair, b
 	return in.Pairs, true
 }
 
+// withRefs is the request with the audit entry's structured references:
+// the device and its organization.
+func withRefs(r *http.Request, deviceID, orgID string) *http.Request {
+	return r.WithContext(auditlog.WithRefs(r.Context(), deviceID, orgID))
+}
+
+// logPairs writes the audit entries of a bulk action: one per
+// organization of the devices, each naming its pairs and carrying the
+// organization (and the device, when it is one) as references.
+func (h *handlers) logPairs(r *http.Request, c *core.Connection, out []core.Outcome, outcome, action, verb string) {
+	byOrg := map[string][]core.Outcome{}
+	var orgs []string
+	for _, o := range out {
+		if o.Outcome != outcome {
+			continue
+		}
+		if _, ok := byOrg[o.OrgID]; !ok {
+			orgs = append(orgs, o.OrgID)
+		}
+		byOrg[o.OrgID] = append(byOrg[o.OrgID], o)
+	}
+	sort.Strings(orgs)
+	for _, org := range orgs {
+		list := byOrg[org]
+		device := ""
+		if len(list) == 1 {
+			device = list[0].DeviceID
+		}
+		_ = h.d.LogAction(withRefs(r, device, org), action, core.Label(c)+": "+verb+" "+strings.Join(pairList(list, outcome), ", "))
+	}
+}
+
 // pairList names the pairs of one outcome for the audit entry.
 func pairList(out []core.Outcome, outcome string) []string {
 	var list []string
@@ -253,9 +287,7 @@ func (h *handlers) confirm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out, err := s.Confirm(r.Context(), c.ID, pairs, by(r))
-	if done := pairList(out, "confirmed"); len(done) > 0 {
-		_ = h.d.LogAction(r, "wazuh_suggestion_confirmed", core.Label(c)+": linked "+strings.Join(done, ", "))
-	}
+	h.logPairs(r, c, out, "confirmed", "wazuh_suggestion_confirmed", "linked")
 	if h.refused(w, r, err) {
 		return
 	}
@@ -272,9 +304,7 @@ func (h *handlers) reject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out, err := s.Reject(r.Context(), c.ID, pairs, by(r))
-	if done := pairList(out, "rejected"); len(done) > 0 {
-		_ = h.d.LogAction(r, "wazuh_suggestion_rejected", core.Label(c)+": rejected "+strings.Join(done, ", "))
-	}
+	h.logPairs(r, c, out, "rejected", "wazuh_suggestion_rejected", "rejected")
 	if h.refused(w, r, err) {
 		return
 	}
@@ -297,7 +327,7 @@ func (h *handlers) sync(w http.ResponseWriter, r *http.Request) {
 	case !res.Complete:
 		outcome = "read part of the list"
 	}
-	_ = h.d.LogAction(r, "wazuh_agents_synced", fmt.Sprintf("%s: %s; %d agents, %d new, %d gone, %d linked, %d unlinked, %d requests",
+	_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_agents_synced", fmt.Sprintf("%s: %s; %d agents, %d new, %d gone, %d linked, %d unlinked, %d requests",
 		core.Label(c), outcome, res.Agents, res.New, res.Gone, res.Linked, res.Unlinked, res.Requests))
 	kit.OK(w, r, res)
 }

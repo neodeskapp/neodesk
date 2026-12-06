@@ -361,3 +361,37 @@ func TestV4AgentLabelsAndANeverConnectedAgent(t *testing.T) {
 		t.Errorf("connected: %+v", live)
 	}
 }
+
+// A page with more agents than asked for is refused, not kept; the group
+// filter goes to Wazuh as group=; the request counter of a context counts
+// every HTTP request, the sign-in included.
+func TestV4AgentPagesGroupsAndTheRequestCount(t *testing.T) {
+	f := newFake(t)
+	s := testService(t, nil)
+	c := clientOf(t, s, connect(t, s, f))
+	var n int64
+	ctx := withRequestCounter(t.Context(), &n)
+	f.routes["GET /agents"] = "agents_three"
+	if _, err := c.Agents(ctx, AgentQuery{Limit: 2}); err == nil {
+		t.Error("a page of 3 for a limit of 2 was taken")
+	}
+	if n != 2 {
+		t.Errorf("requests counted: %d, want the sign-in and the page", n)
+	}
+	var query string
+	f.handle = func(w http.ResponseWriter, r *http.Request, _ []byte) bool {
+		if r.URL.Path == "/agents" {
+			query = r.URL.RawQuery
+		}
+		return false
+	}
+	if _, err := c.Agents(ctx, AgentQuery{Group: "acme"}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(query, "group=acme") || n != 3 {
+		t.Errorf("query %q, %d requests", query, n)
+	}
+	if _, err := c.Agents(ctx, AgentQuery{Group: "a,b"}); err == nil {
+		t.Error("a group name Wazuh doesn't allow was sent")
+	}
+}

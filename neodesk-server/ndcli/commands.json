@@ -12366,7 +12366,7 @@
    "examples": [
     "neodesk wazuh create -f name=Wazuh -f api_url=https://wazuh.example.com:55000 -f indexer_url=https://wazuh.example.com:9200 -f ca_certs=\"$(cat root-ca.pem)\""
    ],
-   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30) and sync (agents, alerts, vulnerabilities, sca, inventory). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30) sync (agents, alerts, vulnerabilities, sca, inventory) and agent_group (a Wazuh group: the agent sync reads only its agents; for an organization's connection on a shared manager). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
    "permission": "server.config"
   },
   {
@@ -12394,7 +12394,7 @@
    "examples": [
     "neodesk wazuh update <id> -F min_level=10"
    ],
-   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30), pack_base_rule_id (the rule id the content pack starts at, 117000; 100000 to 119001) and sync (agents, alerts, vulnerabilities, sca, inventory). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names the field. Fields: name, scope (server or organization) and org_id, enabled, api_url (https://host:55000), api_user and api_password, indexer_url (https://host:9200), indexer_user and indexer_password, ca_certs (PEM, Wazuh's root-ca.pem), dashboard_url, min_level (the lowest alert level read, 7), request_budget_count (requests a minute, 30), pack_base_rule_id (the rule id the content pack starts at, 117000; 100000 to 119001), sync (agents, alerts, vulnerabilities, sca, inventory) and agent_group (a Wazuh group: the agent sync reads only its agents; for an organization's connection on a shared manager). Scope and organization are set when the connection is made and can't change. Leave the users empty to have wazuh setup create them.",
    "permission": "server.config"
   },
   {
@@ -12695,7 +12695,7 @@
      "name": "link-kind",
      "in": "query",
      "type": "string",
-     "help": "how they were linked: reported, registered, label, confirmed or manual",
+     "help": "how they were linked: reported, registered, confirmed or manual",
      "field": "link_kind"
     },
     {
@@ -12747,7 +12747,7 @@
     "link_kind",
     "last_keepalive_at"
    ],
-   "description": "The agents as the last sync read them from Wazuh, every 5 minutes. Values Wazuh sent that are not of the expected form are left empty and counted in hidden_count. outdated is true for an agent older than the manager. An agent Wazuh no longer lists is kept for 7 days with gone_at set, then removed.",
+   "description": "The agents as the last sync read them from Wazuh, every 5 minutes. Values Wazuh sent that are not of the expected form are left empty and counted in hidden_count. outdated is true for an agent older than the manager. An agent missed by two complete syncs in a row is gone (gone_at), loses its link, and is removed after 7 days. Only two proofs link without a person: the device's own report and NeoDesk's registration of the agent; everything else, the agent's label included, is a suggestion.",
    "permission": "server.config"
   },
   {
@@ -12854,7 +12854,7 @@
     "candidate_count",
     "state"
    ],
-   "description": "A suggestion comes from a host name in common (neodesk_name 60: the agent is named <host name>-<device id>; host_name 50; short_name 40: the first part of the name), plus 30 for an address in common. It never links by itself, and never names a device outside the connection's scope. candidate_count above 1 means the agent has several candidates.",
+   "description": "A suggestion comes from the agent's label neodesk.device_id (label 100: the agent says it is this device, nothing proves it), or from a host name in common (neodesk_name 60: the agent is named <host name>-<device id>; host_name 50; short_name 40: the first part of the name), plus 30 for an address in common. It never links by itself, and never names a device outside the connection's scope. candidate_count above 1 means the agent has several candidates.",
    "permission": "server.config"
   },
   {
@@ -12896,7 +12896,7 @@
      "help": "The connection's ID (see wazuh list)"
     }
    ],
-   "description": "The answer counts what the sync did and the requests it sent. complete is false when only part of the list could be read; then no agent is marked gone. A sync that is running answers 409.",
+   "description": "The answer counts what the sync did and the HTTP requests it sent (request_count, sign-ins included); notes name a link a proof replaced. complete is false when only part of the list could be read (capped when there are more than 50,000 agents); then no agent counts as missed. A sync that is running answers 409.",
    "permission": "server.config"
   },
   {

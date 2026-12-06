@@ -895,6 +895,12 @@ func (c *v4) Agents(ctx context.Context, q AgentQuery) (*AgentPage, error) {
 	if len(q.Status) > 0 {
 		params.Set("status", strings.Join(q.Status, ","))
 	}
+	if q.Group != "" {
+		if !wazuhName.MatchString(q.Group) {
+			return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the group name is not one Wazuh allows"}
+		}
+		params.Set("group", q.Group)
+	}
 	env, err := c.call(ctx, http.MethodGet, "/agents", params, nil, true)
 	if err != nil {
 		return nil, err
@@ -926,6 +932,10 @@ func (c *v4) Agents(ctx context.Context, q AgentQuery) (*AgentPage, error) {
 		if err := json.Unmarshal(d.Affected, &items); err != nil {
 			return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the agents can't be read"}
 		}
+	}
+	// A page holds at most what was asked for: more is refused, not kept
+	if len(items) > limit {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the page holds more agents than asked for"}
 	}
 	page := &AgentPage{Agents: make([]Agent, 0, len(items)), Total: d.Total, Failed: d.failures(), Partial: env.Error == 2}
 	for _, it := range items {

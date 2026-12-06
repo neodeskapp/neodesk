@@ -126,8 +126,9 @@ type AgentFilter struct {
 	LinkKind string
 	// OrgID keeps the rows of an organization; "none" the rows of none.
 	OrgID string
-	// Outdated keeps agents older than the manager.
-	Outdated bool
+	// Outdated is "yes" (agents older than the manager), "no" (the
+	// others) or "" (both).
+	Outdated string
 	// Gone is "no" (the default), "yes" (only gone ones) or "all".
 	Gone string
 	// Search matches the agent's id, name or address, or the linked
@@ -185,8 +186,11 @@ func (s *Service) Agents(ctx context.Context, connID string, f AgentFilter) (*Ag
 	default:
 		where, args = append(where, "org_id = ?"), append(args, f.OrgID)
 	}
-	if f.Outdated {
+	switch f.Outdated {
+	case "yes":
 		where, args = append(where, "version_num > 0 AND version_num < ?"), append(args, managerNum)
+	case "no":
+		where, args = append(where, "NOT (version_num > 0 AND version_num < ?)"), append(args, managerNum)
 	}
 	if q := strings.ToLower(strings.TrimSpace(f.Search)); q != "" {
 		like := "%" + strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`).Replace(q) + "%"
@@ -357,7 +361,10 @@ type Coverage struct {
 	LastSyncOKAt     httpx.MilliTime `json:"last_sync_ok_at"`
 	LastSyncError    string          `json:"last_sync_error"`
 	LastSyncComplete bool            `json:"last_sync_complete"`
-	Organizations    []OrgCoverage   `json:"organizations"`
+	// LastSyncNotes are what the last sync named for people: a link a
+	// proof replaced.
+	LastSyncNotes []string      `json:"last_sync_notes"`
+	Organizations []OrgCoverage `json:"organizations"`
 }
 
 // Coverage counts a connection's coverage in two grouped queries: the
@@ -386,6 +393,12 @@ func (s *Service) Coverage(ctx context.Context, connID string) (*Coverage, error
 	// Devices; the table may be missing on a console without the signal
 	// server's schema, which counts as no devices
 	cond, condArgs := scopeCondition(c)
+	// A link counts while it fits: for a connection of the server the
+	// row's organization is the device's now
+	fitsSQL := "1 = 1"
+	if c.Scope == ScopeServer {
+		fitsSQL = "COALESCE(a.org_id, '') = " + deviceOrg
+	}
 	orgExpr, args := deviceOrg, []any{}
 	if c.Scope == ScopeOrganization {
 		orgExpr, args = `CAST(? AS TEXT)`, append(args, c.OrgID)
@@ -393,7 +406,7 @@ func (s *Service) Coverage(ctx context.Context, connID string) (*Coverage, error
 	args = append(append(args, c.ID), condArgs...)
 	rows, err := s.o.DB.Query(ctx, `SELECT org, COUNT(*), SUM(CASE WHEN linked = 0 THEN 1 ELSE 0 END) FROM (
 			SELECT `+orgExpr+` AS org, CASE WHEN EXISTS (SELECT 1 FROM wazuh_agents a WHERE a.connection_id = ? AND a.device_id = p.id
-				AND a.gone_ms = 0) THEN 1 ELSE 0 END AS linked
+				AND a.gone_ms = 0 AND `+fitsSQL+`) THEN 1 ELSE 0 END AS linked
 			FROM peers p WHERE `+peersAlive(s.o.DB)+cond+`) d GROUP BY org`, args...)
 	if err == nil {
 		for rows.Next() {
@@ -463,6 +476,7 @@ func (s *Service) Coverage(ctx context.Context, connID string) (*Coverage, error
 		return nil, err
 	}
 	out.LastSyncAt, out.LastSyncOKAt, out.LastSyncError, out.LastSyncComplete = httpx.MilliTime(st.LastRunMS), httpx.MilliTime(st.LastOKMS), st.Error, st.Complete
+	out.LastSyncNotes = st.Notes
 	return out, nil
 }
 
@@ -477,6 +491,8 @@ type DeviceAgent struct {
 // connection. Only linked agents: a suggestion is no proof that an agent
 // runs on the device, and on a connection of the server it may be
 // another organization's machine of the same name.
+// A link whose device moved out of the connection's scope or to another
+// organization is left out.
 func (s *Service) DeviceAgents(ctx context.Context, deviceID string) ([]DeviceAgent, error) {
 	rows, err := loadAgents(ctx, s.o.DB, `device_id = ? AND gone_ms = 0 ORDER BY connection_id, agent_id`, deviceID)
 	if err != nil {
@@ -493,6 +509,13 @@ func (s *Service) DeviceAgents(ctx context.Context, deviceID string) ([]DeviceAg
 			conns[a.ConnectionID] = c
 		}
 		if s.orgMissing(ctx, c) {
+			continue
+		}
+		// The link holds only while the device is one the connection sees
+		// and, for a connection of the server, still of the row's
+		// organization: a device moved elsewhere shows nothing, also
+		// before the next sync
+		if d, err := s.visibleDevice(ctx, c, deviceID); err != nil || !linkFits(c, map[string]device{d.ID: d}, a) {
 			continue
 		}
 		out = append(out, DeviceAgent{ConnectionName: c.Name, ConnectionURL: c.DashboardURL,

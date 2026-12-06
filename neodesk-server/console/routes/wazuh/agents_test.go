@@ -86,8 +86,9 @@ func TestAgentRoutes(t *testing.T) {
 		Requests  int  `json:"request_count"`
 	}
 	data(t, admin.Do("POST", conn+"/sync", "{}"), &res)
-	// one page of agents and the labels of the one connected agent
-	if !res.Complete || res.Agents != 3 || res.Linked != 1 || res.Suggested != 1 || res.Requests != 2 {
+	// the sign-in, one page of agents and the labels of the one
+	// connected agent; the label is a suggestion, nothing is linked
+	if !res.Complete || res.Agents != 3 || res.Linked != 0 || res.Suggested != 2 || res.Requests != 3 {
 		t.Errorf("sync: %+v", res)
 	}
 	var list struct {
@@ -102,8 +103,7 @@ func TestAgentRoutes(t *testing.T) {
 		Total int `json:"total_count"`
 	}
 	data(t, admin.Do("GET", conn+"/agents", ""), &list)
-	if list.Total != 3 || !list.Agents[0].Manager || list.Agents[1].Status != "never_connected" || list.Agents[2].DeviceID != "123456789" ||
-		list.Agents[2].LinkKind != "label" || list.Agents[2].OrgID != "acme" {
+	if list.Total != 3 || !list.Agents[0].Manager || list.Agents[1].Status != "never_connected" || list.Agents[2].DeviceID != "" {
 		t.Errorf("agents: %+v", list)
 	}
 	data(t, admin.Do("GET", conn+"/agents?linked=no&status=never_connected", ""), &list)
@@ -124,7 +124,9 @@ func TestAgentRoutes(t *testing.T) {
 		} `json:"suggestions"`
 	}
 	data(t, admin.Do("GET", conn+"/suggestions", ""), &sugg)
-	if len(sugg.Suggestions) != 1 || sugg.Suggestions[0].AgentID != "001" || sugg.Suggestions[0].DeviceID != "PC3" {
+	// the label first, then the host name
+	if len(sugg.Suggestions) != 2 || sugg.Suggestions[0].AgentID != "002" || sugg.Suggestions[0].DeviceID != "123456789" ||
+		strings.Join(sugg.Suggestions[0].Reasons, ",") != "label" || sugg.Suggestions[1].AgentID != "001" || sugg.Suggestions[1].DeviceID != "PC3" {
 		t.Fatalf("suggestions: %+v", sugg)
 	}
 	var out struct {
@@ -133,8 +135,8 @@ func TestAgentRoutes(t *testing.T) {
 			Outcome string `json:"outcome"`
 		} `json:"outcomes"`
 	}
-	data(t, admin.Do("POST", conn+"/suggestions/confirm", `{"pairs":[{"agent_id":"001","device_id":"PC3"},{"agent_id":"002","device_id":"PC3"}]}`), &out)
-	if len(out.Outcomes) != 2 || out.Outcomes[0].Outcome != "confirmed" || out.Outcomes[1].Outcome != "not_found" {
+	data(t, admin.Do("POST", conn+"/suggestions/confirm", `{"pairs":[{"agent_id":"001","device_id":"PC3"},{"agent_id":"002","device_id":"PC3"},{"agent_id":"002","device_id":"123456789"}]}`), &out)
+	if len(out.Outcomes) != 3 || out.Outcomes[0].Outcome != "confirmed" || out.Outcomes[1].Outcome != "not_found" || out.Outcomes[2].Outcome != "confirmed" {
 		t.Errorf("confirm: %+v", out)
 	}
 	if got := admin.Do("POST", conn+"/suggestions/confirm", `{"pairs":[]}`); got.Status != http.StatusBadRequest {
@@ -163,9 +165,13 @@ func TestAgentRoutes(t *testing.T) {
 	if cov.Devices != 3 || cov.Without != 1 || cov.Agents != 3 || cov.NeverConnected != 1 || cov.ManagerVersion != "4.14.11" {
 		t.Errorf("coverage: %+v", cov)
 	}
+	// The bulk confirm wrote one entry per organization: globex's PC3
+	// and acme's 123456789
+	if rows := auditActions(w, "wazuh_suggestion_confirmed|"); len(rows) != 2 {
+		t.Errorf("confirm entries: %v", rows)
+	}
 	for _, want := range []string{
 		"wazuh_agents_synced|" + id + " (Fernhill, ",
-		"wazuh_suggestion_confirmed|" + id + " (Fernhill, ",
 		"wazuh_agent_unlinked|" + id + " (Fernhill, ",
 		"wazuh_agent_linked|" + id + " (Fernhill, ",
 	} {
@@ -194,6 +200,7 @@ func TestDeviceWazuhRouteNeedsThePermissionAndTheDevice(t *testing.T) {
 	}
 	data(t, admin.Do("POST", base+"/"+id+"/sync", "{}"), nil)
 	data(t, admin.Do("PUT", base+"/"+id+"/agents/001/link", `{"device_id":"PC3"}`), nil)
+	data(t, admin.Do("PUT", base+"/"+id+"/agents/002/link", `{"device_id":"123456789"}`), nil)
 
 	type deviceAgents struct {
 		DeviceID string `json:"device_id"`
@@ -208,7 +215,7 @@ func TestDeviceWazuhRouteNeedsThePermissionAndTheDevice(t *testing.T) {
 	var got deviceAgents
 	data(t, admin.Do("GET", "/api/devices/123456789/wazuh", ""), &got)
 	if len(got.Agents) != 1 || got.Agents[0].AgentID != "002" || got.Agents[0].ConnectionName != "Fernhill" || got.Agents[0].Status != "active" ||
-		got.Agents[0].Version != "4.14.11" || got.Agents[0].LinkKind != "label" {
+		got.Agents[0].Version != "4.14.11" || got.Agents[0].LinkKind != "manual" {
 		t.Errorf("admin: %+v", got)
 	}
 	// The operator may see Acme's devices but lacks the permission
@@ -231,5 +238,56 @@ func TestDeviceWazuhRouteNeedsThePermissionAndTheDevice(t *testing.T) {
 	}
 	if res := w.SignedOut().Do("GET", "/api/devices/PC3/wazuh", ""); res.Status != http.StatusUnauthorized && res.Status != http.StatusForbidden {
 		t.Errorf("signed out: %d", res.Status)
+	}
+}
+
+// The device's route is as strict as GET /api/devices/{id}: with an open
+// device scope (no private folders) a member of another organization gets
+// the same answer from both (the console's device scope doesn't look at
+// organizations; a gap of the device routes, not of this one). A link
+// shows only while the device stays in the organization the link was made
+// for: a device moved with the sync switched off shows no agent at once.
+func TestDeviceWazuhRouteFollowsTheDeviceRouteAndTheOrganization(t *testing.T) {
+	w, id := agentWorld(t, routetest.Overrides{"viewer": {"device.security_view": true}})
+	admin := w.As("super_admin")
+	conn := base + "/" + id
+	data(t, admin.Do("POST", conn+"/sync", "{}"), nil)
+	data(t, admin.Do("PUT", conn+"/agents/002/link", `{"device_id":"123456789"}`), nil)
+	data(t, admin.Do("PATCH", conn, `{"sync":{"agents":false}}`), nil)
+	viewer := w.As("viewer")
+	for _, dev := range []string{"123456789", "PC3", "PC4"} {
+		device := viewer.Do("GET", "/api/devices/"+dev, "")
+		wazuh := viewer.Do("GET", "/api/devices/"+dev+"/wazuh", "")
+		if device.Status != wazuh.Status {
+			t.Errorf("device %s: the device route answers %d, the Wazuh route %d", dev, device.Status, wazuh.Status)
+		}
+	}
+	type answer struct {
+		Agents []struct {
+			AgentID string `json:"agent_id"`
+		} `json:"agents"`
+	}
+	var got answer
+	data(t, admin.Do("GET", "/api/devices/123456789/wazuh", ""), &got)
+	if len(got.Agents) != 1 || got.Agents[0].AgentID != "002" {
+		t.Fatalf("before the move: %+v", got)
+	}
+	// The device moves to Globex while the sync is off
+	if _, err := w.DB.Exec(context.Background(), `UPDATE org_devices SET org_id = 'globex' WHERE device_id = '123456789'`); err != nil {
+		t.Fatal(err)
+	}
+	data(t, admin.Do("GET", "/api/devices/123456789/wazuh", ""), &got)
+	if len(got.Agents) != 0 {
+		t.Errorf("after the move: %+v", got)
+	}
+	data(t, viewer.Do("GET", "/api/devices/123456789/wazuh", ""), &got)
+	if len(got.Agents) != 0 {
+		t.Errorf("Globex sees Acme's agent after the move: %+v", got)
+	}
+	// The link's audit entry names the device and its organization
+	var refs string
+	if err := w.DB.QueryRow(context.Background(), `SELECT r.device_id || '|' || r.org_id FROM audit_refs r JOIN audit_log l ON l.chain_seq = r.seq
+		WHERE l.action = 'wazuh_agent_linked'`).Scan(&refs); err != nil || refs != "123456789|acme" {
+		t.Errorf("refs of the link entry: %q %v", refs, err)
 	}
 }

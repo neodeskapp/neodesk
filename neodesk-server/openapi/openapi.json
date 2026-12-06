@@ -22275,7 +22275,6 @@
        "enum": [
         "reported",
         "registered",
-        "label",
         "confirmed",
         "manual"
        ]
@@ -22292,7 +22291,7 @@
      {
       "name": "outdated",
       "in": "query",
-      "description": "yes: only agents older than the manager",
+      "description": "yes: only agents older than the manager; no: only the others",
       "schema": {
        "type": "string",
        "enum": [
@@ -23225,7 +23224,7 @@
    "post": {
     "operationId": "wazuhSync",
     "summary": "Sync the agents now",
-    "description": "Reads the connection's agents from Wazuh, page by page within the connection's request budget, reads the labels of connected agents that are due, links and suggests. The sync also runs every 5 minutes by itself. Writes wazuh_agents_synced to the audit log.",
+    "description": "Reads the connection's agents from Wazuh (of its agent_group when set), page by page within the connection's request budget, reads the labels of connected agents that are due with what the listing left of it, links by the two proofs NeoDesk authenticates and suggests the rest. The sync also runs every 5 minutes by itself. Writes wazuh_agents_synced to the audit log.",
     "tags": [
      "wazuh"
     ],
@@ -124243,7 +124242,7 @@
      },
      "label_device_id": {
       "type": "string",
-      "description": "The device ID the agent's label neodesk.device_id names, as last read from the agent; empty without one"
+      "description": "The device ID the agent's label neodesk.device_id names, as last read from the agent; a suggestion, not a proof, since whoever is root on the endpoint writes it; empty without one"
      },
      "label_read_at": {
       "type": [
@@ -124263,11 +124262,10 @@
      },
      "link_kind": {
       "type": "string",
-      "description": "How the agent was linked: reported (the device reports it), registered (NeoDesk registered it), label (its label names the device), confirmed (a person confirmed a suggestion), manual (a person linked it); empty without a link",
+      "description": "How the agent was linked: reported (the device reports it as its own) or registered (NeoDesk registered it for the device), the two proofs the sync applies; confirmed (a person confirmed a suggestion) or manual (a person linked it); empty without a link",
       "enum": [
        "reported",
        "registered",
-       "label",
        "confirmed",
        "manual",
        ""
@@ -124287,7 +124285,7 @@
      },
      "org_id": {
       "type": "string",
-      "description": "The organization of the row: the connection's, or for a connection of the server the linked device's; empty while an agent of a server connection is not linked"
+      "description": "The organization of the row: the connection's, or for a connection of the server the linked device's when the link was made; empty while an agent of a server connection is not linked"
      },
      "first_seen_at": {
       "type": [
@@ -124311,7 +124309,7 @@
        "null"
       ],
       "format": "date-time",
-      "description": "RFC 3339 time from which Wazuh no longer listed the agent; null while it does. Gone agents are removed after 7 days"
+      "description": "RFC 3339 time from which Wazuh no longer listed the agent (missed by two complete syncs in a row); null while it does. Gone agents have no link and are removed after 7 days"
      }
     },
     "required": [
@@ -124453,7 +124451,7 @@
        "null"
       ],
       "format": "date-time",
-      "description": "RFC 3339 time the agent sync last ended without an error; null before"
+      "description": "RFC 3339 time of the last sync that read the whole list without an error; null before"
      },
      "last_sync_error": {
       "type": "string",
@@ -124469,6 +124467,13 @@
        "$ref": "#/components/schemas/WazuhOrgCoverage"
       },
       "description": "The coverage per organization"
+     },
+     "last_sync_notes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "What the last sync named for people: a link a proof replaced"
      }
     },
     "required": [
@@ -124490,7 +124495,8 @@
      "last_sync_ok_at",
      "last_sync_error",
      "last_sync_complete",
-     "organizations"
+     "organizations",
+     "last_sync_notes"
     ]
    },
    "WazuhDeviceAgents": {
@@ -124503,7 +124509,7 @@
      },
      "agents": {
       "type": "array",
-      "description": "The linked agents, over every connection; agents Wazuh no longer lists are left out",
+      "description": "The linked agents, over every connection; left out: agents Wazuh no longer lists, and links whose device moved out of the connection's scope or to another organization",
       "items": {
        "type": "object",
        "description": "A linked agent with its connection",
@@ -124644,11 +124650,10 @@
         },
         "link_kind": {
          "type": "string",
-         "description": "How the agent was linked: reported (the device reports it), registered (NeoDesk registered it), label (its label names the device), confirmed (a person confirmed a suggestion), manual (a person linked it); empty without a link",
+         "description": "How the agent was linked: reported (the device reports it as its own) or registered (NeoDesk registered it for the device), the two proofs the sync applies; confirmed (a person confirmed a suggestion) or manual (a person linked it); empty without a link",
          "enum": [
           "reported",
           "registered",
-          "label",
           "confirmed",
           "manual",
           ""
@@ -124911,20 +124916,21 @@
      },
      "score": {
       "type": "integer",
-      "description": "How likely the device is the agent's: neodesk_name 60, host_name 50 or short_name 40, plus 30 for an address in common"
+      "description": "How likely the device is the agent's: label 100 (the agent's label names the device), neodesk_name 60, host_name 50 or short_name 40, plus 30 for an address in common"
      },
      "reasons": {
       "type": "array",
       "items": {
        "type": "string",
        "enum": [
+        "label",
         "neodesk_name",
         "host_name",
         "short_name",
         "address"
        ]
       },
-      "description": "Why: neodesk_name (the agent is named <host name>-<device id>), host_name (the same host name), short_name (the same first part of the host name), address (an address in common)"
+      "description": "Why: label (the agent's label neodesk.device_id names the device: the agent says so, nothing proves it), neodesk_name (the agent is named <host name>-<device id>), host_name (the same host name), short_name (the same first part of the host name), address (an address in common)"
      },
      "candidate_count": {
       "type": "integer",
@@ -125016,7 +125022,7 @@
      },
      "complete": {
       "type": "boolean",
-      "description": "Whether the whole list was read; only then are agents Wazuh no longer lists marked gone"
+      "description": "Whether the whole list was read; only then does an agent Wazuh doesn't list count as missed, and it is gone after two such runs in a row"
      },
      "agent_count": {
       "type": "integer",
@@ -125032,7 +125038,7 @@
      },
      "gone_count": {
       "type": "integer",
-      "description": "Agents marked gone"
+      "description": "Agents marked gone: missed by two complete runs in a row; their links end"
      },
      "removed_count": {
       "type": "integer",
@@ -125064,7 +125070,7 @@
      },
      "request_count": {
       "type": "integer",
-      "description": "Requests the sync sent to Wazuh"
+      "description": "HTTP requests the sync sent to Wazuh, sign-ins and repeats after a refused token included"
      },
      "duration_ms": {
       "type": "integer",
@@ -125073,6 +125079,21 @@
      "error": {
       "type": "string",
       "description": "What failed, in NeoDesk's words; empty when nothing did"
+     },
+     "capped": {
+      "type": "boolean",
+      "description": "True when Wazuh lists more agents than one connection keeps (50,000): the rest are not read and the run is not complete"
+     },
+     "reregistered_count": {
+      "type": "integer",
+      "description": "Agents whose id Wazuh gave to a new registration: their rows start afresh, without link, proofs, refusals or label"
+     },
+     "notes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "What the sync did that a person may want to know: a link a proof replaced, naming both"
      }
     },
     "required": [
@@ -125091,7 +125112,10 @@
      "hidden_count",
      "request_count",
      "duration_ms",
-     "error"
+     "error",
+     "capped",
+     "reregistered_count",
+     "notes"
     ]
    },
    "WazuhAdminLogin": {
@@ -125715,6 +125739,10 @@
       "description": "RFC 3339 time of the last change",
       "format": "date-time"
      },
+     "agent_group": {
+      "type": "string",
+      "description": "The Wazuh group whose agents the agent sync reads, for a connection of an organization on a manager shared by several; empty reads every agent. A change drops what was read before"
+     },
      "pack_base_rule_id": {
       "type": "integer",
       "description": "The rule id the content pack starts at on this Wazuh: its 1000 rule ids must lie in Wazuh's range for custom rules, 100000 to 120000. An install refuses while a pack of another base is installed.",
@@ -125750,7 +125778,8 @@
      "created_by",
      "created_at",
      "updated_at",
-     "pack_base_rule_id"
+     "pack_base_rule_id",
+     "agent_group"
     ]
    },
    "WazuhConnectionInput": {
@@ -125846,6 +125875,10 @@
         "description": "Read the inventory"
        }
       }
+     },
+     "agent_group": {
+      "type": "string",
+      "description": "The Wazuh group whose agents the agent sync reads, for a connection of an organization on a manager shared by several; empty reads every agent. A change drops what was read before"
      },
      "pack_base_rule_id": {
       "type": "integer",

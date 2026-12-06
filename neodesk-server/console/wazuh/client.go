@@ -278,6 +278,8 @@ type AgentQuery struct {
 	// Status keeps the agents in these states: active, pending,
 	// never_connected, disconnected.
 	Status []string
+	// Group keeps the agents of one Wazuh group; "" all.
+	Group string
 }
 
 // ErrAgentNotActive is the answer to a request only a connected agent

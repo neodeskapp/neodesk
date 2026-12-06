@@ -86,6 +86,9 @@ type Service struct {
 	// clientFor makes a connection's client for the syncs; tests replace
 	// it.
 	clientFor func(c *Connection) (Client, error)
+	// beforeRelinkWrite, when set, runs after the relink read the agents and
+	// before it writes: tests make a person act there.
+	beforeRelinkWrite func()
 }
 
 // New makes the service. Call Ensure on the database first.
@@ -299,7 +302,9 @@ type Input struct {
 	Budget       *int    `json:"request_budget_count"`
 	// PackBase is the rule id the content pack starts at on this Wazuh.
 	PackBase *int `json:"pack_base_rule_id"`
-	Sync     *struct {
+	// AgentGroup is the Wazuh group whose agents the sync reads; "" all.
+	AgentGroup *string `json:"agent_group"`
+	Sync       *struct {
 		Agents          *bool `json:"agents"`
 		Alerts          *bool `json:"alerts"`
 		Vulnerabilities *bool `json:"vulnerabilities"`
@@ -324,6 +329,7 @@ type View struct {
 	CACerts         string       `json:"ca_certs"`
 	DashboardURL    string       `json:"dashboard_url"`
 	MinLevel        int          `json:"min_level"`
+	AgentGroup      string       `json:"agent_group"`
 	Sync            SyncSwitches `json:"sync"`
 	Budget          int          `json:"request_budget_count"`
 	PackBase        int          `json:"pack_base_rule_id"`
@@ -353,7 +359,7 @@ func (s *Service) ViewOf(ctx context.Context, c *Connection) View {
 		ID: c.ID, Scope: c.Scope, OrgID: c.OrgID, Name: c.Name, Enabled: c.Enabled, APIURL: c.APIURL, APIUser: c.APIUser,
 		APIPassword: integrations.Masked(c.APIPasswordSealed), IndexerURL: c.IndexerURL, IndexerUser: c.IndexerUser,
 		IndexerPassword: integrations.Masked(c.IndexerPasswordSealed), CACerts: c.CACerts, DashboardURL: c.DashboardURL,
-		MinLevel: c.MinLevel, Sync: c.Sync, Budget: c.Budget, PackBase: c.PackBase, Version: c.Version, ClusterName: c.ClusterName,
+		MinLevel: c.MinLevel, AgentGroup: c.AgentGroup, Sync: c.Sync, Budget: c.Budget, PackBase: c.PackBase, Version: c.Version, ClusterName: c.ClusterName,
 		DetectedAt: httpx.MilliTime(c.DetectedMS), LastTestAt: httpx.MilliTime(c.LastTestMS), LastTestOK: c.LastTestOK,
 		SetupObjects: c.Owned, SetupRunning: c.ClaimToken != "" && c.ClaimUntilMS > s.o.Now().UnixMilli(),
 		Orphaned:  s.orgMissing(ctx, c),
@@ -564,6 +570,16 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 		c.PackBase = *in.PackBase
 		changed = append(changed, "pack_base_rule_id")
 	}
+	if in.AgentGroup != nil {
+		g := strings.TrimSpace(*in.AgentGroup)
+		if g != "" && !wazuhName.MatchString(g) {
+			return nil, invalid("agent_group", "A Wazuh group name has letters, digits, dots, dashes and underscores, at most 128.")
+		}
+		if g != c.AgentGroup {
+			c.AgentGroup = g
+			changed = append(changed, "agent_group")
+		}
+	}
 	if in.Sync != nil {
 		flag("sync.agents", &c.Sync.Agents, in.Sync.Agents)
 		flag("sync.alerts", &c.Sync.Alerts, in.Sync.Alerts)
@@ -633,6 +649,11 @@ func (s *Service) Create(ctx context.Context, in Input, by string) (*Connection,
 	if err := insertConnection(ctx, s.o.DB, c); err != nil {
 		return nil, err
 	}
+	if c.AgentGroup != "" {
+		if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_connections SET agent_group = ? WHERE id = ?`, c.AgentGroup, c.ID); err != nil {
+			return nil, err
+		}
+	}
 	return c, nil
 }
 
@@ -672,6 +693,16 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 			}
 		}
 		return nil, nil, err
+	}
+	// Another manager, or another group of its agents: what was read
+	// before is not of this connection any more
+	for _, f := range changed {
+		if f == "api_url" || f == "agent_group" {
+			if err := forgetAgents(ctx, s.o.DB, c.ID); err != nil {
+				return nil, nil, err
+			}
+			break
+		}
 	}
 	return c, changed, nil
 }
