@@ -2589,6 +2589,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: vínculos sugeridos confirmados",
     "action_wazuh_suggestion_rejected": "Wazuh: vínculos sugeridos rechazados",
     "action_wazuh_agents_synced": "Wazuh: agentes sincronizados",
+    "action_wazuh_fields_kept": "Wazuh: campos de dispositivo mantenidos",
+    "action_wazuh_fields_released": "Wazuh: campos de dispositivo ya no mantenidos",
     "action_wazuh_pack_install_failed": "Wazuh: error al instalar el paquete de contenido",
     "action_wazuh_pack_installed": "Wazuh: paquete de contenido instalado",
     "action_wazuh_pack_uninstall_failed": "Wazuh: error al eliminar el paquete de contenido",
@@ -11548,7 +11550,8 @@
     "alert_days_unit": "días",
     "alert_checked": "Se comprueba una vez al día y justo después de guardar la regla. Cada dispositivo avisa una vez por fecha.",
     "alert_no_fields": "Todavía no hay campos de fecha que puedas ver.",
-    "alert_fields_failed": "No se pudieron cargar los campos de fecha."
+    "alert_fields_failed": "No se pudieron cargar los campos de fecha.",
+    "err_kept": "Una integración mantiene este campo y escribe sus valores. Deja de mantenerlo allí primero."
   },
   "demo": {
     "label": "Demo",
@@ -11780,6 +11783,7 @@
     "wazuh_sync_running": "Hay una sincronización de esta conexión en curso. Inténtalo de nuevo cuando termine.",
     "wazuh_bad_query": "El parámetro de consulta {name} no es válido.",
     "wazuh_bad_pairs": "Envía entre 1 y {max} pares, cada uno con un agent_id y un device_id.",
+    "wazuh_fields_taken": "Ya existe un campo de dispositivo con la clave {key}. Elimínalo o deja que otra conexión mantenga los campos.",
     "wazuh_pack_busy": "Otra ejecución del paquete de contenido está en curso, o se está restaurando una que se detuvo a medias. Inténtalo de nuevo cuando haya terminado.",
     "wazuh_pack_in_work": "Una ejecución del paquete de contenido está trabajando en esta conexión o aún tiene que restaurar archivos anteriores. Espera a que termine."
   },

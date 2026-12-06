@@ -2597,6 +2597,8 @@
         "action_wazuh_suggestion_confirmed": "Wazuh: suggested links confirmed",
         "action_wazuh_suggestion_rejected": "Wazuh: suggested links rejected",
         "action_wazuh_agents_synced": "Wazuh: agents synced",
+        "action_wazuh_fields_kept": "Wazuh: device fields kept",
+        "action_wazuh_fields_released": "Wazuh: device fields no longer kept",
         "action_wazuh_pack_install_failed": "Wazuh: content pack install failed",
         "action_wazuh_pack_installed": "Wazuh: content pack installed",
         "action_wazuh_pack_uninstall_failed": "Wazuh: content pack removal failed",
@@ -11548,7 +11550,8 @@
         "alert_days_unit": "days",
         "alert_checked": "Checked once a day, and right after you save the rule. Each device alerts once per date.",
         "alert_no_fields": "There are no date fields you can see yet.",
-        "alert_fields_failed": "The date fields couldn't be loaded."
+        "alert_fields_failed": "The date fields couldn't be loaded.",
+        "err_kept": "An integration keeps this field and writes its values. Stop keeping it there first."
     },
     "demo": {
         "label": "Demo",
@@ -11780,6 +11783,7 @@
         "wazuh_sync_running": "A sync of this connection is running. Try again when it is done.",
         "wazuh_bad_query": "The query parameter {name} is not valid.",
         "wazuh_bad_pairs": "Send between 1 and {max} pairs, each with an agent_id and a device_id.",
+        "wazuh_fields_taken": "A device field with the key {key} exists already. Delete it, or keep the fields from another connection.",
         "wazuh_pack_busy": "Another run of the content pack is working, or one that stopped half way is being put back. Try again when it has ended.",
         "wazuh_pack_in_work": "A run of the content pack is working on this connection, or still has files of before to put back. Wait until it has ended."
     },

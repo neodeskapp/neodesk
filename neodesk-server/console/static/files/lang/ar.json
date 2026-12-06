@@ -2602,6 +2602,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: أُكّدت الروابط المقترحة",
     "action_wazuh_suggestion_rejected": "Wazuh: رُفضت الروابط المقترحة",
     "action_wazuh_agents_synced": "Wazuh: تمت مزامنة الوكلاء",
+    "action_wazuh_fields_kept": "Wazuh: بدأ تولّي حقول الأجهزة",
+    "action_wazuh_fields_released": "Wazuh: توقف تولّي حقول الأجهزة",
     "action_wazuh_pack_install_failed": "Wazuh: فشل تثبيت حزمة المحتوى",
     "action_wazuh_pack_installed": "Wazuh: ثُبّتت حزمة المحتوى",
     "action_wazuh_pack_uninstall_failed": "Wazuh: فشلت إزالة حزمة المحتوى",
@@ -11768,7 +11770,8 @@
     "alert_days_unit": "أيام",
     "alert_checked": "يُفحص مرة في اليوم وبعد حفظ القاعدة مباشرة. ينبّه كل جهاز مرة واحدة لكل تاريخ.",
     "alert_no_fields": "لا توجد حقول تاريخ يمكنك رؤيتها بعد.",
-    "alert_fields_failed": "تعذّر تحميل حقول التاريخ."
+    "alert_fields_failed": "تعذّر تحميل حقول التاريخ.",
+    "err_kept": "يتولى تكامل هذا الحقل ويكتب قيمه. أوقف ذلك هناك أولًا."
   },
   "demo": {
     "label": "عرض تجريبي",
@@ -12000,6 +12003,7 @@
     "wazuh_sync_running": "تجري الآن مزامنة لهذا الاتصال. حاول مرة أخرى عند انتهائها.",
     "wazuh_bad_query": "معامل الاستعلام {name} غير صالح.",
     "wazuh_bad_pairs": "أرسل ما بين 1 و{max} من الأزواج، لكل منها agent_id وdevice_id.",
+    "wazuh_fields_taken": "يوجد بالفعل حقل جهاز بالمفتاح {key}. احذفه، أو اترك اتصالًا آخر يتولى الحقول.",
     "wazuh_pack_busy": "تعمل الآن عملية أخرى لحزمة المحتوى، أو تُستعاد عملية توقفت في منتصفها. حاول مرة أخرى عندما تنتهي.",
     "wazuh_pack_in_work": "تعمل عملية لحزمة المحتوى على هذا الاتصال، أو لا تزال لديها ملفات سابقة يجب إرجاعها. انتظر حتى تنتهي."
   },

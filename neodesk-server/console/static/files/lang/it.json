@@ -2589,6 +2589,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: collegamenti suggeriti confermati",
     "action_wazuh_suggestion_rejected": "Wazuh: collegamenti suggeriti rifiutati",
     "action_wazuh_agents_synced": "Wazuh: agenti sincronizzati",
+    "action_wazuh_fields_kept": "Wazuh: campi dispositivo gestiti",
+    "action_wazuh_fields_released": "Wazuh: campi dispositivo non più gestiti",
     "action_wazuh_pack_install_failed": "Wazuh: installazione del pacchetto di contenuti non riuscita",
     "action_wazuh_pack_installed": "Wazuh: pacchetto di contenuti installato",
     "action_wazuh_pack_uninstall_failed": "Wazuh: rimozione del pacchetto di contenuti non riuscita",
@@ -11548,7 +11550,8 @@
     "alert_days_unit": "giorni",
     "alert_checked": "Controllata una volta al giorno e subito dopo aver salvato la regola. Ogni dispositivo avvisa una volta per data.",
     "alert_no_fields": "Non ci sono ancora campi data che puoi vedere.",
-    "alert_fields_failed": "Impossibile caricare i campi data."
+    "alert_fields_failed": "Impossibile caricare i campi data.",
+    "err_kept": "Un'integrazione gestisce questo campo e ne scrive i valori. Interrompi prima lì."
   },
   "demo": {
     "label": "Demo",
@@ -11780,6 +11783,7 @@
     "wazuh_sync_running": "È in corso una sincronizzazione di questa connessione. Riprova quando è terminata.",
     "wazuh_bad_query": "Il parametro di query {name} non è valido.",
     "wazuh_bad_pairs": "Invia da 1 a {max} coppie, ognuna con un agent_id e un device_id.",
+    "wazuh_fields_taken": "Esiste già un campo dispositivo con la chiave {key}. Eliminalo o lascia che un'altra connessione gestisca i campi.",
     "wazuh_pack_busy": "Un'altra esecuzione del pacchetto di contenuti è in corso, oppure ne viene ripristinata una che si è fermata a metà. Riprova quando è terminata.",
     "wazuh_pack_in_work": "Un'esecuzione del pacchetto di contenuti sta lavorando su questa connessione o deve ancora rimettere i file di prima. Attendi che sia terminata."
   },

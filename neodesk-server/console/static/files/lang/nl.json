@@ -2589,6 +2589,8 @@
     "action_wazuh_suggestion_confirmed": "Wazuh: voorgestelde koppelingen bevestigd",
     "action_wazuh_suggestion_rejected": "Wazuh: voorgestelde koppelingen afgewezen",
     "action_wazuh_agents_synced": "Wazuh: agents gesynchroniseerd",
+    "action_wazuh_fields_kept": "Wazuh: apparaatvelden beheerd",
+    "action_wazuh_fields_released": "Wazuh: apparaatvelden niet meer beheerd",
     "action_wazuh_pack_install_failed": "Wazuh: installatie van inhoudspakket mislukt",
     "action_wazuh_pack_installed": "Wazuh: inhoudspakket geïnstalleerd",
     "action_wazuh_pack_uninstall_failed": "Wazuh: verwijderen van inhoudspakket mislukt",
@@ -11548,7 +11550,8 @@
     "alert_days_unit": "dagen",
     "alert_checked": "Wordt één keer per dag gecontroleerd en direct nadat je de regel opslaat. Elk apparaat meldt één keer per datum.",
     "alert_no_fields": "Er zijn nog geen datumvelden die je kunt zien.",
-    "alert_fields_failed": "De datumvelden konden niet worden geladen."
+    "alert_fields_failed": "De datumvelden konden niet worden geladen.",
+    "err_kept": "Een integratie beheert dit veld en schrijft de waarden. Stop dat daar eerst."
   },
   "demo": {
     "label": "Demo",
@@ -11780,6 +11783,7 @@
     "wazuh_sync_running": "Er loopt een synchronisatie van deze verbinding. Probeer het opnieuw als die klaar is.",
     "wazuh_bad_query": "De queryparameter {name} is niet geldig.",
     "wazuh_bad_pairs": "Stuur 1 tot {max} paren, elk met een agent_id en een device_id.",
+    "wazuh_fields_taken": "Er bestaat al een apparaatveld met de sleutel {key}. Verwijder het, of laat een andere verbinding de velden beheren.",
     "wazuh_pack_busy": "Er loopt een andere run van het inhoudspakket, of een run die halverwege stopte wordt teruggezet. Probeer het opnieuw als die klaar is.",
     "wazuh_pack_in_work": "Een run van het inhoudspakket werkt aan deze verbinding of moet nog eerdere bestanden terugzetten. Wacht tot die klaar is."
   },
