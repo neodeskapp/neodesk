@@ -1561,7 +1561,10 @@
       "allow_from_env_locked": "İzin verilen ağları ortam dosyasındaki {name} belirler. Orada değiştirin.",
       "totp_passkey_on": "İki adımlı oturum açma bir geçiş anahtarıyla açık",
       "totp_passkey_desc": "Parolayla oturum açarken geçiş anahtarınız istenir. Anahtar yanınızda olmadığında kullanmak için bir doğrulama uygulaması da ekleyebilirsiniz.",
-      "totp_add_app": "Doğrulama uygulaması ekle"
+      "totp_add_app": "Doğrulama uygulaması ekle",
+      "check_icon_type": "SVG, PNG veya WebP bir görsel seçin.",
+      "check_icon_size": "En fazla {text} boyutunda bir görsel seçin.",
+      "check_icon_script": "Bu SVG görseli bir betik veya olay işleyici içeriyor. Bunlar olmayan bir görsel seçin."
     },
     "backup_tab": {
       "create_title": "Yedek oluştur",
@@ -1858,7 +1861,11 @@
       "roles_effect": "Kişi, sağlayıcı üzerinden her oturum açışında rolü alır.",
       "default_role_help": "Grupları aşağıdaki eşlemenin hiçbir kaydıyla eşleşmeyen kişilerin rolü.",
       "role_map_help": "Grup başına bir kayıt: sağlayıcının verdiği adla grup ve üyelerinin aldığı rol. Örneğin neodesk-admins ile Yönetici.",
-      "off_note_page": "Çoklu oturum açma kapalı, bu yüzden bu sayfadaki ayarlar henüz bir şey yapmıyor. Önce bunları doldurup keşfi test edebilirsiniz."
+      "off_note_page": "Çoklu oturum açma kapalı, bu yüzden bu sayfadaki ayarlar henüz bir şey yapmıyor. Önce bunları doldurup keşfi test edebilirsiniz.",
+      "button_icon": "Düğme simgesi",
+      "button_icon_help": "Oturum açma düğmesindeki metnin önünde bir simge: SVG, PNG veya WebP, en fazla {size}. Simge yoksa düğmede yalnızca metin görünür.",
+      "button_icon_remove": "Simgeyi kaldır",
+      "button_icon_set": "ayarlı"
     },
     "mesh": {
       "groups_effect": "Grup eklemek, yeniden adlandırmak ve kaldırmak hemen kaydedilir. Zaten kurulu cihazlar gruplarında kalır.",

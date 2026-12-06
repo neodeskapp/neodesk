@@ -142,6 +142,8 @@ export function enableRequiredTotp(body: { code: string; return?: string }): Pro
 export const OidcStatus = v.looseObject({
 	enabled: v.optional(v.boolean(), false),
 	display_name: v.optional(v.nullable(v.string())),
+	/** The button's icon, a data URL (#lib/util/button-icon.ts); missing without one */
+	button_icon: v.optional(v.string()),
 	prefer_sso: v.optional(v.boolean(), false),
 	local_bypass: v.optional(v.boolean(), false)
 });

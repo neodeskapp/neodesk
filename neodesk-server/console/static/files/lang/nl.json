@@ -1555,7 +1555,10 @@
       "allow_from_env_locked": "{name} in het omgevingsbestand bepaalt de toegestane netwerken. Wijzig het daar.",
       "totp_passkey_on": "Tweestapsaanmelding staat aan met een passkey",
       "totp_passkey_desc": "Bij aanmelden met een wachtwoord wordt om je passkey gevraagd. Je kunt ook een authenticator-app toevoegen, voor als je de passkey niet bij de hand hebt.",
-      "totp_add_app": "Authenticator-app toevoegen"
+      "totp_add_app": "Authenticator-app toevoegen",
+      "check_icon_type": "Kies een SVG-, PNG- of WebP-afbeelding.",
+      "check_icon_size": "Kies een afbeelding van hoogstens {text}.",
+      "check_icon_script": "Deze SVG-afbeelding bevat een script of een event-handler. Kies er een zonder."
     },
     "backup_tab": {
       "create_title": "Een back-up maken",
@@ -1852,7 +1855,11 @@
       "roles_effect": "Een persoon krijgt de rol bij elke keer inloggen via de provider.",
       "default_role_help": "De rol van mensen van wie de groepen bij geen enkel item van de toewijzing hieronder passen.",
       "role_map_help": "Eén item per groep: de groep zoals de provider hem noemt, en de rol die de leden krijgen. Bijvoorbeeld neodesk-admins met Beheerder.",
-      "off_note_page": "Eenmalige aanmelding staat uit, dus de instellingen op deze pagina doen nog niets. U kunt ze eerst invullen en de discovery testen."
+      "off_note_page": "Eenmalige aanmelding staat uit, dus de instellingen op deze pagina doen nog niets. U kunt ze eerst invullen en de discovery testen.",
+      "button_icon": "Pictogram op de knop",
+      "button_icon_help": "Een pictogram voor de tekst op de aanmeldknop: SVG, PNG of WebP, hoogstens {size}. Zonder pictogram toont de knop alleen zijn tekst.",
+      "button_icon_remove": "Pictogram verwijderen",
+      "button_icon_set": "ingesteld"
     },
     "mesh": {
       "groups_effect": "Een groep toevoegen, hernoemen en verwijderen wordt meteen opgeslagen. Apparaten die al geïnstalleerd zijn, blijven in hun groep.",

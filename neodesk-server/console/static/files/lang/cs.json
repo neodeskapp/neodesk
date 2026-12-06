@@ -1557,7 +1557,10 @@
       "allow_from_env_locked": "Povolené sítě nastavuje {name} v souboru prostředí. Změňte to tam.",
       "totp_passkey_on": "Dvoufázové přihlášení je zapnuté s přístupovým klíčem",
       "totp_passkey_desc": "Přihlášení heslem si vyžádá váš přístupový klíč. Můžete přidat i ověřovací aplikaci pro chvíle, kdy klíč nemáte po ruce.",
-      "totp_add_app": "Přidat ověřovací aplikaci"
+      "totp_add_app": "Přidat ověřovací aplikaci",
+      "check_icon_type": "Vyberte obrázek SVG, PNG nebo WebP.",
+      "check_icon_size": "Vyberte obrázek o velikosti nejvýše {text}.",
+      "check_icon_script": "Tento obrázek SVG obsahuje skript nebo obsluhu událostí. Vyberte obrázek bez nich."
     },
     "backup_tab": {
       "create_title": "Vytvořit zálohu",
@@ -1854,7 +1857,11 @@
       "roles_effect": "Osoba dostane roli při každém přihlášení přes poskytovatele.",
       "default_role_help": "Role osob, jejichž skupiny neodpovídají žádné položce mapování níže.",
       "role_map_help": "Jedna položka na skupinu: skupina tak, jak ji pojmenuje poskytovatel, a role, kterou dostanou její členové. Například neodesk-admins s rolí Administrátor.",
-      "off_note_page": "Jednotné přihlášení je vypnuté, takže nastavení na této stránce zatím nic nedělají. Můžete je nejdřív vyplnit a otestovat zjištění."
+      "off_note_page": "Jednotné přihlášení je vypnuté, takže nastavení na této stránce zatím nic nedělají. Můžete je nejdřív vyplnit a otestovat zjištění.",
+      "button_icon": "Ikona tlačítka",
+      "button_icon_help": "Ikona před textem na tlačítku přihlášení: SVG, PNG nebo WebP, nejvýše {size}. Bez ikony tlačítko ukazuje jen svůj text.",
+      "button_icon_remove": "Odebrat ikonu",
+      "button_icon_set": "nastavena"
     },
     "mesh": {
       "groups_effect": "Přidání, přejmenování a odebrání skupiny se uloží hned. Už nainstalovaná zařízení zůstanou ve své skupině.",

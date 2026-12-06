@@ -1561,7 +1561,10 @@
       "allow_from_env_locked": "{name} trong tệp môi trường đặt các mạng được phép. Hãy đổi ở đó.",
       "totp_passkey_on": "Đăng nhập hai bước đang bật bằng khóa truy cập",
       "totp_passkey_desc": "Khi đăng nhập bằng mật khẩu, bảng điều khiển sẽ hỏi khóa truy cập của bạn. Bạn cũng có thể thêm ứng dụng xác thực để dùng khi không có khóa bên mình.",
-      "totp_add_app": "Thêm ứng dụng xác thực"
+      "totp_add_app": "Thêm ứng dụng xác thực",
+      "check_icon_type": "Hãy chọn ảnh SVG, PNG hoặc WebP.",
+      "check_icon_size": "Hãy chọn ảnh không lớn hơn {text}.",
+      "check_icon_script": "Ảnh SVG này có tập lệnh hoặc trình xử lý sự kiện. Hãy chọn ảnh không có chúng."
     },
     "backup_tab": {
       "create_title": "Tạo bản sao lưu",
@@ -1858,7 +1861,11 @@
       "roles_effect": "Một người nhận vai trò ở mỗi lần đăng nhập qua nhà cung cấp.",
       "default_role_help": "Vai trò của những người có nhóm không khớp mục nào trong ánh xạ bên dưới.",
       "role_map_help": "Mỗi nhóm một mục: nhóm theo tên nhà cung cấp đặt, và vai trò mà thành viên nhận được. Ví dụ neodesk-admins với Quản trị viên.",
-      "off_note_page": "Đăng nhập một lần đang tắt nên các cài đặt trên trang này chưa có tác dụng. Bạn có thể điền trước và kiểm tra khám phá."
+      "off_note_page": "Đăng nhập một lần đang tắt nên các cài đặt trên trang này chưa có tác dụng. Bạn có thể điền trước và kiểm tra khám phá.",
+      "button_icon": "Biểu tượng nút",
+      "button_icon_help": "Biểu tượng trước chữ trên nút đăng nhập: SVG, PNG hoặc WebP, tối đa {size}. Không có biểu tượng thì nút chỉ hiện chữ.",
+      "button_icon_remove": "Gỡ biểu tượng",
+      "button_icon_set": "đã đặt"
     },
     "mesh": {
       "groups_effect": "Thêm, đổi tên và xóa nhóm được lưu ngay. Thiết bị đã cài vẫn ở trong nhóm của chúng.",

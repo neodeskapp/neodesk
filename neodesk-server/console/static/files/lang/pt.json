@@ -1555,7 +1555,10 @@
       "allow_from_env_locked": "{name} no ficheiro de ambiente define as redes permitidas. Altere-o lá.",
       "totp_passkey_on": "O início de sessão em dois passos está ativado com uma chave de acesso",
       "totp_passkey_desc": "O início de sessão com senha pede a sua chave de acesso. Também pode adicionar uma app de autenticação, para quando não tiver a chave à mão.",
-      "totp_add_app": "Adicionar uma app de autenticação"
+      "totp_add_app": "Adicionar uma app de autenticação",
+      "check_icon_type": "Escolha uma imagem SVG, PNG ou WebP.",
+      "check_icon_size": "Escolha uma imagem com no máximo {text}.",
+      "check_icon_script": "Esta imagem SVG contém um script ou um processador de eventos. Escolha uma sem eles."
     },
     "backup_tab": {
       "create_title": "Criar uma cópia de segurança",
@@ -1852,7 +1855,11 @@
       "roles_effect": "Uma pessoa recebe a função em cada início de sessão através do fornecedor.",
       "default_role_help": "A função das pessoas cujos grupos não correspondem a nenhuma entrada do mapeamento abaixo.",
       "role_map_help": "Uma entrada por grupo: o grupo como o fornecedor lhe chama, e a função que os seus membros recebem. Por exemplo neodesk-admins com Administrador.",
-      "off_note_page": "O início de sessão único está desativado, por isso as definições desta página ainda não fazem nada. Pode preenchê-las e testar a descoberta primeiro."
+      "off_note_page": "O início de sessão único está desativado, por isso as definições desta página ainda não fazem nada. Pode preenchê-las e testar a descoberta primeiro.",
+      "button_icon": "Ícone do botão",
+      "button_icon_help": "Um ícone antes do texto no botão de início de sessão: SVG, PNG ou WebP, com no máximo {size}. Sem ícone, o botão mostra só o texto.",
+      "button_icon_remove": "Remover o ícone",
+      "button_icon_set": "definido"
     },
     "mesh": {
       "groups_effect": "Adicionar, mudar o nome e remover um grupo guarda de imediato. Os dispositivos já instalados ficam no seu grupo.",

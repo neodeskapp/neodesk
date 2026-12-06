@@ -21,7 +21,7 @@
 <script lang="ts">
 	import { ApiError } from '#lib/api/client.ts';
 	import { getOidc, saveOidc, testOidc } from '#lib/api/settings.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
+	import { formatBytes, formatNumber } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -40,6 +40,8 @@
 	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
 	import { SettingsDraft, saveAndConfirm } from '#lib/ui/settings/draft.svelte.ts';
 	import { SettingsFilter } from '#lib/ui/settings/filter.svelte.ts';
+	import { BUTTON_ICON_MAX } from '#lib/util/button-icon.ts';
+	import ButtonIconPicker from '../ButtonIconPicker.svelte';
 	import PasswordSignInPanel from '../PasswordSignInPanel.svelte';
 	import RoleMapEditor from '../RoleMapEditor.svelte';
 	import SamlPanel from '../SamlPanel.svelte';
@@ -84,6 +86,8 @@
 
 	const onOff = (v: unknown) => (v ? t('settings.side.on') : t('settings.side.off'));
 	const secret = (v: unknown) => (v ? '••••••' : tf('settings_ui.empty', 'empty'));
+	const iconWords = (v: unknown) =>
+		v ? tf('settings.sso.button_icon_set', 'set') : tf('settings_ui.none', 'none');
 	const mapWords = (v: unknown) =>
 		(v as RoleMapRow[])
 			.filter((r) => r.group.trim())
@@ -93,6 +97,7 @@
 	const ROW_IDS: Record<Field, string> = {
 		enabled: 'oidc-enabled',
 		display_name: 'oidc-display-name',
+		button_icon: 'oidc-button-icon',
 		issuer_url: 'oidc-issuer-url',
 		client_id: 'oidc-client-id',
 		client_secret: 'oidc-client-secret',
@@ -117,6 +122,7 @@
 	const LABELS: Record<Field, [string, ((v: unknown) => string)?]> = {
 		enabled: ['settings.oidc_enabled', onOff],
 		display_name: ['settings.oidc_display_name'],
+		button_icon: ['settings.sso.button_icon', iconWords],
 		issuer_url: ['settings.oidc_issuer_url'],
 		client_id: ['settings.oidc_client_id'],
 		client_secret: ['settings.oidc_client_secret', secret],
@@ -153,6 +159,8 @@
 	let refused = $state<Partial<Record<string, string>>>({});
 	let test = $state<{ message: string; tone: 'neutral' | 'ok' | 'error' }>({ message: '', tone: 'neutral' });
 	let testing = $state(false);
+	/** Why a picked icon file was not taken */
+	let iconProblem = $state('');
 
 	const v = $derived(draft.values);
 	const roleNames = $derived(roles.map((r) => r.value));
@@ -422,6 +430,31 @@
 						'The text on the sign-in button. For example Microsoft or Okta.'
 					)
 				)}
+				<SettingRow
+					id="oidc-button-icon"
+					label={t('settings.sso.button_icon')}
+					help={tf(
+						'settings.sso.button_icon_help',
+						'An icon before the text on the sign-in button: SVG, PNG or WebP, at most {size}. Without one the button shows only its text.',
+						{ size: formatBytes(BUTTON_ICON_MAX) }
+					)}
+					changed={draft.isChanged('button_icon')}
+					error={iconProblem || errorOf('button_icon')}
+				>
+					{#snippet control(f)}
+						<ButtonIconPicker
+							id={f.id}
+							describedby={f.describedby}
+							invalid={f.invalid}
+							value={v.button_icon}
+							label={v.display_name.trim()
+								? t('auth.login_sso_with', { provider: v.display_name.trim() })
+								: t('auth.login_sso')}
+							onchange={(icon) => set('button_icon', icon)}
+							onproblem={(message) => (iconProblem = message)}
+						/>
+					{/snippet}
+				</SettingRow>
 				{@render text(
 					'issuer_url',
 					t('settings.oidc_issuer_url'),
