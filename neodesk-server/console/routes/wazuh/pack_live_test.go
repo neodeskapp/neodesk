@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os/exec"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -320,7 +321,16 @@ func alerted(t *testing.T, env map[string]string, adm *admin) int {
 	_, _ = rand.Read(b)
 	mark := "live-" + hex.EncodeToString(b)
 	event := `{"integration":"neodesk","neodesk":{"schema":1,"event":{"type":"session.started","category":"session","action":"session_started"},"device":{"name":"` + mark + `"}}}`
-	adm.api("POST", "/events", map[string]any{"events": []string{event}})
+	var took struct {
+		Data struct {
+			Total int `json:"total_affected_items"`
+		} `json:"data"`
+		Error int `json:"error"`
+	}
+	// The event must be taken before "no alert" means anything
+	if err := json.Unmarshal(adm.api("POST", "/events", map[string]any{"events": []string{event}}), &took); err != nil || took.Error != 0 || took.Data.Total != 1 {
+		t.Fatalf("the manager's API didn't take the event (error %d, %d taken)", took.Error, took.Data.Total)
+	}
 	deadline := time.Now().Add(45 * time.Second)
 	for {
 		out := manager(t, env, "grep -h '"+mark+"' /var/ossec/logs/alerts/alerts.json || true")
@@ -442,6 +452,25 @@ func TestLivePack(t *testing.T) {
 	}
 	// The narrow role may take a moment to show after the setup
 	time.Sleep(5 * time.Second)
+	conn, err := svc.Connection(t.Context(), made.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var policies struct {
+		Data struct {
+			Items []item `json:"affected_items"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(adm.api("GET", "/security/policies?limit=500", nil), &policies)
+	var actions []string
+	for _, p := range policies.Data.Items {
+		if strings.HasPrefix(p.Name, conn.APIUser+"-") {
+			actions = append(actions, p.Policy.Actions...)
+		}
+	}
+	if len(actions) == 0 || slices.Contains(actions, "cluster:restart") || slices.Contains(actions, "manager:restart") != reload {
+		t.Fatalf("the role in Wazuh %s: %v", v, actions)
+	}
 	entries := 0
 	run := func(op string) liveRun {
 		t.Helper()
@@ -665,6 +694,12 @@ func TestLivePack(t *testing.T) {
 	if err != nil || res.Status != http.StatusAccepted {
 		t.Fatalf("the stopped install: %d %v", res.Status, err)
 	}
+	var stopped struct {
+		Data liveRun `json:"data"`
+	}
+	if json.Unmarshal([]byte(res.Body), &stopped) != nil || stopped.Data.ID == "" {
+		t.Fatalf("the stopped install's answer: %s", res.Body)
+	}
 	deadline := time.Now().Add(3 * time.Minute)
 	for adm.read("rules", pack.RulesFile) == nil || bytes.Equal(adm.read("rules", pack.RulesFile), before) {
 		if time.Now().After(deadline) {
@@ -689,12 +724,47 @@ func TestLivePack(t *testing.T) {
 	if got := analysisd(t, env); got != pid {
 		t.Errorf("the recovery job restarted analysisd")
 	}
+	if st.Run.ID != stopped.Data.ID {
+		t.Errorf("the job ended run %s, the stopped one was %s", st.Run.ID, stopped.Data.ID)
+	}
+	var adminUser, runUser string
+	for _, row := range w.AuditRows() {
+		cols := strings.Split(row, "|")
+		switch {
+		case strings.HasPrefix(row, "wazuh_connection_created|"):
+			adminUser = cols[len(cols)-1]
+		case strings.Contains(row, "(run "+stopped.Data.ID+")"):
+			if runUser != "" {
+				t.Errorf("the stopped run has two audit entries")
+			}
+			runUser = cols[len(cols)-1]
+		}
+	}
+	if adminUser == "" || adminUser == "0" || runUser != adminUser {
+		t.Errorf("the stopped run's audit entry names user %q, the admin who started it is %q", runUser, adminUser)
+	}
 	sample("after the recovery")
 	active("after the recovery")
 	svc.SetPackSource(livePack(nil))
 
 	// 7. The removal: the rule and decoder files go, the lists and their
 	// lines stay and are named
+	listBytes := func() map[string]string {
+		out := map[string]string{}
+		for _, l := range lay.lists {
+			out[l] = string(adm.read("lists", l))
+		}
+		return out
+	}
+	listLines := func() string {
+		return manager(t, env, `grep -o '<list>[^<]*</list>' /var/ossec/etc/ossec.conf || true`)
+	}
+	listsBefore, linesBefore := listBytes(), listLines()
+	for _, l := range lay.used {
+		if !strings.Contains(linesBefore, "<list>etc/lists/"+l+"</list>") {
+			t.Fatalf("the container's ossec.conf lacks the line of %s", l)
+		}
+	}
 	removed := run("uninstall")
 	want = map[string]string{"version": "ok", "declare": "warning", "baseline": "ok", "snapshot": "ok", "validate": "ok", "warnings": "ok"}
 	set(want, "read", "ok", lay.plain, lay.needy)
@@ -702,9 +772,20 @@ func TestLivePack(t *testing.T) {
 	expect(t, "the removal", removed, load(want, "removed"), want, false)
 	restarted("the removal")
 	for _, l := range lay.used {
-		if !adm.present("lists", l) || !strings.Contains(removed.lines(), "<list>etc/lists/"+l+"</list>") {
-			t.Errorf("the list %s went, or the removal doesn't name its line", l)
+		if !strings.Contains(removed.lines(), "<list>etc/lists/"+l+"</list>") {
+			t.Errorf("the removal doesn't name the line of %s", l)
 		}
+	}
+	if after := listBytes(); fmt.Sprint(after) != fmt.Sprint(listsBefore) {
+		t.Errorf("the lists changed with the removal")
+	}
+	for l, b := range listsBefore {
+		if b == "" {
+			t.Errorf("the list %s is not on the manager", l)
+		}
+	}
+	if after := listLines(); after != linesBefore {
+		t.Errorf("the <list> lines of ossec.conf changed with the removal:\n%s\nwas:\n%s", after, linesBefore)
 	}
 	for _, f := range append(append([]string(nil), lay.plain...), lay.needy...) {
 		kind := "rules"
