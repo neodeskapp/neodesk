@@ -106923,6 +106923,270 @@
      }
     }
    }
+  },
+  "signin.succeeded": {
+   "post": {
+    "operationId": "webhookSigninSucceeded",
+    "summary": "Someone signed in (audit events go only to targets of the whole console)",
+    "tags": [
+     "integrations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/WebhookPayload"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "event": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "const": "signin.succeeded"
+             },
+             "data": {
+              "$ref": "#/components/schemas/WebhookSigninSucceededData"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Delivered; any other answer is retried"
+     }
+    }
+   }
+  },
+  "signin.failed": {
+   "post": {
+    "operationId": "webhookSigninFailed",
+    "summary": "A sign-in failed (audit events go only to targets of the whole console)",
+    "tags": [
+     "integrations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/WebhookPayload"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "event": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "const": "signin.failed"
+             },
+             "data": {
+              "$ref": "#/components/schemas/WebhookSigninFailedData"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Delivered; any other answer is retried"
+     }
+    }
+   }
+  },
+  "signin.blocked": {
+   "post": {
+    "operationId": "webhookSigninBlocked",
+    "summary": "A sign-in was refused: the account or the address is locked out (audit events go only to targets of the whole console)",
+    "tags": [
+     "integrations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/WebhookPayload"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "event": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "const": "signin.blocked"
+             },
+             "data": {
+              "$ref": "#/components/schemas/WebhookSigninBlockedData"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Delivered; any other answer is retried"
+     }
+    }
+   }
+  },
+  "signin.locked_out": {
+   "post": {
+    "operationId": "webhookSigninLockedOut",
+    "summary": "The failed sign-in that started a lockout (audit events go only to targets of the whole console)",
+    "tags": [
+     "integrations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/WebhookPayload"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "event": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "const": "signin.locked_out"
+             },
+             "data": {
+              "$ref": "#/components/schemas/WebhookSigninLockedOutData"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Delivered; any other answer is retried"
+     }
+    }
+   }
+  },
+  "signin.second_factor_required": {
+   "post": {
+    "operationId": "webhookSigninSecondFactorRequired",
+    "summary": "The password was right and the second factor is asked for (audit events go only to targets of the whole console)",
+    "tags": [
+     "integrations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/WebhookPayload"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "event": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "const": "signin.second_factor_required"
+             },
+             "data": {
+              "$ref": "#/components/schemas/WebhookSigninSecondFactorRequiredData"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Delivered; any other answer is retried"
+     }
+    }
+   }
+  },
+  "signin.second_factor_failed": {
+   "post": {
+    "operationId": "webhookSigninSecondFactorFailed",
+    "summary": "The second factor was wrong or couldn't be checked (audit events go only to targets of the whole console)",
+    "tags": [
+     "integrations"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/WebhookPayload"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "event": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "const": "signin.second_factor_failed"
+             },
+             "data": {
+              "$ref": "#/components/schemas/WebhookSigninSecondFactorFailedData"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Delivered; any other answer is retried"
+     }
+    }
+   }
   }
  },
  "components": {
@@ -107871,7 +108135,8 @@
        },
        "created_at": {
         "type": "string",
-        "description": "When it was written, UTC with microseconds."
+        "description": "When it was written, UTC with microseconds, as the hash chain holds it.",
+        "format": "date-time"
        },
        "user_id": {
         "type": [
@@ -107922,6 +108187,834 @@
     },
     "required": [
      "audit"
+    ]
+   },
+   "WebhookSigninSucceededData": {
+    "type": "object",
+    "description": "data of signin.succeeded. Text fields are always there, empty when not known; a number that isn't known is left out.",
+    "properties": {
+     "audit": {
+      "type": "object",
+      "description": "The sealed audit entry.",
+      "properties": {
+       "id": {
+        "type": "integer",
+        "description": "Id of the entry."
+       },
+       "seq": {
+        "type": "integer",
+        "description": "Its number in the audit chain."
+       },
+       "hash": {
+        "type": "string",
+        "description": "Hash of the entry in the chain, hex."
+       },
+       "prev_hash": {
+        "type": "string",
+        "description": "Hash of the entry before it, hex."
+       },
+       "action": {
+        "type": "string",
+        "description": "The audit action, as in the audit log (settings_update, recording_started and the others)."
+       },
+       "details": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "The entry's details as written, free text; null for none."
+       },
+       "ip_address": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Address of the request that wrote it; null for none."
+       },
+       "created_at": {
+        "type": "string",
+        "description": "When it was written, UTC with microseconds, as the hash chain holds it.",
+        "format": "date-time"
+       },
+       "user_id": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Account that did it; null for the server itself."
+       },
+       "username": {
+        "type": "string",
+        "description": "Name of that account; left out when there is none."
+       },
+       "target_user_id": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Account it was done to; null for none."
+       },
+       "target_username": {
+        "type": "string",
+        "description": "Name of that account; left out when there is none."
+       },
+       "device_id": {
+        "type": "string",
+        "description": "NeoDesk ID of the device the entry is about, the same as the event's device; empty when it names none or the device only claimed the ID."
+       },
+       "org_id": {
+        "type": "string",
+        "description": "Organization the entry is about, the same as the event's organization_id; empty for none."
+       }
+      },
+      "required": [
+       "id",
+       "seq",
+       "hash",
+       "prev_hash",
+       "action",
+       "details",
+       "ip_address",
+       "created_at",
+       "user_id",
+       "target_user_id",
+       "device_id",
+       "org_id"
+      ]
+     },
+     "signin": {
+      "type": "object",
+      "description": "How the sign-in step happened, as far as the entry tells.",
+      "properties": {
+       "method": {
+        "type": "string",
+        "description": "How the account signs in.",
+        "enum": [
+         "password",
+         "ldap",
+         "oidc",
+         "saml",
+         "passkey"
+        ]
+       },
+       "second_factor": {
+        "type": "string",
+        "description": "The second factor given or failed; left out when there was none.",
+        "enum": [
+         "totp",
+         "recovery",
+         "passkey"
+        ]
+       },
+       "channel": {
+        "type": "string",
+        "description": "Where: the web console, the desktop client's account sign-in, or NeoDesk Desktop's operator sign-in.",
+        "enum": [
+         "console",
+         "client",
+         "operator"
+        ]
+       }
+      },
+      "required": [
+       "method",
+       "channel"
+      ]
+     }
+    },
+    "required": [
+     "audit",
+     "signin"
+    ]
+   },
+   "WebhookSigninFailedData": {
+    "type": "object",
+    "description": "data of signin.failed. Text fields are always there, empty when not known; a number that isn't known is left out.",
+    "properties": {
+     "audit": {
+      "type": "object",
+      "description": "The sealed audit entry.",
+      "properties": {
+       "id": {
+        "type": "integer",
+        "description": "Id of the entry."
+       },
+       "seq": {
+        "type": "integer",
+        "description": "Its number in the audit chain."
+       },
+       "hash": {
+        "type": "string",
+        "description": "Hash of the entry in the chain, hex."
+       },
+       "prev_hash": {
+        "type": "string",
+        "description": "Hash of the entry before it, hex."
+       },
+       "action": {
+        "type": "string",
+        "description": "The audit action, as in the audit log (settings_update, recording_started and the others)."
+       },
+       "details": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "The entry's details as written, free text; null for none."
+       },
+       "ip_address": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Address of the request that wrote it; null for none."
+       },
+       "created_at": {
+        "type": "string",
+        "description": "When it was written, UTC with microseconds, as the hash chain holds it.",
+        "format": "date-time"
+       },
+       "user_id": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Account that did it; null for the server itself."
+       },
+       "username": {
+        "type": "string",
+        "description": "Name of that account; left out when there is none."
+       },
+       "target_user_id": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Account it was done to; null for none."
+       },
+       "target_username": {
+        "type": "string",
+        "description": "Name of that account; left out when there is none."
+       },
+       "device_id": {
+        "type": "string",
+        "description": "NeoDesk ID of the device the entry is about, the same as the event's device; empty when it names none or the device only claimed the ID."
+       },
+       "org_id": {
+        "type": "string",
+        "description": "Organization the entry is about, the same as the event's organization_id; empty for none."
+       }
+      },
+      "required": [
+       "id",
+       "seq",
+       "hash",
+       "prev_hash",
+       "action",
+       "details",
+       "ip_address",
+       "created_at",
+       "user_id",
+       "target_user_id",
+       "device_id",
+       "org_id"
+      ]
+     },
+     "signin": {
+      "type": "object",
+      "description": "How the sign-in step happened, as far as the entry tells.",
+      "properties": {
+       "method": {
+        "type": "string",
+        "description": "How the account signs in.",
+        "enum": [
+         "password",
+         "ldap",
+         "oidc",
+         "saml",
+         "passkey"
+        ]
+       },
+       "second_factor": {
+        "type": "string",
+        "description": "The second factor given or failed; left out when there was none.",
+        "enum": [
+         "totp",
+         "recovery",
+         "passkey"
+        ]
+       },
+       "channel": {
+        "type": "string",
+        "description": "Where: the web console, the desktop client's account sign-in, or NeoDesk Desktop's operator sign-in.",
+        "enum": [
+         "console",
+         "client",
+         "operator"
+        ]
+       }
+      },
+      "required": [
+       "method",
+       "channel"
+      ]
+     }
+    },
+    "required": [
+     "audit",
+     "signin"
+    ]
+   },
+   "WebhookSigninBlockedData": {
+    "type": "object",
+    "description": "data of signin.blocked. Text fields are always there, empty when not known; a number that isn't known is left out.",
+    "properties": {
+     "audit": {
+      "type": "object",
+      "description": "The sealed audit entry.",
+      "properties": {
+       "id": {
+        "type": "integer",
+        "description": "Id of the entry."
+       },
+       "seq": {
+        "type": "integer",
+        "description": "Its number in the audit chain."
+       },
+       "hash": {
+        "type": "string",
+        "description": "Hash of the entry in the chain, hex."
+       },
+       "prev_hash": {
+        "type": "string",
+        "description": "Hash of the entry before it, hex."
+       },
+       "action": {
+        "type": "string",
+        "description": "The audit action, as in the audit log (settings_update, recording_started and the others)."
+       },
+       "details": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "The entry's details as written, free text; null for none."
+       },
+       "ip_address": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Address of the request that wrote it; null for none."
+       },
+       "created_at": {
+        "type": "string",
+        "description": "When it was written, UTC with microseconds, as the hash chain holds it.",
+        "format": "date-time"
+       },
+       "user_id": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Account that did it; null for the server itself."
+       },
+       "username": {
+        "type": "string",
+        "description": "Name of that account; left out when there is none."
+       },
+       "target_user_id": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Account it was done to; null for none."
+       },
+       "target_username": {
+        "type": "string",
+        "description": "Name of that account; left out when there is none."
+       },
+       "device_id": {
+        "type": "string",
+        "description": "NeoDesk ID of the device the entry is about, the same as the event's device; empty when it names none or the device only claimed the ID."
+       },
+       "org_id": {
+        "type": "string",
+        "description": "Organization the entry is about, the same as the event's organization_id; empty for none."
+       }
+      },
+      "required": [
+       "id",
+       "seq",
+       "hash",
+       "prev_hash",
+       "action",
+       "details",
+       "ip_address",
+       "created_at",
+       "user_id",
+       "target_user_id",
+       "device_id",
+       "org_id"
+      ]
+     },
+     "signin": {
+      "type": "object",
+      "description": "How the sign-in step happened, as far as the entry tells.",
+      "properties": {
+       "method": {
+        "type": "string",
+        "description": "How the account signs in.",
+        "enum": [
+         "password",
+         "ldap",
+         "oidc",
+         "saml",
+         "passkey"
+        ]
+       },
+       "second_factor": {
+        "type": "string",
+        "description": "The second factor given or failed; left out when there was none.",
+        "enum": [
+         "totp",
+         "recovery",
+         "passkey"
+        ]
+       },
+       "channel": {
+        "type": "string",
+        "description": "Where: the web console, the desktop client's account sign-in, or NeoDesk Desktop's operator sign-in.",
+        "enum": [
+         "console",
+         "client",
+         "operator"
+        ]
+       }
+      },
+      "required": [
+       "method",
+       "channel"
+      ]
+     }
+    },
+    "required": [
+     "audit",
+     "signin"
+    ]
+   },
+   "WebhookSigninLockedOutData": {
+    "type": "object",
+    "description": "data of signin.locked_out. Text fields are always there, empty when not known; a number that isn't known is left out.",
+    "properties": {
+     "audit": {
+      "type": "object",
+      "description": "The sealed audit entry.",
+      "properties": {
+       "id": {
+        "type": "integer",
+        "description": "Id of the entry."
+       },
+       "seq": {
+        "type": "integer",
+        "description": "Its number in the audit chain."
+       },
+       "hash": {
+        "type": "string",
+        "description": "Hash of the entry in the chain, hex."
+       },
+       "prev_hash": {
+        "type": "string",
+        "description": "Hash of the entry before it, hex."
+       },
+       "action": {
+        "type": "string",
+        "description": "The audit action, as in the audit log (settings_update, recording_started and the others)."
+       },
+       "details": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "The entry's details as written, free text; null for none."
+       },
+       "ip_address": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Address of the request that wrote it; null for none."
+       },
+       "created_at": {
+        "type": "string",
+        "description": "When it was written, UTC with microseconds, as the hash chain holds it.",
+        "format": "date-time"
+       },
+       "user_id": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Account that did it; null for the server itself."
+       },
+       "username": {
+        "type": "string",
+        "description": "Name of that account; left out when there is none."
+       },
+       "target_user_id": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Account it was done to; null for none."
+       },
+       "target_username": {
+        "type": "string",
+        "description": "Name of that account; left out when there is none."
+       },
+       "device_id": {
+        "type": "string",
+        "description": "NeoDesk ID of the device the entry is about, the same as the event's device; empty when it names none or the device only claimed the ID."
+       },
+       "org_id": {
+        "type": "string",
+        "description": "Organization the entry is about, the same as the event's organization_id; empty for none."
+       }
+      },
+      "required": [
+       "id",
+       "seq",
+       "hash",
+       "prev_hash",
+       "action",
+       "details",
+       "ip_address",
+       "created_at",
+       "user_id",
+       "target_user_id",
+       "device_id",
+       "org_id"
+      ]
+     },
+     "signin": {
+      "type": "object",
+      "description": "How the sign-in step happened, as far as the entry tells.",
+      "properties": {
+       "method": {
+        "type": "string",
+        "description": "How the account signs in.",
+        "enum": [
+         "password",
+         "ldap",
+         "oidc",
+         "saml",
+         "passkey"
+        ]
+       },
+       "second_factor": {
+        "type": "string",
+        "description": "The second factor given or failed; left out when there was none.",
+        "enum": [
+         "totp",
+         "recovery",
+         "passkey"
+        ]
+       },
+       "channel": {
+        "type": "string",
+        "description": "Where: the web console, the desktop client's account sign-in, or NeoDesk Desktop's operator sign-in.",
+        "enum": [
+         "console",
+         "client",
+         "operator"
+        ]
+       }
+      },
+      "required": [
+       "method",
+       "channel"
+      ]
+     }
+    },
+    "required": [
+     "audit",
+     "signin"
+    ]
+   },
+   "WebhookSigninSecondFactorRequiredData": {
+    "type": "object",
+    "description": "data of signin.second_factor_required. Text fields are always there, empty when not known; a number that isn't known is left out.",
+    "properties": {
+     "audit": {
+      "type": "object",
+      "description": "The sealed audit entry.",
+      "properties": {
+       "id": {
+        "type": "integer",
+        "description": "Id of the entry."
+       },
+       "seq": {
+        "type": "integer",
+        "description": "Its number in the audit chain."
+       },
+       "hash": {
+        "type": "string",
+        "description": "Hash of the entry in the chain, hex."
+       },
+       "prev_hash": {
+        "type": "string",
+        "description": "Hash of the entry before it, hex."
+       },
+       "action": {
+        "type": "string",
+        "description": "The audit action, as in the audit log (settings_update, recording_started and the others)."
+       },
+       "details": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "The entry's details as written, free text; null for none."
+       },
+       "ip_address": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Address of the request that wrote it; null for none."
+       },
+       "created_at": {
+        "type": "string",
+        "description": "When it was written, UTC with microseconds, as the hash chain holds it.",
+        "format": "date-time"
+       },
+       "user_id": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Account that did it; null for the server itself."
+       },
+       "username": {
+        "type": "string",
+        "description": "Name of that account; left out when there is none."
+       },
+       "target_user_id": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Account it was done to; null for none."
+       },
+       "target_username": {
+        "type": "string",
+        "description": "Name of that account; left out when there is none."
+       },
+       "device_id": {
+        "type": "string",
+        "description": "NeoDesk ID of the device the entry is about, the same as the event's device; empty when it names none or the device only claimed the ID."
+       },
+       "org_id": {
+        "type": "string",
+        "description": "Organization the entry is about, the same as the event's organization_id; empty for none."
+       }
+      },
+      "required": [
+       "id",
+       "seq",
+       "hash",
+       "prev_hash",
+       "action",
+       "details",
+       "ip_address",
+       "created_at",
+       "user_id",
+       "target_user_id",
+       "device_id",
+       "org_id"
+      ]
+     },
+     "signin": {
+      "type": "object",
+      "description": "How the sign-in step happened, as far as the entry tells.",
+      "properties": {
+       "method": {
+        "type": "string",
+        "description": "How the account signs in.",
+        "enum": [
+         "password",
+         "ldap",
+         "oidc",
+         "saml",
+         "passkey"
+        ]
+       },
+       "second_factor": {
+        "type": "string",
+        "description": "The second factor given or failed; left out when there was none.",
+        "enum": [
+         "totp",
+         "recovery",
+         "passkey"
+        ]
+       },
+       "channel": {
+        "type": "string",
+        "description": "Where: the web console, the desktop client's account sign-in, or NeoDesk Desktop's operator sign-in.",
+        "enum": [
+         "console",
+         "client",
+         "operator"
+        ]
+       }
+      },
+      "required": [
+       "method",
+       "channel"
+      ]
+     }
+    },
+    "required": [
+     "audit",
+     "signin"
+    ]
+   },
+   "WebhookSigninSecondFactorFailedData": {
+    "type": "object",
+    "description": "data of signin.second_factor_failed. Text fields are always there, empty when not known; a number that isn't known is left out.",
+    "properties": {
+     "audit": {
+      "type": "object",
+      "description": "The sealed audit entry.",
+      "properties": {
+       "id": {
+        "type": "integer",
+        "description": "Id of the entry."
+       },
+       "seq": {
+        "type": "integer",
+        "description": "Its number in the audit chain."
+       },
+       "hash": {
+        "type": "string",
+        "description": "Hash of the entry in the chain, hex."
+       },
+       "prev_hash": {
+        "type": "string",
+        "description": "Hash of the entry before it, hex."
+       },
+       "action": {
+        "type": "string",
+        "description": "The audit action, as in the audit log (settings_update, recording_started and the others)."
+       },
+       "details": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "The entry's details as written, free text; null for none."
+       },
+       "ip_address": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Address of the request that wrote it; null for none."
+       },
+       "created_at": {
+        "type": "string",
+        "description": "When it was written, UTC with microseconds, as the hash chain holds it.",
+        "format": "date-time"
+       },
+       "user_id": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Account that did it; null for the server itself."
+       },
+       "username": {
+        "type": "string",
+        "description": "Name of that account; left out when there is none."
+       },
+       "target_user_id": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "Account it was done to; null for none."
+       },
+       "target_username": {
+        "type": "string",
+        "description": "Name of that account; left out when there is none."
+       },
+       "device_id": {
+        "type": "string",
+        "description": "NeoDesk ID of the device the entry is about, the same as the event's device; empty when it names none or the device only claimed the ID."
+       },
+       "org_id": {
+        "type": "string",
+        "description": "Organization the entry is about, the same as the event's organization_id; empty for none."
+       }
+      },
+      "required": [
+       "id",
+       "seq",
+       "hash",
+       "prev_hash",
+       "action",
+       "details",
+       "ip_address",
+       "created_at",
+       "user_id",
+       "target_user_id",
+       "device_id",
+       "org_id"
+      ]
+     },
+     "signin": {
+      "type": "object",
+      "description": "How the sign-in step happened, as far as the entry tells.",
+      "properties": {
+       "method": {
+        "type": "string",
+        "description": "How the account signs in.",
+        "enum": [
+         "password",
+         "ldap",
+         "oidc",
+         "saml",
+         "passkey"
+        ]
+       },
+       "second_factor": {
+        "type": "string",
+        "description": "The second factor given or failed; left out when there was none.",
+        "enum": [
+         "totp",
+         "recovery",
+         "passkey"
+        ]
+       },
+       "channel": {
+        "type": "string",
+        "description": "Where: the web console, the desktop client's account sign-in, or NeoDesk Desktop's operator sign-in.",
+        "enum": [
+         "console",
+         "client",
+         "operator"
+        ]
+       }
+      },
+      "required": [
+       "method",
+       "channel"
+      ]
+     }
+    },
+    "required": [
+     "audit",
+     "signin"
     ]
    },
    "AccessPolicy": {
