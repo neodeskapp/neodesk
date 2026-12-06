@@ -2592,7 +2592,6 @@
         "action_device_token_refused": "Device tokens refused repeatedly",
         "action_wazuh_events_changed": "Settings for sending events to Wazuh changed",
         "action_wazuh_events_tested": "Delivery of events to Wazuh tested",
-        "action_wazuh_manager_restarted": "Wazuh: manager restarted",
         "action_wazuh_pack_install_failed": "Wazuh: content pack install failed",
         "action_wazuh_pack_installed": "Wazuh: content pack installed",
         "action_wazuh_pack_uninstall_failed": "Wazuh: content pack removal failed",
@@ -11765,7 +11764,8 @@
         "min_version_whole_number": "min_version must be a whole number from 0 to {max}",
         "wazuh_setup_running": "A setup or a removal is working on this connection. Try again when it is done.",
         "wazuh_connection_changed_meanwhile": "The connection changed meanwhile. Load it again and repeat the change.",
-        "wazuh_manager_busy": "Another connection to this Wazuh manager has an unfinished change of the content pack. Finish or undo it there first."
+        "wazuh_pack_busy": "Another run of the content pack is working, or one that stopped half way is being put back. Try again when it has ended.",
+        "wazuh_pack_in_work": "A run of the content pack is working on this connection, or still has files of before to put back. Wait until it has ended."
     },
     "wazuh": {
         "title": "Wazuh",

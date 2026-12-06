@@ -2584,7 +2584,6 @@
     "action_device_token_refused": "Tokens de dispositivo rechazados repetidamente",
     "action_wazuh_events_changed": "Se cambió la configuración del envío de eventos a Wazuh",
     "action_wazuh_events_tested": "Se probó el envío de eventos a Wazuh",
-    "action_wazuh_manager_restarted": "Wazuh: manager reiniciado",
     "action_wazuh_pack_install_failed": "Wazuh: error al instalar el paquete de contenido",
     "action_wazuh_pack_installed": "Wazuh: paquete de contenido instalado",
     "action_wazuh_pack_uninstall_failed": "Wazuh: error al eliminar el paquete de contenido",
@@ -11765,7 +11764,8 @@
     "min_version_whole_number": "min_version debe ser un número entero de 0 a {max}",
     "wazuh_setup_running": "Una configuración o una eliminación está en curso en esta conexión. Inténtalo de nuevo cuando termine.",
     "wazuh_connection_changed_meanwhile": "La conexión cambió mientras tanto. Vuelve a cargarla y repite el cambio.",
-    "wazuh_manager_busy": "Otra conexión a este manager de Wazuh tiene un cambio del paquete de contenido sin terminar. Termínalo o deshazlo primero allí."
+    "wazuh_pack_busy": "Otra ejecución del paquete de contenido está en curso, o se está restaurando una que se detuvo a medias. Inténtalo de nuevo cuando haya terminado.",
+    "wazuh_pack_in_work": "Una ejecución del paquete de contenido está trabajando en esta conexión o aún tiene que restaurar archivos anteriores. Espera a que termine."
   },
   "wazuh": {
     "title": "Wazuh",

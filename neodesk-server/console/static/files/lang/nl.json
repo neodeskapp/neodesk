@@ -2584,7 +2584,6 @@
     "action_device_token_refused": "Apparaattokens herhaaldelijk geweigerd",
     "action_wazuh_events_changed": "Instellingen voor het verzenden van gebeurtenissen naar Wazuh gewijzigd",
     "action_wazuh_events_tested": "Verzending van gebeurtenissen naar Wazuh getest",
-    "action_wazuh_manager_restarted": "Wazuh: manager opnieuw gestart",
     "action_wazuh_pack_install_failed": "Wazuh: installatie van inhoudspakket mislukt",
     "action_wazuh_pack_installed": "Wazuh: inhoudspakket geïnstalleerd",
     "action_wazuh_pack_uninstall_failed": "Wazuh: verwijderen van inhoudspakket mislukt",
@@ -11765,7 +11764,8 @@
     "min_version_whole_number": "min_version moet een geheel getal van 0 tot {max} zijn",
     "wazuh_setup_running": "Er loopt een installatie of verwijdering voor deze verbinding. Probeer het opnieuw als die klaar is.",
     "wazuh_connection_changed_meanwhile": "De verbinding is intussen gewijzigd. Laad haar opnieuw en herhaal de wijziging.",
-    "wazuh_manager_busy": "Een andere verbinding met deze Wazuh-manager heeft een onvoltooide wijziging van het inhoudspakket. Rond die daar eerst af of draai die terug."
+    "wazuh_pack_busy": "Er loopt een andere run van het inhoudspakket, of een run die halverwege stopte wordt teruggezet. Probeer het opnieuw als die klaar is.",
+    "wazuh_pack_in_work": "Een run van het inhoudspakket werkt aan deze verbinding of moet nog eerdere bestanden terugzetten. Wacht tot die klaar is."
   },
   "wazuh": {
     "title": "Wazuh",

@@ -2584,7 +2584,6 @@
     "action_device_token_refused": "设备令牌多次被拒绝",
     "action_wazuh_events_changed": "已更改向 Wazuh 发送事件的设置",
     "action_wazuh_events_tested": "已测试向 Wazuh 发送事件",
-    "action_wazuh_manager_restarted": "Wazuh：已重启管理器",
     "action_wazuh_pack_install_failed": "Wazuh：内容包安装失败",
     "action_wazuh_pack_installed": "Wazuh：已安装内容包",
     "action_wazuh_pack_uninstall_failed": "Wazuh：内容包移除失败",
@@ -11765,7 +11764,8 @@
     "min_version_whole_number": "min_version 必须是 0 到 {max} 之间的整数",
     "wazuh_setup_running": "此连接正在进行设置或删除。完成后请重试。",
     "wazuh_connection_changed_meanwhile": "在此期间连接已更改。请重新加载并重复更改。",
-    "wazuh_manager_busy": "到此 Wazuh 管理器的另一个连接有未完成的内容包更改。请先在那里完成或撤销它。"
+    "wazuh_pack_busy": "内容包的另一次运行正在进行，或正在还原中途停止的运行。请在其结束后重试。",
+    "wazuh_pack_in_work": "内容包的运行正在此连接上进行，或仍需放回之前的文件。请等待其结束。"
   },
   "wazuh": {
     "title": "Wazuh",

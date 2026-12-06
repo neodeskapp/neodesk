@@ -2588,7 +2588,6 @@
     "action_device_token_refused": "Tokeny urządzeń wielokrotnie odrzucone",
     "action_wazuh_events_changed": "Zmieniono ustawienia wysyłania zdarzeń do Wazuh",
     "action_wazuh_events_tested": "Przetestowano wysyłanie zdarzeń do Wazuh",
-    "action_wazuh_manager_restarted": "Wazuh: uruchomiono ponownie managera",
     "action_wazuh_pack_install_failed": "Wazuh: instalacja pakietu treści nie powiodła się",
     "action_wazuh_pack_installed": "Wazuh: zainstalowano pakiet treści",
     "action_wazuh_pack_uninstall_failed": "Wazuh: usunięcie pakietu treści nie powiodło się",
@@ -11895,7 +11894,8 @@
     "min_version_whole_number": "min_version musi być liczbą całkowitą od 0 do {max}",
     "wazuh_setup_running": "Na tym połączeniu trwa konfiguracja lub usuwanie. Spróbuj ponownie, gdy się zakończy.",
     "wazuh_connection_changed_meanwhile": "Połączenie zmieniło się w międzyczasie. Wczytaj je ponownie i powtórz zmianę.",
-    "wazuh_manager_busy": "Inne połączenie z tym managerem Wazuh ma niedokończoną zmianę pakietu treści. Najpierw ją dokończ lub cofnij."
+    "wazuh_pack_busy": "Trwa inne uruchomienie pakietu treści albo przywracane jest uruchomienie, które zatrzymało się w połowie. Spróbuj ponownie, gdy się zakończy.",
+    "wazuh_pack_in_work": "Uruchomienie pakietu treści pracuje na tym połączeniu albo musi jeszcze przywrócić wcześniejsze pliki. Poczekaj, aż się zakończy."
   },
   "wazuh": {
     "title": "Wazuh",

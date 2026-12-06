@@ -2590,7 +2590,6 @@
     "action_device_token_refused": "Mã thông báo thiết bị bị từ chối nhiều lần",
     "action_wazuh_events_changed": "Đã thay đổi cài đặt gửi sự kiện đến Wazuh",
     "action_wazuh_events_tested": "Đã kiểm tra việc gửi sự kiện đến Wazuh",
-    "action_wazuh_manager_restarted": "Wazuh: đã khởi động lại manager",
     "action_wazuh_pack_install_failed": "Wazuh: cài gói nội dung thất bại",
     "action_wazuh_pack_installed": "Wazuh: đã cài gói nội dung",
     "action_wazuh_pack_uninstall_failed": "Wazuh: gỡ gói nội dung thất bại",
@@ -11771,7 +11770,8 @@
     "min_version_whole_number": "min_version phải là số nguyên từ 0 đến {max}",
     "wazuh_setup_running": "Một thao tác thiết lập hoặc xóa đang chạy trên kết nối này. Hãy thử lại khi hoàn tất.",
     "wazuh_connection_changed_meanwhile": "Kết nối đã thay đổi trong lúc đó. Hãy tải lại và thực hiện lại thay đổi.",
-    "wazuh_manager_busy": "Một kết nối khác tới manager Wazuh này có một thay đổi gói nội dung chưa xong. Hãy hoàn tất hoặc hoàn tác ở đó trước."
+    "wazuh_pack_busy": "Một lần chạy khác của gói nội dung đang hoạt động, hoặc một lần chạy dừng giữa chừng đang được khôi phục. Hãy thử lại khi nó kết thúc.",
+    "wazuh_pack_in_work": "Một lần chạy của gói nội dung đang hoạt động trên kết nối này, hoặc vẫn phải đặt lại các tệp trước đó. Hãy đợi đến khi nó kết thúc."
   },
   "wazuh": {
     "title": "Wazuh",

@@ -2597,7 +2597,6 @@
     "action_device_token_refused": "رُفضت رموز الأجهزة مرارًا",
     "action_wazuh_events_changed": "تغيرت إعدادات إرسال الأحداث إلى Wazuh",
     "action_wazuh_events_tested": "تم اختبار إرسال الأحداث إلى Wazuh",
-    "action_wazuh_manager_restarted": "Wazuh: أُعيد تشغيل المدير",
     "action_wazuh_pack_install_failed": "Wazuh: فشل تثبيت حزمة المحتوى",
     "action_wazuh_pack_installed": "Wazuh: ثُبّتت حزمة المحتوى",
     "action_wazuh_pack_uninstall_failed": "Wazuh: فشلت إزالة حزمة المحتوى",
@@ -11985,7 +11984,8 @@
     "min_version_whole_number": "يجب أن يكون min_version عددًا صحيحًا من 0 إلى {max}",
     "wazuh_setup_running": "يعمل إعداد أو إزالة على هذا الاتصال الآن. حاول مجددًا عند انتهائه.",
     "wazuh_connection_changed_meanwhile": "تغيّر الاتصال في هذه الأثناء. حمّله مجددًا وكرّر التغيير.",
-    "wazuh_manager_busy": "لدى اتصال آخر بمدير Wazuh هذا تغيير غير مكتمل في حزمة المحتوى. أكمله أو تراجع عنه هناك أولًا."
+    "wazuh_pack_busy": "تعمل الآن عملية أخرى لحزمة المحتوى، أو تُستعاد عملية توقفت في منتصفها. حاول مرة أخرى عندما تنتهي.",
+    "wazuh_pack_in_work": "تعمل عملية لحزمة المحتوى على هذا الاتصال، أو لا تزال لديها ملفات سابقة يجب إرجاعها. انتظر حتى تنتهي."
   },
   "wazuh": {
     "title": "Wazuh",

@@ -2590,7 +2590,6 @@
     "action_device_token_refused": "डिवाइस टोकन बार-बार अस्वीकार किए गए",
     "action_wazuh_events_changed": "Wazuh को इवेंट भेजने की सेटिंग बदली गई",
     "action_wazuh_events_tested": "Wazuh को इवेंट भेजने का परीक्षण किया गया",
-    "action_wazuh_manager_restarted": "Wazuh: मैनेजर रीस्टार्ट किया गया",
     "action_wazuh_pack_install_failed": "Wazuh: कंटेंट पैक इंस्टॉल नहीं हुआ",
     "action_wazuh_pack_installed": "Wazuh: कंटेंट पैक इंस्टॉल किया गया",
     "action_wazuh_pack_uninstall_failed": "Wazuh: कंटेंट पैक नहीं हटा",
@@ -11771,7 +11770,8 @@
     "min_version_whole_number": "min_version 0 से {max} तक की पूर्ण संख्या होनी चाहिए",
     "wazuh_setup_running": "इस कनेक्शन पर अभी सेटअप या हटाना चल रहा है। पूरा होने पर फिर से कोशिश करें।",
     "wazuh_connection_changed_meanwhile": "इस बीच कनेक्शन बदल गया। इसे फिर से लोड करें और बदलाव दोहराएँ।",
-    "wazuh_manager_busy": "इस Wazuh मैनेजर से दूसरे कनेक्शन पर कंटेंट पैक का एक अधूरा बदलाव है। पहले उसे वहाँ पूरा करें या वापस लें।"
+    "wazuh_pack_busy": "कंटेंट पैक का एक और रन चल रहा है, या बीच में रुका एक रन वापस किया जा रहा है। उसके खत्म होने पर फिर से कोशिश करें।",
+    "wazuh_pack_in_work": "इस कनेक्शन पर कंटेंट पैक का एक रन चल रहा है, या उसे अभी पहले की फ़ाइलें वापस रखनी हैं। उसके खत्म होने तक प्रतीक्षा करें।"
   },
   "wazuh": {
     "title": "Wazuh",
