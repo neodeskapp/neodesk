@@ -487,6 +487,7 @@ func (s *Server) sweepStaleFleetRuns() {
 		if !s.finishFleetRun(task, run) {
 			continue // an answer came first
 		}
+		s.wazuhRunAnswered(run.DeviceID, run, "", nil)
 		if task != nil && run.Attempt <= task.Retries && run.Batch == task.Batch && !wasPending {
 			_ = s.retryFleetRun("fleet-retry", task, run)
 		}

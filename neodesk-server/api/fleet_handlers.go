@@ -699,7 +699,9 @@ func (s *Server) handleGetFleetTask(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleUpdateFleetTask(w http.ResponseWriter, r *http.Request) {
 	task := s.fleetTaskFor(w, r)
-	if task == nil {
+	// A stored wazuh_agent task is refused before any edit applies: a
+	// changed type would make it an ordinary task
+	if task == nil || refuseWazuhAgentTask(w, task) {
 		return
 	}
 	body, ok := readFleetBody(w, r)
@@ -902,6 +904,7 @@ func (s *Server) handleCancelFleetTask(w http.ResponseWriter, r *http.Request) {
 			run.Output = note
 			if s.finishFleetRun(task, run) {
 				cancelled++
+				s.wazuhRunAnswered(run.DeviceID, run, "", nil)
 			}
 		}
 	}

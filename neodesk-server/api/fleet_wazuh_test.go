@@ -1,6 +1,8 @@
 package api
 
 import (
+	"bytes"
+	"crypto/ed25519"
 	"encoding/json"
 	"net/http"
 	"strconv"
@@ -19,11 +21,14 @@ type fakeWazuhJobs struct {
 	key      string
 	runID    int64
 	answered []WazuhAgentRun
+	// deviceKeys are the signing keys the enrolments were asked with
+	deviceKeys [][]byte
 }
 
-func (f *fakeWazuhJobs) Enrolment(deviceID string, runID int64, job json.RawMessage) json.RawMessage {
+func (f *fakeWazuhJobs) Enrolment(deviceID string, runID int64, job json.RawMessage, deviceKey []byte) json.RawMessage {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.deviceKeys = append(f.deviceKeys, deviceKey)
 	if runID != f.runID || f.key == "" {
 		return nil
 	}
@@ -103,6 +108,12 @@ func TestWazuhAgentTaskCarriesItsKeyOnlyInTheSealedAnswer(t *testing.T) {
 	if job == nil {
 		t.Fatalf("no wazuh_agent job in %v", sealed["telemetry_commands"])
 	}
+	jobs.mu.Lock()
+	keys := append([][]byte(nil), jobs.deviceKeys...)
+	jobs.mu.Unlock()
+	if len(keys) == 0 || !bytes.Equal(keys[len(keys)-1], devicePriv.Public().(ed25519.PublicKey)) {
+		t.Fatal("the enrolment wasn't asked with the device's pinned signing key")
+	}
 	enrolment, _ := job["enrolment"].(map[string]any)
 	if enrolment["key"] != jobs.key || enrolment["agent_id"] != "017" || job["action"] != "ensure" {
 		t.Fatalf("job %v", job)
@@ -146,10 +157,81 @@ func TestWazuhAgentTasksAreTheWazuhServicesOnly(t *testing.T) {
 			t.Errorf("%s %s: %d %s", c.method, c.path, status, text)
 		}
 	}
-	if status, text := asConsole(t, srv, http.MethodPut, path, `{"name":"renamed"}`); status != http.StatusBadRequest || !strings.Contains(text, "Wazuh agent action") {
-		t.Errorf("update: %d %s", status, text)
+	// A change, also one that would make it an ordinary script task, is
+	// refused before it applies
+	for _, body := range []string{`{"name":"renamed"}`, `{"name":"x","type":"script","script":"echo hi","targets":"PEERAAA1"}`} {
+		if status, text := asConsole(t, srv, http.MethodPut, path, body); status != http.StatusConflict || !strings.Contains(text, "wazuh_agent_task") {
+			t.Errorf("update %s: %d %s", body, status, text)
+		}
+	}
+	stored, err := srv.db.Fleet().GetFleetTask(taskID)
+	if err != nil || stored.Type != FleetTypeWazuhAgent || stored.Name != "Install the Wazuh agent" || stored.Script != wazuhTestJob {
+		t.Errorf("the stored task changed: %+v %v", stored, err)
 	}
 	if status, _ := asConsole(t, srv, http.MethodGet, path, ""); status != http.StatusOK {
 		t.Errorf("get: %d", status)
+	}
+}
+
+// A verified heartbeat that names no response key gets no command: its
+// answer goes out in clear, so commands stay queued until a heartbeat
+// with a key the device signed comes.
+func TestCommandsGoOutOnlyInASealedAnswer(t *testing.T) {
+	srv, deviceID, deviceUUID, devicePriv, responsePub, responsePriv := newConnectionModeFixture(t)
+	payload := desktopIdentity(deviceID, deviceUUID, "")
+	if _, err := srv.queueFleetCommand(deviceID, fleetRunCommand, map[string]any{"run_id": 1, "type": "script", "script": "echo secret-script"}, time.Hour); err != nil {
+		t.Fatal(err)
+	}
+	plain := postHeartbeat(t, srv, deviceID, deviceUUID, sealClientHeartbeat(t, srv, deviceID, devicePriv, 1, payload, nil))
+	if raw, _ := json.Marshal(plain); strings.Contains(string(raw), "secret-script") || plain["telemetry_commands"] != nil {
+		t.Fatalf("an answer without a response key carries commands: %s", raw)
+	}
+	if _, sealed := plain["neodesk_envelope"]; sealed {
+		t.Fatal("the answer without a response key is sealed: the test doesn't test the plain branch")
+	}
+	if len(commandsNamed(t, srv.db, deviceID, fleetRunCommand)) != 1 {
+		t.Fatal("the command was taken off the queue")
+	}
+	resp := postHeartbeat(t, srv, deviceID, deviceUUID, sealClientHeartbeat(t, srv, deviceID, devicePriv, 2, payload, responsePub))
+	sealed := openSealedHeartbeat(t, srv, resp, responsePriv)
+	if commands, _ := sealed["telemetry_commands"].([]any); len(commands) != 1 {
+		t.Fatalf("the sealed answer has %v", sealed["telemetry_commands"])
+	}
+}
+
+// A cancel and a timeout reach the Wazuh service like an answer; a run
+// the service withdraws never reaches its device.
+func TestWazuhAgentRunEndsReachTheService(t *testing.T) {
+	srv, _ := fleetServer(t)
+	jobs := &fakeWazuhJobs{}
+	srv.SetWazuhAgentJobs(jobs)
+	taskID, runID, err := srv.QueueWazuhAgentTask("", "org-a", "PEERAAA1", "Install the Wazuh agent", json.RawMessage(wazuhTestJob))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if status, text := asConsole(t, srv, http.MethodPost, "/api/fleet/tasks/"+strconv.FormatInt(taskID, 10)+"/cancel", ""); status != http.StatusOK {
+		t.Fatalf("cancel: %d %s", status, text)
+	}
+	jobs.mu.Lock()
+	got := append([]WazuhAgentRun(nil), jobs.answered...)
+	jobs.mu.Unlock()
+	if len(got) != 1 || got[0].RunID != runID || got[0].Status != db.FleetRunCancelled || got[0].Answer != "" {
+		t.Fatalf("after the cancel: %+v", got)
+	}
+	taskID, runID, err = srv.QueueWazuhAgentTask("", "org-a", "PEERBBB2", "Install the Wazuh agent", json.RawMessage(wazuhTestJob))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(commandsNamed(t, srv.db, "PEERBBB2", fleetRunCommand)) != 1 {
+		t.Fatal("no command queued")
+	}
+	if !srv.WithdrawWazuhAgentRun(taskID, runID, "The connection was switched off.") {
+		t.Fatal("not withdrawn")
+	}
+	if n := len(commandsNamed(t, srv.db, "PEERBBB2", fleetRunCommand)); n != 0 {
+		t.Fatalf("%d commands still wait for the device", n)
+	}
+	if srv.WithdrawWazuhAgentRun(taskID, runID, "again") {
+		t.Error("an ended run was withdrawn twice")
 	}
 }

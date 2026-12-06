@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -50,9 +51,11 @@ type WazuhAgentRun struct {
 type WazuhAgentJobs interface {
 	// Enrolment is the enrolment object for run runID of the device, for
 	// a sealed answer only; nil when there is none. job is the run's
-	// wazuh_agent object.
-	Enrolment(deviceID string, runID int64, job json.RawMessage) json.RawMessage
-	// RunAnswered is told of each answer of a wazuh_agent run, after the
+	// wazuh_agent object, deviceKey the signing key the device's
+	// heartbeat was verified with.
+	Enrolment(deviceID string, runID int64, job json.RawMessage, deviceKey []byte) json.RawMessage
+	// RunAnswered is told of each answer of a wazuh_agent run and of its
+	// end by a cancel or a timeout (Answer empty), after the
 	// run was updated. It must not block: the heartbeat waits for it.
 	RunAnswered(deviceID string, run WazuhAgentRun)
 }
@@ -166,6 +169,7 @@ func (s *Server) wazuhEnrolments(deviceID string, commands []queuedTelemetryComm
 	if jobs == nil {
 		return commands
 	}
+	var deviceKey []byte
 	out := make([]queuedTelemetryCommand, len(commands))
 	copy(out, commands)
 	for i, c := range out {
@@ -181,7 +185,14 @@ func (s *Server) wazuhEnrolments(deviceID string, commands []queuedTelemetryComm
 		if json.Unmarshal(args["type"], &typ) != nil || typ != FleetTypeWazuhAgent || json.Unmarshal(args["run_id"], &runID) != nil {
 			continue
 		}
-		enrolment := jobs.Enrolment(deviceID, runID, args["wazuh_agent"])
+		if deviceKey == nil {
+			peer, err := s.db.GetPeer(deviceID)
+			if err != nil || peer == nil || len(peer.PK) == 0 {
+				return commands
+			}
+			deviceKey = peer.PK
+		}
+		enrolment := jobs.Enrolment(deviceID, runID, args["wazuh_agent"], deviceKey)
 		if enrolment == nil {
 			continue
 		}
@@ -230,4 +241,46 @@ func refuseWazuhAgentTask(w http.ResponseWriter, task *db.FleetTask) bool {
 	}
 	writeJSON(w, http.StatusConflict, map[string]any{"error": wazuhAgentTaskRefusal, "code": "wazuh_agent_task"})
 	return true
+}
+
+// DeviceSigningKey is the signing key the server pinned for the device,
+// nil when it has none.
+func (s *Server) DeviceSigningKey(deviceID string) []byte {
+	peer, err := s.db.GetPeer(deviceID)
+	if err != nil || peer == nil || len(peer.PK) == 0 {
+		return nil
+	}
+	return append([]byte(nil), peer.PK...)
+}
+
+// WithdrawWazuhAgentRun ends an open run of a wazuh_agent task before its
+// device ran it: the waiting command is completed as cancelled, so it
+// never reaches the device, and the run ends cancelled with note. It
+// reports whether it ended one.
+func (s *Server) WithdrawWazuhAgentRun(taskID, runID int64, note string) bool {
+	fleet := s.db.Fleet()
+	task, err := fleet.GetFleetTask(taskID)
+	if err != nil || task == nil || task.Type != FleetTypeWazuhAgent {
+		return false
+	}
+	s.fleet.mu.Lock()
+	defer s.fleet.mu.Unlock()
+	open, err := fleet.ListOpenFleetRuns(taskID)
+	if err != nil {
+		return false
+	}
+	for _, run := range open {
+		if run.ID != runID {
+			continue
+		}
+		if run.CommandID > 0 {
+			_ = s.db.CompleteTelemetryCommand(run.DeviceID, run.CommandID, db.FleetRunCancelled, "")
+		}
+		run.Status, run.FinishedAt, run.Output = db.FleetRunCancelled, httpx.TimeOf(time.Now()), note
+		if s.finishFleetRun(task, run) {
+			_, _ = fleet.RefreshFleetTaskStatus(task.ID)
+			return true
+		}
+	}
+	return false
 }
