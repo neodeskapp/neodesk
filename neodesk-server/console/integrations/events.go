@@ -94,7 +94,7 @@ type Device struct {
 	// Fields are the device's values of the fields admins defined, by key
 	// as JSON gives them ("customer": "Acme", "warranty_until":
 	// "2027-01-31"). Only webhooks and syslog targets with JSON get them,
-	// filled per target when it is delivered (fieldsFor): never a
+	// filled per target when it is delivered (FieldsFor): never a
 	// restricted field, and for a target of an organization only the
 	// fields of the server and of that organization. The queue never
 	// stores them.
@@ -118,11 +118,20 @@ type Event struct {
 	// console; Emit makes it absolute.
 	Link string         `json:"link,omitempty"`
 	Data map[string]any `json:"data,omitempty"`
+	// Source is where the event's data came from: "" for NeoDesk itself,
+	// SourceWazuh for what NeoDesk imported from Wazuh (a Wazuh alert
+	// raised as a NeoDesk alert). The Wazuh target never sends an event of
+	// SourceWazuh back, so nothing loops between the two.
+	Source string `json:"source,omitempty"`
 
 	// Key, when set, makes Emit keep only the first event with this key
 	// (a session row the signal server reports twice).
 	Key string `json:"-"`
 }
+
+// SourceWazuh marks an event made of data imported from Wazuh
+// (Event.Source).
+const SourceWazuh = "wazuh"
 
 // Payload is the JSON body of a webhook delivery.
 type Payload struct {
