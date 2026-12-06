@@ -86,7 +86,7 @@
 
 	const onOff = (v: unknown) => (v ? t('settings.side.on') : t('settings.side.off'));
 	const secret = (v: unknown) => (v ? '••••••' : tf('settings_ui.empty', 'empty'));
-	const iconWords = (v: unknown) =>
+	const setOrNone = (v: unknown) =>
 		v ? tf('settings.sso.button_icon_set', 'set') : tf('settings_ui.none', 'none');
 	const mapWords = (v: unknown) =>
 		(v as RoleMapRow[])
@@ -122,7 +122,7 @@
 	const LABELS: Record<Field, [string, ((v: unknown) => string)?]> = {
 		enabled: ['settings.oidc_enabled', onOff],
 		display_name: ['settings.oidc_display_name'],
-		button_icon: ['settings.sso.button_icon', iconWords],
+		button_icon: ['settings.sso.button_icon', setOrNone],
 		issuer_url: ['settings.oidc_issuer_url'],
 		client_id: ['settings.oidc_client_id'],
 		client_secret: ['settings.oidc_client_secret', secret],
