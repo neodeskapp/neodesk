@@ -1712,6 +1712,18 @@
              "reading": {
               "type": "object",
               "description": "What the rule saw, for writing it in the reader's language: kind metric (metric, op, value, threshold) or date (field, date, empty for a restricted field, left, days). Left out for an alert without one, such as one written before readings were kept"
+             },
+             "source": {
+              "type": "string",
+              "description": "Where the alert was raised from: wazuh for a rule of the type wazuh_alert. Left out for an alert of NeoDesk's own rules"
+             },
+             "external_id": {
+              "type": "string",
+              "description": "The alert's id in that system, unique per rule. Left out where source is"
+             },
+             "org_id": {
+              "type": "string",
+              "description": "The organization of an alert raised from another system. Left out where source is, and when it has none"
              }
             }
            }
@@ -2118,6 +2130,7 @@
            "offline_duration",
            "idle_duration",
            "date_field_within",
+           "wazuh_alert",
            "custom"
           ]
          },
@@ -2140,6 +2153,59 @@
          "condition_field": {
           "type": "string",
           "description": "For date_field_within only, and needed there: the key of a date field. The account must see every date field with the key (restricted ones need device.fields_restricted); a key it doesn't see is refused like one no field has, with the code device_field_alert_field"
+         },
+         "wazuh": {
+          "type": "object",
+          "description": "For wazuh_alert only: what the rule matches in the alerts NeoDesk imports from Wazuh. A member left out keeps its stored value (min_level 7, the rest empty or false on a new rule); min_level is also stored as condition_value with condition_op gte. A match goes through pauses, mutes, maintenance windows, quiet hours and the cooldown per device (per Wazuh agent for an agent linked to no device) and raises alert.raised with source wazuh, which is never sent back to Wazuh",
+          "properties": {
+           "min_level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16,
+            "description": "The lowest Wazuh level"
+           },
+           "groups": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "description": "Wazuh rule groups, any of them; empty for all, at most 50"
+           },
+           "rule_ids": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "description": "Wazuh rule ids; empty for all, at most 50"
+           },
+           "mitre_ids": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "description": "MITRE ATT&CK technique ids; a technique matches its sub-techniques; empty for all, at most 50"
+           },
+           "devices": {
+            "type": "string",
+            "description": "The devices as a maintenance window's scope (device ids, group names, group:, org:, tag:, site:, one per line or comma separated); empty or all for every device"
+           },
+           "connection_id": {
+            "type": "string",
+            "description": "Only the alerts of this Wazuh connection; empty for all"
+           },
+           "unlinked": {
+            "type": "boolean",
+            "description": "Alerts of agents linked to no device match too; they have no device, no window holds them, and their cooldown runs per agent. A rule whose devices name a scope never matches them"
+           },
+           "neodesk_events": {
+            "type": "boolean",
+            "description": "Alerts about events NeoDesk sent to Wazuh match too; without it they never do"
+           },
+           "open_ticket": {
+            "type": "boolean",
+            "description": "An alert the rule sends opens a ticket on the device"
+           }
+          }
          },
          "severity": {
           "type": "string",
@@ -2394,6 +2460,7 @@
            "offline_duration",
            "idle_duration",
            "date_field_within",
+           "wazuh_alert",
            "custom"
           ]
          },
@@ -2415,6 +2482,59 @@
          "condition_field": {
           "type": "string",
           "description": "For date_field_within only, and needed there: the key of a date field. The account must see every date field with the key (restricted ones need device.fields_restricted); a key it doesn't see is refused like one no field has, with the code device_field_alert_field"
+         },
+         "wazuh": {
+          "type": "object",
+          "description": "For wazuh_alert only: what the rule matches in the alerts NeoDesk imports from Wazuh. A member left out keeps its stored value (min_level 7, the rest empty or false on a new rule); min_level is also stored as condition_value with condition_op gte. A match goes through pauses, mutes, maintenance windows, quiet hours and the cooldown per device (per Wazuh agent for an agent linked to no device) and raises alert.raised with source wazuh, which is never sent back to Wazuh",
+          "properties": {
+           "min_level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16,
+            "description": "The lowest Wazuh level"
+           },
+           "groups": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "description": "Wazuh rule groups, any of them; empty for all, at most 50"
+           },
+           "rule_ids": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "description": "Wazuh rule ids; empty for all, at most 50"
+           },
+           "mitre_ids": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "description": "MITRE ATT&CK technique ids; a technique matches its sub-techniques; empty for all, at most 50"
+           },
+           "devices": {
+            "type": "string",
+            "description": "The devices as a maintenance window's scope (device ids, group names, group:, org:, tag:, site:, one per line or comma separated); empty or all for every device"
+           },
+           "connection_id": {
+            "type": "string",
+            "description": "Only the alerts of this Wazuh connection; empty for all"
+           },
+           "unlinked": {
+            "type": "boolean",
+            "description": "Alerts of agents linked to no device match too; they have no device, no window holds them, and their cooldown runs per agent. A rule whose devices name a scope never matches them"
+           },
+           "neodesk_events": {
+            "type": "boolean",
+            "description": "Alerts about events NeoDesk sent to Wazuh match too; without it they never do"
+           },
+           "open_ticket": {
+            "type": "boolean",
+            "description": "An alert the rule sends opens a ticket on the device"
+           }
+          }
          },
          "severity": {
           "type": "string",
@@ -113710,6 +113830,7 @@
        "offline_duration",
        "idle_duration",
        "date_field_within",
+       "wazuh_alert",
        "custom"
       ],
       "description": "date_field_within watches a date field of the devices: condition_field names it, condition_value is the days ahead, and the comparison is lte"
@@ -113757,6 +113878,59 @@
        "null"
       ],
       "description": "Only on rules of the type date_field_within: the key of the date field the rule watches, null when its field key is gone"
+     },
+     "wazuh": {
+      "type": "object",
+      "description": "For wazuh_alert only: what the rule matches in the alerts NeoDesk imports from Wazuh. A member left out keeps its stored value (min_level 7, the rest empty or false on a new rule); min_level is also stored as condition_value with condition_op gte. A match goes through pauses, mutes, maintenance windows, quiet hours and the cooldown per device (per Wazuh agent for an agent linked to no device) and raises alert.raised with source wazuh, which is never sent back to Wazuh",
+      "properties": {
+       "min_level": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 16,
+        "description": "The lowest Wazuh level"
+       },
+       "groups": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Wazuh rule groups, any of them; empty for all, at most 50"
+       },
+       "rule_ids": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Wazuh rule ids; empty for all, at most 50"
+       },
+       "mitre_ids": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "MITRE ATT&CK technique ids; a technique matches its sub-techniques; empty for all, at most 50"
+       },
+       "devices": {
+        "type": "string",
+        "description": "The devices as a maintenance window's scope (device ids, group names, group:, org:, tag:, site:, one per line or comma separated); empty or all for every device"
+       },
+       "connection_id": {
+        "type": "string",
+        "description": "Only the alerts of this Wazuh connection; empty for all"
+       },
+       "unlinked": {
+        "type": "boolean",
+        "description": "Alerts of agents linked to no device match too; they have no device, no window holds them, and their cooldown runs per agent. A rule whose devices name a scope never matches them"
+       },
+       "neodesk_events": {
+        "type": "boolean",
+        "description": "Alerts about events NeoDesk sent to Wazuh match too; without it they never do"
+       },
+       "open_ticket": {
+        "type": "boolean",
+        "description": "An alert the rule sends opens a ticket on the device"
+       }
+      }
      },
      "created_by": {
       "type": [

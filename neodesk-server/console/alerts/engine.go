@@ -142,6 +142,12 @@ type Options struct {
 	// DateFieldsLease reports whether this instance checks the date field
 	// rules for the installation; nil always checks.
 	DateFieldsLease func() bool
+	// Resolve names the devices of a Wazuh alert rule's scope, as a
+	// maintenance window's scope is resolved; nil resolves none.
+	Resolve func(ctx context.Context, scope string) ([]string, error)
+	// Ticket opens the ticket of a Wazuh alert rule that asks for one;
+	// nil opens none.
+	Ticket func(ctx context.Context, t WazuhTicket) (int64, error)
 }
 
 // Gate decides what happens to an alert that is due.

@@ -246,8 +246,17 @@ installed Companion's last authenticated update check-in and its optional
 Pilot or Production assignment, bound to the enrolled device's signing
 key. The groups' release pins are stored in `settings`.
 
+Last in both orders come the alerts from Wazuh (package `console/alerts`):
+the columns `source`, `external_id` and `org_id` of `alert_history` (see
+Added columns), `run indexes_alert_sources` and `create alert_rule_wazuh`.
+`alert_rule_wazuh` holds what an alert rule of the type `wazuh_alert`
+matches (lowest level, rule groups, rule ids, MITRE ids, devices as a
+scope, a connection, and the switches for unlinked agents, NeoDesk's own
+events and tickets), one row per rule; it goes with its rule.
+
 On PostgreSQL five groups of indexes are created apart from their tables, at
-the place Node created them:
+the place Node created them, and on both databases the indexes of the
+alerts from other systems:
 
 | Step | What | Condition | SQLite | PostgreSQL | Lines |
 |---|---|---|---|---|---|
@@ -256,6 +265,7 @@ the place Node created them:
 | `run indexes_agent_bundles` | `idx_agent_bundles_bundle_id`, `idx_agent_bundles_hash` | `IF NOT EXISTS` | with the table | after the three agent_bundles columns | 4642-4643 |
 | `run indexes_agent_bundle_builds` | `idx_agent_bundle_builds_hash`, `idx_agent_bundle_builds_status` | `IF NOT EXISTS` | with the table | after the five agent_bundle_builds columns | 4731-4732 |
 | `run indexes_agent_templates` | `idx_agent_templates_token` | `IF NOT EXISTS` | with the table | after the two agent_templates columns | 4632 of 3.5.264 |
+| `run indexes_alert_sources` | `idx_alert_history_external` (unique on `rule_id`, `external_id` where `external_id` is set), `idx_alert_history_org` | `IF NOT EXISTS` | after `alert_history.org_id` | after `alert_history.org_id` | not in Node |
 
 ### Added columns
 
@@ -309,6 +319,9 @@ and does not have the column. Existing rows get the column's default.
 | `add audit_log.target_user_id` | `INTEGER DEFAULT NULL` | `BIGINT DEFAULT NULL` | after `move device tokens out of access_tokens` | after `move device tokens out of access_tokens` | not in Node: the account an entry is about, next to the account that acted (`user_id`) |
 | `add alert_history.reading` | `TEXT DEFAULT NULL` | same | last step | last step | not in Node: what an alert rule saw (`alertreading.Stored`, JSON), so the summary mail of quiet hours and the Alerts tab write it in their reader's language; NULL for older alerts, which show their stored message |
 | `add device_field_defs.kept_by` | `TEXT NOT NULL DEFAULT ''` | same | last step | last step | not in Node: the integration that keeps a device field and writes its values (`devicefields.Field.KeptBy`, like `wazuh:<connection id>`); empty for the fields people keep |
+| `add alert_history.source` | `TEXT DEFAULT NULL` | same | after `device_field_defs.kept_by` | after `device_field_defs.kept_by` | not in Node: the system an alert was raised from, `wazuh` for a Wazuh alert rule; NULL for the alerts of NeoDesk's own rules |
+| `add alert_history.external_id` | `TEXT DEFAULT NULL` | same | after `alert_history.source` | after `alert_history.source` | not in Node: the alert's id in that system (a Wazuh alert: `wazuh\|<connection>\|<agent>\|<manager>\|<alert id>`), unique per rule through `idx_alert_history_external`, so an alert is raised once by a rule |
+| `add alert_history.org_id` | `TEXT DEFAULT NULL` | same | after `alert_history.external_id` | after `alert_history.external_id` | not in Node: the organization of an alert raised from another system, written with the row |
 
 `users.disabled` marks an account that may not sign in and whose tokens are
 refused; the row and its history stay. Every account that is there when the
