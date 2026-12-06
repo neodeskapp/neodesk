@@ -15,6 +15,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/prometheus/client_golang/prometheus"
+
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -447,6 +449,71 @@ func TestEventFileNamesRequireOptIn(t *testing.T) {
 	for _, line := range lines {
 		if !strings.Contains(line, `"size":3221225477`) {
 			t.Fatalf("file size changed: %s", line)
+		}
+	}
+}
+
+func TestEventBudgetPreservesConnectionReserve(t *testing.T) {
+	s := testService(t, nil)
+	eventQueue(t, s)
+	ctx := t.Context()
+	c := connect(t, s, newFake(t))
+	c, _, err := s.Update(ctx, c.ID, Input{Budget: ptr(10)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.UpdateEventTarget(ctx, c, EventInput{RequestBudget: ptr(6)}); err == nil {
+		t.Fatal("event budget took one of the connection's reserved requests")
+	}
+	setEvents(t, s, c.ID, EventInput{Enabled: ptr(true), Mode: ptr(ModeAPI), RequestBudget: ptr(5)})
+	c, _, err = s.Update(ctx, c.ID, Input{Budget: ptr(7)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, err := s.EventTarget(ctx, c.ID)
+	if err != nil || view.EffectiveEventBudget != 2 || view.RequestBudget != 5 {
+		t.Fatalf("effective event budget after reducing the connection budget: %+v (%v)", view, err)
+	}
+	for i := 0; i < 2; i++ {
+		if err := s.reserveEventRequest(ctx, c, view.RequestBudget); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var limited *RequestError
+	if err := s.reserveEventRequest(ctx, c, view.RequestBudget); !errors.As(err, &limited) || limited.Kind != KindRateLimited {
+		t.Fatalf("over budget: %v", err)
+	}
+}
+
+func TestEventBacklogMetricsDuringAnOutage(t *testing.T) {
+	s := testService(t, nil)
+	now := time.Now()
+	s.o.Now = func() time.Time { return now }
+	q := eventQueue(t, s)
+	ctx := t.Context()
+	c := connect(t, s, newFake(t))
+	setEvents(t, s, c.ID, EventInput{Enabled: ptr(true)})
+	q.Emit(ctx, integrations.Event{Type: integrations.DeviceOnline})
+	q.Emit(ctx, integrations.Event{Type: integrations.DeviceOffline})
+	if n, err := q.FanOut(ctx); n != 2 || err != nil {
+		t.Fatalf("fan-out: %d (%v)", n, err)
+	}
+	reg := prometheus.NewRegistry()
+	reg.MustRegister(s.Collector())
+	for _, seconds := range []float64{25, 50} {
+		now = now.Add(25 * time.Second)
+		samples, err := reg.Gather()
+		if err != nil {
+			t.Fatal(err)
+		}
+		vals := map[string]float64{}
+		for _, sample := range samples {
+			if len(sample.Metric) == 1 && sample.Metric[0].Gauge != nil {
+				vals[sample.GetName()] = sample.Metric[0].Gauge.GetValue()
+			}
+		}
+		if vals["neodesk_wazuh_events_waiting"] != 2 || vals["neodesk_wazuh_oldest_waiting_seconds"] != seconds {
+			t.Fatalf("backlog gauges after %.0f seconds: %v", seconds, vals)
 		}
 	}
 }
