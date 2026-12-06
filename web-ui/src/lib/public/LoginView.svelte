@@ -931,11 +931,11 @@
 		min-height: 0;
 		height: auto;
 	}
-	/* As large as the icons of the other buttons, at the start of the label (the right in RTL) */
+	/* A logo, so larger than the glyph icons of the other buttons; at the start of the label (the right in RTL) */
 	.sso-icon {
 		flex: none;
-		width: 18px;
-		height: 18px;
+		width: 24px;
+		height: 24px;
 		object-fit: contain;
 	}
 	.login-divider {

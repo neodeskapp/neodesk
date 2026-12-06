@@ -128,8 +128,8 @@
 	}
 	.button-icon-img {
 		flex: none;
-		width: 18px;
-		height: 18px;
+		width: 24px;
+		height: 24px;
 		object-fit: contain;
 	}
 </style>
