@@ -18,16 +18,29 @@ const MaxBudget = 300
 
 // bucket is a token bucket: perMinute tokens come back evenly over a
 // minute, and up to perMinute are kept. Every request of a connection,
-// to the API and to the indexer, takes one.
+// to the API and to the indexer, takes one. The bucket lives in one
+// process: each instance of a NeoDesk cluster has its own.
+//
+// When Wazuh answers 429 its limit was hit (by anyone), and it refuses
+// every API user until its minute is over: block closes the bucket until
+// then, so no request of the connection adds to it.
 type bucket struct {
 	mu        sync.Mutex
 	perMinute int
 	tokens    float64
 	last      time.Time
 	now       func() time.Time
+	// closed is when a 429 lets requests through again
+	closed time.Time
 	// waiting is how many requests wait for a token now
 	waiting int
 }
+
+// limitedError is a request that would have to wait for the end of a
+// rate limit beyond its context's deadline.
+type limitedError struct{ until time.Time }
+
+func (e *limitedError) Error() string { return "Wazuh's rate limit" }
 
 func newBucket(perMinute int, now func() time.Time) *bucket {
 	if perMinute <= 0 {
@@ -61,18 +74,34 @@ func (b *bucket) refill() {
 	b.last = now
 }
 
+// block closes the bucket for d (a 429) and answers until when. A
+// shorter block than one already there changes nothing.
+func (b *bucket) block(d time.Duration) time.Time {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	until := b.now().Add(d)
+	if until.After(b.closed) {
+		b.closed = until
+	}
+	return b.closed
+}
+
 // reserve takes a token and says how long to wait before using it: zero
-// when one was there. The token is taken either way, so requests that
-// wait are served in order.
-func (b *bucket) reserve() time.Duration {
+// when one was there and the bucket is open. The token is taken either
+// way, so requests that wait are served in order.
+func (b *bucket) reserve() (time.Duration, time.Time) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.refill()
 	b.tokens--
-	if b.tokens >= 0 {
-		return 0
+	var d time.Duration
+	if b.tokens < 0 {
+		d = time.Duration(-b.tokens / float64(b.perMinute) * float64(time.Minute))
 	}
-	return time.Duration(-b.tokens / float64(b.perMinute) * float64(time.Minute))
+	if shut := b.closed.Sub(b.now()); shut > d {
+		d = shut
+	}
+	return d, b.closed
 }
 
 // giveBack returns a token a request that waited did not use.
@@ -82,12 +111,18 @@ func (b *bucket) giveBack() {
 	b.tokens++
 }
 
-// Wait takes a token, waiting for it when the budget is used up, and
-// answers how long it waited. It gives up when ctx ends.
+// Wait takes a token, waiting for it when the budget is used up or a
+// rate limit closed the bucket, and answers how long it waited. It gives
+// up when ctx ends, and at once with a *limitedError when a rate limit
+// lasts longer than ctx may wait.
 func (b *bucket) Wait(ctx context.Context) (time.Duration, error) {
-	d := b.reserve()
+	d, closed := b.reserve()
 	if d <= 0 {
 		return 0, nil
+	}
+	if deadline, ok := ctx.Deadline(); ok && closed.After(b.now()) && deadline.Before(closed) {
+		b.giveBack()
+		return 0, &limitedError{until: closed}
 	}
 	b.mu.Lock()
 	b.waiting++

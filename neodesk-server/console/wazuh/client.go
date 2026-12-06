@@ -2,24 +2,30 @@ package wazuh
 
 import (
 	"context"
-	"strings"
+	"sort"
 )
 
 // Client is what NeoDesk asks of one Wazuh server. v4 implements it for
-// Wazuh 4.x; nothing outside that file names a 4.x endpoint or index.
-// Later parts add alerts by cursor, states, groups, enrolment, active
-// response and content files to it.
+// Wazuh 4.x; nothing outside that file names a 4.x endpoint, index,
+// error number or version rule. Later parts add alerts by cursor,
+// states, groups, enrolment, active response and content files to it.
 type Client interface {
 	// Login signs the API user in, or keeps the token it has while that
 	// is valid. Every API call signs in by itself; Login is for the test.
 	Login(ctx context.Context) error
 	// Info reads the version and whether Wazuh is a cluster.
 	Info(ctx context.Context) (Info, error)
+	// Supported says why NeoDesk can't work with version v, "" when it
+	// can.
+	Supported(v Version) string
 	// Capabilities says what NeoDesk can do with a server of version v,
 	// and why not where it can't.
 	Capabilities(v Version) []Capability
 	// Roles is what NeoDesk's API and indexer users need on version v.
 	Roles(v Version) Roles
+	// PatternAvailable says whether version v has an index pattern's
+	// indices, and why not.
+	PatternAvailable(p IndexPattern, v Version) (bool, string)
 	// OwnPermissions reads what the connection's API user may do.
 	OwnPermissions(ctx context.Context) (Grants, error)
 	// Agents reads a page of the agents.
@@ -32,9 +38,14 @@ type Client interface {
 	// ReadIndex checks that the indexer user may read an index pattern.
 	ReadIndex(ctx context.Context, p IndexPattern) (IndexAccess, error)
 
-	// SetUp creates the API role and user and the indexer role and user
-	// of Roles(v) with an admin login, which it does not keep.
-	SetUp(ctx context.Context, v Version, admin AdminLogin, users Users) ([]SetupStep, error)
+	// SetUp creates or repairs, with an admin login it does not keep,
+	// the objects of plan on the sides the login names. It writes nothing
+	// before it has checked that no object of the plan's names exists
+	// that the connection did not make; each object made or changed is
+	// reported to record at once.
+	SetUp(ctx context.Context, admin AdminLogin, plan SetupPlan, record Recorder) ([]SetupStep, error)
+	// Teardown removes the objects a setup made, with an admin login.
+	Teardown(ctx context.Context, admin AdminLogin, owned Owned, record Recorder) ([]SetupStep, error)
 }
 
 // Info is what the API says about the server.
@@ -62,26 +73,31 @@ type Grants struct {
 	Actions map[string]map[string]string
 }
 
-// Allows reports whether the grants hold the permission: the action on
-// that resource, or on every resource.
-func (g Grants) Allows(p Permission) bool {
+// Check reports whether the grants hold the permission: the action
+// allowed on that resource or on every resource, and denied nowhere. A
+// deny on a narrower resource (one agent, one group) means the action
+// works only in part; those resources come back in denied.
+func (g Grants) Check(p Permission) (ok bool, denied []string) {
 	rules := g.Actions[p.Action]
+	for res, effect := range rules {
+		if effect == "deny" {
+			denied = append(denied, res)
+		}
+	}
+	sort.Strings(denied)
 	effect := rules[p.Resource]
 	if effect == "" {
 		effect = rules["*:*:*"]
 	}
-	if effect == "" && strings.HasSuffix(p.Resource, ":*") {
-		// "agent:id:*" also counts for one written as "agent:*:*"
-		parts := strings.SplitN(p.Resource, ":", 2)
-		effect = rules[parts[0]+":*:*"]
-	}
 	switch effect {
 	case "allow":
-		return true
+		ok = true
 	case "deny":
-		return false
+		ok = false
+	default:
+		ok = g.Black
 	}
-	return g.Black
+	return ok && len(denied) == 0, denied
 }
 
 // AgentQuery is which agents a page holds.
@@ -129,7 +145,8 @@ type AgentPage struct {
 }
 
 // Failure is what Wazuh could not do for some items of a request it did
-// in part (its "error": 2) or not at all ("error": 1).
+// in part or not at all: its error number, NeoDesk's own sentence for
+// it, and the items.
 type Failure struct {
 	Code    int      `json:"code"`
 	Message string   `json:"message"`
@@ -152,8 +169,8 @@ type IndexAccess struct {
 	Documents int64 `json:"documents"`
 }
 
-// AdminLogin is the Wazuh admin login the setup uses once. Either half
-// may be empty: the setup then leaves that side alone.
+// AdminLogin is the Wazuh admin login a setup or a teardown uses once.
+// Either half may be empty: that side is then left alone.
 type AdminLogin struct {
 	APIUser         string `json:"api_user"`
 	APIPassword     string `json:"api_password"`
@@ -161,19 +178,104 @@ type AdminLogin struct {
 	IndexerPassword string `json:"indexer_password"`
 }
 
-// Users are NeoDesk's two users the setup creates or updates, with the
-// passwords it gives them.
-type Users struct {
-	APIUser, APIPassword         string
-	IndexerUser, IndexerPassword string
+// Empty reports whether the login names no side.
+func (a AdminLogin) Empty() bool { return a.APIUser == "" && a.IndexerUser == "" }
+
+// SetupPlan is what a setup makes: the names of the connection's own
+// objects, the passwords of its users, and what an earlier setup of the
+// connection recorded.
+type SetupPlan struct {
+	Version Version
+	// Suffix names the connection's objects: neodesk-<suffix>.
+	Suffix          string
+	APIPassword     string
+	IndexerPassword string
+	Owned           Owned
+}
+
+// Owned are the objects a setup made in Wazuh for one connection, by
+// name and, on the API, by Wazuh's id. A later setup repairs exactly
+// these; an object of one of their names that is not recorded here
+// belongs to someone else.
+type Owned struct {
+	API     *OwnedAPI     `json:"api,omitempty"`
+	Indexer *OwnedIndexer `json:"indexer,omitempty"`
+}
+
+// OwnedAPI are the connection's objects on Wazuh's API.
+type OwnedAPI struct {
+	Policies []OwnedObject `json:"policies,omitempty"`
+	Role     *OwnedObject  `json:"role,omitempty"`
+	User     *OwnedObject  `json:"user,omitempty"`
+}
+
+// OwnedIndexer are the connection's objects on the indexer, all named
+// alike; the role mapping is the role's.
+type OwnedIndexer struct {
+	Role    string `json:"role,omitempty"`
+	Mapping string `json:"mapping,omitempty"`
+	User    string `json:"user,omitempty"`
+}
+
+// OwnedObject is one object on Wazuh's API.
+type OwnedObject struct {
+	Name string `json:"name"`
+	ID   int    `json:"id"`
+}
+
+// IsEmpty reports whether nothing is recorded.
+func (o Owned) IsEmpty() bool {
+	return (o.API == nil || (len(o.API.Policies) == 0 && o.API.Role == nil && o.API.User == nil)) &&
+		(o.Indexer == nil || *o.Indexer == OwnedIndexer{})
+}
+
+// Names lists the objects, "api policy neodesk-…" and the like, for
+// answers and audit entries.
+func (o Owned) Names() []string {
+	out := []string{}
+	if a := o.API; a != nil {
+		for _, p := range a.Policies {
+			out = append(out, "api policy "+p.Name)
+		}
+		if a.Role != nil {
+			out = append(out, "api role "+a.Role.Name)
+		}
+		if a.User != nil {
+			out = append(out, "api user "+a.User.Name)
+		}
+	}
+	if i := o.Indexer; i != nil {
+		if i.Role != "" {
+			out = append(out, "indexer role "+i.Role)
+		}
+		if i.Mapping != "" {
+			out = append(out, "indexer role mapping "+i.Mapping)
+		}
+		if i.User != "" {
+			out = append(out, "indexer user "+i.User)
+		}
+	}
+	return out
+}
+
+// Recorder takes what a setup did so far: the objects it owns now, and
+// a user whose password Wazuh took (target and name). It is called after
+// every change in Wazuh; an error stops the setup.
+type Recorder func(owned Owned, user *SetupUser) error
+
+// SetupUser is a user whose password Wazuh confirmed.
+type SetupUser struct {
+	Target string
+	Name   string
 }
 
 // SetupStep is one thing the setup did, or failed to do.
 type SetupStep struct {
 	Target string `json:"target"`
-	// What names the object: "policy neodesk_agents", "user neodesk".
+	// What names the object: "policy neodesk-1a2b3c4d-agents".
 	What string `json:"what"`
-	// Done is created, updated, linked or kept.
+	// Done is created, updated, linked, unlinked, kept, removed, found
+	// or gone; "" when it failed.
 	Done  string `json:"done"`
 	Error string `json:"error,omitempty"`
 }

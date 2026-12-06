@@ -143,7 +143,7 @@ func connect(t *testing.T, s *Service, f *fake) *Connection {
 	t.Helper()
 	c, err := s.Create(t.Context(), Input{
 		Name: ptr("Fake"), APIURL: ptr(f.srv.URL), IndexerURL: ptr(f.srv.URL), CACerts: ptr(f.caPEM()),
-		APIPassword: ptr("api-Passw0rd."), IndexerPassword: ptr("indexer-Passw0rd."),
+		APIUser: ptr("neodesk"), APIPassword: ptr("api-Passw0rd."), IndexerUser: ptr("neodesk"), IndexerPassword: ptr("indexer-Passw0rd."),
 	}, "test")
 	if err != nil {
 		t.Fatal(err)

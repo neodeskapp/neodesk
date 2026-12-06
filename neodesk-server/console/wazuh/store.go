@@ -3,6 +3,7 @@ package wazuh
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -14,12 +15,20 @@ import (
 //	wazuh_connections  the Wazuh servers NeoDesk is connected to: scope,
 //	                   addresses, users with their sealed passwords, CA
 //	                   certificates, what is kept in sync, the request
-//	                   budget, and what the last test found
+//	                   budget, what the last test found, and the objects
+//	                   the setup made in Wazuh for the connection
+//
+// A connection of the server has no organization, one of an organization
+// names it; a CHECK holds that on both databases. The organizations table
+// belongs to the signal server's schema, which a console can start
+// without, so there is no foreign key: Service.PruneOrganizations deletes
+// the connections of a deleted organization. revision grows with every
+// change, so a write that read an older row changes nothing.
 var tables = []struct{ sqlite, postgres string }{
 	{`CREATE TABLE IF NOT EXISTS wazuh_connections (
 			id TEXT PRIMARY KEY,
 			scope TEXT NOT NULL DEFAULT 'server',
-			org_id TEXT NOT NULL DEFAULT '',
+			org_id TEXT,
 			name TEXT NOT NULL,
 			enabled INTEGER NOT NULL DEFAULT 1,
 			api_url TEXT NOT NULL,
@@ -43,14 +52,19 @@ var tables = []struct{ sqlite, postgres string }{
 			last_test_ms INTEGER NOT NULL DEFAULT 0,
 			last_test_ok INTEGER NOT NULL DEFAULT 0,
 			last_test TEXT NOT NULL DEFAULT '',
+			setup_suffix TEXT NOT NULL DEFAULT '',
+			setup_objects TEXT NOT NULL DEFAULT '',
+			setup_lock_until_ms INTEGER NOT NULL DEFAULT 0,
+			revision INTEGER NOT NULL DEFAULT 1,
 			created_by TEXT NOT NULL DEFAULT '',
 			created_ms INTEGER NOT NULL,
-			updated_ms INTEGER NOT NULL
+			updated_ms INTEGER NOT NULL,
+			CHECK ((scope = 'server' AND org_id IS NULL) OR (scope = 'organization' AND org_id IS NOT NULL AND org_id <> ''))
 		)`,
 		`CREATE TABLE IF NOT EXISTS wazuh_connections (
 			id TEXT PRIMARY KEY,
 			scope TEXT NOT NULL DEFAULT 'server',
-			org_id TEXT NOT NULL DEFAULT '',
+			org_id TEXT,
 			name TEXT NOT NULL,
 			enabled INTEGER NOT NULL DEFAULT 1,
 			api_url TEXT NOT NULL,
@@ -74,9 +88,14 @@ var tables = []struct{ sqlite, postgres string }{
 			last_test_ms BIGINT NOT NULL DEFAULT 0,
 			last_test_ok INTEGER NOT NULL DEFAULT 0,
 			last_test TEXT NOT NULL DEFAULT '',
+			setup_suffix TEXT NOT NULL DEFAULT '',
+			setup_objects TEXT NOT NULL DEFAULT '',
+			setup_lock_until_ms BIGINT NOT NULL DEFAULT 0,
+			revision BIGINT NOT NULL DEFAULT 1,
 			created_by TEXT NOT NULL DEFAULT '',
 			created_ms BIGINT NOT NULL,
-			updated_ms BIGINT NOT NULL
+			updated_ms BIGINT NOT NULL,
+			CHECK ((scope = 'server' AND org_id IS NULL) OR (scope = 'organization' AND org_id IS NOT NULL AND org_id <> ''))
 		)`},
 	{`CREATE INDEX IF NOT EXISTS idx_wazuh_connections_org ON wazuh_connections(org_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_wazuh_connections_org ON wazuh_connections(org_id)`},
@@ -103,7 +122,8 @@ const (
 type Connection struct {
 	ID string
 	// Scope is ScopeServer or ScopeOrganization; OrgID names the
-	// organization of the second.
+	// organization of the second. Both are fixed when the connection is
+	// made.
 	Scope   string
 	OrgID   string
 	Name    string
@@ -136,6 +156,14 @@ type Connection struct {
 	LastTestOK  bool
 	LastTest    string
 
+	// SetupSuffix names the objects the setup makes (neodesk-<suffix>),
+	// Owned records them; LockUntilMS is when a running setup's claim
+	// ends.
+	SetupSuffix string
+	Owned       Owned
+	LockUntilMS int64
+	Revision    int64
+
 	CreatedBy string
 	CreatedMS int64
 	UpdatedMS int64
@@ -152,23 +180,31 @@ type SyncSwitches struct {
 
 const columns = `id, scope, org_id, name, enabled, api_url, api_user, api_password_sealed, indexer_url, indexer_user,
 	indexer_password_sealed, ca_certs, dashboard_url, min_level, sync_agents, sync_alerts, sync_vulnerabilities, sync_sca,
-	sync_inventory, request_budget, version, cluster_name, detected_ms, last_test_ms, last_test_ok, last_test, created_by,
-	created_ms, updated_ms`
+	sync_inventory, request_budget, version, cluster_name, detected_ms, last_test_ms, last_test_ok, last_test, setup_suffix,
+	setup_objects, setup_lock_until_ms, revision, created_by, created_ms, updated_ms`
 
 type scanner interface{ Scan(dest ...any) error }
 
 func scanConnection(row scanner) (*Connection, error) {
 	var c Connection
+	var org sql.NullString
 	var enabled, agents, alerts, vulns, sca, inventory, ok int
-	err := row.Scan(&c.ID, &c.Scope, &c.OrgID, &c.Name, &enabled, &c.APIURL, &c.APIUser, &c.APIPasswordSealed, &c.IndexerURL,
+	var owned string
+	err := row.Scan(&c.ID, &c.Scope, &org, &c.Name, &enabled, &c.APIURL, &c.APIUser, &c.APIPasswordSealed, &c.IndexerURL,
 		&c.IndexerUser, &c.IndexerPasswordSealed, &c.CACerts, &c.DashboardURL, &c.MinLevel, &agents, &alerts, &vulns, &sca,
-		&inventory, &c.Budget, &c.Version, &c.ClusterName, &c.DetectedMS, &c.LastTestMS, &ok, &c.LastTest, &c.CreatedBy,
-		&c.CreatedMS, &c.UpdatedMS)
+		&inventory, &c.Budget, &c.Version, &c.ClusterName, &c.DetectedMS, &c.LastTestMS, &ok, &c.LastTest, &c.SetupSuffix,
+		&owned, &c.LockUntilMS, &c.Revision, &c.CreatedBy, &c.CreatedMS, &c.UpdatedMS)
 	if err != nil {
 		return nil, err
 	}
+	c.OrgID = org.String
 	c.Enabled, c.LastTestOK = enabled != 0, ok != 0
 	c.Sync = SyncSwitches{Agents: agents != 0, Alerts: alerts != 0, Vulnerabilities: vulns != 0, SCA: sca != 0, Inventory: inventory != 0}
+	if owned != "" {
+		if err := json.Unmarshal([]byte(owned), &c.Owned); err != nil {
+			return nil, fmt.Errorf("wazuh: the setup's record of %s can't be read: %w", c.ID, err)
+		}
+	}
 	return &c, nil
 }
 
@@ -207,39 +243,93 @@ func boolInt(b bool) int {
 	return 0
 }
 
+func nullable(s string) any {
+	if s == "" {
+		return nil
+	}
+	return s
+}
+
+func ownedJSON(o Owned) string {
+	if o.IsEmpty() {
+		return ""
+	}
+	raw, _ := json.Marshal(o)
+	return string(raw)
+}
+
 func insertConnection(ctx context.Context, q store.Querier, c *Connection) error {
 	_, err := q.Exec(ctx, `INSERT INTO wazuh_connections (`+columns+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		c.ID, c.Scope, c.OrgID, c.Name, boolInt(c.Enabled), c.APIURL, c.APIUser, c.APIPasswordSealed, c.IndexerURL,
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		c.ID, c.Scope, nullable(c.OrgID), c.Name, boolInt(c.Enabled), c.APIURL, c.APIUser, c.APIPasswordSealed, c.IndexerURL,
 		c.IndexerUser, c.IndexerPasswordSealed, c.CACerts, c.DashboardURL, c.MinLevel, boolInt(c.Sync.Agents),
 		boolInt(c.Sync.Alerts), boolInt(c.Sync.Vulnerabilities), boolInt(c.Sync.SCA), boolInt(c.Sync.Inventory), c.Budget,
-		c.Version, c.ClusterName, c.DetectedMS, c.LastTestMS, boolInt(c.LastTestOK), c.LastTest, c.CreatedBy, c.CreatedMS,
-		c.UpdatedMS)
+		c.Version, c.ClusterName, c.DetectedMS, c.LastTestMS, boolInt(c.LastTestOK), c.LastTest, c.SetupSuffix,
+		ownedJSON(c.Owned), c.LockUntilMS, c.Revision, c.CreatedBy, c.CreatedMS, c.UpdatedMS)
 	return err
 }
 
-// updateSettings writes what people set; what the test found has its own
-// statement.
-func updateSettings(ctx context.Context, q store.Querier, c *Connection) error {
-	_, err := q.Exec(ctx, `UPDATE wazuh_connections SET scope = ?, org_id = ?, name = ?, enabled = ?, api_url = ?, api_user = ?,
+// ErrChanged is a write to a connection that changed since it was read,
+// or that a setup is working on.
+var ErrChanged = errors.New("wazuh: the connection changed meanwhile")
+
+func affected(res sql.Result, err error) error {
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrChanged
+	}
+	return nil
+}
+
+// updateSettings writes what people set, when the row is still at
+// c.Revision and no setup holds it; it moves the revision on.
+func updateSettings(ctx context.Context, q store.Querier, c *Connection, nowMS int64) error {
+	err := affected(q.Exec(ctx, `UPDATE wazuh_connections SET name = ?, enabled = ?, api_url = ?, api_user = ?,
 		api_password_sealed = ?, indexer_url = ?, indexer_user = ?, indexer_password_sealed = ?, ca_certs = ?, dashboard_url = ?,
 		min_level = ?, sync_agents = ?, sync_alerts = ?, sync_vulnerabilities = ?, sync_sca = ?, sync_inventory = ?,
-		request_budget = ?, updated_ms = ? WHERE id = ?`,
-		c.Scope, c.OrgID, c.Name, boolInt(c.Enabled), c.APIURL, c.APIUser, c.APIPasswordSealed, c.IndexerURL, c.IndexerUser,
+		request_budget = ?, updated_ms = ?, revision = revision + 1 WHERE id = ? AND revision = ? AND setup_lock_until_ms < ?`,
+		c.Name, boolInt(c.Enabled), c.APIURL, c.APIUser, c.APIPasswordSealed, c.IndexerURL, c.IndexerUser,
 		c.IndexerPasswordSealed, c.CACerts, c.DashboardURL, c.MinLevel, boolInt(c.Sync.Agents), boolInt(c.Sync.Alerts),
-		boolInt(c.Sync.Vulnerabilities), boolInt(c.Sync.SCA), boolInt(c.Sync.Inventory), c.Budget, c.UpdatedMS, c.ID)
+		boolInt(c.Sync.Vulnerabilities), boolInt(c.Sync.SCA), boolInt(c.Sync.Inventory), c.Budget, c.UpdatedMS, c.ID,
+		c.Revision, nowMS))
+	if err == nil {
+		c.Revision++
+	}
 	return err
 }
 
-// updateFindings writes what a test found.
+// updateFindings writes what a test found, when the row is still at the
+// revision the test started from.
 func updateFindings(ctx context.Context, q store.Querier, c *Connection) error {
-	_, err := q.Exec(ctx, `UPDATE wazuh_connections SET version = ?, cluster_name = ?, detected_ms = ?, last_test_ms = ?,
-		last_test_ok = ?, last_test = ? WHERE id = ?`,
-		c.Version, c.ClusterName, c.DetectedMS, c.LastTestMS, boolInt(c.LastTestOK), c.LastTest, c.ID)
+	return affected(q.Exec(ctx, `UPDATE wazuh_connections SET version = ?, cluster_name = ?, detected_ms = ?, last_test_ms = ?,
+		last_test_ok = ?, last_test = ? WHERE id = ? AND revision = ?`,
+		c.Version, c.ClusterName, c.DetectedMS, c.LastTestMS, boolInt(c.LastTestOK), c.LastTest, c.ID, c.Revision))
+}
+
+// saveSetup writes what a running setup did: its suffix, its objects and
+// the users whose passwords Wazuh took. It moves the revision on.
+func saveSetup(ctx context.Context, q store.Querier, c *Connection, nowMS int64) error {
+	err := affected(q.Exec(ctx, `UPDATE wazuh_connections SET api_user = ?, api_password_sealed = ?, indexer_user = ?,
+		indexer_password_sealed = ?, setup_suffix = ?, setup_objects = ?, updated_ms = ?, revision = revision + 1
+		WHERE id = ? AND revision = ?`,
+		c.APIUser, c.APIPasswordSealed, c.IndexerUser, c.IndexerPasswordSealed, c.SetupSuffix, ownedJSON(c.Owned), nowMS,
+		c.ID, c.Revision))
+	if err == nil {
+		c.Revision++
+		c.UpdatedMS = nowMS
+	}
 	return err
 }
 
-func deleteConnection(ctx context.Context, q store.Querier, id string) error {
-	_, err := q.Exec(ctx, `DELETE FROM wazuh_connections WHERE id = ?`, id)
-	return err
+// claimSetup takes the connection for a setup or a removal until
+// untilMS; ErrChanged when one runs already, on any instance.
+func claimSetup(ctx context.Context, q store.Querier, id string, nowMS, untilMS int64) error {
+	return affected(q.Exec(ctx, `UPDATE wazuh_connections SET setup_lock_until_ms = ? WHERE id = ? AND setup_lock_until_ms < ?`,
+		untilMS, id, nowMS))
+}
+
+func releaseSetup(ctx context.Context, q store.Querier, id string, untilMS int64) {
+	_, _ = q.Exec(ctx, `UPDATE wazuh_connections SET setup_lock_until_ms = 0 WHERE id = ? AND setup_lock_until_ms = ?`, id, untilMS)
 }

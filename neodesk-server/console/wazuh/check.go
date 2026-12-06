@@ -49,9 +49,14 @@ type Stage struct {
 	Message string `json:"message"`
 }
 
-// TestResult is a connection test: every stage, and what it found.
+// TestResult is a connection test: every stage, and what it found. OK
+// is true when no stage failed; skipped stages and warnings don't count
+// against it.
 type TestResult struct {
-	OK       bool            `json:"ok"`
+	OK bool `json:"ok"`
+	// Stored is false when the connection changed or went away while the
+	// test ran: the findings were then not kept.
+	Stored   bool            `json:"stored"`
 	TestedAt httpx.MilliTime `json:"tested_at"`
 	Version  string          `json:"version"`
 	Hostname string          `json:"hostname"`
@@ -74,15 +79,16 @@ func (r *TestResult) add(st Stage) {
 
 // Test checks the connection stage by stage, keeps what it found (the
 // version, the cluster, the result) with the connection, and answers it.
+// It signs in afresh with a token of its own: one Wazuh issued before
+// someone changed the user's role can still answer with the old
+// permissions. The findings are kept only when the connection is as the
+// test found it, so a test of an old address never lands on a new one.
 func (s *Service) Test(ctx context.Context, id string) (*TestResult, error) {
 	c, err := loadConnection(ctx, s.o.DB, id)
 	if err != nil {
 		return nil, err
 	}
-	// A test signs in afresh: a token Wazuh issued before someone changed
-	// the user's role can still answer with the old permissions
-	s.tokensOf(c.ID).drop()
-	client, err := s.Client(c)
+	client, err := s.privateClient(c)
 	if err != nil {
 		return nil, err
 	}
@@ -96,7 +102,12 @@ func (s *Service) Test(ctx context.Context, id string) (*TestResult, error) {
 	if raw, err := json.Marshal(res); err == nil {
 		c.LastTest = string(raw)
 	}
-	if err := updateFindings(ctx, s.o.DB, c); err != nil {
+	switch err := updateFindings(ctx, s.o.DB, c); {
+	case err == nil:
+		res.Stored = true
+	case errors.Is(err, ErrChanged):
+		res.Stored = false
+	default:
 		return nil, err
 	}
 	return res, nil
@@ -123,12 +134,9 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 		switch {
 		case err != nil:
 			res.add(Stage{ID: StageAPIVersion, State: StateFailed, Message: err.Error()})
-		case info.Version.Major != MinVersion.Major:
+		case client.Supported(info.Version) != "":
 			res.Version = info.Version.String()
-			res.add(Stage{ID: StageAPIVersion, State: StateFailed, Message: fmt.Sprintf("Wazuh %s is not supported yet: NeoDesk works with Wazuh %d.x from %s on.", info.Version, MinVersion.Major, MinVersion)})
-		case !info.Version.AtLeast(MinVersion):
-			res.Version = info.Version.String()
-			res.add(Stage{ID: StageAPIVersion, State: StateFailed, Message: fmt.Sprintf("Wazuh %s is too old: NeoDesk works with Wazuh %s and later.", info.Version, MinVersion)})
+			res.add(Stage{ID: StageAPIVersion, State: StateFailed, Message: client.Supported(info.Version)})
 		default:
 			version = info.Version
 			res.Version, res.Hostname, res.Cluster = info.Version.String(), info.Hostname, info.Cluster
@@ -151,11 +159,20 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 	} else {
 		grants, err := client.OwnPermissions(ctx)
 		for _, p := range roles.API.Permissions {
-			switch {
-			case err != nil:
+			if err != nil {
 				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateFailed, Message: "The permissions could not be read: " + err.Error()})
-			case grants.Allows(p):
+				continue
+			}
+			ok, denied := grants.Check(p)
+			switch {
+			case ok:
 				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateOK, Message: p.Purpose + "."})
+			case len(denied) > 0:
+				p.Denied = denied
+				res.MissingPermissions = append(res.MissingPermissions, p)
+				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateFailed,
+					Message: "The role of " + c.APIUser + " denies " + p.Action + " on " + strings.Join(denied, ", ") +
+						": NeoDesk needs it on " + p.Resource + " to " + lowerFirst(p.Purpose) + "."})
 			default:
 				res.MissingPermissions = append(res.MissingPermissions, p)
 				res.add(Stage{ID: StageAPIPermission, Subject: p.String(), State: StateFailed,
@@ -208,7 +225,7 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateSkipped, Message: "The indexer user could not sign in."})
 			continue
 		}
-		if ok, why := IndexPatternAvailable(p, version); !ok {
+		if ok, why := client.PatternAvailable(p, version); !ok {
 			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateSkipped, Message: why})
 			continue
 		}
@@ -221,9 +238,11 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateFailed,
 				Message: "The role of " + c.IndexerUser + " can't read " + p.Pattern + ": NeoDesk reads " + strings.ToLower(p.Purpose) + " there."})
 		case !acc.Indices:
-			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateOK, Message: "Readable; no index yet."})
+			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateWarning,
+				Message: "Nothing to read yet: no index of " + p.Pattern + " exists. Read works on a name of the pattern no index has, so new indices should be readable."})
 		default:
-			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateOK, Message: fmt.Sprintf("Readable, %d documents.", acc.Documents)})
+			res.add(Stage{ID: StageIndexerIndex, Subject: p.Pattern, State: StateOK,
+				Message: fmt.Sprintf("Read works on the indices of %s that exist today (%d documents) and on a name of the pattern no index has yet.", p.Pattern, acc.Documents)})
 		}
 	}
 	return res

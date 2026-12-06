@@ -118,7 +118,7 @@ func TestRecordAnswers(t *testing.T) {
 		t.Fatal(err)
 	}
 	admin := AdminLogin{env["WAZUH_API_ADMIN_USER"], env["WAZUH_API_ADMIN_PASSWORD"], env["WAZUH_INDEXER_ADMIN_USER"], env["WAZUH_INDEXER_ADMIN_PASSWORD"]}
-	if res, _, err := s.SetUp(t.Context(), c.ID, admin); err != nil || !res.OK {
+	if res, err := s.SetUp(t.Context(), c.ID, admin); err != nil || !res.OK {
 		t.Fatalf("setup: %+v %v", res, err)
 	}
 	c, _ = s.Connection(t.Context(), c.ID)
@@ -133,7 +133,7 @@ func TestRecordAnswers(t *testing.T) {
 	ctx := t.Context()
 	raw := func(name, method, path string, q url.Values) {
 		api.name = name
-		_, _ = v.call(ctx, method, path, q, nil)
+		_, _ = v.call(ctx, method, path, q, nil, true)
 	}
 
 	api.name = "authenticate"
@@ -154,7 +154,7 @@ func TestRecordAnswers(t *testing.T) {
 	raw("hidden_list", "GET", "/security/users", nil)
 	api.name = "forbidden"
 	_, _ = v.call(ctx, "POST", "/security/policies", nil, map[string]any{"name": "neodesk_record_denied", "policy": map[string]any{
-		"actions": []string{"agent:read"}, "resources": []string{"agent:id:*"}, "effect": "allow"}})
+		"actions": []string{"agent:read"}, "resources": []string{"agent:id:*"}, "effect": "allow"}}, false)
 	api.name = "invalid_token"
 	_, _ = v.api.send(ctx, "GET", "/", nil, nil, bearer(fakeToken))
 	api.name = "invalid_credentials"
@@ -180,13 +180,13 @@ func TestRecordAnswers(t *testing.T) {
 	_, _ = v.indexer.send(ctx, "GET", "/_plugins/_security/authinfo", nil, nil, basic(c.IndexerUser, "wrong-Passw0rd."))
 
 	// The setup's answers, as the admin
-	adm := &v4{api: v.api, creds: credentials{apiUser: admin.APIUser, apiPassword: admin.APIPassword}, tokens: newTokenCache(s.o.Now)}
+	adm := v.adminAPI(admin)
 	if err := adm.Login(ctx); err != nil {
 		t.Fatal(err)
 	}
 	araw := func(name, method, path string, q url.Values, body any) {
 		api.name = name
-		_, _ = adm.call(ctx, method, path, q, body)
+		_, _ = adm.call(ctx, method, path, q, body, true)
 	}
 	araw("actions", "GET", "/security/actions", nil, nil)
 	araw("policies", "GET", "/security/policies", url.Values{"limit": {"500"}}, nil)
@@ -197,10 +197,10 @@ func TestRecordAnswers(t *testing.T) {
 	araw("policy_bad_action", "POST", "/security/policies", nil, map[string]any{"name": "neodesk_record_bad", "policy": map[string]any{
 		"actions": []string{"agent:fly"}, "resources": []string{"agent:id:*"}, "effect": "allow"}})
 	// Leave nothing of the recording behind
-	if pols, err := adm.list(ctx, "/security/policies"); err == nil {
+	if pols, err := adm.listAll(ctx, "/security/policies"); err == nil {
 		for _, p := range pols {
 			if strings.HasPrefix(p.Name, "neodesk_record") {
-				_, _ = adm.call(ctx, "DELETE", "/security/policies", url.Values{"policy_ids": {itoa(p.ID)}}, nil)
+				_, _ = adm.call(ctx, "DELETE", "/security/policies", url.Values{"policy_ids": {itoa(p.ID)}}, nil, false)
 			}
 		}
 	}

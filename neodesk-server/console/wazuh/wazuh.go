@@ -1,40 +1,3 @@
-// Package wazuh connects NeoDesk to Wazuh servers: it reads agents,
-// alerts and states from them and changes what NeoDesk manages there.
-// NeoDesk is the active side in both directions: Wazuh gets an API user
-// with a narrow role and a read-only indexer user, and never calls
-// NeoDesk.
-//
-// # Connections
-//
-// A connection (store.go, table wazuh_connections) is one Wazuh server:
-// its API address, user and password, its indexer's address, user and
-// password, the CA certificates both are checked against, the dashboard's
-// address for links, the lowest alert level that is read, the switches of
-// what is kept in sync, and what the last test found (version, cluster).
-// A connection belongs to the whole server or to one organization. The
-// passwords are sealed with the integrations' Box, answered masked, and a
-// mask sent back keeps the stored value.
-//
-// # Clients
-//
-// Client is what NeoDesk asks of a Wazuh server. v4.go is the Client for
-// Wazuh 4.x and the only file that names a 4.x endpoint or index; a
-// client for Wazuh 5 is a second implementation next to it. Every request
-// goes through the integrations' Guard with the connection's CA
-// certificates, and through the connection's token bucket (bucket.go):
-// Wazuh blocks every API user for the rest of the minute once all of them
-// together pass its limit, so a connection keeps to its own budget, 30
-// requests a minute unless it says otherwise.
-//
-// # Test and setup
-//
-// The connection test (check.go) runs stage by stage: the API is
-// reachable, its certificate is trusted, the user signs in, the version is
-// supported, the user holds each permission of the role the client names;
-// then the same for the indexer, and that each index pattern NeoDesk reads
-// is readable. It names every missing permission and every unreadable
-// index. The setup (setup.go) creates that role and its users from an
-// admin login that is used once and never stored.
 package wazuh
 
 import (
@@ -111,6 +74,11 @@ type Permission struct {
 	Action   string `json:"action"`
 	Resource string `json:"resource"`
 	Purpose  string `json:"purpose"`
+	// Note says more about a permission broader than its use.
+	Note string `json:"note,omitempty"`
+	// Denied are the narrower resources the user is denied the action
+	// on, in a test's missing permissions.
+	Denied []string `json:"denied,omitempty"`
 }
 
 func (p Permission) String() string { return p.Action + " on " + p.Resource }

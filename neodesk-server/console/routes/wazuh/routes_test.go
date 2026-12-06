@@ -122,7 +122,7 @@ func TestConnectionsNeedServerConfigAndKeepPasswordsMasked(t *testing.T) {
 		a := w.As("admin")
 		const password = "Wazuh-Api-s3cr3t."
 		body, _ := json.Marshal(map[string]any{"name": "Fernhill", "api_url": srv.URL, "indexer_url": srv.URL, "ca_certs": caOf(srv),
-			"api_password": password, "indexer_password": password})
+			"api_user": "neodesk", "indexer_user": "neodesk", "api_password": password, "indexer_password": password})
 		var made view
 		data(t, a.Do("POST", base, string(body)), &made)
 		if !strings.HasPrefix(made.ID, "wzc_") || made.APIPassword != integrations.Mask || made.IndexerPassword != integrations.Mask ||
@@ -181,12 +181,36 @@ func TestConnectionsNeedServerConfigAndKeepPasswordsMasked(t *testing.T) {
 			} `json:"indexer"`
 		}
 		data(t, a.Do("GET", "/api/integrations/wazuh/roles", ""), &roles)
-		if roles.API.Name != "neodesk" || len(roles.API.Permissions) < 20 || len(roles.API.Policies) == 0 ||
-			roles.Indexer.Name != "neodesk_read" || len(roles.Indexer.Indices) != 3 {
+		if roles.API.Name != "neodesk-<suffix>" || len(roles.API.Permissions) < 20 || len(roles.API.Policies) == 0 ||
+			roles.Indexer.Name != "neodesk-<suffix>" || len(roles.Indexer.Indices) != 3 {
 			t.Errorf("roles: %+v", roles)
 		}
 
-		data(t, a.Do("DELETE", base+"/"+made.ID, ""), nil)
+		// Scope and organization are fixed; a running setup blocks changes
+		if res := a.Do("PATCH", base+"/"+made.ID, `{"scope":"organization","org_id":"org1"}`); res.Status != http.StatusBadRequest ||
+			!strings.Contains(res.Body, "make a new connection") {
+			t.Errorf("moving the connection: %d %s", res.Status, res.Body)
+		}
+		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET setup_lock_until_ms = ? WHERE id = ?`, int64(1)<<50, made.ID); err != nil {
+			t.Fatal(err)
+		}
+		for _, req := range [][2]string{{"PATCH", `{"name":"x"}`}, {"DELETE", ""}} {
+			if res := a.Do(req[0], base+"/"+made.ID, req[1]); res.Status != http.StatusConflict || !strings.Contains(res.Body, `"busy"`) {
+				t.Errorf("%s during a setup: %d %s", req[0], res.Status, res.Body)
+			}
+		}
+		if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET setup_lock_until_ms = 0 WHERE id = ?`, made.ID); err != nil {
+			t.Fatal(err)
+		}
+
+		var deleted struct {
+			Deleted     string   `json:"deleted"`
+			LeftInWazuh []string `json:"left_in_wazuh"`
+		}
+		data(t, a.Do("DELETE", base+"/"+made.ID, ""), &deleted)
+		if deleted.Deleted != made.ID || deleted.LeftInWazuh == nil || len(deleted.LeftInWazuh) != 0 {
+			t.Errorf("deleted: %+v", deleted)
+		}
 		if res := a.Do("GET", base+"/"+made.ID, ""); res.Status != http.StatusNotFound {
 			t.Errorf("deleted connection: %d", res.Status)
 		}
@@ -228,20 +252,21 @@ func TestTheSetupKeepsNoAdminLogin(t *testing.T) {
 		} `json:"steps"`
 	}
 	data(t, a.Do("POST", base+"/"+made.ID+"/setup", `{"api_user":"wazuh-wui","api_password":"`+adminPassword+`"}`), &res)
-	if res.OK || !strings.Contains(res.Error, "Invalid credentials") || len(res.Steps) != 1 || res.Steps[0].What != "admin sign-in" {
+	if res.OK || !strings.Contains(res.Error, "401: Wrong user or password") || len(res.Steps) != 1 || res.Steps[0].What != "admin sign-in" {
 		t.Errorf("setup with a wrong login: %+v", res)
 	}
 	var got view
 	data(t, a.Do("GET", base+"/"+made.ID, ""), &got)
-	if got.APIUser != "neodesk" || got.APIPassword != "" {
+	if got.APIUser != "" || got.APIPassword != "" {
 		t.Errorf("after a failed setup: %+v", got)
 	}
 	rows := strings.Join(w.AuditRows(), "\n")
-	if !strings.Contains(rows, "wazuh_connection_set_up|") || !strings.Contains(rows, "API as wazuh-wui: failed") {
+	if !strings.Contains(rows, "wazuh_connection_set_up|") || !strings.Contains(rows, "with an administrator login for the API: failed") {
 		t.Errorf("no setup entry in:\n%s", rows)
 	}
-	if strings.Contains(rows, adminPassword) {
-		t.Errorf("the admin's password is in the audit log:\n%s", rows)
+	// Neither the admin's password nor its name: the login is kept nowhere
+	if strings.Contains(rows, adminPassword) || strings.Contains(rows, "wazuh-wui") {
+		t.Errorf("the admin login is in the audit log:\n%s", rows)
 	}
 }
 

@@ -42,11 +42,14 @@ logs() {
     done
 }
 
+# stop removes the containers, their volumes and the network, and <dir>
+# when up.sh made it (its marker is the first file written), also after a
+# start that failed half way.
 stop() {
     local dir="$1"
     docker rm -f -v "$manager" "$indexer" >/dev/null 2>&1 || true
     docker network rm "$network" >/dev/null 2>&1 || true
-    if [ -n "$dir" ] && [ -f "$dir/env" ]; then
+    if [ -n "$dir" ] && [ -f "$dir/.wz-up" ]; then
         rm -rf "$dir"
     fi
 }
@@ -89,10 +92,16 @@ start() {
     local version="$1" dir="$2"
     start=$SECONDS
     stop "$dir"
-    mkdir -p "$dir"
+    # Keys and passwords: nobody else on the machine reads the folder. The
+    # files the containers read stay readable inside it, as the
+    # containers' own users need.
+    umask 077
+    install -d -m 0700 "$dir"
+    : > "$dir/.wz-up"
     dir="$(cd "$dir" && pwd)"
     certs="$dir/certs"
-    mkdir -p "$certs" "$dir/scripts"
+    install -d -m 0700 "$certs"
+    install -d -m 0755 "$dir/scripts"
 
     # The indexer's admin and node subjects, as opensearch.yml below names them
     openssl req -x509 -new -newkey rsa:2048 -nodes -keyout "$certs/root-ca-key.pem" -out "$certs/root-ca.pem" \

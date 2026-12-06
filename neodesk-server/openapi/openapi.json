@@ -21691,9 +21691,11 @@
           },
           "data": {
            "type": "object",
+           "description": "The connections",
            "properties": {
             "connections": {
              "type": "array",
+             "description": "The connections, oldest first",
              "items": {
               "$ref": "#/components/schemas/WazuhConnection"
              }
@@ -21783,7 +21785,7 @@
       }
      },
      "400": {
-      "description": "The body is not valid JSON, or a field is missing or not valid: code is then invalid_ and the field's name, such as invalid_api_url, invalid_ca_certs or invalid_org_id",
+      "description": "The body is not a JSON object of the fields, or a field is missing or not valid: code is then invalid_ and the field's name, such as invalid_api_url, invalid_ca_certs or invalid_org_id; invalid_scope for a change of scope or organization, which are fixed",
       "content": {
        "application/json": {
         "schema": {
@@ -21836,7 +21838,7 @@
    "delete": {
     "operationId": "wazuhDelete",
     "summary": "Delete a connection",
-    "description": "NeoDesk's users on the Wazuh server stay. Writes wazuh_connection_deleted to the audit log.",
+    "description": "With an admin login in the body, first removes from Wazuh exactly the objects the connection's setup made; when that fails the connection stays, with what is left recorded. Without one those objects stay in Wazuh and the answer names them. Writes wazuh_connection_deleted to the audit log (wazuh_connection_changed when the connection stays), naming what was removed and what stays, never the admin.",
     "tags": [
      "wazuh"
     ],
@@ -21851,6 +21853,16 @@
       }
      }
     ],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WazuhAdminLogin"
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": "Done",
@@ -21863,15 +21875,7 @@
            "const": true
           },
           "data": {
-           "type": "object",
-           "properties": {
-            "deleted": {
-             "type": "string"
-            }
-           },
-           "required": [
-            "deleted"
-           ]
+           "$ref": "#/components/schemas/WazuhDeleteResult"
           }
          },
          "required": [
@@ -21890,6 +21894,16 @@
      },
      "404": {
       "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "A setup or a removal is working on the connection (code busy), or the connection changed between reading and writing (code changed)",
       "content": {
        "application/json": {
         "schema": {
@@ -21977,7 +21991,7 @@
                  "type": "null"
                 }
                ],
-               "description": "The last test's result; null before the first"
+               "description": "The last stored test's result; null before the first"
               }
              },
              "required": [
@@ -22038,7 +22052,7 @@
    "patch": {
     "operationId": "wazuhUpdate",
     "summary": "Change a connection",
-    "description": "Give the fields to change. Writes wazuh_connection_changed to the audit log with the names of the changed fields.",
+    "description": "Give the fields to change; scope and organization are fixed. Refused while a setup works on the connection. Writes wazuh_connection_changed to the audit log with the names of the changed fields.",
     "tags": [
      "wazuh"
     ],
@@ -22087,7 +22101,7 @@
       }
      },
      "400": {
-      "description": "The body is not valid JSON, or a field is missing or not valid: code is then invalid_ and the field's name, such as invalid_api_url, invalid_ca_certs or invalid_org_id",
+      "description": "The body is not a JSON object of the fields, or a field is missing or not valid: code is then invalid_ and the field's name, such as invalid_api_url, invalid_ca_certs or invalid_org_id; invalid_scope for a change of scope or organization, which are fixed",
       "content": {
        "application/json": {
         "schema": {
@@ -22104,6 +22118,16 @@
      },
      "404": {
       "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "A setup or a removal is working on the connection (code busy), or the connection changed between reading and writing (code changed)",
       "content": {
        "application/json": {
         "schema": {
@@ -22150,7 +22174,7 @@
    "post": {
     "operationId": "wazuhSetup",
     "summary": "Create NeoDesk's API user and indexer user on the Wazuh server",
-    "description": "With an admin login that is used for this request only: on the API the policies, the role neodesk and the connection's API user, on the indexer the role neodesk_read, the connection's indexer user and its mapping. Each user gets a new random password, which only the connection keeps. A setup that fails half way answers 200 with ok false and the steps done. Writes wazuh_connection_set_up to the audit log, with the admin's name and never a password.",
+    "description": "With an admin login used for this request only: on the API the policies, the role and the user, on the indexer the role, the user and its mapping, all named neodesk-<suffix> with a suffix of the connection's own. Each user gets a new random password, sealed into the connection as soon as Wazuh took it. Running it again repairs exactly the objects it made; an object of the same name it didn't make stops it before any change. One setup per connection at a time; it finishes even when the request is cancelled. A setup that fails answers 200 with ok false and the steps done. Writes wazuh_connection_set_up to the audit log, saying with which kind of admin login, never whose.",
     "tags": [
      "wazuh"
     ],
@@ -22170,24 +22194,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "type": "object",
-        "description": "A Wazuh admin login, used for this request only and stored nowhere. Give the API admin, the indexer admin or both.",
-        "properties": {
-         "api_user": {
-          "type": "string",
-          "description": "An admin of Wazuh's API, like wazuh-wui"
-         },
-         "api_password": {
-          "type": "string"
-         },
-         "indexer_user": {
-          "type": "string",
-          "description": "An admin of the indexer, like admin"
-         },
-         "indexer_password": {
-          "type": "string"
-         }
-        }
+        "$ref": "#/components/schemas/WazuhAdminLogin"
        }
       }
      }
@@ -22216,7 +22223,7 @@
       }
      },
      "400": {
-      "description": "No admin login, or the connection's user is one of Wazuh's own users or the admin: code is then invalid_ and the field's name",
+      "description": "No admin login, a password missing, or an indexer login for a connection without indexer: code is then invalid_ and the field's name",
       "content": {
        "application/json": {
         "schema": {
@@ -22233,6 +22240,16 @@
      },
      "404": {
       "description": "There is no such connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "A setup or a removal is working on the connection (code busy), or the connection changed between reading and writing (code changed)",
       "content": {
        "application/json": {
         "schema": {
@@ -22279,7 +22296,7 @@
    "post": {
     "operationId": "wazuhTest",
     "summary": "Test a connection stage by stage",
-    "description": "Address, certificate, sign-in and version of the API, each permission of the API user, then address, certificate, sign-in and health of the indexer and each index pattern the indexer user reads. A test that fails answers 200 with ok false. The version, the cluster and the result are kept with the connection. Writes wazuh_connection_tested to the audit log.",
+    "description": "Address, certificate, sign-in and version of the API, each permission of the API user, then address, certificate, sign-in and health of the indexer and each index pattern the indexer user reads. It signs in afresh. A test that fails answers 200 with ok false. The version, the cluster and the result are kept with the connection unless it changed while the test ran (stored false). Writes wazuh_connection_tested to the audit log.",
     "tags": [
      "wazuh"
     ],
@@ -119148,6 +119165,29 @@
      "to"
     ]
    },
+   "WazuhAdminLogin": {
+    "type": "object",
+    "description": "A Wazuh admin login, used for this request only and stored nowhere. Give the API admin, the indexer admin or both.",
+    "properties": {
+     "api_user": {
+      "type": "string",
+      "description": "An admin of Wazuh's API, like wazuh-wui"
+     },
+     "api_password": {
+      "type": "string",
+      "description": "That admin's password"
+     },
+     "indexer_user": {
+      "type": "string",
+      "description": "An admin of the indexer, like admin"
+     },
+     "indexer_password": {
+      "type": "string",
+      "description": "That admin's password"
+     }
+    },
+    "required": []
+   },
    "WazuhConnection": {
     "type": "object",
     "description": "A connection to a Wazuh server, with the passwords masked.",
@@ -119158,21 +119198,23 @@
      },
      "scope": {
       "type": "string",
+      "description": "Whether the connection belongs to the whole server or to one organization; fixed when it is made",
       "enum": [
        "server",
        "organization"
-      ],
-      "description": "Whether the connection belongs to the whole server or to one organization"
+      ]
      },
      "org_id": {
       "type": "string",
       "description": "The organization of a connection with the scope organization; empty otherwise"
      },
      "name": {
-      "type": "string"
+      "type": "string",
+      "description": "The connection's name"
      },
      "enabled": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "Whether NeoDesk uses the connection"
      },
      "api_url": {
       "type": "string",
@@ -119180,7 +119222,7 @@
      },
      "api_user": {
       "type": "string",
-      "description": "NeoDesk's API user, neodesk unless named"
+      "description": "NeoDesk's API user: neodesk-<suffix> after a setup, or whom a person entered; empty before"
      },
      "api_password": {
       "type": "string",
@@ -119192,7 +119234,7 @@
      },
      "indexer_user": {
       "type": "string",
-      "description": "NeoDesk's indexer user, neodesk unless named"
+      "description": "NeoDesk's indexer user: neodesk-<suffix> after a setup, or whom a person entered; empty before"
      },
      "indexer_password": {
       "type": "string",
@@ -119208,28 +119250,33 @@
      },
      "min_level": {
       "type": "integer",
+      "description": "The lowest level of the alerts NeoDesk reads",
       "minimum": 0,
-      "maximum": 16,
-      "description": "The lowest level of the alerts NeoDesk reads"
+      "maximum": 16
      },
      "sync": {
       "type": "object",
       "description": "What NeoDesk keeps in sync with the connection",
       "properties": {
        "agents": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Keep Wazuh's agents in sync"
        },
        "alerts": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Read Wazuh's alerts"
        },
        "vulnerabilities": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Read the vulnerabilities"
        },
        "sca": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Read the configuration checks"
        },
        "inventory": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Read the inventory"
        }
       },
       "required": [
@@ -119242,9 +119289,9 @@
      },
      "request_budget_count": {
       "type": "integer",
+      "description": "How many requests the connection sends Wazuh a minute, to its API and indexer together; after a 429 it sends nothing for the rest of Wazuh's minute. The budget is per instance: a NeoDesk cluster of N instances can send up to N times it from interactive requests.",
       "minimum": 1,
-      "maximum": 300,
-      "description": "How many requests the connection sends Wazuh a minute, to its API and indexer together"
+      "maximum": 300
      },
      "version": {
       "type": "string",
@@ -119272,17 +119319,115 @@
      },
      "last_test_ok": {
       "type": "boolean",
-      "description": "Whether every stage of the last test passed"
+      "description": "Whether no stage of the last test failed; skipped stages and warnings are allowed"
+     },
+     "setup_objects": {
+      "type": "object",
+      "description": "The objects the setup made in Wazuh for this connection: a later setup repairs exactly these, deleting the connection with an admin login removes them",
+      "properties": {
+       "api": {
+        "type": "object",
+        "description": "The connection's objects on Wazuh's API; absent before a setup of the API",
+        "properties": {
+         "policies": {
+          "type": "array",
+          "description": "The policies, one per kind of resource",
+          "items": {
+           "type": "object",
+           "description": "An object on Wazuh's API, by name and Wazuh's id",
+           "properties": {
+            "name": {
+             "type": "string",
+             "description": "Its name"
+            },
+            "id": {
+             "type": "integer",
+             "description": "Wazuh's id of it"
+            }
+           },
+           "required": [
+            "name",
+            "id"
+           ]
+          }
+         },
+         "role": {
+          "type": "object",
+          "description": "An object on Wazuh's API, by name and Wazuh's id",
+          "properties": {
+           "name": {
+            "type": "string",
+            "description": "Its name"
+           },
+           "id": {
+            "type": "integer",
+            "description": "Wazuh's id of it"
+           }
+          },
+          "required": [
+           "name",
+           "id"
+          ]
+         },
+         "user": {
+          "type": "object",
+          "description": "An object on Wazuh's API, by name and Wazuh's id",
+          "properties": {
+           "name": {
+            "type": "string",
+            "description": "Its name"
+           },
+           "id": {
+            "type": "integer",
+            "description": "Wazuh's id of it"
+           }
+          },
+          "required": [
+           "name",
+           "id"
+          ]
+         }
+        },
+        "required": []
+       },
+       "indexer": {
+        "type": "object",
+        "description": "The connection's objects on the indexer, all named alike; absent before a setup of the indexer",
+        "properties": {
+         "role": {
+          "type": "string",
+          "description": "The indexer role"
+         },
+         "mapping": {
+          "type": "string",
+          "description": "The role mapping, which is the role's"
+         },
+         "user": {
+          "type": "string",
+          "description": "The internal user"
+         }
+        },
+        "required": []
+       }
+      },
+      "required": []
+     },
+     "setup_running": {
+      "type": "boolean",
+      "description": "Whether a setup or a removal works on the connection now; changes wait for it"
      },
      "created_by": {
-      "type": "string"
+      "type": "string",
+      "description": "Who made the connection"
      },
      "created_at": {
       "type": "string",
+      "description": "RFC 3339 time the connection was made",
       "format": "date-time"
      },
      "updated_at": {
       "type": "string",
+      "description": "RFC 3339 time of the last change",
       "format": "date-time"
      }
     },
@@ -119308,6 +119453,8 @@
      "detected_at",
      "last_test_at",
      "last_test_ok",
+     "setup_objects",
+     "setup_running",
      "created_by",
      "created_at",
      "updated_at"
@@ -119315,25 +119462,27 @@
    },
    "WazuhConnectionInput": {
     "type": "object",
-    "description": "A connection to make or change; a field left out stays as it is (on create: its default). A password sent as ******** stays as it is, an empty one removes it.",
+    "description": "A connection to make or change; a field left out stays as it is (on create: its default). A password sent as ******** stays as it is, an empty one removes it. Scope and organization are set when the connection is made and can't change.",
     "properties": {
      "scope": {
       "type": "string",
+      "description": "Whether the connection belongs to the whole server or to one organization; fixed when it is made",
       "enum": [
        "server",
        "organization"
-      ],
-      "description": "Whether the connection belongs to the whole server or to one organization"
+      ]
      },
      "org_id": {
       "type": "string",
       "description": "The organization of a connection with the scope organization; empty otherwise"
      },
      "name": {
-      "type": "string"
+      "type": "string",
+      "description": "The connection's name"
      },
      "enabled": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "Whether NeoDesk uses the connection"
      },
      "api_url": {
       "type": "string",
@@ -119341,7 +119490,7 @@
      },
      "api_user": {
       "type": "string",
-      "description": "NeoDesk's API user, neodesk unless named"
+      "description": "NeoDesk's API user: neodesk-<suffix> after a setup, or whom a person entered; empty before"
      },
      "api_password": {
       "type": "string",
@@ -119353,7 +119502,7 @@
      },
      "indexer_user": {
       "type": "string",
-      "description": "NeoDesk's indexer user, neodesk unless named"
+      "description": "NeoDesk's indexer user: neodesk-<suffix> after a setup, or whom a person entered; empty before"
      },
      "indexer_password": {
       "type": "string",
@@ -119369,53 +119518,135 @@
      },
      "min_level": {
       "type": "integer",
+      "description": "The lowest level of the alerts NeoDesk reads",
       "minimum": 0,
-      "maximum": 16,
-      "description": "The lowest level of the alerts NeoDesk reads"
+      "maximum": 16
      },
      "request_budget_count": {
       "type": "integer",
+      "description": "How many requests the connection sends Wazuh a minute, to its API and indexer together; after a 429 it sends nothing for the rest of Wazuh's minute. The budget is per instance: a NeoDesk cluster of N instances can send up to N times it from interactive requests.",
       "minimum": 1,
-      "maximum": 300,
-      "description": "How many requests the connection sends Wazuh a minute, to its API and indexer together"
+      "maximum": 300
      },
      "sync": {
       "type": "object",
       "description": "The switches to change",
       "properties": {
        "agents": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Keep Wazuh's agents in sync"
        },
        "alerts": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Read Wazuh's alerts"
        },
        "vulnerabilities": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Read the vulnerabilities"
        },
        "sca": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Read the configuration checks"
        },
        "inventory": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Read the inventory"
        }
       }
      }
     }
    },
+   "WazuhDeleteResult": {
+    "type": "object",
+    "description": "What deleting a connection did",
+    "properties": {
+     "deleted": {
+      "type": "string",
+      "description": "The connection's ID; empty when it is still there because removing its objects from Wazuh failed"
+     },
+     "steps": {
+      "type": "array",
+      "description": "What the removal from Wazuh did, with an admin login; empty without one",
+      "items": {
+       "type": "object",
+       "description": "One thing a setup or a removal did, or failed to do",
+       "properties": {
+        "target": {
+         "type": "string",
+         "description": "Where: Wazuh's API or its indexer",
+         "enum": [
+          "api",
+          "indexer"
+         ]
+        },
+        "what": {
+         "type": "string",
+         "description": "The object, like policy neodesk-1a2b3c4d-agents or user neodesk-1a2b3c4d"
+        },
+        "done": {
+         "type": "string",
+         "description": "What happened to it; empty when the step failed",
+         "enum": [
+          "created",
+          "updated",
+          "linked",
+          "unlinked",
+          "kept",
+          "removed",
+          "gone",
+          ""
+         ]
+        },
+        "error": {
+         "type": "string",
+         "description": "Why it failed, in NeoDesk's words with the HTTP status and Wazuh's error number; absent when it went through"
+        }
+       },
+       "required": [
+        "target",
+        "what",
+        "done"
+       ]
+      }
+     },
+     "left_in_wazuh": {
+      "type": "array",
+      "description": "The objects the setup made that stay in Wazuh",
+      "items": {
+       "type": "string",
+       "description": "An object, like api user neodesk-1a2b3c4d"
+      }
+     },
+     "error": {
+      "type": "string",
+      "description": "Why the removal from Wazuh stopped; empty otherwise"
+     }
+    },
+    "required": [
+     "deleted",
+     "steps",
+     "left_in_wazuh",
+     "error"
+    ]
+   },
    "WazuhRoles": {
     "type": "object",
-    "description": "What NeoDesk's two Wazuh users need: the test checks it and the setup creates it.",
+    "description": "What NeoDesk's two Wazuh users need: the test checks it and the setup creates it, named neodesk-<suffix> with a suffix of the connection's own. People who make the users by hand may name them anything.",
     "properties": {
      "api": {
       "type": "object",
+      "description": "The API role",
       "properties": {
        "name": {
-        "type": "string"
+        "type": "string",
+        "description": "The name the setup gives it"
        },
        "permissions": {
         "type": "array",
+        "description": "Its permissions",
         "items": {
          "type": "object",
+         "description": "One action on one resource of Wazuh's API role",
          "properties": {
           "action": {
            "type": "string",
@@ -119428,6 +119659,18 @@
           "purpose": {
            "type": "string",
            "description": "What NeoDesk needs it for"
+          },
+          "note": {
+           "type": "string",
+           "description": "More about a permission broader than its use; absent for the others"
+          },
+          "denied": {
+           "type": "array",
+           "description": "In a test's missing permissions: the narrower resources the user is denied the action on; absent otherwise",
+           "items": {
+            "type": "string",
+            "description": "A resource, like agent:id:003"
+           }
           }
          },
          "required": [
@@ -119439,22 +119682,29 @@
        },
        "policies": {
         "type": "array",
+        "description": "The permissions as Wazuh policies, one per kind of resource",
         "items": {
          "type": "object",
+         "description": "A Wazuh policy: every action on every resource it lists",
          "properties": {
           "name": {
-           "type": "string"
+           "type": "string",
+           "description": "The name the setup gives it"
           },
           "actions": {
            "type": "array",
+           "description": "Its actions",
            "items": {
-            "type": "string"
+            "type": "string",
+            "description": "An action"
            }
           },
           "resources": {
            "type": "array",
+           "description": "Its resources",
            "items": {
-            "type": "string"
+            "type": "string",
+            "description": "A resource"
            }
           }
          },
@@ -119463,8 +119713,7 @@
           "actions",
           "resources"
          ]
-        },
-        "description": "The permissions as Wazuh policies, one per kind of resource"
+        }
        }
       },
       "required": [
@@ -119475,26 +119724,34 @@
      },
      "indexer": {
       "type": "object",
+      "description": "The indexer role",
       "properties": {
        "name": {
-        "type": "string"
+        "type": "string",
+        "description": "The name the setup gives it"
        },
        "cluster_permissions": {
         "type": "array",
+        "description": "Its cluster permissions",
         "items": {
-         "type": "string"
+         "type": "string",
+         "description": "A permission"
         }
        },
        "index_patterns": {
         "type": "array",
+        "description": "The index patterns it reads",
         "items": {
          "type": "object",
+         "description": "An index pattern NeoDesk reads",
          "properties": {
           "pattern": {
-           "type": "string"
+           "type": "string",
+           "description": "The pattern"
           },
           "purpose": {
-           "type": "string"
+           "type": "string",
+           "description": "What NeoDesk reads there"
           },
           "since_version": {
            "type": "string",
@@ -119510,8 +119767,10 @@
        },
        "allowed_actions": {
         "type": "array",
+        "description": "What it may do on them",
         "items": {
-         "type": "string"
+         "type": "string",
+         "description": "An action"
         }
        }
       },
@@ -119530,21 +119789,22 @@
    },
    "WazuhSetupResult": {
     "type": "object",
+    "description": "What a setup did",
     "properties": {
      "ok": {
-      "type": "boolean"
-     },
-     "error": {
-      "type": "string",
-      "description": "What failed; empty when every step went through"
+      "type": "boolean",
+      "description": "Whether every step went through"
      },
      "steps": {
       "type": "array",
+      "description": "The steps in order",
       "items": {
        "type": "object",
+       "description": "One thing a setup or a removal did, or failed to do",
        "properties": {
         "target": {
          "type": "string",
+         "description": "Where: Wazuh's API or its indexer",
          "enum": [
           "api",
           "indexer"
@@ -119552,20 +119812,25 @@
         },
         "what": {
          "type": "string",
-         "description": "The object, like policy neodesk_agents or user neodesk"
+         "description": "The object, like policy neodesk-1a2b3c4d-agents or user neodesk-1a2b3c4d"
         },
         "done": {
          "type": "string",
+         "description": "What happened to it; empty when the step failed",
          "enum": [
           "created",
           "updated",
           "linked",
+          "unlinked",
           "kept",
+          "removed",
+          "gone",
           ""
          ]
         },
         "error": {
-         "type": "string"
+         "type": "string",
+         "description": "Why it failed, in NeoDesk's words with the HTTP status and Wazuh's error number; absent when it went through"
         }
        },
        "required": [
@@ -119574,12 +119839,21 @@
         "done"
        ]
       }
+     },
+     "error": {
+      "type": "string",
+      "description": "Why it stopped; empty when every step went through"
+     },
+     "collision": {
+      "type": "boolean",
+      "description": "True when it stopped before writing anything because an object of the connection's names exists in Wazuh and was not made by this connection"
      }
     },
     "required": [
      "ok",
+     "steps",
      "error",
-     "steps"
+     "collision"
     ]
    },
    "WazuhTestResult": {
@@ -119588,10 +119862,15 @@
     "properties": {
      "ok": {
       "type": "boolean",
-      "description": "Whether no stage failed"
+      "description": "Whether no stage failed; skipped stages and warnings are allowed"
+     },
+     "stored": {
+      "type": "boolean",
+      "description": "Whether the findings were kept with the connection: false when it changed or went away while the test ran"
      },
      "tested_at": {
       "type": "string",
+      "description": "RFC 3339 time of the test",
       "format": "date-time"
      },
      "version": {
@@ -119599,22 +119878,28 @@
       "description": "The Wazuh version; empty when the API was not reached"
      },
      "hostname": {
-      "type": "string"
+      "type": "string",
+      "description": "The host name Wazuh's API gave"
      },
      "cluster": {
       "type": "object",
+      "description": "Whether Wazuh runs as a cluster",
       "properties": {
        "enabled": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Whether a cluster is set up"
        },
        "running": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Whether it runs"
        },
        "name": {
-        "type": "string"
+        "type": "string",
+        "description": "The cluster's name; empty for a single node"
        },
        "node": {
-        "type": "string"
+        "type": "string",
+        "description": "The node that answered; empty for a single node"
        }
       },
       "required": [
@@ -119632,10 +119917,12 @@
       "description": "The indexer cluster's health; null when it was not read",
       "properties": {
        "cluster": {
-        "type": "string"
+        "type": "string",
+        "description": "The indexer cluster's name"
        },
        "status": {
         "type": "string",
+        "description": "Its health",
         "enum": [
          "green",
          "yellow",
@@ -119643,31 +119930,37 @@
         ]
        },
        "nodes": {
-        "type": "integer"
+        "type": "integer",
+        "description": "How many nodes it has"
        }
       }
      },
      "capabilities": {
       "type": "array",
+      "description": "What NeoDesk can do with this Wazuh version; empty while the version is not known",
       "items": {
        "type": "object",
+       "description": "Something NeoDesk does with Wazuh that not every version can do",
        "properties": {
         "id": {
-         "type": "string"
+         "type": "string",
+         "description": "Its id, like hot_reload"
         },
         "name": {
-         "type": "string"
+         "type": "string",
+         "description": "What it is, in English"
         },
         "since_version": {
          "type": "string",
          "description": "The first Wazuh version that has it"
         },
         "available": {
-         "type": "boolean"
+         "type": "boolean",
+         "description": "Whether this Wazuh has it"
         },
         "reason": {
          "type": "string",
-         "description": "Why this Wazuh can't, when it can't"
+         "description": "Why this Wazuh can't, when it can't; empty otherwise"
         }
        },
        "required": [
@@ -119677,16 +119970,18 @@
         "available",
         "reason"
        ]
-      },
-      "description": "What NeoDesk can do with this Wazuh version; empty while the version is not known"
+      }
      },
      "stages": {
       "type": "array",
+      "description": "The stages in order",
       "items": {
        "type": "object",
+       "description": "One step of a test and how it went",
        "properties": {
         "id": {
          "type": "string",
+         "description": "The stage",
          "enum": [
           "api.reachable",
           "api.tls",
@@ -119702,10 +119997,11 @@
         },
         "subject": {
          "type": "string",
-         "description": "The permission (action on resource) or the index pattern of a permission or index stage"
+         "description": "The permission (action on resource) or the index pattern of a permission or index stage; absent for the others"
         },
         "state": {
          "type": "string",
+         "description": "How it went: ok; failed; warning, which doesn't fail the test (an indexer that is yellow, an index pattern with nothing to read yet); skipped, when an earlier stage failed or it doesn't apply to this version",
          "enum": [
           "ok",
           "failed",
@@ -119715,7 +120011,7 @@
         },
         "message": {
          "type": "string",
-         "description": "What the stage found, in English"
+         "description": "What the stage found, in NeoDesk's own English words: nothing Wazuh wrote"
         }
        },
        "required": [
@@ -119727,8 +120023,10 @@
      },
      "missing_permissions": {
       "type": "array",
+      "description": "The permissions the API user's role lacks or denies in part",
       "items": {
        "type": "object",
+       "description": "One action on one resource of Wazuh's API role",
        "properties": {
         "action": {
          "type": "string",
@@ -119741,6 +120039,18 @@
         "purpose": {
          "type": "string",
          "description": "What NeoDesk needs it for"
+        },
+        "note": {
+         "type": "string",
+         "description": "More about a permission broader than its use; absent for the others"
+        },
+        "denied": {
+         "type": "array",
+         "description": "In a test's missing permissions: the narrower resources the user is denied the action on; absent otherwise",
+         "items": {
+          "type": "string",
+          "description": "A resource, like agent:id:003"
+         }
         }
        },
        "required": [
@@ -119748,19 +120058,20 @@
         "resource",
         "purpose"
        ]
-      },
-      "description": "The permissions the API user's role lacks"
+      }
      },
      "unreadable_indices": {
       "type": "array",
+      "description": "The index patterns the indexer user can't read",
       "items": {
-       "type": "string"
-      },
-      "description": "The index patterns the indexer user can't read"
+       "type": "string",
+       "description": "An index pattern"
+      }
      }
     },
     "required": [
      "ok",
+     "stored",
      "tested_at",
      "version",
      "hostname",

@@ -2,7 +2,10 @@ package wazuh
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
+	"net/http"
 	"strconv"
 	"strings"
 	"sync"
@@ -35,25 +38,40 @@ func TestTheBucketKeepsTheBudget(t *testing.T) {
 	clk := &clock{t: time.Unix(1_800_000_000, 0)}
 	b := newBucket(30, clk.now)
 	for i := range 30 {
-		if d := b.reserve(); d != 0 {
+		if d, _ := b.reserve(); d != 0 {
 			t.Fatalf("request %d waits %v", i+1, d)
 		}
 	}
-	if d := b.reserve(); d != 2*time.Second {
+	if d, _ := b.reserve(); d != 2*time.Second {
 		t.Errorf("the 31st waits %v, want 2s", d)
 	}
-	if d := b.reserve(); d != 4*time.Second {
+	if d, _ := b.reserve(); d != 4*time.Second {
 		t.Errorf("the 32nd waits %v, want 4s", d)
 	}
 	clk.add(time.Minute + 4*time.Second)
 	for i := range 30 {
-		if d := b.reserve(); d != 0 {
+		if d, _ := b.reserve(); d != 0 {
 			t.Fatalf("after a minute, request %d waits %v", i+1, d)
 		}
 	}
+	// A 429 closes the bucket for Wazuh's minute, also with tokens left
+	b.setRate(30)
+	clk.add(time.Hour)
+	until := b.block(defaultBlock)
+	if d, closed := b.reserve(); d != time.Minute || !closed.Equal(until) {
+		t.Errorf("after a 429: wait %v until %v, want a minute", d, closed)
+	}
+	clk.add(time.Minute)
+	if d, _ := b.reserve(); d != 0 {
+		t.Errorf("a minute after the 429: wait %v", d)
+	}
 	// A smaller budget takes effect at once
+	clk.add(time.Hour)
 	b.setRate(6)
-	if d := b.reserve(); d != 10*time.Second {
+	for range 6 {
+		b.reserve()
+	}
+	if d, _ := b.reserve(); d != 10*time.Second {
 		t.Errorf("at 6 a minute: %v, want 10s", d)
 	}
 }
@@ -79,11 +97,13 @@ func TestWaitingEndsWithTheContextAndIsCounted(t *testing.T) {
 	m.request("wzc_1", TargetAPI, ResultOK)
 	m.request("wzc_1", TargetAPI, ResultOK)
 	m.request("wzc_1", TargetIndexer, ResultDenied)
+	m.limited("wzc_1")
 	m.waiting = func() map[string]int { return map[string]int{"wzc_1": 2} }
 	got := gather(t, &Collector{m: m})
 	want := map[string]float64{
 		`neodesk_wazuh_budget_wait_seconds_total{connection="wzc_1"}`:                       1.5,
 		`neodesk_wazuh_budget_waiting_requests{connection="wzc_1"}`:                         2,
+		`neodesk_wazuh_rate_limited_total{connection="wzc_1"}`:                              1,
 		`neodesk_wazuh_requests_total{connection="wzc_1",result="denied",target="indexer"}`: 1,
 		`neodesk_wazuh_requests_total{connection="wzc_1",result="ok",target="api"}`:         2,
 	}
@@ -133,5 +153,42 @@ func TestTheServiceCountsRequests(t *testing.T) {
 		if got[key] != want {
 			t.Errorf("%s: %v, want %v (%v)", result, got[key], want, got)
 		}
+	}
+}
+
+// A 429 from Wazuh closes the connection's budget for the rest of Wazuh's
+// minute: the next request waits for it, or gives up at once with a clear
+// error when its context can't wait that long, and sends nothing.
+func TestARateLimitStopsTheConnection(t *testing.T) {
+	f := newFake(t)
+	s := testService(t, nil)
+	c := connect(t, s, f)
+	f.handle = func(w http.ResponseWriter, r *http.Request, _ []byte) bool {
+		if r.URL.Path == "/security/users/me/policies" {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusTooManyRequests)
+			_, _ = io.WriteString(w, `{"title":"Too Many Requests","detail":"Maximum number of requests per minute reached","code":6001}`)
+			return true
+		}
+		return false
+	}
+	cl := clientOf(t, s, c)
+	_, err := cl.OwnPermissions(t.Context())
+	var re *RequestError
+	if !errors.As(err, &re) || re.Kind != KindRateLimited || re.Status != 429 || re.Code != 6001 || strings.Contains(err.Error(), "Maximum") {
+		t.Fatalf("the 429: %v", err)
+	}
+	before := len(f.calls)
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+	_, err = cl.Agents(ctx, AgentQuery{})
+	if !errors.As(err, &re) || re.Kind != KindRateLimited || !strings.Contains(err.Error(), "rest of its minute") {
+		t.Errorf("a request during the limit: %v", err)
+	}
+	if len(f.calls) != before {
+		t.Errorf("a request went out during the limit: %v", f.calls[before:])
+	}
+	if got := gather(t, s.Collector())[`neodesk_wazuh_rate_limited_total{connection="`+c.ID+`"}`]; got != 1 {
+		t.Errorf("rate limits counted: %v", got)
 	}
 }

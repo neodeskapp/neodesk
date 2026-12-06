@@ -1,6 +1,7 @@
 package wazuh
 
 import (
+	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
@@ -86,6 +87,8 @@ func TestTheTestNamesEachMissingPermissionAndUnreadableIndex(t *testing.T) {
 	policies = answer.Data
 	delete(policies, "agent:upgrade")
 	policies["lists:delete"] = json.RawMessage(`{"list:file:neodesk-servers": "allow"}`)
+	// Allowed on every agent but one: that agent is named
+	policies["agent:delete"] = json.RawMessage(`{"agent:id:*": "allow", "agent:id:003": "deny"}`)
 	narrowed, _ := json.Marshal(map[string]any{"data": policies, "error": 0})
 	f.handle = func(w http.ResponseWriter, r *http.Request, _ []byte) bool {
 		switch {
@@ -109,7 +112,8 @@ func TestTheTestNamesEachMissingPermissionAndUnreadableIndex(t *testing.T) {
 	for _, p := range res.MissingPermissions {
 		missing = append(missing, p.String())
 	}
-	if strings.Join(missing, "; ") != "agent:upgrade on agent:id:*; lists:delete on list:file:*" {
+	if strings.Join(missing, "; ") != "agent:delete on agent:id:*; agent:upgrade on agent:id:*; lists:delete on list:file:*" ||
+		strings.Join(res.MissingPermissions[0].Denied, ",") != "agent:id:003" {
 		t.Errorf("missing: %v", missing)
 	}
 	if strings.Join(res.UnreadableIndices, ",") != "wazuh-states-vulnerabilities-*" {
@@ -119,6 +123,10 @@ func TestTheTestNamesEachMissingPermissionAndUnreadableIndex(t *testing.T) {
 	st := stages["api.permission agent:upgrade on agent:id:*"]
 	if st.State != StateFailed || st.Message != "The role of neodesk lacks agent:upgrade on agent:id:*: NeoDesk needs it to upgrade agents and read the results." {
 		t.Errorf("agent:upgrade: %+v", st)
+	}
+	st = stages["api.permission agent:delete on agent:id:*"]
+	if st.State != StateFailed || !strings.Contains(st.Message, "denies agent:delete on agent:id:003") {
+		t.Errorf("agent:delete: %+v", st)
 	}
 	st = stages["indexer.index wazuh-states-vulnerabilities-*"]
 	if st.State != StateFailed || !strings.Contains(st.Message, "can't read wazuh-states-vulnerabilities-*") {
@@ -130,8 +138,8 @@ func TestTheTestNamesEachMissingPermissionAndUnreadableIndex(t *testing.T) {
 			failed++
 		}
 	}
-	if failed != 3 {
-		t.Errorf("%d stages failed, want 3", failed)
+	if failed != 4 {
+		t.Errorf("%d stages failed, want 4", failed)
 	}
 	after, _ := s.Connection(t.Context(), c.ID)
 	if after.LastTestOK || after.Version != "4.14.11" {
@@ -254,4 +262,54 @@ func otherCA(t *testing.T) string {
 		t.Fatal(err)
 	}
 	return string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}))
+}
+
+// A pattern with no index yet is a warning that says there is nothing to
+// read, not a green stage; the test still passes.
+func TestAnEmptyPatternIsAWarning(t *testing.T) {
+	f := newFake(t)
+	s := testService(t, nil)
+	c := connect(t, s, f)
+	f.handle = func(w http.ResponseWriter, r *http.Request, _ []byte) bool {
+		if strings.HasPrefix(r.URL.Path, "/wazuh-states-vulnerabilities-") {
+			f.reply(w, recorded{Status: 200, Body: []byte(`{"_shards":{"total":0},"hits":{"total":{"value":0}}}`)})
+			return true
+		}
+		return false
+	}
+	res, err := s.Test(t.Context(), c.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := stagesOf(res)["indexer.index wazuh-states-vulnerabilities-*"]
+	if !res.OK || st.State != StateWarning || !strings.HasPrefix(st.Message, "Nothing to read yet") {
+		t.Errorf("an empty pattern: ok %v %+v", res.OK, st)
+	}
+	if st := stagesOf(res)["indexer.index wazuh-alerts-*"]; st.State != StateOK || !strings.Contains(st.Message, "exist today") {
+		t.Errorf("alerts: %+v", st)
+	}
+}
+
+// A test of a connection that changed while it ran answers what it found
+// but keeps nothing: an old address's findings never land on a new one.
+func TestATestKeepsNothingAfterAChange(t *testing.T) {
+	f := newFake(t)
+	s := testService(t, nil)
+	c := connect(t, s, f)
+	f.handle = func(w http.ResponseWriter, r *http.Request, _ []byte) bool {
+		if r.URL.Path == "/" {
+			if _, _, err := s.Update(context.Background(), c.ID, Input{Name: ptr("Renamed")}); err != nil {
+				t.Error(err)
+			}
+		}
+		return false
+	}
+	res, err := s.Test(t.Context(), c.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, _ := s.Connection(t.Context(), c.ID)
+	if res.Stored || !res.OK || after.LastTestMS != 0 || after.Version != "" || after.Name != "Renamed" {
+		t.Errorf("stored %v, kept %+v", res.Stored, after)
+	}
 }

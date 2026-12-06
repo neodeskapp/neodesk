@@ -35,11 +35,11 @@ func TestV4ReadsTheRecordedAnswers(t *testing.T) {
 		t.Error("the recorded server is in the white mode")
 	}
 	for _, p := range c.Roles(info.Version).API.Permissions {
-		if !grants.Allows(p) {
+		if ok, _ := grants.Check(p); !ok {
 			t.Errorf("the role's user lacks %s", p)
 		}
 	}
-	if grants.Allows(Permission{Action: "security:create_user", Resource: "*:*:*"}) {
+	if ok, _ := grants.Check(Permission{Action: "security:create_user", Resource: "*:*:*"}); ok {
 		t.Error("the narrow user may create users")
 	}
 	page, err := c.Agents(ctx, AgentQuery{})
@@ -86,14 +86,14 @@ func TestV4PartialAndFailedAnswers(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !page.Partial || len(page.Agents) != 1 || page.Agents[0].ID != "000" || len(page.Failed) != 1 ||
-		page.Failed[0].Code != 1701 || page.Failed[0].Message != "Agent does not exist" || strings.Join(page.Failed[0].IDs, ",") != "999" {
+		page.Failed[0].Code != 1701 || page.Failed[0].Message != "The agent does not exist." || strings.Join(page.Failed[0].IDs, ",") != "999" {
 		t.Errorf("partial: %+v", page)
 	}
 
 	f.routes["GET /agents"] = "agents_none"
 	_, err = c.Agents(ctx, AgentQuery{})
 	var re *RequestError
-	if !errors.As(err, &re) || re.Code != 1701 || re.Message != "Agent does not exist" || Denied(err) {
+	if !errors.As(err, &re) || re.Code != 1701 || re.Message != "The agent does not exist." || Denied(err) {
 		t.Errorf("nothing done: %v", err)
 	}
 
@@ -182,10 +182,10 @@ func TestCapabilitiesByVersion(t *testing.T) {
 			t.Errorf("4.10.5 lacks %s", id)
 		}
 	}
-	if ok, why := IndexPatternAvailable(v4IndexPatterns[2], V(4, 10, 5)); ok || why != "Wazuh has inventory from version 4.13 on." {
+	if ok, why := c.PatternAvailable(v4IndexPatterns[2], V(4, 10, 5)); ok || why != "Wazuh has inventory from version 4.13 on." {
 		t.Errorf("inventory on 4.10: %v %q", ok, why)
 	}
-	if ok, _ := IndexPatternAvailable(v4IndexPatterns[2], V(4, 13, 0)); !ok {
+	if ok, _ := c.PatternAvailable(v4IndexPatterns[2], V(4, 13, 0)); !ok {
 		t.Error("inventory on 4.13")
 	}
 	for in, want := range map[string]Version{"4.14.11": V(4, 14, 11), "v4.10.5": V(4, 10, 5), "Wazuh v4.8.0": V(4, 8, 0), "4.13": V(4, 13, 0), "5.0.0-rc3": V(5, 0, 0)} {
@@ -227,6 +227,14 @@ func TestTheRoleIsWhatWazuhKnows(t *testing.T) {
 		if p.Purpose == "" {
 			t.Errorf("%s has no purpose", p)
 		}
+		// The restart actions say why they are broader than their use
+		if (p.Action == "manager:restart" || p.Action == "cluster:restart") != (p.Note != "") {
+			t.Errorf("%s note %q", p, p.Note)
+		}
+	}
+	// The inventory comes from the indexer: no API read of it
+	if seen["syscollector:read on agent:id:*"] {
+		t.Error("the role holds syscollector:read, which nothing uses")
 	}
 	n := 0
 	for _, pol := range roles.API.Policies {
@@ -254,24 +262,33 @@ func TestTheRoleIsWhatWazuhKnows(t *testing.T) {
 	}
 }
 
-func TestGrantsAllows(t *testing.T) {
+// A permission holds when the action is allowed on the resource or on
+// every resource and denied nowhere: a deny on one agent makes it a
+// finding that names that agent.
+func TestGrantsCheck(t *testing.T) {
 	p := Permission{Action: "agent:read", Resource: "agent:id:*"}
 	for _, tc := range []struct {
-		name  string
-		g     Grants
-		allow bool
+		name   string
+		g      Grants
+		ok     bool
+		denied string
 	}{
-		{"nothing", Grants{}, false},
-		{"the resource", Grants{Actions: map[string]map[string]string{"agent:read": {"agent:id:*": "allow"}}}, true},
-		{"every resource", Grants{Actions: map[string]map[string]string{"agent:read": {"*:*:*": "allow"}}}, true},
-		{"one agent only", Grants{Actions: map[string]map[string]string{"agent:read": {"agent:id:001": "allow"}}}, false},
-		{"by group only", Grants{Actions: map[string]map[string]string{"agent:read": {"agent:group:*": "allow"}}}, false},
-		{"denied", Grants{Actions: map[string]map[string]string{"agent:read": {"agent:id:*": "deny", "*:*:*": "allow"}}}, false},
-		{"black mode, not named", Grants{Black: true}, true},
-		{"black mode, denied", Grants{Black: true, Actions: map[string]map[string]string{"agent:read": {"agent:id:*": "deny"}}}, false},
+		{"nothing", Grants{}, false, ""},
+		{"the resource", Grants{Actions: map[string]map[string]string{"agent:read": {"agent:id:*": "allow"}}}, true, ""},
+		{"every resource", Grants{Actions: map[string]map[string]string{"agent:read": {"*:*:*": "allow"}}}, true, ""},
+		{"one agent only", Grants{Actions: map[string]map[string]string{"agent:read": {"agent:id:001": "allow"}}}, false, ""},
+		{"by group only", Grants{Actions: map[string]map[string]string{"agent:read": {"agent:group:*": "allow"}}}, false, ""},
+		{"denied", Grants{Actions: map[string]map[string]string{"agent:read": {"agent:id:*": "deny", "*:*:*": "allow"}}}, false, "agent:id:*"},
+		{"allowed but one agent denied", Grants{Actions: map[string]map[string]string{"agent:read": {"agent:id:*": "allow", "agent:id:003": "deny"}}}, false, "agent:id:003"},
+		{"allowed but a group denied", Grants{Actions: map[string]map[string]string{"agent:read": {"*:*:*": "allow", "agent:group:lab": "deny", "agent:id:007": "deny"}}}, false, "agent:group:lab,agent:id:007"},
+		{"another action denied", Grants{Actions: map[string]map[string]string{"agent:read": {"agent:id:*": "allow"}, "agent:delete": {"agent:id:*": "deny"}}}, true, ""},
+		{"black mode, not named", Grants{Black: true}, true, ""},
+		{"black mode, denied", Grants{Black: true, Actions: map[string]map[string]string{"agent:read": {"agent:id:*": "deny"}}}, false, "agent:id:*"},
+		{"black mode, one agent denied", Grants{Black: true, Actions: map[string]map[string]string{"agent:read": {"agent:id:009": "deny"}}}, false, "agent:id:009"},
 	} {
-		if got := tc.g.Allows(p); got != tc.allow {
-			t.Errorf("%s: %v", tc.name, got)
+		ok, denied := tc.g.Check(p)
+		if ok != tc.ok || strings.Join(denied, ",") != tc.denied {
+			t.Errorf("%s: %v %v", tc.name, ok, denied)
 		}
 	}
 }

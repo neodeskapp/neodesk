@@ -3,14 +3,15 @@
 // NeoDesk's users on Wazuh, and the roles those users need. Every route
 // needs server.config, like the other integrations, and every change
 // writes an audit entry. Passwords are answered masked; the mask sent
-// back keeps the stored one. The setup's admin login is used for the one
-// request and kept nowhere.
+// back keeps the stored one. An admin login (setup, delete) is used for
+// that one request and kept nowhere, not even its user name in the audit
+// log.
 //
 //	GET    /api/integrations/wazuh/connections
 //	POST   /api/integrations/wazuh/connections              {scope, org_id, name, enabled, api_url, api_user, api_password, indexer_url, indexer_user, indexer_password, ca_certs, dashboard_url, min_level, request_budget_count, sync}
 //	GET    /api/integrations/wazuh/connections/{id}         with the last test's result
-//	PATCH  /api/integrations/wazuh/connections/{id}         the fields to change
-//	DELETE /api/integrations/wazuh/connections/{id}
+//	PATCH  /api/integrations/wazuh/connections/{id}         the fields to change; scope and organization are fixed
+//	DELETE /api/integrations/wazuh/connections/{id}         optional {api_user, api_password, indexer_user, indexer_password}: remove the setup's objects from Wazuh first
 //	POST   /api/integrations/wazuh/connections/{id}/test    every stage, every missing permission and unreadable index
 //	POST   /api/integrations/wazuh/connections/{id}/setup   {api_user, api_password, indexer_user, indexer_password} of a Wazuh admin
 //	GET    /api/integrations/wazuh/roles                    the API role and indexer role NeoDesk's users need
@@ -72,19 +73,19 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]core.View, 0, len(all))
 	for _, c := range all {
-		out = append(out, core.ViewOf(c))
+		out = append(out, s.ViewOf(c))
 	}
 	kit.OK(w, r, map[string]any{"connections": out})
 }
 
-// body reads the request's JSON into v.
+// body reads the request's JSON into v; an empty body leaves v as it is.
 func (h *handlers) body(w http.ResponseWriter, r *http.Request, v any) bool {
 	raw := middleware.BodyValue(r).Raw()
 	if len(raw) == 0 {
 		raw = []byte("{}")
 	}
 	if err := json.Unmarshal(raw, v); err != nil {
-		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_integration", kit.Vars("error", err.Error())))
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_integration", kit.Vars("error", "the body is not a JSON object of the fields")))
 		return false
 	}
 	return true
@@ -108,7 +109,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = h.d.LogAction(r, "wazuh_connection_created", core.Label(c))
-	kit.OK(w, r, core.ViewOf(c))
+	kit.OK(w, r, s.ViewOf(c))
 }
 
 func (h *handlers) connection(w http.ResponseWriter, r *http.Request) (*core.Service, *core.Connection, bool) {
@@ -131,7 +132,7 @@ type detail struct {
 }
 
 func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
-	_, c, ok := h.connection(w, r)
+	s, c, ok := h.connection(w, r)
 	if !ok {
 		return
 	}
@@ -139,7 +140,7 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 	if c.LastTest != "" && json.Valid([]byte(c.LastTest)) {
 		last = json.RawMessage(c.LastTest)
 	}
-	kit.OK(w, r, detail{View: core.ViewOf(c), LastTest: last})
+	kit.OK(w, r, detail{View: s.ViewOf(c), LastTest: last})
 }
 
 func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
@@ -158,7 +159,7 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 	if len(changes) > 0 {
 		_ = h.d.LogAction(r, "wazuh_connection_changed", core.Label(after)+": "+strings.Join(changes, ", "))
 	}
-	kit.OK(w, r, core.ViewOf(after))
+	kit.OK(w, r, s.ViewOf(after))
 }
 
 func (h *handlers) remove(w http.ResponseWriter, r *http.Request) {
@@ -166,11 +167,40 @@ func (h *handlers) remove(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if _, err := s.Delete(r.Context(), c.ID); h.refused(w, r, err) {
+	var admin core.AdminLogin
+	if !h.body(w, r, &admin) {
 		return
 	}
-	_ = h.d.LogAction(r, "wazuh_connection_deleted", core.Label(c))
-	kit.OK(w, r, map[string]any{"deleted": c.ID})
+	admin.APIUser, admin.IndexerUser = strings.TrimSpace(admin.APIUser), strings.TrimSpace(admin.IndexerUser)
+	_, res, err := s.Delete(r.Context(), c.ID, admin)
+	if h.refused(w, r, err) {
+		return
+	}
+	details := core.Label(c)
+	if removed := doneNames(res.Steps, "removed"); len(removed) > 0 {
+		details += "; removed from Wazuh with an administrator login: " + strings.Join(removed, ", ")
+	}
+	if len(res.LeftInWazuh) > 0 {
+		details += "; left in Wazuh: " + strings.Join(res.LeftInWazuh, ", ")
+	}
+	if res.Deleted == "" {
+		// The connection stays: removing its objects from Wazuh failed
+		_ = h.d.LogAction(r, "wazuh_connection_changed", details+"; not deleted: "+res.Error)
+	} else {
+		_ = h.d.LogAction(r, "wazuh_connection_deleted", details)
+	}
+	kit.OK(w, r, res)
+}
+
+// doneNames lists "target what" of the steps that ended as done.
+func doneNames(steps []core.SetupStep, done string) []string {
+	var out []string
+	for _, st := range steps {
+		if st.Done == done {
+			out = append(out, st.Target+" "+st.What)
+		}
+	}
+	return out
 }
 
 func (h *handlers) test(w http.ResponseWriter, r *http.Request) {
@@ -189,6 +219,9 @@ func (h *handlers) test(w http.ResponseWriter, r *http.Request) {
 	if res.Version != "" {
 		outcome += ", Wazuh " + res.Version
 	}
+	if !res.Stored {
+		outcome += ", not stored: the connection changed meanwhile"
+	}
 	_ = h.d.LogAction(r, "wazuh_connection_tested", core.Label(c)+": "+outcome)
 	kit.OK(w, r, res)
 }
@@ -202,23 +235,31 @@ func (h *handlers) setup(w http.ResponseWriter, r *http.Request) {
 	if !h.body(w, r, &admin) {
 		return
 	}
-	res, _, err := s.SetUp(r.Context(), c.ID, admin)
+	res, err := s.SetUp(r.Context(), c.ID, admin)
 	if h.refused(w, r, err) {
 		return
 	}
-	// The entry names who signed in and what was done, never a password
-	var parts []string
-	if admin.APIUser != "" {
-		parts = append(parts, "API as "+strings.TrimSpace(admin.APIUser))
+	// The entry says what was done and with which kind of login, never
+	// whose
+	var sides []string
+	if strings.TrimSpace(admin.APIUser) != "" {
+		sides = append(sides, "the API")
 	}
-	if admin.IndexerUser != "" {
-		parts = append(parts, "indexer as "+strings.TrimSpace(admin.IndexerUser))
+	if strings.TrimSpace(admin.IndexerUser) != "" {
+		sides = append(sides, "the indexer")
 	}
 	outcome := "ok"
-	if !res.OK {
-		outcome = "failed"
+	switch {
+	case res.Collision:
+		outcome = "stopped before any change: " + res.Error
+	case !res.OK:
+		outcome = "failed: " + res.Error
 	}
-	_ = h.d.LogAction(r, "wazuh_connection_set_up", core.Label(c)+": "+strings.Join(parts, ", ")+": "+outcome)
+	details := core.Label(c) + ": with an administrator login for " + strings.Join(sides, " and ") + ": " + outcome
+	if done := append(doneNames(res.Steps, "created"), doneNames(res.Steps, "updated")...); len(done) > 0 {
+		details += "; made or changed: " + strings.Join(done, ", ")
+	}
+	_ = h.d.LogAction(r, "wazuh_connection_set_up", details)
 	kit.OK(w, r, res)
 }
 
@@ -230,8 +271,9 @@ func (h *handlers) roles(w http.ResponseWriter, r *http.Request) {
 }
 
 // refused answers 400 for settings that aren't valid, 404 for a
-// connection that is not there, 503 without the key file, and reports
-// whether it answered at all.
+// connection that is not there, 409 while a setup works on it or when it
+// changed meanwhile, 503 without the key file, and reports whether it
+// answered at all.
 func (h *handlers) refused(w http.ResponseWriter, r *http.Request, err error) bool {
 	if err == nil {
 		return false
@@ -240,15 +282,18 @@ func (h *handlers) refused(w http.ResponseWriter, r *http.Request, err error) bo
 		kit.FailCode(w, r, http.StatusBadRequest, bad.Message, "invalid_"+bad.Field)
 		return true
 	}
-	if errors.Is(err, core.ErrNotFound) {
+	switch {
+	case errors.Is(err, core.ErrNotFound):
 		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.integration_not_found", nil))
-		return true
-	}
-	if errors.Is(err, integrations.ErrNoKey) {
+	case errors.Is(err, core.ErrBusy):
+		kit.FailCode(w, r, http.StatusConflict, "A setup or a removal is working on this connection; try again when it is done.", "busy")
+	case errors.Is(err, core.ErrChanged):
+		kit.FailCode(w, r, http.StatusConflict, "The connection changed meanwhile; load it again and repeat the change.", "changed")
+	case errors.Is(err, integrations.ErrNoKey):
 		kit.Fail(w, r, http.StatusServiceUnavailable, kit.T(r, "api_errors.server_cannot_store_secrets_key_file", nil))
-		return true
+	default:
+		h.fail(w, r, err)
 	}
-	h.fail(w, r, err)
 	return true
 }
 

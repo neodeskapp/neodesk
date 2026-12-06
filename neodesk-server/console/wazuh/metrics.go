@@ -13,8 +13,10 @@ import (
 // parts add lag, imported alerts, agents by state and links.
 var (
 	requestsDesc = prometheus.NewDesc("neodesk_wazuh_requests_total",
-		"Requests to Wazuh by connection, target (api or indexer) and result (ok, partial, failed, denied, error)",
+		"Requests to Wazuh by connection, target (api or indexer) and result (ok, partial, failed, denied, rate_limited, error)",
 		[]string{"connection", "target", "result"}, nil)
+	limitedDesc = prometheus.NewDesc("neodesk_wazuh_rate_limited_total",
+		"Times Wazuh answered 429 to a connection, which then sent nothing for the rest of Wazuh's minute", []string{"connection"}, nil)
 	waitDesc = prometheus.NewDesc("neodesk_wazuh_budget_wait_seconds_total",
 		"Time requests to Wazuh waited for their connection's request budget", []string{"connection"}, nil)
 	waitingDesc = prometheus.NewDesc("neodesk_wazuh_budget_waiting_requests",
@@ -27,7 +29,9 @@ const (
 	ResultPartial = "partial" // Wazuh did some of it (error 2)
 	ResultFailed  = "failed"  // Wazuh did none of it (error 1, or another status)
 	ResultDenied  = "denied"  // 401 or 403
-	ResultError   = "error"   // no answer: network, TLS, timeout
+	// ResultRateLimited: 429, Wazuh's limit for all its users was hit
+	ResultRateLimited = "rate_limited"
+	ResultError       = "error" // no answer: network, TLS, timeout
 )
 
 type requestKey struct{ connection, target, result string }
@@ -37,11 +41,12 @@ type metrics struct {
 	mu       sync.Mutex
 	requests map[requestKey]float64
 	waited   map[string]float64
+	limits   map[string]float64
 	waiting  func() map[string]int
 }
 
 func newMetrics() *metrics {
-	return &metrics{requests: map[requestKey]float64{}, waited: map[string]float64{}}
+	return &metrics{requests: map[requestKey]float64{}, waited: map[string]float64{}, limits: map[string]float64{}}
 }
 
 func (m *metrics) request(connection, target, result string) {
@@ -59,6 +64,12 @@ func (m *metrics) wait(connection string, d time.Duration) {
 	m.waited[connection] += d.Seconds()
 }
 
+func (m *metrics) limited(connection string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.limits[connection]++
+}
+
 // Collector is the package's metrics for a Prometheus registry.
 type Collector struct{ m *metrics }
 
@@ -67,6 +78,7 @@ func (c *Collector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- requestsDesc
 	ch <- waitDesc
 	ch <- waitingDesc
+	ch <- limitedDesc
 }
 
 // Collect implements prometheus.Collector.
@@ -91,6 +103,9 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 	}
 	for conn, s := range c.m.waited {
 		ch <- prometheus.MustNewConstMetric(waitDesc, prometheus.CounterValue, s, conn)
+	}
+	for conn, n := range c.m.limits {
+		ch <- prometheus.MustNewConstMetric(limitedDesc, prometheus.CounterValue, n, conn)
 	}
 	waiting := c.m.waiting
 	c.m.mu.Unlock()
