@@ -354,7 +354,7 @@ func panelUI(p panel) properties {
 	case p.latest.field != "":
 		widths = []properties{{"colIndex": 0, "width": 112}, {"colIndex": 1, "width": 96}}
 	case len(p.columns) != 0:
-		widths = []properties{{"colIndex": 0, "width": 180}, {"colIndex": 1, "width": 208}}
+		widths = []properties{{"colIndex": 0, "width": 160}, {"colIndex": 1, "width": 208}}
 		for i, column := range p.columns {
 			if column.width > 0 {
 				widths = append(widths, properties{"colIndex": i + 2, "width": column.width})

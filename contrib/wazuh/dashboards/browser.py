@@ -94,6 +94,10 @@ CHECK_PANELS = r"""(expected) => {
         if (!headers.length || headers.some(el => rawPath.test(el.textContent.trim()))) {
             fail('missing plain column labels: ' + headers.map(el => el.textContent.trim()).join(', '));
         }
+        const header = [...grid.querySelectorAll('.euiDataGridHeaderCell__content')];
+        if (header.some(el => el.scrollWidth > el.clientWidth + 2)) {
+            fail('table clips a column label');
+        }
         const scroll = grid.querySelector('.euiDataGrid__verticalScroll');
         if (outside(grid, tile) || (scroll && clips(scroll)) || rows.some(el => outside(el, scroll || tile))) {
             fail('table overflows its panel');

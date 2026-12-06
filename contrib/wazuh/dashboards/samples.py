@@ -39,7 +39,7 @@ def batches(pack):
         neo = event["neodesk"]
         n = next(serial)
         style = n if series is None else batch + series
-        neo["event"]["id"] = f"dashboard-{run}-{n:04d}"
+        neo["event"]["id"] = f"evt-{run}-{n:04d}"
         neo["server"]["instance"] = INSTALLATIONS[style % len(INSTALLATIONS)]
         hostname = "desk" if style % 2 == 0 else "support"
         neo["server"].update(url=f"https://{hostname}.example.com", name="NeoDesk " + hostname)

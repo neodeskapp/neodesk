@@ -124,11 +124,16 @@ func boards() []board {
 	securityReports := []condition{securityTypes, missing(summary)}
 	correlations := correlationRules("")
 	bruteForce := correlationRules(catalogue.SignIn)
-	correlationColumns := []column{{field: ruleID, label: "Rule ID", width: 90}, {field: ruleDescription, label: "Rule", width: 350}, col(device, "Device"),
-		col(actor, "Account"), col(address, "Address"),
-		col(link, "Console")}
+	correlationColumns := []column{
+		{field: ruleID, label: "Rule ID", width: 90},
+		{field: ruleDescription, label: "Rule", width: 340},
+		{field: device, label: "Device", width: 136},
+		{field: actor, label: "Account", width: 99},
+		col(address, "Address"),
+		{field: link, label: "Console", width: 143},
+	}
 	latestCorrelations := slices.Insert(slices.Clone(correlationColumns), len(correlationColumns)-1,
-		col("neodesk.session.from_ip", "Session address"))
+		col("neodesk.session.from_ip", "Session IP"))
 
 	return []board{
 		{"overview", "NeoDesk overview", "Event volume, correlation alerts and recent activity across NeoDesk.", []panel{
@@ -150,6 +155,10 @@ func boards() []board {
 			{id: "session-attendance", pageSize: 3, title: "Attended and unattended sessions", description: "Yes means unattended. Unknown means the device and server could not tell how the session was accepted.", buckets: []bucket{terms("neodesk.session.unattended", "Unattended", 3)}, filters: []condition{starts}},
 			{id: "session-operators", pageSize: 5, title: "Top session operators", buckets: []bucket{terms("neodesk.session.from_name", "Operator", 10)}, filters: []condition{starts}},
 			{id: "session-devices", pageSize: 5, title: "Top session devices", buckets: []bucket{terms(deviceID, "Device ID", 10)}, latest: col(device, "Device"), filters: []condition{starts}},
+			{
+				id: "session-refused-reasons", pageSize: 4, title: "Refused sessions by reason",
+				buckets: []bucket{terms(reason, "Reason", 10)}, filters: []condition{refused},
+			},
 			{id: "session-hours", title: "Session starts by hour (UTC)", description: "Counts across the selected time range, grouped by the UTC hour when the alert was processed.", hours: true, filters: []condition{starts}},
 			{id: "latest-sessions", title: "Latest session events", columns: []column{col(eventType, "Event"), col(device, "Device"), col("neodesk.session.from_name", "Operator"), col("neodesk.session.transport", "Transport"), col("neodesk.session.duration_s", "Duration (s)"), col(link, "Console")}, pageSize: 5, filters: []condition{sessions}},
 			{
@@ -162,15 +171,11 @@ func boards() []board {
 				buckets:     []bucket{overTime()}, filters: []condition{transfers},
 			},
 			{
-				id: "session-refused-reasons", pageSize: 4, title: "Refused sessions by reason",
-				buckets: []bucket{terms(reason, "Reason", 10)}, filters: []condition{refused},
-			},
-			{
 				id: "session-transfer-directions", pageSize: 2, title: "File transfers by direction",
 				buckets: []bucket{terms("neodesk.file.direction", "Direction", 2)}, filters: []condition{transfers},
 			},
 			{
-				id: "session-alarm-kinds", pageSize: 2, title: "Session alarms by kind", wide: true,
+				id: "session-alarm-kinds", pageSize: 2, title: "Session alarms by kind",
 				buckets: []bucket{terms("neodesk.session.alarm", "Alarm kind", 10)}, filters: []condition{alarms},
 			},
 			{
