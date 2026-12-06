@@ -86,7 +86,10 @@ func (s *Service) testEvents(ctx context.Context, queue *integrations.Service, i
 		return tx.QueryRow(ctx, `UPDATE wazuh_connections SET event_loopback = ?, event_loopback_at_ms = ?,
 		event_loopback_pending = 1, event_loopback_claim_ms = `+dbClock+` + ?
 		WHERE id = ? AND revision = ? AND event_loopback_claim_ms <= `+dbClock+`
-		RETURNING event_loopback_claim_ms`, string(raw), pending.CheckedAt, loopbackClaim.Milliseconds(), id, c.Revision).Scan(&claim)
+		AND (event_loopback_pending = 1 OR (event_enabled = 1 AND enabled = 1
+			AND COALESCE(NULLIF(event_loopback_at_ms, 0), updated_ms) <= ?))
+		RETURNING event_loopback_claim_ms`, string(raw), pending.CheckedAt, loopbackClaim.Milliseconds(),
+			id, c.Revision, start.Add(-loopbackInterval).UnixMilli()).Scan(&claim)
 	})
 	if errors.Is(err, sql.ErrNoRows) {
 		return LoopbackResult{}, ErrChanged

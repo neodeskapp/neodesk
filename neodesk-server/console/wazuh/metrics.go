@@ -28,7 +28,7 @@ var (
 	encodeChecksDesc = prometheus.NewDesc("neodesk_wazuh_encode_check_failures_total",
 		"Encoded events refused by the Wazuh field catalogue", nil, nil)
 	loopbackStateDesc = prometheus.NewDesc("neodesk_wazuh_loopback_state",
-		"Latest Wazuh heartbeat check result", []string{"connection", "state"}, nil)
+		"Latest Wazuh heartbeat check result (pending, not_checked, not_sent, indexer_unreadable, not_found, or found)", []string{"connection", "state"}, nil)
 	loopbackDelayDesc = prometheus.NewDesc("neodesk_wazuh_loopback_delay_seconds",
 		"Elapsed time for the last Wazuh heartbeat check that found its event", []string{"connection"}, nil)
 	requestsDesc = prometheus.NewDesc("neodesk_wazuh_requests_total",

@@ -122583,7 +122583,7 @@
      },
      "stage": {
       "type": "string",
-      "description": "Stage in progress or the stage that determined the result. Indexer_login means a reader address or login has not been configured.",
+      "description": "Stage in progress or the stage that determined the result. The stage indexer_login indicates a missing indexer address or reader login.",
       "enum": [
        "queued",
        "delivery",
