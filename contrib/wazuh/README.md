@@ -19,7 +19,7 @@ CI checks every rule on both. Older versions are not supported.
 | `pack/0011-neodesk_rules.xml` | The rules | `/var/ossec/etc/rules/` |
 | `pack/0012-neodesk_correlation.xml` | The correlation rules | `/var/ossec/etc/rules/` |
 | `pack/0011-neodesk_decoders.xml` | A decoder for events that arrive over syslog | `/var/ossec/etc/decoders/` |
-| `pack/neodesk-*` | Five lists, shipped without entries | `/var/ossec/etc/lists/`, declared in `ossec.conf` |
+| `pack/neodesk-*` | Five lists, each shipped with one placeholder entry | `/var/ossec/etc/lists/`, declared in `ossec.conf` |
 | `pack/neodesk_vectors.jsonl` | Test events, one per line, with the rule each must raise | stays here |
 | `pack/neodesk_sequences.jsonl` | Tests of the correlation rules: events in order, with the rule each must raise | stays here |
 | `pack/manifest.json` | Pack version, rule ids, minimum Wazuh version, the files' hashes | stays here |
@@ -494,8 +494,14 @@ check its tests, and with the file left out it checks none of them.
 | `neodesk-device-agents` | Wazuh agent id | NeoDesk device id | dashboards and later rules |
 | `neodesk-work-hours` | NeoDesk device id | Device name | 117904, 117905 |
 
-The pack ships every list without entries, so the rules that use them
-raise nothing until a list is filled. NeoDesk keeps them in sync through
+Each list ships with one placeholder line, `_neodesk_none:no entries yet`,
+and nothing else: Wazuh's API (`PUT /lists/files`) refuses an empty list
+and lines without a colon, so a list can't ship empty or with a comment.
+No device id, account id, host name or agent id starts with an
+underscore, so the placeholder never matches and the rules that use a list
+raise nothing until it is filled; the placeholder can stay or go when you
+add entries. What each list holds is in `pack/manifest.json` under `lists`
+(`description`, `key`, `value`). NeoDesk keeps them in sync through
 Wazuh's API once it is connected to Wazuh (the device groups you pick for
 critical devices and working hours, the agents linked to devices). An
 update of the pack keeps a list with entries as it is. `install.sh
@@ -504,7 +510,7 @@ files Wazuh compiles from the lists: it names them, and you may remove
 lists and `.cdb` files you don't need by hand.
 
 To fill a list by hand, add one line per entry, the key, a colon and the
-value, then have Wazuh read it again (`sudo bash install.sh` again, a
+value (no empty lines and no comments), then have Wazuh read it again (`sudo bash install.sh` again, a
 reload with `neodesk_pack.py reload` on 4.13 and later, or a restart of the
 manager):
 
@@ -513,8 +519,7 @@ manager):
 "2001:db8::10":relay
 ```
 
-A list has no comments; Wazuh skips the header lines because they have no
-colon. Each key appears once. A key ends at its first colon, so a key with
+Each key appears once. A key ends at its first colon, so a key with
 a colon (an IPv6 address) goes in double quotes; a double quote inside a
 key breaks the lookup, and spaces at either end belong to the key. Keys
 are matched exactly, in the case given: write host names in lower case.
@@ -526,6 +531,27 @@ are not supported.
 empty list would make every large fleet task look new, so that rule also
 needs the line `neodesk:maintained`, which NeoDesk writes when it keeps the
 list.
+
+### Lists with NeoDesk's own installer
+
+NeoDesk's installer uploads the lists through Wazuh's API but never
+changes the manager's `ossec.conf`. It installs `0012-neodesk_correlation.xml`,
+the only file that needs lists (`needs_lists` in the manifest), once these
+lines are inside the `<ruleset>` section of `/var/ossec/etc/ossec.conf`,
+and shows them until then:
+
+```xml
+<list>etc/lists/neodesk-servers</list>
+<list>etc/lists/neodesk-critical-devices</list>
+<list>etc/lists/neodesk-operators</list>
+<list>etc/lists/neodesk-device-agents</list>
+<list>etc/lists/neodesk-work-hours</list>
+```
+
+Add them inside the existing `<ruleset>` section (a second one replaces
+the lists of the first), check with `sudo /var/ossec/bin/wazuh-analysisd -t`
+and restart the manager or reload analysisd. `install.sh` writes the same
+lines between its marks itself; use one or the other.
 
 On a cluster, the master copies the lists and rule files to the workers,
 not `ossec.conf`. Add the pack's marked `<list>` lines to each worker's
@@ -541,7 +567,7 @@ Get the files of the new NeoDesk release (this folder, or
 `install.sh` again. It replaces the rule and decoder files, keeps lists
 with entries, and keeps the previous files when the new pack doesn't
 pass. `pack/manifest.json` has the pack's version; the header of each XML
-file and list names it too.
+file names it too.
 
 ## Remove
 
