@@ -239,7 +239,51 @@ func buildVectors(rules []rule) ([]Vector, error) {
 	}
 	out = append(out, expect(Vector{Name: fmt.Sprintf("%s %s with a NUL and more after it", audit.Kind, audit.Key), Case: CaseNUL,
 		Event: ev}, r))
-	return out, nil
+	return ownActors(out)
+}
+
+// ownActors gives every vector an acting account and address of its own.
+// The vectors go through one logtest session, and the correlation rules
+// count events of one account or address: with the samples' one account
+// the vectors would raise them (and not the rule each vector expects).
+// Each vector is sent twice (as JSON and in a syslog frame), which stays
+// below every count of the correlation rules.
+func ownActors(vectors []Vector) ([]Vector, error) {
+	for i := range vectors {
+		ev := vectors[i].Event
+		var err error
+		for _, f := range []struct{ path, value string }{
+			{"neodesk.actor.ip", fmt.Sprintf("2001:db8::%x", i+1)},
+			{"neodesk.actor.id", fmt.Sprintf("vector-%d", i+1)},
+		} {
+			if !hasField(ev, f.path) {
+				continue
+			}
+			if ev, err = withField([]byte(ev), f.path, f.value); err != nil {
+				return nil, err
+			}
+		}
+		vectors[i].Event = ev
+	}
+	return vectors, nil
+}
+
+// hasField reports whether an event line has a field.
+func hasField(line, path string) bool {
+	var m map[string]any
+	if json.Unmarshal([]byte(line), &m) != nil {
+		return false
+	}
+	parts := strings.Split(path, ".")
+	for _, p := range parts[:len(parts)-1] {
+		next, ok := m[p].(map[string]any)
+		if !ok {
+			return false
+		}
+		m = next
+	}
+	_, ok := m[parts[len(parts)-1]]
+	return ok
 }
 
 // firstOf is the first row of a kind that has a rule.

@@ -1,0 +1,309 @@
+package pack
+
+import (
+	"bytes"
+	"encoding/json"
+	"encoding/xml"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
+)
+
+type xmlCorrelation struct {
+	XMLName xml.Name `xml:"group"`
+	Name    string   `xml:"name,attr"`
+	Rules   []struct {
+		ID           int      `xml:"id,attr"`
+		Level        int      `xml:"level,attr"`
+		Frequency    int      `xml:"frequency,attr"`
+		Timeframe    int      `xml:"timeframe,attr"`
+		IfSID        string   `xml:"if_sid"`
+		MatchedSID   string   `xml:"if_matched_sid"`
+		MatchedGroup string   `xml:"if_matched_group"`
+		Same         []string `xml:"same_field"`
+		Different    []string `xml:"different_field"`
+		Fields       []struct {
+			Name  string `xml:"name,attr"`
+			Value string `xml:",chardata"`
+		} `xml:"field"`
+		Lists []struct {
+			Field  string `xml:"field,attr"`
+			Lookup string `xml:"lookup,attr"`
+			Path   string `xml:",chardata"`
+		} `xml:"list"`
+		Time        string   `xml:"time"`
+		Weekday     string   `xml:"weekday"`
+		Description string   `xml:"description"`
+		MITRE       []string `xml:"mitre>id"`
+		Group       string   `xml:"group"`
+	} `xml:"rule"`
+}
+
+// Every active correlation rule of the catalogue is one rule of the
+// correlation file, with what it hangs on, counts, follows and looks up,
+// and a pending one is not there.
+func TestCorrelationRulesFollowTheCatalogue(t *testing.T) {
+	for _, base := range []int{DefaultBase, 101000} {
+		p := generate(t, base)
+		var parsed xmlCorrelation
+		dec := xml.NewDecoder(bytes.NewReader(file(t, p, CorrelationFile)))
+		dec.Strict = true
+		if err := dec.Decode(&parsed); err != nil || parsed.Name != "neodesk," {
+			t.Fatalf("correlation file: %v, group %q", err, parsed.Name)
+		}
+		byID := map[int]int{}
+		for i, r := range parsed.Rules {
+			byID[r.ID] = i
+		}
+		active := 0
+		for _, c := range catalogue.Correlations() {
+			i, ok := byID[base+c.Offset]
+			if !c.Active() {
+				if ok {
+					t.Errorf("pending %s is in the file", c.Key)
+				}
+				continue
+			}
+			active++
+			if !ok {
+				t.Errorf("%s: no rule %d", c.Key, base+c.Offset)
+				continue
+			}
+			r := parsed.Rules[i]
+			what := fmt.Sprintf("rule %d", r.ID)
+			parents, _ := catalogue.Resolve(c.On)
+			var ids []string
+			for _, o := range parents {
+				ids = append(ids, strconv.Itoa(base+o))
+			}
+			if r.IfSID != strings.Join(ids, ", ") || r.Level != c.Level || r.Frequency != c.Frequency || r.Timeframe != c.Timeframe {
+				t.Errorf("%s: if_sid %q level %d frequency %d timeframe %d", what, r.IfSID, r.Level, r.Frequency, r.Timeframe)
+			}
+			switch {
+			case c.After != catalogue.NoParent:
+				if r.MatchedSID != strconv.Itoa(base+c.After) || r.MatchedGroup != "" {
+					t.Errorf("%s: follows %q %q", what, r.MatchedSID, r.MatchedGroup)
+				}
+			case c.CountGroup != "":
+				if r.MatchedGroup != c.CountGroup || r.MatchedSID != "" {
+					t.Errorf("%s: counts %q %q", what, r.MatchedSID, r.MatchedGroup)
+				}
+			case len(c.Counts) > 0:
+				counted, _ := catalogue.Resolve(c.Counts)
+				if len(counted) != 1 || r.MatchedSID != strconv.Itoa(base+counted[0]) {
+					t.Errorf("%s: counts %q", what, r.MatchedSID)
+				}
+			default:
+				if r.MatchedSID != "" || r.MatchedGroup != "" {
+					t.Errorf("%s: counts %q %q, the catalogue nothing", what, r.MatchedSID, r.MatchedGroup)
+				}
+			}
+			if strings.Join(r.Same, ",") != strings.Join(c.Same, ",") || strings.Join(r.Different, ",") != strings.Join(c.Different, ",") {
+				t.Errorf("%s: same %v different %v", what, r.Same, r.Different)
+			}
+			if len(r.Lists) != len(c.Lists) {
+				t.Errorf("%s: lists %+v", what, r.Lists)
+			} else {
+				for j, l := range r.Lists {
+					w := c.Lists[j]
+					if l.Field != w.Field || l.Lookup != w.Lookup || l.Path != "etc/lists/"+w.List {
+						t.Errorf("%s: list %+v", what, l)
+					}
+				}
+			}
+			if r.Time != c.Time || r.Weekday != c.Weekday || r.Description != "NeoDesk: "+c.Description ||
+				strings.Join(r.MITRE, ",") != strings.Join(c.MITRE, ",") {
+				t.Errorf("%s: time %q weekday %q description %q MITRE %v", what, r.Time, r.Weekday, r.Description, r.MITRE)
+			}
+			want := append(append([]string(nil), c.Groups[1:]...), complianceGroups(c.Compliance)...)
+			if r.Group != strings.Join(want, ",")+"," {
+				t.Errorf("%s: groups %q", what, r.Group)
+			}
+		}
+		if active != len(parsed.Rules) {
+			t.Errorf("%d rules in the file, %d active correlation rules", len(parsed.Rules), active)
+		}
+		// The catalogue's rules don't go into the correlation file and the
+		// other way round
+		if bytes.Contains(file(t, p, RulesFile), []byte("if_matched")) || bytes.Contains(file(t, p, RulesFile), []byte("<list ")) {
+			t.Error("the rules file has a correlation rule")
+		}
+	}
+}
+
+// The pack's rules hang only on the pack's own rules: nothing names a
+// stock rule, so nothing of Wazuh's ruleset is copied or needed.
+func TestRulesHangOnlyOnThePack(t *testing.T) {
+	p := generate(t, 0)
+	ref := regexp.MustCompile(`<(if_sid|if_matched_sid)>([^<]*)<`)
+	for _, name := range []string{RulesFile, CorrelationFile} {
+		for _, m := range ref.FindAllStringSubmatch(string(file(t, p, name)), -1) {
+			for _, id := range strings.Split(m[2], ",") {
+				n, err := strconv.Atoi(strings.TrimSpace(id))
+				if err != nil || n < DefaultBase || n >= DefaultBase+catalogue.Size {
+					t.Errorf("%s: %s names %q, which is no rule of the pack", name, m[1], id)
+				}
+			}
+		}
+		if bytes.Contains(file(t, p, name), []byte("Wazuh Inc")) {
+			t.Errorf("%s carries a Wazuh copyright line", name)
+		}
+	}
+}
+
+// A list ships with a header and no entries: every header line has no
+// colon, which is what makes Wazuh skip it (a CDB list has no comments).
+func TestListFiles(t *testing.T) {
+	p := generate(t, 0)
+	for _, l := range catalogue.Lists() {
+		data := string(file(t, p, l.Name))
+		if !strings.HasSuffix(data, "\n") {
+			t.Errorf("%s doesn't end in a line break", l.Name)
+		}
+		for i, line := range strings.Split(strings.TrimSuffix(data, "\n"), "\n") {
+			if strings.Contains(line, ":") {
+				t.Errorf("%s line %d %q has a colon: Wazuh would read it as an entry", l.Name, i+1, line)
+			}
+			if !strings.HasPrefix(line, "# ") {
+				t.Errorf("%s line %d %q is no header line", l.Name, i+1, line)
+			}
+		}
+		if l.Maintained != strings.Contains(data, "neodesk with the value maintained") {
+			t.Errorf("%s: maintained %v, header %q", l.Name, l.Maintained, data)
+		}
+	}
+	if catalogue.ListMaintained != "neodesk:maintained" {
+		t.Errorf("the maintained entry is %q; the headers name neodesk and maintained", catalogue.ListMaintained)
+	}
+}
+
+// Each sequence step expects the rule the catalogue names, with the
+// level, groups and tags of that rule; the clock cases name the rules of
+// the clock rules.
+func TestSequenceFile(t *testing.T) {
+	src, err := sources()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules := map[int]rule{}
+	for _, r := range src.rules {
+		rules[r.offset] = r
+	}
+	n := 0
+	for _, c := range catalogue.Correlations() {
+		if c.Active() {
+			n += len(c.Sequences)
+		}
+	}
+	if len(src.sequences) != n || n == 0 {
+		t.Fatalf("%d sequences, the catalogue has %d", len(src.sequences), n)
+	}
+	for _, s := range src.sequences {
+		for _, st := range s.Steps {
+			cases := []Vector{st.Vector}
+			for _, cc := range st.Clocks {
+				cases = append(cases, cc.Vector)
+				r := rules[cc.Offset]
+				if strings.HasPrefix(cc.Clock, "time ") && strings.TrimPrefix(cc.Clock, "time ") != r.time ||
+					strings.HasPrefix(cc.Clock, "weekday ") && strings.TrimPrefix(cc.Clock, "weekday ") != r.weekday {
+					t.Errorf("%s: clock %q for rule %d (time %q weekday %q)", s.Name, cc.Clock, cc.Offset, r.time, r.weekday)
+				}
+			}
+			for _, v := range cases {
+				r, ok := rules[v.Offset]
+				if !ok || v.Level != r.level || strings.Join(v.Groups, ",") != strings.Join(r.groups, ",") ||
+					strings.Join(v.MITRE, ",") != strings.Join(r.mitre, ",") {
+					t.Errorf("%s: expects %d level %d groups %v", s.Name, v.Offset, v.Level, v.Groups)
+				}
+			}
+		}
+	}
+	data, err := sequencesJSONL(src.sequences)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A list a sequence needs empty is [], not null, which the runner
+	// would take for no list at all
+	if bytes.Contains(data, []byte("null")) {
+		t.Error("the sequences file has a null")
+	}
+	for i, line := range bytes.Split(bytes.TrimSuffix(data, []byte("\n")), []byte("\n")) {
+		var s Sequence
+		if err := json.Unmarshal(line, &s); err != nil || s.Name != src.sequences[i].Name {
+			t.Fatalf("line %d: %v", i+1, err)
+		}
+	}
+}
+
+// The plain vectors each have an account and address of their own, so
+// the one logtest session they share can't add up to a correlation rule.
+func TestVectorsHaveTheirOwnActors(t *testing.T) {
+	src, err := sources()
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]string{}
+	for _, v := range src.vectors {
+		var e struct {
+			Neodesk struct {
+				Actor map[string]any `json:"actor"`
+			} `json:"neodesk"`
+		}
+		if err := json.Unmarshal([]byte(v.Event), &e); err != nil {
+			continue // broken on purpose
+		}
+		for _, k := range []string{"ip", "id"} {
+			val, ok := e.Neodesk.Actor[k].(string)
+			if !ok {
+				continue
+			}
+			if other, dup := seen[k+" "+val]; dup {
+				t.Errorf("%s and %s share the actor %s %s", other, v.Name, k, val)
+			}
+			seen[k+" "+val] = v.Name
+		}
+	}
+	if len(seen) < 100 {
+		t.Errorf("only %d actor values", len(seen))
+	}
+}
+
+// The README states every active correlation rule with its id and its
+// thresholds, and every list.
+func TestReadmeNamesTheCorrelationRules(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join(packDir, "..", "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	readme := string(data)
+	for _, c := range catalogue.Correlations() {
+		id := strconv.Itoa(DefaultBase + c.Offset)
+		var line string
+		for _, l := range strings.Split(readme, "\n") {
+			if strings.HasPrefix(l, "| "+id+" |") {
+				line = l
+				break
+			}
+		}
+		if line == "" {
+			t.Errorf("README: no table row for rule %s (%s)", id, c.Key)
+			continue
+		}
+		for _, k := range c.Constants {
+			if !strings.Contains(line, k.Value) {
+				t.Errorf("README: the row of rule %s doesn't state %s %s", id, k.Name, k.Value)
+			}
+		}
+	}
+	for _, l := range catalogue.Lists() {
+		if !strings.Contains(readme, "`"+l.Name+"`") {
+			t.Errorf("README: no word on the list %s", l.Name)
+		}
+	}
+}

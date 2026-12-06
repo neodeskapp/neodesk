@@ -6,10 +6,13 @@
 //
 // # Files
 //
-//	0011-neodesk_decoders.xml  -> /var/ossec/etc/decoders
-//	0011-neodesk_rules.xml     -> /var/ossec/etc/rules
-//	neodesk_vectors.jsonl         one test event per line with the rule it must raise
-//	manifest.json                 pack version, base, rule ids, files and their hashes
+//	0011-neodesk_decoders.xml     -> /var/ossec/etc/decoders
+//	0011-neodesk_rules.xml        -> /var/ossec/etc/rules
+//	0012-neodesk_correlation.xml  -> /var/ossec/etc/rules
+//	neodesk-* (five lists)        -> /var/ossec/etc/lists, declared in ossec.conf
+//	neodesk_vectors.jsonl            one test event per line with the rule it must raise
+//	neodesk_sequences.jsonl          one test of a correlation rule per line: events in order
+//	manifest.json                    pack version, base, rule ids, files, lists and their hashes
 //
 // The 0011 makes Wazuh load the files right after its rule templates and
 // before a site's own files (see DecodersFile). Every XML file starts with
@@ -68,6 +71,33 @@
 // event without a type (root rule only) and the same event from another
 // integration (no rule of the pack).
 //
-// More rule sources (the correlation rules) and file kinds (lists,
-// dashboards) go into Generate next to the catalogue's.
+// Every vector gets an acting account and address of its own, so the one
+// logtest session they share never adds up to a correlation rule.
+//
+// # Correlation rules, lists and sequences
+//
+// The active correlation rules of the catalogue (catalogue.Correlations)
+// go into a file of their own, so a site can leave them all out with
+// <rule_exclude>, and can replace one with overwrite="yes". Each hangs on
+// the rules of the rows it looks at (if_sid), counts by frequency and
+// timeframe with if_matched_sid (Wazuh takes one id) or if_matched_group,
+// compares fields with same_field and different_field, looks up lists by
+// their path in etc/lists and checks the manager's clock with time and
+// weekday.
+//
+// The lists (catalogue.Lists) ship with a header and no entries. A CDB
+// list has no comments; Wazuh skips a line without a colon, so no header
+// line has one. The manifest describes each list: its path for ossec.conf,
+// what a key and a value hold and the patterns NeoDesk writes them by, and
+// the rules that look it up.
+//
+// The sequences file has one line per test of a correlation rule: the
+// steps with the rule each must raise (a vector's expectation), the
+// lists the test needs, and for a rule on the clock the rule for each
+// condition of the manager's clock.
+//
+// The manifest keeps every key of version 4 with its meaning (rules counts
+// the rules of RulesFile) and adds correlation_rules, sequences and lists;
+// files lists the new files with the kinds correlation, list and
+// sequences.
 package pack
