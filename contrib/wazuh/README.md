@@ -46,7 +46,10 @@ NeoDesk sends each event as one line of JSON that starts with
 - NeoDesk sends them to the manager's syslog receiver with an RFC 3164
   header and the program name `neodesk`, one event per line. Wazuh's own
   JSON decoder doesn't take such a line, so the pack brings a decoder for
-  it.
+  it: `neodesk` matches the program name, and its child `neodesk-json`
+  decodes the JSON. Alerts name the decoder `neodesk`. A decoder of yours
+  for other lines of that program can be another child of `neodesk`; it
+  doesn't stop the JSON decoding.
 
 ## Install
 
@@ -61,24 +64,38 @@ The script:
 1. Checks the pack against its manifest and the Wazuh version.
 2. Copies `0011-neodesk_rules.xml` and `0011-neodesk_decoders.xml` into
    `/var/ossec/etc/rules` and `/var/ossec/etc/decoders`.
-3. Checks the configuration with `wazuh-analysisd -t`. A rule of yours
-   that would be dropped because it hangs on a rule the pack doesn't have
-   counts as a failure.
+3. Checks the configuration with `wazuh-analysisd -t`, before and after.
+   A new warning that Wazuh drops a rule because its parent is missing, or
+   skips one because its id is taken, fails the install, also when the
+   rule is yours.
 4. Sends every test event through Wazuh's logtest, once as a JSON line and
    once as a syslog line, and checks the rule id, level, groups and
-   decoder of each. Where a rule of yours hangs on the expected rule and
-   answers instead, the script lists it and counts it as passed.
+   decoder of each. Where a rule of yours in `etc/rules` hangs on the
+   expected rule and answers instead, the script lists it and counts it as
+   passed. It doesn't look for your rules in other folders: such a rule
+   that answers instead fails the check, and the previous files stay.
 5. Has the manager load the new rules: Wazuh 4.13 and later reload them
    without a restart; older versions need a restart of the manager, which
    the script asks for first (`--yes` skips the question, `--no-reload`
    leaves it to you, `--restart` restarts also on 4.13 and later).
 
-When a step fails, the script puts the previous files back. It writes only
-the pack's two file names, and only over files the pack wrote: it keeps a
-record of what it installed in `/var/ossec/var/neodesk-pack`. It refuses a
-file of that name the pack didn't write, and a pack file that was edited
-since the install unless you add `--force`, which keeps a copy of the
-edited file in the same folder. One run at a time.
+When a step fails, the script puts the previous files and its record back
+and has the manager load them again.
+
+Members of the `wazuh` group can change every rule and decoder of the
+manager anyway, so the script doesn't protect `etc/rules` and
+`etc/decoders` from them. What it promises, running as root: it writes and
+deletes only in those two folders and in `/var/ossec/var/neodesk-pack`,
+follows no link, and replaces or removes a file only when its record of
+the last install names that file with its hash.
+
+So a file under one of the pack's names that the record doesn't confirm
+(someone else's, or the pack's but edited since) stops the install and the
+removal, and the message names it: move it away, or put back the pack's
+file. The record and the lock live in `/var/ossec/var/neodesk-pack`, which
+must belong to root and not be writable by others. The rule ids stay
+where they were installed: to install a pack exported with another
+`--base`, remove the installed one first. One run at a time.
 
 To install a pack the server exported, name its folder:
 `sudo bash install.sh --pack /path/to/neodesk-wazuh-pack`.

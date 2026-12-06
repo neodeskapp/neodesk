@@ -2,8 +2,8 @@
 # Install, update or remove the NeoDesk content pack on a Wazuh 4.x
 # manager: rules and a decoder for the events NeoDesk sends to Wazuh.
 #
-#   sudo bash install.sh [--pack DIR] [--yes] [--no-reload] [--restart] [--force]
-#   sudo bash install.sh --uninstall [--yes] [--no-reload] [--restart] [--force]
+#   sudo bash install.sh [--pack DIR] [--yes] [--no-reload] [--restart]
+#   sudo bash install.sh --uninstall [--yes] [--no-reload] [--restart]
 #
 # It checks the pack against its manifest, installs
 # 0011-neodesk_decoders.xml and 0011-neodesk_rules.xml into
@@ -11,8 +11,10 @@
 # configuration with wazuh-analysisd -t, sends every vector of the pack
 # through logtest, and then has the manager load the rules: a reload on
 # Wazuh 4.13 and later, a restart of the manager before (it asks first
-# unless --yes). When any step fails it puts the previous files back. It
-# writes only those two names, and only over files the pack wrote.
+# unless --yes). When any step fails it puts the previous files and its
+# record back. It replaces or removes only files its record of the last
+# install (/var/ossec/var/neodesk-pack) names with their hash, and refuses
+# any other file under those names.
 #
 # Options:
 #   --pack DIR      the pack to install (default: pack/ next to this script,
@@ -21,8 +23,6 @@
 #   --yes           restart the manager without asking where a restart is needed
 #   --no-reload     install and check, but leave the reload or restart to you
 #   --restart       restart the manager even where a reload would do
-#   --force         replace a pack file that was edited since the pack
-#                   installed it (a copy stays in /var/ossec/var/neodesk-pack)
 #   --wazuh-dir DIR Wazuh's install folder (default /var/ossec)
 #
 # The work is done by neodesk_pack.py next to this script, with Wazuh's
@@ -48,7 +48,7 @@ while [ $# -gt 0 ]; do
         --pack)
             [ "$command" = install ] || { echo "install.sh: --pack goes with an install, not --uninstall" >&2; exit 2; }
             args+=(--pack "${2:?--pack needs a folder}"); shift 2 ;;
-        --pack=*|--yes|-y|--no-reload|--restart|--force) args+=("$1"); shift ;;
+        --pack=*|--yes|-y|--no-reload|--restart) args+=("$1"); shift ;;
         *) echo "install.sh: unknown option $1 (see --help)" >&2; exit 2 ;;
     esac
 done
