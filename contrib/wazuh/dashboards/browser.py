@@ -12,6 +12,9 @@ from playwright.sync_api import Error, expect, sync_playwright
 from samples import INSTALLATIONS
 
 
+VIEWPORT_WIDTH = 1720
+
+
 PANELS_READY = """(expected) => {
     const tiles = [...document.querySelectorAll('[data-test-subj="embeddablePanel"]')];
     const title = tile => tile.querySelector('.embPanel__titleText')?.textContent?.trim();
@@ -74,7 +77,7 @@ CHECK_PANELS = r"""(expected) => {
         if (legend) {
             const labels = [...legend.querySelectorAll('.visLegend__button, .eui-textTruncate')].filter(visible);
             if (clips(legend) || outside(legend, tile) ||
-                labels.some(el => el.scrollWidth > el.clientWidth + 2 || outside(el, legend))) {
+                labels.some(el => el.scrollWidth > el.clientWidth || outside(el, legend))) {
                 fail('legend overflows its panel or clips a label');
             }
         }
@@ -177,7 +180,7 @@ def panel_specs(objects, board):
             kind = vis["type"]
             legend = kind == "histogram" and len(vis["aggs"]) > 2
             if kind == "table":
-                fields = {"rule.description"}
+                fields = {"rule.description", "data.neodesk.event.id", "data.neodesk.device.name"}
                 if obj["id"] == "neodesk-latest-events":
                     fields.add("data.neodesk.event.type")
                 if obj["id"] == "neodesk-alerts-by-installation":
@@ -202,7 +205,7 @@ def sample_window(start, end):
 def capture_grid(page, filename):
     grid = page.locator(".react-grid-layout")
     height = grid.evaluate("el => Math.ceil(el.getBoundingClientRect().height)")
-    page.set_viewport_size({"width": 1440, "height": height + 240})
+    page.set_viewport_size({"width": VIEWPORT_WIDTH, "height": height + 240})
     grid.screenshot(path=filename, scale="css", animations="disabled")
 
 
@@ -248,7 +251,7 @@ def verify_browser(objects, dashboard, start, end):
                               body={"changes": {"theme:darkMode": theme == "dark", "dateFormat:tz": "UTC",
                                                 "dateFormat": "MMM D HH:mm:ss"}})
             # up.sh creates a short-lived CA for this test instance.
-            context = browser.new_context(ignore_https_errors=True, viewport={"width": 1440, "height": 1200})
+            context = browser.new_context(ignore_https_errors=True, viewport={"width": VIEWPORT_WIDTH, "height": 1200})
             login = context.request.post(base + "/auth/login", headers={"osd-xsrf": "true"}, data={
                 "username": os.environ["WAZUH_INDEXER_ADMIN_USER"],
                 "password": os.environ["WAZUH_INDEXER_ADMIN_PASSWORD"],
