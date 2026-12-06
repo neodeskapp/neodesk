@@ -15,6 +15,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -51,6 +52,9 @@ type Options struct {
 	// SyncLease reports whether this instance runs the syncs (lease
 	// wazuh-sync); nil always does.
 	SyncLease func() bool
+	// Fields keeps the device fields a connection keeps (fields.go); nil:
+	// connections keep none.
+	Fields *devicefields.Service
 }
 
 // Service keeps the connections and makes their clients.
@@ -715,6 +719,9 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 		}
 		return nil, nil, err
 	}
+	if repoint {
+		_ = s.writeFields(ctx, c)
+	}
 	return c, changed, nil
 }
 
@@ -783,6 +790,9 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 		return nil, nil, err
 	}
 	forgetConnectionRows(work, s.o.DB, id)
+	if s.o.Fields != nil {
+		_, _ = s.o.Fields.Release(work, keeperOf(id))
+	}
 	s.forget(id)
 	res.Deleted = id
 	return c, res, nil
@@ -864,6 +874,9 @@ func (s *Service) PruneOrganizations(ctx context.Context) {
 				continue
 			}
 			forgetConnectionRows(ctx, s.o.DB, c.ID)
+			if s.o.Fields != nil {
+				_, _ = s.o.Fields.Release(ctx, keeperOf(c.ID))
+			}
 			s.forget(c.ID)
 			if s.o.Audit != nil {
 				details := Label(c) + ": deleted with its organization " + c.OrgID + ", missing for a day"

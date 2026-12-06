@@ -272,6 +272,8 @@ var laterColumns = []laterColumn{
 		`type=bigint notnull=false default=<none> identity="" generated=""`, "NULL", "NULL", ""},
 	{"alert_history", "reading", "type=TEXT notnull=0 default=NULL pk=0", "reading TEXT DEFAULT NULL",
 		`type=text notnull=false default=<none> identity="" generated=""`, "NULL", "NULL", "created_at TEXT DEFAULT (datetime('now'))"},
+	{"device_field_defs", "kept_by", "type=TEXT notnull=1 default='' pk=0", "kept_by TEXT NOT NULL DEFAULT ''",
+		`type=text notnull=true default=''::text identity="" generated=""`, "", "", "updated_ms INTEGER NOT NULL DEFAULT 0"},
 }
 
 // withLaterRows is a snapshot's rows as Migrate leaves them: every row of

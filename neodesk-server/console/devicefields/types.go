@@ -62,6 +62,10 @@ type Field struct {
 	Position   int64           `json:"position"`
 	CreatedMS  httpx.MilliTime `json:"created_at"`
 	UpdatedMS  httpx.MilliTime `json:"updated_at"`
+	// KeptBy names the integration that writes the field's values, like
+	// wazuh:<connection id>; "" for a field people keep. While its
+	// integration keeps it, people can't change, delete or write it.
+	KeptBy string `json:"kept_by,omitempty"`
 
 	// stored is the default value in its stored form, "" for none.
 	stored     string

@@ -1,0 +1,246 @@
+package wazuh
+
+import (
+	"context"
+	"errors"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+)
+
+// fieldFleet is a fleet whose service keeps device fields, with the
+// keeper wired as the server wires it.
+func fieldFleet(t *testing.T, db *store.DB) (*fleet, *devicefields.Service) {
+	fl := newFleet(t, db)
+	df := devicefields.New(db)
+	df.SetKeeper(fl.s.Keeps)
+	fl.s.o.Fields = df
+	return fl, df
+}
+
+func choiceText(v any) string {
+	switch t := v.(type) {
+	case string:
+		return t
+	case []string:
+		return strings.Join(t, ",")
+	}
+	return ""
+}
+
+// A connection keeps two device fields on request and writes them after
+// each sync; people can't change, delete or write them while it keeps
+// them, and a field group by "Wazuh agent = Disconnected" finds the
+// devices without code of its own.
+func TestKeptFieldsAreWrittenByTheSyncAndRefusedToPeople(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, df := fieldFleet(t, db)
+		fl.device("100000001", "pc-01", "", "acme")
+		fl.device("100000002", "pc-02", "", "acme")
+		fl.device("100000003", "pc-03", "", "")
+		c, f := fl.connection(ScopeServer, "", active("001", "pc-01", ""),
+			Agent{ID: "002", Name: "pc-02", Status: "disconnected", Version: "Wazuh v4.10.5"})
+		f.labels["001"] = map[string]string{LabelDeviceID: "100000001"}
+		fl.sync(c)
+		ctx := t.Context()
+		if _, err := fl.s.Link(ctx, c.ID, "002", "100000002", "admin"); err != nil {
+			t.Fatal(err)
+		}
+		view, err := fl.s.KeepFields(ctx, c.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !view.Kept || len(view.Fields) != 2 || view.Fields[0].Key != FieldAgent || view.Fields[1].Key != FieldAgentVersion ||
+			view.Fields[0].KeptBy != keeperOf(c.ID) || view.Fields[0].OrgID != "" {
+			t.Fatalf("kept fields: %+v", view)
+		}
+		want := "100000001 wazuh_agent=Active,100000001 wazuh_agent_version=4.14.11,100000002 wazuh_agent=Disconnected," +
+			"100000002 wazuh_agent_version=4.10.5,100000003 wazuh_agent=No agent"
+		if got := strings.Join(keptValuesText(t, df, c.ID), ","); got != want {
+			t.Errorf("values:\n got  %s\n want %s", got, want)
+		}
+		// Asking again takes them up, nothing doubles
+		if again, err := fl.s.KeepFields(ctx, c.ID); err != nil || len(again.Fields) != 2 {
+			t.Errorf("keep again: %+v %v", again, err)
+		}
+		agent := view.Fields[0]
+		// People are refused; the server writes
+		if _, err := df.Update(ctx, agent.ID, devicefields.Input{Label: ptr("Mine now")}); !isKept(err) {
+			t.Errorf("update by a person: %v", err)
+		}
+		if _, _, err := df.Delete(ctx, agent.ID); !isKept(err) {
+			t.Errorf("delete by a person: %v", err)
+		}
+		parsed, _ := agent.Parse("Pending")
+		if _, err := df.Write(ctx, []devicefields.Set{{Field: agent, DeviceID: "100000003", Value: parsed}}, 5); !isKept(err) {
+			t.Errorf("write by a person: %v", err)
+		}
+		// A field group by the state, through the existing filter
+		members, err := df.GroupMembers(ctx, "wazuh_agent:eq:Disconnected", []string{"100000001", "100000002", "100000003"})
+		if err != nil || strings.Join(members, ",") != "100000002" {
+			t.Errorf("field group Wazuh agent = Disconnected: %v %v", members, err)
+		}
+		// The agent's state changes in Wazuh: the next sync writes it
+		f.set(active("001", "pc-01", ""), active("002", "pc-02", ""))
+		fl.now = fl.now.Add(AgentSyncEvery)
+		fl.sync(c)
+		if members, _ := df.GroupMembers(ctx, "wazuh_agent:eq:Disconnected", []string{"100000001", "100000002", "100000003"}); len(members) != 0 {
+			t.Errorf("after reconnecting: %v", members)
+		}
+	})
+}
+
+func keptValuesText(t *testing.T, df *devicefields.Service, connID string) []string {
+	t.Helper()
+	fields, err := df.KeptFields(t.Context(), keeperOf(connID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	vals, _, err := df.Values(t.Context(), devicefields.System, []string{"100000001", "100000002", "100000003", "100000004"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	for dev, byKey := range vals {
+		for _, f := range fields {
+			if v, ok := byKey[f.Key]; ok && v != nil {
+				out = append(out, dev+" "+f.Key+"="+choiceText(v))
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+func isKept(err error) bool {
+	r := devicefields.IsRefusal(err)
+	return r != nil && r.Code == "kept"
+}
+
+// What happens to the fields: the switch off clears the values and keeps
+// the fields; an unlink writes No agent at once; releasing clears the
+// values and takes the mark off, after which people may delete the field;
+// deleting the connection releases them; an orphaned connection no longer
+// keeps them; another connection can't take the keys.
+func TestKeptFieldsWhenTheSwitchTheLinkOrTheConnectionGoes(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, df := fieldFleet(t, db)
+		fl.device("100000001", "pc-01", "", "acme")
+		c, f := fl.connection(ScopeServer, "", active("001", "pc-01", ""))
+		f.labels["001"] = map[string]string{LabelDeviceID: "100000001"}
+		fl.sync(c)
+		ctx := t.Context()
+		if _, err := fl.s.KeepFields(ctx, c.ID); err != nil {
+			t.Fatal(err)
+		}
+		// Another connection of the server can't take the same keys
+		other, _ := fl.connection(ScopeServer, "")
+		if _, err := fl.s.KeepFields(ctx, other.ID); !errors.Is(err, ErrFieldsTaken) || TakenKey(err) != FieldAgent {
+			t.Errorf("second connection: %v", err)
+		}
+		// Switch off: values gone, fields still kept
+		if _, _, err := fl.s.Update(ctx, c.ID, Input{Sync: syncAgents(false)}); err != nil {
+			t.Fatal(err)
+		}
+		if got := keptValuesText(t, df, c.ID); len(got) != 0 {
+			t.Errorf("values with the sync off: %v", got)
+		}
+		if v, _ := fl.s.Fields(ctx, c.ID); !v.Kept {
+			t.Error("fields not kept with the sync off")
+		}
+		// On again: the next sync writes them
+		if _, _, err := fl.s.Update(ctx, c.ID, Input{Sync: syncAgents(true)}); err != nil {
+			t.Fatal(err)
+		}
+		fl.now = fl.now.Add(AgentSyncEvery)
+		fl.sync(c)
+		if got := strings.Join(keptValuesText(t, df, c.ID), ","); got != "100000001 wazuh_agent=Active,100000001 wazuh_agent_version=4.14.11" {
+			t.Errorf("values after switching on: %s", got)
+		}
+		// Unlink: No agent at once
+		if _, _, err := fl.s.Unlink(ctx, c.ID, "001", "admin"); err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Join(keptValuesText(t, df, c.ID), ","); got != "100000001 wazuh_agent=No agent" {
+			t.Errorf("values after unlink: %s", got)
+		}
+		// Release: values gone, mark off, a person may delete
+		fields, _ := df.KeptFields(ctx, keeperOf(c.ID))
+		if n, err := fl.s.ReleaseFields(ctx, c.ID); err != nil || n != 2 {
+			t.Fatalf("release: %d %v", n, err)
+		}
+		if v, _ := fl.s.Fields(ctx, c.ID); v.Kept {
+			t.Error("still kept after release")
+		}
+		for _, field := range fields {
+			after, err := df.Field(ctx, field.ID)
+			if err != nil || after.KeptBy != "" {
+				t.Errorf("released field: %+v %v", after, err)
+			}
+			if n, _ := df.CountValues(ctx, field.ID); n != 0 {
+				t.Errorf("released field %s keeps %d values", field.Key, n)
+			}
+		}
+		if _, _, err := df.Delete(ctx, fields[1].ID); err != nil {
+			t.Errorf("a person deletes a released field: %v", err)
+		}
+		if _, _, err := df.Delete(ctx, fields[0].ID); err != nil {
+			t.Fatal(err)
+		}
+
+		// Deleting the connection releases its fields
+		if _, err := fl.s.KeepFields(ctx, c.ID); err != nil {
+			t.Fatal(err)
+		}
+		kept, _ := df.KeptFields(ctx, keeperOf(c.ID))
+		if _, _, err := fl.s.Delete(ctx, c.ID, AdminLogin{}); err != nil {
+			t.Fatal(err)
+		}
+		for _, field := range kept {
+			after, err := df.Field(ctx, field.ID)
+			if err != nil || after.KeptBy != "" {
+				t.Errorf("field after the connection was deleted: %+v %v", after, err)
+			}
+			if _, _, err := df.Delete(ctx, field.ID); err != nil {
+				t.Errorf("deleting it: %v", err)
+			}
+		}
+
+		// A connection of an organization keeps the organization's fields;
+		// once the organization is gone they are no longer kept
+		acme, fa := fl.connection(ScopeOrganization, "acme", active("001", "pc-01", ""))
+		fa.labels["001"] = map[string]string{LabelDeviceID: "100000001"}
+		fl.sync(acme)
+		view, err := fl.s.KeepFields(ctx, acme.ID)
+		if err != nil || len(view.Fields) != 2 || view.Fields[0].OrgID != "acme" {
+			t.Fatalf("organization's fields: %+v %v", view, err)
+		}
+		fl.exec(`DELETE FROM org_devices WHERE org_id = 'acme'`)
+		fl.exec(`DELETE FROM organizations WHERE id = 'acme'`)
+		if !fl.s.Keeps(context.Background(), keeperOf(other.ID)) || fl.s.Keeps(ctx, keeperOf(acme.ID)) {
+			t.Error("an orphaned connection still keeps its fields")
+		}
+		if _, err := df.Update(ctx, view.Fields[1].ID, devicefields.Input{Label: ptr("Version")}); err != nil {
+			t.Errorf("an orphaned connection's field can't be changed: %v", err)
+		}
+	})
+}
+
+func syncAgents(on bool) *struct {
+	Agents          *bool `json:"agents"`
+	Alerts          *bool `json:"alerts"`
+	Vulnerabilities *bool `json:"vulnerabilities"`
+	SCA             *bool `json:"sca"`
+	Inventory       *bool `json:"inventory"`
+} {
+	return &struct {
+		Agents          *bool `json:"agents"`
+		Alerts          *bool `json:"alerts"`
+		Vulnerabilities *bool `json:"vulnerabilities"`
+		SCA             *bool `json:"sca"`
+		Inventory       *bool `json:"inventory"`
+	}{Agents: &on}
+}
