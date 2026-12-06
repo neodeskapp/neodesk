@@ -55,7 +55,14 @@ func (c *Client) Ringing(ctx context.Context) ([]Ringing, error) {
 		if number == "" {
 			number = call.From.Extension
 		}
-		out = append(out, Ringing{CallID: call.ID, Extension: call.To.Extension, Number: number, Name: call.From.Name, StartedAt: call.StartedAt})
+		// The console answers times in UTC with milliseconds; a call
+		// without a readable start is left out
+		started, err := time.Parse(time.RFC3339Nano, call.StartedAt)
+		if err != nil {
+			continue
+		}
+		out = append(out, Ringing{CallID: call.ID, Extension: call.To.Extension, Number: number, Name: call.From.Name,
+			StartedAt: started.UTC().Format("2006-01-02T15:04:05.000Z")})
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].StartedAt > out[j].StartedAt })
 	return out, nil

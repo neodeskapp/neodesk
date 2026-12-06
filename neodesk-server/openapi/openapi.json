@@ -127526,6 +127526,7 @@
      },
      "started_at": {
       "type": "string",
+      "format": "date-time",
       "description": "RFC 3339 in UTC with milliseconds."
      },
      "people": {

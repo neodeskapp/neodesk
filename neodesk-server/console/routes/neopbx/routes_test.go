@@ -57,7 +57,7 @@ func newFakePBX(t *testing.T) *fakePBX {
 			calls := `[]`
 			if f.ringing {
 				calls = `[{"id":"c-9","state":"ringing","direction":"inbound","from":{"extension":"","name":"","number":"+493023125700"},` +
-					`"to":{"extension":"200","name":"Clara Fernhill","number":"200"},"started_at":"2026-12-06T10:00:00.000Z"},` +
+					`"to":{"extension":"200","name":"Clara Fernhill","number":"200"},"started_at":"2026-12-06T11:00:00+01:00"},` +
 					`{"id":"c-10","state":"ringing","direction":"inbound","from":{"extension":"","name":"","number":"+493023125701"},` +
 					`"to":{"extension":"201","name":"","number":"201"},"started_at":"2026-12-06T10:00:01.000Z"}]`
 			}
@@ -326,9 +326,10 @@ func TestAnIncomingCallShowsTheCallerAndTheirComputers(t *testing.T) {
 	admin := w.As("admin")
 	var page struct {
 		Items []struct {
-			CallID string    `json:"call_id"`
-			Number string    `json:"number"`
-			People []contact `json:"people"`
+			CallID    string    `json:"call_id"`
+			Number    string    `json:"number"`
+			StartedAt string    `json:"started_at"`
+			People    []contact `json:"people"`
 		} `json:"items"`
 	}
 	decode(t, admin.Do("GET", base+"/incoming", ""), &page)
@@ -348,6 +349,10 @@ func TestAnIncomingCallShowsTheCallerAndTheirComputers(t *testing.T) {
 	decode(t, admin.Do("GET", base+"/incoming", ""), &page)
 	if len(page.Items) != 1 || page.Items[0].CallID != "c-9" || page.Items[0].Number != "+493023125700" {
 		t.Fatalf("ringing at 200: %+v", page)
+	}
+	// NeoPBX's time in another offset comes back in UTC with milliseconds
+	if got := page.Items[0].StartedAt; got != "2026-12-06T10:00:00.000Z" {
+		t.Errorf("started_at %q", got)
 	}
 	if p := page.Items[0].People; len(p) != 1 || p[0].Name != "Nora Vogel" || len(p[0].Devices) != 2 {
 		t.Errorf("the caller %+v", p)

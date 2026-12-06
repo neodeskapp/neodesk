@@ -421,6 +421,10 @@ console-http	GET /api/integrations/events	console/routes/integrations/routes.go	
 console-http	GET /api/integrations/mail-intake/mailboxes	console/routes/mailintake/routes.go	tenant-resource
 console-http	GET /api/integrations/mail-intake/mailboxes/{id}	console/routes/mailintake/routes.go	tenant-resource
 console-http	GET /api/integrations/mail-intake/mailboxes/{id}/log	console/routes/mailintake/routes.go	tenant-resource
+console-http	GET /api/integrations/neopbx	console/routes/neopbx/routes.go	platform
+console-http	GET /api/integrations/neopbx/contacts	console/routes/neopbx/routes.go	identity
+console-http	GET /api/integrations/neopbx/incoming	console/routes/neopbx/routes.go	identity
+console-http	GET /api/integrations/neopbx/me	console/routes/neopbx/routes.go	identity
 console-http	GET /api/integrations/rule-channels	console/routes/integrations/routes.go	tenant-resource
 console-http	GET /api/integrations/rule-channels/{ruleId}	console/routes/integrations/routes.go	tenant-resource
 console-http	GET /api/integrations/targets	console/routes/integrations/routes.go	tenant-resource
@@ -946,6 +950,8 @@ console-http	POST /api/integrations/deliveries/{id}/redeliver	console/routes/int
 console-http	POST /api/integrations/mail-intake/mailboxes	console/routes/mailintake/routes.go	tenant-resource
 console-http	POST /api/integrations/mail-intake/mailboxes/{id}/run	console/routes/mailintake/routes.go	tenant-resource
 console-http	POST /api/integrations/mail-intake/mailboxes/{id}/test	console/routes/mailintake/routes.go	tenant-resource
+console-http	POST /api/integrations/neopbx/call	console/routes/neopbx/routes.go	identity
+console-http	POST /api/integrations/neopbx/test	console/routes/neopbx/routes.go	platform
 console-http	POST /api/integrations/targets	console/routes/integrations/routes.go	tenant-resource
 console-http	POST /api/integrations/targets/{id}/secret	console/routes/integrations/routes.go	tenant-resource
 console-http	POST /api/integrations/targets/{id}/test	console/routes/integrations/routes.go	tenant-resource
@@ -1213,6 +1219,7 @@ console-http	PUT /api/devices/{id}/shell-user	console/routes/devices/routes.go	d
 console-http	PUT /api/devices/{id}/signin	console/routes/devices/routes.go	device
 console-http	PUT /api/devices/{id}/tags	console/routes/devices/routes.go	device
 console-http	PUT /api/generator/bundles/{bundleId}	console/routes/generator/routes.go	tenant-resource
+console-http	PUT /api/integrations/neopbx	console/routes/neopbx/routes.go	platform
 console-http	PUT /api/integrations/rule-channels/{ruleId}	console/routes/integrations/routes.go	tenant-resource
 console-http	PUT /api/integrations/wazuh/connections/{id}/agents/{agent}/link	console/routes/wazuh/agents.go	platform
 console-http	PUT /api/nd/api/panel/fleet/resources/{orgId}/{resourceId}	console/routes/fleet/routes.go	tenant-resource
