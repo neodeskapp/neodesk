@@ -39,6 +39,7 @@
     "info",
     "paths",
     "tags",
+    "webhooks",
     "x-left-out"
    ],
    "body": {
@@ -73,6 +74,7 @@
       }
      ],
      "tags": [],
+     "webhooks": {},
      "x-left-out": []
     }
    }
@@ -118,6 +120,7 @@
     "info",
     "paths",
     "tags",
+    "webhooks",
     "x-left-out"
    ],
    "body": {
@@ -152,6 +155,7 @@
       }
      ],
      "tags": [],
+     "webhooks": {},
      "x-left-out": []
     }
    }
