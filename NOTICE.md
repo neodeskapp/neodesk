@@ -2,6 +2,7 @@ NeoDesk licensing information
 =============================
 
 Copyright (c) 2025-2026 UNITRONIX (Krzysztof Nienartowicz)
+Copyright (c) 2026 the NeoDesk authors
 
 This program is free software: you can redistribute it and/or modify it under
 the terms of the GNU Affero General Public License as published by the Free
@@ -14,6 +15,11 @@ later version.
 
 NeoDesk is a modified version of BetterDesk by UNITRONIX, published under the
 AGPL-3.0. The modifications started in November 2026.
+
+The NeoDesk authors hold the copyright in the modifications. Contributors keep
+the copyright in what they contribute and sign the
+[Contributor License Agreement](https://github.com/neodeskapp/cla/blob/main/CLA.md);
+see the [contributing guide](https://github.com/neodeskapp/.github/blob/main/CONTRIBUTING.md#contributor-license-agreement).
 
 ---
 
@@ -31,6 +37,23 @@ and tags, which keep the license they were published under:
 
 Third-party contributions previously merged under other terms have been
 withdrawn and recreated by the maintainer under AGPL-3.0 where applicable.
+
+---
+
+## Enterprise features and license keys
+
+All of NeoDesk's source code is in this repository under the AGPL-3.0. That
+includes the enterprise features: features a server switches on only with a
+license key. Their code is public and under the same license as everything
+else. There is no second edition with closed code.
+
+License keys are sold by the company that runs the project, named in the
+[imprint](https://neode.sk/imprint). No key is on sale yet, and no server can
+open a feature that needs one. `neodesk-server/gate` is the one place in the
+code that decides what needs a key.
+
+The AGPL-3.0 lets you change every part of the code. A changed version may not
+carry the NeoDesk name and logo: [TRADEMARKS.md](TRADEMARKS.md) has the rules.
 
 ---
 
@@ -58,6 +81,9 @@ licensing and are never included in releases, packages, or Docker images.
 ---
 
 ## Trademark notice
+
+The names and logos of NeoDesk are not covered by the AGPL-3.0.
+[TRADEMARKS.md](TRADEMARKS.md) says how they may be used.
 
 RustDesk is made by Purslane Tech Pte. Ltd. NeoDesk is not affiliated with or
 endorsed by RustDesk or Purslane Tech. NeoDesk is an independent project that
