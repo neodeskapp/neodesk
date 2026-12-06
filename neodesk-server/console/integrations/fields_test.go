@@ -209,3 +209,28 @@ func TestSyslogJSONCarriesTheDevicesFields(t *testing.T) {
 		}
 	})
 }
+
+// FieldsFor is what a sink of another package (the Wazuh target) calls:
+// the same rules as for webhooks, without a delivery.
+func TestFieldsForAnotherSink(t *testing.T) {
+	eachWithServer(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		s := newService(t, db, &clock{t: time.Unix(1_800_000_000, 0)}, &audit{})
+		fieldsSetup(t, db, s)
+		all := &Target{ScopeType: ScopeAll}
+		acme := &Target{ScopeType: ScopeOrganization, ScopeID: "acme"}
+		ev := Event{Type: DeviceOnline, Device: &Device{ID: "B", Fields: map[string]any{"stale": "x"}}}
+		if f := s.FieldsFor(ctx, all, ev).Device.Fields; !reflect.DeepEqual(f, map[string]any{"customer": "Both", "site": "AcmeSiteHamburg", "floor": "GlobexFloorNine"}) {
+			t.Errorf("a server-wide target gets %v", f)
+		}
+		if f := s.FieldsFor(ctx, acme, ev).Device.Fields; !reflect.DeepEqual(f, map[string]any{"customer": "Both", "site": "AcmeSiteHamburg"}) {
+			t.Errorf("acme's target gets %v", f)
+		}
+		if ev.Device.Fields["stale"] != "x" {
+			t.Error("FieldsFor changed the event it was given")
+		}
+		if f := s.FieldsFor(ctx, all, Event{Type: DeviceOnline, Device: &Device{ID: "N"}}).Device.Fields; f != nil {
+			t.Errorf("N gets %v", f)
+		}
+	})
+}
