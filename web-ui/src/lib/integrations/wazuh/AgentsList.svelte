@@ -160,19 +160,16 @@
 	{:else}{row.device_name || row.device_id || '—'}{/if}
 {/snippet}
 {#snippet actions(row: WazuhAgent)}
+	{@const agentName = row.name || row.agent_id}
 	{#if row.device_id}
-		<Button
-			size="sm"
-			{disabled}
-			aria-label={t('wazuh_agents.unlink_named', { agent: row.name || row.agent_id })}
-			onclick={() => void unlink(row)}>{t('wazuh_agents.unlink')}</Button
+		{@const label = t('wazuh_agents.unlink')}
+		<Button size="sm" {disabled} aria-label={`${label} ${agentName}`} onclick={() => void unlink(row)}
+			>{label}</Button
 		>
 	{:else if !row.manager && !row.gone_at && canListScopedDevices(connection, can)}
-		<Button
-			size="sm"
-			{disabled}
-			aria-label={t('wazuh_agents.link_named', { agent: row.name || row.agent_id })}
-			onclick={() => (selected = row)}>{t('wazuh_agents.link_device')}</Button
+		{@const label = t('wazuh_agents.link_device')}
+		<Button size="sm" {disabled} aria-label={`${label} ${agentName}`} onclick={() => (selected = row)}
+			>{label}</Button
 		>
 	{/if}
 {/snippet}

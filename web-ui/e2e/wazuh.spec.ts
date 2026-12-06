@@ -380,6 +380,8 @@ test('reviews a Wazuh agent suggestion and shows the linked agent only with the 
 
 		await page.goto(`${UI}/settings/wazuh?connection=${connection}`);
 		const agents = page.getByRole('table', { name: 'Wazuh agents' });
+		await expect(agents.getByRole('button', { name: 'Link device pc-label-01', exact: true })).toBeVisible();
+		await expectNoAxeViolations(page, '.wazuh-list');
 		await agents.getByRole('button', { name: 'Unlink pc-label-02', exact: true }).click();
 		const unlink = page.getByRole('dialog', { name: 'Unlink pc-label-02 from its device?' });
 		const linkPath = `${base}/${connection}/agents/002/link`;
