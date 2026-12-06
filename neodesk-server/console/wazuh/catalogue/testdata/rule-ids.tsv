@@ -548,3 +548,8 @@
 699	audit_action	user_update
 700	audit_action	user_updated
 701	audit_action	wake_on_lan
+702	audit_action	wazuh_connection_changed
+703	audit_action	wazuh_connection_created
+704	audit_action	wazuh_connection_deleted
+705	audit_action	wazuh_connection_set_up
+706	audit_action	wazuh_connection_tested
