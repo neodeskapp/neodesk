@@ -27,6 +27,13 @@ PANELS_READY = """(expected) => {
 }"""
 
 
+def open_dashboard(page, base, title):
+    # The dashboard app can show its index before it handles a view URL on
+    # the first visit. Wait for the list and follow the saved dashboard link.
+    page.goto(f"{base}/app/dashboards#/list", wait_until="domcontentloaded", timeout=60000)
+    page.get_by_role("link", name=title, exact=True).click(timeout=60000)
+
+
 def verify_browser(objects):
     base = os.environ["WAZUH_DASHBOARD_URL"]
     with sync_playwright() as playwright, playwright.chromium.launch() as browser:
@@ -49,14 +56,13 @@ def verify_browser(objects):
             errors = []
             page.on("pageerror", lambda error: errors.append(error.message))
             try:
-                page.goto(f"{base}/app/dashboards#/view/{obj['id']}?_g=(time:(from:now-30m,to:now))",
-                          wait_until="domcontentloaded", timeout=60000)
+                open_dashboard(page, base, obj["attributes"]["title"])
                 page.wait_for_function(PANELS_READY, arg=panels, timeout=60000)
                 if errors:
                     raise RuntimeError("; ".join(errors))
             except (Error, RuntimeError) as error:
                 alerts = page.locator('[role="alert"]').all_text_contents()
-                raise RuntimeError(f"{obj['id']} browser render failed: {error}. Page alerts: {alerts}. "
+                raise RuntimeError(f"{obj['id']} browser render failed at {page.url}: {error}. Page alerts: {alerts}. "
                                    f"Browser errors: {errors}") from error
             finally:
                 page.close()
