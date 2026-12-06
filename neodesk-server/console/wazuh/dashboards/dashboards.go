@@ -410,7 +410,7 @@ func panelUI(p panel) properties {
 		}
 	case len(p.columns) != 0:
 		// The grid shows the Event ID bucket before the Alert time metric.
-		widths = []properties{{"colIndex": 0, "width": 316}, {"colIndex": 1, "width": 114}}
+		widths = []properties{{"colIndex": 0, "width": 326}, {"colIndex": 1, "width": 122}}
 		for i, column := range p.columns {
 			if column.width > 0 {
 				widths = append(widths, properties{"colIndex": i + 2, "width": column.width})
