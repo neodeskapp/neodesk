@@ -75,7 +75,7 @@
 	};
 
 	const shown = $derived(
-		editing ? board.widgets : board.widgets.filter((w) => visibleTo(w, can, data.wazuhConnections.length > 0))
+		editing ? board.widgets : board.widgets.filter((w) => visibleTo(w, can, !!data.status?.wazuh_agent_sync))
 	);
 
 	function nameOf(w: Widget): string {
@@ -163,7 +163,7 @@
 		{#each shown as w, i (w.id)}
 			{@const kind = kindOf(w.type)}
 			{@const View = COMPONENTS[w.type]}
-			{@const allowed = visibleTo(w, can, data.wazuhConnections.length > 0)}
+			{@const allowed = visibleTo(w, can, !!data.status?.wazuh_agent_sync)}
 			<div
 				class={[
 					'board-item',

@@ -3,6 +3,7 @@ import {
 	type AgentCoverage,
 	type AgentFilters,
 	type Connection,
+	listConnections,
 	type SuggestionOutcome,
 	type SuggestionPair
 } from '#lib/api/wazuh.ts';
@@ -11,6 +12,22 @@ export const agentPageSize = 50;
 
 export function agentSyncOn(connection: Pick<Connection, 'enabled' | 'orphaned' | 'sync'>): boolean {
 	return connection.enabled && !connection.orphaned && connection.sync.agents;
+}
+
+export async function activeAgentConnections(signal?: AbortSignal): Promise<Connection[]> {
+	const { connections } = await listConnections(signal);
+	return connections
+		.filter(agentSyncOn)
+		.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}
+
+export function coverageConnection(
+	connections: readonly Connection[],
+	selected: unknown
+): Connection | undefined {
+	return typeof selected === 'string' && selected
+		? connections.find((connection) => connection.id === selected)
+		: connections[0];
 }
 
 export const coverageFilters = {
@@ -63,6 +80,18 @@ export function coverageHref(id: string, item: CoverageItem): string {
 
 export function pairKey(pair: SuggestionPair): string {
 	return `${pair.agent_id}:${pair.device_id}`;
+}
+
+export function conflictingSuggestions(rows: readonly SuggestionPair[]): Set<string> {
+	const agents = new Map<string, number>();
+	const devices = new Map<string, number>();
+	for (const row of rows) {
+		agents.set(row.agent_id, (agents.get(row.agent_id) ?? 0) + 1);
+		devices.set(row.device_id, (devices.get(row.device_id) ?? 0) + 1);
+	}
+	return new Set(
+		rows.filter((row) => agents.get(row.agent_id)! > 1 || devices.get(row.device_id)! > 1).map(pairKey)
+	);
 }
 
 export function suggestionReason(reasons: readonly string[]): string {

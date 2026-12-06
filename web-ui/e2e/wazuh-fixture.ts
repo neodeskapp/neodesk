@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import https from 'node:https';
@@ -68,8 +69,15 @@ export async function wazuhFixture(hosts: string[], labelDeviceId?: string) {
 			routes.set('GET /agents', agents);
 			routes.set('GET /agents/002/config/agent/labels', labels);
 		}
+		const apiUser = 'e2e-wazuh-reader';
+		const apiPassword = randomBytes(18).toString('hex');
+		const basic = 'Basic ' + Buffer.from(`${apiUser}:${apiPassword}`).toString('base64');
 		const server = https.createServer({ cert, key }, (request, response) => {
 			const route = `${request.method} ${request.url?.split('?')[0]}`;
+			if (route === 'POST /security/user/authenticate' && request.headers.authorization !== basic) {
+				response.writeHead(401).end();
+				return;
+			}
 			const record = routes.get(route);
 			if (!record) {
 				response.writeHead(404).end();
@@ -90,6 +98,7 @@ export async function wazuhFixture(hosts: string[], labelDeviceId?: string) {
 
 		return {
 			cert,
+			credentials: { api_user: apiUser, api_password: apiPassword },
 			port: listening.port,
 			allowAgentRead: () => (missingPermission = false),
 			close: () =>

@@ -156,7 +156,8 @@ export const KINDS: readonly WidgetKind[] = [
 		size: 'm',
 		sizes: ['s', 'm', 'l', 'full'],
 		needs: 'device.security_view',
-		single: true
+		single: true,
+		configurable: true
 	},
 	{
 		type: 'stat',

@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { api, TimeMsOr0, wrapped, type RequestOptions } from './client.ts';
+import { ApiError, api, TimeMsOr0, wrapped, type RequestOptions } from './client.ts';
 import { Delivery } from './forwarding.ts';
 
 const base = '/api/integrations/wazuh';
@@ -304,6 +304,7 @@ export function startPack(id: string, operation: v.InferOutput<typeof packOperat
 export const agentStates = ['active', 'disconnected', 'pending', 'never_connected'] as const;
 export type AgentState = (typeof agentStates)[number];
 const agent = v.object({
+	agent_version: text,
 	connection_id: text,
 	agent_id: text,
 	name: text,
@@ -342,6 +343,8 @@ const pair = v.object({ agent_id: text, device_id: text });
 export type SuggestionPair = v.InferOutput<typeof pair>;
 const suggestion = v.object({
 	...pair.entries,
+	agent_version: text,
+	suggestion_version: text,
 	agent_name: text,
 	device_name: text,
 	score: count,
@@ -354,6 +357,7 @@ const suggestionsPage = v.object({ ...page, suggestions: v.array(suggestion) });
 const outcome = v.object({ ...pair.entries, outcome: text });
 export type SuggestionOutcome = v.InferOutput<typeof outcome>;
 const coverage = v.object({
+	has_agent_data: flag,
 	device_count: count,
 	devices_without_agent_count: count,
 	agents_without_device_count: count,
@@ -367,7 +371,13 @@ const coverage = v.object({
 	last_sync_notes: nullableList(text)
 });
 export type AgentCoverage = v.InferOutput<typeof coverage>;
-const keptFields = v.object({ kept: flag });
+const keptFields = v.object({ fields: nullableList(v.object({ key: text })) });
+
+export function agentFieldsKept(result: v.InferOutput<typeof keptFields>): boolean {
+	return ['wazuh_agent', 'wazuh_agent_version'].every((key) =>
+		result.fields.some((field) => field.key === key)
+	);
+}
 
 export function getDeviceAgents(id: string, signal?: AbortSignal) {
 	return api(wrapped(deviceAgents), `/api/devices/${encodeURIComponent(id)}/wazuh`, { signal });
@@ -387,27 +397,47 @@ export function syncAgents(id: string) {
 		method: 'POST'
 	});
 }
-export function listSuggestions(id: string, offset: number, limit: number, signal?: AbortSignal) {
+export function listSuggestions(
+	id: string,
+	offset: number,
+	limit: number,
+	deviceID: string,
+	signal?: AbortSignal
+) {
 	return api(wrapped(suggestionsPage), `${connectionPath(id)}/suggestions`, {
-		query: { offset, limit },
+		query: { offset, limit, device_id: deviceID || undefined },
 		signal
 	});
 }
-export function decideSuggestions(id: string, action: 'confirm' | 'reject', pairs: SuggestionPair[]) {
-	return api(
-		wrapped(v.object({ outcomes: v.array(outcome) })),
-		`${connectionPath(id)}/suggestions/${action}`,
-		{
+const suggestionResults = wrapped(v.object({ outcomes: v.array(outcome) }));
+type ReviewedPair = Pick<Suggestion, 'agent_id' | 'device_id' | 'agent_version' | 'suggestion_version'>;
+
+export function isAgentReviewChanged(error: unknown): boolean {
+	return error instanceof ApiError && error.code === 'wazuh_review_changed';
+}
+
+export async function decideSuggestions(id: string, action: 'confirm' | 'reject', pairs: ReviewedPair[]) {
+	try {
+		return await api(suggestionResults, `${connectionPath(id)}/suggestions/${action}`, {
 			method: 'POST',
 			body: { pairs }
+		});
+	} catch (error) {
+		if (error instanceof ApiError && isAgentReviewChanged(error)) {
+			const result = v.safeParse(suggestionResults, error.data);
+			if (result.success) return result.output;
 		}
-	);
+		throw error;
+	}
 }
-export function changeAgentLink(id: string, agentID: string, deviceID?: string) {
+
+export function changeAgentLink(id: string, row: WazuhAgent, deviceID?: string) {
 	return api(
 		wrapped(agent),
-		`${connectionPath(id)}/agents/${encodeURIComponent(agentID)}/link`,
-		deviceID ? { method: 'PUT', body: { device_id: deviceID } } : { method: 'DELETE' }
+		`${connectionPath(id)}/agents/${encodeURIComponent(row.agent_id)}/link`,
+		deviceID
+			? { method: 'PUT', body: { device_id: deviceID, agent_version: row.agent_version } }
+			: { method: 'DELETE', query: { agent_version: row.agent_version } }
 	);
 }
 export function getKeptFields(id: string, signal?: AbortSignal) {

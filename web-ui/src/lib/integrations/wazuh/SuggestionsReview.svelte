@@ -10,12 +10,25 @@
 	import Table from '#lib/ui/Table.svelte';
 	import type { Column } from '#lib/ui/table.ts';
 	import AgentPager from './AgentPager.svelte';
-	import { agentPageSize, applySuggestionOutcomes, pairKey, suggestionReason } from './agents.ts';
+	import {
+		agentPageSize,
+		applySuggestionOutcomes,
+		conflictingSuggestions,
+		pairKey,
+		suggestionReason
+	} from './agents.ts';
 
 	let { connection, device }: { connection: Connection; device: string } = $props();
 	let rows = $state.raw<Suggestion[]>([]);
 	let selection = $state.raw(new Set<string>());
 	let failures = $state.raw<Record<string, string>>({});
+	let reviewed = $state.raw<Suggestion[]>([]);
+	let checkSelection = $state(false);
+	const removedFailures = $derived(
+		reviewed.filter(
+			(row) => failures[pairKey(row)] && !rows.some((current) => pairKey(current) === pairKey(row))
+		)
+	);
 	let total = $state(0);
 	let offset = $state(0);
 	let loading = $state(true);
@@ -28,6 +41,7 @@
 	const canManage = $derived(canWrite('server.config'));
 	const disabled = $derived(!canManage || connection.orphaned || connection.setup_running || busy || loading);
 	const selected = $derived(rows.filter((row) => selection.has(pairKey(row))));
+	const conflicts = $derived(checkSelection ? conflictingSuggestions(selected) : new Set<string>());
 	const columns = $derived<Column<Suggestion>[]>([
 		{ id: 'agent', label: t('wazuh_agents.agent'), cell: agent, primary: true },
 		{ id: 'device', label: t('wazuh_agents.device'), cell: deviceCell },
@@ -42,35 +56,21 @@
 		}
 	]);
 
-	async function load(id: string, deviceId: string, start: number, signal: AbortSignal) {
+	async function load(id: string, deviceId: string, start: number, signal?: AbortSignal) {
 		loading = true;
 		loadError = '';
-		selection = new Set();
-		failures = {};
 		try {
-			if (deviceId) {
-				// The suggestions route pages by strength and has no device filter.
-				const matches: Suggestion[] = [];
-				for (let cursor = 0; ;) {
-					const batch = await listSuggestions(id, cursor, 500, signal);
-					matches.push(...batch.suggestions.filter((row) => row.device_id === deviceId));
-					cursor += batch.suggestions.length;
-					if (cursor >= batch.total_count || !batch.suggestions.length) break;
-				}
-				if (signal.aborted) return;
-				rows = matches.slice(start, start + agentPageSize);
-				total = matches.length;
-			} else {
-				const page = await listSuggestions(id, start, agentPageSize, signal);
-				if (signal.aborted) return;
-				rows = page.suggestions;
-				total = page.total_count;
-			}
-			if (!rows.length && start > 0) offset = Math.max(0, start - agentPageSize);
+			const page = await listSuggestions(id, start, agentPageSize, deviceId, signal);
+			if (signal?.aborted) return;
+			rows = page.suggestions;
+			total = page.total_count;
+			selection = new Set(rows.filter((row) => selection.has(pairKey(row))).map(pairKey));
+			if (!rows.length && start > 0)
+				offset = Math.max(0, Math.floor((total - 1) / agentPageSize) * agentPageSize);
 		} catch (error) {
-			if (!signal.aborted) loadError = error instanceof Error ? error.message : t('errors.server_error');
+			if (!signal?.aborted) loadError = error instanceof Error ? error.message : t('errors.server_error');
 		} finally {
-			if (!signal.aborted) loading = false;
+			if (!signal?.aborted) loading = false;
 		}
 	}
 
@@ -80,47 +80,64 @@
 		const id = connection.id;
 		const selectedDevice = device;
 		const start = offset;
-		untrack(() => void load(id, selectedDevice, start, request.signal));
+		untrack(() => {
+			selection = new Set();
+			checkSelection = false;
+			void load(id, selectedDevice, start, request.signal);
+		});
 		return () => request.abort();
 	});
 
 	async function decide(action: 'confirm' | 'reject', items: Suggestion[]) {
 		if (disabled || !items.length) return;
+		checkSelection = action === 'confirm' && items.length > 1;
+		if (checkSelection && conflictingSuggestions(items).size) return;
 		const focused = document.activeElement;
 		busy = true;
 		actionError = '';
 		feedback = '';
 		try {
-			const pairs = items.map(({ agent_id, device_id }) => ({ agent_id, device_id }));
+			const pairs = items.map(({ agent_id, device_id, agent_version, suggestion_version }) => ({
+				agent_id,
+				device_id,
+				agent_version,
+				suggestion_version
+			}));
 			const { outcomes } = await decideSuggestions(connection.id, action, pairs);
 			const result = applySuggestionOutcomes(rows, pairs, outcomes);
 			const decided = new Set(pairs.map(pairKey));
 			const nextFailures = Object.fromEntries(Object.entries(failures).filter(([key]) => !decided.has(key)));
 			failures = { ...nextFailures, ...result.failures };
+			reviewed = [...reviewed.filter((row) => !decided.has(pairKey(row))), ...items];
 			rows = result.rows;
-			selection = new Set(rows.filter((row) => selection.has(pairKey(row))).map(pairKey));
-			total = Math.max(rows.length + offset, total - result.completed);
+			selection = new Set();
 			if (result.completed)
 				feedback = t(`wazuh_agents.batch_${action}`, { count: formatNumber(result.completed) });
-			if (!rows.length) version += 1;
 		} catch (error) {
 			actionError = error instanceof Error ? error.message : t('errors.server_error');
 		} finally {
+			await load(connection.id, device, offset);
 			busy = false;
 			await tick();
-			if (!focused?.isConnected && document.activeElement === document.body) tableRegion?.focus();
+			if (document.activeElement === document.body || document.activeElement?.matches(':disabled')) {
+				if (focused instanceof HTMLElement && focused.isConnected && !focused.matches(':disabled'))
+					focused.focus();
+				else tableRegion?.focus();
+			}
 		}
 	}
 
 	function outcomeMessage(outcome: string): string {
 		return t(
-			`wazuh_agents.outcome_${['conflict', 'not_found', 'not_visible', 'gone'].includes(outcome) ? outcome : 'error'}`
+			`wazuh_agents.outcome_${['conflict', 'not_found', 'not_visible', 'gone', 'review_changed'].includes(outcome) ? outcome : 'error'}`
 		);
 	}
 </script>
 
 {#snippet agent(row: Suggestion)}
-	<strong>{row.agent_name || row.agent_id}</strong><span class="secondary">{row.agent_id}</span>
+	<strong class="name" title={row.agent_name || row.agent_id}>{row.agent_name || row.agent_id}</strong><span
+		class="secondary">{row.agent_id}</span
+	>
 {/snippet}
 {#snippet deviceCell(row: Suggestion)}
 	{#if can('device.view')}<a href={link(`/devices?open=${encodeURIComponent(row.device_id)}`)}
@@ -132,6 +149,8 @@
 {#snippet reason(row: Suggestion)}
 	{t(`wazuh_agents.reason_${suggestionReason(row.reasons)}`)}
 	{#if row.candidate_count > 1}<span class="secondary">{t('wazuh_agents.other_candidates')}</span>{/if}
+	{#if conflicts.has(pairKey(row))}<span class="failure">{t('wazuh_agents.selection_conflict_row')}</span
+		>{/if}
 	{#if failures[pairKey(row)]}<span class="failure" role="status"
 			>{outcomeMessage(failures[pairKey(row)] ?? '')}</span
 		>{/if}
@@ -177,13 +196,23 @@
 		onclick={() => {
 			feedback = '';
 			actionError = '';
+			failures = {};
+			reviewed = [];
 			version += 1;
 		}}>{t('actions.refresh')}</Button
 	>
 </div>
 <div aria-live="polite">
 	{#if feedback}<p>{feedback}</p>{/if}
+	{#each removedFailures as row (pairKey(row))}
+		<p class="failure">
+			{row.agent_name || row.agent_id} · {row.device_name || row.device_id} — {outcomeMessage(
+				failures[pairKey(row)] ?? ''
+			)}
+		</p>
+	{/each}
 </div>
+{#if conflicts.size}<Notice tone="warning" message={t('wazuh_agents.selection_conflict')} />{/if}
 {#if actionError}<Notice tone="danger" message={actionError} />{/if}
 <div role="region" aria-label={t('wazuh_agents.suggestions')} tabindex="-1" bind:this={tableRegion}>
 	<Table
@@ -213,11 +242,20 @@
 	onpage={(direction) => {
 		actionError = '';
 		feedback = '';
+		failures = {};
+		reviewed = [];
 		offset = Math.max(0, offset + (direction === 1 ? rows.length : -agentPageSize));
 	}}
 />
 
 <style>
+	.name {
+		display: block;
+		max-inline-size: 15rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 	.buttons {
 		display: flex;
 		flex-wrap: wrap;

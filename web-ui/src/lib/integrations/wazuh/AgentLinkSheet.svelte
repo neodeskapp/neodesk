@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { type Device } from '#lib/api/devices.ts';
-	import { changeAgentLink, type Connection, type WazuhAgent } from '#lib/api/wazuh.ts';
+	import { changeAgentLink, isAgentReviewChanged, type Connection, type WazuhAgent } from '#lib/api/wazuh.ts';
 	import { deviceName } from '#lib/devices/model.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -16,8 +16,15 @@
 		connection,
 		agent,
 		onclose,
-		onlinked
-	}: { connection: Connection; agent: WazuhAgent; onclose: () => void; onlinked: () => void } = $props();
+		onlinked,
+		onchanged
+	}: {
+		connection: Connection;
+		agent: WazuhAgent;
+		onclose: () => void;
+		onlinked: () => void;
+		onchanged: () => void;
+	} = $props();
 	let devices = $state.raw<Device[]>();
 	let selected = $state('');
 	let search = $state('');
@@ -57,9 +64,13 @@
 		busy = true;
 		error = '';
 		try {
-			await changeAgentLink(connection.id, agent.agent_id, selected);
+			await changeAgentLink(connection.id, agent, selected);
 			onlinked();
 		} catch (err) {
+			if (isAgentReviewChanged(err)) {
+				onchanged();
+				return;
+			}
 			error = err instanceof Error ? err.message : t('errors.server_error');
 		} finally {
 			busy = false;

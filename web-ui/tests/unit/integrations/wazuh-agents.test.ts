@@ -1,3 +1,4 @@
+import type { Connection } from '#lib/api/wazuh.ts';
 import { describe, expect, it } from 'vitest';
 import type { PanelDevice } from '#lib/devices/panel-logic.ts';
 import { panelTabs } from '#lib/devices/panel-logic.ts';
@@ -5,6 +6,8 @@ import { addable, defaultBoard } from '#lib/dashboard/model.ts';
 import {
 	agentFilters,
 	coverageHref,
+	coverageConnection,
+	conflictingSuggestions,
 	applySuggestionOutcomes,
 	suggestionReason,
 	wazuhDashboardHref
@@ -29,6 +32,21 @@ describe('Wazuh agents', () => {
 		expect(hasWidget(() => true, false)).toBe(false);
 		expect(hasWidget(canRead, true)).toBe(false);
 		expect(hasWidget((permission) => permission === 'server.config', true)).toBe(false);
+	});
+
+	it('uses the first eligible connection by default and respects a saved selection', () => {
+		const first = { id: 'a', name: 'First' } as Connection;
+		const second = { id: 'b', name: 'Second' } as Connection;
+		expect(coverageConnection([first, second], undefined)).toBe(first);
+		expect(coverageConnection([first, second], 'b')).toBe(second);
+		expect(coverageConnection([first, second], 'removed')).toBeUndefined();
+	});
+
+	it('marks both candidates per agent and both claims per device', () => {
+		const pair = (agent_id: string, device_id: string) => ({ agent_id, device_id });
+		expect(
+			conflictingSuggestions([pair('a', '1'), pair('a', '2'), pair('b', '3'), pair('c', '3'), pair('d', '4')])
+		).toEqual(new Set(['a:1', 'a:2', 'b:3', 'c:3']));
 	});
 
 	it('maps coverage links to agent filters, keeps permitted values and drops invalid ones', () => {

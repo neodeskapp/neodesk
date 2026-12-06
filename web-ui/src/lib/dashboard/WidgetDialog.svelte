@@ -6,7 +6,9 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { tf } from '#lib/i18n/i18n.svelte.ts';
+	import type { Connection } from '#lib/api/wazuh.ts';
+	import { activeAgentConnections, coverageConnection } from '#lib/integrations/wazuh/agents.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
@@ -55,6 +57,30 @@
 	let links = $state<LinkItem[]>(linksOf(start).map((l) => ({ ...l })));
 	let chosen = $state<string[]>(boardLinksOf(start));
 	let tried = $state(false);
+	let connections = $state.raw<Connection[]>([]);
+	let selectedConnection = $state(
+		typeof start.config?.connection === 'string' ? start.config.connection : ''
+	);
+	let connectionFailed = $state(false);
+	let connectionsLoaded = $state(false);
+	const availableConnection = $derived(coverageConnection(connections, selectedConnection));
+
+	$effect(() => {
+		if (start.type !== 'wazuh-coverage' || !can('device.security_view') || !can('server.config')) return;
+		const request = new AbortController();
+		void activeAgentConnections(request.signal).then(
+			(rows) => {
+				if (!request.signal.aborted) {
+					connections = rows;
+					connectionsLoaded = true;
+				}
+			},
+			() => {
+				if (!request.signal.aborted) connectionFailed = true;
+			}
+		);
+		return () => request.abort();
+	});
 
 	const sizeOptions = SIZES.filter((s) => kind?.sizes.includes(s)).map((s) => ({
 		value: s,
@@ -78,6 +104,10 @@
 		tried = true;
 		if (linkErrors.some(Boolean)) return;
 		const change: Partial<Omit<Widget, 'id'>> = { size, title: kind?.untitled ? '' : title };
+		if (widget.type === 'wazuh-coverage') {
+			if (!availableConnection) return;
+			change.config = { connection: availableConnection.id };
+		}
 		if (widget.type === 'stat') change.config = { metric };
 		if (widget.type === 'note') change.config = text.trim() ? { text: text.slice(0, LIMITS.note) } : {};
 		if (widget.type === 'links') {
@@ -115,7 +145,29 @@
 			</Field>
 		{/if}
 
-		{#if widget.type === 'stat'}
+		{#if widget.type === 'wazuh-coverage'}
+			{#if connections.length}
+				<Field label={t('wazuh_agents.connection')}>
+					{#snippet children(f)}
+						<Select
+							{...f}
+							value={availableConnection?.id ?? ''}
+							onchange={(event) => (selectedConnection = event.currentTarget.value)}
+							options={[
+								...(!availableConnection
+									? [{ value: '', label: t('wazuh_agents.connection_unavailable'), disabled: true }]
+									: []),
+								...connections.map(({ id, name }) => ({ value: id, label: name }))
+							]}
+						/>
+					{/snippet}
+				</Field>
+			{:else if connectionFailed}
+				<p role="status">{t('errors.server_error')}</p>
+			{:else if connectionsLoaded}
+				<p role="status">{t('wazuh_agents.connection_unavailable')}</p>
+			{/if}
+		{:else if widget.type === 'stat'}
 			<Field label={tf('dashboard.stat_metric', 'Number to show')}>
 				{#snippet children(f)}
 					<Select {...f} width="medium" options={metricOptions} bind:value={metric} />
@@ -185,7 +237,13 @@
 	</form>
 	{#snippet footer()}
 		<Button onclick={onclose}>{tf('common.cancel', 'Cancel')}</Button>
-		<Button variant="primary" type="submit" form="widget-settings">{tf('dashboard.apply', 'Apply')}</Button>
+		<Button
+			variant="primary"
+			type="submit"
+			form="widget-settings"
+			disabled={widget.type === 'wazuh-coverage' && !availableConnection}
+			>{tf('dashboard.apply', 'Apply')}</Button
+		>
 	{/snippet}
 </Dialog>
 

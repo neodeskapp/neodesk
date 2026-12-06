@@ -34,7 +34,7 @@ test('creates a Wazuh connection, reports failed and repeated tests, and enables
 	expect(hosts.length, 'the stack needs a callback host for the HTTPS fixture').toBeGreaterThan(0);
 	const sink = await wazuhFixture(hosts);
 	const name = `Wazuh office ${Date.now().toString(36)}`;
-	const credentials = { api_user: 'office-reader', api_password: 'fixture-password', ca_certs: sink.cert };
+	const credentials = { ...sink.credentials, ca_certs: sink.cert };
 	let host: string | undefined;
 	try {
 		// Choose an address the stack can reach, as for other outgoing integrations.
@@ -189,9 +189,7 @@ test('follows a Wazuh pack run through a reload and links the event result to th
 	const { id } = await data<{ id: string }>(
 		await call('POST', base, {
 			name,
-			api_url: 'https://wazuh.example.com:55000',
-			api_user: 'fixture',
-			api_password: 'fixture-password'
+			api_url: 'https://wazuh.example.com:55000'
 		})
 	);
 	const path = `${base}/${id}/pack`;
@@ -323,13 +321,15 @@ test('reviews a Wazuh agent suggestion and shows the linked agent only with the 
 	page,
 	browser,
 	browserName,
-	baseURL
+	baseURL,
+	problems
 }) => {
 	test.skip(
 		browserName !== 'chromium',
 		'the Wazuh agent sync exercises both account permissions in Chromium'
 	);
-	test.setTimeout(75_000);
+	test.setTimeout(90_000);
+	problems.allow.push(/http 409: DELETE .*\/agents\/002\/link\?agent_version=/, /status of 409/);
 	const device = '900100001';
 	const hosts = ownAddresses();
 	const sink = await wazuhFixture(hosts, device);
@@ -342,8 +342,7 @@ test('reviews a Wazuh agent suggestion and shows the linked agent only with the 
 				await call('POST', base, {
 					name: 'Endpoint lab',
 					api_url: `https://${host}:${sink.port}`,
-					api_user: 'test-reader',
-					api_password: 'fixture-password',
+					...sink.credentials,
 					ca_certs: sink.cert,
 					sync: { agents: true }
 				})
@@ -366,7 +365,7 @@ test('reviews a Wazuh agent suggestion and shows the linked agent only with the 
 		await panel.getByRole('link', { name: 'Review suggestions for this device' }).click();
 		await page.getByLabel('Wazuh connection', { exact: true }).selectOption(connection);
 		const suggestion = page.getByRole('row').filter({ hasText: 'pc-label-02' });
-		await expect(suggestion).toContainText('The agent’s label names this device');
+		await expect(suggestion).toContainText('Whoever administers that computer can set the label.');
 		const selectPage = page.getByRole('checkbox', { name: 'Select all suggestions on this page' });
 		await selectPage.focus();
 		await page.keyboard.press('Space');
@@ -379,20 +378,60 @@ test('reviews a Wazuh agent suggestion and shows the linked agent only with the 
 		await expect(panel.getByText('Connected', { exact: true })).toBeVisible();
 		await expect(panel.getByText('Confirmed suggestion')).toBeVisible();
 
+		await page.goto(`${UI}/settings/wazuh?connection=${connection}`);
+		const agents = page.getByRole('table', { name: 'Wazuh agents' });
+		await agents.getByRole('button', { name: 'Unlink pc-label-02', exact: true }).click();
+		const unlink = page.getByRole('dialog', { name: 'Unlink pc-label-02 from its device?' });
+		const linkPath = `${base}/${connection}/agents/002/link`;
+		await data(await call('DELETE', linkPath));
+		await data(await call('PUT', linkPath, { device_id: '900100003' }));
+		await unlink.getByRole('button', { name: 'Unlink', exact: true }).click();
+		await expect(page.getByText('This changed meanwhile.', { exact: false })).toBeVisible();
+		await expect(agents.getByRole('row').filter({ hasText: 'pc-label-02' })).toContainText(
+			'demo-accounts-01'
+		);
+		await data(await call('DELETE', linkPath));
+		await data(await call('PUT', linkPath, { device_id: device }));
 		await data(await call('PUT', `${base}/${connection}/agents/001/link`, { device_id: '900100002' }));
 		await data(await call('POST', `${base}/${connection}/fields`, {}));
-		for (const [choice, name] of [
-			['Disconnected', 'demo-reception-02'],
-			['No agent', 'demo-accounts-01']
+		await page.goto(`${UI}/settings?tab=integrations&wazuhConnection=${connection}#wazuh-section`);
+		const settings = page.getByRole('region', { name: 'Wazuh agents', exact: true });
+		await settings.getByLabel('Wazuh agent group').fill('another-group');
+		await settings.getByRole('button', { name: 'Save', exact: true }).click();
+		const change = page.getByRole('dialog', { name: 'Change the Wazuh agent group?' });
+		await expect(change.getByText(/confirm links again/)).toBeVisible();
+		await change.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+		let bookmark = '';
+		for (const [preset, name] of [
+			['Wazuh agent disconnected', 'demo-reception-02'],
+			['No Wazuh agent', 'demo-accounts-01']
 		]) {
-			await page.goto(`${UI}/devices?f=${encodeURIComponent(`wazuh_agent:eq:${choice}`)}`);
+			await page.goto(`${UI}/devices`);
+			await page.getByRole('button', { name: 'Wazuh agent', exact: true }).click();
+			await page.getByRole('menuitem', { name: preset, exact: true }).click();
 			await expect(page.getByRole('row').filter({ hasText: name })).toBeVisible();
 			await expect(page.getByRole('row').filter({ hasText: 'demo-reception-01' })).toHaveCount(0);
+			bookmark = page.url();
 		}
+		await data(await call('PATCH', `${base}/${connection}`, { sync: { agents: false } }));
+		await page.goto(bookmark);
+		const unavailable = page.getByText('The Wazuh filter is unavailable. Devices are shown without it.');
+		await expect(unavailable).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Wazuh agent', exact: true })).toHaveCount(0);
+		await expect(page.getByRole('row').filter({ hasText: 'demo-reception-01' })).toBeVisible();
+
+		await data(await call('PATCH', `${base}/${connection}`, { sync: { agents: true } }));
+		await data(await call('DELETE', `${base}/${connection}/fields`));
+		await page.reload();
+		await expect(unavailable).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Wazuh agent', exact: true })).toHaveCount(0);
+		await expect(page.getByRole('row').filter({ hasText: 'demo-reception-01' })).toBeVisible();
 
 		const operator = await browser.newContext({ baseURL, storageState: authFile('operator') });
 		try {
 			const restricted = await operator.newPage();
+			await restricted.clock.install();
 			const requests: string[] = [];
 			restricted.on('request', (request) => {
 				if (new URL(request.url()).pathname === `/api/devices/${device}/wazuh`) requests.push(request.url());
@@ -401,6 +440,12 @@ test('reviews a Wazuh agent suggestion and shows the linked agent only with the 
 			await expect(
 				restricted.getByRole('dialog').getByRole('tab', { name: 'Overview', exact: true })
 			).toBeVisible();
+			const polled = restricted.waitForResponse(
+				(response) => new URL(response.url()).pathname === `/api/devices/${device}`
+			);
+			await restricted.clock.fastForward(65_000);
+			await polled;
+			await restricted.clock.runFor(1_000);
 			await expect(restricted.getByRole('tab', { name: 'Security', exact: true })).toHaveCount(0);
 			expect(requests).toEqual([]);
 		} finally {

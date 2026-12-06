@@ -20,8 +20,6 @@ import {
 	type DeviceStats,
 	type ServerStatus
 } from '#lib/api/dashboard.ts';
-import { getAgentCoverage, listConnections, type Connection } from '#lib/api/wazuh.ts';
-import { agentSyncOn, coverageItems } from '#lib/integrations/wazuh/agents.ts';
 import { readClientHost, serverProblem, writeClientHost } from '#lib/devices-area/dashboard.ts';
 
 export interface Early {
@@ -36,7 +34,6 @@ export interface Permissions {
 	devices: boolean;
 	approve: boolean;
 	help: boolean;
-	wazuh?: boolean;
 }
 
 export class DashboardData {
@@ -57,12 +54,6 @@ export class DashboardData {
 
 	readonly problem = $derived(this.statusKnown ? serverProblem(this.status) : null);
 
-	wazuhConnections = $state.raw<Pick<Connection, 'id' | 'scope'>[]>([]);
-	wazuhCounts = $state.raw<ReturnType<typeof coverageItems>[]>();
-	wazuhFailed = $state(false);
-	#wazuhWanted = false;
-	#wazuhLoading?: Promise<void>;
-
 	#early: Partial<Early>;
 	#perms: Permissions;
 	#configWanted = false;
@@ -80,7 +71,6 @@ export class DashboardData {
 	}
 
 	async load(): Promise<void> {
-		if (this.#perms.wazuh) void this.loadWazuh();
 		const counts = Promise.all([
 			this.#perms.approve ? orNull(countRegistrations()) : Promise.resolve(0),
 			this.#perms.help ? orNull(countOpenHelpRequests()) : Promise.resolve(0)
@@ -97,40 +87,6 @@ export class DashboardData {
 		this.registrations = reg ?? 0;
 		this.openHelp = help ?? 0;
 		this.attentionKnown = true;
-	}
-
-	wantWazuh(): void {
-		if (this.#wazuhWanted) return;
-		this.#wazuhWanted = true;
-		if (this.#wazuhLoading) {
-			// The widget can appear as soon as the connection list resolves.
-			void this.#wazuhLoading.then(() => {
-				if (!this.wazuhCounts && !this.wazuhFailed) void this.loadWazuh();
-			});
-		} else void this.loadWazuh();
-	}
-
-	loadWazuh(): Promise<void> {
-		if (!this.#perms.wazuh) return Promise.resolve();
-		this.#wazuhLoading ??= this.#fetchWazuh().finally(() => {
-			this.#wazuhLoading = undefined;
-		});
-		return this.#wazuhLoading;
-	}
-
-	async #fetchWazuh(): Promise<void> {
-		try {
-			const { connections } = await listConnections();
-			this.wazuhConnections = connections.filter(agentSyncOn).map(({ id, scope }) => ({ id, scope }));
-			if (this.#wazuhWanted) {
-				const answers = await Promise.all(this.wazuhConnections.map(({ id }) => getAgentCoverage(id)));
-				this.wazuhCounts = answers.map(coverageItems);
-			}
-			this.wazuhFailed = false;
-		} catch {
-			this.wazuhFailed = true;
-			this.wazuhCounts = undefined;
-		}
 	}
 
 	/** A widget that shows the client values asks for them; the first ask loads them */

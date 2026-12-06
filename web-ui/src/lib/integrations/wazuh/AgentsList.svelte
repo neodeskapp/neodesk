@@ -3,11 +3,13 @@
 	import {
 		agentStates,
 		changeAgentLink,
+		isAgentReviewChanged,
 		listAgents,
 		type AgentFilters,
 		type Connection,
 		type WazuhAgent
 	} from '#lib/api/wazuh.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
@@ -118,17 +120,25 @@
 				}))
 			)
 				return;
-			await changeAgentLink(connection.id, agent.agent_id);
+			await changeAgentLink(connection.id, agent);
 			reload += 1;
 		} catch (err) {
-			error = err instanceof Error ? err.message : t('errors.server_error');
+			if (isAgentReviewChanged(err)) changed();
+			else error = err instanceof Error ? err.message : t('errors.server_error');
 		} finally {
 			busy = false;
 		}
 	}
+	function changed() {
+		selected = undefined;
+		error = t('wazuh_agents.outcome_review_changed');
+		reload += 1;
+	}
 </script>
 
-{#snippet name(row: WazuhAgent)}<strong>{row.name || row.agent_id}</strong>{/snippet}
+{#snippet name(row: WazuhAgent)}<strong class="truncate" title={row.name || row.agent_id}
+		>{row.name || row.agent_id}</strong
+	>{/snippet}
 {#snippet agentId(row: WazuhAgent)}<code>{row.agent_id}</code>{/snippet}
 {#snippet status(row: WazuhAgent)}<AgentStatus status={row.status} gone={!!row.gone_at} />{/snippet}
 {#snippet version(row: WazuhAgent)}{row.version || '—'}{#if row.outdated}<span class="secondary"
@@ -136,7 +146,12 @@
 		>{/if}{/snippet}
 {#snippet os(row: WazuhAgent)}{[row.os.name || row.os.platform, row.os.version].filter(Boolean).join(' ') ||
 		'—'}{/snippet}
-{#snippet groups(row: WazuhAgent)}{row.groups.join(', ') || '—'}{/snippet}
+{#snippet groups(row: WazuhAgent)}
+	<span class="truncate" title={row.groups.join(', ')}>
+		{row.groups.slice(0, 2).join(', ') || '—'}{#if row.groups.length > 2}
+			{t('customfields.tags_more_values', { count: formatNumber(row.groups.length - 2) })}{/if}
+	</span>
+{/snippet}
 {#snippet contact(row: WazuhAgent)}<Time value={row.last_keepalive_at || null} seconds />{/snippet}
 {#snippet device(row: WazuhAgent)}
 	{#if row.device_id && can('device.view')}<a
@@ -146,9 +161,19 @@
 {/snippet}
 {#snippet actions(row: WazuhAgent)}
 	{#if row.device_id}
-		<Button size="sm" {disabled} onclick={() => void unlink(row)}>{t('wazuh_agents.unlink')}</Button>
+		<Button
+			size="sm"
+			{disabled}
+			aria-label={t('wazuh_agents.unlink_named', { agent: row.name || row.agent_id })}
+			onclick={() => void unlink(row)}>{t('wazuh_agents.unlink')}</Button
+		>
 	{:else if !row.manager && !row.gone_at && canListScopedDevices(connection, can)}
-		<Button size="sm" {disabled} onclick={() => (selected = row)}>{t('wazuh_agents.link_device')}</Button>
+		<Button
+			size="sm"
+			{disabled}
+			aria-label={t('wazuh_agents.link_named', { agent: row.name || row.agent_id })}
+			onclick={() => (selected = row)}>{t('wazuh_agents.link_device')}</Button
+		>
 	{/if}
 {/snippet}
 
@@ -221,6 +246,7 @@
 	<AgentLinkSheet
 		{connection}
 		agent={selected}
+		onchanged={changed}
 		onclose={() => (selected = undefined)}
 		onlinked={() => {
 			selected = undefined;
@@ -230,6 +256,13 @@
 {/if}
 
 <style>
+	.truncate {
+		display: block;
+		max-inline-size: 15rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 	.filters {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));

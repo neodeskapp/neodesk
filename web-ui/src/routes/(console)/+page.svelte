@@ -68,8 +68,7 @@
 		{
 			devices: canDevices,
 			approve: canApprove,
-			help: canDevices && can('chat.support'),
-			wazuh: can('device.security_view') && can('server.config')
+			help: canDevices && can('chat.support')
 		},
 		untrack(() => pageData.early)
 	);
@@ -415,7 +414,7 @@
 {#if adding && editing}
 	<AddWidgetDialog
 		board={editing.draft}
-		wazuhAvailable={data.wazuhConnections.length > 0}
+		wazuhAvailable={!!data.status?.wazuh_agent_sync}
 		onadd={add}
 		onclose={() => (adding = false)}
 	/>

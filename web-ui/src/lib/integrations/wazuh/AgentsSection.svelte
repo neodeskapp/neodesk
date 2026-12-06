@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import {
+		agentFieldsKept,
 		getAgentCoverage,
 		getKeptFields,
 		setKeptFields,
@@ -60,7 +61,7 @@
 			),
 			getKeptFields(id, signal).then(
 				(value) => {
-					if (!signal?.aborted) kept = value.kept;
+					if (!signal?.aborted) kept = agentFieldsKept(value);
 				},
 				(error) => {
 					if (!signal?.aborted) fieldsError = messageOf(error);
@@ -91,7 +92,20 @@
 
 	function save() {
 		return run(async () => {
+			const groupChanged = group.trim() !== saved.agent_group;
+			const resetsAgentData = groupChanged && (await getAgentCoverage(saved.id)).has_agent_data;
 			if (
+				resetsAgentData &&
+				!(await confirm({
+					title: t('wazuh_agents.group_change_title'),
+					message: t('wazuh_agents.reset_agents_help'),
+					confirmLabel: t('actions.save'),
+					danger: true
+				}))
+			)
+				return;
+			if (
+				!resetsAgentData &&
 				kept &&
 				saved.sync.agents &&
 				!enabled &&
@@ -126,9 +140,9 @@
 			)
 				return;
 			try {
-				kept = (await setKeptFields(saved.id, !kept)).kept;
+				kept = agentFieldsKept(await setKeptFields(saved.id, !kept));
 			} catch (error) {
-				// A refusal can arrive after the server took up one field.
+				// Refresh after a refusal in case another administrator changed the fields.
 				await load(saved.id);
 				throw error;
 			}
