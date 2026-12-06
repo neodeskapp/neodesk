@@ -35,6 +35,7 @@ type panel struct {
 	filters                []condition
 	columns                []column
 	pageSize               int
+	colors                 map[string]string
 	hours, wide            bool
 }
 
@@ -215,6 +216,8 @@ func boards() []board {
 			{
 				id: "fleet-run-status", title: "Fleet runs by status over time", wide: true,
 				buckets: []bucket{overTime(), terms("neodesk.task.status", "Run status", 10)}, filters: []condition{runEnds},
+				// These two default series colors fade into the dark plot.
+				colors: map[string]string{"unsupported": "#3e806e", "cancelled": "#5279ad"},
 			},
 			{
 				id: "latest-failed-fleet-runs", title: "Latest failed fleet runs",

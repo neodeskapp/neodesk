@@ -349,6 +349,8 @@ func (f fields) savedPanel(p panel) (object, error) {
 func panelUI(p panel) properties {
 	var widths []properties
 	switch {
+	case len(p.colors) > 0:
+		return properties{"vis": properties{"colors": p.colors}}
 	case p.latest.field != "":
 		widths = []properties{{"colIndex": 0, "width": 112}, {"colIndex": 1, "width": 96}}
 	case len(p.columns) != 0:
