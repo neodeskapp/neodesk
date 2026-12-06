@@ -163,9 +163,11 @@ To install a pack the server exported, name its folder:
 `sudo bash install.sh --pack /path/to/neodesk-wazuh-pack`.
 
 On a cluster, install on the master, which copies the files to the
-workers. Workers of Wazuh 4.13 and later reload the rules after that copy;
-on older versions, restart the workers as well. The master doesn't copy
-`ossec.conf`: see "Lists" for what each worker needs.
+workers. Declare the lists on each worker as described under
+[Lists](#lists). After the files have synced, validate each worker and
+reload analysisd on Wazuh 4.13 and later. On older versions, restart each
+worker. The workers keep running their previous rules until this step,
+including after a removal on the master.
 
 By hand, without the script:
 
@@ -199,10 +201,13 @@ command to run (`systemctl restart wazuh-manager`).
 `neodesk wazuh pack <connection>` shows the change as loaded once
 analysisd started after it.
 
-NeoDesk doesn't install the pack on a Wazuh cluster yet: a run against a
-manager that runs as a cluster ends with `cluster` and changes nothing.
-Install the pack there with `install.sh` on the master. Lifting this
-needs a cluster in NeoDesk's tests (neodeskapp/neodesk#916).
+On Wazuh clusters, run `install.sh` on the master. The NeoDesk installer
+returns `cluster` before writing any files. On Wazuh 4.10.5 and 4.14.11,
+cluster synchronization reports whether custom files agree on disk and logtest
+uses the master's rules even when called through the worker's API.
+Wazuh 4.14.11 acknowledges a worker reload as soon as it queues the
+request. NeoDesk needs a way to confirm which rules each worker loaded
+before it can report a cluster install as complete ([#916](https://github.com/neodeskapp/neodesk/issues/916)).
 
 | Who | What it changes on the manager |
 |---|---|
@@ -683,10 +688,10 @@ the lists of the first), check with `sudo /var/ossec/bin/wazuh-analysisd -t`
 and restart the manager or reload analysisd. `install.sh` writes the same
 lines between its marks itself; use one or the other.
 
-On a cluster, the master copies the lists and rule files to the workers,
-not `ossec.conf`. Add the pack's marked `<list>` lines to each worker's
-`ossec.conf`, check it with `wazuh-analysisd -t` and reload or restart the
-worker; take them out again after an uninstall. A worker without them
+On a cluster, the master copies the lists and rule files to the workers.
+Each worker has its own `ossec.conf`. Add the pack's `<list>` lines to
+each worker's file, check it with `wazuh-analysisd -t` and reload or
+restart the worker. Take those lines out again after an uninstall. A worker without them
 drops the rules that use the lists with a warning only (7616), and those
 rules then never answer there.
 

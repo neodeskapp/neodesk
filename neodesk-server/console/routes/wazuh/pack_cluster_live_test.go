@@ -1,0 +1,375 @@
+//go:build wazuhtesthooks
+
+package wazuh_test
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"net"
+	"net/http"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/pack"
+)
+
+const clusterList = "neodesk-critical-devices"
+
+var clusterProbeFiles = []struct {
+	kind            core.FileKind
+	file, dir, text string
+}{
+	{core.FileLists, clusterList, "etc/lists", "listed:\n"},
+	{core.FileDecoders, pack.DecodersFile, "etc/decoders", `<decoder name="ndcluster">
+  <program_name>^ndcluster$</program_name>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>
+`},
+	{core.FileRules, pack.RulesFile, "etc/rules", `<group name="neodesk_cluster_probe,">
+  <rule id="117063" level="7">
+    <field name="probe_key">^plain$</field>
+    <description>NeoDesk cluster probe</description>
+  </rule>
+  <rule id="117064" level="7">
+    <field name="probe_key">^listed$</field>
+    <list field="probe_key" lookup="match_key">etc/lists/neodesk-critical-devices</list>
+    <description>NeoDesk cluster list probe</description>
+  </rule>
+</group>
+`},
+}
+
+type clusterItem struct {
+	Name    string `json:"name"`
+	Status  string `json:"status"`
+	Synced  bool   `json:"synced"`
+	Ruleset struct {
+		List []string `json:"list"`
+	} `json:"ruleset"`
+}
+
+type clusterAnswer struct {
+	Error int `json:"error"`
+	Data  struct {
+		Items  []clusterItem `json:"affected_items"`
+		Failed int           `json:"total_failed_items"`
+	} `json:"data"`
+}
+
+func clusterRead(t *testing.T, a *admin, method, path string) []clusterItem {
+	t.Helper()
+	var answer clusterAnswer
+	if err := json.Unmarshal(a.api(method, path, nil), &answer); err != nil {
+		t.Fatalf("%s %s: invalid envelope", method, path)
+	}
+	if answer.Error != 0 || answer.Data.Failed != 0 {
+		t.Fatalf("%s %s: error %d, %d failed", method, path, answer.Error, answer.Data.Failed)
+	}
+	return answer.Data.Items
+}
+
+// TestLivePackCluster checks the reason NeoDesk refuses cluster writes.
+// A fixture with both APIs up can report matching files and successful
+// validation while the worker is running a different set of rules.
+func TestLivePackCluster(t *testing.T) {
+	env := liveWazuh(t)
+	if env["WAZUH_WORKER_CONTAINER"] == "" {
+		if os.Getenv("NEODESK_WAZUH_REQUIRED") == "1" {
+			t.Fatal("the cluster test needs a two-node fixture")
+		}
+		t.Skip("start a cluster with up.sh start <version> <dir> --cluster")
+	}
+	v, ok := core.ParseVersion(env["WAZUH_VERSION"])
+	if !ok {
+		t.Fatal("invalid fixture version")
+	}
+	hot := v.AtLeast(core.V(4, 13, 0))
+	masterNode, workerNode := env["WAZUH_MASTER_NODE"], env["WAZUH_WORKER_NODE"]
+	if masterNode == "" || workerNode == "" {
+		t.Fatal("the fixture must name both cluster nodes")
+	}
+	nodes := "?nodes_list=" + masterNode + "," + workerNode
+	master := newAdmin(t, env)
+	workerEnv := maps.Clone(env)
+	workerEnv["WAZUH_MANAGER_CONTAINER"] = env["WAZUH_WORKER_CONTAINER"]
+	workerEnv["WAZUH_API_URL"] = env["WAZUH_WORKER_API_URL"]
+	worker := newAdmin(t, workerEnv)
+
+	w := routetest.New(t, routetest.Options{DB: storetest.Migrated(t)})
+	deps := w.Server.Deps()
+	svc := deps.Wazuh
+	a := w.As("admin")
+	body, _ := json.Marshal(map[string]any{"name": "Wazuh cluster", "api_url": env["WAZUH_API_URL"], "ca_certs": env["CA"]})
+	var made struct {
+		ID string `json:"id"`
+	}
+	data(t, a.Do("POST", base, string(body)), &made)
+	path := base + "/" + made.ID
+	login, _ := json.Marshal(map[string]string{"api_user": env["WAZUH_API_ADMIN_USER"], "api_password": env["WAZUH_API_ADMIN_PASSWORD"]})
+	var setup core.SetupResult
+	data(t, a.Do("POST", path+"/setup", string(login)), &setup)
+	if !setup.OK {
+		t.Fatalf("setup: %s", setup.Error)
+	}
+	// The API can briefly retain the old grants after setup.
+	time.Sleep(5 * time.Second)
+	t.Run("installer refuses cluster writes", func(t *testing.T) {
+		for _, op := range []string{"install", "uninstall"} {
+			res := a.Do("POST", path+"/pack/"+op, "{}")
+			var started struct {
+				Data liveRun `json:"data"`
+			}
+			if res.Status != http.StatusAccepted || json.Unmarshal([]byte(res.Body), &started) != nil || started.Data.ID == "" {
+				t.Fatalf("%s: could not start a run (HTTP %d)", op, res.Status)
+			}
+			deadline := time.Now().Add(45 * time.Second)
+			for {
+				var st liveStatus
+				data(t, a.Do("GET", path+"/pack", ""), &st)
+				if st.Run != nil && st.Run.ID == started.Data.ID && !st.Running && st.Run.AuditWritten {
+					expect(t, op, *st.Run, core.PackCluster, map[string]string{core.PackStageVersion: core.StateFailed}, false)
+					if st.Installed != nil || st.Interrupted || !strings.Contains(st.Run.Error, "install.sh") {
+						t.Fatalf("%s: wrong cluster refusal status", op)
+					}
+					break
+				}
+				if time.Now().After(deadline) {
+					t.Fatalf("%s: cluster run didn't end", op)
+				}
+				time.Sleep(250 * time.Millisecond)
+			}
+		}
+	})
+	if t.Failed() {
+		return
+	}
+	conn, err := svc.Connection(t.Context(), made.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secret, err := deps.Integrations.Box().Open("wazuh", conn.ID, "api_password", conn.APIPasswordSealed)
+	if err != nil {
+		t.Fatal("cannot read the fixture user's password")
+	}
+	narrowEnv := maps.Clone(env)
+	narrowEnv["WAZUH_API_ADMIN_USER"], narrowEnv["WAZUH_API_ADMIN_PASSWORD"] = conn.APIUser, secret
+	narrow := newAdmin(t, narrowEnv)
+	narrow.api("GET", "/cluster/status", nil) // signs in
+
+	// Cluster reload is absent before 4.13 and requires a permission the
+	// production role does not have on later versions.
+	req, err := http.NewRequestWithContext(t.Context(), "PUT", env["WAZUH_API_URL"]+"/cluster/analysisd/reload"+nodes, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Authorization", "Bearer "+narrow.token)
+	res, err := narrow.http.Do(req)
+	if err != nil {
+		t.Fatal("no answer from the cluster reload endpoint")
+	}
+	_ = res.Body.Close()
+	wantStatus := http.StatusNotFound
+	if hot {
+		wantStatus = http.StatusForbidden
+	}
+	if res.StatusCode != wantStatus {
+		t.Fatalf("cluster reload as NeoDesk: HTTP %d, want %d", res.StatusCode, wantStatus)
+	}
+	client, err := svc.Client(conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	declare(t, env, []string{clusterList}, false)
+	started := time.Now()
+	for _, f := range clusterProbeFiles {
+		if err := client.PutFile(t.Context(), f.kind, f.file, []byte(f.text), false); err != nil {
+			t.Fatalf("NeoDesk's user could not create %s: %v", f.file, err)
+		}
+	}
+	waitClusterDisk(t, workerEnv, true)
+	t.Logf("worker's rule, decoder and list matched the API uploads after %s", time.Since(started).Round(time.Second))
+	for _, n := range []string{masterNode, workerNode} {
+		got := clusterRead(t, narrow, "GET", "/cluster/"+n+"/configuration?section=ruleset&field=list")
+		if len(got) != 1 || slices.Contains(got[0].Ruleset.List, "etc/lists/"+clusterList) != (n == masterNode) {
+			t.Fatal("only the master should declare the probe list")
+		}
+	}
+	valid := clusterRead(t, narrow, "GET", "/cluster/configuration/validation"+nodes)
+	if len(valid) != 2 || !slices.ContainsFunc(valid, func(n clusterItem) bool { return n.Name == masterNode && n.Status == "OK" }) ||
+		!slices.ContainsFunc(valid, func(n clusterItem) bool { return n.Name == workerNode && n.Status == "OK" }) {
+		t.Fatal("validation should report OK on both nodes, even with the missing list declaration")
+	}
+	if log := manager(t, workerEnv, "grep -F '(7616)' /var/ossec/logs/ossec.log || true"); !strings.Contains(log, clusterList) {
+		t.Fatal("worker validation did not report the missing list in ossec.log")
+	}
+	checkSynced := func() {
+		t.Helper()
+		got := clusterRead(t, narrow, "GET", "/cluster/ruleset/synchronization"+nodes)
+		if len(got) != 2 || slices.ContainsFunc(got, func(n clusterItem) bool { return !n.Synced }) {
+			t.Fatal("the cluster should report both sets of files as synchronized")
+		}
+	}
+	checkSynced()
+	if id, _ := worker.logtest(`{"probe_key":"listed"}`, "json"); id != 117064 {
+		t.Fatalf("logtest through the worker's API: rule %d, want the master's list rule", id)
+	}
+
+	// Disk and logtest success occur before the worker starts to alert.
+	addr := env["WAZUH_WORKER_SYSLOG"]
+	early := clusterEvent(t, nil, addr, "plain")
+	if id := clusterAlert(t, workerEnv, early, 5*time.Second); id != 0 {
+		t.Fatalf("worker activated from synchronization alone: rule %d", id)
+	}
+	load := func() {
+		t.Helper()
+		if hot {
+			reloaded := clusterRead(t, master, "PUT", "/cluster/analysisd/reload"+nodes)
+			if len(reloaded) != 2 {
+				t.Fatalf("reload acknowledged %d nodes, want 2", len(reloaded))
+			}
+		} else {
+			restartByAdmin(t, env, master)
+			restartByAdmin(t, workerEnv, worker)
+			narrow.token = ""
+		}
+	}
+	load()
+	waitClusterAlert(t, env, narrow, "", "listed", 117064)
+	waitClusterAlert(t, workerEnv, nil, addr, "plain", 117063)
+	missing := clusterEvent(t, nil, addr, "listed")
+	if id := clusterAlert(t, workerEnv, missing, 5*time.Second); id != 0 {
+		t.Fatalf("worker matched a rule on an undeclared list: %d", id)
+	}
+
+	declare(t, workerEnv, []string{clusterList}, false)
+	load()
+	waitClusterAlert(t, workerEnv, nil, addr, "listed", 117064)
+
+	// A synchronized deletion leaves the loaded rule active until a
+	// separate reload or restart. Probe list deletion is admin-only.
+	started = time.Now()
+	for _, f := range clusterProbeFiles {
+		if f.kind == core.FileLists {
+			if code := master.rawFile("DELETE", "/lists/files/"+f.file, nil); code != 0 {
+				t.Fatalf("admin list removal: error %d", code)
+			}
+		} else if removed, err := client.DeleteFile(t.Context(), f.kind, f.file); !removed || err != nil {
+			t.Fatalf("NeoDesk's user could not remove %s: %v", f.file, err)
+		}
+	}
+	waitClusterDisk(t, workerEnv, false)
+	t.Logf("worker's rule, decoder and list disappeared after %s", time.Since(started).Round(time.Second))
+	checkSynced()
+	if id, _ := worker.logtest(`{"probe_key":"plain"}`, "json"); id == 117063 {
+		t.Fatal("logtest matched the removed rule")
+	}
+	waitClusterAlert(t, workerEnv, nil, addr, "plain", 117063)
+}
+
+func waitClusterDisk(t *testing.T, env map[string]string, present bool) {
+	t.Helper()
+	deadline := time.Now().Add(90 * time.Second)
+	for {
+		match := true
+		for _, f := range clusterProbeFiles {
+			path := "/var/ossec/" + f.dir + "/" + f.file
+			got := manager(t, env, "if test -f "+path+"; then cat "+path+"; fi")
+			want := ""
+			if present {
+				want = f.text
+			}
+			match = match && got == want
+		}
+		if match {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the worker's probe files did not synchronize (expected present %t)", present)
+		}
+		time.Sleep(time.Second)
+	}
+}
+
+// clusterEvent sends a nonce to the master API or the worker syslog input.
+// The test checks the alert file of the node that processed the event.
+func clusterEvent(t *testing.T, a *admin, addr, key string) string {
+	t.Helper()
+	var b [8]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		t.Fatal(err)
+	}
+	mark := hex.EncodeToString(b[:])
+	event, _ := json.Marshal(map[string]string{"probe_key": key, "probe_nonce": mark})
+	if a != nil {
+		var took struct {
+			Error int `json:"error"`
+			Data  struct {
+				Affected int `json:"total_affected_items"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal(a.api("POST", "/events", map[string]any{"events": []string{string(event)}}), &took); err != nil ||
+			took.Error != 0 || took.Data.Affected != 1 {
+			t.Fatal("the master did not take the probe event")
+		}
+		return mark
+	}
+	c, err := net.DialTimeout("tcp", addr, 5*time.Second)
+	if err != nil {
+		t.Fatal("could not connect to the worker's syslog input")
+	}
+	defer c.Close()
+	_ = c.SetWriteDeadline(time.Now().Add(5 * time.Second))
+	if _, err := fmt.Fprintf(c, "<134>%s ndeventbox ndcluster: %s\n", time.Now().Format(time.Stamp), event); err != nil {
+		t.Fatal("could not send the probe to the worker")
+	}
+	return mark
+}
+
+func clusterAlert(t *testing.T, env map[string]string, mark string, wait time.Duration) int {
+	t.Helper()
+	deadline := time.Now().Add(wait)
+	for {
+		lines := manager(t, env, "grep -F '"+mark+"' /var/ossec/logs/alerts/alerts.json || true")
+		for _, line := range strings.Split(lines, "\n") {
+			var alert struct {
+				Rule struct {
+					ID int `json:"id,string"`
+				} `json:"rule"`
+			}
+			if json.Unmarshal([]byte(line), &alert) == nil {
+				return alert.Rule.ID
+			}
+		}
+		if time.Now().After(deadline) {
+			return 0
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
+}
+
+// A worker can take a full integrity cycle before it reloads. Send a new
+// event on each try so an earlier event cannot certify a later reload.
+func waitClusterAlert(t *testing.T, env map[string]string, a *admin, addr, key string, want int) {
+	t.Helper()
+	deadline := time.Now().Add(60 * time.Second)
+	for {
+		mark := clusterEvent(t, a, addr, key)
+		if id := clusterAlert(t, env, mark, 3*time.Second); id == want {
+			return
+		} else if id != 0 {
+			t.Fatalf("%s probe raised rule %d, want %d", key, id, want)
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("%s probe did not raise rule %d", key, want)
+		}
+	}
+}
