@@ -319,7 +319,7 @@ var auditRows = []def{
 	row(507, "peer_banned", Device, 5, tDeviceAccess, "Device banned").serverEvents(),
 	row(508, "peer_deleted", Device, 5, tDevice, "Device deleted").serverEvents(),
 	row(509, "peer_id_changed", Device, 5, tDeviceChange, "Device ID changed").serverEvents(),
-	row(510, "peer_registration_rejected", Security, 5, tDetect, "Device registration rejected").serverEvents().carriedBy("security.banned_device"),
+	row(510, "peer_registration_rejected", Security, 5, tDetect, "Device registration rejected (a banned device also raises security.banned_device)").serverEvents(),
 	row(511, "peer_restored", Device, 5, tDevice, "Device restored").serverEvents(),
 	row(512, "peer_revoked", Device, 5, tDeviceAccess, "Device access revoked").serverEvents(),
 	row(513, "peer_tags_updated", Device, 3, tNone, "Device tags changed").serverEvents(),

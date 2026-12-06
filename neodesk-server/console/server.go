@@ -767,12 +767,12 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Lease:  lease(kit.LeaseSecurityAlerts),
 		// a new device, and a join request that has waited an hour, are
 		// security events for the integrations too
-		Tell: func(ctx context.Context, kind string, it securityalerts.Item, waited time.Duration) error {
+		Tell: func(ctx context.Context, tx *store.Tx, kind string, it securityalerts.Item, waited time.Duration) error {
 			sec, ok := securityalerts.Security(kind, it, waited)
 			if !ok {
 				return nil
 			}
-			_, err := s.deps.Integrations.EmitSecurity(ctx, sec)
+			_, err := s.deps.Integrations.EmitSecurityIn(ctx, tx, sec)
 			return err
 		},
 	})

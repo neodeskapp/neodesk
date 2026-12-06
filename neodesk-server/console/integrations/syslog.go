@@ -768,9 +768,12 @@ func cefEventDetails(ev Event, add func(string, string), custom func(string, str
 		add("reason", cefDataValue(d["reason"]))
 		custom("cs2", "claimedDeviceId", cefDataValue(d["claimed_id"]))
 		custom("cs3", "relayNode", cefDataValue(d["node_id"]))
+		custom("cs5", "reportedBy", cefDataValue(d["reported_by"]))
+		// a summary keeps its type's outcome and says it is one
+		custom("cs6", "summary", cefDataValue(d["summary"]))
 		custom("cn1", "count", cefDataValue(d["count"]))
 		custom("cn2", "suppressed", cefDataValue(d["suppressed"]))
-		custom("cn3", "waitingSeconds", cefDataValue(d["waiting_s"]))
+		custom("cn3", "waitingSeconds", cefDataValue(d["waiting_seconds"]))
 		// a refusal failed; a new device or a waiting join is no failure
 		if ev.Type != SecurityNewDevice && ev.Type != SecurityJoinRequestWaiting {
 			add("outcome", "failure")

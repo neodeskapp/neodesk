@@ -158,7 +158,7 @@ func (s *Service) translate(ctx context.Context, ev events.Event) (Event, bool) 
 			return out, false
 		}
 		// the signal server's IDs are what a registration named: claimed
-		sec := Security{Type: ty, Address: d["ip"], ClaimedID: d["device_id"], NodeID: d["node_id"], Reason: d["reason"], At: ev.Timestamp.Time}
+		sec := Security{Type: ty, Address: d["ip"], ClaimedID: d["device_id"], NodeID: d["node_id"], ReportedBy: d["reported_by"], Reason: d["reason"], At: ev.Timestamp.Time}
 		sec.Count = busNumber(d["count"])
 		ev, ok := s.securityEvent(sec)
 		return ev, ok

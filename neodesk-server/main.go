@@ -862,6 +862,7 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 			relayNodes.OnLegsRefused(func(nodeID, reason string, n int64) {
 				sig.EventBus().Publish(events.Event{Type: events.EventSecurity, Data: map[string]string{
 					"kind": events.SecurityRelayRefused, "reason": "node_" + reason, "node_id": nodeID, "count": strconv.FormatInt(n, 10),
+					"reported_by": "node",
 				}})
 			})
 		}

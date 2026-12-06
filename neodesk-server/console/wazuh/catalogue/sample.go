@@ -263,12 +263,17 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 		switch r.Key {
 		case "security.device_token_refused":
 			sec = map[string]any{"count": 10}
+		case "security.rate_limited":
+			// the registration limit names no device; a summary of what the
+			// cap left out of one address
+			sec = map[string]any{}
+			ev["suppressed"], ev["summary"] = 37, "yes"
 		case "security.relay_refused":
 			// a relay node's refusals: counted by the node, no address
 			ev["reason"], ev["subject"] = "node_no_ticket", "node_no_ticket"
 			delete(nd, "actor")
 			sec = map[string]any{"node_id": "node-fra-1", "count": 4}
-			ev["suppressed"] = 14
+			ev["suppressed"], ev["reported_by"] = 14, "node"
 		}
 		if len(sec) > 0 {
 			nd["security"] = sec
@@ -280,7 +285,7 @@ func eventSample(r Row, nd, ev, org, device map[string]any, deviceLink string, a
 	case "security.join_request_waiting":
 		ev["reason"] = "join_request"
 		ev["subject"] = "pc-02"
-		nd["link"] = "https://desk.example.com/registrations"
+		nd["link"] = "https://desk.example.com/security-audit"
 		nd["security"] = map[string]any{"claimed_id": "123456790", "waiting_s": 3720}
 	case "quick_support.feedback":
 		ev["subject"] = "Olga Operator"

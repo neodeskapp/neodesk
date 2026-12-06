@@ -146,12 +146,13 @@ type Options struct {
 	// SweepEvery is the time between two sweeps of Run. Zero means
 	// SweepInterval.
 	SweepEvery time.Duration
-	// Tell queues the integrations' security event of an item (Security):
-	// a new device once it is noted, a join request once it has waited
+	// Tell queues the integrations' security event of an item (Security)
+	// in tx, the transaction that marks the item told: a new device once
+	// it is noted, a join request once it has waited
 	// integrations.JoinRequestWaitingAfter and still waits. An item counts
-	// as told only when Tell returns nil; until then every sweep tries
-	// again. Nil tells nobody.
-	Tell func(ctx context.Context, kind string, it Item, waited time.Duration) error
+	// as told only when Tell returns nil and the transaction commits;
+	// until then every sweep tries again. Nil tells nobody.
+	Tell func(ctx context.Context, tx *store.Tx, kind string, it Item, waited time.Duration) error
 }
 
 // Service notes items and sends the digests. It is safe for concurrent
@@ -318,14 +319,37 @@ func Security(kind string, it Item, waited time.Duration) (integrations.Security
 }
 
 // tell tells the integrations about the items of a kind that are due and
-// not told yet (told_ms), and marks each told once its event is queued.
-// keep says whether an item is due, with how long it has waited.
-func (s *Service) tell(ctx context.Context, kind string, now time.Time, keep func(it Item, created time.Time) (bool, time.Duration)) {
+// not told yet (told_ms): the event and the mark go in one transaction.
+// only, when not nil, are the keys that may be due (the join requests
+// that still wait): the batch is taken from them alone, so requests
+// decided long ago never fill it. keep says whether an item is due, with
+// how long it has waited.
+func (s *Service) tell(ctx context.Context, kind string, now time.Time, only []string, keep func(it Item, created time.Time) (bool, time.Duration)) {
 	if s.opts.Tell == nil {
 		return
 	}
-	rows, err := s.opts.DB.Query(ctx, `SELECT item_key, label, detail, created_ms FROM security_alert_items
-		WHERE kind = ? AND told_ms IS NULL ORDER BY id LIMIT 500`, kind)
+	if only != nil {
+		for len(only) > 0 {
+			n := min(len(only), 200)
+			s.tellBatch(ctx, kind, now, only[:n], keep)
+			only = only[n:]
+		}
+		return
+	}
+	s.tellBatch(ctx, kind, now, nil, keep)
+}
+
+// tellBatch is tell for up to 500 items, of the keys only when not nil.
+func (s *Service) tellBatch(ctx context.Context, kind string, now time.Time, only []string, keep func(it Item, created time.Time) (bool, time.Duration)) {
+	q := `SELECT item_key, label, detail, created_ms FROM security_alert_items WHERE kind = ? AND told_ms IS NULL`
+	args := []any{kind}
+	if only != nil {
+		q += ` AND item_key IN (?` + strings.Repeat(", ?", len(only)-1) + `)`
+		for _, k := range only {
+			args = append(args, k)
+		}
+	}
+	rows, err := s.opts.DB.Query(ctx, q+` ORDER BY id LIMIT 500`, args...)
 	if err != nil {
 		s.log.Warn("Reading the security alert items to tell failed:", err.Error())
 		return
@@ -350,13 +374,16 @@ func (s *Service) tell(ctx context.Context, kind string, now time.Time, keep fun
 		if !ok {
 			continue
 		}
-		if err := s.opts.Tell(ctx, kind, p.it, waited); err != nil {
+		err := s.opts.DB.InTx(ctx, func(tx *store.Tx) error {
+			if err := s.opts.Tell(ctx, tx, kind, p.it, waited); err != nil {
+				return err
+			}
+			_, err := tx.Exec(ctx, `UPDATE security_alert_items SET told_ms = ? WHERE kind = ? AND item_key = ? AND told_ms IS NULL`,
+				now.UnixMilli(), kind, p.it.Key)
+			return err
+		})
+		if err != nil {
 			s.log.Warn("Telling the integrations about a security alert failed:", err.Error())
-			continue
-		}
-		if _, err := s.opts.DB.Exec(ctx, `UPDATE security_alert_items SET told_ms = ? WHERE kind = ? AND item_key = ?`,
-			now.UnixMilli(), kind, p.it.Key); err != nil {
-			s.log.Warn("Marking a security alert told failed:", err.Error())
 		}
 	}
 }
@@ -462,7 +489,7 @@ func (s *Service) scan(ctx context.Context, now time.Time) {
 		s.noteNew(ctx, KindNewDevice, devices, now.Add(-2*DeviceLookback), func(it Item) bool {
 			return s.opts.ApprovedJoin == nil || !s.opts.ApprovedJoin(ctx, it.Detail)
 		})
-		s.tell(ctx, KindNewDevice, now, func(Item, time.Time) (bool, time.Duration) { return true, 0 })
+		s.tell(ctx, KindNewDevice, now, nil, func(Item, time.Time) (bool, time.Duration) { return true, 0 })
 	}
 	if s.opts.JoinRequests != nil {
 		requests, err := s.opts.JoinRequests(ctx)
@@ -474,10 +501,15 @@ func (s *Service) scan(ctx context.Context, now time.Time) {
 		})
 		// a request that still waits, an hour after it was made
 		waiting := map[string]time.Time{}
+		keys := []string{}
 		for _, it := range requests {
 			waiting[it.Key] = it.At
+			keys = append(keys, it.Key)
 		}
-		s.tell(ctx, KindJoinRequest, now, func(it Item, created time.Time) (bool, time.Duration) {
+		if err != nil {
+			keys = nil
+		}
+		s.tell(ctx, KindJoinRequest, now, keys, func(it Item, created time.Time) (bool, time.Duration) {
 			at, still := waiting[it.Key]
 			if !still || err != nil {
 				return false, 0

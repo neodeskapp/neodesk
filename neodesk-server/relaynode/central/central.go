@@ -6,7 +6,6 @@ package central
 import (
 	"errors"
 	"log"
-	"maps"
 	"net"
 	"strings"
 	"sync"
@@ -257,36 +256,48 @@ func viaHasNode(via, nodeID string) bool {
 	return false
 }
 
+// nodeLegReasons are the reasons a node may count refused legs by
+// (wire.LegRefused*); counts of any other reason are not taken.
+var nodeLegReasons = map[string]bool{
+	wire.LegRefusedNoTicket: true, wire.LegRefusedWrongKey: true, wire.LegRefusedRate: true,
+	wire.LegRefusedHandshake: true, wire.LegRefusedBadFrame: true,
+}
+
+// maxLegRefusalsPerReport is the most refused legs one stats report may
+// add for a reason; more is no plausible count and is not told.
+const maxLegRefusalsPerReport = 100_000
+
 // NodeStats hands the legs a node refused since its last stats to
 // OnLegsRefused; the hub keeps the other counts for the console.
+//
+// The counts are the node's own word: its identity is proven (its key),
+// what it counts is not. So only the reasons of wire.LegRefused* are
+// taken, and only growth from 1 to maxLegRefusalsPerReport per report. A
+// node counts since it started and says nothing about when that was: the
+// first stats this process gets from a node, and a count lower than the
+// last one (a node that started again, or one that says so), are where
+// counting starts again, and tell nothing.
 func (g *Glue) NodeStats(nodeID string, st wire.Stats) {
 	fn := g.legsRefused.Load()
 	if fn == nil {
 		return
 	}
-	// A node counts its refused legs by reason since it started, and says
-	// nothing about when that was. The first stats this process gets from
-	// a node are where it starts counting: after a restart of the central
-	// server they hold refusals already told. A count lower than the last
-	// one means the node started again, and counts from nothing.
 	g.refusedMu.Lock()
 	if g.lastRefused == nil {
 		g.lastRefused = map[string]map[string]int64{}
 	}
 	last, seen := g.lastRefused[nodeID]
+	now := map[string]int64{}
 	news := map[string]int64{}
 	for reason, n := range st.LegsRefused {
-		delta := n - last[reason]
-		if delta < 0 {
-			delta = n
+		if !nodeLegReasons[reason] || n < 0 {
+			continue
 		}
-		if seen && delta > 0 {
+		now[reason] = n
+		delta := n - last[reason]
+		if seen && delta > 0 && delta <= maxLegRefusalsPerReport {
 			news[reason] = delta
 		}
-	}
-	now := maps.Clone(st.LegsRefused)
-	if now == nil {
-		now = map[string]int64{}
 	}
 	g.lastRefused[nodeID] = now
 	g.refusedMu.Unlock()

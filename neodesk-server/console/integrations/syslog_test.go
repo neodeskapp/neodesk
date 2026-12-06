@@ -538,7 +538,7 @@ func TestCEFOfSecurityEvents(t *testing.T) {
 		{SecurityKeyMismatch, map[string]any{"from_ip": "203.0.113.9", "reason": "uuid_mismatch", "claimed_id": "111111111"}, "7", true, nil},
 		{SecurityDeviceTokenRefused, map[string]any{"from_ip": "203.0.113.9", "reason": "limit_reached", "claimed_id": "", "count": float64(10)}, "7", true, []string{"cn1Label=count cn1=10"}},
 		{SecurityNewDevice, map[string]any{"from_ip": "", "reason": "new_device", "claimed_id": ""}, "3", false, nil},
-		{SecurityJoinRequestWaiting, map[string]any{"from_ip": "", "reason": "join_request", "claimed_id": "333333333", "waiting_s": float64(3720)}, "3", false,
+		{SecurityJoinRequestWaiting, map[string]any{"from_ip": "", "reason": "join_request", "claimed_id": "333333333", "waiting_seconds": float64(3720)}, "3", false,
 			[]string{"cn3Label=waitingSeconds cn3=3720"}},
 	} {
 		got := line(c.ty, c.data)

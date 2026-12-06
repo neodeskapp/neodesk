@@ -3,11 +3,14 @@ package integrations
 import (
 	"context"
 	"net"
+	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 // Security events (security.*) say what the server refused or noticed:
@@ -18,13 +21,20 @@ import (
 //
 // The refusals come from outside, so one address can raise them as fast as
 // it can send. Each is queued once per type, reason and address (an IPv6
-// address by its /64) in SecurityWindow; the next one queued for that key
-// says in "suppressed" how many were left out, and a key whose window ends
-// with some left out and nothing after them sends one summary event with
-// the count (FlushSecurity), so no count is lost. Over every key together
-// at most SecurityBudget a window are queued, so many forged addresses
-// can't fill the queue either. The budget and the windows are per process:
-// each instance of a cluster has its own.
+// address by its /64, a relay node by its ID) in SecurityWindow; the next
+// one queued for that key says in "suppressed" how many were left out. A
+// key whose window ends with some left out and nothing after them sends a
+// summary (FlushSecurity): an event of the same type with "summary": "yes"
+// (ordinary events don't carry the key), the count in "suppressed", the
+// key's reason, and only what the key itself names (its address when it
+// is one address, its relay node), nothing of the last event it counted.
+// Counts past the keys the cap tells apart go into one summary of the type
+// without an address. A count leaves the cap only once its summary is in
+// the queue. Over every key together at most SecurityBudget events and
+// summaries a window are queued, so many forged addresses can't fill the
+// queue either; the last flush when the instance stops keeps to the budget
+// too and logs how many it couldn't send, which are lost. The budget and
+// the windows are per process: each instance of a cluster has its own.
 //
 // A new device and a waiting join request are one event per item of the
 // security alerts: they are not capped, and the alerts mark an item as
@@ -97,8 +107,8 @@ type securityCap struct {
 type capWindow struct {
 	start      time.Time
 	suppressed int
-	// last is the newest event of the key, the template of its summary
-	last Security
+	// tmpl is the summary of the key: what the key names, no more
+	tmpl Security
 }
 
 // capAddress is the part of an address the cap keys on: an IPv6 address
@@ -127,6 +137,22 @@ func capKey(sec Security) string {
 // overflowKey is where an event counts when the cap can't keep its key.
 func overflowKey(sec Security) string { return string(sec.Type) + "|overflow" }
 
+// summaryOf is the summary template of a key that sec opened: its type and
+// reason, its address when the key is that one address, its relay node;
+// for the overflow key the type alone.
+func summaryOf(sec Security, overflow bool) Security {
+	sum := Security{Type: sec.Type, Reason: sec.Reason, summary: true}
+	if overflow {
+		sum.Reason = ""
+		return sum
+	}
+	if capAddress(sec.Address) == sec.Address {
+		sum.Address = sec.Address
+	}
+	sum.NodeID, sum.ReportedBy = sec.NodeID, sec.ReportedBy
+	return sum
+}
+
 // note counts an event and reports whether to queue it, with how many of
 // its key were left out since the last one queued.
 func (c *securityCap) note(sec Security, now time.Time) (ok bool, suppressed int) {
@@ -139,6 +165,7 @@ func (c *securityCap) note(sec Security, now time.Time) (ok bool, suppressed int
 		c.windowStart, c.queued = now, 0
 	}
 	key := capKey(sec)
+	overflow := false
 	w := c.byKey[key]
 	if w == nil && len(c.byKey) >= maxSecurityKeys {
 		for k, old := range c.byKey {
@@ -147,46 +174,58 @@ func (c *securityCap) note(sec Security, now time.Time) (ok bool, suppressed int
 			}
 		}
 		if len(c.byKey) >= maxSecurityKeys {
-			key = overflowKey(sec)
+			key, overflow = overflowKey(sec), true
 			w = c.byKey[key]
 		}
 	}
 	if w != nil && now.Sub(w.start) < SecurityWindow {
 		w.suppressed++
-		w.last = sec
 		return false, 0
 	}
-	if c.queued >= SecurityBudget {
+	if overflow || c.queued >= SecurityBudget {
 		if w == nil {
 			// counted, so the key's next event or its summary says so
-			w = &capWindow{start: now}
+			w = &capWindow{start: now, tmpl: summaryOf(sec, overflow)}
 			c.byKey[key] = w
 		}
 		w.suppressed++
-		w.last = sec
 		return false, 0
 	}
 	c.queued++
 	if w == nil {
-		c.byKey[key] = &capWindow{start: now, last: sec}
+		c.byKey[key] = &capWindow{start: now, tmpl: summaryOf(sec, false)}
 		return true, 0
 	}
 	suppressed = w.suppressed
-	w.start, w.suppressed, w.last = now, 0, sec
+	w.start, w.suppressed = now, 0
 	return true, suppressed
 }
 
+// pendingSummary is a summary due for a key, with the count it carries.
+type pendingSummary struct {
+	key   string
+	count int
+	sec   Security
+}
+
 // due takes the summaries of the keys whose window ended with events left
-// out, as many as the window's budget has room for, and forgets the keys
-// whose window ended with none.
-func (c *securityCap) due(now time.Time, all bool) []Security {
+// out (every key with events left out when all), as many as the window's
+// budget has room for, and forgets the keys whose window ended with none.
+// The counts stay in the cap until done says their summary is queued;
+// left is how many were left out of the summaries due.
+func (c *securityCap) due(now time.Time, all bool) (out []pendingSummary, left int) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if now.Sub(c.windowStart) >= SecurityWindow {
 		c.windowStart, c.queued = now, 0
 	}
-	var out []Security
-	for k, w := range c.byKey {
+	keys := make([]string, 0, len(c.byKey))
+	for k := range c.byKey {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		w := c.byKey[k]
 		if !all && now.Sub(w.start) < SecurityWindow {
 			continue
 		}
@@ -194,17 +233,29 @@ func (c *securityCap) due(now time.Time, all bool) []Security {
 			delete(c.byKey, k)
 			continue
 		}
-		if !all && c.queued >= SecurityBudget {
+		if c.queued >= SecurityBudget {
+			left += w.suppressed
 			continue
 		}
 		c.queued++
-		sum := w.last
-		sum.Count, sum.WaitingS, sum.At = 0, 0, time.Time{}
-		sum.suppressed = w.suppressed
-		out = append(out, sum)
-		delete(c.byKey, k)
+		out = append(out, pendingSummary{key: k, count: w.suppressed, sec: w.tmpl})
 	}
-	return out
+	return out, left
+}
+
+// done takes the count of a summary that went into the queue out of the
+// cap; events counted after it was taken stay for the next one.
+func (c *securityCap) done(p pendingSummary) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	w := c.byKey[p.key]
+	if w == nil {
+		return
+	}
+	w.suppressed -= p.count
+	if w.suppressed <= 0 {
+		delete(c.byKey, p.key)
+	}
 }
 
 // Security is one security event before the cap.
@@ -219,8 +270,11 @@ type Security struct {
 	DeviceID  string
 	ClaimedID string
 	// NodeID is the relay node that refused, for a relay_refused of a
-	// node; "" for the central relay.
-	NodeID string
+	// node; "" for the central relay. ReportedBy is "node" for what a
+	// relay node counted itself (its identity is proven, its counts are
+	// its own word), "" for what this server saw.
+	NodeID     string
+	ReportedBy string
 	// Reason says more in a word ("ip_blocked", "uuid_mismatch").
 	Reason string
 	// Count is how many times it happened (refused tokens in the window),
@@ -235,8 +289,8 @@ type Security struct {
 	// At is when it happened; zero is now.
 	At time.Time
 
-	// suppressed is set on the summary of a key whose events were left out
-	suppressed int
+	// summary marks the summary of a key whose events were left out
+	summary bool
 }
 
 // EmitSecurity queues a security event and reports whether it went into
@@ -256,6 +310,22 @@ func (s *Service) EmitSecurity(ctx context.Context, sec Security) (bool, error) 
 	return true, nil
 }
 
+// EmitSecurityIn queues a one-shot security event (a new device, a
+// waiting join request) in the caller's transaction, so the caller's own
+// change (marking the item told) and the event go in together; false when
+// the event was queued before (its key). Other types are refused: they
+// pass the cap, which a rolled-back transaction would leave counting.
+func (s *Service) EmitSecurityIn(ctx context.Context, tx *store.Tx, sec Security) (bool, error) {
+	if s == nil || !oneShot(sec.Type) {
+		return false, nil
+	}
+	queued, err := s.insertEvent(ctx, tx, s.prepare(ctx, securityEventOf(sec, 0)))
+	if err == nil {
+		s.poke()
+	}
+	return queued, err
+}
+
 // securityEvent is the event of a security event that passes the cap; a
 // one-shot event always passes.
 func (s *Service) securityEvent(sec Security) (Event, bool) {
@@ -273,9 +343,6 @@ func (s *Service) securityEvent(sec Security) (Event, bool) {
 // securityEventOf is the event of a security event; numbers that aren't
 // known are left out.
 func securityEventOf(sec Security, suppressed int) Event {
-	if sec.suppressed > 0 {
-		suppressed = sec.suppressed
-	}
 	data := map[string]any{"from_ip": sec.Address, "reason": sec.Reason, "claimed_id": sec.ClaimedID}
 	if sec.Count > 0 {
 		data["count"] = sec.Count
@@ -285,9 +352,16 @@ func securityEventOf(sec Security, suppressed int) Event {
 	}
 	if sec.Type == SecurityRelayRefused {
 		data["node_id"] = sec.NodeID
+		data["reported_by"] = "server"
+		if sec.ReportedBy == "node" {
+			data["reported_by"] = "node"
+		}
+	}
+	if sec.summary {
+		data["summary"] = "yes"
 	}
 	if sec.Type == SecurityJoinRequestWaiting && sec.WaitingS > 0 {
-		data["waiting_s"] = sec.WaitingS
+		data["waiting_seconds"] = sec.WaitingS
 	}
 	ev := Event{Type: sec.Type, OccurredAt: httpx.TimeOf(sec.At), Subject: sec.Subject, Link: AuditLink(), Data: data, Key: sec.Key}
 	if sec.DeviceID != "" {
@@ -301,16 +375,22 @@ func securityEventOf(sec Security, suppressed int) Event {
 }
 
 // FlushSecurity queues the summaries of the keys whose window ended with
-// events left out, within the budget; all sends every key's summary now,
-// regardless of window and budget (the bridge's last pass before the
-// instance stops).
+// events left out, within the budget; all takes every key with events left
+// out, whatever its window (the bridge's last pass before the instance
+// stops), still within the budget, and logs how many it couldn't send.
 func (s *Service) FlushSecurity(ctx context.Context, all bool) {
 	if s == nil {
 		return
 	}
-	for _, sec := range s.secCap.due(s.o.Now(), all) {
-		if _, err := s.emit(ctx, securityEventOf(sec, 0)); err != nil {
-			s.logError("Summary of "+string(sec.Type)+" not queued:", err)
+	due, left := s.secCap.due(s.o.Now(), all)
+	for _, p := range due {
+		if _, err := s.emit(ctx, securityEventOf(p.sec, p.count)); err != nil {
+			s.logError("Summary of "+string(p.sec.Type)+" not queued:", err)
+			continue
 		}
+		s.secCap.done(p)
+	}
+	if all && left > 0 {
+		s.logError("Security events left out and not summed up at the stop (the budget was used):", strconv.Itoa(left))
 	}
 }

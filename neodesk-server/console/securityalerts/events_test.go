@@ -3,6 +3,7 @@ package securityalerts
 import (
 	"context"
 	"errors"
+	"strconv"
 	"sync"
 	"testing"
 	"time"
@@ -33,7 +34,7 @@ func TestItemsAreToldOnceTheirEventIsQueued(t *testing.T) {
 				defer mu.Unlock()
 				return append([]Item(nil), waiting...), nil
 			}
-			o.Tell = func(_ context.Context, kind string, it Item, waited time.Duration) error {
+			o.Tell = func(_ context.Context, _ *store.Tx, kind string, it Item, waited time.Duration) error {
 				sec, ok := Security(kind, it, waited)
 				if !ok {
 					t.Errorf("kind %s told", kind)
@@ -81,6 +82,60 @@ func TestItemsAreToldOnceTheirEventIsQueued(t *testing.T) {
 		j := told[1]
 		if j.Type != integrations.SecurityJoinRequestWaiting || j.ClaimedID != "720000002" || j.DeviceID != "" || j.WaitingS != 62*60 {
 			t.Errorf("join request: %+v", j)
+		}
+	})
+}
+
+// TestWaitingRequestsAreToldPastDecidedOnes: a request that waits is told
+// also when more than a batch of decided requests were never told; the
+// event and the item's mark go in one transaction, so a failure leaves
+// neither.
+func TestWaitingRequestsAreToldPastDecidedOnes(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		prepare(t, db)
+		ctx := context.Background()
+		mustExec(t, db, `CREATE TABLE told_events (item_key TEXT NOT NULL)`)
+		for i := 0; i < 600; i++ {
+			mustExec(t, db, `INSERT INTO security_alert_items (kind, item_key, label, detail, created_ms) VALUES ('join_request', ?, 'GONE', '7', ?)`,
+				"gone-"+strconv.Itoa(i), start.UnixMilli())
+		}
+		c := &clock{t: start}
+		fail := true
+		s := newService(db, c, &fakeMail{ready: true}, nil, func(o *Options) {
+			o.JoinRequests = func(context.Context) ([]Item, error) {
+				return []Item{{Key: "req-wait", Label: "LAN-WAIT", Detail: "720000002", At: start}}, nil
+			}
+			o.Tell = func(ctx context.Context, tx *store.Tx, kind string, it Item, waited time.Duration) error {
+				if _, err := tx.Exec(ctx, `INSERT INTO told_events (item_key) VALUES (?)`, it.Key); err != nil {
+					return err
+				}
+				if fail {
+					return errors.New("the queue is down")
+				}
+				return nil
+			}
+		})
+		s.Sweep(ctx) // notes the request
+		c.set(start.Add(61 * time.Minute))
+		s.Sweep(ctx) // telling fails after the event was written
+		count := func(q string) int {
+			var n int
+			if err := db.QueryRow(ctx, q).Scan(&n); err != nil {
+				t.Fatal(err)
+			}
+			return n
+		}
+		if n := count(`SELECT COUNT(*) FROM told_events`); n != 0 {
+			t.Fatalf("a failed telling left %d events", n)
+		}
+		fail = false
+		c.set(start.Add(62 * time.Minute))
+		s.Sweep(ctx)
+		if n := count(`SELECT COUNT(*) FROM told_events WHERE item_key = 'req-wait'`); n != 1 {
+			t.Fatalf("the waiting request was told %d times past 600 decided ones", n)
+		}
+		if n := count(`SELECT COUNT(*) FROM security_alert_items WHERE item_key = 'req-wait' AND told_ms IS NOT NULL`); n != 1 {
+			t.Errorf("the waiting request isn't marked told")
 		}
 	})
 }

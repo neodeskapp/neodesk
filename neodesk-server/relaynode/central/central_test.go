@@ -63,7 +63,8 @@ func (noEnds) EndPeerConnectionSessionByRelay(string) error { return nil }
 
 // TestNodeRefusalsReachTheHookOnce: the legs a node refused since its last
 // stats reach who listens, by reason; the first stats of a node are where
-// counting starts, and a node that started again counts from nothing.
+// counting starts, and so is a count that went down; reasons outside the
+// documented list, negative counts and implausible growth are not told.
 func TestNodeRefusalsReachTheHookOnce(t *testing.T) {
 	g := &Glue{DB: noEnds{}}
 	var got []string
@@ -75,9 +76,12 @@ func TestNodeRefusalsReachTheHookOnce(t *testing.T) {
 	stats("n2", nil)
 	stats("n1", map[string]int64{wire.LegRefusedNoTicket: 43})
 	stats("n1", map[string]int64{wire.LegRefusedNoTicket: 43, wire.LegRefusedWrongKey: 2})
-	stats("n2", map[string]int64{wire.LegRefusedRate: 5})
-	stats("n1", map[string]int64{wire.LegRefusedNoTicket: 1}) // n1 started again
-	want := "n1 no_ticket 3,n1 wrong_key 2,n2 rate_limited 5,n1 no_ticket 1"
+	stats("n2", map[string]int64{wire.LegRefusedRate: 5, "made_up": 9, wire.LegRefusedBadFrame: -3})
+	stats("n1", map[string]int64{wire.LegRefusedNoTicket: 1}) // n1 went down: a new start
+	stats("n1", map[string]int64{wire.LegRefusedNoTicket: 4}) // counted from there
+	stats("n2", map[string]int64{wire.LegRefusedRate: 5 + maxLegRefusalsPerReport + 1})
+	stats("n2", map[string]int64{wire.LegRefusedRate: 7 + maxLegRefusalsPerReport})
+	want := "n1 no_ticket 3,n1 wrong_key 2,n2 rate_limited 5,n1 no_ticket 3,n2 rate_limited 1"
 	if strings.Join(got, ",") != want {
 		t.Fatalf("the hook heard %v, want %s", got, want)
 	}

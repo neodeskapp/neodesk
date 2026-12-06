@@ -109,8 +109,14 @@ func TestSecurityEventsAreCappedPerTypeReasonAndAddress(t *testing.T) {
 		c.add(SecurityWindow)
 		s.FlushSecurity(ctx, false)
 		blocked := ofType(t, sdb, SecurityAddressBlocked)
-		if len(blocked) != 3 || blocked[2].Data["suppressed"] != float64(1) || blocked[2].Data["reason"] != "ip_blocked" {
-			t.Errorf("the summary of the /64: %+v", blocked)
+		if len(blocked) != 3 || blocked[2].Data["suppressed"] != float64(1) || blocked[2].Data["reason"] != "ip_blocked" ||
+			blocked[2].Data["summary"] != "yes" || blocked[2].Data["from_ip"] != "" || blocked[2].Data["claimed_id"] != "" {
+			t.Errorf("the summary of the /64: %+v, want its count and reason, no address of one source and no claimed ID", blocked)
+		}
+		for _, ev := range blocked[:2] {
+			if _, has := ev.Data["summary"]; has {
+				t.Errorf("an ordinary event says summary: %v", ev.Data)
+			}
 		}
 		// many addresses: the budget of the window
 		c.add(SecurityWindow)
@@ -172,8 +178,8 @@ func TestSecurityEventsAsTheQueueHoldsThem(t *testing.T) {
 			t.Error("an unknown kind was taken")
 		}
 		node, ok := s.translate(ctx, events.Event{Type: events.EventSecurity, Data: map[string]string{
-			"kind": "relay_refused", "reason": "node_no_ticket", "node_id": "n1", "count": "4"}})
-		if !ok || node.Data["count"] != int64(4) || node.Data["from_ip"] != "" || node.Data["node_id"] != "n1" {
+			"kind": "relay_refused", "reason": "node_no_ticket", "node_id": "n1", "count": "4", "reported_by": "node"}})
+		if !ok || node.Data["count"] != int64(4) || node.Data["from_ip"] != "" || node.Data["node_id"] != "n1" || node.Data["reported_by"] != "node" {
 			t.Errorf("a relay node's refusals: %v %v", ok, node.Data)
 		}
 		s.EmitSecurity(ctx, Security{Type: SecurityNewDevice, DeviceID: "222222222", Subject: "OFFICE-PC", Reason: "new_device", Key: "k1"})
@@ -189,7 +195,7 @@ func TestSecurityEventsAsTheQueueHoldsThem(t *testing.T) {
 			}
 			want := map[string]any{"from_ip": "198.51.100.7", "reason": "why_" + string(ty)[len("security."):], "claimed_id": "111111111"}
 			if ty == SecurityRelayRefused {
-				want["node_id"] = ""
+				want["node_id"], want["reported_by"] = "", "server"
 			}
 			wantData(t, ev, want)
 		}
@@ -202,7 +208,57 @@ func TestSecurityEventsAsTheQueueHoldsThem(t *testing.T) {
 		if join.Device != nil {
 			t.Errorf("a join request's ID became the event's device: %+v", join.Device)
 		}
-		wantData(t, join, map[string]any{"from_ip": "", "reason": "join_request", "claimed_id": "333333333", "waiting_s": 3720})
+		wantData(t, join, map[string]any{"from_ip": "", "reason": "join_request", "claimed_id": "333333333", "waiting_seconds": 3720})
 		wantData(t, got[SecurityDeviceTokenRefused], map[string]any{"from_ip": "203.0.113.9", "reason": "limit_reached", "claimed_id": "", "count": 10})
+	})
+}
+
+// TestSecuritySummariesKeepTheirCounts: a summary that can't be queued
+// keeps its count in the cap and goes out whole later; the counts past the
+// keys the cap tells apart go out as one summary of the type without an
+// address; the flush at the stop keeps to the budget.
+func TestSecuritySummariesKeepTheirCounts(t *testing.T) {
+	each(t, func(t *testing.T, sdb *store.DB) {
+		ctx := context.Background()
+		c := &clock{t: time.Unix(1_800_000_000, 0)}
+		s := newService(t, sdb, c, &audit{})
+		for i := 0; i < 4; i++ {
+			s.EmitSecurity(ctx, Security{Type: SecurityRateLimited, Address: "198.51.100.7", ClaimedID: "11111111" + strconv.Itoa(i), Reason: "registration"})
+		}
+		c.add(SecurityWindow)
+		// the queue can't be written for this flush
+		mustExec(t, sdb, `ALTER TABLE integration_events RENAME TO integration_events_away`)
+		s.FlushSecurity(ctx, false)
+		mustExec(t, sdb, `ALTER TABLE integration_events_away RENAME TO integration_events`)
+		if n := countType(t, sdb, SecurityRateLimited); n != 1 {
+			t.Fatalf("%d events after a flush that couldn't queue, want the first alone", n)
+		}
+		s.FlushSecurity(ctx, false)
+		evs := ofType(t, sdb, SecurityRateLimited)
+		if len(evs) != 2 || evs[1].Data["suppressed"] != float64(3) || evs[1].Data["from_ip"] != "198.51.100.7" || evs[1].Data["claimed_id"] != "" {
+			t.Fatalf("after the failed flush: %+v, want one summary of 3 for the address", evs)
+		}
+		// the overflow key: no address
+		over := Security{Type: SecurityKeyMismatch, Address: "203.0.113.9", ClaimedID: "222222222", Reason: "uuid_mismatch"}
+		s.secCap.mu.Lock()
+		s.secCap.byKey[overflowKey(over)] = &capWindow{start: c.now().Add(-SecurityWindow), suppressed: 5, tmpl: summaryOf(over, true)}
+		s.secCap.mu.Unlock()
+		s.FlushSecurity(ctx, false)
+		km := ofType(t, sdb, SecurityKeyMismatch)
+		if len(km) != 1 || km[0].Data["suppressed"] != float64(5) || km[0].Data["from_ip"] != "" || km[0].Data["claimed_id"] != "" || km[0].Data["summary"] != "yes" {
+			t.Fatalf("the overflow summary: %+v", km)
+		}
+		// the stop: within the budget
+		c.add(SecurityWindow)
+		for i := 0; i < SecurityBudget+20; i++ {
+			ip := "10.2." + strconv.Itoa(i/250) + "." + strconv.Itoa(i%250)
+			s.EmitSecurity(ctx, Security{Type: SecurityRelayRefused, Address: ip, Reason: "unknown_session"})
+			s.EmitSecurity(ctx, Security{Type: SecurityRelayRefused, Address: ip, Reason: "unknown_session"})
+		}
+		before := countType(t, sdb, SecurityRelayRefused)
+		s.FlushSecurity(ctx, true)
+		if n := countType(t, sdb, SecurityRelayRefused); n != before {
+			t.Errorf("the stop sent %d summaries past the budget", n-before)
+		}
 	})
 }
