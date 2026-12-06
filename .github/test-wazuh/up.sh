@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Start a Wazuh manager and indexer of one version from Wazuh's official
-# images, single node, for the Wazuh tests: CI runs it once per line of
+# images, for the Wazuh tests: CI runs it once per line of
 # versions.txt, and it runs the same way on a developer's machine.
 #
-#   up.sh start <version> <dir> [--dashboard]
-#                                 start the manager and indexer, with an
-#                                 optional dashboard, and write <dir>/env
+#   up.sh start <version> <dir> [--dashboard | --cluster]
+#                                 start the manager and indexer, optionally
+#                                 a dashboard or a manager worker, and
+#                                 write <dir>/env
 #   up.sh stop <dir>              remove the containers, the network and <dir>
 #   up.sh logs <dir>              print the containers' logs
 #
@@ -30,20 +31,24 @@ net_base="${subnet%.*}"
 manager_ip="$net_base.10"
 indexer_ip="$net_base.11"
 dashboard_ip="$net_base.12"
+worker_ip="$net_base.13"
 network="$prefix-net"
 manager="$prefix-manager"
 indexer="$prefix-indexer"
 dashboard="$prefix-dashboard"
+worker="$prefix-worker"
 
 logs() {
     for c in "$indexer" "$manager"; do
         echo "=== $c"
         docker logs --tail 200 "$c" 2>&1 || true
     done
-    if docker inspect "$dashboard" >/dev/null 2>&1; then
-        echo "=== $dashboard"
-        docker logs --tail 200 "$dashboard" 2>&1 || true
-    fi
+    for c in "$worker" "$dashboard"; do
+        if docker inspect "$c" >/dev/null 2>&1; then
+            echo "=== $c"
+            docker logs --tail 200 "$c" 2>&1 || true
+        fi
+    done
 }
 
 # stop removes the containers, their volumes and the network, and <dir>
@@ -51,7 +56,7 @@ logs() {
 # start that failed half way.
 stop() {
     local dir="$1"
-    docker rm -f -v "$dashboard" "$manager" "$indexer" >/dev/null 2>&1 || true
+    docker rm -f -v "$dashboard" "$worker" "$manager" "$indexer" >/dev/null 2>&1 || true
     docker network rm "$network" >/dev/null 2>&1 || true
     if [ -n "$dir" ] && [ -f "$dir/.wz-up" ]; then
         rm -rf "$dir"
@@ -134,10 +139,31 @@ YML
         -H 'osd-xsrf: true' "https://$dashboard_ip:5601/api/saved_objects/_find?type=index-pattern"
 }
 
+start_manager() {
+    local version="$1" dir="$2" container="$3" name="$4" ip="$5" certificate="$6"
+    shift 6
+    docker run -d --name "$container" --hostname "$name" --network "$network" --ip "$ip" \
+        --network-alias "$name" --env-file "$dir/manager.env" "$@" \
+        -v "$certs/root-ca.pem:/etc/ssl/neodesk/root-ca.pem:ro" \
+        -v "$certs/$certificate.pem:/etc/ssl/neodesk/manager.pem:ro" \
+        -v "$certs/$certificate-key.pem:/etc/ssl/neodesk/manager-key.pem:ro" \
+        -v "$dir/scripts:/entrypoint-scripts:ro" \
+        "wazuh/wazuh-manager:$version" >/dev/null
+}
+
+cluster_ready() {
+    local token url="https://$manager_ip:55000"
+    token="$(curl -sf --max-time 10 --cacert "$certs/root-ca.pem" -u "wazuh-wui:$api_password" \
+        -X POST "$url/security/user/authenticate?raw=true")" || return 1
+    curl -sf --max-time 10 --cacert "$certs/root-ca.pem" -H "Authorization: Bearer $token" "$url/cluster/nodes" |
+        jq -e '[.data.affected_items[] | {name, type}] | sort_by(.name) ==
+            [{"name":"master","type":"master"},{"name":"worker","type":"worker"}]'
+}
+
 start() {
-    local version="$1" dir="$2" with_dashboard="${3:-}"
-    if [[ -n "$with_dashboard" && "$with_dashboard" != --dashboard ]]; then
-        echo "up.sh: expected --dashboard, got $with_dashboard" >&2
+    local version="$1" dir="$2" mode="${3:-}"
+    if [[ -n "$mode" && "$mode" != --dashboard && "$mode" != --cluster ]]; then
+        echo "up.sh: expected --dashboard or --cluster, got $mode" >&2
         return 2
     fi
     start=$SECONDS
@@ -159,8 +185,10 @@ start() {
     cert admin "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=admin" ""
     cert indexer "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=wazuh.indexer" "DNS:wazuh.indexer,IP:$indexer_ip"
     cert manager "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=wazuh.manager" "DNS:wazuh.manager,IP:$manager_ip"
-    if [[ "$with_dashboard" == --dashboard ]]; then
+    if [[ "$mode" == --dashboard ]]; then
         cert dashboard "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=wazuh.dashboard" "DNS:wazuh.dashboard,IP:$dashboard_ip"
+    elif [[ "$mode" == --cluster ]]; then
+        cert worker "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=wazuh.worker" "DNS:wazuh.worker,IP:$worker_ip"
     fi
     # The containers read the files as their own users
     chmod 0644 "$certs"/*.pem
@@ -185,7 +213,7 @@ admin:
   - "admin"
   description: "Admin of the test run"
 EOF
-    if [[ "$with_dashboard" == --dashboard ]]; then
+    if [[ "$mode" == --dashboard ]]; then
         dashboard_password="$(password)"
         hash="$(indexer_hash "$version" "$dashboard_password")"
         cat >> "$dir/internal_users.yml" <<EOF
@@ -274,6 +302,26 @@ sed -i 's|/etc/filebeat/certs/root-ca.pem|/etc/ssl/neodesk/root-ca.pem|; s|/etc/
 install -o wazuh -g wazuh -m 0400 /etc/ssl/neodesk/manager.pem /var/ossec/api/configuration/ssl/server.crt
 install -o wazuh -g wazuh -m 0400 /etc/ssl/neodesk/manager-key.pem /var/ossec/api/configuration/ssl/server.key
 EOF
+    if [[ "$mode" == --cluster ]]; then
+        cat > "$dir/scripts/20-neodesk-cluster.sh" <<'EOF'
+#!/bin/bash
+set -e
+conf=/var/ossec/etc/ossec.conf
+sed -i "/<cluster>/,/<\/cluster>/ {
+    s|<name>[^<]*</name>|<name>neodesk-test</name>|
+    s|<node_name>[^<]*</node_name>|<node_name>$WZ_NODE_TYPE</node_name>|
+    s|<node_type>[^<]*</node_type>|<node_type>$WZ_NODE_TYPE</node_type>|
+    s|<key>[^<]*</key>|<key>$WZ_CLUSTER_KEY</key>|
+    s|<node>[^<]*</node>|<node>wazuh.manager</node>|
+    s|<disabled>[^<]*</disabled>|<disabled>no</disabled>|
+}" "$conf"
+# The live test can send an event directly to the worker's analysisd via
+# the manager's syslog input. Keep it on the fixture network.
+if [[ "$WZ_NODE_TYPE" == worker ]] && ! grep -q '<port>5514</port>' "$conf"; then
+    sed -i "0,/<ossec_config>/s||<ossec_config>\n  <remote><connection>syslog</connection><port>5514</port><protocol>tcp</protocol><allowed-ips>$WZ_CLUSTER_SUBNET</allowed-ips></remote>|" "$conf"
+fi
+EOF
+    fi
     {
         echo "INDEXER_URL=https://wazuh.indexer:9200"
         echo "INDEXER_USERNAME=admin"
@@ -286,22 +334,27 @@ EOF
         echo "API_PASSWORD=$api_password"
     } > "$dir/manager.env"
     chmod 0600 "$dir/manager.env"
-    docker run -d --name "$manager" --hostname wazuh.manager --network "$network" --ip "$manager_ip" \
-        --network-alias wazuh.manager --env-file "$dir/manager.env" \
-        -v "$certs/root-ca.pem:/etc/ssl/neodesk/root-ca.pem:ro" \
-        -v "$certs/manager.pem:/etc/ssl/neodesk/manager.pem:ro" \
-        -v "$certs/manager-key.pem:/etc/ssl/neodesk/manager-key.pem:ro" \
-        -v "$dir/scripts:/entrypoint-scripts:ro" \
-        "wazuh/wazuh-manager:$version" >/dev/null
+    if [[ "$mode" == --cluster ]]; then
+        printf 'WZ_CLUSTER_KEY=%s\nWZ_CLUSTER_SUBNET=%s\n' "$(openssl rand -hex 16)" "$subnet" >> "$dir/manager.env"
+        start_manager "$version" "$dir" "$manager" wazuh.manager "$manager_ip" manager -e WZ_NODE_TYPE=master
+        start_manager "$version" "$dir" "$worker" wazuh.worker "$worker_ip" worker -e WZ_NODE_TYPE=worker
+    else
+        start_manager "$version" "$dir" "$manager" wazuh.manager "$manager_ip" manager
+    fi
 
     wait_for "manager API" 420 curl -sf --cacert "$certs/root-ca.pem" -u "wazuh-wui:$api_password" -X POST \
         "https://$manager_ip:55000/security/user/authenticate"
+    if [[ "$mode" == --cluster ]]; then
+        wait_for "worker API" 420 curl -sf --cacert "$certs/root-ca.pem" -u "wazuh-wui:$api_password" -X POST \
+            "https://$worker_ip:55000/security/user/authenticate"
+        wait_for "two manager nodes" 120 cluster_ready
+    fi
     # The manager's own alerts reach the indexer through Filebeat: the
     # alerts index exists from then on
     wait_for "alerts index" 420 sh -c "curl -sf --cacert '$certs/root-ca.pem' -u 'admin:$indexer_password' \
         'https://$indexer_ip:9200/_cat/indices/wazuh-alerts-*' | grep -q wazuh-alerts"
 
-    if [[ "$with_dashboard" == --dashboard ]]; then
+    if [[ "$mode" == --dashboard ]]; then
         start_dashboard "$version" "$dir" "$dashboard_password"
     fi
     {
@@ -314,8 +367,14 @@ EOF
         echo "WAZUH_API_ADMIN_PASSWORD=$api_password"
         echo "WAZUH_INDEXER_ADMIN_USER=admin"
         echo "WAZUH_INDEXER_ADMIN_PASSWORD=$indexer_password"
-        if [[ "$with_dashboard" == --dashboard ]]; then
+        if [[ "$mode" == --dashboard ]]; then
             echo "WAZUH_DASHBOARD_URL=https://$dashboard_ip:5601"
+        elif [[ "$mode" == --cluster ]]; then
+            echo "WAZUH_MASTER_NODE=master"
+            echo "WAZUH_WORKER_NODE=worker"
+            echo "WAZUH_WORKER_CONTAINER=$worker"
+            echo "WAZUH_WORKER_API_URL=https://$worker_ip:55000"
+            echo "WAZUH_WORKER_SYSLOG=$worker_ip:5514"
         fi
     } > "$dir/env"
     chmod 0600 "$dir/env"
