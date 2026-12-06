@@ -140,10 +140,37 @@ func TestDeviceLifecycleActsOnWazuhLinks(t *testing.T) {
 		if got := count(`SELECT CAST(COUNT(*) AS TEXT) FROM wazuh_link_suggestions WHERE device_id = $1`, dev("9")); got != "1" {
 			t.Errorf("suggestions after the id changed: %s", got)
 		}
+		// Kept values of a Wazuh connection and a field of people's
+		wazuhExec(t, database, `CREATE TABLE IF NOT EXISTS device_field_defs (id BIGINT PRIMARY KEY, org_id TEXT NOT NULL DEFAULT '',
+			field_key TEXT NOT NULL, label TEXT NOT NULL, type TEXT NOT NULL, kept_by TEXT NOT NULL DEFAULT '')`)
+		wazuhExec(t, database, `CREATE TABLE IF NOT EXISTS device_field_values (field_id BIGINT NOT NULL, device_id TEXT NOT NULL,
+			value TEXT NOT NULL, PRIMARY KEY (field_id, device_id))`)
+		if _, ok := database.(*PostgresDB); ok {
+			wazuhExec(t, database, `ALTER TABLE device_field_defs ADD COLUMN IF NOT EXISTS kept_by TEXT NOT NULL DEFAULT ''`)
+		}
+		kept := 970000000 + time.Now().UnixNano()%1000000*2
+		people := kept + 1
+		t.Cleanup(func() { wazuhExec(t, database, `DELETE FROM device_field_defs WHERE id IN ($1, $2)`, kept, people) })
+		wazuhExec(t, database, `INSERT INTO device_field_defs (id, field_key, label, type, kept_by) VALUES ($1, $2, 'Agent', 'text', $3)`,
+			kept, "wz_agent_"+suffix, "wazuh:"+conn)
+		wazuhExec(t, database, `INSERT INTO device_field_defs (id, field_key, label, type) VALUES ($1, $2, 'Note', 'text')`, people, "wz_note_"+suffix)
+		for _, d := range []string{dev("3"), dev("9")} {
+			wazuhExec(t, database, `INSERT INTO device_field_values (field_id, device_id, value) VALUES ($1, $2, 'Active'), ($3, $2, 'note')`, kept, d, people)
+		}
+		values := func(d string) string {
+			return wazuhRow(t, database, `SELECT CAST(COUNT(*) AS TEXT) || '/' || CAST(COALESCE(SUM(CASE WHEN field_id = $2 THEN 1 ELSE 0 END), 0) AS TEXT)
+				FROM device_field_values WHERE device_id = $1 AND field_id IN ($2, $3)`, d, kept, people)
+		}
 		// A new organization: the link ends, the proof stays (the sync may
-		// prove it again for the new organization)
+		// prove it again for the new organization), the kept value goes
 		if err := database.AssignDeviceToOrg(&OrgDevice{OrgID: org.ID, DeviceID: dev("3")}); err != nil {
 			t.Fatal(err)
+		}
+		if got := values(dev("3")); got != "1/0" {
+			t.Errorf("values of the moved device (all/kept): %s", got)
+		}
+		if got := values(dev("9")); got != "2/1" {
+			t.Errorf("values of a device that stayed (all/kept): %s", got)
 		}
 		if got := link("003"); got != "||"+dev("3")+"|" {
 			t.Errorf("after the move: %q", got)
