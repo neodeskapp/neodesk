@@ -570,11 +570,29 @@ func TestASetupThatStoppedLosesNothing(t *testing.T) {
 		t.Error("the pending password is not the one Wazuh took")
 	}
 
-	// The claim runs out; the next setup recovers
-	sec.hook = nil
+	// The claim runs out. A setup whose admin login is refused still
+	// settles the pending password first: the user signs in with it, so it
+	// becomes the connection's password
+	sec.hook = func(r *http.Request) (int, string, bool) {
+		if user, _, ok := r.BasicAuth(); ok && user == admin.APIUser {
+			return 401, `{"title":"Unauthorized"}`, true
+		}
+		return 0, "", false
+	}
 	if _, err := s.o.DB.Exec(t.Context(), `UPDATE wazuh_connections SET setup_claim_token = '', setup_claim_until_ms = 0 WHERE id = ?`, c.ID); err != nil {
 		t.Fatal(err)
 	}
+	if res, err := s.SetUp(t.Context(), c.ID, AdminLogin{APIUser: admin.APIUser, APIPassword: admin.APIPassword}); err != nil || res.OK {
+		t.Fatalf("a refused admin: ok %v %v", res.OK, err)
+	}
+	settled, _ := s.Connection(t.Context(), c.ID)
+	if settled.APIPasswordPending != "" || settled.APIUser != name || clientOf(t, s, settled).creds.apiPassword != sec.users[name].password {
+		t.Errorf("the pending password was not settled: user %q", settled.APIUser)
+	}
+	if err := clientOf(t, s, settled).Login(t.Context()); err != nil {
+		t.Errorf("the connection doesn't sign in with the settled password: %v", err)
+	}
+	sec.hook = nil
 	res = mustSetUp(t, s, c.ID)
 	if res.Collision || len(sec.users) != 1 {
 		t.Fatalf("recovery: collision %v, %d users", res.Collision, len(sec.users))
