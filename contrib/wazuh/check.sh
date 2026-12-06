@@ -33,7 +33,31 @@
 #      previous files and record back (faults injected through
 #      NEODESK_PACK_TEST_FAULT);
 #    - install.sh --uninstall removes the pack. On the first version also
-#      a pack exported with --base 101000, at the moved ids.
+#      a pack exported with --base 101000, at the moved ids;
+#    - main's pack, installed with main's install.sh, is updated by this
+#      one; a record that can't be saved during that update puts main's
+#      files back and leaves ossec.conf as it was;
+#    - every sequence of the correlation rules goes through logtest, each
+#      in a session of its own, as a JSON line and in a syslog frame, with
+#      the lists each needs written for it and put back after, and the
+#      sequences of rules 117900 to 117902 also through the file and
+#      syslog, read back from alerts.json;
+#    - the pack's lines in ossec.conf are added inside the ruleset
+#      section; edited, removed or doubled by hand they make install and
+#      uninstall refuse; a list with entries survives an update and an
+#      uninstall; a successful uninstall leaves ossec.conf as it was before
+#      the first install, no list it shipped unchanged and no state folder;
+#    - the correlation rules replaced by a site's own rules (overwrite) take
+#      other hours, days and time frames, and one switched off stays quiet
+#      (overrides.py), whatever the clock of the run;
+#    - the generated time rules answer on both sides of their hours and
+#      days on a clock test-clock.c and clock.py move to a weekday and a
+#      weekend, by day and at night, whatever the day of the run;
+#    - a rollback leaves a list and ossec.conf that someone changed after
+#      the install wrote them, and takes back only the pack's lines;
+#    - faults and shortcuts go through check_install.py, never through the
+#      shipped installer;
+#    - no rule description of the pack is one of Wazuh's own.
 # 5. The dashboards match the generator and pass dashboards/check.sh on
 #    both versions, using the manager, indexer, dashboard and Chromium.
 #
@@ -47,7 +71,7 @@ here="$PWD"
 repo="$(cd ../.. && pwd)"
 server="$repo/neodesk-server"
 tmp="$(mktemp -d)"
-run="wz-pack-$(basename "$tmp" | tr -dc '[:alnum:]' | tr '[:upper:]' '[:lower:]' | tail -c 7)"
+run="${WAZUH_CHECK_PREFIX:-wz-pack}-$(basename "$tmp" | tr -dc '[:alnum:]' | tr '[:upper:]' '[:lower:]' | tail -c 7)"
 moved_base=101000
 
 containers=()
@@ -127,7 +151,7 @@ fi
 if [ -n "$main_ref" ]; then
     echo "  main's catalogue from $main_ref"
     mkdir -p "$tmp/main"
-    "${main_git[@]}" archive "$main_ref" neodesk-server/console/wazuh/catalogue | tar -x -C "$tmp/main"
+    "${main_git[@]}" archive "$main_ref" neodesk-server/console/wazuh/catalogue contrib/wazuh | tar -x -C "$tmp/main"
     (cd "$server" && go run -mod=readonly ./cmd/wazuh-compare -main "$tmp/main/neodesk-server/console/wazuh/catalogue" \
         -vectors "$here/pack/neodesk_vectors.jsonl") ||
         fail "the ledger or the field table breaks what main has, or the vectors are not the catalogue's"
@@ -143,6 +167,8 @@ cat > "$tmp/scripts/10-neodesk-pack.sh" <<'EOF'
 #!/bin/bash
 set -e
 sed -i '/<vulnerability-detection>/,/<\/vulnerability-detection>/ s|<enabled>yes</enabled>|<enabled>no</enabled>|' /var/ossec/etc/ossec.conf
+# Four logtest sessions side by side: the sequences take a session each
+sed -i '/<rule_test>/,/<\/rule_test>/ s|<threads>1</threads>|<threads>4</threads>|' /var/ossec/etc/ossec.conf
 mkdir -p /var/lib/neodesk
 touch /var/lib/neodesk/neodesk.json
 cat >> /var/ossec/etc/ossec.conf <<'XML'
@@ -164,18 +190,37 @@ chmod 0755 "$tmp/scripts/10-neodesk-pack.sh"
 
 py=/var/ossec/framework/python/bin/python3
 
+# The test clock (test-clock.c): preloaded into the test managers, it does
+# nothing until clock.py moves the clock at the end of a version's checks
+mkdir -p "$tmp/clock"
+if cc -shared -fPIC -O2 -fno-stack-protector -o "$tmp/clock/test-clock.so" "$here/test-clock.c"; then
+    clock_env=(-e LD_PRELOAD=/neodesk-test-clock/test-clock.so)
+else
+    fail "building the test clock (test-clock.c needs a C compiler)"
+    clock_env=()
+fi
+
 # ready <container> <seconds>: analysisd, remoted and logcollector run and
 # the logtest socket answers
 ready() {
     local c="$1" end=$((SECONDS + $2))
     # wazuh-control status exits 1 while any daemon is off, also the ones
-    # this setup never starts
+    # this setup never starts. The logtest socket can exist while analysisd
+    # still refuses connections (seen on 4.10.5 right after a restart), so
+    # the last test is a real logtest request
     until docker exec "$c" sh -c 'test -S /var/ossec/queue/sockets/logtest || exit 1
             st="$(/var/ossec/bin/wazuh-control status || true)"
             for d in analysisd remoted logcollector; do echo "$st" | grep -q "wazuh-$d is running" || exit 1; done' \
-            >/dev/null 2>&1; do
+            >/dev/null 2>&1 &&
+        docker exec "$c" "$py" -c 'import sys
+sys.path.insert(0, "/neodesk")
+import neodesk_pack as n
+s = n.Session("/var/ossec/queue/sockets/logtest")
+s.process("Dec  5 10:15:00 desk-01 check: ready", "syslog", "check")
+s.close()' >/dev/null 2>&1; do
         if [ "$SECONDS" -ge "$end" ]; then
             docker logs --tail 80 "$c" 2>&1 || true
+            echo "  the manager's logtest didn't answer within $2 s"
             return 1
         fi
         sleep 3
@@ -184,11 +229,16 @@ ready() {
 
 rules=/var/ossec/etc/rules
 decoders=/var/ossec/etc/decoders
-record=/var/ossec/var/neodesk-pack/installed.json
+lists=/var/ossec/etc/lists
+conf=/var/ossec/etc/ossec.conf
+state=/var/ossec/var/neodesk-pack
+record=$state/installed.json
+pack_lists="neodesk-servers neodesk-critical-devices neodesk-operators neodesk-device-agents neodesk-work-hours"
+begin_mark='<!-- neodesk-content-pack lists: begin'
 
 # installed <container>: whether a file of the pack is on the manager
 installed() {
-    docker exec "$1" sh -c "test -e $rules/0011-neodesk_rules.xml || test -e $decoders/0011-neodesk_decoders.xml"
+    docker exec "$1" sh -c "test -e $rules/0011-neodesk_rules.xml || test -e $decoders/0011-neodesk_decoders.xml || test -e $rules/0012-neodesk_correlation.xml"
 }
 
 # put <container> <path> <text>: write a file in the manager as Wazuh's own
@@ -196,9 +246,29 @@ put() {
     printf '%s\n' "$3" | docker exec -i "$1" sh -c "cat > '$2' && chown wazuh:wazuh '$2' && chmod 0660 '$2'"
 }
 
-# fingerprint <container>: the hashes of the pack's files and the record
+# fingerprint <container>: the hashes of the pack's files, its lists,
+# ossec.conf and the record
 fingerprint() {
-    docker exec "$1" sh -c "sha256sum $rules/0011-neodesk_rules.xml $decoders/0011-neodesk_decoders.xml $record 2>&1" || true
+    docker exec "$1" sh -c "cd $lists && sha256sum $rules/0011-neodesk_rules.xml $rules/0012-neodesk_correlation.xml \
+        $decoders/0011-neodesk_decoders.xml $pack_lists $conf $record 2>&1" || true
+}
+
+# conf_edit <container> <label> <python expression on text>: change
+# ossec.conf by hand, check that install and uninstall refuse and change
+# nothing, then put it back
+conf_edit() {
+    local c="$1" label="$2" expr="$3"
+    docker exec "$c" cp -p "$conf" /tmp/ossec.conf.keep
+    docker exec "$c" "$py" -c "
+import sys
+p = '$conf'
+text = open(p).read()
+new = $expr
+assert new != text, 'the edit changed nothing'
+open(p, 'w').write(new)" || { fail "$v: editing ossec.conf for $label"; return; }
+    refused "$c" "an install with $label" "conf-$label" --yes
+    refused "$c" "--uninstall with $label" "conf-$label-uninstall" --uninstall --yes
+    docker exec "$c" cp -p /tmp/ossec.conf.keep "$conf"
 }
 
 # install <container> <label> <args...>: run install.sh, keep its output in
@@ -207,7 +277,13 @@ out=""
 install() {
     local c="$1" label="$2" status=0
     shift 2
-    out="$(docker exec -e NEODESK_PACK_TEST_FAULT="${FAULT:-}" "$c" bash /neodesk/install.sh "$@" 2>&1)" || status=$?
+    if [ -n "${FAULT:-}" ]; then
+        # Faults and shortcuts live in the test's own wrapper; the shipped
+        # installer has none
+        out="$(docker exec -e NEODESK_PACK_TEST_FAULT="$FAULT" "$c" "$py" -I /neodesk/check_install.py "$@" 2>&1)" || status=$?
+    else
+        out="$(docker exec "$c" bash /neodesk/install.sh "$@" 2>&1)" || status=$?
+    fi
     printf '%s\n' "$out" | sed "s/^/  [$label] /"
     return "$status"
 }
@@ -297,28 +373,95 @@ for i in "${!versions[@]}"; do
         --mount "type=bind,source=$here,target=/neodesk,readonly"
         --mount "type=bind,source=$tmp/packs,target=/packs,readonly")
     [ -d "$tmp/moved" ] && mounts+=(--mount "type=bind,source=$tmp/moved,target=/neodesk-moved,readonly")
-    docker run -d --name "$c" "${mounts[@]}" "wazuh/wazuh-manager:$v" >/dev/null
+    mounts+=(--mount "type=bind,source=$tmp/clock,target=/neodesk-test-clock,readonly")
+    docker run -d --name "$c" "${clock_env[@]}" "${mounts[@]}" "wazuh/wazuh-manager:$v" >/dev/null
     if ! ready "$c" 300; then
         fail "$v: the manager didn't start"
         continue
     fi
     echo "  manager up after $((SECONDS - started))s"
+    conf_before="$(docker exec "$c" sha256sum "$conf")"
 
-    # install.sh runs every vector through logtest and names each one that
-    # fails; without the pack installed the steps below have nothing to check
+    # main's pack with main's install.sh, then the update to this one; a
+    # failure while saving the record puts main's files back and leaves
+    # ossec.conf alone
+    if [ -d "$tmp/main/contrib/wazuh/pack" ]; then
+        echo "  main's pack, then the update"
+        docker cp "$tmp/main/contrib/wazuh" "$c:/neodesk-main" >/dev/null
+        main_version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$tmp/main/contrib/wazuh/pack/manifest.json")"
+        this_version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$here/pack/manifest.json")"
+        [ "$this_version" -gt "$main_version" ] ||
+            fail "the pack's version $this_version is not higher than main's $main_version (go test ./console/wazuh/pack -run TestPackIsCheckedIn -update)"
+        if docker exec "$c" bash /neodesk-main/install.sh --yes >"$tmp/main-install.log" 2>&1; then
+            FAULT=record-save,skip-checks refused "$c" "an update over main's pack whose record can't be saved" update-record-save --yes
+            ready "$c" 180 || fail "$v: logtest didn't answer after the failed update over main's pack"
+        else
+            sed 's/^/  [main] /' "$tmp/main-install.log"
+            fail "$v: main's install.sh"
+        fi
+    fi
+
+    # install.sh runs every vector and the sequences that need no list
+    # entries through logtest and names each one that fails; without the
+    # pack installed the steps below have nothing to check
     if ! install "$c" install --yes; then
         fail "$v: install.sh"
         docker rm -f -v "$c" >/dev/null 2>&1 || true
         continue
     fi
     ready "$c" 180 || fail "$v: the manager didn't come back after the install"
+    grep -q 'pack version [0-9]* is installed' <<<"$out" || fail "$v: install.sh didn't say the pack is installed"
+    docker exec "$c" grep -q '"schema": 2' "$record" || fail "$v: the record isn't of schema 2 after the update"
+    docker exec "$c" grep -qF "$begin_mark" "$conf" || fail "$v: ossec.conf lacks the pack's lines"
+    for l in $pack_lists; do
+        docker exec "$c" grep -qF "<list>etc/lists/$l</list>" "$conf" || fail "$v: ossec.conf doesn't declare $l"
+        docker exec "$c" test -f "$lists/$l" || fail "$v: $l isn't installed"
+    done
+
+    echo "  the lists as shipped pass the validator of Wazuh's API"
+    docker exec "$c" "$py" -c '
+import glob, sys
+from wazuh.core.cdb_list import validate_cdb_list
+bad = 0
+for f in sorted(glob.glob("/neodesk/pack/neodesk-*")):
+    try:
+        validate_cdb_list(open(f).read())
+    except Exception as e:
+        bad += 1
+        print("  %s: %s" % (f, e))
+sys.exit(1 if bad else 0)' || fail "$v: Wazuh's API (PUT /lists/files) would refuse a list the pack ships"
+
+    echo "  every sequence of the correlation rules, with the lists each needs"
+    docker exec "$c" "$py" /neodesk/neodesk_pack.py logtest --sequences /neodesk/pack/neodesk_sequences.jsonl \
+        --set-lists --threads 4 --quiet || fail "$v: the sequences of the correlation rules through logtest"
+    docker exec "$c" "$py" /neodesk/deliver.py --sequences /neodesk/pack/neodesk_sequences.jsonl --rules 900,901,902 \
+        --file /var/lib/neodesk/neodesk.json --syslog 127.0.0.1:514 || fail "$v: the sequences of rules 117900 to 117902 through the file and syslog"
+
+    echo "  correlation rules replaced by a site's own: other hours and days, one switched off, a short time frame"
+    docker exec "$c" "$py" /neodesk/overrides.py --pack /neodesk/pack || fail "$v: the correlation rules with a site's overrides"
+
+    echo "  no rule description is one of Wazuh's own"
+    docker exec "$c" "$py" -c '
+import glob, re, sys
+def descriptions(paths):
+    out = set()
+    for p in paths:
+        for d in re.findall(r"<description>([^<]*)</description>", open(p, errors="replace").read()):
+            out.add(re.sub(r"\s+", " ", d).strip().lower())
+    return out
+ours = {d[len("neodesk: "):] if d.startswith("neodesk: ") else d for d in descriptions(glob.glob("/neodesk/pack/*.xml"))}
+same = sorted(ours & descriptions(glob.glob("/var/ossec/ruleset/rules/*.xml")))
+for d in same:
+    print("same description as a stock rule:", d)
+print("%d descriptions of the pack, %d the same as a stock rule" % (len(ours), len(same)))
+sys.exit(1 if same else 0)' || fail "$v: a rule description of the pack is one of Wazuh's"
 
     # A site's own child of the pack's decoder, loaded for the checks of both
     # ways of arrival: it must not take NeoDesk's lines away from the pack's
     # JSON child. The install again loads it and runs the vectors with it.
     put "$c" "$decoders/local_decoder.xml" "$site_decoder"
-    install "$c" with-site-decoder --yes || fail "$v: install.sh with a site child decoder loaded"
-    ready "$c" 180 || true
+    FAULT=skip-checks install "$c" with-site-decoder --yes || fail "$v: install.sh with a site child decoder loaded"
+    ready "$c" 180 || fail "$v: logtest didn't answer after the install with a site's child decoder"
     docker exec "$c" sh -c '/var/ossec/bin/wazuh-analysisd -t 2>&1 | grep -v INFO: || true; /var/ossec/bin/wazuh-analysisd -t >/dev/null 2>&1' ||
         fail "$v: wazuh-analysisd -t"
     docker exec "$c" "$py" /neodesk/neodesk_pack.py logtest --vectors /neodesk/pack/neodesk_vectors.jsonl --quiet ||
@@ -352,7 +495,7 @@ sys.exit(0 if ok else 1)' || fail "$v: a line for the site's child decoder didn'
     else
         fail "$v: install.sh with a site rule on the pack's ids"
     fi
-    ready "$c" 180 || true
+    ready "$c" 180 || fail "$v: logtest didn't answer after the install with a site's rules"
     refused "$c" "--uninstall while a site rule hangs on the pack" uninstall-with-site-rules --uninstall --yes
     docker exec "$c" rm -f "$rules/local_rules.xml"
 
@@ -365,11 +508,23 @@ sys.exit(0 if ok else 1)' || fail "$v: a line for the site's child decoder didn'
     fi
 
     echo "  faults after the first write"
-    FAULT=restart-timeout refused "$c" "a restart that times out" restart-timeout --pack /packs/variant --yes --restart
+    FAULT=restart-timeout,skip-checks refused "$c" "a restart that times out" restart-timeout --pack /packs/variant --yes --restart
     ready "$c" 180 || fail "$v: the manager didn't come back after the rollback's restart"
-    FAULT=record-save refused "$c" "a record that can't be saved" record-save --pack /packs/variant --yes
-    install "$c" variant --pack /packs/variant --yes || fail "$v: installing a changed pack over the installed one"
-    ready "$c" 180 || true
+    FAULT=record-save,skip-checks refused "$c" "a record that can't be saved" record-save --pack /packs/variant --yes
+
+    echo "  the pack's lines in ossec.conf edited by hand"
+    conf_edit "$c" "a pack line edited" "text.replace('<list>etc/lists/neodesk-servers</list>', '<list>etc/lists/neodesk-servers</list> ', 1)"
+    conf_edit "$c" "the pack lines removed" "text[:text.index('    $begin_mark')] + text[text.index('lists: end -->') + len('lists: end -->') + 1:]"
+    conf_edit "$c" "a pack list declared twice" "text.replace('<rule_dir>etc/rules</rule_dir>', '<rule_dir>etc/rules</rule_dir>\n    <list>etc/lists/neodesk-servers</list>', 1)"
+    conf_edit "$c" "a pack list declared as its .cdb" "text.replace('<rule_dir>etc/rules</rule_dir>', '<rule_dir>etc/rules</rule_dir>\n    <list>etc/lists/neodesk-critical-devices.cdb</list>', 1)"
+    conf_edit "$c" "a second ruleset section" "text + '<ossec_config>\n  <ruleset>\n    <rule_dir>etc/rules</rule_dir>\n  </ruleset>\n</ossec_config>\n'"
+
+    echo "  a list with entries stays through an update and an uninstall"
+    docker exec "$c" sh -c "echo 'vector-kept-device:Kept by the site' >> $lists/neodesk-critical-devices"
+    FAULT=skip-checks install "$c" variant --pack /packs/variant --yes || fail "$v: installing a changed pack over the installed one"
+    docker exec "$c" grep -q vector-kept-device "$lists/neodesk-critical-devices" || fail "$v: the update replaced a list with entries"
+    grep -q 'keeping etc/lists/neodesk-critical-devices' <<<"$out" || fail "$v: the update didn't say it keeps the list with entries"
+    ready "$c" 180 || fail "$v: logtest didn't answer after installing a changed pack"
 
     echo "  files the record doesn't confirm"
     docker exec "$c" sh -c "echo '<!-- edited -->' >> $rules/0011-neodesk_rules.xml"
@@ -381,7 +536,41 @@ sys.exit(0 if ok else 1)' || fail "$v: a line for the site's child decoder didn'
     docker exec "$c" mv /tmp/record.json "$record"
     install "$c" uninstall --uninstall --yes || fail "$v: install.sh --uninstall"
     ! installed "$c" || fail "$v: the pack's files are still there after --uninstall"
-    ready "$c" 180 || true
+    grep -q 'kept etc/lists/neodesk-critical-devices' <<<"$out" || fail "$v: --uninstall didn't say it keeps the list with entries"
+    docker exec "$c" grep -q vector-kept-device "$lists/neodesk-critical-devices" || fail "$v: --uninstall removed a list with entries"
+    docker exec "$c" rm -f "$lists/neodesk-critical-devices" "$lists/neodesk-critical-devices.cdb"
+    for l in $pack_lists; do
+        docker exec "$c" test ! -e "$lists/$l" || fail "$v: --uninstall left $l behind"
+        if docker exec "$c" test -e "$lists/$l.cdb"; then
+            grep -q "left etc/lists/$l.cdb" <<<"$out" || fail "$v: --uninstall left $l.cdb without saying so"
+        fi
+    done
+    docker exec "$c" sh -c "rm -f $lists/neodesk-*.cdb"
+    docker exec "$c" test ! -e "$state" || fail "$v: --uninstall left $state behind"
+    [ "$(docker exec "$c" sha256sum "$conf")" = "$conf_before" ] || fail "$v: ossec.conf after --uninstall differs from before the first install"
+
+    echo "  a rollback leaves what others changed meanwhile"
+    if FAULT=change-during-check install "$c" change-during-check --yes; then
+        fail "$v: an install whose checks failed was taken"
+    fi
+    docker exec "$c" grep -q vector-changed-meanwhile "$lists/neodesk-critical-devices" ||
+        fail "$v: the rollback put back a list someone changed after the install wrote it"
+    grep -q 'neodesk-critical-devices changed since this run wrote it' <<<"$out" ||
+        fail "$v: the rollback didn't say it left the changed list"
+    docker exec "$c" grep -q 'added by someone else while the install checked' "$conf" ||
+        fail "$v: the rollback dropped a change made to ossec.conf meanwhile"
+    if docker exec "$c" grep -qF "$begin_mark" "$conf"; then
+        fail "$v: the rollback left the pack's lines in ossec.conf"
+    fi
+    ! installed "$c" || fail "$v: the rollback left the pack's files"
+    docker exec "$c" test ! -e "$record" || fail "$v: the rollback left a record"
+    for l in $pack_lists; do
+        [ "$l" = neodesk-critical-devices ] && continue
+        docker exec "$c" test ! -e "$lists/$l" || fail "$v: the rollback left $l, which nobody changed"
+    done
+    docker exec "$c" sh -c "rm -f $lists/neodesk-*; sed -i '/added by someone else while the install checked/d' $conf"
+    [ "$(docker exec "$c" sha256sum "$conf")" = "$conf_before" ] || fail "$v: ossec.conf isn't back to how it was after the rollback test"
+    ready "$c" 180 || fail "$v: logtest didn't answer after the uninstall and the rollback test"
     put "$c" "$rules/local_rules.xml" "$site_duplicate"
     refused "$c" "an install while a site rule takes one of the pack's ids" duplicate-id --yes
     grep -q '(7612)' <<<"$out" || fail "$v: the refusal of a duplicate id doesn't name warning 7612"
@@ -393,13 +582,24 @@ sys.exit(0 if ok else 1)' || fail "$v: a line for the site's child decoder didn'
 
     if [ "$first" = yes ] && [ -d "$tmp/moved" ]; then
         echo "  the pack at base $moved_base"
-        install "$c" moved --pack /neodesk-moved --yes --restart || fail "$v: the pack exported with --base $moved_base"
+        FAULT=skip-checks install "$c" moved --pack /neodesk-moved --yes --restart || fail "$v: the pack exported with --base $moved_base"
         ready "$c" 180 || fail "$v: the manager didn't come back after a restart"
         docker exec "$c" "$py" /neodesk/neodesk_pack.py logtest --vectors /neodesk-moved/neodesk_vectors.jsonl \
+            --sequences /neodesk-moved/neodesk_sequences.jsonl --set-lists --threads 4 --modes json \
             --base "$moved_base" --quiet || fail "$v: logtest at base $moved_base"
         install "$c" moved-uninstall --uninstall --yes || fail "$v: install.sh --uninstall at base $moved_base"
     fi
     first=no
+
+    # Last, because moving the clock disturbs the manager's daemons: the
+    # generated time rules on a clock clock.py moves to a weekday and a
+    # weekend, by day and at night
+    if [ "${#clock_env[@]}" -gt 0 ]; then
+        echo "  the time rules on a moved clock"
+        FAULT=skip-checks install "$c" clock-install --yes || fail "$v: installing the pack for the clock test"
+        ready "$c" 180 || fail "$v: logtest didn't answer after installing the pack for the clock test"
+        docker exec "$c" "$py" /neodesk/clock.py || fail "$v: the time rules on a moved clock"
+    fi
 
     docker rm -f -v "$c" >/dev/null 2>&1 || true
     echo "  Wazuh $v took $((SECONDS - started))s"

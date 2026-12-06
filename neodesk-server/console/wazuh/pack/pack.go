@@ -26,11 +26,18 @@ import (
 // local_rules.xml, so a site's own rules can hang on the pack's ids. A
 // name before 0010 breaks the pack: its rules load before the template
 // rule 1 they hang on.
+//
+// The correlation rules are a file of their own, 0012, after the rules
+// they hang on: a site that wants none of them leaves the file out with
+// <rule_exclude> in ossec.conf. The lists keep the names the rules look
+// them up by (etc/lists/neodesk-*).
 const (
-	DecodersFile = "0011-neodesk_decoders.xml"
-	RulesFile    = "0011-neodesk_rules.xml"
-	VectorsFile  = "neodesk_vectors.jsonl"
-	ManifestFile = "manifest.json"
+	DecodersFile    = "0011-neodesk_decoders.xml"
+	RulesFile       = "0011-neodesk_rules.xml"
+	CorrelationFile = "0012-neodesk_correlation.xml"
+	VectorsFile     = "neodesk_vectors.jsonl"
+	SequencesFile   = "neodesk_sequences.jsonl"
+	ManifestFile    = "manifest.json"
 )
 
 // Marker is the first line of every XML file of the pack, for people
@@ -41,6 +48,14 @@ const Marker = "<!-- neodesk-content-pack: generated from NeoDesk's event catalo
 
 // ManifestName is the name field of the pack's manifest.
 const ManifestName = "neodesk-wazuh-content-pack"
+
+// Installer is the generation of contrib/wazuh/install.sh (and of the
+// installer in NeoDesk) a pack needs: 2 reads lists, correlation rules,
+// sequences and the marked block in ossec.conf. An installer refuses a
+// pack whose number is higher than its own, with a message that names the
+// install.sh to use; the installer of generation 1 (pack versions 3 to 8)
+// refuses this manifest's new keys.
+const Installer = 2
 
 // MinWazuh is the oldest Wazuh version the pack is proven on: CI runs
 // every vector on the versions in .github/test-wazuh/versions.txt.
@@ -61,10 +76,13 @@ const (
 type Kind string
 
 const (
-	Decoders Kind = "decoders"
-	Rules    Kind = "rules"
-	Vectors  Kind = "vectors"
-	Manifest Kind = "manifest"
+	Decoders    Kind = "decoders"
+	Rules       Kind = "rules"
+	Correlation Kind = "correlation"
+	List        Kind = "list"
+	Vectors     Kind = "vectors"
+	Sequences   Kind = "sequences"
+	Manifest    Kind = "manifest"
 )
 
 // File is one file of the pack.
@@ -86,8 +104,8 @@ type Pack struct {
 	// stands for, in hex.
 	SHA256 string
 	Base   int
-	// Files are the decoders, the rules, the vectors and the manifest, in
-	// that order.
+	// Files are the decoders, the rules, the correlation rules, the lists,
+	// the vectors, the sequences and the manifest, in that order.
 	Files []File
 }
 
@@ -191,7 +209,7 @@ func Generate(opts Options) (*Pack, error) {
 	if err != nil {
 		return nil, err
 	}
-	return assemble(bodies, base, version, sum, len(src.rules), len(src.vectors))
+	return assemble(bodies, base, version, sum, src)
 }
 
 // DefaultBase is the base of an export without --base.
@@ -199,20 +217,43 @@ const DefaultBase = catalogue.DefaultBase
 
 // bodies are the pack's files without their header lines.
 type bodies struct {
-	decoders, rules, vectors []byte
+	decoders, rules, correlation, vectors, sequences []byte
+	// lists are the entries of each list (catalogue.Lists order), none
+	// as shipped.
+	lists [][]byte
 }
 
-// contentHash is the hash a version stands for.
+// contentHash is the hash a version stands for: every file of the pack
+// but the manifest, without header lines, each after its name and size.
 func contentHash(b bodies) string {
 	h := sha256.New()
-	for _, part := range []struct {
+	parts := []struct {
 		name string
 		data []byte
-	}{{DecodersFile, b.decoders}, {RulesFile, b.rules}, {VectorsFile, b.vectors}} {
+	}{{DecodersFile, b.decoders}, {RulesFile, b.rules}, {VectorsFile, b.vectors},
+		{CorrelationFile, b.correlation}, {SequencesFile, b.sequences}}
+	for i, l := range catalogue.Lists() {
+		parts = append(parts, struct {
+			name string
+			data []byte
+		}{l.Name, b.lists[i]})
+	}
+	for _, part := range parts {
 		fmt.Fprintf(h, "%s %d\n", part.name, len(part.data))
 		h.Write(part.data)
 	}
 	return hex.EncodeToString(h.Sum(nil))
+}
+
+// listBodies are what the pack ships in each list: the placeholder
+// alone. Wazuh's API takes no empty list and no header lines; NeoDesk
+// fills the lists through it, people by hand (README).
+func listBodies() [][]byte {
+	out := make([][]byte, len(catalogue.Lists()))
+	for i := range out {
+		out[i] = []byte(catalogue.Placeholder + "\n")
+	}
+	return out
 }
 
 // header is the comment at the top of an XML file of the pack.
@@ -230,12 +271,34 @@ func header(what string, version, base int) string {
 `, version, what, base, base+catalogue.Size-1)
 }
 
+// manifestList describes a list for the installer in NeoDesk and for
+// people: the path ossec.conf declares, what a line holds and what may
+// be written there, and the rules that look it up.
+type manifestList struct {
+	Name         string `json:"name"`
+	Path         string `json:"path"`
+	Key          string `json:"key"`
+	KeyPattern   string `json:"key_pattern"`
+	Value        string `json:"value"`
+	ValuePattern string `json:"value_pattern"`
+	Maintained   bool   `json:"maintained"`
+	Description  string `json:"description"`
+	UsedBy       []int  `json:"used_by"`
+	// Placeholder is the one line the pack ships in the list; NeoDesk
+	// drops it when it fills the list.
+	Placeholder string `json:"placeholder"`
+}
+
 type manifestFile struct {
 	Name   string `json:"name"`
 	Kind   Kind   `json:"kind"`
 	Dir    string `json:"dir,omitempty"`
 	SHA256 string `json:"sha256"`
 	Size   int    `json:"size"`
+	// NeedsLists names the lists a rule file looks up: Wazuh reads them only
+	// when ossec.conf declares them (<list>etc/lists/NAME</list>), and drops
+	// the rules that use an undeclared one with warning 7616.
+	NeedsLists []string `json:"needs_lists,omitempty"`
 }
 
 type manifest struct {
@@ -255,29 +318,83 @@ type manifest struct {
 	Rules   int            `json:"rules"`
 	Vectors int            `json:"vectors"`
 	Files   []manifestFile `json:"files"`
+	// Added with the correlation rules; the keys above keep their
+	// meaning: rules counts the rules of RulesFile.
+	CorrelationRules int            `json:"correlation_rules"`
+	Sequences        int            `json:"sequences"`
+	Lists            []manifestList `json:"lists"`
+	// Installer is the generation of the installer the pack needs.
+	Installer int `json:"installer"`
 }
 
 // EventSchema is the neodesk.schema of the events the pack's rules are
 // written for.
 const EventSchema = 1
 
-func assemble(b bodies, base, version int, sum string, rules, vectors int) (*Pack, error) {
+func assemble(b bodies, base, version int, sum string, src *source) (*Pack, error) {
 	files := []File{
 		{Name: DecodersFile, Kind: Decoders, Dir: "etc/decoders",
 			Data: append([]byte(header("the decoder for syslog lines of the program neodesk", version, base)), b.decoders...)},
 		{Name: RulesFile, Kind: Rules, Dir: "etc/rules",
 			Data: append([]byte(header("rules for the events NeoDesk sends to Wazuh", version, base)), b.rules...)},
-		{Name: VectorsFile, Kind: Vectors, Data: b.vectors},
+		{Name: CorrelationFile, Kind: Correlation, Dir: "etc/rules",
+			Data: append([]byte(header("correlation rules over several NeoDesk events and the lists NeoDesk keeps", version, base)), b.correlation...)},
 	}
+	for i, l := range catalogue.Lists() {
+		files = append(files, File{Name: l.Name, Kind: List, Dir: "etc/lists", Data: b.lists[i]})
+	}
+	files = append(files, File{Name: VectorsFile, Kind: Vectors, Data: b.vectors},
+		File{Name: SequencesFile, Kind: Sequences, Data: b.sequences})
 	var m manifest
 	m.Name, m.Version, m.SHA256, m.EventSchema = ManifestName, version, sum, EventSchema
 	m.Wazuh.Min, m.Wazuh.Below = MinWazuh, BelowWazuh
 	m.Base = base
+	m.Installer = Installer
 	m.RuleIDs.First, m.RuleIDs.Last = base, base+catalogue.Size-1
-	m.Rules, m.Vectors = rules, vectors
+	for _, r := range src.rules {
+		if r.correlation {
+			m.CorrelationRules++
+		} else {
+			m.Rules++
+		}
+	}
+	m.Vectors, m.Sequences = len(src.vectors), len(src.sequences)
+	for _, l := range catalogue.Lists() {
+		ml := manifestList{Name: l.Name, Path: "etc/lists/" + l.Name, Key: l.Key, KeyPattern: l.KeyPattern, Value: l.Value,
+			ValuePattern: l.ValuePattern, Maintained: l.Maintained, Description: l.Description, UsedBy: []int{},
+			Placeholder: catalogue.Placeholder}
+		for _, r := range src.rules {
+			for _, c := range r.lists {
+				if c.List == l.Name && (len(ml.UsedBy) == 0 || ml.UsedBy[len(ml.UsedBy)-1] != base+r.offset) {
+					ml.UsedBy = append(ml.UsedBy, base+r.offset)
+				}
+			}
+		}
+		m.Lists = append(m.Lists, ml)
+	}
+	needs := map[Kind][]string{}
+	for _, l := range catalogue.Lists() {
+		for _, r := range src.rules {
+			used := false
+			for _, c := range r.lists {
+				used = used || c.List == l.Name
+			}
+			kind := Rules
+			if r.correlation {
+				kind = Correlation
+			}
+			if used && (len(needs[kind]) == 0 || needs[kind][len(needs[kind])-1] != l.Name) {
+				needs[kind] = append(needs[kind], l.Name)
+			}
+		}
+	}
 	for _, f := range files {
 		s := sha256.Sum256(f.Data)
-		m.Files = append(m.Files, manifestFile{Name: f.Name, Kind: f.Kind, Dir: f.Dir, SHA256: hex.EncodeToString(s[:]), Size: len(f.Data)})
+		mf := manifestFile{Name: f.Name, Kind: f.Kind, Dir: f.Dir, SHA256: hex.EncodeToString(s[:]), Size: len(f.Data)}
+		if f.Kind == Rules || f.Kind == Correlation {
+			mf.NeedsLists = needs[f.Kind]
+		}
+		m.Files = append(m.Files, mf)
 	}
 	data, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {
@@ -293,8 +410,13 @@ func assemble(b bodies, base, version int, sum string, rules, vectors int) (*Pac
 // the installer replace only such files unless told to.
 func Ours(name string, data []byte) bool {
 	first, _, _ := bytes.Cut(data, []byte("\n"))
+	for _, l := range catalogue.Lists() {
+		if name == l.Name {
+			return string(data) == catalogue.Placeholder+"\n"
+		}
+	}
 	switch name {
-	case DecodersFile, RulesFile:
+	case DecodersFile, RulesFile, CorrelationFile:
 		return string(first) == Marker
 	case ManifestFile:
 		var m struct {
@@ -304,6 +426,9 @@ func Ours(name string, data []byte) bool {
 	case VectorsFile:
 		var v Vector
 		return json.Unmarshal(first, &v) == nil && v.Name != "" && v.Case != "" && v.Event != ""
+	case SequencesFile:
+		var s Sequence
+		return json.Unmarshal(first, &s) == nil && s.Name != "" && len(s.Steps) > 0
 	}
 	return false
 }

@@ -15,7 +15,7 @@ import (
 // type or action comes back, it gets the same offset again.
 type LedgerEntry struct {
 	Offset int
-	// Kind is root, category, event or audit_action.
+	// Kind is root, category, event, audit_action or correlation.
 	Kind string
 	Key  string
 }
@@ -35,6 +35,9 @@ func Given() []LedgerEntry {
 	}
 	for _, r := range all {
 		out = append(out, LedgerEntry{Offset: r.Offset, Kind: string(r.Kind), Key: r.Key})
+	}
+	for _, c := range correlationRows {
+		out = append(out, LedgerEntry{Offset: c.Offset, Kind: string(Correlation), Key: c.Key})
 	}
 	return out
 }
@@ -61,7 +64,7 @@ func ParseLedger(r io.Reader) ([]LedgerEntry, error) {
 			return nil, fmt.Errorf("line %d: offset %q is not a number from 0 to %d", n, cols[0], Size-1)
 		}
 		switch cols[1] {
-		case "root", "category", string(Event), string(AuditAction):
+		case "root", "category", string(Event), string(AuditAction), string(Correlation):
 		default:
 			return nil, fmt.Errorf("line %d: kind %q", n, cols[1])
 		}
@@ -113,6 +116,8 @@ func blockOfEntry(kind string) Block {
 		return EventBlock()
 	case string(AuditAction):
 		return AuditActionBlock()
+	case string(Correlation):
+		return CorrelationBlock()
 	}
 	return RootBlock()
 }

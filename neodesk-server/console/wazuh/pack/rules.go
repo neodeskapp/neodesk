@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
@@ -21,11 +22,58 @@ type rule struct {
 	groups     []string
 	compliance catalogue.Compliance
 	mitre      []string
+
+	// The correlation rules' parts (catalogue.CorrelationRow): a rule of
+	// the correlation file hangs on parents, not parent.
+	correlation bool
+	parents     []int
+	frequency   int
+	timeframe   int
+	// matchedSID is the offset of if_matched_sid, catalogue.NoParent for
+	// none; matchedGroup is if_matched_group.
+	matchedSID   int
+	matchedGroup string
+	// onGroup replaces the if_sid list with if_group
+	onGroup    string
+	same, diff []string
+	patterns   []catalogue.FieldPattern
+	lists      []catalogue.ListCheck
+	time       string
+	weekday    string
 }
 
-// ruleSources make the pack's rules. The correlation rules (offsets 900
-// to 999) join the catalogue's here.
-var ruleSources = []func() []rule{catalogueRules}
+// ruleSources make the pack's rules: the catalogue's rule tree and the
+// correlation rules (offsets 900 to 999), which go into a file of their
+// own.
+var ruleSources = []func() []rule{catalogueRules, correlationRules}
+
+// correlationRules are the active correlation rules of the catalogue.
+func correlationRules() []rule {
+	var out []rule
+	for _, c := range catalogue.Correlations() {
+		if !c.Active() {
+			continue
+		}
+		parents, _ := catalogue.Resolve(c.On)
+		r := rule{offset: c.Offset, parent: catalogue.NoParent, level: c.Level, description: "NeoDesk: " + c.Description,
+			groups: c.Groups, compliance: c.Compliance, mitre: c.MITRE, correlation: true, parents: parents,
+			frequency: c.Frequency, timeframe: c.Timeframe, matchedSID: catalogue.NoParent, same: c.Same, diff: c.Different,
+			patterns: c.Patterns, lists: c.Lists, time: c.Time, weekday: c.Weekday, onGroup: c.OnGroup}
+		switch {
+		case c.After != catalogue.NoParent:
+			r.matchedSID = c.After
+		case c.CountGroup != "":
+			r.matchedGroup = c.CountGroup
+		case len(c.Counts) > 0:
+			counted, _ := catalogue.Resolve(c.Counts)
+			if len(counted) == 1 {
+				r.matchedSID = counted[0]
+			}
+		}
+		out = append(out, r)
+	}
+	return out
+}
 
 // catalogueRules are the root rule, the category rules and a rule per row
 // that has a parent.
@@ -49,8 +97,9 @@ func catalogueRules() []rule {
 
 // source is everything the pack is built from.
 type source struct {
-	rules   []rule // in offset order
-	vectors []Vector
+	rules     []rule // in offset order
+	vectors   []Vector
+	sequences []Sequence
 }
 
 func sources() (*source, error) {
@@ -66,7 +115,11 @@ func sources() (*source, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &source{rules: rules, vectors: vectors}, nil
+	sequences, err := buildSequences(rules)
+	if err != nil {
+		return nil, err
+	}
+	return &source{rules: rules, vectors: vectors, sequences: sequences}, nil
 }
 
 var (
@@ -92,6 +145,11 @@ func checkRules(rules []rule) error {
 	}
 	for _, r := range rules {
 		where := fmt.Sprintf("rule offset %d", r.offset)
+		if r.correlation {
+			if err := checkCorrelation(r, byOffset); err != nil {
+				return fmt.Errorf("%s: %w", where, err)
+			}
+		}
 		if r.parent != catalogue.NoParent {
 			if _, ok := byOffset[r.parent]; !ok {
 				return fmt.Errorf("%s: parent %d is no rule of the pack", where, r.parent)
@@ -108,7 +166,7 @@ func checkRules(rules []rule) error {
 		if err := checkDescription(r.description); err != nil {
 			return fmt.Errorf("%s: %w", where, err)
 		}
-		if len(r.match) == 0 {
+		if len(r.match) == 0 && !r.correlation {
 			return fmt.Errorf("%s: matches nothing", where)
 		}
 		for _, p := range r.match {
@@ -137,6 +195,79 @@ func checkRules(rules []rule) error {
 				return fmt.Errorf("%s: MITRE id %q", where, m)
 			}
 		}
+	}
+	return nil
+}
+
+// maxIfSID is the longest if_sid the pack writes, well below where Wazuh
+// cuts it.
+const maxIfSID = 1000
+
+var (
+	clockTime    = regexp.MustCompile(`^!?[0-2][0-9]:[0-5][0-9] - [0-2][0-9]:[0-5][0-9]$`)
+	clockWeekday = regexp.MustCompile(`^[a-z]+(?: - [a-z]+)?$`)
+	listFile     = regexp.MustCompile(`^neodesk-[a-z]+(?:-[a-z]+)*$`)
+)
+
+// checkCorrelation refuses a correlation rule Wazuh would read otherwise
+// than written, or drop: parents and the rule it follows must be rules
+// of the pack loaded before it, names and patterns must stay out of the
+// XML's way.
+func checkCorrelation(r rule, byOffset map[int]rule) error {
+	if r.parent != catalogue.NoParent || len(r.parents) == 0 {
+		return fmt.Errorf("a correlation rule hangs on no rules")
+	}
+	if !catalogue.CorrelationBlock().Contains(r.offset) {
+		return fmt.Errorf("outside the block of correlation rules")
+	}
+	for _, p := range r.parents {
+		if q, ok := byOffset[p]; !ok || p >= r.offset || q.correlation {
+			return fmt.Errorf("hangs on %d, which is no rule of the catalogue", p)
+		}
+	}
+	if m := r.matchedSID; m != catalogue.NoParent {
+		if _, ok := byOffset[m]; !ok || m >= r.offset {
+			return fmt.Errorf("follows %d, which is no earlier rule of the pack", m)
+		}
+	}
+	// Wazuh cuts a longer if_sid (error 1104, measured on 4.14.11 with
+	// about 2000 bytes); hang on a group instead
+	if r.onGroup == "" && len(r.parents)*8 > maxIfSID {
+		return fmt.Errorf("an if_sid of %d rules is longer than %d bytes: hang on a group (OnGroup)", len(r.parents), maxIfSID)
+	}
+	if r.onGroup != "" && !groupName.MatchString(r.onGroup) {
+		return fmt.Errorf("group %q", r.onGroup)
+	}
+	if r.frequency == 1 || r.frequency < 0 || r.frequency > 9999 || r.timeframe < 0 {
+		return fmt.Errorf("frequency %d, time frame %d", r.frequency, r.timeframe)
+	}
+	if r.frequency > 0 && r.matchedSID == catalogue.NoParent && r.matchedGroup == "" {
+		return fmt.Errorf("counts without naming what")
+	}
+	if (r.matchedSID != catalogue.NoParent || r.matchedGroup != "") && r.timeframe == 0 {
+		return fmt.Errorf("counts without a time frame")
+	}
+	if r.matchedGroup != "" && !groupName.MatchString(r.matchedGroup) {
+		return fmt.Errorf("group %q", r.matchedGroup)
+	}
+	for _, f := range append(append([]string(nil), r.same...), r.diff...) {
+		if !fieldName.MatchString(f) {
+			return fmt.Errorf("field name %q", f)
+		}
+	}
+	for _, p := range r.patterns {
+		if !fieldName.MatchString(p.Field) || strings.ContainsAny(p.Pattern, "<>&") || p.Pattern == "" {
+			return fmt.Errorf("pattern %q on %q", p.Pattern, p.Field)
+		}
+	}
+	for _, l := range r.lists {
+		if !fieldName.MatchString(l.Field) || !listFile.MatchString(l.List) ||
+			(l.Lookup != catalogue.MatchKey && l.Lookup != catalogue.NotMatchKey) {
+			return fmt.Errorf("list check %+v", l)
+		}
+	}
+	if r.time != "" && !clockTime.MatchString(r.time) || r.weekday != "" && !clockWeekday.MatchString(r.weekday) {
+		return fmt.Errorf("time %q or weekday %q", r.time, r.weekday)
 	}
 	return nil
 }
@@ -202,13 +333,24 @@ func pcreLiteral(s string) string {
 // else. \z, not $, which would also take the value with a newline after it.
 func anchored(value string) string { return "^" + pcreLiteral(value) + `\z` }
 
-// rulesXML writes the rules file without its header.
-func rulesXML(rules []rule, base int) []byte {
+// rulesXML writes the rules file without its header: the catalogue's
+// rules, or with correlation the correlation rules.
+func rulesXML(all []rule, base int, correlation bool) []byte {
+	var rules []rule
+	for _, r := range all {
+		if r.correlation == correlation {
+			rules = append(rules, r)
+		}
+	}
 	var b strings.Builder
 	b.WriteString("<group name=\"neodesk,\">\n")
 	for i, r := range rules {
 		if i > 0 {
 			b.WriteByte('\n')
+		}
+		if r.correlation {
+			writeCorrelation(&b, r, base)
+			continue
 		}
 		fmt.Fprintf(&b, "  <rule id=\"%d\" level=\"%d\">\n", base+r.offset, r.level)
 		if r.parent != catalogue.NoParent {
@@ -221,21 +363,77 @@ func rulesXML(rules []rule, base int) []byte {
 			}
 			fmt.Fprintf(&b, "    <field name=\"%s\" type=\"pcre2\"%s>%s</field>\n", p.Field, negate, anchored(p.Value))
 		}
-		fmt.Fprintf(&b, "    <description>%s</description>\n", r.description)
-		if len(r.mitre) > 0 {
-			b.WriteString("    <mitre>\n")
-			for _, m := range r.mitre {
-				fmt.Fprintf(&b, "      <id>%s</id>\n", m)
-			}
-			b.WriteString("    </mitre>\n")
-		}
-		if groups := append(append([]string(nil), r.groups[1:]...), complianceGroups(r.compliance)...); len(groups) > 0 {
-			fmt.Fprintf(&b, "    <group>%s,</group>\n", strings.Join(groups, ","))
-		}
-		b.WriteString("  </rule>\n")
+		writeTail(&b, r)
 	}
 	b.WriteString("</group>\n")
 	return []byte(b.String())
+}
+
+// writeTail writes a rule's description, MITRE ids and groups and closes
+// it.
+func writeTail(b *strings.Builder, r rule) {
+	fmt.Fprintf(b, "    <description>%s</description>\n", r.description)
+	if len(r.mitre) > 0 {
+		b.WriteString("    <mitre>\n")
+		for _, m := range r.mitre {
+			fmt.Fprintf(b, "      <id>%s</id>\n", m)
+		}
+		b.WriteString("    </mitre>\n")
+	}
+	if groups := append(append([]string(nil), r.groups[1:]...), complianceGroups(r.compliance)...); len(groups) > 0 {
+		fmt.Fprintf(b, "    <group>%s,</group>\n", strings.Join(groups, ","))
+	}
+	b.WriteString("  </rule>\n")
+}
+
+// writeCorrelation writes a correlation rule. Wazuh 4.x counts with
+// frequency and timeframe on the rule, if_matched_sid (one id) or
+// if_matched_group, same_field and different_field on dynamic fields;
+// lists are looked up by their path in etc/lists, which ossec.conf must
+// declare.
+func writeCorrelation(b *strings.Builder, r rule, base int) {
+	attrs := ""
+	if r.frequency > 0 {
+		attrs += fmt.Sprintf(" frequency=\"%d\"", r.frequency)
+	}
+	if r.timeframe > 0 {
+		attrs += fmt.Sprintf(" timeframe=\"%d\"", r.timeframe)
+	}
+	fmt.Fprintf(b, "  <rule id=\"%d\" level=\"%d\"%s>\n", base+r.offset, r.level, attrs)
+	if r.onGroup != "" {
+		fmt.Fprintf(b, "    <if_group>%s</if_group>\n", r.onGroup)
+	} else {
+		ids := make([]string, len(r.parents))
+		for i, p := range r.parents {
+			ids[i] = strconv.Itoa(base + p)
+		}
+		fmt.Fprintf(b, "    <if_sid>%s</if_sid>\n", strings.Join(ids, ", "))
+	}
+	if r.matchedSID != catalogue.NoParent {
+		fmt.Fprintf(b, "    <if_matched_sid>%d</if_matched_sid>\n", base+r.matchedSID)
+	}
+	if r.matchedGroup != "" {
+		fmt.Fprintf(b, "    <if_matched_group>%s</if_matched_group>\n", r.matchedGroup)
+	}
+	for _, f := range r.same {
+		fmt.Fprintf(b, "    <same_field>%s</same_field>\n", f)
+	}
+	for _, f := range r.diff {
+		fmt.Fprintf(b, "    <different_field>%s</different_field>\n", f)
+	}
+	for _, p := range r.patterns {
+		fmt.Fprintf(b, "    <field name=\"%s\" type=\"pcre2\">%s</field>\n", p.Field, p.Pattern)
+	}
+	for _, l := range r.lists {
+		fmt.Fprintf(b, "    <list field=\"%s\" lookup=\"%s\">etc/lists/%s</list>\n", l.Field, l.Lookup, l.List)
+	}
+	if r.time != "" {
+		fmt.Fprintf(b, "    <time>%s</time>\n", r.time)
+	}
+	if r.weekday != "" {
+		fmt.Fprintf(b, "    <weekday>%s</weekday>\n", r.weekday)
+	}
+	writeTail(b, r)
 }
 
 // decodersXML writes the decoder file without its header.
@@ -268,6 +466,11 @@ func (s *source) build(base int) (bodies, string, error) {
 	if err != nil {
 		return bodies{}, "", err
 	}
-	b := bodies{decoders: decodersXML(), rules: rulesXML(s.rules, base), vectors: vectors}
+	sequences, err := sequencesJSONL(s.sequences)
+	if err != nil {
+		return bodies{}, "", err
+	}
+	b := bodies{decoders: decodersXML(), rules: rulesXML(s.rules, base, false), correlation: rulesXML(s.rules, base, true),
+		vectors: vectors, sequences: sequences, lists: listBodies()}
 	return b, contentHash(b), nil
 }

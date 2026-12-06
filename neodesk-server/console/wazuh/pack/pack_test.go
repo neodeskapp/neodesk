@@ -282,7 +282,7 @@ func TestAwkwardRules(t *testing.T) {
 	if err := checkRules(ok); err != nil {
 		t.Fatal(err)
 	}
-	data := rulesXML(ok, 117000)
+	data := rulesXML(ok, 117000, false)
 	parsed := parseRules(t, data)
 	if len(parsed.Rules) != 2 {
 		t.Fatalf("%d rules", len(parsed.Rules))
@@ -405,6 +405,15 @@ func TestMarker(t *testing.T) {
 				t.Errorf("%s doesn't load right after Wazuh's rule templates", f.Name)
 			}
 		}
+		if f.Kind == Correlation && (first != Marker || !strings.HasPrefix(f.Name, "0012-neodesk_")) {
+			t.Errorf("%s starts with %q", f.Name, first)
+		}
+		if !Ours(f.Name, f.Data) {
+			t.Errorf("%s is not taken for the pack's", f.Name)
+		}
+		if Ours(f.Name, []byte("someone else's\n")) {
+			t.Errorf("a file %s of someone else is taken for the pack's", f.Name)
+		}
 	}
 	var m manifest
 	if err := json.Unmarshal(file(t, p, ManifestFile), &m); err != nil || m.Name != ManifestName {
@@ -446,17 +455,66 @@ func TestManifest(t *testing.T) {
 		m.RuleIDs.First != 117000 || m.RuleIDs.Last != 117999 || m.Wazuh.Min != MinWazuh || m.EventSchema != 1 {
 		t.Errorf("manifest %+v", m)
 	}
-	if len(m.Files) != 3 {
-		t.Fatalf("files %+v", m.Files)
-	}
-	for i, want := range []struct {
+	type want struct {
 		name string
 		kind Kind
 		dir  string
-	}{{DecodersFile, Decoders, "etc/decoders"}, {RulesFile, Rules, "etc/rules"}, {VectorsFile, Vectors, ""}} {
+	}
+	wants := []want{{DecodersFile, Decoders, "etc/decoders"}, {RulesFile, Rules, "etc/rules"}, {CorrelationFile, Correlation, "etc/rules"}}
+	for _, l := range catalogue.Lists() {
+		wants = append(wants, want{l.Name, List, "etc/lists"})
+	}
+	wants = append(wants, want{VectorsFile, Vectors, ""}, want{SequencesFile, Sequences, ""})
+	if len(m.Files) != len(wants) {
+		t.Fatalf("files %+v", m.Files)
+	}
+	for i, w := range wants {
 		f := m.Files[i]
-		if f.Name != want.name || f.Kind != want.kind || f.Dir != want.dir || f.Size != len(file(t, p, want.name)) {
+		if f.Name != w.name || f.Kind != w.kind || f.Dir != w.dir || f.Size != len(file(t, p, w.name)) {
 			t.Errorf("manifest file %+v", f)
+		}
+	}
+	// The keys of version 4 keep their meaning; the new ones count the
+	// correlation rules and sequences and describe each list
+	src, err := sources()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.Installer != Installer || m.Installer < 2 {
+		t.Errorf("installer %d", m.Installer)
+	}
+	if m.Rules+m.CorrelationRules != len(src.rules) || m.CorrelationRules < 7 || m.Vectors != len(src.vectors) || m.Sequences != len(src.sequences) {
+		t.Errorf("rules %d, correlation rules %d, vectors %d, sequences %d", m.Rules, m.CorrelationRules, m.Vectors, m.Sequences)
+	}
+	if len(m.Lists) != len(catalogue.Lists()) {
+		t.Fatalf("lists %+v", m.Lists)
+	}
+	used := map[string]bool{}
+	for i, l := range catalogue.Lists() {
+		ml := m.Lists[i]
+		if ml.Name != l.Name || ml.Path != "etc/lists/"+l.Name || ml.KeyPattern != l.KeyPattern || ml.ValuePattern != l.ValuePattern ||
+			ml.Maintained != l.Maintained || ml.UsedBy == nil {
+			t.Errorf("manifest list %+v", ml)
+		}
+		for _, id := range ml.UsedBy {
+			if !strings.Contains(string(file(t, p, CorrelationFile)), fmt.Sprintf("<rule id=\"%d\"", id)) {
+				t.Errorf("list %s used by %d, which is no correlation rule", l.Name, id)
+			}
+		}
+		used[l.Name] = len(ml.UsedBy) > 0
+	}
+	if !used[catalogue.ListCriticalDevices] || !used[catalogue.ListWorkHours] {
+		t.Errorf("used lists %v", used)
+	}
+	// The manifest has every key of version 4, so the installer in NeoDesk
+	// can keep reading it
+	var raw map[string]any
+	if err := json.Unmarshal(file(t, p, ManifestFile), &raw); err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"name", "version", "sha256", "event_schema", "wazuh", "base", "rule_ids", "rules", "vectors", "files"} {
+		if _, ok := raw[k]; !ok {
+			t.Errorf("manifest lost the key %s", k)
 		}
 	}
 	entries, err := parseVersions(versionsTSV)
