@@ -379,6 +379,17 @@ test('reviews a Wazuh agent suggestion and shows the linked agent only with the 
 		await expect(panel.getByText('Connected', { exact: true })).toBeVisible();
 		await expect(panel.getByText('Confirmed suggestion')).toBeVisible();
 
+		await data(await call('PUT', `${base}/${connection}/agents/001/link`, { device_id: '900100002' }));
+		await data(await call('POST', `${base}/${connection}/fields`, {}));
+		for (const [choice, name] of [
+			['Disconnected', 'demo-reception-02'],
+			['No agent', 'demo-accounts-01']
+		]) {
+			await page.goto(`${UI}/devices?f=${encodeURIComponent(`wazuh_agent:eq:${choice}`)}`);
+			await expect(page.getByRole('row').filter({ hasText: name })).toBeVisible();
+			await expect(page.getByRole('row').filter({ hasText: 'demo-reception-01' })).toHaveCount(0);
+		}
+
 		const operator = await browser.newContext({ baseURL, storageState: authFile('operator') });
 		try {
 			const restricted = await operator.newPage();

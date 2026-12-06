@@ -6,7 +6,8 @@ import {
 	agentFilters,
 	coverageHref,
 	applySuggestionOutcomes,
-	suggestionReason
+	suggestionReason,
+	wazuhDashboardHref
 } from '#lib/integrations/wazuh/agents.ts';
 
 const device = { id: '900100001' } as PanelDevice;
@@ -54,6 +55,13 @@ describe('Wazuh agents', () => {
 		expect(suggestionReason(['host_name', 'label', 'address'])).toBe('label');
 		expect(suggestionReason(['host_name', 'address'])).toBe('host_name_address');
 		expect(suggestionReason(['short_name'])).toBe('short_name');
+	});
+
+	it('opens the agent in a dashboard installed at a subpath and rejects unsafe addresses', () => {
+		expect(wazuhDashboardHref('https://wazuh.example/ops/app/wz-home#/home', '001')).toBe(
+			'https://wazuh.example/ops/app/endpoints-summary#/agents?tab=welcome&agent=001'
+		);
+		expect(wazuhDashboardHref('javascript:alert(1)', '001')).toBe('');
 	});
 
 	it('removes each successful bulk confirmation and preserves row-level conflicts', () => {

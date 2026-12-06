@@ -20,7 +20,7 @@ import {
 	type DeviceStats,
 	type ServerStatus
 } from '#lib/api/dashboard.ts';
-import { getAgentCoverage, listConnections } from '#lib/api/wazuh.ts';
+import { getAgentCoverage, listConnections, type Connection } from '#lib/api/wazuh.ts';
 import { agentSyncOn, coverageItems } from '#lib/integrations/wazuh/agents.ts';
 import { readClientHost, serverProblem, writeClientHost } from '#lib/devices-area/dashboard.ts';
 
@@ -57,7 +57,7 @@ export class DashboardData {
 
 	readonly problem = $derived(this.statusKnown ? serverProblem(this.status) : null);
 
-	wazuhConnections = $state.raw<string[]>([]);
+	wazuhConnections = $state.raw<Pick<Connection, 'id' | 'scope'>[]>([]);
 	wazuhCounts = $state.raw<ReturnType<typeof coverageItems>[]>();
 	wazuhFailed = $state(false);
 	#wazuhWanted = false;
@@ -121,9 +121,9 @@ export class DashboardData {
 	async #fetchWazuh(): Promise<void> {
 		try {
 			const { connections } = await listConnections();
-			this.wazuhConnections = connections.filter(agentSyncOn).map((connection) => connection.id);
+			this.wazuhConnections = connections.filter(agentSyncOn).map(({ id, scope }) => ({ id, scope }));
 			if (this.#wazuhWanted) {
-				const answers = await Promise.all(this.wazuhConnections.map((id) => getAgentCoverage(id)));
+				const answers = await Promise.all(this.wazuhConnections.map(({ id }) => getAgentCoverage(id)));
 				this.wazuhCounts = answers.map(coverageItems);
 			}
 			this.wazuhFailed = false;

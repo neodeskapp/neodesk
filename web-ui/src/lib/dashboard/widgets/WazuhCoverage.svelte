@@ -3,6 +3,7 @@
 	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { agentsHref, coverageHref, type CoverageItem } from '#lib/integrations/wazuh/agents.ts';
+	import { canListScopedDevices } from '#lib/integrations/wazuh/scoped-devices.ts';
 	import { link } from '#lib/nav.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import States from '#lib/ui/States.svelte';
@@ -11,7 +12,7 @@
 	let { widget, data }: WidgetProps = $props();
 	const uid = $props.id();
 	const metrics: CoverageItem[] = ['linked', 'without_agent', 'disconnected', 'outdated'];
-	const connection = $derived(data.wazuhConnections.length === 1 ? (data.wazuhConnections[0] ?? '') : '');
+	const connection = $derived(data.wazuhConnections.length === 1 ? (data.wazuhConnections[0]?.id ?? '') : '');
 	$effect(() => untrack(() => data.wantWazuh()));
 </script>
 
@@ -25,7 +26,7 @@
 			{#each metrics as metric (metric)}
 				{@const count = formatNumber(data.wazuhCounts.reduce((sum, item) => sum + item[metric], 0))}
 				<li>
-					{#if metric !== 'without_agent' || can('device.view')}
+					{#if metric !== 'without_agent' || data.wazuhConnections.some( (item) => canListScopedDevices(item, can) )}
 						<a href={link(coverageHref(connection, metric))}
 							><strong>{count}</strong> {t(`wazuh_agents.coverage_${metric}`)}</a
 						>
@@ -43,7 +44,7 @@
 <style>
 	ul {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--space-3);
 		padding: 0;
 		margin: 0;

@@ -93,7 +93,7 @@ export function wazuhDashboardHref(address: string, agentID: string): string {
 	try {
 		const url = new URL(address);
 		if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return '';
-		url.pathname = `${url.pathname.replace(/\/$/, '')}/app/endpoints-summary`;
+		url.pathname = `${url.pathname.replace(/\/app\/[^/]+\/?$/, '').replace(/\/$/, '')}/app/endpoints-summary`;
 		url.search = '';
 		url.hash = `/agents?tab=welcome&agent=${encodeURIComponent(agentID)}`;
 		return url.href;

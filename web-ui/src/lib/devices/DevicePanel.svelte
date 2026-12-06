@@ -34,6 +34,7 @@
 -->
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { getDevice, type DeviceDetail } from '#lib/api/devices.ts';
 	import { getDeviceAgents, type DeviceAgents } from '#lib/api/wazuh.ts';
 	import { heldDevices, type HeldDevice } from '#lib/api/maintenance.ts';
@@ -314,6 +315,14 @@
 		closeDevice();
 	}
 
+	async function reviewSuggestions(href: string) {
+		if (form?.busy || (form?.dirty && !(await confirmDiscard()))) return;
+		// Close after leaving /devices so its panel URL cannot trigger a history step.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- SecurityTab resolves the console link
+		await goto(href);
+		closeDevice();
+	}
+
 	/**
 	 * Run an action. When it opens a sheet, that sheet replaces the panel;
 	 * once the action is done the panel comes back and the action's button
@@ -459,7 +468,7 @@
 						{:else if cur === 'fields'}
 							<FieldsTab device={d} {data} />
 						{:else if cur === 'security' && security}
-							<SecurityTab {id} agents={security.agents} />
+							<SecurityTab {id} agents={security.agents} onreview={reviewSuggestions} />
 						{:else if cur === 'actions'}
 							<ActionsTab device={d} {run} onedit={startEdit} />
 						{/if}

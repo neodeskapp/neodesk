@@ -58,7 +58,14 @@ export async function wazuhFixture(hosts: string[], labelDeviceId?: string) {
 		if (labelDeviceId) {
 			const labels = await recorded('agent_labels');
 			labels.body.data.labels = [{ key: 'neodesk.device_id', value: labelDeviceId, hidden: 'no' }];
-			routes.set('GET /agents', await recorded('agents_three'));
+			const agents = await recorded('agents_three');
+			const items = agents.body.data.affected_items as { id: string; status: string; version?: string }[];
+			const disconnected = items.find((item) => item.id === '001');
+			if (disconnected) {
+				disconnected.status = 'disconnected';
+				disconnected.version = 'Wazuh v4.10.5';
+			}
+			routes.set('GET /agents', agents);
 			routes.set('GET /agents/002/config/agent/labels', labels);
 		}
 		const server = https.createServer({ cert, key }, (request, response) => {

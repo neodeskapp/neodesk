@@ -12,7 +12,7 @@
 	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
-	import { can } from '#lib/state/session.svelte.ts';
+	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import FormSection from '#lib/ui/FormSection.svelte';
@@ -21,7 +21,8 @@
 	import Switch from '#lib/ui/Switch.svelte';
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import { agentsHref, agentSyncOn, coverageHref, coverageItems, type CoverageItem } from './agents.ts';
-	import LastContact from './LastContact.svelte';
+	import { canListScopedDevices } from './scoped-devices.ts';
+	import Time from '#lib/ui/Time.svelte';
 
 	let { connection, onchange }: { connection: Connection; onchange: () => void } = $props();
 	let saved = $state.raw(untrack(() => connection));
@@ -34,7 +35,7 @@
 	let coverageError = $state('');
 	let fieldsError = $state('');
 	const dirty = $derived(enabled !== saved.sync.agents || group.trim() !== saved.agent_group);
-	const disabled = $derived(saved.orphaned || connection.setup_running || busy);
+	const disabled = $derived(!canWrite('server.config') || saved.orphaned || connection.setup_running || busy);
 	const metrics: CoverageItem[] = [
 		'without_agent',
 		'unlinked',
@@ -149,9 +150,9 @@
 			<Button size="sm" onclick={() => void load(saved.id)} {disabled}>{t('actions.refresh')}</Button>
 		{:else if coverage}
 			<p>
-				<strong>{t('wazuh_agents.last_sync')}</strong>
+				<strong>{t('wazuh_agents.last_sync')}</strong>&nbsp;
 				{#if coverage.last_sync_at}
-					<LastContact at={coverage.last_sync_at} /> · {t(
+					<Time value={coverage.last_sync_at} seconds /> · {t(
 						`wazuh_agents.sync_${coverage.last_sync_error ? 'failed' : coverage.last_sync_complete ? 'complete' : 'partial'}`
 					)}
 				{:else}{t('wazuh_agents.sync_never')}{/if}
@@ -177,18 +178,20 @@
 		<Button size="sm" href={link(agentsHref(saved.id))}>{t('wazuh_agents.agents')}</Button>
 		<Button size="sm" href={link(agentsHref(saved.id, { view: 'suggestions' }))}
 			>{t('wazuh_agents.suggestions')}{#if coverage}
-				({formatNumber(coverage.suggestions_open_count)}){/if}</Button
+				&nbsp;({formatNumber(coverage.suggestions_open_count)}){/if}</Button
 		>
 	</div>
 	{#if counts}
 		<ul class="coverage">
 			{#each metrics as metric (metric)}
 				<li>
-					{#if metric !== 'without_agent' || can('device.view')}
+					{#if metric !== 'without_agent' || canListScopedDevices(saved, can)}
 						<a href={link(coverageHref(saved.id, metric))}
-							><strong>{formatNumber(counts[metric])}</strong> {t(`wazuh_agents.coverage_${metric}`)}</a
+							><strong>{formatNumber(counts[metric])}</strong>&nbsp;{t(`wazuh_agents.coverage_${metric}`)}</a
 						>
-					{:else}<strong>{formatNumber(counts[metric])}</strong> {t(`wazuh_agents.coverage_${metric}`)}{/if}
+					{:else}<strong>{formatNumber(counts[metric])}</strong>&nbsp;{t(
+							`wazuh_agents.coverage_${metric}`
+						)}{/if}
 				</li>
 			{/each}
 		</ul>

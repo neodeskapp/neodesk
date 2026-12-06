@@ -4,7 +4,7 @@
 	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
-	import { can } from '#lib/state/session.svelte.ts';
+	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import Table from '#lib/ui/Table.svelte';
@@ -25,7 +25,8 @@
 	let feedback = $state('');
 	let version = $state(0);
 	let tableRegion = $state<HTMLElement>();
-	const disabled = $derived(connection.orphaned || connection.setup_running || busy || loading);
+	const canManage = $derived(canWrite('server.config'));
+	const disabled = $derived(!canManage || connection.orphaned || connection.setup_running || busy || loading);
 	const selected = $derived(rows.filter((row) => selection.has(pairKey(row))));
 	const columns = $derived<Column<Suggestion>[]>([
 		{ id: 'agent', label: t('wazuh_agents.agent'), cell: agent, primary: true },
@@ -33,6 +34,7 @@
 		{ id: 'reason', label: t('wazuh_agents.reason'), cell: reason },
 		{
 			id: 'actions',
+			visible: canManage,
 			label: t('device_detail.tab_actions'),
 			labelHidden: true,
 			cell: actions,
@@ -158,15 +160,17 @@
 {/snippet}
 
 <div class="buttons">
-	<Button
-		size="sm"
-		variant="primary"
-		disabled={disabled || !selected.length}
-		onclick={() => void decide('confirm', selected)}>{t('wazuh_agents.confirm_selected')}</Button
-	>
-	<Button size="sm" disabled={disabled || !selected.length} onclick={() => void decide('reject', selected)}
-		>{t('wazuh_agents.reject_selected')}</Button
-	>
+	{#if canManage}
+		<Button
+			size="sm"
+			variant="primary"
+			disabled={disabled || !selected.length}
+			onclick={() => void decide('confirm', selected)}>{t('wazuh_agents.confirm_selected')}</Button
+		>
+		<Button size="sm" disabled={disabled || !selected.length} onclick={() => void decide('reject', selected)}
+			>{t('wazuh_agents.reject_selected')}</Button
+		>
+	{/if}
 	<Button
 		size="sm"
 		disabled={loading || busy}
@@ -191,7 +195,7 @@
 		error={loadError || null}
 		onretry={() => (version += 1)}
 		emptyText={t('wazuh_agents.suggestions_empty')}
-		selectable
+		selectable={canManage}
 		bind:selection
 		selectAllLabel={t('wazuh_agents.select_page')}
 		selectLabel={(row) =>
@@ -205,7 +209,7 @@
 	{offset}
 	count={rows.length}
 	{total}
-	{disabled}
+	disabled={busy || loading}
 	onpage={(direction) => {
 		actionError = '';
 		feedback = '';

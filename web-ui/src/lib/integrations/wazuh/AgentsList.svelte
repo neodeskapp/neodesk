@@ -10,7 +10,7 @@
 	} from '#lib/api/wazuh.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
-	import { can } from '#lib/state/session.svelte.ts';
+	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
@@ -22,7 +22,8 @@
 	import AgentLinkSheet from './AgentLinkSheet.svelte';
 	import AgentPager from './AgentPager.svelte';
 	import AgentStatus from './AgentStatus.svelte';
-	import LastContact from './LastContact.svelte';
+	import { canListScopedDevices } from './scoped-devices.ts';
+	import Time from '#lib/ui/Time.svelte';
 	import { agentFilters, agentPageSize } from './agents.ts';
 
 	let { connection, filters }: { connection: Connection; filters: AgentFilters } = $props();
@@ -39,6 +40,7 @@
 	let current = $state<AgentFilters>(untrack(() => ({ ...filters })));
 	const all = $derived({ value: '', label: t('wazuh_agents.all') });
 	const disabled = $derived(busy || connection.setup_running || connection.orphaned);
+	const canManage = $derived(canWrite('server.config'));
 	const columns = $derived<Column<WazuhAgent>[]>([
 		{ id: 'name', label: t('wazuh_agents.name'), cell: name, primary: true },
 		{ id: 'id', label: t('wazuh_agents.agent_id'), cell: agentId },
@@ -50,6 +52,7 @@
 		{ id: 'device', label: t('wazuh_agents.linked_device'), cell: device },
 		{
 			id: 'actions',
+			visible: canManage,
 			label: t('device_detail.tab_actions'),
 			labelHidden: true,
 			cell: actions,
@@ -134,7 +137,7 @@
 {#snippet os(row: WazuhAgent)}{[row.os.name || row.os.platform, row.os.version].filter(Boolean).join(' ') ||
 		'—'}{/snippet}
 {#snippet groups(row: WazuhAgent)}{row.groups.join(', ') || '—'}{/snippet}
-{#snippet contact(row: WazuhAgent)}<LastContact at={row.last_keepalive_at} />{/snippet}
+{#snippet contact(row: WazuhAgent)}<Time value={row.last_keepalive_at || null} seconds />{/snippet}
 {#snippet device(row: WazuhAgent)}
 	{#if row.device_id && can('device.view')}<a
 			href={link(`/devices?open=${encodeURIComponent(row.device_id)}`)}>{row.device_name || row.device_id}</a
@@ -144,7 +147,7 @@
 {#snippet actions(row: WazuhAgent)}
 	{#if row.device_id}
 		<Button size="sm" {disabled} onclick={() => void unlink(row)}>{t('wazuh_agents.unlink')}</Button>
-	{:else if !row.manager && !row.gone_at && can('device.view')}
+	{:else if !row.manager && !row.gone_at && canListScopedDevices(connection, can)}
 		<Button size="sm" {disabled} onclick={() => (selected = row)}>{t('wazuh_agents.link_device')}</Button>
 	{/if}
 {/snippet}

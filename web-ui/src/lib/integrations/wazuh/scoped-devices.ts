@@ -2,6 +2,13 @@ import { listDevices } from '#lib/api/devices.ts';
 import { listOrgDevices } from '#lib/api/orgs.ts';
 import { listAgents, type Connection } from '#lib/api/wazuh.ts';
 
+export function canListScopedDevices(
+	connection: Pick<Connection, 'scope'>,
+	can: (permission: string) => boolean
+): boolean {
+	return can('device.view') && (connection.scope === 'server' || can('user.view'));
+}
+
 export async function listScopedDevices(connection: Connection, signal: AbortSignal) {
 	const [devices, members] = await Promise.all([
 		listDevices({}, signal),
