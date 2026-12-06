@@ -11730,6 +11730,8 @@
     "unsupported_shell": "Shell không được hỗ trợ. Được phép: {shells}",
     "input_too_large": "Dữ liệu nhập quá lớn (tối đa {size})",
     "time_format": "{member} phải là thời gian theo RFC 3339 có múi giờ, ví dụ {example}",
-    "min_version_whole_number": "min_version phải là số nguyên từ 0 đến {max}"
+    "min_version_whole_number": "min_version phải là số nguyên từ 0 đến {max}",
+    "wazuh_setup_running": "Một thao tác thiết lập hoặc xóa đang chạy trên kết nối này. Hãy thử lại khi hoàn tất.",
+    "wazuh_connection_changed_meanwhile": "Kết nối đã thay đổi trong lúc đó. Hãy tải lại và thực hiện lại thay đổi."
   }
 }

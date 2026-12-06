@@ -11730,6 +11730,8 @@
     "unsupported_shell": "Shell tidak didukung. Yang diizinkan: {shells}",
     "input_too_large": "Input terlalu besar (maks. {size})",
     "time_format": "{member} harus berupa waktu dalam RFC 3339 dengan zona waktu, misalnya {example}",
-    "min_version_whole_number": "min_version harus bilangan bulat dari 0 sampai {max}"
+    "min_version_whole_number": "min_version harus bilangan bulat dari 0 sampai {max}",
+    "wazuh_setup_running": "Penyiapan atau penghapusan sedang berjalan pada koneksi ini. Coba lagi setelah selesai.",
+    "wazuh_connection_changed_meanwhile": "Koneksi telah berubah sementara itu. Muat ulang lalu ulangi perubahannya."
   }
 }

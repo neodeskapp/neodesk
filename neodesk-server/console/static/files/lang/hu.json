@@ -11730,6 +11730,8 @@
     "unsupported_shell": "Nem támogatott shell. Engedélyezett: {shells}",
     "input_too_large": "A bemenet túl nagy (max. {size})",
     "time_format": "A(z) {member} mezőnek RFC 3339 formátumú, időzónát tartalmazó időnek kell lennie, például {example}",
-    "min_version_whole_number": "A min_version értéke 0 és {max} közötti egész szám lehet"
+    "min_version_whole_number": "A min_version értéke 0 és {max} közötti egész szám lehet",
+    "wazuh_setup_running": "Ezen a kapcsolaton éppen beállítás vagy eltávolítás fut. Próbáld újra, ha befejeződött.",
+    "wazuh_connection_changed_meanwhile": "A kapcsolat közben megváltozott. Töltsd be újra, és ismételd meg a módosítást."
   }
 }

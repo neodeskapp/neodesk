@@ -11724,6 +11724,8 @@
     "unsupported_shell": "サポートされていないシェルです。使用可能: {shells}",
     "input_too_large": "入力が大きすぎます (最大 {size})",
     "time_format": "{member} はタイムゾーン付きの RFC 3339 形式の時刻にしてください (例: {example})",
-    "min_version_whole_number": "min_version は 0 から {max} までの整数にしてください"
+    "min_version_whole_number": "min_version は 0 から {max} までの整数にしてください",
+    "wazuh_setup_running": "この接続ではセットアップまたは削除が実行中です。完了してから再試行してください。",
+    "wazuh_connection_changed_meanwhile": "その間に接続が変更されました。読み込み直して変更をやり直してください。"
   }
 }

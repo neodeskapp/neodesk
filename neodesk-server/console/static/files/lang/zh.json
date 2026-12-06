@@ -11724,6 +11724,8 @@
     "unsupported_shell": "不支持的 shell。允许：{shells}",
     "input_too_large": "输入太大（最大 {size}）",
     "time_format": "{member} 必须是带时区的 RFC 3339 时间，例如 {example}",
-    "min_version_whole_number": "min_version 必须是 0 到 {max} 之间的整数"
+    "min_version_whole_number": "min_version 必须是 0 到 {max} 之间的整数",
+    "wazuh_setup_running": "此连接正在进行设置或删除。完成后请重试。",
+    "wazuh_connection_changed_meanwhile": "在此期间连接已更改。请重新加载并重复更改。"
   }
 }

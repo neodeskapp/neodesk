@@ -11724,6 +11724,8 @@
     "unsupported_shell": "지원되지 않는 셸입니다. 허용: {shells}",
     "input_too_large": "입력이 너무 큽니다(최대 {size})",
     "time_format": "{member}은(는) 시간대가 포함된 RFC 3339 형식의 시간이어야 합니다(예: {example})",
-    "min_version_whole_number": "min_version은 0부터 {max}까지의 정수여야 합니다"
+    "min_version_whole_number": "min_version은 0부터 {max}까지의 정수여야 합니다",
+    "wazuh_setup_running": "이 연결에서 설정 또는 제거가 진행 중입니다. 완료된 후 다시 시도하세요.",
+    "wazuh_connection_changed_meanwhile": "그 사이에 연결이 변경되었습니다. 다시 불러온 후 변경을 반복하세요."
   }
 }

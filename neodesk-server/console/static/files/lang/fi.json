@@ -11730,6 +11730,8 @@
     "unsupported_shell": "Komentotulkkia ei tueta. Sallitut: {shells}",
     "input_too_large": "Syöte on liian suuri (enintään {size})",
     "time_format": "Kentän {member} on oltava aika RFC 3339 -muodossa aikavyöhykkeen kanssa, esimerkiksi {example}",
-    "min_version_whole_number": "min_version on oltava kokonaisluku väliltä 0–{max}"
+    "min_version_whole_number": "min_version on oltava kokonaisluku väliltä 0–{max}",
+    "wazuh_setup_running": "Tälle yhteydelle on käynnissä määritys tai poisto. Yritä uudelleen, kun se on valmis.",
+    "wazuh_connection_changed_meanwhile": "Yhteys on muuttunut sillä välin. Lataa se uudelleen ja toista muutos."
   }
 }

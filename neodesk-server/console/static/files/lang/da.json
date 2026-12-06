@@ -11730,6 +11730,8 @@
     "unsupported_shell": "Shell understøttes ikke. Tilladt: {shells}",
     "input_too_large": "Input for stort (maks. {size})",
     "time_format": "{member} skal være et tidspunkt i RFC 3339 med tidszone, f.eks. {example}",
-    "min_version_whole_number": "min_version skal være et helt tal fra 0 til {max}"
+    "min_version_whole_number": "min_version skal være et helt tal fra 0 til {max}",
+    "wazuh_setup_running": "En opsætning eller fjernelse kører på denne forbindelse. Prøv igen, når den er færdig.",
+    "wazuh_connection_changed_meanwhile": "Forbindelsen er ændret i mellemtiden. Indlæs den igen, og gentag ændringen."
   }
 }

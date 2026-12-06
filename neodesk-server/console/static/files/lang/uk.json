@@ -11888,6 +11888,8 @@
     "unsupported_shell": "Непідтримувана оболонка. Дозволено: {shells}",
     "input_too_large": "Вхідні дані завеликі (макс. {size})",
     "time_format": "{member} має бути часом у форматі RFC 3339 із часовим поясом, наприклад {example}",
-    "min_version_whole_number": "min_version має бути цілим числом від 0 до {max}"
+    "min_version_whole_number": "min_version має бути цілим числом від 0 до {max}",
+    "wazuh_setup_running": "Для цього підключення зараз виконується налаштування або видалення. Спробуйте знову, коли воно завершиться.",
+    "wazuh_connection_changed_meanwhile": "Тим часом підключення змінилося. Завантажте його знову й повторіть зміну."
   }
 }

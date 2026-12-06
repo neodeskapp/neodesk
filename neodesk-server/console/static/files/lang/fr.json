@@ -11728,6 +11728,8 @@
     "unsupported_shell": "Shell non pris en charge. Autorisés : {shells}",
     "input_too_large": "Entrée trop grande ({size} max.)",
     "time_format": "{member} doit être une heure au format RFC 3339 avec un fuseau horaire, par exemple {example}",
-    "min_version_whole_number": "min_version doit être un nombre entier de 0 à {max}"
+    "min_version_whole_number": "min_version doit être un nombre entier de 0 à {max}",
+    "wazuh_setup_running": "Une configuration ou une suppression est en cours sur cette connexion. Réessayez quand elle sera terminée.",
+    "wazuh_connection_changed_meanwhile": "La connexion a changé entre-temps. Rechargez-la et refaites la modification."
   }
 }

@@ -11730,6 +11730,8 @@
     "unsupported_shell": "Skalet stöds inte. Tillåtna: {shells}",
     "input_too_large": "Indata är för stora (max {size})",
     "time_format": "{member} måste vara en tid i RFC 3339 med tidszon, till exempel {example}",
-    "min_version_whole_number": "min_version måste vara ett heltal från 0 till {max}"
+    "min_version_whole_number": "min_version måste vara ett heltal från 0 till {max}",
+    "wazuh_setup_running": "En konfiguration eller borttagning pågår för den här anslutningen. Försök igen när den är klar.",
+    "wazuh_connection_changed_meanwhile": "Anslutningen har ändrats under tiden. Läs in den igen och gör om ändringen."
   }
 }

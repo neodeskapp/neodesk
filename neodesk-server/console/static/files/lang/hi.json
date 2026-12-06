@@ -11730,6 +11730,8 @@
     "unsupported_shell": "असमर्थित शेल। अनुमत: {shells}",
     "input_too_large": "इनपुट बहुत बड़ा है (अधिकतम {size})",
     "time_format": "{member} समय क्षेत्र सहित RFC 3339 में समय होना चाहिए, जैसे {example}",
-    "min_version_whole_number": "min_version 0 से {max} तक की पूर्ण संख्या होनी चाहिए"
+    "min_version_whole_number": "min_version 0 से {max} तक की पूर्ण संख्या होनी चाहिए",
+    "wazuh_setup_running": "इस कनेक्शन पर अभी सेटअप या हटाना चल रहा है। पूरा होने पर फिर से कोशिश करें।",
+    "wazuh_connection_changed_meanwhile": "इस बीच कनेक्शन बदल गया। इसे फिर से लोड करें और बदलाव दोहराएँ।"
   }
 }

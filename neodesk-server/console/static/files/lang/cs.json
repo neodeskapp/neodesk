@@ -11789,6 +11789,8 @@
     "unsupported_shell": "Nepodporovaný shell. Povoleno: {shells}",
     "input_too_large": "Vstup je příliš velký (max. {size})",
     "time_format": "{member} musí být čas ve formátu RFC 3339 s časovou zónou, například {example}",
-    "min_version_whole_number": "min_version musí být celé číslo od 0 do {max}"
+    "min_version_whole_number": "min_version musí být celé číslo od 0 do {max}",
+    "wazuh_setup_running": "Na tomto připojení právě probíhá nastavení nebo odebrání. Zkuste to znovu, až skončí.",
+    "wazuh_connection_changed_meanwhile": "Připojení se mezitím změnilo. Načtěte ho znovu a změnu zopakujte."
   }
 }

@@ -11730,6 +11730,8 @@
     "unsupported_shell": "Desteklenmeyen kabuk. İzin verilenler: {shells}",
     "input_too_large": "Girdi çok büyük (en fazla {size})",
     "time_format": "{member}, saat dilimi içeren RFC 3339 biçiminde bir zaman olmalıdır, örneğin {example}",
-    "min_version_whole_number": "min_version 0 ile {max} arasında bir tam sayı olmalıdır"
+    "min_version_whole_number": "min_version 0 ile {max} arasında bir tam sayı olmalıdır",
+    "wazuh_setup_running": "Bu bağlantıda bir kurulum veya kaldırma işlemi sürüyor. Bittiğinde tekrar dene.",
+    "wazuh_connection_changed_meanwhile": "Bağlantı bu arada değişti. Yeniden yükle ve değişikliği tekrarla."
   }
 }

@@ -11728,6 +11728,8 @@
     "unsupported_shell": "不支援的 shell。允許：{shells}",
     "input_too_large": "輸入太大（最大 {size}）",
     "time_format": "{member} 必須是含時區的 RFC 3339 時間，例如 {example}",
-    "min_version_whole_number": "min_version 必須是 0 到 {max} 之間的整數"
+    "min_version_whole_number": "min_version 必須是 0 到 {max} 之間的整數",
+    "wazuh_setup_running": "此連線正在進行設定或移除。完成後請再試一次。",
+    "wazuh_connection_changed_meanwhile": "在此期間連線已變更。請重新載入並重複變更。"
   }
 }

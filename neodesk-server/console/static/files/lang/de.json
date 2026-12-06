@@ -11724,6 +11724,8 @@
     "unsupported_shell": "Nicht unterstützte Shell. Erlaubt: {shells}",
     "input_too_large": "Eingabe zu groß (max. {size})",
     "time_format": "{member} muss eine Zeit in RFC 3339 mit Zeitzone sein, zum Beispiel {example}",
-    "min_version_whole_number": "min_version muss eine ganze Zahl von 0 bis {max} sein"
+    "min_version_whole_number": "min_version muss eine ganze Zahl von 0 bis {max} sein",
+    "wazuh_setup_running": "Für diese Verbindung läuft gerade eine Einrichtung oder Entfernung. Versuche es erneut, wenn sie fertig ist.",
+    "wazuh_connection_changed_meanwhile": "Die Verbindung wurde inzwischen geändert. Lade sie neu und wiederhole die Änderung."
   }
 }

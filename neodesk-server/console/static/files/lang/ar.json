@@ -11944,6 +11944,8 @@
     "unsupported_shell": "الصدفة غير مدعومة. المسموح: {shells}",
     "input_too_large": "الإدخال كبير جدًا (الحد الأقصى {size})",
     "time_format": "يجب أن يكون {member} وقتًا بصيغة RFC 3339 مع منطقة زمنية، مثل {example}",
-    "min_version_whole_number": "يجب أن يكون min_version عددًا صحيحًا من 0 إلى {max}"
+    "min_version_whole_number": "يجب أن يكون min_version عددًا صحيحًا من 0 إلى {max}",
+    "wazuh_setup_running": "يعمل إعداد أو إزالة على هذا الاتصال الآن. حاول مجددًا عند انتهائه.",
+    "wazuh_connection_changed_meanwhile": "تغيّر الاتصال في هذه الأثناء. حمّله مجددًا وكرّر التغيير."
   }
 }
