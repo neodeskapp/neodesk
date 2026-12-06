@@ -168,14 +168,14 @@ func boards() []board {
 	correlationBuckets, correlations := correlationSeries("")
 	bruteForceBuckets, bruteForce := correlationSeries(catalogue.SignIn)
 	correlationColumns := []column{
-		{field: ruleDescription, label: "Rule", width: 485},
+		{field: ruleDescription, label: "Rule", width: 600},
 		{field: device, label: "Device", width: 146},
-		{field: actor, label: "Account", width: 80},
+		{field: actor, label: "Account", width: 78},
 	}
-	console := column{field: link, label: "Console", width: 137}
+	console := column{field: link, label: "Console", width: 119}
 	latestCorrelations := append(slices.Clone(correlationColumns),
-		column{field: address, label: "Address", width: 99},
-		column{field: "neodesk.session.from_ip", label: "Session IP", width: 101},
+		column{field: address, label: "Address", width: 96},
+		column{field: "neodesk.session.from_ip", label: "Session IP", width: 97},
 		console)
 	latestBruteForce := append(correlationColumns, col(address, "Address"), console)
 
@@ -190,9 +190,9 @@ func boards() []board {
 			{id: "top-devices", title: "Top devices", buckets: []bucket{terms(deviceID, "Device ID", 10)}, latest: col(device, "Device"), pageSize: 5},
 			{id: "top-actors", title: "Top accounts", buckets: []bucket{terms(actor, "Account", 10)}, pageSize: 5},
 			{id: "latest-events", title: "Latest events", columns: []column{
-				{field: eventType, label: "Event", width: 216}, {field: ruleDescription, label: "Rule", width: 467},
-				{field: device, label: "Device", width: 146}, {field: actor, label: "Account", width: 85},
-				{field: link, label: "Console", width: 97},
+				{field: eventType, label: "Event", width: 216}, {field: ruleDescription, label: "Rule", width: 588},
+				{field: device, label: "Device", width: 146}, {field: actor, label: "Account", width: 80},
+				{field: link, label: "Console", width: 105},
 			}, pageSize: 6},
 		}},
 		{"remote-sessions", "NeoDesk remote sessions", "Session starts, connection details, duration, refusals, file transfers and alarms.", []panel{
