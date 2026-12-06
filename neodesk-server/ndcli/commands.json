@@ -3800,6 +3800,28 @@
    ]
   },
   {
+   "name": "devices wazuh",
+   "summary": "Show the Wazuh agents linked to a device, with their state, version and last contact.",
+   "route": "GET /api/devices/{id}/wazuh",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "permission": "device.security_view",
+   "rows": "data.agents",
+   "columns": [
+    "connection_name",
+    "agent_id",
+    "name",
+    "status",
+    "version",
+    "last_keepalive_at",
+    "link_kind"
+   ]
+  },
+  {
    "name": "enrollment approve",
    "summary": "Approve a waiting device.",
    "route": "POST /api/enrollment/approve/{id}",
@@ -12644,6 +12666,250 @@
    "name": "wazuh roles",
    "summary": "Show the API role and the indexer role NeoDesk's Wazuh users need, to create them by hand.",
    "route": "GET /api/integrations/wazuh/roles",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh agents",
+   "summary": "List a connection's Wazuh agents with their state, version and the device each is linked to.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/agents",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "status",
+     "in": "query",
+     "type": "string",
+     "help": "keep these states, comma separated: active, disconnected, pending, never_connected"
+    },
+    {
+     "name": "linked",
+     "in": "query",
+     "type": "string",
+     "help": "yes: only linked agents, no: only agents without a device"
+    },
+    {
+     "name": "link-kind",
+     "in": "query",
+     "type": "string",
+     "help": "how they were linked: reported, registered, label, confirmed or manual",
+     "field": "link_kind"
+    },
+    {
+     "name": "org-id",
+     "in": "query",
+     "type": "string",
+     "help": "the rows of one organization, none for rows of no organization",
+     "field": "org_id"
+    },
+    {
+     "name": "outdated",
+     "in": "query",
+     "type": "string",
+     "help": "yes: only agents older than the manager"
+    },
+    {
+     "name": "gone",
+     "in": "query",
+     "type": "string",
+     "help": "no (default), yes: only agents Wazuh no longer lists, all"
+    },
+    {
+     "name": "search",
+     "in": "query",
+     "type": "string",
+     "help": "part of the agent's ID, name or address, or of the device's ID"
+    },
+    {
+     "name": "offset",
+     "in": "query",
+     "type": "int",
+     "help": "skip this many"
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "how many, at most 500 (default 50)"
+    }
+   ],
+   "rows": "data.agents",
+   "columns": [
+    "agent_id",
+    "name",
+    "status",
+    "version",
+    "ip",
+    "device_id",
+    "link_kind",
+    "last_keepalive_at"
+   ],
+   "description": "The agents as the last sync read them from Wazuh, every 5 minutes. Values Wazuh sent that are not of the expected form are left empty and counted in hidden_count. outdated is true for an agent older than the manager. An agent Wazuh no longer lists is kept for 7 days with gone_at set, then removed.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh agent",
+   "summary": "Show one Wazuh agent of a connection and its link.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/agents/{agent}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    },
+    {
+     "name": "agent",
+     "help": "The agent's ID in Wazuh, like 001 (see wazuh agents)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh link",
+   "summary": "Link a Wazuh agent to a device by hand.",
+   "route": "PUT /api/integrations/wazuh/connections/{id}/agents/{agent}/link",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    },
+    {
+     "name": "agent",
+     "help": "The agent's ID in Wazuh, like 001 (see wazuh agents)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "device",
+     "in": "body",
+     "type": "string",
+     "help": "the device ID",
+     "field": "device_id"
+    }
+   ],
+   "description": "Only a device the connection may see: any device for a connection of the server, the organization's devices for a connection of an organization. A device another agent of the connection is linked to, or an agent that is linked already, is a conflict (409): unlink first. When the agent's label names another device, that label is no longer applied.",
+   "examples": [
+    "neodesk wazuh link <id> 001 --device 123456789"
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh unlink",
+   "summary": "Remove a Wazuh agent's link to its device.",
+   "route": "DELETE /api/integrations/wazuh/connections/{id}/agents/{agent}/link",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    },
+    {
+     "name": "agent",
+     "help": "The agent's ID in Wazuh, like 001 (see wazuh agents)"
+    }
+   ],
+   "description": "A link the sync made from a proof (the agent's label, NeoDesk's registration, the device's own report) is not made again while that proof stays the same, and the device is not suggested for the agent again.",
+   "permission": "server.config",
+   "destructive": true
+  },
+  {
+   "name": "wazuh suggestions",
+   "summary": "List the devices suggested for agents without a link, best first.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/suggestions",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "state",
+     "in": "query",
+     "type": "string",
+     "help": "open (default), rejected or all"
+    },
+    {
+     "name": "offset",
+     "in": "query",
+     "type": "int",
+     "help": "skip this many"
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "how many, at most 500 (default 50)"
+    }
+   ],
+   "rows": "data.suggestions",
+   "columns": [
+    "agent_id",
+    "agent_name",
+    "device_id",
+    "device_name",
+    "score",
+    "reasons",
+    "candidate_count",
+    "state"
+   ],
+   "description": "A suggestion comes from a host name in common (neodesk_name 60: the agent is named <host name>-<device id>; host_name 50; short_name 40: the first part of the name), plus 30 for an address in common. It never links by itself, and never names a device outside the connection's scope. candidate_count above 1 means the agent has several candidates.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh confirm",
+   "summary": "Confirm suggested links: each pair's agent is linked to its device.",
+   "route": "POST /api/integrations/wazuh/connections/{id}/suggestions/confirm",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "Give the pairs with --data '{\"pairs\":[{\"agent_id\":\"001\",\"device_id\":\"123456789\"}]}', at most 500. Each pair is done on its own; outcomes says confirmed, conflict (the device or the agent is linked meanwhile), not_found (no open suggestion of that pair), gone or not_visible for each.",
+   "examples": [
+    "neodesk wazuh confirm <id> --data '{\"pairs\":[{\"agent_id\":\"001\",\"device_id\":\"123456789\"}]}'"
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh reject",
+   "summary": "Reject suggested links; a rejected suggestion is not offered again.",
+   "route": "POST /api/integrations/wazuh/connections/{id}/suggestions/reject",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "Give the pairs with --data '{\"pairs\":[{\"agent_id\":\"001\",\"device_id\":\"123456789\"}]}', at most 500. outcomes says rejected or not_found for each.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh sync",
+   "summary": "Read a connection's agents from Wazuh now and link them, instead of waiting for the next sync.",
+   "route": "POST /api/integrations/wazuh/connections/{id}/sync",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "The answer counts what the sync did and the requests it sent. complete is false when only part of the list could be read; then no agent is marked gone. A sync that is running answers 409.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh coverage",
+   "summary": "Count devices without an agent, agents without a device, disconnected, outdated and never-connected agents.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/coverage",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "For the connection and for each organization (org_id empty: agents a connection of the server has not linked yet). oldest_disconnected_at is the oldest last contact of a disconnected agent.",
    "permission": "server.config"
   }
  ],

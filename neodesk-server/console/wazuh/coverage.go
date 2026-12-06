@@ -332,7 +332,7 @@ type CoverageNumbers struct {
 	Disconnected        int `json:"disconnected_count"`
 	// DisconnectedSince is the oldest last contact of a disconnected
 	// agent: the longest one is disconnected since then.
-	DisconnectedSince httpx.MilliTime `json:"disconnected_since"`
+	DisconnectedSince httpx.MilliTime `json:"oldest_disconnected_at"`
 	Pending           int             `json:"pending_count"`
 	NeverConnected    int             `json:"never_connected_count"`
 	// Outdated agents are older than the manager.

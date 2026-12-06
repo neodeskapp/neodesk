@@ -191,8 +191,11 @@ type SyncResult struct {
 // sync_agents off, or whose organization is missing.
 var ErrSyncOff = errors.New("wazuh: the agent sync is off for this connection")
 
+// ErrSyncRunning is a sync asked while one of the same kind runs.
+var ErrSyncRunning = errors.New("wazuh: a sync of this connection is running")
+
 // SyncAgentsNow runs the agent sync of one connection unless one is
-// running already (ErrBusy), and stores its outcome.
+// running already (ErrSyncRunning), and stores its outcome.
 func (s *Service) SyncAgentsNow(ctx context.Context, connID string) (*SyncResult, error) {
 	c, err := loadConnection(ctx, s.o.DB, connID)
 	if err != nil {
@@ -209,7 +212,7 @@ func (s *Service) SyncAgentsNow(ctx context.Context, connID string) (*SyncResult
 		return nil, err
 	}
 	if !s.claimSync(ctx, connID, SyncAgents, token) {
-		return nil, ErrBusy
+		return nil, ErrSyncRunning
 	}
 	work, cancel := context.WithTimeout(context.WithoutCancel(ctx), agentSyncDeadline)
 	defer cancel()
