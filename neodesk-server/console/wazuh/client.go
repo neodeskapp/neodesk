@@ -2,6 +2,7 @@ package wazuh
 
 import (
 	"context"
+	"errors"
 	"sort"
 	"strconv"
 	"strings"
@@ -36,6 +37,13 @@ type Client interface {
 	OwnPermissions(ctx context.Context) (Grants, error)
 	// Agents reads a page of the agents.
 	Agents(ctx context.Context, q AgentQuery) (*AgentPage, error)
+	// AgentLabels reads the labels a connected agent runs with, from the
+	// agent itself: one request per agent. An agent that is not connected
+	// answers ErrAgentNotActive.
+	AgentLabels(ctx context.Context, id string) (map[string]string, error)
+	// ManagerAgent is the id of the manager's own agent, which every
+	// complete list of the agents holds; "" for a version without one.
+	ManagerAgent() string
 
 	// IngestEvents submits a batch and identifies the lines Wazuh could
 	// not accept. reserve is called for every POST that uses the event
@@ -271,6 +279,10 @@ type AgentQuery struct {
 	// never_connected, disconnected.
 	Status []string
 }
+
+// ErrAgentNotActive is the answer to a request only a connected agent
+// can answer.
+var ErrAgentNotActive = errors.New("wazuh: the agent is not connected")
 
 // MaxAgentPage is the largest page of agents Wazuh answers.
 const MaxAgentPage = 500

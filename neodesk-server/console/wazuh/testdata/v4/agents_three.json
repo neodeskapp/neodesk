@@ -1,0 +1,63 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "affected_items": [
+    {
+     "os": {
+      "arch": "x86_64",
+      "name": "Amazon Linux",
+      "platform": "amzn",
+      "version": "2023"
+     },
+     "registerIP": "127.0.0.1",
+     "name": "wazuh.manager",
+     "status": "active",
+     "version": "Wazuh v4.14.11",
+     "node_name": "node01",
+     "dateAdd": "2026-12-06T05:46:33+00:00",
+     "lastKeepAlive": "9999-12-31T23:59:59+00:00",
+     "ip": "127.0.0.1",
+     "id": "000",
+     "group_config_status": "synced"
+    },
+    {
+     "registerIP": "any",
+     "name": "pc-label-01",
+     "status": "never_connected",
+     "node_name": "unknown",
+     "dateAdd": "2026-12-06T05:49:44+00:00",
+     "ip": "any",
+     "id": "001",
+     "group_config_status": "not synced"
+    },
+    {
+     "os": {
+      "arch": "x86_64",
+      "name": "Amazon Linux",
+      "platform": "amzn",
+      "version": "2023"
+     },
+     "registerIP": "any",
+     "name": "pc-label-02",
+     "status": "active",
+     "version": "Wazuh v4.14.11",
+     "node_name": "node01",
+     "group": [
+      "default"
+     ],
+     "dateAdd": "2026-12-06T05:51:28+00:00",
+     "lastKeepAlive": "2026-12-06T05:56:27+00:00",
+     "ip": "10.213.0.20",
+     "id": "002",
+     "group_config_status": "synced"
+    }
+   ],
+   "total_affected_items": 3,
+   "total_failed_items": 0,
+   "failed_items": []
+  },
+  "message": "All selected agents information was returned",
+  "error": 0
+ }
+}

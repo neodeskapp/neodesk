@@ -48,6 +48,9 @@ type Options struct {
 	// by WAZUH_FILE_GID. Empty uses the process's group.
 	FileGroup string
 	FileLease func() bool
+	// SyncLease reports whether this instance runs the syncs (lease
+	// wazuh-sync); nil always does.
+	SyncLease func() bool
 }
 
 // Service keeps the connections and makes their clients.
@@ -80,6 +83,9 @@ type Service struct {
 	// beforeSettingsWrite runs in Update between reading the row and
 	// writing it (tests)
 	beforeSettingsWrite func()
+	// clientFor makes a connection's client for the syncs; tests replace
+	// it.
+	clientFor func(c *Connection) (Client, error)
 }
 
 // New makes the service. Call Ensure on the database first.
@@ -101,6 +107,8 @@ func New(o Options) *Service {
 		}
 		return 0
 	}
+	s.clientFor = s.Client
+	s.metrics.gauges = s.agentGauges
 	return s
 }
 
@@ -732,6 +740,7 @@ func (s *Service) Delete(ctx context.Context, id string, admin AdminLogin) (*Con
 	if err := affected(s.o.DB.Exec(work, `DELETE FROM wazuh_connections WHERE id = ? AND setup_claim_token = ?`, id, token)); err != nil {
 		return nil, nil, err
 	}
+	forgetConnectionRows(work, s.o.DB, id)
 	s.forget(id)
 	res.Deleted = id
 	return c, res, nil
@@ -812,6 +821,7 @@ func (s *Service) PruneOrganizations(ctx context.Context) {
 			if n, _ := res.RowsAffected(); n == 0 {
 				continue
 			}
+			forgetConnectionRows(ctx, s.o.DB, c.ID)
 			s.forget(c.ID)
 			if s.o.Audit != nil {
 				details := Label(c) + ": deleted with its organization " + c.OrgID + ", missing for a day"

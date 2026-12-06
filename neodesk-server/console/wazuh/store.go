@@ -184,7 +184,7 @@ func Ensure(ctx context.Context, db *store.DB) error {
 			return err
 		}
 	}
-	return nil
+	return ensureAgents(ctx, db)
 }
 
 // addColumn adds a column another instance may be adding at the same

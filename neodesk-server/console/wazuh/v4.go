@@ -410,6 +410,7 @@ var v4Codes = map[int]string{
 	1701: "The agent does not exist.",
 	1703: "This can't be done for the manager (agent 000).",
 	1707: "The agent is not connected.",
+	1740: "The agent is not connected.",
 	1710: "The group does not exist.",
 	3013: "Wazuh runs no cluster.",
 	4000: "Permission denied.",
@@ -937,6 +938,50 @@ func (c *v4) Agents(ctx context.Context, q AgentQuery) (*AgentPage, error) {
 	}
 	return page, nil
 }
+
+// v4ManagerAgent is the manager's own agent: every 4.x manager has it,
+// so a list of the agents without it is not complete (a role narrowed to
+// some agents answers 200 with fewer items, not 403).
+const v4ManagerAgent = "000"
+
+func (c *v4) ManagerAgent() string { return v4ManagerAgent }
+
+// AgentLabels reads GET /agents/{id}/config/agent/labels: the labels of
+// the agent's running configuration, asked of the agent itself. Wazuh
+// answers 1740 for an agent that is not active and 1703 for the manager.
+// Labels in the alerts index lag one keepalive behind a change, and
+// GET /agents doesn't carry them (checked on 4.14.11).
+func (c *v4) AgentLabels(ctx context.Context, id string) (map[string]string, error) {
+	if !agentIDPattern.MatchString(id) {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent id is not one Wazuh gives"}
+	}
+	env, err := c.call(ctx, http.MethodGet, "/agents/"+id+"/config/agent/labels", nil, nil, false)
+	if err != nil {
+		var re *RequestError
+		if errors.As(err, &re) && (re.Code == 1740 || re.Code == 1707 || re.Code == 1703) {
+			return nil, ErrAgentNotActive
+		}
+		return nil, err
+	}
+	var d struct {
+		Labels []struct {
+			Key   string `json:"key"`
+			Value string `json:"value"`
+		} `json:"labels"`
+	}
+	if err := json.Unmarshal(env.Data, &d); err != nil {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the labels can't be read"}
+	}
+	out := make(map[string]string, len(d.Labels))
+	for _, l := range d.Labels {
+		out[l.Key] = l.Value
+	}
+	return out, nil
+}
+
+// agentIDPattern is an agent id as Wazuh 4.x gives them: three digits or
+// more.
+var agentIDPattern = regexp.MustCompile(`^[0-9]{3,9}$`)
 
 // ---- the indexer
 
