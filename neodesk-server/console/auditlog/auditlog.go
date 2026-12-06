@@ -46,6 +46,11 @@ type Entry struct {
 	// TargetUserID is the account the entry is about, when it is about
 	// one: whose password was reset, who was disabled. nil stores NULL.
 	TargetUserID *int64
+	// DeviceID and OrgID are the device and organization the entry is
+	// about (refs.go); empty takes those of the context (WithRefs), and
+	// a device alone its organization. They are kept beside the chain.
+	DeviceID string
+	OrgID    string
 }
 
 // Write stores an entry for the common call: userID 0 stands for no account
@@ -88,7 +93,7 @@ func (l *Log) WriteEntry(ctx context.Context, e Entry) error {
 	}
 	var err error
 	if isChained(ctx, l.db) {
-		_, err = writeChained(ctx, l.db, query, args)
+		_, err = writeChained(ctx, l.db, query, args, refsOf(ctx, l.db, e))
 	} else {
 		_, err = l.db.Exec(ctx, query, args...)
 	}
@@ -110,6 +115,28 @@ func (l *Log) WriteAbout(ctx context.Context, userID, target int64, action, deta
 		e.UserID = &userID
 	}
 	return l.WriteEntry(ctx, e)
+}
+
+// ForDevice is the log for entries about a device: Write and WriteAbout
+// store them with the device and its organization (refs.go).
+func (l *Log) ForDevice(deviceID string) DeviceLog {
+	return DeviceLog{l: l, deviceID: deviceID}
+}
+
+// DeviceLog writes entries about one device (ForDevice).
+type DeviceLog struct {
+	l        *Log
+	deviceID string
+}
+
+// Write stores an entry like Log.Write, about the device.
+func (d DeviceLog) Write(ctx context.Context, userID int64, action, details, ip string) error {
+	return d.l.Write(WithRefs(ctx, d.deviceID, ""), userID, action, details, ip)
+}
+
+// WriteAbout stores an entry like Log.WriteAbout, about the device.
+func (d DeviceLog) WriteAbout(ctx context.Context, userID, target int64, action, details, ip string) error {
+	return d.l.WriteAbout(WithRefs(ctx, d.deviceID, ""), userID, target, action, details, ip)
 }
 
 var errNoDatabase = errors.New("the audit log has no database")

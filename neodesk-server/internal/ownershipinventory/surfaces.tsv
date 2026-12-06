@@ -1831,6 +1831,7 @@ table	alert_rules	console/store	tenant-resource
 table	api_keys	db/sqlite	credential
 table	audit_alarms	console/store	history
 table	audit_chain	console/auditlog/chain	history
+table	audit_refs	console/auditlog/chain	history
 table	audit_connections	console/store	history
 table	audit_files	console/store	history
 table	audit_log	console/store	history

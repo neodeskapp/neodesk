@@ -255,7 +255,7 @@ func (h *handlers) end(w http.ResponseWriter, r *http.Request) {
 	// The computer doesn't allow recording: the audit log says the
 	// session ran unrecorded (or stopped being recorded)
 	if body.Reason == recordings.ReasonDeviceRefused && rec.State == recordings.StateRecording {
-		_ = h.d.Audit.Write(r.Context(), kit.ActorID(r), "recording_refused_by_device",
+		_ = h.d.Audit.ForDevice(rec.DeviceID).Write(r.Context(), kit.ActorID(r), "recording_refused_by_device",
 			fmt.Sprintf("Session to device %s ran unrecorded: the computer doesn't allow recording (Recording %s)", rec.DeviceID, rec.ID), kit.ClientIP(r))
 	}
 	kit.OK(w, r, map[string]any{"recording": done})

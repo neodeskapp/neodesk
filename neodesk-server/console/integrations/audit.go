@@ -142,6 +142,11 @@ type AuditData struct {
 	Username       string  `json:"username,omitempty"`
 	TargetUserID   *int64  `json:"target_user_id"`
 	TargetUsername string  `json:"target_username,omitempty"`
+	// DeviceID and OrgID are the device and organization the entry is
+	// about (auditlog.Refs), "" when it names none; the event's device
+	// and organization are the same.
+	DeviceID string `json:"device_id"`
+	OrgID    string `json:"org_id"`
 }
 
 // AuditEvent is the event of a sealed audit entry.
@@ -156,8 +161,14 @@ func (s *Service) AuditEvent(ctx context.Context, e auditlog.Stored) Event {
 	if e.TargetUserID != nil {
 		data.TargetUsername, _ = s.account(ctx, *e.TargetUserID)
 	}
+	if refs, err := auditlog.RefsOf(ctx, s.o.DB, e.Seq); err == nil {
+		data.DeviceID, data.OrgID = refs.DeviceID, refs.OrgID
+	}
 	ev := Event{Type: ty, Subject: auditSubject(ty, e.Action), Link: AuditLink(),
-		Data: map[string]any{"audit": data}, Key: "audit:" + chainKey(e)}
+		Data: map[string]any{"audit": data}, Key: "audit:" + chainKey(e), OrganizationID: data.OrgID}
+	if data.DeviceID != "" {
+		ev.Device = &Device{ID: data.DeviceID}
+	}
 	if at, err := time.Parse("2006-01-02T15:04:05.000000Z", e.CreatedAt); err == nil {
 		ev.OccurredAt = httpx.TimeOf(at)
 		ev.ID = "evt_" + auditEventID(at, e.Seq)

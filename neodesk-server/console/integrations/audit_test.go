@@ -3,6 +3,7 @@ package integrations
 import (
 	"context"
 	"encoding/json"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -286,6 +287,177 @@ func TestAuditEventsQueueInTheChainsOrderFromEveryInstance(t *testing.T) {
 		}
 		if strings.Join(got, ",") != strings.Join(want, ",") {
 			t.Errorf("queued in the order\n%s\nwant\n%s", strings.Join(got, ","), strings.Join(want, ","))
+		}
+	})
+}
+
+// TestAuditEventsCarryTheirDeviceAndOrganization: an audit entry about a
+// device goes out with the device and its organization, in the event and
+// in its audit block; an entry about nothing has neither. A target scoped
+// to that organization still gets no audit entries.
+func TestAuditEventsCarryTheirDeviceAndOrganization(t *testing.T) {
+	eachAudited(t, func(t *testing.T, db *store.DB, log *auditlog.Log) {
+		ctx := context.Background()
+		s := newService(t, db, &clock{t: time.Unix(1_800_000_000, 0)}, &audit{})
+		forward(t, s)
+		mustExec(t, db, `CREATE TABLE IF NOT EXISTS org_devices (org_id TEXT NOT NULL, device_id TEXT NOT NULL)`)
+		mustExec(t, db, `INSERT INTO org_devices (org_id, device_id) VALUES ('org-a', '111111111')`)
+		all, _ := webhook(t, s, "https://siem.example/all", AuditEntry)
+		if err := log.ForDevice("111111111").Write(ctx, 0, "recording_started", "Recording r1 of device 111111111 started", ""); err != nil {
+			t.Fatal(err)
+		}
+		if err := log.Write(ctx, 0, "settings_update", "Settings changed", ""); err != nil {
+			t.Fatal(err)
+		}
+		forward(t, s)
+		rows, err := db.Query(ctx, `SELECT body FROM integration_events ORDER BY id`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var evs []Event
+		for rows.Next() {
+			var body string
+			_ = rows.Scan(&body)
+			ev, _ := unmarshalEvent([]byte(body))
+			evs = append(evs, ev)
+		}
+		rows.Close()
+		if len(evs) != 2 {
+			t.Fatalf("queued %d events", len(evs))
+		}
+		dev, plain := evs[0], evs[1]
+		if dev.Device == nil || dev.Device.ID != "111111111" || dev.OrganizationID != "org-a" {
+			t.Errorf("entry about the device: device %+v, organization %q", dev.Device, dev.OrganizationID)
+		}
+		if a := auditOf(t, dev); a.DeviceID != "111111111" || a.OrgID != "org-a" || a.Action != "recording_started" {
+			t.Errorf("audit block: %+v", a)
+		}
+		if plain.Device != nil || plain.OrganizationID != "" {
+			t.Errorf("entry about nothing: %+v %q", plain.Device, plain.OrganizationID)
+		}
+		if a := auditOf(t, plain); a.DeviceID != "" || a.OrgID != "" {
+			t.Errorf("audit block of the plain entry: %+v", a)
+		}
+		if !s.InScope(ctx, all.ScopeType, all.ScopeID, dev) || s.InScope(ctx, ScopeOrganization, "org-a", dev) {
+			t.Error("an audit entry of org-a must reach only the target without a scope")
+		}
+	})
+}
+
+// A target an event names gets it whatever its scope, except an audit
+// entry or a sign-in: the webhook sink hands those to targets of the whole
+// console only, also when a router names a scoped one.
+func TestNamedTargetsGetAuditEntriesOnlyWithoutAScope(t *testing.T) {
+	eachWithServer(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		s := newService(t, db, &clock{t: time.Unix(1_800_000_000, 0)}, &audit{})
+		mustExec(t, db, `INSERT INTO organizations (id, name, slug) VALUES ('org1', 'Org 1', 'org1')`)
+		r := newReceiver(t, 200)
+		create := func(name string, scope *string, scopeID *string) string {
+			t.Helper()
+			tg, _, err := s.Create(ctx, Input{Kind: KindWebhook, Name: ptr(name), URL: ptr(r.srv.URL), Events: &[]Type{DeviceOffline},
+				ScopeType: scope, ScopeID: scopeID}, "a")
+			if err != nil {
+				t.Fatal(err)
+			}
+			return tg.ID
+		}
+		whole, scoped := create("whole", nil, nil), create("org", ptr(ScopeOrganization), ptr("org1"))
+		s.AddRouter(func(context.Context, Event) []string { return []string{whole, scoped} })
+		sink := &endpoints{s: s}
+		for ty, want := range map[Type]string{
+			AuditEntry:      whole,
+			SignInFailed:    whole,
+			WorkflowMessage: whole + "," + scoped,
+		} {
+			got, err := sink.Targets(ctx, Event{Type: ty, OrganizationID: "org1"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			sort.Strings(got)
+			w := strings.Split(want, ",")
+			sort.Strings(w)
+			if strings.Join(got, ",") != strings.Join(w, ",") {
+				t.Errorf("%s goes to %v, want %v", ty, got, w)
+			}
+		}
+	})
+}
+
+// An audit entry queued while a target took the whole console doesn't
+// reach it once it is limited to an organization: the rule is checked
+// again as each delivery goes out, for webhooks and syslog targets, and a
+// redelivery is refused the same way.
+func TestAuditScopeIsCheckedAsDeliveriesGoOut(t *testing.T) {
+	eachAudited(t, func(t *testing.T, db *store.DB, log *auditlog.Log) {
+		ctx := context.Background()
+		c := &clock{t: time.Unix(1_800_000_000, 0)}
+		s := newService(t, db, c, &audit{})
+		forward(t, s)
+		r := newReceiver(t, 500, 200, 200)
+		hook, _ := webhook(t, s, r.srv.URL, AuditEntry)
+		// a syslog receiver that is down at first
+		down := listenSyslog(t, "tcp", nil, "")
+		addr := down.addr
+		down.ln.Close()
+		sys := syslogTarget(t, s, "tcp://"+addr, map[string]any{}, AuditEntry)
+		if err := log.Write(ctx, 0, "settings_update", "Settings changed", ""); err != nil {
+			t.Fatal(err)
+		}
+		forward(t, s)
+		step(s)           // both attempts fail: the deliveries wait
+		sent := r.count() // the failed first attempt
+		// both targets are limited after the entry was queued for them
+		mustExec(t, db, `UPDATE integration_targets SET scope_type = 'organization', scope_id = 'org-a'`)
+		l := listenSyslog(t, "tcp", nil, addr)
+		c.add(time.Hour)
+		step(s)
+		time.Sleep(200 * time.Millisecond)
+		if r.count() != sent || len(l.messages()) != 0 {
+			t.Fatalf("a limited target got the audit entry: webhook %d, syslog %d", r.count()-sent, len(l.messages()))
+		}
+		for _, tg := range []*Target{hook, sys} {
+			ds, err := s.Deliveries(ctx, tg.ID, 5)
+			if err != nil || len(ds) != 1 || ds[0].Status != "failed" || !strings.Contains(ds[0].LastError, "gets no audit entries") {
+				t.Fatalf("delivery to %s: %+v %v", tg.Kind, ds, err)
+			}
+			if _, err := s.Redeliver(ctx, ds[0].ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+		c.add(time.Hour)
+		step(s)
+		time.Sleep(200 * time.Millisecond)
+		if r.count() != sent || len(l.messages()) != 0 {
+			t.Errorf("a redelivery reached a limited target: webhook %d, syslog %d", r.count()-sent, len(l.messages()))
+		}
+	})
+}
+
+// An entry's organization is the one its sealed reference names: a device
+// that joins an organization later doesn't move its older entries there.
+func TestAuditEventsKeepTheOrganizationTheyWereSealedWith(t *testing.T) {
+	eachAudited(t, func(t *testing.T, db *store.DB, log *auditlog.Log) {
+		ctx := context.Background()
+		s := newService(t, db, &clock{t: time.Unix(1_800_000_000, 0)}, &audit{})
+		forward(t, s)
+		webhook(t, s, "https://siem.example/all", AuditEntry)
+		mustExec(t, db, `CREATE TABLE IF NOT EXISTS org_devices (org_id TEXT NOT NULL, device_id TEXT NOT NULL)`)
+		if err := log.ForDevice("111111111").Write(ctx, 0, "recording_started", "Recording r1 of device 111111111 started", ""); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := auditlog.Seal(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+		mustExec(t, db, `INSERT INTO org_devices (org_id, device_id) VALUES ('org-b', '111111111')`)
+		forward(t, s)
+		var body string
+		if err := db.QueryRow(ctx, `SELECT body FROM integration_events`).Scan(&body); err != nil {
+			t.Fatal(err)
+		}
+		ev, _ := unmarshalEvent([]byte(body))
+		if ev.Device == nil || ev.Device.ID != "111111111" || ev.OrganizationID != "" {
+			t.Errorf("entry about a device of no organization when sealed: device %+v, organization %q", ev.Device, ev.OrganizationID)
 		}
 	})
 }

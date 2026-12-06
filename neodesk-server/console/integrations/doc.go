@@ -92,7 +92,9 @@
 // The audit feed (audit.go) turns every sealed audit entry into an event,
 // in the order of the audit log's hash chain: sign-in steps as signin.*,
 // the rest as audit.entry, masked as the table holds them and with their
-// chain number and hashes. One instance hands them out (the audit-forward
+// chain number and hashes, and with the device and organization the entry
+// is about (auditlog.Refs, kept beside the chain) as the event's device
+// and organization. They still go only to targets without a scope. One instance hands them out (the audit-forward
 // lease), from a cursor in integration_cursors.
 //
 // # Secrets

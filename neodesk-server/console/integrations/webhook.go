@@ -194,7 +194,10 @@ func (e *endpoints) Targets(ctx context.Context, ev Event) ([]string, error) {
 	}
 	rows.Close()
 	// targets an event names (Router) get it without subscribing, and
-	// whatever their scope: someone picked them for exactly this
+	// whatever their scope: someone picked them for exactly this. Audit
+	// entries and sign-ins are the exception: they name accounts and
+	// actions of the whole console, so they go to a target of the whole
+	// console only, named or not.
 	named := map[string]bool{}
 	for _, route := range e.s.routers() {
 		for _, id := range route(ctx, ev) {
@@ -205,6 +208,9 @@ func (e *endpoints) Targets(ctx context.Context, ev Event) ([]string, error) {
 	for _, t := range all {
 		if _, own := PresetFor(t.Kind).(OwnSink); own {
 			continue // its own sink delivers to it
+		}
+		if isAuditType(ev.Type) && t.ScopeType != ScopeAll {
+			continue
 		}
 		if named[t.ID] || t.Wants(ev.Type) && e.s.InScope(ctx, t.ScopeType, t.ScopeID, ev) {
 			out = append(out, t.ID)
@@ -228,7 +234,22 @@ func (e *endpoints) Deliver(ctx context.Context, d *Delivery, ev Event) Attempt 
 	if !t.Enabled && ev.Type != WebhookTest {
 		return Attempt{Err: "the integration is switched off", Final: true}
 	}
+	if auditOutOfScope(t, ev) {
+		return Attempt{Err: errAuditOutOfScope, Final: true}
+	}
 	return e.s.send(ctx, t, d.ID, ev)
+}
+
+// errAuditOutOfScope ends a delivery of an audit entry or sign-in to a
+// target that has a scope now.
+const errAuditOutOfScope = "the integration is limited to an organization or a device group now and gets no audit entries"
+
+// auditOutOfScope reports whether ev is an audit entry or a sign-in that
+// t may not get: audit events go to targets of the whole console only,
+// checked again as each delivery goes out, so one queued while the target
+// had no scope, or sent again later, doesn't reach it once it has one.
+func auditOutOfScope(t *Target, ev Event) bool {
+	return isAuditType(ev.Type) && t.ScopeType != ScopeAll
 }
 
 // Open opens a target's secrets.

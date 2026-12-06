@@ -88,6 +88,9 @@ func importAllTables(ctx context.Context, db *store.DB, dump any, now func() tim
 		}
 		jobs = append(jobs, &tableJob{name: e.key, cols: cols, rows: rows})
 	}
+	if jobs, res.Skipped, err = auditRefsWithTheLog(ctx, db, live, jobs, res.Skipped); err != nil {
+		return res, err
+	}
 	if err := keepHeldRecordings(ctx, db, live, jobs); err != nil {
 		return res, err
 	}
@@ -102,19 +105,36 @@ func importAllTables(ctx context.Context, db *store.DB, dump any, now func() tim
 			return res, fmt.Errorf("switch foreign keys off: %w", err)
 		}
 		defer func() { _, _ = db.Exec(context.WithoutCancel(ctx), `PRAGMA foreign_keys = ON`) }()
+		done := map[*tableJob]bool{}
 		for _, j := range jobs {
-			j.err = db.InTx(ctx, func(tx *store.Tx) error {
-				if err := j.readCredentials(ctx, tx); err != nil {
-					return err
+			if done[j] {
+				continue
+			}
+			// a table and its unit go in one transaction
+			unit := []*tableJob{j}
+			if j.unit != nil {
+				unit = append(unit, j.unit)
+			}
+			err := db.InTx(ctx, func(tx *store.Tx) error {
+				for _, u := range unit {
+					if err := u.readCredentials(ctx, tx); err != nil {
+						return err
+					}
+					if _, err := tx.Exec(ctx, `DELETE FROM `+quoteIdent(u.name)+u.replaced()); err != nil {
+						return err
+					}
+					if err := writeRows(ctx, tx, u); err != nil {
+						return err
+					}
+					if err := u.endReplacedCredentials(ctx, tx, now); err != nil {
+						return err
+					}
 				}
-				if _, err := tx.Exec(ctx, `DELETE FROM `+quoteIdent(j.name)+j.replaced()); err != nil {
-					return err
-				}
-				if err := writeRows(ctx, tx, j); err != nil {
-					return err
-				}
-				return j.endReplacedCredentials(ctx, tx, now)
+				return nil
 			})
+			for _, u := range unit {
+				u.err, done[u] = err, true
+			}
 		}
 	}
 	for _, j := range jobs {
@@ -122,7 +142,9 @@ func importAllTables(ctx context.Context, db *store.DB, dump any, now func() tim
 			res.Warnings = append(res.Warnings, "Table "+j.name+": "+driverMessage(j.err))
 			continue
 		}
-		res.Restored = append(res.Restored, j.name)
+		if !j.emptied {
+			res.Restored = append(res.Restored, j.name)
+		}
 	}
 	return res, nil
 }
@@ -155,6 +177,49 @@ type tableJob struct {
 	// which dumped rows those are). "" replaces every row.
 	keep string
 	skip func(row any) bool
+	// unit is the table that is restored with this one or not at all
+	unit *tableJob
+	// emptied is a table the dump doesn't have that is emptied with its
+	// unit; it isn't listed as restored
+	emptied bool
+}
+
+// auditRefsWithTheLog makes audit_log and audit_refs one unit of a
+// restore. The references name entries by their chain number, so they fit
+// only the log they were written with: a dump with the log and without
+// references (made before audit_refs existed) empties them, and
+// references without their log are left out.
+func auditRefsWithTheLog(ctx context.Context, db *store.DB, live map[string]bool, jobs []*tableJob, skipped []string) ([]*tableJob, []string, error) {
+	var log, refs *tableJob
+	for _, j := range jobs {
+		switch j.name {
+		case "audit_log":
+			log = j
+		case "audit_refs":
+			refs = j
+		}
+	}
+	switch {
+	case log == nil && refs != nil:
+		out := jobs[:0]
+		for _, j := range jobs {
+			if j != refs {
+				out = append(out, j)
+			}
+		}
+		return out, append(skipped, refs.name), nil
+	case log != nil && refs == nil && live["audit_refs"]:
+		cols, err := tableColumns(ctx, db, "audit_refs")
+		if err != nil {
+			return jobs, skipped, fmt.Errorf("columns of audit_refs: %w", err)
+		}
+		refs = &tableJob{name: "audit_refs", cols: cols, rows: []any{}, emptied: true}
+		jobs = append(jobs, refs)
+	}
+	if log != nil && refs != nil {
+		log.unit, refs.unit = refs, log
+	}
+	return jobs, skipped, nil
 }
 
 // replaced is the WHERE clause of the rows the restore replaces, "" for
@@ -395,34 +460,90 @@ func replacePostgresTables(ctx context.Context, db *store.DB, jobs []*tableJob, 
 			}
 		}
 		kept := func(i int) string { return "backup_kept_" + strconv.Itoa(i) }
+		at := map[*tableJob]int{}
+		for i, j := range order {
+			at[j] = i
+		}
+		// A unit (audit_log with audit_refs) is replaced whole or not at
+		// all: its two deletes in one savepoint, at the place of its child
+		// in the order (audit_log goes before the accounts it names, whose
+		// delete would empty its user_id), and its two writes in one
+		// savepoint, at the place of its last member (after the accounts
+		// are back). When the writes fail, both tables get their rows back
+		// in one savepoint; when that fails too the restore stops and
+		// nothing of it is kept, so a unit never ends up half replaced.
+		unitOf := func(j *tableJob) []*tableJob {
+			if j.unit == nil {
+				return []*tableJob{j}
+			}
+			if at[j] < at[j.unit] {
+				return []*tableJob{j, j.unit}
+			}
+			return []*tableJob{j.unit, j}
+		}
+		save := func(unit []*tableJob) error {
+			for _, u := range unit {
+				if err := u.readCredentials(ctx, tx); err != nil {
+					return err
+				}
+				if _, err := tx.Exec(ctx, `CREATE TEMP TABLE `+kept(at[u])+` ON COMMIT DROP AS SELECT * FROM `+quoteIdent(u.name)+u.replaced()); err != nil {
+					return err
+				}
+				if _, err := tx.Exec(ctx, `DELETE FROM `+quoteIdent(u.name)+u.replaced()); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		fail := func(unit []*tableJob, err error) {
+			unit[0].err = err
+			for _, u := range unit[1:] {
+				u.err = fmt.Errorf("left as it was, as %s could not be restored: %w", unit[0].name, err)
+			}
+		}
+		saved := map[*tableJob]bool{}
 		for i := len(order) - 1; i >= 0; i-- {
 			j := order[i]
-			j.err = inSavepoint(ctx, tx, func() error {
-				if err := j.readCredentials(ctx, tx); err != nil {
-					return err
-				}
-				if _, err := tx.Exec(ctx, `CREATE TEMP TABLE `+kept(i)+` ON COMMIT DROP AS SELECT * FROM `+quoteIdent(j.name)+j.replaced()); err != nil {
-					return err
-				}
-				_, err := tx.Exec(ctx, `DELETE FROM `+quoteIdent(j.name)+j.replaced())
-				return err
-			})
-		}
-		for i, j := range order {
-			if j.err != nil {
+			if saved[j] {
 				continue
 			}
-			j.err = inSavepoint(ctx, tx, func() error {
-				if err := writeRows(ctx, tx, j); err != nil {
-					return err
+			unit := unitOf(j)
+			for _, u := range unit {
+				saved[u] = true
+			}
+			if err := inSavepoint(ctx, tx, func() error { return save(unit) }); err != nil {
+				fail(unit, err)
+			}
+		}
+		for _, j := range order {
+			unit := unitOf(j)
+			if unit[len(unit)-1] != j || j.err != nil || unit[0].err != nil {
+				continue // a unit is written at its last member
+			}
+			err := inSavepoint(ctx, tx, func() error {
+				for _, u := range unit {
+					if err := writeRows(ctx, tx, u); err != nil {
+						return fmt.Errorf("%s: %w", u.name, err)
+					}
+					if err := moveSequences(ctx, tx, u.name); err != nil {
+						return fmt.Errorf("%s: %w", u.name, err)
+					}
 				}
-				return moveSequences(ctx, tx, j.name)
+				return nil
 			})
-			if j.err != nil {
-				_ = inSavepoint(ctx, tx, func() error {
-					_, err := tx.Exec(ctx, `INSERT INTO `+quoteIdent(j.name)+` SELECT * FROM `+kept(i))
-					return err
-				})
+			if err == nil {
+				continue
+			}
+			fail(unit, err)
+			if rerr := inSavepoint(ctx, tx, func() error {
+				for _, u := range unit {
+					if _, err := tx.Exec(ctx, `INSERT INTO `+quoteIdent(u.name)+` SELECT * FROM `+kept(at[u])); err != nil {
+						return err
+					}
+				}
+				return nil
+			}); rerr != nil {
+				return fmt.Errorf("put back %s after a failed restore: %w", unit[0].name, errors.Join(err, rerr))
 			}
 		}
 		for _, j := range order {

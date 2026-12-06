@@ -58,6 +58,19 @@ var chainTables = []struct{ sqlite, postgres string }{
 			anchor_hash TEXT NOT NULL DEFAULT '',
 			updated_ms BIGINT NOT NULL DEFAULT 0
 		)`},
+	// audit_refs: the device and organization an entry is about, by its
+	// chain number, beside the chain and not covered by its hashes
+	// (refs.go)
+	{`CREATE TABLE IF NOT EXISTS audit_refs (
+			seq INTEGER PRIMARY KEY,
+			device_id TEXT NOT NULL DEFAULT '',
+			org_id TEXT NOT NULL DEFAULT ''
+		)`,
+		`CREATE TABLE IF NOT EXISTS audit_refs (
+			seq BIGINT PRIMARY KEY,
+			device_id TEXT NOT NULL DEFAULT '',
+			org_id TEXT NOT NULL DEFAULT ''
+		)`},
 }
 
 var chainColumns = []struct{ name, sqlite, postgres string }{
@@ -309,7 +322,7 @@ const pendingPerWrite = 200
 // writeChained inserts an entry and seals it in one transaction under the
 // chain's lock, after the rows that wait to be sealed. It returns the
 // entry as stored.
-func writeChained(ctx context.Context, db *store.DB, query string, args []any) (Stored, error) {
+func writeChained(ctx context.Context, db *store.DB, query string, args []any, refs Refs) (Stored, error) {
 	var out Stored
 	err := db.InTx(ctx, func(tx *store.Tx) error {
 		if err := lockChain(ctx, tx); err != nil {
@@ -331,7 +344,15 @@ func writeChained(ctx context.Context, db *store.DB, query string, args []any) (
 			return err
 		}
 		if s.Seq == 0 {
-			if _, err = sealOne(ctx, tx, s, h); err != nil {
+			sealed, err := sealOne(ctx, tx, s, h)
+			if err != nil {
+				return err
+			}
+			s.Seq = sealed.Seq
+		}
+		if !refs.empty() {
+			if _, err := tx.Exec(ctx, `INSERT INTO audit_refs (seq, device_id, org_id) VALUES (?, ?, ?)`,
+				s.Seq, refs.DeviceID, refs.OrgID); err != nil {
 				return err
 			}
 		}
@@ -591,6 +612,9 @@ func Prune(ctx context.Context, db *store.DB, days int) (int64, error) {
 			return err
 		}
 		deleted, _ = res.RowsAffected()
+		if _, err := tx.Exec(ctx, `DELETE FROM audit_refs WHERE seq <= ?`, last.Int64); err != nil {
+			return err
+		}
 		_, err = tx.Exec(ctx, `INSERT INTO audit_chain (id, anchor_seq, anchor_hash, updated_ms) VALUES (1, ?, ?, ?)
 			ON CONFLICT (id) DO UPDATE SET anchor_seq = excluded.anchor_seq, anchor_hash = excluded.anchor_hash, updated_ms = excluded.updated_ms`,
 			last.Int64, hash, time.Now().UnixMilli())

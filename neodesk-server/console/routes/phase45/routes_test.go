@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -482,4 +483,38 @@ func TestOldAddressesAfterTheRename(t *testing.T) {
 			t.Errorf("%s %s: %d %s", req[0], req[1], res.Status, res.Body)
 		}
 	}
+}
+
+// A device that enrolls with a template's token only names its ID: the
+// entry says so in its details and has no device reference, so no
+// integration takes the named ID for the device's own.
+func TestTemplateEnrollmentNamesNoDevice(t *testing.T) {
+	storetest.Each(t, func(t *testing.T, db *store.DB) {
+		db = storetest.Prepare(t, db, storetest.GoServerFirst)
+		ctx := context.Background()
+		if err := auditlog.Ensure(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+		w := routetest.New(t, routetest.Options{DB: db})
+		res := w.As("admin").Do("POST", "/api/companion-templates", `{"name":"Front desk"}`)
+		var created struct {
+			Token string `json:"enrollment_token"`
+		}
+		if err := json.Unmarshal([]byte(res.Body), &created); err != nil || created.Token == "" {
+			t.Fatalf("create: %d %s", res.Status, res.Body)
+		}
+		if res := w.SignedOut().Do("POST", "/api/nd/enroll", `{"enrollment_token":"`+created.Token+`","device_id":"700000042"}`); res.Status != http.StatusOK {
+			t.Fatalf("enroll: %d %s", res.Status, res.Body)
+		}
+		if _, err := auditlog.Seal(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+		var entries, refs int
+		if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM audit_log WHERE action = 'device_enrolled' AND chain_seq IS NOT NULL`).Scan(&entries); err != nil || entries != 1 {
+			t.Fatalf("sealed enrolment entries %d %v, want 1", entries, err)
+		}
+		if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM audit_refs WHERE device_id = '700000042'`).Scan(&refs); err != nil || refs != 0 {
+			t.Errorf("references to the named ID: %d %v, want none", refs, err)
+		}
+	})
 }

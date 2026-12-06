@@ -143,11 +143,11 @@ func (h *handlers) guestStart(w http.ResponseWriter, r *http.Request) {
 	})
 	if err != nil {
 		if ref := recordings.IsRefusal(err); ref != nil {
-			_ = h.d.Audit.Write(ctx, 0, "recording_unavailable", fmt.Sprintf("Guest session to device %s through link %s not started: it must be recorded and the recording can't start (%s)", t.id, linkID, ref.Code), kit.ClientIP(r))
+			_ = h.d.Audit.ForDevice(t.id).Write(ctx, 0, "recording_unavailable", fmt.Sprintf("Guest session to device %s through link %s not started: it must be recorded and the recording can't start (%s)", t.id, linkID, ref.Code), kit.ClientIP(r))
 		}
 		h.refuse(w, r, err)
 		return
 	}
-	_ = h.d.Audit.Write(ctx, 0, "recording_started", fmt.Sprintf("Recording %s of device %s started (guest link %s)", rec.ID, t.id, linkID), kit.ClientIP(r))
+	_ = h.d.Audit.ForDevice(t.id).Write(ctx, 0, "recording_started", fmt.Sprintf("Recording %s of device %s started (guest link %s)", rec.ID, t.id, linkID), kit.ClientIP(r))
 	kit.OK(w, r, map[string]any{"recording": rec, "mode": res.Mode, "piece_max_bytes": recordings.MaxPiece, "upload_token": token})
 }

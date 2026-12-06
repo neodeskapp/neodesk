@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/clientaudit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
@@ -40,7 +41,20 @@ func webhookCases(t *testing.T, s *Service) map[Type][]Event {
 		}
 		return ev
 	}
-	return map[Type][]Event{
+	cases := map[Type][]Event{}
+	for action, ty := range signInTypes {
+		if len(cases[ty]) == 0 {
+			cases[ty] = append(cases[ty], s.AuditEvent(ctx, auditlog.Stored{ID: 9, Seq: 9, Hash: "ab", PrevHash: "cd", Action: action,
+				Details: ptr("Username: j***e; method: totp"), IP: ptr("198.51.100.7"), CreatedAt: "2026-12-05T10:15:00.123000Z"}))
+		}
+	}
+	user := int64(7)
+	cases[AuditEntry] = []Event{
+		s.AuditEvent(ctx, auditlog.Stored{ID: 1, Seq: 1, Hash: "ab", PrevHash: "", Action: "settings_update", CreatedAt: "2026-12-05T10:15:00.123000Z"}),
+		s.AuditEvent(ctx, auditlog.Stored{ID: 2, Seq: 2, Hash: "cd", PrevHash: "ab", Action: "user_disabled", UserID: &user, TargetUserID: &user,
+			Details: ptr("Disabled"), IP: ptr("198.51.100.7"), CreatedAt: "2026-12-05T10:15:00.123000Z"}),
+	}
+	for ty, evs := range map[Type][]Event{
 		SessionStarted: {s.sessionStartEvent(ctx, relayed), s.sessionStartEvent(ctx, web)},
 		SessionEnded:   {s.sessionEndEvent(ctx, relayed), s.sessionEndEvent(ctx, web)},
 		SessionFileTransfer: {
@@ -72,7 +86,10 @@ func webhookCases(t *testing.T, s *Service) map[Type][]Event {
 			WaitingS: 3720, Key: "k2"}, 0)},
 		SecurityDeviceTokenRefused: {securityEventOf(Security{Type: SecurityDeviceTokenRefused, Address: "203.0.113.9", Count: 10, Reason: "limit_reached"}, 0),
 			securityEventOf(summaryOf(Security{Type: SecurityDeviceTokenRefused, Reason: "limit_reached"}, true), 5)},
+	} {
+		cases[ty] = evs
 	}
+	return cases
 }
 
 // securityBus is the security event the bridge makes of a kind the
