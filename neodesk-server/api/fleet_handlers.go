@@ -468,6 +468,8 @@ func (s *Server) fleetTaskFrom(w http.ResponseWriter, r *http.Request, body flee
 		problem = "Enter a name"
 	case len(task.Name) > 120:
 		problem = "The name is longer than 120 characters"
+	case task.Type == FleetTypeWazuhAgent:
+		problem = wazuhAgentTaskRefusal
 	case !fleetTaskTypes[task.Type]:
 		problem = "Unknown task type " + strconv.Quote(task.Type)
 	case task.Targets == "":
@@ -697,7 +699,9 @@ func (s *Server) handleGetFleetTask(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleUpdateFleetTask(w http.ResponseWriter, r *http.Request) {
 	task := s.fleetTaskFor(w, r)
-	if task == nil {
+	// A stored wazuh_agent task is refused before any edit applies: a
+	// changed type would make it an ordinary task
+	if task == nil || refuseWazuhAgentTask(w, task) {
 		return
 	}
 	body, ok := readFleetBody(w, r)
@@ -803,7 +807,7 @@ func (s *Server) handleFleetTaskOutput(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleRetryFleetTask(w http.ResponseWriter, r *http.Request) {
 	task := s.fleetTaskFor(w, r)
-	if task == nil {
+	if task == nil || refuseWazuhAgentTask(w, task) {
 		return
 	}
 	fleet := s.db.Fleet()
@@ -843,7 +847,7 @@ func (s *Server) handleRetryFleetTask(w http.ResponseWriter, r *http.Request) {
 // is. A task whose last run is still open answers 409: cancel it first.
 func (s *Server) handleRunFleetTask(w http.ResponseWriter, r *http.Request) {
 	task := s.fleetTaskFor(w, r)
-	if task == nil {
+	if task == nil || refuseWazuhAgentTask(w, task) {
 		return
 	}
 	fleet := s.db.Fleet()
@@ -900,6 +904,7 @@ func (s *Server) handleCancelFleetTask(w http.ResponseWriter, r *http.Request) {
 			run.Output = note
 			if s.finishFleetRun(task, run) {
 				cancelled++
+				s.wazuhRunAnswered(run.DeviceID, run, "", nil)
 			}
 		}
 	}

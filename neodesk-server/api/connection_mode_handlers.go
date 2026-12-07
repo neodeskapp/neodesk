@@ -299,7 +299,10 @@ func connectionModeWire(command *db.ConnectionModeCommand) map[string]any {
 	}
 }
 
-func (s *Server) writeHeartbeatResponse(w http.ResponseWriter, deviceID string, publicResp map[string]any, responseKey *[32]byte) {
+// signer is the device key that authenticated the heartbeat this answers;
+// a wazuh_agent enrolment is sealed only when it is still the device's
+// pinned key.
+func (s *Server) writeHeartbeatResponse(w http.ResponseWriter, deviceID string, publicResp map[string]any, responseKey *[32]byte, signer []byte) {
 	if responseKey == nil {
 		writeJSON(w, http.StatusOK, publicResp)
 		return
@@ -329,6 +332,11 @@ func (s *Server) writeHeartbeatResponse(w http.ResponseWriter, deviceID string, 
 	if push := s.devicePasswordPush(deviceID); push != nil {
 		payload["device_password"] = push
 	}
+	// The enrolment of a wazuh_agent task goes only into the sealed
+	// answer (docs/wazuh-agent-job.md)
+	if commands, ok := payload["telemetry_commands"].([]queuedTelemetryCommand); ok {
+		payload["telemetry_commands"] = s.wazuhEnrolments(deviceID, commands, signer)
+	}
 	var deliverID string
 	if command, err := s.db.DeliverableConnectionModeCommand(deviceID, time.Now().UTC()); err != nil {
 		log.Printf("[api] connection mode delivery for %s: %v", deviceID, err)
@@ -338,7 +346,9 @@ func (s *Server) writeHeartbeatResponse(w http.ResponseWriter, deviceID string, 
 	}
 	envelope, err := s.sealTelemetryResponse(deviceID, payload, *responseKey)
 	if err != nil {
+		// What only the sealed answer may carry stays here
 		delete(publicResp, "companion_update")
+		delete(publicResp, "telemetry_commands")
 		writeJSON(w, http.StatusOK, publicResp)
 		return
 	}

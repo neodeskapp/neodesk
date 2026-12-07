@@ -69,6 +69,9 @@ type fleetState struct {
 	// holds is told of each run of a task that holds the alerts of its
 	// devices (SetFleetHolds); nil for a server without a console
 	holds atomic.Pointer[func(FleetHold)]
+	// wazuh is the console's Wazuh service for wazuh_agent tasks
+	// (SetWazuhAgentJobs); nil for none
+	wazuh atomic.Pointer[wazuhJobsHolder]
 
 	stop     chan struct{}
 	stopOnce sync.Once
@@ -142,9 +145,8 @@ func fleetTimeout(seconds int) int {
 // bus (fleetQueueFailed), after the run's start.
 func (s *Server) queueFleetRun(actor string, task *db.FleetTask, run *db.FleetRun) error {
 	timeout := fleetTimeout(task.Timeout)
-	id, err := s.queueFleetCommand(run.DeviceID, fleetRunCommand, fleetRunArgs{
-		RunID: run.ID, TaskID: task.ID, Type: task.Type, Script: task.Script, Shell: "auto", Timeout: timeout,
-	}, fleetDeliveryWait+time.Duration(timeout)*time.Second)
+	args, wait := fleetCommandArgs(task, run, timeout)
+	id, err := s.queueFleetCommand(run.DeviceID, fleetRunCommand, args, wait)
 	run.ExitCode, run.StartedAt, run.FinishedAt = nil, httpx.Time{}, httpx.Time{}
 	run.TaskType, run.ScriptSHA256 = task.Type, scriptSHA256(task.Script)
 	if err != nil {
@@ -401,6 +403,14 @@ func rfc3339OrNow(value string) string {
 // answer.
 func (s *Server) fleetRunAnswer(deviceID string, commandID int64, status string, raw json.RawMessage) time.Duration {
 	fleet := s.db.Fleet()
+	// The Wazuh service hears of the answer after the lock is let go: it
+	// may queue a task itself
+	var answered *db.FleetRun
+	defer func() {
+		if answered != nil {
+			s.wazuhRunAnswered(deviceID, answered, status, raw)
+		}
+	}()
 	s.fleet.mu.Lock()
 	defer s.fleet.mu.Unlock()
 	run, err := fleet.GetFleetRunByCommand(deviceID, commandID)
@@ -422,6 +432,7 @@ func (s *Server) fleetRunAnswer(deviceID string, commandID int64, status string,
 		if ok, err := fleet.ProgressFleetRun(run); err != nil || !ok {
 			return telemetryCommandTTL // the run ended meanwhile
 		}
+		answered = run
 		_, _ = fleet.RefreshFleetTaskStatus(task.ID)
 		return time.Duration(fleetTimeout(task.Timeout))*time.Second + fleetRunSlack
 	}
@@ -441,6 +452,7 @@ func (s *Server) fleetRunAnswer(deviceID string, commandID int64, status string,
 	if !s.finishFleetRun(task, run) {
 		return 0
 	}
+	answered = run
 	if (run.Status == db.FleetRunFailed || run.Status == db.FleetRunTimeout) && run.Attempt <= task.Retries && run.Batch == task.Batch {
 		_ = s.retryFleetRun("fleet-retry", task, run)
 	}
@@ -475,6 +487,7 @@ func (s *Server) sweepStaleFleetRuns() {
 		if !s.finishFleetRun(task, run) {
 			continue // an answer came first
 		}
+		s.wazuhRunAnswered(run.DeviceID, run, "", nil)
 		if task != nil && run.Attempt <= task.Retries && run.Batch == task.Batch && !wasPending {
 			_ = s.retryFleetRun("fleet-retry", task, run)
 		}

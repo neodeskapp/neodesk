@@ -1163,7 +1163,7 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		// A paused computer reports only that, and gets no commands
 		if body.Paused {
 			s.markPeerPaused(deviceID, clientIP)
-			s.writeHeartbeatResponse(w, deviceID, map[string]any{"modified_at": s.clientBrandingModifiedAt()}, responsePublicKey)
+			s.writeHeartbeatResponse(w, deviceID, map[string]any{"modified_at": s.clientBrandingModifiedAt()}, responsePublicKey, verifiedDeviceKey)
 			return
 		}
 		s.rememberVerifiedIdentity(deviceID, body)
@@ -1230,11 +1230,15 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 	resp := map[string]any{
 		"modified_at": serverModifiedAt,
 	}
-	// Commands carry their arguments, so they go out only in the sealed
-	// answer to a verified heartbeat. pause_report tells the app that
-	// this server takes its paused heartbeats (peer_paused.go).
+	// pause_report tells the app that this server takes its paused
+	// heartbeats (peer_paused.go).
 	if envelopeVerified {
 		resp["pause_report"] = true
+	}
+	// Commands carry their arguments: they are fetched only for an answer
+	// that is sealed to the response key the device signed, and stay
+	// queued otherwise
+	if envelopeVerified && responsePublicKey != nil {
 		if commands := s.telemetryCommandsForDevice(deviceID); len(commands) > 0 {
 			resp["telemetry_commands"] = commands
 		}
@@ -1285,7 +1289,7 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 
 	// connection_mode_command and access_policy are added only inside the
 	// sealed envelope.
-	s.writeHeartbeatResponse(w, deviceID, resp, responsePublicKey)
+	s.writeHeartbeatResponse(w, deviceID, resp, responsePublicKey, verifiedDeviceKey)
 }
 
 const maxStrategyPermissionKeyLength = 64
