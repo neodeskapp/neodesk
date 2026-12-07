@@ -34,6 +34,7 @@
 		type Snooze
 	} from '#lib/api/automation.ts';
 	import { allRuleChannels, listChannels, type ChannelName } from '#lib/api/channels.ts';
+	import { getServerStatus } from '#lib/api/dashboard.ts';
 	import {
 		deleteWindow,
 		endWindow,
@@ -155,6 +156,16 @@
 
 	/* ── Rules ── */
 
+	/* The intro names Wazuh alerts when a connection imports them */
+	let wazuhImporting = $state(false);
+	$effect(() => {
+		const ctrl = new AbortController();
+		getServerStatus(ctrl.signal)
+			.then((status) => (wazuhImporting = !!status.wazuh_alert_import))
+			.catch(() => {});
+		return () => ctrl.abort();
+	});
+
 	let rules = $state.raw<AlertRule[]>([]);
 	let rulesLoaded = $state(false);
 	let rulesError = $state<string | null>(null);
@@ -251,12 +262,19 @@
 			} else if (question.kind === 'mute' && device) {
 				await muteRule(rule.id, device, answer);
 				toast.success(
-					t('maintenance.rule_muted_toast', { name: ruleNameText(rule.name), device, time: snoozeTime(answer.ends_at) })
+					t('maintenance.rule_muted_toast', {
+						name: ruleNameText(rule.name),
+						device,
+						time: snoozeTime(answer.ends_at)
+					})
 				);
 			} else {
 				await pauseRule(rule.id, answer);
 				toast.success(
-					t('maintenance.rule_paused_toast', { name: ruleNameText(rule.name), time: snoozeTime(answer.ends_at) })
+					t('maintenance.rule_paused_toast', {
+						name: ruleNameText(rule.name),
+						time: snoozeTime(answer.ends_at)
+					})
 				);
 			}
 		} catch (err) {
@@ -657,9 +675,8 @@
 </script>
 
 <!-- Rules -->
-{#snippet ruleNameCell(r: AlertRule)}<span class="strong">{ruleNameText(r.name)}</span>{#if r.description}<span
-			class="cell-sub">{ruleDescriptionText(r.description)}</span
-		>{/if}{/snippet}
+{#snippet ruleNameCell(r: AlertRule)}<span class="strong">{ruleNameText(r.name)}</span
+	>{#if r.description}<span class="cell-sub">{ruleDescriptionText(r.description)}</span>{/if}{/snippet}
 {#snippet conditionCell(r: AlertRule)}{labelFor(
 		t,
 		'type',
@@ -835,7 +852,11 @@
 	<div class="page page-wide automation-page">
 		<div class="page-head">
 			<h1>{t('nav.automation')}</h1>
-			<p class="page-description">{t('automation.page_description')}</p>
+			<p class="page-description">
+				{wazuhImporting
+					? `${t('automation.page_description')} ${t('automation.page_description_wazuh')}`
+					: t('automation.page_description')}
+			</p>
 		</div>
 		<ReadOnlyHint writes={['server.config']} />
 

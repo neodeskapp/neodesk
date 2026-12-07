@@ -282,8 +282,13 @@ export function ruleNameText(name: string): string {
 
 /** A rule's description in the reader's language when it is the server's default rule's */
 export function ruleDescriptionText(description: string): string {
-	return description === DEFAULT_WAZUH_RULE.description ? t('wazuh_alerts.default_rule_description') : description;
+	return description === DEFAULT_WAZUH_RULE.description
+		? t('wazuh_alerts.default_rule_description')
+		: description;
 }
+
+/** The most imported alerts NeoDesk keeps per connection (console/wazuh MaxAlertRows) */
+export const MAX_STORED_ALERTS = 200_000;
 
 /** A rule's cooldown when it sets none (console/alerts DefaultCooldownSecs) */
 export const DEFAULT_COOLDOWN_SECONDS = 300;

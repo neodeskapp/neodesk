@@ -72,15 +72,16 @@ function stored(over: Partial<AlertImport> = {}): AlertImport {
 
 describe('Wazuh alert import', () => {
 	it('knows every state the server answers, and gives each its own sentence', () => {
-		// Every file of the package, and every assignment: a state set
-		// through a named constant would pass unseen, so it must be a literal
+		// Every file of the import (alerts_*.go), and every assignment: a
+		// state set through a named constant would pass unseen, so it must
+		// be a literal
 		const dir = path.join(server, 'console/wazuh');
 		const go = fs
 			.readdirSync(dir)
-			.filter((f) => f.endsWith('.go') && !f.endsWith('_test.go'))
+			.filter((f) => f.startsWith('alerts') && f.endsWith('.go') && !f.endsWith('_test.go'))
 			.map((f) => fs.readFileSync(path.join(dir, f), 'utf8'))
 			.join('\n');
-		const sets = [...go.matchAll(/\bout\.State(?:, out\.\w+)* = ([^\n]+)/g)].map((m) => m[1].trim());
+		const sets = [...go.matchAll(/\bout\.State(?:, out\.\w+)* = ([^\n]+)/g)].map((m) => (m[1] ?? '').trim());
 		expect(sets.filter((rhs) => !/^"[a-z_]+"/.test(rhs))).toEqual([]);
 		const fromGo = sets.map((rhs) => rhs.match(/^"([a-z_]+)"/)?.[1] ?? '');
 		expect(fromGo.length).toBeGreaterThan(10);
@@ -122,7 +123,7 @@ describe('Wazuh alert import', () => {
 			'wazuh_alerts.raise_none_backfill',
 			'wazuh_alerts.raise_none_feed'
 		]);
-		for (const key of reasons) expect(en.wazuh_alerts[key.split('.')[1]], key).toBeTruthy();
+		for (const key of reasons) expect(en.wazuh_alerts[key.split('.')[1] ?? ''], key).toBeTruthy();
 		expect(raiseText({ ...none, raise_state: 'done', own_event: true })).toBe('wazuh_alerts.raise_done');
 	});
 
@@ -225,9 +226,8 @@ describe('Wazuh alert import', () => {
 describe('Imported Wazuh alerts', () => {
 	it('puts levels into the bands the server counts', () => {
 		const go = goSource('console/wazuh/alerts_levels.go');
-		expect(go).toMatch(/level >= 15:\s+b\.Critical/);
-		expect(go).toMatch(/level >= 12:\s+b\.High/);
-		expect(go).toMatch(/level >= 7:\s+b\.Medium/);
+		expect(go).toMatch(/a\.level >= 15 THEN 3 WHEN a\.level >= 12 THEN 2 WHEN a\.level >= 7 THEN 1 ELSE 0/);
+		expect(go).toMatch(/case 3:\s+b\.Critical[^]*case 2:\s+b\.High[^]*case 1:\s+b\.Medium/);
 		expect([0, 6, 7, 11, 12, 14, 15, 16].map(levelBand)).toEqual([
 			'low',
 			'low',
