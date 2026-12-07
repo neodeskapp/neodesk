@@ -87,7 +87,8 @@
 		color: var(--text-secondary);
 		font-weight: 400;
 	}
-	td {
+	td,
+	thead th:not(:first-child) {
 		text-align: end;
 	}
 	.bands {
