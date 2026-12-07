@@ -61,7 +61,10 @@ func Register(d *kit.Deps) {
 	r.Post("/api/users/bulk/organization-remove", h.bulkOrganization(false), d.RequireAuth, d.RequirePermission("org.manage_users"))
 	r.Post("/api/users/import/preview", h.importPreview, d.RequireAuth, d.RequirePermission("user.create"))
 	r.Post("/api/users/import", h.importUsers, d.RequireAuth, d.RequirePermission("user.create"))
-	r.Get("/api/panel/user-groups", h.userGroups, d.RequireAuth, d.RequireAnyPermission("user.view", "device.edit"))
+	// The list also fills the folder, group and strategy dialogs of All
+	// devices for the accounts that edit devices: it belongs to the
+	// folders section there, not to Users, which technicians don't read
+	r.Section("folders").Get("/api/panel/user-groups", h.userGroups, d.RequireAuth, d.RequireAnyPermission("user.view", "device.edit"))
 	r.Post("/api/panel/user-groups", h.createUserGroup, d.RequireAuth, d.RequirePermission("user.edit"))
 	r.Patch("/api/panel/user-groups/{guid}", h.updateUserGroup, d.RequireAuth, d.RequirePermission("user.edit"))
 	r.Delete("/api/panel/user-groups/{guid}", h.deleteUserGroup, d.RequireAuth, d.RequirePermission("user.edit"))
