@@ -177,14 +177,20 @@ func isolationView(st *db.ResponseState, now time.Time) string {
 	return "pending"
 }
 
-// responseActionView is one action as the routes answer it.
-func responseActionView(a *db.ResponseAction) map[string]any {
+// responseActionView is one action as the routes answer it; orgID is the
+// device's organization now: who asked for an action made while it was in
+// another one is not shown.
+func responseActionView(a *db.ResponseAction, orgID string) map[string]any {
+	by := a.CreatedBy
+	if a.OrgID != orgID {
+		by = ""
+	}
 	result := json.RawMessage(a.Result)
 	if !json.Valid(result) {
 		result = json.RawMessage(`{}`)
 	}
 	return map[string]any{"action_id": a.ActionID, "action": a.Kind, "status": a.Status, "code": a.Code,
-		"message": a.Message, "result": result, "revision": a.Revision, "requested_by": a.CreatedBy,
+		"message": a.Message, "result": result, "revision": a.Revision, "requested_by": by,
 		"requested_at": a.CreatedAt, "expires_at": a.ExpiresAt, "shown_at": a.ShownAt, "finished_at": a.FinishedAt,
 		"override": a.Override}
 }
@@ -223,9 +229,14 @@ func (s *Server) handleGetPeerResponse(w http.ResponseWriter, r *http.Request) {
 		}
 		state["report_at"] = st.ReportAt
 	}
+	orgID, _ := s.db.GetDeviceOrgID(id)
 	list := make([]map[string]any, 0, len(actions))
 	for _, a := range actions {
-		list = append(list, responseActionView(a))
+		list = append(list, responseActionView(a, orgID))
+	}
+	// Who blocked or isolated it in another organization isn't shown
+	if st != nil && st.OrgID != orgID {
+		state["blocked_by"], state["isolated_by"] = "", ""
 	}
 	// What an isolation leaves open, for the confirmation: the list the
 	// device would get, as this request reached the server
@@ -360,7 +371,7 @@ func (s *Server) handlePostPeerResponse(w http.ResponseWriter, r *http.Request) 
 	s.responseAudit(ResponseAuditEvent{Actor: actorFromCtx(r), DeviceID: id, Action: "device_response_requested",
 		Details: auditLine("Response action "+kind+" on "+id+" requested", fields...), IP: s.remoteIP(r)})
 	s.publishResponse("requested", id, kind, action.ActionID, action.Status, action.Code)
-	writeJSON(w, http.StatusAccepted, map[string]any{"action": responseActionView(action),
+	writeJSON(w, http.StatusAccepted, map[string]any{"action": responseActionView(action, action.OrgID),
 		"capabilities": s.responseCapabilities(id)})
 }
 
@@ -388,6 +399,47 @@ func (s *Server) responseAudit(e ResponseAuditEvent) {
 	if fn := s.response.audit.Load(); fn != nil {
 		(*fn)(e)
 	}
+}
+
+// handleCancelPeerResponse withdraws an open one-shot action before its
+// device took it: POST /api/peers/{id}/response/{actionId}/cancel. A block
+// or an isolation is lifted with its opposite action instead.
+func (s *Server) handleCancelPeerResponse(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if !s.deviceInScope(w, r, id) {
+		return
+	}
+	a, err := s.db.Response().GetResponseAction(r.PathValue("actionId"))
+	if err != nil {
+		writeInternalError(w, err, "GetResponseAction")
+		return
+	}
+	if a == nil || a.DeviceID != id {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "action_not_found"})
+		return
+	}
+	perm := auth.PermDeviceRespond
+	if a.Kind == db.ResponseIsolate || a.Kind == db.ResponseRelease {
+		perm = auth.PermDeviceIsolate
+	}
+	if !s.permitted(w, r, perm) {
+		s.auditRefused(r, id, "cancel", "permission")
+		return
+	}
+	if a.Revision > 0 {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "not_cancellable"})
+		return
+	}
+	if !db.ResponseOpen(a.Status) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "not_open"})
+		return
+	}
+	s.withdrawResponse(a, "cancelled")
+	s.responseAudit(ResponseAuditEvent{Actor: actorFromCtx(r), DeviceID: id, Action: "device_response_requested",
+		Details: auditLine("Response action "+a.Kind+" on "+id+" cancelled", "action=cancel", "cancels="+a.Kind,
+			"action_id="+a.ActionID, "status="+db.ResponseDone), IP: s.remoteIP(r)})
+	orgID, _ := s.db.GetDeviceOrgID(id)
+	writeJSON(w, http.StatusOK, map[string]any{"action": responseActionView(a, orgID)})
 }
 
 // auditResponseEnded writes the audit entry of an action that ended.

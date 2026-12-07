@@ -149,7 +149,9 @@ type responseRuntime struct {
 	// endpoints gives the server's public endpoints (SetResponseEndpoints)
 	endpoints atomic.Pointer[func() (ResponseEndpoints, bool)]
 	// adopted counts the states taken from devices' reports
-	adopted  atomic.Int64
+	adopted atomic.Int64
+	// pruned is when finished actions were last pruned (unix nanoseconds)
+	pruned   atomic.Int64
 	audit    atomic.Pointer[func(ResponseAuditEvent)]
 	endAudit atomic.Pointer[func(ResponseEndEvent)]
 }
@@ -482,6 +484,10 @@ func (s *Server) responseCommands(deviceID string, commands []queuedTelemetryCom
 		}
 		if signerFP != action.KeyFP {
 			s.withdrawResponse(action, "device_rekeyed")
+			continue
+		}
+		if code := s.responseStale(action); code != "" {
+			s.withdrawResponse(action, code)
 			continue
 		}
 		if capability := ResponseCapabilityOf(action.Kind); capability != "" && !s.DeviceCapable(deviceID, capability) {
@@ -950,9 +956,54 @@ func (s *Server) legacyDisconnect(deviceID string, conns []int32, verified bool)
 	return slices.Compact(send)
 }
 
+// ResponseKeepFinished is how long a finished action is kept; the audit
+// log keeps the record after it.
+const ResponseKeepFinished = 90 * 24 * time.Hour
+
+// sweepResponseLifecycle withdraws the open actions of devices that were
+// deleted or moved to another organization since the action was made,
+// and deletes finished actions after ResponseKeepFinished, once an hour.
+func (s *Server) sweepResponseLifecycle(now time.Time) {
+	store := s.db.Response()
+	open, err := store.ListAllOpenResponseActions(1000)
+	if err == nil {
+		for _, a := range open {
+			if code := s.responseStale(a); code != "" {
+				s.withdrawResponse(a, code)
+			}
+		}
+	}
+	if last := s.response.pruned.Load(); last != 0 && now.Sub(time.Unix(0, last)) < time.Hour {
+		return
+	}
+	s.response.pruned.Store(now.UnixNano())
+	if n, err := store.DeleteFinishedResponseActions(now.Add(-ResponseKeepFinished)); err != nil {
+		log.Printf("[response] pruning finished actions: %v", err)
+	} else if n > 0 {
+		log.Printf("[response] %d finished actions older than %v deleted", n, ResponseKeepFinished)
+	}
+}
+
+// responseStale says why an open action no longer belongs to its device:
+// "device_deleted" or "device_moved"; "" while it does.
+func (s *Server) responseStale(a *db.ResponseAction) string {
+	peer, err := s.db.GetPeer(a.DeviceID)
+	if err != nil {
+		return ""
+	}
+	if peer == nil || peer.SoftDeleted {
+		return "device_deleted"
+	}
+	if orgID, err := s.db.GetDeviceOrgID(a.DeviceID); err == nil && orgID != a.OrgID {
+		return "device_moved"
+	}
+	return ""
+}
+
 // sweepResponse ends one-shot actions nobody fetched in time, and
 // isolations whose set time passed.
 func (s *Server) sweepResponse(now time.Time) {
+	s.sweepResponseLifecycle(now)
 	store := s.db.Response()
 	expired, err := store.ListExpiredResponseActions(now)
 	if err == nil {

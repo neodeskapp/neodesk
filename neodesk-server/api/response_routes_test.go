@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"strings"
@@ -293,5 +294,134 @@ func TestServerOnlyBlockEndsWithItsEntry(t *testing.T) {
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("no event on the bus")
+	}
+}
+
+// callCancel cancels an action as role.
+func callCancel(t *testing.T, srv *Server, deviceID, actionID, role string) (int, map[string]any) {
+	t.Helper()
+	req := httptest.NewRequest(http.MethodPost, "/api/peers/"+deviceID+"/response/"+actionID+"/cancel", nil)
+	req.SetPathValue("id", deviceID)
+	req.SetPathValue("actionId", actionID)
+	ctx := context.WithValue(req.Context(), ctxKeyRole, role)
+	ctx = context.WithValue(ctx, ctxKeyUsername, "alice")
+	rec := httptest.NewRecorder()
+	srv.requirePermission(auth.PermDeviceView, srv.handleCancelPeerResponse)(rec, req.WithContext(ctx))
+	var out map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	return rec.Code, out
+}
+
+// An open one-shot action is withdrawn by a cancel and never reaches the
+// device; a block is lifted with its opposite, not cancelled.
+func TestCancelWithdrawsAnOpenAction(t *testing.T) {
+	d := newResponseDevice(t, CapResponseLockScreen)
+	a, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseLockScreen})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code, _ := callCancel(t, d.srv, d.id, a.ActionID, auth.RoleOperator); code != http.StatusForbidden {
+		t.Fatalf("operator cancel: %d", code)
+	}
+	if code, out := callCancel(t, d.srv, d.id, a.ActionID, auth.RoleSuperAdmin); code != http.StatusOK {
+		t.Fatalf("cancel: %d %v", code, out)
+	}
+	if got := action(t, d.srv, a.ActionID); got.Status != db.ResponseWithdrawn || got.Code != "cancelled" {
+		t.Fatalf("action %+v", got)
+	}
+	if sealed := d.beat(t, nil); len(commandsOf(sealed, "response.lock_screen")) != 0 {
+		t.Fatal("a cancelled lock reached the device")
+	}
+	b, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code, out := callCancel(t, d.srv, d.id, b.ActionID, auth.RoleSuperAdmin); code != http.StatusConflict || out["error"] != "not_cancellable" {
+		t.Fatalf("cancel of a block: %d %v", code, out)
+	}
+}
+
+// Open actions of a device that moved to another organization or was
+// deleted are withdrawn, and the new organization doesn't see who asked.
+func TestActionsOfAMovedOrDeletedDeviceAreWithdrawn(t *testing.T) {
+	d := newResponseDevice(t, CapResponseLockScreen)
+	for _, org := range []string{"org-a", "org-b"} {
+		if err := d.srv.db.CreateOrganization(&db.Organization{ID: org, Name: org, Slug: org, CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := d.srv.db.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-a", DeviceID: d.id}); err != nil {
+		t.Fatal(err)
+	}
+	a, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseLockScreen, By: "alice"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.srv.sweepResponse(time.Now())
+	if got := action(t, d.srv, a.ActionID); got.Status != db.ResponsePending {
+		t.Fatalf("an action of an unmoved device is %s", got.Status)
+	}
+	if err := d.srv.db.UnassignDeviceFromOrg("org-a", d.id); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.srv.db.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-b", DeviceID: d.id}); err != nil {
+		t.Fatal(err)
+	}
+	d.srv.sweepResponse(time.Now())
+	if got := action(t, d.srv, a.ActionID); got.Status != db.ResponseWithdrawn || got.Code != "device_moved" {
+		t.Fatalf("action of a moved device %+v", got)
+	}
+	_, view := callResponse(t, d.srv, http.MethodGet, d.id, auth.RoleSuperAdmin, "", nil)
+	for _, v := range view["actions"].([]any) {
+		if by := v.(map[string]any)["requested_by"]; by != "" {
+			t.Fatalf("the new organization sees who asked: %v", by)
+		}
+	}
+
+	b, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseLockScreen})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := d.srv.db.DeletePeer(d.id); err != nil {
+		t.Fatal(err)
+	}
+	d.srv.sweepResponse(time.Now())
+	if got := action(t, d.srv, b.ActionID); got.Status != db.ResponseWithdrawn || got.Code != "device_deleted" {
+		t.Fatalf("action of a deleted device %+v", got)
+	}
+}
+
+// Finished actions go after 90 days with their message text; open and
+// recent ones stay.
+func TestFinishedActionsArePrunedAfter90Days(t *testing.T) {
+	d := newResponseDevice(t, CapResponseMessage, CapResponseLockScreen)
+	old, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseMessage, Title: "t", Text: "secret plan"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	recent, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseLockScreen})
+	if err != nil {
+		t.Fatal(err)
+	}
+	open, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseLockScreen})
+	if err != nil {
+		t.Fatal(err)
+	}
+	store := d.srv.db.Response()
+	longAgo := time.Now().Add(-ResponseKeepFinished - time.Hour).UTC().Format(time.RFC3339Nano)
+	if _, err := store.FinishResponseAction(old.ActionID, db.ResponseDone, "", "", "", longAgo); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.FinishResponseAction(recent.ActionID, db.ResponseDone, "", "", "", responseTime(time.Now())); err != nil {
+		t.Fatal(err)
+	}
+	d.srv.sweepResponse(time.Now())
+	if a, _ := store.GetResponseAction(old.ActionID); a != nil {
+		t.Fatalf("an action finished 90 days ago is kept: %+v", a)
+	}
+	for _, id := range []string{recent.ActionID, open.ActionID} {
+		if a, _ := store.GetResponseAction(id); a == nil {
+			t.Fatalf("action %s was deleted", id)
+		}
 	}
 }

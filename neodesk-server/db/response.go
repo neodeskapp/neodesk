@@ -145,6 +145,12 @@ type ResponseStore interface {
 	// whose time passed at now: to be delivered while pending, to be
 	// answered while running.
 	ListExpiredResponseActions(now time.Time) ([]*ResponseAction, error)
+	// ListAllOpenResponseActions are the open actions of every device, at
+	// most limit, oldest first.
+	ListAllOpenResponseActions(limit int) ([]*ResponseAction, error)
+	// DeleteFinishedResponseActions deletes the actions that ended before
+	// before, and answers how many.
+	DeleteFinishedResponseActions(before time.Time) (int64, error)
 	// SetResponseCommand notes the telemetry command of an action.
 	SetResponseCommand(actionID string, commandID int64) error
 	// MarkResponseSent notes that an old client's disconnect went out
@@ -320,6 +326,18 @@ func (r *responseStore) ListOpenResponseActions(deviceID string) ([]*ResponseAct
 func (r *responseStore) ListExpiredResponseActions(now time.Time) ([]*ResponseAction, error) {
 	return r.actions(`WHERE status IN ('pending', 'running') AND revision = 0 AND expires_at <> '' AND expires_at < ? ORDER BY id LIMIT 500`,
 		now.UTC().Format(time.RFC3339Nano))
+}
+
+func (r *responseStore) ListAllOpenResponseActions(limit int) ([]*ResponseAction, error) {
+	if limit <= 0 || limit > 5000 {
+		limit = 1000
+	}
+	return r.actions(`WHERE status IN ('pending', 'running') ORDER BY id LIMIT ?`, limit)
+}
+
+func (r *responseStore) DeleteFinishedResponseActions(before time.Time) (int64, error) {
+	return r.b.exec(`DELETE FROM device_response_actions WHERE status NOT IN ('pending', 'running')
+		AND finished_at <> '' AND finished_at < ?`, before.UTC().Format(time.RFC3339Nano))
 }
 
 func (r *responseStore) SetResponseCommand(actionID string, commandID int64) error {
