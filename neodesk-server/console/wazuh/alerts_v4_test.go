@@ -21,7 +21,7 @@ func TestV4AlertsReadsARecordedPage(t *testing.T) {
 	cl := clientOf(t, s, connect(t, s, f))
 	after := AlertPos{TimeMS: 1796590850000, Manager: "wazuh.manager", ID: "1796590850.1"}
 	from := time.UnixMilli(after.TimeMS)
-	p, err := cl.Alerts(t.Context(), AlertQuery{After: &after, From: from, To: from.Add(time.Hour), MinLevel: 7, Size: 2})
+	p, err := cl.Alerts(t.Context(), AlertQuery{After: &after, From: from, To: from.Add(time.Hour), MinLevel: 7, Size: 2, Manager: "wazuh.manager"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,8 +55,20 @@ func TestV4AlertsReadsARecordedPage(t *testing.T) {
 	sorted, _ := json.Marshal(body.Sort)
 	if body.Size != 2 || body.TrackTotalHits || len(body.SearchAfter) != 3 || body.SearchAfter[0] != float64(after.TimeMS) ||
 		body.SearchAfter[2] != after.ID || string(sorted) != `[{"timestamp":{"order":"asc"}},{"manager.name":{"order":"asc"}},{"id":{"order":"asc"}}]` ||
-		!strings.Contains(string(q), `"rule.level":{"gte":7}`) || !strings.Contains(string(q), `"gte":"2026-12-06T21:00:50.000Z"`) || !strings.Contains(string(q), `"exists":{"field":"manager.name"}`) {
+		!strings.Contains(string(q), `"rule.level":{"gte":7}`) || !strings.Contains(string(q), `"gte":"2026-12-06T21:00:50.000Z"`) || !strings.Contains(string(q), `"exists":{"field":"manager.name"}`) ||
+		!strings.Contains(string(q), `{"term":{"manager.name":"wazuh.manager"}}`) {
 		t.Errorf("request: %+v %s %s", body, q, sorted)
+	}
+	// A cluster is asked for by its name; a search without a manager never goes out
+	if _, err := cl.Alerts(t.Context(), AlertQuery{From: from, To: from.Add(time.Hour), Size: 2, Manager: "wazuh.manager", Cluster: "wazuh-test"}); err != nil {
+		t.Fatal(err)
+	}
+	if b := f.bodies["POST /wazuh-alerts-*/_search"]; !strings.Contains(b[len(b)-1], `{"term":{"cluster.name":"wazuh-test"}}`) ||
+		strings.Contains(b[len(b)-1], `{"term":{"manager.name"`) {
+		t.Errorf("cluster request: %s", b[len(b)-1])
+	}
+	if _, err := cl.Alerts(t.Context(), AlertQuery{From: from, To: from.Add(time.Hour), Size: 2}); err == nil {
+		t.Error("a search for every manager's alerts went out")
 	}
 }
 
@@ -93,7 +105,7 @@ func TestV4AlertsRefusesWhatItCantFollow(t *testing.T) {
 			}
 			s := testService(t, nil)
 			cl := clientOf(t, s, connect(t, s, f))
-			p, err := cl.Alerts(t.Context(), AlertQuery{From: time.Unix(0, 0), To: time.Now(), MinLevel: 7, Size: 1})
+			p, err := cl.Alerts(t.Context(), AlertQuery{From: time.Unix(0, 0), To: time.Now(), MinLevel: 7, Size: 1, Manager: "wazuh.manager"})
 			if tc.bad < 0 {
 				var req *RequestError
 				if !errors.As(err, &req) || req.Target != TargetIndexer {

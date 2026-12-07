@@ -2204,6 +2204,15 @@ func (c *v4) Alerts(ctx context.Context, q AlertQuery) (*AlertPage, error) {
 	if size < 1 {
 		size = 1
 	}
+	// The connection's own manager: a cluster's alerts carry cluster.name,
+	// a single manager's manager.name (W73)
+	own := map[string]any{"term": map[string]any{"manager.name": q.Manager}}
+	switch {
+	case q.Cluster != "":
+		own = map[string]any{"term": map[string]any{"cluster.name": q.Cluster}}
+	case q.Manager == "":
+		return nil, &RequestError{Target: TargetIndexer, Kind: KindInvalid, Message: "the alerts of no manager were asked for"}
+	}
 	body := map[string]any{
 		"size": size, "track_total_hits": false, "timeout": "20s",
 		"sort": []any{
@@ -2218,6 +2227,7 @@ func (c *v4) Alerts(ctx context.Context, q AlertQuery) (*AlertPage, error) {
 			map[string]any{"range": map[string]any{"rule.level": map[string]any{"gte": q.MinLevel}}},
 			map[string]any{"exists": map[string]any{"field": "manager.name"}},
 			map[string]any{"exists": map[string]any{"field": "id"}},
+			own,
 		}}},
 	}
 	if fields, ok := v4AlertFields[q.Shape]; ok {

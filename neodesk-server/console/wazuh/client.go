@@ -537,6 +537,10 @@ type AlertQuery struct {
 	// From and To bound the alerts' time.
 	From, To time.Time
 	MinLevel int
+	// Cluster or else Manager names whose alerts the page reads: several
+	// managers can write into one indexer, each with its own agent ids
+	// and alert ids (W73). One of them is always set.
+	Cluster, Manager string
 	// Size is how many alerts the page holds at most; the client cuts a
 	// longer answer to it.
 	Size int
