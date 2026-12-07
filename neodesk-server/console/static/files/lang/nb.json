@@ -2625,7 +2625,9 @@
     "action_audit_chain_broken": "Revisjonsloggens hashkjede er brutt",
     "action_backup_downloaded": "Sikkerhetskopi lastet ned",
     "action_neopbx_link_changed": "NeoPBX: kobling endret",
-    "action_neopbx_call_started": "NeoPBX: samtale startet"
+    "action_neopbx_call_started": "NeoPBX: samtale startet",
+    "action_device_response_requested": "Mottiltak på en enhet bedt om",
+    "action_device_response_finished": "Mottiltak på en enhet avsluttet"
   },
   "generator": {
     "errors": {
@@ -3459,7 +3461,9 @@
     "token_revoked": "{token}, tilbakekalt siden",
     "token_expired": "{token}, utløpt siden",
     "token_deleted": "{hint}, slettet siden",
-    "can_device_security_view": "Kan se sikkerhetsdata for enheter"
+    "can_device_security_view": "Kan se sikkerhetsdata for enheter",
+    "can_device_respond": "Kan avslutte økter, låse enheter og sende meldinger til dem",
+    "can_device_isolate": "Kan isolere enheter fra nettverket"
   },
   "folders": {
     "title": "Mapper",
@@ -7644,7 +7648,11 @@
     "perm_device_fields_restricted": "Se begrensede enhetsfelt",
     "help_device_fields_restricted": "Se felt som er merket som begrenset, som kontraktspriser eller interne notater, og verdiene deres.",
     "perm_device_security_view": "Se sikkerhetsdata for enheter",
-    "help_device_security_view": "Se sikkerhetsdata for enhetene kontoen kan se: Wazuh-agenten som er koblet til en enhet, med tilstand, versjon og siste kontakt."
+    "help_device_security_view": "Se sikkerhetsdata for enhetene kontoen kan se: Wazuh-agenten som er koblet til en enhet, med tilstand, versjon og siste kontakt.",
+    "perm_device_respond": "Avslutte økter, låse enheter og sende meldinger",
+    "help_device_respond": "På enhetene kontoen kan administrere: avslutte pågående økter, blokkere og tillate nye økter igjen, låse skjermen og vise den påloggede brukeren en melding.",
+    "perm_device_isolate": "Isolere enheter fra nettverket",
+    "help_device_isolate": "På enhetene kontoen kan administrere: koble enheten fra nettverket unntatt NeoDesk-serveren, dens reléer, enhetens Wazuh-manager og navneoppslag, og frigi den igjen."
   },
   "notifications": {
     "title": "Varsler",
@@ -9486,6 +9494,11 @@
       "what": "NeoDesk på {name} er for gammel for denne serveren.",
       "why": "Denne serveren tillater bare den nyere krypteringen for økter, og versjonen på datamaskinen har bare den gamle.",
       "todo": "Oppdater NeoDesk på {name}, og koble til på nytt."
+    },
+    "sessions_blocked": {
+      "what": "Nye økter til {name} er blokkert.",
+      "why": "En administrator har blokkert nye økter til denne datamaskinen.",
+      "todo": "Be en administrator om å tillate økter igjen."
     }
   },
   "email_change": {

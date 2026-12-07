@@ -2619,7 +2619,9 @@
     "action_audit_chain_broken": "Catena degli hash del registro di controllo interrotta",
     "action_backup_downloaded": "Backup scaricato",
     "action_neopbx_link_changed": "NeoPBX: collegamento modificato",
-    "action_neopbx_call_started": "NeoPBX: chiamata avviata"
+    "action_neopbx_call_started": "NeoPBX: chiamata avviata",
+    "action_device_response_requested": "Azione di risposta richiesta su un dispositivo",
+    "action_device_response_finished": "Azione di risposta su un dispositivo terminata"
   },
   "generator": {
     "errors": {
@@ -3453,7 +3455,9 @@
     "token_revoked": "{token}, revocato nel frattempo",
     "token_expired": "{token}, scaduto nel frattempo",
     "token_deleted": "{hint}, eliminato nel frattempo",
-    "can_device_security_view": "Può vedere i dati di sicurezza dei dispositivi"
+    "can_device_security_view": "Può vedere i dati di sicurezza dei dispositivi",
+    "can_device_respond": "Può terminare le sessioni, bloccare i dispositivi e inviare loro messaggi",
+    "can_device_isolate": "Può isolare i dispositivi dalla rete"
   },
   "folders": {
     "title": "Cartelle",
@@ -7638,7 +7642,11 @@
     "perm_device_fields_restricted": "Vedere i campi dispositivo riservati",
     "help_device_fields_restricted": "Vedere i campi contrassegnati come riservati, come prezzi di contratto o note interne, e i loro valori.",
     "perm_device_security_view": "Vedere i dati di sicurezza dei dispositivi",
-    "help_device_security_view": "Vedere i dati di sicurezza dei dispositivi che l'account può vedere: l'agente Wazuh collegato a un dispositivo, con stato, versione e ultimo contatto."
+    "help_device_security_view": "Vedere i dati di sicurezza dei dispositivi che l'account può vedere: l'agente Wazuh collegato a un dispositivo, con stato, versione e ultimo contatto.",
+    "perm_device_respond": "Terminare sessioni, bloccare dispositivi e inviare messaggi",
+    "help_device_respond": "Sui dispositivi che l'account può gestire: terminare le sessioni in corso, bloccare e consentire di nuovo le nuove sessioni, bloccare lo schermo e mostrare un messaggio all'utente connesso.",
+    "perm_device_isolate": "Isolare i dispositivi dalla rete",
+    "help_device_isolate": "Sui dispositivi che l'account può gestire: isolare il dispositivo dalla rete tranne il server NeoDesk, i suoi relay, il manager Wazuh del dispositivo e la risoluzione dei nomi, e poi rilasciarlo."
   },
   "notifications": {
     "title": "Notifiche",
@@ -9480,6 +9488,11 @@
       "what": "NeoDesk su {name} è troppo vecchio per questo server.",
       "why": "Questo server consente solo la crittografia più recente per le sessioni, e la versione sul computer ha solo quella vecchia.",
       "todo": "Aggiorna NeoDesk su {name}, poi riconnettiti."
+    },
+    "sessions_blocked": {
+      "what": "Le nuove sessioni verso {name} sono bloccate.",
+      "why": "Un amministratore ha bloccato le nuove sessioni verso questo computer.",
+      "todo": "Chiedi a un amministratore di consentire di nuovo le sessioni."
     }
   },
   "email_change": {

@@ -1434,6 +1434,7 @@ func (s *Server) removeEnrollmentRejectAuditPeer(deviceID string) error {
 	}
 	_ = s.db.DeleteConfig(ndMgmtPublicKeyConfigPref + deviceID)
 	_ = s.db.DeleteConfig(deviceBundleIDPrefix + deviceID)
+	s.responseDeviceGone(deviceID)
 	if err := s.db.HardDeletePeer(deviceID); err != nil {
 		log.Printf("[API] removeEnrollmentRejectAuditPeer: HardDeletePeer %s: %v", deviceID, err)
 		return err

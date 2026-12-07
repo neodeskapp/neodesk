@@ -2619,7 +2619,9 @@
     "action_audit_chain_broken": "审计日志的哈希链已断裂",
     "action_backup_downloaded": "备份已下载",
     "action_neopbx_link_changed": "NeoPBX：已更改链接",
-    "action_neopbx_call_started": "NeoPBX：已发起通话"
+    "action_neopbx_call_started": "NeoPBX：已发起通话",
+    "action_device_response_requested": "已请求对设备执行响应操作",
+    "action_device_response_finished": "设备上的响应操作已结束"
   },
   "generator": {
     "errors": {
@@ -3453,7 +3455,9 @@
     "token_revoked": "{token}，之后已吊销",
     "token_expired": "{token}，之后已过期",
     "token_deleted": "{hint}，之后已删除",
-    "can_device_security_view": "可以查看设备的安全数据"
+    "can_device_security_view": "可以查看设备的安全数据",
+    "can_device_respond": "可以结束会话、锁定设备并向设备发送消息",
+    "can_device_isolate": "可以将设备与网络隔离"
   },
   "folders": {
     "title": "文件夹",
@@ -5505,7 +5509,11 @@
     "perm_device_fields_restricted": "查看受限设备字段",
     "help_device_fields_restricted": "查看标记为受限的字段（如合同价格或内部备注）及其值。",
     "perm_device_security_view": "查看设备的安全数据",
-    "help_device_security_view": "查看该账户可见设备的安全数据：与设备关联的 Wazuh 代理及其状态、版本和最后联系时间。"
+    "help_device_security_view": "查看该账户可见设备的安全数据：与设备关联的 Wazuh 代理及其状态、版本和最后联系时间。",
+    "perm_device_respond": "结束会话、锁定设备并发送消息",
+    "help_device_respond": "在该账户可管理的设备上：结束正在进行的会话，阻止和重新允许新会话，锁定屏幕，并向已登录的用户显示消息。",
+    "perm_device_isolate": "将设备与网络隔离",
+    "help_device_isolate": "在该账户可管理的设备上：将设备与网络断开，NeoDesk 服务器、其中继、设备的 Wazuh 管理器和域名解析除外，并可再次解除。"
   },
   "tokens": {
     "title": "设备令牌",
@@ -9480,6 +9488,11 @@
       "what": "{name} 上的 NeoDesk 对此服务器来说太旧了。",
       "why": "此服务器只允许会话使用较新的加密方式，而计算机上的版本只支持旧的。",
       "todo": "更新 {name} 上的 NeoDesk，然后重新连接。"
+    },
+    "sessions_blocked": {
+      "what": "到 {name} 的新会话已被阻止。",
+      "why": "管理员已阻止到这台电脑的新会话。",
+      "todo": "请管理员重新允许会话。"
     }
   },
   "email_change": {

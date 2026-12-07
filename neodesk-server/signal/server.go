@@ -137,7 +137,9 @@ func (s *Server) tcpPunchConnForPeer(peerID string) *tcpPunchConn {
 // Server is the main signal server instance.
 type Server struct {
 	// nudge rate-limits NudgeDevice (nudge.go)
-	nudge      nudges
+	nudge nudges
+	// blocks holds each device's block of new sessions (session_block.go)
+	blocks     blockCache
 	rendezvous *metrics.RendezvousMetrics // nil: METRICS_RENDEZVOUS off (metrics.go)
 	cfg        *config.Config
 	kp         *crypto.KeyPair
@@ -529,6 +531,7 @@ func (s *Server) Start(ctx context.Context) error {
 	go s.cleanupTCPPunchConns()
 	s.startPeerIDChangeListener()
 	s.startApprovalListener()
+	s.startBlockListener()
 	s.maybeWarnSharedNATRelayDisabled()
 
 	return nil

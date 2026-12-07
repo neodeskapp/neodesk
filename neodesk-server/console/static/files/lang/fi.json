@@ -2625,7 +2625,9 @@
     "action_audit_chain_broken": "Tarkastuslokin tiivisteketju on katkennut",
     "action_backup_downloaded": "Varmuuskopio ladattu",
     "action_neopbx_link_changed": "NeoPBX: yhteyttä muutettu",
-    "action_neopbx_call_started": "NeoPBX: puhelu aloitettu"
+    "action_neopbx_call_started": "NeoPBX: puhelu aloitettu",
+    "action_device_response_requested": "Vastatoimea laitteeseen pyydetty",
+    "action_device_response_finished": "Vastatoimi laitteessa päättyi"
   },
   "generator": {
     "errors": {
@@ -3459,7 +3461,9 @@
     "token_revoked": "{token}, sittemmin peruttu",
     "token_expired": "{token}, sittemmin vanhentunut",
     "token_deleted": "{hint}, sittemmin poistettu",
-    "can_device_security_view": "Voi nähdä laitteiden tietoturvatiedot"
+    "can_device_security_view": "Voi nähdä laitteiden tietoturvatiedot",
+    "can_device_respond": "Voi lopettaa istuntoja, lukita laitteita ja lähettää niihin viestejä",
+    "can_device_isolate": "Voi eristää laitteita verkosta"
   },
   "folders": {
     "title": "Kansiot",
@@ -7644,7 +7648,11 @@
     "perm_device_fields_restricted": "Näe rajoitetut laitekentät",
     "help_device_fields_restricted": "Näe rajoitetuiksi merkityt kentät, kuten sopimushinnat tai sisäiset muistiinpanot, ja niiden arvot.",
     "perm_device_security_view": "Näe laitteiden tietoturvatiedot",
-    "help_device_security_view": "Näe niiden laitteiden tietoturvatiedot, jotka tili saa nähdä: laitteeseen linkitetty Wazuh-agentti, sen tila, versio ja viimeisin yhteys."
+    "help_device_security_view": "Näe niiden laitteiden tietoturvatiedot, jotka tili saa nähdä: laitteeseen linkitetty Wazuh-agentti, sen tila, versio ja viimeisin yhteys.",
+    "perm_device_respond": "Lopettaa istuntoja, lukita laitteita ja lähettää viestejä",
+    "help_device_respond": "Laitteissa, joita tili saa hallita: lopettaa käynnissä olevat istunnot, estää ja sallia uudet istunnot, lukita näytön ja näyttää kirjautuneelle käyttäjälle viestin.",
+    "perm_device_isolate": "Eristää laitteita verkosta",
+    "help_device_isolate": "Laitteissa, joita tili saa hallita: katkaista laitteen verkkoyhteydet NeoDesk-palvelinta, sen välityspalvelimia, laitteen Wazuh-hallintapalvelinta ja nimipalvelua lukuun ottamatta, ja vapauttaa laite uudelleen."
   },
   "notifications": {
     "title": "Ilmoitukset",
@@ -9486,6 +9494,11 @@
       "what": "NeoDesk laitteessa {name} on liian vanha tälle palvelimelle.",
       "why": "Tämä palvelin sallii istunnoille vain uudemman salauksen, ja tietokoneen versio tuntee vain vanhan.",
       "todo": "Päivitä NeoDesk laitteessa {name} ja muodosta sitten yhteys uudelleen."
+    },
+    "sessions_blocked": {
+      "what": "Uudet istunnot laitteeseen {name} on estetty.",
+      "why": "Ylläpitäjä on estänyt uudet istunnot tähän tietokoneeseen.",
+      "todo": "Pyydä ylläpitäjää sallimaan istunnot uudelleen."
     }
   },
   "email_change": {

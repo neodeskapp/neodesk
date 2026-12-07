@@ -94,6 +94,11 @@ type Options struct {
 	// (deviceGroupService.userCanAccessDevice;
 	// devicegroups.Service.UserCanAccessDevice).
 	CanAccess func(ctx context.Context, user *session.User, device *goapi.Object) (bool, error)
+	// SessionsBlocked reports whether an administrator blocked new
+	// sessions to the device (a response action, docs/device-response.md
+	// 5.1): its viewer and agent sockets are refused. An error refuses them
+	// too. nil blocks nothing.
+	SessionsBlocked func(ctx context.Context, deviceID string) (bool, error)
 	// FeaturesOff returns the client features the account may not use
 	// (access.Service.ClientFeaturesOff). A viewer whose account may not
 	// use remote_control watches without input. nil turns no feature off.

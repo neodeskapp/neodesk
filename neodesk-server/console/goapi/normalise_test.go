@@ -201,3 +201,17 @@ func TestJSDate(t *testing.T) {
 		}
 	}
 }
+
+// The block and isolation of a response action pass through, and only
+// when set.
+func TestNormalisePeerKeepsTheResponseState(t *testing.T) {
+	now := time.Now()
+	out := normalisePeer(map[string]any{"id": "ISO1", "response_blocked": true, "response_isolation": "isolated"}, now)
+	if out.Get("response_blocked") != true || out.Get("response_isolation") != "isolated" {
+		t.Fatalf("isolated peer %v", out)
+	}
+	plain := normalisePeer(map[string]any{"id": "PLAIN1"}, now)
+	if plain.Has("response_blocked") || plain.Has("response_isolation") {
+		t.Fatalf("a peer without a state carries one: %v", plain)
+	}
+}

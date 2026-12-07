@@ -39,6 +39,10 @@ const (
 	// EventDeviceApproved: a pending device was let in (console approval,
 	// a deploy token, a join request), with its id in "device_id"
 	EventDeviceApproved EventType = "device_approved"
+	// EventDeviceResponse: a response action on a device was asked for or
+	// ended (api/response.go); data phase (requested, finished, found),
+	// device_id, action, action_id, status, code, org_id
+	EventDeviceResponse EventType = "device_response"
 	EventHelpRequest    EventType = "help_request"
 	// EventDeviceCredentialsEnded: a device's token was revoked or
 	// replaced, its key replaced or the device banned; data "id" names the

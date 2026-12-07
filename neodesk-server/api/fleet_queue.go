@@ -51,7 +51,9 @@ const (
 
 // fleetState is the scheduler's and the heartbeat check's memory.
 type fleetState struct {
-	mu sync.Mutex // one change of runs at a time
+	// permission answers an account's permissions (SetFleetPermission)
+	permission atomic.Pointer[FleetPermission]
+	mu         sync.Mutex // one change of runs at a time
 	// synced is when a heartbeat last checked a device's resources
 	syncMu sync.Mutex
 	synced map[string]time.Time

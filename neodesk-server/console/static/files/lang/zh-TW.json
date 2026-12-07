@@ -2623,7 +2623,9 @@
     "action_audit_chain_broken": "稽核記錄的雜湊鏈已中斷",
     "action_backup_downloaded": "備份已下載",
     "action_neopbx_link_changed": "NeoPBX：已變更連結",
-    "action_neopbx_call_started": "NeoPBX：已發起通話"
+    "action_neopbx_call_started": "NeoPBX：已發起通話",
+    "action_device_response_requested": "已要求對裝置執行回應動作",
+    "action_device_response_finished": "裝置上的回應動作已結束"
   },
   "generator": {
     "errors": {
@@ -3474,7 +3476,9 @@
     "token_revoked": "{token}，之後已撤銷",
     "token_expired": "{token}，之後已過期",
     "token_deleted": "{hint}，之後已刪除",
-    "can_device_security_view": "可以檢視裝置的安全資料"
+    "can_device_security_view": "可以檢視裝置的安全資料",
+    "can_device_respond": "可以結束工作階段、鎖定裝置並向裝置傳送訊息",
+    "can_device_isolate": "可以將裝置與網路隔離"
   },
   "folders": {
     "title": "資料夾",
@@ -5526,7 +5530,11 @@
     "perm_device_fields_restricted": "檢視受限裝置欄位",
     "help_device_fields_restricted": "檢視標示為受限的欄位（如合約價格或內部備註）及其值。",
     "perm_device_security_view": "檢視裝置的安全資料",
-    "help_device_security_view": "檢視此帳戶可見裝置的安全資料：與裝置連結的 Wazuh 代理程式，及其狀態、版本和最後聯絡時間。"
+    "help_device_security_view": "檢視此帳戶可見裝置的安全資料：與裝置連結的 Wazuh 代理程式，及其狀態、版本和最後聯絡時間。",
+    "perm_device_respond": "結束工作階段、鎖定裝置並傳送訊息",
+    "help_device_respond": "在該帳戶可管理的裝置上：結束進行中的工作階段，封鎖和重新允許新的工作階段，鎖定螢幕，並向已登入的使用者顯示訊息。",
+    "perm_device_isolate": "將裝置與網路隔離",
+    "help_device_isolate": "在該帳戶可管理的裝置上：將裝置與網路中斷，NeoDesk 伺服器、其中繼、裝置的 Wazuh 管理器和名稱解析除外，並可再次解除。"
   },
   "tokens": {
     "title": "設備令牌",
@@ -9484,6 +9492,11 @@
       "what": "{name} 上的 NeoDesk 對此伺服器來說太舊了。",
       "why": "此伺服器只允許工作階段使用較新的加密方式，而電腦上的版本只支援舊的。",
       "todo": "更新 {name} 上的 NeoDesk，然後重新連線。"
+    },
+    "sessions_blocked": {
+      "what": "到 {name} 的新工作階段已被封鎖。",
+      "why": "管理員已封鎖到這部電腦的新工作階段。",
+      "todo": "請管理員重新允許工作階段。"
     }
   },
   "email_change": {

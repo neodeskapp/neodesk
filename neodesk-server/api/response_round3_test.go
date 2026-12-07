@@ -1,6 +1,8 @@
 package api
 
 import (
+	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
@@ -116,5 +118,33 @@ func TestActionOfAPartInForceIsNotSuperseded(t *testing.T) {
 	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 6, "outcome": "done", "blocked": true}})
 	if got := action(t, d.srv, block.ActionID); got.Status != db.ResponseDone {
 		t.Fatalf("block after the device applied it: %s %s", got.Status, got.Code)
+	}
+}
+
+// The API's own telemetry route refuses the file tools for a blocked
+// device, whoever asks; service control and ending a process stay open.
+func TestBlockRefusesTheAPIsFileTelemetry(t *testing.T) {
+	d := newResponseDevice(t)
+	admin := Identity{Username: "apikey:console-bridge", Role: "admin"}
+	path := "/api/peers/" + d.id + "/telemetry/command"
+	files := []string{`{"command":"files.browse","args":{"path":"/"}}`, `{"command":"files.read","args":{"path":"/etc/hosts"}}`}
+	repair := []string{`{"command":"process.terminate","args":{"pid":4242}}`, `{"command":"service.control","args":{"name":"sshd","action":"restart"}}`}
+	for _, body := range files {
+		if code, out := callAs(t, d.srv, admin, http.MethodPost, path, body); code != http.StatusAccepted {
+			t.Fatalf("%s before any block: %d %s", body, code, out)
+		}
+	}
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions}); err != nil {
+		t.Fatal(err)
+	}
+	for _, body := range files {
+		if code, out := callAs(t, d.srv, admin, http.MethodPost, path, body); code != http.StatusConflict || !strings.Contains(out, `"sessions_blocked"`) {
+			t.Errorf("%s to a blocked device: %d %s", body, code, out)
+		}
+	}
+	for _, body := range repair {
+		if code, out := callAs(t, d.srv, admin, http.MethodPost, path, body); code != http.StatusAccepted {
+			t.Errorf("%s, a repair command, to a blocked device: %d %s", body, code, out)
+		}
 	}
 }

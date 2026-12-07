@@ -2625,7 +2625,9 @@
     "action_audit_chain_broken": "Az auditnapló hash-lánca megszakadt",
     "action_backup_downloaded": "Biztonsági mentés letöltve",
     "action_neopbx_link_changed": "NeoPBX: kapcsolat módosítva",
-    "action_neopbx_call_started": "NeoPBX: hívás indítva"
+    "action_neopbx_call_started": "NeoPBX: hívás indítva",
+    "action_device_response_requested": "Elhárító intézkedés kérve egy eszközön",
+    "action_device_response_finished": "Elhárító intézkedés egy eszközön véget ért"
   },
   "generator": {
     "errors": {
@@ -3459,7 +3461,9 @@
     "token_revoked": "{token}, azóta visszavonva",
     "token_expired": "{token}, azóta lejárt",
     "token_deleted": "{hint}, azóta törölve",
-    "can_device_security_view": "Láthatja az eszközök biztonsági adatait"
+    "can_device_security_view": "Láthatja az eszközök biztonsági adatait",
+    "can_device_respond": "Munkameneteket zárhat le, eszközöket zárolhat és üzenetet küldhet rájuk",
+    "can_device_isolate": "Eszközöket választhat le a hálózatról"
   },
   "folders": {
     "title": "Mappák",
@@ -7644,7 +7648,11 @@
     "perm_device_fields_restricted": "Korlátozott eszközmezők megtekintése",
     "help_device_fields_restricted": "A korlátozottként megjelölt mezők, például szerződéses árak vagy belső jegyzetek, és értékeik megtekintése.",
     "perm_device_security_view": "Eszközök biztonsági adatainak megtekintése",
-    "help_device_security_view": "Azoknak az eszközöknek a biztonsági adatai, amelyeket a fiók láthat: az eszközhöz kapcsolt Wazuh-ügynök az állapotával, verziójával és utolsó kapcsolatával."
+    "help_device_security_view": "Azoknak az eszközöknek a biztonsági adatai, amelyeket a fiók láthat: az eszközhöz kapcsolt Wazuh-ügynök az állapotával, verziójával és utolsó kapcsolatával.",
+    "perm_device_respond": "Munkamenetek lezárása, eszközök zárolása és üzenetküldés",
+    "help_device_respond": "Azokon az eszközökön, amelyeket a fiók kezelhet: a futó munkamenetek lezárása, új munkamenetek tiltása és újbóli engedélyezése, a képernyő zárolása és üzenet megjelenítése a bejelentkezett felhasználónak.",
+    "perm_device_isolate": "Eszközök leválasztása a hálózatról",
+    "help_device_isolate": "Azokon az eszközökön, amelyeket a fiók kezelhet: az eszköz leválasztása a hálózatról a NeoDesk-kiszolgáló, annak továbbítói, az eszköz Wazuh-kezelője és a névfeloldás kivételével, majd a feloldása."
   },
   "notifications": {
     "title": "Értesítések",
@@ -9486,6 +9494,11 @@
       "what": "A(z) {name} gépen lévő NeoDesk túl régi ehhez a kiszolgálóhoz.",
       "why": "Ez a kiszolgáló a munkamenetekhez csak az újabb titkosítást engedi, a gépen lévő verzió pedig csak a régit ismeri.",
       "todo": "Frissítsd a NeoDesket a(z) {name} gépen, majd csatlakozz újra."
+    },
+    "sessions_blocked": {
+      "what": "Az új munkamenetek a(z) {name} felé tiltva vannak.",
+      "why": "Egy rendszergazda letiltotta az új munkameneteket erre a számítógépre.",
+      "todo": "Kérje meg egy rendszergazdát, hogy engedélyezze újra a munkameneteket."
     }
   },
   "email_change": {

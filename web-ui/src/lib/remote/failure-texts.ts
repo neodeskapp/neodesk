@@ -113,6 +113,11 @@ export const FAILURE_TEXTS = {
 		why: 'The contract of this computer does not allow sessions.',
 		todo: "Ask an administrator to check the computer's contract."
 	},
+	sessions_blocked: {
+		what: 'New sessions to {name} are blocked.',
+		why: 'An administrator blocked new sessions to this computer.',
+		todo: 'Ask an administrator to allow sessions again.'
+	},
 	client_too_old: {
 		what: 'NeoDesk on {name} is too old for this.',
 		why: 'The version on the computer does not support this connection.',

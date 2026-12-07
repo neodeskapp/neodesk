@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
@@ -264,6 +265,26 @@ func TestPausedAnswerCarriesTheState(t *testing.T) {
 	}
 }
 
+// The view says when the device no longer enforces the server's block.
+func TestViewSaysTheDeviceNoLongerEnforcesTheBlock(t *testing.T) {
+	d := newResponseDevice(t, CapResponseBlockSessions)
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions}); err != nil {
+		t.Fatal(err)
+	}
+	view := func() any {
+		_, v := callResponse(t, d.srv, http.MethodGet, d.id, "super_admin", "", nil)
+		return v["state"].(map[string]any)["block_on_device"]
+	}
+	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 1, "outcome": "done", "blocked": true}})
+	if got := view(); got != "yes" {
+		t.Fatalf("block_on_device %v, want yes", got)
+	}
+	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 1, "outcome": "done", "blocked": false, "released_by": "local_admin"}})
+	if got := view(); got != "no" {
+		t.Fatalf("block_on_device %v, want no", got)
+	}
+}
+
 // failingStates is a database whose response state can't be read.
 type failingStates struct{ db.Database }
 
@@ -304,5 +325,73 @@ func TestIsolationKeepsItsLastAllowList(t *testing.T) {
 	allow, _ := iso["allow"].(map[string]any)
 	if allow == nil || allow["version"] != first["version"] {
 		t.Fatalf("answer without endpoints: %v", st)
+	}
+}
+
+// The interactive routes the server takes part in refuse a blocked device
+// (agent tools, CDAP, Mesh); exec and fleet tasks stay open for repair.
+func TestBlockCoversTheServersInteractiveRoutes(t *testing.T) {
+	d := newResponseDevice(t)
+	admin := Identity{Username: "apikey:console-bridge", Role: "admin"}
+	blockedRoutes := []struct{ method, path, body string }{
+		{http.MethodPost, "/api/nd/mgmt/" + d.id + "/send", `{"type":"screenshot.capture"}`},
+		{http.MethodGet, "/api/cdap/devices/" + d.id + "/terminal", ""},
+		{http.MethodGet, "/api/cdap/devices/" + d.id + "/desktop", ""},
+		{http.MethodPost, "/api/mesh/devices/" + d.id + "/terminal", "{}"},
+		{http.MethodPost, "/api/mesh/devices/" + d.id + "/desktop", "{}"},
+	}
+	for _, rt := range blockedRoutes {
+		if code, body := callAs(t, d.srv, admin, rt.method, rt.path, rt.body); code == http.StatusConflict && strings.Contains(body, "sessions_blocked") {
+			t.Fatalf("%s %s refused before any block: %s", rt.method, rt.path, body)
+		}
+	}
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions}); err != nil {
+		t.Fatal(err)
+	}
+	for _, rt := range blockedRoutes {
+		if code, body := callAs(t, d.srv, admin, rt.method, rt.path, rt.body); code != http.StatusConflict || !strings.Contains(body, "sessions_blocked") {
+			t.Errorf("%s %s to a blocked device: %d %s", rt.method, rt.path, code, body)
+		}
+	}
+	if code, body := callAs(t, d.srv, admin, http.MethodPost, "/api/peers/"+d.id+"/exec", `{"command":"hostname"}`); strings.Contains(body, "sessions_blocked") {
+		t.Fatalf("exec, a repair path, refused a blocked device: %d %s", code, body)
+	}
+}
+
+// A hard delete writes the end entries of what it removes.
+func TestHardDeleteEndsTheResponseState(t *testing.T) {
+	d := newResponseDevice(t, CapResponseLockScreen, CapResponseBlockSessions)
+	ended := []ResponseEndEvent{}
+	d.srv.SetResponseEndAudit(func(e ResponseEndEvent) { ended = append(ended, e) })
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseLockScreen}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions}); err != nil {
+		t.Fatal(err)
+	}
+	ended = ended[:0]
+	if status, body := callAs(t, d.srv, Identity{Username: "apikey:console-bridge", Role: "admin"}, http.MethodDelete,
+		"/api/peers/"+d.id+"?hard=true", ""); status != http.StatusOK {
+		t.Fatalf("hard delete: %d %s", status, body)
+	}
+	all := ""
+	for _, e := range ended {
+		all += e.Details + "\n"
+	}
+	if !strings.Contains(all, "action=lock_screen") || !strings.Contains(all, "code=device_deleted") ||
+		!strings.Contains(all, "action=allow_sessions") || !strings.Contains(all, "released_by=device_deleted") {
+		t.Fatalf("end entries of a hard delete:\n%s", all)
+	}
+}
+
+// An isolation taken from the device's report that the device reports as
+// confirmed shows as isolated, not pending.
+func TestAdoptedConfirmedIsolationShowsIsolated(t *testing.T) {
+	d := newResponseDevice(t, CapResponseIsolate)
+	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 4, "outcome": "done",
+		"isolated": true, "confirmed": true}})
+	_, view := callResponse(t, d.srv, http.MethodGet, d.id, "super_admin", "", nil)
+	if got := view["state"].(map[string]any)["isolation"]; got != "isolated" {
+		t.Fatalf("adopted confirmed isolation shows %v", got)
 	}
 }

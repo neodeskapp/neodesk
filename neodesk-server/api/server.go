@@ -543,6 +543,11 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("DELETE /api/peers/{id}/access-policy", s.requireRole(auth.RoleGlobalAdmin, s.requirePermission(auth.PermOrgEdit, s.scopedDevice(s.handleDeleteAccessPolicy))))
 	mux.HandleFunc("GET /api/peers/{id}/connection-mode", s.requirePermission(auth.PermDeviceView, s.handleGetConnectionMode))
 	mux.HandleFunc("POST /api/peers/{id}/connection-mode", s.requirePermission(auth.PermDeviceConnectionMode, s.handleSetConnectionMode))
+	// Response actions (response_routes.go); the action's own permission
+	// is checked inside
+	mux.HandleFunc("GET /api/peers/{id}/response", s.requirePermission(auth.PermDeviceView, s.handleGetPeerResponse))
+	mux.HandleFunc("POST /api/peers/{id}/response", s.requirePermission(auth.PermDeviceView, s.handlePostPeerResponse))
+	mux.HandleFunc("POST /api/peers/{id}/response/{actionId}/cancel", s.requirePermission(auth.PermDeviceView, s.handleCancelPeerResponse))
 	mux.HandleFunc("POST /api/peers/{id}/session-grant", s.requirePermission(auth.PermDeviceConnect, s.handleIssueSupportSessionGrant))
 	mux.HandleFunc("GET /api/peers/{id}/policy", s.requirePermission(auth.PermDeviceView, s.scopedDevice(s.handleGetPeerPolicy)))
 	// The shell of a device without a desktop (A283): who it runs as
@@ -886,19 +891,19 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("GET /api/cdap/delegations", s.requireRole(auth.RoleAdmin, s.handleCDAPDelegateList))
 
 	// CDAP terminal WebSocket (admin only, upgraded inside handler)
-	mux.HandleFunc("GET /api/cdap/devices/{id}/terminal", s.requireRole(auth.RoleAdmin, s.scopedDevice(s.atDevice(s.handleCDAPTerminal, "cdap"))))
+	mux.HandleFunc("GET /api/cdap/devices/{id}/terminal", s.requireRole(auth.RoleAdmin, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPTerminal, "cdap")))))
 
 	// CDAP remote desktop WebSocket (admin only)
-	mux.HandleFunc("GET /api/cdap/devices/{id}/desktop", s.requireRole(auth.RoleAdmin, s.scopedDevice(s.atDevice(s.handleCDAPDesktop, "cdap"))))
+	mux.HandleFunc("GET /api/cdap/devices/{id}/desktop", s.requireRole(auth.RoleAdmin, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPDesktop, "cdap")))))
 
 	// CDAP video stream WebSocket (device.connect)
-	mux.HandleFunc("GET /api/cdap/devices/{id}/video", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.atDevice(s.handleCDAPVideo, "cdap"))))
+	mux.HandleFunc("GET /api/cdap/devices/{id}/video", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPVideo, "cdap")))))
 
 	// CDAP file browser WebSocket (admin only)
-	mux.HandleFunc("GET /api/cdap/devices/{id}/files", s.requireRole(auth.RoleAdmin, s.scopedDevice(s.atDevice(s.handleCDAPFileBrowser, "cdap"))))
+	mux.HandleFunc("GET /api/cdap/devices/{id}/files", s.requireRole(auth.RoleAdmin, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPFileBrowser, "cdap")))))
 
 	// CDAP audio stream WebSocket (device.connect)
-	mux.HandleFunc("GET /api/cdap/devices/{id}/audio", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.atDevice(s.handleCDAPAudio, "cdap"))))
+	mux.HandleFunc("GET /api/cdap/devices/{id}/audio", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleCDAPAudio, "cdap")))))
 
 	// MeshCentral compatibility REST
 	mux.HandleFunc("GET /api/mesh/server-id", s.requirePermission(auth.PermServerConfig, s.handleMeshServerID))
@@ -906,10 +911,10 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("GET /api/mesh/groups", s.requirePermission(auth.PermServerConfig, s.handleMeshGroupsList))
 	mux.HandleFunc("POST /api/mesh/groups", s.requirePermission(auth.PermServerConfig, s.handleMeshGroupsSave))
 	mux.HandleFunc("GET /api/mesh/download.msh", s.requirePermission(auth.PermServerConfig, s.handleMeshDownloadMSH))
-	mux.HandleFunc("POST /api/mesh/devices/{id}/desktop", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.atDevice(s.handleMeshDesktopTunnel, "mesh"))))
-	mux.HandleFunc("POST /api/mesh/devices/{id}/terminal", s.requirePermission(auth.PermMeshTerminal, s.scopedDevice(s.atDevice(s.handleMeshTerminalTunnel, "mesh"))))
-	mux.HandleFunc("POST /api/mesh/devices/{id}/files", s.requirePermission(auth.PermMeshFiles, s.scopedDevice(s.atDevice(s.handleMeshFilesTunnel, "mesh"))))
-	mux.HandleFunc("POST /api/mesh/devices/{id}/share", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.atDevice(s.handleMeshShareCreate, "mesh"))))
+	mux.HandleFunc("POST /api/mesh/devices/{id}/desktop", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleMeshDesktopTunnel, "mesh")))))
+	mux.HandleFunc("POST /api/mesh/devices/{id}/terminal", s.requirePermission(auth.PermMeshTerminal, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleMeshTerminalTunnel, "mesh")))))
+	mux.HandleFunc("POST /api/mesh/devices/{id}/files", s.requirePermission(auth.PermMeshFiles, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleMeshFilesTunnel, "mesh")))))
+	mux.HandleFunc("POST /api/mesh/devices/{id}/share", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleMeshShareCreate, "mesh")))))
 	mux.HandleFunc("GET /api/mesh/share/validate", s.handleMeshShareValidate)
 
 	// Guest Access Links (temporary NeoDesk Viewer allowlist links)
@@ -920,8 +925,8 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("POST /api/guest/access-links/consume", s.requirePermission(auth.PermGuestCreate, s.handleGuestAccessConsume))
 	mux.HandleFunc("POST /api/guest/access-links/events", s.requirePermission(auth.PermGuestCreate, s.handleGuestAccessEvent))
 	mux.HandleFunc("GET /api/guest/access-links/peers", s.handleGuestAccessPeers)
-	mux.HandleFunc("POST /api/mesh/devices/{id}/tcp", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.atDevice(s.handleMeshTcpRelay, "mesh"))))
-	mux.HandleFunc("POST /api/mesh/devices/{id}/udp", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.atDevice(s.handleMeshUdpRelay, "mesh"))))
+	mux.HandleFunc("POST /api/mesh/devices/{id}/tcp", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleMeshTcpRelay, "mesh")))))
+	mux.HandleFunc("POST /api/mesh/devices/{id}/udp", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.unblocked("id", s.atDevice(s.handleMeshUdpRelay, "mesh")))))
 	mux.HandleFunc("POST /api/mesh/devices/{id}/power", s.requirePermission(auth.PermMeshPower, s.scopedDevice(s.atDevice(s.handleMeshPower, "mesh"))))
 	mux.HandleFunc("POST /api/mesh/devices/{id}/group", s.requirePermission(auth.PermServerConfig, s.scopedDevice(s.atDevice(s.handleMeshDeviceGroup, "mesh"))))
 	mux.HandleFunc("GET /api/mesh/recordings", s.requirePermission(auth.PermDeviceView, s.handleMeshRecordingsList))
@@ -944,7 +949,7 @@ func (s *Server) routes() *http.ServeMux {
 	// agent any message, so it asks the agent's strongest tool, its
 	// terminal, and the device must be in the caller's scope (L388).
 	mux.HandleFunc("GET /api/nd/mgmt/{device_id}/status", s.requirePermission(auth.PermDeviceView, s.handleNdMgmtStatus))
-	mux.HandleFunc("POST /api/nd/mgmt/{device_id}/send", s.requirePermission(auth.PermAgentTerminal, s.scopedDeviceAt("device_id", s.handleNdMgmtSend)))
+	mux.HandleFunc("POST /api/nd/mgmt/{device_id}/send", s.requirePermission(auth.PermAgentTerminal, s.scopedDeviceAt("device_id", s.unblocked("device_id", s.handleNdMgmtSend))))
 	mux.HandleFunc("GET /api/nd/mgmt/connected", s.requirePermission(auth.PermDeviceView, s.handleNdMgmtConnected))
 
 	// Prometheus metrics. Gated via H-03 — see handleMetrics for the actual
@@ -1574,9 +1579,24 @@ func (s *Server) handleGetPeer(w http.ResponseWriter, r *http.Request) {
 		// OrgID is the device's organization, as the list has it; the
 		// console's recording rules read it here
 		OrgID string `json:"org_id,omitempty"`
+		// ResponseBlocked and ResponseIsolation as in the list;
+		// ResponseUnreadable when the state couldn't be read, so the
+		// console's tool check refuses instead of letting a tool through
+		ResponseBlocked    bool   `json:"response_blocked,omitempty"`
+		ResponseIsolation  string `json:"response_isolation,omitempty"`
+		ResponseUnreadable bool   `json:"response_state_unreadable,omitempty"`
 	}
 
 	orgID, _ := s.db.GetDeviceOrgID(p.ID)
+	respBlocked, respIsolation, respUnreadable := false, "", false
+	if st, err := s.db.Response().GetResponseState(p.ID); err != nil {
+		respUnreadable = true
+	} else if st != nil {
+		respBlocked = st.Blocked
+		if v := isolationView(st, time.Now()); v != "none" {
+			respIsolation = v
+		}
+	}
 	statusInt := 1
 	if p.Disabled {
 		statusInt = 0
@@ -1599,6 +1619,10 @@ func (s *Server) handleGetPeer(w http.ResponseWriter, r *http.Request) {
 		Paused:        !liveOnline && !keyRefused && blocked == "" && peerPaused(p),
 		KeyRequest:    s.keyRequestOf(p.ID),
 		OrgID:         orgID,
+
+		ResponseBlocked:    respBlocked,
+		ResponseIsolation:  respIsolation,
+		ResponseUnreadable: respUnreadable,
 	})
 }
 
@@ -1729,6 +1753,7 @@ func (s *Server) handleDeletePeer(w http.ResponseWriter, r *http.Request) {
 
 	var err error
 	if hard {
+		s.responseDeviceGone(id)
 		err = s.db.HardDeletePeer(id)
 	} else {
 		err = s.db.DeletePeer(id)
@@ -1763,6 +1788,7 @@ func (s *Server) handleDeletePeer(w http.ResponseWriter, r *http.Request) {
 	if cascade && len(linkedIDs) > 0 {
 		for _, lid := range linkedIDs {
 			if hard {
+				s.responseDeviceGone(lid)
 				if err := s.db.HardDeletePeer(lid); err == nil {
 					s.forgetSecureDeviceState(lid)
 				}

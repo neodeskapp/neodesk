@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 	"time"
 )
@@ -56,6 +57,60 @@ func (s *Server) HoldFleetSchedules() {
 // SetFleetScope gives the fleet runs the console's device scopes.
 func (s *Server) SetFleetScope(scope FleetScope) {
 	s.fleet.scope.Store(&fleetScopeState{scope: scope})
+}
+
+// FleetPermission answers whether an account, by its name, holds a
+// permission now (the console's accounts and roles). token is the public
+// id of the console API token the request came with, "" for none: a
+// token holds only what it was given.
+type FleetPermission func(ctx context.Context, account, token, perm string) (bool, error)
+
+// SetFleetPermission names who answers an account's permissions for
+// workflows' response steps; nil for nobody, which lets only API keys of
+// this server use them.
+func (s *Server) SetFleetPermission(fn FleetPermission) {
+	if fn == nil {
+		s.fleet.permission.Store(nil)
+		return
+	}
+	s.fleet.permission.Store(&fn)
+}
+
+// fleetAccountHolds reports whether account holds perm: an API key by its
+// own role (the request's, when the key made it; else the stored key's),
+// any other account as the console says, with the console API token the
+// request came with when the request is the account's own.
+func (s *Server) fleetAccountHolds(r *http.Request, account, perm string) (bool, error) {
+	if strings.HasPrefix(account, "apikey:") {
+		if r != nil && getUsernameFromCtx(r) == account {
+			return s.RoleHasPermission(getRoleFromCtx(r), perm)
+		}
+		keys, err := s.db.ListAPIKeys()
+		if err != nil {
+			return false, err
+		}
+		for _, k := range keys {
+			if "apikey:"+k.Name != account {
+				continue
+			}
+			if !k.ExpiresAt.IsZero() && k.ExpiresAt.Before(time.Now()) {
+				return false, nil
+			}
+			return s.RoleHasPermission(k.Role, perm)
+		}
+		return false, nil
+	}
+	fn := s.fleet.permission.Load()
+	if fn == nil {
+		return false, nil
+	}
+	token := ""
+	if r != nil && actorFromCtx(r) == account {
+		token = tokenOf(r)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), fleetScopeWait)
+	defer cancel()
+	return (*fn)(ctx, account, token, perm)
 }
 
 // NoFleetScope says the server runs without a console: there are no

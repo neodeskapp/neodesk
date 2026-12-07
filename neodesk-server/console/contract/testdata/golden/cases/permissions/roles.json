@@ -201,7 +201,9 @@
        "device.fields_edit",
        "device.fields_restricted",
        "audit.verify",
-       "device.security_view"
+       "device.security_view",
+       "device.respond",
+       "device.isolate"
       ],
       "requires": {
        "agent.files": [
@@ -270,6 +272,12 @@
          "reason": "devices_page"
         }
        ],
+       "device.isolate": [
+        {
+         "permission": "device.view",
+         "reason": "devices_page"
+        }
+       ],
        "device.password_set": [
         {
          "permission": "device.view",
@@ -283,6 +291,12 @@
         }
        ],
        "device.password_view": [
+        {
+         "permission": "device.view",
+         "reason": "devices_page"
+        }
+       ],
+       "device.respond": [
         {
          "permission": "device.view",
          "reason": "devices_page"
@@ -436,6 +450,8 @@
          "device.password_use",
          "device.password_view",
          "device.security_view",
+         "device.respond",
+         "device.isolate",
          "device.shell",
          "device.signin_manage",
          "device.signin_use",
@@ -512,6 +528,8 @@
          "device.password_use",
          "device.password_view",
          "device.security_view",
+         "device.respond",
+         "device.isolate",
          "device.shell",
          "device.signin_manage",
          "device.signin_use",
@@ -608,6 +626,8 @@
          "device.fields_edit",
          "device.fields_restricted",
          "device.security_view",
+         "device.respond",
+         "device.isolate",
          "device.shell",
          "device.view",
          "enrollment.approve",
@@ -714,9 +734,11 @@
          "device.edit": "pro_devices",
          "device.fields_edit": "pro_devices",
          "device.fields_restricted": "pro_devices",
+         "device.isolate": "pro_devices",
          "device.password_set": "pro_devices",
          "device.password_use": "pro_devices",
          "device.password_view": "pro_devices",
+         "device.respond": "pro_devices",
          "device.security_view": "pro_devices",
          "device.shell": "pro_devices",
          "device.signin_manage": "pro_devices",
