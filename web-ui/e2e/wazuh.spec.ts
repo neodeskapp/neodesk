@@ -999,7 +999,8 @@ for (const lang of ['en', 'de', 'fr'] as const) {
 				'href',
 				`https://docs.neode.sk${lang === 'de' ? '/de' : ''}/operations/wazuh/#let-neodesk-create-the-users`
 			);
-			await shot('required-roles', edit.locator('details').filter({ hasText: w('wazuh.required_roles') }));
+			await shot('index-purposes', edit.locator('ul').filter({ hasText: 'wazuh-alerts-*' }));
+			await shot('setup-docs-link', edit.locator('p').filter({ hasText: w('wazuh.setup_docs') }));
 			await edit.getByRole('radio', { name: w('wazuh.setup_choice') }).check();
 			await edit.getByLabel(w('wazuh.api_admin_user'), { exact: true }).fill('test-admin');
 			await edit.getByLabel(w('wazuh.api_admin_password'), { exact: true }).fill('fixture-only-password');
@@ -1184,7 +1185,7 @@ for (const lang of ['en', 'de'] as const) {
 							outdated_count: 4,
 							never_connected_count: 0,
 							suggestions_open_count: 0,
-							last_sync_at: 0,
+							last_sync_at: null,
 							last_sync_error: '',
 							last_sync_complete: true,
 							last_sync_notes: []
@@ -1192,7 +1193,7 @@ for (const lang of ['en', 'de'] as const) {
 					}
 				})
 			);
-			await page.goto(`${UI}/`);
+			await page.goto(`${UI}/?board=wazuh-coverage-e2e`);
 			const widget = page.getByRole('region', { name: new RegExp(`Coverage ${lang}$`) });
 			for (const text of [
 				count('count_linked_one', 1),
