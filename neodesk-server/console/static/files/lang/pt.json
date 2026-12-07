@@ -2621,7 +2621,8 @@
     "action_neopbx_link_changed": "NeoPBX: ligação alterada",
     "action_neopbx_call_started": "NeoPBX: chamada iniciada",
     "action_device_response_requested": "Ação de resposta pedida num dispositivo",
-    "action_device_response_finished": "Ação de resposta num dispositivo terminada"
+    "action_device_response_finished": "Ação de resposta num dispositivo terminada",
+    "action_wazuh_sca_read": "Wazuh: verificações de configuração lidas de novo"
   },
   "generator": {
     "errors": {
@@ -4490,7 +4491,9 @@
     "reading_date_restricted_today": "{field}: vence hoje ou antes (a data é restrita)",
     "rule_effect_date": "As regras de data são verificadas ao guardar e depois uma vez por dia.",
     "rule_sheet_desc_date": "Gera um alerta quando um campo de data de um dispositivo fica dentro dos dias que definir.",
-    "page_description_wazuh": "As regras do tipo Alarme do Wazuh geram um alerta quando o NeoDesk importa um alarme correspondente do Wazuh."
+    "page_description_wazuh": "As regras do tipo Alarme do Wazuh geram um alerta quando o NeoDesk importa um alarme correspondente do Wazuh.",
+    "rule_sheet_desc_custom": "Guarda uma regra para a qual o servidor não tem nenhum valor a medir: não gera alertas por si só.",
+    "rules_note_wazuh": "Uma regra do tipo Alarme do Wazuh conta o seu tempo de espera por dispositivo ou agente e por regra do Wazuh."
   },
   "file_transfer": {
     "download": "Transferir",
@@ -12327,8 +12330,9 @@
     "sca_no_scan_agents": "Agentes ainda sem resultado de análise no Wazuh: {count}. O NeoDesk volta a perguntar às {time}.",
     "sca_next_read": "Próxima leitura dos agentes em espera: {time}.",
     "read_now": "Ler agora",
-    "read_done": "Agentes lidos: {count}. O NeoDesk lê os restantes nos próximos minutos.",
-    "read_failed": "O Wazuh respondeu com um erro: {error}"
+    "read_done": "Agentes lidos agora: {count}. Em espera: {waiting}. O NeoDesk lê-os dos mais antigos para os mais recentes ao ritmo do leitor, dentro do orçamento de pedidos da ligação.",
+    "read_failed": "O Wazuh respondeu com um erro: {error}",
+    "read_busy": "O NeoDesk está a ler agora as verificações de configuração desta ligação e lê estes agentes a seguir."
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12503,11 +12507,11 @@
     "rule_brake_hint": "Uma regra que gera mais numa hora coloca-se em pausa e gera um alarme sobre isso. Fica em pausa até alguém a retomar.",
     "rule_brake_invalid": "Introduza um número inteiro de 1 a {max}.",
     "rule_fix": "Verifique os campos do alarme do Wazuh.",
-    "held_back": "Retido pelo tempo de espera: {rule} gerou um alarme para o mesmo dispositivo e a mesma regra do Wazuh {duration} antes.",
+    "held_back": "Retido pelo tempo de espera: {rule} gerou um alarme para o mesmo dispositivo ou agente e a mesma regra do Wazuh {duration} antes.",
     "raise_none_own": "Não é para as regras de alarme: é sobre um evento deste servidor.",
     "raise_none_backfill": "Não é para as regras de alarme: lido de antes de a importação ser ativada.",
     "raise_none_feed": "Não verificado: o endereço da ligação ou o grupo de agentes mudou antes da sua vez.",
-    "rule_cooldown": "Depois de um alarme, esta regra não gera outro para o mesmo dispositivo e a mesma regra do Wazuh durante {duration} (o seu tempo de espera). Um alarme de outra regra do Wazuh nesse dispositivo continua a gerar um.",
+    "rule_cooldown": "Depois de um alarme, esta regra não gera outro para o mesmo dispositivo ou agente e a mesma regra do Wazuh durante {duration} (o seu tempo de espera). Um alarme de outra regra do Wazuh continua a gerar um.",
     "rule_sheet_desc": "Gera um alarme quando o NeoDesk importa um alarme do Wazuh que corresponde ao que definir aqui.",
     "default_rule_name": "Alarme do Wazuh de nível 12 ou superior",
     "default_rule_description": "Criada quando a primeira ligação ao Wazuh começou a ler alarmes.",
@@ -12515,6 +12519,7 @@
     "reading_no_device": "Regra do Wazuh {rule}, nível {level}: {description}",
     "ticket_text": "O Wazuh gerou a regra {rule} (nível {level}) em {device} em {time}:\n{description}\n\nRegra de alarme do NeoDesk: {name}.",
     "nothing_newer": "Nada mais recente do que {time}",
-    "capped": "Os alarmes mais antigos foram removidos em {time}: uma ligação guarda no máximo {max}."
+    "capped": "Os alarmes mais antigos foram removidos em {time}: uma ligação guarda no máximo {max}.",
+    "raised_by": "Alarme do NeoDesk gerado por {rule}"
   }
 }

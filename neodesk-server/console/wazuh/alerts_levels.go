@@ -2,7 +2,11 @@ package wazuh
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"slices"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -114,10 +118,64 @@ func (s *Service) deviceAlerts(ctx context.Context, c *Connection, deviceID stri
 // levelChunk is how many device ids one count names.
 const levelChunk = 500
 
+// levelsCacheFor is how long a scope's counts are answered from memory:
+// an open dashboard asks every minute, and counting every row of the last
+// 7 days takes seconds on a large server.
+const levelsCacheFor = time.Minute
+
+// levelsCacheMax bounds the scopes kept; past it the cache starts empty.
+const levelsCacheMax = 256
+
+// levelsCache holds the counts of recent scopes.
+type levelsCache struct {
+	mu   sync.Mutex
+	byID map[string]cachedLevels
+}
+
+type cachedLevels struct {
+	at     time.Time
+	levels AlertLevels
+}
+
+// scopeKey names a scope: every device, or the hash of the devices named.
+func scopeKey(devices []string, limited bool) string {
+	if !limited {
+		return "all"
+	}
+	sorted := slices.Clone(devices)
+	slices.Sort(sorted)
+	sum := sha256.Sum256([]byte(strings.Join(sorted, "\x00")))
+	return hex.EncodeToString(sum[:])
+}
+
 // AlertLevels counts the imported alerts of the linked devices over every
 // connection, by level band, in the database: of every device when
-// limited is false, else of the devices named.
+// limited is false, else of the devices named. A scope's counts are kept
+// for a minute.
 func (s *Service) AlertLevels(ctx context.Context, devices []string, limited bool) (*AlertLevels, error) {
+	key, now := scopeKey(devices, limited), s.o.Now()
+	c := &s.levels
+	c.mu.Lock()
+	if hit, ok := c.byID[key]; ok && now.Sub(hit.at) < levelsCacheFor && !now.Before(hit.at) {
+		c.mu.Unlock()
+		out := hit.levels
+		return &out, nil
+	}
+	c.mu.Unlock()
+	out, err := s.countAlertLevels(ctx, devices, limited)
+	if err != nil {
+		return nil, err
+	}
+	c.mu.Lock()
+	if c.byID == nil || len(c.byID) >= levelsCacheMax {
+		c.byID = map[string]cachedLevels{}
+	}
+	c.byID[key] = cachedLevels{at: now, levels: *out}
+	c.mu.Unlock()
+	return out, nil
+}
+
+func (s *Service) countAlertLevels(ctx context.Context, devices []string, limited bool) (*AlertLevels, error) {
 	out := &AlertLevels{}
 	if !limited {
 		return out, s.alertLevelsWhere(ctx, out, "")

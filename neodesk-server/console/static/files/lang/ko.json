@@ -2621,7 +2621,8 @@
     "action_neopbx_link_changed": "NeoPBX: 연결 변경",
     "action_neopbx_call_started": "NeoPBX: 통화 시작",
     "action_device_response_requested": "장치에 대한 대응 조치 요청됨",
-    "action_device_response_finished": "장치에 대한 대응 조치 종료됨"
+    "action_device_response_finished": "장치에 대한 대응 조치 종료됨",
+    "action_wazuh_sca_read": "Wazuh: 구성 검사 다시 읽음"
   },
   "generator": {
     "errors": {
@@ -4490,7 +4491,9 @@
     "reading_date_restricted_today": "{field}: 오늘 또는 그 이전 만료 (날짜는 제한됨)",
     "rule_effect_date": "날짜 규칙은 저장할 때와 그 후 하루에 한 번 확인합니다.",
     "rule_sheet_desc_date": "장치의 날짜 필드가 설정한 일수 이내로 다가오면 알림을 발생시킵니다.",
-    "page_description_wazuh": "Wazuh 경고 유형의 규칙은 NeoDesk가 Wazuh에서 일치하는 경고를 가져오면 경고를 만듭니다."
+    "page_description_wazuh": "Wazuh 경고 유형의 규칙은 NeoDesk가 Wazuh에서 일치하는 경고를 가져오면 경고를 만듭니다.",
+    "rule_sheet_desc_custom": "서버가 측정할 값이 없는 규칙을 보관합니다. 이 규칙은 스스로 알림을 발생시키지 않습니다.",
+    "rules_note_wazuh": "Wazuh 경고 유형의 규칙은 대기 시간을 장치 또는 에이전트와 Wazuh 규칙별로 계산합니다."
   },
   "file_transfer": {
     "download": "다운로드",
@@ -12135,7 +12138,7 @@
     "sync_partial": "목록의 일부를 읽었습니다",
     "sync_failed": "실패",
     "coverage_linked": "연결된 장치",
-    "coverage_without_agent": "대리인이 없는 장치",
+    "coverage_without_agent": "에이전트가 없는 장치",
     "coverage_unlinked": "장치가 없는 에이전트",
     "coverage_disconnected": "연결이 끊긴 에이전트",
     "coverage_outdated": "이전 버전의 에이전트",
@@ -12327,8 +12330,9 @@
     "sca_no_scan_agents": "Wazuh에 아직 검사 결과가 없는 에이전트: {count}. NeoDesk가 {time}에 다시 요청합니다.",
     "sca_next_read": "대기 중인 에이전트의 다음 읽기: {time}.",
     "read_now": "지금 읽기",
-    "read_done": "읽은 에이전트: {count}. 나머지는 NeoDesk가 몇 분 안에 읽습니다.",
-    "read_failed": "Wazuh가 오류로 응답했습니다: {error}"
+    "read_done": "지금 읽은 에이전트: {count}. 대기 중: {waiting}. NeoDesk가 오래된 것부터 읽기 속도에 맞춰 연결의 요청 한도 안에서 읽습니다.",
+    "read_failed": "Wazuh가 오류로 응답했습니다: {error}",
+    "read_busy": "NeoDesk가 지금 이 연결의 구성 검사를 읽고 있으며 다음에 이 에이전트들을 읽습니다."
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12503,11 +12507,11 @@
     "rule_brake_hint": "한 시간 안에 이보다 많이 발생시킨 규칙은 스스로 일시 중지하고 이에 대한 경고를 하나 발생시킵니다. 누군가 다시 시작할 때까지 일시 중지된 상태로 남습니다.",
     "rule_brake_invalid": "1에서 {max} 사이의 정수를 입력하세요.",
     "rule_fix": "Wazuh 경고 항목을 확인하세요.",
-    "held_back": "대기 시간으로 보류됨: {rule}이(가) {duration} 전에 같은 장치와 같은 Wazuh 규칙으로 경고를 발생시켰습니다.",
+    "held_back": "대기 시간으로 보류됨: {rule}이(가) {duration} 전에 같은 장치 또는 에이전트와 같은 Wazuh 규칙으로 경고를 발생시켰습니다.",
     "raise_none_own": "경고 규칙 대상 아님: 이 서버의 이벤트에 관한 경고입니다.",
     "raise_none_backfill": "경고 규칙 대상 아님: 가져오기를 켜기 전 시점에서 읽었습니다.",
     "raise_none_feed": "확인 안 됨: 차례가 오기 전에 연결 주소나 에이전트 그룹이 바뀌었습니다.",
-    "rule_cooldown": "경고를 발생시킨 뒤 이 규칙은 같은 장치와 같은 Wazuh 규칙에 대해 {duration} 동안(대기 시간) 다른 경고를 발생시키지 않습니다. 그 장치에서 다른 Wazuh 규칙의 경고는 여전히 경고를 발생시킵니다.",
+    "rule_cooldown": "경고를 발생시킨 뒤 이 규칙은 같은 장치 또는 에이전트와 같은 Wazuh 규칙에 대해 {duration} 동안(대기 시간) 다른 경고를 발생시키지 않습니다. 다른 Wazuh 규칙의 경고는 여전히 경고를 발생시킵니다.",
     "rule_sheet_desc": "여기서 설정한 조건에 맞는 Wazuh 경고를 NeoDesk가 가져오면 경고를 발생시킵니다.",
     "default_rule_name": "레벨 12 이상의 Wazuh 경고",
     "default_rule_description": "첫 Wazuh 연결이 경고를 읽기 시작할 때 만들어졌습니다.",
@@ -12515,6 +12519,7 @@
     "reading_no_device": "Wazuh 규칙 {rule}, 레벨 {level}: {description}",
     "ticket_text": "Wazuh가 {time}에 {device}에서 규칙 {rule}(레벨 {level})을 발생시켰습니다:\n{description}\n\nNeoDesk 경고 규칙: {name}.",
     "nothing_newer": "{time} 이후 새 항목 없음",
-    "capped": "{time}에 가장 오래된 경고를 삭제했습니다. 연결 하나에 최대 {max}개까지 보관합니다."
+    "capped": "{time}에 가장 오래된 경고를 삭제했습니다. 연결 하나에 최대 {max}개까지 보관합니다.",
+    "raised_by": "{rule}이(가) NeoDesk 경고를 발생시킴"
   }
 }

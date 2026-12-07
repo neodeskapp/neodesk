@@ -2634,7 +2634,8 @@
     "action_neopbx_link_changed": "NeoPBX: تم تغيير الربط",
     "action_neopbx_call_started": "NeoPBX: بدأت مكالمة",
     "action_device_response_requested": "تم طلب إجراء استجابة على جهاز",
-    "action_device_response_finished": "انتهى إجراء الاستجابة على جهاز"
+    "action_device_response_finished": "انتهى إجراء الاستجابة على جهاز",
+    "action_wazuh_sca_read": "Wazuh: أُعيدت قراءة فحوص التهيئة"
   },
   "generator": {
     "errors": {
@@ -4598,7 +4599,9 @@
     "reading_date_restricted_today": "{field}: يستحق اليوم أو قبله (التاريخ مقيّد)",
     "rule_effect_date": "تُفحص قواعد التاريخ عند الحفظ ثم مرة واحدة يوميًا.",
     "rule_sheet_desc_date": "ينشئ تنبيهًا عندما يقترب أحد حقول التاريخ في جهاز ضمن عدد الأيام الذي تحدده.",
-    "page_description_wazuh": "تنشئ قواعد من نوع تنبيه Wazuh تنبيهًا عندما يستورد NeoDesk تنبيهًا مطابقًا من Wazuh."
+    "page_description_wazuh": "تنشئ قواعد من نوع تنبيه Wazuh تنبيهًا عندما يستورد NeoDesk تنبيهًا مطابقًا من Wazuh.",
+    "rule_sheet_desc_custom": "يحتفظ بقاعدة لا يملك الخادم قيمة يقيسها لها: لا تنشئ تنبيهات بنفسها.",
+    "rules_note_wazuh": "تحسب قاعدة من نوع تنبيه Wazuh مهلة التهدئة لكل جهاز أو وكيل ولكل قاعدة Wazuh."
   },
   "file_transfer": {
     "download": "تنزيل",
@@ -12574,8 +12577,9 @@
     "sca_no_scan_agents": "وكلاء بلا نتيجة فحص في Wazuh بعد: {count}. سيسأل NeoDesk مرة أخرى في {time}.",
     "sca_next_read": "القراءة التالية للوكلاء المنتظرين: {time}.",
     "read_now": "اقرأ الآن",
-    "read_done": "الوكلاء المقروؤون: {count}. سيقرأ NeoDesk الباقين خلال الدقائق القادمة.",
-    "read_failed": "ردّ Wazuh بخطأ: {error}"
+    "read_done": "الوكلاء المقروؤون الآن: {count}. في الانتظار: {waiting}. يقرؤهم NeoDesk الأقدم أولًا بوتيرة القارئ، ضمن ميزانية طلبات الاتصال.",
+    "read_failed": "ردّ Wazuh بخطأ: {error}",
+    "read_busy": "يقرأ NeoDesk الآن فحوص التهيئة لهذا الاتصال، وسيقرأ هؤلاء الوكلاء بعد ذلك."
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12753,11 +12757,11 @@
     "rule_brake_hint": "القاعدة التي تُطلق أكثر من ذلك خلال ساعة توقف نفسها مؤقتًا وتُطلق تنبيهًا واحدًا بذلك. تبقى موقوفة حتى يستأنفها أحد.",
     "rule_brake_invalid": "أدخل عددًا صحيحًا من 1 إلى {max}.",
     "rule_fix": "تحقق من حقول تنبيه Wazuh.",
-    "held_back": "حجزته مهلة التهدئة: أطلقت {rule} تنبيهًا للجهاز نفسه وقاعدة Wazuh نفسها قبل {duration}.",
+    "held_back": "حجزته مهلة التهدئة: أطلقت {rule} تنبيهًا للجهاز أو الوكيل نفسه وقاعدة Wazuh نفسها قبل {duration}.",
     "raise_none_own": "ليس لقواعد التنبيه: يخص حدثًا من هذا الخادم.",
     "raise_none_backfill": "ليس لقواعد التنبيه: قُرئ من الفترة السابقة لتشغيل الاستيراد.",
     "raise_none_feed": "لم يُفحص: تغيّر عنوان الاتصال أو مجموعة الوكلاء قبل دوره.",
-    "rule_cooldown": "بعد تنبيه، لا تُطلق هذه القاعدة تنبيهًا آخر للجهاز نفسه وقاعدة Wazuh نفسها لمدة {duration} (مهلة التهدئة). أما تنبيه من قاعدة Wazuh أخرى على ذلك الجهاز فيُطلق تنبيهًا.",
+    "rule_cooldown": "بعد تنبيه، لا تُطلق هذه القاعدة تنبيهًا آخر للجهاز أو الوكيل نفسه وقاعدة Wazuh نفسها لمدة {duration} (مهلة التهدئة). أما تنبيه من قاعدة Wazuh أخرى فيُطلق تنبيهًا.",
     "rule_sheet_desc": "يُطلق تنبيهًا عندما يستورد NeoDesk تنبيه Wazuh يطابق ما تحدده هنا.",
     "default_rule_name": "تنبيه Wazuh من المستوى 12 أو أعلى",
     "default_rule_description": "أُنشئت عندما بدأ أول اتصال Wazuh بقراءة التنبيهات.",
@@ -12765,6 +12769,7 @@
     "reading_no_device": "قاعدة Wazuh {rule}، المستوى {level}: {description}",
     "ticket_text": "أطلق Wazuh القاعدة {rule} (المستوى {level}) على {device} في {time}:\n{description}\n\nقاعدة تنبيه NeoDesk: {name}.",
     "nothing_newer": "لا شيء أحدث من {time}",
-    "capped": "أُزيلت أقدم التنبيهات في {time}: يحتفظ الاتصال بـ {max} على الأكثر."
+    "capped": "أُزيلت أقدم التنبيهات في {time}: يحتفظ الاتصال بـ {max} على الأكثر.",
+    "raised_by": "أطلقت {rule} تنبيه NeoDesk"
   }
 }

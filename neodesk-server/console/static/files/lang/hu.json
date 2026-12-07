@@ -2627,7 +2627,8 @@
     "action_neopbx_link_changed": "NeoPBX: kapcsolat módosítva",
     "action_neopbx_call_started": "NeoPBX: hívás indítva",
     "action_device_response_requested": "Elhárító intézkedés kérve egy eszközön",
-    "action_device_response_finished": "Elhárító intézkedés egy eszközön véget ért"
+    "action_device_response_finished": "Elhárító intézkedés egy eszközön véget ért",
+    "action_wazuh_sca_read": "Wazuh: konfiguráció-ellenőrzések újra beolvasva"
   },
   "generator": {
     "errors": {
@@ -4496,7 +4497,9 @@
     "reading_date_restricted_today": "{field}: ma vagy korábban esedékes (a dátum korlátozott)",
     "rule_effect_date": "A dátumszabályokat mentéskor, majd naponta egyszer ellenőrizzük.",
     "rule_sheet_desc_date": "Riasztást ad, ha egy eszköz dátummezője az Ön által megadott napokon belülre kerül.",
-    "page_description_wazuh": "A Wazuh-riasztás típusú szabályok riasztást hoznak létre, ha a NeoDesk egy megfelelő riasztást importál a Wazuhból."
+    "page_description_wazuh": "A Wazuh-riasztás típusú szabályok riasztást hoznak létre, ha a NeoDesk egy megfelelő riasztást importál a Wazuhból.",
+    "rule_sheet_desc_custom": "Olyan szabályt őriz meg, amelyhez a szervernek nincs mérhető értéke: magától nem ad riasztást.",
+    "rules_note_wazuh": "A Wazuh-riasztás típusú szabály a várakozási idejét eszközönként vagy ügynökönként és Wazuh-szabályonként számolja."
   },
   "file_transfer": {
     "download": "Letöltés",
@@ -12333,8 +12336,9 @@
     "sca_no_scan_agents": "Wazuh-vizsgálati eredmény nélküli ügynökök: {count}. A NeoDesk ekkor kérdez újra: {time}.",
     "sca_next_read": "A várakozó ügynökök következő beolvasása: {time}.",
     "read_now": "Olvasás most",
-    "read_done": "Beolvasott ügynökök: {count}. A többit a NeoDesk a következő percekben olvassa be.",
-    "read_failed": "A Wazuh hibával válaszolt: {error}"
+    "read_done": "Most beolvasott ügynökök: {count}. Várakozik: {waiting}. A NeoDesk a legrégebbitől kezdve, az olvasó tempójában, a kapcsolat kéréskeretén belül olvassa be őket.",
+    "read_failed": "A Wazuh hibával válaszolt: {error}",
+    "read_busy": "A NeoDesk éppen ennek a kapcsolatnak a konfiguráció-ellenőrzéseit olvassa be, és ezeket az ügynököket olvassa be következőként."
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12509,11 +12513,11 @@
     "rule_brake_hint": "Az a szabály, amely egy órán belül többet vált ki, szünetelteti magát, és erről egy riasztást vált ki. Szüneteltetve marad, amíg valaki nem folytatja.",
     "rule_brake_invalid": "Adjon meg egy egész számot 1 és {max} között.",
     "rule_fix": "Ellenőrizze a Wazuh-riasztás mezőit.",
-    "held_back": "A várakozási idő visszatartotta: a(z) {rule} {duration} korábban riasztást váltott ki ugyanarra az eszközre és Wazuh-szabályra.",
+    "held_back": "A várakozási idő visszatartotta: a(z) {rule} {duration} korábban riasztást váltott ki ugyanarra az eszközre vagy ügynökre és Wazuh-szabályra.",
     "raise_none_own": "Nem a riasztási szabályoknak: ennek a szervernek egy eseményéről szól.",
     "raise_none_backfill": "Nem a riasztási szabályoknak: az importálás bekapcsolása előttről olvasva.",
     "raise_none_feed": "Nincs ellenőrizve: a kapcsolat címe vagy ügynökcsoportja megváltozott, mielőtt sorra került volna.",
-    "rule_cooldown": "Egy riasztás után ez a szabály {duration} ideig (a várakozási ideje) nem vált ki újabb riasztást ugyanarra az eszközre és Wazuh-szabályra. Egy másik Wazuh-szabály riasztása az eszközön ettől még kivált egyet.",
+    "rule_cooldown": "Egy riasztás után ez a szabály {duration} ideig (a várakozási ideje) nem vált ki újabb riasztást ugyanarra az eszközre vagy ügynökre és Wazuh-szabályra. Egy másik Wazuh-szabály riasztása ettől még kivált egyet.",
     "rule_sheet_desc": "Riasztást vált ki, ha a NeoDesk olyan Wazuh-riasztást importál, amely megfelel az itt megadottaknak.",
     "default_rule_name": "12-es vagy magasabb szintű Wazuh-riasztás",
     "default_rule_description": "Akkor jött létre, amikor az első Wazuh-kapcsolat elkezdte beolvasni a riasztásokat.",
@@ -12521,6 +12525,7 @@
     "reading_no_device": "Wazuh-szabály: {rule}, szint: {level}: {description}",
     "ticket_text": "A Wazuh kiváltotta a(z) {rule} szabályt ({level}. szint) ezen: {device}, ekkor: {time}:\n{description}\n\nNeoDesk riasztási szabály: {name}.",
     "nothing_newer": "Nincs újabb ennél: {time}",
-    "capped": "A legrégebbi riasztások törlődtek ekkor: {time}. Egy kapcsolat legfeljebb {max} riasztást tart meg."
+    "capped": "A legrégebbi riasztások törlődtek ekkor: {time}. Egy kapcsolat legfeljebb {max} riasztást tart meg.",
+    "raised_by": "NeoDesk-riasztást váltott ki: {rule}"
   }
 }

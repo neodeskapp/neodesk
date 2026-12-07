@@ -254,7 +254,7 @@ func TestWazuhAlertIsRaisedOnceWithItsSource(t *testing.T) {
 		if n := w.raise(a); n != 1 {
 			t.Fatalf("raised %d", n)
 		}
-		want := []string{strconv.FormatInt(id, 10) + " 100000001 wazuh wazuh|wzc_1|001|r5763|0|wazuh.manager|1.1 acme"}
+		want := []string{strconv.FormatInt(id, 10) + " 100000001 wazuh wazuh|wzc_1|001|#5763|0|wazuh.manager|1.1 acme"}
 		if got := w.history(); strings.Join(got, ";") != strings.Join(want, ";") {
 			t.Fatalf("history %v, want %v", got, want)
 		}

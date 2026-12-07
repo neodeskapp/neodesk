@@ -42,3 +42,63 @@ func TestAlertHeldBackByACooldownSaysSo(t *testing.T) {
 		}
 	})
 }
+
+// A row a rule raised an alert from names that rule, not a cooldown.
+func TestAlertRaisedByARuleSaysWhich(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		af := newAlertFleet(t, db, ScopeServer, "")
+		af.exec(`UPDATE wazuh_connections SET request_budget = 300 WHERE id = ?`, af.c.ID)
+		af.switchOn(0)
+		af.poll()
+		af.raiser.hold = map[string]HeldBack{"5712": {RaisedBy: "Wazuh alert of level 12 or higher"}}
+		af.idx.add(alertDoc(af.now.Add(time.Second), "master", "21.1", "101", 12, "5712"))
+		if res := af.poll(); res.Handed != 1 {
+			t.Fatalf("poll: %+v", res)
+		}
+		rows := af.rows()
+		if len(rows) != 1 {
+			t.Fatalf("%d rows", len(rows))
+		}
+		if v := alertView(rows[0], ""); v.RaisedBy != "Wazuh alert of level 12 or higher" || v.HeldBack != nil {
+			t.Fatalf("raised row: by %q, held %+v", v.RaisedBy, v.HeldBack)
+		}
+	})
+}
+
+// An open dashboard asks for the counts every minute; on a large server
+// counting every row of the last 7 days takes seconds. A scope's counts
+// are kept for a minute, and scopes don't share them.
+func TestAlertLevelsAreKeptForAMinutePerScope(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		af := newAlertFleet(t, db, ScopeServer, "")
+		ctx := t.Context()
+		add := func(id, device string) {
+			at := af.now.Add(-time.Hour).UnixMilli()
+			af.exec(`INSERT INTO wazuh_alerts (connection_id, manager, alert_id, time_ms, first_ms, last_ms, imported_ms, device_id, level, rule_id, alert_count)
+				VALUES (?, 'master', ?, ?, ?, ?, ?, ?, 10, '5712', 3)`, af.c.ID, id, at, at, at, at, device)
+		}
+		medium := func(devices []string, limited bool) int64 {
+			t.Helper()
+			l, err := af.s.AlertLevels(ctx, devices, limited)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return l.LastDay.Medium
+		}
+		add("30.1", "100000001")
+		if n := medium(nil, false); n != 3 {
+			t.Fatalf("first count: %d", n)
+		}
+		add("30.2", "100000002")
+		if n := medium(nil, false); n != 3 {
+			t.Fatalf("within the minute: %d, want the kept 3", n)
+		}
+		if n := medium([]string{"100000002"}, true); n != 3 {
+			t.Fatalf("another scope: %d, want its own count 3", n)
+		}
+		af.now = af.now.Add(time.Minute)
+		if n := medium(nil, false); n != 6 {
+			t.Fatalf("after a minute: %d, want 6", n)
+		}
+	})
+}

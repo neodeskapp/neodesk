@@ -2627,7 +2627,8 @@
     "action_neopbx_link_changed": "NeoPBX: tautan diubah",
     "action_neopbx_call_started": "NeoPBX: panggilan dimulai",
     "action_device_response_requested": "Tindakan respons pada perangkat diminta",
-    "action_device_response_finished": "Tindakan respons pada perangkat selesai"
+    "action_device_response_finished": "Tindakan respons pada perangkat selesai",
+    "action_wazuh_sca_read": "Wazuh: pemeriksaan konfigurasi dibaca ulang"
   },
   "generator": {
     "errors": {
@@ -4496,7 +4497,9 @@
     "reading_date_restricted_today": "{field}: jatuh tempo hari ini atau sebelumnya (tanggal dibatasi)",
     "rule_effect_date": "Aturan tanggal diperiksa saat Anda menyimpan, lalu sekali sehari.",
     "rule_sheet_desc_date": "Memunculkan peringatan saat kolom tanggal perangkat masuk dalam jumlah hari yang Anda tetapkan.",
-    "page_description_wazuh": "Aturan bertipe Peringatan Wazuh membuat peringatan saat NeoDesk mengimpor peringatan yang cocok dari Wazuh."
+    "page_description_wazuh": "Aturan bertipe Peringatan Wazuh membuat peringatan saat NeoDesk mengimpor peringatan yang cocok dari Wazuh.",
+    "rule_sheet_desc_custom": "Menyimpan aturan yang tidak punya nilai untuk diukur server: aturan ini tidak memunculkan peringatan sendiri.",
+    "rules_note_wazuh": "Aturan bertipe Peringatan Wazuh menghitung jeda waktunya per perangkat atau agen dan per aturan Wazuh."
   },
   "file_transfer": {
     "download": "Unduh",
@@ -12333,8 +12336,9 @@
     "sca_no_scan_agents": "Agen yang belum punya hasil pemindaian di Wazuh: {count}. NeoDesk bertanya lagi pada {time}.",
     "sca_next_read": "Pembacaan berikutnya untuk agen yang menunggu: {time}.",
     "read_now": "Baca sekarang",
-    "read_done": "Agen yang dibaca: {count}. NeoDesk membaca sisanya dalam beberapa menit ke depan.",
-    "read_failed": "Wazuh menjawab dengan galat: {error}"
+    "read_done": "Agen yang dibaca sekarang: {count}. Menunggu: {waiting}. NeoDesk membacanya dari yang paling lama sesuai laju pembaca, dalam anggaran permintaan koneksi.",
+    "read_failed": "Wazuh menjawab dengan galat: {error}",
+    "read_busy": "NeoDesk sedang membaca pemeriksaan konfigurasi koneksi ini dan membaca agen-agen ini berikutnya."
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12509,11 +12513,11 @@
     "rule_brake_hint": "Aturan yang memicu lebih banyak dalam satu jam akan menjeda dirinya sendiri dan memicu satu peringatan tentang hal itu. Aturan tetap dijeda sampai seseorang melanjutkannya.",
     "rule_brake_invalid": "Masukkan bilangan bulat dari 1 sampai {max}.",
     "rule_fix": "Periksa kolom peringatan Wazuh.",
-    "held_back": "Ditahan oleh jeda waktu: {rule} memicu peringatan untuk perangkat dan aturan Wazuh yang sama {duration} sebelumnya.",
+    "held_back": "Ditahan oleh jeda waktu: {rule} memicu peringatan untuk perangkat atau agen dan aturan Wazuh yang sama {duration} sebelumnya.",
     "raise_none_own": "Bukan untuk aturan peringatan: ini tentang peristiwa server ini.",
     "raise_none_backfill": "Bukan untuk aturan peringatan: dibaca dari sebelum impor diaktifkan.",
     "raise_none_feed": "Tidak diperiksa: alamat koneksi atau kelompok agen berubah sebelum gilirannya.",
-    "rule_cooldown": "Setelah satu peringatan, aturan ini tidak memicu peringatan lain untuk perangkat dan aturan Wazuh yang sama selama {duration} (jeda waktunya). Peringatan dari aturan Wazuh lain di perangkat itu tetap memicu satu.",
+    "rule_cooldown": "Setelah satu peringatan, aturan ini tidak memicu peringatan lain untuk perangkat atau agen dan aturan Wazuh yang sama selama {duration} (jeda waktunya). Peringatan dari aturan Wazuh lain tetap memicu satu.",
     "rule_sheet_desc": "Memicu peringatan saat NeoDesk mengimpor peringatan Wazuh yang cocok dengan yang Anda tetapkan di sini.",
     "default_rule_name": "Peringatan Wazuh level 12 atau lebih tinggi",
     "default_rule_description": "Dibuat saat koneksi Wazuh pertama mulai membaca peringatan.",
@@ -12521,6 +12525,7 @@
     "reading_no_device": "Aturan Wazuh {rule}, level {level}: {description}",
     "ticket_text": "Wazuh memicu aturan {rule} (level {level}) di {device} pada {time}:\n{description}\n\nAturan peringatan NeoDesk: {name}.",
     "nothing_newer": "Tidak ada yang lebih baru dari {time}",
-    "capped": "Peringatan paling lama dihapus pada {time}: satu koneksi menyimpan paling banyak {max}."
+    "capped": "Peringatan paling lama dihapus pada {time}: satu koneksi menyimpan paling banyak {max}.",
+    "raised_by": "Peringatan NeoDesk dipicu oleh {rule}"
   }
 }

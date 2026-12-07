@@ -866,7 +866,11 @@
 					<div class="panel">
 						<div class="panel-head">
 							<!-- When each kind of rule is checked is said in the rule's sheet, beside its condition -->
-							<p class="note">{t('automation.rules_note')}</p>
+							<p class="note">
+								{wazuhImporting
+									? `${t('automation.rules_note')} ${t('automation.rules_note_wazuh')}`
+									: t('automation.rules_note')}
+							</p>
 							{#if canEdit}
 								<Button variant="primary" icon={ICONS.add} onclick={() => (ruleSheet = { rule: null })}
 									>{t('automation.create_rule')}</Button

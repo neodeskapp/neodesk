@@ -23582,7 +23582,7 @@
    "post": {
     "operationId": "wazuhReadSCA",
     "summary": "Read the agents' configuration checks again now",
-    "description": "Makes the configuration checks (SCA) of every linked agent due now and reads the first five at once; the reader takes the rest in its next slots, oldest first, within its share of the connection's request budget. The answer counts the agents read and carries what Wazuh answered in error. Without a request the reader reads each agent once a day, and an agent without a scan result in Wazuh again within the hour.",
+    "description": "Makes the configuration checks (SCA) of every linked agent due now and reads the first five at once; the reader takes the rest in the order of their age at its pace, within its share of the connection's request budget (about 4.5 agents a minute at the default budget). The answer counts the agents read now and those still waiting, and carries what Wazuh answered in error. Without a request the reader reads each agent once a day; an agent without a scan result in Wazuh is asked again after 1 hour, then 2, 4 and so on up to 24. Writes wazuh_sca_read to the audit log.",
     "tags": [
      "wazuh"
     ],
@@ -23609,7 +23609,7 @@
            "const": true
           },
           "data": {
-           "$ref": "#/components/schemas/WazuhSyncResult"
+           "$ref": "#/components/schemas/WazuhSCAReadResult"
           }
          },
          "required": [
@@ -23647,7 +23647,7 @@
       }
      },
      "409": {
-      "description": "A read of the configuration checks is running (code busy), or the connection, its agent sync or its configuration checks are switched off, or its Wazuh version is not known yet (code sync_off)",
+      "description": "The reader holds this connection's configuration checks now and for its next slot (code busy): the agents were made due and it reads them itself, or the connection, its agent sync or its configuration checks are switched off, or its Wazuh version is not known yet (code sync_off)",
       "content": {
        "application/json": {
         "schema": {
@@ -128459,6 +128459,42 @@
      "inventory_state"
     ]
    },
+   "WazuhSCAReadResult": {
+    "type": "object",
+    "description": "What a read of configuration checks on request did",
+    "properties": {
+     "connection_id": {
+      "type": "string",
+      "description": "The connection"
+     },
+     "agent_count": {
+      "type": "integer",
+      "description": "Linked agents read now",
+      "minimum": 0
+     },
+     "waiting_agent_count": {
+      "type": "integer",
+      "description": "Linked agents still due, which the reader takes oldest first at its pace",
+      "minimum": 0
+     },
+     "request_count": {
+      "type": "integer",
+      "description": "HTTP requests this read sent, sign-ins included",
+      "minimum": 0
+     },
+     "error": {
+      "type": "string",
+      "description": "What Wazuh answered in error, or empty"
+     }
+    },
+    "required": [
+     "connection_id",
+     "agent_count",
+     "waiting_agent_count",
+     "request_count",
+     "error"
+    ]
+   },
    "WazuhStateSync": {
     "type": "object",
     "description": "Sync status for one data type",
@@ -128531,7 +128567,7 @@
      },
      "no_scan_agent_count": {
       "type": "integer",
-      "description": "Configuration checks only, left out when 0: linked agents for which Wazuh had no scan result at the last read; NeoDesk asks again within the hour",
+      "description": "Configuration checks only, left out when 0: linked agents for which Wazuh had no scan result at the last read; NeoDesk asks again after 1 hour, then 2, 4 and so on up to 24",
       "minimum": 1
      },
      "next_read_at": {
@@ -130413,8 +130449,12 @@
       "type": "string",
       "description": "What the alert rules did with it: none (kept only), pending, done, unfit (its device or organization no longer fit) or expired"
      },
+     "raised_by": {
+      "type": "string",
+      "description": "The name of the first NeoDesk alert rule that raised an alert from it, empty when none did"
+     },
      "held_back": {
-      "description": "The rule whose cooldown held the alert back: it raised an alert for the same device (or agent) and Wazuh rule after_ms before; null when no cooldown held it",
+      "description": "The rule whose cooldown held the alert back: it raised an alert for the same device (or agent) and Wazuh rule after_ms before; null when no cooldown held it or another rule raised an alert from it (raised_by)",
       "oneOf": [
        {
         "type": "object",

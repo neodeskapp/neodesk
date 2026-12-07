@@ -65,6 +65,8 @@ type Service struct {
 
 	mu      sync.Mutex
 	buckets map[string]*bucket
+	// levels are the dashboard's recent counts by level (AlertLevels)
+	levels levelsCache
 	file    eventFile
 	// The content pack by base, and how it is built (SetPackSource)
 	packs      map[int]*pack.Pack
