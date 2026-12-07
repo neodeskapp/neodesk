@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
@@ -26,6 +27,12 @@ import (
 // never connected, 002 pc-label-02 connected with the label
 // neodesk.device_id=123456789.
 func agentWorld(t *testing.T, roles routetest.Overrides) (*routetest.World, string) {
+	t.Helper()
+	return agentWorldWith(t, roles, nil)
+}
+
+// agentWorldWith is agentWorld with the console's configuration changed.
+func agentWorldWith(t *testing.T, roles routetest.Overrides, cfg func(*config.Config)) (*routetest.World, string) {
 	t.Helper()
 	api := routetest.NewAPI()
 	devices := map[string]string{"123456789": "pc-one", "PC3": "pc-label-01", "PC4": "pc-four"}
@@ -46,7 +53,7 @@ func agentWorld(t *testing.T, roles routetest.Overrides) (*routetest.World, stri
 		return routetest.Reply{Status: 404, Body: `{"error":"not found"}`}
 	}
 	db := storetest.Prepare(t, storetest.SQLite(t), storetest.GoServerFirst)
-	w := routetest.New(t, routetest.Options{DB: db, API: api, Roles: roles})
+	w := routetest.New(t, routetest.Options{DB: db, API: api, Roles: roles, Config: cfg})
 	w.Server.Deps().Integrations.UseGuard(&integrations.Guard{AllowLoopback: true})
 	for _, q := range []string{
 		`INSERT INTO organizations (id, name, slug) VALUES ('acme', 'Acme', 'acme'), ('globex', 'Globex', 'globex')`,

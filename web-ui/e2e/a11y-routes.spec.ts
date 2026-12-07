@@ -57,6 +57,7 @@ const CONSOLE: Record<string, string> = {
 	'/(console)/server/updates': '/server/updates',
 	'/(console)/settings': '/settings',
 	'/(console)/settings/wazuh': '/settings/wazuh',
+	'/(console)/settings/wazuh/alerts': '/settings/wazuh/alerts',
 	'/(console)/sites': '/sites',
 	'/(console)/tickets': '/tickets',
 	'/(console)/toolkit': '/toolkit',

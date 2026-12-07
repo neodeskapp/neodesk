@@ -52,7 +52,7 @@ const saved: Connection = {
 	scope: 'organization',
 	org_id: 'a',
 	enabled: true,
-	sync: { agents: true, vulnerabilities: false, sca: false, inventory: false },
+	sync: { agents: true, alerts: false, vulnerabilities: false, sca: false, inventory: false },
 	agent_group: '',
 	api_url: 'https://wazuh.example.com:55000',
 	api_user: 'reader',

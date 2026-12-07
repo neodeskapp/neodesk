@@ -17,13 +17,21 @@
 		board: Board;
 		wazuhAvailable?: boolean;
 		vulnerabilitiesAvailable?: boolean;
+		alertsAvailable?: boolean;
 		onadd: (kind: WidgetKind) => void;
 		onclose: () => void;
 	}
 
-	let { board, wazuhAvailable = false, vulnerabilitiesAvailable = false, onadd, onclose }: Props = $props();
+	let {
+		board,
+		wazuhAvailable = false,
+		vulnerabilitiesAvailable = false,
+		alertsAvailable = false,
+		onadd,
+		onclose
+	}: Props = $props();
 
-	const kinds = $derived(addable(board, can, wazuhAvailable, vulnerabilitiesAvailable));
+	const kinds = $derived(addable(board, can, wazuhAvailable, vulnerabilitiesAvailable, alertsAvailable));
 	const groups = $derived([
 		{
 			key: 'overview',

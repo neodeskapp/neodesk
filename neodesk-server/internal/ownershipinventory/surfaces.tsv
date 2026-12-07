@@ -434,6 +434,7 @@ console-http	GET /api/integrations/rule-channels/{ruleId}	console/routes/integra
 console-http	GET /api/integrations/targets	console/routes/integrations/routes.go	tenant-resource
 console-http	GET /api/integrations/targets/{id}	console/routes/integrations/routes.go	tenant-resource
 console-http	GET /api/integrations/targets/{id}/deliveries	console/routes/integrations/routes.go	tenant-resource
+console-http	GET /api/integrations/wazuh/alert-levels	console/routes/wazuh/alerts.go	device
 console-http	GET /api/integrations/wazuh/alerts	console/routes/wazuh/alerts.go	platform
 console-http	GET /api/integrations/wazuh/connections	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}	console/routes/wazuh/routes.go	platform
@@ -2069,6 +2070,7 @@ web-page	(console)/server/config-files	web-ui/src/routes	platform
 web-page	(console)/server/updates	web-ui/src/routes	platform
 web-page	(console)/settings	web-ui/src/routes	tenant-resource
 web-page	(console)/settings/wazuh	web-ui/src/routes	platform
+web-page	(console)/settings/wazuh/alerts	web-ui/src/routes	platform
 web-page	(console)/sites	web-ui/src/routes	tenant-resource
 web-page	(console)/tickets	web-ui/src/routes	tenant-resource
 web-page	(console)/toolkit	web-ui/src/routes	tenant-resource

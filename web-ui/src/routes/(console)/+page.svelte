@@ -416,6 +416,7 @@
 		board={editing.draft}
 		wazuhAvailable={!!data.status?.wazuh_agent_sync}
 		vulnerabilitiesAvailable={!!data.status?.wazuh_vulnerability_sync}
+		alertsAvailable={!!data.status?.wazuh_alert_import}
 		onadd={add}
 		onclose={() => (adding = false)}
 	/>

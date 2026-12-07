@@ -534,6 +534,9 @@ type DeviceAgent struct {
 	ConnectionName string       `json:"connection_name"`
 	ConnectionURL  string       `json:"dashboard_url"`
 	State          *DeviceState `json:"state"`
+	// Alerts sums up the device's imported alerts from this connection;
+	// null when the connection doesn't import alerts and none are stored.
+	Alerts *DeviceAlerts `json:"alerts"`
 	AgentView
 }
 
@@ -592,7 +595,11 @@ func (s *Service) DeviceAgents(ctx context.Context, deviceID string) ([]DeviceAg
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, DeviceAgent{ConnectionName: c.Name, ConnectionURL: c.DashboardURL, State: state,
+		alerts, err := s.deviceAlerts(ctx, c, deviceID)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, DeviceAgent{ConnectionName: c.Name, ConnectionURL: c.DashboardURL, State: state, Alerts: alerts,
 			AgentView: s.viewOf(a, s.managerVersion(ctx, c), s.managerAgentOf(c), "")})
 	}
 	return out, nil

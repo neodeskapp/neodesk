@@ -36,6 +36,7 @@
 	import Stat from './widgets/Stat.svelte';
 	import WazuhCoverage from './widgets/WazuhCoverage.svelte';
 	import WazuhVulnerable from './widgets/WazuhVulnerable.svelte';
+	import WazuhAlertLevels from './widgets/WazuhAlertLevels.svelte';
 	import Trends from './widgets/Trends.svelte';
 	import type { WidgetProps } from './widgets/types.ts';
 
@@ -69,6 +70,7 @@
 		trends: Trends,
 		'wazuh-coverage': WazuhCoverage,
 		'wazuh-vulnerable': WazuhVulnerable,
+		'wazuh-alerts': WazuhAlertLevels,
 		'client-setup': ClientSetup,
 		'server-status': ServerStatus,
 		note: Note,
@@ -80,7 +82,13 @@
 		editing
 			? board.widgets
 			: board.widgets.filter((w) =>
-					visibleTo(w, can, !!data.status?.wazuh_agent_sync, !!data.status?.wazuh_vulnerability_sync)
+					visibleTo(
+						w,
+						can,
+						!!data.status?.wazuh_agent_sync,
+						!!data.status?.wazuh_vulnerability_sync,
+						!!data.status?.wazuh_alert_import
+					)
 				)
 	);
 
@@ -173,7 +181,8 @@
 				w,
 				can,
 				!!data.status?.wazuh_agent_sync,
-				!!data.status?.wazuh_vulnerability_sync
+				!!data.status?.wazuh_vulnerability_sync,
+				!!data.status?.wazuh_alert_import
 			)}
 			<div
 				class={[

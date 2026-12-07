@@ -159,6 +159,19 @@ export const KINDS: readonly WidgetKind[] = [
 		single: true
 	},
 	{
+		type: 'wazuh-alerts',
+		group: 'overview',
+		nameKey: 'wazuh_alerts.widget',
+		name: 'Wazuh alerts by level',
+		hintKey: 'wazuh_alerts.widget_hint',
+		hint: 'Alerts read from Wazuh for the devices you may see, by level, for the last 24 hours and 7 days.',
+		icon: 'shield',
+		size: 'm',
+		sizes: ['s', 'm', 'l', 'full'],
+		needs: 'device.security_view',
+		single: true
+	},
+	{
 		type: 'wazuh-coverage',
 		group: 'overview',
 		nameKey: 'wazuh_agents.coverage_widget',
@@ -269,11 +282,12 @@ export function addable(
 	board: Board,
 	can: (permission: string) => boolean,
 	wazuhAvailable = false,
-	vulnerabilitiesAvailable = false
+	vulnerabilitiesAvailable = false,
+	alertsAvailable = false
 ): WidgetKind[] {
 	return KINDS.filter(
 		(k) =>
-			allowedKind(k, can, wazuhAvailable, vulnerabilitiesAvailable) &&
+			allowedKind(k, can, wazuhAvailable, vulnerabilitiesAvailable, alertsAvailable) &&
 			!(k.single && board.widgets.some((w) => w.type === k.type))
 	);
 }
@@ -283,22 +297,25 @@ export function visibleTo(
 	w: Widget,
 	can: (permission: string) => boolean,
 	wazuhAvailable = false,
-	vulnerabilitiesAvailable = false
+	vulnerabilitiesAvailable = false,
+	alertsAvailable = false
 ): boolean {
 	const kind = kindOf(w.type);
-	return !!kind && allowedKind(kind, can, wazuhAvailable, vulnerabilitiesAvailable);
+	return !!kind && allowedKind(kind, can, wazuhAvailable, vulnerabilitiesAvailable, alertsAvailable);
 }
 
 function allowedKind(
 	kind: WidgetKind,
 	can: (permission: string) => boolean,
 	wazuhAvailable: boolean,
-	vulnerabilitiesAvailable: boolean
+	vulnerabilitiesAvailable: boolean,
+	alertsAvailable = false
 ): boolean {
 	return (
 		(!kind.needs || can(kind.needs)) &&
 		(kind.type !== 'wazuh-coverage' || (wazuhAvailable && can('server.config'))) &&
-		(kind.type !== 'wazuh-vulnerable' || vulnerabilitiesAvailable)
+		(kind.type !== 'wazuh-vulnerable' || vulnerabilitiesAvailable) &&
+		(kind.type !== 'wazuh-alerts' || alertsAvailable)
 	);
 }
 
