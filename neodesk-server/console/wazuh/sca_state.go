@@ -228,8 +228,22 @@ func (s *Service) ReadSCANow(ctx context.Context, connID string) (*SyncResult, e
 	if err := resetSCASchedule(ctx, s.o.DB, c.ID, ""); err != nil {
 		return nil, err
 	}
-	// What Wazuh answered is in the result and the sync's record
+	// What Wazuh answered is in the result and the sync's record. The
+	// scheduler may hold this ten-second slot: try once in the next one,
+	// and if it still holds it, it reads the agents made due above itself
 	res, err := s.syncSCAState(ctx, c, scaReadNowAgents)
+	if errors.Is(err, ErrSyncRunning) {
+		next := s.o.Now().Truncate(10 * time.Second).Add(10*time.Second + 100*time.Millisecond)
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(time.Until(next)):
+		}
+		res, err = s.syncSCAState(ctx, c, scaReadNowAgents)
+		if errors.Is(err, ErrSyncRunning) {
+			return &SyncResult{ConnectionID: c.ID, Complete: true}, nil
+		}
+	}
 	switch {
 	case res != nil:
 		return res, nil
