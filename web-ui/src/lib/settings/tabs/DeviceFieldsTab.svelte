@@ -1,5 +1,7 @@
 <!--
-  Settings › Device fields (device.fields_edit): the fields every device
+  Settings › Device fields (an admin role with device.fields_edit, as
+  tabAllowed says; filling in values on a device needs only
+  device.fields_edit): the fields every device
   has, such as the customer, the contract or the warranty date, defined
   here and filled in on the device page. One section per scope the account
   defines fields of (lib/devicefields/ScopeSection.svelte):

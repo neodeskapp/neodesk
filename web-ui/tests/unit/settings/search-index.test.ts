@@ -150,7 +150,7 @@ describe('settingEntries', () => {
 		const entries = settingEntries({ t: tOf(en), can: viewer });
 		expect(entries.length).toBeGreaterThan(0);
 		for (const e of entries) {
-			expect(placeAllowed(e.place, false)).toBe(true);
+			expect(placeAllowed(e.place, { can: viewer })).toBe(true);
 			const row = SEARCH_INDEX.find((r) => r[0] === e.place && r[1] === e.id);
 			expect(row?.[5]).toBe('');
 		}
@@ -163,7 +163,7 @@ describe('settingEntries', () => {
 		expect(ids).not.toContain('client-app-support');
 		// Each tab of the list that a viewer may open still has its settings
 		const tabs = new Set<string>(entries.map((e) => e.place));
-		for (const tab of TABS.filter((x) => tabAllowed(x, false)))
+		for (const tab of TABS.filter((x) => tabAllowed(x, { can: viewer })))
 			if (SEARCH_INDEX.some((r) => r[0] === tab && r[5] === '')) expect(tabs.has(tab)).toBe(true);
 	});
 
@@ -178,10 +178,10 @@ describe('settingEntries', () => {
 		expect(find('ton', settingEntries({ t: tOf(de), can: viewer, admin: true })).length).toBeGreaterThan(0);
 		// Not for an operator, even with every permission
 		expect(settingEntries({ t, can: everyone }).some((e) => e.place === 'policies')).toBe(false);
-		expect(placeAllowed('policies', true)).toBe(false);
-		expect(placeAllowed('policies', false, { admin: true })).toBe(true);
-		expect(placeAllowed('permissions', false, { admin: true })).toBe(false);
-		expect(placeAllowed('permissions', false, { superAdmin: true })).toBe(true);
+		expect(placeAllowed('policies', { can: everyone })).toBe(false);
+		expect(placeAllowed('policies', { can: viewer, admin: true })).toBe(true);
+		expect(placeAllowed('permissions', { can: viewer, admin: true })).toBe(false);
+		expect(placeAllowed('permissions', { can: viewer, superAdmin: true })).toBe(true);
 	});
 
 	test('a search for a setting it may not see finds nothing', () => {

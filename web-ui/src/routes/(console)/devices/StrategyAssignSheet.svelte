@@ -15,6 +15,7 @@
 	} from '#lib/api/strategies.ts';
 	import { listUsers, type UserRow } from '#lib/api/users.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Field from '#lib/ui/Field.svelte';
@@ -45,10 +46,12 @@
 	let stored = $state.raw<StrategyTargets | null>(null);
 
 	$effect(() => {
-		listUsers().then(
-			(u) => (users = u),
-			() => (users = [])
-		);
+		if (can('user.view')) {
+			listUsers().then(
+				(u) => (users = u),
+				() => (users = [])
+			);
+		}
 		getStrategy(rule.guid).then(
 			(s) => {
 				stored = { peers: [...s.peer_ids], users: [...s.user_names], groups: [...s.group_guids] };

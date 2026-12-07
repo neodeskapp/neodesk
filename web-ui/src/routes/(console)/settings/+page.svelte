@@ -29,6 +29,7 @@
 	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { base, link } from '#lib/nav.ts';
 	import { redirectTarget } from '#lib/redirects.ts';
+	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import { setPageTitle } from '#lib/shell/page.svelte.ts';
 	import { can, session } from '#lib/state/session.svelte.ts';
 	import CountLine from '#lib/ui/CountLine.svelte';
@@ -50,6 +51,7 @@
 	import { MIN_QUERY, searchSettings, type SearchHit } from '#lib/settings/search.ts';
 	import {
 		TAB_TITLE,
+		anyTabAllowed,
 		decodeHash,
 		hashTab,
 		isPage,
@@ -89,7 +91,10 @@
 	const raw = $derived(page.url.searchParams.get('tab'));
 	const tab = $derived(parseTab(raw));
 	const canConfig = $derived(can('server.config'));
-	const allowed = $derived(tabAllowed(tab, canConfig));
+	const who = $derived({ can, admin: isAdminRole(session.user?.role), superAdmin: session.isSuperAdmin });
+	// Technicians and viewers have no tab of Settings: the page is not theirs
+	const anyAllowed = $derived(anyTabAllowed(who));
+	const allowed = $derived(tabAllowed(tab, who));
 	const title = $derived(t(TAB_TITLE[tab]));
 	const desc = $derived(t(tabDescKey(tab, canConfig)));
 
@@ -106,6 +111,7 @@
 
 	// An unknown ?tab= is General: say so in the URL, so the sidebar and breadcrumb agree
 	$effect(() => {
+		if (!anyAllowed) return;
 		const r = raw;
 		const name = tab;
 		if (r === null || r === name) return;
@@ -114,7 +120,7 @@
 
 	// A tab this person may not open is not in their sidebar: name it in the breadcrumb
 	$effect(() => {
-		setPageTitle(allowed ? null : title);
+		setPageTitle(allowed || !anyAllowed ? null : title);
 	});
 
 	/* ── Links into the page: #<tab>, #server, #<element-id> ── */
@@ -134,14 +140,7 @@
 		}
 		const id = decodeHash(hash);
 		const owner = placeOfId(id);
-		if (
-			owner &&
-			owner !== current &&
-			placeAllowed(owner, canConfig, {
-				admin: isAdminRole(session.user?.role),
-				superAdmin: session.isSuperAdmin
-			})
-		) {
+		if (owner && owner !== current && placeAllowed(owner, who)) {
 			// A setting on a page of its own (the Server section) is there now
 			await go2(isPage(owner) ? link(placeHref(owner, id)) : tabHref(owner, id), {
 				replace: true,
@@ -159,6 +158,7 @@
 	}
 
 	$effect(() => {
+		if (!anyAllowed) return;
 		const hash = page.url.hash;
 		const current = tab;
 		untrack(() => void followHash(hash, current));
@@ -287,58 +287,62 @@
 	});
 </script>
 
-<div class={['page', 'settings-page']} data-current-tab={tab}>
-	<div class="page-head">
-		<h1>{title}</h1>
-		<div class="page-actions settings-search" role="search">
-			<SearchField
-				label={t('settings.page.search_label')}
-				placeholder={t('settings.ui.search_placeholder')}
-				bind:value={query}
-				id="settings-search-input"
-				autocomplete="off"
-				aria-controls="settings-search-results"
-				onkeydown={onSearchKey}
-			/>
+{#if !anyAllowed}
+	<NoAccess />
+{:else}
+	<div class={['page', 'settings-page']} data-current-tab={tab}>
+		<div class="page-head">
+			<h1>{title}</h1>
+			<div class="page-actions settings-search" role="search">
+				<SearchField
+					label={t('settings.page.search_label')}
+					placeholder={t('settings.ui.search_placeholder')}
+					bind:value={query}
+					id="settings-search-input"
+					autocomplete="off"
+					aria-controls="settings-search-results"
+					onkeydown={onSearchKey}
+				/>
+			</div>
+			<p class="page-description">{desc}</p>
 		</div>
-		<p class="page-description">{desc}</p>
-	</div>
 
-	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the results are links; Enter clicks them) -->
-	<div
-		class="settings-search-results"
-		id="settings-search-results"
-		aria-live="polite"
-		onclick={onResultClick}
-	>
-		{#if searching}
-			{#if hits.length}
-				<CountLine text={t('settings.page.search_count')} values={{ count: hits.length }} />
-				<RowList label={t('settings.page.search_label')}>
-					{#each hits as hit (`${hit.place}#${hit.id}#${hit.label}`)}
-						<ListRow title={hit.label} sub={hit.where} href={hitHref(hit)} />
-					{/each}
-				</RowList>
-			{:else}
-				<p class="count-line">{t('settings.page.search_none', { query: query.trim() })}</p>
+		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the results are links; Enter clicks them) -->
+		<div
+			class="settings-search-results"
+			id="settings-search-results"
+			aria-live="polite"
+			onclick={onResultClick}
+		>
+			{#if searching}
+				{#if hits.length}
+					<CountLine text={t('settings.page.search_count')} values={{ count: hits.length }} />
+					<RowList label={t('settings.page.search_label')}>
+						{#each hits as hit (`${hit.place}#${hit.id}#${hit.label}`)}
+							<ListRow title={hit.label} sub={hit.where} href={hitHref(hit)} />
+						{/each}
+					</RowList>
+				{:else}
+					<p class="count-line">{t('settings.page.search_none', { query: query.trim() })}</p>
+				{/if}
 			{/if}
+		</div>
+
+		{#if !allowed}
+			<p class="state">{t('settings.page.admin_only')}</p>
+		{:else}
+			{#key `${tab}:${attempt}`}
+				{#await LOADERS[tab]()}
+					<States kind="loading" />
+				{:then mod}
+					<mod.default />
+				{:catch}
+					<States kind="error" message={clientMessages.network} onretry={() => attempt++} />
+				{/await}
+			{/key}
 		{/if}
 	</div>
-
-	{#if !allowed}
-		<p class="state">{t('settings.page.admin_only')}</p>
-	{:else}
-		{#key `${tab}:${attempt}`}
-			{#await LOADERS[tab]()}
-				<States kind="loading" />
-			{:then mod}
-				<mod.default />
-			{:catch}
-				<States kind="error" message={clientMessages.network} onretry={() => attempt++} />
-			{/await}
-		{/key}
-	{/if}
-</div>
+{/if}
 
 <style>
 	.settings-page:not(.is-wide) {
