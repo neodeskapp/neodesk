@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"regexp"
 	"strings"
@@ -196,8 +197,15 @@ func TestLiveAgentInstall(t *testing.T) {
 	if _, err := db.Exec(ctx, `INSERT INTO device_telemetry_snapshots (device_id, kind, payload, received_at) VALUES (?, 'wazuh_agent', ?, CURRENT_TIMESTAMP)`, device, report); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := svc.SyncAgentsNow(ctx, made.ID); err != nil {
-		t.Fatal(err)
+	// The device's answer started a sync of its own: wait for it
+	for deadline := time.Now().Add(time.Minute); ; time.Sleep(time.Second) {
+		_, err := svc.SyncAgentsNow(ctx, made.ID)
+		if err == nil {
+			break
+		}
+		if !errors.Is(err, core.ErrSyncRunning) || time.Now().After(deadline) {
+			t.Fatal(err)
+		}
 	}
 	var one core.AgentView
 	data(t, a.Do("GET", base+"/"+made.ID+"/agents/"+agentID, ""), &one)
