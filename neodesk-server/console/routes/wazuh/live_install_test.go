@@ -18,11 +18,13 @@ import (
 // Installing the agent on a device against a real manager (plan part
 // C1), up to the task the fleet gets: NeoDesk registers the agent through
 // the connection with its own narrow role (made by the setup) under the
-// name <host>-<device id>, links it to the device as registered at once,
-// names packages with the SHA-512 it read from packages.wazuh.com, keeps
-// the key only sealed, hands it out only as the enrolment of the sealed
-// answer, and drops it once the device's answer names the agent. The
-// agent is deleted in Wazuh at the end (older_than=0s: Wazuh keeps agents
+// name <host>-<device id>, names packages with the SHA-512 it read from
+// packages.wazuh.com, keeps the key only sealed, hands it out only as the
+// enrolment of the sealed answer to that device's signing key and run,
+// and drops it once the device's answer names the agent and the key's
+// fingerprint. The sync then links the agent as registered and, with the
+// device's report, as reported. A cancelled install removes its
+// registration from Wazuh again (older_than=0s: Wazuh keeps agents
 // younger than seven days otherwise). The device itself is the client
 // harness's part (neodeskapp/neodesk-client-test).
 func TestLiveAgentInstall(t *testing.T) {
@@ -149,36 +151,60 @@ func TestLiveAgentInstall(t *testing.T) {
 	}
 	t.Logf("Wazuh %s: %d packages named for Linux", version, len(job.Packages))
 
-	// The agent is the device's, as registered, at once
-	var one core.AgentView
-	data(t, a.Do("GET", base+"/"+made.ID+"/agents/"+agentID, ""), &one)
-	if one.DeviceID != device || one.LinkKind != core.LinkRegistered {
-		t.Errorf("the registered agent: %+v", one)
-	}
-
-	// The key: sealed in the table, handed out as the enrolment, gone
-	// after the device's answer names the agent
+	// The key: sealed in the table, handed out as the enrolment only to
+	// the device's own signing key and run, gone after the device's answer
+	// names the agent and the key's fingerprint
+	ctx := context.Background()
 	var sealed string
-	if err := db.QueryRow(context.Background(), `SELECT key_sealed FROM wazuh_enrolments WHERE device_id = ?`, device).Scan(&sealed); err != nil {
+	if err := db.QueryRow(ctx, `SELECT key_sealed FROM wazuh_enrolments WHERE device_id = ?`, device).Scan(&sealed); err != nil {
 		t.Fatal(err)
 	}
 	if sealed == "" || strings.Contains(sealed, key) {
 		t.Fatal("the stored key is not sealed")
 	}
+	if _, d := svc.Enrolment(ctx, device, out.AgentState.RunID, fleet.jobs[0], []byte("another key")); d == core.EnrolmentSend {
+		t.Fatal("the enrolment went to another signing key")
+	}
+	raw, decision := svc.Enrolment(ctx, device, out.AgentState.RunID, fleet.jobs[0], fleet.DeviceKey(device))
 	var e struct {
 		AgentID string `json:"agent_id"`
 		Key     string `json:"key"`
 	}
-	_ = json.Unmarshal(svc.Enrolment(context.Background(), device, fleet.jobs[0]), &e)
-	if e.AgentID != agentID || e.Key != key {
+	_ = json.Unmarshal(raw, &e)
+	if decision != core.EnrolmentSend || e.AgentID != agentID || e.Key != key {
 		t.Fatal("the enrolment doesn't carry Wazuh's key for the agent")
 	}
-	svc.RunAnswered(context.Background(), device, out.AgentState.RunID, "success",
-		json.RawMessage(`{"output":"connected","changes":["installed","config","keys","service"],"wazuh_agent":{"agent_id":"`+agentID+`","version":"`+version.String()+`"}}`))
+	fp := core.KeyFingerprint(key)
+	report := `{"installed":true,"managed":true,"agent_id":"` + agentID + `","key_fp":"` + fp + `","version":"` + version.String() + `"}`
+	svc.RunAnswered(ctx, device, out.AgentState.RunID, "success",
+		json.RawMessage(`{"output":"connected","changes":["installed","config","keys","service"],"wazuh_agent":`+report+`}`))
 	var left int
-	_ = db.QueryRow(context.Background(), `SELECT COUNT(*) FROM wazuh_enrolments`).Scan(&left)
+	_ = db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_enrolments`).Scan(&left)
 	if left != 0 {
 		t.Errorf("%d enrolments left after the confirmation", left)
+	}
+	var states struct {
+		AgentStates []core.AgentJobView `json:"agent_states"`
+	}
+	data(t, a.Do("GET", "/api/devices/"+device+"/wazuh", ""), &states)
+	if len(states.AgentStates) != 1 || states.AgentStates[0].State != core.AgentInstalled {
+		t.Errorf("after the answer: %+v (want installed until Wazuh sees the agent connected)", states.AgentStates)
+	}
+
+	// The sync links the agent as registered: NeoDesk registered it for
+	// this device row, and Wazuh still has it with that registration time.
+	// With the device's report holding the key's fingerprint it is also
+	// reported.
+	if _, err := db.Exec(ctx, `INSERT INTO device_telemetry_snapshots (device_id, kind, payload, received_at) VALUES (?, 'wazuh_agent', ?, CURRENT_TIMESTAMP)`, device, report); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.SyncAgentsNow(ctx, made.ID); err != nil {
+		t.Fatal(err)
+	}
+	var one core.AgentView
+	data(t, a.Do("GET", base+"/"+made.ID+"/agents/"+agentID, ""), &one)
+	if one.DeviceID != device || one.LinkKind != core.LinkReported && one.LinkKind != core.LinkRegistered {
+		t.Errorf("the registered agent: %+v", one)
 	}
 	if got := auditActions(w, "wazuh_agent_install"); len(got) != 2 {
 		t.Errorf("audit: %q", got)
@@ -186,6 +212,46 @@ func TestLiveAgentInstall(t *testing.T) {
 	for _, row := range w.AuditRows() {
 		if strings.Contains(row, key) {
 			t.Fatal("the key is in the audit log")
+		}
+	}
+
+	// A second device's install, cancelled before its device ran it: the
+	// key row goes, and so does its registration in Wazuh
+	device2 := "990000012"
+	name2 := "nd-install-02-" + device2
+	if _, err := db.Exec(ctx, `INSERT INTO peers (id, hostname, ip, os) VALUES (?, 'nd-install-02', '', 'Linux')`, device2); err != nil {
+		t.Fatal(err)
+	}
+	var out2 struct {
+		AgentState core.AgentJobView `json:"agent_state"`
+	}
+	data(t, a.Do("POST", "/api/devices/"+device2+"/wazuh/agent", `{"connection_id":"`+made.ID+`","manager_address":"wazuh.example.lan"}`), &out2)
+	agent2 := out2.AgentState.AgentID
+	t.Cleanup(func() {
+		if agent2 != "" {
+			wz.api("DELETE", "/agents?agents_list="+agent2+"&status=all&older_than=0s", nil)
+		}
+	})
+	_ = json.Unmarshal(wz.api("GET", "/agents?name="+name2+"&select=id", nil), &listed)
+	if agent2 == "" || len(listed.Data.Items) != 1 {
+		t.Fatalf("second install: %+v, Wazuh %+v", out2.AgentState, listed.Data.Items)
+	}
+	svc.RunAnswered(ctx, device2, out2.AgentState.RunID, "cancelled", nil)
+	_ = db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_enrolments WHERE device_id = ?`, device2).Scan(&left)
+	if left != 0 {
+		t.Errorf("%d enrolments left after the cancel", left)
+	}
+	if _, d := svc.Enrolment(ctx, device2, out2.AgentState.RunID, fleet.jobs[1], fleet.DeviceKey(device2)); d == core.EnrolmentSend {
+		t.Error("a cancelled install still hands out its key")
+	}
+	for deadline := time.Now().Add(time.Minute); ; time.Sleep(2 * time.Second) {
+		_ = json.Unmarshal(wz.api("GET", "/agents?name="+name2+"&select=id", nil), &listed)
+		if len(listed.Data.Items) == 0 {
+			agent2 = ""
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the cancelled install's agent is still in Wazuh: %+v", listed.Data.Items)
 		}
 	}
 
