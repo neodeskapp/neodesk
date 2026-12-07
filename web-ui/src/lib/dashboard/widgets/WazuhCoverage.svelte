@@ -2,13 +2,14 @@
 	import { getAgentCoverage, type Connection } from '#lib/api/wazuh.ts';
 	import { poll } from '#lib/state/live.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		activeAgentConnections,
 		agentsHref,
 		coverageConnection,
 		coverageHref,
 		coverageItems,
+		countParts,
 		type CoverageItem
 	} from '#lib/integrations/wazuh/agents.ts';
 	import { canListScopedDevices } from '#lib/integrations/wazuh/scoped-devices.ts';
@@ -61,6 +62,10 @@
 	});
 </script>
 
+{#snippet sentence(parts: ReturnType<typeof countParts>)}{parts.before}<strong class:lead={parts.lead}
+		>{parts.number}</strong
+	>{parts.after}{/snippet}
+
 <section class="section" aria-labelledby={uid}>
 	<div class="section-head">
 		<h2 id={uid}>
@@ -71,13 +76,15 @@
 	{#if counts && connection}
 		<ul>
 			{#each metrics as metric (metric)}
-				{@const count = formatNumber(counts[metric])}
+				{@const n = counts[metric]}
+				{@const parts = countParts(
+					tn(`wazuh_agents.count_${metric}_one`, `wazuh_agents.count_${metric}_many`, n),
+					formatNumber(n)
+				)}
 				<li>
 					{#if metric !== 'without_agent' || canListScopedDevices(connection, can)}
-						<a href={link(coverageHref(connection.id, metric))}
-							><strong>{count}</strong> {t(`wazuh_agents.coverage_${metric}`)}</a
-						>
-					{:else}<strong>{count}</strong> {t(`wazuh_agents.coverage_${metric}`)}{/if}
+						<a href={link(coverageHref(connection.id, metric))}>{@render sentence(parts)}</a>
+					{:else}{@render sentence(parts)}{/if}
 				</li>
 			{/each}
 		</ul>
@@ -100,8 +107,10 @@
 		list-style: none;
 	}
 	li strong {
+		font-variant-numeric: tabular-nums;
+	}
+	li strong.lead {
 		display: block;
 		font-size: var(--text-xl);
-		font-variant-numeric: tabular-nums;
 	}
 </style>

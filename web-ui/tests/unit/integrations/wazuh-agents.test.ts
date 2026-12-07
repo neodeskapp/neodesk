@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Connection } from '#lib/api/wazuh.ts';
+import { goConstants } from './go-constants.ts';
 import { describe, expect, it } from 'vitest';
 import type { PanelDevice } from '#lib/devices/panel-logic.ts';
 import { panelTabs } from '#lib/devices/panel-logic.ts';
@@ -8,6 +9,8 @@ import { addable, defaultBoard } from '#lib/dashboard/model.ts';
 import {
 	agentFilters,
 	coverageHref,
+	coverageItems,
+	countParts,
 	coverageConnection,
 	conflictingSuggestions,
 	applySuggestionOutcomes,
@@ -84,12 +87,53 @@ describe('Wazuh agents', () => {
 		expect(suggestionReasons(['label', 'device_report'])).toEqual(['device_report', 'label']);
 	});
 
+	it('sets the number of a count sentence apart only where the sentence starts with it', () => {
+		expect(countParts('1 Agent ohne Gerät', '1')).toEqual({
+			before: '',
+			number: '1',
+			after: ' Agent ohne Gerät',
+			lead: true
+		});
+		expect(countParts('エージェントのないデバイス 3 台', '3')).toEqual({
+			before: 'エージェントのないデバイス ',
+			number: '3',
+			after: ' 台',
+			lead: false
+		});
+		expect(countParts('no number', '4').lead).toBe(false);
+	});
+
+	it('has both count sentences of every coverage number in every language', () => {
+		const metrics = Object.keys(
+			coverageItems({
+				device_count: 0,
+				devices_without_agent_count: 0,
+				agents_without_device_count: 0,
+				disconnected_count: 0,
+				outdated_count: 0,
+				never_connected_count: 0
+			} as Parameters<typeof coverageItems>[0])
+		);
+		expect(metrics).toContain('linked');
+		const langDir = resolve(__dirname, '../../../../neodesk-server/console/static/files/lang');
+		const missing = readdirSync(langDir)
+			.filter((name) => name.endsWith('.json'))
+			.flatMap((file) => {
+				const words = JSON.parse(readFileSync(resolve(langDir, file), 'utf8')).wazuh_agents;
+				return metrics
+					.flatMap((m) => [`count_${m}_one`, `count_${m}_many`])
+					.filter((key) => !words?.[key]?.includes('{count}'))
+					.map((key) => `${file}: ${key}`);
+			});
+		expect(missing).toEqual([]);
+	});
+
 	it('names every reason the server can give a suggestion in every language', () => {
 		// The Reason... constants of the server's links.go are the reasons a
 		// suggestion can carry; one the console doesn't know shows as unknown
 		const server = resolve(__dirname, '../../../../neodesk-server/console');
 		const go = readFileSync(resolve(server, 'wazuh/links.go'), 'utf8');
-		const reasons = [...go.matchAll(/^\s*Reason\w+\s*=\s*"([a-z_]+)"$/gm)].map(([, id]) => id ?? '');
+		const reasons = goConstants(go, 'Reason');
 		expect(reasons).toContain('device_report');
 		expect(reasons.filter((id) => suggestionReasons([id])[0] !== id)).toEqual([]);
 		const langDir = resolve(server, 'static/files/lang');

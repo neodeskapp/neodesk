@@ -74,6 +74,23 @@ export function coverageItems(c: AgentCoverage) {
 
 export type CoverageItem = keyof ReturnType<typeof coverageItems>;
 
+/**
+ * A count sentence split at its number, so a widget can set the number
+ * apart: lead is true when the sentence starts with the number ("3 agents
+ * without a device"); a language that puts it later keeps the sentence in
+ * one piece around it.
+ */
+export function countParts(text: string, number: string) {
+	const at = number ? text.indexOf(number) : -1;
+	if (at < 0) return { before: text, number: '', after: '', lead: false };
+	return {
+		before: text.slice(0, at),
+		number,
+		after: text.slice(at + number.length),
+		lead: text.slice(0, at).trim() === ''
+	};
+}
+
 export function coverageHref(id: string, item: CoverageItem): string {
 	return agentsHref(id, item === 'without_agent' ? { view: 'devices' } : coverageFilters[item]);
 }
