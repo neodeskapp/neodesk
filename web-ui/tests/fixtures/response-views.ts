@@ -57,7 +57,8 @@ export function responseView(over: Record<string, unknown> = {}, state: Record<s
 	};
 }
 
-function action(kind: string, status: string, over: Record<string, unknown> = {}) {
+/** One action of the view, as the API answers it */
+export function responseAction(kind: string, status: string, over: Record<string, unknown> = {}) {
 	return {
 		action_id: kind.padEnd(32, '0').slice(0, 32),
 		action: kind,
@@ -93,7 +94,7 @@ const report = (over: Record<string, unknown>) => ({
 /** The views by name: each a state the section shows in its own words */
 export const RESPONSE_VIEWS = {
 	pending: responseView(
-		{ actions: [action('isolate', 'pending', { revision: 1 })] },
+		{ actions: [responseAction('isolate', 'pending', { revision: 1 })] },
 		{ isolated: true, isolated_by: 'e2e_super_admin', isolated_since: at, isolation: 'pending', revision: 1 }
 	),
 	isolated: responseView(
@@ -130,6 +131,14 @@ export const RESPONSE_VIEWS = {
 		{ isolated: true, isolated_by: '', isolated_since: at, isolation: 'may_have_rolled_back', revision: 1 }
 	),
 	released: responseView({}, { revision: 3, report: report({ released_by: 'local_admin' }), report_at: at }),
+	otherOrg: responseView(
+		{},
+		{ isolated: true, isolated_by: '', isolated_since: at, isolation: 'isolated', revision: 2 }
+	),
+	otherOrg: responseView(
+		{},
+		{ isolated: true, isolated_by: '', isolated_since: at, isolation: 'isolated', revision: 2 }
+	),
 	blockedUnreported: responseView(
 		{},
 		{
@@ -142,9 +151,9 @@ export const RESPONSE_VIEWS = {
 	),
 	withActions: responseView({
 		actions: [
-			action('lock_screen', 'pending'),
-			action('message', 'refused', { code: 'no_user_session', finished_at: at }),
-			action('end_sessions', 'failed', {
+			responseAction('lock_screen', 'pending'),
+			responseAction('message', 'refused', { code: 'no_user_session', finished_at: at }),
+			responseAction('end_sessions', 'failed', {
 				code: 'failed',
 				message: 'The session service did not answer',
 				finished_at: at

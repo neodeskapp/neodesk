@@ -8,7 +8,7 @@
  * words, and the message form that asks first.
  */
 import type { Page, Route } from '@playwright/test';
-import { RESPONSE_VIEWS, responseView } from '../tests/fixtures/response-views.ts';
+import { RESPONSE_VIEWS, responseAction, responseView } from '../tests/fixtures/response-views.ts';
 import { expect, expectNoAxeViolations, test } from './fixtures.ts';
 import { UI } from './roles.ts';
 
@@ -31,12 +31,12 @@ async function answer(page: Page, view: object) {
 			if (request.method() === 'GET') return route.fulfill({ json: state.view });
 			if (url.pathname.endsWith('/cancel')) {
 				state.cancelled.push(url.pathname.split('/').at(-2) ?? '');
-				return route.fulfill({ json: { action: { status: 'withdrawn' } } });
+				return route.fulfill({ json: { action: responseAction('lock_screen', 'withdrawn') } });
 			}
 			state.sent.push(request.postDataJSON() as Record<string, unknown>);
 			const refusal = state.refuse.shift();
 			if (refusal) return route.fulfill({ status: 409, json: refusal });
-			return route.fulfill({ status: 202, json: { action: { status: 'pending' } } });
+			return route.fulfill({ status: 202, json: { action: responseAction('lock_screen', 'pending') } });
 		}
 	);
 	return state;
@@ -54,23 +54,29 @@ async function openSection(page: Page) {
 }
 
 test('shows each state of the block and the isolation in its own words', async ({ page }) => {
+	// One panel load per view, seven in all
+	test.setTimeout(90_000);
 	const routes = await answer(page, RESPONSE_VIEWS.pending);
-	const views: [object, RegExp][] = [
-		[RESPONSE_VIEWS.pending, /Isolation sent; the device hasn't confirmed it yet\./],
-		[RESPONSE_VIEWS.isolated, /Isolated from the network by e2e_super_admin/],
-		[RESPONSE_VIEWS.isolated, /The device enforces the block too\./],
-		[RESPONSE_VIEWS.isolated, /The isolation ends by itself at/],
-		[RESPONSE_VIEWS.outOfDate, /list of allowed addresses is out of date/],
-		[RESPONSE_VIEWS.rolledBack, /may have rolled back/],
-		[RESPONSE_VIEWS.rolledBack, /by another organization/],
-		[RESPONSE_VIEWS.released, /An administrator on the device released the isolation\./],
-		[RESPONSE_VIEWS.blockedUnreported, /hasn't reported the block yet/],
-		[RESPONSE_VIEWS.blockedUnreported, /found on the device/]
+	const views: [object, RegExp[]][] = [
+		[RESPONSE_VIEWS.pending, [/Isolation sent; the device hasn't confirmed it yet\./]],
+		[
+			RESPONSE_VIEWS.isolated,
+			[
+				/Isolated from the network by e2e_super_admin/,
+				/The device enforces the block too\./,
+				/The isolation ends by itself at/
+			]
+		],
+		[RESPONSE_VIEWS.outOfDate, [/list of allowed addresses is out of date/]],
+		[RESPONSE_VIEWS.rolledBack, [/may have rolled back/]],
+		[RESPONSE_VIEWS.otherOrg, [/by another organization/]],
+		[RESPONSE_VIEWS.released, [/An administrator on the device released the isolation\./]],
+		[RESPONSE_VIEWS.blockedUnreported, [/hasn't reported the block yet/, /found on the device/]]
 	];
-	for (const [view, text] of views) {
+	for (const [view, texts] of views) {
 		routes.view = view;
 		const section = await openSection(page);
-		await expect(section).toContainText(text);
+		for (const text of texts) await expect(section).toContainText(text);
 	}
 	await expectNoAxeViolations(page, '[role="dialog"]');
 });
@@ -94,25 +100,28 @@ test('asks with the addresses by role, and needs the box for a protected host', 
 	await expect.poll(() => routes.sent).toEqual([{ action: 'isolate', override_protected: true }]);
 });
 
-test('asks again with the reasons when the server names a protected host only at the request', async ({
-	page
-}) => {
-	const routes = await answer(page, responseView());
-	routes.refuse.push({ error: 'protected_host', reasons: ['neodesk_server'] });
-	const section = await openSection(page);
-	await section.getByRole('button', { name: 'Isolate from the network' }).click();
-	await page
-		.getByRole('dialog', { name: /Isolate/ })
-		.getByRole('button', { name: 'Isolate from the network' })
-		.click();
-	const again = page.getByRole('dialog', { name: /Isolate/ });
-	await expect(again.getByRole('checkbox')).toBeVisible();
-	await expect(again).toContainText('it runs this NeoDesk server');
-	await again.getByRole('checkbox').check();
-	await again.getByRole('button', { name: 'Isolate from the network' }).click();
-	await expect
-		.poll(() => routes.sent)
-		.toEqual([{ action: 'isolate' }, { action: 'isolate', override_protected: true }]);
+// The server's 409 is the case under test
+test.describe('a protected host the server names only at the request', () => {
+	test.use({ allowProblems: [/409/] });
+
+	test('asks again with its reasons and the override', async ({ page }) => {
+		const routes = await answer(page, responseView());
+		routes.refuse.push({ error: 'protected_host', reasons: ['neodesk_server'] });
+		const section = await openSection(page);
+		await section.getByRole('button', { name: 'Isolate from the network' }).click();
+		await page
+			.getByRole('dialog', { name: /Isolate/ })
+			.getByRole('button', { name: 'Isolate from the network' })
+			.click();
+		const again = page.getByRole('dialog', { name: /Isolate/ });
+		await expect(again.getByRole('checkbox')).toBeVisible();
+		await expect(again).toContainText('it runs this NeoDesk server');
+		await again.getByRole('checkbox').check();
+		await again.getByRole('button', { name: 'Isolate from the network' }).click();
+		await expect
+			.poll(() => routes.sent)
+			.toEqual([{ action: 'isolate' }, { action: 'isolate', override_protected: true }]);
+	});
 });
 
 test('withdraws an open action by its name, says why others ended, and asks before a message', async ({
