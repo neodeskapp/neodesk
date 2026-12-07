@@ -38,7 +38,7 @@
 	import { portal } from '#lib/ui/portal.ts';
 	import { searchActions } from './actions.ts';
 	import { listUsersForSearch } from './api.ts';
-	import { searchPages } from './nav-model.ts';
+	import { menuPlaces, searchPages } from './nav-model.ts';
 	import { runAction } from './run-action.ts';
 	import {
 		addRecent,
@@ -76,7 +76,8 @@
 			can,
 			admin: isAdminRole(session.user?.role),
 			superAdmin: session.isSuperAdmin,
-			canHidePoweredBy: !!session.raw?.branding.canHidePoweredBy
+			canHidePoweredBy: !!session.raw?.branding.canHidePoweredBy,
+			menuPlace: menuPlaces(session.nav)
 		})
 	);
 	const actions = $derived(

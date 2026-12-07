@@ -78,17 +78,20 @@ describe('Sidebar (flat entry list & Settings side list)', () => {
 		}
 	});
 
-	test('"Powered by NeoDesk" links to the project with the version, unless branding turns it off', async () => {
+	test('the NeoDesk logo links to the project beside the version, unless branding turns it off', async () => {
 		const { session } = await import('../../../src/lib/state/session.svelte.ts');
 		session.appVersion = '4.0.0';
-		await setup('/devices');
-		const powered = screen.getByRole('link', { name: /NeoDesk 4\.0\.0$/ });
+		const { view } = await setup('/devices');
+		const powered = screen.getByRole('link', { name: 'branding.powered_by NeoDesk' });
+		expect(powered.querySelector('svg.brand-logo-full')).not.toBeNull();
 		expect(powered).toHaveAttribute('href', 'https://github.com/neodeskapp/neodesk');
 		expect(powered).toHaveAttribute('target', '_blank');
 		expect(powered).toHaveAttribute('rel', 'noopener noreferrer');
+		expect(view.container.querySelector('.area-nav-foot .powered-version')).toHaveTextContent('4.0.0');
 		cleanup();
-		await setup('/devices', '', { branding: { showPoweredBy: false, footerText: '' } });
-		expect(screen.queryByRole('link', { name: /4\.0\.0/ })).toBeNull();
+		const off = await setup('/devices', '', { branding: { showPoweredBy: false, footerText: '' } });
+		expect(screen.queryByRole('link', { name: 'branding.powered_by NeoDesk' })).toBeNull();
+		expect(off.view.container.querySelector('.powered-version')).toBeNull();
 	});
 
 	test('drawer and phone sheet: closed is inert; open is a modal dialog with extra links on phone', async () => {

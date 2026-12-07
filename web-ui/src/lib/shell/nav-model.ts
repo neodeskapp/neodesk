@@ -266,5 +266,17 @@ export function searchPages(nav: readonly NavArea[]): SearchPage[] {
 	);
 }
 
+/**
+ * The menu's place of each address: area, entry and tab texts, for search
+ * results outside the page list (settings found in the settings index)
+ */
+export function menuPlaces(nav: readonly NavArea[]): (href: string) => readonly string[] | null {
+	const places = new Map<string, readonly string[]>();
+	for (const a of nav)
+		for (const e of a.entries)
+			for (const t of e.tabs) if (!places.has(t.href)) places.set(t.href, [a.text, e.text, t.text]);
+	return (href) => places.get(href.split('#')[0] ?? '') ?? null;
+}
+
 /** sessionStorage key for the entry list scroll position */
 export const SCROLL_KEY = 'nd_ux35_sidebar_scroll';

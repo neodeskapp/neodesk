@@ -43,6 +43,12 @@ export interface SearchContext {
 	current: TabId;
 	/** The language the console shows, for lower-casing */
 	locale?: string;
+	/**
+	 * The menu's place of an address (/settings?tab=ldap, /server/backups):
+	 * area, entry and tab as the menu names them, or null when the menu has
+	 * no such tab
+	 */
+	menuPlace?: (href: string) => readonly string[] | null;
 }
 
 export const MIN_QUERY = 2;
@@ -91,7 +97,7 @@ export interface SettingEntry {
  * one that needs a permission it lacks, is not in the list.
  */
 export function settingEntries(
-	ctx: Pick<SearchContext, 't' | 'can' | 'admin' | 'superAdmin' | 'canHidePoweredBy'>,
+	ctx: Pick<SearchContext, 't' | 'can' | 'admin' | 'superAdmin' | 'canHidePoweredBy' | 'menuPlace'>,
 	rows: readonly IndexRow[] = SEARCH_INDEX
 ): SettingEntry[] {
 	const canConfig = ctx.can('server.config');
@@ -115,9 +121,17 @@ export function settingEntries(
 		const tabTitle = clean(ctx.t(placeTitle(tabName)));
 		// A section named like its tab (Directory (LDAP) on its own tab) is said once
 		const own = section && section !== label && section !== tabTitle ? section : '';
-		// Settings › tab, the page's section › page (Server, Backups), or the page alone (Your account)
-		const area = isPage(tabName) ? PAGES[tabName].section && clean(ctx.t(PAGES[tabName].section)) : settings;
-		const where = [area, tabTitle, own].filter(Boolean).join(', ');
+		// Where the menu has it (Settings › Server › General), else Settings,
+		// the tab; the page's section, the page (Backup and updates, Backups);
+		// or the page alone (Your account)
+		const menu = ctx.menuPlace?.(placeHref(tabName));
+		let where: string;
+		if (menu?.length) {
+			where = [...new Set(menu.map(clean)), own].filter(Boolean).join(' › ');
+		} else {
+			const area = isPage(tabName) ? PAGES[tabName].section && clean(ctx.t(PAGES[tabName].section)) : settings;
+			where = [area, tabTitle, own].filter(Boolean).join(', ');
+		}
 		out.push({
 			place: tabName,
 			id,

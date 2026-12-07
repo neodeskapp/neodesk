@@ -278,7 +278,7 @@ describe('SearchDialog: settings, things to do and recent searches', () => {
 		await user.keyboard('zeitzone');
 		const group = screen.getByRole('group', { name: /^Settings/ });
 		const option = within(group).getByRole('option', { name: /Time zone/ });
-		expect(option).toHaveTextContent('Settings, Time');
+		expect(option).toHaveTextContent('Settings › Server › Time');
 		await user.click(option);
 		expect(goto).toHaveBeenCalledWith('/app/settings?tab=time#time-server-timezone');
 	});
