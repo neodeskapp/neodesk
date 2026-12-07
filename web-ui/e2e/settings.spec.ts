@@ -23,6 +23,29 @@ async function permissions(page: Page): Promise<string[]> {
 
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 });
 
+/** Whether the server's menu gives the account a tab of Settings: technicians and viewers get none */
+async function settingsInMenu(page: Page): Promise<boolean> {
+	return page.evaluate(async () => {
+		const r = await fetch('/api/console/bootstrap', {
+			credentials: 'same-origin',
+			headers: { Accept: 'application/json' }
+		});
+		const boot = (await r.json()) as { nav: { pages: { page: string }[] }[] };
+		return boot.nav.some((s) => s.pages.some((p) => p.page.startsWith('settings:')));
+	});
+}
+
+/** Settings is no page of theirs: the no-access page, and no tab of it in the menu */
+async function noSettings(page: Page, role: Role): Promise<boolean> {
+	const shown = await settingsInMenu(page);
+	expect(shown).toBe(role !== 'operator' && role !== 'viewer');
+	if (shown) return false;
+	await expect(page.locator('.no-access')).toBeVisible();
+	await expect(page.locator('.settings-page')).toHaveCount(0);
+	await expectNoAxeViolations(page);
+	return true;
+}
+
 /** Whether the server shows its own branding (custom mode) or NeoDesk's */
 async function customBranding(page: Page): Promise<boolean> {
 	return page.evaluate(async () => {
@@ -43,6 +66,8 @@ for (const role of ROLES) {
 			// Nine tabs, each with an axe run
 			test.slow();
 			await page.goto(`${UI}/settings`);
+			await expect(h1(page)).toBeVisible();
+			if (await noSettings(page, role)) return;
 			await expect(h1(page)).toHaveText('General');
 			const perms = await permissions(page);
 			const config = perms.includes('server.config');
@@ -143,6 +168,7 @@ for (const role of ROLES) {
 		test('the search finds only what the role can reach', async ({ page }) => {
 			await page.goto(`${UI}/settings`);
 			await expect(h1(page)).toBeVisible();
+			if (await noSettings(page, role)) return;
 			const config = (await permissions(page)).includes('server.config');
 			const search = page.getByRole('searchbox', { name: 'Search all settings' });
 			await search.fill('ldap');
