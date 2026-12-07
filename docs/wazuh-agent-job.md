@@ -102,9 +102,12 @@ rename):
 {"v": 1, "connection": "8c0f3a51e2d94b7c", "agent_id": "017", "key_fp": "<64 hex digits>"}
 ```
 
-The client writes it after it wrote `client.keys` for a job, and only
-then. The agent counts as NeoDesk's when the file exists and the agent's
-`client.keys` holds the agent id and a key with the fingerprint it names.
+The client writes it right after it installed the agent where there was
+none (with an empty `agent_id` and `key_fp`: NeoDesk installed it and
+hasn't enrolled it yet), and after it wrote `client.keys` for a job. The
+agent counts as NeoDesk's when the file exists and the agent's
+`client.keys` holds the agent id and a key with the fingerprint it names
+(an empty or missing `client.keys` for the empty values).
 
 ## The key's fingerprint
 
@@ -149,20 +152,24 @@ copy after hashing).
 6. Writes the NeoDesk block into the agent's `ossec.conf` (below).
 7. Writes `client.keys` as the single line
    `<agent_id> <agent_name> any <key>`. When the file holds that line
-   already, nothing is written.
+   already, with its fixed owner and mode, nothing is written.
 8. Writes NeoDesk's state with the connection, the agent id and the key's
    fingerprint.
 9. Starts the service (`wazuh-agent` through systemd, else
    `wazuh-control`), restarting it when the block or the keys changed.
 10. Waits up to 90 seconds (within the job's time) for `status='connected'`
     in the agent's state file `wazuh-agentd.state`, counted only from a
-    state file written after this run started or restarted the service.
-    Not connected by then: status `error`, code `not_connected`, with the
+    state file written after this run started or restarted the service
+    (after the job started when it didn't touch the service). Not
+    connected by then: status `error`, code `not_connected`, with the
     report.
 
 A second `ensure` with the same job changes nothing: the result has an
-empty `changes` list. A refusal or a failure at any step leaves the
-earlier `ossec.conf`, `client.keys` and NeoDesk's state as they were.
+empty `changes` list. A refusal changes nothing. A failure after the
+first write (a write, the service, `not_connected`) puts the earlier
+`ossec.conf`, `client.keys` and NeoDesk's state back and restarts the
+service when this run had restarted it; a package this run installed
+stays, with NeoDesk's state naming it as NeoDesk's.
 
 ### Files in the agent's folder
 
@@ -217,7 +224,8 @@ comment or CDATA, is the block. It replaces exactly those lines and what
 is between them; nothing after the end marker's line is consumed. Without
 a block it appends one at the end. A begin without an end, a second
 begin, or an end before a begin ends the job with `config_failed`,
-nothing changed. Unchanged text is not written.
+nothing changed. Unchanged text with the fixed owner and mode is not
+written.
 
 ## The answer
 
