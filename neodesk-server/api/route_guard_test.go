@@ -41,7 +41,9 @@ func TestRoutesAskAPermission(t *testing.T) {
 			"/api/server/stats", "/api/health/detail", "/metrics"},
 		proKey: {"/api/cdap/status", "/api/strategies", "/api/strategies/abc", "/api/nd/mgmt/connected",
 			"/api/nd/mgmt/BDM00001/status", "/api/server/stats", "/metrics"},
-		testOperatorKey: {"/api/org/org-a/invitations"},
+		testOperatorKey: {"/api/org/org-a/invitations", "/api/cdap/status"},
+		// IoT devices are for admins (cdap.view)
+		testViewerKey: {"/api/cdap/status"},
 	}
 	for key, paths := range refused {
 		for _, path := range paths {
@@ -51,7 +53,7 @@ func TestRoutesAskAPermission(t *testing.T) {
 		}
 	}
 	allowed := map[string][]string{
-		testViewerKey: {"/api/cdap/status", "/api/server/stats", "/api/health/detail", "/metrics", "/api/strategies"},
+		testViewerKey: {"/api/server/stats", "/api/health/detail", "/metrics", "/api/strategies"},
 		orgAdminKey:   {"/api/org/org-a/invitations"},
 	}
 	for key, paths := range allowed {

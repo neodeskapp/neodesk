@@ -303,6 +303,11 @@ func TestFleetTaskRunsOnlyWhereItsCreatorSees(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// Fleet tasks need org.manage_devices, which technicians don't hold by
+	// default: this one is given it
+	if err := database.SetRolePermission(auth.RoleOperator, auth.PermOrgManageDevices, true); err != nil {
+		t.Fatal(err)
+	}
 	scoped := Identity{Username: "orgop", Role: auth.RoleOperator, OrgID: "org-a"}
 	now := time.Now()
 	at := now.Add(time.Hour).UTC().Format(time.RFC3339)

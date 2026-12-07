@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 )
 
 func fleetDevices(t *testing.T, out map[string]any) string {
@@ -25,7 +26,12 @@ func fleetDevices(t *testing.T, out map[string]any) string {
 // field the caller doesn't see is refused, and the task's targets show it
 // to nobody who doesn't see the field, the audit log included.
 func TestFleetTargetsByDeviceFields(t *testing.T) {
-	srv, _ := fieldServer(t)
+	srv, database := fieldServer(t)
+	// Fleet tasks need org.manage_devices, which technicians don't hold by
+	// default: this one is given it
+	if err := database.SetRolePermission(auth.RoleOperator, auth.PermOrgManageDevices, true); err != nil {
+		t.Fatal(err)
+	}
 	if status, body := callAs(t, srv, fieldAdmin, http.MethodPost, "/api/panel/device-groups", `{"name":"Big","source_type":"field","field_filter":["price:min:100"]}`); status != http.StatusCreated {
 		t.Fatalf("group: %d %s", status, body)
 	}
