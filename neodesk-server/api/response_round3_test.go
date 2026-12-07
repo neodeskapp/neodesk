@@ -165,3 +165,26 @@ func TestResponseCommandsOuterExpiryIsTheSealedOne(t *testing.T) {
 		t.Fatalf("outer expires_at %v, sealed %v", cmds[0]["expires_at"], args["expires_at"])
 	}
 }
+
+// Loopback and unspecified relay addresses stay out of the allow list.
+func TestAllowListLeavesOutLoopbackRelays(t *testing.T) {
+	d := newResponseDevice(t, CapResponseIsolate)
+	d.srv.SetResponseEndpoints(func() (ResponseEndpoints, bool) {
+		return ResponseEndpoints{API: "https://desk.example.com", IDServer: "id.example.com", Relay: "127.0.0.1:21117",
+			SetByAdmin: true, APISetByAdmin: true}, true
+	})
+	d.srv.cfg.RelayServers = "relay2.example.com:21117,[::1]:21117,0.0.0.0:21117,localhost:21117"
+	entries, _, err := d.srv.responseAllowList(d.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	relays := []string{}
+	for _, e := range entries {
+		if e.Role == "relay" {
+			relays = append(relays, e.Host)
+		}
+	}
+	if len(relays) != 1 || relays[0] != "relay2.example.com" {
+		t.Fatalf("relay entries %v", relays)
+	}
+}

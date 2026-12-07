@@ -1072,6 +1072,16 @@ type ResponseEndpoints struct {
 // knownServerHost reports whether host can be a public endpoint of the
 // server in an allow list: never loopback, the unspecified address or
 // "localhost", and a name without a dot only when an administrator set it.
+// localOnlyHost reports whether host is "localhost", a loopback or the
+// unspecified address.
+func localOnlyHost(host string) bool {
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && (ip.IsLoopback() || ip.IsUnspecified())
+}
+
 func knownServerHost(host string, setByAdmin bool) bool {
 	host = strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(host), "["), "]")
 	if host == "" || strings.EqualFold(host, "localhost") {
@@ -1126,7 +1136,9 @@ func (s *Server) responseAllowList(deviceID string) ([]allowEntry, string, error
 	seen := map[string]bool{}
 	add := func(role, host string, ports ...allowPort) bool {
 		host = strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(host), "["), "]")
-		if !validAllowHost(host) || len(entries) >= responseAllowMax {
+		// A loopback or unspecified address names no server the device
+		// can reach (a relay default of 127.0.0.1): it stays out
+		if !validAllowHost(host) || localOnlyHost(host) || len(entries) >= responseAllowMax {
 			return false
 		}
 		var keep []allowPort
