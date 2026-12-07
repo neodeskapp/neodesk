@@ -135,10 +135,6 @@ export const RESPONSE_VIEWS = {
 		{},
 		{ isolated: true, isolated_by: '', isolated_since: at, isolation: 'isolated', revision: 2 }
 	),
-	otherOrg: responseView(
-		{},
-		{ isolated: true, isolated_by: '', isolated_since: at, isolation: 'isolated', revision: 2 }
-	),
 	blockedUnreported: responseView(
 		{},
 		{
