@@ -13,6 +13,10 @@
 	import { confirm, confirmChecked } from '#lib/ui/dialogs.svelte.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 	import Icon from '#lib/ui/Icon.svelte';
+	import Button from '#lib/ui/Button.svelte';
+	import Input from '#lib/ui/Input.svelte';
+	import Select from '#lib/ui/Select.svelte';
+	import Textarea from '#lib/ui/Textarea.svelte';
 	import { ApiError } from '#lib/api/client.ts';
 	import * as responseApi from '#lib/api/response.ts';
 	import type { ResponseInput, ResponseView } from '#lib/api/response.ts';
@@ -103,7 +107,9 @@
 			title: t('device_response.confirm_block_title', { device: label }),
 			message:
 				t('device_response.confirm_block_message') +
-				(view?.capabilities.block_sessions === 'server_only' ? '\n\n' + t('device_response.block_server_only') : ''),
+				(view?.capabilities.block_sessions === 'server_only'
+					? '\n\n' + t('device_response.block_server_only')
+					: ''),
 			confirmLabel: t('device_response.block'),
 			danger: true
 		});
@@ -129,7 +135,9 @@
 			message: t('device_response.confirm_isolate_message', { list, minutes: view.rollback_minutes }),
 			confirmLabel: t('device_response.isolate'),
 			danger: true,
-			check: view.protected.length ? { label: t('device_response.confirm_isolate_override', { reasons }) } : undefined
+			check: view.protected.length
+				? { label: t('device_response.confirm_isolate_override', { reasons }) }
+				: undefined
 		});
 		if (!answer.confirmed) return;
 		if (view.protected.length && !answer.checked) return;
@@ -191,6 +199,11 @@
 		return key ? t(key) : action;
 	}
 
+	const durations = $derived([
+		{ value: 0, label: t('device_response.duration_never') },
+		...[4, 8, 24].map((h) => ({ value: h, label: t('device_response.duration_hours', { hours: h }) }))
+	]);
+
 	const st = $derived(view?.state);
 	const caps = $derived(view?.capabilities);
 	const recent = $derived((view?.actions ?? []).slice(0, 5));
@@ -231,46 +244,42 @@
 
 		<div class="rs-actions">
 			{#if mayRespond}
-				<button class="btn btn-secondary btn-sm" disabled={busy} onclick={endSessions}>
+				<Button size="sm" disabled={busy} onclick={endSessions}>
 					{t('device_response.end_sessions')}
-				</button>
-				<button
-					class="btn btn-secondary btn-sm"
+				</Button>
+				<Button
+					size="sm"
 					disabled={busy || !caps.lock_screen}
 					title={caps.lock_screen ? undefined : t('device_response.needs_client')}
-					onclick={lock}>{t('device_response.lock')}</button
+					onclick={lock}>{t('device_response.lock')}</Button
 				>
-				<button
-					class="btn btn-secondary btn-sm"
+				<Button
+					size="sm"
 					disabled={busy || !caps.message}
 					title={caps.message ? undefined : t('device_response.needs_client')}
-					onclick={() => (messageOpen = !messageOpen)}>{t('device_response.message')}</button
+					onclick={() => (messageOpen = !messageOpen)}>{t('device_response.message')}</Button
 				>
 				{#if st.blocked}
-					<button class="btn btn-secondary btn-sm" disabled={busy} onclick={allow}>{t('device_response.allow')}</button>
+					<Button size="sm" disabled={busy} onclick={allow}>{t('device_response.allow')}</Button>
 				{:else}
-					<button class="btn btn-secondary btn-sm" disabled={busy} onclick={block}>{t('device_response.block')}</button>
+					<Button size="sm" disabled={busy} onclick={block}>{t('device_response.block')}</Button>
 				{/if}
 			{/if}
 			{#if mayIsolate}
 				{#if st.isolated}
-					<button class="btn btn-secondary btn-sm" disabled={busy} onclick={release}>{t('device_response.release')}</button>
+					<Button size="sm" disabled={busy} onclick={release}>{t('device_response.release')}</Button>
 				{:else}
-					<button
-						class="btn btn-danger btn-sm"
+					<Button
+						size="sm"
+						variant="danger"
 						disabled={busy || !caps.isolate}
 						title={caps.isolate ? undefined : t('device_response.needs_client')}
-						onclick={isolate}>{t('device_response.isolate')}</button
+						onclick={isolate}>{t('device_response.isolate')}</Button
 					>
 					{#if caps.isolate}
 						<label class="rs-duration">
 							{t('device_response.duration')}
-							<select bind:value={hours}>
-								<option value={0}>{t('device_response.duration_never')}</option>
-								{#each [4, 8, 24] as h (h)}
-									<option value={h}>{t('device_response.duration_hours', { hours: h })}</option>
-								{/each}
-							</select>
+							<Select small options={durations} bind:value={hours} />
 						</label>
 					{/if}
 				{/if}
@@ -290,15 +299,15 @@
 			>
 				<label>
 					{t('device_response.message_title')}
-					<input class="input" maxlength="80" required bind:value={title} />
+					<Input maxlength={80} required bind:value={title} />
 				</label>
 				<label>
 					{t('device_response.message_text')}
-					<textarea class="input" maxlength="2000" rows="4" required bind:value={text}></textarea>
+					<Textarea maxlength={2000} rows={4} required bind:value={text} />
 				</label>
-				<button class="btn btn-primary btn-sm" type="submit" disabled={busy || !title.trim() || !text.trim()}>
+				<Button size="sm" variant="primary" type="submit" disabled={busy || !title.trim() || !text.trim()}>
 					{t('device_response.message')}
-				</button>
+				</Button>
 			</form>
 		{/if}
 
@@ -311,9 +320,9 @@
 						<span class="rs-status">{statusText(a.status)}</span>
 						<span class="rs-time">{when(a.finished_at || a.requested_at)}</span>
 						{#if (a.status === 'pending' || a.status === 'running') && a.revision === 0 && mayRespond}
-							<button class="btn btn-ghost btn-sm" disabled={busy} onclick={() => withdraw(a.action_id)}>
+							<Button size="sm" variant="ghost" disabled={busy} onclick={() => withdraw(a.action_id)}>
 								{t('device_response.withdraw')}
-							</button>
+							</Button>
 						{/if}
 					</li>
 				{/each}

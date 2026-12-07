@@ -148,7 +148,14 @@ export function searchWords(query: string): string[] {
 /* ── Filters ── */
 
 export type StatusFilter = 'all' | 'online' | 'offline' | 'mesh_agent' | 'banned' | 'isolated';
-export const STATUS_FILTERS: readonly StatusFilter[] = ['all', 'online', 'offline', 'mesh_agent', 'banned', 'isolated'];
+export const STATUS_FILTERS: readonly StatusFilter[] = [
+	'all',
+	'online',
+	'offline',
+	'mesh_agent',
+	'banned',
+	'isolated'
+];
 
 export function isStatusFilter(v: string | null | undefined): v is StatusFilter {
 	return STATUS_FILTERS.includes(v as StatusFilter);
