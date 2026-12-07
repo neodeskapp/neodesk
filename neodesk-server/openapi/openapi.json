@@ -23618,7 +23618,7 @@
    "post": {
     "operationId": "wazuhFieldsKeep",
     "summary": "Keep device fields",
-    "description": "Takes up the requested device fields together and writes their values in the connection’s scope. Omit keys to keep the agent state and version fields. The relevant sync updates each field, and switching that sync or the connection off clears its values. Writes wazuh_fields_kept to the audit log.",
+    "description": "Takes up the requested device fields together and writes their values in the connection’s scope. Omit keys to keep the agent state and version fields. Everyone who can see the device can see any selected Critical vulnerabilities, High vulnerabilities, SCA score and Serial number fields. The serial number is reported by the endpoint. The relevant sync updates each field, and switching that sync or the connection off clears its values. Writes wazuh_fields_kept to the audit log.",
     "tags": [
      "wazuh"
     ],
@@ -127103,7 +127103,20 @@
       "items": {
        "$ref": "#/components/schemas/DeviceField"
       },
-      "description": "The fields it keeps: wazuh_agent (a choice: Active, Disconnected, Pending, Never connected, No agent) and wazuh_agent_version"
+      "description": "The device fields kept by the connection"
+     },
+     "visible_to_device_view": {
+      "type": "array",
+      "description": "The additional selected field keys from this take-up request. Everyone who can see the device can read these fields.",
+      "items": {
+       "type": "string",
+       "enum": [
+        "wazuh_critical_vulnerabilities",
+        "wazuh_high_vulnerabilities",
+        "wazuh_sca_score",
+        "wazuh_serial_number"
+       ]
+      }
      }
     },
     "required": [

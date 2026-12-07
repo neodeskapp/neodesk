@@ -86,6 +86,9 @@ type FieldsView struct {
 	// Kept is true while the connection keeps its fields.
 	Kept   bool                  `json:"kept"`
 	Fields []*devicefields.Field `json:"fields"`
+	// DeviceViewKeys are selected security and inventory fields that
+	// everyone who can see the device may read.
+	DeviceViewKeys []string `json:"visible_to_device_view,omitempty"`
 }
 
 // ActiveAgentPresetFields finds visible state fields still maintained by an active
@@ -216,7 +219,16 @@ func (s *Service) KeepSelectedFields(ctx context.Context, connID string, keys []
 	if err := s.writeFields(ctx, c, nil); err != nil && !errors.Is(err, errFieldsChanged) {
 		return nil, err
 	}
-	return s.Fields(ctx, connID)
+	view, err := s.Fields(ctx, connID)
+	if err != nil {
+		return nil, err
+	}
+	for _, key := range KeptFields {
+		if fieldStateKind(key) != "" && contains(keys, key) {
+			view.DeviceViewKeys = append(view.DeviceViewKeys, key)
+		}
+	}
+	return view, nil
 }
 
 type fieldsTakenError struct{ key, reason string }
