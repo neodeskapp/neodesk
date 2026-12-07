@@ -961,8 +961,10 @@ jobs:
     if: needs.changes.outputs.contrib == 'true' || needs.changes.outputs.monitoring_metrics == 'true' || needs.changes.outputs.wazuh_pack == 'true'
     name: contrib
     runs-on: ubuntu-latest
-    # The Wazuh check pulls a manager image per version and starts it
-    timeout-minutes: 30
+    # The Wazuh check pulls a manager image per version and starts it, and
+    # the dashboard check starts a dashboard per version and opens every
+    # dashboard twice (only a heartbeat, then sample data): about 32 minutes
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
