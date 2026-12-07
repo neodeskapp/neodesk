@@ -3,13 +3,17 @@ package access
 import "strings"
 
 // The console's navigation: three rail areas (Support, Manage, Settings),
-// each with flat entries, each entry with its tabs. A tab is shown to
-// exactly the accounts its route lets in (with the three Settings exceptions
-// for General, Branding and Appearance, which hide read-only pages from
-// accounts without server.config or branding.edit). The account's panel
-// access policy then hides the tabs whose section it may not read. An entry
-// appears when it has at least one visible tab and leads to the first of
-// them; an area appears when it has at least one visible entry.
+// each with flat entries, each entry with its tabs. A tab is one of the
+// console's pages, or one tab of a page, and is shown to exactly the
+// accounts its route lets in, with four exceptions in Settings: General,
+// Branding and Appearance open for every account and Log forwarding for
+// audit.view, but the menu shows them only to people who may change them
+// (server.config, and branding.edit for the two branding tabs), so that a
+// technician or viewer gets no Settings area for read-only pages. Their
+// addresses answer as before. The account's panel access policy then hides
+// the tabs whose section it may not read. An entry appears when it has at
+// least one visible tab and leads to the first of them; an area appears
+// when it has at least one visible entry.
 
 // navRule is the check a tab's route uses.
 type navRule int
@@ -202,7 +206,9 @@ var NavAreas = []NavArea{
 		{ID: "integrations", Label: "integrations.title", Tabs: []NavTab{
 			navTab("settings:meshcentral", "meshcentral mesh meshagent", "/settings?tab=meshcentral", "nav.meshcentral", withPermission("server.config")),
 			navTab("settings:wazuh", "wazuh agents alerts security siem", "/settings/wazuh", "wazuh.title", withPermission("server.config"), alsoActiveFor("settings:wazuh:alerts")),
-			navTab("security-audit:forwarding", "log forwarding forwarding siem syslog retention hash chain verify", "/security-audit?tab=forwarding", "nav.log_forwarding", withPermission("audit.view")),
+			// Readable with audit.view, but only server.config changes it (see
+			// the head of this file)
+			navTab("security-audit:forwarding", "log forwarding forwarding siem syslog retention hash chain verify", "/security-audit?tab=forwarding", "nav.log_forwarding", withPermission("server.config")),
 		}},
 	}},
 }

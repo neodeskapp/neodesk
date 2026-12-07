@@ -101,7 +101,6 @@ func TestNavBySeededRole(t *testing.T) {
 			"settings/brand:settings:brand,settings:branding",
 			"settings/device-options:settings:device-fields,cdap",
 			"settings/recording:settings:recordings",
-			"settings/integrations:security-audit:forwarding",
 		},
 		"operator": {
 			"support/home:dashboard",
@@ -116,7 +115,6 @@ func TestNavBySeededRole(t *testing.T) {
 			"manage/reports:reports,security-audit:audit,security-audit:events",
 			"manage/billing:billing:packages,billing:sessions,billing:reports",
 			"settings/device-options:settings:device-fields,cdap,cdap-studio",
-			"settings/integrations:security-audit:forwarding",
 		},
 		"viewer": {
 			"support/home:dashboard",
@@ -127,7 +125,6 @@ func TestNavBySeededRole(t *testing.T) {
 			"manage/monitoring:inventory,network,security-checks,activity",
 			"manage/reports:reports,security-audit:audit,security-audit:events",
 			"settings/device-options:cdap",
-			"settings/integrations:security-audit:forwarding",
 		},
 		"guest_issuer": {
 			"support/home:dashboard",
@@ -161,187 +158,235 @@ func TestNavBySeededRole(t *testing.T) {
 	}
 }
 
-// Equivalence against the 52-page navigation before the shell overhaul:
-// every seeded role reaches the exact same underlying pages through NavAreas
-// as through the old navigation, apart from the three Settings exceptions
-// (settings:general needs server.config; settings:brand and settings:branding
-// need server.config or branding.edit) and the newly surfaced settings:wazuh
-// tab (server.config).
-func TestNavMatchesOldPagesPerRole(t *testing.T) {
-	type oldPage struct {
-		page        string
-		rule        navRule
-		permissions []string
-		role        string
-	}
-	oldPages := []oldPage{
-		// Devices (11)
-		{page: "dashboard", rule: navAlways},
-		{page: "devices", rule: navPermission, permissions: []string{"device.view"}},
-		{page: "registrations", rule: navPermission, permissions: []string{"enrollment.approve"}},
-		{page: "devices-add", rule: navAlways},
-		{page: "remote", rule: navPermission, permissions: []string{"device.connect"}},
-		{page: "inventory", rule: navPermission, permissions: []string{"device.view"}},
-		{page: "network", rule: navPermission, permissions: []string{"device.view"}},
-		{page: "sites", rule: navPermission, permissions: []string{"device.view"}},
-		{page: "address-books", rule: navPermission, permissions: []string{"device.view"}},
-		{page: "fleet", rule: navPermission, permissions: []string{"org.manage_devices"}},
-		{page: "cdap", rule: navPermission, permissions: []string{"cdap.view"}},
-		// Support (5)
-		{page: "help-requests", rule: navPermission, permissions: []string{"device.view"}},
-		{page: "quick-support-feedback", rule: navPermission, permissions: []string{"device.connect"}},
-		{page: "tickets", rule: navPermission, permissions: []string{"device.view"}},
-		{page: "chat", rule: navPermission, permissions: []string{"chat.support", "chat.team"}},
-		{page: "toolkit", rule: navPermission, permissions: []string{"device.connect"}},
-		// People (3)
-		{page: "users", rule: navPermission, permissions: []string{"user.view"}},
-		{page: "organizations", rule: navPermission, permissions: []string{"org.create", "org.edit", "org.manage_users"}},
-		{page: "permissions", rule: navSuperAdmin},
-		// Activity (6)
-		{page: "security-audit", rule: navPermission, permissions: []string{"audit.view"}},
-		{page: "security-checks", rule: navPermission, permissions: []string{"audit.view"}},
-		{page: "activity", rule: navPermission, permissions: []string{"audit.view"}},
-		{page: "recordings", rule: navPermission, permissions: []string{"recording.view"}},
-		{page: "reports", rule: navPermission, permissions: []string{"audit.view"}},
-		{page: "billing", rule: navPermission, permissions: []string{"billing.view"}},
-		// Rules (5)
-		{page: "policies", rule: navAdminRole},
-		{page: "automation", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "resource-control", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "dataguard", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "attestation", rule: navAdminRole},
-		// Server (6)
-		{page: "server-management:overview", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "scaling", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "server-backups", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "server-updates", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "server-config-files", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "server-attestation", rule: navPermission, permissions: []string{"server.attestation"}},
-		// Settings (16)
-		{page: "settings:general", rule: navAlways},
-		{page: "settings:auth", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "settings:ldap", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "settings:sso", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "settings:joining", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "settings:branding", rule: navAlways},
-		{page: "settings:brand", rule: navAlways},
-		{page: "settings:email", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "settings:time", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "settings:meshcentral", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "settings:quicksupport", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "settings:recordings", rule: navPermission, permissions: []string{"server.config", "recording.manage"}},
-		{page: "settings:integrations", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "settings:device-fields", rule: navPermission, permissions: []string{"device.fields_edit"}},
-		{page: "languages", rule: navPermission, permissions: []string{"server.config"}},
-		{page: "cdap-studio", rule: navRoleOrSuper, role: "operator"},
-	}
-	if len(oldPages) != 52 {
-		t.Fatalf("expected 52 legacy pages, have %d", len(oldPages))
-	}
+// oldPage is a page of the navigation before the three areas (main at
+// 8afdd2dac, NavSections), with the check its route uses. The pages with
+// tabs that the new navigation splits (Add computers, the audit log,
+// Billing) are listed per tab, each with the check the page asked for it.
+type oldPage struct {
+	page        string
+	rule        navRule
+	permissions []string
+	role        string
+}
 
-	// Tabs that belong to one multi-tab page collapse to that page key for
-	// comparison with the 52-page list.
-	collapse := func(page string) string {
-		switch {
-		case strings.HasPrefix(page, "devices-add:"):
-			return "devices-add"
-		case strings.HasPrefix(page, "security-audit:"):
-			return "security-audit"
-		case strings.HasPrefix(page, "billing:"):
-			return "billing"
-		default:
-			return page
-		}
-	}
+func perm(permissions ...string) oldPage {
+	return oldPage{rule: navPermission, permissions: permissions}
+}
 
-	oldVisible := func(p oldPage, role string) bool {
-		switch p.rule {
-		case navAlways:
-			return true
-		case navPermission:
-			for _, perm := range p.permissions {
-				if RoleHasPermission(role, perm) {
-					return true
-				}
+func (p oldPage) named(page string) oldPage { p.page = page; return p }
+
+var (
+	always    = oldPage{rule: navAlways}
+	adminRole = oldPage{rule: navAdminRole}
+)
+
+// oldPages is today's navigation as data: 52 pages, with Add computers (7
+// tabs, lib/devices-area/add-computers.ts), the audit log (3 tabs) and
+// Billing (3 tabs) by tab.
+var oldPages = []oldPage{
+	// Devices
+	always.named("dashboard"),
+	perm("device.view").named("devices"),
+	perm("enrollment.approve").named("registrations"),
+	perm("enrollment.approve").named("devices-add:invites"),
+	perm("enrollment.manage").named("devices-add:tokens"),
+	perm("enrollment.approve").named("devices-add:pairing"),
+	adminRole.named("devices-add:companion"),
+	perm("enrollment.manage").named("devices-add:silent-install"),
+	perm("enrollment.approve").named("devices-add:server"),
+	always.named("devices-add:manual"),
+	perm("device.connect").named("remote"),
+	perm("device.view").named("inventory"),
+	perm("device.view").named("network"),
+	perm("device.view").named("sites"),
+	perm("device.view").named("address-books"),
+	perm("org.manage_devices").named("fleet"),
+	perm("cdap.view").named("cdap"),
+	// Support
+	perm("device.view").named("help-requests"),
+	perm("device.connect").named("quick-support-feedback"),
+	perm("device.view").named("tickets"),
+	perm("chat.support", "chat.team").named("chat"),
+	perm("device.connect").named("toolkit"),
+	// People
+	perm("user.view").named("users"),
+	perm("org.create", "org.edit", "org.manage_users").named("organizations"),
+	{page: "permissions", rule: navSuperAdmin},
+	// Activity
+	perm("audit.view").named("security-audit:audit"),
+	perm("audit.view").named("security-audit:events"),
+	perm("audit.view").named("security-audit:forwarding"),
+	perm("audit.view").named("security-checks"),
+	perm("audit.view").named("activity"),
+	perm("recording.view").named("recordings"),
+	perm("audit.view").named("reports"),
+	perm("billing.view").named("billing:packages"),
+	perm("billing.view").named("billing:sessions"),
+	perm("billing.view").named("billing:reports"),
+	// Rules
+	adminRole.named("policies"),
+	perm("server.config").named("automation"),
+	perm("server.config").named("resource-control"),
+	perm("server.config").named("dataguard"),
+	adminRole.named("attestation"),
+	// Server
+	perm("server.config").named("server-management:overview"),
+	perm("server.config").named("scaling"),
+	perm("server.config").named("server-backups"),
+	perm("server.config").named("server-updates"),
+	perm("server.config").named("server-config-files"),
+	perm("server.attestation").named("server-attestation"),
+	// Settings
+	always.named("settings:general"),
+	perm("server.config").named("settings:auth"),
+	perm("server.config").named("settings:ldap"),
+	perm("server.config").named("settings:sso"),
+	perm("server.config").named("settings:joining"),
+	always.named("settings:branding"),
+	always.named("settings:brand"),
+	perm("server.config").named("settings:email"),
+	perm("server.config").named("settings:time"),
+	perm("server.config").named("settings:meshcentral"),
+	perm("server.config").named("settings:quicksupport"),
+	perm("server.config", "recording.manage").named("settings:recordings"),
+	perm("server.config").named("settings:integrations"),
+	perm("device.fields_edit").named("settings:device-fields"),
+	perm("server.config").named("languages"),
+	{page: "cdap-studio", rule: navRoleOrSuper, role: "operator"},
+	// Outside the menu until now: Wazuh, linked from Settings, Integrations
+	perm("server.config").named("settings:wazuh"),
+}
+
+// menuExceptions are the pages every account (or audit.view) may open but
+// the new menu shows only to the people who may change them.
+var menuExceptions = map[string][]string{
+	"settings:general":          {"server.config"},
+	"settings:brand":            {"server.config", "branding.edit"},
+	"settings:branding":         {"server.config", "branding.edit"},
+	"security-audit:forwarding": {"server.config"},
+}
+
+func (p oldPage) visible(role string) bool {
+	switch p.rule {
+	case navAlways:
+		return true
+	case navPermission:
+		for _, permission := range p.permissions {
+			if RoleHasPermission(role, permission) {
+				return true
 			}
-			return false
-		case navAdminRole:
-			return IsAdminRole(role)
-		case navRoleOrSuper:
-			return role == p.role || IsSuperAdminRole(role)
-		case navSuperAdmin:
-			return IsSuperAdminRole(role)
 		}
 		return false
+	case navAdminRole:
+		return IsAdminRole(role)
+	case navRoleOrSuper:
+		return role == p.role || IsSuperAdminRole(role)
+	case navSuperAdmin:
+		return IsSuperAdminRole(role)
 	}
+	return false
+}
 
-	sortedKeys := func(m map[string]bool) []string {
-		out := make([]string, 0, len(m))
-		for k := range m {
-			out = append(out, k)
+func oldPagesFor(role string) map[string]bool {
+	want := map[string]bool{}
+	for _, p := range oldPages {
+		if !p.visible(role) {
+			continue
 		}
-		sort.Strings(out)
-		return out
+		if needs, ok := menuExceptions[p.page]; ok {
+			if !(perm(needs...)).visible(role) {
+				continue
+			}
+		}
+		want[p.page] = true
 	}
+	return want
+}
 
+func sortedKeys(m map[string]bool) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+func diffPages(got, want map[string]bool) (missing, extra []string) {
+	for k := range want {
+		if !got[k] {
+			missing = append(missing, k)
+		}
+	}
+	for k := range got {
+		if !want[k] {
+			extra = append(extra, k)
+		}
+	}
+	sort.Strings(missing)
+	sort.Strings(extra)
+	return missing, extra
+}
+
+// Every seeded role reaches through the three areas exactly the pages it
+// reached through the old navigation, apart from the four menu exceptions.
+func TestNavMatchesOldPagesPerRole(t *testing.T) {
+	if len(oldPages) != 63 {
+		t.Fatalf("%d old pages and tabs, want 52 pages with Add computers, the audit log and Billing by tab, and Wazuh", len(oldPages))
+	}
 	roles := []string{"super_admin", "admin", "server_admin", "global_admin", "operator", "viewer", "guest_issuer", "pro"}
 	for _, role := range roles {
-		want := map[string]bool{}
-		for _, p := range oldPages {
-			if !oldVisible(p, role) {
-				continue
-			}
-			// Three Settings exceptions:
-			// - General needs server.config
-			// - Branding and Appearance need server.config or branding.edit
-			if p.page == "settings:general" && !RoleHasPermission(role, "server.config") {
-				continue
-			}
-			if (p.page == "settings:brand" || p.page == "settings:branding") &&
-				!RoleHasPermission(role, "server.config") && !RoleHasPermission(role, "branding.edit") {
-				continue
-			}
-			want[p.page] = true
-		}
-		// Newly surfaced Wazuh tab in Settings › Integrations.
-		if RoleHasPermission(role, "server.config") {
-			want["settings:wazuh"] = true
-		}
-
-		got := map[string]bool{}
-		for page := range tabsFor(role) {
-			got[collapse(page)] = true
-		}
-
-		if !reflect.DeepEqual(sortedKeys(got), sortedKeys(want)) {
-			var missing, extra []string
-			for k := range want {
-				if !got[k] {
-					missing = append(missing, k)
-				}
-			}
-			for k := range got {
-				if !want[k] {
-					extra = append(extra, k)
-				}
-			}
-			sort.Strings(missing)
-			sort.Strings(extra)
-			t.Errorf("%s page mismatch: missing=%v extra=%v", role, missing, extra)
+		got, want := tabsFor(role), oldPagesFor(role)
+		if missing, extra := diffPages(got, want); len(missing)+len(extra) > 0 {
+			t.Errorf("%s: missing %v, extra %v", role, missing, extra)
 		}
 	}
+	// Every old page is somewhere in the menu: an unknown role with every
+	// permission and super admin rights sees all of them
+	all := BuildNav(NavInput{Can: func(string) bool { return true }, IsSuperAdmin: true, Role: "super_admin"})
+	got := map[string]bool{}
+	for _, area := range all.Areas {
+		for _, entry := range area.Entries {
+			for _, tab := range entry.Tabs {
+				if got[tab.Page] {
+					t.Errorf("%s is in the menu twice", tab.Page)
+				}
+				got[tab.Page] = true
+			}
+		}
+	}
+	want := map[string]bool{}
+	for _, p := range oldPages {
+		want[p.page] = true
+	}
+	if missing, extra := diffPages(got, want); len(missing)+len(extra) > 0 {
+		t.Errorf("every page: missing %v, extra %v", missing, extra)
+	}
+}
 
-	// Also verify every tab of the three multi-tab pages is present for a
-	// full super admin, so dropping any single tab breaks this test too.
-	full := tabsFor("super_admin")
-	for _, tab := range []string{
-		"devices-add:invites", "devices-add:tokens", "devices-add:pairing",
-		"devices-add:companion", "devices-add:silent-install", "devices-add:server", "devices-add:manual",
-		"security-audit:audit", "security-audit:events", "security-audit:forwarding",
-		"billing:packages", "billing:sessions", "billing:reports",
-	} {
-		if !full[tab] {
-			t.Errorf("super_admin missing tab %s", tab)
+// The menu shows each tab with the check of its old page, so a check that
+// is changed in one place and not in the other fails here for some
+// permission set, whatever the seeded roles hold.
+func TestNavTabsKeepTheirChecks(t *testing.T) {
+	old := map[string]oldPage{}
+	for _, p := range oldPages {
+		old[p.page] = p
+	}
+	for _, area := range NavAreas {
+		for _, entry := range area.Entries {
+			for _, tab := range entry.Tabs {
+				p, ok := old[tab.Page]
+				if !ok {
+					t.Errorf("%s: not one of today's pages", tab.Page)
+					continue
+				}
+				if needs, ok := menuExceptions[tab.Page]; ok {
+					p = perm(needs...)
+				}
+				if tab.rule != p.rule || !reflect.DeepEqual(tab.permissions, p.permissions) || tab.role != p.role {
+					t.Errorf("%s: check %v %v %q, its page asks %v %v %q", tab.Page, tab.rule, tab.permissions, tab.role, p.rule, p.permissions, p.role)
+				}
+			}
 		}
 	}
 }

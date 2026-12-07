@@ -454,7 +454,7 @@ var (
 		"devices-add:pairing": "console shell", "devices-add:companion": "console shell",
 		"devices-add:silent-install": "console shell", "devices-add:server": "console shell",
 		"devices-add:manual": "console shell",
-		"billing:packages": "console shell", "billing:sessions": "console shell", "billing:reports": "console shell",
+		"billing:packages":   "console shell", "billing:sessions": "console shell", "billing:reports": "console shell",
 		"security-audit:events": "console shell", "security-audit:forwarding": "console shell",
 		"settings:wazuh": "console shell",
 	}
