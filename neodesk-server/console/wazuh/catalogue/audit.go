@@ -538,4 +538,6 @@ var auditRows = []def{
 	row(727, "wazuh_alert_import_changed", Admin, 5, tConfig, "Settings for reading alerts from Wazuh changed"),
 	row(728, "wazuh_agent_install_requested", Fleet, 5, tChange, "Wazuh agent install on a device requested"),
 	row(729, "wazuh_agent_install_finished", Fleet, 3, tNone, "Wazuh agent install on a device ended").anonymous(),
+	row(730, "device_response_requested", Response, 7, tChange, "Response action on a device requested"),
+	row(731, "device_response_finished", Response, 3, tNone, "Response action on a device ended"),
 }

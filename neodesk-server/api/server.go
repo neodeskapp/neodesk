@@ -543,6 +543,10 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("DELETE /api/peers/{id}/access-policy", s.requireRole(auth.RoleGlobalAdmin, s.requirePermission(auth.PermOrgEdit, s.scopedDevice(s.handleDeleteAccessPolicy))))
 	mux.HandleFunc("GET /api/peers/{id}/connection-mode", s.requirePermission(auth.PermDeviceView, s.handleGetConnectionMode))
 	mux.HandleFunc("POST /api/peers/{id}/connection-mode", s.requirePermission(auth.PermDeviceConnectionMode, s.handleSetConnectionMode))
+	// Response actions (response_routes.go); the action's own permission
+	// is checked inside
+	mux.HandleFunc("GET /api/peers/{id}/response", s.requirePermission(auth.PermDeviceView, s.handleGetPeerResponse))
+	mux.HandleFunc("POST /api/peers/{id}/response", s.requireAnyPermission([]string{auth.PermDeviceRespond, auth.PermDeviceIsolate}, s.handlePostPeerResponse))
 	mux.HandleFunc("POST /api/peers/{id}/session-grant", s.requirePermission(auth.PermDeviceConnect, s.handleIssueSupportSessionGrant))
 	mux.HandleFunc("GET /api/peers/{id}/policy", s.requirePermission(auth.PermDeviceView, s.scopedDevice(s.handleGetPeerPolicy)))
 	// The shell of a device without a desktop (A283): who it runs as

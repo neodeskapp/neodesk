@@ -145,10 +145,12 @@ type ResponseRequest struct {
 // responseRuntime holds the hooks of the response actions.
 type responseRuntime struct {
 	nudger atomic.Pointer[nudgerHolder]
+	guard  atomic.Pointer[responseGuardHolder]
 	// endpoints gives the server's public endpoints (SetResponseEndpoints)
 	endpoints atomic.Pointer[func() (ResponseEndpoints, bool)]
 	// adopted counts the states taken from devices' reports
 	adopted atomic.Int64
+	audit   atomic.Pointer[func(ResponseAuditEvent)]
 }
 
 // responseKeyFP is the fingerprint of a device's signing key the commands
@@ -524,7 +526,7 @@ func (s *Server) finishResponse(action *db.ResponseAction, status, code, message
 
 // responseEnded is told of every action that ended.
 func (s *Server) responseEnded(action *db.ResponseAction) {
-	log.Printf("[response] %s on %s ended %s %s", action.Kind, action.DeviceID, action.Status, action.Code)
+	s.auditResponseEnded(action)
 }
 
 // responseResult is what a device reports for a response.* command.
@@ -869,7 +871,7 @@ func (s *Server) releasedOnDevice(deviceID string, rep responseReport) {
 // responseReleased is told of a block or isolation that ended without a
 // person: by the device (reason as released_by) or at its set time.
 func (s *Server) responseReleased(deviceID, part, reason string, revision int64) {
-	log.Printf("[response] %s of %s released (%s), revision %d", part, deviceID, reason, revision)
+	s.auditResponseReleased(deviceID, part, reason, revision)
 }
 
 // hasSignedHeartbeats reports whether the device ever sent a verified

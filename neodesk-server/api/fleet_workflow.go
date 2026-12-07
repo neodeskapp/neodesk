@@ -659,6 +659,7 @@ func (s *Server) runWorkflow(r *http.Request, actor string, wf *db.FleetWorkflow
 		return strings.Join(p.lines, "\n"), ids, p.problems
 	}
 	s.sendWorkflowNotices(actor, wf, name, p)
+	s.showWorkflowMessages(actor, name, p)
 	fleet := s.db.Fleet()
 	for _, a := range p.actions {
 		task := &db.FleetTask{
@@ -726,6 +727,49 @@ func (s *Server) sendWorkflowNotices(actor string, wf *db.FleetWorkflow, name st
 			"devices": strings.Join(n.devices, ", "), "channels": strings.Join(n.channels, ","),
 			"org_id": p.orgID, "started_by": actor,
 		}})
+	}
+}
+
+// showWorkflowMessages shows each "Send message" step on its devices as
+// well (docs/device-response.md 3.3): in a window the signed-in user
+// confirms, titled with the workflow's name. A device whose NeoDesk can't
+// show one is named in the run's lines, and gets nothing.
+func (s *Server) showWorkflowMessages(actor, name string, p *wfPlan) {
+	title := strings.TrimSpace(name)
+	if r := []rune(title); len(r) > responseTitleMax {
+		title = string(r[:responseTitleMax])
+	}
+	for _, n := range p.notices {
+		if n.alert || len(n.devices) == 0 {
+			continue
+		}
+		text := n.message
+		if r := []rune(text); len(r) > responseTextMax {
+			text = string(r[:responseTextMax])
+		}
+		shown, cannot := 0, []string{}
+		for _, device := range n.devices {
+			if !s.DeviceCapable(device, CapResponseMessage) {
+				cannot = append(cannot, device)
+				continue
+			}
+			action, err := s.IssueResponse(ResponseRequest{DeviceID: device, Kind: db.ResponseMessage, By: actor,
+				Title: title, Text: text})
+			if err != nil {
+				cannot = append(cannot, device)
+				continue
+			}
+			shown++
+			s.responseAudit(ResponseAuditEvent{Actor: actor, DeviceID: device, Action: "device_response_requested",
+				Details: auditLine("Response action message on "+device+" requested", "action=message",
+					"action_id="+action.ActionID, "status="+action.Status, "workflow="+name)})
+		}
+		if shown > 0 {
+			p.say(0, "%s: the message is shown on %d devices", n.step, shown)
+		}
+		if len(cannot) > 0 {
+			p.say(0, "%s: not shown on %s: their NeoDesk can't show messages", n.step, strings.Join(cannot, ", "))
+		}
 	}
 }
 

@@ -8,6 +8,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -149,6 +150,11 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 			return responseEndpointsOf(info.ResolveRustDeskEndpoints(nil, ""))
 		})
 	}
+	// Response actions on devices go into the audit log too, about their
+	// device
+	apiSrv.SetResponseAudit(func(e api.ResponseAuditEvent) {
+		srv.DeviceAuditEvent(e.Actor, e.DeviceID, e.Action, e.Details, e.IP)
+	})
 	// A computer that joins with an enrollment token gets the token's
 	// device field presets, which the console keeps
 	apiSrv.SetEnrollmentPresets(func(e api.EnrollmentPresets) {
@@ -175,6 +181,8 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	if w := srv.Deps().Wazuh; w != nil {
 		w.SetAgentFleet(wazuhAgentFleet{api: apiSrv})
 		apiSrv.SetWazuhAgentJobs(wazuhAgentJobs{w: w})
+		// No device on a Wazuh manager's host is isolated by mistake
+		apiSrv.SetResponseGuard(wazuhResponseGuard{w: w})
 	}
 	apiSrv.SetFleetHolds(func(h api.FleetHold) {
 		fleet.OpenHold(context.Background(), srv.Deps(), strconv.FormatInt(h.TaskID, 10), h.Name, h.CreatedBy, h.Devices, h.GraceMin)
@@ -185,9 +193,11 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.HoldFleetSchedules()
 		apiSrv.SetFleetHolds(nil)
 		apiSrv.SetWazuhAgentJobs(nil)
+		apiSrv.SetResponseGuard(nil)
 		apiSrv.SetConsoleAddress(nil)
 		apiSrv.SetRelayEnded(nil)
 		apiSrv.SetDevicePasswordEvents(nil)
+		apiSrv.SetResponseAudit(nil)
 		apiSrv.SetResponseEndpoints(nil)
 		apiSrv.SetEnrollmentPresets(nil)
 		apiSrv.SetCompanionUpdates(nil)
@@ -296,6 +306,26 @@ func (f wazuhAgentFleet) Withdraw(taskID, runID int64, note string) bool {
 // wazuhAgentJobs is the Wazuh service as the fleet asks it for the
 // enrolment of a sealed answer and tells it of answers.
 type wazuhAgentJobs struct{ w *wazuh.Service }
+
+// wazuhResponseGuard names the hosts of every Wazuh connection: its API,
+// its indexer and its dashboard, where the manager and its parts run.
+type wazuhResponseGuard struct{ w *wazuh.Service }
+
+func (g wazuhResponseGuard) ProtectedHosts(ctx context.Context) map[string]string {
+	conns, err := g.w.Connections(ctx)
+	if err != nil {
+		return nil
+	}
+	hosts := map[string]string{}
+	for _, c := range conns {
+		for _, raw := range []string{c.APIURL, c.IndexerURL, c.DashboardURL} {
+			if u, err := url.Parse(raw); err == nil && u.Hostname() != "" {
+				hosts[u.Hostname()] = "wazuh_manager"
+			}
+		}
+	}
+	return hosts
+}
 
 func (j wazuhAgentJobs) Enrolment(deviceID string, runID int64, job json.RawMessage, deviceKey []byte) (json.RawMessage, api.EnrolmentDecision) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

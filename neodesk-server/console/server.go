@@ -1008,6 +1008,24 @@ func (s *Server) DevicePasswordEvent(actor, deviceID, action, details, ip string
 	}
 }
 
+// DeviceAuditEvent writes an audit entry the API server made about a
+// device (api.SetResponseAudit), with the device and its organization.
+func (s *Server) DeviceAuditEvent(actor, deviceID, action, details, ip string) {
+	if s.deps.Audit == nil {
+		return
+	}
+	ctx := context.Background()
+	var user int64
+	if actor != "" && s.deps.Authn != nil {
+		if a, err := s.deps.Authn.UserByUsername(ctx, actor); err == nil && a != nil {
+			user = a.ID.V
+		}
+	}
+	if err := s.deps.Audit.ForDevice(deviceID).Write(ctx, user, action, details, ip); err != nil {
+		logging.Logf("console", "WARN: audit entry %s of device %s: %v", action, deviceID, err)
+	}
+}
+
 // ApplyEnrollmentPresets gives a device that joined with an enrollment
 // token the token's device field presets, for the fields without a value
 // on the device (devicefields.Service.ApplyPresets), with one audit entry

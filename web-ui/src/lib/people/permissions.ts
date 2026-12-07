@@ -67,6 +67,8 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
 			'device.fields_edit',
 			'device.fields_restricted',
 			'device.security_view',
+			'device.respond',
+			'device.isolate',
 			'remote_target.view',
 			'remote_target.edit',
 			'remote_target.delete',

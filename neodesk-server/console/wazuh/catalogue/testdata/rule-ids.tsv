@@ -598,3 +598,5 @@
 727	audit_action	wazuh_alert_import_changed
 728	audit_action	wazuh_agent_install_requested
 729	audit_action	wazuh_agent_install_finished
+730	audit_action	device_response_requested
+731	audit_action	device_response_finished

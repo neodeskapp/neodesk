@@ -1507,6 +1507,7 @@ direct-http	GET /api/peers/{id}/linked	api/server	device
 direct-http	GET /api/peers/{id}/metrics	api/server	device
 direct-http	GET /api/peers/{id}/policy	api/org_handlers	device
 direct-http	GET /api/peers/{id}/reach	api/reach	device
+direct-http	GET /api/peers/{id}/response	api/response_routes	device
 direct-http	GET /api/peers/{id}/shell	api/shell	device
 direct-http	GET /api/peers/{id}/signin	api/device_signin	device
 direct-http	GET /api/peers/{id}/status	api/server	device
@@ -1654,6 +1655,7 @@ direct-http	POST /api/peers/{id}/connection-mode	api/connection_mode_handlers	de
 direct-http	POST /api/peers/{id}/device-password/answer	api/device_passwords	device
 direct-http	POST /api/peers/{id}/device-password/reveal	api/device_passwords	device
 direct-http	POST /api/peers/{id}/exec	api/mesh_handlers	device
+direct-http	POST /api/peers/{id}/response	api/response_routes	device
 direct-http	POST /api/peers/{id}/restore	api/server	device
 direct-http	POST /api/peers/{id}/session-grant	api/session_grant_handlers	transport
 direct-http	POST /api/peers/{id}/signin/use	api/device_signin	device

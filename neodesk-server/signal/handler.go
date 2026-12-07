@@ -262,6 +262,21 @@ func (s *Server) targetAcceptsInboundSession(targetID string) bool {
 	return state != db.PeerIDSoftDeleted
 }
 
+// sessionsBlocked reports whether an administrator blocked new sessions
+// to the device (docs/device-response.md 5.1). A state that can't be read
+// blocks, as a device that can't be read takes no session.
+func (s *Server) sessionsBlocked(targetID string) bool {
+	if s.db == nil || targetID == "" {
+		return false
+	}
+	st, err := s.db.Response().GetResponseState(targetID)
+	if err != nil {
+		log.Printf("[signal] Target %s response state lookup failed: %v", targetID, err)
+		return true
+	}
+	return st != nil && st.Blocked
+}
+
 // isPendingEnrollment reports whether a managed device is waiting for
 // operator approval. It is intentionally based on the durable queue rather
 // than the in-memory peer map, which can be empty after a restart.
@@ -2898,6 +2913,9 @@ const (
 	refuseBillingBlocked      = "Billing blocked"
 	refuseRelayTicketRejected = "Relay authorization rejected"
 	refuseRelayUnavailable    = "Relay temporarily unavailable"
+	// refuseDeviceBlocked: an administrator blocked new sessions to the
+	// device (api/response.go)
+	refuseDeviceBlocked = "New sessions to this computer are blocked by its administrator"
 )
 
 // ticketIssueTimeout bounds how long admitSession waits for a ticket store
@@ -2938,6 +2956,12 @@ type admission struct {
 // admitSessionErr is admitSession that also returns the store's error, so
 // admitRoute can tell a node that is down from a refused ticket.
 func (s *Server) admitSessionErr(tickets relay.Tickets, relayUUID, initiatorID, targetID string, account int64, consoleSession string) admission {
+	// No session is brokered or relayed to a device whose new sessions
+	// are blocked, whatever its client does
+	if s.sessionsBlocked(targetID) {
+		log.Printf("[signal] Session to %s refused: new sessions are blocked", targetID)
+		return admission{reason: refuseDeviceBlocked}
+	}
 	if s.billing != nil {
 		if check := s.billing.CheckConnection(targetID); !check.Allowed {
 			log.Printf("[signal] Billing denied session to %s: %s", targetID, check.Reason)
