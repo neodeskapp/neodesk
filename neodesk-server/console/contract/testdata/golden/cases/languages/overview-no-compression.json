@@ -71,7 +71,7 @@
        "needs_review": false,
        "rtl": false,
        "total_keys": 12110,
-       "untranslated_keys": 1
+       "untranslated_keys": 0
       },
       {
        "code": "da",
@@ -199,7 +199,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12114,
-       "untranslated_keys": 1
+       "untranslated_keys": 0
       },
       {
        "code": "id",
@@ -375,7 +375,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12114,
-       "untranslated_keys": 1
+       "untranslated_keys": 0
       },
       {
        "code": "tr",
@@ -423,7 +423,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12114,
-       "untranslated_keys": 1
+       "untranslated_keys": 0
       },
       {
        "code": "zh-TW",
