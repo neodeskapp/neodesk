@@ -336,7 +336,9 @@
 				<Button size="sm" disabled={busy} onclick={endSessions}>
 					{t('device_response.end_sessions')}
 				</Button>
-				<Button size="sm" disabled={busy || !caps.lock_screen} onclick={lock}>{t('device_response.lock')}</Button>
+				<Button size="sm" disabled={busy || !caps.lock_screen} onclick={lock}
+					>{t('device_response.lock')}</Button
+				>
 				<Button size="sm" disabled={busy || !caps.message} onclick={() => (messageOpen = !messageOpen)}
 					>{t('device_response.message')}</Button
 				>

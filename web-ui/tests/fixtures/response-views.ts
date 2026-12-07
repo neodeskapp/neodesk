@@ -129,10 +129,7 @@ export const RESPONSE_VIEWS = {
 		{},
 		{ isolated: true, isolated_by: '', isolated_since: at, isolation: 'may_have_rolled_back', revision: 1 }
 	),
-	released: responseView(
-		{},
-		{ revision: 3, report: report({ released_by: 'local_admin' }), report_at: at }
-	),
+	released: responseView({}, { revision: 3, report: report({ released_by: 'local_admin' }), report_at: at }),
 	blockedUnreported: responseView(
 		{},
 		{
@@ -147,7 +144,11 @@ export const RESPONSE_VIEWS = {
 		actions: [
 			action('lock_screen', 'pending'),
 			action('message', 'refused', { code: 'no_user_session', finished_at: at }),
-			action('end_sessions', 'failed', { code: 'failed', message: 'The session service did not answer', finished_at: at })
+			action('end_sessions', 'failed', {
+				code: 'failed',
+				message: 'The session service did not answer',
+				finished_at: at
+			})
 		]
 	}),
 	protectedHost: responseView({ protected: ['wazuh_manager'] }),

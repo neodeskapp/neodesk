@@ -125,7 +125,9 @@ describe('the Response section', () => {
 		await fireEvent.click(await screen.findByRole('button', { name: 'device_response.isolate' }));
 		await waitFor(() => expect(api.take).toHaveBeenCalledTimes(2));
 		expect(dialogs.confirmChecked).toHaveBeenCalledTimes(2);
-		const again = dialogs.confirmChecked.mock.calls[1]?.[0] as { check: { label: string; required: boolean } };
+		const again = dialogs.confirmChecked.mock.calls[1]?.[0] as {
+			check: { label: string; required: boolean };
+		};
 		expect(again.check.required).toBe(true);
 		expect(api.take.mock.calls[1]?.[1]).toMatchObject({ action: 'isolate', override_protected: true });
 	});
@@ -150,7 +152,9 @@ describe('the Response section', () => {
 	test('the message form asks before it sends', async () => {
 		open(responseView());
 		await fireEvent.click(await screen.findByRole('button', { name: 'device_response.message' }));
-		await fireEvent.input(screen.getByLabelText('device_response.message_title'), { target: { value: 'Patch night' } });
+		await fireEvent.input(screen.getByLabelText('device_response.message_title'), {
+			target: { value: 'Patch night' }
+		});
 		await fireEvent.input(screen.getByLabelText('device_response.message_text'), {
 			target: { value: 'Please save your work.' }
 		});
@@ -161,7 +165,11 @@ describe('the Response section', () => {
 		expect(api.take).not.toHaveBeenCalled();
 		await fireEvent.submit(form);
 		await waitFor(() => expect(api.take).toHaveBeenCalledTimes(1));
-		expect(api.take.mock.calls[0]?.[1]).toEqual({ action: 'message', title: 'Patch night', text: 'Please save your work.' });
+		expect(api.take.mock.calls[0]?.[1]).toEqual({
+			action: 'message',
+			title: 'Patch night',
+			text: 'Please save your work.'
+		});
 	});
 
 	test('reads the view again only while the device still has to answer', () => {

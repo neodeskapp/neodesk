@@ -153,7 +153,8 @@
 			if (editor.id) choice = editor.id;
 		} catch (err) {
 			// A step this account may not take (Send message needs device.respond)
-			if (err instanceof ApiError && err.code === 'step_permission') editor.say(t('fleet.step_permission'), 'error');
+			if (err instanceof ApiError && err.code === 'step_permission')
+				editor.say(t('fleet.step_permission'), 'error');
 			else editor.say(t('fleet.save_failed', { error: message(err) }), 'error');
 		}
 	}

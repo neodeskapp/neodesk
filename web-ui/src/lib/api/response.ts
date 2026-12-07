@@ -115,6 +115,8 @@ export function refusalOf(err: unknown): { code: string; reasons: string[] } {
 	if (!(err instanceof ApiError)) return { code: '', reasons: [] };
 	const data = err.data && typeof err.data === 'object' ? (err.data as Record<string, unknown>) : {};
 	const code = err.code ?? (typeof data.error === 'string' ? data.error : '');
-	const reasons = Array.isArray(data.reasons) ? data.reasons.filter((r): r is string => typeof r === 'string') : [];
+	const reasons = Array.isArray(data.reasons)
+		? data.reasons.filter((r): r is string => typeof r === 'string')
+		: [];
 	return { code, reasons };
 }
