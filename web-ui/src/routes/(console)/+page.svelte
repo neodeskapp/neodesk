@@ -415,6 +415,7 @@
 	<AddWidgetDialog
 		board={editing.draft}
 		wazuhAvailable={!!data.status?.wazuh_agent_sync}
+		vulnerabilitiesAvailable={!!data.status?.wazuh_vulnerability_sync}
 		onadd={add}
 		onclose={() => (adding = false)}
 	/>

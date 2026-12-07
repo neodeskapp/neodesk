@@ -9633,6 +9633,10 @@
              "type": "integer",
              "description": "How many devices the list holds"
             },
+            "wazuh_critical_preset": {
+             "type": "boolean",
+             "description": "The caller can see the critical vulnerability field kept by an active connection."
+            },
             "wazuh_agent_presets": {
              "type": "boolean",
              "description": "True when the account can use the Wazuh agent list presets."
@@ -24260,7 +24264,7 @@
    "post": {
     "operationId": "wazuhFieldsKeep",
     "summary": "Keep device fields",
-    "description": "Takes up the requested device fields together and writes their values in the connection’s scope. Omit keys to keep the agent state and version fields. Everyone who can see the device can see any selected Critical vulnerabilities, High vulnerabilities, SCA score and Serial number fields. The serial number is reported by the endpoint. The relevant sync updates each field, and switching that sync or the connection off clears its values. Writes wazuh_fields_kept to the audit log.",
+    "description": "Takes up the requested device fields together and writes their values in the connection’s scope. Omit keys to keep the agent state and version fields. Send expected_keys with the keys the caller reviewed to make an atomic selection change. release_keys clears the stored values and releases just those definitions. Everyone who can see the device can see any selected Critical vulnerabilities, High vulnerabilities, SCA score and Serial number fields. The serial number is reported by the endpoint. The relevant sync updates each field, and switching that sync or the connection off clears its values. Writes wazuh_fields_kept to the audit log.",
     "tags": [
      "wazuh"
     ],
@@ -24329,35 +24333,42 @@
       "content": {
        "application/json": {
         "schema": {
-         "type": "object",
-         "properties": {
-          "success": {
-           "const": false
-          },
-          "error": {
-           "type": "string"
-          },
-          "code": {
-           "const": "fields_taken"
-          },
-          "key": {
-           "type": "string"
-          },
-          "reason": {
-           "enum": [
-            "kept_taken",
-            "kept_misfit",
-            "key_taken",
-            "too_many_fields"
+         "anyOf": [
+          {
+           "type": "object",
+           "properties": {
+            "success": {
+             "const": false
+            },
+            "error": {
+             "type": "string"
+            },
+            "code": {
+             "const": "fields_taken"
+            },
+            "key": {
+             "type": "string"
+            },
+            "reason": {
+             "enum": [
+              "kept_taken",
+              "kept_misfit",
+              "key_taken",
+              "too_many_fields"
+             ]
+            }
+           },
+           "required": [
+            "success",
+            "error",
+            "code",
+            "key",
+            "reason"
            ]
+          },
+          {
+           "$ref": "#/components/schemas/ConsoleError"
           }
-         },
-         "required": [
-          "success",
-          "error",
-          "code",
-          "key",
-          "reason"
          ]
         }
        }
@@ -24403,6 +24414,20 @@
         "type": "object",
         "description": "Kept field selection",
         "properties": {
+         "expected_keys": {
+          "type": "array",
+          "description": "Keys currently kept, as reviewed before saving. A different set causes a conflict.",
+          "items": {
+           "type": "string"
+          }
+         },
+         "release_keys": {
+          "type": "array",
+          "description": "Keys to release, with expected_keys. Stored values are cleared; definitions are retained.",
+          "items": {
+           "type": "string"
+          }
+         },
          "keys": {
           "type": "array",
           "description": "Keys of the fields to keep",
@@ -52395,6 +52420,10 @@
             },
             "console_port": {
              "type": "integer"
+            },
+            "wazuh_vulnerability_sync": {
+             "type": "boolean",
+             "description": "An active connection syncs vulnerabilities. Only supplied with device.security_view."
             },
             "wazuh_agent_sync": {
              "type": "boolean",
@@ -109035,6 +109064,19 @@
       }
      },
      {
+      "name": "result",
+      "in": "query",
+      "description": "Filter by check result before paging",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "passed",
+        "failed",
+        "not_applicable"
+       ]
+      }
+     },
+     {
       "name": "search",
       "in": "query",
       "description": "Text to search in Wazuh’s checks",
@@ -118069,7 +118111,8 @@
        "type": "string",
        "enum": [
         "no_agent",
-        "disconnected"
+        "disconnected",
+        "critical"
        ]
       },
       "description": "Wazuh agent presets this device matches, from the stored state fields of active connections."
@@ -127354,6 +127397,32 @@
       "type": "string",
       "description": "Hardware serial number, or empty when unknown"
      },
+     "network_cards": {
+      "type": "array",
+      "description": "Up to 16 recorded interfaces from the last inventory sync. Older observations only have MAC addresses.",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "description": "Interface name"
+        },
+        "mac_address": {
+         "type": "string",
+         "description": "Normalized interface MAC address, or empty if absent"
+        }
+       },
+       "required": [
+        "name",
+        "mac_address"
+       ]
+      }
+     },
+     "network_card_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of interface records. Omitted on older inventory observations."
+     },
      "mac_addresses": {
       "type": "array",
       "description": "Up to 16 network interface MAC addresses",
@@ -127716,6 +127785,10 @@
       "type": "string",
       "description": "Reason for the check"
      },
+     "rationale": {
+      "type": "string",
+      "description": "Rationale supplied by Wazuh, or empty when it was not supplied"
+     },
      "remediation": {
       "type": "string",
       "description": "Remediation text supplied by Wazuh"
@@ -127729,6 +127802,7 @@
      "id",
      "title",
      "description",
+     "rationale",
      "remediation",
      "result"
     ]
@@ -127829,6 +127903,14 @@
       "description": "Number of upstream records matching the query",
       "minimum": 0
      },
+     "cached_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Time NeoDesk read this page from Wazuh in UTC. Cache hits preserve this time. Null when the list is unavailable.",
+      "format": "date-time"
+     },
      "has_more": {
       "type": "boolean",
       "description": "Whether another page fits within the 10,000-record window"
@@ -127846,6 +127928,7 @@
      "offset",
      "limit",
      "total_count",
+     "cached_at",
      "has_more",
      "items"
     ]
@@ -127897,6 +127980,14 @@
       "description": "Number of upstream records matching the query",
       "minimum": 0
      },
+     "cached_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Time NeoDesk read this page from Wazuh in UTC. Cache hits preserve this time. Null when the list is unavailable.",
+      "format": "date-time"
+     },
      "has_more": {
       "type": "boolean",
       "description": "Whether another page fits within the 10,000-record window"
@@ -127914,6 +128005,7 @@
      "offset",
      "limit",
      "total_count",
+     "cached_at",
      "has_more",
      "items"
     ]
@@ -127965,6 +128057,14 @@
       "description": "Number of upstream records matching the query",
       "minimum": 0
      },
+     "cached_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Time NeoDesk read this page from Wazuh in UTC. Cache hits preserve this time. Null when the list is unavailable.",
+      "format": "date-time"
+     },
      "has_more": {
       "type": "boolean",
       "description": "Whether another page fits within the 10,000-record window"
@@ -127982,6 +128082,7 @@
      "offset",
      "limit",
      "total_count",
+     "cached_at",
      "has_more",
      "items"
     ]
@@ -128000,6 +128101,21 @@
         "device_id": {
          "type": "string",
          "description": "Device ID"
+        },
+        "device_name": {
+         "type": "string",
+         "description": "Display name or hostname of the device"
+        },
+        "worst_cve": {
+         "description": "Worst finding from the ranked connection. Its identifier need not be a CVE.",
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/WazuhCVE"
+          },
+          {
+           "type": "null"
+          }
+         ]
         },
         "connection_id": {
          "type": "string",
@@ -128026,6 +128142,8 @@
        },
        "required": [
         "device_id",
+        "device_name",
+        "worst_cve",
         "connection_id",
         "critical",
         "high",

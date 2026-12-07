@@ -463,3 +463,226 @@ test('reviews a Wazuh agent suggestion and shows the linked agent only with the 
 		}
 	}
 });
+
+test('reads Wazuh device state and pages only while a list is open', async ({
+	page,
+	browser,
+	baseURL,
+	browserName
+}) => {
+	test.skip(browserName !== 'chromium', 'exercises both account permissions and advances the Chromium clock');
+	const device = '900100001';
+	const detail = `/api/devices/${device}`;
+	const securityPath = `${detail}/wazuh`;
+	const finding = {
+		id: 'GHSA-recorded-001',
+		score: 9.8,
+		severity: 'critical',
+		package_name: '<img src=x onerror=alert(1)>',
+		package_version: '3.12.3',
+		detected_at: '2026-12-06T23:32:00Z',
+		reference_urls: ['https://example.test/advisory', 'javascript:alert(1)']
+	};
+	const when = '2026-12-07T04:30:00Z';
+	const requests: URL[] = [];
+	async function enableTab(contextPage: Page) {
+		await contextPage.route(
+			(url) => url.pathname === detail,
+			async (route) => {
+				const response = await route.fetch();
+				const answer = await response.json();
+				if (answer.data) answer.data.agent_sync_enabled = true;
+				await route.fulfill({ response, json: answer });
+			}
+		);
+	}
+
+	await enableTab(page);
+	await page.clock.install({ time: new Date('2026-12-07T04:30:40Z') });
+	await page.route(
+		(url) => url.pathname === securityPath || url.pathname.startsWith(`${securityPath}/`),
+		async (route) => {
+			const url = new URL(route.request().url());
+			requests.push(url);
+			if (url.pathname === securityPath) {
+				await route.fulfill({
+					json: {
+						success: true,
+						data: {
+							agent_sync_enabled: true,
+							agents: [
+								{
+									agent_version: 'recorded-registration',
+									connection_id: 'connection-1',
+									connection_name: 'Endpoint lab',
+									agent_id: '001',
+									name: 'fixture-agent',
+									os: { name: 'Ubuntu', platform: 'ubuntu', version: '24.04', arch: 'x86_64' },
+									version: 'Wazuh v4.14.11',
+									outdated: false,
+									manager: false,
+									status: 'active',
+									last_keepalive_at: when,
+									groups: ['default'],
+									device_id: device,
+									device_name: 'demo-reception-01',
+									link_kind: 'manual',
+									linked_by: '',
+									gone_at: null,
+									dashboard_url: '',
+									state: {
+										vulnerabilities_state: 'available',
+										vulnerabilities_at: when,
+										vulnerabilities: {
+											critical: 26,
+											high: 0,
+											medium: 0,
+											low: 0,
+											worst_cve: finding,
+											last_detection_at: when
+										},
+										sca_state: 'available',
+										sca_at: when,
+										sca: {
+											score: 51.58,
+											last_scan_at: when,
+											policies_truncated: false,
+											policies: [
+												{
+													id: 'cis_ubuntu24-04',
+													name: 'Ubuntu 24.04 policy',
+													score: 51.58,
+													pass_count: 49,
+													fail_count: 46,
+													not_applicable_count: 88,
+													last_scan_at: when
+												}
+											]
+										},
+										inventory_state: 'available',
+										inventory_at: when,
+										inventory: {
+											serial_number: 'RECORDED-001',
+											mac_addresses: ['00:16:3e:00:01:02'],
+											network_cards: [{ name: 'eth0', mac_address: '00:16:3e:00:01:02' }],
+											network_card_count: 1,
+											hotfix_count: 0,
+											service_count: null,
+											user_count: 2,
+											browser_extension_count: 0
+										}
+									}
+								}
+							]
+						}
+					}
+				});
+				return;
+			}
+			const offset = Number(url.searchParams.get('offset'));
+			const items = url.pathname.endsWith('/vulnerabilities')
+				? offset
+					? [{ ...finding, id: 'CVE-2026-7210' }]
+					: [finding]
+				: url.pathname.endsWith('/checks')
+					? [
+							{
+								id: 35501,
+								title: 'Recorded file permission check',
+								result: 'failed',
+								description: 'Recorded description',
+								rationale: '<script>recorded rationale</script>',
+								remediation: 'Review file permissions.'
+							}
+						]
+					: [{ name: 'eth0', mac_address: '00:16:3e:00:01:02', type: 'ethernet' }];
+			await route.fulfill({
+				json: {
+					success: true,
+					data: {
+						state: 'available',
+						offset,
+						limit: 25,
+						total_count: 26,
+						has_more: offset === 0,
+						cached_at: when,
+						items
+					}
+				}
+			});
+		}
+	);
+	await page.goto(`${UI}/devices?open=${device}`);
+	const panel = page.getByRole('dialog');
+	await panel.getByRole('tab', { name: 'Security', exact: true }).click();
+	const vulnerabilities = panel.getByRole('region', { name: 'Vulnerabilities', exact: true });
+	await expect(vulnerabilities.getByText('GHSA-recorded-001', { exact: false })).toBeVisible();
+	await expect(panel.getByRole('region', { name: 'Configuration checks' })).toContainText(
+		'Ubuntu 24.04 policy'
+	);
+	await expect(panel.getByRole('region', { name: 'Inventory' })).toContainText('RECORDED-001');
+	await expect(panel.getByText('Unavailable on this Wazuh version')).toBeVisible();
+	expect(requests.every((url) => url.pathname === securityPath)).toBe(true);
+	await vulnerabilities.getByRole('button', { name: 'Show all' }).click();
+	await expect(panel.getByText('<img src=x onerror=alert(1)>', { exact: true })).toBeVisible();
+	await expect(panel.getByText(/As of .*seconds ago/)).toBeVisible();
+	const reference = panel.getByRole('link', { name: 'https://example.test/advisory' });
+	await expect(reference).toHaveAttribute('rel', 'noopener noreferrer');
+	await expect(reference).toHaveAttribute('target', '_blank');
+	await expect(panel.getByRole('link', { name: 'javascript:alert(1)' })).toHaveCount(0);
+	await expectNoAxeViolations(page, '.state-list');
+	const callsBeforePoll = requests.filter((url) => url.pathname.endsWith('/vulnerabilities')).length;
+	await page.clock.fastForward(65_000);
+	await page.clock.runFor(1_000);
+	expect(requests.filter((url) => url.pathname.endsWith('/vulnerabilities'))).toHaveLength(callsBeforePoll);
+	await panel.getByRole('button', { name: 'Next page', exact: true }).click();
+	await expect(panel.getByRole('heading', { name: 'CVE-2026-7210' })).toBeVisible();
+	expect(requests.at(-1)?.searchParams.get('offset')).toBe('25');
+	await panel.getByLabel('Severity', { exact: true }).selectOption('critical');
+	await panel.getByLabel('Finding ID starts with').fill('GHSA');
+	await panel.getByRole('button', { name: 'Apply filters' }).click();
+	await expect(panel.getByRole('heading', { name: 'GHSA-recorded-001' })).toBeVisible();
+	expect(Object.fromEntries(requests.at(-1)?.searchParams ?? [])).toMatchObject({
+		connection_id: 'connection-1',
+		offset: '0',
+		severity: 'critical',
+		search: 'GHSA'
+	});
+
+	await panel.getByRole('button', { name: 'Back to Security' }).click();
+	await expect(vulnerabilities.getByRole('button', { name: 'Show all' })).toBeFocused();
+	await panel.getByRole('button', { name: 'Ubuntu 24.04 policy' }).click();
+	await panel.getByLabel('Result', { exact: true }).selectOption('failed');
+	await panel.getByRole('button', { name: 'Apply filters' }).click();
+	await expect(panel.getByRole('heading', { name: 'Recorded file permission check' })).toBeVisible();
+	expect(requests.at(-1)?.searchParams.get('result')).toBe('failed');
+	await expect(panel.getByText('<script>recorded rationale</script>', { exact: true })).toBeHidden();
+	await panel.getByText('Rationale and remediation', { exact: true }).click();
+	await expect(panel.getByText('<script>recorded rationale</script>', { exact: true })).toBeVisible();
+	await panel.getByRole('button', { name: 'Back to Security' }).click();
+	await panel.getByRole('region', { name: 'Inventory' }).getByRole('button', { name: 'Show all' }).click();
+	await expect(panel.getByRole('heading', { name: 'eth0' })).toBeVisible();
+
+	const operator = await browser.newContext({ baseURL, storageState: authFile('operator') });
+	try {
+		const restricted = await operator.newPage();
+		await enableTab(restricted);
+		await restricted.clock.install();
+		const securityRequests: string[] = [];
+		restricted.on('request', (request) => {
+			if (new URL(request.url()).pathname.includes(securityPath)) securityRequests.push(request.url());
+		});
+		await restricted.goto(`${UI}/devices?open=${device}`);
+		await expect(
+			restricted.getByRole('dialog').getByRole('tab', { name: 'Overview', exact: true })
+		).toBeVisible();
+		const polled = restricted.waitForResponse((response) => new URL(response.url()).pathname === detail);
+		await restricted.clock.fastForward(65_000);
+		await polled;
+		await restricted.clock.runFor(1_000);
+		await expect(restricted.getByRole('tab', { name: 'Security', exact: true })).toHaveCount(0);
+		expect(securityRequests).toEqual([]);
+	} finally {
+		await operator.close();
+	}
+});

@@ -146,6 +146,19 @@ export const KINDS: readonly WidgetKind[] = [
 		single: true
 	},
 	{
+		type: 'wazuh-vulnerable',
+		group: 'overview',
+		nameKey: 'wazuh_state.widget',
+		name: 'Most vulnerable devices',
+		hintKey: 'wazuh_state.widget_help',
+		hint: 'Devices ranked by critical and high vulnerability counts.',
+		icon: 'shield',
+		size: 'm',
+		sizes: ['s', 'm', 'l', 'full'],
+		needs: 'device.security_view',
+		single: true
+	},
+	{
 		type: 'wazuh-coverage',
 		group: 'overview',
 		nameKey: 'wazuh_agents.coverage_widget',
@@ -255,27 +268,37 @@ export function kindOf(type: string): WidgetKind | undefined {
 export function addable(
 	board: Board,
 	can: (permission: string) => boolean,
-	wazuhAvailable = false
+	wazuhAvailable = false,
+	vulnerabilitiesAvailable = false
 ): WidgetKind[] {
 	return KINDS.filter(
-		(k) => allowedKind(k, can, wazuhAvailable) && !(k.single && board.widgets.some((w) => w.type === k.type))
+		(k) =>
+			allowedKind(k, can, wazuhAvailable, vulnerabilitiesAvailable) &&
+			!(k.single && board.widgets.some((w) => w.type === k.type))
 	);
 }
 
 /** Whether a widget shows for this account: a known type it may see. Unknown types show as unavailable in edit mode only. */
-export function visibleTo(w: Widget, can: (permission: string) => boolean, wazuhAvailable = false): boolean {
+export function visibleTo(
+	w: Widget,
+	can: (permission: string) => boolean,
+	wazuhAvailable = false,
+	vulnerabilitiesAvailable = false
+): boolean {
 	const kind = kindOf(w.type);
-	return !!kind && allowedKind(kind, can, wazuhAvailable);
+	return !!kind && allowedKind(kind, can, wazuhAvailable, vulnerabilitiesAvailable);
 }
 
 function allowedKind(
 	kind: WidgetKind,
 	can: (permission: string) => boolean,
-	wazuhAvailable: boolean
+	wazuhAvailable: boolean,
+	vulnerabilitiesAvailable: boolean
 ): boolean {
 	return (
 		(!kind.needs || can(kind.needs)) &&
-		(kind.type !== 'wazuh-coverage' || (wazuhAvailable && can('server.config')))
+		(kind.type !== 'wazuh-coverage' || (wazuhAvailable && can('server.config'))) &&
+		(kind.type !== 'wazuh-vulnerable' || vulnerabilitiesAvailable)
 	);
 }
 

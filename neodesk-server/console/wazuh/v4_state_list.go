@@ -28,6 +28,7 @@ type SCACheck struct {
 	ID          int64  `json:"id"`
 	Title       string `json:"title"`
 	Description string `json:"description"`
+	Rationale   string `json:"rationale"`
 	Remediation string `json:"remediation"`
 	Result      string `json:"result"`
 }
@@ -201,6 +202,9 @@ func (c *v4) scaChecks(ctx context.Context, a stateAgent, q StateListQuery, out 
 	if q.Text != "" {
 		params.Set("search", q.Text)
 	}
+	if q.Result != "" {
+		params.Set("q", "result="+strings.ReplaceAll(q.Result, "_", " "))
+	}
 	// The API lowercases result values but some Wazuh versions use a space
 	// in "not applicable". Expose one spelling to clients.
 	env, err := c.call(withAnswerLimit(ctx, 512<<10), http.MethodGet, "/sca/"+a.ID+"/checks/"+q.Policy, params, nil, false)
@@ -215,6 +219,7 @@ func (c *v4) scaChecks(ctx context.Context, a stateAgent, q StateListQuery, out 
 			Policy      string `json:"policy_id"`
 			Title       string `json:"title"`
 			Description string `json:"description"`
+			Rationale   string `json:"rationale"`
 			Remediation string `json:"remediation"`
 			Result      string `json:"result"`
 		} `json:"affected_items"`
@@ -234,7 +239,7 @@ func (c *v4) scaChecks(ctx context.Context, a stateAgent, q StateListQuery, out 
 		default:
 			result = ""
 		}
-		items = append(items, SCACheck{row.ID, stateText(row.Title, 256), stateText(row.Description, 768),
+		items = append(items, SCACheck{row.ID, stateText(row.Title, 256), stateText(row.Description, 768), stateText(row.Rationale, 768),
 			stateText(row.Remediation, 1024), result})
 	}
 	out.State, out.Total, out.HasMore = "available", *reply.Total, moreStateList(q, *reply.Total)

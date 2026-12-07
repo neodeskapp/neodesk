@@ -94,6 +94,7 @@ const Seconds = v.optional(
 
 export const ServerStatus = v.looseObject({
 	wazuh_agent_sync: v.optional(v.boolean()),
+	wazuh_vulnerability_sync: v.optional(v.boolean()),
 	uptime_seconds: Seconds,
 	hbbs: Part,
 	hbbr: Part,

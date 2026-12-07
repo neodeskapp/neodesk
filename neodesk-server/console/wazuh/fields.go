@@ -3,6 +3,7 @@ package wazuh
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
@@ -91,19 +92,18 @@ type FieldsView struct {
 	DeviceViewKeys []string `json:"visible_to_device_view,omitempty"`
 }
 
-// ActiveAgentPresetFields finds visible state fields still maintained by an active
-// connection. No connection lookup is needed on servers without a kept state field.
-func (s *Service) ActiveAgentPresetFields(ctx context.Context, visible []*devicefields.Field) ([]*devicefields.Field, error) {
+// ActivePresetFields finds visible fields maintained by an active connection.
+func (s *Service) ActivePresetFields(ctx context.Context, visible []*devicefields.Field, agentPresets bool) ([]*devicefields.Field, error) {
 	var candidates []*devicefields.Field
 	for _, f := range visible {
-		if f.Key == FieldAgent && strings.HasPrefix(f.KeptBy, keeperPrefix) {
+		if (f.Key == FieldCriticalVulnerabilities || (agentPresets && f.Key == FieldAgent)) && strings.HasPrefix(f.KeptBy, keeperPrefix) {
 			candidates = append(candidates, f)
 		}
 	}
 	if len(candidates) == 0 {
 		return nil, nil
 	}
-	rows, err := s.o.DB.Query(ctx, `SELECT c.id FROM wazuh_connections c
+	rows, err := s.o.DB.Query(ctx, `SELECT c.id, c.sync_vulnerabilities FROM wazuh_connections c
 		WHERE c.enabled = 1 AND c.sync_agents = 1 AND (c.scope = 'server' OR EXISTS (
 			SELECT 1 FROM organizations o WHERE o.id = c.org_id))`)
 	if err != nil {
@@ -113,14 +113,15 @@ func (s *Service) ActiveAgentPresetFields(ctx context.Context, visible []*device
 	active := map[string]bool{}
 	for rows.Next() {
 		var id string
-		if err := rows.Scan(&id); err != nil {
+		var vulnerabilities int
+		if err := rows.Scan(&id, &vulnerabilities); err != nil {
 			return nil, err
 		}
-		active[keeperOf(id)] = true
+		active[keeperOf(id)] = vulnerabilities != 0
 	}
 	var fields []*devicefields.Field
 	for _, f := range candidates {
-		if active[f.KeptBy] {
+		if vulnerabilities, ok := active[f.KeptBy]; ok && (f.Key == FieldAgent || vulnerabilities) {
 			fields = append(fields, f)
 		}
 	}
@@ -163,6 +164,11 @@ func (s *Service) KeepFields(ctx context.Context, connID string) (*FieldsView, e
 // KeepSelectedFields takes up a set of keys atomically. An omitted
 // selection keeps the two original agent fields for existing callers.
 func (s *Service) KeepSelectedFields(ctx context.Context, connID string, keys []string) (*FieldsView, error) {
+	return s.EditKeptFields(ctx, connID, keys, nil, nil)
+}
+
+// EditKeptFields applies a console selection under the connection lock.
+func (s *Service) EditKeptFields(ctx context.Context, connID string, keys, release, expected []string) (*FieldsView, error) {
 	c, err := s.usableConnection(ctx, connID)
 	if err != nil {
 		return nil, err
@@ -170,14 +176,14 @@ func (s *Service) KeepSelectedFields(ctx context.Context, connID string, keys []
 	if s.o.Fields == nil {
 		return nil, ErrNoFields
 	}
-	if keys == nil {
+	if keys == nil && expected == nil {
 		keys = []string{FieldAgent, FieldAgentVersion}
 	}
-	if len(keys) == 0 || len(keys) > len(KeptFields) {
+	if len(keys)+len(release) == 0 || len(keys)+len(release) > len(KeptFields) || (len(release) > 0 && expected == nil) {
 		return nil, invalid("keys", "Select one or more Wazuh device fields.")
 	}
-	for _, key := range keys {
-		if !contains(KeptFields, key) {
+	for _, key := range slices.Concat(keys, release) {
+		if !contains(KeptFields, key) || (contains(keys, key) && contains(release, key)) {
 			return nil, invalid("keys", "Select valid Wazuh device fields.")
 		}
 	}
@@ -197,6 +203,30 @@ func (s *Service) KeepSelectedFields(ctx context.Context, connID string, keys []
 		}
 		if current.Revision != c.Revision {
 			return ErrChanged
+		}
+		if expected != nil {
+			kept, err := devicefields.KeptFieldsIn(ctx, tx, keeperOf(connID))
+			if err != nil {
+				return err
+			}
+			actual := make([]string, 0, len(kept))
+			for _, field := range kept {
+				actual = append(actual, field.Key)
+			}
+			want := slices.Clone(expected)
+			slices.Sort(actual)
+			slices.Sort(want)
+			if !slices.Equal(actual, want) {
+				return ErrChanged
+			}
+		}
+		if len(release) > 0 {
+			if _, err := s.o.Fields.ReleaseKeptIn(ctx, tx, keeperOf(connID), release); err != nil {
+				return err
+			}
+		}
+		if len(keys) == 0 {
+			return nil
 		}
 		var selected []devicefields.Input
 		for _, spec := range specs {

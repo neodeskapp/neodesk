@@ -20,6 +20,7 @@
 	import EventsSection from './EventsSection.svelte';
 	import PackSection from './PackSection.svelte';
 	import TestDetails from './TestDetails.svelte';
+	import StateSyncSection from './StateSyncSection.svelte';
 
 	let {
 		id,
@@ -207,7 +208,21 @@
 		{:else}
 			<States kind="loading" />
 		{/if}
-		<AgentsSection {connection} {onchange} />
+		<AgentsSection
+			{connection}
+			onchange={() => {
+				onchange();
+				void loadConnection(false);
+			}}
+		/>
+		<StateSyncSection
+			{connection}
+			onrefresh={() => loadConnection(false)}
+			onchange={async () => {
+				await loadConnection(false);
+				onchange();
+			}}
+		/>
 	{/if}
 
 	{#snippet footer()}

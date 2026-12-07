@@ -1,0 +1,28 @@
+{
+  "agent_id": "001",
+  "cached_at": "\u003ctime\u003e",
+  "connection_id": "\u003cconnection\u003e",
+  "has_more": true,
+  "items": [
+    {
+      "description": "`xml.parsers.expat` and `xml.etree.ElementTree` use insufficient entropy for Expat hash-flooding protection, which allows a crafted XML document to trigger hash flooding.\\r\\n\\r\\nFully mitigating this vulnerability requires both updating libexpat to 2.8.0 or later and applying this patch.",
+      "detected_at": "2026-12-07T01:44:41.664Z",
+      "id": "CVE-2026-7210",
+      "package_name": "python3.12",
+      "package_version": "3.12.3-1ubuntu0.17",
+      "published_at": "2026-05-11T18:16:42.000Z",
+      "reference_url": "https://ubuntu.com/security/CVE-2026-7210",
+      "reference_urls": [
+        "https://ubuntu.com/security/CVE-2026-7210",
+        "https://ubuntu.com/security/notices/USN-9293-1",
+        "https://www.cve.org/CVERecord?id=CVE-2026-7210"
+      ],
+      "score": 3.7,
+      "severity": "low"
+    }
+  ],
+  "limit": 1,
+  "offset": 0,
+  "state": "available",
+  "total_count": 5
+}

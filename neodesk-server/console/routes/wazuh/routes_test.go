@@ -77,7 +77,7 @@ func recordedWazuh(t *testing.T, override map[string]string) *httptest.Server {
 	}
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		name := routes[r.Method+" "+r.URL.Path]
-		if strings.HasSuffix(r.URL.Path, "/_search") {
+		if name == "" && strings.HasSuffix(r.URL.Path, "/_search") {
 			name = "indexer_search"
 		}
 		raw, err := os.ReadFile(filepath.Join("..", "..", "wazuh", "testdata", "v4", name+".json"))

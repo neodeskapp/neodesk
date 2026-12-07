@@ -573,16 +573,18 @@ func (h *handlers) keepFields(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in struct {
-		Keys []string `json:"keys"`
+		Keys     []string `json:"keys"`
+		Release  []string `json:"release_keys"`
+		Expected []string `json:"expected_keys"`
 	}
 	if !h.body(w, r, &in) {
 		return
 	}
-	v, err := s.KeepSelectedFields(r.Context(), c.ID, in.Keys)
+	v, err := s.EditKeptFields(r.Context(), c.ID, in.Keys, in.Release, in.Expected)
 	if h.refused(w, r, err) {
 		return
 	}
-	_ = h.d.LogAction(r, "wazuh_fields_kept", core.Label(c)+": keeps the device fields "+fieldKeys(v))
+	_ = h.d.LogAction(r, "wazuh_fields_kept", core.Label(c)+": keeps the device fields "+fieldKeys(v)+fmt.Sprintf("; released: %v", in.Release))
 	kit.OK(w, r, v)
 }
 

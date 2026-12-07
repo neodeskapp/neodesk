@@ -118,6 +118,9 @@ func (c *v4) InventorySummary(ctx context.Context, version Version, manager stri
 										MAC    string `json:"mac"`
 										Serial string `json:"serial_number"`
 									} `json:"host"`
+									Interface struct {
+										Name string `json:"name"`
+									} `json:"interface"`
 								} `json:"_source"`
 							} `json:"hits"`
 						} `json:"hits"`
@@ -146,6 +149,9 @@ func (c *v4) InventorySummary(ctx context.Context, version Version, manager stri
 				cap := int64(1)
 				if kind == "network-cards" {
 					cap = 16
+					if a.Linked {
+						v.NetworkCardCount = b.Count
+					}
 				}
 				hits := b.Sample.Hits.Items
 				if hits == nil || int64(len(hits)) != min(*b.Count, cap) {
@@ -158,8 +164,14 @@ func (c *v4) InventorySummary(ctx context.Context, version Version, manager stri
 					}
 					if kind == "hardware" {
 						v.Serial = stateText(src.Host.Serial, 128)
-					} else if m := normalizedMAC(src.Host.MAC); m != "" && !slices.Contains(v.MACs, m) {
-						v.MACs = append(v.MACs, m)
+					} else {
+						mac := normalizedMAC(src.Host.MAC)
+						if mac != "" && !slices.Contains(v.MACs, mac) {
+							v.MACs = append(v.MACs, mac)
+						}
+						if a.Linked {
+							v.NetworkCards = append(v.NetworkCards, NetworkCard{stateText(src.Interface.Name, 128), mac})
+						}
 					}
 				}
 				slices.Sort(v.MACs)

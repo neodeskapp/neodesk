@@ -503,7 +503,12 @@
 							<FieldsTab device={d} {data} />
 						{:else if cur === 'security'}
 							{#if security}
-								<SecurityTab {id} agents={security.agents} onreview={reviewSuggestions} />
+								<SecurityTab
+									{id}
+									agents={security.agents}
+									onreview={reviewSuggestions}
+									onreload={() => retrySecurity++}
+								/>
 							{:else if securityFailed}
 								<States
 									kind="error"

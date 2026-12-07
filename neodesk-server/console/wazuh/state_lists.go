@@ -8,6 +8,8 @@ import (
 	"slices"
 	"sync"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 const (
@@ -22,8 +24,8 @@ const ListVulnerabilities = "vulnerabilities"
 const ListSCAChecks = "sca-checks"
 
 type StateListQuery struct {
-	Kind, Policy, Severity, Text string
-	Offset, Limit                int
+	Kind, Policy, Severity, Text, Result string
+	Offset, Limit                        int
 }
 
 var stateListKinds = []string{ListVulnerabilities, ListSCAChecks, "packages", "hotfixes", "services", "users", "browser-extensions", "network-cards"}
@@ -36,6 +38,8 @@ func (q StateListQuery) InvalidField() string {
 		return "policy"
 	case q.Severity != "" && (q.Kind != ListVulnerabilities || !slices.Contains(trackedSeverities, q.Severity)):
 		return "severity"
+	case q.Result != "" && (q.Kind != ListSCAChecks || !slices.Contains([]string{"passed", "failed", "not_applicable"}, q.Result)):
+		return "result"
 	case len(q.Text) > 64 || stateText(q.Text, 64) != q.Text:
 		return "search"
 	case q.Limit < 1 || q.Limit > StateListLimit:
@@ -53,6 +57,7 @@ type StateList struct {
 	Offset       int             `json:"offset"`
 	Limit        int             `json:"limit"`
 	Total        int64           `json:"total_count"`
+	CachedAt     httpx.MilliTime `json:"cached_at"`
 	HasMore      bool            `json:"has_more"`
 	Items        json.RawMessage `json:"items"`
 }
@@ -245,7 +250,9 @@ func (s *Service) DeviceStateList(ctx context.Context, deviceID, connID string, 
 	}
 	page.ConnectionID, page.AgentID = c.ID, a.AgentID
 	if page.State == "available" {
-		s.stateCache.put(key, page, s.o.Now())
+		now := s.o.Now()
+		page.CachedAt = httpx.MilliTimeOf(now)
+		s.stateCache.put(key, page, now)
 	}
 	return page, nil
 }

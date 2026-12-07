@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { tick } from 'svelte';
+	import type { StateListTarget } from '#lib/api/wazuh-state.ts';
+	import AgentDeviceState from '#lib/integrations/wazuh/AgentDeviceState.svelte';
+	import DeviceStateList from '#lib/integrations/wazuh/DeviceStateList.svelte';
 	import type { DeviceAgents } from '#lib/api/wazuh.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
@@ -6,70 +10,139 @@
 	import Time from '#lib/ui/Time.svelte';
 	import { agentsHref, wazuhDashboardHref } from '#lib/integrations/wazuh/agents.ts';
 	import { link } from '#lib/nav.ts';
-	import { can } from '#lib/state/session.svelte.ts';
+	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Facts from '#lib/ui/Facts.svelte';
 
 	let {
 		id,
 		agents,
-		onreview
-	}: { id: string; agents: DeviceAgents['agents']; onreview: (href: string) => void } = $props();
+		onreview,
+		onreload
+	}: { id: string; agents: DeviceAgents['agents']; onreview: (href: string) => void; onreload: () => void } =
+		$props();
+	type Agent = DeviceAgents['agents'][number];
+	let list = $state.raw<{ target: StateListTarget; label?: string; opener: HTMLElement }>();
+	let source = $state.raw<Agent>();
+	let summary = $state<HTMLElement>();
+	const admin = $derived(canWrite('server.config'));
+	const connections = $derived(
+		agents.map((agent) => ({ value: agent.connection_id, label: agent.connection_name }))
+	);
+	const changed = $derived(
+		!!source &&
+			!agents.some(
+				(agent) =>
+					agent.connection_id === source?.connection_id &&
+					agent.agent_id === source.agent_id &&
+					agent.agent_version === source.agent_version
+			)
+	);
+
+	function openList(agent: Agent, target: StateListTarget, opener: HTMLElement, label?: string) {
+		source = agent;
+		list = { target, opener, label };
+	}
+
+	async function closeList() {
+		const opener = list?.opener;
+		list = undefined;
+		source = undefined;
+		await tick();
+		if (opener?.isConnected) opener.focus();
+		else summary?.focus();
+	}
 	const reviewHref = $derived(link(agentsHref('', { view: 'suggestions', device: id })));
 </script>
 
-{#if !agents.length}
-	<div class="unlinked">
-		<p>{t('wazuh_agents.no_link')}</p>
-		{#if can('server.config')}
-			<a
-				href={reviewHref}
-				onclick={(event) => {
-					if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-					event.preventDefault();
-					onreview(reviewHref);
-				}}>{t('wazuh_agents.review_device')}</a
-			>
-		{/if}
-	</div>
-{:else}
-	{#each agents as agent (`${agent.connection_id}:${agent.agent_id}`)}
-		{@const dashboard = wazuhDashboardHref(agent.dashboard_url, agent.agent_id)}
-		{#snippet state()}<AgentStatus status={agent.status} />{/snippet}
-		{#snippet version()}
-			{agent.version || '—'}
-			{#if agent.outdated}<span class="version-note">{t('wazuh_agents.older')}</span>{/if}
-		{/snippet}
-		{#snippet contact()}<Time value={agent.last_keepalive_at || null} seconds />{/snippet}
-		{#snippet linked()}
-			{t(`wazuh_agents.link_${agent.link_kind}`)}
-			{#if agent.linked_by}<span class="version-note">{t('wazuh_agents.by', { name: agent.linked_by })}</span
-				>{/if}
-		{/snippet}
-		{#snippet groups()}
-			<span class="truncate" title={agent.groups.join(', ')}>
-				{agent.groups.slice(0, 2).join(', ') || '—'}{#if agent.groups.length > 2}
-					{t('customfields.tags_more_values', { count: formatNumber(agent.groups.length - 2) })}{/if}
-			</span>
-		{/snippet}
-		<section class="agent-details">
-			<h3 class="truncate agent-name" title={agent.name || agent.agent_id}>{agent.name || agent.agent_id}</h3>
-			<Facts
-				items={[
-					{ label: t('wazuh_agents.agent_id'), value: agent.agent_id },
-					{ label: t('wazuh_agents.state'), value: state },
-					{ label: t('wazuh.version'), value: version },
-					{ label: t('wazuh_agents.groups'), value: groups },
-					{ label: t('wazuh_agents.last_contact'), value: contact },
-					{ label: t('wazuh_agents.link'), value: linked },
-					{ label: t('wazuh_agents.connection'), value: agent.connection_name }
-				]}
-			/>
-			{#if dashboard}<a href={dashboard} target="_blank" rel="noopener noreferrer"
-					>{t('wazuh_agents.open_dashboard')}</a
-				>{/if}
-		</section>
-	{/each}
+{#if list && source}
+	<DeviceStateList
+		{id}
+		target={list.target}
+		label={list.target.kind === 'sca'
+			? source.state?.sca?.policies.find(
+					(policy) => list?.target.kind === 'sca' && policy.id === list.target.policy
+				)?.name || list.label
+			: list.label}
+		connection={source.connection_id}
+		{connections}
+		{admin}
+		{changed}
+		onselect={(id) => {
+			source = agents.find((agent) => agent.connection_id === id) ?? source;
+		}}
+		onclose={closeList}
+		onreload={() => {
+			void closeList();
+			onreload();
+		}}
+	/>
 {/if}
+<div class="summary" hidden={!!list} tabindex="-1" bind:this={summary}>
+	{#if !agents.length}
+		<div class="unlinked">
+			<p>{t('wazuh_agents.no_link')}</p>
+			{#if can('server.config')}
+				<a
+					href={reviewHref}
+					onclick={(event) => {
+						if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+							return;
+						event.preventDefault();
+						onreview(reviewHref);
+					}}>{t('wazuh_agents.review_device')}</a
+				>
+			{/if}
+		</div>
+	{:else}
+		{#each agents as agent (`${agent.connection_id}:${agent.agent_id}`)}
+			{@const dashboard = wazuhDashboardHref(agent.dashboard_url, agent.agent_id)}
+			{#snippet state()}<AgentStatus status={agent.status} />{/snippet}
+			{#snippet version()}
+				{agent.version || '—'}
+				{#if agent.outdated}<span class="version-note">{t('wazuh_agents.older')}</span>{/if}
+			{/snippet}
+			{#snippet contact()}<Time value={agent.last_keepalive_at || null} seconds />{/snippet}
+			{#snippet linked()}
+				{t(`wazuh_agents.link_${agent.link_kind}`)}
+				{#if agent.linked_by}<span class="version-note"
+						>{t('wazuh_agents.by', { name: agent.linked_by })}</span
+					>{/if}
+			{/snippet}
+			{#snippet groups()}
+				<span class="truncate" title={agent.groups.join(', ')}>
+					{agent.groups.slice(0, 2).join(', ') || '—'}{#if agent.groups.length > 2}
+						{t('customfields.tags_more_values', { count: formatNumber(agent.groups.length - 2) })}{/if}
+				</span>
+			{/snippet}
+			<section class="agent-details">
+				<h3 class="truncate agent-name" title={agent.name || agent.agent_id}>
+					{agent.name || agent.agent_id}
+				</h3>
+				<Facts
+					items={[
+						{ label: t('wazuh_agents.agent_id'), value: agent.agent_id },
+						{ label: t('wazuh_agents.state'), value: state },
+						{ label: t('wazuh.version'), value: version },
+						{ label: t('wazuh_agents.groups'), value: groups },
+						{ label: t('wazuh_agents.last_contact'), value: contact },
+						{ label: t('wazuh_agents.link'), value: linked },
+						{ label: t('wazuh_agents.connection'), value: agent.connection_name }
+					]}
+				/>
+				{#if dashboard}<a href={dashboard} target="_blank" rel="noopener noreferrer"
+						>{t('wazuh_agents.open_dashboard')}</a
+					>{/if}
+				{#if agent.state}
+					<AgentDeviceState
+						state={agent.state}
+						{admin}
+						onopen={(target, opener, label) => openList(agent, target, opener, label)}
+					/>
+				{/if}
+			</section>
+		{/each}
+	{/if}
+</div>
 
 <style>
 	.unlinked {
@@ -82,6 +155,10 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+	.summary:not([hidden]) {
+		display: grid;
+		gap: var(--space-4);
 	}
 	.agent-details {
 		display: grid;
