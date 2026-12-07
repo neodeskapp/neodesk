@@ -239,7 +239,7 @@ func (h *handlers) alertLevels(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
-	levels, err := s.AlertLevels(ctx, scope.Has)
+	levels, err := s.AlertLevels(ctx, scope.IDs(), !scope.Unlimited())
 	if h.refused(w, r, err) {
 		return
 	}
