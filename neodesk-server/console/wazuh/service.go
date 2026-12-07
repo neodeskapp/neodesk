@@ -99,6 +99,7 @@ type Service struct {
 	// beforeFieldsWrite, when set, runs before the kept fields are written:
 	// tests switch the sync off or release the fields there.
 	beforeFieldsWrite func()
+	stateCache        stateListCache
 }
 
 // New makes the service. Call Ensure on the database first.
@@ -171,6 +172,7 @@ func (s *Service) bucketOf(c *Connection) *bucket {
 }
 
 func (s *Service) forget(id string) {
+	s.stateCache.invalidate(id)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	delete(s.buckets, id)
@@ -764,6 +766,7 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 		}
 		return nil, nil, err
 	}
+	s.stateCache.invalidate(c.ID)
 	return c, changed, nil
 }
 

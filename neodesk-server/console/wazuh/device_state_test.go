@@ -467,6 +467,59 @@ func TestStateSCAScoresFirst64Policies(t *testing.T) {
 	}
 }
 
+func TestStateCacheAndHostileValues(t *testing.T) {
+	var cache stateListCache
+	now := time.Now()
+	key := stateCacheKey{connection: "test", generation: 1}
+	for i := 0; i <= stateCachePages; i++ {
+		k := key
+		k.query.Offset = i
+		cache.put(k, StateList{Items: []byte("[]")}, now)
+	}
+	if len(cache.items) != stateCachePages {
+		t.Fatalf("cache grew to %d pages", len(cache.items))
+	}
+	if _, ok := cache.get(key, now); ok {
+		t.Fatal("oldest entry was not evicted")
+	}
+	cache.put(key, StateList{Items: []byte("[]")}, now)
+	if _, ok := cache.get(key, now.Add(stateCacheTTL)); ok {
+		t.Fatal("entry served after its TTL")
+	}
+	cache.put(key, StateList{Items: []byte("[]")}, now)
+	cache.invalidate(key.connection)
+	if len(cache.items) != 0 {
+		t.Fatal("cache retained the re-pointed feed")
+	}
+	for i := 0; i < 10; i++ {
+		k := key
+		k.query.Offset = i
+		cache.put(k, StateList{Items: make([]byte, 1<<20)}, now)
+	}
+	if cache.bytes != stateCacheBytes || len(cache.items) != 8 {
+		t.Fatalf("cache consumed %d bytes in %d pages", cache.bytes, len(cache.items))
+	}
+	if text := stateText("a\x00\u202eb"+strings.Repeat("ü", 10), 5); text != "abü" {
+		t.Fatalf("hostile text retained or split: %q", text)
+	}
+	for _, ref := range []string{"http://example.org", "javascript:alert(1)", "https://user@example.org", "https://example.org/\u202e"} {
+		if httpsReference(ref) != "" {
+			t.Errorf("unsafe reference accepted: %q", ref)
+		}
+	}
+	if got, valid := stateNumber([]byte(`"NaN"`), 100); valid || got != 0 {
+		t.Fatal("non-finite score was accepted")
+	}
+	if normalizedMAC("52-54-00-AA-01-02") != "52:54:00:aa:01:02" || normalizedMAC("ff:ff:ff:ff:ff:ff") != "" {
+		t.Fatal("MAC normalization")
+	}
+	cl := &v4{}
+	if cl.DeviceStateAvailable(V(4, 10, 5), SyncInventory) || !cl.DeviceStateAvailable(V(4, 13, 0), SyncInventory) ||
+		cl.DeviceStateAvailable(V(4, 7, 0), SyncVulnerabilities) || !cl.DeviceStateAvailable(V(4, 10, 5), SyncSCA) {
+		t.Fatal("version gates")
+	}
+}
+
 func TestInventoryMACOnlyBoostsExistingSuggestions(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		fl := newFleet(t, db)
@@ -502,6 +555,53 @@ func TestInventoryMACOnlyBoostsExistingSuggestions(t *testing.T) {
 					t.Fatalf("MAC match = %v, want %v", got, data.match)
 				}
 			})
+		}
+	})
+}
+
+func TestStateListCachesCurrentFeedAndInvalidatesOnRepoint(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		c, f, first := fl.linkedStateFixture(ScopeServer, "")
+		recordPage := func(w *fake, cve string) {
+			w.mu.Lock()
+			defer w.mu.Unlock()
+			w.handle = func(rw http.ResponseWriter, r *http.Request, _ []byte) bool {
+				if r.Method+" "+r.URL.Path != vulnerabilitySearch {
+					return false
+				}
+				_, _ = fmt.Fprintf(rw, `{"timed_out":false,"_shards":{"total":1,"successful":1,"failed":0},
+					"hits":{"total":{"value":1,"relation":"eq"},"hits":[{"_source":{"agent":{"id":"001"},
+					"vulnerability":{"id":%q,"severity":"High","detected_at":"2026-12-06T23:32:00Z",
+					"score":{"base":"8.1"},"description":"Hello\u0000there","reference":"javascript:bad()"}}}]}}`, cve)
+				return true
+			}
+		}
+		recordPage(first, "CVE-2099-0001")
+		ctx := t.Context()
+		q := StateListQuery{Kind: ListVulnerabilities, Limit: 1, Severity: "high"}
+		read := func() StateList {
+			t.Helper()
+			page, err := fl.s.DeviceStateList(ctx, "100000001", c.ID, q)
+			if err != nil || page.State != "available" {
+				t.Fatalf("list: %+v %v", page, err)
+			}
+			return page
+		}
+		firstPage, cached := read(), read()
+		var items []VulnerabilityItem
+		if err := json.Unmarshal(cached.Items, &items); err != nil || len(items) != 1 ||
+			items[0].ID != "CVE-2099-0001" || items[0].Description != "Hellothere" || items[0].Reference != "" || items[0].Score != 8.1 {
+			t.Fatalf("unclean item: %s (%v)", cached.Items, err)
+		}
+		if string(firstPage.Items) != string(cached.Items) || first.count(vulnerabilitySearch) != 1 {
+			t.Fatal("second request did not use the cache")
+		}
+		second := newFake(t)
+		recordPage(second, "CVE-2099-0002")
+		c = fl.stateConnection(c, f, second)
+		if page := read(); !strings.Contains(string(page.Items), "CVE-2099-0002") || second.count(vulnerabilitySearch) != 1 {
+			t.Fatalf("re-pointed feed didn't read current data: %+v", page)
 		}
 	})
 }

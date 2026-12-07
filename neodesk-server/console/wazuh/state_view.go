@@ -136,3 +136,41 @@ func (s *Service) finishStateRun(ctx context.Context, c *Connection, run *syncRu
 		return err
 	})
 }
+
+type VulnerableDevice struct {
+	DeviceID     string          `json:"device_id"`
+	ConnectionID string          `json:"connection_id"`
+	Critical     int64           `json:"critical"`
+	High         int64           `json:"high"`
+	ObservedAt   httpx.MilliTime `json:"observed_at"`
+}
+
+// MostVulnerable returns the highest counts among devices that allowed
+// admits. When a device has multiple feeds its highest-ranked feed wins.
+func (s *Service) MostVulnerable(ctx context.Context, limit int, allowed func(string) bool) ([]VulnerableDevice, error) {
+	db := s.o.DB
+	rows, err := db.Query(ctx, `WITH ranked AS (
+		SELECT s.device_id, s.connection_id, s.critical_count, s.high_count, s.observed_ms,
+			ROW_NUMBER() OVER (PARTITION BY s.device_id ORDER BY s.critical_count DESC, s.high_count DESC, s.connection_id) AS rank
+		FROM wazuh_device_state s JOIN wazuh_agents a ON a.connection_id = s.connection_id AND a.agent_id = s.agent_id
+		JOIN wazuh_connections c ON c.id = s.connection_id JOIN peers p ON p.id = s.device_id
+		WHERE `+stateLinks+` AND s.kind = ? AND a.gone_ms = 0 AND c.enabled = 1 AND c.sync_agents = 1 AND c.sync_vulnerabilities = 1
+			AND (s.critical_count > 0 OR s.high_count > 0) AND `+peersAlive(db)+stateScope()+`)
+		SELECT device_id, connection_id, critical_count, high_count, observed_ms FROM ranked WHERE rank = 1
+		ORDER BY critical_count DESC, high_count DESC, device_id`, SyncVulnerabilities)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []VulnerableDevice{}
+	for len(out) < limit && rows.Next() {
+		var d VulnerableDevice
+		if err := rows.Scan(&d.DeviceID, &d.ConnectionID, &d.Critical, &d.High, &d.ObservedAt); err != nil {
+			return nil, err
+		}
+		if allowed(d.DeviceID) {
+			out = append(out, d)
+		}
+	}
+	return out, rows.Err()
+}

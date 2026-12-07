@@ -12,7 +12,20 @@ var (
 	stateFindingsDesc = prometheus.NewDesc("neodesk_wazuh_vulnerability_findings", "Observed vulnerability findings by connection and severity", []string{"connection", "severity"}, nil)
 	stateLagDesc      = prometheus.NewDesc("neodesk_wazuh_state_lag_seconds", "Age of the oldest observed device state by connection and kind", []string{"connection", "kind"}, nil)
 	stateFailuresDesc = prometheus.NewDesc("neodesk_wazuh_state_sync_errors_total", "Device state sync runs with errors", []string{"connection", "kind"}, nil)
+	stateReadsDesc    = prometheus.NewDesc("neodesk_wazuh_state_list_reads_total", "Device state list reads", []string{"connection", "list"}, nil)
+	stateCacheDesc    = prometheus.NewDesc("neodesk_wazuh_state_list_cache_hits_total", "Device state list reads served by the cache", []string{"connection", "list"}, nil)
 )
+
+func (m *metrics) stateList(connection, kind string, hit bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	key := [2]string{connection, kind}
+	if hit {
+		m.stateCacheHits[key]++
+	} else {
+		m.stateLists[key]++
+	}
+}
 
 func (c *Collector) collectDeviceState(ch chan<- prometheus.Metric) {
 	if c.service == nil || c.service.o.DB == nil {

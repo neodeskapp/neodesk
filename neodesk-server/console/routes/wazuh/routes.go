@@ -73,6 +73,7 @@ func Register(d *kit.Deps) {
 	r.Post(base+"/{id}/pack/install", h.packInstall, d.RequireAuth, perm)
 	r.Post(base+"/{id}/pack/uninstall", h.packUninstall, d.RequireAuth, perm)
 	registerAgents(d, h)
+	registerState(d, h)
 }
 
 func (h *handlers) svc(w http.ResponseWriter, r *http.Request) (*core.Service, bool) {
