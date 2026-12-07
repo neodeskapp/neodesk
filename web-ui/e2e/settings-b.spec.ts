@@ -276,7 +276,7 @@ test.describe('system settings tasks', () => {
 		await expect(page).toHaveURL(/#de$/);
 		await expect(page.getByRole('heading', { level: 2, name: /\(de\)$/ })).toBeFocused();
 		await expect(page.locator('.texts-table tbody tr').first()).toBeVisible({ timeout: 20000 });
-		await page.getByRole('searchbox').last().fill('settings.tab_backup');
+		await page.getByRole('searchbox').last().fill('settings.tab_email');
 		await expect(page.locator('.texts-table tbody tr')).toHaveCount(1);
 		await page.getByRole('button', { name: 'Missing', exact: true }).click();
 		await expectNoAxeViolations(page);

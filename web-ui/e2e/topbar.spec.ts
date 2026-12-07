@@ -139,7 +139,9 @@ test.describe('on a phone', () => {
 		await expect(bar(page).getByRole('button', { name: /^Notifications/ })).toBeVisible();
 		await expect(bar(page).locator('button').last()).toHaveAttribute('aria-haspopup', 'menu');
 		// The areas are the bottom bar
-		await expect(page.locator('.bottom-nav').getByRole('link')).toHaveText(['Support', 'Manage', 'Settings']);
+		for (const area of ['Support', 'Manage', 'Settings'])
+			await expect(page.locator('.bottom-nav').getByRole('link', { name: area, exact: true })).toBeVisible();
+		await expect(page.locator('.bottom-nav').getByRole('link')).toHaveCount(3);
 		const width = await page.evaluate(() => document.documentElement.scrollWidth);
 		expect(width).toBeLessThanOrEqual(390);
 	});

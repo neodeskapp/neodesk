@@ -101,6 +101,17 @@ export async function expectPlace(page: Page, entry: string, tab?: string): Prom
 		await expect(page.locator('.shell-entry-tabs [aria-current="page"] > span').first()).toHaveText(tab);
 }
 
+/**
+ * The page has no row of tabs from the menu (outside the account's menu,
+ * or an entry with one tab of its own name) and shows its own title
+ */
+export async function expectOwnTitle(page: Page, title: string): Promise<void> {
+	await expect(
+		page.locator('#main-content').getByRole('heading', { level: 1, name: title, exact: true })
+	).toBeVisible();
+	await expect(page.locator('.shell-entry-head')).toHaveCount(0);
+}
+
 /** axe with the WCAG 2.2 AA rules (2.0 and 2.1 included); fails the test on any violation */
 export async function expectNoAxeViolations(page: Page, include?: string): Promise<void> {
 	await settledMotion(page);

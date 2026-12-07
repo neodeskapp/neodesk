@@ -9,7 +9,7 @@
  * role) and for a user group it creates, and puts both back afterwards.
  */
 import type { Page } from '@playwright/test';
-import { test, expect, entryTab, expectNoAxeViolations, expectPlace } from './fixtures.ts';
+import { test, expect, entryTab, expectNoAxeViolations, expectOwnTitle, expectPlace } from './fixtures.ts';
 import { UI, type Role } from './roles.ts';
 
 const ROLES: Role[] = ['admin', 'super_admin', 'server_admin', 'global_admin', 'operator', 'viewer'];
@@ -75,7 +75,10 @@ for (const role of ROLES) {
 				await expectNoAxeViolations(page);
 				return;
 			}
-			await expectPlace(page, 'People', 'People');
+			// People has a row of tabs when the account also has Organizations or Roles in its menu
+			const orgsInMenu = can('org.create') || can('org.edit') || can('org.manage_users');
+			if (orgsInMenu || me.isSuperAdmin) await expectPlace(page, 'People', 'People');
+			else await expectOwnTitle(page, 'People');
 			const rows = page.locator('.users-table tbody tr[data-index]');
 			await expect(rows.first()).toBeVisible();
 			const assigns = me.isSuperAdmin || me.role === 'global_admin';
@@ -277,7 +280,10 @@ for (const role of ROLES) {
 				expect((await page.request.get('/api/panel/org')).status()).toBe(403);
 				return;
 			}
-			await expectPlace(page, 'People', 'Organizations');
+			// Readable with user.view, in the menu only with an org.* permission, as before
+			if (can('org.create') || can('org.edit') || can('org.manage_users'))
+				await expectPlace(page, 'People', 'Organizations');
+			else await expectOwnTitle(page, 'Organizations');
 			await expect(page.getByRole('button', { name: 'Create organization' })).toHaveCount(
 				can('org.create') ? 1 : 0
 			);
