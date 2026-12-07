@@ -470,7 +470,13 @@ func (h *handlers) keepFields(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	v, err := s.KeepFields(r.Context(), c.ID)
+	var in struct {
+		Keys []string `json:"keys"`
+	}
+	if !h.body(w, r, &in) {
+		return
+	}
+	v, err := s.KeepSelectedFields(r.Context(), c.ID, in.Keys)
 	if h.refused(w, r, err) {
 		return
 	}

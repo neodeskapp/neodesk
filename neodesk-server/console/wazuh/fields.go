@@ -21,10 +21,6 @@ import (
 // device groups by field, list columns, alert rules and webhook payloads
 // work on Wazuh's agent state without code of their own.
 //
-// The fields for vulnerabilities, the SCA score and the serial number
-// come with the part that reads those (B5); KeptFields lists what this
-// part makes, and later parts add their keys to it.
-//
 // What happens to them:
 //
 //	sync_agents switched off, or the connection switched off
@@ -59,7 +55,7 @@ var agentChoices = []struct{ state, label string }{
 }
 
 // KeptFields are the keys of the fields a connection keeps.
-var KeptFields = []string{FieldAgent, FieldAgentVersion}
+var KeptFields = []string{FieldAgent, FieldAgentVersion, FieldCriticalVulnerabilities, FieldHighVulnerabilities, FieldSCAScore, FieldSerialNumber}
 
 const keeperPrefix = "wazuh:"
 
@@ -158,6 +154,12 @@ const keptHelp = "Kept by a Wazuh connection: written after each agent sync, not
 // reason: kept_taken (another integration keeps it) or kept_misfit
 // (people's field, or another type or other values).
 func (s *Service) KeepFields(ctx context.Context, connID string) (*FieldsView, error) {
+	return s.KeepSelectedFields(ctx, connID, nil)
+}
+
+// KeepSelectedFields takes up a set of keys atomically. An omitted
+// selection keeps the two original agent fields for existing callers.
+func (s *Service) KeepSelectedFields(ctx context.Context, connID string, keys []string) (*FieldsView, error) {
 	c, err := s.usableConnection(ctx, connID)
 	if err != nil {
 		return nil, err
@@ -165,15 +167,50 @@ func (s *Service) KeepFields(ctx context.Context, connID string) (*FieldsView, e
 	if s.o.Fields == nil {
 		return nil, ErrNoFields
 	}
-	org := ""
-	if c.Scope == ScopeOrganization {
-		org = c.OrgID
+	if keys == nil {
+		keys = []string{FieldAgent, FieldAgentVersion}
 	}
-	specs := []devicefields.Input{agentFieldInput(org, keptHelp), versionFieldInput(org, keptHelp)}
-	if _, err := s.o.Fields.KeepFields(ctx, specs, keeperOf(connID), lockConnection(connID)); err != nil {
-		if r := devicefields.IsRefusal(err); r != nil && (r.Code == "kept_taken" || r.Code == "kept_misfit" || r.Code == "key_taken" || r.Code == "too_many_fields") {
-			return nil, &fieldsTakenError{key: r.Key, reason: r.Code}
+	if len(keys) == 0 || len(keys) > len(KeptFields) {
+		return nil, invalid("keys", "Select one or more Wazuh device fields.")
+	}
+	for _, key := range keys {
+		if !contains(KeptFields, key) {
+			return nil, invalid("keys", "Select valid Wazuh device fields.")
 		}
+	}
+	org := c.OrgID
+	specs := []devicefields.Input{agentFieldInput(org, keptHelp), versionFieldInput(org, keptHelp),
+		keptStateInput(org, FieldCriticalVulnerabilities, "Critical vulnerabilities", devicefields.TypeNumber),
+		keptStateInput(org, FieldHighVulnerabilities, "High vulnerabilities", devicefields.TypeNumber),
+		keptStateInput(org, FieldSCAScore, "SCA score", devicefields.TypeNumber),
+		keptStateInput(org, FieldSerialNumber, "Serial number", devicefields.TypeText)}
+	err = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		if err := lockConnection(connID)(ctx, tx); err != nil {
+			return err
+		}
+		current, err := loadConnection(ctx, tx, connID)
+		if err != nil {
+			return err
+		}
+		if current.Revision != c.Revision {
+			return ErrChanged
+		}
+		var selected []devicefields.Input
+		for _, spec := range specs {
+			if contains(keys, *spec.Key) {
+				selected = append(selected, spec)
+			}
+		}
+		fields, err := s.o.Fields.KeepFieldsIn(ctx, tx, selected, keeperOf(connID))
+		if err != nil {
+			if r := devicefields.IsRefusal(err); r != nil && (r.Code == "kept_taken" || r.Code == "kept_misfit" || r.Code == "key_taken" || r.Code == "too_many_fields") {
+				return &fieldsTakenError{key: r.Key, reason: r.Code}
+			}
+			return err
+		}
+		return s.seedKeptState(ctx, tx, c, fields)
+	})
+	if err != nil {
 		return nil, err
 	}
 	if err := s.writeFields(ctx, c, nil); err != nil && !errors.Is(err, errFieldsChanged) {
@@ -278,7 +315,14 @@ func (s *Service) writeFields(ctx context.Context, c *Connection, run *syncRun) 
 	if err != nil || len(fields) == 0 {
 		return err
 	}
-	if !c.Enabled || !c.Sync.Agents {
+	agentFields := fields[:0]
+	for _, f := range fields {
+		if fieldStateKind(f.Key) == "" {
+			agentFields = append(agentFields, f)
+		}
+	}
+	fields = agentFields
+	if !c.Enabled || !c.Sync.Agents || len(fields) == 0 {
 		return nil
 	}
 	devices, err := s.visibleDevices(ctx, c)

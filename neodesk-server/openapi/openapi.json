@@ -23618,7 +23618,7 @@
    "post": {
     "operationId": "wazuhFieldsKeep",
     "summary": "Keep device fields",
-    "description": "Makes the fields Wazuh agent and Wazuh agent version in the connection's scope, takes up the ones it keeps, or adopts a released definition of the same key whose type and values fit (its groups and reports keep working), and writes them for every device it sees; the agent sync writes them after each run, as the only writer. While the agent sync or the connection is off their values are cleared. Writes wazuh_fields_kept to the audit log.",
+    "description": "Takes up the requested device fields together and writes their values in the connection’s scope. Omit keys to keep the agent state and version fields. The relevant sync updates each field, and switching that sync or the connection off clears its values. Writes wazuh_fields_kept to the audit log.",
     "tags": [
      "wazuh"
     ],
@@ -23752,7 +23752,38 @@
      }
     ],
     "x-permission": "server.config",
-    "x-command": "neodesk wazuh fields-keep"
+    "x-command": "neodesk wazuh fields-keep",
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "description": "Kept field selection",
+        "properties": {
+         "keys": {
+          "type": "array",
+          "description": "Keys of the fields to keep",
+          "items": {
+           "type": "string",
+           "enum": [
+            "wazuh_agent",
+            "wazuh_agent_version",
+            "wazuh_critical_vulnerabilities",
+            "wazuh_high_vulnerabilities",
+            "wazuh_sca_score",
+            "wazuh_serial_number"
+           ]
+          },
+          "minItems": 1,
+          "maxItems": 6
+         }
+        },
+        "required": []
+       }
+      }
+     }
+    }
    }
   },
   "/api/integrations/wazuh/connections/{id}/pack": {

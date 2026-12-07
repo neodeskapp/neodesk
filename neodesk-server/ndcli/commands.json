@@ -13101,7 +13101,7 @@
   },
   {
    "name": "wazuh fields-keep",
-   "summary": "Make the device fields Wazuh agent and Wazuh agent version, kept by the connection and written after each agent sync.",
+   "summary": "Take up selected device fields and keep their values in sync with Wazuh.",
    "route": "POST /api/integrations/wazuh/connections/{id}/fields",
    "args": [
     {
@@ -13109,8 +13109,16 @@
      "help": "The connection's ID (see wazuh list)"
     }
    ],
-   "description": "The fields belong to the connection's scope (the server's or the organization's). While the connection keeps them, nobody can change, delete or write them by hand; device groups by field, list columns, alert rules and webhooks work on them as on any field. A field of one of their keys that the connection didn't make is a conflict (409, fields_taken). Asking again takes up the fields it made.",
-   "permission": "server.config"
+   "description": "The selected fields are taken up together. The agent, vulnerability, configuration assessment and inventory syncs keep their respective fields current.",
+   "permission": "server.config",
+   "flags": [
+    {
+     "name": "keys",
+     "in": "body",
+     "type": "json",
+     "help": "a JSON array of field keys to keep, or omit to keep agent state and version"
+    }
+   ]
   },
   {
    "name": "wazuh most-vulnerable",

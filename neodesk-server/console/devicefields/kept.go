@@ -50,7 +50,11 @@ func keptRefusal(f *Field) *Refusal {
 
 // KeptFields lists the fields of a kept_by mark.
 func (s *Service) KeptFields(ctx context.Context, keptBy string) ([]*Field, error) {
-	all, err := s.Fields(ctx)
+	return KeptFieldsIn(ctx, s.db, keptBy)
+}
+
+func KeptFieldsIn(ctx context.Context, q store.Querier, keptBy string) ([]*Field, error) {
+	all, err := fieldsOf(ctx, q)
 	if err != nil {
 		return nil, err
 	}
@@ -74,9 +78,6 @@ var ErrNotKeeper = errors.New("device fields: the integration no longer keeps th
 // server's. A release or a switch-off that commits first wins: the write
 // then changes nothing and answers ErrNotKeeper.
 func (s *Service) WriteKept(ctx context.Context, keptBy string, guard func(ctx context.Context, tx *store.Tx) error, sets []Set) ([]Changed, error) {
-	if keptBy == "" {
-		return nil, ErrNotKeeper
-	}
 	var changed []Changed
 	err := s.db.InTx(ctx, func(tx *store.Tx) error {
 		if guard != nil {
@@ -84,23 +85,31 @@ func (s *Service) WriteKept(ctx context.Context, keptBy string, guard func(ctx c
 				return err
 			}
 		}
-		for _, id := range fieldIDs(sets) {
-			res, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = kept_by WHERE id = ? AND kept_by = ?`, id, keptBy)
-			if err != nil {
-				return err
-			}
-			if n, _ := res.RowsAffected(); n == 0 {
-				return ErrNotKeeper
-			}
-		}
 		var err error
-		changed, err = s.writeTx(ctx, tx, sets, 0)
+		changed, err = s.WriteKeptIn(ctx, tx, keptBy, sets)
 		return err
 	})
 	if err != nil {
 		return nil, err
 	}
 	return changed, nil
+}
+
+// WriteKeptIn writes values in a transaction that already locked the keeper.
+func (s *Service) WriteKeptIn(ctx context.Context, tx *store.Tx, keptBy string, sets []Set) ([]Changed, error) {
+	if keptBy == "" {
+		return nil, ErrNotKeeper
+	}
+	for _, id := range fieldIDs(sets) {
+		res, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = kept_by WHERE id = ? AND kept_by = ?`, id, keptBy)
+		if err != nil {
+			return nil, err
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			return nil, ErrNotKeeper
+		}
+	}
+	return s.writeTx(ctx, tx, sets, 0)
 }
 
 // ClearValues removes every stored value of the fields.
@@ -230,46 +239,54 @@ func (s *Service) KeepField(ctx context.Context, in Input, keptBy string) (*Fiel
 // KeepFields takes up a set of definitions in one transaction. If a
 // definition is refused, all changes in the set roll back.
 func (s *Service) KeepFields(ctx context.Context, specs []Input, keptBy string, guard func(context.Context, *store.Tx) error) ([]*Field, error) {
-	out := make([]*Field, 0, len(specs))
+	var out []*Field
 	err := s.db.InTx(ctx, func(tx *store.Tx) error {
 		if guard != nil {
 			if err := guard(ctx, tx); err != nil {
 				return err
 			}
 		}
-		// Lock existing definitions in the same order used by value writes and release.
-		all, err := fieldsOf(ctx, tx)
-		if err != nil {
-			return err
-		}
-		var ids []int64
-		for _, f := range all {
-			for _, in := range specs {
-				if in.Key != nil && f.Key == strings.TrimSpace(*in.Key) {
-					ids = append(ids, f.ID)
-					break
-				}
-			}
-		}
-		for _, id := range sortedIDs(ids) {
-			if _, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = kept_by WHERE id = ?`, id); err != nil {
-				return err
-			}
-		}
-		for _, in := range specs {
-			field, err := s.keepFieldIn(ctx, tx, in, keptBy)
-			if err != nil {
-				if r := IsRefusal(err); r != nil && r.Key == "" && in.Key != nil {
-					r.Key = strings.TrimSpace(*in.Key)
-				}
-				return err
-			}
-			out = append(out, field)
-		}
-		return nil
+		var err error
+		out, err = s.KeepFieldsIn(ctx, tx, specs, keptBy)
+		return err
 	})
 	if err != nil {
 		return nil, err
+	}
+	return out, nil
+}
+
+// KeepFieldsIn takes up a set of definitions in the keeper's transaction.
+func (s *Service) KeepFieldsIn(ctx context.Context, tx *store.Tx, specs []Input, keptBy string) ([]*Field, error) {
+	out := make([]*Field, 0, len(specs))
+	// Lock existing definitions in the same order used by value writes and release.
+	all, err := fieldsOf(ctx, tx)
+	if err != nil {
+		return nil, err
+	}
+	var ids []int64
+	for _, f := range all {
+		for _, in := range specs {
+			if in.Key != nil && f.Key == strings.TrimSpace(*in.Key) {
+				ids = append(ids, f.ID)
+				break
+			}
+		}
+	}
+	for _, id := range sortedIDs(ids) {
+		if _, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = kept_by WHERE id = ?`, id); err != nil {
+			return nil, err
+		}
+	}
+	for _, in := range specs {
+		field, err := s.keepFieldIn(ctx, tx, in, keptBy)
+		if err != nil {
+			if r := IsRefusal(err); r != nil && r.Key == "" && in.Key != nil {
+				r.Key = strings.TrimSpace(*in.Key)
+			}
+			return nil, err
+		}
+		out = append(out, field)
 	}
 	return out, nil
 }
