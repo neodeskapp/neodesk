@@ -82,7 +82,7 @@ func TestSCANoScanYetIsAskedAgainWithinTheHour(t *testing.T) {
 // configuration checks then waited a day with nothing stored, no run and
 // no error. A cleared result is read again at once.
 func TestSCAResultClearedIsReadAgainAtOnce(t *testing.T) {
-	for _, clear := range []string{"manager learned", "switched off and on", "relinked"} {
+	for _, clear := range []string{"manager learned", "switched off and on", "relinked", "device deleted", "device moved"} {
 		t.Run(clear, func(t *testing.T) {
 			eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 				fl, c, w := scaFixture(t, db)
@@ -124,6 +124,25 @@ func TestSCAResultClearedIsReadAgainAtOnce(t *testing.T) {
 						t.Fatal(err)
 					}
 					if _, err := fl.s.Link(ctx, c.ID, "001", "100000002", "test"); err != nil {
+						t.Fatal(err)
+					}
+				case "device deleted", "device moved":
+					// What the signal server's database does in the transaction
+					// that deletes the device or moves it to another
+					// organization (db/wazuh_links.go wazuhDeviceDeleted,
+					// wazuhDeviceMoved): the link ends and its stored results
+					// go, outside this package. The agent is then linked to the
+					// device again, or to the reinstalled device's new id
+					fl.exec(`UPDATE wazuh_agents SET device_id = '', link_kind = '', linked_ms = 0, linked_by = '', rev = rev + 1
+						WHERE device_id <> '' AND device_id = '100000001'`)
+					fl.exec(`DELETE FROM wazuh_device_state WHERE device_id = '100000001'`)
+					target := "100000001"
+					if clear == "device deleted" {
+						fl.exec(`DELETE FROM peers WHERE id = '100000001'`)
+						fl.device("100000002", "pc2", "", "")
+						target = "100000002"
+					}
+					if _, err := fl.s.Link(ctx, c.ID, "001", target, "test"); err != nil {
 						t.Fatal(err)
 					}
 				}

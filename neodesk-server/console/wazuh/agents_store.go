@@ -396,9 +396,16 @@ var errRaced = errors.New("wazuh: the agent changed meanwhile")
 // the row is still at a.Rev, and moves the revision on; errRaced when it
 // isn't.
 func writeLink(ctx context.Context, q store.Querier, a *AgentRow) error {
-	res, err := q.Exec(ctx, `UPDATE wazuh_agents SET device_id = ?, link_kind = ?, linked_ms = ?, linked_by = ?, refused_proof = ?,
+	// A link that moves to another device, or comes back after it ended
+	// (the signal server's database ends links when a device is deleted or
+	// changes organization, and leaves this schedule alone), starts the
+	// configuration checks' schedule again: the next read is due now
+	res, err := q.Exec(ctx, `UPDATE wazuh_agents SET
+		sca_attempt_ms = CASE WHEN device_id <> ? THEN 0 ELSE sca_attempt_ms END,
+		sca_due_ms = CASE WHEN device_id <> ? THEN 0 ELSE sca_due_ms END,
+		device_id = ?, link_kind = ?, linked_ms = ?, linked_by = ?, refused_proof = ?,
 		org_id = ?, rev = rev + 1 WHERE connection_id = ? AND agent_id = ? AND row_key = ? AND rev = ?`,
-		a.DeviceID, a.LinkKind, a.LinkedMS, a.LinkedBy, a.RefusedProof, nullable(a.OrgID), a.ConnectionID, a.AgentID, a.RowKey, a.Rev)
+		a.DeviceID, a.DeviceID, a.DeviceID, a.LinkKind, a.LinkedMS, a.LinkedBy, a.RefusedProof, nullable(a.OrgID), a.ConnectionID, a.AgentID, a.RowKey, a.Rev)
 	if err != nil {
 		return err
 	}
