@@ -1083,12 +1083,12 @@ jobs:
 
       # NEODESK_WAZUH_REQUIRED makes a missing fixture a failure: a job that
       # lost its Wazuh fails instead of skipping the test
-      - name: Test the connection, agent sync, device state and alert import
+      - name: Test the connection, agent sync, device state, alert import and an agent install
         working-directory: neodesk-server
         env:
           NEODESK_WAZUH_ENV: ${{ runner.temp }}/wazuh/env
           NEODESK_WAZUH_REQUIRED: '1'
-        run: go test ./console/routes/wazuh/ -run '^TestLive(Connection|Agents|DeviceState|Alerts)$' -count=1 -v -timeout 30m
+        run: go test ./console/routes/wazuh/ -run '^TestLive(Connection|Agents|DeviceState|Alerts|AgentInstall)$' -count=1 -v -timeout 35m
 
       # The content pack through NeoDesk's API with the connection's own
       # user: a partial install the test completes by declaring a list in
