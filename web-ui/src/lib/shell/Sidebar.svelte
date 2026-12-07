@@ -89,6 +89,7 @@
 	const showPoweredBy = $derived(branding ? branding.showPoweredBy : true);
 	const PROJECT_URL = 'https://github.com/neodeskapp/neodesk';
 	const footerText = $derived(branding?.footerText ?? '');
+	const poweredBy = $derived(`${t('branding.powered_by')} NeoDesk`);
 	const entries = $derived(model.shownArea?.entries ?? []);
 	const isPhoneSheet = $derived(drawer && phone);
 	const navLabel = $derived(
@@ -213,11 +214,19 @@
 		<footer class="area-nav-foot">
 			{#if footerText}<span class="footer-custom">{footerText}</span>{/if}
 			{#if showPoweredBy}
-				<a class="powered-by" href={PROJECT_URL} target="_blank" rel="noopener noreferrer">
-					<BrandLogo mark />
-					<span class="powered-text">{t('branding.powered_by')} <span translate="no">NeoDesk</span></span>
+				<div class="powered-row">
+					<a
+						class="powered-by"
+						href={PROJECT_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						title={poweredBy}
+						aria-label={poweredBy}
+					>
+						<BrandLogo />
+					</a>
 					{#if session.appVersion}<span class="powered-version">{session.appVersion}</span>{/if}
-				</a>
+				</div>
 			{/if}
 		</footer>
 	{/if}
@@ -437,7 +446,7 @@
 		flex: none;
 		flex-direction: column;
 		gap: 4px;
-		padding: 10px 14px;
+		padding: 10px 16px;
 		padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
 		border-top: 1px solid var(--rule);
 		color: var(--text-muted);
@@ -446,36 +455,29 @@
 	.footer-custom {
 		overflow-wrap: anywhere;
 	}
+	.powered-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		min-height: 22px;
+	}
 	.powered-by {
 		display: flex;
 		align-items: center;
-		gap: 6px;
-		min-height: 22px;
-		color: inherit;
-		text-decoration: none;
-	}
-	.powered-by :global(.brand-logo-mark) {
-		flex: none;
-		width: 14px;
-		height: 14px;
-	}
-	.powered-text {
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.powered-version {
-		flex: none;
-		margin-inline-start: auto;
-		font-variant-numeric: tabular-nums;
-	}
-	.powered-by:hover {
 		color: var(--text);
 		text-decoration: none;
 	}
-	.powered-by:hover .powered-text {
-		text-decoration: underline;
+	.powered-by :global(.brand-logo-full) {
+		width: auto;
+		height: 15px;
+	}
+	.powered-version {
+		flex: none;
+		font-variant-numeric: tabular-nums;
+	}
+	.powered-by:hover {
+		opacity: 0.8;
 	}
 	.powered-by:focus-visible {
 		outline: var(--focus-ring);
