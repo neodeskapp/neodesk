@@ -208,7 +208,7 @@ func TestWorkflowMessageIsShownOnTheDevices(t *testing.T) {
 		{"id":"n1","type":"trigger_manual","config":{"targets":"` + d.id + `, OLDPEER1"}},
 		{"id":"n2","type":"action_message","label":"Tell users","config":{"message":"Please save your work."}}
 		],"connections":[{"from":"n1","to":"n2"}]}`
-	d.srv.SetFleetPermission(func(_ context.Context, account, perm string) (bool, error) {
+	d.srv.SetFleetPermission(func(_ context.Context, account, _, perm string) (bool, error) {
 		return account == "alice" && perm == auth.PermDeviceRespond, nil
 	})
 	status, out := callAs(t, d.srv, Identity{Username: "apikey:console-bridge", Role: auth.RoleAdmin, Actor: "alice"},
@@ -232,7 +232,7 @@ func TestWorkflowMessageIsShownOnTheDevices(t *testing.T) {
 // scheduled, doesn't start reaching devices (W78).
 func TestWorkflowMessageNeedsDeviceRespond(t *testing.T) {
 	d := newResponseDevice(t, CapResponseMessage)
-	d.srv.SetFleetPermission(func(_ context.Context, account, perm string) (bool, error) {
+	d.srv.SetFleetPermission(func(_ context.Context, account, _, perm string) (bool, error) {
 		return account == "alice" && perm == auth.PermDeviceRespond, nil
 	})
 	nodes := `[{"id":"n1","type":"trigger_manual","config":{"targets":"` + d.id + `"}},
@@ -430,7 +430,7 @@ func TestFinishedActionsArePrunedAfter90Days(t *testing.T) {
 // session's, never one the body names (W78).
 func TestWorkflowMessagePermissionCantBeWalkedAround(t *testing.T) {
 	d := newResponseDevice(t, CapResponseMessage)
-	d.srv.SetFleetPermission(func(_ context.Context, account, perm string) (bool, error) {
+	d.srv.SetFleetPermission(func(_ context.Context, account, _, perm string) (bool, error) {
 		return account == "alice" && perm == auth.PermDeviceRespond, nil
 	})
 	body := `{"dry_run":false,"name":"Patch night","created_by":"alice","nodes":[

@@ -60,8 +60,10 @@ func (s *Server) SetFleetScope(scope FleetScope) {
 }
 
 // FleetPermission answers whether an account, by its name, holds a
-// permission now (the console's accounts and roles).
-type FleetPermission func(ctx context.Context, account, perm string) (bool, error)
+// permission now (the console's accounts and roles). token is the public
+// id of the console API token the request came with, "" for none: a
+// token holds only what it was given.
+type FleetPermission func(ctx context.Context, account, token, perm string) (bool, error)
 
 // SetFleetPermission names who answers an account's permissions for
 // workflows' response steps; nil for nobody, which lets only API keys of
@@ -76,7 +78,8 @@ func (s *Server) SetFleetPermission(fn FleetPermission) {
 
 // fleetAccountHolds reports whether account holds perm: an API key by its
 // own role (the request's, when the key made it; else the stored key's),
-// any other account as the console says.
+// any other account as the console says, with the console API token the
+// request came with when the request is the account's own.
 func (s *Server) fleetAccountHolds(r *http.Request, account, perm string) (bool, error) {
 	if strings.HasPrefix(account, "apikey:") {
 		if r != nil && getUsernameFromCtx(r) == account {
@@ -101,9 +104,13 @@ func (s *Server) fleetAccountHolds(r *http.Request, account, perm string) (bool,
 	if fn == nil {
 		return false, nil
 	}
+	token := ""
+	if r != nil && actorFromCtx(r) == account {
+		token = tokenOf(r)
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), fleetScopeWait)
 	defer cancel()
-	return (*fn)(ctx, account, perm)
+	return (*fn)(ctx, account, token, perm)
 }
 
 // NoFleetScope says the server runs without a console: there are no

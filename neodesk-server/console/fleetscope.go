@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/api"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
@@ -65,13 +66,28 @@ func (s *Server) FleetScope(ctx context.Context, account string) (allowed func(d
 // FleetPermission answers whether account, by its name, holds perm now: a
 // workflow's response step runs only for an account that may take the
 // action by hand (W78). An account that is gone or disabled holds nothing.
-func (s *Server) FleetPermission(ctx context.Context, account, perm string) (bool, error) {
+// With token, the public id of the API token the request came with, the
+// token must hold perm as well: a token that isn't full holds only what it
+// was given, and one that is gone, revoked or expired holds nothing.
+func (s *Server) FleetPermission(ctx context.Context, account, token, perm string) (bool, error) {
 	if s.deps.Authn == nil || s.deps.Access == nil {
 		return false, nil
 	}
 	name := strings.TrimSpace(account)
 	if name == "" {
 		return false, nil
+	}
+	if token != "" {
+		if s.tokens == nil {
+			return false, nil
+		}
+		tok, err := s.tokens.Get(ctx, token)
+		if err != nil {
+			return false, err
+		}
+		if tok == nil || tok.State(time.Now()) != "active" || tok.Username != name || (!tok.Full && !tok.Has(perm)) {
+			return false, nil
+		}
 	}
 	a, err := s.deps.Authn.UserByUsername(ctx, name)
 	if err != nil {
