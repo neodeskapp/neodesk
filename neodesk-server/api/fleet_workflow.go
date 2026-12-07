@@ -737,7 +737,7 @@ func (s *Server) sendWorkflowNotices(actor string, wf *db.FleetWorkflow, name st
 // show one is named in the run's lines, and gets nothing.
 func (s *Server) showWorkflowMessages(actor, name string, p *wfPlan) {
 	account := fleetAccount(actor, "")
-	may, err := s.fleetAccountHolds(account, auth.PermDeviceRespond)
+	may, err := s.fleetAccountHolds(p.r, account, auth.PermDeviceRespond)
 	if err != nil || !may {
 		for _, n := range p.notices {
 			if !n.alert && len(n.devices) > 0 {
@@ -871,13 +871,13 @@ var workflowResponseSteps = map[string]string{
 
 // refuseResponseSteps refuses a workflow whose response steps account
 // may not take, and reports whether it did.
-func (s *Server) refuseResponseSteps(w http.ResponseWriter, g *wfGraph, account string) bool {
+func (s *Server) refuseResponseSteps(w http.ResponseWriter, r *http.Request, g *wfGraph, account string) bool {
 	for _, n := range g.nodes {
 		perm := workflowResponseSteps[n.Type]
 		if perm == "" {
 			continue
 		}
-		ok, err := s.fleetAccountHolds(account, perm)
+		ok, err := s.fleetAccountHolds(r, account, perm)
 		if err != nil {
 			writeInternalError(w, err, "workflow step permission")
 			return true
@@ -891,7 +891,7 @@ func (s *Server) refuseResponseSteps(w http.ResponseWriter, g *wfGraph, account 
 	return false
 }
 
-func (s *Server) saveWorkflowFrom(w http.ResponseWriter, body *workflowBody, wf *db.FleetWorkflow, account string) bool {
+func (s *Server) saveWorkflowFrom(w http.ResponseWriter, r *http.Request, body *workflowBody, wf *db.FleetWorkflow) bool {
 	if body.Name != nil || wf.ID == 0 {
 		name := ""
 		if body.Name != nil {
@@ -920,7 +920,9 @@ func (s *Server) saveWorkflowFrom(w http.ResponseWriter, body *workflowBody, wf 
 			badFleetRequest(w, "The workflow cannot be saved: "+err.Error())
 			return false
 		}
-		if s.refuseResponseSteps(w, g, account) {
+		// The account that saves is the session's or the token's, never
+		// one the body names
+		if s.refuseResponseSteps(w, r, g, actorFromCtx(r)) {
 			return false
 		}
 		wf.Nodes, wf.Connections = string(g.rawNodes), string(g.rawConns)
@@ -934,11 +936,10 @@ func (s *Server) handleCreateFleetWorkflow(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	wf := &db.FleetWorkflow{OrgID: fleetOrgOf(r)}
-	creator := fleetCreator(r, fleetBody{"created_by": body.CreatedBy})
-	if !s.saveWorkflowFrom(w, body, wf, creator) {
+	if !s.saveWorkflowFrom(w, r, body, wf) {
 		return
 	}
-	wf.CreatedBy = creator
+	wf.CreatedBy = fleetCreator(r, fleetBody{"created_by": body.CreatedBy})
 	if err := s.db.Fleet().CreateFleetWorkflow(wf); err != nil {
 		writeInternalError(w, err, "create fleet workflow")
 		return
@@ -963,11 +964,10 @@ func (s *Server) handleUpdateFleetWorkflow(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
-	editor := fleetEditor(r)
-	if !s.saveWorkflowFrom(w, body, wf, editor) {
+	if !s.saveWorkflowFrom(w, r, body, wf) {
 		return
 	}
-	wf.UpdatedBy = editor
+	wf.UpdatedBy = fleetEditor(r)
 	if err := s.db.Fleet().UpdateFleetWorkflow(wf); err != nil {
 		writeInternalError(w, err, "update fleet workflow")
 		return
@@ -1014,7 +1014,9 @@ func (s *Server) handleExecuteFleetWorkflow(w http.ResponseWriter, r *http.Reque
 		badFleetRequest(w, "The workflow cannot be run: "+err.Error())
 		return
 	}
-	actor := fleetCreator(r, fleetBody{"created_by": body.CreatedBy})
+	// The run is the session's or the token's account, never one the body
+	// names: its permissions decide the response steps (W78)
+	actor := actorFromCtx(r)
 	output, ids, problems := s.runWorkflow(r, actor, wf, g, "", body.DryRun)
 	if ids == nil {
 		ids = []int64{}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 	"time"
 )
@@ -73,12 +74,28 @@ func (s *Server) SetFleetPermission(fn FleetPermission) {
 	s.fleet.permission.Store(&fn)
 }
 
-// fleetAccountHolds reports whether account holds perm: an API key of
-// this server does, as it reaches every device; any other account as the
-// console says.
-func (s *Server) fleetAccountHolds(account, perm string) (bool, error) {
+// fleetAccountHolds reports whether account holds perm: an API key by its
+// own role (the request's, when the key made it; else the stored key's),
+// any other account as the console says.
+func (s *Server) fleetAccountHolds(r *http.Request, account, perm string) (bool, error) {
 	if strings.HasPrefix(account, "apikey:") {
-		return true, nil
+		if r != nil && getUsernameFromCtx(r) == account {
+			return s.RoleHasPermission(getRoleFromCtx(r), perm)
+		}
+		keys, err := s.db.ListAPIKeys()
+		if err != nil {
+			return false, err
+		}
+		for _, k := range keys {
+			if "apikey:"+k.Name != account {
+				continue
+			}
+			if !k.ExpiresAt.IsZero() && k.ExpiresAt.Before(time.Now()) {
+				return false, nil
+			}
+			return s.RoleHasPermission(k.Role, perm)
+		}
+		return false, nil
 	}
 	fn := s.fleet.permission.Load()
 	if fn == nil {

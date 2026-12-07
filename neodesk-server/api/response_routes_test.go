@@ -425,3 +425,36 @@ func TestFinishedActionsArePrunedAfter90Days(t *testing.T) {
 		}
 	}
 }
+
+// An API key is checked by its own role, and a run's account is the
+// session's, never one the body names (W78).
+func TestWorkflowMessagePermissionCantBeWalkedAround(t *testing.T) {
+	d := newResponseDevice(t, CapResponseMessage)
+	d.srv.SetFleetPermission(func(_ context.Context, account, perm string) (bool, error) {
+		return account == "alice" && perm == auth.PermDeviceRespond, nil
+	})
+	body := `{"dry_run":false,"name":"Patch night","created_by":"alice","nodes":[
+		{"id":"n1","type":"trigger_manual","config":{"targets":"` + d.id + `"}},
+		{"id":"n2","type":"action_message","label":"Tell users","config":{"message":"Please save your work."}}
+		],"connections":[{"from":"n1","to":"n2"}]}`
+	// An operator's API key may run workflows, not message devices
+	status, out := callAs(t, d.srv, Identity{Username: "apikey:ops", Role: auth.RoleOperator}, http.MethodPost,
+		"/api/fleet/workflows/draft/execute", body)
+	if status != http.StatusOK || !strings.Contains(out, "may not message devices") {
+		t.Fatalf("run by an operator's key: %d %s", status, out)
+	}
+	// bob signed in; the body names alice
+	status, out = callAs(t, d.srv, Identity{Username: "apikey:console-bridge", Role: auth.RoleAdmin, Actor: "bob"}, http.MethodPost,
+		"/api/fleet/workflows/draft/execute", body)
+	if status != http.StatusOK || !strings.Contains(out, "bob may not message devices") {
+		t.Fatalf("run by bob naming alice: %d %s", status, out)
+	}
+	if n := len(commandsNamed(t, d.srv.db, d.id, "response.message")); n != 0 {
+		t.Fatalf("%d messages queued around the permission", n)
+	}
+	// Saving the same way is refused too
+	if status, out := callAs(t, d.srv, Identity{Username: "apikey:ops", Role: auth.RoleOperator}, http.MethodPost,
+		"/api/fleet/workflows", body); status != http.StatusForbidden {
+		t.Fatalf("save by an operator's key: %d %s", status, out)
+	}
+}
