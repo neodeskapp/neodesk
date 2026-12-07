@@ -42,7 +42,12 @@
 	import { getRuleChannels, listChannels, setRuleChannels, type ChannelName } from '#lib/api/channels.ts';
 	import { getServerStatus } from '#lib/api/dashboard.ts';
 	import WazuhRuleFields from '#lib/integrations/wazuh/WazuhRuleFields.svelte';
-	import { offerWazuhType, WAZUH_RULE_TYPE, type WazuhRuleField } from '#lib/integrations/wazuh/alerts.ts';
+	import {
+		DEFAULT_COOLDOWN_SECONDS,
+		offerWazuhType,
+		WAZUH_RULE_TYPE,
+		type WazuhRuleField
+	} from '#lib/integrations/wazuh/alerts.ts';
 	import ChannelPicker from '#lib/channels/ChannelPicker.svelte';
 	import { sameIds } from '#lib/channels/model.ts';
 	import { link } from '#lib/nav.ts';
@@ -201,7 +206,8 @@
 
 	/* ── Wazuh alerts: the type is offered when a connection imports them ── */
 
-	let wazuhImporting = $state(false);
+	/** null until the server's status says; a failed request leaves it unknown */
+	let wazuhImporting = $state<boolean | null>(null);
 	let wazuhError = $state<{ field: WazuhRuleField; value?: string } | null>(null);
 	$effect(() => {
 		const ctrl = new AbortController();
@@ -345,7 +351,7 @@
 
 	const conditionOptions = $derived([
 		...CONDITION_TYPES.map((c) => ({ value: c, label: labelFor(t, 'type', c) })),
-		...(offerWazuhType(wazuhImporting, rule?.condition_type)
+		...(offerWazuhType(!!wazuhImporting, rule?.condition_type)
 			? [{ value: WAZUH_RULE_TYPE, label: labelFor(t, 'type', WAZUH_RULE_TYPE) }]
 			: [])
 	]);
@@ -359,7 +365,11 @@
 
 <Sheet
 	title={rule ? t('automation.edit_rule') : t('automation.create_rule')}
-	subtitle={t('automation.rule_sheet_desc')}
+	subtitle={wazuhRule
+		? t('wazuh_alerts.rule_sheet_desc')
+		: dateRule
+			? t('automation.rule_sheet_desc_date')
+			: t('automation.rule_sheet_desc')}
 	status={form.status.message}
 	statusTone={form.status.state === 'error' ? 'error' : 'neutral'}
 	class="rule-sheet"
@@ -429,7 +439,12 @@
 			</ShowWhen>
 			<!-- A custom rule has no limit: comparison and threshold show for the other kinds only; a date field rule has days and no comparison -->
 			{#if wazuhRule}
-				<WazuhRuleFields bind:values={form.values.wazuh} error={wazuhError} importing={wazuhImporting} />
+				<WazuhRuleFields
+					bind:values={form.values.wazuh}
+					error={wazuhError}
+					importing={wazuhImporting}
+					cooldownSeconds={rule?.cooldown_seconds || DEFAULT_COOLDOWN_SECONDS}
+				/>
 			{/if}
 			<ShowWhen id={limitId} when={!custom && !wazuhRule}>
 				{#if !dateRule}

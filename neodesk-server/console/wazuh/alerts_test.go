@@ -218,16 +218,24 @@ type fakeRaiser struct {
 	handed   []ImportedAlert
 	fail     error
 	switched int
+	// hold holds back the alerts of these Wazuh rules, as a cooldown would
+	hold map[string]HeldBack
 }
 
-func (r *fakeRaiser) RaiseWazuh(_ context.Context, list []ImportedAlert) (int, error) {
+func (r *fakeRaiser) RaiseWazuh(_ context.Context, list []ImportedAlert) (int, map[int64]HeldBack, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.fail != nil {
-		return 0, r.fail
+		return 0, nil, r.fail
 	}
 	r.handed = append(r.handed, list...)
-	return len(list), nil
+	held := map[int64]HeldBack{}
+	for _, a := range list {
+		if h, ok := r.hold[a.RuleID]; ok {
+			held[a.RowID] = h
+		}
+	}
+	return len(list) - len(held), held, nil
 }
 
 func (r *fakeRaiser) ImportSwitchedOn(context.Context) error {

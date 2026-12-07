@@ -111,6 +111,7 @@ type ImportedAlert struct {
 	AgentID        string
 	AgentName      string
 	DeviceID       string
+	DeviceName     string
 	OrgID          string
 	Level          int
 	RuleID         string
@@ -123,10 +124,11 @@ type ImportedAlert struct {
 // AlertRaiser is what decides on imported alerts: the alert rules.
 type AlertRaiser interface {
 	// RaiseWazuh decides on each alert and answers how many alerts the
-	// rules raised. An error leaves them all to the next poll (an alert
-	// a rule raised already is refused by its external_id); a failed read
-	// of the rules is an error.
-	RaiseWazuh(ctx context.Context, alerts []ImportedAlert) (int, error)
+	// rules raised and, by row, the alerts a rule's cooldown held back.
+	// An error leaves them all to the next poll (an alert a rule raised
+	// already is refused by its external_id); a failed read of the rules
+	// is an error.
+	RaiseWazuh(ctx context.Context, alerts []ImportedAlert) (int, map[int64]HeldBack, error)
 	// ImportSwitchedOn is called with every poll: the first time it makes
 	// the default rule, then nothing.
 	ImportSwitchedOn(ctx context.Context) error
@@ -978,7 +980,7 @@ func (s *Service) raisePending(ctx context.Context, c *Connection, feed int64) (
 				continue
 			}
 			out = append(out, ImportedAlert{RowID: a.ID, Feed: a.Feed, ConnectionID: c.ID, ConnectionName: c.Name, Manager: a.Manager, AlertID: a.AlertID,
-				TimeMS: a.TimeMS, AgentID: a.AgentID, AgentName: a.AgentName, DeviceID: a.DeviceID, OrgID: org, Level: a.Level,
+				TimeMS: a.TimeMS, AgentID: a.AgentID, AgentName: a.AgentName, DeviceID: a.DeviceID, DeviceName: s.deviceName(ctx, a.DeviceID), OrgID: org, Level: a.Level,
 				RuleID: a.RuleID, Description: a.Description, Groups: a.Groups, MITRE: a.MITRE, AboutNeoDesk: a.AboutNeoDesk})
 			fit = append(fit, id)
 		}
@@ -993,9 +995,15 @@ func (s *Service) raisePending(ctx context.Context, c *Connection, feed int64) (
 		if len(out) == 0 {
 			continue
 		}
-		n, err := r.RaiseWazuh(ctx, out)
+		n, held, err := r.RaiseWazuh(ctx, out)
 		if err != nil {
 			return handed, raised, unfit, err
+		}
+		for row, h := range held {
+			if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_alerts SET held_rule = ?, held_after_ms = ? WHERE id = ? AND raise_state = ?`,
+				clip(h.RuleName, 200), max(h.AfterMS, 0), row, RaisePending); err != nil {
+				return handed, raised, unfit, err
+			}
 		}
 		if _, err := s.o.DB.Exec(ctx, `UPDATE wazuh_alerts SET raise_state = ? WHERE raise_state = ? AND id IN (`+strings.Join(fit, ",")+`)`,
 			RaiseDone, RaisePending); err != nil {
@@ -1006,6 +1014,19 @@ func (s *Service) raisePending(ctx context.Context, c *Connection, feed int64) (
 		_ = count(ctx, s.o.DB, c.ID, "raised_count", int64(n))
 	}
 	return handed, raised, unfit, nil
+}
+
+// deviceName is a device's name as the device list shows it, "" for none
+// or a device that can't be read.
+func (s *Service) deviceName(ctx context.Context, id string) string {
+	if id == "" {
+		return ""
+	}
+	var name string
+	if err := s.o.DB.QueryRow(ctx, `SELECT COALESCE(NULLIF(display_name, ''), hostname, '') FROM peers WHERE id = ?`, id).Scan(&name); err != nil {
+		return ""
+	}
+	return name
 }
 
 // fitsNow checks a row against now: its device is still linked to the

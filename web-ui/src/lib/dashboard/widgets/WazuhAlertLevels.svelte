@@ -12,6 +12,7 @@
 	import type { WidgetProps } from './types.ts';
 
 	let { widget }: WidgetProps = $props();
+	const REFRESH_MS = 60_000;
 	const uid = $props.id();
 
 	let levels = $state.raw<AlertLevels>();
@@ -30,6 +31,13 @@
 			}
 		);
 		return () => request.abort();
+	});
+	// Read again every minute while the page is in view, as new alerts come in
+	$effect(() => {
+		const timer = setInterval(() => {
+			if (document.visibilityState === 'visible') retry++;
+		}, REFRESH_MS);
+		return () => clearInterval(timer);
 	});
 	const empty = $derived(
 		!!levels && bands.every((band) => levels && bandCount(levels.last_week, band) === 0)

@@ -1,0 +1,31 @@
+{
+  "answers": [
+    {
+      "body": {
+        "json": {
+          "data": {
+            "last_day": {
+              "critical_count": 0,
+              "high_count": 1,
+              "low_count": 9,
+              "medium_count": 0
+            },
+            "last_week": {
+              "critical_count": 1,
+              "high_count": 1,
+              "low_count": 9,
+              "medium_count": 0
+            }
+          },
+          "success": true
+        },
+        "kind": "json"
+      },
+      "status": 200
+    }
+  ],
+  "request": {
+    "method": "GET",
+    "path": "/api/integrations/wazuh/alert-levels"
+  }
+}

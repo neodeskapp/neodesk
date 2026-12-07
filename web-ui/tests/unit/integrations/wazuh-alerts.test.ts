@@ -22,6 +22,7 @@ import {
 	pageOffset,
 	pollCounts,
 	pollOutcome,
+	raiseText,
 	stateView,
 	stateViews,
 	switchesOn,
@@ -71,8 +72,18 @@ function stored(over: Partial<AlertImport> = {}): AlertImport {
 
 describe('Wazuh alert import', () => {
 	it('knows every state the server answers, and gives each its own sentence', () => {
-		const go = goSource('console/wazuh/alerts_list.go');
-		const fromGo = [...go.matchAll(/out\.State(?:, out\.\w+)* = "([a-z_]+)"/g)].map((m) => m[1]);
+		// Every file of the import (alerts_*.go), and every assignment: a
+		// state set through a named constant would pass unseen, so it must
+		// be a literal
+		const dir = path.join(server, 'console/wazuh');
+		const go = fs
+			.readdirSync(dir)
+			.filter((f) => f.startsWith('alerts') && f.endsWith('.go') && !f.endsWith('_test.go'))
+			.map((f) => fs.readFileSync(path.join(dir, f), 'utf8'))
+			.join('\n');
+		const sets = [...go.matchAll(/\bout\.State(?:, out\.\w+)* = ([^\n]+)/g)].map((m) => (m[1] ?? '').trim());
+		expect(sets.filter((rhs) => !/^"[a-z_]+"/.test(rhs))).toEqual([]);
+		const fromGo = sets.map((rhs) => rhs.match(/^"([a-z_]+)"/)?.[1] ?? '');
 		expect(fromGo.length).toBeGreaterThan(10);
 		expect([...new Set(fromGo)].sort()).toEqual([...importStates].sort());
 		const keys = importStates.map((s) => stateViews[s]?.key);
@@ -98,7 +109,22 @@ describe('Wazuh alert import', () => {
 		const map = go.match(/var raiseStates = map\[int\]string\{([^}]*)\}/)?.[1] ?? '';
 		const fromGo = [...map.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
 		expect(fromGo.sort()).toEqual([...raiseStates].sort());
-		for (const s of raiseStates) expect(en.wazuh_alerts[`raise_${s}`], s).toBeTruthy();
+		for (const s of raiseStates.filter((s) => s !== 'none'))
+			expect(en.wazuh_alerts[`raise_${s}`], s).toBeTruthy();
+		// A row not for the rules names the one reason that applies
+		const none = { raise_state: 'none' as const, own_event: false, live: true };
+		const reasons = [
+			raiseText({ ...none, own_event: true }),
+			raiseText({ ...none, live: false }),
+			raiseText(none)
+		];
+		expect(reasons).toEqual([
+			'wazuh_alerts.raise_none_own',
+			'wazuh_alerts.raise_none_backfill',
+			'wazuh_alerts.raise_none_feed'
+		]);
+		for (const key of reasons) expect(en.wazuh_alerts[key.split('.')[1] ?? ''], key).toBeTruthy();
+		expect(raiseText({ ...none, raise_state: 'done', own_event: true })).toBe('wazuh_alerts.raise_done');
 	});
 
 	it("keeps the settings to the server's limits", () => {
@@ -200,9 +226,8 @@ describe('Wazuh alert import', () => {
 describe('Imported Wazuh alerts', () => {
 	it('puts levels into the bands the server counts', () => {
 		const go = goSource('console/wazuh/alerts_levels.go');
-		expect(go).toMatch(/level >= 15:\s+b\.Critical/);
-		expect(go).toMatch(/level >= 12:\s+b\.High/);
-		expect(go).toMatch(/level >= 7:\s+b\.Medium/);
+		expect(go).toMatch(/a\.level >= 15 THEN 3 WHEN a\.level >= 12 THEN 2 WHEN a\.level >= 7 THEN 1 ELSE 0/);
+		expect(go).toMatch(/case 3:\s+b\.Critical[^]*case 2:\s+b\.High[^]*case 1:\s+b\.Medium/);
 		expect([0, 6, 7, 11, 12, 14, 15, 16].map(levelBand)).toEqual([
 			'low',
 			'low',

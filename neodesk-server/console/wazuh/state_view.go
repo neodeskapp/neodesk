@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -24,6 +25,11 @@ type StateSyncView struct {
 	LastRunAgents     int             `json:"last_run_agent_count"`
 	LastRunRequests   int             `json:"last_run_request_count"`
 	Running           bool            `json:"running"`
+	// Configuration checks only: the agents whose last read found no scan
+	// in Wazuh, and when the next of them, or of the agents still
+	// waiting, is read.
+	NoScanAgentCount int             `json:"no_scan_agent_count,omitempty"`
+	NextReadAt       httpx.MilliTime `json:"next_read_at,omitempty"`
 }
 
 func (s *Service) StateSyncs(ctx context.Context, c *Connection) (map[string]StateSyncView, error) {
@@ -56,6 +62,11 @@ func (s *Service) StateSyncs(ctx context.Context, c *Connection) (map[string]Sta
 			if err != nil && !strings.Contains(err.Error(), db.Pick("no such table: peers", `relation "peers" does not exist`)) {
 				return nil, err
 			}
+			if kind == SyncSCA {
+				if err := s.scaWaiting(ctx, c, &view); err != nil {
+					return nil, err
+				}
+			}
 			switch {
 			case view.StateAgentCount > 0 || view.LastCompleteRound != 0:
 				view.State = "available"
@@ -70,6 +81,29 @@ func (s *Service) StateSyncs(ctx context.Context, c *Connection) (map[string]Sta
 		out[kind] = view
 	}
 	return out, nil
+}
+
+// scaNoScanSQL is a stored result of configuration checks without a scan.
+const scaNoScanSQL = `s.observed_ms > 0 AND s.payload LIKE '%"policies":[]%'`
+
+// scaWaiting counts the agents without a scan result and finds the next
+// read of them or of the agents still waiting for a first read.
+func (s *Service) scaWaiting(ctx context.Context, c *Connection, view *StateSyncView) error {
+	db := s.o.DB
+	var next sql.NullInt64
+	err := db.QueryRow(ctx, `SELECT COUNT(CASE WHEN `+scaNoScanSQL+` THEN 1 END),
+		MIN(CASE WHEN COALESCE(s.observed_ms, 0) = 0 OR (`+scaNoScanSQL+`) THEN `+scaDueSQL+` END)`+eligibleStateLinks(db, SyncSCA),
+		SyncSCA, c.ID, c.InventoryGen, "").Scan(&view.NoScanAgentCount, &next)
+	if err != nil {
+		if strings.Contains(err.Error(), db.Pick("no such table: peers", `relation "peers" does not exist`)) {
+			return nil
+		}
+		return err
+	}
+	if next.Valid {
+		view.NextReadAt = httpx.MilliTime(max(next.Int64, s.o.Now().Truncate(10*time.Second).Add(10*time.Second).UnixMilli()))
+	}
+	return nil
 }
 
 // A round tracks the links eligible when it starts. New links join the

@@ -8,6 +8,8 @@
 import type { Alert, AlertRule, RuleBody } from '#lib/api/automation.ts';
 import { checkAddresses } from '#lib/channels/model.ts';
 import {
+	ruleDescriptionText,
+	ruleNameText,
 	WAZUH_RULE_TYPE,
 	wazuhRulePart,
 	wazuhRuleValues,
@@ -151,8 +153,9 @@ export interface RuleValues {
 
 export function ruleValues(r: AlertRule | null): RuleValues {
 	return {
-		name: r?.name ?? '',
-		description: r?.description ?? '',
+		// The server's default Wazuh rule opens in the reader's language
+		name: ruleNameText(r?.name ?? ''),
+		description: ruleDescriptionText(r?.description ?? ''),
 		condition_type: r?.condition_type || 'cpu_usage',
 		condition_op: r?.condition_op || 'gt',
 		condition_value: r ? r.condition_value : null,

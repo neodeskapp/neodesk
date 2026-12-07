@@ -9,6 +9,7 @@
 	import { longOffRules } from '#lib/maintenance/rule-snooze.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
+	import { ruleNameText } from '#lib/integrations/wazuh/alerts.ts';
 
 	let { rules, onopen }: { rules: AlertRule[]; onopen?: (rule: AlertRule) => void } = $props();
 
@@ -24,9 +25,9 @@
 			{#each off as r (r.id)}
 				<li>
 					{#if onopen}
-						<Button variant="link" onclick={() => onopen(r)}>{r.name}</Button>
+						<Button variant="link" onclick={() => onopen(r)}>{ruleNameText(r.name)}</Button>
 					{:else}
-						{r.name}
+						{ruleNameText(r.name)}
 					{/if}
 				</li>
 			{/each}

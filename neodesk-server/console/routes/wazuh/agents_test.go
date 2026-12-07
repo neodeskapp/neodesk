@@ -297,6 +297,13 @@ func checkLinkedDeviceGolden(t *testing.T, res routetest.Answer, connectionID st
 		}
 		agent[key] = "<time>"
 	}
+	// The next read of the configuration checks is the scheduler's next slot
+	if state, ok := agent["state"].(map[string]any); ok {
+		if next, ok := state["sca_next_at"].(string); !ok || next == "" {
+			t.Fatalf("an agent waiting for its configuration checks names no next read: %+v", state)
+		}
+		state["sca_next_at"] = "<time>"
+	}
 	states, ok := got["agent_states"].([]any)
 	if !ok || len(states) != 1 || states[0].(map[string]any)["connection_id"] != connectionID {
 		t.Fatalf("wanted the agent state of the connection: %+v", got["agent_states"])

@@ -1,0 +1,105 @@
+{
+  "answers": [
+    {
+      "body": {
+        "json": {
+          "data": {
+            "agent_states": [
+              {
+                "agent_id": "001",
+                "code": "",
+                "connection_id": "<id>",
+                "connection_name": "Fernhill",
+                "left_in_wazuh": [],
+                "message": "",
+                "requested_at": null,
+                "requested_by": "",
+                "run_id": 0,
+                "state": "disconnected",
+                "task_id": 0,
+                "updated_at": null,
+                "version": ""
+              }
+            ],
+            "agent_sync_enabled": true,
+            "agents": [
+              {
+                "agent_id": "001",
+                "agent_version": "<version>",
+                "alerts": {
+                  "importing": true,
+                  "last_day": {
+                    "critical_count": 0,
+                    "high_count": 1,
+                    "low_count": 9,
+                    "medium_count": 0
+                  },
+                  "last_week": {
+                    "critical_count": 1,
+                    "high_count": 1,
+                    "low_count": 9,
+                    "medium_count": 0
+                  },
+                  "total_count": 4
+                },
+                "connection_id": "<id>",
+                "connection_name": "Fernhill",
+                "dashboard_url": "",
+                "device_id": "PC3",
+                "device_name": "",
+                "first_seen_at": "<at>",
+                "gone_at": null,
+                "group_config": "not synced",
+                "groups": [],
+                "hidden_count": 0,
+                "ip": "any",
+                "label_device_id": "",
+                "label_read_at": null,
+                "last_keepalive_at": null,
+                "last_seen_at": "<at>",
+                "link_kind": "manual",
+                "linked_at": "<at>",
+                "linked_by": "e2e_super_admin",
+                "manager": false,
+                "name": "pc-label-01",
+                "node": "unknown",
+                "org_id": "<id>",
+                "os": {
+                  "arch": "",
+                  "name": "",
+                  "platform": "",
+                  "version": ""
+                },
+                "outdated": false,
+                "register_ip": "any",
+                "registered_at": "<at>",
+                "state": {
+                  "inventory": null,
+                  "inventory_at": null,
+                  "inventory_state": "manager_unknown",
+                  "sca": null,
+                  "sca_at": null,
+                  "sca_next_at": "<at>",
+                  "sca_state": "awaiting_sync",
+                  "vulnerabilities": null,
+                  "vulnerabilities_at": null,
+                  "vulnerabilities_state": "manager_unknown"
+                },
+                "status": "never_connected",
+                "version": ""
+              }
+            ],
+            "device_id": "PC3"
+          },
+          "success": true
+        },
+        "kind": "json"
+      },
+      "status": 200
+    }
+  ],
+  "request": {
+    "method": "GET",
+    "path": "/api/devices/PC3/wazuh"
+  }
+}

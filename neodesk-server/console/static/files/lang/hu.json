@@ -4266,7 +4266,8 @@
     "comment_delete_title": "Törli ezt a megjegyzést?",
     "comment_delete_confirm": "A megjegyzés mindenki számára eltűnik, aki látja ezt a jegyet. A szövegét sehol nem őrizzük meg.",
     "comment_saved": "Megjegyzés mentve.",
-    "comment_deleted": "Megjegyzés törölve."
+    "comment_deleted": "Megjegyzés törölve.",
+    "created_by_alert": "NeoDesk-riasztás #{id}"
   },
   "activity": {
     "title": "Tevékenységfigyelés",
@@ -4493,7 +4494,9 @@
     "reading_date_past": "{field}: {date} ({days} késés)",
     "reading_date_restricted": "{field}: {days} belül esedékes (a dátum korlátozott)",
     "reading_date_restricted_today": "{field}: ma vagy korábban esedékes (a dátum korlátozott)",
-    "rule_effect_date": "A dátumszabályokat mentéskor, majd naponta egyszer ellenőrizzük."
+    "rule_effect_date": "A dátumszabályokat mentéskor, majd naponta egyszer ellenőrizzük.",
+    "rule_sheet_desc_date": "Riasztást ad, ha egy eszköz dátummezője az Ön által megadott napokon belülre kerül.",
+    "page_description_wazuh": "A Wazuh-riasztás típusú szabályok riasztást hoznak létre, ha a NeoDesk egy megfelelő riasztást importál a Wazuhból."
   },
   "file_transfer": {
     "download": "Letöltés",
@@ -10695,7 +10698,8 @@
     "framing_newline": "Sortörés",
     "framing_hint": "Válaszd a bájtszámlálást, ha a hossz az üzenet elejére kerül, vagy a sortörést az olyan fogadókhoz, amelyek soronként egy üzenetet olvasnak, például a Wazuh 4.x kezelőhöz.",
     "header": "Syslog-fejléc",
-    "header_hint": "Válaszd az RFC 5424-et, ha a fogadó támogatja, vagy az RFC 3164-et a neodesk programnevű BSD syslog-fejléchez. Az RFC 3164 időbélyege UTC-ben van."
+    "header_hint": "Válaszd az RFC 5424-et, ha a fogadó támogatja, vagy az RFC 3164-et a neodesk programnevű BSD syslog-fejléchez. Az RFC 3164 időbélyege UTC-ben van.",
+    "status_skipped": "Kihagyva"
   },
   "mailintake": {
     "title": "Jegyek e-mailben",
@@ -12040,7 +12044,8 @@
     "index_vulnerabilities": "Sebezhetőségek",
     "index_inventory": "Leltár",
     "setup_docs": "Mit hoz létre a NeoDesk a Wazuhban",
-    "object_pending": "Lehet, hogy létezik a Wazuhban"
+    "object_pending": "Lehet, hogy létezik a Wazuhban",
+    "delivery_skipped_from_wazuh": "Nincs elküldve: egy olyan riasztásból következik, amelyet a NeoDesk a Wazuhból olvasott be, így csak visszajönne."
   },
   "wazuh_pack": {
     "title": "Wazuh-tartalomcsomag",
@@ -12322,7 +12327,14 @@
     "widget": "Legsérülékenyebb eszközök",
     "widget_help": "Az eszközök sorrendjét a kritikus, majd a magas súlyosságú sérülékenységek száma határozza meg.",
     "widget_empty": "Egyik látható eszközön sincs kritikus vagy magas súlyosságú találat.",
-    "release_fields": "A feloldott mezők tárolt értékei törlődnek. A definíciók szerkeszthetők maradnak, és a csoportok és szabályok továbbra is használhatják a beállított alapértéket."
+    "release_fields": "A feloldott mezők tárolt értékei törlődnek. A definíciók szerkeszthetők maradnak, és a csoportok és szabályok továbbra is használhatják a beállított alapértéket.",
+    "sca_no_scan_next": "A Wazuhnak még nincs vizsgálati eredménye ehhez az ügynökhöz. A NeoDesk ekkor kérdez újra: {time}.",
+    "sca_awaiting_next": "A NeoDesk még nem olvasta be ennek az ügynöknek a konfiguráció-ellenőrzéseit. Ekkor olvassa be: {time}.",
+    "sca_no_scan_agents": "Wazuh-vizsgálati eredmény nélküli ügynökök: {count}. A NeoDesk ekkor kérdez újra: {time}.",
+    "sca_next_read": "A várakozó ügynökök következő beolvasása: {time}.",
+    "read_now": "Olvasás most",
+    "read_done": "Beolvasott ügynökök: {count}. A többit a NeoDesk a következő percekben olvassa be.",
+    "read_failed": "A Wazuh hibával válaszolt: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12378,7 +12390,7 @@
     "min_level": "Legalacsonyabb szint",
     "min_level_hint": "Az ennél alacsonyabb Wazuh-szintű riasztások nem kerülnek beolvasásra. {min} és {max} között.",
     "keep_days": "Megőrzés napokban",
-    "keep_days_hint": "Az ennél régebbi importált riasztások törlődnek. {min} és {max} nap között.",
+    "keep_days_hint": "Az ennél régebbi importált riasztások törlődnek, és a legrégebbiek is, ha egy kapcsolatnál több mint {cap} van. {min} és {max} nap között.",
     "backfill": "Visszamenőleg beolvasott órák bekapcsoláskor",
     "backfill_hint": "A bekapcsolás előtti legfeljebb ennyi óra riasztásai is beolvasásra kerülnek. Megmaradnak, és soha nem váltanak ki NeoDesk-riasztást. {min} és {max} között.",
     "reach": "Újraolvasási ablak",
@@ -12391,7 +12403,7 @@
     "state_no_indexer": "A riasztások a Wazuh indexelőjéből kerülnek beolvasásra. Adja meg a címét, a felhasználóját és a jelszavát a kapcsolat beállításaiban.",
     "state_no_agents": "Egy szervezet kapcsolata csak a saját ügynökei riasztásait importálja. Előbb kapcsolja be az ügynökszinkronizálást.",
     "state_no_group": "Egy szervezet kapcsolata csak a saját ügynökei riasztásait importálja. Előbb adja meg az ügynökei Wazuh-ügynökcsoportját.",
-    "state_no_manager": "Még semmi nem kerül beolvasásra, mert a manager neve nem ismert. Futtassa a kapcsolattesztet, vagy várja meg a következő ügynökszinkronizálást.",
+    "state_no_manager": "Még semmi nem kerül beolvasásra, mert a manager neve nem ismert. Futtassa a kapcsolattesztet, hogy beolvassa.",
     "state_waiting_agents": "Semmi nem kerül beolvasásra, amíg egy ügynökszinkronizálás be nem fejeződik. Indítsa el az Ügynökök részben, vagy várja meg a következőt.",
     "state_waiting": "Az importálás be van kapcsolva. Az első olvasás 15 másodpercen belül indul.",
     "state_ok": "Az importálás naprakész.",
@@ -12409,7 +12421,6 @@
     "stored": "Megőrzött riasztások",
     "imported": "Importálva",
     "about_neodesk": "NeoDesk-eseményekről",
-    "raised": "A riasztási szabályok ellenőrizték",
     "pending": "A riasztási szabályokra vár",
     "work_failed": "Sikertelen további lépések",
     "read_now": "Olvasás most",
@@ -12448,7 +12459,6 @@
     "times": "{count} alkalommal",
     "until": "–",
     "raise": "NeoDesk-riasztás",
-    "raise_none": "Nem a riasztási szabályoknak: a bekapcsolás előttről olvasva, vagy ennek a szervernek a saját eseményeiről",
     "raise_pending": "A riasztási szabályokra vár",
     "raise_done": "A riasztási szabályok ellenőrizték",
     "raise_unfit": "Nincs ellenőrizve: az eszköze vagy a szervezete megváltozott, mielőtt sorra került",
@@ -12498,6 +12508,19 @@
     "rule_brake": "Legfeljebb riasztás óránként",
     "rule_brake_hint": "Az a szabály, amely egy órán belül többet vált ki, szünetelteti magát, és erről egy riasztást vált ki. Szüneteltetve marad, amíg valaki nem folytatja.",
     "rule_brake_invalid": "Adjon meg egy egész számot 1 és {max} között.",
-    "rule_fix": "Ellenőrizze a Wazuh-riasztás mezőit."
+    "rule_fix": "Ellenőrizze a Wazuh-riasztás mezőit.",
+    "held_back": "A várakozási idő visszatartotta: a(z) {rule} {duration} korábban riasztást váltott ki ugyanarra az eszközre és Wazuh-szabályra.",
+    "raise_none_own": "Nem a riasztási szabályoknak: ennek a szervernek egy eseményéről szól.",
+    "raise_none_backfill": "Nem a riasztási szabályoknak: az importálás bekapcsolása előttről olvasva.",
+    "raise_none_feed": "Nincs ellenőrizve: a kapcsolat címe vagy ügynökcsoportja megváltozott, mielőtt sorra került volna.",
+    "rule_cooldown": "Egy riasztás után ez a szabály {duration} ideig (a várakozási ideje) nem vált ki újabb riasztást ugyanarra az eszközre és Wazuh-szabályra. Egy másik Wazuh-szabály riasztása az eszközön ettől még kivált egyet.",
+    "rule_sheet_desc": "Riasztást vált ki, ha a NeoDesk olyan Wazuh-riasztást importál, amely megfelel az itt megadottaknak.",
+    "default_rule_name": "12-es vagy magasabb szintű Wazuh-riasztás",
+    "default_rule_description": "Akkor jött létre, amikor az első Wazuh-kapcsolat elkezdte beolvasni a riasztásokat.",
+    "reading": "Wazuh-szabály: {rule}, szint: {level}, eszköz: {device}: {description}",
+    "reading_no_device": "Wazuh-szabály: {rule}, szint: {level}: {description}",
+    "ticket_text": "A Wazuh kiváltotta a(z) {rule} szabályt ({level}. szint) ezen: {device}, ekkor: {time}:\n{description}\n\nNeoDesk riasztási szabály: {name}.",
+    "nothing_newer": "Nincs újabb ennél: {time}",
+    "capped": "A legrégebbi riasztások törlődtek ekkor: {time}. Egy kapcsolat legfeljebb {max} riasztást tart meg."
   }
 }

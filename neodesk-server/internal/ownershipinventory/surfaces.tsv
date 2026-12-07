@@ -971,6 +971,7 @@ console-http	POST /api/integrations/wazuh/connections/{id}/events/test	console/r
 console-http	POST /api/integrations/wazuh/connections/{id}/fields	console/routes/wazuh/agents.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/pack/install	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/pack/uninstall	console/routes/wazuh/routes.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/sca/read	console/routes/wazuh/agents.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/setup	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/suggestions/confirm	console/routes/wazuh/agents.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/suggestions/reject	console/routes/wazuh/agents.go	platform

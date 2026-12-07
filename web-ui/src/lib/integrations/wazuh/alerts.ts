@@ -11,10 +11,12 @@ import {
 	type AlertImport,
 	type AlertImportInput,
 	type AlertPollResult,
+	type ImportedAlert,
 	type ImportSetting,
 	type ImportState,
 	type LevelBands
 } from '#lib/api/wazuh-alerts.ts';
+import { t } from '#lib/i18n/i18n.svelte.ts';
 
 export type Tone = 'info' | 'ok' | 'warning' | 'danger';
 
@@ -123,6 +125,19 @@ export function switchesOn(stored: AlertImport, v: ImportValues): boolean {
 
 export const bands = ['critical', 'high', 'medium', 'low'] as const;
 export type Band = (typeof bands)[number];
+
+/**
+ * The key of what the alert rules did with an imported alert. A row not
+ * for the rules names the one reason that applies: an alert about this
+ * server's own events, one read from before the switch-on, or one that
+ * waited while the connection's address or agent group changed.
+ */
+export function raiseText(alert: Pick<ImportedAlert, 'raise_state' | 'own_event' | 'live'>): string {
+	if (alert.raise_state !== 'none') return `wazuh_alerts.raise_${alert.raise_state}`;
+	if (alert.own_event) return 'wazuh_alerts.raise_none_own';
+	if (!alert.live) return 'wazuh_alerts.raise_none_backfill';
+	return 'wazuh_alerts.raise_none_feed';
+}
 
 /** The band of a Wazuh level, as the server counts: 15 and up, 12 to 14, 7 to 11, 0 to 6 */
 export function levelBand(level: number): Band {
@@ -248,6 +263,35 @@ export function localInput(value: string | undefined): string {
 /* ── The alert rule type "Wazuh alert" ── */
 
 export const WAZUH_RULE_TYPE = 'wazuh_alert';
+
+/**
+ * The rule the server makes with the first import, as it names and
+ * describes it (console/alerts DefaultWazuhRuleName and
+ * DefaultWazuhRuleDescription). While the rule keeps them, they show in
+ * the reader's language; a name or description an admin wrote stays.
+ */
+export const DEFAULT_WAZUH_RULE = {
+	name: 'Wazuh alert of level 12 or higher',
+	description: 'Made when the first Wazuh connection started reading alerts.'
+} as const;
+
+/** A rule's name in the reader's language when it is the server's default rule's name */
+export function ruleNameText(name: string): string {
+	return name === DEFAULT_WAZUH_RULE.name ? t('wazuh_alerts.default_rule_name') : name;
+}
+
+/** A rule's description in the reader's language when it is the server's default rule's */
+export function ruleDescriptionText(description: string): string {
+	return description === DEFAULT_WAZUH_RULE.description
+		? t('wazuh_alerts.default_rule_description')
+		: description;
+}
+
+/** The most imported alerts NeoDesk keeps per connection (console/wazuh MaxAlertRows) */
+export const MAX_STORED_ALERTS = 200_000;
+
+/** A rule's cooldown when it sets none (console/alerts DefaultCooldownSecs) */
+export const DEFAULT_COOLDOWN_SECONDS = 300;
 export const DEFAULT_BRAKE = 60;
 export const MAX_BRAKE = 10_000;
 export const MAX_LIST = 50;

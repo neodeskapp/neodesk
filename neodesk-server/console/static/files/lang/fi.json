@@ -4266,7 +4266,8 @@
     "comment_delete_title": "Poistetaanko tämä kommentti?",
     "comment_delete_confirm": "Kommentti poistuu kaikilta, jotka näkevät tämän tiketin. Sen tekstiä ei säilytetä missään.",
     "comment_saved": "Kommentti tallennettu.",
-    "comment_deleted": "Kommentti poistettu."
+    "comment_deleted": "Kommentti poistettu.",
+    "created_by_alert": "NeoDesk-hälytys #{id}"
   },
   "activity": {
     "title": "Toiminnan seuranta",
@@ -4493,7 +4494,9 @@
     "reading_date_past": "{field}: {date} ({days} myöhässä)",
     "reading_date_restricted": "{field}: erääntyy {days} kuluessa (päivämäärä on rajattu)",
     "reading_date_restricted_today": "{field}: erääntyy tänään tai aiemmin (päivämäärä on rajattu)",
-    "rule_effect_date": "Päivämääräsäännöt tarkistetaan tallennettaessa ja sen jälkeen kerran päivässä."
+    "rule_effect_date": "Päivämääräsäännöt tarkistetaan tallennettaessa ja sen jälkeen kerran päivässä.",
+    "rule_sheet_desc_date": "Luo hälytyksen, kun laitteen päivämääräkenttä on asettamiesi päivien sisällä.",
+    "page_description_wazuh": "Wazuh-hälytys-tyyppiset säännöt luovat hälytyksen, kun NeoDesk tuo Wazuhista sopivan hälytyksen."
   },
   "file_transfer": {
     "download": "Lataa",
@@ -10695,7 +10698,8 @@
     "framing_newline": "Rivinvaihto",
     "framing_hint": "Valitse tavulaskenta, kun viestin pituus ilmoitetaan alussa, tai rivinvaihto, kun vastaanotin lukee yhden viestin riviltä, kuten Wazuh 4.x -hallintapalvelin.",
     "header": "Syslog-otsake",
-    "header_hint": "Valitse RFC 5424 sitä tukeville vastaanottimille tai RFC 3164 BSD-syslog-otsakkeelle, jonka ohjelmanimi on neodesk. RFC 3164 -aikaleima on UTC-ajassa."
+    "header_hint": "Valitse RFC 5424 sitä tukeville vastaanottimille tai RFC 3164 BSD-syslog-otsakkeelle, jonka ohjelmanimi on neodesk. RFC 3164 -aikaleima on UTC-ajassa.",
+    "status_skipped": "Ohitettu"
   },
   "mailintake": {
     "title": "Tiketit sähköpostilla",
@@ -12040,7 +12044,8 @@
     "index_vulnerabilities": "Haavoittuvuudet",
     "index_inventory": "Inventaario",
     "setup_docs": "Mitä NeoDesk luo Wazuhiin",
-    "object_pending": "Saattaa olla olemassa Wazuhissa"
+    "object_pending": "Saattaa olla olemassa Wazuhissa",
+    "delivery_skipped_from_wazuh": "Ei lähetetty: se seuraa hälytyksestä, jonka NeoDesk luki Wazuhista, joten se vain palaisi takaisin."
   },
   "wazuh_pack": {
     "title": "Wazuhin sisältöpaketti",
@@ -12098,7 +12103,7 @@
   "wazuh_agents": {
     "security": "Tietoturva",
     "agents": "Wazuh-agentit",
-    "agent": "Wazuh agentti",
+    "agent": "Wazuh-agentti",
     "agent_id": "Agentin tunnus",
     "name": "Nimi",
     "connection": "Wazuh-yhteys",
@@ -12322,7 +12327,14 @@
     "widget": "Haavoittuvimmat laitteet",
     "widget_help": "Laitteet järjestetään kriittisten ja sitten vakavien haavoittuvuuksien määrän mukaan.",
     "widget_empty": "Näkyvillä laitteilla ei ole kriittisiä tai vakavia havaintoja.",
-    "release_fields": "Vapautettujen kenttien tallennetut arvot poistetaan. Määrityksiä voi edelleen muokata ja mahdollinen oletusarvo on yhä ryhmien ja sääntöjen käytettävissä."
+    "release_fields": "Vapautettujen kenttien tallennetut arvot poistetaan. Määrityksiä voi edelleen muokata ja mahdollinen oletusarvo on yhä ryhmien ja sääntöjen käytettävissä.",
+    "sca_no_scan_next": "Wazuhilla ei ole vielä tarkistuksen tulosta tälle agentille. NeoDesk kysyy uudelleen {time}.",
+    "sca_awaiting_next": "NeoDesk ei ole vielä lukenut tämän agentin määritystarkistuksia. Se lukee ne {time}.",
+    "sca_no_scan_agents": "Agentit, joilla ei vielä ole tarkistuksen tulosta Wazuhissa: {count}. NeoDesk kysyy uudelleen {time}.",
+    "sca_next_read": "Odottavien agenttien seuraava luku: {time}.",
+    "read_now": "Lue nyt",
+    "read_done": "Luetut agentit: {count}. NeoDesk lukee loput seuraavien minuuttien aikana.",
+    "read_failed": "Wazuh vastasi virheellä: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12378,7 +12390,7 @@
     "min_level": "Alin taso",
     "min_level_hint": "Tätä Wazuh-tasoa alempia hälytyksiä ei lueta. {min}–{max}.",
     "keep_days": "Säilytys päivinä",
-    "keep_days_hint": "Tätä vanhemmat tuodut hälytykset poistetaan. {min}–{max} päivää.",
+    "keep_days_hint": "Tätä vanhemmat tuodut hälytykset poistetaan, samoin vanhimmat, kun yhteydellä on yli {cap}. {min}–{max} päivää.",
     "backfill": "Taaksepäin luettavat tunnit käyttöönotossa",
     "backfill_hint": "Myös enintään näin monta tuntia ennen käyttöönottoa syntyneet hälytykset luetaan. Ne säilytetään eivätkä ne koskaan nosta NeoDesk-hälytystä. {min}–{max}.",
     "reach": "Uudelleenluvun ikkuna",
@@ -12391,7 +12403,7 @@
     "state_no_indexer": "Hälytykset luetaan Wazuhin indeksoijasta. Anna sen osoite, käyttäjä ja salasana yhteyden asetuksissa.",
     "state_no_agents": "Organisaation yhteys tuo vain omien agenttiensa hälytykset. Ota ensin agenttien synkronointi käyttöön.",
     "state_no_group": "Organisaation yhteys tuo vain omien agenttiensa hälytykset. Anna ensin sen agenttien Wazuh-agenttiryhmä.",
-    "state_no_manager": "Mitään ei vielä lueta, koska managerin nimeä ei tunneta. Suorita yhteystesti tai odota seuraavaa agenttien synkronointia.",
+    "state_no_manager": "Mitään ei vielä lueta, koska managerin nimeä ei tunneta. Suorita yhteystesti, niin nimi luetaan.",
     "state_waiting_agents": "Mitään ei lueta, ennen kuin agenttien synkronointi on valmis. Käynnistä se kohdassa Agentit tai odota seuraavaa.",
     "state_waiting": "Tuonti on käytössä. Ensimmäinen luku alkaa 15 sekunnin kuluessa.",
     "state_ok": "Tuonti on ajan tasalla.",
@@ -12409,7 +12421,6 @@
     "stored": "Säilytetyt hälytykset",
     "imported": "Tuotu",
     "about_neodesk": "NeoDesk-tapahtumista",
-    "raised": "Hälytyssääntöjen tarkistamat",
     "pending": "Odottaa hälytyssääntöjä",
     "work_failed": "Epäonnistuneet jatkovaiheet",
     "read_now": "Lue nyt",
@@ -12448,7 +12459,6 @@
     "times": "{count} kertaa",
     "until": "–",
     "raise": "NeoDesk-hälytys",
-    "raise_none": "Ei hälytyssäännöille: luettu ajalta ennen käyttöönottoa tai koskee tämän palvelimen omia tapahtumia",
     "raise_pending": "Odottaa hälytyssääntöjä",
     "raise_done": "Hälytyssääntöjen tarkistama",
     "raise_unfit": "Ei tarkistettu: sen laite tai organisaatio muuttui ennen sen vuoroa",
@@ -12498,6 +12508,19 @@
     "rule_brake": "Hälytyksiä enintään tunnissa",
     "rule_brake_hint": "Sääntö, joka nostaa tunnissa enemmän, keskeyttää itsensä ja nostaa siitä yhden hälytyksen. Se pysyy keskeytettynä, kunnes joku jatkaa sitä.",
     "rule_brake_invalid": "Anna kokonaisluku väliltä 1–{max}.",
-    "rule_fix": "Tarkista Wazuh-hälytyksen kentät."
+    "rule_fix": "Tarkista Wazuh-hälytyksen kentät.",
+    "held_back": "Odotusaika pidätti: {rule} nosti hälytyksen samasta laitteesta ja Wazuh-säännöstä {duration} aiemmin.",
+    "raise_none_own": "Ei hälytyssäännöille: koskee tämän palvelimen tapahtumaa.",
+    "raise_none_backfill": "Ei hälytyssäännöille: luettu ajalta ennen tuonnin käyttöönottoa.",
+    "raise_none_feed": "Ei tarkistettu: yhteyden osoite tai agenttiryhmä muuttui ennen sen vuoroa.",
+    "rule_cooldown": "Hälytyksen jälkeen tämä sääntö ei nosta toista hälytystä samasta laitteesta ja Wazuh-säännöstä {duration} aikana (sen odotusaika). Toisen Wazuh-säännön hälytys samalla laitteella nostaa silti hälytyksen.",
+    "rule_sheet_desc": "Nostaa hälytyksen, kun NeoDesk tuo Wazuh-hälytyksen, joka vastaa tässä asettamaasi.",
+    "default_rule_name": "Wazuh-hälytys tasolla 12 tai korkeammalla",
+    "default_rule_description": "Luotu, kun ensimmäinen Wazuh-yhteys alkoi lukea hälytyksiä.",
+    "reading": "Wazuh-sääntö {rule}, taso {level}, laitteessa {device}: {description}",
+    "reading_no_device": "Wazuh-sääntö {rule}, taso {level}: {description}",
+    "ticket_text": "Wazuh nosti säännön {rule} (taso {level}) laitteessa {device} {time}:\n{description}\n\nNeoDeskin hälytyssääntö: {name}.",
+    "nothing_newer": "Ei mitään uudempaa kuin {time}",
+    "capped": "Vanhimmat hälytykset poistettiin {time}: yhteys säilyttää enintään {max}."
   }
 }

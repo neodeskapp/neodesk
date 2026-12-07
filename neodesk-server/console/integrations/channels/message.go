@@ -141,6 +141,18 @@ func (o Options) words(lang string) words {
 	return words{lang: lang, b: b}
 }
 
+// word is a stored value in the channel's words (prefix + value, like
+// "tickets.status_open"), the value itself when the language has none.
+func (w words) word(prefix, value string) string {
+	if value == "" {
+		return ""
+	}
+	if text := w.say(prefix + value); text != "" {
+		return text
+	}
+	return value
+}
+
 // say is the text of key with each {name} of pairs filled in.
 func (w words) say(key string, pairs ...string) string {
 	if w.b != nil {
@@ -325,6 +337,10 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 			if text, ok := r.Text(w.say, reader); ok {
 				m.Text = text
 			}
+		} else if r, ok := wazuhReadingOf(data, device); ok {
+			if text, ok := r.Text(w.say, reader); ok {
+				m.Text = text
+			}
 		}
 		deviceFact()
 		severity()
@@ -362,8 +378,8 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 		} else if ev.Type == integrations.TicketCreated {
 			m.Text = str(data["description"])
 		}
-		fact("status", str(data["status"]))
-		fact("priority", str(data["priority"]))
+		fact("status", w.word("tickets.status_", str(data["status"])))
+		fact("priority", w.word("tickets.priority_", str(data["priority"])))
 		deviceFact()
 	case integrations.SessionStarted, integrations.SessionEnded:
 		from := str(data["from_name"])
@@ -446,6 +462,36 @@ func readingOf(data map[string]any) (alertreading.Reading, bool) {
 		return alertreading.Reading{}, false
 	}
 	return alertreading.Reading{Metric: metric, Op: op, Value: value, Threshold: threshold}, true
+}
+
+// wazuhReadingOf is the Wazuh alert an alert.raised event came from (its
+// member "wazuh"), on the device as the message names it; ok is false
+// for another event.
+func wazuhReadingOf(data map[string]any, device string) (alertreading.WazuhReading, bool) {
+	if data["metric"] != "wazuh_alert" {
+		return alertreading.WazuhReading{}, false
+	}
+	w, ok := data["wazuh"].(map[string]any)
+	if !ok {
+		return alertreading.WazuhReading{}, false
+	}
+	rule := str(w["rule_id"])
+	var level int
+	switch v := w["level"].(type) {
+	case int:
+		level = v
+	case float64:
+		level = int(v)
+	default:
+		return alertreading.WazuhReading{}, false
+	}
+	if rule == "" {
+		return alertreading.WazuhReading{}, false
+	}
+	if device == "" {
+		device = str(w["agent_name"])
+	}
+	return alertreading.WazuhReading{Rule: rule, Level: level, Device: device, Description: str(w["description"])}, true
 }
 
 // maxSummaryLines is how many alerts of a quiet-hours summary a channel

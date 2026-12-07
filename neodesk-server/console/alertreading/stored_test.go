@@ -16,6 +16,8 @@ func TestStoredReadingsComeBackInTheReadersWords(t *testing.T) {
 		"automation.reading_gt":              "{metric}: {value}, über {threshold}",
 		"automation.reading_date_ahead":      "{field}: {date} (noch {days})",
 		"automation.reading_date_restricted": "{field}: fällig in {days} (das Datum ist geschützt)",
+		"wazuh_alerts.reading":               "Wazuh-Regel {rule}, Stufe {level}, auf {device}: {description}",
+		"wazuh_alerts.reading_no_device":     "Wazuh-Regel {rule}, Stufe {level}: {description}",
 	})
 	reader := humanize.ForAccount(humanize.Account{Language: "de", Formats: "de-DE", Zone: time.UTC})
 	for _, c := range []struct {
@@ -26,6 +28,11 @@ func TestStoredReadingsComeBackInTheReadersWords(t *testing.T) {
 		{"zero value", (&Reading{Metric: "cpu_usage", Op: "gt", Value: 0, Threshold: -1}).Store(), "CPU-Auslastung (%): 0, über -1", true},
 		{"date", (&DateReading{Field: "Garantieende", Date: "2027-01-05", Left: 33, Days: 60}).Store(), "Garantieende: 05.01.2027 (noch 33 Tg.)", true},
 		{"restricted date", (&DateReading{Field: "Garantieende", Days: 60}).Store(), "Garantieende: fällig in 60 Tg. (das Datum ist geschützt)", true},
+		{"wazuh", (&WazuhReading{Rule: "5712", Level: 10, Device: "ndlab-linux (523280558)", Description: "sshd: brute force"}).Store(),
+			"Wazuh-Regel 5712, Stufe 10, auf ndlab-linux (523280558): sshd: brute force", true},
+		{"wazuh without a device", (&WazuhReading{Rule: "5712", Level: 10, Description: "sshd: brute force"}).Store(),
+			"Wazuh-Regel 5712, Stufe 10: sshd: brute force", true},
+		{"wazuh without a level", `{"kind":"wazuh","wazuh_rule":"5712"}`, "", false},
 		{"none", (*Reading)(nil).Store(), "", false},
 		{"not JSON", "Rule: cpu_usage = 92.5 (gt 90)", "", false},
 		{"unknown kind", `{"kind":"other"}`, "", false},

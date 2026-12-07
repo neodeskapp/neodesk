@@ -14,7 +14,14 @@
 	import Select from '#lib/ui/Select.svelte';
 	import States from '#lib/ui/States.svelte';
 	import Time from '#lib/ui/Time.svelte';
-	import { findingSearch, listOffset, listQuery, referenceLinks, stateView } from './device-state.ts';
+	import {
+		findingSearch,
+		hasScore,
+		listOffset,
+		listQuery,
+		referenceLinks,
+		stateView
+	} from './device-state.ts';
 
 	let {
 		id,
@@ -172,10 +179,12 @@
 									<dt>{t('wazuh_state.severity')}</dt>
 									<dd>{t(`wazuh_state.${item.severity || 'unknown'}`)}</dd>
 								</div>
-								<div>
-									<dt>{t('wazuh_state.score')}</dt>
-									<dd>{formatNumber(item.score)}</dd>
-								</div>
+								{#if hasScore(item)}
+									<div>
+										<dt>{t('wazuh_state.score')}</dt>
+										<dd>{formatNumber(item.score)}</dd>
+									</div>
+								{/if}
 								<div>
 									<dt>{t('wazuh_state.package')}</dt>
 									<dd title={item.package_name}>{item.package_name || '—'}</dd>
