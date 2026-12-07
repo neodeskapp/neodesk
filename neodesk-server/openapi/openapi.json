@@ -24174,7 +24174,7 @@
    "get": {
     "operationId": "wazuhFields",
     "summary": "Show the kept device fields",
-    "description": "The device fields the connection keeps.",
+    "description": "The device fields the connection keeps, and in visible_to_device_view the security and inventory fields that everyone who can see a device reads once the connection keeps them.",
     "tags": [
      "wazuh"
     ],
@@ -129471,7 +129471,7 @@
      },
      "visible_to_device_view": {
       "type": "array",
-      "description": "The additional selected field keys from this take-up request. Everyone who can see the device can read these fields.",
+      "description": "Fields that everyone who can see the device can read once the connection keeps them. Reading the fields lists all four, so the console can name them before an administrator confirms; a take-up answer lists the ones its request selected.",
       "items": {
        "type": "string",
        "enum": [

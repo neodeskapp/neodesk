@@ -53,15 +53,19 @@
 	<form onsubmit={save}>
 		{#each stateKinds as kind (kind)}
 			{@const state = connection.state_sync?.[kind]}
+			{@const on = changes[kind] ?? connection.sync[kind]}
 			<div class="sync-kind">
 				<Switch
-					label={t(`wazuh_state.${kind}`)}
-					checked={changes[kind] ?? connection.sync[kind]}
+					label={t(kind === 'sca' ? 'wazuh_state.sync_sca' : `wazuh_state.${kind}`)}
+					checked={on}
 					{disabled}
 					onchange={(e) => change(kind, e.currentTarget.checked)}
 				/>
 				{#if state}
-					{#if state.state !== 'available' && state.state !== 'error'}
+					{#if state.state === 'sync_disabled'}
+						<!-- Switched off here says so itself; switched on, the connection or its agent sync is off -->
+						{#if on}<p>{t('wazuh_state.sync_needs_agents')}</p>{/if}
+					{:else if state.state !== 'available' && state.state !== 'error'}
 						<p>{t(`wazuh_state.status_${state.state}`)}</p>
 					{/if}
 					{#if state.state === 'available' || state.state === 'awaiting_sync' || state.state === 'error' || state.state === 'index_missing'}

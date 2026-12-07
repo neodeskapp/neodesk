@@ -24,14 +24,86 @@ export const fieldChoices = {
 export type FieldChoice = keyof typeof fieldChoices;
 export const choices = Object.keys(fieldChoices) as FieldChoice[];
 
-export function fieldChanges(kept: string[], selected: FieldChoice[], preservePartialAgents = false) {
+export interface FieldChange {
+	add: string[];
+	release: string[];
+	/** Added fields that the server says everyone who can see the device reads */
+	disclosed: string[];
+}
+
+/**
+ * What saving a selection changes. visible names the fields that everyone
+ * who can see the device reads once they are kept (the server's
+ * visible_to_device_view); adding one of them needs the administrator's
+ * informed choice.
+ */
+export function fieldChanges(
+	kept: string[],
+	selected: FieldChoice[],
+	visible: readonly string[],
+	preservePartialAgents = false
+): FieldChange {
 	const desired: string[] = selected.flatMap((choice) => [...fieldChoices[choice]]);
 	if (preservePartialAgents) {
 		desired.push(...fieldChoices.agents.filter((key) => kept.includes(key)));
 	}
 	const add = desired.filter((key) => !kept.includes(key));
 	const release = kept.filter((key) => !desired.includes(key));
-	return { add, release, disclose: add.some((key) => !fieldChoices.agents.some((agent) => agent === key)) };
+	return { add, release, disclosed: add.filter((key) => visible.includes(key)) };
+}
+
+/** Message keys of the kept fields, one per device field */
+export const fieldLabelKeys: Record<string, string> = {
+	wazuh_agent: 'wazuh_agents.agent',
+	wazuh_agent_version: 'wazuh_state.field_agent_version',
+	wazuh_critical_vulnerabilities: 'wazuh_state.field_critical',
+	wazuh_high_vulnerabilities: 'wazuh_state.field_high',
+	wazuh_sca_score: 'wazuh_state.field_sca',
+	wazuh_serial_number: 'wazuh_state.serial'
+};
+
+type Translate = (key: string, vars?: Record<string, string>) => string;
+
+/**
+ * The confirmation before a selection is saved, or null when it needs
+ * none: adding a field everyone who can see the device reads names those
+ * fields, releasing one says its values are cleared.
+ */
+export function fieldConfirmation(change: FieldChange, translate: Translate, list: (items: string[]) => string) {
+	const lines: string[] = [];
+	if (change.disclosed.length) {
+		const fields = list(change.disclosed.map((key) => translate(fieldLabelKeys[key] ?? key)));
+		lines.push(translate('wazuh_state.visible_to_device_view', { fields }));
+	}
+	if (change.release.length) lines.push(translate('wazuh_state.release_fields'));
+	if (!lines.length) return null;
+	return {
+		title: translate(change.disclosed.length ? 'wazuh_state.field_confirm' : 'wazuh_agents.release_title'),
+		message: lines.join(' '),
+		danger: change.release.length > 0
+	};
+}
+
+/** The registration part of an agent's review version (row key:revision) */
+function registration(agentVersion: string) {
+	const cut = agentVersion.lastIndexOf(':');
+	return cut < 0 ? agentVersion : agentVersion.slice(0, cut);
+}
+
+type LinkedAgent = { connection_id: string; agent_id: string; agent_version: string };
+
+/**
+ * Whether an open list still belongs to a linked agent. The revision moves
+ * with every label read, so only the connection, the agent and its
+ * registration count; the list route itself answers link_changed for the rest.
+ */
+export function stillLinked(agents: readonly LinkedAgent[], source: LinkedAgent) {
+	return agents.some(
+		(agent) =>
+			agent.connection_id === source.connection_id &&
+			agent.agent_id === source.agent_id &&
+			registration(agent.agent_version) === registration(source.agent_version)
+	);
 }
 
 export const listLimit = 25;

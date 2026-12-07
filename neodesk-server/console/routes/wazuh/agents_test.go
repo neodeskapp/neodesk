@@ -431,6 +431,11 @@ func TestSelectedWazuhFieldsDiscloseDeviceViewAccess(t *testing.T) {
 	w, id := agentWorld(t, nil)
 	path := base + "/" + id + "/fields"
 	admin := w.As("super_admin")
+	var before core.FieldsView
+	data(t, admin.Do("GET", path, ""), &before)
+	if len(before.Fields) != 0 || strings.Join(before.DeviceViewKeys, ",") != "wazuh_critical_vulnerabilities,wazuh_high_vulnerabilities,wazuh_sca_score,wazuh_serial_number" {
+		t.Fatalf("the fields answer must name what a take-up shows to device viewers: %+v", before)
+	}
 	var defaults core.FieldsView
 	data(t, admin.Do("POST", path, "{}"), &defaults)
 	if len(defaults.Fields) != 2 || len(defaults.DeviceViewKeys) != 0 {

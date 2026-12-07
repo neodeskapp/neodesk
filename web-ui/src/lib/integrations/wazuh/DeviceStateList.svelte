@@ -50,7 +50,7 @@
 	let applied = $state.raw<{ severity?: string; result?: string; search?: string }>({});
 	let retry = $state(0);
 	let loading = $state(true);
-	let failed = $state(false);
+	let failed = $state('');
 	let page = $state.raw<Awaited<ReturnType<typeof getStateList>>>();
 	const view = $derived(changed ? 'link_changed' : page && stateView(page.state, admin));
 	const title = $derived(t(`wazuh_state.${target.kind}`));
@@ -86,18 +86,18 @@
 		const request = new AbortController();
 		const query = listQuery(target, connection, offset, applied);
 		loading = true;
-		failed = false;
+		failed = '';
 		void getStateList(id, target, query, request.signal).then(
 			(answer) => {
 				if (request.signal.aborted) return;
 				page = answer;
 				loading = false;
 			},
-			() => {
+			(error) => {
 				if (request.signal.aborted) return;
 				page = undefined;
 				loading = false;
-				failed = true;
+				failed = error instanceof Error && error.message ? error.message : t('errors.server_error');
 			}
 		);
 		return () => request.abort();
@@ -155,7 +155,7 @@
 	{:else if loading}
 		<States kind="loading" />
 	{:else if failed}
-		<States kind="error" message={t('errors.server_error')} onretry={() => retry++} />
+		<States kind="error" message={failed} onretry={() => retry++} />
 	{:else if view === 'data' && page}
 		{#if page.cached_at}
 			<p>
@@ -190,7 +190,7 @@
 									<dd title={item.package_name}>{item.package_name || '—'}</dd>
 								</div>
 								<div>
-									<dt>{t('wazuh.version')}</dt>
+									<dt>{t('wazuh_state.version')}</dt>
 									<dd title={item.package_version}>{item.package_version || '—'}</dd>
 								</div>
 								<div>

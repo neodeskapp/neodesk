@@ -15,6 +15,13 @@ const (
 	FieldSerialNumber            = "wazuh_serial_number"
 )
 
+// StateFieldKeys are the kept fields that hold security and inventory
+// data. Once a connection keeps one, everyone who can see the device can
+// read it, like any other device field.
+func StateFieldKeys() []string {
+	return []string{FieldCriticalVulnerabilities, FieldHighVulnerabilities, FieldSCAScore, FieldSerialNumber}
+}
+
 func fieldStateKind(key string) string {
 	switch key {
 	case FieldCriticalVulnerabilities, FieldHighVulnerabilities:

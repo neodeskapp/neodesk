@@ -556,6 +556,9 @@ func (h *handlers) fields(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
+	// The console names these fields in its confirmation before an
+	// administrator takes one up.
+	v.DeviceViewKeys = core.StateFieldKeys()
 	kit.OK(w, r, v)
 }
 
@@ -584,7 +587,11 @@ func (h *handlers) keepFields(w http.ResponseWriter, r *http.Request) {
 	if h.refused(w, r, err) {
 		return
 	}
-	_ = h.d.LogAction(r, "wazuh_fields_kept", core.Label(c)+": keeps the device fields "+fieldKeys(v)+fmt.Sprintf("; released: %v", in.Release))
+	message := core.Label(c) + ": keeps the device fields " + fieldKeys(v)
+	if len(in.Release) > 0 {
+		message += "; no longer keeps " + strings.Join(in.Release, ", ") + " and cleared their values"
+	}
+	_ = h.d.LogAction(r, "wazuh_fields_kept", message)
 	kit.OK(w, r, v)
 }
 

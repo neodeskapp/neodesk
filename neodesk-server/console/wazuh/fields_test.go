@@ -2,8 +2,11 @@ package wazuh
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -416,6 +419,85 @@ func TestKeptValuesFollowTheLinkAndTheOrganization(t *testing.T) {
 		}
 		if n, _ := countRows(t, db, `SELECT COUNT(*) FROM device_field_values WHERE device_id = '100000002'`); n != 0 {
 			t.Errorf("the moved device has %d values of acme's connection", n)
+		}
+	})
+}
+
+// The devices list offers the critical vulnerabilities preset only while
+// an active connection keeps that field and reads vulnerabilities, and
+// the kept count sorts as a number.
+func TestCriticalPresetFollowsTheVulnerabilitySync(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, df := fieldFleet(t, db)
+		c, _, _ := fl.linkedStateFixture(ScopeServer, "")
+		ctx := t.Context()
+		if _, err := fl.s.syncVulnerabilityState(ctx, c, 1); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := fl.s.KeepSelectedFields(ctx, c.ID, []string{FieldAgent, FieldAgentVersion, FieldCriticalVulnerabilities}); err != nil {
+			t.Fatal(err)
+		}
+		presets := func(agentPresets bool) string {
+			t.Helper()
+			kept, err := df.KeptFields(ctx, keeperOf(c.ID))
+			if err != nil {
+				t.Fatal(err)
+			}
+			fields, err := fl.s.ActivePresetFields(ctx, kept, agentPresets)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var keys []string
+			for _, f := range fields {
+				keys = append(keys, f.Key)
+			}
+			slices.Sort(keys)
+			return strings.Join(keys, ",")
+		}
+		if got := presets(false); got != FieldCriticalVulnerabilities {
+			t.Fatalf("presets without security view: %q", got)
+		}
+		if got := presets(true); got != FieldAgent+","+FieldCriticalVulnerabilities {
+			t.Fatalf("presets with security view: %q", got)
+		}
+
+		kept, err := df.KeptFields(ctx, keeperOf(c.ID))
+		if err != nil {
+			t.Fatal(err)
+		}
+		critical := devicefields.ByKey(kept, FieldCriticalVulnerabilities)
+		ids := []string{"200000009", "200000100", "200000010"}
+		if err := db.InTx(ctx, func(tx *store.Tx) error {
+			var sets []devicefields.Set
+			for _, id := range ids {
+				n, _ := strconv.Atoi(strings.TrimLeft(id[1:], "0"))
+				p, err := critical.Parse(n)
+				if err != nil {
+					return err
+				}
+				sets = append(sets, devicefields.Set{Field: critical, DeviceID: id, Value: p})
+			}
+			_, err := df.WriteKeptIn(ctx, tx, keeperOf(c.ID), sets)
+			return err
+		}); err != nil {
+			t.Fatal(err)
+		}
+		values, _, err := df.ListValues(ctx, devicefields.System, ids)
+		if err != nil {
+			t.Fatal(err)
+		}
+		critical.SortByValue(ids, values, true)
+		if got := strings.Join(ids, ","); got != "200000100,200000010,200000009" {
+			t.Fatalf("critical counts sorted as %s", got)
+		}
+
+		var off Input
+		_ = json.Unmarshal([]byte(`{"sync":{"vulnerabilities":false}}`), &off)
+		if _, _, err := fl.s.Update(ctx, c.ID, off); err != nil {
+			t.Fatal(err)
+		}
+		if got := presets(true); got != FieldAgent {
+			t.Fatalf("presets after the vulnerability sync stopped: %q", got)
 		}
 	})
 }

@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { stateStatuses } from '#lib/api/wazuh-state.ts';
 import {
 	fieldChanges,
+	fieldConfirmation,
 	listQuery,
 	listOffset,
 	referenceLinks,
-	stateView
+	stateView,
+	stillLinked
 } from '#lib/integrations/wazuh/device-state.ts';
 
 describe('Wazuh device state', () => {
@@ -34,22 +36,84 @@ describe('Wazuh device state', () => {
 		expect(stateView('link_changed', false)).toBe('link_changed');
 	});
 
-	it('maps selected device fields and requires disclosure only for newly added state fields', () => {
-		expect(fieldChanges([], ['agents'])).toEqual({
+	const visible = [
+		'wazuh_critical_vulnerabilities',
+		'wazuh_high_vulnerabilities',
+		'wazuh_sca_score',
+		'wazuh_serial_number'
+	];
+
+	it('maps selected device fields and discloses only newly added fields the server names', () => {
+		expect(fieldChanges([], ['agents'], visible)).toEqual({
 			add: ['wazuh_agent', 'wazuh_agent_version'],
 			release: [],
-			disclose: false
+			disclosed: []
 		});
-		expect(fieldChanges(['wazuh_agent', 'wazuh_sca_score'], ['agents', 'sca', 'serial'])).toEqual({
+		expect(fieldChanges(['wazuh_agent', 'wazuh_sca_score'], ['agents', 'sca', 'serial'], visible)).toEqual({
 			add: ['wazuh_agent_version', 'wazuh_serial_number'],
 			release: [],
-			disclose: true
+			disclosed: ['wazuh_serial_number']
 		});
-		expect(fieldChanges(['wazuh_critical_vulnerabilities', 'wazuh_sca_score'], ['sca'])).toEqual({
+		expect(fieldChanges(['wazuh_critical_vulnerabilities', 'wazuh_sca_score'], ['sca'], visible)).toEqual({
 			add: [],
 			release: ['wazuh_critical_vulnerabilities'],
-			disclose: false
+			disclosed: []
 		});
+		// A field the server does not name needs no disclosure
+		expect(fieldChanges([], ['serial'], []).disclosed).toEqual([]);
+		// A partly kept agent pair stays as it is until the administrator ticks it
+		expect(fieldChanges(['wazuh_agent'], ['high'], visible, true)).toEqual({
+			add: ['wazuh_high_vulnerabilities'],
+			release: [],
+			disclosed: ['wazuh_high_vulnerabilities']
+		});
+	});
+
+	it('asks before saving a disclosure or a release and names the disclosed fields', () => {
+		const translate = (key: string, vars?: Record<string, string>) =>
+			vars ? `${key}(${Object.values(vars).join('|')})` : key;
+		const list = (items: string[]) => items.join(' & ');
+		expect(fieldConfirmation({ add: ['wazuh_agent'], release: [], disclosed: [] }, translate, list)).toBeNull();
+		expect(
+			fieldConfirmation(
+				{
+					add: ['wazuh_critical_vulnerabilities', 'wazuh_serial_number'],
+					release: [],
+					disclosed: ['wazuh_critical_vulnerabilities', 'wazuh_serial_number']
+				},
+				translate,
+				list
+			)
+		).toEqual({
+			title: 'wazuh_state.field_confirm',
+			message: 'wazuh_state.visible_to_device_view(wazuh_state.field_critical & wazuh_state.serial)',
+			danger: false
+		});
+		expect(
+			fieldConfirmation(
+				{ add: ['wazuh_sca_score'], release: ['wazuh_agent'], disclosed: ['wazuh_sca_score'] },
+				translate,
+				list
+			)
+		).toEqual({
+			title: 'wazuh_state.field_confirm',
+			message: 'wazuh_state.visible_to_device_view(wazuh_state.field_sca) wazuh_state.release_fields',
+			danger: true
+		});
+		expect(fieldConfirmation({ add: [], release: ['wazuh_sca_score'], disclosed: [] }, translate, list)).toEqual({
+			title: 'wazuh_agents.release_title',
+			message: 'wazuh_state.release_fields',
+			danger: true
+		});
+	});
+
+	it('keeps an open list while only the agent revision moves', () => {
+		const source = { connection_id: 'c1', agent_id: '001', agent_version: 'row-a:4' };
+		expect(stillLinked([{ ...source, agent_version: 'row-a:9' }], source)).toBe(true);
+		expect(stillLinked([{ ...source, agent_version: 'row-b:4' }], source)).toBe(false);
+		expect(stillLinked([{ ...source, agent_id: '002' }], source)).toBe(false);
+		expect(stillLinked([{ ...source, connection_id: 'c2' }], source)).toBe(false);
+		expect(stillLinked([], source)).toBe(false);
 	});
 
 	it('submits one list page for the chosen connection and resets when a filter is applied', () => {

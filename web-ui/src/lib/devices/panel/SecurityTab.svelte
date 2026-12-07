@@ -3,6 +3,7 @@
 	import type { StateListTarget } from '#lib/api/wazuh-state.ts';
 	import AgentDeviceState from '#lib/integrations/wazuh/AgentDeviceState.svelte';
 	import DeviceStateList from '#lib/integrations/wazuh/DeviceStateList.svelte';
+	import { stillLinked } from '#lib/integrations/wazuh/device-state.ts';
 	import type { DeviceAgents } from '#lib/api/wazuh.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
@@ -28,15 +29,8 @@
 	const connections = $derived(
 		agents.map((agent) => ({ value: agent.connection_id, label: agent.connection_name }))
 	);
-	const changed = $derived(
-		!!source &&
-			!agents.some(
-				(agent) =>
-					agent.connection_id === source?.connection_id &&
-					agent.agent_id === source.agent_id &&
-					agent.agent_version === source.agent_version
-			)
-	);
+	// The summary reloads every minute; an open list notices when its agent is gone
+	const changed = $derived(!!source && !stillLinked(agents, source));
 
 	function openList(agent: Agent, target: StateListTarget, opener: HTMLElement, label?: string) {
 		source = agent;
