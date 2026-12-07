@@ -157,10 +157,6 @@ func (s *Server) responseCapabilities(deviceID string) map[string]any {
 		"nudge": has(CapHeartbeatNudge)}
 }
 
-// isolationView is how the console shows an isolation: "isolated" once
-// the device confirmed it, "pending" before, "may_have_rolled_back" when
-// the device never confirmed it and hasn't been heard of for the roll-back
-// window, "none" without one.
 // reportedBefore reports whether a report that came in at reportAt is
 // older than since (both stored times); true when either can't be read.
 func reportedBefore(reportAt, since string) bool {
@@ -169,6 +165,10 @@ func reportedBefore(reportAt, since string) bool {
 	return err != nil || ferr != nil || at.Before(from)
 }
 
+// isolationView is how the console shows an isolation: "isolated" once
+// the device confirmed it, "pending" before, "may_have_rolled_back" when
+// the device never confirmed it and hasn't been heard of for the roll-back
+// window, "none" without one.
 func isolationView(st *db.ResponseState, now time.Time) string {
 	if st == nil || !st.Isolated {
 		return "none"

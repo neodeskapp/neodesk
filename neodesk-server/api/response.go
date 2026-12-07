@@ -1069,9 +1069,6 @@ type ResponseEndpoints struct {
 	APISetByAdmin bool
 }
 
-// knownServerHost reports whether host can be a public endpoint of the
-// server in an allow list: never loopback, the unspecified address or
-// "localhost", and a name without a dot only when an administrator set it.
 // localOnlyHost reports whether host is "localhost", a loopback or the
 // unspecified address.
 func localOnlyHost(host string) bool {
@@ -1082,6 +1079,9 @@ func localOnlyHost(host string) bool {
 	return ip != nil && (ip.IsLoopback() || ip.IsUnspecified())
 }
 
+// knownServerHost reports whether host can be a public endpoint of the
+// server in an allow list: never loopback, the unspecified address or
+// "localhost", and a name without a dot only when an administrator set it.
 func knownServerHost(host string, setByAdmin bool) bool {
 	host = strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(host), "["), "]")
 	if host == "" || strings.EqualFold(host, "localhost") {
