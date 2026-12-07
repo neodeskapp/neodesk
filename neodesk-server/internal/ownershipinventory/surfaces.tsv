@@ -2144,4 +2144,6 @@ table	wazuh_device_state	console/wazuh/device_state	tenant-resource
 table	wazuh_enrolments	console/wazuh/agent_rollout	tenant-resource
 table	wazuh_link_suggestions	console/wazuh/agents_store	tenant-resource
 table	wazuh_pack_lease	console/wazuh/store	cluster
+table	wazuh_registrations	console/wazuh/agent_rollout	tenant-resource
+table	wazuh_removals	console/wazuh/agent_rollout	tenant-resource
 table	wazuh_syncs	console/wazuh/agents_store	tenant-resource

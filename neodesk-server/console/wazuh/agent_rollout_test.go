@@ -376,7 +376,7 @@ func TestEnrolmentEndsWithWhatItIsBoundTo(t *testing.T) {
 		answered bool
 	}{
 		{"connection off", "connection_off", func(fl *fleet, c *Connection, ro *fakeRollout) {
-			fl.exec(`UPDATE wazuh_connections SET enabled = ? WHERE id = ?`, false, c.ID)
+			fl.exec(`UPDATE wazuh_connections SET enabled = 0 WHERE id = ?`, c.ID)
 		}, false},
 		{"connection pointed elsewhere", "connection_changed", func(fl *fleet, c *Connection, ro *fakeRollout) {
 			fl.exec(`UPDATE wazuh_connections SET inventory_gen = inventory_gen + 1 WHERE id = ?`, c.ID)
