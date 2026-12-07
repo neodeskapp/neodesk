@@ -99883,7 +99883,12 @@
              "type": "boolean"
             },
             "blocked_since": {
-             "type": "string"
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time",
+             "description": "Since when new sessions are blocked; null without a block"
             },
             "blocked_by": {
              "type": "string"
@@ -99892,11 +99897,20 @@
              "type": "boolean"
             },
             "isolated_since": {
-             "type": "string"
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time",
+             "description": "Since when the device is isolated; null when it isn't"
             },
             "isolated_until": {
-             "type": "string",
-             "description": "Empty for no end"
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time",
+             "description": "When the isolation ends by itself; null for no end"
             },
             "isolated_by": {
              "type": "string"

@@ -258,12 +258,13 @@ func responseActionView(a *db.ResponseAction, orgID string) map[string]any {
 		"finished_at": timeOrNull(a.FinishedAt), "override": a.Override}
 }
 
-// timeOrNull is a stored time for an answer: null when there is none.
+// timeOrNull is a stored time for an answer, in the API's form
+// (milliseconds, UTC): null when there is none.
 func timeOrNull(at string) any {
 	if at == "" {
 		return nil
 	}
-	return at
+	return wireStoredTime(at)
 }
 
 // handleGetPeerResponse answers what the device can do, its state, what
@@ -289,12 +290,12 @@ func (s *Server) handleGetPeerResponse(w http.ResponseWriter, r *http.Request) {
 		writeInternalError(w, err, "ListResponseActions")
 		return
 	}
-	state := map[string]any{"revision": int64(0), "blocked": false, "blocked_since": "", "blocked_by": "",
-		"isolated": false, "isolated_since": "", "isolated_until": "", "isolated_by": "",
+	state := map[string]any{"revision": int64(0), "blocked": false, "blocked_since": nil, "blocked_by": "",
+		"isolated": false, "isolated_since": nil, "isolated_until": nil, "isolated_by": "",
 		"isolation": isolationView(st, time.Now()), "report": nil, "report_at": nil}
 	if st != nil {
-		state["revision"], state["blocked"], state["blocked_since"], state["blocked_by"] = st.Revision, st.Blocked, st.BlockedSince, st.BlockedBy
-		state["isolated"], state["isolated_since"], state["isolated_until"], state["isolated_by"] = st.Isolated, st.IsolatedSince, st.IsolatedUntil, st.IsolatedBy
+		state["revision"], state["blocked"], state["blocked_since"], state["blocked_by"] = st.Revision, st.Blocked, timeOrNull(st.BlockedSince), st.BlockedBy
+		state["isolated"], state["isolated_since"], state["isolated_until"], state["isolated_by"] = st.Isolated, timeOrNull(st.IsolatedSince), timeOrNull(st.IsolatedUntil), st.IsolatedBy
 		if json.Valid([]byte(st.Report)) && st.Report != "" {
 			state["report"] = json.RawMessage(st.Report)
 		}
