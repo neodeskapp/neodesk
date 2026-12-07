@@ -99450,6 +99450,17 @@
               "may_have_rolled_back"
              ]
             },
+            "block_on_device": {
+             "type": "string",
+             "enum": [
+              "",
+              "yes",
+              "no",
+              "unknown",
+              "server_only"
+             ],
+             "description": "Whether the device enforces the block too: no when it released it itself (the server's block stays), server_only for a device that can't"
+            },
             "report": {
              "type": [
               "object",

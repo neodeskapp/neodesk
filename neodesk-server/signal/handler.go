@@ -262,21 +262,6 @@ func (s *Server) targetAcceptsInboundSession(targetID string) bool {
 	return state != db.PeerIDSoftDeleted
 }
 
-// sessionsBlocked reports whether an administrator blocked new sessions
-// to the device (docs/device-response.md 5.1). A state that can't be read
-// blocks, as a device that can't be read takes no session.
-func (s *Server) sessionsBlocked(targetID string) bool {
-	if s.db == nil || targetID == "" {
-		return false
-	}
-	st, err := s.db.Response().GetResponseState(targetID)
-	if err != nil {
-		log.Printf("[signal] Target %s response state lookup failed: %v", targetID, err)
-		return true
-	}
-	return st != nil && st.Blocked
-}
-
 // isPendingEnrollment reports whether a managed device is waiting for
 // operator approval. It is intentionally based on the durable queue rather
 // than the in-memory peer map, which can be empty after a restart.

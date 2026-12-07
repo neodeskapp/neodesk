@@ -1,10 +1,13 @@
 package signal
 
 import (
+	"context"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 )
@@ -67,10 +70,40 @@ func TestBlockedDeviceGetsNoNewSession(t *testing.T) {
 	}
 
 	setBlocked(t, database, "BLOCKTGT1", false)
+	srv.forgetBlock("BLOCKTGT1") // what the response event does
 	if rr := relay("allowed-relay", peer.ConnTCP); rr.RefuseReason != "" || rr.Uuid == "" {
 		t.Fatalf("relay after the block was lifted: %+v", rr)
 	}
 	if phr := punch(peer.ConnTCP); phr != nil && phr.Failure == pb.PunchHoleResponse_OFFLINE {
 		t.Fatalf("punch hole after the block was lifted: %+v", phr)
+	}
+}
+
+// The block is read from the database once and kept; a response event on
+// the bus drops the copy, so a lifted block counts at once on every pod.
+func TestBlockIsKeptUntilAnEventNamesTheDevice(t *testing.T) {
+	srv, database := newTestSignalServer(t, config.EnrollmentModeOpen)
+	srv.eventBus = events.NewBus()
+	ctx, cancel := context.WithCancel(context.Background())
+	srv.ctx = ctx
+	srv.startBlockListener()
+	t.Cleanup(func() { cancel(); srv.wg.Wait() })
+
+	setBlocked(t, database, "CACHED1", true)
+	if !srv.sessionsBlocked("CACHED1") {
+		t.Fatal("a blocked device takes sessions")
+	}
+	// Lifted in the database without an event: the copy holds
+	setBlocked(t, database, "CACHED1", false)
+	if !srv.sessionsBlocked("CACHED1") {
+		t.Fatal("the block was read again without an event")
+	}
+	srv.eventBus.Publish(events.Event{Type: events.EventDeviceResponse, Data: map[string]string{"device_id": "CACHED1"}})
+	deadline := time.Now().Add(2 * time.Second)
+	for srv.sessionsBlocked("CACHED1") {
+		if time.Now().After(deadline) {
+			t.Fatal("the event didn't drop the copy")
+		}
+		time.Sleep(10 * time.Millisecond)
 	}
 }

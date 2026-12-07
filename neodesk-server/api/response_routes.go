@@ -177,6 +177,30 @@ func isolationView(st *db.ResponseState, now time.Time) string {
 	return "pending"
 }
 
+// blockOnDevice says whether the device enforces the server's block too:
+// "server_only" for a device that can't, "no" when its report of the
+// current revision says it doesn't (released it itself), "yes" when it
+// says it does, "unknown" before it reported, "" without a block.
+func blockOnDevice(st *db.ResponseState, takes bool) string {
+	if st == nil || !st.Blocked {
+		return ""
+	}
+	if !takes {
+		return "server_only"
+	}
+	var rep responseReport
+	if json.Unmarshal([]byte(st.Report), &rep) != nil || rep.Revision < st.Revision-1 {
+		return "unknown"
+	}
+	if rep.Blocked {
+		return "yes"
+	}
+	if rep.ReleasedBy != "" || rep.Revision >= st.Revision {
+		return "no"
+	}
+	return "unknown"
+}
+
 // responseActionView is one action as the routes answer it; orgID is the
 // device's organization now: who asked for an action made while it was in
 // another one is not shown.
@@ -228,6 +252,7 @@ func (s *Server) handleGetPeerResponse(w http.ResponseWriter, r *http.Request) {
 			state["report"] = json.RawMessage(st.Report)
 		}
 		state["report_at"] = st.ReportAt
+		state["block_on_device"] = blockOnDevice(st, s.responseCapabilities(id)["block_sessions"] == "device")
 	}
 	orgID, _ := s.db.GetDeviceOrgID(id)
 	list := make([]map[string]any, 0, len(actions))
