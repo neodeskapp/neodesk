@@ -61,6 +61,7 @@
         "inventory_state": "no_indexer_login",
         "sca": null,
         "sca_at": null,
+        "sca_next_at": "\u003ctime\u003e",
         "sca_state": "awaiting_sync",
         "vulnerabilities": null,
         "vulnerabilities_at": null,
