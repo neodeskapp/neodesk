@@ -155,6 +155,14 @@ if "$link_format"; then
     echo "Set Url format on data.neodesk.link in wazuh-alerts-*"
 fi
 
+# The charts aggregate on fields every NeoDesk event carries. Until the
+# first event is indexed, Wazuh's field list has none of them.
+request GET '/api/index_patterns/_fields_for_wildcard?pattern=wazuh-alerts-%2A'
+if [[ "$status" == 404 ]] || { [[ "$status" == 200 ]] &&
+    [[ "$("$python" "$helper" neodesk-mapped "$response")" != yes* ]]; }; then
+    echo "No NeoDesk event has reached this Wazuh yet; panels show an error until the first one arrives." >&2
+fi
+
 request POST '/api/saved_objects/_import?overwrite=true' --form "file=@$ndjson;type=application/ndjson"
 successful
 "$python" "$helper" imported "$ndjson" "$response"

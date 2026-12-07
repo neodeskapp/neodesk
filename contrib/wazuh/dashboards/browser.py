@@ -225,23 +225,39 @@ CHECK_PANELS = r"""({panels, errorSelector, heartbeatOnly}) => {
 
 
 def open_wazuh_app():
-    """Sign in through the login page and open the Wazuh app's home page once,
-    as an administrator does, so that its health check runs."""
+    """Sign in and open the Wazuh app's home page once, as an administrator
+    does, so that its health check runs."""
     base = os.environ["WAZUH_DASHBOARD_URL"]
-    with sync_playwright() as playwright, playwright.chromium.launch() as browser:
-        context = browser.new_context(ignore_https_errors=True, viewport={"width": VIEWPORT_WIDTH, "height": 1200})
-        page = context.new_page()
-        page.goto(base + "/app/login", wait_until="domcontentloaded", timeout=60000)
-        page.fill('[data-test-subj="user-name"]', os.environ["WAZUH_INDEXER_ADMIN_USER"])
-        page.fill('[data-test-subj="password"]', os.environ["WAZUH_INDEXER_ADMIN_PASSWORD"])
-        page.click('[data-test-subj="submit"]')
-        page.wait_for_url(re.compile(r".*/app/(?!login).*"), timeout=60000)
-        # The health check creates the pattern (POST) or refreshes its fields (PUT).
-        refreshed = re.compile(r"/api/saved_objects/index-pattern/wazuh-alerts-(\*|%2A)(\?.*)?$")
-        with page.expect_response(lambda r: r.request.method == "PUT" and refreshed.search(r.url) and r.ok,
-                                  timeout=120000):
-            page.goto(base + "/app/wz-home", wait_until="domcontentloaded", timeout=60000)
-        context.close()
+    # The health check creates the pattern (POST) or refreshes its fields (PUT).
+    refreshed = re.compile(r"/api/saved_objects/index-pattern/wazuh-alerts-(\*|%2A)(\?.*)?$")
+    for attempt in (1, 2):
+        with sync_playwright() as playwright, playwright.chromium.launch() as browser:
+            context = browser.new_context(ignore_https_errors=True, viewport={"width": VIEWPORT_WIDTH, "height": 1200})
+            page = context.new_page()
+            done = []
+            page.on("response", lambda r: done.append(r) if (
+                r.request.method == "PUT" and refreshed.search(r.url) and r.ok) else None)
+            try:
+                # The same session cookie as the login page sets.
+                login = context.request.post(base + "/auth/login", headers={"osd-xsrf": "true"}, data={
+                    "username": os.environ["WAZUH_INDEXER_ADMIN_USER"],
+                    "password": os.environ["WAZUH_INDEXER_ADMIN_PASSWORD"],
+                })
+                if not login.ok:
+                    raise RuntimeError(f"dashboard login returned HTTP {login.status}")
+                page.goto(base + "/app/wz-home", wait_until="domcontentloaded", timeout=90000)
+                for _ in range(180):
+                    if done:
+                        return
+                    page.wait_for_timeout(1000)
+                raise RuntimeError("the Wazuh app's health check did not write the alerts index pattern within 3 minutes")
+            except (Error, RuntimeError):
+                # A dashboard that has just started can be slow to serve its
+                # first pages; a second sign-in starts from a new browser.
+                if attempt == 2:
+                    raise
+            finally:
+                context.close()
 
 
 def open_dashboard(page, base, title, time_range):
@@ -327,26 +343,26 @@ def verify_installation_filter(page):
     other = table.get_by_text(INSTALLATIONS[1], exact=True)
     expect(first).to_be_visible(timeout=5000)
     expect(other).to_be_visible(timeout=5000)
-    expect(table.get_by_text("https://desk.example.com", exact=True)).to_be_visible(timeout=5000)
-    expect(table.get_by_text("https://support.example.com", exact=True)).to_be_visible(timeout=5000)
     first.locator('xpath=ancestor::div[@role="gridcell"]').focus()
     page.keyboard.press("Enter")
     page.get_by_role("button", name=f"Filter for value: {INSTALLATIONS[0]}", exact=True).click(timeout=5000)
     expect(other).to_have_count(0, timeout=10000)
 
 
-def verify_browser(objects, dashboard, start, end, *, heartbeat_url=None):
+def verify_browser(objects, dashboard, start, end, *, heartbeat_instance=None):
     base = os.environ["WAZUH_DASHBOARD_URL"]
     time_range = sample_window(start, end)
     output = os.environ.get("WZ_DASH_SCREENSHOTS")
     if output:
         output = Path(output)
-        if heartbeat_url:
+        if heartbeat_instance:
             output /= "heartbeat"
         output.mkdir(parents=True, exist_ok=True)
     failures = []
     with sync_playwright() as playwright, playwright.chromium.launch() as browser:
-        for theme in ("light", "dark"):
+        # The heartbeat pass asserts only empty panels without errors, which
+        # don't depend on the theme.
+        for theme in ("light",) if heartbeat_instance else ("light", "dark"):
             dashboard.request("/api/opensearch-dashboards/settings", method="POST",
                               body={"changes": {"theme:darkMode": theme == "dark", "dateFormat:tz": "UTC"}})
             # up.sh creates a short-lived CA for this test instance.
@@ -366,10 +382,10 @@ def verify_browser(objects, dashboard, start, end, *, heartbeat_url=None):
                 page.on("pageerror", lambda error: errors.append(error.message))
                 try:
                     open_dashboard(page, base, obj["attributes"]["title"], time_range)
-                    args = {"panels": panels, "errorSelector": PANEL_ERROR, "heartbeatOnly": heartbeat_url is not None}
+                    args = {"panels": panels, "errorSelector": PANEL_ERROR, "heartbeatOnly": heartbeat_instance is not None}
                     page.wait_for_function(PANELS_READY, arg=args, timeout=60000)
                     problems = page.evaluate(CHECK_PANELS, args)
-                    if not heartbeat_url and theme == "light":
+                    if not heartbeat_instance and theme == "light":
                         # The time column must fit on narrower and wider screens too.
                         for width in OTHER_WIDTHS:
                             page.set_viewport_size({"width": width, "height": 1200})
@@ -381,23 +397,23 @@ def verify_browser(objects, dashboard, start, end, *, heartbeat_url=None):
                     if problems or errors:
                         failures.extend(f"{obj['id']} ({theme}): {problem}" for problem in problems + errors)
                     else:
-                        scenario = "heartbeat only" if heartbeat_url else "full data"
+                        scenario = "heartbeat only" if heartbeat_instance else "full data"
                         print(f"  Chromium checked {len(panels)} panels on {obj['id']} in {theme} ({scenario})", flush=True)
                     if output and not problems and not errors:
                         name = obj["id"].removeprefix("neodesk-")
                         capture_grid(page, output / f"wazuh-dashboard-{name}-{theme}.png")
-                        if name == "overview" and not heartbeat_url:
+                        if name == "overview" and not heartbeat_instance:
                             capture_section(page, output / f"wazuh-dashboard-overview-summary-{theme}.png",
                                             "Events over time", "Alerts by level")
-                        if name == "sign-ins-and-accounts" and not heartbeat_url:
+                        if name == "sign-ins-and-accounts" and not heartbeat_instance:
                             capture_section(page, output / f"wazuh-dashboard-sign-ins-and-accounts-summary-{theme}.png",
                                             "Successful and failed sign-ins", "Latest brute-force alerts")
-                        if name == "security-events" and not heartbeat_url:
+                        if name == "security-events" and not heartbeat_instance:
                             capture_section(page, output / f"wazuh-dashboard-security-events-summary-{theme}.png",
                                             "Security reports over time by type", "Security reports by reason")
                     if obj["id"] == "neodesk-overview" and not problems:
-                        if heartbeat_url:
-                            expect(tile(page, "Alerts by installation").get_by_text(heartbeat_url, exact=True)).to_be_visible()
+                        if heartbeat_instance:
+                            expect(tile(page, "Alerts by installation").get_by_text(heartbeat_instance, exact=True)).to_be_visible()
                         else:
                             verify_installation_filter(page)
                 except (AssertionError, Error) as error:

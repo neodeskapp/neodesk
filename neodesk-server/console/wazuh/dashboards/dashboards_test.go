@@ -3,6 +3,7 @@ package dashboards
 import (
 	"bytes"
 	"encoding/json"
+	"strings"
 	"flag"
 	"os"
 	"slices"
@@ -98,14 +99,16 @@ func TestDurationIsKeyword(t *testing.T) {
 // the first NeoDesk alert, the connection's heartbeat, already maps.
 func TestStandardPanelsAggregateOnMappedFields(t *testing.T) {
 	f := panelFields()
-	for _, name := range []string{"timestamp", "rule.id", "data.integration", "data.neodesk.event.type", "data.neodesk.event.category", "data.neodesk.server.instance", "data.neodesk.server.url"} {
+	for _, name := range []string{"timestamp", "rule.id", "data.integration", "data.neodesk.event.type", "data.neodesk.event.category", "data.neodesk.server.instance"} {
 		if !f.mapped[name] {
 			t.Errorf("%s is not counted as mapped from the first alert on", name)
 		}
 	}
-	for _, name := range []string{"data.neodesk.session.unattended", "data.neodesk.link", "data.neodesk.device.name", "data.neodesk.task.status"} {
+	// A server without a console address sends no server.url, and the
+	// encoder leaves out every other empty text.
+	for _, name := range []string{"data.neodesk.server.url", "data.neodesk.server.name", "data.neodesk.event.nonce", "data.neodesk.session.unattended", "data.neodesk.link", "data.neodesk.device.name", "data.neodesk.task.status"} {
 		if f.mapped[name] {
-			t.Errorf("%s is counted as mapped, but the heartbeat does not carry it", name)
+			t.Errorf("%s is counted as mapped, but the encoder does not write it into every event", name)
 		}
 	}
 	if _, err := f.visualization(panel{pageSize: 5, buckets: []bucket{terms("neodesk.session.unattended", "Unattended", 3)}}); err == nil {
@@ -154,6 +157,50 @@ func TestStandardPanelsAggregateOnMappedFields(t *testing.T) {
 	}
 	if vega == 0 {
 		t.Error("no Vega panels generated")
+	}
+}
+
+// A list of terms fetches as many values as its title promises, and says
+// how many more there are.
+func TestVegaTermTablesFetchTheirSize(t *testing.T) {
+	f := panelFields()
+	p := panel{id: "x", title: "Session alarms by kind", count: "Alarms", pageSize: 2,
+		buckets: []bucket{terms("neodesk.session.alarm", "Alarm kind", 10)}}
+	vis, err := f.termTable(p, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec := vis["params"].(properties)["spec"].(string)
+	var parsed struct {
+		Data []struct {
+			Name string `json:"name"`
+			URL  struct {
+				Body struct {
+					Aggs struct {
+						Rows struct {
+							Terms map[string]any `json:"terms"`
+						} `json:"rows"`
+						Distinct map[string]any `json:"distinct"`
+					} `json:"aggs"`
+				} `json:"body"`
+			} `json:"url"`
+		} `json:"data"`
+		Marks []struct {
+			Name string `json:"name"`
+		} `json:"marks"`
+	}
+	if err := json.Unmarshal([]byte(spec), &parsed); err != nil {
+		t.Fatal(err)
+	}
+	aggs := parsed.Data[0].URL.Body.Aggs
+	if aggs.Rows.Terms["size"] != float64(10) {
+		t.Errorf("fetches %v values, want the 10 of its terms bucket", aggs.Rows.Terms["size"])
+	}
+	if aggs.Distinct == nil || !strings.Contains(spec, `"name":"more-0"`) {
+		t.Error("the table cannot say how many more values matched")
+	}
+	if vegaRows(p) != 11 {
+		t.Errorf("the panel is sized for %d rows, want 10 and the more row", vegaRows(p))
 	}
 }
 

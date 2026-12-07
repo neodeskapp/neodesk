@@ -78,6 +78,9 @@ def main():
             print(*sorted(retired_objects(args[0], inventory(path))), sep="\n")
         elif cmd == "imported":
             print_imported(inventory(path), json.loads(Path(args[0]).read_text(encoding="utf-8")))
+        elif cmd == "neodesk-mapped":
+            fields = json.loads(Path(path).read_text(encoding="utf-8"))["fields"]
+            print("yes" if any(field["name"].startswith("data.neodesk.") for field in fields) else "no")
         elif cmd == "link-format":
             update = link_format(json.loads(Path(path).read_text(encoding="utf-8")))
             if update:

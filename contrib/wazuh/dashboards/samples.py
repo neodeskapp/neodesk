@@ -24,6 +24,8 @@ def heartbeat_sample(pack):
     base = json.loads((pack / "manifest.json").read_text())["base"]
     event = json.loads(vector["event"])
     event["neodesk"]["server"]["instance"] = INSTALLATIONS[0]
+    # A server without a console address: the encoder leaves server.url out.
+    del event["neodesk"]["server"]["url"]
     return event, {"data": event, "rule": {
         "id": str(base + vector["offset"]), "groups": vector["groups"], "level": vector["level"],
     }}

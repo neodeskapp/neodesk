@@ -193,7 +193,7 @@ func boards() []board {
 			{id: "latest-correlation-alerts", title: "Latest correlation alerts", columns: latestCorrelations, pageSize: 5, filters: []condition{correlations}},
 			{id: "events-over-time", wide: true, title: "Events over time", count: "Events", description: "Counts NeoDesk events by category and Wazuh alert time.", buckets: []bucket{overTime(), terms(category, "Category", 15)}},
 			{id: "alert-levels", title: "Alerts by level", buckets: []bucket{terms(ruleLevel, "Level", 16)}, pageSize: 7},
-			{id: "alerts-by-installation", title: "Alerts by installation", description: "Shows the latest console URL for each installation. Filter by ID to narrow the overview.", buckets: []bucket{terms(installation, "Installation ID", 20)}, latest: col("neodesk.server.url", "Console URL"), pageSize: 2},
+			{id: "alerts-by-installation", title: "Alerts by installation", description: "The installation ID NeoDesk sends with each event. Filter by ID to narrow the overview.", buckets: []bucket{terms(installation, "Installation ID", 20)}, pageSize: 2},
 			{id: "top-rules", wide: true, title: "Top rules", description: "The ten rule IDs with the most alerts, with the description from each rule's latest alert.", buckets: []bucket{terms(ruleID, "Rule ID", 10)}, pageSize: 7, latest: col(ruleDescription, "Rule")},
 			{id: "top-devices", title: "Top devices", buckets: []bucket{terms(deviceID, "Device ID", 10)}, latest: col(device, "Device"), pageSize: 5},
 			{id: "top-actors", title: "Top accounts", buckets: []bucket{terms(actor, "Account", 10)}, pageSize: 5},

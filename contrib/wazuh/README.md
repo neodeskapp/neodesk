@@ -285,7 +285,7 @@ installing the rules and sending NeoDesk events.
 
 | Dashboard | What it shows |
 |---|---|
-| NeoDesk overview | Events by category and alert level (highest first), correlation alerts by rule and time, recent correlation alerts with details and console links, installation counts and console URLs, top rules, devices and accounts, and recent events |
+| NeoDesk overview | Events by category and alert level (highest first), correlation alerts by rule and time, recent correlation alerts with details and console links, installation counts, top rules, devices and accounts, and recent events |
 | NeoDesk remote sessions | Starts by time, kind, transport and attendance, top operators and devices, starts by UTC hour, refusals by time and reason, file transfers by time and direction, alarms by kind, and recent session activity |
 | NeoDesk sign-ins and accounts | Successes and failures, brute-force alerts and their latest matches, failures by address and account, lockouts, second-factor events, and account and role changes |
 | NeoDesk administration and fleet | Audit entries by category, audit entries at level 7 or higher, access changes, backup and recording activity, task starts by type and account, and fleet run status and failures |
@@ -309,7 +309,8 @@ index pattern.
 File transfer charts count reports from devices. The latest transfers show
 direction, file count and size when recorded. A value too long for its
 column ends in an ellipsis; Discover shows the whole alert. Recent tables
-show the latest alert per NeoDesk event ID. Charts count
+show the latest alert per NeoDesk event ID. A list of values that has more
+values than rows ends in a row that says how many more. Charts count
 a resent event again if Wazuh writes another alert. File names and paths are
 available in the underlying event only when the forwarding target enables them.
 
@@ -330,16 +331,31 @@ health check from creating the default, a dashboard administrator can
 create the default in that tenant through the Saved Objects API. Send
 `POST /api/saved_objects/index-pattern/wazuh-alerts-%2A` with
 `{"attributes":{"title":"wazuh-alerts-*","timeFieldName":"timestamp"}}`. Then
-open **Dashboard Management → Index patterns**, select the pattern and use
-**Refresh field list** to load Wazuh's alert fields.
+open the Wazuh app once: its health check fills in the field list, and on a
+pattern created this way it also replaces the field formats. Set the link
+format described below after that visit.
 
-The panels don't need the NeoDesk fields in the index pattern. Wazuh adds a
-field to the alerts index when the first alert that carries it arrives, and
-the Wazuh app's health check rebuilds the pattern's field list from the
-index each time it runs. Tables that need a field only some events carry
-are Vega panels that query the alerts index directly, and charts split by
-such a field use Lucene filters. On a Wazuh that hasn't seen those events
-yet, these panels show **No results found**.
+Import the dashboards after NeoDesk's first event has reached Wazuh: turn on
+[sending events](#sending-events-to-wazuh) and wait until the connection's
+arrival check passes. Before that, the alerts index has no NeoDesk field,
+and the charts and tables built on the fields every NeoDesk event carries
+show "Could not locate that index-pattern-field" instead of **No results
+found**. The import script says so when it finds no NeoDesk field. The
+panels recover once the first event is indexed and someone opens the Wazuh
+app.
+
+After that, the panels don't need any more NeoDesk fields in the index
+pattern. Wazuh adds a field to the alerts index when the first alert that
+carries it arrives, and the Wazuh app's health check rebuilds the pattern's
+field list from the index each time it runs. Tables that need a field only
+some events carry are Vega panels that query the alerts index directly, and
+charts split by such a field use Lucene filters. On a Wazuh that hasn't seen
+those events yet, these panels show **No results found**.
+
+The Vega tables (the lists of values and the "Latest" tables) can't filter
+the dashboard by a clicked value, sort by a column or download as CSV. Their
+**Alert time** is in the browser's time zone, not the one set in the
+dashboard's advanced settings. Discover has all of that for the same alerts.
 
 ### Import or update
 
@@ -376,7 +392,7 @@ Discover, edit `data.neodesk.link` on `wazuh-alerts-*`. Set the format to
 **Open in NeoDesk** as the label, then save. The optional `--link-format`
 import flag applies those settings to that field in the selected tenant and
 preserves the other field formats. Wazuh's health check keeps field formats
-when it refreshes the field list.
+when it refreshes the field list of a pattern the Wazuh app created.
 
 ### Remove
 

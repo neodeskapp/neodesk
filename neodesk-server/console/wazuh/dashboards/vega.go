@@ -61,7 +61,8 @@ func latestValue(field string) string {
 }
 
 // termTable lists the most frequent values of a field with their counts
-// and, optionally, a field's value in the latest alert of each row.
+// and, optionally, a field's value in the latest alert of each row. When
+// more values matched than the panel lists, a last row says how many.
 func (f fields) termTable(p panel, filters []properties) (properties, error) {
 	b := p.buckets[0]
 	field, err := f.require(b.field, "keyword")
@@ -72,7 +73,7 @@ func (f fields) termTable(p panel, filters []properties) (properties, error) {
 	if count == "" {
 		count = "Alerts"
 	}
-	rows := properties{"terms": properties{"field": field, "size": p.pageSize, "order": properties{"_count": "desc"}}}
+	rows := properties{"terms": properties{"field": field, "size": b.size, "order": properties{"_count": "desc"}}}
 	columns := []vegaColumn{
 		{label: b.label, expr: "datum.key", weight: 3},
 		// Bold header text needs about 9 px a character at 14 px.
@@ -86,7 +87,8 @@ func (f fields) termTable(p panel, filters []properties) (properties, error) {
 		rows["aggs"] = properties{"latest": latestHit(latest)}
 		columns = append(columns, vegaColumn{label: p.latest.label, expr: latestValue(latest), weight: 3})
 	}
-	return vegaTable(p, contextSearch(filters, properties{"rows": rows}), columns)
+	aggs := properties{"rows": rows, "distinct": properties{"cardinality": properties{"field": field}}}
+	return vegaTable(p, contextSearch(filters, aggs), columns, true)
 }
 
 func latestHit(fields ...string) properties {
@@ -127,21 +129,37 @@ func (f fields) recentTable(p panel, filters []properties) (properties, error) {
 			"latest": latestHit(names...),
 		},
 	}
-	return vegaTable(p, contextSearch(filters, properties{"rows": rows}), columns)
+	return vegaTable(p, contextSearch(filters, properties{"rows": rows}), columns, false)
 }
 
-func vegaTable(p panel, search properties, columns []vegaColumn) (properties, error) {
+// vegaRows is how many rows a Vega table can show, its "more" row included.
+func vegaRows(p panel) int {
+	if len(p.columns) != 0 {
+		return p.pageSize
+	}
+	return p.buckets[0].size + 1
+}
+
+func vegaTable(p panel, search properties, columns []vegaColumn, more bool) (properties, error) {
 	fixed, weights := 0, 0
 	for _, c := range columns {
 		fixed += c.fixed
 		weights += c.weight
 	}
 	flex := fmt.Sprintf("max(0, width - %d) / %d", fixed, weights)
-	transform := []properties{{"type": "window", "ops": []string{"row_number"}, "as": []string{"row"}}}
+	// One query; the rows are its buckets. A resize runs the transforms
+	// again, so each writes a field of its own and keeps its input.
+	transform := []properties{
+		{"type": "flatten", "fields": []string{"rows.buckets"}, "as": []string{"bucket"}},
+		{"type": "formula", "as": "key", "expr": "datum.bucket.key"},
+		{"type": "formula", "as": "doc_count", "expr": "datum.bucket.doc_count"},
+		{"type": "formula", "as": "time", "expr": "datum.bucket.time"},
+		{"type": "formula", "as": "latest", "expr": "datum.bucket.latest"},
+		{"type": "window", "ops": []string{"row_number"}, "as": []string{"row"}},
+	}
 	for _, c := range columns {
 		if strings.Contains(c.expr, "datum.values") {
-			// Unmapped and missing fields have no doc values in the hit. A
-			// resize runs the transforms again, so the input stays as it is.
+			// Unmapped and missing fields have no doc values in the hit.
 			transform = append(transform, properties{"type": "formula", "as": "values",
 				"expr": "datum.latest.hits.hits[0].fields || {}"})
 			break
@@ -189,6 +207,16 @@ func vegaTable(p panel, search properties, columns []vegaColumn) (properties, er
 		marks = append(marks, cell("cell", "rows", fmt.Sprintf("(datum.row + 0.5) * %d", tableRow), properties{
 			"text": properties{"field": fmt.Sprintf("c%d", i)},
 		}))
+		if more && i < 2 {
+			// The cardinality is approximate above 3000 values.
+			label := "datum.more + ' more'"
+			if i == 1 {
+				label = "format(datum.other, ',')"
+			}
+			marks = append(marks, cell("more", "more", fmt.Sprintf("(rowCount + 1.5) * %d", tableRow), properties{
+				"text": properties{"signal": label}, "fillOpacity": properties{"value": 0.75},
+			}))
+		}
 		fixedBefore += c.fixed
 		weightBefore += c.weight
 	}
@@ -198,8 +226,14 @@ func vegaTable(p panel, search properties, columns []vegaColumn) (properties, er
 		"padding": properties{"left": 4, "right": 4, "top": 0, "bottom": 4},
 		"signals": []properties{{"name": "rowCount", "update": "length(data('rows'))"}},
 		"data": []properties{
-			{"name": "rows", "url": properties{"index": indexPattern, "body": search},
-				"format": properties{"property": "aggregations.rows.buckets"}, "transform": transform},
+			{"name": "result", "url": properties{"index": indexPattern, "body": search},
+				"format": properties{"property": "aggregations"}},
+			{"name": "rows", "source": "result", "transform": transform},
+			{"name": "more", "source": "result", "transform": []properties{
+				{"type": "formula", "as": "more", "expr": "isObject(datum.distinct) ? datum.distinct.value - length(datum.rows.buckets) : 0"},
+				{"type": "formula", "as": "other", "expr": "datum.rows.sum_other_doc_count"},
+				{"type": "filter", "expr": "datum.more > 0 && datum.other > 0"},
+			}},
 			{"name": "shown", "values": []properties{{}}, "transform": []properties{{"type": "filter", "expr": "rowCount > 0"}}},
 			{"name": "none", "values": []properties{{}}, "transform": []properties{{"type": "filter", "expr": "rowCount == 0"}}},
 		},

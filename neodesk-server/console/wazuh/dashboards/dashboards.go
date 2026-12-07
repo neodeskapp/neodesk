@@ -8,8 +8,12 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/encode"
 )
 
 const (
@@ -56,8 +60,60 @@ type fields struct {
 	catalogue map[string]catalogue.Field
 	values    map[string]map[string]bool
 	// mapped holds the alert fields that are in the index mapping, and so
-	// in Wazuh's saved index pattern, from the first NeoDesk alert on.
+	// in Wazuh's saved index pattern, once any NeoDesk alert is indexed.
 	mapped map[string]bool
+}
+
+// alwaysWritten runs the encoder on an event of every type with no data,
+// no organization, no device and a server that has only its instance ID
+// (no name, console address or version), and returns the fields every
+// line has. Those are in the mapping from the first NeoDesk alert on,
+// whatever event it is.
+func alwaysWritten() map[string]bool {
+	var common map[string]bool
+	encoded := 0
+	at := httpx.Time{Time: time.Date(2026, 12, 5, 10, 15, 0, 0, time.UTC)}
+	for _, row := range catalogue.Rows() {
+		if row.Kind != catalogue.Event || row.Type == "" {
+			continue
+		}
+		ev := integrations.Event{ID: "0193a5b0-7e1c-7000-8000-000000000001", Type: integrations.Type(row.Key), OccurredAt: at}
+		line, err := encode.Encode(ev, encode.Input{Server: encode.Server{Instance: "nd-1"}})
+		if err != nil {
+			continue // a type that needs data of its own
+		}
+		var event map[string]any
+		if err := json.Unmarshal(line, &event); err != nil {
+			panic(err)
+		}
+		fields := map[string]bool{}
+		var walk func(prefix string, v any)
+		walk = func(prefix string, v any) {
+			if object, ok := v.(map[string]any); ok {
+				for key, child := range object {
+					walk(strings.TrimPrefix(prefix+"."+key, "."), child)
+				}
+				return
+			}
+			fields[prefix] = true
+		}
+		walk("", event)
+		if common == nil {
+			common = fields
+		}
+		for name := range common {
+			if !fields[name] {
+				delete(common, name)
+			}
+		}
+		encoded++
+	}
+	// Each type that encodes narrows the set; a handful would leave
+	// type-specific fields in it.
+	if encoded < 20 {
+		panic(fmt.Sprintf("dashboards: only %d event types encode without data", encoded))
+	}
+	return common
 }
 
 func panelFields() fields {
@@ -70,27 +126,9 @@ func panelFields() fields {
 	for name := range f.metadata {
 		f.mapped[name] = true
 	}
-	// The connection's arrival check sends a heartbeat before anything
-	// else, so its fields are mapped wherever NeoDesk alerts are.
-	heartbeat, ok := catalogue.Lookup(catalogue.Event, "integration.heartbeat")
-	if !ok {
-		panic("dashboards: the catalogue has no heartbeat row")
+	for name := range alwaysWritten() {
+		f.mapped["data."+name] = true
 	}
-	var event map[string]any
-	if err := json.Unmarshal(catalogue.Sample(heartbeat), &event); err != nil {
-		panic(err)
-	}
-	var walk func(prefix string, v any)
-	walk = func(prefix string, v any) {
-		if object, ok := v.(map[string]any); ok {
-			for key, child := range object {
-				walk(prefix+"."+key, child)
-			}
-			return
-		}
-		f.mapped[prefix] = true
-	}
-	walk("data", event)
 	for _, field := range catalogue.Fields() {
 		f.catalogue[field.Path] = field
 		if len(field.Values) != 0 {
@@ -441,9 +479,6 @@ func panelUI(p panel) properties {
 		return properties{"vis": properties{"colors": p.colors}}
 	case p.latest.field != "":
 		widths = []properties{{"colIndex": 0, "width": 112}, {"colIndex": 1, "width": 96}}
-		if p.latest.field == "neodesk.server.url" {
-			widths[0]["width"] = 325
-		}
 	case len(p.columns) != 0:
 		return properties{}
 	case len(p.buckets) == 1 && p.buckets[0].kind == "date_histogram":
@@ -475,10 +510,10 @@ func (f fields) savedBoard(b board, refs []reference) (object, error) {
 		switch {
 		case p.hours:
 			w, h = 48, 10
-		case p.pageSize > 0 && (len(p.columns) != 0 || f.needsVega(p)):
+		case len(p.columns) != 0 || f.needsVega(p):
 			// A grid unit is 28 px with margins. A Vega table needs the
 			// panel title, its header row and its rows.
-			h = (52 + tableRow*(p.pageSize+1) + 27) / 28
+			h = (52 + tableRow*(vegaRows(p)+1) + 27) / 28
 		case p.pageSize > 0:
 			// Native rows use 34 px and the panel title, toolbar, header
 			// and pager need their own space.

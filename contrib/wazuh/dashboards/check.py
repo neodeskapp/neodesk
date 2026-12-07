@@ -72,15 +72,25 @@ def apis():
     return dashboard, indexer
 
 
-def run_import(*args, expected_error=None, directory=HERE, env=os.environ):
+NO_EVENT_YET = "No NeoDesk event has reached this Wazuh yet; panels show an error until the first one arrives."
+
+
+def run_import(*args, expected_error=None, directory=HERE, env=os.environ, notice=None):
+    """Run import.sh. With notice set, require that it says (True) or doesn't
+    say (False) that no NeoDesk event has reached Wazuh yet."""
     cmd = ["bash", directory / "import.sh", "--url", env["WAZUH_DASHBOARD_URL"],
            "--user", env["WAZUH_INDEXER_ADMIN_USER"], "--cacert", env["WAZUH_CA_FILE"],
            *args]
+    capture = expected_error is not None or notice is not None
     result = subprocess.run(cmd, input=env["WAZUH_INDEXER_ADMIN_PASSWORD"] + "\n", text=True,
-                            check=expected_error is None, capture_output=expected_error is not None, env=env)
+                            check=expected_error is None, capture_output=capture, env=env)
     if expected_error is not None:
         require(result.returncode == 1 and expected_error in result.stderr,
                 f"expected import.sh to report {expected_error!r}: {result.stderr}")
+    if notice is not None:
+        print(result.stdout, end="")
+        require((NO_EVENT_YET in result.stderr) == notice,
+                f"import.sh {'did not say' if notice else 'said'} that no NeoDesk event has arrived: {result.stderr!r}")
 
 
 def find_objects(dashboard):
@@ -549,7 +559,7 @@ def main():
             require(find_objects(dashboard).keys() == baseline.keys() | old_objects.keys(),
                     "could not seed the previous dashboards from main")
             print(f"  seeded {len(old_objects)} previous saved objects from main")
-    run_import()
+    run_import(notice=True)
     first = find_objects(dashboard)
     require(first.keys() == baseline.keys() | expected.keys(), "import did not leave exactly the current dashboards and site objects")
     require(first[f"index-pattern/{PATTERN}"]["version"] == cached_before["version"], "the import changed the index pattern")
@@ -576,7 +586,7 @@ def main():
     require("data.neodesk.event.type" in fields and "data.neodesk.session.unattended" not in fields,
             "the Wazuh app's health check did not rebuild the field list from the heartbeat's mapping")
     verify_browser({key: second[key] for key in expected}, dashboard, alert["timestamp"], alert["timestamp"],
-                   heartbeat_url=heartbeat[0]["neodesk"]["server"]["url"])
+                   heartbeat_instance=heartbeat[0]["neodesk"]["server"]["instance"])
 
     rows, start, end = wait_for_samples(manager, indexer, pack, heartbeat)
 
@@ -592,7 +602,7 @@ def main():
         return {**spec, "params": {k: v for k, v in spec.get("params", {}).items() if k != "parsedUrl"}}
     require(all(without_page(checked_formats.get(field, {})) == without_page(spec) for field, spec in formats.items()),
             "the Wazuh app's health check dropped a field format of the site")
-    run_import("--link-format")
+    run_import("--link-format", notice=False)
     pattern = dashboard.request(PATTERN_PATH)
     updated_formats = json.loads(pattern["attributes"]["fieldFormatMap"])
     link_format = updated_formats.pop("data.neodesk.link")
