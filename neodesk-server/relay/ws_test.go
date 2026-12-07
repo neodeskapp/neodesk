@@ -42,7 +42,7 @@ func relayPort(t *testing.T) int {
 
 func TestWSRelayHealthCheck(t *testing.T) {
 	cfg := config.DefaultConfig()
-	cfg.RelayPort = 29400
+	cfg.RelayPort = relayPort(t)
 
 	srv := New(cfg)
 	ctx := t.Context()
@@ -52,7 +52,7 @@ func TestWSRelayHealthCheck(t *testing.T) {
 	defer srv.Stop()
 	time.Sleep(200 * time.Millisecond)
 
-	// Connect to WS relay port (relay port + 2 = 29402)
+	// Connect to the WS relay port, two above the relay port
 	wsURL := fmt.Sprintf("ws://127.0.0.1:%d/", cfg.WSRelayPort())
 	ws, _, err := websocket.Dial(ctx, wsURL, nil)
 	if err != nil {
@@ -85,7 +85,7 @@ func TestWSRelayHealthCheck(t *testing.T) {
 
 func TestWSRelayPairing(t *testing.T) {
 	cfg := config.DefaultConfig()
-	cfg.RelayPort = 29500
+	cfg.RelayPort = relayPort(t)
 
 	srv := New(cfg)
 	ctx := t.Context()
@@ -353,7 +353,7 @@ func TestWSRelayClosesSilentClient(t *testing.T) {
 	old := atomic.SwapInt64(&wsFirstReadNs, int64(200*time.Millisecond))
 	t.Cleanup(func() { atomic.StoreInt64(&wsFirstReadNs, old) })
 	cfg := config.DefaultConfig()
-	cfg.RelayPort = 29470
+	cfg.RelayPort = relayPort(t)
 
 	srv := New(cfg)
 	ctx := t.Context()
