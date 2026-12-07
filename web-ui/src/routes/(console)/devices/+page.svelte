@@ -1569,6 +1569,25 @@
 			width: 7rem;
 		}
 	}
+	/* Beside the rail and the entry list a 1366 px window leaves about 775 px:
+	   the fixed columns narrow further so the name keeps its room */
+	@container devlist (min-width: 701px) and (max-width: 860px) {
+		.devices-table.is-long :global(th.col-id) {
+			width: 6.75rem;
+		}
+		.devices-table.is-long :global(th.col-platform) {
+			width: 7rem;
+		}
+		.devices-table.is-long :global(th.col-seen) {
+			width: 6.75rem;
+		}
+		.devices-table.is-long :global(th.col-status) {
+			width: 6rem;
+		}
+		.devices-table.is-long :global(th.col-tags) {
+			width: 6.5rem;
+		}
+	}
 	/* Narrower still, Tags goes before the name is squeezed */
 	@container devlist (max-width: 750px) {
 		.devices-table.is-long :global(.col-tags) {
