@@ -156,8 +156,11 @@ type Bundle struct {
 
 	mu           sync.RWMutex
 	translations map[string]any
-	available    map[string]*Object
-	order        []string
+	// files holds what translations came from, which other bundles with
+	// the same files share (parseFile).
+	files     map[string]*parsedFile
+	available map[string]*Object
+	order     []string
 }
 
 // New returns a bundle for the files in dir. defaultLang is the fallback
@@ -166,7 +169,7 @@ func New(dir, defaultLang string) *Bundle {
 	if defaultLang == "" {
 		defaultLang = "en"
 	}
-	return &Bundle{Dir: dir, DefaultLang: defaultLang, translations: map[string]any{}, available: map[string]*Object{}}
+	return &Bundle{Dir: dir, DefaultLang: defaultLang, translations: map[string]any{}, files: map[string]*parsedFile{}, available: map[string]*Object{}}
 }
 
 func (b *Bundle) logf(format string, args ...any) {
@@ -226,16 +229,17 @@ func (b *Bundle) loadLocked(root langRoot, code string) bool {
 		b.logf("Failed to load language %s %s", logValue(code), nodeFSMessage(err, "read", path))
 		return false
 	}
-	data, err := parseJSON(strings.TrimPrefix(decodeUTF8(raw), byteOrderMark))
+	parsed, err := parseFile(raw)
 	if err != nil {
 		b.logf("Failed to load language %s %s", logValue(code), err)
 		return false
 	}
+	data := parsed.data
 	if data == nil {
 		b.logf("Failed to load language %s %s", logValue(code), "Cannot read properties of null (reading '_meta')")
 		return false
 	}
-	data = withoutUnsafeKeys(data)
+	b.files[code] = parsed
 	b.translations[code] = data
 
 	fileMeta := property(data, "_meta")
@@ -274,6 +278,7 @@ func (b *Bundle) Has(code string) bool {
 
 // Translations returns the texts of a language as its file has them, or
 // nil when the language is not loaded or its file holds a false value.
+// The value is shared with other bundles and must not be changed.
 func (b *Bundle) Translations(code string) any {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
@@ -286,6 +291,7 @@ func (b *Bundle) Translations(code string) any {
 // Merged returns the texts of a language with the default language filling
 // every key it lacks. For a language that is not loaded it returns the
 // default language's texts.
+// The value is shared with other bundles and must not be changed.
 func (b *Bundle) Merged(code string) any {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
@@ -727,6 +733,7 @@ func (b *Bundle) Delete(code string) Result {
 		}
 	}
 	delete(b.translations, code)
+	delete(b.files, code)
 	if _, listed := b.available[code]; listed {
 		delete(b.available, code)
 		for i, c := range b.order {
