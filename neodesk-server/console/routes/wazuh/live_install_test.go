@@ -247,7 +247,16 @@ func TestLiveAgentInstall(t *testing.T) {
 	var out2 struct {
 		AgentState core.AgentJobView `json:"agent_state"`
 	}
-	data(t, a.Do("POST", "/api/devices/"+device2+"/wazuh/agent", `{"connection_id":"`+made.ID+`","manager_address":"wazuh.example.lan"}`), &out2)
+	// Wazuh 4.10.5 now and then answers a registration with an internal
+	// error (3021, seen in CI): try for at most a minute, as above
+	var res2 routetest.Answer
+	for deadline := time.Now().Add(time.Minute); ; time.Sleep(3 * time.Second) {
+		res2 = a.Do("POST", "/api/devices/"+device2+"/wazuh/agent", `{"connection_id":"`+made.ID+`","manager_address":"wazuh.example.lan"}`)
+		if res2.Status != http.StatusBadGateway || time.Now().After(deadline) {
+			break
+		}
+	}
+	data(t, res2, &out2)
 	agent2 := out2.AgentState.AgentID
 	t.Cleanup(func() {
 		if agent2 != "" {
