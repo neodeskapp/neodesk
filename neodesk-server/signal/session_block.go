@@ -6,7 +6,19 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
+	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 )
+
+// punchHoleRefused is the answer to a punch hole the admission refused:
+// offline, and for a blocked device the reason too (other_failure, which
+// clients show), so the viewer says why on every path.
+func punchHoleRefused(reason string) *pb.RendezvousMessage {
+	msg := punchHoleOfflineResponse()
+	if reason == refuseDeviceBlocked {
+		msg.GetPunchHoleResponse().OtherFailure = reason
+	}
+	return msg
+}
 
 // The block of new sessions (docs/device-response.md 5.1) is asked for on
 // every session request, so it is held in memory: read from the database

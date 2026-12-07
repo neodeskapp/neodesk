@@ -1218,7 +1218,7 @@ func (s *Server) handlePunchHoleRequest(msg *pb.PunchHoleRequest, raddr *net.UDP
 	}
 
 	if refuse := s.admitSession(nil, "", initiatorID, targetID, policy.account, policy.consoleSession); refuse != "" {
-		s.sendUDP(punchHoleOfflineResponse(), raddr)
+		s.sendUDP(punchHoleRefused(refuse), raddr)
 		return
 	}
 
@@ -1441,7 +1441,7 @@ func (s *Server) punchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.UDPAdd
 		return punchHoleOfflineResponse()
 	}
 	if refuse := s.admitSession(nil, "", initiatorID, targetID, policy.account, policy.consoleSession); refuse != "" {
-		return punchHoleOfflineResponse()
+		return punchHoleRefused(refuse)
 	}
 
 	routeReq := relayRouteRequest{

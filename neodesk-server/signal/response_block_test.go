@@ -6,10 +6,12 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	cryptopkg "github.com/neodeskapp/neodesk/neodesk-server/crypto"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 // setBlocked writes the device's response state as the API's block and
@@ -105,5 +107,59 @@ func TestBlockIsKeptUntilAnEventNamesTheDevice(t *testing.T) {
 			t.Fatal("the event didn't drop the copy")
 		}
 		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+// Over UDP too: the punch hole is refused with the reason, and the relay
+// request carries it.
+func TestBlockedDeviceIsRefusedOverUDPWithTheReason(t *testing.T) {
+	srv, database := newTestSignalServer(t, config.EnrollmentModeOpen)
+	srv.cfg.P2PFirst = false
+	_, targetAddr := attachTestUDPPair(t, srv)
+	putOnlinePeer(srv, "BLOCKUDP1", targetAddr.IP.String(), targetAddr.Port, peer.ConnUDP)
+	initiator, initiatorAddr := openLANInitiator(t)
+	putOnlinePeer(srv, "BLOCKINI2", "127.0.0.1", initiatorAddr.Port, peer.ConnUDP)
+	setBlocked(t, database, "BLOCKUDP1", true)
+
+	srv.handlePunchHoleRequest(&pb.PunchHoleRequest{Id: "BLOCKUDP1"}, initiatorAddr)
+	if phr := readUDPRendezvous(t, initiator).GetPunchHoleResponse(); phr == nil || phr.OtherFailure != refuseDeviceBlocked {
+		t.Fatalf("UDP punch hole to a blocked device: %+v", phr)
+	}
+	srv.handleRequestRelay(&pb.RequestRelay{Id: "BLOCKUDP1", Uuid: "blocked-udp-relay"}, initiatorAddr)
+	if rr := readUDPRendezvous(t, initiator).GetRelayResponse(); rr == nil || rr.RefuseReason != refuseDeviceBlocked {
+		t.Fatalf("UDP relay request to a blocked device: %+v", rr)
+	}
+}
+
+// A LAN exchange that started before the block gives no local answer
+// once the device is blocked.
+func TestLANExchangeStopsForABlockedDevice(t *testing.T) {
+	srv, database := newTestSignalServer(t, config.EnrollmentModeOpen)
+	srv.cfg.SameNATRelay = false
+	srv.cfg.P2PFallbackMs = 60000
+	targetRecv, targetAddr := attachTestUDPPair(t, srv)
+	initiatorConn, initiatorAddr := openLANInitiator(t)
+	t.Cleanup(func() { srv.cancelPendingLAN(pendingLANKey("LANBLOCK1", initiatorAddr)) })
+	putOnlinePeer(srv, "LANBLINI1", initiatorAddr.IP.String(), initiatorAddr.Port, peer.ConnUDP)
+	putOnlinePeer(srv, "LANBLOCK1", targetAddr.IP.String(), targetAddr.Port, peer.ConnUDP)
+
+	srv.handlePunchHoleRequest(&pb.PunchHoleRequest{Id: "LANBLOCK1"}, initiatorAddr)
+	fetch := readUDPRendezvous(t, targetRecv).GetFetchLocalAddr()
+	if fetch == nil {
+		t.Fatal("expected FetchLocalAddr at target")
+	}
+	setBlocked(t, database, "LANBLOCK1", true)
+	srv.forgetBlock("LANBLOCK1")
+	srv.handleLocalAddr(&pb.LocalAddr{Id: "LANBLOCK1", SocketAddr: fetch.SocketAddr,
+		LocalAddr: cryptopkg.EncodeAddr(udpAddr("192.168.1.30", 54321))}, targetAddr)
+	if err := initiatorConn.SetReadDeadline(time.Now().Add(500 * time.Millisecond)); err != nil {
+		t.Fatal(err)
+	}
+	buf := make([]byte, 2048)
+	if n, _, err := initiatorConn.ReadFromUDP(buf); err == nil {
+		msg := &pb.RendezvousMessage{}
+		if proto.Unmarshal(buf[:n], msg) == nil && msg.GetPunchHoleResponse().GetIsLocal() {
+			t.Fatal("a blocked device's LAN address went to the caller")
+		}
 	}
 }

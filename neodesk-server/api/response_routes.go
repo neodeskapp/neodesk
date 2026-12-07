@@ -17,7 +17,11 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
 
-// The routes of the response actions (docs/device-response.md):
+// The routes of the response actions (docs/device-response.md). A block
+// of new sessions stops every interactive way onto the device the server
+// takes part in: punch hole, relay and LAN exchange (signal), the agent
+// tools over the management channel, CDAP and Mesh sessions (unblocked);
+// it leaves fleet tasks, scripts, exec and the response actions open.
 //
 //	GET  /api/peers/{id}/response  what the device can do, its state and
 //	                               its recent actions (device.view)
@@ -175,6 +179,27 @@ func isolationView(st *db.ResponseState, now time.Time) string {
 		return "may_have_rolled_back"
 	}
 	return "pending"
+}
+
+// unblocked refuses the interactive routes of a device whose new sessions
+// an administrator blocked (docs/device-response.md 5.1): CDAP, Mesh and
+// the agent tools over the management channel. Fleet tasks, exec and the
+// response actions stay open, so a blocked device can be repaired.
+func (s *Server) unblocked(param string, handler http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id := strings.TrimSpace(r.PathValue(param))
+		st, err := s.db.Response().GetResponseState(id)
+		if err != nil {
+			writeInternalError(w, err, "response state")
+			return
+		}
+		if st != nil && st.Blocked {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "device_blocked",
+				"message": "New sessions to this computer are blocked by its administrator"})
+			return
+		}
+		handler(w, r)
+	}
 }
 
 // blockOnDevice says whether the device enforces the server's block too:

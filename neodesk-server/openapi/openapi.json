@@ -99629,7 +99629,7 @@
    "post": {
     "operationId": "serverPostPeersIdResponse",
     "summary": "Take a response action on a device: end its sessions, block or allow new sessions, lock it, message its user, isolate or release it",
-    "description": "isolate and release need device.isolate, the others device.respond. A device whose client can't take the action is refused with 409 capability_missing; nothing waits for it. A block of a device without the capability is enforced on the server alone. A device on this server's host or a Wazuh manager's is isolated only with override_protected (409 protected_host). An account limited to an organization or to device groups gets 403 for a device outside them.",
+    "description": "isolate and release need device.isolate, the others device.respond. A device whose client can't take the action is refused with 409 capability_missing; nothing waits for it. block_sessions stops every interactive way onto the device the server takes part in: punch hole, relay and the LAN exchange (reason device_blocked), the agent tools over the management channel, CDAP terminal, desktop, files, video and audio, and Mesh desktop, terminal, files, sharing and tunnels. It leaves fleet tasks, scripts, exec and the response actions open, so a blocked device can be repaired. A device's own release never lifts it. A block of a device without the capability is enforced on the server alone. isolate is refused with 409 server_address_unknown while the server can't name its public API and ID server. A device on this server's host or a Wazuh manager's is isolated only with override_protected (409 protected_host). An account limited to an organization or to device groups gets 403 for a device outside them.",
     "tags": [
      "server devices"
     ],

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
@@ -317,5 +318,35 @@ func TestIsolationKeepsItsLastAllowList(t *testing.T) {
 	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 1, "outcome": "done", "blocked": false, "released_by": "local_admin"}})
 	if got := view(); got != "no" {
 		t.Fatalf("block_on_device %v, want no", got)
+	}
+}
+
+// The interactive routes the server takes part in refuse a blocked device
+// (agent tools, CDAP, Mesh); exec and fleet tasks stay open for repair.
+func TestBlockCoversTheServersInteractiveRoutes(t *testing.T) {
+	d := newResponseDevice(t)
+	admin := Identity{Username: "apikey:console-bridge", Role: "admin"}
+	blockedRoutes := []struct{ method, path, body string }{
+		{http.MethodPost, "/api/nd/mgmt/" + d.id + "/send", `{"type":"screenshot.capture"}`},
+		{http.MethodGet, "/api/cdap/devices/" + d.id + "/terminal", ""},
+		{http.MethodGet, "/api/cdap/devices/" + d.id + "/desktop", ""},
+		{http.MethodPost, "/api/mesh/devices/" + d.id + "/terminal", "{}"},
+		{http.MethodPost, "/api/mesh/devices/" + d.id + "/desktop", "{}"},
+	}
+	for _, rt := range blockedRoutes {
+		if code, body := callAs(t, d.srv, admin, rt.method, rt.path, rt.body); code == http.StatusConflict && strings.Contains(body, "device_blocked") {
+			t.Fatalf("%s %s refused before any block: %s", rt.method, rt.path, body)
+		}
+	}
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions}); err != nil {
+		t.Fatal(err)
+	}
+	for _, rt := range blockedRoutes {
+		if code, body := callAs(t, d.srv, admin, rt.method, rt.path, rt.body); code != http.StatusConflict || !strings.Contains(body, "device_blocked") {
+			t.Errorf("%s %s to a blocked device: %d %s", rt.method, rt.path, code, body)
+		}
+	}
+	if code, body := callAs(t, d.srv, admin, http.MethodPost, "/api/peers/"+d.id+"/exec", `{"command":"hostname"}`); strings.Contains(body, "device_blocked") {
+		t.Fatalf("exec, a repair path, refused a blocked device: %d %s", code, body)
 	}
 }
