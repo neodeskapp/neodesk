@@ -145,10 +145,6 @@ type metrics struct {
 	syncs                      map[string]*syncStat
 	gauges                     func() *agentGauges
 	stateLists, stateCacheHits map[[2]string]float64
-	installed                  func() []installedPack
-	shipped                    func() int
-	syncs                      map[string]*syncStat
-	gauges                     func() *agentGauges
 	alerts                     map[string]*alertStat
 }
 
