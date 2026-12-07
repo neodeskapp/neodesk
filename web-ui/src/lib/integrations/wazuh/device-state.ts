@@ -180,3 +180,11 @@ export function referenceLinks(references: string[]) {
 		})
 		.slice(0, 4);
 }
+
+/**
+ * Whether a finding has a score to show: Wazuh leaves it out for a finding
+ * of unknown severity, which the server answers as 0
+ */
+export function hasScore(finding: { severity: string; score: number }): boolean {
+	return finding.score > 0 || ['critical', 'high', 'medium', 'low'].includes(finding.severity);
+}
