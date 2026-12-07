@@ -25,9 +25,16 @@ const serverEventsType = "server_events"
 // the field table's form, filled with made-up values: an event type as
 // the event queue builds it, an action of the audit log as the audit
 // feed sends it (with its place in the hash chain), an action of the
-// server events with its action and details only. The content pack's
+// server events with its action and details only; an event of the device
+// audit file as the app's own sample line. The content pack's
 // tests send it to Wazuh and expect the row's rule.
 func Sample(r Row) []byte {
+	if r.Device {
+		if b := deviceSample(r.Key); b != nil {
+			return b
+		}
+		panic("catalogue: no sample line in device-events.json for " + r.Key)
+	}
 	action := strings.ReplaceAll(r.Key, ".", "_")
 	if r.Kind == AuditAction {
 		action = r.Key

@@ -140,6 +140,20 @@
 // When an event type or audit action is gone, TestNoRowForWhatIsGone
 // fails: delete its row. Its offset stays in the ledger.
 //
+// # The device audit file
+//
+// The NeoDesk app on a device (Desktop, the Companion, Headless) writes
+// its own events to a local file a Wazuh agent reads, with
+// neodesk.event.origin device and a client. prefix on the event type.
+// The app describes them in hbb_common's src/audit/device-events.json;
+// device-events.sh copies it here (go generate ./console/wazuh/catalogue
+// takes hbb_common's main, device-events.ref names the commit), and the
+// catalogue has a row per event (deviceRows, Row.Device) and the fields
+// they write. TestDeviceRowsFollowTheApp and TestDeviceFieldsAreInTheTable
+// fail until both follow the copy. A device row's sample is the app's own
+// line. Nothing on the server sends these events: the rows are for the
+// content pack.
+//
 // # Correlation rules
 //
 // CorrelationRow describes a rule over several events, or over one event

@@ -106,6 +106,10 @@ var fields = []Field{
 
 	{Path: "neodesk.event.nonce", Type: String,
 		Description: "Random nonce on a delivery heartbeat, matched exactly in the indexer."},
+	{Path: "neodesk.event.observed_by", Type: String, Values: []string{"service", "session_host"},
+		Description: "Device audit file: who saw the event, the privileged NeoDesk service itself or the app in the signed-in person's session (Linux and macOS), whose record the service took over and can't check."},
+	{Path: "neodesk.event.lost", Type: Number,
+		Description: "Device audit file: events the device couldn't write before this line (client.audit.dropped)."},
 
 	{Path: "neodesk.server.name", Type: String, ECS: "service.name",
 		Description: "Name of the NeoDesk server that sent the event."},
@@ -115,6 +119,10 @@ var fields = []Field{
 		Description: "Version of the NeoDesk server."},
 	{Path: "neodesk.server.instance", Type: String, ECS: "service.node.name",
 		Description: "UUID of the NeoDesk installation, shared by every node in its cluster."},
+	{Path: "neodesk.server.rendezvous", Type: String,
+		Description: "Device audit file: the ID server the device is set to, a DNS name or an IP address (IPv6 in brackets) with an optional port."},
+	{Path: "neodesk.server.relay", Type: String,
+		Description: "Device audit file: the relay server the device is set to, written like neodesk.server.rendezvous."},
 
 	{Path: "neodesk.org.id", Type: String, ECS: "organization.id",
 		Description: "Id of the organization the event belongs to."},
@@ -154,6 +162,8 @@ var fields = []Field{
 		Description: "A custom device field by its key, when the target sends them; never a restricted field."},
 	{Path: "neodesk.device.previous_id", Type: String,
 		Description: "The device's NeoDesk id before it changed, in device.id_changed."},
+	{Path: "neodesk.device.product", Type: String, Values: []string{"desktop", "companion", "support", "headless"},
+		Description: "Device audit file: the app that wrote the line, NeoDesk Desktop, the Companion, an incoming-only support build or NeoDesk Headless."},
 
 	{Path: "neodesk.session.id", Type: String,
 		Description: "Id of the remote session."},
@@ -181,6 +191,22 @@ var fields = []Field{
 		Description: "What a device's alarm says it refused or saw, such as ip_not_allowed or session_scope_violation."},
 	{Path: "neodesk.session.feature", Type: String,
 		Description: "The feature a policy switched off, for a session refused because of it."},
+	{Path: "neodesk.session.ref", Type: String,
+		Description: "Device audit file: the NeoDesk server's reference of the session (nds:...), when the server sent one."},
+	{Path: "neodesk.session.route", Type: String, Values: []string{"relay", "p2p", "direct"},
+		Description: "Device audit file: how the session reached the device, through a relay, peer to peer after the ID server brought both sides together, or straight to the device's own port."},
+	{Path: "neodesk.session.rendezvous_server", Type: String,
+		Description: "Device audit file: the ID server that brought the session, a DNS name or an IP address (IPv6 in brackets) with an optional port; absent for a direct session."},
+	{Path: "neodesk.session.relay_server", Type: String,
+		Description: "Device audit file: the relay server of a relayed session, written like neodesk.session.rendezvous_server."},
+	{Path: "neodesk.session.control", Type: String, Values: yesNo,
+		Description: "Device audit file: yes when the caller may use keyboard and mouse, no for view only."},
+	{Path: "neodesk.session.auth", Type: String, Values: []string{"permanent_password", "one_time_password", "click", "unattended", "server_vouched", "switch_sides", "unknown"},
+		Description: "Device audit file: how the session was let in."},
+	{Path: "neodesk.session.second_factor", Type: String, Values: []string{"totp", "trusted_device"},
+		Description: "Device audit file: the second factor the session gave."},
+	{Path: "neodesk.session.terminal_id", Type: String,
+		Description: "Device audit file: number of the terminal within its session, as text."},
 
 	{Path: "neodesk.link", Type: String,
 		Description: "Address in the NeoDesk console of what the event is about."},
@@ -280,6 +306,15 @@ var fields = []Field{
 		Description: "The relay node that refused legs from other nodes (security.relay_refused); nodes count them without the address."},
 	{Path: "neodesk.security.waiting_s", Type: Number,
 		Description: "How long a join request has waited, in seconds."},
+
+	{Path: "neodesk.change.setting", Type: String, Values: []string{"permanent_password", "approve_mode", "verification_method", "rendezvous_server", "relay_server", "api_server", "audit_file", "audit_file_names", "response_state"},
+		Description: "Device audit file: the setting of the device that changed."},
+	{Path: "neodesk.change.action", Type: String, Values: []string{"set", "changed", "removed"},
+		Description: "Device audit file: whether the setting was set, changed or removed."},
+	{Path: "neodesk.change.old", Type: String,
+		Description: "Device audit file: the value before, as a host for a server, the mode's name, on or off for a switch, the parts released for the response state; never the permanent password."},
+	{Path: "neodesk.change.new", Type: String,
+		Description: "Device audit file: the value after, written like neodesk.change.old."},
 }
 
 var fieldByPath = func() map[string]*Field {
