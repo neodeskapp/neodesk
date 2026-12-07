@@ -48,7 +48,6 @@
      "data": {
       "permissions": [
        "audit.view",
-       "cdap.view",
        "chat.support",
        "chat.team",
        "device.view",

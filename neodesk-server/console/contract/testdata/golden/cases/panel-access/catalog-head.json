@@ -37,7 +37,8 @@
   },
   {
    "roles": [
-    "viewer"
+    "viewer",
+    "operator"
    ],
    "status": 403,
    "headers": {
@@ -65,7 +66,6 @@
   },
   {
    "roles": [
-    "operator",
     "admin"
    ],
    "status": 200,

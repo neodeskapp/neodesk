@@ -8,7 +8,7 @@
  "answers": [
   {
    "roles": [
-    "operator"
+    "global_admin"
    ],
    "status": 200,
    "headers": {
@@ -53,7 +53,7 @@
     "json": {
      "flow": {
       "created_at": "<volatile>",
-      "created_by": "e2e_operator",
+      "created_by": "e2e_global_admin",
       "description": "",
       "flow_json": "[]",
       "id": "<volatile>",

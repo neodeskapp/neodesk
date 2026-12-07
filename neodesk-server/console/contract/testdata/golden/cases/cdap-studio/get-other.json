@@ -45,10 +45,10 @@
    "roles": [
     "guest_issuer",
     "viewer",
-    "global_admin",
+    "operator",
     "server_admin"
    ],
-   "status": 404,
+   "status": 403,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
@@ -75,14 +75,14 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "Flow not found",
+     "error": "Permission denied: cdap.command",
      "success": false
     }
    }
   },
   {
    "roles": [
-    "operator",
+    "global_admin",
     "super_admin",
     "admin"
    ],
@@ -129,11 +129,11 @@
     "json": {
      "flow": {
       "created_at": "<volatile>",
-      "created_by": "e2e_operator",
+      "created_by": "e2e_global_admin",
       "description": "",
       "flow_json": "{ \"nodes\": [ { \"id\": \"n1\", \"type\": \"log\" } ], \"wires\": [] }",
       "id": "<volatile>",
-      "name": "Operator's flow",
+      "name": "Global admin's flow",
       "status": "draft",
       "updated_at": "<volatile>",
       "version": 1

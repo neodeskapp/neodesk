@@ -11,7 +11,7 @@
  "answers": [
   {
    "roles": [
-    "operator",
+    "global_admin",
     "super_admin",
     "admin"
    ],
