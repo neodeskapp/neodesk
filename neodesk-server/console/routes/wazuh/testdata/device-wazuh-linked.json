@@ -5,6 +5,7 @@
       "code": "",
       "connection_id": "\u003cconnection\u003e",
       "connection_name": "Fernhill",
+      "left_in_wazuh": [],
       "message": "",
       "requested_at": null,
       "requested_by": "",

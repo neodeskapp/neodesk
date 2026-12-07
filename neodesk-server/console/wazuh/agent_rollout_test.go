@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -701,4 +702,236 @@ func fakePackageFiles(override map[string]string) func(ctx context.Context, url 
 		}
 		return nil, errors.New("404")
 	}
+}
+
+// NeoDesk removes a registration from Wazuh only when it proves it its
+// own (W74): its registration time was read, the connection still points
+// at the manager it was made on, and Wazuh, read just before the delete,
+// still has the id with that name and time. Anything else is listed for
+// the admin, on the device's state and the connection's coverage, and
+// never deleted.
+func TestARemovalNeedsNeoDesksOwnRegistration(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, c, f, _ := rolloutFleet(t, db)
+		ctx := t.Context()
+		fl.device("100000003", "ws", "", "acme")
+		fl.exec(`UPDATE peers SET os = 'Linux' WHERE id = '100000003'`)
+		fl.sync(c)
+		fl.s.removeAfterEnd = func(string) {}
+		install := func(device string) *AgentJobView {
+			t.Helper()
+			fl.next()
+			v, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: device})
+			if err != nil {
+				t.Fatal(err)
+			}
+			return v
+		}
+		left := func(device string) []string {
+			states, err := fl.s.DeviceAgentStates(ctx, device)
+			if err != nil || len(states) != 1 {
+				t.Fatalf("states: %+v %v", states, err)
+			}
+			var ids []string
+			for _, l := range states[0].LeftInWazuh {
+				ids = append(ids, l.AgentID)
+			}
+			return ids
+		}
+		failReads := func(on bool) {
+			f.mu.Lock()
+			f.reg.failIDs = on
+			f.mu.Unlock()
+		}
+
+		// The registration time can't be read back after registering: no
+		// removal with a zero time is queued, the admin's list has it
+		failReads(true)
+		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000003"}); err == nil {
+			t.Fatal("an install without its registration time went on")
+		}
+		failReads(false)
+		var queued int
+		_ = db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_removals WHERE manual = 0`).Scan(&queued)
+		fl.s.processRemovals(ctx, c.ID)
+		if got := left("100000003"); len(got) != 1 || got[0] != "101" || queued != 0 || len(f.removed()) != 0 {
+			t.Errorf("unread registration: listed %q, queued %d, removed %q", got, queued, f.removed())
+		}
+
+		// Wazuh can't be read just before the delete: listed, not deleted,
+		// also once Wazuh can be read again
+		v := install("100000001")
+		failReads(true)
+		fl.s.RunAnswered(ctx, "100000001", v.RunID, "cancelled", nil)
+		fl.s.processRemovals(ctx, c.ID)
+		failReads(false)
+		fl.s.processRemovals(ctx, c.ID)
+		if got := left("100000001"); len(got) != 1 || got[0] != v.AgentID || len(f.removed()) != 0 {
+			t.Errorf("failed read: listed %q, removed %q", got, f.removed())
+		}
+		// The admin removed it in Wazuh: it leaves the list
+		f.mu.Lock()
+		for i, a := range f.agents {
+			if a.ID == v.AgentID {
+				f.agents = append(f.agents[:i:i], f.agents[i+1:]...)
+				break
+			}
+		}
+		f.mu.Unlock()
+		fl.s.processRemovals(ctx, c.ID)
+		if got := left("100000001"); len(got) != 0 {
+			t.Errorf("removed by hand, still listed: %q", got)
+		}
+
+		// Wazuh gave the id to a stranger before the worker ran: the
+		// stranger stays, the note goes
+		v = install("100000002")
+		fl.s.RunAnswered(ctx, "100000002", v.RunID, "cancelled", nil)
+		f.mu.Lock()
+		for i, a := range f.agents {
+			if a.ID == v.AgentID {
+				f.agents[i].Name, f.agents[i].DateAdd = "stranger", "2027-03-01T00:00:00+00:00"
+			}
+		}
+		f.mu.Unlock()
+		fl.s.processRemovals(ctx, c.ID)
+		var notes int
+		_ = db.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_removals WHERE agent_id = ?`, v.AgentID).Scan(&notes)
+		if got := f.removed(); len(got) != 0 || notes != 0 {
+			t.Errorf("stranger: removed %q, %d notes left", got, notes)
+		}
+
+		// The connection is re-pointed between the note and the worker:
+		// nothing is deleted on the other manager, the admin's list has it
+		v = install("100000002")
+		fl.s.RunAnswered(ctx, "100000002", v.RunID, "cancelled", nil)
+		if _, _, err := fl.s.Update(ctx, c.ID, Input{AgentGroup: ptr("acme")}); err != nil {
+			t.Fatal(err)
+		}
+		fl.s.processRemovals(ctx, c.ID)
+		cov, err := fl.s.Coverage(ctx, c.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var listed []string
+		for _, l := range cov.LeftInWazuh {
+			listed = append(listed, l.AgentID)
+		}
+		if got := f.removed(); len(got) != 0 || !slices.Contains(listed, v.AgentID) {
+			t.Errorf("re-pointed: removed %q, listed %q", got, listed)
+		}
+	})
+}
+
+// What ends an install ends it in its own transaction, and a late
+// success for an ended install confirms nothing (W74): a re-point ends
+// the connection's waiting installs with their keys and commands; a
+// success after the device was re-keyed ends the install instead of
+// marking it installed; a registration waiting for its removal proves
+// nothing and isn't reused.
+func TestAnInstallEndsWithWhatEndsIt(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, c, f, ro := rolloutFleet(t, db)
+		ctx := t.Context()
+		state := func(device string) (string, string) {
+			var st, code string
+			_ = db.QueryRow(ctx, `SELECT state, code FROM wazuh_agent_jobs WHERE connection_id = ? AND device_id = ?`, c.ID, device).Scan(&st, &code)
+			return st, code
+		}
+
+		// A late success after a re-key
+		v, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		ro.mu.Lock()
+		ro.keys["100000002"] = []byte("another key")
+		ro.mu.Unlock()
+		fl.s.RunAnswered(ctx, "100000002", v.RunID, "success", success(v.AgentID, testKeys[1]))
+		if st, code := state("100000002"); st != AgentFailed || code != "device_rekeyed" {
+			t.Errorf("a late success after a re-key: %s %s", st, code)
+		}
+		ro.mu.Lock()
+		delete(ro.keys, "100000002")
+		ro.mu.Unlock()
+
+		// A registration waiting for its removal is not reused: device 1's
+		// confirmed install, then a removal noted for its registration
+		fl.next()
+		v1, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		fl.s.RunAnswered(ctx, "100000001", v1.RunID, "success", success(v1.AgentID, f.reg.keys[v1.AgentID]))
+		if st, _ := state("100000001"); st != AgentInstalled {
+			t.Fatalf("device 1's install: %s", st)
+		}
+		fl.exec(`INSERT INTO wazuh_removals (connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, reason, manual, created_ms)
+			SELECT connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, 'test', 1, 1 FROM wazuh_registrations WHERE device_id = '100000001'`)
+		fl.next()
+		fl.sync(c)
+		if a := fl.agent(c, v1.AgentID); a.RegisteredDeviceID != "" {
+			t.Errorf("a registration waiting for its removal still proves: %+v", a)
+		}
+		if _, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000001"}); !errors.Is(err, ErrAgentNameTaken) {
+			t.Errorf("a registration waiting for its removal was reused: %v", err)
+		}
+
+		fl.next()
+		v2, err := fl.s.InstallAgent(ctx, InstallRequest{ConnectionID: c.ID, DeviceID: "100000002"})
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// A re-point ends the waiting installs in its own transaction
+		if _, _, err := fl.s.Update(ctx, c.ID, Input{AgentGroup: ptr("acme")}); err != nil {
+			t.Fatal(err)
+		}
+		if st, code := state("100000002"); st != AgentFailed || code != "connection_changed" || fl.enrolmentCount(t) != 0 {
+			t.Errorf("after a re-point: %s %s, %d keys", st, code, fl.enrolmentCount(t))
+		}
+		ro.mu.Lock()
+		withdrawn := append([]int64(nil), ro.withdrawn...)
+		ro.mu.Unlock()
+		if len(withdrawn) == 0 || withdrawn[len(withdrawn)-1] != v2.RunID {
+			t.Errorf("the run wasn't withdrawn: %v", withdrawn)
+		}
+	})
+}
+
+// A proof by the device's report runs out when its report is older than
+// ReportFresh, also when nothing syncs: it is checked when it is read.
+func TestReportedRunsOutWhenRead(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		fl.device("100000001", "pc-01", "", "acme")
+		c, _ := fl.connection(ScopeServer, "", active("010", "pc-01-100000001", ""))
+		fl.sync(c)
+		fl.register(c, "010", "100000001")
+		fl.report("100000001", "010")
+		fl.next()
+		fl.sync(c)
+		if a := fl.agent(c, "010"); a.LinkKind != LinkReported {
+			t.Fatalf("before: %+v", a)
+		}
+		// The agent sync is off; a day and more goes by
+		fl.exec(`UPDATE wazuh_connections SET sync_agents = 0 WHERE id = ?`, c.ID)
+		fl.now = fl.now.Add(ReportFresh + time.Hour)
+		view, err := fl.s.Agent(t.Context(), c.ID, "010")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if view.LinkKind != LinkRegistered || view.DeviceID != "100000001" {
+			t.Errorf("an old report still proves: %s %s", view.LinkKind, view.DeviceID)
+		}
+		agents, err := fl.s.DeviceAgents(t.Context(), "100000001")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, a := range agents {
+			if a.LinkKind == LinkReported {
+				t.Errorf("the device route shows an old report: %+v", a)
+			}
+		}
+	})
 }

@@ -139,7 +139,10 @@ func (s *Service) freshReports(ctx context.Context, devices map[string]device) (
 // answers the reports that prove nothing, by agent: the suggestions.
 func (s *Service) applyProofs(ctx context.Context, c *Connection, run *syncRun, devices map[string]device) (map[string][]string, error) {
 	regs := map[string]registration{}
-	rows, err := s.o.DB.Query(ctx, `SELECT agent_id, registered_ms, device_id, device_key, key_fp FROM wazuh_registrations WHERE connection_id = ?`, c.ID)
+	// A registration waiting for its removal proves nothing (W74)
+	rows, err := s.o.DB.Query(ctx, `SELECT r.agent_id, r.registered_ms, r.device_id, r.device_key, r.key_fp FROM wazuh_registrations r
+		WHERE r.connection_id = ? AND NOT EXISTS (SELECT 1 FROM wazuh_removals m
+			WHERE m.connection_id = r.connection_id AND m.agent_id = r.agent_id AND m.registered_ms = r.registered_ms)`, c.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -211,4 +214,36 @@ func (s *Service) applyProofs(ctx context.Context, c *Connection, run *syncRun, 
 		}
 	}
 	return unproven, nil
+}
+
+// expireReports ends, before a read, the `reported` proofs whose device
+// report is older than ReportFresh (W74): the proof is checked when it is
+// read, not only when a sync runs, so a connection whose sync is off
+// shows no proof that has run out. A `reported` link becomes
+// `registered` where NeoDesk's registration for the same device still
+// holds, and else ends. connID "" checks every connection. Each row's
+// revision moves on, so a sync that read it before writes nothing.
+func (s *Service) expireReports(ctx context.Context, connID string) {
+	cutoff := s.o.Now().Add(-ReportFresh).UTC()
+	var at any = cutoff.Format("2006-01-02 15:04:05")
+	if s.o.DB.Pick("sqlite", "postgres") == "postgres" {
+		at = cutoff
+	}
+	const keeps = `(registered_device_id <> '' AND registered_device_id = device_id)`
+	q := `UPDATE wazuh_agents SET
+			device_id = CASE WHEN link_kind = 'reported' AND NOT ` + keeps + ` THEN '' ELSE device_id END,
+			org_id = CASE WHEN link_kind = 'reported' AND NOT ` + keeps + `
+				THEN (SELECT c.org_id FROM wazuh_connections c WHERE c.id = wazuh_agents.connection_id) ELSE org_id END,
+			linked_ms = CASE WHEN link_kind = 'reported' AND NOT ` + keeps + ` THEN 0 ELSE linked_ms END,
+			linked_by = CASE WHEN link_kind = 'reported' AND NOT ` + keeps + ` THEN '' ELSE linked_by END,
+			link_kind = CASE WHEN link_kind = 'reported' AND ` + keeps + ` THEN 'registered' WHEN link_kind = 'reported' THEN '' ELSE link_kind END,
+			reported_device_id = '', rev = rev + 1
+		WHERE reported_device_id <> '' AND NOT EXISTS (SELECT 1 FROM device_telemetry_snapshots t
+			WHERE t.device_id = wazuh_agents.reported_device_id AND t.kind = 'wazuh_agent' AND t.received_at >= ?)`
+	args := []any{at}
+	if connID != "" {
+		q += ` AND connection_id = ?`
+		args = append(args, connID)
+	}
+	_, _ = s.o.DB.Exec(ctx, q, args...)
 }

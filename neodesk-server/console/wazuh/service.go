@@ -725,7 +725,9 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 	// its kept fields in the same transaction: a sync that writes them
 	// locks the same row (stillKeeper), so it can't write them back
 	off := (contains(changed, "enabled") && !c.Enabled) || (contains(changed, "sync.agents") && !c.Sync.Agents)
+	var repointEnded []*jobRow
 	err = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		var err error
 		if err := updateSettingsIn(ctx, s.o.DB, tx, c, c.APIURL != oldAPIURL); err != nil {
 			return err
 		}
@@ -792,6 +794,12 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 			}
 			c.StateManager = ""
 		}
+		// The installs the connection had under way end here, with their
+		// keys and waiting commands: they were bound to the generation
+		// that moved on (W74)
+		if repointEnded, err = endJobsIn(ctx, tx, c.ID, "connection_changed", now); err != nil {
+			return err
+		}
 		if agentsRepoint {
 			return forgetAgents(ctx, tx, c.ID)
 		}
@@ -806,6 +814,7 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 		return nil, nil, err
 	}
 	s.stateCache.invalidate(c.ID)
+	s.afterJobsEnded(ctx, c.ID, repointEnded, "connection_changed")
 	return c, changed, nil
 }
 

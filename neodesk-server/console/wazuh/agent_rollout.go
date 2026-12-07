@@ -154,6 +154,7 @@ var rolloutTables = []struct{ sqlite, postgres string }{
 			agent_id TEXT NOT NULL DEFAULT '',
 			agent_name TEXT NOT NULL DEFAULT '',
 			registered_ms INTEGER NOT NULL DEFAULT 0,
+			manager TEXT NOT NULL DEFAULT '',
 			fresh INTEGER NOT NULL DEFAULT 0,
 			version TEXT NOT NULL DEFAULT '',
 			task_id INTEGER NOT NULL DEFAULT 0,
@@ -177,6 +178,7 @@ var rolloutTables = []struct{ sqlite, postgres string }{
 			agent_id TEXT NOT NULL DEFAULT '',
 			agent_name TEXT NOT NULL DEFAULT '',
 			registered_ms BIGINT NOT NULL DEFAULT 0,
+			manager TEXT NOT NULL DEFAULT '',
 			fresh INTEGER NOT NULL DEFAULT 0,
 			version TEXT NOT NULL DEFAULT '',
 			task_id BIGINT NOT NULL DEFAULT 0,
@@ -214,6 +216,9 @@ var rolloutTables = []struct{ sqlite, postgres string }{
 			connection_id TEXT NOT NULL,
 			agent_id TEXT NOT NULL,
 			registered_ms INTEGER NOT NULL,
+			agent_name TEXT NOT NULL DEFAULT '',
+			conn_gen INTEGER NOT NULL DEFAULT 0,
+			manager TEXT NOT NULL DEFAULT '',
 			device_id TEXT NOT NULL,
 			device_key TEXT NOT NULL,
 			org_id TEXT,
@@ -225,6 +230,9 @@ var rolloutTables = []struct{ sqlite, postgres string }{
 			connection_id TEXT NOT NULL,
 			agent_id TEXT NOT NULL,
 			registered_ms BIGINT NOT NULL,
+			agent_name TEXT NOT NULL DEFAULT '',
+			conn_gen BIGINT NOT NULL DEFAULT 0,
+			manager TEXT NOT NULL DEFAULT '',
 			device_id TEXT NOT NULL,
 			device_key TEXT NOT NULL,
 			org_id TEXT,
@@ -238,19 +246,27 @@ var rolloutTables = []struct{ sqlite, postgres string }{
 			connection_id TEXT NOT NULL,
 			agent_id TEXT NOT NULL,
 			registered_ms INTEGER NOT NULL,
+			agent_name TEXT NOT NULL DEFAULT '',
+			conn_gen INTEGER NOT NULL DEFAULT 0,
+			manager TEXT NOT NULL DEFAULT '',
+			device_id TEXT NOT NULL DEFAULT '',
 			reason TEXT NOT NULL DEFAULT '',
+			manual INTEGER NOT NULL DEFAULT 0,
 			created_ms INTEGER NOT NULL DEFAULT 0,
-			tries INTEGER NOT NULL DEFAULT 0,
-			PRIMARY KEY (connection_id, agent_id)
+			PRIMARY KEY (connection_id, agent_id, registered_ms, agent_name)
 		)`,
 		`CREATE TABLE IF NOT EXISTS wazuh_removals (
 			connection_id TEXT NOT NULL,
 			agent_id TEXT NOT NULL,
 			registered_ms BIGINT NOT NULL,
+			agent_name TEXT NOT NULL DEFAULT '',
+			conn_gen BIGINT NOT NULL DEFAULT 0,
+			manager TEXT NOT NULL DEFAULT '',
+			device_id TEXT NOT NULL DEFAULT '',
 			reason TEXT NOT NULL DEFAULT '',
+			manual INTEGER NOT NULL DEFAULT 0,
 			created_ms BIGINT NOT NULL DEFAULT 0,
-			tries INTEGER NOT NULL DEFAULT 0,
-			PRIMARY KEY (connection_id, agent_id)
+			PRIMARY KEY (connection_id, agent_id, registered_ms, agent_name)
 		)`},
 }
 
@@ -316,6 +332,50 @@ type AgentJobView struct {
 	RequestedBy    string          `json:"requested_by"`
 	RequestedAt    httpx.MilliTime `json:"requested_at"`
 	UpdatedAt      httpx.MilliTime `json:"updated_at"`
+	// LeftInWazuh are registrations NeoDesk made for this device's
+	// installs that ended and that it can't prove are its own any more:
+	// an admin removes them in Wazuh if they are still there (W74).
+	LeftInWazuh []LeftRegistration `json:"left_in_wazuh"`
+}
+
+// LeftRegistration is a registration NeoDesk made for an install that
+// ended, listed for the admin instead of removed: Wazuh couldn't be read
+// to prove it NeoDesk's, its registration time was never read, or the
+// connection points at another manager since.
+type LeftRegistration struct {
+	AgentID      string          `json:"agent_id"`
+	AgentName    string          `json:"agent_name"`
+	RegisteredAt httpx.MilliTime `json:"registered_at"`
+	DeviceID     string          `json:"device_id"`
+	Reason       string          `json:"reason"`
+	NotedAt      httpx.MilliTime `json:"noted_at"`
+}
+
+// leftRegistrations lists a connection's registrations for the admin
+// (deviceID "" for every device), oldest first, at most 200.
+func leftRegistrations(ctx context.Context, q store.Querier, connID, deviceID string) ([]LeftRegistration, error) {
+	query := `SELECT agent_id, agent_name, registered_ms, device_id, reason, created_ms FROM wazuh_removals WHERE connection_id = ? AND manual = 1`
+	args := []any{connID}
+	if deviceID != "" {
+		query += ` AND device_id = ?`
+		args = append(args, deviceID)
+	}
+	rows, err := q.Query(ctx, query+` ORDER BY created_ms, agent_id LIMIT 200`, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []LeftRegistration{}
+	for rows.Next() {
+		var l LeftRegistration
+		var at, noted int64
+		if err := rows.Scan(&l.AgentID, &l.AgentName, &at, &l.DeviceID, &l.Reason, &noted); err != nil {
+			return nil, err
+		}
+		l.RegisteredAt, l.NotedAt = httpx.MilliTime(at), httpx.MilliTime(noted)
+		out = append(out, l)
+	}
+	return out, rows.Err()
 }
 
 // agentJobJSON is the wazuh_agent object of the task, without the
@@ -421,6 +481,7 @@ type jobRow struct {
 	Ref, State, Code, Message                           string
 	AgentID, AgentName                                  string
 	RegisteredMS                                        int64
+	Manager                                             string
 	Fresh                                               bool
 	Version                                             string
 	TaskID, RunID                                       int64
@@ -429,13 +490,13 @@ type jobRow struct {
 }
 
 const jobColumns = `connection_id, device_id, COALESCE(org_id, ''), device_key, signing_fp, conn_gen, ref, state, code, message, agent_id,
-	agent_name, registered_ms, fresh, version, task_id, run_id, requested_by, requested_ms, updated_ms`
+	agent_name, registered_ms, manager, fresh, version, task_id, run_id, requested_by, requested_ms, updated_ms`
 
 func scanJob(row scanner) (*jobRow, error) {
 	var j jobRow
 	var fresh int
 	err := row.Scan(&j.ConnectionID, &j.DeviceID, &j.OrgID, &j.DeviceKey, &j.SigningFP, &j.ConnGen, &j.Ref, &j.State, &j.Code, &j.Message,
-		&j.AgentID, &j.AgentName, &j.RegisteredMS, &fresh, &j.Version, &j.TaskID, &j.RunID, &j.RequestedBy, &j.RequestedMS, &j.UpdatedMS)
+		&j.AgentID, &j.AgentName, &j.RegisteredMS, &j.Manager, &fresh, &j.Version, &j.TaskID, &j.RunID, &j.RequestedBy, &j.RequestedMS, &j.UpdatedMS)
 	j.Fresh = fresh != 0
 	return &j, err
 }
@@ -661,8 +722,12 @@ func (s *Service) reserveJob(ctx context.Context, j *jobRow, now time.Time) erro
 // registration time, else a new one. It fails closed: an id and
 // registration time that can't be read are never reused or recorded.
 func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d device, ref string) (*Registration, error) {
-	rows, err := s.o.DB.Query(ctx, `SELECT agent_id, registered_ms, key_fp FROM wazuh_registrations WHERE connection_id = ? AND device_id = ? AND device_key = ?
-		ORDER BY created_ms DESC`, c.ID, d.ID, d.Key)
+	// A registration waiting for its removal proves nothing and isn't
+	// reused, nor one made on the manager before a re-point (W74)
+	rows, err := s.o.DB.Query(ctx, `SELECT r.agent_id, r.registered_ms, r.key_fp FROM wazuh_registrations r
+		WHERE r.connection_id = ? AND r.device_id = ? AND r.device_key = ? AND r.conn_gen = ? AND r.manager = ? AND NOT EXISTS (
+			SELECT 1 FROM wazuh_removals m WHERE m.connection_id = r.connection_id AND m.agent_id = r.agent_id AND m.registered_ms = r.registered_ms)
+		ORDER BY r.created_ms DESC`, c.ID, d.ID, d.Key, c.InventoryGen, c.ClusterName)
 	if err != nil {
 		return nil, err
 	}
@@ -712,9 +777,11 @@ func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d d
 	if err != nil {
 		return nil, err
 	}
+	readBack := int64(0)
 	fresh := func(cause error) (*Registration, error) {
 		reg.Key = ""
-		s.noteRemoval(ctx, c.ID, reg.ID, 0, "registration_unreadable")
+		s.noteRemoval(ctx, removal{conn: c.ID, agent: reg.ID, name: reg.Name, at: readBack, gen: c.InventoryGen, manager: c.ClusterName, device: d.ID},
+			"registration_unreadable")
 		return nil, cause
 	}
 	if c.AgentGroup != "" {
@@ -726,6 +793,7 @@ func (s *Service) registerFor(ctx context.Context, c *Connection, cl Client, d d
 	if err != nil || a == nil || a.RegisteredMS == 0 || a.Name != reg.Name {
 		return fresh(errRegistrationUnreadable)
 	}
+	readBack = a.RegisteredMS
 	reg.RegisteredMS = a.RegisteredMS
 	if err := s.storeAgentRow(ctx, c, a); err != nil {
 		return fresh(err)
@@ -770,7 +838,7 @@ func (s *Service) storeAgentRow(ctx context.Context, c *Connection, a *AgentRow)
 		case old.RegisteredMS == a.RegisteredMS:
 			return nil
 		default:
-			if err := removeAgentIn(ctx, tx, c.ID, a.AgentID); err != nil {
+			if err := s.removeAgentIn(ctx, tx, c.ID, a.AgentID); err != nil {
 				return err
 			}
 		}
@@ -793,8 +861,8 @@ func (s *Service) noteRegistration(ctx context.Context, c *Connection, d device,
 		if err := guardGen(ctx, tx, c.ID, c.InventoryGen); err != nil {
 			return err
 		}
-		res, err := tx.Exec(ctx, `UPDATE wazuh_agent_jobs SET state = ?, agent_id = ?, agent_name = ?, registered_ms = ?, fresh = ?, updated_ms = ?
-			WHERE connection_id = ? AND device_id = ? AND ref = ? AND state = ?`, jobRegistered, reg.ID, reg.Name, reg.RegisteredMS, boolInt(fresh), nowMS,
+		res, err := tx.Exec(ctx, `UPDATE wazuh_agent_jobs SET state = ?, agent_id = ?, agent_name = ?, registered_ms = ?, manager = ?, fresh = ?, updated_ms = ?
+			WHERE connection_id = ? AND device_id = ? AND ref = ? AND state = ?`, jobRegistered, reg.ID, reg.Name, reg.RegisteredMS, c.ClusterName, boolInt(fresh), nowMS,
 			c.ID, d.ID, ref, jobReserved)
 		if err != nil {
 			return err
@@ -805,12 +873,12 @@ func (s *Service) noteRegistration(ctx context.Context, c *Connection, d device,
 		if _, err := tx.Exec(ctx, `DELETE FROM wazuh_registrations WHERE connection_id = ? AND agent_id = ?`, c.ID, reg.ID); err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO wazuh_registrations (connection_id, agent_id, registered_ms, device_id, device_key, org_id, key_fp, created_ms)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, c.ID, reg.ID, reg.RegisteredMS, d.ID, d.Key, nullable(d.OrgID), fp, nowMS)
+		_, err = tx.Exec(ctx, `INSERT INTO wazuh_registrations (connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, device_key, org_id, key_fp, created_ms)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, c.ID, reg.ID, reg.RegisteredMS, reg.Name, c.InventoryGen, c.ClusterName, d.ID, d.Key, nullable(d.OrgID), fp, nowMS)
 		return err
 	})
 	if err != nil && fresh {
-		s.noteRemoval(ctx, c.ID, reg.ID, reg.RegisteredMS, "queue_failed")
+		s.noteRemoval(ctx, removal{conn: c.ID, agent: reg.ID, name: reg.Name, at: reg.RegisteredMS, gen: c.InventoryGen, manager: c.ClusterName, device: d.ID}, "queue_failed")
 	}
 	return err
 }
@@ -828,15 +896,35 @@ func guardGen(ctx context.Context, q store.Querier, connID string, gen int64) er
 	return nil
 }
 
-// noteRemoval notes a registration for removal from Wazuh; the sweep
-// removes it (registeredMS 0: whatever registration the id has, for an
-// agent NeoDesk registered a moment ago and couldn't read back).
-func (s *Service) noteRemoval(ctx context.Context, connID, agentID string, registeredMS int64, reason string) {
-	if agentID == "" {
-		return
+// removal names a registration NeoDesk made, for its removal: the id,
+// name and registration time Wazuh gave it, and the manager it was made
+// on (the connection's generation and the manager's cluster name).
+type removal struct {
+	conn, agent, name string
+	at, gen           int64
+	manager, device   string
+}
+
+// removalOf is the removal of a job's registration.
+func removalOf(j *jobRow) removal {
+	return removal{conn: j.ConnectionID, agent: j.AgentID, name: j.AgentName, at: j.RegisteredMS, gen: j.ConnGen, manager: j.Manager, device: j.DeviceID}
+}
+
+// noteRemoval notes a registration NeoDesk made for removal from Wazuh
+// (W74). Without the registration time NeoDesk can't prove it is its
+// own: it goes straight onto the list for the admin (manual).
+func noteRemoval(ctx context.Context, q store.Querier, r removal, reason string, nowMS int64) error {
+	if r.agent == "" {
+		return nil
 	}
-	_, _ = s.o.DB.Exec(context.WithoutCancel(ctx), `INSERT INTO wazuh_removals (connection_id, agent_id, registered_ms, reason, created_ms)
-		VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`, connID, agentID, registeredMS, reason, s.o.Now().UnixMilli())
+	_, err := q.Exec(ctx, `INSERT INTO wazuh_removals (connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, reason, manual, created_ms)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`, r.conn, r.agent, r.at, r.name, r.gen, r.manager, r.device, reason,
+		boolInt(r.at == 0 || r.name == ""), nowMS)
+	return err
+}
+
+func (s *Service) noteRemoval(ctx context.Context, r removal, reason string) {
+	_ = noteRemoval(context.WithoutCancel(ctx), s.o.DB, r, reason, s.o.Now().UnixMilli())
 }
 
 // Enrolment decides on a device's wazuh_agent command while the fleet
@@ -950,8 +1038,7 @@ func (s *Service) endJob(ctx context.Context, connID, deviceID, ref, code, messa
 		// Only a registration made for this install goes: one it reused
 		// belongs to an agent an earlier install enrolled
 		if j.AgentID != "" && j.Fresh {
-			if _, err := tx.Exec(ctx, `INSERT INTO wazuh_removals (connection_id, agent_id, registered_ms, reason, created_ms)
-				VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`, connID, j.AgentID, j.RegisteredMS, code, s.o.Now().UnixMilli()); err != nil {
+			if err := noteRemoval(ctx, tx, removalOf(j), code, s.o.Now().UnixMilli()); err != nil {
 				return err
 			}
 		}
@@ -965,6 +1052,71 @@ func (s *Service) endJob(ctx context.Context, connID, deviceID, ref, code, messa
 		s.fleet.Withdraw(ended.TaskID, ended.RunID, "Withdrawn: "+strings.ReplaceAll(code, "_", " ")+".")
 	}
 	s.auditJob(ctx, connID, deviceID, ended.RunID, "failed ("+code+")")
+	s.removeSoon(connID)
+}
+
+// openJobStates are the states of an install that hasn't ended.
+const openJobStates = `('` + jobReserved + `', '` + jobRegistered + `', '` + AgentInstalling + `')`
+
+// endJobsIn ends, in q's transaction, the open installs of the
+// connection: what ends them (a re-point) ends them in its own
+// transaction (W74). Their sealed keys go, their waiting commands are
+// cancelled before they go out, the registrations they made are noted
+// for removal (the worker proves them NeoDesk's or lists them for the
+// admin) and the jobs fail with reason. It answers the ended jobs, for
+// the fleet's runs.
+func endJobsIn(ctx context.Context, q store.Querier, connID, reason string, nowMS int64) ([]*jobRow, error) {
+	rows, err := q.Query(ctx, `SELECT `+jobColumns+` FROM wazuh_agent_jobs WHERE connection_id = ? AND state IN `+openJobStates, connID)
+	if err != nil {
+		return nil, err
+	}
+	var ended []*jobRow
+	for rows.Next() {
+		j, err := scanJob(rows)
+		if err != nil {
+			rows.Close()
+			return nil, err
+		}
+		ended = append(ended, j)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	for _, j := range ended {
+		if j.AgentID != "" && j.Fresh {
+			if err := noteRemoval(ctx, q, removalOf(j), reason, nowMS); err != nil {
+				return nil, err
+			}
+		}
+		if j.RunID > 0 {
+			if _, err := q.Exec(ctx, `UPDATE device_telemetry_commands SET status = 'cancelled', completed_at = CURRENT_TIMESTAMP
+				WHERE device_id = ? AND status = 'pending' AND id IN (SELECT command_id FROM fleet_task_runs WHERE id = ?)`, j.DeviceID, j.RunID); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if _, err := q.Exec(ctx, `DELETE FROM wazuh_enrolments WHERE connection_id = ?`, connID); err != nil {
+		return nil, err
+	}
+	_, err = q.Exec(ctx, `UPDATE wazuh_agent_jobs SET state = ?, code = ?, message = '', updated_ms = ? WHERE connection_id = ? AND state IN `+openJobStates,
+		AgentFailed, reason, nowMS, connID)
+	return ended, err
+}
+
+// afterJobsEnded finishes the fleet's runs of installs a transaction
+// ended (their commands were cancelled in it), audits them and starts the
+// removal worker.
+func (s *Service) afterJobsEnded(ctx context.Context, connID string, ended []*jobRow, code string) {
+	if len(ended) == 0 {
+		return
+	}
+	for _, j := range ended {
+		if j.RunID > 0 && s.fleet != nil {
+			s.fleet.Withdraw(j.TaskID, j.RunID, "Withdrawn: "+strings.ReplaceAll(code, "_", " ")+".")
+		}
+		s.auditJob(ctx, connID, j.DeviceID, j.RunID, "failed ("+code+")")
+	}
 	s.removeSoon(connID)
 }
 
@@ -982,12 +1134,20 @@ func (s *Service) removeSoon(connID string) {
 	}()
 }
 
-// processRemovals removes the noted registrations of a connection (all
-// connections for "") from Wazuh: only an agent whose id still has the
-// noted registration time. A connection that is gone takes its notes
-// with it; Wazuh that can't be reached keeps them for the next sweep.
+// processRemovals works through the noted removals of a connection (all
+// connections for ""). NeoDesk removes a registration from Wazuh only
+// when it can prove it is its own (W74): the connection still points at
+// the manager it was made on, and Wazuh, read just before the delete,
+// still has the id with the recorded name and registration time. Wazuh
+// can't make the delete itself conditional: the moment between that read
+// and the delete stays. A registration that can't be proven so (the read
+// fails, the time is missing, the connection was re-pointed) is listed
+// for the admin instead (manual); one Wazuh no longer has, or has given
+// to another agent, needs nothing. A listed one leaves the list once a
+// read shows it gone. A connection that is gone takes its notes with it;
+// one that is off or can't be reached keeps them for the next sweep.
 func (s *Service) processRemovals(ctx context.Context, connID string) {
-	q := `SELECT connection_id, agent_id, registered_ms FROM wazuh_removals`
+	q := `SELECT connection_id, agent_id, registered_ms, agent_name, conn_gen, manager, device_id, manual FROM wazuh_removals`
 	args := []any{}
 	if connID != "" {
 		q += ` WHERE connection_id = ?`
@@ -997,24 +1157,32 @@ func (s *Service) processRemovals(ctx context.Context, connID string) {
 	if err != nil {
 		return
 	}
-	type removal struct {
-		conn, agent string
-		at          int64
+	type noted struct {
+		removal
+		manual bool
 	}
-	var list []removal
+	var list []noted
 	for rows.Next() {
-		var r removal
-		if rows.Scan(&r.conn, &r.agent, &r.at) == nil {
+		var r noted
+		var manual int
+		if rows.Scan(&r.conn, &r.agent, &r.at, &r.name, &r.gen, &r.manager, &r.device, &manual) == nil {
+			r.manual = manual != 0
 			list = append(list, r)
 		}
 	}
 	rows.Close()
-	done := func(r removal) {
-		_, _ = s.o.DB.Exec(ctx, `DELETE FROM wazuh_removals WHERE connection_id = ? AND agent_id = ?`, r.conn, r.agent)
-		_, _ = s.o.DB.Exec(ctx, `DELETE FROM wazuh_registrations WHERE connection_id = ? AND agent_id = ?`, r.conn, r.agent)
+	// Every change to a note names it by its whole identity
+	const which = `connection_id = ? AND agent_id = ? AND registered_ms = ? AND agent_name = ? AND conn_gen = ? AND manager = ?`
+	id := func(r noted) []any { return []any{r.conn, r.agent, r.at, r.name, r.gen, r.manager} }
+	done := func(r noted) {
+		_, _ = s.o.DB.Exec(ctx, `DELETE FROM wazuh_removals WHERE `+which, id(r)...)
+		_, _ = s.o.DB.Exec(ctx, `DELETE FROM wazuh_registrations WHERE connection_id = ? AND agent_id = ? AND registered_ms = ? AND agent_name = ?`,
+			r.conn, r.agent, r.at, r.name)
 	}
-	retry := func(r removal) {
-		_, _ = s.o.DB.Exec(ctx, `UPDATE wazuh_removals SET tries = tries + 1 WHERE connection_id = ? AND agent_id = ?`, r.conn, r.agent)
+	manual := func(r noted) {
+		_, _ = s.o.DB.Exec(ctx, `UPDATE wazuh_removals SET manual = 1 WHERE `+which, id(r)...)
+		_, _ = s.o.DB.Exec(ctx, `DELETE FROM wazuh_registrations WHERE connection_id = ? AND agent_id = ? AND registered_ms = ? AND agent_name = ?`,
+			r.conn, r.agent, r.at, r.name)
 	}
 	for _, r := range list {
 		c, err := loadConnection(ctx, s.o.DB, r.conn)
@@ -1025,22 +1193,36 @@ func (s *Service) processRemovals(ctx context.Context, connID string) {
 		if err != nil || !c.Enabled || s.orgMissing(ctx, c) {
 			continue
 		}
+		samePlace := c.InventoryGen == r.gen && c.ClusterName == r.manager
+		if !samePlace || r.at == 0 || r.name == "" {
+			// Not provably NeoDesk's on this manager: listed, never
+			// deleted, and nothing to read back where it was made
+			if !r.manual {
+				manual(r)
+			}
+			continue
+		}
 		cl, err := s.clientFor(c)
 		if err != nil {
-			retry(r)
 			continue
 		}
 		a, err := readRegistration(ctx, cl, r.agent)
-		if err != nil {
-			retry(r)
+		switch {
+		case err != nil:
+			if !r.manual {
+				manual(r)
+			}
 			continue
-		}
-		if a == nil || (r.at != 0 && a.RegisteredMS != r.at) {
+		case a == nil || a.RegisteredMS != r.at || a.Name != r.name:
+			// Gone, or the id belongs to another registration now
 			done(r)
+			continue
+		case r.manual:
+			// Still there: the admin removes it
 			continue
 		}
 		if err := cl.RemoveAgent(ctx, r.agent); err != nil {
-			retry(r)
+			manual(r)
 			continue
 		}
 		done(r)
@@ -1065,7 +1247,7 @@ var resultCodes = map[string]bool{"invalid_job": true, "unsupported_action": tru
 	"agent_newer_than_manager": true, "agent_not_managed": true, "agent_managed_elsewhere": true, "enrolment_missing": true,
 	"download_failed": true, "download_too_large": true, "hash_mismatch": true, "install_failed": true, "config_failed": true,
 	"keys_failed": true, "service_failed": true, "not_connected": true, "version_unreadable": true, "agent_folder_unsafe": true,
-	"not_elevated": true, "unsupported_os": true, "unsupported_type": true, "support_agent_restricted": true, "interrupted": true,
+	"not_elevated": true, "unsupported_os": true, "file_changed": true, "block_changed": true, "rollback_failed": true, "unsupported_type": true, "support_agent_restricted": true, "interrupted": true,
 	"result_lost": true}
 
 // RunAnswered takes a device's answer to its wazuh_agent run and the
@@ -1089,8 +1271,10 @@ func (s *Service) RunAnswered(ctx context.Context, deviceID string, runID int64,
 	if _, ok := ParseVersion(r.Report.Version); !ok {
 		r.Report.Version = ""
 	}
+	// The registration it confirms, while no removal waits for it
 	var fp string
-	_ = s.o.DB.QueryRow(ctx, `SELECT key_fp FROM wazuh_registrations WHERE connection_id = ? AND agent_id = ? AND registered_ms = ?`,
+	_ = s.o.DB.QueryRow(ctx, `SELECT r.key_fp FROM wazuh_registrations r WHERE r.connection_id = ? AND r.agent_id = ? AND r.registered_ms = ?
+		AND NOT EXISTS (SELECT 1 FROM wazuh_removals m WHERE m.connection_id = r.connection_id AND m.agent_id = r.agent_id AND m.registered_ms = r.registered_ms)`,
 		j.ConnectionID, j.AgentID, j.RegisteredMS).Scan(&fp)
 	message := cutText(r.Output, 500)
 	if status != "success" {
@@ -1110,12 +1294,21 @@ func (s *Service) RunAnswered(ctx context.Context, deviceID string, runID int64,
 		}
 		return
 	}
+	// A late success for an install whose binding changed confirms
+	// nothing: the install ends as it would have before delivery (W74)
+	if problem := s.bindingProblem(ctx, j, nil); problem != "" {
+		s.endJob(ctx, j.ConnectionID, deviceID, j.Ref, problem, "")
+		return
+	}
 	if r.Report.AgentID != j.AgentID || fp == "" || r.Report.KeyFP != fp {
 		s.endJob(ctx, j.ConnectionID, deviceID, j.Ref, "not_confirmed", "The device's answer names another agent or key.")
 		return
 	}
 	nowMS := s.o.Now().UnixMilli()
 	err = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		if err := guardGen(ctx, tx, j.ConnectionID, j.ConnGen); err != nil {
+			return err
+		}
 		if _, err := tx.Exec(ctx, `DELETE FROM wazuh_enrolments WHERE connection_id = ? AND device_id = ?`, j.ConnectionID, deviceID); err != nil {
 			return err
 		}
@@ -1268,6 +1461,9 @@ func (s *Service) agentStates(ctx context.Context, deviceID string, conns map[st
 		v := AgentJobView{ConnectionID: c.ID, ConnectionName: c.Name, State: AgentMissing}
 		j, err := loadJob(ctx, s.o.DB, c.ID, deviceID)
 		if err != nil {
+			return nil, err
+		}
+		if v.LeftInWazuh, err = leftRegistrations(ctx, s.o.DB, c.ID, deviceID); err != nil {
 			return nil, err
 		}
 		if j != nil {

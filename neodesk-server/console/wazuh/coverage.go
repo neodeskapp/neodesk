@@ -153,6 +153,7 @@ const MaxAgentList = 500
 
 // Agents lists a connection's agents.
 func (s *Service) Agents(ctx context.Context, connID string, f AgentFilter) (*AgentList, error) {
+	s.expireReports(ctx, connID)
 	c, err := loadConnection(ctx, s.o.DB, connID)
 	if err != nil {
 		return nil, err
@@ -229,6 +230,7 @@ func (s *Service) Agents(ctx context.Context, connID string, f AgentFilter) (*Ag
 
 // Agent reads one agent of a connection.
 func (s *Service) Agent(ctx context.Context, connID, agentID string) (*AgentView, error) {
+	s.expireReports(ctx, connID)
 	c, err := loadConnection(ctx, s.o.DB, connID)
 	if err != nil {
 		return nil, err
@@ -391,18 +393,25 @@ type Coverage struct {
 	// proof replaced.
 	LastSyncNotes []string      `json:"last_sync_notes"`
 	Organizations []OrgCoverage `json:"organizations"`
+	// LeftInWazuh are registrations NeoDesk made for installs that
+	// ended and listed for the admin instead of removing them (W74).
+	LeftInWazuh []LeftRegistration `json:"left_in_wazuh"`
 }
 
 // Coverage counts a connection's coverage in two grouped queries: the
 // devices it sees with and without a linked agent, and its live agents by
 // state, by organization.
 func (s *Service) Coverage(ctx context.Context, connID string) (*Coverage, error) {
+	s.expireReports(ctx, connID)
 	c, err := loadConnection(ctx, s.o.DB, connID)
 	if err != nil {
 		return nil, err
 	}
 	managerNum := s.managerVersion(ctx, c)
 	out := &Coverage{ConnectionID: c.ID, ManagerAgentID: s.managerAgentOf(c), Organizations: []OrgCoverage{}}
+	if out.LeftInWazuh, err = leftRegistrations(ctx, s.o.DB, c.ID, ""); err != nil {
+		return nil, err
+	}
 	if managerNum > 0 {
 		out.ManagerVersion = strconv.FormatInt(managerNum/1_000_000, 10) + "." + strconv.FormatInt(managerNum/1_000%1_000, 10) + "." +
 			strconv.FormatInt(managerNum%1_000, 10)
@@ -554,6 +563,7 @@ func (s *Service) DeviceAgentSync(ctx context.Context, deviceID string) (bool, e
 // A link whose device moved out of the connection's scope or to another
 // organization is left out.
 func (s *Service) DeviceAgents(ctx context.Context, deviceID string) ([]DeviceAgent, error) {
+	s.expireReports(ctx, "")
 	rows, err := loadAgents(ctx, s.o.DB, `device_id = ? AND gone_ms = 0 ORDER BY connection_id, agent_id`, deviceID)
 	if err != nil {
 		return nil, err

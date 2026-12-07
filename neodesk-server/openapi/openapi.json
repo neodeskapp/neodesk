@@ -127098,6 +127098,56 @@
       },
       "description": "What the last sync named for people: a link a proof replaced"
      },
+     "left_in_wazuh": {
+      "type": "array",
+      "description": "Registrations NeoDesk made for this connection's installs that ended and can't prove its own any more; remove them in Wazuh if they are still there",
+      "items": {
+       "type": "object",
+       "description": "A registration left in Wazuh",
+       "properties": {
+        "agent_id": {
+         "type": "string",
+         "description": "The agent's ID in Wazuh"
+        },
+        "agent_name": {
+         "type": "string",
+         "description": "The name NeoDesk registered it under"
+        },
+        "registered_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "When Wazuh registered it (RFC 3339); null when it was never read"
+        },
+        "device_id": {
+         "type": "string",
+         "description": "The device it was registered for"
+        },
+        "reason": {
+         "type": "string",
+         "description": "Why the install ended (cancelled, timeout, device_rekeyed, connection_changed, registration_unreadable, ...)"
+        },
+        "noted_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "When NeoDesk noted it (RFC 3339)"
+        }
+       },
+       "required": [
+        "agent_id",
+        "agent_name",
+        "registered_at",
+        "device_id",
+        "reason",
+        "noted_at"
+       ]
+      }
+     },
      "has_agent_data": {
       "type": "boolean",
       "description": "True after this connection has read and stored agent data, including an empty successful sync."
@@ -127124,7 +127174,8 @@
      "last_sync_complete",
      "organizations",
      "last_sync_notes",
-     "has_agent_data"
+     "has_agent_data",
+     "left_in_wazuh"
     ]
    },
    "WazuhCVE": {
@@ -128276,7 +128327,7 @@
      },
      "code": {
       "type": "string",
-      "description": "Why the last install failed, as the device named it (hash_mismatch, not_elevated, agent_not_managed, agent_managed_elsewhere, agent_folder_unsafe, version_unreadable, ...) or the server: not_picked_up (the device didn't fetch it in a day), not_confirmed (the answer named another agent or key), cancelled, timeout, queue_failed, connection_off, connection_deleted, connection_changed, device_deleted, device_changed, device_moved, device_rekeyed; empty otherwise"
+      "description": "Why the last install failed, as the device named it (hash_mismatch, not_elevated, agent_not_managed, agent_managed_elsewhere, agent_folder_unsafe, version_unreadable, file_changed, block_changed, rollback_failed, ...) or the server: not_picked_up (the device didn't fetch it in a day), not_confirmed (the answer named another agent or key), cancelled, timeout, queue_failed, connection_off, connection_deleted, connection_changed, device_deleted, device_changed, device_moved, device_rekeyed; empty otherwise"
      },
      "message": {
       "type": "string",
@@ -128317,6 +128368,56 @@
       ],
       "format": "date-time",
       "description": "When the last install's state last changed (RFC 3339); null when there was none"
+     },
+     "left_in_wazuh": {
+      "type": "array",
+      "description": "Registrations NeoDesk made for installs that ended and can't prove its own any more (Wazuh couldn't be read before the delete, the registration time was never read, or the connection points at another manager since): NeoDesk doesn't delete them; remove them in Wazuh if they are still there. They leave the list once a read shows them gone.",
+      "items": {
+       "type": "object",
+       "description": "A registration left in Wazuh",
+       "properties": {
+        "agent_id": {
+         "type": "string",
+         "description": "The agent's ID in Wazuh"
+        },
+        "agent_name": {
+         "type": "string",
+         "description": "The name NeoDesk registered it under"
+        },
+        "registered_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "When Wazuh registered it (RFC 3339); null when it was never read"
+        },
+        "device_id": {
+         "type": "string",
+         "description": "The device it was registered for"
+        },
+        "reason": {
+         "type": "string",
+         "description": "Why the install ended (cancelled, timeout, device_rekeyed, connection_changed, registration_unreadable, ...)"
+        },
+        "noted_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "When NeoDesk noted it (RFC 3339)"
+        }
+       },
+       "required": [
+        "agent_id",
+        "agent_name",
+        "registered_at",
+        "device_id",
+        "reason",
+        "noted_at"
+       ]
+      }
      }
     },
     "required": [
@@ -128331,7 +128432,8 @@
      "run_id",
      "requested_by",
      "requested_at",
-     "updated_at"
+     "updated_at",
+     "left_in_wazuh"
     ]
    },
    "WazuhOrgCoverage": {
