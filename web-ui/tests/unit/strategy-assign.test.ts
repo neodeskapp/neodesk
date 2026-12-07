@@ -8,7 +8,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import StrategyAssignSheet from '../../src/routes/(console)/devices/StrategyAssignSheet.svelte';
 import type { Device, DeviceGroup } from '../../src/lib/api/devices.ts';
 import type { Strategy } from '../../src/lib/api/strategies.ts';
-import { session } from '../../src/lib/state/session.svelte.ts';
 import { dismissAll } from '../../src/lib/ui/toasts.svelte.ts';
 
 interface Call {
@@ -38,8 +37,6 @@ function reply(status: number, data: unknown, href: string): Response {
 beforeEach(() => {
 	calls = [];
 	detailStatus = 200;
-	session.isSuperAdmin = false;
-	session.permissions = ['user.view'];
 	vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
 		const url = new URL(input, location.origin);
 		const method = init.method ?? 'GET';
@@ -65,7 +62,6 @@ beforeEach(() => {
 afterEach(() => {
 	cleanup();
 	dismissAll();
-	session.permissions = [];
 	vi.unstubAllGlobals();
 });
 
@@ -123,12 +119,5 @@ describe('assign sheet', () => {
 		await vi.waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/\S/));
 		await user.click(screen.getByRole('button', { name: 'actions.save' }));
 		expect(writes()).toEqual([]);
-	});
-
-	test('without user.view it skips GET /api/users and still loads devices and groups', async () => {
-		session.permissions = ['device.view', 'device.edit'];
-		render(StrategyAssignSheet, { rule, groups, devices, onclose: () => {}, onsaved: () => {} });
-		await vi.waitFor(() => expect(box('111')).toBeChecked());
-		expect(calls.some((c) => c.path === '/api/users')).toBe(false);
 	});
 });

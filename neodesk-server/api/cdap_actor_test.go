@@ -158,12 +158,9 @@ func TestCDAPRecordsTheActor(t *testing.T) {
 		t.Errorf("the terminal's operator: %v, want alice", got["operator_name"])
 	}
 
-	// The button asks admin for a trigger. An operator granted cdap.command
-	// that names alice, who holds an admin delegation, stays an operator; its
-	// own delegation counts.
-	if err := database.SetRolePermission(auth.RoleOperator, auth.PermCDAPCommand, true); err != nil {
-		t.Fatal(err)
-	}
+	// The button asks admin for a trigger. An operator that names alice,
+	// who holds an admin delegation, stays an operator; its own delegation
+	// counts.
 	operator := Identity{Username: "apikey:operator", Role: auth.RoleOperator, Actor: "alice"}
 	delegate := func(grantee string) {
 		t.Helper()

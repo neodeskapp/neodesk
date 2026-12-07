@@ -2072,7 +2072,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		'customfields.server_title',
 		'',
 		['customfields.server_desc', 'customfields.tab_desc'],
-		'server.config'
+		'device.fields_edit'
 	],
 	[
 		'device-fields',
@@ -2080,7 +2080,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		'customfields.add',
 		'customfields.server_title',
 		['customfields.none'],
-		'server.config'
+		'device.fields_edit'
 	],
 	[
 		'device-fields',
@@ -2088,7 +2088,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		'customfields.tags_button',
 		'customfields.server_title',
 		['customfields.tags_desc'],
-		'server.config'
+		'device.fields_edit'
 	],
 	[
 		'integrations',

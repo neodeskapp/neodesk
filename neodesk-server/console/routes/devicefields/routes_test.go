@@ -268,14 +268,9 @@ func TestTypeChangeAndDelete(t *testing.T) {
 // cleared, and every change is in the audit log with old and new value.
 func TestSetValues(t *testing.T) {
 	w := newWorld(t, nil)
-	serverAdmin := w.As("server_admin")
 	admin := w.As("global_admin")
-	createField(t, serverAdmin, `{"key":"until","label":"Warranty until","type":"date","required":true}`)
-	createField(t, serverAdmin, `{"key":"tier","label":"Tier","type":"choice","multiple":true,"choices":[{"label":"Gold"},{"label":"Silver"}]}`)
-	// global_admin cannot define server fields (needs server.config), and operator cannot either
-	if got := admin.Do("POST", "/api/device-fields", `{"key":"nope","label":"Nope","type":"text"}`); got.Status != 403 {
-		t.Fatalf("global_admin defines a server field: %d %s", got.Status, got.Body)
-	}
+	createField(t, admin, `{"key":"until","label":"Warranty until","type":"date","required":true}`)
+	createField(t, admin, `{"key":"tier","label":"Tier","type":"choice","multiple":true,"choices":[{"label":"Gold"},{"label":"Silver"}]}`)
 	if got := admin.Do("PUT", "/api/devices/PC2/fields", `{"values":{"until":"soon"}}`); got.Status != 400 || read(t, got).Code != "device_field_value_misfit" {
 		t.Fatalf("a date that isn't one: %d %s", got.Status, got.Body)
 	}

@@ -47,7 +47,6 @@
 	} from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
-	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import { reloadWhileShown } from '#lib/state/live.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -75,9 +74,8 @@
 	import HistorySheet from './HistorySheet.svelte';
 	import TargetSheet from './TargetSheet.svelte';
 
-	const allowed = $derived(can('metrics.view'));
-	const canManage = $derived(can('server.config'));
-	const canCheck = $derived(can('device.connect'));
+	const canManage = can('server.config');
+	const canCheck = can('device.connect');
 
 	const errorText = (err: unknown) =>
 		err instanceof Error && err.message ? err.message : t('network.request_failed');
@@ -144,7 +142,6 @@
 	}
 
 	$effect(() => {
-		if (!allowed) return;
 		untrack(() => {
 			void loadTargets();
 			void loadMonitor();
@@ -154,12 +151,11 @@
 		};
 	});
 	const refresh = () => {
-		if (!allowed) return;
 		void loadTargets();
 		void loadMonitor();
 	};
 	// Others add and change targets: the list loads again every 30 s while on screen
-	$effect(() => (allowed ? reloadWhileShown(refresh) : undefined));
+	$effect(() => reloadWhileShown(refresh));
 
 	/* ── Search ── */
 
@@ -371,9 +367,6 @@
 		{/if}
 	</MenuButton>{/snippet}
 
-{#if !allowed}
-	<NoAccess />
-{:else}
 <div class="page page-wide network-page">
 	<div class="page-head">
 		<h1>{t('nav.network')}</h1>
@@ -517,7 +510,6 @@
 		</aside>
 	</div>
 </div>
-{/if}
 
 {#if sheet}
 	<TargetSheet

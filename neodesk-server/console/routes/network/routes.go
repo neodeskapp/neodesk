@@ -2,10 +2,9 @@
 // watch, their checks and history, the tools for a single ping, TCP, HTTP
 // or DNS check, and the switch of the monitor that polls the targets.
 //
-// Reading targets, history and the monitor's state needs metrics.view;
-// running a check on a stored target needs metrics.view and device.connect;
-// running a quick tool needs device.connect; changing targets and starting
-// or stopping the monitor needs server.config.
+// Reading targets, history and the monitor's state needs device.view;
+// running a check or a tool needs device.connect; changing targets and
+// starting or stopping the monitor needs server.config.
 //
 // The members of a target are checked before anything is stored; a
 // refusal is 400 with a message that names the member.
@@ -51,7 +50,7 @@ func register(d *kit.Deps, monitor *netmonitor.Monitor) {
 			d.Jobs.Add("network monitor state", func(ctx context.Context) { h.followMonitor(ctx, d.LeaseFunc(kit.LeaseNetworkMonitor)) })
 		}
 	}
-	view := d.RequirePermission("metrics.view")
+	view := d.RequirePermission("device.view")
 	connect := d.RequirePermission("device.connect")
 	config := d.RequirePermission("server.config")
 	r := d.Router
@@ -64,9 +63,8 @@ func register(d *kit.Deps, monitor *netmonitor.Monitor) {
 
 	// A check connects from the server, as the four tools below do: it is
 	// a toolkit route (device.connect), where a write to the network
-	// section asks server.config, and still requires metrics.view to read
-	// and probe stored monitoring targets.
-	r.Section("toolkit").Post("/targets/{id}/check", h.checkTarget, requireSession, view, connect)
+	// section asks server.config
+	r.Section("toolkit").Post("/targets/{id}/check", h.checkTarget, requireSession, connect)
 	r.Get("/targets/{id}/history", h.history, requireSession, view)
 	r.Get("/stats", h.stats, requireSession, view)
 

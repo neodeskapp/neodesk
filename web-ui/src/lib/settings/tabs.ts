@@ -33,11 +33,11 @@ export const TABS = [
 export type TabId = (typeof TABS)[number];
 
 /**
- * Tabs only people with server.config may open. Appearance and Branding also
- * open for branding.edit, and Recordings for recording.manage.
+ * Tabs only people with server.config may open. Sign-in holds only what
+ * applies to everyone since your own password and two-factor sign-in moved
+ * to Your account.
  */
 export const ADMIN_TABS: readonly TabId[] = [
-	'general',
 	'auth',
 	'ldap',
 	'sso',
@@ -46,8 +46,7 @@ export const ADMIN_TABS: readonly TabId[] = [
 	'time',
 	'meshcentral',
 	'quicksupport',
-	'integrations',
-	'device-fields'
+	'integrations'
 ];
 
 /** The tab's name: page title, breadcrumb and search results */
@@ -147,35 +146,26 @@ export function parseTab(raw: string | null | undefined): TabId {
 	return isTab(name) ? name : 'general';
 }
 
-export type TabAccess = boolean | ((permission: string) => boolean);
-
-function hasPermission(access: TabAccess, permission: string): boolean {
-	return typeof access === 'function' ? access(permission) : access;
-}
-
-export function tabAllowed(tab: TabId, access: TabAccess): boolean {
-	if (hasPermission(access, 'server.config')) return true;
-	if (tab === 'branding' || tab === 'brand') return hasPermission(access, 'branding.edit');
-	if (tab === 'recordings') return hasPermission(access, 'recording.manage');
-	return false;
+export function tabAllowed(tab: TabId, canServerConfig: boolean): boolean {
+	return canServerConfig || !ADMIN_TABS.includes(tab);
 }
 
 /**
- * Whether a person may open a place: settings tabs follow tabAllowed,
- * pages of the Server section need server.config, Policies an admin role,
- * Roles and permissions a super admin, Your account nothing.
+ * Whether a person may open a place: the pages of the Server section need
+ * server.config, Policies an admin role, Roles and permissions a super
+ * admin, Your account nothing
  */
 export function placeAllowed(
 	place: PlaceId,
-	access: TabAccess,
+	canServerConfig: boolean,
 	who: { admin?: boolean; superAdmin?: boolean } = {}
 ): boolean {
-	if (!isPage(place)) return tabAllowed(place, access);
+	if (!isPage(place)) return tabAllowed(place, canServerConfig);
 	const need: string = PAGES[place].need;
 	if (need === '') return true;
 	if (need === 'admin') return !!who.admin || !!who.superAdmin;
 	if (need === 'super_admin') return !!who.superAdmin;
-	return hasPermission(access, need);
+	return canServerConfig;
 }
 
 /** The place's name: the tab title or the page title */

@@ -161,15 +161,6 @@ describe('settingEntries', () => {
 		expect(ids).not.toContain('branding-profiles');
 		// The client app's branding needs branding.edit
 		expect(ids).not.toContain('client-app-support');
-		// Without server.config, branding.edit or recording.manage, only Your account is open
-		const places = new Set<string>(entries.map((e) => e.place));
-		expect([...places]).toEqual(['account']);
-		// device.fields_edit edits values on devices, not definitions in Settings
-		const techEntries = settingEntries({
-			t: tOf(en),
-			can: (p) => p === 'device.view' || p === 'device.fields_edit'
-		});
-		expect([...new Set(techEntries.map((e) => e.place))]).toEqual(['account']);
 		// Each tab of the list that a viewer may open still has its settings
 		const tabs = new Set<string>(entries.map((e) => e.place));
 		for (const tab of TABS.filter((x) => tabAllowed(x, false)))

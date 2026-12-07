@@ -5,7 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 )
@@ -27,9 +26,6 @@ func scopedFixture(t *testing.T) *Server {
 			t.Fatal(err)
 		}
 		srv.peers.Put(&peer.Entry{ID: id})
-	}
-	if err := database.SetRolePermission(auth.RoleOperator, auth.PermCDAPCommand, true); err != nil {
-		t.Fatal(err)
 	}
 	return srv
 }

@@ -85,13 +85,13 @@ var NavSections = []NavSection{
 		navPage("dashboard", "home dashboard start", "/", "nav.dashboard", withRule(navAlways), core),
 		navPage("devices", "computers peers machines connect", "/devices", "folders.all_devices", withPermission("device.view"), core),
 		navPage("registrations", "enrollment approve new device registration pending", "/registrations", "nav.registrations", withPermission("enrollment.approve"), core, countID("reg-sidebar-badge")),
-		// Every way a computer gets in, as tabs; accounts that may approve or
-		// manage enrollment see the page.
-		navPage("devices-add", "add computers install join invite install links client setup keys device tokens pairing codes support agents", "/devices/add", "nav.devices_add", withPermission("enrollment.approve", "enrollment.manage"), core,
+		// Every way a computer gets in, as tabs; the tabs ask their own
+		// permissions, so the page is for every account (Manual setup is)
+		navPage("devices-add", "add computers install join invite install links client setup keys device tokens pairing codes support agents", "/devices/add", "nav.devices_add", withRule(navAlways), core,
 			func(p *NavPage) { p.AlsoActiveFor = []string{"keys", "tokens", "pairing", "agents", "generator"} }),
 		navPage("remote", "web client browser remote control sessions", "/remote/sessions", "nav.remote", withPermission("device.connect"), core),
-		navPage("inventory", "hardware software", "/inventory", "nav.inventory", withPermission("metrics.view")),
-		navPage("network", "ping monitor latency targets", "/network", "nav.network", withPermission("metrics.view")),
+		navPage("inventory", "hardware software", "/inventory", "nav.inventory", withPermission("device.view")),
+		navPage("network", "ping monitor latency targets", "/network", "nav.network", withPermission("device.view")),
 		// Sites are per organization, so every account that sees devices
 		// reads its organizations' sites (routes/sites)
 		navPage("sites", "sites offices locations relay nodes networks", "/sites", "nav.sites", withPermission("device.view")),
@@ -142,22 +142,22 @@ var NavSections = []NavSection{
 		navPage("server-attestation", "server attestation capacity benchmark load test badge", "/server-attestation", "nav.server_attestation", withPermission("server.attestation")),
 	}},
 	{ID: "settings", Label: "nav.settings", Icon: "settings", Pages: []NavPage{
-		navPage("settings:general", "settings relay address public endpoints connection strategy", "/settings", "settings.tab_general", withPermission("server.config"), core, inGroup(groupConsole)),
+		navPage("settings:general", "settings relay address public endpoints connection strategy", "/settings", "settings.tab_general", withRule(navAlways), core, inGroup(groupConsole)),
 		navPage("settings:auth", "sign-in authentication 2fa two-factor require client sessions", "/settings?tab=auth", "settings.tab_auth", withPermission("server.config"), core, inGroup(groupConsole)),
 		navPage("settings:ldap", "ldap active directory directory sign-in", "/settings?tab=ldap", "settings.ldap_title", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:sso", "sso oidc oauth openid single sign-on", "/settings?tab=sso", "settings.oidc_title", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:joining", "join joining enrollment approval visibility availability history", "/settings?tab=joining", "settings.enrollment_title", withPermission("server.config"), inGroup(groupConsole)),
-		navPage("settings:branding", "appearance theme colours colors fonts dark mode", "/settings?tab=branding", "settings.tab_branding", withPermission("server.config", "branding.edit"), inGroup(groupConsole)),
-		navPage("settings:brand", "branding brand logo name sign-in page download page client app white label", "/settings?tab=brand", "settings.tab_brand", withPermission("server.config", "branding.edit"), inGroup(groupConsole)),
+		navPage("settings:branding", "appearance theme colours colors fonts dark mode", "/settings?tab=branding", "settings.tab_branding", withRule(navAlways), inGroup(groupConsole)),
+		navPage("settings:brand", "branding brand logo name sign-in page download page client app white label", "/settings?tab=brand", "settings.tab_brand", withRule(navAlways), inGroup(groupConsole)),
 		navPage("settings:email", "email smtp mail", "/settings?tab=email", "settings.tab_email", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:time", "time zone timezone ntp clock", "/settings?tab=time", "settings.tab_time", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:meshcentral", "meshcentral mesh meshagent", "/settings?tab=meshcentral", "nav.meshcentral", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:quicksupport", "quick support feedback form questions survey", "/settings?tab=quicksupport", "settings.tab_quicksupport", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:recordings", "recordings recording storage s3 retention encryption rules", "/settings?tab=recordings", "recordings.title", withPermission("server.config", "recording.manage"), inGroup(groupConsole)),
 		navPage("settings:integrations", "integrations webhooks notification channels slack teams discord ntfy gotify pushover events", "/settings?tab=integrations", "integrations.title", withPermission("server.config"), inGroup(groupConsole)),
-		navPage("settings:device-fields", "device fields custom fields customer contract warranty asset inventory tags", "/settings?tab=device-fields", "customfields.tab_title", withPermission("server.config"), inGroup(groupConsole)),
+		navPage("settings:device-fields", "device fields custom fields customer contract warranty asset inventory tags", "/settings?tab=device-fields", "customfields.tab_title", withPermission("device.fields_edit"), inGroup(groupConsole)),
 		navPage("languages", "languages translations i18n", "/languages", "nav.languages", withPermission("server.config"), inGroup(groupConsole)),
-		navPage("cdap-studio", "sdk studio flows widgets", "/cdap-studio", "nav.sdk_studio", withPermission("cdap.command"), inGroup(groupDeveloper)),
+		navPage("cdap-studio", "sdk studio flows widgets", "/cdap-studio", "nav.sdk_studio", withRole("operator"), inGroup(groupDeveloper)),
 	}},
 }
 

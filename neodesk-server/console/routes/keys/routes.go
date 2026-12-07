@@ -23,14 +23,13 @@ type handlers struct {
 // Register adds the group's routes.
 func Register(d *kit.Deps) {
 	h := &handlers{info: d.ServerInfo}
-	enroll := d.RequireAnyPermission("enrollment.manage", "enrollment.approve")
 	r := d.Router
-	r.Get("/api/keys/public", h.publicKey, d.RequireAuth, enroll)
-	r.Get("/api/keys/public/qr", h.configQR, d.RequireAuth, enroll)
-	r.Get("/api/keys/public/download", h.download, d.RequireAuth, enroll)
-	r.Get("/api/keys/api", h.apiKey, d.RequireAuth, enroll)
-	r.Get("/api/keys/server-info", h.serverInfo, d.RequireAuth, enroll)
-	r.Get("/api/keys/qr", h.configQR, d.RequireAuth, enroll)
+	r.Get("/api/keys/public", h.publicKey, d.RequireAuth)
+	r.Get("/api/keys/public/qr", h.configQR, d.RequireAuth)
+	r.Get("/api/keys/public/download", h.download, d.RequireAuth)
+	r.Get("/api/keys/api", h.apiKey, d.RequireAuth)
+	r.Get("/api/keys/server-info", h.serverInfo, d.RequireAuth)
+	r.Get("/api/keys/qr", h.configQR, d.RequireAuth)
 }
 
 // endpoints are the addresses for the client that sent r: the host it

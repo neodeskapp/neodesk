@@ -7,8 +7,8 @@
 //     (POST telemetry), and reads its own last report (GET inventory/{id}).
 //     They are behind the device guards of package kit (device.go).
 //   - The routes people read inventory with: the list of devices with their
-//     hardware in short (metrics.view), and one device's last report with its
-//     last telemetry (device.view, used by the device panel). Both keep to the
+//     hardware in short, and one device's last report with its last
+//     telemetry. Both need the permission device.view and keep to the
 //     account's device scope, and both step aside at /api/nd for the
 //     routes of other groups there.
 package inventory
@@ -53,13 +53,12 @@ func Register(d *kit.Deps) {
 		},
 	}
 	r := d.Router
-	canList := d.RequirePermission("metrics.view")
 	canRead := d.RequirePermission("device.view")
 	device := []kit.Middleware{d.RequireDeviceToken, d.RequireTokenDeviceMatch}
 	r.Post("/inventory", h.upload, device...)
 	r.Post("/telemetry", h.telemetry, device...)
 	r.Get("/inventory/{id}", h.ownReport, device...)
-	r.Get("/", h.list, devicemount.Not, d.RequireAuth, canList)
+	r.Get("/", h.list, devicemount.Not, d.RequireAuth, canRead)
 	r.Get("/{id}", h.detail, devicemount.Not, d.RequireAuth, canRead)
 }
 

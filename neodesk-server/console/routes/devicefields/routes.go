@@ -18,12 +18,12 @@
 //	PUT    /api/devices/{id}/fields        set and clear a device's values
 //
 // Reading needs device.view, setting values device.fields_edit. Defining
-// fields of the whole server needs server.config; an organization's fields
-// can also be defined by its owners and admins with device.fields_edit.
-// Restricted fields are left out for accounts without
-// device.fields_restricted, and an organization's fields for accounts
-// outside it, everywhere: a filter by such a field is refused like one by
-// a key that doesn't exist.
+// fields of the whole server needs a server-level role with
+// device.fields_edit; an organization's fields can also be defined by its
+// owners and admins with device.fields_edit. Restricted fields are left
+// out for accounts without device.fields_restricted, and an
+// organization's fields for accounts outside it, everywhere: a filter by
+// such a field is refused like one by a key that doesn't exist.
 package devicefields
 
 import (
@@ -33,7 +33,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
@@ -54,23 +53,20 @@ func Register(d *kit.Deps) {
 	}
 	h := &handlers{d: d, fields: d.DeviceFields}
 	r := d.Router
-	view := d.RequirePermission("device.view")
-	edit := d.RequirePermission(devicefields.PermEdit)
-	manage := d.RequireAnyPermission(auth.PermServerConfig, devicefields.PermEdit)
-	manageServer := d.RequirePermission(auth.PermServerConfig)
+	view, edit := d.RequirePermission("device.view"), d.RequirePermission(devicefields.PermEdit)
 
 	r.Get("/api/device-fields", h.list, d.RequireAuth, view)
-	r.Post("/api/device-fields", h.create, d.RequireAuth, manage)
-	r.Put("/api/device-fields/order", h.reorder, d.RequireAuth, manage)
+	r.Post("/api/device-fields", h.create, d.RequireAuth, edit)
+	r.Put("/api/device-fields/order", h.reorder, d.RequireAuth, edit)
 	r.Get("/api/device-fields/values", h.values, d.RequireAuth, view)
-	r.Get("/api/device-fields/tag-conversion", h.tagPreview, d.RequireAuth, manageServer)
-	r.Post("/api/device-fields/tag-conversion", h.tagConvert, d.RequireAuth, manageServer)
+	r.Get("/api/device-fields/tag-conversion", h.tagPreview, d.RequireAuth, edit)
+	r.Post("/api/device-fields/tag-conversion", h.tagConvert, d.RequireAuth, edit)
 	r.Post("/api/device-fields/bulk", h.bulk, d.RequireAuth, edit)
 	r.Get("/api/device-fields/export", h.export, d.RequireAuth, view)
 	r.Post("/api/device-fields/import", h.importValues, d.RequireAuth, edit)
 	r.Get("/api/device-fields/{id}", h.get, d.RequireAuth, view)
-	r.Patch("/api/device-fields/{id}", h.update, d.RequireAuth, manage)
-	r.Delete("/api/device-fields/{id}", h.remove, d.RequireAuth, manage)
+	r.Patch("/api/device-fields/{id}", h.update, d.RequireAuth, edit)
+	r.Delete("/api/device-fields/{id}", h.remove, d.RequireAuth, edit)
 	r.Get("/api/devices/{id}/fields", h.device, d.RequireAuth, view)
 	r.Put("/api/devices/{id}/fields", h.setDevice, d.RequireAuth, edit)
 }
@@ -108,12 +104,11 @@ func ViewerOfUser(ctx context.Context, d *kit.Deps, user *session.User) *devicef
 // server-level rights (kit.RoleTrusted).
 func fillViewer(ctx context.Context, d *kit.Deps, v *devicefields.Viewer, user *session.User, has func(string) bool, trusted bool) {
 	v.Restricted, v.Edit = has(devicefields.PermRestricted), has(devicefields.PermEdit)
-	v.ManageServer = has(auth.PermServerConfig)
 	if user == nil {
 		return
 	}
 	if access.IsAdminRole(user.Role) && trusted {
-		v.AllOrgs = true
+		v.AllOrgs, v.ManageServer = true, true
 	}
 	v.Orgs, v.ManagedOrgs = devicefields.Memberships(ctx, d.Store, user.ID, user.Username)
 }

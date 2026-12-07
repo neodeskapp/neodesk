@@ -42,9 +42,8 @@ describe('the tabs of Add computers', () => {
 			'silent-install',
 			'manual'
 		]);
-		// Without enrollment permissions (and not an admin), no Add computers tab opens
-		expect(addTabs({ can: can([]), role: 'viewer' })).toEqual([]);
-		expect(addTabs({ can: can(['device.view', 'device.connect', 'device.edit']), role: 'operator' })).toEqual([]);
+		// Manual setup needs a session only
+		expect(addTabs({ can: can([]), role: 'viewer' })).toEqual(['manual']);
 	});
 
 	test('?tab= opens a tab the account has; anything else opens the first one', () => {

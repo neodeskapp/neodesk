@@ -105,7 +105,7 @@
 					</div>
 				{/snippet}
 			</Field>
-			{#if hostFixed && can('server.config')}
+			{#if hostFixed}
 				<p class="env-link">
 					<a href={link('/settings#public-endpoints')}>{t('dashboard.client_host_settings_link')}</a>
 				</p>
