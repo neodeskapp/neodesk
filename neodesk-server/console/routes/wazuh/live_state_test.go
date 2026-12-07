@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 )
@@ -31,6 +32,9 @@ func TestLiveDeviceState(t *testing.T) {
 	api.Fallback = func(c routetest.Call) routetest.Reply {
 		if c.Target == "/api/peers/"+id {
 			return routetest.Reply{Status: http.StatusOK, Body: fmt.Sprintf(`{"id":%q,"hostname":"state-fixture"}`, id)}
+		}
+		if c.Target == "/api/peers/"+neverDevice {
+			return routetest.Reply{Status: http.StatusOK, Body: fmt.Sprintf(`{"id":%q,"hostname":"nd-live-never"}`, neverDevice)}
 		}
 		return routetest.Reply{Status: http.StatusNotFound, Body: `{"error":"not found"}`}
 	}
@@ -161,10 +165,69 @@ func TestLiveDeviceState(t *testing.T) {
 	if got := w.As("operator").Do("GET", vulnPath, ""); got.Status != http.StatusForbidden || strings.Contains(got.Body, v.Worst.ID) {
 		t.Errorf("without device.security_view: %d", got.Status)
 	}
+	liveSCANoScanYet(t, env, db, a, conn)
 	data(t, a.Do("GET", conn, ""), &detail)
 	t.Logf("Wazuh %s, HTTP requests: agents=%d vulnerabilities=%d sca=%d inventory=%d", version,
 		connSync.Requests, detail.StateSync[core.SyncVulnerabilities].LastRunRequests,
 		detail.StateSync[core.SyncSCA].LastRunRequests, detail.StateSync[core.SyncInventory].LastRunRequests)
+}
+
+// neverDevice is the device of the agent that never connects.
+const neverDevice = "990000077"
+
+// liveSCANoScanYet: an agent registered in Wazuh that never connected has
+// no scan result (Wazuh answers /sca/{agent} with error 2007 before the
+// first connection, recorded in console/wazuh/testdata/v4). A read on
+// request stores "no scan yet" and the next read comes within the hour,
+// not in a day (first real run, 2026-12-07).
+func liveSCANoScanYet(t *testing.T, env map[string]string, db *store.DB, a *routetest.Agent, conn string) {
+	t.Helper()
+	device := neverDevice
+	if _, err := db.Exec(t.Context(), `INSERT INTO peers (id, hostname) VALUES (?, ?)`, device, "nd-live-never"); err != nil {
+		t.Fatal(err)
+	}
+	adm := newAdmin(t, env)
+	var added struct {
+		Data struct {
+			ID string `json:"id"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(adm.api("POST", "/agents", map[string]string{"name": fmt.Sprintf("nd-live-never-%d", time.Now().UnixNano()), "ip": "any"}), &added); err != nil || added.Data.ID == "" {
+		t.Fatalf("register an agent that never connects: %v", err)
+	}
+	var synced core.SyncResult
+	data(t, a.Do("POST", conn+"/sync", "{}"), &synced)
+	if !synced.Complete || synced.Error != "" {
+		t.Fatalf("agent sync: %+v", synced)
+	}
+	var linked core.AgentView
+	data(t, a.Do("PUT", conn+"/agents/"+added.Data.ID+"/link", fmt.Sprintf(`{"device_id":%q}`, device)), &linked)
+	var read core.SyncResult
+	data(t, a.Do("POST", conn+"/sca/read", "{}"), &read)
+	if read.Error != "" {
+		t.Fatalf("read on request: %+v", read)
+	}
+	var answer struct {
+		Agents []core.DeviceAgent `json:"agents"`
+	}
+	// The read on request, or the scheduler in its next slot when it held
+	// this one, reads the agent
+	var st *core.DeviceState
+	end := time.Now().Add(time.Minute)
+	for {
+		data(t, a.Do("GET", "/api/devices/"+device+"/wazuh", ""), &answer)
+		if len(answer.Agents) != 1 || answer.Agents[0].State == nil {
+			t.Fatalf("the never-connected agent's answer: %+v", answer)
+		}
+		if st = answer.Agents[0].State; st.SCAState != "awaiting_sync" || time.Now().After(end) {
+			break
+		}
+		time.Sleep(time.Second)
+	}
+	next := time.UnixMilli(int64(st.SCANextAt))
+	if st.SCAState != "no_scan" || next.Before(time.Now().Add(50*time.Minute)) || next.After(time.Now().Add(61*time.Minute)) {
+		t.Fatalf("no scan yet: state %q, next read %v", st.SCAState, next)
+	}
 }
 
 // These are the fields the state readers filter, sort or project. The
