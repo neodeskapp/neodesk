@@ -11811,7 +11811,7 @@
     "wazuh_pack_busy": "Un'altra esecuzione del pacchetto di contenuti è in corso, oppure ne viene ripristinata una che si è fermata a metà. Riprova quando è terminata.",
     "wazuh_pack_in_work": "Un'esecuzione del pacchetto di contenuti sta lavorando su questa connessione o deve ancora rimettere i file di prima. Attendi che sia terminata.",
     "wazuh_connection_off": "Questa connessione a Wazuh è disattivata. Attivala prima.",
-    "wazuh_agent_os_unsupported": "NeoDesk installa l'agente Wazuh solo su dispositivi Windows e Linux.",
+    "wazuh_agent_os_unsupported": "NeoDesk installa l'agente Wazuh solo su dispositivi Linux.",
     "wazuh_agent_client_too_old": "L'app NeoDesk di questo dispositivo non può installare l'agente Wazuh. Aggiorna prima l'app.",
     "wazuh_agent_not_managed": "Questo dispositivo ha un agente Wazuh che NeoDesk non ha installato. NeoDesk non lo tocca, a meno che tu non gli chieda di gestire quell'agente.",
     "wazuh_agent_install_busy": "Un'installazione dell'agente Wazuh su questo dispositivo è ancora in attesa o in corso. Riprova quando sarà terminata.",

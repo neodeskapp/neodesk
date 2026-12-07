@@ -11817,7 +11817,7 @@
     "wazuh_pack_busy": "En annan körning av innehållspaketet pågår, eller en som stannade halvvägs återställs. Försök igen när den är klar.",
     "wazuh_pack_in_work": "En körning av innehållspaketet arbetar på den här anslutningen eller måste fortfarande lägga tillbaka tidigare filer. Vänta tills den är klar.",
     "wazuh_connection_off": "Den här Wazuh-anslutningen är avstängd. Slå på den först.",
-    "wazuh_agent_os_unsupported": "NeoDesk installerar Wazuh-agenten bara på Windows- och Linux-enheter.",
+    "wazuh_agent_os_unsupported": "NeoDesk installerar Wazuh-agenten bara på Linux-enheter.",
     "wazuh_agent_client_too_old": "NeoDesk-appen på den här enheten kan inte installera Wazuh-agenten. Uppdatera appen först.",
     "wazuh_agent_not_managed": "Den här enheten har en Wazuh-agent som NeoDesk inte har installerat. NeoDesk låter den vara om du inte ber den hantera agenten.",
     "wazuh_agent_install_busy": "En installation av Wazuh-agenten på den här enheten väntar eller pågår fortfarande. Försök igen när den är klar.",

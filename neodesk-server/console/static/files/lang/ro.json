@@ -11882,7 +11882,7 @@
     "wazuh_pack_busy": "O altă rulare a pachetului de conținut este în curs sau una oprită la jumătate este readusă. Încearcă din nou după ce s-a încheiat.",
     "wazuh_pack_in_work": "O rulare a pachetului de conținut lucrează pe această conexiune sau mai are de pus la loc fișiere de dinainte. Așteaptă până se încheie.",
     "wazuh_connection_off": "Această conexiune Wazuh este oprită. Pornește-o mai întâi.",
-    "wazuh_agent_os_unsupported": "NeoDesk instalează agentul Wazuh doar pe dispozitive Windows și Linux.",
+    "wazuh_agent_os_unsupported": "NeoDesk instalează agentul Wazuh doar pe dispozitive Linux.",
     "wazuh_agent_client_too_old": "Aplicația NeoDesk de pe acest dispozitiv nu poate instala agentul Wazuh. Actualizează mai întâi aplicația.",
     "wazuh_agent_not_managed": "Acest dispozitiv are un agent Wazuh pe care nu l-a instalat NeoDesk. NeoDesk nu se atinge de el, decât dacă îi ceri să gestioneze acel agent.",
     "wazuh_agent_install_busy": "O instalare a agentului Wazuh pe acest dispozitiv încă așteaptă sau rulează. Încearcă din nou după ce se termină.",

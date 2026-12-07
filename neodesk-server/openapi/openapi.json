@@ -108499,7 +108499,7 @@
    "post": {
     "operationId": "wazuhInstallAgent",
     "summary": "Install the Wazuh agent on a device",
-    "description": "Registers the device's agent through the connection under the name <host name>-<device id> (or takes the one NeoDesk registered for it before), links it to the device as registered, and queues a fleet task of type wazuh_agent for the device. The enrolment key is kept sealed until the device's answer names the agent, at most a day. The device installs the package with the SHA-512 the server read from Wazuh, writes NeoDesk's block into the agent's configuration and starts it; agent_states of GET /api/devices/{id}/wazuh follows the task. Needs a NeoDesk client that takes the task (wazuh_agent_v1) on Windows or Linux with full rights.",
+    "description": "Reserves the install, registers the device's agent through the connection under the name <host name>-<device id> (or takes the one NeoDesk registered for it before, when Wazuh still has it with the same registration time), and queues a fleet task of type wazuh_agent for the device. The enrolment key is kept sealed for that run, device and connection until the device's answer confirms the agent and the fingerprint of its key, at most a day; it is deleted, the task withdrawn and the registration removed from Wazuh when the run is cancelled or times out, or the device or connection changes. The device installs the package with the SHA-512 the server read from Wazuh, writes NeoDesk's block into the agent's configuration and starts it; agent_states of GET /api/devices/{id}/wazuh follows the task. Needs a NeoDesk client that takes the task (wazuh_agent_v1) on Linux with full rights.",
     "tags": [
      "wazuh"
     ],
@@ -108533,10 +108533,6 @@
          "manager_port": {
           "type": "integer",
           "description": "The manager's agent port; 1514 when left out"
-         },
-         "manage_existing": {
-          "type": "boolean",
-          "description": "Add NeoDesk's block to an agent someone else installed; when false (the default) such an agent is left alone and the device is refused"
          }
         },
         "required": [
@@ -126884,7 +126880,7 @@
      },
      "link_kind": {
       "type": "string",
-      "description": "How the agent was linked: reported (the device reports it as its own) or registered (NeoDesk registered it for the device), the two proofs the sync applies; confirmed (a person confirmed a suggestion) or manual (a person linked it); empty without a link",
+      "description": "How the agent was linked: reported (the device's report names the agent and the fingerprint of the key NeoDesk issued for it) or registered (NeoDesk registered it for the device, and Wazuh still has it with that registration time), the two proofs the sync applies; confirmed (a person confirmed a suggestion) or manual (a person linked it); empty without a link",
       "enum": [
        "reported",
        "registered",
@@ -128146,7 +128142,7 @@
         },
         "link_kind": {
          "type": "string",
-         "description": "How the agent was linked: reported (the device reports it as its own) or registered (NeoDesk registered it for the device), the two proofs the sync applies; confirmed (a person confirmed a suggestion) or manual (a person linked it); empty without a link",
+         "description": "How the agent was linked: reported (the device's report names the agent and the fingerprint of the key NeoDesk issued for it) or registered (NeoDesk registered it for the device, and Wazuh still has it with that registration time), the two proofs the sync applies; confirmed (a person confirmed a suggestion) or manual (a person linked it); empty without a link",
          "enum": [
           "reported",
           "registered",
@@ -128276,11 +128272,11 @@
        "failed",
        "unmanaged"
       ],
-      "description": "missing: no agent and no install; installing: the install task waits for the device or runs; connected and disconnected: what Wazuh says of the linked agent; outdated: connected, but older than the manager; failed: the last install failed (code and message say why); unmanaged: the device has an agent NeoDesk didn't install, left as it is"
+      "description": "missing: no agent and no install; installing: the install task waits for the device or runs; installed: the device installed the agent with NeoDesk's key, and no sync of Wazuh has seen it connected since; connected and disconnected: what Wazuh says of the agent; outdated: connected, but older than the manager; failed: the last install failed (code and message say why); unmanaged: the device has an agent NeoDesk didn't install, left as it is"
      },
      "code": {
       "type": "string",
-      "description": "Why the last install failed, as the device or the server named it (hash_mismatch, not_elevated, not_connected, not_picked_up, ...); empty otherwise"
+      "description": "Why the last install failed, as the device named it (hash_mismatch, not_elevated, agent_not_managed, agent_managed_elsewhere, agent_folder_unsafe, version_unreadable, ...) or the server: not_picked_up (the device didn't fetch it in a day), not_confirmed (the answer named another agent or key), cancelled, timeout, queue_failed, connection_off, connection_deleted, connection_changed, device_deleted, device_changed, device_moved, device_rekeyed; empty otherwise"
      },
      "message": {
       "type": "string",
@@ -128524,13 +128520,14 @@
      },
      "score": {
       "type": "integer",
-      "description": "How likely the device is the agent's: label 100 (the agent's label names the device), neodesk_name 60, host_name 50 or short_name 40, plus 30 for a shared address and another 30 for a shared MAC"
+      "description": "How likely the device is the agent's: device_report 150, label 100 (the agent's label names the device), neodesk_name 60, host_name 50 or short_name 40, plus 30 for a shared address and another 30 for a shared MAC"
      },
      "reasons": {
       "type": "array",
       "items": {
        "type": "string",
        "enum": [
+        "device_report",
         "label",
         "neodesk_name",
         "host_name",
@@ -128539,7 +128536,7 @@
         "mac"
        ]
       },
-      "description": "Why: label (the agent's label neodesk.device_id names the device: the agent says so, nothing proves it), neodesk_name (the agent is named <host name>-<device id>), host_name (the same host name), short_name (the same first part of the host name), address (a shared address), mac (a shared MAC address)"
+      "description": "Why: device_report (the device's own report names the agent, without the key NeoDesk issued for it), label (the agent's label neodesk.device_id names the device: the agent says so, nothing proves it), neodesk_name (the agent is named <host name>-<device id>), host_name (the same host name), short_name (the same first part of the host name), address (a shared address), mac (a shared MAC address)"
      },
      "candidate_count": {
       "type": "integer",

@@ -11811,7 +11811,7 @@
     "wazuh_pack_busy": "内容包的另一次运行正在进行，或正在还原中途停止的运行。请在其结束后重试。",
     "wazuh_pack_in_work": "内容包的运行正在此连接上进行，或仍需放回之前的文件。请等待其结束。",
     "wazuh_connection_off": "此 Wazuh 连接已关闭。请先开启。",
-    "wazuh_agent_os_unsupported": "NeoDesk 只在 Windows 和 Linux 设备上安装 Wazuh 代理。",
+    "wazuh_agent_os_unsupported": "NeoDesk 只在 Linux 设备上安装 Wazuh 代理。",
     "wazuh_agent_client_too_old": "此设备上的 NeoDesk 应用无法安装 Wazuh 代理。请先更新应用。",
     "wazuh_agent_not_managed": "此设备上有一个不是由 NeoDesk 安装的 Wazuh 代理。除非你要求 NeoDesk 管理该代理，否则 NeoDesk 不会动它。",
     "wazuh_agent_install_busy": "此设备上的 Wazuh 代理安装仍在等待或运行中。请在结束后再试一次。",

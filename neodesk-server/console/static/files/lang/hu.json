@@ -11817,7 +11817,7 @@
     "wazuh_pack_busy": "A tartalomcsomag egy másik futása éppen dolgozik, vagy egy félúton leállt futás visszaállítása zajlik. Próbáld újra, ha befejeződött.",
     "wazuh_pack_in_work": "A tartalomcsomag egy futása ezen a kapcsolaton dolgozik, vagy még vissza kell tennie korábbi fájlokat. Várj, amíg befejeződik.",
     "wazuh_connection_off": "Ez a Wazuh-kapcsolat ki van kapcsolva. Előbb kapcsold be.",
-    "wazuh_agent_os_unsupported": "A NeoDesk csak Windows és Linux rendszerű eszközökre telepíti a Wazuh-ügynököt.",
+    "wazuh_agent_os_unsupported": "A NeoDesk csak Linux rendszerű eszközökre telepíti a Wazuh-ügynököt.",
     "wazuh_agent_client_too_old": "Az eszközön lévő NeoDesk alkalmazás nem tudja telepíteni a Wazuh-ügynököt. Előbb frissítsd az alkalmazást.",
     "wazuh_agent_not_managed": "Ezen az eszközön van egy Wazuh-ügynök, amelyet nem a NeoDesk telepített. A NeoDesk nem nyúl hozzá, hacsak nem kéred, hogy kezelje ezt az ügynököt.",
     "wazuh_agent_install_busy": "A Wazuh-ügynök egyik telepítése ezen az eszközön még vár vagy fut. Próbáld újra, ha véget ért.",

@@ -11817,7 +11817,7 @@
     "wazuh_pack_busy": "Proses lain paket konten sedang berjalan, atau proses yang berhenti di tengah jalan sedang dikembalikan. Coba lagi setelah selesai.",
     "wazuh_pack_in_work": "Proses paket konten sedang berjalan pada koneksi ini, atau masih harus mengembalikan berkas sebelumnya. Tunggu hingga selesai.",
     "wazuh_connection_off": "Koneksi Wazuh ini nonaktif. Aktifkan terlebih dahulu.",
-    "wazuh_agent_os_unsupported": "NeoDesk hanya memasang agen Wazuh di perangkat Windows dan Linux.",
+    "wazuh_agent_os_unsupported": "NeoDesk hanya memasang agen Wazuh di perangkat Linux.",
     "wazuh_agent_client_too_old": "Aplikasi NeoDesk di perangkat ini tidak bisa memasang agen Wazuh. Perbarui aplikasinya terlebih dahulu.",
     "wazuh_agent_not_managed": "Perangkat ini punya agen Wazuh yang tidak dipasang oleh NeoDesk. NeoDesk membiarkannya kecuali Anda memintanya mengelola agen itu.",
     "wazuh_agent_install_busy": "Pemasangan agen Wazuh di perangkat ini masih menunggu atau berjalan. Coba lagi setelah selesai.",

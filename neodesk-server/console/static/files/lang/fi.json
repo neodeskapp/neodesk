@@ -11817,7 +11817,7 @@
     "wazuh_pack_busy": "Sisältöpaketin toinen ajo on käynnissä, tai kesken pysähtynyttä ajoa palautetaan. Yritä uudelleen, kun se on päättynyt.",
     "wazuh_pack_in_work": "Sisältöpaketin ajo työskentelee tällä yhteydellä tai sen on vielä palautettava aiemmat tiedostot. Odota, kunnes se on päättynyt.",
     "wazuh_connection_off": "Tämä Wazuh-yhteys on pois päältä. Kytke se ensin päälle.",
-    "wazuh_agent_os_unsupported": "NeoDesk asentaa Wazuh-agentin vain Windows- ja Linux-laitteisiin.",
+    "wazuh_agent_os_unsupported": "NeoDesk asentaa Wazuh-agentin vain Linux-laitteisiin.",
     "wazuh_agent_client_too_old": "Tämän laitteen NeoDesk-sovellus ei osaa asentaa Wazuh-agenttia. Päivitä sovellus ensin.",
     "wazuh_agent_not_managed": "Tässä laitteessa on Wazuh-agentti, jota NeoDesk ei asentanut. NeoDesk jättää sen rauhaan, ellet pyydä sitä hallitsemaan agenttia.",
     "wazuh_agent_install_busy": "Wazuh-agentin asennus tähän laitteeseen odottaa tai on käynnissä. Yritä uudelleen, kun se on päättynyt.",

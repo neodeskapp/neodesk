@@ -11817,7 +11817,7 @@
     "wazuh_pack_busy": "Một lần chạy khác của gói nội dung đang hoạt động, hoặc một lần chạy dừng giữa chừng đang được khôi phục. Hãy thử lại khi nó kết thúc.",
     "wazuh_pack_in_work": "Một lần chạy của gói nội dung đang hoạt động trên kết nối này, hoặc vẫn phải đặt lại các tệp trước đó. Hãy đợi đến khi nó kết thúc.",
     "wazuh_connection_off": "Kết nối Wazuh này đang tắt. Hãy bật nó trước.",
-    "wazuh_agent_os_unsupported": "NeoDesk chỉ cài agent Wazuh trên thiết bị Windows và Linux.",
+    "wazuh_agent_os_unsupported": "NeoDesk chỉ cài agent Wazuh trên thiết bị Linux.",
     "wazuh_agent_client_too_old": "Ứng dụng NeoDesk trên thiết bị này không cài được agent Wazuh. Hãy cập nhật ứng dụng trước.",
     "wazuh_agent_not_managed": "Thiết bị này có một agent Wazuh không do NeoDesk cài. NeoDesk để nguyên agent đó, trừ khi bạn yêu cầu NeoDesk quản lý nó.",
     "wazuh_agent_install_busy": "Một lần cài agent Wazuh trên thiết bị này vẫn đang chờ hoặc đang chạy. Hãy thử lại khi nó kết thúc.",

@@ -11811,7 +11811,7 @@
     "wazuh_pack_busy": "Er loopt een andere run van het inhoudspakket, of een run die halverwege stopte wordt teruggezet. Probeer het opnieuw als die klaar is.",
     "wazuh_pack_in_work": "Een run van het inhoudspakket werkt aan deze verbinding of moet nog eerdere bestanden terugzetten. Wacht tot die klaar is.",
     "wazuh_connection_off": "Deze Wazuh-verbinding staat uit. Zet hem eerst aan.",
-    "wazuh_agent_os_unsupported": "NeoDesk installeert de Wazuh-agent alleen op Windows- en Linux-apparaten.",
+    "wazuh_agent_os_unsupported": "NeoDesk installeert de Wazuh-agent alleen op Linux-apparaten.",
     "wazuh_agent_client_too_old": "De NeoDesk-app op dit apparaat kan de Wazuh-agent niet installeren. Werk eerst de app bij.",
     "wazuh_agent_not_managed": "Op dit apparaat staat een Wazuh-agent die NeoDesk niet heeft geïnstalleerd. NeoDesk laat hem met rust, tenzij je vraagt die agent te beheren.",
     "wazuh_agent_install_busy": "Een installatie van de Wazuh-agent op dit apparaat wacht nog of loopt nog. Probeer het opnieuw als die klaar is.",

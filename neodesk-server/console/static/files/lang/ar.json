@@ -12031,7 +12031,7 @@
     "wazuh_pack_busy": "تعمل الآن عملية أخرى لحزمة المحتوى، أو تُستعاد عملية توقفت في منتصفها. حاول مرة أخرى عندما تنتهي.",
     "wazuh_pack_in_work": "تعمل عملية لحزمة المحتوى على هذا الاتصال، أو لا تزال لديها ملفات سابقة يجب إرجاعها. انتظر حتى تنتهي.",
     "wazuh_connection_off": "اتصال Wazuh هذا متوقف. شغّله أولًا.",
-    "wazuh_agent_os_unsupported": "يثبّت NeoDesk وكيل Wazuh على أجهزة Windows وLinux فقط.",
+    "wazuh_agent_os_unsupported": "يثبّت NeoDesk وكيل Wazuh على أجهزة Linux فقط.",
     "wazuh_agent_client_too_old": "لا يستطيع تطبيق NeoDesk على هذا الجهاز تثبيت وكيل Wazuh. حدّث التطبيق أولًا.",
     "wazuh_agent_not_managed": "على هذا الجهاز وكيل Wazuh لم يثبّته NeoDesk. يتركه NeoDesk كما هو ما لم تطلب منه إدارة ذلك الوكيل.",
     "wazuh_agent_install_busy": "لا يزال تثبيت وكيل Wazuh على هذا الجهاز قيد الانتظار أو قيد التشغيل. حاول مرة أخرى بعد انتهائه.",

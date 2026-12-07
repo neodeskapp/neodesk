@@ -11876,7 +11876,7 @@
     "wazuh_pack_busy": "Právě běží jiný běh obsahového balíčku, nebo se vrací běh, který se zastavil v polovině. Zkus to znovu, až skončí.",
     "wazuh_pack_in_work": "Na tomto připojení běží běh obsahového balíčku, nebo ještě musí vrátit dřívější soubory. Počkej, až skončí.",
     "wazuh_connection_off": "Toto připojení k Wazuh je vypnuté. Nejprve ho zapněte.",
-    "wazuh_agent_os_unsupported": "NeoDesk instaluje agenta Wazuh jen na zařízení s Windows a Linuxem.",
+    "wazuh_agent_os_unsupported": "NeoDesk instaluje agenta Wazuh jen na zařízení s Linuxem.",
     "wazuh_agent_client_too_old": "Aplikace NeoDesk na tomto zařízení neumí nainstalovat agenta Wazuh. Nejprve aplikaci aktualizujte.",
     "wazuh_agent_not_managed": "Na tomto zařízení je agent Wazuh, který nenainstaloval NeoDesk. NeoDesk ho nechá být, dokud ho nepožádáte, aby tohoto agenta spravoval.",
     "wazuh_agent_install_busy": "Instalace agenta Wazuh na tomto zařízení stále čeká nebo běží. Zkuste to znovu, až skončí.",

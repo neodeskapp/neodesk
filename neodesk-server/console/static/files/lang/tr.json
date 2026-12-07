@@ -11817,7 +11817,7 @@
     "wazuh_pack_busy": "İçerik paketinin başka bir çalıştırması sürüyor veya yarıda kalan bir çalıştırma geri alınıyor. Bittiğinde tekrar dene.",
     "wazuh_pack_in_work": "Bu bağlantıda içerik paketinin bir çalıştırması sürüyor veya hâlâ önceki dosyaları geri koyması gerekiyor. Bitene kadar bekle.",
     "wazuh_connection_off": "Bu Wazuh bağlantısı kapalı. Önce açın.",
-    "wazuh_agent_os_unsupported": "NeoDesk, Wazuh ajanını yalnızca Windows ve Linux cihazlara kurar.",
+    "wazuh_agent_os_unsupported": "NeoDesk, Wazuh ajanını yalnızca Linux cihazlara kurar.",
     "wazuh_agent_client_too_old": "Bu cihazdaki NeoDesk uygulaması Wazuh ajanını kuramıyor. Önce uygulamayı güncelleyin.",
     "wazuh_agent_not_managed": "Bu cihazda NeoDesk'in kurmadığı bir Wazuh ajanı var. O ajanı yönetmesini istemediğiniz sürece NeoDesk ona dokunmaz.",
     "wazuh_agent_install_busy": "Bu cihazdaki bir Wazuh ajanı kurulumu hâlâ bekliyor veya çalışıyor. Bittiğinde yeniden deneyin.",
