@@ -202,7 +202,9 @@ start_agent() {
     else
         # The package doesn't start the agent in a container: the label goes
         # in before the first start (a restart there doesn't reload it)
-        docker run -d --name "$agent" --hostname "$agent_name" --network "$network" --ip "$agent_ip" ubuntu:22.04 sleep infinity >/dev/null
+        # Reap the daemon children if the first group configuration
+        # makes the agent restart during its initial SCA scan.
+        docker run -d --init --name "$agent" --hostname "$agent_name" --network "$network" --ip "$agent_ip" ubuntu:22.04 sleep infinity >/dev/null
         docker exec -e DEBIAN_FRONTEND=noninteractive "$agent" bash -c '
             set -e
             apt-get update -qq && apt-get install -y -qq curl gnupg ca-certificates >/dev/null
