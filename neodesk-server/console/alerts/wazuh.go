@@ -255,10 +255,10 @@ func (a WazuhAlert) Reading() *alertreading.WazuhReading {
 }
 
 // ExternalID names the alert in alert_history: the connection, the
-// agent, the feed, the manager and Wazuh's alert id. The feed makes an
-// alert of a new feed with an old feed's manager and id a new alert; the
-// agent comes second, so the cooldown of an unlinked agent finds its
-// alerts by the prefix.
+// agent, the Wazuh rule, the feed, the manager and Wazuh's alert id. The
+// feed makes an alert of a new feed with an old feed's manager and id a
+// new alert; the agent and the rule come first, so the cooldown of an
+// unlinked agent finds its alerts by the prefix.
 func (a WazuhAlert) ExternalID() string {
 	return a.ruleKey() + strconv.FormatInt(a.Feed, 10) + "|" + a.Manager + "|" + a.AlertID
 }
@@ -267,8 +267,13 @@ func (a WazuhAlert) agentKey() string { return "wazuh|" + a.ConnectionID + "|" +
 
 // ruleKey adds the Wazuh rule to the agent: the cooldown counts per
 // NeoDesk rule, device (or agent) and Wazuh rule, so the brute-force
-// alert that follows a failed login's alert still raises (W81).
-func (a WazuhAlert) ruleKey() string { return a.agentKey() + "r" + a.RuleID + "|" }
+// alert that follows a failed login's alert still raises (W81). The rule
+// part starts with "#", which no connection id, agent id or manager name
+// holds, so the cooldown's pattern can't match another part.
+func (a WazuhAlert) ruleKey() string { return a.agentKey() + ruleMark + a.RuleID + "|" }
+
+// ruleMark starts the Wazuh rule's part of the key.
+const ruleMark = "#"
 
 // WazuhHeld says which rule's cooldown held an imported alert back, and
 // how long after that rule's last alert for the same device (or agent)
@@ -792,7 +797,7 @@ func (e *Engine) recentWazuh(ctx context.Context, tx *store.Tx, rule Rule, a Waz
 		// rule sits between two bars that nothing else in the key has
 		query = `SELECT triggered_at FROM alert_history WHERE rule_id = ? AND device_id = ? AND source = 'wazuh'
 			AND external_id LIKE ? AND ` + recent + marks + ` ORDER BY triggered_at DESC LIMIT 1`
-		args = []any{ruleID, a.DeviceID, "wazuh|%|r" + a.RuleID + "|%", int64(cooldown)}
+		args = []any{ruleID, a.DeviceID, "wazuh|%|" + ruleMark + a.RuleID + "|%", int64(cooldown)}
 	} else {
 		prefix := a.ruleKey()
 		query = `SELECT triggered_at FROM alert_history WHERE rule_id = ? AND device_id IS NULL AND source = 'wazuh'

@@ -88,3 +88,21 @@ func TestWazuhRaisedByOneRuleIsNotHeldBack(t *testing.T) {
 		}
 	})
 }
+
+// A manager may be named like a rule's part of the key ("r5710"): its
+// alerts don't count for the cooldown of Wazuh rule 5710.
+func TestWazuhCooldownKeyDoesNotMatchAManagerNamedLikeARule(t *testing.T) {
+	eachWazuhWorld(t, func(t *testing.T, w *wazuhWorld) {
+		w.rule(WazuhRule{MinLevel: 5}, nil)
+		other := wazuhAlert("4.1", "100000001", 10)
+		other.RuleID, other.Manager = "5712", "r5710"
+		if n := w.raise(other); n != 1 {
+			t.Fatalf("the alert of manager r5710 raised %d", n)
+		}
+		login := wazuhAlert("4.2", "100000001", 10)
+		login.RuleID = "5710"
+		if n := w.raise(login); n != 1 {
+			t.Fatalf("Wazuh rule 5710 after an alert of manager r5710 raised %d, want 1", n)
+		}
+	})
+}
