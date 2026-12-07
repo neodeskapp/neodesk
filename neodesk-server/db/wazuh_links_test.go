@@ -297,3 +297,138 @@ func TestDeviceLifecycleActsOnWazuhAlerts(t *testing.T) {
 		}
 	})
 }
+
+// A Wazuh agent install that still waits or runs belongs to the device
+// row, its id, its signing key and its organization: deleting the
+// device, changing its id, its key or its organization ends it in the
+// same transaction (W74). The sealed key goes, a command still waiting
+// for the device is cancelled, the job fails with the reason, and the
+// registration is noted for removal with its whole identity (without a
+// registration time: for the admin); an install that ended is left as it
+// is.
+func TestDeviceLifecycleEndsWazuhInstalls(t *testing.T) {
+	panelGroupStores(t, func(t *testing.T, database Database) {
+		suffix := strings.NewReplacer("/", "", "_", "").Replace(t.Name())
+		if len(suffix) > 20 {
+			suffix = suffix[len(suffix)-20:]
+		}
+		dev := func(n string) string { return "wi" + n + suffix }
+		conn := "wzc_i" + suffix
+		for _, q := range []string{
+			`CREATE TABLE IF NOT EXISTS wazuh_agent_jobs (connection_id TEXT NOT NULL, device_id TEXT NOT NULL, state TEXT NOT NULL,
+				code TEXT NOT NULL DEFAULT '', message TEXT NOT NULL DEFAULT '', agent_id TEXT NOT NULL DEFAULT '', agent_name TEXT NOT NULL DEFAULT '',
+				registered_ms BIGINT NOT NULL DEFAULT 0, conn_gen BIGINT NOT NULL DEFAULT 0, manager TEXT NOT NULL DEFAULT '', run_id BIGINT NOT NULL DEFAULT 0,
+				fresh INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (connection_id, device_id))`,
+			`CREATE TABLE IF NOT EXISTS wazuh_enrolments (connection_id TEXT NOT NULL, device_id TEXT NOT NULL, key_sealed TEXT NOT NULL,
+				PRIMARY KEY (connection_id, device_id))`,
+			`CREATE TABLE IF NOT EXISTS wazuh_registrations (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, device_id TEXT NOT NULL,
+				PRIMARY KEY (connection_id, agent_id))`,
+			`CREATE TABLE IF NOT EXISTS wazuh_removals (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, registered_ms BIGINT NOT NULL,
+				agent_name TEXT NOT NULL DEFAULT '', conn_gen BIGINT NOT NULL DEFAULT 0, manager TEXT NOT NULL DEFAULT '', device_id TEXT NOT NULL DEFAULT '',
+				reason TEXT NOT NULL DEFAULT '', manual INTEGER NOT NULL DEFAULT 0, created_ms BIGINT NOT NULL DEFAULT 0,
+				PRIMARY KEY (connection_id, agent_id, registered_ms, agent_name))`,
+		} {
+			wazuhExec(t, database, q)
+		}
+		org := &Organization{ID: "wio" + suffix, Name: "WI", Slug: "wio" + suffix, Settings: "{}", CreatedAt: httpx.TimeOf(time.Now().UTC())}
+		if err := database.CreateOrganization(org); err != nil {
+			t.Fatal(err)
+		}
+		run := int64(7000)
+		install := func(d, agent, state string, fresh int, at ...int64) {
+			if err := database.UpsertPeer(&Peer{ID: d, UUID: "u" + d, PK: []byte("old key of " + d)}); err != nil {
+				t.Fatal(err)
+			}
+			registered := int64(1700)
+			if len(at) > 0 {
+				registered = at[0]
+			}
+			run++
+			wazuhExec(t, database, `INSERT INTO device_telemetry_commands (id, device_id, command, args, status, expires_at) VALUES ($1, $2, 'fleet.run', '{}', 'pending', CURRENT_TIMESTAMP)`, run+2000, d)
+			wazuhExec(t, database, `INSERT INTO fleet_task_runs (id, task_id, device_id, command_id, status) VALUES ($1, 1, $2, $3, 'pending')`, run, d, run+2000)
+			wazuhExec(t, database, `INSERT INTO wazuh_agent_jobs (connection_id, device_id, state, agent_id, agent_name, registered_ms, conn_gen, manager, run_id, fresh)
+				VALUES ($1, $2, $3, $4, $5, $6, 3, 'cluster-a', $7, $8)`, conn, d, state, agent, "n"+agent, registered, run, fresh)
+			wazuhExec(t, database, `INSERT INTO wazuh_enrolments (connection_id, device_id, key_sealed) VALUES ($1, $2, 's1:sealed')`, conn, d)
+			wazuhExec(t, database, `INSERT INTO wazuh_registrations (connection_id, agent_id, device_id) VALUES ($1, $2, $3)`, conn, agent, d)
+		}
+		state := func(d string) string {
+			return wazuhRow(t, database, `SELECT state || '|' || code FROM wazuh_agent_jobs WHERE connection_id = $1 AND device_id = $2`, conn, d)
+		}
+		count := func(q string, args ...any) string {
+			return wazuhRow(t, database, `SELECT CAST(COUNT(*) AS TEXT) FROM `+q, args...)
+		}
+		removal := func(agent string) string {
+			return count(`wazuh_removals WHERE connection_id = $1 AND agent_id = $2 AND registered_ms = 1700 AND agent_name = $3 AND conn_gen = 3
+				AND manager = 'cluster-a' AND manual = 0`, conn, agent, "n"+agent)
+		}
+		command := func(d string) string {
+			return wazuhRow(t, database, `SELECT c.status FROM device_telemetry_commands c JOIN fleet_task_runs r ON r.command_id = c.id WHERE r.device_id = $1`, d)
+		}
+		install(dev("1"), "101", "installing", 1)
+		install(dev("2"), "102", "registered", 1)
+		install(dev("3"), "103", "installing", 1)
+		install(dev("4"), "104", "installed", 1)
+		install(dev("5"), "105", "installing", 0)
+		install(dev("6"), "106", "installing", 1)
+		install(dev("7"), "107", "registered", 1, 0)
+
+		// A replaced signing key: the key was sealed for the old one
+		if err := database.SetPeerKey(dev("6"), []byte("new key")); err != nil {
+			t.Fatal(err)
+		}
+		if p, err := database.GetPeer(dev("6")); err != nil || p == nil || string(p.PK) != "new key" {
+			t.Fatalf("the key: %v", err)
+		}
+		if got := state(dev("6")); got != "failed|device_rekeyed" || removal("106") != "1" || count(`wazuh_enrolments WHERE device_id = $1`, dev("6")) != "0" ||
+			command(dev("6")) != "cancelled" {
+			t.Errorf("re-keyed: %q, command %s", got, command(dev("6")))
+		}
+		// A registration without its time is listed for the admin, never
+		// queued for a delete
+		if err := database.SetPeerKey(dev("7"), []byte("new key")); err != nil {
+			t.Fatal(err)
+		}
+		if count(`wazuh_removals WHERE agent_id = '107' AND manual = 1`) != "1" || count(`wazuh_removals WHERE agent_id = '107' AND manual = 0`) != "0" {
+			t.Error("a registration without its time was queued for a delete")
+		}
+
+		if err := database.DeletePeer(dev("1")); err != nil {
+			t.Fatal(err)
+		}
+		if got := state(dev("1")); got != "failed|device_deleted" || command(dev("1")) != "cancelled" {
+			t.Errorf("deleted: %q, command %s", got, command(dev("1")))
+		}
+		if count(`wazuh_enrolments WHERE device_id = $1`, dev("1")) != "0" || removal("101") != "1" ||
+			count(`wazuh_registrations WHERE device_id = $1`, dev("1")) != "0" {
+			t.Error("the deleted device's key, removal or registration")
+		}
+		if err := database.ChangePeerID(dev("2"), dev("8"), "test"); err != nil {
+			t.Fatal(err)
+		}
+		if got := state(dev("8")); got != "failed|device_changed" || count(`wazuh_enrolments WHERE device_id IN ($1, $2)`, dev("2"), dev("8")) != "0" ||
+			removal("102") != "1" || count(`wazuh_registrations WHERE device_id = $1`, dev("8")) != "1" {
+			t.Errorf("renamed: %q", got)
+		}
+		if err := database.AssignDeviceToOrg(&OrgDevice{OrgID: org.ID, DeviceID: dev("3")}); err != nil {
+			t.Fatal(err)
+		}
+		if got := state(dev("3")); got != "failed|device_moved" || removal("103") != "1" || count(`wazuh_enrolments WHERE device_id = $1`, dev("3")) != "0" {
+			t.Errorf("moved: %q", got)
+		}
+		// An install that reused an earlier registration ends, and leaves
+		// that agent in Wazuh
+		if err := database.DeletePeer(dev("5")); err != nil {
+			t.Fatal(err)
+		}
+		if got := state(dev("5")); got != "failed|device_deleted" || removal("105") != "0" {
+			t.Errorf("a reused registration: %q, removal %s", got, removal("105"))
+		}
+		// An install that ended stays as it is, also when the device moves
+		if err := database.AssignDeviceToOrg(&OrgDevice{OrgID: org.ID, DeviceID: dev("4")}); err != nil {
+			t.Fatal(err)
+		}
+		if got := state(dev("4")); got != "installed|" || removal("104") != "0" || command(dev("4")) != "pending" {
+			t.Errorf("an ended install: %q", got)
+		}
+	})
+}

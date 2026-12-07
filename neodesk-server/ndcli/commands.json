@@ -3805,7 +3805,7 @@
   },
   {
    "name": "devices wazuh",
-   "summary": "Show linked Wazuh agents and the device security and inventory summaries.",
+   "summary": "Show linked Wazuh agents, the agent's install state per connection, and the device security and inventory summaries.",
    "route": "GET /api/devices/{id}/wazuh",
    "args": [
     {
@@ -3823,6 +3823,46 @@
     "version",
     "last_keepalive_at",
     "link_kind"
+   ]
+  },
+  {
+   "name": "devices wazuh-install",
+   "summary": "Install the Wazuh agent on a device through a connection: NeoDesk registers the agent and sends the device a task.",
+   "route": "POST /api/devices/{id}/wazuh/agent",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "connection",
+     "in": "body",
+     "type": "string",
+     "field": "connection_id",
+     "help": "the Wazuh connection the agent connects to (see wazuh list)",
+     "required": true
+    },
+    {
+     "name": "manager-address",
+     "in": "body",
+     "type": "string",
+     "field": "manager_address",
+     "help": "where the agent connects; the host of the connection's API address when left out"
+    },
+    {
+     "name": "manager-port",
+     "in": "body",
+     "type": "int",
+     "field": "manager_port",
+     "help": "the manager's agent port, 1514 when left out"
+    }
+   ],
+   "description": "The device needs a NeoDesk client that lists wazuh_agent_v1, runs on Linux with full rights (NeoDesk Headless) and takes fleet tasks. The task waits a day for the device; devices wazuh shows its state under agent_states.",
+   "permission": "device.security_view and org.manage_devices",
+   "examples": [
+    "neodesk devices wazuh-install 123456789 --connection wzc_0f6c…"
    ]
   },
   {

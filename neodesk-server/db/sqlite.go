@@ -1245,6 +1245,29 @@ func (s *SQLiteDB) UpsertPeer(p *Peer) error {
 	return nil
 }
 
+// SetPeerKey replaces a device's signing key and ends what was bound to
+// the old one, in one transaction.
+func (s *SQLiteDB) SetPeerKey(id string, pk []byte) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	res, err := tx.Exec(`UPDATE peers SET pk = ? WHERE id = ?`, pk, id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return fmt.Errorf("no device %s", id)
+	}
+	if err := sqliteWazuh(tx, wazuhDeviceRekeyed, id); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
 // DeletePeer marks a peer as soft-deleted and revokes its device tokens
 // (device_access_tokens.go).
 func (s *SQLiteDB) DeletePeer(id string) error {

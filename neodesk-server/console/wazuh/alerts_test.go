@@ -606,9 +606,7 @@ func TestAlertStormCollapses(t *testing.T) {
 			t.Fatalf("live row: %+v", live)
 		}
 		// The agent is linked now: a new storm
-		if err := af.s.AgentRegistered(t.Context(), af.c.ID, "001", "100000001"); err != nil {
-			t.Fatal(err)
-		}
+		af.register(af.c, "001", "100000001")
 		if _, err := af.s.SyncAgentsNow(t.Context(), af.c.ID); err != nil {
 			t.Fatal(err)
 		}
@@ -1043,9 +1041,7 @@ func TestAlertOrganizationConnection(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, l := range [][2]string{{"001", "100000001"}, {"002", "100000002"}} {
-			if err := af.s.AgentRegistered(t.Context(), af.c.ID, l[0], l[1]); err != nil {
-				t.Fatal(err)
-			}
+			af.register(af.c, l[0], l[1])
 		}
 		af.next()
 		if _, err := af.s.SyncAgentsNow(t.Context(), af.c.ID); err != nil {

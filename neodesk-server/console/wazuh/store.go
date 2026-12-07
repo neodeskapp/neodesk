@@ -188,7 +188,10 @@ func Ensure(ctx context.Context, db *store.DB) error {
 	if err := ensureStateSchedule(ctx, db); err != nil {
 		return err
 	}
-	return ensureAlerts(ctx, db)
+	if err := ensureAlerts(ctx, db); err != nil {
+		return err
+	}
+	return ensureRollout(ctx, db)
 }
 
 // ensureColumn also tolerates another instance adding the column concurrently.

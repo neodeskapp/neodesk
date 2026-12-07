@@ -268,6 +268,11 @@ func checkLinkedDeviceGolden(t *testing.T, res routetest.Answer, connectionID st
 		}
 		agent[key] = "<time>"
 	}
+	states, ok := got["agent_states"].([]any)
+	if !ok || len(states) != 1 || states[0].(map[string]any)["connection_id"] != connectionID {
+		t.Fatalf("wanted the agent state of the connection: %+v", got["agent_states"])
+	}
+	states[0].(map[string]any)["connection_id"] = "<connection>"
 	const file = "testdata/device-wazuh-linked.json"
 	if os.Getenv("UPDATE_GOLDEN") == "1" {
 		raw, err := json.MarshalIndent(got, "", "  ")

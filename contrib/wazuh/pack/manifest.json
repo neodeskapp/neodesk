@@ -1,7 +1,7 @@
 {
   "name": "neodesk-wazuh-content-pack",
-  "version": 18,
-  "sha256": "1b192deaf6da2065c36671c70ca8938179db601e40b6ac04a75c6838001af2f1",
+  "version": 19,
+  "sha256": "34f414ab67b4772e298be1f1c1b1296b37670341ed14e2938ee5054e8ed8042e",
   "event_schema": 1,
   "wazuh": {
     "min": "4.10.0",
@@ -12,28 +12,28 @@
     "first": 117000,
     "last": 117999
   },
-  "rules": 478,
-  "vectors": 1949,
+  "rules": 480,
+  "vectors": 1957,
   "files": [
     {
       "name": "0011-neodesk_decoders.xml",
       "kind": "decoders",
       "dir": "etc/decoders",
-      "sha256": "129ff2c9f3469449ce12be02871834cfa0a9dbf1ad562ac52710b43898fd91ac",
+      "sha256": "016e5609a99dbf732981de37813257ddf768d027fbe7d4839032e9c343a66c6f",
       "size": 754
     },
     {
       "name": "0011-neodesk_rules.xml",
       "kind": "rules",
       "dir": "etc/rules",
-      "sha256": "160a5145348303da7e291b903d76067e5dc31fde5cf537ff95da512178613b55",
-      "size": 149506
+      "sha256": "65decc1d4f14caba60d134ccfad9cf70b8ea8ac3a928c267e2271edb894c4191",
+      "size": 150141
     },
     {
       "name": "0012-neodesk_correlation.xml",
       "kind": "correlation",
       "dir": "etc/rules",
-      "sha256": "525ba01835316d7be84d9fa9ac47533cb81de4efbf5253295ae036d0cdd9668b",
+      "sha256": "5b1ef1bb92845cbd5c4fedfd11194bef346f43bfb1aa7b578436245ed4178c1a",
       "size": 4238,
       "needs_lists": [
         "neodesk-critical-devices",
@@ -78,8 +78,8 @@
     {
       "name": "neodesk_vectors.jsonl",
       "kind": "vectors",
-      "sha256": "d2bcf5f7af116f56f6653d2eb61c97f1fb2d6d8334ebeda83e12975862692874",
-      "size": 2103730
+      "sha256": "e1becc9f4d8a7bf0f2046e8c05b790cb5af01a9bef1c334a4cc1bb3e7d71b58b",
+      "size": 2112644
     },
     {
       "name": "neodesk_sequences.jsonl",

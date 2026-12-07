@@ -1162,6 +1162,27 @@ func (pg *PostgresDB) UpsertPeer(p *Peer) error {
 	return nil
 }
 
+// SetPeerKey replaces a device's signing key and ends what was bound to
+// the old one, in one transaction.
+func (pg *PostgresDB) SetPeerKey(id string, pk []byte) error {
+	tx, err := pg.pool.Begin(pg.ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(pg.ctx)
+	tag, err := tx.Exec(pg.ctx, `UPDATE peers SET pk = $1 WHERE id = $2`, pk, id)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return fmt.Errorf("no device %s", id)
+	}
+	if err := pgWazuh(pg.ctx, tx, wazuhDeviceRekeyed, id); err != nil {
+		return err
+	}
+	return tx.Commit(pg.ctx)
+}
+
 // DeletePeer marks a peer as soft-deleted and revokes its device tokens
 // (device_access_tokens.go).
 func (pg *PostgresDB) DeletePeer(id string) error {

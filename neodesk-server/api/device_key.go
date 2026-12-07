@@ -176,10 +176,12 @@ func (s *Server) replaceDeviceKey(deviceID, key string) error {
 	if p == nil {
 		return fmt.Errorf("no device %s", deviceID)
 	}
-	p.PK = pk
-	if err := s.db.UpsertPeer(p); err != nil {
+	// The key and what was bound to the old one (a Wazuh agent install
+	// waiting for the device) change in one transaction
+	if err := s.db.SetPeerKey(deviceID, pk); err != nil {
 		return err
 	}
+	p.PK = pk
 	if err := s.storeNdMgmtPublicKey(deviceID, canonical); err != nil {
 		return err
 	}

@@ -611,6 +611,10 @@ type Database interface {
 	GetPeersByIDs(ids []string) (map[string]*Peer, error)
 	GetPeerByUUID(uuid string) (*Peer, error)
 	UpsertPeer(p *Peer) error
+	// SetPeerKey replaces a device's signing key and, in the same
+	// transaction, ends what was bound to the old key (a Wazuh agent
+	// install waiting for the device).
+	SetPeerKey(id string, pk []byte) error
 	DeletePeer(id string) error     // soft delete
 	HardDeletePeer(id string) error // permanent delete
 	ListPeers(includeDeleted bool) ([]*Peer, error)

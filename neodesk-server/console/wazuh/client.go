@@ -45,6 +45,16 @@ type Client interface {
 	// ManagerAgent is the id of the manager's own agent, which every
 	// complete list of the agents holds; "" for a version without one.
 	ManagerAgent() string
+	// RegisterAgent registers an agent of this name and gives its id and
+	// key (ErrAgentNameTaken when the name is in use).
+	RegisterAgent(ctx context.Context, name string) (*Registration, error)
+	// AgentKey reads the key of a registered agent, whose name must be
+	// name.
+	AgentKey(ctx context.Context, id, name string) (*Registration, error)
+	// AssignAgentGroup puts an agent into a group.
+	AssignAgentGroup(ctx context.Context, id, group string) error
+	// RemoveAgent deletes an agent in Wazuh, whatever its state and age.
+	RemoveAgent(ctx context.Context, id string) error
 
 	// IngestEvents submits a batch and identifies the lines Wazuh could
 	// not accept. reserve is called for every POST that uses the event
@@ -291,6 +301,9 @@ type AgentQuery struct {
 	Status []string
 	// Group keeps the agents of one Wazuh group; "" all.
 	Group string
+	// IDs keeps these agents only, Name the agent of this name.
+	IDs  []string
+	Name string
 }
 
 // ErrAgentNotActive is the answer to a request only a connected agent
@@ -593,3 +606,19 @@ type AlertDoc struct {
 	Integration json.RawMessage
 	Instance    json.RawMessage
 }
+
+// Registration is an agent NeoDesk registered for a device, with the key
+// of its client.keys line: 64 hex digits. The key is a secret: it goes
+// into the sealed enrolment row and the sealed heartbeat answer only,
+// never into an error, a log line, an answer or an audit entry.
+type Registration struct {
+	ID   string
+	Name string
+	Key  string
+	// RegisteredMS is Wazuh's registration time, read back after the
+	// registration
+	RegisteredMS int64
+}
+
+// ErrAgentNameTaken is a registration under a name Wazuh has already.
+var ErrAgentNameTaken = errors.New("wazuh: an agent of that name exists")

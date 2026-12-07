@@ -838,6 +838,10 @@
       },
       {
        "count": 0,
+       "name": "wazuh_agent_jobs"
+      },
+      {
+       "count": 0,
        "name": "wazuh_agents"
       },
       {
@@ -862,11 +866,23 @@
       },
       {
        "count": 0,
+       "name": "wazuh_enrolments"
+      },
+      {
+       "count": 0,
        "name": "wazuh_link_suggestions"
       },
       {
        "count": 0,
        "name": "wazuh_pack_lease"
+      },
+      {
+       "count": 0,
+       "name": "wazuh_registrations"
+      },
+      {
+       "count": 0,
+       "name": "wazuh_removals"
       },
       {
        "count": 0,

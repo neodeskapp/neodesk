@@ -18,7 +18,13 @@ package wazuh
 //	GET    /api/integrations/wazuh/connections/{id}/fields                 the device fields the connection keeps
 //	POST   /api/integrations/wazuh/connections/{id}/fields                 make them, or take them up again, and write them
 //	DELETE /api/integrations/wazuh/connections/{id}/fields                 stop keeping them: values cleared, definitions stay
-//	GET    /api/devices/{id}/wazuh                                         the device's linked agents
+//	GET    /api/devices/{id}/wazuh                                         the device's linked agents and its agent's state per connection
+//	POST   /api/devices/{id}/wazuh/agent                                   install the Wazuh agent on the device through a connection
+//	                                                                       {connection_id, manager_address?, manager_port?}
+//
+// Installing needs device.security_view and org.manage_devices, the
+// permission of every fleet task: it registers an agent in Wazuh and
+// sends the device a task that runs with full rights.
 
 import (
 	"errors"
@@ -58,7 +64,13 @@ func registerAgents(d *kit.Deps, h *handlers) {
 	r.Post(base+"/fields", h.keepFields, d.RequireAuth, perm)
 	r.Delete(base+"/fields", h.releaseFields, d.RequireAuth, perm)
 	r.Get("/api/devices/{id}/wazuh", h.device, d.RequireAuth, d.RequirePermission(SecurityViewPermission))
+	r.Post("/api/devices/{id}/wazuh/agent", h.installAgent, d.RequireAuth, d.RequirePermission(SecurityViewPermission),
+		d.RequirePermission(InstallPermission))
 }
+
+// InstallPermission is what installing the agent needs besides
+// SecurityViewPermission: the permission of fleet tasks.
+const InstallPermission = auth.PermOrgManageDevices
 
 // queryInt reads a whole number of the query, def when it is missing;
 // ok is false for anything else.
@@ -404,7 +416,97 @@ func (h *handlers) device(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, r, err)
 		return
 	}
-	kit.OK(w, r, map[string]any{"device_id": id, "agent_sync_enabled": syncEnabled, "agents": agents})
+	states, err := s.DeviceAgentStates(ctx, id)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	kit.OK(w, r, map[string]any{"device_id": id, "agent_sync_enabled": syncEnabled, "agents": agents, "agent_states": states})
+}
+
+// installAgent registers the device's agent through a connection and
+// queues the task that installs it.
+func (h *handlers) installAgent(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.svc(w, r)
+	if !ok {
+		return
+	}
+	ctx := r.Context()
+	id := r.PathValue("id")
+	dev := h.d.Backend.GetDeviceByID(ctx, id, false)
+	if dev == nil {
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "devices.not_found", nil))
+		return
+	}
+	if allowed, err := h.d.DeviceGroups.UserCanAccessDevice(ctx, kit.User(r), dev); err != nil {
+		h.fail(w, r, err)
+		return
+	} else if !allowed {
+		kit.Fail(w, r, http.StatusForbidden, kit.T(r, "errors.forbidden", nil))
+		return
+	}
+	var in struct {
+		ConnectionID   string `json:"connection_id"`
+		ManagerAddress string `json:"manager_address"`
+		ManagerPort    int    `json:"manager_port"`
+	}
+	if !h.body(w, r, &in) {
+		return
+	}
+	req := core.InstallRequest{ConnectionID: strings.TrimSpace(in.ConnectionID), DeviceID: id, Account: by(r),
+		ManagerAddress: strings.TrimSpace(in.ManagerAddress), ManagerPort: in.ManagerPort}
+	if h.d.Mail != nil {
+		req.PublicURL = h.d.Mail.GetPanelBaseURL()
+	}
+	c, err := s.Connection(ctx, req.ConnectionID)
+	if h.refused(w, r, err) {
+		return
+	}
+	view, err := s.InstallAgent(ctx, req)
+	if h.installRefused(w, r, err) || h.refused(w, r, err) {
+		return
+	}
+	_ = h.d.LogAction(withRefs(r, id, c.OrgID), "wazuh_agent_install_requested",
+		fmt.Sprintf("%s: device %s, agent %s, task %d", core.Label(c), id, view.AgentID, view.TaskID))
+	kit.OK(w, r, map[string]any{"device_id": id, "agent_state": view})
+}
+
+// installRefused answers the refusals of InstallAgent; false when err is
+// none of them.
+func (h *handlers) installRefused(w http.ResponseWriter, r *http.Request, err error) bool {
+	var restricted *core.DeviceRestrictedError
+	var re *core.RequestError
+	switch {
+	case err == nil:
+		return false
+	case errors.Is(err, core.ErrNoFleet):
+		kit.Fail(w, r, http.StatusServiceUnavailable, kit.T(r, "api_errors.integrations_not_available_server", nil))
+	case errors.Is(err, core.ErrConnectionOff):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_connection_off", nil), "connection_off")
+	case errors.Is(err, core.ErrAgentOSUnsupported):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_os_unsupported", nil), "os_unsupported")
+	case errors.Is(err, core.ErrClientTooOld):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_client_too_old", nil), "client_too_old")
+	case errors.Is(err, core.ErrAgentNotManaged):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_not_managed", nil), "agent_not_managed")
+	case errors.Is(err, core.ErrAgentJobBusy):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_install_busy", nil), "busy")
+	case errors.Is(err, core.ErrManagerAddress):
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_manager_address_invalid", nil), "invalid_manager_address")
+	case errors.Is(err, core.ErrManagerVersionUnset):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_manager_version_unknown", nil), "manager_version_unknown")
+	case errors.Is(err, core.ErrAgentNameTaken):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_name_taken", nil), "agent_name_taken")
+	case errors.Is(err, core.ErrNoAgentPackage):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_no_package", nil), "no_package")
+	case errors.As(err, &restricted):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_device_restricted", nil), "device_restricted")
+	case errors.As(err, &re):
+		kit.FailCode(w, r, http.StatusBadGateway, kit.T(r, "api_errors.wazuh_agent_register_failed", kit.Vars("reason", re.Error())), "wazuh_failed")
+	default:
+		return false
+	}
+	return true
 }
 
 // agentRefused answers the errors of the agent routes; false when err is

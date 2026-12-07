@@ -100,6 +100,7 @@ func TestRelinkThatReadBeforeARenameLinksNothing(t *testing.T) {
 		fl.s.beforeRelinkWrite = func() {
 			fl.exec(`UPDATE peers SET id = '100000009' WHERE id = '100000001'`)
 			fl.exec(`UPDATE wazuh_agents SET registered_device_id = '100000009', rev = rev + 1 WHERE registered_device_id = '100000001'`)
+			fl.exec(`UPDATE wazuh_registrations SET device_id = '100000009' WHERE device_id = '100000001'`)
 		}
 		fl.next()
 		res := fl.sync(c)

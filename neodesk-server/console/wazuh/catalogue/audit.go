@@ -536,4 +536,6 @@ var auditRows = []def{
 	row(725, "neopbx_link_changed", Admin, 7, tConfig, "NeoPBX link changed"),
 	row(726, "neopbx_call_started", Support, 3, tNone, "Call started through NeoPBX"),
 	row(727, "wazuh_alert_import_changed", Admin, 5, tConfig, "Settings for reading alerts from Wazuh changed"),
+	row(728, "wazuh_agent_install_requested", Fleet, 5, tChange, "Wazuh agent install on a device requested"),
+	row(729, "wazuh_agent_install_finished", Fleet, 3, tNone, "Wazuh agent install on a device ended").anonymous(),
 }

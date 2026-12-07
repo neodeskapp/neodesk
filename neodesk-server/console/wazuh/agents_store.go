@@ -430,7 +430,14 @@ func ensureAgents(ctx context.Context, db *store.DB) error {
 // links and suggestions, and the record of its syncs: when the connection
 // points at another manager or another group.
 func forgetAgents(ctx context.Context, q store.Querier, connID string) error {
-	for _, t := range []string{"wazuh_link_suggestions", "wazuh_agents", "wazuh_syncs"} {
+	// What was registered with the old manager can't be removed or
+	// proven through the new one: the registrations go with the rest,
+	// and the removals noted for it stay, for the admin's list (the
+	// worker never deletes on another generation)
+	if _, err := q.Exec(ctx, `UPDATE wazuh_removals SET manual = 1 WHERE connection_id = ?`, connID); err != nil {
+		return err
+	}
+	for _, t := range []string{"wazuh_link_suggestions", "wazuh_agents", "wazuh_syncs", "wazuh_registrations"} {
 		if _, err := q.Exec(ctx, `DELETE FROM `+t+` WHERE connection_id = ?`, connID); err != nil {
 			return err
 		}
@@ -441,7 +448,8 @@ func forgetAgents(ctx context.Context, q store.Querier, connID string) error {
 // forgetConnectionRows removes what NeoDesk keeps of a connection's
 // agents: called when the connection is deleted.
 func forgetConnectionRows(ctx context.Context, q store.Querier, connID string) {
-	for _, t := range []string{"wazuh_agents", "wazuh_link_suggestions", "wazuh_syncs"} {
+	for _, t := range []string{"wazuh_agents", "wazuh_link_suggestions", "wazuh_syncs", "wazuh_enrolments", "wazuh_agent_jobs",
+		"wazuh_registrations", "wazuh_removals"} {
 		_, _ = q.Exec(ctx, `DELETE FROM `+t+` WHERE connection_id = ?`, connID)
 	}
 	forgetAlerts(ctx, q, connID)

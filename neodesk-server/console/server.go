@@ -801,6 +801,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// Each connection's alerts every 15 seconds, and their retention
 	s.jobs.Add("wazuh alerts", s.deps.Wazuh.RunAlertImport)
 	s.jobs.Add("wazuh alert retention", s.deps.Wazuh.RunAlertRetention)
+	// Enrolment keys no device took are removed once their day is over
+	s.jobs.Add("wazuh enrolments", s.deps.Wazuh.RunEnrolments)
 	// Whoever restarts a device from a remote session hears when it is
 	// back online
 	s.deps.RestartNotices = newRestartNotices(s.deps)

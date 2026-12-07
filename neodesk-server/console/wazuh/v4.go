@@ -906,6 +906,20 @@ func (c *v4) Agents(ctx context.Context, q AgentQuery) (*AgentPage, error) {
 		}
 		params.Set("group", q.Group)
 	}
+	if len(q.IDs) > 0 {
+		for _, id := range q.IDs {
+			if !agentIDPattern.MatchString(id) {
+				return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent id is not one Wazuh gives"}
+			}
+		}
+		params.Set("agents_list", strings.Join(q.IDs, ","))
+	}
+	if q.Name != "" {
+		if !agentNamePattern.MatchString(q.Name) {
+			return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent name is not one Wazuh allows"}
+		}
+		params.Set("name", q.Name)
+	}
 	env, err := c.call(ctx, http.MethodGet, "/agents", params, nil, true)
 	if err != nil {
 		return nil, err
@@ -993,6 +1007,103 @@ func (c *v4) AgentLabels(ctx context.Context, id string) (map[string]string, err
 		out[l.Key] = l.Value
 	}
 	return out, nil
+}
+
+// RegisterAgent is POST /agents {name}: Wazuh answers the new agent's id
+// and its key, the base64 of the client.keys line "<id> <name> any <key>".
+// Checked on 4.14.11: a name in use answers 400 with error 1705.
+func (c *v4) RegisterAgent(ctx context.Context, name string) (*Registration, error) {
+	if !agentNamePattern.MatchString(name) {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent name is not one Wazuh allows"}
+	}
+	env, err := c.call(ctx, http.MethodPost, "/agents", nil, map[string]string{"name": name}, false)
+	if err != nil {
+		var re *RequestError
+		if errors.As(err, &re) && re.Code == 1705 {
+			return nil, ErrAgentNameTaken
+		}
+		return nil, err
+	}
+	var d struct {
+		ID  string `json:"id"`
+		Key string `json:"key"`
+	}
+	if err := json.Unmarshal(env.Data, &d); err != nil {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the registration can't be read"}
+	}
+	return registrationOf(d.ID, name, d.Key)
+}
+
+// AgentKey is GET /agents/{id}/key.
+func (c *v4) AgentKey(ctx context.Context, id, name string) (*Registration, error) {
+	if !agentIDPattern.MatchString(id) {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent id is not one Wazuh gives"}
+	}
+	path := "/agents/" + id + "/key"
+	env, err := c.call(ctx, http.MethodGet, path, nil, nil, false)
+	if err != nil {
+		return nil, err
+	}
+	var d itemsData
+	var items []struct {
+		ID  string `json:"id"`
+		Key string `json:"key"`
+	}
+	if json.Unmarshal(env.Data, &d) != nil || json.Unmarshal(d.Affected, &items) != nil || len(items) != 1 {
+		return nil, &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the agent's key can't be read"}
+	}
+	return registrationOf(items[0].ID, name, items[0].Key)
+}
+
+// registrationOf checks Wazuh's encoded client.keys line: the id and name
+// it names must be the ones asked for and the key 64 hex digits. Nothing
+// of the line reaches an error.
+func registrationOf(id, name, encoded string) (*Registration, error) {
+	bad := &RequestError{Target: TargetAPI, Kind: KindInvalid, Status: http.StatusOK, Message: "the agent's key is not one NeoDesk can use"}
+	raw, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil {
+		return nil, bad
+	}
+	defer clear(raw)
+	fields := strings.Fields(string(raw))
+	if len(fields) != 4 || fields[0] != id || fields[1] != name || !agentIDPattern.MatchString(id) || !agentKeyPattern.MatchString(fields[3]) {
+		return nil, bad
+	}
+	return &Registration{ID: id, Name: name, Key: fields[3]}, nil
+}
+
+// agentKeyPattern is the key of a client.keys line.
+var agentKeyPattern = regexp.MustCompile(`^[0-9a-fA-F]{64}$`)
+
+// AssignAgentGroup is PUT /agents/{id}/group/{group}.
+func (c *v4) AssignAgentGroup(ctx context.Context, id, group string) error {
+	if !agentIDPattern.MatchString(id) || !wazuhName.MatchString(group) {
+		return &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent or group is not one Wazuh allows"}
+	}
+	path := "/agents/" + id + "/group/" + group
+	_, err := c.call(ctx, http.MethodPut, path, nil, nil, false)
+	return err
+}
+
+// RemoveAgent is DELETE /agents with the agent, every status and
+// older_than=0s: without it Wazuh keeps agents younger than seven days.
+func (c *v4) RemoveAgent(ctx context.Context, id string) error {
+	if !agentIDPattern.MatchString(id) || id == v4ManagerAgent {
+		return &RequestError{Target: TargetAPI, Kind: KindInvalid, Message: "the agent id is not one NeoDesk removes"}
+	}
+	q := url.Values{}
+	q.Set("agents_list", id)
+	q.Set("status", "all")
+	q.Set("older_than", "0s")
+	env, err := c.call(ctx, http.MethodDelete, "/agents", q, nil, false)
+	if err != nil {
+		return err
+	}
+	var d itemsData
+	if json.Unmarshal(env.Data, &d) != nil || len(d.Failed) > 0 {
+		return &RequestError{Target: TargetAPI, Kind: KindFailed, Status: http.StatusOK, Message: "Wazuh did not remove the agent"}
+	}
+	return nil
 }
 
 // agentIDPattern is an agent id as Wazuh 4.x gives them: three digits or

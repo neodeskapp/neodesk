@@ -1,4 +1,21 @@
 {
+  "agent_states": [
+    {
+      "agent_id": "002",
+      "code": "",
+      "connection_id": "\u003cconnection\u003e",
+      "connection_name": "Fernhill",
+      "left_in_wazuh": [],
+      "message": "",
+      "requested_at": null,
+      "requested_by": "",
+      "run_id": 0,
+      "state": "connected",
+      "task_id": 0,
+      "updated_at": null,
+      "version": "4.14.11"
+    }
+  ],
   "agent_sync_enabled": true,
   "agents": [
     {

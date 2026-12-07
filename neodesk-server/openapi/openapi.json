@@ -108495,6 +108495,170 @@
     "x-command": "neodesk devices wazuh"
    }
   },
+  "/api/devices/{id}/wazuh/agent": {
+   "post": {
+    "operationId": "wazuhInstallAgent",
+    "summary": "Install the Wazuh agent on a device",
+    "description": "Reserves the install, registers the device's agent through the connection under the name <host name>-<device id> (or takes the one NeoDesk registered for it before, when Wazuh still has it with the same registration time), and queues a fleet task of type wazuh_agent for the device. The enrolment key is kept sealed for that run, device and connection until the device's answer confirms the agent and the fingerprint of its key, at most a day; it is deleted, the task withdrawn and the registration removed from Wazuh when the run is cancelled or times out, or the device or connection changes. The device installs the package with the SHA-512 the server read from Wazuh, writes NeoDesk's block into the agent's configuration and starts it; agent_states of GET /api/devices/{id}/wazuh follows the task. Needs a NeoDesk client that takes the task (wazuh_agent_v1) on Linux with full rights.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The device ID (see devices list)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "description": "The connection and where the agent connects",
+        "properties": {
+         "connection_id": {
+          "type": "string",
+          "description": "The Wazuh connection"
+         },
+         "manager_address": {
+          "type": "string",
+          "description": "The host name or address the agent connects to; the host of the connection's API address when left out"
+         },
+         "manager_port": {
+          "type": "integer",
+          "description": "The manager's agent port; 1514 when left out"
+         }
+        },
+        "required": [
+         "connection_id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Registered and queued",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "description": "The device and its agent's state on the connection",
+           "properties": {
+            "device_id": {
+             "type": "string",
+             "description": "The device"
+            },
+            "agent_state": {
+             "$ref": "#/components/schemas/WazuhAgentState"
+            }
+           },
+           "required": [
+            "device_id",
+            "agent_state"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The manager address is no host name or address (code invalid_manager_address), or the body is not valid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such device or connection",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The device can't take the agent now; code: connection_off, os_unsupported, client_too_old, agent_not_managed, busy (an install waits or runs), manager_version_unknown, agent_name_taken, no_package, device_restricted, invalid_device_id (the connection doesn't see the device)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "Wazuh refused or didn't answer the registration (code wazuh_failed), with NeoDesk's own words for why",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections or fleet tasks are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.security_view and org.manage_devices",
+    "x-command": "neodesk devices wazuh-install"
+   }
+  },
   "/api/devices/{id}/wazuh/alerts": {
    "get": {
     "operationId": "wazuhDeviceAlerts",
@@ -126716,7 +126880,7 @@
      },
      "link_kind": {
       "type": "string",
-      "description": "How the agent was linked: reported (the device reports it as its own) or registered (NeoDesk registered it for the device), the two proofs the sync applies; confirmed (a person confirmed a suggestion) or manual (a person linked it); empty without a link",
+      "description": "How the agent was linked: reported (the device's report names the agent and the fingerprint of the key NeoDesk issued for it) or registered (NeoDesk registered it for the device, and Wazuh still has it with that registration time), the two proofs the sync applies; confirmed (a person confirmed a suggestion) or manual (a person linked it); empty without a link",
       "enum": [
        "reported",
        "registered",
@@ -126934,6 +127098,56 @@
       },
       "description": "What the last sync named for people: a link a proof replaced"
      },
+     "left_in_wazuh": {
+      "type": "array",
+      "description": "Registrations NeoDesk made for this connection's installs that ended and can't prove its own any more; remove them in Wazuh if they are still there",
+      "items": {
+       "type": "object",
+       "description": "A registration left in Wazuh",
+       "properties": {
+        "agent_id": {
+         "type": "string",
+         "description": "The agent's ID in Wazuh"
+        },
+        "agent_name": {
+         "type": "string",
+         "description": "The name NeoDesk registered it under"
+        },
+        "registered_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "When Wazuh registered it (RFC 3339); null when it was never read"
+        },
+        "device_id": {
+         "type": "string",
+         "description": "The device it was registered for"
+        },
+        "reason": {
+         "type": "string",
+         "description": "Why the install ended (cancelled, timeout, device_rekeyed, connection_changed, registration_unreadable, ...)"
+        },
+        "noted_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "When NeoDesk noted it (RFC 3339)"
+        }
+       },
+       "required": [
+        "agent_id",
+        "agent_name",
+        "registered_at",
+        "device_id",
+        "reason",
+        "noted_at"
+       ]
+      }
+     },
      "has_agent_data": {
       "type": "boolean",
       "description": "True after this connection has read and stored agent data, including an empty successful sync."
@@ -126960,7 +127174,8 @@
      "last_sync_complete",
      "organizations",
      "last_sync_notes",
-     "has_agent_data"
+     "has_agent_data",
+     "left_in_wazuh"
     ]
    },
    "WazuhCVE": {
@@ -127978,7 +128193,7 @@
         },
         "link_kind": {
          "type": "string",
-         "description": "How the agent was linked: reported (the device reports it as its own) or registered (NeoDesk registered it for the device), the two proofs the sync applies; confirmed (a person confirmed a suggestion) or manual (a person linked it); empty without a link",
+         "description": "How the agent was linked: reported (the device's report names the agent and the fingerprint of the key NeoDesk issued for it) or registered (NeoDesk registered it for the device, and Wazuh still has it with that registration time), the two proofs the sync applies; confirmed (a person confirmed a suggestion) or manual (a person linked it); empty without a link",
          "enum": [
           "reported",
           "registered",
@@ -128069,12 +128284,156 @@
         "state"
        ]
       }
+     },
+     "agent_states": {
+      "type": "array",
+      "description": "The device's agent on each switched-on connection that sees the device: the last install's state, else what Wazuh says of the linked agent, else missing",
+      "items": {
+       "$ref": "#/components/schemas/WazuhAgentState"
+      }
      }
     },
     "required": [
      "device_id",
      "agents",
-     "agent_sync_enabled"
+     "agent_sync_enabled",
+     "agent_states"
+    ]
+   },
+   "WazuhAgentState": {
+    "type": "object",
+    "description": "The device's Wazuh agent on one connection that sees the device",
+    "properties": {
+     "connection_id": {
+      "type": "string",
+      "description": "The connection"
+     },
+     "connection_name": {
+      "type": "string",
+      "description": "The connection's name"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "missing",
+       "installing",
+       "connected",
+       "disconnected",
+       "outdated",
+       "failed",
+       "unmanaged"
+      ],
+      "description": "missing: no agent and no install; installing: the install task waits for the device or runs; installed: the device installed the agent with NeoDesk's key, and no sync of Wazuh has seen it connected since; connected and disconnected: what Wazuh says of the agent; outdated: connected, but older than the manager; failed: the last install failed (code and message say why); unmanaged: the device has an agent NeoDesk didn't install, left as it is"
+     },
+     "code": {
+      "type": "string",
+      "description": "Why the last install failed, as the device named it (hash_mismatch, not_elevated, agent_not_managed, agent_managed_elsewhere, agent_folder_unsafe, version_unreadable, file_changed, block_changed, rollback_failed, ...) or the server: not_picked_up (the device didn't fetch it in a day), not_confirmed (the answer named another agent or key), cancelled, timeout, queue_failed, connection_off, connection_deleted, connection_changed, device_deleted, device_changed, device_moved, device_rekeyed; empty otherwise"
+     },
+     "message": {
+      "type": "string",
+      "description": "The device's sentence about the last install, at most 500 characters; empty while it runs"
+     },
+     "agent_id": {
+      "type": "string",
+      "description": "The agent's ID in Wazuh; empty when there is none"
+     },
+     "version": {
+      "type": "string",
+      "description": "The agent's version as Wazuh or the device's last answer named it; empty when not known"
+     },
+     "task_id": {
+      "type": "integer",
+      "description": "The fleet task of the last install; 0 when there was none"
+     },
+     "run_id": {
+      "type": "integer",
+      "description": "The device's run of that task; 0 when there was none"
+     },
+     "requested_by": {
+      "type": "string",
+      "description": "Who asked for the last install"
+     },
+     "requested_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When the last install was asked for (RFC 3339); null when there was none"
+     },
+     "updated_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When the last install's state last changed (RFC 3339); null when there was none"
+     },
+     "left_in_wazuh": {
+      "type": "array",
+      "description": "Registrations NeoDesk made for installs that ended and can't prove its own any more (Wazuh couldn't be read before the delete, the registration time was never read, or the connection points at another manager since): NeoDesk doesn't delete them; remove them in Wazuh if they are still there. They leave the list once a read shows them gone.",
+      "items": {
+       "type": "object",
+       "description": "A registration left in Wazuh",
+       "properties": {
+        "agent_id": {
+         "type": "string",
+         "description": "The agent's ID in Wazuh"
+        },
+        "agent_name": {
+         "type": "string",
+         "description": "The name NeoDesk registered it under"
+        },
+        "registered_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "When Wazuh registered it (RFC 3339); null when it was never read"
+        },
+        "device_id": {
+         "type": "string",
+         "description": "The device it was registered for"
+        },
+        "reason": {
+         "type": "string",
+         "description": "Why the install ended (cancelled, timeout, device_rekeyed, connection_changed, registration_unreadable, ...)"
+        },
+        "noted_at": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time",
+         "description": "When NeoDesk noted it (RFC 3339)"
+        }
+       },
+       "required": [
+        "agent_id",
+        "agent_name",
+        "registered_at",
+        "device_id",
+        "reason",
+        "noted_at"
+       ]
+      }
+     }
+    },
+    "required": [
+     "connection_id",
+     "connection_name",
+     "state",
+     "code",
+     "message",
+     "agent_id",
+     "version",
+     "task_id",
+     "run_id",
+     "requested_by",
+     "requested_at",
+     "updated_at",
+     "left_in_wazuh"
     ]
    },
    "WazuhOrgCoverage": {
@@ -128263,13 +128622,14 @@
      },
      "score": {
       "type": "integer",
-      "description": "How likely the device is the agent's: label 100 (the agent's label names the device), neodesk_name 60, host_name 50 or short_name 40, plus 30 for a shared address and another 30 for a shared MAC"
+      "description": "How likely the device is the agent's: device_report 150, label 100 (the agent's label names the device), neodesk_name 60, host_name 50 or short_name 40, plus 30 for a shared address and another 30 for a shared MAC"
      },
      "reasons": {
       "type": "array",
       "items": {
        "type": "string",
        "enum": [
+        "device_report",
         "label",
         "neodesk_name",
         "host_name",
@@ -128278,7 +128638,7 @@
         "mac"
        ]
       },
-      "description": "Why: label (the agent's label neodesk.device_id names the device: the agent says so, nothing proves it), neodesk_name (the agent is named <host name>-<device id>), host_name (the same host name), short_name (the same first part of the host name), address (a shared address), mac (a shared MAC address)"
+      "description": "Why: device_report (the device's own report names the agent, without the key NeoDesk issued for it), label (the agent's label neodesk.device_id names the device: the agent says so, nothing proves it), neodesk_name (the agent is named <host name>-<device id>), host_name (the same host name), short_name (the same first part of the host name), address (a shared address), mac (a shared MAC address)"
      },
      "candidate_count": {
       "type": "integer",
