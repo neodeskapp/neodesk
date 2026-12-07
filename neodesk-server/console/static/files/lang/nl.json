@@ -2619,7 +2619,9 @@
     "action_audit_chain_broken": "Hashketen van het auditlogboek is verbroken",
     "action_backup_downloaded": "Back-up gedownload",
     "action_neopbx_link_changed": "NeoPBX: koppeling gewijzigd",
-    "action_neopbx_call_started": "NeoPBX: gesprek gestart"
+    "action_neopbx_call_started": "NeoPBX: gesprek gestart",
+    "action_device_response_requested": "Tegenmaatregel op een apparaat aangevraagd",
+    "action_device_response_finished": "Tegenmaatregel op een apparaat beëindigd"
   },
   "generator": {
     "errors": {
@@ -3453,7 +3455,9 @@
     "token_revoked": "{token}, inmiddels ingetrokken",
     "token_expired": "{token}, inmiddels verlopen",
     "token_deleted": "{hint}, inmiddels verwijderd",
-    "can_device_security_view": "Kan de beveiligingsgegevens van apparaten zien"
+    "can_device_security_view": "Kan de beveiligingsgegevens van apparaten zien",
+    "can_device_respond": "Kan sessies beëindigen, apparaten vergrendelen en berichten naar apparaten sturen",
+    "can_device_isolate": "Kan apparaten van het netwerk isoleren"
   },
   "folders": {
     "title": "Mappen",
@@ -4256,7 +4260,8 @@
     "comment_delete_title": "Deze opmerking verwijderen?",
     "comment_delete_confirm": "De opmerking verdwijnt voor iedereen die dit ticket ziet. De tekst wordt nergens bewaard.",
     "comment_saved": "Opmerking opgeslagen.",
-    "comment_deleted": "Opmerking verwijderd."
+    "comment_deleted": "Opmerking verwijderd.",
+    "created_by_alert": "NeoDesk-waarschuwing #{id}"
   },
   "activity": {
     "title": "Activiteitsmonitoring",
@@ -4483,7 +4488,9 @@
     "reading_date_past": "{field}: {date} ({days} te laat)",
     "reading_date_restricted": "{field}: vervalt binnen {days} (de datum is afgeschermd)",
     "reading_date_restricted_today": "{field}: vervalt vandaag of eerder (de datum is afgeschermd)",
-    "rule_effect_date": "Datumregels worden gecontroleerd bij opslaan en daarna één keer per dag."
+    "rule_effect_date": "Datumregels worden gecontroleerd bij opslaan en daarna één keer per dag.",
+    "rule_sheet_desc_date": "Geeft een melding wanneer een datumveld van een apparaat binnen het ingestelde aantal dagen komt.",
+    "page_description_wazuh": "Regels van het type Wazuh-alarm maken een waarschuwing wanneer NeoDesk een passend alarm uit Wazuh importeert."
   },
   "file_transfer": {
     "download": "Downloaden",
@@ -7638,7 +7645,11 @@
     "perm_device_fields_restricted": "Beperkte apparaatvelden zien",
     "help_device_fields_restricted": "De velden zien die als beperkt zijn gemarkeerd, zoals contractprijzen of interne notities, en hun waarden.",
     "perm_device_security_view": "Beveiligingsgegevens van apparaten zien",
-    "help_device_security_view": "De beveiligingsgegevens zien van de apparaten die het account mag zien: de Wazuh-agent die aan een apparaat is gekoppeld, met status, versie en laatste contact."
+    "help_device_security_view": "De beveiligingsgegevens zien van de apparaten die het account mag zien: de Wazuh-agent die aan een apparaat is gekoppeld, met status, versie en laatste contact.",
+    "perm_device_respond": "Sessies beëindigen, apparaten vergrendelen en berichten sturen",
+    "help_device_respond": "Op de apparaten die het account mag beheren: lopende sessies beëindigen, nieuwe sessies blokkeren en weer toestaan, het scherm vergrendelen en de aangemelde gebruiker een bericht tonen.",
+    "perm_device_isolate": "Apparaten van het netwerk isoleren",
+    "help_device_isolate": "Op de apparaten die het account mag beheren: het apparaat van het netwerk afsluiten behalve de NeoDesk-server, zijn relays, de Wazuh-manager van het apparaat en naamomzetting, en het weer vrijgeven."
   },
   "notifications": {
     "title": "Meldingen",
@@ -9480,6 +9491,11 @@
       "what": "NeoDesk op {name} is te oud voor deze server.",
       "why": "Deze server staat voor sessies alleen de nieuwere versleuteling toe, en de versie op de computer kent alleen de oude.",
       "todo": "Werk NeoDesk op {name} bij en maak dan opnieuw verbinding."
+    },
+    "sessions_blocked": {
+      "what": "Nieuwe sessies naar {name} zijn geblokkeerd.",
+      "why": "Een beheerder heeft nieuwe sessies naar deze computer geblokkeerd.",
+      "todo": "Vraag een beheerder om sessies weer toe te staan."
     }
   },
   "email_change": {
@@ -10676,7 +10692,8 @@
     "framing_newline": "Regeleinde",
     "framing_hint": "Kies bytetelling om de lengte vooraan te zetten, of regeleinde voor ontvangers die één bericht per regel lezen, zoals een Wazuh 4.x-manager.",
     "header": "Syslog-header",
-    "header_hint": "Kies RFC 5424 voor ontvangers die dit ondersteunen, of RFC 3164 voor een BSD-syslog-header met de programmanaam neodesk. Het tijdstempel van RFC 3164 staat in UTC."
+    "header_hint": "Kies RFC 5424 voor ontvangers die dit ondersteunen, of RFC 3164 voor een BSD-syslog-header met de programmanaam neodesk. Het tijdstempel van RFC 3164 staat in UTC.",
+    "status_skipped": "Overgeslagen"
   },
   "mailintake": {
     "title": "Tickets per e-mail",
@@ -12021,7 +12038,8 @@
     "index_vulnerabilities": "Kwetsbaarheden",
     "index_inventory": "Inventaris",
     "setup_docs": "Wat NeoDesk in Wazuh aanmaakt",
-    "object_pending": "Bestaat mogelijk in Wazuh"
+    "object_pending": "Bestaat mogelijk in Wazuh",
+    "delivery_skipped_from_wazuh": "Niet verzonden: het volgt uit een alarm dat NeoDesk uit Wazuh las, dus het zou alleen terugkomen."
   },
   "wazuh_pack": {
     "title": "Wazuh-inhoudspakket",
@@ -12303,7 +12321,14 @@
     "widget": "Meest kwetsbare apparaten",
     "widget_help": "Apparaten gesorteerd op het aantal kritieke kwetsbaarheden, daarna op het aantal kwetsbaarheden met hoge ernst.",
     "widget_empty": "Geen zichtbare apparaten hebben kritieke bevindingen of bevindingen met hoge ernst.",
-    "release_fields": "De opgeslagen waarden van velden die u vrijgeeft, worden gewist. De definities blijven bewerkbaar en groepen en regels kunnen een ingestelde standaardwaarde blijven gebruiken."
+    "release_fields": "De opgeslagen waarden van velden die u vrijgeeft, worden gewist. De definities blijven bewerkbaar en groepen en regels kunnen een ingestelde standaardwaarde blijven gebruiken.",
+    "sca_no_scan_next": "Wazuh heeft nog geen scanresultaat voor deze agent. NeoDesk vraagt het opnieuw om {time}.",
+    "sca_awaiting_next": "NeoDesk heeft de configuratiecontroles van deze agent nog niet gelezen. Het leest ze om {time}.",
+    "sca_no_scan_agents": "Agents nog zonder scanresultaat in Wazuh: {count}. NeoDesk vraagt het opnieuw om {time}.",
+    "sca_next_read": "Volgende keer lezen van de wachtende agents: {time}.",
+    "read_now": "Nu lezen",
+    "read_done": "Gelezen agents: {count}. NeoDesk leest de overige in de komende minuten.",
+    "read_failed": "Wazuh antwoordde met een fout: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12359,7 +12384,7 @@
     "min_level": "Laagste niveau",
     "min_level_hint": "Alarmen onder dit Wazuh-niveau worden niet gelezen. Van {min} tot {max}.",
     "keep_days": "Dagen bewaard",
-    "keep_days_hint": "Geïmporteerde alarmen die ouder zijn, worden verwijderd. Van {min} tot {max} dagen.",
+    "keep_days_hint": "Geïmporteerde alarmen die ouder zijn, worden verwijderd, en de oudste zodra een verbinding er meer dan {cap} heeft. Van {min} tot {max} dagen.",
     "backfill": "Uren terug gelezen bij inschakelen",
     "backfill_hint": "Alarmen van tot zoveel uur vóór het inschakelen worden ook gelezen. Ze worden bewaard en geven nooit een NeoDesk-alarm. Van {min} tot {max}.",
     "reach": "Venster voor opnieuw lezen",
@@ -12372,7 +12397,7 @@
     "state_no_indexer": "Alarmen worden uit de indexer van Wazuh gelezen. Voer het adres, de gebruiker en het wachtwoord ervan in bij de instellingen van de verbinding.",
     "state_no_agents": "Een verbinding van een organisatie importeert alleen de alarmen van haar eigen agents. Schakel eerst de agentsynchronisatie in.",
     "state_no_group": "Een verbinding van een organisatie importeert alleen de alarmen van haar eigen agents. Voer eerst de Wazuh-agentgroep van haar agents in.",
-    "state_no_manager": "Er wordt nog niets gelezen, omdat de naam van de manager niet bekend is. Voer de verbindingstest uit of wacht op de volgende agentsynchronisatie.",
+    "state_no_manager": "Er wordt nog niets gelezen, omdat de naam van de manager niet bekend is. Voer de verbindingstest uit om hem te lezen.",
     "state_waiting_agents": "Er wordt niets gelezen tot een agentsynchronisatie klaar is. Start die onder Agents of wacht op de volgende.",
     "state_waiting": "De import staat aan. Het eerste lezen begint binnen 15 seconden.",
     "state_ok": "De import is bij.",
@@ -12390,7 +12415,6 @@
     "stored": "Bewaarde alarmen",
     "imported": "Geïmporteerd",
     "about_neodesk": "Over NeoDesk-gebeurtenissen",
-    "raised": "Gecontroleerd door de alarmregels",
     "pending": "Wacht op de alarmregels",
     "work_failed": "Mislukte vervolgstappen",
     "read_now": "Nu lezen",
@@ -12429,7 +12453,6 @@
     "times": "{count} keer",
     "until": "tot",
     "raise": "NeoDesk-alarm",
-    "raise_none": "Niet voor de alarmregels: van vóór het inschakelen gelezen, of over eigen gebeurtenissen van deze server",
     "raise_pending": "Wacht op de alarmregels",
     "raise_done": "Gecontroleerd door de alarmregels",
     "raise_unfit": "Niet gecontroleerd: het apparaat of de organisatie is vóór de beurt veranderd",
@@ -12479,6 +12502,19 @@
     "rule_brake": "Hoogstens alarmen per uur",
     "rule_brake_hint": "Een regel die er binnen een uur meer geeft, pauzeert zichzelf en geeft daarover één alarm. Hij blijft gepauzeerd tot iemand hem hervat.",
     "rule_brake_invalid": "Voer een geheel getal van 1 tot {max} in.",
-    "rule_fix": "Controleer de velden van het Wazuh-alarm."
+    "rule_fix": "Controleer de velden van het Wazuh-alarm.",
+    "held_back": "Tegengehouden door de afkoeltijd: {rule} gaf {duration} eerder een alarm voor hetzelfde apparaat en dezelfde Wazuh-regel.",
+    "raise_none_own": "Niet voor de alarmregels: het gaat over een gebeurtenis van deze server.",
+    "raise_none_backfill": "Niet voor de alarmregels: gelezen van vóór het inschakelen van de import.",
+    "raise_none_feed": "Niet gecontroleerd: het adres of de agentgroep van de verbinding veranderde vóór zijn beurt.",
+    "rule_cooldown": "Na een alarm geeft deze regel {duration} lang (de afkoeltijd) geen nieuw alarm voor hetzelfde apparaat en dezelfde Wazuh-regel. Een alarm van een andere Wazuh-regel op dat apparaat geeft er wel een.",
+    "rule_sheet_desc": "Geeft een alarm wanneer NeoDesk een Wazuh-alarm importeert dat past bij wat u hier instelt.",
+    "default_rule_name": "Wazuh-alarm van niveau 12 of hoger",
+    "default_rule_description": "Aangemaakt toen de eerste Wazuh-verbinding alarmen begon te lezen.",
+    "reading": "Wazuh-regel {rule}, niveau {level}, op {device}: {description}",
+    "reading_no_device": "Wazuh-regel {rule}, niveau {level}: {description}",
+    "ticket_text": "Wazuh gaf regel {rule} (niveau {level}) op {device} op {time}:\n{description}\n\nNeoDesk-alarmregel: {name}.",
+    "nothing_newer": "Niets nieuwers dan {time}",
+    "capped": "De oudste alarmen zijn op {time} verwijderd: een verbinding bewaart er hoogstens {max}."
   }
 }

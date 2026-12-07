@@ -1218,7 +1218,7 @@ func (s *Server) handlePunchHoleRequest(msg *pb.PunchHoleRequest, raddr *net.UDP
 	}
 
 	if refuse := s.admitSession(nil, "", initiatorID, targetID, policy.account, policy.consoleSession); refuse != "" {
-		s.sendUDP(punchHoleOfflineResponse(), raddr)
+		s.sendUDP(punchHoleRefused(refuse), raddr)
 		return
 	}
 
@@ -1441,7 +1441,7 @@ func (s *Server) punchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.UDPAdd
 		return punchHoleOfflineResponse()
 	}
 	if refuse := s.admitSession(nil, "", initiatorID, targetID, policy.account, policy.consoleSession); refuse != "" {
-		return punchHoleOfflineResponse()
+		return punchHoleRefused(refuse)
 	}
 
 	routeReq := relayRouteRequest{
@@ -2898,6 +2898,9 @@ const (
 	refuseBillingBlocked      = "Billing blocked"
 	refuseRelayTicketRejected = "Relay authorization rejected"
 	refuseRelayUnavailable    = "Relay temporarily unavailable"
+	// refuseDeviceBlocked: an administrator blocked new sessions to the
+	// device (api/response.go)
+	refuseDeviceBlocked = "New sessions to this computer are blocked by its administrator"
 )
 
 // ticketIssueTimeout bounds how long admitSession waits for a ticket store
@@ -2938,6 +2941,12 @@ type admission struct {
 // admitSessionErr is admitSession that also returns the store's error, so
 // admitRoute can tell a node that is down from a refused ticket.
 func (s *Server) admitSessionErr(tickets relay.Tickets, relayUUID, initiatorID, targetID string, account int64, consoleSession string) admission {
+	// No session is brokered or relayed to a device whose new sessions
+	// are blocked, whatever its client does
+	if s.sessionsBlocked(targetID) {
+		log.Printf("[signal] Session to %s refused: new sessions are blocked", targetID)
+		return admission{reason: refuseDeviceBlocked}
+	}
 	if s.billing != nil {
 		if check := s.billing.CheckConnection(targetID); !check.Allowed {
 			log.Printf("[signal] Billing denied session to %s: %s", targetID, check.Reason)

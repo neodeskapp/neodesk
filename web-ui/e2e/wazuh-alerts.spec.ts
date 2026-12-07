@@ -333,8 +333,10 @@ test("shows a device's Wazuh alerts, pages them only while open, and lists every
 	await expect(first).toBeVisible();
 	expect(requests.at(-1)?.pathname).toBe(listPath);
 	expect(requests.at(-1)?.searchParams.get('connection_id')).toBe('connection-1');
+	// The row says how often it repeated before it is opened
+	await expect(first.locator('summary')).toContainText('4 times');
 	await first.getByText(hostile, { exact: true }).click();
-	await expect(first.getByText('4 times')).toBeVisible();
+	await expect(first.locator('dd').getByText('4 times')).toBeVisible();
 	await expect(first.getByText('Checked by the alert rules')).toBeVisible();
 	await expect(first.getByText('T1110.001')).toBeVisible();
 	await expect(first.locator('pre')).toContainText('"targetUserName": "<script>x</script>"');
@@ -518,4 +520,263 @@ test('saves an alert rule of the type "Wazuh alert" and keeps it editable when n
 	} finally {
 		if (ruleId) await call('DELETE', `/api/automation/rules/${ruleId}`);
 	}
+});
+
+test('says what the first real run showed in English in German, and reads the import state again after the agents sync changes', async ({
+	page,
+	baseURL,
+	browserName
+}) => {
+	test.skip(browserName !== 'chromium', 'one language run is enough');
+	await page
+		.context()
+		.addCookies([{ name: 'neodesk_lang', value: 'de', domain: new URL(baseURL!).hostname, path: '/' }]);
+	await page.addInitScript(() => localStorage.setItem('neodesk_lang', 'de'));
+	const strings = await safeRequestFetch(page, '/api/console/strings/de');
+	const words = (await strings.json()) as Record<string, Record<string, string>>;
+	const w = (key: string) => {
+		const [section, label] = key.split('.') as [string, string];
+		const value = words[section]?.[label];
+		if (!value) throw new Error(`Missing de string ${key}`);
+		return value;
+	};
+	const call = await api(page);
+	const { id } = await data<{ id: string }>(
+		await call('POST', base, {
+			name: `Alerts in German ${Date.now().toString(36)}`,
+			api_url: 'https://wazuh.example.com:55000',
+			sync: { agents: true }
+		})
+	);
+	const path = `${base}/${id}/alert-import`;
+	let agentsOn = true;
+	let reads = 0;
+	try {
+		await page.route(`**${path}`, async (route) => {
+			reads += 1;
+			await reply(
+				route,
+				agentsOn
+					? importAnswer(id, {
+							enabled: true,
+							state: 'ok',
+							last_run_at: when,
+							read_up_to_at: '2026-12-07T04:18:00Z',
+							lag_seconds: 14,
+							row_count: 3,
+							imported_count: 11,
+							capped_at: '2026-12-07T03:00:00Z'
+						})
+					: importAnswer(id, { enabled: true, state: 'no_agents', row_count: 3 })
+			);
+		});
+		await page.route(`**${base}/${id}`, async (route) => {
+			const body = route.request().postDataJSON() as { sync?: { agents?: boolean } } | null;
+			if (route.request().method() === 'PATCH' && body?.sync?.agents === false) agentsOn = false;
+			await route.continue();
+		});
+		await page.goto(`${UI}/settings?tab=integrations&wazuhConnection=${id}#wazuh-section`);
+		const block = page.getByRole('region', { name: w('wazuh_alerts.title'), exact: true });
+		// Caught up, the position isn't a delay next to the lag
+		await expect(block.getByText(w('wazuh_alerts.state_ok'))).toBeVisible();
+		await expect(block.getByText(w('wazuh_alerts.nothing_newer').split('{time}')[0]!.trim())).toBeVisible();
+		await expect(
+			block.getByText(w('wazuh_alerts.capped').split('{time}')[0]!.trim(), { exact: false })
+		).toBeVisible();
+		// Days kept names the cap, in the reader's number format
+		await expect(block.getByLabel(w('wazuh_alerts.keep_days'))).toHaveAccessibleDescription(/200[.,]000/);
+
+		// The agents sync switched off in the block above: the import block
+		// reads its state again and says what is the case now
+		const before = reads;
+		const agents = page.getByRole('region', { name: w('wazuh_agents.agents'), exact: true });
+		await agents.getByRole('checkbox', { name: w('wazuh_agents.sync') }).uncheck();
+		await agents.getByRole('button', { name: w('actions.save'), exact: true }).click();
+		await expect(block.getByText(w('wazuh_alerts.state_no_agents'))).toBeVisible();
+		expect(reads).toBeGreaterThan(before);
+	} finally {
+		await call('DELETE', `${base}/${id}`);
+	}
+
+	// A device's rows: the count without opening, the one reason a row is
+	// not for the rules, and the cooldown that held a row back
+	const device = '900100001';
+	const securityPath = `/api/devices/${device}/wazuh`;
+	await page.route(
+		(url) => url.pathname === `/api/devices/${device}`,
+		async (route) => {
+			const response = await route.fetch();
+			const answer = await response.json();
+			if (answer.data) answer.data.agent_sync_enabled = true;
+			await route.fulfill({ response, json: answer });
+		}
+	);
+	await page.route(
+		(url) => url.pathname === securityPath || url.pathname.startsWith(`${securityPath}/`),
+		async (route) => {
+			const url = new URL(route.request().url());
+			if (url.pathname === securityPath) {
+				await reply(route, {
+					device_id: device,
+					agent_sync_enabled: true,
+					agent_states: [],
+					agents: [
+						{
+							agent_version: 'recorded-registration',
+							connection_id: 'connection-1',
+							connection_name: 'Endpoint lab',
+							agent_id: '001',
+							name: 'fixture-agent',
+							os: { name: 'Ubuntu', platform: 'ubuntu', version: '24.04', arch: 'x86_64' },
+							version: 'Wazuh v4.14.11',
+							outdated: false,
+							manager: false,
+							status: 'active',
+							last_keepalive_at: when,
+							groups: ['default'],
+							device_id: device,
+							device_name: 'demo-reception-01',
+							link_kind: 'manual',
+							linked_by: '',
+							gone_at: null,
+							dashboard_url: '',
+							state: {
+								vulnerabilities_state: 'sync_disabled',
+								vulnerabilities_at: null,
+								vulnerabilities: null,
+								sca_state: 'no_scan',
+								sca_at: when,
+								sca_next_at: '2026-12-07T05:30:00Z',
+								sca: { score: null, last_scan_at: null, policies: [], policies_truncated: false },
+								inventory_state: 'sync_disabled',
+								inventory_at: null,
+								inventory: null
+							},
+							alerts: {
+								importing: true,
+								last_day: { low_count: 9, medium_count: 0, high_count: 1, critical_count: 0 },
+								last_week: { low_count: 9, medium_count: 0, high_count: 1, critical_count: 0 },
+								total_count: 2
+							}
+						}
+					]
+				});
+				return;
+			}
+			await reply(route, {
+				alerts: [
+					alertRow(1, { level: 5, alert_count: 9, first_at: '2026-12-07T04:29:50Z' }),
+					alertRow(2, {
+						rule_id: '5712',
+						level: 10,
+						description: 'sshd: brute force trying to get access to the system',
+						held_back: { rule_name: 'Wazuh alert of level 12 or higher', after_ms: 4000 }
+					}),
+					alertRow(3, {
+						raise_state: 'none',
+						about_neodesk: true,
+						own_event: true,
+						description: 'NeoDesk: own event'
+					})
+				],
+				total_count: 3,
+				offset: 0,
+				limit: 25
+			});
+		}
+	);
+	await page.goto(`${UI}/devices?open=${device}`);
+	const panel = page.getByRole('dialog');
+	await panel.getByRole('tab', { name: w('wazuh_agents.security'), exact: true }).click();
+	await expect(panel.getByText(w('wazuh_state.sca_no_scan_next').split('{time}')[0]!.trim())).toBeVisible();
+	await panel
+		.getByRole('button', { name: w('wazuh_state.show_all') })
+		.first()
+		.click();
+	const many = panel.getByRole('listitem').filter({ hasText: 'non-existent user' });
+	await expect(many.locator('summary')).toContainText('9-mal');
+	const held = panel.getByRole('listitem').filter({ hasText: 'brute force' });
+	await held.locator('summary').click();
+	await expect(held).toContainText(w('wazuh_alerts.held_back').split(':')[0]!);
+	await expect(held).toContainText('Wazuh-Alarm ab Stufe 12');
+	const own = panel.getByRole('listitem').filter({ hasText: 'NeoDesk: own event' });
+	await own.locator('summary').click();
+	await expect(own).toContainText(w('wazuh_alerts.raise_none_own'));
+
+	// The rule the server made and an alert raised from Wazuh, in German
+	await page.route('**/api/automation/rules', (route) =>
+		route.request().method() === 'GET'
+			? route.fulfill({
+					json: {
+						success: true,
+						data: [
+							{
+								id: 41,
+								name: 'Wazuh alert of level 12 or higher',
+								description: 'Made when the first Wazuh connection started reading alerts.',
+								enabled: true,
+								condition_type: 'wazuh_alert',
+								condition_op: 'gte',
+								condition_value: 12,
+								severity: 'critical',
+								scope_device_id: null,
+								cooldown_seconds: 900,
+								notify_emails: '',
+								condition_field: null,
+								created_by: 'system',
+								created_at: when
+							}
+						]
+					}
+				})
+			: route.continue()
+	);
+	await page.route(
+		(url) => url.pathname === '/api/automation/alerts',
+		(route) =>
+			route.fulfill({
+				json: {
+					success: true,
+					data:
+						new URL(route.request().url()).searchParams.get('held') === 'only'
+							? []
+							: [
+									{
+										id: 6,
+										rule_id: '41',
+										rule_name: 'Wazuh alert of level 12 or higher',
+										device_id: '523280558',
+										severity: 'critical',
+										message:
+											'Wazuh alert of level 12 or higher: Wazuh rule 5712, level 12, on ndlab-linux (523280558): sshd: brute force',
+										measured_value: 0,
+										triggered_at: when,
+										acknowledged: false,
+										acknowledged_by: '',
+										acknowledged_at: '',
+										held_by: '',
+										held_window_id: '',
+										quiet: false,
+										reading: {
+											kind: 'wazuh',
+											wazuh_rule: '5712',
+											level: 12,
+											device: 'ndlab-linux (523280558)',
+											description: 'sshd: brute force'
+										}
+									}
+								]
+				}
+			})
+	);
+	await page.goto(`${UI}/automation`);
+	await expect(page.getByText('Wazuh-Alarm ab Stufe 12').first()).toBeVisible();
+	await expect(
+		page.getByText('Angelegt, als die erste Wazuh-Verbindung begann, Alarme zu lesen.')
+	).toBeVisible();
+	await page.goto(`${UI}/automation?tab=alerts`);
+	await expect(
+		page.getByText('Wazuh-Regel 5712, Stufe 12, auf ndlab-linux (523280558): sshd: brute force')
+	).toBeVisible();
+	await expect(page.getByText('Wazuh rule 5712')).toHaveCount(0);
 });

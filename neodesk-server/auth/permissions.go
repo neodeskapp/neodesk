@@ -156,6 +156,15 @@ const (
 	// configuration checks. The admin roles hold it: super admins, server
 	// admins and global admins.
 	PermDeviceSecurityView = "device.security_view"
+
+	// PermDeviceRespond takes the response actions on the devices an
+	// account may manage: end their sessions, block and allow new
+	// sessions, lock the screen, message the user (api/response.go).
+	// PermDeviceIsolate isolates a device from the network and releases
+	// it, which cuts the device off from everything but NeoDesk and Wazuh.
+	// The admin roles hold both: super admins and global admins.
+	PermDeviceRespond = "device.respond"
+	PermDeviceIsolate = "device.isolate"
 )
 
 // AllPermissions is the complete list of permission strings for validation.
@@ -184,6 +193,7 @@ var AllPermissions = []string{
 	PermDeviceFieldsEdit, PermDeviceFieldsRestricted,
 	PermAuditVerify,
 	PermDeviceSecurityView,
+	PermDeviceRespond, PermDeviceIsolate,
 }
 
 // DefaultRolePermissions maps each built-in role to its default set of permissions.
@@ -238,6 +248,7 @@ var DefaultRolePermissions = map[string]map[string]bool{
 		PermDeviceFieldsEdit, PermDeviceFieldsRestricted,
 		PermAuditVerify,
 		PermDeviceSecurityView,
+		PermDeviceRespond, PermDeviceIsolate,
 	}),
 
 	RoleOperator: buildPermMap([]string{

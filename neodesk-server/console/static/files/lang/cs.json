@@ -2621,7 +2621,9 @@
     "action_audit_chain_broken": "Řetězec hashů auditního protokolu je porušen",
     "action_backup_downloaded": "Záloha stažena",
     "action_neopbx_link_changed": "NeoPBX: propojení změněno",
-    "action_neopbx_call_started": "NeoPBX: hovor zahájen"
+    "action_neopbx_call_started": "NeoPBX: hovor zahájen",
+    "action_device_response_requested": "Vyžádána reakce na zařízení",
+    "action_device_response_finished": "Reakce na zařízení skončila"
   },
   "generator": {
     "errors": {
@@ -3476,7 +3478,9 @@
     "token_revoked": "{token}, mezitím odvolán",
     "token_expired": "{token}, mezitím vypršel",
     "token_deleted": "{hint}, mezitím smazán",
-    "can_device_security_view": "Může vidět bezpečnostní data zařízení"
+    "can_device_security_view": "Může vidět bezpečnostní data zařízení",
+    "can_device_respond": "Může ukončovat relace, zamykat zařízení a posílat na ně zprávy",
+    "can_device_isolate": "Může izolovat zařízení od sítě"
   },
   "folders": {
     "title": "Složky",
@@ -4281,7 +4285,8 @@
     "comment_delete_title": "Smazat tento komentář?",
     "comment_delete_confirm": "Komentář zmizí všem, kdo vidí tento tiket. Jeho text se nikde neuchovává.",
     "comment_saved": "Komentář uložen.",
-    "comment_deleted": "Komentář smazán."
+    "comment_deleted": "Komentář smazán.",
+    "created_by_alert": "Upozornění NeoDesk č. {id}"
   },
   "activity": {
     "title": "Monitoring aktivity",
@@ -4511,7 +4516,9 @@
     "reading_date_past": "{field}: {date} (po termínu {days})",
     "reading_date_restricted": "{field}: splatné do {days} (datum je chráněné)",
     "reading_date_restricted_today": "{field}: splatné dnes nebo dříve (datum je chráněné)",
-    "rule_effect_date": "Pravidla pro data se kontrolují při uložení a pak jednou denně."
+    "rule_effect_date": "Pravidla pro data se kontrolují při uložení a pak jednou denně.",
+    "rule_sheet_desc_date": "Vyvolá upozornění, když se datové pole zařízení přiblíží na nastavený počet dní.",
+    "page_description_wazuh": "Pravidla typu Upozornění Wazuh vytvoří upozornění, když NeoDesk importuje odpovídající upozornění z Wazuh."
   },
   "file_transfer": {
     "download": "Stáhnout",
@@ -7686,7 +7693,11 @@
     "perm_device_fields_restricted": "Vidět omezená pole zařízení",
     "help_device_fields_restricted": "Vidět pole označená jako omezená, například ceny smluv nebo interní poznámky, a jejich hodnoty.",
     "perm_device_security_view": "Zobrazit bezpečnostní data zařízení",
-    "help_device_security_view": "Zobrazit bezpečnostní data zařízení, která účet smí vidět: agenta Wazuh propojeného se zařízením, jeho stav, verzi a poslední kontakt."
+    "help_device_security_view": "Zobrazit bezpečnostní data zařízení, která účet smí vidět: agenta Wazuh propojeného se zařízením, jeho stav, verzi a poslední kontakt.",
+    "perm_device_respond": "Ukončovat relace, zamykat zařízení a posílat zprávy",
+    "help_device_respond": "Na zařízeních, která účet smí spravovat: ukončit běžící relace, blokovat a znovu povolit nové relace, zamknout obrazovku a zobrazit přihlášenému uživateli zprávu.",
+    "perm_device_isolate": "Izolovat zařízení od sítě",
+    "help_device_isolate": "Na zařízeních, která účet smí spravovat: odpojit zařízení od sítě kromě serveru NeoDesk, jeho relé, správce Wazuh zařízení a překladu názvů, a znovu ho uvolnit."
   },
   "notifications": {
     "title": "Oznámení",
@@ -9530,6 +9541,11 @@
       "what": "NeoDesk na {name} je pro tento server příliš starý.",
       "why": "Tento server pro relace povoluje jen novější šifrování a verze v počítači zná jen to staré.",
       "todo": "Aktualizujte NeoDesk na {name} a pak se znovu připojte."
+    },
+    "sessions_blocked": {
+      "what": "Nové relace k zařízení {name} jsou blokovány.",
+      "why": "Administrátor zablokoval nové relace k tomuto počítači.",
+      "todo": "Požádejte administrátora, aby relace znovu povolil."
     }
   },
   "email_change": {
@@ -10728,7 +10744,8 @@
     "framing_newline": "Nový řádek",
     "framing_hint": "Zvol počítání bajtů pro délku na začátku zprávy nebo nový řádek pro přijímače, které čtou jednu zprávu na řádek, například správce Wazuh 4.x.",
     "header": "Hlavička syslogu",
-    "header_hint": "Zvol RFC 5424 pro přijímače, které ho podporují, nebo RFC 3164 pro hlavičku BSD syslogu s názvem programu neodesk. Časové razítko RFC 3164 je v UTC."
+    "header_hint": "Zvol RFC 5424 pro přijímače, které ho podporují, nebo RFC 3164 pro hlavičku BSD syslogu s názvem programu neodesk. Časové razítko RFC 3164 je v UTC.",
+    "status_skipped": "Přeskočeno"
   },
   "mailintake": {
     "title": "Tikety e-mailem",
@@ -12087,7 +12104,8 @@
     "index_vulnerabilities": "Zranitelnosti",
     "index_inventory": "Inventář",
     "setup_docs": "Co NeoDesk vytvoří ve Wazuh",
-    "object_pending": "Možná existuje ve Wazuh"
+    "object_pending": "Možná existuje ve Wazuh",
+    "delivery_skipped_from_wazuh": "Neodesláno: vychází z upozornění, které NeoDesk přečetl z Wazuh, takže by se jen vrátilo."
   },
   "wazuh_pack": {
     "title": "Balíček obsahu pro Wazuh",
@@ -12377,7 +12395,14 @@
     "widget": "Nejzranitelnější zařízení",
     "widget_help": "Zařízení se řadí podle počtu kritických a poté vysoce závažných zranitelností.",
     "widget_empty": "Žádné viditelné zařízení nemá kritické ani vysoce závažné nálezy.",
-    "release_fields": "U polí, která přestanete spravovat, se smažou uložené hodnoty. Definice lze dále upravovat a skupiny i pravidla mohou používat nastavené výchozí hodnoty."
+    "release_fields": "U polí, která přestanete spravovat, se smažou uložené hodnoty. Definice lze dále upravovat a skupiny i pravidla mohou používat nastavené výchozí hodnoty.",
+    "sca_no_scan_next": "Wazuh pro tohoto agenta zatím nemá výsledek kontroly. NeoDesk se znovu zeptá v {time}.",
+    "sca_awaiting_next": "NeoDesk kontroly konfigurace tohoto agenta ještě nečetl. Přečte je v {time}.",
+    "sca_no_scan_agents": "Agenti zatím bez výsledku kontroly ve Wazuh: {count}. NeoDesk se znovu zeptá v {time}.",
+    "sca_next_read": "Další čtení čekajících agentů: {time}.",
+    "read_now": "Číst nyní",
+    "read_done": "Přečtení agenti: {count}. Ostatní NeoDesk přečte během několika minut.",
+    "read_failed": "Wazuh odpověděl chybou: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12433,7 +12458,7 @@
     "min_level": "Nejnižší úroveň",
     "min_level_hint": "Upozornění pod touto úrovní Wazuh se nečtou. Od {min} do {max}.",
     "keep_days": "Dny uchování",
-    "keep_days_hint": "Starší importovaná upozornění se mažou. Od {min} do {max} dnů.",
+    "keep_days_hint": "Starší importovaná upozornění se mažou, a také ta nejstarší, jakmile připojení drží víc než {cap}. Od {min} do {max} dnů.",
     "backfill": "Hodiny zpětně při zapnutí",
     "backfill_hint": "Čtou se i upozornění až z tolika hodin před zapnutím. Uchovávají se a nikdy nevyvolají upozornění NeoDesk. Od {min} do {max}.",
     "reach": "Okno opětovného čtení",
@@ -12446,7 +12471,7 @@
     "state_no_indexer": "Upozornění se čtou z indexátoru Wazuh. Zadejte jeho adresu, uživatele a heslo v nastavení připojení.",
     "state_no_agents": "Připojení organizace importuje jen upozornění jejích vlastních agentů. Nejprve zapněte synchronizaci agentů.",
     "state_no_group": "Připojení organizace importuje jen upozornění jejích vlastních agentů. Nejprve zadejte skupinu agentů Wazuh jejích agentů.",
-    "state_no_manager": "Zatím se nic nečte, protože název manageru není znám. Spusťte test připojení nebo počkejte na další synchronizaci agentů.",
+    "state_no_manager": "Zatím se nic nečte, protože název manageru není znám. Spusťte test připojení, který ho načte.",
     "state_waiting_agents": "Nic se nečte, dokud neskončí synchronizace agentů. Spusťte ji v části Agenti nebo počkejte na další.",
     "state_waiting": "Import je zapnutý. První čtení začne do 15 sekund.",
     "state_ok": "Import je aktuální.",
@@ -12464,7 +12489,6 @@
     "stored": "Uchovaná upozornění",
     "imported": "Importováno",
     "about_neodesk": "O událostech NeoDesk",
-    "raised": "Zkontrolováno pravidly upozornění",
     "pending": "Čeká na pravidla upozornění",
     "work_failed": "Neúspěšné navazující kroky",
     "read_now": "Číst nyní",
@@ -12503,7 +12527,6 @@
     "times": "{count}krát",
     "until": "až",
     "raise": "Upozornění NeoDesk",
-    "raise_none": "Ne pro pravidla upozornění: přečteno z doby před zapnutím nebo o vlastních událostech tohoto serveru",
     "raise_pending": "Čeká na pravidla upozornění",
     "raise_done": "Zkontrolováno pravidly upozornění",
     "raise_unfit": "Nezkontrolováno: jeho zařízení nebo organizace se změnily dřív, než přišlo na řadu",
@@ -12553,6 +12576,19 @@
     "rule_brake": "Nejvýše upozornění za hodinu",
     "rule_brake_hint": "Pravidlo, které během hodiny vyvolá víc, se samo pozastaví a vyvolá o tom jedno upozornění. Zůstane pozastavené, dokud ho někdo neobnoví.",
     "rule_brake_invalid": "Zadejte celé číslo od 1 do {max}.",
-    "rule_fix": "Zkontrolujte pole upozornění Wazuh."
+    "rule_fix": "Zkontrolujte pole upozornění Wazuh.",
+    "held_back": "Zadrženo prodlevou: {rule} vyvolalo upozornění pro stejné zařízení a stejné pravidlo Wazuh o {duration} dříve.",
+    "raise_none_own": "Ne pro pravidla upozornění: týká se události tohoto serveru.",
+    "raise_none_backfill": "Ne pro pravidla upozornění: přečteno z doby před zapnutím importu.",
+    "raise_none_feed": "Nezkontrolováno: adresa připojení nebo skupina agentů se změnila dřív, než na něj přišla řada.",
+    "rule_cooldown": "Po upozornění toto pravidlo po dobu {duration} (jeho prodleva) nevyvolá další upozornění pro stejné zařízení a stejné pravidlo Wazuh. Upozornění jiného pravidla Wazuh na tomto zařízení upozornění vyvolá.",
+    "rule_sheet_desc": "Vyvolá upozornění, když NeoDesk importuje upozornění Wazuh, které odpovídá tomu, co zde nastavíte.",
+    "default_rule_name": "Upozornění Wazuh úrovně 12 nebo vyšší",
+    "default_rule_description": "Vytvořeno, když první připojení Wazuh začalo číst upozornění.",
+    "reading": "Pravidlo Wazuh {rule}, úroveň {level}, na {device}: {description}",
+    "reading_no_device": "Pravidlo Wazuh {rule}, úroveň {level}: {description}",
+    "ticket_text": "Wazuh vyvolal pravidlo {rule} (úroveň {level}) na {device} v {time}:\n{description}\n\nPravidlo upozornění NeoDesk: {name}.",
+    "nothing_newer": "Nic novějšího než {time}",
+    "capped": "Nejstarší upozornění byla odebrána v {time}: připojení uchovává nejvýše {max}."
   }
 }

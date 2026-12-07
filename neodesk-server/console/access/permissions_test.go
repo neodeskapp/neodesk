@@ -37,6 +37,7 @@ var consoleRoleMap = map[string][]string{
 		"device.fields_edit", "device.fields_restricted",
 		"audit.verify",
 		"device.security_view",
+		"device.respond", "device.isolate",
 	},
 	"operator": {
 		"device.view", "device.connect", "device.edit", "device.connection_mode",
@@ -61,9 +62,10 @@ func TestRoleHasPermissionForEveryRoleAndPermission(t *testing.T) {
 	// recordings, and exporting and erasing personal data, which no role
 	// but the super admins has, the two of device fields, the check of the
 	// audit log's hash chain and the security data of devices, which only
-	// the admin roles have
-	if len(auth.AllPermissions) != 67 {
-		t.Fatalf("the server knows %d permissions, the console's contract was written for 67", len(auth.AllPermissions))
+	// the admin roles have, and the response actions and isolation of
+	// devices, which the super admins and global admins have
+	if len(auth.AllPermissions) != 69 {
+		t.Fatalf("the server knows %d permissions, the console's contract was written for 69", len(auth.AllPermissions))
 	}
 	for role, granted := range consoleRoleMap {
 		want := newPermissionSet(granted)

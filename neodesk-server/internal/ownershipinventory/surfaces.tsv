@@ -971,6 +971,7 @@ console-http	POST /api/integrations/wazuh/connections/{id}/events/test	console/r
 console-http	POST /api/integrations/wazuh/connections/{id}/fields	console/routes/wazuh/agents.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/pack/install	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/pack/uninstall	console/routes/wazuh/routes.go	platform
+console-http	POST /api/integrations/wazuh/connections/{id}/sca/read	console/routes/wazuh/agents.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/setup	console/routes/wazuh/routes.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/suggestions/confirm	console/routes/wazuh/agents.go	platform
 console-http	POST /api/integrations/wazuh/connections/{id}/suggestions/reject	console/routes/wazuh/agents.go	platform
@@ -1507,6 +1508,7 @@ direct-http	GET /api/peers/{id}/linked	api/server	device
 direct-http	GET /api/peers/{id}/metrics	api/server	device
 direct-http	GET /api/peers/{id}/policy	api/org_handlers	device
 direct-http	GET /api/peers/{id}/reach	api/reach	device
+direct-http	GET /api/peers/{id}/response	api/response_routes	device
 direct-http	GET /api/peers/{id}/shell	api/shell	device
 direct-http	GET /api/peers/{id}/signin	api/device_signin	device
 direct-http	GET /api/peers/{id}/status	api/server	device
@@ -1654,6 +1656,8 @@ direct-http	POST /api/peers/{id}/connection-mode	api/connection_mode_handlers	de
 direct-http	POST /api/peers/{id}/device-password/answer	api/device_passwords	device
 direct-http	POST /api/peers/{id}/device-password/reveal	api/device_passwords	device
 direct-http	POST /api/peers/{id}/exec	api/mesh_handlers	device
+direct-http	POST /api/peers/{id}/response	api/response_routes	device
+direct-http	POST /api/peers/{id}/response/{actionId}/cancel	api/response_routes	device
 direct-http	POST /api/peers/{id}/restore	api/server	device
 direct-http	POST /api/peers/{id}/session-grant	api/session_grant_handlers	transport
 direct-http	POST /api/peers/{id}/signin/use	api/device_signin	device
@@ -1731,6 +1735,7 @@ event	connection_ended	events/bus	history
 event	connection_started	events/bus	history
 event	device_approved	events/bus	tenant-resource
 event	device_credentials_ended	events/bus	tenant-resource
+event	device_response	events/bus	tenant-resource
 event	enrollment_pending	events/bus	tenant-resource
 event	file_transfer	events/bus	history
 event	fleet_run_finished	events/bus	tenant-resource
@@ -1923,6 +1928,8 @@ table	device_groups	console/store	device
 table	device_inventory	console/store	device
 table	device_password_policies	db/device_passwords	device
 table	device_passwords	db/device_passwords	device
+table	device_response_actions	db/response	device
+table	device_response_state	db/response	device
 table	device_sealed_signin	db/sqlite	device
 table	device_signin	db/sqlite	device
 table	device_telemetry	console/store	device

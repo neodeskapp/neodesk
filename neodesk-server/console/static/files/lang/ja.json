@@ -2619,7 +2619,9 @@
     "action_audit_chain_broken": "監査ログのハッシュチェーンが破損",
     "action_backup_downloaded": "バックアップをダウンロード",
     "action_neopbx_link_changed": "NeoPBX: 連携を変更",
-    "action_neopbx_call_started": "NeoPBX: 発信を開始"
+    "action_neopbx_call_started": "NeoPBX: 発信を開始",
+    "action_device_response_requested": "デバイスへの対応アクションを要求",
+    "action_device_response_finished": "デバイスへの対応アクションが終了"
   },
   "generator": {
     "errors": {
@@ -3453,7 +3455,9 @@
     "token_revoked": "{token}、その後取り消し済み",
     "token_expired": "{token}、その後期限切れ",
     "token_deleted": "{hint}、その後削除済み",
-    "can_device_security_view": "デバイスのセキュリティデータを表示できる"
+    "can_device_security_view": "デバイスのセキュリティデータを表示できる",
+    "can_device_respond": "セッションの終了、デバイスのロック、デバイスへのメッセージ送信ができる",
+    "can_device_isolate": "デバイスをネットワークから隔離できる"
   },
   "folders": {
     "title": "フォルダー",
@@ -4256,7 +4260,8 @@
     "comment_delete_title": "このコメントを削除しますか?",
     "comment_delete_confirm": "このチケットを見られるすべての人からコメントが消えます。本文はどこにも残りません。",
     "comment_saved": "コメントを保存しました。",
-    "comment_deleted": "コメントを削除しました。"
+    "comment_deleted": "コメントを削除しました。",
+    "created_by_alert": "NeoDesk アラート #{id}"
   },
   "activity": {
     "title": "アクティビティの監視",
@@ -4483,7 +4488,9 @@
     "reading_date_past": "{field}: {date}（{days} 超過）",
     "reading_date_restricted": "{field}: {days} 以内に期限（日付は制限されています）",
     "reading_date_restricted_today": "{field}: 今日またはそれ以前が期限（日付は制限されています）",
-    "rule_effect_date": "日付ルールは保存時と、その後 1 日 1 回チェックされます。"
+    "rule_effect_date": "日付ルールは保存時と、その後 1 日 1 回チェックされます。",
+    "rule_sheet_desc_date": "デバイスの日付フィールドが設定した日数以内になると、アラートを出します。",
+    "page_description_wazuh": "Wazuh アラート型のルールは、NeoDesk が Wazuh から一致するアラートを取り込んだときにアラートを作成します。"
   },
   "file_transfer": {
     "download": "ダウンロード",
@@ -7638,7 +7645,11 @@
     "perm_device_fields_restricted": "制限付きデバイスフィールドの表示",
     "help_device_fields_restricted": "契約価格や社内メモなど、制限付きとしてマークされたフィールドとその値を表示します。",
     "perm_device_security_view": "デバイスのセキュリティデータを表示",
-    "help_device_security_view": "アカウントが表示できるデバイスのセキュリティデータを表示します。デバイスにリンクされた Wazuh エージェントと、その状態、バージョン、最終接続です。"
+    "help_device_security_view": "アカウントが表示できるデバイスのセキュリティデータを表示します。デバイスにリンクされた Wazuh エージェントと、その状態、バージョン、最終接続です。",
+    "perm_device_respond": "セッションの終了、デバイスのロック、メッセージの送信",
+    "help_device_respond": "アカウントが管理できるデバイスで、実行中のセッションの終了、新しいセッションのブロックと再許可、画面のロック、サインインしているユーザーへのメッセージ表示を行います。",
+    "perm_device_isolate": "デバイスをネットワークから隔離",
+    "help_device_isolate": "アカウントが管理できるデバイスで、NeoDesk サーバー、そのリレー、デバイスの Wazuh マネージャー、名前解決を除いてデバイスをネットワークから切り離し、再び解除します。"
   },
   "notifications": {
     "title": "通知",
@@ -9480,6 +9491,11 @@
       "what": "{name} の NeoDesk はこのサーバーには古すぎます。",
       "why": "このサーバーはセッションに新しい暗号化だけを許可していますが、コンピューターのバージョンは古い暗号化しか使えません。",
       "todo": "{name} の NeoDesk を更新してから、もう一度接続してください。"
+    },
+    "sessions_blocked": {
+      "what": "{name} への新しいセッションはブロックされています。",
+      "why": "管理者がこのコンピューターへの新しいセッションをブロックしました。",
+      "todo": "管理者にセッションを再び許可するよう依頼してください。"
     }
   },
   "email_change": {
@@ -10676,7 +10692,8 @@
     "framing_newline": "改行",
     "framing_hint": "先頭にバイト長を付ける場合はオクテット数を、Wazuh 4.x マネージャーなど、1 行に 1 メッセージを読み取る受信側には改行を選択します。",
     "header": "syslog ヘッダー",
-    "header_hint": "対応する受信側には RFC 5424 を、プログラム名が neodesk の BSD syslog ヘッダーには RFC 3164 を選択します。RFC 3164 のタイムスタンプは UTC です。"
+    "header_hint": "対応する受信側には RFC 5424 を、プログラム名が neodesk の BSD syslog ヘッダーには RFC 3164 を選択します。RFC 3164 のタイムスタンプは UTC です。",
+    "status_skipped": "スキップ済み"
   },
   "mailintake": {
     "title": "メールでチケット",
@@ -12021,7 +12038,8 @@
     "index_vulnerabilities": "脆弱性",
     "index_inventory": "インベントリ",
     "setup_docs": "NeoDesk が Wazuh に作成するもの",
-    "object_pending": "Wazuh に存在する可能性があります"
+    "object_pending": "Wazuh に存在する可能性があります",
+    "delivery_skipped_from_wazuh": "送信しません: NeoDesk が Wazuh から読み取ったアラートから生じたもので、送っても戻ってくるだけです。"
   },
   "wazuh_pack": {
     "title": "Wazuh コンテンツパック",
@@ -12303,7 +12321,14 @@
     "widget": "脆弱性の多いデバイス",
     "widget_help": "重大な脆弱性の件数が多い順に並べ、同数の場合は深刻度が高い脆弱性の件数で並べます。",
     "widget_empty": "閲覧可能なデバイスに、重大または深刻度の高い検出結果はありません。",
-    "release_fields": "管理を解除するフィールドの保存済みの値は消去されます。定義は引き続き編集でき、グループやルールは設定済みの既定値を引き続き使用できます。"
+    "release_fields": "管理を解除するフィールドの保存済みの値は消去されます。定義は引き続き編集でき、グループやルールは設定済みの既定値を引き続き使用できます。",
+    "sca_no_scan_next": "Wazuh にはこのエージェントのスキャン結果がまだありません。NeoDesk は {time} にもう一度問い合わせます。",
+    "sca_awaiting_next": "NeoDesk はこのエージェントの構成チェックをまだ読み取っていません。{time} に読み取ります。",
+    "sca_no_scan_agents": "Wazuh にまだスキャン結果がないエージェント: {count}。NeoDesk は {time} にもう一度問い合わせます。",
+    "sca_next_read": "待機中のエージェントの次の読み取り: {time}。",
+    "read_now": "今すぐ読み取る",
+    "read_done": "読み取ったエージェント: {count}。残りは数分以内に NeoDesk が読み取ります。",
+    "read_failed": "Wazuh がエラーを返しました: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12359,7 +12384,7 @@
     "min_level": "最低レベル",
     "min_level_hint": "この Wazuh レベル未満のアラートは読み取りません。{min} から {max} まで。",
     "keep_days": "保存日数",
-    "keep_days_hint": "これより古い取り込み済みアラートは削除されます。{min} から {max} 日まで。",
+    "keep_days_hint": "これより古い取り込み済みアラートは削除されます。1 つの接続のアラートが {cap} 件を超えたときも、最も古いものから削除されます。{min} から {max} 日まで。",
     "backfill": "有効化時にさかのぼる時間",
     "backfill_hint": "有効化の最大この時間前までのアラートも読み取ります。それらは保存されますが、NeoDesk のアラートを発生させることはありません。{min} から {max} まで。",
     "reach": "再読み取りの範囲",
@@ -12372,7 +12397,7 @@
     "state_no_indexer": "アラートは Wazuh のインデクサから読み取ります。接続の設定でアドレス、ユーザー、パスワードを入力してください。",
     "state_no_agents": "組織の接続は自分のエージェントのアラートだけを取り込みます。先にエージェントの同期を有効にしてください。",
     "state_no_group": "組織の接続は自分のエージェントのアラートだけを取り込みます。先にそのエージェントの Wazuh エージェントグループを入力してください。",
-    "state_no_manager": "マネージャー名が分からないため、まだ何も読み取っていません。接続テストを実行するか、次のエージェント同期を待ってください。",
+    "state_no_manager": "マネージャー名が分からないため、まだ何も読み取っていません。接続テストを実行して名前を読み取ってください。",
     "state_waiting_agents": "エージェントの同期が完了するまで何も読み取りません。「エージェント」で同期を実行するか、次の同期を待ってください。",
     "state_waiting": "取り込みは有効です。最初の読み取りは 15 秒以内に始まります。",
     "state_ok": "取り込みは最新です。",
@@ -12390,7 +12415,6 @@
     "stored": "保存中のアラート",
     "imported": "取り込み済み",
     "about_neodesk": "NeoDesk のイベントに関するもの",
-    "raised": "アラートルールで確認済み",
     "pending": "アラートルール待ち",
     "work_failed": "失敗した後続処理",
     "read_now": "今すぐ読み取る",
@@ -12429,7 +12453,6 @@
     "times": "{count} 回",
     "until": "から",
     "raise": "NeoDesk アラート",
-    "raise_none": "アラートルールの対象外: 有効化より前の分、またはこのサーバー自身のイベントに関するもの",
     "raise_pending": "アラートルール待ち",
     "raise_done": "アラートルールで確認済み",
     "raise_unfit": "未確認: 順番が来る前にデバイスまたは組織が変わりました",
@@ -12479,6 +12502,19 @@
     "rule_brake": "1 時間あたりの上限アラート数",
     "rule_brake_hint": "1 時間にこれより多く発生させたルールは自動で一時停止し、そのことを知らせるアラートを 1 件発生させます。誰かが再開するまで一時停止したままです。",
     "rule_brake_invalid": "1 から {max} までの整数を入力してください。",
-    "rule_fix": "Wazuh アラートの項目を確認してください。"
+    "rule_fix": "Wazuh アラートの項目を確認してください。",
+    "held_back": "待機時間で保留: {rule} が同じデバイスと同じ Wazuh ルールについて {duration} 前にアラートを発生させています。",
+    "raise_none_own": "アラートルールの対象外: このサーバー自身のイベントに関するものです。",
+    "raise_none_backfill": "アラートルールの対象外: 取り込みを有効にする前の分として読み取りました。",
+    "raise_none_feed": "未確認: 順番が来る前に接続のアドレスまたはエージェントグループが変わりました。",
+    "rule_cooldown": "アラートの後、このルールは同じデバイスと同じ Wazuh ルールについて {duration} の間（待機時間）次のアラートを発生させません。そのデバイスで別の Wazuh ルールのアラートが来れば発生させます。",
+    "rule_sheet_desc": "ここで設定した条件に合う Wazuh アラートを NeoDesk が取り込んだときに、アラートを発生させます。",
+    "default_rule_name": "レベル 12 以上の Wazuh アラート",
+    "default_rule_description": "最初の Wazuh 接続がアラートの読み取りを始めたときに作成されました。",
+    "reading": "Wazuh ルール {rule}、レベル {level}、{device}: {description}",
+    "reading_no_device": "Wazuh ルール {rule}、レベル {level}: {description}",
+    "ticket_text": "Wazuh が {time} に {device} でルール {rule}（レベル {level}）を発生させました:\n{description}\n\nNeoDesk のアラートルール: {name}。",
+    "nothing_newer": "{time} より新しいものはありません",
+    "capped": "{time} に最も古いアラートを削除しました。1 つの接続が保持するのは最大 {max} 件です。"
   }
 }

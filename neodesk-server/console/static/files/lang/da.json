@@ -2625,7 +2625,9 @@
     "action_audit_chain_broken": "Revisionsloggens hashkæde er brudt",
     "action_backup_downloaded": "Sikkerhedskopi downloadet",
     "action_neopbx_link_changed": "NeoPBX: forbindelse ændret",
-    "action_neopbx_call_started": "NeoPBX: opkald startet"
+    "action_neopbx_call_started": "NeoPBX: opkald startet",
+    "action_device_response_requested": "Modforanstaltning på en enhed anmodet",
+    "action_device_response_finished": "Modforanstaltning på en enhed afsluttet"
   },
   "generator": {
     "errors": {
@@ -3459,7 +3461,9 @@
     "token_revoked": "{token}, tilbagekaldt siden",
     "token_expired": "{token}, udløbet siden",
     "token_deleted": "{hint}, slettet siden",
-    "can_device_security_view": "Kan se enheders sikkerhedsdata"
+    "can_device_security_view": "Kan se enheders sikkerhedsdata",
+    "can_device_respond": "Kan afslutte sessioner, låse enheder og sende beskeder til dem",
+    "can_device_isolate": "Kan isolere enheder fra netværket"
   },
   "folders": {
     "title": "Mapper",
@@ -4262,7 +4266,8 @@
     "comment_delete_title": "Slet denne kommentar?",
     "comment_delete_confirm": "Kommentaren fjernes for alle, der kan se denne sag. Teksten gemmes ingen steder.",
     "comment_saved": "Kommentar gemt.",
-    "comment_deleted": "Kommentar slettet."
+    "comment_deleted": "Kommentar slettet.",
+    "created_by_alert": "NeoDesk-advarsel #{id}"
   },
   "activity": {
     "title": "Aktivitetsovervågning",
@@ -4489,7 +4494,9 @@
     "reading_date_past": "{field}: {date} ({days} over tid)",
     "reading_date_restricted": "{field}: forfalder inden for {days} (datoen er begrænset)",
     "reading_date_restricted_today": "{field}: forfalder i dag eller tidligere (datoen er begrænset)",
-    "rule_effect_date": "Datoregler tjekkes, når du gemmer, og derefter én gang om dagen."
+    "rule_effect_date": "Datoregler tjekkes, når du gemmer, og derefter én gang om dagen.",
+    "rule_sheet_desc_date": "Giver en advarsel, når et datofelt på en enhed er inden for det antal dage, du angiver.",
+    "page_description_wazuh": "Regler af typen Wazuh-advarsel opretter en advarsel, når NeoDesk importerer en passende advarsel fra Wazuh."
   },
   "file_transfer": {
     "download": "Hent",
@@ -7644,7 +7651,11 @@
     "perm_device_fields_restricted": "Se begrænsede enhedsfelter",
     "help_device_fields_restricted": "Se felter markeret som begrænsede, fx kontraktpriser eller interne noter, og deres værdier.",
     "perm_device_security_view": "Se enheders sikkerhedsdata",
-    "help_device_security_view": "Se sikkerhedsdata for de enheder, kontoen må se: Wazuh-agenten, der er knyttet til en enhed, med dens tilstand, version og seneste kontakt."
+    "help_device_security_view": "Se sikkerhedsdata for de enheder, kontoen må se: Wazuh-agenten, der er knyttet til en enhed, med dens tilstand, version og seneste kontakt.",
+    "perm_device_respond": "Afslutte sessioner, låse enheder og sende beskeder",
+    "help_device_respond": "På de enheder, kontoen må administrere: afslutte igangværende sessioner, blokere og tillade nye sessioner, låse skærmen og vise den indloggede bruger en besked.",
+    "perm_device_isolate": "Isolere enheder fra netværket",
+    "help_device_isolate": "På de enheder, kontoen må administrere: afskære enheden fra netværket undtagen NeoDesk-serveren, dens relæer, enhedens Wazuh-manager og navneopslag, og frigive den igen."
   },
   "notifications": {
     "title": "Meddelelser",
@@ -9486,6 +9497,11 @@
       "what": "NeoDesk på {name} er for gammel til denne server.",
       "why": "Denne server tillader kun den nyere kryptering til sessioner, og versionen på computeren kender kun den gamle.",
       "todo": "Opdater NeoDesk på {name}, og forbind så igen."
+    },
+    "sessions_blocked": {
+      "what": "Nye sessioner til {name} er blokeret.",
+      "why": "En administrator har blokeret nye sessioner til denne computer.",
+      "todo": "Bed en administrator om at tillade sessioner igen."
     }
   },
   "email_change": {
@@ -10682,7 +10698,8 @@
     "framing_newline": "Linjeskift",
     "framing_hint": "Vælg bytetælling for at angive længden først, eller linjeskift til modtagere, der læser én besked pr. linje, f.eks. en Wazuh 4.x-manager.",
     "header": "Syslog-header",
-    "header_hint": "Vælg RFC 5424 til modtagere, der understøtter det, eller RFC 3164 til en BSD-syslog-header med programnavnet neodesk. Tidsstemplet i RFC 3164 er i UTC."
+    "header_hint": "Vælg RFC 5424 til modtagere, der understøtter det, eller RFC 3164 til en BSD-syslog-header med programnavnet neodesk. Tidsstemplet i RFC 3164 er i UTC.",
+    "status_skipped": "Sprunget over"
   },
   "mailintake": {
     "title": "Sager via e-mail",
@@ -12027,7 +12044,8 @@
     "index_vulnerabilities": "Sårbarheder",
     "index_inventory": "Inventar",
     "setup_docs": "Hvad NeoDesk opretter i Wazuh",
-    "object_pending": "Findes muligvis i Wazuh"
+    "object_pending": "Findes muligvis i Wazuh",
+    "delivery_skipped_from_wazuh": "Ikke sendt: det følger af en advarsel, NeoDesk læste fra Wazuh, så det ville bare komme tilbage."
   },
   "wazuh_pack": {
     "title": "Indholdspakke til Wazuh",
@@ -12085,7 +12103,7 @@
   "wazuh_agents": {
     "security": "Sikkerhed",
     "agents": "Wazuh-agenter",
-    "agent": "Wazuh agent",
+    "agent": "Wazuh-agent",
     "agent_id": "Agent ID",
     "name": "Navn",
     "connection": "Wazuh-forbindelse",
@@ -12114,7 +12132,7 @@
     "review_device": "Gennemgå forslag til denne enhed",
     "reviewing_device": "Forslag til enhed {id}",
     "sync": "Synkroniseringsagenter fra Wazuh",
-    "agent_group": "Wazuh agentgruppe",
+    "agent_group": "Wazuh-agentgruppe",
     "agent_group_help": "Lad dette stå tomt for at synkronisere agenter fra alle grupper.",
     "last_sync": "Sidste agentsynkronisering",
     "sync_now": "Synkroniser agenter nu",
@@ -12309,7 +12327,14 @@
     "widget": "Mest sårbare enheder",
     "widget_help": "Enheder sorteret efter antallet af kritiske sårbarheder og derefter sårbarheder med høj alvorlighed.",
     "widget_empty": "Ingen synlige enheder har kritiske fund eller fund med høj alvorlighed.",
-    "release_fields": "De gemte værdier slettes for de felter, du frigiver. Definitionerne kan stadig redigeres, og grupper og regler kan bruge en eventuel standardværdi."
+    "release_fields": "De gemte værdier slettes for de felter, du frigiver. Definitionerne kan stadig redigeres, og grupper og regler kan bruge en eventuel standardværdi.",
+    "sca_no_scan_next": "Wazuh har endnu intet scanningsresultat for denne agent. NeoDesk spørger igen kl. {time}.",
+    "sca_awaiting_next": "NeoDesk har endnu ikke læst denne agents konfigurationstjek. Den læser dem kl. {time}.",
+    "sca_no_scan_agents": "Agenter uden scanningsresultat i Wazuh endnu: {count}. NeoDesk spørger igen kl. {time}.",
+    "sca_next_read": "Næste læsning af de ventende agenter: {time}.",
+    "read_now": "Læs nu",
+    "read_done": "Læste agenter: {count}. NeoDesk læser de øvrige inden for de næste minutter.",
+    "read_failed": "Wazuh svarede med en fejl: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12365,7 +12390,7 @@
     "min_level": "Laveste niveau",
     "min_level_hint": "Advarsler under dette Wazuh-niveau læses ikke. Fra {min} til {max}.",
     "keep_days": "Dage gemt",
-    "keep_days_hint": "Importerede advarsler, der er ældre, slettes. Fra {min} til {max} dage.",
+    "keep_days_hint": "Importerede advarsler, der er ældre, slettes, og de ældste, så snart en forbindelse har mere end {cap}. Fra {min} til {max} dage.",
     "backfill": "Timer læst bagud ved aktivering",
     "backfill_hint": "Advarsler fra op til så mange timer før aktiveringen læses også. De gemmes og udløser aldrig en NeoDesk-advarsel. Fra {min} til {max}.",
     "reach": "Vindue for genlæsning",
@@ -12378,7 +12403,7 @@
     "state_no_indexer": "Advarsler læses fra Wazuhs indeksering. Angiv dens adresse, bruger og adgangskode i forbindelsens indstillinger.",
     "state_no_agents": "En organisations forbindelse importerer kun advarsler fra sine egne agenter. Slå først agentsynkroniseringen til.",
     "state_no_group": "En organisations forbindelse importerer kun advarsler fra sine egne agenter. Angiv først Wazuh-agentgruppen for dens agenter.",
-    "state_no_manager": "Der læses endnu intet, fordi managerens navn ikke er kendt. Kør forbindelsestesten, eller vent på næste agentsynkronisering.",
+    "state_no_manager": "Der læses endnu intet, fordi managerens navn ikke er kendt. Kør forbindelsestesten for at læse det.",
     "state_waiting_agents": "Der læses intet, før en agentsynkronisering er færdig. Kør den under Agenter, eller vent på den næste.",
     "state_waiting": "Importen er slået til. Den første læsning starter inden for 15 sekunder.",
     "state_ok": "Importen er ajour.",
@@ -12396,7 +12421,6 @@
     "stored": "Gemte advarsler",
     "imported": "Importeret",
     "about_neodesk": "Om NeoDesk-hændelser",
-    "raised": "Kontrolleret af advarselsreglerne",
     "pending": "Venter på advarselsreglerne",
     "work_failed": "Mislykkede opfølgende trin",
     "read_now": "Læs nu",
@@ -12435,7 +12459,6 @@
     "times": "{count} gange",
     "until": "til",
     "raise": "NeoDesk-advarsel",
-    "raise_none": "Ikke til advarselsreglerne: læst fra før aktiveringen eller om denne servers egne hændelser",
     "raise_pending": "Venter på advarselsreglerne",
     "raise_done": "Kontrolleret af advarselsreglerne",
     "raise_unfit": "Ikke kontrolleret: enheden eller organisationen ændrede sig før dens tur",
@@ -12477,7 +12500,7 @@
     "rule_value_invalid": "»{value}« er ikke en gyldig værdi.",
     "rule_list_too_long": "Angiv højst {max}.",
     "rule_unlinked": "Også advarsler fra agenter uden tilknyttet enhed",
-    "rule_unlinked_hint": "Sådan en advarsel har ingen enhed: intet vedligeholdelsesvindue holder den tilbage, og dens pause tælles pr. Wazuh-agent.",
+    "rule_unlinked_hint": "Sådan en advarsel har ingen enhed: intet vedligeholdelsesvindue holder den tilbage, og dens nedkølingstid tælles pr. Wazuh-agent.",
     "rule_neodesk_events": "Også advarsler om hændelser fra andre NeoDesk-servere",
     "rule_neodesk_events_hint": "Slået fra, medmindre du slår det til. Advarsler om denne servers egne hændelser udløser aldrig en NeoDesk-advarsel, uanset hvad der står her, så de ikke kører i ring via Wazuh.",
     "rule_open_ticket": "Opret en sag",
@@ -12485,6 +12508,19 @@
     "rule_brake": "Højst antal advarsler i timen",
     "rule_brake_hint": "En regel, der udløser flere inden for en time, sætter sig selv på pause og udløser en advarsel om det. Den forbliver på pause, til nogen genoptager den.",
     "rule_brake_invalid": "Angiv et helt tal fra 1 til {max}.",
-    "rule_fix": "Kontrollér felterne for Wazuh-advarslen."
+    "rule_fix": "Kontrollér felterne for Wazuh-advarslen.",
+    "held_back": "Holdt tilbage af nedkølingstiden: {rule} udløste en advarsel for samme enhed og Wazuh-regel {duration} før.",
+    "raise_none_own": "Ikke til advarselsreglerne: den handler om en hændelse på denne server.",
+    "raise_none_backfill": "Ikke til advarselsreglerne: læst fra før importen blev slået til.",
+    "raise_none_feed": "Ikke kontrolleret: forbindelsens adresse eller agentgruppe ændrede sig, før det blev dens tur.",
+    "rule_cooldown": "Efter en advarsel udløser denne regel ingen anden advarsel for samme enhed og Wazuh-regel i {duration} (dens nedkølingstid). En advarsel fra en anden Wazuh-regel på enheden udløser stadig en.",
+    "rule_sheet_desc": "Udløser en advarsel, når NeoDesk importerer en Wazuh-advarsel, der passer til det, du angiver her.",
+    "default_rule_name": "Wazuh-advarsel på niveau 12 eller højere",
+    "default_rule_description": "Oprettet, da den første Wazuh-forbindelse begyndte at læse advarsler.",
+    "reading": "Wazuh-regel {rule}, niveau {level}, på {device}: {description}",
+    "reading_no_device": "Wazuh-regel {rule}, niveau {level}: {description}",
+    "ticket_text": "Wazuh udløste regel {rule} (niveau {level}) på {device} {time}:\n{description}\n\nNeoDesk-advarselsregel: {name}.",
+    "nothing_newer": "Intet nyere end {time}",
+    "capped": "De ældste advarsler blev fjernet {time}: en forbindelse beholder højst {max}."
   }
 }

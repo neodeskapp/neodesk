@@ -771,6 +771,7 @@ func (pg *PostgresDB) Migrate() error {
 		serverEventsActionIndex,
 	}
 	statements = append(statements, fleetSchema("BIGSERIAL PRIMARY KEY", "BIGINT")...)
+	statements = append(statements, responseSchema("BIGSERIAL PRIMARY KEY", "BIGINT")...)
 	statements = append(statements, postgresSitesSchema...)
 	statements = append(statements, postgresSharedAddressBookSchema...)
 	statements = append(statements, devicePasswordSchema("BIGINT")...)
@@ -1872,6 +1873,11 @@ func (pg *PostgresDB) cascadePeerIDInTx(ctx context.Context, tx pgx.Tx, oldID, n
 		{`UPDATE resource_policies SET scope_id = $1 WHERE scope = 'report' AND scope_id = $2`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_snapshots SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_commands SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
+		// Response actions and the block or isolation stay with the device
+		{`UPDATE device_response_actions SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
+		{`DELETE FROM device_response_state WHERE device_id = $1 AND EXISTS
+			(SELECT 1 FROM device_response_state WHERE device_id = $2)`, []any{newID, oldID}},
+		{`UPDATE device_response_state SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		{`UPDATE fleet_task_runs SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		{`DELETE FROM fleet_device_resources WHERE device_id = $1 OR device_id = $2`, []any{oldID, newID}},
 		{`DELETE FROM fleet_compliance WHERE device_id = $1 AND EXISTS

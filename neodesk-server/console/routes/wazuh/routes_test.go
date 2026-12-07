@@ -163,12 +163,25 @@ func TestConnectionsNeedServerConfigAndKeepPasswordsMasked(t *testing.T) {
 		var tested struct {
 			OK                 bool   `json:"ok"`
 			Version            string `json:"version"`
-			Stages             []struct{ ID, State string }
+			Stages             []struct{ ID, Subject, State, Message string }
 			MissingPermissions []any `json:"missing_permissions"`
 		}
 		data(t, a.Do("POST", base+"/"+made.ID+"/test", "{}"), &tested)
 		if !tested.OK || tested.Version != "4.14.11" || len(tested.Stages) < 30 || tested.MissingPermissions == nil {
 			t.Errorf("test: %+v", tested)
+		}
+		// The details the first real server showed wrong: "1 nodes" and a
+		// purpose ending in two periods
+		for _, s := range tested.Stages {
+			if strings.Contains(s.Message, "..") || strings.Contains(s.Message, " 1 nodes") {
+				t.Errorf("stage %s %s: %q", s.ID, s.Subject, s.Message)
+			}
+			switch {
+			case s.ID == "indexer.health" && s.Message != "The indexer cluster is green, 1 node.":
+				t.Errorf("indexer health: %q", s.Message)
+			case s.Subject == "manager:restart on *:*:*" && !strings.HasSuffix(s.Message, "NeoDesk never restarts a manager."):
+				t.Errorf("restart purpose: %q", s.Message)
+			}
 		}
 		data(t, a.Do("GET", base+"/"+made.ID, ""), &got)
 		if got.Version != "4.14.11" || !got.LastTestOK || got.LastTest == nil || !got.LastTest.OK || !got.LastTest.Stored {

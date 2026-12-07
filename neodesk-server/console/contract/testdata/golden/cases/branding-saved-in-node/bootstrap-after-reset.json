@@ -710,7 +710,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=b7de3b8d81cab6a0"
+      "stringsUrl": "/api/console/strings/en?v=c756dc7c2d2c408b"
      },
      "nav": [
       {
@@ -1604,7 +1604,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=b7de3b8d81cab6a0"
+      "stringsUrl": "/api/console/strings/en?v=c756dc7c2d2c408b"
      },
      "nav": [
       {
@@ -2570,7 +2570,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=b7de3b8d81cab6a0"
+      "stringsUrl": "/api/console/strings/en?v=c756dc7c2d2c408b"
      },
      "nav": [
       {
@@ -3637,7 +3637,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=b7de3b8d81cab6a0"
+      "stringsUrl": "/api/console/strings/en?v=c756dc7c2d2c408b"
      },
      "nav": [
       {
@@ -4327,6 +4327,8 @@
       "device.fields_restricted",
       "audit.verify",
       "device.security_view",
+      "device.respond",
+      "device.isolate",
       "agent.files",
       "device.shell"
      ],

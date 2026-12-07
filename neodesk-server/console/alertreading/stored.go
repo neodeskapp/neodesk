@@ -21,6 +21,21 @@ type Stored struct {
 	Date      string   `json:"date,omitempty"`
 	Left      *int64   `json:"left,omitempty"`
 	Days      *int64   `json:"days,omitempty"`
+	// Kind "wazuh": the Wazuh rule, its level, the device (its name and
+	// id) or agent and the alert's description
+	WazuhRule   string `json:"wazuh_rule,omitempty"`
+	Level       *int   `json:"level,omitempty"`
+	Device      string `json:"device,omitempty"`
+	Description string `json:"description,omitempty"`
+}
+
+// Store is the Wazuh reading as alert_history keeps it; "" for none.
+func (r *WazuhReading) Store() string {
+	if r == nil {
+		return ""
+	}
+	level := r.Level
+	return encode(Stored{Kind: "wazuh", WazuhRule: r.Rule, Level: &level, Device: r.Device, Description: r.Description})
 }
 
 // Store is the reading as alert_history keeps it; "" for none.
@@ -73,6 +88,11 @@ func TextOf(stored string, say func(key string, pairs ...string) string, reader 
 			return "", false
 		}
 		return DateReading{Field: s.Field, Date: s.Date, Left: *s.Left, Days: *s.Days}.Text(say, reader)
+	case "wazuh":
+		if s.WazuhRule == "" || s.Level == nil {
+			return "", false
+		}
+		return WazuhReading{Rule: s.WazuhRule, Level: *s.Level, Device: s.Device, Description: s.Description}.Text(say, reader)
 	}
 	return "", false
 }

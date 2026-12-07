@@ -123,6 +123,10 @@ var permissionNeeds = map[string][]PermissionNeed{
 	// routes/wazuh: GET /api/devices/{id}/wazuh is behind the device scope
 	// check; the Security tab is in the device panel on All devices
 	auth.PermDeviceSecurityView: {{auth.PermDeviceView, "devices_page"}},
+	// api/response.go: the response routes are behind the device scope
+	// check; the actions are in the device panel on All devices
+	auth.PermDeviceRespond: {{auth.PermDeviceView, "devices_page"}},
+	auth.PermDeviceIsolate: {{auth.PermDeviceView, "devices_page"}},
 }
 
 // PermissionNeeds returns a copy of the table: for each permission that

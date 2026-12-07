@@ -8,7 +8,8 @@ import (
 
 // LevelBands counts imported alerts by the band of their Wazuh level:
 // low 0 to 6, medium 7 to 11, high 12 to 14, critical 15 and up. A row
-// counts once however often it repeated, like a row of the lists.
+// counts each alert it holds (alert_count): nine failed logins in one
+// row are nine alerts.
 type LevelBands struct {
 	Low      int64 `json:"low_count"`
 	Medium   int64 `json:"medium_count"`
@@ -16,22 +17,25 @@ type LevelBands struct {
 	Critical int64 `json:"critical_count"`
 }
 
-func (b *LevelBands) add(level int, n int64) {
-	switch {
-	case level >= 15:
+func (b *LevelBands) add(band int, n int64) {
+	switch band {
+	case 3:
 		b.Critical += n
-	case level >= 12:
+	case 2:
 		b.High += n
-	case level >= 7:
+	case 1:
 		b.Medium += n
 	default:
 		b.Low += n
 	}
 }
 
-// AlertLevels counts the rows whose last alert is in the last 24 hours
-// and in the last 7 days, the same rows a list with from= that time
-// shows.
+// bandSQL is a row's band as LevelBands.add takes it.
+const bandSQL = `CASE WHEN a.level >= 15 THEN 3 WHEN a.level >= 12 THEN 2 WHEN a.level >= 7 THEN 1 ELSE 0 END`
+
+// AlertLevels counts the alerts of the rows whose last alert is in the
+// last 24 hours and in the last 7 days, the same rows a list with from=
+// that time shows.
 type AlertLevels struct {
 	LastDay  LevelBands `json:"last_day"`
 	LastWeek LevelBands `json:"last_week"`
@@ -48,9 +52,10 @@ type DeviceAlerts struct {
 	Total int64 `json:"total_count"`
 }
 
-// alertLevelsBy counts the visible rows of linked devices by device; cond
-// narrows them further (with args).
-func (s *Service) alertLevelsBy(ctx context.Context, cond string, args ...any) (map[string]*AlertLevels, error) {
+// alertLevelsWhere counts the alerts of the visible rows of linked
+// devices by band, in the database; cond narrows them further (with
+// args).
+func (s *Service) alertLevelsWhere(ctx context.Context, out *AlertLevels, cond string, args ...any) error {
 	now := s.o.Now()
 	day := now.Add(-24 * time.Hour).UnixMilli()
 	week := now.Add(-7 * 24 * time.Hour).UnixMilli()
@@ -61,32 +66,25 @@ func (s *Service) alertLevelsBy(ctx context.Context, cond string, args ...any) (
 	if cond != "" {
 		where = append(where, cond)
 	}
-	rows, err := s.o.DB.Query(ctx, `SELECT a.device_id, a.level, CASE WHEN a.last_ms >= ? THEN 1 ELSE 0 END AS recent, COUNT(*)
+	rows, err := s.o.DB.Query(ctx, `SELECT `+bandSQL+` AS band, CASE WHEN a.last_ms >= ? THEN 1 ELSE 0 END AS recent, SUM(a.alert_count)
 		FROM wazuh_alerts a JOIN wazuh_connections c ON c.id = a.connection_id
-		WHERE `+strings.Join(where, " AND ")+` GROUP BY a.device_id, a.level, recent`, append([]any{day, week}, args...)...)
+		WHERE `+strings.Join(where, " AND ")+` GROUP BY band, recent`, append([]any{day, week}, args...)...)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer rows.Close()
-	out := map[string]*AlertLevels{}
 	for rows.Next() {
-		var device string
-		var level, recent int
+		var band, recent int
 		var n int64
-		if err := rows.Scan(&device, &level, &recent, &n); err != nil {
-			return nil, err
+		if err := rows.Scan(&band, &recent, &n); err != nil {
+			return err
 		}
-		l := out[device]
-		if l == nil {
-			l = &AlertLevels{}
-			out[device] = l
-		}
-		l.LastWeek.add(level, n)
+		out.LastWeek.add(band, n)
 		if recent == 1 {
-			l.LastDay.add(level, n)
+			out.LastDay.add(band, n)
 		}
 	}
-	return out, rows.Err()
+	return rows.Err()
 }
 
 // deviceAlerts is the summary of a device's alerts from one connection.
@@ -106,45 +104,50 @@ func (s *Service) deviceAlerts(ctx context.Context, c *Connection, deviceID stri
 		return nil, nil
 	}
 	if out.Total > 0 {
-		levels, err := s.alertLevelsBy(ctx, `a.connection_id = ? AND a.device_id = ?`, c.ID, deviceID)
-		if err != nil {
+		if err := s.alertLevelsWhere(ctx, &out.AlertLevels, `a.connection_id = ? AND a.device_id = ?`, c.ID, deviceID); err != nil {
 			return nil, err
 		}
-		if l := levels[deviceID]; l != nil {
-			out.AlertLevels = *l
-		}
 	}
 	return out, nil
 }
 
-// AlertLevels counts the imported alerts of the linked devices that
-// allowed admits, over every connection, by level band.
-func (s *Service) AlertLevels(ctx context.Context, allowed func(string) bool) (*AlertLevels, error) {
-	byDevice, err := s.alertLevelsBy(ctx, "")
-	if err != nil {
-		return nil, err
-	}
+// levelChunk is how many device ids one count names.
+const levelChunk = 500
+
+// AlertLevels counts the imported alerts of the linked devices over every
+// connection, by level band, in the database: of every device when
+// limited is false, else of the devices named.
+func (s *Service) AlertLevels(ctx context.Context, devices []string, limited bool) (*AlertLevels, error) {
 	out := &AlertLevels{}
-	for device, l := range byDevice {
-		if !allowed(device) {
-			continue
+	if !limited {
+		return out, s.alertLevelsWhere(ctx, out, "")
+	}
+	for start := 0; start < len(devices); start += levelChunk {
+		part := devices[start:min(start+levelChunk, len(devices))]
+		args := make([]any, len(part))
+		for i, id := range part {
+			args[i] = id
 		}
-		for _, p := range []struct{ dst, src *LevelBands }{{&out.LastDay, &l.LastDay}, {&out.LastWeek, &l.LastWeek}} {
-			p.dst.Low += p.src.Low
-			p.dst.Medium += p.src.Medium
-			p.dst.High += p.src.High
-			p.dst.Critical += p.src.Critical
+		if err := s.alertLevelsWhere(ctx, out, `a.device_id IN (?`+strings.Repeat(", ?", len(part)-1)+`)`, args...); err != nil {
+			return nil, err
 		}
 	}
 	return out, nil
 }
 
-// AlertImportAvailable reports whether an enabled connection imports
-// alerts.
+// AlertImportAvailable reports whether a connection imports alerts by
+// the rule the reader and a device's answer use (alertImportOn): enabled,
+// its import on, an indexer login, and on an organization's connection
+// the agents sync and an agent group, with the organization still there.
 func (s *Service) AlertImportAvailable(ctx context.Context) (bool, error) {
-	var on bool
-	err := s.o.DB.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM wazuh_connections c
-		WHERE c.enabled = 1 AND c.sync_alerts = 1 AND (c.scope = 'server' OR EXISTS (
-			SELECT 1 FROM organizations o WHERE o.id = c.org_id)))`).Scan(&on)
-	return on, err
+	conns, err := listConnections(ctx, s.o.DB)
+	if err != nil {
+		return false, err
+	}
+	for _, c := range conns {
+		if alertImportOn(c) && !s.orgMissing(ctx, c) {
+			return true, nil
+		}
+	}
+	return false, nil
 }

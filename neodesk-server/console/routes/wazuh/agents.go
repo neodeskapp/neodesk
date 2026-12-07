@@ -14,6 +14,7 @@ package wazuh
 //	POST   /api/integrations/wazuh/connections/{id}/suggestions/confirm    {pairs: [{agent_id, device_id}]}
 //	POST   /api/integrations/wazuh/connections/{id}/suggestions/reject     {pairs: [{agent_id, device_id}]}
 //	POST   /api/integrations/wazuh/connections/{id}/sync                   run the agent sync now
+//	POST   /api/integrations/wazuh/connections/{id}/sca/read               read every linked agent's configuration checks again, the first ones now
 //	GET    /api/integrations/wazuh/connections/{id}/coverage
 //	GET    /api/integrations/wazuh/connections/{id}/fields                 the device fields the connection keeps
 //	POST   /api/integrations/wazuh/connections/{id}/fields                 make them, or take them up again, and write them
@@ -59,6 +60,7 @@ func registerAgents(d *kit.Deps, h *handlers) {
 	r.Post(base+"/suggestions/confirm", h.confirm, d.RequireAuth, perm)
 	r.Post(base+"/suggestions/reject", h.reject, d.RequireAuth, perm)
 	r.Post(base+"/sync", h.sync, d.RequireAuth, perm)
+	r.Post(base+"/sca/read", h.readSCA, d.RequireAuth, perm)
 	r.Get(base+"/coverage", h.coverage, d.RequireAuth, perm)
 	r.Get(base+"/fields", h.fields, d.RequireAuth, perm)
 	r.Post(base+"/fields", h.keepFields, d.RequireAuth, perm)
@@ -369,6 +371,20 @@ func (h *handlers) sync(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_agents_synced", fmt.Sprintf("%s: %s; %d agents, %d new, %d gone, %d linked, %d unlinked, %d requests",
 		core.Label(c), outcome, res.Agents, res.New, res.Gone, res.Linked, res.Unlinked, res.Requests))
+	kit.OK(w, r, res)
+}
+
+// readSCA makes every linked agent's configuration checks due now and
+// reads the first of them; what Wazuh answered is in the result.
+func (h *handlers) readSCA(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	res, err := s.ReadSCANow(r.Context(), c.ID)
+	if h.refused(w, r, err) {
+		return
+	}
 	kit.OK(w, r, res)
 }
 

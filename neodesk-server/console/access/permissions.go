@@ -284,6 +284,9 @@ var LaterUIPermissions = []string{
 	"audit.verify",
 	// The device panel's Security tab: the Wazuh agent of a device
 	"device.security_view",
+	// The device panel's response actions: end sessions, block, lock,
+	// message; and isolate and release
+	"device.respond", "device.isolate",
 	// The NeoDesk agent's Files view in the device panel
 	"agent.files",
 	// The terminal and files of a server without a desktop, and its

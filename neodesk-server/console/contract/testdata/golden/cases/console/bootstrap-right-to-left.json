@@ -679,7 +679,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=cc82ec6c9739ceee"
+      "stringsUrl": "/api/console/strings/ar?v=aa1d2437fd27eb0c"
      },
      "nav": [
       {
@@ -1645,7 +1645,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=cc82ec6c9739ceee"
+      "stringsUrl": "/api/console/strings/ar?v=aa1d2437fd27eb0c"
      },
      "nav": [
       {
@@ -2335,6 +2335,8 @@
       "device.fields_restricted",
       "audit.verify",
       "device.security_view",
+      "device.respond",
+      "device.isolate",
       "agent.files",
       "device.shell"
      ],

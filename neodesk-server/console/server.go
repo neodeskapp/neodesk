@@ -901,6 +901,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		DB:           opts.Store,
 		CanAccess:    s.deps.DeviceGroups.UserCanAccessDevice,
 		FeaturesOff:  s.deps.Access.ClientFeaturesOff,
+		// The block of a response action, as the API server answers it
+		SessionsBlocked: sessionsBlockedBy(api),
 	})
 	// Server management. Relative paths and the console's folder are
 	// CONSOLE_DIR, the old console's working directory. A
@@ -1004,6 +1006,35 @@ func (s *Server) DevicePasswordEvent(actor, deviceID, action, details, ip string
 		}
 	}
 	if err := s.deps.Audit.Write(ctx, user, action, details, ip); err != nil {
+		logging.Logf("console", "WARN: audit entry %s of device %s: %v", action, deviceID, err)
+	}
+}
+
+// DeviceAuditEvent writes an audit entry the API server made about a
+// device (api.SetResponseAudit), with the device and its organization.
+func (s *Server) DeviceAuditEvent(actor, deviceID, action, details, ip string) {
+	if s.deps.Audit == nil {
+		return
+	}
+	ctx := context.Background()
+	var user int64
+	if actor != "" && s.deps.Authn != nil {
+		if a, err := s.deps.Authn.UserByUsername(ctx, actor); err == nil && a != nil {
+			user = a.ID.V
+		}
+	}
+	if err := s.deps.Audit.ForDevice(deviceID).Write(ctx, user, action, details, ip); err != nil {
+		logging.Logf("console", "WARN: audit entry %s of device %s: %v", action, deviceID, err)
+	}
+}
+
+// DeviceAuditEnded writes an audit entry about a device that no account
+// made (api.SetResponseEndAudit): a device's answer, an expiry.
+func (s *Server) DeviceAuditEnded(deviceID, action, details string) {
+	if s.deps.Audit == nil {
+		return
+	}
+	if err := s.deps.Audit.ForDevice(deviceID).Write(context.Background(), 0, action, details, ""); err != nil {
 		logging.Logf("console", "WARN: audit entry %s of device %s: %v", action, deviceID, err)
 	}
 }

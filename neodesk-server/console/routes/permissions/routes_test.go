@@ -50,7 +50,9 @@ const requires = `{` +
 	`"device.fields_edit":[{"permission":"device.view","reason":"devices_page"}],` +
 	`"device.fields_restricted":[{"permission":"device.view","reason":"devices_page"}],` +
 	`"audit.verify":[{"permission":"audit.view","reason":"audit_page"}],` +
-	`"device.security_view":[{"permission":"device.view","reason":"devices_page"}]` +
+	`"device.security_view":[{"permission":"device.view","reason":"devices_page"}],` +
+	`"device.respond":[{"permission":"device.view","reason":"devices_page"}],` +
+	`"device.isolate":[{"permission":"device.view","reason":"devices_page"}]` +
 	`}`
 
 func TestGuards(t *testing.T) {

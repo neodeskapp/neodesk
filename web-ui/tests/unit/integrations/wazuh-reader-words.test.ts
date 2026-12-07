@@ -1,0 +1,85 @@
+/**
+ * What the first run on a real server showed in English in a German
+ * console: the rule the server makes with the first import, the alert it
+ * raised from a Wazuh alert, the ticket's "created by", and the delivery
+ * log's skip. Each is said in the reader's language from the same texts
+ * and values the Go code writes, so a change there fails here.
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import { readingText } from '#lib/automation/reading.ts';
+import { t, setStrings } from '#lib/i18n/i18n.svelte.ts';
+import { hasScore } from '#lib/integrations/wazuh/device-state.ts';
+import {
+	DEFAULT_COOLDOWN_SECONDS,
+	DEFAULT_WAZUH_RULE,
+	MAX_STORED_ALERTS,
+	ruleDescriptionText,
+	ruleNameText
+} from '#lib/integrations/wazuh/alerts.ts';
+import { FROM_WAZUH_SKIP } from '#lib/integrations/wazuh/results.ts';
+import { openedByAlert } from '#lib/support/tickets.ts';
+
+const server = resolve(__dirname, '../../../../neodesk-server');
+const goSource = (file: string) => readFileSync(resolve(server, file), 'utf8');
+const lang = (code: string) =>
+	JSON.parse(readFileSync(resolve(server, `console/static/files/lang/${code}.json`), 'utf8'));
+
+afterAll(() => setStrings('en', 'ltr', {}));
+
+describe('Wazuh texts in the reader language', () => {
+	it('knows the default rule, the cooldown, the cap and the skip as the server writes them', () => {
+		const alerts = goSource('console/alerts/wazuh.go');
+		expect(alerts).toContain(`DefaultWazuhRuleName        = "${DEFAULT_WAZUH_RULE.name}"`);
+		expect(alerts).toContain(`DefaultWazuhRuleDescription = "${DEFAULT_WAZUH_RULE.description}"`);
+		expect(goSource('console/alerts/engine.go')).toContain(
+			`const DefaultCooldownSecs = ${DEFAULT_COOLDOWN_SECONDS}`
+		);
+		expect(goSource('console/wazuh/alerts_store.go')).toMatch(
+			new RegExp(`MaxAlertRows = ${MAX_STORED_ALERTS.toLocaleString('en').replaceAll(',', '_')}`)
+		);
+		expect(goSource('console/wazuh/event_sink.go')).toContain(`Err: "${FROM_WAZUH_SKIP}"`);
+		expect(goSource('console/routes/tickets/alerts.go')).toContain(
+			'func alertCreator(alertID int64) string { return "alert #" + strconv.FormatInt(alertID, 10) }'
+		);
+	});
+
+	it('says the default rule in German and keeps a name an admin wrote', () => {
+		setStrings('de', 'ltr', lang('de'));
+		expect(ruleNameText(DEFAULT_WAZUH_RULE.name)).toBe('Wazuh-Alarm ab Stufe 12');
+		expect(ruleDescriptionText(DEFAULT_WAZUH_RULE.description)).toBe(
+			'Angelegt, als die erste Wazuh-Verbindung begann, Alarme zu lesen.'
+		);
+		expect(ruleNameText('Fernhill proof')).toBe('Fernhill proof');
+		expect(ruleDescriptionText('')).toBe('');
+	});
+
+	it('writes an alert raised from Wazuh, and its ticket creator, in German', () => {
+		setStrings('de', 'ltr', lang('de'));
+		const stored = {
+			kind: 'wazuh',
+			wazuh_rule: '5710',
+			level: 5,
+			device: 'ndlab-linux (523280558)',
+			description: 'sshd: Attempt to login using a non-existent user'
+		};
+		expect(readingText(stored, t)).toBe(
+			'Wazuh-Regel 5710, Stufe 5, auf ndlab-linux (523280558): sshd: Attempt to login using a non-existent user'
+		);
+		expect(readingText({ ...stored, device: '' }, t)).toBe(
+			'Wazuh-Regel 5710, Stufe 5: sshd: Attempt to login using a non-existent user'
+		);
+		expect(readingText({ ...stored, level: undefined }, t)).toBe('');
+		expect(openedByAlert({ created_by: 'alert #6' })).toBe('6');
+		expect(openedByAlert({ created_by: 'e2e_admin' })).toBeNull();
+		expect(t('tickets.created_by_alert', { id: '6' })).toBe('NeoDesk-Alarm #6');
+	});
+
+	it('shows no score for a finding of unknown severity', () => {
+		expect(hasScore({ severity: '', score: 0 })).toBe(false);
+		expect(hasScore({ severity: 'unknown', score: 0 })).toBe(false);
+		expect(hasScore({ severity: 'low', score: 0 })).toBe(true);
+		expect(hasScore({ severity: '', score: 5.3 })).toBe(true);
+	});
+});

@@ -2627,7 +2627,9 @@
         "action_audit_chain_broken": "Audit log hash chain broken",
         "action_backup_downloaded": "Backup downloaded",
         "action_neopbx_link_changed": "NeoPBX: link changed",
-        "action_neopbx_call_started": "NeoPBX: call started"
+        "action_neopbx_call_started": "NeoPBX: call started",
+        "action_device_response_requested": "Response action on a device requested",
+        "action_device_response_finished": "Response action on a device ended"
     },
     "generator": {
         "errors": {
@@ -3478,7 +3480,9 @@
         "token_revoked": "{token}, revoked since",
         "token_expired": "{token}, expired since",
         "token_deleted": "{hint}, deleted since",
-        "can_device_security_view": "Can see the security data of devices"
+        "can_device_security_view": "Can see the security data of devices",
+        "can_device_respond": "Can end sessions, lock and message devices",
+        "can_device_isolate": "Can isolate devices from the network"
     },
     "folders": {
         "title": "Folders",
@@ -4323,7 +4327,8 @@
         "comment_delete_title": "Delete this comment?",
         "comment_delete_confirm": "The comment is removed for everyone who can see this ticket. Its text is not kept anywhere.",
         "comment_saved": "Comment saved.",
-        "comment_deleted": "Comment deleted."
+        "comment_deleted": "Comment deleted.",
+        "created_by_alert": "NeoDesk alert #{id}"
     },
     "activity": {
         "title": "App usage",
@@ -4550,7 +4555,9 @@
         "reading_date_past": "{field}: {date} ({days} overdue)",
         "reading_date_restricted": "{field}: due within {days} (the date is restricted)",
         "reading_date_restricted_today": "{field}: due today or earlier (the date is restricted)",
-        "rule_effect_date": "Date rules are checked when you save and then once a day."
+        "rule_effect_date": "Date rules are checked when you save and then once a day.",
+        "rule_sheet_desc_date": "Raises an alert when a device's date field comes within the days you set.",
+        "page_description_wazuh": "Rules of the type Wazuh alert raise an alert when NeoDesk imports a matching alert from Wazuh."
     },
     "file_transfer": {
         "download": "Download",
@@ -5572,7 +5579,11 @@
         "perm_device_fields_restricted": "See restricted device fields",
         "help_device_fields_restricted": "See the fields marked restricted, such as contract prices or internal notes, and their values.",
         "perm_device_security_view": "See security data of devices",
-        "help_device_security_view": "See the security data of the devices the account may see: the Wazuh agent linked to a device, with its state, version and last contact."
+        "help_device_security_view": "See the security data of the devices the account may see: the Wazuh agent linked to a device, with its state, version and last contact.",
+        "perm_device_respond": "End sessions, lock and message devices",
+        "help_device_respond": "On the devices the account may manage: end running sessions, block and allow new sessions, lock the screen and show the signed-in user a message.",
+        "perm_device_isolate": "Isolate devices from the network",
+        "help_device_isolate": "On the devices the account may manage: cut the device off from the network except the NeoDesk server, its relays, the device's Wazuh manager and name resolution, and release it again."
     },
     "tokens": {
         "title": "Device Tokens",
@@ -9480,6 +9491,11 @@
             "what": "NeoDesk on {name} is too old for this server.",
             "why": "This server allows only the newer encryption for sessions, and the version on the computer has only the old one.",
             "todo": "Update NeoDesk on {name}, then reconnect."
+        },
+        "sessions_blocked": {
+            "what": "New sessions to {name} are blocked.",
+            "why": "An administrator blocked new sessions to this computer.",
+            "todo": "Ask an administrator to allow sessions again."
         }
     },
     "email_change": {
@@ -10676,7 +10692,8 @@
         "framing_newline": "Newline",
         "framing_hint": "Choose octet counting for a length prefix, or newline for receivers that read one message per line, such as a Wazuh 4.x manager.",
         "header": "Syslog header",
-        "header_hint": "Choose RFC 5424 for receivers that support it, or RFC 3164 for a BSD syslog header with the program name neodesk. RFC 3164 timestamps are in UTC."
+        "header_hint": "Choose RFC 5424 for receivers that support it, or RFC 3164 for a BSD syslog header with the program name neodesk. RFC 3164 timestamps are in UTC.",
+        "status_skipped": "Skipped"
     },
     "mailintake": {
         "title": "Tickets by email",
@@ -12021,7 +12038,8 @@
         "index_vulnerabilities": "Vulnerabilities",
         "index_inventory": "Inventory",
         "setup_docs": "What NeoDesk creates in Wazuh",
-        "object_pending": "May exist in Wazuh"
+        "object_pending": "May exist in Wazuh",
+        "delivery_skipped_from_wazuh": "Not sent: it follows from an alert NeoDesk read from Wazuh, so it would only come back."
     },
     "wazuh_pack": {
         "title": "Wazuh content pack",
@@ -12303,7 +12321,14 @@
         "widget": "Most vulnerable devices",
         "widget_help": "Devices ranked by critical and high vulnerability counts.",
         "widget_empty": "No visible devices have critical or high findings.",
-        "release_fields": "Stored values are cleared for fields you release. The definitions stay editable, and groups and rules can still use any configured default."
+        "release_fields": "Stored values are cleared for fields you release. The definitions stay editable, and groups and rules can still use any configured default.",
+        "sca_no_scan_next": "Wazuh has no scan result for this agent yet. NeoDesk asks again at {time}.",
+        "sca_awaiting_next": "NeoDesk hasn't read this agent's configuration checks yet. It reads them at {time}.",
+        "sca_no_scan_agents": "Agents without a scan result in Wazuh yet: {count}. NeoDesk asks again at {time}.",
+        "sca_next_read": "Next read of the waiting agents: {time}.",
+        "read_now": "Read now",
+        "read_done": "Agents read: {count}. NeoDesk reads the others within the next minutes.",
+        "read_failed": "Wazuh answered with an error: {error}"
     },
     "neopbx": {
         "title": "NeoPBX",
@@ -12359,7 +12384,7 @@
         "min_level": "Lowest level",
         "min_level_hint": "Alerts below this Wazuh level are not read. From {min} to {max}.",
         "keep_days": "Days kept",
-        "keep_days_hint": "Imported alerts older than this are deleted. From {min} to {max} days.",
+        "keep_days_hint": "Imported alerts older than this are deleted, and the oldest ones once a connection holds more than {cap}. From {min} to {max} days.",
         "backfill": "Hours read back at switch-on",
         "backfill_hint": "Alerts from up to this many hours before the switch-on are read too. They are kept and never raise a NeoDesk alert. From {min} to {max}.",
         "reach": "Reread window",
@@ -12372,7 +12397,7 @@
         "state_no_indexer": "Alerts are read from Wazuh's indexer. Enter its address, user and password in the connection's settings.",
         "state_no_agents": "A connection of an organization imports only its own agents' alerts. Switch the agent sync on first.",
         "state_no_group": "A connection of an organization imports only its own agents' alerts. Enter the Wazuh agent group of its agents first.",
-        "state_no_manager": "Nothing is read yet because the manager's name isn't known. Run the connection test, or wait for the next agent sync.",
+        "state_no_manager": "Nothing is read yet because the manager's name isn't known. Run the connection test to read it.",
         "state_waiting_agents": "Nothing is read until an agent sync has finished. Run the sync under Agents, or wait for the next one.",
         "state_waiting": "The import is on. The first read starts within 15 seconds.",
         "state_ok": "The import is up to date.",
@@ -12390,7 +12415,6 @@
         "stored": "Alerts kept",
         "imported": "Imported",
         "about_neodesk": "About NeoDesk events",
-        "raised": "Checked by the alert rules",
         "pending": "Waiting for the alert rules",
         "work_failed": "Follow-up steps that failed",
         "read_now": "Read now",
@@ -12429,7 +12453,6 @@
         "times": "{count} times",
         "until": "until",
         "raise": "NeoDesk alert",
-        "raise_none": "Not for the alert rules: read from before the switch-on, or about this server's own events",
         "raise_pending": "Waiting for the alert rules",
         "raise_done": "Checked by the alert rules",
         "raise_unfit": "Not checked: its device or organization changed before its turn",
@@ -12479,6 +12502,19 @@
         "rule_brake": "Most alerts an hour",
         "rule_brake_hint": "A rule that raises more within an hour pauses itself and raises one alert about it. It stays paused until someone resumes it.",
         "rule_brake_invalid": "Enter a whole number from 1 to {max}.",
-        "rule_fix": "Check the Wazuh alert fields."
+        "rule_fix": "Check the Wazuh alert fields.",
+        "held_back": "Held back by the cooldown: {rule} raised an alert for the same device and Wazuh rule {duration} before.",
+        "raise_none_own": "Not for the alert rules: it is about an event of this server.",
+        "raise_none_backfill": "Not for the alert rules: read from before the import was switched on.",
+        "raise_none_feed": "Not checked: the connection's address or agent group changed before its turn.",
+        "rule_cooldown": "After an alert, this rule raises no other alert for the same device and Wazuh rule for {duration} (its cooldown). An alert of another Wazuh rule on that device still raises one.",
+        "rule_sheet_desc": "Raises an alert when NeoDesk imports a Wazuh alert that matches what you set here.",
+        "default_rule_name": "Wazuh alert of level 12 or higher",
+        "default_rule_description": "Made when the first Wazuh connection started reading alerts.",
+        "reading": "Wazuh rule {rule}, level {level}, on {device}: {description}",
+        "reading_no_device": "Wazuh rule {rule}, level {level}: {description}",
+        "ticket_text": "Wazuh raised rule {rule} (level {level}) on {device} at {time}:\n{description}\n\nNeoDesk alert rule: {name}.",
+        "nothing_newer": "Nothing newer than {time}",
+        "capped": "The oldest alerts were removed at {time}: a connection keeps at most {max}."
     }
 }

@@ -2625,7 +2625,9 @@
     "action_audit_chain_broken": "Chuỗi hàm băm của nhật ký kiểm tra bị đứt",
     "action_backup_downloaded": "Đã tải xuống bản sao lưu",
     "action_neopbx_link_changed": "NeoPBX: đã đổi liên kết",
-    "action_neopbx_call_started": "NeoPBX: đã bắt đầu cuộc gọi"
+    "action_neopbx_call_started": "NeoPBX: đã bắt đầu cuộc gọi",
+    "action_device_response_requested": "Đã yêu cầu hành động phản ứng trên thiết bị",
+    "action_device_response_finished": "Hành động phản ứng trên thiết bị đã kết thúc"
   },
   "generator": {
     "errors": {
@@ -3459,7 +3461,9 @@
     "token_revoked": "{token}, sau đó đã bị thu hồi",
     "token_expired": "{token}, sau đó đã hết hạn",
     "token_deleted": "{hint}, sau đó đã bị xóa",
-    "can_device_security_view": "Có thể xem dữ liệu bảo mật của thiết bị"
+    "can_device_security_view": "Có thể xem dữ liệu bảo mật của thiết bị",
+    "can_device_respond": "Có thể kết thúc phiên, khóa thiết bị và gửi tin nhắn đến thiết bị",
+    "can_device_isolate": "Có thể cô lập thiết bị khỏi mạng"
   },
   "folders": {
     "title": "Thư mục",
@@ -4262,7 +4266,8 @@
     "comment_delete_title": "Xóa bình luận này?",
     "comment_delete_confirm": "Bình luận sẽ bị xóa với mọi người xem được phiếu này. Nội dung không được lưu ở bất kỳ đâu.",
     "comment_saved": "Đã lưu bình luận.",
-    "comment_deleted": "Đã xóa bình luận."
+    "comment_deleted": "Đã xóa bình luận.",
+    "created_by_alert": "Cảnh báo NeoDesk #{id}"
   },
   "activity": {
     "title": "Giám sát hoạt động",
@@ -4489,7 +4494,9 @@
     "reading_date_past": "{field}: {date} (quá hạn {days})",
     "reading_date_restricted": "{field}: đến hạn trong {days} (ngày bị giới hạn)",
     "reading_date_restricted_today": "{field}: đến hạn hôm nay hoặc trước đó (ngày bị giới hạn)",
-    "rule_effect_date": "Quy tắc ngày được kiểm tra khi bạn lưu, sau đó mỗi ngày một lần."
+    "rule_effect_date": "Quy tắc ngày được kiểm tra khi bạn lưu, sau đó mỗi ngày một lần.",
+    "rule_sheet_desc_date": "Tạo cảnh báo khi một trường ngày của thiết bị nằm trong số ngày bạn đặt.",
+    "page_description_wazuh": "Quy tắc loại Cảnh báo Wazuh tạo cảnh báo khi NeoDesk nhập một cảnh báo khớp từ Wazuh."
   },
   "file_transfer": {
     "download": "Tải xuống",
@@ -7644,7 +7651,11 @@
     "perm_device_fields_restricted": "Xem các trường thiết bị bị hạn chế",
     "help_device_fields_restricted": "Xem các trường được đánh dấu là hạn chế, như giá hợp đồng hoặc ghi chú nội bộ, và giá trị của chúng.",
     "perm_device_security_view": "Xem dữ liệu bảo mật của thiết bị",
-    "help_device_security_view": "Xem dữ liệu bảo mật của các thiết bị mà tài khoản được phép xem: agent Wazuh liên kết với thiết bị, cùng trạng thái, phiên bản và lần liên lạc cuối."
+    "help_device_security_view": "Xem dữ liệu bảo mật của các thiết bị mà tài khoản được phép xem: agent Wazuh liên kết với thiết bị, cùng trạng thái, phiên bản và lần liên lạc cuối.",
+    "perm_device_respond": "Kết thúc phiên, khóa thiết bị và gửi tin nhắn",
+    "help_device_respond": "Trên các thiết bị mà tài khoản được quản lý: kết thúc các phiên đang chạy, chặn và cho phép lại phiên mới, khóa màn hình và hiển thị tin nhắn cho người dùng đang đăng nhập.",
+    "perm_device_isolate": "Cô lập thiết bị khỏi mạng",
+    "help_device_isolate": "Trên các thiết bị mà tài khoản được quản lý: ngắt thiết bị khỏi mạng, trừ máy chủ NeoDesk, các relay của nó, trình quản lý Wazuh của thiết bị và phân giải tên, rồi giải phóng lại."
   },
   "notifications": {
     "title": "Thông báo",
@@ -9486,6 +9497,11 @@
       "what": "NeoDesk trên {name} quá cũ đối với máy chủ này.",
       "why": "Máy chủ này chỉ cho phép mã hóa mới hơn cho phiên, còn phiên bản trên máy tính chỉ có loại cũ.",
       "todo": "Cập nhật NeoDesk trên {name}, rồi kết nối lại."
+    },
+    "sessions_blocked": {
+      "what": "Các phiên mới đến {name} đã bị chặn.",
+      "why": "Quản trị viên đã chặn các phiên mới đến máy tính này.",
+      "todo": "Hãy yêu cầu quản trị viên cho phép lại các phiên."
     }
   },
   "email_change": {
@@ -10682,7 +10698,8 @@
     "framing_newline": "Xuống dòng",
     "framing_hint": "Chọn đếm byte để đặt độ dài ở đầu thông điệp, hoặc xuống dòng cho bộ nhận đọc một thông điệp mỗi dòng, chẳng hạn như trình quản lý Wazuh 4.x.",
     "header": "Tiêu đề syslog",
-    "header_hint": "Chọn RFC 5424 cho bộ nhận có hỗ trợ, hoặc RFC 3164 cho tiêu đề BSD syslog có tên chương trình neodesk. Dấu thời gian RFC 3164 dùng giờ UTC."
+    "header_hint": "Chọn RFC 5424 cho bộ nhận có hỗ trợ, hoặc RFC 3164 cho tiêu đề BSD syslog có tên chương trình neodesk. Dấu thời gian RFC 3164 dùng giờ UTC.",
+    "status_skipped": "Đã bỏ qua"
   },
   "mailintake": {
     "title": "Phiếu qua email",
@@ -12027,7 +12044,8 @@
     "index_vulnerabilities": "Lỗ hổng",
     "index_inventory": "Kiểm kê",
     "setup_docs": "Những gì NeoDesk tạo trong Wazuh",
-    "object_pending": "Có thể tồn tại trong Wazuh"
+    "object_pending": "Có thể tồn tại trong Wazuh",
+    "delivery_skipped_from_wazuh": "Không gửi: mục này phát sinh từ một cảnh báo NeoDesk đã đọc từ Wazuh, nên gửi đi chỉ quay lại."
   },
   "wazuh_pack": {
     "title": "Gói nội dung Wazuh",
@@ -12114,7 +12132,7 @@
     "review_device": "Xem lại gợi ý cho thiết bị này",
     "reviewing_device": "Gợi ý cho thiết bị {id}",
     "sync": "Tác nhân đồng bộ từ Wazuh",
-    "agent_group": "Tập đoàn tác nhân Wazuh",
+    "agent_group": "Nhóm tác nhân Wazuh",
     "agent_group_help": "Để trống phần này để đồng bộ hóa các tác nhân từ tất cả các nhóm.",
     "last_sync": "Đồng bộ hóa tác nhân lần cuối",
     "sync_now": "Đồng bộ hóa tác nhân ngay bây giờ",
@@ -12309,7 +12327,14 @@
     "widget": "Thiết bị dễ bị tổn thương nhất",
     "widget_help": "Thiết bị được xếp theo số lỗ hổng nghiêm trọng, sau đó theo số lỗ hổng có mức độ cao.",
     "widget_empty": "Không có thiết bị nào bạn xem được có phát hiện nghiêm trọng hoặc mức độ cao.",
-    "release_fields": "Giá trị đã lưu của các trường bạn ngừng duy trì sẽ bị xóa. Bạn vẫn có thể sửa định nghĩa trường, và nhóm cùng quy tắc vẫn có thể dùng giá trị mặc định đã cấu hình."
+    "release_fields": "Giá trị đã lưu của các trường bạn ngừng duy trì sẽ bị xóa. Bạn vẫn có thể sửa định nghĩa trường, và nhóm cùng quy tắc vẫn có thể dùng giá trị mặc định đã cấu hình.",
+    "sca_no_scan_next": "Wazuh chưa có kết quả quét cho tác nhân này. NeoDesk sẽ hỏi lại lúc {time}.",
+    "sca_awaiting_next": "NeoDesk chưa đọc kiểm tra cấu hình của tác nhân này. NeoDesk sẽ đọc lúc {time}.",
+    "sca_no_scan_agents": "Tác nhân chưa có kết quả quét trong Wazuh: {count}. NeoDesk sẽ hỏi lại lúc {time}.",
+    "sca_next_read": "Lần đọc tiếp theo cho các tác nhân đang chờ: {time}.",
+    "read_now": "Đọc ngay",
+    "read_done": "Số tác nhân đã đọc: {count}. NeoDesk sẽ đọc các tác nhân còn lại trong vài phút tới.",
+    "read_failed": "Wazuh trả về lỗi: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12365,7 +12390,7 @@
     "min_level": "Mức thấp nhất",
     "min_level_hint": "Cảnh báo dưới mức Wazuh này không được đọc. Từ {min} đến {max}.",
     "keep_days": "Số ngày lưu",
-    "keep_days_hint": "Cảnh báo đã nhập cũ hơn sẽ bị xóa. Từ {min} đến {max} ngày.",
+    "keep_days_hint": "Cảnh báo đã nhập cũ hơn sẽ bị xóa, và các cảnh báo cũ nhất cũng bị xóa khi một kết nối có hơn {cap}. Từ {min} đến {max} ngày.",
     "backfill": "Số giờ đọc lùi khi bật",
     "backfill_hint": "Cảnh báo trong tối đa ngần ấy giờ trước khi bật cũng được đọc. Chúng được lưu và không bao giờ tạo cảnh báo NeoDesk. Từ {min} đến {max}.",
     "reach": "Khoảng đọc lại",
@@ -12378,7 +12403,7 @@
     "state_no_indexer": "Cảnh báo được đọc từ bộ lập chỉ mục của Wazuh. Hãy nhập địa chỉ, người dùng và mật khẩu của nó trong cài đặt kết nối.",
     "state_no_agents": "Kết nối của một tổ chức chỉ nhập cảnh báo của các tác nhân của chính tổ chức đó. Hãy bật đồng bộ tác nhân trước.",
     "state_no_group": "Kết nối của một tổ chức chỉ nhập cảnh báo của các tác nhân của chính tổ chức đó. Hãy nhập nhóm tác nhân Wazuh của các tác nhân đó trước.",
-    "state_no_manager": "Chưa đọc gì vì chưa biết tên manager. Hãy chạy kiểm tra kết nối hoặc chờ lần đồng bộ tác nhân tiếp theo.",
+    "state_no_manager": "Chưa đọc gì vì chưa biết tên manager. Hãy chạy kiểm tra kết nối để đọc tên.",
     "state_waiting_agents": "Không đọc gì cho đến khi một lần đồng bộ tác nhân hoàn tất. Hãy chạy nó trong Tác nhân hoặc chờ lần tiếp theo.",
     "state_waiting": "Việc nhập đang bật. Lần đọc đầu tiên bắt đầu trong vòng 15 giây.",
     "state_ok": "Việc nhập đã cập nhật.",
@@ -12396,7 +12421,6 @@
     "stored": "Cảnh báo đã lưu",
     "imported": "Đã nhập",
     "about_neodesk": "Về sự kiện NeoDesk",
-    "raised": "Đã được quy tắc cảnh báo kiểm tra",
     "pending": "Đang chờ quy tắc cảnh báo",
     "work_failed": "Bước tiếp theo thất bại",
     "read_now": "Đọc ngay",
@@ -12435,7 +12459,6 @@
     "times": "{count} lần",
     "until": "đến",
     "raise": "Cảnh báo NeoDesk",
-    "raise_none": "Không dành cho quy tắc cảnh báo: đọc từ trước khi bật, hoặc về sự kiện của chính máy chủ này",
     "raise_pending": "Đang chờ quy tắc cảnh báo",
     "raise_done": "Đã được quy tắc cảnh báo kiểm tra",
     "raise_unfit": "Chưa kiểm tra: thiết bị hoặc tổ chức của nó đã thay đổi trước lượt của nó",
@@ -12485,6 +12508,19 @@
     "rule_brake": "Tối đa cảnh báo mỗi giờ",
     "rule_brake_hint": "Quy tắc tạo nhiều hơn trong một giờ sẽ tự tạm dừng và tạo một cảnh báo về việc đó. Nó vẫn tạm dừng cho đến khi có người tiếp tục.",
     "rule_brake_invalid": "Nhập một số nguyên từ 1 đến {max}.",
-    "rule_fix": "Hãy kiểm tra các trường của cảnh báo Wazuh."
+    "rule_fix": "Hãy kiểm tra các trường của cảnh báo Wazuh.",
+    "held_back": "Bị giữ lại bởi thời gian chờ: {rule} đã tạo cảnh báo cho cùng thiết bị và cùng quy tắc Wazuh trước đó {duration}.",
+    "raise_none_own": "Không dành cho quy tắc cảnh báo: liên quan đến một sự kiện của máy chủ này.",
+    "raise_none_backfill": "Không dành cho quy tắc cảnh báo: đọc từ thời điểm trước khi bật nhập.",
+    "raise_none_feed": "Chưa kiểm tra: địa chỉ kết nối hoặc nhóm tác nhân đã đổi trước khi đến lượt.",
+    "rule_cooldown": "Sau một cảnh báo, quy tắc này không tạo cảnh báo khác cho cùng thiết bị và cùng quy tắc Wazuh trong {duration} (thời gian chờ). Cảnh báo của một quy tắc Wazuh khác trên thiết bị đó vẫn tạo cảnh báo.",
+    "rule_sheet_desc": "Tạo cảnh báo khi NeoDesk nhập một cảnh báo Wazuh khớp với điều bạn đặt ở đây.",
+    "default_rule_name": "Cảnh báo Wazuh mức 12 trở lên",
+    "default_rule_description": "Được tạo khi kết nối Wazuh đầu tiên bắt đầu đọc cảnh báo.",
+    "reading": "Quy tắc Wazuh {rule}, mức {level}, trên {device}: {description}",
+    "reading_no_device": "Quy tắc Wazuh {rule}, mức {level}: {description}",
+    "ticket_text": "Wazuh đã kích hoạt quy tắc {rule} (mức {level}) trên {device} lúc {time}:\n{description}\n\nQuy tắc cảnh báo NeoDesk: {name}.",
+    "nothing_newer": "Không có gì mới hơn {time}",
+    "capped": "Các cảnh báo cũ nhất đã bị xóa lúc {time}: mỗi kết nối giữ tối đa {max}."
   }
 }

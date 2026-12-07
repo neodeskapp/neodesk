@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -689,6 +690,10 @@ func TestFleetCompliance(t *testing.T) {
 // so, and steps that cannot run say that they do not.
 func TestFleetWorkflowExecute(t *testing.T) {
 	srv, database := fleetServer(t)
+	// alice may message devices, which the workflow's "Send message" step needs
+	srv.SetFleetPermission(func(_ context.Context, account, _, perm string) (bool, error) {
+		return account == "alice" && perm == auth.PermDeviceRespond, nil
+	})
 	wf := `{"name":"Patch Windows","created_by":"alice","nodes":[
 		{"id":"n1","type":"trigger_manual","category":"trigger","label":"Start","x":0,"y":0,"config":{"targets":"PEERAAA1, PEERBBB2"}},
 		{"id":"n2","type":"cond_os","category":"condition","label":"Windows only","config":{"os":"windows"}},

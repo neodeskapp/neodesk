@@ -145,8 +145,14 @@ func (s *Service) deleteAgentState(ctx context.Context, tx *store.Tx, connID, ag
 			return err
 		}
 	}
-	_, err := tx.Exec(ctx, `DELETE FROM wazuh_device_state WHERE connection_id = ? AND agent_id = ? AND device_id <> ?`, connID, agentID, keepDevice)
-	return err
+	res, err := tx.Exec(ctx, `DELETE FROM wazuh_device_state WHERE connection_id = ? AND agent_id = ? AND device_id <> ?`, connID, agentID, keepDevice)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		return resetSCASchedule(ctx, tx, connID, agentID)
+	}
+	return nil
 }
 
 func (s *Service) writeDeviceLink(ctx context.Context, tx *store.Tx, a *AgentRow) error {

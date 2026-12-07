@@ -141,9 +141,11 @@
        "device.edit",
        "device.fields_edit",
        "device.fields_restricted",
+       "device.isolate",
        "device.password_set",
        "device.password_use",
        "device.password_view",
+       "device.respond",
        "device.security_view",
        "device.shell",
        "device.signin_manage",
@@ -237,7 +239,9 @@
        "device.fields_edit",
        "device.fields_restricted",
        "audit.verify",
-       "device.security_view"
+       "device.security_view",
+       "device.respond",
+       "device.isolate"
       ]
      },
      "success": true
@@ -306,9 +310,11 @@
        "device.edit",
        "device.fields_edit",
        "device.fields_restricted",
+       "device.isolate",
        "device.password_set",
        "device.password_use",
        "device.password_view",
+       "device.respond",
        "device.security_view",
        "device.shell",
        "device.signin_manage",
@@ -429,9 +435,11 @@
        "device.edit",
        "device.fields_edit",
        "device.fields_restricted",
+       "device.isolate",
        "device.password_set",
        "device.password_use",
        "device.password_view",
+       "device.respond",
        "device.security_view",
        "device.shell",
        "device.signin_manage",
@@ -537,7 +545,9 @@
        "device.fields_edit",
        "device.fields_restricted",
        "audit.verify",
-       "device.security_view"
+       "device.security_view",
+       "device.respond",
+       "device.isolate"
       ]
      },
      "success": true

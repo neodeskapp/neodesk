@@ -363,7 +363,8 @@ export const DELIVERY_TONE: Readonly<Record<string, 'good' | 'waiting' | 'neutra
 	succeeded: 'good',
 	pending: 'waiting',
 	failed: 'danger',
-	cancelled: 'neutral'
+	cancelled: 'neutral',
+	skipped: 'neutral'
 };
 
 /* ── Hash chain ── */
