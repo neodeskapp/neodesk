@@ -18,10 +18,14 @@ const box = async (page: Page, selector: string) => {
 
 test('the chat search and its New button have the same height', async ({ page }) => {
 	await page.goto(`${UI}/chat`);
-	const field = await box(page, '.chat-find input');
-	const button = await box(page, '.chat-find button');
-	expect(Math.abs(field.height - button.height)).toBeLessThanOrEqual(1);
-	expect(Math.abs(field.y + field.height / 2 - (button.y + button.height / 2))).toBeLessThanOrEqual(1);
+	// The row is laid out more than once while the page loads: measure
+	// until it has settled, and fail only when it stays out of line
+	await expect(async () => {
+		const field = await box(page, '.chat-find input');
+		const button = await box(page, '.chat-find button');
+		expect(Math.abs(field.height - button.height)).toBeLessThanOrEqual(1);
+		expect(Math.abs(field.y + field.height / 2 - (button.y + button.height / 2))).toBeLessThanOrEqual(1);
+	}).toPass({ timeout: 5000 });
 });
 
 test('folder and group entries fill their row and end their counts under the heading button', async ({
