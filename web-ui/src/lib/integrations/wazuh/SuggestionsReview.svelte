@@ -43,7 +43,7 @@
 	const conflicts = $derived(checkSelection ? conflictingSuggestions(selected) : new Set<string>());
 	const columns = $derived<Column<Suggestion>[]>([
 		{ id: 'agent', label: t('wazuh_agents.agent'), cell: agent, primary: true },
-		{ id: 'device', label: t('wazuh_agents.device'), cell: deviceCell },
+		{ id: 'device', label: t('wazuh_agents.device'), cell: deviceCell, minWidth: '8rem' },
 		{ id: 'reason', label: t('wazuh_agents.reason'), cell: reason },
 		{
 			id: 'actions',
@@ -139,11 +139,12 @@
 	>
 {/snippet}
 {#snippet deviceCell(row: Suggestion)}
-	{#if can('device.view')}<a href={link(`/devices?open=${encodeURIComponent(row.device_id)}`)}
-			>{row.device_name || row.device_id}</a
-		>
-	{:else}<span class="name" title={row.device_name || row.device_id}>{row.device_name || row.device_id}</span
-		>{/if}
+	{@const name = row.device_name || row.device_id}
+	{#if can('device.view')}
+		<a class="name" title={name} href={link(`/devices?open=${encodeURIComponent(row.device_id)}`)}>{name}</a>
+	{:else}
+		<span class="name" title={name}>{name}</span>
+	{/if}
 	{#if row.device_name}<span class="secondary">{row.device_id}</span>{/if}
 {/snippet}
 {#snippet reason(row: Suggestion)}
