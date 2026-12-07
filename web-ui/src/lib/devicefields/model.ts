@@ -7,6 +7,7 @@
  */
 
 import { formatDate, formatNumber } from '#lib/i18n/format.ts';
+import { fieldChoiceLabel, fieldLabel } from './words.ts';
 
 export type FieldType = 'text' | 'longtext' | 'number' | 'date' | 'yesno' | 'link' | 'choice';
 
@@ -181,7 +182,10 @@ export interface ShownValue {
 	restricted: boolean;
 }
 
-/** The values of a device to read, in the order of the fields; empty ones are left out */
+/**
+ * The values of a device to read, in the order of the fields; empty ones are
+ * left out. A kept Wazuh field is named in the reader's language (words.ts).
+ */
 export function shownValues(
 	fields: readonly (FieldLike & { restricted?: boolean })[],
 	values: Readonly<Record<string, Value>> | undefined,
@@ -190,12 +194,12 @@ export function shownValues(
 	if (!values) return [];
 	const out: ShownValue[] = [];
 	for (const f of fields) {
-		const text = formatValue(f, values[f.key] ?? null, words);
+		const text = fieldChoiceLabel(f, formatValue(f, values[f.key] ?? null, words));
 		if (!text) continue;
 		const href = f.type === 'link' && typeof values[f.key] === 'string' && isLink(String(values[f.key]));
 		out.push({
 			key: f.key,
-			label: f.label,
+			label: fieldLabel(f),
 			text,
 			href: href ? String(values[f.key]) : '',
 			restricted: !!f.restricted

@@ -117,6 +117,10 @@ const wazuhLabels: Record<string, [string, string]> = {
 	wazuh_sca_score: ['SCA score', 'wazuh_agents.field_sca_score'],
 	wazuh_serial_number: ['Serial number', 'wazuh_agents.field_serial_number']
 };
+/** The English names NeoDesk gives the fields a Wazuh connection keeps, by key (fields.go, state_fields.go) */
+export const keptWazuhNames: Readonly<Record<string, string>> = Object.fromEntries(
+	Object.entries(wazuhLabels).map(([key, [name]]) => [key, name])
+);
 const wazuhAgentChoices: Record<string, string> = {
 	Active: 'wazuh_agents.state_active',
 	Disconnected: 'wazuh_agents.state_disconnected',

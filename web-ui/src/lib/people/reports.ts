@@ -13,6 +13,7 @@ import {
 	formatNumber,
 	formatWeekday
 } from '#lib/i18n/format.ts';
+import { fieldLabel as keptFieldLabel } from '#lib/devicefields/words.ts';
 import { countPerDay } from './dates.ts';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
@@ -620,16 +621,16 @@ export function reportFilters(
 	};
 }
 
-/** The device fields to pick from: one entry per key, named by its first field */
+/** The device fields to pick from: one entry per key, named by its first field (a kept Wazuh field in the reader's language) */
 export function fieldOptions(
-	fields: readonly { key: string; label: string }[]
+	fields: readonly { key: string; label: string; kept_by?: string }[]
 ): { value: string; label: string }[] {
 	const seen = new Set<string>();
 	const out: { value: string; label: string }[] = [];
 	for (const f of fields) {
 		if (seen.has(f.key)) continue;
 		seen.add(f.key);
-		out.push({ value: f.key, label: f.label || f.key });
+		out.push({ value: f.key, label: keptFieldLabel(f) || f.key });
 	}
 	return out;
 }
