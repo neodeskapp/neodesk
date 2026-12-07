@@ -9,6 +9,7 @@
     1. Webhooks                     lib/integrations/WebhooksSection.svelte
     2. Notification channels        lib/integrations/ChannelsSection.svelte
     3. Wazuh                        lib/integrations/wazuh/WazuhSection.svelte
+    NeoPBX (a phone system)         lib/integrations/neopbx/NeoPBXSection.svelte
     4. Ticket sync and mail intake  (part 3)
     5. Inventory sync               (part 4)
 
@@ -24,6 +25,7 @@
 	import ChannelsSection from '#lib/integrations/ChannelsSection.svelte';
 	import { IntegrationTargets } from '#lib/integrations/targets.svelte.ts';
 	import { switchedOff } from '#lib/integrations/webhooks.ts';
+	import NeoPBXSection from '#lib/integrations/neopbx/NeoPBXSection.svelte';
 	import WazuhSection from '#lib/integrations/wazuh/WazuhSection.svelte';
 	import WebhooksSection from '#lib/integrations/WebhooksSection.svelte';
 	import { can } from '#lib/state/session.svelte.ts';
@@ -47,7 +49,8 @@
 	const sections = $derived([
 		{ id: 'webhooks-section', label: tf('webhooks.title', 'Webhooks') },
 		{ id: 'channels-section', label: tf('channels.ui.title', 'Notification channels') },
-		{ id: 'wazuh-section', label: t('wazuh.title') }
+		{ id: 'wazuh-section', label: t('wazuh.title') },
+		{ id: 'neopbx-section', label: t('neopbx.title') }
 		// part 3 and 4 add their section's link here
 	]);
 </script>
@@ -94,6 +97,7 @@
 			<!-- part 4: <InventorySyncSection /> -->
 		{/if}
 		<WazuhSection />
+		<NeoPBXSection />
 	</SettingsBody>
 {/if}
 

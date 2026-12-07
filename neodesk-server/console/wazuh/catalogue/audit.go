@@ -533,4 +533,6 @@ var auditRows = []def{
 	row(722, "wazuh_fields_released", Admin, 5, tChange, "A Wazuh connection no longer keeps its device fields"),
 	row(723, "audit_chain_broken", Admin, 10, tAuditCheck, "Audit log hash chain broken", "T1070"),
 	row(724, "backup_downloaded", Admin, 5, tData, "Full backup or settings snapshot downloaded"),
+	row(725, "neopbx_link_changed", Admin, 7, tConfig, "NeoPBX link changed"),
+	row(726, "neopbx_call_started", Support, 3, tNone, "Call started through NeoPBX"),
 }

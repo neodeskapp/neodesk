@@ -28,6 +28,7 @@ func TestEnglishCopyNamesAndCase(t *testing.T) {
 		{"de", "Last seen", "Last seen", true},
 		{"de", "Status", "Status", false},
 		{"zh", "Wazuh", "Wazuh", false},
+		{"de", "NeoPBX", "NeoPBX", false},
 		{"de", "Cluster {cluster}", "Cluster {cluster}", false},
 		{"de", "Indexer", "Indexer", false},
 		{"de", "Sending events to Wazuh", "Sending events to Wazuh", true},

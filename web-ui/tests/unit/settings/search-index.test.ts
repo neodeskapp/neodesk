@@ -65,6 +65,21 @@ describe('the switches of the "Powered by NeoDesk" badge', () => {
 });
 
 describe('settingEntries', () => {
+	test('NeoPBX finds its section under Integrations, for whoever may change the server', () => {
+		const ctx = {
+			t: tOf(en),
+			can: everyone,
+			admin: true,
+			superAdmin: true,
+			current: 'integrations' as const
+		};
+		expect(searchSettings('NeoPBX', ctx).map((h) => h.id)).toContain('neopbx-section');
+		expect(settingEntries(ctx).find((e) => e.id === 'neopbx-section')?.href).toBe(
+			'/settings?tab=integrations#neopbx-section'
+		);
+		expect(settingEntries({ t: tOf(en), can: viewer }).map((e) => e.id)).not.toContain('neopbx-section');
+	});
+
 	test('a super admin gets every setting of the list, once', () => {
 		const t = tOf(en);
 		const entries = settingEntries({
