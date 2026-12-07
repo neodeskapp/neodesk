@@ -6,7 +6,8 @@ package wazuh
 //	PATCH  /api/integrations/wazuh/connections/{id}/alert-import       {enabled, min_level, keep_days, backfill_hours, reach_minutes}
 //	POST   /api/integrations/wazuh/connections/{id}/alert-import/poll  run a poll now
 //	GET    /api/integrations/wazuh/alerts                               ?connection_id=&device_id=&min_level=&rule_id=&group=&from=&to=&about_neodesk=&linked=&offset=&limit=
-//	GET    /api/devices/{id}/wazuh/alerts                               ?min_level=&from=&to=&about_neodesk=&offset=&limit=
+//	GET    /api/devices/{id}/wazuh/alerts                               ?connection_id=&min_level=&from=&to=&about_neodesk=&offset=&limit=
+//	GET    /api/integrations/wazuh/alert-levels                         counts by level band of the devices the account may see
 //
 // What the reader covers: its own manager's alerts (or its cluster's)
 // from the switch-on (or up to a day before it) up to now, and every
@@ -20,7 +21,9 @@ package wazuh
 // list holds the alerts of agents linked to no device too. The device's
 // own route needs device.security_view and sits behind the device scope
 // check: an account sees the alerts of the devices it may see, nothing
-// of other devices and nothing of unlinked agents. Both lists hide a row
+// of other devices and nothing of unlinked agents. The counts by level
+// band need device.security_view too and count only the devices the
+// account may see. Both lists hide a row
 // of an organization's connection whose device is no longer in that
 // organization (W60); a connection of the server follows the device.
 
@@ -32,6 +35,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 )
@@ -45,6 +49,7 @@ func registerAlerts(d *kit.Deps, h *handlers) {
 	r.Post(base+"/poll", h.pollAlerts, d.RequireAuth, perm)
 	r.Get("/api/integrations/wazuh/alerts", h.alerts, d.RequireAuth, perm)
 	r.Get("/api/devices/{id}/wazuh/alerts", h.deviceAlerts, d.RequireAuth, d.RequirePermission(SecurityViewPermission))
+	r.Get("/api/integrations/wazuh/alert-levels", h.alertLevels, d.RequireAuth, d.RequirePermission(SecurityViewPermission))
 }
 
 func (h *handlers) alertImport(w http.ResponseWriter, r *http.Request) {
@@ -208,9 +213,35 @@ func (h *handlers) deviceAlerts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	f.DeviceID, f.Linked = id, ""
+	f.ConnectionID = r.URL.Query().Get("connection_id")
+	if len(f.ConnectionID) > 100 {
+		h.badQuery(w, r, "connection_id")
+		return
+	}
 	list, err := s.Alerts(ctx, f)
 	if h.refused(w, r, err) {
 		return
 	}
 	kit.OK(w, r, list)
+}
+
+// alertLevels counts the imported alerts of the devices the account may
+// see by level band, for the dashboard.
+func (h *handlers) alertLevels(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.svc(w, r)
+	if !ok {
+		return
+	}
+	ctx := r.Context()
+	scope, err := h.d.DeviceGroups.LimitedScope(ctx, kit.User(r), func() []*goapi.Object {
+		return h.d.Backend.GetAllDevices(ctx, goapi.DeviceFilters{})
+	})
+	if h.refused(w, r, err) {
+		return
+	}
+	levels, err := s.AlertLevels(ctx, scope.Has)
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, levels)
 }

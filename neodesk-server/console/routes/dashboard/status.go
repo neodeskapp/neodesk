@@ -38,6 +38,9 @@ type statusData struct {
 	ConsolePort            int  `json:"console_port"`
 	WazuhAgentSync         bool `json:"wazuh_agent_sync,omitempty"`
 	WazuhVulnerabilitySync bool `json:"wazuh_vulnerability_sync,omitempty"`
+	// WazuhAlertImport: an enabled connection imports alerts; said to
+	// accounts with device.security_view or server.config
+	WazuhAlertImport bool `json:"wazuh_alert_import,omitempty"`
 }
 
 // serverStatus answers GET /api/server/status: whether the API, the
@@ -78,7 +81,10 @@ func (h *handlers) serverStatus(w http.ResponseWriter, r *http.Request) {
 		clientAPIPort = cfg.APIPort
 	}
 
-	var wazuhAgentSync, wazuhVulnerabilitySync bool
+	var wazuhAgentSync, wazuhVulnerabilitySync, wazuhAlertImport bool
+	if h.d.Wazuh != nil && (kit.HasPermission(r, "device.security_view") || kit.HasPermission(r, "server.config")) {
+		wazuhAlertImport, _ = h.d.Wazuh.AlertImportAvailable(r.Context())
+	}
 	if h.d.Wazuh != nil && kit.HasPermission(r, "device.security_view") {
 		wazuhVulnerabilitySync, _ = h.d.Wazuh.VulnerabilitySyncAvailable(r.Context())
 		if kit.HasPermission(r, "server.config") {
@@ -88,6 +94,7 @@ func (h *handlers) serverStatus(w http.ResponseWriter, r *http.Request) {
 	kit.OK(w, r, statusData{
 		WazuhAgentSync:         wazuhAgentSync,
 		WazuhVulnerabilitySync: wazuhVulnerabilitySync,
+		WazuhAlertImport:       wazuhAlertImport,
 		Backend:                "neodesk",
 		UptimeSeconds:          int64(h.now().Sub(h.started) / time.Second),
 		Hbbs:                   api,

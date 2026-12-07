@@ -434,6 +434,7 @@ console-http	GET /api/integrations/rule-channels/{ruleId}	console/routes/integra
 console-http	GET /api/integrations/targets	console/routes/integrations/routes.go	tenant-resource
 console-http	GET /api/integrations/targets/{id}	console/routes/integrations/routes.go	tenant-resource
 console-http	GET /api/integrations/targets/{id}/deliveries	console/routes/integrations/routes.go	tenant-resource
+console-http	GET /api/integrations/wazuh/alert-levels	console/routes/wazuh/alerts.go	device
 console-http	GET /api/integrations/wazuh/alerts	console/routes/wazuh/alerts.go	platform
 console-http	GET /api/integrations/wazuh/connections	console/routes/wazuh/routes.go	platform
 console-http	GET /api/integrations/wazuh/connections/{id}	console/routes/wazuh/routes.go	platform

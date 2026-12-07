@@ -13286,6 +13286,12 @@
    ]
   },
   {
+   "name": "wazuh alert-levels",
+   "summary": "Count the imported alerts of the devices you may see by level band, for the last 24 hours and 7 days.",
+   "route": "GET /api/integrations/wazuh/alert-levels",
+   "permission": "device.security_view"
+  },
+  {
    "name": "wazuh most-vulnerable",
    "summary": "Rank visible devices by critical and high vulnerability counts.",
    "route": "GET /api/integrations/wazuh/most-vulnerable",
@@ -13462,6 +13468,13 @@
     }
    ],
    "flags": [
+    {
+     "name": "connection-id",
+     "in": "query",
+     "type": "string",
+     "help": "the alerts read through one connection (see wazuh list)",
+     "field": "connection_id"
+    },
     {
      "name": "min-level",
      "in": "query",

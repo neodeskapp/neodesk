@@ -52425,6 +52425,10 @@
              "type": "boolean",
              "description": "An active connection syncs vulnerabilities. Only supplied with device.security_view."
             },
+            "wazuh_alert_import": {
+             "type": "boolean",
+             "description": "Present and true when an active connection imports Wazuh alerts. Only supplied with device.security_view or server.config."
+            },
             "wazuh_agent_sync": {
              "type": "boolean",
              "description": "Present and true when the account can read connection coverage and a Wazuh connection syncs agents."
@@ -108707,6 +108711,15 @@
       }
      },
      {
+      "name": "connection_id",
+      "in": "query",
+      "required": false,
+      "description": "Only the alerts read through this connection",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
       "name": "min_level",
       "in": "query",
       "required": false,
@@ -109419,6 +109432,79 @@
     ],
     "x-permission": "device.security_view",
     "x-command": "neodesk wazuh most-vulnerable"
+   }
+  },
+  "/api/integrations/wazuh/alert-levels": {
+   "get": {
+    "operationId": "wazuhAlertLevels",
+    "summary": "Count imported alerts by level",
+    "description": "Counts the imported Wazuh alerts of the devices the account may see by level band, for the last 24 hours and the last 7 days. Alerts of agents linked to no device are not counted.",
+    "tags": [
+     "wazuh"
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "description": "Standard success answer",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/WazuhAlertLevels"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "The read failed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Wazuh connections are unavailable",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.security_view",
+    "x-command": "neodesk wazuh alert-levels"
    }
   },
   "/api/devices/{id}/fields": {
@@ -128087,6 +128173,81 @@
      "items"
     ]
    },
+   "WazuhLevelBands": {
+    "type": "object",
+    "description": "Imported alert rows by the band of their Wazuh level; a row counts once however often it repeated",
+    "properties": {
+     "low_count": {
+      "type": "integer",
+      "description": "Levels 0 to 6",
+      "minimum": 0
+     },
+     "medium_count": {
+      "type": "integer",
+      "description": "Levels 7 to 11",
+      "minimum": 0
+     },
+     "high_count": {
+      "type": "integer",
+      "description": "Levels 12 to 14",
+      "minimum": 0
+     },
+     "critical_count": {
+      "type": "integer",
+      "description": "Levels 15 and 16",
+      "minimum": 0
+     }
+    },
+    "required": [
+     "low_count",
+     "medium_count",
+     "high_count",
+     "critical_count"
+    ]
+   },
+   "WazuhAlertLevels": {
+    "type": "object",
+    "description": "Imported alert rows of linked devices by level band: those whose last alert is in the last 24 hours and in the last 7 days",
+    "properties": {
+     "last_day": {
+      "$ref": "#/components/schemas/WazuhLevelBands"
+     },
+     "last_week": {
+      "$ref": "#/components/schemas/WazuhLevelBands"
+     }
+    },
+    "required": [
+     "last_day",
+     "last_week"
+    ]
+   },
+   "WazuhDeviceAlerts": {
+    "type": "object",
+    "description": "A device's imported alerts from one connection",
+    "properties": {
+     "importing": {
+      "type": "boolean",
+      "description": "Whether the connection imports alerts now"
+     },
+     "last_day": {
+      "$ref": "#/components/schemas/WazuhLevelBands"
+     },
+     "last_week": {
+      "$ref": "#/components/schemas/WazuhLevelBands"
+     },
+     "total_count": {
+      "type": "integer",
+      "description": "The device's stored rows from this connection",
+      "minimum": 0
+     }
+    },
+    "required": [
+     "importing",
+     "last_day",
+     "last_week",
+     "total_count"
+    ]
+   },
    "WazuhVulnerableDevices": {
     "type": "object",
     "description": "Visible devices ranked by critical findings, then high findings",
@@ -128363,6 +128524,17 @@
         "state": {
          "$ref": "#/components/schemas/WazuhDeviceState"
         },
+        "alerts": {
+         "description": "The device's imported alerts from this connection: whether the connection imports alerts, counts by level band and how many rows are stored; null when the import is off and none are stored",
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/WazuhDeviceAlerts"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
         "agent_version": {
          "type": "string",
          "description": "Opaque version of the registration and link revision reviewed by the caller."
@@ -128399,7 +128571,8 @@
         "last_seen_at",
         "gone_at",
         "agent_version",
-        "state"
+        "state",
+        "alerts"
        ]
       }
      },

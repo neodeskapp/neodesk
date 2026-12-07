@@ -21,6 +21,7 @@
     {
       "agent_id": "002",
       "agent_version": "\u003cagent version\u003e",
+      "alerts": null,
       "connection_id": "\u003cconnection\u003e",
       "connection_name": "Fernhill",
       "dashboard_url": "",
