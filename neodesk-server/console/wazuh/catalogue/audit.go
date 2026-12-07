@@ -540,4 +540,5 @@ var auditRows = []def{
 	row(729, "wazuh_agent_install_finished", Fleet, 3, tNone, "Wazuh agent install on a device ended").anonymous(),
 	row(730, "device_response_requested", Response, 7, tChange, "Response action on a device requested"),
 	row(731, "device_response_finished", Response, 3, tNone, "Response action on a device ended").anonymous(),
+	row(732, "wazuh_sca_read", Admin, 3, tNone, "Wazuh configuration checks read again by hand"),
 }
