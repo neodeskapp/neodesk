@@ -1147,11 +1147,14 @@ for (const lang of ['en', 'de', 'fr'] as const) {
 	});
 }
 
-for (const lang of ['en', 'de'] as const) {
-	test(`counts the Wazuh coverage widget in each language's plural forms in ${lang}`, async ({
-		page,
-		baseURL
-	}) => {
+// One test for both languages: each writes the account's dashboards
+test("counts the Wazuh coverage widget in each language's plural forms", async ({
+	page,
+	baseURL,
+	browserName
+}) => {
+	test.skip(browserName !== 'chromium', "writes the account's dashboards once");
+	for (const lang of ['en', 'de'] as const) {
 		const call = await api(page);
 		const boot = await safeRequestFetch(page, `/api/console/strings/${lang}`);
 		const words = (await boot.json()) as Record<string, Record<string, string>>;
@@ -1229,5 +1232,5 @@ for (const lang of ['en', 'de'] as const) {
 			else await call('DELETE', '/api/dashboards');
 			await call('DELETE', `${base}/${id}`);
 		}
-	});
-}
+	}
+});
