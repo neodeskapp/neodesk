@@ -420,7 +420,9 @@ export function syncAgents(id: string) {
  */
 export function readSCA(id: string) {
 	return api(
-		wrapped(v.object({ agent_count: v.number(), waiting_agent_count: v.optional(v.number(), 0), error: text })),
+		wrapped(
+			v.object({ agent_count: v.number(), waiting_agent_count: v.optional(v.number(), 0), error: text })
+		),
 		`${connectionPath(id)}/sca/read`,
 		{ method: 'POST' }
 	);

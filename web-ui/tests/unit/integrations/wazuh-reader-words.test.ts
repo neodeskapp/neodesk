@@ -121,6 +121,25 @@ describe('Wazuh texts in the reader language', () => {
 		expect(t('tickets.created_by_alert', { id: '6' })).toBe('NeoDesk-Alarm #6');
 	});
 
+	it('uses one word for agent in every Wazuh string of a language', () => {
+		// The words other strings of these files used for a Wazuh agent
+		const other: Record<string, RegExp> = {
+			ko: /대리인|요원/,
+			th: /ตัวแทน/,
+			vi: /đại lý|Tập đoàn/i,
+			zh: /特工/
+		};
+		for (const [code, wrong] of Object.entries(other)) {
+			const strings = lang(code) as Record<string, Record<string, unknown>>;
+			const mixed = ['wazuh', 'wazuh_agents', 'wazuh_state', 'wazuh_alerts'].flatMap((section) =>
+				Object.entries(strings[section] ?? {})
+					.filter(([, text]) => typeof text === 'string' && wrong.test(text))
+					.map(([key]) => `${section}.${key}`)
+			);
+			expect(mixed, code).toEqual([]);
+		}
+	});
+
 	it('shows no score for a finding of unknown severity', () => {
 		expect(hasScore({ severity: '', score: 0 })).toBe(false);
 		expect(hasScore({ severity: 'unknown', score: 0 })).toBe(false);

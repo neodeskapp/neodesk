@@ -370,7 +370,9 @@
 		? t('wazuh_alerts.rule_sheet_desc')
 		: dateRule
 			? t('automation.rule_sheet_desc_date')
-			: t('automation.rule_sheet_desc')}
+			: custom
+				? t('automation.rule_sheet_desc_custom')
+				: t('automation.rule_sheet_desc')}
 	status={form.status.message}
 	statusTone={form.status.state === 'error' ? 'error' : 'neutral'}
 	class="rule-sheet"
