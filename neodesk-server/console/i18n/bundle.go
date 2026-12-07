@@ -156,8 +156,11 @@ type Bundle struct {
 
 	mu           sync.RWMutex
 	translations map[string]any
-	available    map[string]*Object
-	order        []string
+	// files holds what translations came from, which other bundles with
+	// the same files share (parseFile).
+	files     map[string]*parsedFile
+	available map[string]*Object
+	order     []string
 }
 
 // New returns a bundle for the files in dir. defaultLang is the fallback
@@ -226,16 +229,20 @@ func (b *Bundle) loadLocked(root langRoot, code string) bool {
 		b.logf("Failed to load language %s %s", logValue(code), nodeFSMessage(err, "read", path))
 		return false
 	}
-	data, err := parseJSON(strings.TrimPrefix(decodeUTF8(raw), byteOrderMark))
+	parsed, err := parseFile(raw)
 	if err != nil {
 		b.logf("Failed to load language %s %s", logValue(code), err)
 		return false
 	}
+	data := parsed.data
 	if data == nil {
 		b.logf("Failed to load language %s %s", logValue(code), "Cannot read properties of null (reading '_meta')")
 		return false
 	}
-	data = withoutUnsafeKeys(data)
+	if b.files == nil {
+		b.files = map[string]*parsedFile{}
+	}
+	b.files[code] = parsed
 	b.translations[code] = data
 
 	fileMeta := property(data, "_meta")
@@ -727,6 +734,7 @@ func (b *Bundle) Delete(code string) Result {
 		}
 	}
 	delete(b.translations, code)
+	delete(b.files, code)
 	if _, listed := b.available[code]; listed {
 		delete(b.available, code)
 		for i, c := range b.order {
