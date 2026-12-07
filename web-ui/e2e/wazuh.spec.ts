@@ -1133,3 +1133,88 @@ for (const lang of ['en', 'de', 'fr'] as const) {
 		}
 	});
 }
+
+for (const lang of ['en', 'de'] as const) {
+	test(`counts the Wazuh coverage widget in each language's plural forms in ${lang}`, async ({
+		page,
+		baseURL
+	}) => {
+		const call = await api(page);
+		const boot = await safeRequestFetch(page, `/api/console/strings/${lang}`);
+		const words = (await boot.json()) as Record<string, Record<string, string>>;
+		const count = (key: string, n: number) =>
+			(words.wazuh_agents?.[key] ?? key).replace('{count}', String(n));
+		const before = await data<{ own: unknown }>(await call('GET', '/api/dashboards'));
+		const { id } = await data<{ id: string }>(
+			await call('POST', base, {
+				name: `Coverage ${lang}`,
+				api_url: 'https://wazuh.example.com:55000',
+				sync: { agents: true }
+			})
+		);
+		try {
+			await data(
+				await call('PUT', '/api/dashboards', {
+					boards: [
+						{
+							id: 'wazuh-coverage-e2e',
+							name: 'Wazuh',
+							widgets: [{ id: 'coverage', type: 'wazuh-coverage', size: 'm', config: { connection: id } }]
+						}
+					],
+					active: 'wazuh-coverage-e2e',
+					hidden: []
+				})
+			);
+			await page
+				.context()
+				.addCookies([{ name: 'neodesk_lang', value: lang, domain: new URL(baseURL!).hostname, path: '/' }]);
+			await page.addInitScript((language) => localStorage.setItem('neodesk_lang', language), lang);
+			// one linked device, two without an agent, one disconnected agent, four older ones
+			await page.route(`**${base}/${id}/coverage`, (route) =>
+				route.fulfill({
+					json: {
+						success: true,
+						data: {
+							has_agent_data: true,
+							device_count: 3,
+							devices_without_agent_count: 2,
+							agents_without_device_count: 0,
+							disconnected_count: 1,
+							outdated_count: 4,
+							never_connected_count: 0,
+							suggestions_open_count: 0,
+							last_sync_at: 0,
+							last_sync_error: '',
+							last_sync_complete: true,
+							last_sync_notes: []
+						}
+					}
+				})
+			);
+			await page.goto(`${UI}/`);
+			const widget = page.getByRole('region', { name: new RegExp(`Coverage ${lang}$`) });
+			for (const text of [
+				count('count_linked_one', 1),
+				count('count_without_agent_many', 2),
+				count('count_disconnected_one', 1),
+				count('count_outdated_many', 4)
+			])
+				await expect(widget).toContainText(text);
+			const out = process.env.WAZUH_SCREENSHOTS;
+			if (out)
+				for (const theme of ['light', 'dark'] as const) {
+					await page.emulateMedia({ colorScheme: theme });
+					await widget.screenshot({
+						path: `${out}/coverage-widget-${lang}-${theme}.png`,
+						animations: 'disabled'
+					});
+				}
+		} finally {
+			const own = before.own as { boards?: unknown[] } | null;
+			if (own?.boards?.length) await call('PUT', '/api/dashboards', own);
+			else await call('DELETE', '/api/dashboards');
+			await call('DELETE', `${base}/${id}`);
+		}
+	});
+}
