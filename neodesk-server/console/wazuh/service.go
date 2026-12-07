@@ -726,6 +726,11 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 			}
 		}
 		if len(reset) > 0 {
+			if !off && !repoint {
+				if err := s.clearStateFields(ctx, tx, c.ID, reset); err != nil {
+					return err
+				}
+			}
 			if err := clearDeviceState(ctx, tx, c.ID, reset...); err != nil {
 				return err
 			}

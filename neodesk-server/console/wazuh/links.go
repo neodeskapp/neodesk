@@ -315,7 +315,7 @@ func (s *Service) relink(ctx context.Context, c *Connection, run *syncRun, now i
 			if err := run.guard(ctx, tx); err != nil {
 				return err
 			}
-			return writeLink(ctx, tx, ch.next)
+			return s.writeDeviceLink(ctx, tx, ch.next)
 		})
 		switch {
 		case err == nil:
@@ -351,11 +351,11 @@ func (s *Service) relink(ctx context.Context, c *Connection, run *syncRun, now i
 				return err
 			}
 			if hEnd != nil {
-				if err := writeLink(ctx, tx, hEnd); err != nil {
+				if err := s.writeDeviceLink(ctx, tx, hEnd); err != nil {
 					return err
 				}
 			}
-			if err := writeLink(ctx, tx, &next); err != nil {
+			if err := s.writeDeviceLink(ctx, tx, &next); err != nil {
 				if isUniqueViolation(err) {
 					return errRaced
 				}
@@ -701,7 +701,7 @@ func (s *Service) linkTx(ctx context.Context, tx *store.Tx, c *Connection, agent
 	}
 	a.DeviceID, a.LinkKind, a.LinkedBy, a.LinkedMS = d.ID, kind, by, s.o.Now().UnixMilli()
 	a.OrgID = rowOrg(c, map[string]device{d.ID: d}, d.ID)
-	if err := writeLink(ctx, tx, a); err != nil {
+	if err := s.writeDeviceLink(ctx, tx, a); err != nil {
 		if firstVersion(expected) != "" && errors.Is(err, errRaced) {
 			return nil, ErrReviewChanged
 		}
@@ -740,7 +740,7 @@ func (s *Service) Unlink(ctx context.Context, connID, agentID, by string, expect
 		now := s.o.Now().UnixMilli()
 		a.DeviceID, a.LinkKind, a.LinkedBy, a.LinkedMS = "", "", "", 0
 		a.OrgID = rowOrg(c, nil, "")
-		if err := writeLink(ctx, tx, a); err != nil {
+		if err := s.writeDeviceLink(ctx, tx, a); err != nil {
 			if errors.Is(err, errRaced) {
 				if firstVersion(expected) != "" {
 					return ErrReviewChanged

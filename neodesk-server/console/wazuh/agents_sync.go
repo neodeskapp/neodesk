@@ -467,7 +467,7 @@ func (s *Service) writeAgentsIn(ctx context.Context, db *store.Tx, c *Connection
 		row.ConnectionID, row.LastSeenMS = c.ID, now
 		old := byID[row.AgentID]
 		if old != nil && old.RegisteredMS != 0 && row.RegisteredMS != 0 && old.RegisteredMS != row.RegisteredMS {
-			if err := removeAgentIn(ctx, db, c.ID, old.AgentID); err != nil {
+			if err := s.removeAgentIn(ctx, db, c.ID, old.AgentID); err != nil {
 				return err
 			}
 			res.Reregistered++
@@ -528,7 +528,7 @@ func (s *Service) writeAgentsIn(ctx context.Context, db *store.Tx, c *Connection
 				now, nullable(rowOrg(c, nil, "")), c.ID, a.AgentID); err != nil {
 				return err
 			}
-			if _, err := db.Exec(ctx, `DELETE FROM wazuh_device_state WHERE connection_id = ? AND agent_id = ?`, c.ID, a.AgentID); err != nil {
+			if err := s.deleteAgentState(ctx, db, c.ID, a.AgentID, ""); err != nil {
 				return err
 			}
 			res.Gone++
@@ -536,7 +536,7 @@ func (s *Service) writeAgentsIn(ctx context.Context, db *store.Tx, c *Connection
 				res.Unlinked++
 			}
 		case now-a.GoneMS >= AgentGrace.Milliseconds():
-			if err := removeAgentIn(ctx, db, c.ID, a.AgentID); err != nil {
+			if err := s.removeAgentIn(ctx, db, c.ID, a.AgentID); err != nil {
 				return err
 			}
 			res.Removed++
@@ -548,15 +548,14 @@ func (s *Service) writeAgentsIn(ctx context.Context, db *store.Tx, c *Connection
 // removeAgentIn removes an agent's row with its suggestions in q, a
 // transaction of the caller's: a registration and its suggestions go
 // together.
-func removeAgentIn(ctx context.Context, q store.Querier, connID, agentID string) error {
+func (s *Service) removeAgentIn(ctx context.Context, q *store.Tx, connID, agentID string) error {
 	if _, err := q.Exec(ctx, `DELETE FROM wazuh_link_suggestions WHERE connection_id = ? AND agent_id = ?`, connID, agentID); err != nil {
 		return err
 	}
 	if _, err := q.Exec(ctx, `DELETE FROM wazuh_agents WHERE connection_id = ? AND agent_id = ?`, connID, agentID); err != nil {
 		return err
 	}
-	_, err := q.Exec(ctx, `DELETE FROM wazuh_device_state WHERE connection_id = ? AND agent_id = ?`, connID, agentID)
-	return err
+	return s.deleteAgentState(ctx, q, connID, agentID, "")
 }
 
 // labelCap is how many requests one sync may send for listing and

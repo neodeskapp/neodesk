@@ -10,6 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -126,6 +127,19 @@ func (s *Service) writeState(ctx context.Context, c *Connection, run *syncRun, t
 		if err := run.guard(ctx, tx); err != nil {
 			return err
 		}
+		var fields []*devicefields.Field
+		if s.o.Fields != nil && len(values) > 0 {
+			all, err := devicefields.KeptFieldsIn(ctx, tx, keeperOf(c.ID))
+			if err != nil {
+				return err
+			}
+			for _, f := range all {
+				if fieldStateKind(f.Key) == run.kind {
+					fields = append(fields, f)
+				}
+			}
+		}
+		var sets []devicefields.Set
 		for _, t := range targets {
 			// Device lifecycle and link changes take the same agent lock
 			// before clearing or moving rows. Match the exact link read.
@@ -183,7 +197,18 @@ func (s *Service) writeState(ctx context.Context, c *Connection, run *syncRun, t
 			}
 			if measured {
 				written++
+				for _, f := range fields {
+					p, err := parseKeptState(f, value.value)
+					if err != nil {
+						return err
+					}
+					sets = append(sets, devicefields.Set{Field: f, DeviceID: t.device.ID, Value: p})
+				}
 			}
+		}
+		if len(sets) > 0 {
+			_, err := s.o.Fields.WriteKeptIn(ctx, tx, keeperOf(c.ID), sets)
+			return err
 		}
 		return nil
 	})

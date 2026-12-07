@@ -406,8 +406,7 @@ func writeLink(ctx context.Context, q store.Querier, a *AgentRow) error {
 		return errRaced
 	}
 	a.Rev++
-	_, err = q.Exec(ctx, `DELETE FROM wazuh_device_state WHERE connection_id = ? AND agent_id = ? AND device_id <> ?`, a.ConnectionID, a.AgentID, a.DeviceID)
-	return err
+	return nil
 }
 
 // ensureAgents creates the agent tables when they are missing.

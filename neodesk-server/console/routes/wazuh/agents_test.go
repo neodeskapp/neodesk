@@ -422,6 +422,22 @@ func TestKeptFieldRoutes(t *testing.T) {
 	}
 }
 
+func TestSelectedWazuhFieldsDiscloseDeviceViewAccess(t *testing.T) {
+	w, id := agentWorld(t, nil)
+	path := base + "/" + id + "/fields"
+	admin := w.As("super_admin")
+	var defaults core.FieldsView
+	data(t, admin.Do("POST", path, "{}"), &defaults)
+	if len(defaults.Fields) != 2 || len(defaults.DeviceViewKeys) != 0 {
+		t.Fatalf("default take-up: %+v", defaults)
+	}
+	var selected core.FieldsView
+	data(t, admin.Do("POST", path, `{"keys":["wazuh_sca_score","wazuh_serial_number","wazuh_critical_vulnerabilities","wazuh_high_vulnerabilities"]}`), &selected)
+	if len(selected.Fields) != 6 || strings.Join(selected.DeviceViewKeys, ",") != "wazuh_critical_vulnerabilities,wazuh_high_vulnerabilities,wazuh_sca_score,wazuh_serial_number" {
+		t.Fatalf("selected fields disclosure: %+v", selected)
+	}
+}
+
 func TestWazuhReviewVersions(t *testing.T) {
 	w, id := agentWorld(t, nil)
 	conn := base + "/" + id

@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -518,6 +519,41 @@ func TestStateCacheAndHostileValues(t *testing.T) {
 		cl.DeviceStateAvailable(V(4, 7, 0), SyncVulnerabilities) || !cl.DeviceStateAvailable(V(4, 10, 5), SyncSCA) {
 		t.Fatal("version gates")
 	}
+}
+
+func TestStateKeptFieldsTakeUpTogetherAndClearWithTheirSync(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl, df := fieldFleet(t, db)
+		c, _, _ := fl.linkedStateFixture(ScopeServer, "")
+		ctx := t.Context()
+		if _, err := df.Create(ctx, devicefields.Input{Key: ptr(FieldSCAScore), Label: ptr("Test"), Type: ptr(devicefields.TypeText)}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := fl.s.KeepSelectedFields(ctx, c.ID, []string{FieldCriticalVulnerabilities, FieldSCAScore}); !errors.Is(err, ErrFieldsTaken) {
+			t.Fatalf("incompatible second field: %v", err)
+		}
+		if fields, err := df.KeptFields(ctx, keeperOf(c.ID)); err != nil || len(fields) != 0 {
+			t.Fatalf("take-up was partial: %v %v", fields, err)
+		}
+		if _, err := fl.s.syncVulnerabilityState(ctx, c, 1); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := fl.s.KeepSelectedFields(ctx, c.ID, []string{FieldHighVulnerabilities, FieldCriticalVulnerabilities}); err != nil {
+			t.Fatal(err)
+		}
+		var n int
+		if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM device_field_values WHERE device_id = '100000001' AND value_num IN (0, 1)`).Scan(&n); err != nil || n != 2 {
+			t.Fatalf("expected two numeric counts, have %d: %v", n, err)
+		}
+		var off Input
+		_ = json.Unmarshal([]byte(`{"sync":{"vulnerabilities":false}}`), &off)
+		if _, _, err := fl.s.Update(ctx, c.ID, off); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM device_field_values WHERE device_id = '100000001'`).Scan(&n); err != nil || n != 0 {
+			t.Fatalf("switch-off left %d kept values: %v", n, err)
+		}
+	})
 }
 
 func TestInventoryMACOnlyBoostsExistingSuggestions(t *testing.T) {
