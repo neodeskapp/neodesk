@@ -894,7 +894,8 @@
 		{ value: 'online' as const, label: t('devices.filter_online') },
 		{ value: 'offline' as const, label: t('devices.filter_offline') },
 		{ value: 'mesh_agent' as const, label: t('mesh.filter_mesh') },
-		{ value: 'banned' as const, label: t('devices.filter_banned') }
+		{ value: 'banned' as const, label: t('devices.filter_banned') },
+		{ value: 'isolated' as const, label: t('devices.filter_isolated') }
 	]);
 </script>
 

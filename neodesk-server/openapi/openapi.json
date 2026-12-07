@@ -119270,6 +119270,19 @@
       "type": "boolean",
       "description": "Only when true: the device came back with another key, which the server refuses"
      },
+     "response_blocked": {
+      "type": "boolean",
+      "description": "Only when true: an administrator blocked new sessions to the device"
+     },
+     "response_isolation": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "isolated",
+       "may_have_rolled_back"
+      ],
+      "description": "Only while the device is isolated: pending until it confirms, may_have_rolled_back when it never confirmed and went silent"
+     },
      "blocked": {
       "type": "string",
       "description": "Only when set: device_revoked or device_blocked, the ID is on the blocklist"
@@ -123520,6 +123533,19 @@
      "key_refused": {
       "type": "boolean",
       "description": "Only when true: the device came back with another key, which the signal server refuses"
+     },
+     "response_blocked": {
+      "type": "boolean",
+      "description": "Only when true: an administrator blocked new sessions to the device"
+     },
+     "response_isolation": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "isolated",
+       "may_have_rolled_back"
+      ],
+      "description": "Only while the device is isolated: pending until it confirms, may_have_rolled_back when it never confirmed and went silent"
      },
      "blocked": {
       "type": "string",

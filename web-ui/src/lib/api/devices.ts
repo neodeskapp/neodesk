@@ -55,6 +55,10 @@ export const Device = v.looseObject({
 	no_signal: BoolLike,
 	/** The person stopped accepting connections on the computer, which still tells the server so */
 	paused: BoolLike,
+	/** An administrator blocked new sessions to the device (only when set) */
+	response_blocked: v.optional(v.boolean()),
+	/** While isolated: pending, isolated or may_have_rolled_back */
+	response_isolation: v.optional(v.string()),
 	created_at: Str,
 	last_online: Str,
 	ban_reason: Str,

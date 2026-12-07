@@ -15,6 +15,7 @@
 	import * as actions from '../actions.svelte.ts';
 	import { identityOf, panelActions, type ActionId, type PanelDevice } from '../panel-logic.ts';
 	import PanelSection from './PanelSection.svelte';
+	import ResponseSection from './ResponseSection.svelte';
 
 	interface Props {
 		device: PanelDevice;
@@ -290,6 +291,9 @@
 	{/if}
 	{#if list.mesh.length}
 		<PanelSection title={t('mesh.device_type')}>{@render group(list.mesh)}</PanelSection>
+	{/if}
+	{#if (can('device.respond') || can('device.isolate')) && !device.remote_target && !device.soft_deleted}
+		<ResponseSection {device} />
 	{/if}
 	{#if list.manage.length}
 		<PanelSection title={t('device_detail.section_manage')}>{@render group(list.manage)}</PanelSection>

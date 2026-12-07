@@ -147,8 +147,8 @@ export function searchWords(query: string): string[] {
 
 /* ── Filters ── */
 
-export type StatusFilter = 'all' | 'online' | 'offline' | 'mesh_agent' | 'banned';
-export const STATUS_FILTERS: readonly StatusFilter[] = ['all', 'online', 'offline', 'mesh_agent', 'banned'];
+export type StatusFilter = 'all' | 'online' | 'offline' | 'mesh_agent' | 'banned' | 'isolated';
+export const STATUS_FILTERS: readonly StatusFilter[] = ['all', 'online', 'offline', 'mesh_agent', 'banned', 'isolated'];
 
 export function isStatusFilter(v: string | null | undefined): v is StatusFilter {
 	return STATUS_FILTERS.includes(v as StatusFilter);
@@ -227,6 +227,7 @@ export function filterDevices<D extends DeviceLike>(
 		if (f.status === 'offline' && (d.online || d.banned)) continue;
 		if (f.status === 'banned' && !d.banned) continue;
 		if (f.status === 'mesh_agent' && !isMesh(d)) continue;
+		if (f.status === 'isolated' && !d.response_isolation) continue;
 		if (words.length) {
 			const hay = text(d);
 			if (!words.every((w) => hay.includes(w))) continue;

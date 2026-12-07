@@ -1387,8 +1387,15 @@ func (s *Server) handleListPeers(w http.ResponseWriter, r *http.Request) {
 		// Paused: the person stopped accepting connections on the
 		// computer, which still sends its paused heartbeats (peer_paused.go)
 		Paused bool `json:"paused,omitempty"`
+		// ResponseBlocked: an administrator blocked new sessions to the
+		// device; ResponseIsolation: pending, isolated or
+		// may_have_rolled_back while it is isolated (api/response.go)
+		ResponseBlocked   bool   `json:"response_blocked,omitempty"`
+		ResponseIsolation string `json:"response_isolation,omitempty"`
 	}
 
+	inForce, _ := s.db.Response().ListResponseStates(nil)
+	now := time.Now()
 	result := make([]peerResponse, len(peers))
 	for i, p := range peers {
 		liveOnline := s.peers.IsOnline(p.ID, config.RegTimeout)
@@ -1450,6 +1457,12 @@ func (s *Server) handleListPeers(w http.ResponseWriter, r *http.Request) {
 			KeyRefused:    keyRefused,
 			Blocked:       blocked,
 			Paused:        !liveOnline && !keyRefused && blocked == "" && peerPaused(p),
+		}
+		if st := inForce[p.ID]; st != nil {
+			result[i].ResponseBlocked = st.Blocked
+			if v := isolationView(st, now); v != "none" {
+				result[i].ResponseIsolation = v
+			}
 		}
 	}
 

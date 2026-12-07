@@ -1,0 +1,92 @@
+/**
+ * A device's response actions (docs/device-response.md): end its
+ * sessions, block or allow new ones, lock it, message its user, isolate or
+ * release it. The console passes them to the server as the signed-in
+ * account, which checks each action's permission.
+ */
+import * as v from 'valibot';
+import { api } from './client.ts';
+
+export const RESPONSE_ACTIONS = [
+	'end_sessions',
+	'lock_screen',
+	'message',
+	'block_sessions',
+	'allow_sessions',
+	'isolate',
+	'release'
+] as const;
+export type ResponseKind = (typeof RESPONSE_ACTIONS)[number];
+
+const Port = v.object({ port: v.number(), proto: v.string() });
+
+export const AllowEntry = v.object({
+	role: v.string(),
+	host: v.string(),
+	ports: v.optional(v.array(Port), [])
+});
+export type AllowEntry = v.InferOutput<typeof AllowEntry>;
+
+export const ResponseAction = v.object({
+	action_id: v.string(),
+	action: v.string(),
+	status: v.string(),
+	code: v.optional(v.string(), ''),
+	message: v.optional(v.string(), ''),
+	revision: v.optional(v.number(), 0),
+	requested_by: v.optional(v.string(), ''),
+	requested_at: v.optional(v.string(), ''),
+	finished_at: v.optional(v.string(), '')
+});
+export type ResponseAction = v.InferOutput<typeof ResponseAction>;
+
+export const ResponseView = v.object({
+	device_id: v.string(),
+	capabilities: v.object({
+		end_sessions: v.optional(v.string(), 'legacy'),
+		lock_screen: v.optional(v.boolean(), false),
+		message: v.optional(v.boolean(), false),
+		block_sessions: v.optional(v.string(), 'server_only'),
+		isolate: v.optional(v.boolean(), false)
+	}),
+	state: v.object({
+		blocked: v.optional(v.boolean(), false),
+		blocked_since: v.optional(v.string(), ''),
+		blocked_by: v.optional(v.string(), ''),
+		block_on_device: v.optional(v.string(), ''),
+		isolated: v.optional(v.boolean(), false),
+		isolated_since: v.optional(v.string(), ''),
+		isolated_until: v.optional(v.string(), ''),
+		isolated_by: v.optional(v.string(), ''),
+		isolation: v.optional(v.string(), 'none')
+	}),
+	allow: v.optional(v.array(AllowEntry), []),
+	protected: v.optional(v.array(v.string()), []),
+	actions: v.optional(v.array(ResponseAction), []),
+	rollback_minutes: v.optional(v.number(), 10)
+});
+export type ResponseView = v.InferOutput<typeof ResponseView>;
+
+const Taken = v.object({ action: ResponseAction });
+
+const path = (id: string) => `/api/devices/${encodeURIComponent(id)}/response`;
+
+export function getResponse(id: string, signal?: AbortSignal) {
+	return api(ResponseView, path(id), { signal });
+}
+
+export interface ResponseInput {
+	action: ResponseKind;
+	title?: string;
+	text?: string;
+	duration_minutes?: number;
+	override_protected?: boolean;
+}
+
+export function takeResponse(id: string, input: ResponseInput) {
+	return api(Taken, path(id), { method: 'POST', body: input });
+}
+
+export function cancelResponse(id: string, actionId: string) {
+	return api(Taken, `${path(id)}/${encodeURIComponent(actionId)}/cancel`, { method: 'POST', body: {} });
+}
