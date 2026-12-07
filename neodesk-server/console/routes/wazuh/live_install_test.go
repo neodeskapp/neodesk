@@ -151,9 +151,10 @@ func TestLiveAgentInstall(t *testing.T) {
 	}
 	t.Logf("Wazuh %s: %d packages named for Linux", version, len(job.Packages))
 
-	// The key: sealed in the table, handed out as the enrolment only to
-	// the device's own signing key and run, gone after the device's answer
-	// names the agent and the key's fingerprint
+	// The key: sealed in the table, handed out as the enrolment to the
+	// device's own signing key and run (another key ends the install: the
+	// unit tests), gone after the device's answer names the agent and the
+	// key's fingerprint
 	ctx := context.Background()
 	var sealed string
 	if err := db.QueryRow(ctx, `SELECT key_sealed FROM wazuh_enrolments WHERE device_id = ?`, device).Scan(&sealed); err != nil {
@@ -161,9 +162,6 @@ func TestLiveAgentInstall(t *testing.T) {
 	}
 	if sealed == "" || strings.Contains(sealed, key) {
 		t.Fatal("the stored key is not sealed")
-	}
-	if _, d := svc.Enrolment(ctx, device, out.AgentState.RunID, fleet.jobs[0], []byte("another key")); d == core.EnrolmentSend {
-		t.Fatal("the enrolment went to another signing key")
 	}
 	raw, decision := svc.Enrolment(ctx, device, out.AgentState.RunID, fleet.jobs[0], fleet.DeviceKey(device))
 	var e struct {
