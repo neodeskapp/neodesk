@@ -35,6 +35,8 @@ var deviceRowTables = []struct{ table, column string }{
 	{"fleet_device_resources", "device_id"},
 	{"fleet_compliance", "device_id"},
 	{"device_passwords", "device_id"},
+	{"device_response_actions", "device_id"},
+	{"device_response_state", "device_id"},
 }
 
 // deviceConfigKeys are the server_config keys of the device id.

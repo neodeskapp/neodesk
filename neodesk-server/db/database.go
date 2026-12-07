@@ -802,6 +802,8 @@ type Database interface {
 
 	// Fleet tasks, resources, workflows and compliance (fleet.go).
 	Fleet() FleetStore
+	// Response is the device response actions and states (response.go).
+	Response() ResponseStore
 
 	// Per-device desktop connection mode (normal <-> incoming-only).
 	IssueConnectionMode(issue *ConnectionModeIssue) (*ConnectionModeCommand, bool, error)

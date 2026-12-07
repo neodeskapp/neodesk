@@ -136,6 +136,8 @@ func (s *Server) tcpPunchConnForPeer(peerID string) *tcpPunchConn {
 
 // Server is the main signal server instance.
 type Server struct {
+	// nudge rate-limits NudgeDevice (nudge.go)
+	nudge      nudges
 	rendezvous *metrics.RendezvousMetrics // nil: METRICS_RENDEZVOUS off (metrics.go)
 	cfg        *config.Config
 	kp         *crypto.KeyPair

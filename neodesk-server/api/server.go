@@ -236,6 +236,8 @@ type Server struct {
 	now         func() time.Time // the clock of the export file names
 	// fleet is the fleet scheduler's state (fleet_queue.go)
 	fleet fleetState
+	// response is the response actions' runtime (response.go)
+	response responseRuntime
 	// admissionNow is the clock of quick support admissions
 	// (companion_admission.go); nil is time.Now. Tests set it.
 	admissionNow func() time.Time

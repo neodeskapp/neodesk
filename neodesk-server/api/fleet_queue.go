@@ -783,6 +783,9 @@ func (s *Server) fleetAnswer(deviceID, command string, commandID int64, status s
 		}
 		return fleetComplianceTTL
 	}
+	if strings.HasPrefix(command, responseCommandPrefix) {
+		return s.responseAnswer(deviceID, commandID, status, raw)
+	}
 	return telemetryCommandTTL
 }
 
@@ -837,6 +840,7 @@ func (s *Server) fleetTick(now time.Time) {
 		s.runDueFleetTasks(now)
 	}
 	s.sweepStaleFleetRuns()
+	s.sweepResponse(now)
 	if !waits {
 		s.runScheduledWorkflows(now)
 	}
