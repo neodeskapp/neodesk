@@ -96,8 +96,10 @@ func (s *Service) deviceAlerts(ctx context.Context, c *Connection, deviceID stri
 	if !orgDevicesExist(ctx, s.o.DB) {
 		cond = `1 = 1`
 	}
+	// device_id <> '' is the condition of the index on a device's alerts:
+	// without it the count reads every row of the connection
 	if err := s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM wazuh_alerts a JOIN wazuh_connections c ON c.id = a.connection_id
-		WHERE a.connection_id = ? AND a.device_id = ? AND `+cond, c.ID, deviceID).Scan(&out.Total); err != nil {
+		WHERE a.connection_id = ? AND a.device_id = ? AND a.device_id <> '' AND `+cond, c.ID, deviceID).Scan(&out.Total); err != nil {
 		return nil, err
 	}
 	if !out.Importing && out.Total == 0 {

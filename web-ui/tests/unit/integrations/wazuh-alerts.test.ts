@@ -14,6 +14,7 @@ import {
 	alertsHref,
 	dataText,
 	importChanges,
+	importInputs,
 	importValues,
 	invalidSettings,
 	levelBand,
@@ -136,6 +137,31 @@ describe('Wazuh alert import', () => {
 		expect(switchesOn(s, on)).toBe(true);
 		expect(switchesOn(stored({ enabled: true }), on)).toBe(false);
 		expect(switchesOn(stored({ enabled: true }), { ...on, enabled: false })).toBe(false);
+	});
+
+	it('reads its state again when the connection changes what the reader depends on', () => {
+		const base = {
+			enabled: true,
+			sync: { agents: true },
+			agent_group: 'neodesk',
+			indexer_url: 'https://indexer.example:9200',
+			indexer_user: 'neodesk-read',
+			setup_running: false,
+			name: 'One'
+		};
+		const before = importInputs(base);
+		const renamed = { ...base, name: 'Renamed' };
+		expect(importInputs(renamed)).toBe(before);
+		for (const changed of [
+			{ ...base, enabled: false },
+			{ ...base, sync: { agents: false } },
+			{ ...base, agent_group: '' },
+			{ ...base, indexer_url: '' },
+			{ ...base, indexer_user: '' },
+			{ ...base, setup_running: true }
+		]) {
+			expect(importInputs(changed)).not.toBe(before);
+		}
 	});
 
 	it('says what one Read now run did, and nothing it did not', () => {

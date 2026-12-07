@@ -35,6 +35,7 @@
 	import {
 		alertsHref,
 		importChanges,
+		importInputs,
 		importValues,
 		invalidSettings,
 		pollCounts,
@@ -67,7 +68,7 @@
 	let lifetime: AbortController | undefined;
 
 	const disabled = $derived(
-		!canWrite('server.config') || connection.orphaned || connection.setup_running || busy
+		!canWrite('server.config') || connection.orphaned || connection.setup_running || busy || polling
 	);
 	const body = $derived(stored ? importChanges(stored, values) : null);
 	const current = $derived(stored ? stateView(stored.state) : undefined);
@@ -80,18 +81,30 @@
 		invalid = [];
 	}
 
+	/** Takes a newer state from the server and keeps what the form has unsaved */
+	function refresh(next: AlertImport) {
+		if (stored && importChanges(stored, values)) stored = next;
+		else take(next);
+	}
+
 	async function load(signal: AbortSignal) {
 		loadError = '';
 		try {
 			const next = await getAlertImport(connection.id, signal);
-			if (!signal.aborted) take(next);
+			if (!signal.aborted) refresh(next);
 		} catch (error) {
 			if (!signal.aborted) loadError = messageOf(error);
 		}
 	}
 
+	// What the reader's state depends on in the connection: a change made
+	// in another block (the agents sync, the group, the indexer) is read
+	// again, or the block would go on saying what was true before it
+	const readerInputs = $derived(importInputs(connection));
+
 	$effect(() => {
 		void retry;
+		void readerInputs;
 		const request = new AbortController();
 		lifetime = request;
 		untrack(() => void load(request.signal));
@@ -140,7 +153,7 @@
 			if (signal?.aborted) return;
 			run = result;
 			const next = await getAlertImport(connection.id, signal);
-			if (!signal?.aborted) take(next);
+			if (!signal?.aborted) refresh(next);
 		} catch (error) {
 			if (!signal?.aborted) pollError = messageOf(error);
 		} finally {
@@ -237,7 +250,7 @@
 					{ label: t('wazuh_alerts.stored'), value: formatNumber(stored.row_count) },
 					{ label: t('wazuh_alerts.imported'), value: formatNumber(stored.imported_count) },
 					{ label: t('wazuh_alerts.about_neodesk'), value: formatNumber(stored.about_neodesk_count) },
-					{ label: t('wazuh_alerts.raised'), value: formatNumber(stored.raised_count) },
+					{ label: t('wazuh_alerts.run_raised'), value: formatNumber(stored.raised_count) },
 					...(stored.pending_count > 0
 						? [{ label: t('wazuh_alerts.pending'), value: formatNumber(stored.pending_count) }]
 						: []),

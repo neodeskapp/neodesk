@@ -205,7 +205,8 @@ test('keeps the Wazuh alert import through a reload and says what one read did',
 		await block.getByRole('button', { name: 'Read now' }).click();
 		await expect(block.getByText('This read found everything up to now.')).toBeVisible();
 		await expect(block.getByText('New', { exact: true })).toBeVisible();
-		await expect(block.getByText('NeoDesk alerts raised', { exact: true })).toBeVisible();
+		// The import's own numbers carry the same label as what this run did
+		await expect(block.getByText('NeoDesk alerts raised', { exact: true }).first()).toBeVisible();
 		await expect(block.getByText('The import has stopped', { exact: false })).toBeVisible();
 		await expect(block.getByText('The indexer answered the same page twice', { exact: false })).toBeVisible();
 		await expect(block.getByRole('link', { name: 'Show imported alerts' })).toHaveAttribute(

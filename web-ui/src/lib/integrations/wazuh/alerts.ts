@@ -94,6 +94,28 @@ export function importChanges(stored: AlertImport, v: ImportValues): AlertImport
 	return Object.keys(body).length ? body : null;
 }
 
+/**
+ * What the reader's state depends on in the connection besides the import's
+ * own settings. The block reads its state again when this text changes.
+ */
+export function importInputs(c: {
+	enabled: boolean;
+	sync: { agents: boolean };
+	agent_group: string;
+	indexer_url: string;
+	indexer_user: string;
+	setup_running: boolean;
+}): string {
+	return JSON.stringify([
+		c.enabled,
+		c.sync.agents,
+		c.agent_group,
+		c.indexer_url,
+		c.indexer_user,
+		c.setup_running
+	]);
+}
+
 /** Whether saving switches the import on: it asks first */
 export function switchesOn(stored: AlertImport, v: ImportValues): boolean {
 	return v.enabled && !stored.enabled;

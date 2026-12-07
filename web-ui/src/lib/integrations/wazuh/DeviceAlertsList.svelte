@@ -70,7 +70,7 @@
 	}
 </script>
 
-<section aria-labelledby="{uid}-title" class="alerts-list">
+<section aria-labelledby="{uid}-title" class="alerts-list" aria-busy={loading}>
 	<header>
 		<h3 id="{uid}-title" bind:this={heading} tabindex="-1">{t('wazuh_alerts.alerts')}</h3>
 		<Button size="sm" onclick={onclose}>{t('wazuh_state.back')}</Button>
@@ -103,11 +103,13 @@
 		</Field>
 		<Button size="sm" type="submit">{t('wazuh_state.apply_filters')}</Button>
 	</form>
-	{#if loading}
-		<States kind="loading" />
-	{:else if failed}
+	<!-- The last page stays while the next one loads: replacing it would
+	     take the paging buttons, and the keyboard focus on them, away -->
+	{#if failed}
 		<States kind="error" message={failed} onretry={() => retry++} />
-	{:else if page}
+	{:else if !page}
+		<States kind="loading" />
+	{:else}
 		{#if !page.alerts.length}
 			<States message={t('wazuh_alerts.no_rows')} />
 		{:else}
@@ -115,14 +117,16 @@
 		{/if}
 		{#if page.offset > 0 || page.offset + page.limit < page.total_count}
 			<nav aria-label={t('wazuh_agents.pagination')}>
-				<Button size="sm" disabled={page.offset === 0} onclick={() => page && (offset = pageOffset(page, -1))}
-					>{t('wazuh_agents.previous')}</Button
+				<Button
+					size="sm"
+					disabled={loading || page.offset === 0}
+					onclick={() => page && (offset = pageOffset(page, -1))}>{t('wazuh_agents.previous')}</Button
 				>
 				<span aria-live="polite">{t('wazuh_state.row_count', { count: formatNumber(page.total_count) })}</span
 				>
 				<Button
 					size="sm"
-					disabled={page.offset + page.limit >= page.total_count}
+					disabled={loading || page.offset + page.limit >= page.total_count}
 					onclick={() => page && (offset = pageOffset(page, 1))}>{t('wazuh_agents.next')}</Button
 				>
 			</nav>
