@@ -148,6 +148,17 @@ func init() {
 		},
 		contract.Case{Name: "telemetry-command-unknown", Method: "POST", Path: "/api/devices/999999999/telemetry/command", Body: map[string]any{"command": "collect.services"}},
 
+		// Response actions (docs/device-response.md): the view of a device
+		// whose client takes none, and requests that change nothing on it.
+		// Lock is refused for lack of the permission or of the capability,
+		// so the device stays as the seed has it
+		contract.Case{Name: "response", Path: "/api/devices/900100018/response"},
+		contract.Case{Name: "response-unknown", Path: "/api/devices/999999999/response"},
+		contract.Case{Name: "response-lock", Method: "POST", Path: "/api/devices/900100018/response", Body: map[string]any{"action": "lock_screen"}},
+		contract.Case{Name: "response-unknown-action", Method: "POST", Path: "/api/devices/900100018/response", Body: map[string]any{"action": "format_disk"}},
+		contract.Case{Name: "response-cancel-unknown", Method: "POST", Path: "/api/devices/900100018/response/" + strings.Repeat("0", 32) + "/cancel", Body: map[string]any{}},
+		contract.Case{Name: "response-restricted", Path: "/api/devices/900100019/response", Roles: contract.Roles("operator")},
+
 		// Remote targets: one of the role's own, with made-up values. The
 		// credential vault is not set up on a test instance, so no
 		// credential is stored
