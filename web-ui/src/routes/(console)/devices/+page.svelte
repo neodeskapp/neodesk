@@ -1547,7 +1547,7 @@
 	   (beside the rail, the entry list and the folders: 1366 px windows
 	   leave the list about 775 px) */
 
-	@container devlist (max-width: 780px) {
+	@container devlist (max-width: 860px) {
 		.devices-table :global(.col-type) {
 			display: none;
 		}
