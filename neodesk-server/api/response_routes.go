@@ -304,6 +304,23 @@ func (s *Server) handleGetPeerResponse(w http.ResponseWriter, r *http.Request) {
 		writeInternalError(w, err, "ListResponseActions")
 		return
 	}
+	// Every action that can still be withdrawn is in the view, also one
+	// older than the newest twenty: the console reads its kind here to
+	// know which permission withdrawing it needs
+	open, err := store.ListOpenResponseActions(id)
+	if err != nil {
+		writeInternalError(w, err, "ListOpenResponseActions")
+		return
+	}
+	listed := make(map[string]bool, len(actions))
+	for _, a := range actions {
+		listed[a.ActionID] = true
+	}
+	for i := len(open) - 1; i >= 0; i-- {
+		if !listed[open[i].ActionID] {
+			actions = append(actions, open[i])
+		}
+	}
 	state := map[string]any{"revision": int64(0), "blocked": false, "blocked_since": nil, "blocked_by": "",
 		"isolated": false, "isolated_since": nil, "isolated_until": nil, "isolated_by": "",
 		"isolation": isolationView(st, time.Now()), "report": nil, "report_at": nil}
