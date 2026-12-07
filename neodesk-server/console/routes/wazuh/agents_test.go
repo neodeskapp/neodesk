@@ -165,13 +165,18 @@ func TestAgentRoutes(t *testing.T) {
 		t.Errorf("no pairs: %d", got.Status)
 	}
 	data(t, admin.Do("DELETE", conn+"/agents/001/link", "{}"), nil)
-	if got := admin.Do("PUT", conn+"/agents/000/link", `{"device_id":"123456789"}`); got.Status != http.StatusConflict || !strings.Contains(got.Body, "link_conflict") {
+	if got := admin.Do("PUT", conn+"/agents/001/link", `{"device_id":"123456789"}`); got.Status != http.StatusConflict || !strings.Contains(got.Body, "link_conflict") {
 		t.Errorf("link to a taken device: %d %s", got.Status, got.Body)
 	}
-	if got := admin.Do("PUT", conn+"/agents/000/link", `{"device_id":"nope"}`); got.Status != http.StatusBadRequest || !strings.Contains(got.Body, "invalid_device_id") {
+	if got := admin.Do("PUT", conn+"/agents/001/link", `{"device_id":"nope"}`); got.Status != http.StatusBadRequest || !strings.Contains(got.Body, "invalid_device_id") {
 		t.Errorf("link to an unknown device: %d %s", got.Status, got.Body)
 	}
-	data(t, admin.Do("PUT", conn+"/agents/000/link", `{"device_id":"PC3"}`), nil)
+	// The manager's own agent links to no device, said in the reader's language
+	if got := admin.Do("PUT", conn+"/agents/000/link", `{"device_id":"PC3"}`, "Accept-Language", "de"); got.Status != http.StatusConflict ||
+		!strings.Contains(got.Body, `"code":"manager_agent"`) || !strings.Contains(got.Body, "Wazuh-Managers") {
+		t.Errorf("link the manager's agent: %d %s", got.Status, got.Body)
+	}
+	data(t, admin.Do("PUT", conn+"/agents/001/link", `{"device_id":"PC3"}`), nil)
 	data(t, admin.Do("POST", conn+"/suggestions/reject", `{"pairs":[{"agent_id":"001","device_id":"PC3"}]}`), &out)
 	if out.Outcomes[0].Outcome != "not_found" {
 		t.Errorf("reject after unlink (the unlink rejected it already): %+v", out)
@@ -204,7 +209,7 @@ func TestAgentRoutes(t *testing.T) {
 	if rows := auditActions(w, "wazuh_suggestion_rejected"); len(rows) != 0 {
 		t.Errorf("a reject that rejected nothing wrote %v", rows)
 	}
-	if row := auditActions(w, "wazuh_agent_linked")[0]; !strings.Contains(row, "agent 000 linked to device PC3") {
+	if row := auditActions(w, "wazuh_agent_linked")[0]; !strings.Contains(row, "agent 001 linked to device PC3") {
 		t.Errorf("link entry: %s", row)
 	}
 }

@@ -604,8 +604,14 @@ func (s *Service) suggest(ctx context.Context, c *Connection, run *syncRun, agen
 // suggestIn writes the suggestions with tx.
 func (s *Service) suggestIn(ctx context.Context, tx *store.Tx, c *Connection, agents []*AgentRow, devices map[string]device, candidates func(*AgentRow) []candidate,
 	macMatches map[suggestionKey]bool, now int64, res *SyncResult, existing map[suggestionKey]storedSuggestion, want map[suggestionKey]bool) error {
+	// The manager's own agent is no agent waiting for a device: it is never
+	// suggested, and a suggestion stored for it before goes
+	manager := s.managerAgentOf(c)
+	if _, err := tx.Exec(ctx, `DELETE FROM wazuh_link_suggestions WHERE connection_id = ? AND agent_id = ?`, c.ID, manager); err != nil {
+		return err
+	}
 	for _, a := range agents {
-		if a.DeviceID != "" {
+		if a.DeviceID != "" || a.AgentID == manager {
 			continue
 		}
 		for _, cand := range candidates(a) {
@@ -670,6 +676,8 @@ var (
 	ErrAgentGone = errors.New("wazuh: Wazuh no longer lists this agent")
 	// ErrSuggestionNotFound: no open suggestion of that agent and device.
 	ErrSuggestionNotFound = errors.New("wazuh: no open suggestion of this agent and device")
+	// ErrManagerAgent: the manager's own agent (000) links to no device.
+	ErrManagerAgent = errors.New("wazuh: the manager's own agent links to no device")
 )
 
 // Link links an agent to a device by a person's hand. An agent that is
@@ -699,8 +707,11 @@ func (s *Service) Link(ctx context.Context, connID, agentID, deviceID, by string
 }
 
 // linkTx links an agent within tx against the row it reads: the agent
-// must be unlinked and live, the device free.
+// must be unlinked and live and not the manager's own, the device free.
 func (s *Service) linkTx(ctx context.Context, tx *store.Tx, c *Connection, agentID string, d device, by, kind string, expected ...string) (*AgentRow, error) {
+	if agentID == s.managerAgentOf(c) {
+		return nil, ErrManagerAgent
+	}
 	a, err := readReviewedAgent(ctx, tx, c.ID, agentID, firstVersion(expected))
 	if err != nil {
 		return nil, err
@@ -857,8 +868,9 @@ type Pair struct {
 // Outcome is what a bulk action did with one pair: confirmed, rejected,
 // conflict (the device or the agent is linked meanwhile), not_found
 // (no open suggestion of that pair), gone (Wazuh no longer lists the
-// agent) or not_visible (the device left the connection's scope). OrgID
-// is the device's organization, for the audit entries.
+// agent), not_visible (the device left the connection's scope) or manager
+// (the manager's own agent links to no device). OrgID is the device's
+// organization, for the audit entries.
 type Outcome struct {
 	AgentID  string `json:"agent_id"`
 	DeviceID string `json:"device_id"`
@@ -948,6 +960,8 @@ func outcomeOf(err error, ok string) string {
 		return "not_found"
 	case errors.Is(err, ErrReviewChanged):
 		return "review_changed"
+	case errors.Is(err, ErrManagerAgent):
+		return "manager"
 	}
 	return "error"
 }

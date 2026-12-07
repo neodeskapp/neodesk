@@ -521,6 +521,8 @@ func (h *handlers) agentRefused(w http.ResponseWriter, r *http.Request, err erro
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_agent_gone", nil), "agent_gone")
 	case errors.Is(err, core.ErrLinkConflict):
 		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_link_conflict", nil), "link_conflict")
+	case errors.Is(err, core.ErrManagerAgent):
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_manager_agent", nil), "manager_agent")
 	case errors.Is(err, core.ErrDeviceNotVisible):
 		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.wazuh_device_not_visible", nil), "invalid_device_id")
 	case errors.Is(err, core.ErrSyncRunning):

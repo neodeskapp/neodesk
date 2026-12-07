@@ -954,3 +954,36 @@ func TestSuggestionKeepsAllMatchingEvidence(t *testing.T) {
 		}
 	}
 }
+
+func TestTheManagersAgentIsNeverSuggestedOrLinked(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		// The Wazuh server is also a NeoDesk device of the same host name
+		fl.device("100000001", "wazuh-server", "", "")
+		c, _ := fl.connection(ScopeServer, "", active("000", "wazuh-server", ""), active("001", "wazuh-server-2", ""))
+		suggest := func(state string) {
+			t.Helper()
+			fl.exec(`INSERT INTO wazuh_link_suggestions (connection_id, agent_id, device_id, score, reasons, state, created_ms, updated_ms, review_key)
+				VALUES (?, '000', '100000001', 50, 'host_name', ?, 0, 0, 'k')`, c.ID, state)
+		}
+		// One stored before this version, open or rejected, goes at the next sync
+		fl.sync(c)
+		suggest("rejected")
+		fl.next()
+		fl.sync(c)
+		if got := fl.suggestions(c); len(got) != 0 {
+			t.Errorf("suggestions after the sync: %v", got)
+		}
+		if _, err := fl.s.Link(t.Context(), c.ID, "000", "100000001", "admin"); !errors.Is(err, ErrManagerAgent) {
+			t.Errorf("a person links the manager's agent: %v", err)
+		}
+		suggest("open")
+		out, err := fl.s.Confirm(t.Context(), c.ID, []Pair{{AgentID: "000", DeviceID: "100000001"}}, "admin")
+		if err != nil || len(out) != 1 || out[0].Outcome != "manager" {
+			t.Errorf("confirming a stored suggestion of the manager's agent: %+v %v", out, err)
+		}
+		if a := fl.agent(c, "000"); a.DeviceID != "" {
+			t.Errorf("the manager's agent is linked to %s", a.DeviceID)
+		}
+	})
+}

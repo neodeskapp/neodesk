@@ -22899,7 +22899,7 @@
       }
      },
      "409": {
-      "description": "The device has another linked agent or the agent is linked already (code link_conflict), or Wazuh no longer lists the agent (code agent_gone). The agent or suggestion changed since the caller reviewed it (code wazuh_review_changed).",
+      "description": "The device has another linked agent or the agent is linked already (code link_conflict), Wazuh no longer lists the agent (code agent_gone), or the agent is the manager's own (code manager_agent). The agent or suggestion changed since the caller reviewed it (code wazuh_review_changed).",
       "content": {
        "application/json": {
         "schema": {
@@ -128668,7 +128668,7 @@
         },
         "outcome": {
          "type": "string",
-         "description": "confirmed or rejected; conflict: the device or the agent is linked meanwhile; not_found: no open suggestion of that pair; gone: Wazuh no longer lists the agent; not_visible: the device left the connection's scope; review_changed: the agent or suggestion changed since it was reviewed",
+         "description": "confirmed or rejected; conflict: the device or the agent is linked meanwhile; not_found: no open suggestion of that pair; gone: Wazuh no longer lists the agent; not_visible: the device left the connection's scope; review_changed: the agent or suggestion changed since it was reviewed; manager: the manager's own agent links to no device",
          "enum": [
           "confirmed",
           "rejected",
@@ -128676,7 +128676,8 @@
           "not_found",
           "gone",
           "not_visible",
-          "review_changed"
+          "review_changed",
+          "manager"
          ]
         }
        },

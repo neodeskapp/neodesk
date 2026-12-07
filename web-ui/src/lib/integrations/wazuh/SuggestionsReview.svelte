@@ -128,7 +128,7 @@
 
 	function outcomeMessage(outcome: string): string {
 		return t(
-			`wazuh_agents.outcome_${['conflict', 'not_found', 'not_visible', 'gone', 'review_changed'].includes(outcome) ? outcome : 'error'}`
+			`wazuh_agents.outcome_${['conflict', 'not_found', 'not_visible', 'gone', 'review_changed', 'manager'].includes(outcome) ? outcome : 'error'}`
 		);
 	}
 </script>
