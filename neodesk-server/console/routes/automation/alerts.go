@@ -2,9 +2,10 @@ package automation
 
 import (
 	"database/sql"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"net/http"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 )
@@ -75,6 +76,12 @@ func (h *handlers) acknowledge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.log.Info("Alert #" + r.PathValue("id") + " acknowledged by " + username)
+	// an alert raised from Wazuh keeps its source: the audit entry and the
+	// event of its acknowledgment never go back to a Wazuh target
+	var source sql.NullString
+	if err := h.db.QueryRow(r.Context(), `SELECT source FROM alert_history WHERE id = ?`, id.ToString()).Scan(&source); err == nil && source.String == integrations.SourceWazuh {
+		r = r.WithContext(auditlog.WithSource(r.Context(), integrations.SourceWazuh))
+	}
 	if changed {
 		h.auditAcknowledged(r, id.ToString())
 	}

@@ -318,7 +318,7 @@ func listAlerts(ctx context.Context, db *store.DB, filter alertFilter) ([]record
 		return alerts, err
 	}
 	for i := range alerts {
-		alerts[i] = withReading(alerts[i])
+		alerts[i] = withoutNullSource(withReading(alerts[i]))
 	}
 	return withMarks(ctx, db, alerts)
 }
@@ -347,6 +347,25 @@ func withReading(a record) record {
 		return record{columns: columns, values: values}
 	}
 	return a
+}
+
+// withoutNullSource leaves out source, external_id, org_id and ticket_id
+// of an alert that has none (an alert of NeoDesk's own rules), so its
+// answer is what it was before the columns came. An alert raised from
+// Wazuh carries them: source "wazuh", the Wazuh alert's id, the
+// organization and the ticket its rule opened.
+func withoutNullSource(a record) record {
+	out := record{}
+	for i, column := range a.columns {
+		if column == "source" || column == "external_id" || column == "org_id" || column == "ticket_id" {
+			if cell, ok := a.values[i].(*jsbind.Cell); ok && cell.Value().IsNull() {
+				continue
+			}
+		}
+		out.columns = append(out.columns, column)
+		out.values = append(out.values, a.values[i])
+	}
+	return out
 }
 
 const heldAlerts = "SELECT alert_id FROM maintenance_alert_marks WHERE kind = 'window'"

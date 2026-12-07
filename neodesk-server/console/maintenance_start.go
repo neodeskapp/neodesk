@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -112,11 +114,37 @@ func (s *Server) sendQuietSummary(ctx context.Context, sum *maintenance.Summary)
 	if len(lines) > 20 {
 		lines = append(lines[:20], "…")
 	}
+	// a summary of alerts raised from Wazuh keeps their source and never
+	// goes back to a Wazuh target, whatever the rule's type is by now
+	if source := s.summarySource(ctx, sum.Items); source != "" {
+		ctx = auditlog.WithSource(ctx, source)
+	}
 	d.Integrations.Emit(ctx, integrations.Event{
 		Type: integrations.AlertSummary, Subject: sum.RuleName, Link: integrations.AlertsLink(),
 		Data: map[string]any{"rule_id": strconv.FormatInt(sum.RuleID, 10), "rule_name": sum.RuleName,
 			"count": len(sum.Items), "alerts": sum.Items, "text": strings.Join(lines, "\n")},
 	})
+}
+
+// summarySource is the source of the alerts a summary sums up: wazuh
+// when one of them was raised from Wazuh, "" when none was. When they
+// can't be read it is wazuh too: what can't be placed never goes back to
+// Wazuh.
+func (s *Server) summarySource(ctx context.Context, items []maintenance.SummaryItem) string {
+	if len(items) == 0 {
+		return ""
+	}
+	marks := strings.Repeat(", ?", len(items))[2:]
+	args := make([]any, 0, len(items))
+	for _, it := range items {
+		args = append(args, it.AlertID)
+	}
+	var n int
+	if err := s.deps.Store.QueryRow(ctx, `SELECT COUNT(*) FROM alert_history WHERE source = ? AND id IN (`+marks+`)`,
+		append([]any{alerts.SourceWazuh}, args...)...).Scan(&n); err != nil || n > 0 {
+		return integrations.SourceWazuh
+	}
+	return ""
 }
 
 // fleetTaskDone reports whether every device of a fleet task reported

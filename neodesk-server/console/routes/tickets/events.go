@@ -28,9 +28,17 @@ func (h *handlers) emitCtx(ctx context.Context, ty integrations.Type, id jsbind.
 	if h.d.Integrations == nil {
 		return
 	}
+	if ev, ok, err := h.ticketEvent(ctx, ty, id, origin, extra); err == nil && ok {
+		h.d.Integrations.Emit(ctx, ev)
+	}
+}
+
+// ticketEvent is the event of a ticket as it is now; ok is false when
+// the ticket is gone.
+func (h *handlers) ticketEvent(ctx context.Context, ty integrations.Type, id jsbind.Value, origin string, extra map[string]any) (integrations.Event, bool, error) {
 	t, err := ticketByID(ctx, h.db, id)
 	if err != nil || t == nil {
-		return
+		return integrations.Event{}, false, err
 	}
 	data := map[string]any{
 		"id": number(t.ID), "title": t.Title, "description": t.Description.String, "status": t.Status.String,
@@ -44,7 +52,7 @@ func (h *handlers) emitCtx(ctx context.Context, ty integrations.Type, id jsbind.
 	if t.DeviceID.String != "" {
 		ev.Device = &integrations.Device{ID: t.DeviceID.String}
 	}
-	h.d.Integrations.Emit(ctx, ev)
+	return ev, true, nil
 }
 
 // statusEvent is the event of a change: ticket.closed when the status

@@ -149,6 +149,9 @@ func (h *handlers) rules(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		rules, err = withFieldKeys(r.Context(), h, rules)
 	}
+	if err == nil {
+		rules, err = withWazuh(r.Context(), h, rules)
+	}
 	if err != nil {
 		h.serverError(w, r, "Rules list error", err)
 		return
@@ -185,8 +188,9 @@ func (h *handlers) createRule(w http.ResponseWriter, r *http.Request) {
 	}
 	conditionType := get("condition_type")
 	dateRule := conditionType.IsString() && conditionType.Str() == alerts.RuleTypeDateField
-	if !oneOf(conditionTypes, conditionType) && !dateRule {
-		fail(w, r, http.StatusBadRequest, "Invalid condition_type. Valid: cpu_usage, memory_usage, disk_usage, offline_duration, idle_duration, date_field_within, custom")
+	wazuhRule := conditionType.IsString() && conditionType.Str() == alerts.RuleTypeWazuh
+	if !oneOf(conditionTypes, conditionType) && !dateRule && !wazuhRule {
+		fail(w, r, http.StatusBadRequest, "Invalid condition_type. Valid: cpu_usage, memory_usage, disk_usage, offline_duration, idle_duration, date_field_within, wazuh_alert, custom")
 		return
 	}
 	op := get("condition_op")
@@ -218,6 +222,18 @@ func (h *handlers) createRule(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusBadRequest, "Invalid condition_field")
 		return
 	}
+	var wazuhPart alerts.WazuhRule
+	if wazuhRule {
+		var refused string
+		if wazuhPart, refused = wazuhOf(body, defaultWazuhPart); refused != "" {
+			fail(w, r, http.StatusBadRequest, refused)
+			return
+		}
+		op = jsbind.String("gte")
+	} else if part := get("wazuh"); !part.IsUndefined() && !part.IsNull() {
+		fail(w, r, http.StatusBadRequest, "Invalid wazuh: only a rule of the type wazuh_alert takes it")
+		return
+	}
 
 	severity := get("severity")
 	if !oneOf(severities, severity) {
@@ -227,6 +243,9 @@ func (h *handlers) createRule(w http.ResponseWriter, r *http.Request) {
 	value := get("condition_value")
 	if value.IsUndefined() || value.IsNull() {
 		value = jsbind.Number(0)
+	}
+	if wazuhRule {
+		value = jsbind.Number(float64(wazuhPart.MinLevel))
 	}
 	rule, err := createRule(r.Context(), h.db, newRule{
 		Name:           jsbind.String(jsbind.Trim(name.Str())),
@@ -248,6 +267,17 @@ func (h *handlers) createRule(w http.ResponseWriter, r *http.Request) {
 		} else {
 			var rules []record
 			if rules, err = withFieldKeys(r.Context(), h, []record{*rule}); err == nil {
+				rule = &rules[0]
+			}
+		}
+	}
+	if err == nil && wazuhRule {
+		id := int64(rule.number("id").ToNumber())
+		if err = alerts.SetWazuhRule(r.Context(), h.db, id, wazuhPart); err != nil {
+			_ = deleteRule(r.Context(), h.db, rule.number("id"))
+		} else {
+			var rules []record
+			if rules, err = withWazuh(r.Context(), h, []record{*rule}); err == nil {
 				rule = &rules[0]
 			}
 		}
@@ -281,6 +311,9 @@ func (h *handlers) rule(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rules, err := withFieldKeys(r.Context(), h, []record{*rule})
+	if err == nil {
+		rules, err = withWazuh(r.Context(), h, rules)
+	}
 	if err != nil {
 		h.serverError(w, r, "Rule get error", err)
 		return
@@ -330,7 +363,8 @@ func (h *handlers) updateRule(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.Has("condition_type") {
 		conditionType := jsbind.Of(body.Get("condition_type"))
-		if !oneOf(conditionTypes, conditionType) && !(conditionType.IsString() && conditionType.Str() == alerts.RuleTypeDateField) {
+		if !oneOf(conditionTypes, conditionType) && !(conditionType.IsString() &&
+			(conditionType.Str() == alerts.RuleTypeDateField || conditionType.Str() == alerts.RuleTypeWazuh)) {
 			fail(w, r, http.StatusBadRequest, "Invalid condition_type")
 			return
 		}
@@ -361,6 +395,20 @@ func (h *handlers) updateRule(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	wz, ok := h.wazuhChange(w, r, rule, body)
+	if !ok {
+		return
+	}
+	if wz.isWazuh && (wz.changed || body.Has("condition_op") || body.Has("condition_value") || rule.text("condition_op") != "gte") {
+		// The comparison of a Wazuh alert rule is gte its lowest level
+		kept := changes[:0]
+		for _, c := range changes {
+			if c.column != "condition_op" && c.column != "condition_value" {
+				kept = append(kept, c)
+			}
+		}
+		changes = append(kept, change{"condition_op", jsbind.String("gte")}, change{"condition_value", jsbind.Number(float64(wz.part.MinLevel))})
+	}
 	if date.isDate && (body.Has("condition_op") || rule.text("condition_op") != "lte") {
 		// The comparison of a date field rule is always lte
 		kept := changes[:0]
@@ -372,6 +420,9 @@ func (h *handlers) updateRule(w http.ResponseWriter, r *http.Request) {
 		changes = append(kept, change{"condition_op", jsbind.String("lte")})
 	}
 	for _, field := range []string{"condition_value", "severity", "scope_device_id", "cooldown_seconds", "notify_emails"} {
+		if field == "condition_value" && wz.isWazuh {
+			continue
+		}
 		if body.Has(field) {
 			column := columnOf(field)
 			value := jsbind.Of(body.Get(field))
@@ -389,6 +440,9 @@ func (h *handlers) updateRule(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		err = date.store(r.Context(), h)
 	}
+	if err == nil {
+		err = wz.store(r.Context(), h)
+	}
 	if err != nil {
 		h.serverError(w, r, "Rule update error", err)
 		return
@@ -396,7 +450,7 @@ func (h *handlers) updateRule(w http.ResponseWriter, r *http.Request) {
 	if date.isDate {
 		h.checkSoon(rule.text("id"))
 	}
-	h.auditChange(r, rule, changes, date.key != date.storedKey)
+	h.auditChange(r, rule, changes, date.key != date.storedKey, wz.changed && wz.wasWazuh)
 	h.log.Info("Rule #" + rule.text("id") + " updated")
 	kit.JSON(w, r, http.StatusOK, done{Success: true})
 }
@@ -405,7 +459,7 @@ func (h *handlers) updateRule(w http.ResponseWriter, r *http.Request) {
 // after the change and the fields whose value changed (the rule sheet
 // sends every field on each save). A change that changed nothing writes
 // no entry.
-func (h *handlers) auditChange(r *http.Request, rule *record, changes []change, field bool) {
+func (h *handlers) auditChange(r *http.Request, rule *record, changes []change, field, wazuh bool) {
 	name := rule.text("name")
 	var columns []string
 	for _, c := range changes {
@@ -419,6 +473,9 @@ func (h *handlers) auditChange(r *http.Request, rule *record, changes []change, 
 	}
 	if field {
 		columns = append(columns, "condition_field")
+	}
+	if wazuh {
+		columns = append(columns, "wazuh")
 	}
 	if len(columns) == 0 {
 		return
@@ -445,6 +502,9 @@ func (h *handlers) deleteRule(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusNotFound, "Rule not found")
 		return
 	}
+	// its Wazuh part too, where the database doesn't remove it with the
+	// rule (SQLite without foreign keys)
+	_ = alerts.ClearWazuhRule(r.Context(), h.db, int64(rule.number("id").ToNumber()))
 	// the rule's notification channels go with it
 	channels.ForgetRule(r.Context(), h.db, rule.text("id"))
 	_ = h.d.LogAction(r, "alert_rule_deleted", "Rule #"+rule.text("id")+": "+rule.text("name"))

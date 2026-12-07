@@ -12,6 +12,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -283,8 +284,23 @@ func (s *Service) Emit(ctx context.Context, ev Event) {
 	}
 }
 
+// EmitChecked is Emit that answers whether the event was queued: for a
+// caller that retries until it is (an alert raised from Wazuh). With a
+// Key, an event queued before counts as queued.
+func (s *Service) EmitChecked(ctx context.Context, ev Event) error {
+	if s == nil {
+		return nil
+	}
+	_, err := s.emit(ctx, ev)
+	return err
+}
+
 func (s *Service) emit(ctx context.Context, ev Event) (Event, error) {
 	ctx = context.WithoutCancel(ctx)
+	// An event that follows from another system's data (auditlog.WithSource)
+	if ev.Source == "" {
+		ev.Source = auditlog.SourceOf(ctx)
+	}
 	ev = s.prepare(ctx, ev)
 	if _, err := s.insertEvent(ctx, s.o.DB, ev); err != nil {
 		return ev, err

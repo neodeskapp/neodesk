@@ -274,6 +274,14 @@ var laterColumns = []laterColumn{
 		`type=text notnull=false default=<none> identity="" generated=""`, "NULL", "NULL", "created_at TEXT DEFAULT (datetime('now'))"},
 	{"device_field_defs", "kept_by", "type=TEXT notnull=1 default='' pk=0", "kept_by TEXT NOT NULL DEFAULT ''",
 		`type=text notnull=true default=''::text identity="" generated=""`, "", "", "updated_ms INTEGER NOT NULL DEFAULT 0"},
+	{"alert_history", "source", "type=TEXT notnull=0 default=NULL pk=0", "source TEXT DEFAULT NULL",
+		`type=text notnull=false default=<none> identity="" generated=""`, "NULL", "NULL", "reading TEXT DEFAULT NULL"},
+	{"alert_history", "external_id", "type=TEXT notnull=0 default=NULL pk=0", "external_id TEXT DEFAULT NULL",
+		`type=text notnull=false default=<none> identity="" generated=""`, "NULL", "NULL", "source TEXT DEFAULT NULL"},
+	{"alert_history", "org_id", "type=TEXT notnull=0 default=NULL pk=0", "org_id TEXT DEFAULT NULL",
+		`type=text notnull=false default=<none> identity="" generated=""`, "NULL", "NULL", "external_id TEXT DEFAULT NULL"},
+	{"alert_history", "ticket_id", "type=INTEGER notnull=0 default=NULL pk=0", "ticket_id INTEGER DEFAULT NULL",
+		`type=integer notnull=false default=<none> identity="" generated=""`, "NULL", "NULL", "org_id TEXT DEFAULT NULL"},
 }
 
 // withLaterRows is a snapshot's rows as Migrate leaves them: every row of
@@ -296,6 +304,15 @@ var laterIndexes = []struct{ key, sqlite, postgres string }{
 	{"audit_log.idx_audit_log_target",
 		"unique=0 origin=c partial=0 columns=(target_user_id) sql=CREATE INDEX idx_audit_log_target ON audit_log(target_user_id)",
 		"CREATE INDEX idx_audit_log_target ON audit_log USING btree (target_user_id)"},
+	{"alert_history.idx_alert_history_external",
+		"unique=1 origin=c partial=1 columns=(rule_id,external_id) sql=CREATE UNIQUE INDEX idx_alert_history_external ON alert_history (rule_id, external_id) WHERE external_id IS NOT NULL",
+		"CREATE UNIQUE INDEX idx_alert_history_external ON alert_history USING btree (rule_id, external_id) WHERE (external_id IS NOT NULL)"},
+	{"alert_history.idx_alert_history_org",
+		"unique=0 origin=c partial=1 columns=(org_id) sql=CREATE INDEX idx_alert_history_org ON alert_history (org_id) WHERE org_id IS NOT NULL",
+		"CREATE INDEX idx_alert_history_org ON alert_history USING btree (org_id) WHERE (org_id IS NOT NULL)"},
+	{"alert_history.idx_alert_history_ticket",
+		"unique=1 origin=c partial=1 columns=(ticket_id) sql=CREATE UNIQUE INDEX idx_alert_history_ticket ON alert_history (ticket_id) WHERE ticket_id IS NOT NULL",
+		"CREATE UNIQUE INDEX idx_alert_history_ticket ON alert_history USING btree (ticket_id) WHERE (ticket_id IS NOT NULL)"},
 }
 
 // withLater is the catalog of a database as the Go console leaves it with

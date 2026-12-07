@@ -301,6 +301,16 @@ func sqliteSteps() []step {
 	s = append(s, addColumns(strict, "alert_history", "reading", "TEXT DEFAULT NULL")...)
 	// The integration that keeps a device field (devicefields.Field.KeptBy)
 	s = append(s, addColumns(strict, "device_field_defs", "kept_by", "TEXT NOT NULL DEFAULT ''")...)
+	// Alerts from another system (a Wazuh alert rule): where they came
+	// from, their id there, once per rule, the organization, the ticket
+	// the rule opened for them, and what they still have to send
+	s = append(s, addColumns(strict, "alert_history",
+		"source", "TEXT DEFAULT NULL",
+		"external_id", "TEXT DEFAULT NULL",
+		"org_id", "TEXT DEFAULT NULL",
+		"ticket_id", "INTEGER DEFAULT NULL",
+	)...)
+	s = append(s, runScript("indexes_alert_sources"), createTable("alert_rule_wazuh"), createTable("alert_work"))
 	return s
 }
 
@@ -403,6 +413,16 @@ func postgresSteps() []step {
 	s = append(s, addColumns(strict, "alert_history", "reading", "TEXT DEFAULT NULL")...)
 	// The integration that keeps a device field (devicefields.Field.KeptBy)
 	s = append(s, addColumns(strict, "device_field_defs", "kept_by", "TEXT NOT NULL DEFAULT ''")...)
+	// Alerts from another system (a Wazuh alert rule): where they came
+	// from, their id there, once per rule, the organization, the ticket
+	// the rule opened for them, and what they still have to send
+	s = append(s, addColumns(strict, "alert_history",
+		"source", "TEXT DEFAULT NULL",
+		"external_id", "TEXT DEFAULT NULL",
+		"org_id", "TEXT DEFAULT NULL",
+		"ticket_id", "INTEGER DEFAULT NULL",
+	)...)
+	s = append(s, runScript("indexes_alert_sources"), createTable("alert_rule_wazuh"), createTable("alert_work"))
 	return s
 }
 

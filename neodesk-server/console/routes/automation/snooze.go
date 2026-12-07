@@ -2,6 +2,7 @@ package automation
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
@@ -243,8 +244,14 @@ func withSnoozes(ctx context.Context, db *store.DB, rules []record) ([]record, e
 		columns := append([]string(nil), rule.columns...)
 		values := append([]any(nil), rule.values...)
 		if isPaused {
+			// a pause with no end (the brake of a Wazuh alert rule) lasts
+			// until a person resumes the rule: pause_ends_at is null
+			var ends any = jsonText(httpx.ISOTime(sz.UntilMS.Time()))
+			if sz.UntilMS == 0 {
+				ends = json.RawMessage("null")
+			}
 			columns = append(columns, "pause_ends_at", "paused_by")
-			values = append(values, jsonText(httpx.ISOTime(sz.UntilMS.Time())), jsonText(sz.CreatedBy))
+			values = append(values, ends, jsonText(sz.CreatedBy))
 		}
 		if n > 0 {
 			columns = append(columns, "muted_devices")

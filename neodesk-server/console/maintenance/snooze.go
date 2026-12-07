@@ -11,7 +11,9 @@ import (
 )
 
 // Snooze is a row of maintenance_snoozes: an alert rule paused until a
-// time (DeviceID "") or muted for one device.
+// time (DeviceID "") or muted for one device. UntilMS 0 is a pause with
+// no end, which lasts until a person resumes the rule (the brake of a
+// Wazuh alert rule, created by "brake"); ends_at is null then.
 type Snooze struct {
 	ID          string          `json:"id"`
 	RuleID      int64           `json:"rule_id"`
@@ -46,10 +48,12 @@ func scanSnooze(row interface{ Scan(...any) error }, withName bool) (*Snooze, er
 }
 
 // ActiveSnoozes are the pauses and mutes that last past now, with their
-// rules' names, the ones that end first first.
+// rules' names, the ones that end first first and those without an end
+// last.
 func ActiveSnoozes(ctx context.Context, q store.Querier, now time.Time) ([]*Snooze, error) {
 	rows, err := q.Query(ctx, `SELECT `+snoozeColumns+`, r.name FROM maintenance_snoozes s
-		LEFT JOIN alert_rules r ON r.id = s.rule_id WHERE s.until_ms > ? ORDER BY s.until_ms, s.id`, now.UnixMilli())
+		LEFT JOIN alert_rules r ON r.id = s.rule_id WHERE s.until_ms = 0 OR s.until_ms > ?
+		ORDER BY CASE WHEN s.until_ms = 0 THEN 1 ELSE 0 END, s.until_ms, s.id`, now.UnixMilli())
 	if err != nil {
 		return nil, fmt.Errorf("read the paused rules: %w", err)
 	}
@@ -84,7 +88,8 @@ func SetSnooze(ctx context.Context, db *store.DB, s *Snooze) error {
 // ClearSnooze ends the pause (deviceID "") or the mute of a rule now. It
 // reports whether there was one that lasted.
 func ClearSnooze(ctx context.Context, db *store.DB, ruleID int64, deviceID string, now time.Time) (bool, error) {
-	res, err := db.Exec(ctx, `DELETE FROM maintenance_snoozes WHERE rule_id = ? AND device_id = ? AND until_ms > ?`, ruleID, deviceID, now.UnixMilli())
+	res, err := db.Exec(ctx, `DELETE FROM maintenance_snoozes WHERE rule_id = ? AND device_id = ? AND (until_ms = 0 OR until_ms > ?)`,
+		ruleID, deviceID, now.UnixMilli())
 	if err != nil {
 		return false, err
 	}
@@ -102,7 +107,8 @@ func (s *Service) snoozed(ctx context.Context, ruleID, deviceID string, t time.T
 		return false
 	}
 	var n int
-	err = s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM maintenance_snoozes WHERE rule_id = ? AND (device_id = '' OR device_id = ?) AND until_ms > ?`,
+	err = s.o.DB.QueryRow(ctx, `SELECT COUNT(*) FROM maintenance_snoozes WHERE rule_id = ? AND (device_id = '' OR device_id = ?)
+		AND (until_ms = 0 OR until_ms > ?)`,
 		rule, deviceID, t.UnixMilli()).Scan(&n)
 	return err == nil && n > 0
 }
@@ -112,7 +118,7 @@ func (s *Service) snoozed(ctx context.Context, ruleID, deviceID string, t time.T
 // that sweep at once one writes the entry.
 func (s *Service) resumeSnoozes(ctx context.Context, now time.Time) {
 	rows, err := s.o.DB.Query(ctx, `SELECT `+snoozeColumns+`, r.name FROM maintenance_snoozes s
-		LEFT JOIN alert_rules r ON r.id = s.rule_id WHERE s.until_ms <= ?`, now.UnixMilli())
+		LEFT JOIN alert_rules r ON r.id = s.rule_id WHERE s.until_ms <> 0 AND s.until_ms <= ?`, now.UnixMilli())
 	if err != nil {
 		s.logError("Paused rules not read:", err)
 		return

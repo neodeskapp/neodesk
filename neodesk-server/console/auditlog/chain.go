@@ -112,6 +112,17 @@ func Ensure(ctx context.Context, db *store.DB) error {
 			return fmt.Errorf("audit chain: %w", err)
 		}
 	}
+	// The source of an entry that follows from another system's data (an
+	// alert raised from Wazuh): beside the chain like the references
+	if has, err := hasColumn(ctx, db, "audit_refs", "source"); err != nil {
+		return fmt.Errorf("audit chain: %w", err)
+	} else if !has {
+		if _, err := db.Exec(ctx, "ALTER TABLE audit_refs ADD COLUMN "+db.Pick("", "IF NOT EXISTS ")+"source TEXT NOT NULL DEFAULT ''"); err != nil {
+			if again, _ := hasColumn(ctx, db, "audit_refs", "source"); !again {
+				return fmt.Errorf("audit chain: %w", err)
+			}
+		}
+	}
 	if _, err := db.Exec(ctx, `CREATE UNIQUE INDEX IF NOT EXISTS idx_audit_log_chain ON audit_log(chain_seq)`); err != nil {
 		return fmt.Errorf("audit chain: %w", err)
 	}
@@ -351,8 +362,8 @@ func writeChained(ctx context.Context, db *store.DB, query string, args []any, r
 			s.Seq = sealed.Seq
 		}
 		if !refs.empty() {
-			if _, err := tx.Exec(ctx, `INSERT INTO audit_refs (seq, device_id, org_id) VALUES (?, ?, ?)`,
-				s.Seq, refs.DeviceID, refs.OrgID); err != nil {
+			if _, err := tx.Exec(ctx, `INSERT INTO audit_refs (seq, device_id, org_id, source) VALUES (?, ?, ?, ?)`,
+				s.Seq, refs.DeviceID, refs.OrgID, refs.Source); err != nil {
 				return err
 			}
 		}

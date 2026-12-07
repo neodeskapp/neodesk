@@ -130,6 +130,16 @@ func (s *Service) Devices(ctx context.Context, w *Window) (all bool, devices []s
 	return false, devices, err
 }
 
+// Resolve names the devices of a scope that is not "all", as a window's
+// scope is resolved: for the Wazuh alert rules, which pick their devices
+// the same way.
+func (s *Service) Resolve(ctx context.Context, scope string) ([]string, error) {
+	if s.o.Resolve == nil {
+		return nil, fmt.Errorf("no device resolver")
+	}
+	return s.o.Resolve(ctx, scope)
+}
+
 // Invalidate drops what the service knows of the windows; the next
 // decision reads them again. The routes call it after every change.
 func (s *Service) Invalidate() {

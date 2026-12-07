@@ -852,3 +852,27 @@ alert, and the ticket and audit entries that follow from it, are never sent
 to a Wazuh target. A plain syslog or CEF target pointed at a Wazuh manager is
 your own wiring: NeoDesk can't tell where it leads, so leave the alert events
 out of such a target, or let a rule of yours on the manager drop them.
+
+### Wazuh alert rules
+
+An alert rule of the type `wazuh_alert` raises NeoDesk alerts from imported
+alerts, through maintenance windows, quiet hours and the cooldown like every
+rule. The first import makes the rule "Wazuh alert of level 12 or higher":
+critical, also for agents linked to no device, no recipients, and a cooldown
+of 15 minutes per device or agent. A rule's `neodesk_events` lets alerts about
+other NeoDesk installations' events match. `open_ticket` opens one ticket per
+alert on the device the alert's agent is linked to when the ticket is opened;
+an alert without a device opens nothing. A rule that raises more than
+`brake_per_hour_count` alerts (60 unless set) within an hour pauses itself
+with no end date (shown as paused by `brake`), writes `alert_rule_paused` to
+the audit log and raises one alert about that. Resume the rule once the cause
+is found.
+
+What a raised alert sends (its event, its ticket, the ticket's event and audit
+entry) is queued with it and sent by a job of its own, each step once. A step
+that keeps failing gives up after eight tries; `alert-import` shows how many
+steps wait (`work_waiting_count`) and gave up (`work_failed_count`).
+
+A channel gets an alert raised from Wazuh only when the alert's organization
+fits the channel's scope, also when the rule names the channel. The scope and
+the device's organization are read again as each delivery goes out.
