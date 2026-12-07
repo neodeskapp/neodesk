@@ -147,6 +147,9 @@ func normalisePeer(peer any, now time.Time) *Object {
 	if v := jsString(text("response_isolation")); v != "" {
 		out.Set("response_isolation", v)
 	}
+	if Truthy(p("response_state_unreadable")) {
+		out.Set("response_state_unreadable", true)
+	}
 	return out
 }
 

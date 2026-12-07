@@ -93,8 +93,7 @@ func (h *handlers) agentRequest(w http.ResponseWriter, r *http.Request, typ stri
 		}
 		// An administrator blocked new sessions: no tool that reaches into
 		// the device (docs/device-response.md 5.1)
-		if device.Bool("response_blocked") && tool != viewTool {
-			answer(w, r, http.StatusConflict, failure{Error: "sessions_blocked"})
+		if tool != viewTool && sessionsBlocked(w, r, device) {
 			return
 		}
 		data, err = h.d.Relay.RequestFromDevice(ctx, id, typ, payload, timeout)
@@ -412,4 +411,19 @@ func (h *handlers) terminal(w http.ResponseWriter, r *http.Request) {
 	}
 	h.audit(r, "terminal.execute", fmt.Sprintf("Terminal command on %s: %s", r.PathValue("id"), slice(command, 200)))
 	h.agentRequest(w, r, "terminal.execute", goapi.NewObject("command", command), 30*second)
+}
+
+// sessionsBlocked answers for a device whose new sessions an administrator
+// blocked: 409 sessions_blocked, or a server error when the API couldn't
+// read the block (the check fails closed). It reports whether it answered.
+func sessionsBlocked(w http.ResponseWriter, r *http.Request, device *goapi.Object) bool {
+	switch {
+	case device.Bool("response_state_unreadable"):
+		answer(w, r, http.StatusInternalServerError, failure{Error: "response_state_unavailable"})
+	case device.Bool("response_blocked"):
+		answer(w, r, http.StatusConflict, failure{Error: "sessions_blocked"})
+	default:
+		return false
+	}
+	return true
 }

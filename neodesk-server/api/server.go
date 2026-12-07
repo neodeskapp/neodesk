@@ -1579,14 +1579,19 @@ func (s *Server) handleGetPeer(w http.ResponseWriter, r *http.Request) {
 		// OrgID is the device's organization, as the list has it; the
 		// console's recording rules read it here
 		OrgID string `json:"org_id,omitempty"`
-		// ResponseBlocked and ResponseIsolation as in the list
-		ResponseBlocked   bool   `json:"response_blocked,omitempty"`
-		ResponseIsolation string `json:"response_isolation,omitempty"`
+		// ResponseBlocked and ResponseIsolation as in the list;
+		// ResponseUnreadable when the state couldn't be read, so the
+		// console's tool check refuses instead of letting a tool through
+		ResponseBlocked    bool   `json:"response_blocked,omitempty"`
+		ResponseIsolation  string `json:"response_isolation,omitempty"`
+		ResponseUnreadable bool   `json:"response_state_unreadable,omitempty"`
 	}
 
 	orgID, _ := s.db.GetDeviceOrgID(p.ID)
-	respBlocked, respIsolation := false, ""
-	if st, err := s.db.Response().GetResponseState(p.ID); err == nil && st != nil {
+	respBlocked, respIsolation, respUnreadable := false, "", false
+	if st, err := s.db.Response().GetResponseState(p.ID); err != nil {
+		respUnreadable = true
+	} else if st != nil {
 		respBlocked = st.Blocked
 		if v := isolationView(st, time.Now()); v != "none" {
 			respIsolation = v
@@ -1615,8 +1620,9 @@ func (s *Server) handleGetPeer(w http.ResponseWriter, r *http.Request) {
 		KeyRequest:    s.keyRequestOf(p.ID),
 		OrgID:         orgID,
 
-		ResponseBlocked:   respBlocked,
-		ResponseIsolation: respIsolation,
+		ResponseBlocked:    respBlocked,
+		ResponseIsolation:  respIsolation,
+		ResponseUnreadable: respUnreadable,
 	})
 }
 

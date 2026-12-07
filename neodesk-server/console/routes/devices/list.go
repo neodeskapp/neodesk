@@ -602,9 +602,10 @@ func (h *handlers) telemetryCommand(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A blocked device's files aren't browsed or read; service control and
-	// ending a process stay open, they are repair
-	if tool == filesTool && device.Bool("response_blocked") {
-		answer(w, r, http.StatusConflict, goapi.NewObject("success", false, "error", "sessions_blocked"))
+	// ending a process stay open, they are repair. The API refuses them too,
+	// for every caller; the console answers first, since an API refusal
+	// comes back to it without its status
+	if tool == filesTool && sessionsBlocked(w, r, device) {
 		return
 	}
 	var args any = goapi.NewObject()
