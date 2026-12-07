@@ -139,9 +139,12 @@ jobs:
           grep -Ev '^neodesk-server/(.*_test\.go|.*/testdata/.*|cmd/repotool/.*)$' code > server || true
           console=$(part '^(neodesk-server/|web-ui/|\.github/test-stack/)' server)
           # Live Wazuh tests depend on the client and routes, the shared
-          # delivery, audit, address guard and secret code, and the container
-          # scripts and versions.
-          wazuh=$(part '^(neodesk-server/console/(routes/)?wazuh/|neodesk-server/console/integrations/(guard|secrets|ordered|syslog|audit)\.go$|\.github/test-wazuh/)')
+          # delivery, audit, address guard and secret code, the alert
+          # engine's wiring of Wazuh alerts (rules, tickets, the source on
+          # acknowledgments, summaries and audit entries, the named-channel
+          # scope, the queue of what raised alerts send, the brake's pause),
+          # and the container scripts and versions.
+          wazuh=$(part '^(neodesk-server/console/(routes/)?wazuh/|neodesk-server/console/(wazuh_alerts|maintenance_start|server)\.go$|neodesk-server/console/alerts/(wazuh|wazuh_work|engine)\.go$|neodesk-server/console/routes/automation/(wazuh|alerts|snooze)\.go$|neodesk-server/console/routes/tickets/(alerts|events)\.go$|neodesk-server/console/maintenance/snooze\.go$|neodesk-server/console/auditlog/(refs|chain)\.go$|neodesk-server/console/integrations/(guard|secrets|ordered|syslog|audit|webhook|service)\.go$|\.github/test-wazuh/)')
           wazuh_versions=$(grep -Ev '^(#|$)' .github/test-wazuh/versions.txt | jq -R . | jq -sc .)
           build=false
           if [ "$go" = true ] || [ "$web" = true ] || [ "$console" = true ]; then build=true; fi
@@ -1060,7 +1063,7 @@ jobs:
     if: needs.changes.outputs.wazuh == 'true'
     name: Wazuh ${{ matrix.version }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -1080,12 +1083,12 @@ jobs:
 
       # NEODESK_WAZUH_REQUIRED makes a missing fixture a failure: a job that
       # lost its Wazuh fails instead of skipping the test
-      - name: Test the connection, agent sync and device state
+      - name: Test the connection, agent sync, device state and alert import
         working-directory: neodesk-server
         env:
           NEODESK_WAZUH_ENV: ${{ runner.temp }}/wazuh/env
           NEODESK_WAZUH_REQUIRED: '1'
-        run: go test ./console/routes/wazuh/ -run '^TestLive(Connection|Agents|DeviceState)$' -count=1 -v -timeout 15m
+        run: go test ./console/routes/wazuh/ -run '^TestLive(Connection|Agents|DeviceState|Alerts)$' -count=1 -v -timeout 30m
 
       # The content pack through NeoDesk's API with the connection's own
       # user: a partial install the test completes by declaring a list in
