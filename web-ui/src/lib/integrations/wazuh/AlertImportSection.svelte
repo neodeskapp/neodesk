@@ -228,10 +228,10 @@
 				items={[
 					{ label: t('wazuh_alerts.last_run'), value: lastRun },
 					{ label: t('wazuh_alerts.read_up_to'), value: readUpTo },
-					...(stored.lag_seconds > 0
+					...(stored.lag_seconds >= 1
 						? [{ label: t('wazuh_alerts.lag'), value: seconds(stored.lag_seconds) }]
 						: []),
-					...(stored.reread_lag_seconds > 0
+					...(stored.reread_lag_seconds >= 1
 						? [{ label: t('wazuh_alerts.reread_lag'), value: seconds(stored.reread_lag_seconds) }]
 						: []),
 					{ label: t('wazuh_alerts.stored'), value: formatNumber(stored.row_count) },

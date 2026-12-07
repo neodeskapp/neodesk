@@ -47,9 +47,13 @@
 							{tn('wazuh_alerts.times_one', 'wazuh_alerts.times', alert.alert_count)}
 							{#if alert.alert_count > 1}
 								<span class="range"
-									><Time value={alert.first_at || null} /><span aria-hidden="true">–</span><span
-										class="sr-only">{t('wazuh_alerts.until')}</span
-									><Time value={alert.last_at || null} /></span
+									><Time value={alert.first_at || null} relative={false} seconds /><span aria-hidden="true"
+										>–</span
+									><span class="sr-only">{t('wazuh_alerts.until')}</span><Time
+										value={alert.last_at || null}
+										relative={false}
+										seconds
+									/></span
 								>
 							{/if}
 						</dd>
