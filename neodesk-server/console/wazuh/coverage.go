@@ -522,8 +522,9 @@ func (s *Service) Coverage(ctx context.Context, connID string) (*Coverage, error
 
 // DeviceAgent is an agent linked to a device, with its connection.
 type DeviceAgent struct {
-	ConnectionName string `json:"connection_name"`
-	ConnectionURL  string `json:"dashboard_url"`
+	ConnectionName string       `json:"connection_name"`
+	ConnectionURL  string       `json:"dashboard_url"`
+	State          *DeviceState `json:"state"`
 	AgentView
 }
 
@@ -577,7 +578,11 @@ func (s *Service) DeviceAgents(ctx context.Context, deviceID string) ([]DeviceAg
 		if d, err := s.visibleDevice(ctx, c, deviceID); err != nil || !linkFits(c, map[string]device{d.ID: d}, a) {
 			continue
 		}
-		out = append(out, DeviceAgent{ConnectionName: c.Name, ConnectionURL: c.DashboardURL,
+		state, err := s.deviceState(ctx, c, a)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, DeviceAgent{ConnectionName: c.Name, ConnectionURL: c.DashboardURL, State: state,
 			AgentView: s.viewOf(a, s.managerVersion(ctx, c), s.managerAgentOf(c), "")})
 	}
 	return out, nil

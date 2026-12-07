@@ -68,12 +68,16 @@ func TestDeviceLifecycleActsOnWazuhLinks(t *testing.T) {
 			last_seen_ms BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (connection_id, agent_id))`)
 		wazuhExec(t, database, `CREATE TABLE IF NOT EXISTS wazuh_link_suggestions (connection_id TEXT NOT NULL, agent_id TEXT NOT NULL,
 			device_id TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'open', PRIMARY KEY (connection_id, agent_id, device_id))`)
+		wazuhExec(t, database, `CREATE TABLE IF NOT EXISTS wazuh_device_state (
+			connection_id TEXT NOT NULL, agent_id TEXT NOT NULL, kind TEXT NOT NULL, device_id TEXT NOT NULL,
+			PRIMARY KEY (connection_id, agent_id, kind))`)
 		// The console's own tables may be there already (a shared test
 		// database): rows of this run only, removed afterwards. The
 		// connection has no row: its organization reads as NULL
 		conn := "wzc" + suffix
 		t.Cleanup(func() {
 			wazuhExec(t, database, `DELETE FROM wazuh_agents WHERE connection_id = $1`, conn)
+			wazuhExec(t, database, `DELETE FROM wazuh_device_state WHERE connection_id = $1`, conn)
 			wazuhExec(t, database, `DELETE FROM wazuh_link_suggestions WHERE connection_id = $1`, conn)
 		})
 		org := &Organization{ID: "o" + suffix, Name: "Org " + suffix, Slug: "o" + strings.ToLower(suffix), Settings: "{}",
@@ -93,6 +97,10 @@ func TestDeviceLifecycleActsOnWazuhLinks(t *testing.T) {
 			}
 			wazuhExec(t, database, `INSERT INTO wazuh_agents (connection_id, agent_id, org_id, device_id, link_kind, registered_device_id,
 				first_seen_ms, last_seen_ms) VALUES ($1, $2, 'acme', $3, 'registered', $3, 1, 1)`, conn, "00"+n, dev(n))
+			for _, kind := range []string{"vulnerabilities", "sca", "inventory"} {
+				wazuhExec(t, database, `INSERT INTO wazuh_device_state (connection_id, agent_id, kind, device_id) VALUES ($1, $2, $3, $4)`,
+					conn, "00"+n, kind, dev(n))
+			}
 			wazuhExec(t, database, `INSERT INTO wazuh_link_suggestions (connection_id, agent_id, device_id) VALUES ($1, $2, $3)`, conn, "10"+n, dev(n))
 		}
 		// Rows that only name a device in a proof: their revision moves
@@ -109,6 +117,9 @@ func TestDeviceLifecycleActsOnWazuhLinks(t *testing.T) {
 				FROM wazuh_agents WHERE connection_id = $1 AND agent_id = $2`, conn, agent)
 		}
 		count := func(q string, args ...any) string { return wazuhRow(t, database, q, args...) }
+		countState := func(d string) string {
+			return count(`SELECT CAST(COUNT(*) AS TEXT) FROM wazuh_device_state WHERE device_id = $1 AND connection_id = $2`, d, conn)
+		}
 
 		// Deleted: the link ends, the proof and the suggestion go
 		if err := database.DeletePeer(dev("1")); err != nil {
@@ -125,6 +136,9 @@ func TestDeviceLifecycleActsOnWazuhLinks(t *testing.T) {
 		if got := count(`SELECT CAST(COUNT(*) AS TEXT) FROM wazuh_link_suggestions WHERE device_id = $1`, dev("1")); got != "0" {
 			t.Errorf("suggestions of the deleted device: %s", got)
 		}
+		if got := countState(dev("1")); got != "0" {
+			t.Errorf("state rows after delete: %s", got)
+		}
 		// Changed id: link, proof and suggestion follow
 		if err := database.ChangePeerID(dev("2"), dev("9"), "test"); err != nil {
 			t.Fatal(err)
@@ -139,6 +153,9 @@ func TestDeviceLifecycleActsOnWazuhLinks(t *testing.T) {
 		}
 		if got := count(`SELECT CAST(COUNT(*) AS TEXT) FROM wazuh_link_suggestions WHERE device_id = $1`, dev("9")); got != "1" {
 			t.Errorf("suggestions after the id changed: %s", got)
+		}
+		if before, after := countState(dev("2")), countState(dev("9")); before != "0" || after != "3" {
+			t.Errorf("state rows after rename, old/new: %s/%s", before, after)
 		}
 		// Kept values of a Wazuh connection and a field of people's
 		wazuhExec(t, database, `CREATE TABLE IF NOT EXISTS device_field_defs (id BIGINT PRIMARY KEY, org_id TEXT NOT NULL DEFAULT '',
@@ -168,6 +185,9 @@ func TestDeviceLifecycleActsOnWazuhLinks(t *testing.T) {
 		}
 		if got := count(`SELECT CAST(COUNT(*) AS TEXT) FROM wazuh_link_suggestions WHERE device_id = $1 AND state = 'open'`, dev("3")); got != "0" {
 			t.Errorf("open suggestions of the moved device: %s", got)
+		}
+		if got := countState(dev("3")); got != "0" {
+			t.Errorf("state rows after an organization move: %s", got)
 		}
 		if got := values(dev("3")); got != "1/0" {
 			t.Errorf("values of the moved device (all/kept): %s", got)

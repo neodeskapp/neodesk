@@ -60,6 +60,7 @@ const (
 	HostNameScore    = 50
 	ShortNameScore   = 40
 	AddressScore     = 30
+	MACScore         = AddressScore
 )
 
 // Reasons of a suggestion, in its reasons column and answers.
@@ -69,6 +70,7 @@ const (
 	ReasonHostName    = "host_name"
 	ReasonShortName   = "short_name"
 	ReasonAddress     = "address"
+	ReasonMAC         = "mac"
 )
 
 // device is a device a connection may link to.
@@ -77,6 +79,7 @@ type device struct {
 	Host  string
 	Addr  string
 	OrgID string
+	MACs  []string
 	// Key is the device row's identity (deviceKey): the same across a new
 	// id, another for a new device under an old id.
 	Key string
@@ -502,6 +505,10 @@ func candidatesFor(a *AgentRow, devices map[string]device, byHost, byShort map[s
 			cand.score += AddressScore
 			cand.reasons = append(cand.reasons, ReasonAddress)
 		}
+		if sharesMAC(a.InventoryMACs, devices[id].MACs) {
+			cand.score += MACScore
+			cand.reasons = append(cand.reasons, ReasonMAC)
+		}
 		out = append(out, *cand)
 	}
 	sort.Slice(out, func(i, j int) bool {
@@ -524,6 +531,14 @@ func shortName(s string) string {
 // agents and removes the open ones that no longer hold; a suggestion that
 // didn't change is not written. Rejected ones stay.
 func (s *Service) suggest(ctx context.Context, c *Connection, run *syncRun, agents []*AgentRow, devices map[string]device, linked map[string]bool, now int64, res *SyncResult) error {
+	if stateEnabled(c, SyncInventory) {
+		for _, agent := range agents {
+			if agent.DeviceID == "" && len(agent.InventoryMACs) > 0 {
+				s.readDeviceMACs(ctx, c, devices)
+				break
+			}
+		}
+	}
 	existing := map[suggestionKey]storedSuggestion{}
 	rows, err := s.o.DB.Query(ctx, `SELECT agent_id, device_id, state, score, reasons, COALESCE(org_id, '') FROM wazuh_link_suggestions
 		WHERE connection_id = ?`, c.ID)

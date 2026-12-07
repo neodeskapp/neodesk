@@ -1,0 +1,148 @@
+package wazuh
+
+import (
+	"context"
+	"encoding/json"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+)
+
+const scaEvery = 24 * time.Hour
+
+type SCAPolicy struct {
+	ID            string          `json:"id"`
+	Name          string          `json:"name"`
+	Score         float64         `json:"score"`
+	Pass          int64           `json:"pass_count"`
+	Fail          int64           `json:"fail_count"`
+	NotApplicable int64           `json:"not_applicable_count"`
+	ScannedAt     httpx.MilliTime `json:"last_scan_at"`
+}
+
+type SCAState struct {
+	// Score is the lowest score among current policies, or null before a scan.
+	Score     *float64        `json:"score"`
+	ScannedAt httpx.MilliTime `json:"last_scan_at"`
+	Policies  []SCAPolicy     `json:"policies"`
+}
+
+// reserveSCA records the daily attempt before any request can go out.
+// The attempt follows the agent's registration even if its device link
+// changes while the request is in flight.
+func (s *Service) reserveSCA(ctx context.Context, run *syncRun, t stateTarget, now int64) (bool, error) {
+	var reserved bool
+	err := s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		if err := run.guard(ctx, tx); err != nil {
+			return err
+		}
+		r, err := tx.Exec(ctx, `UPDATE wazuh_agents SET sca_attempt_ms = ? WHERE connection_id = ? AND agent_id = ?
+			AND row_key = ? AND rev = ? AND gone_ms = 0 AND missed = 0 AND device_id = ?
+			AND sca_attempt_ms <= ?`, now, run.connID, t.agentID, t.rowKey, t.rev, t.device.ID, now-scaEvery.Milliseconds())
+		if err != nil {
+			return err
+		}
+		n, err := r.RowsAffected()
+		reserved = n == 1
+		return err
+	})
+	return reserved, err
+}
+
+// runSCA spaces requests over the day. The agent calls get 15% of each
+// connection's budget. Occasional sign-ins use the shared bucket.
+// At 30/min this permits 4.5 agents/min, compared with the 3.47/min
+// needed to cover 5,000/day. Below that rate the oldest attempt goes first.
+func (s *Service) runSCA(ctx context.Context) {
+	tick := time.NewTicker(10 * time.Second)
+	defer tick.Stop()
+	for {
+		if s.o.SyncLease == nil || s.o.SyncLease() {
+			conns, err := listConnections(ctx, s.o.DB)
+			if err == nil {
+				now := s.o.Now()
+				for _, c := range conns {
+					if ctx.Err() != nil || (s.o.SyncLease != nil && !s.o.SyncLease()) {
+						return
+					}
+					if n := stateIntervalSlots(now, c.Budget, 15, 10*time.Second); n > 0 {
+						_, _ = s.syncSCAState(ctx, c, n)
+					}
+				}
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+	}
+}
+
+func (s *Service) syncSCAState(ctx context.Context, c *Connection, limit int) (*SyncResult, error) {
+	return s.runDeviceState(ctx, c, SyncSCA, func(ctx context.Context, cl Client, run *syncRun, started time.Time, res *SyncResult) error {
+		targets, err := s.stateTargets(ctx, c, run.kind, cl.ManagerAgent(), started.Add(-scaEvery).UnixMilli(), limit)
+		if err != nil {
+			return err
+		}
+		var failed error
+		for _, t := range targets {
+			ok, err := s.reserveSCA(ctx, run, t, started.UnixMilli())
+			if err != nil {
+				return err
+			}
+			if !ok {
+				continue
+			}
+			value, err := cl.SCASummary(ctx, stateAgent{ID: t.agentID, RegisteredMS: t.registeredMS})
+			if err != nil {
+				failed = err
+				continue
+			}
+			n, err := s.writeState(ctx, c, run, []stateTarget{t}, map[string]stateObservation{t.agentID: {value: value}}, started.UnixMilli(), false)
+			if err != nil {
+				return err
+			}
+			res.Agents += n
+		}
+		return failed
+	})
+}
+
+func (s *Service) readSCAState(ctx context.Context, c *Connection, a *AgentRow, out *DeviceState, unavailable string) error {
+	out.SCAState = unavailable
+	if unavailable != "" {
+		return nil
+	}
+	out.SCAState = "awaiting_sync"
+	raw, observed, err := s.statePayload(ctx, c, a, SyncSCA)
+	if err != nil || observed == 0 {
+		return err
+	}
+	if err := json.Unmarshal([]byte(raw), &out.SCA); err != nil {
+		return err
+	}
+	out.SCAAt, out.SCAState = httpx.MilliTime(observed), "available"
+	if len(out.SCA.Policies) == 0 {
+		out.SCAState = "no_scan"
+	}
+	return nil
+}
+
+func ensureStateSchedule(ctx context.Context, db *store.DB) error {
+	for _, col := range []struct{ table, name, def string }{
+		{"wazuh_agents", "sca_attempt_ms", "BIGINT NOT NULL DEFAULT 0"},
+		{"wazuh_agents", "inventory_attempt_ms", "BIGINT NOT NULL DEFAULT 0"},
+		{"wazuh_agents", "inventory_macs", "TEXT NOT NULL DEFAULT '[]'"},
+		{"wazuh_syncs", "device_count", "INTEGER NOT NULL DEFAULT 0"},
+		{"wazuh_syncs", "error_count", "BIGINT NOT NULL DEFAULT 0"},
+		{"wazuh_syncs", "page_size", "INTEGER NOT NULL DEFAULT 0"},
+		{"wazuh_syncs", "last_slot_ms", "BIGINT NOT NULL DEFAULT 0"},
+	} {
+		if err := ensureColumn(ctx, db, col.table, col.name, col.def); err != nil {
+			return err
+		}
+	}
+	return nil
+}

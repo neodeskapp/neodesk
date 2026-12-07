@@ -3801,7 +3801,7 @@
   },
   {
    "name": "devices wazuh",
-   "summary": "Show the Wazuh agents linked to a device, with their state, version and last contact.",
+   "summary": "Show linked Wazuh agents and the device security and inventory summaries.",
    "route": "GET /api/devices/{id}/wazuh",
    "args": [
     {

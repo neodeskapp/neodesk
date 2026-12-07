@@ -59,6 +59,11 @@ type Client interface {
 	// ReadIndex checks that the indexer user may read an index pattern.
 	ReadIndex(ctx context.Context, p IndexPattern) (IndexAccess, error)
 
+	DeviceStateAvailable(v Version, kind string) bool
+	VulnerabilitySummary(context.Context, []stateAgent) (map[string]VulnerabilityState, error)
+	SCASummary(context.Context, stateAgent) (SCAState, error)
+	InventorySummary(context.Context, Version, []stateAgent) (map[string]InventoryState, error)
+
 	// SetUp creates or repairs, with an admin login it does not keep,
 	// the objects of plan on the sides the login names. It writes nothing
 	// before it has checked that no object of the plan's names exists

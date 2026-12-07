@@ -1780,6 +1780,7 @@ job	session cleanup	console/server	platform-job
 job	session events	console/server	tenant-job
 job	sign-in housekeeping	console/routes/auth/routes	platform-job
 job	wazuh agents	console/server	tenant-job
+job	wazuh device state	console/server	tenant-job
 job	wazuh file	console/server	tenant-job
 job	wazuh loopback	console/server	tenant-job
 job	wazuh organizations	console/server	tenant-job
@@ -2112,6 +2113,7 @@ table	tenant_roles	db/tenant_schema	identity
 table	tenant_history_owners	db/tenant_schema	history
 table	wazuh_agents	console/wazuh/agents_store	tenant-resource
 table	wazuh_connections	console/wazuh/store	tenant-resource
+table	wazuh_device_state	console/wazuh/device_state	tenant-resource
 table	wazuh_link_suggestions	console/wazuh/agents_store	tenant-resource
 table	wazuh_pack_lease	console/wazuh/store	cluster
 table	wazuh_syncs	console/wazuh/agents_store	tenant-resource

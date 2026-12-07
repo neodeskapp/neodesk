@@ -193,6 +193,7 @@ type SyncResult struct {
 	// Requests is how many HTTP requests the sync sent to Wazuh,
 	// sign-ins and repeats included.
 	Requests   int    `json:"request_count"`
+	PageSize   int    `json:"-"`
 	DurationMS int64  `json:"duration_ms"`
 	Error      string `json:"error"`
 	// Notes name what the sync did that a person may want to know: a
@@ -249,7 +250,7 @@ func (s *Service) SyncAgentsNow(ctx context.Context, connID string) (*SyncResult
 	dbCtx, cancelDB := context.WithTimeout(base, agentSyncDeadline)
 	defer cancelDB()
 	started := s.o.Now()
-	run := &syncRun{connID: c.ID, gen: c.InventoryGen, token: token}
+	run := &syncRun{connID: c.ID, gen: c.InventoryGen, token: token, kind: SyncAgents, db: s.o.DB}
 	res := s.syncAgents(wazuhCtx, dbCtx, c, run, &requests)
 	res.Requests = int(atomic.LoadInt64(&requests))
 	res.DurationMS = s.o.Now().Sub(started).Milliseconds()
@@ -332,6 +333,8 @@ type syncRun struct {
 	connID string
 	gen    int64
 	token  string
+	db     *store.DB
+	kind   string
 }
 
 // guard runs first in every transaction of the sync. It locks the
@@ -351,8 +354,8 @@ func (r *syncRun) guard(ctx context.Context, q store.Querier) error {
 	if n, _ := res.RowsAffected(); n == 0 {
 		return errSuperseded
 	}
-	res, err = q.Exec(ctx, `UPDATE wazuh_syncs SET claim_token = claim_token WHERE connection_id = ? AND kind = ? AND claim_token = ?`,
-		r.connID, SyncAgents, r.token)
+	res, err = q.Exec(ctx, `UPDATE wazuh_syncs SET claim_token = claim_token WHERE connection_id = ? AND kind = ? AND claim_token = ?
+		AND claim_until_ms >= `+dbNow(r.db), r.connID, r.kind, r.token)
 	if err != nil {
 		return err
 	}
@@ -519,6 +522,9 @@ func (s *Service) writeAgentsIn(ctx context.Context, db *store.Tx, c *Connection
 				now, nullable(rowOrg(c, nil, "")), c.ID, a.AgentID); err != nil {
 				return err
 			}
+			if _, err := db.Exec(ctx, `DELETE FROM wazuh_device_state WHERE connection_id = ? AND agent_id = ?`, c.ID, a.AgentID); err != nil {
+				return err
+			}
 			res.Gone++
 			if a.DeviceID != "" {
 				res.Unlinked++
@@ -540,7 +546,10 @@ func removeAgentIn(ctx context.Context, q store.Querier, connID, agentID string)
 	if _, err := q.Exec(ctx, `DELETE FROM wazuh_link_suggestions WHERE connection_id = ? AND agent_id = ?`, connID, agentID); err != nil {
 		return err
 	}
-	_, err := q.Exec(ctx, `DELETE FROM wazuh_agents WHERE connection_id = ? AND agent_id = ?`, connID, agentID)
+	if _, err := q.Exec(ctx, `DELETE FROM wazuh_agents WHERE connection_id = ? AND agent_id = ?`, connID, agentID); err != nil {
+		return err
+	}
+	_, err := q.Exec(ctx, `DELETE FROM wazuh_device_state WHERE connection_id = ? AND agent_id = ?`, connID, agentID)
 	return err
 }
 
@@ -631,7 +640,8 @@ type SyncState struct {
 	Running    bool
 	Capped     bool
 	// Notes are what the last run named for people (SyncResult.Notes)
-	Notes []string
+	Notes       []string
+	DeviceCount int
 }
 
 func (s *Service) ensureSyncRow(ctx context.Context, connID, kind string) {
@@ -670,7 +680,7 @@ func (s *Service) storeSync(ctx context.Context, c *Connection, run *syncRun, ki
 		notes = []byte("[]")
 	}
 	args := []any{nullable(c.OrgID), started.UnixMilli(), res.DurationMS, res.Requests, boolInt(res.Complete), boolInt(res.Capped),
-		res.Hidden, clip(res.Error, 500), clip(string(notes), 8000)}
+		res.Hidden, res.Agents, boolInt(res.Error != ""), res.PageSize, clip(res.Error, 500), clip(string(notes), 8000)}
 	if ok {
 		args = append([]any{s.o.Now().UnixMilli()}, args...)
 	}
@@ -679,7 +689,7 @@ func (s *Service) storeSync(ctx context.Context, c *Connection, run *syncRun, ki
 			return err
 		}
 		_, err := tx.Exec(ctx, `UPDATE wazuh_syncs SET last_ok_ms = `+okMS+`, org_id = ?, last_run_ms = ?, duration_ms = ?, requests = ?,
-			complete = ?, capped = ?, hidden_count = ?, error = ?, notes = ? WHERE connection_id = ? AND kind = ?`, append(args, c.ID, kind)...)
+			complete = ?, capped = ?, hidden_count = ?, device_count = ?, error_count = error_count + ?, page_size = ?, error = ?, notes = ? WHERE connection_id = ? AND kind = ?`, append(args, c.ID, kind)...)
 		return err
 	})
 }
@@ -691,9 +701,9 @@ func (s *Service) SyncStateOf(ctx context.Context, connID, kind string) (SyncSta
 	var complete, capped int
 	var token, notes string
 	var until int64
-	err := s.o.DB.QueryRow(ctx, `SELECT last_run_ms, last_ok_ms, duration_ms, requests, complete, capped, hidden_count, error, notes,
+	err := s.o.DB.QueryRow(ctx, `SELECT last_run_ms, last_ok_ms, duration_ms, requests, complete, capped, hidden_count, device_count, error, notes,
 		claim_token, claim_until_ms FROM wazuh_syncs WHERE connection_id = ? AND kind = ?`, connID, kind).Scan(&st.LastRunMS, &st.LastOKMS,
-		&st.DurationMS, &st.Requests, &complete, &capped, &st.Hidden, &st.Error, &notes, &token, &until)
+		&st.DurationMS, &st.Requests, &complete, &capped, &st.Hidden, &st.DeviceCount, &st.Error, &notes, &token, &until)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return st, nil

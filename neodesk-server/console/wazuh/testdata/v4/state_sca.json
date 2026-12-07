@@ -1,0 +1,31 @@
+{
+  "status": 200,
+  "body": {
+    "data": {
+      "affected_items": [
+        {
+          "policy_id": "cis_fixture",
+          "name": "Configuration assessment fixture",
+          "score": 51,
+          "pass": 49,
+          "fail": 46,
+          "invalid": 88,
+          "end_scan": "2026-12-06T23:31:38+00:00"
+        },
+        {
+          "policy_id": "cis_fixture_other",
+          "name": "Secondary assessment fixture",
+          "score": "42.5",
+          "pass": 17,
+          "fail": 23,
+          "invalid": 4,
+          "end_scan": "2026-12-06T23:30:56+00:00"
+        }
+      ],
+      "total_affected_items": 2,
+      "total_failed_items": 0,
+      "failed_items": []
+    },
+    "error": 0
+  }
+}

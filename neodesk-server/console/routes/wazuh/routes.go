@@ -172,7 +172,8 @@ func (h *handlers) connection(w http.ResponseWriter, r *http.Request) (*core.Ser
 // the first.
 type detail struct {
 	core.View
-	LastTest *core.TestResult `json:"last_test"`
+	LastTest  *core.TestResult              `json:"last_test"`
+	StateSync map[string]core.StateSyncView `json:"state_sync"`
 }
 
 func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
@@ -188,7 +189,11 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 		// Older rows were encoded before the test set Stored on its reply.
 		last.Stored = true
 	}
-	kit.OK(w, r, detail{View: s.ViewOf(r.Context(), c), LastTest: last})
+	state, err := s.StateSyncs(r.Context(), c)
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, detail{View: s.ViewOf(r.Context(), c), LastTest: last, StateSync: state})
 }
 
 func (h *handlers) update(w http.ResponseWriter, r *http.Request) {

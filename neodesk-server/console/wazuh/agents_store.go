@@ -3,6 +3,7 @@ package wazuh
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -271,7 +272,8 @@ type AgentRow struct {
 	// sync's never overwrite each other.
 	Rev int64
 	// RowKey is random per row: the identity of this registration.
-	RowKey string
+	RowKey        string
+	InventoryMACs []string
 }
 
 const agentColumns = `connection_id, agent_id, org_id, name, ip, register_ip, os_name, os_platform, os_version, os_arch, version,
@@ -282,16 +284,17 @@ const agentColumns = `connection_id, agent_id, org_id, name, ip, register_ip, os
 func scanAgent(row scanner) (*AgentRow, error) {
 	var a AgentRow
 	var org sql.NullString
-	var groups string
+	var groups, macs string
 	err := row.Scan(&a.ConnectionID, &a.AgentID, &org, &a.Name, &a.IP, &a.RegisterIP, &a.OSName, &a.OSPlatform, &a.OSVersion,
 		&a.OSArch, &a.Version, &a.VersionNum, &a.Status, &a.LastKeepAliveMS, &a.RegisteredMS, &groups, &a.Node, &a.GroupConfig,
 		&a.HiddenCount, &a.LabelDeviceID, &a.LabelReadMS, &a.RegisteredDeviceID, &a.ReportedDeviceID, &a.DeviceID, &a.LinkKind,
-		&a.LinkedMS, &a.LinkedBy, &a.RefusedProof, &a.FirstSeenMS, &a.LastSeenMS, &a.GoneMS, &a.Missed, &a.Rev, &a.RowKey)
+		&a.LinkedMS, &a.LinkedBy, &a.RefusedProof, &a.FirstSeenMS, &a.LastSeenMS, &a.GoneMS, &a.Missed, &a.Rev, &a.RowKey, &macs)
 	if err != nil {
 		return nil, err
 	}
 	a.OrgID = org.String
 	a.Groups = splitGroups(groups)
+	_ = json.Unmarshal([]byte(macs), &a.InventoryMACs)
 	return &a, nil
 }
 
@@ -307,7 +310,7 @@ func splitGroups(s string) []string {
 var ErrAgentNotFound = errors.New("wazuh: agent not found")
 
 func loadAgent(ctx context.Context, q store.Querier, connID, agentID string) (*AgentRow, error) {
-	a, err := scanAgent(q.QueryRow(ctx, `SELECT `+agentColumns+` FROM wazuh_agents WHERE connection_id = ? AND agent_id = ?`, connID, agentID))
+	a, err := scanAgent(q.QueryRow(ctx, `SELECT `+agentColumns+`, inventory_macs FROM wazuh_agents WHERE connection_id = ? AND agent_id = ?`, connID, agentID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrAgentNotFound
 	}
@@ -315,7 +318,7 @@ func loadAgent(ctx context.Context, q store.Querier, connID, agentID string) (*A
 }
 
 func loadAgents(ctx context.Context, q store.Querier, where string, args ...any) ([]*AgentRow, error) {
-	rows, err := q.Query(ctx, `SELECT `+agentColumns+` FROM wazuh_agents WHERE `+where, args...)
+	rows, err := q.Query(ctx, `SELECT `+agentColumns+`, inventory_macs FROM wazuh_agents WHERE `+where, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -403,7 +406,8 @@ func writeLink(ctx context.Context, q store.Querier, a *AgentRow) error {
 		return errRaced
 	}
 	a.Rev++
-	return nil
+	_, err = q.Exec(ctx, `DELETE FROM wazuh_device_state WHERE connection_id = ? AND agent_id = ? AND device_id <> ?`, a.ConnectionID, a.AgentID, a.DeviceID)
+	return err
 }
 
 // ensureAgents creates the agent tables when they are missing.

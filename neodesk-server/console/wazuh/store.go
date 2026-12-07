@@ -178,7 +178,13 @@ func Ensure(ctx context.Context, db *store.DB) error {
 			return err
 		}
 	}
-	return ensureAgents(ctx, db)
+	if err := ensureAgents(ctx, db); err != nil {
+		return err
+	}
+	if err := ensureDeviceState(ctx, db); err != nil {
+		return err
+	}
+	return ensureStateSchedule(ctx, db)
 }
 
 // ensureColumn also tolerates another instance adding the column concurrently.
