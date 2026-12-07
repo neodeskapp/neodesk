@@ -41,7 +41,6 @@
     "system": "Sistema",
     "dashboard": "Home",
     "devices": "Dispositivi",
-    "keys": "Configurazione del client",
     "settings": "Impostazioni",
     "users": "Persone",
     "inventory": "Inventario",
@@ -78,7 +77,6 @@
     "server_management": "Gestione server",
     "server_attestation": "Test di capacità",
     "commercialization": "Fatturazione",
-    "remote_open_tab": "Apri NeoDesk Viewer in una nuova scheda",
     "pairing": "Codici di abbinamento",
     "client_branding": "Personalizzazione dell'app client",
     "companion": "NeoDesk Companion",
@@ -856,7 +854,6 @@
   "settings": {
     "tab_general": "Generale",
     "tab_branding": "Aspetto",
-    "tab_backup": "Backup",
     "language": "Lingua",
     "current_password": "Password attuale",
     "new_password": "Nuova password",
@@ -966,7 +963,6 @@
     "oidc_test_success": "Discovery riuscita! Endpoint risolti.",
     "oidc_test_failed": "Discovery non riuscita",
     "oidc_issuer_required": "L’URL issuer è obbligatorio per testare la discovery",
-    "tab_advanced": "Avancè",
     "connection_mode_title": "Strategia di connessione",
     "connection_mode_desc": "Stabilisce se i client RustDesk si collegano direttamente tra loro quando possono o sempre tramite il server relay.",
     "connection_mode_label": "Modalità di connessione predefinita",
@@ -7697,7 +7693,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Panoramica",
-    "tab_terminal": "Terminale",
     "tab_files": "File",
     "tab_services": "Servizi",
     "cpu": "CPU",
@@ -10542,8 +10537,6 @@
     "refused_held": "Alcune registrazioni delle sessioni di questo account sono bloccate (Legal Hold). Togli il blocco o aspetta che finisca, poi cancella l'account."
   },
   "auditforward": {
-    "tab": "Inoltro",
-    "search_place": "Inoltro del registro di controllo",
     "retention_title": "Conservazione",
     "retention_note": "La pulizia oraria elimina le voci di controllo e gli eventi del server più vecchi di così. La catena di hash del registro di controllo resta verificabile anche dopo.",
     "retention_label": "Conserva il registro di controllo e gli eventi del server per",

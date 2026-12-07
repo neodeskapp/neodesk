@@ -47,7 +47,6 @@
     "system": "Система",
     "dashboard": "Головна",
     "devices": "Пристрої",
-    "keys": "Налаштування клієнта",
     "settings": "Налаштування",
     "users": "Люди",
     "inventory": "Інвентаризація",
@@ -84,7 +83,6 @@
     "server_management": "Керування сервером",
     "server_attestation": "Тест потужності",
     "commercialization": "Білінг",
-    "remote_open_tab": "Відкрити NeoDesk Viewer у новій вкладці",
     "pairing": "Коди сполучення",
     "client_branding": "Брендування клієнтського застосунку",
     "companion": "NeoDesk Companion",
@@ -868,7 +866,6 @@
   "settings": {
     "tab_general": "Загальні",
     "tab_branding": "Вигляд",
-    "tab_backup": "Резервні копії",
     "language": "Мова",
     "current_password": "Поточний пароль",
     "new_password": "Новий пароль",
@@ -1018,7 +1015,6 @@
     "enrollment_open_requests": "Відкриті запити на реєстрацію",
     "enrollment_mode_link": "Змінити в Жетонах пристроїв",
     "enrollment_pending_count": "{count} запит(ів) на реєстрацію очікує",
-    "tab_advanced": "Розширені",
     "connection_mode_compose_error": "Не вдалося знайти розділ середовища сервера в docker-compose.yml",
     "advanced_restart_console": "Перезапустіть службу веб-консолі (наприклад, systemctl restart neodesk-console), щоб зміни .env набули чинності.",
     "advanced_restart_goserver": "Перезапустіть Go-сервер NeoDesk, щоб завантажити зміни списку блокування.",
@@ -7823,7 +7819,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Огляд",
-    "tab_terminal": "Термінал",
     "tab_files": "Файли",
     "tab_services": "Служби",
     "cpu": "CPU",
@@ -10678,8 +10673,6 @@
     "refused_held": "Записи сеансів цього облікового запису заблоковано (Legal Hold). Зніміть блокування або дочекайтеся його завершення, а тоді стеріть обліковий запис."
   },
   "auditforward": {
-    "tab": "Пересилання",
-    "search_place": "Пересилання журналу аудиту",
     "retention_title": "Зберігання",
     "retention_note": "Щогодинне очищення видаляє записи аудиту та події сервера, старші за цей термін. Ланцюжок хешів журналу аудиту після цього все одно можна перевірити.",
     "retention_label": "Зберігати журнал аудиту та події сервера",

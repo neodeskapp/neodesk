@@ -47,7 +47,6 @@
     "system": "Sistem",
     "dashboard": "Ana sayfa",
     "devices": "Cihazlar",
-    "keys": "İstemci kurulumu",
     "settings": "Ayarlar",
     "users": "Kişiler",
     "inventory": "Envanter",
@@ -84,7 +83,6 @@
     "server_management": "Sunucu Yönetimi",
     "server_attestation": "Kapasite testi",
     "commercialization": "Faturalandırma",
-    "remote_open_tab": "NeoDesk Viewer'ı yeni sekmede aç",
     "pairing": "Eşleştirme kodları",
     "client_branding": "İstemci uygulaması markası",
     "companion": "NeoDesk Companion",
@@ -862,7 +860,6 @@
   "settings": {
     "tab_general": "Genel",
     "tab_branding": "Görünüm",
-    "tab_backup": "Yedekleme",
     "language": "Dil",
     "current_password": "Mevcut Şifre",
     "new_password": "Yeni Şifre",
@@ -972,7 +969,6 @@
     "oidc_test_success": "Keşif başarılı! Uç noktalar çözüldü.",
     "oidc_test_failed": "Keşif başarısız oldu",
     "oidc_issuer_required": "Keşfi test etmek için URL veren kuruluş gereklidir",
-    "tab_advanced": "Gelişmiş",
     "connection_mode_title": "Bağlantı stratejisi",
     "connection_mode_desc": "RustDesk masaüstü istemcilerinin bağlantı yöntemini kontrol edin: mümkün olduğunda doğrudan P2P (delik delme), ya da her zaman röle üzerinden.",
     "connection_mode_label": "Varsayılan bağlantı modu",
@@ -7703,7 +7699,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Genel Bakış",
-    "tab_terminal": "Terminal",
     "tab_files": "Dosyalar",
     "tab_services": "Hizmetler",
     "cpu": "CPU",
@@ -10548,8 +10543,6 @@
     "refused_held": "Bu hesabın oturum kayıtları kilitli (Legal Hold). Kilidi kaldırın veya bitmesini bekleyin, sonra hesabı silin."
   },
   "auditforward": {
-    "tab": "İletme",
-    "search_place": "Denetim günlüğü iletme",
     "retention_title": "Saklama süresi",
     "retention_note": "Saatlik temizlik, bundan eski denetim kayıtlarını ve sunucu olaylarını siler. Denetim günlüğünün karma zinciri bundan sonra da kontrol edilebilir.",
     "retention_label": "Denetim günlüğünü ve sunucu olaylarını sakla",

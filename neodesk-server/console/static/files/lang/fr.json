@@ -45,7 +45,6 @@
     "system": "Système",
     "dashboard": "Accueil",
     "devices": "Appareils",
-    "keys": "Configuration du client",
     "settings": "Paramètres",
     "users": "Personnes",
     "inventory": "Inventaire",
@@ -82,7 +81,6 @@
     "server_management": "Gestion du serveur",
     "server_attestation": "Test de capacité",
     "commercialization": "Facturation",
-    "remote_open_tab": "Ouvrir NeoDesk Viewer dans un nouvel onglet",
     "pairing": "Codes d'appairage",
     "client_branding": "Personnalisation de l'app client",
     "companion": "NeoDesk Companion",
@@ -860,9 +858,7 @@
   "settings": {
     "tab_general": "Général",
     "tab_branding": "Apparence",
-    "tab_backup": "Sauvegarde",
     "tab_auth": "Connexion",
-    "tab_advanced": "Avancé",
     "connection_mode_title": "Stratégie de connexion",
     "connection_mode_desc": "Indique si les clients RustDesk se connectent directement entre eux quand c'est possible, ou toujours via le serveur relais.",
     "connection_mode_label": "Mode de connexion par défaut",
@@ -7718,7 +7714,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Vue d'ensemble",
-    "tab_terminal": "Terminal",
     "tab_files": "Fichiers",
     "tab_services": "Services",
     "cpu": "CPU",
@@ -10546,8 +10541,6 @@
     "refused_held": "Des enregistrements des sessions de ce compte sont bloqués (Legal Hold). Levez le blocage ou attendez qu'il prenne fin, puis effacez le compte."
   },
   "auditforward": {
-    "tab": "Transfert",
-    "search_place": "Transfert du journal d'audit",
     "retention_title": "Rétention",
     "retention_note": "Le nettoyage horaire supprime les entrées d'audit et les événements du serveur plus anciens que cette durée. La chaîne de hachage du journal d'audit reste vérifiable ensuite.",
     "retention_label": "Conserver le journal d'audit et les événements du serveur pendant",

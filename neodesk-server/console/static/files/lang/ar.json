@@ -48,7 +48,6 @@
     "system": "النظام",
     "dashboard": "الرئيسية",
     "devices": "الأجهزة",
-    "keys": "إعداد العميل",
     "settings": "إعدادات",
     "users": "الأشخاص",
     "inventory": "الجرد",
@@ -85,7 +84,6 @@
     "server_management": "إدارة الخادم",
     "server_attestation": "اختبار السعة",
     "commercialization": "الفوترة",
-    "remote_open_tab": "فتح NeoDesk Viewer في علامة تبويب جديدة",
     "pairing": "رموز الإقران",
     "client_branding": "علامة تطبيق العميل",
     "companion": "NeoDesk Companion",
@@ -869,7 +867,6 @@
   "settings": {
     "tab_general": "عام",
     "tab_branding": "المظهر",
-    "tab_backup": "النسخ الاحتياطي",
     "language": "لغة",
     "current_password": "كلمة المرور الحالية",
     "new_password": "كلمة المرور الجديدة",
@@ -979,7 +976,6 @@
     "oidc_test_success": "تم الاكتشاف بنجاح! تم حل نقاط النهاية.",
     "oidc_test_failed": "فشل الاكتشاف",
     "oidc_issuer_required": "مطلوب جهة الإصدار URL لاختبار الاكتشاف",
-    "tab_advanced": "متقدم",
     "connection_mode_title": "استراتيجية الاتصال",
     "connection_mode_desc": "تحكم في طريقة اتصال عملاء RustDesk للسطح المكتبي: P2P مباشر (ثقب الاختراق) عند الإمكان، أو دائمًا عبر الترحيل.",
     "connection_mode_label": "وضع الاتصال الافتراضي",
@@ -7865,7 +7861,6 @@
   },
   "server_mgmt": {
     "tab_overview": "نظرة عامة",
-    "tab_terminal": "الطرفية",
     "tab_files": "الملفات",
     "tab_services": "الخدمات",
     "cpu": "CPU",
@@ -10723,8 +10718,6 @@
     "refused_held": "تسجيلات جلسات هذا الحساب مقفلة (Legal Hold). ارفع القفل أو انتظر حتى ينتهي، ثم امحُ الحساب."
   },
   "auditforward": {
-    "tab": "إعادة التوجيه",
-    "search_place": "إعادة توجيه سجل التدقيق",
     "retention_title": "مدة الاحتفاظ",
     "retention_note": "يحذف التنظيف الذي يجري كل ساعة إدخالات التدقيق وأحداث الخادم الأقدم من هذه المدة. وتبقى سلسلة التجزئة في سجل التدقيق قابلة للفحص بعد ذلك.",
     "retention_label": "الاحتفاظ بسجل التدقيق وأحداث الخادم لمدة",

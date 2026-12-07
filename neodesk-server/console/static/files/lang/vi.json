@@ -47,7 +47,6 @@
     "system": "Hệ thống",
     "dashboard": "Trang chủ",
     "devices": "Thiết bị",
-    "keys": "Thiết lập ứng dụng khách",
     "settings": "Cài đặt",
     "users": "Mọi người",
     "inventory": "Kiểm kê",
@@ -84,7 +83,6 @@
     "server_management": "Quản lý máy chủ",
     "server_attestation": "Kiểm tra công suất",
     "commercialization": "Thanh toán",
-    "remote_open_tab": "Mở NeoDesk Viewer trong thẻ mới",
     "pairing": "Mã ghép nối",
     "client_branding": "Thương hiệu ứng dụng khách",
     "companion": "NeoDesk Companion",
@@ -862,7 +860,6 @@
   "settings": {
     "tab_general": "Chung",
     "tab_branding": "Giao diện",
-    "tab_backup": "Sao lưu",
     "language": "Ngôn ngữ",
     "current_password": "Mật khẩu hiện tại",
     "new_password": "Mật khẩu mới",
@@ -972,7 +969,6 @@
     "oidc_test_success": "Khám phá thành công! Điểm cuối đã được giải quyết.",
     "oidc_test_failed": "Khám phá không thành công",
     "oidc_issuer_required": "Nhà phát hành URL được yêu cầu để kiểm tra khả năng khám phá",
-    "tab_advanced": "Nâng cao",
     "connection_mode_title": "Chiến lược kết nối",
     "connection_mode_desc": "Kiểm soát cách RustDesk client kết nối: P2P trực tiếp (hole punch) khi có thể, hoặc luôn qua relay.",
     "connection_mode_label": "Chế độ kết nối mặc định",
@@ -7703,7 +7699,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Tổng quan",
-    "tab_terminal": "Cửa sổ dòng lệnh",
     "tab_files": "Tệp",
     "tab_services": "Dịch vụ",
     "cpu": "CPU",
@@ -10548,8 +10543,6 @@
     "refused_held": "Bản ghi các phiên của tài khoản này đang bị khóa (Legal Hold). Gỡ khóa hoặc đợi đến khi hết hạn, rồi xóa tài khoản."
   },
   "auditforward": {
-    "tab": "Chuyển tiếp",
-    "search_place": "Chuyển tiếp nhật ký kiểm tra",
     "retention_title": "Thời gian lưu giữ",
     "retention_note": "Lượt dọn dẹp hằng giờ xóa các mục kiểm tra và sự kiện máy chủ cũ hơn mức này. Chuỗi băm của nhật ký kiểm tra vẫn xác minh được sau đó.",
     "retention_label": "Giữ nhật ký kiểm tra và sự kiện máy chủ trong",

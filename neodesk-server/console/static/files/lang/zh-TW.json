@@ -45,7 +45,6 @@
     "system": "系統",
     "dashboard": "首頁",
     "devices": "設備",
-    "keys": "用戶端設定",
     "settings": "設置",
     "users": "人員",
     "inventory": "資產清單",
@@ -82,7 +81,6 @@
     "server_management": "服務器管理",
     "server_attestation": "容量測試",
     "commercialization": "計費",
-    "remote_open_tab": "在新分頁中開啟 NeoDesk Viewer",
     "pairing": "配對碼",
     "client_branding": "用戶端 App 品牌",
     "companion": "NeoDesk Companion",
@@ -860,9 +858,7 @@
   "settings": {
     "tab_general": "常規",
     "tab_branding": "外觀",
-    "tab_backup": "備份",
     "tab_auth": "登入",
-    "tab_advanced": "高級",
     "connection_mode_title": "連接策略",
     "connection_mode_desc": "控制 RustDesk 桌面客戶端的連接方式：儘可能直接 P2P（打洞），或始終通過中繼。",
     "connection_mode_label": "默認連接模式",
@@ -7718,7 +7714,6 @@
   },
   "server_mgmt": {
     "tab_overview": "概覽",
-    "tab_terminal": "終端",
     "tab_files": "文件",
     "tab_services": "服務",
     "cpu": "CPU",
@@ -10546,8 +10541,6 @@
     "refused_held": "此帳戶工作階段的錄製已被鎖定（Legal Hold）。請解除鎖定或等待鎖定結束，然後再刪除帳戶。"
   },
   "auditforward": {
-    "tab": "轉送",
-    "search_place": "稽核記錄轉送",
     "retention_title": "保留期限",
     "retention_note": "每小時執行的清理會刪除早於此期限的稽核項目和伺服器事件。刪除之後，稽核記錄的雜湊鏈仍然可以檢查。",
     "retention_label": "稽核記錄和伺服器事件的保留天數",

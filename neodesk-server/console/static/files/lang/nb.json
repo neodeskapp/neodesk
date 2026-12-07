@@ -47,7 +47,6 @@
     "system": "System",
     "dashboard": "Hjem",
     "devices": "Enheter",
-    "keys": "Klientoppsett",
     "settings": "Innstillinger",
     "users": "Personer",
     "inventory": "Inventar",
@@ -84,7 +83,6 @@
     "server_management": "Serveradministrasjon",
     "server_attestation": "Kapasitetstest",
     "commercialization": "Fakturering",
-    "remote_open_tab": "Åpne NeoDesk Viewer i en ny fane",
     "pairing": "Paringskoder",
     "client_branding": "Merkevare for klientappen",
     "companion": "NeoDesk Companion",
@@ -862,7 +860,6 @@
   "settings": {
     "tab_general": "Generelt",
     "tab_branding": "Utseende",
-    "tab_backup": "Sikkerhetskopi",
     "language": "Språk",
     "current_password": "Gjeldende passord",
     "new_password": "Nytt passord",
@@ -1012,7 +1009,6 @@
     "enrollment_open_requests": "Åpne registreringsforespørsler",
     "enrollment_mode_link": "Endre den under Enhetstokens",
     "enrollment_pending_count": "{count} ventende registreringsforespørsel(er)",
-    "tab_advanced": "Avansert",
     "connection_mode_compose_error": "Fant ikke miljøseksjonen for serveren i docker-compose.yml",
     "advanced_restart_console": "Start webkonsolltjenesten på nytt (f.eks. systemctl restart neodesk-console) for at endringer i .env skal tre i kraft.",
     "advanced_restart_goserver": "Start NeoDesk Go-serveren på nytt for å laste inn endringer i blokkeringslisten.",
@@ -7703,7 +7699,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Oversikt",
-    "tab_terminal": "Terminal",
     "tab_files": "Filer",
     "tab_services": "Tjenester",
     "cpu": "CPU",
@@ -10548,8 +10543,6 @@
     "refused_held": "Opptak av kontoens økter er låst (Legal Hold). Opphev låsen eller vent til den utløper, og slett så kontoen."
   },
   "auditforward": {
-    "tab": "Videresending",
-    "search_place": "Videresending av revisjonsloggen",
     "retention_title": "Oppbevaring",
     "retention_note": "Oppryddingen hver time sletter revisjonsoppføringer og serverhendelser som er eldre enn dette. Hashkjeden i revisjonsloggen kan fortsatt kontrolleres etterpå.",
     "retention_label": "Behold revisjonsloggen og serverhendelser i",

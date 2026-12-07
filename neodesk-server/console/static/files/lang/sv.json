@@ -47,7 +47,6 @@
     "system": "System",
     "dashboard": "Hem",
     "devices": "Enheter",
-    "keys": "Klientinställning",
     "settings": "Inställningar",
     "users": "Personer",
     "inventory": "Inventering",
@@ -84,7 +83,6 @@
     "server_management": "Serverhantering",
     "server_attestation": "Kapacitetstest",
     "commercialization": "Fakturering",
-    "remote_open_tab": "Öppna NeoDesk Viewer i en ny flik",
     "pairing": "Parkoppningskoder",
     "client_branding": "Varumärke för klientappen",
     "companion": "NeoDesk Companion",
@@ -862,7 +860,6 @@
   "settings": {
     "tab_general": "Allmänt",
     "tab_branding": "Utseende",
-    "tab_backup": "Säkerhetskopia",
     "language": "Språk",
     "current_password": "Aktuellt lösenord",
     "new_password": "Nytt lösenord",
@@ -1012,7 +1009,6 @@
     "enrollment_open_requests": "Öppna registreringsförfrågningar",
     "enrollment_mode_link": "Ändra det under Enhetstokens",
     "enrollment_pending_count": "{count} väntande registreringsförfrågan/förfrågningar",
-    "tab_advanced": "Avancerat",
     "connection_mode_compose_error": "Det gick inte att hitta serverns miljöavsnitt i docker-compose.yml",
     "advanced_restart_console": "Starta om webbkonsolens tjänst (t.ex. systemctl restart neodesk-console) för att .env-ändringarna ska börja gälla.",
     "advanced_restart_goserver": "Starta om NeoDesk Go-servern för att läsa in ändringarna i blocklistan.",
@@ -7703,7 +7699,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Översikt",
-    "tab_terminal": "Terminal",
     "tab_files": "Filer",
     "tab_services": "Tjänster",
     "cpu": "CPU",
@@ -10548,8 +10543,6 @@
     "refused_held": "Inspelningar av kontots sessioner är spärrade (Legal Hold). Häv spärren eller vänta tills den upphör, och radera sedan kontot."
   },
   "auditforward": {
-    "tab": "Vidarebefordran",
-    "search_place": "Vidarebefordran av granskningsloggen",
     "retention_title": "Lagringstid",
     "retention_note": "Rensningen varje timme tar bort granskningsposter och serverhändelser som är äldre än så. Granskningsloggens hashkedja går fortfarande att kontrollera efteråt.",
     "retention_label": "Behåll granskningsloggen och serverhändelser i",

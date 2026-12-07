@@ -47,7 +47,6 @@
     "system": "Rendszer",
     "dashboard": "Kezdőlap",
     "devices": "Eszközök",
-    "keys": "Kliens beállítása",
     "settings": "Beállítások",
     "users": "Személyek",
     "inventory": "Leltár",
@@ -84,7 +83,6 @@
     "server_management": "Kiszolgáló-kezelés",
     "server_attestation": "Kapacitásteszt",
     "commercialization": "Számlázás",
-    "remote_open_tab": "A NeoDesk Viewer megnyitása új lapon",
     "pairing": "Párosítási kódok",
     "client_branding": "Kliensalkalmazás arculata",
     "companion": "NeoDesk Companion",
@@ -862,7 +860,6 @@
   "settings": {
     "tab_general": "Általános",
     "tab_branding": "Megjelenés",
-    "tab_backup": "Biztonsági mentés",
     "language": "Nyelv",
     "current_password": "Jelenlegi jelszó",
     "new_password": "Új jelszó",
@@ -1012,7 +1009,6 @@
     "enrollment_open_requests": "Nyitott regisztrációs kérések",
     "enrollment_mode_link": "Módosítás az Eszköztokenek oldalon",
     "enrollment_pending_count": "{count} függőben lévő regisztrációs kérés",
-    "tab_advanced": "Speciális",
     "connection_mode_compose_error": "Nem található a szerver környezeti szakasza a docker-compose.yml fájlban",
     "advanced_restart_console": "Indítsa újra a webkonzol szolgáltatást (pl. systemctl restart neodesk-console), hogy a .env módosításai életbe lépjenek.",
     "advanced_restart_goserver": "Indítsa újra a NeoDesk Go szervert, hogy a tiltólista módosításai betöltődjenek.",
@@ -7703,7 +7699,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Áttekintés",
-    "tab_terminal": "Terminál",
     "tab_files": "Fájlok",
     "tab_services": "Szolgáltatások",
     "cpu": "CPU",
@@ -10548,8 +10543,6 @@
     "refused_held": "A fiók munkameneteinek felvételei zárolva vannak (Legal Hold). Oldd fel a zárolást, vagy várd meg, amíg lejár, majd töröld a fiókot."
   },
   "auditforward": {
-    "tab": "Továbbítás",
-    "search_place": "Auditnapló továbbítása",
     "retention_title": "Megőrzés",
     "retention_note": "Az óránkénti takarítás törli az ennél régebbi auditbejegyzéseket és szervereseményeket. Az auditnapló hash-lánca ezután is ellenőrizhető marad.",
     "retention_label": "Az auditnapló és a szerveresemények megőrzése",

@@ -41,7 +41,6 @@
     "system": "System",
     "dashboard": "Start",
     "devices": "Urządzenia",
-    "keys": "Konfiguracja klienta",
     "settings": "Ustawienia",
     "users": "Osoby",
     "inventory": "Inwentarz",
@@ -78,7 +77,6 @@
     "server_management": "Zarządzanie serwerem",
     "server_attestation": "Test wydajności",
     "commercialization": "Rozliczenia",
-    "remote_open_tab": "Otwórz NeoDesk Viewer w nowej karcie",
     "pairing": "Kody parowania",
     "client_branding": "Wygląd aplikacji klienta",
     "companion": "NeoDesk Companion",
@@ -860,9 +858,7 @@
   "settings": {
     "tab_general": "Ogólne",
     "tab_branding": "Wygląd",
-    "tab_backup": "Kopia zapasowa",
     "tab_auth": "Logowanie",
-    "tab_advanced": "Zaawansowane",
     "connection_mode_title": "Strategia połączeń",
     "connection_mode_desc": "Określa, jak klienci RustDesk łączą się ze sobą: bezpośrednio P2P (hole punch) gdy to możliwe, lub zawsze przez relay.",
     "connection_mode_label": "Domyślny tryb połączenia",
@@ -7810,7 +7806,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Przegląd",
-    "tab_terminal": "Terminal",
     "tab_files": "Pliki",
     "tab_services": "Usługi",
     "cpu": "CPU",
@@ -10646,8 +10641,6 @@
     "refused_held": "Nagrania sesji tego konta są zablokowane (Legal Hold). Zdejmij blokadę lub poczekaj, aż wygaśnie, a potem usuń konto."
   },
   "auditforward": {
-    "tab": "Przekazywanie",
-    "search_place": "Przekazywanie dziennika audytu",
     "retention_title": "Przechowywanie",
     "retention_note": "Cogodzinne czyszczenie usuwa wpisy audytu i zdarzenia serwera starsze niż ten okres. Łańcuch skrótów dziennika audytu nadal można potem sprawdzić.",
     "retention_label": "Przechowuj dziennik audytu i zdarzenia serwera przez",

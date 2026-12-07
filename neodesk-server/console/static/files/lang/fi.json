@@ -47,7 +47,6 @@
     "system": "Järjestelmä",
     "dashboard": "Etusivu",
     "devices": "Laitteet",
-    "keys": "Asiakasohjelman asetukset",
     "settings": "Asetukset",
     "users": "Henkilöt",
     "inventory": "Inventaario",
@@ -84,7 +83,6 @@
     "server_management": "Palvelimen hallinta",
     "server_attestation": "Kapasiteettitesti",
     "commercialization": "Laskutus",
-    "remote_open_tab": "Avaa NeoDesk Viewer uudessa välilehdessä",
     "pairing": "Parituskoodit",
     "client_branding": "Asiakassovelluksen brändäys",
     "companion": "NeoDesk Companion",
@@ -862,7 +860,6 @@
   "settings": {
     "tab_general": "Yleiset",
     "tab_branding": "Ulkoasu",
-    "tab_backup": "Varmuuskopio",
     "language": "Kieli",
     "current_password": "Nykyinen salasana",
     "new_password": "Uusi salasana",
@@ -1012,7 +1009,6 @@
     "enrollment_open_requests": "Avoimet rekisteröintipyynnöt",
     "enrollment_mode_link": "Muuta sitä kohdassa Laitteen tunnukset",
     "enrollment_pending_count": "{count} odottava rekisteröintipyyntö",
-    "tab_advanced": "Lisäasetukset",
     "connection_mode_compose_error": "Palvelimen ympäristöosiota ei löytynyt tiedostosta docker-compose.yml",
     "advanced_restart_console": "Käynnistä verkkokonsolin palvelu uudelleen (esim. systemctl restart neodesk-console), jotta .env-muutokset tulevat voimaan.",
     "advanced_restart_goserver": "Käynnistä NeoDesk Go -palvelin uudelleen, jotta estolistan muutokset latautuvat.",
@@ -7703,7 +7699,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Yleiskatsaus",
-    "tab_terminal": "Pääte",
     "tab_files": "Tiedostot",
     "tab_services": "Palvelut",
     "cpu": "CPU",
@@ -10548,8 +10543,6 @@
     "refused_held": "Tämän tilin istuntojen tallenteet ovat lukittuja (Legal Hold). Poista lukitus tai odota sen päättymistä ja poista sitten tili."
   },
   "auditforward": {
-    "tab": "Välitys",
-    "search_place": "Tarkastuslokin välitys",
     "retention_title": "Säilytys",
     "retention_note": "Tunneittainen siivous poistaa tätä vanhemmat tarkastusmerkinnät ja palvelimen tapahtumat. Tarkastuslokin tiivisteketjun voi tarkistaa senkin jälkeen.",
     "retention_label": "Säilytä tarkastusloki ja palvelimen tapahtumat",

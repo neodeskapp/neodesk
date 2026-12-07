@@ -47,7 +47,6 @@
     "system": "सिस्टम",
     "dashboard": "होम",
     "devices": "उपकरण",
-    "keys": "क्लाइंट सेटअप",
     "settings": "सेटिंग्स",
     "users": "लोग",
     "inventory": "इन्वेंटरी",
@@ -84,7 +83,6 @@
     "server_management": "सर्वर प्रबंधन",
     "server_attestation": "क्षमता परीक्षण",
     "commercialization": "बिलिंग",
-    "remote_open_tab": "NeoDesk Viewer नए टैब में खोलें",
     "pairing": "पेयरिंग कोड",
     "client_branding": "क्लाइंट ऐप ब्रांडिंग",
     "companion": "NeoDesk Companion",
@@ -862,7 +860,6 @@
   "settings": {
     "tab_general": "सामान्य",
     "tab_branding": "रूप-रंग",
-    "tab_backup": "बैकअप",
     "language": "भाषा",
     "current_password": "वर्तमान पासवर्ड",
     "new_password": "नया पासवर्ड",
@@ -972,7 +969,6 @@
     "oidc_test_success": "खोज सफल! समापन बिंदु हल हो गए।",
     "oidc_test_failed": "खोज विफल रही",
     "oidc_issuer_required": "जारीकर्ता URL को खोज का परीक्षण करना आवश्यक है",
-    "tab_advanced": "उन्नत",
     "connection_mode_title": "कनेक्शन रणनीति",
     "connection_mode_desc": "नियंत्रित करें कि RustDesk डेस्कटॉप क्लाइंट कैसे कनेक्ट हों: जब संभव हो सीधे P2P (होल पंच), या हमेशा रिले के माध्यम से।",
     "connection_mode_label": "डिफ़ॉल्ट कनेक्शन मोड",
@@ -7703,7 +7699,6 @@
   },
   "server_mgmt": {
     "tab_overview": "अवलोकन",
-    "tab_terminal": "टर्मिनल",
     "tab_files": "फ़ाइलें",
     "tab_services": "सेवाएं",
     "cpu": "CPU",
@@ -10548,8 +10543,6 @@
     "refused_held": "इस खाते के सत्रों की रिकॉर्डिंग लॉक हैं (Legal Hold)। लॉक हटाएँ या उसके खत्म होने तक रुकें, फिर खाता मिटाएँ।"
   },
   "auditforward": {
-    "tab": "फ़ॉरवर्डिंग",
-    "search_place": "ऑडिट लॉग फ़ॉरवर्डिंग",
     "retention_title": "रखने की अवधि",
     "retention_note": "हर घंटे चलने वाली सफ़ाई इससे पुरानी ऑडिट प्रविष्टियाँ और सर्वर इवेंट हटा देती है। इसके बाद भी ऑडिट लॉग की हैश चेन जाँची जा सकती है।",
     "retention_label": "ऑडिट लॉग और सर्वर इवेंट इतने समय तक रखें",

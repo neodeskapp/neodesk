@@ -47,7 +47,6 @@
     "system": "System",
     "dashboard": "Hjem",
     "devices": "Enheder",
-    "keys": "Klientopsætning",
     "settings": "Indstillinger",
     "users": "Personer",
     "inventory": "Inventar",
@@ -84,7 +83,6 @@
     "server_management": "Serveradministration",
     "server_attestation": "Kapacitetstest",
     "commercialization": "Fakturering",
-    "remote_open_tab": "Åbn NeoDesk Viewer i en ny fane",
     "pairing": "Parringskoder",
     "client_branding": "Branding af klientappen",
     "companion": "NeoDesk Companion",
@@ -862,7 +860,6 @@
   "settings": {
     "tab_general": "Generelt",
     "tab_branding": "Udseende",
-    "tab_backup": "Sikkerhedskopi",
     "language": "Sprog",
     "current_password": "Nuværende adgangskode",
     "new_password": "Ny adgangskode",
@@ -1017,7 +1014,6 @@
     "enrollment_open_requests": "Åbne tilmeldingsanmodninger",
     "enrollment_mode_link": "Skift den under Enhedstokens",
     "enrollment_pending_count": "{count} ventende tilmeldingsanmodning(er)",
-    "tab_advanced": "Avanceret",
     "connection_mode_compose_error": "Kunne ikke finde serverens miljøsektion i docker-compose.yml",
     "advanced_file_console-env": "Konsolmiljø (.env)",
     "advanced_file_console-env-local": "Konsoltilsidesættelser (.env.local)",
@@ -7703,7 +7699,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Oversigt",
-    "tab_terminal": "Terminal",
     "tab_files": "Filer",
     "tab_services": "Tjenester",
     "cpu": "CPU",
@@ -10548,8 +10543,6 @@
     "refused_held": "Optagelser af kontoens sessioner er låst (Legal Hold). Ophæv låsen, eller vent til den udløber, og slet så kontoen."
   },
   "auditforward": {
-    "tab": "Videresendelse",
-    "search_place": "Videresendelse af revisionsloggen",
     "retention_title": "Opbevaring",
     "retention_note": "Oprydningen hver time sletter revisionsposter og serverhændelser, der er ældre end dette. Revisionsloggens hashkæde kan stadig tjekkes bagefter.",
     "retention_label": "Behold revisionsloggen og serverhændelser i",

@@ -41,7 +41,6 @@
     "system": "Sistema",
     "dashboard": "Início",
     "devices": "Dispositivos",
-    "keys": "Configuração do cliente",
     "settings": "Configurações",
     "users": "Pessoas",
     "inventory": "Inventário",
@@ -78,7 +77,6 @@
     "server_management": "Gestão do servidor",
     "server_attestation": "Teste de capacidade",
     "commercialization": "Faturação",
-    "remote_open_tab": "Abrir o NeoDesk Viewer num novo separador",
     "pairing": "Códigos de emparelhamento",
     "client_branding": "Marca da aplicação cliente",
     "companion": "NeoDesk Companion",
@@ -856,7 +854,6 @@
   "settings": {
     "tab_general": "Geral",
     "tab_branding": "Aparência",
-    "tab_backup": "Cópias de segurança",
     "language": "Idioma",
     "current_password": "Palavra-passe atual",
     "new_password": "Nova palavra-passe",
@@ -966,7 +963,6 @@
     "oidc_test_success": "Descoberta bem-sucedida! Endpoints resolvidos.",
     "oidc_test_failed": "Falha na descoberta",
     "oidc_issuer_required": "A URL do emissor é obrigatória para testar a descoberta",
-    "tab_advanced": "Avançado",
     "connection_mode_title": "Estratégia de ligação",
     "connection_mode_desc": "Define se os clientes RustDesk se ligam diretamente entre si quando possível ou sempre através do servidor de retransmissão.",
     "connection_mode_label": "Modo de ligação predefinido",
@@ -7697,7 +7693,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Visão geral",
-    "tab_terminal": "Terminal",
     "tab_files": "Arquivos",
     "tab_services": "Serviços",
     "cpu": "CPU",
@@ -10542,8 +10537,6 @@
     "refused_held": "Há gravações das sessões desta conta bloqueadas (Legal Hold). Levanta o bloqueio ou espera até terminar, e depois apaga a conta."
   },
   "auditforward": {
-    "tab": "Reencaminhamento",
-    "search_place": "Reencaminhamento do registo de auditoria",
     "retention_title": "Retenção",
     "retention_note": "A limpeza de hora a hora apaga as entradas de auditoria e os eventos do servidor mais antigos do que isto. A cadeia de hash do registo de auditoria continua verificável depois disso.",
     "retention_label": "Manter o registo de auditoria e os eventos do servidor durante",

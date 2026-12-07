@@ -41,7 +41,6 @@
     "system": "システム",
     "dashboard": "ホーム",
     "devices": "デバイス",
-    "keys": "クライアントの設定",
     "settings": "設定",
     "users": "メンバー",
     "inventory": "インベントリ",
@@ -78,7 +77,6 @@
     "server_management": "サーバー管理",
     "server_attestation": "容量テスト",
     "commercialization": "請求",
-    "remote_open_tab": "NeoDesk Viewer を新しいタブで開く",
     "pairing": "ペアリングコード",
     "client_branding": "クライアントアプリのブランド",
     "companion": "NeoDesk Companion",
@@ -856,7 +854,6 @@
   "settings": {
     "tab_general": "一般",
     "tab_branding": "外観",
-    "tab_backup": "バックアップ",
     "language": "言語",
     "current_password": "現在のパスワード",
     "new_password": "新しいパスワード",
@@ -966,7 +963,6 @@
     "oidc_test_success": "発見成功！エンドポイントが解決されました。",
     "oidc_test_failed": "検出に失敗しました",
     "oidc_issuer_required": "ディスカバリーをテストするには発行者 URL が必要です",
-    "tab_advanced": "詳細設定",
     "connection_mode_title": "接続戦略",
     "connection_mode_desc": "RustDesk デスクトップクライアントの接続方法を制御します。可能な場合は直接 P2P（ホールパンチ）、または常にリレー経由。",
     "connection_mode_label": "デフォルト接続モード",
@@ -7697,7 +7693,6 @@
   },
   "server_mgmt": {
     "tab_overview": "概要",
-    "tab_terminal": "ターミナル",
     "tab_files": "ファイル",
     "tab_services": "サービス",
     "cpu": "CPU",
@@ -10542,8 +10537,6 @@
     "refused_held": "このアカウントのセッションの録画はロックされています (Legal Hold)。ロックを解除するか、終了するまで待ってから、アカウントを消去してください。"
   },
   "auditforward": {
-    "tab": "転送",
-    "search_place": "監査ログの転送",
     "retention_title": "保持期間",
     "retention_note": "1 時間ごとのクリーンアップで、これより古い監査エントリとサーバーイベントが削除されます。削除後も、監査ログのハッシュチェーンはチェックできます。",
     "retention_label": "監査ログとサーバーイベントの保持期間",

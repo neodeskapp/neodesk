@@ -41,7 +41,6 @@
         "system": "System",
         "dashboard": "Home",
         "devices": "Devices",
-        "keys": "Client setup",
         "settings": "Settings",
         "users": "People",
         "inventory": "Inventory",
@@ -69,7 +68,6 @@
         "policies": "Policies",
         "attestation": "Device verification",
         "remote": "Remote sessions",
-        "remote_open_tab": "Open NeoDesk Viewer in a new tab",
         "toolkit": "Network tools",
         "security_audit": "Security and audit",
         "permissions": "Roles",
@@ -864,9 +862,7 @@
     "settings": {
         "tab_general": "General",
         "tab_branding": "Appearance",
-        "tab_backup": "Backup",
         "tab_auth": "Sign-in",
-        "tab_advanced": "Advanced",
         "tab_time": "Time",
         "tab_quicksupport": "Quick support form",
         "time": {
@@ -7767,7 +7763,6 @@
     },
     "server_mgmt": {
         "tab_overview": "Overview",
-        "tab_terminal": "Terminal",
         "tab_files": "Files",
         "tab_services": "Services",
         "cpu": "CPU",
@@ -10542,8 +10537,6 @@
         "refused_held": "Recordings of this account's sessions are under legal hold. Lift the hold or wait until it ends, then erase the account."
     },
     "auditforward": {
-        "tab": "Forwarding",
-        "search_place": "Audit log forwarding",
         "retention_title": "Retention",
         "retention_note": "The hourly clean-up deletes audit entries and server events older than this. The audit log's hash chain stays checkable after that.",
         "retention_label": "Keep the audit log and server events for",

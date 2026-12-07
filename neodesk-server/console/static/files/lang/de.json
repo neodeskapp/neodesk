@@ -41,7 +41,6 @@
     "system": "System",
     "dashboard": "Start",
     "devices": "Geräte",
-    "keys": "Client-Einrichtung",
     "settings": "Einstellungen",
     "users": "Personen",
     "inventory": "Inventar",
@@ -78,7 +77,6 @@
     "server_management": "Server-Verwaltung",
     "server_attestation": "Kapazitätstest",
     "commercialization": "Abrechnung",
-    "remote_open_tab": "NeoDesk Viewer in neuem Tab öffnen",
     "pairing": "Kopplungscodes",
     "client_branding": "Branding der Client-App",
     "companion": "NeoDesk Companion",
@@ -856,7 +854,6 @@
   "settings": {
     "tab_general": "Allgemein",
     "tab_branding": "Darstellung",
-    "tab_backup": "Sicherung",
     "language": "Sprache",
     "current_password": "Aktuelles Passwort",
     "new_password": "Neues Passwort",
@@ -966,7 +963,6 @@
     "oidc_test_success": "Discovery erfolgreich! Endpoints aufgelöst.",
     "oidc_test_failed": "Discovery fehlgeschlagen",
     "oidc_issuer_required": "Die Aussteller-URL ist für den Discovery-Test erforderlich",
-    "tab_advanced": "Erweitert",
     "connection_mode_title": "Verbindungsstrategie",
     "connection_mode_desc": "Ob RustDesk-Clients sich direkt verbinden, wenn möglich, oder immer über den Relay-Server.",
     "connection_mode_label": "Standard-Verbindungsmodus",
@@ -7697,7 +7693,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Übersicht",
-    "tab_terminal": "Terminal",
     "tab_files": "Dateien",
     "tab_services": "Dienste",
     "cpu": "CPU",
@@ -10542,8 +10537,6 @@
     "refused_held": "Aufzeichnungen der Sitzungen dieses Kontos sind gesperrt (Legal Hold). Hebe die Sperre auf oder warte, bis sie endet, und lösche das Konto dann."
   },
   "auditforward": {
-    "tab": "Weiterleitung",
-    "search_place": "Weiterleitung des Audit-Protokolls",
     "retention_title": "Aufbewahrung",
     "retention_note": "Die stündliche Bereinigung löscht Audit-Einträge und Server-Ereignisse, die älter sind. Die Hash-Kette des Audit-Protokolls bleibt danach prüfbar.",
     "retention_label": "Audit-Protokoll und Server-Ereignisse aufbewahren für",

@@ -41,7 +41,6 @@
     "system": "系统",
     "dashboard": "主页",
     "devices": "设备",
-    "keys": "客户端设置",
     "settings": "设置",
     "users": "人员",
     "inventory": "资产清单",
@@ -78,7 +77,6 @@
     "server_management": "服务器管理",
     "server_attestation": "容量测试",
     "commercialization": "计费",
-    "remote_open_tab": "在新标签页中打开 NeoDesk Viewer",
     "pairing": "配对码",
     "client_branding": "客户端应用品牌",
     "companion": "NeoDesk Companion",
@@ -856,7 +854,6 @@
   "settings": {
     "tab_general": "常规",
     "tab_branding": "外观",
-    "tab_backup": "备份",
     "tab_auth": "登录",
     "ldap_title": "目录",
     "ldap_desc": "配置通过 LDAP 或 Active Directory 进行的外部身份验证。用户将能够使用其域凭据登录。",
@@ -966,7 +963,6 @@
     "totp_recovery_warning": "请将这些恢复码保存在安全的地方。每个恢复码只能使用一次。如果您无法访问验证器应用，可以使用这些恢复码登录。",
     "totp_disable_warning": "关闭双因素认证会降低您账户的安全性。",
     "totp_disabled_success": "双因素认证已关闭。",
-    "tab_advanced": "高级",
     "connection_mode_title": "连接策略",
     "connection_mode_desc": "控制 RustDesk 桌面客户端的连接方式：尽可能直接 P2P（打洞），或始终通过中继。",
     "connection_mode_label": "默认连接模式",
@@ -7697,7 +7693,6 @@
   },
   "server_mgmt": {
     "tab_overview": "概览",
-    "tab_terminal": "终端",
     "tab_files": "文件",
     "tab_services": "服务",
     "cpu": "CPU",
@@ -10542,8 +10537,6 @@
     "refused_held": "此账户会话的录制已被锁定（Legal Hold）。请解除锁定或等待锁定结束，然后再删除账户。"
   },
   "auditforward": {
-    "tab": "转发",
-    "search_place": "审计日志转发",
     "retention_title": "保留期",
     "retention_note": "每小时运行的清理会删除早于此期限的审计记录和服务器事件。删除之后，审计日志的哈希链仍然可以检查。",
     "retention_label": "审计日志和服务器事件的保留天数",

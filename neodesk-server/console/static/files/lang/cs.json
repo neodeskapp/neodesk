@@ -41,7 +41,6 @@
     "system": "Systém",
     "dashboard": "Domů",
     "devices": "Zařízení",
-    "keys": "Nastavení klienta",
     "settings": "Nastavení",
     "users": "Lidé",
     "inventory": "Inventář",
@@ -78,7 +77,6 @@
     "server_management": "Správa serveru",
     "server_attestation": "Test kapacity",
     "commercialization": "Fakturace",
-    "remote_open_tab": "Otevřít NeoDesk Viewer na nové kartě",
     "pairing": "Párovací kódy",
     "client_branding": "Vzhled klientské aplikace",
     "companion": "NeoDesk Companion",
@@ -858,7 +856,6 @@
   "settings": {
     "tab_general": "Obecné",
     "tab_branding": "Vzhled",
-    "tab_backup": "Záloha",
     "language": "Jazyk",
     "current_password": "Současné heslo",
     "new_password": "Nové heslo",
@@ -968,7 +965,6 @@
     "oidc_test_success": "Discovery proběhlo úspěšně! Koncové body byly nalezeny.",
     "oidc_test_failed": "Discovery se nezdařilo",
     "oidc_issuer_required": "Adresa URL vydavatele je vyžadována pro test discovery",
-    "tab_advanced": "Pokročilé",
     "connection_mode_title": "Strategie připojení",
     "connection_mode_desc": "Zda se klienti RustDesk spojují přímo, když to jde, nebo vždy přes relay server.",
     "connection_mode_label": "Výchozí režim připojení",
@@ -7745,7 +7741,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Přehled",
-    "tab_terminal": "Terminál",
     "tab_files": "Soubory",
     "tab_services": "Služby",
     "cpu": "CPU",
@@ -10594,8 +10589,6 @@
     "refused_held": "Nahrávky relací tohoto účtu jsou zablokované (Legal Hold). Zrušte blokaci nebo počkejte, až skončí, a potom účet vymažte."
   },
   "auditforward": {
-    "tab": "Přeposílání",
-    "search_place": "Přeposílání auditního protokolu",
     "retention_title": "Uchovávání",
     "retention_note": "Každou hodinu se mažou auditní záznamy a události serveru starší než tato doba. Řetězec hashů auditního protokolu lze i potom zkontrolovat.",
     "retention_label": "Uchovávat auditní protokol a události serveru po dobu",

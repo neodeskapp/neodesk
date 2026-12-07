@@ -41,7 +41,6 @@
     "system": "Systeem",
     "dashboard": "Start",
     "devices": "Apparaten",
-    "keys": "Clientinstellingen",
     "settings": "Instellingen",
     "users": "Personen",
     "inventory": "Inventaris",
@@ -78,7 +77,6 @@
     "server_management": "Serverbeheer",
     "server_attestation": "Capaciteitstest",
     "commercialization": "Facturering",
-    "remote_open_tab": "NeoDesk Viewer openen in een nieuw tabblad",
     "pairing": "Koppelcodes",
     "client_branding": "Huisstijl van de client-app",
     "companion": "NeoDesk Companion",
@@ -856,7 +854,6 @@
   "settings": {
     "tab_general": "Algemeen",
     "tab_branding": "Weergave",
-    "tab_backup": "Back-up",
     "language": "Taal",
     "current_password": "Huidig wachtwoord",
     "new_password": "Nieuw wachtwoord",
@@ -966,7 +963,6 @@
     "oidc_test_success": "Discovery geslaagd! Endpoints opgelost.",
     "oidc_test_failed": "Discovery mislukt",
     "oidc_issuer_required": "Issuer-URL is vereist om discovery te testen",
-    "tab_advanced": "Geavanceerd",
     "connection_mode_title": "Verbindingsstrategie",
     "connection_mode_desc": "Of RustDesk-clients direct met elkaar verbinden als dat kan, of altijd via de relayserver.",
     "connection_mode_label": "Standaardverbindingsmodus",
@@ -7697,7 +7693,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Overzicht",
-    "tab_terminal": "Terminal",
     "tab_files": "Bestanden",
     "tab_services": "Diensten",
     "cpu": "CPU",
@@ -10542,8 +10537,6 @@
     "refused_held": "Opnames van de sessies van dit account zijn geblokkeerd (Legal Hold). Hef de blokkade op of wacht tot die afloopt, en wis het account dan."
   },
   "auditforward": {
-    "tab": "Doorsturen",
-    "search_place": "Auditlogboek doorsturen",
     "retention_title": "Bewaartermijn",
     "retention_note": "De opschoning die elk uur draait, verwijdert audititems en servergebeurtenissen die ouder zijn. De hashketen van het auditlogboek blijft daarna controleerbaar.",
     "retention_label": "Auditlogboek en servergebeurtenissen bewaren gedurende",

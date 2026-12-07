@@ -47,7 +47,6 @@
     "system": "System",
     "dashboard": "Beranda",
     "devices": "Perangkat",
-    "keys": "Pengaturan klien",
     "settings": "Pengaturan",
     "users": "Orang",
     "inventory": "Inventaris",
@@ -84,7 +83,6 @@
     "server_management": "Manajemen Server",
     "server_attestation": "Uji kapasitas",
     "commercialization": "Penagihan",
-    "remote_open_tab": "Buka NeoDesk Viewer di tab baru",
     "pairing": "Kode pemasangan",
     "client_branding": "Branding aplikasi klien",
     "companion": "NeoDesk Companion",
@@ -862,7 +860,6 @@
   "settings": {
     "tab_general": "Umum",
     "tab_branding": "Tampilan",
-    "tab_backup": "Cadangan",
     "language": "Bahasa",
     "current_password": "Kata Sandi Saat Ini",
     "new_password": "Kata Sandi Baru",
@@ -972,7 +969,6 @@
     "oidc_test_success": "Penemuan berhasil! Titik akhir terselesaikan.",
     "oidc_test_failed": "Penemuan gagal",
     "oidc_issuer_required": "Penerbit URL diwajibkan untuk menguji penemuan",
-    "tab_advanced": "Lanjutan",
     "connection_mode_title": "Strategi koneksi",
     "connection_mode_desc": "Kendalikan cara klien desktop RustDesk terhubung: P2P langsung (hole punch) jika memungkinkan, atau selalu melalui relay.",
     "connection_mode_label": "Mode koneksi default",
@@ -7703,7 +7699,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Ikhtisar",
-    "tab_terminal": "Terminal",
     "tab_files": "Berkas",
     "tab_services": "Layanan",
     "cpu": "CPU",
@@ -10548,8 +10543,6 @@
     "refused_held": "Rekaman sesi akun ini dikunci (Legal Hold). Lepaskan kuncinya atau tunggu sampai berakhir, lalu hapus akun."
   },
   "auditforward": {
-    "tab": "Penerusan",
-    "search_place": "Penerusan log audit",
     "retention_title": "Retensi",
     "retention_note": "Pembersihan tiap jam menghapus entri audit dan peristiwa server yang lebih lama dari ini. Rantai hash log audit tetap dapat diperiksa setelahnya.",
     "retention_label": "Simpan log audit dan peristiwa server selama",

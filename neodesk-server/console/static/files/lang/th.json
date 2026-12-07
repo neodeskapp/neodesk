@@ -47,7 +47,6 @@
     "system": "ระบบ",
     "dashboard": "หน้าแรก",
     "devices": "อุปกรณ์",
-    "keys": "การตั้งค่าไคลเอนต์",
     "settings": "การตั้งค่า",
     "users": "บุคคล",
     "inventory": "รายการทรัพย์สิน",
@@ -84,7 +83,6 @@
     "server_management": "จัดการเซิร์ฟเวอร์",
     "server_attestation": "ทดสอบความจุ",
     "commercialization": "การเรียกเก็บเงิน",
-    "remote_open_tab": "เปิด NeoDesk Viewer ในแท็บใหม่",
     "pairing": "รหัสจับคู่",
     "client_branding": "แบรนด์ของแอปไคลเอนต์",
     "companion": "NeoDesk Companion",
@@ -862,7 +860,6 @@
   "settings": {
     "tab_general": "ทั่วไป",
     "tab_branding": "ลักษณะที่ปรากฏ",
-    "tab_backup": "สำรองข้อมูล",
     "language": "ภาษา",
     "current_password": "รหัสผ่านปัจจุบัน",
     "new_password": "รหัสผ่านใหม่",
@@ -972,7 +969,6 @@
     "oidc_test_success": "การค้นพบสำเร็จ! ปลายทางได้รับการแก้ไขแล้ว",
     "oidc_test_failed": "การค้นพบล้มเหลว",
     "oidc_issuer_required": "ต้องระบุ URL ผู้ออกเพื่อทดสอบการค้นพบ",
-    "tab_advanced": "ขั้นสูง",
     "connection_mode_title": "กลยุทธ์การเชื่อมต่อ",
     "connection_mode_desc": "ควบคุมวิธีที่ RustDesk ไคลเอนต์เดสก์ท็อปเชื่อมต่อ: P2P โดยตรง (hole punch) เมื่อเป็นไปได้ หรือผ่านรีเลย์เสมอ",
     "connection_mode_label": "โหมดการเชื่อมต่อเริ่มต้น",
@@ -7703,7 +7699,6 @@
   },
   "server_mgmt": {
     "tab_overview": "ภาพรวม",
-    "tab_terminal": "เทอร์มินัล",
     "tab_files": "ไฟล์",
     "tab_services": "บริการ",
     "cpu": "CPU",
@@ -10548,8 +10543,6 @@
     "refused_held": "การบันทึกเซสชันของบัญชีนี้ถูกล็อก (Legal Hold) ปลดล็อก หรือรอจนกว่าจะสิ้นสุด แล้วจึงลบบัญชี"
   },
   "auditforward": {
-    "tab": "การส่งต่อ",
-    "search_place": "การส่งต่อบันทึกการตรวจสอบ",
     "retention_title": "ระยะเก็บข้อมูล",
     "retention_note": "การล้างข้อมูลที่ทำงานทุกชั่วโมงจะลบรายการตรวจสอบและเหตุการณ์ของเซิร์ฟเวอร์ที่เก่ากว่านี้ หลังจากนั้นยังตรวจสอบห่วงโซ่แฮชของบันทึกการตรวจสอบได้ตามปกติ",
     "retention_label": "เก็บบันทึกการตรวจสอบและเหตุการณ์ของเซิร์ฟเวอร์ไว้",

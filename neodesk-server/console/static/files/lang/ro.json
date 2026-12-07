@@ -47,7 +47,6 @@
     "system": "Sistem",
     "dashboard": "Acasă",
     "devices": "Dispozitive",
-    "keys": "Configurarea clientului",
     "settings": "Setări",
     "users": "Persoane",
     "inventory": "Inventar",
@@ -84,7 +83,6 @@
     "server_management": "Gestionare server",
     "server_attestation": "Test de capacitate",
     "commercialization": "Facturare",
-    "remote_open_tab": "Deschideți NeoDesk Viewer într-o filă nouă",
     "pairing": "Coduri de asociere",
     "client_branding": "Personalizarea aplicației client",
     "companion": "NeoDesk Companion",
@@ -864,7 +862,6 @@
   "settings": {
     "tab_general": "General",
     "tab_branding": "Aspect",
-    "tab_backup": "Copie de rezervă",
     "language": "Limba",
     "current_password": "Parola curentă",
     "new_password": "Parolă nouă",
@@ -1014,7 +1011,6 @@
     "enrollment_open_requests": "Cereri de înregistrare deschise",
     "enrollment_mode_link": "Schimbați-l în Jetoane de dispozitiv",
     "enrollment_pending_count": "{count} cerere(i) de înregistrare în așteptare",
-    "tab_advanced": "Avansat",
     "connection_mode_compose_error": "Secțiunea de mediu a serverului nu a fost găsită în docker-compose.yml",
     "advanced_restart_console": "Reporniți serviciul consolei web (de ex. systemctl restart neodesk-console) pentru ca modificările din .env să intre în vigoare.",
     "advanced_restart_goserver": "Reporniți serverul Go NeoDesk pentru a încărca modificările din lista de blocare.",
@@ -7751,7 +7747,6 @@
   },
   "server_mgmt": {
     "tab_overview": "Prezentare",
-    "tab_terminal": "Terminal",
     "tab_files": "Fișiere",
     "tab_services": "Servicii",
     "cpu": "CPU",
@@ -10600,8 +10595,6 @@
     "refused_held": "Înregistrări ale sesiunilor acestui cont sunt blocate (Legal Hold). Ridică blocarea sau așteaptă să se încheie, apoi șterge contul."
   },
   "auditforward": {
-    "tab": "Redirecționare",
-    "search_place": "Redirecționarea jurnalului de audit",
     "retention_title": "Păstrare",
     "retention_note": "Curățarea orară șterge intrările de audit și evenimentele serverului mai vechi de atât. Lanțul hash al jurnalului de audit rămâne verificabil și după aceea.",
     "retention_label": "Păstrați jurnalul de audit și evenimentele serverului timp de",
