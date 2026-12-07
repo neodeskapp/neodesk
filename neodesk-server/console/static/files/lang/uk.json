@@ -11984,11 +11984,12 @@
     "neopbx_timeout": "NeoPBX не відповів вчасно.",
     "neopbx_sign_in": "NeoPBX не прийняв токен API.",
     "neopbx_forbidden": "Токену API NeoPBX бракує потрібного дозволу.",
-    "neopbx_no_extension": "У NeoPBX немає внутрішнього номера для вашого облікового запису. Попросіть адміністратора додати його в розділі Інтеграції, NeoPBX.",
+    "neopbx_no_extension": "У NeoPBX немає внутрішнього номера для вашого облікового запису. Попросіть адміністратора задати його командою neodesk neopbx set або через API.",
     "neopbx_refused": "NeoPBX відхилив дзвінок. Перевірте номер.",
     "neopbx_bad_answer": "Не вдалося прочитати відповідь NeoPBX.",
     "neopbx_server_failed": "У NeoPBX сталася помилка. Спробуйте пізніше.",
-    "neopbx_forbidden_people": "Для пошуку людей також потрібен дозвіл на перегляд облікових записів."
+    "neopbx_forbidden_people": "Для пошуку людей також потрібен дозвіл на перегляд облікових записів.",
+    "neopbx_token_not_full": "Для дзвінків через NeoPBX потрібен вебзастосунок або токен API з повним доступом."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12327,7 +12328,7 @@
     "test_ok": "NeoPBX відповів за {ms} мс і приймає токен.",
     "saved": "Зв'язок із NeoPBX збережено.",
     "change_title": "Змінити зв'язок із NeoPBX",
-    "sheet_description": "У NeoPBX створіть токен API з extension.view, account.view, call.view і call.control. Постачальнику пошуку NeoDesk у NeoPBX потрібен токен цієї консолі з device.view і user.view.",
+    "sheet_description": "У NeoPBX створіть токен API з extension.view, account.view, call.view і call.control. Постачальнику пошуку NeoDesk у NeoPBX потрібен токен цієї консолі лише для читання з device.view і user.view.",
     "address_hint": "Адреса консолі NeoPBX, наприклад https://pbx.example.com.",
     "token_hint": "Зберігається запечатаним і надсилається лише на цю адресу.",
     "token_keep_hint": "Токен збережено. Залиште поле порожнім, щоб зберегти його; нова адреса потребує його знову.",
@@ -12350,10 +12351,12 @@
       "timeout": "NeoPBX не відповів вчасно.",
       "sign_in": "NeoPBX не прийняв токен API.",
       "forbidden": "Токену API NeoPBX бракує потрібного дозволу.",
-      "no_extension": "У NeoPBX немає внутрішнього номера для вашого облікового запису. Попросіть адміністратора додати його в розділі Інтеграції, NeoPBX.",
+      "no_extension": "У NeoPBX немає внутрішнього номера для вашого облікового запису. Попросіть адміністратора задати його командою neodesk neopbx set або через API.",
       "refused": "NeoPBX відхилив дзвінок. Перевірте номер.",
       "bad_answer": "Не вдалося прочитати відповідь NeoPBX.",
       "server_failed": "У NeoPBX сталася помилка. Спробуйте пізніше."
-    }
+    },
+    "match_email": "Шукати внутрішні номери за адресою e-mail",
+    "match_email_hint": "Обліковий запис без вручну заданого внутрішнього номера отримує номер облікового запису NeoPBX з тією самою адресою, тож ви довіряєте всім, хто може змінювати тут адреси, і своєму постачальнику ідентичності."
   }
 }

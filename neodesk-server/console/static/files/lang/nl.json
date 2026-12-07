@@ -11820,11 +11820,12 @@
     "neopbx_timeout": "NeoPBX antwoordde niet op tijd.",
     "neopbx_sign_in": "NeoPBX accepteerde het API-token niet.",
     "neopbx_forbidden": "Het API-token van NeoPBX mist een benodigde machtiging.",
-    "neopbx_no_extension": "NeoPBX heeft geen toestel voor je account. Vraag een beheerder het jouwe toe te voegen onder Integraties, NeoPBX.",
+    "neopbx_no_extension": "NeoPBX heeft geen toestel voor je account. Vraag een beheerder het jouwe in te stellen met neodesk neopbx set of via de API.",
     "neopbx_refused": "NeoPBX weigerde het gesprek. Controleer het nummer.",
     "neopbx_bad_answer": "Het antwoord van NeoPBX kon niet worden gelezen.",
     "neopbx_server_failed": "Er ging iets mis bij NeoPBX. Probeer het later opnieuw.",
-    "neopbx_forbidden_people": "Voor het opzoeken van personen is ook de machtiging nodig om accounts te zien."
+    "neopbx_forbidden_people": "Voor het opzoeken van personen is ook de machtiging nodig om accounts te zien.",
+    "neopbx_token_not_full": "Bellen via NeoPBX kan alleen in de webapp of met een API-token met volledige toegang."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12163,7 +12164,7 @@
     "test_ok": "NeoPBX antwoordde in {ms} ms en accepteert het token.",
     "saved": "De NeoPBX-koppeling is opgeslagen.",
     "change_title": "NeoPBX-koppeling wijzigen",
-    "sheet_description": "Maak in NeoPBX een API-token met extension.view, account.view, call.view en call.control. De opzoekprovider NeoDesk in NeoPBX heeft een token van deze console nodig met device.view en user.view.",
+    "sheet_description": "Maak in NeoPBX een API-token met extension.view, account.view, call.view en call.control. De opzoekprovider NeoDesk in NeoPBX heeft een alleen-lezentoken van deze console nodig met device.view en user.view.",
     "address_hint": "Het adres van de NeoPBX-console, zoals https://pbx.example.com.",
     "token_hint": "Wordt verzegeld opgeslagen en alleen naar dit adres gestuurd.",
     "token_keep_hint": "Er is een token opgeslagen. Laat het veld leeg om het te houden; een nieuw adres heeft het opnieuw nodig.",
@@ -12186,10 +12187,12 @@
       "timeout": "NeoPBX antwoordde niet op tijd.",
       "sign_in": "NeoPBX accepteerde het API-token niet.",
       "forbidden": "Het API-token van NeoPBX mist een benodigde machtiging.",
-      "no_extension": "NeoPBX heeft geen toestel voor je account. Vraag een beheerder het jouwe toe te voegen onder Integraties, NeoPBX.",
+      "no_extension": "NeoPBX heeft geen toestel voor je account. Vraag een beheerder het jouwe in te stellen met neodesk neopbx set of via de API.",
       "refused": "NeoPBX weigerde het gesprek. Controleer het nummer.",
       "bad_answer": "Het antwoord van NeoPBX kon niet worden gelezen.",
       "server_failed": "Er ging iets mis bij NeoPBX. Probeer het later opnieuw."
-    }
+    },
+    "match_email": "Toestellen vinden op e-mailadres",
+    "match_email_hint": "Een account zonder handmatig ingesteld toestel krijgt het toestel van het NeoPBX-account met hetzelfde adres, dus je vertrouwt iedereen die hier adressen mag wijzigen en je identiteitsprovider."
   }
 }

@@ -10,6 +10,7 @@ import type { NeoPBXIncomingCall, NeoPBXLink } from '../../../src/lib/api/neopbx
 import { failureKey } from '../../../src/lib/api/neopbx.ts';
 import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
 import NeoPBXSection from '../../../src/lib/integrations/neopbx/NeoPBXSection.svelte';
+import NeoPBXSheet from '../../../src/lib/integrations/neopbx/NeoPBXSheet.svelte';
 import { hostOf, linkBody, linkProblems } from '../../../src/lib/integrations/neopbx/link.ts';
 import IncomingCalls from '../../../src/lib/neopbx/IncomingCalls.svelte';
 import { callerName, visibleCalls } from '../../../src/lib/neopbx/incoming.ts';
@@ -35,38 +36,75 @@ const stored: NeoPBXLink = {
 	enabled: true,
 	url: 'https://pbx.fernhill.example',
 	token_set: true,
-	extensions: {}
+	extensions: {},
+	match_email: false
 };
 
 describe('the sheet', () => {
 	test('a stored token stays for the same host and is needed again for another', () => {
-		expect(linkProblems({ url: 'https://pbx.fernhill.example/', token: '', enabled: true }, stored)).toEqual(
-			{}
-		);
-		expect(linkProblems({ url: 'https://pbx2.fernhill.example', token: '', enabled: true }, stored)).toEqual({
+		expect(
+			linkProblems(
+				{ url: 'https://pbx.fernhill.example/', token: '', enabled: true, matchEmail: false },
+				stored
+			)
+		).toEqual({});
+		expect(
+			linkProblems(
+				{ url: 'https://pbx2.fernhill.example', token: '', enabled: true, matchEmail: false },
+				stored
+			)
+		).toEqual({
 			token: 'token'
 		});
-		expect(linkProblems({ url: 'https://pbx2.fernhill.example', token: '', enabled: false }, stored)).toEqual(
-			{}
-		);
+		expect(
+			linkProblems(
+				{ url: 'https://pbx2.fernhill.example', token: '', enabled: false, matchEmail: false },
+				stored
+			)
+		).toEqual({});
 	});
 
 	test('an address must be http or https, and on needs one', () => {
-		expect(linkProblems({ url: 'ftp://pbx', token: 'x', enabled: false }, stored)).toEqual({
+		expect(linkProblems({ url: 'ftp://pbx', token: 'x', enabled: false, matchEmail: false }, stored)).toEqual(
+			{
+				url: 'address'
+			}
+		);
+		expect(linkProblems({ url: '', token: 'x', enabled: true, matchEmail: false }, stored)).toEqual({
 			url: 'address'
 		});
-		expect(linkProblems({ url: '', token: 'x', enabled: true }, stored)).toEqual({ url: 'address' });
 		expect(hostOf('https://PBX.example:8443/x')).toBe('pbx.example:8443');
 	});
 
 	test('the body carries the token only when one was typed', () => {
-		expect(linkBody({ url: ' https://pbx.fernhill.example ', token: '', enabled: true })).toEqual({
+		expect(
+			linkBody({ url: ' https://pbx.fernhill.example ', token: '', enabled: true, matchEmail: false })
+		).toEqual({
 			url: 'https://pbx.fernhill.example',
-			enabled: true
+			enabled: true,
+			match_email: false
 		});
-		expect(linkBody({ url: 'https://pbx.fernhill.example', token: ' npt_x ', enabled: false }).token).toBe(
-			'npt_x'
+		expect(
+			linkBody({ url: 'https://pbx.fernhill.example', token: ' npt_x ', enabled: false, matchEmail: false })
+				.token
+		).toBe('npt_x');
+	});
+
+	test('matching by e-mail address is off until the box is ticked, and a save sends it', async () => {
+		const fetch = vi.fn(async (_input: string, init: RequestInit = {}) =>
+			json({ ...stored, ...JSON.parse(String(init.body ?? '{}')) })
 		);
+		vi.stubGlobal('fetch', fetch);
+		const onsaved = vi.fn();
+		render(NeoPBXSheet, { link: stored, onclose: () => {}, onsaved });
+		const box = screen.getByRole('checkbox', { name: 'Find extensions by e-mail address' });
+		expect(box).not.toBeChecked();
+		expect(screen.getByText(en.neopbx.match_email_hint)).toBeInTheDocument();
+		await fireEvent.click(box);
+		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+		await waitFor(() => expect(onsaved).toHaveBeenCalled());
+		const put = fetch.mock.calls.find(([, i]) => i?.method === 'PUT');
+		expect(JSON.parse(String(put?.[1]?.body))).toMatchObject({ match_email: true });
 	});
 
 	test('every failure code has its words, an unknown one the unreachable ones', () => {

@@ -11826,11 +11826,12 @@
     "neopbx_timeout": "A NeoPBX nem válaszolt időben.",
     "neopbx_sign_in": "A NeoPBX nem fogadta el az API-tokent.",
     "neopbx_forbidden": "A NeoPBX API-tokenjéből hiányzik egy szükséges jogosultság.",
-    "neopbx_no_extension": "A NeoPBX-ben nincs mellék a fiókjához. Kérje meg egy rendszergazdát, hogy vegye fel az Integrációk, NeoPBX alatt.",
+    "neopbx_no_extension": "A NeoPBX-ben nincs mellék a fiókjához. Kérje meg egy rendszergazdát, hogy állítsa be a neodesk neopbx set paranccsal vagy az API-n keresztül.",
     "neopbx_refused": "A NeoPBX elutasította a hívást. Ellenőrizze a számot.",
     "neopbx_bad_answer": "A NeoPBX válasza nem olvasható.",
     "neopbx_server_failed": "Hiba történt a NeoPBX-ben. Próbálja újra később.",
-    "neopbx_forbidden_people": "A személyek kereséséhez a fiókok megtekintésére vonatkozó jogosultság is kell."
+    "neopbx_forbidden_people": "A személyek kereséséhez a fiókok megtekintésére vonatkozó jogosultság is kell.",
+    "neopbx_token_not_full": "A NeoPBX-en át történő híváshoz a webalkalmazás vagy teljes hozzáférésű API-token kell."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12169,7 +12170,7 @@
     "test_ok": "A NeoPBX {ms} ms alatt válaszolt, és elfogadja a tokent.",
     "saved": "A NeoPBX-kapcsolat mentve.",
     "change_title": "A NeoPBX-kapcsolat módosítása",
-    "sheet_description": "Hozzon létre a NeoPBX-ben egy API-tokent extension.view, account.view, call.view és call.control jogosultsággal. A NeoPBX NeoDesk keresési szolgáltatójának ennek a konzolnak egy device.view és user.view jogosultságú tokenje kell.",
+    "sheet_description": "Hozzon létre a NeoPBX-ben egy API-tokent extension.view, account.view, call.view és call.control jogosultsággal. A NeoPBX NeoDesk keresési szolgáltatójának ennek a konzolnak egy csak olvasható, device.view és user.view jogosultságú tokenje kell.",
     "address_hint": "A NeoPBX-konzol címe, például https://pbx.example.com.",
     "token_hint": "Lezárva tárolódik, és csak erre a címre kerül elküldésre.",
     "token_keep_hint": "Egy token el van mentve. Hagyja üresen a mezőt a megtartásához; új címhez újra meg kell adni.",
@@ -12192,10 +12193,12 @@
       "timeout": "A NeoPBX nem válaszolt időben.",
       "sign_in": "A NeoPBX nem fogadta el az API-tokent.",
       "forbidden": "A NeoPBX API-tokenjéből hiányzik egy szükséges jogosultság.",
-      "no_extension": "A NeoPBX-ben nincs mellék a fiókjához. Kérje meg egy rendszergazdát, hogy vegye fel az Integrációk, NeoPBX alatt.",
+      "no_extension": "A NeoPBX-ben nincs mellék a fiókjához. Kérje meg egy rendszergazdát, hogy állítsa be a neodesk neopbx set paranccsal vagy az API-n keresztül.",
       "refused": "A NeoPBX elutasította a hívást. Ellenőrizze a számot.",
       "bad_answer": "A NeoPBX válasza nem olvasható.",
       "server_failed": "Hiba történt a NeoPBX-ben. Próbálja újra később."
-    }
+    },
+    "match_email": "Mellékek keresése e-mail-cím alapján",
+    "match_email_hint": "A kézzel beállított mellék nélküli fiók az azonos című NeoPBX-fiók mellékét kapja, így megbízik mindenkiben, aki itt címeket módosíthat, és az identitásszolgáltatójában."
   }
 }

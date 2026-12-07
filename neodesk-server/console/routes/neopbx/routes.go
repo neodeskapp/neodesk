@@ -2,12 +2,13 @@
 // (package console/neopbx, docs/neopbx.md):
 //
 //	GET  /api/integrations/neopbx            the settings, the token as set or not (server.config)
-//	PUT  /api/integrations/neopbx            {enabled, url, token, extensions} (server.config)
+//	PUT  /api/integrations/neopbx            {enabled, url, token, extensions, match_email} (server.config)
 //	POST /api/integrations/neopbx/test       ask NeoPBX with the stored settings (server.config)
 //	GET  /api/integrations/neopbx/contacts   ?number= (E.164) or ?q=: people and their computers,
 //	                                         for NeoPBX's lookup provider (device.view and user.view)
 //	GET  /api/integrations/neopbx/me         whether the signed-in person can call, and from which extension
-//	POST /api/integrations/neopbx/call       {number}: a call from the signed-in person's extension
+//	POST /api/integrations/neopbx/call       {number}: a call from the signed-in person's extension;
+//	                                         an API token only with full access
 //	GET  /api/integrations/neopbx/incoming   the calls that ring at the signed-in person's extension now,
 //	                                         with the people the caller's number belongs to
 //
@@ -17,6 +18,7 @@ package neopbx
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"net/http"
 	"strconv"
@@ -24,10 +26,13 @@ import (
 	"sync"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	core "github.com/neodeskapp/neodesk/neodesk-server/console/neopbx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/emailchange"
 )
 
 // Permission is what the settings need.
@@ -108,6 +113,7 @@ type putBody struct {
 	URL        *string            `json:"url"`
 	Token      *string            `json:"token"`
 	Extensions *map[string]string `json:"extensions"`
+	MatchEmail *bool              `json:"match_email"`
 }
 
 func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
@@ -177,6 +183,9 @@ func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
 	if b.Enabled != nil {
 		s.Enabled = *b.Enabled
 	}
+	if b.MatchEmail != nil {
+		s.MatchEmail = *b.MatchEmail
+	}
 	if s.Enabled && (s.URL == "" || s.Token == "") {
 		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.neopbx_incomplete", nil), "incomplete")
 		return
@@ -205,6 +214,9 @@ func changes(a, b core.Settings) string {
 		} else {
 			out = append(out, "token replaced")
 		}
+	}
+	if a.MatchEmail != b.MatchEmail {
+		out = append(out, "e-mail matching "+map[bool]string{true: "on", false: "off"}[b.MatchEmail])
 	}
 	if len(a.Extensions) != len(b.Extensions) {
 		out = append(out, "extensions "+strconv.Itoa(len(b.Extensions)))
@@ -395,8 +407,8 @@ func (h *handlers) contacts(w http.ResponseWriter, r *http.Request) {
 }
 
 // extensionOf finds the signed-in person's extension at NeoPBX, from the
-// settings' entry or by the account's e-mail address, and remembers it a
-// while.
+// settings' entry or, with match_email on, by the account's e-mail
+// address (emailToMatch), and remembers it a while.
 func (h *handlers) extensionOf(ctx context.Context, c *core.Client, s core.Settings, account int64) (id, number string, err error) {
 	h.mu.Lock()
 	if e, ok := h.exts[account]; ok && time.Since(e.at) < extensionFor {
@@ -407,8 +419,14 @@ func (h *handlers) extensionOf(ctx context.Context, c *core.Client, s core.Setti
 	explicit := s.Extensions[strconv.FormatInt(account, 10)]
 	email := ""
 	if explicit == "" {
-		if err := h.d.Store.QueryRow(ctx, "SELECT COALESCE(email, '') FROM users WHERE id = ?", account).Scan(&email); err != nil {
+		if !s.MatchEmail {
+			return "", "", &core.Error{Code: core.FailNoExtension}
+		}
+		if email, err = h.emailToMatch(ctx, account); err != nil {
 			return "", "", err
+		}
+		if email == "" {
+			return "", "", &core.Error{Code: core.FailNoExtension}
 		}
 	}
 	id, number, err = c.ExtensionFor(ctx, explicit, email)
@@ -419,6 +437,58 @@ func (h *handlers) extensionOf(ctx context.Context, c *core.Client, s core.Setti
 	h.exts[account] = extensionEntry{id: id, number: number, at: time.Now()}
 	h.mu.Unlock()
 	return id, number, nil
+}
+
+// emailToMatch is the address an account may find its extension at
+// NeoPBX by, "" when it may not: the account is enabled and has an
+// address, no other enabled account has the same address (in any case),
+// and the address did not take effect without its owner confirming it
+// (the newest email_changed entry about the account that changed more
+// than the case does not end in emailchange.HowUnconfirmed).
+func (h *handlers) emailToMatch(ctx context.Context, account int64) (string, error) {
+	db := h.d.Store
+	enabled := db.Pick("(disabled IS NULL OR disabled = 0)", "(disabled IS NULL OR disabled = FALSE)")
+	var email string
+	err := db.QueryRow(ctx, "SELECT COALESCE(email, '') FROM users WHERE id = ? AND "+enabled, account).Scan(&email)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if email = strings.TrimSpace(email); email == "" {
+		return "", nil
+	}
+	var same int
+	if err := db.QueryRow(ctx, "SELECT COUNT(*) FROM users WHERE "+enabled+" AND LOWER(TRIM(COALESCE(email, ''))) = ?",
+		strings.ToLower(email)).Scan(&same); err != nil {
+		return "", err
+	}
+	if same != 1 {
+		return "", nil
+	}
+	rows, err := db.Query(ctx, "SELECT COALESCE(details, '') FROM audit_log WHERE action = 'email_changed' AND target_user_id = ? ORDER BY id DESC LIMIT 20", account)
+	if err != nil {
+		return "", err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var details string
+		if err := rows.Scan(&details); err != nil {
+			return "", err
+		}
+		if strings.Contains(details, "("+emailchange.HowCaseOnly+")") {
+			continue
+		}
+		if strings.Contains(details, "("+emailchange.HowUnconfirmed+")") {
+			return "", nil
+		}
+		break
+	}
+	if err := rows.Err(); err != nil {
+		return "", err
+	}
+	return email, nil
 }
 
 func (h *handlers) me(w http.ResponseWriter, r *http.Request) {
@@ -471,6 +541,12 @@ func callNumber(raw string) (string, bool) {
 }
 
 func (h *handlers) call(w http.ResponseWriter, r *http.Request) {
+	// A call speaks for the person; a token with chosen permissions, such
+	// as the one NeoPBX's lookup provider holds, may not make one
+	if use := admintoken.FromRequest(r); use != nil && !use.Full {
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.neopbx_token_not_full", nil), access.CodeTokenNotFull)
+		return
+	}
 	var b struct {
 		Number string `json:"number"`
 	}

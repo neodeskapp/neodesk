@@ -11820,11 +11820,12 @@
     "neopbx_timeout": "NeoPBX no respondió a tiempo.",
     "neopbx_sign_in": "NeoPBX no aceptó el token de API.",
     "neopbx_forbidden": "Al token de API de NeoPBX le falta un permiso necesario.",
-    "neopbx_no_extension": "NeoPBX no tiene ninguna extensión para tu cuenta. Pide a un administrador que añada la tuya en Integraciones, NeoPBX.",
+    "neopbx_no_extension": "NeoPBX no tiene ninguna extensión para tu cuenta. Pide a un administrador que asigne la tuya con neodesk neopbx set o con la API.",
     "neopbx_refused": "NeoPBX rechazó la llamada. Comprueba el número.",
     "neopbx_bad_answer": "No se pudo leer la respuesta de NeoPBX.",
     "neopbx_server_failed": "NeoPBX ha fallado. Inténtalo más tarde.",
-    "neopbx_forbidden_people": "Buscar personas también requiere el permiso para ver cuentas."
+    "neopbx_forbidden_people": "Buscar personas también requiere el permiso para ver cuentas.",
+    "neopbx_token_not_full": "Llamar a través de NeoPBX requiere la aplicación web o un token de API con acceso completo."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12163,7 +12164,7 @@
     "test_ok": "NeoPBX respondió en {ms} ms y acepta el token.",
     "saved": "Se guardó la conexión con NeoPBX.",
     "change_title": "Cambiar la conexión con NeoPBX",
-    "sheet_description": "En NeoPBX, crea un token de API con extension.view, account.view, call.view y call.control. El proveedor de búsqueda NeoDesk de NeoPBX necesita un token de esta consola con device.view y user.view.",
+    "sheet_description": "En NeoPBX, crea un token de API con extension.view, account.view, call.view y call.control. El proveedor de búsqueda NeoDesk de NeoPBX necesita un token de solo lectura de esta consola con device.view y user.view.",
     "address_hint": "La dirección de la consola de NeoPBX, como https://pbx.example.com.",
     "token_hint": "Se guarda sellado y solo se envía a esta dirección.",
     "token_keep_hint": "Hay un token guardado. Deja el campo vacío para conservarlo; una dirección nueva lo necesita de nuevo.",
@@ -12186,10 +12187,12 @@
       "timeout": "NeoPBX no respondió a tiempo.",
       "sign_in": "NeoPBX no aceptó el token de API.",
       "forbidden": "Al token de API de NeoPBX le falta un permiso necesario.",
-      "no_extension": "NeoPBX no tiene ninguna extensión para tu cuenta. Pide a un administrador que añada la tuya en Integraciones, NeoPBX.",
+      "no_extension": "NeoPBX no tiene ninguna extensión para tu cuenta. Pide a un administrador que asigne la tuya con neodesk neopbx set o con la API.",
       "refused": "NeoPBX rechazó la llamada. Comprueba el número.",
       "bad_answer": "No se pudo leer la respuesta de NeoPBX.",
       "server_failed": "NeoPBX ha fallado. Inténtalo más tarde."
-    }
+    },
+    "match_email": "Buscar extensiones por dirección de correo",
+    "match_email_hint": "Una cuenta sin extensión asignada a mano recibe la de la cuenta de NeoPBX con la misma dirección, lo que supone confiar en todos los que pueden cambiar direcciones aquí y en tu proveedor de identidad."
   }
 }

@@ -11885,11 +11885,12 @@
     "neopbx_timeout": "NeoPBX neodpověděl včas.",
     "neopbx_sign_in": "NeoPBX nepřijal token API.",
     "neopbx_forbidden": "Tokenu API NeoPBX chybí potřebné oprávnění.",
-    "neopbx_no_extension": "NeoPBX nemá pro váš účet žádnou linku. Požádejte správce, aby ji přidal v části Integrace, NeoPBX.",
+    "neopbx_no_extension": "NeoPBX nemá pro váš účet žádnou linku. Požádejte správce, aby ji nastavil příkazem neodesk neopbx set nebo přes API.",
     "neopbx_refused": "NeoPBX hovor odmítl. Zkontrolujte číslo.",
     "neopbx_bad_answer": "Odpověď NeoPBX nelze přečíst.",
     "neopbx_server_failed": "V NeoPBX došlo k chybě. Zkuste to později.",
-    "neopbx_forbidden_people": "Vyhledávání osob vyžaduje také oprávnění zobrazit účty."
+    "neopbx_forbidden_people": "Vyhledávání osob vyžaduje také oprávnění zobrazit účty.",
+    "neopbx_token_not_full": "Volání přes NeoPBX vyžaduje webovou aplikaci nebo token API s plným přístupem."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12228,7 +12229,7 @@
     "test_ok": "NeoPBX odpověděl za {ms} ms a přijímá token.",
     "saved": "Propojení s NeoPBX bylo uloženo.",
     "change_title": "Změnit propojení s NeoPBX",
-    "sheet_description": "V NeoPBX vytvořte token API s oprávněními extension.view, account.view, call.view a call.control. Poskytovatel vyhledávání NeoDesk v NeoPBX potřebuje token této konzole s device.view a user.view.",
+    "sheet_description": "V NeoPBX vytvořte token API s oprávněními extension.view, account.view, call.view a call.control. Poskytovatel vyhledávání NeoDesk v NeoPBX potřebuje token této konzole jen pro čtení s device.view a user.view.",
     "address_hint": "Adresa konzole NeoPBX, například https://pbx.example.com.",
     "token_hint": "Uloží se zapečetěný a posílá se jen na tuto adresu.",
     "token_keep_hint": "Token je uložen. Ponechte pole prázdné, chcete-li ho zachovat; nová adresa ho potřebuje znovu.",
@@ -12251,10 +12252,12 @@
       "timeout": "NeoPBX neodpověděl včas.",
       "sign_in": "NeoPBX nepřijal token API.",
       "forbidden": "Tokenu API NeoPBX chybí potřebné oprávnění.",
-      "no_extension": "NeoPBX nemá pro váš účet žádnou linku. Požádejte správce, aby ji přidal v části Integrace, NeoPBX.",
+      "no_extension": "NeoPBX nemá pro váš účet žádnou linku. Požádejte správce, aby ji nastavil příkazem neodesk neopbx set nebo přes API.",
       "refused": "NeoPBX hovor odmítl. Zkontrolujte číslo.",
       "bad_answer": "Odpověď NeoPBX nelze přečíst.",
       "server_failed": "V NeoPBX došlo k chybě. Zkuste to později."
-    }
+    },
+    "match_email": "Hledat linky podle e-mailové adresy",
+    "match_email_hint": "Účet bez ručně nastavené linky dostane linku účtu NeoPBX se stejnou adresou, takže důvěřujete všem, kdo tu smějí měnit adresy, a svému poskytovateli identity."
   }
 }

@@ -9,6 +9,7 @@ export interface LinkValues {
 	url: string;
 	token: string;
 	enabled: boolean;
+	matchEmail: boolean;
 }
 
 /** The host of an address with its port, in lower case; '' when it does not read. */
@@ -33,7 +34,7 @@ export function linkProblems(v: LinkValues, before: NeoPBXLink): Partial<Record<
 
 /** The body of a save: the token only when one was typed. */
 export function linkBody(v: LinkValues): NeoPBXLinkInput {
-	const body: NeoPBXLinkInput = { url: v.url.trim(), enabled: v.enabled };
+	const body: NeoPBXLinkInput = { url: v.url.trim(), enabled: v.enabled, match_email: v.matchEmail };
 	if (v.token.trim()) body.token = v.token.trim();
 	return body;
 }

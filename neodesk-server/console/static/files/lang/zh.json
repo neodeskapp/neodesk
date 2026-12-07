@@ -11820,11 +11820,12 @@
     "neopbx_timeout": "NeoPBX 未及时响应。",
     "neopbx_sign_in": "NeoPBX 不接受该 API 令牌。",
     "neopbx_forbidden": "NeoPBX 的 API 令牌缺少所需的权限。",
-    "neopbx_no_extension": "NeoPBX 没有你账号的分机。请管理员在“集成”的 NeoPBX 中添加。",
+    "neopbx_no_extension": "NeoPBX 没有你账号的分机。请管理员用 neodesk neopbx set 或 API 设置。",
     "neopbx_refused": "NeoPBX 拒绝了此通话。请检查号码。",
     "neopbx_bad_answer": "无法读取 NeoPBX 的响应。",
     "neopbx_server_failed": "NeoPBX 出错。请稍后再试。",
-    "neopbx_forbidden_people": "查询人员还需要查看账号的权限。"
+    "neopbx_forbidden_people": "查询人员还需要查看账号的权限。",
+    "neopbx_token_not_full": "通过 NeoPBX 拨号需要使用网页应用或具有完全访问权限的 API 令牌。"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12163,7 +12164,7 @@
     "test_ok": "NeoPBX 在 {ms} 毫秒内响应并接受令牌。",
     "saved": "已保存 NeoPBX 链接。",
     "change_title": "更改 NeoPBX 链接",
-    "sheet_description": "请在 NeoPBX 创建具有 extension.view、account.view、call.view 和 call.control 的 API 令牌。NeoPBX 的查询提供方 NeoDesk 需要此控制台具有 device.view 和 user.view 的令牌。",
+    "sheet_description": "请在 NeoPBX 创建具有 extension.view、account.view、call.view 和 call.control 的 API 令牌。NeoPBX 的查询提供方 NeoDesk 需要此控制台只读且具有 device.view 和 user.view 的令牌。",
     "address_hint": "NeoPBX 控制台的地址，例如 https://pbx.example.com。",
     "token_hint": "以密封方式保存，只会发送到此地址。",
     "token_keep_hint": "已保存令牌。留空即可保留；新地址需要重新输入。",
@@ -12186,10 +12187,12 @@
       "timeout": "NeoPBX 未及时响应。",
       "sign_in": "NeoPBX 不接受该 API 令牌。",
       "forbidden": "NeoPBX 的 API 令牌缺少所需的权限。",
-      "no_extension": "NeoPBX 没有你账号的分机。请管理员在“集成”的 NeoPBX 中添加。",
+      "no_extension": "NeoPBX 没有你账号的分机。请管理员用 neodesk neopbx set 或 API 设置。",
       "refused": "NeoPBX 拒绝了此通话。请检查号码。",
       "bad_answer": "无法读取 NeoPBX 的响应。",
       "server_failed": "NeoPBX 出错。请稍后再试。"
-    }
+    },
+    "match_email": "按电子邮件地址查找分机",
+    "match_email_hint": "未手动设置分机的账号会获得相同地址的 NeoPBX 账号的分机，这意味着你信任所有可在此更改地址的人以及你的身份提供方。"
   }
 }

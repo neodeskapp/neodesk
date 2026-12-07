@@ -12358,7 +12358,7 @@
   {
    "name": "neopbx set",
    "summary": "Change the link to a NeoPBX phone system.",
-   "description": "Flags left out keep their value. The token is write-only and bound to the address's host: an address on another host removes it. The link can be on only with an address and a token. Extensions by account id go in with --data.",
+   "description": "Flags left out keep their value. The token is write-only and bound to the address's host: an address on another host removes it. The link can be on only with an address and a token. Extensions by account id go in with --data. --match-email true lets accounts without one find their extension by e-mail address, which trusts everyone who may set addresses here and the identity provider.",
    "route": "PUT /api/integrations/neopbx",
    "flags": [
     {
@@ -12381,6 +12381,13 @@
      "help": "an API token of NeoPBX with extension.view, account.view, call.view and call.control",
      "secret": true,
      "field": "token"
+    },
+    {
+     "name": "match-email",
+     "in": "body",
+     "type": "bool",
+     "help": "true finds the extension of an account without one set by hand by its e-mail address; off by default",
+     "field": "match_email"
     }
    ],
    "permission": "server.config",
@@ -12436,6 +12443,7 @@
   {
    "name": "neopbx call",
    "summary": "Call a number from your extension at NeoPBX: your phones ring first.",
+   "description": "An API token needs full access.",
    "route": "POST /api/integrations/neopbx/call",
    "flags": [
     {

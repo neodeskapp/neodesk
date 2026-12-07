@@ -11820,11 +11820,12 @@
     "neopbx_timeout": "NeoPBX hat nicht rechtzeitig geantwortet.",
     "neopbx_sign_in": "NeoPBX hat das API-Token nicht angenommen.",
     "neopbx_forbidden": "Dem API-Token von NeoPBX fehlt eine Berechtigung, die dafür nötig ist.",
-    "neopbx_no_extension": "NeoPBX hat keine Nebenstelle für dein Konto. Bitte eine Admin-Person, deine Nebenstelle unter Integrationen, NeoPBX einzutragen.",
+    "neopbx_no_extension": "NeoPBX hat keine Nebenstelle für dein Konto. Bitte eine Admin-Person, deine Nebenstelle mit neodesk neopbx set oder über die API einzutragen.",
     "neopbx_refused": "NeoPBX hat den Anruf abgelehnt. Prüfe die Nummer.",
     "neopbx_bad_answer": "Die Antwort von NeoPBX konnte nicht gelesen werden.",
     "neopbx_server_failed": "Bei NeoPBX ist ein Fehler aufgetreten. Versuche es später noch einmal.",
-    "neopbx_forbidden_people": "Um Personen nachzuschlagen, brauchst du auch die Berechtigung, Konten zu sehen."
+    "neopbx_forbidden_people": "Um Personen nachzuschlagen, brauchst du auch die Berechtigung, Konten zu sehen.",
+    "neopbx_token_not_full": "Anrufe über NeoPBX gehen nur in der Web-App oder mit einem API-Token mit Vollzugriff."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12163,7 +12164,7 @@
     "test_ok": "NeoPBX hat in {ms} ms geantwortet und nimmt das Token an.",
     "saved": "Die NeoPBX-Verbindung wurde gespeichert.",
     "change_title": "NeoPBX-Verbindung ändern",
-    "sheet_description": "Erstelle in NeoPBX ein API-Token mit extension.view, account.view, call.view und call.control. Der Lookup-Anbieter NeoDesk in NeoPBX braucht ein Token dieser Konsole mit device.view und user.view.",
+    "sheet_description": "Erstelle in NeoPBX ein API-Token mit extension.view, account.view, call.view und call.control. Der Lookup-Anbieter NeoDesk in NeoPBX braucht ein Token dieser Konsole, das nur lesen darf, mit device.view und user.view.",
     "address_hint": "Die Adresse der NeoPBX-Konsole, zum Beispiel https://pbx.example.com.",
     "token_hint": "Wird versiegelt gespeichert und nur an diese Adresse gesendet.",
     "token_keep_hint": "Ein Token ist gespeichert. Lass das Feld leer, um es zu behalten; eine neue Adresse braucht es noch einmal.",
@@ -12186,10 +12187,12 @@
       "timeout": "NeoPBX hat nicht rechtzeitig geantwortet.",
       "sign_in": "NeoPBX hat das API-Token nicht angenommen.",
       "forbidden": "Dem API-Token von NeoPBX fehlt eine Berechtigung, die dafür nötig ist.",
-      "no_extension": "NeoPBX hat keine Nebenstelle für dein Konto. Bitte eine Admin-Person, deine Nebenstelle unter Integrationen, NeoPBX einzutragen.",
+      "no_extension": "NeoPBX hat keine Nebenstelle für dein Konto. Bitte eine Admin-Person, deine Nebenstelle mit neodesk neopbx set oder über die API einzutragen.",
       "refused": "NeoPBX hat den Anruf abgelehnt. Prüfe die Nummer.",
       "bad_answer": "Die Antwort von NeoPBX konnte nicht gelesen werden.",
       "server_failed": "Bei NeoPBX ist ein Fehler aufgetreten. Versuche es später noch einmal."
-    }
+    },
+    "match_email": "Nebenstellen über die E-Mail-Adresse finden",
+    "match_email_hint": "Ein Konto ohne von Hand gesetzte Nebenstelle bekommt die des NeoPBX-Kontos mit derselben Adresse; damit vertraust du allen, die hier Adressen ändern dürfen, und deinem Identitätsanbieter."
   }
 }

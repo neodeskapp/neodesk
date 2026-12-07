@@ -11824,11 +11824,12 @@
     "neopbx_timeout": "NeoPBX n'a pas répondu à temps.",
     "neopbx_sign_in": "NeoPBX n'a pas accepté le jeton d'API.",
     "neopbx_forbidden": "Il manque au jeton d'API de NeoPBX une autorisation nécessaire.",
-    "neopbx_no_extension": "NeoPBX n'a aucun poste pour votre compte. Demandez à un administrateur d'ajouter le vôtre dans Intégrations, NeoPBX.",
+    "neopbx_no_extension": "NeoPBX n'a aucun poste pour votre compte. Demandez à un administrateur de définir le vôtre avec neodesk neopbx set ou l'API.",
     "neopbx_refused": "NeoPBX a refusé l'appel. Vérifiez le numéro.",
     "neopbx_bad_answer": "La réponse de NeoPBX est illisible.",
     "neopbx_server_failed": "NeoPBX a rencontré une erreur. Réessayez plus tard.",
-    "neopbx_forbidden_people": "La recherche de personnes demande aussi l'autorisation de voir les comptes."
+    "neopbx_forbidden_people": "La recherche de personnes demande aussi l'autorisation de voir les comptes.",
+    "neopbx_token_not_full": "Appeler via NeoPBX nécessite l'application web ou un jeton d'API avec accès complet."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12167,7 +12168,7 @@
     "test_ok": "NeoPBX a répondu en {ms} ms et accepte le jeton.",
     "saved": "La liaison NeoPBX a été enregistrée.",
     "change_title": "Modifier la liaison NeoPBX",
-    "sheet_description": "Dans NeoPBX, créez un jeton d'API avec extension.view, account.view, call.view et call.control. Le fournisseur de recherche NeoDesk de NeoPBX a besoin d'un jeton de cette console avec device.view et user.view.",
+    "sheet_description": "Dans NeoPBX, créez un jeton d'API avec extension.view, account.view, call.view et call.control. Le fournisseur de recherche NeoDesk de NeoPBX a besoin d'un jeton en lecture seule de cette console avec device.view et user.view.",
     "address_hint": "L'adresse de la console NeoPBX, par exemple https://pbx.example.com.",
     "token_hint": "Enregistré scellé et envoyé uniquement à cette adresse.",
     "token_keep_hint": "Un jeton est enregistré. Laissez le champ vide pour le garder ; une nouvelle adresse en a de nouveau besoin.",
@@ -12190,10 +12191,12 @@
       "timeout": "NeoPBX n'a pas répondu à temps.",
       "sign_in": "NeoPBX n'a pas accepté le jeton d'API.",
       "forbidden": "Il manque au jeton d'API de NeoPBX une autorisation nécessaire.",
-      "no_extension": "NeoPBX n'a aucun poste pour votre compte. Demandez à un administrateur d'ajouter le vôtre dans Intégrations, NeoPBX.",
+      "no_extension": "NeoPBX n'a aucun poste pour votre compte. Demandez à un administrateur de définir le vôtre avec neodesk neopbx set ou l'API.",
       "refused": "NeoPBX a refusé l'appel. Vérifiez le numéro.",
       "bad_answer": "La réponse de NeoPBX est illisible.",
       "server_failed": "NeoPBX a rencontré une erreur. Réessayez plus tard."
-    }
+    },
+    "match_email": "Trouver les postes par adresse e-mail",
+    "match_email_hint": "Un compte sans poste défini à la main reçoit celui du compte NeoPBX de même adresse, ce qui revient à faire confiance à tous ceux qui peuvent changer les adresses ici et à votre fournisseur d'identité."
   }
 }

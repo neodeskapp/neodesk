@@ -11826,11 +11826,12 @@
     "neopbx_timeout": "NeoPBX ने समय पर उत्तर नहीं दिया।",
     "neopbx_sign_in": "NeoPBX ने API टोकन स्वीकार नहीं किया।",
     "neopbx_forbidden": "NeoPBX के API टोकन में इसके लिए ज़रूरी अनुमति नहीं है।",
-    "neopbx_no_extension": "NeoPBX में आपके खाते के लिए कोई एक्सटेंशन नहीं है। किसी व्यवस्थापक से इंटीग्रेशन, NeoPBX में अपना एक्सटेंशन जोड़ने को कहें।",
+    "neopbx_no_extension": "NeoPBX में आपके खाते के लिए कोई एक्सटेंशन नहीं है। किसी व्यवस्थापक से neodesk neopbx set या API से अपना एक्सटेंशन सेट करने को कहें।",
     "neopbx_refused": "NeoPBX ने कॉल अस्वीकार कर दी। नंबर जाँचें।",
     "neopbx_bad_answer": "NeoPBX का उत्तर पढ़ा नहीं जा सका।",
     "neopbx_server_failed": "NeoPBX में त्रुटि हुई। बाद में फिर से कोशिश करें।",
-    "neopbx_forbidden_people": "लोगों को खोजने के लिए खाते देखने की अनुमति भी चाहिए।"
+    "neopbx_forbidden_people": "लोगों को खोजने के लिए खाते देखने की अनुमति भी चाहिए।",
+    "neopbx_token_not_full": "NeoPBX से कॉल करने के लिए वेब ऐप या पूरी पहुँच वाला API टोकन चाहिए।"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12169,7 +12170,7 @@
     "test_ok": "NeoPBX ने {ms} ms में उत्तर दिया और टोकन स्वीकार करता है।",
     "saved": "NeoPBX लिंक सहेजा गया।",
     "change_title": "NeoPBX लिंक बदलें",
-    "sheet_description": "NeoPBX में extension.view, account.view, call.view और call.control वाला API टोकन बनाएँ। NeoPBX के लुकअप प्रदाता NeoDesk को इस कंसोल का device.view और user.view वाला टोकन चाहिए।",
+    "sheet_description": "NeoPBX में extension.view, account.view, call.view और call.control वाला API टोकन बनाएँ। NeoPBX के लुकअप प्रदाता NeoDesk को इस कंसोल का सिर्फ़ पढ़ने वाला, device.view और user.view वाला टोकन चाहिए।",
     "address_hint": "NeoPBX कंसोल का पता, जैसे https://pbx.example.com।",
     "token_hint": "सील करके सहेजा जाता है और केवल इसी पते पर भेजा जाता है।",
     "token_keep_hint": "एक टोकन सहेजा हुआ है। उसे रखने के लिए फ़ील्ड खाली छोड़ें; नए पते के लिए फिर से चाहिए।",
@@ -12192,10 +12193,12 @@
       "timeout": "NeoPBX ने समय पर उत्तर नहीं दिया।",
       "sign_in": "NeoPBX ने API टोकन स्वीकार नहीं किया।",
       "forbidden": "NeoPBX के API टोकन में इसके लिए ज़रूरी अनुमति नहीं है।",
-      "no_extension": "NeoPBX में आपके खाते के लिए कोई एक्सटेंशन नहीं है। किसी व्यवस्थापक से इंटीग्रेशन, NeoPBX में अपना एक्सटेंशन जोड़ने को कहें।",
+      "no_extension": "NeoPBX में आपके खाते के लिए कोई एक्सटेंशन नहीं है। किसी व्यवस्थापक से neodesk neopbx set या API से अपना एक्सटेंशन सेट करने को कहें।",
       "refused": "NeoPBX ने कॉल अस्वीकार कर दी। नंबर जाँचें।",
       "bad_answer": "NeoPBX का उत्तर पढ़ा नहीं जा सका।",
       "server_failed": "NeoPBX में त्रुटि हुई। बाद में फिर से कोशिश करें।"
-    }
+    },
+    "match_email": "ईमेल पते से एक्सटेंशन खोजें",
+    "match_email_hint": "जिस खाते का एक्सटेंशन हाथ से सेट नहीं है, उसे उसी पते वाले NeoPBX खाते का एक्सटेंशन मिलता है, यानी आप यहाँ पते बदल सकने वाले सभी लोगों और अपने पहचान प्रदाता पर भरोसा करते हैं।"
   }
 }

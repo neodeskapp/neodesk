@@ -11820,11 +11820,12 @@
     "neopbx_timeout": "NeoPBX가 제시간에 응답하지 않았습니다.",
     "neopbx_sign_in": "NeoPBX가 API 토큰을 받아들이지 않았습니다.",
     "neopbx_forbidden": "NeoPBX API 토큰에 필요한 권한이 없습니다.",
-    "neopbx_no_extension": "NeoPBX에 계정의 내선 번호가 없습니다. 관리자에게 통합, NeoPBX에서 추가해 달라고 요청하세요.",
+    "neopbx_no_extension": "NeoPBX에 계정의 내선 번호가 없습니다. 관리자에게 neodesk neopbx set 또는 API로 설정해 달라고 요청하세요.",
     "neopbx_refused": "NeoPBX가 통화를 거부했습니다. 번호를 확인하세요.",
     "neopbx_bad_answer": "NeoPBX의 응답을 읽을 수 없습니다.",
     "neopbx_server_failed": "NeoPBX에서 오류가 발생했습니다. 나중에 다시 시도하세요.",
-    "neopbx_forbidden_people": "사람을 조회하려면 계정을 볼 권한도 필요합니다."
+    "neopbx_forbidden_people": "사람을 조회하려면 계정을 볼 권한도 필요합니다.",
+    "neopbx_token_not_full": "NeoPBX를 통한 전화에는 웹 앱 또는 전체 접근 권한의 API 토큰이 필요합니다."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12163,7 +12164,7 @@
     "test_ok": "NeoPBX가 {ms}ms 만에 응답했고 토큰을 받아들입니다.",
     "saved": "NeoPBX 연결을 저장했습니다.",
     "change_title": "NeoPBX 연결 변경",
-    "sheet_description": "NeoPBX에서 extension.view, account.view, call.view, call.control 권한의 API 토큰을 만드세요. NeoPBX의 조회 제공자 NeoDesk에는 이 콘솔의 device.view 및 user.view 권한 토큰이 필요합니다.",
+    "sheet_description": "NeoPBX에서 extension.view, account.view, call.view, call.control 권한의 API 토큰을 만드세요. NeoPBX의 조회 제공자 NeoDesk에는 이 콘솔의 읽기 전용 device.view 및 user.view 권한 토큰이 필요합니다.",
     "address_hint": "NeoPBX 콘솔 주소(예: https://pbx.example.com).",
     "token_hint": "봉인되어 저장되며 이 주소로만 전송됩니다.",
     "token_keep_hint": "토큰이 저장되어 있습니다. 유지하려면 비워 두세요. 새 주소에는 다시 입력해야 합니다.",
@@ -12186,10 +12187,12 @@
       "timeout": "NeoPBX가 제시간에 응답하지 않았습니다.",
       "sign_in": "NeoPBX가 API 토큰을 받아들이지 않았습니다.",
       "forbidden": "NeoPBX API 토큰에 필요한 권한이 없습니다.",
-      "no_extension": "NeoPBX에 계정의 내선 번호가 없습니다. 관리자에게 통합, NeoPBX에서 추가해 달라고 요청하세요.",
+      "no_extension": "NeoPBX에 계정의 내선 번호가 없습니다. 관리자에게 neodesk neopbx set 또는 API로 설정해 달라고 요청하세요.",
       "refused": "NeoPBX가 통화를 거부했습니다. 번호를 확인하세요.",
       "bad_answer": "NeoPBX의 응답을 읽을 수 없습니다.",
       "server_failed": "NeoPBX에서 오류가 발생했습니다. 나중에 다시 시도하세요."
-    }
+    },
+    "match_email": "이메일 주소로 내선 번호 찾기",
+    "match_email_hint": "내선 번호를 직접 설정하지 않은 계정은 같은 주소의 NeoPBX 계정 내선 번호를 받으며, 이는 여기서 주소를 바꿀 수 있는 모든 사람과 ID 공급자를 신뢰한다는 뜻입니다."
   }
 }

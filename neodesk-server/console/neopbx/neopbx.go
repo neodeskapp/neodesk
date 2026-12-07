@@ -44,9 +44,13 @@ type Settings struct {
 	// Token is NeoPBX's API token, sealed.
 	Token string `json:"token"`
 	// Extensions maps a console account's id to an extension number at
-	// NeoPBX. An account without an entry is matched by its e-mail
-	// address.
+	// NeoPBX.
 	Extensions map[string]string `json:"extensions"`
+	// MatchEmail lets an account without an entry in Extensions take the
+	// extension of the NeoPBX account with its e-mail address (MatchEmail
+	// in match.go). Off by default: it trusts everyone who may set an
+	// account's address here, and the identity provider.
+	MatchEmail bool `json:"match_email"`
 }
 
 // View is what the routes answer: the secrets only as set or not.
@@ -55,6 +59,7 @@ type View struct {
 	URL        string            `json:"url"`
 	TokenSet   bool              `json:"token_set"`
 	Extensions map[string]string `json:"extensions"`
+	MatchEmail bool              `json:"match_email"`
 }
 
 // ViewOf is the answer for s.
@@ -63,7 +68,7 @@ func ViewOf(s Settings) View {
 	if ext == nil {
 		ext = map[string]string{}
 	}
-	return View{Enabled: s.Enabled, URL: s.URL, TokenSet: s.Token != "", Extensions: ext}
+	return View{Enabled: s.Enabled, URL: s.URL, TokenSet: s.Token != "", Extensions: ext, MatchEmail: s.MatchEmail}
 }
 
 // Load reads the settings; a server without them has the zero value.

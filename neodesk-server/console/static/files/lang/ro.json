@@ -11891,11 +11891,12 @@
     "neopbx_timeout": "NeoPBX nu a răspuns la timp.",
     "neopbx_sign_in": "NeoPBX nu a acceptat tokenul API.",
     "neopbx_forbidden": "Tokenului API NeoPBX îi lipsește o permisiune necesară.",
-    "neopbx_no_extension": "NeoPBX nu are niciun interior pentru contul dvs. Cereți unui administrator să îl adauge la Integrări, NeoPBX.",
+    "neopbx_no_extension": "NeoPBX nu are niciun interior pentru contul dvs. Cereți unui administrator să îl seteze cu neodesk neopbx set sau prin API.",
     "neopbx_refused": "NeoPBX a refuzat apelul. Verificați numărul.",
     "neopbx_bad_answer": "Răspunsul NeoPBX nu a putut fi citit.",
     "neopbx_server_failed": "NeoPBX a eșuat. Încercați din nou mai târziu.",
-    "neopbx_forbidden_people": "Căutarea persoanelor necesită și permisiunea de a vedea conturile."
+    "neopbx_forbidden_people": "Căutarea persoanelor necesită și permisiunea de a vedea conturile.",
+    "neopbx_token_not_full": "Apelurile prin NeoPBX necesită aplicația web sau un token API cu acces complet."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12234,7 +12235,7 @@
     "test_ok": "NeoPBX a răspuns în {ms} ms și acceptă tokenul.",
     "saved": "Legătura NeoPBX a fost salvată.",
     "change_title": "Modifică legătura NeoPBX",
-    "sheet_description": "În NeoPBX, creați un token API cu extension.view, account.view, call.view și call.control. Furnizorul de căutare NeoDesk din NeoPBX are nevoie de un token al acestei console cu device.view și user.view.",
+    "sheet_description": "În NeoPBX, creați un token API cu extension.view, account.view, call.view și call.control. Furnizorul de căutare NeoDesk din NeoPBX are nevoie de un token doar pentru citire al acestei console cu device.view și user.view.",
     "address_hint": "Adresa consolei NeoPBX, de exemplu https://pbx.example.com.",
     "token_hint": "Este salvat sigilat și trimis doar la această adresă.",
     "token_keep_hint": "Un token este salvat. Lăsați câmpul gol pentru a-l păstra; o adresă nouă are nevoie de el din nou.",
@@ -12257,10 +12258,12 @@
       "timeout": "NeoPBX nu a răspuns la timp.",
       "sign_in": "NeoPBX nu a acceptat tokenul API.",
       "forbidden": "Tokenului API NeoPBX îi lipsește o permisiune necesară.",
-      "no_extension": "NeoPBX nu are niciun interior pentru contul dvs. Cereți unui administrator să îl adauge la Integrări, NeoPBX.",
+      "no_extension": "NeoPBX nu are niciun interior pentru contul dvs. Cereți unui administrator să îl seteze cu neodesk neopbx set sau prin API.",
       "refused": "NeoPBX a refuzat apelul. Verificați numărul.",
       "bad_answer": "Răspunsul NeoPBX nu a putut fi citit.",
       "server_failed": "NeoPBX a eșuat. Încercați din nou mai târziu."
-    }
+    },
+    "match_email": "Găsește interioarele după adresa de e-mail",
+    "match_email_hint": "Un cont fără interior setat manual primește interiorul contului NeoPBX cu aceeași adresă, deci aveți încredere în toți cei care pot schimba adrese aici și în furnizorul dvs. de identitate."
   }
 }

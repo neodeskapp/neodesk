@@ -11826,11 +11826,12 @@
     "neopbx_timeout": "NeoPBX ei vastannut ajoissa.",
     "neopbx_sign_in": "NeoPBX ei hyväksynyt API-tunnusta.",
     "neopbx_forbidden": "NeoPBX:n API-tunnukselta puuttuu tarvittava oikeus.",
-    "neopbx_no_extension": "NeoPBX:ssä ei ole alanumeroa tilillesi. Pyydä ylläpitäjää lisäämään se kohdassa Integraatiot, NeoPBX.",
+    "neopbx_no_extension": "NeoPBX:ssä ei ole alanumeroa tilillesi. Pyydä ylläpitäjää asettamaan se komennolla neodesk neopbx set tai API:n kautta.",
     "neopbx_refused": "NeoPBX hylkäsi puhelun. Tarkista numero.",
     "neopbx_bad_answer": "NeoPBX:n vastausta ei voitu lukea.",
     "neopbx_server_failed": "NeoPBX:ssä tapahtui virhe. Yritä myöhemmin uudelleen.",
-    "neopbx_forbidden_people": "Henkilöiden haku vaatii myös oikeuden nähdä tilit."
+    "neopbx_forbidden_people": "Henkilöiden haku vaatii myös oikeuden nähdä tilit.",
+    "neopbx_token_not_full": "Soittaminen NeoPBX:n kautta vaatii verkkosovelluksen tai API-tunnuksen täysillä oikeuksilla."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12169,7 +12170,7 @@
     "test_ok": "NeoPBX vastasi {ms} ms:ssa ja hyväksyy tunnuksen.",
     "saved": "NeoPBX-yhteys tallennettiin.",
     "change_title": "Muuta NeoPBX-yhteyttä",
-    "sheet_description": "Luo NeoPBX:ssä API-tunnus oikeuksilla extension.view, account.view, call.view ja call.control. NeoPBX:n hakupalvelu NeoDesk tarvitsee tämän konsolin tunnuksen oikeuksilla device.view ja user.view.",
+    "sheet_description": "Luo NeoPBX:ssä API-tunnus oikeuksilla extension.view, account.view, call.view ja call.control. NeoPBX:n hakupalvelu NeoDesk tarvitsee tämän konsolin vain luku -tunnuksen oikeuksilla device.view ja user.view.",
     "address_hint": "NeoPBX-konsolin osoite, esimerkiksi https://pbx.example.com.",
     "token_hint": "Tallennetaan sinetöitynä ja lähetetään vain tähän osoitteeseen.",
     "token_keep_hint": "Tunnus on tallennettu. Jätä kenttä tyhjäksi säilyttääksesi sen; uusi osoite tarvitsee sen uudelleen.",
@@ -12192,10 +12193,12 @@
       "timeout": "NeoPBX ei vastannut ajoissa.",
       "sign_in": "NeoPBX ei hyväksynyt API-tunnusta.",
       "forbidden": "NeoPBX:n API-tunnukselta puuttuu tarvittava oikeus.",
-      "no_extension": "NeoPBX:ssä ei ole alanumeroa tilillesi. Pyydä ylläpitäjää lisäämään se kohdassa Integraatiot, NeoPBX.",
+      "no_extension": "NeoPBX:ssä ei ole alanumeroa tilillesi. Pyydä ylläpitäjää asettamaan se komennolla neodesk neopbx set tai API:n kautta.",
       "refused": "NeoPBX hylkäsi puhelun. Tarkista numero.",
       "bad_answer": "NeoPBX:n vastausta ei voitu lukea.",
       "server_failed": "NeoPBX:ssä tapahtui virhe. Yritä myöhemmin uudelleen."
-    }
+    },
+    "match_email": "Etsi alanumerot sähköpostiosoitteen perusteella",
+    "match_email_hint": "Tili, jolle ei ole asetettu alanumeroa käsin, saa saman osoitteen NeoPBX-tilin alanumeron, jolloin luotat kaikkiin, jotka saavat muuttaa osoitteita täällä, ja identiteetintarjoajaasi."
   }
 }

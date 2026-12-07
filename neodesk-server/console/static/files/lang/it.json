@@ -11820,11 +11820,12 @@
     "neopbx_timeout": "NeoPBX non ha risposto in tempo.",
     "neopbx_sign_in": "NeoPBX non ha accettato il token API.",
     "neopbx_forbidden": "Al token API di NeoPBX manca un permesso necessario.",
-    "neopbx_no_extension": "NeoPBX non ha un interno per il tuo account. Chiedi a un amministratore di aggiungerlo in Integrazioni, NeoPBX.",
+    "neopbx_no_extension": "NeoPBX non ha un interno per il tuo account. Chiedi a un amministratore di impostarlo con neodesk neopbx set o tramite l'API.",
     "neopbx_refused": "NeoPBX ha rifiutato la chiamata. Controlla il numero.",
     "neopbx_bad_answer": "Impossibile leggere la risposta di NeoPBX.",
     "neopbx_server_failed": "Si è verificato un errore in NeoPBX. Riprova più tardi.",
-    "neopbx_forbidden_people": "Per cercare persone serve anche il permesso di vedere gli account."
+    "neopbx_forbidden_people": "Per cercare persone serve anche il permesso di vedere gli account.",
+    "neopbx_token_not_full": "Per chiamare tramite NeoPBX serve l'app web o un token API con accesso completo."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12163,7 +12164,7 @@
     "test_ok": "NeoPBX ha risposto in {ms} ms e accetta il token.",
     "saved": "Il collegamento a NeoPBX è stato salvato.",
     "change_title": "Modifica il collegamento a NeoPBX",
-    "sheet_description": "In NeoPBX crea un token API con extension.view, account.view, call.view e call.control. Il provider di ricerca NeoDesk di NeoPBX ha bisogno di un token di questa console con device.view e user.view.",
+    "sheet_description": "In NeoPBX crea un token API con extension.view, account.view, call.view e call.control. Il provider di ricerca NeoDesk di NeoPBX ha bisogno di un token di sola lettura di questa console con device.view e user.view.",
     "address_hint": "L'indirizzo della console NeoPBX, ad esempio https://pbx.example.com.",
     "token_hint": "Salvato sigillato e inviato solo a questo indirizzo.",
     "token_keep_hint": "È salvato un token. Lascia vuoto il campo per mantenerlo; un nuovo indirizzo lo richiede di nuovo.",
@@ -12186,10 +12187,12 @@
       "timeout": "NeoPBX non ha risposto in tempo.",
       "sign_in": "NeoPBX non ha accettato il token API.",
       "forbidden": "Al token API di NeoPBX manca un permesso necessario.",
-      "no_extension": "NeoPBX non ha un interno per il tuo account. Chiedi a un amministratore di aggiungerlo in Integrazioni, NeoPBX.",
+      "no_extension": "NeoPBX non ha un interno per il tuo account. Chiedi a un amministratore di impostarlo con neodesk neopbx set o tramite l'API.",
       "refused": "NeoPBX ha rifiutato la chiamata. Controlla il numero.",
       "bad_answer": "Impossibile leggere la risposta di NeoPBX.",
       "server_failed": "Si è verificato un errore in NeoPBX. Riprova più tardi."
-    }
+    },
+    "match_email": "Trova gli interni tramite l'indirizzo e-mail",
+    "match_email_hint": "Un account senza interno impostato a mano riceve quello dell'account NeoPBX con lo stesso indirizzo, quindi ti fidi di chiunque possa cambiare gli indirizzi qui e del tuo provider di identità."
   }
 }

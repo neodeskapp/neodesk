@@ -11826,11 +11826,12 @@
     "neopbx_timeout": "NeoPBX svarede ikke i tide.",
     "neopbx_sign_in": "NeoPBX accepterede ikke API-tokenet.",
     "neopbx_forbidden": "NeoPBX' API-token mangler en nødvendig tilladelse.",
-    "neopbx_no_extension": "NeoPBX har intet lokalnummer til din konto. Bed en administrator om at tilføje dit under Integrationer, NeoPBX.",
+    "neopbx_no_extension": "NeoPBX har intet lokalnummer til din konto. Bed en administrator om at angive dit med neodesk neopbx set eller via API'et.",
     "neopbx_refused": "NeoPBX afviste opkaldet. Kontrollér nummeret.",
     "neopbx_bad_answer": "Svaret fra NeoPBX kunne ikke læses.",
     "neopbx_server_failed": "NeoPBX fejlede. Prøv igen senere.",
-    "neopbx_forbidden_people": "Opslag af personer kræver også tilladelse til at se konti."
+    "neopbx_forbidden_people": "Opslag af personer kræver også tilladelse til at se konti.",
+    "neopbx_token_not_full": "Opkald via NeoPBX kræver webappen eller et API-token med fuld adgang."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12169,7 +12170,7 @@
     "test_ok": "NeoPBX svarede på {ms} ms og accepterer tokenet.",
     "saved": "NeoPBX-forbindelsen blev gemt.",
     "change_title": "Ændr NeoPBX-forbindelsen",
-    "sheet_description": "Opret i NeoPBX et API-token med extension.view, account.view, call.view og call.control. Opslagsudbyderen NeoDesk i NeoPBX skal bruge et token fra denne konsol med device.view og user.view.",
+    "sheet_description": "Opret i NeoPBX et API-token med extension.view, account.view, call.view og call.control. Opslagsudbyderen NeoDesk i NeoPBX skal bruge et token fra denne konsol, der kun kan læse, med device.view og user.view.",
     "address_hint": "Adressen på NeoPBX-konsollen, f.eks. https://pbx.example.com.",
     "token_hint": "Gemmes forseglet og sendes kun til denne adresse.",
     "token_keep_hint": "Et token er gemt. Lad feltet være tomt for at beholde det; en ny adresse kræver det igen.",
@@ -12192,10 +12193,12 @@
       "timeout": "NeoPBX svarede ikke i tide.",
       "sign_in": "NeoPBX accepterede ikke API-tokenet.",
       "forbidden": "NeoPBX' API-token mangler en nødvendig tilladelse.",
-      "no_extension": "NeoPBX har intet lokalnummer til din konto. Bed en administrator om at tilføje dit under Integrationer, NeoPBX.",
+      "no_extension": "NeoPBX har intet lokalnummer til din konto. Bed en administrator om at angive dit med neodesk neopbx set eller via API'et.",
       "refused": "NeoPBX afviste opkaldet. Kontrollér nummeret.",
       "bad_answer": "Svaret fra NeoPBX kunne ikke læses.",
       "server_failed": "NeoPBX fejlede. Prøv igen senere."
-    }
+    },
+    "match_email": "Find lokalnumre ud fra e-mailadressen",
+    "match_email_hint": "En konto uden lokalnummer angivet manuelt får lokalnummeret fra NeoPBX-kontoen med samme adresse, så du stoler på alle, der må ændre adresser her, og på din identitetsudbyder."
   }
 }

@@ -11826,11 +11826,12 @@
     "neopbx_timeout": "NeoPBX zamanında yanıt vermedi.",
     "neopbx_sign_in": "NeoPBX API belirtecini kabul etmedi.",
     "neopbx_forbidden": "NeoPBX API belirtecinde gereken bir izin eksik.",
-    "neopbx_no_extension": "NeoPBX'te hesabınız için dahili numara yok. Bir yöneticiden Entegrasyonlar, NeoPBX altında eklemesini isteyin.",
+    "neopbx_no_extension": "NeoPBX'te hesabınız için dahili numara yok. Bir yöneticiden neodesk neopbx set komutuyla veya API üzerinden ayarlamasını isteyin.",
     "neopbx_refused": "NeoPBX aramayı reddetti. Numarayı kontrol edin.",
     "neopbx_bad_answer": "NeoPBX'in yanıtı okunamadı.",
     "neopbx_server_failed": "NeoPBX'te hata oluştu. Daha sonra tekrar deneyin.",
-    "neopbx_forbidden_people": "Kişileri aramak için hesapları görme izni de gerekir."
+    "neopbx_forbidden_people": "Kişileri aramak için hesapları görme izni de gerekir.",
+    "neopbx_token_not_full": "NeoPBX üzerinden arama yapmak için web uygulaması veya tam erişimli bir API belirteci gerekir."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12169,7 +12170,7 @@
     "test_ok": "NeoPBX {ms} ms içinde yanıt verdi ve belirteci kabul ediyor.",
     "saved": "NeoPBX bağlantısı kaydedildi.",
     "change_title": "NeoPBX bağlantısını değiştir",
-    "sheet_description": "NeoPBX'te extension.view, account.view, call.view ve call.control izinli bir API belirteci oluşturun. NeoPBX'teki NeoDesk arama sağlayıcısı bu konsoldan device.view ve user.view izinli bir belirteç ister.",
+    "sheet_description": "NeoPBX'te extension.view, account.view, call.view ve call.control izinli bir API belirteci oluşturun. NeoPBX'teki NeoDesk arama sağlayıcısı bu konsoldan device.view ve user.view izinli, yalnızca okuma yapan bir belirteç ister.",
     "address_hint": "NeoPBX konsolunun adresi, örneğin https://pbx.example.com.",
     "token_hint": "Mühürlü saklanır ve yalnızca bu adrese gönderilir.",
     "token_keep_hint": "Bir belirteç kayıtlı. Korumak için alanı boş bırakın; yeni bir adres onu yeniden ister.",
@@ -12192,10 +12193,12 @@
       "timeout": "NeoPBX zamanında yanıt vermedi.",
       "sign_in": "NeoPBX API belirtecini kabul etmedi.",
       "forbidden": "NeoPBX API belirtecinde gereken bir izin eksik.",
-      "no_extension": "NeoPBX'te hesabınız için dahili numara yok. Bir yöneticiden Entegrasyonlar, NeoPBX altında eklemesini isteyin.",
+      "no_extension": "NeoPBX'te hesabınız için dahili numara yok. Bir yöneticiden neodesk neopbx set komutuyla veya API üzerinden ayarlamasını isteyin.",
       "refused": "NeoPBX aramayı reddetti. Numarayı kontrol edin.",
       "bad_answer": "NeoPBX'in yanıtı okunamadı.",
       "server_failed": "NeoPBX'te hata oluştu. Daha sonra tekrar deneyin."
-    }
+    },
+    "match_email": "Dahili numaraları e-posta adresiyle bul",
+    "match_email_hint": "Dahili numarası elle ayarlanmamış bir hesap, aynı adrese sahip NeoPBX hesabının numarasını alır; bu, burada adres değiştirebilen herkese ve kimlik sağlayıcınıza güvenmek demektir."
   }
 }

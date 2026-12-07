@@ -11950,11 +11950,12 @@
     "neopbx_timeout": "NeoPBX nie odpowiedział na czas.",
     "neopbx_sign_in": "NeoPBX nie przyjął tokenu API.",
     "neopbx_forbidden": "Tokenowi API NeoPBX brakuje potrzebnego uprawnienia.",
-    "neopbx_no_extension": "NeoPBX nie ma numeru wewnętrznego dla Twojego konta. Poproś administratora o dodanie go w sekcji Integracje, NeoPBX.",
+    "neopbx_no_extension": "NeoPBX nie ma numeru wewnętrznego dla Twojego konta. Poproś administratora o ustawienie go poleceniem neodesk neopbx set lub przez API.",
     "neopbx_refused": "NeoPBX odrzucił połączenie. Sprawdź numer.",
     "neopbx_bad_answer": "Nie udało się odczytać odpowiedzi NeoPBX.",
     "neopbx_server_failed": "W NeoPBX wystąpił błąd. Spróbuj ponownie później.",
-    "neopbx_forbidden_people": "Wyszukiwanie osób wymaga także uprawnienia do wyświetlania kont."
+    "neopbx_forbidden_people": "Wyszukiwanie osób wymaga także uprawnienia do wyświetlania kont.",
+    "neopbx_token_not_full": "Dzwonienie przez NeoPBX wymaga aplikacji webowej lub tokenu API z pełnym dostępem."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12293,7 +12294,7 @@
     "test_ok": "NeoPBX odpowiedział w {ms} ms i przyjmuje token.",
     "saved": "Połączenie z NeoPBX zostało zapisane.",
     "change_title": "Zmień połączenie z NeoPBX",
-    "sheet_description": "W NeoPBX utwórz token API z uprawnieniami extension.view, account.view, call.view i call.control. Dostawca wyszukiwania NeoDesk w NeoPBX potrzebuje tokenu tej konsoli z device.view i user.view.",
+    "sheet_description": "W NeoPBX utwórz token API z uprawnieniami extension.view, account.view, call.view i call.control. Dostawca wyszukiwania NeoDesk w NeoPBX potrzebuje tokenu tej konsoli tylko do odczytu z device.view i user.view.",
     "address_hint": "Adres konsoli NeoPBX, na przykład https://pbx.example.com.",
     "token_hint": "Zapisywany jako zapieczętowany i wysyłany tylko na ten adres.",
     "token_keep_hint": "Token jest zapisany. Pozostaw pole puste, aby go zachować; nowy adres wymaga go ponownie.",
@@ -12316,10 +12317,12 @@
       "timeout": "NeoPBX nie odpowiedział na czas.",
       "sign_in": "NeoPBX nie przyjął tokenu API.",
       "forbidden": "Tokenowi API NeoPBX brakuje potrzebnego uprawnienia.",
-      "no_extension": "NeoPBX nie ma numeru wewnętrznego dla Twojego konta. Poproś administratora o dodanie go w sekcji Integracje, NeoPBX.",
+      "no_extension": "NeoPBX nie ma numeru wewnętrznego dla Twojego konta. Poproś administratora o ustawienie go poleceniem neodesk neopbx set lub przez API.",
       "refused": "NeoPBX odrzucił połączenie. Sprawdź numer.",
       "bad_answer": "Nie udało się odczytać odpowiedzi NeoPBX.",
       "server_failed": "W NeoPBX wystąpił błąd. Spróbuj ponownie później."
-    }
+    },
+    "match_email": "Szukaj numerów wewnętrznych po adresie e-mail",
+    "match_email_hint": "Konto bez ręcznie ustawionego numeru wewnętrznego dostaje numer konta NeoPBX o tym samym adresie, co oznacza zaufanie do wszystkich, którzy mogą tu zmieniać adresy, i do Twojego dostawcy tożsamości."
   }
 }

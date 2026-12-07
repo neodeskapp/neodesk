@@ -11826,11 +11826,12 @@
     "neopbx_timeout": "NeoPBX không trả lời kịp thời.",
     "neopbx_sign_in": "NeoPBX không chấp nhận mã API.",
     "neopbx_forbidden": "Mã API của NeoPBX thiếu quyền cần thiết.",
-    "neopbx_no_extension": "NeoPBX không có số máy lẻ cho tài khoản của bạn. Hãy nhờ quản trị viên thêm tại Tích hợp, NeoPBX.",
+    "neopbx_no_extension": "NeoPBX không có số máy lẻ cho tài khoản của bạn. Hãy nhờ quản trị viên đặt bằng neodesk neopbx set hoặc qua API.",
     "neopbx_refused": "NeoPBX đã từ chối cuộc gọi. Hãy kiểm tra số.",
     "neopbx_bad_answer": "Không đọc được câu trả lời của NeoPBX.",
     "neopbx_server_failed": "NeoPBX gặp lỗi. Hãy thử lại sau.",
-    "neopbx_forbidden_people": "Tra cứu người cũng cần quyền xem tài khoản."
+    "neopbx_forbidden_people": "Tra cứu người cũng cần quyền xem tài khoản.",
+    "neopbx_token_not_full": "Gọi qua NeoPBX cần ứng dụng web hoặc mã API có toàn quyền truy cập."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12169,7 +12170,7 @@
     "test_ok": "NeoPBX đã trả lời sau {ms} ms và chấp nhận mã.",
     "saved": "Đã lưu liên kết NeoPBX.",
     "change_title": "Thay đổi liên kết NeoPBX",
-    "sheet_description": "Trong NeoPBX, hãy tạo mã API có extension.view, account.view, call.view và call.control. Nhà cung cấp tra cứu NeoDesk trong NeoPBX cần một mã của bảng điều khiển này có device.view và user.view.",
+    "sheet_description": "Trong NeoPBX, hãy tạo mã API có extension.view, account.view, call.view và call.control. Nhà cung cấp tra cứu NeoDesk trong NeoPBX cần một mã chỉ đọc của bảng điều khiển này có device.view và user.view.",
     "address_hint": "Địa chỉ bảng điều khiển NeoPBX, ví dụ https://pbx.example.com.",
     "token_hint": "Được lưu niêm phong và chỉ gửi tới địa chỉ này.",
     "token_keep_hint": "Đã lưu một mã. Để trống ô để giữ lại; địa chỉ mới cần nhập lại.",
@@ -12192,10 +12193,12 @@
       "timeout": "NeoPBX không trả lời kịp thời.",
       "sign_in": "NeoPBX không chấp nhận mã API.",
       "forbidden": "Mã API của NeoPBX thiếu quyền cần thiết.",
-      "no_extension": "NeoPBX không có số máy lẻ cho tài khoản của bạn. Hãy nhờ quản trị viên thêm tại Tích hợp, NeoPBX.",
+      "no_extension": "NeoPBX không có số máy lẻ cho tài khoản của bạn. Hãy nhờ quản trị viên đặt bằng neodesk neopbx set hoặc qua API.",
       "refused": "NeoPBX đã từ chối cuộc gọi. Hãy kiểm tra số.",
       "bad_answer": "Không đọc được câu trả lời của NeoPBX.",
       "server_failed": "NeoPBX gặp lỗi. Hãy thử lại sau."
-    }
+    },
+    "match_email": "Tìm số máy lẻ theo địa chỉ email",
+    "match_email_hint": "Tài khoản chưa được đặt số máy lẻ thủ công sẽ nhận số của tài khoản NeoPBX có cùng địa chỉ, nghĩa là bạn tin tưởng mọi người được đổi địa chỉ ở đây và nhà cung cấp danh tính của bạn."
   }
 }

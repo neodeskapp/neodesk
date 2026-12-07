@@ -11826,11 +11826,12 @@
     "neopbx_timeout": "NeoPBX svarte ikke i tide.",
     "neopbx_sign_in": "NeoPBX godtok ikke API-tokenet.",
     "neopbx_forbidden": "NeoPBX sitt API-token mangler en nødvendig tillatelse.",
-    "neopbx_no_extension": "NeoPBX har ikke noe internnummer for kontoen din. Be en administrator legge til ditt under Integrasjoner, NeoPBX.",
+    "neopbx_no_extension": "NeoPBX har ikke noe internnummer for kontoen din. Be en administrator sette ditt med neodesk neopbx set eller via API-et.",
     "neopbx_refused": "NeoPBX avviste samtalen. Kontroller nummeret.",
     "neopbx_bad_answer": "Svaret fra NeoPBX kunne ikke leses.",
     "neopbx_server_failed": "NeoPBX feilet. Prøv igjen senere.",
-    "neopbx_forbidden_people": "Oppslag av personer krever også tillatelse til å se kontoer."
+    "neopbx_forbidden_people": "Oppslag av personer krever også tillatelse til å se kontoer.",
+    "neopbx_token_not_full": "Å ringe via NeoPBX krever webappen eller et API-token med full tilgang."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12169,7 +12170,7 @@
     "test_ok": "NeoPBX svarte på {ms} ms og godtar tokenet.",
     "saved": "NeoPBX-koblingen ble lagret.",
     "change_title": "Endre NeoPBX-koblingen",
-    "sheet_description": "Lag et API-token i NeoPBX med extension.view, account.view, call.view og call.control. Oppslagsleverandøren NeoDesk i NeoPBX trenger et token fra denne konsollen med device.view og user.view.",
+    "sheet_description": "Lag et API-token i NeoPBX med extension.view, account.view, call.view og call.control. Oppslagsleverandøren NeoDesk i NeoPBX trenger et token fra denne konsollen som bare kan lese, med device.view og user.view.",
     "address_hint": "Adressen til NeoPBX-konsollen, for eksempel https://pbx.example.com.",
     "token_hint": "Lagres forseglet og sendes bare til denne adressen.",
     "token_keep_hint": "Et token er lagret. La feltet stå tomt for å beholde det; en ny adresse trenger det igjen.",
@@ -12192,10 +12193,12 @@
       "timeout": "NeoPBX svarte ikke i tide.",
       "sign_in": "NeoPBX godtok ikke API-tokenet.",
       "forbidden": "NeoPBX sitt API-token mangler en nødvendig tillatelse.",
-      "no_extension": "NeoPBX har ikke noe internnummer for kontoen din. Be en administrator legge til ditt under Integrasjoner, NeoPBX.",
+      "no_extension": "NeoPBX har ikke noe internnummer for kontoen din. Be en administrator sette ditt med neodesk neopbx set eller via API-et.",
       "refused": "NeoPBX avviste samtalen. Kontroller nummeret.",
       "bad_answer": "Svaret fra NeoPBX kunne ikke leses.",
       "server_failed": "NeoPBX feilet. Prøv igjen senere."
-    }
+    },
+    "match_email": "Finn internnumre ut fra e-postadressen",
+    "match_email_hint": "En konto uten internnummer satt for hånd får internnummeret til NeoPBX-kontoen med samme adresse, så du stoler på alle som kan endre adresser her, og på identitetsleverandøren din."
   }
 }

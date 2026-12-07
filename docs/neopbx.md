@@ -32,7 +32,7 @@ The code:
 | `POST /api/integrations/neopbx/test` | `neodesk neopbx test` | server.config |
 | `GET /api/integrations/neopbx/contacts` | `neodesk neopbx contacts` | device.view and user.view |
 | `GET /api/integrations/neopbx/me` | `neodesk neopbx me` | a signed-in account |
-| `POST /api/integrations/neopbx/call` | `neodesk neopbx call` | a signed-in account |
+| `POST /api/integrations/neopbx/call` | `neodesk neopbx call` | a signed-in account; an API token only with full access |
 | `GET /api/integrations/neopbx/incoming` | `neodesk neopbx incoming` | a signed-in account |
 
 Changing the settings writes the audit entry `neopbx_link_changed`, each call made through the
@@ -41,7 +41,8 @@ link `neopbx_call_started`.
 ## The settings
 
 One row of the settings table (`neopbx_link`): whether the link is on, the NeoPBX console's
-address, NeoPBX's API token and extension numbers set by hand per account. The token is sealed
+address, NeoPBX's API token, extension numbers set by hand per account, and whether accounts
+without one find their extension by e-mail address (`match_email`, off by default). The token is sealed
 with the integrations' key and bound to the address's host: it opens only for that host, a new
 host removes it, and the routes answer only whether one is stored (`token_set`). Requests to
 NeoPBX go through the integrations' address guard and follow no redirect, so the token never
@@ -53,9 +54,31 @@ people who use the link.
 
 ## Who calls from which extension
 
+A person calls from their extension and sees the calls that ring there. NeoPBX's token on the
+link holds `call.control` and `call.view` for every department, so the extension NeoDesk gives
+an account decides what that account may do at NeoPBX.
+
 A person's extension is the one set for their account in `extensions` (`neodesk neopbx set
---data '{"extensions":{"12":"201"}}'`), else the extension of the NeoPBX account with the same
-e-mail address. The console remembers it for five minutes.
+--data '{"extensions":{"12":"201"}}'`). Only someone with server.config sets this list. The
+console remembers an extension for five minutes; every save of the settings forgets them.
+
+With `match_email` on (`neodesk neopbx set --match-email true`, or the box in the sheet), an
+account without an entry gets the extension of the NeoPBX account with the same e-mail address,
+but only when:
+
+- exactly one enabled account of this console has that address, in any case, and
+- the address did not take effect without its owner confirming it. When the console can't send
+  mail, an admin's change of another account's address applies at once and the audit log says it
+  was not confirmed; such an address doesn't match until its owner confirms a new one.
+
+Switching it on trusts everyone who may set an account's address here: an admin with user.create
+or user.edit can give an account any address, and on a console without mail it applies at once.
+It also trusts the identity provider, because sign-in with OpenID Connect, SAML or a directory
+copies the address from there. Someone who can do either can take over another person's
+extension: call from it and see who calls them. Leave it off and set the extensions by hand
+unless you trust all of them.
+
+Changing the setting writes `neopbx_link_changed` with "e-mail matching on" or "off".
 
 ## The lookup
 
@@ -75,12 +98,17 @@ characters) answers at most 10 enabled accounts:
   after it).
 - An account's computers are the devices whose user is the account's user name or e-mail
   address, as far as the token's account may see them.
+- Disabled accounts are left out.
 - The links use the console's public address (`PANEL_PUBLIC_URL`), else the address the request
   came to. Opening one needs the person to be signed in here as usual; no credentials cross.
 
-Set it up in NeoPBX: make an API token here for an account with `device.view` and `user.view`,
-then in NeoPBX open **Lookup providers**, add a provider from the template NeoDesk with this
+Set it up in NeoPBX: make a read-only API token here for an account with `device.view` and
+`user.view`, then in NeoPBX open **Lookup providers**, add a provider from the template NeoDesk with this
 console's address and the token, and test it with a number.
+
+The lookup token only reads. Click to call refuses every API token without full access (403,
+code `token_not_full`), so whoever holds the lookup token, such as an admin of NeoPBX, can't
+start calls through this console.
 
 ## Incoming calls
 

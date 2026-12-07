@@ -19,7 +19,8 @@ export const NeoPBXLink = v.object({
 	enabled: v.boolean(),
 	url: v.string(),
 	token_set: v.boolean(),
-	extensions: v.record(v.string(), v.string())
+	extensions: v.record(v.string(), v.string()),
+	match_email: v.boolean()
 });
 export type NeoPBXLink = v.InferOutput<typeof NeoPBXLink>;
 
@@ -68,6 +69,7 @@ export interface NeoPBXLinkInput {
 	url?: string;
 	token?: string;
 	extensions?: Record<string, string>;
+	match_email?: boolean;
 }
 
 export function getNeoPBXLink(signal?: AbortSignal): Promise<NeoPBXLink> {

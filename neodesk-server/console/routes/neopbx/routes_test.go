@@ -27,6 +27,10 @@ type fakePBX struct {
 	token   string
 	calls   []map[string]string
 	ringing bool
+	// paths are the paths NeoPBX was asked for, in order
+	paths []string
+	// redirect, when set, answers every request with 302 to it
+	redirect string
 }
 
 func newFakePBX(t *testing.T) *fakePBX {
@@ -34,6 +38,11 @@ func newFakePBX(t *testing.T) *fakePBX {
 	f.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		f.mu.Lock()
 		defer f.mu.Unlock()
+		f.paths = append(f.paths, r.URL.Path)
+		if f.redirect != "" {
+			http.Redirect(w, r, f.redirect+r.URL.RequestURI(), http.StatusFound)
+			return
+		}
 		if r.Header.Get("Authorization") != "Bearer "+f.token {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
@@ -45,9 +54,11 @@ func newFakePBX(t *testing.T) *fakePBX {
 		}
 		switch r.Method + " " + r.URL.Path {
 		case "GET /api/users":
-			ok(200, `{"items":[{"id":"7","email":"clara@fernhill.example"},{"id":"8","email":"other@fernhill.example"}],"total":2,"limit":50,"offset":0}`)
+			ok(200, `{"items":[{"id":"7","email":"clara@fernhill.example"},{"id":"8","email":"other@fernhill.example"},`+
+				`{"id":"9","email":"op@fernhill.example"}],"total":3,"limit":50,"offset":0}`)
 		case "GET /api/extensions":
-			ok(200, `{"items":[{"id":"3","number":"200","account_id":"7"},{"id":"4","number":"201","account_id":null}],"total":2,"limit":200,"offset":0}`)
+			ok(200, `{"items":[{"id":"3","number":"200","account_id":"7"},{"id":"4","number":"201","account_id":null},`+
+				`{"id":"5","number":"202","account_id":"9"}],"total":3,"limit":200,"offset":0}`)
 		case "POST /api/calls":
 			var b map[string]string
 			_ = json.NewDecoder(r.Body).Decode(&b)
@@ -76,6 +87,18 @@ func (f *fakePBX) madeCalls() []map[string]string {
 	return append([]map[string]string(nil), f.calls...)
 }
 
+// asked reports whether NeoPBX was asked for path.
+func (f *fakePBX) asked(path string) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, p := range f.paths {
+		if p == path {
+			return true
+		}
+	}
+	return false
+}
+
 func (f *fakePBX) set(fn func(f *fakePBX)) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -102,6 +125,12 @@ func decode(t *testing.T, a routetest.Answer, into any) {
 // and the fake NeoPBX, not linked yet.
 func world(t *testing.T) (*routetest.World, *fakePBX) {
 	t.Helper()
+	return worldWith(t, nil)
+}
+
+// worldWith is world with role overrides.
+func worldWith(t *testing.T, roles routetest.Overrides) (*routetest.World, *fakePBX) {
+	t.Helper()
 	db := storetest.Migrated(t)
 	api := routetest.NewAPI()
 	api.On("GET /api/peers", 200, `{"peers":[`+
@@ -109,7 +138,11 @@ func world(t *testing.T) (*routetest.World, *fakePBX) {
 		`{"id":"481516235","hostname":"VOGEL-EMPFANG","os":"Windows","user":"NORA.VOGEL"},`+
 		`{"id":"623142","hostname":"HARTMANN-PC","os":"Windows","user":"emil.hartmann"}]}`)
 	api.On("GET /api/remote-targets?org_id=&include_disabled=true", 200, `{"targets":[]}`)
-	w := routetest.New(t, routetest.Options{DB: db, API: api})
+	o := routetest.Options{DB: db, API: api}
+	if roles != nil {
+		o.Roles = roles
+	}
+	w := routetest.New(t, o)
 	w.Server.Deps().Integrations.UseGuard(&integrations.Guard{AllowLoopback: true})
 	ctx := context.Background()
 	for _, row := range [][]any{
@@ -128,9 +161,11 @@ func world(t *testing.T) (*routetest.World, *fakePBX) {
 	return w, newFakePBX(t)
 }
 
-func link(t *testing.T, w *routetest.World, f *fakePBX) {
+// link links the console to f; more adds members to the body, such as
+// `,"match_email":true`.
+func link(t *testing.T, w *routetest.World, f *fakePBX, more ...string) {
 	t.Helper()
-	a := w.As("admin").Do("PUT", base, `{"enabled":true,"url":"`+f.URL+`","token":"npt_test_token"}`)
+	a := w.As("admin").Do("PUT", base, `{"enabled":true,"url":"`+f.URL+`","token":"npt_test_token"`+strings.Join(more, "")+`}`)
 	if a.Status != 200 {
 		t.Fatalf("link: %d %s", a.Status, a.Body)
 	}
@@ -271,7 +306,7 @@ func TestClickToCallUsesThePersonsExtension(t *testing.T) {
 	if a := admin.Do("POST", base+"/call", `{"number":"+49 30 23125700"}`); a.Status != http.StatusConflict || !strings.Contains(a.Body, `"off"`) {
 		t.Errorf("without a link: %d %s", a.Status, a.Body)
 	}
-	link(t, w, f)
+	link(t, w, f, `,"match_email":true`)
 	var me struct {
 		Enabled   bool   `json:"enabled"`
 		Extension string `json:"extension"`
@@ -336,7 +371,7 @@ func TestAnIncomingCallShowsTheCallerAndTheirComputers(t *testing.T) {
 	if len(page.Items) != 0 {
 		t.Errorf("without a link: %+v", page)
 	}
-	link(t, w, f)
+	link(t, w, f, `,"match_email":true`)
 	decode(t, admin.Do("GET", base+"/incoming", ""), &page)
 	if len(page.Items) != 0 {
 		t.Errorf("nothing rings: %+v", page)
@@ -356,5 +391,257 @@ func TestAnIncomingCallShowsTheCallerAndTheirComputers(t *testing.T) {
 	}
 	if p := page.Items[0].People; len(p) != 1 || p[0].Name != "Nora Vogel" || len(p[0].Devices) != 2 {
 		t.Errorf("the caller %+v", p)
+	}
+}
+
+type meAnswer struct {
+	Enabled   bool   `json:"enabled"`
+	Extension string `json:"extension"`
+	Error     string `json:"error"`
+}
+
+func meOf(t *testing.T, a *routetest.Agent) meAnswer {
+	t.Helper()
+	var me meAnswer
+	decode(t, a.Do("GET", base+"/me", ""), &me)
+	return me
+}
+
+// forget makes the console forget the extensions it remembers: every save
+// of the settings does.
+func forget(t *testing.T, w *routetest.World) {
+	t.Helper()
+	if a := w.As("admin").Do("PUT", base, `{}`); a.Status != 200 {
+		t.Fatalf("save: %d %s", a.Status, a.Body)
+	}
+}
+
+func TestEmailMatchingIsOffUntilAnAdminSwitchesItOn(t *testing.T) {
+	w, f := world(t)
+	admin := w.As("admin")
+	link(t, w, f)
+	var v struct {
+		MatchEmail bool `json:"match_email"`
+	}
+	decode(t, admin.Do("GET", base, ""), &v)
+	if v.MatchEmail {
+		t.Errorf("matching by e-mail is on by default")
+	}
+	// The admin's address is Clara's at NeoPBX, but that gives no extension
+	if me := meOf(t, admin); me.Extension != "" || me.Error != "no_extension" {
+		t.Errorf("me with matching off %+v", me)
+	}
+	if a := admin.Do("POST", base+"/call", `{"number":"+493023125700"}`); a.Status != http.StatusConflict || !strings.Contains(a.Body, `"no_extension"`) {
+		t.Errorf("a call with matching off: %d %s", a.Status, a.Body)
+	}
+	if f.asked("/api/users") || len(f.madeCalls()) != 0 {
+		t.Errorf("NeoPBX was asked for accounts or calls: %v", f.paths)
+	}
+	if a := w.As("operator").Do("PUT", base, `{"match_email":true}`); a.Status != http.StatusForbidden {
+		t.Errorf("operator switches matching on: %d", a.Status)
+	}
+	a := admin.Do("PUT", base, `{"match_email":true}`)
+	if a.Status != 200 || !strings.Contains(a.Body, `"match_email":true`) {
+		t.Fatalf("switch on: %d %s", a.Status, a.Body)
+	}
+	if me := meOf(t, admin); me.Extension != "200" {
+		t.Errorf("me with matching on %+v", me)
+	}
+	found := false
+	for _, row := range w.AuditRows() {
+		if strings.HasPrefix(row, "neopbx_link_changed|") && strings.Contains(row, "e-mail matching on") {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("no audit entry for the switch: %v", w.AuditRows())
+	}
+}
+
+func TestEmailMatchingNeedsTheOnlyEnabledAccountWithTheAddress(t *testing.T) {
+	w, f := world(t)
+	admin := w.As("admin")
+	link(t, w, f, `,"match_email":true`)
+	ctx := context.Background()
+	if _, err := w.DB.Exec(ctx, `INSERT INTO users (id, username, password_hash, role, email) VALUES (104, 'clara.twin', 'x', 'viewer', ' Clara@Fernhill.example')`); err != nil {
+		t.Fatal(err)
+	}
+	if me := meOf(t, admin); me.Extension != "" || me.Error != "no_extension" {
+		t.Errorf("two accounts with the address %+v", me)
+	}
+	if _, err := w.DB.Exec(ctx, `UPDATE users SET disabled = 1 WHERE id = 104`); err != nil {
+		t.Fatal(err)
+	}
+	forget(t, w)
+	if me := meOf(t, admin); me.Extension != "200" {
+		t.Errorf("the other account is disabled %+v", me)
+	}
+}
+
+func TestEmailMatchingSkipsAnAddressSetWithoutConfirmation(t *testing.T) {
+	w, f := world(t)
+	link(t, w, f, `,"match_email":true`)
+	// The console sends no mail, so the admin's change takes effect unconfirmed
+	if a := w.As("admin").Do("PATCH", "/api/users/5", `{"email":"op@fernhill.example"}`); a.Status != 200 {
+		t.Fatalf("change the address: %d %s", a.Status, a.Body)
+	}
+	op := w.As("operator")
+	if me := meOf(t, op); me.Extension != "" || me.Error != "no_extension" {
+		t.Errorf("an unconfirmed address %+v", me)
+	}
+	// Changing only the case proves nothing either
+	if a := w.As("admin").Do("PATCH", "/api/users/5", `{"email":"OP@fernhill.example"}`); a.Status != 200 {
+		t.Fatalf("change the case: %d %s", a.Status, a.Body)
+	}
+	forget(t, w)
+	if me := meOf(t, w.As("operator")); me.Extension != "" {
+		t.Errorf("an unconfirmed address in another case %+v", me)
+	}
+	// The owner confirms the address
+	if err := w.Server.Deps().Audit.WriteAbout(context.Background(), 5, 5, "email_changed",
+		"Confirmed the new email address of user e2e_operator: OP@fernhill.example (was op@fernhill.example)", "127.0.0.1"); err != nil {
+		t.Fatal(err)
+	}
+	forget(t, w)
+	if me := meOf(t, w.As("operator")); me.Extension != "202" {
+		t.Errorf("a confirmed address %+v", me)
+	}
+}
+
+// apiToken makes an API token of the admin; body is the token's kind.
+func apiToken(t *testing.T, w *routetest.World, body string) string {
+	t.Helper()
+	a := w.As("admin").Do("POST", "/api/panel/api-tokens", `{"name":"neopbx",`+body+`,"expires_in_days":1}`)
+	if a.Status != http.StatusCreated {
+		t.Fatalf("token: %d %s", a.Status, a.Body)
+	}
+	var out struct {
+		Data struct {
+			Token string `json:"token"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(a.Body), &out); err != nil || out.Data.Token == "" {
+		t.Fatalf("token: %v %s", err, a.Body)
+	}
+	return out.Data.Token
+}
+
+func TestACallNeedsATokenWithFullAccess(t *testing.T) {
+	w, f := world(t)
+	link(t, w, f, `,"match_email":true`)
+	lookup := apiToken(t, w, `"permissions":["device.view","user.view"],"read_only":false`)
+	out := w.SignedOut()
+	// The lookup provider's token finds people
+	if a := out.Do("GET", base+"/contacts?number=%2B493023125700", "", "Authorization", "Bearer "+lookup); a.Status != 200 {
+		t.Errorf("lookup with its token: %d %s", a.Status, a.Body)
+	}
+	a := out.Do("POST", base+"/call", `{"number":"+493023125700"}`, "Authorization", "Bearer "+lookup)
+	if a.Status != http.StatusForbidden || !strings.Contains(a.Body, `"token_not_full"`) {
+		t.Errorf("a call with a token of chosen permissions: %d %s", a.Status, a.Body)
+	}
+	if made := f.madeCalls(); len(made) != 0 {
+		t.Errorf("NeoPBX was asked to call: %v", made)
+	}
+	full := apiToken(t, w, `"full":true,"read_only":false`)
+	var started struct {
+		CallID string `json:"call_id"`
+	}
+	decode(t, out.Do("POST", base+"/call", `{"number":"+493023125700"}`, "Authorization", "Bearer "+full), &started)
+	if started.CallID != "c-1" || len(f.madeCalls()) != 1 {
+		t.Errorf("a call with a full token %+v %v", started, f.madeCalls())
+	}
+}
+
+func TestContactsListOnlyTheComputersTheAccountMaySee(t *testing.T) {
+	w, _ := worldWith(t, routetest.Overrides{"operator": {"user.view": true, "device.view": true}})
+	ctx := context.Background()
+	// One of Nora's computers is in a group only the viewer may open
+	for _, q := range []string{
+		`INSERT INTO device_groups (guid, name, note, team_id, source_type, tag_filter) VALUES ('g-front', 'Front desk', '', '', 'manual', '')`,
+		`INSERT INTO device_group_members (device_group_id, peer_id) SELECT id, '481516235' FROM device_groups WHERE guid = 'g-front'`,
+		`INSERT INTO device_group_user_access (device_group_id, user_id) SELECT id, 6 FROM device_groups WHERE guid = 'g-front'`,
+	} {
+		if _, err := w.DB.Exec(ctx, q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	var page struct {
+		Items []contact `json:"items"`
+	}
+	decode(t, w.As("operator").Do("GET", base+"/contacts?number=%2B493023125700", ""), &page)
+	if len(page.Items) != 1 || len(page.Items[0].Devices) != 1 || page.Items[0].Devices[0].ID != "481516234" {
+		t.Errorf("the operator's view of nora %+v", page)
+	}
+	decode(t, w.As("admin").Do("GET", base+"/contacts?number=%2B493023125700", ""), &page)
+	if len(page.Items) != 1 || len(page.Items[0].Devices) != 2 {
+		t.Errorf("the admin's view of nora %+v", page)
+	}
+}
+
+func TestContactsLeaveOutDisabledAccounts(t *testing.T) {
+	w, _ := world(t)
+	if _, err := w.DB.Exec(context.Background(), `INSERT INTO users (id, username, password_hash, role, first_name, last_name, phone, disabled) VALUES (104, 'nora.old', 'x', 'viewer', 'Nora', 'Alt', '+49 30 23125700', 1)`); err != nil {
+		t.Fatal(err)
+	}
+	var page struct {
+		Items []contact `json:"items"`
+		Total int       `json:"total"`
+	}
+	decode(t, w.As("admin").Do("GET", base+"/contacts?number=%2B493023125700", ""), &page)
+	if page.Total != 1 || page.Items[0].ID != "101" {
+		t.Errorf("a disabled account is listed: %+v", page)
+	}
+	decode(t, w.As("admin").Do("GET", base+"/contacts?q=nora", ""), &page)
+	if page.Total != 1 || page.Items[0].ID != "101" {
+		t.Errorf("a disabled account is found by text: %+v", page)
+	}
+}
+
+func TestTheIncomingNoticeNamesPeopleOnlyToWhoMaySeeThem(t *testing.T) {
+	w, f := world(t)
+	viewer := strconv.FormatInt(routetest.RoleIDs["viewer"], 10)
+	link(t, w, f, `,"extensions":{"`+viewer+`":"200"}`)
+	f.set(func(f *fakePBX) { f.ringing = true })
+	forget(t, w)
+	var page struct {
+		Items []struct {
+			CallID string            `json:"call_id"`
+			People []json.RawMessage `json:"people"`
+		} `json:"items"`
+	}
+	// A viewer sees devices but not accounts
+	a := w.As("viewer").Do("GET", base+"/incoming", "")
+	decode(t, a, &page)
+	if len(page.Items) != 1 || page.Items[0].CallID != "c-9" || page.Items[0].People == nil || len(page.Items[0].People) != 0 {
+		t.Errorf("the viewer's notice: %s", a.Body)
+	}
+}
+
+func TestTheTokenFollowsNoRedirect(t *testing.T) {
+	var mu sync.Mutex
+	var seen []string
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		seen = append(seen, r.Header.Get("Authorization"))
+		mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"success":true,"data":{"items":[],"total":0}}`))
+	}))
+	t.Cleanup(other.Close)
+	w, f := world(t)
+	link(t, w, f)
+	f.set(func(f *fakePBX) { f.redirect = other.URL })
+	var res struct {
+		OK    bool   `json:"ok"`
+		Error string `json:"error"`
+	}
+	decode(t, w.As("admin").Do("POST", base+"/test", "{}"), &res)
+	if res.OK || res.Error != "refused" {
+		t.Errorf("a redirect: %+v", res)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(seen) != 0 {
+		t.Errorf("the redirect was followed, with %q", seen)
 	}
 }

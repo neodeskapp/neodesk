@@ -79,6 +79,14 @@ func RestSaved(r *http.Request, why string) string {
 
 func (r *Refusal) Error() string { return r.Key }
 
+// HowUnconfirmed and HowCaseOnly end the details of an email_changed
+// audit entry, in brackets: an address that took effect without its owner
+// confirming it, and a change of only its case.
+const (
+	HowUnconfirmed = "without confirmation, the console can't send mail"
+	HowCaseOnly    = "only the case changed"
+)
+
 // Outcome is what a request did.
 type Outcome struct {
 	// Changed: the address changed at once.
@@ -169,12 +177,12 @@ func (c *Changer) Request(r *http.Request, t Target, email string, self bool) (O
 		}
 	}
 	if !confirmable || !ready {
-		how := "without confirmation, the console can't send mail"
+		how := HowUnconfirmed
 		switch {
 		case email == "":
 			how = "removed"
 		case strings.EqualFold(email, t.Email):
-			how = "only the case changed"
+			how = HowCaseOnly
 		}
 		if err := c.apply(r, t, email, self, how); err != nil {
 			return Outcome{}, err

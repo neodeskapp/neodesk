@@ -11824,11 +11824,12 @@
     "neopbx_timeout": "NeoPBX 未及時回應。",
     "neopbx_sign_in": "NeoPBX 不接受該 API 權杖。",
     "neopbx_forbidden": "NeoPBX 的 API 權杖缺少所需的權限。",
-    "neopbx_no_extension": "NeoPBX 沒有你帳號的分機。請管理員在「整合」的 NeoPBX 中新增。",
+    "neopbx_no_extension": "NeoPBX 沒有你帳號的分機。請管理員用 neodesk neopbx set 或 API 設定。",
     "neopbx_refused": "NeoPBX 拒絕了此通話。請檢查號碼。",
     "neopbx_bad_answer": "無法讀取 NeoPBX 的回應。",
     "neopbx_server_failed": "NeoPBX 發生錯誤。請稍後再試。",
-    "neopbx_forbidden_people": "查詢人員還需要檢視帳號的權限。"
+    "neopbx_forbidden_people": "查詢人員還需要檢視帳號的權限。",
+    "neopbx_token_not_full": "透過 NeoPBX 撥號需要使用網頁應用程式或具有完整存取權的 API 權杖。"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12167,7 +12168,7 @@
     "test_ok": "NeoPBX 在 {ms} 毫秒內回應並接受權杖。",
     "saved": "已儲存 NeoPBX 連結。",
     "change_title": "變更 NeoPBX 連結",
-    "sheet_description": "請在 NeoPBX 建立具有 extension.view、account.view、call.view 和 call.control 的 API 權杖。NeoPBX 的查詢提供者 NeoDesk 需要此主控台具有 device.view 和 user.view 的權杖。",
+    "sheet_description": "請在 NeoPBX 建立具有 extension.view、account.view、call.view 和 call.control 的 API 權杖。NeoPBX 的查詢提供者 NeoDesk 需要此主控台唯讀且具有 device.view 和 user.view 的權杖。",
     "address_hint": "NeoPBX 主控台的位址，例如 https://pbx.example.com。",
     "token_hint": "以密封方式儲存，只會傳送到此位址。",
     "token_keep_hint": "已儲存權杖。留空即可保留；新位址需要重新輸入。",
@@ -12190,10 +12191,12 @@
       "timeout": "NeoPBX 未及時回應。",
       "sign_in": "NeoPBX 不接受該 API 權杖。",
       "forbidden": "NeoPBX 的 API 權杖缺少所需的權限。",
-      "no_extension": "NeoPBX 沒有你帳號的分機。請管理員在「整合」的 NeoPBX 中新增。",
+      "no_extension": "NeoPBX 沒有你帳號的分機。請管理員用 neodesk neopbx set 或 API 設定。",
       "refused": "NeoPBX 拒絕了此通話。請檢查號碼。",
       "bad_answer": "無法讀取 NeoPBX 的回應。",
       "server_failed": "NeoPBX 發生錯誤。請稍後再試。"
-    }
+    },
+    "match_email": "依電子郵件地址尋找分機",
+    "match_email_hint": "未手動設定分機的帳號會取得相同地址之 NeoPBX 帳號的分機，這表示你信任所有可在此變更地址的人以及你的身分識別提供者。"
   }
 }

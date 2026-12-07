@@ -11826,11 +11826,12 @@
     "neopbx_timeout": "NeoPBX svarade inte i tid.",
     "neopbx_sign_in": "NeoPBX godtog inte API-token.",
     "neopbx_forbidden": "NeoPBX API-token saknar en behörighet som behövs.",
-    "neopbx_no_extension": "NeoPBX har ingen anknytning för ditt konto. Be en administratör lägga till din under Integrationer, NeoPBX.",
+    "neopbx_no_extension": "NeoPBX har ingen anknytning för ditt konto. Be en administratör ställa in din med neodesk neopbx set eller via API:et.",
     "neopbx_refused": "NeoPBX avvisade samtalet. Kontrollera numret.",
     "neopbx_bad_answer": "Svaret från NeoPBX kunde inte läsas.",
     "neopbx_server_failed": "NeoPBX misslyckades. Försök igen senare.",
-    "neopbx_forbidden_people": "Att slå upp personer kräver också behörighet att se konton."
+    "neopbx_forbidden_people": "Att slå upp personer kräver också behörighet att se konton.",
+    "neopbx_token_not_full": "Att ringa via NeoPBX kräver webbappen eller en API-token med full åtkomst."
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12169,7 +12170,7 @@
     "test_ok": "NeoPBX svarade på {ms} ms och godtar token.",
     "saved": "NeoPBX-kopplingen sparades.",
     "change_title": "Ändra NeoPBX-kopplingen",
-    "sheet_description": "Skapa en API-token i NeoPBX med extension.view, account.view, call.view och call.control. Uppslagsleverantören NeoDesk i NeoPBX behöver en token från den här konsolen med device.view och user.view.",
+    "sheet_description": "Skapa en API-token i NeoPBX med extension.view, account.view, call.view och call.control. Uppslagsleverantören NeoDesk i NeoPBX behöver en token från den här konsolen som endast kan läsa, med device.view och user.view.",
     "address_hint": "Adressen till NeoPBX-konsolen, till exempel https://pbx.example.com.",
     "token_hint": "Sparas förseglad och skickas bara till den här adressen.",
     "token_keep_hint": "En token är sparad. Lämna fältet tomt för att behålla den; en ny adress behöver den igen.",
@@ -12192,10 +12193,12 @@
       "timeout": "NeoPBX svarade inte i tid.",
       "sign_in": "NeoPBX godtog inte API-token.",
       "forbidden": "NeoPBX API-token saknar en behörighet som behövs.",
-      "no_extension": "NeoPBX har ingen anknytning för ditt konto. Be en administratör lägga till din under Integrationer, NeoPBX.",
+      "no_extension": "NeoPBX har ingen anknytning för ditt konto. Be en administratör ställa in din med neodesk neopbx set eller via API:et.",
       "refused": "NeoPBX avvisade samtalet. Kontrollera numret.",
       "bad_answer": "Svaret från NeoPBX kunde inte läsas.",
       "server_failed": "NeoPBX misslyckades. Försök igen senare."
-    }
+    },
+    "match_email": "Hitta anknytningar via e-postadressen",
+    "match_email_hint": "Ett konto utan anknytning inställd för hand får anknytningen för NeoPBX-kontot med samma adress, så du litar på alla som får ändra adresser här och på din identitetsleverantör."
   }
 }

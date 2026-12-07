@@ -1,7 +1,8 @@
 <!--
   Change the link to NeoPBX: the console address, the API token
   (write-only: left empty it keeps the stored one, and a new host needs it
-  again) and whether the link is on.
+  again), whether the link is on, and whether accounts find their
+  extension by e-mail address.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -29,7 +30,12 @@
 
 	const form = createForm<LinkValues>({
 		id: 'neopbx-form',
-		initial: untrack(() => ({ url: link.url, token: '', enabled: link.enabled })),
+		initial: untrack(() => ({
+			url: link.url,
+			token: '',
+			enabled: link.enabled,
+			matchEmail: link.match_email
+		})),
 		validate: (v) => {
 			const out: Record<string, string> = {};
 			for (const [field, code] of Object.entries(linkProblems(v, link)))
@@ -87,6 +93,11 @@
 			label={t('neopbx.enabled')}
 			hint={t('neopbx.enabled_hint')}
 			bind:checked={form.values.enabled}
+		/>
+		<Checkbox
+			label={t('neopbx.match_email')}
+			hint={t('neopbx.match_email_hint')}
+			bind:checked={form.values.matchEmail}
 		/>
 	</form>
 	{#snippet footer()}

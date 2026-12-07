@@ -25226,7 +25226,7 @@
    "post": {
     "operationId": "neopbxCall",
     "summary": "Call a number from your extension at NeoPBX",
-    "description": "NeoPBX rings your phones first and calls the number once one answers. The extension is the one set for your account, else the one of the NeoPBX account with your e-mail address.",
+    "description": "NeoPBX rings your phones first and calls the number once one answers. The extension is the one set for your account, else, when match_email is on, the one of the NeoPBX account with your e-mail address. An API token needs full access.",
     "tags": [
      "neopbx"
     ],
@@ -25286,7 +25286,14 @@
       "$ref": "#/components/responses/ConsoleUnauthorized"
      },
      "403": {
-      "$ref": "#/components/responses/ConsoleForbidden"
+      "description": "An API token without full access (code token_not_full), or a write from a browser without a good CSRF token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
      },
      "409": {
       "description": "The link is off or has no address or token (code off), or NeoPBX has no extension for the account (code no_extension)",
@@ -127532,14 +127539,19 @@
       "additionalProperties": {
        "type": "string"
       },
-      "description": "Extension numbers by account id, for accounts NeoPBX does not know by their e-mail address."
+      "description": "Extension numbers by account id, set by hand."
+     },
+     "match_email": {
+      "type": "boolean",
+      "description": "Whether an account without an extension set by hand gets the extension of the NeoPBX account with its e-mail address. Off by default; it matches only when exactly one enabled account here has that address and the address did not take effect without its owner confirming it."
      }
     },
     "required": [
      "enabled",
      "url",
      "token_set",
-     "extensions"
+     "extensions",
+     "match_email"
     ]
    },
    "NeoPBXLinkInput": {
@@ -127563,6 +127575,10 @@
        "type": "string"
       },
       "description": "Extension numbers (1 to 15 digits) by account id; replaces the whole list."
+     },
+     "match_email": {
+      "type": "boolean",
+      "description": "true lets accounts without an extension set by hand find theirs by e-mail address. This trusts everyone who may set an account's address here, and the identity provider."
      }
     }
    },

@@ -11826,11 +11826,12 @@
     "neopbx_timeout": "NeoPBX ไม่ตอบกลับทันเวลา",
     "neopbx_sign_in": "NeoPBX ไม่ยอมรับโทเค็น API",
     "neopbx_forbidden": "โทเค็น API ของ NeoPBX ไม่มีสิทธิ์ที่จำเป็น",
-    "neopbx_no_extension": "NeoPBX ไม่มีหมายเลขภายในสำหรับบัญชีของคุณ ขอให้ผู้ดูแลเพิ่มที่ การผสานรวม, NeoPBX",
+    "neopbx_no_extension": "NeoPBX ไม่มีหมายเลขภายในสำหรับบัญชีของคุณ ขอให้ผู้ดูแลตั้งค่าด้วย neodesk neopbx set หรือผ่าน API",
     "neopbx_refused": "NeoPBX ปฏิเสธการโทร ตรวจสอบหมายเลข",
     "neopbx_bad_answer": "ไม่สามารถอ่านคำตอบของ NeoPBX ได้",
     "neopbx_server_failed": "NeoPBX เกิดข้อผิดพลาด ลองอีกครั้งภายหลัง",
-    "neopbx_forbidden_people": "การค้นหาบุคคลต้องมีสิทธิ์ดูบัญชีด้วย"
+    "neopbx_forbidden_people": "การค้นหาบุคคลต้องมีสิทธิ์ดูบัญชีด้วย",
+    "neopbx_token_not_full": "การโทรผ่าน NeoPBX ต้องใช้เว็บแอปหรือโทเค็น API ที่มีสิทธิ์เข้าถึงเต็มรูปแบบ"
   },
   "wazuh": {
     "title": "Wazuh",
@@ -12169,7 +12170,7 @@
     "test_ok": "NeoPBX ตอบกลับใน {ms} มิลลิวินาทีและยอมรับโทเค็น",
     "saved": "บันทึกการเชื่อมต่อ NeoPBX แล้ว",
     "change_title": "เปลี่ยนการเชื่อมต่อ NeoPBX",
-    "sheet_description": "ใน NeoPBX ให้สร้างโทเค็น API ที่มี extension.view, account.view, call.view และ call.control ผู้ให้บริการค้นหา NeoDesk ใน NeoPBX ต้องใช้โทเค็นของคอนโซลนี้ที่มี device.view และ user.view",
+    "sheet_description": "ใน NeoPBX ให้สร้างโทเค็น API ที่มี extension.view, account.view, call.view และ call.control ผู้ให้บริการค้นหา NeoDesk ใน NeoPBX ต้องใช้โทเค็นแบบอ่านอย่างเดียวของคอนโซลนี้ที่มี device.view และ user.view",
     "address_hint": "ที่อยู่คอนโซล NeoPBX เช่น https://pbx.example.com",
     "token_hint": "จัดเก็บแบบปิดผนึกและส่งไปยังที่อยู่นี้เท่านั้น",
     "token_keep_hint": "มีโทเค็นบันทึกไว้แล้ว เว้นว่างไว้เพื่อเก็บไว้ ที่อยู่ใหม่ต้องป้อนอีกครั้ง",
@@ -12192,10 +12193,12 @@
       "timeout": "NeoPBX ไม่ตอบกลับทันเวลา",
       "sign_in": "NeoPBX ไม่ยอมรับโทเค็น API",
       "forbidden": "โทเค็น API ของ NeoPBX ไม่มีสิทธิ์ที่จำเป็น",
-      "no_extension": "NeoPBX ไม่มีหมายเลขภายในสำหรับบัญชีของคุณ ขอให้ผู้ดูแลเพิ่มที่ การผสานรวม, NeoPBX",
+      "no_extension": "NeoPBX ไม่มีหมายเลขภายในสำหรับบัญชีของคุณ ขอให้ผู้ดูแลตั้งค่าด้วย neodesk neopbx set หรือผ่าน API",
       "refused": "NeoPBX ปฏิเสธการโทร ตรวจสอบหมายเลข",
       "bad_answer": "ไม่สามารถอ่านคำตอบของ NeoPBX ได้",
       "server_failed": "NeoPBX เกิดข้อผิดพลาด ลองอีกครั้งภายหลัง"
-    }
+    },
+    "match_email": "ค้นหาหมายเลขภายในจากที่อยู่อีเมล",
+    "match_email_hint": "บัญชีที่ไม่ได้ตั้งหมายเลขภายในเองจะได้หมายเลขของบัญชี NeoPBX ที่มีที่อยู่เดียวกัน ซึ่งหมายถึงการไว้วางใจทุกคนที่เปลี่ยนที่อยู่ที่นี่ได้และผู้ให้บริการข้อมูลประจำตัวของคุณ"
   }
 }
