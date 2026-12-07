@@ -3128,6 +3128,97 @@
    "permission": "device.connection_mode"
   },
   {
+   "name": "devices response",
+   "summary": "Show what response actions a device takes, its block and isolation, and its recent actions.",
+   "route": "GET /api/devices/{id}/response",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "permission": "device.view"
+  },
+  {
+   "name": "devices response-take",
+   "summary": "End a device's sessions, block or allow new ones, lock it, message its user, isolate or release it.",
+   "route": "POST /api/devices/{id}/response",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "action",
+     "in": "body",
+     "type": "string",
+     "required": true,
+     "help": "what to do",
+     "enum": [
+      "end_sessions",
+      "lock_screen",
+      "message",
+      "block_sessions",
+      "allow_sessions",
+      "isolate",
+      "release"
+     ]
+    },
+    {
+     "name": "title",
+     "in": "body",
+     "type": "string",
+     "help": "message: the window's title, up to 80 characters"
+    },
+    {
+     "name": "text",
+     "in": "body",
+     "type": "string",
+     "help": "message: the text, up to 2000 characters"
+    },
+    {
+     "name": "wait-seconds",
+     "field": "wait_seconds",
+     "in": "body",
+     "type": "int",
+     "help": "message: how long the window waits for the user, 60 to 86400"
+    },
+    {
+     "name": "duration-minutes",
+     "field": "duration_minutes",
+     "in": "body",
+     "type": "int",
+     "help": "isolate: end the isolation by itself after this many minutes"
+    },
+    {
+     "name": "override-protected",
+     "field": "override_protected",
+     "in": "body",
+     "type": "bool",
+     "help": "isolate: isolate a protected host (NeoDesk's own or a Wazuh manager's) on purpose"
+    }
+   ],
+   "permission": "device.view, and device.respond or device.isolate for the action"
+  },
+  {
+   "name": "devices response-cancel",
+   "summary": "Withdraw a response action that waits for its device.",
+   "route": "POST /api/devices/{id}/response/{actionId}/cancel",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    },
+    {
+     "name": "actionId",
+     "help": "The action's id (see devices response)"
+    }
+   ],
+   "permission": "device.view, and device.respond or device.isolate for the action"
+  },
+  {
    "name": "devices delete",
    "summary": "Delete a device and revoke its tokens. devices restore brings it back.",
    "route": "DELETE /api/devices/{id}",
