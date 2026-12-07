@@ -169,8 +169,10 @@ for (const role of ROLES) {
 			// Its old page leads to its part of Settings › Branding
 			await page.goto(`${UI}/client-branding`);
 			await expect(page).toHaveURL(/\/settings\?tab=brand#client-app$/);
-			await expect(page.getByRole('heading', { level: 1, name: 'Branding' })).toBeVisible();
 			const perms = await permissions(page);
+			// Technicians and viewers have no tab of Settings
+			if (!has(perms, 'branding.edit') && !has(perms, 'server.config')) return expectNoAccess(page);
+			await expect(page.getByRole('heading', { level: 1, name: 'Branding' })).toBeVisible();
 			if (!has(perms, 'branding.edit')) {
 				await expect(page.locator('#client-app')).toHaveCount(0);
 				return;
