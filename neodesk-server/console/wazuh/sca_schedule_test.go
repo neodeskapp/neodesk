@@ -2,6 +2,7 @@ package wazuh
 
 import (
 	"encoding/json"
+	"errors"
 	"slices"
 	"testing"
 	"time"
@@ -186,11 +187,23 @@ func TestSCAFailedReadIsRecordedAndCanBeReadNow(t *testing.T) {
 		w.routes["GET /sca/001"] = "state_sca"
 		fl.now = fl.now.Add(time.Minute)
 		res, err := fl.s.ReadSCANow(ctx, c.ID)
-		if err != nil || res == nil || res.Agents != 1 || w.count("GET /sca/001") != 2 {
+		if err != nil || res == nil || res.Agents != 1 || res.Waiting != 0 || w.count("GET /sca/001") != 2 {
 			t.Fatalf("read now: %+v %v, %d reads", res, err, w.count("GET /sca/001"))
 		}
 		if st := fl.scaOf(); st.SCAState != "available" {
 			t.Fatalf("after read now: %q", st.SCAState)
+		}
+
+		// The reader holds this slot and the next: the agents are due, the
+		// reader reads them itself, and the request says it is busy
+		fl.exec(`UPDATE wazuh_syncs SET claim_token = 'reader', claim_until_ms = ? WHERE connection_id = ? AND kind = ?`,
+			fl.now.Add(time.Hour).UnixMilli(), c.ID, SyncSCA)
+		if _, err := fl.s.ReadSCANow(ctx, c.ID); !errors.Is(err, ErrSyncRunning) {
+			t.Fatalf("read now while the reader runs: %v, want ErrSyncRunning", err)
+		}
+		var due int64
+		if err := db.QueryRow(ctx, `SELECT sca_due_ms FROM wazuh_agents WHERE agent_id = '001'`).Scan(&due); err != nil || due != 0 {
+			t.Fatalf("the agent isn't due after read now: %d %v", due, err)
 		}
 	})
 }

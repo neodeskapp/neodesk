@@ -249,11 +249,25 @@ func resetSCASchedule(ctx context.Context, q store.Querier, connID, agentID stri
 	return err
 }
 
+// SCAReadResult is what a read of configuration checks on request did:
+// the agents read now and the ones still due, which the reader takes in
+// the order of their age at its pace, within the connection's request
+// budget.
+type SCAReadResult struct {
+	ConnectionID string `json:"connection_id"`
+	Agents       int    `json:"agent_count"`
+	Waiting      int    `json:"waiting_agent_count"`
+	Requests     int    `json:"request_count"`
+	Error        string `json:"error"`
+}
+
 // ReadSCANow makes every linked agent's configuration checks due now and
 // reads the first of them at once; the scheduler reads the rest in its
 // next slots, oldest first, within the connection's request budget. A
-// read that can't start (version, switches) answers ErrSyncOff.
-func (s *Service) ReadSCANow(ctx context.Context, connID string) (*SyncResult, error) {
+// read that can't start (version, switches) answers ErrSyncOff. When the
+// scheduler holds this slot and the next, it answers ErrSyncRunning: it
+// reads the agents made due itself.
+func (s *Service) ReadSCANow(ctx context.Context, connID string) (*SCAReadResult, error) {
 	c, err := loadConnection(ctx, s.o.DB, connID)
 	if err != nil {
 		return nil, err
@@ -265,28 +279,31 @@ func (s *Service) ReadSCANow(ctx context.Context, connID string) (*SyncResult, e
 		return nil, err
 	}
 	// What Wazuh answered is in the result and the sync's record. The
-	// scheduler may hold this ten-second slot: try once in the next one,
-	// and if it still holds it, it reads the agents made due above itself
+	// scheduler may hold this ten-second slot: try once in the next one
 	res, err := s.syncSCAState(ctx, c, scaReadNowAgents)
 	if errors.Is(err, ErrSyncRunning) {
-		next := s.o.Now().Truncate(10 * time.Second).Add(10*time.Second + 100*time.Millisecond)
+		now := s.o.Now()
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()
-		case <-time.After(time.Until(next)):
+		case <-time.After(now.Truncate(10 * time.Second).Add(10*time.Second + 100*time.Millisecond).Sub(now)):
 		}
 		res, err = s.syncSCAState(ctx, c, scaReadNowAgents)
-		if errors.Is(err, ErrSyncRunning) {
-			return &SyncResult{ConnectionID: c.ID, Complete: true}, nil
+	}
+	if res == nil {
+		if err == nil {
+			err = ErrSyncOff
 		}
+		return nil, err
 	}
-	switch {
-	case res != nil:
-		return res, nil
-	case err == nil:
-		return nil, ErrSyncOff
+	out := &SCAReadResult{ConnectionID: c.ID, Agents: res.Agents, Requests: res.Requests, Error: res.Error}
+	var due int64
+	if err := s.o.DB.QueryRow(ctx, `SELECT COUNT(*)`+eligibleStateLinks(s.o.DB, SyncSCA)+` AND `+scaDueSQL+` <= ?`,
+		SyncSCA, c.ID, c.InventoryGen, "", s.o.Now().UnixMilli()).Scan(&due); err != nil {
+		return nil, err
 	}
-	return nil, err
+	out.Waiting = int(due)
+	return out, nil
 }
 
 func ensureStateSchedule(ctx context.Context, db *store.DB) error {

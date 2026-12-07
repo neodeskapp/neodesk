@@ -413,11 +413,17 @@ export function syncAgents(id: string) {
 		method: 'POST'
 	});
 }
-/** Reads every linked agent's configuration checks again: the first ones now, the rest in the next minutes */
+/**
+ * Reads every linked agent's configuration checks again: the first ones
+ * now, the rest oldest first at the reader's pace. Busy (409) while the
+ * reader holds them; it then reads the agents itself.
+ */
 export function readSCA(id: string) {
-	return api(wrapped(v.object({ agent_count: v.number(), error: text })), `${connectionPath(id)}/sca/read`, {
-		method: 'POST'
-	});
+	return api(
+		wrapped(v.object({ agent_count: v.number(), waiting_agent_count: v.optional(v.number(), 0), error: text })),
+		`${connectionPath(id)}/sca/read`,
+		{ method: 'POST' }
+	);
 }
 export function listSuggestions(
 	id: string,

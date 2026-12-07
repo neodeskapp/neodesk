@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ApiError } from '#lib/api/client.ts';
 	import { readSCA, updateConnection, type ConnectionDetail } from '#lib/api/wazuh.ts';
 	import { stateKinds, type StateKind } from '#lib/api/wazuh-state.ts';
 	import { formatDateTime, formatNumber } from '#lib/i18n/format.ts';
@@ -44,10 +45,15 @@
 			const res = await readSCA(connection.id);
 			readResult = res.error
 				? t('wazuh_state.read_failed', { error: res.error })
-				: t('wazuh_state.read_done', { count: formatNumber(res.agent_count) });
+				: t('wazuh_state.read_done', {
+						count: formatNumber(res.agent_count),
+						waiting: formatNumber(res.waiting_agent_count)
+					});
 			await onrefresh();
 		} catch (err) {
-			error = err instanceof Error ? err.message : t('errors.server_error');
+			// The reader holds them now: it reads the agents made due itself
+			if (err instanceof ApiError && err.code === 'busy') readResult = t('wazuh_state.read_busy');
+			else error = err instanceof Error ? err.message : t('errors.server_error');
 		} finally {
 			reading = false;
 		}
