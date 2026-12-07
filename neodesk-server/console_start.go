@@ -174,6 +174,9 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	// Fleet tasks and workflows run within the device scope of their
 	// account (#382); the scheduler waited for this
 	apiSrv.SetFleetScope(srv.FleetScope)
+	// A workflow's response steps run only for an account that may take
+	// the action by hand (W78)
+	apiSrv.SetFleetPermission(srv.FleetPermission)
 	// Each run of a fleet task that holds alerts, whatever started it,
 	// gets a maintenance window for its devices (#618)
 	// The Wazuh agent's task: the console registers and queues, the fleet
@@ -199,6 +202,7 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.SetDevicePasswordEvents(nil)
 		apiSrv.SetResponseAudit(nil)
 		apiSrv.SetResponseEndpoints(nil)
+		apiSrv.SetFleetPermission(nil)
 		apiSrv.SetEnrollmentPresets(nil)
 		apiSrv.SetCompanionUpdates(nil)
 		apiSrv.SetCompanionUpdateFiles(nil)

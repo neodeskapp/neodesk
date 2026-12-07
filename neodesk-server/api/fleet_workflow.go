@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/cron"
@@ -735,6 +736,16 @@ func (s *Server) sendWorkflowNotices(actor string, wf *db.FleetWorkflow, name st
 // confirms, titled with the workflow's name. A device whose NeoDesk can't
 // show one is named in the run's lines, and gets nothing.
 func (s *Server) showWorkflowMessages(actor, name string, p *wfPlan) {
+	account := fleetAccount(actor, "")
+	may, err := s.fleetAccountHolds(account, auth.PermDeviceRespond)
+	if err != nil || !may {
+		for _, n := range p.notices {
+			if !n.alert && len(n.devices) > 0 {
+				p.say(0, "%s: not shown on the devices: %s may not message devices (%s)", n.step, account, auth.PermDeviceRespond)
+			}
+		}
+		return
+	}
 	title := strings.TrimSpace(name)
 	if r := []rune(title); len(r) > responseTitleMax {
 		title = string(r[:responseTitleMax])
@@ -848,7 +859,35 @@ func readWorkflowBody(w http.ResponseWriter, r *http.Request) (*workflowBody, bo
 	return &body, true
 }
 
-func (s *Server) saveWorkflowFrom(w http.ResponseWriter, body *workflowBody, wf *db.FleetWorkflow) bool {
+// workflowResponseSteps are the step types that act on devices as a
+// response action, with the permission each needs (W78).
+var workflowResponseSteps = map[string]string{
+	"action_message": auth.PermDeviceRespond,
+}
+
+// refuseResponseSteps refuses a workflow whose response steps account
+// may not take, and reports whether it did.
+func (s *Server) refuseResponseSteps(w http.ResponseWriter, g *wfGraph, account string) bool {
+	for _, n := range g.nodes {
+		perm := workflowResponseSteps[n.Type]
+		if perm == "" {
+			continue
+		}
+		ok, err := s.fleetAccountHolds(account, perm)
+		if err != nil {
+			writeInternalError(w, err, "workflow step permission")
+			return true
+		}
+		if !ok {
+			writeJSON(w, http.StatusForbidden, map[string]any{"success": false, "code": "step_permission", "permission": perm,
+				"error": "Only an account that may take this response action (" + perm + ") can save a workflow with this step"})
+			return true
+		}
+	}
+	return false
+}
+
+func (s *Server) saveWorkflowFrom(w http.ResponseWriter, body *workflowBody, wf *db.FleetWorkflow, account string) bool {
 	if body.Name != nil || wf.ID == 0 {
 		name := ""
 		if body.Name != nil {
@@ -877,6 +916,9 @@ func (s *Server) saveWorkflowFrom(w http.ResponseWriter, body *workflowBody, wf 
 			badFleetRequest(w, "The workflow cannot be saved: "+err.Error())
 			return false
 		}
+		if s.refuseResponseSteps(w, g, account) {
+			return false
+		}
 		wf.Nodes, wf.Connections = string(g.rawNodes), string(g.rawConns)
 	}
 	return true
@@ -888,10 +930,11 @@ func (s *Server) handleCreateFleetWorkflow(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	wf := &db.FleetWorkflow{OrgID: fleetOrgOf(r)}
-	if !s.saveWorkflowFrom(w, body, wf) {
+	creator := fleetCreator(r, fleetBody{"created_by": body.CreatedBy})
+	if !s.saveWorkflowFrom(w, body, wf, creator) {
 		return
 	}
-	wf.CreatedBy = fleetCreator(r, fleetBody{"created_by": body.CreatedBy})
+	wf.CreatedBy = creator
 	if err := s.db.Fleet().CreateFleetWorkflow(wf); err != nil {
 		writeInternalError(w, err, "create fleet workflow")
 		return
@@ -916,10 +959,11 @@ func (s *Server) handleUpdateFleetWorkflow(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
-	if !s.saveWorkflowFrom(w, body, wf) {
+	editor := fleetEditor(r)
+	if !s.saveWorkflowFrom(w, body, wf, editor) {
 		return
 	}
-	wf.UpdatedBy = fleetEditor(r)
+	wf.UpdatedBy = editor
 	if err := s.db.Fleet().UpdateFleetWorkflow(wf); err != nil {
 		writeInternalError(w, err, "update fleet workflow")
 		return

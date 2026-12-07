@@ -61,3 +61,24 @@ func (s *Server) FleetScope(ctx context.Context, account string) (allowed func(d
 	}
 	return scope.Has, nil
 }
+
+// FleetPermission answers whether account, by its name, holds perm now: a
+// workflow's response step runs only for an account that may take the
+// action by hand (W78). An account that is gone or disabled holds nothing.
+func (s *Server) FleetPermission(ctx context.Context, account, perm string) (bool, error) {
+	if s.deps.Authn == nil || s.deps.Access == nil {
+		return false, nil
+	}
+	name := strings.TrimSpace(account)
+	if name == "" {
+		return false, nil
+	}
+	a, err := s.deps.Authn.UserByUsername(ctx, name)
+	if err != nil {
+		return false, err
+	}
+	if a == nil || a.ID.V == 0 || a.Disabled.True() {
+		return false, nil
+	}
+	return s.deps.Access.RoleHasEffectivePermission(ctx, a.Role.String, perm)
+}

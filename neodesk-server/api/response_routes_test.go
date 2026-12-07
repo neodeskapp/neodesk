@@ -196,7 +196,11 @@ func TestWorkflowMessageIsShownOnTheDevices(t *testing.T) {
 		{"id":"n1","type":"trigger_manual","config":{"targets":"` + d.id + `, OLDPEER1"}},
 		{"id":"n2","type":"action_message","label":"Tell users","config":{"message":"Please save your work."}}
 		],"connections":[{"from":"n1","to":"n2"}]}`
-	status, out := asConsole(t, d.srv, http.MethodPost, "/api/fleet/workflows/draft/execute", body)
+	d.srv.SetFleetPermission(func(_ context.Context, account, perm string) (bool, error) {
+		return account == "alice" && perm == auth.PermDeviceRespond, nil
+	})
+	status, out := callAs(t, d.srv, Identity{Username: "apikey:console-bridge", Role: auth.RoleAdmin, Actor: "alice"},
+		http.MethodPost, "/api/fleet/workflows/draft/execute", body)
 	if status != http.StatusOK || !strings.Contains(out, "Tell users: the message is shown on 1 devices") ||
 		!strings.Contains(out, "not shown on OLDPEER1") {
 		t.Fatalf("run: %d %s", status, out)
@@ -207,5 +211,50 @@ func TestWorkflowMessageIsShownOnTheDevices(t *testing.T) {
 	}
 	if n := len(commandsNamed(t, d.srv.db, "OLDPEER1", "response.message")); n != 0 {
 		t.Fatalf("%d messages for a device that can't show one", n)
+	}
+}
+
+// A workflow with a "Send message" step is saved only by an account that
+// may message devices, and each run shows it only for such an account:
+// a workflow saved before the upgrade by one that may not, manual or
+// scheduled, doesn't start reaching devices (W78).
+func TestWorkflowMessageNeedsDeviceRespond(t *testing.T) {
+	d := newResponseDevice(t, CapResponseMessage)
+	d.srv.SetFleetPermission(func(_ context.Context, account, perm string) (bool, error) {
+		return account == "alice" && perm == auth.PermDeviceRespond, nil
+	})
+	nodes := `[{"id":"n1","type":"trigger_manual","config":{"targets":"` + d.id + `"}},
+		{"id":"n2","type":"action_message","label":"Tell users","config":{"message":"Please save your work."}}]`
+	conns := `[{"from":"n1","to":"n2"}]`
+	as := func(account string) Identity {
+		return Identity{Username: "apikey:console-bridge", Role: auth.RoleAdmin, Actor: account}
+	}
+	status, out := callAs(t, d.srv, as("bob"), http.MethodPost, "/api/fleet/workflows",
+		`{"name":"Patch night","nodes":`+nodes+`,"connections":`+conns+`}`)
+	if status != http.StatusForbidden || !strings.Contains(out, "step_permission") {
+		t.Fatalf("save by an account that may not message devices: %d %s", status, out)
+	}
+	if status, out := callAs(t, d.srv, as("alice"), http.MethodPost, "/api/fleet/workflows",
+		`{"name":"Patch night","nodes":`+nodes+`,"connections":`+conns+`}`); status != http.StatusCreated {
+		t.Fatalf("save by alice: %d %s", status, out)
+	}
+
+	// Saved before the upgrade by bob
+	wf := &db.FleetWorkflow{Name: "Old patch night", Nodes: nodes, Connections: conns, CreatedBy: "bob"}
+	if err := d.srv.db.Fleet().CreateFleetWorkflow(wf); err != nil {
+		t.Fatal(err)
+	}
+	g, err := parseWorkflow(json.RawMessage(wf.Nodes), json.RawMessage(wf.Connections))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, actor := range []string{"bob", fleetSchedulePrefix + "bob"} {
+		output, _, _ := d.srv.runWorkflow(nil, actor, wf, g, "", false)
+		if !strings.Contains(output, "not shown on the devices: bob may not message devices") {
+			t.Fatalf("run as %s: %s", actor, output)
+		}
+	}
+	if n := len(commandsNamed(t, d.srv.db, d.id, "response.message")); n != 0 {
+		t.Fatalf("%d messages reached the device for an account that may not send them", n)
 	}
 }

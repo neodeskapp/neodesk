@@ -58,6 +58,37 @@ func (s *Server) SetFleetScope(scope FleetScope) {
 	s.fleet.scope.Store(&fleetScopeState{scope: scope})
 }
 
+// FleetPermission answers whether an account, by its name, holds a
+// permission now (the console's accounts and roles).
+type FleetPermission func(ctx context.Context, account, perm string) (bool, error)
+
+// SetFleetPermission names who answers an account's permissions for
+// workflows' response steps; nil for nobody, which lets only API keys of
+// this server use them.
+func (s *Server) SetFleetPermission(fn FleetPermission) {
+	if fn == nil {
+		s.fleet.permission.Store(nil)
+		return
+	}
+	s.fleet.permission.Store(&fn)
+}
+
+// fleetAccountHolds reports whether account holds perm: an API key of
+// this server does, as it reaches every device; any other account as the
+// console says.
+func (s *Server) fleetAccountHolds(account, perm string) (bool, error) {
+	if strings.HasPrefix(account, "apikey:") {
+		return true, nil
+	}
+	fn := s.fleet.permission.Load()
+	if fn == nil {
+		return false, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), fleetScopeWait)
+	defer cancel()
+	return (*fn)(ctx, account, perm)
+}
+
 // NoFleetScope says the server runs without a console: there are no
 // device scopes, and runs reach every device their targets name.
 func (s *Server) NoFleetScope() {
