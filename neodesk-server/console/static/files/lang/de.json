@@ -2603,6 +2603,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh: Entfernen des Inhaltspakets fehlgeschlagen",
     "action_wazuh_pack_uninstalled": "Wazuh: Inhaltspaket entfernt",
     "action_wazuh_pack_staged": "Wazuh: Inhaltspaket bereitgestellt, wartet auf Neustart",
+    "action_wazuh_alert_import_changed": "Einstellungen für das Lesen von Alarmen aus Wazuh geändert",
     "action_api_login_success_totp_bypassed": "Client ohne erforderliche Zwei-Faktor-Authentifizierung angemeldet",
     "action_console_device_login_allowed": "Desktop-Anmeldung freigegeben",
     "action_console_device_login_denied": "Desktop-Anmeldung abgelehnt",

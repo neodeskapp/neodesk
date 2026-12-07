@@ -35,6 +35,8 @@ type fakeAgents struct {
 	labelReads  []string
 	// groups are the groups the pages were asked for
 	groups []string
+	// info is what Info answers instead of a single manager wazuh.manager
+	info *Info
 }
 
 func newFakeAgents(agents ...Agent) *fakeAgents {
@@ -44,6 +46,11 @@ func newFakeAgents(agents ...Agent) *fakeAgents {
 }
 
 func (f *fakeAgents) Info(context.Context) (Info, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.info != nil {
+		return *f.info, nil
+	}
 	return Info{Hostname: "wazuh.manager", Version: V(4, 14, 11), Cluster: Cluster{Known: true}}, nil
 }
 

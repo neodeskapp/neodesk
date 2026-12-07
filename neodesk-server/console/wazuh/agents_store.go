@@ -444,4 +444,5 @@ func forgetConnectionRows(ctx context.Context, q store.Querier, connID string) {
 	for _, t := range []string{"wazuh_agents", "wazuh_link_suggestions", "wazuh_syncs"} {
 		_, _ = q.Exec(ctx, `DELETE FROM `+t+` WHERE connection_id = ?`, connID)
 	}
+	forgetAlerts(ctx, q, connID)
 }

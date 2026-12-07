@@ -1,0 +1,216 @@
+package wazuh
+
+// The alerts NeoDesk reads from a connection's indexer (B3).
+//
+//	GET    /api/integrations/wazuh/connections/{id}/alert-import       the import's settings and the poller's state
+//	PATCH  /api/integrations/wazuh/connections/{id}/alert-import       {enabled, min_level, keep_days, backfill_hours, reach_minutes}
+//	POST   /api/integrations/wazuh/connections/{id}/alert-import/poll  run a poll now
+//	GET    /api/integrations/wazuh/alerts                               ?connection_id=&device_id=&min_level=&rule_id=&group=&from=&to=&about_neodesk=&linked=&offset=&limit=
+//	GET    /api/devices/{id}/wazuh/alerts                               ?min_level=&from=&to=&about_neodesk=&offset=&limit=
+//
+// What the reader covers: its own manager's alerts (or its cluster's)
+// from the switch-on (or up to a day before it) up to now, and every
+// alert the indexer takes in up to the reach (60 minutes unless set, at
+// most a day) after its own time, read by the first sweep that starts
+// after it arrived. An alert that reaches the indexer later than that is
+// missed.
+//
+// Who sees what: the routes under the connection and the list of all
+// imported alerts need server.config, like every connection route; that
+// list holds the alerts of agents linked to no device too. The device's
+// own route needs device.security_view and sits behind the device scope
+// check: an account sees the alerts of the devices it may see, nothing
+// of other devices and nothing of unlinked agents. Both lists hide a row
+// of an organization's connection whose device is no longer in that
+// organization (W60); a connection of the server follows the device.
+
+import (
+	"errors"
+	"fmt"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	core "github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
+)
+
+func registerAlerts(d *kit.Deps, h *handlers) {
+	r := d.Router
+	perm := d.RequirePermission(Permission)
+	const base = "/api/integrations/wazuh/connections/{id}/alert-import"
+	r.Get(base, h.alertImport, d.RequireAuth, perm)
+	r.Patch(base, h.updateAlertImport, d.RequireAuth, perm)
+	r.Post(base+"/poll", h.pollAlerts, d.RequireAuth, perm)
+	r.Get("/api/integrations/wazuh/alerts", h.alerts, d.RequireAuth, perm)
+	r.Get("/api/devices/{id}/wazuh/alerts", h.deviceAlerts, d.RequireAuth, d.RequirePermission(SecurityViewPermission))
+}
+
+func (h *handlers) alertImport(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	st, err := s.AlertImportOf(r.Context(), c)
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, st)
+}
+
+func (h *handlers) updateAlertImport(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	var in core.AlertImportInput
+	if !h.body(w, r, &in) {
+		return
+	}
+	after, changed, err := s.UpdateAlertImport(r.Context(), c.ID, in)
+	if h.refused(w, r, err) {
+		return
+	}
+	st, err := s.AlertImportOf(r.Context(), after)
+	if h.refused(w, r, err) {
+		return
+	}
+	if len(changed) > 0 {
+		_ = h.d.LogAction(withRefs(r, "", c.OrgID), "wazuh_alert_import_changed", fmt.Sprintf("%s: changed %s; import %s, from level %d, kept %d days, backfill %d hours, reach %d minutes",
+			core.Label(c), strings.Join(changed, ", "), onOff(st.Enabled), st.MinLevel, st.KeepDays, st.BackfillHours, st.ReachMinutes))
+	}
+	kit.OK(w, r, st)
+}
+
+func onOff(b bool) string {
+	if b {
+		return "on"
+	}
+	return "off"
+}
+
+func (h *handlers) pollAlerts(w http.ResponseWriter, r *http.Request) {
+	s, c, ok := h.connection(w, r)
+	if !ok {
+		return
+	}
+	res, err := s.PollAlertsNow(r.Context(), c.ID)
+	if errors.Is(err, core.ErrAlertsOff) {
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.wazuh_sync_off", nil), "alerts_off")
+		return
+	}
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, res)
+}
+
+// alertFilter reads the filters both lists share; ok is false after a
+// refusal was answered.
+func (h *handlers) alertFilter(w http.ResponseWriter, r *http.Request) (core.AlertFilter, bool) {
+	q := r.URL.Query()
+	f := core.AlertFilter{AboutNeoDesk: q.Get("about_neodesk"), Linked: q.Get("linked")}
+	var ok bool
+	if f.MinLevel, ok = queryInt(r, "min_level", 0, 0, 16); !ok {
+		h.badQuery(w, r, "min_level")
+		return f, false
+	}
+	if f.Offset, ok = queryInt(r, "offset", 0, 0, 1<<30); !ok {
+		h.badQuery(w, r, "offset")
+		return f, false
+	}
+	if f.Limit, ok = queryInt(r, "limit", 50, 1, core.MaxAlertList); !ok {
+		h.badQuery(w, r, "limit")
+		return f, false
+	}
+	for name, v := range map[string]string{"about_neodesk": f.AboutNeoDesk, "linked": f.Linked} {
+		if !oneOf(v, "", "yes", "no") {
+			h.badQuery(w, r, name)
+			return f, false
+		}
+	}
+	for name, dst := range map[string]*int64{"from": &f.FromMS, "to": &f.ToMS} {
+		raw := q.Get(name)
+		if raw == "" {
+			continue
+		}
+		t, err := time.Parse(time.RFC3339, raw)
+		if err != nil {
+			h.badQuery(w, r, name)
+			return f, false
+		}
+		*dst = t.UnixMilli()
+	}
+	return f, true
+}
+
+func (h *handlers) alerts(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.svc(w, r)
+	if !ok {
+		return
+	}
+	f, ok := h.alertFilter(w, r)
+	if !ok {
+		return
+	}
+	q := r.URL.Query()
+	f.ConnectionID, f.DeviceID, f.RuleID, f.Group = q.Get("connection_id"), q.Get("device_id"), q.Get("rule_id"), q.Get("group")
+	if len(f.ConnectionID) > 100 {
+		h.badQuery(w, r, "connection_id")
+		return
+	}
+	if f.DeviceID != "" && !core.DeviceIDPattern.MatchString(f.DeviceID) {
+		h.badQuery(w, r, "device_id")
+		return
+	}
+	if f.RuleID != "" {
+		if _, err := strconv.Atoi(f.RuleID); err != nil || len(f.RuleID) > 9 {
+			h.badQuery(w, r, "rule_id")
+			return
+		}
+	}
+	if f.Group != "" && !core.WazuhNamePattern.MatchString(f.Group) {
+		h.badQuery(w, r, "group")
+		return
+	}
+	list, err := s.Alerts(r.Context(), f)
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, list)
+}
+
+// deviceAlerts answers the imported alerts of one device. The device
+// scope check in front of every /api/devices/{id} route refuses a device
+// the account may not see; it is checked here again.
+func (h *handlers) deviceAlerts(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.svc(w, r)
+	if !ok {
+		return
+	}
+	ctx := r.Context()
+	id := r.PathValue("id")
+	dev := h.d.Backend.GetDeviceByID(ctx, id, false)
+	if dev == nil {
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "devices.not_found", nil))
+		return
+	}
+	if allowed, err := h.d.DeviceGroups.UserCanAccessDevice(ctx, kit.User(r), dev); err != nil {
+		h.fail(w, r, err)
+		return
+	} else if !allowed {
+		kit.Fail(w, r, http.StatusForbidden, kit.T(r, "errors.forbidden", nil))
+		return
+	}
+	f, ok := h.alertFilter(w, r)
+	if !ok {
+		return
+	}
+	f.DeviceID, f.Linked = id, ""
+	list, err := s.Alerts(ctx, f)
+	if h.refused(w, r, err) {
+		return
+	}
+	kit.OK(w, r, list)
+}

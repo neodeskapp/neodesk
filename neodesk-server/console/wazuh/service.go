@@ -100,6 +100,8 @@ type Service struct {
 	// tests switch the sync off or release the fields there.
 	beforeFieldsWrite func()
 	stateCache        stateListCache
+	// raiser decides on imported alerts (SetAlertRaiser)
+	raiser AlertRaiser
 }
 
 // New makes the service. Call Ensure on the database first.
@@ -595,6 +597,9 @@ func (s *Service) apply(ctx context.Context, c *Connection, in Input, creating b
 	if in.Sync != nil {
 		flag("sync.agents", &c.Sync.Agents, in.Sync.Agents)
 		flag("sync.alerts", &c.Sync.Alerts, in.Sync.Alerts)
+		if in.Sync.Alerts != nil && *in.Sync.Alerts && contains(changed, "sync.alerts") && switchOnRefusal(c) != "" {
+			return nil, invalid("sync.alerts", switchOnRefusal(c))
+		}
 		flag("sync.vulnerabilities", &c.Sync.Vulnerabilities, in.Sync.Vulnerabilities)
 		flag("sync.sca", &c.Sync.SCA, in.Sync.SCA)
 		flag("sync.inventory", &c.Sync.Inventory, in.Sync.Inventory)
@@ -651,7 +656,8 @@ func (s *Service) Create(ctx context.Context, in Input, by string) (*Connection,
 	now := s.o.Now().UnixMilli()
 	c := &Connection{
 		ID: "wzc_" + uuid.NewString(), Scope: ScopeServer, Enabled: true, MinLevel: 7, Budget: DefaultBudget, PackBase: pack.DefaultBase,
-		Sync:      SyncSwitches{Agents: true, Alerts: true, Vulnerabilities: true, SCA: true, Inventory: true},
+		// The alert import starts only when someone switches it on
+		Sync:      SyncSwitches{Agents: true, Vulnerabilities: true, SCA: true, Inventory: true},
 		Revision:  1,
 		CreatedBy: by, CreatedMS: now, UpdatedMS: now,
 	}
@@ -743,6 +749,23 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 				if _, err := tx.Exec(ctx, `DELETE FROM wazuh_syncs WHERE connection_id = ? AND kind = ?`, c.ID, kind); err != nil {
 					return err
 				}
+			}
+		}
+		// The alert import switched on: a new feed, from now or the
+		// backfill. Another API address, indexer address or agent group:
+		// a new feed from now, so nothing of the old one is mixed in
+		switch {
+		case contains(changed, "sync.alerts") && c.Sync.Alerts:
+			st, _, err := s.alertSettings(ctx, tx, c.ID)
+			if err != nil {
+				return err
+			}
+			if err := newFeed(ctx, tx, c.ID, now-int64(st.BackfillHours)*time.Hour.Milliseconds(), now); err != nil {
+				return err
+			}
+		case repoint || contains(changed, "indexer_url"):
+			if err := newFeed(ctx, tx, c.ID, now, now); err != nil {
+				return err
 			}
 		}
 		if !repoint {

@@ -2611,6 +2611,7 @@
         "action_wazuh_pack_uninstall_failed": "Wazuh: content pack removal failed",
         "action_wazuh_pack_uninstalled": "Wazuh: content pack removed",
         "action_wazuh_pack_staged": "Wazuh: content pack staged, waits for a restart",
+        "action_wazuh_alert_import_changed": "Settings for reading alerts from Wazuh changed",
         "action_api_login_success_totp_bypassed": "Client signed in without required two-factor authentication",
         "action_console_device_login_allowed": "Desktop sign-in approved",
         "action_console_device_login_denied": "Desktop sign-in denied",

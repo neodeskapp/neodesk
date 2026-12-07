@@ -2609,6 +2609,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh: fjerning av innholdspakke mislyktes",
     "action_wazuh_pack_uninstalled": "Wazuh: innholdspakke fjernet",
     "action_wazuh_pack_staged": "Wazuh: innholdspakke klargjort, venter på omstart",
+    "action_wazuh_alert_import_changed": "Innstillingene for lesing av varsler fra Wazuh ble endret",
     "action_api_login_success_totp_bypassed": "Klient logget på uten påkrevd tofaktorautentisering",
     "action_console_device_login_allowed": "Pålogging i skrivebordsappen godkjent",
     "action_console_device_login_denied": "Pålogging i skrivebordsappen avvist",

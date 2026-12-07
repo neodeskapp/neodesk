@@ -59,6 +59,14 @@ func (s *Service) changeStateManager(ctx context.Context, tx *store.Tx, c *Conne
 		revision = revision + 1 WHERE id = ?`, name, c.ID); err != nil {
 		return err
 	}
+	// Another manager is another stream of alerts: a new feed from now. The
+	// first name known keeps the feed, which read nothing before it
+	if c.StateManager != "" && c.Sync.Alerts {
+		now := s.o.Now().UnixMilli()
+		if err := newFeed(ctx, tx, c.ID, now, now); err != nil {
+			return err
+		}
+	}
 	c.StateManager = name
 	c.InventoryGen++
 	c.Revision++

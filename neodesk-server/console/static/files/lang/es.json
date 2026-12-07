@@ -2603,6 +2603,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh: error al eliminar el paquete de contenido",
     "action_wazuh_pack_uninstalled": "Wazuh: paquete de contenido eliminado",
     "action_wazuh_pack_staged": "Wazuh: paquete de contenido preparado, espera un reinicio",
+    "action_wazuh_alert_import_changed": "Se cambió la configuración de la lectura de alertas de Wazuh",
     "action_api_login_success_totp_bypassed": "El cliente inició sesión sin la autenticación de doble factor requerida",
     "action_console_device_login_allowed": "Inicio de sesión en la aplicación de escritorio aprobado",
     "action_console_device_login_denied": "Inicio de sesión en la aplicación de escritorio denegado",

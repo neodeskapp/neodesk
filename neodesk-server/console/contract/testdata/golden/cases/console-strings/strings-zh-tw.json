@@ -1139,6 +1139,7 @@
       "action_wazuh_agent_linked": "Wazuh：代理程式已連結到裝置",
       "action_wazuh_agent_unlinked": "Wazuh：代理程式已取消與裝置的連結",
       "action_wazuh_agents_synced": "Wazuh：已同步代理程式",
+      "action_wazuh_alert_import_changed": "已變更從 Wazuh 讀取警示的設定",
       "action_wazuh_connection_changed": "Wazuh：已變更連線",
       "action_wazuh_connection_created": "Wazuh：已新增連線",
       "action_wazuh_connection_deleted": "Wazuh：已刪除連線",

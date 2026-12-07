@@ -2609,6 +2609,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh: borttagning av innehållspaket misslyckades",
     "action_wazuh_pack_uninstalled": "Wazuh: innehållspaket borttaget",
     "action_wazuh_pack_staged": "Wazuh: innehållspaket förberett, väntar på omstart",
+    "action_wazuh_alert_import_changed": "Inställningarna för att läsa larm från Wazuh ändrades",
     "action_api_login_success_totp_bypassed": "Klient inloggad utan obligatorisk tvåfaktorsautentisering",
     "action_console_device_login_allowed": "Inloggning i skrivbordsappen godkänd",
     "action_console_device_login_denied": "Inloggning i skrivbordsappen nekad",

@@ -2603,6 +2603,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh: rimozione del pacchetto di contenuti non riuscita",
     "action_wazuh_pack_uninstalled": "Wazuh: pacchetto di contenuti rimosso",
     "action_wazuh_pack_staged": "Wazuh: pacchetto di contenuti pronto, in attesa di un riavvio",
+    "action_wazuh_alert_import_changed": "Impostazioni per la lettura degli avvisi da Wazuh modificate",
     "action_api_login_success_totp_bypassed": "Accesso del client senza l’autenticazione a due fattori richiesta",
     "action_console_device_login_allowed": "Accesso all’app desktop approvato",
     "action_console_device_login_denied": "Accesso all’app desktop negato",

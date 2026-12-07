@@ -817,3 +817,38 @@ alert found with its elapsed time. When the search works but the
 heartbeat is missing, the check also looks for any recent NeoDesk alert.
 If other events are arriving, verify the heartbeat rule from the
 current content pack.
+
+## Reading alerts from Wazuh
+
+Switch the import on with `neodesk wazuh alert-import-update <id> -F enabled=true`
+(add `-F backfill_hours=24` to read the last day too). NeoDesk then reads the
+connection's indexer every 15 seconds: alerts of `min_level` (7) and higher,
+from the switch-on up to now, of the connection's own manager only. Several
+managers can write into one indexer, so NeoDesk asks for `cluster.name` when
+the manager is a cluster and for `manager.name` otherwise, the names the
+manager's API reports. It learns them when you test the connection and keeps
+them current with the agent sync; until then it reads nothing.
+
+Sweeps reread for alerts the indexer took in late. Each sweep rereads from
+the start of the previous one minus `reach_minutes` (60 unless set, at most
+1440), so every alert the indexer takes in at most `reach_minutes` after its
+own time is read by the first sweep that starts after it arrived, however
+long sweeps take. When a sweep runs longer than the reach, the state is
+`rereading` with `reread_lag_seconds`: what comes late is read with that
+delay. An alert that reaches the indexer later than the reach after its own
+time is missed: Wazuh's alert documents carry no time of indexing.
+`neodesk wazuh alert-import <id>` shows the reader's state and what it
+counted, `late_count` among it.
+
+A connection of an organization imports only the alerts of agents in its
+own inventory, so it needs the agent sync and an agent group (without a
+group, every agent of a shared manager would count as its own), and it
+reads nothing until the agent sync read the whole agent list of that group
+once.
+
+An alert about an event this NeoDesk installation sent to Wazuh is kept and
+shown, and never raises a NeoDesk alert. A NeoDesk alert raised from a Wazuh
+alert, and the ticket and audit entries that follow from it, are never sent
+to a Wazuh target. A plain syslog or CEF target pointed at a Wazuh manager is
+your own wiring: NeoDesk can't tell where it leads, so leave the alert events
+out of such a target, or let a rule of yours on the manager drop them.

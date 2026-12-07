@@ -535,4 +535,5 @@ var auditRows = []def{
 	row(724, "backup_downloaded", Admin, 5, tData, "Full backup or settings snapshot downloaded"),
 	row(725, "neopbx_link_changed", Admin, 7, tConfig, "NeoPBX link changed"),
 	row(726, "neopbx_call_started", Support, 3, tNone, "Call started through NeoPBX"),
+	row(727, "wazuh_alert_import_changed", Admin, 5, tConfig, "Settings for reading alerts from Wazuh changed"),
 }

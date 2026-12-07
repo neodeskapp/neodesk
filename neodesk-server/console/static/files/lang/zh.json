@@ -2603,6 +2603,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh：内容包移除失败",
     "action_wazuh_pack_uninstalled": "Wazuh：已移除内容包",
     "action_wazuh_pack_staged": "Wazuh：内容包已就绪，等待重启",
+    "action_wazuh_alert_import_changed": "已更改从 Wazuh 读取告警的设置",
     "action_api_login_success_totp_bypassed": "客户端未进行必需的双因素验证即登录",
     "action_console_device_login_allowed": "桌面应用登录已批准",
     "action_console_device_login_denied": "桌面应用登录被拒绝",

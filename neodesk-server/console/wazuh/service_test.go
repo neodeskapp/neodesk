@@ -35,7 +35,7 @@ func TestConnectionsAreStoredWithSealedPasswords(t *testing.T) {
 		}
 		if !strings.HasPrefix(c.ID, "wzc_") || c.Scope != ScopeServer || c.OrgID != "" || !c.Enabled || c.MinLevel != 7 || c.Budget != 30 ||
 			c.APIUser != "ops" || c.IndexerUser != "" || c.APIURL != "https://wazuh.example.org:55000" || c.Revision != 1 ||
-			c.Sync != (SyncSwitches{true, true, true, true, true}) || c.CreatedBy != "admin" {
+			c.Sync != (SyncSwitches{true, false, true, true, true}) || c.CreatedBy != "admin" {
 			t.Errorf("created: %+v", c)
 		}
 		for _, sealed := range []string{c.APIPasswordSealed, c.IndexerPasswordSealed} {
@@ -60,11 +60,11 @@ func TestConnectionsAreStoredWithSealedPasswords(t *testing.T) {
 				Vulnerabilities *bool `json:"vulnerabilities"`
 				SCA             *bool `json:"sca"`
 				Inventory       *bool `json:"inventory"`
-			}{Alerts: ptr(false)}})
+			}{Inventory: ptr(false)}})
 		if err != nil {
 			t.Fatal(err)
 		}
-		if strings.Join(changed, ",") != "dashboard_url,indexer_password,min_level,request_budget_count,sync.alerts" || after.Revision != 2 {
+		if strings.Join(changed, ",") != "dashboard_url,indexer_password,min_level,request_budget_count,sync.inventory" || after.Revision != 2 {
 			t.Errorf("changed: %v, revision %d", changed, after.Revision)
 		}
 		loaded, err := s.Connection(ctx, c.ID)
@@ -72,7 +72,7 @@ func TestConnectionsAreStoredWithSealedPasswords(t *testing.T) {
 			t.Fatal(err)
 		}
 		if loaded.APIPasswordSealed != c.APIPasswordSealed || loaded.IndexerPasswordSealed != "" || loaded.MinLevel != 10 ||
-			loaded.Budget != 60 || loaded.Sync.Alerts || !loaded.Sync.Agents || loaded.DashboardURL != "https://dash.example.org" ||
+			loaded.Budget != 60 || loaded.Sync.Inventory || !loaded.Sync.Agents || loaded.DashboardURL != "https://dash.example.org" ||
 			loaded.Revision != after.Revision || loaded.UpdatedMS != after.UpdatedMS {
 			t.Errorf("loaded: %+v", loaded)
 		}

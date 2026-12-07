@@ -193,3 +193,24 @@ func TestARateLimitStopsTheConnection(t *testing.T) {
 		t.Errorf("rate limits counted: %v", got)
 	}
 }
+
+// A 429 of the indexer closes the indexer only: the manager's API goes on
+// with the tokens, and the other way round.
+func TestRateLimitClosesOnlyItsTarget(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	b := newBucket(60, func() time.Time { return now })
+	b.blockFor(TargetIndexer, time.Minute)
+	if d, _ := b.reserveFor(TargetAPI); d != 0 {
+		t.Fatalf("the API waits %s after the indexer's 429", d)
+	}
+	if d, _ := b.reserveFor(TargetIndexer); d != time.Minute {
+		t.Fatalf("the indexer waits %s", d)
+	}
+	b.blockFor(TargetAPI, 30*time.Second)
+	if d, _ := b.reserveFor(TargetIndexer); d != time.Minute {
+		t.Fatalf("the API's 429 changed the indexer's wait to %s", d)
+	}
+	if !b.closedUntil().Equal(now.Add(30 * time.Second)) {
+		t.Fatalf("the API's close: %s", b.closedUntil())
+	}
+}

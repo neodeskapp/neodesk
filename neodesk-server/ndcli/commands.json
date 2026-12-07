@@ -13278,6 +13278,200 @@
    ],
    "permission": "server.config",
    "destructive": true
+  },
+  {
+   "name": "wazuh alert-import",
+   "summary": "Show a connection's alert import: its settings and how the poller is doing.",
+   "route": "GET /api/integrations/wazuh/connections/{id}/alert-import",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "state is off, no_indexer, no_agents, no_group, no_manager (test the connection), waiting_agents, waiting, ok, behind, rereading (with reread_lag_seconds), raising, stalled (with stalled_since_at) or failing. lag_seconds is the time since the reader last read everything up to now; read_up_to_at is the time of the last alert read; the counts are since the feed began (the switch-on or the last change of address or group). The reader reads only its own manager's alerts; it misses an alert that reaches the indexer later than reach_minutes after its own time.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh alert-import-update",
+   "summary": "Switch a connection's alert import on or off and change its settings.",
+   "route": "PATCH /api/integrations/wazuh/connections/{id}/alert-import",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "examples": [
+    "neodesk wazuh alert-import-update <id> -F enabled=true -F backfill_hours=24"
+   ],
+   "description": "Give the fields to change with -f key=value, -F key=json or --data JSON: enabled (reads alerts from the indexer every 15 seconds; needs the indexer's address, user and password, and on an organization's connection the agent sync and an agent group), min_level (the lowest level read, 0 to 16, 7 by default), keep_days (how long imported alerts are kept, 1 to 365, 30 by default), backfill_hours (how far back a switch-on reads, 0 to 24) and reach_minutes (how far back the sweeps reread, 1 to 1440, 60 by default; an alert that reaches the indexer later than that after its own time is missed). Switching on starts from that moment, or backfill_hours before it; alerts read back are kept but raise no NeoDesk alert. An organization's connection imports only its own agents' alerts. Writes wazuh_alert_import_changed to the audit log.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh alert-import-poll",
+   "summary": "Read a connection's new alerts now instead of waiting for the next poll.",
+   "route": "POST /api/integrations/wazuh/connections/{id}/alert-import/poll",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "Answers what the poll did: new rows, alerts that joined a storm's row, alerts read before, alerts found late, alerts about NeoDesk's events, hits skipped (unreadable, another organization's agent, in the future), rows handed to the alert rules and the alerts they raised, the requests it sent, and whether it caught up, stopped at its share of the request budget, waited for the rules or can't follow the feed.",
+   "permission": "server.config"
+  },
+  {
+   "name": "wazuh alerts",
+   "summary": "List the alerts NeoDesk imported from Wazuh, newest first.",
+   "route": "GET /api/integrations/wazuh/alerts",
+   "flags": [
+    {
+     "name": "connection-id",
+     "in": "query",
+     "type": "string",
+     "help": "the alerts of one connection (see wazuh list)",
+     "field": "connection_id"
+    },
+    {
+     "name": "device-id",
+     "in": "query",
+     "type": "string",
+     "help": "the alerts of one device",
+     "field": "device_id"
+    },
+    {
+     "name": "rule-id",
+     "in": "query",
+     "type": "string",
+     "help": "the alerts of one Wazuh rule",
+     "field": "rule_id"
+    },
+    {
+     "name": "group",
+     "in": "query",
+     "type": "string",
+     "help": "the alerts of one Wazuh rule group"
+    },
+    {
+     "name": "linked",
+     "in": "query",
+     "type": "string",
+     "help": "yes: only alerts of agents linked to a device, no: only of agents without one"
+    },
+    {
+     "name": "min-level",
+     "in": "query",
+     "type": "int",
+     "help": "only alerts of this level or higher",
+     "field": "min_level"
+    },
+    {
+     "name": "from",
+     "in": "query",
+     "type": "string",
+     "help": "only rows whose last alert is at or after this time (RFC 3339)"
+    },
+    {
+     "name": "to",
+     "in": "query",
+     "type": "string",
+     "help": "only rows whose first alert is at or before this time (RFC 3339)"
+    },
+    {
+     "name": "about-neodesk",
+     "in": "query",
+     "type": "string",
+     "help": "yes: only alerts about NeoDesk's own events, no: only the others",
+     "field": "about_neodesk"
+    },
+    {
+     "name": "offset",
+     "in": "query",
+     "type": "int",
+     "help": "skip this many"
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "how many, at most 200 (default 50)"
+    }
+   ],
+   "rows": "data.alerts",
+   "columns": [
+    "last_at",
+    "level",
+    "rule_id",
+    "description",
+    "agent_name",
+    "device_id",
+    "alert_count"
+   ],
+   "description": "One row holds a storm: the alerts of one Wazuh rule on one agent and device that came at most a minute apart, for at most ten minutes (alert_count, first_at, last_at); backfilled and live alerts never share a row. device_id is the device the agent was linked to when the alert was read; it follows the device's id, and a deleted device's alerts go. about_neodesk marks alerts about events NeoDesk sent to Wazuh; own_event those this installation sent, which never raise a NeoDesk alert. A connection of an organization hides the alerts of a device that left the organization.",
+   "permission": "server.config"
+  },
+  {
+   "name": "devices wazuh-alerts",
+   "summary": "List the Wazuh alerts of a device, newest first.",
+   "route": "GET /api/devices/{id}/wazuh/alerts",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "min-level",
+     "in": "query",
+     "type": "int",
+     "help": "only alerts of this level or higher",
+     "field": "min_level"
+    },
+    {
+     "name": "from",
+     "in": "query",
+     "type": "string",
+     "help": "only rows whose last alert is at or after this time (RFC 3339)"
+    },
+    {
+     "name": "to",
+     "in": "query",
+     "type": "string",
+     "help": "only rows whose first alert is at or before this time (RFC 3339)"
+    },
+    {
+     "name": "about-neodesk",
+     "in": "query",
+     "type": "string",
+     "help": "yes: only alerts about NeoDesk's own events, no: only the others",
+     "field": "about_neodesk"
+    },
+    {
+     "name": "offset",
+     "in": "query",
+     "type": "int",
+     "help": "skip this many"
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "how many, at most 200 (default 50)"
+    }
+   ],
+   "rows": "data.alerts",
+   "columns": [
+    "last_at",
+    "level",
+    "rule_id",
+    "description",
+    "agent_name",
+    "device_id",
+    "alert_count"
+   ],
+   "permission": "device.security_view"
   }
  ],
  "excluded": [

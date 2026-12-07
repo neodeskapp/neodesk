@@ -2611,6 +2611,7 @@
     "action_wazuh_pack_uninstall_failed": "Wazuh: eliminarea pachetului de conținut a eșuat",
     "action_wazuh_pack_uninstalled": "Wazuh: pachet de conținut eliminat",
     "action_wazuh_pack_staged": "Wazuh: pachet de conținut pregătit, așteaptă o repornire",
+    "action_wazuh_alert_import_changed": "Setările pentru citirea alertelor din Wazuh au fost modificate",
     "action_api_login_success_totp_bypassed": "Client autentificat fără autentificarea cu doi factori obligatorie",
     "action_console_device_login_allowed": "Autentificare în aplicația desktop aprobată",
     "action_console_device_login_denied": "Autentificare în aplicația desktop respinsă",

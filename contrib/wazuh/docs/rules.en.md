@@ -479,3 +479,4 @@
 | 117724 | 5 | `audit.entry` | `backup_downloaded` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | `gdpr_IV_32.2`, `hipaa_164.312.b`, `tsc_CC6.1` | – |
 | 117725 | 7 | `audit.entry` | `neopbx_link_changed` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `gdpr_IV_32.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
 | 117726 | 3 | `audit.entry` | `neopbx_call_started` | `neodesk`, `neodesk_support`, `neodesk_audit_chain` | – | – |
+| 117727 | 5 | `audit.entry` | `wazuh_alert_import_changed` | `neodesk`, `neodesk_admin`, `neodesk_audit_chain` | `pci_dss_10.2.2`, `gdpr_IV_32.2`, `nist_800_53_CM.3`, `tsc_CC8.1` | – |
