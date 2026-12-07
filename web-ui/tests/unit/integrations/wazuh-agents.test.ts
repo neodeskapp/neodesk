@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { Connection } from '#lib/api/wazuh.ts';
 import { describe, expect, it } from 'vitest';
 import type { PanelDevice } from '#lib/devices/panel-logic.ts';
@@ -79,6 +81,25 @@ describe('Wazuh agents', () => {
 		]);
 		expect(suggestionReasons(['address', 'neodesk_name'])).toEqual(['neodesk_name', 'address']);
 		expect(suggestionReasons(['future_reason'])).toEqual(['unknown']);
+		expect(suggestionReasons(['label', 'device_report'])).toEqual(['device_report', 'label']);
+	});
+
+	it('names every reason the server can give a suggestion in every language', () => {
+		// The Reason... constants of the server's links.go are the reasons a
+		// suggestion can carry; one the console doesn't know shows as unknown
+		const server = resolve(__dirname, '../../../../neodesk-server/console');
+		const go = readFileSync(resolve(server, 'wazuh/links.go'), 'utf8');
+		const reasons = [...go.matchAll(/^\s*Reason\w+\s*=\s*"([a-z_]+)"$/gm)].map(([, id]) => id ?? '');
+		expect(reasons).toContain('device_report');
+		expect(reasons.filter((id) => suggestionReasons([id])[0] !== id)).toEqual([]);
+		const langDir = resolve(server, 'static/files/lang');
+		const files = readdirSync(langDir).filter((name) => name.endsWith('.json'));
+		expect(files).toHaveLength(26);
+		const missing = files.flatMap((file) => {
+			const words = JSON.parse(readFileSync(resolve(langDir, file), 'utf8')).wazuh_agents;
+			return reasons.filter((id) => !words?.[`reason_${id}`]?.trim()).map((id) => `${file}: ${id}`);
+		});
+		expect(missing).toEqual([]);
 	});
 
 	it('opens the agent in a dashboard installed at a subpath and rejects unsafe addresses', () => {

@@ -128756,7 +128756,7 @@
         "mac"
        ]
       },
-      "description": "Why: device_report (the device's own report names the agent, without the key NeoDesk issued for it), label (the agent's label neodesk.device_id names the device: the agent says so, nothing proves it), neodesk_name (the agent is named <host name>-<device id>), host_name (the same host name), short_name (the same first part of the host name), address (a shared address), mac (a shared MAC address)"
+      "description": "Every reason that matched, strongest first: device_report (the device's own report names the agent, without the key NeoDesk issued for it), label (the agent's label neodesk.device_id names the device: the agent says so, nothing proves it), neodesk_name (the agent is named <host name>-<device id>), host_name (the same host name), short_name (the same first part of the host name), address (a shared address), mac (a shared MAC address)"
      },
      "candidate_count": {
       "type": "integer",
