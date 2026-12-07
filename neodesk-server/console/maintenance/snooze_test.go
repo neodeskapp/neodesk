@@ -78,3 +78,40 @@ func TestARuleMutedForOneDevice(t *testing.T) {
 		}
 	})
 }
+
+// A pause with no end (until 0: the brake of a Wazuh alert rule) holds
+// the rule however long it lasts, is listed last with no end and never
+// resumes by itself; a person ends it.
+func TestAPauseWithoutEndLastsUntilAPersonEndsIt(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		rule := addOfflineRule(t, db)
+		now := time.Now().Truncate(time.Second)
+		c := &clock{t: now}
+		f := &fleet{}
+		f.set(offlineSince("PC000001", now.Add(-time.Hour)))
+		r := newRig(t, db, c, f)
+		if err := SetSnooze(ctx, db, &Snooze{RuleID: rule, UntilMS: 0, CreatedBy: "brake", CreatedMS: httpx.MilliTime(now.UnixMilli())}); err != nil {
+			t.Fatal(err)
+		}
+		var entries []string
+		r.svc.o.Audit = func(_ context.Context, action, details string) { entries = append(entries, action) }
+		c.set(now.Add(400 * 24 * time.Hour))
+		r.sweep(t)
+		r.svc.Sweep(ctx)
+		if got := alertRows(t, db); len(got) != 0 || len(entries) != 0 {
+			t.Fatalf("a rule paused with no end wrote %+v, audit %v", got, entries)
+		}
+		list, err := ActiveSnoozes(ctx, db, c.t)
+		if err != nil || len(list) != 1 || list[0].UntilMS != 0 || list[0].CreatedBy != "brake" {
+			t.Fatalf("listed %+v, %v", list, err)
+		}
+		if ended, err := ClearSnooze(ctx, db, rule, "", c.t); err != nil || !ended {
+			t.Fatalf("ended %v, %v", ended, err)
+		}
+		r.sweep(t)
+		if got := alertRows(t, db); len(got) != 1 {
+			t.Fatalf("after a person ended the pause: %+v", got)
+		}
+	})
+}
