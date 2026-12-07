@@ -151,9 +151,10 @@ var RouteRules = []Rule{
 	// step 9 of L494) belong to the sections of their old addresses.
 	{Prefix: "/security-checks", Section: "security-audit"},
 	{Prefix: "/billing", Section: "commercialization"},
-	// Devices › Add computers (plan step 8) is below /devices but for every
-	// account: Manual setup needs a session only, the other tabs and their
-	// calls ask their own permissions.
+	// Devices › Add computers (plan step 8) is below /devices but not part
+	// of the devices section: the page asks enrollment.approve or
+	// enrollment.manage (NavSections), its tabs and their calls ask their
+	// own permissions.
 	{Prefix: "/devices/add"},
 	// Where each server setting's value comes from, for the settings
 	// pages (GET /api/panel/settings/sources).

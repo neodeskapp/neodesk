@@ -31,18 +31,18 @@ func TestNavFollowsRouteGuards(t *testing.T) {
 		// requireAdmin routes
 		{"policies", map[string]bool{"super_admin": true, "admin": true, "global_admin": true, "server_admin": true, "operator": false, "viewer": false}},
 		{"attestation", map[string]bool{"super_admin": true, "admin": true, "global_admin": true, "server_admin": true, "operator": false, "viewer": false}},
-		// requireRole('operator')
-		{"cdap-studio", map[string]bool{"operator": true, "super_admin": true, "admin": true, "global_admin": false, "server_admin": false, "viewer": false}},
+		// cdap.command
+		{"cdap-studio", map[string]bool{"operator": false, "super_admin": true, "admin": true, "global_admin": true, "server_admin": false, "viewer": false}},
 		// Support chat or Team chat, as the chat socket needs (A242)
 		{"chat", map[string]bool{"operator": true, "viewer": true, "global_admin": true, "server_admin": false}},
-		// a session is enough: Add computers shows each account the tabs it may use
-		{"devices-add", map[string]bool{"super_admin": true, "admin": true, "global_admin": true, "server_admin": true, "operator": true, "viewer": true, "guest_issuer": true}},
+		// enrollment.approve or enrollment.manage
+		{"devices-add", map[string]bool{"super_admin": true, "admin": true, "global_admin": true, "server_admin": true, "operator": false, "viewer": false, "guest_issuer": false}},
 		{"dashboard", map[string]bool{"viewer": true, "guest_issuer": true, "pro": true}},
 		// super admins only
 		{"permissions", map[string]bool{"super_admin": true, "admin": true, "server_admin": false, "global_admin": false, "operator": false}},
 		// one of several permissions
 		{"organizations", map[string]bool{"global_admin": true, "admin": true, "operator": false, "server_admin": false, "viewer": false}},
-		{"reports", map[string]bool{"viewer": true, "operator": true, "server_admin": true, "guest_issuer": false}},
+		{"reports", map[string]bool{"viewer": true, "operator": false, "server_admin": true, "guest_issuer": false}},
 		{"devices", map[string]bool{"guest_issuer": true, "viewer": true, "pro": false}},
 		{"remote", map[string]bool{"operator": true, "viewer": false, "guest_issuer": false}},
 	}
@@ -58,7 +58,7 @@ func TestNavFollowsRouteGuards(t *testing.T) {
 	nav := BuildNav(NavInput{Can: func(string) bool { return true }})
 	for _, section := range nav.Sections {
 		for _, page := range section.Pages {
-			if page.Page == "agents" || page.Page == "cdap-studio" || page.Page == "permissions" {
+			if page.Page == "agents" || page.Page == "policies" || page.Page == "attestation" || page.Page == "permissions" {
 				t.Errorf("without a role the navigation shows %s", page.Page)
 			}
 		}
@@ -162,9 +162,8 @@ func TestNavSettingsTabs(t *testing.T) {
 			t.Errorf("settings:%s: %+v", tab, p)
 		}
 	}
-	// Plan step 5: Branding is a tab for everyone (edits need branding.edit),
-	// and Client app branding moved into it
-	if p := hrefs["settings:brand"]; p.Href != "/settings?tab=brand" || p.Label != "settings.tab_brand" || p.rule != navAlways {
+	// Branding and Appearance need server.config or branding.edit; Client app branding moved into Branding
+	if p := hrefs["settings:brand"]; p.Href != "/settings?tab=brand" || p.Label != "settings.tab_brand" || p.rule != navPermission || strings.Join(p.permissions, ",") != "server.config,branding.edit" {
 		t.Errorf("settings:brand: %+v", p)
 	}
 	if _, ok := hrefs["client-branding"]; ok {
@@ -176,10 +175,11 @@ func TestNavSettingsTabs(t *testing.T) {
 			viewer[page.Page] = true
 		}
 	}
-	// Sign-in holds only what applies to everyone since the own password
-	// and two-factor sign-in moved to Your account (plan step 2)
-	if viewer["settings:auth"] || viewer["settings:ldap"] || viewer["settings:sso"] || viewer["settings:joining"] || viewer["settings:meshcentral"] {
-		t.Errorf("an account without server.config sees %v", viewer)
+	// An account without settings permissions sees no Settings tab
+	for page := range viewer {
+		if strings.HasPrefix(page, "settings:") {
+			t.Errorf("an account without settings permissions sees %s", page)
+		}
 	}
 }
 
@@ -366,7 +366,7 @@ func TestNavSectionsAndActivePage(t *testing.T) {
 	for _, section := range pro.Sections {
 		ids = append(ids, section.ID)
 	}
-	if strings.Join(ids, ",") != "devices,settings" {
+	if strings.Join(ids, ",") != "devices" {
 		t.Errorf("pro sees sections %v", ids)
 	}
 
@@ -486,7 +486,7 @@ func TestAccessFor(t *testing.T) {
 }
 
 func TestBootstrapNavShape(t *testing.T) {
-	nav := BuildNav(NavInput{Can: func(p string) bool { return p == "enrollment.approve" }, Role: "viewer"}).Bootstrap()
+	nav := BuildNav(NavInput{Can: func(p string) bool { return p == "enrollment.approve" || p == "branding.edit" }, Role: "viewer"}).Bootstrap()
 	body := jsJSON(t, nav[0])
 	want := `{"id":"devices","icon":"devices","text":"nav.devices","pages":[` +
 		`{"page":"dashboard","href":"/","text":"nav.dashboard","group":"","core":true,"keywords":"home dashboard start","external":false,"countId":null},` +

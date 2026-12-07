@@ -195,7 +195,10 @@ func TestFleetTaskTargets(t *testing.T) {
 			}
 		}
 	}
-	// A caller held to org-a cannot name org-b's device
+	// A caller held to org-a with org.manage_devices cannot name org-b's device
+	if err := database.SetRolePermission(auth.RoleOperator, auth.PermOrgManageDevices, true); err != nil {
+		t.Fatal(err)
+	}
 	scoped := Identity{Username: "orgop", Role: auth.RoleOperator, OrgID: "org-a"}
 	for _, targets := range []string{"PEERCCC3", "org:org-b"} {
 		raw, _ := json.Marshal(with(targets))
@@ -223,7 +226,10 @@ func TestFleetTaskTargets(t *testing.T) {
 // it to another organization's devices, it moves with them: the first
 // organization's members no longer see it.
 func TestFleetTaskEditMovesItsOrganization(t *testing.T) {
-	srv, _ := fleetServer(t)
+	srv, database := fleetServer(t)
+	if err := database.SetRolePermission(auth.RoleOperator, auth.PermOrgManageDevices, true); err != nil {
+		t.Fatal(err)
+	}
 	status, out := createTask(t, srv, map[string]any{"name": "Move", "type": "script", "script": "id", "targets": "PEERAAA1",
 		"schedule_type": "once", "schedule_value": "2099-01-01T10:00"})
 	if status != http.StatusCreated {

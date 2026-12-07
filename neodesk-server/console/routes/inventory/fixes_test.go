@@ -375,6 +375,13 @@ var _ = readFixes.Add("AI3", map[string]replay.Fix{
 	}},
 })
 
+// Technician role (console menus M8): Inventory is a monitoring page, its
+// list asks metrics.view, which technicians and guest issuers lack.
+var _ = readFixes.Add("technician role", map[string]replay.Fix{
+	"operator GET /api/inventory?limit=2 ":     {Status: 403, Answer: `{"success":false,"error":"Permission denied: metrics.view"}`},
+	"guest_issuer GET /api/inventory?limit=2 ": {Status: 403, Answer: `{"success":false,"error":"Permission denied: metrics.view"}`},
+})
+
 // An upload sets the members of the device's info that the report has a
 // value for and keeps the others. An info that is no object stays as it
 // is, and a device the console's table lacks, or has deleted, is not
