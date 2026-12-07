@@ -197,9 +197,7 @@ func TestAlertLinkIsReadForEachPage(t *testing.T) {
 		if _, err := af.s.SyncAgentsNow(t.Context(), af.c.ID); err != nil {
 			t.Fatal(err)
 		}
-		if err := af.s.AgentRegistered(t.Context(), af.c.ID, "001", "100000001"); err != nil {
-			t.Fatal(err)
-		}
+		af.register(af.c, "001", "100000001")
 		af.next()
 		if _, err := af.s.SyncAgentsNow(t.Context(), af.c.ID); err != nil {
 			t.Fatal(err)
@@ -326,9 +324,7 @@ func TestAlertDeviceNow(t *testing.T) {
 		if _, err := af.s.SyncAgentsNow(t.Context(), af.c.ID); err != nil {
 			t.Fatal(err)
 		}
-		if err := af.s.AgentRegistered(t.Context(), af.c.ID, "001", "100000001"); err != nil {
-			t.Fatal(err)
-		}
+		af.register(af.c, "001", "100000001")
 		af.next()
 		if _, err := af.s.SyncAgentsNow(t.Context(), af.c.ID); err != nil {
 			t.Fatal(err)
