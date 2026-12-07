@@ -209,9 +209,11 @@
 	{#if feedback}<p>{feedback}</p>{/if}
 	{#each removedFailures as row (pairKey(row))}
 		<p class="failure">
-			{row.agent_name || row.agent_id} · {row.device_name || row.device_id} — {outcomeMessage(
-				failures[pairKey(row)] ?? ''
-			)}
+			<span class="pair">
+				<span>{t('wazuh_agents.agent')}: {row.agent_name || row.agent_id}</span>
+				<span>{t('wazuh_agents.device')}: {row.device_name || row.device_id}</span>
+			</span>
+			<span>{outcomeMessage(failures[pairKey(row)] ?? '')}</span>
 		</p>
 	{/each}
 </div>
@@ -275,5 +277,16 @@
 	.failure {
 		color: var(--danger);
 		white-space: normal;
+	}
+	/* The pair and what happened to it, as parts of the layout */
+	p.failure {
+		display: grid;
+		gap: var(--space-1);
+	}
+	.pair {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-3);
+		overflow-wrap: anywhere;
 	}
 </style>

@@ -206,13 +206,16 @@
 			<Notice tone="danger" message={coverageError} />
 			<Button size="sm" onclick={() => void load(saved.id)} {disabled}>{t('actions.refresh')}</Button>
 		{:else if coverage}
-			<p>
-				<strong>{t('wazuh_agents.last_sync')}</strong>&nbsp;
+			<p class="last-sync">
+				<strong>{t('wazuh_agents.last_sync')}</strong>
 				{#if coverage.last_sync_at}
-					<Time value={coverage.last_sync_at} relativeLocale={i18n.lang} seconds /> · {t(
-						`wazuh_agents.sync_${coverage.last_sync_error ? 'failed' : coverage.last_sync_complete ? 'complete' : 'partial'}`
-					)}
-				{:else}{t('wazuh_agents.sync_never')}{/if}
+					<span><Time value={coverage.last_sync_at} relativeLocale={i18n.lang} seconds /></span>
+					<span
+						>{t(
+							`wazuh_agents.sync_${coverage.last_sync_error ? 'failed' : coverage.last_sync_complete ? 'complete' : 'partial'}`
+						)}</span
+					>
+				{:else}<span>{t('wazuh_agents.sync_never')}</span>{/if}
 			</p>
 			{#if coverage.last_sync_error}<Notice tone="danger" lang="en" message={coverage.last_sync_error} />{/if}
 			{#if coverage.last_sync_notes.length}
@@ -288,6 +291,12 @@
 	}
 	.hint {
 		color: var(--text-secondary);
+	}
+	/* The label, the time and the outcome as three parts of one line */
+	.last-sync {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-3);
 	}
 	.links {
 		display: flex;
