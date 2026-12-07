@@ -807,7 +807,8 @@
     "device_password_org_desc": "Cum întreține serverul parolele permanente ale computerelor acestei organizații. Politica proprie a unui dosar sau computer are prioritate.",
     "strategy_perm_privacy_mode": "Modul de confidențialitate (întunecați ecranul local)",
     "os_details": "Detalii complete despre sistem",
-    "group_name_used_by_folder": "Există deja un dosar cu acest nume. Dosarele și grupurile cu același nume sunt greu de deosebit."
+    "group_name_used_by_folder": "Există deja un dosar cu acest nume. Dosarele și grupurile cu același nume sunt greu de deosebit.",
+    "filter_isolated": "Izolate"
   },
   "keys": {
     "download": "Descărcați fișierul cheii",
@@ -6568,7 +6569,8 @@
     "no_scan_yet": "Acest dispozitiv nu a fost scanat încă. Scanați-l pentru a-i vedea verificările și software-ul.",
     "loading_details": "Se încarcă scanarea…",
     "details_failed": "Scanarea nu a putut fi încărcată ({error}).",
-    "prop_targets": "Dispozitive"
+    "prop_targets": "Dispozitive",
+    "node_message_devices_hint": "Mesajul apare și pe fiecare dispozitiv țintă care îl poate afișa, într-o fereastră pe care utilizatorul o confirmă. Salvarea și rularea acestui pas necesită dreptul de a trimite mesaje către dispozitive."
   },
   "scaling": {
     "tab_rules": "Reguli de alocare",
@@ -12602,5 +12604,52 @@
     "nothing_newer": "Nimic mai nou decât {time}",
     "capped": "Cele mai vechi alerte au fost eliminate la {time}: o conexiune păstrează cel mult {max}.",
     "raised_by": "Alertă NeoDesk declanșată de {rule}"
+  },
+  "device_response": {
+    "title": "Răspuns",
+    "blocked": "Sesiuni noi blocate de {by}, {time}",
+    "block_server_only": "Doar serverul aplică blocarea: conexiunile directe din rețeaua proprie a dispozitivului funcționează în continuare.",
+    "block_not_on_device": "Dispozitivul nu mai aplică blocarea; serverul refuză în continuare sesiunile noi.",
+    "isolated": "Izolat de rețea de {by}, {time}",
+    "isolated_until": "Izolarea se încheie singură la {time}.",
+    "isolation_pending": "Izolare trimisă; dispozitivul nu a confirmat-o încă.",
+    "isolation_rolled_back": "Izolarea poate s-a anulat: dispozitivul nu a confirmat-o niciodată și nu a mai răspuns de {minutes} minute.",
+    "found_on_device": "cineva necunoscut (găsit pe dispozitiv)",
+    "end_sessions": "Încheie sesiunile",
+    "lock": "Blochează ecranul",
+    "message": "Trimite mesaj",
+    "block": "Blochează sesiunile noi",
+    "allow": "Permite sesiunile noi",
+    "isolate": "Izolează de rețea",
+    "release": "Ridică izolarea",
+    "needs_client": "NeoDesk de pe acest dispozitiv nu poate încă face o parte din acestea.",
+    "message_title": "Titlu",
+    "message_text": "Mesaj pentru utilizator",
+    "duration": "Se încheie singură",
+    "duration_never": "Nu singură",
+    "duration_hours": "După {hours} ore",
+    "confirm_end_title": "Închei toate sesiunile pe {device}?",
+    "confirm_end_message": "Se încheie fiecare sesiune primită pe dispozitiv: control de la distanță, transfer de fișiere, terminal.",
+    "confirm_lock_title": "Blochezi {device}?",
+    "confirm_lock_message": "Sesiunea fiecărui utilizator conectat este blocată. Sesiunile în curs rămân deschise.",
+    "confirm_block_title": "Blochezi sesiunile noi către {device}?",
+    "confirm_block_message": "Serverul refuză fiecare sesiune nouă către dispozitiv: prin serverul de ID și relee, instrumentele agentului, CDAP și Mesh. Sesiunile în curs rămân deschise. Sarcinile de flotă, scripturile și acțiunile de răspuns funcționează în continuare, ca dispozitivul să poată fi reparat.",
+    "confirm_allow_title": "Permiți din nou sesiunile noi către {device}?",
+    "confirm_isolate_title": "Izolezi {device} de rețea?",
+    "confirm_isolate_message": "Dispozitivul ajunge apoi doar la acestea și la rezolvarea numelor:\n{list}\nArată că IT-ul dumneavoastră l-a izolat. Dacă serverul nu confirmă izolarea în {minutes} minute, dispozitivul o anulează.",
+    "confirm_isolate_override": "Izolează-l totuși, deși {reasons}",
+    "reason_neodesk_server": "rulează acest server NeoDesk",
+    "reason_wazuh_manager": "rulează un manager Wazuh",
+    "confirm_release_title": "Ridici izolarea pentru {device}?",
+    "sent": "Trimis către dispozitiv.",
+    "withdraw": "Retrage",
+    "recent": "Acțiuni recente",
+    "status_open": "așteaptă dispozitivul",
+    "status_done": "gata",
+    "status_refused": "refuzat de dispozitiv",
+    "status_failed": "eșuat",
+    "status_not_carried": "neexecutat",
+    "error_address": "Serverul nu își cunoaște adresa publică, deci nu poate izola în siguranță.",
+    "error_failed": "Acțiunea nu a reușit."
   }
 }

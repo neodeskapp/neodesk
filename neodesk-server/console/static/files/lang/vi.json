@@ -805,7 +805,8 @@
     "device_password_org_desc": "Cách máy chủ duy trì mật khẩu cố định của các máy tính thuộc tổ chức này. Chính sách riêng của thư mục hoặc máy tính được ưu tiên.",
     "strategy_perm_privacy_mode": "Chế độ riêng tư (làm tối màn hình tại chỗ)",
     "os_details": "Chi tiết hệ điều hành đầy đủ",
-    "group_name_used_by_folder": "Đã có một thư mục mang tên này. Thư mục và nhóm cùng tên rất khó phân biệt."
+    "group_name_used_by_folder": "Đã có một thư mục mang tên này. Thư mục và nhóm cùng tên rất khó phân biệt.",
+    "filter_isolated": "Bị cô lập"
   },
   "keys": {
     "download": "Tải xuống tệp khóa",
@@ -6521,7 +6522,8 @@
     "no_scan_yet": "Thiết bị này chưa được quét. Hãy quét để xem kiểm tra và phần mềm.",
     "loading_details": "Đang tải kết quả quét…",
     "details_failed": "Không tải được kết quả quét ({error}).",
-    "prop_targets": "Thiết bị"
+    "prop_targets": "Thiết bị",
+    "node_message_devices_hint": "Tin nhắn cũng hiện trên từng thiết bị đích có thể hiển thị nó, trong một cửa sổ mà người dùng xác nhận. Lưu và chạy bước này cần quyền gửi tin nhắn đến thiết bị."
   },
   "scaling": {
     "tab_rules": "Quy tắc gán",
@@ -12527,5 +12529,52 @@
     "nothing_newer": "Không có gì mới hơn {time}",
     "capped": "Các cảnh báo cũ nhất đã bị xóa lúc {time}: mỗi kết nối giữ tối đa {max}.",
     "raised_by": "{rule} đã tạo cảnh báo NeoDesk"
+  },
+  "device_response": {
+    "title": "Phản ứng",
+    "blocked": "Phiên mới bị {by} chặn, {time}",
+    "block_server_only": "Chỉ máy chủ thực thi việc chặn: các kết nối trực tiếp trong mạng riêng của thiết bị vẫn hoạt động.",
+    "block_not_on_device": "Thiết bị không còn thực thi việc chặn; máy chủ vẫn từ chối các phiên mới.",
+    "isolated": "Bị {by} cô lập khỏi mạng, {time}",
+    "isolated_until": "Việc cô lập tự kết thúc lúc {time}.",
+    "isolation_pending": "Đã gửi lệnh cô lập; thiết bị chưa xác nhận.",
+    "isolation_rolled_back": "Việc cô lập có thể đã bị hoàn tác: thiết bị chưa bao giờ xác nhận và không liên lạc trong {minutes} phút.",
+    "found_on_device": "người không rõ (tìm thấy trên thiết bị)",
+    "end_sessions": "Kết thúc phiên",
+    "lock": "Khóa màn hình",
+    "message": "Gửi tin nhắn",
+    "block": "Chặn phiên mới",
+    "allow": "Cho phép phiên mới",
+    "isolate": "Cô lập khỏi mạng",
+    "release": "Gỡ cô lập",
+    "needs_client": "NeoDesk trên thiết bị này chưa làm được một số việc này.",
+    "message_title": "Tiêu đề",
+    "message_text": "Tin nhắn cho người dùng",
+    "duration": "Tự kết thúc",
+    "duration_never": "Không tự kết thúc",
+    "duration_hours": "Sau {hours} giờ",
+    "confirm_end_title": "Kết thúc mọi phiên trên {device}?",
+    "confirm_end_message": "Mọi phiên đến trên thiết bị đều kết thúc: điều khiển từ xa, truyền tệp, terminal.",
+    "confirm_lock_title": "Khóa {device}?",
+    "confirm_lock_message": "Phiên của mọi người dùng đang đăng nhập bị khóa. Các phiên đang chạy vẫn mở.",
+    "confirm_block_title": "Chặn phiên mới đến {device}?",
+    "confirm_block_message": "Máy chủ từ chối mọi phiên mới đến thiết bị: qua máy chủ ID và relay, công cụ agent, CDAP và Mesh. Các phiên đang chạy vẫn mở. Tác vụ fleet, script và hành động phản ứng vẫn hoạt động, để có thể sửa thiết bị.",
+    "confirm_allow_title": "Cho phép lại phiên mới đến {device}?",
+    "confirm_isolate_title": "Cô lập {device} khỏi mạng?",
+    "confirm_isolate_message": "Khi đó thiết bị chỉ truy cập được những địa chỉ này và phân giải tên:\n{list}\nThiết bị hiển thị rằng bộ phận IT của bạn đã cô lập nó. Nếu máy chủ không xác nhận việc cô lập trong {minutes} phút, thiết bị sẽ hoàn tác.",
+    "confirm_isolate_override": "Vẫn cô lập, dù {reasons}",
+    "reason_neodesk_server": "thiết bị chạy máy chủ NeoDesk này",
+    "reason_wazuh_manager": "thiết bị chạy trình quản lý Wazuh",
+    "confirm_release_title": "Gỡ cô lập cho {device}?",
+    "sent": "Đã gửi đến thiết bị.",
+    "withdraw": "Rút lại",
+    "recent": "Hành động gần đây",
+    "status_open": "đang chờ thiết bị",
+    "status_done": "xong",
+    "status_refused": "thiết bị từ chối",
+    "status_failed": "thất bại",
+    "status_not_carried": "không được thực hiện",
+    "error_address": "Máy chủ không biết địa chỉ công khai của mình nên không thể cô lập an toàn.",
+    "error_failed": "Hành động không thực hiện được."
   }
 }

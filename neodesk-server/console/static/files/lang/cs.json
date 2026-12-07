@@ -801,7 +801,8 @@
     "device_password_org_desc": "Jak server spravuje trvalá hesla počítačů této organizace. Vlastní zásada složky nebo počítače má přednost.",
     "strategy_perm_privacy_mode": "Režim soukromí (zatemnit místní obrazovku)",
     "os_details": "Úplné údaje o systému",
-    "group_name_used_by_folder": "Složka s tímto názvem už existuje. Složky a skupiny se stejným názvem se špatně rozlišují."
+    "group_name_used_by_folder": "Složka s tímto názvem už existuje. Složky a skupiny se stejným názvem se špatně rozlišují.",
+    "filter_isolated": "Izolovaná"
   },
   "keys": {
     "download": "Stáhnout soubor s klíčem",
@@ -6562,7 +6563,8 @@
     "no_scan_yet": "Toto zařízení zatím nebylo zkontrolováno. Zkontrolujte ho, abyste viděli jeho kontroly a software.",
     "loading_details": "Načítání kontroly…",
     "details_failed": "Kontrolu se nepodařilo načíst ({error}).",
-    "prop_targets": "Zařízení"
+    "prop_targets": "Zařízení",
+    "node_message_devices_hint": "Zpráva se zobrazí i na každém cílovém zařízení, které ji umí zobrazit, v okně, které uživatel potvrdí. Uložení a spuštění tohoto kroku vyžaduje oprávnění posílat zprávy na zařízení."
   },
   "scaling": {
     "tab_rules": "Pravidla přiřazení",
@@ -12595,5 +12597,52 @@
     "nothing_newer": "Nic novějšího než {time}",
     "capped": "Nejstarší upozornění byla odebrána v {time}: připojení uchovává nejvýše {max}.",
     "raised_by": "Upozornění NeoDesk vyvolalo pravidlo {rule}"
+  },
+  "device_response": {
+    "title": "Reakce",
+    "blocked": "Nové relace zablokoval {by}, {time}",
+    "block_server_only": "Blokaci vynucuje jen server: přímá spojení uvnitř vlastní sítě zařízení dál fungují.",
+    "block_not_on_device": "Zařízení blokaci už nevynucuje; server nové relace dál odmítá.",
+    "isolated": "Od sítě izoloval {by}, {time}",
+    "isolated_until": "Izolace skončí sama v {time}.",
+    "isolation_pending": "Izolace odeslána; zařízení ji zatím nepotvrdilo.",
+    "isolation_rolled_back": "Izolace se možná vrátila: zařízení ji nikdy nepotvrdilo a {minutes} minut se neozvalo.",
+    "found_on_device": "někdo neznámý (nalezeno na zařízení)",
+    "end_sessions": "Ukončit relace",
+    "lock": "Zamknout obrazovku",
+    "message": "Poslat zprávu",
+    "block": "Blokovat nové relace",
+    "allow": "Povolit nové relace",
+    "isolate": "Izolovat od sítě",
+    "release": "Zrušit izolaci",
+    "needs_client": "NeoDesk na tomto zařízení zatím něco z toho neumí.",
+    "message_title": "Název",
+    "message_text": "Zpráva pro uživatele",
+    "duration": "Skončí sama",
+    "duration_never": "Ne sama",
+    "duration_hours": "Po {hours} hodinách",
+    "confirm_end_title": "Ukončit všechny relace na {device}?",
+    "confirm_end_message": "Skončí každá příchozí relace na zařízení: vzdálené ovládání, přenos souborů, terminál.",
+    "confirm_lock_title": "Zamknout {device}?",
+    "confirm_lock_message": "Relace každého přihlášeného uživatele se zamkne. Běžící relace zůstanou otevřené.",
+    "confirm_block_title": "Blokovat nové relace k {device}?",
+    "confirm_block_message": "Server odmítne každou novou relaci k zařízení: přes ID server a relé, nástroje agenta, CDAP a Mesh. Běžící relace zůstanou otevřené. Úlohy flotily, skripty a reakce dál fungují, aby šlo zařízení opravit.",
+    "confirm_allow_title": "Znovu povolit nové relace k {device}?",
+    "confirm_isolate_title": "Izolovat {device} od sítě?",
+    "confirm_isolate_message": "Zařízení pak dosáhne jen na tyto adresy a překlad názvů:\n{list}\nZobrazí, že ho vaše IT izolovalo. Pokud server izolaci nepotvrdí do {minutes} minut, zařízení ji vrátí.",
+    "confirm_isolate_override": "Přesto izolovat, i když {reasons}",
+    "reason_neodesk_server": "na něm běží tento server NeoDesk",
+    "reason_wazuh_manager": "na něm běží správce Wazuh",
+    "confirm_release_title": "Zrušit izolaci {device}?",
+    "sent": "Odesláno do zařízení.",
+    "withdraw": "Stáhnout",
+    "recent": "Poslední akce",
+    "status_open": "čeká na zařízení",
+    "status_done": "hotovo",
+    "status_refused": "zařízení odmítlo",
+    "status_failed": "selhalo",
+    "status_not_carried": "neprovedeno",
+    "error_address": "Server nezná svou veřejnou adresu, proto nemůže bezpečně izolovat.",
+    "error_failed": "Akce neproběhla."
   }
 }

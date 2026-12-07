@@ -807,7 +807,8 @@
         "device_password_org_desc": "How the server keeps the permanent passwords of this organization's computers. A folder's or computer's own policy wins over this one.",
         "strategy_perm_privacy_mode": "Privacy mode (black out the local screen)",
         "os_details": "Full OS details",
-        "group_name_used_by_folder": "A folder already has this name. Folders and groups with the same name are hard to tell apart."
+        "group_name_used_by_folder": "A folder already has this name. Folders and groups with the same name are hard to tell apart.",
+        "filter_isolated": "Isolated"
     },
     "keys": {
         "download": "Download key file",
@@ -6937,7 +6938,8 @@
         "no_scan_yet": "This device has not been scanned yet. Scan it to see its checks and software.",
         "loading_details": "Loading the scan…",
         "details_failed": "Could not load the scan ({error}).",
-        "prop_targets": "Devices"
+        "prop_targets": "Devices",
+        "node_message_devices_hint": "The message also shows on each target device that can show it, in a window the user confirms. Saving and running this step needs the right to message devices."
     },
     "scaling": {
         "tab_rules": "Assignment rules",
@@ -12521,5 +12523,52 @@
         "nothing_newer": "Nothing newer than {time}",
         "capped": "The oldest alerts were removed at {time}: a connection keeps at most {max}.",
         "raised_by": "NeoDesk alert raised by {rule}"
+    },
+    "device_response": {
+        "title": "Response",
+        "blocked": "New sessions blocked by {by}, {time}",
+        "block_server_only": "Only the server enforces the block: direct connections inside the device's own network still work.",
+        "block_not_on_device": "The device no longer enforces the block; the server still refuses new sessions.",
+        "isolated": "Isolated from the network by {by}, {time}",
+        "isolated_until": "The isolation ends by itself at {time}.",
+        "isolation_pending": "Isolation sent; the device hasn't confirmed it yet.",
+        "isolation_rolled_back": "The isolation may have rolled back: the device never confirmed it and hasn't been heard from for {minutes} minutes.",
+        "found_on_device": "someone unknown (found on the device)",
+        "end_sessions": "End sessions",
+        "lock": "Lock screen",
+        "message": "Send message",
+        "block": "Block new sessions",
+        "allow": "Allow new sessions",
+        "isolate": "Isolate from the network",
+        "release": "Release isolation",
+        "needs_client": "The NeoDesk on this device can't do some of these yet.",
+        "message_title": "Title",
+        "message_text": "Message to the user",
+        "duration": "Ends by itself",
+        "duration_never": "Not by itself",
+        "duration_hours": "After {hours} hours",
+        "confirm_end_title": "End all sessions on {device}?",
+        "confirm_end_message": "Every incoming session on the device ends: remote control, file transfer, terminal.",
+        "confirm_lock_title": "Lock {device}?",
+        "confirm_lock_message": "Every signed-in user's session is locked. Running sessions stay open.",
+        "confirm_block_title": "Block new sessions to {device}?",
+        "confirm_block_message": "The server refuses every new session to the device: through the ID server and relays, the agent tools, CDAP and Mesh. Running sessions stay open. Fleet tasks, scripts and response actions still work, so the device can be repaired.",
+        "confirm_allow_title": "Allow new sessions to {device} again?",
+        "confirm_isolate_title": "Isolate {device} from the network?",
+        "confirm_isolate_message": "The device then reaches only these, and name resolution:\n{list}\nIt shows that your IT isolated it. If the server doesn't confirm the isolation within {minutes} minutes, the device undoes it.",
+        "confirm_isolate_override": "Isolate it anyway, although {reasons}",
+        "reason_neodesk_server": "it runs this NeoDesk server",
+        "reason_wazuh_manager": "it runs a Wazuh manager",
+        "confirm_release_title": "Release the isolation of {device}?",
+        "sent": "Sent to the device.",
+        "withdraw": "Withdraw",
+        "recent": "Recent actions",
+        "status_open": "waiting for the device",
+        "status_done": "done",
+        "status_refused": "refused by the device",
+        "status_failed": "failed",
+        "status_not_carried": "not carried out",
+        "error_address": "The server doesn't know its public address, so it can't isolate safely.",
+        "error_failed": "The action didn't go through."
     }
 }

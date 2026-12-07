@@ -805,7 +805,8 @@
     "device_password_org_desc": "Hur servern hanterar de permanenta lösenorden för organisationens datorer. En mapps eller dators egen policy går före.",
     "strategy_perm_privacy_mode": "Sekretessläge (svärta den lokala skärmen)",
     "os_details": "Fullständiga OS-uppgifter",
-    "group_name_used_by_folder": "En mapp har redan det här namnet. Mappar och grupper med samma namn är svåra att skilja åt."
+    "group_name_used_by_folder": "En mapp har redan det här namnet. Mappar och grupper med samma namn är svåra att skilja åt.",
+    "filter_isolated": "Isolerade"
   },
   "keys": {
     "download": "Ladda ner nyckelfil",
@@ -6521,7 +6522,8 @@
     "no_scan_yet": "Enheten har inte skannats än. Skanna den för att se dess kontroller och programvara.",
     "loading_details": "Läser in skanningen…",
     "details_failed": "Det gick inte att läsa in skanningen ({error}).",
-    "prop_targets": "Enheter"
+    "prop_targets": "Enheter",
+    "node_message_devices_hint": "Meddelandet visas också på varje målenhet som kan visa det, i ett fönster som användaren bekräftar. Att spara och köra det här steget kräver rätten att skicka meddelanden till enheter."
   },
   "scaling": {
     "tab_rules": "Tilldelningsregler",
@@ -12527,5 +12529,52 @@
     "nothing_newer": "Inget nyare än {time}",
     "capped": "De äldsta larmen togs bort {time}: en anslutning behåller högst {max}.",
     "raised_by": "NeoDesk-larm utlöst av {rule}"
+  },
+  "device_response": {
+    "title": "Åtgärder",
+    "blocked": "Nya sessioner blockerade av {by}, {time}",
+    "block_server_only": "Bara servern upprätthåller blockeringen: direktanslutningar i enhetens eget nätverk fungerar fortfarande.",
+    "block_not_on_device": "Enheten upprätthåller inte längre blockeringen; servern nekar fortfarande nya sessioner.",
+    "isolated": "Isolerad från nätverket av {by}, {time}",
+    "isolated_until": "Isoleringen upphör av sig själv {time}.",
+    "isolation_pending": "Isolering skickad; enheten har inte bekräftat den än.",
+    "isolation_rolled_back": "Isoleringen kan ha återställts: enheten bekräftade den aldrig och har inte hörts av på {minutes} minuter.",
+    "found_on_device": "någon okänd (hittad på enheten)",
+    "end_sessions": "Avsluta sessioner",
+    "lock": "Lås skärmen",
+    "message": "Skicka meddelande",
+    "block": "Blockera nya sessioner",
+    "allow": "Tillåt nya sessioner",
+    "isolate": "Isolera från nätverket",
+    "release": "Häv isoleringen",
+    "needs_client": "NeoDesk på den här enheten kan inte göra en del av detta än.",
+    "message_title": "Rubrik",
+    "message_text": "Meddelande till användaren",
+    "duration": "Upphör av sig själv",
+    "duration_never": "Inte av sig själv",
+    "duration_hours": "Efter {hours} timmar",
+    "confirm_end_title": "Avsluta alla sessioner på {device}?",
+    "confirm_end_message": "Alla inkommande sessioner på enheten avslutas: fjärrstyrning, filöverföring, terminal.",
+    "confirm_lock_title": "Låsa {device}?",
+    "confirm_lock_message": "Varje inloggad användares session låses. Pågående sessioner förblir öppna.",
+    "confirm_block_title": "Blockera nya sessioner till {device}?",
+    "confirm_block_message": "Servern nekar varje ny session till enheten: via ID-servern och reläerna, agentverktygen, CDAP och Mesh. Pågående sessioner förblir öppna. Fleet-uppgifter, skript och motåtgärder fungerar fortfarande, så att enheten kan repareras.",
+    "confirm_allow_title": "Tillåta nya sessioner till {device} igen?",
+    "confirm_isolate_title": "Isolera {device} från nätverket?",
+    "confirm_isolate_message": "Enheten når sedan bara dessa och namnuppslag:\n{list}\nDen visar att din IT har isolerat den. Om servern inte bekräftar isoleringen inom {minutes} minuter ångrar enheten den.",
+    "confirm_isolate_override": "Isolera ändå, trots att {reasons}",
+    "reason_neodesk_server": "den kör den här NeoDesk-servern",
+    "reason_wazuh_manager": "den kör en Wazuh-manager",
+    "confirm_release_title": "Häva isoleringen av {device}?",
+    "sent": "Skickat till enheten.",
+    "withdraw": "Dra tillbaka",
+    "recent": "Senaste åtgärder",
+    "status_open": "väntar på enheten",
+    "status_done": "klar",
+    "status_refused": "nekad av enheten",
+    "status_failed": "misslyckades",
+    "status_not_carried": "inte utförd",
+    "error_address": "Servern känner inte till sin offentliga adress och kan därför inte isolera säkert.",
+    "error_failed": "Åtgärden gick inte igenom."
   }
 }

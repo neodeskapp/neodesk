@@ -805,7 +805,8 @@
     "device_password_org_desc": "Sunucunun bu kuruluşun bilgisayarlarının kalıcı parolalarını nasıl yönettiği. Bir klasörün veya bilgisayarın kendi ilkesi önceliklidir.",
     "strategy_perm_privacy_mode": "Gizlilik Modu (yerel ekranı karart)",
     "os_details": "Tüm işletim sistemi ayrıntıları",
-    "group_name_used_by_folder": "Bu ada sahip bir klasör zaten var. Aynı ada sahip klasörler ve gruplar birbirinden zor ayırt edilir."
+    "group_name_used_by_folder": "Bu ada sahip bir klasör zaten var. Aynı ada sahip klasörler ve gruplar birbirinden zor ayırt edilir.",
+    "filter_isolated": "Yalıtılmış"
   },
   "keys": {
     "download": "Anahtar dosyasını indir",
@@ -6521,7 +6522,8 @@
     "no_scan_yet": "Bu cihaz henüz taranmadı. Denetimlerini ve yazılımlarını görmek için tarayın.",
     "loading_details": "Tarama yükleniyor…",
     "details_failed": "Tarama yüklenemedi ({error}).",
-    "prop_targets": "Cihazlar"
+    "prop_targets": "Cihazlar",
+    "node_message_devices_hint": "Mesaj, onu gösterebilen her hedef cihazda da kullanıcının onayladığı bir pencerede görünür. Bu adımı kaydetmek ve çalıştırmak için cihazlara mesaj gönderme izni gerekir."
   },
   "scaling": {
     "tab_rules": "Atama kuralları",
@@ -12527,5 +12529,52 @@
     "nothing_newer": "{time} zamanından daha yeni bir şey yok",
     "capped": "En eski uyarılar {time} tarihinde kaldırıldı: bir bağlantı en fazla {max} uyarı tutar.",
     "raised_by": "{rule} bir NeoDesk uyarısı oluşturdu"
+  },
+  "device_response": {
+    "title": "Müdahale",
+    "blocked": "Yeni oturumları engelleyen: {by}, {time}",
+    "block_server_only": "Engeli yalnızca sunucu uygular: cihazın kendi ağı içindeki doğrudan bağlantılar hâlâ çalışır.",
+    "block_not_on_device": "Cihaz engeli artık uygulamıyor; sunucu yeni oturumları reddetmeye devam ediyor.",
+    "isolated": "Ağdan yalıtan: {by}, {time}",
+    "isolated_until": "Yalıtım {time} tarihinde kendiliğinden biter.",
+    "isolation_pending": "Yalıtım gönderildi; cihaz henüz onaylamadı.",
+    "isolation_rolled_back": "Yalıtım geri alınmış olabilir: cihaz onu hiç onaylamadı ve {minutes} dakikadır ses vermedi.",
+    "found_on_device": "bilinmeyen biri (cihazda bulundu)",
+    "end_sessions": "Oturumları sonlandır",
+    "lock": "Ekranı kilitle",
+    "message": "Mesaj gönder",
+    "block": "Yeni oturumları engelle",
+    "allow": "Yeni oturumlara izin ver",
+    "isolate": "Ağdan yalıt",
+    "release": "Yalıtımı kaldır",
+    "needs_client": "Bu cihazdaki NeoDesk bunların bazılarını henüz yapamıyor.",
+    "message_title": "Başlık",
+    "message_text": "Kullanıcıya mesaj",
+    "duration": "Kendiliğinden biter",
+    "duration_never": "Kendiliğinden bitmez",
+    "duration_hours": "{hours} saat sonra",
+    "confirm_end_title": "{device} üzerindeki tüm oturumlar sonlandırılsın mı?",
+    "confirm_end_message": "Cihazdaki tüm gelen oturumlar sona erer: uzaktan kontrol, dosya aktarımı, terminal.",
+    "confirm_lock_title": "{device} kilitlensin mi?",
+    "confirm_lock_message": "Oturum açmış her kullanıcının oturumu kilitlenir. Süren oturumlar açık kalır.",
+    "confirm_block_title": "{device} cihazına yeni oturumlar engellensin mi?",
+    "confirm_block_message": "Sunucu cihaza yönelik her yeni oturumu reddeder: ID sunucusu ve aktarıcılar, ajan araçları, CDAP ve Mesh üzerinden. Süren oturumlar açık kalır. Filo görevleri, betikler ve müdahale eylemleri çalışmaya devam eder, böylece cihaz onarılabilir.",
+    "confirm_allow_title": "{device} cihazına yeni oturumlara yeniden izin verilsin mi?",
+    "confirm_isolate_title": "{device} ağdan yalıtılsın mı?",
+    "confirm_isolate_message": "Cihaz bundan sonra yalnızca bunlara ve ad çözümlemeye ulaşır:\n{list}\nBT biriminizin onu yalıttığını gösterir. Sunucu yalıtımı {minutes} dakika içinde onaylamazsa cihaz onu geri alır.",
+    "confirm_isolate_override": "Yine de yalıt, ancak {reasons}",
+    "reason_neodesk_server": "bu NeoDesk sunucusunu çalıştırıyor",
+    "reason_wazuh_manager": "bir Wazuh yöneticisi çalıştırıyor",
+    "confirm_release_title": "{device} yalıtımı kaldırılsın mı?",
+    "sent": "Cihaza gönderildi.",
+    "withdraw": "Geri çek",
+    "recent": "Son eylemler",
+    "status_open": "cihaz bekleniyor",
+    "status_done": "tamamlandı",
+    "status_refused": "cihaz reddetti",
+    "status_failed": "başarısız",
+    "status_not_carried": "yürütülmedi",
+    "error_address": "Sunucu genel adresini bilmiyor, bu yüzden güvenli şekilde yalıtamaz.",
+    "error_failed": "Eylem gerçekleşmedi."
   }
 }

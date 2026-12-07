@@ -799,7 +799,8 @@
     "device_password_org_desc": "この組織のコンピューターの固定パスワードをサーバーがどう維持するか。フォルダーやコンピューター自身のポリシーが優先されます。",
     "strategy_perm_privacy_mode": "プライバシーモード (ローカルの画面を暗くする)",
     "os_details": "OS の詳細をすべて表示",
-    "group_name_used_by_folder": "この名前のフォルダーがすでにあります。同じ名前のフォルダーとグループは区別しにくくなります。"
+    "group_name_used_by_folder": "この名前のフォルダーがすでにあります。同じ名前のフォルダーとグループは区別しにくくなります。",
+    "filter_isolated": "隔離中"
   },
   "keys": {
     "download": "キーファイルをダウンロード",
@@ -6515,7 +6516,8 @@
     "no_scan_yet": "このデバイスはまだスキャンされていません。スキャンするとチェックとソフトウェアが表示されます。",
     "loading_details": "スキャンを読み込んでいます…",
     "details_failed": "スキャンを読み込めませんでした ({error})。",
-    "prop_targets": "デバイス"
+    "prop_targets": "デバイス",
+    "node_message_devices_hint": "メッセージは、表示できる各対象デバイスにも、ユーザーが確認するウィンドウで表示されます。このステップの保存と実行には、デバイスにメッセージを送る権限が必要です。"
   },
   "scaling": {
     "tab_rules": "割り当てルール",
@@ -12521,5 +12523,52 @@
     "nothing_newer": "{time} より新しいものはありません",
     "capped": "{time} に最も古いアラートを削除しました。1 つの接続が保持するのは最大 {max} 件です。",
     "raised_by": "{rule} が NeoDesk アラートを発生させました"
+  },
+  "device_response": {
+    "title": "対応",
+    "blocked": "{by} が新しいセッションをブロック（{time}）",
+    "block_server_only": "ブロックはサーバーだけが適用します。デバイス自身のネットワーク内の直接接続はまだ使えます。",
+    "block_not_on_device": "デバイスはブロックを適用していません。サーバーは新しいセッションを引き続き拒否します。",
+    "isolated": "{by} がネットワークから隔離（{time}）",
+    "isolated_until": "隔離は {time} に自動的に終わります。",
+    "isolation_pending": "隔離を送信しました。デバイスはまだ確認していません。",
+    "isolation_rolled_back": "隔離が取り消された可能性があります。デバイスは一度も確認せず、{minutes} 分間応答がありません。",
+    "found_on_device": "不明な人物（デバイス上で検出）",
+    "end_sessions": "セッションを終了",
+    "lock": "画面をロック",
+    "message": "メッセージを送信",
+    "block": "新しいセッションをブロック",
+    "allow": "新しいセッションを許可",
+    "isolate": "ネットワークから隔離",
+    "release": "隔離を解除",
+    "needs_client": "このデバイスの NeoDesk は、まだこの一部に対応していません。",
+    "message_title": "タイトル",
+    "message_text": "ユーザーへのメッセージ",
+    "duration": "自動で終了",
+    "duration_never": "自動では終了しない",
+    "duration_hours": "{hours} 時間後",
+    "confirm_end_title": "{device} のすべてのセッションを終了しますか？",
+    "confirm_end_message": "デバイスへの受信セッションはすべて終了します（リモート操作、ファイル転送、ターミナル）。",
+    "confirm_lock_title": "{device} をロックしますか？",
+    "confirm_lock_message": "サインインしている各ユーザーのセッションがロックされます。実行中のセッションは開いたままです。",
+    "confirm_block_title": "{device} への新しいセッションをブロックしますか？",
+    "confirm_block_message": "サーバーはデバイスへの新しいセッションをすべて拒否します（ID サーバーとリレー、エージェントツール、CDAP、Mesh 経由）。実行中のセッションは開いたままです。フリートタスク、スクリプト、対応アクションは引き続き使えるので、デバイスを修復できます。",
+    "confirm_allow_title": "{device} への新しいセッションを再び許可しますか？",
+    "confirm_isolate_title": "{device} をネットワークから隔離しますか？",
+    "confirm_isolate_message": "デバイスは以下と名前解決にのみ接続できるようになります。\n{list}\nIT 部門が隔離したことがデバイスに表示されます。{minutes} 分以内にサーバーが隔離を確認しない場合、デバイスは隔離を取り消します。",
+    "confirm_isolate_override": "それでも隔離する（{reasons}）",
+    "reason_neodesk_server": "この NeoDesk サーバーが動作しています",
+    "reason_wazuh_manager": "Wazuh マネージャーが動作しています",
+    "confirm_release_title": "{device} の隔離を解除しますか？",
+    "sent": "デバイスに送信しました。",
+    "withdraw": "取り下げ",
+    "recent": "最近のアクション",
+    "status_open": "デバイスを待機中",
+    "status_done": "完了",
+    "status_refused": "デバイスが拒否",
+    "status_failed": "失敗",
+    "status_not_carried": "実行されず",
+    "error_address": "サーバーが自分の公開アドレスを知らないため、安全に隔離できません。",
+    "error_failed": "アクションは完了しませんでした。"
   }
 }

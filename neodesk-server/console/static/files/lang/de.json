@@ -799,7 +799,8 @@
     "device_password_org_desc": "Wie der Server die dauerhaften Passwörter der Computer dieser Organisation pflegt. Die eigene Richtlinie eines Ordners oder Computers hat Vorrang.",
     "strategy_perm_privacy_mode": "Privatsphäre-Modus (lokalen Bildschirm schwärzen)",
     "os_details": "Vollständige Systemangaben",
-    "group_name_used_by_folder": "Ein Ordner hat schon diesen Namen. Ordner und Gruppen mit gleichem Namen sind schwer auseinanderzuhalten."
+    "group_name_used_by_folder": "Ein Ordner hat schon diesen Namen. Ordner und Gruppen mit gleichem Namen sind schwer auseinanderzuhalten.",
+    "filter_isolated": "Isoliert"
   },
   "keys": {
     "download": "Schlüsseldatei herunterladen",
@@ -6515,7 +6516,8 @@
     "no_scan_yet": "Dieses Gerät wurde noch nicht gescannt. Scanne es, um seine Prüfungen und seine Software zu sehen.",
     "loading_details": "Scan wird geladen…",
     "details_failed": "Der Scan konnte nicht geladen werden ({error}).",
-    "prop_targets": "Geräte"
+    "prop_targets": "Geräte",
+    "node_message_devices_hint": "Die Nachricht erscheint auch auf jedem Zielgerät, das sie anzeigen kann, in einem Fenster, das der Benutzer bestätigt. Zum Speichern und Ausführen dieses Schritts brauchst du das Recht, Nachrichten an Geräte zu senden."
   },
   "scaling": {
     "tab_rules": "Zuordnungsregeln",
@@ -12521,5 +12523,52 @@
     "nothing_newer": "Nichts Neueres als {time}",
     "capped": "Die ältesten Alarme wurden am {time} entfernt: Eine Verbindung behält höchstens {max}.",
     "raised_by": "NeoDesk-Alarm ausgelöst von {rule}"
+  },
+  "device_response": {
+    "title": "Reaktion",
+    "blocked": "Neue Sitzungen gesperrt von {by}, {time}",
+    "block_server_only": "Nur der Server setzt die Sperre durch: Direkte Verbindungen im eigenen Netzwerk des Geräts funktionieren weiter.",
+    "block_not_on_device": "Das Gerät setzt die Sperre nicht mehr durch; der Server lehnt neue Sitzungen weiter ab.",
+    "isolated": "Vom Netzwerk isoliert von {by}, {time}",
+    "isolated_until": "Die Isolierung endet von selbst um {time}.",
+    "isolation_pending": "Isolierung gesendet; das Gerät hat sie noch nicht bestätigt.",
+    "isolation_rolled_back": "Die Isolierung wurde vielleicht zurückgenommen: Das Gerät hat sie nie bestätigt und sich seit {minutes} Minuten nicht gemeldet.",
+    "found_on_device": "jemand Unbekanntes (auf dem Gerät gefunden)",
+    "end_sessions": "Sitzungen beenden",
+    "lock": "Bildschirm sperren",
+    "message": "Nachricht senden",
+    "block": "Neue Sitzungen sperren",
+    "allow": "Neue Sitzungen zulassen",
+    "isolate": "Vom Netzwerk isolieren",
+    "release": "Isolierung aufheben",
+    "needs_client": "Das NeoDesk auf diesem Gerät kann manches davon noch nicht.",
+    "message_title": "Titel",
+    "message_text": "Nachricht an den Benutzer",
+    "duration": "Endet von selbst",
+    "duration_never": "Nicht von selbst",
+    "duration_hours": "Nach {hours} Stunden",
+    "confirm_end_title": "Alle Sitzungen auf {device} beenden?",
+    "confirm_end_message": "Jede eingehende Sitzung auf dem Gerät endet: Fernsteuerung, Dateiübertragung, Terminal.",
+    "confirm_lock_title": "{device} sperren?",
+    "confirm_lock_message": "Die Sitzung jedes angemeldeten Benutzers wird gesperrt. Laufende Sitzungen bleiben offen.",
+    "confirm_block_title": "Neue Sitzungen zu {device} sperren?",
+    "confirm_block_message": "Der Server lehnt jede neue Sitzung zum Gerät ab: über den ID-Server und die Relays, die Agent-Werkzeuge, CDAP und Mesh. Laufende Sitzungen bleiben offen. Fleet-Aufgaben, Skripte und Gegenmaßnahmen funktionieren weiter, damit sich das Gerät reparieren lässt.",
+    "confirm_allow_title": "Neue Sitzungen zu {device} wieder zulassen?",
+    "confirm_isolate_title": "{device} vom Netzwerk isolieren?",
+    "confirm_isolate_message": "Das Gerät erreicht dann nur noch diese und die Namensauflösung:\n{list}\nEs zeigt an, dass deine IT es isoliert hat. Bestätigt der Server die Isolierung nicht innerhalb von {minutes} Minuten, nimmt das Gerät sie zurück.",
+    "confirm_isolate_override": "Trotzdem isolieren, obwohl {reasons}",
+    "reason_neodesk_server": "darauf dieser NeoDesk-Server läuft",
+    "reason_wazuh_manager": "darauf ein Wazuh-Manager läuft",
+    "confirm_release_title": "Isolierung von {device} aufheben?",
+    "sent": "An das Gerät gesendet.",
+    "withdraw": "Zurückziehen",
+    "recent": "Letzte Aktionen",
+    "status_open": "wartet auf das Gerät",
+    "status_done": "erledigt",
+    "status_refused": "vom Gerät abgelehnt",
+    "status_failed": "fehlgeschlagen",
+    "status_not_carried": "nicht ausgeführt",
+    "error_address": "Der Server kennt seine öffentliche Adresse nicht und kann deshalb nicht sicher isolieren.",
+    "error_failed": "Die Aktion ist nicht durchgegangen."
   }
 }

@@ -799,7 +799,8 @@
     "device_password_org_desc": "Cómo mantiene el servidor las contraseñas permanentes de los equipos de esta organización. La directiva propia de una carpeta o de un equipo tiene prioridad.",
     "strategy_perm_privacy_mode": "Modo privacidad (oscurecer la pantalla local)",
     "os_details": "Detalles completos del sistema operativo",
-    "group_name_used_by_folder": "Ya hay una carpeta con este nombre. Las carpetas y los grupos con el mismo nombre son difíciles de distinguir."
+    "group_name_used_by_folder": "Ya hay una carpeta con este nombre. Las carpetas y los grupos con el mismo nombre son difíciles de distinguir.",
+    "filter_isolated": "Aislados"
   },
   "keys": {
     "download": "Descargar archivo de clave",
@@ -6515,7 +6516,8 @@
     "no_scan_yet": "Este dispositivo aún no se ha analizado. Analícelo para ver sus comprobaciones y su software.",
     "loading_details": "Cargando el análisis…",
     "details_failed": "No se pudo cargar el análisis ({error}).",
-    "prop_targets": "Dispositivos"
+    "prop_targets": "Dispositivos",
+    "node_message_devices_hint": "El mensaje también aparece en cada dispositivo de destino que puede mostrarlo, en una ventana que el usuario confirma. Guardar y ejecutar este paso requiere el permiso para enviar mensajes a dispositivos."
   },
   "scaling": {
     "tab_rules": "Reglas de asignación",
@@ -12521,5 +12523,52 @@
     "nothing_newer": "Nada más reciente que {time}",
     "capped": "Las alertas más antiguas se eliminaron el {time}: una conexión conserva como máximo {max}.",
     "raised_by": "Alerta de NeoDesk generada por {rule}"
+  },
+  "device_response": {
+    "title": "Respuesta",
+    "blocked": "Sesiones nuevas bloqueadas por {by}, {time}",
+    "block_server_only": "Solo el servidor aplica el bloqueo: las conexiones directas dentro de la propia red del dispositivo siguen funcionando.",
+    "block_not_on_device": "El dispositivo ya no aplica el bloqueo; el servidor sigue rechazando sesiones nuevas.",
+    "isolated": "Aislado de la red por {by}, {time}",
+    "isolated_until": "El aislamiento termina solo a las {time}.",
+    "isolation_pending": "Aislamiento enviado; el dispositivo aún no lo ha confirmado.",
+    "isolation_rolled_back": "Puede que el aislamiento se haya deshecho: el dispositivo nunca lo confirmó y no se ha comunicado en {minutes} minutos.",
+    "found_on_device": "alguien desconocido (encontrado en el dispositivo)",
+    "end_sessions": "Finalizar sesiones",
+    "lock": "Bloquear pantalla",
+    "message": "Enviar mensaje",
+    "block": "Bloquear sesiones nuevas",
+    "allow": "Permitir sesiones nuevas",
+    "isolate": "Aislar de la red",
+    "release": "Levantar el aislamiento",
+    "needs_client": "El NeoDesk de este dispositivo aún no puede hacer algo de esto.",
+    "message_title": "Título",
+    "message_text": "Mensaje para el usuario",
+    "duration": "Termina solo",
+    "duration_never": "No solo",
+    "duration_hours": "Tras {hours} horas",
+    "confirm_end_title": "¿Finalizar todas las sesiones en {device}?",
+    "confirm_end_message": "Termina cada sesión entrante del dispositivo: control remoto, transferencia de archivos, terminal.",
+    "confirm_lock_title": "¿Bloquear {device}?",
+    "confirm_lock_message": "Se bloquea la sesión de cada usuario conectado. Las sesiones en curso siguen abiertas.",
+    "confirm_block_title": "¿Bloquear sesiones nuevas a {device}?",
+    "confirm_block_message": "El servidor rechaza cada sesión nueva al dispositivo: a través del servidor de ID y los relés, las herramientas del agente, CDAP y Mesh. Las sesiones en curso siguen abiertas. Las tareas de flota, los scripts y las acciones de respuesta siguen funcionando, para poder reparar el dispositivo.",
+    "confirm_allow_title": "¿Volver a permitir sesiones nuevas a {device}?",
+    "confirm_isolate_title": "¿Aislar {device} de la red?",
+    "confirm_isolate_message": "Entonces el dispositivo solo llega a estos y a la resolución de nombres:\n{list}\nMuestra que su TI lo ha aislado. Si el servidor no confirma el aislamiento en {minutes} minutos, el dispositivo lo deshace.",
+    "confirm_isolate_override": "Aislarlo de todos modos, aunque {reasons}",
+    "reason_neodesk_server": "en él funciona este servidor de NeoDesk",
+    "reason_wazuh_manager": "en él funciona un gestor de Wazuh",
+    "confirm_release_title": "¿Levantar el aislamiento de {device}?",
+    "sent": "Enviado al dispositivo.",
+    "withdraw": "Retirar",
+    "recent": "Acciones recientes",
+    "status_open": "esperando al dispositivo",
+    "status_done": "hecho",
+    "status_refused": "rechazado por el dispositivo",
+    "status_failed": "falló",
+    "status_not_carried": "no realizada",
+    "error_address": "El servidor no conoce su dirección pública, así que no puede aislar con seguridad.",
+    "error_failed": "La acción no se completó."
   }
 }

@@ -799,7 +799,8 @@
     "device_password_org_desc": "Hoe de server de vaste wachtwoorden van de computers van deze organisatie bijhoudt. Het eigen beleid van een map of computer gaat voor.",
     "strategy_perm_privacy_mode": "Privacymodus (lokaal scherm zwart maken)",
     "os_details": "Volledige OS-gegevens",
-    "group_name_used_by_folder": "Er is al een map met deze naam. Mappen en groepen met dezelfde naam zijn moeilijk uit elkaar te houden."
+    "group_name_used_by_folder": "Er is al een map met deze naam. Mappen en groepen met dezelfde naam zijn moeilijk uit elkaar te houden.",
+    "filter_isolated": "Geïsoleerd"
   },
   "keys": {
     "download": "Sleutelbestand downloaden",
@@ -6515,7 +6516,8 @@
     "no_scan_yet": "Dit apparaat is nog niet gescand. Scan het om de controles en software te zien.",
     "loading_details": "Scan laden…",
     "details_failed": "Kon de scan niet laden ({error}).",
-    "prop_targets": "Apparaten"
+    "prop_targets": "Apparaten",
+    "node_message_devices_hint": "Het bericht verschijnt ook op elk doelapparaat dat het kan tonen, in een venster dat de gebruiker bevestigt. Voor het opslaan en uitvoeren van deze stap is het recht nodig om berichten naar apparaten te sturen."
   },
   "scaling": {
     "tab_rules": "Toewijzingsregels",
@@ -12521,5 +12523,52 @@
     "nothing_newer": "Niets nieuwers dan {time}",
     "capped": "De oudste alarmen zijn op {time} verwijderd: een verbinding bewaart er hoogstens {max}.",
     "raised_by": "NeoDesk-alarm gegeven door {rule}"
+  },
+  "device_response": {
+    "title": "Reactie",
+    "blocked": "Nieuwe sessies geblokkeerd door {by}, {time}",
+    "block_server_only": "Alleen de server handhaaft de blokkade: directe verbindingen binnen het eigen netwerk van het apparaat werken nog.",
+    "block_not_on_device": "Het apparaat handhaaft de blokkade niet meer; de server weigert nog steeds nieuwe sessies.",
+    "isolated": "Van het netwerk geïsoleerd door {by}, {time}",
+    "isolated_until": "De isolatie stopt vanzelf om {time}.",
+    "isolation_pending": "Isolatie verstuurd; het apparaat heeft die nog niet bevestigd.",
+    "isolation_rolled_back": "De isolatie is misschien teruggedraaid: het apparaat heeft die nooit bevestigd en is al {minutes} minuten niet gehoord.",
+    "found_on_device": "iemand onbekends (gevonden op het apparaat)",
+    "end_sessions": "Sessies beëindigen",
+    "lock": "Scherm vergrendelen",
+    "message": "Bericht sturen",
+    "block": "Nieuwe sessies blokkeren",
+    "allow": "Nieuwe sessies toestaan",
+    "isolate": "Van het netwerk isoleren",
+    "release": "Isolatie opheffen",
+    "needs_client": "De NeoDesk op dit apparaat kan een deel hiervan nog niet.",
+    "message_title": "Titel",
+    "message_text": "Bericht aan de gebruiker",
+    "duration": "Stopt vanzelf",
+    "duration_never": "Niet vanzelf",
+    "duration_hours": "Na {hours} uur",
+    "confirm_end_title": "Alle sessies op {device} beëindigen?",
+    "confirm_end_message": "Elke inkomende sessie op het apparaat stopt: bediening op afstand, bestandsoverdracht, terminal.",
+    "confirm_lock_title": "{device} vergrendelen?",
+    "confirm_lock_message": "De sessie van elke aangemelde gebruiker wordt vergrendeld. Lopende sessies blijven open.",
+    "confirm_block_title": "Nieuwe sessies naar {device} blokkeren?",
+    "confirm_block_message": "De server weigert elke nieuwe sessie naar het apparaat: via de ID-server en relays, de agenttools, CDAP en Mesh. Lopende sessies blijven open. Fleettaken, scripts en tegenmaatregelen werken nog, zodat het apparaat te repareren is.",
+    "confirm_allow_title": "Nieuwe sessies naar {device} weer toestaan?",
+    "confirm_isolate_title": "{device} van het netwerk isoleren?",
+    "confirm_isolate_message": "Het apparaat bereikt dan alleen deze en naamomzetting:\n{list}\nHet toont dat je IT het heeft geïsoleerd. Als de server de isolatie niet binnen {minutes} minuten bevestigt, draait het apparaat die terug.",
+    "confirm_isolate_override": "Toch isoleren, hoewel {reasons}",
+    "reason_neodesk_server": "het deze NeoDesk-server draait",
+    "reason_wazuh_manager": "het een Wazuh-manager draait",
+    "confirm_release_title": "Isolatie van {device} opheffen?",
+    "sent": "Naar het apparaat gestuurd.",
+    "withdraw": "Intrekken",
+    "recent": "Recente acties",
+    "status_open": "wacht op het apparaat",
+    "status_done": "klaar",
+    "status_refused": "geweigerd door het apparaat",
+    "status_failed": "mislukt",
+    "status_not_carried": "niet uitgevoerd",
+    "error_address": "De server kent zijn openbare adres niet en kan dus niet veilig isoleren.",
+    "error_failed": "De actie is niet gelukt."
   }
 }

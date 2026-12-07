@@ -805,7 +805,8 @@
     "device_password_org_desc": "Miten palvelin ylläpitää tämän organisaation tietokoneiden pysyviä salasanoja. Kansion tai tietokoneen oma käytäntö menee tämän edelle.",
     "strategy_perm_privacy_mode": "Yksityisyystila (pimennä paikallinen näyttö)",
     "os_details": "Käyttöjärjestelmän kaikki tiedot",
-    "group_name_used_by_folder": "Kansiolla on jo tämä nimi. Samannimisiä kansioita ja ryhmiä on vaikea erottaa toisistaan."
+    "group_name_used_by_folder": "Kansiolla on jo tämä nimi. Samannimisiä kansioita ja ryhmiä on vaikea erottaa toisistaan.",
+    "filter_isolated": "Eristetyt"
   },
   "keys": {
     "download": "Lataa avaintiedosto",
@@ -6521,7 +6522,8 @@
     "no_scan_yet": "Tätä laitetta ei ole vielä tarkistettu. Tarkista se nähdäksesi sen tarkistukset ja ohjelmistot.",
     "loading_details": "Ladataan tarkistusta…",
     "details_failed": "Tarkistusta ei voitu ladata ({error}).",
-    "prop_targets": "Laitteet"
+    "prop_targets": "Laitteet",
+    "node_message_devices_hint": "Viesti näkyy myös jokaisessa kohdelaitteessa, joka voi näyttää sen, ikkunassa, jonka käyttäjä kuittaa. Tämän vaiheen tallentaminen ja ajaminen vaatii oikeuden lähettää viestejä laitteille."
   },
   "scaling": {
     "tab_rules": "Määrityssäännöt",
@@ -12527,5 +12529,52 @@
     "nothing_newer": "Ei mitään uudempaa kuin {time}",
     "capped": "Vanhimmat hälytykset poistettiin {time}: yhteys säilyttää enintään {max}.",
     "raised_by": "NeoDesk-hälytyksen nosti {rule}"
+  },
+  "device_response": {
+    "title": "Reagointi",
+    "blocked": "Uudet istunnot esti {by}, {time}",
+    "block_server_only": "Vain palvelin valvoo estoa: suorat yhteydet laitteen omassa verkossa toimivat edelleen.",
+    "block_not_on_device": "Laite ei enää valvo estoa; palvelin hylkää uudet istunnot edelleen.",
+    "isolated": "Verkosta eristänyt {by}, {time}",
+    "isolated_until": "Eristys päättyy itsestään {time}.",
+    "isolation_pending": "Eristys lähetetty; laite ei ole vielä vahvistanut sitä.",
+    "isolation_rolled_back": "Eristys on ehkä peruuntunut: laite ei koskaan vahvistanut sitä eikä ole ollut yhteydessä {minutes} minuuttiin.",
+    "found_on_device": "tuntematon (löytyi laitteelta)",
+    "end_sessions": "Lopeta istunnot",
+    "lock": "Lukitse näyttö",
+    "message": "Lähetä viesti",
+    "block": "Estä uudet istunnot",
+    "allow": "Salli uudet istunnot",
+    "isolate": "Eristä verkosta",
+    "release": "Vapauta eristyksestä",
+    "needs_client": "Tämän laitteen NeoDesk ei vielä osaa kaikkea tästä.",
+    "message_title": "Otsikko",
+    "message_text": "Viesti käyttäjälle",
+    "duration": "Päättyy itsestään",
+    "duration_never": "Ei itsestään",
+    "duration_hours": "{hours} tunnin kuluttua",
+    "confirm_end_title": "Lopetetaanko kaikki istunnot laitteella {device}?",
+    "confirm_end_message": "Kaikki laitteen saapuvat istunnot päättyvät: etäohjaus, tiedostonsiirto, pääte.",
+    "confirm_lock_title": "Lukitaanko {device}?",
+    "confirm_lock_message": "Jokaisen kirjautuneen käyttäjän istunto lukitaan. Käynnissä olevat istunnot pysyvät auki.",
+    "confirm_block_title": "Estetäänkö uudet istunnot laitteeseen {device}?",
+    "confirm_block_message": "Palvelin hylkää jokaisen uuden istunnon laitteeseen: ID-palvelimen ja välityspalvelimien, agentin työkalujen, CDAP:n ja Meshin kautta. Käynnissä olevat istunnot pysyvät auki. Laivaston tehtävät, skriptit ja reagointitoimet toimivat edelleen, jotta laitteen voi korjata.",
+    "confirm_allow_title": "Sallitaanko uudet istunnot laitteeseen {device} taas?",
+    "confirm_isolate_title": "Eristetäänkö {device} verkosta?",
+    "confirm_isolate_message": "Laite tavoittaa sen jälkeen vain nämä ja nimipalvelun:\n{list}\nSe näyttää, että IT-tukesi eristi sen. Jos palvelin ei vahvista eristystä {minutes} minuutin kuluessa, laite peruu sen.",
+    "confirm_isolate_override": "Eristä silti, vaikka {reasons}",
+    "reason_neodesk_server": "siinä toimii tämä NeoDesk-palvelin",
+    "reason_wazuh_manager": "siinä toimii Wazuh-hallintapalvelin",
+    "confirm_release_title": "Vapautetaanko {device} eristyksestä?",
+    "sent": "Lähetetty laitteelle.",
+    "withdraw": "Peru",
+    "recent": "Viimeisimmät toimet",
+    "status_open": "odottaa laitetta",
+    "status_done": "valmis",
+    "status_refused": "laite hylkäsi",
+    "status_failed": "epäonnistui",
+    "status_not_carried": "ei toteutettu",
+    "error_address": "Palvelin ei tiedä julkista osoitettaan, joten se ei voi eristää turvallisesti.",
+    "error_failed": "Toimi ei mennyt läpi."
   }
 }

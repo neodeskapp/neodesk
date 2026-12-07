@@ -805,7 +805,8 @@
     "device_password_org_desc": "Hogyan kezeli a szerver a szervezet számítógépeinek állandó jelszavait. Egy mappa vagy számítógép saját szabálya ezt felülírja.",
     "strategy_perm_privacy_mode": "Adatvédelmi mód (a helyi képernyő elsötétítése)",
     "os_details": "Az operációs rendszer összes adata",
-    "group_name_used_by_folder": "Már van ilyen nevű mappa. Az azonos nevű mappákat és csoportokat nehéz megkülönböztetni."
+    "group_name_used_by_folder": "Már van ilyen nevű mappa. Az azonos nevű mappákat és csoportokat nehéz megkülönböztetni.",
+    "filter_isolated": "Leválasztott"
   },
   "keys": {
     "download": "Kulcsfájl letöltése",
@@ -6521,7 +6522,8 @@
     "no_scan_yet": "Ezt az eszközt még nem vizsgálták. Vizsgálja meg, hogy lássa az ellenőrzéseit és szoftvereit.",
     "loading_details": "A vizsgálat betöltése…",
     "details_failed": "Nem sikerült betölteni a vizsgálatot ({error}).",
-    "prop_targets": "Eszközök"
+    "prop_targets": "Eszközök",
+    "node_message_devices_hint": "Az üzenet minden olyan céleszközön is megjelenik, amely meg tudja jeleníteni, egy ablakban, amelyet a felhasználó megerősít. A lépés mentéséhez és futtatásához jogosultság kell üzenetek küldésére az eszközökre."
   },
   "scaling": {
     "tab_rules": "Hozzárendelési szabályok",
@@ -12527,5 +12529,52 @@
     "nothing_newer": "Nincs újabb ennél: {time}",
     "capped": "A legrégebbi riasztások törlődtek ekkor: {time}. Egy kapcsolat legfeljebb {max} riasztást tart meg.",
     "raised_by": "NeoDesk-riasztást váltott ki: {rule}"
+  },
+  "device_response": {
+    "title": "Reagálás",
+    "blocked": "Az új munkameneteket letiltotta: {by}, {time}",
+    "block_server_only": "A tiltást csak a kiszolgáló érvényesíti: az eszköz saját hálózatán belüli közvetlen kapcsolatok továbbra is működnek.",
+    "block_not_on_device": "Az eszköz már nem érvényesíti a tiltást; a kiszolgáló továbbra is elutasítja az új munkameneteket.",
+    "isolated": "A hálózatról leválasztotta: {by}, {time}",
+    "isolated_until": "A leválasztás magától véget ér: {time}.",
+    "isolation_pending": "A leválasztás elküldve; az eszköz még nem erősítette meg.",
+    "isolation_rolled_back": "A leválasztás talán visszavonódott: az eszköz soha nem erősítette meg, és {minutes} perce nem jelentkezett.",
+    "found_on_device": "ismeretlen személy (az eszközön találva)",
+    "end_sessions": "Munkamenetek lezárása",
+    "lock": "Képernyő zárolása",
+    "message": "Üzenet küldése",
+    "block": "Új munkamenetek tiltása",
+    "allow": "Új munkamenetek engedélyezése",
+    "isolate": "Leválasztás a hálózatról",
+    "release": "Leválasztás feloldása",
+    "needs_client": "Az eszközön lévő NeoDesk ezek egy részét még nem tudja.",
+    "message_title": "Cím",
+    "message_text": "Üzenet a felhasználónak",
+    "duration": "Magától véget ér",
+    "duration_never": "Nem magától",
+    "duration_hours": "{hours} óra után",
+    "confirm_end_title": "Lezárja az összes munkamenetet itt: {device}?",
+    "confirm_end_message": "Az eszköz minden bejövő munkamenete véget ér: távvezérlés, fájlátvitel, terminál.",
+    "confirm_lock_title": "Zárolja ezt: {device}?",
+    "confirm_lock_message": "Minden bejelentkezett felhasználó munkamenete zárolódik. A futó munkamenetek nyitva maradnak.",
+    "confirm_block_title": "Letiltja az új munkameneteket ide: {device}?",
+    "confirm_block_message": "A kiszolgáló minden új munkamenetet elutasít az eszköz felé: az azonosítókiszolgálón és a továbbítókon, az ügynök eszközein, a CDAP-on és a Mesh-en át. A futó munkamenetek nyitva maradnak. A flottafeladatok, szkriptek és elhárító intézkedések továbbra is működnek, így az eszköz javítható.",
+    "confirm_allow_title": "Újra engedélyezi az új munkameneteket ide: {device}?",
+    "confirm_isolate_title": "Leválasztja a hálózatról ezt: {device}?",
+    "confirm_isolate_message": "Az eszköz ezután csak ezeket és a névfeloldást éri el:\n{list}\nMegjeleníti, hogy az informatikája leválasztotta. Ha a kiszolgáló {minutes} percen belül nem erősíti meg a leválasztást, az eszköz visszavonja.",
+    "confirm_isolate_override": "Mégis leválasztom, bár {reasons}",
+    "reason_neodesk_server": "ezen fut ez a NeoDesk-kiszolgáló",
+    "reason_wazuh_manager": "ezen fut egy Wazuh-kezelő",
+    "confirm_release_title": "Feloldja ennek a leválasztását: {device}?",
+    "sent": "Elküldve az eszköznek.",
+    "withdraw": "Visszavonás",
+    "recent": "Legutóbbi műveletek",
+    "status_open": "az eszközre vár",
+    "status_done": "kész",
+    "status_refused": "az eszköz elutasította",
+    "status_failed": "sikertelen",
+    "status_not_carried": "nem hajtódott végre",
+    "error_address": "A kiszolgáló nem ismeri a nyilvános címét, ezért nem tud biztonságosan leválasztani.",
+    "error_failed": "A művelet nem sikerült."
   }
 }

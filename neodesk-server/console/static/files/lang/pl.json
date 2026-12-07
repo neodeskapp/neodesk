@@ -803,7 +803,8 @@
     "device_password_org_desc": "Jak serwer utrzymuje stałe hasła komputerów tej organizacji. Własna zasada folderu lub komputera ma pierwszeństwo.",
     "strategy_perm_privacy_mode": "Tryb prywatności (wygaś lokalny ekran)",
     "os_details": "Pełne dane systemu",
-    "group_name_used_by_folder": "Folder o tej nazwie już istnieje. Foldery i grupy o tej samej nazwie trudno odróżnić."
+    "group_name_used_by_folder": "Folder o tej nazwie już istnieje. Foldery i grupy o tej samej nazwie trudno odróżnić.",
+    "filter_isolated": "Odizolowane"
   },
   "keys": {
     "download": "Pobierz plik klucza",
@@ -6976,7 +6977,8 @@
     "no_scan_yet": "To urządzenie nie zostało jeszcze przeskanowane. Przeskanuj je, aby zobaczyć jego kontrole i oprogramowanie.",
     "loading_details": "Wczytywanie skanu…",
     "details_failed": "Nie udało się wczytać skanu ({error}).",
-    "prop_targets": "Urządzenia"
+    "prop_targets": "Urządzenia",
+    "node_message_devices_hint": "Wiadomość pojawia się też na każdym urządzeniu docelowym, które może ją wyświetlić, w oknie potwierdzanym przez użytkownika. Zapisanie i uruchomienie tego kroku wymaga uprawnienia do wysyłania wiadomości na urządzenia."
   },
   "scaling": {
     "tab_rules": "Reguły przypisania",
@@ -12660,5 +12662,52 @@
     "nothing_newer": "Nic nowszego niż {time}",
     "capped": "Najstarsze alerty usunięto {time}: połączenie przechowuje najwyżej {max}.",
     "raised_by": "Alert NeoDesk wywołany przez {rule}"
+  },
+  "device_response": {
+    "title": "Reakcja",
+    "blocked": "Nowe sesje zablokował(a) {by}, {time}",
+    "block_server_only": "Blokadę egzekwuje tylko serwer: bezpośrednie połączenia w sieci samego urządzenia nadal działają.",
+    "block_not_on_device": "Urządzenie nie egzekwuje już blokady; serwer nadal odrzuca nowe sesje.",
+    "isolated": "Odizolował(a) od sieci {by}, {time}",
+    "isolated_until": "Izolacja skończy się sama o {time}.",
+    "isolation_pending": "Izolacja wysłana; urządzenie jeszcze jej nie potwierdziło.",
+    "isolation_rolled_back": "Izolacja mogła zostać cofnięta: urządzenie nigdy jej nie potwierdziło i nie odzywa się od {minutes} minut.",
+    "found_on_device": "ktoś nieznany (znalezione na urządzeniu)",
+    "end_sessions": "Zakończ sesje",
+    "lock": "Zablokuj ekran",
+    "message": "Wyślij wiadomość",
+    "block": "Zablokuj nowe sesje",
+    "allow": "Zezwól na nowe sesje",
+    "isolate": "Odizoluj od sieci",
+    "release": "Znieś izolację",
+    "needs_client": "NeoDesk na tym urządzeniu jeszcze nie potrafi części z tego.",
+    "message_title": "Tytuł",
+    "message_text": "Wiadomość dla użytkownika",
+    "duration": "Kończy się sama",
+    "duration_never": "Nie sama",
+    "duration_hours": "Po {hours} godzinach",
+    "confirm_end_title": "Zakończyć wszystkie sesje na {device}?",
+    "confirm_end_message": "Kończy się każda przychodząca sesja na urządzeniu: zdalne sterowanie, przesyłanie plików, terminal.",
+    "confirm_lock_title": "Zablokować {device}?",
+    "confirm_lock_message": "Sesja każdego zalogowanego użytkownika zostanie zablokowana. Trwające sesje pozostaną otwarte.",
+    "confirm_block_title": "Zablokować nowe sesje z {device}?",
+    "confirm_block_message": "Serwer odrzuca każdą nową sesję z urządzeniem: przez serwer ID i przekaźniki, narzędzia agenta, CDAP i Mesh. Trwające sesje pozostają otwarte. Zadania floty, skrypty i działania reagujące nadal działają, więc urządzenie można naprawić.",
+    "confirm_allow_title": "Ponownie zezwolić na nowe sesje z {device}?",
+    "confirm_isolate_title": "Odizolować {device} od sieci?",
+    "confirm_isolate_message": "Urządzenie osiągnie wtedy tylko te adresy i rozwiązywanie nazw:\n{list}\nPokaże, że Twój dział IT je odizolował. Jeśli serwer nie potwierdzi izolacji w ciągu {minutes} minut, urządzenie ją cofnie.",
+    "confirm_isolate_override": "Mimo to odizoluj, chociaż {reasons}",
+    "reason_neodesk_server": "działa na nim ten serwer NeoDesk",
+    "reason_wazuh_manager": "działa na nim menedżer Wazuh",
+    "confirm_release_title": "Znieść izolację {device}?",
+    "sent": "Wysłano do urządzenia.",
+    "withdraw": "Wycofaj",
+    "recent": "Ostatnie działania",
+    "status_open": "czeka na urządzenie",
+    "status_done": "wykonano",
+    "status_refused": "odrzucone przez urządzenie",
+    "status_failed": "nie powiodło się",
+    "status_not_carried": "nie wykonano",
+    "error_address": "Serwer nie zna swojego publicznego adresu, więc nie może bezpiecznie izolować.",
+    "error_failed": "Działanie nie zostało wykonane."
   }
 }

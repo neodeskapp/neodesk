@@ -803,7 +803,8 @@
     "device_password_org_desc": "Comment le serveur gère les mots de passe permanents des ordinateurs de cette organisation. La règle propre à un dossier ou à un ordinateur prime sur celle-ci.",
     "strategy_perm_privacy_mode": "Mode confidentialité (masquer l'écran local)",
     "os_details": "Détails complets du système",
-    "group_name_used_by_folder": "Un dossier porte déjà ce nom. Des dossiers et des groupes du même nom sont difficiles à distinguer."
+    "group_name_used_by_folder": "Un dossier porte déjà ce nom. Des dossiers et des groupes du même nom sont difficiles à distinguer.",
+    "filter_isolated": "Isolés"
   },
   "keys": {
     "download": "Télécharger le fichier de clé",
@@ -6886,7 +6887,8 @@
     "no_scan_yet": "Cet appareil n'a pas encore été analysé. Analysez-le pour voir ses contrôles et logiciels.",
     "loading_details": "Chargement de l'analyse…",
     "details_failed": "Impossible de charger l'analyse ({error}).",
-    "prop_targets": "Appareils"
+    "prop_targets": "Appareils",
+    "node_message_devices_hint": "Le message s'affiche aussi sur chaque appareil cible capable de l'afficher, dans une fenêtre que l'utilisateur confirme. Enregistrer et exécuter cette étape nécessite le droit d'envoyer des messages aux appareils."
   },
   "scaling": {
     "tab_rules": "Règles d'attribution",
@@ -12525,5 +12527,52 @@
     "nothing_newer": "Rien de plus récent que {time}",
     "capped": "Les alertes les plus anciennes ont été supprimées le {time} : une connexion en garde au plus {max}.",
     "raised_by": "Alerte NeoDesk déclenchée par {rule}"
+  },
+  "device_response": {
+    "title": "Réponse",
+    "blocked": "Nouvelles sessions bloquées par {by}, {time}",
+    "block_server_only": "Seul le serveur applique le blocage : les connexions directes dans le réseau de l'appareil fonctionnent toujours.",
+    "block_not_on_device": "L'appareil n'applique plus le blocage ; le serveur refuse toujours les nouvelles sessions.",
+    "isolated": "Isolé du réseau par {by}, {time}",
+    "isolated_until": "L'isolement se termine de lui-même à {time}.",
+    "isolation_pending": "Isolement envoyé ; l'appareil ne l'a pas encore confirmé.",
+    "isolation_rolled_back": "L'isolement a peut-être été annulé : l'appareil ne l'a jamais confirmé et ne s'est pas manifesté depuis {minutes} minutes.",
+    "found_on_device": "quelqu'un d'inconnu (trouvé sur l'appareil)",
+    "end_sessions": "Mettre fin aux sessions",
+    "lock": "Verrouiller l'écran",
+    "message": "Envoyer un message",
+    "block": "Bloquer les nouvelles sessions",
+    "allow": "Autoriser les nouvelles sessions",
+    "isolate": "Isoler du réseau",
+    "release": "Lever l'isolement",
+    "needs_client": "Le NeoDesk de cet appareil ne sait pas encore faire certaines de ces actions.",
+    "message_title": "Titre",
+    "message_text": "Message à l'utilisateur",
+    "duration": "Se termine de lui-même",
+    "duration_never": "Pas de lui-même",
+    "duration_hours": "Après {hours} heures",
+    "confirm_end_title": "Mettre fin à toutes les sessions sur {device} ?",
+    "confirm_end_message": "Toutes les sessions entrantes de l'appareil prennent fin : contrôle à distance, transfert de fichiers, terminal.",
+    "confirm_lock_title": "Verrouiller {device} ?",
+    "confirm_lock_message": "La session de chaque utilisateur connecté est verrouillée. Les sessions en cours restent ouvertes.",
+    "confirm_block_title": "Bloquer les nouvelles sessions vers {device} ?",
+    "confirm_block_message": "Le serveur refuse toute nouvelle session vers l'appareil : via le serveur d'ID et les relais, les outils de l'agent, CDAP et Mesh. Les sessions en cours restent ouvertes. Les tâches de flotte, les scripts et les actions de réponse fonctionnent toujours, pour pouvoir réparer l'appareil.",
+    "confirm_allow_title": "Autoriser à nouveau les nouvelles sessions vers {device} ?",
+    "confirm_isolate_title": "Isoler {device} du réseau ?",
+    "confirm_isolate_message": "L'appareil n'atteint alors plus que ceux-ci et la résolution de noms :\n{list}\nIl indique que votre service informatique l'a isolé. Si le serveur ne confirme pas l'isolement dans les {minutes} minutes, l'appareil l'annule.",
+    "confirm_isolate_override": "L'isoler quand même, bien que {reasons}",
+    "reason_neodesk_server": "il héberge ce serveur NeoDesk",
+    "reason_wazuh_manager": "il héberge un gestionnaire Wazuh",
+    "confirm_release_title": "Lever l'isolement de {device} ?",
+    "sent": "Envoyé à l'appareil.",
+    "withdraw": "Retirer",
+    "recent": "Actions récentes",
+    "status_open": "en attente de l'appareil",
+    "status_done": "fait",
+    "status_refused": "refusé par l'appareil",
+    "status_failed": "échec",
+    "status_not_carried": "non effectuée",
+    "error_address": "Le serveur ne connaît pas son adresse publique et ne peut donc pas isoler en toute sécurité.",
+    "error_failed": "L'action n'a pas abouti."
   }
 }

@@ -803,7 +803,8 @@
     "device_password_org_desc": "伺服器如何維護此組織中電腦的永久密碼。資料夾或電腦自己的原則優先。",
     "strategy_perm_privacy_mode": "隱私模式 (遮蔽本機螢幕)",
     "os_details": "完整系統資訊",
-    "group_name_used_by_folder": "已有文件夾使用此名稱。名稱相同的文件夾和分組很難區分。"
+    "group_name_used_by_folder": "已有文件夾使用此名稱。名稱相同的文件夾和分組很難區分。",
+    "filter_isolated": "已隔離"
   },
   "keys": {
     "download": "下載金鑰檔案",
@@ -6886,7 +6887,8 @@
     "no_scan_yet": "此裝置尚未掃描。掃描後即可查看其檢查和軟體。",
     "loading_details": "正在載入掃描結果…",
     "details_failed": "無法載入掃描結果（{error}）。",
-    "prop_targets": "裝置"
+    "prop_targets": "裝置",
+    "node_message_devices_hint": "訊息也會顯示在每台能顯示它的目標裝置上，以使用者需確認的視窗形式出現。儲存和執行此步驟需要向裝置傳送訊息的權限。"
   },
   "scaling": {
     "tab_rules": "指派規則",
@@ -12525,5 +12527,52 @@
     "nothing_newer": "沒有比 {time} 更新的",
     "capped": "最舊的告警已於 {time} 移除：每個連線最多保留 {max} 則。",
     "raised_by": "由 {rule} 觸發 NeoDesk 告警"
+  },
+  "device_response": {
+    "title": "回應",
+    "blocked": "{by} 已封鎖新的工作階段，{time}",
+    "block_server_only": "只有伺服器執行此封鎖：裝置自身網路內的直接連線仍可使用。",
+    "block_not_on_device": "裝置已不再執行此封鎖；伺服器仍拒絕新的工作階段。",
+    "isolated": "{by} 已將其與網路隔離，{time}",
+    "isolated_until": "隔離將於 {time} 自動結束。",
+    "isolation_pending": "已傳送隔離；裝置尚未確認。",
+    "isolation_rolled_back": "隔離可能已還原：裝置從未確認，且已 {minutes} 分鐘沒有消息。",
+    "found_on_device": "未知人員（在裝置上發現）",
+    "end_sessions": "結束工作階段",
+    "lock": "鎖定螢幕",
+    "message": "傳送訊息",
+    "block": "封鎖新的工作階段",
+    "allow": "允許新的工作階段",
+    "isolate": "與網路隔離",
+    "release": "解除隔離",
+    "needs_client": "此裝置上的 NeoDesk 暫時還無法執行其中一些操作。",
+    "message_title": "標題",
+    "message_text": "給使用者的訊息",
+    "duration": "自動結束",
+    "duration_never": "不自動結束",
+    "duration_hours": "{hours} 小時後",
+    "confirm_end_title": "結束 {device} 上的所有工作階段？",
+    "confirm_end_message": "裝置上的每個傳入工作階段都會結束：遠端控制、檔案傳輸、終端機。",
+    "confirm_lock_title": "鎖定 {device}？",
+    "confirm_lock_message": "每位已登入使用者的工作階段都會被鎖定。進行中的工作階段保持開啟。",
+    "confirm_block_title": "封鎖到 {device} 的新工作階段？",
+    "confirm_block_message": "伺服器拒絕到該裝置的所有新工作階段：經由 ID 伺服器和中繼、代理工具、CDAP 和 Mesh。進行中的工作階段保持開啟。機群工作、指令碼和回應動作仍可使用，以便修復裝置。",
+    "confirm_allow_title": "重新允許到 {device} 的新工作階段？",
+    "confirm_isolate_title": "將 {device} 與網路隔離？",
+    "confirm_isolate_message": "此後裝置只能連線到以下位址和名稱解析：\n{list}\n裝置會顯示它已被你的 IT 隔離。如果伺服器在 {minutes} 分鐘內未確認隔離，裝置會撤銷隔離。",
+    "confirm_isolate_override": "仍然隔離，儘管{reasons}",
+    "reason_neodesk_server": "它執行著此 NeoDesk 伺服器",
+    "reason_wazuh_manager": "它執行著 Wazuh 管理器",
+    "confirm_release_title": "解除 {device} 的隔離？",
+    "sent": "已傳送到裝置。",
+    "withdraw": "撤回",
+    "recent": "最近的動作",
+    "status_open": "等待裝置",
+    "status_done": "已完成",
+    "status_refused": "被裝置拒絕",
+    "status_failed": "失敗",
+    "status_not_carried": "未執行",
+    "error_address": "伺服器不知道自己的公開位址，因此無法安全地隔離。",
+    "error_failed": "動作未完成。"
   }
 }
