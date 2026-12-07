@@ -74,7 +74,7 @@ func vulnerabilityReferences(raw string) []string {
 
 func (c *v4) StateList(ctx context.Context, v Version, manager string, a stateAgent, q StateListQuery) (StateList, error) {
 	out := StateList{Offset: q.Offset, Limit: q.Limit, Items: json.RawMessage("[]")}
-	if q.InvalidField() != "" || !agentIDPattern.MatchString(a.ID) || a.ID == c.ManagerAgent() || a.RegisteredMS <= 0 {
+	if q.InvalidField() != "" || !agentIDPattern.MatchString(a.ID) || (a.ID == c.ManagerAgent() && q.feature() != SyncSCA) || a.RegisteredMS <= 0 {
 		return out, partialState(TargetIndexer)
 	}
 	if !c.DeviceStateAvailable(v, q.feature()) {
