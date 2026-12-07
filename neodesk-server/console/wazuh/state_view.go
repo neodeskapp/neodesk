@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -12,11 +13,11 @@ import (
 type StateSyncView struct {
 	State             string          `json:"state"`
 	LastCompleteRound httpx.MilliTime `json:"last_complete_round_at"`
-	AgentsWithState   int             `json:"agents_with_state"`
-	AgentsWaiting     int             `json:"agents_waiting"`
+	StateAgentCount   int             `json:"state_agent_count"`
+	WaitingAgentCount int             `json:"waiting_agent_count"`
 	LastError         string          `json:"last_error"`
 	LastErrorAt       httpx.MilliTime `json:"last_error_at"`
-	ReducedPageSize   int             `json:"reduced_page_size,omitempty"`
+	PageAgentCount    int             `json:"page_agent_count,omitempty"`
 	LastRun           httpx.MilliTime `json:"last_run_at"`
 	LastRunDurationMS int64           `json:"last_run_duration_ms"`
 	LastRunAgents     int             `json:"last_run_agent_count"`
@@ -43,18 +44,19 @@ func (s *Service) StateSyncs(ctx context.Context, c *Connection) (map[string]Sta
 		}
 		view.Running = token != "" && until > s.o.Now().UnixMilli()
 		if size := map[string]int{SyncVulnerabilities: stateBatchSize, SyncInventory: inventoryBatchSize}[kind]; pageSize > 0 && pageSize < size {
-			view.ReducedPageSize = pageSize
+			view.PageAgentCount = pageSize
 		}
 		view.State = stateAvailability(c, cl, v, kind)
 		if view.State == "" {
 			err := db.QueryRow(ctx, `SELECT COUNT(CASE WHEN s.observed_ms > 0 THEN 1 END),
 				COUNT(CASE WHEN COALESCE(s.observed_ms, 0) = 0 THEN 1 END)`+eligibleStateLinks(db, kind),
-				kind, c.ID, c.InventoryGen, stateExcludedAgent(cl, kind)).Scan(&view.AgentsWithState, &view.AgentsWaiting)
-			if err != nil {
+				kind, c.ID, c.InventoryGen, stateExcludedAgent(cl, kind)).Scan(&view.StateAgentCount, &view.WaitingAgentCount)
+			// A console without the signal server's peers table has no linked devices.
+			if err != nil && !strings.Contains(err.Error(), db.Pick("no such table: peers", `relation "peers" does not exist`)) {
 				return nil, err
 			}
 			switch {
-			case view.AgentsWithState > 0 || view.LastCompleteRound != 0:
+			case view.StateAgentCount > 0 || view.LastCompleteRound != 0:
 				view.State = "available"
 			case currentError == errStateIndexMissing.Error():
 				view.State = "index_missing"

@@ -181,8 +181,8 @@ func TestStatePartialReadKeepsTheLastCompleteObservation(t *testing.T) {
 			t.Fatal(err)
 		}
 		failure := status[SyncVulnerabilities]
-		if failure.ReducedPageSize != stateBatchSize/2 || failure.LastError == "" || failure.LastErrorAt == 0 ||
-			failure.LastCompleteRound == 0 || failure.AgentsWithState != 1 || failure.AgentsWaiting != 0 || failure.State != "available" {
+		if failure.PageAgentCount != stateBatchSize/2 || failure.LastError == "" || failure.LastErrorAt == 0 ||
+			failure.LastCompleteRound == 0 || failure.StateAgentCount != 1 || failure.WaitingAgentCount != 0 || failure.State != "available" {
 			t.Fatalf("status after a failed refresh: %+v", failure)
 		}
 		w.mu.Lock()
@@ -197,7 +197,7 @@ func TestStatePartialReadKeepsTheLastCompleteObservation(t *testing.T) {
 			t.Fatal(err)
 		}
 		recovered := status[SyncVulnerabilities]
-		if recovered.ReducedPageSize != 0 || recovered.LastCompleteRound <= failure.LastCompleteRound ||
+		if recovered.PageAgentCount != 0 || recovered.LastCompleteRound <= failure.LastCompleteRound ||
 			recovered.LastError != failure.LastError || recovered.LastErrorAt != failure.LastErrorAt {
 			t.Fatalf("status after recovery: %+v", recovered)
 		}
@@ -341,13 +341,13 @@ func TestStateRoundReportsCoverageAcrossSCABatches(t *testing.T) {
 		fl.sync(c)
 		link("002", "100000002")
 		first := batch()
-		if first.AgentsWithState != 1 || first.AgentsWaiting != 1 || first.LastCompleteRound != 0 {
+		if first.StateAgentCount != 1 || first.WaitingAgentCount != 1 || first.LastCompleteRound != 0 {
 			t.Fatalf("first SCA batch: %+v", first)
 		}
 		fl.now = fl.now.Add(time.Minute)
 		link("003", "100000003")
 		second := batch()
-		if second.AgentsWithState != 2 || second.AgentsWaiting != 1 || second.LastCompleteRound == 0 || second.LastRunAgents != 1 {
+		if second.StateAgentCount != 2 || second.WaitingAgentCount != 1 || second.LastCompleteRound == 0 || second.LastRunAgents != 1 {
 			t.Fatalf("completed the starting cohort: %+v", second)
 		}
 	})

@@ -125339,12 +125339,12 @@
       "description": "When the reader last finished a round over its eligible links, in UTC, or null",
       "format": "date-time"
      },
-     "agents_with_state": {
+     "state_agent_count": {
       "type": "integer",
       "description": "Eligible linked agents with an observation",
       "minimum": 0
      },
-     "agents_waiting": {
+     "waiting_agent_count": {
       "type": "integer",
       "description": "Eligible linked agents still waiting for a first observation",
       "minimum": 0
@@ -125361,7 +125361,7 @@
       "description": "Time of the most recent error in UTC, or null",
       "format": "date-time"
      },
-     "reduced_page_size": {
+     "page_agent_count": {
       "type": "integer",
       "description": "Current agent page size when reduced after a failed indexer read",
       "minimum": 1
@@ -125397,8 +125397,8 @@
     "required": [
      "state",
      "last_complete_round_at",
-     "agents_with_state",
-     "agents_waiting",
+     "state_agent_count",
+     "waiting_agent_count",
      "last_error",
      "last_error_at",
      "last_run_at",
