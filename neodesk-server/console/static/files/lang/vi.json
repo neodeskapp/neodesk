@@ -12218,7 +12218,7 @@
     "remediation": "Cách khắc phục",
     "no_rows": "Không có bản ghi phù hợp.",
     "row_count": "Tổng số bản ghi: {count}",
-    "as_of": "Dữ liệu từ {age}",
+    "as_of": "Dữ liệu lúc {time}",
     "status_sync_disabled": "Bật đồng bộ này và đồng bộ tác nhân trong cài đặt kết nối để đọc dữ liệu.",
     "status_no_indexer_login": "Thêm địa chỉ và thông tin đăng nhập của trình lập chỉ mục trong cài đặt kết nối.",
     "status_version_unknown": "Kiểm tra kết nối để xác định phiên bản Wazuh.",

@@ -12212,7 +12212,7 @@
     "remediation": "Correção",
     "no_rows": "Não há registos correspondentes.",
     "row_count": "Total de registos: {count}",
-    "as_of": "Dados de {age}",
+    "as_of": "Dados das {time}",
     "status_sync_disabled": "Ative esta sincronização e a dos agentes nas definições da ligação para ler estes dados.",
     "status_no_indexer_login": "Adicione o endereço e as credenciais do indexador nas definições da ligação.",
     "status_version_unknown": "Teste a ligação para identificar a versão do Wazuh.",

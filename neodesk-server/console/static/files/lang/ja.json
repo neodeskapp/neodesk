@@ -12212,7 +12212,7 @@
     "remediation": "修正方法",
     "no_rows": "一致するレコードがありません。",
     "row_count": "レコード総数: {count}",
-    "as_of": "取得時点: {age}",
+    "as_of": "取得時点: {time}",
     "status_sync_disabled": "このデータを読み取るには、接続設定でこの同期とエージェントの同期を有効にしてください。",
     "status_no_indexer_login": "接続設定にインデクサーのアドレスと認証情報を追加してください。",
     "status_version_unknown": "接続をテストして Wazuh のバージョンを確認してください。",

@@ -12218,7 +12218,7 @@
     "remediation": "Düzeltme",
     "no_rows": "Eşleşen kayıt yok.",
     "row_count": "Toplam kayıt: {count}",
-    "as_of": "Veri zamanı: {age}",
+    "as_of": "Veri zamanı: {time}",
     "status_sync_disabled": "Bu verileri okumak için bağlantı ayarlarında bu eşitlemeyi ve ajan eşitlemesini açın.",
     "status_no_indexer_login": "Bağlantı ayarlarına dizinleyicinin adresini ve oturum açma bilgilerini ekleyin.",
     "status_version_unknown": "Wazuh sürümünü belirlemek için bağlantıyı test edin.",

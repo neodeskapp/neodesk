@@ -12277,7 +12277,7 @@
     "remediation": "Náprava",
     "no_rows": "Žádné odpovídající záznamy.",
     "row_count": "Celkem záznamů: {count}",
-    "as_of": "Stav k: {age}",
+    "as_of": "Stav k: {time}",
     "status_sync_disabled": "Chcete-li číst tato data, zapněte v nastavení připojení tuto synchronizaci i synchronizaci agentů.",
     "status_no_indexer_login": "V nastavení připojení doplňte adresu indexeru a přihlašovací údaje.",
     "status_version_unknown": "Otestujte připojení a zjistěte verzi Wazuh.",

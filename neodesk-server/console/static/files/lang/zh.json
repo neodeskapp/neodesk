@@ -12212,7 +12212,7 @@
     "remediation": "修复方法",
     "no_rows": "没有匹配的记录。",
     "row_count": "记录总数：{count}",
-    "as_of": "数据时间：{age}",
+    "as_of": "数据时间：{time}",
     "status_sync_disabled": "请在连接设置中启用此同步及代理同步，以读取这些数据。",
     "status_no_indexer_login": "请在连接设置中添加索引器地址和登录信息。",
     "status_version_unknown": "请测试连接以识别 Wazuh 版本。",

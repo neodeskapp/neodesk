@@ -12283,7 +12283,7 @@
     "remediation": "Remediere",
     "no_rows": "Nu există înregistrări care corespund.",
     "row_count": "Total înregistrări: {count}",
-    "as_of": "Date de la: {age}",
+    "as_of": "Date de la: {time}",
     "status_sync_disabled": "Activați această sincronizare și sincronizarea agenților în setările conexiunii pentru a citi aceste date.",
     "status_no_indexer_login": "Adăugați adresa și datele de autentificare ale indexatorului în setările conexiunii.",
     "status_version_unknown": "Testați conexiunea pentru a identifica versiunea Wazuh.",

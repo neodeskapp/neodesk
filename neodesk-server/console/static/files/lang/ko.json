@@ -12212,7 +12212,7 @@
     "remediation": "해결 방법",
     "no_rows": "일치하는 기록이 없습니다.",
     "row_count": "전체 기록: {count}",
-    "as_of": "기준 시점: {age}",
+    "as_of": "기준 시점: {time}",
     "status_sync_disabled": "이 데이터를 읽으려면 연결 설정에서 이 동기화와 에이전트 동기화를 켜세요.",
     "status_no_indexer_login": "연결 설정에 인덱서 주소와 로그인 정보를 추가하세요.",
     "status_version_unknown": "연결을 테스트하여 Wazuh 버전을 확인하세요.",

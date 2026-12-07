@@ -12212,7 +12212,7 @@
     "remediation": "Risoluzione",
     "no_rows": "Nessun record corrispondente.",
     "row_count": "Record totali: {count}",
-    "as_of": "Dati di {age}",
+    "as_of": "Dati delle {time}",
     "status_sync_disabled": "Attiva questa sincronizzazione e quella degli agenti nelle impostazioni della connessione per leggere questi dati.",
     "status_no_indexer_login": "Aggiungi l’indirizzo e le credenziali dell’indicizzatore nelle impostazioni della connessione.",
     "status_version_unknown": "Verifica la connessione per identificare la versione di Wazuh.",

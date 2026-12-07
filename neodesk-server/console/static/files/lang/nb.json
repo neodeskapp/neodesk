@@ -12218,7 +12218,7 @@
     "remediation": "Utbedring",
     "no_rows": "Ingen samsvarende oppføringer.",
     "row_count": "Totalt antall oppføringer: {count}",
-    "as_of": "Oppdatert {age}",
+    "as_of": "Oppdatert {time}",
     "status_sync_disabled": "Slå på denne synkroniseringen og agentsynkroniseringen i tilkoblingsinnstillingene for å lese disse dataene.",
     "status_no_indexer_login": "Legg til indeksererens adresse og påloggingsopplysninger i tilkoblingsinnstillingene.",
     "status_version_unknown": "Test tilkoblingen for å finne Wazuh-versjonen.",

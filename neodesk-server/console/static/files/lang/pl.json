@@ -12342,7 +12342,7 @@
     "remediation": "Sposób usunięcia problemu",
     "no_rows": "Brak pasujących rekordów.",
     "row_count": "Łączna liczba rekordów: {count}",
-    "as_of": "Stan na: {age}",
+    "as_of": "Stan na: {time}",
     "status_sync_disabled": "Włącz tę synchronizację oraz synchronizację agentów w ustawieniach połączenia, aby odczytać dane.",
     "status_no_indexer_login": "Dodaj adres i dane logowania indeksatora w ustawieniach połączenia.",
     "status_version_unknown": "Sprawdź połączenie, aby ustalić wersję Wazuh.",

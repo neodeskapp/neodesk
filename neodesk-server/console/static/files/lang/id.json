@@ -12218,7 +12218,7 @@
     "remediation": "Perbaikan",
     "no_rows": "Tidak ada catatan yang cocok.",
     "row_count": "Total catatan: {count}",
-    "as_of": "Data per {age}",
+    "as_of": "Data per {time}",
     "status_sync_disabled": "Aktifkan sinkronisasi ini dan sinkronisasi agen di pengaturan koneksi untuk membaca data ini.",
     "status_no_indexer_login": "Tambahkan alamat dan kredensial pengindeks di pengaturan koneksi.",
     "status_version_unknown": "Uji koneksi untuk mengetahui versi Wazuh.",

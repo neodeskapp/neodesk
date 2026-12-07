@@ -12216,7 +12216,7 @@
     "remediation": "Correction",
     "no_rows": "Aucun résultat correspondant.",
     "row_count": "Nombre d’enregistrements : {count}",
-    "as_of": "Données obtenues {age}",
+    "as_of": "Données obtenues à {time}",
     "status_sync_disabled": "Activez cette synchronisation et celle des agents dans les paramètres de la connexion pour lire ces données.",
     "status_no_indexer_login": "Ajoutez l’adresse de l’indexeur et les identifiants dans les paramètres de la connexion.",
     "status_version_unknown": "Testez la connexion pour identifier la version de Wazuh.",

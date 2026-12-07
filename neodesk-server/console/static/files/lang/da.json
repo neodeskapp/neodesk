@@ -12218,7 +12218,7 @@
     "remediation": "Afhjælpning",
     "no_rows": "Ingen matchende poster.",
     "row_count": "Poster i alt: {count}",
-    "as_of": "Opdateret {age}",
+    "as_of": "Opdateret {time}",
     "status_sync_disabled": "Slå denne synkronisering og agentsynkroniseringen til i forbindelsens indstillinger for at læse dataene.",
     "status_no_indexer_login": "Tilføj indekseringstjenestens adresse og loginoplysninger i forbindelsens indstillinger.",
     "status_version_unknown": "Test forbindelsen for at finde Wazuh-versionen.",

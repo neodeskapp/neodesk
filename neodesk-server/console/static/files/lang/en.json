@@ -12212,7 +12212,7 @@
         "remediation": "Remediation",
         "no_rows": "No matching records.",
         "row_count": "Total records: {count}",
-        "as_of": "As of {age}",
+        "as_of": "As of {time}",
         "status_sync_disabled": "Enable this sync and agent sync in the connection settings to read this data.",
         "status_no_indexer_login": "Add the indexer address and sign-in details in the connection settings.",
         "status_version_unknown": "Test the connection to identify the Wazuh version.",

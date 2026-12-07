@@ -12212,7 +12212,7 @@
     "remediation": "Oplossing",
     "no_rows": "Geen overeenkomende records.",
     "row_count": "Totaal aantal records: {count}",
-    "as_of": "Bijgewerkt {age}",
+    "as_of": "Bijgewerkt {time}",
     "status_sync_disabled": "Schakel deze synchronisatie en agentsynchronisatie in de verbindingsinstellingen in om de gegevens te lezen.",
     "status_no_indexer_login": "Voeg het adres en de aanmeldgegevens van de indexer toe in de verbindingsinstellingen.",
     "status_version_unknown": "Test de verbinding om de Wazuh-versie vast te stellen.",

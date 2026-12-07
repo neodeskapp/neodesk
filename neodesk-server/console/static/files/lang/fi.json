@@ -12218,7 +12218,7 @@
     "remediation": "Korjausohje",
     "no_rows": "Ei vastaavia tietueita.",
     "row_count": "Tietueita yhteensä: {count}",
-    "as_of": "Tilanne {age}",
+    "as_of": "Tilanne klo {time}",
     "status_sync_disabled": "Ota tämä synkronointi ja agenttien synkronointi käyttöön yhteyden asetuksissa, jotta tiedot voidaan lukea.",
     "status_no_indexer_login": "Lisää indeksoijan osoite ja kirjautumistiedot yhteyden asetuksiin.",
     "status_version_unknown": "Selvitä Wazuhin versio testaamalla yhteys.",

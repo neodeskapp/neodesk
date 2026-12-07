@@ -12216,7 +12216,7 @@
     "remediation": "修正方法",
     "no_rows": "沒有符合條件的記錄。",
     "row_count": "記錄總數：{count}",
-    "as_of": "資料時間：{age}",
+    "as_of": "資料時間：{time}",
     "status_sync_disabled": "請在連線設定中啟用這項同步與代理程式同步，以讀取這些資料。",
     "status_no_indexer_login": "請在連線設定中新增索引器位址和登入資訊。",
     "status_version_unknown": "請測試連線以辨識 Wazuh 版本。",

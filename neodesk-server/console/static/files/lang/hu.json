@@ -12218,7 +12218,7 @@
     "remediation": "Javítás",
     "no_rows": "Nincs egyező rekord.",
     "row_count": "Rekordok száma: {count}",
-    "as_of": "Adatok ekkor: {age}",
+    "as_of": "Adatok ekkor: {time}",
     "status_sync_disabled": "Az adatok olvasásához kapcsolja be ezt a szinkronizálást és az ügynökszinkronizálást a kapcsolat beállításaiban.",
     "status_no_indexer_login": "Adja meg az indexelő címét és bejelentkezési adatait a kapcsolat beállításaiban.",
     "status_version_unknown": "A Wazuh verziójának megállapításához tesztelje a kapcsolatot.",
