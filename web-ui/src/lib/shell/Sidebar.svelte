@@ -128,15 +128,10 @@
 <div
 	bind:this={element}
 	{id}
-	class={[
-		'shell-sidebar',
-		drawer && 'is-drawer',
-		isPhoneSheet && 'is-sheet',
-		drawer && open && 'is-open'
-	]}
+	class={['shell-sidebar', drawer && 'is-drawer', isPhoneSheet && 'is-sheet', drawer && open && 'is-open']}
 	role={drawer && open ? 'dialog' : undefined}
 	aria-modal={drawer && open ? 'true' : undefined}
-	aria-label={drawer && open ? (model.shownArea?.text || t('nav.main')) : undefined}
+	aria-label={drawer && open ? model.shownArea?.text || t('nav.main') : undefined}
 	inert={drawer && !open}
 >
 	<div class="area-nav-head">
@@ -194,7 +189,12 @@
 				<a class="nav-entry" href={link('/account')} onclick={() => onlinkclick?.()}>
 					<span class="nav-label">{t('account.title')}</span>
 				</a>
-				<button type="button" class="nav-entry nav-entry-btn" aria-haspopup="dialog" onclick={() => onhelp?.()}>
+				<button
+					type="button"
+					class="nav-entry nav-entry-btn"
+					aria-haspopup="dialog"
+					onclick={() => onhelp?.()}
+				>
 					<span class="nav-label">{t('nav.help')}</span>
 				</button>
 			</div>
@@ -540,6 +540,16 @@
 	.shell-sidebar.is-sheet .nav-entry {
 		min-height: 44px;
 		padding: 8px 12px;
+	}
+	.shell-sidebar.is-sheet .area-nav-head {
+		height: auto;
+		padding: 16px 12px 16px 20px;
+	}
+	.shell-sidebar.is-sheet .area-nav-head .site-name {
+		font-size: var(--text-lg);
+	}
+	.shell-sidebar.is-sheet .area-list {
+		padding-inline: 12px;
 	}
 
 	@media (pointer: coarse) {

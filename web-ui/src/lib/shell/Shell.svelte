@@ -97,6 +97,23 @@
 			: baseTitle
 	);
 
+	/* ── The open tab in view: a narrow row scrolls to it ── */
+
+	let entryTabs = $state<HTMLElement | null>(null);
+	$effect(() => {
+		const strip = entryTabs;
+		void model.activeTab;
+		if (!strip) return;
+		void tick().then(() => {
+			const tab = strip.querySelector<HTMLElement>('[aria-current="page"]');
+			if (!tab) return;
+			const box = strip.getBoundingClientRect();
+			const own = tab.getBoundingClientRect();
+			if (own.left < box.left) strip.scrollLeft -= box.left - own.left;
+			else if (own.right > box.right) strip.scrollLeft += own.right - box.right;
+		});
+	});
+
 	/* ── Drawer / Phone sheet ── */
 
 	function openDrawer() {
@@ -308,7 +325,7 @@
 					{#if showEntryHead && model.activeEntry}
 						<div class="shell-entry-head">
 							<h1 class="shell-entry-title">{model.activeEntry.text}</h1>
-							<nav class="shell-entry-tabs" aria-label={model.activeEntry.text}>
+							<nav class="shell-entry-tabs" aria-label={model.activeEntry.text} bind:this={entryTabs}>
 								{#each model.activeEntry.tabs as item (item.tab.page)}
 									<a
 										class="shell-entry-tab"
