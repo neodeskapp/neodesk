@@ -25,7 +25,7 @@
 	import { deviceLabel } from '../model.ts';
 	import type { PanelDevice } from '../panel-logic.ts';
 	import PanelSection from './PanelSection.svelte';
-	import { codeKey, needsRefresh, releasedKey } from './response-logic.ts';
+	import { byKey, codeKey, needsRefresh, releasedKey } from './response-logic.ts';
 
 	interface Props {
 		device: PanelDevice;
@@ -40,7 +40,6 @@
 	let text = $state('');
 	let hours = $state(0);
 
-	const FOUND_ON_DEVICE = 'unknown (found on the device)';
 	const REFRESH_MS = 15_000;
 	const mayRespond = $derived(can('device.respond'));
 	const mayIsolate = $derived(can('device.isolate'));
@@ -63,11 +62,10 @@
 		return poll(load, { every: REFRESH_MS, immediate: false });
 	});
 
-	/** Who set a part: the account, "found on the device", or hidden (another organization) */
+	/** Who set a part: the account, "found on the device", or another organization */
 	function who(by: string): string {
-		if (by === FOUND_ON_DEVICE) return t('device_response.found_on_device');
-		if (by === '') return t('device_response.by_other_org');
-		return by;
+		const key = byKey(by);
+		return key ? t(key) : by;
 	}
 
 	function when(at: string | null): string {

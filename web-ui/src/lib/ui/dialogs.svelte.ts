@@ -100,7 +100,7 @@ export function confirm(options: ConfirmOptions): Promise<boolean> {
 
 /** Ask a yes/no question with a checkbox (options.check). Resolves the button and the box. */
 export function confirmChecked(options: ConfirmOptions): Promise<CheckedAnswer> {
-	const box = { checked: options.check?.checked ?? false };
+	const box = $state({ checked: options.check?.checked ?? false });
 	return open<boolean>((id, settle) => ({ id, kind: 'confirm', options, box, settle })).then((confirmed) => ({
 		confirmed,
 		checked: options.check ? box.checked : false
