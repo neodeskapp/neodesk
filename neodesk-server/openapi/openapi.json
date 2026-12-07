@@ -23683,7 +23683,7 @@
      }
     ],
     "x-permission": "server.config",
-    "x-command": "neodesk wazuh sync"
+    "x-command": "neodesk wazuh sca-read"
    }
   },
   "/api/integrations/wazuh/connections/{id}/alert-import": {
