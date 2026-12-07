@@ -235,10 +235,19 @@ func (s *Server) IssueResponse(req ResponseRequest) (*db.ResponseAction, error) 
 	if capability := ResponseCapabilityOf(req.Kind); capability != "" && !s.DeviceCapable(req.DeviceID, capability) {
 		return nil, &ResponseCapabilityError{Capability: capability}
 	}
+	// An isolation is stored with its allow list, which goes out even when
+	// the endpoints are gone by the device's next heartbeat
+	var allow allowSnapshot
 	if req.Kind == db.ResponseIsolate {
-		if _, _, err := s.responseAllowList(req.DeviceID); err != nil {
+		entries, version, err := s.responseAllowList(req.DeviceID)
+		if err != nil {
 			return nil, err
 		}
+		raw, err := json.Marshal(entries)
+		if err != nil {
+			return nil, err
+		}
+		allow = allowSnapshot{list: string(raw), version: version}
 	}
 	if open, err := s.db.Response().ListOpenResponseActions(req.DeviceID); err != nil {
 		return nil, err
@@ -256,7 +265,7 @@ func (s *Server) IssueResponse(req ResponseRequest) (*db.ResponseAction, error) 
 	if _, oneShot := responseCommandOf[req.Kind]; oneShot {
 		err = s.issueResponseCommand(action, req, now)
 	} else {
-		err = s.issueResponseState(action, req, now)
+		err = s.issueResponseState(action, req, allow, now)
 	}
 	if err != nil {
 		return nil, err
@@ -328,7 +337,7 @@ func (s *Server) issueResponseCommand(action *db.ResponseAction, req ResponseReq
 // and the action that waits for the device's report of it. A device that
 // can't take the part has the action done at once: the server enforces
 // a block on its own, and takes back what it alone holds.
-func (s *Server) issueResponseState(action *db.ResponseAction, req ResponseRequest, now time.Time) error {
+func (s *Server) issueResponseState(action *db.ResponseAction, req ResponseRequest, allow allowSnapshot, now time.Time) error {
 	if !req.Until.IsZero() {
 		if req.Kind != db.ResponseIsolate || !req.Until.After(now) {
 			return &ResponseInvalidError{Field: "until", Reason: "must be in the future, and only for an isolation"}
@@ -367,11 +376,12 @@ func (s *Server) issueResponseState(action *db.ResponseAction, req ResponseReque
 				until = req.Until.UTC().Format(time.RFC3339Nano)
 			}
 			st.Isolated, st.IsolatedSince, st.IsolatedUntil, st.IsolatedBy, st.IsolateActionID = true, stamp, until, req.By, action.ActionID
+			st.AllowList, st.AllowVersion = allow.list, allow.version
 		case db.ResponseRelease:
 			if !st.Isolated {
 				return ErrResponseNoChange
 			}
-			st.Isolated, st.IsolatedSince, st.IsolatedUntil, st.IsolatedBy, st.IsolateActionID = false, "", "", "", ""
+			st.ClearIsolation()
 		}
 		st.OrgID, st.KeyFP, st.UpdatedAt = action.OrgID, action.KeyFP, stamp
 		st.Revision = prev + 1
@@ -389,6 +399,10 @@ func (s *Server) issueResponseState(action *db.ResponseAction, req ResponseReque
 	}
 	return ErrResponseRetrySave
 }
+
+// allowSnapshot is an allow list as stored with the state: JSON and its
+// version.
+type allowSnapshot struct{ list, version string }
 
 // responseStateTaker reports whether the device applies response_state.
 func (s *Server) responseStateTaker(deviceID string) bool {
@@ -742,6 +756,9 @@ func (s *Server) adoptReportedState(deviceID string, rep responseReport) bool {
 			if rep.IsolatedUntil != "" {
 				st.IsolatedUntil = reportedTime(rep.IsolatedUntil, "")
 			}
+			// The server has no list of its own for it yet: the device's
+			// version is the one in force until a list is built
+			st.AllowList, st.AllowVersion = "", rep.AllowVersion
 			added = true
 		}
 		if added {
@@ -795,7 +812,7 @@ func (s *Server) releasedOnDevice(deviceID string, rep responseReport) {
 		released := []string{}
 		prev := st.Revision
 		if st.Isolated && !rep.Isolated {
-			st.Isolated, st.IsolatedSince, st.IsolatedUntil, st.IsolatedBy, st.IsolateActionID = false, "", "", "", ""
+			st.ClearIsolation()
 			released = append(released, db.ResponseIsolate)
 		}
 		// The block of new sessions is the server's: nothing the device
@@ -921,7 +938,7 @@ func (s *Server) sweepResponse(now time.Time) {
 			continue
 		}
 		prev := st.Revision
-		st.Isolated, st.IsolatedSince, st.IsolatedUntil, st.IsolatedBy, st.IsolateActionID = false, "", "", "", ""
+		st.ClearIsolation()
 		st.Revision, st.UpdatedAt = prev+1, responseTime(now)
 		if store.SaveResponseState(st, prev) == nil {
 			s.responseReleased(st.DeviceID, db.ResponseIsolate, "until", st.Revision)
@@ -1182,19 +1199,26 @@ func (s *Server) responseStateWire(deviceID string, signer []byte) (map[string]a
 				_ = s.db.Response().SaveResponseAllowList(deviceID, string(raw), version)
 			}
 		case err != nil:
-			// The last list that was built goes out instead; only a state
-			// that can't be read fails the answer
-			if st.AllowList == "" || json.Unmarshal([]byte(st.AllowList), &entries) != nil {
-				return nil, ErrResponseStateUnavailable
+			// The list stored with the isolation goes out instead; only a
+			// state that can't be read fails the answer
+			entries = nil
+			if st.AllowList != "" && json.Unmarshal([]byte(st.AllowList), &entries) != nil {
+				entries = nil
 			}
 			version = st.AllowVersion
 		}
-		var until any
+		var until, allow any
 		if st.IsolatedUntil != "" {
 			until = wireStoredTime(st.IsolatedUntil)
 		}
+		// allow is null only for an isolation taken from the device's report
+		// before the server could build a list: the device keeps its own
+		// (docs/device-response.md 5.3)
+		if len(entries) > 0 {
+			allow = map[string]any{"version": version, "entries": entries}
+		}
 		wire["isolation"] = map[string]any{"since": wireStoredTime(st.IsolatedSince), "until": until,
-			"action_id": st.IsolateActionID, "allow": map[string]any{"version": version, "entries": entries}}
+			"action_id": st.IsolateActionID, "allow": allow}
 	}
 	return wire, nil
 }

@@ -289,7 +289,7 @@ in force:
 | `revision` | Integer ≥ 0, per device, goes up by one with every change of the block or the isolation (not of the allow list, 5.3). 0: nothing was ever set. |
 | `server_time` | The server's clock for this answer (3.4). |
 | `block_sessions` | `null` or the object: the block is in force since `since`. |
-| `isolation` | `null` or the object: isolation is in force. `until` is `null` for no end. |
+| `isolation` | `null` or the object: isolation is in force. `until` is `null` for no end. `allow` is `null` only for an isolation the server took from the device's report (6.1) before it could build a list: the device keeps the list it has in force. |
 | `it_name` | As in 3. |
 | `action_id` | The action that set this part, for the device's log. |
 
@@ -312,7 +312,8 @@ Rules for the device:
   sealed answer without `response_state` to a device that lists a lasting
   capability because of an error of its own: when it can't read the
   state, the heartbeat answer fails (HTTP 503), which counts for nothing
-  too; when it can't build the allow list, it sends the last list it built.
+  too. The allow list is stored with the isolation when it is issued, so
+  the server sends that list when it can't build one later.
 - **Pause is locked.** While a block or an isolation is in force the device
   refuses Pause (stop accepting connections), except from an administrator
   of the device (5.4): a paused device sends no verified heartbeats, which
@@ -464,7 +465,10 @@ the proxy's address. When the server can't name its public API and ID
 server endpoints, it refuses to isolate (`server_address_unknown`) instead
 of sending a list without them: a loopback or unspecified address,
 `localhost`, and a name without a dot that no administrator set (an
-internal Docker name, the built-in default) count as unknown.
+internal Docker name, the built-in default) count as unknown. Any other
+name or address counts as public, a dotted internal name or a private
+address from the console's own API setting included: that setting names
+the server for an isolated device as it stands.
 
 The device resolves host names when it applies the list, again every 5
 minutes and when the list changes, and allows every address the names
@@ -473,7 +477,8 @@ allowed until the next isolation, so a DNS change can't cut the device off
 in the middle.
 
 **Refreshed when it changes:** the server computes the list for each
-sealed answer. When its relays, its addresses or the device's manager
+sealed answer and keeps the last one with the isolation; a release
+clears it. When its relays, its addresses or the device's manager
 change, `version` changes while `revision` stays; the device applies the
 new list in place and reports the new `version`. The server shows the
 device's reported `version` next to the current one ("allow list out of

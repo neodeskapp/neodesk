@@ -1,0 +1,86 @@
+package api
+
+import (
+	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/db"
+)
+
+// isolationOf is the isolation of a sealed answer's response_state.
+func isolationOf(t *testing.T, answer map[string]any) map[string]any {
+	t.Helper()
+	st, ok := answer["response_state"].(map[string]any)
+	if !ok {
+		t.Fatalf("answer without response_state: %v", answer)
+	}
+	iso, ok := st["isolation"].(map[string]any)
+	if !ok {
+		t.Fatalf("state without an isolation: %v", st)
+	}
+	return iso
+}
+
+// The allow list is stored when the isolation is issued: endpoints that go
+// away before the device's first heartbeat still leave it its list.
+func TestIsolationStoresItsAllowListWhenIssued(t *testing.T) {
+	d := newResponseDevice(t, CapResponseIsolate)
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseIsolate}); err != nil {
+		t.Fatal(err)
+	}
+	st, _ := d.srv.db.Response().GetResponseState(d.id)
+	if st.AllowList == "" || len(st.AllowVersion) != 64 {
+		t.Fatalf("isolation stored without its list: %+v", st)
+	}
+	d.srv.SetResponseEndpoints(nil)
+	allow, _ := isolationOf(t, d.beat(t, nil))["allow"].(map[string]any)
+	entries, _ := allow["entries"].([]any)
+	if allow["version"] != st.AllowVersion || len(entries) == 0 {
+		t.Fatalf("first answer without endpoints: %v", allow)
+	}
+}
+
+// A release clears the stored list, so the next isolation never sends a
+// list left over from the one before.
+func TestReleaseClearsTheStoredAllowList(t *testing.T) {
+	d := newResponseDevice(t, CapResponseIsolate)
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseIsolate}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseRelease}); err != nil {
+		t.Fatal(err)
+	}
+	if st, _ := d.srv.db.Response().GetResponseState(d.id); st.AllowList != "" || st.AllowVersion != "" {
+		t.Fatalf("released state keeps a list: %+v", st)
+	}
+	// The device's own release clears it as well
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseIsolate}); err != nil {
+		t.Fatal(err)
+	}
+	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 3, "outcome": "done",
+		"isolated": false, "released_by": "local_admin"}})
+	if st, _ := d.srv.db.Response().GetResponseState(d.id); st.Isolated || st.AllowList != "" || st.AllowVersion != "" {
+		t.Fatalf("state after the device's release: %+v", st)
+	}
+}
+
+// An isolation taken from the device's report on a server that can't build
+// a list goes out with allow null and the device's version kept, not as a
+// 503 on every heartbeat.
+func TestAdoptedIsolationWithoutEndpointsKeepsTheDevicesList(t *testing.T) {
+	d := newResponseDevice(t, CapResponseIsolate)
+	d.srv.SetResponseEndpoints(nil)
+	version := "ab12000000000000000000000000000000000000000000000000000000000000"
+	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 4, "outcome": "done",
+		"isolated": true, "confirmed": true, "allow_version": version}})
+	st, _ := d.srv.db.Response().GetResponseState(d.id)
+	if !st.Isolated || st.AllowVersion != version || st.AllowList != "" {
+		t.Fatalf("adopted state %+v", st)
+	}
+	answer := d.beat(t, nil)
+	if answer["error"] != nil {
+		t.Fatalf("answer %v", answer)
+	}
+	if iso := isolationOf(t, answer); iso["allow"] != nil {
+		t.Fatalf("adopted isolation sent a list: %v", iso)
+	}
+}

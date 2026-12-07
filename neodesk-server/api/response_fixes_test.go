@@ -158,9 +158,7 @@ func TestDeviceReleaseNeverLiftsTheBlock(t *testing.T) {
 	}
 }
 
-// Isolation is refused when the server can't name its public endpoints,
-// and a sealed answer to a device that takes the state fails rather than
-// go out without it.
+// Isolation is refused when the server can't name its public endpoints.
 func TestIsolationNeedsThePublicEndpoints(t *testing.T) {
 	d := newResponseDevice(t, CapResponseIsolate)
 	d.srv.SetResponseEndpoints(func() (ResponseEndpoints, bool) { return ResponseEndpoints{}, false })
@@ -172,15 +170,6 @@ func TestIsolationNeedsThePublicEndpoints(t *testing.T) {
 	})
 	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseIsolate}); err != nil {
 		t.Fatal(err)
-	}
-	// The endpoints go away while the device is isolated
-	d.srv.SetResponseEndpoints(nil)
-	d.seq++
-	payload := desktopIdentity(d.id, d.uuid, "")
-	payload["capabilities"] = []string{CapResponseIsolate}
-	resp := postHeartbeat(t, d.srv, d.id, d.uuid, sealClientHeartbeat(t, d.srv, d.id, d.priv, d.seq, payload, d.rpub))
-	if resp["neodesk_envelope"] != nil || resp["error"] != "response_state_unavailable" {
-		t.Fatalf("answer without a buildable state: %v", resp)
 	}
 }
 

@@ -124,6 +124,12 @@ type ResponseState struct {
 	UpdatedAt string
 }
 
+// ClearIsolation takes the isolation and its allow list off the state.
+func (st *ResponseState) ClearIsolation() {
+	st.Isolated, st.IsolatedSince, st.IsolatedUntil, st.IsolatedBy, st.IsolateActionID = false, "", "", "", ""
+	st.AllowList, st.AllowVersion = "", ""
+}
+
 // ResponseStore is the response tables.
 type ResponseStore interface {
 	// CreateResponseAction stores a new action and sets its ID.
@@ -386,11 +392,13 @@ func (r *responseStore) SaveResponseState(st *ResponseState, prev int64) error {
 		return errors.New("db: SaveResponseState: no device")
 	}
 	args := []any{st.OrgID, st.Revision, st.KeyFP, boolInt(st.Blocked), st.BlockedSince, st.BlockedBy, st.BlockActionID,
-		boolInt(st.Isolated), st.IsolatedSince, st.IsolatedUntil, st.IsolatedBy, st.IsolateActionID, st.UpdatedAt}
+		boolInt(st.Isolated), st.IsolatedSince, st.IsolatedUntil, st.IsolatedBy, st.IsolateActionID, st.AllowList,
+		st.AllowVersion, st.UpdatedAt}
 	if prev == 0 {
 		n, err := r.b.exec(`INSERT INTO device_response_state (org_id, revision, key_fp, blocked, blocked_since, blocked_by,
-			block_action_id, isolated, isolated_since, isolated_until, isolated_by, isolate_action_id, updated_at, device_id)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (device_id) DO NOTHING`, append(args, st.DeviceID)...)
+			block_action_id, isolated, isolated_since, isolated_until, isolated_by, isolate_action_id, allow_list,
+			allow_version, updated_at, device_id)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (device_id) DO NOTHING`, append(args, st.DeviceID)...)
 		if err != nil {
 			return err
 		}
@@ -400,7 +408,7 @@ func (r *responseStore) SaveResponseState(st *ResponseState, prev int64) error {
 	}
 	n, err := r.b.exec(`UPDATE device_response_state SET org_id = ?, revision = ?, key_fp = ?, blocked = ?, blocked_since = ?,
 		blocked_by = ?, block_action_id = ?, isolated = ?, isolated_since = ?, isolated_until = ?, isolated_by = ?,
-		isolate_action_id = ?, updated_at = ? WHERE device_id = ? AND revision = ?`, append(args, st.DeviceID, prev)...)
+		isolate_action_id = ?, allow_list = ?, allow_version = ?, updated_at = ? WHERE device_id = ? AND revision = ?`, append(args, st.DeviceID, prev)...)
 	if err != nil {
 		return err
 	}
