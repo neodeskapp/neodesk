@@ -29,7 +29,7 @@ type bootstrapAnswer struct {
 	Access        *access.BootstrapAccess      `json:"access"`
 	IsSuperAdmin  bool                         `json:"isSuperAdmin"`
 	EmergencyMode bool                         `json:"emergencyMode"`
-	Nav           []access.BootstrapNavSection `json:"nav"`
+	Nav           []access.BootstrapNavArea    `json:"nav"`
 	Lang          bootstrapLang                `json:"lang"`
 	Branding      *branding.Object             `json:"branding"`
 	Palettes      any                          `json:"palettes"`

@@ -1,420 +1,474 @@
 package access
 
 import (
+	"reflect"
+	"sort"
 	"strings"
 	"testing"
 )
 
-// pagesFor returns the pages a role sees by the built-in role map.
-func pagesFor(role string) map[string]bool {
-	nav := BuildNav(NavInput{
+func navForRole(role string) Nav {
+	return BuildNav(NavInput{
 		Can:          func(p string) bool { return RoleHasPermission(role, p) },
 		IsSuperAdmin: IsSuperAdminRole(role),
 		Role:         role,
 	})
-	pages := map[string]bool{}
-	for _, section := range nav.Sections {
-		for _, page := range section.Pages {
-			pages[page.Page] = true
-		}
-	}
-	return pages
 }
 
-// Jest: consoleNav.roles.test.js. The navigation shows a page to exactly
-// the roles its route lets in.
-func TestNavFollowsRouteGuards(t *testing.T) {
-	cases := []struct {
-		page  string
-		roles map[string]bool
-	}{
-		// requireAdmin routes
-		{"policies", map[string]bool{"super_admin": true, "admin": true, "global_admin": true, "server_admin": true, "operator": false, "viewer": false}},
-		{"attestation", map[string]bool{"super_admin": true, "admin": true, "global_admin": true, "server_admin": true, "operator": false, "viewer": false}},
-		// requireRole('operator')
-		{"cdap-studio", map[string]bool{"operator": true, "super_admin": true, "admin": true, "global_admin": false, "server_admin": false, "viewer": false}},
-		// Support chat or Team chat, as the chat socket needs (A242)
-		{"chat", map[string]bool{"operator": true, "viewer": true, "global_admin": true, "server_admin": false}},
-		// a session is enough: Add computers shows each account the tabs it may use
-		{"devices-add", map[string]bool{"super_admin": true, "admin": true, "global_admin": true, "server_admin": true, "operator": true, "viewer": true, "guest_issuer": true}},
-		{"dashboard", map[string]bool{"viewer": true, "guest_issuer": true, "pro": true}},
-		// super admins only
-		{"permissions", map[string]bool{"super_admin": true, "admin": true, "server_admin": false, "global_admin": false, "operator": false}},
-		// one of several permissions
-		{"organizations", map[string]bool{"global_admin": true, "admin": true, "operator": false, "server_admin": false, "viewer": false}},
-		{"reports", map[string]bool{"viewer": true, "operator": true, "server_admin": true, "guest_issuer": false}},
-		{"devices", map[string]bool{"guest_issuer": true, "viewer": true, "pro": false}},
-		{"remote", map[string]bool{"operator": true, "viewer": false, "guest_issuer": false}},
+func formatNavTree(nav Nav) []string {
+	var out []string
+	for _, area := range nav.Areas {
+		for _, entry := range area.Entries {
+			tabs := make([]string, 0, len(entry.Tabs))
+			for _, tab := range entry.Tabs {
+				tabs = append(tabs, tab.Page)
+			}
+			out = append(out, area.ID+"/"+entry.ID+":"+strings.Join(tabs, ","))
+		}
 	}
-	for _, c := range cases {
-		for role, shown := range c.roles {
-			if got := pagesFor(role)[c.page]; got != shown {
-				t.Errorf("%s sees %s: %v, want %v", role, c.page, got, shown)
+	return out
+}
+
+func tabsFor(role string) map[string]bool {
+	tabs := map[string]bool{}
+	for _, area := range navForRole(role).Areas {
+		for _, entry := range area.Entries {
+			for _, tab := range entry.Tabs {
+				tabs[tab.Page] = true
 			}
 		}
 	}
+	return tabs
+}
 
-	// Without a role, role-guarded pages stay hidden whatever the permission check says.
+// Every seeded role gets its exact areas, entries and tabs.
+func TestNavBySeededRole(t *testing.T) {
+	fullTree := []string{
+		"support/home:dashboard",
+		"support/devices:devices,registrations,address-books,sites",
+		"support/requests:help-requests,tickets,quick-support-feedback",
+		"support/chat:chat",
+		"support/sessions:remote,recordings",
+		"manage/install:devices-add:invites,devices-add:tokens,devices-add:pairing,devices-add:companion,devices-add:silent-install,devices-add:server,devices-add:manual,settings:joining",
+		"manage/people:users,organizations,permissions",
+		"manage/rules:policies,automation,resource-control,dataguard,attestation,fleet",
+		"manage/monitoring:inventory,network,toolkit,security-checks,activity",
+		"manage/reports:reports,security-audit:audit,security-audit:events",
+		"manage/billing:billing:packages,billing:sessions,billing:reports",
+		"settings/server:settings:general,settings:time,server-management:overview",
+		"settings/relays:scaling",
+		"settings/signin:settings:auth,settings:ldap,settings:sso",
+		"settings/brand:settings:brand,settings:branding,languages",
+		"settings/mail:settings:email,settings:integrations,settings:quicksupport",
+		"settings/device-options:settings:device-fields,cdap,cdap-studio",
+		"settings/recording:settings:recordings",
+		"settings/backup:server-backups,server-updates,server-config-files,server-attestation",
+		"settings/integrations:settings:meshcentral,settings:wazuh,security-audit:forwarding",
+	}
+	wantByRole := map[string][]string{
+		"super_admin": fullTree,
+		"admin":       fullTree,
+		"server_admin": {
+			"support/home:dashboard",
+			"support/devices:devices,address-books,sites",
+			"support/requests:help-requests,tickets",
+			"manage/install:devices-add:tokens,devices-add:companion,devices-add:silent-install,devices-add:manual,settings:joining",
+			"manage/people:users",
+			"manage/rules:policies,automation,resource-control,dataguard,attestation",
+			"manage/monitoring:inventory,network,security-checks,activity",
+			"manage/reports:reports,security-audit:audit,security-audit:events",
+			"settings/server:settings:general,settings:time,server-management:overview",
+			"settings/relays:scaling",
+			"settings/signin:settings:auth,settings:ldap,settings:sso",
+			"settings/brand:settings:brand,settings:branding,languages",
+			"settings/mail:settings:email,settings:integrations,settings:quicksupport",
+			"settings/recording:settings:recordings",
+			"settings/backup:server-backups,server-updates,server-config-files,server-attestation",
+			"settings/integrations:settings:meshcentral,settings:wazuh,security-audit:forwarding",
+		},
+		"global_admin": {
+			"support/home:dashboard",
+			"support/devices:devices,registrations,address-books,sites",
+			"support/requests:help-requests,tickets,quick-support-feedback",
+			"support/chat:chat",
+			"support/sessions:remote,recordings",
+			"manage/install:devices-add:invites,devices-add:tokens,devices-add:pairing,devices-add:companion,devices-add:silent-install,devices-add:server,devices-add:manual",
+			"manage/people:users,organizations",
+			"manage/rules:policies,attestation,fleet",
+			"manage/monitoring:inventory,network,toolkit,security-checks,activity",
+			"manage/reports:reports,security-audit:audit,security-audit:events",
+			"manage/billing:billing:packages,billing:sessions,billing:reports",
+			"settings/brand:settings:brand,settings:branding",
+			"settings/device-options:settings:device-fields,cdap",
+			"settings/recording:settings:recordings",
+			"settings/integrations:security-audit:forwarding",
+		},
+		"operator": {
+			"support/home:dashboard",
+			"support/devices:devices,address-books,sites",
+			"support/requests:help-requests,tickets,quick-support-feedback",
+			"support/chat:chat",
+			"support/sessions:remote",
+			"manage/install:devices-add:manual",
+			"manage/people:users",
+			"manage/rules:fleet",
+			"manage/monitoring:inventory,network,toolkit,security-checks,activity",
+			"manage/reports:reports,security-audit:audit,security-audit:events",
+			"manage/billing:billing:packages,billing:sessions,billing:reports",
+			"settings/device-options:settings:device-fields,cdap,cdap-studio",
+			"settings/integrations:security-audit:forwarding",
+		},
+		"viewer": {
+			"support/home:dashboard",
+			"support/devices:devices,address-books,sites",
+			"support/requests:help-requests,tickets",
+			"support/chat:chat",
+			"manage/install:devices-add:manual",
+			"manage/monitoring:inventory,network,security-checks,activity",
+			"manage/reports:reports,security-audit:audit,security-audit:events",
+			"settings/device-options:cdap",
+			"settings/integrations:security-audit:forwarding",
+		},
+		"guest_issuer": {
+			"support/home:dashboard",
+			"support/devices:devices,address-books,sites",
+			"support/requests:help-requests,tickets",
+			"manage/install:devices-add:manual",
+			"manage/monitoring:inventory,network",
+		},
+		"pro": {
+			"support/home:dashboard",
+			"manage/install:devices-add:manual",
+		},
+	}
+
+	seededRoles := []string{"super_admin", "admin", "server_admin", "global_admin", "operator", "viewer", "guest_issuer", "pro"}
+	for _, role := range seededRoles {
+		got := formatNavTree(navForRole(role))
+		want := wantByRole[role]
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s:\n got  %v\n want %v", role, got, want)
+		}
+	}
+
+	// Area ids and icons stay the three rail areas.
+	var areaSummary []string
+	for _, area := range navForRole("super_admin").Areas {
+		areaSummary = append(areaSummary, area.ID+":"+area.Icon)
+	}
+	if strings.Join(areaSummary, ",") != "support:support_agent,manage:tune,settings:settings" {
+		t.Errorf("areas = %v", areaSummary)
+	}
+}
+
+// Equivalence against the 52-page navigation before the shell overhaul:
+// every seeded role reaches the exact same underlying pages through NavAreas
+// as through the old navigation, apart from the three Settings exceptions
+// (settings:general needs server.config; settings:brand and settings:branding
+// need server.config or branding.edit) and the newly surfaced settings:wazuh
+// tab (server.config).
+func TestNavMatchesOldPagesPerRole(t *testing.T) {
+	type oldPage struct {
+		page        string
+		rule        navRule
+		permissions []string
+		role        string
+	}
+	oldPages := []oldPage{
+		// Devices (11)
+		{page: "dashboard", rule: navAlways},
+		{page: "devices", rule: navPermission, permissions: []string{"device.view"}},
+		{page: "registrations", rule: navPermission, permissions: []string{"enrollment.approve"}},
+		{page: "devices-add", rule: navAlways},
+		{page: "remote", rule: navPermission, permissions: []string{"device.connect"}},
+		{page: "inventory", rule: navPermission, permissions: []string{"device.view"}},
+		{page: "network", rule: navPermission, permissions: []string{"device.view"}},
+		{page: "sites", rule: navPermission, permissions: []string{"device.view"}},
+		{page: "address-books", rule: navPermission, permissions: []string{"device.view"}},
+		{page: "fleet", rule: navPermission, permissions: []string{"org.manage_devices"}},
+		{page: "cdap", rule: navPermission, permissions: []string{"cdap.view"}},
+		// Support (5)
+		{page: "help-requests", rule: navPermission, permissions: []string{"device.view"}},
+		{page: "quick-support-feedback", rule: navPermission, permissions: []string{"device.connect"}},
+		{page: "tickets", rule: navPermission, permissions: []string{"device.view"}},
+		{page: "chat", rule: navPermission, permissions: []string{"chat.support", "chat.team"}},
+		{page: "toolkit", rule: navPermission, permissions: []string{"device.connect"}},
+		// People (3)
+		{page: "users", rule: navPermission, permissions: []string{"user.view"}},
+		{page: "organizations", rule: navPermission, permissions: []string{"org.create", "org.edit", "org.manage_users"}},
+		{page: "permissions", rule: navSuperAdmin},
+		// Activity (6)
+		{page: "security-audit", rule: navPermission, permissions: []string{"audit.view"}},
+		{page: "security-checks", rule: navPermission, permissions: []string{"audit.view"}},
+		{page: "activity", rule: navPermission, permissions: []string{"audit.view"}},
+		{page: "recordings", rule: navPermission, permissions: []string{"recording.view"}},
+		{page: "reports", rule: navPermission, permissions: []string{"audit.view"}},
+		{page: "billing", rule: navPermission, permissions: []string{"billing.view"}},
+		// Rules (5)
+		{page: "policies", rule: navAdminRole},
+		{page: "automation", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "resource-control", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "dataguard", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "attestation", rule: navAdminRole},
+		// Server (6)
+		{page: "server-management:overview", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "scaling", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "server-backups", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "server-updates", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "server-config-files", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "server-attestation", rule: navPermission, permissions: []string{"server.attestation"}},
+		// Settings (16)
+		{page: "settings:general", rule: navAlways},
+		{page: "settings:auth", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "settings:ldap", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "settings:sso", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "settings:joining", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "settings:branding", rule: navAlways},
+		{page: "settings:brand", rule: navAlways},
+		{page: "settings:email", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "settings:time", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "settings:meshcentral", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "settings:quicksupport", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "settings:recordings", rule: navPermission, permissions: []string{"server.config", "recording.manage"}},
+		{page: "settings:integrations", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "settings:device-fields", rule: navPermission, permissions: []string{"device.fields_edit"}},
+		{page: "languages", rule: navPermission, permissions: []string{"server.config"}},
+		{page: "cdap-studio", rule: navRoleOrSuper, role: "operator"},
+	}
+	if len(oldPages) != 52 {
+		t.Fatalf("expected 52 legacy pages, have %d", len(oldPages))
+	}
+
+	// Tabs that belong to one multi-tab page collapse to that page key for
+	// comparison with the 52-page list.
+	collapse := func(page string) string {
+		switch {
+		case strings.HasPrefix(page, "devices-add:"):
+			return "devices-add"
+		case strings.HasPrefix(page, "security-audit:"):
+			return "security-audit"
+		case strings.HasPrefix(page, "billing:"):
+			return "billing"
+		default:
+			return page
+		}
+	}
+
+	oldVisible := func(p oldPage, role string) bool {
+		switch p.rule {
+		case navAlways:
+			return true
+		case navPermission:
+			for _, perm := range p.permissions {
+				if RoleHasPermission(role, perm) {
+					return true
+				}
+			}
+			return false
+		case navAdminRole:
+			return IsAdminRole(role)
+		case navRoleOrSuper:
+			return role == p.role || IsSuperAdminRole(role)
+		case navSuperAdmin:
+			return IsSuperAdminRole(role)
+		}
+		return false
+	}
+
+	sortedKeys := func(m map[string]bool) []string {
+		out := make([]string, 0, len(m))
+		for k := range m {
+			out = append(out, k)
+		}
+		sort.Strings(out)
+		return out
+	}
+
+	roles := []string{"super_admin", "admin", "server_admin", "global_admin", "operator", "viewer", "guest_issuer", "pro"}
+	for _, role := range roles {
+		want := map[string]bool{}
+		for _, p := range oldPages {
+			if !oldVisible(p, role) {
+				continue
+			}
+			// Three Settings exceptions:
+			// - General needs server.config
+			// - Branding and Appearance need server.config or branding.edit
+			if p.page == "settings:general" && !RoleHasPermission(role, "server.config") {
+				continue
+			}
+			if (p.page == "settings:brand" || p.page == "settings:branding") &&
+				!RoleHasPermission(role, "server.config") && !RoleHasPermission(role, "branding.edit") {
+				continue
+			}
+			want[p.page] = true
+		}
+		// Newly surfaced Wazuh tab in Settings › Integrations.
+		if RoleHasPermission(role, "server.config") {
+			want["settings:wazuh"] = true
+		}
+
+		got := map[string]bool{}
+		for page := range tabsFor(role) {
+			got[collapse(page)] = true
+		}
+
+		if !reflect.DeepEqual(sortedKeys(got), sortedKeys(want)) {
+			var missing, extra []string
+			for k := range want {
+				if !got[k] {
+					missing = append(missing, k)
+				}
+			}
+			for k := range got {
+				if !want[k] {
+					extra = append(extra, k)
+				}
+			}
+			sort.Strings(missing)
+			sort.Strings(extra)
+			t.Errorf("%s page mismatch: missing=%v extra=%v", role, missing, extra)
+		}
+	}
+
+	// Also verify every tab of the three multi-tab pages is present for a
+	// full super admin, so dropping any single tab breaks this test too.
+	full := tabsFor("super_admin")
+	for _, tab := range []string{
+		"devices-add:invites", "devices-add:tokens", "devices-add:pairing",
+		"devices-add:companion", "devices-add:silent-install", "devices-add:server", "devices-add:manual",
+		"security-audit:audit", "security-audit:events", "security-audit:forwarding",
+		"billing:packages", "billing:sessions", "billing:reports",
+	} {
+		if !full[tab] {
+			t.Errorf("super_admin missing tab %s", tab)
+		}
+	}
+}
+
+func TestNavGuardEdgeCases(t *testing.T) {
+	// Without a role, role-guarded tabs stay hidden whatever the permission check says.
 	nav := BuildNav(NavInput{Can: func(string) bool { return true }})
-	for _, section := range nav.Sections {
-		for _, page := range section.Pages {
-			if page.Page == "agents" || page.Page == "cdap-studio" || page.Page == "permissions" {
-				t.Errorf("without a role the navigation shows %s", page.Page)
+	for _, area := range nav.Areas {
+		for _, entry := range area.Entries {
+			for _, tab := range entry.Tabs {
+				if tab.Page == "policies" || tab.Page == "attestation" || tab.Page == "devices-add:companion" || tab.Page == "cdap-studio" || tab.Page == "permissions" {
+					t.Errorf("without a role the navigation shows %s", tab.Page)
+				}
 			}
 		}
 	}
-	// Without a permission check, permission-guarded pages stay hidden.
+	// Without a permission check, permission-guarded tabs stay hidden.
 	nav = BuildNav(NavInput{Role: "viewer"})
-	for _, section := range nav.Sections {
-		for _, page := range section.Pages {
-			if page.Page == "devices" || page.Page == "chat" {
-				t.Errorf("without a permission check the navigation shows %s", page.Page)
+	for _, area := range nav.Areas {
+		for _, entry := range area.Entries {
+			for _, tab := range entry.Tabs {
+				if tab.Page == "devices" || tab.Page == "chat" || tab.Page == "settings:general" {
+					t.Errorf("without a permission check the navigation shows %s", tab.Page)
+				}
 			}
 		}
 	}
-}
-
-// A194: the console has no server terminal, so no role sees an entry for
-// it; Server status keeps its entry (Files and Services are its tabs).
-func TestNavHasNoServerTerminal(t *testing.T) {
+	// No server terminal and Platform support stays out of the menu.
 	for _, role := range []string{"super_admin", "admin", "server_admin"} {
-		pages := pagesFor(role)
-		if pages["server-management:terminal"] {
+		tabs := tabsFor(role)
+		if tabs["server-management:terminal"] {
 			t.Errorf("%s sees the server terminal", role)
 		}
-		for _, page := range []string{"server-management:overview"} {
-			if !pages[page] {
-				t.Errorf("%s does not see %s", role, page)
+		if !tabs["server-management:overview"] {
+			t.Errorf("%s does not see server-management:overview", role)
+		}
+		if tabs["cross-platform"] {
+			t.Errorf("%s sees cross-platform in the menu", role)
+		}
+	}
+	// Remote sessions opens inside the console.
+	for _, area := range navForRole("admin").Areas {
+		for _, entry := range area.Entries {
+			for _, tab := range entry.Tabs {
+				if tab.Page != "remote" {
+					continue
+				}
+				if tab.Href != "/remote/sessions" || tab.External {
+					t.Errorf("remote: href %q, external %v; want /remote/sessions inside the console", tab.Href, tab.External)
+				}
+				return
 			}
 		}
 	}
+	t.Fatal("no remote tab in the navigation")
 }
 
-// sectionPages lists the pages of one section, in order, for an account
-// that may open everything.
-func sectionPages(id string) (pages []string, groups []string) {
-	nav := BuildNav(NavInput{Can: func(string) bool { return true }, IsSuperAdmin: true, Role: "super_admin"})
-	for _, section := range nav.Sections {
-		if section.ID != id {
-			continue
-		}
-		for _, page := range section.Pages {
-			pages = append(pages, page.Page)
-			groups = append(groups, page.Group)
-		}
-	}
-	return pages, groups
-}
-
-// Plan step 7: the rules pages are a section of their own between Activity
-// and Settings, each with the check and address it had.
-func TestNavRulesSection(t *testing.T) {
-	pages, groups := sectionPages("rules")
-	if got := strings.Join(pages, ","); got != "policies,automation,resource-control,dataguard,attestation" {
-		t.Errorf("rules section has %s", got)
-	}
-	for i, group := range groups {
-		if group != "" {
-			t.Errorf("%s still carries the group %q", pages[i], group)
-		}
-	}
-	settings, settingsGroups := sectionPages("settings")
-	for i, page := range settings {
-		if settingsGroups[i] == "nav.group_rules" || page == "policies" || page == "dataguard" {
-			t.Errorf("settings still holds %s", page)
-		}
-	}
-	for _, section := range NavSections {
-		if section.ID == "rules" && (section.Label != "nav.section_rules" || section.Icon != "shield") {
-			t.Errorf("rules section: label %q, icon %q", section.Label, section.Icon)
-		}
-	}
-	// The checks did not change: operators see no policy page, server
-	// admins see them all
-	if pagesFor("operator")["policies"] || !pagesFor("server_admin")["dataguard"] {
-		t.Error("the rules pages changed who sees them")
-	}
-}
-
-// Plan step 4: Sign-in splits into Sign-in, Directory (LDAP), Single
-// sign-on and Joining; MeshCentral is a tab of its own. The server-wide
-// tabs show to server.config, Sign-in to everyone.
-func TestNavSettingsTabs(t *testing.T) {
-	pages, _ := sectionPages("settings")
-	var tabs []string
-	for _, page := range pages {
-		if strings.HasPrefix(page, "settings:") {
-			tabs = append(tabs, strings.TrimPrefix(page, "settings:"))
-		}
-	}
-	if got := strings.Join(tabs, ","); got != "general,auth,ldap,sso,joining,branding,brand,email,time,meshcentral,quicksupport,recordings,integrations,device-fields" {
-		t.Errorf("settings tabs %s", got)
-	}
-	hrefs := map[string]NavPage{}
-	for _, section := range NavSections {
-		for _, page := range section.Pages {
-			hrefs[page.Page] = page
-		}
-	}
-	for tab, label := range map[string]string{"ldap": "settings.ldap_title", "sso": "settings.oidc_title", "joining": "settings.enrollment_title", "meshcentral": "nav.meshcentral", "quicksupport": "settings.tab_quicksupport", "integrations": "integrations.title", "device-fields": "customfields.tab_title"} {
-		p := hrefs["settings:"+tab]
-		if p.Href != "/settings?tab="+tab || p.Label != label {
-			t.Errorf("settings:%s: %+v", tab, p)
-		}
-	}
-	// Plan step 5: Branding is a tab for everyone (edits need branding.edit),
-	// and Client app branding moved into it
-	if p := hrefs["settings:brand"]; p.Href != "/settings?tab=brand" || p.Label != "settings.tab_brand" || p.rule != navAlways {
-		t.Errorf("settings:brand: %+v", p)
-	}
-	if _, ok := hrefs["client-branding"]; ok {
-		t.Error("Client app branding still has its own entry")
-	}
-	viewer := map[string]bool{}
-	for _, section := range BuildNav(NavInput{Can: func(string) bool { return false }, Role: "viewer"}).Sections {
-		for _, page := range section.Pages {
-			viewer[page.Page] = true
-		}
-	}
-	// Sign-in holds only what applies to everyone since the own password
-	// and two-factor sign-in moved to Your account (plan step 2)
-	if viewer["settings:auth"] || viewer["settings:ldap"] || viewer["settings:sso"] || viewer["settings:joining"] || viewer["settings:meshcentral"] {
-		t.Errorf("an account without server.config sees %v", viewer)
-	}
-}
-
-// Plan step 9: Activity splits what happened (Audit log) from what is
-// wrong (Security checks), and Billing is one page there with its tabs.
-func TestNavActivitySection(t *testing.T) {
-	pages, _ := sectionPages("activity")
-	if got := strings.Join(pages, ","); got != "security-audit,security-checks,activity,recordings,reports,billing" {
-		t.Errorf("activity section has %s", got)
-	}
-	hrefs := map[string]NavPage{}
-	for _, section := range NavSections {
-		for _, page := range section.Pages {
-			hrefs[page.Page] = page
-		}
-	}
-	if p := hrefs["security-audit"]; p.Label != "security_audit.tab_audit_log" || p.Href != "/security-audit" {
-		t.Errorf("audit log entry: %+v", p)
-	}
-	if p := hrefs["security-checks"]; p.Href != "/security-checks" || p.Label != "security_audit.tab_checks" || !p.Core {
-		t.Errorf("security checks entry: %+v", p)
-	}
-	if p := hrefs["billing"]; p.Href != "/billing" || p.Label != "nav.commercialization" {
-		t.Errorf("billing entry: %+v", p)
-	}
-	for _, gone := range []string{"commercialization:sessions", "commercialization:packages"} {
-		if _, ok := hrefs[gone]; ok {
-			t.Errorf("the navigation still has %s", gone)
-		}
-	}
-	// The checks follow the pages' routes: audit.view and billing.view
-	only := func(permission string) map[string]bool {
-		shown := map[string]bool{}
-		nav := BuildNav(NavInput{Can: func(p string) bool { return p == permission }, Role: "operator"})
-		for _, section := range nav.Sections {
-			for _, page := range section.Pages {
-				shown[page.Page] = true
-			}
-		}
-		return shown
-	}
-	if a := only("audit.view"); !a["security-checks"] || !a["security-audit"] || a["billing"] {
-		t.Errorf("audit.view sees %v", a)
-	}
-	if b := only("billing.view"); !b["billing"] || b["security-checks"] {
-		t.Errorf("billing.view sees %v", b)
-	}
-	// The new addresses belong to the sections of the old ones
-	for path, section := range map[string]string{"/security-checks": "security-audit", "/billing": "commercialization"} {
-		if rule, ok := FindRule(path); !ok || rule.Section != section {
-			t.Errorf("%s: rule %+v, want section %s", path, rule, section)
-		}
-	}
-	for page, key := range map[string]string{"billing": "billing", "security-checks": "security-checks"} {
-		if got := NavPageKey(page, "sessions", false); got != key {
-			t.Errorf("NavPageKey(%s) = %q", page, got)
-		}
-	}
-}
-
-// Plan step 6: what a server admin runs is a section of its own, shown only
-// to server.config (Capacity test: server.attestation). Server status is one
-// entry with Files and Services as its tabs.
-func TestNavServerSection(t *testing.T) {
-	pages, groups := sectionPages("server")
-	want := "server-management:overview,scaling,server-backups,server-updates,server-config-files,server-attestation"
-	if got := strings.Join(pages, ","); got != want {
-		t.Errorf("server section has %s, want %s", got, want)
-	}
-	for i, group := range groups {
-		if group != "" {
-			t.Errorf("%s still carries the group %q", pages[i], group)
-		}
-	}
-	hrefs := map[string]string{}
-	for _, section := range NavSections {
-		for _, page := range section.Pages {
-			hrefs[page.Page] = page.Href
-		}
-		if section.ID == "server" && (section.Label != "nav.section_server" || section.Icon != "dns") {
-			t.Errorf("server section: label %q, icon %q", section.Label, section.Icon)
-		}
-	}
-	for page, href := range map[string]string{
-		"server-management:overview": "/server-management", "server-backups": "/server/backups",
-		"server-updates": "/server/updates", "server-config-files": "/server/config-files",
-	} {
-		if hrefs[page] != href {
-			t.Errorf("%s leads to %q, want %q", page, hrefs[page], href)
-		}
-	}
-	for _, gone := range []string{"settings:backup", "settings:updates", "settings:advanced", "server-management:files", "server-management:services"} {
-		if _, ok := hrefs[gone]; ok {
-			t.Errorf("the navigation still has %s", gone)
-		}
-	}
-	// Only server.config sees the section; the capacity test asks its own
-	// permission
-	only := func(permission string) NavInput {
-		return NavInput{Can: func(p string) bool { return p == permission }, Role: "operator"}
-	}
-	for _, section := range BuildNav(only("device.view")).Sections {
-		if section.ID == "server" {
-			t.Error("an account without server.config sees the server section")
-		}
-	}
-	var attestationOnly []string
-	for _, section := range BuildNav(only("server.attestation")).Sections {
-		if section.ID == "server" {
-			for _, page := range section.Pages {
-				attestationOnly = append(attestationOnly, page.Page)
-			}
-		}
-	}
-	if strings.Join(attestationOnly, ",") != "server-attestation" {
-		t.Errorf("server.attestation alone sees %v", attestationOnly)
-	}
-	// Files and Services mark Server status as the current page
-	for _, tab := range []string{"", "files", "services"} {
-		nav := BuildNav(NavInput{Can: func(string) bool { return true }, IsSuperAdmin: true, Role: "super_admin", CurrentPage: "server-management", CurrentTab: tab})
-		if nav.ActivePage == nil || nav.ActivePage.Page != "server-management:overview" || nav.ActiveSection.ID != "server" {
-			t.Errorf("tab %q: active %+v", tab, nav.ActivePage)
-		}
-	}
-}
-
-// Plan step 3: Platform support is reference, reached from Help; it left
-// the Devices section.
-func TestNavPlatformSupportInHelp(t *testing.T) {
-	nav := BuildNav(NavInput{Can: func(string) bool { return true }, IsSuperAdmin: true, Role: "super_admin"})
-	for _, section := range nav.Sections {
-		for _, page := range section.Pages {
-			if page.Page == "cross-platform" || page.Href == "/cross-platform" {
-				t.Errorf("Platform support is still in the %s section", section.ID)
-			}
-		}
-	}
-}
-
-// Plan step 8: every way a computer gets in is a tab of Devices › Add
-// computers, right after Join requests; the pages it replaced and Enter a
-// pairing code left the sidebar.
-func TestNavAddComputers(t *testing.T) {
-	nav := BuildNav(NavInput{Can: func(string) bool { return true }, IsSuperAdmin: true, Role: "super_admin"})
-	var devices []string
-	all := map[string]bool{}
-	for _, section := range nav.Sections {
-		for _, page := range section.Pages {
-			all[page.Page] = true
-			if section.ID == "devices" {
-				devices = append(devices, page.Page)
-			}
-		}
-	}
-	if got := strings.Join(devices, ","); !strings.HasPrefix(got, "dashboard,devices,registrations,devices-add,") {
-		t.Errorf("Devices: %s", got)
-	}
-	for _, gone := range []string{"keys", "tokens", "pairing", "agents", "activate-agent"} {
-		if all[gone] {
-			t.Errorf("%s still has an entry", gone)
-		}
-	}
-}
-
-func TestNavSectionsAndActivePage(t *testing.T) {
+func TestNavActiveSelection(t *testing.T) {
 	admin := NavInput{Can: func(string) bool { return true }, IsSuperAdmin: true, Role: "admin"}
-	nav := BuildNav(admin)
-	var ids []string
-	total := 0
-	for _, section := range nav.Sections {
-		ids = append(ids, section.ID)
-		total += len(section.Pages)
-	}
-	if strings.Join(ids, ",") != "devices,support,people,activity,rules,server,settings" || total != 52 {
-		t.Errorf("admin sees sections %v with %d pages", ids, total)
-	}
-	if nav.ActivePage != nil || nav.ActiveSection != nil {
+	if nav := BuildNav(admin); nav.ActiveArea != nil || nav.ActiveEntry != nil || nav.ActiveTab != nil {
 		t.Error("nothing is active without a current page")
 	}
 
-	// A section without a visible page is left out.
-	pro := BuildNav(NavInput{Can: func(p string) bool { return RoleHasPermission("pro", p) }, Role: "pro"})
-	ids = nil
-	for _, section := range pro.Sections {
-		ids = append(ids, section.ID)
-	}
-	if strings.Join(ids, ",") != "devices,settings" {
-		t.Errorf("pro sees sections %v", ids)
-	}
-
 	for _, c := range []struct {
-		page, tab string
-		key       string
-		section   string
+		page, tab         string
+		area, entry, want string
 	}{
-		{"devices", "", "devices", "devices"},
-		{"settings", "", "settings:general", "settings"},
-		{"settings", "branding", "settings:branding", "settings"},
-		{"server-management", "", "server-management:overview", "server"},
-		{"billing", "", "billing", "activity"},
-		{"billing", "reports", "billing", "activity"},
-		{"security-checks", "", "security-checks", "activity"},
-		{"devices-add", "", "devices-add", "devices"},
-		{"devices-add", "pairing", "devices-add", "devices"},
-		// The old addresses of its tabs mark it too
-		{"generator", "", "devices-add", "devices"},
-		{"keys", "", "devices-add", "devices"},
+		{"dashboard", "", "support", "home", "dashboard"},
+		{"devices", "", "support", "devices", "devices"},
+		{"registrations", "", "support", "devices", "registrations"},
+		{"devices-add", "", "manage", "install", "devices-add:invites"},
+		{"devices-add", "pairing", "manage", "install", "devices-add:pairing"},
+		{"devices-add", "agents", "manage", "install", "devices-add:companion"},
+		{"devices-add", "receiver", "manage", "install", "devices-add:silent-install"},
+		{"keys", "", "manage", "install", "devices-add:manual"},
+		{"tokens", "", "manage", "install", "devices-add:tokens"},
+		{"pairing", "", "manage", "install", "devices-add:pairing"},
+		{"agents", "", "manage", "install", "devices-add:companion"},
+		{"generator", "", "manage", "install", "devices-add:companion"},
+		{"settings", "joining", "manage", "install", "settings:joining"},
+		{"security-audit", "", "manage", "reports", "security-audit:audit"},
+		{"security-audit", "events", "manage", "reports", "security-audit:events"},
+		{"security-audit", "forwarding", "settings", "integrations", "security-audit:forwarding"},
+		{"billing", "", "manage", "billing", "billing:packages"},
+		{"billing", "sessions", "manage", "billing", "billing:sessions"},
+		{"billing", "reports", "manage", "billing", "billing:reports"},
+		{"commercialization", "", "manage", "billing", "billing:packages"},
+		{"commercialization", "sessions", "manage", "billing", "billing:sessions"},
+		{"settings", "", "settings", "server", "settings:general"},
+		{"settings", "branding", "settings", "brand", "settings:branding"},
+		{"server-management", "", "settings", "server", "server-management:overview"},
+		{"server-management", "files", "settings", "server", "server-management:overview"},
+		{"server-management", "services", "settings", "server", "server-management:overview"},
+		{"settings:wazuh", "", "settings", "integrations", "settings:wazuh"},
+		{"settings:wazuh:alerts", "", "settings", "integrations", "settings:wazuh"},
 	} {
 		in := admin
 		in.CurrentPage, in.CurrentTab = c.page, c.tab
 		in.T = func(key string) string { return "<" + key + ">" }
 		nav := BuildNav(in)
-		if nav.ActivePage == nil || nav.ActiveSection == nil {
+		if nav.ActiveArea == nil || nav.ActiveEntry == nil || nav.ActiveTab == nil {
 			t.Errorf("%s/%s: nothing active", c.page, c.tab)
 			continue
 		}
-		wantPage := c.key
-		if c.page == "generator" || c.page == "keys" {
-			// No entry of their own; Add computers is active for them
-			if got := NavPageKey(c.page, c.tab, false); got != c.page {
-				t.Errorf("NavPageKey(%s) = %q", c.page, got)
-			}
-		} else if got := NavPageKey(c.page, c.tab, false); got != c.key {
-			t.Errorf("NavPageKey(%s, %s) = %q, want %q", c.page, c.tab, got, c.key)
+		if nav.ActiveArea.ID != c.area || nav.ActiveEntry.ID != c.entry || nav.ActiveTab.Page != c.want {
+			t.Errorf("%s/%s: got %s/%s/%s, want %s/%s/%s",
+				c.page, c.tab,
+				nav.ActiveArea.ID, nav.ActiveEntry.ID, nav.ActiveTab.Page,
+				c.area, c.entry, c.want)
 		}
-		if nav.ActivePage.Page != wantPage || nav.ActiveSection.ID != c.section || !nav.ActivePage.Active || !nav.ActiveSection.Active {
-			t.Errorf("%s/%s: active page %s in %s, want %s in %s", c.page, c.tab, nav.ActivePage.Page, nav.ActiveSection.ID, wantPage, c.section)
+		if !strings.HasPrefix(nav.ActiveArea.Text, "<") || !strings.HasPrefix(nav.ActiveEntry.Text, "<") || !strings.HasPrefix(nav.ActiveTab.Text, "<") {
+			t.Errorf("texts are not translated: %q, %q, %q", nav.ActiveArea.Text, nav.ActiveEntry.Text, nav.ActiveTab.Text)
 		}
-		if !strings.HasPrefix(nav.ActivePage.Text, "<") || !strings.HasPrefix(nav.ActiveSection.Text, "<nav.") {
-			t.Errorf("texts are not translated: %q, %q", nav.ActivePage.Text, nav.ActiveSection.Text)
-		}
+	}
+
+	// Bare /devices/add for an account without enrollment permissions marks Manual setup.
+	op := BuildNav(NavInput{
+		Can: func(p string) bool { return RoleHasPermission("operator", p) }, Role: "operator",
+		CurrentPage: "devices-add",
+	})
+	if op.ActiveTab == nil || op.ActiveTab.Page != "devices-add:manual" {
+		t.Errorf("operator bare /devices/add active = %+v, want devices-add:manual", op.ActiveTab)
 	}
 }
 
-// The policy hides the pages whose section the account may not read.
+// The policy hides the tabs whose section the account may not read, drops
+// empty entries and areas, and shifts an entry's href to its first visible tab.
 func TestPageAllowed(t *testing.T) {
 	policy := &Policy{}
 	for _, key := range catalogKeys() {
@@ -423,38 +477,68 @@ func TestPageAllowed(t *testing.T) {
 	policy.Sections.Set("users", SectionAccess{Access: LevelNone})
 	policy.Sections.Set("settings", SectionAccess{Access: LevelNone})
 	policy.Sections.Set("registrations", SectionAccess{Access: LevelNone})
+	policy.Sections.Set("devices", SectionAccess{Access: LevelNone})
 	policy.Sections.Set("dashboard", SectionAccess{Access: LevelWrite})
 
 	admin := NavInput{Can: func(string) bool { return true }, IsSuperAdmin: true, Role: "admin", Allows: PageAllowed(policy)}
+	nav := BuildNav(admin)
 	shown := map[string]bool{}
-	for _, section := range BuildNav(admin).Sections {
-		for _, page := range section.Pages {
-			shown[page.Page] = true
+	entryHref := map[string]string{}
+	for _, area := range nav.Areas {
+		for _, entry := range area.Entries {
+			entryHref[entry.ID] = entry.Href
+			for _, tab := range entry.Tabs {
+				shown[tab.Page] = true
+			}
 		}
 	}
-	for page, want := range map[string]bool{
-		"dashboard": true, "devices": true,
-		"users": false, // its section is at none
-		// no section since F1: their routes and menu rules decide
-		"settings:general": true, "server-backups": true, "policies": true, "settings:brand": true,
-		"registrations": false,
-		// Add computers is below /devices but has no section: its tabs ask their own permissions
-		"devices-add":        true,
+	for tab, want := range map[string]bool{
+		"dashboard": true,
+		"devices":   false, "inventory": false, // devices section is none
+		"registrations":      false, // registrations section is none
+		"address-books":      true,  // no section
+		"users":              false, // users section is none
+		"organizations":      true,
+		"settings:general":   true, // no section since F1
+		"server-backups":     true,
+		"policies":           true,
+		"settings:brand":     true,
+		"devices-add:manual": true,
 		"server-attestation": true,
-		"billing":            true,
+		"billing:packages":   true,
 	} {
-		if shown[page] != want {
-			t.Errorf("page %s shown %v, want %v", page, shown[page], want)
+		if shown[tab] != want {
+			t.Errorf("tab %s shown %v, want %v", tab, shown[tab], want)
 		}
+	}
+	// Devices lost All devices and Waiting to join, so its href shifts to Address books.
+	if entryHref["devices"] != "/address-books" {
+		t.Errorf("devices entry href = %q, want /address-books", entryHref["devices"])
+	}
+	// People lost Users, so its href shifts to Organizations.
+	if entryHref["people"] != "/organizations" {
+		t.Errorf("people entry href = %q, want /organizations", entryHref["people"])
 	}
 
-	// Without a policy every page passes.
-	if !PageAllowed(nil)(NavPage{Href: "/users"}) {
+	// A policy that hides dashboard on a pro account leaves only one area (Manage).
+	proPolicy := &Policy{}
+	proPolicy.Sections.Set("dashboard", SectionAccess{Access: LevelNone})
+	proNav := BuildNav(NavInput{
+		Can:    func(p string) bool { return RoleHasPermission("pro", p) },
+		Role:   "pro",
+		Allows: PageAllowed(proPolicy),
+	})
+	if len(proNav.Areas) != 1 || proNav.Areas[0].ID != "manage" {
+		t.Errorf("restricted pro areas = %+v, want only manage", proNav.Areas)
+	}
+
+	// Without a policy every tab passes.
+	if !PageAllowed(nil)(NavTab{Href: "/users"}) {
 		t.Error("no policy must hide nothing")
 	}
-	// A policy without the section hides its pages.
-	if PageAllowed(&Policy{})(NavPage{Href: "/users"}) {
-		t.Error("a policy without the section must hide its pages")
+	// A policy without the section hides its tabs.
+	if PageAllowed(&Policy{})(NavTab{Href: "/users"}) {
+		t.Error("a policy without the section must hide its tabs")
 	}
 }
 
@@ -486,35 +570,22 @@ func TestAccessFor(t *testing.T) {
 }
 
 func TestBootstrapNavShape(t *testing.T) {
-	nav := BuildNav(NavInput{Can: func(p string) bool { return p == "enrollment.approve" }, Role: "viewer"}).Bootstrap()
+	nav := BuildNav(NavInput{
+		Can:  func(p string) bool { return p == "enrollment.approve" || p == "chat.support" },
+		Role: "viewer",
+	}).Bootstrap()
 	body := jsJSON(t, nav[0])
-	want := `{"id":"devices","icon":"devices","text":"nav.devices","pages":[` +
-		`{"page":"dashboard","href":"/","text":"nav.dashboard","group":"","core":true,"keywords":"home dashboard start","external":false,"countId":null},` +
-		`{"page":"registrations","href":"/registrations","text":"nav.registrations","group":"","core":true,"keywords":"enrollment approve new device registration pending","external":false,"countId":"reg-sidebar-badge"},` +
-		`{"page":"devices-add","href":"/devices/add","text":"nav.devices_add","group":"","core":true,"keywords":"add computers install join invite install links client setup keys device tokens pairing codes support agents","external":false,"countId":null}]}`
+	want := `{"id":"support","icon":"support_agent","text":"nav.section_support","entries":[` +
+		`{"id":"home","text":"nav.dashboard","href":"/","countId":null,"tabs":[` +
+		`{"page":"dashboard","href":"/","text":"nav.dashboard","keywords":"home overview dashboard start","external":false,"countId":null}]},` +
+		`{"id":"devices","text":"nav.devices","href":"/registrations","countId":"reg-sidebar-badge","tabs":[` +
+		`{"page":"registrations","href":"/registrations","text":"nav.registrations","keywords":"waiting to join join requests enrollment approve new device registration pending","external":false,"countId":"reg-sidebar-badge"}]},` +
+		`{"id":"chat","text":"nav.chat","href":"/chat","countId":"chat-unread","tabs":[` +
+		`{"page":"chat","href":"/chat","text":"nav.chat","keywords":"chat messages support team","external":false,"countId":"chat-unread"}]}]}`
 	if body != want {
-		t.Errorf("first section:\n got  %s\n want %s", body, want)
+		t.Errorf("first area:\n got  %s\n want %s", body, want)
 	}
-	last := nav[len(nav)-1]
-	if last.ID != "settings" || last.Pages[0].Group != "nav.group_console" {
-		t.Errorf("settings pages carry their group: %+v", last.Pages[0])
+	if len(nav) != 2 || nav[1].ID != "manage" || nav[1].Entries[0].ID != "install" || nav[1].Entries[0].Href != "/devices/add?tab=invites" {
+		t.Errorf("second area: %+v", nav[1])
 	}
-}
-
-// Remote sessions opens inside the console (the viewer's sessions live
-// there); the standalone /remote stays for guests and Open in new tab.
-func TestNavRemoteSessionsOpenInsideTheConsole(t *testing.T) {
-	nav := BuildNav(NavInput{Can: func(string) bool { return true }, IsSuperAdmin: true, Role: "admin"})
-	for _, section := range nav.Sections {
-		for _, p := range section.Pages {
-			if p.Page != "remote" {
-				continue
-			}
-			if p.Href != "/remote/sessions" || p.External {
-				t.Errorf("remote: href %q, external %v; want /remote/sessions inside the console", p.Href, p.External)
-			}
-			return
-		}
-	}
-	t.Fatal("no remote page in the navigation")
 }

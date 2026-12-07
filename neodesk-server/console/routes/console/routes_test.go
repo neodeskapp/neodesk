@@ -449,12 +449,21 @@ var (
 		"settings:integrations": "integrations",
 		// The fields admins define for devices
 		"settings:device-fields": "device fields",
+		// The new shell splits multi-tab pages into tabs and surfaces Wazuh
+		"devices-add:invites": "console shell", "devices-add:tokens": "console shell",
+		"devices-add:pairing": "console shell", "devices-add:companion": "console shell",
+		"devices-add:silent-install": "console shell", "devices-add:server": "console shell",
+		"devices-add:manual": "console shell",
+		"billing:packages": "console shell", "billing:sessions": "console shell", "billing:reports": "console shell",
+		"security-audit:events": "console shell", "security-audit:forwarding": "console shell",
+		"settings:wazuh": "console shell",
 	}
 	// changedPages stay in the navigation with another address, label,
 	// keywords and tab: the comparison keeps the page and its place and
 	// leaves those four out on both sides. A234 and L479 made the remote
-	// page Remote sessions inside the console.
-	changedPages = map[string]string{"remote": "A234, L479"}
+	// page Remote sessions inside the console; the new shell adds the
+	// chat unread count id.
+	changedPages = map[string]string{"remote": "A234, L479", "chat": "console shell"}
 )
 
 // withoutFixed drops the fixed sections from the bootstrap's access (their
@@ -493,35 +502,59 @@ func withoutFixed(part string, raw json.RawMessage) json.RawMessage {
 		out, _ := json.Marshal(access)
 		return out
 	case "nav":
-		var sections []map[string]any
-		if json.Unmarshal(raw, &sections) != nil {
+		// Accepts both Node's old shape (sections -> pages) and the new
+		// shell shape (areas -> entries -> tabs), flattening both to a
+		// filtered list of page objects.
+		var groups []map[string]any
+		if json.Unmarshal(raw, &groups) != nil {
 			return raw
 		}
-		out := []map[string]any{}
-		for _, s := range sections {
-			pages, _ := s["pages"].([]any)
-			kept := []any{}
-			for _, p := range pages {
-				if page, ok := p.(map[string]any); ok {
-					name, _ := page["page"].(string)
-					if fixedPages[name] != "" {
-						continue
-					}
-					if changedPages[name] != "" {
-						for _, key := range []string{"href", "keywords", "external", "text"} {
-							delete(page, key)
+		filter := func(page map[string]any) (map[string]any, bool) {
+			name, _ := page["page"].(string)
+			if name == "security-audit:audit" {
+				name = "security-audit"
+				page["page"] = name
+			}
+			if fixedPages[name] != "" {
+				return nil, false
+			}
+			if changedPages[name] != "" {
+				for _, key := range []string{"href", "keywords", "external", "text", "countId"} {
+					delete(page, key)
+				}
+			}
+			delete(page, "core")
+			return page, true
+		}
+		kept := []map[string]any{}
+		for _, g := range groups {
+			if pages, ok := g["pages"].([]any); ok {
+				for _, p := range pages {
+					if page, ok := p.(map[string]any); ok {
+						if out, keep := filter(page); keep {
+							kept = append(kept, out)
 						}
 					}
 				}
-				kept = append(kept, p)
 			}
-			if len(kept) == 0 && len(pages) > 0 {
-				continue
+			if entries, ok := g["entries"].([]any); ok {
+				for _, e := range entries {
+					entry, ok := e.(map[string]any)
+					if !ok {
+						continue
+					}
+					tabs, _ := entry["tabs"].([]any)
+					for _, t := range tabs {
+						if tab, ok := t.(map[string]any); ok {
+							if out, keep := filter(tab); keep {
+								kept = append(kept, out)
+							}
+						}
+					}
+				}
 			}
-			s["pages"] = kept
-			out = append(out, s)
 		}
-		body, _ := json.Marshal(out)
+		body, _ := json.Marshal(kept)
 		return body
 	case "permissions":
 		// A242: Node's chat.access is chat.support, chat.team, chat.assign
@@ -550,23 +583,18 @@ func withoutFixed(part string, raw json.RawMessage) json.RawMessage {
 }
 
 // navPages is a navigation as the list of its pages, sorted, without
-// their section, texts, group and keywords. The console structure plan
-// (L494) moved pages into new sections and gave them new names and search
-// words; which pages a policy shows, and where they lead, is still Node's.
+// their texts, group and keywords. The new shell splits the menu into
+// areas, entries and tabs with new names and search words; which pages a
+// policy shows, and where they lead, is still Node's.
 func navPages(nav json.RawMessage) json.RawMessage {
-	var sections []map[string]any
-	if json.Unmarshal(withoutTexts(nav), &sections) != nil {
+	var pages []map[string]any
+	if json.Unmarshal(nav, &pages) != nil {
 		return nav
 	}
-	pages := []map[string]any{}
-	for _, s := range sections {
-		list, _ := s["pages"].([]any)
-		for _, p := range list {
-			if page, ok := p.(map[string]any); ok {
-				delete(page, "keywords")
-				pages = append(pages, page)
-			}
-		}
+	for _, page := range pages {
+		delete(page, "text")
+		delete(page, "group")
+		delete(page, "keywords")
 	}
 	sort.Slice(pages, func(i, j int) bool {
 		a, _ := pages[i]["page"].(string)
@@ -577,21 +605,66 @@ func navPages(nav json.RawMessage) json.RawMessage {
 	return out
 }
 
-func withoutTexts(nav json.RawMessage) json.RawMessage {
-	var sections []map[string]any
-	if json.Unmarshal(nav, &sections) != nil {
-		return nav
-	}
-	for _, s := range sections {
-		delete(s, "text")
-		pages, _ := s["pages"].([]any)
-		for _, p := range pages {
-			if page, ok := p.(map[string]any); ok {
-				delete(page, "text")
-				delete(page, "group")
+// TestBootstrapNavUnderPolicy verifies the new areas -> entries -> tabs
+// bootstrap shape under an account policy: denied sections drop their tabs,
+// empty entries disappear, and an entry's href shifts to its first remaining tab.
+func TestBootstrapNavUnderPolicy(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := world(t, db)
+		admin := w.As("admin")
+		id := routetest.RoleIDs["operator"]
+		policyBody := `{"sections":[` +
+			`{"resource_key":"devices","access_level":"none"},` +
+			`{"resource_key":"chat","access_level":"none"},` +
+			`{"resource_key":"remote","access_level":"none"}` +
+			`],"features":[]}`
+		if res := admin.Do("PUT", "/api/panel/access/users/"+itoa(id), policyBody); res.Status != http.StatusOK {
+			t.Fatalf("save policy: %d %s", res.Status, res.Body)
+		}
+		res := w.As("operator").Do("GET", "/api/console/bootstrap", "")
+		if res.Status != http.StatusOK {
+			t.Fatalf("bootstrap: %d %s", res.Status, res.Body)
+		}
+		var body struct {
+			Nav []struct {
+				ID      string `json:"id"`
+				Entries []struct {
+					ID   string `json:"id"`
+					Href string `json:"href"`
+					Tabs []struct {
+						Page string `json:"page"`
+					} `json:"tabs"`
+				} `json:"entries"`
+			} `json:"nav"`
+		}
+		if err := json.Unmarshal([]byte(res.Body), &body); err != nil {
+			t.Fatal(err)
+		}
+		entries := map[string]struct {
+			href string
+			tabs []string
+		}{}
+		for _, a := range body.Nav {
+			for _, e := range a.Entries {
+				tabs := make([]string, 0, len(e.Tabs))
+				for _, tab := range e.Tabs {
+					tabs = append(tabs, tab.Page)
+				}
+				entries[a.ID+"/"+e.ID] = struct {
+					href string
+					tabs []string
+				}{href: e.Href, tabs: tabs}
 			}
 		}
-	}
-	out, _ := json.Marshal(sections)
-	return out
+		// Chat and Sessions lost all their tabs for operator so those entries disappear.
+		for _, gone := range []string{"support/chat", "support/sessions"} {
+			if _, ok := entries[gone]; ok {
+				t.Errorf("%s should be hidden when its section is none", gone)
+			}
+		}
+		// Devices lost All devices, so its href shifts to Address books.
+		if dev, ok := entries["support/devices"]; !ok || dev.href != "/address-books" || strings.Join(dev.tabs, ",") != "address-books,sites" {
+			t.Errorf("support/devices = %+v, want href /address-books and tabs address-books,sites", dev)
+		}
+	})
 }

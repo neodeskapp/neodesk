@@ -984,27 +984,12 @@ func TestOracleBootstrap(t *testing.T) {
 				Permissions  []string   `json:"permissions"`
 				IsSuperAdmin bool       `json:"isSuperAdmin"`
 				Access       jsonOrHash `json:"access"`
-				Nav          jsonOrHash `json:"nav"`
 			} `json:"expected"`
 		} `json:"cases"`
-		Nav []struct {
-			Role             string   `json:"role"`
-			CurrentPage      string   `json:"currentPage"`
-			CurrentTab       string   `json:"currentTab"`
-			ActivateAgentNav bool     `json:"activateAgentNav"`
-			Key              string   `json:"key"`
-			ActiveSection    *string  `json:"activeSection"`
-			ActivePage       *string  `json:"activePage"`
-			Pages            []string `json:"pages"`
-			Texts            string   `json:"texts"`
-		} `json:"nav"`
-		NoRole        []string `json:"noRole"`
-		NoCan         []string `json:"noCan"`
 		UIPermissions []string `json:"uiPermissions"`
 	}
 	loadVectors(t, "bootstrap", &v)
 	withNodeTables(t)
-	withNodeNav(t)
 	// Node's chat.access is the four chat permissions since A242
 	var nodeUI []string
 	for _, p := range v.UIPermissions {
@@ -1062,70 +1047,6 @@ func TestOracleBootstrap(t *testing.T) {
 			t.Fatalf("%s: isSuperAdmin", label)
 		}
 		c.Expected.Access.check(t, label+": access", jsJSON(t, AccessFor(ctx.Policy)))
-		nav := BuildNav(NavInput{
-			Can: ctx.HasPermission, IsSuperAdmin: IsSuperAdminRole(c.Role), Role: c.Role,
-			Allows: PageAllowed(ctx.Policy),
-		})
-		c.Expected.Nav.check(t, label+": nav", jsJSON(t, nav.Bootstrap()))
-	}
-
-	for _, c := range v.Nav {
-		label := jsJSON(t, []any{c.Role, c.CurrentPage, c.CurrentTab, c.ActivateAgentNav})
-		if got := NavPageKey(c.CurrentPage, c.CurrentTab, c.ActivateAgentNav); got != c.Key {
-			t.Fatalf("NavPageKey%s = %q, Node says %q", label, got, c.Key)
-		}
-		nav := BuildNav(NavInput{
-			Can:          func(p string) bool { return RoleHasPermission(c.Role, p) },
-			IsSuperAdmin: IsSuperAdminRole(c.Role), Role: c.Role,
-			T:           func(key string) string { return "T(" + key + ")" },
-			CurrentPage: c.CurrentPage, CurrentTab: c.CurrentTab, ActivateAgentNav: c.ActivateAgentNav,
-		})
-		var pages []string
-		texts := [][]any{}
-		for _, section := range nav.Sections {
-			var names []string
-			pageTexts := [][]string{}
-			for _, page := range section.Pages {
-				name := page.Page
-				if page.Active {
-					name += "*"
-				}
-				names = append(names, name)
-				pageTexts = append(pageTexts, []string{page.Text, page.GroupText})
-			}
-			pages = append(pages, section.ID+":"+strings.Join(names, ","))
-			texts = append(texts, []any{section.Text, pageTexts})
-		}
-		if !reflect.DeepEqual(pages, c.Pages) {
-			t.Fatalf("BuildNav%s pages\n got  %v\n want %v", label, pages, c.Pages)
-		}
-		jsonOrHash{SHA256: c.Texts}.check(t, "BuildNav"+label+" texts", jsJSON(t, texts))
-		gotSection, gotPage := "<none>", "<none>"
-		if nav.ActiveSection != nil {
-			gotSection = nav.ActiveSection.ID
-		}
-		if nav.ActivePage != nil {
-			gotPage = nav.ActivePage.Page
-		}
-		if gotSection != deref(c.ActiveSection) || gotPage != deref(c.ActivePage) {
-			t.Fatalf("BuildNav%s active %s / %s, Node says %s / %s", label, gotSection, gotPage, deref(c.ActiveSection), deref(c.ActivePage))
-		}
-	}
-
-	pagesOf := func(nav Nav) []string {
-		var out []string
-		for _, section := range nav.Sections {
-			for _, page := range section.Pages {
-				out = append(out, page.Page)
-			}
-		}
-		return out
-	}
-	if got := pagesOf(BuildNav(NavInput{Can: func(string) bool { return true }})); !reflect.DeepEqual(got, v.NoRole) {
-		t.Errorf("navigation without a role\n got  %v\n want %v", got, v.NoRole)
-	}
-	if got := pagesOf(BuildNav(NavInput{IsSuperAdmin: true, Role: "admin"})); !reflect.DeepEqual(got, v.NoCan) {
-		t.Errorf("navigation without a permission check\n got  %v\n want %v", got, v.NoCan)
 	}
 }
 
