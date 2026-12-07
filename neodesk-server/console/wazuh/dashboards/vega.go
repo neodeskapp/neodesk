@@ -1,0 +1,213 @@
+package dashboards
+
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+)
+
+// Wazuh maps a decoded field when the first alert that carries it is
+// indexed, and its dashboard rebuilds the saved index pattern from the
+// mapping each time the Wazuh app runs its health check. A standard
+// visualization fails with "Could not locate that index-pattern-field"
+// when its aggregation names a field the pattern lacks. Panels that need
+// such a field are Vega tables: Vega sends its own query to the indexer,
+// where an unmapped field matches nothing.
+
+const (
+	tableRow = 34
+	// The time column fits Wazuh's default date format,
+	// "Dec 17, 2026 @ 08:20:04.235", at 14 px.
+	timeWidth  = 216
+	countWidth = 120
+	cellInset  = 8
+	// The table font is the dashboard's own, so the cells line up with the
+	// panel titles and Vega measures the same widths for truncation.
+	tableFont = `"Inter UI", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif`
+	// Wazuh's default date format, as d3 writes it in the browser's zone.
+	vegaTimeFormat = "%b %-d, %Y @ %H:%M:%S.%L"
+)
+
+type vegaColumn struct {
+	label, expr   string
+	fixed, weight int
+}
+
+// contextSearch is the indexer query of a Vega panel: the dashboard's
+// query, filters and time range, and the panel's own filters.
+func contextSearch(filters []properties, aggs properties) properties {
+	contextFilters := []any{
+		"%dashboard_context-filter_clause%",
+		properties{"range": properties{timestamp: properties{"%timefilter%": true}}},
+	}
+	for _, filter := range filters {
+		contextFilters = append(contextFilters, filter)
+	}
+	return properties{"size": 0, "query": properties{"bool": properties{
+		"filter": contextFilters, "must": []string{"%dashboard_context-must_clause%"},
+		"must_not": []string{"%dashboard_context-must_not_clause%"},
+	}}, "aggs": aggs}
+}
+
+// quote writes a string literal for a Vega expression.
+func quote(s string) string {
+	raw, _ := json.Marshal(s)
+	return strings.ReplaceAll(string(raw), "'", `\'`)
+}
+
+func latestValue(field string) string {
+	value := "datum.values[" + quote(field) + "]"
+	return "isArray(" + value + ") && length(" + value + ") ? join(" + value + ", ', ') : '-'"
+}
+
+// termTable lists the most frequent values of a field with their counts
+// and, optionally, a field's value in the latest alert of each row.
+func (f fields) termTable(p panel, filters []properties) (properties, error) {
+	b := p.buckets[0]
+	field, err := f.require(b.field, "keyword")
+	if err != nil {
+		return nil, err
+	}
+	count := p.count
+	if count == "" {
+		count = "Alerts"
+	}
+	rows := properties{"terms": properties{"field": field, "size": p.pageSize, "order": properties{"_count": "desc"}}}
+	columns := []vegaColumn{
+		{label: b.label, expr: "datum.key", weight: 3},
+		// Bold header text needs about 9 px a character at 14 px.
+		{label: count, expr: "format(datum.doc_count, ',')", fixed: max(countWidth, 9*len(count)+2*cellInset)},
+	}
+	if p.latest.field != "" {
+		latest, err := f.require(p.latest.field, "keyword", "number", "date")
+		if err != nil {
+			return nil, err
+		}
+		rows["aggs"] = properties{"latest": latestHit(latest)}
+		columns = append(columns, vegaColumn{label: p.latest.label, expr: latestValue(latest), weight: 3})
+	}
+	return vegaTable(p, contextSearch(filters, properties{"rows": rows}), columns)
+}
+
+func latestHit(fields ...string) properties {
+	return properties{"top_hits": properties{
+		"size": 1, "sort": []properties{{timestamp: properties{"order": "desc"}}},
+		"_source": false, "docvalue_fields": fields,
+	}}
+}
+
+// recentTable shows the latest matching events, one row per event ID so
+// that a resent event takes one row and two events processed in the same
+// millisecond take two.
+func (f fields) recentTable(p panel, filters []properties) (properties, error) {
+	event, err := f.require(eventID, "keyword")
+	if err != nil {
+		return nil, err
+	}
+	columns := []vegaColumn{{label: "Alert time", expr: "timeFormat(datum.time.value, '" + vegaTimeFormat + "')", fixed: timeWidth}}
+	var names []string
+	for _, c := range p.columns {
+		name, err := f.require(c.field, "keyword", "number", "date")
+		if err != nil {
+			return nil, err
+		}
+		names = append(names, name)
+		weight := c.width
+		if weight == 0 {
+			weight = 120
+		}
+		// Console links stay text: the dashboard opens no link from a Vega
+		// panel unless the site enables vis_type_vega.enableExternalUrls.
+		columns = append(columns, vegaColumn{label: c.label, expr: latestValue(name), weight: weight})
+	}
+	rows := properties{
+		"terms": properties{"field": event, "size": p.pageSize, "order": properties{"time": "desc"}},
+		"aggs": properties{
+			"time":   properties{"max": properties{"field": timestamp}},
+			"latest": latestHit(names...),
+		},
+	}
+	return vegaTable(p, contextSearch(filters, properties{"rows": rows}), columns)
+}
+
+func vegaTable(p panel, search properties, columns []vegaColumn) (properties, error) {
+	fixed, weights := 0, 0
+	for _, c := range columns {
+		fixed += c.fixed
+		weights += c.weight
+	}
+	flex := fmt.Sprintf("max(0, width - %d) / %d", fixed, weights)
+	transform := []properties{{"type": "window", "ops": []string{"row_number"}, "as": []string{"row"}}}
+	for _, c := range columns {
+		if strings.Contains(c.expr, "datum.values") {
+			// Unmapped and missing fields have no doc values in the hit. A
+			// resize runs the transforms again, so the input stays as it is.
+			transform = append(transform, properties{"type": "formula", "as": "values",
+				"expr": "datum.latest.hits.hits[0].fields || {}"})
+			break
+		}
+	}
+	text := properties{"font": tableFont, "fontSize": 14, "baseline": "middle", "fill": "currentColor"}
+	marks := []properties{
+		{"type": "rule", "from": properties{"data": "shown"}, "encode": properties{"update": properties{
+			"x": properties{"value": 0}, "x2": properties{"signal": "width"},
+			"y": properties{"value": tableRow}, "stroke": properties{"value": "currentColor"}, "strokeWidth": properties{"value": 1},
+		}}},
+		{"type": "rule", "from": properties{"data": "rows"}, "encode": properties{"update": properties{
+			"x": properties{"value": 0}, "x2": properties{"signal": "width"},
+			"y":      properties{"signal": fmt.Sprintf("(datum.row + 1) * %d", tableRow)},
+			"stroke": properties{"value": "currentColor"}, "strokeOpacity": properties{"value": 0.15},
+		}}},
+		{"type": "text", "name": "no-results", "from": properties{"data": "none"}, "encode": properties{"update": properties{
+			"x": properties{"signal": "width / 2"}, "y": properties{"signal": "height / 2"}, "align": properties{"value": "center"},
+			"text": properties{"value": "No results found"}, "font": properties{"value": tableFont}, "fontSize": properties{"value": 12},
+			"baseline": properties{"value": "middle"}, "fill": properties{"value": "currentColor"}, "fillOpacity": properties{"value": 0.75},
+		}}},
+	}
+	fixedBefore, weightBefore := 0, 0
+	for i, c := range columns {
+		x := fmt.Sprintf("%d + %d * %s", fixedBefore, weightBefore, flex)
+		size := fmt.Sprintf("%d + %d * %s", c.fixed, c.weight, flex)
+		transform = append(transform, properties{"type": "formula", "as": fmt.Sprintf("c%d", i), "expr": c.expr})
+		cell := func(name, from, y string, extra properties) properties {
+			encode := properties{
+				"x": properties{"signal": fmt.Sprintf("%s + %d", x, cellInset)}, "y": properties{"signal": y},
+				"limit": properties{"signal": fmt.Sprintf("max(0, %s - %d)", size, 2*cellInset)},
+			}
+			for key, value := range text {
+				encode[key] = properties{"value": value}
+			}
+			for key, value := range extra {
+				encode[key] = value
+			}
+			return properties{"type": "text", "name": fmt.Sprintf("%s-%d", name, i), "from": properties{"data": from},
+				"encode": properties{"update": encode}}
+		}
+		marks = append(marks, cell("header", "shown", fmt.Sprint(tableRow/2), properties{
+			"text": properties{"value": c.label}, "fontWeight": properties{"value": 600},
+		}))
+		marks = append(marks, cell("cell", "rows", fmt.Sprintf("(datum.row + 0.5) * %d", tableRow), properties{
+			"text": properties{"field": fmt.Sprintf("c%d", i)},
+		}))
+		fixedBefore += c.fixed
+		weightBefore += c.weight
+	}
+	spec := properties{
+		"$schema": "https://vega.github.io/schema/vega/v5.json",
+		"config":  properties{"kibana": properties{"renderer": "svg"}},
+		"padding": properties{"left": 4, "right": 4, "top": 0, "bottom": 4},
+		"signals": []properties{{"name": "rowCount", "update": "length(data('rows'))"}},
+		"data": []properties{
+			{"name": "rows", "url": properties{"index": indexPattern, "body": search},
+				"format": properties{"property": "aggregations.rows.buckets"}, "transform": transform},
+			{"name": "shown", "values": []properties{{}}, "transform": []properties{{"type": "filter", "expr": "rowCount > 0"}}},
+			{"name": "none", "values": []properties{{}}, "transform": []properties{{"type": "filter", "expr": "rowCount == 0"}}},
+		},
+		"marks": marks,
+	}
+	rawSpec, err := json.Marshal(spec)
+	if err != nil {
+		return nil, err
+	}
+	return properties{"title": p.title, "type": "vega", "params": properties{"spec": string(rawSpec)}, "aggs": []any{}}, nil
+}

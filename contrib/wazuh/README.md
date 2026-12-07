@@ -307,8 +307,9 @@ The dashboard file references your tenant's existing `wazuh-alerts-*`
 index pattern.
 
 File transfer charts count reports from devices. The latest transfers show
-direction, file count and size when recorded. Open a cell to read its full
-value. Recent tables show the latest alert per NeoDesk event ID. Charts count
+direction, file count and size when recorded. A value too long for its
+column ends in an ellipsis; Discover shows the whole alert. Recent tables
+show the latest alert per NeoDesk event ID. Charts count
 a resent event again if Wazuh writes another alert. File names and paths are
 available in the underlying event only when the forwarding target enables them.
 
@@ -332,10 +333,24 @@ create the default in that tenant through the Saved Objects API. Send
 open **Dashboard Management → Index patterns**, select the pattern and use
 **Refresh field list** to load Wazuh's alert fields.
 
+The panels don't need the NeoDesk fields in the index pattern. Wazuh adds a
+field to the alerts index when the first alert that carries it arrives, and
+the Wazuh app's health check rebuilds the pattern's field list from the
+index each time it runs. Tables that need a field only some events carry
+are Vega panels that query the alerts index directly, and charts split by
+such a field use Lucene filters. On a Wazuh that hasn't seen those events
+yet, these panels show **No results found**.
+
 ### Import or update
 
-Run this from `contrib/wazuh/` with the dashboard URL and a login that can
-write saved objects in your tenant.
+In the dashboard UI, open **Dashboard Management →
+Saved objects → Import** and select
+[`neodesk-dashboards.ndjson`](dashboards/neodesk-dashboards.ndjson). Enable
+overwrite for updates. The five dashboards appear under **Dashboards**. Use
+the import script to clean up saved searches from earlier versions.
+
+To import with the script, run this from `contrib/wazuh/` with the dashboard
+URL and a login that can write saved objects in your tenant.
 
 ```sh
 bash dashboards/import.sh --url https://dashboard.example.com --user analyst \
@@ -347,31 +362,21 @@ If multitenancy is enabled, select the target tenant in the UI or pass
 password line from stdin. Use `--cacert` if the dashboard uses a private
 CA. The script requires HTTPS unless you pass `--allow-http`.
 
-The script adds the missing NeoDesk fields used by the panels to the saved
-`wazuh-alerts-*` field list. This is what **Refresh field list** does once
-the first alert carrying each field has been indexed. Panels can show
-**No results found** before those alerts arrive. The script preserves
-existing fields. Pass `--skip-index-pattern-fields` to skip this step. If
-you refresh the field list before all those alerts have arrived, rerun the
-import script to restore the missing entries.
+On Windows, run the script in Git Bash. It needs a Python 3 that runs as
+`python3` or `python` in that shell; the Microsoft Store placeholder for
+`python` doesn't count. Without one, the script stops before it changes
+anything. If curl uses Windows Schannel and reports a revocation error with
+your private CA, `--ssl-no-revoke` turns off revocation checks for the import.
 
-On Windows, run the script in Git Bash with a working Python 3 on PATH
-as `python3` or `python`. Use `--cacert` for the private CA. If curl uses
-Windows Schannel and reports a revocation error with that CA,
-`--ssl-no-revoke` disables revocation checks for the import.
-
-For a manual import, open **Dashboard Management → Saved objects → Import**
-and select [`neodesk-dashboards.ndjson`](dashboards/neodesk-dashboards.ndjson).
-Enable overwrite for updates. Refresh the field list as the first alerts
-carrying new fields arrive. The five dashboards appear under **Dashboards**.
-
-To make console links clickable in the recent alert tables and Discover, edit
-`data.neodesk.link` on `wazuh-alerts-*`. Set the format to **Url** and type to
-**Link**, use
-`{{rawValue}}` as the URL template and **Open in NeoDesk** as the label,
-then save. The optional `--link-format` import flag applies those settings
-to that field in the selected tenant and preserves the other field
-formats.
+The recent tables show console links as text, because the dashboard opens
+no link from a Vega panel unless `vis_type_vega.enableExternalUrls: true` is
+set in `opensearch_dashboards.yml`. To make console links clickable in
+Discover, edit `data.neodesk.link` on `wazuh-alerts-*`. Set the format to
+**Url** and type to **Link**, use `{{rawValue}}` as the URL template and
+**Open in NeoDesk** as the label, then save. The optional `--link-format`
+import flag applies those settings to that field in the selected tenant and
+preserves the other field formats. Wazuh's health check keeps field formats
+when it refreshes the field list.
 
 ### Remove
 
@@ -379,8 +384,7 @@ Run the same import command with `--remove` to delete these dashboards
 and their panels by saved object ID. In the UI, you can delete the five
 dashboards and their NeoDesk searches and visualizations under **Saved
 objects**. The script also removes the NeoDesk searches from older dashboard
-imports. The alerts index pattern, its fields and its field formats stay
-in place.
+imports. The alerts index pattern and its field formats stay in place.
 
 ## Rule ids
 

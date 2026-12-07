@@ -51,37 +51,21 @@ def print_imported(objects, response):
         print(f"Imported or updated {key} ({obj['attributes']['title']})")
 
 
-def pattern_update(pattern, fields_file, format_link):
+def link_format(pattern):
     attributes = pattern["attributes"]
     if pattern["id"] != "wazuh-alerts-*" or attributes["title"] != "wazuh-alerts-*":
         raise ValueError("the alerts index pattern is not wazuh-alerts-*")
-    changes = {}
-    if fields_file:
-        names = Path(fields_file).read_text(encoding="utf-8").splitlines()
-        if not names or len(set(names)) != len(names) or any(
-            not re.fullmatch(r"data\.neodesk(?:\.[a-z][a-z0-9_]*)+", name) for name in names
-        ):
-            raise ValueError(f"{fields_file}: invalid dashboard field list")
-        fields = json.loads(attributes.get("fields") or "[]")
-        existing = {field["name"] for field in fields}
-        missing = [dict(name=name, type="string", esTypes=["keyword"], searchable=True,
-                        aggregatable=True, readFromDocValues=True)
-                   for name in names if name not in existing]
-        if missing:
-            changes["fields"] = json.dumps(fields + missing)
-    if format_link:
-        formats = json.loads(attributes.get("fieldFormatMap") or "{}")
-        field = "data.neodesk.link"
-        formatter = {
-            "id": "url",
-            "params": {"type": "link", "urlTemplate": "{{rawValue}}", "labelTemplate": "Open in NeoDesk"},
-        }
-        if formats.get(field) != formatter:
-            formats[field] = formatter
-            changes["fieldFormatMap"] = json.dumps(formats)
-    # Keep a concurrent edit to the pattern from being overwritten.
-    if changes:
-        return {"version": pattern["version"], "attributes": changes}
+    formats = json.loads(attributes.get("fieldFormatMap") or "{}")
+    field = "data.neodesk.link"
+    formatter = {
+        "id": "url",
+        "params": {"type": "link", "urlTemplate": "{{rawValue}}", "labelTemplate": "Open in NeoDesk"},
+    }
+    if formats.get(field) == formatter:
+        return None
+    formats[field] = formatter
+    # The version protects another administrator's concurrent format edit.
+    return {"version": pattern["version"], "attributes": {"fieldFormatMap": json.dumps(formats)}}
 
 
 def main():
@@ -94,8 +78,8 @@ def main():
             print(*sorted(retired_objects(args[0], inventory(path))), sep="\n")
         elif cmd == "imported":
             print_imported(inventory(path), json.loads(Path(args[0]).read_text(encoding="utf-8")))
-        elif cmd == "pattern-update":
-            update = pattern_update(json.loads(Path(path).read_text(encoding="utf-8")), args[0], args[1] == "true")
+        elif cmd == "link-format":
+            update = link_format(json.loads(Path(path).read_text(encoding="utf-8")))
             if update:
                 print(json.dumps(update))
         else:

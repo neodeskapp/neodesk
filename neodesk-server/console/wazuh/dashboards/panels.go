@@ -180,6 +180,12 @@ func boards() []board {
 	latestBruteForce := append(correlationColumns, col(address, "Address"), console)
 
 	const startDescription = "Counts session starts as NeoDesk reports them."
+	// Named series instead of a terms split: the status field is missing
+	// from the index pattern until Wazuh indexes the first finished run.
+	runStatus := namedSeries("neodesk.task.status",
+		seriesLabel{"success", "success"}, seriesLabel{"failed", "failed"}, seriesLabel{"timed_out", "timed_out"},
+		seriesLabel{"unsupported", "unsupported"}, seriesLabel{"cancelled", "cancelled"})
+	runStatus.other = "other"
 
 	return []board{
 		{"overview", "NeoDesk overview", "Event volume, correlation alerts and recent activity across NeoDesk.", []panel{
@@ -270,10 +276,10 @@ func boards() []board {
 			},
 			{
 				id: "fleet-run-status", count: "Runs", title: "Fleet runs by status over time", wide: true,
-				buckets: []bucket{overTime(), terms("neodesk.task.status", "Run status", 10)}, filters: []condition{runEnds},
+				buckets: []bucket{overTime(), runStatus}, filters: []condition{runEnds},
 				colors: map[string]string{
 					"success": chartPalette[6], "failed": chartPalette[3], "timed_out": chartPalette[7],
-					"unsupported": "#3e806e", "cancelled": "#5279ad",
+					"unsupported": "#3e806e", "cancelled": "#5279ad", "other": chartPalette[9],
 				},
 			},
 			{

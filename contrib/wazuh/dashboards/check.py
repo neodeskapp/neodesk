@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from browser import verify_browser
+from browser import open_wazuh_app, verify_browser
 from saved_objects import inventory
 from samples import BATCH_SECONDS, batches, heartbeat_sample, lines_to_send
 
@@ -97,8 +97,8 @@ def fetch_fields(dashboard):
 
 
 def establish_baseline(dashboard):
-    # Wazuh's health check in the browser creates its default index pattern
-    # on the first visit. Seed that same external dependency on a fresh stack.
+    # Wazuh's health check creates its default index pattern on an
+    # administrator's first visit to the Wazuh app.
     objects = find_objects(dashboard)
     if f"index-pattern/{PATTERN}" not in objects:
         attributes = {"title": PATTERN, "timeFieldName": "timestamp", "fields": json.dumps(fetch_fields(dashboard))}
@@ -109,7 +109,7 @@ def establish_baseline(dashboard):
         require(find_objects(dashboard).keys() == objects.keys() | {"index-pattern/site-alerts"},
                 "import changed saved objects when the default pattern was missing")
         dashboard.request(manual_path, method="DELETE")
-        dashboard.request(PATTERN_PATH, method="POST", body={"attributes": attributes})
+        open_wazuh_app()
     pattern = dashboard.request(PATTERN_PATH)
     require(pattern["attributes"]["title"] == PATTERN and pattern["attributes"]["timeFieldName"] == "timestamp",
             "the existing alerts index pattern has an unexpected title or time field")
@@ -226,10 +226,14 @@ def field_type(field):
     return {"keyword"}
 
 
-def check_field(field, expected, types, cached):
+def check_mapped(field, expected, types):
     actual = types.get(field)
     require(actual is not None, f"{field} is absent from the alerts mapping")
     require(actual <= expected, f"{field} maps to {', '.join(sorted(actual))}, expected {', '.join(sorted(expected))}")
+
+
+def check_field(field, expected, types, cached):
+    check_mapped(field, expected, types)
     require(field in cached, f"{field} is absent from the refreshed index pattern")
     record = cached[field]
     require(record["searchable"], f"{field} is not searchable in the index pattern")
@@ -317,7 +321,8 @@ def visual_query(obj, filters, body, types, cached):
     if vis["type"] == "vega":
         # Reuse the actual Vega query with empty dashboard context and the
         # same manager timestamp window as the other panels.
-        url = json.loads(vis["params"]["spec"])["data"]["url"]
+        data = json.loads(vis["params"]["spec"])["data"]
+        url = (data if isinstance(data, dict) else data[0])["url"]
         require(url["index"] == PATTERN, "Vega panel points at a different index")
         body = url["body"]
         condition = body["query"]["bool"]
@@ -328,9 +333,18 @@ def visual_query(obj, filters, body, types, cached):
                 date == {"range": {"timestamp": {"%timefilter%": True}}} and clauses == filters,
                 "Vega query differs from its panel filters")
         condition["filter"] = [*clauses, TIME]
-        field = body["aggs"]["hours"]["date_histogram"]["field"]
-        check_field(field, {"date"}, types, cached)
-        return body, []
+        if "hours" in body["aggs"]:
+            field = body["aggs"]["hours"]["date_histogram"]["field"]
+            check_field(field, {"date"}, types, cached)
+            return body, []
+        # A Vega table reads its fields from the mapping and needs none of
+        # them in the saved index pattern.
+        rows = body["aggs"]["rows"]
+        field = rows["terms"]["field"]
+        check_mapped(field, {"keyword"}, types)
+        for name in rows.get("aggs", {}).get("latest", {}).get("top_hits", {}).get("docvalue_fields", []):
+            check_mapped(name, field_type(name), types)
+        return body, [field]
 
     require(vis["type"] in {"histogram", "table"}, f"unsupported visualization type {vis['type']}")
     buckets = []
@@ -345,13 +359,13 @@ def visual_query(obj, filters, body, types, cached):
             named = {}
             for entry in params["filters"]:
                 query = entry["input"]
-                require(query["language"] == "kuery", "expected a KQL legend filter")
-                field, term = query["query"].split(": ", 1)
-                if field.startswith("not "):
-                    field = field.removeprefix("not ")
+                require(query["language"] == "lucene", "expected a Lucene legend filter")
+                field, term = query["query"].split(":", 1)
+                if field.startswith("NOT "):
+                    field = field.removeprefix("NOT ")
                     check_field(field, {"keyword"}, types, cached)
                     quoted = re.findall(r'"(?:[^"\\]|\\.)*"', term)
-                    require(quoted and term == "(" + " or ".join(quoted) + ")", "unsupported KQL exclusion")
+                    require(quoted and term == "(" + " OR ".join(quoted) + ")", "unsupported Lucene exclusion")
                     named[entry["label"]] = {"bool": {"must_not": {"terms": {field: [json.loads(item) for item in quoted]}}}}
                     continue
                 check_field(field, {"keyword"}, types, cached)
@@ -485,20 +499,15 @@ def check_broken_ndjson(ndjson):
             raise CheckError("accepted broken NDJSON")
 
 
-def check_seeded_fields(before, after):
-    fields = json.loads(before["attributes"]["fields"])
-    updated = json.loads(after["attributes"]["fields"])
-    names = {field["name"] for field in fields}
-    needed = (HERE / "index-pattern-fields.txt").read_text(encoding="utf-8").splitlines()
-    require(updated[:len(fields)] == fields, "seeding fields changed an existing field")
-    require(updated[len(fields):] == [
-        {"name": name, "type": "string", "esTypes": ["keyword"], "searchable": True,
-         "aggregatable": True, "readFromDocValues": True}
-        for name in needed if name not in names
-    ], "the import did not add exactly the missing dashboard fields")
-    require({k: v for k, v in before["attributes"].items() if k != "fields"} ==
-            {k: v for k, v in after["attributes"].items() if k != "fields"},
-            "seeding fields changed another index pattern attribute")
+def pattern_fields_after_health_check(dashboard):
+    before = dashboard.request(PATTERN_PATH)["version"]
+    open_wazuh_app()
+    pattern = dashboard.request(PATTERN_PATH)
+    require(pattern["version"] != before, "opening the Wazuh app did not refresh the alerts index pattern")
+    names = {field["name"] for field in json.loads(pattern["attributes"]["fields"])}
+    print(f"  the Wazuh app's health check left {sum(n.startswith('data.neodesk.') for n in names)} NeoDesk fields"
+          " in the index pattern", flush=True)
+    return names
 
 
 def remove_with_windows_python():
@@ -536,27 +545,14 @@ def main():
         old_file = older / ndjson.name
         if old_file.is_file():
             old_objects = inventory(old_file)
-            skip = ["--skip-index-pattern-fields"] if (older / "index-pattern-fields.txt").is_file() else []
-            run_import(*skip, directory=older)
+            run_import(directory=older)
             require(find_objects(dashboard).keys() == baseline.keys() | old_objects.keys(),
                     "could not seed the previous dashboards from main")
             print(f"  seeded {len(old_objects)} previous saved objects from main")
-    # Seed one site-owned record for a NeoDesk field to catch replacement of
-    # existing records even when their names also appear in the generated list.
-    fields = json.loads(cached_before["attributes"]["fields"])
-    fields.append({"name": "data.neodesk.event.type", "type": "string", "esTypes": ["keyword"],
-                   "searchable": True, "aggregatable": True, "readFromDocValues": True, "count": 19})
-    dashboard.request(PATTERN_PATH, method="PUT", body={
-        "version": cached_before["version"], "attributes": {"fields": json.dumps(fields)},
-    })
-    cached_before = dashboard.request(PATTERN_PATH)
-    run_import("--skip-index-pattern-fields")
-    require(dashboard.request(PATTERN_PATH)["version"] == cached_before["version"],
-            "the skip flag changed the index pattern")
     run_import()
     first = find_objects(dashboard)
     require(first.keys() == baseline.keys() | expected.keys(), "import did not leave exactly the current dashboards and site objects")
-    check_seeded_fields(cached_before, first[f"index-pattern/{PATTERN}"])
+    require(first[f"index-pattern/{PATTERN}"]["version"] == cached_before["version"], "the import changed the index pattern")
     run_import()
     second = find_objects(dashboard)
     require(second.keys() == first.keys(), "second import changed the set of object IDs")
@@ -568,30 +564,42 @@ def main():
             "second import rewrote the populated index pattern")
     print(f"  both imports confirmed every object; the second updated all {len(expected)} IDs")
 
+    # A manager that has only seen the connection's heartbeat, and an
+    # administrator who opened the Wazuh app once after the import: its
+    # health check rebuilds the saved field list from the index mapping.
     heartbeat = heartbeat_sample(pack)
     send_samples(manager, [heartbeat])
     [alert] = wait_for_indexed_samples(indexer, [heartbeat])
     require("data.neodesk.session.unattended" not in field_types(indexer.request(f"/{PATTERN}/_mapping")),
             "the heartbeat scenario already has a session field in its index mapping")
+    fields = pattern_fields_after_health_check(dashboard)
+    require("data.neodesk.event.type" in fields and "data.neodesk.session.unattended" not in fields,
+            "the Wazuh app's health check did not rebuild the field list from the heartbeat's mapping")
     verify_browser({key: second[key] for key in expected}, dashboard, alert["timestamp"], alert["timestamp"],
                    heartbeat_url=heartbeat[0]["neodesk"]["server"]["url"])
 
     rows, start, end = wait_for_samples(manager, indexer, pack, heartbeat)
 
-    # Exercise the endpoint used by the index pattern's Refresh field list
-    # action. Update the cached fields on the existing pattern only.
-    refreshed = fetch_fields(dashboard)
-    dashboard.request(PATTERN_PATH, method="PUT", body={
-        "version": second[f"index-pattern/{PATTERN}"]["version"], "attributes": {"fields": json.dumps(refreshed)},
-    })
+    # Opening the Wazuh app again picks up the fields the samples mapped.
+    pattern_fields_after_health_check(dashboard)
+    refreshed = json.loads(dashboard.request(PATTERN_PATH)["attributes"]["fields"])
+    require(any(field["name"] == "data.neodesk.session.unattended" for field in refreshed),
+            "the Wazuh app's health check did not add the sample fields to the index pattern")
+    # The health check adds Wazuh's own formats and keeps the site's.
+    checked_formats = json.loads(dashboard.request(PATTERN_PATH)["attributes"].get("fieldFormatMap") or "{}")
+    # It saves each format again with the page's parsedUrl among the params.
+    def without_page(spec):
+        return {**spec, "params": {k: v for k, v in spec.get("params", {}).items() if k != "parsedUrl"}}
+    require(all(without_page(checked_formats.get(field, {})) == without_page(spec) for field, spec in formats.items()),
+            "the Wazuh app's health check dropped a field format of the site")
     run_import("--link-format")
     pattern = dashboard.request(PATTERN_PATH)
     updated_formats = json.loads(pattern["attributes"]["fieldFormatMap"])
     link_format = updated_formats.pop("data.neodesk.link")
-    require(updated_formats == formats and link_format["id"] == "url"
+    require(updated_formats == checked_formats and link_format["id"] == "url"
             and link_format["params"]["urlTemplate"] == "{{rawValue}}", "the optional link format changed another format")
     require(json.loads(pattern["attributes"]["fields"]) == refreshed, "the optional link format changed the field list")
-    print("  field refresh found the NeoDesk fields; setting the link format preserved the site's other format")
+    print("  the health check found the NeoDesk fields; setting the link format preserved the site's other format")
 
     imported = {key: dashboard.request("/api/saved_objects/" + key) for key in expected}
     verify_correlation_scope(imported)

@@ -13,6 +13,7 @@ from samples import INSTALLATIONS
 
 
 VIEWPORT_WIDTH = 1680
+OTHER_WIDTHS = (1600, 1920)
 PANEL_ERROR = ('[data-error], [data-test-subj="embeddableStackError"], .euiCallOut--danger, '
                '.vgaVis__message--err, .vgaVis__message--warn')
 
@@ -29,7 +30,10 @@ PANELS_READY = """({panels, errorSelector}) => {
         // The expression wrapper can finish before React mounts the grid cells.
         const title = tile.querySelector('.embPanel__titleText')?.textContent.trim();
         const panel = panels.find(panel => panel.title === title);
-        return !['table', 'recent', 'search'].includes(panel?.kind) ||
+        if (panel?.kind === 'vegatable') {
+            return !!tile.querySelector('.vgaVis__view g.no-results text, .vgaVis__view g.header-0 text');
+        }
+        return !['table', 'search'].includes(panel?.kind) ||
             !!tile.querySelector('[role="gridcell"], tbody tr, .visError');
     });
 }"""
@@ -66,6 +70,51 @@ CHECK_PANELS = r"""({panels, errorSelector, heartbeatOnly}) => {
         }
         seen.add(title);
         const fail = message => problems.push(`${title}: ${message}`);
+        if (panel.kind === 'vegatable') {
+            const texts = selector => [...tile.querySelectorAll('.vgaVis__view ' + selector)];
+            const empty = texts('g.no-results text').map(el => el.textContent.trim());
+            if (heartbeatOnly && !panel.hasHeartbeat) {
+                if (empty.join() !== 'No results found') {
+                    fail('expected No results found');
+                }
+                continue;
+            }
+            const headings = panel.columns.map((_, i) => texts(`g.header-${i} text`).map(el => el.textContent.trim()).join());
+            if (JSON.stringify(headings) !== JSON.stringify(panel.columns)) {
+                fail('expected columns ' + panel.columns.join(', ') + ', found ' + headings.join(', '));
+            }
+            const view = tile.querySelector('.vgaVis__view');
+            const columns = panel.columns.map((_, i) => texts(`g.cell-${i} text`));
+            if (!columns[0]?.length) {
+                fail('table has no data rows');
+                continue;
+            }
+            const background = luminance(getComputedStyle(tile).backgroundColor);
+            if (texts('text').some(el => contrast(background, luminance(getComputedStyle(el).fill)) < 4.5)) {
+                fail('text has low contrast against the panel');
+            }
+            panel.columns.forEach((label, i) => {
+                if (!panel.checkedColumns.includes(label)) {
+                    return;
+                }
+                const cut = columns[i].find(el => el.textContent.endsWith('\u2026'));
+                if (cut) {
+                    fail(label + ' cell clips ' + cut.textContent);
+                }
+                if (label === 'Alert time' &&
+                    columns[i].some(el => !/^[A-Z][a-z]{2} \d{1,2}, \d{4} @ \d{2}:\d{2}:\d{2}\.\d{3}$/.test(el.textContent))) {
+                    fail('Alert time is missing a timestamp in the default format');
+                }
+            });
+            const console = panel.columns.indexOf('Console');
+            if (console >= 0 && !heartbeatOnly && !columns[console].some(el => el.textContent.startsWith('https://'))) {
+                fail('recent table has no console links');
+            }
+            if ([...view.querySelectorAll('text')].some(el => outside(el, view))) {
+                fail('table overflows its panel');
+            }
+            continue;
+        }
         if (heartbeatOnly && !panel.hasHeartbeat) {
             if (panel.kind === 'vega') {
                 if (tile.querySelector('.mark-rect.role-mark path, .mark-rect.role-mark rect')) {
@@ -98,7 +147,7 @@ CHECK_PANELS = r"""({panels, errorSelector, heartbeatOnly}) => {
                 fail('legend overflows its panel or clips a label');
             }
         }
-        const isTable = ['table', 'recent', 'search'].includes(panel.kind);
+        const isTable = ['table', 'search'].includes(panel.kind);
         if (!isTable) {
             const marks = [...tile.querySelectorAll(
                 'rect[data-label], .mark-rect.role-mark path, .mark-rect.role-mark rect'
@@ -126,9 +175,6 @@ CHECK_PANELS = r"""({panels, errorSelector, heartbeatOnly}) => {
         const grid = tile.querySelector('.euiDataGrid, table');
         const headers = grid ? [...grid.querySelectorAll('[role="columnheader"], th')] : [];
         const rows = grid ? [...grid.querySelectorAll('[role="gridcell"], tbody tr')].filter(visible) : [];
-        if (!heartbeatOnly && panel.kind === 'recent' && !grid?.querySelector('a[href^="https://"]')) {
-            fail('recent table has no console links');
-        }
         if (!rows.length) {
             fail('table has no data rows');
             continue;
@@ -178,6 +224,26 @@ CHECK_PANELS = r"""({panels, errorSelector, heartbeatOnly}) => {
 }"""
 
 
+def open_wazuh_app():
+    """Sign in through the login page and open the Wazuh app's home page once,
+    as an administrator does, so that its health check runs."""
+    base = os.environ["WAZUH_DASHBOARD_URL"]
+    with sync_playwright() as playwright, playwright.chromium.launch() as browser:
+        context = browser.new_context(ignore_https_errors=True, viewport={"width": VIEWPORT_WIDTH, "height": 1200})
+        page = context.new_page()
+        page.goto(base + "/app/login", wait_until="domcontentloaded", timeout=60000)
+        page.fill('[data-test-subj="user-name"]', os.environ["WAZUH_INDEXER_ADMIN_USER"])
+        page.fill('[data-test-subj="password"]', os.environ["WAZUH_INDEXER_ADMIN_PASSWORD"])
+        page.click('[data-test-subj="submit"]')
+        page.wait_for_url(re.compile(r".*/app/(?!login).*"), timeout=60000)
+        # The health check creates the pattern (POST) or refreshes its fields (PUT).
+        refreshed = re.compile(r"/api/saved_objects/index-pattern/wazuh-alerts-(\*|%2A)(\?.*)?$")
+        with page.expect_response(lambda r: r.request.method == "PUT" and refreshed.search(r.url) and r.ok,
+                                  timeout=120000):
+            page.goto(base + "/app/wz-home", wait_until="domcontentloaded", timeout=60000)
+        context.close()
+
+
 def open_dashboard(page, base, title, time_range):
     # The dashboard app can show its index before it handles a view URL on
     # the first visit. Wait for the list and follow the saved dashboard link.
@@ -204,17 +270,20 @@ def panel_specs(objects, board):
             kind = vis["type"]
             legend = kind == "histogram" and len(vis["aggs"]) > 2
             if kind == "table":
-                fields = {"timestamp", "rule.description", "data.neodesk.event.id", "data.neodesk.device.name"}
-                if obj["id"] == "neodesk-latest-events":
-                    fields.add("data.neodesk.event.type")
-                if obj["id"] == "neodesk-alerts-by-installation":
-                    fields.update({"data.neodesk.server.instance", "data.neodesk.server.url"})
+                fields = {"rule.description", "data.neodesk.server.instance", "data.neodesk.server.url"}
                 checked_columns = [agg["params"]["customLabel"] for agg in vis["aggs"]
-                                       if agg["params"].get("field") in fields]
+                                   if agg["params"].get("field") in fields]
                 columns = [agg["params"]["customLabel"] for schema in ("bucket", "metric")
                            for agg in vis["aggs"] if agg["schema"] == schema]
-                if any(agg["type"] == "max" for agg in vis["aggs"]):
-                    kind = "recent"
+            elif kind == "vega":
+                spec = json.loads(vis["params"]["spec"])
+                headers = [mark for mark in spec.get("marks", []) if mark.get("name", "").startswith("header-")]
+                if headers:
+                    kind = "vegatable"
+                    columns = [mark["encode"]["update"]["text"]["value"] for mark in headers]
+                    # Times, rules, devices and event types must show in full.
+                    checked_columns = [label for label in columns
+                                       if label in {"Alert time", "Rule", "Device", "Event"}]
         specs.append({"kind": kind, "title": attrs["title"], "legend": legend, "columns": columns,
                       "checkedColumns": checked_columns, "hasHeartbeat": obj["id"] in {
                           "neodesk-events-over-time", "neodesk-alert-levels", "neodesk-alerts-by-installation",
@@ -300,6 +369,15 @@ def verify_browser(objects, dashboard, start, end, *, heartbeat_url=None):
                     args = {"panels": panels, "errorSelector": PANEL_ERROR, "heartbeatOnly": heartbeat_url is not None}
                     page.wait_for_function(PANELS_READY, arg=args, timeout=60000)
                     problems = page.evaluate(CHECK_PANELS, args)
+                    if not heartbeat_url and theme == "light":
+                        # The time column must fit on narrower and wider screens too.
+                        for width in OTHER_WIDTHS:
+                            page.set_viewport_size({"width": width, "height": 1200})
+                            page.wait_for_timeout(1500)
+                            page.wait_for_function(PANELS_READY, arg=args, timeout=60000)
+                            problems += [f"{problem} at {width} px" for problem in page.evaluate(CHECK_PANELS, args)]
+                        page.set_viewport_size({"width": VIEWPORT_WIDTH, "height": 1200})
+                        page.wait_for_timeout(1500)
                     if problems or errors:
                         failures.extend(f"{obj['id']} ({theme}): {problem}" for problem in problems + errors)
                     else:

@@ -7,8 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"maps"
-	"slices"
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
@@ -57,7 +55,9 @@ type fields struct {
 	metadata  map[string]string
 	catalogue map[string]catalogue.Field
 	values    map[string]map[string]bool
-	used      map[string]struct{}
+	// mapped holds the alert fields that are in the index mapping, and so
+	// in Wazuh's saved index pattern, from the first NeoDesk alert on.
+	mapped map[string]bool
 }
 
 func panelFields() fields {
@@ -65,8 +65,32 @@ func panelFields() fields {
 		metadata:  map[string]string{timestamp: "date", ruleGroup: "keyword", ruleID: "keyword", ruleDescription: "keyword", ruleLevel: "number"},
 		catalogue: make(map[string]catalogue.Field),
 		values:    map[string]map[string]bool{eventType: {}, category: {}, action: {}},
-		used:      make(map[string]struct{}),
+		mapped:    make(map[string]bool),
 	}
+	for name := range f.metadata {
+		f.mapped[name] = true
+	}
+	// The connection's arrival check sends a heartbeat before anything
+	// else, so its fields are mapped wherever NeoDesk alerts are.
+	heartbeat, ok := catalogue.Lookup(catalogue.Event, "integration.heartbeat")
+	if !ok {
+		panic("dashboards: the catalogue has no heartbeat row")
+	}
+	var event map[string]any
+	if err := json.Unmarshal(catalogue.Sample(heartbeat), &event); err != nil {
+		panic(err)
+	}
+	var walk func(prefix string, v any)
+	walk = func(prefix string, v any) {
+		if object, ok := v.(map[string]any); ok {
+			for key, child := range object {
+				walk(prefix+"."+key, child)
+			}
+			return
+		}
+		f.mapped[prefix] = true
+	}
+	walk("data", event)
 	for _, field := range catalogue.Fields() {
 		f.catalogue[field.Path] = field
 		if len(field.Values) != 0 {
@@ -109,13 +133,27 @@ func (f fields) require(path string, allowed ...string) (string, error) {
 	}
 	for _, want := range allowed {
 		if kind == want {
-			if !ok {
-				f.used[name] = struct{}{}
-			}
 			return name, nil
 		}
 	}
 	return "", fmt.Errorf("field %q has type %s, expected %v", path, kind, allowed)
+}
+
+// aggregatable returns the alert field of a path that a standard
+// visualization can aggregate on: one that is never missing from the
+// saved index pattern.
+func (f fields) aggregatable(path string, allowed ...string) (string, error) {
+	name, err := f.require(path, allowed...)
+	if err == nil && !f.mapped[name] {
+		err = fmt.Errorf("field %q is missing from the index pattern until Wazuh indexes an alert that carries it; use a Vega table", name)
+	}
+	return name, err
+}
+
+// lucene quotes a value for a Lucene query. A Lucene query on a field the
+// index pattern lacks matches nothing, where KQL can match other fields.
+func lucene(value string) string {
+	return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(value) + `"`
 }
 
 func (f fields) clause(c condition) (properties, error) {
@@ -219,15 +257,15 @@ func (f fields) visualization(p panel) (properties, error) {
 				if _, err := f.clause(oneOf(b.field, series.value)); err != nil {
 					return nil, err
 				}
-				value := fmt.Sprintf("%q", series.value)
+				value := lucene(series.value)
 				values = append(values, value)
 				named = append(named, properties{"label": series.label, "input": properties{
-					"language": "kuery", "query": field + ": " + value,
+					"language": "lucene", "query": field + ":" + value,
 				}})
 			}
 			if b.other != "" {
 				named = append(named, properties{"label": b.other, "input": properties{
-					"language": "kuery", "query": "not " + field + ": (" + strings.Join(values, " or ") + ")",
+					"language": "lucene", "query": "NOT " + field + ":(" + strings.Join(values, " OR ") + ")",
 				}})
 			}
 			aggs = append(aggs, properties{"id": fmt.Sprint(i + 2), "enabled": true, "type": b.kind,
@@ -240,7 +278,7 @@ func (f fields) visualization(p panel) (properties, error) {
 		default:
 			return nil, fmt.Errorf("unsupported aggregation %q", b.kind)
 		}
-		field, err := f.require(b.field, allowed...)
+		field, err := f.aggregatable(b.field, allowed...)
 		if err != nil {
 			return nil, err
 		}
@@ -253,7 +291,7 @@ func (f fields) visualization(p panel) (properties, error) {
 }
 
 func (f fields) topHit(id string, c column) (properties, error) {
-	field, err := f.require(c.field, "keyword", "number", "date")
+	field, err := f.aggregatable(c.field, "keyword", "number", "date")
 	if err != nil {
 		return nil, err
 	}
@@ -263,30 +301,6 @@ func (f fields) topHit(id string, c column) (properties, error) {
 	}, nil
 }
 
-// Group by the event identifier so that two alerts processed in the same
-// millisecond still get individual rows. Duplicate deliveries of one event
-// occupy one row, showing the most recent copy.
-func (f fields) recentTable(p panel) (properties, error) {
-	event, err := f.require(eventID, "keyword")
-	if err != nil {
-		return nil, err
-	}
-	aggs := []properties{
-		{"id": "time", "enabled": true, "type": "max", "schema": "metric",
-			"params": properties{"field": timestamp, "customLabel": "Alert time"}},
-		{"id": "event", "enabled": true, "type": "terms", "schema": "bucket",
-			"params": properties{"field": event, "size": p.pageSize, "orderBy": "time", "order": "desc", "customLabel": "Event ID"}},
-	}
-	for i, c := range p.columns {
-		agg, err := f.topHit(fmt.Sprint(i+1), c)
-		if err != nil {
-			return nil, err
-		}
-		aggs = append(aggs, agg)
-	}
-	return properties{"title": p.title, "type": "table", "params": properties{"perPage": p.pageSize}, "aggs": aggs}, nil
-}
-
 // hourChart groups hourly date buckets in the browser so that it does not
 // need a scripted field on the site's index pattern.
 func (f fields) hourChart(p panel, filters []properties) (properties, error) {
@@ -294,20 +308,9 @@ func (f fields) hourChart(p panel, filters []properties) (properties, error) {
 	if err != nil {
 		return nil, err
 	}
-	contextFilters := []any{
-		"%dashboard_context-filter_clause%",
-		properties{"range": properties{field: properties{"%timefilter%": true}}},
-	}
-	for _, filter := range filters {
-		contextFilters = append(contextFilters, filter)
-	}
-	search := properties{"size": 0, "query": properties{"bool": properties{
-		"filter": contextFilters, "must": []string{"%dashboard_context-must_clause%"},
-		"must_not": []string{"%dashboard_context-must_not_clause%"},
-	}}}
-	search["aggs"] = properties{"hours": properties{"date_histogram": properties{
+	search := contextSearch(filters, properties{"hours": properties{"date_histogram": properties{
 		"field": field, "fixed_interval": "1h", "time_zone": "UTC", "min_doc_count": 1,
-	}}}
+	}}})
 	spec := properties{
 		"$schema": "https://vega.github.io/schema/vega-lite/v5.json",
 		"config":  properties{"kibana": properties{"renderer": "svg"}},
@@ -336,6 +339,23 @@ func (f fields) hourChart(p panel, filters []properties) (properties, error) {
 		return nil, err
 	}
 	return properties{"title": p.title, "type": "vega", "params": properties{"spec": string(rawSpec)}, "aggs": []any{}}, nil
+}
+
+// needsVega reports a table of terms whose rows or latest values come from
+// a field the saved index pattern can lack.
+func (f fields) needsVega(p panel) bool {
+	if len(p.buckets) != 1 || p.buckets[0].kind != "terms" {
+		return false
+	}
+	for _, path := range []string{p.buckets[0].field, p.latest.field} {
+		if path == "" {
+			continue
+		}
+		if name, err := f.require(path, "keyword", "number", "date"); err == nil && !f.mapped[name] {
+			return true
+		}
+	}
+	return false
 }
 
 func (f fields) savedPanel(p panel) (object, error) {
@@ -390,9 +410,11 @@ func (f fields) savedPanel(p panel) (object, error) {
 	var vis properties
 	switch {
 	case len(p.columns) != 0:
-		vis, err = f.recentTable(p)
+		vis, err = f.recentTable(p, clauses)
 	case p.hours:
 		vis, err = f.hourChart(p, clauses)
+	case f.needsVega(p):
+		vis, err = f.termTable(p, clauses)
 	default:
 		vis, err = f.visualization(p)
 	}
@@ -423,14 +445,7 @@ func panelUI(p panel) properties {
 			widths[0]["width"] = 325
 		}
 	case len(p.columns) != 0:
-		// The grid shows the Event ID bucket before the Alert time metric.
-		// Leave room for Wazuh's default MMM D, YYYY @ HH:mm:ss.SSS.
-		widths = []properties{{"colIndex": 0, "width": 326}, {"colIndex": 1, "width": 220}}
-		for i, column := range p.columns {
-			if column.width > 0 {
-				widths = append(widths, properties{"colIndex": i + 2, "width": column.width})
-			}
-		}
+		return properties{}
 	case len(p.buckets) == 1 && p.buckets[0].kind == "date_histogram":
 		return properties{"vis": properties{"colors": map[string]string{
 			"Count": chartPalette[0], "Alerts": chartPalette[0], p.count: chartPalette[0],
@@ -452,7 +467,7 @@ func panelUI(p panel) properties {
 	return properties{"vis": properties{"columnsWidth": widths}}
 }
 
-func savedBoard(b board, refs []reference) (object, error) {
+func (f fields) savedBoard(b board, refs []reference) (object, error) {
 	var panels []properties
 	x, y, rowHeight := 0, 0, 0
 	for i, p := range b.panels {
@@ -460,9 +475,13 @@ func savedBoard(b board, refs []reference) (object, error) {
 		switch {
 		case p.hours:
 			w, h = 48, 10
+		case p.pageSize > 0 && (len(p.columns) != 0 || f.needsVega(p)):
+			// A grid unit is 28 px with margins. A Vega table needs the
+			// panel title, its header row and its rows.
+			h = (52 + tableRow*(p.pageSize+1) + 27) / 28
 		case p.pageSize > 0:
-			// A grid unit is 28 px with margins. Native rows use 34 px
-			// and the panel title, toolbar, header and pager need their own space.
+			// Native rows use 34 px and the panel title, toolbar, header
+			// and pager need their own space.
 			h = (154 + 34*p.pageSize + 27) / 28
 		}
 		if p.wide || len(p.columns) != 0 {
@@ -494,10 +513,8 @@ func savedBoard(b board, refs []reference) (object, error) {
 	}, nil
 }
 
-// Write writes one saved object per line and returns the decoded fields the
-// objects use. The installer uses the field names to extend the tenant's
-// saved index pattern before those fields appear in the alerts index.
-func Write(w io.Writer) ([]string, error) {
+// Write writes one saved object per line, in a stable order.
+func Write(w io.Writer) error {
 	f := panelFields()
 	enc := json.NewEncoder(w)
 	enc.SetEscapeHTML(false)
@@ -506,20 +523,20 @@ func Write(w io.Writer) ([]string, error) {
 		for i, p := range b.panels {
 			obj, err := f.savedPanel(p)
 			if err != nil {
-				return nil, fmt.Errorf("%s / %s: %w", b.title, p.title, err)
+				return fmt.Errorf("%s / %s: %w", b.title, p.title, err)
 			}
 			if err := enc.Encode(obj); err != nil {
-				return nil, err
+				return err
 			}
 			refs = append(refs, reference{Name: fmt.Sprintf("panel_%d", i), Type: obj.Type, ID: obj.ID})
 		}
-		obj, err := savedBoard(b, refs)
+		obj, err := f.savedBoard(b, refs)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if err := enc.Encode(obj); err != nil {
-			return nil, err
+			return err
 		}
 	}
-	return slices.Sorted(maps.Keys(f.used)), nil
+	return nil
 }

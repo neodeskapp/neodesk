@@ -7,21 +7,20 @@ usage() {
     cat <<'HELP'
 Usage: import.sh --url URL --user USER [--password-file FILE] [--tenant TENANT]
                  [--cacert FILE] [--ssl-no-revoke] [--allow-http]
-                 [--skip-index-pattern-fields] [--link-format | --remove]
+                 [--link-format | --remove]
 
 Reads one password line from stdin by default. Import replaces the saved
 objects with the same IDs in the selected tenant and removes retired
-NeoDesk objects. Import adds missing NeoDesk fields to the saved alerts index
-pattern unless you pass --skip-index-pattern-fields. --link-format sets the
-NeoDesk link formatter. --ssl-no-revoke disables revocation checks in curl
-when it uses Windows Schannel.
+NeoDesk objects. --link-format also sets the NeoDesk link formatter on the
+existing alerts index pattern. --ssl-no-revoke disables revocation checks in
+curl when it uses Windows Schannel.
 HELP
 }
 
 die() { echo "import.sh: $*" >&2; exit 1; }
 
 url="" user="" password_file="" tenant="" cacert=""
-allow_http=false remove=false link_format=false skip_fields=false ssl_no_revoke=false
+allow_http=false remove=false link_format=false ssl_no_revoke=false
 while (($#)); do
     case "$1" in
         --url|--user|--password-file|--tenant|--cacert)
@@ -35,7 +34,6 @@ while (($#)); do
             esac
             shift ;;
         --allow-http) allow_http=true ;;
-        --skip-index-pattern-fields) skip_fields=true ;;
         --ssl-no-revoke) ssl_no_revoke=true ;;
         --remove) remove=true ;;
         --link-format) link_format=true ;;
@@ -145,18 +143,16 @@ if [[ "$status" == 404 ]]; then
 fi
 successful
 
-fields_file=""
-"$skip_fields" || fields_file="$here/index-pattern-fields.txt"
-if [[ -n "$fields_file" ]] || "$link_format"; then
-    "$python" "$helper" pattern-update "$response" "$fields_file" "$link_format" > "$tmp/pattern-update"
-    if [[ -s "$tmp/pattern-update" ]]; then
-        request PUT "$index_path" --header 'Content-Type: application/json' --data-binary "@$tmp/pattern-update"
+if "$link_format"; then
+    "$python" "$helper" link-format "$response" > "$tmp/link-format"
+    if [[ -s "$tmp/link-format" ]]; then
+        request PUT "$index_path" --header 'Content-Type: application/json' --data-binary "@$tmp/link-format"
         if [[ "$status" == 409 ]]; then
             die 'The alerts index pattern changed during import. Run the command again.'
         fi
         successful
-        echo "Updated wazuh-alerts-* in the selected tenant"
     fi
+    echo "Set Url format on data.neodesk.link in wazuh-alerts-*"
 fi
 
 request POST '/api/saved_objects/_import?overwrite=true' --form "file=@$ndjson;type=application/ndjson"
