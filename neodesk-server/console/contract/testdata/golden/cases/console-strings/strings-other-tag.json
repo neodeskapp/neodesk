@@ -4359,10 +4359,10 @@
        "why": "Ein Administrator hat diesen Computer gebannt. Deshalb weist der Server ihn ab."
       },
       "device_blocked": {
-       "todo": "Bitte einen Administrator, Sitzungen wieder zuzulassen.",
+       "todo": "Wenn er sich wieder verbinden soll, entsperre ihn hier. Verbinde dich dann neu.",
        "todo_ask": "Bitte einen Administrator, diesen Computer zu entsperren, und verbinde dich dann neu.",
-       "what": "Neue Sitzungen zu {name} sind gesperrt.",
-       "why": "Ein Administrator hat neue Sitzungen zu diesem Computer gesperrt."
+       "what": "{name} ist auf diesem Server gesperrt.",
+       "why": "Seine ID steht auf der Sperrliste des Servers. Deshalb weist der Server ihn ab, auch wenn er an ist."
       },
       "device_blocks_you": {
        "todo": "Bitte jemanden an {name}, die Sperre in den Einstellungen zu entfernen.",
@@ -4529,6 +4529,11 @@
        "todo": "Warte, bis eine andere Sitzung endet, oder frag einen Administrator.",
        "what": "Der Server nimmt gerade keine weiteren Sitzungen an.",
        "why": "Die Zahl der Sitzungen hat die Grenze der Lizenz erreicht."
+      },
+      "sessions_blocked": {
+       "todo": "Bitte einen Administrator, Sitzungen wieder zuzulassen.",
+       "what": "Neue Sitzungen zu {name} sind gesperrt.",
+       "why": "Ein Administrator hat neue Sitzungen zu diesem Computer gesperrt."
       },
       "signin_closed": {
        "todo": "Verbinde dich neu und melde dich noch einmal an. Wenn es wieder passiert, bitte einen Administrator, sich das Protokoll von NeoDesk auf dem Computer anzusehen.",

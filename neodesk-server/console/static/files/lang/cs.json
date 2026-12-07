@@ -9329,9 +9329,9 @@
       "todo_ask": "Požádejte administrátora, aby tento počítač odblokoval, a pak se připojte znovu."
     },
     "device_blocked": {
-      "what": "Nové relace k zařízení {name} jsou blokovány.",
-      "why": "Administrátor zablokoval nové relace k tomuto počítači.",
-      "todo": "Požádejte administrátora, aby relace znovu povolil.",
+      "what": "{name} je na tomto serveru zablokován.",
+      "why": "Jeho ID je na seznamu blokovaných serveru, takže ho server odmítá, i když je zapnutý.",
+      "todo": "Pokud se má znovu připojovat, odblokujte ho zde. Pak se připojte znovu.",
       "todo_ask": "Požádejte administrátora, aby tento počítač odblokoval, a pak se připojte znovu."
     },
     "device_banned": {
@@ -9538,6 +9538,11 @@
       "what": "NeoDesk na {name} je pro tento server příliš starý.",
       "why": "Tento server pro relace povoluje jen novější šifrování a verze v počítači zná jen to staré.",
       "todo": "Aktualizujte NeoDesk na {name} a pak se znovu připojte."
+    },
+    "sessions_blocked": {
+      "what": "Nové relace k zařízení {name} jsou blokovány.",
+      "why": "Administrátor zablokoval nové relace k tomuto počítači.",
+      "todo": "Požádejte administrátora, aby relace znovu povolil."
     }
   },
   "email_change": {

@@ -9285,9 +9285,9 @@
       "todo_ask": "Bir yöneticiden bu bilgisayarın engelini kaldırmasını isteyin, ardından yeniden bağlanın."
     },
     "device_blocked": {
-      "what": "{name} cihazına yeni oturumlar engellendi.",
-      "why": "Bir yönetici bu bilgisayara yeni oturumları engelledi.",
-      "todo": "Bir yöneticiden oturumlara yeniden izin vermesini isteyin.",
+      "what": "{name} bu sunucuda engelli.",
+      "why": "ID'si sunucunun engel listesinde, bu yüzden sunucu onu açık olsa bile reddediyor.",
+      "todo": "Yeniden bağlanması gerekiyorsa engelini burada kaldırın. Ardından yeniden bağlanın.",
       "todo_ask": "Bir yöneticiden bu bilgisayarın engelini kaldırmasını isteyin, ardından yeniden bağlanın."
     },
     "device_banned": {
@@ -9494,6 +9494,11 @@
       "what": "{name} üzerindeki NeoDesk bu sunucu için fazla eski.",
       "why": "Bu sunucu oturumlar için yalnızca yeni şifrelemeye izin veriyor; bilgisayardaki sürüm ise yalnızca eskisini biliyor.",
       "todo": "{name} üzerindeki NeoDesk'i güncelle, sonra yeniden bağlan."
+    },
+    "sessions_blocked": {
+      "what": "{name} cihazına yeni oturumlar engellendi.",
+      "why": "Bir yönetici bu bilgisayara yeni oturumları engelledi.",
+      "todo": "Bir yöneticiden oturumlara yeniden izin vermesini isteyin."
     }
   },
   "email_change": {

@@ -9335,9 +9335,9 @@
       "todo_ask": "Rugați un administrator să deblocheze acest computer, apoi reconectați-vă."
     },
     "device_blocked": {
-      "what": "Sesiunile noi către {name} sunt blocate.",
-      "why": "Un administrator a blocat sesiunile noi către acest computer.",
-      "todo": "Rugați un administrator să permită din nou sesiunile.",
+      "what": "{name} este blocat pe acest server.",
+      "why": "ID-ul său este în lista de blocare a serverului, deci serverul îl refuză, chiar și când este pornit.",
+      "todo": "Dacă trebuie să se conecteze din nou, deblocați-l aici. Apoi reconectați-vă.",
       "todo_ask": "Rugați un administrator să deblocheze acest computer, apoi reconectați-vă."
     },
     "device_banned": {
@@ -9544,6 +9544,11 @@
       "what": "NeoDesk de pe {name} este prea vechi pentru acest server.",
       "why": "Acest server permite pentru sesiuni doar criptarea mai nouă, iar versiunea de pe computer o are doar pe cea veche.",
       "todo": "Actualizează NeoDesk pe {name}, apoi reconectează-te."
+    },
+    "sessions_blocked": {
+      "what": "Sesiunile noi către {name} sunt blocate.",
+      "why": "Un administrator a blocat sesiunile noi către acest computer.",
+      "todo": "Rugați un administrator să permită din nou sesiunile."
     }
   },
   "email_change": {

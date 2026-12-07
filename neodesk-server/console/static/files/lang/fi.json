@@ -9285,9 +9285,9 @@
       "todo_ask": "Pyydä ylläpitäjää poistamaan tämän tietokoneen esto ja yhdistä sitten uudelleen."
     },
     "device_blocked": {
-      "what": "Uudet istunnot laitteeseen {name} on estetty.",
-      "why": "Ylläpitäjä on estänyt uudet istunnot tähän tietokoneeseen.",
-      "todo": "Pyydä ylläpitäjää sallimaan istunnot uudelleen.",
+      "what": "{name} on estetty tällä palvelimella.",
+      "why": "Sen tunnus on palvelimen estolistalla, joten palvelin hylkää sen, vaikka se olisi päällä.",
+      "todo": "Jos sen pitää taas muodostaa yhteys, poista sen esto täällä. Yhdistä sitten uudelleen.",
       "todo_ask": "Pyydä ylläpitäjää poistamaan tämän tietokoneen esto ja yhdistä sitten uudelleen."
     },
     "device_banned": {
@@ -9494,6 +9494,11 @@
       "what": "NeoDesk laitteessa {name} on liian vanha tälle palvelimelle.",
       "why": "Tämä palvelin sallii istunnoille vain uudemman salauksen, ja tietokoneen versio tuntee vain vanhan.",
       "todo": "Päivitä NeoDesk laitteessa {name} ja muodosta sitten yhteys uudelleen."
+    },
+    "sessions_blocked": {
+      "what": "Uudet istunnot laitteeseen {name} on estetty.",
+      "why": "Ylläpitäjä on estänyt uudet istunnot tähän tietokoneeseen.",
+      "todo": "Pyydä ylläpitäjää sallimaan istunnot uudelleen."
     }
   },
   "email_change": {

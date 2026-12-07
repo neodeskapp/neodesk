@@ -9279,9 +9279,9 @@
       "todo_ask": "Vraag een beheerder om deze computer te deblokkeren en maak dan opnieuw verbinding."
     },
     "device_blocked": {
-      "what": "Nieuwe sessies naar {name} zijn geblokkeerd.",
-      "why": "Een beheerder heeft nieuwe sessies naar deze computer geblokkeerd.",
-      "todo": "Vraag een beheerder om sessies weer toe te staan.",
+      "what": "{name} is op deze server geblokkeerd.",
+      "why": "De ID staat op de blokkeerlijst van de server, dus de server weigert hem, ook als hij aanstaat.",
+      "todo": "Als hij weer moet kunnen verbinden, deblokkeer hem dan hier. Maak dan opnieuw verbinding.",
       "todo_ask": "Vraag een beheerder om deze computer te deblokkeren en maak dan opnieuw verbinding."
     },
     "device_banned": {
@@ -9488,6 +9488,11 @@
       "what": "NeoDesk op {name} is te oud voor deze server.",
       "why": "Deze server staat voor sessies alleen de nieuwere versleuteling toe, en de versie op de computer kent alleen de oude.",
       "todo": "Werk NeoDesk op {name} bij en maak dan opnieuw verbinding."
+    },
+    "sessions_blocked": {
+      "what": "Nieuwe sessies naar {name} zijn geblokkeerd.",
+      "why": "Een beheerder heeft nieuwe sessies naar deze computer geblokkeerd.",
+      "todo": "Vraag een beheerder om sessies weer toe te staan."
     }
   },
   "email_change": {

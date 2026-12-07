@@ -9285,9 +9285,9 @@
       "todo_ask": "Hãy nhờ quản trị viên bỏ chặn máy tính này, rồi kết nối lại."
     },
     "device_blocked": {
-      "what": "Các phiên mới đến {name} đã bị chặn.",
-      "why": "Quản trị viên đã chặn các phiên mới đến máy tính này.",
-      "todo": "Hãy yêu cầu quản trị viên cho phép lại các phiên.",
+      "what": "{name} bị chặn trên máy chủ này.",
+      "why": "ID của máy nằm trong danh sách chặn của máy chủ, nên máy chủ từ chối nó, kể cả khi máy đang bật.",
+      "todo": "Nếu máy cần kết nối lại, hãy bỏ chặn ở đây. Sau đó kết nối lại.",
       "todo_ask": "Hãy nhờ quản trị viên bỏ chặn máy tính này, rồi kết nối lại."
     },
     "device_banned": {
@@ -9494,6 +9494,11 @@
       "what": "NeoDesk trên {name} quá cũ đối với máy chủ này.",
       "why": "Máy chủ này chỉ cho phép mã hóa mới hơn cho phiên, còn phiên bản trên máy tính chỉ có loại cũ.",
       "todo": "Cập nhật NeoDesk trên {name}, rồi kết nối lại."
+    },
+    "sessions_blocked": {
+      "what": "Các phiên mới đến {name} đã bị chặn.",
+      "why": "Quản trị viên đã chặn các phiên mới đến máy tính này.",
+      "todo": "Hãy yêu cầu quản trị viên cho phép lại các phiên."
     }
   },
   "email_change": {

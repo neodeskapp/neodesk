@@ -9279,9 +9279,9 @@
       "todo_ask": "Chiedi a un amministratore di sbloccare questo computer, poi ricollegati."
     },
     "device_blocked": {
-      "what": "Le nuove sessioni verso {name} sono bloccate.",
-      "why": "Un amministratore ha bloccato le nuove sessioni verso questo computer.",
-      "todo": "Chiedi a un amministratore di consentire di nuovo le sessioni.",
+      "what": "{name} è bloccato su questo server.",
+      "why": "Il suo ID è nella lista di blocco del server, quindi il server lo rifiuta anche quando è acceso.",
+      "todo": "Se deve potersi collegare di nuovo, sbloccalo qui. Poi ricollegati.",
       "todo_ask": "Chiedi a un amministratore di sbloccare questo computer, poi ricollegati."
     },
     "device_banned": {
@@ -9488,6 +9488,11 @@
       "what": "NeoDesk su {name} è troppo vecchio per questo server.",
       "why": "Questo server consente solo la crittografia più recente per le sessioni, e la versione sul computer ha solo quella vecchia.",
       "todo": "Aggiorna NeoDesk su {name}, poi riconnettiti."
+    },
+    "sessions_blocked": {
+      "what": "Le nuove sessioni verso {name} sono bloccate.",
+      "why": "Un amministratore ha bloccato le nuove sessioni verso questo computer.",
+      "todo": "Chiedi a un amministratore di consentire di nuovo le sessioni."
     }
   },
   "email_change": {

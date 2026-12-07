@@ -9379,9 +9379,9 @@
       "todo_ask": "Poproś administratora o odblokowanie tego komputera, a potem połącz się ponownie."
     },
     "device_blocked": {
-      "what": "Nowe sesje z urządzeniem {name} są zablokowane.",
-      "why": "Administrator zablokował nowe sesje z tym komputerem.",
-      "todo": "Poproś administratora o ponowne zezwolenie na sesje.",
+      "what": "{name} jest zablokowany na tym serwerze.",
+      "why": "Jego ID jest na liście blokad serwera, więc serwer go odrzuca, nawet gdy jest włączony.",
+      "todo": "Jeśli ma się znów łączyć, odblokuj go tutaj. Potem połącz się ponownie.",
       "todo_ask": "Poproś administratora o odblokowanie tego komputera, a potem połącz się ponownie."
     },
     "device_banned": {
@@ -9588,6 +9588,11 @@
       "what": "NeoDesk na {name} jest za stary dla tego serwera.",
       "why": "Ten serwer zezwala w sesjach tylko na nowsze szyfrowanie, a wersja na komputerze zna tylko stare.",
       "todo": "Zaktualizuj NeoDesk na {name}, a potem połącz się ponownie."
+    },
+    "sessions_blocked": {
+      "what": "Nowe sesje z urządzeniem {name} są zablokowane.",
+      "why": "Administrator zablokował nowe sesje z tym komputerem.",
+      "todo": "Poproś administratora o ponowne zezwolenie na sesje."
     }
   },
   "email_change": {

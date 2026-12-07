@@ -9285,9 +9285,9 @@
       "todo_ask": "Bed en administrator om at fjerne blokeringen af denne computer, og opret derefter forbindelse igen."
     },
     "device_blocked": {
-      "what": "Nye sessioner til {name} er blokeret.",
-      "why": "En administrator har blokeret nye sessioner til denne computer.",
-      "todo": "Bed en administrator om at tillade sessioner igen.",
+      "what": "{name} er blokeret på denne server.",
+      "why": "Dens ID står på serverens blokeringsliste, så serveren afviser den, selv når den er tændt.",
+      "todo": "Hvis den skal kunne oprette forbindelse igen, så fjern blokeringen her. Opret derefter forbindelse igen.",
       "todo_ask": "Bed en administrator om at fjerne blokeringen af denne computer, og opret derefter forbindelse igen."
     },
     "device_banned": {
@@ -9494,6 +9494,11 @@
       "what": "NeoDesk på {name} er for gammel til denne server.",
       "why": "Denne server tillader kun den nyere kryptering til sessioner, og versionen på computeren kender kun den gamle.",
       "todo": "Opdater NeoDesk på {name}, og forbind så igen."
+    },
+    "sessions_blocked": {
+      "what": "Nye sessioner til {name} er blokeret.",
+      "why": "En administrator har blokeret nye sessioner til denne computer.",
+      "todo": "Bed en administrator om at tillade sessioner igen."
     }
   },
   "email_change": {

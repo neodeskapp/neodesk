@@ -9285,9 +9285,9 @@
       "todo_ask": "Minta administrator membuka blokir komputer ini, lalu sambungkan ulang."
     },
     "device_blocked": {
-      "what": "Sesi baru ke {name} diblokir.",
-      "why": "Administrator memblokir sesi baru ke komputer ini.",
-      "todo": "Minta administrator untuk mengizinkan sesi lagi.",
+      "what": "{name} diblokir di server ini.",
+      "why": "ID-nya ada di daftar blokir server, jadi server menolaknya, bahkan saat menyala.",
+      "todo": "Jika komputer harus terhubung lagi, buka blokirnya di sini. Lalu sambungkan ulang.",
       "todo_ask": "Minta administrator membuka blokir komputer ini, lalu sambungkan ulang."
     },
     "device_banned": {
@@ -9494,6 +9494,11 @@
       "what": "NeoDesk di {name} terlalu lama untuk server ini.",
       "why": "Server ini hanya mengizinkan enkripsi yang lebih baru untuk sesi, dan versi di komputer hanya punya yang lama.",
       "todo": "Perbarui NeoDesk di {name}, lalu hubungkan lagi."
+    },
+    "sessions_blocked": {
+      "what": "Sesi baru ke {name} diblokir.",
+      "why": "Administrator memblokir sesi baru ke komputer ini.",
+      "todo": "Minta administrator untuk mengizinkan sesi lagi."
     }
   },
   "email_change": {

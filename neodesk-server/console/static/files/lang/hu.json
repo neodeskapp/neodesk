@@ -9285,9 +9285,9 @@
       "todo_ask": "Kérje meg egy rendszergazdát, hogy oldja fel ennek a számítógépnek a tiltását, majd csatlakozzon újra."
     },
     "device_blocked": {
-      "what": "Az új munkamenetek a(z) {name} felé tiltva vannak.",
-      "why": "Egy rendszergazda letiltotta az új munkameneteket erre a számítógépre.",
-      "todo": "Kérje meg egy rendszergazdát, hogy engedélyezze újra a munkameneteket.",
+      "what": "{name} le van tiltva ezen a szerveren.",
+      "why": "Az azonosítója a szerver tiltólistáján van, ezért a szerver elutasítja, még ha be is van kapcsolva.",
+      "todo": "Ha újra csatlakoznia kell, oldja fel itt a tiltását. Ezután csatlakozzon újra.",
       "todo_ask": "Kérje meg egy rendszergazdát, hogy oldja fel ennek a számítógépnek a tiltását, majd csatlakozzon újra."
     },
     "device_banned": {
@@ -9494,6 +9494,11 @@
       "what": "A(z) {name} gépen lévő NeoDesk túl régi ehhez a kiszolgálóhoz.",
       "why": "Ez a kiszolgáló a munkamenetekhez csak az újabb titkosítást engedi, a gépen lévő verzió pedig csak a régit ismeri.",
       "todo": "Frissítsd a NeoDesket a(z) {name} gépen, majd csatlakozz újra."
+    },
+    "sessions_blocked": {
+      "what": "Az új munkamenetek a(z) {name} felé tiltva vannak.",
+      "why": "Egy rendszergazda letiltotta az új munkameneteket erre a számítógépre.",
+      "todo": "Kérje meg egy rendszergazdát, hogy engedélyezze újra a munkameneteket."
     }
   },
   "email_change": {

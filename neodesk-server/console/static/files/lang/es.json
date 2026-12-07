@@ -9279,9 +9279,9 @@
       "todo_ask": "Pida a un administrador que desbloquee este equipo y vuelva a conectarse."
     },
     "device_blocked": {
-      "what": "Las sesiones nuevas a {name} están bloqueadas.",
-      "why": "Un administrador bloqueó las sesiones nuevas a este equipo.",
-      "todo": "Pida a un administrador que vuelva a permitir las sesiones.",
+      "what": "{name} está bloqueado en este servidor.",
+      "why": "Su ID está en la lista de bloqueo del servidor, así que el servidor lo rechaza aunque esté encendido.",
+      "todo": "Si debe volver a conectarse, desbloquéelo aquí. Después, vuelva a conectarse.",
       "todo_ask": "Pida a un administrador que desbloquee este equipo y vuelva a conectarse."
     },
     "device_banned": {
@@ -9488,6 +9488,11 @@
       "what": "NeoDesk en {name} es demasiado antiguo para este servidor.",
       "why": "Este servidor solo permite el cifrado más reciente para las sesiones, y la versión del equipo solo tiene el antiguo.",
       "todo": "Actualiza NeoDesk en {name} y vuelve a conectar."
+    },
+    "sessions_blocked": {
+      "what": "Las sesiones nuevas a {name} están bloqueadas.",
+      "why": "Un administrador bloqueó las sesiones nuevas a este equipo.",
+      "todo": "Pida a un administrador que vuelva a permitir las sesiones."
     }
   },
   "email_change": {

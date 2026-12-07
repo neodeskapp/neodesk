@@ -9285,9 +9285,9 @@
       "todo_ask": "Be en administrator fjerne blokkeringen av denne datamaskinen, og koble deretter til igjen."
     },
     "device_blocked": {
-      "what": "Nye økter til {name} er blokkert.",
-      "why": "En administrator har blokkert nye økter til denne datamaskinen.",
-      "todo": "Be en administrator om å tillate økter igjen.",
+      "what": "{name} er blokkert på denne serveren.",
+      "why": "ID-en står på serverens blokkeringsliste, så serveren avviser den, selv når den er på.",
+      "todo": "Hvis den skal kunne koble til igjen, fjern blokkeringen her. Koble deretter til igjen.",
       "todo_ask": "Be en administrator fjerne blokkeringen av denne datamaskinen, og koble deretter til igjen."
     },
     "device_banned": {
@@ -9494,6 +9494,11 @@
       "what": "NeoDesk på {name} er for gammel for denne serveren.",
       "why": "Denne serveren tillater bare den nyere krypteringen for økter, og versjonen på datamaskinen har bare den gamle.",
       "todo": "Oppdater NeoDesk på {name}, og koble til på nytt."
+    },
+    "sessions_blocked": {
+      "what": "Nye økter til {name} er blokkert.",
+      "why": "En administrator har blokkert nye økter til denne datamaskinen.",
+      "todo": "Be en administrator om å tillate økter igjen."
     }
   },
   "email_change": {

@@ -9279,9 +9279,9 @@
       "todo_ask": "Bitte einen Administrator, diesen Computer zu entsperren, und verbinde dich dann neu."
     },
     "device_blocked": {
-      "what": "Neue Sitzungen zu {name} sind gesperrt.",
-      "why": "Ein Administrator hat neue Sitzungen zu diesem Computer gesperrt.",
-      "todo": "Bitte einen Administrator, Sitzungen wieder zuzulassen.",
+      "what": "{name} ist auf diesem Server gesperrt.",
+      "why": "Seine ID steht auf der Sperrliste des Servers. Deshalb weist der Server ihn ab, auch wenn er an ist.",
+      "todo": "Wenn er sich wieder verbinden soll, entsperre ihn hier. Verbinde dich dann neu.",
       "todo_ask": "Bitte einen Administrator, diesen Computer zu entsperren, und verbinde dich dann neu."
     },
     "device_banned": {
@@ -9488,6 +9488,11 @@
       "what": "NeoDesk auf {name} ist für diesen Server zu alt.",
       "why": "Dieser Server lässt für Sitzungen nur die neuere Verschlüsselung zu, und die Version auf dem Computer kennt nur die alte.",
       "todo": "Aktualisiere NeoDesk auf {name} und verbinde dich dann neu."
+    },
+    "sessions_blocked": {
+      "what": "Neue Sitzungen zu {name} sind gesperrt.",
+      "why": "Ein Administrator hat neue Sitzungen zu diesem Computer gesperrt.",
+      "todo": "Bitte einen Administrator, Sitzungen wieder zuzulassen."
     }
   },
   "email_change": {
