@@ -11,7 +11,7 @@ neodeskapp/neodesk; the client side in neodeskapp/hbb_common (the nudge
 message) and neodeskapp/neodesk-client. This file is the whole contract: a
 client built from it alone must work with the server.
 
-Version 4, 2026-12-07.
+Version 7, 2026-12-07.
 
 Words: "device" is the NeoDesk client on one
 computer (Desktop, Companion with `companion=Y`, Headless). "Sealed answer"
@@ -53,7 +53,10 @@ it runs with: isolation and screen lock need the privileged process
 roll-back. Desktops on Linux and macOS don't list
 `response_block_sessions_v1`: the signed-in person owns what would enforce
 it, so the server blocks on its side alone there (5.1). On Linux a system
-without nftables doesn't list `response_isolate_v1` (5.2).
+without nftables doesn't list `response_isolate_v1` (5.2). Not built yet
+(#977): isolation and screen lock on macOS, the message window on Linux
+and macOS, and isolation on a Linux desktop; those builds don't list the
+capability.
 
 What the server does for a device that lacks one:
 
@@ -383,8 +386,13 @@ except the allow list (5.3) and these, which don't depend on the server:
 Means: the platform's own (Windows Filtering Platform or Windows Firewall
 rules in a group of NeoDesk's own, macOS `pf` with an anchor of NeoDesk's
 own, Linux `nftables` with a table of NeoDesk's own; a Linux system
-without nftables doesn't offer isolation). Removing isolation removes
-exactly what NeoDesk added. Traffic of virtual machines on a plain bridge
+without nftables doesn't offer isolation). On Windows the isolation counts
+only when its rules are in force in the active policy store, cover every
+protocol, and cut the connections that were open before it; where firewall
+rules can't do that, the device uses Windows Filtering Platform filters
+that can. On Linux a unit ordered before `network-pre.target` loads the
+saved rules at boot, so there is no open window before the service starts.
+Removing isolation removes exactly what NeoDesk added. Traffic of virtual machines on a plain bridge
 and of macvlan or ipvlan containers on the device doesn't pass the
 device's own filter and isn't covered.
 The rules survive a restart (5, "survives a restart"). While isolated the
