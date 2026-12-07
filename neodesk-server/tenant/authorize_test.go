@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"os"
 	"path/filepath"
 	"testing"
@@ -18,6 +19,9 @@ import (
 // history record is out of every organization's reach, an owned one only in
 // its owner's, and a platform operation needs a reviewed grant.
 func TestAuthorizerOnBackfilledOwnership(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	storetest.Each(t, func(t *testing.T, sdb *store.DB) {
 		storetest.Prepare(t, sdb, storetest.GoServerFirst)
 		ctx := context.Background()

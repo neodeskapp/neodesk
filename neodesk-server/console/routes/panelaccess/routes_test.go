@@ -3,6 +3,7 @@ package panelaccess_test
 import (
 	"context"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"strings"
 	"testing"
 
@@ -91,6 +92,9 @@ func eachDB(t *testing.T, fn func(t *testing.T, w *routetest.World)) {
 }
 
 func TestCatalogAndEffective(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	eachDB(t, func(t *testing.T, w *routetest.World) {
 		catalog, err := json.Marshal(access.GetCatalog())
 		if err != nil {

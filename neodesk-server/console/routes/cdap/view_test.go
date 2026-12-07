@@ -1,6 +1,7 @@
 package cdap_test
 
 import (
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"net/http"
 	"testing"
 
@@ -13,6 +14,9 @@ import (
 // it gets 403 before the API server is asked; one with it gets the API
 // server's answer (BUGS L393).
 func TestReadingNeedsViewIoTDevices(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	w := proxytest.NewWorld(t, withScope(t, map[int64][]string{6: {"dev-1"}}))
 	ok := &proxytest.Answer{Status: 200, Type: "application/json", Body: `{"ok":true}`}
 	paths := []string{

@@ -4,6 +4,7 @@ import (
 	"compress/gzip"
 	"context"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"io"
 	"net/http"
 	"strings"
@@ -82,6 +83,9 @@ func (a *scopeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // no task, workflow run or scan on D2, and reads nothing of D2. The admin
 // sees and does everything.
 func TestFleetKeepsToTheDeviceScope(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		api := &scopeAPI{}
 		restricted := func(cfg *config.Config) { cfg.DeviceScopeDefault = "restricted" }

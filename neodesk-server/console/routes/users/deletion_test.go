@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"net/http"
 	"strings"
 	"testing"
@@ -149,6 +150,9 @@ func TestDeleteWithoutHandOver(t *testing.T) {
 // disabled, as its sessions and client sign-ins end; enabled again, the
 // token works again.
 func TestDisableStopsAPITokens(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	w := routetest.New(t, routetest.Options{})
 	op := routetest.RoleIDs["operator"]
 	creator := admintoken.Creator{ID: op, Username: "e2e_operator", Holds: func(string) bool { return true }}

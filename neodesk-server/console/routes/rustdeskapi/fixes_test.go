@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"net/http"
 	"strings"
 	"testing"
@@ -69,6 +70,9 @@ func TestAuditReadsAskForAuditView(t *testing.T) {
 // the overrides of its role; any other account gets the empty list, as a
 // pro account does (L52).
 func TestUserGroupsAskForUserView(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := routetest.New(t, routetest.Options{DB: db})
 		mustExec(t, db, `INSERT INTO user_groups (guid, name, note, team_id) VALUES ('ug-support', 'Support', '', '')`)

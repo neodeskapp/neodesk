@@ -2,6 +2,7 @@ package permissions_test
 
 import (
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"reflect"
 	"strings"
 	"testing"
@@ -56,6 +57,9 @@ const requires = `{` +
 	`}`
 
 func TestGuards(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	api := routetest.NewAPI()
 	api.On("GET /api/roles", 200, `{"roles":[],"all_permissions":[]}`)
 	api.On("GET /api/roles/operator/permissions", 200, `{"role":"operator","permissions":[]}`)

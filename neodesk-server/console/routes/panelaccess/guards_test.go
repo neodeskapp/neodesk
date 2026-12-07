@@ -2,6 +2,7 @@ package panelaccess_test
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -23,6 +24,9 @@ import (
 // group's routes without the pipeline: the guards then decide by the
 // role's built-in permissions.
 func TestGuards(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	db := storetest.Migrated(t)
 	ctx := context.Background()
 	ids := map[string]int64{"admin": 1, "operator": 5, "viewer": 6}

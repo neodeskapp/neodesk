@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"net/http"
 	"slices"
 	"strings"
@@ -265,6 +266,9 @@ func makeToken(t *testing.T, w *routetest.World, id int64, username, name string
 // change; the audit entry is about the account. A token of another
 // account is not found through this one.
 func TestTheUsersPageRevokesTokens(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	storetest.Each(t, func(t *testing.T, db *store.DB) {
 		w := world(t, storetest.Prepare(t, db, storetest.GoServerFirst), routetest.Options{})
 		admin := w.As("admin")

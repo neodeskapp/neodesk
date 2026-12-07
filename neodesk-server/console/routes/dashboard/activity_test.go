@@ -3,6 +3,7 @@ package dashboard
 import (
 	"context"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"strings"
 	"testing"
 
@@ -13,6 +14,9 @@ import (
 const noEvents = `{"success":true,"events":[]}`
 
 func TestActivityNeedsAuditView(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	w := newWorld(t, nil, nil)
 	w.api.set("/api/audit/events", `{"events":[{"action":"x"}]}`)
 	// guest_issuer has device.view but not audit.view

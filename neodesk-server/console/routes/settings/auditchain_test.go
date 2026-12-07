@@ -3,6 +3,7 @@ package settings_test
 import (
 	"context"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"net/http"
 	"strings"
 	"testing"
@@ -102,6 +103,9 @@ func TestAuditVerifyAnswersTheFirstEntryThatDoesNotFit(t *testing.T) {
 // the security audit section. The retention stays a change for
 // server.config.
 func TestTheChainCheckIsForAdmins(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := chainedSite(t, db, routetest.Overrides{
 			"operator":     {"audit.verify": true},

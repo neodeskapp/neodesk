@@ -2,6 +2,7 @@ package activity_test
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"strings"
 	"testing"
 
@@ -34,6 +35,9 @@ import (
 // The steps the bug fixes change are listed in activityFixes, checked by
 // adjusted and checkedWindows, or changed by withoutCopies (fixes_test.go).
 func TestNodeAnswers(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := replay.NewWorld(t, db, nil)
 		guarded, elsewhere, slashes, renames, numbers, recounts, refused, respelled := 0, 0, 0, 0, 0, 0, 0, 0

@@ -1,6 +1,7 @@
 package fleet_test
 
 import (
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -50,6 +51,9 @@ var fixes = slices.Concat(proxytest.Fixes("FL4",
 // TestVectors replays what routes/fleet.routes.js of the Node console
 // answered and asked the API server (testdata/vectors.json).
 func TestVectors(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	proxytest.Replay(t, filepath.Join("testdata", "vectors.json"), register, fixes...)
 }
 
@@ -106,6 +110,9 @@ func TestRegisteredRoutes(t *testing.T) {
 // is taken only as one text; a list or an object is refused with 400
 // "Invalid <param>" before any call (BUGS.md FL2).
 func TestListFiltersThatAreNoText(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	w := proxytest.NewWorld(t, register)
 	operator := &proxytest.Account{UserID: 5}
 	operator.User.Username, operator.User.Role = "e2e_operator", "operator"

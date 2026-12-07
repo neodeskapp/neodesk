@@ -2,6 +2,7 @@ package activity_test
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"net/http"
 	"strings"
 	"testing"
@@ -16,6 +17,9 @@ import (
 // apps of a device outside its scope; the viewer, whose scope has C, and
 // the admin read them (BUGS RV61).
 func TestReadRoutesKeepToTheScope(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		api := routetest.NewAPI()
 		api.Fallback = func(c routetest.Call) routetest.Reply {

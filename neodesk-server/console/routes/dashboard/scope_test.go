@@ -2,6 +2,7 @@ package dashboard_test
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"net/http"
 	"strings"
 	"testing"
@@ -17,6 +18,9 @@ import (
 // something that is no device (a setting), stay. The
 // viewer, whose scope has every device, gets all of them (BUGS RV64).
 func TestFeedAndCountsKeepToTheScope(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		api := routetest.NewAPI()
 		api.Fallback = func(c routetest.Call) routetest.Reply {

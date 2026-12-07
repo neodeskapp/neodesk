@@ -2,6 +2,7 @@ package commercialization_test
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"slices"
 	"strings"
 	"testing"
@@ -22,6 +23,9 @@ import (
 // device_ids (L48). One session with its breakdown is refused for another
 // device's session. The admin gets the API server's answers as they are.
 func TestBillingKeepsToTheDeviceScope(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	sessions := `{"sessions":[{"id":"s1","device_id":"a","status":"pending_report"},{"id":"s2","device_id":"b","status":"pending_report"},{"id":"s3","device_id":"c","status":"closed"}]}`
 	api := routetest.NewAPI()
 	api.On("GET /api/peers", 200, `[{"id":"a"},{"id":"b"},{"id":"c"}]`)

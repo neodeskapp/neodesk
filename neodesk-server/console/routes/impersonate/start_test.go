@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/noderoles"
 	"net/http"
 	"strings"
 	"testing"
@@ -136,6 +137,9 @@ func TestStartRefusesAWiderPanelAccess(t *testing.T) {
 // device outside them. (The operator gets user.edit too: Sign in as asks
 // the users section at write, A274.)
 func TestStartRefusesAWiderDeviceScope(t *testing.T) {
+	// Node's role table (internal/noderoles): the operator and viewer here
+	// have the rights they had before the technician role was narrowed
+	noderoles.Use(t)
 	w, _ := newWorld(t, options{
 		roles: routetest.Overrides{"operator": {"user.impersonate": true, "user.edit": true}},
 		env:   map[string]string{"DEVICE_SCOPE_DEFAULT": "restricted"},
