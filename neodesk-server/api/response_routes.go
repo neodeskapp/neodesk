@@ -161,6 +161,14 @@ func (s *Server) responseCapabilities(deviceID string) map[string]any {
 // the device confirmed it, "pending" before, "may_have_rolled_back" when
 // the device never confirmed it and hasn't been heard of for the roll-back
 // window, "none" without one.
+// reportedBefore reports whether a report that came in at reportAt is
+// older than since (both stored times); true when either can't be read.
+func reportedBefore(reportAt, since string) bool {
+	at, err := time.Parse(time.RFC3339Nano, reportAt)
+	from, ferr := time.Parse(time.RFC3339Nano, since)
+	return err != nil || ferr != nil || at.Before(from)
+}
+
 func isolationView(st *db.ResponseState, now time.Time) string {
 	if st == nil || !st.Isolated {
 		return "none"
@@ -168,6 +176,12 @@ func isolationView(st *db.ResponseState, now time.Time) string {
 	var rep responseReport
 	_ = json.Unmarshal([]byte(st.Report), &rep)
 	if rep.Revision >= st.Revision && rep.Isolated {
+		return "isolated"
+	}
+	// A confirmed isolation stays confirmed: a report after the isolation
+	// was set that says it is in force and confirmed counts, also while a
+	// newer revision (a block, a new list) is on its way to the device
+	if rep.Isolated && rep.Confirmed && !reportedBefore(st.ReportAt, st.IsolatedSince) {
 		return "isolated"
 	}
 	// An isolation taken from the device's report sits one revision above

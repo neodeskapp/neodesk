@@ -55,3 +55,36 @@ func TestResponseViewTimesAreInTheHouseFormOrNull(t *testing.T) {
 		}
 	}
 }
+
+// A confirmed isolation stays isolated in the view when a newer revision
+// is on its way, also after the device went quiet; "may have rolled back"
+// is only for one it never confirmed.
+func TestConfirmedIsolationStaysIsolatedInTheView(t *testing.T) {
+	d := newResponseDevice(t, CapResponseIsolate, CapResponseBlockSessions)
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseIsolate}); err != nil {
+		t.Fatal(err)
+	}
+	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 1, "outcome": "done", "isolated": true, "confirmed": true}})
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions}); err != nil {
+		t.Fatal(err)
+	}
+	st, _ := d.srv.db.Response().GetResponseState(d.id)
+	if v := isolationView(st, time.Now()); v != "isolated" {
+		t.Fatalf("confirmed isolation with a block on its way: %s", v)
+	}
+	if v := isolationView(st, time.Now().Add(time.Hour)); v != "isolated" {
+		t.Fatalf("confirmed isolation of a quiet device: %s", v)
+	}
+	// Never confirmed: pending, then may have rolled back
+	other := newResponseDevice(t, CapResponseIsolate)
+	if _, err := other.srv.IssueResponse(ResponseRequest{DeviceID: other.id, Kind: db.ResponseIsolate}); err != nil {
+		t.Fatal(err)
+	}
+	ost, _ := other.srv.db.Response().GetResponseState(other.id)
+	if v := isolationView(ost, time.Now()); v != "pending" {
+		t.Fatalf("unconfirmed isolation: %s", v)
+	}
+	if v := isolationView(ost, time.Now().Add(time.Hour)); v != "may_have_rolled_back" {
+		t.Fatalf("unconfirmed isolation of a quiet device: %s", v)
+	}
+}
