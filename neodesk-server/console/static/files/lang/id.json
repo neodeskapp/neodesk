@@ -4266,7 +4266,8 @@
     "comment_delete_title": "Hapus komentar ini?",
     "comment_delete_confirm": "Komentar dihapus bagi semua yang dapat melihat tiket ini. Teksnya tidak disimpan di mana pun.",
     "comment_saved": "Komentar disimpan.",
-    "comment_deleted": "Komentar dihapus."
+    "comment_deleted": "Komentar dihapus.",
+    "created_by_alert": "Peringatan NeoDesk #{id}"
   },
   "activity": {
     "title": "Pemantauan Aktivitas",
@@ -4493,7 +4494,9 @@
     "reading_date_past": "{field}: {date} (terlambat {days})",
     "reading_date_restricted": "{field}: jatuh tempo dalam {days} (tanggal dibatasi)",
     "reading_date_restricted_today": "{field}: jatuh tempo hari ini atau sebelumnya (tanggal dibatasi)",
-    "rule_effect_date": "Aturan tanggal diperiksa saat Anda menyimpan, lalu sekali sehari."
+    "rule_effect_date": "Aturan tanggal diperiksa saat Anda menyimpan, lalu sekali sehari.",
+    "rule_sheet_desc_date": "Memunculkan peringatan saat kolom tanggal perangkat masuk dalam jumlah hari yang Anda tetapkan.",
+    "page_description_wazuh": "Aturan bertipe Peringatan Wazuh membuat peringatan saat NeoDesk mengimpor peringatan yang cocok dari Wazuh."
   },
   "file_transfer": {
     "download": "Unduh",
@@ -10695,7 +10698,8 @@
     "framing_newline": "Baris baru",
     "framing_hint": "Pilih hitungan bita untuk mengawali pesan dengan panjangnya, atau baris baru untuk penerima yang membaca satu pesan per baris, seperti manajer Wazuh 4.x.",
     "header": "Header syslog",
-    "header_hint": "Pilih RFC 5424 untuk penerima yang mendukungnya, atau RFC 3164 untuk header syslog BSD dengan nama program neodesk. Stempel waktu RFC 3164 menggunakan UTC."
+    "header_hint": "Pilih RFC 5424 untuk penerima yang mendukungnya, atau RFC 3164 untuk header syslog BSD dengan nama program neodesk. Stempel waktu RFC 3164 menggunakan UTC.",
+    "status_skipped": "Dilewati"
   },
   "mailintake": {
     "title": "Tiket lewat email",
@@ -12040,7 +12044,8 @@
     "index_vulnerabilities": "Kerentanan",
     "index_inventory": "Inventaris",
     "setup_docs": "Apa yang dibuat NeoDesk di Wazuh",
-    "object_pending": "Mungkin ada di Wazuh"
+    "object_pending": "Mungkin ada di Wazuh",
+    "delivery_skipped_from_wazuh": "Tidak dikirim: ini berasal dari peringatan yang dibaca NeoDesk dari Wazuh, jadi hanya akan kembali."
   },
   "wazuh_pack": {
     "title": "Paket konten Wazuh",
@@ -12322,7 +12327,14 @@
     "widget": "Perangkat paling rentan",
     "widget_help": "Perangkat diurutkan menurut jumlah kerentanan kritis, lalu kerentanan tingkat tinggi.",
     "widget_empty": "Tidak ada perangkat yang dapat dilihat dengan temuan kritis atau tingkat tinggi.",
-    "release_fields": "Nilai tersimpan dihapus untuk kolom yang Anda lepas. Definisinya tetap dapat diedit, dan grup serta aturan masih dapat menggunakan nilai bawaan yang ditetapkan."
+    "release_fields": "Nilai tersimpan dihapus untuk kolom yang Anda lepas. Definisinya tetap dapat diedit, dan grup serta aturan masih dapat menggunakan nilai bawaan yang ditetapkan.",
+    "sca_no_scan_next": "Wazuh belum punya hasil pemindaian untuk agen ini. NeoDesk akan bertanya lagi pada {time}.",
+    "sca_awaiting_next": "NeoDesk belum membaca pemeriksaan konfigurasi agen ini. NeoDesk membacanya pada {time}.",
+    "sca_no_scan_agents": "Agen yang belum punya hasil pemindaian di Wazuh: {count}. NeoDesk bertanya lagi pada {time}.",
+    "sca_next_read": "Pembacaan berikutnya untuk agen yang menunggu: {time}.",
+    "read_now": "Baca sekarang",
+    "read_done": "Agen yang dibaca: {count}. NeoDesk membaca sisanya dalam beberapa menit ke depan.",
+    "read_failed": "Wazuh menjawab dengan galat: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12378,7 +12390,7 @@
     "min_level": "Tingkat terendah",
     "min_level_hint": "Peringatan di bawah tingkat Wazuh ini tidak dibaca. Dari {min} sampai {max}.",
     "keep_days": "Hari disimpan",
-    "keep_days_hint": "Peringatan impor yang lebih lama dihapus. Dari {min} sampai {max} hari.",
+    "keep_days_hint": "Peringatan impor yang lebih lama dihapus, begitu pula yang paling lama saat satu koneksi menyimpan lebih dari {cap}. Dari {min} sampai {max} hari.",
     "backfill": "Jam dibaca mundur saat diaktifkan",
     "backfill_hint": "Peringatan dari paling lama sekian jam sebelum diaktifkan juga dibaca. Peringatan itu disimpan dan tidak pernah memicu peringatan NeoDesk. Dari {min} sampai {max}.",
     "reach": "Jendela baca ulang",
@@ -12391,7 +12403,7 @@
     "state_no_indexer": "Peringatan dibaca dari pengindeks Wazuh. Masukkan alamat, pengguna, dan kata sandinya di pengaturan koneksi.",
     "state_no_agents": "Koneksi milik organisasi hanya mengimpor peringatan dari agennya sendiri. Aktifkan sinkronisasi agen terlebih dahulu.",
     "state_no_group": "Koneksi milik organisasi hanya mengimpor peringatan dari agennya sendiri. Masukkan grup agen Wazuh untuk agennya terlebih dahulu.",
-    "state_no_manager": "Belum ada yang dibaca karena nama manager belum diketahui. Jalankan uji koneksi atau tunggu sinkronisasi agen berikutnya.",
+    "state_no_manager": "Belum ada yang dibaca karena nama manager belum diketahui. Jalankan uji koneksi untuk membacanya.",
     "state_waiting_agents": "Tidak ada yang dibaca sampai sinkronisasi agen selesai. Jalankan di Agen atau tunggu yang berikutnya.",
     "state_waiting": "Impor aktif. Pembacaan pertama dimulai dalam 15 detik.",
     "state_ok": "Impor sudah mutakhir.",
@@ -12409,7 +12421,6 @@
     "stored": "Peringatan tersimpan",
     "imported": "Diimpor",
     "about_neodesk": "Tentang peristiwa NeoDesk",
-    "raised": "Diperiksa oleh aturan peringatan",
     "pending": "Menunggu aturan peringatan",
     "work_failed": "Langkah lanjutan yang gagal",
     "read_now": "Baca sekarang",
@@ -12448,7 +12459,6 @@
     "times": "{count} kali",
     "until": "sampai",
     "raise": "Peringatan NeoDesk",
-    "raise_none": "Bukan untuk aturan peringatan: dibaca dari sebelum diaktifkan, atau tentang peristiwa server ini sendiri",
     "raise_pending": "Menunggu aturan peringatan",
     "raise_done": "Diperiksa oleh aturan peringatan",
     "raise_unfit": "Tidak diperiksa: perangkat atau organisasinya berubah sebelum gilirannya",
@@ -12498,6 +12508,19 @@
     "rule_brake": "Paling banyak peringatan per jam",
     "rule_brake_hint": "Aturan yang memicu lebih banyak dalam satu jam akan menjeda dirinya sendiri dan memicu satu peringatan tentang hal itu. Aturan tetap dijeda sampai seseorang melanjutkannya.",
     "rule_brake_invalid": "Masukkan bilangan bulat dari 1 sampai {max}.",
-    "rule_fix": "Periksa kolom peringatan Wazuh."
+    "rule_fix": "Periksa kolom peringatan Wazuh.",
+    "held_back": "Ditahan oleh jeda waktu: {rule} memicu peringatan untuk perangkat dan aturan Wazuh yang sama {duration} sebelumnya.",
+    "raise_none_own": "Bukan untuk aturan peringatan: ini tentang peristiwa server ini.",
+    "raise_none_backfill": "Bukan untuk aturan peringatan: dibaca dari sebelum impor diaktifkan.",
+    "raise_none_feed": "Tidak diperiksa: alamat koneksi atau kelompok agen berubah sebelum gilirannya.",
+    "rule_cooldown": "Setelah satu peringatan, aturan ini tidak memicu peringatan lain untuk perangkat dan aturan Wazuh yang sama selama {duration} (jeda waktunya). Peringatan dari aturan Wazuh lain di perangkat itu tetap memicu satu.",
+    "rule_sheet_desc": "Memicu peringatan saat NeoDesk mengimpor peringatan Wazuh yang cocok dengan yang Anda tetapkan di sini.",
+    "default_rule_name": "Peringatan Wazuh level 12 atau lebih tinggi",
+    "default_rule_description": "Dibuat saat koneksi Wazuh pertama mulai membaca peringatan.",
+    "reading": "Aturan Wazuh {rule}, level {level}, di {device}: {description}",
+    "reading_no_device": "Aturan Wazuh {rule}, level {level}: {description}",
+    "ticket_text": "Wazuh memicu aturan {rule} (level {level}) di {device} pada {time}:\n{description}\n\nAturan peringatan NeoDesk: {name}.",
+    "nothing_newer": "Tidak ada yang lebih baru dari {time}",
+    "capped": "Peringatan paling lama dihapus pada {time}: satu koneksi menyimpan paling banyak {max}."
   }
 }

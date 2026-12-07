@@ -4266,7 +4266,8 @@
     "comment_delete_title": "Bu yorum silinsin mi?",
     "comment_delete_confirm": "Yorum, bu talebi görebilen herkes için kaldırılır. Metni hiçbir yerde saklanmaz.",
     "comment_saved": "Yorum kaydedildi.",
-    "comment_deleted": "Yorum silindi."
+    "comment_deleted": "Yorum silindi.",
+    "created_by_alert": "NeoDesk uyarısı #{id}"
   },
   "activity": {
     "title": "Etkinlik İzleme",
@@ -4493,7 +4494,9 @@
     "reading_date_past": "{field}: {date} ({days} gecikmiş)",
     "reading_date_restricted": "{field}: {days} içinde sona eriyor (tarih kısıtlı)",
     "reading_date_restricted_today": "{field}: bugün veya daha önce sona eriyor (tarih kısıtlı)",
-    "rule_effect_date": "Tarih kuralları kaydettiğinizde ve sonra günde bir kez denetlenir."
+    "rule_effect_date": "Tarih kuralları kaydettiğinizde ve sonra günde bir kez denetlenir.",
+    "rule_sheet_desc_date": "Bir cihazın tarih alanı belirlediğiniz gün sayısına girdiğinde uyarı oluşturur.",
+    "page_description_wazuh": "Wazuh uyarısı türündeki kurallar, NeoDesk Wazuh'tan eşleşen bir uyarıyı içe aktardığında uyarı oluşturur."
   },
   "file_transfer": {
     "download": "İndir",
@@ -10695,7 +10698,8 @@
     "framing_newline": "Yeni satır",
     "framing_hint": "Uzunluğu başa eklemek için bayt sayımını, Wazuh 4.x yöneticisi gibi satır başına bir ileti okuyan alıcılar için yeni satırı seçin.",
     "header": "Syslog başlığı",
-    "header_hint": "Destekleyen alıcılar için RFC 5424’ü, program adı neodesk olan BSD syslog başlığı için RFC 3164’ü seçin. RFC 3164 zaman damgası UTC olarak yazılır."
+    "header_hint": "Destekleyen alıcılar için RFC 5424’ü, program adı neodesk olan BSD syslog başlığı için RFC 3164’ü seçin. RFC 3164 zaman damgası UTC olarak yazılır.",
+    "status_skipped": "Atlandı"
   },
   "mailintake": {
     "title": "E-postayla talepler",
@@ -12040,7 +12044,8 @@
     "index_vulnerabilities": "Güvenlik açıkları",
     "index_inventory": "Envanter",
     "setup_docs": "NeoDesk'in Wazuh'ta oluşturdukları",
-    "object_pending": "Wazuh'ta mevcut olabilir"
+    "object_pending": "Wazuh'ta mevcut olabilir",
+    "delivery_skipped_from_wazuh": "Gönderilmedi: NeoDesk'in Wazuh'tan okuduğu bir uyarıdan kaynaklanıyor, yalnızca geri dönerdi."
   },
   "wazuh_pack": {
     "title": "Wazuh içerik paketi",
@@ -12322,7 +12327,14 @@
     "widget": "Güvenlik açıkları en ciddi olan cihazlar",
     "widget_help": "Cihazlar önce kritik, ardından yüksek önem dereceli güvenlik açıklarının sayısına göre sıralanır.",
     "widget_empty": "Görülebilen cihazların hiçbirinde kritik veya yüksek önem dereceli bulgu yok.",
-    "release_fields": "Bağlantının güncellemeyi bıraktığı alanların saklanan değerleri silinir. Tanımlar düzenlenebilir kalır; gruplar ve kurallar ayarlanmış varsayılan değerleri kullanmaya devam edebilir."
+    "release_fields": "Bağlantının güncellemeyi bıraktığı alanların saklanan değerleri silinir. Tanımlar düzenlenebilir kalır; gruplar ve kurallar ayarlanmış varsayılan değerleri kullanmaya devam edebilir.",
+    "sca_no_scan_next": "Wazuh'ta bu ajan için henüz tarama sonucu yok. NeoDesk {time} saatinde yeniden soracak.",
+    "sca_awaiting_next": "NeoDesk bu ajanın yapılandırma kontrollerini henüz okumadı. Onları {time} saatinde okuyacak.",
+    "sca_no_scan_agents": "Wazuh'ta henüz tarama sonucu olmayan ajanlar: {count}. NeoDesk {time} saatinde yeniden soracak.",
+    "sca_next_read": "Bekleyen ajanların bir sonraki okunması: {time}.",
+    "read_now": "Şimdi oku",
+    "read_done": "Okunan ajanlar: {count}. NeoDesk diğerlerini önümüzdeki dakikalarda okur.",
+    "read_failed": "Wazuh bir hatayla yanıt verdi: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12378,7 +12390,7 @@
     "min_level": "En düşük seviye",
     "min_level_hint": "Bu Wazuh seviyesinin altındaki uyarılar okunmaz. {min} ile {max} arası.",
     "keep_days": "Saklama süresi (gün)",
-    "keep_days_hint": "Bundan eski içe aktarılmış uyarılar silinir. {min} ile {max} gün arası.",
+    "keep_days_hint": "Bundan eski içe aktarılmış uyarılar silinir; bir bağlantıda {cap} uyarıdan fazlası olunca en eskileri de silinir. {min} ile {max} gün arası.",
     "backfill": "Açılışta geriye okunan saat",
     "backfill_hint": "Açılıştan en fazla bu kadar saat önceki uyarılar da okunur. Saklanırlar ve hiçbir zaman NeoDesk uyarısı oluşturmazlar. {min} ile {max} arası.",
     "reach": "Yeniden okuma penceresi",
@@ -12391,7 +12403,7 @@
     "state_no_indexer": "Uyarılar Wazuh'un dizin oluşturucusundan okunur. Bağlantının ayarlarına adresini, kullanıcısını ve parolasını girin.",
     "state_no_agents": "Bir kuruluşun bağlantısı yalnızca kendi ajanlarının uyarılarını içe aktarır. Önce ajan eşitlemesini açın.",
     "state_no_group": "Bir kuruluşun bağlantısı yalnızca kendi ajanlarının uyarılarını içe aktarır. Önce ajanlarının Wazuh ajan grubunu girin.",
-    "state_no_manager": "Yöneticinin adı bilinmediği için henüz hiçbir şey okunmuyor. Bağlantı testini çalıştırın veya bir sonraki ajan eşitlemesini bekleyin.",
+    "state_no_manager": "Yöneticinin adı bilinmediği için henüz hiçbir şey okunmuyor. Adı okumak için bağlantı testini çalıştırın.",
     "state_waiting_agents": "Bir ajan eşitlemesi bitene kadar hiçbir şey okunmaz. Ajanlar bölümünden başlatın veya bir sonrakini bekleyin.",
     "state_waiting": "İçe aktarma açık. İlk okuma 15 saniye içinde başlar.",
     "state_ok": "İçe aktarma güncel.",
@@ -12409,7 +12421,6 @@
     "stored": "Saklanan uyarılar",
     "imported": "İçe aktarılan",
     "about_neodesk": "NeoDesk olayları hakkında",
-    "raised": "Uyarı kurallarınca kontrol edilen",
     "pending": "Uyarı kurallarını bekleyen",
     "work_failed": "Başarısız takip adımları",
     "read_now": "Şimdi oku",
@@ -12448,7 +12459,6 @@
     "times": "{count} kez",
     "until": "ile",
     "raise": "NeoDesk uyarısı",
-    "raise_none": "Uyarı kuralları için değil: açılıştan önceki döneme ait veya bu sunucunun kendi olayları hakkında",
     "raise_pending": "Uyarı kurallarını bekliyor",
     "raise_done": "Uyarı kurallarınca kontrol edildi",
     "raise_unfit": "Kontrol edilmedi: sırası gelmeden cihazı veya kuruluşu değişti",
@@ -12498,6 +12508,19 @@
     "rule_brake": "Saatte en fazla uyarı",
     "rule_brake_hint": "Bir saat içinde daha fazlasını oluşturan kural kendini duraklatır ve bununla ilgili bir uyarı oluşturur. Biri devam ettirene kadar duraklatılmış kalır.",
     "rule_brake_invalid": "1 ile {max} arasında bir tam sayı girin.",
-    "rule_fix": "Wazuh uyarısı alanlarını kontrol edin."
+    "rule_fix": "Wazuh uyarısı alanlarını kontrol edin.",
+    "held_back": "Bekleme süresi tuttu: {rule}, aynı cihaz ve aynı Wazuh kuralı için {duration} önce bir uyarı oluşturdu.",
+    "raise_none_own": "Uyarı kuralları için değil: bu sunucunun bir olayıyla ilgili.",
+    "raise_none_backfill": "Uyarı kuralları için değil: içe aktarma açılmadan önceki döneme ait.",
+    "raise_none_feed": "Kontrol edilmedi: sırası gelmeden bağlantının adresi veya ajan grubu değişti.",
+    "rule_cooldown": "Bir uyarıdan sonra bu kural, aynı cihaz ve aynı Wazuh kuralı için {duration} boyunca (bekleme süresi) başka uyarı oluşturmaz. O cihazda başka bir Wazuh kuralının uyarısı yine de bir uyarı oluşturur.",
+    "rule_sheet_desc": "NeoDesk burada belirlediğinize uyan bir Wazuh uyarısını içe aktardığında uyarı oluşturur.",
+    "default_rule_name": "Seviye 12 veya üzeri Wazuh uyarısı",
+    "default_rule_description": "İlk Wazuh bağlantısı uyarıları okumaya başladığında oluşturuldu.",
+    "reading": "Wazuh kuralı {rule}, seviye {level}, {device} üzerinde: {description}",
+    "reading_no_device": "Wazuh kuralı {rule}, seviye {level}: {description}",
+    "ticket_text": "Wazuh, {time} tarihinde {device} üzerinde {rule} kuralını (seviye {level}) tetikledi:\n{description}\n\nNeoDesk uyarı kuralı: {name}.",
+    "nothing_newer": "{time} zamanından daha yeni bir şey yok",
+    "capped": "En eski uyarılar {time} tarihinde kaldırıldı: bir bağlantı en fazla {max} uyarı tutar."
   }
 }

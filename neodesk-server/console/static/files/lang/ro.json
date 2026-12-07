@@ -4291,7 +4291,8 @@
     "comment_delete_title": "Ștergeți acest comentariu?",
     "comment_delete_confirm": "Comentariul dispare pentru toți cei care văd acest tichet. Textul său nu este păstrat nicăieri.",
     "comment_saved": "Comentariu salvat.",
-    "comment_deleted": "Comentariu șters."
+    "comment_deleted": "Comentariu șters.",
+    "created_by_alert": "Alertă NeoDesk nr. {id}"
   },
   "activity": {
     "title": "Monitorizarea activității",
@@ -4521,7 +4522,9 @@
     "reading_date_past": "{field}: {date} (depășit cu {days})",
     "reading_date_restricted": "{field}: scadent în {days} (data este restricționată)",
     "reading_date_restricted_today": "{field}: scadent azi sau mai devreme (data este restricționată)",
-    "rule_effect_date": "Regulile de dată sunt verificate la salvare și apoi o dată pe zi."
+    "rule_effect_date": "Regulile de dată sunt verificate la salvare și apoi o dată pe zi.",
+    "rule_sheet_desc_date": "Generează o alertă când un câmp de dată al unui dispozitiv ajunge în numărul de zile setat.",
+    "page_description_wazuh": "Regulile de tip Alertă Wazuh creează o alertă când NeoDesk importă o alertă potrivită din Wazuh."
   },
   "file_transfer": {
     "download": "Descărcați",
@@ -10747,7 +10750,8 @@
     "framing_newline": "Linie nouă",
     "framing_hint": "Alege numărarea octeților pentru a pune lungimea la început sau linia nouă pentru receptoare care citesc un mesaj pe linie, cum ar fi un manager Wazuh 4.x.",
     "header": "Antet syslog",
-    "header_hint": "Alege RFC 5424 pentru receptoarele compatibile sau RFC 3164 pentru un antet syslog BSD cu numele de program neodesk. Marcajul temporal RFC 3164 este în UTC."
+    "header_hint": "Alege RFC 5424 pentru receptoarele compatibile sau RFC 3164 pentru un antet syslog BSD cu numele de program neodesk. Marcajul temporal RFC 3164 este în UTC.",
+    "status_skipped": "Omis"
   },
   "mailintake": {
     "title": "Tichete prin e-mail",
@@ -12106,7 +12110,8 @@
     "index_vulnerabilities": "Vulnerabilități",
     "index_inventory": "Inventar",
     "setup_docs": "Ce creează NeoDesk în Wazuh",
-    "object_pending": "Poate exista în Wazuh"
+    "object_pending": "Poate exista în Wazuh",
+    "delivery_skipped_from_wazuh": "Netrimis: provine dintr-o alertă pe care NeoDesk a citit-o din Wazuh, așa că doar s-ar întoarce."
   },
   "wazuh_pack": {
     "title": "Pachet de conținut Wazuh",
@@ -12163,8 +12168,8 @@
   },
   "wazuh_agents": {
     "security": "Securitate",
-    "agents": "agenți Wazuh",
-    "agent": "agent Wazuh",
+    "agents": "Agenți Wazuh",
+    "agent": "Agent Wazuh",
     "agent_id": "ID agent",
     "name": "Nume",
     "connection": "Conexiune Wazuh",
@@ -12396,7 +12401,14 @@
     "widget": "Cele mai vulnerabile dispozitive",
     "widget_help": "Dispozitive ordonate după numărul de vulnerabilități critice, apoi după numărul celor de gravitate ridicată.",
     "widget_empty": "Niciun dispozitiv vizibil nu are constatări critice sau de gravitate ridicată.",
-    "release_fields": "Valorile stocate ale câmpurilor pe care le eliberați se șterg. Definițiile rămân editabile, iar grupurile și regulile pot folosi în continuare o valoare implicită configurată."
+    "release_fields": "Valorile stocate ale câmpurilor pe care le eliberați se șterg. Definițiile rămân editabile, iar grupurile și regulile pot folosi în continuare o valoare implicită configurată.",
+    "sca_no_scan_next": "Wazuh nu are încă un rezultat de scanare pentru acest agent. NeoDesk întreabă din nou la {time}.",
+    "sca_awaiting_next": "NeoDesk nu a citit încă verificările de configurare ale acestui agent. Le citește la {time}.",
+    "sca_no_scan_agents": "Agenți fără rezultat de scanare în Wazuh deocamdată: {count}. NeoDesk întreabă din nou la {time}.",
+    "sca_next_read": "Următoarea citire a agenților în așteptare: {time}.",
+    "read_now": "Citiți acum",
+    "read_done": "Agenți citiți: {count}. NeoDesk îi citește pe ceilalți în următoarele minute.",
+    "read_failed": "Wazuh a răspuns cu o eroare: {error}"
   },
   "neopbx": {
     "title": "NeoPBX",
@@ -12452,7 +12464,7 @@
     "min_level": "Nivelul cel mai mic",
     "min_level_hint": "Alertele sub acest nivel Wazuh nu sunt citite. De la {min} la {max}.",
     "keep_days": "Zile de păstrare",
-    "keep_days_hint": "Alertele importate mai vechi sunt șterse. De la {min} la {max} zile.",
+    "keep_days_hint": "Alertele importate mai vechi sunt șterse, la fel și cele mai vechi când o conexiune are mai mult de {cap}. De la {min} la {max} zile.",
     "backfill": "Ore citite înapoi la activare",
     "backfill_hint": "Sunt citite și alertele din cel mult atâtea ore dinaintea activării. Sunt păstrate și nu declanșează niciodată o alertă NeoDesk. De la {min} la {max}.",
     "reach": "Fereastra de recitire",
@@ -12465,7 +12477,7 @@
     "state_no_indexer": "Alertele sunt citite din indexorul Wazuh. Introduceți adresa, utilizatorul și parola lui în setările conexiunii.",
     "state_no_agents": "Conexiunea unei organizații importă doar alertele propriilor agenți. Activați mai întâi sincronizarea agenților.",
     "state_no_group": "Conexiunea unei organizații importă doar alertele propriilor agenți. Introduceți mai întâi grupul de agenți Wazuh al agenților ei.",
-    "state_no_manager": "Încă nu se citește nimic, pentru că numele managerului nu este cunoscut. Rulați testul conexiunii sau așteptați următoarea sincronizare a agenților.",
+    "state_no_manager": "Încă nu se citește nimic, pentru că numele managerului nu este cunoscut. Rulați testul conexiunii pentru a-l citi.",
     "state_waiting_agents": "Nu se citește nimic până nu se termină o sincronizare a agenților. Porniți-o la Agenți sau așteptați-o pe următoarea.",
     "state_waiting": "Importul este activat. Prima citire începe în cel mult 15 secunde.",
     "state_ok": "Importul este la zi.",
@@ -12483,7 +12495,6 @@
     "stored": "Alerte păstrate",
     "imported": "Importate",
     "about_neodesk": "Despre evenimente NeoDesk",
-    "raised": "Verificate de regulile de alertă",
     "pending": "În așteptarea regulilor de alertă",
     "work_failed": "Pași următori eșuați",
     "read_now": "Citiți acum",
@@ -12523,7 +12534,6 @@
     "times#few": "{count} ori",
     "until": "până la",
     "raise": "Alertă NeoDesk",
-    "raise_none": "Nu pentru regulile de alertă: citită din perioada dinaintea activării sau despre evenimentele acestui server",
     "raise_pending": "În așteptarea regulilor de alertă",
     "raise_done": "Verificată de regulile de alertă",
     "raise_unfit": "Neverificată: dispozitivul sau organizația s-a schimbat înainte de rândul ei",
@@ -12573,6 +12583,19 @@
     "rule_brake": "Cel mult alerte pe oră",
     "rule_brake_hint": "O regulă care declanșează mai multe într-o oră se pune singură pe pauză și declanșează o alertă despre asta. Rămâne pe pauză până când cineva o reia.",
     "rule_brake_invalid": "Introduceți un număr întreg de la 1 la {max}.",
-    "rule_fix": "Verificați câmpurile alertei Wazuh."
+    "rule_fix": "Verificați câmpurile alertei Wazuh.",
+    "held_back": "Reținută de timpul de pauză: {rule} a declanșat o alertă pentru același dispozitiv și aceeași regulă Wazuh cu {duration} înainte.",
+    "raise_none_own": "Nu pentru regulile de alertă: este despre un eveniment al acestui server.",
+    "raise_none_backfill": "Nu pentru regulile de alertă: citită din perioada dinaintea activării importului.",
+    "raise_none_feed": "Neverificată: adresa conexiunii sau grupul de agenți s-a schimbat înainte de rândul ei.",
+    "rule_cooldown": "După o alertă, această regulă nu mai declanșează alta pentru același dispozitiv și aceeași regulă Wazuh timp de {duration} (timpul ei de pauză). O alertă a altei reguli Wazuh pe acel dispozitiv declanșează totuși una.",
+    "rule_sheet_desc": "Declanșează o alertă când NeoDesk importă o alertă Wazuh care se potrivește cu ce setați aici.",
+    "default_rule_name": "Alertă Wazuh de nivel 12 sau mai mare",
+    "default_rule_description": "Creată când prima conexiune Wazuh a început să citească alerte.",
+    "reading": "Regula Wazuh {rule}, nivelul {level}, pe {device}: {description}",
+    "reading_no_device": "Regula Wazuh {rule}, nivelul {level}: {description}",
+    "ticket_text": "Wazuh a declanșat regula {rule} (nivelul {level}) pe {device} la {time}:\n{description}\n\nRegula de alertă NeoDesk: {name}.",
+    "nothing_newer": "Nimic mai nou decât {time}",
+    "capped": "Cele mai vechi alerte au fost eliminate la {time}: o conexiune păstrează cel mult {max}."
   }
 }
