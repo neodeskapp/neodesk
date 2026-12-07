@@ -195,7 +195,7 @@ func (s *Service) DeviceStateList(ctx context.Context, deviceID, connID string, 
 	cl := newestClient()
 	v := s.stateVersion(ctx, c, cl)
 	switch {
-	case a.AgentID == cl.ManagerAgent():
+	case a.AgentID == cl.ManagerAgent() && q.feature() != SyncSCA:
 		page.State = "manager_agent"
 	case a.RegisteredMS <= 0:
 		page.State = "awaiting_sync"
