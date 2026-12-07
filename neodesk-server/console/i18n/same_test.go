@@ -32,6 +32,9 @@ func TestEnglishCopyNamesAndCase(t *testing.T) {
 		{"de", "Cluster {cluster}", "Cluster {cluster}", false},
 		{"de", "Indexer", "Indexer", false},
 		{"de", "Sending events to Wazuh", "Sending events to Wazuh", true},
+		{"cs", "Wazuh manager", "Wazuh manager", false},
+		{"vi", "Wazuh manager", "Wazuh manager", false},
+		{"th", "Wazuh manager", "Wazuh manager", true},
 	} {
 		if got := englishCopy(c.lang, c.value, c.english); got != c.want {
 			t.Errorf("englishCopy(%s, %q, %q) = %v, want %v", c.lang, c.value, c.english, got, c.want)

@@ -12593,7 +12593,7 @@
     "role_api": "API",
     "role_signal": "ID-szerver",
     "role_relay": "Továbbító",
-    "role_wazuh_manager": "Wazuh manager",
+    "role_wazuh_manager": "Wazuh-manager",
     "confirm_isolate_after": "A névfeloldás és a DHCP továbbra is működik. Az eszköz értesítést mutat a felhasználójának, hogy az IT leválasztotta. Ha a szerver {minutes} percen belül nem erősíti meg a leválasztást, az eszköz visszavonja. Az egyszerű hídon futó virtuális gépeket és az eszköz macvlan vagy ipvlan konténereit ez nem választja le.",
     "confirm_isolate_override_hint": "Jelölje be a négyzetet, hogy mégis leválassza.",
     "confirm_message_title": "Elküldi ezt az üzenetet ide: {device}?",

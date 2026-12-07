@@ -12593,7 +12593,7 @@
     "role_api": "API",
     "role_signal": "เซิร์ฟเวอร์ ID",
     "role_relay": "รีเลย์",
-    "role_wazuh_manager": "Wazuh manager",
+    "role_wazuh_manager": "ตัวจัดการ Wazuh",
     "confirm_isolate_after": "การแปลงชื่อและ DHCP ยังทำงานต่อ อุปกรณ์จะแสดงข้อความแจ้งผู้ใช้ว่าฝ่ายไอทีแยกอุปกรณ์ไว้ หากเซิร์ฟเวอร์ไม่ยืนยันการแยกภายใน {minutes} นาที อุปกรณ์จะย้อนการแยกกลับ เครื่องเสมือนบนบริดจ์ธรรมดาและคอนเทนเนอร์ macvlan หรือ ipvlan บนอุปกรณ์จะไม่ถูกแยก",
     "confirm_isolate_override_hint": "เลือกช่องนี้เพื่อแยกต่อไป",
     "confirm_message_title": "ส่งข้อความนี้ไปยัง {device} หรือไม่",
