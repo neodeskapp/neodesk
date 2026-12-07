@@ -99355,7 +99355,7 @@
    "get": {
     "operationId": "serverGetPeersIdResponse",
     "summary": "Show what response actions a device takes, its block and isolation, and its recent actions",
-    "description": "allow is what the device would still reach while isolated; protected names why isolating it would cut off NeoDesk or a Wazuh manager. An account limited to an organization or to device groups gets 403 for a device outside them.",
+    "description": "allow is what the device would still reach while isolated; protected names why isolating it would cut off NeoDesk or a Wazuh manager. That match is a heuristic: the first label of the device's host name against this server's host name and the hosts of every Wazuh connection's API, indexer and dashboard, or the device's last address against this server's own addresses and those Wazuh hosts' resolved addresses. It can miss (a server in a container, a manager behind NAT) and can match a device of the same name; isolating a matched device needs override_protected, which the audit entry records with the reasons. An account limited to an organization or to device groups gets 403 for a device outside them.",
     "tags": [
      "server devices"
     ],
