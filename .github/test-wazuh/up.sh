@@ -3,7 +3,7 @@
 # images, for the Wazuh tests: CI runs it once per line of
 # versions.txt, and it runs the same way on a developer's machine.
 #
-#   up.sh start <version> <dir> [--dashboard] [--cluster | --agent]
+#   up.sh start <version> <dir> [--dashboard] [--cluster | --agent [--state]]
 #                                 start the manager and indexer, optionally
 #                                 a dashboard, a manager worker, or an
 #                                 agent that carries the label
@@ -202,7 +202,7 @@ start_agent() {
     else
         # The package doesn't start the agent in a container: the label goes
         # in before the first start (a restart there doesn't reload it)
-        docker run -d --name "$agent" --hostname "$agent_name" --network "$network" --ip "$agent_ip" ubuntu:24.04 sleep infinity >/dev/null
+        docker run -d --name "$agent" --hostname "$agent_name" --network "$network" --ip "$agent_ip" ubuntu:22.04 sleep infinity >/dev/null
         docker exec -e DEBIAN_FRONTEND=noninteractive "$agent" bash -c '
             set -e
             apt-get update -qq && apt-get install -y -qq curl gnupg ca-certificates >/dev/null
@@ -217,19 +217,65 @@ start_agent() {
     wait_for "agent $agent_name with its label" 300 agent_connected
 }
 
+# The vulnerability feed is off in these isolated test stacks. Write a
+# synthetic finding as the fixture's admin, in a state index with the
+# field types Wazuh uses. NeoDesk reads it with its own read-only login.
+seed_state() (
+    local dir="$1" id token index detected
+    # shellcheck disable=SC1091
+    source "$dir/env"
+    id="$(docker exec "$agent" awk 'NR == 1 {print $1}' /var/ossec/etc/client.keys)"
+    if ! [[ "$id" =~ ^[0-9]{3,9}$ ]] || [[ "$id" == 000 ]]; then
+        echo "up.sh: the state fixture needs an enrolled agent" >&2
+        return 1
+    fi
+    token="$(curl -fsS --cacert "$WAZUH_CA_FILE" -u "$WAZUH_API_ADMIN_USER:$WAZUH_API_ADMIN_PASSWORD" \
+        -X POST "$WAZUH_API_URL/security/user/authenticate?raw=true")"
+    state_sca_ready() {
+        curl -fsS --max-time 10 --cacert "$WAZUH_CA_FILE" -H "Authorization: Bearer $token" "$WAZUH_API_URL/sca/$id" |
+            jq -e 'any(.data.affected_items[]; .end_scan != null and .score != null)' >/dev/null
+    }
+    wait_for "agent configuration scan" 180 state_sca_ready
+
+    index="$WAZUH_INDEXER_URL/wazuh-states-vulnerabilities-neodesk-state-test"
+    curl -fsS --cacert "$WAZUH_CA_FILE" -u "$WAZUH_INDEXER_ADMIN_USER:$WAZUH_INDEXER_ADMIN_PASSWORD" \
+        -X PUT -H 'Content-Type: application/json' "$index" --data-binary @- >/dev/null <<'JSON'
+{"mappings":{"properties":{
+  "agent":{"properties":{"id":{"type":"keyword"}}},
+  "package":{"properties":{"name":{"type":"keyword"},"version":{"type":"keyword"}}},
+  "vulnerability":{"properties":{"id":{"type":"keyword"},"severity":{"type":"keyword"},
+    "score":{"properties":{"base":{"type":"float"}}},"detected_at":{"type":"date"},
+    "reference":{"type":"keyword"},"description":{"type":"keyword"}}}}}}
+JSON
+    detected="$(date -u +%FT%TZ)"
+    jq -nc --arg id "$id" --arg detected "$detected" '{
+      agent:{id:$id}, package:{name:"neodesk-test-package",version:"1"},
+      vulnerability:{id:"CVE-2099-0001",severity:"Critical",score:{base:9.8},detected_at:$detected,
+        reference:"https://example.com/neodesk-test",description:"Synthetic vulnerability finding for the NeoDesk test"}
+    }' |
+        curl -fsS --cacert "$WAZUH_CA_FILE" -u "$WAZUH_INDEXER_ADMIN_USER:$WAZUH_INDEXER_ADMIN_PASSWORD" \
+            -X PUT -H 'Content-Type: application/json' "$index/_doc/neodesk-fixture?refresh=wait_for" --data-binary @- >/dev/null
+    echo "WAZUH_STATE_FIXTURE=1" >> "$dir/env"
+)
+
 start() {
-    local version="$1" dir="$2" with_dashboard="" with_cluster="" with_agent=""
+    local version="$1" dir="$2" with_dashboard="" with_cluster="" with_agent="" with_state=""
     shift 2
     for opt in "$@"; do
         case "$opt" in
             --dashboard) with_dashboard=1 ;;
             --cluster) with_cluster=1 ;;
             --agent) with_agent=1 ;;
-            *) echo "up.sh: expected --dashboard, --cluster or --agent, got $opt" >&2; return 2 ;;
+            --state) with_state=1 ;;
+            *) echo "up.sh: expected --dashboard, --cluster, --agent or --state, got $opt" >&2; return 2 ;;
         esac
     done
     # The agent test reads one manager's agents; nothing needs an agent on
     # a cluster
+    if [[ -n "$with_state" && -z "$with_agent" ]]; then
+        echo "up.sh: --state needs --agent" >&2
+        return 2
+    fi
     if [[ -n "$with_cluster" && -n "$with_agent" ]]; then
         echo "up.sh: --cluster and --agent don't go together: start one of them" >&2
         return 2
@@ -456,6 +502,9 @@ EOF
         fi
     } > "$dir/env"
     chmod 0600 "$dir/env"
+    if [[ -n "$with_state" ]]; then
+        seed_state "$dir"
+    fi
     echo "up.sh: Wazuh $version is up; settings in $dir/env"
 }
 
@@ -463,5 +512,6 @@ case "$cmd" in
     start) start "${2:?version}" "${3:?dir}" "${@:4}" ;;
     stop) stop "${2:-}" ;;
     logs) logs ;;
-    *) echo "up.sh: start, stop or logs" >&2; exit 2 ;;
+    seed-state) start=$SECONDS; seed_state "${2:?dir}" ;;
+    *) echo "up.sh: start, stop, logs or seed-state" >&2; exit 2 ;;
 esac
