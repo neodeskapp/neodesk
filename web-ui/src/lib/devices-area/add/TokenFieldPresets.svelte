@@ -18,6 +18,7 @@
 		type FieldDef,
 		type PresetValue
 	} from '#lib/api/deviceFieldTransfer.ts';
+	import { fieldLabel } from '#lib/devicefields/words.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Field from '#lib/ui/Field.svelte';
@@ -89,7 +90,7 @@
 		<p class="text-muted">{t('customfields.presets_hint')}</p>
 		{#each shown as f (f.id)}
 			<Field
-				label={f.label}
+				label={fieldLabel(f)}
 				hint={f.type === 'choice' && f.multiple ? t('customfields.preset_several_hint') : undefined}
 			>
 				{#snippet children(c)}

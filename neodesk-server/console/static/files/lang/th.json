@@ -12005,7 +12005,23 @@
     "loopback_detail_file": "ตรวจสอบว่าเอเจนต์ Wazuh อ่านไฟล์เหตุการณ์ และตัวจัดการโหลดตัวถอดรหัสและกฎของ NeoDesk แล้ว",
     "loopback_detail_api": "ตรวจสอบว่าตัวจัดการโหลดกฎของ NeoDesk แล้วและส่งการแจ้งเตือนไปยังตัวจัดทำดัชนี",
     "loopback_detail_syslog": "ตรวจสอบว่าตัวจัดการรับ Syslog และโหลดตัวถอดรหัสและกฎของ NeoDesk แล้ว",
-    "hidden_values_one": "NeoDesk ข้าม {count} ค่าที่ไม่ผ่านการตรวจสอบ"
+    "hidden_values_one": "NeoDesk ข้าม {count} ค่าที่ไม่ผ่านการตรวจสอบ",
+    "setup_admin_login": "การลงชื่อเข้าใช้ของผู้ดูแลระบบ",
+    "setup_policy": "นโยบาย",
+    "setup_role": "บทบาท",
+    "setup_user": "ผู้ใช้",
+    "setup_policies": "รายการนโยบาย",
+    "setup_roles": "รายการบทบาท",
+    "setup_users": "รายชื่อผู้ใช้",
+    "setup_role_policies": "นโยบายของบทบาท",
+    "setup_role_other_policies": "นโยบายอื่นของบทบาท",
+    "setup_user_role": "บทบาทของผู้ใช้",
+    "setup_user_other_roles": "บทบาทอื่นของผู้ใช้",
+    "loopback_detail_not_sent": "ตรวจสอบว่าเปิดการส่งเหตุการณ์อยู่ และดูข้อผิดพลาดในบันทึกการนำส่ง",
+    "loopback_detail_indexer_unreadable": "ส่งเหตุการณ์ทดสอบแล้ว แต่ NeoDesk ค้นหาในตัวจัดทำดัชนีไม่ได้ เรียกใช้การทดสอบการเชื่อมต่อเพื่อตรวจสอบการลงชื่อเข้าใช้ตัวจัดทำดัชนี",
+    "loopback_detail_threshold": "เกณฑ์การแจ้งเตือนของตัวจัดการที่สูงกว่าระดับ 3 (log_alert_level) หรือนาฬิกาที่ต่างกันเกินห้านาทีก็อาจทำให้ไม่พบเหตุการณ์ทดสอบได้เช่นกัน",
+    "loopback_detail_recent_alerts": "ตัวจัดทำดัชนีมีการแจ้งเตือนอื่นของ NeoDesk ในชั่วโมงที่ผ่านมา",
+    "loopback_detail_no_recent_alerts": "ตัวจัดทำดัชนีไม่มีการแจ้งเตือนของ NeoDesk ในชั่วโมงที่ผ่านมา"
   },
   "wazuh_pack": {
     "title": "แพ็กเนื้อหา Wazuh",
@@ -12197,7 +12213,8 @@
     "count_never_connected_one": "เอเจนต์ {count} ตัวที่ไม่เคยเชื่อมต่อ",
     "count_never_connected_many": "เอเจนต์ {count} ตัวที่ไม่เคยเชื่อมต่อ",
     "batch_confirm_one": "ยืนยันการเชื่อมโยง {count} รายการแล้ว",
-    "batch_reject_one": "ปฏิเสธคำแนะนำ {count} รายการแล้ว"
+    "batch_reject_one": "ปฏิเสธคำแนะนำ {count} รายการแล้ว",
+    "field_serial_number": "หมายเลขซีเรียล"
   },
   "wazuh_state": {
     "vulnerabilities": "ช่องโหว่",

@@ -12005,7 +12005,23 @@
     "loopback_detail_file": "Periksa apakah agen Wazuh membaca berkas peristiwa dan pengelola telah memuat dekoder serta aturan NeoDesk.",
     "loopback_detail_api": "Periksa apakah pengelola telah memuat aturan NeoDesk dan mengirim peringatan ke pengindeks.",
     "loopback_detail_syslog": "Periksa apakah pengelola menerima Syslog dan telah memuat dekoder serta aturan NeoDesk.",
-    "hidden_values_one": "NeoDesk mengabaikan {count} nilai yang gagal melewati pemeriksaan."
+    "hidden_values_one": "NeoDesk mengabaikan {count} nilai yang gagal melewati pemeriksaan.",
+    "setup_admin_login": "Masuk sebagai administrator",
+    "setup_policy": "Kebijakan",
+    "setup_role": "Peran",
+    "setup_user": "Pengguna",
+    "setup_policies": "Kebijakan",
+    "setup_roles": "Daftar peran",
+    "setup_users": "Daftar pengguna",
+    "setup_role_policies": "Kebijakan peran",
+    "setup_role_other_policies": "Kebijakan lain pada peran",
+    "setup_user_role": "Peran pengguna",
+    "setup_user_other_roles": "Peran lain pada pengguna",
+    "loopback_detail_not_sent": "Periksa apakah pengiriman peristiwa sudah diaktifkan, lalu cari galatnya di log pengiriman.",
+    "loopback_detail_indexer_unreadable": "Peristiwa uji telah dikirim, tetapi NeoDesk tidak dapat mencari di pengindeks. Jalankan tes koneksi untuk memeriksa proses masuk ke pengindeks.",
+    "loopback_detail_threshold": "Ambang peringatan di atas level 3 pada pengelola (log_alert_level) atau selisih jam lebih dari lima menit juga dapat membuat peristiwa uji tidak muncul.",
+    "loopback_detail_recent_alerts": "Pengindeks memiliki peringatan NeoDesk lain dari satu jam terakhir.",
+    "loopback_detail_no_recent_alerts": "Pengindeks tidak memiliki peringatan NeoDesk dari satu jam terakhir."
   },
   "wazuh_pack": {
     "title": "Paket konten Wazuh",
@@ -12197,7 +12213,8 @@
     "count_never_connected_one": "{count} agen belum pernah terhubung",
     "count_never_connected_many": "{count} agen belum pernah terhubung",
     "batch_confirm_one": "{count} tautan dikonfirmasi",
-    "batch_reject_one": "{count} saran ditolak"
+    "batch_reject_one": "{count} saran ditolak",
+    "field_serial_number": "Nomor seri"
   },
   "wazuh_state": {
     "vulnerabilities": "Kerentanan",

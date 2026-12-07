@@ -11999,7 +11999,23 @@
     "loopback_detail_file": "Prüfe, ob der Wazuh-Agent die Ereignisdatei liest und der Manager den NeoDesk-Decoder und die Regeln geladen hat.",
     "loopback_detail_api": "Prüfe, ob der Manager die NeoDesk-Regeln geladen hat und Warnungen an den Indexer sendet.",
     "loopback_detail_syslog": "Prüfe, ob der Manager Syslog annimmt und den NeoDesk-Decoder und die Regeln geladen hat.",
-    "hidden_values_one": "NeoDesk hat {count} Wert ausgelassen, weil er die Prüfung nicht bestanden hat."
+    "hidden_values_one": "NeoDesk hat {count} Wert ausgelassen, weil er die Prüfung nicht bestanden hat.",
+    "setup_admin_login": "Administrator-Anmeldung",
+    "setup_policy": "Richtlinie",
+    "setup_role": "Rolle",
+    "setup_user": "Benutzer",
+    "setup_policies": "Richtlinien",
+    "setup_roles": "Rollen",
+    "setup_users": "Benutzerliste",
+    "setup_role_policies": "Richtlinien der Rolle",
+    "setup_role_other_policies": "Weitere Richtlinien der Rolle",
+    "setup_user_role": "Rolle des Benutzers",
+    "setup_user_other_roles": "Weitere Rollen des Benutzers",
+    "loopback_detail_not_sent": "Prüfe, ob das Senden von Ereignissen eingeschaltet ist, und sieh im Zustellprotokoll nach dem Fehler.",
+    "loopback_detail_indexer_unreadable": "Das Testereignis wurde gesendet, aber NeoDesk konnte den Indexer nicht durchsuchen. Führe den Verbindungstest aus, um die Indexer-Anmeldung zu prüfen.",
+    "loopback_detail_threshold": "Auch eine Warnschwelle über Stufe 3 auf dem Manager (log_alert_level) oder Uhren, die mehr als fünf Minuten auseinandergehen, können verhindern, dass das Testereignis erscheint.",
+    "loopback_detail_recent_alerts": "Der Indexer enthält andere NeoDesk-Warnungen aus der letzten Stunde.",
+    "loopback_detail_no_recent_alerts": "Der Indexer enthält keine NeoDesk-Warnungen aus der letzten Stunde."
   },
   "wazuh_pack": {
     "title": "Wazuh-Regelpaket",
@@ -12191,7 +12207,8 @@
     "count_never_connected_one": "{count} Agent, der nie verbunden war",
     "count_never_connected_many": "{count} Agenten, die nie verbunden waren",
     "batch_confirm_one": "{count} Verknüpfung bestätigt",
-    "batch_reject_one": "{count} Vorschlag abgelehnt"
+    "batch_reject_one": "{count} Vorschlag abgelehnt",
+    "field_serial_number": "Seriennummer"
   },
   "wazuh_state": {
     "vulnerabilities": "Schwachstellen",

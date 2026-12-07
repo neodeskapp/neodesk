@@ -12005,7 +12005,23 @@
     "loopback_detail_file": "Wazuh ajanının olay dosyasını okuduğunu ve yöneticinin NeoDesk kod çözücüsünü ve kurallarını yüklediğini denetleyin.",
     "loopback_detail_api": "Yöneticinin NeoDesk kurallarını yüklediğini ve uyarıları dizinleyiciye gönderdiğini denetleyin.",
     "loopback_detail_syslog": "Yöneticinin Syslog kabul ettiğini ve NeoDesk kod çözücüsünü ve kurallarını yüklediğini denetleyin.",
-    "hidden_values_one": "NeoDesk, denetimden geçemeyen {count} değeri atladı."
+    "hidden_values_one": "NeoDesk, denetimden geçemeyen {count} değeri atladı.",
+    "setup_admin_login": "Yönetici oturum açma",
+    "setup_policy": "İlke",
+    "setup_role": "Rol",
+    "setup_user": "Kullanıcı",
+    "setup_policies": "İlkeler",
+    "setup_roles": "Roller",
+    "setup_users": "Kullanıcılar",
+    "setup_role_policies": "Rolün ilkeleri",
+    "setup_role_other_policies": "Roldeki diğer ilkeler",
+    "setup_user_role": "Kullanıcının rolü",
+    "setup_user_other_roles": "Kullanıcıdaki diğer roller",
+    "loopback_detail_not_sent": "Etkinlik göndermenin açık olduğunu denetleyin ve hatayı teslimat günlüğünde bulun.",
+    "loopback_detail_indexer_unreadable": "Test olayı gönderildi, ancak NeoDesk dizinleyicide arama yapamadı. Dizinleyicide oturum açmayı denetlemek için bağlantı testini çalıştırın.",
+    "loopback_detail_threshold": "Yöneticide 3. düzeyin üzerindeki bir uyarı eşiği (log_alert_level) veya saatler arasında beş dakikadan fazla fark da test olayının görünmesini engelleyebilir.",
+    "loopback_detail_recent_alerts": "Dizinleyicide son bir saate ait başka NeoDesk uyarıları var.",
+    "loopback_detail_no_recent_alerts": "Dizinleyicide son bir saate ait NeoDesk uyarısı yok."
   },
   "wazuh_pack": {
     "title": "Wazuh içerik paketi",
@@ -12197,7 +12213,8 @@
     "count_never_connected_one": "{count} hiç bağlanmamış ajan",
     "count_never_connected_many": "{count} hiç bağlanmamış ajan",
     "batch_confirm_one": "{count} bağlantı onaylandı",
-    "batch_reject_one": "{count} öneri reddedildi"
+    "batch_reject_one": "{count} öneri reddedildi",
+    "field_serial_number": "Seri numarası"
   },
   "wazuh_state": {
     "vulnerabilities": "Güvenlik açıkları",

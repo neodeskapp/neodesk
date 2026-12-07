@@ -140,10 +140,10 @@
 		{/if}
 
 		{#if run && (view.state === 'failed' || view.state === 'refused' || view.state === 'restore')}
-			{#if run.error && !run.to_restore.length}<p translate="no">{run.error}</p>{/if}
+			{#if run.error && !run.to_restore.length}<p translate="no" lang="en">{run.error}</p>{/if}
 			{#if run.restored}<p>{t('wazuh_pack.restored')}</p>{/if}
 			{#if !run.restored && restored.length}
-				<ul translate="no">
+				<ul translate="no" lang="en">
 					{#each restored as stage, i (i)}
 						<li><code>{stage.subject}</code> {stage.message}</li>
 					{/each}
@@ -187,7 +187,7 @@
 							<Status tone={stage.state} label={t(packStageLabel(stage))} />
 							{#if stage.subject}
 								<code translate="no">{stage.subject}</code>{/if}
-							<p translate="no">{stage.message}</p>
+							<p translate="no" lang="en">{stage.message}</p>
 						</li>
 					{/each}
 				</ol>

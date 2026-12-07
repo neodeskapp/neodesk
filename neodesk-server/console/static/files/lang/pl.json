@@ -12130,7 +12130,23 @@
     "loopback_detail_api": "Sprawdź, czy menedżer wczytał reguły NeoDesk i wysyła alerty do indeksera.",
     "loopback_detail_syslog": "Sprawdź, czy menedżer przyjmuje dane Syslog i wczytał dekoder oraz reguły NeoDesk.",
     "hidden_values_one": "NeoDesk pominął {count} wartość, która nie przeszła weryfikacji.",
-    "hidden_values#few": "NeoDesk pominął {count} wartości, które nie przeszły weryfikacji."
+    "hidden_values#few": "NeoDesk pominął {count} wartości, które nie przeszły weryfikacji.",
+    "setup_admin_login": "Logowanie administratora",
+    "setup_policy": "Zasada",
+    "setup_role": "Rola",
+    "setup_user": "Użytkownik",
+    "setup_policies": "Zasady",
+    "setup_roles": "Role",
+    "setup_users": "Użytkownicy",
+    "setup_role_policies": "Zasady roli",
+    "setup_role_other_policies": "Inne zasady roli",
+    "setup_user_role": "Rola użytkownika",
+    "setup_user_other_roles": "Inne role użytkownika",
+    "loopback_detail_not_sent": "Sprawdź, czy wysyłanie zdarzeń jest włączone, i znajdź błąd w dzienniku dostarczeń.",
+    "loopback_detail_indexer_unreadable": "Zdarzenie testowe zostało wysłane, ale NeoDesk nie mógł przeszukać indeksatora. Uruchom test połączenia, aby sprawdzić logowanie do indeksatora.",
+    "loopback_detail_threshold": "Pojawienie się zdarzenia testowego może też uniemożliwić próg alertów menedżera powyżej poziomu 3 (log_alert_level) lub różnica zegarów większa niż pięć minut.",
+    "loopback_detail_recent_alerts": "Indeksator zawiera inne alerty NeoDesk z ostatniej godziny.",
+    "loopback_detail_no_recent_alerts": "Indeksator nie zawiera alertów NeoDesk z ostatniej godziny."
   },
   "wazuh_pack": {
     "title": "Pakiet zawartości Wazuh",
@@ -12329,7 +12345,8 @@
     "count_outdated_many#few": "{count} agenci ze starszą wersją",
     "count_never_connected_many#few": "{count} agenci, którzy nigdy się nie połączyli",
     "batch_confirm#few": "{count} potwierdzone powiązania",
-    "batch_reject#few": "{count} odrzucone sugestie"
+    "batch_reject#few": "{count} odrzucone sugestie",
+    "field_serial_number": "Numer seryjny"
   },
   "wazuh_state": {
     "vulnerabilities": "Podatności",

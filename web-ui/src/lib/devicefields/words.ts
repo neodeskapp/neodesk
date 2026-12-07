@@ -113,7 +113,7 @@ const wazuhLabels: Record<string, [string, string]> = {
 	wazuh_critical_vulnerabilities: ['Critical vulnerabilities', 'wazuh_agents.field_critical_vulnerabilities'],
 	wazuh_high_vulnerabilities: ['High vulnerabilities', 'wazuh_agents.field_high_vulnerabilities'],
 	wazuh_sca_score: ['SCA score', 'wazuh_agents.field_sca_score'],
-	wazuh_serial_number: ['Serial number', 'toolkit.serial']
+	wazuh_serial_number: ['Serial number', 'wazuh_agents.field_serial_number']
 };
 const wazuhAgentChoices: Record<string, string> = {
 	Active: 'wazuh_agents.state_active',

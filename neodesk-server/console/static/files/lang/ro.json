@@ -12071,7 +12071,23 @@
     "loopback_detail_api": "Verificați dacă managerul a încărcat regulile NeoDesk și trimite alerte către indexator.",
     "loopback_detail_syslog": "Verificați dacă managerul acceptă Syslog și a încărcat decodorul și regulile NeoDesk.",
     "hidden_values_one": "NeoDesk a omis {count} valoare care nu a trecut verificarea.",
-    "hidden_values#few": "NeoDesk a omis {count} valori care nu au trecut verificarea."
+    "hidden_values#few": "NeoDesk a omis {count} valori care nu au trecut verificarea.",
+    "setup_admin_login": "Autentificarea administratorului",
+    "setup_policy": "Politică",
+    "setup_role": "Rol",
+    "setup_user": "Utilizator",
+    "setup_policies": "Politici",
+    "setup_roles": "Roluri",
+    "setup_users": "Utilizatori",
+    "setup_role_policies": "Politicile rolului",
+    "setup_role_other_policies": "Alte politici ale rolului",
+    "setup_user_role": "Rolul utilizatorului",
+    "setup_user_other_roles": "Alte roluri ale utilizatorului",
+    "loopback_detail_not_sent": "Verificați dacă trimiterea evenimentelor este activată și căutați eroarea în jurnalul de livrări.",
+    "loopback_detail_indexer_unreadable": "Evenimentul de test a fost trimis, dar NeoDesk nu a putut căuta în indexator. Rulați testul de conectare pentru a verifica autentificarea în indexator.",
+    "loopback_detail_threshold": "Un prag de alertă peste nivelul 3 pe manager (log_alert_level) sau ceasuri decalate cu mai mult de cinci minute pot, de asemenea, împiedica apariția evenimentului de test.",
+    "loopback_detail_recent_alerts": "Indexatorul are alte alerte NeoDesk din ultima oră.",
+    "loopback_detail_no_recent_alerts": "Indexatorul nu are alerte NeoDesk din ultima oră."
   },
   "wazuh_pack": {
     "title": "Pachet de conținut Wazuh",
@@ -12270,7 +12286,8 @@
     "count_outdated_many#few": "{count} agenți cu o versiune mai veche",
     "count_never_connected_many#few": "{count} agenți care nu s-au conectat niciodată",
     "batch_confirm#few": "{count} asocieri confirmate",
-    "batch_reject#few": "{count} sugestii respinse"
+    "batch_reject#few": "{count} sugestii respinse",
+    "field_serial_number": "Număr de serie"
   },
   "wazuh_state": {
     "vulnerabilities": "Vulnerabilități",

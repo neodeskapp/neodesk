@@ -931,11 +931,26 @@ func TestLabelReadsStayWithinTheBudget(t *testing.T) {
 
 func TestSuggestionKeepsAllMatchingEvidence(t *testing.T) {
 	d := device{ID: "one", Host: "lab.example", Addr: "192.0.2.10"}
-	a := &AgentRow{Name: d.Host, IP: d.Addr, LabelDeviceID: d.ID}
-	got := candidatesFor(a, map[string]device{d.ID: d}, map[string][]device{d.Host: {d}},
-		map[string][]device{"lab": {d}}, nil, nil)
-	want := strings.Join([]string{ReasonLabel, ReasonHostName, ReasonShortName, ReasonAddress}, ",")
-	if len(got) != 1 || got[0].score != LabelScore+AddressScore || strings.Join(got[0].reasons, ",") != want {
-		t.Fatalf("suggestions: %+v, want score %d and reasons %s", got, LabelScore+AddressScore, want)
+	devices := map[string]device{d.ID: d}
+	byHost, byShort := map[string][]device{d.Host: {d}}, map[string][]device{"lab": {d}}
+	for _, tc := range []struct {
+		name    string
+		agent   AgentRow
+		score   int
+		reasons []string
+	}{
+		// the whole host name matches: its first part is no second reason
+		{"label, host name and address", AgentRow{Name: d.Host, IP: d.Addr, LabelDeviceID: d.ID},
+			LabelScore + AddressScore, []string{ReasonLabel, ReasonHostName, ReasonAddress}},
+		{"label and first part of the host name", AgentRow{Name: "lab.branch", LabelDeviceID: d.ID},
+			LabelScore, []string{ReasonLabel, ReasonShortName}},
+		{"registered name and address", AgentRow{Name: "lab.example-one", IP: d.Addr},
+			NeoDeskNameScore + AddressScore, []string{ReasonNeoDeskName, ReasonAddress}},
+		{"host name alone", AgentRow{Name: "LAB.example"}, HostNameScore, []string{ReasonHostName}},
+	} {
+		got := candidatesFor(&tc.agent, devices, byHost, byShort, nil, nil)
+		if len(got) != 1 || got[0].score != tc.score || strings.Join(got[0].reasons, ",") != strings.Join(tc.reasons, ",") {
+			t.Errorf("%s: %+v, want score %d and reasons %v", tc.name, got, tc.score, tc.reasons)
+		}
 	}
 }

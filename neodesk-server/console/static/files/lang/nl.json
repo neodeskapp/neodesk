@@ -11999,7 +11999,23 @@
     "loopback_detail_file": "Controleer of de Wazuh-agent het gebeurtenisbestand leest en of de manager de decoder en regels van NeoDesk heeft geladen.",
     "loopback_detail_api": "Controleer of de manager de NeoDesk-regels heeft geladen en waarschuwingen naar de indexer stuurt.",
     "loopback_detail_syslog": "Controleer of de manager Syslog accepteert en de decoder en regels van NeoDesk heeft geladen.",
-    "hidden_values_one": "NeoDesk heeft {count} waarde weggelaten die niet door de controle kwam."
+    "hidden_values_one": "NeoDesk heeft {count} waarde weggelaten die niet door de controle kwam.",
+    "setup_admin_login": "Aanmelden als beheerder",
+    "setup_policy": "Beleid",
+    "setup_role": "Rol",
+    "setup_user": "Gebruiker",
+    "setup_policies": "Beleidsregels",
+    "setup_roles": "Rollen",
+    "setup_users": "Gebruikers",
+    "setup_role_policies": "Beleidsregels van de rol",
+    "setup_role_other_policies": "Andere beleidsregels van de rol",
+    "setup_user_role": "Rol van de gebruiker",
+    "setup_user_other_roles": "Andere rollen van de gebruiker",
+    "loopback_detail_not_sent": "Controleer of het verzenden van gebeurtenissen aan staat en zoek de fout op in het afleverlogboek.",
+    "loopback_detail_indexer_unreadable": "De testgebeurtenis is verzonden, maar NeoDesk kon niet zoeken in de indexer. Voer de verbindingstest uit om het aanmelden bij de indexer te controleren.",
+    "loopback_detail_threshold": "Ook een waarschuwingsdrempel boven niveau 3 op de manager (log_alert_level) of klokken die meer dan vijf minuten verschillen, kunnen ervoor zorgen dat de testgebeurtenis niet verschijnt.",
+    "loopback_detail_recent_alerts": "De indexer bevat andere NeoDesk-waarschuwingen van het afgelopen uur.",
+    "loopback_detail_no_recent_alerts": "De indexer bevat geen NeoDesk-waarschuwingen van het afgelopen uur."
   },
   "wazuh_pack": {
     "title": "Wazuh-inhoudspakket",
@@ -12191,7 +12207,8 @@
     "count_never_connected_one": "{count} agent die nooit verbonden is geweest",
     "count_never_connected_many": "{count} agenten die nooit verbonden zijn geweest",
     "batch_confirm_one": "{count} koppeling bevestigd",
-    "batch_reject_one": "{count} voorstel afgewezen"
+    "batch_reject_one": "{count} voorstel afgewezen",
+    "field_serial_number": "Serienummer"
   },
   "wazuh_state": {
     "vulnerabilities": "Kwetsbaarheden",

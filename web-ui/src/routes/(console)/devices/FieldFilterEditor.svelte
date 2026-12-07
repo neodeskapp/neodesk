@@ -7,6 +7,7 @@
 -->
 <script lang="ts">
 	import { operatorsFor, takesValue, type Condition, type DeviceField } from '#lib/api/deviceFieldPicker.ts';
+	import { fieldLabel } from '#lib/devicefields/words.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Input from '#lib/ui/Input.svelte';
@@ -29,7 +30,7 @@
 		for (const f of fields) if (!out.some((o) => o.key === f.key)) out.push(f);
 		return out;
 	});
-	const fieldOptions = $derived(byKey.map((f) => ({ value: f.key, label: f.label || f.key })));
+	const fieldOptions = $derived(byKey.map((f) => ({ value: f.key, label: fieldLabel(f) || f.key })));
 
 	function fieldOf(key: string): DeviceField | undefined {
 		return byKey.find((f) => f.key === key);

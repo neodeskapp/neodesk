@@ -11999,7 +11999,23 @@
     "loopback_detail_file": "Wazuh エージェントがイベントファイルを読み込んでいることと、マネージャーが NeoDesk のデコーダーとルールを読み込んだことを確認してください。",
     "loopback_detail_api": "マネージャーが NeoDesk のルールを読み込み、インデクサーにアラートを送信していることを確認してください。",
     "loopback_detail_syslog": "マネージャーが Syslog を受信でき、NeoDesk のデコーダーとルールを読み込んでいることを確認してください。",
-    "hidden_values_one": "NeoDesk はチェックに合格しなかった {count} 個の値を除外しました。"
+    "hidden_values_one": "NeoDesk はチェックに合格しなかった {count} 個の値を除外しました。",
+    "setup_admin_login": "管理者のサインイン",
+    "setup_policy": "ポリシー",
+    "setup_role": "ロール",
+    "setup_user": "ユーザー",
+    "setup_policies": "ポリシー一覧",
+    "setup_roles": "ロール一覧",
+    "setup_users": "ユーザー一覧",
+    "setup_role_policies": "ロールのポリシー",
+    "setup_role_other_policies": "ロールのその他のポリシー",
+    "setup_user_role": "ユーザーのロール",
+    "setup_user_other_roles": "ユーザーのその他のロール",
+    "loopback_detail_not_sent": "イベントの送信がオンになっていることを確認し、配信ログでエラーを確認してください。",
+    "loopback_detail_indexer_unreadable": "テストイベントは送信されましたが、NeoDesk はインデクサーを検索できませんでした。接続テストを実行して、インデクサーのサインインを確認してください。",
+    "loopback_detail_threshold": "マネージャーのアラートしきい値がレベル 3 を超えている場合 (log_alert_level) や、時計が 5 分以上ずれている場合も、テストイベントが表示されないことがあります。",
+    "loopback_detail_recent_alerts": "インデクサーには、直近 1 時間の NeoDesk のほかのアラートがあります。",
+    "loopback_detail_no_recent_alerts": "インデクサーには、直近 1 時間の NeoDesk のアラートがありません。"
   },
   "wazuh_pack": {
     "title": "Wazuh コンテンツパック",
@@ -12191,7 +12207,8 @@
     "count_never_connected_one": "一度も接続していないエージェント {count} 件",
     "count_never_connected_many": "一度も接続していないエージェント {count} 件",
     "batch_confirm_one": "{count} 件の関連付けを確認しました",
-    "batch_reject_one": "{count} 件の提案を却下しました"
+    "batch_reject_one": "{count} 件の提案を却下しました",
+    "field_serial_number": "シリアル番号"
   },
   "wazuh_state": {
     "vulnerabilities": "脆弱性",

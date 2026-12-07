@@ -12004,7 +12004,23 @@
     "loopback_detail_api": "Vérifiez que le gestionnaire a chargé les règles NeoDesk et envoie les alertes à l’indexeur.",
     "loopback_detail_syslog": "Vérifiez que le gestionnaire accepte Syslog et a chargé le décodeur et les règles NeoDesk.",
     "hidden_values_one": "NeoDesk a omis {count} valeur qui n’a pas passé ses contrôles.",
-    "hidden_values#many": "NeoDesk a omis les valeurs {count} qui ont échoué à ses vérifications."
+    "hidden_values#many": "NeoDesk a omis les valeurs {count} qui ont échoué à ses vérifications.",
+    "setup_admin_login": "Authentification de l’administrateur",
+    "setup_policy": "Politique",
+    "setup_role": "Rôle",
+    "setup_user": "Utilisateur",
+    "setup_policies": "Politiques",
+    "setup_roles": "Rôles",
+    "setup_users": "Utilisateurs",
+    "setup_role_policies": "Politiques du rôle",
+    "setup_role_other_policies": "Autres politiques du rôle",
+    "setup_user_role": "Rôle de l’utilisateur",
+    "setup_user_other_roles": "Autres rôles de l’utilisateur",
+    "loopback_detail_not_sent": "Vérifiez que l’envoi d’événements est activé et cherchez l’erreur dans le journal des envois.",
+    "loopback_detail_indexer_unreadable": "L’événement de test a été envoyé, mais NeoDesk n’a pas pu interroger l’indexeur. Lancez le test de connexion pour vérifier l’authentification auprès de l’indexeur.",
+    "loopback_detail_threshold": "Un seuil d’alerte supérieur au niveau 3 sur le gestionnaire (log_alert_level) ou un écart d’horloge de plus de cinq minutes peut aussi empêcher l’événement de test d’apparaître.",
+    "loopback_detail_recent_alerts": "L’indexeur contient d’autres alertes NeoDesk de la dernière heure.",
+    "loopback_detail_no_recent_alerts": "L’indexeur ne contient aucune alerte NeoDesk de la dernière heure."
   },
   "wazuh_pack": {
     "title": "Pack de contenu Wazuh",
@@ -12203,7 +12219,8 @@
     "count_outdated_many#many": "{count} agents avec une version antérieure",
     "count_never_connected_many#many": "{count} agents jamais connectés",
     "batch_confirm#many": "{count} liens confirmés",
-    "batch_reject#many": "{count} suggestions rejetées"
+    "batch_reject#many": "{count} suggestions rejetées",
+    "field_serial_number": "Numéro de série"
   },
   "wazuh_state": {
     "vulnerabilities": "Vulnérabilités",

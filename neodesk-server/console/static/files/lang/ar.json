@@ -12222,7 +12222,23 @@
     "hidden_values_one": "استبعد NeoDesk قيمة واحدة ({count}) لم تجتز التحقق.",
     "hidden_values#few": "استبعد NeoDesk {count} قيم لم تجتز التحقق.",
     "hidden_values#two": "استبعد NeoDesk قيمتين ({count}) لم تجتازا التحقق.",
-    "hidden_values#zero": "استبعد NeoDesk {count} قيم لم تجتز التحقق."
+    "hidden_values#zero": "استبعد NeoDesk {count} قيم لم تجتز التحقق.",
+    "setup_admin_login": "تسجيل دخول المسؤول",
+    "setup_policy": "السياسة",
+    "setup_role": "الدور",
+    "setup_user": "المستخدم",
+    "setup_policies": "السياسات",
+    "setup_roles": "الأدوار",
+    "setup_users": "المستخدمون",
+    "setup_role_policies": "سياسات الدور",
+    "setup_role_other_policies": "سياسات أخرى على الدور",
+    "setup_user_role": "دور المستخدم",
+    "setup_user_other_roles": "أدوار أخرى للمستخدم",
+    "loopback_detail_not_sent": "تحقق من تفعيل إرسال الأحداث، وابحث عن الخطأ في سجل التسليم.",
+    "loopback_detail_indexer_unreadable": "أُرسل حدث الاختبار، لكن NeoDesk لم يتمكن من البحث في المفهرس. شغّل اختبار الاتصال للتحقق من تسجيل الدخول إلى المفهرس.",
+    "loopback_detail_threshold": "قد يمنع أيضًا ظهورَ حدث الاختبار حدُّ تنبيه أعلى من المستوى 3 على المدير (log_alert_level) أو فرقٌ في الساعة يزيد على خمس دقائق.",
+    "loopback_detail_recent_alerts": "يحتوي المفهرس على تنبيهات أخرى من NeoDesk خلال الساعة الأخيرة.",
+    "loopback_detail_no_recent_alerts": "لا يحتوي المفهرس على أي تنبيهات من NeoDesk خلال الساعة الأخيرة."
   },
   "wazuh_pack": {
     "title": "حزمة محتوى Wazuh",
@@ -12435,7 +12451,8 @@
     "batch_confirm#two": "رابطان مؤكَّدان ({count})",
     "batch_confirm#zero": "{count} روابط مؤكَّدة",
     "batch_reject#two": "اقتراحان مرفوضان ({count})",
-    "batch_reject#zero": "{count} اقتراحات مرفوضة"
+    "batch_reject#zero": "{count} اقتراحات مرفوضة",
+    "field_serial_number": "الرقم التسلسلي"
   },
   "wazuh_state": {
     "vulnerabilities": "الثغرات الأمنية",

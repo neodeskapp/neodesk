@@ -12005,7 +12005,23 @@
     "loopback_detail_file": "Kiểm tra xem tác nhân Wazuh có đọc tệp sự kiện và trình quản lý đã tải bộ giải mã cùng các quy tắc NeoDesk hay chưa.",
     "loopback_detail_api": "Kiểm tra xem trình quản lý đã tải các quy tắc NeoDesk và có gửi cảnh báo đến trình lập chỉ mục hay không.",
     "loopback_detail_syslog": "Kiểm tra xem trình quản lý có nhận Syslog và đã tải bộ giải mã cùng các quy tắc NeoDesk hay chưa.",
-    "hidden_values_one": "NeoDesk đã bỏ qua {count} giá trị không đạt yêu cầu kiểm tra."
+    "hidden_values_one": "NeoDesk đã bỏ qua {count} giá trị không đạt yêu cầu kiểm tra.",
+    "setup_admin_login": "Đăng nhập quản trị viên",
+    "setup_policy": "Chính sách",
+    "setup_role": "Vai trò",
+    "setup_user": "Người dùng",
+    "setup_policies": "Danh sách chính sách",
+    "setup_roles": "Danh sách vai trò",
+    "setup_users": "Danh sách người dùng",
+    "setup_role_policies": "Chính sách của vai trò",
+    "setup_role_other_policies": "Chính sách khác của vai trò",
+    "setup_user_role": "Vai trò của người dùng",
+    "setup_user_other_roles": "Vai trò khác của người dùng",
+    "loopback_detail_not_sent": "Kiểm tra xem tính năng gửi sự kiện đã bật chưa và tìm lỗi trong nhật ký gửi.",
+    "loopback_detail_indexer_unreadable": "Sự kiện thử đã được gửi, nhưng NeoDesk không thể tìm kiếm trên trình lập chỉ mục. Hãy chạy kiểm tra kết nối để kiểm tra việc đăng nhập trình lập chỉ mục.",
+    "loopback_detail_threshold": "Ngưỡng cảnh báo trên mức 3 ở trình quản lý (log_alert_level) hoặc đồng hồ lệch nhau hơn năm phút cũng có thể khiến sự kiện thử không xuất hiện.",
+    "loopback_detail_recent_alerts": "Trình lập chỉ mục có các cảnh báo NeoDesk khác trong giờ vừa qua.",
+    "loopback_detail_no_recent_alerts": "Trình lập chỉ mục không có cảnh báo NeoDesk nào trong giờ vừa qua."
   },
   "wazuh_pack": {
     "title": "Gói nội dung Wazuh",
@@ -12197,7 +12213,8 @@
     "count_never_connected_one": "{count} tác nhân chưa từng kết nối",
     "count_never_connected_many": "{count} tác nhân chưa từng kết nối",
     "batch_confirm_one": "{count} liên kết đã xác nhận",
-    "batch_reject_one": "{count} đề xuất đã từ chối"
+    "batch_reject_one": "{count} đề xuất đã từ chối",
+    "field_serial_number": "Số sê-ri"
   },
   "wazuh_state": {
     "vulnerabilities": "Lỗ hổng",

@@ -287,7 +287,7 @@ func (r *packRun) baseline(ev LogtestEvent) (map[string]int, bool) {
 	}
 	msg := "The configuration loads; the ruleset loads without warnings."
 	if len(warnings) > 0 {
-		msg = fmt.Sprintf("The configuration loads; the ruleset loads with %d warnings of its own, which NeoDesk leaves as they are.", len(warnings))
+		msg = fmt.Sprintf("The configuration loads; the ruleset loads with %s of its own, which NeoDesk leaves as they are.", englishCount(len(warnings), "warning", "warnings"))
 	}
 	r.add(PackStage{ID: PackStageBaseline, State: StateOK, Message: msg})
 	return warnCounts(warnings), true
@@ -412,16 +412,16 @@ func (r *packRun) check(checks []packCheck, base int, before map[string]int) boo
 		}
 	}
 	if len(failures) > maxListedFailures {
-		r.add(PackStage{ID: PackStageLogtest, State: StateFailed, Message: fmt.Sprintf("And %d more checks failed.", len(failures)-maxListedFailures)})
+		r.add(PackStage{ID: PackStageLogtest, State: StateFailed, Message: fmt.Sprintf("And %s failed.", englishCount(len(failures)-maxListedFailures, "more check", "more checks"))})
 	}
 	if len(failures) > 0 {
 		return false
 	}
-	st := PackStage{ID: PackStageLogtest, State: StateOK, Message: fmt.Sprintf("%d checks raised the rules the pack expects.", len(checks))}
+	st := PackStage{ID: PackStageLogtest, State: StateOK, Message: fmt.Sprintf("%s raised the rules the pack expects.", englishCount(len(checks), "check", "checks"))}
 	if len(overrides) > 0 {
 		st.State = StateWarning
-		st.Message = fmt.Sprintf("%d checks raised the rules the pack expects; in %d a rule of the site that hangs on the pack's answered instead (%s).",
-			len(checks), len(overrides), strings.Join(overrides, "; "))
+		st.Message = fmt.Sprintf("%s raised the rules the pack expects; in %d a rule of the site that hangs on the pack's answered instead (%s).",
+			englishCount(len(checks), "check", "checks"), len(overrides), strings.Join(overrides, "; "))
 	}
 	r.add(st)
 	return true

@@ -12065,7 +12065,23 @@
     "loopback_detail_api": "Ověřte, že správce načetl pravidla NeoDesk a odesílá upozornění do indexeru.",
     "loopback_detail_syslog": "Ověřte, že správce přijímá Syslog a načetl dekodér a pravidla NeoDesk.",
     "hidden_values_one": "NeoDesk vynechal {count} hodnotu, která neprošla kontrolou.",
-    "hidden_values#few": "NeoDesk vynechal {count} hodnoty, které neprošly kontrolou."
+    "hidden_values#few": "NeoDesk vynechal {count} hodnoty, které neprošly kontrolou.",
+    "setup_admin_login": "Přihlášení správce",
+    "setup_policy": "Zásada",
+    "setup_role": "Role",
+    "setup_user": "Uživatel",
+    "setup_policies": "Zásady",
+    "setup_roles": "Role",
+    "setup_users": "Uživatelé",
+    "setup_role_policies": "Zásady role",
+    "setup_role_other_policies": "Další zásady role",
+    "setup_user_role": "Role uživatele",
+    "setup_user_other_roles": "Další role uživatele",
+    "loopback_detail_not_sent": "Ověřte, že je odesílání událostí zapnuté, a chybu najděte v protokolu doručení.",
+    "loopback_detail_indexer_unreadable": "Zkušební událost byla odeslána, ale NeoDesk nemohl prohledat indexer. Spusťte test připojení a ověřte přihlášení k indexeru.",
+    "loopback_detail_threshold": "Zobrazení zkušební události může zabránit také práh upozornění správce nad úrovní 3 (log_alert_level) nebo rozdíl hodin větší než pět minut.",
+    "loopback_detail_recent_alerts": "Indexer obsahuje jiná upozornění NeoDesk z poslední hodiny.",
+    "loopback_detail_no_recent_alerts": "Indexer neobsahuje žádná upozornění NeoDesk z poslední hodiny."
   },
   "wazuh_pack": {
     "title": "Balíček obsahu pro Wazuh",
@@ -12264,7 +12280,8 @@
     "count_outdated_many#few": "{count} agenti se starší verzí",
     "count_never_connected_many#few": "{count} agenti, kteří se nikdy nepřipojili",
     "batch_confirm#few": "{count} potvrzená propojení",
-    "batch_reject#few": "{count} zamítnuté návrhy"
+    "batch_reject#few": "{count} zamítnuté návrhy",
+    "field_serial_number": "Sériové číslo"
   },
   "wazuh_state": {
     "vulnerabilities": "Zranitelnosti",

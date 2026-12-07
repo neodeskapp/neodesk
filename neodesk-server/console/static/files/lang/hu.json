@@ -12005,7 +12005,23 @@
     "loopback_detail_file": "Ellenőrizze, hogy a Wazuh-ügynök olvassa-e az eseményfájlt, és a kezelő betöltötte-e a NeoDesk dekóderét és szabályait.",
     "loopback_detail_api": "Ellenőrizze, hogy a kezelő betöltötte-e a NeoDesk szabályait, és elküldi-e a riasztásokat az indexelőnek.",
     "loopback_detail_syslog": "Ellenőrizze, hogy a kezelő fogadja-e a Syslog-üzeneteket, és betöltötte-e a NeoDesk dekóderét és szabályait.",
-    "hidden_values_one": "A NeoDesk kihagyott {count} értéket, mert nem felelt meg az ellenőrzésnek."
+    "hidden_values_one": "A NeoDesk kihagyott {count} értéket, mert nem felelt meg az ellenőrzésnek.",
+    "setup_admin_login": "Rendszergazdai bejelentkezés",
+    "setup_policy": "Szabályzat",
+    "setup_role": "Szerepkör",
+    "setup_user": "Felhasználó",
+    "setup_policies": "Szabályzatok",
+    "setup_roles": "Szerepkörök",
+    "setup_users": "Felhasználók",
+    "setup_role_policies": "A szerepkör szabályzatai",
+    "setup_role_other_policies": "A szerepkör egyéb szabályzatai",
+    "setup_user_role": "A felhasználó szerepköre",
+    "setup_user_other_roles": "A felhasználó egyéb szerepkörei",
+    "loopback_detail_not_sent": "Ellenőrizze, hogy be van-e kapcsolva az események küldése, és keresse meg a hibát a kézbesítési naplóban.",
+    "loopback_detail_indexer_unreadable": "A teszteseményt elküldtük, de a NeoDesk nem tudott keresni az indexelőben. Futtassa a csatlakozási tesztet az indexelőbe való bejelentkezés ellenőrzéséhez.",
+    "loopback_detail_threshold": "A kezelő 3-as szintnél magasabb riasztási küszöbe (log_alert_level) vagy az órák öt percnél nagyobb eltérése is megakadályozhatja, hogy a tesztesemény megjelenjen.",
+    "loopback_detail_recent_alerts": "Az indexelőben vannak más NeoDesk-riasztások az elmúlt egy órából.",
+    "loopback_detail_no_recent_alerts": "Az indexelőben nincs NeoDesk-riasztás az elmúlt egy órából."
   },
   "wazuh_pack": {
     "title": "Wazuh-tartalomcsomag",
@@ -12197,7 +12213,8 @@
     "count_never_connected_one": "{count} még soha nem csatlakozott ügynök",
     "count_never_connected_many": "{count} még soha nem csatlakozott ügynök",
     "batch_confirm_one": "{count} kapcsolat megerősítve",
-    "batch_reject_one": "{count} javaslat elutasítva"
+    "batch_reject_one": "{count} javaslat elutasítva",
+    "field_serial_number": "Sorozatszám"
   },
   "wazuh_state": {
     "vulnerabilities": "Sérülékenységek",

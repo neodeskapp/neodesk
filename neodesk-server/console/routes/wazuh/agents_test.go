@@ -148,7 +148,7 @@ func TestAgentRoutes(t *testing.T) {
 	data(t, admin.Do("GET", conn+"/suggestions", ""), &sugg)
 	// the label first, then the host name
 	if len(sugg.Suggestions) != 2 || sugg.Suggestions[0].AgentID != "002" || sugg.Suggestions[0].DeviceID != "123456789" ||
-		strings.Join(sugg.Suggestions[0].Reasons, ",") != "label" || sugg.Suggestions[1].AgentID != "001" || sugg.Suggestions[1].DeviceID != "PC3" || strings.Join(sugg.Suggestions[1].Reasons, ",") != "host_name,short_name" {
+		strings.Join(sugg.Suggestions[0].Reasons, ",") != "label" || sugg.Suggestions[1].AgentID != "001" || sugg.Suggestions[1].DeviceID != "PC3" || strings.Join(sugg.Suggestions[1].Reasons, ",") != "host_name" {
 		t.Fatalf("suggestions: %+v", sugg)
 	}
 	var out struct {

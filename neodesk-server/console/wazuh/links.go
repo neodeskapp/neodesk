@@ -471,9 +471,14 @@ type candidate struct {
 	reasons  []string
 }
 
-// candidatesFor records evidence in descending score order. Only the
-// strongest label or name match contributes to the score before the
-// address and MAC bonuses.
+// candidatesFor scores the devices that may be an agent's and keeps every
+// reason that matched, strongest first: the device's own report of it,
+// the device its label names, the
+// name NeoDesk gives the agents it registers, the host name, the first
+// part of the host name, then a shared address. The strongest label or
+// name match is the score, the address adds to it. The first part of the
+// host name counts only for a device whose whole host name differs: for
+// the same name it is no evidence of its own.
 func candidatesFor(a *AgentRow, devices map[string]device, byHost, byShort map[string][]device, linked map[string]bool, reportedBy []string) []candidate {
 	scores := map[string]*candidate{}
 	add := func(d device, score int, reason string) {
@@ -512,7 +517,9 @@ func candidatesFor(a *AgentRow, devices map[string]device, byHost, byShort map[s
 			add(d, HostNameScore, ReasonHostName)
 		}
 		for _, d := range byShort[shortName(name)] {
-			add(d, ShortNameScore, ReasonShortName)
+			if !strings.EqualFold(strings.TrimSpace(d.Host), name) {
+				add(d, ShortNameScore, ReasonShortName)
+			}
 		}
 	}
 	addr := usefulAddr(a.IP)

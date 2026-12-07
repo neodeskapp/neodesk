@@ -15,7 +15,6 @@ export const stageLabel: Record<string, string> = {
 	'api.login': 'wazuh.stage_api_login',
 	'api.version': 'wazuh.version',
 	'api.permission': 'wazuh.stage_api_permission',
-	'api.role_scope': 'wazuh.stage_api_role_scope',
 	'indexer.reachable': 'wazuh.stage_indexer_address',
 	'indexer.tls': 'wazuh.stage_indexer_tls',
 	'indexer.login': 'wazuh.stage_indexer_login',
@@ -57,23 +56,27 @@ export function eventState(target: EventStatus): string {
 }
 
 const setupLabels = {
-	'admin sign-in': 'auth.login',
+	'admin sign-in': 'wazuh.setup_admin_login',
 	version: 'wazuh.version',
-	policies: 'wazuh.api_policies',
-	roles: 'settings.oidc_role_mapping',
-	users: 'wazuh.users',
-	policy: 'policies.col_policy',
-	role: 'users.role',
-	user: 'users.page_title',
+	policies: 'wazuh.setup_policies',
+	roles: 'wazuh.setup_roles',
+	users: 'wazuh.setup_users',
+	policy: 'wazuh.setup_policy',
+	role: 'wazuh.setup_role',
+	user: 'wazuh.setup_user',
 	'role mapping': 'wazuh.setup_role_mapping',
-	'policies of role': 'wazuh.api_policies',
-	'other policies of role': 'wazuh.api_policies',
-	'role of user': 'users.role',
-	'other roles of user': 'settings.oidc_role_mapping'
+	'policies of role': 'wazuh.setup_role_policies',
+	'other policies of role': 'wazuh.setup_role_other_policies',
+	'role of user': 'wazuh.setup_user_role',
+	'other roles of user': 'wazuh.setup_user_other_roles'
 } as const;
 
-// Setup targets send a kind followed by an object name, or a step label
-// on its own. Object names are kept verbatim.
+/**
+ * The console's words for what a setup step worked on. The server names a
+ * kind and the object ("role neodesk-1a2b"), or a step on its own
+ * ("admin sign-in"); the object's name stays as it is. label is '' for a
+ * kind the console doesn't know.
+ */
 export function setupStepLabel(what: SetupStep['what']) {
 	const named = what.match(/^(.*) (neodesk-[A-Za-z0-9._-]+)$/);
 	const kind = named?.[1] ?? what;
@@ -81,27 +84,46 @@ export function setupStepLabel(what: SetupStep['what']) {
 	return { label, name: named?.[2] ?? '' };
 }
 
+/** The users, roles and the rest the setup made in Wazuh, by name; not the ones it was only about to make */
 export function createdSetupObjects({ api, indexer }: Connection['setup_objects']) {
 	return [
-		...(api?.policies ?? []).map((object) => ({ object, label: 'policies.col_policy', target: 'api' })),
-		{ object: api?.role, label: 'users.role', target: 'api' },
-		{ object: api?.user, label: 'users.page_title', target: 'api' },
-		{ object: indexer?.role, label: 'users.role', target: 'indexer' },
-		{ object: indexer?.user, label: 'users.page_title', target: 'indexer' },
+		...(api?.policies ?? []).map((object) => ({ object, label: 'wazuh.setup_policy', target: 'api' })),
+		{ object: api?.role, label: 'wazuh.setup_role', target: 'api' },
+		{ object: api?.user, label: 'wazuh.setup_user', target: 'api' },
+		{ object: indexer?.role, label: 'wazuh.setup_role', target: 'indexer' },
+		{ object: indexer?.user, label: 'wazuh.setup_user', target: 'indexer' },
 		{ object: indexer?.mapping, label: 'wazuh.setup_role_mapping', target: 'indexer' }
 	].filter(({ object }) => object && !object.pending);
 }
 
-export function loopbackDetail(target: EventStatus): string {
-	switch (target.last_loopback?.state) {
+/**
+ * The arrival check's result in the console's words, from its state, the
+ * event target's mode and whether the indexer has other NeoDesk alerts:
+ * the keys of the sentences to show, in order.
+ */
+export function loopbackDetail(target: EventStatus): string[] {
+	const result = target.last_loopback;
+	switch (result?.state) {
 		case 'found':
-			return 'wazuh.loopback_detail_found';
+			return ['wazuh.loopback_detail_found'];
 		case 'not_checked':
-			return 'wazuh.loopback_detail_not_checked';
+			return ['wazuh.loopback_detail_not_checked'];
+		case 'not_sent':
+			return ['wazuh.loopback_detail_not_sent'];
+		case 'indexer_unreadable':
+			return ['wazuh.loopback_detail_indexer_unreadable'];
 		case 'not_found':
-			return `wazuh.loopback_detail_${target.mode}`;
+			return [
+				`wazuh.loopback_detail_${target.mode}`,
+				'wazuh.loopback_detail_threshold',
+				...(result.recent_neodesk_alerts === true
+					? ['wazuh.loopback_detail_recent_alerts']
+					: result.recent_neodesk_alerts === false
+						? ['wazuh.loopback_detail_no_recent_alerts']
+						: [])
+			];
 		default:
-			return '';
+			return [];
 	}
 }
 

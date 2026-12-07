@@ -23,7 +23,9 @@ const loopback = v.object({
 	state: v.picklist(['pending', 'not_checked', 'not_sent', 'indexer_unreadable', 'not_found', 'found']),
 	stage: v.picklist(['queued', 'delivery', 'indexer_login', 'indexer', 'pipeline', 'complete']),
 	message: text,
-	delay_seconds: v.number()
+	delay_seconds: v.number(),
+	/** After a test event that didn't arrive: whether the indexer has other NeoDesk alerts of the last hour; null when unknown */
+	recent_neodesk_alerts: v.optional(v.nullable(flag), null)
 });
 export type Loopback = v.InferOutput<typeof loopback>;
 

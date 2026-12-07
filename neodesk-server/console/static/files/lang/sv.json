@@ -12005,7 +12005,23 @@
     "loopback_detail_file": "Kontrollera att Wazuh-agenten läser händelsefilen och att hanteraren har läst in NeoDesks avkodare och regler.",
     "loopback_detail_api": "Kontrollera att hanteraren har läst in NeoDesks regler och skickar larm till indexeraren.",
     "loopback_detail_syslog": "Kontrollera att hanteraren tar emot Syslog och har läst in NeoDesks avkodare och regler.",
-    "hidden_values_one": "NeoDesk utelämnade {count} värde som inte klarade kontrollen."
+    "hidden_values_one": "NeoDesk utelämnade {count} värde som inte klarade kontrollen.",
+    "setup_admin_login": "Administratörsinloggning",
+    "setup_policy": "Policy",
+    "setup_role": "Roll",
+    "setup_user": "Användare",
+    "setup_policies": "Policyer",
+    "setup_roles": "Roller",
+    "setup_users": "Användarlista",
+    "setup_role_policies": "Rollens policyer",
+    "setup_role_other_policies": "Andra policyer på rollen",
+    "setup_user_role": "Användarens roll",
+    "setup_user_other_roles": "Andra roller på användaren",
+    "loopback_detail_not_sent": "Kontrollera att sändning av händelser är påslaget och hitta felet i leveransloggen.",
+    "loopback_detail_indexer_unreadable": "Testhändelsen skickades, men NeoDesk kunde inte söka i indexeraren. Kör anslutningstestet för att kontrollera inloggningen till indexeraren.",
+    "loopback_detail_threshold": "En larmtröskel över nivå 3 på hanteraren (log_alert_level) eller klockor som skiljer sig mer än fem minuter kan också hindra testhändelsen från att dyka upp.",
+    "loopback_detail_recent_alerts": "Indexeraren har andra NeoDesk-larm från den senaste timmen.",
+    "loopback_detail_no_recent_alerts": "Indexeraren har inga NeoDesk-larm från den senaste timmen."
   },
   "wazuh_pack": {
     "title": "Innehållspaket för Wazuh",
@@ -12197,7 +12213,8 @@
     "count_never_connected_one": "{count} agent som aldrig har anslutit",
     "count_never_connected_many": "{count} agenter som aldrig har anslutit",
     "batch_confirm_one": "{count} koppling bekräftad",
-    "batch_reject_one": "{count} förslag avvisat"
+    "batch_reject_one": "{count} förslag avvisat",
+    "field_serial_number": "Serienummer"
   },
   "wazuh_state": {
     "vulnerabilities": "Sårbarheter",

@@ -299,11 +299,22 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 	return res
 }
 
+// englishCount is a count with its noun in English, "1 node", "3 nodes",
+// for the messages that stay in the server's English.
 func englishCount[N ~int | ~int64](count N, one, other string) string {
 	if count == 1 {
 		return fmt.Sprintf("%d %s", count, one)
 	}
 	return fmt.Sprintf("%d %s", count, other)
+}
+
+// filesSentence fills format with a count of files and the words that
+// refer back to them, one or other by the count.
+func filesSentence(format string, count int, one, other string) string {
+	if count == 1 {
+		return fmt.Sprintf(format, englishCount(count, "file", "files"), one)
+	}
+	return fmt.Sprintf(format, englishCount(count, "file", "files"), other)
 }
 
 func lowerFirst(s string) string {

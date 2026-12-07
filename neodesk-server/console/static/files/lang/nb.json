@@ -12005,7 +12005,23 @@
     "loopback_detail_file": "Sjekk at Wazuh-agenten leser hendelsesfilen, og at manageren har lastet inn dekoderen og reglene fra NeoDesk.",
     "loopback_detail_api": "Sjekk at manageren har lastet inn NeoDesk-reglene og sender varsler til indekseren.",
     "loopback_detail_syslog": "Sjekk at manageren tar imot Syslog og har lastet inn dekoderen og reglene fra NeoDesk.",
-    "hidden_values_one": "NeoDesk utelot {count} verdi som ikke besto kontrollen."
+    "hidden_values_one": "NeoDesk utelot {count} verdi som ikke besto kontrollen.",
+    "setup_admin_login": "Administratorpålogging",
+    "setup_policy": "Policy",
+    "setup_role": "Rolle",
+    "setup_user": "Bruker",
+    "setup_policies": "Policyer",
+    "setup_roles": "Roller",
+    "setup_users": "Brukere",
+    "setup_role_policies": "Rollens policyer",
+    "setup_role_other_policies": "Andre policyer på rollen",
+    "setup_user_role": "Brukerens rolle",
+    "setup_user_other_roles": "Andre roller på brukeren",
+    "loopback_detail_not_sent": "Sjekk at sending av hendelser er slått på, og finn feilen i leveringsloggen.",
+    "loopback_detail_indexer_unreadable": "Testhendelsen ble sendt, men NeoDesk kunne ikke søke i indekseren. Kjør tilkoblingstesten for å sjekke påloggingen til indekseren.",
+    "loopback_detail_threshold": "En varslingsterskel over nivå 3 på manageren (log_alert_level) eller klokker som går mer enn fem minutter forskjellig, kan også hindre at testhendelsen dukker opp.",
+    "loopback_detail_recent_alerts": "Indekseren har andre NeoDesk-varsler fra den siste timen.",
+    "loopback_detail_no_recent_alerts": "Indekseren har ingen NeoDesk-varsler fra den siste timen."
   },
   "wazuh_pack": {
     "title": "Innholdspakke for Wazuh",
@@ -12197,7 +12213,8 @@
     "count_never_connected_one": "{count} agent som aldri har vært tilkoblet",
     "count_never_connected_many": "{count} agenter som aldri har vært tilkoblet",
     "batch_confirm_one": "{count} kobling bekreftet",
-    "batch_reject_one": "{count} forslag avvist"
+    "batch_reject_one": "{count} forslag avvist",
+    "field_serial_number": "Serienummer"
   },
   "wazuh_state": {
     "vulnerabilities": "Sårbarheter",

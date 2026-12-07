@@ -214,9 +214,9 @@
 					)}
 				{:else}{t('wazuh_agents.sync_never')}{/if}
 			</p>
-			{#if coverage.last_sync_error}<Notice tone="danger" message={coverage.last_sync_error} />{/if}
+			{#if coverage.last_sync_error}<Notice tone="danger" lang="en" message={coverage.last_sync_error} />{/if}
 			{#if coverage.last_sync_notes.length}
-				<ul>
+				<ul lang="en">
 					{#each coverage.last_sync_notes as note, index (index)}<li>{note}</li>{/each}
 				</ul>
 			{/if}

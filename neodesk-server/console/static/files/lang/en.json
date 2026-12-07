@@ -11999,7 +11999,23 @@
         "loopback_detail_file": "Check that the Wazuh agent reads the event file and that the manager loaded the NeoDesk decoder and rules.",
         "loopback_detail_api": "Check that the manager loaded the NeoDesk rules and sends alerts to the indexer.",
         "loopback_detail_syslog": "Check that the manager accepts syslog and has loaded the NeoDesk decoder and rules.",
-        "hidden_values_one": "NeoDesk left out {count} value that failed its checks."
+        "hidden_values_one": "NeoDesk left out {count} value that failed its checks.",
+        "setup_admin_login": "Administrator sign-in",
+        "setup_policy": "Policy",
+        "setup_role": "Role",
+        "setup_user": "User",
+        "setup_policies": "Policies",
+        "setup_roles": "Roles",
+        "setup_users": "Users",
+        "setup_role_policies": "Policies of the role",
+        "setup_role_other_policies": "Other policies on the role",
+        "setup_user_role": "Role of the user",
+        "setup_user_other_roles": "Other roles on the user",
+        "loopback_detail_not_sent": "Check that sending events is switched on, and find the error in the delivery log.",
+        "loopback_detail_indexer_unreadable": "The test event was sent, but NeoDesk could not search the indexer. Run the connection test to check the indexer sign-in.",
+        "loopback_detail_threshold": "An alert threshold above level 3 on the manager (log_alert_level) or clocks more than five minutes apart can also keep the test event from showing up.",
+        "loopback_detail_recent_alerts": "The indexer has other NeoDesk alerts from the last hour.",
+        "loopback_detail_no_recent_alerts": "The indexer has no NeoDesk alerts from the last hour."
     },
     "wazuh_pack": {
         "title": "Wazuh content pack",
@@ -12191,7 +12207,8 @@
         "count_never_connected_one": "{count} agent that never connected",
         "count_never_connected_many": "{count} agents that never connected",
         "batch_confirm_one": "{count} link confirmed",
-        "batch_reject_one": "{count} suggestion rejected"
+        "batch_reject_one": "{count} suggestion rejected",
+        "field_serial_number": "Serial number"
     },
     "wazuh_state": {
         "vulnerabilities": "Vulnerabilities",

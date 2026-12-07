@@ -11999,7 +11999,23 @@
     "loopback_detail_file": "Wazuh 에이전트가 이벤트 파일을 읽고 있는지, 관리자가 NeoDesk 디코더와 규칙을 불러왔는지 확인하세요.",
     "loopback_detail_api": "관리자가 NeoDesk 규칙을 불러왔는지, 인덱서로 알림을 보내고 있는지 확인하세요.",
     "loopback_detail_syslog": "관리자가 Syslog를 수신하는지, NeoDesk 디코더와 규칙을 불러왔는지 확인하세요.",
-    "hidden_values_one": "NeoDesk가 검사에 통과하지 못한 값 {count}개를 제외했습니다."
+    "hidden_values_one": "NeoDesk가 검사에 통과하지 못한 값 {count}개를 제외했습니다.",
+    "setup_admin_login": "관리자 로그인",
+    "setup_policy": "정책",
+    "setup_role": "역할",
+    "setup_user": "사용자",
+    "setup_policies": "정책 목록",
+    "setup_roles": "역할 목록",
+    "setup_users": "사용자 목록",
+    "setup_role_policies": "역할의 정책",
+    "setup_role_other_policies": "역할의 다른 정책",
+    "setup_user_role": "사용자의 역할",
+    "setup_user_other_roles": "사용자의 다른 역할",
+    "loopback_detail_not_sent": "이벤트 보내기가 켜져 있는지 확인하고 전송 기록에서 오류를 찾아보세요.",
+    "loopback_detail_indexer_unreadable": "테스트 이벤트는 보냈지만 NeoDesk가 인덱서를 검색하지 못했습니다. 연결 테스트를 실행하여 인덱서 로그인을 확인하세요.",
+    "loopback_detail_threshold": "관리자의 알림 임계값이 수준 3보다 높거나(log_alert_level) 시계가 5분 넘게 차이 나는 경우에도 테스트 이벤트가 나타나지 않을 수 있습니다.",
+    "loopback_detail_recent_alerts": "인덱서에 최근 1시간 동안의 다른 NeoDesk 알림이 있습니다.",
+    "loopback_detail_no_recent_alerts": "인덱서에 최근 1시간 동안의 NeoDesk 알림이 없습니다."
   },
   "wazuh_pack": {
     "title": "Wazuh 콘텐츠 팩",
@@ -12191,7 +12207,8 @@
     "count_never_connected_one": "연결된 적이 없는 에이전트 {count}개",
     "count_never_connected_many": "연결된 적이 없는 에이전트 {count}개",
     "batch_confirm_one": "연결 {count}건 확인",
-    "batch_reject_one": "제안 {count}건 거부"
+    "batch_reject_one": "제안 {count}건 거부",
+    "field_serial_number": "일련번호"
   },
   "wazuh_state": {
     "vulnerabilities": "취약점",

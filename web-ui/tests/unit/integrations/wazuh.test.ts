@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import type { Connection, EventTarget, Loopback, TestResult } from '#lib/api/wazuh.ts';
+import type { Connection, EventStatus, EventTarget, Loopback, TestResult } from '#lib/api/wazuh.ts';
 import {
 	adminErrors,
 	connectionBody,
@@ -16,12 +16,31 @@ import {
 	loginBody
 } from '#lib/integrations/wazuh/forms.ts';
 import {
+	createdSetupObjects,
 	eventState,
+	loopbackDetail,
 	loopbackTone,
 	pollLoopback,
+	setupStepLabel,
 	stageLabel,
 	testDetails
 } from '#lib/integrations/wazuh/results.ts';
+
+const langDir = resolve(__dirname, '../../../../neodesk-server/console/static/files/lang');
+const languages = readdirSync(langDir)
+	.filter((name) => name.endsWith('.json'))
+	.map((file) => ({ file, strings: JSON.parse(readFileSync(resolve(langDir, file), 'utf8')) }));
+
+/** Each key has a text in every language the console ships */
+function expectInEveryLanguage(keys: readonly string[]) {
+	expect(languages).toHaveLength(26);
+	for (const { file, strings } of languages)
+		for (const key of new Set(keys)) {
+			const text = key.split('.').reduce((value, part) => value?.[part], strings);
+			expect(text, `${file}: ${key}`).toBeTypeOf('string');
+			expect(text.trim(), `${file}: ${key}`).not.toBe('');
+		}
+}
 
 const saved: Connection = {
 	id: 'wzc_a',
@@ -174,22 +193,101 @@ describe('Wazuh event settings', () => {
 
 describe('Wazuh test results', () => {
 	it('labels every connection stage defined by the server in every shipped language', () => {
+		// Every Stage... constant of the server's Wazuh package names a stage
+		// a test can return; a new one without a label shows its raw id
 		const root = resolve(__dirname, '../../../../neodesk-server/console');
-		const go = readFileSync(resolve(root, 'wazuh/check.go'), 'utf8');
-		const stages = [...go.matchAll(/^\s*Stage\w+\s*= "([^"]+)"$/gm)].map(([, id]) => id);
-		expect(stages.length).toBeGreaterThan(0);
+		const pkg = resolve(root, 'wazuh');
+		const stages = readdirSync(pkg)
+			.filter((name) => name.endsWith('.go') && !name.endsWith('_test.go'))
+			.flatMap((name) =>
+				[...readFileSync(resolve(pkg, name), 'utf8').matchAll(/^\s*Stage\w+\s*=\s*"([a-z]+\.[a-z_]+)"$/gm)].map(
+					([, id]) => id
+				)
+			);
+		expect(stages).toContain('api.role_scope');
 		expect(Object.keys(stageLabel).sort()).toEqual(stages.sort());
-
-		const langDir = resolve(root, 'static/files/lang');
-		for (const file of readdirSync(langDir).filter((name) => name.endsWith('.json'))) {
-			const strings = JSON.parse(readFileSync(resolve(langDir, file), 'utf8'));
-			for (const key of Object.values(stageLabel)) {
-				const label = key.split('.').reduce((value, part) => value?.[part], strings);
-				expect(label, `${file}: ${key}`).toBeTypeOf('string');
-				expect(label.trim(), `${file}: ${key}`).not.toBe('');
-			}
-		}
+		expectInEveryLanguage(Object.values(stageLabel));
 	});
+
+	it('names what each setup step worked on in the console words and keeps the object name', () => {
+		expect(setupStepLabel('policies of role neodesk-1a2b3c4d5e6f7a8b')).toEqual({
+			label: 'wazuh.setup_role_policies',
+			name: 'neodesk-1a2b3c4d5e6f7a8b'
+		});
+		expect(setupStepLabel('admin sign-in')).toEqual({ label: 'wazuh.setup_admin_login', name: '' });
+		expect(setupStepLabel('something new neodesk-x')).toEqual({ label: '', name: 'neodesk-x' });
+		// every kind the server's setup and delete name (v4.go)
+		const kinds = [
+			'admin sign-in',
+			'version',
+			'policies',
+			'roles',
+			'users',
+			'policy',
+			'role',
+			'user',
+			'role mapping',
+			'policies of role',
+			'other policies of role',
+			'role of user',
+			'other roles of user'
+		];
+		const labels = kinds.map((kind) => setupStepLabel(kind).label);
+		expect(labels.filter((label) => !label)).toEqual([]);
+		expectInEveryLanguage(labels);
+	});
+
+	it('lists the objects the setup made by name, without the ones it was only about to make', () => {
+		const objects = createdSetupObjects({
+			api: {
+				policies: [{ name: 'neodesk-a-agents' }],
+				role: { name: 'neodesk-a' },
+				user: { name: 'neodesk-a', pending: true }
+			},
+			indexer: { role: { name: 'neodesk-a' }, user: { name: 'neodesk-a' }, mapping: { name: 'neodesk-a' } }
+		});
+		expect(objects.map(({ target, label, object }) => `${target} ${label} ${object?.name}`)).toEqual([
+			'api wazuh.setup_policy neodesk-a-agents',
+			'api wazuh.setup_role neodesk-a',
+			'indexer wazuh.setup_role neodesk-a',
+			'indexer wazuh.setup_user neodesk-a',
+			'indexer wazuh.setup_role_mapping neodesk-a'
+		]);
+		expect(JSON.stringify(objects)).not.toMatch(/password/i);
+		expectInEveryLanguage(objects.map(({ label }) => label));
+	});
+
+	it('says the arrival check in the console words, never the server message', () => {
+		const target = (state: Loopback['state'], recent: boolean | null = null): EventStatus => ({
+			enabled: true,
+			mode: 'api',
+			state: 'ready',
+			reason: '',
+			last_loopback: {
+				state,
+				stage: 'pipeline',
+				message: 'English from the server.',
+				delay_seconds: 1,
+				recent_neodesk_alerts: recent
+			}
+		});
+		expect(loopbackDetail(target('found'))).toEqual(['wazuh.loopback_detail_found']);
+		expect(loopbackDetail(target('not_found', true))).toEqual([
+			'wazuh.loopback_detail_api',
+			'wazuh.loopback_detail_threshold',
+			'wazuh.loopback_detail_recent_alerts'
+		]);
+		expect(loopbackDetail(target('not_found', false)).at(-1)).toBe('wazuh.loopback_detail_no_recent_alerts');
+		expect(loopbackDetail(target('not_found'))).toHaveLength(2);
+		expect(loopbackDetail(target('pending'))).toEqual([]);
+		const keys = (['found', 'not_checked', 'not_sent', 'indexer_unreadable', 'pending'] as const).flatMap((state) =>
+			loopbackDetail(target(state))
+		);
+		for (const mode of ['file', 'api', 'syslog'] as const)
+			keys.push(...loopbackDetail({ ...target('not_found', true), mode }), 'wazuh.loopback_detail_no_recent_alerts');
+		expectInEveryLanguage(keys);
+	});
+
 	it('keeps stage order, warning text, denied resources and hidden counts', () => {
 		const result: TestResult = {
 			ok: false,

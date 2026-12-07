@@ -11999,7 +11999,23 @@
     "loopback_detail_file": "检查 Wazuh 代理是否读取事件文件，以及管理器是否已加载 NeoDesk 解码器和规则。",
     "loopback_detail_api": "检查管理器是否已加载 NeoDesk 规则，并向索引器发送告警。",
     "loopback_detail_syslog": "检查管理器是否接收 Syslog 并已加载 NeoDesk 解码器和规则。",
-    "hidden_values_one": "NeoDesk 已略过 {count} 个未通过检查的值。"
+    "hidden_values_one": "NeoDesk 已略过 {count} 个未通过检查的值。",
+    "setup_admin_login": "管理员登录",
+    "setup_policy": "策略",
+    "setup_role": "角色",
+    "setup_user": "用户",
+    "setup_policies": "策略列表",
+    "setup_roles": "角色列表",
+    "setup_users": "用户列表",
+    "setup_role_policies": "角色的策略",
+    "setup_role_other_policies": "角色上的其他策略",
+    "setup_user_role": "用户的角色",
+    "setup_user_other_roles": "用户的其他角色",
+    "loopback_detail_not_sent": "请检查是否已开启事件发送，并在投递日志中查看错误。",
+    "loopback_detail_indexer_unreadable": "测试事件已发送，但 NeoDesk 无法搜索索引器。请运行连接测试以检查索引器登录。",
+    "loopback_detail_threshold": "管理器上高于 3 级的告警阈值（log_alert_level）或相差超过五分钟的时钟，也可能导致测试事件不出现。",
+    "loopback_detail_recent_alerts": "索引器中有过去一小时内的其他 NeoDesk 告警。",
+    "loopback_detail_no_recent_alerts": "索引器中没有过去一小时内的 NeoDesk 告警。"
   },
   "wazuh_pack": {
     "title": "Wazuh 内容包",
@@ -12191,7 +12207,8 @@
     "count_never_connected_one": "{count} 个代理从未连接",
     "count_never_connected_many": "{count} 个代理从未连接",
     "batch_confirm_one": "已确认 {count} 项关联",
-    "batch_reject_one": "已拒绝 {count} 条建议"
+    "batch_reject_one": "已拒绝 {count} 条建议",
+    "field_serial_number": "序列号"
   },
   "wazuh_state": {
     "vulnerabilities": "漏洞",

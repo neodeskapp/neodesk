@@ -12005,7 +12005,23 @@
     "loopback_detail_file": "जाँचें कि Wazuh एजेंट इवेंट फ़ाइल पढ़ रहा है और मैनेजर ने NeoDesk के डिकोडर और नियम लोड किए हैं।",
     "loopback_detail_api": "जाँचें कि मैनेजर ने NeoDesk के नियम लोड किए हैं और वह इंडेक्सर को अलर्ट भेज रहा है।",
     "loopback_detail_syslog": "जाँचें कि मैनेजर Syslog स्वीकार करता है और उसने NeoDesk का डिकोडर और नियम लोड किए हैं।",
-    "hidden_values_one": "NeoDesk ने जाँच में विफल रहा {count} मान छोड़ दिया।"
+    "hidden_values_one": "NeoDesk ने जाँच में विफल रहा {count} मान छोड़ दिया।",
+    "setup_admin_login": "प्रशासक साइन-इन",
+    "setup_policy": "नीति",
+    "setup_role": "भूमिका",
+    "setup_user": "उपयोगकर्ता",
+    "setup_policies": "नीतियाँ",
+    "setup_roles": "भूमिकाएँ",
+    "setup_users": "उपयोगकर्ता सूची",
+    "setup_role_policies": "भूमिका की नीतियाँ",
+    "setup_role_other_policies": "भूमिका पर अन्य नीतियाँ",
+    "setup_user_role": "उपयोगकर्ता की भूमिका",
+    "setup_user_other_roles": "उपयोगकर्ता की अन्य भूमिकाएँ",
+    "loopback_detail_not_sent": "जाँचें कि इवेंट भेजना चालू है, और त्रुटि डिलीवरी लॉग में देखें।",
+    "loopback_detail_indexer_unreadable": "जाँच का इवेंट भेज दिया गया, लेकिन NeoDesk इंडेक्सर में खोज नहीं कर सका। इंडेक्सर साइन-इन जाँचने के लिए कनेक्शन परीक्षण चलाएँ।",
+    "loopback_detail_threshold": "मैनेजर पर लेवल 3 से ऊपर की अलर्ट सीमा (log_alert_level) या पाँच मिनट से ज़्यादा का घड़ी अंतर भी जाँच के इवेंट को दिखने से रोक सकता है।",
+    "loopback_detail_recent_alerts": "इंडेक्सर में पिछले एक घंटे के NeoDesk के दूसरे अलर्ट हैं।",
+    "loopback_detail_no_recent_alerts": "इंडेक्सर में पिछले एक घंटे का NeoDesk का कोई अलर्ट नहीं है।"
   },
   "wazuh_pack": {
     "title": "Wazuh सामग्री पैक",
@@ -12197,7 +12213,8 @@
     "count_never_connected_one": "{count} कभी न जुड़ा एजेंट",
     "count_never_connected_many": "{count} कभी न जुड़े एजेंट",
     "batch_confirm_one": "{count} लिंक की पुष्टि हुई",
-    "batch_reject_one": "{count} सुझाव अस्वीकार किया गया"
+    "batch_reject_one": "{count} सुझाव अस्वीकार किया गया",
+    "field_serial_number": "सीरियल नंबर"
   },
   "wazuh_state": {
     "vulnerabilities": "सुरक्षा कमियाँ",

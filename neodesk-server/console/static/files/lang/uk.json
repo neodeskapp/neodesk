@@ -12164,7 +12164,23 @@
     "loopback_detail_api": "Перевірте, чи менеджер завантажив правила NeoDesk і надсилає сповіщення індексатору.",
     "loopback_detail_syslog": "Перевірте, чи менеджер приймає Syslog і чи завантажив декодер і правила NeoDesk.",
     "hidden_values_one": "NeoDesk пропустив {count} значення, яке не пройшло перевірку.",
-    "hidden_values#few": "NeoDesk пропустив {count} значення, які не пройшли перевірку."
+    "hidden_values#few": "NeoDesk пропустив {count} значення, які не пройшли перевірку.",
+    "setup_admin_login": "Вхід адміністратора",
+    "setup_policy": "Політика",
+    "setup_role": "Роль",
+    "setup_user": "Користувач",
+    "setup_policies": "Політики",
+    "setup_roles": "Ролі",
+    "setup_users": "Користувачі",
+    "setup_role_policies": "Політики ролі",
+    "setup_role_other_policies": "Інші політики ролі",
+    "setup_user_role": "Роль користувача",
+    "setup_user_other_roles": "Інші ролі користувача",
+    "loopback_detail_not_sent": "Перевірте, чи ввімкнено надсилання подій, і знайдіть помилку в журналі доставки.",
+    "loopback_detail_indexer_unreadable": "Тестову подію надіслано, але NeoDesk не зміг виконати пошук в індексаторі. Запустіть тест підключення, щоб перевірити вхід до індексатора.",
+    "loopback_detail_threshold": "Поява тестової події також може не відбутися через поріг сповіщень менеджера вище рівня 3 (log_alert_level) або розбіжність годинників понад п’ять хвилин.",
+    "loopback_detail_recent_alerts": "В індексаторі є інші сповіщення NeoDesk за останню годину.",
+    "loopback_detail_no_recent_alerts": "В індексаторі немає сповіщень NeoDesk за останню годину."
   },
   "wazuh_pack": {
     "title": "Пакет вмісту Wazuh",
@@ -12363,7 +12379,8 @@
     "count_outdated_many#few": "{count} агенти зі старішою версією",
     "count_never_connected_many#few": "{count} агенти, які жодного разу не підключалися",
     "batch_confirm#few": "{count} підтверджені прив’язки",
-    "batch_reject#few": "{count} відхилені пропозиції"
+    "batch_reject#few": "{count} відхилені пропозиції",
+    "field_serial_number": "Серійний номер"
   },
   "wazuh_state": {
     "vulnerabilities": "Вразливості",

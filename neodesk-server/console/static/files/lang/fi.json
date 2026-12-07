@@ -12005,7 +12005,23 @@
     "loopback_detail_file": "Tarkista, että Wazuh-agentti lukee tapahtumatiedostoa ja että hallintapalvelin on ladannut NeoDeskin dekooderin ja säännöt.",
     "loopback_detail_api": "Tarkista, että hallintapalvelin on ladannut NeoDeskin säännöt ja lähettää hälytyksiä indeksoijalle.",
     "loopback_detail_syslog": "Tarkista, että hallintapalvelin vastaanottaa Syslog-viestejä ja on ladannut NeoDeskin dekooderin ja säännöt.",
-    "hidden_values_one": "NeoDesk jätti pois {count} arvon, joka ei läpäissyt tarkistusta."
+    "hidden_values_one": "NeoDesk jätti pois {count} arvon, joka ei läpäissyt tarkistusta.",
+    "setup_admin_login": "Järjestelmänvalvojan kirjautuminen",
+    "setup_policy": "Käytäntö",
+    "setup_role": "Rooli",
+    "setup_user": "Käyttäjä",
+    "setup_policies": "Käytännöt",
+    "setup_roles": "Roolit",
+    "setup_users": "Käyttäjät",
+    "setup_role_policies": "Roolin käytännöt",
+    "setup_role_other_policies": "Roolin muut käytännöt",
+    "setup_user_role": "Käyttäjän rooli",
+    "setup_user_other_roles": "Käyttäjän muut roolit",
+    "loopback_detail_not_sent": "Tarkista, että tapahtumien lähetys on päällä, ja katso virhe toimituslokista.",
+    "loopback_detail_indexer_unreadable": "Testitapahtuma lähetettiin, mutta NeoDesk ei voinut hakea indeksoijasta. Tarkista indeksoijan kirjautuminen suorittamalla yhteystesti.",
+    "loopback_detail_threshold": "Myös hallintapalvelimen tasoa 3 korkeampi hälytyskynnys (log_alert_level) tai yli viiden minuutin ero kelloissa voi estää testitapahtuman näkymisen.",
+    "loopback_detail_recent_alerts": "Indeksoijassa on muita NeoDeskin hälytyksiä viimeisen tunnin ajalta.",
+    "loopback_detail_no_recent_alerts": "Indeksoijassa ei ole NeoDeskin hälytyksiä viimeisen tunnin ajalta."
   },
   "wazuh_pack": {
     "title": "Wazuhin sisältöpaketti",
@@ -12197,7 +12213,8 @@
     "count_never_connected_one": "{count} agentti, joka ei ole koskaan muodostanut yhteyttä",
     "count_never_connected_many": "{count} agenttia, jotka eivät ole koskaan muodostaneet yhteyttä",
     "batch_confirm_one": "{count} kytkentä vahvistettu",
-    "batch_reject_one": "{count} ehdotus hylätty"
+    "batch_reject_one": "{count} ehdotus hylätty",
+    "field_serial_number": "Sarjanumero"
   },
   "wazuh_state": {
     "vulnerabilities": "Haavoittuvuudet",

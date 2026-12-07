@@ -70,7 +70,11 @@
 >
 	<div class="result" aria-live="polite">
 		{#if result}
-			<Notice tone={result.deleted ? 'ok' : 'danger'} message={result.error || t('wazuh.deleted')} />
+			<Notice
+				tone={result.deleted ? 'ok' : 'danger'}
+				lang={result.error ? 'en' : undefined}
+				message={result.error || t('wazuh.deleted')}
+			/>
 			<SetupSteps steps={result.steps} />
 			{#if result.left_in_wazuh.length}
 				<h3>{t('wazuh.left_in_wazuh')}</h3>

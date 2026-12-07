@@ -12000,7 +12000,23 @@
     "loopback_detail_api": "Verifica che il gestore abbia caricato le regole di NeoDesk e invii gli avvisi all’indicizzatore.",
     "loopback_detail_syslog": "Verifica che il gestore accetti Syslog e abbia caricato il decodificatore e le regole di NeoDesk.",
     "hidden_values_one": "NeoDesk ha escluso {count} valore che non ha superato i controlli.",
-    "hidden_values#many": "NeoDesk ha escluso i valori {count} che non hanno superato i controlli."
+    "hidden_values#many": "NeoDesk ha escluso i valori {count} che non hanno superato i controlli.",
+    "setup_admin_login": "Accesso dell’amministratore",
+    "setup_policy": "Criterio",
+    "setup_role": "Ruolo",
+    "setup_user": "Utente",
+    "setup_policies": "Criteri",
+    "setup_roles": "Ruoli",
+    "setup_users": "Utenti",
+    "setup_role_policies": "Criteri del ruolo",
+    "setup_role_other_policies": "Altri criteri del ruolo",
+    "setup_user_role": "Ruolo dell’utente",
+    "setup_user_other_roles": "Altri ruoli dell’utente",
+    "loopback_detail_not_sent": "Verifica che l’invio degli eventi sia attivo e cerca l’errore nel registro delle consegne.",
+    "loopback_detail_indexer_unreadable": "L’evento di prova è stato inviato, ma NeoDesk non è riuscito a cercare nell’indicizzatore. Esegui la prova di connessione per verificare l’accesso all’indicizzatore.",
+    "loopback_detail_threshold": "Anche una soglia degli avvisi superiore al livello 3 sul gestore (log_alert_level) o orologi sfasati di oltre cinque minuti possono impedire che l’evento di prova compaia.",
+    "loopback_detail_recent_alerts": "L’indicizzatore contiene altri avvisi di NeoDesk dell’ultima ora.",
+    "loopback_detail_no_recent_alerts": "L’indicizzatore non contiene avvisi di NeoDesk dell’ultima ora."
   },
   "wazuh_pack": {
     "title": "Pacchetto di contenuti Wazuh",
@@ -12199,7 +12215,8 @@
     "count_outdated_many#many": "{count} agenti con versioni precedenti",
     "count_never_connected_many#many": "{count} agenti mai connessi",
     "batch_confirm#many": "{count} collegamenti confermati",
-    "batch_reject#many": "{count} suggerimenti rifiutati"
+    "batch_reject#many": "{count} suggerimenti rifiutati",
+    "field_serial_number": "Numero di serie"
   },
   "wazuh_state": {
     "vulnerabilities": "Vulnerabilità",

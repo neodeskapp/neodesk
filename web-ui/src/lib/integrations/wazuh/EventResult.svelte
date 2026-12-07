@@ -46,7 +46,7 @@
 			})}
 		/>
 		<p><strong>{t(`wazuh.loopback_stage_${result.stage}`)}</strong></p>
-		{#if detail}<p>{t(detail)}</p>{/if}
+		{#each detail as key (key)}<p>{t(key)}</p>{/each}
 		{#if result.state === 'not_found'}<p>
 				<a
 					href="#{packSectionID}"

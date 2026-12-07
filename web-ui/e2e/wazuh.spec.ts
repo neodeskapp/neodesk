@@ -863,7 +863,8 @@ for (const lang of ['en', 'de', 'fr'] as const) {
 					state: arrival,
 					stage: states[arrival],
 					message: 'The heartbeat arrived in Wazuh.',
-					delay_seconds: 1
+					delay_seconds: 1,
+					recent_neodesk_alerts: arrival === 'not_found' ? true : null
 				}
 			});
 		});
@@ -949,7 +950,7 @@ for (const lang of ['en', 'de', 'fr'] as const) {
 						score: 160,
 						candidate_count: 1,
 						state: 'open',
-						reasons: ['label', 'host_name', 'short_name', 'address', 'mac']
+						reasons: ['label', 'host_name', 'address', 'mac']
 					}
 				]
 			})
@@ -998,7 +999,7 @@ for (const lang of ['en', 'de', 'fr'] as const) {
 			await edit.getByRole('button', { name: w('wazuh.run_setup'), exact: true }).click();
 			const setup = edit.locator('.setup-result');
 			await expect(setup).toContainText(w('wazuh.step_created'));
-			await expect(setup).toContainText(w('policies.col_policy'));
+			await expect(setup).toContainText(w('wazuh.setup_policy'));
 			await expect(setup.getByText(`policy ${objectName}-agents`, { exact: true })).toHaveCount(0);
 			await shot('setup-result', setup);
 			await edit.getByRole('button', { name: w('wazuh.open_connection'), exact: true }).click();
@@ -1051,6 +1052,12 @@ for (const lang of ['en', 'de', 'fr'] as const) {
 				await page.reload();
 				await expect(events).toContainText(w(`wazuh.loopback_${next}`));
 				await expect(events).not.toContainText('The heartbeat arrived in Wazuh.');
+				if (next === 'not_found') {
+					await expect(events).toContainText(w('wazuh.loopback_detail_threshold'));
+					await expect(events).toContainText(w('wazuh.loopback_detail_recent_alerts'));
+					await shot('event-not-found', events.locator('.result'));
+				}
+				if (next === 'not_sent') await expect(events).toContainText(w('wazuh.loopback_detail_not_sent'));
 			}
 
 			await page.goto(`${UI}/settings/wazuh?connection=${id}`);
@@ -1067,7 +1074,7 @@ for (const lang of ['en', 'de', 'fr'] as const) {
 
 			await list.getByRole('link', { name: w('wazuh_agents.suggestions'), exact: true }).click();
 			const suggestion = list.getByRole('row').filter({ hasText: 'ndlab-linux' });
-			for (const reason of ['label', 'host_name', 'short_name', 'address', 'mac']) {
+			for (const reason of ['label', 'host_name', 'address', 'mac']) {
 				await expect(suggestion).toContainText(w(`wazuh_agents.reason_${reason}`));
 			}
 			const deviceLink = suggestion.getByRole('link', { name: 'ndlab-linux', exact: true });
@@ -1079,6 +1086,13 @@ for (const lang of ['en', 'de', 'fr'] as const) {
 						name: 'Vorgeschlagene Verknüpfung von ndlab-linux mit ndlab-linux ablehnen'
 					})
 				).toBeVisible();
+				// the page says Verknüpfung, also in the names a screen reader reads
+				const names = await list
+					.locator('button, input, a, [role="checkbox"]')
+					.evaluateAll((elements) =>
+						elements.map((el) => el.getAttribute('aria-label') ?? el.textContent ?? '')
+					);
+				expect(names.filter((label) => /\bLinks?\b/.test(label))).toEqual([]);
 			}
 			await shot('suggestions', list);
 			await list.getByRole('link', { name: w('wazuh_agents.coverage_without_agent'), exact: true }).click();

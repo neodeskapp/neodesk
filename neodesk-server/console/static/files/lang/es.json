@@ -12000,7 +12000,23 @@
     "loopback_detail_api": "Compruebe que el gestor ha cargado las reglas de NeoDesk y envía alertas al indexador.",
     "loopback_detail_syslog": "Compruebe que el gestor acepta Syslog y ha cargado el decodificador y las reglas de NeoDesk.",
     "hidden_values_one": "NeoDesk omitió {count} valor que no superó las comprobaciones.",
-    "hidden_values#many": "NeoDesk omitió los valores {count} que no pasaron las comprobaciones."
+    "hidden_values#many": "NeoDesk omitió los valores {count} que no pasaron las comprobaciones.",
+    "setup_admin_login": "Inicio de sesión del administrador",
+    "setup_policy": "Política",
+    "setup_role": "Rol",
+    "setup_user": "Usuario",
+    "setup_policies": "Políticas",
+    "setup_roles": "Roles",
+    "setup_users": "Usuarios",
+    "setup_role_policies": "Políticas del rol",
+    "setup_role_other_policies": "Otras políticas del rol",
+    "setup_user_role": "Rol del usuario",
+    "setup_user_other_roles": "Otros roles del usuario",
+    "loopback_detail_not_sent": "Compruebe que el envío de eventos está activado y busque el error en el registro de entregas.",
+    "loopback_detail_indexer_unreadable": "El evento de prueba se envió, pero NeoDesk no pudo buscar en el indexador. Ejecute la prueba de conexión para comprobar el inicio de sesión del indexador.",
+    "loopback_detail_threshold": "Un umbral de alertas superior al nivel 3 en el gestor (log_alert_level) o relojes con más de cinco minutos de diferencia también pueden impedir que aparezca el evento de prueba.",
+    "loopback_detail_recent_alerts": "El indexador tiene otras alertas de NeoDesk de la última hora.",
+    "loopback_detail_no_recent_alerts": "El indexador no tiene alertas de NeoDesk de la última hora."
   },
   "wazuh_pack": {
     "title": "Paquete de contenido de Wazuh",
@@ -12199,7 +12215,8 @@
     "count_outdated_many#many": "{count} agentes con versiones anteriores",
     "count_never_connected_many#many": "{count} agentes que nunca se conectaron",
     "batch_confirm#many": "{count} vínculos confirmados",
-    "batch_reject#many": "{count} sugerencias rechazadas"
+    "batch_reject#many": "{count} sugerencias rechazadas",
+    "field_serial_number": "Número de serie"
   },
   "wazuh_state": {
     "vulnerabilities": "Vulnerabilidades",
