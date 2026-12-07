@@ -2,6 +2,7 @@ package wazuh
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"time"
@@ -11,6 +12,14 @@ import (
 )
 
 const scaEvery = 24 * time.Hour
+
+// scaRetry is when an agent without a scan result, or whose read failed
+// for a passing reason, is asked again: an agent's first scan can end
+// any time after NeoDesk's first read.
+const scaRetry = time.Hour
+
+// scaReadNowAgents is how many agents a read on request reads at once.
+const scaReadNowAgents = 5
 
 // Older rows only recorded the attempt time.
 const scaDueSQL = "COALESCE(NULLIF(a.sca_due_ms, 0), NULLIF(a.sca_attempt_ms, 0) + 86400000, 0)"
@@ -110,13 +119,18 @@ func (s *Service) syncSCAState(ctx context.Context, c *Connection, limit int) (*
 				failed = err
 				var req *RequestError
 				if errors.As(err, &req) && (req.Kind == KindUnreachable || req.Kind == KindRateLimited) {
-					retry := s.o.Now().Add(time.Hour)
+					retry := s.o.Now().Add(scaRetry)
 					if req.RetryAt.After(retry) {
 						retry = req.RetryAt
 					}
 					if err := s.retrySCA(ctx, run, t, started.UnixMilli(), retry.UnixMilli()); err != nil {
 						return err
 					}
+				}
+				// The attempt stays with the agent's last result; the error
+				// goes into the sync's record with its time
+				if _, err := s.writeState(ctx, c, run, []stateTarget{t}, nil, started.UnixMilli(), true); err != nil {
+					return err
 				}
 				continue
 			}
@@ -125,6 +139,12 @@ func (s *Service) syncSCAState(ctx context.Context, c *Connection, limit int) (*
 				return err
 			}
 			res.Agents += n
+			// No scan yet: Wazuh may finish the agent's first scan any time
+			if n > 0 && len(value.Policies) == 0 {
+				if err := s.retrySCA(ctx, run, t, started.UnixMilli(), s.o.Now().Add(scaRetry).UnixMilli()); err != nil {
+					return err
+				}
+			}
 		}
 		return failed
 	})
@@ -148,17 +168,75 @@ func (s *Service) readSCAState(ctx context.Context, c *Connection, a *AgentRow, 
 	}
 	out.SCAState = "awaiting_sync"
 	raw, observed, err := s.statePayload(ctx, c, a, SyncSCA)
-	if err != nil || observed == 0 {
+	if err != nil {
 		return err
 	}
-	if err := json.Unmarshal([]byte(raw), &out.SCA); err != nil {
-		return err
-	}
-	out.SCAAt, out.SCAState = httpx.MilliTime(observed), "available"
-	if len(out.SCA.Policies) == 0 {
+	if observed > 0 {
+		if err := json.Unmarshal([]byte(raw), &out.SCA); err != nil {
+			return err
+		}
+		out.SCAAt, out.SCAState = httpx.MilliTime(observed), "available"
+		if len(out.SCA.Policies) > 0 {
+			return nil
+		}
 		out.SCAState = "no_scan"
 	}
-	return nil
+	out.SCANextAt, err = s.scaNextRead(ctx, c.ID, a.AgentID, a.RowKey)
+	return err
+}
+
+// scaNextRead is when the scheduler reads an agent's configuration
+// checks again, at the earliest in its next ten-second slot.
+func (s *Service) scaNextRead(ctx context.Context, connID, agentID, rowKey string) (httpx.MilliTime, error) {
+	var due int64
+	err := s.o.DB.QueryRow(ctx, `SELECT `+scaDueSQL+` FROM wazuh_agents a WHERE a.connection_id = ? AND a.agent_id = ? AND a.row_key = ?`,
+		connID, agentID, rowKey).Scan(&due)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	return httpx.MilliTime(max(due, s.o.Now().Truncate(10*time.Second).Add(10*time.Second).UnixMilli())), nil
+}
+
+// resetSCASchedule makes the configuration checks of a connection's
+// agents (or of one agent) due now. It goes with every removal of their
+// stored results: the schedule lives on the agent's row, and an agent
+// whose result is gone must not wait a day for its next read.
+func resetSCASchedule(ctx context.Context, q store.Querier, connID, agentID string) error {
+	query, args := `UPDATE wazuh_agents SET sca_attempt_ms = 0, sca_due_ms = 0 WHERE connection_id = ?`, []any{connID}
+	if agentID != "" {
+		query, args = query+` AND agent_id = ?`, append(args, agentID)
+	}
+	_, err := q.Exec(ctx, query, args...)
+	return err
+}
+
+// ReadSCANow makes every linked agent's configuration checks due now and
+// reads the first of them at once; the scheduler reads the rest in its
+// next slots, oldest first, within the connection's request budget. A
+// read that can't start (version, switches) answers ErrSyncOff.
+func (s *Service) ReadSCANow(ctx context.Context, connID string) (*SyncResult, error) {
+	c, err := loadConnection(ctx, s.o.DB, connID)
+	if err != nil {
+		return nil, err
+	}
+	if !stateEnabled(c, SyncSCA) || s.orgMissing(ctx, c) {
+		return nil, ErrSyncOff
+	}
+	if err := resetSCASchedule(ctx, s.o.DB, c.ID, ""); err != nil {
+		return nil, err
+	}
+	// What Wazuh answered is in the result and the sync's record
+	res, err := s.syncSCAState(ctx, c, scaReadNowAgents)
+	switch {
+	case res != nil:
+		return res, nil
+	case err == nil:
+		return nil, ErrSyncOff
+	}
+	return nil, err
 }
 
 func ensureStateSchedule(ctx context.Context, db *store.DB) error {

@@ -13240,6 +13240,19 @@
    "permission": "server.config"
   },
   {
+   "name": "wazuh sca-read",
+   "summary": "Read the linked agents' configuration checks (SCA) from Wazuh again now, instead of waiting for the next daily read.",
+   "route": "POST /api/integrations/wazuh/connections/{id}/sca/read",
+   "args": [
+    {
+     "name": "id",
+     "help": "The connection's ID (see wazuh list)"
+    }
+   ],
+   "description": "Reads the first five agents at once and the rest within the next minutes, oldest first. agent_count counts the agents read; error carries what Wazuh answered in error. A read that is running answers 409.",
+   "permission": "server.config"
+  },
+  {
    "name": "wazuh coverage",
    "summary": "Count devices without an agent, agents without a device, disconnected, outdated and never-connected agents.",
    "route": "GET /api/integrations/wazuh/connections/{id}/coverage",

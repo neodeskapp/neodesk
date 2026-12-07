@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { severities, type DeviceState, type StateListTarget } from '#lib/api/wazuh-state.ts';
-	import { formatNumber, formatPercent } from '#lib/i18n/format.ts';
+	import { formatDateTime, formatNumber, formatPercent } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Time from '#lib/ui/Time.svelte';
@@ -111,6 +111,10 @@
 				</div>
 			{/each}
 			{#if sca.policies_truncated}<p>{t('wazuh_state.policies_truncated')}</p>{/if}
+		{:else if scaView === 'no_scan' && state.sca_next_at}
+			<p>{t('wazuh_state.sca_no_scan_next', { time: formatDateTime(state.sca_next_at) })}</p>
+		{:else if scaView === 'awaiting_sync' && state.sca_next_at}
+			<p>{t('wazuh_state.sca_awaiting_next', { time: formatDateTime(state.sca_next_at) })}</p>
 		{:else if scaView !== 'data'}
 			<p>{t(`wazuh_state.status_${scaView}`)}</p>
 		{/if}

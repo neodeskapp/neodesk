@@ -12,6 +12,7 @@ export function stateView(status: StateStatus, admin: boolean) {
 			return 'data';
 		case 'connection_required':
 		case 'link_changed':
+		case 'no_scan':
 		case 'policy_missing':
 		case 'not_linked':
 			return status;
