@@ -23532,7 +23532,7 @@
    "patch": {
     "operationId": "wazuhAlertImportUpdate",
     "summary": "Change a connection's alert import",
-    "description": "Switch the import on or off and change its settings. Switching on needs the indexer's address, user and password, and on an organization's connection the agent sync; it starts a new feed from that moment, or backfill_hours before it; alerts read back are kept but raise no NeoDesk alert. An organization's connection imports only its own agents' alerts. The reader misses an alert that reaches the indexer later than reach_minutes after its own time. Writes wazuh_alert_import_changed to the audit log.",
+    "description": "Switch the import on or off and change its settings. Switching on needs the indexer's address, user and password, and on an organization's connection the agent sync and an agent group; it starts a new feed from that moment, or backfill_hours before it; alerts read back are kept but raise no NeoDesk alert. An organization's connection imports only its own agents' alerts. The reader misses an alert that reaches the indexer later than reach_minutes after its own time. Writes wazuh_alert_import_changed to the audit log.",
     "tags": [
      "wazuh"
     ],
@@ -23654,7 +23654,7 @@
    "post": {
     "operationId": "wazuhAlertImportPoll",
     "summary": "Read a connection's new alerts now",
-    "description": "Runs one poll as the job does every 15 seconds, within the reader's share of the connection's request budget, and answers what it did. The reader covers alerts from the switch-on (or up to a day before it) up to now, and alerts the indexer takes in up to the connection's reach_minutes after their own time; an alert that reaches the indexer later than that is missed.",
+    "description": "Runs one poll as the job does every 15 seconds, within the reader's share of the connection's request budget, and answers what it did. The reader covers its own manager's alerts from the switch-on (or up to a day before it) up to now, and every alert the indexer takes in up to the connection's reach_minutes after its own time, read by the first sweep that starts after it arrived; an alert that reaches the indexer later than that is missed.",
     "tags": [
      "wazuh"
     ],
@@ -128308,11 +128308,11 @@
      },
      "reach_minutes": {
       "type": "integer",
-      "description": "How far back the second walk rereads, 1 to 1440, 60 by default. An alert the indexer takes in later than this after its own time is missed"
+      "description": "How far back the sweeps reread for alerts the indexer took in late, 1 to 1440, 60 by default. An alert the indexer takes in later than this after its own time is missed"
      },
      "state": {
       "type": "string",
-      "description": "off, no_indexer, no_agents (an organization's connection without the agent sync), waiting (on, no poll yet), ok, behind (the reader used its share of the budget and catches up), raising (it waits for the alert rules), stalled (it can't follow the feed) or failing"
+      "description": "off, no_indexer, no_agents, no_group (an organization's connection without an agent group), no_manager (the manager's name isn't known yet: test the connection), waiting_agents (an organization's connection waits for a complete agent sync), waiting (on, no poll yet), ok, behind (the reader used its share of the budget and catches up), rereading (a sweep runs longer than the reach: what comes late is read with that delay), raising (it waits for the alert rules), stalled (it can't follow the feed) or failing"
      },
      "reason": {
       "type": "string",
@@ -128386,6 +128386,39 @@
       "type": "integer",
       "description": "Alerts one request reads: smaller after answers too large to read, larger again after 20 good polls"
      },
+     "page_shape": {
+      "type": "string",
+      "enum": [
+       "full",
+       "light",
+       "key_only"
+      ],
+      "description": "full, or light (no data and no description) or key_only for the page the reader works through after an answer too large to read"
+     },
+     "sweep_started_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time the sweep in progress started; null between sweeps"
+     },
+     "reread_lag_seconds": {
+      "type": "number",
+      "description": "Seconds the sweep in progress has been running; above the reach the state is rereading"
+     },
+     "last_sweep_started_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 time the last finished sweep started; the next one rereads from then minus the reach"
+     },
+     "sweep_count": {
+      "type": "integer",
+      "description": "Sweeps finished in the current feed"
+     },
      "imported_count": {
       "type": "integer",
       "description": "Alerts kept since the feed began, storms counted once"
@@ -128412,7 +128445,7 @@
      },
      "late_count": {
       "type": "integer",
-      "description": "Alerts the second walk found: taken in by the indexer after the main walk had passed their time"
+      "description": "Alerts a sweep found: taken in by the indexer after the main walk had passed their time"
      },
      "pruned_count": {
       "type": "integer",
@@ -128433,6 +128466,14 @@
      "raised_count": {
       "type": "integer",
       "description": "Alerts the alert rules raised from this feed"
+     },
+     "work_waiting_count": {
+      "type": "integer",
+      "description": "Events, tickets and audit entries of raised alerts still to be sent"
+     },
+     "work_failed_count": {
+      "type": "integer",
+      "description": "Of those, the ones that gave up after their tries"
      },
      "pending_count": {
       "type": "integer",
@@ -128458,7 +128499,7 @@
     "properties": {
      "enabled": {
       "type": "boolean",
-      "description": "Read alerts from the indexer every 15 seconds; needs the indexer's login, and on an organization's connection the agent sync"
+      "description": "Read alerts from the indexer every 15 seconds; needs the indexer's login, and on an organization's connection the agent sync and an agent group"
      },
      "min_level": {
       "type": "integer",
@@ -128474,7 +128515,7 @@
      },
      "reach_minutes": {
       "type": "integer",
-      "description": "How far back the second walk rereads, 1 to 1440"
+      "description": "How far back the sweeps reread, 1 to 1440"
      }
     }
    },
@@ -128500,7 +128541,7 @@
      },
      "late_count": {
       "type": "integer",
-      "description": "New rows the second walk found"
+      "description": "New rows a sweep found"
      },
      "neodesk_count": {
       "type": "integer",
@@ -128552,7 +128593,15 @@
      },
      "rechecked": {
       "type": "boolean",
-      "description": "The second walk had a turn"
+      "description": "A sweep had a turn"
+     },
+     "swept": {
+      "type": "boolean",
+      "description": "A sweep finished"
+     },
+     "not_reading": {
+      "type": "string",
+      "description": "Why the poll read nothing (the manager's name isn't known yet, or an organization's connection has no complete agent sync); empty when it read"
      },
      "stalled": {
       "type": "string",

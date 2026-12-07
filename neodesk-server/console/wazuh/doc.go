@@ -173,21 +173,24 @@
 // The alert import (alerts_poll.go, tables in alerts_store.go) reads the
 // alerts of a connection's indexer every 15 seconds once someone switches
 // it on (sync_alerts; off on a new connection): level min_level or higher,
-// in the order time, manager, alert id with search_after, from the last
-// alert read, under the lease wazuh-sync and the claim of its sync, like
-// the agent sync. A page and the cursor's move are one transaction that
-// holds only while the poll still holds its claim and the cursor is where
-// it read it. The key of every alert read (connection, manager, alert id)
-// is kept, so the overlap of two minutes that each caught-up poll reads
-// again changes nothing but finds what the indexer took in late. A storm
-// of one rule on one agent is one row with a count. Every member of an
-// alert is checked and bounded (alerts_clean.go): an indexer can answer
-// anything. Alerts about events NeoDesk sent to Wazuh are kept and marked
-// (about_neodesk), and only a rule that asks for them raises a NeoDesk
-// alert from them; such an alert is never sent to Wazuh again. The rows
-// waiting for the alert rules go to the AlertRaiser (the alerts engine)
-// after each poll. The poller takes a quarter of the connection's
+// only of the connection's own manager or cluster (W73), in the order
+// time, manager, alert id with search_after, from the last alert read,
+// under the lease wazuh-sync and the claim of its sync, like the agent
+// sync. A page and the cursor's move are one transaction that holds only
+// while the poll still holds its claim and the cursor is where it read
+// it. Sweeps, one after the other, reread from the start of the previous
+// sweep minus the reach for what the indexer took in late; the key of
+// every alert read (connection, feed, manager, alert id) is kept 26 hours
+// and while a sweep still needs it, so reading an alert again changes
+// nothing. A storm of one rule on one agent is one row with a count.
+// Every member of an alert is checked and bounded (alerts_clean.go): an
+// indexer can answer anything. Alerts about events NeoDesk sent to Wazuh
+// are kept and marked (about_neodesk); those about this installation's
+// own events never raise, others only through a rule that asks for them.
+// The rows waiting for the alert rules go to the AlertRaiser (the alerts
+// engine) after each poll. The poller takes a quarter of the connection's
 // budget; it falls behind when there are more alerts and catches up, and
-// neodesk_wazuh_alert_lag_seconds says by how much. Rows are kept
+// neodesk_wazuh_alert_lag_seconds and
+// neodesk_wazuh_alert_reread_lag_seconds say by how much. Rows are kept
 // keep_days (30), at most MaxAlertRows a connection.
 package wazuh

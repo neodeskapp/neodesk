@@ -15,6 +15,7 @@ import (
 const (
 	noIndexerForAlerts = "Alerts are read from Wazuh's indexer: enter its address, user and password first."
 	noAgentsForAlerts  = "A connection of an organization imports only the alerts of its own agents: switch the agent sync on first."
+	noGroupForAlerts   = "A connection of an organization imports only the alerts of its own agents: name the Wazuh agent group of the organization's agents first."
 )
 
 func hasIndexerLogin(c *Connection) bool {
@@ -29,6 +30,8 @@ func switchOnRefusal(c *Connection) string {
 		return noIndexerForAlerts
 	case c.Scope == ScopeOrganization && !c.Sync.Agents:
 		return noAgentsForAlerts
+	case c.Scope == ScopeOrganization && c.AgentGroup == "":
+		return noGroupForAlerts
 	}
 	return ""
 }
@@ -43,10 +46,14 @@ type AlertImport struct {
 	KeepDays      int `json:"keep_days"`
 	BackfillHours int `json:"backfill_hours"`
 	ReachMinutes  int `json:"reach_minutes"`
-	// State is off, no_indexer, no_agents, waiting (on, no poll yet), ok,
-	// behind (the reader used its share of the budget), raising (it waits
-	// for the alert rules), stalled (it can't follow the feed) or failing,
-	// with Reason in NeoDesk's words for all but off, waiting and ok.
+	// State is off, no_indexer, no_agents, no_group, no_manager (the
+	// manager's name isn't known yet), waiting_agents (an organization's
+	// connection waits for a complete agent sync), waiting (on, no poll
+	// yet), ok, behind (the reader used its share of the budget),
+	// rereading (a sweep runs longer than the reach: what comes late is
+	// read with that delay), raising (it waits for the alert rules),
+	// stalled (it can't follow the feed) or failing, with Reason in
+	// NeoDesk's words for all but off, waiting and ok.
 	State        string          `json:"state"`
 	Reason       string          `json:"reason"`
 	StalledSince httpx.MilliTime `json:"stalled_since_at"`
@@ -63,7 +70,18 @@ type AlertImport struct {
 	Requests      int             `json:"request_count"`
 	RequestsShare int             `json:"requests_per_poll_count"`
 	PageSize      int             `json:"page_size_count"`
+	// PageShape is full, or light (no data and no description) or
+	// key_only for the page the reader works through after an answer too
+	// large to read
+	PageShape string `json:"page_shape"`
+	// The sweeps: since when the one in progress runs (null for none), how
+	// long that is, when the last finished one started, how many finished
+	SweepStartAt     httpx.MilliTime `json:"sweep_started_at"`
+	RereadLagSeconds float64         `json:"reread_lag_seconds"`
+	LastSweepAt      httpx.MilliTime `json:"last_sweep_started_at"`
+	Sweeps           int64           `json:"sweep_count"`
 	AlertCounts
+	AlertWork
 	Pending int64 `json:"pending_count"`
 	Rows    int64 `json:"row_count"`
 	// CappedAt is when the row cap last removed rows; null when never.
@@ -105,6 +123,10 @@ func (s *Service) AlertImportOf(ctx context.Context, c *Connection) (*AlertImpor
 	}
 	out.Pending = int64(n)
 	current := cur != nil && cur.Feed == feed
+	block, err := s.readBlock(ctx, c)
+	if err != nil {
+		return nil, err
+	}
 	switch {
 	case !c.Sync.Alerts || !c.Enabled:
 		out.State = "off"
@@ -112,6 +134,12 @@ func (s *Service) AlertImportOf(ctx context.Context, c *Connection) (*AlertImpor
 		out.State, out.Reason = "no_indexer", noIndexerForAlerts
 	case c.Scope == ScopeOrganization && !c.Sync.Agents:
 		out.State, out.Reason = "no_agents", noAgentsForAlerts
+	case c.Scope == ScopeOrganization && c.AgentGroup == "":
+		out.State, out.Reason = "no_group", noGroupForAlerts
+	case block == noManagerName:
+		out.State, out.Reason = "no_manager", block
+	case block == noAgentSync:
+		out.State, out.Reason = "waiting_agents", block
 	case !current || sync.LastRunMS == 0:
 		out.State = "waiting"
 	case cur.Stalled != "":
@@ -120,6 +148,11 @@ func (s *Service) AlertImportOf(ctx context.Context, c *Connection) (*AlertImpor
 		out.State, out.Reason = "raising", "More alerts wait for the alert rules than the reader lets wait; it reads again once they are raised."
 	case sync.Error != "":
 		out.State, out.Reason = "failing", sync.Error
+	case rereadLag(s.o.Now().UnixMilli(), cur) > float64(st.ReachMinutes*60):
+		out.State, out.Reason = "rereading", "The sweep that rereads for alerts the indexer took in late runs longer than the reach: what comes late is read, with that delay."
+		if !sync.Complete {
+			out.Reason += " The reader is also behind with new alerts."
+		}
 	case !sync.Complete:
 		out.State, out.Reason = "behind", "The indexer has more alerts than the reader's share of the request budget reads in one poll; it catches up when they slow down."
 	default:
@@ -128,11 +161,32 @@ func (s *Service) AlertImportOf(ctx context.Context, c *Connection) (*AlertImpor
 	if current {
 		out.StartAt, out.LiveAt, out.ReadUpToAt = httpx.MilliTime(cur.StartMS), httpx.MilliTime(cur.LiveMS), httpx.MilliTime(cur.Pos.TimeMS)
 		out.AlertCounts, out.PageSize, out.CappedAt = cur.Counts, cur.PageSize, httpx.MilliTime(cur.CappedMS)
+		out.PageShape = shapeNames[cur.PageShape]
+		out.SweepStartAt, out.LastSweepAt, out.Sweeps = httpx.MilliTime(cur.SweepStartMS), httpx.MilliTime(cur.LastSweepStartMS), cur.Sweeps
 		if out.State != "off" {
 			out.LagSeconds = lagSeconds(s.o.Now().UnixMilli(), cur.CaughtUpMS, cur.StartMS)
+			out.RereadLagSeconds = rereadLag(s.o.Now().UnixMilli(), cur)
 		}
 	}
+	if r := s.alertRaiser(); r != nil {
+		work, err := r.WorkOf(ctx, c.ID)
+		if err != nil {
+			return nil, err
+		}
+		out.AlertWork = work
+	}
 	return out, nil
+}
+
+var shapeNames = map[AlertShape]string{AlertFull: "full", AlertLight: "light", AlertKeyOnly: "key_only"}
+
+// rereadLag is how long the sweep in progress runs, in seconds; 0 when
+// none does.
+func rereadLag(now int64, cur *cursor) float64 {
+	if cur == nil || cur.SweepStartMS == 0 {
+		return 0
+	}
+	return float64(max(0, now-cur.SweepStartMS)) / 1000
 }
 
 // UpdateAlertImport changes a connection's import and answers the
@@ -461,8 +515,9 @@ func (s *Service) capAlerts(ctx context.Context, connID string, now time.Time) e
 
 // PruneAlerts removes, in batches, rows older than their connection keeps
 // them (never one that waits for the rules), the oldest rows beyond
-// MaxAlertRows, keys older than the second walk's reach plus a margin, and
-// keys of earlier feeds.
+// MaxAlertRows, keys older than KeyKeep that no sweep has to reread any
+// more, and keys of feeds older than the one it read at its start (never
+// a newer one's: a feed can begin while it runs).
 func (s *Service) PruneAlerts(ctx context.Context) error {
 	conns, err := listConnections(ctx, s.o.DB)
 	if err != nil {
@@ -487,15 +542,38 @@ func (s *Service) PruneAlerts(ctx context.Context) error {
 		if err := s.capAlerts(ctx, c.ID, now); err != nil {
 			errs = append(errs, err)
 		}
-		keys := now.Add(-time.Duration(st.ReachMinutes)*time.Minute - keyMargin).UnixMilli()
+		keys, err := s.keyFloor(ctx, c.ID, feed, st, now)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
 		if err := s.pruneKeys(ctx, c.ID, `feed = ? AND time_ms < ?`, feed, keys); err != nil {
 			errs = append(errs, err)
 		}
-		if err := s.pruneKeys(ctx, c.ID, `feed <> ?`, feed); err != nil {
+		if err := s.pruneKeys(ctx, c.ID, `feed < ?`, feed); err != nil {
 			errs = append(errs, err)
 		}
 	}
 	return errors.Join(errs...)
+}
+
+// keyFloor is the time before which a connection's keys of a feed may
+// go: KeyKeep ago, earlier while the sweep in progress or the next one
+// still has to reread that time (the next one rereads from the current
+// one's start minus the reach).
+func (s *Service) keyFloor(ctx context.Context, connID string, feed int64, st AlertSettings, now time.Time) (int64, error) {
+	floor := now.Add(-KeyKeep).UnixMilli()
+	cur, err := loadCursor(ctx, s.o.DB, connID)
+	if err != nil || cur == nil || cur.Feed != feed {
+		return floor, err
+	}
+	reach := int64(st.ReachMinutes) * time.Minute.Milliseconds()
+	if cur.SweepStartMS != 0 {
+		floor = min(floor, cur.SweepFromMS, cur.SweepStartMS-reach)
+	} else if cur.LastSweepStartMS != 0 {
+		floor = min(floor, cur.LastSweepStartMS-reach)
+	}
+	return floor, nil
 }
 
 // pruneKeys removes a connection's keys a condition selects, at most

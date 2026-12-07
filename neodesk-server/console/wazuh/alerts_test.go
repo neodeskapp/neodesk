@@ -36,6 +36,24 @@ type fakeIndexer struct {
 	// before runs at the start of every request, outside the lock
 	before  func(q AlertQuery)
 	queries []AlertQuery
+	// cluster is the cluster every manager belongs to unless clusters names
+	// another ("" for none): a query for a cluster or a manager answers
+	// only its alerts, as the 4.x search does
+	cluster  string
+	clusters map[string]string
+}
+
+// mine reports whether an alert is of the manager or cluster a query
+// asks for.
+func (f *fakeIndexer) mine(q AlertQuery, a AlertDoc) bool {
+	cluster, ok := f.clusters[a.Pos.Manager]
+	if !ok {
+		cluster = f.cluster
+	}
+	if q.Cluster != "" {
+		return cluster == q.Cluster
+	}
+	return a.Pos.Manager == q.Manager
 }
 
 func (f *fakeIndexer) Alerts(ctx context.Context, q AlertQuery) (*AlertPage, error) {
@@ -50,11 +68,14 @@ func (f *fakeIndexer) Alerts(ctx context.Context, q AlertQuery) (*AlertPage, err
 		f.failNext--
 		return nil, &RequestError{Target: TargetIndexer, Kind: KindUnreachable, Message: "connection refused"}
 	}
+	if q.Cluster == "" && q.Manager == "" {
+		return nil, &RequestError{Target: TargetIndexer, Kind: KindInvalid, Message: "the alerts of no manager were asked for"}
+	}
 	list := append([]AlertDoc{}, f.alerts...)
 	sort.Slice(list, func(i, j int) bool { return list[i].Pos.Less(list[j].Pos) })
 	p := &AlertPage{}
 	for _, a := range list {
-		if f.hidden[a.Pos.Manager+"/"+a.Pos.ID] {
+		if f.hidden[a.Pos.Manager+"/"+a.Pos.ID] || !f.mine(q, a) {
 			continue
 		}
 		level, ok := jsonInt(a.Level)
@@ -136,7 +157,14 @@ func newAlertFleet(t *testing.T, db *store.DB, scope, org string) *alertFleet {
 		t.Fatal(err)
 	}
 	fl.fakes[c.ID] = newFakeAgents()
-	idx := &fakeIndexer{fakeAgents: fl.fakes[c.ID], hidden: map[string]bool{}, tooLarge: map[string]AlertShape{}}
+	// A tested connection of the cluster wazuh-test, whose nodes write
+	// as master, worker and worker-1
+	if _, err := db.Exec(t.Context(), `UPDATE wazuh_connections SET cluster_name = 'wazuh-test', manager_name = 'master' WHERE id = ?`, c.ID); err != nil {
+		t.Fatal(err)
+	}
+	c.ClusterName, c.ManagerName = "wazuh-test", "master"
+	idx := &fakeIndexer{fakeAgents: fl.fakes[c.ID], hidden: map[string]bool{}, tooLarge: map[string]AlertShape{}, cluster: "wazuh-test",
+		clusters: map[string]string{}}
 	af := &alertFleet{fleet: fl, c: c, idx: idx, raiser: &fakeRaiser{}}
 	fl.s.SetAlertRaiser(af.raiser)
 	fl.s.clientFor = func(c *Connection) (Client, error) {
@@ -208,6 +236,8 @@ func (r *fakeRaiser) ImportSwitchedOn(context.Context) error {
 	return nil
 }
 
+func (r *fakeRaiser) WorkOf(context.Context, string) (AlertWork, error) { return AlertWork{}, nil }
+
 func (r *fakeRaiser) ids() []string {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -243,7 +273,6 @@ func withPageSize(t *testing.T, n int) {
 }
 
 func keyOf(a *AlertRow) string { return a.Manager + "/" + a.AlertID }
-
 
 func withVar[T any](t *testing.T, p *T, v T) {
 	old := *p
@@ -329,15 +358,21 @@ func TestAlertSecondWalkFindsLateAlerts(t *testing.T) {
 		af.idx.hidden["master/3.2"] = true
 		af.idx.hidden["master/3.4"] = true
 		res := af.poll()
-		if res.New != 2 || !res.CaughtUp || !res.Rechecked || res.Duplicates != 2 {
+		if res.New != 2 || !res.CaughtUp {
 			t.Fatalf("first: %+v", res)
 		}
 		// 3.2 arrives 20 minutes late: within the reach
 		af.now = af.now.Add(20 * time.Minute)
 		af.idx.show("master", "3.2")
 		res = af.poll()
-		if res.New != 1 || res.Late != 1 {
+		if res.New != 1 || res.Late != 1 || !res.Swept || res.Duplicates != 2 {
 			t.Fatalf("late: %+v", res)
+		}
+		// The sweep read 3.1 again by its key
+		var rereads int
+		_ = db.QueryRow(t.Context(), `SELECT reread_count FROM wazuh_alert_keys WHERE manager = 'master' AND alert_id = '3.1'`).Scan(&rereads)
+		if rereads != 1 {
+			t.Errorf("3.1 reread %d times", rereads)
 		}
 		if st := af.state(); st.Late != 1 {
 			t.Errorf("late count %d", st.Late)
@@ -345,10 +380,14 @@ func TestAlertSecondWalkFindsLateAlerts(t *testing.T) {
 		if ids := af.raiser.ids(); strings.Join(ids, ",") != "3.1,3.3,3.2" {
 			t.Errorf("raised %v", ids)
 		}
-		// 3.4 arrives two hours late: beyond the reach, missed
-		af.now = af.now.Add(2 * time.Hour)
+		// 3.4 arrives two hours late while the reader polls on: beyond the
+		// reach, missed
+		for range 120 {
+			af.now = af.now.Add(45 * time.Second)
+			af.poll()
+		}
 		af.idx.show("master", "3.4")
-		for range 4 {
+		for range 8 {
 			if res := af.poll(); res.New != 0 {
 				t.Fatalf("an alert beyond the reach was read: %+v", res)
 			}
@@ -366,6 +405,8 @@ func TestAlertSecondWalkIsNotStarved(t *testing.T) {
 		t.Run(strconv.Itoa(tc.budget), func(t *testing.T) {
 			eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 				withPageSize(t, 2)
+				// the turns, not the spacing of sweeps
+				withVar(t, &sweepEvery, 0)
 				af := newAlertFleet(t, db, ScopeServer, "")
 				af.exec(`UPDATE wazuh_connections SET request_budget = ? WHERE id = ?`, tc.budget, af.c.ID)
 				af.switchOn(0)
@@ -585,6 +626,8 @@ func TestAlertStormCollapses(t *testing.T) {
 		af.now = start.Add(20 * time.Minute)
 		af.poll()
 		af.idx.add(next(start.Add(-50*time.Second), "002", "5712"))
+		// the next sweep starts a minute after the last
+		af.now = af.now.Add(time.Minute)
 		af.poll()
 		var rows []*AlertRow
 		var total int64
@@ -676,17 +719,48 @@ func TestAlertTooLargeIsPassedAndThePageSizeKept(t *testing.T) {
 			t.Fatalf("poll: %+v", res)
 		}
 		// The large alerts are read; later polls reread them without
-		// trouble (the test's indexer answers them whole from now on)
+		// trouble (the test's indexer answers them whole from now on). The
+		// smaller shape was for those pages only
 		af.idx.tooLarge = map[string]AlertShape{}
 		size := af.cursor().PageSize
-		if size >= 8 {
-			t.Fatalf("page size %d after the fallback", size)
+		if size >= 8 || af.cursor().ShapeAt != "" {
+			t.Fatalf("page size %d, shape %d at %q after the fallback", size, af.cursor().PageShape, af.cursor().ShapeAt)
 		}
 		for range goodPollsToGrow {
 			af.poll()
 		}
 		if grown := af.cursor().PageSize; grown <= size {
 			t.Fatalf("page size %d after %d good polls, was %d", grown, goodPollsToGrow, size)
+		}
+	})
+}
+
+// With one request a poll, an alert too large to read even in a page of
+// one is still passed: the shape the last poll got to is kept for that
+// page, and the next poll takes it up, down to the alert's position.
+func TestAlertTooLargeWithOneRequestAPoll(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		withPageSize(t, 4)
+		af := newAlertFleet(t, db, ScopeServer, "")
+		af.exec(`UPDATE wazuh_connections SET request_budget = 1 WHERE id = ?`, af.c.ID)
+		af.switchOn(0)
+		af.poll()
+		t0 := af.now
+		af.idx.add(alertDoc(t0.Add(time.Second), "master", "9.1", "101", 10, "5760"),
+			alertDoc(t0.Add(2*time.Second), "master", "9.2", "102", 10, "5760"))
+		af.idx.tooLarge["9.1"] = AlertKeyOnly
+		for i := 0; i < 12 && af.cursor().Pos.ID != "9.2"; i++ {
+			res := af.poll()
+			if res.Requests > 1 || res.Stalled != "" || res.Error != "" {
+				t.Fatalf("poll %d: %+v", i, res)
+			}
+		}
+		if pos := af.cursor().Pos; pos.ID != "9.2" {
+			t.Fatalf("the walk is stuck at %+v, shape %d at %q", pos, af.cursor().PageShape, af.cursor().ShapeAt)
+		}
+		// 9.1 was read by its position (unreadable), 9.2 whole
+		if rows := af.rows(); len(rows) != 1 || rows[0].AlertID != "9.2" {
+			t.Fatalf("rows %d", len(rows))
 		}
 	})
 }
@@ -742,6 +816,8 @@ func TestAlertHostileIndexer(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 				withPageSize(t, 2)
+				// a sweep in every poll: it is what meets the same page forever
+				withVar(t, &sweepEvery, 0)
 				af := newAlertFleet(t, db, ScopeServer, "")
 				af.exec(`UPDATE wazuh_connections SET request_budget = 300 WHERE id = ?`, af.c.ID)
 				af.switchOn(0)
@@ -944,6 +1020,21 @@ func TestAlertOrganizationConnection(t *testing.T) {
 			t.Fatalf("switched on without the agents sync: %v", err)
 		}
 		af.exec(`UPDATE wazuh_connections SET sync_agents = 1 WHERE id = ?`, af.c.ID)
+		// Without an agent group every agent of a shared manager would count
+		if _, _, err := af.s.UpdateAlertImport(t.Context(), af.c.ID, AlertImportInput{Enabled: ptr(true)}); err == nil || !strings.Contains(err.Error(), "agent group") {
+			t.Fatalf("switched on without an agent group: %v", err)
+		}
+		af.exec(`UPDATE wazuh_connections SET agent_group = 'default' WHERE id = ?`, af.c.ID)
+		// Switched on before any agent sync: nothing is read until one is
+		// complete, so no alert spends its key
+		af.switchOn(0)
+		af.idx.add(alertDoc(af.now.Add(time.Second), "master", "15.0", "001", 10, "5760"))
+		if res := af.poll(); res.NotReading != noAgentSync || res.Requests != 0 || res.New+res.Foreign != 0 {
+			t.Fatalf("before the agent sync: %+v", res)
+		}
+		if st := af.state(); st.State != "waiting_agents" {
+			t.Fatalf("state before the agent sync: %+v", st)
+		}
 		af.device("100000001", "pc-01", "203.0.113.5", "acme")
 		af.device("100000002", "pc-02", "203.0.113.6", "acme")
 		af.fakes[af.c.ID].set(active("001", "pc-01", "203.0.113.5"), active("002", "pc-02", "203.0.113.6"))
@@ -960,8 +1051,10 @@ func TestAlertOrganizationConnection(t *testing.T) {
 			t.Fatal(err)
 		}
 		af.c, _ = af.s.Connection(t.Context(), af.c.ID)
-		af.switchOn(0)
-		af.poll()
+		// 15.0 came before the sync and is read now, its key unspent
+		if res := af.poll(); res.New != 1 || res.Foreign != 0 {
+			t.Fatalf("after the agent sync: %+v", res)
+		}
 		t0 := af.now
 		af.raiser.fail = errors.New("rules down")
 		af.idx.add(alertDoc(t0.Add(time.Second), "master", "15.1", "001", 10, "5760"),
@@ -978,10 +1071,10 @@ func TestAlertOrganizationConnection(t *testing.T) {
 		af.exec(`UPDATE org_devices SET org_id = 'globex' WHERE device_id = '100000002'`)
 		af.raiser.fail = nil
 		res = af.poll()
-		if res.Handed != 1 || res.Unfit != 1 || strings.Join(af.raiser.ids(), ",") != "15.1" {
+		if res.Handed != 1 || res.Unfit != 1 || strings.Join(af.raiser.ids(), ",") != "15.0,15.1" {
 			t.Fatalf("raise: %+v, handed %v", res, af.raiser.ids())
 		}
-		if a := af.raiser.handed[0]; a.DeviceID != "100000001" || a.OrgID != "acme" {
+		if a := af.raiser.handed[1]; a.DeviceID != "100000001" || a.OrgID != "acme" {
 			t.Errorf("handed: %+v", a)
 		}
 	})
@@ -1042,7 +1135,7 @@ func TestAlertRaising(t *testing.T) {
 
 // Rows go after the days the connection keeps them and beyond the cap,
 // in batches, at import and every hour, and the state says when the cap
-// dropped rows; keys go after the reach plus a margin.
+// dropped rows; keys go after 26 hours, whatever the reach is.
 func TestAlertRetention(t *testing.T) {
 	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 		withVar(t, &pruneBatch, 2)
@@ -1074,13 +1167,25 @@ func TestAlertRetention(t *testing.T) {
 		if rows := af.rows(); len(rows) != 3 || rows[0].AlertID != "17.3" {
 			t.Fatalf("after the days: %d rows", len(rows))
 		}
-		var keys int
-		_ = db.QueryRow(t.Context(), `SELECT COUNT(*) FROM wazuh_alert_keys`).Scan(&keys)
-		if keys != 0 {
-			t.Errorf("%d keys, want 0: all are older than an hour and two", keys)
+		// Keys are kept 26 hours whatever the reach is (an hour here): of
+		// the keys 20 to 15 hours before t0, only 17.0's is older than that
+		keys := func() int {
+			var n int
+			_ = db.QueryRow(t.Context(), `SELECT COUNT(*) FROM wazuh_alert_keys`).Scan(&n)
+			return n
+		}
+		if n := keys(); n != 5 {
+			t.Errorf("%d keys at t0 + 7 h, want 5", n)
 		}
 		if st := af.state(); st.Pruned != 1 {
 			t.Errorf("pruned %d", st.Pruned)
+		}
+		af.now = t0.Add(27 * time.Hour)
+		if err := af.s.PruneAlerts(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		if n := keys(); n != 0 {
+			t.Errorf("%d keys at t0 + 27 h, want 0", n)
 		}
 	})
 }

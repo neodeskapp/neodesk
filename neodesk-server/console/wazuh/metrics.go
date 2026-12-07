@@ -75,11 +75,13 @@ var (
 		"Wazuh alerts passed by, by reason: unreadable (types, sizes or sort values NeoDesk can't read), foreign (an agent an organization's connection doesn't have), future (timestamped more than two minutes ahead)",
 		[]string{"connection", "reason"}, nil)
 	alertsLateDesc = prometheus.NewDesc("neodesk_wazuh_alerts_late_total",
-		"Wazuh alerts the second walk found: the indexer took them in after the main walk had passed their time", []string{"connection"}, nil)
+		"Wazuh alerts a sweep found: the indexer took them in after the main walk had passed their time", []string{"connection"}, nil)
 	alertPollErrorsDesc = prometheus.NewDesc("neodesk_wazuh_alert_poll_errors_total",
 		"Alert polls of a connection that ended with an error", []string{"connection"}, nil)
 	alertLagDesc = prometheus.NewDesc("neodesk_wazuh_alert_lag_seconds",
 		"Time since the alert poller of a connection last read everything the indexer had", []string{"connection"}, nil)
+	alertRereadLagDesc = prometheus.NewDesc("neodesk_wazuh_alert_reread_lag_seconds",
+		"How long the sweep that rereads a connection's alerts for those the indexer took in late has been running; 0 between sweeps. Above the reach, what comes late is read with that delay", []string{"connection"}, nil)
 )
 
 // alertStat counts what the alert polls of a connection did in this
@@ -292,6 +294,7 @@ func (c *Collector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- alertsLateDesc
 	ch <- alertPollErrorsDesc
 	ch <- alertLagDesc
+	ch <- alertRereadLagDesc
 }
 
 // Collect implements prometheus.Collector.
@@ -399,6 +402,7 @@ func (c *Collector) collectAlertLag(ch chan<- prometheus.Metric) {
 	defer cancel()
 	for _, l := range c.service.alertLags(ctx) {
 		ch <- prometheus.MustNewConstMetric(alertLagDesc, prometheus.GaugeValue, l.seconds, l.connection)
+		ch <- prometheus.MustNewConstMetric(alertRereadLagDesc, prometheus.GaugeValue, l.reread, l.connection)
 	}
 }
 

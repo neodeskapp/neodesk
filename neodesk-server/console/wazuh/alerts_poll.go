@@ -18,38 +18,73 @@ import (
 // holds the lease wazuh-sync, under the claim of its sync of kind
 // SyncAlerts (wazuh_syncs), like the agent sync.
 //
+// Whose alerts. Several managers can write into one indexer, each with
+// its own agent ids and alert ids, so the reader asks only for its own
+// manager's alerts (W73): by cluster.name when the manager is a cluster,
+// by manager.name otherwise, the names the API reports (kept by the
+// connection test and the agent sync). Until a name is known it reads
+// nothing.
+//
 // What it covers. The main walk reads wazuh-alerts-* in the order time,
 // manager, alert id with search_after, from where the feed starts (the
-// switch-on, or up to a day before it) and never past now. A second walk
-// rereads from now minus the connection's reach (60 minutes unless set,
-// at most a day) up to the main walk's position, page by page across
-// polls, and keeps what the indexer took in late. An alert the indexer
-// takes in later than the reach after its own time is missed: Wazuh's
-// alert documents carry no time of indexing, so nothing better exists.
-// Every fourth poll the second walk goes first, whatever the main walk
-// wants; with a share of one request the two take turns.
+// switch-on, or up to a day before it) and never past now. Sweeps reread
+// what the indexer took in late (W72). A sweep has a stored range and
+// position: it rereads from the start of the previous sweep minus the
+// connection's reach (60 minutes unless set, at most a day) up to where
+// the main walk was when it started, page by page across polls, and the
+// next sweep starts only when it finished. So:
+//
+//	every alert the indexer takes in at most the reach after its own time
+//	is read by the main walk or by the first sweep that starts after it
+//	arrived, however long sweeps take.
+//
+// (A sweep k starts at S(k) with the main walk at P(k) and reads from
+// S(k-1) minus the reach to P(k). An alert of time T taken in at I, with
+// S(k-1) < I <= S(k) and I - reach <= T, has T >= S(k-1) - reach; and T
+// <= P(k) unless the main walk had not passed T at S(k), and then the
+// main walk reads it.) What a slow reader costs is delay, never a gap:
+// a sweep that runs longer than the reach shows as "rereading: behind"
+// with its lag. An alert the indexer takes in later than the reach
+// after its own time is missed: Wazuh's alert documents carry no time
+// of indexing. Every fourth poll a sweep goes first, whatever the main
+// walk wants; with a share of one request the two take turns.
 //
 // What it keeps. An alert is one row of wazuh_alerts or joins a storm's
 // row; its key (connection, feed, manager, alert id) is kept in
-// wazuh_alert_keys as long as the second walk reaches back plus a margin,
-// so reading it again changes nothing. A page, the walk's move and its
-// counters are one transaction, which holds only while the poll still
-// holds its claim, the connection still has the feed the poll started
-// with and the import on, and the walk is where the poll read it.
+// wazuh_alert_keys KeyKeep (26 hours, the longest reach and two hours),
+// and as long as a sweep still has to reread its time, so reading it
+// again changes nothing. A page, the walk's move and its counters are
+// one transaction, which holds only while the poll still holds its
+// claim, the connection still has the feed the poll started with and
+// the import on, and the walk is where the poll read it. The agent's
+// link to a device is read in that transaction (on PostgreSQL locking the
+// link's row, which every device lifecycle statement changes first), so a
+// device moved, renamed or deleted between two pages never gets an
+// alert under its old id.
 //
 // What stops it. Nothing for good: equal sort keys are duplicates and
 // pass; a hit that can't be read is skipped and counted; a hit in the
 // future is skipped and counted and never moves the walk; the page size
 // the reader fell back to for answers too large is kept until
-// goodPollsToGrow polls went well. A feed the reader can't follow (a full
-// page that doesn't move forward, hits out of order) is shown as stalled
-// with the reason and since when. What is stored and waiting is raised
+// goodPollsToGrow polls went well, and the shape it fell back to is kept
+// for that page, so a poll of one request still gets down to reading an
+// alert by its position. A feed the reader can't follow (a full page
+// that doesn't move forward, hits out of order) is shown as stalled with
+// the reason and since when. What is stored and waiting is raised
 // also while the search fails. When more than MaxPendingAlerts rows wait
 // for the rules, the reader waits for them ("raising").
 //
-// Organizations. A connection of an organization imports only the alerts
-// of agents in its own inventory (the agents sync, with its group); the
+// Organizations. A connection of an organization needs an agent group
+// (without one, every agent of a shared manager would count as its own)
+// and reads nothing until one complete agent sync of the current
+// generation exists: an alert read before would spend its key. Then it
+// imports only the alerts of agents in its inventory and not gone; the
 // others are skipped and counted. A server-wide connection imports all.
+//
+// Provenance. When the installation's id can't be read, the reader reads
+// nothing: whether an alert is about this installation's own events
+// can't be decided, and rows about NeoDesk's events are never kept
+// undecided.
 //
 // Budget. The reader takes a quarter of the connection's request budget
 // (alertPages): with the default of 30 a minute, two requests a poll.
@@ -58,13 +93,16 @@ import (
 
 // ErrAlertsOff is a poll asked of a connection that is off, has no
 // indexer, has the import off, or is an organization's connection without
-// the agents sync.
+// the agent sync or an agent group.
 var ErrAlertsOff = errors.New("wazuh: the alert import is off for this connection")
 
 // ImportedAlert is a row the alert rules decide on: the first alert of
 // a row, never one that joined a storm.
 type ImportedAlert struct {
-	RowID          int64
+	RowID int64
+	// Feed is the connection's feed (generation) the alert was read in: an
+	// alert of a new feed with an old feed's manager and id is a new alert
+	Feed           int64
 	ConnectionID   string
 	ConnectionName string
 	Manager        string
@@ -92,6 +130,16 @@ type AlertRaiser interface {
 	// ImportSwitchedOn is called with every poll: the first time it makes
 	// the default rule, then nothing.
 	ImportSwitchedOn(ctx context.Context) error
+	// WorkOf counts what the raised alerts of a connection still have to
+	// send (their events, tickets and audit entries) and what gave up.
+	WorkOf(ctx context.Context, connectionID string) (AlertWork, error)
+}
+
+// AlertWork is what raised alerts still have to send, and what gave up
+// after its tries.
+type AlertWork struct {
+	Waiting int64 `json:"work_waiting_count"`
+	Failed  int64 `json:"work_failed_count"`
 }
 
 // SetAlertRaiser names what decides on imported alerts; nil decides
@@ -134,11 +182,15 @@ type AlertPollResult struct {
 	Requests int `json:"request_count"`
 	// CaughtUp: the main walk read everything up to now; Behind: it
 	// stopped at its share of the budget; Raising: the reader waited for
-	// the rules; Rechecked: the second walk had a turn.
+	// the rules; Rechecked: a sweep had a turn; Swept: a sweep finished.
+	// NotReading says why the poll read nothing (no manager name yet, no
+	// complete agent sync of an organization's connection).
 	CaughtUp   bool   `json:"caught_up"`
 	Behind     bool   `json:"behind"`
 	Raising    bool   `json:"raising"`
 	Rechecked  bool   `json:"rechecked"`
+	Swept      bool   `json:"swept"`
+	NotReading string `json:"not_reading"`
 	Stalled    string `json:"stalled"`
 	DurationMS int64  `json:"duration_ms"`
 	Error      string `json:"error"`
@@ -146,7 +198,42 @@ type AlertPollResult struct {
 
 // alertImportOn reports whether a connection's alerts are read.
 func alertImportOn(c *Connection) bool {
-	return c.Enabled && c.Sync.Alerts && hasIndexerLogin(c) && (c.Scope != ScopeOrganization || c.Sync.Agents)
+	return c.Enabled && c.Sync.Alerts && hasIndexerLogin(c) && (c.Scope != ScopeOrganization || (c.Sync.Agents && c.AgentGroup != ""))
+}
+
+// alertSource is the manager or the cluster whose alerts the connection
+// reads (W73): the cluster's name when its manager is a cluster, the
+// manager's name otherwise; neither before the connection was tested.
+func alertSource(c *Connection) (manager, cluster string) {
+	if c.ClusterName != "" {
+		return "", c.ClusterName
+	}
+	return c.ManagerName, ""
+}
+
+// The reasons the reader reads nothing.
+const (
+	noManagerName = "NeoDesk doesn't know the name of the connection's manager yet and reads only that manager's alerts: test the connection."
+	noAgentSync   = "An organization's connection reads alerts once its agent sync read the whole agent list of its group."
+)
+
+// readBlock says why the reader may not read now, "" when it may.
+func (s *Service) readBlock(ctx context.Context, c *Connection) (string, error) {
+	if manager, cluster := alertSource(c); manager == "" && cluster == "" {
+		return noManagerName, nil
+	}
+	if c.Scope == ScopeOrganization {
+		// A complete agent sync of the current generation: a change of the
+		// API address or the group removes the sync's record
+		st, err := s.SyncStateOf(ctx, c.ID, SyncAgents)
+		if err != nil {
+			return "", err
+		}
+		if st.LastOKMS == 0 {
+			return noAgentSync, nil
+		}
+	}
+	return "", nil
 }
 
 // alertPages is the reader's share of a connection's budget: a quarter
@@ -258,14 +345,30 @@ func (s *Service) pollAlerts(wazuhCtx, dbCtx context.Context, c *Connection, run
 		res.Raising = true
 		return res
 	}
+	why, err := s.readBlock(dbCtx, c)
+	if err != nil {
+		fail(err)
+		return res
+	}
+	if why != "" {
+		res.NotReading = why
+		return res
+	}
+	// Whether an alert is about this installation's own events is decided
+	// as it is kept: without the installation's id nothing is read
+	own, err := s.installationID(dbCtx)
+	if err != nil || own == "" {
+		fail(errors.New("NeoDesk can't read its installation ID, so it can't tell its own events from others' and reads no alerts"))
+		return res
+	}
 	cl, err := s.clientFor(c)
 	if err != nil {
 		fail(err)
 		return res
 	}
-	own, _ := s.installationID(dbCtx)
+	manager, cluster := alertSource(c)
 	w := &alertWalk{s: s, c: c, run: run, cl: cl, own: own, res: res, cur: cur, feed: feed, now: now, reach: time.Duration(st.ReachMinutes) * time.Minute,
-		limit: alertPages(c), requests: requests, size: cur.PageSize, agents: map[string]agentLink{}}
+		limit: alertPages(c), requests: requests, size: cur.PageSize, manager: manager, cluster: cluster}
 	share := w.limit
 	secondFirst := (share == 1 && cur.Polls%2 == 1) || (share > 1 && cur.Polls%4 == 3)
 	walkErr := func(err error) bool {
@@ -284,13 +387,13 @@ func (s *Service) pollAlerts(wazuhCtx, dbCtx context.Context, c *Connection, run
 	}
 	if secondFirst {
 		w.limit = max(1, share/2)
-		stopped := walkErr(w.recheck(wazuhCtx, dbCtx))
+		stopped := walkErr(w.sweep(wazuhCtx, dbCtx))
 		w.limit = share
 		if !stopped {
 			walkErr(w.main(wazuhCtx, dbCtx))
 		}
 	} else if !walkErr(w.main(wazuhCtx, dbCtx)) && res.CaughtUp {
-		walkErr(w.recheck(wazuhCtx, dbCtx))
+		walkErr(w.sweep(wazuhCtx, dbCtx))
 	}
 	if err := w.finish(dbCtx); err != nil {
 		fail(err)
@@ -361,7 +464,7 @@ func (s *Service) startCursor(ctx context.Context, c *Connection, run *syncRun, 
 }
 
 // agentLink is what the connection's inventory says of an agent when an
-// alert of it is read.
+// alert of it is kept.
 type agentLink struct {
 	known       bool
 	row, device string
@@ -382,11 +485,12 @@ type alertWalk struct {
 	reach    time.Duration
 	limit    int
 	requests *int64
+	// manager or cluster: whose alerts are read (alertSource)
+	manager, cluster string
 	// size is the page size, halved for answers too large to read; shrunk
 	// says it was this poll
 	size   int
 	shrunk bool
-	agents map[string]agentLink
 	added  int64
 }
 
@@ -395,11 +499,22 @@ func (w *alertWalk) budgetLeft() bool { return int(atomic.LoadInt64(w.requests))
 // read asks for one page, halving the page for an answer too large to
 // read, then reading less of each alert, then only its position: an
 // alert too large to read whole is passed by its position, never read
-// again and again. It answers the page and the size it was asked with.
+// again and again. The page size it gets down to is kept for the next
+// polls, and so is the shape when the share ends before the page was
+// read, for the page after that position only. It answers the page and
+// the size it was asked with.
 func (w *alertWalk) read(ctx context.Context, q AlertQuery) (*AlertPage, int, error) {
+	q.Manager, q.Cluster = w.manager, w.cluster
+	key := shapeKey(q)
 	shape := AlertFull
+	if w.cur.ShapeAt == key {
+		shape = w.cur.PageShape
+	}
 	for {
 		if !w.budgetLeft() {
+			if shape > AlertFull {
+				w.cur.PageShape, w.cur.ShapeAt = shape, key
+			}
 			return nil, 0, errPollShare
 		}
 		size := w.size
@@ -407,6 +522,9 @@ func (w *alertWalk) read(ctx context.Context, q AlertQuery) (*AlertPage, int, er
 		p, err := w.cl.Alerts(ctx, q)
 		var req *RequestError
 		if err == nil {
+			if w.cur.ShapeAt == key {
+				w.cur.PageShape, w.cur.ShapeAt = AlertFull, ""
+			}
 			return p, size, nil
 		}
 		if !errors.As(err, &req) || req.Kind != KindTooLarge {
@@ -422,6 +540,15 @@ func (w *alertWalk) read(ctx context.Context, q AlertQuery) (*AlertPage, int, er
 			return nil, 0, &stallError{"an alert of the indexer is too large to read even by its position"}
 		}
 	}
+}
+
+// shapeKey names the page a query reads: the position it starts after,
+// or its start.
+func shapeKey(q AlertQuery) string {
+	if q.After != nil {
+		return strconv.FormatInt(q.After.TimeMS, 10) + "|" + q.After.Manager + "|" + q.After.ID
+	}
+	return strconv.FormatInt(q.From.UnixMilli(), 10) + "||"
 }
 
 // sift sorts a page's hits: those in order after `after` and up to `to`
@@ -501,75 +628,116 @@ func (w *alertWalk) main(wazuhCtx, dbCtx context.Context) error {
 	}
 }
 
-// recheck rereads from now minus the reach (never before the feed's
-// start) up to the main walk's position, from where its last turn left
-// it, while its share lasts. A turn that reached the end starts the next
-// one at the beginning again.
-func (w *alertWalk) recheck(wazuhCtx, dbCtx context.Context) error {
-	from := time.UnixMilli(max(w.now.Add(-w.reach).UnixMilli(), w.cur.StartMS))
-	to := time.UnixMilli(w.cur.Pos.TimeMS)
-	if from.After(to) {
-		return nil
-	}
-	w.res.Rechecked = true
-	for w.budgetLeft() {
-		was := w.cur.Recheck
-		var after *AlertPos
-		if was.TimeMS >= from.UnixMilli() && was.Manager != "" {
-			after = &was
+// sweep works on the sweep in progress, page by page while its share
+// lasts, or starts the next one: a sweep started at S rereads from the
+// start of the previous sweep minus the reach (the feed's start for the
+// first) up to the main walk's position at S. Only a finished sweep makes
+// room for the next, at most one every sweepEvery.
+func (w *alertWalk) sweep(wazuhCtx, dbCtx context.Context) error {
+	cur := w.cur
+	if cur.SweepStartMS == 0 {
+		if cur.LastSweepStartMS != 0 && w.now.UnixMilli()-cur.LastSweepStartMS < sweepEvery.Milliseconds() {
+			return nil
 		}
-		p, size, err := w.read(wazuhCtx, AlertQuery{After: after, From: from, To: to, MinLevel: w.c.MinLevel})
+		from := cur.StartMS
+		if cur.LastSweepStartMS != 0 {
+			from = max(cur.StartMS, cur.LastSweepStartMS-w.reach.Milliseconds())
+		}
+		start, to := w.now.UnixMilli(), cur.Pos.TimeMS
+		err := w.s.o.DB.InTx(dbCtx, func(tx *store.Tx) error {
+			if err := w.run.guard(dbCtx, tx); err != nil {
+				return err
+			}
+			return affected(tx.Exec(dbCtx, `UPDATE wazuh_cursors SET sweep_start_ms = ?, sweep_from_ms = ?, sweep_to_ms = ?, recheck_ms = 0,
+				recheck_manager = '', recheck_id = '' WHERE connection_id = ? AND feed = ? AND sweep_start_ms = 0`, start, from, to, w.c.ID, w.feed))
+		})
 		if err != nil {
+			if errors.Is(err, ErrChanged) {
+				return errSuperseded
+			}
 			return err
 		}
-		keep, stall, unreadable, _ := w.sift(p, after, to, false)
-		w.res.Unreadable += unreadable
-		if stall != nil {
-			return stall
-		}
-		done := len(p.Alerts) < size
+		cur.SweepStartMS, cur.SweepFromMS, cur.SweepToMS, cur.Recheck = start, from, to, AlertPos{}
+	}
+	from, to := time.UnixMilli(cur.SweepFromMS), time.UnixMilli(cur.SweepToMS)
+	w.res.Rechecked = true
+	for {
+		was := cur.Recheck
+		done := from.After(to)
+		var keep []AlertDoc
 		var next AlertPos
+		var unreadable int
 		if !done {
-			if len(keep) == 0 || (after != nil && !after.Less(keep[len(keep)-1].Pos)) {
-				return &stallError{"the indexer answered a full page that doesn't move forward"}
+			if !w.budgetLeft() {
+				return nil
 			}
-			next = keep[len(keep)-1].Pos
+			var after *AlertPos
+			if was.Manager != "" {
+				after = &was
+			}
+			p, size, err := w.read(wazuhCtx, AlertQuery{After: after, From: from, To: to, MinLevel: w.c.MinLevel})
+			if err != nil {
+				return err
+			}
+			var stall *stallError
+			keep, stall, unreadable, _ = w.sift(p, after, to, false)
+			w.res.Unreadable += unreadable
+			if stall != nil {
+				return stall
+			}
+			done = len(p.Alerts) < size
+			if !done {
+				if len(keep) == 0 || (after != nil && !after.Less(keep[len(keep)-1].Pos)) {
+					return &stallError{"the indexer answered a full page that doesn't move forward"}
+				}
+				next = keep[len(keep)-1].Pos
+			}
 		}
-		err = w.store(dbCtx, keep, true, int64(unreadable), 0, func(ctx context.Context, tx *store.Tx) error {
+		started := cur.SweepStartMS
+		err := w.store(dbCtx, keep, true, int64(unreadable), 0, func(ctx context.Context, tx *store.Tx) error {
+			if done {
+				// Finished: the next sweep reads from this one's start
+				return affected(tx.Exec(ctx, `UPDATE wazuh_cursors SET last_sweep_start_ms = sweep_start_ms, sweep_start_ms = 0, sweeps = sweeps + 1,
+					recheck_ms = 0, recheck_manager = '', recheck_id = '' WHERE connection_id = ? AND feed = ? AND sweep_start_ms = ?
+					AND recheck_ms = ? AND recheck_manager = ? AND recheck_id = ?`, w.c.ID, w.feed, started, was.TimeMS, was.Manager, was.ID))
+			}
 			return affected(tx.Exec(ctx, `UPDATE wazuh_cursors SET recheck_ms = ?, recheck_manager = ?, recheck_id = ?
-				WHERE connection_id = ? AND feed = ? AND recheck_ms = ? AND recheck_manager = ? AND recheck_id = ?`,
-				next.TimeMS, next.Manager, next.ID, w.c.ID, w.feed, was.TimeMS, was.Manager, was.ID))
+				WHERE connection_id = ? AND feed = ? AND sweep_start_ms = ? AND recheck_ms = ? AND recheck_manager = ? AND recheck_id = ?`,
+				next.TimeMS, next.Manager, next.ID, w.c.ID, w.feed, started, was.TimeMS, was.Manager, was.ID))
 		})
 		if err != nil {
 			return err
 		}
-		w.cur.Recheck = next
 		if done {
+			cur.LastSweepStartMS, cur.SweepStartMS, cur.Recheck = started, 0, AlertPos{}
+			cur.Sweeps++
+			w.res.Swept = true
 			return nil
 		}
+		cur.Recheck = next
 	}
-	return nil
 }
 
 // finish counts the poll, keeps the page size the reader fell back to
-// (larger again after goodPollsToGrow good polls) and the stall, and
-// enforces the row cap.
+// (larger again after goodPollsToGrow good polls) and the shape of a page
+// it could not finish, the stall, and enforces the row cap.
 func (w *alertWalk) finish(ctx context.Context) error {
 	size, good := w.size, w.cur.GoodPolls+1
-	if w.shrunk {
+	switch {
+	case w.shrunk:
 		good = 0
-	} else if good >= goodPollsToGrow && size < alertPageSize {
+	case good >= goodPollsToGrow && size < alertPageSize:
 		size, good = min(alertPageSize, size*2), 0
 	}
 	stalled := ""
 	if w.res.Stalled != "" {
 		stalled = `, stalled_reason = ?, stalled_ms = CASE WHEN stalled_ms = 0 THEN ? ELSE stalled_ms END`
 	}
-	args := []any{size, good}
+	args := []any{size, w.cur.PageShape, w.cur.ShapeAt, good}
 	if stalled != "" {
 		args = append(args, clip(w.res.Stalled, 300), w.now.UnixMilli())
 	}
-	if _, err := w.s.o.DB.Exec(ctx, `UPDATE wazuh_cursors SET polls = polls + 1, page_size = ?, good_polls = ?`+stalled+`
+	if _, err := w.s.o.DB.Exec(ctx, `UPDATE wazuh_cursors SET polls = polls + 1, page_size = ?, page_shape = ?, shape_at = ?, good_polls = ?`+stalled+`
 		WHERE connection_id = ? AND feed = ?`, append(args, w.c.ID, w.feed)...); err != nil {
 		return err
 	}
@@ -630,9 +798,10 @@ func (w *alertWalk) store(ctx context.Context, docs []AlertDoc, late bool, unrea
 	return nil
 }
 
-// storeOne keeps one alert: nothing when its key is known in this feed,
-// nothing but a count for an agent an organization's connection doesn't
-// have, a storm's row counted up when it belongs to one, else a new row.
+// storeOne keeps one alert: nothing when its key is known in this feed
+// (a sweep counts that it read it again), nothing but a count for an
+// agent an organization's connection doesn't have, a storm's row counted
+// up when it belongs to one, else a new row.
 func (w *alertWalk) storeOne(ctx context.Context, tx *store.Tx, doc AlertDoc, late bool, page *AlertPollResult) error {
 	c := w.c
 	// The key first: an alert read again, also one that can't be kept,
@@ -645,6 +814,11 @@ func (w *alertWalk) storeOne(ctx context.Context, tx *store.Tx, doc AlertDoc, la
 	}
 	if n, _ := added.RowsAffected(); n == 0 {
 		page.Duplicates++
+		if late {
+			_, err := tx.Exec(ctx, `UPDATE wazuh_alert_keys SET reread_count = reread_count + 1 WHERE connection_id = ? AND feed = ? AND manager = ?
+				AND alert_id = ?`, c.ID, w.feed, doc.Pos.Manager, doc.Pos.ID)
+			return err
+		}
 		return nil
 	}
 	a, ok := cleanAlert(doc, w.own)
@@ -715,19 +889,19 @@ func (w *alertWalk) storeOne(ctx context.Context, tx *store.Tx, doc AlertDoc, la
 	return err
 }
 
-// link is what the connection's inventory says of an agent now: whether
-// it has it (and not gone), the registration's row key, the device it is
-// linked to, and the organization of a server-wide connection's row: the
-// linked device's.
+// link is what the connection's inventory says of an agent now, read in
+// the page's transaction and never kept across pages: whether it has it
+// (and not gone), the registration's row key, the device it is linked to,
+// and the organization of a server-wide connection's row: the linked
+// device's. On PostgreSQL the agent's row is locked: every device
+// lifecycle statement changes it first, so a move, a new id or a delete
+// waits for the page or is seen by it.
 func (w *alertWalk) link(ctx context.Context, tx *store.Tx, agentID string) (agentLink, error) {
-	if l, ok := w.agents[agentID]; ok {
-		return l, nil
-	}
 	var l agentLink
 	if agentID != "" {
 		var org *string
-		err := tx.QueryRow(ctx, `SELECT row_key, device_id, org_id FROM wazuh_agents WHERE connection_id = ? AND agent_id = ? AND gone_ms = 0`,
-			w.c.ID, agentID).Scan(&l.row, &l.device, &org)
+		err := tx.QueryRow(ctx, `SELECT row_key, device_id, org_id FROM wazuh_agents WHERE connection_id = ? AND agent_id = ? AND gone_ms = 0`+
+			tx.Pick(``, ` FOR SHARE`), w.c.ID, agentID).Scan(&l.row, &l.device, &org)
 		switch {
 		case err == nil:
 			l.known = true
@@ -742,7 +916,6 @@ func (w *alertWalk) link(ctx context.Context, tx *store.Tx, agentID string) (age
 		// An agent the inventory doesn't have: a storm is still per agent
 		l.row = "agent:" + agentID
 	}
-	w.agents[agentID] = l
 	return l, nil
 }
 
@@ -799,7 +972,7 @@ func (s *Service) raisePending(ctx context.Context, c *Connection, feed int64) (
 				bad = append(bad, id)
 				continue
 			}
-			out = append(out, ImportedAlert{RowID: a.ID, ConnectionID: c.ID, ConnectionName: c.Name, Manager: a.Manager, AlertID: a.AlertID,
+			out = append(out, ImportedAlert{RowID: a.ID, Feed: a.Feed, ConnectionID: c.ID, ConnectionName: c.Name, Manager: a.Manager, AlertID: a.AlertID,
 				TimeMS: a.TimeMS, AgentID: a.AgentID, AgentName: a.AgentName, DeviceID: a.DeviceID, OrgID: org, Level: a.Level,
 				RuleID: a.RuleID, Description: a.Description, Groups: a.Groups, MITRE: a.MITRE, AboutNeoDesk: a.AboutNeoDesk})
 			fit = append(fit, id)
@@ -859,6 +1032,35 @@ func (s *Service) fitsNow(ctx context.Context, c *Connection, a *AlertRow, orgs 
 		return c.OrgID, org == c.OrgID, nil
 	}
 	return org, true, nil
+}
+
+// AlertDeviceNow reads the device of an imported alert's row as it is
+// now, for a ticket opened later: the row follows its device's lifecycle
+// (gone with a deleted device, the new id after a change), and its agent
+// must still be linked to that device with the same registration, on an
+// organization's connection within that organization. ok is false when
+// the row or the link is gone or no longer fits.
+func (s *Service) AlertDeviceNow(ctx context.Context, rowID int64) (deviceID, orgID string, ok bool, err error) {
+	rows, err := s.queryAlerts(ctx, `id = ?`, rowID)
+	if err != nil || len(rows) == 0 {
+		return "", "", false, err
+	}
+	a := rows[0]
+	if a.DeviceID == "" {
+		return "", "", false, nil
+	}
+	c, err := loadConnection(ctx, s.o.DB, a.ConnectionID)
+	if errors.Is(err, ErrNotFound) {
+		return "", "", false, nil
+	}
+	if err != nil {
+		return "", "", false, err
+	}
+	org, fits, err := s.fitsNow(ctx, c, a, orgDevicesExist(ctx, s.o.DB))
+	if err != nil || !fits {
+		return "", "", false, err
+	}
+	return a.DeviceID, org, true, nil
 }
 
 func (s *Service) queryAlerts(ctx context.Context, where string, args ...any) ([]*AlertRow, error) {
@@ -941,12 +1143,13 @@ func (s *Service) alertsDue(ctx context.Context) []string {
 
 type alertLag struct {
 	connection string
-	seconds    float64
+	// seconds is the main walk's lag, reread the sweep's (rereadLag)
+	seconds, reread float64
 }
 
 // alertLags reads the lag of every connection whose import is on.
 func (s *Service) alertLags(ctx context.Context) []alertLag {
-	rows, err := s.o.DB.Query(ctx, `SELECT c.id, k.caught_up_ms, k.start_ms FROM wazuh_connections c JOIN wazuh_cursors k ON k.connection_id = c.id
+	rows, err := s.o.DB.Query(ctx, `SELECT c.id, k.caught_up_ms, k.start_ms, k.sweep_start_ms FROM wazuh_connections c JOIN wazuh_cursors k ON k.connection_id = c.id
 		AND k.feed = c.alert_feed WHERE c.enabled = 1 AND c.sync_alerts = 1`)
 	if err != nil {
 		return nil
@@ -956,11 +1159,11 @@ func (s *Service) alertLags(ctx context.Context) []alertLag {
 	var out []alertLag
 	for rows.Next() {
 		var id string
-		var caught, started int64
-		if rows.Scan(&id, &caught, &started) != nil {
+		var caught, started, sweep int64
+		if rows.Scan(&id, &caught, &started, &sweep) != nil {
 			return out
 		}
-		out = append(out, alertLag{id, lagSeconds(now, caught, started)})
+		out = append(out, alertLag{id, lagSeconds(now, caught, started), rereadLag(now, &cursor{SweepStartMS: sweep})})
 	}
 	return out
 }

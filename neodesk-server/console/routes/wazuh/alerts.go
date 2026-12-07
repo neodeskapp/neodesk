@@ -8,10 +8,12 @@ package wazuh
 //	GET    /api/integrations/wazuh/alerts                               ?connection_id=&device_id=&min_level=&rule_id=&group=&from=&to=&about_neodesk=&linked=&offset=&limit=
 //	GET    /api/devices/{id}/wazuh/alerts                               ?min_level=&from=&to=&about_neodesk=&offset=&limit=
 //
-// What the reader covers: alerts from the switch-on (or up to a day
-// before it) up to now, and alerts the indexer takes in up to the reach
-// (60 minutes unless set, at most a day) after their own time. An alert
-// that reaches the indexer later than that is missed.
+// What the reader covers: its own manager's alerts (or its cluster's)
+// from the switch-on (or up to a day before it) up to now, and every
+// alert the indexer takes in up to the reach (60 minutes unless set, at
+// most a day) after its own time, read by the first sweep that starts
+// after it arrived. An alert that reaches the indexer later than that is
+// missed.
 //
 // Who sees what: the routes under the connection and the list of all
 // imported alerts need server.config, like every connection route; that

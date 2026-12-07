@@ -23,11 +23,14 @@ import (
 //	                  a storm (alert_count, first_ms, last_ms).
 //	wazuh_alert_keys  every alert read, by connection, feed, manager and
 //	                  Wazuh's alert id: an alert read again changes
-//	                  nothing. Kept as long as the second walk reaches
-//	                  back, plus a margin.
-//	wazuh_cursors     per connection, where the walks are, the feed they
-//	                  belong to, the page size the reader fell back to,
-//	                  why the feed can't be followed, and counters.
+//	                  nothing (reread_count counts how often a sweep read
+//	                  it again). Kept KeyKeep, and longer while a sweep
+//	                  still has to reread its time.
+//	wazuh_cursors     per connection, where the main walk is, the sweep
+//	                  in progress (its start, range and position) and when
+//	                  the last one started, the feed they belong to, the
+//	                  page size and shape the reader fell back to, why the
+//	                  feed can't be followed, and counters.
 //
 // A feed is the connection's alert_feed: it moves on when the import is
 // switched on and when the API address, the indexer address or the agent
@@ -126,6 +129,7 @@ var alertTables = []struct{ sqlite, postgres string }{
 			alert_id TEXT NOT NULL,
 			row_id INTEGER NOT NULL,
 			time_ms INTEGER NOT NULL,
+			reread_count INTEGER NOT NULL DEFAULT 0,
 			PRIMARY KEY (connection_id, feed, manager, alert_id)
 		)`,
 		`CREATE TABLE IF NOT EXISTS wazuh_alert_keys (
@@ -135,6 +139,7 @@ var alertTables = []struct{ sqlite, postgres string }{
 			alert_id TEXT NOT NULL,
 			row_id BIGINT NOT NULL,
 			time_ms BIGINT NOT NULL,
+			reread_count INTEGER NOT NULL DEFAULT 0,
 			PRIMARY KEY (connection_id, feed, manager, alert_id)
 		)`},
 	{`CREATE INDEX IF NOT EXISTS idx_wazuh_alert_keys_time ON wazuh_alert_keys(connection_id, time_ms)`,
@@ -150,8 +155,15 @@ var alertTables = []struct{ sqlite, postgres string }{
 			recheck_ms INTEGER NOT NULL DEFAULT 0,
 			recheck_manager TEXT NOT NULL DEFAULT '',
 			recheck_id TEXT NOT NULL DEFAULT '',
+			sweep_start_ms INTEGER NOT NULL DEFAULT 0,
+			sweep_from_ms INTEGER NOT NULL DEFAULT 0,
+			sweep_to_ms INTEGER NOT NULL DEFAULT 0,
+			last_sweep_start_ms INTEGER NOT NULL DEFAULT 0,
+			sweeps INTEGER NOT NULL DEFAULT 0,
 			polls INTEGER NOT NULL DEFAULT 0,
 			page_size INTEGER NOT NULL DEFAULT 0,
+			page_shape INTEGER NOT NULL DEFAULT 0,
+			shape_at TEXT NOT NULL DEFAULT '',
 			good_polls INTEGER NOT NULL DEFAULT 0,
 			caught_up_ms INTEGER NOT NULL DEFAULT 0,
 			stalled_ms INTEGER NOT NULL DEFAULT 0,
@@ -181,8 +193,15 @@ var alertTables = []struct{ sqlite, postgres string }{
 			recheck_ms BIGINT NOT NULL DEFAULT 0,
 			recheck_manager TEXT NOT NULL DEFAULT '',
 			recheck_id TEXT NOT NULL DEFAULT '',
+			sweep_start_ms BIGINT NOT NULL DEFAULT 0,
+			sweep_from_ms BIGINT NOT NULL DEFAULT 0,
+			sweep_to_ms BIGINT NOT NULL DEFAULT 0,
+			last_sweep_start_ms BIGINT NOT NULL DEFAULT 0,
+			sweeps BIGINT NOT NULL DEFAULT 0,
 			polls BIGINT NOT NULL DEFAULT 0,
 			page_size INTEGER NOT NULL DEFAULT 0,
+			page_shape INTEGER NOT NULL DEFAULT 0,
+			shape_at TEXT NOT NULL DEFAULT '',
 			good_polls INTEGER NOT NULL DEFAULT 0,
 			caught_up_ms BIGINT NOT NULL DEFAULT 0,
 			stalled_ms BIGINT NOT NULL DEFAULT 0,
@@ -283,13 +302,15 @@ const (
 	StormSpan = 10 * time.Minute
 	// MaxAlertData is how many bytes of an alert's data are kept.
 	MaxAlertData = 4096
-	// DefaultReachMinutes and MaxReachMinutes: how far back the second
-	// walk rereads. An alert the indexer takes in later than that after
-	// its own time is missed.
+	// DefaultReachMinutes and MaxReachMinutes: how far back the sweeps
+	// reread. An alert the indexer takes in later than that after its own
+	// time is missed.
 	DefaultReachMinutes = 60
 	MaxReachMinutes     = 24 * 60
-	// keyMargin is how much longer than the reach the keys are kept.
-	keyMargin = 2 * time.Hour
+	// KeyKeep is how long keys are kept whatever the reach is (the longest
+	// reach and two hours), so a reach made longer can't read an alert
+	// again as new; longer while a sweep still has to reread them.
+	KeyKeep = 26 * time.Hour
 	// MaxAlertRows bounds the rows one connection keeps: the oldest go
 	// first when there are more, at import and every hour.
 	MaxAlertRows = 200_000
@@ -311,6 +332,10 @@ const (
 // pruneBatch is how many rows one prune statement removes; tests lower
 // it.
 var pruneBatch = 5_000
+
+// sweepEvery is the least time from the start of one sweep to the start
+// of the next; tests lower it.
+var sweepEvery = time.Minute
 
 // AlertSettings are the import's settings that have no column of their
 // own (alert_settings). The switch is sync_alerts, the lowest level
@@ -375,11 +400,24 @@ type cursor struct {
 	StartMS int64
 	LiveMS  int64
 	Pos     AlertPos
-	// Recheck is where the second walk is; zero when its next turn starts
-	// at the beginning of its reach.
-	Recheck    AlertPos
-	Polls      int64
-	PageSize   int
+	// Recheck is where the sweep in progress is; zero at its beginning.
+	// SweepStartMS is when the sweep in progress started (0: none),
+	// SweepFromMS and SweepToMS its range, LastSweepStartMS when the last
+	// finished one started.
+	Recheck          AlertPos
+	SweepStartMS     int64
+	SweepFromMS      int64
+	SweepToMS        int64
+	LastSweepStartMS int64
+	Sweeps           int64
+	Polls            int64
+	PageSize         int
+	// PageShape is how much of each alert the page after ShapeAt (a
+	// position, shapeKey) is read with: an answer there was too large to
+	// read whole, and a poll of one request takes it up where the last
+	// one stopped. Every other page is read whole.
+	PageShape  AlertShape
+	ShapeAt    string
 	GoodPolls  int
 	CaughtUpMS int64
 	StalledMS  int64
@@ -404,16 +442,17 @@ type AlertCounts struct {
 	Raised     int64 `json:"raised_count"`
 }
 
-const cursorColumns = `feed, start_ms, live_ms, pos_ms, pos_manager, pos_id, recheck_ms, recheck_manager, recheck_id, polls, page_size,
-	good_polls, caught_up_ms, stalled_ms, stalled_reason, capped_ms, imported_count, collapsed_count, neodesk_count, unreadable_count,
-	foreign_count, future_count, late_count, pruned_count, capped_count, expired_count, unfit_count, raised_count`
+const cursorColumns = `feed, start_ms, live_ms, pos_ms, pos_manager, pos_id, recheck_ms, recheck_manager, recheck_id, sweep_start_ms,
+	sweep_from_ms, sweep_to_ms, last_sweep_start_ms, sweeps, polls, page_size, page_shape, shape_at, good_polls, caught_up_ms, stalled_ms,
+	stalled_reason, capped_ms, imported_count, collapsed_count, neodesk_count, unreadable_count, foreign_count, future_count, late_count,
+	pruned_count, capped_count, expired_count, unfit_count, raised_count`
 
 func loadCursor(ctx context.Context, q store.Querier, connID string) (*cursor, error) {
 	var c cursor
 	k := &c.Counts
 	err := q.QueryRow(ctx, `SELECT `+cursorColumns+` FROM wazuh_cursors WHERE connection_id = ?`, connID).
 		Scan(&c.Feed, &c.StartMS, &c.LiveMS, &c.Pos.TimeMS, &c.Pos.Manager, &c.Pos.ID, &c.Recheck.TimeMS, &c.Recheck.Manager, &c.Recheck.ID,
-			&c.Polls, &c.PageSize, &c.GoodPolls, &c.CaughtUpMS, &c.StalledMS, &c.Stalled, &c.CappedMS, &k.Imported, &k.Collapsed, &k.NeoDesk,
+			&c.SweepStartMS, &c.SweepFromMS, &c.SweepToMS, &c.LastSweepStartMS, &c.Sweeps, &c.Polls, &c.PageSize, &c.PageShape, &c.ShapeAt, &c.GoodPolls, &c.CaughtUpMS, &c.StalledMS, &c.Stalled, &c.CappedMS, &k.Imported, &k.Collapsed, &k.NeoDesk,
 			&k.Unreadable, &k.Foreign, &k.Future, &k.Late, &k.Pruned, &k.Capped, &k.Expired, &k.Unfit, &k.Raised)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -423,6 +462,9 @@ func loadCursor(ctx context.Context, q store.Querier, connID string) (*cursor, e
 	}
 	if c.PageSize < 1 || c.PageSize > alertPageSize {
 		c.PageSize = alertPageSize
+	}
+	if c.PageShape < AlertFull || c.PageShape > AlertKeyOnly {
+		c.PageShape = AlertFull
 	}
 	return &c, nil
 }

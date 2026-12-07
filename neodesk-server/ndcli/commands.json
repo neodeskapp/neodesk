@@ -13289,7 +13289,7 @@
      "help": "The connection's ID (see wazuh list)"
     }
    ],
-   "description": "state is off, no_indexer, no_agents, waiting, ok, behind, raising, stalled (with stalled_since_at) or failing. lag_seconds is the time since the reader last read everything up to now; read_up_to_at is the time of the last alert read; the counts are since the feed began (the switch-on or the last change of address or group). The reader misses an alert that reaches the indexer later than reach_minutes after its own time.",
+   "description": "state is off, no_indexer, no_agents, no_group, no_manager (test the connection), waiting_agents, waiting, ok, behind, rereading (with reread_lag_seconds), raising, stalled (with stalled_since_at) or failing. lag_seconds is the time since the reader last read everything up to now; read_up_to_at is the time of the last alert read; the counts are since the feed began (the switch-on or the last change of address or group). The reader reads only its own manager's alerts; it misses an alert that reaches the indexer later than reach_minutes after its own time.",
    "permission": "server.config"
   },
   {
@@ -13305,7 +13305,7 @@
    "examples": [
     "neodesk wazuh alert-import-update <id> -F enabled=true -F backfill_hours=24"
    ],
-   "description": "Give the fields to change with -f key=value, -F key=json or --data JSON: enabled (reads alerts from the indexer every 15 seconds; needs the indexer's address, user and password, and on an organization's connection the agent sync), min_level (the lowest level read, 0 to 16, 7 by default), keep_days (how long imported alerts are kept, 1 to 365, 30 by default), backfill_hours (how far back a switch-on reads, 0 to 24) and reach_minutes (how far back the second walk rereads, 1 to 1440, 60 by default; an alert that reaches the indexer later than that after its own time is missed). Switching on starts from that moment, or backfill_hours before it; alerts read back are kept but raise no NeoDesk alert. An organization's connection imports only its own agents' alerts. Writes wazuh_alert_import_changed to the audit log.",
+   "description": "Give the fields to change with -f key=value, -F key=json or --data JSON: enabled (reads alerts from the indexer every 15 seconds; needs the indexer's address, user and password, and on an organization's connection the agent sync and an agent group), min_level (the lowest level read, 0 to 16, 7 by default), keep_days (how long imported alerts are kept, 1 to 365, 30 by default), backfill_hours (how far back a switch-on reads, 0 to 24) and reach_minutes (how far back the sweeps reread, 1 to 1440, 60 by default; an alert that reaches the indexer later than that after its own time is missed). Switching on starts from that moment, or backfill_hours before it; alerts read back are kept but raise no NeoDesk alert. An organization's connection imports only its own agents' alerts. Writes wazuh_alert_import_changed to the audit log.",
    "permission": "server.config"
   },
   {
