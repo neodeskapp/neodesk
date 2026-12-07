@@ -1,22 +1,20 @@
 <script lang="ts">
-	import {
-		severities,
-		type DeviceState,
-		type InventoryKind,
-		type StateListTarget
-	} from '#lib/api/wazuh-state.ts';
+	import { severities, type DeviceState, type StateListTarget } from '#lib/api/wazuh-state.ts';
 	import { formatNumber, formatPercent } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Time from '#lib/ui/Time.svelte';
-	import { stateView } from './device-state.ts';
+	import { inventoryCounts, stateView } from './device-state.ts';
 
 	let {
 		state,
+		platform,
 		admin,
 		onopen
 	}: {
 		state: DeviceState;
+		/** The agent's operating system platform as Wazuh names it */
+		platform: string;
 		admin: boolean;
 		onopen: (target: StateListTarget, opener: HTMLElement, label?: string) => void;
 	} = $props();
@@ -28,16 +26,7 @@
 	const vulnView = $derived(stateView(state.vulnerabilities_state, admin));
 	const scaView = $derived(stateView(state.sca_state, admin));
 	const invView = $derived(stateView(state.inventory_state, admin));
-	const inventoryCounts = $derived<Array<[InventoryKind, number | null]>>(
-		inv
-			? [
-					['hotfixes', inv.hotfix_count],
-					['services', inv.service_count],
-					['users', inv.user_count],
-					['browser-extensions', inv.browser_extension_count]
-				]
-			: []
-	);
+	const counts = $derived(inv ? inventoryCounts(inv, platform) : []);
 </script>
 
 {#if vulnView !== 'hidden' && (vulnView !== 'data' || vuln)}
@@ -163,7 +152,7 @@
 						{/if}
 					</dd>
 				</div>
-				{#each inventoryCounts as [kind, count] (kind)}
+				{#each counts as [kind, count] (kind)}
 					<div>
 						<dt>{t(`wazuh_state.${kind}`)}</dt>
 						<dd>

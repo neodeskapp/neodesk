@@ -129,6 +129,7 @@
 				{#if agent.state}
 					<AgentDeviceState
 						state={agent.state}
+						platform={agent.os.platform}
 						{admin}
 						onopen={(target, opener, label) => openList(agent, target, opener, label)}
 					/>

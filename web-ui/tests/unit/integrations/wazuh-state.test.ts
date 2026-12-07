@@ -4,6 +4,7 @@ import { addable, defaultBoard, visibleTo } from '#lib/dashboard/model.ts';
 import {
 	fieldChanges,
 	fieldConfirmation,
+	inventoryCounts,
 	listQuery,
 	listOffset,
 	referenceLinks,
@@ -110,6 +111,24 @@ describe('Wazuh device state', () => {
 			message: 'wazuh_state.release_fields',
 			danger: true
 		});
+	});
+
+	it('shows hotfixes only for a Windows agent or when Wazuh reports any', () => {
+		const inventory = {
+			serial_number: '',
+			mac_addresses: [],
+			hotfix_count: 0,
+			service_count: 12,
+			user_count: null,
+			browser_extension_count: 0
+		};
+		expect(inventoryCounts(inventory, 'ubuntu')).toEqual([
+			['services', 12],
+			['users', null],
+			['browser-extensions', 0]
+		]);
+		expect(inventoryCounts(inventory, 'Windows')[0]).toEqual(['hotfixes', 0]);
+		expect(inventoryCounts({ ...inventory, hotfix_count: 3 }, '')[0]).toEqual(['hotfixes', 3]);
 	});
 
 	it('keeps an open list while only the agent revision moves', () => {

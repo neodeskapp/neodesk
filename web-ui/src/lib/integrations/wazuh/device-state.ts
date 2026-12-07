@@ -1,4 +1,10 @@
-import type { PagePosition, StateListTarget, StateStatus } from '#lib/api/wazuh-state.ts';
+import type {
+	DeviceState,
+	InventoryKind,
+	PagePosition,
+	StateListTarget,
+	StateStatus
+} from '#lib/api/wazuh-state.ts';
 
 export function stateView(status: StateStatus, admin: boolean) {
 	switch (status) {
@@ -12,6 +18,26 @@ export function stateView(status: StateStatus, admin: boolean) {
 		default:
 			return admin ? status : 'hidden';
 	}
+}
+
+/**
+ * The inventory counts a device shows, null where the Wazuh version doesn't
+ * collect the kind. Only Windows has hotfixes, so their row appears for a
+ * Windows agent or when Wazuh reports any.
+ */
+export function inventoryCounts(
+	inventory: NonNullable<DeviceState['inventory']>,
+	platform: string
+): Array<[InventoryKind, number | null]> {
+	const counts: Array<[InventoryKind, number | null]> = [
+		['services', inventory.service_count],
+		['users', inventory.user_count],
+		['browser-extensions', inventory.browser_extension_count]
+	];
+	if (platform.toLowerCase() === 'windows' || inventory.hotfix_count > 0) {
+		counts.unshift(['hotfixes', inventory.hotfix_count]);
+	}
+	return counts;
 }
 
 export const fieldChoices = {
