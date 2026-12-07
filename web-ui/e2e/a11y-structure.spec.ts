@@ -30,7 +30,7 @@ test.describe('page structure', () => {
 	]) {
 		test(`${path}: content in landmarks with distinct names`, async ({ page }) => {
 			await page.goto(`${UI}${path}`);
-			await expect(page.locator('#main-content h1')).toBeVisible();
+			await expect(page.locator('#main-content').getByRole('heading', { level: 1 })).toBeVisible();
 			await page.waitForLoadState('networkidle');
 			expect(await structureViolations(page)).toEqual([]);
 		});
@@ -48,7 +48,7 @@ test.describe('page structure', () => {
 		await page.setViewportSize({ width: 320, height: 640 });
 		for (const tab of ['general', 'auth', 'joining', 'branding', 'brand', 'email', 'time']) {
 			await page.goto(`${UI}/settings?tab=${tab}`);
-			await expect(page.locator('#main-content h1')).toBeVisible();
+			await expect(page.locator('#main-content').getByRole('heading', { level: 1 })).toBeVisible();
 			await page.waitForLoadState('networkidle');
 			const sideways = await page.evaluate(
 				() => document.documentElement.scrollWidth - document.documentElement.clientWidth

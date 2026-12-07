@@ -33,8 +33,8 @@ async function boot(page: Page): Promise<{ can: (p: string) => boolean; nav: Set
 	};
 }
 
-/** The page itself, without the shell (the sidebar has its own "More" and page links) */
-const main = (page: Page) => page.locator('#main-content');
+/** The page itself, without the shell (the menu and the row of tabs under the title have page links) */
+const main = (page: Page) => page.locator('#main-content > :not(.shell-entry-head)');
 
 for (const role of ROLES) {
 	test.describe(`devices area as ${role}`, () => {
