@@ -5,7 +5,9 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
+	"time"
 )
 
 // Two bundles that load the same files hold one copy of their texts, and a
@@ -47,6 +49,31 @@ func TestBundlesShareTheTextsOfEqualFiles(t *testing.T) {
 	}
 }
 
+// A file that cannot be parsed is read again by the next bundle: only
+// parsed content is shared.
+func TestABrokenFileIsNotShared(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "en.json")
+	if err := os.WriteFile(path, []byte(`{"greeting":`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		b, l := loaded(t, dir, "en")
+		if b.Has("en") {
+			t.Fatal("a broken file was loaded")
+		}
+		if lines := l.take(); len(lines) != 2 || !strings.HasPrefix(lines[0], "Failed to load language en ") {
+			t.Errorf("log lines %q, want the failure and the count", lines)
+		}
+	}
+	if err := os.WriteFile(path, []byte(`{"greeting":"Hello"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := loaded(t, dir, "en"); b.T("en", "greeting", nil) != "Hello" {
+		t.Error("the repaired file was not loaded")
+	}
+}
+
 // A file's texts are parsed again once no bundle holds them: the table of
 // shared texts keeps nothing alive.
 func TestSharedTextsAreFreedWithTheirBundles(t *testing.T) {
@@ -69,11 +96,19 @@ func TestSharedTextsAreFreedWithTheirBundles(t *testing.T) {
 		}
 		runtime.KeepAlive(parsed)
 	}()
-	for range 20 {
+	// The table's entry goes in a cleanup, which runs on its own goroutine
+	// after a collection.
+	for deadline := time.Now().Add(10 * time.Second); held() && time.Now().Before(deadline); {
 		runtime.GC()
-		if !held() {
-			return
+		time.Sleep(time.Millisecond)
+	}
+	if !held() {
+		parsed, err := parseFile(raw)
+		if err != nil || !held() {
+			t.Errorf("parseFile after the texts were freed: %v, in the table: %v", err, held())
 		}
+		runtime.KeepAlive(parsed)
+		return
 	}
 	t.Error("the table still lists texts no bundle holds")
 }

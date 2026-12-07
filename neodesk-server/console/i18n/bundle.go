@@ -169,7 +169,7 @@ func New(dir, defaultLang string) *Bundle {
 	if defaultLang == "" {
 		defaultLang = "en"
 	}
-	return &Bundle{Dir: dir, DefaultLang: defaultLang, translations: map[string]any{}, available: map[string]*Object{}}
+	return &Bundle{Dir: dir, DefaultLang: defaultLang, translations: map[string]any{}, files: map[string]*parsedFile{}, available: map[string]*Object{}}
 }
 
 func (b *Bundle) logf(format string, args ...any) {
@@ -239,9 +239,6 @@ func (b *Bundle) loadLocked(root langRoot, code string) bool {
 		b.logf("Failed to load language %s %s", logValue(code), "Cannot read properties of null (reading '_meta')")
 		return false
 	}
-	if b.files == nil {
-		b.files = map[string]*parsedFile{}
-	}
 	b.files[code] = parsed
 	b.translations[code] = data
 
@@ -281,6 +278,7 @@ func (b *Bundle) Has(code string) bool {
 
 // Translations returns the texts of a language as its file has them, or
 // nil when the language is not loaded or its file holds a false value.
+// The value is shared with other bundles and must not be changed.
 func (b *Bundle) Translations(code string) any {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
@@ -293,6 +291,7 @@ func (b *Bundle) Translations(code string) any {
 // Merged returns the texts of a language with the default language filling
 // every key it lacks. For a language that is not loaded it returns the
 // default language's texts.
+// The value is shared with other bundles and must not be changed.
 func (b *Bundle) Merged(code string) any {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
