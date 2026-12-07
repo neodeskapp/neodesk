@@ -241,24 +241,34 @@ seed_state() (
         -X POST "$WAZUH_API_URL/security/user/authenticate?raw=true")"
     wait_for "agent configuration scan" 180 state_sca_ready "$WAZUH_CA_FILE" "$token" "$WAZUH_API_URL" "$id"
 
-    index="$WAZUH_INDEXER_URL/wazuh-states-vulnerabilities-neodesk-state-test"
-    curl -fsS --cacert "$WAZUH_CA_FILE" -u "$WAZUH_INDEXER_ADMIN_USER:$WAZUH_INDEXER_ADMIN_PASSWORD" \
-        -X PUT -H 'Content-Type: application/json' "$index" --data-binary @- >/dev/null <<'JSON'
-{"settings":{"number_of_replicas":0},"mappings":{"properties":{
-  "agent":{"properties":{"id":{"type":"keyword"}}},
-  "package":{"properties":{"name":{"type":"keyword"},"version":{"type":"keyword"}}},
-  "vulnerability":{"properties":{"id":{"type":"keyword"},"severity":{"type":"keyword"},
-    "score":{"properties":{"base":{"type":"float"}}},"detected_at":{"type":"date"},
-    "reference":{"type":"keyword"},"description":{"type":"keyword"}}}}}}
-JSON
+    # The scanner normally installs this template itself. The test stops
+    # the scanner before its feed download and installs its shipped
+    # template if it is absent. Documents use the resulting mappings.
+    local templates manager_name other_manager
+    templates="$(curl -fsS --cacert "$WAZUH_CA_FILE" -u "$WAZUH_INDEXER_ADMIN_USER:$WAZUH_INDEXER_ADMIN_PASSWORD" \
+        "$WAZUH_INDEXER_URL/_index_template?filter_path=index_templates.index_template.index_patterns")"
+    if ! jq -e 'any(.index_templates[]?; any(.index_template.index_patterns[]?; . == "wazuh-states-vulnerabilities-*"))' >/dev/null <<<"$templates"; then
+        docker exec "$WAZUH_MANAGER_CONTAINER" cat /var/ossec/templates/vd_states_template.json |
+            curl -fsS --cacert "$WAZUH_CA_FILE" -u "$WAZUH_INDEXER_ADMIN_USER:$WAZUH_INDEXER_ADMIN_PASSWORD" \
+                -X PUT -H 'Content-Type: application/json' "$WAZUH_INDEXER_URL/_index_template/neodesk-fixture-wazuh-vulnerabilities" --data-binary @- >/dev/null
+    fi
+    manager_name="$(curl -fsS --cacert "$WAZUH_CA_FILE" -H "Authorization: Bearer $token" "$WAZUH_API_URL/" |
+        jq -er '.data.hostname | select(test("^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$"))')"
+    other_manager="$manager_name-neodesk-other-manager"
     detected="$(date -u +%FT%TZ)"
-    jq -nc --arg id "$id" --arg detected "$detected" '{
-      agent:{id:$id}, package:{name:"neodesk-test-package",version:"1"},
-      vulnerability:{id:"CVE-2099-0001",severity:"Critical",score:{base:9.8},detected_at:$detected,
-        reference:"https://example.com/neodesk-test",description:"Synthetic vulnerability finding for the NeoDesk test"}
-    }' |
-        curl -fsS --cacert "$WAZUH_CA_FILE" -u "$WAZUH_INDEXER_ADMIN_USER:$WAZUH_INDEXER_ADMIN_PASSWORD" \
-            -X PUT -H 'Content-Type: application/json' "$index/_doc/neodesk-fixture?refresh=wait_for" --data-binary @- >/dev/null
+    # The second source has the same agent ID and finding. The query
+    # must count and return only the connection's own source.
+    for manager_name in "$manager_name" "$other_manager"; do
+        index="$WAZUH_INDEXER_URL/wazuh-states-vulnerabilities-${manager_name,,}"
+        jq -nc --arg id "$id" --arg detected "$detected" --arg manager "$manager_name" '{
+          agent:{id:$id}, package:{name:"neodesk-test-package",version:"1"},
+          wazuh:{cluster:{name:$manager}},
+          vulnerability:{id:"CVE-2099-0001",severity:"Critical",score:{base:9.8},detected_at:$detected,
+            reference:"https://example.com/neodesk-test",description:"Synthetic vulnerability finding for the NeoDesk test"}
+        }' |
+            curl -fsS --cacert "$WAZUH_CA_FILE" -u "$WAZUH_INDEXER_ADMIN_USER:$WAZUH_INDEXER_ADMIN_PASSWORD" \
+                -X PUT -H 'Content-Type: application/json' "$index/_doc/neodesk-fixture?refresh=wait_for" --data-binary @- >/dev/null
+    done
     echo "WAZUH_STATE_FIXTURE=1" >> "$dir/env"
 )
 

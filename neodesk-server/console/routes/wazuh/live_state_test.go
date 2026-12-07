@@ -21,6 +21,7 @@ func TestLiveDeviceState(t *testing.T) {
 	if !ok || env["WAZUH_STATE_FIXTURE"] != "1" {
 		t.Fatal("start the fixture with --agent --state")
 	}
+	checkLiveStateMappings(t, env, version)
 	db := storetest.Prepare(t, storetest.SQLite(t), storetest.GoServerFirst)
 	id := env["WAZUH_AGENT_DEVICE_ID"]
 	if _, err := db.Exec(t.Context(), `INSERT INTO peers (id, hostname) VALUES (?, ?)`, id, env["WAZUH_AGENT_NAME"]); err != nil {
@@ -105,12 +106,13 @@ func TestLiveDeviceState(t *testing.T) {
 	var st *core.DeviceState
 	wait("device state", 60*time.Second, func() bool {
 		st = snapshot()
-		if st.Vulnerabilities != nil && st.SCA != nil && st.InventoryState != "awaiting_sync" {
-			return true
-		}
 		data(t, a.Do("GET", conn, ""), &detail)
+		if st.Vulnerabilities != nil && st.SCA != nil && st.InventoryState != "awaiting_sync" &&
+			detail.StateSync[core.SyncVulnerabilities].LastCompleteRound != 0 && detail.StateSync[core.SyncSCA].LastCompleteRound != 0 {
+			return st.InventoryState != "available" || detail.StateSync[core.SyncInventory].LastCompleteRound != 0
+		}
 		for kind, stage := range detail.StateSync {
-			if stage.Error != "" {
+			if stage.LastError != "" {
 				t.Fatalf("%s sync: %+v", kind, stage)
 			}
 		}
@@ -161,6 +163,65 @@ func TestLiveDeviceState(t *testing.T) {
 	}
 	data(t, a.Do("GET", conn, ""), &detail)
 	t.Logf("Wazuh %s, HTTP requests: agents=%d vulnerabilities=%d sca=%d inventory=%d", version,
-		connSync.Requests, detail.StateSync[core.SyncVulnerabilities].Requests,
-		detail.StateSync[core.SyncSCA].Requests, detail.StateSync[core.SyncInventory].Requests)
+		connSync.Requests, detail.StateSync[core.SyncVulnerabilities].LastRunRequests,
+		detail.StateSync[core.SyncSCA].LastRunRequests, detail.StateSync[core.SyncInventory].LastRunRequests)
+}
+
+// These are the fields the state readers filter, sort or project. The
+// fixture loads Wazuh's shipped vulnerability template and lets the
+// manager install the inventory templates during agent enrollment.
+func checkLiveStateMappings(t *testing.T, env map[string]string, version core.Version) {
+	t.Helper()
+	adm := newAdmin(t, env)
+	check := func(pattern string, expected map[string]string) {
+		t.Helper()
+		type field struct {
+			Type       string           `json:"type"`
+			Properties map[string]field `json:"properties"`
+		}
+		var indices map[string]struct {
+			Mappings field `json:"mappings"`
+		}
+		if err := json.Unmarshal(adm.indexer("GET", "/"+pattern+"/_mapping", nil), &indices); err != nil || len(indices) == 0 {
+			t.Fatalf("no state mappings for %s: %v", pattern, err)
+		}
+		for index, mapping := range indices {
+			for path, want := range expected {
+				got := mapping.Mappings
+				for key := range strings.SplitSeq(path, ".") {
+					got = got.Properties[key]
+				}
+				if got.Type != want {
+					t.Errorf("%s field %s type %q, want %q", index, path, got.Type, want)
+				}
+			}
+		}
+	}
+	check("wazuh-states-vulnerabilities-*", map[string]string{
+		"agent.id": "keyword", "wazuh.cluster.name": "keyword", "package.name": "keyword", "package.version": "keyword",
+		"vulnerability.id": "keyword", "vulnerability.severity": "keyword", "vulnerability.score.base": "float",
+		"vulnerability.detected_at": "date", "vulnerability.published_at": "date", "vulnerability.reference": "keyword",
+		"vulnerability.description": "keyword",
+	})
+	if !version.AtLeast(core.V(4, 13, 0)) {
+		return
+	}
+	inventory := map[string][]string{
+		"hardware":   {"host.serial_number"},
+		"interfaces": {"interface.name", "interface.type", "interface.state", "host.mac"},
+		"packages":   {"package.name", "package.version", "package.architecture", "package.vendor"},
+		"hotfixes":   {"package.hotfix.name"},
+	}
+	if version.AtLeast(core.V(4, 14, 0)) {
+		inventory["services"] = []string{"service.name", "service.state", "service.start_type", "service.description"}
+		inventory["users"] = []string{"user.name", "user.id", "user.full_name", "user.type"}
+		inventory["browser-extensions"] = []string{"package.name", "package.version", "package.vendor", "browser.name"}
+	}
+	for kind, fields := range inventory {
+		expected := map[string]string{"agent.id": "keyword", "agent.name": "keyword", "wazuh.cluster.name": "keyword"}
+		for _, path := range fields {
+			expected[path] = "keyword"
+		}
+		check("wazuh-states-inventory-"+kind+"-*", expected)
+	}
 }
