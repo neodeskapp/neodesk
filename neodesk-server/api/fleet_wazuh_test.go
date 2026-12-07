@@ -289,3 +289,44 @@ func TestWazuhAgentCommandsHeldAndWithdrawn(t *testing.T) {
 		t.Fatalf("%d commands still wait after the withdrawal", n)
 	}
 }
+
+// A device re-keyed after its heartbeat was checked and before the answer
+// picks its commands: the enrolment would be sealed to a response key the
+// former signer signed, so the command waits for a heartbeat of the new
+// key.
+func TestWazuhEnrolmentGoesOnlyToTheSignerOfTheHeartbeat(t *testing.T) {
+	srv, deviceID, _, _, _, _ := newConnectionModeFixture(t)
+	if err := srv.db.CreateOrganization(&db.Organization{ID: "org-w", Name: "W", Slug: "w", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
+		t.Fatal(err)
+	}
+	if err := srv.db.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-w", DeviceID: deviceID}); err != nil {
+		t.Fatal(err)
+	}
+	_, runID, err := srv.QueueWazuhAgentTask("", "org-w", deviceID, "Install the Wazuh agent", json.RawMessage(wazuhTestJob))
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv.SetWazuhAgentJobs(&fakeWazuhJobs{key: strings.Repeat("ab", 32), runID: runID})
+	peer, err := srv.db.GetPeer(deviceID)
+	if err != nil || peer == nil || len(peer.PK) == 0 {
+		t.Fatalf("peer: %v", err)
+	}
+	signer := append([]byte(nil), peer.PK...)
+	if got := srv.wazuhEnrolments(deviceID, srv.telemetryCommandsForDevice(deviceID), signer); len(got) != 1 {
+		t.Fatalf("the heartbeat's own signer gets %d commands", len(got))
+	}
+	// The key is replaced as an approved re-key does
+	peer.PK = append([]byte{1}, signer[1:]...)
+	if err := srv.db.UpsertPeer(peer); err != nil {
+		t.Fatal(err)
+	}
+	if got := srv.wazuhEnrolments(deviceID, srv.telemetryCommandsForDevice(deviceID), signer); len(got) != 0 {
+		t.Fatalf("the former signer gets %d commands", len(got))
+	}
+	if got := srv.wazuhEnrolments(deviceID, srv.telemetryCommandsForDevice(deviceID), nil); len(got) != 0 {
+		t.Fatalf("an answer without a signer gets %d commands", len(got))
+	}
+	if len(commandsNamed(t, srv.db, deviceID, fleetRunCommand)) != 1 {
+		t.Fatal("the held command left the queue")
+	}
+}

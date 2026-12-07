@@ -1163,7 +1163,7 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		// A paused computer reports only that, and gets no commands
 		if body.Paused {
 			s.markPeerPaused(deviceID, clientIP)
-			s.writeHeartbeatResponse(w, deviceID, map[string]any{"modified_at": s.clientBrandingModifiedAt()}, responsePublicKey)
+			s.writeHeartbeatResponse(w, deviceID, map[string]any{"modified_at": s.clientBrandingModifiedAt()}, responsePublicKey, verifiedDeviceKey)
 			return
 		}
 		s.rememberVerifiedIdentity(deviceID, body)
@@ -1289,7 +1289,7 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 
 	// connection_mode_command and access_policy are added only inside the
 	// sealed envelope.
-	s.writeHeartbeatResponse(w, deviceID, resp, responsePublicKey)
+	s.writeHeartbeatResponse(w, deviceID, resp, responsePublicKey, verifiedDeviceKey)
 }
 
 const maxStrategyPermissionKeyLength = 64

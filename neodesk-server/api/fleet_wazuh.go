@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -179,7 +180,12 @@ func fleetCommandArgs(task *db.FleetTask, run *db.FleetRun, timeout int) (any, t
 // their enrolment: a copy of commands with the enrolment in each job that
 // has one. Only the sealed answer calls it, so the key is in no answer
 // that goes out in clear, and never in the stored command.
-func (s *Server) wazuhEnrolments(deviceID string, commands []queuedTelemetryCommand) []queuedTelemetryCommand {
+//
+// signer is the key that authenticated the heartbeat: the enrolment is
+// sealed to the response key that signer signed, so it goes out only
+// while the signer is still the device's pinned key. A device re-keyed
+// between the heartbeat's check and this answer gets its command later.
+func (s *Server) wazuhEnrolments(deviceID string, commands []queuedTelemetryCommand, signer []byte) []queuedTelemetryCommand {
 	jobs := s.wazuhJobs()
 	var deviceKey []byte
 	out := make([]queuedTelemetryCommand, 0, len(commands))
@@ -196,7 +202,7 @@ func (s *Server) wazuhEnrolments(deviceID string, commands []queuedTelemetryComm
 		}
 		if deviceKey == nil {
 			peer, err := s.db.GetPeer(deviceID)
-			if err != nil || peer == nil || len(peer.PK) == 0 {
+			if err != nil || peer == nil || len(peer.PK) == 0 || len(signer) == 0 || !bytes.Equal(peer.PK, signer) {
 				continue
 			}
 			deviceKey = peer.PK
