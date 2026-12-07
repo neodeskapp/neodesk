@@ -657,7 +657,20 @@ func (s *Server) noteResponseReport(deviceID string, raw json.RawMessage) {
 		return
 	}
 	s.adoptReportedState(deviceID, rep)
+	s.settleByReport(deviceID, rep)
+	if rep.ReleasedBy != "" {
+		s.releasedOnDevice(deviceID, rep)
+	}
+}
+
+// settleByReport ends the open lasting actions a report answers.
+func (s *Server) settleByReport(deviceID string, rep responseReport) {
+	store := s.db.Response()
 	open, err := store.ListOpenResponseActions(deviceID)
+	if err != nil || len(open) == 0 {
+		return
+	}
+	st, err := store.GetResponseState(deviceID)
 	if err != nil {
 		return
 	}
@@ -666,8 +679,16 @@ func (s *Server) noteResponseReport(deviceID string, raw json.RawMessage) {
 			continue
 		}
 		if a.Revision < rep.Revision {
-			s.finishResponse(a, db.ResponseSuperseded, "", "", "")
-			continue
+			// An action whose part is still in force isn't overtaken: it
+			// waits for the report of the server's current revision and
+			// settles by it (docs/device-response.md 6.2)
+			if !partInForce(st, a) {
+				s.finishResponse(a, db.ResponseSuperseded, "", "", "")
+				continue
+			}
+			if rep.Revision < st.Revision {
+				continue
+			}
 		}
 		switch rep.Outcome {
 		case "done":
@@ -694,9 +715,21 @@ func (s *Server) noteResponseReport(deviceID string, raw json.RawMessage) {
 			s.finishResponse(a, db.ResponseFailed, code, rep.Message, "")
 		}
 	}
-	if rep.ReleasedBy != "" {
-		s.releasedOnDevice(deviceID, rep)
+}
+
+// partInForce reports whether the state still holds a's part: the block
+// or isolation it set is in force with a's action id.
+func partInForce(st *db.ResponseState, a *db.ResponseAction) bool {
+	if st == nil {
+		return false
 	}
+	switch a.Kind {
+	case db.ResponseBlockSessions:
+		return st.Blocked && st.BlockActionID == a.ActionID
+	case db.ResponseIsolate:
+		return st.Isolated && st.IsolateActionID == a.ActionID
+	}
+	return false
 }
 
 // ResponseFoundOnDevice is who set a block or isolation the server

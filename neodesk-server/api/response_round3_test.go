@@ -84,3 +84,37 @@ func TestAdoptedIsolationWithoutEndpointsKeepsTheDevicesList(t *testing.T) {
 		t.Fatalf("adopted isolation sent a list: %v", iso)
 	}
 }
+
+// A higher report doesn't end the action of a part still in force as
+// superseded: the action waits for the report of the server's revision
+// and settles by it. An action whose part is gone is still superseded.
+func TestActionOfAPartInForceIsNotSuperseded(t *testing.T) {
+	d := newResponseDevice(t, CapResponseBlockSessions, CapResponseIsolate)
+	block, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions, By: "alice"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	iso, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseIsolate, By: "carol"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseRelease, By: "carol"}); err != nil {
+		t.Fatal(err)
+	}
+	// A server restored from a backup: the device is at revision 5
+	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 5, "outcome": "done"}})
+	if got := action(t, d.srv, block.ActionID); got.Status != db.ResponsePending {
+		t.Fatalf("block still in force ended %s", got.Status)
+	}
+	if got := action(t, d.srv, iso.ActionID); got.Status != db.ResponseSuperseded {
+		t.Fatalf("released isolation's action %s, want superseded", got.Status)
+	}
+	st, _ := d.srv.db.Response().GetResponseState(d.id)
+	if st.Revision != 6 || st.BlockActionID != block.ActionID {
+		t.Fatalf("state %+v", st)
+	}
+	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 6, "outcome": "done", "blocked": true}})
+	if got := action(t, d.srv, block.ActionID); got.Status != db.ResponseDone {
+		t.Fatalf("block after the device applied it: %s %s", got.Status, got.Code)
+	}
+}

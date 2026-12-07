@@ -559,7 +559,10 @@ Times are RFC 3339 UTC with milliseconds.
 When a device reports a revision higher than an action's revision without
 having reported that action's own revision, the action ends `superseded`:
 it was overtaken before the device got it (an isolate and its release while
-the device was offline).
+the device was offline). An action whose block or isolation is still in
+force on the server isn't overtaken (a report above the server's revision,
+6.1): it stays open and settles by the device's report of the server's
+current revision.
 
 ## 7. The nudge
 
