@@ -555,3 +555,53 @@ func TestNamedTargetsGetSourcedEventsOnlyInTheirScope(t *testing.T) {
 		}
 	})
 }
+
+// An event from another system's data (a Wazuh alert) is checked against
+// the target's scope again as its delivery goes out, with the device's
+// organization read again: a device that moved to another organization
+// after the event was queued takes it out of an organization's target.
+// NeoDesk's own events and targets of the whole console go on as before.
+func TestSourcedEventsAreScopedAsTheyGoOut(t *testing.T) {
+	eachWithServer(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		s := newService(t, db, &clock{t: time.Unix(1_800_000_000, 0)}, &audit{})
+		mustExec(t, db, `INSERT INTO organizations (id, name, slug) VALUES ('org1', 'Org 1', 'org1'), ('org2', 'Org 2', 'org2')`)
+		mustExec(t, db, `CREATE TABLE IF NOT EXISTS org_devices (org_id TEXT NOT NULL, device_id TEXT NOT NULL)`)
+		mustExec(t, db, `INSERT INTO org_devices (org_id, device_id) VALUES ('org1', 'D1')`)
+		scoped, whole := newReceiver(t, 200, 200, 200), newReceiver(t, 200, 200, 200)
+		for _, tc := range []struct {
+			r     *receiver
+			scope *string
+		}{{scoped, ptr(ScopeOrganization)}, {whole, nil}} {
+			in := Input{Kind: KindWebhook, Name: ptr("Hook"), URL: ptr(tc.r.srv.URL), Events: &[]Type{AlertRaised}, ScopeType: tc.scope}
+			if tc.scope != nil {
+				in.ScopeID = ptr("org1")
+			}
+			if _, _, err := s.Create(ctx, in, "a"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		s.Emit(ctx, Event{Type: AlertRaised, Subject: "from wazuh", Source: SourceWazuh, OrganizationID: "org1", Device: &Device{ID: "D1"}, Key: "k1"})
+		s.Emit(ctx, Event{Type: AlertRaised, Subject: "own", OrganizationID: "org1", Device: &Device{ID: "D1"}, Key: "k2"})
+		if _, err := s.FanOut(ctx); err != nil {
+			t.Fatal(err)
+		}
+		// D1 moves to org2 before the deliveries go out
+		mustExec(t, db, `UPDATE org_devices SET org_id = 'org2' WHERE device_id = 'D1'`)
+		step(s)
+		subjects := func(r *receiver) []string {
+			var out []string
+			for _, ev := range r.events(t) {
+				out = append(out, ev.Subject)
+			}
+			sort.Strings(out)
+			return out
+		}
+		if got := subjects(scoped); strings.Join(got, ",") != "own" {
+			t.Errorf("the organization's target got %v", got)
+		}
+		if got := subjects(whole); strings.Join(got, ",") != "from wazuh,own" {
+			t.Errorf("the whole console's target got %v", got)
+		}
+	})
+}
