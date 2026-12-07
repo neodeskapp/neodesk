@@ -192,19 +192,28 @@ func isolationView(st *db.ResponseState, now time.Time) string {
 // response actions stay open, so a blocked device can be repaired.
 func (s *Server) unblocked(param string, handler http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		id := strings.TrimSpace(r.PathValue(param))
-		st, err := s.db.Response().GetResponseState(id)
-		if err != nil {
-			writeInternalError(w, err, "response state")
-			return
-		}
-		if st != nil && st.Blocked {
-			writeJSON(w, http.StatusConflict, map[string]string{"error": "sessions_blocked",
-				"message": "New sessions to this computer are blocked by its administrator"})
+		if s.refuseBlocked(w, strings.TrimSpace(r.PathValue(param))) {
 			return
 		}
 		handler(w, r)
 	}
+}
+
+// refuseBlocked answers 409 sessions_blocked for a device whose new
+// sessions are blocked, and a server error when its state can't be read;
+// it reports whether it answered.
+func (s *Server) refuseBlocked(w http.ResponseWriter, deviceID string) bool {
+	st, err := s.db.Response().GetResponseState(deviceID)
+	if err != nil {
+		writeInternalError(w, err, "response state")
+		return true
+	}
+	if st != nil && st.Blocked {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "sessions_blocked",
+			"message": "New sessions to this computer are blocked by its administrator"})
+		return true
+	}
+	return false
 }
 
 // blockOnDevice says whether the device enforces the server's block too:

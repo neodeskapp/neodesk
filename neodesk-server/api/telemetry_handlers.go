@@ -363,6 +363,12 @@ func (s *Server) queueTelemetryCommand(w http.ResponseWriter, r *http.Request, c
 			return
 		}
 	}
+	// A blocked device's files aren't browsed or read, whoever asks; service
+	// control and ending a process stay open, they are repair
+	// (docs/device-response.md 5.1)
+	if telemetryCommandNeeds[command] == auth.PermAgentFiles && s.refuseBlocked(w, deviceID) {
+		return
+	}
 	if len(args) == 0 {
 		args = json.RawMessage(`{}`)
 	}
