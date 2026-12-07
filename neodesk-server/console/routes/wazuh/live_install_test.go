@@ -58,7 +58,7 @@ func TestLiveAgentInstall(t *testing.T) {
 	svc := w.Server.Deps().Wazuh
 	svc.SetAgentFleet(fleet)
 
-	body, _ := json.Marshal(map[string]any{"name": "Install " + version.String(), "api_url": env["WAZUH_API_URL"], "ca_certs": env["CA"]})
+	body, _ := json.Marshal(map[string]any{"name": "Install " + version.String(), "api_url": env["WAZUH_API_URL"], "ca_certs": env["CA"], "sync": map[string]bool{"agents": true}})
 	var made struct {
 		ID string `json:"id"`
 	}

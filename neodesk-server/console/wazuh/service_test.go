@@ -72,7 +72,7 @@ func TestConnectionsAreStoredWithSealedPasswords(t *testing.T) {
 			t.Fatal(err)
 		}
 		if loaded.APIPasswordSealed != c.APIPasswordSealed || loaded.IndexerPasswordSealed != "" || loaded.MinLevel != 10 ||
-			loaded.Budget != 60 || loaded.Sync.Inventory || !loaded.Sync.Agents || loaded.DashboardURL != "https://dash.example.org" ||
+			loaded.Budget != 60 || !loaded.Sync.Inventory || !loaded.Sync.Agents || loaded.DashboardURL != "https://dash.example.org" ||
 			loaded.Revision != after.Revision || loaded.UpdatedMS != after.UpdatedMS {
 			t.Errorf("loaded: %+v", loaded)
 		}

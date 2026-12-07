@@ -133,7 +133,7 @@ func TestLiveAlerts(t *testing.T) {
 
 	// The connection, its users made by the setup, the pack on the manager
 	body, _ := json.Marshal(map[string]any{"name": "Alerts", "api_url": env["WAZUH_API_URL"], "indexer_url": env["WAZUH_INDEXER_URL"],
-		"ca_certs": env["CA"]})
+		"ca_certs": env["CA"], "sync": map[string]bool{"agents": true}})
 	var made struct {
 		ID string `json:"id"`
 	}

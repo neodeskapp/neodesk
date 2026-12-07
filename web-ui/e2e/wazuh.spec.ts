@@ -1100,6 +1100,8 @@ for (const lang of ['en', 'de', 'fr'] as const) {
 				list.getByRole('heading', { name: w('wazuh_agents.coverage_without_agent') })
 			).toBeVisible();
 
+			// A device has a Security tab once a connection reads agents
+			await data(await call('PATCH', conn, { sync: { agents: true } }));
 			await page.goto(`${UI}/devices?open=${device}`);
 			const panel = page.getByRole('dialog');
 			await panel.getByRole('tab', { name: w('wazuh_agents.security'), exact: true }).click();
