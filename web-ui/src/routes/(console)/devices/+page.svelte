@@ -932,7 +932,8 @@
 		tone={stateTone(s)}
 		label={t(stateLabelKey(s))}
 		title={s === 'no_signal' ? t('devices.no_signal_tooltip') : undefined}
-	/>{#each responseMarks(d) as m (m.key)}<span class="row-note"><Status tone={m.tone} label={t(m.key)} /></span
+	/>{#each responseMarks(d) as m (m.key)}<span class="row-note"
+			><Status tone={m.tone} label={t(m.key)} /></span
 		>{/each}{/snippet}
 
 {#snippet tagsCell(d: Device)}{#if long}{@const s = tagSummary(d.tags)}<span class="tags-cell tags-short"

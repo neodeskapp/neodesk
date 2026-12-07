@@ -58,7 +58,8 @@ export function stateLabelKey(state: DeviceState): string {
 export function responseMarks(d: DeviceLike): { tone: string; key: string }[] {
 	const marks: { tone: string; key: string }[] = [];
 	if (d.response_isolation === 'isolated') marks.push({ tone: 'danger', key: 'devices.mark_isolated' });
-	else if (d.response_isolation === 'pending') marks.push({ tone: 'waiting', key: 'devices.mark_isolation_pending' });
+	else if (d.response_isolation === 'pending')
+		marks.push({ tone: 'waiting', key: 'devices.mark_isolation_pending' });
 	else if (d.response_isolation === 'may_have_rolled_back')
 		marks.push({ tone: 'warning', key: 'devices.mark_rolled_back' });
 	if (d.response_blocked) marks.push({ tone: 'warning', key: 'devices.mark_blocked' });

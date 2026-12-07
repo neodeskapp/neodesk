@@ -224,17 +224,17 @@
 		{/if}
 		{#if st.isolation === 'isolated'}
 			<p class="rs-state is-danger" data-state="isolated">
-				<Icon name="lan" />
+				<Icon name="link_off" />
 				{t('device_response.isolated', { by: who(st.isolated_by), time: when(st.isolated_since) })}
 			</p>
 		{:else if st.isolation === 'pending'}
 			<p class="rs-state is-warn" data-state="isolation-pending">
-				<Icon name="hourglass_top" />
+				<Icon name="hourglass_empty" />
 				{t('device_response.isolation_pending')}
 			</p>
 		{:else if st.isolation === 'may_have_rolled_back'}
 			<p class="rs-state is-warn" data-state="rolled-back">
-				<Icon name="help" />
+				<Icon name="undo" />
 				{t('device_response.isolation_rolled_back', { minutes: view.rollback_minutes })}
 			</p>
 		{/if}
