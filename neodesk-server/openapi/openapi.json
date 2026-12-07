@@ -13617,6 +13617,10 @@
             "type": "object"
            }
           },
+          "allow_version": {
+           "type": "string",
+           "description": "The version of the allow list the server would send now; empty when it can't build one"
+          },
           "rollback_minutes": {
            "type": "integer"
           }
