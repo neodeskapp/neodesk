@@ -13563,6 +13563,358 @@
     "x-command": "neodesk devices services"
    }
   },
+  "/api/devices/{id}/response": {
+   "get": {
+    "operationId": "devicesResponse",
+    "summary": "Show what response actions a device takes, its block and isolation, and its recent actions",
+    "description": "The answer of the server's GET /peers/{id}/response: capabilities, state (with isolation none, pending, isolated or may_have_rolled_back, and block_on_device), allow (what an isolated device still reaches), protected (why isolating it would cut off NeoDesk or a Wazuh manager), actions and rollback_minutes. The console passes the request to the server as the signed-in account, which checks the action's permission and the device scope and writes the audit entries; its answer, a refusal included, comes back as it is.",
+    "tags": [
+     "devices"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The device ID (see devices list)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "device_id": {
+           "type": "string"
+          },
+          "capabilities": {
+           "type": "object"
+          },
+          "state": {
+           "type": "object"
+          },
+          "allow": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "protected": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "actions": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "allow_version": {
+           "type": "string",
+           "description": "The version of the allow list the server would send now; empty when it can't build one"
+          },
+          "rollback_minutes": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not signed in",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account does not see the device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.view",
+    "x-command": "neodesk devices response"
+   },
+   "post": {
+    "operationId": "devicesResponseTake",
+    "summary": "End a device's sessions, block or allow new ones, lock it, message its user, isolate or release it",
+    "description": "isolate and release need device.isolate, the others device.respond. A block of new sessions stops every interactive way onto the device the server takes part in (sessions through the ID server and relays, the agent tools, CDAP and Mesh) and leaves fleet tasks, scripts and exec open. 409 capability_missing names the capability a device lacks; protected_host lists why a host is protected (send override_protected to isolate it anyway); server_address_unknown when the server can't name its public endpoints. The console passes the request to the server as the signed-in account, which checks the action's permission and the device scope and writes the audit entries; its answer, a refusal included, comes back as it is.",
+    "tags": [
+     "devices"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The device ID (see devices list)"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "action"
+        ],
+        "properties": {
+         "action": {
+          "type": "string",
+          "enum": [
+           "end_sessions",
+           "lock_screen",
+           "message",
+           "block_sessions",
+           "allow_sessions",
+           "isolate",
+           "release"
+          ]
+         },
+         "title": {
+          "type": "string",
+          "maxLength": 80
+         },
+         "text": {
+          "type": "string",
+          "maxLength": 2000
+         },
+         "wait_seconds": {
+          "type": "integer"
+         },
+         "duration_minutes": {
+          "type": "integer"
+         },
+         "override_protected": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Taken",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "action": {
+           "type": "object"
+          },
+          "capabilities": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A member breaks a limit",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not signed in",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account lacks the action's permission or does not see the device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "capability_missing, no_change, protected_host, server_address_unknown, too_many_open or device_key_missing",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.view, and device.respond or device.isolate for the action",
+    "x-command": "neodesk devices response-take"
+   }
+  },
+  "/api/devices/{id}/response/{actionId}/cancel": {
+   "post": {
+    "operationId": "devicesResponseCancel",
+    "summary": "Withdraw a response action that waits for its device",
+    "description": "Only an open end sessions, lock or message; a block or an isolation is lifted with allow_sessions or release. The console passes the request to the server as the signed-in account, which checks the action's permission and the device scope and writes the audit entries; its answer, a refusal included, comes back as it is.",
+    "tags": [
+     "devices"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The device ID (see devices list)"
+     },
+     {
+      "name": "actionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The action's id (see devices response)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Withdrawn",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "action": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not signed in",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account lacks the action's permission or does not see the device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such device or action",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "not_cancellable or not_open",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.view, and device.respond or device.isolate for the action",
+    "x-command": "neodesk devices response-cancel"
+   }
+  },
   "/api/devices/{id}/shell": {
    "get": {
     "operationId": "devicesShell",
@@ -99535,7 +99887,12 @@
              "type": "boolean"
             },
             "blocked_since": {
-             "type": "string"
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time",
+             "description": "Since when new sessions are blocked; null without a block"
             },
             "blocked_by": {
              "type": "string"
@@ -99544,11 +99901,20 @@
              "type": "boolean"
             },
             "isolated_since": {
-             "type": "string"
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time",
+             "description": "Since when the device is isolated; null when it isn't"
             },
             "isolated_until": {
-             "type": "string",
-             "description": "Empty for no end"
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time",
+             "description": "When the isolation ends by itself; null for no end"
             },
             "isolated_by": {
              "type": "string"
@@ -99627,6 +99993,10 @@
              }
             }
            }
+          },
+          "allow_version": {
+           "type": "string",
+           "description": "The version of the allow list the server would send now; empty when it can't build one. The device reports the version in force in state.report.allow_version"
           },
           "protected": {
            "type": "array",
@@ -118922,6 +119292,23 @@
       "type": "boolean",
       "description": "Only when true: the device came back with another key, which the server refuses"
      },
+     "response_blocked": {
+      "type": "boolean",
+      "description": "Only when true: an administrator blocked new sessions to the device"
+     },
+     "response_isolation": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "isolated",
+       "may_have_rolled_back"
+      ],
+      "description": "Only while the device is isolated: pending until it confirms, may_have_rolled_back when it never confirmed and went silent"
+     },
+     "response_state_unreadable": {
+      "type": "boolean",
+      "description": "Only when true: the server couldn't read the block and isolation (of this device, or of every device in a list), so the device may be blocked or isolated, and the console refuses its tools"
+     },
      "blocked": {
       "type": "string",
       "description": "Only when set: device_revoked or device_blocked, the ID is on the blocklist"
@@ -123172,6 +123559,23 @@
      "key_refused": {
       "type": "boolean",
       "description": "Only when true: the device came back with another key, which the signal server refuses"
+     },
+     "response_blocked": {
+      "type": "boolean",
+      "description": "Only when true: an administrator blocked new sessions to the device"
+     },
+     "response_isolation": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "isolated",
+       "may_have_rolled_back"
+      ],
+      "description": "Only while the device is isolated: pending until it confirms, may_have_rolled_back when it never confirmed and went silent"
+     },
+     "response_state_unreadable": {
+      "type": "boolean",
+      "description": "Only when true: the server couldn't read the block and isolation (of this device, or of every device in a list), so the device may be blocked or isolated, and the console refuses its tools"
      },
      "blocked": {
       "type": "string",

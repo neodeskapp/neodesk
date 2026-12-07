@@ -92,6 +92,11 @@ func Register(d *kit.Deps) {
 	r.Post("/api/devices/{id}/connection-mode", h.connectionMode, d.RequireAuth, d.RequirePermission("device.connection_mode"))
 	r.Post("/api/devices/{id}/ban", h.ban, d.RequireAuth, d.RequirePermission("device.ban"))
 	r.Post("/api/devices/{id}/unban", h.unban, d.RequireAuth, d.RequirePermission("device.ban"))
+	// Response actions (response.go): each action's own permission is the
+	// API server's check, as the signed-in account
+	r.Get("/api/devices/{id}/response", h.response, d.RequireAuth, view)
+	r.Post("/api/devices/{id}/response", h.takeResponse, d.RequireAuth, view)
+	r.Post("/api/devices/{id}/response/{actionId}/cancel", h.cancelResponse, d.RequireAuth, view)
 	r.Post("/api/devices/{id}/change-id", h.changeID, d.RequireAuth, d.RequirePermission("device.change_id"))
 	r.Post("/api/devices/{id}/device-token", h.issueDeviceToken, d.RequireAuth, edit)
 	r.Put("/api/devices/{id}/tags", h.setTags, d.RequireAuth, edit)

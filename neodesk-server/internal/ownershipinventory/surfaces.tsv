@@ -388,6 +388,7 @@ console-http	GET /api/devices/{id}/groups	console/routes/devices/routes.go	devic
 console-http	GET /api/devices/{id}/password	console/routes/devices/routes.go	device
 console-http	GET /api/devices/{id}/processes	console/routes/devices/routes.go	device
 console-http	GET /api/devices/{id}/reach	console/routes/devices/routes.go	device
+console-http	GET /api/devices/{id}/response	console/routes/devices/routes.go	device
 console-http	GET /api/devices/{id}/services	console/routes/devices/routes.go	device
 console-http	GET /api/devices/{id}/shell	console/routes/devices/routes.go	device
 console-http	GET /api/devices/{id}/signin	console/routes/devices/routes.go	device
@@ -921,6 +922,8 @@ console-http	POST /api/devices/{id}/input/mouse	console/routes/devices/routes.go
 console-http	POST /api/devices/{id}/input/text	console/routes/devices/routes.go	device
 console-http	POST /api/devices/{id}/password/reveal	console/routes/devices/routes.go	device
 console-http	POST /api/devices/{id}/rename	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/response	console/routes/devices/routes.go	device
+console-http	POST /api/devices/{id}/response/{actionId}/cancel	console/routes/devices/routes.go	device
 console-http	POST /api/devices/{id}/restart-notice	console/routes/restartnotice/routes.go	device
 console-http	POST /api/devices/{id}/restore	console/routes/devices/routes.go	device
 console-http	POST /api/devices/{id}/screenshot	console/routes/devices/routes.go	device
