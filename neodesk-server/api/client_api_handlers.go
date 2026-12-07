@@ -1170,7 +1170,21 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		// A paused computer reports only that, and gets no commands
 		if body.Paused {
 			s.markPeerPaused(deviceID, clientIP)
-			s.writeHeartbeatResponse(w, deviceID, map[string]any{"modified_at": s.clientBrandingModifiedAt()}, responsePublicKey, verifiedDeviceKey)
+			paused := map[string]any{"modified_at": s.clientBrandingModifiedAt()}
+			// A sealed answer to a device that takes the response state
+			// carries it, paused or not (docs/device-response.md 5)
+			if responsePublicKey != nil {
+				state, err := s.responseStateWire(deviceID, verifiedDeviceKey)
+				if err != nil {
+					log.Printf("[response] state of %s: %v", deviceID, err)
+					writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": "response_state_unavailable"})
+					return
+				}
+				if state != nil {
+					paused["response_state"] = state
+				}
+			}
+			s.writeHeartbeatResponse(w, deviceID, paused, responsePublicKey, verifiedDeviceKey)
 			return
 		}
 		s.rememberVerifiedIdentity(deviceID, body)
@@ -1232,7 +1246,7 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 	if envelopeVerified {
 		s.noteResponseReport(deviceID, body.ResponseReport)
 	}
-	disconnect := s.noteConns(deviceID, body.Conns, envelopeVerified, len(peer.PK) > 0)
+	disconnect := s.noteConns(deviceID, body.Conns, envelopeVerified, s.hasSignedHeartbeats(deviceID))
 	// A verified device gets the resources it has not applied with this
 	// answer (fleet.resources)
 	if envelopeVerified {

@@ -146,11 +146,7 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	// devices are configured with
 	if info := srv.Deps().ServerInfo; info != nil {
 		apiSrv.SetResponseEndpoints(func() (api.ResponseEndpoints, bool) {
-			ep := info.ResolveRustDeskEndpoints(nil, "")
-			if ep.Host == "" || ep.API == "" || ep.Sources.Host == serverinfo.SourceDefault {
-				return api.ResponseEndpoints{}, false
-			}
-			return api.ResponseEndpoints{API: ep.API, IDServer: ep.Host, Relay: ep.Relay}, true
+			return responseEndpointsOf(info.ResolveRustDeskEndpoints(nil, ""))
 		})
 	}
 	// A computer that joins with an enrollment token gets the token's
@@ -320,4 +316,24 @@ func (j wazuhAgentJobs) RunAnswered(deviceID string, run api.WazuhAgentRun) {
 		defer cancel()
 		j.w.RunAnswered(ctx, deviceID, run.RunID, run.Status, run.Result)
 	}()
+}
+
+// responseEndpointsOf are the public endpoints an isolated device keeps
+// reaching, from what the console hands out in client configurations;
+// false when there are none. Who set the ID server's host and the API
+// address decides whether a name without a dot counts (api.knownServerHost).
+func responseEndpointsOf(ep serverinfo.ResolvedEndpoints) (api.ResponseEndpoints, bool) {
+	if ep.Host == "" || ep.API == "" || ep.Sources.Host == serverinfo.SourceDefault || ep.Sources.Host == serverinfo.SourceRequest {
+		return api.ResponseEndpoints{}, false
+	}
+	byAdmin := func(source string) bool {
+		switch source {
+		case serverinfo.SourceEnv, serverinfo.SourceSaved, serverinfo.SourcePanelHost, serverinfo.SourceRelayServers:
+			return true
+		}
+		return false
+	}
+	hostByAdmin := byAdmin(ep.Sources.Host)
+	apiByAdmin := byAdmin(ep.Sources.API) || (ep.Sources.API == serverinfo.SourceDerived && hostByAdmin)
+	return api.ResponseEndpoints{API: ep.API, IDServer: ep.Host, Relay: ep.Relay, SetByAdmin: hostByAdmin, APISetByAdmin: apiByAdmin}, true
 }

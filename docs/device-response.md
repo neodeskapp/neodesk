@@ -11,7 +11,7 @@ neodeskapp/neodesk; the client side in neodeskapp/hbb_common (the nudge
 message) and neodeskapp/neodesk-client. This file is the whole contract: a
 client built from it alone must work with the server.
 
-Version 3, 2026-12-07.
+Version 4, 2026-12-07.
 
 Words: "device" is the NeoDesk client on one
 computer (Desktop, Companion with `companion=Y`, Headless). "Sealed answer"
@@ -115,7 +115,9 @@ Old clients (without `response_end_sessions_v1`): the server stores the
 which every client sends while it has connections, as often as every 3
 seconds). For an end-sessions action it puts `"disconnect": [<those ids>]`
 into the answer of the device's next heartbeat. For a device that signs its
-heartbeats (the server pinned its key), only verified heartbeats count:
+heartbeats (the server has seen a verified heartbeat from it; every client
+registers a key with the signal server, so a key alone doesn't say it),
+only verified heartbeats count:
 the server reads `conns` from them alone, sends `disconnect` only in the
 answer to one, and only one of them finishes the action. For a client that
 never signed, plain heartbeats count, and the result says `verified:
@@ -303,11 +305,18 @@ Rules for the device:
   5 minutes apart from first to last, without `response_state` releases
   both parts and reports `released_by: server_silent`. The server no
   longer speaks this (downgraded), and nobody could release it otherwise.
-  A plain answer or one that doesn't open counts for nothing. The server
-  never sends a sealed answer without `response_state` to a device that
-  lists a lasting capability because of an error of its own: when it can't
-  build the state, the heartbeat answer fails (HTTP 503), which counts for
-  nothing too.
+  Only answers to heartbeats count, the answer to a paused heartbeat
+  included (it carries `response_state` like any other); the answer to the
+  Companion's update check and to any other route doesn't. A plain answer
+  or one that doesn't open counts for nothing. The server never sends a
+  sealed answer without `response_state` to a device that lists a lasting
+  capability because of an error of its own: when it can't read the
+  state, the heartbeat answer fails (HTTP 503), which counts for nothing
+  too; when it can't build the allow list, it sends the last list it built.
+- **Pause is locked.** While a block or an isolation is in force the device
+  refuses Pause (stop accepting connections), except from an administrator
+  of the device (5.4): a paused device sends no verified heartbeats, which
+  would roll an unconfirmed isolation back.
 - **A re-key.** When the server pins a new key for the device (the same
   computer joined again), the lasting state goes on to the new key with its
   revision; open one-shot commands are withdrawn (3.5).
@@ -328,17 +337,21 @@ relayed, with the reason "Blocked by your IT" shown to the caller. Running
 sessions continue (ending them is 3.1). Outgoing sessions are not affected.
 
 The server refuses too, whatever the client, with the reason
-`device_blocked`: every interactive way onto the device that the server
-takes part in. That is the signal server (punch hole over UDP, TCP and
-WebSocket, relay requests, relay tickets, the LAN exchange), the console's
-agent tools over the management channel (screen, input, clipboard,
-terminal, files), CDAP (terminal, desktop, files, video, audio), the Mesh
-terminal, and remote targets of the device. It does not cover fleet tasks,
-scripts, `exec` and the response actions themselves: a blocked device
-must stay repairable. Direct connections inside the device's own network
-don't pass the server; only the device's own block (this section) stops
-them. A device whose sessions the server can't stop (no NeoDesk client and
-a kind the server doesn't broker) is refused the block with the reason.
+`sessions_blocked` (the punch hole carries the text "New sessions to this
+computer are blocked by its administrator" in `other_failure`, the relay
+request in `refuse_reason`): every interactive way onto the device that the
+server takes part in. That is the signal server (punch hole over UDP, TCP
+and WebSocket, relay requests, relay tickets, the LAN exchange), the agent
+tools (screen, input, clipboard, terminal, files), both over the console's
+own agent connection and the API's management channel, the console's
+telemetry tools that browse or read files, CDAP (terminal, desktop, files,
+video, audio) and Mesh (desktop, terminal, files, sharing, TCP and UDP
+tunnels). It does not cover fleet tasks, scripts, `exec`, service control,
+ending a process and the response actions themselves: a blocked device must
+stay repairable. Direct connections inside the device's own network don't
+pass the server; only the device's own block (this section) stops them.
+Remote targets (RDP, VNC and SSH by address) have no link to a device and
+are not covered.
 
 The block is the server's state. It doesn't wait for the device, and
 nothing the device reports lifts it (6.1): only a person with the right
@@ -444,9 +457,14 @@ the device's own `wazuh_agent` report). **The device adds its own
 configuration on top**: the API, ID and relay servers it is configured
 with, and the manager in its NeoDesk-managed Wazuh agent block, with the
 same ports. So a list that lacks something still leaves the device able to
-reach what it is configured to use. When the server can't name its public
-API and ID server endpoints, it refuses to isolate (`server_address_unknown`)
-instead of sending a list without them.
+reach what it is configured to use. The `api` entry is the public API
+address (the setting "Public API address", `PUBLIC_API_URL`, or the one
+derived from the public host); behind a reverse proxy that setting names
+the proxy's address. When the server can't name its public API and ID
+server endpoints, it refuses to isolate (`server_address_unknown`) instead
+of sending a list without them: a loopback or unspecified address,
+`localhost`, and a name without a dot that no administrator set (an
+internal Docker name, the built-in default) count as unknown.
 
 The device resolves host names when it applies the list, again every 5
 minutes and when the list changes, and allows every address the names
@@ -521,12 +539,13 @@ Times are RFC 3339 UTC with milliseconds.
   that stays in force, and the console shows that the device no longer
   enforces it, until a person lifts it.
 - A report with a higher `revision` than the server has (after a restore of
-  the server, or a device deleted and added again) is taken as in force:
-  the server sets its state to what the device reports (block, isolation
-  with `since` and `until`), marked as found on the device, with a revision
-  above the report's, so the device applies the server's next change. It
-  is shown, audited and releasable like any other; never released
-  silently.
+  the server, or a device deleted and added again) moves the server's
+  revision above the report's, so the device applies the server's next
+  change. A block or an isolation the device reports and the server lacks
+  is added, marked as found on the device, with a fresh `action_id`; it is
+  shown, audited and releasable like any other. Nothing the server has is
+  taken away: a part the device dropped without `released_by` stays in
+  force on the server.
 - The server keeps the report with the time of the heartbeat it came in.
   Every verified heartbeat replaces it.
 

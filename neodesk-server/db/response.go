@@ -112,6 +112,11 @@ type ResponseState struct {
 	IsolatedBy      string
 	IsolateActionID string
 
+	// AllowList and AllowVersion are the last allow list built for the
+	// isolation, as JSON, and its version
+	AllowList    string
+	AllowVersion string
+
 	// Report is the device's last response_report as JSON, ReportAt the
 	// time of the heartbeat it came in
 	Report    string
@@ -152,6 +157,9 @@ type ResponseStore interface {
 	SaveResponseState(st *ResponseState, prev int64) error
 	// SaveResponseReport stores the device's report.
 	SaveResponseReport(deviceID, report, at string) error
+	// SaveResponseAllowList keeps the last allow list built for the
+	// device's isolation.
+	SaveResponseAllowList(deviceID, list, version string) error
 	// ListResponseStates are the states with a block or an isolation in
 	// force, of the given devices (nil: all).
 	ListResponseStates(deviceIDs []string) (map[string]*ResponseState, error)
@@ -210,6 +218,8 @@ func responseSchema(serial, bigint string) []string {
 			isolate_action_id TEXT NOT NULL DEFAULT '',
 			report TEXT NOT NULL DEFAULT '',
 			report_at TEXT NOT NULL DEFAULT '',
+			allow_list TEXT NOT NULL DEFAULT '',
+			allow_version TEXT NOT NULL DEFAULT '',
 			updated_at TEXT NOT NULL DEFAULT ''
 		)`,
 	}
@@ -336,14 +346,14 @@ func (r *responseStore) FinishResponseAction(actionID, status, code, message, re
 }
 
 const responseStateColumns = `device_id, org_id, revision, key_fp, blocked, blocked_since, blocked_by, block_action_id,
-	isolated, isolated_since, isolated_until, isolated_by, isolate_action_id, report, report_at, updated_at`
+	isolated, isolated_since, isolated_until, isolated_by, isolate_action_id, report, report_at, allow_list, allow_version, updated_at`
 
 func scanResponseState(scan func(dest ...any) error) (*ResponseState, error) {
 	var st ResponseState
 	var blocked, isolated int64
 	if err := scan(&st.DeviceID, &st.OrgID, &st.Revision, &st.KeyFP, &blocked, &st.BlockedSince, &st.BlockedBy,
 		&st.BlockActionID, &isolated, &st.IsolatedSince, &st.IsolatedUntil, &st.IsolatedBy, &st.IsolateActionID,
-		&st.Report, &st.ReportAt, &st.UpdatedAt); err != nil {
+		&st.Report, &st.ReportAt, &st.AllowList, &st.AllowVersion, &st.UpdatedAt); err != nil {
 		return nil, err
 	}
 	st.Blocked, st.Isolated = blocked != 0, isolated != 0
@@ -407,6 +417,11 @@ func (r *responseStore) SaveResponseReport(deviceID, report, at string) error {
 	}
 	_, err = r.b.exec(`INSERT INTO device_response_state (device_id, report, report_at, updated_at) VALUES (?, ?, ?, ?)
 		ON CONFLICT (device_id) DO UPDATE SET report = excluded.report, report_at = excluded.report_at`, deviceID, report, at, at)
+	return err
+}
+
+func (r *responseStore) SaveResponseAllowList(deviceID, list, version string) error {
+	_, err := r.b.exec(`UPDATE device_response_state SET allow_list = ?, allow_version = ? WHERE device_id = ?`, list, version, deviceID)
 	return err
 }
 

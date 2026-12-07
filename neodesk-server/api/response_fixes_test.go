@@ -210,3 +210,110 @@ func TestOpenActionsPerDeviceAreCapped(t *testing.T) {
 		t.Fatalf("lock past the cap: %v", err)
 	}
 }
+
+// Adoption only adds: a higher report without the block leaves the
+// server's block in force (and its who and action); a part the server
+// lacks is added with a fresh action id.
+func TestAdoptionNeverTakesAwayTheServersState(t *testing.T) {
+	d := newResponseDevice(t, CapResponseBlockSessions, CapResponseIsolate)
+	block, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions, By: "alice"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := d.srv.response.adopted.Load()
+	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 2, "outcome": "done", "blocked": false, "isolated": false}})
+	st, _ := d.srv.db.Response().GetResponseState(d.id)
+	if !st.Blocked || st.BlockedBy != "alice" || st.BlockActionID != block.ActionID || st.Revision != 3 {
+		t.Fatalf("a higher report took the block away: %+v", st)
+	}
+	if n := d.srv.response.adopted.Load() - before; n != 0 {
+		t.Fatalf("an adoption that changed nothing was announced %d times", n)
+	}
+	d.beat(t, map[string]any{"response_report": map[string]any{"v": 1, "revision": 5, "outcome": "done", "blocked": true,
+		"isolated": true, "confirmed": true}})
+	st, _ = d.srv.db.Response().GetResponseState(d.id)
+	if !st.Isolated || st.IsolatedBy != ResponseFoundOnDevice || len(st.IsolateActionID) != 32 || st.Revision != 6 || st.BlockActionID != block.ActionID {
+		t.Fatalf("adopted isolation %+v", st)
+	}
+	if n := d.srv.response.adopted.Load() - before; n != 1 {
+		t.Fatalf("adding a part was announced %d times, want 1", n)
+	}
+}
+
+// A client that registered a key but never sealed a heartbeat keeps the
+// plain disconnect path, marked unverified.
+func TestKeyedClientThatNeverSealedGetsDisconnect(t *testing.T) {
+	srv, id, uuid, _, _, _ := newConnectionModeFixture(t)
+	d := &responseDevice{srv: srv, id: id, uuid: uuid}
+	if p, _ := srv.db.GetPeer(id); p == nil || len(p.PK) == 0 {
+		t.Fatal("the fixture's device has no key")
+	}
+	plainBeat(t, d, map[string]any{"conns": []int{3}})
+	a, err := srv.IssueResponse(ResponseRequest{DeviceID: id, Kind: db.ResponseEndSessions})
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := json.Marshal(plainBeat(t, d, map[string]any{"conns": []int{3}})["disconnect"])
+	if string(raw) != "[3]" {
+		t.Fatalf("disconnect %s, want [3]", raw)
+	}
+	plainBeat(t, d, nil)
+	if got := action(t, srv, a.ActionID); got.Status != db.ResponseDone || got.Result != `{"ended":1,"verified":false}` {
+		t.Fatalf("action %+v", got)
+	}
+}
+
+// The answer to a paused heartbeat carries the state like any other.
+func TestPausedAnswerCarriesTheState(t *testing.T) {
+	d := newResponseDevice(t, CapResponseBlockSessions)
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseBlockSessions}); err != nil {
+		t.Fatal(err)
+	}
+	st, _ := d.beat(t, map[string]any{"paused": true})["response_state"].(map[string]any)
+	if st == nil || st["block_sessions"] == nil {
+		t.Fatalf("paused answer without the state: %v", st)
+	}
+}
+
+// failingStates is a database whose response state can't be read.
+type failingStates struct{ db.Database }
+
+func (f failingStates) Response() db.ResponseStore { return failingStore{f.Database.Response()} }
+
+type failingStore struct{ db.ResponseStore }
+
+func (failingStore) GetResponseState(string) (*db.ResponseState, error) {
+	return nil, errors.New("disk on fire")
+}
+
+// A state that can't be read fails the heartbeat answer instead of a
+// sealed answer without it (which the device would count as a silent
+// server).
+func TestUnreadableStateFailsTheAnswer(t *testing.T) {
+	d := newResponseDevice(t, CapResponseIsolate)
+	d.srv.db = failingStates{d.srv.db}
+	d.seq++
+	payload := desktopIdentity(d.id, d.uuid, "")
+	payload["capabilities"] = []string{CapResponseIsolate}
+	resp := postHeartbeat(t, d.srv, d.id, d.uuid, sealClientHeartbeat(t, d.srv, d.id, d.priv, d.seq, payload, d.rpub))
+	if resp["neodesk_envelope"] != nil || resp["error"] != "response_state_unavailable" {
+		t.Fatalf("answer with an unreadable state: %v", resp)
+	}
+}
+
+// When the endpoints go away while a device is isolated, the last list
+// that was built goes out instead of failing the answer.
+func TestIsolationKeepsItsLastAllowList(t *testing.T) {
+	d := newResponseDevice(t, CapResponseIsolate)
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseIsolate}); err != nil {
+		t.Fatal(err)
+	}
+	first := d.beat(t, nil)["response_state"].(map[string]any)["isolation"].(map[string]any)["allow"].(map[string]any)
+	d.srv.SetResponseEndpoints(nil)
+	st, _ := d.beat(t, nil)["response_state"].(map[string]any)
+	iso, _ := st["isolation"].(map[string]any)
+	allow, _ := iso["allow"].(map[string]any)
+	if allow == nil || allow["version"] != first["version"] {
+		t.Fatalf("answer without endpoints: %v", st)
+	}
+}

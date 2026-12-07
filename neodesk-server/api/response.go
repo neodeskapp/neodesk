@@ -147,6 +147,8 @@ type responseRuntime struct {
 	nudger atomic.Pointer[nudgerHolder]
 	// endpoints gives the server's public endpoints (SetResponseEndpoints)
 	endpoints atomic.Pointer[func() (ResponseEndpoints, bool)]
+	// adopted counts the states taken from devices' reports
+	adopted atomic.Int64
 }
 
 // responseKeyFP is the fingerprint of a device's signing key the commands
@@ -693,10 +695,11 @@ const responseRevisionMax = 1 << 50
 
 // adoptReportedState takes the device's state as in force when its report
 // names a higher revision than the server has (a server restored from a
-// backup, a device deleted and added again): the block and isolation as
-// the device reports them, set by ResponseFoundOnDevice, at a revision
-// above the report's, so the device applies the server's next change. It
-// reports whether it took it.
+// backup, a device deleted and added again): a block or an isolation the
+// device reports and the server lacks is added, set by
+// ResponseFoundOnDevice with a fresh action id; nothing the server has is
+// taken away. The revision goes above the report's, so the device applies
+// the server's next change. It reports whether it moved the revision.
 func (s *Server) adoptReportedState(deviceID string, rep responseReport) bool {
 	if rep.Revision <= 0 || rep.Revision > responseRevisionMax {
 		return false
@@ -716,20 +719,35 @@ func (s *Server) adoptReportedState(deviceID string, rep responseReport) bool {
 		if prev >= rep.Revision {
 			return false
 		}
+		// Adoption only adds: a part the server has stays as it is (with
+		// its since, who and action); a part the device dropped ends only
+		// by a person's release or the device's released_by
 		now := responseTime(time.Now())
-		st.Blocked, st.BlockedSince, st.BlockedBy, st.BlockActionID = rep.Blocked, "", "", ""
-		if rep.Blocked {
-			st.BlockedSince, st.BlockedBy = reportedTime(rep.BlockedSince, now), ResponseFoundOnDevice
+		added := false
+		if rep.Blocked && !st.Blocked {
+			id, err := newResponseActionID()
+			if err != nil {
+				return false
+			}
+			st.Blocked, st.BlockedSince, st.BlockedBy, st.BlockActionID = true, reportedTime(rep.BlockedSince, now), ResponseFoundOnDevice, id
+			added = true
 		}
-		st.Isolated, st.IsolatedSince, st.IsolatedUntil, st.IsolatedBy, st.IsolateActionID = rep.Isolated, "", "", "", ""
-		if rep.Isolated {
-			st.IsolatedSince, st.IsolatedBy = reportedTime(rep.IsolatedSince, now), ResponseFoundOnDevice
+		if rep.Isolated && !st.Isolated {
+			id, err := newResponseActionID()
+			if err != nil {
+				return false
+			}
+			st.Isolated, st.IsolatedSince, st.IsolatedBy, st.IsolateActionID = true, reportedTime(rep.IsolatedSince, now), ResponseFoundOnDevice, id
+			st.IsolatedUntil = ""
 			if rep.IsolatedUntil != "" {
 				st.IsolatedUntil = reportedTime(rep.IsolatedUntil, "")
 			}
+			added = true
 		}
-		if orgID, err := s.db.GetDeviceOrgID(deviceID); err == nil {
-			st.OrgID = orgID
+		if added {
+			if orgID, err := s.db.GetDeviceOrgID(deviceID); err == nil {
+				st.OrgID = orgID
+			}
 		}
 		st.Revision, st.UpdatedAt = rep.Revision+1, now
 		if err := store.SaveResponseState(st, prev); errors.Is(err, db.ErrResponseStateChanged) {
@@ -737,7 +755,11 @@ func (s *Server) adoptReportedState(deviceID string, rep responseReport) bool {
 		} else if err != nil {
 			return false
 		}
-		s.responseAdopted(deviceID, st)
+		// Audit and event only when a part was added; otherwise the
+		// revision moves quietly
+		if added {
+			s.responseAdopted(deviceID, st)
+		}
 		return true
 	}
 	return false
@@ -755,6 +777,7 @@ func reportedTime(v, def string) string {
 
 // responseAdopted is told of a state taken from the device's report.
 func (s *Server) responseAdopted(deviceID string, st *db.ResponseState) {
+	s.response.adopted.Add(1)
 	log.Printf("[response] state of %s taken from the device: blocked %t, isolated %t, revision %d",
 		deviceID, st.Blocked, st.Isolated, st.Revision)
 }
@@ -797,6 +820,14 @@ func (s *Server) releasedOnDevice(deviceID string, rep responseReport) {
 // person: by the device (reason as released_by) or at its set time.
 func (s *Server) responseReleased(deviceID, part, reason string, revision int64) {
 	log.Printf("[response] %s of %s released (%s), revision %d", part, deviceID, reason, revision)
+}
+
+// hasSignedHeartbeats reports whether the device ever sent a verified
+// heartbeat: its verified identity is on record. Every client registers a
+// key with the signal server, so a key alone doesn't say it.
+func (s *Server) hasSignedHeartbeats(deviceID string) bool {
+	snap, err := s.db.GetTelemetrySnapshot(deviceID, db.VerifiedIdentityKind)
+	return err == nil && snap != nil && snap.Payload != ""
 }
 
 // noteConns takes the connection ids of the device's heartbeat and
@@ -912,11 +943,30 @@ type allowPort struct {
 
 // ResponseEndpoints are the server's public endpoints as devices are
 // configured with them: the API address, the ID server (a host, with or
-// without a port) and the relay (host:port).
+// without a port) and the relay (host:port). SetByAdmin says an
+// administrator named the ID server's host (a public host or server ID,
+// RELAY_SERVERS), APISetByAdmin the API address (the public API address,
+// or one derived from such a host).
 type ResponseEndpoints struct {
-	API      string
-	IDServer string
-	Relay    string
+	API           string
+	IDServer      string
+	Relay         string
+	SetByAdmin    bool
+	APISetByAdmin bool
+}
+
+// knownServerHost reports whether host can be a public endpoint of the
+// server in an allow list: never loopback, the unspecified address or
+// "localhost", and a name without a dot only when an administrator set it.
+func knownServerHost(host string, setByAdmin bool) bool {
+	host = strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(host), "["), "]")
+	if host == "" || strings.EqualFold(host, "localhost") {
+		return false
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		return !ip.IsLoopback() && !ip.IsUnspecified()
+	}
+	return setByAdmin || strings.Contains(host, ".")
 }
 
 // ErrResponseServerAddress is an isolation the server can't make safe:
@@ -984,11 +1034,11 @@ func (s *Server) responseAllowList(deviceID string) ([]allowEntry, string, error
 		return true
 	}
 	apiHost, apiPort, ok := urlHostPort(ep.API)
-	if !ok || !add("api", apiHost, allowPort{apiPort, "tcp"}) {
+	if !ok || !knownServerHost(apiHost, ep.APISetByAdmin) || !add("api", apiHost, allowPort{apiPort, "tcp"}) {
 		return nil, "", ErrResponseServerAddress
 	}
 	idHost, idPort := splitHostPortDefault(ep.IDServer, s.cfg.SignalPort)
-	if !add("signal", idHost, allowPort{idPort, "tcp"}, allowPort{idPort, "udp"}, allowPort{idPort - 1, "tcp"}, allowPort{idPort + 2, "tcp"}) {
+	if !knownServerHost(idHost, ep.SetByAdmin) || !add("signal", idHost, allowPort{idPort, "tcp"}, allowPort{idPort, "udp"}, allowPort{idPort - 1, "tcp"}, allowPort{idPort + 2, "tcp"}) {
 		return nil, "", ErrResponseServerAddress
 	}
 	for _, server := range s.cfg.GetRendezvousServers() {
@@ -1125,8 +1175,19 @@ func (s *Server) responseStateWire(deviceID string, signer []byte) (map[string]a
 	}
 	if st.Isolated {
 		entries, version, err := s.responseAllowList(deviceID)
-		if err != nil {
-			return nil, ErrResponseStateUnavailable
+		switch {
+		case err == nil && version != st.AllowVersion:
+			// Kept with the state, for when the endpoints go away
+			if raw, merr := json.Marshal(entries); merr == nil {
+				_ = s.db.Response().SaveResponseAllowList(deviceID, string(raw), version)
+			}
+		case err != nil:
+			// The last list that was built goes out instead; only a state
+			// that can't be read fails the answer
+			if st.AllowList == "" || json.Unmarshal([]byte(st.AllowList), &entries) != nil {
+				return nil, ErrResponseStateUnavailable
+			}
+			version = st.AllowVersion
 		}
 		var until any
 		if st.IsolatedUntil != "" {
