@@ -145,13 +145,24 @@ type Options struct {
 	// Resolve names the devices of a Wazuh alert rule's scope, as a
 	// maintenance window's scope is resolved; nil resolves none.
 	Resolve func(ctx context.Context, scope string) ([]string, error)
-	// Ticket opens the ticket of a Wazuh alert rule that asks for one,
-	// once per alert (t.AlertID); nil opens none.
-	Ticket func(ctx context.Context, t WazuhTicket) (int64, error)
-	// Pause pauses a rule until a person resumes it: the brake of a Wazuh
-	// alert rule (wazuh.go). Audit writes the server's own audit entry.
-	Pause func(ctx context.Context, ruleID int64) error
-	Audit func(ctx context.Context, action, details string)
+	// Ticket opens the ticket of a Wazuh alert rule that asks for one on
+	// the device, in one transaction with its key (alert_history.ticket_id,
+	// once per alert and rule) and with after, which queues the ticket's
+	// event and audit entry; a ticket the alert opened before is answered
+	// again and after isn't called. Nil opens none.
+	Ticket func(ctx context.Context, t WazuhTicket, deviceID string, after func(tx *store.Tx, ticketID int64) error) (int64, error)
+	// TicketEvent queues ticket.created of a ticket an alert opened, once
+	// (by its key).
+	TicketEvent func(ctx context.Context, ticketID int64) error
+	// DeviceNow reads the device of an imported Wazuh alert's row as it is
+	// when its ticket is opened (wazuh.Service.AlertDeviceNow): ok is false
+	// when the row or its link went or no longer fits.
+	DeviceNow func(ctx context.Context, wazuhRow int64) (deviceID string, ok bool, err error)
+	// Paused hears that the brake paused a rule (wazuh.go), after the
+	// transaction: the maintenance gate reads its pauses again. Audit
+	// writes the server's own audit entry.
+	Paused func(ctx context.Context, ruleID int64)
+	Audit  func(ctx context.Context, action, details string) error
 }
 
 // Gate decides what happens to an alert that is due.

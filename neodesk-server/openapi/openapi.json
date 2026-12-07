@@ -1724,6 +1724,10 @@
              "org_id": {
               "type": "string",
               "description": "The organization of an alert raised from another system. Left out where source is, and when it has none"
+             },
+             "ticket_id": {
+              "type": "integer",
+              "description": "The ticket the alert's rule opened for it (a Wazuh alert rule with open_ticket), one per alert and rule. Left out when there is none"
              }
             }
            }
@@ -2205,9 +2209,9 @@
             "type": "boolean",
             "description": "An alert the rule sends opens a ticket on its device; an alert without a device opens nothing"
            },
-           "brake_per_hour": {
+           "brake_per_hour_count": {
             "type": "integer",
-            "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself, writes alert_rule_paused to the audit log and raises one alert about that; a person unpauses it"
+            "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself with no end (paused_by brake), writes alert_rule_paused to the audit log and raises one alert about that; a person resumes it"
            }
           }
          },
@@ -2538,9 +2542,9 @@
             "type": "boolean",
             "description": "An alert the rule sends opens a ticket on its device; an alert without a device opens nothing"
            },
-           "brake_per_hour": {
+           "brake_per_hour_count": {
             "type": "integer",
-            "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself, writes alert_rule_paused to the audit log and raises one alert about that; a person unpauses it"
+            "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself with no end (paused_by brake), writes alert_rule_paused to the audit log and raises one alert about that; a person resumes it"
            }
           }
          },
@@ -113938,9 +113942,9 @@
         "type": "boolean",
         "description": "An alert the rule sends opens a ticket on its device; an alert without a device opens nothing"
        },
-       "brake_per_hour": {
+       "brake_per_hour_count": {
         "type": "integer",
-        "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself, writes alert_rule_paused to the audit log and raises one alert about that; a person unpauses it"
+        "description": "How many alerts the rule may raise within an hour, 1 to 10000, 60 by default. Above it the rule pauses itself with no end (paused_by brake), writes alert_rule_paused to the audit log and raises one alert about that; a person resumes it"
        }
       }
      },
@@ -126005,8 +126009,12 @@
       "type": "string"
      },
      "ends_at": {
-      "type": "string",
-      "format": "date-time"
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When the pause or mute ends; null for a pause with no end, which lasts until a person resumes the rule (the brake of a Wazuh alert rule, created_by brake)"
      },
      "created_by": {
       "type": "string"

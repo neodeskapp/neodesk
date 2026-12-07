@@ -28,16 +28,16 @@ func TestWazuhRuleRoutes(t *testing.T) {
 		got := do("POST", "/api/automation/rules", `{"name":"SSH","condition_type":"wazuh_alert","condition_value":3,"severity":"critical",
 			"wazuh":{"min_level":10,"groups":["sshd","sshd"],"mitre_ids":["T1110"],"unlinked":true,"open_ticket":true}}`)
 		if got.Status != 201 || !strings.Contains(got.Body, `"condition_op":"gte"`) || !strings.Contains(got.Body, `"condition_value":10`) ||
-			!strings.Contains(got.Body, `"wazuh":{"min_level":10,"groups":["sshd"],"rule_ids":[],"mitre_ids":["T1110"],"devices":"","connection_id":"","unlinked":true,"neodesk_events":false,"open_ticket":true,"brake_per_hour":60}`) {
+			!strings.Contains(got.Body, `"wazuh":{"min_level":10,"groups":["sshd"],"rule_ids":[],"mitre_ids":["T1110"],"devices":"","connection_id":"","unlinked":true,"neodesk_events":false,"open_ticket":true,"brake_per_hour_count":60}`) {
 			t.Fatalf("new rule: %d %s", got.Status, got.Body)
 		}
-		got = do("PATCH", "/api/automation/rules/1", `{"wazuh":{"min_level":12,"rule_ids":["5763"],"brake_per_hour":20}}`)
+		got = do("PATCH", "/api/automation/rules/1", `{"wazuh":{"min_level":12,"rule_ids":["5763"],"brake_per_hour_count":20}}`)
 		if got.Status != 200 {
 			t.Fatalf("change: %d %s", got.Status, got.Body)
 		}
 		got = do("GET", "/api/automation/rules/1", "")
 		if !strings.Contains(got.Body, `"condition_value":12`) || !strings.Contains(got.Body, `"min_level":12,"groups":["sshd"],"rule_ids":["5763"]`) ||
-			!strings.Contains(got.Body, `"open_ticket":true,"brake_per_hour":20`) {
+			!strings.Contains(got.Body, `"open_ticket":true,"brake_per_hour_count":20`) {
 			t.Fatalf("after the change: %s", got.Body)
 		}
 		if list := do("GET", "/api/automation/rules", ""); !strings.Contains(list.Body, `"rule_ids":["5763"]`) {
@@ -51,8 +51,8 @@ func TestWazuhRuleRoutes(t *testing.T) {
 			{"POST", "/api/automation/rules", `{"name":"R","condition_type":"wazuh_alert","wazuh":[1]}`},
 			{"POST", "/api/automation/rules", `{"name":"R","condition_type":"cpu_usage","wazuh":{}}`},
 			{"PATCH", "/api/automation/rules/1", `{"wazuh":{"rule_ids":["abc"]}}`},
-			{"PATCH", "/api/automation/rules/1", `{"wazuh":{"brake_per_hour":0}}`},
-			{"POST", "/api/automation/rules", `{"name":"R","condition_type":"wazuh_alert","wazuh":{"brake_per_hour":10001}}`},
+			{"PATCH", "/api/automation/rules/1", `{"wazuh":{"brake_per_hour_count":0}}`},
+			{"POST", "/api/automation/rules", `{"name":"R","condition_type":"wazuh_alert","wazuh":{"brake_per_hour_count":10001}}`},
 		} {
 			if got := do(c.method, c.path, c.body); got.Status != 400 || !strings.Contains(got.Body, "Invalid wazuh") {
 				t.Errorf("%s: %d %s", c.body, got.Status, got.Body)
@@ -85,6 +85,38 @@ func TestWazuhRuleRoutes(t *testing.T) {
 		}
 		if got := do("GET", "/api/automation/rules/1", ""); strings.Contains(got.Body, `"wazuh"`) {
 			t.Errorf("a custom rule answers wazuh: %s", got.Body)
+		}
+	})
+}
+
+// A rule the brake paused has a pause with no end: the rules list says
+// paused_by brake with pause_ends_at null, and the paused rules list it
+// with ends_at null, until a person resumes it.
+func TestBrakePauseShowsWithoutAnEnd(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := replay.NewWorldWithAPI(t, db, nil, nil, fieldDevices)
+		do := func(method, path string) replay.Answer {
+			return w.Do(replay.Request{Role: "admin", Method: method, Path: path})
+		}
+		if got := w.Do(replay.Request{Role: "admin", Method: "POST", Path: "/api/automation/rules",
+			Body: replay.Text(`{"name":"SSH","condition_type":"wazuh_alert","wazuh":{"min_level":10}}`)}); got.Status != 201 {
+			t.Fatalf("rule: %d %s", got.Status, got.Body)
+		}
+		if _, err := db.Exec(t.Context(), `INSERT INTO maintenance_snoozes (id, rule_id, device_id, until_ms, created_by, created_by_id, created_ms)
+			VALUES ('sz_brake_1', 1, '', 0, 'brake', 0, 1)`); err != nil {
+			t.Fatal(err)
+		}
+		if got := do("GET", "/api/automation/rules"); !strings.Contains(got.Body, `"pause_ends_at":null,"paused_by":"brake"`) {
+			t.Fatalf("rules: %s", got.Body)
+		}
+		if got := do("GET", "/api/automation/snoozes"); !strings.Contains(got.Body, `"ends_at":null`) || !strings.Contains(got.Body, `"created_by":"brake"`) {
+			t.Fatalf("snoozes: %s", got.Body)
+		}
+		if got := do("DELETE", "/api/automation/rules/1/pause"); got.Status != 200 {
+			t.Fatalf("resume: %d %s", got.Status, got.Body)
+		}
+		if got := do("GET", "/api/automation/rules"); strings.Contains(got.Body, `"paused_by"`) {
+			t.Fatalf("after the resume: %s", got.Body)
 		}
 	})
 }

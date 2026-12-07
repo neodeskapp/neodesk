@@ -247,12 +247,17 @@ Pilot or Production assignment, bound to the enrolled device's signing
 key. The groups' release pins are stored in `settings`.
 
 Last in both orders come the alerts from Wazuh (package `console/alerts`):
-the columns `source`, `external_id`, `org_id` and `work` of `alert_history` (see
-Added columns), `run indexes_alert_sources` and `create alert_rule_wazuh`.
-`alert_rule_wazuh` holds what an alert rule of the type `wazuh_alert`
-matches (lowest level, rule groups, rule ids, MITRE ids, devices as a
-scope, a connection, and the switches for unlinked agents, NeoDesk's own
-events, tickets and the brake), one row per rule; it goes with its rule.
+the columns `source`, `external_id`, `org_id` and `ticket_id` of
+`alert_history` (see Added columns), `run indexes_alert_sources`, `create
+alert_rule_wazuh` and `create alert_work`. `alert_rule_wazuh` holds what an
+alert rule of the type `wazuh_alert` matches (lowest level, rule groups,
+rule ids, MITRE ids, devices as a scope, a connection, and the switches for
+unlinked agents, NeoDesk's own events, tickets and the brake), one row per
+rule; it goes with its rule. `ticket_id` is the ticket the rule opened for
+the alert, unique, so an alert and rule open one ticket. `alert_work` holds
+what an alert raised from Wazuh still has to send, one row per step (its
+event, its ticket, the ticket's event, an audit entry), with its tries and
+whether it gave up.
 
 On PostgreSQL five groups of indexes are created apart from their tables, at
 the place Node created them, and on both databases the indexes of the
@@ -265,7 +270,7 @@ alerts from other systems:
 | `run indexes_agent_bundles` | `idx_agent_bundles_bundle_id`, `idx_agent_bundles_hash` | `IF NOT EXISTS` | with the table | after the three agent_bundles columns | 4642-4643 |
 | `run indexes_agent_bundle_builds` | `idx_agent_bundle_builds_hash`, `idx_agent_bundle_builds_status` | `IF NOT EXISTS` | with the table | after the five agent_bundle_builds columns | 4731-4732 |
 | `run indexes_agent_templates` | `idx_agent_templates_token` | `IF NOT EXISTS` | with the table | after the two agent_templates columns | 4632 of 3.5.264 |
-| `run indexes_alert_sources` | `idx_alert_history_external` (unique on `rule_id`, `external_id` where `external_id` is set), `idx_alert_history_org`, `idx_alert_history_work` | `IF NOT EXISTS` | after `alert_history.work` | after `alert_history.work` | not in Node |
+| `run indexes_alert_sources` | `idx_alert_history_external` (unique on `rule_id`, `external_id` where `external_id` is set), `idx_alert_history_org`, `idx_alert_history_ticket` (unique on `ticket_id` where it is set) | `IF NOT EXISTS` | after `alert_history.ticket_id` | after `alert_history.ticket_id` | not in Node |
 
 ### Added columns
 
@@ -322,7 +327,7 @@ and does not have the column. Existing rows get the column's default.
 | `add alert_history.source` | `TEXT DEFAULT NULL` | same | after `device_field_defs.kept_by` | after `device_field_defs.kept_by` | not in Node: the system an alert was raised from, `wazuh` for a Wazuh alert rule; NULL for the alerts of NeoDesk's own rules |
 | `add alert_history.external_id` | `TEXT DEFAULT NULL` | same | after `alert_history.source` | after `alert_history.source` | not in Node: the alert's id in that system (a Wazuh alert: `wazuh\|<connection>\|<agent>\|<manager>\|<alert id>`), unique per rule through `idx_alert_history_external`, so an alert is raised once by a rule |
 | `add alert_history.org_id` | `TEXT DEFAULT NULL` | same | after `alert_history.external_id` | after `alert_history.external_id` | not in Node: the organization of an alert raised from another system, written with the row |
-| `add alert_history.work` | `TEXT DEFAULT NULL` | same | after `alert_history.org_id` | after `alert_history.org_id` | not in Node: what an alert raised from Wazuh still has to send (the event, the ticket), written with the row and cleared once done; NULL for everything else |
+| `add alert_history.ticket_id` | `INTEGER DEFAULT NULL` | same | after `alert_history.org_id` | after `alert_history.org_id` | not in Node: the ticket a Wazuh alert rule opened for the alert, set in the transaction that opens it; NULL for everything else |
 
 `users.disabled` marks an account that may not sign in and whose tokens are
 refused; the row and its history stay. Every account that is there when the

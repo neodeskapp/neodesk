@@ -280,8 +280,8 @@ var laterColumns = []laterColumn{
 		`type=text notnull=false default=<none> identity="" generated=""`, "NULL", "NULL", "source TEXT DEFAULT NULL"},
 	{"alert_history", "org_id", "type=TEXT notnull=0 default=NULL pk=0", "org_id TEXT DEFAULT NULL",
 		`type=text notnull=false default=<none> identity="" generated=""`, "NULL", "NULL", "external_id TEXT DEFAULT NULL"},
-	{"alert_history", "work", "type=TEXT notnull=0 default=NULL pk=0", "work TEXT DEFAULT NULL",
-		`type=text notnull=false default=<none> identity="" generated=""`, "NULL", "NULL", "org_id TEXT DEFAULT NULL"},
+	{"alert_history", "ticket_id", "type=INTEGER notnull=0 default=NULL pk=0", "ticket_id INTEGER DEFAULT NULL",
+		`type=integer notnull=false default=<none> identity="" generated=""`, "NULL", "NULL", "org_id TEXT DEFAULT NULL"},
 }
 
 // withLaterRows is a snapshot's rows as Migrate leaves them: every row of
@@ -310,9 +310,9 @@ var laterIndexes = []struct{ key, sqlite, postgres string }{
 	{"alert_history.idx_alert_history_org",
 		"unique=0 origin=c partial=1 columns=(org_id) sql=CREATE INDEX idx_alert_history_org ON alert_history (org_id) WHERE org_id IS NOT NULL",
 		"CREATE INDEX idx_alert_history_org ON alert_history USING btree (org_id) WHERE (org_id IS NOT NULL)"},
-	{"alert_history.idx_alert_history_work",
-		"unique=0 origin=c partial=1 columns=(id) sql=CREATE INDEX idx_alert_history_work ON alert_history (id) WHERE work IS NOT NULL",
-		"CREATE INDEX idx_alert_history_work ON alert_history USING btree (id) WHERE (work IS NOT NULL)"},
+	{"alert_history.idx_alert_history_ticket",
+		"unique=1 origin=c partial=1 columns=(ticket_id) sql=CREATE UNIQUE INDEX idx_alert_history_ticket ON alert_history (ticket_id) WHERE ticket_id IS NOT NULL",
+		"CREATE UNIQUE INDEX idx_alert_history_ticket ON alert_history USING btree (ticket_id) WHERE (ticket_id IS NOT NULL)"},
 }
 
 // withLater is the catalog of a database as the Go console leaves it with

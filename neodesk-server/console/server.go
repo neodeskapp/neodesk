@@ -670,10 +670,12 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		DateFieldsLease: lease(kit.LeaseDateFieldAlerts),
 		// the rules on Wazuh alerts pick devices as maintenance windows do,
 		// and can open a ticket on the device
-		Resolve: s.deps.Maintenance.Resolve,
-		Ticket:  s.openAlertTicket,
-		Pause:   s.pauseAlertRule,
-		Audit:   s.serverAudit,
+		Resolve:     s.deps.Maintenance.Resolve,
+		Ticket:      s.openAlertTicket,
+		TicketEvent: s.alertTicketEvent,
+		DeviceNow:   s.wazuhDeviceNow,
+		Paused:      s.alertRulePaused,
+		Audit:       s.serverAudit,
 	})
 	s.jobs.Add("alert engine", func(ctx context.Context) {
 		<-ctx.Done()
@@ -790,6 +792,12 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// The imported alerts go to the alert rules of the type wazuh_alert;
 	// the first import makes the default rule
 	s.deps.Wazuh.SetAlertRaiser(wazuhRaiser{s: s})
+	// What alerts raised from Wazuh still have to send (their events,
+	// tickets and audit entries), every few seconds, on the instance that
+	// reads the alerts
+	s.jobs.Add("wazuh alert work", func(ctx context.Context) {
+		s.deps.Alerts.RunWazuhWork(ctx, 3*time.Second, lease(kit.LeaseWazuhSync))
+	})
 	// Each connection's alerts every 15 seconds, and their retention
 	s.jobs.Add("wazuh alerts", s.deps.Wazuh.RunAlertImport)
 	s.jobs.Add("wazuh alert retention", s.deps.Wazuh.RunAlertRetention)

@@ -16,7 +16,7 @@ import (
 // for the alerts NeoDesk imports from Wazuh. What it matches comes in the
 // member wazuh of the body: {min_level, groups, rule_ids, mitre_ids,
 // devices, connection_id, unlinked, neodesk_events, open_ticket,
-// brake_per_hour}, kept in alert_rule_wazuh, and the rule's answers carry
+// brake_per_hour_count}, kept in alert_rule_wazuh, and the rule's answers carry
 // it. min_level is also the rule's condition_value (the comparison gte),
 // so the rules list shows it.
 // A member left out keeps its stored value (7, 60 and empty on a new
@@ -34,7 +34,7 @@ type wazuhInput struct {
 	Unlinked      *bool     `json:"unlinked"`
 	NeoDeskEvents *bool     `json:"neodesk_events"`
 	OpenTicket    *bool     `json:"open_ticket"`
-	BrakePerHour  *int      `json:"brake_per_hour"`
+	BrakePerHour  *int      `json:"brake_per_hour_count"`
 }
 
 // defaultWazuhPart is a new rule's part before its member is applied.
@@ -54,7 +54,7 @@ func wazuhOf(body middleware.JSONObject, part alerts.WazuhRule) (alerts.WazuhRul
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	if raw[0] != '{' || dec.Decode(&in) != nil {
-		return part, "Invalid wazuh: an object with min_level, groups, rule_ids, mitre_ids, devices, connection_id, unlinked, neodesk_events, open_ticket and brake_per_hour"
+		return part, "Invalid wazuh: an object with min_level, groups, rule_ids, mitre_ids, devices, connection_id, unlinked, neodesk_events, open_ticket and brake_per_hour_count"
 	}
 	if in.MinLevel != nil {
 		part.MinLevel = *in.MinLevel
