@@ -148,3 +148,20 @@ func TestBlockRefusesTheAPIsFileTelemetry(t *testing.T) {
 		}
 	}
 }
+
+// A response command's outer expires_at is the sealed args' value, in the
+// same form.
+func TestResponseCommandsOuterExpiryIsTheSealedOne(t *testing.T) {
+	d := newResponseDevice(t, CapResponseLockScreen)
+	if _, err := d.srv.IssueResponse(ResponseRequest{DeviceID: d.id, Kind: db.ResponseLockScreen}); err != nil {
+		t.Fatal(err)
+	}
+	cmds := commandsOf(d.beat(t, nil), "response.lock_screen")
+	if len(cmds) != 1 {
+		t.Fatalf("commands %v", cmds)
+	}
+	args, _ := cmds[0]["args"].(map[string]any)
+	if cmds[0]["expires_at"] == nil || cmds[0]["expires_at"] != args["expires_at"] {
+		t.Fatalf("outer expires_at %v, sealed %v", cmds[0]["expires_at"], args["expires_at"])
+	}
+}

@@ -302,7 +302,8 @@ func (s *Server) issueResponseCommand(action *db.ResponseAction, req ResponseReq
 		own = map[string]any{"title": title, "text": text, "wait_seconds": waitSeconds}
 		wait = responseMessageWait
 	}
-	expires := now.Add(wait)
+	// Whole seconds, as the queue stores the command's expiry
+	expires := now.Add(wait).Truncate(time.Second)
 	action.ExpiresAt = expires.Format(time.RFC3339Nano)
 	ownJSON, _ := json.Marshal(own)
 	action.Args = string(ownJSON)
@@ -504,6 +505,10 @@ func (s *Server) responseCommands(deviceID string, commands []queuedTelemetryCom
 			continue
 		}
 		c.Args = raw
+		// The outer expiry in the sealed args' form, so the two never differ
+		if expires, ok := args["expires_at"].(string); ok && expires != "" {
+			c.Expires = expires
+		}
 		out = append(out, c)
 	}
 	return out
