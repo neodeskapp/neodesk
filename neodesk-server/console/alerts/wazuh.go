@@ -273,9 +273,12 @@ func (a WazuhAlert) ruleKey() string { return a.agentKey() + "r" + a.RuleID + "|
 // WazuhHeld says which rule's cooldown held an imported alert back, and
 // how long after that rule's last alert for the same device (or agent)
 // and Wazuh rule.
+// RaisedBy names the first rule that raised an alert from it: then no
+// cooldown held it back, whatever another rule's cooldown did.
 type WazuhHeld struct {
 	RuleName string
 	AfterMS  int64
+	RaisedBy string
 }
 
 // WazuhTicket is the ticket a rule opens for an alert it sent: AlertID is
@@ -367,10 +370,16 @@ func (e *Engine) RaiseWazuh(ctx context.Context, list []WazuhAlert) (int, error)
 }
 
 // RaiseWazuhHeld is RaiseWazuh that also answers, by the alerts' RowID,
-// the ones a rule's cooldown held back (the first such rule).
+// the first rule that raised an alert from one, or else the first rule
+// whose cooldown held it back.
 func (e *Engine) RaiseWazuhHeld(ctx context.Context, list []WazuhAlert) (int, map[int64]WazuhHeld, error) {
 	held := map[int64]WazuhHeld{}
 	n, err := e.raiseWazuhList(ctx, list, held)
+	for row, h := range held {
+		if h.RaisedBy != "" {
+			held[row] = WazuhHeld{RaisedBy: h.RaisedBy}
+		}
+	}
 	return n, held, err
 }
 
@@ -434,6 +443,11 @@ func (e *Engine) raiseWazuhList(ctx context.Context, list []WazuhAlert, held map
 			}
 			if !ok {
 				continue
+			}
+			if h := held[a.RowID]; h.RaisedBy == "" {
+				var t texts
+				h.RaisedBy = t.of(rule.Name)
+				held[a.RowID] = h
 			}
 			raised++
 			if stop, err := e.brake(ctx, rule, wr); err != nil {

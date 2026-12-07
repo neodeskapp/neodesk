@@ -42,3 +42,25 @@ func TestAlertHeldBackByACooldownSaysSo(t *testing.T) {
 		}
 	})
 }
+
+// A row a rule raised an alert from names that rule, not a cooldown.
+func TestAlertRaisedByARuleSaysWhich(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		af := newAlertFleet(t, db, ScopeServer, "")
+		af.exec(`UPDATE wazuh_connections SET request_budget = 300 WHERE id = ?`, af.c.ID)
+		af.switchOn(0)
+		af.poll()
+		af.raiser.hold = map[string]HeldBack{"5712": {RaisedBy: "Wazuh alert of level 12 or higher"}}
+		af.idx.add(alertDoc(af.now.Add(time.Second), "master", "21.1", "101", 12, "5712"))
+		if res := af.poll(); res.Handed != 1 {
+			t.Fatalf("poll: %+v", res)
+		}
+		rows := af.rows()
+		if len(rows) != 1 {
+			t.Fatalf("%d rows", len(rows))
+		}
+		if v := alertView(rows[0], ""); v.RaisedBy != "Wazuh alert of level 12 or higher" || v.HeldBack != nil {
+			t.Fatalf("raised row: by %q, held %+v", v.RaisedBy, v.HeldBack)
+		}
+	})
+}

@@ -36,7 +36,7 @@ func (r wazuhRaiser) RaiseWazuh(ctx context.Context, list []wazuh.ImportedAlert)
 		if rows == nil {
 			rows = map[int64]wazuh.HeldBack{}
 		}
-		rows[row] = wazuh.HeldBack{RuleName: h.RuleName, AfterMS: h.AfterMS}
+		rows[row] = wazuh.HeldBack{RuleName: h.RuleName, AfterMS: h.AfterMS, RaisedBy: h.RaisedBy}
 	}
 	return n, rows, err
 }

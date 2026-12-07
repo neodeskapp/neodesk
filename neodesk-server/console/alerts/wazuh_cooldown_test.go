@@ -65,3 +65,26 @@ func TestWazuhAlertNamesTheDeviceAndKeepsItsReading(t *testing.T) {
 		}
 	})
 }
+
+// Two rules on one alert: one raises, the other is in its cooldown. The
+// row names the rule that raised; it isn't "held back".
+func TestWazuhRaisedByOneRuleIsNotHeldBack(t *testing.T) {
+	eachWazuhWorld(t, func(t *testing.T, w *wazuhWorld) {
+		// The rule in its cooldown comes first, so it is asked first
+		w.rule(WazuhRule{MinLevel: 5}, nil)
+		w.rule(WazuhRule{MinLevel: 12}, nil)
+		first := wazuhAlert("3.1", "100000001", 10)
+		if n := w.raise(first); n != 1 {
+			t.Fatalf("the level-10 alert raised %d, want 1 (the low rule)", n)
+		}
+		high := wazuhAlert("3.2", "100000001", 12)
+		high.RowID = 77
+		n, held, err := w.engine.RaiseWazuhHeld(context.Background(), []WazuhAlert{high})
+		if err != nil || n != 1 {
+			t.Fatalf("the level-12 alert raised %d (%v), want 1 (the high rule)", n, err)
+		}
+		if h := held[77]; h.RaisedBy == "" || h.RuleName != "" || h.AfterMS != 0 {
+			t.Fatalf("row of an alert one rule raised: %+v, want the raising rule only", h)
+		}
+	})
+}
