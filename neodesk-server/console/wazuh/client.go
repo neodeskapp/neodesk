@@ -60,9 +60,9 @@ type Client interface {
 	ReadIndex(ctx context.Context, p IndexPattern) (IndexAccess, error)
 
 	DeviceStateAvailable(v Version, kind string) bool
-	VulnerabilitySummary(context.Context, []stateAgent) (map[string]VulnerabilityState, error)
+	VulnerabilitySummary(context.Context, string, []stateAgent) (map[string]VulnerabilityState, error)
 	SCASummary(context.Context, stateAgent) (SCAState, error)
-	InventorySummary(context.Context, Version, []stateAgent) (map[string]InventoryState, error)
+	InventorySummary(context.Context, Version, string, []stateAgent) (map[string]InventoryState, error)
 
 	// SetUp creates or repairs, with an admin login it does not keep,
 	// the objects of plan on the sides the login names. It writes nothing
@@ -212,6 +212,7 @@ type Info struct {
 // Cluster is whether Wazuh runs as a cluster, and its name and the
 // answering node when it does.
 type Cluster struct {
+	Known   bool   `json:"-"`
 	Enabled bool   `json:"enabled"`
 	Running bool   `json:"running"`
 	Name    string `json:"name"`

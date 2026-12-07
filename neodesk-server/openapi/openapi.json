@@ -124984,7 +124984,7 @@
     "properties": {
      "id": {
       "type": "string",
-      "description": "The CVE identifier"
+      "description": "The vulnerability identifier from Wazuh"
      },
      "score": {
       "type": "number",
@@ -125035,7 +125035,7 @@
         "type": "null"
        }
       ],
-      "description": "The highest-scoring CVE, if any"
+      "description": "The highest-scoring finding, if any"
      },
      "last_detection_at": {
       "type": [
@@ -125115,7 +125115,7 @@
        "number",
        "null"
       ],
-      "description": "Lowest score among current policies, or null before a scan",
+      "description": "Lowest score among the scanned policies in this answer, or null before a scan",
       "minimum": 0,
       "maximum": 100
      },
@@ -125129,16 +125129,21 @@
      },
      "policies": {
       "type": "array",
-      "description": "Scanned policies",
+      "description": "The first 64 policies in Wazuh’s order",
       "items": {
        "$ref": "#/components/schemas/WazuhSCAPolicy"
       }
+     },
+     "policies_truncated": {
+      "type": "boolean",
+      "description": "Whether Wazuh has more policies than this answer includes"
      }
     },
     "required": [
      "score",
      "last_scan_at",
-     "policies"
+     "policies",
+     "policies_truncated"
     ]
    },
    "WazuhInventoryState": {
@@ -125228,6 +125233,7 @@
        "sync_disabled",
        "no_indexer_login",
        "version_unknown",
+       "manager_unknown",
        "unsupported_version",
        "manager_agent",
        "index_missing",
@@ -125262,6 +125268,7 @@
        "sync_disabled",
        "no_indexer_login",
        "version_unknown",
+       "manager_unknown",
        "unsupported_version",
        "manager_agent",
        "index_missing",
@@ -125296,6 +125303,7 @@
        "sync_disabled",
        "no_indexer_login",
        "version_unknown",
+       "manager_unknown",
        "unsupported_version",
        "manager_agent",
        "index_missing",
@@ -125321,7 +125329,42 @@
     "properties": {
      "state": {
       "type": "string",
-      "description": "Availability or result of the last sync"
+      "description": "Availability of this reader’s state"
+     },
+     "last_complete_round_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "When the reader last finished a round over its eligible links, in UTC, or null",
+      "format": "date-time"
+     },
+     "agents_with_state": {
+      "type": "integer",
+      "description": "Eligible linked agents with an observation",
+      "minimum": 0
+     },
+     "agents_waiting": {
+      "type": "integer",
+      "description": "Eligible linked agents still waiting for a first observation",
+      "minimum": 0
+     },
+     "last_error": {
+      "type": "string",
+      "description": "Most recent error even if subsequent batches succeeded, or empty"
+     },
+     "last_error_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Time of the most recent error in UTC, or null",
+      "format": "date-time"
+     },
+     "reduced_page_size": {
+      "type": "integer",
+      "description": "Current agent page size when reduced after a failed indexer read",
+      "minimum": 1
      },
      "last_run_at": {
       "type": [
@@ -125331,32 +125374,20 @@
       "description": "Start of the last sync batch in UTC, or null",
       "format": "date-time"
      },
-     "last_success_at": {
-      "type": [
-       "string",
-       "null"
-      ],
-      "description": "Time of the last successful batch in UTC, or null",
-      "format": "date-time"
-     },
-     "duration_ms": {
+     "last_run_duration_ms": {
       "type": "integer",
       "description": "Duration of the last batch in milliseconds",
       "minimum": 0
      },
-     "device_count": {
+     "last_run_agent_count": {
       "type": "integer",
-      "description": "Linked devices updated by the last batch",
+      "description": "Linked agents updated by the last batch",
       "minimum": 0
      },
-     "request_count": {
+     "last_run_request_count": {
       "type": "integer",
       "description": "HTTP requests in the last batch, including sign-ins",
       "minimum": 0
-     },
-     "error": {
-      "type": "string",
-      "description": "Error from the last batch, or empty"
      },
      "running": {
       "type": "boolean",
@@ -125365,12 +125396,15 @@
     },
     "required": [
      "state",
+     "last_complete_round_at",
+     "agents_with_state",
+     "agents_waiting",
+     "last_error",
+     "last_error_at",
      "last_run_at",
-     "last_success_at",
-     "duration_ms",
-     "device_count",
-     "request_count",
-     "error",
+     "last_run_duration_ms",
+     "last_run_agent_count",
+     "last_run_request_count",
      "running"
     ]
    },

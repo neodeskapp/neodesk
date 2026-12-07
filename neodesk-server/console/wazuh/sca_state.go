@@ -3,6 +3,7 @@ package wazuh
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
@@ -10,6 +11,9 @@ import (
 )
 
 const scaEvery = 24 * time.Hour
+
+// Older rows only recorded the attempt time.
+const scaDueSQL = "COALESCE(NULLIF(a.sca_due_ms, 0), NULLIF(a.sca_attempt_ms, 0) + 86400000, 0)"
 
 type SCAPolicy struct {
 	ID            string          `json:"id"`
@@ -23,9 +27,10 @@ type SCAPolicy struct {
 
 type SCAState struct {
 	// Score is the lowest score among current policies, or null before a scan.
-	Score     *float64        `json:"score"`
-	ScannedAt httpx.MilliTime `json:"last_scan_at"`
-	Policies  []SCAPolicy     `json:"policies"`
+	Score             *float64        `json:"score"`
+	ScannedAt         httpx.MilliTime `json:"last_scan_at"`
+	Policies          []SCAPolicy     `json:"policies"`
+	PoliciesTruncated bool            `json:"policies_truncated"`
 }
 
 // reserveSCA records the daily attempt before any request can go out.
@@ -37,9 +42,9 @@ func (s *Service) reserveSCA(ctx context.Context, run *syncRun, t stateTarget, n
 		if err := run.guard(ctx, tx); err != nil {
 			return err
 		}
-		r, err := tx.Exec(ctx, `UPDATE wazuh_agents SET sca_attempt_ms = ? WHERE connection_id = ? AND agent_id = ?
+		r, err := tx.Exec(ctx, `UPDATE wazuh_agents AS a SET sca_attempt_ms = ?, sca_due_ms = ? WHERE connection_id = ? AND agent_id = ?
 			AND row_key = ? AND rev = ? AND gone_ms = 0 AND missed = 0 AND device_id = ?
-			AND sca_attempt_ms <= ?`, now, run.connID, t.agentID, t.rowKey, t.rev, t.device.ID, now-scaEvery.Milliseconds())
+			AND `+scaDueSQL+` <= ?`, now, now+scaEvery.Milliseconds(), run.connID, t.agentID, t.rowKey, t.rev, t.device.ID, now)
 		if err != nil {
 			return err
 		}
@@ -82,9 +87,14 @@ func (s *Service) runSCA(ctx context.Context) {
 
 func (s *Service) syncSCAState(ctx context.Context, c *Connection, limit int) (*SyncResult, error) {
 	return s.runDeviceState(ctx, c, SyncSCA, func(ctx context.Context, cl Client, run *syncRun, started time.Time, res *SyncResult) error {
-		targets, err := s.stateTargets(ctx, c, run.kind, cl.ManagerAgent(), started.Add(-scaEvery).UnixMilli(), limit)
+		targets, err := s.stateTargets(ctx, c, run.kind, "", started.UnixMilli(), limit)
 		if err != nil {
 			return err
+		}
+		if len(targets) > 0 {
+			if err := s.beginStateRound(ctx, run, "", started.UnixMilli()); err != nil {
+				return err
+			}
 		}
 		var failed error
 		for _, t := range targets {
@@ -98,6 +108,16 @@ func (s *Service) syncSCAState(ctx context.Context, c *Connection, limit int) (*
 			value, err := cl.SCASummary(ctx, stateAgent{ID: t.agentID, RegisteredMS: t.registeredMS})
 			if err != nil {
 				failed = err
+				var req *RequestError
+				if errors.As(err, &req) && (req.Kind == KindUnreachable || req.Kind == KindRateLimited) {
+					retry := s.o.Now().Add(time.Hour)
+					if req.RetryAt.After(retry) {
+						retry = req.RetryAt
+					}
+					if err := s.retrySCA(ctx, run, t, started.UnixMilli(), retry.UnixMilli()); err != nil {
+						return err
+					}
+				}
 				continue
 			}
 			n, err := s.writeState(ctx, c, run, []stateTarget{t}, map[string]stateObservation{t.agentID: {value: value}}, started.UnixMilli(), false)
@@ -107,6 +127,17 @@ func (s *Service) syncSCAState(ctx context.Context, c *Connection, limit int) (*
 			res.Agents += n
 		}
 		return failed
+	})
+}
+
+func (s *Service) retrySCA(ctx context.Context, run *syncRun, t stateTarget, attempted, due int64) error {
+	return s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		if err := run.guard(ctx, tx); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, `UPDATE wazuh_agents SET sca_due_ms = ? WHERE connection_id = ? AND agent_id = ?
+			AND row_key = ? AND sca_attempt_ms = ?`, due, run.connID, t.agentID, t.rowKey, attempted)
+		return err
 	})
 }
 
@@ -133,12 +164,17 @@ func (s *Service) readSCAState(ctx context.Context, c *Connection, a *AgentRow, 
 func ensureStateSchedule(ctx context.Context, db *store.DB) error {
 	for _, col := range []struct{ table, name, def string }{
 		{"wazuh_agents", "sca_attempt_ms", "BIGINT NOT NULL DEFAULT 0"},
+		{"wazuh_agents", "sca_due_ms", "BIGINT NOT NULL DEFAULT 0"},
 		{"wazuh_agents", "inventory_attempt_ms", "BIGINT NOT NULL DEFAULT 0"},
 		{"wazuh_agents", "inventory_macs", "TEXT NOT NULL DEFAULT '[]'"},
 		{"wazuh_syncs", "device_count", "INTEGER NOT NULL DEFAULT 0"},
 		{"wazuh_syncs", "error_count", "BIGINT NOT NULL DEFAULT 0"},
 		{"wazuh_syncs", "page_size", "INTEGER NOT NULL DEFAULT 0"},
 		{"wazuh_syncs", "last_slot_ms", "BIGINT NOT NULL DEFAULT 0"},
+		{"wazuh_syncs", "round_started_ms", "BIGINT NOT NULL DEFAULT 0"},
+		{"wazuh_syncs", "round_completed_ms", "BIGINT NOT NULL DEFAULT 0"},
+		{"wazuh_syncs", "last_error", "TEXT NOT NULL DEFAULT ''"},
+		{"wazuh_syncs", "last_error_ms", "BIGINT NOT NULL DEFAULT 0"},
 	} {
 		if err := ensureColumn(ctx, db, col.table, col.name, col.def); err != nil {
 			return err

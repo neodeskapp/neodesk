@@ -33,8 +33,8 @@ func inventoryFilter(a stateAgent) map[string]any {
 	return stateFilter(stateTerm("agent.id", a.ID), stateTerm("agent.name", a.Name))
 }
 
-func (c *v4) InventorySummary(ctx context.Context, version Version, agents []stateAgent) (map[string]InventoryState, error) {
-	if len(agents) == 0 || len(agents) > inventoryBatchSize || !c.DeviceStateAvailable(version, SyncInventory) {
+func (c *v4) InventorySummary(ctx context.Context, version Version, manager string, agents []stateAgent) (map[string]InventoryState, error) {
+	if !validStateManager(manager) || len(agents) == 0 || len(agents) > inventoryBatchSize || !c.DeviceStateAvailable(version, SyncInventory) {
 		return nil, partialState(TargetIndexer)
 	}
 	all, linked := map[string]any{}, map[string]any{}
@@ -82,7 +82,7 @@ func (c *v4) InventorySummary(ctx context.Context, version Version, agents []sta
 			return nil, err
 		}
 		if err := enc.Encode(map[string]any{"size": 0, "track_total_hits": false, "timeout": "8s",
-			"query": stateTerms("agent.id", keys), "aggs": map[string]any{"agents": agg}}); err != nil {
+			"query": stateFilter(stateTerm(stateManagerField, manager), stateTerms("agent.id", keys)), "aggs": map[string]any{"agents": agg}}); err != nil {
 			return nil, err
 		}
 		queries = append(queries, kind)

@@ -90,19 +90,15 @@ func stateScope() string {
 			AND EXISTS (SELECT 1 FROM org_devices os WHERE os.device_id = p.id AND os.org_id = c.org_id)))`
 }
 
-func (s *Service) stateTargets(ctx context.Context, c *Connection, kind, manager string, due int64, limit int) ([]stateTarget, error) {
+func (s *Service) stateTargets(ctx context.Context, c *Connection, kind, skipAgentID string, due int64, limit int) ([]stateTarget, error) {
 	db := s.o.DB
 	attempt := "COALESCE(s.attempt_ms, 0)"
 	if kind == SyncSCA {
-		attempt = "a.sca_attempt_ms"
+		attempt = scaDueSQL
 	}
-	rows, err := db.Query(ctx, `SELECT a.agent_id, a.registered_ms, a.row_key, a.rev, p.id, `+deviceKey+`, COALESCE(a.org_id, '')
-		FROM wazuh_agents a JOIN peers p ON p.id = a.device_id
-		JOIN wazuh_connections c ON c.id = a.connection_id
-		LEFT JOIN wazuh_device_state s ON `+stateLinks+` AND s.kind = ?
-		WHERE c.id = ? AND c.inventory_gen = ? AND a.gone_ms = 0 AND a.missed = 0
-		AND a.registered_ms > 0 AND a.agent_id <> ? AND `+attempt+` <= ? AND `+peersAlive(db)+stateScope()+`
-		ORDER BY `+attempt+`, a.agent_id LIMIT ?`, kind, c.ID, c.InventoryGen, manager, due, limit)
+	rows, err := db.Query(ctx, `SELECT a.agent_id, a.registered_ms, a.row_key, a.rev, p.id, `+deviceKey+`, COALESCE(a.org_id, '')`+
+		eligibleStateLinks(db, kind)+` AND `+attempt+` <= ? ORDER BY `+attempt+`, a.agent_id LIMIT ?`,
+		kind, c.ID, c.InventoryGen, skipAgentID, due, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -222,6 +218,8 @@ func stateAvailability(c *Connection, cl Client, v Version, kind string) string 
 		return "version_unknown"
 	case !cl.DeviceStateAvailable(v, kind):
 		return "unsupported_version"
+	case kind != SyncSCA && c.StateManager == "":
+		return "manager_unknown"
 	default:
 		return ""
 	}
@@ -346,6 +344,11 @@ func (s *Service) syncVulnerabilityState(ctx context.Context, c *Connection, lim
 		if err != nil {
 			return err
 		}
+		if len(targets) > 0 {
+			if err := s.beginStateRound(ctx, run, cl.ManagerAgent(), started.UnixMilli()); err != nil {
+				return err
+			}
+		}
 		var failed error
 		for i := 0; i < len(targets); i += size {
 			batch := targets[i:min(i+size, len(targets))]
@@ -354,7 +357,7 @@ func (s *Service) syncVulnerabilityState(ctx context.Context, c *Connection, lim
 				agents = append(agents, stateAgent{ID: t.agentID, RegisteredMS: t.registeredMS})
 			}
 			observations := make(map[string]stateObservation, len(batch))
-			found, readErr := cl.VulnerabilitySummary(ctx, agents)
+			found, readErr := cl.VulnerabilitySummary(ctx, c.StateManager, agents)
 			if readErr != nil {
 				failed = readErr
 				res.PageSize = min(res.PageSize, smallerStatePage(size, readErr))
@@ -369,6 +372,9 @@ func (s *Service) syncVulnerabilityState(ctx context.Context, c *Connection, lim
 				return err
 			}
 			res.Agents += written
+		}
+		if failed == nil && len(targets) > 0 {
+			res.PageSize = min(stateBatchSize, size*2)
 		}
 		return failed
 	})
@@ -411,8 +417,10 @@ func (s *Service) runDeviceState(ctx context.Context, c *Connection, kind string
 	}
 	final, done := context.WithTimeout(context.WithoutCancel(ctx), 15*time.Second)
 	defer done()
-	if result.Requests > 0 || readErr != nil {
-		s.storeSync(final, c, run, kind, started, result)
+	finished := s.o.Now().UnixMilli()
+	if err := s.finishStateRun(final, c, run, stateExcludedAgent(cl, kind), started.UnixMilli(), finished, result); err != nil && readErr == nil {
+		readErr = err
+		result.Complete, result.Error = false, stateError(err)
 	}
 	s.releaseSync(final, c.ID, kind, token)
 	return result, readErr
@@ -448,7 +456,7 @@ func (s *Service) deviceState(ctx context.Context, c *Connection, a *AgentRow) (
 	cl := newestClient()
 	v := s.stateVersion(ctx, c, cl)
 	reason := func(kind string) string {
-		if a.AgentID == cl.ManagerAgent() {
+		if kind != SyncSCA && a.AgentID == cl.ManagerAgent() {
 			return "manager_agent"
 		}
 		return stateAvailability(c, cl, v, kind)

@@ -34,6 +34,10 @@ func (fl *fleet) linkedStateFixture(scope, org string) (*Connection, *fakeAgents
 	c = fl.stateConnection(c, f, w)
 	fl.device("100000001", "pc", "", org)
 	fl.sync(c)
+	c, err := fl.s.Connection(fl.t.Context(), c.ID)
+	if err != nil {
+		fl.t.Fatal(err)
+	}
 	if _, err := fl.s.Link(fl.t.Context(), c.ID, "001", "100000001", "test"); err != nil {
 		fl.t.Fatal(err)
 	}
@@ -84,9 +88,12 @@ func TestStateAggregationPagesAndInventoryScope(t *testing.T) {
 			}
 			var req struct {
 				Query struct {
-					Terms struct {
-						IDs []string `json:"agent.id"`
-					} `json:"terms"`
+					Bool struct {
+						Filter []struct {
+							Terms map[string][]string `json:"terms"`
+							Term  map[string]string   `json:"term"`
+						} `json:"filter"`
+					} `json:"bool"`
 				} `json:"query"`
 			}
 			if err := json.Unmarshal(payload, &req); err != nil {
@@ -94,13 +101,23 @@ func TestStateAggregationPagesAndInventoryScope(t *testing.T) {
 				rw.WriteHeader(400)
 				return true
 			}
-			ids := req.Query.Terms.IDs
+			var ids []string
+			var manager string
+			for _, f := range req.Query.Bool.Filter {
+				ids = append(ids, f.Terms["agent.id"]...)
+				if n := f.Term[stateManagerField]; n != "" {
+					manager = n
+				}
+			}
+			if manager != "wazuh.manager" {
+				t.Errorf("aggregate reads manager %q", manager)
+			}
 			if len(ids) == 0 || len(ids) > 250 {
 				t.Errorf("unbounded query has %d agents", len(ids))
 			}
 			template := load(t, "state_vulnerabilities")
 			var page map[string]any
-			_ = json.Unmarshal(template.Body, &page)
+			_ = json.Unmarshal([]byte(strings.ReplaceAll(string(template.Body), "CVE-2099-0001", "GHSA-1234")), &page)
 			group := page["aggregations"].(map[string]any)["agents"].(map[string]any)
 			buckets := map[string]any{}
 			for _, id := range ids {
@@ -124,7 +141,7 @@ func TestStateAggregationPagesAndInventoryScope(t *testing.T) {
 		if err != nil || got == nil || got.Requests != 2 || got.Agents != 251 {
 			t.Fatalf("sync: %+v %v", got, err)
 		}
-		if v := fl.vulnerabilityState(c); v == nil || v.Critical != 1 || v.Worst == nil || v.Worst.ID != "CVE-2099-0001" || v.Detected != 1796599920000 {
+		if v := fl.vulnerabilityState(c); v == nil || v.Critical != 1 || v.Worst == nil || v.Worst.ID != "GHSA-1234" || v.Detected != 1796599920000 {
 			t.Fatalf("summary: %+v", v)
 		}
 	})
@@ -159,10 +176,32 @@ func TestStatePartialReadKeepsTheLastCompleteObservation(t *testing.T) {
 		if v := fl.vulnerabilityState(c); v == nil || v.Critical != 1 || v.Worst.Severity != "critical" {
 			t.Fatalf("partial result overwrote old state: %+v", v)
 		}
-		var page int
-		if err := db.QueryRow(ctx, `SELECT page_size FROM wazuh_syncs WHERE connection_id = ? AND kind = ?`, c.ID, SyncVulnerabilities).Scan(&page); err != nil || page != got.PageSize {
-			t.Fatalf("retry page size %d: %v", page, err)
+		status, err := fl.s.StateSyncs(ctx, c)
+		if err != nil {
+			t.Fatal(err)
 		}
+		failure := status[SyncVulnerabilities]
+		if failure.ReducedPageSize != stateBatchSize/2 || failure.LastError == "" || failure.LastErrorAt == 0 ||
+			failure.LastCompleteRound == 0 || failure.AgentsWithState != 1 || failure.AgentsWaiting != 0 || failure.State != "available" {
+			t.Fatalf("status after a failed refresh: %+v", failure)
+		}
+		w.mu.Lock()
+		w.handle = nil
+		w.mu.Unlock()
+		fl.now = fl.now.Add(stateEvery + time.Second)
+		if _, err := fl.s.syncVulnerabilityState(ctx, c, 1); err != nil {
+			t.Fatal(err)
+		}
+		status, err = fl.s.StateSyncs(ctx, c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		recovered := status[SyncVulnerabilities]
+		if recovered.ReducedPageSize != 0 || recovered.LastCompleteRound <= failure.LastCompleteRound ||
+			recovered.LastError != failure.LastError || recovered.LastErrorAt != failure.LastErrorAt {
+			t.Fatalf("status after recovery: %+v", recovered)
+		}
+
 	})
 }
 
@@ -171,19 +210,19 @@ type stateReadHook struct {
 	beforeReturn func()
 }
 
-func (c stateReadHook) VulnerabilitySummary(ctx context.Context, agents []stateAgent) (map[string]VulnerabilityState, error) {
-	out, err := c.Client.VulnerabilitySummary(ctx, agents)
+func (c stateReadHook) VulnerabilitySummary(ctx context.Context, manager string, agents []stateAgent) (map[string]VulnerabilityState, error) {
+	out, err := c.Client.VulnerabilitySummary(ctx, manager, agents)
 	c.beforeReturn()
 	return out, err
 }
 
 func TestStateWritesAreFencedByRegistrationScopeAndFeed(t *testing.T) {
-	for _, change := range []string{"reregistered", "moved", "repointed", "disabled", "claim_expired"} {
+	for _, change := range []string{"reregistered", "moved", "repointed", "manager_changed", "disabled", "claim_expired"} {
 		t.Run(change, func(t *testing.T) {
 			eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
 				fl := newFleet(t, db)
 				c, f, w := fl.linkedStateFixture(ScopeOrganization, "acme")
-				if change == "reregistered" || change == "repointed" || change == "disabled" {
+				if change == "reregistered" || change == "repointed" || change == "manager_changed" || change == "disabled" {
 					if got, err := fl.s.syncVulnerabilityState(t.Context(), c, 1); err != nil || got.Agents != 1 {
 						t.Fatalf("seed the old observation: %+v %v", got, err)
 					}
@@ -205,6 +244,20 @@ func TestStateWritesAreFencedByRegistrationScopeAndFeed(t *testing.T) {
 								IndexerUser: ptr("neodesk"), IndexerPassword: ptr("new-Passw0rd.")}); err != nil {
 								t.Fatal(err)
 							}
+						case "manager_changed":
+							ctx := t.Context()
+							if err := db.InTx(ctx, func(tx *store.Tx) error {
+								if err := lockConnection(c.ID)(ctx, tx); err != nil {
+									return err
+								}
+								current, err := loadConnection(ctx, tx, c.ID)
+								if err != nil {
+									return err
+								}
+								return fl.s.changeStateManager(ctx, tx, current, "different.manager", "")
+							}); err != nil {
+								t.Fatal(err)
+							}
 						case "disabled":
 							in := Input{}
 							_ = json.Unmarshal([]byte(`{"sync":{"vulnerabilities":false}}`), &in)
@@ -217,7 +270,8 @@ func TestStateWritesAreFencedByRegistrationScopeAndFeed(t *testing.T) {
 					}}, nil
 				}
 				result, err := fl.s.syncVulnerabilityState(t.Context(), c, 1)
-				if result == nil || result.Agents != 0 || ((change == "repointed" || change == "disabled" || change == "claim_expired") && !errors.Is(err, errSuperseded)) {
+				superseded := change == "repointed" || change == "manager_changed" || change == "disabled" || change == "claim_expired"
+				if result == nil || result.Agents != 0 || (superseded && !errors.Is(err, errSuperseded)) {
 					t.Fatalf("%s read: %+v %v", change, result, err)
 				}
 				var n int
@@ -227,6 +281,76 @@ func TestStateWritesAreFencedByRegistrationScopeAndFeed(t *testing.T) {
 			})
 		})
 	}
+}
+
+func TestStateIndexerWaitsForManagerIdentity(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		c, _, w := fl.linkedStateFixture(ScopeServer, "")
+		ctx := t.Context()
+		fl.exec(`UPDATE wazuh_connections SET state_manager = '' WHERE id = ?`, c.ID)
+		c, err := fl.s.Connection(ctx, c.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		state, err := fl.s.StateSyncs(ctx, c)
+		if err != nil || state[SyncVulnerabilities].State != "manager_unknown" || state[SyncInventory].State != "manager_unknown" {
+			t.Fatalf("connection without known manager: %+v %v", state, err)
+		}
+		if _, err := fl.s.syncVulnerabilityState(ctx, c, 1); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := fl.s.syncInventoryState(ctx, c, 1); err != nil {
+			t.Fatal(err)
+		}
+		if w.count(vulnerabilitySearch) != 0 || w.count("POST /_msearch") != 0 {
+			t.Fatal("unknown manager issued an indexer request")
+		}
+	})
+}
+
+func TestStateRoundReportsCoverageAcrossSCABatches(t *testing.T) {
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		c, f, _ := fl.linkedStateFixture(ScopeServer, "")
+		w := newFake(t)
+		w.routes["GET /sca/001"] = "state_sca"
+		w.routes["GET /sca/002"] = "state_sca"
+		w.routes["GET /sca/003"] = "state_sca"
+		f.Client = clientOf(t, fl.s, connect(t, fl.s, w))
+		ctx := t.Context()
+		link := func(id, dev string) {
+			t.Helper()
+			fl.device(dev, "next", "", "")
+			if _, err := fl.s.Link(ctx, c.ID, id, dev, "test"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		batch := func() StateSyncView {
+			t.Helper()
+			if got, err := fl.s.syncSCAState(ctx, c, 1); err != nil || got.Agents != 1 {
+				t.Fatalf("SCA batch: %+v %v", got, err)
+			}
+			status, err := fl.s.StateSyncs(ctx, c)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return status[SyncSCA]
+		}
+		f.set(active("001", "pc", ""), active("002", "other", ""), active("003", "third", ""))
+		fl.sync(c)
+		link("002", "100000002")
+		first := batch()
+		if first.AgentsWithState != 1 || first.AgentsWaiting != 1 || first.LastCompleteRound != 0 {
+			t.Fatalf("first SCA batch: %+v", first)
+		}
+		fl.now = fl.now.Add(time.Minute)
+		link("003", "100000003")
+		second := batch()
+		if second.AgentsWithState != 2 || second.AgentsWaiting != 1 || second.LastCompleteRound == 0 || second.LastRunAgents != 1 {
+			t.Fatalf("completed the starting cohort: %+v", second)
+		}
+	})
 }
 
 func TestStateSCADailyScheduleAndWorstPolicy(t *testing.T) {
@@ -269,17 +393,117 @@ func TestStateSCADailyScheduleAndWorstPolicy(t *testing.T) {
 	})
 }
 
+type stateSCATemporaryError struct {
+	Client
+	failure error
+}
+
+func (cl *stateSCATemporaryError) SCASummary(ctx context.Context, a stateAgent) (SCAState, error) {
+	if cl.failure != nil {
+		return SCAState{}, cl.failure
+	}
+	return cl.Client.SCASummary(ctx, a)
+}
+
+func TestStateSCARetriesTemporaryFailures(t *testing.T) {
+	for _, kind := range []string{KindRateLimited, KindUnreachable} {
+		t.Run(kind, func(t *testing.T) {
+			eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+				fl := newFleet(t, db)
+				w := newFake(t)
+				w.routes["GET /sca/001"] = "state_sca"
+				c, f, _ := fl.linkedStateFixture(ScopeServer, "")
+				ctx := t.Context()
+				apiConn := connect(t, fl.s, w)
+				api := &stateSCATemporaryError{Client: clientOf(t, fl.s, apiConn), failure: &RequestError{
+					Target: TargetAPI, Kind: kind, Message: "temporary SCA failure",
+				}}
+				f.Client = api
+				fl.now = fl.now.Add(time.Minute)
+				if _, err := fl.s.syncSCAState(ctx, c, 1); !errors.Is(err, api.failure) {
+					t.Fatalf("SCA failure: %v", err)
+				}
+				api.failure = nil
+				fl.now = fl.now.Add(59 * time.Minute)
+				if got, err := fl.s.syncSCAState(ctx, c, 1); err != nil || got.Agents != 0 {
+					t.Fatalf("retried before an hour: %+v %v", got, err)
+				}
+				fl.now = fl.now.Add(time.Minute)
+				if got, err := fl.s.syncSCAState(ctx, c, 1); err != nil || got.Agents != 1 {
+					t.Fatalf("did not retry after an hour: %+v %v", got, err)
+				}
+			})
+		})
+	}
+}
+
+func TestStateSCAScoresFirst64Policies(t *testing.T) {
+	s := testService(t, nil)
+	w := newFake(t)
+	w.handle = func(rw http.ResponseWriter, r *http.Request, _ []byte) bool {
+		if r.URL.Path != "/sca/001" {
+			return false
+		}
+		if got := r.URL.Query().Get("limit"); got != "64" {
+			t.Errorf("policy limit = %q", got)
+		}
+		items := make([]map[string]any, 0, 64)
+		for i := 0; i < 64; i++ {
+			items = append(items, map[string]any{
+				"policy_id": fmt.Sprintf("policy-%d", i), "name": "Recorded policy", "end_scan": "2026-12-06T23:32:00Z",
+				"score": 99 - i, "pass": 1, "fail": 2, "invalid": 0,
+			})
+		}
+		_ = json.NewEncoder(rw).Encode(map[string]any{"error": 0, "data": map[string]any{
+			"total_affected_items": 65, "total_failed_items": 0, "affected_items": items,
+		}})
+		return true
+	}
+	cl := clientOf(t, s, connect(t, s, w))
+	sca, err := cl.SCASummary(t.Context(), stateAgent{ID: "001", RegisteredMS: 1_796_000_000_000})
+	if err != nil || !sca.PoliciesTruncated || len(sca.Policies) != 64 || sca.Score == nil || *sca.Score != 36 ||
+		sca.Policies[0].ID != "policy-0" || sca.Policies[63].ID != "policy-63" {
+		t.Fatalf("truncated SCA answer: %d policies, score %v, truncated %v, err %v", len(sca.Policies), sca.Score, sca.PoliciesTruncated, err)
+	}
+}
+
 func TestInventoryMACOnlyBoostsExistingSuggestions(t *testing.T) {
-	d := device{ID: "one", MACs: []string{"52:54:00:aa:01:02"}}
-	a := &AgentRow{Name: "pc", InventoryMACs: d.MACs}
-	devices := map[string]device{d.ID: d}
-	if got := candidatesFor(a, devices, nil, nil, nil); len(got) != 0 {
-		t.Fatalf("MAC alone suggested a link: %+v", got)
-	}
-	if got := candidatesFor(a, devices, map[string][]device{"pc": {d}}, nil, nil); len(got) != 1 || got[0].score != HostNameScore+AddressScore ||
-		strings.Join(got[0].reasons, ",") != "host_name,mac" {
-		t.Fatalf("MAC did not boost the hostname suggestion: %+v", got)
-	}
+	eachWithOrganizations(t, func(t *testing.T, db *store.DB) {
+		fl := newFleet(t, db)
+		fl.device("one", "pc", "", "")
+		fl.device("two", "other", "", "")
+		fl.exec(`INSERT INTO device_inventory (device_id, hardware) VALUES (?, ?), (?, ?)`,
+			"one", `{"network_interfaces":[{"mac":"00-16-3E-00-01-02"},{"mac":"02:42:00:00:01:02"},{"mac":"00:05:9a:3c:7a:00"},{"mac":"00:50:56:c0:00:08"}]}`,
+			"two", `{"network_interfaces":[{"mac":"0005.9A3C.7A00"}]}`)
+		d := device{ID: "one"}
+		a := &AgentRow{AgentID: "001", Name: "pc"}
+		other := &AgentRow{AgentID: "002", DeviceID: "two", InventoryMACs: []string{"00-50-56-C0-00-08"}}
+		devices := map[string]device{d.ID: d}
+		for _, data := range []struct {
+			name, mac        string
+			candidate, match bool
+		}{
+			{"MAC alone", "00:16:3e:00:01:02", false, false},
+			{"unique MAC", "0016.3e00.0102", true, true},
+			{"local Docker bridge", "02:42:00:00:01:02", true, false},
+			{"shared device VPN adapter", "00:05:9a:3c:7a:00", true, false},
+			{"shared agent adapter", "00:50:56:c0:00:08", true, false},
+		} {
+			t.Run(data.name, func(t *testing.T) {
+				a.InventoryMACs = []string{data.mac}
+				var hosts map[string][]device
+				if data.candidate {
+					hosts = map[string][]device{"pc": {d}}
+				}
+				matches := fl.s.candidateMACMatches(t.Context(), []*AgentRow{a, other}, func(a *AgentRow) []candidate {
+					return candidatesFor(a, devices, hosts, nil, nil)
+				})
+				if got := matches[suggestionKey{"001", "one"}]; got != data.match {
+					t.Fatalf("MAC match = %v, want %v", got, data.match)
+				}
+			})
+		}
+	})
 }
 
 func TestStateAggregationBoundsBeforeDecoding(t *testing.T) {
@@ -297,15 +521,26 @@ func TestStateAggregationBoundsBeforeDecoding(t *testing.T) {
 	for i := range agents {
 		agents[i] = stateAgent{ID: fmt.Sprintf("%03d", i+1), RegisteredMS: 1_796_000_000_000}
 	}
-	if _, err := cl.VulnerabilitySummary(t.Context(), agents); err == nil || w.count(vulnerabilitySearch) != 0 {
+	if _, err := cl.VulnerabilitySummary(t.Context(), "wazuh.manager", agents); err == nil || w.count(vulnerabilitySearch) != 0 {
 		t.Fatal("sent a query larger than one agent batch")
 	}
-	if _, err := cl.VulnerabilitySummary(t.Context(), agents[:1]); err == nil {
+	if _, err := cl.VulnerabilitySummary(t.Context(), "wazuh.manager", agents[:1]); err == nil {
 		t.Fatal("oversized answer was accepted")
 	} else {
 		var req *RequestError
 		if !errors.As(err, &req) || req.Kind != KindTooLarge {
 			t.Fatalf("oversized answer was decoded: %v", err)
 		}
+	}
+}
+
+func TestStateReadsSCAForTheManagerAgent(t *testing.T) {
+	s := testService(t, nil)
+	w := newFake(t)
+	w.routes["GET /sca/000"] = "state_sca"
+	cl := clientOf(t, s, connect(t, s, w))
+	value, err := cl.SCASummary(t.Context(), stateAgent{ID: "000", RegisteredMS: 1_796_000_000_000})
+	if err != nil || value.Score == nil || *value.Score != 42.5 {
+		t.Fatalf("configuration checks of the manager's agent: %+v %v", value, err)
 	}
 }

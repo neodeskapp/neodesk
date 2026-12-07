@@ -94,10 +94,10 @@ func TestLiveAgents(t *testing.T) {
 	if res.Error != "" || !res.Complete || res.Agents != 3 || res.Total != 3 || res.LabelsRead != 1 || res.Hidden != 0 || res.Linked != 0 {
 		t.Fatalf("sync: %+v", res)
 	}
-	// The sign-in (unless an earlier try left a token), one page of agents
-	// and one label read
-	if res.Requests < 2 || res.Requests > 3 {
-		t.Errorf("the sync sent %d requests, want 2 or 3", res.Requests)
+	// The sign-in (unless an earlier try left a token), one page of agents,
+	// two manager identity requests and one label read
+	if res.Requests < 4 || res.Requests > 5 {
+		t.Errorf("the sync sent %d requests, want 4 or 5", res.Requests)
 	}
 
 	var list struct {
@@ -181,7 +181,7 @@ func TestLiveAgents(t *testing.T) {
 	// The second sync reads no labels: nothing changed, the token is kept
 	data(t, a.Do("POST", conn+"/sync", "{}"), &res)
 	t.Logf("Wazuh %s: a second sync sent %d HTTP requests", version, res.Requests)
-	if res.Requests != 1 || res.LabelsRead != 0 || !res.Complete || res.Linked != 0 {
+	if res.Requests != 3 || res.LabelsRead != 0 || !res.Complete || res.Linked != 0 {
 		t.Errorf("second sync: %+v", res)
 	}
 

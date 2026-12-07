@@ -79,7 +79,6 @@ type device struct {
 	Host  string
 	Addr  string
 	OrgID string
-	MACs  []string
 	// Key is the device row's identity (deviceKey): the same across a new
 	// id, another for a new device under an old id.
 	Key string
@@ -505,10 +504,6 @@ func candidatesFor(a *AgentRow, devices map[string]device, byHost, byShort map[s
 			cand.score += AddressScore
 			cand.reasons = append(cand.reasons, ReasonAddress)
 		}
-		if sharesMAC(a.InventoryMACs, devices[id].MACs) {
-			cand.score += MACScore
-			cand.reasons = append(cand.reasons, ReasonMAC)
-		}
 		out = append(out, *cand)
 	}
 	sort.Slice(out, func(i, j int) bool {
@@ -531,13 +526,21 @@ func shortName(s string) string {
 // agents and removes the open ones that no longer hold; a suggestion that
 // didn't change is not written. Rejected ones stay.
 func (s *Service) suggest(ctx context.Context, c *Connection, run *syncRun, agents []*AgentRow, devices map[string]device, linked map[string]bool, now int64, res *SyncResult) error {
-	if stateEnabled(c, SyncInventory) {
-		for _, agent := range agents {
-			if agent.DeviceID == "" && len(agent.InventoryMACs) > 0 {
-				s.readDeviceMACs(ctx, c, devices)
-				break
-			}
+	byHost, byShort := map[string][]device{}, map[string][]device{}
+	for _, d := range devices {
+		h := strings.ToLower(strings.TrimSpace(d.Host))
+		if h == "" {
+			continue
 		}
+		byHost[h] = append(byHost[h], d)
+		byShort[shortName(h)] = append(byShort[shortName(h)], d)
+	}
+	candidates := func(a *AgentRow) []candidate {
+		return candidatesFor(a, devices, byHost, byShort, linked)
+	}
+	var macMatches map[suggestionKey]bool
+	if stateEnabled(c, SyncInventory) {
+		macMatches = s.candidateMACMatches(ctx, agents, candidates)
 	}
 	existing := map[suggestionKey]storedSuggestion{}
 	rows, err := s.o.DB.Query(ctx, `SELECT agent_id, device_id, state, score, reasons, COALESCE(org_id, '') FROM wazuh_link_suggestions
@@ -563,28 +566,23 @@ func (s *Service) suggest(ctx context.Context, c *Connection, run *syncRun, agen
 		if err := run.guard(ctx, tx); err != nil {
 			return err
 		}
-		return s.suggestIn(ctx, tx, c, agents, devices, linked, now, res, existing, want)
+		return s.suggestIn(ctx, tx, c, agents, devices, candidates, macMatches, now, res, existing, want)
 	})
 }
 
 // suggestIn writes the suggestions with tx.
-func (s *Service) suggestIn(ctx context.Context, tx *store.Tx, c *Connection, agents []*AgentRow, devices map[string]device, linked map[string]bool,
-	now int64, res *SyncResult, existing map[suggestionKey]storedSuggestion, want map[suggestionKey]bool) error {
-	byHost, byShort := map[string][]device{}, map[string][]device{}
-	for _, d := range devices {
-		h := strings.ToLower(strings.TrimSpace(d.Host))
-		if h == "" {
-			continue
-		}
-		byHost[h] = append(byHost[h], d)
-		byShort[shortName(h)] = append(byShort[shortName(h)], d)
-	}
+func (s *Service) suggestIn(ctx context.Context, tx *store.Tx, c *Connection, agents []*AgentRow, devices map[string]device, candidates func(*AgentRow) []candidate,
+	macMatches map[suggestionKey]bool, now int64, res *SyncResult, existing map[suggestionKey]storedSuggestion, want map[suggestionKey]bool) error {
 	for _, a := range agents {
 		if a.DeviceID != "" {
 			continue
 		}
-		for _, cand := range candidatesFor(a, devices, byHost, byShort, linked) {
+		for _, cand := range candidates(a) {
 			k := suggestionKey{a.AgentID, cand.deviceID}
+			if macMatches[k] {
+				cand.score += MACScore
+				cand.reasons = append(cand.reasons, ReasonMAC)
+			}
 			want[k] = true
 			org := devices[cand.deviceID].OrgID
 			reasons := strings.Join(cand.reasons, ",")

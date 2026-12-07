@@ -745,6 +745,12 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Connection,
 			return err
 		}
 		c.InventoryGen++
+		if c.APIURL != oldAPIURL {
+			if _, err := tx.Exec(ctx, `UPDATE wazuh_connections SET state_manager = '' WHERE id = ?`, c.ID); err != nil {
+				return err
+			}
+			c.StateManager = ""
+		}
 		if agentsRepoint {
 			return forgetAgents(ctx, tx, c.ID)
 		}

@@ -2,45 +2,135 @@ package wazuh
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 type StateSyncView struct {
-	State       string          `json:"state"`
-	LastRun     httpx.MilliTime `json:"last_run_at"`
-	LastSuccess httpx.MilliTime `json:"last_success_at"`
-	DurationMS  int64           `json:"duration_ms"`
-	Devices     int             `json:"device_count"`
-	Requests    int             `json:"request_count"`
-	Error       string          `json:"error"`
-	Running     bool            `json:"running"`
+	State             string          `json:"state"`
+	LastCompleteRound httpx.MilliTime `json:"last_complete_round_at"`
+	AgentsWithState   int             `json:"agents_with_state"`
+	AgentsWaiting     int             `json:"agents_waiting"`
+	LastError         string          `json:"last_error"`
+	LastErrorAt       httpx.MilliTime `json:"last_error_at"`
+	ReducedPageSize   int             `json:"reduced_page_size,omitempty"`
+	LastRun           httpx.MilliTime `json:"last_run_at"`
+	LastRunDurationMS int64           `json:"last_run_duration_ms"`
+	LastRunAgents     int             `json:"last_run_agent_count"`
+	LastRunRequests   int             `json:"last_run_request_count"`
+	Running           bool            `json:"running"`
 }
 
 func (s *Service) StateSyncs(ctx context.Context, c *Connection) (map[string]StateSyncView, error) {
 	out := make(map[string]StateSyncView, 3)
 	cl := newestClient()
 	v := s.stateVersion(ctx, c, cl)
+	db := s.o.DB
 	for _, kind := range []string{SyncVulnerabilities, SyncSCA, SyncInventory} {
-		st, err := s.SyncStateOf(ctx, c.ID, kind)
-		if err != nil {
+		var view StateSyncView
+		var currentError, token string
+		var until int64
+		var pageSize int
+		err := db.QueryRow(ctx, `SELECT last_run_ms, duration_ms, device_count, requests, error, claim_token, claim_until_ms,
+			round_completed_ms, last_error, last_error_ms, page_size FROM wazuh_syncs WHERE connection_id = ? AND kind = ?`,
+			c.ID, kind).Scan(&view.LastRun, &view.LastRunDurationMS, &view.LastRunAgents, &view.LastRunRequests,
+			&currentError, &token, &until, &view.LastCompleteRound, &view.LastError, &view.LastErrorAt, &pageSize)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return nil, err
 		}
-		state := stateAvailability(c, cl, v, kind)
-		if state == "" {
+		view.Running = token != "" && until > s.o.Now().UnixMilli()
+		if size := map[string]int{SyncVulnerabilities: stateBatchSize, SyncInventory: inventoryBatchSize}[kind]; pageSize > 0 && pageSize < size {
+			view.ReducedPageSize = pageSize
+		}
+		view.State = stateAvailability(c, cl, v, kind)
+		if view.State == "" {
+			err := db.QueryRow(ctx, `SELECT COUNT(CASE WHEN s.observed_ms > 0 THEN 1 END),
+				COUNT(CASE WHEN COALESCE(s.observed_ms, 0) = 0 THEN 1 END)`+eligibleStateLinks(db, kind),
+				kind, c.ID, c.InventoryGen, stateExcludedAgent(cl, kind)).Scan(&view.AgentsWithState, &view.AgentsWaiting)
+			if err != nil {
+				return nil, err
+			}
 			switch {
-			case st.Error == errStateIndexMissing.Error():
-				state = "index_missing"
-			case st.Error != "":
-				state = "error"
-			case st.LastRunMS != 0:
-				state = "available"
+			case view.AgentsWithState > 0 || view.LastCompleteRound != 0:
+				view.State = "available"
+			case currentError == errStateIndexMissing.Error():
+				view.State = "index_missing"
+			case currentError != "":
+				view.State = "error"
 			default:
-				state = "awaiting_sync"
+				view.State = "awaiting_sync"
 			}
 		}
-		out[kind] = StateSyncView{state, httpx.MilliTime(st.LastRunMS), httpx.MilliTime(st.LastOKMS),
-			st.DurationMS, st.DeviceCount, st.Requests, st.Error, st.Running}
+		out[kind] = view
 	}
 	return out, nil
+}
+
+// A round tracks the links eligible when it starts. New links join the
+// next round, and links that leave the connection cannot hold it open.
+func eligibleStateLinks(db *store.DB, kind string) string {
+	where := ` FROM wazuh_agents a JOIN peers p ON p.id = a.device_id
+		JOIN wazuh_connections c ON c.id = a.connection_id
+		LEFT JOIN wazuh_device_state s ON ` + stateLinks + ` AND s.kind = ?
+		WHERE c.id = ? AND c.inventory_gen = ? AND a.agent_id <> ? AND a.registered_ms > 0
+		AND a.gone_ms = 0 AND a.missed = 0 AND ` + peersAlive(db) + stateScope()
+	if kind == SyncInventory {
+		where += " AND a.name <> ''"
+	}
+	return where
+}
+
+func stateExcludedAgent(cl Client, kind string) string {
+	if kind == SyncSCA {
+		return ""
+	}
+	return cl.ManagerAgent()
+}
+
+func (s *Service) beginStateRound(ctx context.Context, run *syncRun, exclude string, started int64) error {
+	db := s.o.DB
+	return db.InTx(ctx, func(tx *store.Tx) error {
+		if err := run.guard(ctx, tx); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, `UPDATE wazuh_syncs SET round_started_ms = ?
+			WHERE connection_id = ? AND kind = ? AND round_started_ms = 0
+			AND EXISTS (SELECT 1`+eligibleStateLinks(db, run.kind)+` AND a.linked_ms <= ?)`,
+			started, run.connID, run.kind, run.kind, run.connID, run.gen, exclude, started)
+		return err
+	})
+}
+
+func (s *Service) finishStateRun(ctx context.Context, c *Connection, run *syncRun, exclude string, started, finished int64, res *SyncResult) error {
+	db := s.o.DB
+	return db.InTx(ctx, func(tx *store.Tx) error {
+		if err := run.guard(ctx, tx); err != nil {
+			return err
+		}
+		if res.Requests > 0 || res.Error != "" {
+			msg := clip(res.Error, 500)
+			_, err := tx.Exec(ctx, `UPDATE wazuh_syncs SET org_id = ?, last_run_ms = ?, duration_ms = ?, requests = ?,
+				device_count = ?, error_count = error_count + ?, page_size = CASE WHEN ? > 0 THEN ? ELSE page_size END, error = ?,
+				last_error = CASE WHEN ? <> '' THEN ? ELSE last_error END,
+				last_error_ms = CASE WHEN ? <> '' THEN ? ELSE last_error_ms END WHERE connection_id = ? AND kind = ?`,
+				nullable(c.OrgID), started, res.DurationMS, res.Requests, res.Agents, boolInt(msg != ""), res.PageSize, res.PageSize, msg,
+				msg, msg, msg, finished, run.connID, run.kind)
+			if err != nil {
+				return err
+			}
+		}
+		var round int64
+		if err := tx.QueryRow(ctx, `SELECT round_started_ms FROM wazuh_syncs WHERE connection_id = ? AND kind = ?`,
+			run.connID, run.kind).Scan(&round); err != nil || round == 0 {
+			return err
+		}
+		_, err := tx.Exec(ctx, `UPDATE wazuh_syncs SET round_completed_ms = ?, round_started_ms = 0, last_ok_ms = ?
+			WHERE connection_id = ? AND kind = ?
+			AND NOT EXISTS (SELECT 1`+eligibleStateLinks(db, run.kind)+` AND a.linked_ms <= ? AND COALESCE(s.observed_ms, 0) < ?)`,
+			finished, finished, run.connID, run.kind, run.kind, run.connID, run.gen, exclude, round, round)
+		return err
+	})
 }

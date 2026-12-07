@@ -71,7 +71,9 @@ const restartNote = "Only from Wazuh 4.13, where reloading analysisd needs it: W
 // file. Lists are the admin's: NeoDesk creates one only where none
 // exists, so the role reads them and never deletes one. The inventory comes from the indexer, so syscollector:read is not
 // here.
-func v4Permissions(v Version) []Permission { return buildV4Permissions(rolePackFiles(), v.AtLeast(v4ReloadSince)) }
+func v4Permissions(v Version) []Permission {
+	return buildV4Permissions(rolePackFiles(), v.AtLeast(v4ReloadSince))
+}
 
 // rolePackFiles are the pack's files the role names: the shipped pack's,
 // read once, unless a test hook gave others.
@@ -804,7 +806,9 @@ func (c *v4) Info(ctx context.Context) (Info, error) {
 			Enabled string `json:"enabled"`
 			Running string `json:"running"`
 		}
-		if json.Unmarshal(env.Data, &st) == nil {
+		if json.Unmarshal(env.Data, &st) == nil && (st.Enabled == "yes" || st.Enabled == "no") &&
+			(st.Running == "yes" || st.Running == "no") {
+			info.Cluster.Known = true
 			info.Cluster.Enabled, info.Cluster.Running = st.Enabled == "yes", st.Running == "yes"
 		}
 	} else if !Denied(err) {

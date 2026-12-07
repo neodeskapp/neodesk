@@ -274,6 +274,12 @@ func (s *Service) syncAgents(wazuhCtx, dbCtx context.Context, c *Connection, run
 		res.Error = err.Error()
 		return res
 	}
+	if c.IndexerURL != "" && (c.Sync.Vulnerabilities || c.Sync.Inventory || c.Sync.Alerts) {
+		if err := s.refreshStateManager(wazuhCtx, dbCtx, cl, c, run); err != nil {
+			res.Error = stateError(err)
+			return res
+		}
+	}
 	seen, complete, err := listAgents(wazuhCtx, cl, c.AgentGroup, res)
 	if err != nil {
 		res.Error = err.Error()

@@ -14,6 +14,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 // The stages of a test, in their order. A permission and an index pattern
@@ -54,7 +55,8 @@ type Stage struct {
 // is true when no stage failed; skipped stages and warnings don't count
 // against it.
 type TestResult struct {
-	OK bool `json:"ok"`
+	stateManager *string
+	OK           bool `json:"ok"`
 	// Stored is false when the connection changed or went away while the
 	// test ran: the findings were then not kept.
 	Stored   bool            `json:"stored"`
@@ -109,7 +111,16 @@ func (s *Service) Test(ctx context.Context, id string) (*TestResult, error) {
 		return nil, err
 	}
 	c.LastTest = string(raw)
-	switch err := updateFindings(ctx, s.o.DB, c); {
+	err = s.o.DB.InTx(ctx, func(tx *store.Tx) error {
+		if err := updateFindings(ctx, tx, c); err != nil {
+			return err
+		}
+		if res.stateManager != nil {
+			return s.changeStateManager(ctx, tx, c, *res.stateManager, "")
+		}
+		return nil
+	})
+	switch {
 	case errors.Is(err, ErrChanged):
 		res.Stored = false
 	case err != nil:
@@ -146,6 +157,8 @@ func (s *Service) check(ctx context.Context, c *Connection, client Client) *Test
 		default:
 			version = info.Version
 			res.Version, res.Hostname, res.Cluster = info.Version.String(), info.Hostname, info.Cluster
+			name := stateManagerName(info)
+			res.stateManager = &name
 			res.HiddenValues = append(res.HiddenValues, info.Hidden...)
 			msg := "Wazuh " + info.Version.String()
 			if info.Cluster.Running && info.Cluster.Name != "" {

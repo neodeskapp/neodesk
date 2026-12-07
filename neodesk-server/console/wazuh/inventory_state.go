@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"net"
-	"slices"
 	"strings"
 	"time"
 
@@ -34,13 +33,17 @@ func normalizedMAC(s string) string {
 	return mac.String()
 }
 
-func sharesMAC(a, b []string) bool {
-	for _, mac := range a {
-		if slices.Contains(b, mac) {
-			return true
-		}
+// A locally administered address can be shared by unrelated guests or
+// virtual adapters. It remains visible in inventory.
+func scoringMAC(raw string) string {
+	if len(raw) > 24 {
+		return ""
 	}
-	return false
+	mac, err := net.ParseMAC(strings.Trim(raw, " "))
+	if err != nil || len(mac) != 6 || mac[0]&3 != 0 || mac.String() == "00:00:00:00:00:00" {
+		return ""
+	}
+	return mac.String()
 }
 
 // Inventory targets include unlinked agents for MAC suggestions. Only
@@ -103,6 +106,11 @@ func (s *Service) syncInventoryState(ctx context.Context, c *Connection, limit i
 		if err != nil {
 			return err
 		}
+		if len(targets) > 0 {
+			if err := s.beginStateRound(ctx, run, cl.ManagerAgent(), started.UnixMilli()); err != nil {
+				return err
+			}
+		}
 		version := s.stateVersion(ctx, c, cl)
 		var failed error
 		for i := 0; i < len(targets); i += size {
@@ -115,7 +123,7 @@ func (s *Service) syncInventoryState(ctx context.Context, c *Connection, limit i
 					linked = append(linked, t)
 				}
 			}
-			found, readErr := cl.InventorySummary(ctx, version, agents)
+			found, readErr := cl.InventorySummary(ctx, version, c.StateManager, agents)
 			if readErr != nil {
 				failed = readErr
 				res.PageSize = min(res.PageSize, smallerStatePage(size, readErr))
@@ -134,6 +142,9 @@ func (s *Service) syncInventoryState(ctx context.Context, c *Connection, limit i
 				return err
 			}
 			res.Agents += n
+		}
+		if failed == nil && len(targets) > 0 {
+			res.PageSize = min(inventoryBatchSize, size*2)
 		}
 		return failed
 	})
@@ -163,44 +174,118 @@ func (s *Service) readInventoryState(ctx context.Context, c *Connection, a *Agen
 	return nil
 }
 
-// The existing local inventory reports MACs under network_interfaces.
-// They can boost another suggestion signal but do not identify a device.
-func (s *Service) readDeviceMACs(ctx context.Context, c *Connection, devices map[string]device) {
-	cond, args := scopeCondition(c)
-	rows, err := s.o.DB.Query(ctx, `SELECT p.id, CAST(i.hardware AS TEXT) FROM device_inventory i
-		JOIN peers p ON p.id = i.device_id WHERE length(CAST(i.hardware AS TEXT)) <= 65536 AND `+peersAlive(s.o.DB)+cond, args...)
+// candidateMACMatches checks unique addresses only for unlinked agents
+// that already have name or label candidates.
+func (s *Service) candidateMACMatches(ctx context.Context, agents []*AgentRow, candidates func(*AgentRow) []candidate) map[suggestionKey]bool {
+	owners := make(map[string]string)
+	for _, a := range agents {
+		for _, raw := range a.InventoryMACs {
+			mac := scoringMAC(raw)
+			if mac == "" {
+				continue
+			}
+			if previous, ok := owners[mac]; !ok {
+				owners[mac] = a.AgentID
+			} else if previous != a.AgentID {
+				owners[mac] = ""
+			}
+		}
+	}
+	wanted := make(map[string]string)
+	deviceIDs := make(map[string]bool)
+	for _, a := range agents {
+		if a.DeviceID != "" || len(a.InventoryMACs) == 0 {
+			continue
+		}
+		possible := candidates(a)
+		if len(possible) == 0 {
+			continue
+		}
+		found := false
+		for _, raw := range a.InventoryMACs {
+			if mac := scoringMAC(raw); mac != "" && owners[mac] == a.AgentID {
+				wanted[strings.ReplaceAll(mac, ":", "")] = a.AgentID
+				found = true
+			}
+		}
+		if found {
+			for _, candidate := range possible {
+				deviceIDs[candidate.deviceID] = true
+			}
+		}
+	}
+	matches := make(map[suggestionKey]bool)
+	for mac, deviceID := range s.uniqueDeviceMACs(ctx, wanted, deviceIDs) {
+		matches[suggestionKey{wanted[mac], deviceID}] = true
+	}
+	return matches
+}
+
+// uniqueDeviceMACs looks up candidate inventories first. It checks addresses
+// found there for collisions across live device inventory, projecting only
+// matching MACs and device IDs.
+func (s *Service) uniqueDeviceMACs(ctx context.Context, wanted map[string]string, devices map[string]bool) map[string]string {
+	if len(wanted) == 0 {
+		return nil
+	}
+	keys := make([]string, 0, len(wanted))
+	for key := range wanted {
+		keys = append(keys, key)
+	}
+	ids := make([]string, 0, len(devices))
+	for id := range devices {
+		ids = append(ids, id)
+	}
+	addresses, _ := json.Marshal(keys)
+	candidateIDs, _ := json.Marshal(ids)
+	db := s.o.DB
+	// SQLite can still contain legacy JSON text and malformed records.
+	// PostgreSQL's native JSONB inventory always has valid JSON.
+	sources := db.Pick(
+		`json_each(CASE
+			WHEN NOT json_valid(i.hardware) THEN '{}'
+			WHEN json_type(i.hardware) = 'text' AND json_valid(json_extract(i.hardware, '$'))
+				THEN json_extract(i.hardware, '$')
+			ELSE i.hardware END, '$.network_interfaces') AS nic`,
+		`jsonb_array_elements(CASE WHEN jsonb_typeof(i.hardware->'network_interfaces') = 'array'
+			THEN i.hardware->'network_interfaces' ELSE '[]'::jsonb END) AS nic(value)`)
+	address := db.Pick(`CASE WHEN nic.type = 'object' THEN json_extract(nic.value, '$.mac') END`, `nic.value->>'mac'`)
+	array := db.Pick(`json_each(?)`, `jsonb_array_elements_text(CAST(? AS jsonb))`)
+	raw := "CAST(" + address + " AS TEXT)"
+	mac := "trim(" + raw + ")"
+	canonical := "lower(replace(replace(replace(" + mac + ", ':', ''), '-', ''), '.', ''))"
+	// The wanted value checks the hex digits. Check separator placement
+	// here so this comparison accepts the same six-byte forms as net.ParseMAC.
+	shape := db.Pick(
+		"("+mac+" GLOB '??:??:??:??:??:??' OR "+mac+" GLOB '??-??-??-??-??-??' OR "+mac+" GLOB '????.????.????')",
+		mac+" ~ '^(.{2}(:.{2}){5}|.{2}(-.{2}){5}|.{4}([.].{4}){2})$'")
+	shape = "length(" + raw + ") <= 24 AND " + shape
+	rows, err := db.Query(ctx, `WITH candidate_macs AS MATERIALIZED (
+		SELECT DISTINCT wanted.value FROM device_inventory i
+		JOIN `+array+` AS candidate ON candidate.value = i.device_id
+		CROSS JOIN `+sources+` JOIN `+array+` AS wanted ON wanted.value = `+canonical+`
+		WHERE `+shape+`
+	)
+	SELECT wanted.value, MIN(i.device_id)
+	FROM device_inventory i JOIN peers p ON p.id = i.device_id
+	CROSS JOIN `+sources+` JOIN candidate_macs wanted ON wanted.value = `+canonical+`
+	WHERE `+peersAlive(db)+` AND `+shape+` GROUP BY wanted.value HAVING COUNT(DISTINCT i.device_id) = 1`, string(candidateIDs), string(addresses))
 	if err != nil {
-		return
+		return nil
 	}
 	defer rows.Close()
+	out := make(map[string]string)
 	for rows.Next() {
-		var id, raw string
-		if rows.Scan(&id, &raw) != nil {
-			return
+		var mac, id string
+		if err := rows.Scan(&mac, &id); err != nil {
+			return nil
 		}
-		d, ok := devices[id]
-		if !ok {
-			continue
+		if devices[id] {
+			out[mac] = id
 		}
-		var payload struct {
-			Interfaces []struct {
-				MAC string `json:"mac"`
-			} `json:"network_interfaces"`
-		}
-		if strings.HasPrefix(raw, `"`) && json.Unmarshal([]byte(raw), &raw) != nil {
-			continue
-		}
-		if json.Unmarshal([]byte(raw), &payload) != nil {
-			continue
-		}
-		for _, nic := range payload.Interfaces {
-			if mac := normalizedMAC(nic.MAC); mac != "" && !slices.Contains(d.MACs, mac) {
-				d.MACs = append(d.MACs, mac)
-			}
-			if len(d.MACs) == 64 {
-				break
-			}
-		}
-		devices[id] = d
 	}
+	if rows.Err() != nil {
+		return nil
+	}
+	return out
 }

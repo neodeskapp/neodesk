@@ -9,7 +9,6 @@ import (
 	"math"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -17,6 +16,11 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
+
+// Wazuh 4.x uses the manager's hostname when clustering is off and the
+// configured cluster name otherwise. The cluster node name is not
+// the identity of the state feed.
+const stateManagerField = "wazuh.cluster.name"
 
 const v4VulnerabilityIndex = "wazuh-states-vulnerabilities-*"
 
@@ -143,14 +147,9 @@ type vulnerabilitySource struct {
 	} `json:"package"`
 }
 
-var cveID = regexp.MustCompile(`^CVE-[0-9]{4}-[0-9]{4,16}$`)
-
-func (v vulnerabilitySource) cve() *CVE {
-	id := strings.ToUpper(v.Vulnerability.ID)
+func (v vulnerabilitySource) finding() *CVE {
+	id := stateText(v.Vulnerability.ID, 128)
 	severity := strings.ToLower(v.Vulnerability.Severity)
-	if !cveID.MatchString(id) {
-		return nil
-	}
 	switch severity {
 	case "critical", "high", "medium", "low", "unknown", "none":
 	default:
@@ -192,8 +191,8 @@ func stateTime(raw string) httpx.MilliTime {
 	return httpx.MilliTime(ms)
 }
 
-func (c *v4) VulnerabilitySummary(ctx context.Context, agents []stateAgent) (map[string]VulnerabilityState, error) {
-	if len(agents) == 0 || len(agents) > stateBatchSize {
+func (c *v4) VulnerabilitySummary(ctx context.Context, manager string, agents []stateAgent) (map[string]VulnerabilityState, error) {
+	if !validStateManager(manager) || len(agents) == 0 || len(agents) > stateBatchSize {
 		return nil, partialState(TargetIndexer)
 	}
 	filters := make(map[string]any, len(agents))
@@ -229,7 +228,7 @@ func (c *v4) VulnerabilitySummary(ctx context.Context, agents []stateAgent) (map
 	for _, a := range agents {
 		ids = append(ids, a.ID)
 	}
-	body["query"] = stateTerms("agent.id", ids)
+	body["query"] = stateFilter(stateTerm(stateManagerField, manager), stateTerms("agent.id", ids))
 	r, err := c.stateSearch(ctx, v4VulnerabilityIndex, body)
 	if err != nil {
 		return nil, err
@@ -294,7 +293,7 @@ func (c *v4) VulnerabilitySummary(ctx context.Context, agents []stateAgent) (map
 			if hits[0].Source.Agent.ID != a.ID || int64(stateTime(hits[0].Source.Vulnerability.Detected)) < a.RegisteredMS {
 				return nil, partialState(TargetIndexer)
 			}
-			v.Worst = hits[0].Source.cve()
+			v.Worst = hits[0].Source.finding()
 		}
 		out[a.ID] = v
 	}

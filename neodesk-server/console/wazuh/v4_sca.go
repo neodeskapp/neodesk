@@ -17,7 +17,7 @@ var scaPolicyID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$`)
 
 func (c *v4) SCASummary(ctx context.Context, a stateAgent) (SCAState, error) {
 	out := SCAState{Policies: []SCAPolicy{}}
-	if !agentIDPattern.MatchString(a.ID) || a.ID == c.ManagerAgent() {
+	if !agentIDPattern.MatchString(a.ID) || a.RegisteredMS <= 0 {
 		return out, partialState(TargetAPI)
 	}
 	ctx = withAnswerLimit(ctx, 256<<10)
@@ -55,12 +55,13 @@ func (c *v4) SCASummary(ctx context.Context, a stateAgent) (SCAState, error) {
 	}
 	if json.Unmarshal(res.Body, &reply) != nil || reply.Error == nil || *reply.Error != 0 ||
 		reply.Data.Total == nil || reply.Data.Failed != 0 || reply.Data.Items == nil ||
-		*reply.Data.Total != len(reply.Data.Items) || len(reply.Data.Items) > maxSCAPolicies {
+		*reply.Data.Total < len(reply.Data.Items) || len(reply.Data.Items) < min(*reply.Data.Total, maxSCAPolicies) {
 		return out, partialState(TargetAPI)
 	}
 	valid := func(n *int64) bool { return n != nil && *n >= 0 && *n <= stateMaxCount }
 	seen := map[string]bool{}
-	for _, p := range reply.Data.Items {
+	out.PoliciesTruncated = *reply.Data.Total > maxSCAPolicies
+	for _, p := range reply.Data.Items[:min(len(reply.Data.Items), maxSCAPolicies)] {
 		score, ok := stateNumber(p.Score, 100)
 		if !ok || !scaPolicyID.MatchString(p.ID) || seen[p.ID] || !valid(p.Pass) || !valid(p.Fail) || !valid(p.Invalid) {
 			return SCAState{}, partialState(TargetAPI)
