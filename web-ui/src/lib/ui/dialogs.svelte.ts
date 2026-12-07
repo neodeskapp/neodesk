@@ -21,8 +21,16 @@ export interface ConfirmOptions {
 	confirmIcon?: string;
 	/** The answer destroys something: the button is red */
 	danger?: boolean;
-	/** A checkbox below the message; confirmChecked() answers with its state */
-	check?: { label: string; hint?: string; checked?: boolean };
+	/** A list below the message, one entry per line */
+	items?: string[];
+	/** A paragraph after the list */
+	after?: string;
+	/**
+	 * A checkbox below the message; confirmChecked() answers with its state.
+	 * `required`: the confirm button stays off until it is ticked, and the
+	 * hint says why.
+	 */
+	check?: { label: string; hint?: string; checked?: boolean; required?: boolean };
 }
 
 export interface CheckedAnswer {

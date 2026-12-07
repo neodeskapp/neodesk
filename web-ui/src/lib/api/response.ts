@@ -5,7 +5,7 @@
  * account, which checks each action's permission.
  */
 import * as v from 'valibot';
-import { api } from './client.ts';
+import { ApiError, api } from './client.ts';
 
 export const RESPONSE_ACTIONS = [
 	'end_sessions',
@@ -60,8 +60,20 @@ export const ResponseView = v.object({
 		isolated_since: v.optional(v.nullable(v.string()), null),
 		isolated_until: v.optional(v.nullable(v.string()), null),
 		isolated_by: v.optional(v.string(), ''),
-		isolation: v.optional(v.string(), 'none')
+		isolation: v.optional(v.string(), 'none'),
+		report: v.optional(
+			v.nullable(
+				v.object({
+					revision: v.optional(v.number(), 0),
+					released_by: v.optional(v.string(), ''),
+					allow_version: v.optional(v.string(), '')
+				})
+			),
+			null
+		),
+		report_at: v.optional(v.nullable(v.string()), null)
 	}),
+	allow_version: v.optional(v.string(), ''),
 	allow: v.optional(v.array(AllowEntry), []),
 	protected: v.optional(v.array(v.string()), []),
 	actions: v.optional(v.array(ResponseAction), []),
@@ -91,4 +103,18 @@ export function takeResponse(id: string, input: ResponseInput) {
 
 export function cancelResponse(id: string, actionId: string) {
 	return api(Taken, `${path(id)}/${encodeURIComponent(actionId)}/cancel`, { method: 'POST', body: {} });
+}
+
+/**
+ * The code of a refused request: the console's own (`code`, such as
+ * token_permission) or the API server's (`error`, such as
+ * capability_missing), and the answer's members (`reasons` of a protected
+ * host).
+ */
+export function refusalOf(err: unknown): { code: string; reasons: string[] } {
+	if (!(err instanceof ApiError)) return { code: '', reasons: [] };
+	const data = err.data && typeof err.data === 'object' ? (err.data as Record<string, unknown>) : {};
+	const code = err.code ?? (typeof data.error === 'string' ? data.error : '');
+	const reasons = Array.isArray(data.reasons) ? data.reasons.filter((r): r is string => typeof r === 'string') : [];
+	return { code, reasons };
 }

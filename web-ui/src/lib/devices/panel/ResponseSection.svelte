@@ -3,13 +3,16 @@
   end its sessions, lock it, message its user, block new sessions, isolate it
   from the network. The block and the isolation show as a state with who set
   them and when; each action asks first and says what it does. The server
-  checks every action's permission again, as the signed-in account.
+  checks every action's permission again, as the signed-in account. While an
+  action is open or an isolation unconfirmed, the section reads the state
+  again every 15 seconds.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { has, t } from '#lib/i18n/i18n.svelte.ts';
 	import { formatDateTime } from '#lib/i18n/format.ts';
 	import { can } from '#lib/state/session.svelte.ts';
+	import { poll } from '#lib/state/live.ts';
 	import { confirm, confirmChecked } from '#lib/ui/dialogs.svelte.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -17,12 +20,12 @@
 	import Input from '#lib/ui/Input.svelte';
 	import Select from '#lib/ui/Select.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
-	import { ApiError } from '#lib/api/client.ts';
 	import * as responseApi from '#lib/api/response.ts';
-	import type { ResponseInput, ResponseView } from '#lib/api/response.ts';
+	import type { AllowEntry, ResponseInput, ResponseView } from '#lib/api/response.ts';
 	import { deviceLabel } from '../model.ts';
 	import type { PanelDevice } from '../panel-logic.ts';
 	import PanelSection from './PanelSection.svelte';
+	import { codeKey, needsRefresh, releasedKey } from './response-logic.ts';
 
 	interface Props {
 		device: PanelDevice;
@@ -38,6 +41,7 @@
 	let hours = $state(0);
 
 	const FOUND_ON_DEVICE = 'unknown (found on the device)';
+	const REFRESH_MS = 15_000;
 	const mayRespond = $derived(can('device.respond'));
 	const mayIsolate = $derived(can('device.isolate'));
 	const label = $derived(deviceLabel(device));
@@ -52,22 +56,40 @@
 
 	onMount(load);
 
+	// Read again while the device still has to answer
+	const refreshing = $derived(!!view && needsRefresh(view));
+	$effect(() => {
+		if (!refreshing) return;
+		return poll(load, { every: REFRESH_MS, immediate: false });
+	});
+
+	/** Who set a part: the account, "found on the device", or hidden (another organization) */
 	function who(by: string): string {
-		return by === FOUND_ON_DEVICE || by === '' ? t('device_response.found_on_device') : by;
+		if (by === FOUND_ON_DEVICE) return t('device_response.found_on_device');
+		if (by === '') return t('device_response.by_other_org');
+		return by;
 	}
 
 	function when(at: string | null): string {
 		return at ? formatDateTime(at) : '';
 	}
 
-	function failed(err: unknown) {
-		const code = err instanceof ApiError ? err.code : null;
-		if (code === 'capability_missing') toast.error(t('device_response.needs_client'));
-		else if (code === 'server_address_unknown') toast.error(t('device_response.error_address'));
-		else toast.error(t('device_response.error_failed'));
+	function codeText(code: string): string {
+		const key = codeKey(code);
+		return has(key) ? t(key) : t('device_response.code_other', { code });
 	}
 
-	async function send(input: ResponseInput) {
+	function failed(err: unknown) {
+		const { code } = responseApi.refusalOf(err);
+		if (code === 'token_permission' || (!code && (err as { status?: number })?.status === 403)) {
+			toast.error(t('device_response.error_permission'));
+			return;
+		}
+		toast.error(code ? codeText(code) : t('device_response.error_failed'));
+	}
+
+	/** Sends the action; answers null when it went through, else the refusal */
+	async function send(input: ResponseInput): Promise<{ code: string; reasons: string[] } | null> {
 		busy = true;
 		try {
 			await responseApi.takeResponse(device.id, input);
@@ -75,8 +97,14 @@
 			messageOpen = false;
 			title = '';
 			text = '';
+			return null;
 		} catch (err) {
-			failed(err);
+			const refusal = responseApi.refusalOf(err);
+			// A protected host the view didn't name: isolate() asks again
+			if (!(refusal.code === 'protected_host' && input.action === 'isolate' && !input.override_protected)) {
+				failed(err);
+			}
+			return refusal;
 		} finally {
 			busy = false;
 			await load();
@@ -102,6 +130,15 @@
 		if (ok) await send({ action: 'lock_screen' });
 	}
 
+	async function sendMessage() {
+		const ok = await confirm({
+			title: t('device_response.confirm_message_title', { device: label }),
+			message: t('device_response.confirm_message_message'),
+			confirmLabel: t('device_response.message')
+		});
+		if (ok) await send({ action: 'message', title: title.trim(), text: text.trim() });
+	}
+
 	async function block() {
 		const ok = await confirm({
 			title: t('device_response.confirm_block_title', { device: label }),
@@ -119,38 +156,64 @@
 	async function allow() {
 		const ok = await confirm({
 			title: t('device_response.confirm_allow_title', { device: label }),
+			message: t('device_response.confirm_allow_message'),
 			confirmLabel: t('device_response.allow')
 		});
 		if (ok) await send({ action: 'allow_sessions' });
 	}
 
-	async function isolate() {
-		if (!view) return;
-		const list = view.allow
-			.map((e) => e.host + ' (' + e.ports.map((p) => p.port + '/' + p.proto).join(', ') + ')')
-			.join('\n');
-		const reasons = view.protected.map((r) => t('device_response.reason_' + r)).join(', ');
+	function entryText(e: AllowEntry): string {
+		const key = 'device_response.role_' + e.role;
+		const role = has(key) ? t(key) : e.role;
+		return role + ': ' + e.host + ' (' + e.ports.map((p) => p.port + '/' + p.proto).join(', ') + ')';
+	}
+
+	/** Asks with the allow list, and with the override box for a protected host */
+	async function askIsolate(reasons: string[]): Promise<boolean> {
+		if (!view) return false;
 		const answer = await confirmChecked({
 			title: t('device_response.confirm_isolate_title', { device: label }),
-			message: t('device_response.confirm_isolate_message', { list, minutes: view.rollback_minutes }),
+			message: t('device_response.confirm_isolate_message'),
+			items: view.allow.map(entryText),
+			after: t('device_response.confirm_isolate_after', { minutes: view.rollback_minutes }),
 			confirmLabel: t('device_response.isolate'),
 			danger: true,
-			check: view.protected.length
-				? { label: t('device_response.confirm_isolate_override', { reasons }) }
+			check: reasons.length
+				? {
+						label: t('device_response.confirm_isolate_override', {
+							reasons: reasons.map((r) => t('device_response.reason_' + r)).join(', ')
+						}),
+						hint: t('device_response.confirm_isolate_override_hint'),
+						required: true
+					}
 				: undefined
 		});
-		if (!answer.confirmed) return;
-		if (view.protected.length && !answer.checked) return;
-		await send({
+		return answer.confirmed && (!reasons.length || answer.checked);
+	}
+
+	async function isolate() {
+		if (!view || !view.allow.length) return;
+		const known = view.protected;
+		if (!(await askIsolate(known))) return;
+		const duration = hours ? hours * 60 : undefined;
+		const refused = await send({
 			action: 'isolate',
-			duration_minutes: hours ? hours * 60 : undefined,
-			override_protected: view.protected.length ? true : undefined
+			duration_minutes: duration,
+			override_protected: known.length ? true : undefined
 		});
+		// The server found a protected host the view didn't name: ask again with its reasons
+		if (refused?.code === 'protected_host' && !known.length) {
+			const reasons = refused.reasons.length ? refused.reasons : ['neodesk_server'];
+			if (await askIsolate(reasons)) {
+				await send({ action: 'isolate', duration_minutes: duration, override_protected: true });
+			}
+		}
 	}
 
 	async function release() {
 		const ok = await confirm({
 			title: t('device_response.confirm_release_title', { device: label }),
+			message: t('device_response.confirm_release_message'),
 			confirmLabel: t('device_response.release')
 		});
 		if (ok) await send({ action: 'release' });
@@ -207,6 +270,25 @@
 	const st = $derived(view?.state);
 	const caps = $derived(view?.capabilities);
 	const recent = $derived((view?.actions ?? []).slice(0, 5));
+	const released = $derived(view ? releasedKey(view) : null);
+	const allowOutOfDate = $derived(
+		!!view &&
+			!!st?.isolated &&
+			!!st.report?.allow_version &&
+			!!view.allow_version &&
+			st.report.allow_version !== view.allow_version
+	);
+	// What this device's client can't do, by name, for the note under the buttons
+	const missing = $derived(
+		!caps
+			? []
+			: [
+					...(mayRespond && !caps.lock_screen ? [t('device_response.lock')] : []),
+					...(mayRespond && !caps.message ? [t('device_response.message')] : []),
+					...(mayIsolate && !caps.isolate ? [t('device_response.isolate')] : [])
+				]
+	);
+	const noAddress = $derived(!!view && !!caps?.isolate && !view.allow.length);
 </script>
 
 {#if view && st && caps}
@@ -220,6 +302,10 @@
 				<p class="rs-note">{t('device_response.block_server_only')}</p>
 			{:else if st.block_on_device === 'no'}
 				<p class="rs-note">{t('device_response.block_not_on_device')}</p>
+			{:else if st.block_on_device === 'yes'}
+				<p class="rs-note" data-state="block-enforced">{t('device_response.block_enforced')}</p>
+			{:else if st.block_on_device === 'unknown'}
+				<p class="rs-note" data-state="block-unreported">{t('device_response.block_not_reported')}</p>
 			{/if}
 		{/if}
 		{#if st.isolation === 'isolated'}
@@ -237,9 +323,14 @@
 				<Icon name="undo" />
 				{t('device_response.isolation_rolled_back', { minutes: view.rollback_minutes })}
 			</p>
+		{:else if released}
+			<p class="rs-note" data-state="released">{t(released)}</p>
 		{/if}
 		{#if st.isolated && st.isolated_until}
 			<p class="rs-note">{t('device_response.isolated_until', { time: when(st.isolated_until) })}</p>
+		{/if}
+		{#if allowOutOfDate}
+			<p class="rs-note" data-state="allow-out-of-date">{t('device_response.allow_out_of_date')}</p>
 		{/if}
 
 		<div class="rs-actions">
@@ -247,17 +338,9 @@
 				<Button size="sm" disabled={busy} onclick={endSessions}>
 					{t('device_response.end_sessions')}
 				</Button>
-				<Button
-					size="sm"
-					disabled={busy || !caps.lock_screen}
-					title={caps.lock_screen ? undefined : t('device_response.needs_client')}
-					onclick={lock}>{t('device_response.lock')}</Button
-				>
-				<Button
-					size="sm"
-					disabled={busy || !caps.message}
-					title={caps.message ? undefined : t('device_response.needs_client')}
-					onclick={() => (messageOpen = !messageOpen)}>{t('device_response.message')}</Button
+				<Button size="sm" disabled={busy || !caps.lock_screen} onclick={lock}>{t('device_response.lock')}</Button>
+				<Button size="sm" disabled={busy || !caps.message} onclick={() => (messageOpen = !messageOpen)}
+					>{t('device_response.message')}</Button
 				>
 				{#if st.blocked}
 					<Button size="sm" disabled={busy} onclick={allow}>{t('device_response.allow')}</Button>
@@ -269,12 +352,8 @@
 				{#if st.isolated}
 					<Button size="sm" disabled={busy} onclick={release}>{t('device_response.release')}</Button>
 				{:else}
-					<Button
-						size="sm"
-						variant="danger"
-						disabled={busy || !caps.isolate}
-						title={caps.isolate ? undefined : t('device_response.needs_client')}
-						onclick={isolate}>{t('device_response.isolate')}</Button
+					<Button size="sm" variant="danger" disabled={busy || !caps.isolate || noAddress} onclick={isolate}
+						>{t('device_response.isolate')}</Button
 					>
 					{#if caps.isolate}
 						<label class="rs-duration">
@@ -285,8 +364,13 @@
 				{/if}
 			{/if}
 		</div>
-		{#if (mayRespond && (!caps.lock_screen || !caps.message)) || (mayIsolate && !caps.isolate)}
-			<p class="rs-note">{t('device_response.needs_client')}</p>
+		{#if missing.length}
+			<p class="rs-note" data-state="needs-client">
+				{t('device_response.needs_client', { actions: missing.join(', ') })}
+			</p>
+		{/if}
+		{#if mayIsolate && noAddress && !st.isolated}
+			<p class="rs-note" data-state="no-address">{t('device_response.error_address')}</p>
 		{/if}
 
 		{#if messageOpen}
@@ -294,7 +378,7 @@
 				class="rs-message"
 				onsubmit={(e) => {
 					e.preventDefault();
-					void send({ action: 'message', title: title.trim(), text: text.trim() });
+					void sendMessage();
 				}}
 			>
 				<label>
@@ -320,9 +404,21 @@
 						<span class="rs-status">{statusText(a.status)}</span>
 						<span class="rs-time">{when(a.finished_at || a.requested_at)}</span>
 						{#if (a.status === 'pending' || a.status === 'running') && a.revision === 0 && mayRespond}
-							<Button size="sm" variant="ghost" disabled={busy} onclick={() => withdraw(a.action_id)}>
+							<Button
+								size="sm"
+								variant="ghost"
+								disabled={busy}
+								aria-label={t('device_response.withdraw_action', { action: actionLabel(a.action) })}
+								onclick={() => withdraw(a.action_id)}
+							>
 								{t('device_response.withdraw')}
 							</Button>
+						{/if}
+						{#if a.code && a.code !== 'server_only'}
+							<span class="rs-code" data-code={a.code}>{codeText(a.code)}</span>
+						{/if}
+						{#if a.message}
+							<span class="rs-device-text">{a.message}</span>
 						{/if}
 					</li>
 				{/each}
@@ -391,7 +487,16 @@
 		font-size: 0.875rem;
 	}
 	.rs-status,
-	.rs-time {
+	.rs-time,
+	.rs-code {
 		color: var(--text-muted);
+	}
+	.rs-code,
+	.rs-device-text {
+		flex-basis: 100%;
+	}
+	.rs-device-text {
+		overflow-wrap: anywhere;
+		white-space: pre-line;
 	}
 </style>
