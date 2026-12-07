@@ -125998,7 +125998,7 @@
     "properties": {
      "id": {
       "type": "string",
-      "description": "The CVE identifier"
+      "description": "The vulnerability identifier from Wazuh"
      },
      "score": {
       "type": "number",
@@ -126023,7 +126023,15 @@
      },
      "reference_url": {
       "type": "string",
-      "description": "HTTPS reference URL, or empty"
+      "description": "First HTTPS reference URL, or empty"
+     },
+     "reference_urls": {
+      "type": "array",
+      "description": "Up to four HTTPS reference URLs from Wazuh",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 4
      },
      "detected_at": {
       "type": [
@@ -126050,6 +126058,7 @@
      "package_version",
      "description",
      "reference_url",
+     "reference_urls",
      "detected_at",
      "published_at"
     ]
@@ -126153,6 +126162,7 @@
        "sync_disabled",
        "no_indexer_login",
        "version_unknown",
+       "manager_unknown",
        "unsupported_version",
        "manager_agent",
        "index_missing",
@@ -126220,6 +126230,7 @@
        "sync_disabled",
        "no_indexer_login",
        "version_unknown",
+       "manager_unknown",
        "unsupported_version",
        "manager_agent",
        "index_missing",
@@ -126287,6 +126298,7 @@
        "sync_disabled",
        "no_indexer_login",
        "version_unknown",
+       "manager_unknown",
        "unsupported_version",
        "manager_agent",
        "index_missing",

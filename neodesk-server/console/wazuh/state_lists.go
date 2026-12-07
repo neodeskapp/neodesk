@@ -231,7 +231,7 @@ func (s *Service) DeviceStateList(ctx context.Context, deviceID, connID string, 
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	page, err = cl.StateList(ctx, v, stateAgent{ID: a.AgentID, Name: a.Name, RegisteredMS: a.RegisteredMS}, q)
+	page, err = cl.StateList(ctx, v, c.StateManager, stateAgent{ID: a.AgentID, Name: a.Name, RegisteredMS: a.RegisteredMS}, q)
 	current, link, dev, why, checkErr := s.stateListLink(ctx, deviceID, c.ID)
 	if checkErr != nil {
 		return StateList{}, checkErr

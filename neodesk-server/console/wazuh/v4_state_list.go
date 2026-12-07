@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -18,6 +19,7 @@ type VulnerabilityItem struct {
 	Version     string          `json:"package_version"`
 	Description string          `json:"description"`
 	Reference   string          `json:"reference_url"`
+	References  []string        `json:"reference_urls"`
 	DetectedAt  httpx.MilliTime `json:"detected_at"`
 	PublishedAt httpx.MilliTime `json:"published_at"`
 }
@@ -55,7 +57,22 @@ func httpsReference(raw string) string {
 	return u.String()
 }
 
-func (c *v4) StateList(ctx context.Context, v Version, a stateAgent, q StateListQuery) (StateList, error) {
+// Wazuh joins the references in a single keyword. Check each link on
+// its own so a mixed list cannot turn into one malformed URL.
+func vulnerabilityReferences(raw string) []string {
+	out := []string{}
+	for part := range strings.SplitSeq(raw, ",") {
+		if ref := httpsReference(strings.TrimSpace(part)); ref != "" && !slices.Contains(out, ref) {
+			out = append(out, ref)
+			if len(out) == 4 {
+				break
+			}
+		}
+	}
+	return out
+}
+
+func (c *v4) StateList(ctx context.Context, v Version, manager string, a stateAgent, q StateListQuery) (StateList, error) {
 	out := StateList{Offset: q.Offset, Limit: q.Limit, Items: json.RawMessage("[]")}
 	if q.InvalidField() != "" || !agentIDPattern.MatchString(a.ID) || a.ID == c.ManagerAgent() || a.RegisteredMS <= 0 {
 		return out, partialState(TargetIndexer)
@@ -83,6 +100,11 @@ func (c *v4) StateList(ctx context.Context, v Version, a stateAgent, q StateList
 		index, field, filter = idx.pattern(), idx.nameField, []any{inventoryFilter(a)}
 		source = append([]string{"agent.id", "agent.name"}, idx.fields...)
 	}
+	if !validStateManager(manager) {
+		out.State = "manager_unknown"
+		return out, nil
+	}
+	filter = append(filter, stateTerm(stateManagerField, manager))
 	if q.Severity != "" {
 		filter = append(filter, severityFilter(q.Severity))
 	}
@@ -112,11 +134,16 @@ func (c *v4) StateList(ctx context.Context, v Version, a stateAgent, q StateList
 			if json.Unmarshal(hit.Source, &row) != nil || row.Agent.ID != a.ID || int64(stateTime(row.Vulnerability.Detected)) < a.RegisteredMS {
 				return out, partialState(TargetIndexer)
 			}
-			if cve := row.cve(); cve != nil {
-				items = append(items, VulnerabilityItem{*cve, stateText(row.Package.Name, 256), stateText(row.Package.Version, 128),
-					stateText(row.Vulnerability.Description, 1024), httpsReference(row.Vulnerability.Reference),
-					stateTime(row.Vulnerability.Detected), stateTime(row.Vulnerability.Published)})
+			refs := vulnerabilityReferences(row.Vulnerability.Reference)
+			item := VulnerabilityItem{
+				CVE: *row.finding(), Package: stateText(row.Package.Name, 256),
+				Version: stateText(row.Package.Version, 128), Description: stateText(row.Vulnerability.Description, 1024),
+				References: refs, DetectedAt: stateTime(row.Vulnerability.Detected), PublishedAt: stateTime(row.Vulnerability.Published),
 			}
+			if len(refs) > 0 {
+				item.Reference = refs[0]
+			}
+			items = append(items, item)
 			continue
 		}
 		item, ok := cleanInventoryItem(hit.Source, a, q.Kind)

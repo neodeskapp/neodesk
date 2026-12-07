@@ -573,11 +573,11 @@ func TestStateListCachesCurrentFeedAndInvalidatesOnRepoint(t *testing.T) {
 				_, _ = fmt.Fprintf(rw, `{"timed_out":false,"_shards":{"total":1,"successful":1,"failed":0},
 					"hits":{"total":{"value":1,"relation":"eq"},"hits":[{"_source":{"agent":{"id":"001"},
 					"vulnerability":{"id":%q,"severity":"High","detected_at":"2026-12-06T23:32:00Z",
-					"score":{"base":"8.1"},"description":"Hello\u0000there","reference":"javascript:bad()"}}}]}}`, cve)
+					"score":{"base":"8.1"},"description":"Hello\u0000there","reference":"javascript:bad(), https://example.org/one, http://example.org/two, https://example.org/three"}}}]}}`, cve)
 				return true
 			}
 		}
-		recordPage(first, "CVE-2099-0001")
+		recordPage(first, "GHSA-1234")
 		ctx := t.Context()
 		q := StateListQuery{Kind: ListVulnerabilities, Limit: 1, Severity: "high"}
 		read := func() StateList {
@@ -591,7 +591,7 @@ func TestStateListCachesCurrentFeedAndInvalidatesOnRepoint(t *testing.T) {
 		firstPage, cached := read(), read()
 		var items []VulnerabilityItem
 		if err := json.Unmarshal(cached.Items, &items); err != nil || len(items) != 1 ||
-			items[0].ID != "CVE-2099-0001" || items[0].Description != "Hellothere" || items[0].Reference != "" || items[0].Score != 8.1 {
+			items[0].ID != "GHSA-1234" || items[0].Description != "Hellothere" || items[0].Reference != "https://example.org/one" || len(items[0].References) != 2 || items[0].References[1] != "https://example.org/three" || items[0].Score != 8.1 {
 			t.Fatalf("unclean item: %s (%v)", cached.Items, err)
 		}
 		if string(firstPage.Items) != string(cached.Items) || first.count(vulnerabilitySearch) != 1 {
