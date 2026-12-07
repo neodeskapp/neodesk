@@ -142,8 +142,9 @@ jobs:
           # delivery, audit, address guard and secret code, the alert
           # engine's wiring of Wazuh alerts (rules, tickets, the source on
           # acknowledgments, summaries and audit entries, the named-channel
-          # scope), and the container scripts and versions.
-          wazuh=$(part '^(neodesk-server/console/(routes/)?wazuh/|neodesk-server/console/(wazuh_alerts|maintenance_start|server)\.go$|neodesk-server/console/alerts/(wazuh|engine)\.go$|neodesk-server/console/routes/automation/(wazuh|alerts)\.go$|neodesk-server/console/routes/tickets/alerts\.go$|neodesk-server/console/auditlog/(refs|chain)\.go$|neodesk-server/console/integrations/(guard|secrets|ordered|syslog|audit|webhook|service)\.go$|\.github/test-wazuh/)')
+          # scope, the queue of what raised alerts send, the brake's pause),
+          # and the container scripts and versions.
+          wazuh=$(part '^(neodesk-server/console/(routes/)?wazuh/|neodesk-server/console/(wazuh_alerts|maintenance_start|server)\.go$|neodesk-server/console/alerts/(wazuh|wazuh_work|engine)\.go$|neodesk-server/console/routes/automation/(wazuh|alerts|snooze)\.go$|neodesk-server/console/routes/tickets/(alerts|events)\.go$|neodesk-server/console/maintenance/snooze\.go$|neodesk-server/console/auditlog/(refs|chain)\.go$|neodesk-server/console/integrations/(guard|secrets|ordered|syslog|audit|webhook|service)\.go$|\.github/test-wazuh/)')
           wazuh_versions=$(grep -Ev '^(#|$)' .github/test-wazuh/versions.txt | jq -R . | jq -sc .)
           build=false
           if [ "$go" = true ] || [ "$web" = true ] || [ "$console" = true ]; then build=true; fi
