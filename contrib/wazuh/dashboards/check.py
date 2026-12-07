@@ -15,9 +15,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from browser import verify_browser
+from browser import open_wazuh_app, verify_browser
 from saved_objects import inventory
-from samples import BATCH_SECONDS, batches, lines_to_send
+from samples import BATCH_SECONDS, batches, heartbeat_sample, lines_to_send
 
 HERE = Path(__file__).resolve().parent
 PATTERN = "wazuh-alerts-*"
@@ -27,6 +27,8 @@ NUMBERS = {"byte", "short", "integer", "long", "unsigned_long", "float", "half_f
 ALERT_GROUP = {"terms": {"rule.groups": ["neodesk"]}}
 TIME = {"range": {"timestamp": {"gte": "now-30m", "lte": "now"}}}
 SITE_SEARCH = "search/site-dashboard-check"
+SAMPLE_FILE = "/var/lib/neodesk/dashboard-samples.jsonl"
+EVENT_ID = "data.neodesk.event.id"
 
 
 class CheckError(Exception):
@@ -70,16 +72,25 @@ def apis():
     return dashboard, indexer
 
 
-def run_import(*args, expected_error=None, directory=HERE):
-    env = os.environ
+NO_EVENT_YET = "No NeoDesk event has reached this Wazuh yet; panels show an error until the first one arrives."
+
+
+def run_import(*args, expected_error=None, directory=HERE, env=os.environ, notice=None):
+    """Run import.sh. With notice set, require that it says (True) or doesn't
+    say (False) that no NeoDesk event has reached Wazuh yet."""
     cmd = ["bash", directory / "import.sh", "--url", env["WAZUH_DASHBOARD_URL"],
            "--user", env["WAZUH_INDEXER_ADMIN_USER"], "--cacert", env["WAZUH_CA_FILE"],
            *args]
+    capture = expected_error is not None or notice is not None
     result = subprocess.run(cmd, input=env["WAZUH_INDEXER_ADMIN_PASSWORD"] + "\n", text=True,
-                            check=expected_error is None, capture_output=expected_error is not None)
+                            check=expected_error is None, capture_output=capture, env=env)
     if expected_error is not None:
         require(result.returncode == 1 and expected_error in result.stderr,
                 f"expected import.sh to report {expected_error!r}: {result.stderr}")
+    if notice is not None:
+        print(result.stdout, end="")
+        require((NO_EVENT_YET in result.stderr) == notice,
+                f"import.sh {'did not say' if notice else 'said'} that no NeoDesk event has arrived: {result.stderr!r}")
 
 
 def find_objects(dashboard):
@@ -96,8 +107,8 @@ def fetch_fields(dashboard):
 
 
 def establish_baseline(dashboard):
-    # Wazuh's health check in the browser creates its default index pattern
-    # on the first visit. Seed that same external dependency on a fresh stack.
+    # Wazuh's health check creates its default index pattern on an
+    # administrator's first visit to the Wazuh app.
     objects = find_objects(dashboard)
     if f"index-pattern/{PATTERN}" not in objects:
         attributes = {"title": PATTERN, "timeFieldName": "timestamp", "fields": json.dumps(fetch_fields(dashboard))}
@@ -108,7 +119,7 @@ def establish_baseline(dashboard):
         require(find_objects(dashboard).keys() == objects.keys() | {"index-pattern/site-alerts"},
                 "import changed saved objects when the default pattern was missing")
         dashboard.request(manual_path, method="DELETE")
-        dashboard.request(PATTERN_PATH, method="POST", body={"attributes": attributes})
+        open_wazuh_app()
     pattern = dashboard.request(PATTERN_PATH)
     require(pattern["attributes"]["title"] == PATTERN and pattern["attributes"]["timeFieldName"] == "timestamp",
             "the existing alerts index pattern has an unexpected title or time field")
@@ -123,34 +134,50 @@ def establish_baseline(dashboard):
     return find_objects(dashboard), formats
 
 
-def wait_for_samples(manager, indexer, pack):
-    file = "/var/lib/neodesk/dashboard-samples.jsonl"
-    marker = f"Analyzing file: '{file}'"
+def wait_for_logcollector(manager):
+    marker = f"Analyzing file: '{SAMPLE_FILE}'"
     subprocess.run(["docker", "exec", manager, "bash", "-ec",
                     'for ((i=0;i<60;i++)); do grep -Fq -- "$1" /var/ossec/logs/ossec.log && exit 0; sleep 1; done; exit 1',
                     "wait-logcollector", marker], check=True)
 
-    def send(rows):
-        subprocess.run(["docker", "exec", "-i", manager, "sh", "-c", 'cat >> "$1"', "append", file],
-                       input="".join(lines_to_send(rows)), text=True, check=True)
+def send_samples(manager, rows):
+    subprocess.run(["docker", "exec", "-i", manager, "sh", "-c", 'cat >> "$1"', "append", SAMPLE_FILE],
+                   input="".join(lines_to_send(rows)), text=True, check=True)
 
-    event_id = "data.neodesk.event.id"
 
-    def wait(rows, read):
-        expected = {value(sample, event_id): sample["rule"]["id"] for _, sample in rows}
-        deadline = time.monotonic() + 120
-        while True:
-            hits = read(expected)
-            found = {value(hit, event_id): value(hit, "rule.id") for hit in hits}
-            missing = expected.keys() - found.keys()
-            if not missing:
-                break
-            if time.monotonic() > deadline:
-                raise CheckError(f"missing {len(missing)} sample IDs: {sorted(missing)[:20]}")
-            time.sleep(0.5)
-        for key, rule in expected.items():
-            require(found[key] == rule, f"sample {key} reached rule {found[key]}, expected {rule}")
+def wait_for_alerts(rows, read):
+    expected = {value(sample, EVENT_ID): sample["rule"]["id"] for _, sample in rows}
+    deadline = time.monotonic() + 120
+    while True:
+        hits = read(expected)
+        found = {value(hit, EVENT_ID): value(hit, "rule.id") for hit in hits}
+        missing = expected.keys() - found.keys()
+        if not missing:
+            break
+        if time.monotonic() > deadline:
+            raise CheckError(f"missing {len(missing)} sample IDs: {sorted(missing)[:20]}")
+        time.sleep(0.5)
+    for key, rule in expected.items():
+        require(found[key] == rule, f"sample {key} reached rule {found[key]}, expected {rule}")
+    return hits
 
+
+def wait_for_indexed_samples(indexer, rows):
+    def indexed_alerts(expected):
+        result = indexer.request(f"/{PATTERN}/_search", method="POST", body={
+            "size": len(expected) + 1, "query": ALERT_GROUP, "_source": [EVENT_ID, "rule.id", "timestamp"],
+            "sort": [{"timestamp": "asc"}],
+        })
+        require(result["_shards"]["failed"] == 0, "shard failures while waiting for sample alerts")
+        return [hit["_source"] for hit in result["hits"]["hits"]]
+
+    hits = wait_for_alerts(rows, indexed_alerts)
+    require(len(hits) == len(rows), f"expected {len(rows)} sample alerts, found {len(hits)}")
+    print(f"  {len(hits)} sample alerts reached the indexer through the manager", flush=True)
+    return hits
+
+
+def wait_for_samples(manager, indexer, pack, heartbeat):
     def manager_alerts(expected):
         # Wait for each wave at analysisd before sending the next one.
         # Filebeat can publish a whole batch together later.
@@ -158,7 +185,7 @@ def wait_for_samples(manager, indexer, pack):
                                           "/var/ossec/logs/alerts/alerts.json"])
         # The manager can be halfway through writing the last JSON line.
         return [alert for line in output.split(b"\n")[:-1]
-                if value(alert := json.loads(line), event_id) in expected]
+                if value(alert := json.loads(line), EVENT_ID) in expected]
 
     rows = []
     for i, (regular, waves) in enumerate(batches(pack)):
@@ -168,25 +195,14 @@ def wait_for_samples(manager, indexer, pack):
         for step, wave in enumerate(waves):
             # Spread the ordinary events across the same batch so the
             # time charts include activity between correlation alerts.
-            send(regular[step::len(waves)] + wave)
-            wait(wave, manager_alerts)
+            send_samples(manager, regular[step::len(waves)] + wave)
+            wait_for_alerts(wave, manager_alerts)
             rows.extend(wave)
         rows.extend(regular)
         print(f"  manager processed sample batch {i + 1}", flush=True)
 
-    def indexed_alerts(expected):
-        result = indexer.request(f"/{PATTERN}/_search", method="POST", body={
-            "size": len(expected) + 1, "query": ALERT_GROUP, "_source": [event_id, "rule.id", "timestamp"],
-            "sort": [{"timestamp": "asc"}],
-        })
-        require(result["_shards"]["failed"] == 0, "shard failures while waiting for sample alerts")
-        return [hit["_source"] for hit in result["hits"]["hits"]]
-
-    wait(rows, indexed_alerts)
-    hits = indexed_alerts(rows)
-    require(len(hits) == len(rows), f"expected {len(rows)} sample alerts, found {len(hits)}")
-    print(f"  {len(hits)} sample alerts reached the indexer through the manager", flush=True)
-    return rows, hits[0]["timestamp"], hits[-1]["timestamp"]
+    hits = wait_for_indexed_samples(indexer, [heartbeat, *rows])
+    return rows, hits[1]["timestamp"], hits[-1]["timestamp"]
 
 
 def value(document, path):
@@ -220,10 +236,14 @@ def field_type(field):
     return {"keyword"}
 
 
-def check_field(field, expected, types, cached):
+def check_mapped(field, expected, types):
     actual = types.get(field)
     require(actual is not None, f"{field} is absent from the alerts mapping")
     require(actual <= expected, f"{field} maps to {', '.join(sorted(actual))}, expected {', '.join(sorted(expected))}")
+
+
+def check_field(field, expected, types, cached):
+    check_mapped(field, expected, types)
     require(field in cached, f"{field} is absent from the refreshed index pattern")
     record = cached[field]
     require(record["searchable"], f"{field} is not searchable in the index pattern")
@@ -311,7 +331,8 @@ def visual_query(obj, filters, body, types, cached):
     if vis["type"] == "vega":
         # Reuse the actual Vega query with empty dashboard context and the
         # same manager timestamp window as the other panels.
-        url = json.loads(vis["params"]["spec"])["data"]["url"]
+        data = json.loads(vis["params"]["spec"])["data"]
+        url = (data if isinstance(data, dict) else data[0])["url"]
         require(url["index"] == PATTERN, "Vega panel points at a different index")
         body = url["body"]
         condition = body["query"]["bool"]
@@ -322,9 +343,18 @@ def visual_query(obj, filters, body, types, cached):
                 date == {"range": {"timestamp": {"%timefilter%": True}}} and clauses == filters,
                 "Vega query differs from its panel filters")
         condition["filter"] = [*clauses, TIME]
-        field = body["aggs"]["hours"]["date_histogram"]["field"]
-        check_field(field, {"date"}, types, cached)
-        return body, []
+        if "hours" in body["aggs"]:
+            field = body["aggs"]["hours"]["date_histogram"]["field"]
+            check_field(field, {"date"}, types, cached)
+            return body, []
+        # A Vega table reads its fields from the mapping and needs none of
+        # them in the saved index pattern.
+        rows = body["aggs"]["rows"]
+        field = rows["terms"]["field"]
+        check_mapped(field, {"keyword"}, types)
+        for name in rows.get("aggs", {}).get("latest", {}).get("top_hits", {}).get("docvalue_fields", []):
+            check_mapped(name, field_type(name), types)
+        return body, [field]
 
     require(vis["type"] in {"histogram", "table"}, f"unsupported visualization type {vis['type']}")
     buckets = []
@@ -339,13 +369,13 @@ def visual_query(obj, filters, body, types, cached):
             named = {}
             for entry in params["filters"]:
                 query = entry["input"]
-                require(query["language"] == "kuery", "expected a KQL legend filter")
-                field, term = query["query"].split(": ", 1)
-                if field.startswith("not "):
-                    field = field.removeprefix("not ")
+                require(query["language"] == "lucene", "expected a Lucene legend filter")
+                field, term = query["query"].split(":", 1)
+                if field.startswith("NOT "):
+                    field = field.removeprefix("NOT ")
                     check_field(field, {"keyword"}, types, cached)
                     quoted = re.findall(r'"(?:[^"\\]|\\.)*"', term)
-                    require(quoted and term == "(" + " or ".join(quoted) + ")", "unsupported KQL exclusion")
+                    require(quoted and term == "(" + " OR ".join(quoted) + ")", "unsupported Lucene exclusion")
                     named[entry["label"]] = {"bool": {"must_not": {"terms": {field: [json.loads(item) for item in quoted]}}}}
                     continue
                 check_field(field, {"keyword"}, types, cached)
@@ -479,6 +509,32 @@ def check_broken_ndjson(ndjson):
             raise CheckError("accepted broken NDJSON")
 
 
+def pattern_fields_after_health_check(dashboard):
+    before = dashboard.request(PATTERN_PATH)["version"]
+    open_wazuh_app()
+    pattern = dashboard.request(PATTERN_PATH)
+    require(pattern["version"] != before, "opening the Wazuh app did not refresh the alerts index pattern")
+    names = {field["name"] for field in json.loads(pattern["attributes"]["fields"])}
+    print(f"  the Wazuh app's health check left {sum(n.startswith('data.neodesk.') for n in names)} NeoDesk fields"
+          " in the index pattern", flush=True)
+    return names
+
+
+def remove_with_windows_python():
+    # A Store alias can be found on PATH without executing Python. Simulate
+    # that and native Windows Python's CRLF output when falling back to python.
+    with tempfile.TemporaryDirectory() as temp:
+        stub = Path(temp) / "python3"
+        stub.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        python = Path(temp) / "python"
+        python.write_text('#!/bin/bash\nset -euo pipefail\n"$WZ_DASH_TEST_PYTHON" "$@" | sed $\'s/$/\\r/\'\n',
+                          encoding="utf-8")
+        for path in (stub, python):
+            path.chmod(0o700)
+        run_import("--remove", env={**os.environ, "PATH": temp + os.pathsep + os.environ["PATH"],
+                                    "WZ_DASH_TEST_PYTHON": sys.executable})
+
+
 def main():
     manager = sys.argv[1]
     dashboard, indexer = apis()
@@ -491,7 +547,8 @@ def main():
     cached_before = baseline[f"index-pattern/{PATTERN}"]
     require(cached_before["attributes"].get("fields") and "data.neodesk." not in cached_before["attributes"]["fields"],
             "expected the existing cached field list to predate NeoDesk alerts")
-    rows, start, end = wait_for_samples(manager, indexer, Path(sys.argv[2]))
+    pack = Path(sys.argv[2])
+    wait_for_logcollector(manager)
     previous = os.environ.get("WZ_DASH_PREVIOUS")
     if previous:
         older = Path(previous)
@@ -502,36 +559,61 @@ def main():
             require(find_objects(dashboard).keys() == baseline.keys() | old_objects.keys(),
                     "could not seed the previous dashboards from main")
             print(f"  seeded {len(old_objects)} previous saved objects from main")
-    run_import()
+    run_import(notice=True)
     first = find_objects(dashboard)
     require(first.keys() == baseline.keys() | expected.keys(), "import did not leave exactly the current dashboards and site objects")
+    require(first[f"index-pattern/{PATTERN}"]["version"] == cached_before["version"], "the import changed the index pattern")
     run_import()
     second = find_objects(dashboard)
     require(second.keys() == first.keys(), "second import changed the set of object IDs")
     for key in expected:
         require(second[key]["version"] != first[key]["version"], f"second import did not update {key}")
-    require(all(second[key]["version"] == baseline[key]["version"] for key in baseline),
-            "dashboard import changed an existing site object")
+    require(second[SITE_SEARCH]["version"] == baseline[SITE_SEARCH]["version"],
+            "dashboard import changed a site-owned saved search")
+    require(second[f"index-pattern/{PATTERN}"]["version"] == first[f"index-pattern/{PATTERN}"]["version"],
+            "second import rewrote the populated index pattern")
     print(f"  both imports confirmed every object; the second updated all {len(expected)} IDs")
 
-    # Exercise the endpoint used by the index pattern's Refresh field list
-    # action. Update the cached fields on the existing pattern only.
-    refreshed = fetch_fields(dashboard)
-    dashboard.request(PATTERN_PATH, method="PUT", body={
-        "version": cached_before["version"], "attributes": {"fields": json.dumps(refreshed)},
-    })
-    run_import("--link-format")
+    # A manager that has only seen the connection's heartbeat, and an
+    # administrator who opened the Wazuh app once after the import: its
+    # health check rebuilds the saved field list from the index mapping.
+    heartbeat = heartbeat_sample(pack)
+    send_samples(manager, [heartbeat])
+    [alert] = wait_for_indexed_samples(indexer, [heartbeat])
+    require("data.neodesk.session.unattended" not in field_types(indexer.request(f"/{PATTERN}/_mapping")),
+            "the heartbeat scenario already has a session field in its index mapping")
+    fields = pattern_fields_after_health_check(dashboard)
+    require("data.neodesk.event.type" in fields and "data.neodesk.session.unattended" not in fields,
+            "the Wazuh app's health check did not rebuild the field list from the heartbeat's mapping")
+    verify_browser({key: second[key] for key in expected}, dashboard, alert["timestamp"], alert["timestamp"],
+                   heartbeat_instance=heartbeat[0]["neodesk"]["server"]["instance"])
+
+    rows, start, end = wait_for_samples(manager, indexer, pack, heartbeat)
+
+    # Opening the Wazuh app again picks up the fields the samples mapped.
+    pattern_fields_after_health_check(dashboard)
+    refreshed = json.loads(dashboard.request(PATTERN_PATH)["attributes"]["fields"])
+    require(any(field["name"] == "data.neodesk.session.unattended" for field in refreshed),
+            "the Wazuh app's health check did not add the sample fields to the index pattern")
+    # The health check adds Wazuh's own formats and keeps the site's.
+    checked_formats = json.loads(dashboard.request(PATTERN_PATH)["attributes"].get("fieldFormatMap") or "{}")
+    # It saves each format again with the page's parsedUrl among the params.
+    def without_page(spec):
+        return {**spec, "params": {k: v for k, v in spec.get("params", {}).items() if k != "parsedUrl"}}
+    require(all(without_page(checked_formats.get(field, {})) == without_page(spec) for field, spec in formats.items()),
+            "the Wazuh app's health check dropped a field format of the site")
+    run_import("--link-format", notice=False)
     pattern = dashboard.request(PATTERN_PATH)
     updated_formats = json.loads(pattern["attributes"]["fieldFormatMap"])
     link_format = updated_formats.pop("data.neodesk.link")
-    require(updated_formats == formats and link_format["id"] == "url"
+    require(updated_formats == checked_formats and link_format["id"] == "url"
             and link_format["params"]["urlTemplate"] == "{{rawValue}}", "the optional link format changed another format")
     require(json.loads(pattern["attributes"]["fields"]) == refreshed, "the optional link format changed the field list")
-    print("  field refresh found the NeoDesk fields; setting the link format preserved the site's other format")
+    print("  the health check found the NeoDesk fields; setting the link format preserved the site's other format")
 
     imported = {key: dashboard.request("/api/saved_objects/" + key) for key in expected}
     verify_correlation_scope(imported)
-    validate_panels(indexer, imported, rows, refreshed)
+    validate_panels(indexer, imported, [heartbeat, *rows], refreshed)
     check_broken_ndjson(ndjson)
     verify_browser(imported, dashboard, start, end)
 
@@ -541,7 +623,7 @@ def main():
         "title": "Latest events from the previous pack",
     }})
     before_remove = find_objects(dashboard)
-    run_import("--remove")
+    remove_with_windows_python()
     after_remove = find_objects(dashboard)
     require(after_remove.keys() == baseline.keys(), "removal changed the set of site objects")
     require(all(after_remove[key]["version"] == before_remove[key]["version"] for key in after_remove),

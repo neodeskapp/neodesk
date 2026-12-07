@@ -6,19 +6,21 @@ set -euo pipefail
 usage() {
     cat <<'HELP'
 Usage: import.sh --url URL --user USER [--password-file FILE] [--tenant TENANT]
-                 [--cacert FILE] [--allow-http] [--link-format | --remove]
+                 [--cacert FILE] [--ssl-no-revoke] [--allow-http]
+                 [--link-format | --remove]
 
 Reads one password line from stdin by default. Import replaces the saved
 objects with the same IDs in the selected tenant and removes retired
 NeoDesk objects. --link-format also sets the NeoDesk link formatter on the
-existing alerts index pattern.
+existing alerts index pattern. --ssl-no-revoke disables revocation checks in
+curl when it uses Windows Schannel.
 HELP
 }
 
 die() { echo "import.sh: $*" >&2; exit 1; }
 
 url="" user="" password_file="" tenant="" cacert=""
-allow_http=false remove=false link_format=false
+allow_http=false remove=false link_format=false ssl_no_revoke=false
 while (($#)); do
     case "$1" in
         --url|--user|--password-file|--tenant|--cacert)
@@ -32,6 +34,7 @@ while (($#)); do
             esac
             shift ;;
         --allow-http) allow_http=true ;;
+        --ssl-no-revoke) ssl_no_revoke=true ;;
         --remove) remove=true ;;
         --link-format) link_format=true ;;
         -h|--help) usage; exit 0 ;;
@@ -53,14 +56,20 @@ fi
 
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ndjson="$here/neodesk-dashboards.ndjson"
-python=python3
-if ! command -v "$python" >/dev/null; then
-    python=/var/ossec/framework/python/bin/python3
-fi
-[[ -x "$(command -v "$python")" ]] || die "Python 3 could not be found"
+python=""
+for candidate in python3 python /var/ossec/framework/python/bin/python3; do
+    if probe="$("$candidate" -c 'import sys; print(sys.version_info[0])' 2>/dev/null)" &&
+        [[ "${probe%$'\r'}" == 3 ]]; then
+        python="$candidate"
+        break
+    fi
+done
+[[ -n "$python" ]] || die "Install Python 3 and make sure python3 or python runs from this shell."
 helper="$here/saved_objects.py"
 ids="$("$python" "$helper" inventory "$ndjson")"
 retired="$("$python" "$helper" retired "$ndjson" "$here/retired-objects.txt")"
+ids="${ids//$'\r'/}"
+retired="${retired//$'\r'/}"
 
 password=""
 if [[ -n "$password_file" ]]; then
@@ -72,6 +81,7 @@ elif [[ -t 0 ]]; then
 else
     IFS= read -r password || [[ -n "$password" ]] || die "could not read password"
 fi
+password="${password%$'\r'}"
 [[ -n "$password" ]] || die "empty password"
 credentials="$user:$password"
 unset password
@@ -86,6 +96,7 @@ curl_options=(--silent --show-error --connect-timeout 10 --max-time 120
     --globoff --basic --header 'osd-xsrf: true' --output "$response" --write-out '%{http_code}')
 [[ -z "$tenant" ]] || curl_options+=(--header "securitytenant: $tenant")
 [[ -z "$cacert" ]] || curl_options+=(--cacert "$cacert")
+"$ssl_no_revoke" && curl_options+=(--ssl-no-revoke)
 
 request() {
     local method="$1" path="$2"
@@ -132,17 +143,28 @@ if [[ "$status" == 404 ]]; then
 fi
 successful
 
+if "$link_format"; then
+    "$python" "$helper" link-format "$response" > "$tmp/link-format"
+    if [[ -s "$tmp/link-format" ]]; then
+        request PUT "$index_path" --header 'Content-Type: application/json' --data-binary "@$tmp/link-format"
+        if [[ "$status" == 409 ]]; then
+            die 'The alerts index pattern changed during import. Run the command again.'
+        fi
+        successful
+    fi
+    echo "Set Url format on data.neodesk.link in wazuh-alerts-*"
+fi
+
+# The charts aggregate on fields every NeoDesk event carries. Until the
+# first event is indexed, Wazuh's field list has none of them.
+request GET '/api/index_patterns/_fields_for_wildcard?pattern=wazuh-alerts-%2A'
+if [[ "$status" == 404 ]] || { [[ "$status" == 200 ]] &&
+    [[ "$("$python" "$helper" neodesk-mapped "$response")" != yes* ]]; }; then
+    echo "No NeoDesk event has reached this Wazuh yet; panels show an error until the first one arrives." >&2
+fi
+
 request POST '/api/saved_objects/_import?overwrite=true' --form "file=@$ndjson;type=application/ndjson"
 successful
 "$python" "$helper" imported "$ndjson" "$response"
-
-if "$link_format"; then
-    request GET "$index_path"
-    successful
-    "$python" "$helper" link-format "$response" > "$tmp/link-format"
-    request PUT "$index_path" --header 'Content-Type: application/json' --data-binary "@$tmp/link-format"
-    successful
-    echo "Set Url format on data.neodesk.link in wazuh-alerts-*"
-fi
 
 remove_objects "$retired"

@@ -8,8 +8,12 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/catalogue"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh/encode"
 )
 
 const (
@@ -55,6 +59,61 @@ type fields struct {
 	metadata  map[string]string
 	catalogue map[string]catalogue.Field
 	values    map[string]map[string]bool
+	// mapped holds the alert fields that are in the index mapping, and so
+	// in Wazuh's saved index pattern, once any NeoDesk alert is indexed.
+	mapped map[string]bool
+}
+
+// alwaysWritten runs the encoder on an event of every type with no data,
+// no organization, no device and a server that has only its instance ID
+// (no name, console address or version), and returns the fields every
+// line has. Those are in the mapping from the first NeoDesk alert on,
+// whatever event it is.
+func alwaysWritten() map[string]bool {
+	var common map[string]bool
+	encoded := 0
+	at := httpx.Time{Time: time.Date(2026, 12, 5, 10, 15, 0, 0, time.UTC)}
+	for _, row := range catalogue.Rows() {
+		if row.Kind != catalogue.Event || row.Type == "" {
+			continue
+		}
+		ev := integrations.Event{ID: "0193a5b0-7e1c-7000-8000-000000000001", Type: integrations.Type(row.Key), OccurredAt: at}
+		line, err := encode.Encode(ev, encode.Input{Server: encode.Server{Instance: "nd-1"}})
+		if err != nil {
+			continue // a type that needs data of its own
+		}
+		var event map[string]any
+		if err := json.Unmarshal(line, &event); err != nil {
+			panic(err)
+		}
+		fields := map[string]bool{}
+		var walk func(prefix string, v any)
+		walk = func(prefix string, v any) {
+			if object, ok := v.(map[string]any); ok {
+				for key, child := range object {
+					walk(strings.TrimPrefix(prefix+"."+key, "."), child)
+				}
+				return
+			}
+			fields[prefix] = true
+		}
+		walk("", event)
+		if common == nil {
+			common = fields
+		}
+		for name := range common {
+			if !fields[name] {
+				delete(common, name)
+			}
+		}
+		encoded++
+	}
+	// Each type that encodes narrows the set; a handful would leave
+	// type-specific fields in it.
+	if encoded < 20 {
+		panic(fmt.Sprintf("dashboards: only %d event types encode without data", encoded))
+	}
+	return common
 }
 
 func panelFields() fields {
@@ -62,6 +121,13 @@ func panelFields() fields {
 		metadata:  map[string]string{timestamp: "date", ruleGroup: "keyword", ruleID: "keyword", ruleDescription: "keyword", ruleLevel: "number"},
 		catalogue: make(map[string]catalogue.Field),
 		values:    map[string]map[string]bool{eventType: {}, category: {}, action: {}},
+		mapped:    make(map[string]bool),
+	}
+	for name := range f.metadata {
+		f.mapped[name] = true
+	}
+	for name := range alwaysWritten() {
+		f.mapped["data."+name] = true
 	}
 	for _, field := range catalogue.Fields() {
 		f.catalogue[field.Path] = field
@@ -109,6 +175,23 @@ func (f fields) require(path string, allowed ...string) (string, error) {
 		}
 	}
 	return "", fmt.Errorf("field %q has type %s, expected %v", path, kind, allowed)
+}
+
+// aggregatable returns the alert field of a path that a standard
+// visualization can aggregate on: one that is never missing from the
+// saved index pattern.
+func (f fields) aggregatable(path string, allowed ...string) (string, error) {
+	name, err := f.require(path, allowed...)
+	if err == nil && !f.mapped[name] {
+		err = fmt.Errorf("field %q is missing from the index pattern until Wazuh indexes an alert that carries it; use a Vega table", name)
+	}
+	return name, err
+}
+
+// lucene quotes a value for a Lucene query. A Lucene query on a field the
+// index pattern lacks matches nothing, where KQL can match other fields.
+func lucene(value string) string {
+	return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(value) + `"`
 }
 
 func (f fields) clause(c condition) (properties, error) {
@@ -212,15 +295,15 @@ func (f fields) visualization(p panel) (properties, error) {
 				if _, err := f.clause(oneOf(b.field, series.value)); err != nil {
 					return nil, err
 				}
-				value := fmt.Sprintf("%q", series.value)
+				value := lucene(series.value)
 				values = append(values, value)
 				named = append(named, properties{"label": series.label, "input": properties{
-					"language": "kuery", "query": field + ": " + value,
+					"language": "lucene", "query": field + ":" + value,
 				}})
 			}
 			if b.other != "" {
 				named = append(named, properties{"label": b.other, "input": properties{
-					"language": "kuery", "query": "not " + field + ": (" + strings.Join(values, " or ") + ")",
+					"language": "lucene", "query": "NOT " + field + ":(" + strings.Join(values, " OR ") + ")",
 				}})
 			}
 			aggs = append(aggs, properties{"id": fmt.Sprint(i + 2), "enabled": true, "type": b.kind,
@@ -233,7 +316,7 @@ func (f fields) visualization(p panel) (properties, error) {
 		default:
 			return nil, fmt.Errorf("unsupported aggregation %q", b.kind)
 		}
-		field, err := f.require(b.field, allowed...)
+		field, err := f.aggregatable(b.field, allowed...)
 		if err != nil {
 			return nil, err
 		}
@@ -246,7 +329,7 @@ func (f fields) visualization(p panel) (properties, error) {
 }
 
 func (f fields) topHit(id string, c column) (properties, error) {
-	field, err := f.require(c.field, "keyword", "number", "date")
+	field, err := f.aggregatable(c.field, "keyword", "number", "date")
 	if err != nil {
 		return nil, err
 	}
@@ -256,30 +339,6 @@ func (f fields) topHit(id string, c column) (properties, error) {
 	}, nil
 }
 
-// Group by the event identifier so that two alerts processed in the same
-// millisecond still get individual rows. Duplicate deliveries of one event
-// occupy one row, showing the most recent copy.
-func (f fields) recentTable(p panel) (properties, error) {
-	event, err := f.require(eventID, "keyword")
-	if err != nil {
-		return nil, err
-	}
-	aggs := []properties{
-		{"id": "time", "enabled": true, "type": "max", "schema": "metric",
-			"params": properties{"field": timestamp, "customLabel": "Alert time"}},
-		{"id": "event", "enabled": true, "type": "terms", "schema": "bucket",
-			"params": properties{"field": event, "size": p.pageSize, "orderBy": "time", "order": "desc", "customLabel": "Event ID"}},
-	}
-	for i, c := range p.columns {
-		agg, err := f.topHit(fmt.Sprint(i+1), c)
-		if err != nil {
-			return nil, err
-		}
-		aggs = append(aggs, agg)
-	}
-	return properties{"title": p.title, "type": "table", "params": properties{"perPage": p.pageSize}, "aggs": aggs}, nil
-}
-
 // hourChart groups hourly date buckets in the browser so that it does not
 // need a scripted field on the site's index pattern.
 func (f fields) hourChart(p panel, filters []properties) (properties, error) {
@@ -287,20 +346,9 @@ func (f fields) hourChart(p panel, filters []properties) (properties, error) {
 	if err != nil {
 		return nil, err
 	}
-	contextFilters := []any{
-		"%dashboard_context-filter_clause%",
-		properties{"range": properties{field: properties{"%timefilter%": true}}},
-	}
-	for _, filter := range filters {
-		contextFilters = append(contextFilters, filter)
-	}
-	search := properties{"size": 0, "query": properties{"bool": properties{
-		"filter": contextFilters, "must": []string{"%dashboard_context-must_clause%"},
-		"must_not": []string{"%dashboard_context-must_not_clause%"},
-	}}}
-	search["aggs"] = properties{"hours": properties{"date_histogram": properties{
+	search := contextSearch(filters, properties{"hours": properties{"date_histogram": properties{
 		"field": field, "fixed_interval": "1h", "time_zone": "UTC", "min_doc_count": 1,
-	}}}
+	}}})
 	spec := properties{
 		"$schema": "https://vega.github.io/schema/vega-lite/v5.json",
 		"config":  properties{"kibana": properties{"renderer": "svg"}},
@@ -314,7 +362,14 @@ func (f fields) hourChart(p panel, filters []properties) (properties, error) {
 			"x": properties{"field": "hour", "type": "ordinal", "title": "Hour (UTC)", "axis": properties{"labelAngle": 0}, "scale": properties{
 				"domain": []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23},
 			}},
-			"y": properties{"field": "doc_count", "aggregate": "sum", "type": "quantitative", "title": "Session starts"},
+			"y": properties{
+				"field": "doc_count", "aggregate": "sum", "type": "quantitative", "title": "Session starts",
+				// Vega-Lite compiles the hourly sums into data_0. Give
+				// the empty chart a finite axis when no sessions match.
+				"scale": properties{"domain": properties{
+					"expr": "[0, length(data('data_0')) ? max(1, extent(pluck(data('data_0'), 'sum_doc_count'))[1]) : 1]",
+				}},
+			},
 		},
 	}
 	rawSpec, err := json.Marshal(spec)
@@ -322,6 +377,23 @@ func (f fields) hourChart(p panel, filters []properties) (properties, error) {
 		return nil, err
 	}
 	return properties{"title": p.title, "type": "vega", "params": properties{"spec": string(rawSpec)}, "aggs": []any{}}, nil
+}
+
+// needsVega reports a table of terms whose rows or latest values come from
+// a field the saved index pattern can lack.
+func (f fields) needsVega(p panel) bool {
+	if len(p.buckets) != 1 || p.buckets[0].kind != "terms" {
+		return false
+	}
+	for _, path := range []string{p.buckets[0].field, p.latest.field} {
+		if path == "" {
+			continue
+		}
+		if name, err := f.require(path, "keyword", "number", "date"); err == nil && !f.mapped[name] {
+			return true
+		}
+	}
+	return false
 }
 
 func (f fields) savedPanel(p panel) (object, error) {
@@ -376,9 +448,11 @@ func (f fields) savedPanel(p panel) (object, error) {
 	var vis properties
 	switch {
 	case len(p.columns) != 0:
-		vis, err = f.recentTable(p)
+		vis, err = f.recentTable(p, clauses)
 	case p.hours:
 		vis, err = f.hourChart(p, clauses)
+	case f.needsVega(p):
+		vis, err = f.termTable(p, clauses)
 	default:
 		vis, err = f.visualization(p)
 	}
@@ -405,17 +479,8 @@ func panelUI(p panel) properties {
 		return properties{"vis": properties{"colors": p.colors}}
 	case p.latest.field != "":
 		widths = []properties{{"colIndex": 0, "width": 112}, {"colIndex": 1, "width": 96}}
-		if p.latest.field == "neodesk.server.url" {
-			widths[0]["width"] = 325
-		}
 	case len(p.columns) != 0:
-		// The grid shows the Event ID bucket before the Alert time metric.
-		widths = []properties{{"colIndex": 0, "width": 360}, {"colIndex": 1, "width": 122}}
-		for i, column := range p.columns {
-			if column.width > 0 {
-				widths = append(widths, properties{"colIndex": i + 2, "width": column.width})
-			}
-		}
+		return properties{}
 	case len(p.buckets) == 1 && p.buckets[0].kind == "date_histogram":
 		return properties{"vis": properties{"colors": map[string]string{
 			"Count": chartPalette[0], "Alerts": chartPalette[0], p.count: chartPalette[0],
@@ -437,7 +502,7 @@ func panelUI(p panel) properties {
 	return properties{"vis": properties{"columnsWidth": widths}}
 }
 
-func savedBoard(b board, refs []reference) (object, error) {
+func (f fields) savedBoard(b board, refs []reference) (object, error) {
 	var panels []properties
 	x, y, rowHeight := 0, 0, 0
 	for i, p := range b.panels {
@@ -445,9 +510,13 @@ func savedBoard(b board, refs []reference) (object, error) {
 		switch {
 		case p.hours:
 			w, h = 48, 10
+		case len(p.columns) != 0 || f.needsVega(p):
+			// A grid unit is 28 px with margins. A Vega table needs the
+			// panel title, its header row and its rows.
+			h = (52 + tableRow*(vegaRows(p)+1) + 27) / 28
 		case p.pageSize > 0:
-			// A grid unit is 28 px with margins. Native rows use 34 px
-			// and the panel title, toolbar, header and pager need their own space.
+			// Native rows use 34 px and the panel title, toolbar, header
+			// and pager need their own space.
 			h = (154 + 34*p.pageSize + 27) / 28
 		}
 		if p.wide || len(p.columns) != 0 {
@@ -496,7 +565,7 @@ func Write(w io.Writer) error {
 			}
 			refs = append(refs, reference{Name: fmt.Sprintf("panel_%d", i), Type: obj.Type, ID: obj.ID})
 		}
-		obj, err := savedBoard(b, refs)
+		obj, err := f.savedBoard(b, refs)
 		if err != nil {
 			return err
 		}

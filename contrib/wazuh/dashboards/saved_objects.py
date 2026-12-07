@@ -57,10 +57,13 @@ def link_format(pattern):
         raise ValueError("the alerts index pattern is not wazuh-alerts-*")
     formats = json.loads(attributes.get("fieldFormatMap") or "{}")
     field = "data.neodesk.link"
-    formats[field] = {
+    formatter = {
         "id": "url",
         "params": {"type": "link", "urlTemplate": "{{rawValue}}", "labelTemplate": "Open in NeoDesk"},
     }
+    if formats.get(field) == formatter:
+        return None
+    formats[field] = formatter
     # The version protects another administrator's concurrent format edit.
     return {"version": pattern["version"], "attributes": {"fieldFormatMap": json.dumps(formats)}}
 
@@ -75,8 +78,13 @@ def main():
             print(*sorted(retired_objects(args[0], inventory(path))), sep="\n")
         elif cmd == "imported":
             print_imported(inventory(path), json.loads(Path(args[0]).read_text(encoding="utf-8")))
+        elif cmd == "neodesk-mapped":
+            fields = json.loads(Path(path).read_text(encoding="utf-8"))["fields"]
+            print("yes" if any(field["name"].startswith("data.neodesk.") for field in fields) else "no")
         elif cmd == "link-format":
-            print(json.dumps(link_format(json.loads(Path(path).read_text(encoding="utf-8")))))
+            update = link_format(json.loads(Path(path).read_text(encoding="utf-8")))
+            if update:
+                print(json.dumps(update))
         else:
             raise ValueError(f"unknown command {cmd!r}")
     except (OSError, ValueError, KeyError, TypeError) as error:

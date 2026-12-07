@@ -168,16 +168,24 @@ func boards() []board {
 	correlationBuckets, correlations := correlationSeries("")
 	bruteForceBuckets, bruteForce := correlationSeries(catalogue.SignIn)
 	correlationColumns := []column{
-		{field: ruleDescription, label: "Rule", width: 604},
-		{field: device, label: "Device", width: 148},
+		{field: ruleDescription, label: "Rule", width: 532},
+		{field: device, label: "Device", width: 130},
 		{field: actor, label: "Account", width: 92},
 	}
 	console := column{field: link, label: "Console", width: 132}
 	latestCorrelations := append(slices.Clone(correlationColumns),
 		column{field: address, label: "Address", width: 100},
-		column{field: "neodesk.session.from_ip", label: "Session IP", width: 109},
+		column{field: "neodesk.session.from_ip", label: "Session IP", width: 100},
 		console)
 	latestBruteForce := append(correlationColumns, col(address, "Address"), console)
+
+	const startDescription = "Counts session starts as NeoDesk reports them."
+	// Named series instead of a terms split: the status field is missing
+	// from the index pattern until Wazuh indexes the first finished run.
+	runStatus := namedSeries("neodesk.task.status",
+		seriesLabel{"success", "success"}, seriesLabel{"failed", "failed"}, seriesLabel{"timed_out", "timed_out"},
+		seriesLabel{"unsupported", "unsupported"}, seriesLabel{"cancelled", "cancelled"})
+	runStatus.other = "other"
 
 	return []board{
 		{"overview", "NeoDesk overview", "Event volume, correlation alerts and recent activity across NeoDesk.", []panel{
@@ -185,28 +193,28 @@ func boards() []board {
 			{id: "latest-correlation-alerts", title: "Latest correlation alerts", columns: latestCorrelations, pageSize: 5, filters: []condition{correlations}},
 			{id: "events-over-time", wide: true, title: "Events over time", count: "Events", description: "Counts NeoDesk events by category and Wazuh alert time.", buckets: []bucket{overTime(), terms(category, "Category", 15)}},
 			{id: "alert-levels", title: "Alerts by level", buckets: []bucket{terms(ruleLevel, "Level", 16)}, pageSize: 7},
-			{id: "alerts-by-installation", title: "Alerts by installation", description: "Shows the latest console URL for each installation. Filter by ID to narrow the overview.", buckets: []bucket{terms(installation, "Installation ID", 20)}, latest: col("neodesk.server.url", "Console URL"), pageSize: 2},
+			{id: "alerts-by-installation", title: "Alerts by installation", description: "The installation ID NeoDesk sends with each event. Filter by ID to narrow the overview.", buckets: []bucket{terms(installation, "Installation ID", 20)}, pageSize: 2},
 			{id: "top-rules", wide: true, title: "Top rules", description: "The ten rule IDs with the most alerts, with the description from each rule's latest alert.", buckets: []bucket{terms(ruleID, "Rule ID", 10)}, pageSize: 7, latest: col(ruleDescription, "Rule")},
 			{id: "top-devices", title: "Top devices", buckets: []bucket{terms(deviceID, "Device ID", 10)}, latest: col(device, "Device"), pageSize: 5},
 			{id: "top-actors", title: "Top accounts", buckets: []bucket{terms(actor, "Account", 10)}, pageSize: 5},
 			{id: "latest-events", title: "Latest events", columns: []column{
-				{field: eventType, label: "Event", width: 216}, {field: ruleDescription, label: "Rule", width: 604},
-				{field: device, label: "Device", width: 148}, {field: actor, label: "Account", width: 92}, console,
+				{field: eventType, label: "Event", width: 210}, {field: ruleDescription, label: "Rule", width: 532},
+				{field: device, label: "Device", width: 130}, {field: actor, label: "Account", width: 92}, console,
 			}, pageSize: 6},
 		}},
 		{"remote-sessions", "NeoDesk remote sessions", "Session starts, connection details, duration, refusals, file transfers and alarms.", []panel{
-			{id: "session-starts", count: "Session starts", title: "Session starts over time", buckets: []bucket{overTime()}, filters: []condition{starts}},
+			{id: "session-starts", count: "Session starts", title: "Session starts over time", description: startDescription, buckets: []bucket{overTime()}, filters: []condition{starts}},
 			{id: "session-refusals", count: "Refusals", title: "Unattended session refusals", description: "Counts audit entries for denied unattended callers.", buckets: []bucket{alertTime("Unattended callers in the audit log")}, filters: []condition{oneOf(action, "unattended_caller_refused")}},
-			{id: "session-kind", count: "Sessions", pageSize: 5, title: "Sessions by kind", buckets: []bucket{terms("neodesk.session.kind", "Kind", 10)}, filters: []condition{starts}},
-			{id: "session-transport", count: "Sessions", pageSize: 2, title: "Sessions by transport", description: "Transport as recorded when the session started.", buckets: []bucket{terms("neodesk.session.transport", "Transport", 5)}, filters: []condition{starts}},
-			{id: "session-attendance", count: "Sessions", pageSize: 3, title: "Attended and unattended sessions", description: "Yes means unattended. Unknown means the device and server could not tell how the session was accepted.", buckets: []bucket{terms("neodesk.session.unattended", "Unattended", 3)}, filters: []condition{starts}},
-			{id: "session-operators", count: "Sessions", pageSize: 5, title: "Top session operators", buckets: []bucket{terms("neodesk.session.from_name", "Operator", 10)}, filters: []condition{starts}},
-			{id: "session-devices", count: "Sessions", pageSize: 5, title: "Top session devices", buckets: []bucket{terms(deviceID, "Device ID", 10)}, latest: col(device, "Device"), filters: []condition{starts}},
+			{id: "session-kind", count: "Sessions", pageSize: 5, title: "Sessions by kind", description: startDescription, buckets: []bucket{terms("neodesk.session.kind", "Kind", 10)}, filters: []condition{starts}},
+			{id: "session-transport", count: "Sessions", pageSize: 2, title: "Sessions by transport", description: startDescription, buckets: []bucket{terms("neodesk.session.transport", "Transport", 5)}, filters: []condition{starts}},
+			{id: "session-attendance", count: "Sessions", pageSize: 3, title: "Attended and unattended sessions", description: startDescription + " Yes means unattended. Unknown means the device and server could not tell how the session was accepted.", buckets: []bucket{terms("neodesk.session.unattended", "Unattended", 3)}, filters: []condition{starts}},
+			{id: "session-operators", count: "Sessions", pageSize: 5, title: "Top session operators", description: startDescription, buckets: []bucket{terms("neodesk.session.from_name", "Operator", 10)}, filters: []condition{starts}},
+			{id: "session-devices", count: "Sessions", pageSize: 5, title: "Top session devices", description: startDescription, buckets: []bucket{terms(deviceID, "Device ID", 10)}, latest: col(device, "Device"), filters: []condition{starts}},
 			{
 				id: "session-refused-reasons", count: "Refusals", pageSize: 4, title: "Refused sessions by reason",
 				buckets: []bucket{terms(reason, "Reason", 10)}, filters: []condition{refused},
 			},
-			{id: "session-hours", title: "Session starts by hour (UTC)", description: "Counts across the selected time range, grouped by the UTC hour when the alert was processed.", hours: true, filters: []condition{starts}},
+			{id: "session-hours", title: "Session starts by hour (UTC)", description: startDescription + " Groups them by the UTC hour when Wazuh processed the alert.", hours: true, filters: []condition{starts}},
 			{id: "latest-sessions", title: "Latest session events", columns: []column{col(eventType, "Event"), col(device, "Device"), col("neodesk.session.from_name", "Operator"), col("neodesk.session.transport", "Transport"), col("neodesk.session.duration_s", "Duration (s)"), col(link, "Console")}, pageSize: 5, filters: []condition{sessions}},
 			{
 				id: "session-refused-over-time", count: "Refusals", title: "Refused sessions over time",
@@ -268,10 +276,10 @@ func boards() []board {
 			},
 			{
 				id: "fleet-run-status", count: "Runs", title: "Fleet runs by status over time", wide: true,
-				buckets: []bucket{overTime(), terms("neodesk.task.status", "Run status", 10)}, filters: []condition{runEnds},
+				buckets: []bucket{overTime(), runStatus}, filters: []condition{runEnds},
 				colors: map[string]string{
 					"success": chartPalette[6], "failed": chartPalette[3], "timed_out": chartPalette[7],
-					"unsupported": "#3e806e", "cancelled": "#5279ad",
+					"unsupported": "#3e806e", "cancelled": "#5279ad", "other": chartPalette[9],
 				},
 			},
 			{
