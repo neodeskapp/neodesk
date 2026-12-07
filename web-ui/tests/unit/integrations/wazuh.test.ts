@@ -88,7 +88,8 @@ const check = (state: Loopback['state'], stage: Loopback['stage']): Loopback => 
 	state,
 	stage,
 	message: state,
-	delay_seconds: 0
+	delay_seconds: 0,
+	recent_neodesk_alerts: null
 });
 
 describe('Wazuh connection form', () => {
@@ -200,9 +201,9 @@ describe('Wazuh test results', () => {
 		const stages = readdirSync(pkg)
 			.filter((name) => name.endsWith('.go') && !name.endsWith('_test.go'))
 			.flatMap((name) =>
-				[...readFileSync(resolve(pkg, name), 'utf8').matchAll(/^\s*Stage\w+\s*=\s*"([a-z]+\.[a-z_]+)"$/gm)].map(
-					([, id]) => id
-				)
+				[
+					...readFileSync(resolve(pkg, name), 'utf8').matchAll(/^\s*Stage\w+\s*=\s*"([a-z]+\.[a-z_]+)"$/gm)
+				].map(([, id]) => id)
 			);
 		expect(stages).toContain('api.role_scope');
 		expect(Object.keys(stageLabel).sort()).toEqual(stages.sort());
@@ -280,11 +281,14 @@ describe('Wazuh test results', () => {
 		expect(loopbackDetail(target('not_found', false)).at(-1)).toBe('wazuh.loopback_detail_no_recent_alerts');
 		expect(loopbackDetail(target('not_found'))).toHaveLength(2);
 		expect(loopbackDetail(target('pending'))).toEqual([]);
-		const keys = (['found', 'not_checked', 'not_sent', 'indexer_unreadable', 'pending'] as const).flatMap((state) =>
-			loopbackDetail(target(state))
+		const keys = (['found', 'not_checked', 'not_sent', 'indexer_unreadable', 'pending'] as const).flatMap(
+			(state) => loopbackDetail(target(state))
 		);
 		for (const mode of ['file', 'api', 'syslog'] as const)
-			keys.push(...loopbackDetail({ ...target('not_found', true), mode }), 'wazuh.loopback_detail_no_recent_alerts');
+			keys.push(
+				...loopbackDetail({ ...target('not_found', true), mode }),
+				'wazuh.loopback_detail_no_recent_alerts'
+			);
 		expectInEveryLanguage(keys);
 	});
 

@@ -105,8 +105,10 @@ export function problemText(p: DraftProblem | undefined, limits: Limits): string
 	}
 }
 
-// A Wazuh field can adopt a definition that the administrator previously
-// named. Translate the built-in words and leave those custom words as saved.
+// A Wazuh connection makes the fields it keeps with English names, help and
+// agent states. The console says them in the reader's language while they
+// are still the words NeoDesk gave; a name an administrator wrote stays as
+// written. The stored names don't change.
 const wazuhLabels: Record<string, [string, string]> = {
 	wazuh_agent: ['Wazuh agent', 'wazuh_agents.agent'],
 	wazuh_agent_version: ['Wazuh agent version', 'wazuh_agents.field_agent_version'],
@@ -131,9 +133,9 @@ function keptWazuhKey(field: FieldIdentity) {
 		: '';
 }
 
-export function fieldLabel(field: FieldIdentity & Pick<FieldDef, 'label'>): string {
+export function fieldLabel(field: FieldIdentity & { label?: string }): string {
 	const builtIn = wazuhLabels[keptWazuhKey(field)];
-	return builtIn && field.label === builtIn[0] ? t(builtIn[1]) : field.label;
+	return builtIn && field.label === builtIn[0] ? t(builtIn[1]) : (field.label ?? '');
 }
 
 export function fieldHelp(field: FieldIdentity & Pick<FieldDef, 'help'>): string {

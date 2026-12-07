@@ -97,7 +97,7 @@
 		}
 		busy = '';
 		const ok = await confirm({
-			title: tf('customfields.delete_title', 'Delete field {name}?', { name: f.label }),
+			title: tf('customfields.delete_title', 'Delete field {name}?', { name: fieldLabel(f) }),
 			message: count
 				? tn('customfields.delete_message_one', 'customfields.delete_message_many', count)
 				: tf('customfields.delete_message_none', 'No device has a value of this field yet.'),
@@ -109,7 +109,7 @@
 		busy = `delete:${f.id}`;
 		try {
 			await deleteField(f.id, true);
-			toast.success(tf('customfields.deleted', 'Field {name} deleted.', { name: f.label }));
+			toast.success(tf('customfields.deleted', 'Field {name} deleted.', { name: fieldLabel(f) }));
 			await onreload();
 		} catch (err) {
 			toast.error(errText(err));
@@ -122,8 +122,8 @@
 		editing = null;
 		toast.success(
 			created
-				? tf('customfields.added', 'Field {name} added.', { name: f.label })
-				: tf('customfields.saved', 'Field {name} saved.', { name: f.label })
+				? tf('customfields.added', 'Field {name} added.', { name: fieldLabel(f) })
+				: tf('customfields.saved', 'Field {name} saved.', { name: fieldLabel(f) })
 		);
 		await onreload();
 	}

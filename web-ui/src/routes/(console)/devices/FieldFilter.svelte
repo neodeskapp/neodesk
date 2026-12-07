@@ -178,7 +178,10 @@
 		{ value: 'no', label: t('common.no') }
 	]);
 	const choiceOptions = $derived(
-		(field?.choices ?? []).map((c) => ({ value: c.label, label: field ? fieldChoiceLabel(field, c.label) : c.label }))
+		(field?.choices ?? []).map((c) => ({
+			value: c.label,
+			label: field ? fieldChoiceLabel(field, c.label) : c.label
+		}))
 	);
 	const inputType = $derived(field?.type === 'number' ? 'number' : field?.type === 'date' ? 'date' : 'text');
 </script>

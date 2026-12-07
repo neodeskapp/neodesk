@@ -12,14 +12,21 @@ import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import { fieldChoiceLabel, fieldHelp, fieldLabel } from '#lib/devicefields/words.ts';
 
 const pkg = resolve(__dirname, '../../../../neodesk-server/console/wazuh');
-const go = ['fields.go', 'state_fields.go'].map((file) => readFileSync(resolve(pkg, file), 'utf8')).join('\n');
+const go = ['fields.go', 'state_fields.go']
+	.map((file) => readFileSync(resolve(pkg, file), 'utf8'))
+	.join('\n');
 const lang = (code: string) =>
 	JSON.parse(
-		readFileSync(resolve(__dirname, `../../../../neodesk-server/console/static/files/lang/${code}.json`), 'utf8')
+		readFileSync(
+			resolve(__dirname, `../../../../neodesk-server/console/static/files/lang/${code}.json`),
+			'utf8'
+		)
 	);
 
 /** The Go constant names of the kept fields and their keys: FieldAgent = "wazuh_agent" */
-const keys = new Map([...go.matchAll(/^\s*(Field\w+)\s*=\s*"(wazuh_\w+)"$/gm)].map(([, name, key]) => [name, key]));
+const keys = new Map(
+	[...go.matchAll(/^\s*(Field\w+)\s*=\s*"(wazuh_\w+)"$/gm)].map(([, name, key]) => [name, key])
+);
 /** Each kept field as the server makes it: its key and English label */
 const made = [
 	...go.matchAll(/Key: ptrTo\((Field\w+)\), Label: ptrTo\("([^"]+)"\)/g),

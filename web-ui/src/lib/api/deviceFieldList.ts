@@ -30,8 +30,8 @@ export const FieldDef = v.looseObject({
 		v.transform((c) => c ?? [])
 	),
 	position: v.optional(v.number(), 0),
-	/** The integration that keeps the field's values ("wazuh:<connection>"); '' for none */
-	kept_by: v.optional(v.string(), '')
+	/** The integration that keeps the field's values ("wazuh:<connection>"); absent or '' for none */
+	kept_by: v.optional(v.string())
 });
 export type FieldDef = v.InferOutput<typeof FieldDef>;
 
