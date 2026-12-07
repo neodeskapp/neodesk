@@ -7,6 +7,13 @@
 
 import type { Alert, AlertRule, RuleBody } from '#lib/api/automation.ts';
 import { checkAddresses } from '#lib/channels/model.ts';
+import {
+	WAZUH_RULE_TYPE,
+	wazuhRulePart,
+	wazuhRuleValues,
+	type WazuhRuleField,
+	type WazuhRuleValues
+} from '#lib/integrations/wazuh/alerts.ts';
 import type { Tone } from '#lib/util/display.ts';
 
 export const TABS = ['rules', 'alerts', 'commands', 'maintenance'] as const;
@@ -51,7 +58,10 @@ export const COMMAND_TYPES = ['shell', 'powershell', 'script', 'restart_service'
 
 /** A translated label for a stored value, or the value itself when there is no string for it */
 export function labelFor(t: (key: string) => string, prefix: string, value: string): string {
-	const key = `automation.${prefix}_${value}`;
+	const key =
+		prefix === 'type' && value === WAZUH_RULE_TYPE
+			? 'wazuh_alerts.rule_type'
+			: `automation.${prefix}_${value}`;
 	const word = t(key);
 	return word === key ? value : word;
 }
@@ -102,6 +112,11 @@ export function checkedWhenKey(type: string): { key: string; fallback: string } 
 				fallback:
 					"Checked once a minute. A paused computer doesn't count as offline: it is on and only takes no connections."
 			};
+		case WAZUH_RULE_TYPE:
+			return {
+				key: 'wazuh_alerts.rule_checked',
+				fallback: 'Checked each time NeoDesk reads alerts from Wazuh.'
+			};
 		case DATE_FIELD_TYPE:
 			return {
 				key: 'customfields.alert_checked',
@@ -130,6 +145,8 @@ export interface RuleValues {
 	notify_emails: string;
 	/** The date field's key, for date_field_within rules */
 	condition_field: string;
+	/** What a wazuh_alert rule matches */
+	wazuh: WazuhRuleValues;
 }
 
 export function ruleValues(r: AlertRule | null): RuleValues {
@@ -144,14 +161,16 @@ export function ruleValues(r: AlertRule | null): RuleValues {
 		// A new rule starts on
 		enabled: r ? r.enabled : true,
 		notify_emails: r?.notify_emails ?? '',
-		condition_field: r?.condition_field ?? ''
+		condition_field: r?.condition_field ?? '',
+		wazuh: wazuhRuleValues(r?.wazuh)
 	};
 }
 
 export type RuleCheck =
 	| { ok: true; body: RuleBody }
 	| { ok: false; field: 'name' | 'condition_value' | 'condition_field' }
-	| { ok: false; field: 'notify_emails'; address: string };
+	| { ok: false; field: 'notify_emails'; address: string }
+	| { ok: false; field: 'wazuh'; wazuh: WazuhRuleField; value?: string };
 
 /**
  * The body to save, or the field to fix. A custom rule has no limit: its
@@ -163,6 +182,27 @@ export type RuleCheck =
 export function ruleBody(v: RuleValues): RuleCheck {
 	const name = v.name.trim();
 	if (!name) return { ok: false, field: 'name' };
+	if (v.condition_type === WAZUH_RULE_TYPE) {
+		const part = wazuhRulePart(v.wazuh);
+		if (!part.ok) return { ok: false, field: 'wazuh', wazuh: part.field, value: part.value };
+		const mail = checkAddresses(v.notify_emails);
+		if (!mail.ok) return { ok: false, field: 'notify_emails', address: mail.address };
+		return {
+			ok: true,
+			body: {
+				name,
+				description: v.description.trim(),
+				condition_type: WAZUH_RULE_TYPE,
+				condition_op: 'gte',
+				condition_value: part.part.min_level,
+				severity: v.severity,
+				scope_device_id: null,
+				enabled: v.enabled,
+				notify_emails: mail.value,
+				wazuh: part.part
+			}
+		};
+	}
 	const n = v.condition_value;
 	const has = typeof n === 'number' && Number.isFinite(n);
 	if (v.condition_type !== 'custom' && !has) return { ok: false, field: 'condition_value' };

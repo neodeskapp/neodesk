@@ -95,6 +95,8 @@ const Seconds = v.optional(
 export const ServerStatus = v.looseObject({
 	wazuh_agent_sync: v.optional(v.boolean()),
 	wazuh_vulnerability_sync: v.optional(v.boolean()),
+	/** A connection imports Wazuh alerts (said with device.security_view or server.config) */
+	wazuh_alert_import: v.optional(v.boolean()),
 	uptime_seconds: Seconds,
 	hbbs: Part,
 	hbbr: Part,

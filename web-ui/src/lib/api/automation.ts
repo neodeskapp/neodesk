@@ -9,6 +9,7 @@
 import * as v from 'valibot';
 import { api, request, TimeMs, TimeMsOr0, wrapped } from './client.ts';
 import { listIn, Str, Bool } from './lists.ts';
+import type { WazuhRulePart } from '#lib/integrations/wazuh/alerts.ts';
 
 const enc = encodeURIComponent;
 
@@ -74,7 +75,22 @@ export const AlertRule = v.looseObject({
 	/** How many devices the rule is muted for; absent or null for none */
 	muted_devices: v.optional(Num),
 	/** The rule's quiet hours; absent when it has none */
-	quiet_hours: v.optional(v.nullable(QuietHours))
+	quiet_hours: v.optional(v.nullable(QuietHours)),
+	/** What a wazuh_alert rule matches (routes/automation/wazuh.go); absent for other types */
+	wazuh: v.optional(
+		v.nullable(
+			v.looseObject({
+				min_level: v.optional(v.number()),
+				groups: v.optional(v.array(v.string())),
+				rule_ids: v.optional(v.array(v.string())),
+				mitre_ids: v.optional(v.array(v.string())),
+				unlinked: v.optional(v.boolean()),
+				neodesk_events: v.optional(v.boolean()),
+				open_ticket: v.optional(v.boolean()),
+				brake_per_hour_count: v.optional(v.number())
+			})
+		)
+	)
 });
 export type AlertRule = v.InferOutput<typeof AlertRule>;
 
@@ -95,6 +111,8 @@ export interface RuleBody {
 	notify_emails: string;
 	/** The date field's key, for date_field_within rules only */
 	condition_field?: string;
+	/** What a wazuh_alert rule matches; the members left out (devices, connection) keep their stored values */
+	wazuh?: WazuhRulePart;
 }
 
 const Created = v.looseObject({

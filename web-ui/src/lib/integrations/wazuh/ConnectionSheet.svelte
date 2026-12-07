@@ -17,6 +17,7 @@
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import States from '#lib/ui/States.svelte';
 	import AgentsSection from './AgentsSection.svelte';
+	import AlertImportSection from './AlertImportSection.svelte';
 	import EventsSection from './EventsSection.svelte';
 	import PackSection from './PackSection.svelte';
 	import TestDetails from './TestDetails.svelte';
@@ -241,6 +242,7 @@
 				void loadConnection(false);
 			}}
 		/>
+		<AlertImportSection {connection} />
 		<StateSyncSection
 			{connection}
 			onrefresh={() => loadConnection(false)}

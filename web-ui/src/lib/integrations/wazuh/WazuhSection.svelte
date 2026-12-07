@@ -20,6 +20,8 @@
 	import DeleteConnectionSheet from './DeleteConnectionSheet.svelte';
 	import EventResult from './EventResult.svelte';
 	import { testState } from './results.ts';
+	import { alertsHref } from './alerts.ts';
+	import { link } from '#lib/nav.ts';
 
 	type View =
 		| { page: 'connection'; id: string; name: string }
@@ -140,6 +142,9 @@
 					</ListRow>
 				{/each}
 			</RowList>
+			{#if entries.some((entry) => entry.sync.alerts)}
+				<p class="all-alerts"><a href={link(alertsHref())}>{t('wazuh_alerts.all_title')}</a></p>
+			{/if}
 		{/if}
 	</div>
 </SettingsGroup>
@@ -178,6 +183,9 @@
 	}
 	.scope {
 		display: block;
+	}
+	.all-alerts {
+		margin: var(--space-2) 0 0;
 	}
 	.row-status {
 		min-inline-size: min(12rem, 100%);

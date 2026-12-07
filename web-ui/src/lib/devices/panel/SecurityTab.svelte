@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { StateListTarget } from '#lib/api/wazuh-state.ts';
+	import AgentAlerts from '#lib/integrations/wazuh/AgentAlerts.svelte';
 	import AgentDeviceState from '#lib/integrations/wazuh/AgentDeviceState.svelte';
+	import DeviceAlertsList from '#lib/integrations/wazuh/DeviceAlertsList.svelte';
 	import DeviceStateList from '#lib/integrations/wazuh/DeviceStateList.svelte';
 	import { stillLinked } from '#lib/integrations/wazuh/device-state.ts';
 	import type { DeviceAgents } from '#lib/api/wazuh.ts';
@@ -22,6 +24,8 @@
 		$props();
 	type Agent = DeviceAgents['agents'][number];
 	let list = $state.raw<{ target: StateListTarget; label?: string; opener: HTMLElement }>();
+	/** The open list of a linked agent's imported alerts */
+	let alertList = $state.raw<{ connection: string; opener: HTMLElement }>();
 	let source = $state.raw<Agent>();
 	let summary = $state<HTMLElement>();
 	const admin = $derived(canWrite('server.config'));
@@ -37,8 +41,9 @@
 	}
 
 	async function closeList() {
-		const opener = list?.opener;
+		const opener = list?.opener ?? alertList?.opener;
 		list = undefined;
+		alertList = undefined;
 		source = undefined;
 		await tick();
 		if (opener?.isConnected) opener.focus();
@@ -47,6 +52,15 @@
 	const reviewHref = $derived(link(agentsHref('', { view: 'suggestions', device: id })));
 </script>
 
+{#if alertList}
+	<DeviceAlertsList
+		{id}
+		connection={alertList.connection}
+		connections={connections.filter((c) => agents.some((a) => a.connection_id === c.value && a.alerts))}
+		onselect={(connection) => alertList && (alertList = { ...alertList, connection })}
+		onclose={closeList}
+	/>
+{/if}
 {#if list && source}
 	<DeviceStateList
 		{id}
@@ -70,7 +84,7 @@
 		}}
 	/>
 {/if}
-<div class="summary" hidden={!!list} tabindex="-1" bind:this={summary}>
+<div class="summary" hidden={!!list || !!alertList} tabindex="-1" bind:this={summary}>
 	{#if !agents.length}
 		<div class="unlinked">
 			<p>{t('wazuh_agents.no_link')}</p>
@@ -133,6 +147,12 @@
 				{#if dashboard}<a href={dashboard} target="_blank" rel="noopener noreferrer"
 						>{t('wazuh_agents.open_dashboard')}</a
 					>{/if}
+				{#if agent.alerts}
+					<AgentAlerts
+						alerts={agent.alerts}
+						onopen={(opener) => (alertList = { connection: agent.connection_id, opener })}
+					/>
+				{/if}
 				{#if agent.state}
 					<AgentDeviceState
 						state={agent.state}

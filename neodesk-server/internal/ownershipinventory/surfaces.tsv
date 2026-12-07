@@ -2070,6 +2070,7 @@ web-page	(console)/server/config-files	web-ui/src/routes	platform
 web-page	(console)/server/updates	web-ui/src/routes	platform
 web-page	(console)/settings	web-ui/src/routes	tenant-resource
 web-page	(console)/settings/wazuh	web-ui/src/routes	platform
+web-page	(console)/settings/wazuh/alerts	web-ui/src/routes	platform
 web-page	(console)/sites	web-ui/src/routes	tenant-resource
 web-page	(console)/tickets	web-ui/src/routes	tenant-resource
 web-page	(console)/toolkit	web-ui/src/routes	tenant-resource

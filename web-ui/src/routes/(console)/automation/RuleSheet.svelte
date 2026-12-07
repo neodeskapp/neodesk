@@ -40,6 +40,9 @@
 		type QuietHoursBody
 	} from '#lib/api/automation.ts';
 	import { getRuleChannels, listChannels, setRuleChannels, type ChannelName } from '#lib/api/channels.ts';
+	import { getServerStatus } from '#lib/api/dashboard.ts';
+	import WazuhRuleFields from '#lib/integrations/wazuh/WazuhRuleFields.svelte';
+	import { offerWazuhType, WAZUH_RULE_TYPE, type WazuhRuleField } from '#lib/integrations/wazuh/alerts.ts';
 	import ChannelPicker from '#lib/channels/ChannelPicker.svelte';
 	import { sameIds } from '#lib/channels/model.ts';
 	import { link } from '#lib/nav.ts';
@@ -196,6 +199,18 @@
 		return () => ctrl.abort();
 	});
 
+	/* ── Wazuh alerts: the type is offered when a connection imports them ── */
+
+	let wazuhImporting = $state(false);
+	let wazuhError = $state<{ field: WazuhRuleField; value?: string } | null>(null);
+	$effect(() => {
+		const ctrl = new AbortController();
+		getServerStatus(ctrl.signal)
+			.then((status) => (wazuhImporting = !!status.wazuh_alert_import))
+			.catch(() => {});
+		return () => ctrl.abort();
+	});
+
 	/* ── Date fields: loaded the first time the kind is picked ── */
 
 	let dateFields = $state.raw<DateField[] | null>(null);
@@ -224,8 +239,12 @@
 				condition_value?: string;
 				scope_device_id?: string;
 				notify_emails?: string;
+				wazuh?: string;
 			} = {};
-			if (!check.ok) {
+			wazuhError = !check.ok && check.field === 'wazuh' ? { field: check.wazuh, value: check.value } : null;
+			if (!check.ok && check.field === 'wazuh') {
+				// The Wazuh part shows its own error
+			} else if (!check.ok) {
 				if (check.field === 'name') errors.name = t('automation.name_required');
 				else if (check.field === 'notify_emails')
 					errors.notify_emails = t('channels.rules.email_invalid', { address: check.address });
@@ -239,7 +258,8 @@
 					);
 				else errors.condition_value = t('automation.threshold_required');
 			}
-			if (oneDevice && !v.scope_device_id.trim())
+			if (!check.ok && check.field === 'wazuh') return { wazuh: t('wazuh_alerts.rule_fix') };
+			if (oneDevice && v.condition_type !== WAZUH_RULE_TYPE && !v.scope_device_id.trim())
 				errors.scope_device_id = tf(
 					'automation.device_required',
 					'Enter the device ID, or choose All devices.'
@@ -247,7 +267,9 @@
 			return Object.keys(errors).length ? errors : null;
 		},
 		submit: async (v) => {
-			const check = ruleBody(oneDevice ? v : { ...v, scope_device_id: '' });
+			const check = ruleBody(
+				oneDevice && v.condition_type !== WAZUH_RULE_TYPE ? v : { ...v, scope_device_id: '' }
+			);
 			if (!check.ok) throw new FormError(t('automation.threshold_required'), check.field);
 			const quietCheck = quietBody(quiet);
 			if (quiet.on && !quietCheck.ok) {
@@ -306,6 +328,7 @@
 	});
 
 	const custom = $derived(form.values.condition_type === 'custom');
+	const wazuhRule = $derived(form.values.condition_type === WAZUH_RULE_TYPE);
 	const dateRule = $derived(form.values.condition_type === DATE_FIELD_TYPE);
 	/** The date fields to pick from; a stored key the list lacks (deleted, or out of sight) stays as it is */
 	const dateOptions = $derived.by(() => {
@@ -320,9 +343,12 @@
 	const checkedWhen = $derived(checkedWhenKey(form.values.condition_type));
 	const unit = $derived(unitKey(form.values.condition_type));
 
-	const conditionOptions = $derived(
-		CONDITION_TYPES.map((c) => ({ value: c, label: labelFor(t, 'type', c) }))
-	);
+	const conditionOptions = $derived([
+		...CONDITION_TYPES.map((c) => ({ value: c, label: labelFor(t, 'type', c) })),
+		...(offerWazuhType(wazuhImporting, rule?.condition_type)
+			? [{ value: WAZUH_RULE_TYPE, label: labelFor(t, 'type', WAZUH_RULE_TYPE) }]
+			: [])
+	]);
 	const opOptions = $derived(OPERATORS.map((o) => ({ value: o, label: labelFor(t, 'op', o) })));
 	const severityOptions = $derived(SEVERITIES.map((s) => ({ value: s, label: labelFor(t, 'severity', s) })));
 	const scopeOptions = $derived([
@@ -402,7 +428,10 @@
 				{/if}
 			</ShowWhen>
 			<!-- A custom rule has no limit: comparison and threshold show for the other kinds only; a date field rule has days and no comparison -->
-			<ShowWhen id={limitId} when={!custom}>
+			{#if wazuhRule}
+				<WazuhRuleFields bind:values={form.values.wazuh} error={wazuhError} importing={wazuhImporting} />
+			{/if}
+			<ShowWhen id={limitId} when={!custom && !wazuhRule}>
 				{#if !dateRule}
 					<Field label={t('automation.condition_op')} width="medium">
 						{#snippet children(f)}<Select
@@ -439,7 +468,7 @@
 					{/snippet}
 				</Field>
 			</ShowWhen>
-			<div class="scope">
+			<div class="scope" hidden={wazuhRule}>
 				<p class="scope-label" id="{uid}-scope-label">{t('automation.scope_device')}</p>
 				<ChoiceSegments
 					id="{uid}-scope"
@@ -452,7 +481,7 @@
 					}}
 				/>
 			</div>
-			<ShowWhen id={deviceId} when={oneDevice}>
+			<ShowWhen id={deviceId} when={oneDevice && !wazuhRule}>
 				<Field
 					label={tf('automation.device_id', 'Device ID')}
 					hint={tf('automation.device_id_hint', 'The ID shown in the device list.')}
@@ -486,7 +515,9 @@
 					: t('automation.enabled_hint')}
 				effect={form.values.condition_type === DATE_FIELD_TYPE
 					? t('automation.rule_effect_date')
-					: t('automation.rule_effect')}
+					: wazuhRule
+						? t('wazuh_alerts.rule_effect')
+						: t('automation.rule_effect')}
 				bind:checked={form.values.enabled}
 				onchange={enabledChanged}
 			/>

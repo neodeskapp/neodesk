@@ -1,6 +1,7 @@
 import * as v from 'valibot';
 import { ApiError, api, TimeMsOr0, wrapped, type RequestOptions } from './client.ts';
 import { Delivery } from './forwarding.ts';
+import { deviceAlerts } from './wazuh-alerts.ts';
 import { deviceState, stateSyncs } from './wazuh-state.ts';
 
 const base = '/api/integrations/wazuh';
@@ -120,6 +121,7 @@ const connection = v.object({
 	enabled: flag,
 	sync: v.object({
 		agents: flag,
+		alerts: v.optional(flag, false),
 		vulnerabilities: v.optional(flag, false),
 		sca: v.optional(flag, false),
 		inventory: v.optional(flag, false)
@@ -336,7 +338,9 @@ const deviceAgent = v.object({
 	...agent.entries,
 	connection_name: text,
 	dashboard_url: text,
-	state: v.optional(v.nullable(deviceState))
+	state: v.optional(v.nullable(deviceState)),
+	/** The device's imported alerts from this connection; null when it imports none and none are stored */
+	alerts: v.optional(v.nullable(deviceAlerts), null)
 });
 const deviceAgents = v.object({
 	agent_sync_enabled: v.optional(flag, false),
