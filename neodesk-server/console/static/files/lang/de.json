@@ -4492,7 +4492,7 @@
     "rule_effect_date": "Datumsregeln werden beim Speichern und danach einmal am Tag geprüft.",
     "rule_sheet_desc_date": "Löst einen Alarm aus, wenn ein Datumsfeld eines Geräts in die von dir gesetzte Zahl von Tagen rückt.",
     "page_description_wazuh": "Regeln vom Typ Wazuh-Alarm lösen einen Alarm aus, wenn NeoDesk einen passenden Alarm aus Wazuh importiert.",
-    "rule_sheet_desc_custom": "Hält eine Regel fest, für die der Server keinen Wert messen kann: Sie löst selbst keine Alarme aus.",
+    "rule_sheet_desc_custom": "Hält eine Regel fest, für die der Server keinen Wert messen kann. Die Regel löst selbst keine Alarme aus.",
     "rules_note_wazuh": "Eine Regel vom Typ Wazuh-Alarm zählt ihre Abklingzeit je Gerät oder Agent und Wazuh-Regel."
   },
   "file_transfer": {
