@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 
@@ -177,47 +178,60 @@ func (s *Service) Release(ctx context.Context, keptBy string, guard func(ctx con
 				return err
 			}
 		}
-		rows, err := tx.Query(ctx, `SELECT id FROM device_field_defs WHERE kept_by = ? ORDER BY id`, keptBy)
-		if err != nil {
-			return err
-		}
-		var ids []int64
-		for rows.Next() {
-			var id int64
-			if err := rows.Scan(&id); err != nil {
-				rows.Close()
-				return err
-			}
-			ids = append(ids, id)
-		}
-		rows.Close()
-		if err := rows.Err(); err != nil {
-			return err
-		}
-		var locked []int64
-		for _, id := range ids {
-			res, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = kept_by WHERE id = ? AND kept_by = ?`, id, keptBy)
-			if err != nil {
-				return err
-			}
-			if k, _ := res.RowsAffected(); k > 0 {
-				locked = append(locked, id)
-			}
-		}
-		for _, id := range locked {
-			if _, err := tx.Exec(ctx, `DELETE FROM device_field_values WHERE field_id = ?`, id); err != nil {
-				return err
-			}
-		}
-		for _, id := range locked {
-			if _, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = '', updated_ms = ? WHERE id = ?`, s.nowMS(), id); err != nil {
-				return err
-			}
-		}
-		n = len(locked)
-		return nil
+		var err error
+		n, err = s.ReleaseKeptIn(ctx, tx, keptBy, nil)
+		return err
 	})
 	return n, err
+}
+
+// ReleaseKeptIn clears stored values and releases selected definitions under
+// the keeper's lock. A nil selection releases all definitions of that keeper.
+func (s *Service) ReleaseKeptIn(ctx context.Context, tx *store.Tx, keptBy string, keys []string) (int, error) {
+	if keptBy == "" {
+		return 0, nil
+	}
+	rows, err := tx.Query(ctx, `SELECT id, field_key FROM device_field_defs WHERE kept_by = ? ORDER BY id`, keptBy)
+	if err != nil {
+		return 0, err
+	}
+	var ids []int64
+	for rows.Next() {
+		var id int64
+		var key string
+		if err := rows.Scan(&id, &key); err != nil {
+			rows.Close()
+			return 0, err
+		}
+		if keys == nil || slices.Contains(keys, key) {
+			ids = append(ids, id)
+		}
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return 0, err
+	}
+	var locked []int64
+	for _, id := range ids {
+		res, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = kept_by WHERE id = ? AND kept_by = ?`, id, keptBy)
+		if err != nil {
+			return 0, err
+		}
+		if k, _ := res.RowsAffected(); k > 0 {
+			locked = append(locked, id)
+		}
+	}
+	for _, id := range locked {
+		if _, err := tx.Exec(ctx, `DELETE FROM device_field_values WHERE field_id = ?`, id); err != nil {
+			return 0, err
+		}
+	}
+	for _, id := range locked {
+		if _, err := tx.Exec(ctx, `UPDATE device_field_defs SET kept_by = '', updated_ms = ? WHERE id = ?`, s.nowMS(), id); err != nil {
+			return 0, err
+		}
+	}
+	return len(locked), nil
 }
 
 // KeepField makes a field keptBy keeps, or takes one up: a field of the

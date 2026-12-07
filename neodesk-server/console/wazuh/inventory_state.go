@@ -13,13 +13,20 @@ import (
 
 const inventoryBatchSize = 100
 
+type NetworkCard struct {
+	Name string `json:"name"`
+	MAC  string `json:"mac_address"`
+}
+
 type InventoryState struct {
-	Serial            string   `json:"serial_number"`
-	MACs              []string `json:"mac_addresses"`
-	Hotfixes          int64    `json:"hotfix_count"`
-	Services          *int64   `json:"service_count"`
-	Users             *int64   `json:"user_count"`
-	BrowserExtensions *int64   `json:"browser_extension_count"`
+	NetworkCards      []NetworkCard `json:"network_cards,omitempty"`
+	NetworkCardCount  *int64        `json:"network_card_count,omitempty"`
+	Serial            string        `json:"serial_number"`
+	MACs              []string      `json:"mac_addresses"`
+	Hotfixes          int64         `json:"hotfix_count"`
+	Services          *int64        `json:"service_count"`
+	Users             *int64        `json:"user_count"`
+	BrowserExtensions *int64        `json:"browser_extension_count"`
 }
 
 func normalizedMAC(s string) string {

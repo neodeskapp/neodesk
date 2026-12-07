@@ -16,13 +16,14 @@
 	interface Props {
 		board: Board;
 		wazuhAvailable?: boolean;
+		vulnerabilitiesAvailable?: boolean;
 		onadd: (kind: WidgetKind) => void;
 		onclose: () => void;
 	}
 
-	let { board, wazuhAvailable = false, onadd, onclose }: Props = $props();
+	let { board, wazuhAvailable = false, vulnerabilitiesAvailable = false, onadd, onclose }: Props = $props();
 
-	const kinds = $derived(addable(board, can, wazuhAvailable));
+	const kinds = $derived(addable(board, can, wazuhAvailable, vulnerabilitiesAvailable));
 	const groups = $derived([
 		{
 			key: 'overview',

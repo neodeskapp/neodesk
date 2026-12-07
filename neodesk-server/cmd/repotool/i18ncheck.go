@@ -401,6 +401,7 @@ var sharedShortTerms = toSet(
 	"Admin", "Agent", "Audit", "Chat", "Desktop", "Error", "Generator", "Info", "Login",
 	"Logo", "Media", "Model", "Offline", "Online", "Operator", "Pro", "Status", "System",
 	"Terminal", "Toolkit",
+	"Hotfixes", "Services", // Software inventory terms shared by German, Dutch and French.
 )
 
 var allowedIdenticalKeyPatterns = []*regexp.Regexp{

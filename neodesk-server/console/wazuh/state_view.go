@@ -3,6 +3,7 @@ package wazuh
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"strings"
 
@@ -139,6 +140,8 @@ func (s *Service) finishStateRun(ctx context.Context, c *Connection, run *syncRu
 
 type VulnerableDevice struct {
 	DeviceID     string          `json:"device_id"`
+	DeviceName   string          `json:"device_name"`
+	Worst        *CVE            `json:"worst_cve"`
 	ConnectionID string          `json:"connection_id"`
 	Critical     int64           `json:"critical"`
 	High         int64           `json:"high"`
@@ -150,13 +153,14 @@ type VulnerableDevice struct {
 func (s *Service) MostVulnerable(ctx context.Context, limit int, allowed func(string) bool) ([]VulnerableDevice, error) {
 	db := s.o.DB
 	rows, err := db.Query(ctx, `WITH ranked AS (
-		SELECT s.device_id, s.connection_id, s.critical_count, s.high_count, s.observed_ms,
+		SELECT s.device_id, s.connection_id, s.critical_count, s.high_count, s.observed_ms, s.payload,
+ COALESCE(NULLIF(p.display_name, ''), p.hostname, '') AS device_name,
 			ROW_NUMBER() OVER (PARTITION BY s.device_id ORDER BY s.critical_count DESC, s.high_count DESC, s.connection_id) AS rank
 		FROM wazuh_device_state s JOIN wazuh_agents a ON a.connection_id = s.connection_id AND a.agent_id = s.agent_id
 		JOIN wazuh_connections c ON c.id = s.connection_id JOIN peers p ON p.id = s.device_id
 		WHERE `+stateLinks+` AND s.kind = ? AND a.gone_ms = 0 AND c.enabled = 1 AND c.sync_agents = 1 AND c.sync_vulnerabilities = 1
 			AND (s.critical_count > 0 OR s.high_count > 0) AND `+peersAlive(db)+stateScope()+`)
-		SELECT device_id, connection_id, critical_count, high_count, observed_ms FROM ranked WHERE rank = 1
+		SELECT device_id, connection_id, critical_count, high_count, observed_ms, payload, device_name FROM ranked WHERE rank = 1
 		ORDER BY critical_count DESC, high_count DESC, device_id`, SyncVulnerabilities)
 	if err != nil {
 		return nil, err
@@ -165,12 +169,29 @@ func (s *Service) MostVulnerable(ctx context.Context, limit int, allowed func(st
 	out := []VulnerableDevice{}
 	for len(out) < limit && rows.Next() {
 		var d VulnerableDevice
-		if err := rows.Scan(&d.DeviceID, &d.ConnectionID, &d.Critical, &d.High, &d.ObservedAt); err != nil {
+		var payload string
+		if err := rows.Scan(&d.DeviceID, &d.ConnectionID, &d.Critical, &d.High, &d.ObservedAt, &payload, &d.DeviceName); err != nil {
 			return nil, err
 		}
-		if allowed(d.DeviceID) {
-			out = append(out, d)
+		if !allowed(d.DeviceID) {
+			continue
 		}
+		var state VulnerabilityState
+		if err := json.Unmarshal([]byte(payload), &state); err != nil {
+			return nil, err
+		}
+		d.Worst = state.Worst
+		out = append(out, d)
 	}
 	return out, rows.Err()
+}
+
+// VulnerabilitySyncAvailable reports whether an active connection syncs vulnerabilities.
+func (s *Service) VulnerabilitySyncAvailable(ctx context.Context) (bool, error) {
+	var enabled bool
+	err := s.o.DB.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM wazuh_connections c
+		WHERE c.enabled = 1 AND c.sync_agents = 1 AND c.sync_vulnerabilities = 1
+		AND (c.scope = 'server' OR EXISTS (
+			SELECT 1 FROM organizations o WHERE o.id = c.org_id)))`).Scan(&enabled)
+	return enabled, err
 }

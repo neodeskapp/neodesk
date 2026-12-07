@@ -67,7 +67,7 @@ func (h *handlers) deviceStateList(listKind string) http.HandlerFunc {
 			h.badQuery(w, r, "connection_id")
 			return
 		}
-		req := core.StateListQuery{Kind: kind, Policy: r.PathValue("policy"), Severity: q.Get("severity"), Text: strings.TrimSpace(q.Get("search")), Offset: offset, Limit: limit}
+		req := core.StateListQuery{Kind: kind, Policy: r.PathValue("policy"), Severity: q.Get("severity"), Result: q.Get("result"), Text: strings.TrimSpace(q.Get("search")), Offset: offset, Limit: limit}
 		if field := req.InvalidField(); field != "" {
 			h.badQuery(w, r, field)
 			return

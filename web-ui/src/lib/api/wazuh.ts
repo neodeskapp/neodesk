@@ -1,6 +1,7 @@
 import * as v from 'valibot';
 import { ApiError, api, TimeMsOr0, wrapped, type RequestOptions } from './client.ts';
 import { Delivery } from './forwarding.ts';
+import { deviceState, stateSyncs } from './wazuh-state.ts';
 
 const base = '/api/integrations/wazuh';
 const connections = `${base}/connections`;
@@ -115,7 +116,12 @@ const connection = v.object({
 	scope,
 	org_id: text,
 	enabled: flag,
-	sync: v.object({ agents: flag }),
+	sync: v.object({
+		agents: flag,
+		vulnerabilities: v.optional(flag, false),
+		sca: v.optional(flag, false),
+		inventory: v.optional(flag, false)
+	}),
 	agent_group: text,
 	api_url: text,
 	api_user: text,
@@ -169,7 +175,11 @@ const testResult = v.object({
 	hidden_values: texts
 });
 export type TestResult = v.InferOutput<typeof testResult>;
-const detail = v.object({ ...connection.entries, last_test: v.nullable(testResult) });
+const detail = v.object({
+	...connection.entries,
+	last_test: v.nullable(testResult),
+	state_sync: v.optional(stateSyncs)
+});
 export type ConnectionDetail = v.InferOutput<typeof detail>;
 
 const roles = v.object({
@@ -233,11 +243,9 @@ export interface Logins {
 	indexer_password: string;
 }
 export type ConnectionInput = Partial<
-	Logins &
-		Pick<
+	Logins & { sync: Partial<Connection['sync']> } & Pick<
 			Connection,
 			| 'name'
-			| 'sync'
 			| 'agent_group'
 			| 'scope'
 			| 'org_id'
@@ -322,7 +330,12 @@ const agent = v.object({
 	gone_at: TimeMsOr0
 });
 export type WazuhAgent = v.InferOutput<typeof agent>;
-const deviceAgent = v.object({ ...agent.entries, connection_name: text, dashboard_url: text });
+const deviceAgent = v.object({
+	...agent.entries,
+	connection_name: text,
+	dashboard_url: text,
+	state: v.optional(v.nullable(deviceState))
+});
 const deviceAgents = v.object({
 	agent_sync_enabled: v.optional(flag, false),
 	agents: v.array(deviceAgent)
@@ -371,13 +384,10 @@ const coverage = v.object({
 	last_sync_notes: nullableList(text)
 });
 export type AgentCoverage = v.InferOutput<typeof coverage>;
-const keptFields = v.object({ fields: nullableList(v.object({ key: text })) });
-
-export function agentFieldsKept(result: v.InferOutput<typeof keptFields>): boolean {
-	return ['wazuh_agent', 'wazuh_agent_version'].every((key) =>
-		result.fields.some((field) => field.key === key)
-	);
-}
+const keptFields = v.object({
+	fields: nullableList(v.object({ key: text })),
+	visible_to_device_view: v.optional(texts, [])
+});
 
 export function getDeviceAgents(id: string, signal?: AbortSignal) {
 	return api(wrapped(deviceAgents), `/api/devices/${encodeURIComponent(id)}/wazuh`, { signal });
@@ -443,6 +453,9 @@ export function changeAgentLink(id: string, row: WazuhAgent, deviceID?: string) 
 export function getKeptFields(id: string, signal?: AbortSignal) {
 	return api(wrapped(keptFields), `${connectionPath(id)}/fields`, { signal });
 }
-export function setKeptFields(id: string, keep: boolean) {
-	return api(wrapped(keptFields), `${connectionPath(id)}/fields`, { method: keep ? 'POST' : 'DELETE' });
+export function setKeptFields(id: string, add: string[], release: string[], expected: string[]) {
+	return api(wrapped(keptFields), `${connectionPath(id)}/fields`, {
+		method: 'POST',
+		body: { keys: add, release_keys: release, expected_keys: expected }
+	});
 }

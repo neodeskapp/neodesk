@@ -14,6 +14,7 @@ import (
 	fieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/sitedata"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/wazuh"
 	renamedfields "github.com/neodeskapp/neodesk/neodesk-server/renamed"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
@@ -94,9 +95,9 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "Get devices error:", err)
 		return
 	}
-	var wazuhAgentPresets bool
+	var wazuhPresets presetAvailability
 	if fields != nil {
-		if devices, wazuhAgentPresets, err = h.withFields(r, viewer, devices, conds, fieldSort, filters.SortOrder == "desc"); err != nil {
+		if devices, wazuhPresets, err = h.withFields(r, viewer, devices, conds, fieldSort, filters.SortOrder == "desc"); err != nil {
 			fieldroutes.Refuse(h.d, w, r, err)
 			return
 		}
@@ -120,13 +121,13 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 			device.Set("site", siteValue(find(ids[i], device.Str("ip"))))
 		}
 	}
-	answer(w, r, http.StatusOK, devicesAnswer{Success: true, Data: deviceList{Devices: devices, Total: len(devices), WazuhAgentPresets: wazuhAgentPresets}})
+	answer(w, r, http.StatusOK, devicesAnswer{Success: true, Data: deviceList{Devices: devices, Total: len(devices), WazuhAgentPresets: wazuhPresets.agents, WazuhCriticalPreset: wazuhPresets.critical}})
 }
 
 // withFields keeps the devices whose field values meet conds, gives each
 // its values ("fields", when the viewer sees any field) and orders them by
 // the field sortKey when it names one the viewer sees.
-func (h *handlers) withFields(r *http.Request, v *devicefields.Viewer, devices []*goapi.Object, conds []devicefields.Condition, sortKey string, descending bool) ([]*goapi.Object, bool, error) {
+func (h *handlers) withFields(r *http.Request, v *devicefields.Viewer, devices []*goapi.Object, conds []devicefields.Condition, sortKey string, descending bool) ([]*goapi.Object, presetAvailability, error) {
 	ctx := r.Context()
 	byID := make(map[string]*goapi.Object, len(devices))
 	ids := make([]string, 0, len(devices))
@@ -140,7 +141,7 @@ func (h *handlers) withFields(r *http.Request, v *devicefields.Viewer, devices [
 	if len(conds) > 0 {
 		kept, err := h.d.DeviceFields.Match(ctx, v, conds, ids)
 		if err != nil {
-			return nil, false, err
+			return nil, presetAvailability{}, err
 		}
 		ids = kept
 		devices = make([]*goapi.Object, len(ids))
@@ -150,10 +151,10 @@ func (h *handlers) withFields(r *http.Request, v *devicefields.Viewer, devices [
 	}
 	values, visible, err := h.d.DeviceFields.ListValues(ctx, v, ids)
 	if err != nil {
-		return nil, false, err
+		return nil, presetAvailability{}, err
 	}
 	if len(visible) == 0 {
-		return devices, false, nil
+		return devices, presetAvailability{}, nil
 	}
 	for _, device := range devices {
 		m := values[idText(device)]
@@ -162,11 +163,11 @@ func (h *handlers) withFields(r *http.Request, v *devicefields.Viewer, devices [
 		}
 		device.Set("fields", m)
 	}
-	presets := false
-	if h.d.Wazuh != nil && kit.HasPermission(r, "device.security_view") {
+	var presets presetAvailability
+	if h.d.Wazuh != nil {
 		presets, err = h.wazuhPresets(r, visible, devices, ids)
 		if err != nil {
-			return nil, false, err
+			return nil, presetAvailability{}, err
 		}
 	}
 
@@ -186,21 +187,27 @@ func (h *handlers) withFields(r *http.Request, v *devicefields.Viewer, devices [
 	return sorted, presets, nil
 }
 
-// wazuhPresets projects the two shortcuts from stored values of active kept
-// fields. Ordinary values and defaults from a paused or released field do not match.
-func (h *handlers) wazuhPresets(r *http.Request, visible []*devicefields.Field, devices []*goapi.Object, ids []string) (bool, error) {
+type presetAvailability struct {
+	agents, critical bool
+}
+
+// wazuhPresets projects shortcuts from stored values of active kept fields.
+func (h *handlers) wazuhPresets(r *http.Request, visible []*devicefields.Field, devices []*goapi.Object, ids []string) (presetAvailability, error) {
 	ctx := r.Context()
-	fields, err := h.d.Wazuh.ActiveAgentPresetFields(ctx, visible)
+	fields, err := h.d.Wazuh.ActivePresetFields(ctx, visible, kit.HasPermission(r, "device.security_view"))
 	if err != nil || len(fields) == 0 {
-		return false, err
+		return presetAvailability{}, err
 	}
 	stored, err := h.d.DeviceFields.StoredValues(ctx, fields, ids)
 	if err != nil {
-		return false, err
+		return presetAvailability{}, err
 	}
+	var available presetAvailability
 	defs := make(map[int64]*devicefields.Field, len(fields))
 	for _, field := range fields {
 		defs[field.ID] = field
+		available.agents = available.agents || field.Key == wazuh.FieldAgent
+		available.critical = available.critical || field.Key == wazuh.FieldCriticalVulnerabilities
 	}
 	for _, d := range devices {
 		if d.Bool("soft_deleted") {
@@ -209,7 +216,15 @@ func (h *handlers) wazuhPresets(r *http.Request, visible []*devicefields.Field, 
 		seen := map[string]bool{}
 		for fieldID, value := range stored[idText(d)] {
 			var match string
-			switch defs[fieldID].Value(value.Value) {
+			field := defs[fieldID]
+			parsed := field.Value(value.Value)
+			if field.Key == wazuh.FieldCriticalVulnerabilities {
+				if number, ok := parsed.(float64); ok && number > 0 {
+					seen["critical"] = true
+				}
+				continue
+			}
+			switch parsed {
 			case "No agent":
 				match = "no_agent"
 			case "Disconnected":
@@ -220,7 +235,7 @@ func (h *handlers) wazuhPresets(r *http.Request, visible []*devicefields.Field, 
 			}
 		}
 		var matches []string
-		for _, preset := range []string{"no_agent", "disconnected"} {
+		for _, preset := range []string{"no_agent", "disconnected", "critical"} {
 			if seen[preset] {
 				matches = append(matches, preset)
 			}
@@ -229,7 +244,7 @@ func (h *handlers) wazuhPresets(r *http.Request, visible []*devicefields.Field, 
 			d.Set("wazuh_agent_presets", matches)
 		}
 	}
-	return true, nil
+	return available, nil
 }
 
 type devicesAnswer struct {
@@ -238,9 +253,10 @@ type devicesAnswer struct {
 }
 
 type deviceList struct {
-	Devices           []*goapi.Object `json:"devices"`
-	Total             int             `json:"total"`
-	WazuhAgentPresets bool            `json:"wazuh_agent_presets,omitempty"`
+	Devices             []*goapi.Object `json:"devices"`
+	Total               int             `json:"total"`
+	WazuhAgentPresets   bool            `json:"wazuh_agent_presets,omitempty"`
+	WazuhCriticalPreset bool            `json:"wazuh_critical_preset,omitempty"`
 }
 
 // rowsOf is a list of rows as a JSON list, never null.

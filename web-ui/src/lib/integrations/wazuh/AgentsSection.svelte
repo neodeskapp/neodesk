@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import {
-		agentFieldsKept,
 		getAgentCoverage,
 		getKeptFields,
 		setKeptFields,
@@ -10,11 +9,12 @@
 		type AgentCoverage,
 		type Connection
 	} from '#lib/api/wazuh.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
+	import { formatList, formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import FormSection from '#lib/ui/FormSection.svelte';
 	import Input from '#lib/ui/Input.svelte';
@@ -24,13 +24,45 @@
 	import { agentsHref, agentSyncOn, coverageHref, coverageItems, type CoverageItem } from './agents.ts';
 	import { canListScopedDevices } from './scoped-devices.ts';
 	import Time from '#lib/ui/Time.svelte';
+	import {
+		choices,
+		fieldChanges,
+		fieldChoices,
+		fieldConfirmation,
+		type FieldChoice
+	} from './device-state.ts';
 
 	let { connection, onchange }: { connection: Connection; onchange: () => void } = $props();
 	let saved = $state.raw(untrack(() => connection));
 	let enabled = $state(untrack(() => connection.sync.agents));
 	let group = $state(untrack(() => connection.agent_group));
 	let coverage = $state.raw<AgentCoverage>();
-	let kept = $state<boolean>();
+	let kept = $state.raw<string[]>();
+	let selected = $state.raw<FieldChoice[]>([]);
+	let keepPartial = $state(false);
+	// The fields everyone who can see the device reads once kept, as the server names them
+	let visibleToDeviceView = $state.raw<string[]>([]);
+	const fieldEdit = $derived(kept && fieldChanges(kept, selected, visibleToDeviceView, keepPartial));
+	const fieldDirty = $derived(!!fieldEdit && (fieldEdit.add.length > 0 || fieldEdit.release.length > 0));
+	const fieldLabels: Record<FieldChoice, string> = {
+		agents: 'wazuh_state.field_agents',
+		critical: 'wazuh_state.field_critical',
+		high: 'wazuh_state.field_high',
+		sca: 'wazuh_state.field_sca',
+		serial: 'wazuh_state.serial'
+	};
+
+	function readFields(fields: { key: string }[], visible?: string[]) {
+		if (visible) visibleToDeviceView = visible;
+		kept = fields.map(({ key }) => key);
+		selected = choices.filter((choice) => fieldChoices[choice].every((key) => kept?.includes(key)));
+		keepPartial = !selected.includes('agents') && fieldChoices.agents.some((key) => kept?.includes(key));
+	}
+
+	function select(choice: FieldChoice, checked: boolean) {
+		if (choice === 'agents') keepPartial = false;
+		selected = checked ? [...selected, choice] : selected.filter((item) => item !== choice);
+	}
 	let busy = $state(false);
 	let settingsError = $state('');
 	let coverageError = $state('');
@@ -61,7 +93,7 @@
 			),
 			getKeptFields(id, signal).then(
 				(value) => {
-					if (!signal?.aborted) kept = agentFieldsKept(value);
+					if (!signal?.aborted) readFields(value.fields, value.visible_to_device_view);
 				},
 				(error) => {
 					if (!signal?.aborted) fieldsError = messageOf(error);
@@ -106,7 +138,7 @@
 				return;
 			if (
 				!resetsAgentData &&
-				kept &&
+				kept?.length &&
 				saved.sync.agents &&
 				!enabled &&
 				!(await confirm({
@@ -127,26 +159,26 @@
 		});
 	}
 
-	function changeFields() {
-		return run(async () => {
-			if (
-				kept &&
-				!(await confirm({
-					title: t('wazuh_agents.release_title'),
-					message: t('wazuh_agents.release_help'),
-					confirmLabel: t('wazuh_agents.release'),
-					danger: true
-				}))
-			)
-				return;
-			try {
-				kept = agentFieldsKept(await setKeptFields(saved.id, !kept));
-			} catch (error) {
-				// Refresh after a refusal in case another administrator changed the fields.
-				await load(saved.id);
-				throw error;
-			}
-		});
+	async function changeFields(event: SubmitEvent) {
+		event.preventDefault();
+		const expected = kept;
+		const change = fieldEdit;
+		if (disabled || !expected || !change || !fieldDirty) return;
+		const question = fieldConfirmation(change, t, formatList);
+		if (question && !(await confirm({ ...question, confirmLabel: t('actions.save') }))) return;
+		busy = true;
+		fieldsError = '';
+		try {
+			const answer = await setKeptFields(saved.id, change.add, change.release, expected);
+			readFields(answer.fields);
+			onchange();
+		} catch (error) {
+			// Read the fields again: another administrator may have changed them meanwhile
+			await load(saved.id);
+			fieldsError = messageOf(error);
+		} finally {
+			busy = false;
+		}
 	}
 </script>
 
@@ -216,18 +248,24 @@
 			{/each}
 		</ul>
 	{/if}
+</FormSection>
+
+<FormSection title={t('wazuh_state.kept_fields')} id="wazuh-kept-fields">
 	{#if fieldsError}<Notice tone="danger" message={fieldsError} />{/if}
-	{#if kept !== undefined}
-		<Switch
-			label={t('wazuh_agents.keep_fields')}
-			hint={t('wazuh_agents.keep_fields_help')}
-			checked={kept}
-			{disabled}
-			onclick={(event) => {
-				event.preventDefault();
-				void changeFields();
-			}}
-		/>
+	{#if kept}
+		<form onsubmit={changeFields} aria-describedby="wazuh-kept-fields-help">
+			<p id="wazuh-kept-fields-help" class="hint">{t('wazuh_state.kept_fields_help')}</p>
+			{#each choices as choice (choice)}
+				<Checkbox
+					label={t(fieldLabels[choice])}
+					checked={selected.includes(choice)}
+					indeterminate={choice === 'agents' && keepPartial}
+					{disabled}
+					onchange={(e) => select(choice, e.currentTarget.checked)}
+				/>
+			{/each}
+			<Button type="submit" variant="primary" disabled={disabled || !fieldDirty}>{t('actions.save')}</Button>
+		</form>
 	{/if}
 </FormSection>
 
@@ -241,6 +279,9 @@
 	p,
 	ul {
 		margin: 0;
+	}
+	.hint {
+		color: var(--text-secondary);
 	}
 	.links {
 		display: flex;

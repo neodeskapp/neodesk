@@ -48,7 +48,7 @@ var sameInLanguage = map[string]map[string]bool{
 		operator optional organisation passkey passkeys pause payload person position region
 		scopes status support system tag tags team teams test text tooltip touch touchpad
 		transport updates version workflow workflows zoom mbit indigo cyan admin administrator cluster indexer
-		agent audio backup bit bronze debug desktop filter heartbeat information obsidian
+		agent audio backup bit bronze debug desktop filter heartbeat hotfixes information obsidian
 		original remote scan sign-on signal single slug standard start`),
 	"fr": wordSet(`actions action description version type message messages session sessions options
 		conditions transport format formats source note notes total pages service minutes information
@@ -62,7 +62,7 @@ var sameInLanguage = map[string]map[string]bool{
 		database transport camera code passkeys adapter agent amber app auto client companions
 		compliance computer computers console container cluster dashboard dashboards debounce desktop
 		direct downloads feedback gateway images indigo label link machine mailbox media metrics
-		node passkey printer protocol scan score slug subnet tag team teams test titanium
+		node passkey printer protocol scan score services hotfixes slug subnet tag team teams test titanium
 		toolkit tooltip updates uptime violet workflow workflows`),
 	"sv": wordSet(`status system version text type processor filter support info export format adapter
 		agent app container cyan disk gateway indigo information live media obsidian operator

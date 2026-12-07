@@ -3,6 +3,7 @@ package wazuh
 import (
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -70,5 +71,39 @@ func TestStateListsReadRecordedWazuhDocuments(t *testing.T) {
 				t.Fatalf("inventory items: %+v", items)
 			}
 		})
+	}
+}
+
+// The result filter reaches the API's own result parameter in Wazuh's
+// spelling, and the checks come back with their rationale in the
+// client's spelling of the result.
+func TestStateSCAChecksFilterByResult(t *testing.T) {
+	s := testService(t, nil)
+	w := newFake(t)
+	var query url.Values
+	w.handle = func(rw http.ResponseWriter, r *http.Request, _ []byte) bool {
+		if r.URL.Path != "/sca/001/checks/cis_fixture" {
+			return false
+		}
+		query = r.URL.Query()
+		w.reply(rw, recorded{Status: http.StatusOK, Body: json.RawMessage(`{"data":{"affected_items":[{"id":35501,
+			"policy_id":"cis_fixture","title":"Ensure a fixture check","description":"What it checks","rationale":"Why it matters",
+			"remediation":"How to fix it","result":"not applicable"}],"total_affected_items":1,"total_failed_items":0,
+			"failed_items":[]},"message":"","error":0}`)})
+		return true
+	}
+	cl := clientOf(t, s, connect(t, s, w))
+	out, err := cl.StateList(t.Context(), V(4, 14, 11), "ndwazuh", stateAgent{ID: "001", Name: "fixture-agent", RegisteredMS: 1},
+		StateListQuery{Kind: ListSCAChecks, Policy: "cis_fixture", Result: "not_applicable", Limit: 25})
+	if err != nil || out.State != "available" {
+		t.Fatalf("checks: %+v %v", out, err)
+	}
+	if query.Get("result") != "not applicable" || query.Has("q") {
+		t.Fatalf("result filter sent as %v", query)
+	}
+	var items []SCACheck
+	if err := json.Unmarshal(out.Items, &items); err != nil || len(items) != 1 ||
+		items[0].Result != "not_applicable" || items[0].Rationale != "Why it matters" {
+		t.Fatalf("check items: %+v %v", items, err)
 	}
 }

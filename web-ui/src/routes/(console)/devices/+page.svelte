@@ -177,6 +177,7 @@
 			performance.mark('devices:data');
 			devices = list.devices;
 			wazuhPresetAvailable = !!list.wazuh_agent_presets;
+			wazuhCriticalAvailable = !!list.wazuh_critical_preset;
 			loadError = null;
 			loaded = true;
 			held.loaded(from);
@@ -307,11 +308,21 @@
 			: readJsonPref<string[]>(PREF_FIELD_COLUMNS, []).filter((x) => typeof x === 'string')
 	);
 	let wazuhPresetAvailable = $state(false);
+	let wazuhCriticalAvailable = $state(false);
+	const availablePresets = $derived(
+		wazuhAgentPresets.filter((preset) =>
+			preset === 'critical' ? wazuhCriticalAvailable : wazuhPresetAvailable
+		)
+	);
+	const presetLabel = (preset: WazuhAgentPreset) =>
+		t(preset === 'critical' ? 'wazuh_state.field_critical' : `wazuh_agents.preset_${preset}`);
 	const presetInURL = urlParams.get('wazuhAgent');
 	let wazuhPreset = $state<WazuhAgentPreset | ''>(
 		wazuhAgentPresets.find((preset) => preset === presetInURL) ?? ''
 	);
-	const activeWazuhPreset = $derived(wazuhPresetAvailable && wazuhPreset);
+	const activeWazuhPreset = $derived(
+		wazuhPreset && availablePresets.includes(wazuhPreset) ? wazuhPreset : ''
+	);
 	let fieldConds = $state.raw<FieldCondition[]>(urlFields.conditions);
 	let sort = $state<SortState | null>(urlFields.sort ?? { column: 'last_online', dir: 'desc' });
 
@@ -1009,17 +1020,19 @@
 				{#if fieldDefs.length}
 					<FieldFilter fields={fieldDefs} conditions={fieldConds} onchange={(next) => (fieldConds = next)} />
 				{/if}
-				{#if wazuhPresetAvailable}
+				{#if availablePresets.length}
 					<MenuButton
-						label={wazuhPreset ? t(`wazuh_agents.preset_${wazuhPreset}`) : t('wazuh_agents.agent')}
+						label={activeWazuhPreset
+							? presetLabel(activeWazuhPreset)
+							: t(wazuhCriticalAvailable ? 'wazuh_state.device_filter' : 'wazuh_agents.agent')}
 						align="end"
 					>
 						{#if wazuhPreset}<MenuItem onselect={() => (wazuhPreset = '')}>{t('wazuh_agents.all')}</MenuItem
 							>{/if}
-						{#each wazuhAgentPresets as preset (preset)}
+						{#each availablePresets as preset (preset)}
 							<MenuItem
 								icon={wazuhPreset === preset ? 'check' : undefined}
-								onselect={() => (wazuhPreset = preset)}>{t(`wazuh_agents.preset_${preset}`)}</MenuItem
+								onselect={() => (wazuhPreset = preset)}>{presetLabel(preset)}</MenuItem
 							>
 						{/each}
 					</MenuButton>
@@ -1063,7 +1076,7 @@
 		</aside>
 
 		<section class="devices-list" aria-label={t('devices.title')}>
-			{#if loaded && !loadError && wazuhPreset && !wazuhPresetAvailable}
+			{#if loaded && !loadError && wazuhPreset && !activeWazuhPreset}
 				<p role="status">{t('wazuh_agents.preset_unavailable')}</p>
 			{/if}
 			{#if selected.length || (loaded && (isFiltered(filters) || fieldConds.length > 0 || activeWazuhPreset))}

@@ -36,7 +36,7 @@ export const DeviceGroupRow = v.looseObject({
 });
 export type DeviceGroupRow = v.InferOutput<typeof DeviceGroupRow>;
 
-export const wazuhAgentPresets = ['no_agent', 'disconnected'] as const;
+export const wazuhAgentPresets = ['no_agent', 'disconnected', 'critical'] as const;
 export type WazuhAgentPreset = (typeof wazuhAgentPresets)[number];
 
 export const Device = v.looseObject({
@@ -114,7 +114,8 @@ export const DeviceList = wrapped(
 	v.looseObject({
 		devices: v.array(v.pipe(Device, v.transform(listedDevice))),
 		total: v.optional(v.number()),
-		wazuh_agent_presets: v.optional(v.boolean())
+		wazuh_agent_presets: v.optional(v.boolean()),
+		wazuh_critical_preset: v.optional(v.boolean())
 	})
 );
 
